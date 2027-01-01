@@ -1,0 +1,159 @@
+# What the steps say on speculation rules (§7.6, §8.1.4.9).
+
+[definitions]
+dr-predicate-matches: condition DoesThePredicateMatch(predicate, el)
+speculation-rule-tag: condition IsASpeculationRuleTag(value)
+speculation-rule-eagerness: condition IsASpeculationRuleEagerness(value)
+speculation-rule-requirement: condition IsASpeculationRuleRequirement(value)
+sr-eagerness-at-least-as-eager: condition IsAtLeastAsEagerAs(a, b)
+sr-eagerness-less-eager: condition IsLessEagerThan(a, b)
+sl-candidate-redundant-with: condition IsRedundantWith(candidateA, candidateB)
+parse-a-speculation-rule-set-string: operation ParseASpeculationRuleSetString(input, document, baseURL): normal(speculation rule set) | throw
+
+[line]
+if parsed is not an ordered map then throw TypeError
+  If _parsed_ is not a map, then throw a `TypeError` indicating that the top-level value needs to be a JSON object.
+if IsASpeculationRuleTag(parsed["tag"]) is false then throw TypeError
+  If _parsed_[*"tag"*] is not a speculation rule tag, then throw a `TypeError` indicating that the speculation rule tag is invalid.
+if DoesTheUserAgentPrefetchWhatIsToBePrerendered() is true then #append("prerender", typesToTreatAsPrefetch)
+  The user agent may append *"prerender"* to _typesToTreatAsPrefetch_.
+set rule = ParseASpeculationRule(rule, tag, document, baseURL)
+  Let _rule_ be the result of parsing a speculation rule given _rule_, _tag_, _document_, and _baseURL_.
+else perform ReportAWarningToTheConsole("the rules list for the type needs to be a JSON array")
+  Otherwise, the user agent may report a warning to the console indicating that the rules list for _type_ needs to be a JSON array.
+perform ReportAWarningToTheConsole("the rule needs to be a JSON object")
+  The user agent may report a warning to the console indicating that the rule needs to be a JSON object.
+if HasAKeyOtherThan(input, « "source", "urls", "where", "relative_to", "eagerness", "referrer_policy", "tag", "requires", "expects_no_vary_search", "target_hint" ») is true then
+  If _input_ has any key other than *"source"*, *"urls"*, *"where"*, *"relative_to"*, *"eagerness"*, *"referrer_policy"*, *"tag"*, *"requires"*, *"expects_no_vary_search"*, or *"target_hint"*:
+perform ReportAWarningToTheConsole("the rule has unrecognized keys")
+  The user agent may report a warning to the console indicating that the rule has unrecognized keys.
+perform ReportAWarningToTheConsole("a source could not be inferred or an invalid source was specified")
+  The user agent may report a warning to the console indicating that a source could not be inferred or an invalid source was specified.
+perform ReportAWarningToTheConsole("there were conflicting sources for this rule")
+  The user agent may report a warning to the console indicating that there were conflicting sources for this rule.
+perform ReportAWarningToTheConsole("the supplied relative-to value was invalid")
+  The user agent may report a warning to the console indicating that the supplied relative-to value was invalid.
+perform ReportAWarningToTheConsole("the supplied URL list was invalid")
+  The user agent may report a warning to the console indicating that the supplied URL list was invalid.
+perform ReportAWarningToTheConsole("the supplied URL must be a string")
+  The user agent may report a warning to the console indicating that the supplied URL must be a string.
+perform ReportAWarningToTheConsole("the supplied URL string was unparseable")
+  The user agent may report a warning to the console indicating that the supplied URL string was unparseable.
+if source is "list" then let eagerness = "immediate" else let eagerness = "conservative"
+  Let _eagerness_ be *"immediate"* if _source_ is *"list"*; otherwise, *"conservative"*.
+if IsASpeculationRuleEagerness(input["eagerness"]) is false then
+  If _input_[*"eagerness"*] is not a speculation rule eagerness:
+perform ReportAWarningToTheConsole("the eagerness was invalid")
+  The user agent may report a warning to the console indicating that the eagerness was invalid.
+perform ReportAWarningToTheConsole("the referrer policy was invalid")
+  The user agent may report a warning to the console indicating that the referrer policy was invalid.
+perform ReportAWarningToTheConsole("the tag was invalid")
+  The user agent may report a warning to the console indicating that the tag was invalid.
+perform ReportAWarningToTheConsole("the requirements were not understood")
+  The user agent may report a warning to the console indicating that the requirements were not understood.
+perform ReportAWarningToTheConsole("the requirement was not understood")
+  The user agent may report a warning to the console indicating that the requirement was not understood.
+let noVarySearchHint = TheDefaultURLSearchVariance()
+  Let _noVarySearchHint_ be the default URL search variance.
+perform ReportAWarningToTheConsole("the `No-Vary-Search` hint was invalid")
+  The user agent may report a warning to the console indicating that the ``No-Vary-Search`` hint was invalid.
+set noVarySearchHint = ParseAURLSearchVariance(input["expects_no_vary_search"])
+  Set _noVarySearchHint_ to the result of parsing a URL search variance given _input_[*"expects_no_vary_search"*].
+return new speculation rule { [[URLs]]: urls, [[predicate]]: predicate, [[eagerness]]: eagerness, [[referrer policy]]: referrerPolicy, [[tags]]: tags, [[requirements]]: requirements, [[no-Vary-Search hint]]: noVarySearchHint }
+  Return a speculation rule with: { URLs → _urls_ ⁏ predicate → _predicate_ ⁏ eagerness → _eagerness_ ⁏ referrer policy → _referrerPolicy_ ⁏ tags → _tags_ ⁏ requirements → _requirements_ ⁏ No-Vary-Search hint → _noVarySearchHint_ }.
+perform ReportAWarningToTheConsole("the document rule predicate was invalid")
+  The user agent may report a warning to the console indicating that the document rule predicate was invalid.
+if #listLength(TheKeysAmong(input, « "and", "or", "not", "href_matches", "selector_matches" »)) is not 1 then
+  If _input_ does not contain exactly one of *"and"*, *"or"*, *"not"*, *"href_matches"*, or *"selector_matches"*:
+perform ReportAWarningToTheConsole("the document rule predicate was empty or ambiguous")
+  The user agent may report a warning to the console indicating that the document rule predicate was empty or ambiguous.
+let predicateType = TheKeysAmong(input, « "and", "or", "not", "href_matches", "selector_matches" »)[0]
+  Let _predicateType_ be the single key found in the previous step.
+if HasAKeyOtherThan(input, « predicateType ») is true then
+  If _input_ has any key other than _predicateType_:
+perform ReportAWarningToTheConsole("the document rule predicate had unexpected extra options")
+  The user agent may report a warning to the console indicating that the document rule predicate had unexpected extra options.
+perform ReportAWarningToTheConsole("the document rule predicate had an invalid clause list")
+  The user agent may report a warning to the console indicating that the document rule predicate had an invalid clause list.
+if HasAKeyOtherThan(input, « "not" ») is true then
+  If _input_ has any key other than *"not"*:
+if HasAKeyOtherThan(input, « "href_matches", "relative_to" ») is true then
+  If _input_ has any key other than *"href_matches"* or *"relative_to"*:
+perform ReportAWarningToTheConsole("the supplied URL pattern was invalid")
+  The user agent may report a warning to the console indicating that the supplied URL pattern was invalid.
+if HasAKeyOtherThan(input, « "selector_matches" ») is true then
+  If _input_ has any key other than *"selector_matches"*:
+perform ReportAWarningToTheConsole("the supplied selector list was invalid")
+  The user agent may report a warning to the console indicating that the supplied selector list was invalid.
+assert not #isReached()
+  Assert: this step is never reached, as one of the previous branches was taken.
+if AreTheSame(candidateA.[[no-Vary-Search hint]], candidateB.[[no-Vary-Search hint]]) is false then return false
+  If _candidateA_'s No-Vary-Search hint is not equal to _candidateB_'s No-Vary-Search hint, then return false.
+if AreEquivalentModuloSearchVariance(candidateA.[[URL]], candidateB.[[URL]], candidateA.[[no-Vary-Search hint]]) is false then return false
+  If _candidateA_'s URL is not equivalent modulo search variance to _candidateB_'s URL given _candidateA_'s No-Vary-Search hint, then return false.
+for each prefetchRecord in document.[[prefetch records]]
+  For each _prefetchRecord_ of _document_'s prefetch records:
+perform ExtendWithTheRedundant(group, candidate, prefetchCandidates)
+  Extend _group_ with all items in _prefetchCandidates_, apart from _candidate_ itself, which are redundant with _candidate_ and whose eagerness is at least as eager as _candidate_'s eagerness.
+if some another in prefetchCandidateGroups satisfies (HaveTheSameItems(another, group) is true) then continue
+  If _prefetchCandidateGroups_ contains another group whose items are the same as _group_, ignoring order, then continue.
+if DoesTheUserAgentPrefetch(group, document) is true then
+  The user agent may run the following steps:
+if HasTheKeyword(AttributeValue(subject, "rel"), "noreferrer") is true then return "no-referrer"
+  If _subject_'s link types includes the `noreferrer` keyword, then return *"no-referrer"*.
+return StateOfTheAttribute(subject, "referrerpolicy")
+  Return the current state of _subject_'s `referrerpolicy` content attribute.
+set tags = SortInAscendingOrder(tags, steps(given tagA, tagB: return IsTheTagLessThan(tagA, tagB)))
+  Sort in ascending order _tags_, with _tagA_ being less than _tagB_ if _tagA_ is null, or if _tagA_ is code unit less than _tagB_.
+for each descendant in ShadowIncludingDescendants(document)
+  For each shadow-including descendant _descendant_ of _document_, in shadow-including tree order:
+if IsAnHTMLElementNamedOneOf(descendant, « "a", "area" ») is false or HasContentAttribute(descendant, "href") is false then continue
+  If _descendant_ is not an `a` or `area` element with an `href` attribute, then continue.
+if IsBeingRendered(descendant) is false or IsPartOfSkippedContents(descendant) is true then continue
+  If _descendant_ is not being rendered or is part of skipped contents, then continue.
+if descendant.[[url]] is null or IsAnHTTPSScheme(descendant.[[url]].[[scheme]]) is false then continue
+  If _descendant_'s url is null, or its scheme is not an HTTP(S) scheme, then continue.
+if predicate is a document rule conjunction then
+  If _predicate_'s type is document rule conjunction:
+else if predicate is a document rule disjunction then
+  Otherwise, if _predicate_'s type is document rule disjunction:
+else if predicate is a document rule negation then
+  Otherwise, if _predicate_'s type is document rule negation:
+else if predicate is a document rule URL pattern predicate then
+  Otherwise, if _predicate_'s type is document rule URL pattern predicate:
+if MatchAURLPattern(pattern, el.[[url]]) is not null then return true
+  If performing a match given _pattern_ and _el_'s url gives a non-null value, then return true.
+else if predicate is a document rule selector predicate then
+  Otherwise, if _predicate_'s type is document rule selector predicate:
+if MatchASelectorAgainstAnElement(selector, el, Root(el)) is ~success~ then return true
+  If performing a match given _selector_ and _el_ with the scoping root set to _el_'s root returns success, then return true.
+let parsedList = GetAStructuredFieldValue(`Speculation-Rules`, "list", response.[[header list]])
+  Let _parsedList_ be the result of getting a structured field value given ``Speculation-Rules`` and *"list"* from _response_'s header list.
+perform InParallel(closure())
+  In parallel:
+perform WaitBeforeTheSpeculationRules()
+  Optionally, wait for an implementation-defined amount of time.
+perform Fetch(request, null, null, null, null, null, closure(response, bodyBytes))
+  Fetch _request_ with the following processResponseConsumeBody steps given response _response_ and null, failure, or a byte sequence _bodyBytes_:
+if IsAnOKStatus(response.[[status]]) is false then return ~unused~
+  If _response_'s status is not an ok status, then abort these steps.
+if HasTheEssence(ExtractAMIMEType(response.[[header list]]), "application/speculationrules+json") is false then return ~unused~
+  If the result of extracting a MIME type from _response_'s header list does not have an essence of *"application/speculationrules+json"*, then abort these steps.
+let ruleSet = ParseASpeculationRuleSetString(bodyText, document, response.[[URL]]); if ruleSet is a throw then return ~unused~
+  Let _ruleSet_ be the result of parsing a speculation rule set string given _bodyText_, _document_, and _response_'s URL. If this throws an exception, then abort these steps.
+#append(ruleSet.[[Value]], document.[[speculation rule sets]])
+  Append _ruleSet_ to _document_'s speculation rule sets.
+let pattern = TheURLPatternOrNull(rawPattern, baseURL)
+  Let _pattern_ be the result of building a URL pattern from an Infra value given _rawPattern_ and _baseURL_. If this step throws an exception, catch the exception and set _pattern_ to null.
+let prefetchCandidateGroups = « »; set document.[[candidates for what the user does]] = « »
+  Let _prefetchCandidateGroups_ be an empty list.
+perform KeepForWhatTheUserDoes(document, group)
+  When deciding whether to execute this *"may"* step, user agents should consider _prefetchCandidate_'s eagerness, in accordance to the current behavior of the user and the definitions of speculation rule eagerness. _prefetchCandidate_'s No-Vary-Search hint can also be useful in implementing the heuristics defined for the speculation rule eagerness values. For example, a user hovering of a link whose URL is equivalent modulo search variance to _prefetchCandidate_'s URL given _prefetchCandidate_'s No-Vary-Search hint could indicate to the user agent that performing this step would be useful. When deciding whether to execute this *"may"* step, user agents should prioritize user preferences (express or implied, such as data-saver or battery-saver modes) over the eagerness supplied by the web developer.
+let result = new speculation rules parse result { [[speculation rule set]]: null, [[error to rethrow]]: null }
+  Let _result_ be a speculation rules parse result whose speculation rule set is null and whose error to rethrow is null.
+let parsed = ParseASpeculationRuleSetString(input, document, DocumentBaseURL(document)); if parsed is a throw then set result.[[error to rethrow]] = parsed.[[Value]] else set result.[[speculation rule set]] = parsed.[[Value]]
+  Parse a speculation rule set string given _input_, _document_, and _document_'s document base URL, catching any exceptions. If this threw an exception, then set _result_'s error to rethrow to that exception. Otherwise, set _result_'s speculation rule set to the return value.
+perform ReportAnException(result.[[error to rethrow]], global)
+  Report an exception given by _result_'s error to rethrow for _global_.
+else perform ReportAnException(result.[[error to rethrow]], global)
+  Otherwise, report an exception given by _result_'s error to rethrow for _global_.

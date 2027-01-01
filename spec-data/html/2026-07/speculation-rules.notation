@@ -1,0 +1,563 @@
+# Speculation rules (§7.6.1, §7.6.3, §8.1.4.9): their data, how their JSON is read, which links of a document they are about, and what is asked of Prefetch for these. That text, No-Vary-Search and the URL Pattern Standard have their
+# own operations, which are called here by what they are for.
+
+# The data (§7.6.1.1).
+
+prose sr-set-prefetch: prefetch rules, a list of speculation rules, initially empty
+
+  fields speculation rule set
+    [[prefetch rules]]: List of speculation rule default « »
+
+prose sr-urls: URLs, an ordered set of URLs
+
+  fields speculation rule
+    [[URLs]]: List of URL
+
+prose sr-predicate: predicate, a document rule predicate or null
+
+  fields speculation rule
+    [[predicate]]: anything
+
+prose sr-eagerness: eagerness, a speculation rule eagerness
+
+  fields speculation rule
+    [[eagerness]]: String
+
+prose sr-referrer-policy: referrer policy, a referrer policy
+
+  fields speculation rule
+    [[referrer policy]]: String
+
+prose sr-tags: tags, an ordered set of speculation rule tags
+
+  fields speculation rule
+    [[tags]]: List of (null | String)
+
+prose sr-requirements: requirements, an ordered set of speculation rule requirements
+
+  fields speculation rule
+    [[requirements]]: List of String
+
+prose sr-nvs-hint: No-Vary-Search hint, a URL search variance
+
+  fields speculation rule
+    [[no-Vary-Search hint]]: anything
+
+prose sr-dr-c-clauses: clauses, a list of document rule predicates
+
+  fields document rule conjunction
+    [[clauses]]: List
+
+prose sr-dr-d-clauses: clauses, a list of document rule predicates
+
+  fields document rule disjunction
+    [[clauses]]: List
+
+prose sr-dr-n-clause: clause, a document rule predicate
+
+  fields document rule negation
+    [[clause]]: anything
+
+prose sr-dr-urlpattern-patterns: patterns, a list of URL patterns
+
+  fields document rule URL pattern predicate
+    [[patterns]]: List
+
+prose sr-dr-cssselector-selectors: selectors, a list of selectors
+
+  fields document rule selector predicate
+    [[selectors]]: List
+
+prose document-sr-sets: Every `Document` has speculation rule sets, a list of speculation rule sets, initially empty.
+
+  fields Document
+    [[speculation rule sets]]: List of speculation rule set default « »
+
+prose sl-candidate-url: URL, a URL
+
+  fields prefetch candidate
+    [[URL]]: URL
+
+prose sl-candidate-nvs-hint: No-Vary-Search hint, a URL search variance
+
+  fields prefetch candidate
+    [[no-Vary-Search hint]]: anything
+
+prose sl-candidate-eagerness: eagerness, a speculation rule eagerness
+
+  fields prefetch candidate
+    [[eagerness]]: String
+
+prose sl-candidate-referrer-policy: referrer policy, a referrer policy
+
+  fields prefetch candidate
+    [[referrer policy]]: String
+
+prose sl-candidate-tags: tags, an ordered set of speculation rule tags
+
+  fields prefetch candidate
+    [[tags]]: List of (null | String)
+
+prose sl-candidate-anonymization-policy: anonymization policy, a prefetch IP anonymization policy
+
+  fields prefetch candidate
+    [[anonymization policy]]: anything
+
+prose cross-origin-prefetch-ip-anonymization-policy: A cross-origin prefetch IP anonymization policy is a struct whose single item is its origin, an origin.
+
+  fields cross origin prefetch IP anonymization policy
+    [[origin]]: anything
+
+# What the strings are, and which one is more eager.
+
+prose speculation-rule-eagerness: A speculation rule eagerness is one of the following strings:
+
+  operation IsASpeculationRuleEagerness(value)
+    if value is one of ("immediate", "eager", "moderate", "conservative") then return true else return false
+
+prose sr-eagerness-less-eager: A speculation rule eagerness _A_ is less eager than another speculation rule eagerness _B_ if _A_ follows _B_ in the above list.
+
+  operation IsLessEagerThan(a, b)
+    let all = « "immediate", "eager", "moderate", "conservative" »
+    if #indexOf(all, a) > #indexOf(all, b) then return true else return false
+
+prose sr-eagerness-at-least-as-eager: A speculation rule eagerness _A_ is at least as eager as another speculation rule eagerness _B_ if _A_ is not less eager than _B_.
+
+  operation IsAtLeastAsEagerAs(a, b)
+    if IsLessEagerThan(a, b) is true then return false else return true
+
+prose speculation-rule-tag: A speculation rule tag is either an ASCII string whose code points are all in the range U+0020 to U+007E inclusive, or null.
+
+  operation IsASpeculationRuleTag(value)
+    if value is null then return true
+    if value is not a String then return false
+    if some codePoint in StringToCodePoints(value) satisfies (codePoint < 0x20 or codePoint > 0x7E) then return false
+    return true
+
+prose speculation-rule-requirement: A speculation rule requirement is the string *"anonymous-client-ip-when-cross-origin"*.
+
+  operation IsASpeculationRuleRequirement(value)
+    if value is "anonymous-client-ip-when-cross-origin" then return true else return false
+
+# Reading them (§7.6.1.2).
+
+clause parse-a-speculation-rule-set-string: To parse a speculation rule set string given a string _input_, a `Document` _document_, and a URL _baseURL_:
+
+  operation ParseASpeculationRuleSetString(input, document, baseURL): normal(speculation rule set) | throw
+    let parsed = ? ParseAJSONStringToAnInfraValue(input)
+    if parsed is not an ordered map then throw TypeError
+    let result = new speculation rule set { }
+    let tag = null
+    if Exists(parsed, "tag") is true then
+      if IsASpeculationRuleTag(parsed["tag"]) is false then throw TypeError
+      set tag = parsed["tag"]
+    let typesToTreatAsPrefetch = « "prefetch" »
+    if DoesTheUserAgentPrefetchWhatIsToBePrerendered() is true then #append("prerender", typesToTreatAsPrefetch)
+    for each type in typesToTreatAsPrefetch
+      if Exists(parsed, type) is true then
+        if parsed[type] is a List then
+          for each rule in parsed[type]
+            set rule = ParseASpeculationRule(rule, tag, document, baseURL)
+            if rule is null then continue
+            #append(rule, result.[[prefetch rules]])
+        else perform ReportAWarningToTheConsole("the rules list for the type needs to be a JSON array")
+    return result
+
+open parse-a-speculation-rule-set-string#7: The user agent may append *"prerender"* to _typesToTreatAsPrefetch_.
+  chosen: it does not: it takes a rule for what the rule says, and prerendering is Prefetch's own
+
+  operation DoesTheUserAgentPrefetchWhatIsToBePrerendered()
+    return false
+
+clause parse-a-speculation-rule: To parse a speculation rule given a map _input_, a speculation rule tag _rulesetLevelTag_, a `Document` _document_, and a URL _baseURL_:
+
+  operation ParseASpeculationRule(input, rulesetLevelTag, document, baseURL)
+    if input is not an ordered map then
+      perform ReportAWarningToTheConsole("the rule needs to be a JSON object")
+      return null
+    if HasAKeyOtherThan(input, « "source", "urls", "where", "relative_to", "eagerness", "referrer_policy", "tag", "requires", "expects_no_vary_search", "target_hint" ») is true then
+      perform ReportAWarningToTheConsole("the rule has unrecognized keys")
+      return null
+    let source = null
+    if Exists(input, "source") is true then set source = input["source"]
+    else if Exists(input, "urls") is true and Exists(input, "where") is false then set source = "list"
+    else if Exists(input, "where") is true and Exists(input, "urls") is false then set source = "document"
+    if source is not one of ("list", "document") then
+      perform ReportAWarningToTheConsole("a source could not be inferred or an invalid source was specified")
+      return null
+    let urls = « »
+    let predicate = null
+    if source is "list" then
+      if Exists(input, "where") is true then
+        perform ReportAWarningToTheConsole("there were conflicting sources for this rule")
+        return null
+      if Exists(input, "relative_to") is true then
+        if input["relative_to"] is not one of ("ruleset", "document") then
+          perform ReportAWarningToTheConsole("the supplied relative-to value was invalid")
+          return null
+        if input["relative_to"] is "document" then set baseURL = DocumentBaseURL(document)
+      if Exists(input, "urls") is false or input["urls"] is not a List then
+        perform ReportAWarningToTheConsole("the supplied URL list was invalid")
+        return null
+      for each urlString in input["urls"]
+        if urlString is not a String then
+          perform ReportAWarningToTheConsole("the supplied URL must be a string")
+          return null
+        let parsedURL = URLParser(urlString, baseURL)
+        if parsedURL is ~failure~ or IsAnHTTPSScheme(parsedURL.[[scheme]]) is false then
+          perform ReportAWarningToTheConsole("the supplied URL string was unparseable")
+          continue
+        #append(parsedURL, urls)
+    if source is "document" then
+      if Exists(input, "urls") is true or Exists(input, "relative_to") is true then
+        perform ReportAWarningToTheConsole("there were conflicting sources for this rule")
+        return null
+      if Exists(input, "where") is false then set predicate = new document rule conjunction { [[clauses]]: « » }
+      else set predicate = ParseADocumentRulePredicate(input["where"], document, baseURL)
+      if predicate is null then return null
+    if source is "list" then let eagerness = "immediate" else let eagerness = "conservative"
+    if Exists(input, "eagerness") is true then
+      if IsASpeculationRuleEagerness(input["eagerness"]) is false then
+        perform ReportAWarningToTheConsole("the eagerness was invalid")
+        return null
+      set eagerness = input["eagerness"]
+    let referrerPolicy = ""
+    if Exists(input, "referrer_policy") is true then
+      if IsAReferrerPolicy(input["referrer_policy"]) is false then
+        perform ReportAWarningToTheConsole("the referrer policy was invalid")
+        return null
+      set referrerPolicy = input["referrer_policy"]
+    let tags = « »
+    if rulesetLevelTag is not null then perform AddToSet(rulesetLevelTag, tags)
+    if Exists(input, "tag") is true then
+      if IsASpeculationRuleTag(input["tag"]) is false then
+        perform ReportAWarningToTheConsole("the tag was invalid")
+        return null
+      perform AddToSet(input["tag"], tags)
+    if #isEmpty(tags) then perform AddToSet(null, tags)
+    assert #listLength(tags) is one of (1, 2)
+    let requirements = « »
+    if Exists(input, "requires") is true then
+      if input["requires"] is not a List then
+        perform ReportAWarningToTheConsole("the requirements were not understood")
+        return null
+      for each requirement in input["requires"]
+        if IsASpeculationRuleRequirement(requirement) is false then
+          perform ReportAWarningToTheConsole("the requirement was not understood")
+          return null
+        perform AddToSet(requirement, requirements)
+    let noVarySearchHint = TheDefaultURLSearchVariance()
+    if Exists(input, "expects_no_vary_search") is true then
+      if input["expects_no_vary_search"] is not a String then
+        perform ReportAWarningToTheConsole("the `No-Vary-Search` hint was invalid")
+        return null
+      set noVarySearchHint = ParseAURLSearchVariance(input["expects_no_vary_search"])
+    return new speculation rule { [[URLs]]: urls, [[predicate]]: predicate, [[eagerness]]: eagerness, [[referrer policy]]: referrerPolicy, [[tags]]: tags, [[requirements]]: requirements, [[no-Vary-Search hint]]: noVarySearchHint }
+
+helper parse-a-speculation-rule: “a referrer policy”: one of the strings that the Referrer Policy standard has in its section 3, which are the states of a `referrerpolicy` attribute, too
+
+  operation IsAReferrerPolicy(value)
+    if value is one of ("", "no-referrer", "no-referrer-when-downgrade", "same-origin", "origin", "strict-origin", "origin-when-cross-origin", "strict-origin-when-cross-origin", "unsafe-url") then return true else return false
+
+helper parse-a-speculation-rule: “has any key other than …”
+
+  operation HasAKeyOtherThan(map, keys)
+    if some pair in PairsOf(map) satisfies (keys does not contain pair[0]) then return true
+    return false
+
+clause parse-a-document-rule-predicate: To parse a document rule predicate given a value _input_, a `Document` _document_, and a URL _baseURL_:
+
+  operation ParseADocumentRulePredicate(input, document, baseURL)
+    if input is not an ordered map then
+      perform ReportAWarningToTheConsole("the document rule predicate was invalid")
+      return null
+    if #listLength(TheKeysAmong(input, « "and", "or", "not", "href_matches", "selector_matches" »)) is not 1 then
+      perform ReportAWarningToTheConsole("the document rule predicate was empty or ambiguous")
+      return null
+    let predicateType = TheKeysAmong(input, « "and", "or", "not", "href_matches", "selector_matches" »)[0]
+    if predicateType is one of ("and", "or") then
+      if HasAKeyOtherThan(input, « predicateType ») is true then
+        perform ReportAWarningToTheConsole("the document rule predicate had unexpected extra options")
+        return null
+      if input[predicateType] is not a List then
+        perform ReportAWarningToTheConsole("the document rule predicate had an invalid clause list")
+        return null
+      let clauses = « »
+      for each rawClause in input[predicateType]
+        let clause = ParseADocumentRulePredicate(rawClause, document, baseURL)
+        if clause is null then return null
+        #append(clause, clauses)
+      if predicateType is "and" then return new document rule conjunction { [[clauses]]: clauses }
+      return new document rule disjunction { [[clauses]]: clauses }
+    if predicateType is "not" then
+      if HasAKeyOtherThan(input, « "not" ») is true then
+        perform ReportAWarningToTheConsole("the document rule predicate had unexpected extra options")
+        return null
+      let clause = ParseADocumentRulePredicate(input[predicateType], document, baseURL)
+      if clause is null then return null
+      return new document rule negation { [[clause]]: clause }
+    if predicateType is "href_matches" then
+      if HasAKeyOtherThan(input, « "href_matches", "relative_to" ») is true then
+        perform ReportAWarningToTheConsole("the document rule predicate had unexpected extra options")
+        return null
+      if Exists(input, "relative_to") is true then
+        if input["relative_to"] is not one of ("ruleset", "document") then
+          perform ReportAWarningToTheConsole("the supplied relative-to value was invalid")
+          return null
+        if input["relative_to"] is "document" then set baseURL = DocumentBaseURL(document)
+      let rawPatterns = input["href_matches"]
+      if rawPatterns is not a List then set rawPatterns = « rawPatterns »
+      let patterns = « »
+      for each rawPattern in rawPatterns
+        let pattern = TheURLPatternOrNull(rawPattern, baseURL)
+        if pattern is null then
+          perform ReportAWarningToTheConsole("the supplied URL pattern was invalid")
+          return null
+        #append(pattern, patterns)
+      return new document rule URL pattern predicate { [[patterns]]: patterns }
+    if predicateType is "selector_matches" then
+      if HasAKeyOtherThan(input, « "selector_matches" ») is true then
+        perform ReportAWarningToTheConsole("the document rule predicate had unexpected extra options")
+        return null
+      let rawSelectors = input["selector_matches"]
+      if rawSelectors is not a List then set rawSelectors = « rawSelectors »
+      let selectors = « »
+      for each rawSelector in rawSelectors
+        let parsedSelectorList = ~failure~
+        if rawSelector is a String then set parsedSelectorList = ParseASelector(rawSelector)
+        if parsedSelectorList is ~failure~ then
+          perform ReportAWarningToTheConsole("the supplied selector list was invalid")
+          return null
+        for each selector in parsedSelectorList do #append(selector, selectors)
+      return new document rule selector predicate { [[selectors]]: selectors }
+    assert not #isReached()
+
+helper parse-a-document-rule-predicate: “exactly one of” some keys, and “the single key found in the previous step”
+
+  operation TheKeysAmong(map, keys)
+    return all key in keys satisfying (Exists(map, key) is true)
+
+helper parse-a-document-rule-predicate: “the result of building a URL pattern from an Infra value given _rawPattern_ and _baseURL_. If this step throws an exception, catch the exception and set _pattern_ to null.”
+
+  operation TheURLPatternOrNull(rawPattern, baseURL)
+    let pattern = BuildAURLPatternFromAnInfraValue(rawPattern, baseURL)
+    if pattern is a throw then return null
+    return pattern.[[Value]]
+
+# Which links and which candidates (§7.6.1.3).
+
+clause sl-candidate-redundant-with: A speculative load candidate _candidateA_ is redundant with another speculative load candidate _candidateB_ if the following steps return true:
+
+  operation IsRedundantWith(candidateA, candidateB)
+    if AreTheSame(candidateA.[[no-Vary-Search hint]], candidateB.[[no-Vary-Search hint]]) is false then return false
+    if AreEquivalentModuloSearchVariance(candidateA.[[URL]], candidateB.[[URL]], candidateA.[[no-Vary-Search hint]]) is false then return false
+    return true
+
+clause inner-consider-speculative-loads-steps: The inner consider speculative loads steps for a `Document` _document_ are:
+
+  operation InnerConsiderSpeculativeLoadsSteps(document)
+    if IsFullyActive(document) is false then return ~unused~
+    let prefetchCandidates = « »
+    for each ruleSet in document.[[speculation rule sets]]
+      for each rule in ruleSet.[[prefetch rules]]
+        let anonymizationPolicy = null
+        if rule.[[requirements]] contains "anonymous-client-ip-when-cross-origin" then set anonymizationPolicy = new cross origin prefetch IP anonymization policy { [[origin]]: document.[[origin]] }
+        for each url in rule.[[URLs]]
+          let referrerPolicy = ComputeASpeculativeLoadReferrerPolicy(rule, null)
+          #append(new prefetch candidate { [[URL]]: url, [[no-Vary-Search hint]]: rule.[[no-Vary-Search hint]], [[eagerness]]: rule.[[eagerness]], [[referrer policy]]: referrerPolicy, [[tags]]: rule.[[tags]], [[anonymization policy]]: anonymizationPolicy }, prefetchCandidates)
+        if rule.[[predicate]] is not null then
+          let links = FindMatchingLinks(document, rule.[[predicate]])
+          for each link in links
+            let referrerPolicy = ComputeASpeculativeLoadReferrerPolicy(rule, link)
+            #append(new prefetch candidate { [[URL]]: link.[[url]], [[no-Vary-Search hint]]: rule.[[no-Vary-Search hint]], [[eagerness]]: rule.[[eagerness]], [[referrer policy]]: referrerPolicy, [[tags]]: rule.[[tags]], [[anonymization policy]]: anonymizationPolicy }, prefetchCandidates)
+    for each prefetchRecord in document.[[prefetch records]]
+      if prefetchRecord.[[source]] is not "speculation rules" then continue
+      assert prefetchRecord.[[state]] is not "canceled"
+      if IsStillBeingSpeculated(prefetchRecord, prefetchCandidates) is false then perform CancelAndDiscard(prefetchRecord, document)
+    let prefetchCandidateGroups = « »; set document.[[candidates for what the user does]] = « »
+    for each candidate in prefetchCandidates
+      let group = « candidate »
+      perform ExtendWithTheRedundant(group, candidate, prefetchCandidates)
+      if some another in prefetchCandidateGroups satisfies (HaveTheSameItems(another, group) is true) then continue
+      #append(group, prefetchCandidateGroups)
+    for each group in prefetchCandidateGroups
+      if DoesTheUserAgentPrefetch(group, document) is true then
+        let prefetchCandidate = group[0]
+        let tagsToSend = CollectTagsFromSpeculativeLoadCandidates(group)
+        let prefetchRecord = new prefetch record { [[source]]: "speculation rules", [[URL]]: prefetchCandidate.[[URL]], [[no-Vary-Search hint]]: prefetchCandidate.[[no-Vary-Search hint]], [[referrer policy]]: prefetchCandidate.[[referrer policy]], [[anonymization policy]]: prefetchCandidate.[[anonymization policy]], [[tags]]: tagsToSend }
+        perform StartAReferrerInitiatedNavigationalPrefetch(document, prefetchRecord)
+      perform KeepForWhatTheUserDoes(document, group)
+
+helper inner-consider-speculative-loads-steps: “_document_'s prefetch records”: what Prefetch gives each `Document`. There are none before something starts a prefetch
+
+  fields Document
+    [[prefetch records]]: List default « »
+
+open inner-consider-speculative-loads-steps#7.1: The user agent may run the following steps:
+  chosen: it runs them for a candidate whose eagerness is “immediate”, which the text wants enacted “as soon as practical” (§7.6.1.1), when none is there yet for its URL. The others wait for what a user does with a link
+
+  operation DoesTheUserAgentPrefetch(group, document)
+    if group[0].[[eagerness]] is not "immediate" then return false
+    if some record in document.[[prefetch records]] satisfies (URLSerializer(record.[[URL]]) is URLSerializer(group[0].[[URL]])) then return false
+    return true
+
+helper inner-consider-speculative-loads-steps: “user agents should consider _prefetchCandidate_'s eagerness, in accordance to the current behavior of the user”: the candidates that no prefetch was started for are there when a user does something with a link, and each time that the steps run they are found anew
+
+  fields Document
+    [[candidates for what the user does]]: List default « »
+
+helper inner-consider-speculative-loads-steps: “user agents should consider _prefetchCandidate_'s eagerness, in accordance to the current behavior of the user”
+
+  operation KeepForWhatTheUserDoes(document, group)
+    if group[0].[[eagerness]] is not "immediate" then #append(group, document.[[candidates for what the user does]])
+
+helper inner-consider-speculative-loads-steps: “Extend _group_ with all items in _prefetchCandidates_, apart from _candidate_ itself, which are redundant with _candidate_ and whose eagerness is at least as eager as _candidate_'s eagerness.”
+
+  operation ExtendWithTheRedundant(group, candidate, candidates)
+    for each other in candidates satisfying (other is not candidate and IsRedundantWith(other, candidate) is true and IsAtLeastAsEagerAs(other.[[eagerness]], candidate.[[eagerness]]) is true)
+      #append(other, group)
+
+helper inner-consider-speculative-loads-steps: “another group whose items are the same as _group_, ignoring order”
+
+  operation HaveTheSameItems(a, b)
+    if #listLength(a) is not #listLength(b) then return false
+    if some item in a satisfies (b does not contain item) then return false
+    return true
+
+clause compute-a-speculative-load-referrer-policy: To compute a speculative load referrer policy given a speculation rule _rule_ and an `a` element, `area` element, or null _link_:
+
+  operation ComputeASpeculativeLoadReferrerPolicy(rule, link)
+    if rule.[[referrer policy]] is not "" then return rule.[[referrer policy]]
+    if link is null then return ""
+    return HyperlinkReferrerPolicy(link)
+
+clause hyperlink-referrer-policy: The hyperlink referrer policy for an element _subject_ is the value returned by the following steps:
+
+  operation HyperlinkReferrerPolicy(subject)
+    if HasTheKeyword(AttributeValue(subject, "rel"), "noreferrer") is true then return "no-referrer"
+    return StateOfTheAttribute(subject, "referrerpolicy")
+
+clause collect-tags-from-speculative-load-candidates: To collect tags from speculative load candidates given a list of speculative load candidates _candidates_:
+
+  operation CollectTagsFromSpeculativeLoadCandidates(candidates)
+    let tags = « »
+    for each candidate in candidates
+      for each tag in candidate.[[tags]]
+        perform AddToSet(tag, tags)
+    set tags = SortInAscendingOrder(tags, steps(given tagA, tagB: return IsTheTagLessThan(tagA, tagB)))
+    return tags
+
+clause find-matching-links: To find matching links given a `Document` _document_ and a document rule predicate _predicate_:
+
+  operation FindMatchingLinks(document, predicate)
+    let links = « »
+    for each descendant in ShadowIncludingDescendants(document)
+      if IsAnHTMLElementNamedOneOf(descendant, « "a", "area" ») is false or HasContentAttribute(descendant, "href") is false then continue
+      if IsBeingRendered(descendant) is false or IsPartOfSkippedContents(descendant) is true then continue
+      if descendant.[[url]] is null or IsAnHTTPSScheme(descendant.[[url]].[[scheme]]) is false then continue
+      if DoesThePredicateMatch(predicate, descendant) is true then #append(descendant, links)
+    return links
+
+clause dr-predicate-matches: A document rule predicate _predicate_ matches an `a` or `area` element _el_ if the following steps return true, switching on _predicate_'s type:
+
+  operation DoesThePredicateMatch(predicate, el)
+    if predicate is a document rule conjunction then
+      for each clause in predicate.[[clauses]]
+        if DoesThePredicateMatch(clause, el) is false then return false
+      return true
+    else if predicate is a document rule disjunction then
+      for each clause in predicate.[[clauses]]
+        if DoesThePredicateMatch(clause, el) is true then return true
+      return false
+    else if predicate is a document rule negation then
+      if DoesThePredicateMatch(predicate.[[clause]], el) is true then return false
+      return true
+    else if predicate is a document rule URL pattern predicate then
+      for each pattern in predicate.[[patterns]]
+        if MatchAURLPattern(pattern, el.[[url]]) is not null then return true
+      return false
+    else if predicate is a document rule selector predicate then
+      for each selector in predicate.[[selectors]]
+        if MatchASelectorAgainstAnElement(selector, el, Root(el)) is ~success~ then return true
+      return false
+
+# The header (§7.6.3).
+
+clause process-the-speculation-rules-header: To process the ``Speculation-Rules`` header given a `Document` _document_ and a response _response_:
+
+  operation ProcessTheSpeculationRulesHeader(document, response)
+    let parsedList = GetAStructuredFieldValue(`Speculation-Rules`, "list", response.[[header list]])
+    if parsedList is null then return ~unused~
+    for each item in parsedList
+      if item is not a String then continue
+      let url = URLParser(item, DocumentBaseURL(document))
+      if url is ~failure~ then continue
+      perform InParallel(closure())
+        perform WaitBeforeTheSpeculationRules()
+        perform QueueAGlobalTask(~speculation rules task source~, document.[[Realm]].[[GlobalObject]], closure())
+          let request = new request { [[URL]]: url, [[destination]]: "speculationrules", [[mode]]: "cors" }
+          perform Fetch(request, null, null, null, null, null, closure(response, bodyBytes))
+            if bodyBytes is one of (null, ~failure~) then return ~unused~
+            if IsAnOKStatus(response.[[status]]) is false then return ~unused~
+            if HasTheEssence(ExtractAMIMEType(response.[[header list]]), "application/speculationrules+json") is false then return ~unused~
+            let bodyText = UTF8Decode(bodyBytes)
+            let ruleSet = ParseASpeculationRuleSetString(bodyText, document, response.[[URL]]); if ruleSet is a throw then return ~unused~
+            #append(ruleSet.[[Value]], document.[[speculation rule sets]])
+            perform ConsiderSpeculativeLoads(document)
+
+helper process-the-speculation-rules-header: “the result of extracting a MIME type from … does not have an essence of …”
+
+  operation HasTheEssence(mimeType, essence)
+    if mimeType is ~failure~ then return false
+    if Essence(mimeType) is essence then return true
+    return false
+
+# What a `script` element with such rules has for its result (§8.1.4.9).
+
+helper speculation-rules-parse-result: “A speculation rule set or null.”
+
+  fields speculation rules parse result
+    [[speculation rule set]]: (null | speculation rule set) default null
+
+helper speculation-rules-parse-result: “A JavaScript value representing an error that will prevent using these speculation rules, when non-null.”
+
+  fields speculation rules parse result
+    [[error to rethrow]]: anything default null
+
+clause create-a-speculation-rules-parse-result: To create a speculation rules parse result given a string _input_ and a `Document` _document_:
+
+  operation CreateASpeculationRulesParseResult(input, document)
+    let result = new speculation rules parse result { [[speculation rule set]]: null, [[error to rethrow]]: null }
+    let parsed = ParseASpeculationRuleSetString(input, document, DocumentBaseURL(document)); if parsed is a throw then set result.[[error to rethrow]] = parsed.[[Value]] else set result.[[speculation rule set]] = parsed.[[Value]]
+    return result
+
+clause register-speculation-rules: To register speculation rules given a `Window` _global_, a speculation rules parse result _result_, and an optional boolean _queueErrors_ (default false):
+
+  operation RegisterSpeculationRules(global, result, optional queueErrors = false)
+    if result.[[error to rethrow]] is not null then
+      if queueErrors is true then perform QueueAGlobalTask(~DOM manipulation task source~, global, closure())
+        perform ReportAnException(result.[[error to rethrow]], global)
+      else perform ReportAnException(result.[[error to rethrow]], global)
+      return ~unused~
+    #append(result.[[speculation rule set]], global.[[associated Document]].[[speculation rule sets]])
+    perform ConsiderSpeculativeLoads(global.[[associated Document]])
+
+clause unregister-speculation-rules: To unregister speculation rules given a `Window` _global_ and a speculation rules parse result _result_:
+
+  operation UnregisterSpeculationRules(global, result)
+    if result.[[error to rethrow]] is not null then return ~unused~
+    #remove(result.[[speculation rule set]], global.[[associated Document]].[[speculation rule sets]])
+    perform ConsiderSpeculativeLoads(global.[[associated Document]])
+
+clause update-speculation-rules: To update speculation rules given a `Window` _global_, a speculation rules parse result _oldResult_, and a speculation rules parse result _newResult_:
+
+  operation UpdateSpeculationRules(global, oldResult, newResult)
+    #remove(oldResult.[[speculation rule set]], global.[[associated Document]].[[speculation rule sets]])
+    perform RegisterSpeculationRules(global, newResult, true)
+
+helper collect-tags-from-speculative-load-candidates: “_tagA_ being less than _tagB_ if _tagA_ is null, or if _tagA_ is code unit less than _tagB_”: no tag is there twice, so only one of the two is null
+
+  operation IsTheTagLessThan(tagA, tagB)
+    if tagA is null then return true
+    if tagB is null then return false
+    return IsCodeUnitLessThan(tagA, tagB)

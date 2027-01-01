@@ -48,6 +48,15 @@ Each entry gives: the reference and the clause or API, what the reference does, 
 - **Approval**: vjeux's rule above, Dec 28 2026; the decisions inbox applied it to the web the same day.
 - **Tests**: `corrections_of_the_web_standards_have_a_page_and_fit`.
 
+### The items of a list in JSON are named by Numbers (Infra §6, steps 2.3.1 and 2.3.2)
+
+- **The reference**: ToString is asked for the name of a mathematical value, and it is for values of the language only.
+- **Here** ([names-of-the-items-of-a-list](docs/spec-issues/names-of-the-items-of-a-list.md)): for that of the Number with this value. The correction is in `spec-data/infra/2026-07/corrections.txt`, and holds in every profile.
+- **Why**: read as written, an assertion of ToString fails for each list in JSON.
+- **Browsers**: every one of them reads and writes lists.
+- **Approval**: vjeux, Dec 28 2026, 08:49 Paris: "Thanks! Let's build what is live for these cases instead of the literal spec. Keep it in differences.md".
+- **Tests**: `corrections_of_the_web_standards_have_a_page_and_fit`; `suite operations/speculation`.
+
 ### An async iterator without a `return` method closes (Web IDL §3.2.22.1, to close an async iterator, step 5)
 
 - **The reference**: step 5 asks whether _returnMethod_ is *undefined*, which is a Completion Record there, so it never is, and step 6 calls *undefined*.

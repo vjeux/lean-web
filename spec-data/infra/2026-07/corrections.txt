@@ -1,0 +1,16 @@
+# What is generated differently from how the Infra Standard writes it, because the text contradicts itself or stops a run (spec 010 FR7). Each has a page in docs/spec-issues/ and an entry in DIFFERENCES.md. The
+# transcription itself says what the standard says.
+
+correction names-of-the-items-of-a-list
+  in convert-a-json-derived-javascript-value-to-an-infra-value ConvertAJSONDerivedJavaScriptValueToAnInfraValue
+  step 2.3.1
+    let indexName = ! ToString(index)
+  becomes
+    let indexName = ! ToString(#toNumber(index))
+
+correction names-of-the-items-of-a-list
+  in convert-an-infra-value-to-a-json-compatible-javascript-value ConvertAnInfraValueToAJSONCompatibleJavaScriptValue
+  step 2.3.2
+    perform ! CreateDataPropertyOrThrow(jsValue, ! ToString(i), listItemJSValue)
+  becomes
+    perform ! CreateDataPropertyOrThrow(jsValue, ! ToString(#toNumber(i)), listItemJSValue)

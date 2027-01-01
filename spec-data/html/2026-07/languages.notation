@@ -1,4 +1,4 @@
-# The language and the direction of a text (§3.2.6.1, §3.2.6.4). A direction is called "ltr" or "rtl", as the canvas and CSS's property have it.
+# The language and the direction of a text (§3.2.6.2, §3.2.6.4). A direction is called "ltr" or "rtl", as the canvas and CSS's property have it.
 
 clause language: To determine the language of a node, user agents must use the first appropriate step in the following list:
 

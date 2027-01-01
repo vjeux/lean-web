@@ -1,8 +1,8 @@
 # What the web's texts about drawings give, beside three browsers
 
-Cases that go through the operations of SVG 2, SVG Animations, SMIL Animation, CSS Color 4, Compositing, Filter Effects, CSS Masking, Geometry Interfaces and HTML's canvas, held against what Chromium 159.0.8154.112, Firefox 162.0.2 and WebKit 27.2 show for the same scripts (spec 023 FR10 to FR12, FR14; spec 065 FR3 to FR11).
+Cases that go through the operations of SVG 2, SVG Animations, SMIL Animation, CSS Color 4, Compositing, Filter Effects, CSS Masking, Geometry Interfaces and HTML (the canvas, markup, what a document gives of its tree, and speculation rules), held against what Chromium 159.0.8154.112, Firefox 162.0.2 and WebKit 27.2 show for the same scripts (spec 023 FR10 to FR12, FR14; spec 065 FR3 to FR11).
 
-- `<name>.js` is a script of cases. It calls `test("<name>", <a function>)`, and what the function returns is shown as text. `internal(…)` is a case for our own steps, which no browser has: it asks an operation by its name, `ask("TheUnionOf", …)`, and is right when it comes to its end.
+- `<name>.js` is a script of cases. It calls `test("<name>", <a function>)`, and what the function returns is shown as text. `internal(…)` is a case for our own steps, which no browser has: it asks an operation by its name, `ask("TheUnionOf", …)`, and is right when it comes to its end. Where a text says what has to come out, the case throws when something else does, and then it is wrong (`speculation.js`).
 - `answers/<name>.txt` is what the browsers show, one line for all where they agree. A word that comes several times has its number behind it, and `-` is a pixel without a color.
 - `page.html` and `page.js` run the scripts in a browser. They give them the functions that `lean-web-operations` gives them: `svg(markup)`, `picture(element, width, height)`, `color(text)`, `hit(root, x, y)`, `focusable(element)`, `style(element, property)`, `languageOf(element)` and `directionOf(element)`, and `later(steps, read)`, which takes one step after the other, each in a frame of its own, and reads after each.
 

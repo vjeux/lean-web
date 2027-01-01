@@ -74,6 +74,7 @@
   the topmost element in the ⟦stack of open elements⟧(#stack-of-open-elements)
 #listLength($a)
   $a's size
+  $a's ⟦size⟧(infra#list-size)
 #newRecord(~task~)
   a new ⟦task⟧(#concept-task)
 #result()
@@ -121,7 +122,10 @@ $a.[[Realm]].[[GlobalObject]]
 $a.[[Realm]].[[HostDefined]]
   $a's ⟦relevant settings object⟧(#relevant-settings-object)
 $a.[[URL]]
+  $a's ⟦URL⟧(#sl-candidate-url)
   $a's ⟦URL⟧(dom#concept-document-url)
+$a.[[URLs]]
+  $a's ⟦URLs⟧(#sr-urls)
 $a.[[about base URL]]
   $a's ⟦about base URL⟧(#concept-document-about-base-url)
 $a.[[about-to-be-notified rejected promises list]]
@@ -130,6 +134,8 @@ $a.[[active speculative HTML parser]]
   $a's ⟦active speculative HTML parser⟧(#active-speculative-html-parser)
 $a.[[already started]]
   $a's ⟦already started⟧(#already-started)
+$a.[[anonymization policy]]
+  $a's ⟦anonymization policy⟧(#sl-candidate-anonymization-policy)
 $a.[[associated Document]]
   $a's ⟦associated `Document`⟧(#concept-document-window)
 $a.[[associated OffscreenCanvas object]]
@@ -157,6 +163,11 @@ $a.[[canvas context mode]]
 $a.[[children]]
   $a's ⟦children⟧(#concept-mock-children)
   $a's ⟦children⟧(dom#concept-tree-child)
+$a.[[clause]]
+  $a's ⟦clause⟧(#sr-dr-n-clause)
+$a.[[clauses]]
+  $a's ⟦clauses⟧(#sr-dr-c-clauses)
+  $a's ⟦clauses⟧(#sr-dr-d-clauses)
 $a.[[color space]]
   $a's ⟦color space⟧(#concept-canvas-color-space)
 $a.[[colorSpace]]
@@ -217,6 +228,10 @@ $a.[[disabled]]
   $a's ⟦disabled⟧(#selectedcontent-disabled)
 $a.[[document]]
   $a's ⟦document⟧(#concept-task-document)
+$a.[[eagerness]]
+  $a's ⟦eagerness⟧(#sr-eagerness)
+$a.[[error to rethrow]]
+  $a's ⟦error to rethrow⟧(#srpr-error-to-rethrow)
 $a.[[event handler map]]
   $a's ⟦event handler map⟧(#event-handler-map)
 $a.[[event loop]]
@@ -273,10 +288,15 @@ $a.[[namespace]]
   $a's ⟦namespace⟧(dom#concept-element-namespace)
 $a.[[networkState]]
   $a's ⟦`networkState`⟧(#dom-media-networkstate) attribute
+$a.[[no-Vary-Search hint]]
+  $a's ⟦No-Vary-Search hint⟧(#sl-candidate-nvs-hint)
+  $a's ⟦No-Vary-Search hint⟧(#sr-nvs-hint)
 $a.[[node document]]
   $a's ⟦node document⟧(dom#concept-node-document)
 $a.[[observed attributes]]
   $a's ⟦observed attributes⟧(#concept-custom-element-definition-observed-attributes)
+$a.[[origin]]
+  $a's ⟦origin⟧(dom#concept-document-origin)
 $a.[[outstanding rejected promises weak set]]
   $a's ⟦outstanding rejected promises weak set⟧(#outstanding-rejected-promises-weak-set)
 $a.[[owner set]]
@@ -289,6 +309,8 @@ $a.[[parser document]]
   $a's ⟦parser document⟧(#parser-document)
 $a.[[parser inserted flag]]
   $a's ⟦parser inserted flag⟧(#parser-inserted-flag)
+$a.[[patterns]]
+  $a's ⟦patterns⟧(#sr-dr-urlpattern-patterns)
 $a.[[pending parsing-blocking script]]
   $a's ⟦pending parsing-blocking script⟧(#pending-parsing-blocking-script)
 $a.[[performing a microtask checkpoint]]
@@ -297,6 +319,10 @@ $a.[[pixelFormat]]
   $a's ⟦`pixelFormat`⟧(#dom-imagedata-pixelformat) attribute
   the value of $a's ⟦`pixelFormat`⟧(#dom-imagedata-pixelformat) attribute
   the ⟦`pixelFormat`⟧(=dom-imagedata-pixelformat) attribute of $a
+$a.[[predicate]]
+  $a's ⟦predicate⟧(#sr-predicate)
+$a.[[prefetch rules]]
+  $a's ⟦prefetch rules⟧(#sr-set-prefetch)
 $a.[[preparation-time document]]
   $a's ⟦preparation-time document⟧(#preparation-time-document)
 $a.[[ready to be parser-executed]]
@@ -305,12 +331,19 @@ $a.[[readyState]]
   $a's ⟦`readyState`⟧(#dom-media-readystate) attribute
 $a.[[realm execution context]].()
   $a's ⟦realm execution context⟧(#realm-execution-context)
+$a.[[referrer policy]]
+  $a's ⟦referrer policy⟧(#sl-candidate-referrer-policy)
+  $a's ⟦referrer policy⟧(#sr-referrer-policy)
 $a.[[render-blocking element set]]
   $a's ⟦render-blocking element set⟧(#render-blocking-element-set)
 $a.[[render-blocking]]
   $a's ⟦render-blocking⟧(#concept-script-fetch-options-render-blocking)
+$a.[[requirements]]
+  $a's ⟦requirements⟧(#sr-requirements)
 $a.[[result]]
   $a's ⟦result⟧(#concept-script-result)
+$a.[[scheme]]
+  $a's ⟦scheme⟧(url#concept-url-scheme)
 $a.[[script evaluation environment settings object set]]
   $a's ⟦script evaluation environment settings object set⟧(#script-evaluation-environment-settings-object-set)
 $a.[[script nesting level]]
@@ -319,6 +352,8 @@ $a.[[script-blocking style sheet set]]
   $a's ⟦script-blocking style sheet set⟧(#script-blocking-style-sheet-set)
 $a.[[scripting mode]]
   $a's ⟦scripting mode⟧(#scripting-mode)
+$a.[[selectors]]
+  $a's ⟦selectors⟧(#sr-dr-cssselector-selectors)
 $a.[[serializable]]
   $a's ⟦serializable⟧(dom#shadowroot-serializable)
 $a.[[set of scripts that will execute as soon as possible]]
@@ -331,19 +366,30 @@ $a.[[shadow root]]
   $a's ⟦shadow root⟧(dom#concept-element-shadow-root)
 $a.[[source]]
   $a's ⟦source⟧(#concept-task-source)
+  $a's ⟦source⟧(prefetch#prefetch-record-source)
+$a.[[speculation rule set]]
+  $a's ⟦speculation rule set⟧(#srpr-sr-set)
+$a.[[speculation rule sets]]
+  $a's ⟦speculation rule sets⟧(#document-sr-sets)
 $a.[[state]]
   $a's ⟦state⟧(#img-req-state)
+  $a's ⟦state⟧(prefetch#prefetch-record-state)
 $a.[[steps]]
   $a's ⟦steps⟧(#concept-task-steps)
 $a.[[stroke style]]
   $a's ⟦stroke style⟧(#concept-canvasfillstrokestyles-stroke-style)
 $a.[[tag name]]
   $a's tag name
+$a.[[tags]]
+  $a's ⟦tags⟧(#sl-candidate-tags)
+  $a's ⟦tags⟧(#sr-tags)
 $a.[[throw-on-dynamic-markup-insertion counter]]
   $a's ⟦throw-on-dynamic-markup-insertion counter⟧(#throw-on-dynamic-markup-insertion-counter)
 $a.[[type]]
   $a's ⟦type⟧(#concept-script-type)
   $a's ⟦type⟧(dom#concept-document-type)
+$a.[[url]]
+  $a's ⟦url⟧(#concept-hyperlink-url)
 $a.[[user validity]]
   $a's ⟦user validity⟧(#user-validity)
 $a.[[value]]
@@ -456,6 +502,8 @@ $a[3]
   the result of invoking the ⟦fragment parsing algorithm steps⟧(#fragment-parsing-algorithm-steps) with $a, $b, and $c
 ? HTMLFragmentParsingAlgorithm($a, $b, $c, $d)
   the result of the ⟦HTML fragment parsing algorithm⟧(#html-fragment-parsing-algorithm) given $a, $b, $c, and $d
+? ParseAJSONStringToAnInfraValue($a)
+  the result of ⟦parsing a JSON string to an Infra value⟧(infra#parse-a-json-string-to-an-infra-value) given $a
 ? StructuredDeserialize($a, $b, $c)
   ? ⟦StructuredDeserialize⟧(#structureddeserialize)($a, $b, $c)
 ? StructuredDeserializeWithTransfer($a, $b)
@@ -501,6 +549,10 @@ ClearKeptObjects()
   ⟦ClearKeptObjects⟧(ecma262#sec-clear-kept-objects)()
 CodePointAtPosition($a)
   the character indicated by $a
+CollectTagsFromSpeculativeLoadCandidates($a)
+  the result of ⟦collecting tags from speculative load candidates⟧(#collect-tags-from-speculative-load-candidates) given $a
+ComputeASpeculativeLoadReferrerPolicy($a, $b)
+  the result of ⟦computing a speculative load referrer policy⟧(#compute-a-speculative-load-referrer-policy) given $a and $b
 ContainedTextAutoDirectionality($a, $b)
   the ⟦contained text auto directionality⟧(#contained-text-auto-directionality) of $a with ⟦canExcludeRoot⟧(#auto-directionality-can-exclude-root) set to $b
 ContainerDocument($a)
@@ -553,6 +605,8 @@ ElementAbove($a)
   the element immediately above $a in the ⟦stack of open elements⟧(#stack-of-open-elements)
 EncodingParseAURL($a, $b)
   the result of ⟦encoding-parsing a URL⟧(#encoding-parsing-a-url) given $a, relative to $b
+FindMatchingLinks($a, $b)
+  the result of ⟦finding matching links⟧(#find-matching-links) given $a and $b
 Get($a, $b)
   ⟦Get⟧(ecma262#sec-get-o-p)($a, $b)
 GetASelectsEnabledSelectedcontent($a)
@@ -565,6 +619,8 @@ GlobalObjectOf($a)
   $a's ⟦global object⟧(#concept-settings-object-global)
 HasOwnProperty($a, $b)
   ⟦HasOwnProperty⟧(ecma262#sec-hasownproperty)($a, $b)
+HyperlinkReferrerPolicy($a)
+  $a's ⟦hyperlink referrer policy⟧(#hyperlink-referrer-policy)
 ImpliedDocument()
   the ⟦implied document⟧(#implied-document)
 InsertAForeignElement($a, $b, $c)
@@ -634,6 +690,10 @@ ParentDirectionality($a)
   the ⟦parent directionality⟧(#parent-directionality) of $a
 ParseACSSColorValue($a)
   the result of ⟦parsing⟧(css-color#parse-a-css-color-value) $a
+ParseADocumentRulePredicate($a, $b, $c)
+  the result of ⟦parsing a document rule predicate⟧(#parse-a-document-rule-predicate) given $a, $b, and $c
+ParseASelector($a)
+  the result of ⟦parsing a selector⟧(selectors-4#parse-a-selector) given $a
 Property Descriptor { $a, $b, $c, $d }
   ⟦PropertyDescriptor⟧(ecma262#sec-property-descriptor-specification-type) { $a, $b, $c, $d }
 Record { $a }
@@ -724,8 +784,12 @@ ToString($a)
   ⟦ToString⟧(ecma262#sec-tostring)($a)
 TopmostScriptHavingExecutionContext()
   the ⟦topmost script-having execution context⟧(#topmost-script-having-execution-context)
+URLParser($a, $b)
+  the result of ⟦URL parsing⟧(url#concept-url-parser) $a with $b
 URLParser($a, $b, $c)
   the result of applying the ⟦URL parser⟧(url#concept-url-parser) to $a, with $b and $c
+UTF8Decode($a)
+  the result of ⟦UTF-8 decoding⟧(encoding#utf-8-decode) $a
 [[$a]]
   [[$a]]
 closure()
@@ -736,6 +800,26 @@ false
   false
 givenValue
   the given value
+new cross origin prefetch IP anonymization policy { [[origin]]: $a }
+  a ⟦cross-origin prefetch IP anonymization policy⟧(#cross-origin-prefetch-ip-anonymization-policy) whose ⟦origin⟧(#copiap-origin) is $a
+new document rule URL pattern predicate { [[patterns]]: $a }
+  a ⟦document rule URL pattern predicate⟧(#document-rule-url-pattern-predicate) whose ⟦patterns⟧(#sr-dr-urlpattern-patterns) is $a
+new document rule conjunction { [[clauses]]: $a }
+  a ⟦document rule conjunction⟧(#document-rule-conjunction) whose ⟦clauses⟧(#sr-dr-c-clauses) is $a
+new document rule disjunction { [[clauses]]: $a }
+  a ⟦document rule disjunction⟧(#document-rule-disjunction) whose ⟦clauses⟧(#sr-dr-d-clauses) is $a
+new document rule negation { [[clause]]: $a }
+  a ⟦document rule negation⟧(#document-rule-negation) whose ⟦clause⟧(#sr-dr-n-clause) is $a
+new document rule selector predicate { [[selectors]]: $a }
+  a ⟦document rule selector predicate⟧(#document-rule-selector-predicate) whose ⟦selectors⟧(#sr-dr-cssselector-selectors) is $a
+new prefetch candidate { [[URL]]: $a, [[no-Vary-Search hint]]: $b, [[eagerness]]: $c, [[referrer policy]]: $d, [[tags]]: $e, [[anonymization policy]]: $f }
+  a new ⟦prefetch candidate⟧(#prefetch-candidate) with { ⟦URL⟧(#sl-candidate-url) → $a ⁏ ⟦No-Vary-Search hint⟧(#sl-candidate-nvs-hint) → $b ⁏ ⟦eagerness⟧(#sl-candidate-eagerness) → $c ⁏ ⟦referrer policy⟧(#sl-candidate-referrer-policy) → $d ⁏ ⟦tags⟧(#sl-candidate-tags) → $e ⁏ ⟦anonymization policy⟧(#sl-candidate-anonymization-policy) → $f }
+new prefetch record { [[source]]: $a, [[URL]]: $b, [[no-Vary-Search hint]]: $c, [[referrer policy]]: $d, [[anonymization policy]]: $e, [[tags]]: $f }
+  a new ⟦prefetch record⟧(prefetch#prefetch-record) with { ⟦source⟧(prefetch#prefetch-record-source) → $a ⁏ ⟦URL⟧(prefetch#prefetch-record-url) → $b ⁏ ⟦No-Vary-Search hint⟧(prefetch#prefetch-record-no-vary-search-hint) → $c ⁏ ⟦referrer policy⟧(prefetch#prefetch-record-referrer-policy) → $d ⁏ ⟦anonymization policy⟧(prefetch#prefetch-record-anonymization-policy) → $e ⁏ ⟦tags⟧(prefetch#prefetch-record-tags) → $f }
+new request { [[URL]]: $a, [[destination]]: $b, [[mode]]: $c }
+  a new ⟦request⟧(fetch#concept-request) whose ⟦URL⟧(fetch#concept-request-url) is $a, ⟦destination⟧(fetch#concept-request-destination) is $b, and ⟦mode⟧(fetch#concept-request-mode) is $c
+new speculation rule set { }
+  a new ⟦speculation rule set⟧(#speculation-rule-set)
 new speculative mock element { }
   a new ⟦speculative mock element⟧(#speculative-mock-element)
 null
@@ -999,6 +1083,8 @@ undefined
   the ⟦script data state⟧(#script-data-state)
 ~self-closing start tag state~
   the ⟦self-closing start tag state⟧(#self-closing-start-tag-state)
+~speculation rules task source~
+  the ⟦speculation rules task source⟧(#speculation-rules-task-source)
 ~tag name state~
   the ⟦tag name state⟧(#tag-name-state)
 ~tag open state~
@@ -1044,6 +1130,8 @@ undefined
   a new empty ⟦List⟧(ecma262#sec-list-and-record-specification-type)
   a new empty ⟦list⟧(infra#list)
   an empty list
+  an empty ⟦list⟧(infra#list)
+  an empty ⟦ordered set⟧(infra#ordered-set)
   an empty ⟦set⟧(infra#ordered-set)
   « »
 « » of "strings"
@@ -1074,6 +1162,7 @@ $a and $c.[[result]] is a $b
   $a whose ⟦result⟧(#concept-script-result) is $b {$c is not named}
 $a contains $b
   $a contains $b
+  $a ⟦contains⟧(infra#list-contain) $b
 $a does not contain $b
   $a does not contain $b
   $a does not ⟦contain⟧(infra#list-contain) $b
@@ -1151,6 +1240,7 @@ $a is not null
   $a is non-null
   $a is not null
 $a is not one of ($b, $c)
+  $a is neither $b nor $c
   $a is not $b or $c
 $a is not one of ($b, $c, $d, $e, $f, $g, $h)
   $a is not one of $b, $c, $d, $e, $f, $g, or $h
@@ -1215,8 +1305,16 @@ AttributeWith($a, null, "src") is not null
 AttributeWith($a, null, "src") is null
   $a does not have a ⟦`src`⟧(#attr-script-src) content attribute
   $a has no ⟦`src`⟧(#attr-script-src) attribute
+DoesThePredicateMatch($a, $b) is false
+  $a does not ⟦match⟧(#dr-predicate-matches) $b
+DoesThePredicateMatch($a, $b) is true
+  $a ⟦matches⟧(#dr-predicate-matches) $b
+Exists($a, $b) is false
+  $a[$b] does not ⟦exist⟧(infra#map-exists)
 Exists($a, $b) is true
   $a[$b] ⟦exists⟧(infra#map-exists)
+Exists($a, $b) is true or $c
+  $a[$b] or $c
 HasAMicrotask() is true
   the ⟦event loop⟧(#event-loop)'s ⟦microtask queue⟧(#microtask-queue) is not ⟦empty⟧(infra#list-is-empty)
 HasAnElementInButtonScope(« "p" ») is true
@@ -1254,8 +1352,14 @@ IsAClassicScript($a) is true
   $a is a ⟦classic script⟧(#classic-script)
 IsAGlobalCustomElementRegistry($a) is true
   $a ⟦is a global custom element registry⟧(dom#is-a-global-custom-element-registry)
+IsAReferrerPolicy($a) is false
+  $a is not a ⟦referrer policy⟧(referrer-policy#referrer-policy)
 IsASecureContext($a) is true
   $a is a ⟦secure context⟧(#secure-context)
+IsASpeculationRuleRequirement($a) is false
+  $a is not a ⟦speculation rule requirement⟧(#speculation-rule-requirement)
+IsASpeculationRuleTag($a) is false
+  $a is not a ⟦speculation rule tag⟧(#speculation-rule-tag)
 IsATopLevelTraversable($a) is false
   $a is not a ⟦top-level traversable⟧(#top-level-traversable)
 IsAValueOfTheIDLType($a, TheIDLType("DOMPointInit")) is true
@@ -1341,6 +1445,8 @@ IsAnHTMLElementNamedOneOf($a, « "tbody", "thead", "tfoot" ») is true
   $a is a ⟦`tbody`⟧(#the-tbody-element), ⟦`thead`⟧(#the-thead-element), or ⟦`tfoot`⟧(#the-tfoot-element) element
 IsAnHTMLElementNamedOneOf($a, « "td", "th" ») is true
   $a is a ⟦`td`⟧(#the-td-element) or ⟦`th`⟧(#the-th-element) element
+IsAnHTTPSScheme($a) is false
+  $a is not an ⟦HTTP(S) scheme⟧(fetch#http-scheme)
 IsConnected($a) is false
   $a is not ⟦connected⟧(dom#connected)
 IsFormAssociatedCustomElement($a) is true
@@ -1355,6 +1461,8 @@ IsPotentiallyRenderBlocking($a) is true
   $a is ⟦potentially render-blocking⟧(#potentially-render-blocking)
 IsShadowHost($a) is true
   $a is a ⟦shadow host⟧(dom#element-shadow-host)
+IsStillBeingSpeculated($a, $b) is false
+  $a is not ⟦still being speculated⟧(prefetch#prefetch-record-still-being-speculated) given $b
 MapHas($a, "resizeHeight") is true
   the ⟦`resizeHeight`⟧(#dom-imagebitmapoptions-resizeheight) member of $a is specified
 MapHas($a, "resizeWidth") is true
@@ -1381,14 +1489,21 @@ $a | $b
   $a or $b
 @tvalue($a)
   $a
+List
+  a ⟦list⟧(infra#list)
 Object
   an ⟦object⟧(webidl#idl-object)
 Object with slot [[Document]]
   a ⟦`Document`⟧(#document)
 Object with slot [[ShadowRoot]]
   a ⟦shadow root⟧(dom#concept-shadow-root)
+String
+  a string
+  a ⟦string⟧(infra#string)
 Symbol
   a Symbol
+ordered map
+  a ⟦map⟧(infra#ordered-map)
 speculation rules parse result
   a ⟦speculation rules parse result⟧(#speculation-rules-parse-result)
 
@@ -1440,6 +1555,8 @@ perform AdjustMathMLAttributes($a)
   ⟦adjust MathML attributes⟧(#adjust-mathml-attributes) for $a
 perform BlockRendering($a)
   ⟦block rendering⟧(#block-rendering) on $a
+perform CancelAndDiscard($a, $b)
+  ⟦cancel and discard⟧(prefetch#prefetch-record-cancel-and-discard) $a given $b
 perform CleanUpAfterRunningScript($a)
   ⟦clean up after running script⟧(#clean-up-after-running-script) with $a
 perform ClearASelectedcontent($a)
@@ -1505,6 +1622,8 @@ perform ProcessTheTokenUsingTheRulesFor("in body")
   process the token ⟦using the rules for⟧(#using-the-rules-for) the ⟦*"in body"*⟧(#parsing-main-inbody) ⟦insertion mode⟧(#insertion-mode)
 perform ProcessTheTokenUsingTheRulesFor("in template")
   process the token ⟦using the rules for⟧(#using-the-rules-for) the ⟦*"in template"*⟧(#parsing-main-intemplate) ⟦insertion mode⟧(#insertion-mode)
+perform QueueAGlobalTask($a, $b, closure())
+  ⟦queue a global task⟧(#queue-a-global-task) on $a given $b to perform the following step
 perform QueueAnElementTask($a, $b, steps($c))
   ⟦queue an element task⟧(#queue-an-element-task) on $a given $b to $c
 perform Reject($a, $b)
@@ -1619,6 +1738,8 @@ throw RangeError
   ⟦Append⟧(infra#list-append) $a to $b.
 #append($a, TheParser().[[stack of open elements]])
   Push $a onto the ⟦stack of open elements⟧(#stack-of-open-elements) so that it is the new ⟦current node⟧(#current-node).
+#append($a.[[Value]], $b.[[speculation rule sets]])
+  ⟦Append⟧(infra#list-append) $a to $b's ⟦speculation rule sets⟧(#document-sr-sets).
 #append(TheParser().[[head element pointer]], TheParser().[[stack of open elements]])
   Push the node pointed to by the ⟦`head` element pointer⟧(#head-element-pointer) onto the ⟦stack of open elements⟧(#stack-of-open-elements).
 #append(TheParser().[[token]], TheParser().[[pending table character tokens]])
@@ -1695,8 +1816,12 @@ assert document.[[page showing]] is false
   ⟦Assert⟧(infra#assert): ⟦`Document`⟧(#document)'s ⟦page showing⟧(#page-showing) is false.
 assert not #isEmpty(#agentRecord().[[event loop]].[[backup incumbent settings object stack]])
   ⟦Assert⟧(infra#assert): the ⟦backup incumbent settings object stack⟧(#backup-incumbent-settings-object-stack) is not empty.
+assert not #isReached()
+  ⟦Assert⟧(infra#assert): this step is never reached, as one of the previous branches was taken.
 break
   ⟦Break⟧(infra#iteration-break).
+continue
+  ⟦Continue⟧(infra#iteration-continue).
 earlier set sigma = AtMostAnImplementationSpecificMaximum(sigma)
   User agents may limit values of _σ_ to an implementation-specific maximum value to avoid exceeding hardware limitations during the Gaussian blur operation.
 else
@@ -1987,6 +2112,14 @@ else if node is an Object with slot [[Element]] and node.[[namespace]] is one of
   ↪ If the node is an ⟦HTML element⟧(#html-elements) or an element in the ⟦SVG namespace⟧(infra#svg-namespace), and it has a ⟦`lang`⟧(#attr-lang) in no namespace attribute set
 else if node.[[parent]] is an Object with slot [[ShadowRoot]] then
   ↪ If the node's parent is a ⟦shadow root⟧(dom#concept-shadow-root)
+else if predicate is a document rule URL pattern predicate then
+  ↪ ⟦document rule URL pattern predicate⟧(#document-rule-url-pattern-predicate)
+else if predicate is a document rule disjunction then
+  ↪ ⟦document rule disjunction⟧(#document-rule-disjunction)
+else if predicate is a document rule negation then
+  ↪ ⟦document rule negation⟧(#document-rule-negation)
+else if predicate is a document rule selector predicate then
+  ↪ ⟦document rule selector predicate⟧(#document-rule-selector-predicate)
 else if reaction is a callback reaction then
   ↪ ⟦callback reaction⟧(#callback-reaction)
 else if some it in « TheParser() » satisfies (IsAStartTagNamed(it.[[token]], « $a ») is true or IsAnEndTag(it.[[token]]) is true) then
@@ -2033,6 +2166,10 @@ else perform PopTheCurrentNode()
   Otherwise, pop the ⟦current node⟧(#current-node) from the ⟦stack of open elements⟧(#stack-of-open-elements).
 else perform QueueADetailsToggleEventTask(element, $a, $b)
   Otherwise, ⟦queue a details toggle event task⟧(#queue-a-details-toggle-event-task) given the ⟦`details`⟧(#the-details-element) element, $a, and $b.
+else perform ReportAWarningToTheConsole("the rules list for the type needs to be a JSON array")
+  Otherwise, the user agent may ⟦report a warning to the console⟧(console#report-a-warning-to-the-console) indicating that the rules list for _type_ needs to be a JSON array.
+else perform ReportAnException($a.[[error to rethrow]], $b)
+  Otherwise, ⟦report an exception⟧(#report-an-exception) given by $a's ⟦error to rethrow⟧(#srpr-error-to-rethrow) for $b.
 else perform Resolve($a, NewBlobRepresenting($c, $b.[[Realm]]))
   Otherwise, resolve $a with a new ⟦`Blob`⟧(file-api#dfn-Blob) object, created in $b's ⟦relevant realm⟧(#concept-relevant-realm), representing $c.
 else perform SwitchTheInsertionModeTo("after after body")
@@ -2062,12 +2199,15 @@ for each $b in $a.[[$c]]
   ⟦For each⟧(infra#list-iterate) ⟦Record⟧(ecma262#sec-list-and-record-specification-type) { [[Key]], [[Value]] } _$b_ of $a.[[$c]]:
 for each $b in $a.[[assigned nodes]]
   ⟦For each⟧(infra#list-iterate) node _$b_ of $a's ⟦assigned nodes⟧(dom#slot-assigned-nodes):
+for each $b in $a.[[prefetch records]]
+  ⟦For each⟧(infra#list-iterate) _$b_ of $a's ⟦prefetch records⟧(prefetch#document-prefetch-records):
 for each $b in Descendants($a)
   ⟦For each⟧(infra#list-iterate) node _$b_ of $a's ⟦descendants⟧(dom#concept-tree-descendant), in ⟦tree order⟧(dom#concept-tree-order):
 for each $b in InclusiveAncestors($a)
   For each _$b_ of $a's ⟦inclusive ancestors⟧(dom#concept-tree-inclusive-ancestor), in reverse ⟦tree order⟧(dom#concept-tree-order):
 for each $b in ShadowIncludingDescendants($a)
   ⟦For each⟧(infra#list-iterate) _$b_ of $a's ⟦shadow-including descendants⟧(dom#concept-shadow-including-descendant):
+  ⟦For each⟧(infra#list-iterate) ⟦shadow-including descendant⟧(dom#concept-shadow-including-descendant) _$b_ of $a, in ⟦shadow-including tree order⟧(dom#concept-shadow-including-tree-order):
 for each $b in TemplateContentsOf($a).[[children]]
   For each _$b_ of $a's ⟦template contents⟧(#template-contents)'s ⟦children⟧(dom#concept-tree-child), in ⟦tree order⟧(dom#concept-tree-order):
 for each $b in TheAncestorsFromTheNearestOn($a)
@@ -2077,6 +2217,8 @@ for each $b in TheSettingsObjectsOf(#agentRecord().[[event loop]]) do perform No
   For each ⟦environment settings object⟧(#environment-settings-object) $a whose ⟦responsible event loop⟧(#responsible-event-loop) is this ⟦event loop⟧(#event-loop), ⟦notify about rejected promises⟧(#notify-about-rejected-promises) given _$b_'s ⟦global object⟧(#concept-settings-object-global).
 for each $b in TheSubpathsOf($a)
   For each subpath _$b_ in $a, run the following substeps.
+for each $c in $a do $b
+  ⟦For each⟧(infra#list-iterate) _$c_ of $a, $b.
 for each $c in $b.[[children]] do if IsAnHTMLElementNamed($a, "img") is true then perform CountAsARelevantMutation($a)
   ⟦for each⟧(infra#list-iterate) $a of $b's ⟦children⟧(dom#concept-tree-child), if _$c_ is an ⟦`img`⟧(#the-img-element) element, then count this as a ⟦relevant mutation⟧(#relevant-mutations) for _$c_.
 for each $c in TheExpectLinksOf($b) do perform ProcessInternalResourceLink($a)
@@ -2105,6 +2247,8 @@ if #listLength($a) is not one of (1, 2, 3, 4) then throw RangeError
   If $a is not a list of size one, two, three, or four, then throw a ⟦`RangeError`⟧(ecma262#sec-native-error-types-used-in-this-standard-rangeerror).
 if #listLength($a) modulo 2 is 1 then set $a = #listConcat($a, $a)
   If the number of elements in $a is odd, then let $a be the concatenation of two copies of $a.
+if #listLength(TheKeysAmong($a, « $b, $c, $d, $e, $f »)) is not 1 then
+  If $a does not ⟦contain⟧(infra#map-exists) exactly one of $b, $c, $d, $e, or $f:
 if #listLength(TheParser().[[stack of open elements]]) is 1 or IsAnHTMLElementNamed(TheParser().[[stack of open elements]][1], "body") is false or HasAnElementOnTheStack(« "template" ») is true then note "nothing" else set TheParser().[[frameset-ok flag]] = $a; perform AddTheAttributesThatAreNotThere(TheParser().[[token]], TheParser().[[stack of open elements]][1])
   ⟦Parse error⟧(#parse-errors). If the ⟦stack of open elements⟧(#stack-of-open-elements) has only one node on it, or if the second element on the ⟦stack of open elements⟧(#stack-of-open-elements) is not a ⟦`body`⟧(#the-body-element) element, or if there is a ⟦`template`⟧(#the-template-element) element on the ⟦stack of open elements⟧(#stack-of-open-elements), then ignore the token. (⟦fragment case⟧(#fragment-case) or there is a ⟦`template`⟧(#the-template-element) element on the stack) Otherwise, set the ⟦frameset-ok flag⟧(#frameset-ok-flag) to $a; then, for each attribute on the token, check to see if the attribute is already present on the ⟦`body`⟧(#the-body-element) element (the second element) on the ⟦stack of open elements⟧(#stack-of-open-elements), and if it is not, add the attribute and its corresponding value to that element.
 if #listLength(TheParser().[[stack of open elements]]) is 1 or IsAnHTMLElementNamed(TheParser().[[stack of open elements]][1], "body") is false then return ~unused~
@@ -2163,6 +2307,8 @@ if $a is $b and $c has no field [[$d]] and $c has no field [[$e]] then return ~u
   If $a is $b and $c has neither [[$d]] nor [[$e]], then return.
 if $a is $b and $c is $d and $e is $f then return ~nothing painted~
   If $a = $b and $c = $d and $e = $f, then the radial gradient must paint nothing. Return.
+if $a is $b then let $c = "immediate" else let $c = "conservative"
+  Let _$c_ be ⟦*"immediate"*⟧(#sr-eagerness-immediate) if $a is $b; otherwise, ⟦*"conservative"*⟧(#sr-eagerness-conservative).
 if $a is $b then return $c else return 0 - $c
   If $a is $b, return $c, otherwise return the result of subtracting $c from zero.
 if $a is $b then return true
@@ -2179,6 +2325,8 @@ if $a is 0 or $a modulo $b is not 0 then return ThrowCompletion(NewDOMException(
   If $a is not a nonzero integral multiple of $b, then throw an ⟦*"InvalidStateError"*⟧(webidl#invalidstateerror) ⟦`DOMException`⟧(webidl#dfn-DOMException).
 if $a is 0 then jump to "create"
   Rewind: If there are no entries before $a in the ⟦list of active formatting elements⟧(#list-of-active-formatting-elements), then jump to the step labeled create.
+if $a is a document rule conjunction then
+  A ⟦document rule predicate⟧(#document-rule-predicate) $a ⟦matches⟧(=dr-predicate-matches) an ⟦`a`⟧(#the-a-element) or ⟦`area`⟧(#the-area-element) element _el_ if the following steps return true, switching on $a's type: ↪ ⟦document rule conjunction⟧(#document-rule-conjunction)
 if $a is a throw then perform ReportAnException($a.[[$c]], $b.[[GlobalObject]])
   If $a is an ⟦abrupt completion⟧(ecma262#sec-completion-record-specification-type), then ⟦report an exception⟧(#report-an-exception) given by $a.[[$c]] for $b's ⟦global object⟧(#concept-realm-global).
 if $a is an Object with slot [[Document]] then set $b = $a.[[encoding]]
@@ -2221,6 +2369,8 @@ if $a is not an Object with slot [[HTMLElement]] and $a is not an Object with sl
   If $a does not ⟦include⟧(webidl#include) ⟦`HTMLOrSVGOrMathMLElement`⟧(#htmlorsvgelement), then return.
 if $a is not an Object with slot [[Window]] and $a is not an Object with slot [[Location]] then return ~unused~
   If $a is not a ⟦`Window`⟧(#window) or ⟦`Location`⟧(#location) object, then return.
+if $a is not an ordered map then throw TypeError
+  If $a is not a ⟦map⟧(infra#ordered-map), then throw a ⟦`TypeError`⟧(ecma262#sec-native-error-types-used-in-this-standard-typeerror) indicating that the top-level value needs to be a JSON object.
 if $a is not null and $b.[[selectedness]] is true and GetASelectsEnabledSelectedcontent($a) is not null then perform ? CloneAnOptionIntoASelectedcontent($b, GetASelectsEnabledSelectedcontent($a))
   If all of the following conditions are true: • $a is not null; • $b's ⟦selectedness⟧(#concept-option-selectedness) is true; and • $a's ⟦enabled `selectedcontent`⟧(#select-enabled-selectedcontent) is not null, then run ⟦clone an `option` into a `selectedcontent`⟧(#clone-an-option-into-a-selectedcontent) given $b and $a's ⟦enabled `selectedcontent`⟧(#select-enabled-selectedcontent).
 if $a is not null and ($b is null or IsLowerOnTheStack($a, $b) is true) then let $c = InsideAfterTheLastChild(TemplateContentsOf($a)); #goTo(3)
@@ -2317,6 +2467,8 @@ if $a is ~failure~ or $a.[[scheme]] is one of ($b, $c) or IsBaseAllowedForDocume
   If any of the following are true: • $a is failure; • $a's ⟦scheme⟧(url#concept-url-scheme) is $b or $c; or • running ⟦Is base allowed for Document?⟧(csp#allow-base-for-document) on $a and $d returns $e, then set $f's ⟦frozen base URL⟧(#frozen-base-url) to $d's ⟦fallback base URL⟧(#fallback-base-url) and return.
 if $a is ~marker~ then return ~unused~
   If $a was a ⟦marker⟧(#concept-parser-marker), then stop the algorithm at this point.
+if $a or $c is not a $b then
+  If $a or is not $b: {$c is not named}
 if $a then
   If $a, run these substeps:
   If $a, then
@@ -2332,6 +2484,7 @@ if $a then $b
   Done: If $a, then $b.
   If $a, $b.
   If $a, then $b.
+  If $a, then $b:
   Loop: If $a, then $b.
   Post-cut: If $a, then $b.
   Processing: If $a, then $b.
@@ -2405,6 +2558,8 @@ if $a.[[steps to run when the result is ready]] is not null then perform $a.[[st
   If $a's ⟦steps to run when the result is ready⟧(#steps-to-run-when-the-result-is-ready) are not null, then run them.
 if $a.[[type]] is $b and $a.[[parser document]] is not null and HasAStyleSheetThatIsBlockingScripts($a.[[parser document]]) is true and IsAnXMLParserOrNotNestedMoreThanOnce($a.[[parser document]].[[parser]]) is true then
   If all of the following are true: • $a's ⟦type⟧(#concept-script-type) is $b; • $a is ⟦parser-inserted⟧(#parser-inserted); • $a's ⟦parser document⟧(#parser-document) ⟦has a style sheet that is blocking scripts⟧(#has-a-style-sheet-that-is-blocking-scripts); and • either the parser that created $a is an ⟦XML parser⟧(#xml-parser), or it's an ⟦HTML parser⟧(#html-parser) whose ⟦script nesting level⟧(#script-nesting-level) is not greater than one, then:
+if $a.[[url]] is null or IsAnHTTPSScheme($a.[[url]].[[scheme]]) is false then continue
+  If $a's ⟦url⟧(#concept-hyperlink-url) is null, or its ⟦scheme⟧(url#concept-url-scheme) is not an ⟦HTTP(S) scheme⟧(fetch#http-scheme), then ⟦continue⟧(infra#iteration-continue).
 if $a.[[value]] is not "" then return "ltr"
   If $a's ⟦value⟧(#concept-fe-value) is not the empty string, then return '⟦ltr⟧(#concept-ltr)'.
 if $a["imageOrientation"] is "flipY" then set $b = FlippedVerticallyAsStored($b, image)
@@ -2457,6 +2612,8 @@ if AdjustedCurrentNode().[[namespace]] is "http://www.w3.org/2000/svg" then perf
 if AreAllOpenElementsNamed(« "dd", "dt", "li", "optgroup", "option", "p", "rb", "rp", "rt", "rtc", "tbody", "td", "tfoot", "th", "thead", "tr", "body", "html" ») is false then perform HTMLParseError()
   If there is a node in the ⟦stack of open elements⟧(#stack-of-open-elements) that is not either a ⟦`dd`⟧(#the-dd-element) element, a ⟦`dt`⟧(#the-dt-element) element, an ⟦`li`⟧(#the-li-element) element, an ⟦`optgroup`⟧(#the-optgroup-element) element, an ⟦`option`⟧(#the-option-element) element, a ⟦`p`⟧(#the-p-element) element, an ⟦`rb`⟧(#rb) element, an ⟦`rp`⟧(#the-rp-element) element, an ⟦`rt`⟧(#the-rt-element) element, an ⟦`rtc`⟧(#rtc) element, a ⟦`tbody`⟧(#the-tbody-element) element, a ⟦`td`⟧(#the-td-element) element, a ⟦`tfoot`⟧(#the-tfoot-element) element, a ⟦`th`⟧(#the-th-element) element, a ⟦`thead`⟧(#the-thead-element) element, a ⟦`tr`⟧(#the-tr-element) element, the ⟦`body`⟧(#the-body-element) element, or the ⟦`html`⟧(#the-html-element) element, then this is a ⟦parse error⟧(#parse-errors).
   Otherwise, if there is a node in the ⟦stack of open elements⟧(#stack-of-open-elements) that is not either a ⟦`dd`⟧(#the-dd-element) element, a ⟦`dt`⟧(#the-dt-element) element, an ⟦`li`⟧(#the-li-element) element, an ⟦`optgroup`⟧(#the-optgroup-element) element, an ⟦`option`⟧(#the-option-element) element, a ⟦`p`⟧(#the-p-element) element, an ⟦`rb`⟧(#rb) element, an ⟦`rp`⟧(#the-rp-element) element, an ⟦`rt`⟧(#the-rt-element) element, an ⟦`rtc`⟧(#rtc) element, a ⟦`tbody`⟧(#the-tbody-element) element, a ⟦`td`⟧(#the-td-element) element, a ⟦`tfoot`⟧(#the-tfoot-element) element, a ⟦`th`⟧(#the-th-element) element, a ⟦`thead`⟧(#the-thead-element) element, a ⟦`tr`⟧(#the-tr-element) element, the ⟦`body`⟧(#the-body-element) element, or the ⟦`html`⟧(#the-html-element) element, then this is a ⟦parse error⟧(#parse-errors).
+if AreEquivalentModuloSearchVariance($a.[[URL]], $b.[[URL]], $a.[[no-Vary-Search hint]]) is false then return false
+  If $a's ⟦URL⟧(#sl-candidate-url) is not ⟦equivalent modulo search variance⟧(https://httpwg.org/http-extensions/draft-ietf-httpbis-no-vary-search.html#name-comparing) to $b's ⟦URL⟧(#sl-candidate-url) given $a's ⟦No-Vary-Search hint⟧(#sl-candidate-nvs-hint), then return false.
 if AreShadowsDrawn(context) is true then let $b = TheShadowOf($a, context.[[shadow color]], context.[[shadowOffsetX]], context.[[shadowOffsetY]], context.[[shadowBlur]])
   ⟦When shadows are drawn⟧(#when-shadows-are-drawn), render the shadow from image $a, using the current shadow styles, creating image _$b_.
 if AreShadowsDrawn(context) is true then perform CompositeWithinTheClippingRegion($a, context)
@@ -2467,6 +2624,8 @@ if AreTheNextCharacters("--", false) is true then
   If the next few characters are: ↪ Two U+002D HYPHEN-MINUS characters (-)
 if AreTheRulesThoseOfHTMLContent() is true then
   ↪ If the ⟦stack of open elements⟧(#stack-of-open-elements) is empty ↪ If the ⟦adjusted current node⟧(#adjusted-current-node) is an element in the ⟦HTML namespace⟧(infra#html-namespace) ↪ If the ⟦adjusted current node⟧(#adjusted-current-node) is a ⟦MathML text integration point⟧(#mathml-text-integration-point) and the token is a start tag whose tag name is neither *"mglyph"* nor *"malignmark"* ↪ If the ⟦adjusted current node⟧(#adjusted-current-node) is a ⟦MathML text integration point⟧(#mathml-text-integration-point) and the token is a character token ↪ If the ⟦adjusted current node⟧(#adjusted-current-node) is a ⟦MathML `annotation-xml`⟧(mathml-core#dfn-annotation-xml) element and the token is a start tag whose tag name is *"svg"* ↪ If the ⟦adjusted current node⟧(#adjusted-current-node) is an ⟦HTML integration point⟧(#html-integration-point) and the token is a start tag ↪ If the ⟦adjusted current node⟧(#adjusted-current-node) is an ⟦HTML integration point⟧(#html-integration-point) and the token is a character token ↪ If the token is an end-of-file token
+if AreTheSame($a.[[no-Vary-Search hint]], $b.[[no-Vary-Search hint]]) is false then return false
+  If $a's ⟦No-Vary-Search hint⟧(#sl-candidate-nvs-hint) is not equal to $b's ⟦No-Vary-Search hint⟧(#sl-candidate-nvs-hint), then return false.
 if AsciiLowercase($a.[[local name]]) is TheParser().[[token]].[[tag name]] then perform PopElementsUntilTheNode($a); return ~unused~
   If $a's tag name, ⟦converted to ASCII lowercase⟧(infra#ascii-lowercase), is the same as the tag name of the token, pop elements from the ⟦stack of open elements⟧(#stack-of-open-elements) until $a has been popped from the stack, and then return.
 if AsciiLowercase($a.[[local name]]) is not TheParser().[[token]].[[tag name]] then perform HTMLParseError()
@@ -2533,6 +2692,10 @@ if DoesTheUserAgentFetchSpeculatively($a) is true then perform PerformASpeculati
   Optionally, perform a ⟦speculative fetch⟧(#speculative-fetch) for $a.
 if DoesTheUserAgentParseSpeculatively(parser) is false then return ~unused~
   Optionally, return.
+if DoesTheUserAgentPrefetch(group, document) is true then
+  The user agent may run the following steps:
+if DoesTheUserAgentPrefetchWhatIsToBePrerendered() is true then #append($a, $b)
+  The user agent may ⟦append⟧(infra#list-append) $a to $b.
 if DoesTheUserAgentStrictlyObeyContentTypeHeaders(request) is true and ContentTypeMetadata(TheResponseFor(request)) is not null then set $a = ContentTypeMetadata(TheResponseFor(request)); jump to "handler"
   If the user agent is configured to strictly obey Content-Type headers for this resource, and the resource has ⟦associated Content-Type metadata⟧(#content-type), then let the $a be the type specified in ⟦the resource's Content-Type metadata⟧(#content-type), and jump to the step below labeled handler.
 if DoesTheUserPreferTheFallbackContent(element) is true then jump to "fallback"
@@ -2547,6 +2710,12 @@ if GetAnAttributeByNamespace("http://www.w3.org/2000/xmlns/", "$b", $a) is not n
   If $a has an `$b` attribute in the ⟦XMLNS namespace⟧(infra#xmlns-namespace) whose value is not exactly the same as the element's namespace, that is a ⟦parse error⟧(#parse-errors).
 if GetAnAttributeByNamespace("http://www.w3.org/2000/xmlns/", "xlink", $a) is not null and GetAnAttributeValue($a, "xlink", "http://www.w3.org/2000/xmlns/") is not "http://www.w3.org/1999/xlink" then perform HTMLParseError()
   Similarly, if $a has an `xmlns:xlink` attribute in the ⟦XMLNS namespace⟧(infra#xmlns-namespace) whose value is not the ⟦XLink Namespace⟧(infra#xlink-namespace), that is a ⟦parse error⟧(#parse-errors).
+if HasAKeyOtherThan($a, « $b ») is true then
+  If $a has any ⟦key⟧(infra#map-key) other than $b:
+if HasAKeyOtherThan($a, « $b, $c ») is true then
+  If $a has any ⟦key⟧(infra#map-key) other than $b or $c:
+if HasAKeyOtherThan($a, « $b, $c, $d, $e, $f, $g, $h, $i, $j, $k ») is true then
+  If $a has any ⟦key⟧(infra#map-key) other than $b, $c, $d, $e, $f, $g, $h, $i, $j, or $k:
 if HasAMediaElementAsAnAncestor(element) is true or HasAnObjectAncestorThatDoesNotShowItsFallback(element) is true or IsInADocument(element) is false or element.[[node document]].[[browsing context]] is null or IsFullyActive(element.[[node document]]) is false or IsOnAStackOfOpenElements(element) is true or IsBeingRendered(element) is false then jump to "fallback"
   If the element has an ancestor ⟦media element⟧(#media-element), or has an ancestor ⟦`object`⟧(#the-object-element) element that is not showing its ⟦fallback content⟧(#fallback-content), or if the element is not ⟦in a document⟧(dom#in-a-document) whose ⟦browsing context⟧(#concept-document-bc) is non-null, or if the element's ⟦node document⟧(dom#concept-node-document) is not ⟦fully active⟧(#fully-active), or if the element is still in the ⟦stack of open elements⟧(#stack-of-open-elements) of an ⟦HTML parser⟧(#html-parser) or ⟦XML parser⟧(#xml-parser), or if the element is not ⟦being rendered⟧(#being-rendered), then jump to the step below labeled fallback.
 if HasAStyleSheetThatIsBlockingScripts(TheParser().[[document]]) is true or $a.[[ready to be parser-executed]] is false then perform SpinTheEventLoop(steps(if HasAStyleSheetThatIsBlockingScripts(TheParser().[[document]]) is false and $a.[[ready to be parser-executed]] is true then return true else return false))
@@ -2613,6 +2782,10 @@ if HasNoSubpaths($a) is true then return ~unused~
   If the ⟦`Path2D`⟧(#path2d) object $a has no subpaths, then return.
 if HasNoSubpaths(thisObject) is true then perform EnsureThereIsASubpath(thisObject, $a, $b)
   If the object's path has no subpaths, then ⟦ensure there is a subpath⟧(#ensure-there-is-a-subpath) for ($a, $b).
+if HasTheEssence(ExtractAMIMEType($a.[[header list]]), "application/speculationrules+json") is false then return ~unused~
+  If the result of ⟦extracting a MIME type⟧(fetch#concept-header-extract-mime-type) from $a's ⟦header list⟧(fetch#concept-response-header-list) does not have an ⟦essence⟧(mimesniff#mime-type-essence) of ⟦*"application/speculationrules+json"*⟧(#application/speculationrules+json), then abort these steps.
+if HasTheKeyword(AttributeValue($a, "rel"), "noreferrer") is true then return $b
+  If $a's ⟦link types⟧(#linkTypes) includes the ⟦`noreferrer`⟧(#link-type-noreferrer) keyword, then return $b.
 if HasTheLoadFailed(request) is true then perform FireAnEvent("error", element, TheInterface("Event"), Record {  }); jump to "fallback"
   If the load failed (e.g. there was an HTTP 404 error, there was a DNS error), ⟦fire an event⟧(dom#concept-event-fire) named ⟦`error`⟧(#event-error) at the element, then jump to the step below labeled fallback.
 if IsABlendModeOrACompositeMode(givenValue) is false then return ~unused~
@@ -2651,6 +2824,10 @@ if IsAResettableElement($a) is true and IsFormAssociatedCustomElement($a) is fal
   If $a is a ⟦resettable element⟧(#category-reset) and not a ⟦form-associated custom element⟧(#form-associated-custom-element), then invoke its ⟦reset algorithm⟧(#concept-form-reset-control).
 if IsASecureContext($a) is false then return true else return false
   An ⟦environment⟧(#environment) is a ⟦non-secure context⟧(=non-secure-context) if it is not a ⟦secure context⟧(#secure-context). {$a is not named}
+if IsASpeculationRuleEagerness($a[$b]) is false then
+  If $a[$b] is not a ⟦speculation rule eagerness⟧(#speculation-rule-eagerness):
+if IsASpeculationRuleTag($a[$b]) is false then throw TypeError
+  If $a[$b] is not a ⟦speculation rule tag⟧(#speculation-rule-tag), then throw a ⟦`TypeError`⟧(ecma262#sec-native-error-types-used-in-this-standard-typeerror) indicating that the speculation rule tag is invalid.
 if IsAStartTagNamed($b, « $a ») is true then
   ↪ A start tag whose tag name is $a {$b is not named}
 if IsAStartTagNamed($c, « $a, $b ») is true then
@@ -2726,6 +2903,8 @@ if IsAnHTMLElementNamed(TheFirstElementWithTheID(Root($a), AttributeWith($a, nul
   If the first element in $a's ⟦tree⟧(dom#concept-tree), in ⟦tree order⟧(dom#concept-tree-order), to have an ⟦ID⟧(dom#concept-id) that is ⟦identical to⟧(infra#string-is) $a's ⟦`form`⟧(#attr-fae-form) content attribute's value, is a ⟦`form`⟧(#the-form-element) element, then ⟦associate⟧(#concept-form-association) the $a with that ⟦`form`⟧(#the-form-element) element.
 if IsAnHTMLElementNamed(TheFontStyleSourceObjectOf($a), "canvas") is true then return TheFontStyleSourceObjectOf($a).[[node document]]
   If $a's ⟦font style source object⟧(#font-style-source-object) is a ⟦`canvas`⟧(#canvas) element, return the element's ⟦node document⟧(dom#concept-node-document).
+if IsAnHTMLElementNamedOneOf($a, « "a", "area" ») is false or HasContentAttribute($a, "href") is false then continue
+  If $a is not an ⟦`a`⟧(#the-a-element) or ⟦`area`⟧(#the-area-element) element with an ⟦`href`⟧(#attr-hyperlink-href) attribute, then ⟦continue⟧(infra#iteration-continue).
 if IsAnHTMLElementNamedOneOf($a, « "option", "selectedcontent" ») is true then set $b.[[disabled]] = true; break
   If $a is an ⟦`option`⟧(#the-option-element) element or a ⟦`selectedcontent`⟧(#the-selectedcontent-element) element, then set $b's ⟦disabled⟧(#selectedcontent-disabled) to true and ⟦break⟧(infra#iteration-break).
 if IsAnHTMLElementNamedOneOf($a, « "select", "hr", "option", "datalist" ») is true or IsAnHTMLElementNamed($a, "optgroup") is true and HasAnOptgroupInBetween($a, $b) is true then set $a = NextDescendant($a, $b, false) else set $a = NextDescendant($a, $b, true)
@@ -2746,6 +2925,8 @@ if IsAnIframeSrcdocDocument(TheParser().[[document]]) is false and TheParser().[
   Then, if the document is not ⟦an `iframe` `srcdoc` document⟧(#an-iframe-srcdoc-document), and the ⟦parser cannot change the mode flag⟧(#parser-cannot-change-the-mode-flag) is false, and the DOCTYPE token matches one of the conditions in the following list, then set the ⟦`Document`⟧(#document) to ⟦quirks mode⟧(dom#concept-document-quirks): • The ⟦force-quirks flag⟧(#force-quirks-flag) is set to on. • The name is not *"html"*. • The public identifier is set to: *"-//W3O//DTD W3 HTML Strict 3.0//EN//"*. • The public identifier is set to: *"-/W3C/DTD HTML 4.0 Transitional/EN"*. • The public identifier is set to: *"HTML"*. • The system identifier is set to: *"http://www.ibm.com/data/dtd/v11/ibmxhtml1-transitional.dtd"*. • The public identifier starts with: *"+//Silmaril//dtd html Pro v0r11 19970101//"*. • The public identifier starts with: *"-//AS//DTD HTML 3.0 asWedit + extensions//"*. • The public identifier starts with: *"-//AdvaSoft Ltd//DTD HTML 3.0 asWedit + extensions//"*. • The public identifier starts with: *"-//IETF//DTD HTML 2.0 Level 1//"*. • The public identifier starts with: *"-//IETF//DTD HTML 2.0 Level 2//"*. • The public identifier starts with: *"-//IETF//DTD HTML 2.0 Strict Level 1//"*. • The public identifier starts with: *"-//IETF//DTD HTML 2.0 Strict Level 2//"*. • The public identifier starts with: *"-//IETF//DTD HTML 2.0 Strict//"*. • The public identifier starts with: *"-//IETF//DTD HTML 2.0//"*. • The public identifier starts with: *"-//IETF//DTD HTML 2.1E//"*. • The public identifier starts with: *"-//IETF//DTD HTML 3.0//"*. • The public identifier starts with: *"-//IETF//DTD HTML 3.2 Final//"*. • The public identifier starts with: *"-//IETF//DTD HTML 3.2//"*. • The public identifier starts with: *"-//IETF//DTD HTML 3//"*. • The public identifier starts with: *"-//IETF//DTD HTML Level 0//"*. • The public identifier starts with: *"-//IETF//DTD HTML Level 1//"*. • The public identifier starts with: *"-//IETF//DTD HTML Level 2//"*. • The public identifier starts with: *"-//IETF//DTD HTML Level 3//"*. • The public identifier starts with: *"-//IETF//DTD HTML Strict Level 0//"*. • The public identifier starts with: *"-//IETF//DTD HTML Strict Level 1//"*. • The public identifier starts with: *"-//IETF//DTD HTML Strict Level 2//"*. • The public identifier starts with: *"-//IETF//DTD HTML Strict Level 3//"*. • The public identifier starts with: *"-//IETF//DTD HTML Strict//"*. • The public identifier starts with: *"-//IETF//DTD HTML//"*. • The public identifier starts with: *"-//Metrius//DTD Metrius Presentational//"*. • The public identifier starts with: *"-//Microsoft//DTD Internet Explorer 2.0 HTML Strict//"*. • The public identifier starts with: *"-//Microsoft//DTD Internet Explorer 2.0 HTML//"*. • The public identifier starts with: *"-//Microsoft//DTD Internet Explorer 2.0 Tables//"*. • The public identifier starts with: *"-//Microsoft//DTD Internet Explorer 3.0 HTML Strict//"*. • The public identifier starts with: *"-//Microsoft//DTD Internet Explorer 3.0 HTML//"*. • The public identifier starts with: *"-//Microsoft//DTD Internet Explorer 3.0 Tables//"*. • The public identifier starts with: *"-//Netscape Comm. Corp.//DTD HTML//"*. • The public identifier starts with: *"-//Netscape Comm. Corp.//DTD Strict HTML//"*. • The public identifier starts with: *"-//O'Reilly and Associates//DTD HTML 2.0//"*. • The public identifier starts with: *"-//O'Reilly and Associates//DTD HTML Extended 1.0//"*. • The public identifier starts with: *"-//O'Reilly and Associates//DTD HTML Extended Relaxed 1.0//"*. • The public identifier starts with: *"-//SQ//DTD HTML 2.0 HoTMetaL + extensions//"*. • The public identifier starts with: *"-//SoftQuad Software//DTD HoTMetaL PRO 6.0::19990601::extensions to HTML 4.0//"*. • The public identifier starts with: *"-//SoftQuad//DTD HoTMetaL PRO 4.0::19971010::extensions to HTML 4.0//"*. • The public identifier starts with: *"-//Spyglass//DTD HTML 2.0 Extended//"*. • The public identifier starts with: *"-//Sun Microsystems Corp.//DTD HotJava HTML//"*. • The public identifier starts with: *"-//Sun Microsystems Corp.//DTD HotJava Strict HTML//"*. • The public identifier starts with: *"-//W3C//DTD HTML 3 1995-03-24//"*. • The public identifier starts with: *"-//W3C//DTD HTML 3.2 Draft//"*. • The public identifier starts with: *"-//W3C//DTD HTML 3.2 Final//"*. • The public identifier starts with: *"-//W3C//DTD HTML 3.2//"*. • The public identifier starts with: *"-//W3C//DTD HTML 3.2S Draft//"*. • The public identifier starts with: *"-//W3C//DTD HTML 4.0 Frameset//"*. • The public identifier starts with: *"-//W3C//DTD HTML 4.0 Transitional//"*. • The public identifier starts with: *"-//W3C//DTD HTML Experimental 19960712//"*. • The public identifier starts with: *"-//W3C//DTD HTML Experimental 970421//"*. • The public identifier starts with: *"-//W3C//DTD W3 HTML//"*. • The public identifier starts with: *"-//W3O//DTD W3 HTML 3.0//"*. • The public identifier starts with: *"-//WebTechs//DTD Mozilla HTML 2.0//"*. • The public identifier starts with: *"-//WebTechs//DTD Mozilla HTML//"*. • The system identifier is missing or the empty string, and the public identifier starts with: *"-//W3C//DTD HTML 4.01 Frameset//"*. • The system identifier is missing or the empty string, and the public identifier starts with: *"-//W3C//DTD HTML 4.01 Transitional//"*.
 if IsAnIframeSrcdocDocument(TheParser().[[document]]) is false then perform HTMLParseError(); if TheParser().[[document]].[[parser cannot change the mode flag]] is false then set TheParser().[[document]].[[mode]] = "quirks"
   If the document is not ⟦an `iframe` `srcdoc` document⟧(#an-iframe-srcdoc-document), then this is a ⟦parse error⟧(#parse-errors); if the ⟦parser cannot change the mode flag⟧(#parser-cannot-change-the-mode-flag) is false, set the ⟦`Document`⟧(#document) to ⟦quirks mode⟧(dom#concept-document-quirks).
+if IsAnOKStatus($a.[[status]]) is false then return ~unused~
+  If $a's ⟦status⟧(fetch#concept-response-status) is not an ⟦ok status⟧(fetch#ok-status), then abort these steps.
 if IsAnOpaqueOrigin($a) is false and IsAnOpaqueOrigin($b) is false and $a.[[scheme]] is $b.[[scheme]] and HostEquals($a.[[host]], $b.[[host]]) is true and $a.[[port]] is $b.[[port]] then return true
   If $a and $b are both ⟦tuple origins⟧(#concept-origin-tuple) and their ⟦schemes⟧(#concept-origin-scheme), ⟦hosts⟧(#concept-origin-host), and ⟦port⟧(#concept-origin-port) are identical, then return true.
 if IsAnOpaqueOrigin($a) is false and IsAnOpaqueOrigin($b) is false then
@@ -2756,6 +2937,8 @@ if IsAnXMLDocument($a.[[node document]]) is true then return ? XMLFragmentParsin
   If $a's ⟦node document⟧(dom#concept-node-document) is an ⟦XML document⟧(dom#xml-document), then return the result of invoking the ⟦XML fragment parsing algorithm⟧(#xml-fragment-parsing-algorithm) given $a and $b.
 if IsAnXMLMIMEType($a) is true or StartsWith($a, $b) is false then
   ↪ If the $a is an ⟦XML MIME type⟧(mimesniff#xml-mime-type), or if the $a does not start with $b
+if IsBeingRendered($a) is false or IsPartOfSkippedContents($a) is true then continue
+  If $a is not ⟦being rendered⟧(#being-rendered) or is part of ⟦skipped contents⟧(css-contain-2#skips-its-contents), then ⟦continue⟧(infra#iteration-continue).
 if IsConnected($a) is true then perform EnqueueACustomElementCallbackReaction($a, $b, « »)
   If $a is ⟦connected⟧(dom#connected), then ⟦enqueue a custom element callback reaction⟧(#enqueue-a-custom-element-callback-reaction) with $a, callback name $b, and « ».
 if IsDisabled($a) is true then perform EnqueueACustomElementCallbackReaction($a, $b, « true »)
@@ -2814,6 +2997,10 @@ if IsUTF16BEOrLE(encoding) is true then set encoding = ~UTF-8~
   If the new encoding is ⟦UTF-16BE/LE⟧(encoding#utf-16be-le), then change it to ⟦UTF-8⟧(encoding#utf-8).
 if IsUrlPotentiallyTrustworthy($a.[[top-level creation URL]]) is $b then return true
   If the result of ⟦Is url potentially trustworthy?⟧(secure-contexts#potentially-trustworthy-url) given $a's ⟦top-level creation URL⟧(#concept-environment-top-level-creation-url) is $b, then return true.
+if MatchASelectorAgainstAnElement($a, $b, Root($b)) is ~success~ then return true
+  If performing a ⟦match⟧(selectors-4#match-a-selector-against-an-element) given $a and $b with the ⟦scoping root⟧(selectors-4#scoping-root) set to $b's ⟦root⟧(dom#concept-tree-root) returns success, then return true.
+if MatchAURLPattern($a, $b.[[url]]) is not null then return true
+  If performing a ⟦match⟧(urlpattern#url-pattern-match) given $a and $b's ⟦url⟧(#concept-hyperlink-url) gives a non-null value, then return true.
 if MatchesAboutBlank($a.[[URL]]) is false then perform NavigateANavigable(element.[[content navigable]], $a.[[URL]], element.[[node document]], null, null, false, "replace")
   If $a's ⟦URL⟧(fetch#concept-response-url) does not ⟦match `about:blank`⟧(#matches-about:blank), then ⟦navigate⟧(#navigate) the element's ⟦content navigable⟧(#content-navigable) to $a's ⟦URL⟧(fetch#concept-response-url) using the element's ⟦node document⟧(dom#concept-node-document), with ⟦historyHandling⟧(#navigation-hh) set to ⟦*"replace"*⟧(#navigationhistorybehavior-replace).
 if MatchesTheEnvironment(AttributeValue($a, "media")) is true and IsPotentiallyRenderBlocking($a) is true then perform BlockRendering($a)
@@ -3000,6 +3187,8 @@ if settings["alpha"] is false then set $a.[[alpha]] = false
   If false, then set $a's ⟦alpha⟧(#concept-imagebitmaprenderingcontext-alpha) flag to false.
 if shadowBlur > 0 then
   If ⟦`shadowBlur`⟧(#dom-context-2d-shadowblur) is greater than 0:
+if some another in $a satisfies (HaveTheSameItems(another, $b) is true) then continue
+  If $a ⟦contains⟧(infra#list-contain) another group whose ⟦items⟧(infra#list-item) are the same as $b, ignoring order, then ⟦continue⟧(infra#iteration-continue).
 if some byte in $a satisfies (byte <= 0x20) then return ~failure~
   If $a contains one or more bytes whose byte value is 0x20 or below, then return failure.
 if some character in TheParser().[[pending table character tokens]] satisfies (IsASCIIWhitespace(character) is false) then perform HTMLParseError(); perform ReprocessTheCharactersWithFosterParenting(TheParser().[[pending table character tokens]])
@@ -3138,6 +3327,10 @@ let $a = RenderedOnAnInfiniteTransparentBlackBitmap(context, shapeOrImage)
   Render the shape or image onto an infinite ⟦transparent black⟧(css-color#transparent-black) bitmap, creating image _$a_, as described in the previous sections. For shapes, the current fill, stroke, and line styles must be honored, and the stroke must itself also be subjected to the current transformation matrix.
 let $a = ResultOf(closure())
   Let _$a_ be the result of running these steps:
+let $a = TheDefaultURLSearchVariance()
+  Let _$a_ be the ⟦default URL search variance⟧(https://httpwg.org/http-extensions/draft-ietf-httpbis-no-vary-search.html#name-data-model).
+let $a = TheKeysAmong(input, « "and", "or", "not", "href_matches", "selector_matches" »)[0]
+  Let _$a_ be the single key found in the previous step.
 let $a = TheLastElementOnTheStack("table")
   Let _$a_ be the last ⟦`table`⟧(#the-table-element) element in the ⟦stack of open elements⟧(#stack-of-open-elements), if any.
 let $a = TheLastElementOnTheStack("template")
@@ -3177,6 +3370,8 @@ let $a = descendant.[[result]]
   Let _$a_ be _element_'s ⟦result⟧(#concept-script-result).
 let $a = document.[[Realm]].[[GlobalObject]]
   Let _$a_ be the ⟦`Document`⟧(#document)'s ⟦relevant global object⟧(#concept-relevant-global).
+let $a = new speculation rules parse result { [[speculation rule set]]: null, [[error to rethrow]]: null }
+  Let _$a_ be a ⟦speculation rules parse result⟧(#speculation-rules-parse-result) whose ⟦speculation rule set⟧(#srpr-sr-set) is null and whose ⟦error to rethrow⟧(#srpr-error-to-rethrow) is null.
 let $a = null
   Let _$a_ be the null value (which, for the purposes of this algorithm, is distinct from an unrecognized encoding or the empty string).
 let $a = string
@@ -3189,9 +3384,12 @@ let $a = ~off~
   Let _$a_ be off (the other states being on and zero-on).
 let $a = ~unknown~
   Let the _$a_ be unknown.
+let $a = « »; set document.[[candidates for what the user does]] = « »
+  Let _$a_ be an empty ⟦list⟧(infra#list).
 let $b = #first($a); #removeFirst($a)
   Remove the first element of $a, and let _$b_ be that element.
 let $b = $a
+  Let _$b_ be $a
   Let _$b_ be $a.
   Let _$b_ be the offset $a on _L_.
   Let _$b_ have the value $a.
@@ -3335,6 +3533,8 @@ let $c = DetermineTheTargetOfAnEventHandler($a, $b)
   Let _$c_ be the result of ⟦determining the target of an event handler⟧(#determining-the-target-of-an-event-handler) given $a and $b.
 let $c = FireAnEvent("unhandledrejection", $a, TheInterface("PromiseRejectionEvent"), Record { [[cancelable]]: true, [[promise]]: $b, [[reason]]: $b.[[$d]] })
   Let _$c_ be the result of ⟦firing an event⟧(dom#concept-event-fire) named ⟦`unhandledrejection`⟧(#event-unhandledrejection) at $a, using ⟦`PromiseRejectionEvent`⟧(#promiserejectionevent), with the ⟦`cancelable`⟧(dom#dom-event-cancelable) attribute initialized to true, the ⟦`promise`⟧(#dom-promiserejectionevent-promise) attribute initialized to $b, and the ⟦`reason`⟧(#dom-promiserejectionevent-reason) attribute initialized to $b.[[$d]].
+let $c = GetAStructuredFieldValue(`Speculation-Rules`, $a, $b.[[header list]])
+  Let _$c_ be the result of ⟦getting a structured field value⟧(fetch#concept-header-list-get-structured-header) given ⟦``Speculation-Rules``⟧(#speculation-rules-2) and $a from $b's ⟦header list⟧(fetch#concept-response-header-list).
 let $c = NewCanvasPattern($a, $b)
   Let _$c_ be a new ⟦`CanvasPattern`⟧(#canvaspattern) object with the image $a and the repetition behavior given by $b.
 let $c = SerializeTheBitmapAsAFile($a, $b["type"], MapGet($b, "quality"))
@@ -3343,6 +3543,8 @@ let $c = SerializeTheBitmapAsAFile(thisObject.[[bitmap]], $a, $b)
   Let _$c_ be ⟦a serialization of this `canvas` element's bitmap as a file⟧(#a-serialisation-of-the-bitmap-as-a-file), passing $a and $b if given.
 let $c = ThePerpendicularFromTheMajorAxisTo($a, $b)
   Let _$c_ be the line perpendicular to $a's major axis between this axis and $b.
+let $c = TheURLPatternOrNull($a, $b)
+  Let _$c_ be the result of ⟦building a URL pattern from an Infra value⟧(urlpattern#build-a-url-pattern-from-an-infra-value) given $a and $b. If this step throws an exception, catch the exception and set _$c_ to null.
 let $c = URLParser(AttributeValue($a, "href"), FallbackBaseURL($b), $b.[[encoding]])
   Let _$c_ be the result of ⟦parsing⟧(url#concept-url-parser) the value of $a's ⟦`href`⟧(#attr-base-href) content attribute with $b's ⟦fallback base URL⟧(#fallback-base-url), and $b's ⟦character encoding⟧(dom#concept-document-encoding). (Thus, the ⟦`base`⟧(#the-base-element) element isn't affected by itself.)
 let $c = steps(perform QueueAGlobalTask(~JavaScript engine task source~, $a, steps(perform $b.())))
@@ -3480,6 +3682,8 @@ let outputWidth = 0 - #floor(0 - TheWidthOfTheRectangle($a) * $b["resizeHeight"]
   the width of $a, times the value of the ⟦`resizeHeight`⟧(#dom-imagebitmapoptions-resizeheight) member of $b, divided by the height of $a, rounded up to the nearest integer
 let outputWidth = TheWidthOfTheRectangle($a)
   the width of $a
+let parsed = ParseASpeculationRuleSetString($a, $b, DocumentBaseURL($b)); if parsed is a throw then set $c.[[error to rethrow]] = parsed.[[Value]] else set $c.[[speculation rule set]] = parsed.[[Value]]
+  ⟦Parse a speculation rule set string⟧(#parse-a-speculation-rule-set-string) given $a, $b, and $b's ⟦document base URL⟧(#document-base-url), catching any exceptions. If this threw an exception, then set $c's ⟦error to rethrow⟧(#srpr-error-to-rethrow) to that exception. Otherwise, set $c's ⟦speculation rule set⟧(#srpr-sr-set) to the return value.
 let parser = NewHTMLParser($b, ~Inert~, $a); perform BeginToWorkWith(parser)
   Create a new ⟦HTML parser⟧(#html-parser) whose ⟦allow declarative shadow roots⟧(#allow-declarative-shadow-roots) is $a, and associate it with $b.
 let parser = TheParser(); if parser.[[active speculative HTML parser]] is not null then perform StopTheSpeculativeHTMLParser(parser); return ~unused~
@@ -3490,6 +3694,8 @@ let prescanned = PrescanOrGetAnXMLEncoding(stream, TheEndOfThePrescan(stream)); 
   Optionally, ⟦prescan the byte stream to determine its encoding⟧(#prescan-a-byte-stream-to-determine-its-encoding), with the ⟦end condition⟧(#prescan-end-condition) being when the user agent decides that scanning further bytes would not be efficient. User agents are encouraged to only prescan the first 1024 bytes. User agents may decide that scanning any bytes is not efficient, in which case these substeps are entirely skipped. The aforementioned algorithm returns either a character encoding or failure. If it returns a character encoding, then return the same encoding, with ⟦confidence⟧(#concept-encoding-confidence) tentative.
 let r = LinearFunction($b, $a)
   Let r(_ω_) = ($a-$b)_ω_ + $b.
+let ruleSet = ParseASpeculationRuleSetString($b, $c, $d.[[URL]]); if $a is a throw then return ~unused~
+  Let $a be the result of ⟦parsing a speculation rule set string⟧(#parse-a-speculation-rule-set-string) given $b, $c, and $d's ⟦URL⟧(fetch#concept-response-url). If this throws an exception, then abort these steps.
 let script = CurrentNode(); assert IsAnHTMLElementNamed($a, "script") is true
   Let $a be the ⟦current node⟧(#current-node) (which will be a ⟦`script`⟧(#script) element).
 let selectedcontent = TheFirstSelectedcontentIn($b); if $a is null then return null
@@ -3609,6 +3815,7 @@ perform AddToSet($a, #agentRecord().[[event loop]].[[currently running task]].[[
 perform AddToSet($a, $b)
   Add $a to $b.
   ⟦Append⟧(infra#set-append) $a to $b.
+  ⟦append⟧(infra#set-append) $a to $b.
 perform AdjustForeignAttributes($a)
   ⟦Adjust foreign attributes⟧(#adjust-foreign-attributes) for $a.
 perform AdjustMathMLAttributes($a)
@@ -3665,6 +3872,7 @@ perform ConnectTheLastPointByACubicCurve(thisObject, $c, $d, $e, $f, $a, $b)
 perform ConnectTheLastPointByAQuadraticCurve(thisObject, $c, $d, $a, $b)
   Connect the last point in the subpath to the given point ($a, $b) using a quadratic Bézier curve with control point ($c, $d).
 perform ConsiderSpeculativeLoads($a)
+  ⟦Consider speculative loads⟧(#consider-speculative-loads) for $a.
   ⟦Consider speculative loads⟧(#consider-speculative-loads) given $a.
 perform ConsumeCharacters(2); set TheParser().[[current comment token]] = CommentToken(""); perform SwitchTo(~comment start state~)
   Consume those two characters, create a comment token whose data is the empty string, and switch to the ⟦comment start state⟧(#comment-start-state).
@@ -3758,8 +3966,12 @@ perform ExecuteTheScriptElement($a)
   ⟦Execute the script element⟧(#execute-the-script-element) $a.
 perform ExecuteTheScriptElement($a[0])
   ⟦Execute the script element⟧(#execute-the-script-element) $a[0].
+perform ExtendWithTheRedundant($a, $c, $b)
+  ⟦Extend⟧(infra#list-extend) $a with all ⟦items⟧(infra#list-item) in $b, apart from $c itself, which are ⟦redundant with⟧(#sl-candidate-redundant-with) $c and whose ⟦eagerness⟧(#sl-candidate-eagerness) is ⟦at least as eager⟧(#sr-eagerness-at-least-as-eager) as $c's ⟦eagerness⟧(#sl-candidate-eagerness).
 perform Fetch($a)
   ⟦Fetch⟧(fetch#concept-fetch) $a.
+perform Fetch($a, null, null, null, null, null, closure($b, $c))
+  ⟦Fetch⟧(fetch#concept-fetch) $a with the following ⟦processResponseConsumeBody⟧(fetch#process-response-end-of-body) steps given ⟦response⟧(fetch#concept-response) _$b_ and null, failure, or a ⟦byte sequence⟧(infra#byte-sequence) _$c_:
 perform FetchAClassicScript($a, $b, $c, $d, $e, $f)
   ⟦Fetch a classic script⟧(#fetch-a-classic-script) given $a, $b, $c, $d, $e, and $f.
 perform FetchAnExternalModuleScriptGraph($a, $b, $c, $d)
@@ -3807,6 +4019,7 @@ perform HTMLParseErrorOfCode($a)
   This is an $a ⟦parse error⟧(#parse-errors).
 perform InParallel(closure())
   Run these steps ⟦in parallel⟧(#in-parallel):
+  ⟦In parallel⟧(#in-parallel):
 perform InParallel(steps(perform RunTheParser($a)))
   ⟦In parallel⟧(#in-parallel), run $a until it is stopped or until it reaches the end of its ⟦input stream⟧(#input-stream).
 perform InformTheUserOfTheFocus(path)
@@ -3863,6 +4076,8 @@ perform InvokeWebDriverBiDiDOMContentLoaded(document.[[browsing context]], Recor
   Invoke ⟦WebDriver BiDi DOM content loaded⟧(webdriver-bidi#webdriver-bidi-dom-content-loaded) with the ⟦`Document`⟧(#document)'s ⟦browsing context⟧(#concept-document-bc), and a new ⟦WebDriver BiDi navigation status⟧(webdriver-bidi#webdriver-bidi-navigation-status) whose ⟦id⟧(webdriver-bidi#navigation-status-id) is the ⟦`Document`⟧(#document) object's ⟦during-loading navigation ID for WebDriver BiDi⟧(#concept-document-navigation-id), ⟦status⟧(webdriver-bidi#navigation-status-status) is ⟦*"pending"*⟧(webdriver-bidi#navigation-status-pending), and ⟦url⟧(webdriver-bidi#navigation-status-url) is the ⟦`Document`⟧(#document) object's ⟦URL⟧(dom#concept-document-url).
 perform InvokeWebDriverBiDiLoadComplete(document.[[browsing context]], Record { [[id]]: document.[[during-loading navigation ID for WebDriver BiDi]], [[status]]: "complete", [[url]]: document.[[URL]] })
   Invoke ⟦WebDriver BiDi load complete⟧(webdriver-bidi#webdriver-bidi-load-complete) with the ⟦`Document`⟧(#document)'s ⟦browsing context⟧(#concept-document-bc), and a new ⟦WebDriver BiDi navigation status⟧(webdriver-bidi#webdriver-bidi-navigation-status) whose ⟦id⟧(webdriver-bidi#navigation-status-id) is the ⟦`Document`⟧(#document) object's ⟦during-loading navigation ID for WebDriver BiDi⟧(#concept-document-navigation-id), ⟦status⟧(webdriver-bidi#navigation-status-status) is ⟦*"complete"*⟧(webdriver-bidi#navigation-status-complete), and ⟦url⟧(webdriver-bidi#navigation-status-url) is the ⟦`Document`⟧(#document) object's ⟦URL⟧(dom#concept-document-url).
+perform KeepForWhatTheUserDoes(document, group)
+  When deciding whether to execute this *"may"* step, user agents should consider _prefetchCandidate_'s ⟦eagerness⟧(#sl-candidate-eagerness), in accordance to the current behavior of the user and the definitions of ⟦speculation rule eagerness⟧(#speculation-rule-eagerness). _prefetchCandidate_'s ⟦No-Vary-Search hint⟧(#sl-candidate-nvs-hint) can also be useful in implementing the heuristics defined for the ⟦speculation rule eagerness⟧(#speculation-rule-eagerness) values. For example, a user hovering of a link whose ⟦URL⟧(#concept-hyperlink-url) is ⟦equivalent modulo search variance⟧(https://httpwg.org/http-extensions/draft-ietf-httpbis-no-vary-search.html#name-comparing) to _prefetchCandidate_'s ⟦URL⟧(#sl-candidate-url) given _prefetchCandidate_'s ⟦No-Vary-Search hint⟧(#sl-candidate-nvs-hint) could indicate to the user agent that performing this step would be useful. When deciding whether to execute this *"may"* step, user agents should prioritize user preferences (express or implied, such as data-saver or battery-saver modes) over the eagerness supplied by the web developer.
 perform MarkAsReady($a, $b)
   ⟦Mark as ready⟧(#mark-as-ready) $a given $b.
 perform MarkTheSubpathAsClosed(thisObject)
@@ -3961,6 +4176,7 @@ perform PushOntoTheListOfActiveFormattingElements(CurrentNode())
 perform QueueAGlobalTask($a, $b, $c)
   ⟦Queue a global task⟧(#queue-a-global-task) given $a, $b, and $c.
 perform QueueAGlobalTask($a, $b, closure())
+  ⟦Queue a global task⟧(#queue-a-global-task) on $a given $b to perform the following steps:
   ⟦Queue a global task⟧(#queue-a-global-task) on $a given $b to run the following step:
   ⟦Queue a global task⟧(#queue-a-global-task) on $a given $b to run these steps:
 perform QueueAGlobalTask($a, $b, steps($c))
@@ -3998,6 +4214,8 @@ perform RegisterAnImportMap($a, $b)
   ⟦Register an import map⟧(#register-an-import-map) given $a and $b.
 perform RegisterSpeculationRules($a, $b)
   ⟦Register speculation rules⟧(#register-speculation-rules) given $a and $b.
+perform RegisterSpeculationRules($a, $b, $c)
+  ⟦Register speculation rules⟧(#register-speculation-rules) given $a, $b, and $c.
 perform Remove(TheParser().[[stack of open elements]][1])
   Remove the second element on the ⟦stack of open elements⟧(#stack-of-open-elements) from its parent node, if it has one.
 perform RemoveAnAttributeByName("open", $a)
@@ -4014,6 +4232,48 @@ perform ReplaceAtTheBookmark($a, created, bookmark)
   Remove $a from the ⟦list of active formatting elements⟧(#list-of-active-formatting-elements), and insert the new element into the ⟦list of active formatting elements⟧(#list-of-active-formatting-elements) at the position of the aforementioned bookmark.
 perform ReplaceTheInnerPointsByJoins($a, style)
   Replace each point in each subpath of $a other than the first point and the last point of each subpath by a join that joins the line leading to that point to the line leading out of that point, such that the subpaths all consist of two points (a starting point with a line leading out of it, and an ending point with a line leading into it), one or more lines (connecting the points and the joins), and zero or more joins (each connecting one line to another), connected together such that each subpath is a series of one or more lines with a join between each one and a point on each end.
+perform ReportAWarningToTheConsole("a source could not be inferred or an invalid source was specified")
+  The user agent may ⟦report a warning to the console⟧(console#report-a-warning-to-the-console) indicating that a source could not be inferred or an invalid source was specified.
+perform ReportAWarningToTheConsole("the `No-Vary-Search` hint was invalid")
+  The user agent may ⟦report a warning to the console⟧(console#report-a-warning-to-the-console) indicating that the ⟦``No-Vary-Search``⟧(https://httpwg.org/http-extensions/draft-ietf-httpbis-no-vary-search.html#name-http-header-field-definitio) hint was invalid.
+perform ReportAWarningToTheConsole("the document rule predicate had an invalid clause list")
+  The user agent may ⟦report a warning to the console⟧(console#report-a-warning-to-the-console) indicating that the document rule predicate had an invalid clause list.
+perform ReportAWarningToTheConsole("the document rule predicate had unexpected extra options")
+  The user agent may ⟦report a warning to the console⟧(console#report-a-warning-to-the-console) indicating that the document rule predicate had unexpected extra options.
+perform ReportAWarningToTheConsole("the document rule predicate was empty or ambiguous")
+  The user agent may ⟦report a warning to the console⟧(console#report-a-warning-to-the-console) indicating that the document rule predicate was empty or ambiguous.
+perform ReportAWarningToTheConsole("the document rule predicate was invalid")
+  The user agent may ⟦report a warning to the console⟧(console#report-a-warning-to-the-console) indicating that the document rule predicate was invalid.
+perform ReportAWarningToTheConsole("the eagerness was invalid")
+  The user agent may ⟦report a warning to the console⟧(console#report-a-warning-to-the-console) indicating that the eagerness was invalid.
+perform ReportAWarningToTheConsole("the referrer policy was invalid")
+  The user agent may ⟦report a warning to the console⟧(console#report-a-warning-to-the-console) indicating that the referrer policy was invalid.
+perform ReportAWarningToTheConsole("the requirement was not understood")
+  The user agent may ⟦report a warning to the console⟧(console#report-a-warning-to-the-console) indicating that the requirement was not understood.
+perform ReportAWarningToTheConsole("the requirements were not understood")
+  The user agent may ⟦report a warning to the console⟧(console#report-a-warning-to-the-console) indicating that the requirements were not understood.
+perform ReportAWarningToTheConsole("the rule has unrecognized keys")
+  The user agent may ⟦report a warning to the console⟧(console#report-a-warning-to-the-console) indicating that the rule has unrecognized keys.
+perform ReportAWarningToTheConsole("the rule needs to be a JSON object")
+  The user agent may ⟦report a warning to the console⟧(console#report-a-warning-to-the-console) indicating that the rule needs to be a JSON object.
+perform ReportAWarningToTheConsole("the supplied URL list was invalid")
+  The user agent may ⟦report a warning to the console⟧(console#report-a-warning-to-the-console) indicating that the supplied URL list was invalid.
+perform ReportAWarningToTheConsole("the supplied URL must be a string")
+  The user agent may ⟦report a warning to the console⟧(console#report-a-warning-to-the-console) indicating that the supplied URL must be a string.
+perform ReportAWarningToTheConsole("the supplied URL pattern was invalid")
+  The user agent may ⟦report a warning to the console⟧(console#report-a-warning-to-the-console) indicating that the supplied URL pattern was invalid.
+perform ReportAWarningToTheConsole("the supplied URL string was unparseable")
+  The user agent may ⟦report a warning to the console⟧(console#report-a-warning-to-the-console) indicating that the supplied URL string was unparseable.
+perform ReportAWarningToTheConsole("the supplied relative-to value was invalid")
+  The user agent may ⟦report a warning to the console⟧(console#report-a-warning-to-the-console) indicating that the supplied relative-to value was invalid.
+perform ReportAWarningToTheConsole("the supplied selector list was invalid")
+  The user agent may ⟦report a warning to the console⟧(console#report-a-warning-to-the-console) indicating that the supplied selector list was invalid.
+perform ReportAWarningToTheConsole("the tag was invalid")
+  The user agent may ⟦report a warning to the console⟧(console#report-a-warning-to-the-console) indicating that the tag was invalid.
+perform ReportAWarningToTheConsole("there were conflicting sources for this rule")
+  The user agent may ⟦report a warning to the console⟧(console#report-a-warning-to-the-console) indicating that there were conflicting sources for this rule.
+perform ReportAnException($a.[[error to rethrow]], $b)
+  ⟦Report an exception⟧(#report-an-exception) given by $a's ⟦error to rethrow⟧(#srpr-error-to-rethrow) for $b.
 perform ReprocessTheToken()
   Reprocess the current token.
   Reprocess the token.
@@ -4066,6 +4326,8 @@ perform SpinTheEventLoop(steps(if IsTheLoadEventDelayed(document) is false then 
   ⟦Spin the event loop⟧(#spin-the-event-loop) until there is nothing that ⟦delays the load event⟧(=delay-the-load-event) in the ⟦`Document`⟧(#document).
 perform StartANewAttribute()
   Start a new attribute in the current tag token.
+perform StartAReferrerInitiatedNavigationalPrefetch($a, $b)
+  ⟦Start a referrer-initiated navigational prefetch⟧(prefetch#start-a-referrer-initiated-navigational-prefetch) given $a and $b.
 perform StartTheSpeculativeHTMLParser($a)
   ⟦Start the speculative HTML parser⟧(#start-the-speculative-html-parser) for $a.
 perform StopParsing(TheParser().[[document]])
@@ -4148,6 +4410,8 @@ perform UpdateThePseudoClassesOfLinks(document)
   Ensure that the CSS ⟦`:link`⟧(#selector-link)/⟦`:visited`⟧(#selector-visited)/etc. ⟦pseudo-classes⟧(selectors-4#pseudo-class) are updated appropriately.
 perform UpdateUserInterfaceElementsWithAffectedURLs(document)
   The user agent should update any user interface elements which are displaying affected URLs, or data derived from such URLs, to the user. Examples of such user interface elements would be a status bar that displays a ⟦hyperlink⟧(#hyperlink)'s ⟦url⟧(#concept-hyperlink-url), or some user interface which displays the URL specified by a ⟦`q`⟧(#the-q-element), ⟦`blockquote`⟧(#the-blockquote-element), ⟦`ins`⟧(#the-ins-element), or ⟦`del`⟧(#the-del-element) element's `cite` attribute.
+perform WaitBeforeTheSpeculationRules()
+  Optionally, wait for an ⟦implementation-defined⟧(infra#implementation-defined) amount of time.
 repeat
   While true:
 return "ltr"
@@ -4195,6 +4459,8 @@ return Record { [[name]]: $a, [[value]]: $b }
   Abort the ⟦get an attribute⟧(#concept-get-attributes-when-sniffing) algorithm. The attribute's name is the value of $a and its value is the value of $b.
 return SameOriginDomain(TheCurrentSettingsObject().[[origin]].(), $a.[[Realm]].[[HostDefined]].[[origin]].())
   Return true if the ⟦current settings object⟧(#current-settings-object)'s ⟦origin⟧(#concept-settings-object-origin) is ⟦same origin-domain⟧(#same-origin-domain) with $a's ⟦relevant settings object⟧(#relevant-settings-object)'s ⟦origin⟧(#concept-settings-object-origin), and false otherwise.
+return StateOfTheAttribute($a, "referrerpolicy")
+  Return the current state of $a's ⟦`referrerpolicy`⟧(#attr-hyperlink-referrerpolicy) content attribute.
 return TemplateContentsOf(thisObject)
   Return ⟦this⟧(webidl#this)'s ⟦template contents⟧(#template-contents).
 return TheContextReturnedFor(thisObject, contextId)
@@ -4214,6 +4480,8 @@ return attribute.[[local name]]
   The attribute's serialized name is the attribute's local name.
 return bitmap
   The resulting bitmap is what is to be rendered, with the same origin and same scale.
+return new speculation rule { [[URLs]]: $a, [[predicate]]: $b, [[eagerness]]: $c, [[referrer policy]]: $d, [[tags]]: $e, [[requirements]]: $f, [[no-Vary-Search hint]]: $g }
+  Return a ⟦speculation rule⟧(#speculation-rule) with: { ⟦URLs⟧(#sr-urls) → $a ⁏ ⟦predicate⟧(#sr-predicate) → $b ⁏ ⟦eagerness⟧(#sr-eagerness) → $c ⁏ ⟦referrer policy⟧(#sr-referrer-policy) → $d ⁏ ⟦tags⟧(#sr-tags) → $e ⁏ ⟦requirements⟧(#sr-requirements) → $f ⁏ ⟦No-Vary-Search hint⟧(#sr-nvs-hint) → $g }
 return stroke
   Return the newly created path.
 return ~unused~
@@ -4278,8 +4546,14 @@ set $a = MovedShapes($a, $b, $c)
   Move all the shapes in $a to the right by $b ⟦CSS pixels⟧(css-values-4#px) and down by $c ⟦CSS pixels⟧(css-values-4#px).
 set $a = NewObject(TheInterface($b), $c)
   Set $a to a new instance of the interface identified by $b, created in $c.
+set $a = ParseASpeculationRule($a, $b, $c, $d)
+  Let $a be the result of ⟦parsing a speculation rule⟧(#parse-a-speculation-rule) given $a, $b, $c, and $d.
+set $a = ParseAURLSearchVariance($b[$c])
+  Set $a to the result of ⟦parsing a URL search variance⟧(https://httpwg.org/http-extensions/draft-ietf-httpbis-no-vary-search.html#parse-a-url-search-variance) given $b[$c].
 set $a = ScaledToTheSize($a, $b, $c, options["resizeQuality"])
   Scale $a to the size specified by $b and $c. The user agent should use the value of the ⟦`resizeQuality`⟧(=dom-imagebitmapoptions-resizequality) option to guide the choice of scaling algorithm.
+set $a = SortInAscendingOrder($a, steps(given $d, $e: return IsTheTagLessThan($b, $c)))
+  ⟦Sort in ascending order⟧(infra#list-sort-in-ascending-order) $a, with $b being less than $c if _$d_ is null, or if _$d_ is ⟦code unit less than⟧(infra#code-unit-less-than) _$e_.
 set $a = StripAndCollapseASCIIWhitespace($a)
   ⟦Strip and collapse ASCII whitespace⟧(infra#strip-and-collapse-ascii-whitespace) in $a.
 set $a = StripLeadingAndTrailingASCIIWhitespace($a); set $b = StripLeadingAndTrailingASCIIWhitespace($b)

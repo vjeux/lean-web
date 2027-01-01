@@ -1,7 +1,7 @@
 //! The suite `operations` (`tests/operations/README.md`). A case is `shapes/7`, the seventh of `tests/operations/shapes.js`, and says its name when it is wrong.
 //!
 //! **When a case is wrong.** It shows something else than all browsers. Where they differ it is enough that one of them shows the same: what the others do is a line of `docs/disagreements.md`. A case that only
-//! asks our steps has no browser beside it: it is right when no step of it stops. `held/<name>` is something that has to be so of the steps, by its name in the tests beside `lean/Run/OperationsMain.lean`.
+//! asks our steps has no browser beside it: it is right when no step of it stops and the case throws nothing, as it does when they give something else than the text asks for. `held/<name>` is something that has to be so of the steps, by its name in the tests beside `lean/Run/OperationsMain.lean`.
 
 use anyhow::{Context as _, Result, ensure};
 use conformance::{Case, Inputs, Status, Suite, Verdict, excerpt};
@@ -58,7 +58,10 @@ fn judge(expected: &Value, answer: &Value) -> Verdict {
         let why = answer["stopped"].as_str().unwrap_or("no answer that can be read");
         return said(Status::Crash, format!("stops: {why}"));
     };
-    let Some(shown) = expected["shown"].as_array() else { return Verdict::pass() };
+    let Some(shown) = expected["shown"].as_array() else {
+        // A case without a browser asks our steps, and throws when they give something else than the text asks for.
+        return if ours.starts_with("throws ") { said(Status::Fail, ours.into()) } else { Verdict::pass() };
+    };
     let shown: Vec<&str> = shown.iter().filter_map(Value::as_str).collect();
     if shown.iter().any(|theirs| is_same(ours, theirs)) {
         return Verdict::pass();
@@ -143,6 +146,7 @@ mod tests {
         let own = json!({ "name": "two", "shown": null });
         assert_eq!(said(&own, json!({ "shows": "anything" })), "pass ");
         assert_eq!(said(&own, json!({ "stopped": "stuck" })), "crash “two” stops: stuck");
+        assert_eq!(said(&own, json!({ "shows": "throws Error: 1" })), "fail “two” throws Error: 1");
         // What has to be so of the steps: only a yes is one.
         let held = json!({ "name": "three", "held": true });
         assert_eq!(

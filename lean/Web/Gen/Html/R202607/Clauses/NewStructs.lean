@@ -31,6 +31,13 @@ def «a new agent of html» : Alg :=
               (.call n%"a new event loop" [.record n%"event loop" [] []])] [],
         .return_ 0x02 (.var n%"given")] }
 
+def «a new cross origin prefetch IP anonymization policy» : Alg :=
+  { id := n%"a new cross origin prefetch IP anonymization policy",
+    clause := n%"cross-origin-prefetch-ip-anonymization-policy",
+    params := [{ name := n%"given" }],
+    quantities := true,
+    body := .steps [.return_ 0x01 (.var n%"given")] }
+
 def «a new custom element definition» : Alg :=
   { id := n%"a new custom element definition",
     clause := n%"concept-custom-element-definition-name",
@@ -86,6 +93,41 @@ def «a new document load timing info» : Alg :=
           [.set 0x0700 (.field (.var n%"given") n%"load event end time") (.lit (.math 0 1))] [],
         .return_ 0x08 (.var n%"given")] }
 
+def «a new document rule URL pattern predicate» : Alg :=
+  { id := n%"a new document rule URL pattern predicate",
+    clause := n%"sr-dr-urlpattern-patterns",
+    params := [{ name := n%"given" }],
+    quantities := true,
+    body := .steps [.return_ 0x01 (.var n%"given")] }
+
+def «a new document rule conjunction» : Alg :=
+  { id := n%"a new document rule conjunction",
+    clause := n%"sr-dr-c-clauses",
+    params := [{ name := n%"given" }],
+    quantities := true,
+    body := .steps [.return_ 0x01 (.var n%"given")] }
+
+def «a new document rule disjunction» : Alg :=
+  { id := n%"a new document rule disjunction",
+    clause := n%"sr-dr-d-clauses",
+    params := [{ name := n%"given" }],
+    quantities := true,
+    body := .steps [.return_ 0x01 (.var n%"given")] }
+
+def «a new document rule negation» : Alg :=
+  { id := n%"a new document rule negation",
+    clause := n%"sr-dr-n-clause",
+    params := [{ name := n%"given" }],
+    quantities := true,
+    body := .steps [.return_ 0x01 (.var n%"given")] }
+
+def «a new document rule selector predicate» : Alg :=
+  { id := n%"a new document rule selector predicate",
+    clause := n%"sr-dr-cssselector-selectors",
+    params := [{ name := n%"given" }],
+    quantities := true,
+    body := .steps [.return_ 0x01 (.var n%"given")] }
+
 def «a new event loop» : Alg :=
   { id := n%"a new event loop",
     clause := n%"currently-running-task",
@@ -104,6 +146,13 @@ def «a new event loop» : Alg :=
             .set 0x0300 (.field (.var n%"given") n%"backup incumbent settings object stack")
               (.list [])] [],
         .return_ 0x04 (.var n%"given")] }
+
+def «a new prefetch candidate» : Alg :=
+  { id := n%"a new prefetch candidate",
+    clause := n%"sl-candidate-url",
+    params := [{ name := n%"given" }],
+    quantities := true,
+    body := .steps [.return_ 0x01 (.var n%"given")] }
 
 def «a new similar-origin window agent of html» : Alg :=
   { id := n%"a new similar-origin window agent of html",
@@ -126,5 +175,36 @@ def «a new similar-origin window agent of html» : Alg :=
         .if_ 0x04 (.not (.hasField (.var n%"given") n%"navigables"))
           [.set 0x0400 (.field (.var n%"given") n%"navigables") (.list [])] [],
         .return_ 0x05 (.var n%"given")] }
+
+def «a new speculation rule» : Alg :=
+  { id := n%"a new speculation rule",
+    clause := n%"sr-urls",
+    params := [{ name := n%"given" }],
+    quantities := true,
+    body := .steps [.return_ 0x01 (.var n%"given")] }
+
+def «a new speculation rule set» : Alg :=
+  { id := n%"a new speculation rule set",
+    clause := n%"sr-set-prefetch",
+    params := [{ name := n%"given" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01 (.not (.hasField (.var n%"given") n%"prefetch rules"))
+          [.set 0x0100 (.field (.var n%"given") n%"prefetch rules") (.list [])] [],
+        .return_ 0x02 (.var n%"given")] }
+
+def «a new speculation rules parse result» : Alg :=
+  { id := n%"a new speculation rules parse result",
+    clause := n%"speculation-rules-parse-result",
+    params := [{ name := n%"given" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01 (.not (.hasField (.var n%"given") n%"speculation rule set"))
+          [.set 0x0100 (.field (.var n%"given") n%"speculation rule set") (.lit .null)] [],
+        .if_ 0x02 (.not (.hasField (.var n%"given") n%"error to rethrow"))
+          [.set 0x0200 (.field (.var n%"given") n%"error to rethrow") (.lit .null)] [],
+        .return_ 0x03 (.var n%"given")] }
 
 end Web.Gen.Html.R202607

@@ -32,6 +32,7 @@ run pointers
 run reflecting
 run shapes
 run smil
+run speculation
 run strokes
 run text
 
@@ -164,5 +165,3 @@ fail: “whether a rectangle 1,1,3,3 meets or has one inside” shows false and 
 fail: “without alpha” shows {"alpha":false,"colorSpace":"srgb","colorType":"unorm8","desynchronized":false,"willReadFrequently":false} and not {"alpha":false,"colorSpace":"srgb","colorType":"unorm8","desync…
   canvas/49
 
-skip: unsupported: InnerConsiderSpeculativeLoadsSteps
-  document/80

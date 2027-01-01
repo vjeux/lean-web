@@ -116,7 +116,8 @@ def «ConvertAJSONDerivedJavaScriptValueToAnInfraValue» : Alg :=
             .forEach 0x0203 n%"index"
               (.call n%"TheRange" [.lit (.math 0 1), .prim .sub [.var n%"length", .lit (.math 1 1)]])
               [
-                .let_ 0x020301 n%"indexName" (.mustBeNormal (.call n%"ToString" [.var n%"index"])),
+                .let_ 0x020301 n%"indexName"
+                  (.mustBeNormal (.call n%"ToString" [.prim .toNumber [.var n%"index"]])),
                 .let_ 0x020302 n%"jsValueAtIndex"
                   (.mustBeNormal (.call n%"Get" [.var n%"jsValue", .var n%"indexName"])),
                 .let_ 0x020303 n%"infraValueAtIndex"
@@ -185,7 +186,7 @@ def «ConvertAnInfraValueToAJSONCompatibleJavaScriptValue» : Alg :=
                     (.call n%"CreateDataPropertyOrThrow"
                       [
                         .var n%"jsValue",
-                        .mustBeNormal (.call n%"ToString" [.var n%"i"]),
+                        .mustBeNormal (.call n%"ToString" [.prim .toNumber [.var n%"i"]]),
                         .var n%"listItemJSValue"])),
                 .set 0x020303 (.var n%"i") (.prim .add [.var n%"i", .lit (.math 1 1)])],
             .return_ 0x0204 (.var n%"jsValue")] [],

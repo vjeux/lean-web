@@ -143,3 +143,9 @@ SubDeserialization: the sentence says what the steps mean by a sub-deserializati
   perform ? PerformTheDeserializationSteps(TheInterface($a.[[$f]]), $a, $b, $c, steps(given $g: return ? StructuredDeserialize($d, $c, $e)))
 SubSerialization: the sentence says what the steps mean by a sub-serialization, and `PerformTheSerializationSteps` gives it to them
   else if IsASerializableObject($a) is true then perform ? PerformTheSerializationSteps($a.[[PrimaryInterface]], $a, $b, $c, steps(given $f: return ? StructuredSerializeInternal($d, $c, $e)))
+MapOf: a JSON object as an Infra value is asked what it is, and none is made
+  if $a is not an ordered map then throw TypeError
+MapOf: the same
+  ordered map
+InShadowIncludingTreeOrder: `ShadowIncludingDescendants` gives them in this order
+  for each $b in ShadowIncludingDescendants($a)

@@ -9428,6 +9428,36 @@ speculation-rules/requirement-25 out it asks something of authors, and nothing o
   The value corresponding to the *"href_matches"* key, if present, must be
 speculation-rules/requirement-26 out it asks something of authors, and nothing of who reads what they make
   The value corresponding to the *"selector_matches"* key, if present, must
+speculation-rules/prose-4 out it asks something of authors, and nothing of who reads what they make
+  a scalar value string that can be successfully parsed as a URL pattern
+speculation-rules/prose-5 out it asks something of authors, and nothing of who reads what they make
+  a JSON object whose keys are drawn from the members of the
+document-rule-predicate steps dr-predicate-matches, parse-a-document-rule-predicate
+  A document rule predicate is one of the following:
+speculation-rules-data-model/prose-1 steps dr-predicate-matches
+  a document rule conjunction;
+speculation-rules-data-model/prose-2 steps dr-predicate-matches
+  a document rule disjunction;
+speculation-rules-data-model/prose-3 steps dr-predicate-matches
+  a document rule negation;
+speculation-rules-data-model/prose-4 steps dr-predicate-matches
+  a document rule URL pattern predicate; or
+speculation-rules-data-model/prose-5 steps dr-predicate-matches
+  a document rule selector predicate.
+speculation-rules-data-model/requirement-1 steps inner-consider-speculative-loads-steps; choice
+  The developer believes that performing the associated speculative loads
+speculation-rules-data-model/requirement-2 steps helper:KeepForWhatTheUserDoes; choice
+  User agents should enact the speculative load candidate on even a slight
+speculation-rules-data-model/requirement-3 steps helper:KeepForWhatTheUserDoes; choice
+  User agents should enact the candidate if user behavior suggests the user
+speculation-rules-data-model/requirement-4 steps helper:KeepForWhatTheUserDoes; choice
+  User agents should enact the candidate only when the user is very likely
+prefetch-ip-anonymization-policy steps inner-consider-speculative-loads-steps
+  A prefetch IP anonymization policy is either null or a cross-origin
+speculation-rules-processing-model/prose-1 head
+  In addition to the call sites explicitly given in this standard:
+speculation-rules-processing-model/requirement-2 steps helper:KeepForWhatTheUserDoes; choice
+  When the user indicates interest in hyperlinks, in one of the
 navigational-prefetching/prose-1 reader
   For now, the navigational prefetching process is defined in the Prefetch
 navigational-prefetching/prose-2 head
@@ -9452,6 +9482,8 @@ speculative-loading-ip-anonymization/prose-2 reader
   To the extent IP anonymization is implemented using a proxy service, it
 speculative-loading-ip-anonymization/prose-3 out it asks something of authors, and nothing of who reads what they make
   Site operators need to be aware that, similar to virtual private network
+speculative-loading-heuristics/requirement-1 steps inner-consider-speculative-loads-steps; choice
+  The consider speculative loads algorithm contains a crucial *"may"* step,
 speculative-loading-heuristics/prose-1 reader
   Examples of inputs which would be already known to the document:
 speculative-loading-heuristics/prose-2 reader
@@ -9464,6 +9496,8 @@ speculative-loading-heuristics/prose-5 reader
   whether the cursor is near a link
 speculative-loading-heuristics/prose-6 reader
   rendered size of a link
+speculative-loading-heuristics/requirement-2 head
+  Examples of persistent data related to the origin (which the origin could
 speculative-loading-heuristics/prose-7 reader
   whether the user has clicked this or similar links on this document or
 speculative-loading-heuristics/prose-8 reader
@@ -9618,6 +9652,10 @@ unhandled-promise-rejections/requirement-1 reader
   In addition to synchronous runtime script errors, scripts may experience
 unhandled-promise-rejections/prose-1 head
   The `PromiseRejectionEvent` interface is defined as follows:
+speculation-rules-parse-results/prose-1 steps create-a-speculation-rules-parse-result
+  A speculation rule set or null.
+speculation-rules-parse-results/prose-2 steps create-a-speculation-rules-parse-result
+  A JavaScript value representing an error that will prevent using these
 the-resolution-algorithm/prose-1 reader
   The resolve a module specifier algorithm is the primary entry point for
 the-resolution-algorithm/prose-2 reader

@@ -162,7 +162,7 @@ def ownSteps : List Alg := [
   Host.Test.function n%"Operations.style" [n%"element", n%"name"] [.return_ 1 (.call n%"SerializeACSSValue" [.call n%"TheComputedValueOf" [var n%"element", var n%"name"]])],
   /- `focusable(element)`: whether it can have the focus. -/
   Host.Test.function n%"Operations.focusable" [n%"element"] [.return_ 1 (.call n%"IsAFocusableElement" [var n%"element"])],
-  /- `languageOf(element)` and `directionOf(element)`: its language tag, and `ltr` or `rtl` (HTML §3.2.6.1, §3.2.6.4). -/
+  /- `languageOf(element)` and `directionOf(element)`: its language tag, and `ltr` or `rtl` (HTML §3.2.6.2, §3.2.6.4). -/
   Host.Test.function n%"Operations.languageOf" [n%"element"] [.return_ 1 (.call n%"Language" [var n%"element"])],
   Host.Test.function n%"Operations.directionOf" [n%"element"] [.return_ 1 (.call n%"Directionality" [var n%"element"])],
   /- `color(text)`: what an element answers whose `color` was set to that, or the empty string when that is no color. -/
@@ -190,7 +190,7 @@ def ownAtoms : List Alg := ([
   (n%"Operations.PutTheColor", [n%"place", n%"color"]), (n%"Operations.Keep", [n%"element", n%"style"]), (n%"Operations.ThePlacesOfPixels", [n%"width", n%"height"]), (n%"Operations.TheBytesOf", [n%"colors"]),
   (n%"Operations.Called", [n%"name", n%"given"]), (n%"Operations.Shown", [n%"value"]), (n%"Operations.TheColorIn", [n%"text"]), (n%"Operations.TheMixtureOf", [n%"how", n%"first", n%"second"]),
   (n%"Operations.APoint", [n%"x", n%"y"]), (n%"Operations.PutTheAnimatedValue", [n%"style", n%"name", n%"value", n%"above"]),
-  (n%"DocumentBaseURL", [n%"document"]),
+  (n%"DocumentBaseURL", [n%"document"]), (n%"TheDefaultURLSearchVariance", []),
   (n%"TheComputedStyleOf", [n%"element"]), (n%"TheDeclarationThatWinsFor", [n%"element", n%"name"]), (n%"Operations.Parsed", [n%"input", n%"grammar"]), (n%"Operations.ThePlacesOfColorsInAList", [n%"items"]), (n%"SerializeACSSValue", [n%"value"]),
   (n%"TheDefaultSizingAlgorithm", [n%"specified", n%"natural", n%"default"]), (n%"RulesForParsingIntegers", [n%"input"]), (n%"ContentDocument", [n%"element"]), (n%"EstablishesAStackingContextInCSS", [n%"element"]),
   (n%"TheUsedColorSchemeOf", [n%"element"]), (n%"TheInheritedValueOf", [n%"element", n%"name"]), (n%"IsAScrollContainer", [n%"element"]), (n%"TheRectangleOfABox", [n%"element", n%"box"]), (n%"TheInkOverflowAreaOf", [n%"element"]),
@@ -562,6 +562,8 @@ def own (alg : AlgId) (args : List (Value M)) (σ : M.Store) (s : State) : Optio
     | some v => made (make v σ)
     | none => halt (.unsupported n%"no mixture")
   | n%"DocumentBaseURL", [document] => value (field σ n%"URL" document)
+  /- “no-vary params is an empty list, vary params is *wildcard*, and vary on key order is true” (the draft of No-Vary-Search, §4), until that text has its own steps. -/
+  | n%"TheDefaultURLSearchVariance", [] => made (make (.r "URL search variance" [("no-vary params", .l []), ("vary params", .e "wildcard"), ("vary on key order", .b true)]) σ)
   /- A style that was computed is that of a moment: what it was computed with is kept beside it, the time of the element's document and which of its animations are active. -/
   | n%"TheComputedStyleOf", [.obj element] => match M.field σ element n%"computed style" with
     | .record r => value (.record r)
