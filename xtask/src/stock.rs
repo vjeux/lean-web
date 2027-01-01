@@ -340,8 +340,13 @@ impl Stock {
             let mut command = self.toolchain.on(repo, &self.program("lean"), &build.join(lake::MODULES));
             command.arg(repo.path(sources[module]));
             command.arg("-o").arg(made.join(format!("{module}.olean")));
-            // A warning fails a build, as in a landing.
-            command.arg("-DwarningAsError=true");
+            // A warning fails a build, as in a landing; and what one command took is said when it is long.
+            command
+                .arg("-DwarningAsError=true")
+                .arg("-Dtrace.profiler=true")
+                .arg(format!("-Dtrace.profiler.threshold={}", COMMAND_LONGEST * 1_000));
+            // Each message a line of JSON with its place.
+            command.arg("--json");
             command
                 .arg("--setup")
                 .arg(build.join("ir").join(module.replace('.', "/")).with_extension("setup.json"));
@@ -414,12 +419,47 @@ pub fn try_changed(repo: &Repo, base: &str) -> Result<Verdict> {
     Ok(Verdict::pass_if(tell(&done)))
 }
 
-/// Say what stock Lean refuses, and what took it long. Whether it takes all of them.
+/// How long one command may take stock Lean in a module that changes, in seconds: a `#guard` or a `decide` that takes longer is in every build of it, and has compiled code ask for it instead (Jan 1 2027:
+/// `Web.CssCascadeTest` took 298 s by its tests).
+const COMMAND_LONGEST: u64 = 20;
+
+/// The commands of a module that took stock Lean long, by what its profiler says of them: a message as a line of JSON, whose `data` is `[Elab.command] [25.1] ✅️ #guard …`, at its `fileName` and `pos`.
+fn long_commands(output: &str) -> Vec<(f64, String)> {
+    let mut found = Vec::new();
+    for line in output.lines().filter(|line| line.starts_with('{')) {
+        let Ok(message) = serde_json::from_str::<serde_json::Value>(line) else { continue };
+        let data = message["data"].as_str().unwrap_or_default();
+        let Some(rest) = data.strip_prefix("[Elab.command] [") else { continue };
+        let Some((seconds, command)) = rest.split_once("] ") else { continue };
+        let Ok(seconds) = seconds.parse::<f64>() else { continue };
+        let (file, line) = (message["fileName"].as_str().unwrap_or_default(), &message["pos"]["line"]);
+        let command =
+            command.trim_start_matches(['✅', '\u{fe0f}', '❌', ' ']).chars().take(80).collect::<String>();
+        found.push((seconds, format!("{file}:{line}: {command}")));
+    }
+    found
+}
+
+/// Say what stock Lean refuses, what took it long, and which commands of a module took it longer than one may. Whether it takes all of them, and no command is so long.
 fn tell(done: &[Ended]) -> bool {
     for end in done {
         if let Err(why) = &end.result {
             println!("{}: stock Lean does not build it, and no landing takes it:\n{why}", end.job);
         }
+    }
+    let long: Vec<(f64, String)> =
+        done.iter().flat_map(|end| long_commands(end.result.as_ref().unwrap_or_else(|why| why))).collect();
+    // By the path from the checkout, as everything else says where something is.
+    let root =
+        format!("{}/", std::env::current_dir().map(|own| own.display().to_string()).unwrap_or_default());
+    let long: Vec<(f64, String)> = long
+        .into_iter()
+        .map(|(seconds, command)| (seconds, command.strip_prefix(&root).unwrap_or(&command).to_string()))
+        .collect();
+    for (seconds, command) in &long {
+        println!(
+            "{command} takes stock Lean {seconds:.0} s, and one command may take {COMMAND_LONGEST}: have the compiled program of the tests ask for it, or ask for less (spec 003 FR17)"
+        );
     }
     let mut slow: Vec<(u64, &str)> =
         done.iter().filter_map(|end| Some((end.size?.milliseconds / 1_000, end.job.as_str()))).collect();
@@ -435,7 +475,7 @@ fn tell(done: &[Ended]) -> bool {
         done.len() - refused,
         done.len()
     );
-    refused == 0
+    refused == 0 && long.is_empty()
 }
 
 /// `cargo xtask build --times`: measure by themselves the modules of these libraries that took too long beside others when stock Lean built them, and nobody has measured since. Nothing is built that stays.
@@ -599,6 +639,18 @@ mod tests {
         ] {
             assert_eq!(is_kept(name), expected, "{name}");
         }
+    }
+
+    /// spec 003 FR17: a command that took stock Lean longer than one may is named with its place, by what the profiler says of it, and nothing else is.
+    #[test]
+    fn a_long_command_is_named() {
+        let output = r#"{"caption":"","data":"[Elab.command] [25.354007] ✅️ #guard fib 29 == 514229","endPos":{"column":23,"line":6},"fileName":"Slow4.lean","isSilent":false,"keepFullRange":false,"kind":"trace","pos":{"column":0,"line":6},"severity":"information"}
+import took 78.5ms
+{"data":"[Elab.command] [x] no","fileName":"A.lean","pos":{"line":2}}
+{"data":"an error","fileName":"A.lean","pos":{"line":3}}
+"#;
+        assert_eq!(long_commands(output), [(25.354007, "Slow4.lean:6: #guard fib 29 == 514229".to_string())]);
+        assert!(long_commands("cumulative profiling times:\n").is_empty());
     }
 
     /// spec 004 FR10, spec 005 FR11: before a hand-off stock Lean takes each module that has changed, set up as Lake sets it up, and says what it refuses: a proof, a warning, or one for which it has no more time.
