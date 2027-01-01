@@ -2096,6 +2096,8 @@ Locale_Inheritance/prose-1 reader
   #9e51df193bbdd31f
 Locale_Inheritance/prose-2 head
   #7a534b579ad6d1a1
+Locale_Inheritance/data-1 Intl.Data.chain; Intl.Data.parent
+  #3836aa0011f0a7ee
 Locale_Inheritance/prose-3 reader
   #96bd9ac5dc77ee6a
 Locale_Inheritance/prose-4 out nothing that a browser or Node does reaches it
@@ -2242,8 +2244,12 @@ Region_Priority_Inheritance/requirement-1 Intl.Data.regionChain; Intl.Regions.cy
   #cb41628a77add098
 Region_Priority_Inheritance/prose-1 Intl.Data.regionChain; Intl.Regions.cyclesOf
   #188c1c941b65e112
+Region_Priority_Inheritance/data-1 Intl.Data.regionChain
+  #604c35c357154892
 Region_Priority_Inheritance/prose-2 head
   #cb5cf09161af2937
+Region_Priority_Inheritance/data-2 Intl.Data.regionChain
+  #32315de9e3389e5a
 Region_Priority_Inheritance/requirement-2 Intl.Data.regionChain; Intl.Regions.cyclesOf
   #ceb5c3dc2492a11b
 Inheritance_and_Validity/prose-1 head
@@ -2452,6 +2458,8 @@ LanguageMatching/requirement-2 out nothing that a browser or Node does reaches i
   #3fae44b179015193
 LanguageMatching/requirement-3 out it says what others may consider
   #93ab555700f567fe
+LanguageMatching/data-3 out it says what others may consider
+  #b91fe05b5f42fdc8
 LanguageMatching/prose-7 out it says what others may consider
   #ce2d85957001d7b9
 LanguageMatching/prose-8 head
@@ -5410,6 +5418,8 @@ Plural_rules_syntax/requirement-4 Intl.Numbers.samplesOf; Intl.Numbers.readSampl
   #3b71654f4fcc9f11
 Plural_rules_syntax/prose-13 head
   #ab52d2e70c228469
+Plural_rules_syntax/data-4 Intl.Syntax.Texts.numbers; Intl.Numbers.readCondition
+  #859fee198031b76e
 Plural_rules_syntax/prose-14 Intl.Numbers.readCondition; Intl.Syntax.Texts.numbers
   #34d2cdfd3c453890
 Plural_rules_syntax/prose-15 Intl.Numbers.conditionHolds; Intl.Syntax.Texts.numbers
@@ -6154,6 +6164,8 @@ Day_Period_Rules/prose-1 head
   #891ca97b033aa6e2
 Fixed_periods/requirement-1 Intl.Dates.Writer.field
   #6ee08cc3d6ae57bb
+Fixed_periods/data-1 Intl.Dates.Writer.field
+  #19d8af48e33257cb
 Fixed_periods/prose-1 Intl.Dates.Writer.field
   #e27fe2022746907c
 Fixed_periods/requirement-2 reader
@@ -7010,6 +7022,8 @@ tailored_noncharacter_weights/prose-4 Unicode.Collation.Tailored.beginnings
   #d01b5e3b97d5063a
 tailored_noncharacter_weights/prose-5 Unicode.Collation.Rules.string; Unicode.Collation.Tailored.positionElement
   #f24af1974971acb6
+tailored_noncharacter_weights/data-2 Unicode.Collation.Rules.string; Unicode.Collation.Tailored.positionElement
+  #41f8212911111002
 tailored_noncharacter_weights/prose-6 reader
   #8843c5929c103286
 Root_Data_Files/prose-1 reader
@@ -7050,8 +7064,12 @@ fractionalucatxt/prose-1 head
   #da15526286f36faa
 fractionalucatxt/prose-2 Unicode.Collation.RootData.unicode
   #5b4454adeecca978
+fractionalucatxt/data-2 reader
+  #6aa780196fb3ccde
 fractionalucatxt/prose-3 Unicode.Collation.implicitElements
   #9c6c9e0f92984ff9
+fractionalucatxt/data-3 reader
+  #8ca624ce8dac4087
 fractionalucatxt/prose-4 Unicode.Collation.RootData.ideographs; Unicode.Collation.RootData.byRadical
   #6efea25a7a0c938e
 fractionalucatxt/requirement-1 Unicode.Collation.RootData.ideographs; Unicode.Collation.RootData.byRadical
@@ -7072,22 +7090,34 @@ fractionalucatxt/prose-11 Unicode.Collation.RootData.ideographs; Unicode.Collati
   #fbdefa7df88197d9
 fractionalucatxt/prose-12 Unicode.Collation.RootData.ideographs; Unicode.Collation.RootData.byRadical
   #6ad9282695a0dd84
-fractionalucatxt/requirement-2 reader
+fractionalucatxt/data-4 reader
+  #9232608443b4da15
+fractionalucatxt/requirement-2 Unicode.Collation.RootData.variants; Unicode.Collation.Tailored.joined
   #d7a64c5929361715
 fractionalucatxt/prose-13 reader
   #0b0b50d901c4eafb
 fractionalucatxt/prose-14 reader
   #3ce8f3498178bb4f
+fractionalucatxt/data-5 reader
+  #60c0563f061fdf4b
 fractionalucatxt/prose-15 reader
   #6ec0d350d066bd2e
+fractionalucatxt/data-6 reader
+  #97c4071e711a8d81
 fractionalucatxt/prose-16 reader
   #7911148c0a303012
 fractionalucatxt/prose-17 reader
   #fe929c667019143a
+fractionalucatxt/data-8 reader
+  #6d569dd0c3a01f0f
 fractionalucatxt/requirement-3 reader
   #a69cff670693b870
+fractionalucatxt/data-9 reader
+  #2437c6295faf9932
 fractionalucatxt/prose-18 Unicode.Collation.RootData.entry?
   #a5d36c7ec662bcce
+fractionalucatxt/data-10 reader
+  #f2a9e3a777029f23
 fractionalucatxt/requirement-4 reader
   #29f9029555369fec
 fractionalucatxt/requirement-5 reader
@@ -7096,26 +7126,42 @@ fractionalucatxt/prose-19 reader
   #bfe0e9ec0ef83de6
 fractionalucatxt/prose-20 Unicode.Collation.implicitElements
   #14b7c8d57aeba93b
+fractionalucatxt/data-11 reader
+  #4b8392ea1ec1da72
 fractionalucatxt/prose-21 Unicode.Collation.Tailored.boundary?
   #5fbedd2f69d9a4cd
 fractionalucatxt/prose-22 Unicode.Collation.RootData.groups
   #57fab1c28e82ebf7
 fractionalucatxt/requirement-6 reader
   #faf7b337c70b5c3a
+fractionalucatxt/data-12 reader
+  #37b7aa7cf998e5b8
 fractionalucatxt/requirement-7 reader
   #bacc5e3c915246be
+fractionalucatxt/data-13 reader
+  #b8c35de559888153
 fractionalucatxt/prose-23 reader
   #2673e365f6e833b5
 fractionalucatxt/prose-24 reader
   #c3e1abff0e4f0705
+fractionalucatxt/data-14 reader
+  #f2433f89c32eea5a
 fractionalucatxt/prose-25 reader
   #e7f4998f980ea2ff
+fractionalucatxt/data-15 reader
+  #8a60db5dfe9c9604
 fractionalucatxt/prose-26 reader
   #aba1c68041d84575
+fractionalucatxt/data-16 reader
+  #ca38f09b811da2c7
 fractionalucatxt/prose-27 reader
   #891cd5fad5543f43
+fractionalucatxt/data-17 reader
+  #9dd722354d9ac726
 fractionalucatxt/prose-28 reader
   #3a75235dd6b6d284
+fractionalucatxt/data-18 reader
+  #15bb4a998245440d
 fractionalucatxt/prose-29 reader
   #aa459994f4543b2e
 fractionalucatxt/prose-30 reader
