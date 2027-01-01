@@ -450,6 +450,14 @@ What the Working Draft of Jan 22 2026 leaves open, and what holds here, the same
 | §9.4, `focus-visible-pseudo`, when a focus is shown | “UAs only sometimes visibly indicate focus […], instead using a variety of heuristics” | For an element that a script gives the focus Chromium and WebKit show it. Firefox gave no element `:focus` in a window without the focus of the system | It is shown, unless a pointer gave it to an element that takes no text |
 | §15, `specificity-rules`, how large a specificity is | “implementations may have limitations on the size of _A_, _B_, or _C_” | 255 of each in Chromium and WebKit, 1023 in Firefox, and no one runs over into the next | There is no limit |
 
+## CSS Custom Properties for Cascading Variables Module Level 1
+
+What the Candidate Recommendation Snapshot of Jun 16 2022 leaves open, and what holds here, the same everywhere (spec 022).
+
+| Place | What the text leaves open | What the engines do | Here |
+|---|---|---|---|
+| §3.3, `long-variables`, how long a value can get by substitution | “UAs must impose a UA-defined limit on the allowed length of the token stream that a `var()` function expands into” | Not asked | 2,097,152 component values |
+
 ## CSS Color 4
 
 What the Candidate Recommendation Draft of Dec 17 2026 leaves open, and what holds here, the same everywhere (spec 065). The same three were asked with `tests/profiles/svg/colors` and `colors-2`.

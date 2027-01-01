@@ -1,0 +1,590 @@
+[a value]
+= [1px] none*2 [1px] / [1px] none*2 [0px] / [1px] none*2 [0px]
+[inherited]
+= [2px] none*2 [0px] / [2px] none*2 [0px] / [2px] none*2 [2px]
+[with spaces]
+= [a   b  /* c */ d] none*2 [0px] / [a   b  /* c */ d] none*2 [0px] / [a   b  /* c */ d] none*2 [0px]  (chromium, firefox)
+= [a   b   d] none*2 [0px] / [a   b   d] none*2 [0px] / [a   b   d] none*2 [0px]  (webkit)
+[empty]
+= none*3 [0px] / none*3 [0px] / none*3 [0px]
+[a fallback]
+= none [a b] none [3px] / none [a b] none [0px] / none [a b] none [0px]
+[a fallback with a var]
+= [4px] [c] none [4px] / [4px] [c] none [0px] / [4px] [c] none [0px]
+[a fallback with commas]
+= none [a, b, c] none [0px] / none [a, b, c] none [0px] / none [a, b, c] none [0px]
+[a fallback that isn't used and is wrong]
+= [5px] none*2 [0px] / [5px] none*2 [6px] / [5px] none*2 [0px]
+[without a fallback]
+= none*3 [0px] / none*3 [0px] / none*3 [0px]
+[an inherited property]
+= [square] / [square] / [square]
+[a wrong value]
+= [red] none*2 [0px] / [red] none*2 [0px] / [red] none*2 [0px]
+[a wide keyword]
+= none [1] none [0px] / [2] [1] none [0px] / [2] [1] none [0px]
+[a wide keyword by a var]
+= none*3 [9px] / none*3 [9px] / none*3 [0px]
+[a wide keyword in a value]
+= [a initial] none*2 [0px] / [a initial] none*2 [0px] / [a initial] none*2 [0px]
+[initial on a custom property]
+= [1] none*2 [0px] / none [b] none [0px] / none [b] none [0px]
+[a cycle]
+= none*2 [1] [0px] / [1] none [1] [0px] / [1] none [1] [0px]
+[a cycle of one]
+= none [c] none [0px] / none [c] none [0px] / none [c] none [0px]
+[a cycle of one with a fallback]
+= none [c] none [0px] / none [c] none [0px] / none [c] none [0px]
+[a cycle in a fallback]
+= [1]*3 [0px] / [1]*3 [0px] / [1]*3 [0px]
+[what reads a cycle]
+= none*2 [d] [0px] / none*2 [d] [0px] / none*2 [d] [0px]
+[a cycle and an inherited value]
+= [1] [2] none [0px] / none*3 [0px] / none*3 [0px]
+[names with other letters]
+= [1] [2] none / [1] [2] none / [1] [2] none
+[names with escapes]
+= [1] none*2 [0px] / [1] none*2 [0px] / [1] none*2 [0px]
+[the name --]
+= none*2 / none*2 / none*2
+[important]
+= [1] [3] none [0px] / [1] [3] none [0px] / [1] [3] none [0px]
+[a bang inside]
+= [1] [(a ! b)] none [0px] / [1] [(a ! b)] none [0px] / [1] [(a ! b)] none [0px]
+[semicolons and brackets]
+= [(a; b)] none*2 [0px] / [(a; b)] none*2 [0px] / [(a; b)] none*2 [0px]
+[a bad string]
+= [1] [2] none [0px] / [1] [2] none [0px] / [1] [2] none [0px]
+[a bad url]
+= [1] [2] none [0px] / [1] [2] none [0px] / [1] [2] none [0px]
+[a wrong var]
+= [1]*3 [0px] / [1]*3 [0px] / [1]*3 [0px]  (chromium)
+= [1] none*2 [0px] / [1] none*2 [0px] / [1] none*2 [0px]  (firefox, webkit)
+[a wrong var in another property]
+= none*3 [10px] / none*3 [11px] / none*3 [12px]  (chromium)
+= none*3 [0px] / none*3 [11px] / none*3 [0px]  (firefox, webkit)
+[a var in a function]
+= [13px] none*2 [14px] / [13px] none*2 [0px] / [13px] none*2 [0px]
+[two vars]
+= [1] [2] [1 2/**/1] [0px] / [1] [2] [1 2/**/1] [0px] / [1] [2] [1 2/**/1] [0px]
+[tokens that would join]
+= [1] [1/**/px] [a 1/**/b] [0px] / [1] [1/**/px] [a 1/**/b] [0px] / [1] [1/**/px] [a 1/**/b] [0px]
+[numbers as they are written]
+= [1.50e1PX] [+.5] [#ABC] [0px] / [1.50e1PX] [+.5] [#ABC] [0px] / [1.50e1PX] [+.5] [#ABC] [0px]
+[strings as they are written]
+= ['a\62'] ["a"] [a\62 c] [0px] / ['a\62'] ["a"] [a\62 c] [0px] / ['a\62'] ["a"] [a\62 c] [0px]  (chromium, firefox)
+= ["ab"] ["a"] [abc] [0px] / ["ab"] ["a"] [abc] [0px] / ["ab"] ["a"] [abc] [0px]  (webkit)
+[letters as they are written]
+= none [FOO Bar] [URL(a)] [0px] / none [FOO Bar] [URL(a)] [0px] / none [FOO Bar] [URL(a)] [0px]  (chromium, firefox)
+= none [FOO Bar] [url(a)] [0px] / none [FOO Bar] [url(a)] [0px] / none [FOO Bar] [url(a)] [0px]  (webkit)
+[a comment]
+= [a/* */b] none [1] [0px] / [a/* */b] none [1] [0px] / [a/* */b] none [1] [0px]  (chromium)
+= [a/* */b] none [1/**/] [0px] / [a/* */b] none [1/**/] [0px] / [a/* */b] none [1/**/] [0px]  (firefox)
+= [a/**/b] none [1] [0px] / [a/**/b] none [1] [0px] / [a/**/b] none [1] [0px]  (webkit)
+[an unclosed one]
+= [(a [b {c] none*2 [0px] / [(a [b {c] none*2 [0px] / [(a [b {c] none*2 [0px]  (chromium, webkit)
+= [(a [b {c}])] none*2 [0px] / [(a [b {c}])] none*2 [0px] / [(a [b {c}])] none*2 [0px]  (firefox)
+[an unclosed string]
+= ['a] none*2 [0px] / ['a] none*2 [0px] / ['a] none*2 [0px]  (chromium)
+= ['a'] none*2 [0px] / ['a'] none*2 [0px] / ['a'] none*2 [0px]  (firefox)
+= ["a"] none*2 [0px] / ["a"] none*2 [0px] / ["a"] none*2 [0px]  (webkit)
+[VAR]
+= [21px]*2 none [21px] / [21px]*2 none [0px] / [21px]*2 none [0px]
+[whitespace in var]
+= [a] [b a d] [b c d] [0px] / [a] [b a d] [b c d] [0px] / [a] [b a d] [b c d] [0px]  (chromium, webkit)
+= [a] [b a d] [b c   d] [0px] / [a] [b a d] [b c   d] [0px] / [a] [b a d] [b c   d] [0px]  (firefox)
+[a var in a name]
+= [y] [1] none [0px] / [y] [1] none [0px] / [y] [1] none [0px]
+[revert-layer]
+= [1] none*2 [0px] / [1] none*2 [0px] / [1] none*2 [0px]
+[many]
+= [x x*62 x] none*2 [0px] / [x x*62 x] none*2 [0px] / [x x*62 x] none*2 [0px]
+[a url with a var]
+= [a] none [url('a')] [0px] / [a] none [url('a')] [0px] / [a] none [url('a')] [0px]  (chromium, firefox)
+= [a] none [url("a")] [0px] / [a] none [url("a")] [0px] / [a] none [url("a")] [0px]  (webkit)
+[em]
+= [2em] none*2 [20px] / [2em] none*2 [40px] / [2em] none*2 [0px]
+[cdo]
+= [a <!-- b --> c] [@a b] [%&^] [0px] / [a <!-- b --> c] [@a b] [%&^] [0px] / [a <!-- b --> c] [@a b] [%&^] [0px]
+[“!” as a fallback]
+= [0]*2 [1] [2px] / [0]*2 [1] [0px] / [0]*2 [1] [0px]
+[“]” as a fallback]
+= [0]*2 [1] [2px] / [0]*2 [1] [0px] / [0]*2 [1] [0px]
+[“)” as a fallback]
+= [0]*2 [1] [2px] / [0]*2 [1] [0px] / [0]*2 [1] [0px]
+[“;” as a fallback]
+= [0]*2 [1] [2px] / [0]*2 [1] [0px] / [0]*2 [1] [0px]
+[“a;b” as a fallback]
+= [0]*2 [1] [2px] / [0]*2 [1] [0px] / [0]*2 [1] [0px]
+[“a!b” as a fallback]
+= [0]*2 [1] [2px] / [0]*2 [1] [0px] / [0]*2 [1] [0px]
+[“(a!b)” as a fallback]
+= [1] [(a!b)] [1] [0px] / [1] [(a!b)] [1] [0px] / [1] [(a!b)] [1] [0px]
+[“{a}” as a fallback]
+= [1] [{a}] [1] [0px] / [1] [{a}] [1] [0px] / [1] [{a}] [1] [0px]  (chromium)
+= [1] [a] [1] [0px] / [1] [a] [1] [0px] / [1] [a] [1] [0px]  (firefox, webkit)
+[“a{b}” as a fallback]
+= [1] [a{b}] [1] [0px] / [1] [a{b}] [1] [0px] / [1] [a{b}] [1] [0px]
+[“” as a fallback]
+= [1] none [1] [0px] / [1] none [1] [0px] / [1] none [1] [0px]
+[“,” as a fallback]
+= [1] [,] [1] [0px] / [1] [,] [1] [0px] / [1] [,] [1] [0px]
+[“a,b” as a fallback]
+= [1] [a,b] [1] [0px] / [1] [a,b] [1] [0px] / [1] [a,b] [1] [0px]
+[“'” as a fallback]
+= none [') }] [1] [0px] / none [') }] [1] [0px] / none [') }] [1] [0px]  (chromium)
+= none [') }'] [1] [0px] / none [') }'] [1] [0px] / none [') }'] [1] [0px]  (firefox)
+= none [") }"] [1] [0px] / none [") }"] [1] [0px] / none [") }"] [1] [0px]  (webkit)
+[“url(a b)” as a fallback]
+= [0]*2 [1] [2px] / [0]*2 [1] [0px] / [0]*2 [1] [0px]
+[“a]b” as a fallback]
+= [0]*2 [1] [2px] / [0]*2 [1] [0px] / [0]*2 [1] [0px]
+[“!important” as a fallback]
+= [0]*2 [1] [2px] / [0]*2 [1] [0px] / [0]*2 [1] [0px]
+[“<!--” as a fallback]
+= [1] [<!--] [1] [0px] / [1] [<!--] [1] [0px] / [1] [<!--] [1] [0px]
+[“@a” as a fallback]
+= [1] [@a] [1] [0px] / [1] [@a] [1] [0px] / [1] [@a] [1] [0px]
+[“#” as a fallback]
+= [1] [#] [1] [0px] / [1] [#] [1] [0px] / [1] [#] [1] [0px]
+[“var()” as a fallback]
+= [0]*2 [1] [2px] / [0]*2 [1] [0px] / [0]*2 [1] [0px]
+[“var(x)” as a fallback]
+= [0]*2 [1] [2px] / [0]*2 [1] [0px] / [0]*2 [1] [0px]  (chromium)
+= [1] none [1] [0px] / [1] none [1] [0px] / [1] none [1] [0px]  (firefox, webkit)
+[“var(--q” as a fallback]
+= none*2 [1] [2px] / none*2 [1] [0px] / none*2 [1] [0px]
+[names of few letters]
+= [5] [2] [3] [4] [6] / [5] [2] [3] [4] [6] / [5] [2] [3] [4] [6]
+[a cycle in a fallback that isn't used]
+= [1]*3 [0px] / [1]*3 [0px] / [1]*3 [0px]
+[a cycle in a fallback that is used]
+= none*2 [1] [0px] / none*2 [1] [0px] / none*2 [1] [0px]
+[itself in a fallback that isn't used]
+= [1] none [1] [0px] / [1] none [1] [0px] / [1] none [1] [0px]
+[itself in a fallback that is used]
+= none*3 [0px] / none*3 [0px] / none*3 [0px]
+[a fallback beside a cycle]
+= none*2 [3] [0px] / none*2 [3] [0px] / none*2 [3] [0px]
+[--a: var(--e); --b: var(--b, var(--e, var(--c, x))); --c: var(--f) var(--f, x); --d: var(--f); --e: var(--d, var(--f, var(--d, x))); --f: var(--b, var(--b, x))]
+= x, none, x x,*3 x  (chromium)
+= none,*5 none  (firefox, webkit)
+[--a: var(--f); --b: var(--c); --c: var(--none, var(--none)); --d: var(--c, var(--f, var(--c, x))); --e: var(--a) var(--d, var(--none, x)); --f: var(--e, var(--e))]
+= none,*5 none
+[--a: v; --b: var(--a, var(--c, x)) var(--e, x); --c: var(--d) var(--e, var(--d)); --d: var(--f) var(--e, var(--f)); --e: var(--d); --f: var(--f, var(--a))]
+= v, v x, none,*3 none
+[--a: var(--b, var(--b)); --b: var(--c, var(--b)); --c: var(--a, x); --d: var(--e, x); --e: var(--d, x); --f: var(--c)]
+= none,*5 none
+[--a: var(--d, var(--f, var(--b))) var(--d); --b: var(--d, var(--d, var(--f))); --c: var(--d) var(--e, var(--e, var(--none, x))); --d: var(--f); --e: var(--a); --f: var(--c, x) var(--e, var(--d, var(--d)))]
+= none,*5 none
+[--a: var(--e, var(--e, var(--d))); --b: var(--f) var(--e, var(--c, x)); --c: var(--e); --d: var(--b); --e: var(--f, var(--e)) var(--d, x); --f: var(--none, var(--a, var(--none, x))) var(--f, x)]
+= none,*5 none
+[--a: var(--none, var(--c, var(--b, x))) var(--d, var(--a, x)); --b: v; --c: var(--e) var(--a, var(--f)); --d: var(--e); --e: var(--b, var(--c)); --f: var(--c, x) var(--none, var(--c, var(--f, x)))]
+= none, v, none, v,*2 none
+[--a: var(--d) var(--b, var(--c, x)); --b: var(--b, var(--d, x)) var(--d, x); --c: var(--b, var(--b, var(--d))); --d: var(--f); --e: var(--d); --f: var(--b, x)]
+= none,*5 none
+[--a: var(--e, var(--f, x)) var(--f, var(--e, var(--f, x))); --b: v; --c: var(--b, x) var(--e); --d: var(--b, var(--f)); --e: v; --f: var(--c, var(--f, var(--c, x))) var(--d)]
+= v*3 v,*2 v v,*3 v*3
+[--a: var(--c); --b: var(--c, var(--none, var(--c, x))); --c: var(--f); --d: var(--d, var(--b)) var(--a, var(--f)); --e: var(--e, var(--f)); --f: var(--a, x)]
+= none, x, none,*3 none
+[--a: var(--d, x); --b: var(--a) var(--c, x); --c: v; --d: var(--f, x); --e: var(--d, var(--c, x)); --f: var(--e, x)]
+= x, x v,*2 none,*2 none
+[--a: var(--a, x); --b: var(--d, var(--c)); --c: var(--e, x); --d: var(--b, var(--e)); --e: v; --f: var(--f) var(--d, x)]
+= none,*2 v, none, v, none
+[--a: var(--e); --b: var(--b, var(--c)); --c: var(--b, x); --d: var(--b); --e: var(--c, var(--e, x)); --f: var(--e, var(--b))]
+= x, none, x, none, x, x  (chromium)
+= none,*5 none  (firefox, webkit)
+[--a: v; --b: var(--d, x) var(--f, var(--b, var(--c, x))); --c: var(--c); --d: v; --e: var(--c) var(--b, var(--b, var(--f, x))); --f: var(--d, var(--b, var(--c, x))) var(--c, var(--b))]
+= v, none,*2 v, none, none
+[--a: var(--e, x) var(--a); --b: var(--none, x) var(--a, var(--e, var(--f))); --c: var(--f) var(--e, var(--d, x)); --d: var(--e, x) var(--b, var(--a)); --e: var(--none); --f: var(--c)]
+= none,*5 none
+[--a: var(--b, x) var(--c); --b: var(--b, var(--a, var(--e, x))); --c: var(--f, x); --d: var(--c, x); --e: var(--c); --f: var(--f)]
+= x x, none, x,*3 none  (chromium)
+= none,*2 x,*3 none  (firefox, webkit)
+[--a: var(--b); --b: var(--d, x); --c: var(--c, var(--c, var(--e))); --d: var(--a, x); --e: v; --f: v]
+= none,*4 v, v
+[--a: var(--c, x) var(--d); --b: var(--c); --c: var(--b, x); --d: var(--a, var(--a, var(--d))) var(--d, var(--c)); --e: v; --f: var(--c, var(--e, x))]
+= none,*4 v, v
+[--a: var(--f); --b: var(--b, var(--none, var(--c, x))); --c: var(--d) var(--f, var(--c, x)); --d: var(--c); --e: var(--none); --f: var(--d, var(--b, var(--a, x)))]
+= none,*5 none
+[--a: var(--f); --b: var(--c, x); --c: v; --d: v; --e: var(--d, x); --f: var(--e, x)]
+= v,*5 v
+[--a: var(--none) var(--b, x); --b: var(--c); --c: var(--a, x); --d: v; --e: var(--c) var(--d); --f: var(--d, x)]
+= none,*3 v, none, v
+[--a: var(--c); --b: var(--e, var(--a, var(--c))); --c: var(--c); --d: var(--d) var(--a, var(--f, x)); --e: var(--d) var(--d, x); --f: var(--d, x)]
+= none,*5 x  (chromium)
+= none,*5 none  (firefox, webkit)
+[--a: var(--b, var(--d)); --b: var(--b); --c: var(--d, x); --d: var(--none, x); --e: var(--f) var(--c, var(--e, var(--b, x))); --f: var(--none) var(--none)]
+= x, none, x,*2 none, none
+[--a: var(--a, x) var(--d); --b: var(--a, var(--e)) var(--f, var(--a, x)); --c: var(--c, x) var(--a, x); --d: var(--a, var(--e)); --e: var(--e); --f: var(--e, var(--c))]
+= none,*5 none
+[--a: var(--none, x); --b: v; --c: var(--f, x) var(--none, var(--d)); --d: v; --e: v; --f: var(--c)]
+= x, v, none, v,*2 none
+[--a: var(--f); --b: v; --c: var(--e) var(--a); --d: v; --e: var(--a) var(--none); --f: var(--d, var(--f))]
+= v,*2 none, v, none, v
+[--a: var(--b, var(--none, var(--none, x))) var(--c, var(--e, var(--f, x))); --b: var(--c, var(--e)) var(--a, var(--f)); --c: v; --d: v; --e: var(--none, var(--f, x)) var(--a, var(--c, x)); --f: var(--d, var(--a)) var(--b, var(--b, var(--d)))]
+= none,*2 v,*2 v*2 v, v*2  (chromium)
+= none,*2 v,*2 x v, none  (firefox, webkit)
+[--a: var(--e, var(--b, var(--c, x))); --b: v; --c: var(--none, var(--b)); --d: var(--d) var(--b, var(--a, var(--a, x))); --e: var(--b, x) var(--e); --f: v]
+= v,*3 none,*2 v
+[--a: var(--d, x); --b: var(--d); --c: v; --d: var(--e, var(--f, var(--d, x))); --e: var(--f, var(--d, var(--none, x))); --f: var(--a, var(--a, x))]
+= none,*2 v, none,*2 none
+[--a: var(--a, var(--b)); --b: var(--d); --c: var(--none, x); --d: var(--b, var(--e)); --e: var(--d); --f: var(--b, var(--f, var(--none, x))) var(--f, var(--c))]
+= none,*2 x, none,*2 none
+[--a: var(--d) var(--f, var(--a, var(--f, x))); --b: var(--b, var(--none, x)); --c: var(--a, var(--f, x)); --d: var(--e, x); --e: var(--a, var(--a)) var(--c, var(--e, var(--c, x))); --f: var(--f)]
+= none,*5 none
+[--a: v; --b: var(--e); --c: var(--f, var(--a, x)) var(--c); --d: var(--f, x); --e: var(--a, var(--none, var(--d, x))) var(--b, var(--c, var(--none))); --f: var(--a) var(--f, var(--d))]
+= v, none,*2 x, none, none  (chromium)
+= v, none,*4 none  (firefox, webkit)
+[--a: var(--c, var(--e, x)); --b: v; --c: var(--f); --d: var(--a); --e: var(--c); --f: var(--c, var(--c)) var(--c)]
+= x, v, none, x, none, none
+[--a: v; --b: var(--a, x); --c: var(--c) var(--a, x); --d: var(--a); --e: var(--f, x); --f: v]
+= v,*2 none, v,*2 v
+[--a: var(--e, var(--b, var(--none, x))); --b: var(--c, var(--e)) var(--e, var(--d, x)); --c: var(--f); --d: var(--a, var(--d)) var(--c, var(--none, x)); --e: var(--none, var(--c)); --f: var(--e) var(--d, x)]
+= none,*5 none
+[--a: var(--d, var(--none, var(--c, x))); --b: v; --c: var(--d, var(--a, x)); --d: var(--c, var(--e, var(--a))); --e: var(--f) var(--d, x); --f: var(--f, var(--a, var(--d, x)))]
+= x, v, none,*3 none  (chromium)
+= none, v, none,*3 none  (firefox, webkit)
+[--a: var(--f, var(--none, var(--a, x))); --b: var(--e) var(--c, var(--c, var(--d, x))); --c: var(--b, var(--c)) var(--c, var(--b, var(--a, x))); --d: var(--d, x) var(--a); --e: var(--c); --f: var(--f) var(--d)]
+= none,*5 none
+[--a: var(--d, var(--d)) var(--a, x); --b: var(--f, var(--c, var(--f))); --c: var(--c); --d: var(--d, var(--f, var(--e, x))); --e: var(--d); --f: var(--f, x) var(--d)]
+= none,*5 none
+[--a: var(--a); --b: var(--c, var(--c)) var(--f, var(--a)); --c: var(--e, x); --d: var(--d, var(--none, x)); --e: var(--a, var(--d, var(--a, x))) var(--a, var(--b)); --f: var(--e, x)]
+= none,*5 none  (chromium, firefox)
+= none,*5 x  (webkit)
+[--a: var(--d, var(--f)) var(--c, var(--a, var(--d, x))); --b: var(--a) var(--e); --c: var(--f, var(--b, var(--b))); --d: var(--c); --e: var(--b); --f: var(--c, x)]
+= none,*5 none
+[--a: var(--b, var(--d)); --b: var(--c); --c: var(--a); --d: var(--a, var(--c, var(--b))); --e: var(--c, x); --f: var(--e, var(--b, var(--a, x)))]
+= none,*4 x, x
+[--a: var(--b, var(--f)); --b: var(--a); --c: v; --d: var(--d, var(--e, var(--d, x))); --e: v; --f: var(--b)]
+= none,*2 v, none, v, none
+[--a: var(--b, var(--c)); --b: var(--c, var(--f)); --c: var(--b); --d: var(--e); --e: var(--f, var(--d)); --f: var(--d, var(--e, var(--c, x)))]
+= none,*5 none
+[--a: var(--c, var(--b, var(--none))) var(--none, var(--c)); --b: var(--a, var(--a, var(--f, x))); --c: var(--a, x); --d: var(--d); --e: var(--f, var(--f)); --f: var(--a)]
+= none, x, none,*3 none  (chromium)
+= none,*5 none  (firefox, webkit)
+[--a: var(--a, var(--f)) var(--none, var(--c, x)); --b: v; --c: var(--e, var(--b, var(--f, x))); --d: v; --e: v; --f: v]
+= none, v,*4 v
+[--a: v; --b: var(--b); --c: var(--f); --d: var(--f); --e: var(--none, var(--c, var(--c))); --f: var(--c)]
+= v, none,*4 none
+[--a: v; --b: var(--b, var(--e, x)); --c: var(--e, x) var(--c, x); --d: var(--c, x); --e: var(--f, var(--b, var(--b))); --f: var(--c, x)]
+= v, none,*2 x, none, none
+[--a: var(--e) var(--none); --b: var(--c, x); --c: var(--f); --d: var(--b); --e: var(--a, var(--c)); --f: var(--a, var(--a, var(--c, x)))]
+= none, x, none, x, none, none
+[--a: var(--a, var(--b, x)); --b: var(--d, x); --c: var(--f, var(--f, var(--d))); --d: var(--none, x); --e: var(--c) var(--a, var(--e)); --f: var(--f, var(--b))]
+= none, x,*3 none, none
+[--a: var(--f, x) var(--c, var(--none, var(--f))); --b: var(--e, var(--c, var(--none))); --c: var(--b, x); --d: var(--e, var(--none, x)) var(--f, var(--a, var(--none, x))); --e: var(--d, var(--c, var(--f, x))); --f: var(--a, var(--b))]
+= none,*5 none
+[--a: var(--e, var(--f, var(--b))); --b: var(--d) var(--d, x); --c: var(--a); --d: v; --e: var(--e, x); --f: var(--b, var(--b, var(--a, x))) var(--d, var(--e))]
+= v*2 v, v v, v*2 v,*2 none, v*3
+[--a: var(--a); --b: v; --c: var(--d, var(--f, var(--c, x))); --d: v; --e: var(--e, var(--e, var(--f, x))); --f: var(--e, x)]
+= none, v,*3 none, x  (chromium)
+= none, v,*3 none, none  (firefox, webkit)
+[--a: var(--e) var(--c); --b: var(--a); --c: var(--d, var(--e)) var(--none); --d: var(--a, x) var(--d, var(--a, var(--b, x))); --e: var(--f, x); --f: var(--e, var(--d, x))]
+= none,*5 none
+[--a: var(--a) var(--f); --b: v; --c: var(--d, var(--b, var(--b, x))); --d: v; --e: var(--none, x); --f: var(--c)]
+= none, v,*3 x, v
+[--a: var(--d, x) var(--f); --b: var(--none, x); --c: var(--b) var(--d); --d: var(--f, var(--e, var(--c))); --e: var(--b, var(--e)); --f: var(--a, x) var(--b, var(--c))]
+= none, x, none,*2 x, none
+[--a: var(--b) var(--none, x); --b: var(--e); --c: var(--e, var(--c, var(--d))) var(--f); --d: var(--d); --e: var(--b) var(--c, var(--b)); --f: var(--f, var(--d, var(--a, x)))]
+= none,*5 none
+[--a: var(--f, var(--b, var(--c, x))) var(--d, var(--e)); --b: var(--d, var(--e)); --c: v; --d: var(--e, var(--c, x)); --e: var(--f, x); --f: var(--b)]
+= none,*2 v, none,*2 none
+[--a: v; --b: var(--d, x); --c: var(--b, x); --d: var(--e, var(--f, var(--f, x))) var(--a, x); --e: var(--d, var(--b)); --f: v]
+= v, x,*2 none,*2 v  (chromium)
+= v, none, x, none,*2 v  (firefox, webkit)
+[--a: var(--e); --b: var(--c); --c: var(--c, var(--f)); --d: var(--f, x); --e: var(--a, x); --f: var(--b, var(--b, x))]
+= none,*3 x, none, x  (chromium)
+= none,*3 x, none, none  (firefox, webkit)
+[--a: var(--e, var(--d)) var(--b); --b: var(--d, var(--c)); --c: v; --d: var(--a); --e: var(--b); --f: var(--none)]
+= none,*2 v, none,*2 none
+[--a: v; --b: var(--a) var(--d); --c: var(--none, var(--e)); --d: v; --e: v; --f: var(--b, var(--a, var(--a, x))) var(--a)]
+= v, v v,*4 v*3
+[--a: var(--d); --b: var(--b, var(--a, var(--b))) var(--a, var(--e, x)); --c: var(--none, var(--e, x)); --d: var(--d); --e: var(--c, var(--f)) var(--d); --f: var(--a, var(--f, var(--b)))]
+= none,*5 none
+[--a: var(--f); --b: var(--b, var(--a, var(--b))); --c: var(--a, var(--f)) var(--a, var(--d, x)); --d: v; --e: var(--a, x); --f: var(--d)]
+= v, none, v v,*3 v
+[--a: v; --b: var(--b, x) var(--c); --c: var(--b); --d: var(--d, var(--a)); --e: var(--none); --f: var(--e, x)]
+= v, none,*4 x
+[--a: var(--e) var(--c, var(--b, var(--a))); --b: var(--b, var(--d)); --c: var(--b, var(--f)); --d: var(--c) var(--d, var(--a, var(--d, x))); --e: var(--c); --f: var(--d, var(--b, var(--e))) var(--none)]
+= none,*5 none
+[--a: var(--b, var(--e, var(--b))); --b: var(--e, var(--e)); --c: var(--e, var(--e, var(--none, x))); --d: var(--a, var(--none)); --e: var(--c) var(--b, x); --f: var(--b)]
+= none,*5 none
+[--a: var(--b, x) var(--a, var(--b, x)); --b: var(--f) var(--f, var(--b, var(--a, x))); --c: var(--b, var(--f, x)); --d: var(--f, x) var(--d); --e: v; --f: var(--d)]
+= none,*2 x, none, v, none
+[--a: var(--b, var(--e, x)); --b: var(--a, var(--b, x)); --c: v; --d: var(--f) var(--f, var(--d, x)); --e: v; --f: var(--a, var(--c, var(--b))) var(--e, var(--d))]
+= none,*2 v, v*3 v,*2 v*2
+[--a: v; --b: var(--f, var(--c)) var(--c, var(--d)); --c: var(--f); --d: var(--d, var(--e, x)); --e: var(--b, x); --f: var(--none, var(--d, var(--e, x)))]
+= v, none,*4 none
+[--a: v; --b: var(--d); --c: var(--a, x) var(--f, var(--d)); --d: var(--f, var(--e)); --e: var(--none); --f: var(--f, var(--c, x))]
+= v, none,*4 none
+[--a: var(--e) var(--d); --b: var(--c, var(--b)); --c: var(--e, var(--c, var(--none))) var(--c); --d: var(--e); --e: var(--f, var(--a, var(--d, x))); --f: var(--none, var(--c, x))]
+= none,*5 none
+[--a: var(--f) var(--none, x); --b: var(--a, var(--b)); --c: var(--a, x); --d: v; --e: v; --f: var(--c)]
+= none,*3 v,*2 none
+[--a: var(--d) var(--f, var(--f, var(--a))); --b: var(--b, var(--d, var(--f, x))); --c: var(--f, x); --d: var(--c, x); --e: var(--c, var(--c, var(--c))) var(--none, var(--d)); --f: v]
+= v v, none, v,*2 v v, v
+[--a: var(--d, x); --b: var(--c, x); --c: var(--b, x); --d: var(--a, var(--b)) var(--d); --e: var(--c, var(--e, x)) var(--c); --f: var(--f)]
+= none,*5 none
+[--a: var(--c, x); --b: var(--b, x) var(--a, var(--c, var(--c))); --c: var(--c) var(--a, var(--f, x)); --d: var(--b) var(--c); --e: var(--f, var(--d, var(--c, x))); --f: v]
+= none,*4 v, v
+[--a: var(--f); --b: var(--b, x) var(--e); --c: var(--a, var(--c, var(--d))); --d: var(--e, var(--d)) var(--a, var(--none, x)); --e: v; --f: var(--c, var(--b, var(--e)))]
+= none,*3 v x, v, none  (chromium)
+= none,*4 v, none  (firefox, webkit)
+[--a: v; --b: var(--b, x); --c: var(--a); --d: var(--e, var(--e)) var(--b, var(--c)); --e: var(--b, var(--a, var(--e))); --f: var(--b, var(--f))]
+= v, none, v, v v,*2 none
+[--a: v; --b: var(--e, var(--f, var(--f))); --c: var(--c, var(--none, x)); --d: var(--c); --e: var(--a, var(--f)) var(--e, x); --f: var(--e) var(--a, var(--d))]
+= v, none,*4 none
+[--a: var(--b, var(--e)) var(--e); --b: var(--e); --c: var(--c); --d: v; --e: v; --f: var(--a) var(--c)]
+= v v,*2 none, v,*2 none
+[--a: var(--e); --b: var(--d, x); --c: var(--d, var(--b)) var(--d); --d: var(--c); --e: var(--f, var(--d, var(--b, x))) var(--a, var(--c, var(--c, x))); --f: var(--f, var(--d, var(--d)))]
+= none, x, none,*3 none  (chromium)
+= none,*5 none  (firefox, webkit)
+[--a: var(--f, var(--a, x)) var(--f, var(--d)); --b: var(--c, x); --c: v; --d: var(--e, var(--b)); --e: var(--none); --f: var(--none, var(--c, var(--d, x)))]
+= v v,*4 none, v
+[--a: var(--e, x) var(--a); --b: var(--d); --c: v; --d: var(--f, x); --e: var(--b, x); --f: var(--b, var(--d, var(--none, x)))]
+= none,*2 v, none, x, none
+[--a: var(--e, x); --b: var(--c); --c: var(--d); --d: var(--c); --e: v; --f: var(--b, x)]
+= v, none,*3 v, x
+[--a: var(--d, var(--c, var(--d, x))) var(--b, x); --b: var(--none); --c: var(--b, x); --d: var(--b, var(--b)); --e: var(--d); --f: var(--a, var(--f, var(--e, x)))]
+= x x, none, x, none,*2 x*2
+[--a: var(--f) var(--b, var(--f)); --b: var(--b, var(--e, var(--e, x))); --c: var(--b, var(--a)); --d: var(--c, var(--f)); --e: var(--b); --f: var(--f) var(--d, x)]
+= none,*5 none
+[--a: var(--e, x); --b: var(--none); --c: var(--e); --d: var(--f, var(--f)) var(--e, var(--c, var(--f, x))); --e: v; --f: var(--f, x) var(--b, var(--none, x))]
+= v, none, v, none, v, none
+[--a: v; --b: var(--e); --c: var(--e); --d: var(--e); --e: v; --f: var(--f, var(--c, var(--c, x)))]
+= v,*5 none
+[--a: var(--b, x); --b: var(--e, var(--a, var(--f, x))); --c: var(--e, var(--e)) var(--none, var(--e)); --d: var(--f, var(--none, var(--a))); --e: var(--f); --f: var(--a, x)]
+= none,*5 none
+[--a: var(--c, var(--f, x)) var(--d, x); --b: var(--e, var(--e)); --c: v; --d: var(--e, var(--b, var(--f, x))); --e: var(--e, var(--d, x)) var(--d); --f: var(--e)]
+= v x, none, v, none,*2 none
+[--a: var(--d, var(--d, var(--d))) var(--a); --b: var(--b) var(--c); --c: var(--a) var(--d); --d: var(--d, var(--e, var(--e, x))); --e: var(--d, x); --f: v]
+= none,*4 x, v  (chromium)
+= none,*5 v  (firefox, webkit)
+[--a: var(--a, var(--none, var(--e, x))) var(--none); --b: var(--c); --c: var(--f); --d: v; --e: var(--e, var(--a, x)) var(--a, x); --f: var(--d) var(--e)]
+= none,*3 v, none, none
+[--a: var(--e); --b: var(--d, var(--c)); --c: var(--c) var(--a, var(--e, var(--c, x))); --d: var(--a); --e: var(--b, var(--d)); --f: var(--f, x)]
+= none,*5 none
+[--a: var(--c); --b: var(--a) var(--a, var(--d, var(--e, x))); --c: var(--e, x) var(--e, x); --d: var(--a, x) var(--a, x); --e: var(--c, var(--f, var(--none, x))); --f: var(--f) var(--none)]
+= none,*3 x x, none, none
+[--a: var(--b, x) var(--f, var(--f)); --b: var(--c, x); --c: v; --d: v; --e: var(--c, x); --f: var(--e, var(--f, x))]
+= v v,*5 v
+[--a: var(--d) var(--f, var(--a)); --b: var(--e, x); --c: var(--f, var(--f)); --d: var(--b, var(--f, x)); --e: var(--d, x); --f: var(--c)]
+= none,*5 none
+[--a: v; --b: var(--e); --c: var(--f, var(--e, var(--e))); --d: var(--none, var(--e, var(--a))); --e: v; --f: v]
+= v,*5 v
+[--a: v; --b: var(--b); --c: var(--d, var(--b)); --d: var(--f, var(--d)); --e: var(--none, var(--none)) var(--f, x); --f: var(--none, var(--b))]
+= v, none,*4 none
+[--a: var(--f); --b: var(--d, var(--c, var(--none))); --c: var(--b, var(--a)); --d: var(--a); --e: var(--b, var(--c)) var(--b, x); --f: var(--a)]
+= none,*5 none
+[--a: var(--d, var(--b)) var(--f, x); --b: var(--a); --c: v; --d: v; --e: var(--none, var(--d)); --f: var(--f, x)]
+= v x, v x, v,*3 none
+[--a: var(--f, var(--e)); --b: var(--none); --c: v; --d: var(--b) var(--f, x); --e: v; --f: var(--a, x) var(--f, var(--f))]
+= none,*2 v, none, v, none
+[--a: var(--f, var(--b, var(--d, x))); --b: var(--b, x) var(--e, var(--a)); --c: var(--c, var(--a)); --d: var(--e); --e: var(--d, var(--c, var(--d, x))); --f: var(--e, var(--a))]
+= none,*5 none
+[--a: var(--d, var(--f, var(--c))); --b: var(--d, var(--d, var(--a, x))); --c: var(--c, var(--a, var(--b, x))); --d: var(--f); --e: v; --f: v]
+= v,*2 none, v,*2 v
+[--a: var(--b, x) var(--none, x); --b: var(--e, var(--e)) var(--e, var(--c)); --c: var(--c) var(--b, var(--a)); --d: var(--b, var(--f, var(--e))); --e: var(--e, x); --f: var(--none)]
+= x x, none,*4 none  (chromium)
+= none,*5 none  (firefox, webkit)
+[--a: v; --b: var(--a, var(--d, var(--c))) var(--b, var(--a, x)); --c: v; --d: var(--d, var(--a, x)); --e: var(--a, x); --f: var(--e)]
+= v, none, v, none, v, v
+[--a: var(--c); --b: var(--none, var(--d, x)); --c: var(--a, var(--c)) var(--d, var(--e, var(--b, x))); --d: var(--c, x); --e: var(--e, var(--e, var(--d))); --f: var(--d, var(--f, var(--none, x)))]
+= none, x, none,*3 none  (chromium, webkit)
+= none,*5 none  (firefox)
+[--a: var(--e) var(--f, var(--c)); --b: var(--b); --c: var(--a); --d: var(--none, x); --e: var(--b, var(--e, var(--c))); --f: var(--d, var(--b, x)) var(--e)]
+= none,*3 x, none, none
+[--a: var(--c, x); --b: var(--e, x) var(--b, x); --c: var(--a); --d: v; --e: var(--b, var(--b, var(--a, x))); --f: var(--b, x)]
+= none,*3 v, none, x
+[--a: var(--f, var(--d)); --b: var(--f, var(--c, var(--d))) var(--c); --c: var(--f, x); --d: var(--none, var(--c)); --e: var(--e); --f: var(--c)]
+= none,*5 none
+[--a: var(--f, var(--f)) var(--b, var(--none, x)); --b: var(--a); --c: var(--b, x); --d: v; --e: var(--d) var(--d, var(--f)); --f: var(--b)]
+= none,*2 x, v, v v, none
+[--a: var(--c) var(--none); --b: var(--c, x); --c: v; --d: var(--f, x); --e: var(--a, var(--c)); --f: v]
+= none, v,*4 v
+[--a: var(--f, var(--f)) var(--d); --b: var(--c); --c: var(--none); --d: var(--e, var(--f, var(--c))); --e: var(--c) var(--f, var(--c, var(--b, x))); --f: v]
+= v v, none,*2 v, none, v
+[--a: var(--d, x) var(--b, x); --b: var(--a, x); --c: var(--b, x) var(--b, var(--c, x)); --d: var(--c); --e: var(--f, x) var(--a, var(--d, x)); --f: v]
+= none,*4 v x, v
+[--a: var(--c, x); --b: var(--f); --c: var(--b, var(--c)) var(--c, x); --d: var(--b, x) var(--a); --e: var(--a, var(--b, x)); --f: v]
+= x, v, none, v x,*2 v
+[--a: var(--a, x) var(--b); --b: var(--c); --c: var(--c, var(--a)) var(--c, x); --d: var(--b, var(--b, var(--c))); --e: var(--d, var(--b, var(--b))); --f: var(--d, var(--e, x))]
+= none,*5 x
+[--a: var(--e); --b: var(--a); --c: var(--a, var(--c)); --d: var(--e); --e: var(--e, var(--e)); --f: var(--f, var(--e, var(--d, x))) var(--c)]
+= none,*5 none
+[--a: v; --b: var(--a); --c: v; --d: var(--a); --e: var(--b, var(--d, var(--d))); --f: var(--b, x)]
+= v,*5 v
+[--a: var(--b, x); --b: var(--none) var(--none, x); --c: var(--f, var(--f)) var(--c, x); --d: var(--b, var(--f, var(--d))) var(--b); --e: var(--f) var(--c); --f: var(--a)]
+= x, none,*4 x
+[--a: v; --b: var(--b); --c: var(--f, x); --d: var(--b, x) var(--c); --e: v; --f: var(--b)]
+= v, none, x, x x, v, none
+[--a: var(--c, x) var(--e); --b: var(--c, var(--e, var(--none, x))) var(--c); --c: var(--f, var(--e, var(--e, x))) var(--a); --d: var(--c, x) var(--a, var(--b, var(--a, x))); --e: var(--none); --f: var(--d, x)]
+= none,*5 none
+[--a: v; --b: var(--f, var(--c)); --c: var(--e, var(--f, x)) var(--c, x); --d: var(--b, var(--b, var(--c, x))); --e: var(--e); --f: var(--a, x)]
+= v,*2 none, v, none, v
+[--a: var(--f, x); --b: v; --c: var(--e, var(--d, var(--c, x))) var(--c, x); --d: var(--c); --e: var(--c); --f: var(--a)]
+= none, v, none,*3 none
+[--a: var(--a, var(--d)); --b: var(--b, var(--d)); --c: var(--a); --d: var(--e); --e: v; --f: v]
+= none,*3 v,*2 v
+[--a: var(--none) var(--d); --b: var(--f) var(--f, var(--a, x)); --c: var(--d, x); --d: v; --e: var(--f, var(--f, var(--b, x))); --f: var(--d)]
+= none, v v,*4 v
+[--a: var(--e, var(--f, var(--d, x))) var(--d, var(--f)); --b: var(--d); --c: v; --d: var(--a); --e: var(--c, var(--f)) var(--b, var(--e)); --f: var(--b)]
+= none,*2 v, none,*2 none
+[--a: v; --b: var(--a, var(--f, var(--e, x))) var(--c, var(--a)); --c: var(--e); --d: var(--c); --e: var(--none, var(--d)) var(--f); --f: var(--none, var(--d))]
+= v, v v, none,*3 none
+[--a: var(--f) var(--d); --b: var(--none) var(--b, var(--b)); --c: var(--c); --d: var(--b, var(--f, var(--a, x))) var(--none); --e: var(--d); --f: var(--d, var(--c, var(--a)))]
+= none,*5 none
+[--a: var(--f, var(--none, var(--e, x))); --b: var(--b); --c: var(--a) var(--f, x); --d: var(--c, var(--b, x)); --e: var(--f); --f: var(--d, var(--c))]
+= none,*5 none
+[--a: var(--d, var(--c)); --b: v; --c: var(--a, var(--c, var(--f, x))); --d: v; --e: v; --f: var(--d, var(--d))]
+= v,*5 v
+[--a: var(--f) var(--e, x); --b: var(--a, x); --c: v; --d: var(--f); --e: var(--f, x) var(--a); --f: var(--e, x) var(--none)]
+= none, x, v, none,*2 none
+[--a: var(--a) var(--c); --b: var(--none); --c: var(--d, var(--a)) var(--a, x); --d: v; --e: v; --f: var(--d, var(--a))]
+= none,*3 v,*2 v
+[--a: var(--a) var(--e, x); --b: var(--b); --c: var(--e, var(--a)); --d: var(--c) var(--c, var(--a)); --e: var(--a, var(--a, x)); --f: var(--e, x) var(--d, x)]
+= none,*5 x*2
+[--a: v; --b: var(--c, var(--a, var(--d, x))); --c: var(--f) var(--d, var(--e)); --d: var(--e); --e: var(--e) var(--c); --f: var(--a, x)]
+= v,*2 none,*3 v
+[--a: var(--f, x); --b: v; --c: var(--a, x); --d: var(--c, x); --e: var(--c); --f: var(--c) var(--a, x)]
+= none, v, none, x, none, none
+[--a: var(--d, var(--a, x)) var(--e); --b: var(--a) var(--d, x); --c: var(--c, x); --d: var(--a); --e: var(--e, var(--a)) var(--a, var(--e, var(--c, x))); --f: var(--d)]
+= none,*5 none
+[--a: var(--b) var(--c); --b: var(--f) var(--f, var(--none, var(--none, x))); --c: var(--d); --d: v; --e: var(--e, var(--e, var(--f, x))) var(--f, var(--none, x)); --f: var(--c) var(--a)]
+= none,*2 v,*2 none, none
+[--a: var(--b); --b: var(--e); --c: var(--c); --d: var(--f, var(--a, x)) var(--a, x); --e: var(--a, var(--b, x)); --f: var(--d)]
+= none,*5 none
+[--a: var(--a, var(--f, var(--e, x))); --b: var(--b); --c: var(--a, var(--b, var(--c, x))); --d: var(--e); --e: var(--b, var(--f, var(--b, x))); --f: var(--none, x) var(--a)]
+= none,*3 x,*2 none  (chromium, webkit)
+= none,*5 none  (firefox)
+[--a: var(--b, var(--e)) var(--f, var(--f, var(--b, x))); --b: var(--a); --c: var(--f, var(--b)); --d: var(--none); --e: var(--none, x); --f: var(--none)]
+= none,*4 x, none
+[--a: var(--a, var(--e)); --b: var(--c, var(--f)); --c: var(--d); --d: var(--b, var(--f)) var(--c, var(--f)); --e: var(--e, var(--d, var(--a, x))) var(--b); --f: var(--a)]
+= none,*5 none
+[--a: var(--b); --b: var(--a, var(--a, var(--d, x))) var(--d, x); --c: var(--f, var(--a)); --d: var(--d) var(--e); --e: var(--b, var(--a)); --f: v]
+= none,*2 v, none,*2 v
+[--a: var(--d, var(--b)); --b: var(--a, var(--c, var(--b, x))); --c: var(--a, var(--d, var(--f, x))); --d: var(--a) var(--b); --e: v; --f: var(--b) var(--e, var(--f, var(--c)))]
+= none,*2 x, none, v, none  (chromium)
+= none,*4 v, none  (firefox, webkit)
+[--a: var(--f, x) var(--d); --b: var(--f); --c: var(--e, var(--b)); --d: var(--d, x) var(--c, var(--c)); --e: var(--a); --f: var(--none, var(--a))]
+= none,*5 none
+[--a: var(--a, var(--b)) var(--c); --b: var(--a, var(--none)); --c: var(--f, x) var(--f); --d: var(--b, var(--c)) var(--c); --e: var(--c, var(--e)); --f: var(--d)]
+= none,*5 none
+[--a: var(--d, var(--e)) var(--b, var(--e)); --b: var(--c, x); --c: var(--a, x) var(--d, x); --d: var(--d) var(--none); --e: var(--c, var(--c, var(--c))); --f: v]
+= none, x, none,*3 v  (chromium, webkit)
+= none,*5 v  (firefox)
+[--a: v; --b: var(--f, var(--e)); --c: var(--c, x); --d: var(--e, x); --e: var(--c, var(--c, var(--d))) var(--c, var(--f, x)); --f: var(--e, var(--f)) var(--e)]
+= v, none,*4 none
+[--a: var(--b, var(--a, var(--a, x))); --b: var(--b); --c: var(--c); --d: var(--d) var(--a, var(--f, var(--d))); --e: var(--b, var(--e, var(--e))); --f: var(--b, x) var(--b)]
+= none,*5 none
+[--a: var(--f, x); --b: var(--e, x); --c: v; --d: var(--none, var(--none)); --e: var(--e) var(--c); --f: var(--f)]
+= x,*2 v, none,*2 none
+[--a: var(--c, var(--e)); --b: var(--e); --c: var(--a, var(--f)); --d: var(--e, x); --e: var(--none, var(--c)); --f: var(--c, x) var(--a, var(--c, var(--e, x)))]
+= none,*3 x, none, x*2  (chromium)
+= none,*3 x, none, none  (firefox, webkit)
+[--a: v; --b: var(--none); --c: var(--b) var(--a, var(--f)); --d: var(--f, var(--f)) var(--d, x); --e: var(--a, var(--b, var(--a, x))) var(--d, x); --f: var(--c)]
+= v, none,*3 v x, none
+[--a: var(--b, var(--f, var(--d, x))) var(--b, x); --b: var(--a, x); --c: var(--e) var(--a); --d: var(--c, x); --e: var(--a) var(--d, var(--a, x)); --f: var(--a)]
+= none,*5 none
+[--a: var(--c, var(--a, var(--b))); --b: var(--e, x); --c: var(--c); --d: var(--a, var(--b, var(--b, x))); --e: var(--f, x) var(--a, var(--e)); --f: var(--a, x) var(--b, var(--c))]
+= none,*3 x, none, none
+[--a: var(--a, var(--d)); --b: var(--b); --c: var(--c) var(--b); --d: var(--c, var(--c)); --e: var(--d, var(--d)); --f: var(--b, x)]
+= none,*5 x
+[--a: var(--f, x); --b: var(--e) var(--d, var(--f, x)); --c: var(--none, var(--e)); --d: var(--c, var(--a)); --e: var(--b); --f: var(--d) var(--d, var(--none, var(--e, x)))]
+= x, none,*4 none  (chromium)
+= none,*5 none  (firefox, webkit)
+[--a: var(--b) var(--none); --b: var(--a); --c: var(--b, x); --d: var(--c); --e: var(--a, var(--e)); --f: var(--d, var(--b)) var(--e, x)]
+= none,*2 x,*2 none, x*2
+[--a: var(--b, x); --b: var(--f); --c: var(--c, var(--f)); --d: v; --e: var(--none, x) var(--d); --f: var(--a, x)]
+= none,*3 v, x v, none
+[--a: var(--none); --b: v; --c: var(--d); --d: var(--a, var(--e, x)); --e: var(--f, var(--e, var(--a))) var(--b, var(--d)); --f: var(--c, x)]
+= none, v, none,*3 none
+[--a: var(--e) var(--none, var(--b, var(--b, x))); --b: var(--a); --c: v; --d: var(--c); --e: var(--a, x) var(--c); --f: var(--f)]
+= none,*2 v,*2 none, none
+[--a: var(--c, var(--e)); --b: var(--a, var(--c, var(--e))); --c: var(--f) var(--d, x); --d: var(--d, var(--f)); --e: var(--d, x); --f: var(--d, var(--none))]
+= x,*2 none,*2 x, none
+[--a: v; --b: var(--a); --c: var(--d); --d: var(--e) var(--d); --e: var(--e, x) var(--d, x); --f: v]
+= v,*2 none,*3 v
+[--a: var(--a) var(--d, var(--b)); --b: var(--c, var(--b)); --c: var(--f, var(--c, var(--c, x))); --d: v; --e: var(--b, var(--f)); --f: var(--c, x)]
+= none,*3 v, none, none
+[--a: var(--d); --b: var(--b, var(--e, var(--d, x))); --c: var(--none); --d: var(--d); --e: var(--c); --f: var(--none) var(--c, var(--f, var(--c, x)))]
+= none,*5 none
+[--a: v; --b: var(--b) var(--f); --c: var(--d); --d: var(--a, var(--e)); --e: var(--f, var(--a, var(--c, x))) var(--c); --f: var(--c) var(--f)]
+= v, none, v,*2 v v, none
+[--a: var(--d) var(--e); --b: v; --c: var(--none); --d: v; --e: var(--a, var(--f)); --f: var(--none, var(--b, x))]
+= none, v, none, v, none, v
+[--a: var(--a, var(--a, var(--a, x))) var(--none); --b: var(--f) var(--d, var(--b, var(--b))); --c: var(--e) var(--c, var(--f, var(--c))); --d: var(--a); --e: var(--f) var(--none, x); --f: var(--e, x)]
+= none,*5 none
+[--a: var(--c, var(--e, var(--none, x))); --b: var(--none, var(--c, x)); --c: var(--c, var(--c)) var(--b); --d: var(--d, var(--b)) var(--none, var(--none, x)); --e: var(--f) var(--e); --f: var(--b, var(--c, var(--f)))]
+= x, none,*4 none
+[--a: var(--b); --b: var(--b, var(--f, var(--d))); --c: var(--c); --d: var(--d, var(--d)); --e: var(--d); --f: var(--b, var(--f, x))]
+= none,*5 none
+[--a: v; --b: var(--e); --c: var(--d, x) var(--c, x); --d: var(--a) var(--e); --e: var(--none, var(--f)); --f: var(--a, var(--b)) var(--none, var(--b, var(--f, x)))]
+= v, none,*4 none
+[--a: var(--a) var(--d, var(--b, x)); --b: v; --c: var(--e, var(--none, var(--e, x))) var(--e); --d: var(--d, var(--d)); --e: var(--c, var(--f)) var(--f, var(--f)); --f: var(--f)]
+= none, v, none,*3 none
+[--a: var(--b, var(--c)); --b: var(--c); --c: var(--a, var(--e)) var(--e); --d: var(--d, x); --e: var(--c); --f: var(--f, var(--c, var(--b, x)))]
+= none,*5 none
+[--a: var(--f, var(--none, var(--a, x))) var(--e, var(--e, x)); --b: var(--c); --c: v; --d: var(--c, var(--f)) var(--c, var(--none, var(--e))); --e: var(--c, var(--e, var(--b, x))) var(--none, var(--d, var(--f, x))); --f: var(--a, var(--d, var(--b)))]
+= none, v,*2 v v, v*2 v, none
+[--a: var(--f) var(--c, x); --b: var(--c, x) var(--d, var(--c, var(--d))); --c: var(--c) var(--b, var(--d, var(--e, x))); --d: v; --e: var(--a); --f: var(--a)]
+= none,*3 v, none, none
+[--a: var(--c) var(--b); --b: var(--e); --c: var(--e) var(--a, x); --d: var(--e); --e: v; --f: v]
+= none, v, none, v,*2 v
+[--a: var(--b, x); --b: var(--b) var(--none, x); --c: var(--b, x); --d: var(--c, var(--c, var(--c))); --e: var(--d); --f: var(--c, x)]
+= x, none, x,*3 x
+[--a: var(--b, var(--f, var(--c))) var(--f, x); --b: v; --c: var(--c, x); --d: var(--f); --e: var(--f, var(--b, x)) var(--d, var(--e)); --f: var(--a, x)]
+= none, v, none,*3 none
+[--a: var(--d, x); --b: var(--a, var(--c, var(--none, x))); --c: v; --d: var(--c, x) var(--c, x); --e: var(--c, x) var(--f); --f: var(--b, var(--f, var(--d)))]
+= v v, v v,*2 v v, v*2 v, v*2
+[--a: var(--a); --b: var(--d); --c: var(--e, var(--b, var(--none))); --d: v; --e: v; --f: var(--b, var(--f, var(--d))) var(--d, var(--c))]
+= none, v,*4 v*2
+[--a: var(--a); --b: var(--b); --c: var(--f, var(--b, x)) var(--d, x); --d: var(--f, x) var(--d, x); --e: var(--b, var(--none, var(--f, x))); --f: var(--a, var(--e)) var(--none)]
+= none,*2 x x, none,*2 none
+[--a: v; --b: var(--e, var(--c, x)) var(--e); --c: var(--c); --d: var(--c, var(--c)); --e: var(--d); --f: var(--a)]
+= v, none,*4 v
+[--a: var(--none, x) var(--d); --b: var(--b, var(--c)); --c: v; --d: var(--f) var(--c, var(--c)); --e: var(--d) var(--b, var(--a)); --f: var(--a)]
+= none,*2 v, none,*2 none
+[--a: var(--b, var(--c)); --b: var(--f, var(--c, var(--a, x))); --c: var(--a); --d: var(--d, var(--f, x)); --e: var(--none) var(--b, x); --f: v]
+= v,*3 none,*2 v
+[--a: v; --b: var(--a, var(--d)) var(--none); --c: var(--none); --d: v; --e: var(--b) var(--f, var(--a)); --f: var(--none) var(--e)]
+= v, none,*2 v, none, none
+[--a: var(--b, x); --b: var(--b); --c: v; --d: var(--a) var(--b); --e: var(--none, var(--a)); --f: v]
+= x, none, v, none, x, v
+[--a: v; --b: v; --c: var(--a, var(--f, x)); --d: var(--c, x); --e: var(--none) var(--a); --f: var(--a) var(--d)]
+= v,*4 none, v*2
+[--a: var(--a); --b: var(--f); --c: var(--e); --d: var(--c); --e: var(--e) var(--a); --f: var(--none, x) var(--a)]
+= none,*5 none
+[--a: var(--e) var(--a); --b: var(--b, var(--c, var(--c))); --c: v; --d: var(--d) var(--b); --e: var(--a); --f: var(--d, var(--e, var(--c, x)))]
+= none,*2 v, none,*2 v
+[--a: var(--none); --b: v; --c: var(--e, var(--b)) var(--f); --d: var(--e) var(--f, var(--e)); --e: var(--d, x); --f: var(--none, x)]
+= none, v, v x, none,*2 x
+[--a: var(--f, var(--e)); --b: var(--c); --c: var(--a); --d: var(--f, var(--c)); --e: v; --f: v]
+= v,*5 v
+[--a: var(--b); --b: v; --c: var(--none, var(--c)); --d: var(--f); --e: var(--b, var(--d, var(--c, x))); --f: var(--e, var(--a, var(--a, x)))]
+= v,*2 none, v,*2 v
+[--a: var(--b) var(--a); --b: var(--c, var(--d, var(--a))); --c: v; --d: v; --e: var(--c, x); --f: var(--e, var(--f)) var(--c)]
+= none, v,*4 v*2
+[--a: var(--c, x); --b: var(--none) var(--d); --c: var(--d); --d: var(--a); --e: var(--c, x); --f: var(--f, x)]
+= none,*4 x, none
+[--a: var(--a, var(--c, var(--a))); --b: var(--a, var(--f)); --c: var(--f, var(--a, x)); --d: v; --e: var(--none); --f: var(--d)]
+= none, v,*3 none, v
+[--a: v; --b: var(--b); --c: var(--b, x); --d: var(--a); --e: var(--e, var(--a)) var(--f); --f: var(--f, var(--b, x))]
+= v, none, x, v, none, none
+[--a: var(--b, var(--a, x)) var(--b, var(--none, x)); --b: var(--f); --c: var(--d); --d: var(--d, var(--f)); --e: var(--a, x) var(--c); --f: var(--f, var(--a)) var(--c)]
+= none,*5 none
+[--a: var(--d, x) var(--e); --b: v; --c: var(--c); --d: v; --e: var(--b); --f: var(--f, var(--none))]
+= v v,*2 none, v,*2 none
+[--a: var(--b); --b: var(--a, var(--b, var(--none, x))) var(--f); --c: var(--f, x); --d: var(--f, var(--a, x)); --e: var(--f, var(--f, x)); --f: var(--none, x)]
+= none,*2 x,*3 x
+[--a: var(--f, x); --b: var(--b, var(--c)) var(--d, x); --c: var(--a, var(--b, var(--e, x))) var(--c, var(--c, x)); --d: var(--f, var(--b)); --e: var(--a); --f: var(--a)]
+= none,*5 none
+[--a: var(--d, x) var(--c); --b: var(--none, var(--b, x)); --c: var(--b); --d: var(--b, x) var(--f); --e: var(--a); --f: var(--e, var(--c)) var(--b, var(--d, x))]
+= none,*5 none
+[--a: var(--e, var(--c, var(--b, x))); --b: var(--f, var(--a, var(--c, x))); --c: var(--e); --d: var(--none, var(--e)) var(--c); --e: v; --f: var(--f, var(--c, var(--e))) var(--c, var(--f))]
+= v,*3 v v,*2 none
+[--a: v; --b: v; --c: v; --d: var(--b); --e: var(--none, var(--a, var(--e, x))) var(--e); --f: var(--d)]
+= v,*4 none, v
+[--a: var(--none, x); --b: var(--d, var(--b)); --c: var(--c); --d: var(--c) var(--f); --e: var(--f, var(--a, x)) var(--c); --f: var(--a, var(--e)) var(--a, var(--d))]
+= x, none,*4 x*2

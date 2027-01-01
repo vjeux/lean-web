@@ -179,6 +179,7 @@ css-transitions-2 without w3c-conformance: in css-values-4: it asks the same
 css-typed-om-1 without w3c-conformance: in css-values-4: it asks the same
 css-ui-4 without w3c-conformance: in css-values-4: it asks the same
 css-values-5 without w3c-conformance: in css-values-4: it asks the same
+css-variables-1 without w3c-conformance: in css-values-4: it asks the same
 css-view-transitions-1 without w3c-conformance: in css-values-4: it asks the same
 css-view-transitions-2 without w3c-conformance: in css-values-4: it asks the same
 css-viewport-1 without w3c-conformance: in css-values-4: it asks the same

@@ -30,7 +30,8 @@ def written : Alg :=
   { id := n%"Written", clause := n%"case", params := [{ name := n%"text" }, { name := n%"grammar" }, { name := n%"stage" }]
     body := .steps [.let_ 1 n%"value" (.call n%"ParseSomethingAccordingToACSSGrammar" [var n%"text", var n%"grammar"]),
       .if_ 2 (.is (var n%"value") (.lit (.enum n%"failure"))) [.return_ 0x0200 (.lit (.string u%""))] [],
-      .if_ 3 (.is (var n%"stage") (.lit (.enum n%"specified"))) [.return_ 0x0300 (serialized (var n%"value"))] [],
+      .if_ 3 (.isA (var n%"value") (.record n%"math function")) [] [.return_ 0x0300 (.call n%"SerializeANumericCSSValue" [var n%"value"])],
+      .if_ 7 (.is (var n%"stage") (.lit (.enum n%"specified"))) [.return_ 0x0700 (serialized (var n%"value"))] [],
       .let_ 4 n%"computed" (.call n%"TheComputedValueOfAMathFunction" [var n%"value", .lit (.bool true), .lit .null, .lit .null]),
       .if_ 5 (.isA (var n%"computed") (.record n%"math function")) [.return_ 0x0500 (serialized (var n%"computed"))] [],
       .return_ 6 (.call n%"SerializeANumericCSSValue" [var n%"computed"])] }
@@ -136,5 +137,42 @@ def asComputed (css : String) (grammar := "<length-percentage>") : String := giv
 
 /-- The value between two others, `p` of the way. -/
 def betweenTwo (a b grammar : String) (p : Rat) : String := givesWith n%"Between" [.s (.ofString a), .s (.ofString b), .s (.ofString grammar)] p
+
+/-- What stands between quotes, as the browsers say it, and the initial value of the property where the declaration is invalid. -/
+def asAPageReadsIt (text : String) (otherwise : String := "") : String :=
+  if text == "\"\"" then otherwise else if text.startsWith "\"" then ((text.drop 1).dropEnd 1).toString else text
+
+/-- The name of a property from that of its attribute in a program, with a hyphen and a small letter for each capital (CSSOM §6.6.1). -/
+def cssNameOf (name : String) : String := String.join (name.toList.map fun c => if c.isUpper then "-" ++ c.toLower.toString else c.toString)
+
+/-- Whether a text has one of these in it. -/
+def hasOneOf (text : String) (parts : List String) : Bool := parts.any fun part => (text.splitOn part).length > 1
+
+/-- What the steps give for a question of the page `tests/profiles/css/values`, by its group and its words, or what no step of ours is written for. -/
+def answer : List String → Except String String
+  | ["specified", css] => .ok (asAPageReadsIt (writtenAgain css))
+  | ["computed", css] =>
+    if hasOneOf css ["1ex", "1ch"] then .error "the measures of a font" else if hasOneOf css ["vw"] then .error "the size of a window" else .ok (asAPageReadsIt (asComputed css) "0px")
+  | ["factors", css] => .ok (asAPageReadsIt (writtenAgain s!"calc(1px * {css})"))
+  | ["numbers", css, "0"] => .ok (asAPageReadsIt (writtenAgain css "<integer>"))
+  | ["numbers", css, "1"] => .ok (asAPageReadsIt (asComputed css "<integer>") "auto")
+  | ["numbers", css, "2"] => .ok (asAPageReadsIt (writtenAgain css "<number [0,∞]>"))
+  | ["numbers", css, "3"] => .ok (asAPageReadsIt (asComputed css "<number [0,∞]>") "0")
+  | ["numbers", _, "4"] => .error "what `opacity` does with its value"
+  | ["between", question] => match question.splitOn ": " with
+    | [property, rest] => match rest.splitOn " at " with
+      | [values, p] => match values.splitOn " to " with
+        | [a, b] =>
+          let p : Rat := if p == "0.25" then 1 / 4 else if p == "0.5" then 1 / 2 else if p == "1" then 1 else 0
+          let property := cssNameOf property
+          let grammar := if property == "z-index" then "<integer>" else if property == "aspect-ratio" then "<ratio>" else if property == "object-position" then "<position>" else if property == "flex-grow" then "<number [0,∞]>" else "<length-percentage>"
+          -- A degenerate ratio is not interpolated (§5.7): the steps say so, and what a property does then is for the texts about animations.
+          if a == "0 / 1" || property == "transition-property" then .error "values that aren't interpolated" else .ok (asAPageReadsIt (betweenTwo a b grammar p))
+        | _ => .error "this form of a question"
+      | _ => .error "this form of a question"
+    | _ => .error "this form of a question"
+  | ["others", question] => .error s!"what `{((question.splitOn ":").headD question)}` does with its value"
+  | ["others", question, _] => .error s!"what `{((question.splitOn ":").headD question)}` does with its value"
+  | _ => .error "this form of a question"
 
 end Web.CssValues

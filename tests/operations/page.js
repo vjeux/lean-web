@@ -62,6 +62,18 @@ globalThis.cascaded = (css, markup, name) => {
   box.remove();
   return values;
 };
+// The computed values of some properties for the elements with an attribute `t`, a list for each element.
+globalThis.computed = (css, markup, names) => {
+  const sheet = document.createElement("style"), box = document.createElement("div");
+  sheet.textContent = css;
+  box.innerHTML = markup;
+  document.head.append(sheet);
+  document.body.append(box);
+  const values = [...box.querySelectorAll("[t]")].map((e) => names.map((name) => getComputedStyle(e).getPropertyValue(name)));
+  sheet.remove();
+  box.remove();
+  return values;
+};
 globalThis.mixed = (how, first, second) => color(`color-mix(${how}, ${first}, ${second})`);
 globalThis.hit = (root, x, y) => {
   const place = root.getBoundingClientRect();

@@ -12,7 +12,6 @@ IsASupportsConditionTrue: IsTheSupportsConditionOfAnImportTrue
 IsAnElementSensitiveRule: DeclareTheLayersOf
 IsTheConditionOfARuleTrue: CollectFromTheRules, DeclareTheLayersOf
 ParseAMediaQueryList: DoTheImportConditionsMatch
-TheCustomPropertiesDeclaredFor: TheComputedStyleOf
 TheDeclaredValuesOfAnimationsOf: CollectFromTheElement
 TheExpansionOfAShorthand: ExpandAShorthand
 TheInitialValueInProse: TheInitialValueFor
@@ -24,5 +23,4 @@ TheRulesOfAStyleSheetObject: CollectFromAnImport, DeclareTheLayersOfAnImport
 TheStyleSheetOfAnImport: CollectFromAnImport, DeclareTheLayersOfAnImport
 TheStyleSheetsThatApplyAround: TheDeclarationsThatApplyTo
 TheUsedValueOf: TheUsedValueFor
-TheValueOfACustomPropertyDeclaration: TheValueOfADeclaration
 TheValueWithoutLegacyAliases: TheValueOfADeclaration

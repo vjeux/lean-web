@@ -1,0 +1,4 @@
+# What a link leads to that a meaning doesn't call, and why.
+
+TheValueOfAnInvalidDeclaration: whoever asked for the substitution does that with the property, for a `var()` can stand in another one's fallback
+  else return ~guaranteed-invalid value~

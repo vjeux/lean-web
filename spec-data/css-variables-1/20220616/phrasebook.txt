@@ -1,0 +1,20 @@
+# What the words of CSS Variables 1's algorithms mean in the steps (docs/notation.md, "Web standards").
+
+[definitions]
+substitute-a-var: operation SubstituteAVar(reference, known, property)
+
+[line]
+let value = TheValueForAVar(reference.[[name]], known, property)
+  If the custom property named by the first argument to the var() function is animation-tainted, and the var() function is being used in a property that is not animatable, treat the custom property as having its initial value for the rest of this algorithm.
+if value is not ~guaranteed-invalid value~ then return value.[[values]]
+  If the value of the custom property named by the first argument to the var() function is anything but the initial value, replace the var() function by the value of the corresponding custom property.
+else if reference.[[fallback]] is not ~none~ then return SubstituteTheVariablesIn(reference.[[fallback]], known, property)
+  Otherwise, if the var() function has a fallback value as its second argument, replace the var() function by the fallback value. If there are any var() references in the fallback, substitute them as well.
+else return ~guaranteed-invalid value~
+  Otherwise, the property containing the var() function is invalid at computed-value time.
+if StartsWith(property, "--") is true then
+  If the property's type is The property is a non-registered custom property or The property is a registered custom property with universal syntax:
+return ~guaranteed-invalid value~
+  The computed value is the guaranteed-invalid value.
+return TheDefaultValueFor(element, property)
+  Either the property's inherited value or its initial value depending on whether the property is inherited or not, respectively, as if the property's value had been specified as the unset keyword.

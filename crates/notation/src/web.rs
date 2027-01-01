@@ -153,6 +153,8 @@ const OPEN: &[&str] = &[
     "optimal for displaying WebGPU canvases on this system",
     // CSS Values 4 §6.2.
     "it is recommended ",
+    // CSS Variables 1 §3.3.
+    "UA-defined",
     // Selectors 4 §9.4.
     "using a variety of heuristics",
     "to some uniform precision",

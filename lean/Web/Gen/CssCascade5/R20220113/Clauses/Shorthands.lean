@@ -24,7 +24,14 @@ def «ExpandAShorthand» : Alg :=
             .return_ 0x0100
               (.call n%"TheSameValueForAll"
                 [.call n%"TheLonghandsOf" [.var n%"property"], .var n%"value"])] [],
-        .return_ 0x02 (.call n%"TheExpansionOfAShorthand" [.var n%"property", .var n%"value"])] }
+        .if_ 0x02 (.isA (.var n%"value") (.record n%"unsubstituted value"))
+          [
+            .return_ 0x0200
+              (.call n%"TheSameValueForAll"
+                [
+                  .call n%"TheLonghandsOf" [.var n%"property"],
+                  .call n%"ThePendingSubstitutionValue" [.var n%"property", .var n%"value"]])] [],
+        .return_ 0x03 (.call n%"TheExpansionOfAShorthand" [.var n%"property", .var n%"value"])] }
 
 def «TheSameValueForAll» : Alg :=
   { id := n%"TheSameValueForAll",

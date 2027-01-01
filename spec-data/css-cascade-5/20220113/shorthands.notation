@@ -5,6 +5,7 @@ prose shorthand-property: Some properties are shorthand properties, meaning that
 
   operation ExpandAShorthand(property, value)
     if value is an Enum and IsACSSWideKeyword(TheNameOfAnEnum(value)) is true then return TheSameValueForAll(TheLonghandsOf(property), value)
+    if value is an unsubstituted value then return TheSameValueForAll(TheLonghandsOf(property), ThePendingSubstitutionValue(property, value))
     return TheExpansionOfAShorthand(property, value)
 
 prose shorthand: If a shorthand is specified as one of the CSS-wide keywords, it sets all of its sub-properties to that keyword, including any that are reset-only sub-properties.

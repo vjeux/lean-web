@@ -245,9 +245,15 @@ def «TheLonghandDeclarationsOf» : Alg :=
       [
         .let_ 0x01 n%"property"
           (.call n%"ThePropertyWithTheName" [.field (.var n%"declaration") n%"name"]),
-        .let_ 0x02 n%"value"
-          (.call n%"TheValueOfADeclaration"
-            [.var n%"property", .field (.var n%"declaration") n%"value"]),
+        .if_ 0x02
+          (.is (.call n%"StartsWith" [.var n%"property", .lit (.string u%"--")]) (.lit (.bool true)))
+          [
+            .let_ 0x0200 n%"value"
+              (.call n%"TheValueOfACustomPropertyDeclaration" [.var n%"declaration"])]
+          [
+            .let_ 0x0200 n%"value"
+              (.call n%"TheValueOfADeclaration"
+                [.var n%"property", .field (.var n%"declaration") n%"value"])],
         .if_ 0x03 (.is (.var n%"value") (.lit (.enum n%"failure"))) [.return_ 0x0300 (.list [])] [],
         .if_ 0x04 (.is (.call n%"IsAShorthand" [.var n%"property"]) (.lit (.bool true)))
           [
@@ -269,11 +275,10 @@ def «TheValueOfADeclaration» : Alg :=
     quantities := true,
     body := .steps
       [
-        .if_ 0x01
-          (.is (.call n%"StartsWith" [.var n%"property", .lit (.string u%"--")]) (.lit (.bool true)))
-          [.return_ 0x0100 (.call n%"TheValueOfACustomPropertyDeclaration" [.var n%"values"])] [],
-        .let_ 0x02 n%"word" (.call n%"TheCSSWideKeywordIn" [.var n%"values"]),
-        .if_ 0x03 (.not (.is (.var n%"word") (.lit .null))) [.return_ 0x0300 (.var n%"word")] [],
+        .let_ 0x01 n%"word" (.call n%"TheCSSWideKeywordIn" [.var n%"values"]),
+        .if_ 0x02 (.not (.is (.var n%"word") (.lit .null))) [.return_ 0x0200 (.var n%"word")] [],
+        .if_ 0x03 (.is (.call n%"ContainsAVariable" [.var n%"values"]) (.lit (.bool true)))
+          [.return_ 0x0300 (.call n%"TheValueWithVariables" [.var n%"values"])] [],
         .return_ 0x04
           (.call n%"TheValueWithoutLegacyAliases"
             [

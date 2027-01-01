@@ -13,3 +13,167 @@
 # run says the same.
 
 run cascade
+run values
+
+fail: “between ¦ textIndent: 10px to calc(infinity * 1px) at 0.25” gives "8.38861e+06px" and not "3.35544e+07px" (chromium), "8.50706e37px" (firefox), "8388614px" (webkit)
+  values/30
+
+fail: “between ¦ textIndent: 10px to calc(infinity * 1px) at 0.5” gives "1.67772e+07px" and not "3.35544e+07px" (chromium), "1.70141e38px" (firefox), "16777220px" (webkit)
+  values/31
+
+fail: “numbers ¦ calc(1e30) ¦ 3” gives "1000000000000000019884624838656" and not "1e+30" (chromium), "1e30" (firefox), "1000000015047466219876688855040" (webkit)
+  values/263
+
+skip: unsupported: the measures of a font
+  values/81
+
+skip: unsupported: the size of a window
+  values/102
+  values/120
+
+skip: unsupported: values that aren't interpolated
+  values/1
+  values/2
+  values/3
+  values/4
+  values/41
+  values/42
+  values/43
+  values/44
+
+skip: unsupported: what `animation-name` does with its value
+  values/300
+  values/301
+
+skip: unsupported: what `aspect-ratio` does with its value
+  values/302
+  values/303
+  values/304
+  values/305
+  values/306
+  values/307
+
+skip: unsupported: what `background-image` does with its value
+  values/308
+  values/309
+  values/310
+  values/311
+  values/312
+  values/313
+
+skip: unsupported: what `background-position` does with its value
+  values/314
+  values/315
+
+skip: unsupported: what `border-left-width of 0.4px` does with its value
+  values/316
+
+skip: unsupported: what `border-left-width of 1.7px` does with its value
+  values/317
+
+skip: unsupported: what `border-left-width of 2.999px` does with its value
+  values/318
+
+skip: unsupported: what `border-left` does with its value
+  values/319
+  values/320
+  values/321
+  values/322
+  values/323
+  values/324
+
+skip: unsupported: what `column-count` does with its value
+  values/325
+  values/326
+
+skip: unsupported: what `font-size` does with its value
+  values/327
+  values/328
+
+skip: unsupported: what `font-weight` does with its value
+  values/329
+  values/330
+  values/331
+  values/332
+
+skip: unsupported: what `letter-spacing` does with its value
+  values/333
+  values/334
+
+skip: unsupported: what `line-height` does with its value
+  values/335
+  values/336
+
+skip: unsupported: what `margin-left` does with its value
+  values/337
+  values/338
+
+skip: unsupported: what `object-position` does with its value
+  values/339
+  values/340
+  values/341
+  values/342
+  values/343
+  values/344
+  values/345
+  values/346
+  values/347
+  values/348
+  values/349
+  values/350
+  values/351
+  values/352
+
+skip: unsupported: what `opacity` does with its value
+  values/224
+  values/229
+  values/234
+  values/239
+  values/244
+  values/249
+  values/254
+  values/259
+  values/264
+  values/269
+  values/274
+  values/279
+  values/284
+  values/289
+  values/294
+  values/299
+
+skip: unsupported: what `order` does with its value
+  values/353
+  values/354
+  values/355
+  values/356
+
+skip: unsupported: what `rotate` does with its value
+  values/357
+  values/358
+  values/359
+  values/360
+  values/361
+  values/362
+
+skip: unsupported: what `tab-size` does with its value
+  values/363
+  values/364
+
+skip: unsupported: what `transition-duration` does with its value
+  values/365
+  values/366
+  values/367
+  values/368
+  values/369
+  values/370
+
+skip: unsupported: what `width` does with its value
+  values/371
+  values/372
+  values/373
+  values/374
+  values/375
+  values/376
+  values/377
+  values/378

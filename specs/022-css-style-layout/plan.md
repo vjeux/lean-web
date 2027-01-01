@@ -34,9 +34,11 @@ An operation has one name in all texts: a program with two texts that both defin
 | What comes of it | the first comment of `matching.notation`: a keyword is the enum with its name in small letters, a number a mathematical value, and there are `percentage`, `dimension`, `function value`, `url value` and `math function`. A grammar that can have several values gives a List, and so does a type in it |
 | Math functions: their types, their simplification, their text again, and what two values are together | `TheValueOfAMathFunctionFor`, `TheComputedValueOfAMathFunction(function, element, property, whole)`, `SerializeANumericCSSValue`, `InterpolatedValue`, `AddedValue` |
 | What a property has in its table: its initial value, whether it is inherited, and the lines about computed values, percentages and animation | `css-properties`, beside `css-cascade-5`: 706 properties of all texts, each by the newest text that fills its cells in. `TheInitialValueFor(property, element)`, `IsAnInheritedProperty(property)` |
-| The value of a property for an element | `TheSpecifiedValueFor(element, property)` by the cascade and by inheritance, and `TheComputedStyleOf(element)[property]`. A property whose line “Computed value” says more than all have in common says it in its own text |
+| The value of a property for an element | `TheSpecifiedValueFor(element, property)` by the cascade and by inheritance, and `TheComputedValueOf(element, property)`, which an element keeps once it was asked for. A property whose line “Computed value” says more than all have in common says it in its own text |
 | Which declaration wins | `TheDeclarationsThatApplyTo(element)` gives them as `declared value` with its origin, context, layer, specificity, scope and order; `TheOutputOfTheCascade` sorts them |
 | `@layer`, `@import`, `@scope` | `layers.notation`, `imports.notation` and `css-cascade-6`'s `cascade.notation` |
+| Which elements a selector matches, and how specific it is | `spec-data/selectors-4/`: `ParseASelectorList(values, context)`, `MatchASelectorAgainstAnElement`, `TheSpecificityWithWhichTheSelectorsMatch`; a rule within others has its selectors by `TheSelectorsOfAStyleRuleWithin` (`css-nesting-1`) |
+| `var()` and custom properties | `css-variables-1`: a declared value with `var()` is an `unsubstituted value`, and `TheSpecifiedValueWithoutVariables(element, property)` has it replaced. A shorthand with `var()` gives one to each of its longhands |
 | How long `em`, `ch`, `lh`, `vw` and their like are | `TheUsedLengthOfOne(unit, element, property)` |
 
 `lean/Web/CssSyntaxRun.lean` runs these steps on a text and shows what they give; `CssSyntaxTest.lean` has the cases. `CssValuesRun.lean` and `CssValuesTest.lean` are the same for CSS Values 4, and `CssCascadeRun.lean` and `CssCascadeTest.lean` for the cascade. What the browsers answered to the pages of `tests/profiles/css/` is the suite `css`, `cargo xtask conformance css`: the compiled program `lean-web-css` (`lean/Web/CssMain.lean`) answers it, and a page joins it in `crates/css-tests/src/suite.rs`. What asks for a tree of elements goes through DOM and is in `tests/operations/`: `selectors.js` by `querySelectorAll()`, and `cascade.js` by `cascaded(css, markup, name)`, which has the steps of the cascade with one style sheet (`lean/Run/Operations.lean`).
@@ -50,15 +52,12 @@ An operation has one name in all texts: a program with two texts that both defin
 | `SerializeTheComponentValue` | `cssom-1`, §6.7.2 |
 | `TheTypeOfAFunctionOfAnotherText`, `TheNumericValueOfAFunctionOfAnotherText` | `css-values-5`: `attr()`, `progress()` and their like in a calculation |
 | `ApplyTheURLRequestModifierStepsOf` | `css-values-5`, §5 |
-| `ParseTheSelectorsOfAStyleRule` | `selectors-4` and `css-nesting-1` |
-| `IsAValidPropertyDeclaration`, `TheSelectorsOfAStyleRuleWithin`, `TheSpecificityWithWhichTheSelectorsMatch`, `DoesAScopedSelectorMatch`, `TheSelectorsOfAScopeRule` | `selectors-4` and `css-nesting-1` |
-| `TheStyleSheetsThatApplyAround`, `TheStyleSheetOfAnImport`, `TheRulesOfAStyleSheetObject`, `TheOwnerNodeOf`, `TheDeclarationsOfTheStyleAttributeOf`, `ParseAMediaQueryList` | `cssom-1`, and `css-style-attr` |
+| `TheStyleSheetsThatApplyAround`, `TheStyleSheetOfAnImport`, `TheRulesOfAStyleSheetObject`, `TheOwnerNodeOf`, `ParseAMediaQueryList` | `cssom-1` |
 | `TheLonghandsOf`, `TheExpansionOfAShorthand`, `TheValueWithoutLegacyAliases`, `TheInitialValueInProse`, `DoesAPropertyApplyTo`, `TheUsedValueOf` | each property with its text |
-| `TheValueOfACustomPropertyDeclaration`, `TheCustomPropertiesDeclaredFor` | `css-variables-1` |
 | `IsAConditionalGroupRule`, `IsTheConditionOfARuleTrue`, `IsAnElementSensitiveRule`, `IsASupportsConditionTrue`, `IsASupportedDeclaration`, `DoesAMediaQueryListMatch` | `css-conditional-3` to `-5` and `mediaqueries-5` |
 | `TheDeclaredValuesOfAnimationsOf` | `css-animations-1`, `css-transitions-1` and `web-animations-1` |
 | `ThePresentationalHintsOf` | HTML, §15.2, and SVG 2, §6.6 |
-| `IsAValidAtRule`, `IsAnAtRuleWithoutStyleRules`, `IsAValidRuleOf`, `HasDescriptors`, `IsAValidDescriptor` | each at-rule with its text, B's with B |
+| `IsAValidPropertyDeclaration`, `IsAValidAtRule`, `IsAnAtRuleWithoutStyleRules`, `IsAValidRuleOf`, `HasDescriptors`, `IsAValidDescriptor` | each at-rule with its text, B's with B |
 
 ## The table of all properties
 

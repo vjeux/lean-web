@@ -1408,6 +1408,8 @@ InterfaceSVGURIReference/prose-3 steps InterfaceSVGURIReference/prose-2
   reflects the 'href' attribute, and
 InterfaceSVGURIReference/prose-4 steps InterfaceSVGURIReference/prose-2
   if the element is defined to support the deprecated 'xlink:href'
+TermProperty text css-cascade-5#computed-value
+  #85b189570b89bfe8
 StylingUsingCSS/requirement-1 head
   SVG user agents must support all of the CSS styling mechanisms described
 StyleElement/table-1 reader

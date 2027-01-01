@@ -47,6 +47,11 @@ function cascaded(css, markup, name) {
   if (owner === null) { owner = d.createElement('b'); d.head.append(owner); owner.textContent = css; }
   return [...d.querySelectorAll('[t]')].map((e) => cascadedValue(e, owner.textContent, owner, name) || '0px').join(' ');
 }
+function computed(css, markup, names) {
+  const html = '<!doctype html><body><div>' + markup + '</div>', parser = new DOMParser(), d = parser.parseFromString(html, 'text/html'), owner = d.createElement('b');
+  d.head.append(owner);
+  return [...d.querySelectorAll('[t]')].map((e) => names.map((name) => computedValue(e, css, owner, name)));
+}
 "
 
 structure Case where

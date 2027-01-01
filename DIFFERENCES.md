@@ -2784,6 +2784,15 @@ The reference is RFC 6386, and in it the program of §20, which defines the form
 - **Approval**: vjeux's rule above, Dec 28 2026; the decisions inbox applied it to the web the same day.
 - **Tests**: `lean/Web/CssValuesTest.lean`, `asked`.
 
+### A cycle through a fallback that nobody uses (CSS Variables 1 §2.3)
+
+- **The reference**: a custom property refers to all that stand in its `var()`s, “including in the fallback argument”, and when that goes in a circle all of them are invalid.
+- **Here** ([cycles-in-a-fallback](docs/spec-issues/cycles-in-a-fallback.md)): a fallback counts only when what stands in front of it gives nothing, in `TheFallbackToLookAt` of `spec-data/css-variables-1/20220616/variables.notation`, in every profile.
+- **Why**: the three engines agree against the text, and WPT with them (`css/css-variables/variable-cycles.html`, “Cycle in unused fallback”).
+- **All three browsers**: Chromium 159.0.8154.112, Firefox 162.0.2 and WebKit 2413, asked with `tests/operations/variables.js` on Jan 1 2027.
+- **Approval**: vjeux's rule above, Dec 28 2026; the decisions inbox applied it to the web the same day.
+- **Tests**: the suite `operations`, `variables/…`: a cycle in a fallback that isn't used, and the sets of six properties.
+
 ### `:scope` in a fragment, and `:lang()` (Selectors 4 §7.2, §8.5)
 
 - **The reference**: `:scope` stands for a fragment or a shadow root on which `querySelectorAll()` is called, as the parent of what is in it; `:lang()` compares language tags in their canonical extlang form, so that `:lang(zh)` matches `cmn`; and `:lang("")` matches what has no language.

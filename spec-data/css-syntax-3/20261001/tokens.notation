@@ -148,10 +148,10 @@ helper consume-a-blocks-contents: keeps a declaration that there is, and gives u
 
 # CSS Typed OM 1 defines “a custom property name string” (`custom-property-name-string`). Whoever writes that text takes this one along.
 
-helper consume-a-declaration: “a custom property name string”: a string that begins with two hyphens, as `--foo` does
+helper consume-a-declaration: “a custom property name string”: a string that begins with two hyphens and has more than these, as `--foo` does, for `--` alone is “reserved for future use by CSS” (CSS Variables 1, 2)
 
   operation IsCustomPropertyNameString(string)
-    return StartsWith(string, "--")
+    if StartsWith(string, "--") is true and #stringLength(string) > 2 then return true else return false
 
 helper consume-a-declaration: whether the last two values that are no whitespace are the delimiter “!” and the identifier “important”
 

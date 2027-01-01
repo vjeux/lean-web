@@ -4,12 +4,76 @@ defining-variables/prose-1 reader
   This specification defines an open-ended set of properties called custom
 defining-variables/prose-2 reader
   User agents are expected to support this property on all media, including
+custom-property steps custom-property; text css-syntax-3#typedef-declaration-value
+  #02c8114a636b4ddb
+typedef-custom-property-name steps custom-property; text css-syntax-3#typedef-declaration-value
+  #02c8114a636b4ddb
+defining-variables/prose-3 steps custom-property; text css-syntax-3#typedef-declaration-value
+  #ca4887925bdb7695
 defining-variables/prose-4 out it asks something of authors, and nothing of who reads what they make
   Operating systems, keyboards, or input methods sometimes encode
+defining-variables/prose-5 text css-cascade-5#all-shorthand
+  #fd41d1c378b26b61
+defining-variables/prose-6 steps syntax; text css-cascade-5#defaulting-keywords
+  #a3fa8adfa3e15205
+defining-variables/prose-7 text css-cascade-5#filtering
+  #4fec97a1a147f827
+animation-tainted steps animation-tainted, substitute-a-var
+  #96b1ec245ef8892e
+defining-variables/prose-8 steps animation-tainted, substitute-a-var
+  #166f37b3c405d633
+syntax/prose-1 steps syntax
+  #aab27b05bfc33812
+syntax/requirement-1 steps syntax
+  #da6a97841762b83a
+syntax/requirement-2 steps syntax
+  #3d7f266d754bb6f2
+guaranteed-invalid-value steps invalid-at-computed-value-time, serializing-custom-props
+  #9b892e96aea5c875
+guaranteed-invalid/prose-1 steps invalid-at-computed-value-time, serializing-custom-props
+  #992af2e5a24a4e9a
+cycles/prose-1 steps cycles
+  #7552d4a253a56ca5
+cycles/prose-2 steps cycles
+  #d35f15d473d8f6d9
+cycles/prose-3 steps cycles
+  #597a62eca3523352
 cycles/prose-4 reader
   It is important to note that custom properties resolve any var()
 using-variables/prose-1 head
   The value of a custom property can be substituted into the value of
+using-variables/requirement-1 steps using-variables
+  #2b69510e8a0c6006
+using-variables/prose-2 steps using-variables
+  #b4e7041668da5e6a
+using-variables/prose-3 steps using-variables
+  #de8a82e2c734a365
+using-variables/requirement-2 steps using-variables
+  #31739f8c0204c748
+using-variables/prose-4 steps using-variables
+  #7382fc680dc7957e
+using-variables/prose-5 steps using-variables
+  #6e0675e0335e2536
+invalid-variables/prose-1 steps substitute-a-var
+  #c969d9b020130ff9
+variables-in-shorthands/prose-1 steps variables-in-shorthands, pending-substitution-value
+  #a606fe9786f0c9f5
+pending-substitution-value steps variables-in-shorthands, pending-substitution-value
+  #55447d83001dfb96
+variables-in-shorthands/requirement-1 steps variables-in-shorthands, pending-substitution-value
+  #425b8d00534a6c96
+long-variables/prose-1 choice long-variables
+  #1532e8f9a0c51664
+long-variables/requirement-1 choice long-variables
+  #8707b91296719558
+long-variables/requirement-2 choice long-variables
+  #de35fb439ec1dcc4
+serializing-custom-props/requirement-1 steps serializing-custom-props
+  #9c53cfe07d8e0224
+serializing-custom-props/requirement-2 steps serializing-custom-props
+  #02418b4240ccc58a
+serializing-custom-props/requirement-3 steps serializing-custom-props
+  #90c1cac21aca4c5b
 privacy/prose-1 reader
   This specification defines a purely author-level mechanism for passing
 security/prose-1 reader

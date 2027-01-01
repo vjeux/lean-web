@@ -17,7 +17,7 @@ open Ecma Ecma.Notation
 
 /-- The algorithms, by id. -/
 def algs : NameMap Alg :=
-  .node n%"TheDeclaredValuesFor" «TheDeclaredValuesFor»
+  .node n%"TheLegacyNameAliasOf" «TheLegacyNameAliasOf»
     (.node n%"ThePlaceOfALayer" «ThePlaceOfALayer»
       (.node n%"AddADeclaration" «AddADeclaration»
         (.node n%"IsTheSameLayer" «IsTheSameLayer»
@@ -35,51 +35,54 @@ def algs : NameMap Alg :=
             (.node n%"IsDefinedInProse" «IsDefinedInProse» .leaf .leaf)
             (.node n%"TheNormalLevelOf" «TheNormalLevelOf» .leaf .leaf))))
       (.node n%"TheInitialValueFor" «TheInitialValueFor»
-        (.node n%"IsBetweenItsLevels" «IsBetweenItsLevels»
-          (.node n%"TheLonghandsOfAll" «TheLonghandsOfAll»
-            (.node n%"IsAValidLayerRule" «IsAValidLayerRule» .leaf .leaf)
-            (.node n%"DeclareTheLayersOf" «DeclareTheLayersOf» .leaf .leaf))
-          (.node n%"TheComputedStyleOf" «TheComputedStyleOf»
-            (.node n%"TheCascadedValueIn" «TheCascadedValueIn» .leaf .leaf)
+        (.node n%"TheCascadedValueIn" «TheCascadedValueIn»
+          (.node n%"DeclareTheLayersOf" «DeclareTheLayersOf»
+            (.node n%"TheLonghandsOfAll" «TheLonghandsOfAll»
+              (.node n%"IsAValidLayerRule" «IsAValidLayerRule» .leaf .leaf) .leaf)
+            (.node n%"IsBetweenItsLevels" «IsBetweenItsLevels» .leaf .leaf))
+          (.node n%"TheComputedValueOf" «TheComputedValueOf»
+            (.node n%"TheComputedStyleOf" «TheComputedStyleOf» .leaf .leaf)
             (.node n%"TheDefaultValueFor" «TheDefaultValueFor» .leaf .leaf)))
         (.node n%"CollectFromTheRules" «CollectFromTheRules»
           (.node n%"TheSameValueForAll" «TheSameValueForAll»
             (.node n%"TheLayerNameWithin" «TheLayerNameWithin» .leaf .leaf)
             (.node n%"CollectFromAnImport" «CollectFromAnImport» .leaf .leaf))
-          (.node n%"TheInheritedValueOf" «TheInheritedValueOf»
-            (.node n%"PutTheComputedValue" «PutTheComputedValue» .leaf .leaf)
-            (.node n%"TheAddressOfAnImport" «TheAddressOfAnImport» .leaf .leaf)))))
-    (.node n%"TheLayerNameOfABlockRule" «TheLayerNameOfABlockRule»
-      (.node n%"MayAnImportStandBehind" «MayAnImportStandBehind»
-        (.node n%"CollectFromAStyleRule" «CollectFromAStyleRule»
-          (.node n%"TheSpecifiedValueFor" «TheSpecifiedValueFor»
-            (.node n%"ThePlaceForANewLayer" «ThePlaceForANewLayer»
-              (.node n%"TheLegacyNameAliasOf" «TheLegacyNameAliasOf» .leaf .leaf) .leaf)
-            (.node n%"WithTheInitialValues" «WithTheInitialValues» .leaf .leaf))
-          (.node n%"IsAnInheritedProperty" «IsAnInheritedProperty»
-            (.node n%"CollectFromTheElement" «CollectFromTheElement» .leaf .leaf)
-            (.node n%"TheImportConditionsOf" «TheImportConditionsOf» .leaf .leaf)))
-        (.node n%"TheValueOfADeclaration" «TheValueOfADeclaration»
-          (.node n%"TheLayerNameOfAnImport" «TheLayerNameOfAnImport»
-            (.node n%"MayStandBeforeAnImport" «MayStandBeforeAnImport» .leaf .leaf)
-            (.node n%"ThePropertyWithTheName" «ThePropertyWithTheName» .leaf .leaf))
-          (.node n%"TheNamesOfAllProperties" «TheNamesOfAllProperties»
-            (.node n%"DeclareTheLayersOfARule" «DeclareTheLayersOfARule» .leaf .leaf)
-            (.node n%"WithoutWhitespaceAround" «WithoutWhitespaceAround» .leaf .leaf))))
-      (.node n%"IsALinkedResourceAStyleSheet" «IsALinkedResourceAStyleSheet»
-        (.node n%"DoTheImportConditionsMatch" «DoTheImportConditionsMatch»
-          (.node n%"TheLonghandDeclarationsOf" «TheLonghandDeclarationsOf»
-            (.node n%"TheDeclarationThatWinsFor" «TheDeclarationThatWinsFor» .leaf .leaf)
-            (.node n%"DeclareTheLayersOfAnImport" «DeclareTheLayersOfAnImport» .leaf .leaf))
-          (.node n%"TheOutputWithoutTheLayerOf" «TheOutputWithoutTheLayerOf»
-            (.node n%"TheDeclarationsThatApplyTo" «TheDeclarationsThatApplyTo» .leaf .leaf)
-            (.node n%"TheOutputWithoutTheOriginOf" «TheOutputWithoutTheOriginOf» .leaf .leaf)))
-        (.node n%"TheImportConditionsAndLayerIn" «TheImportConditionsAndLayerIn»
-          (.node n%"TheSpecifiedValueOfTheOutput" «TheSpecifiedValueOfTheOutput»
-            (.node n%"TheDeclarationsOfAnExpansion" «TheDeclarationsOfAnExpansion» .leaf .leaf)
-            (.node n%"CollectThePresentationalHints" «CollectThePresentationalHints» .leaf .leaf))
-          (.node n%"TheComputedValueOfASpecifiedValue" «TheComputedValueOfASpecifiedValue»
-            (.node n%"TheLayerNamesOfAStatementRule" «TheLayerNamesOfAStatementRule» .leaf .leaf)
+          (.node n%"TheAddressOfAnImport" «TheAddressOfAnImport»
+            (.node n%"TheInheritedValueOf" «TheInheritedValueOf» .leaf .leaf)
+            (.node n%"TheDeclaredValuesFor" «TheDeclaredValuesFor» .leaf .leaf)))))
+    (.node n%"TheDeclarationThatWinsFor" «TheDeclarationThatWinsFor»
+      (.node n%"MayStandBeforeAnImport" «MayStandBeforeAnImport»
+        (.node n%"CollectFromTheElement" «CollectFromTheElement»
+          (.node n%"WithTheInitialValues" «WithTheInitialValues»
+            (.node n%"TheSpecifiedValueFor" «TheSpecifiedValueFor»
+              (.node n%"ThePlaceForANewLayer" «ThePlaceForANewLayer» .leaf .leaf) .leaf)
+            (.node n%"CollectFromAStyleRule" «CollectFromAStyleRule» .leaf .leaf))
+          (.node n%"TheImportConditionsOf" «TheImportConditionsOf»
+            (.node n%"IsAnInheritedProperty" «IsAnInheritedProperty» .leaf .leaf)
+            (.node n%"MayAnImportStandBehind" «MayAnImportStandBehind» .leaf .leaf)))
+        (.node n%"DeclareTheLayersOfARule" «DeclareTheLayersOfARule»
+          (.node n%"ThePropertyWithTheName" «ThePropertyWithTheName»
+            (.node n%"TheLayerNameOfAnImport" «TheLayerNameOfAnImport» .leaf .leaf)
+            (.node n%"TheValueOfADeclaration" «TheValueOfADeclaration» .leaf .leaf))
+          (.node n%"WithoutWhitespaceAround" «WithoutWhitespaceAround»
+            (.node n%"TheNamesOfAllProperties" «TheNamesOfAllProperties» .leaf .leaf)
+            (.node n%"TheLayerNameOfABlockRule" «TheLayerNameOfABlockRule» .leaf .leaf))))
+      (.node n%"TheDeclarationsOfAnExpansion" «TheDeclarationsOfAnExpansion»
+        (.node n%"TheOutputWithoutTheLayerOf" «TheOutputWithoutTheLayerOf»
+          (.node n%"DoTheImportConditionsMatch" «DoTheImportConditionsMatch»
+            (.node n%"DeclareTheLayersOfAnImport" «DeclareTheLayersOfAnImport»
+              (.node n%"TheLonghandDeclarationsOf" «TheLonghandDeclarationsOf» .leaf .leaf) .leaf)
+            (.node n%"TheDeclarationsThatApplyTo" «TheDeclarationsThatApplyTo» .leaf .leaf))
+          (.node n%"TheSpecifiedValueOfAKeyword" «TheSpecifiedValueOfAKeyword»
+            (.node n%"TheOutputWithoutTheOriginOf" «TheOutputWithoutTheOriginOf» .leaf .leaf)
+            (.node n%"IsALinkedResourceAStyleSheet" «IsALinkedResourceAStyleSheet» .leaf .leaf)))
+        (.node n%"TheLayerNamesOfAStatementRule" «TheLayerNamesOfAStatementRule»
+          (.node n%"CollectThePresentationalHints" «CollectThePresentationalHints»
+            (.node n%"TheSpecifiedValueOfTheOutput" «TheSpecifiedValueOfTheOutput» .leaf .leaf)
+            (.node n%"TheImportConditionsAndLayerIn" «TheImportConditionsAndLayerIn» .leaf .leaf))
+          (.node n%"TheSpecifiedValueWithoutVariables" «TheSpecifiedValueWithoutVariables»
+            (.node n%"TheComputedValueOfASpecifiedValue" «TheComputedValueOfASpecifiedValue» .leaf
+              .leaf)
             (.node n%"IsTheSupportsConditionOfAnImportTrue" «IsTheSupportsConditionOfAnImportTrue»
               .leaf .leaf)))))
 
@@ -250,7 +253,15 @@ def members : NameMap (List Member) :=
       { name := n%"specificity", type := .listOf (.record n%"integers") },
       { name := n%"hops", type := .any, default := some .null },
       { name := n%"order", type := .kind .integer },
-      { name := n%"style sheet", type := .any, default := some .null }] .leaf .leaf
+      { name := n%"style sheet", type := .any, default := some .null }]
+    (.node n%"Element"
+      [
+        { name := n%"known computed values",
+          type := .either [.null, .record n%"ordered map"],
+          default := some .null },
+        { name := n%"computed style",
+          type := .either [.null, .record n%"ordered map"],
+          default := some .null }] .leaf .leaf) .leaf
 
 /-- The abstract methods of the Records of a schema. -/
 def abstractMethods : NameMap (List Name) :=

@@ -1,0 +1,8 @@
+# A cycle through a fallback that nobody uses
+
+- **Standard**: CSS Custom Properties for Cascading Variables Module Level 1, Candidate Recommendation Snapshot of Jun 16 2022, §2.3 (`cycles`).
+- **Places**: “If the value of a custom property _prop_ contains a `var()` function referring to the property _var_ (including in the fallback argument of `var()`), add an edge between _prop_ and the _var_.”, and “If there is a cycle in the dependency graph, all the custom properties in the cycle are invalid at computed-value time.”
+- **Not what anybody does**: in `--a: var(--c, var(--b)); --b: var(--a); --c: 1` the three browsers give `1` for all three, for the fallback of `--a` isn't used. WPT has it as its case “Cycle in unused fallback” (`css/css-variables/variable-cycles.html`), with a link to the issue of the working group that decided so. CSS Values 5 substitutes a function before it looks at its fallback, and has no graph any more.
+- **Here**: a fallback counts when what stands in front of it gives nothing: because nobody declares the property, or because it is invalid itself (`TheFallbackToLookAt` in `spec-data/css-variables-1/20220616/variables.notation`). All custom properties of an element are computed together, each when what it refers to is known; those that are left over when nothing goes on refer to each other in a circle, and those in it are invalid.
+- **Profiles**: all. Of 1,000 sets of six properties that refer to each other by chance, Firefox gives the same in all, and WebKit but for 14; Chromium takes more properties for valid in 105 ([docs/disagreements.md](../disagreements.md)).
+- **Reported upstream**: no; the working group knows of it.

@@ -39,6 +39,7 @@ run speculation
 run strokes
 run text
 run timing
+run variables
 
 fail: “SVGFEDropShadowElement.setStdDeviation” shows 3 and not null at 0 (chromium), 3 and not 3, at 0 (firefox), 3 and not null at 0 (webkit)
   filters/110

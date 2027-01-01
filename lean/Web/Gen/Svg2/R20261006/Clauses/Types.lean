@@ -4270,18 +4270,6 @@ def «get SVGURIReference.href» : Alg :=
                   .lit (.string u%"href")])] [],
         .return_ 0x03 (.var n%"object")] }
 
-def «TheComputedValueOf» : Alg :=
-  { id := n%"TheComputedValueOf",
-    clause := n%"TermProperty",
-    params := [{ name := n%"element" }, { name := n%"name" }],
-    quantities := true,
-    body := .steps
-      [
-        .let_ 0x01 n%"style" (.call n%"TheComputedStyleOf" [.var n%"element"]),
-        .if_ 0x02 (.is (.call n%"MapHas" [.var n%"style", .var n%"name"]) (.lit (.bool true)))
-          [.return_ 0x0200 (.call n%"ItemAt" [.var n%"style", .var n%"name"])] [],
-        .return_ 0x03 (.prim .tableValue [.lit (.enum n%"svg2-properties:2:4"), .var n%"name"])] }
-
 set_option exponentiation.threshold 16777216 in
 def «IsAPresentationAttribute» : Alg :=
   { id := n%"IsAPresentationAttribute",

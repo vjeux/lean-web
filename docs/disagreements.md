@@ -1377,6 +1377,20 @@ What the browsers do otherwise than the Working Drafts of Jan 22 2026 and the Re
 | – | Declarations right in a rule in an `@scope` rule, such as `@media` or `@layer`, are for the root of the scope (CSS Nesting 1, §3.3; a media rule in a scope, with a declaration) | dropped | as the text says | as the text says | `chromium` |
 | – | A style rule in an `@scope` rule is a nested one, so `@scope (& > .a)` in it goes by its selector (CSS Cascade 6, §2.5.5; a nested rule in an inner scope) | nothing matches | as the text says | as the text says | `chromium` |
 
+## CSS Variables 1
+
+What the browsers do otherwise than the Candidate Recommendation Snapshot of Jun 16 2022. Chromium 159.0.8154.112, Firefox 162.0.2 and WebKit 2413 ran `tests/operations/variables.js` on Jan 1 2027: 276 cases, of which 200 are six properties that refer to each other by chance. They agree on 241. The steps give in each case what one of them gives, and they do what the text says, but for the cycles ([DIFFERENCES.md](../DIFFERENCES.md)).
+
+| Case | What the text says | Chromium | Firefox | WebKit | Not yet here |
+|---|---|---|---|---|---|
+| – | A declaration whose `var()` doesn't match the grammar, such as `var(x)`, is invalid when it is parsed (§2.1, §3; a wrong var, a wrong var in another property, “var(x)” as a fallback) | as the text says | invalid at computed-value time, as if the property didn't exist | as in Firefox | `firefox`, `webkit` |
+| – | Comments, spaces and the letters of strings and URLs stay as they were written (§4; with spaces, a comment, strings as they are written, letters as they are written, a url with a var) | as the text says | as the text says | a comment becomes `/**/` or a space, a string has `"` around it and no escapes, and `url(` is in small letters | `webkit` |
+| – | What isn't closed at the end of a style sheet stays as it was written (§4; an unclosed one, an unclosed string) | as the text says | closes brackets and strings | closes strings | `firefox`, `webkit` |
+| – | The spaces around a fallback don't belong to it, for the grammar has none there (§3; whitespace in var) | as the text says | keeps those at its end | as the text says | `firefox` |
+| – | Between two tokens that would be read as one there is a comment, and nowhere else (§4; a comment) | as the text says | also at the end of a value with a comment at its end | as the text says | `firefox` |
+| – | A fallback in braces stays in them (§3; “{a}” as a fallback) | as the text says | the braces go | the braces go, and a space stays where they were | `firefox`, `webkit` |
+| – | Which properties are in a cycle doesn't depend on which one is asked for first (§2.3; the 22 cases that differ whose names are six declarations) | 21 of 200 have a value more than in Firefox, by the order in which they are computed | as the text says | 4 of 200 have one more | `chromium`, `webkit` |
+
 ## CSS Color 4
 
 What the browsers do otherwise than the Candidate Recommendation Draft of Dec 17 2026. The same three ran `tests/profiles/svg/colors` and `colors-2` on Dec 31 2026.

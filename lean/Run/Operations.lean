@@ -185,6 +185,19 @@ def ownSteps : List Alg := [
     .let_ 3 n%"won" (.call n%"TheCascadedValueIn" [.call n%"TheOutputOfTheCascade" [.call n%"TheDeclaredValuesFor" [var n%"element", var n%"name"]]]),
     .if_ 4 (.is (var n%"won") (.lit (.enum n%"none"))) [.return_ 0x0400 (str u%"")] [],
     .return_ 5 (.call n%"SerializeACSSValue" [at_ n%"won" n%"value"])],
+  /- `computedValue(element, css, owner, name)`: the text of the computed value of a property by CSS Cascade 5 and CSS Variables 1, when this is the only style sheet. -/
+  Host.Test.function n%"Operations.computedValue" [n%"element", n%"css", n%"owner", n%"name"] [
+    .let_ 1 n%"document" (at_ n%"element" n%"node document"),
+    .if_ 2 (.is (at_ n%"document" n%"style sheet of a case") null) [.set 0x0200 (at_ n%"document" n%"style sheet of a case") (.record n%"cascading style sheet" [n%"rules", n%"origin", n%"context", n%"root", n%"layer", n%"style sheet"]
+      [.field (.call n%"ParseAStylesheet" [var n%"css"]) n%"rules", .lit (.enum n%"author"), .lit (.math 0 1), var n%"document", .list [], var n%"owner"])] [],
+    .if_ 3 (.is (.call n%"StartsWith" [var n%"name", str u%"--"]) yes) [.return_ 0x0300 (.call n%"SerializeACustomValue" [.call n%"TheComputedValueOf" [var n%"element", var n%"name"]])] [],
+    .return_ 4 (.call n%"SerializeACSSValue" [.call n%"TheComputedValueOf" [var n%"element", var n%"name"]])],
+  /- The computed value of a property where a page has set what an element has: that value, or the initial one of SVG 2's table. -/
+  step n%"TheComputedValueOf" [n%"element", n%"name"] [
+    .if_ 1 (.is (at_ n%"element" n%"node document") null) [] [.if_ 0x0100 (.is (.field (at_ n%"element" n%"node document") n%"style sheet of a case") null) [] [.return_ 0x010000 (.call n%"OfTheText.TheComputedValueOf" [var n%"element", var n%"name"])]],
+    .let_ 2 n%"style" (.call n%"TheComputedStyleOf" [var n%"element"]),
+    .if_ 3 (.is (.call n%"MapHas" [var n%"style", var n%"name"]) yes) [.return_ 0x0300 (.call n%"ItemAt" [var n%"style", var n%"name"])] [],
+    .return_ 4 (.prim .tableValue [.lit (.enum n%"svg2-properties:2:4"), var n%"name"])],
   step n%"TheStyleSheetsThatApplyAround" [n%"element"] [.return_ 1 (.list [.field (at_ n%"element" n%"node document") n%"style sheet of a case"])],
   step n%"TheOwnerNodeOf" [n%"sheet"] [.return_ 1 (var n%"sheet")],
   step n%"TheDeclaredValuesOfAnimationsOf" [n%"element"] [.return_ 1 (.list [])],
@@ -555,6 +568,9 @@ def give (v : Value M) (σ : M.Store) (s : State) : Option Answer := some (.valu
 def goOnAs (alg : AlgId) (args : List (Value M)) (σ : M.Store) (s : State) : Option Answer := some (.call alg args σ s)
 def halt (why : Stop) : Option Answer := some (.stop why)
 
+/-- Whether the document of an element has the one style sheet of a case, for which CSS Cascade 5 has the steps. -/
+def hasASheet (σ : M.Store) (element : Value M) : Bool := match field σ n%"style sheet of a case" (field σ n%"node document" element) with | .record _ => true | _ => false
+
 /-- What an operation gives for its arguments, or nothing when the host has none of that name. -/
 def own (alg : AlgId) (args : List (Value M)) (σ : M.Store) (s : State) : Option Answer :=
   let value (v : Value M) : Option Answer := give v σ s
@@ -643,12 +659,15 @@ def own (alg : AlgId) (args : List (Value M)) (σ : M.Store) (s : State) : Optio
   /- “no-vary params is an empty list, vary params is *wildcard*, and vary on key order is true” (the draft of No-Vary-Search, §4), until that text has its own steps. -/
   | n%"TheDefaultURLSearchVariance", [] => made (make (.r "URL search variance" [("no-vary params", .l []), ("vary params", .e "wildcard"), ("vary on key order", .b true)]) σ)
   /- A style that was computed is that of a moment: what it was computed with is kept beside it, the time of the element's document and which of its animations are active. -/
-  | n%"TheComputedStyleOf", [.obj element] => match M.field σ element n%"computed style" with
+  | n%"TheInheritedValueOf", [element, name] => if hasASheet σ element then goOnAs n%"OfTheText.TheInheritedValueOf" [element, name] σ s else match field σ n%"parent" element with
+    | .obj p => goOnAs n%"TheComputedValueOf" [.obj p, name] σ s
+    | _ => value .null
+  | n%"TheComputedStyleOf", [.obj element] => if hasASheet σ (.obj element) then goOnAs n%"OfTheText.TheComputedStyleOf" [.obj element] σ s else match M.field σ element n%"computed style" with
     | .record r => value (.record r)
     | _ => match s.styles[element]? with
       | some (style, moment) => if moment == momentOf σ (.obj element) then value style else goOnAs n%"Operations.Compute" [.obj element] σ s
       | none => goOnAs n%"Operations.Compute" [.obj element] σ s
-  | n%"TheDeclarationThatWinsFor", [element, name] =>
+  | n%"TheDeclarationThatWinsFor", [element, name] => if hasASheet σ element then goOnAs n%"OfTheText.TheDeclarationThatWinsFor" [element, name] σ s else
     let own := (qualified? σ element "style").map fun one => declarationsOf (stringOf (field σ n%"value" one))
     match ((own.getD []).find? (·.1 == stringOf name)).map (·.2) <|> (qualified? σ element (stringOf name)).map fun one => stringOf (field σ n%"value" one) with
     | none => value (.enum n%"none")
@@ -666,6 +685,7 @@ def own (alg : AlgId) (args : List (Value M)) (σ : M.Store) (s : State) : Optio
       | some q => value (.str (M.strLit (.ofString (decimal q))))
       | none => match v with
         | .enum e => value (.str (M.strLit (.ofString e.toString)))
+        | .str _ => value v
         | .list _ => value (.str (M.strLit (.ofString (", ".intercalate ((elems σ v).map fun one => match ratOf one with | some q => decimal q | none => decimal ((ratOf (field σ n%"value" one)).getD 0) ++ stringOf (field σ n%"unit" one))))))
         | _ => halt (.unsupported alg)
   | n%"TheDefaultSizingAlgorithm", [specified, natural, default] => let (w, h) := defaultSize σ specified natural default; made (make (.l [.n w, .n h]) σ)
@@ -675,9 +695,6 @@ def own (alg : AlgId) (args : List (Value M)) (σ : M.Store) (s : State) : Optio
   | n%"ContentDocument", [_] => value .null
   | n%"EstablishesAStackingContextInCSS", [_] => value (.bool false)
   | n%"TheUsedColorSchemeOf", [_] => value (.str (M.strLit u%"light"))
-  | n%"TheInheritedValueOf", [element, name] => match field σ n%"parent" element with
-    | .obj p => goOnAs n%"TheComputedValueOf" [.obj p, name] σ s
-    | _ => value .null
   | n%"IsAScrollContainer", [_] => value (.bool false)
   | n%"TheRectangleOfABox", [_, _] | n%"TheInkOverflowAreaOf", [_] => made (make (.r "Record" [("x", .n 0), ("y", .n 0), ("width", .n 8), ("height", .n 8)]) σ)
   | n%"TheFontWithExplicitValues", [font, _, _] => value font
@@ -714,10 +731,16 @@ def host (S : Web.Bindings.Source) (agent : Ref) : HostOps M where
 /-- The global functions of a case. -/
 def defineGlobalProperties : Alg := operation n%"HostDefineGlobalProperties" [n%"global"] (
   ([(Host.Test.print, u%"print")] ++ [(n%"Operations.svg", u%"svg"), (n%"Operations.picture", u%"picture"), (n%"Operations.ask", u%"ask"), (n%"Operations.shown", u%"shown"), (n%"Operations.color", u%"color"),
-      (n%"Operations.hit", u%"hit"), (n%"Operations.focusable", u%"focusable"), (n%"Operations.activate", u%"activate"), (n%"Operations.style", u%"style"), (n%"Operations.cascadedValue", u%"cascadedValue"), (n%"Operations.wait", u%"wait"),
+      (n%"Operations.hit", u%"hit"), (n%"Operations.focusable", u%"focusable"), (n%"Operations.activate", u%"activate"), (n%"Operations.style", u%"style"), (n%"Operations.cascadedValue", u%"cascadedValue"), (n%"Operations.computedValue", u%"computedValue"), (n%"Operations.wait", u%"wait"),
       (n%"Operations.mixed", u%"mixed"), (n%"Operations.languageOf", u%"languageOf"), (n%"Operations.directionOf", u%"directionOf")].filterMap fun (id, name) =>
       (ownSteps.find? (·.id == id)).map (·, name)).zipIdx.map (fun ((alg, name), i) => Host.Test.defineGlobal (i + 1) name (Host.Test.newFunction alg name)) ++
   [.perform 98 (.call n%"Idl.GiveADocument" [var n%"global"]), .return_ 99 unused])
+
+/-- The name under which the texts' own steps are kept where the stand-ins have theirs. -/
+def ofTheText (name : Name) : Name := Name.ofString s!"OfTheText.{name.toString}"
+
+/-- The same steps under another name. -/
+def renamed (a : Alg) (name : Name) : Alg := { a with id := name }
 
 structure Ready where
   program : Machine.Program
@@ -728,8 +751,9 @@ def ready : Except String Ready := do
   let reals := Web.RealsRun.ofTheHost
   /- CSS Syntax 3 and CSS Values 4 have the steps of “parse something according to a CSS grammar”. They give a keyword as an enum, where many of SVG 2's steps take a String for one of an attribute. Until
   these take an enum too, the stand-in has the place of the whole. CSS Cascade 5 has the steps of the three others: they need CSSOM, which says what style sheets there are, and every property's own text. `cascadedValue` runs them with one style sheet. -/
-  let notYet : List Name := [n%"ParseSomethingAccordingToACSSGrammar", n%"TheComputedStyleOf", n%"TheDeclarationThatWinsFor", n%"TheInheritedValueOf"]
-  let texts := Run.Interfaces.webs.map fun p => { p with algs := .ofEntries (p.algs.toList.filter fun (id, _) => !notYet.contains id) }
+  let notYet : List Name := [n%"ParseSomethingAccordingToACSSGrammar", n%"TheComputedStyleOf", n%"TheDeclarationThatWinsFor", n%"TheInheritedValueOf", n%"TheComputedValueOf"]
+  /- The texts' own steps of these names are there as `OfTheText.…`, and the stand-ins go on with them for an element whose document has a style sheet of a case. -/
+  let texts := Run.Interfaces.webs.map fun p => { p with algs := .ofEntries (p.algs.toList.map fun (name, a) => if notYet.contains name then (ofTheText name, renamed a (ofTheText name)) else (name, a)) }
   let isTheTexts (id : Name) : Bool := texts.any (·.algs.contains id)
   let stand := (ownSteps ++ ownAtoms).filter fun a => !isTheTexts a.id
   let shell := { Run.Interfaces.shell with

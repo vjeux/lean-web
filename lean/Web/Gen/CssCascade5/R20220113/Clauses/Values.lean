@@ -121,8 +121,7 @@ def «TheInheritedValueOf» : Alg :=
               .is (.var n%"parent") (.lit .null),
               .is (.call n%"IsAnElement" [.var n%"parent"]) (.lit (.bool false))])
           [.return_ 0x0200 (.call n%"TheInitialValueFor" [.var n%"name", .var n%"element"])] [],
-        .return_ 0x03
-          (.call n%"ItemAt" [.call n%"TheComputedStyleOf" [.var n%"parent"], .var n%"name"])] }
+        .return_ 0x03 (.call n%"TheComputedValueOf" [.var n%"parent", .var n%"name"])] }
 
 def «IsAnInheritedProperty» : Alg :=
   { id := n%"IsAnInheritedProperty",
@@ -158,8 +157,10 @@ def «TheInitialValueFor» : Alg :=
           [.return_ 0x0300 (.call n%"TheInitialValueInProse" [.var n%"property", .var n%"element"])]
           [],
         .return_ 0x04
-          (.call n%"ParseSomethingAccordingToACSSGrammar"
-            [.var n%"text", .call n%"TheGrammarOfTheValueOf" [.var n%"property"]])] }
+          (.call n%"MatchAgainstTheGrammar"
+            [
+              .call n%"ParseAListOfComponentValues" [.var n%"text"],
+              .call n%"TheGrammarOfTheValueOf" [.var n%"property"]])] }
 
 def «IsDefinedInProse» : Alg :=
   { id := n%"IsDefinedInProse",
@@ -199,56 +200,82 @@ def «TheComputedStyleOf» : Alg :=
     quantities := true,
     body := .steps
       [
-        .if_ 0x01
-          (.and
-            [
-              .hasField (.var n%"element") n%"computed style",
-              .not (.is (.field (.var n%"element") n%"computed style") (.lit .null))])
+        .if_ 0x01 (.not (.is (.field (.var n%"element") n%"computed style") (.lit .null)))
           [.return_ 0x0100 (.field (.var n%"element") n%"computed style")] [],
-        .let_ 0x02 n%"style" (.record n%"ordered map" [n%"entries"] [.list []]),
-        .set 0x03 (.field (.var n%"element") n%"computed style") (.var n%"style"),
-        .note 0x04,
-        .perform 0x05
-          (.call n%"PutTheComputedValue"
-            [.var n%"style", .var n%"element", .lit (.string u%"font-size")]),
-        .perform 0x06
-          (.call n%"PutTheComputedValue"
-            [.var n%"style", .var n%"element", .lit (.string u%"color")]),
-        .forEach 0x07 n%"name" (.call n%"TheNamesOfAllProperties" [])
+        .forEach 0x02 n%"name" (.call n%"TheNamesOfAllProperties" [])
           [
-            .if_ 0x0701
-              (.and
-                [
-                  .is (.call n%"MapHas" [.var n%"style", .var n%"name"]) (.lit (.bool false)),
-                  .is (.call n%"IsAShorthand" [.var n%"name"]) (.lit (.bool false))])
-              [
-                .perform 0x070100
-                  (.call n%"PutTheComputedValue" [.var n%"style", .var n%"element", .var n%"name"])]
+            .if_ 0x0201 (.is (.call n%"IsAShorthand" [.var n%"name"]) (.lit (.bool false)))
+              [.perform 0x020100 (.call n%"TheComputedValueOf" [.var n%"element", .var n%"name"])]
               []],
-        .forEach 0x08 n%"name" (.call n%"TheCustomPropertiesDeclaredFor" [.var n%"element"])
-          [
-            .perform 0x0800
-              (.call n%"PutTheComputedValue" [.var n%"style", .var n%"element", .var n%"name"])],
-        .return_ 0x09 (.var n%"style")] }
+        .forEach 0x03 n%"name" (.call n%"TheCustomPropertiesDeclaredFor" [.var n%"element"])
+          [.perform 0x0300 (.call n%"TheComputedValueOf" [.var n%"element", .var n%"name"])],
+        .set 0x04 (.field (.var n%"element") n%"computed style")
+          (.field (.var n%"element") n%"known computed values"),
+        .return_ 0x05 (.field (.var n%"element") n%"computed style")] }
 
-def «PutTheComputedValue» : Alg :=
-  { id := n%"PutTheComputedValue",
+def «TheComputedValueOf» : Alg :=
+  { id := n%"TheComputedValueOf",
     clause := n%"computed-value",
-    params := [{ name := n%"style" }, { name := n%"element" }, { name := n%"property" }],
+    params := [{ name := n%"element" }, { name := n%"property" }],
     quantities := true,
     body := .steps
       [
-        .perform 0x01
-          (.call n%"SetItemAt"
-            [
-              .var n%"style",
-              .var n%"property",
-              .call n%"TheComputedValueOfASpecifiedValue"
+        .if_ 0x01 (.is (.field (.var n%"element") n%"known computed values") (.lit .null))
+          [
+            .set 0x0100 (.field (.var n%"element") n%"known computed values")
+              (.record n%"ordered map" [n%"entries"] [.list []])] [],
+        .let_ 0x02 n%"known" (.field (.var n%"element") n%"known computed values"),
+        .if_ 0x03 (.is (.call n%"MapHas" [.var n%"known", .var n%"property"]) (.lit (.bool true)))
+          [.return_ 0x0300 (.call n%"MapGet" [.var n%"known", .var n%"property"])] [],
+        .if_ 0x04
+          (.is (.call n%"StartsWith" [.var n%"property", .lit (.string u%"--")]) (.lit (.bool true)))
+          [
+            .let_ 0x0400 n%"value"
+              (.call n%"TheComputedValueOfACustomProperty" [.var n%"element", .var n%"property"])]
+          [
+            .let_ 0x0500 n%"value"
+              (.call n%"TheComputedValueOfASpecifiedValue"
                 [
-                  .call n%"TheSpecifiedValueFor" [.var n%"element", .var n%"property"],
+                  .call n%"TheSpecifiedValueWithoutVariables" [.var n%"element", .var n%"property"],
                   .var n%"element",
-                  .var n%"property"]]),
-        .return_ 0x02 (.lit (.enum n%"unused"))] }
+                  .var n%"property"])],
+        .perform 0x06 (.call n%"SetItemAt" [.var n%"known", .var n%"property", .var n%"value"]),
+        .return_ 0x07 (.var n%"value")] }
+
+def «TheSpecifiedValueWithoutVariables» : Alg :=
+  { id := n%"TheSpecifiedValueWithoutVariables",
+    clause := n%"computed-value",
+    params := [{ name := n%"element" }, { name := n%"property" }],
+    quantities := true,
+    body := .steps
+      [
+        .let_ 0x01 n%"value" (.call n%"TheSpecifiedValueFor" [.var n%"element", .var n%"property"]),
+        .if_ 0x02 (.not (.isA (.var n%"value") (.record n%"unsubstituted value")))
+          [.return_ 0x0200 (.var n%"value")] [],
+        .return_ 0x03
+          (.call n%"TheSpecifiedValueOfAKeyword"
+            [
+              .call n%"TheValueAfterSubstitution"
+                [.var n%"value", .var n%"element", .var n%"property"],
+              .var n%"element",
+              .var n%"property"])] }
+
+def «TheSpecifiedValueOfAKeyword» : Alg :=
+  { id := n%"TheSpecifiedValueOfAKeyword",
+    clause := n%"computed-value",
+    params := [{ name := n%"value" }, { name := n%"element" }, { name := n%"property" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01 (.is (.var n%"value") (.lit (.enum n%"initial")))
+          [.return_ 0x0100 (.call n%"TheInitialValueFor" [.var n%"property", .var n%"element"])] [],
+        .if_ 0x02 (.is (.var n%"value") (.lit (.enum n%"inherit")))
+          [.return_ 0x0200 (.call n%"TheInheritedValueOf" [.var n%"element", .var n%"property"])] [],
+        .if_ 0x03
+          (.isOneOf (.var n%"value")
+            [.lit (.enum n%"unset"), .lit (.enum n%"revert"), .lit (.enum n%"revert-layer")])
+          [.return_ 0x0300 (.call n%"TheDefaultValueFor" [.var n%"element", .var n%"property"])] [],
+        .return_ 0x04 (.var n%"value")] }
 
 def «TheComputedValueOfASpecifiedValue» : Alg :=
   { id := n%"TheComputedValueOfASpecifiedValue",

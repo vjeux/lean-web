@@ -39,7 +39,7 @@ prose inherited-value: The inherited value of a property on an element is the co
   operation TheInheritedValueOf(element, name)
     let parent = TheElementToInheritFrom(element)
     if parent is null or IsAnElement(parent) is false then return TheInitialValueFor(name, element)
-    return TheComputedStyleOf(parent)[name]
+    return TheComputedValueOf(parent, name)
 
 prose inherited-property: Some properties are inherited properties, as defined in their property definition table. This means that, unless the cascade results in a value, the value will be determined by inheritance.
 
@@ -54,7 +54,7 @@ prose initial-value: Each property has an initial value, defined in the property
     if StartsWith(property, "--") is true then return ~guaranteed-invalid value~
     let text = #tableValue(~css-properties~, "Name", property, "Initial")
     if IsDefinedInProse(text) is true then return TheInitialValueInProse(property, element)
-    return ParseSomethingAccordingToACSSGrammar(text, TheGrammarOfTheValueOf(property))
+    return MatchAgainstTheGrammar(ParseAListOfComponentValues(text), TheGrammarOfTheValueOf(property))
 
 helper initial-value: an initial value that the table doesn't have as a value, such as “depends on user agent”
 
@@ -67,22 +67,44 @@ helper initial-value: an initial value that the table doesn't have as a value, s
 prose computed-value: The computed value is the result of resolving the specified value as defined in the “Computed Value” line of the property definition table, generally absolutizing it in preparation for inheritance.
 
   operation TheComputedStyleOf(element)
-    if element has field [[computed style]] and element.[[computed style]] is not null then return element.[[computed style]]
-    let style = ordered map { [[entries]]: « » }
-    set element.[[computed style]] = style
-    note "`font-size` and `color` come first, for other values are computed by them."
-    perform PutTheComputedValue(style, element, "font-size")
-    perform PutTheComputedValue(style, element, "color")
+    if element.[[computed style]] is not null then return element.[[computed style]]
     for each name in TheNamesOfAllProperties()
-      if MapHas(style, name) is false and IsAShorthand(name) is false then perform PutTheComputedValue(style, element, name)
-    for each name in TheCustomPropertiesDeclaredFor(element) do perform PutTheComputedValue(style, element, name)
-    return style
+      if IsAShorthand(name) is false then perform TheComputedValueOf(element, name)
+    for each name in TheCustomPropertiesDeclaredFor(element) do perform TheComputedValueOf(element, name)
+    set element.[[computed style]] = element.[[known computed values]]
+    return element.[[computed style]]
 
-helper computed-value: the computed value of one property into the computed style
+helper computed-value: the computed value of one property, which an element keeps once it is known. Others are computed by it, such as those of a length in `em` by that of `font-size`
 
-  operation PutTheComputedValue(style, element, property)
-    set style[property] = TheComputedValueOfASpecifiedValue(TheSpecifiedValueFor(element, property), element, property)
-    return ~unused~
+  operation TheComputedValueOf(element, property)
+    if element.[[known computed values]] is null then set element.[[known computed values]] = ordered map { [[entries]]: « » }
+    let known = element.[[known computed values]]
+    if MapHas(known, property) is true then return MapGet(known, property)
+    if StartsWith(property, "--") is true then let value = TheComputedValueOfACustomProperty(element, property)
+    else let value = TheComputedValueOfASpecifiedValue(TheSpecifiedValueWithoutVariables(element, property), element, property)
+    set known[property] = value
+    return value
+
+helper computed-value: what an element keeps of its computed values: those that were asked for, and all of them once somebody has asked for them all
+
+  fields Element
+    [[known computed values]]: (null | ordered map) default null
+    [[computed style]]: (null | ordered map) default null
+
+helper computed-value: the specified value with each `var()` in it replaced (CSS Variables 1, 3)
+
+  operation TheSpecifiedValueWithoutVariables(element, property)
+    let value = TheSpecifiedValueFor(element, property)
+    if value is not an unsubstituted value then return value
+    return TheSpecifiedValueOfAKeyword(TheValueAfterSubstitution(value, element, property), element, property)
+
+helper computed-value: what a CSS-wide keyword stands for that came by substitution; the keywords that take a declaration away find none below it
+
+  operation TheSpecifiedValueOfAKeyword(value, element, property)
+    if value is ~initial~ then return TheInitialValueFor(property, element)
+    if value is ~inherit~ then return TheInheritedValueOf(element, property)
+    if value is one of (~unset~, ~revert~, ~revert-layer~) then return TheDefaultValueFor(element, property)
+    return value
 
 helper computed-value: what all properties have in common: a URL is absolute, a length has pixels, a color is computed, and a math function is as simple as it can be. A property with more in its line says it in its own text
 

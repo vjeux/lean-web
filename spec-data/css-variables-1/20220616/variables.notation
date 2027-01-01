@@ -1,0 +1,297 @@
+# Custom properties and `var()` (CSS Variables 1). The value of a custom property is a Record `custom value` { [[values]], [[text]] }: its component values, and the text that it was written with; or ~guaranteed-invalid value~.
+#
+# A declared value with `var()` in it is a Record `unsubstituted value` { [[values]], [[shorthand]] }, whose [[shorthand]] is null, or the shorthand that the declaration had: that is the pending-substitution value of its longhands.
+
+prose syntax: The allowed syntax for custom properties is extremely permissive. The <declaration-value> production matches any sequence of one or more tokens, so long as the sequence does not contain <bad-string-token>, <bad-url-token>, unmatched <)-token>, <]-token>, or <}-token>, or top-level <semicolon-token> tokens or <delim-token> tokens with a value of *"!"*.
+
+  operation TheValueOfACustomPropertyDeclaration(declaration)
+    if IsCustomPropertyNameString(declaration.[[name]]) is false then return ~failure~
+    let values = declaration.[[value]]
+    if not #isEmpty(values) and MatchesDeclarationValue(values) is false then return ~failure~
+    if HasAnInvalidVariable(values) is true then return ~failure~
+    let word = TheCSSWideKeywordIn(values)
+    if word is not null then return word
+    return custom value { [[values]]: values, [[text]]: declaration.[[original text]] }
+
+prose syntax: In addition, if the value of a custom property contains a var() reference, the var() reference must be valid according to the specified var() grammar. If not, the custom property is invalid and must be ignored.
+
+  operation HasAnInvalidVariable(values)
+    for each one in values
+      if one.[[type]] is one of ("CSS function", "simple block") then
+        if IsAVariable(one) is true and AVariableReferenceIn(one) is ~failure~ then return true
+        if HasAnInvalidVariable(one.[[value]]) is true then return true
+    return false
+
+helper funcdef-var: whether a component value is a function `var()`
+
+  operation IsAVariable(value)
+    if value.[[type]] is "CSS function" and IsAnASCIICaseInsensitiveMatch(value.[[name]], "var") is true then return true else return false
+
+prose using-variables: In an exception to the usual comma elision rules, which require commas to be omitted when they're not separating values, a bare comma, with nothing following it, must be treated as valid in var(), indicating an empty fallback value.
+
+  operation AVariableReferenceIn(function)
+    let values = WithoutWhitespaceAtTheEnds(function.[[value]])
+    if #isEmpty(values) or values[0].[[type]] is not "ident-token" or IsCustomPropertyNameString(values[0].[[value]]) is false then return ~failure~
+    let name = values[0].[[value]]
+    #removeFirst(values)
+    while not #isEmpty(values) and values[0].[[type]] is "whitespace-token" do #removeFirst(values)
+    if #isEmpty(values) then return variable reference { [[name]]: name, [[fallback]]: ~none~ }
+    if values[0].[[type]] is not "comma-token" then return ~failure~
+    #removeFirst(values)
+    if not #isEmpty(values) and MatchesDeclarationValue(values) is false then return ~failure~
+    return variable reference { [[name]]: name, [[fallback]]: WithoutWhitespaceAtTheEnds(values) }
+
+helper using-variables: whether `var()` is anywhere in some component values
+
+  operation ContainsAVariable(values)
+    for each one in values
+      if one.[[type]] is one of ("CSS function", "simple block") then
+        if IsAVariable(one) is true or ContainsAVariable(one.[[value]]) is true then return true
+    return false
+
+prose using-variables: If a property contains one or more var() functions, and those functions are syntactically valid, the entire property's grammar must be assumed to be valid at parse time. It is only syntax-checked at computed-value time, after var() functions have been substituted.
+
+  operation TheValueWithVariables(values)
+    if HasAnInvalidVariable(values) is true or MatchesAnyValue(values) is false then return ~failure~
+    return unsubstituted value { [[values]]: values, [[shorthand]]: null }
+
+# Substitution (3, 3.1).
+
+helper substitute-a-var: “replace the var() function by …”: component values with each `var()` replaced, or ~guaranteed-invalid value~ where one can't be
+
+  operation SubstituteTheVariablesIn(values, known, property)
+    let out = « »
+    for each one in values
+      if IsAVariable(one) is true then
+        let given = SubstituteAVar(AVariableReferenceIn(one), known, property)
+        if given is ~guaranteed-invalid value~ then return given
+        for each part in given do #append(part, out)
+      else if one.[[type]] is one of ("CSS function", "simple block") then
+        let inside = SubstituteTheVariablesIn(one.[[value]], known, property)
+        if inside is ~guaranteed-invalid value~ then return inside
+        let whole = #copy(one)
+        set whole.[[value]] = inside
+        #append(whole, out)
+      else #append(one, out)
+    if #listLength(out) > TheLongestValueOfAVariable() then return ~guaranteed-invalid value~
+    return out
+
+clause substitute-a-var: To substitute a var() in a property's value:
+
+  operation SubstituteAVar(reference, known, property)
+    let value = TheValueForAVar(reference.[[name]], known, property)
+    if value is not ~guaranteed-invalid value~ then return value.[[values]]
+    else if reference.[[fallback]] is not ~none~ then return SubstituteTheVariablesIn(reference.[[fallback]], known, property)
+    else return ~guaranteed-invalid value~
+
+open long-variables: To avoid this sort of attack, UAs must impose a UA-defined limit on the allowed length of the token stream that a var() function expands into. If a var() would expand into a longer token stream than this limit, it instead makes the property it's expanding into invalid at computed-value time.
+  chosen: 2097152 component values, near the 2 MB of text at which Chromium stops
+
+  operation TheLongestValueOfAVariable()
+    return 2097152
+
+# The custom properties of an element (2.2, 2.3). They are computed all at once, for one of them can refer to each other one: a Record `custom properties` { [[values]], [[animation-tainted]] }, whose [[values]] is an ordered map from a name to a custom value, to ~guaranteed-invalid value~, or to ~not known yet~ as long as it is being computed.
+
+helper custom-property: the value of a custom property for a `var()` in a property, the initial one where it is animation-tainted and the property can't be animated
+
+  operation TheValueForAVar(name, known, property)
+    if known.[[animation-tainted]] contains name and MayBeAnimated(property) is false then return ~guaranteed-invalid value~
+    return MapGet(known.[[values]], name, ~guaranteed-invalid value~)
+
+helper custom-property: the computed value of a custom property
+
+  operation TheComputedValueOfACustomProperty(element, name)
+    return MapGet(TheCustomPropertiesOf(element).[[values]], name, ~guaranteed-invalid value~)
+
+helper custom-property: what an element keeps of its custom properties once they are computed
+
+  fields Element
+    [[custom properties]]: (null | custom properties) default null
+    [[animation-tainted properties]]: List of String default « »
+
+prose cycles: Custom properties are left almost entirely unevaluated, except that they allow and evaluate the var() function in their value. This can create cyclic dependencies where a custom property uses a var() referring to itself, or two or more custom properties each attempt to refer to each other.
+
+  operation TheCustomPropertiesOf(element)
+    if element.[[custom properties]] is not null then return element.[[custom properties]]
+    let values = ordered map { [[entries]]: « » }
+    let rest = « »
+    let own = TheCustomPropertiesDeclaredOn(element)
+    for each name in TheNamesOfTheInheritedCustomProperties(element)
+      if own does not contain name then set values[name] = TheInheritedValueOf(element, name)
+    for each name in own
+      let value = TheSpecifiedValueFor(element, name)
+      if value is a custom value and ContainsAVariable(value.[[values]]) is true then set values[name] = ~not known yet~; #append(name, rest)
+      else set values[name] = value
+    let known = custom properties { [[values]]: values, [[animation-tainted]]: element.[[animation-tainted properties]] }
+    while not #isEmpty(rest)
+      let ready = all name in rest satisfying (IsReady(TheSpecifiedValueFor(element, name).[[values]], values) is true)
+      if #isEmpty(ready) then
+        set ready = all name in rest satisfying (IsInACycle(element, name, values) is true)
+        for each name in ready do set values[name] = ~guaranteed-invalid value~
+      else
+        for each name in ready do set values[name] = TheCustomValueAfterSubstitution(TheSpecifiedValueFor(element, name), element, name, known)
+      set rest = all name in rest satisfying (ready does not contain name)
+    set element.[[custom properties]] = known
+    return known
+
+helper cycles: whether all that some component values refer to is known
+
+  operation IsReady(values, known)
+    for each name in TheCustomPropertiesReferredToIn(values, known)
+      if MapGet(known, name, ~guaranteed-invalid value~) is ~not known yet~ then return false
+    return true
+
+helper invalid-at-computed-value-time: “The computed value is the guaranteed-invalid value.”, or a CSS-wide keyword that came by substitution (“its value is determined as if that keyword were its specified value all along”)
+
+  operation TheCustomValueAfterSubstitution(value, element, name, known)
+    let values = SubstituteTheVariablesIn(value.[[values]], known, name)
+    if values is ~guaranteed-invalid value~ then return values
+    let word = TheCSSWideKeywordIn(values)
+    if word is one of (~inherit~, ~unset~) then return TheInheritedValueOf(element, name)
+    if word is not null then return ~guaranteed-invalid value~
+    return custom value { [[values]]: values, [[text]]: TheTextAfterSubstitution(values) }
+
+prose cycles: For each element, create a directed dependency graph, containing nodes for each custom property. If the value of a custom property _prop_ contains a var() function referring to the property _var_ (including in the fallback argument of var()), add an edge between _prop_ and the _var_.
+
+  operation TheCustomPropertiesReferredToIn(values, known)
+    let out = « »
+    for each one in values
+      if one.[[type]] is one of ("CSS function", "simple block") then
+        let inside = one.[[value]]
+        if IsAVariable(one) is true then
+          let reference = AVariableReferenceIn(one)
+          #append(reference.[[name]], out)
+          set inside = TheFallbackToLookAt(reference, known)
+        for each name in TheCustomPropertiesReferredToIn(inside, known) do #append(name, out)
+    return out
+
+helper cycles: what of a fallback counts for a cycle. The text has “including in the fallback argument of var()”; no engine looks at a fallback that isn't used, and here nobody does (docs/spec-issues/cycles-in-a-fallback.md)
+
+  operation TheFallbackToLookAt(reference, known)
+    if reference.[[fallback]] is ~none~ or MapGet(known, reference.[[name]], ~guaranteed-invalid value~) is not ~guaranteed-invalid value~ then return « »
+    return reference.[[fallback]]
+
+prose cycles: If there is a cycle in the dependency graph, all the custom properties in the cycle are invalid at computed-value time.
+
+  operation IsInACycle(element, name, known)
+    let reached = « »
+    let next = « name »
+    while not #isEmpty(next)
+      let one = #first(next)
+      #removeFirst(next)
+      if MapGet(known, one, ~guaranteed-invalid value~) is ~not known yet~ then
+        for each other in TheCustomPropertiesReferredToIn(TheSpecifiedValueFor(element, one).[[values]], known)
+          if reached does not contain other then
+            #append(other, reached)
+            #append(other, next)
+    if reached contains name then return true else return false
+
+helper custom-property: the custom properties that are declared for an element itself
+
+  operation TheCustomPropertiesDeclaredOn(element)
+    let out = « »
+    for each declared in TheDeclarationsThatApplyTo(element)
+      if StartsWith(declared.[[property]], "--") is true then perform AddToSet(declared.[[property]], out)
+    return out
+
+helper custom-property: the names of those that its parent has
+
+  operation TheNamesOfTheInheritedCustomProperties(element)
+    let parent = TheElementToInheritFrom(element)
+    if parent is null or IsAnElement(parent) is false then return « »
+    return MapKeys(TheCustomPropertiesOf(parent).[[values]])
+
+helper custom-property: the custom properties that an element has: those of its parent, and those that are declared for it
+
+  operation TheCustomPropertiesDeclaredFor(element)
+    return MapKeys(TheCustomPropertiesOf(element).[[values]])
+
+helper animation-tainted: whether a property can be animated: none of those of CSS Animations, and `animation` neither (CSS Animations 1, 4)
+
+  operation MayBeAnimated(property)
+    if property is "animation" or StartsWith(property, "animation-") is true then return false else return true
+
+# What a property with `var()` computes to (3.1, 3.2).
+
+clause invalid-at-computed-value-time: A declaration can be invalid at computed-value time if it contains a var() that references a custom property with the guaranteed-invalid value, as explained above, or if it uses a valid custom property, but the property value, after substituting its var() functions, is invalid. When this happens, the computed value is one of the following depending on the property's type:
+
+  operation TheValueOfAnInvalidDeclaration(element, property)
+    if StartsWith(property, "--") is true then
+      return ~guaranteed-invalid value~
+    else
+      return TheDefaultValueFor(element, property)
+
+prose using-variables: var() functions are substituted at computed-value time. If a declaration, once all var() functions are substituted in, does not match its declared grammar, the declaration is invalid at computed-value time.
+
+  operation TheValueAfterSubstitution(value, element, property)
+    let values = SubstituteTheVariablesIn(value.[[values]], TheCustomPropertiesOf(element), property)
+    if values is ~guaranteed-invalid value~ then return TheValueOfAnInvalidDeclaration(element, property)
+    if value.[[shorthand]] is not null then return TheLonghandAfterSubstitution(value.[[shorthand]], values, element, property)
+    let given = TheValueOfADeclaration(property, values)
+    if given is ~failure~ or given is an unsubstituted value then return TheValueOfAnInvalidDeclaration(element, property)
+    return given
+
+prose variables-in-shorthands: This value must then be cascaded as normal, and at computed-value time, after var() functions are finally substituted in, the shorthand must be parsed and the longhands must be given their appropriate values at that point.
+
+  operation TheLonghandAfterSubstitution(shorthand, values, element, property)
+    let given = TheValueOfADeclaration(shorthand, values)
+    if given is ~failure~ or given is an unsubstituted value then return TheValueOfAnInvalidDeclaration(element, property)
+    for each one in ExpandAShorthand(shorthand, given)
+      if one.[[property]] is property then return one.[[value]]
+    return TheValueOfAnInvalidDeclaration(element, property)
+
+prose pending-substitution-value: If a shorthand property contains a var() function in its value, the longhand properties it's associated with must instead be filled in with a special, unobservable-to-authors pending-substitution value that indicates the shorthand contains a variable, and thus the longhand's value can't be determined until variables are substituted.
+
+  operation ThePendingSubstitutionValue(shorthand, value)
+    return unsubstituted value { [[values]]: value.[[values]], [[shorthand]]: shorthand }
+
+# Their text (4).
+
+prose serializing-custom-props: Specified values of custom properties must be serialized exactly as specified by the author. Simplifications that might occur in other properties, such as dropping comments, normalizing whitespace, reserializing numeric tokens from their value, etc., must not occur.
+
+  operation SerializeACustomValue(value)
+    if value is ~guaranteed-invalid value~ then return "" else return value.[[text]]
+
+prose serializing-custom-props: Computed values of custom properties must similarly be serialized exactly as specified by the author, save for the replacement of any var() functions.
+
+  operation TheTextAfterSubstitution(values)
+    let text = ""
+    let last = null
+    for each one in values
+      if last is not null and WouldBeReadAsOneToken(last, one) is true then set text = #stringConcat(text, "/**/")
+      set text = #stringConcat(text, TheTextOfAComponentValue(one))
+      set last = one
+    return text
+
+helper serializing-custom-props: the text of a component value, as it was written where nothing in it was replaced
+
+  operation TheTextOfAComponentValue(value)
+    if value.[[type]] is not one of ("CSS function", "simple block") then return TheSourceTextOf(« value »)
+    let inside = TheTextAfterSubstitution(value.[[value]])
+    if value.[[type]] is "CSS function" then return #stringConcat(TheSourceBetween(value.[[source]], value.[[start]], value.[[end]]), inside, ")")
+    let closing = "}"
+    if value.[[associated token]] is "(-token" then set closing = ")"
+    if value.[[associated token]] is "[-token" then set closing = "]"
+    return #stringConcat(TheSourceBetween(value.[[source]], value.[[start]], value.[[end]]), inside, closing)
+
+helper serializing-custom-props: the text between two places of a source
+
+  operation TheSourceBetween(source, start, end)
+    let parts = « »
+    for each at in TheExclusiveRange(start, end) do #append(source[at], parts)
+    return ConcatenationOf(parts)
+
+helper serializing-custom-props: “it must "round-trip" with parsing” (CSS Syntax 3, 9): whether the text of two tokens, one right behind the other, is read as other tokens than these two
+
+  operation WouldBeReadAsOneToken(first, second)
+    if first.[[type]] is "whitespace-token" or second.[[type]] is "whitespace-token" or first.[[type]] is one of ("CSS function", "simple block") then return false
+    if AreNeighborsInTheirSource(first, second) is true then return false
+    let text = TheTextOfAComponentValue(second)
+    if second.[[type]] is one of ("CSS function", "simple block") then set text = TheSourceBetween(second.[[source]], second.[[start]], second.[[end]])
+    let tokens = ParseAListOfComponentValues(#stringConcat(TheSourceTextOf(« first »), text))
+    if #listLength(tokens) is not 2 or tokens[0].[[type]] is not first.[[type]] or tokens[1].[[type]] is not second.[[type]] then return true else return false
+
+helper serializing-custom-props: whether two component values stood side by side in one text already
+
+  operation AreNeighborsInTheirSource(first, second)
+    if first.[[source]] is second.[[source]] and WhereAComponentValueEnds(first) = second.[[start]] then return true else return false

@@ -422,13 +422,6 @@ prose InterfaceSVGURIReference: The href IDL attribute represents the value of t
 
 # Styling.
 
-prose TermProperty: Elements in an SVG document can be styled using CSS. Most visual characteristics and some aspects of element geometry are controlled using CSS properties. For example, the fill property controls the paint used to fill the inside of a shape, and the width and height properties are used to control the size of a 'rect' element.
-
-  operation TheComputedValueOf(element, name)
-    let style = TheComputedStyleOf(element)
-    if MapHas(style, name) is true then return style[name]
-    return #tableValue(~svg2-properties~, "Name", name, "Initial")
-
 prose TermPresentationAttribute: Some styling properties can be specified not only in style sheets and 'style' attributes, but also in presentation attributes. These are attributes whose name matches (or is similar to) a given CSS property and whose value is parsed as a value of that property. Presentation attributes contribute to the author level of the cascade, followed by all other author-level style sheets, and have specificity 0.
 
   operation IsAPresentationAttribute(name)

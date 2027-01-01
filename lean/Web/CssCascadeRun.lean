@@ -2,6 +2,7 @@ import Web.CssValuesRun
 import Web.Gen.CssCascade5.R20220113.Program
 import Web.Gen.CssCascade6.R20240906.Program
 import Web.Gen.Compat.R202612.Program
+import Web.Gen.CssVariables1.R20220616.Program
 
 /-!
 # Running the cascade of CSS Cascade 5 and 6
@@ -74,7 +75,7 @@ def program : Machine.Program :=
   let isStand (id : Name) : Bool := stand.any fun a => Nat.beq a.id id
   let language := [Ecma.Gen.Es2026.«StringToCodePoints», Ecma.Gen.Es2026.«CodePointsToString», Ecma.Gen.Es2026.«CodePointAt», Ecma.Gen.Es2026.«UTF16EncodeCodePoint», Ecma.Gen.Es2026.«UTF16SurrogatePairToCodePoint»]
   let text := Web.Gen.CssCascade5.R20220113.program
-  let others := [Web.Gen.CssCascade6.R20240906.program, Web.Gen.Infra.R202607.program, Web.Gen.Encoding.R202612.program, Web.Gen.Url.R202608.program, Web.Gen.CssSyntax3.R20261001.program, Web.Gen.CssValues4.R20240312.program, Web.Gen.CssColor.R20261217.program]
+  let others := [Web.Gen.CssCascade6.R20240906.program, Web.Gen.CssVariables1.R20220616.program, Web.Gen.Infra.R202607.program, Web.Gen.Encoding.R202612.program, Web.Gen.Url.R202608.program, Web.Gen.CssSyntax3.R20261001.program, Web.Gen.CssValues4.R20240312.program, Web.Gen.CssColor.R20261217.program]
   let real := Web.RealsRun.ofTheHost.map fun a => (a.id, a)
   let isReal (a : Name × Alg) : Bool := real.any fun one => Nat.beq one.1 a.1
   let below := others.flatMap fun p => p.algs.toList.filter (!isReal ·)

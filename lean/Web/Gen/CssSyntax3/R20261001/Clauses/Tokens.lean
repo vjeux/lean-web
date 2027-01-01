@@ -332,7 +332,16 @@ def «IsCustomPropertyNameString» : Alg :=
     clause := n%"consume-a-declaration",
     params := [{ name := n%"string" }],
     quantities := true,
-    body := .steps [.return_ 0x01 (.call n%"StartsWith" [.var n%"string", .lit (.string u%"--")])] }
+    body := .steps
+      [
+        .if_ 0x01
+          (.and
+            [
+              .is (.call n%"StartsWith" [.var n%"string", .lit (.string u%"--")])
+                (.lit (.bool true)),
+              .compare .gt (.prim .stringLength [.var n%"string"]) (.lit (.math 2 1))])
+          [.return_ 0x0100 (.lit (.bool true))] [.return_ 0x0100 (.lit (.bool false))],
+        .return_ 0x02 (.lit (.enum n%"unused"))] }
 
 def «EndsWithImportant» : Alg :=
   { id := n%"EndsWithImportant",

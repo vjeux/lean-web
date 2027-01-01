@@ -15,7 +15,10 @@ use serde_json::{Value, json};
 const PAGES: &str = "profiles/css";
 
 /// The pages whose questions `lean-web-css` can answer.
-const ASKED: [&str; 1] = ["cascade"];
+const ASKED: [&str; 2] = ["cascade", "values"];
+
+/// What stands between the parts of a question whose answers lie in groups.
+const BEHIND: &str = " ¦ ";
 
 const BROWSERS: [&str; 3] = ["chromium", "firefox", "webkit"];
 
@@ -39,7 +42,32 @@ fn answers_of(page: &Path, browser: &str) -> Result<BTreeMap<String, Value>> {
         found.len()
     );
     let text = std::fs::read_to_string(&found[0])?;
-    serde_json::from_str(&text).with_context(|| format!("in {}", found[0].display()))
+    let groups: BTreeMap<String, Value> =
+        serde_json::from_str(&text).with_context(|| format!("in {}", found[0].display()))?;
+    let mut all = BTreeMap::new();
+    for (question, answer) in &groups {
+        put(question, answer, &mut all);
+    }
+    Ok(all)
+}
+
+/// An answer with its question, or all answers of a group or a list, each with its name or its place behind the question.
+fn put(question: &str, answer: &Value, all: &mut BTreeMap<String, Value>) {
+    match answer {
+        Value::Object(group) => {
+            for (name, own) in group {
+                put(&format!("{question}{BEHIND}{name}"), own, all);
+            }
+        }
+        Value::Array(list) => {
+            for (place, own) in list.iter().enumerate() {
+                put(&format!("{question}{BEHIND}{place}"), own, all);
+            }
+        }
+        one => {
+            all.insert(question.to_string(), one.clone());
+        }
+    }
 }
 
 /// The cases of a page. Each browser has to have an answer to each question.
@@ -74,6 +102,9 @@ fn cases_of(pages: &Path, name: &str) -> Result<Vec<Case>> {
 fn judge(expected: &Value, answer: &Value) -> Verdict {
     let question = expected["question"].as_str().unwrap_or_default();
     let said = |status, why: String| Verdict { status, why: excerpt(&format!("“{question}” {why}")) };
+    if let Some(what) = answer["unsupported"].as_str() {
+        return Verdict { status: Status::Skip, why: format!("unsupported: {what}") };
+    }
     let Some(ours) = answer.get("gives") else {
         let why = answer["stopped"].as_str().unwrap_or("no answer that can be read");
         return said(Status::Crash, format!("stops: {why}"));
@@ -110,6 +141,16 @@ impl Suite for Css {
 mod tests {
     use super::*;
 
+    /// spec 022 FR1: the answers of a page can lie in groups and lists, and each one is a case.
+    #[test]
+    fn answers_in_groups_are_cases() {
+        let mut all = BTreeMap::new();
+        put("a", &json!({ "b": "1", "c": ["2", "3"] }), &mut all);
+        put("d", &json!("4"), &mut all);
+        let all: Vec<String> = all.iter().map(|(question, answer)| format!("{question} {answer}")).collect();
+        assert_eq!(all, ["a ¦ b \"1\"", "a ¦ c ¦ 0 \"2\"", "a ¦ c ¦ 1 \"3\"", "d \"4\""]);
+    }
+
     /// spec 022 FR5: it is enough to give what one browser gives, and an answer that is none is no pass.
     #[test]
     fn a_case_is_held_to_the_browsers() {
@@ -125,6 +166,7 @@ mod tests {
             "fail “a { b: c }” gives \"3px\" and not \"1px\" (chromium), \"1px\" (firefox), \"2px\" (webkit)"
         );
         assert_eq!(said(json!({ "stopped": "stuck" })), "crash “a { b: c }” stops: stuck");
+        assert_eq!(said(json!({ "unsupported": "boxes" })), "skip unsupported: boxes");
         assert_eq!(said(json!({})), "crash “a { b: c }” stops: no answer that can be read");
     }
 }
