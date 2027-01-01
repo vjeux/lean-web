@@ -10,8 +10,8 @@ namespace Compression.Lzw.WrongTest
 
 open Compression.Test (stream)
 
-/-- spec 005 FR13, spec 062 FR2, FR7, FR13: the rules of Firefox and WebKit, where an entry can lead to itself, and what the
-memory had is seen. -/
+/-- spec 005 FR13, spec 062 FR2, FR7, FR13: the rules of Firefox and WebKit, where an entry can lead to itself, and what comes
+out can depend on the table that the decoder begins with. -/
 theorem rules_that_go_on_are_refused :
     ¬ SeriesEnd .firefox ∧ ¬ SeriesEnd .webkit ∧ ¬ ForgetsMemory .firefox ∧ ¬ ForgetsMemory .webkit := by
   let itself := stream [(4, 3), (6, 3), (1, 3), (6, 3)]

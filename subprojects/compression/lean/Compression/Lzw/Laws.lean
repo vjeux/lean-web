@@ -83,7 +83,7 @@ theorem code_size_comes_first {rules : Rules} {size : Nat} (h : rules.takes size
 
 /-- spec 062 FR4: a series is exactly the bytes that are used, up to End of Information, or up to the last value that an image
 has room for; whatever follows them, the result is the same, fewer ask for more, and an error stays. That holds by each
-browser's rules, and whatever its memory had. -/
+browser's rules, and whatever table it begins with. -/
 theorem lzw_is_faithful (size : Nat) (limits : Limits) (rules : Rules) (memory : Table) (area : Option Nat) :
     Faithful limits (decode size · limits rules memory area) := by
   cases h : rules.takes size with
@@ -465,7 +465,7 @@ theorem a_series_ends_within_its_places {table : Table} {size fuel code : Nat} {
   · rw [seriesOf_short hc after hf] at h; cases h
   · rw [← h]; exact seriesOf_of_ends hc after hc.count_le hf
 
-/-! ## What the memory of a table had before -/
+/-! ## The table that a decoder begins with -/
 
 /-- States that differ at most in what the table has for codes that do not stand for anything. -/
 structure Alike (size : Nat) (s t : State) : Prop where
@@ -563,12 +563,12 @@ theorem alike_next {rules : Rules} (hr : rules.goesOn = false) {size : Nat} (hsi
       · exact fun _ => .error _
       · exact fun go => .more (alike_enter hr h code _ (go _ _ _ rfl))
 
-/-- By these rules an image decodes to the same whatever the memory of its table had before. -/
+/-- By these rules an image decodes to the same whatever table the decoder begins with. -/
 def ForgetsMemory (rules : Rules) : Prop :=
   ∀ size data limits memory area, decode size data limits rules memory area = decode size data limits rules #[] area
 
-/-- spec 062 FR13: what the memory of the table had before is seen by no decoder that refuses codes without an entry. Those that
-go on see it (`Compression.Lzw.WrongTest.rules_that_go_on_are_refused`). -/
+/-- spec 062 FR13: no decoder that refuses codes without an entry depends on the table that it begins with. Those that go on do
+(`Compression.Lzw.WrongTest.rules_that_go_on_are_refused`). -/
 theorem memory_is_not_seen {rules : Rules} (hr : rules.goesOn = false) (hm : rules.most ≤ 11) : ForgetsMemory rules := by
   intro size data limits memory area
   cases ht : rules.takes size with

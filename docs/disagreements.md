@@ -755,7 +755,7 @@ What browsers make of an image whose codes GIF89a does not describe (its appendi
 |---|---|---|---|
 | `gif89a/code-above-the-table` | nothing of a code above the next one that the table will have | Chromium ends the image there. Firefox and WebKit take it for that next one | |
 | `gif89a/first-code-that-is-no-value` | nothing of a first code after a Clear code that is no value | Chromium ends the image there. In Firefox and WebKit it stands for the last value of the entry that it had before | |
-| `gif89a/table-of-the-image-before` | nothing of what a table has when an image begins, but that it is empty | in Firefox the entries are what the images before in the same file left, and in WebKit they are zeros. What comes before the last value of such an entry is what WebKit's memory had, and no case can say that | |
+| `gif89a/table-of-the-image-before` | nothing of what a table has when an image begins, but that it is empty | in Firefox the entries are what the images before in the same file left, and in WebKit they are zeros | |
 | `gif89a/code-size-of-1` | the minimum code size is 2 at least | all three take 1 and 0 too, and in Chromium the codes get longer one code sooner than in the others | |
 | `gif89a/code-size-of-9` | an image has at most 8 bits for a value | Firefox takes sizes up to 12 and WebKit up to 11, where values lose their upper bits. Chromium shows nothing of the image | |
 | `gif89a/code-size-of-12` | the same | only Firefox takes 12 | |

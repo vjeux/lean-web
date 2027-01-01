@@ -58,12 +58,12 @@ def clearCode (size : Nat) : Nat := 1 <<< size
 /-- The first code for an entry. The one between is End of Information. -/
 def firstCode (size : Nat) : Nat := clearCode size + 2
 
-/-- How many codes a decoder has room for. None of 4,096 and more gets an entry, but what the memory of a table had may lead
-there. -/
+/-- How many codes a decoder has room for. None of 4,096 and more gets an entry, but an entry of the table that it begins with
+may lead there. -/
 def places : Nat := 4097
 
-/-- The table when an image begins, where each value stands for itself. What the others have then is in `memory`, and zeros
-where that ends. A decoder that goes on sees it, and no other one can (`memory_is_not_seen`). -/
+/-- The table when an image begins, where each value stands for itself. The others are those of `memory`, the table that it
+begins with, and zeros where that ends. A decoder that goes on depends on it, and no other one does (`memory_is_not_seen`). -/
 def Table.start (rules : Rules) (size : Nat) (memory : Table) : Table :=
   ((List.range (max memory.size (min (firstCode size) places))).map fun code =>
     let e := memory.entry code
@@ -159,7 +159,7 @@ def next (rules : Rules) (size : Nat) (s : State) : Reader Error (Next State) :=
         | some (value :: values) => pure (.more (.bytes (value :: values).toByteArray) (s.enter rules code value))
         | _ => .fail .endlessSeries
 
-/-- The codes of an image. `memory` is what its table holds before (`Table.start`). -/
+/-- The codes of an image. `memory` is the table that it begins with (`Table.start`). -/
 @[inline] def format (rules : Rules) (size : Nat) (memory : Table) : Format State Error where
   start := .new size (.start rules size memory)
   next s _ := next rules size s
@@ -168,9 +168,8 @@ def next (rules : Rules) (size : Nat) (s : State) : Reader Error (Next State) :=
 
 /-- What the codes of an image come to. -/
 structure Expanded extends Decoded Error where
-  /-- What the table holds in the end, and so the memory of the next image of the same file in Firefox. There the first image
-  has a table of zeros. WebKit has a new table for each image: what comes before the last value of an entry is what its memory
-  had. -/
+  /-- What the table holds in the end. In Firefox the next image of the same file begins with it, and the first one with a table
+  of zeros. WebKit has a new table for each image; there only the last values of entries are compared. -/
   table : Table
 
 /-- What the codes of an image stand for, with its LZW minimum code size, and the table that they leave. The size comes before

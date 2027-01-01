@@ -44,7 +44,7 @@ theorem codes_that_the_table_does_not_have :
 /-- spec 062 FR13: the images of a file in Firefox have one table, one after the other, and in the others each has its own. The
 first image here is 1, 2, 3 and has the entries 6 and 7 in the end, which stand for 1, 2 and for 2, 3. The second one begins
 with the code 6, which is no value: it stands for the last one, 2. The third has a minimum code size of 3, so that 6 is a value,
-and 10 the first code of its table: that is no entry yet, and nothing in the memory. -/
+and 10 the first code of its table: that is no entry yet, and the table that it begins with has none there. -/
 theorem images_of_a_file :
     let codes := [(4, 3), (1, 3), (2, 3), (3, 3), (5, 4)]
     let second := [(4, 3), (6, 3), (0, 3), (5, 3)]
@@ -80,7 +80,8 @@ theorem tables_that_images_leave :
       [[1, 2, 3], [1], [7, 0]] := by
   decide +kernel
 
-/-- spec 062 FR2, FR13: the memory of a table can lead to the last place that a decoder has room for, 4,096, and no further. -/
+/-- spec 062 FR2, FR13: the table that a decoder begins with can lead to the last place that it has room for, 4,096, and no
+further. -/
 theorem places_that_memory_leads_to :
     let memory (last : Nat) : Table :=
       ((List.range 4097).map fun c => if c = 6 then ⟨last, 0⟩ else if c = 4096 then ⟨3, 0⟩ else {}).toArray
@@ -89,10 +90,10 @@ theorem places_that_memory_leads_to :
     ending codes .webkit (memory := memory 4097) = (.error .endlessSeries, [0]) := by
   decide +kernel
 
-/-- spec 062 FR13: in WebKit what comes before the last value of an entry is what its memory had. Here the entry of 6 leads to
-the value 3, and the first code is 6: that is 0 there, the last value of a new table. The next code is above the table, so it
-stands for the same series, 3 and 0, and the first value of the code before, which is its number, 6. In Firefox the last value
-is from the memory too. -/
+/-- spec 062 FR13: what the rules that go on make of a table that the decoder begins with. Here its entry of 6 leads to the value
+3, and the first code is 6: by WebKit's rules that is 0, the last value of a new table. The next code is above the table, so it
+stands for the same series, 3 and 0, and the first value of the code before, which is its number, 6. By Firefox's rules the last
+value is that of the entry. What WebKit gives for an entry that leads to another one is not compared. -/
 theorem memory_leads_on :
     let memory : Table := #[{}, {}, {}, {}, {}, {}, ⟨3, 9⟩]
     let codes := [(4, 3), (6, 3), (7, 3), (5, 3)]
