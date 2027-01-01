@@ -487,7 +487,7 @@ lean = [
 [opentype.suites]
 "fonts/examples" = "60 examples of the pages that have their bytes: the 59 tables, and the CFF font"
 "fonts/ots" = "429 fonts of the tests of OTS, with which Chromium and Firefox look at a font before they take it: 116 good ones, 114 bad ones and 199 that were changed"
-"fonts/rows" = "289 answers about the 78 small fonts of the rows of docs/disagreements.md that have a case: what the text says, and what FreeType, skrifa and HarfBuzz give"
+"fonts/rows" = "533 answers about the 139 small fonts of the rows of docs/disagreements.md that have a case: what the text says, and what FreeType, skrifa and HarfBuzz give"
 "fonts/shaping" = "6,863 lines of the tests that HarfBuzz has: 276 of Adobe's `aots`, 5,834 of its own `in-house` and 753 of Unicode's `text-rendering-tests`"
 "fonts/structures" = "351 structures of the pages, each row of them"
 "fonts/tables" = "14,040 tables of 1,055 fonts, all those of HarfBuzz's tests and of the corpus, each byte of which a structure reads"

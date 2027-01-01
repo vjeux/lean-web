@@ -62,6 +62,8 @@ enum Draws {
     Black,
     Grays,
     Stripes,
+    /// Stripes of a screen whose colors stand above each other.
+    Lying,
 }
 
 /// A case: its font and what it asks.
@@ -77,6 +79,12 @@ struct Asked {
     /// Pixels for an em.
     #[serde(default)]
     size: u64,
+    /// Up and down, where these are others, which skrifa cannot be asked for.
+    #[serde(default)]
+    up: Option<u64>,
+    /// The first of the glyphs that are fitted one after the other, of which the last one is asked about.
+    #[serde(default)]
+    from: Option<usize>,
     #[serde(default)]
     down: bool,
     #[serde(default)]
@@ -134,7 +142,9 @@ impl Who {
             (Who::HarfBuzz, kind) => !matches!(kind, Kind::Fit | Kind::Bitmap | Kind::Gasp | Kind::Stems),
             // colors are mixed by whoever draws with these two
             (_, Kind::Colors | Kind::Heights) => false,
-            (Who::Skrifa, kind) => kind != Kind::Gasp && !(kind == Kind::Bitmap && asked.down),
+            (Who::Skrifa, kind) => {
+                kind != Kind::Gasp && !(kind == Kind::Bitmap && asked.down) && asked.up.is_none()
+            }
             (Who::FreeType, _) => true,
         }
     }
@@ -152,6 +162,7 @@ impl Asked {
             Draws::Black => ("2", "mono", vec![]),
             Draws::Grays => ("0", "normal+symmetric", vec!["stripes", "gray-stripes"]),
             Draws::Stripes => ("3", "lcd+symmetric", vec!["stripes"]),
+            Draws::Lying => ("4", "vertical+symmetric", vec!["stripes", "vertical"]),
         };
         if who == Who::Skrifa && self.draws != Draws::Black {
             how.push("symmetric");
@@ -171,7 +182,7 @@ impl Asked {
             }
             Kind::Fit => {
                 let version = if who == Who::FreeType35 { 35 } else { 40 };
-                json!({ "fit": [self.glyph, self.glyph], "size": [64 * self.size, 64 * self.size], "version": version, "how": self.way(who).2 })
+                json!({ "fit": [self.first(), self.glyph], "size": [64 * self.size, 64 * self.up.unwrap_or(self.size)], "version": version, "how": self.way(who).2 })
             }
             Kind::Bitmap => {
                 json!({ "said": if self.color { "colors" } else { "bitmap" }, "glyph": self.glyph, "size": self.size, "down": self.down })
@@ -200,6 +211,11 @@ impl Asked {
         request
     }
 
+    /// The first glyph that is fitted.
+    fn first(&self) -> usize {
+        self.from.unwrap_or(self.glyph)
+    }
+
     /// The question to a library, about a font that stands at `path`.
     fn line(&self, who: Who, path: &str) -> String {
         let places = self.axes.iter().map(|(_, value)| value.to_string()).collect::<Vec<_>>().join(",");
@@ -207,12 +223,21 @@ impl Asked {
         let (glyph, size) = (self.glyph, self.size);
         match self.asks {
             Kind::Outline => format!("outlines|{path}|{glyph}|1|{places}|"),
-            Kind::Fit | Kind::Stems if who == Who::Skrifa => {
-                format!("hinted|{path}|{glyph}|1|{}|{mode}|", 64 * size)
-            }
             Kind::Fit | Kind::Stems => {
-                let version = if who == Who::FreeType35 { 35 } else { 40 };
-                format!("hinted|{path}|{glyph}|1|{}|{}|{version}|{target}|", 64 * size, 64 * size)
+                let (first, count) = (self.first(), glyph + 1 - self.first());
+                // an axis from -1 to 1, so that its values are places as they are
+                let normalized: Vec<String> =
+                    self.axes.iter().map(|(_, value)| (value / 4).to_string()).collect();
+                let normalized = normalized.join(",");
+                let all = format!("hinted|{path}|{first}|{count}|{}", 64 * size);
+                match who {
+                    Who::Skrifa => format!("{all}|{mode}|{normalized}"),
+                    _ => {
+                        let version = if who == Who::FreeType35 { 35 } else { 40 };
+                        let up = 64 * self.up.unwrap_or(size);
+                        format!("{all}|{up}|{version}|{target}|{places}|{normalized}")
+                    }
+                }
             }
             Kind::Bitmap => format!("{path}|{size}|{}|{}", glyph + 1, u8::from(self.color)),
             Kind::Lines => format!("lines|{path}|{places}"),
@@ -376,7 +401,7 @@ fn ours(asked: &Asked, answer: &Value) -> Result<Vec<String>> {
             at(&answer["place"], lines)
         }
         Kind::Fit => {
-            let own = &answer["glyphs"][0];
+            let own = &answer["glyphs"][asked.glyph - asked.first()];
             if own.is_null() || !own["fault"].is_null() {
                 return Ok(nothing());
             }
@@ -462,7 +487,7 @@ fn theirs(asked: &Asked, who: Who, answer: &Value) -> Result<Vec<String>> {
             at(&answer["place"], lines)
         }
         Kind::Fit => {
-            let own = &answer["glyphs"][0];
+            let own = &answer["glyphs"][asked.glyph - asked.first()];
             if own.is_null() {
                 nothing
             } else if who == Who::Skrifa {
@@ -713,6 +738,8 @@ mod tests {
             glyph: 0,
             axes: vec![],
             size: 10,
+            up: None,
+            from: None,
             down: false,
             color: false,
             draws: Draws::Black,
