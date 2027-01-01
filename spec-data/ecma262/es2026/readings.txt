@@ -223,7 +223,7 @@ sec-atomics.notify/prose-1 2cb7e8193940d4f4 machine
 sec-atomics.wait/prose-1 357d74fb86add58e machine
 sec-atomics.waitasync/prose-1 d33bce2d9600016c machine
 sec-attribute/prose-1 866854510fd81626 parser
-sec-automatic-semicolon-insertion/requirement-1 f4053c8dbe0f7a4d parser
+sec-automatic-semicolon-insertion/requirement-1 12e72ee037305ae1 coordinator
 sec-availablenamedtimezoneidentifiers/prose-2 eec9db2d2bcac5a7 machine
 sec-availablenamedtimezoneidentifiers/requirement-1 c0ff1b1db2ae03c0 intl
 sec-bigint-constructor/prose-1 fce42e6888158112 intl
@@ -1028,7 +1028,7 @@ sec-lexical-environment-and-environment-record-specification-types/prose-1 1885c
 sec-line-terminators/prose-1 1a9a7819698e4899 parser
 sec-line-terminators/prose-2 4dae5209f66ecdfd parser
 sec-line-terminators/prose-3 66f2567dd7994907 parser
-sec-line-terminators/requirement-1 4336daa6b3a9ab35 parser
+sec-line-terminators/requirement-1 7a9fa656831d9c8d coordinator
 sec-line-terminators/requirement-2 625941d052573f16 notation
 sec-list-and-record-specification-type/definition-1 c89cec72a1ddc39f machine
 sec-list-and-record-specification-type/definition-2 f178312c4badf94f machine
@@ -1211,7 +1211,7 @@ sec-newpromisecapability/prose-2 be6d3678b23f6e20 machine
 sec-newpromisereactionjob/prose-2 451024200b22f99a machine
 sec-no-lineterminator-here/requirement-1 ff87540891f1b73b parser
 sec-no-lineterminator-here/requirement-2 0aa213e1624ad247 parser
-sec-no-lineterminator-here/requirement-3 6abd0931c26bd410 parser
+sec-no-lineterminator-here/requirement-3 0d09c36ab2b50adc coordinator
 sec-non-ecmascript-functions/requirement-1 a4460928482b62bf machine
 sec-nonterminal-symbols-and-productions/prose-1 8b13a07e9c686215 parser
 sec-nonterminal-symbols-and-productions/prose-2 8c78dbaeb57247e1 parser
@@ -1634,12 +1634,12 @@ sec-revalidateatomicaccess/prose-2 672886515cecf459 machine
 sec-roundmvresult/prose-2 af207a5b14530eb3 machine
 sec-rules-of-automatic-semicolon-insertion/prose-1 0379f92af00c0ac1 parser
 sec-rules-of-automatic-semicolon-insertion/prose-2 acb52f0aaf758528 parser
-sec-rules-of-automatic-semicolon-insertion/prose-3 4c2cf3bcce9fea57 parser
-sec-rules-of-automatic-semicolon-insertion/prose-4 fe69eade677f8e2e parser
-sec-rules-of-automatic-semicolon-insertion/prose-5 9f3c85b1ac7a7ac1 parser
-sec-rules-of-automatic-semicolon-insertion/prose-6 8b32ccb228fff2d3 parser
+sec-rules-of-automatic-semicolon-insertion/prose-3 ee443e0427eef577 coordinator
+sec-rules-of-automatic-semicolon-insertion/prose-4 8a9c17f6bea878b6 coordinator
+sec-rules-of-automatic-semicolon-insertion/prose-5 214b1ab6dae43785 coordinator
+sec-rules-of-automatic-semicolon-insertion/prose-6 2c7d98e902187b13 coordinator
 sec-rules-of-automatic-semicolon-insertion/prose-7 0e5a434d2392574b parser
-sec-rules-of-automatic-semicolon-insertion/prose-8 c2de8cbab23b23d8 parser
+sec-rules-of-automatic-semicolon-insertion/prose-8 4613da4af0d28d34 coordinator
 sec-rules-of-automatic-semicolon-insertion/prose-9 a413dd19175fb114 parser
 sec-runtime-errors-for-function-call-assignment-targets/prose-1 45ead1dba8a58014 notation
 sec-runtime-errors-for-function-call-assignment-targets/prose-2 fb4e64a7398c0aa3 parser
@@ -1840,7 +1840,7 @@ sec-syntactic-grammar/definition-4 0c4d1a0c45f17eea machine
 sec-syntactic-grammar/prose-1 e1d2a181446efe55 parser
 sec-syntactic-grammar/prose-2 c776521b530a9a4a parser
 sec-syntactic-grammar/prose-3 3cee8005906a2089 parser
-sec-syntactic-grammar/prose-4 75e6e32277431f89 parser
+sec-syntactic-grammar/prose-4 5eaf5dab7bc26f41 coordinator
 sec-syntactic-grammar/prose-5 134cfd36fe747278 parser
 sec-syntactic-grammar/prose-6 55e3fce7da605f5a parser
 sec-syntactic-grammar/requirement-1 faa38a7bb78707d8 parser
