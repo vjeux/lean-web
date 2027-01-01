@@ -7,6 +7,7 @@
 "ColrCheck.ttf" = "harfbuzz/test/api/fonts/chromacheck-colr.ttf"
 "STIXTwoMath.ttf" = "harfbuzz/test/subset/data/fonts/STIXTwoMath-Regular.ttf"
 "blake2.pdf" = "blake2/blake2.pdf"
+"Display P3.icc" = "skcms-profiles/profiles/mobile/Display_P3_parametric.icc"
 
 # Libraries that are a part of a system and not what one begins with, each with the library whose README says how that is used, or with why
 # it is for nobody to use. Every other library whose Lean is here has the section `Use it from Lean` in its README, and a line in the root's.

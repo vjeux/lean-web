@@ -1,8 +1,9 @@
 #![forbid(unsafe_code)]
 //! The rasterizer of spec 065 against browsers: `raster-tests compare <browser> …`, as `cargo xtask differential
-//! raster/<browser>` calls it.
+//! raster/<browser>` calls it; and its suites: `raster-tests <suite> …`, as `cargo xtask conformance raster/<suite>` calls it.
 
 mod compare;
+mod profiles;
 mod random;
 mod scene;
 mod shapes;
@@ -16,6 +17,5 @@ fn main() -> ExitCode {
     if arguments.next_if(|first| first == "compare").is_some() {
         return compare::main(arguments);
     }
-    eprintln!("raster-tests compare <browser> …");
-    ExitCode::from(2)
+    conformance::main(&[&profiles::Profiles])
 }

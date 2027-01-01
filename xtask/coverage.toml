@@ -244,11 +244,14 @@
     "bt2100",
     "bt601",
     "bt709",
+    "chromium-color",
     "chromium-source",
     "css-color-5",
     "css-color-hdr",
     "fdlibm",
+    "lcms2",
     "optimized-routines",
+    "qcms",
     "skia/drawing",
 ]
 # PNG, AVIF and HEIF give their colors as code points of H.273, or by a profile as ICC.1 has it. Without them the comparisons with browsers end at each file that has one: of 605 PNG files that three browsers were asked about, all but those with a profile or code points are the same (Jan 1 2027). So these three count here and not with Raster (spec 006 DEC-20).
@@ -503,6 +506,7 @@ harfbuzz = "a program that is asked for its answers: shaping comes from OpenType
 icu = "a suite"
 fontations-ift = "a library to compare with"
 freetype = "a library to compare with"
+skcms-profiles = "a suite"
 skrifa = "a library to compare with"
 woff-tests = "a suite"
 woff2-tests = "a suite"

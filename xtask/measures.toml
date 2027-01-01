@@ -613,6 +613,17 @@ suites = "none: the ITU publishes no tests of it"
 [h273.comparisons]
 "raster/code-points" = "every primary, transfer function and matrix that the text has, with both ranges and random samples of 8 to 16 bits, in the tables and functions of FFmpeg 9.1's `libavutil`, and in what Chromium, Firefox and WebKit show of AVIF files that say these numbers"
 
+[icc]
+# Both versions are read by one reader. What a browser shows of a profile is its color module's, skcms, qcms or Little CMS, and these are in the same program, from their sources.
+texts = ["icc", "icc-v2"]
+lean = ["Raster.Color", "Raster.Blink.Colors"]
+
+[icc.suites]
+"raster/skcms-profiles" = "90 profiles that skcms has for its own tests, 89 of them with all that its tool says of each: its tags, its curves and the formulas near them, its tables and matrices, and 252 bytes as colors through it, there and back"
+
+[icc.comparisons]
+"raster/profiles" = "profiles that a program writes, of every class, color space and type of tag in both versions, whole and damaged, with random colors, in PNG files that Chromium, Firefox and WebKit show"
+
 [bitmaps]
 # Microsoft's pages on bitmaps, icons and cursors.
 texts = ["win32-docs", "sdk-api"]

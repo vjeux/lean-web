@@ -1,11 +1,17 @@
 [package]
 name = "raster-tests"
-description = "What the rasterizer draws, against what a browser draws (spec 065 FR7)"
+description = "What the rasterizer draws, against what a browser draws, and what skcms makes of its profiles (spec 065 FR7)"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
 repository.workspace = true
 publish.workspace = true
+
+# ICC profiles, each with all that skcms says of it.
+[package.metadata.suites.skcms-profiles]
+runner = "lean-web-raster"
+inputs = ["skcms-profiles"]
+seconds = 60
 
 [package.metadata.comparisons.chromium]
 runner = "lean-web-raster"

@@ -44,6 +44,7 @@
 "Public domain (LICENSE), but for `date.c`, `newstrftime.3` and `strftime.c`, which are not read: BSD 3-Clause" = "yes: an open license"
 "MIT, and the licenses of its parts (LICENSE)" = "yes: an open license"
 "MIT, and the licenses of its parts (LICENSE, and those beside the files)" = "yes: an open license"
+"MIT (COPYING)" = "yes: an open license"
 "MIT (LICENSE)" = "yes: an open license"
 "MIT (LICENSE.txt)" = "yes: an open license"
 "CC-BY-4.0 (COPYING.adoc)" = "yes: an open license, that of the sources of Khronos's Data Format Specification; the page that Khronos publishes has other terms, and nothing is taken from it"

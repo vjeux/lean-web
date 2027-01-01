@@ -1700,7 +1700,89 @@ commit = "9512aca3e71f1f5b9d8148e3936b43e7213d3c91"
 hash = "sha256:a278f82af14b6811d819bf2ef547bf3c303a632b6d1a1ca2d12d8608e0a39c39"
 license = "BSD-3-Clause (LICENSE)"
 
-# Where the sines and cosines of Linux come from: glibc has these files since 2.29 (spec 065 FR12).
+# What Chromium makes of the colors of a picture, between its decoders and Skia (spec 065 FR14, spec 066 FR13).
+[chromium-color]
+title = "Chromium's source: color profiles, and pictures with bright lights"
+read-by = "people"
+latest = { fixed = "the version of the Chromium above" }
+
+[chromium-color.versions."159.0.8154.112".files]
+"LICENSE" = "https://raw.githubusercontent.com/chromium/chromium/159.0.8154.112/LICENSE"
+"cicp.cc" = "https://raw.githubusercontent.com/chromium/chromium/159.0.8154.112/skia/ext/cicp.cc"
+"color_profile.cc" = "https://raw.githubusercontent.com/chromium/chromium/159.0.8154.112/skia/ext/color_profile.cc"
+"color_profile.h" = "https://raw.githubusercontent.com/chromium/chromium/159.0.8154.112/skia/ext/color_profile.h"
+"skcms_ext.cc" = "https://raw.githubusercontent.com/chromium/chromium/159.0.8154.112/skia/ext/skcms_ext.cc"
+"skcolorspace_ext.cc" = "https://raw.githubusercontent.com/chromium/chromium/159.0.8154.112/skia/ext/skcolorspace_ext.cc"
+"skcolorspace_primaries.h" = "https://raw.githubusercontent.com/chromium/chromium/159.0.8154.112/skia/ext/skcolorspace_primaries.h"
+"skcolorspace_trfn.h" = "https://raw.githubusercontent.com/chromium/chromium/159.0.8154.112/skia/ext/skcolorspace_trfn.h"
+"color_space.cc" = "https://raw.githubusercontent.com/chromium/chromium/159.0.8154.112/ui/gfx/color_space.cc"
+"hdr_metadata.cc" = "https://raw.githubusercontent.com/chromium/chromium/159.0.8154.112/ui/gfx/hdr_metadata.cc"
+"tone_map_util.cc" = "https://raw.githubusercontent.com/chromium/chromium/159.0.8154.112/ui/gfx/tone_map_util.cc"
+"paint_image.cc" = "https://raw.githubusercontent.com/chromium/chromium/159.0.8154.112/cc/paint/paint_image.cc"
+"software_image_decode_cache.cc" = "https://raw.githubusercontent.com/chromium/chromium/159.0.8154.112/cc/tiles/software_image_decode_cache.cc"
+"software_image_decode_cache_utils.cc" = "https://raw.githubusercontent.com/chromium/chromium/159.0.8154.112/cc/tiles/software_image_decode_cache_utils.cc"
+"decoding_image_generator.cc" = "https://raw.githubusercontent.com/chromium/chromium/159.0.8154.112/third_party/blink/renderer/platform/graphics/decoding_image_generator.cc"
+"deferred_image_decoder.cc" = "https://raw.githubusercontent.com/chromium/chromium/159.0.8154.112/third_party/blink/renderer/platform/graphics/deferred_image_decoder.cc"
+"image_decoder.cc" = "https://raw.githubusercontent.com/chromium/chromium/159.0.8154.112/third_party/blink/renderer/platform/image-decoders/image_decoder.cc"
+"skia_image_decoder_base.cc" = "https://raw.githubusercontent.com/chromium/chromium/159.0.8154.112/third_party/blink/renderer/platform/image-decoders/skia/skia_image_decoder_base.cc"
+"png_image_decoder.cc" = "https://raw.githubusercontent.com/chromium/chromium/159.0.8154.112/third_party/blink/renderer/platform/image-decoders/png/png_image_decoder.cc"
+
+[chromium-color.versions."159.0.8154.112"]
+hash = "sha256:4e0980d7776794841400658b7d2fc160af31bae90436fefe0bde91ed43134502"
+license = "BSD-3-Clause (LICENSE)"
+
+[qcms]
+title = "qcms, the color module of Firefox"
+read-by = "people"
+latest = { fixed = "the version of the Firefox above" }
+
+[qcms.versions."162.0.2".files]
+"COPYING" = "https://raw.githubusercontent.com/mozilla-firefox/firefox/FIREFOX_162_0_2_RELEASE/gfx/qcms/COPYING"
+"chain.rs" = "https://raw.githubusercontent.com/mozilla-firefox/firefox/FIREFOX_162_0_2_RELEASE/gfx/qcms/src/chain.rs"
+"iccread.rs" = "https://raw.githubusercontent.com/mozilla-firefox/firefox/FIREFOX_162_0_2_RELEASE/gfx/qcms/src/iccread.rs"
+"lib.rs" = "https://raw.githubusercontent.com/mozilla-firefox/firefox/FIREFOX_162_0_2_RELEASE/gfx/qcms/src/lib.rs"
+"matrix.rs" = "https://raw.githubusercontent.com/mozilla-firefox/firefox/FIREFOX_162_0_2_RELEASE/gfx/qcms/src/matrix.rs"
+"transform.rs" = "https://raw.githubusercontent.com/mozilla-firefox/firefox/FIREFOX_162_0_2_RELEASE/gfx/qcms/src/transform.rs"
+"transform_avx.rs" = "https://raw.githubusercontent.com/mozilla-firefox/firefox/FIREFOX_162_0_2_RELEASE/gfx/qcms/src/transform_avx.rs"
+"transform_sse2.rs" = "https://raw.githubusercontent.com/mozilla-firefox/firefox/FIREFOX_162_0_2_RELEASE/gfx/qcms/src/transform_sse2.rs"
+"transform_util.rs" = "https://raw.githubusercontent.com/mozilla-firefox/firefox/FIREFOX_162_0_2_RELEASE/gfx/qcms/src/transform_util.rs"
+
+[qcms.versions."162.0.2"]
+hash = "sha256:a1a268354d45ef4867a542f1c8fdbc4522bcab021b8ae24fb7438fe8f37a3320"
+license = "MIT (COPYING)"
+
+# WebKit takes the color module of the system that it runs on, and the systems that the pinned build is run on have this version.
+[lcms2]
+title = "Little CMS, the color module of WebKit on Linux"
+read-by = "people"
+latest = { fixed = "the version of the machines that run WebKit here" }
+
+[lcms2.versions."2.16".files]
+"LICENSE" = "https://raw.githubusercontent.com/mm2/Little-CMS/lcms2.16/LICENSE"
+"lcms2.h" = "https://raw.githubusercontent.com/mm2/Little-CMS/lcms2.16/include/lcms2.h"
+"lcms2_plugin.h" = "https://raw.githubusercontent.com/mm2/Little-CMS/lcms2.16/include/lcms2_plugin.h"
+"lcms2_internal.h" = "https://raw.githubusercontent.com/mm2/Little-CMS/lcms2.16/src/lcms2_internal.h"
+"cmscnvrt.c" = "https://raw.githubusercontent.com/mm2/Little-CMS/lcms2.16/src/cmscnvrt.c"
+"cmsgamma.c" = "https://raw.githubusercontent.com/mm2/Little-CMS/lcms2.16/src/cmsgamma.c"
+"cmsintrp.c" = "https://raw.githubusercontent.com/mm2/Little-CMS/lcms2.16/src/cmsintrp.c"
+"cmsio0.c" = "https://raw.githubusercontent.com/mm2/Little-CMS/lcms2.16/src/cmsio0.c"
+"cmsio1.c" = "https://raw.githubusercontent.com/mm2/Little-CMS/lcms2.16/src/cmsio1.c"
+"cmslut.c" = "https://raw.githubusercontent.com/mm2/Little-CMS/lcms2.16/src/cmslut.c"
+"cmsmtrx.c" = "https://raw.githubusercontent.com/mm2/Little-CMS/lcms2.16/src/cmsmtrx.c"
+"cmsopt.c" = "https://raw.githubusercontent.com/mm2/Little-CMS/lcms2.16/src/cmsopt.c"
+"cmspack.c" = "https://raw.githubusercontent.com/mm2/Little-CMS/lcms2.16/src/cmspack.c"
+"cmspcs.c" = "https://raw.githubusercontent.com/mm2/Little-CMS/lcms2.16/src/cmspcs.c"
+"cmsplugin.c" = "https://raw.githubusercontent.com/mm2/Little-CMS/lcms2.16/src/cmsplugin.c"
+"cmstypes.c" = "https://raw.githubusercontent.com/mm2/Little-CMS/lcms2.16/src/cmstypes.c"
+"cmsvirt.c" = "https://raw.githubusercontent.com/mm2/Little-CMS/lcms2.16/src/cmsvirt.c"
+"cmswtpnt.c" = "https://raw.githubusercontent.com/mm2/Little-CMS/lcms2.16/src/cmswtpnt.c"
+"cmsxform.c" = "https://raw.githubusercontent.com/mm2/Little-CMS/lcms2.16/src/cmsxform.c"
+
+[lcms2.versions."2.16"]
+hash = "sha256:06d726360436588c8f05bb5ab325cb7df3e51889023d3b606e19bb8406c71f1e"
+license = "MIT (LICENSE)"
+
+# Where the sines and cosines of Linux come from: glibc has these files since 2.29, and its powers in binary64 since 2.28 (spec 065 FR12).
 [optimized-routines]
 title = "Arm's Optimized Routines"
 read-by = "people"
@@ -1708,7 +1790,13 @@ latest = { page = "https://github.com/ARM-software/optimized-routines/releases.a
 
 [optimized-routines.versions."v26.07".files]
 "cosf.c" = "https://raw.githubusercontent.com/ARM-software/optimized-routines/v26.07/math/cosf.c"
+"exp2f.c" = "https://raw.githubusercontent.com/ARM-software/optimized-routines/v26.07/math/exp2f.c"
 "exp2f_data.c" = "https://raw.githubusercontent.com/ARM-software/optimized-routines/v26.07/math/exp2f_data.c"
+"exp_data.c" = "https://raw.githubusercontent.com/ARM-software/optimized-routines/v26.07/math/exp_data.c"
+"log2f.c" = "https://raw.githubusercontent.com/ARM-software/optimized-routines/v26.07/math/log2f.c"
+"log2f_data.c" = "https://raw.githubusercontent.com/ARM-software/optimized-routines/v26.07/math/log2f_data.c"
+"pow.c" = "https://raw.githubusercontent.com/ARM-software/optimized-routines/v26.07/math/pow.c"
+"pow_log_data.c" = "https://raw.githubusercontent.com/ARM-software/optimized-routines/v26.07/math/pow_log_data.c"
 "powf.c" = "https://raw.githubusercontent.com/ARM-software/optimized-routines/v26.07/math/powf.c"
 "powf_common.h" = "https://raw.githubusercontent.com/ARM-software/optimized-routines/v26.07/math/powf_common.h"
 "powf_log2_data.c" = "https://raw.githubusercontent.com/ARM-software/optimized-routines/v26.07/math/powf_log2_data.c"
@@ -1718,7 +1806,7 @@ latest = { page = "https://github.com/ARM-software/optimized-routines/releases.a
 "LICENSE" = "https://raw.githubusercontent.com/ARM-software/optimized-routines/v26.07/LICENSE"
 
 [optimized-routines.versions."v26.07"]
-hash = "sha256:f576faf4bd6f12951c48cd921bfd39aa349c9bc4e759b733aa5ccac4c6838bf5"
+hash = "sha256:017cab509c6ffba363e0f70f55ac10b1bb2c2b92ca5304bca3251d83ab986a1e"
 license = "MIT, or Apache-2.0 with LLVM exceptions (LICENSE)"
 
 # glibc up to 2.40 computes an arccosine in binary32 as Sun's fdlibm does, and Chromium's strokes call it (spec 065 FR12). NetBSD has
@@ -5186,6 +5274,18 @@ commit = "cd08bc1a156bbea2a981977936c7405d985a06f6"
 paths = ["LICENSE.md", "contrib/pngsuite", "contrib/testpngs"]
 hash = "sha256:2dd007e289f56af0cf77b377d5d5121e422814d1cf378f1e8570e41450a13ef7"
 license = "libpng-2.0 (LICENSE.md)"
+
+[skcms-profiles]
+title = "The ICC profiles that skcms is tested with, each beside a text with what it makes of it"
+used-by = ["conformance raster/skcms-profiles", "readmes raster"]
+latest = { head = "https://skia.googlesource.com/skcms" }
+
+[skcms-profiles.versions.2026-11-06]
+git = "https://skia.googlesource.com/skcms"
+commit = "28c6804147982fedb8e07c411531e7ef75cae864"
+paths = ["LICENSE", "profiles"]
+hash = "sha256:8202f94e6934c2c1fde59319bc743e07057fbbf8d9577897f2b0ee093a0468a7"
+license = "BSD-3-Clause (LICENSE)"
 
 [libwebp-test-data]
 title = "The test data of libwebp: 131 files, each with the MD5 of what `dwebp` writes for it"

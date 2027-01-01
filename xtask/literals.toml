@@ -207,6 +207,10 @@
 "7401,7404,7406,7409" = "U+1CE9 to U+1CEC and U+1CEE to U+1CF1, signs of the Vedas that stand alone: HarfBuzz 15.2.0 was asked the same"
 "999999999999999" = "RFC 9651 §3.3.1 and §4.1.4, which write it with commas: the largest Integer of a structured field"
 "0x100000001b3" = "the prime of FNV-1a in 64 bits, by which the shapes of a PDF are told apart"
+"0x29f83ddeaff255ae7842fae4ca83390d" = "the MD5 in a profile for sRGB, by `png_sRGB_checks` of libpng 1.6.40's `png.c`"
+"0x34562abf994ccd066d2c5721d0d68c5d" = "the MD5 in another profile for sRGB, by the same table"
+"0x3fc2492492492492" = "the Number nearest to 1/7, by its bits"
+"0x3fd3333333333333" = "the Number nearest to 0.3, by its bits"
 "0xcbf29ce484222325" = "the offset basis of FNV-1a in 64 bits"
 "86399999999999" = "a nanosecond less than 86400 seconds: the largest offset that Temporal's InterpretISODateTimeOffset takes, whose section says where the interval ends"
 "17976931348623157" = "the digits of Number.MAX_VALUE: 1.7976931348623157 × 10^308 (ECMA-262 §21.1.2.7)"
@@ -233,6 +237,10 @@
 "500,502,503,504" = "RFC 5861 §4: the errors for which an answer that is no longer fresh may be given"
 
 [bytes]
+"0001010200020101" = "the places of the numbers of a matrix in `_cmsMAT3inverse`, as Little CMS's `cmsmtrx.c` has them: each is 0, 1 or 2"
+"02000001010202030304040505060607" = "numbers that count by pairs, as any list of pairs does which begins at 0"
+"08b380ccfd2686b84466208a6327a9d7771a03df5fef3484724a51ea6174f4cd1e9aad0c339f7a993de2ecb2e537b5dcbfc2a07ea8528312b4f5a316f645ebfc396c0e0698f0ffabf214e3b1ee605510d346c8959b927f9164976d13a5d0c3a489feb6f840c92dd10593cfd271a253e1091f0fe773253a351831c53878ac3015d6816f0b32bbc4223c6747902fcb4d50e88cdefacea6f78bf9dd486a1bc77536db8776284f29fb2e5dd45ce9941c793f7b9e693b1d2a8f17006bb05768b79cc1bd5abc41be11c607baa1017c4e7daa85aeda439d4b6559d93e218de419235be604020d4956a7ed54f32cb942826e968ed8587024e088ca4c5e62afd5" = "`skcms_252_random_bytes`, by which Skia tells color spaces apart, in `modules/skcms/skcms.cc`"
+"3fc2492492492492" = "the Number nearest to 1/7, by its bits"
 "0102040810204080" = "FIPS 204, algorithm 42: how far apart the numbers are that each layer of NTT⁻¹ joins, twice as far as in the one before it"
 "0102010203010304010405010506010607" = "ISO 32000-2, Figure 40: the triangles of its second mesh, by the numbers of their vertices, as `edge_flags_of_figure` makes them of its flags"
 "0202020202020202000102030405060708" = "the tags on OpenType's page about `MVAR`: the 2 of eight fields of `OS/2`, and the numbers of `gaspRange` from 0 on"

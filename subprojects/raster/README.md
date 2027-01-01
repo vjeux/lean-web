@@ -151,6 +151,27 @@ example (numbers : (x y : Nat) → List Nat) (x y : Nat) (h : rgb565.fits (numbe
 
 A `Bitmap` is such a plane with its color space and what became of the colors under alpha. A `Picture` is what a decoder gives: several planes, of which some can have fewer samples than the picture has pixels, the part of it that is shown, and which way up. Whatever a file says of its colors is in `Raster.Space`.
 
+**A color by an ICC profile.** `Raster.Icc` reads profiles of versions 2 and 4 and says what the texts say of a color, between two bounds. Browsers have their own modules, whose results differ by a step or more, and these are here too, written from their sources: `Raster.Skcms` with `Raster.Skia` and `Raster.Blink` is Chromium's, `Raster.Qcms` Firefox's and `Raster.Lcms` WebKit's.
+
+```lean
+import Raster.Color.Icc.Transform
+import Raster.Color.Lcms.Transform
+import Raster.Color.Qcms.Transform
+
+open Raster
+
+-- the profile of a phone, whose three curves are formulas
+#eval return (Icc.Profile.read? (← IO.FS.readBinFile "Display P3.icc")).map fun (p : Icc.Profile) => (Icc.characters p.header.space, p.header.major, p.tags.length)
+-- some ("RGB ", 4, 11)
+
+/-- What 160, 140 and 130 of a device are as bytes of sRGB, in Firefox and in WebKit. -/
+def shown (profile : ByteArray) : List (Option (UInt8 × UInt8 × UInt8)) :=
+  [((Qcms.Profile.read? profile).bind Qcms.rgb?).map fun f => f 160 140 130, (Lcms.way? profile).map fun way => way.apply 160 140 130]
+
+#eval return shown (← IO.FS.readBinFile "Display P3.icc")
+-- [some (164, 139, 129), some (164, 139, 128)]
+```
+
 **Which bytes stand for a value,** for the files that pictures, fonts and profiles are in. `Images` has the chunks of PNG so, and a form of your own is put together from the same parts:
 
 ```lean
@@ -179,7 +200,7 @@ example (data : ByteArray) (size : Size) (h : Size.layout.of data = some size) :
   (Size.layout.of_iff.1 h).2
 ```
 
-**Not there yet:** everything is drawn in black. There are no colors, no blending, no clips, no shadows, no filters and no images, no `Path2D` and no `isPointInPath`. A canvas that is too large for Chromium, with more than 65,535 pixels in a row or a column or more than 2²⁸ in all, is drawn here and stays empty there. What Firefox and WebKit draw is not here either.
+**Not there yet:** everything is drawn in black. There is no drawing in colors, no blending, no clips, no shadows, no filters and no images, no `Path2D` and no `isPointInPath`. A canvas that is too large for Chromium, with more than 65,535 pixels in a row or a column or more than 2²⁸ in all, is drawn here and stays empty there. What Firefox and WebKit draw is not here either.
 
 - [Spec 065](specs/065-raster-and-color/spec.md) says what it has to do, and which tests hold it to that.
 - `lean/Raster/` is its library, `Raster`. It imports nothing but Lean's own library.

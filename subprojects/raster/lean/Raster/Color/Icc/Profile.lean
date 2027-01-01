@@ -5,7 +5,7 @@ import Raster.Real.Format
 # ICC profiles: the header and the tags (ICC.1:2022, 4 and 7 to 9; ICC.1:2001-04, 5.3 and 6.1 to 6.4)
 
 A profile says what the numbers of a device mean: it has a header of 128 bytes, a table of tags, and behind it what each tag has, of a type that is said there. There are two versions of the text in use, 4 and 2,
-and most images have a profile of version 2. Here both are read by one reader, and `Profile.names` has what differs between them.
+and most images have a profile of version 2. Here both are read by one reader, and `Raster.Color.Icc.Check` has what differs between them.
 
 `Profile.read?` gives a profile with all tags inside of its bytes, or nothing. What the tags do is in `Raster.Color.Icc.Transform`, and what a file breaks besides in `Raster.Color.Icc.Check`, for browsers take many such profiles.
 -/

@@ -147,6 +147,25 @@ def exp2 (isFused : Bool) (x : Float) (isNegative : Bool) : Float32 :=
   let z := add (.ofBits 0x3FAC6AF84B912394) r (.ofBits 0x3FCEBFCE50FAC4F3)
   narrow (add z (r * r) (add (.ofBits 0x3FE62E42FF0C52D6) r 1) * scale)
 
+/-- `log2f`, for numbers above 0. -/
+def log2f (x : Float32) (isFused : Bool := true) : Float32 :=
+  let add := add isFused
+  if x == 1 then 0 else if x.isInf then x else
+    let bits := if x.toBits < 0x00800000 then (x * 8388608).toBits - (23 : UInt32) <<< 23 else x.toBits
+    let above := bits - 0x3F330000
+    let (inverse, logarithm) := logarithms[((above >>> 19) % 16).toNat]?.getD (0, 0)
+    let z := widen (.ofBits (bits - (above &&& 0xFF800000)))
+    let r := add z (.ofBits inverse) (-1)
+    let whole := .ofBits logarithm + Float.ofInt (above.toInt32 >>> 23).toInt
+    let r2 := r * r
+    let y := add (.ofBits 0x3FDECABF496832E0) r (.ofBits 0xBFE715479FFAE3DE)
+    let y := add (.ofBits 0xBFD712B6F70A7E4D) r2 y
+    let p := add (.ofBits 0x3FF715475F35C8B8) r whole
+    narrow (add y r2 p)
+
+/-- `exp2f`, for numbers between -126 and 128. -/
+def exp2f (x : Float32) (isFused : Bool := true) : Float32 := exp2 isFused (widen x) false
+
 /-- `checkint`: whether a number that is finite and not 0 is an integer, and if so whether it is odd. -/
 def isOdd (bits : UInt32) : Option Bool :=
   let e := (bits >>> 23) &&& 0xFF

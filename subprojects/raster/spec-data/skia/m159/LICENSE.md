@@ -36,11 +36,19 @@ These parts of the repository are ported from [Skia](https://skia.googlesource.c
 - `lean/Raster/Skia/Draw.lean`, from `src/core/SkBitmapDevice.cpp`, `src/core/SkCanvas.cpp`, `src/core/SkDraw.cpp`,
   `src/core/SkStrokeRec.cpp` and `src/core/SkM44.cpp`;
 - `lean/Raster/Skia/Device.lean`, from `src/core/SkBlitter_ARGB32.cpp`, `src/core/SkBlitter_A8.cpp` and
-  `src/core/SkScalerContext.cpp`.
+  `src/core/SkScalerContext.cpp`;
+- `lean/Raster/Color/Skia/Space.lean`, from `src/core/SkColorSpace.cpp`, `src/core/SkColorSpacePriv.h` and `include/core/SkColorSpace.h`, and for
+  `skcms_ApproximatelyEqualProfiles` from `modules/skcms/skcms.cc`;
+- `lean/Raster/Color/Skia/Steps.lean`, from `src/core/SkColorSpaceXformSteps.cpp` and `src/opts/SkRasterPipeline_opts.h`;
+- `lean/Raster/Color/Skia/ToneMap.lean`, from `src/codec/SkHdrAgtm.cpp` and `src/codec/SkHdrAgtmParse.cpp`;
+- `lean/Raster/Color/Skcms/Transfer.lean`, `lean/Raster/Color/Skcms/Profile.lean`, `lean/Raster/Color/Skcms/Transform.lean` and
+  `lean/Raster/Color/Skcms/Fit.lean`, from `modules/skcms/skcms.cc`, `modules/skcms/src/Transform_inl.h` and `modules/skcms/src/skcms_Transform.h`, and
+  for the profiles that Chromium takes from `rust/icc/icc_parse.rs`.
 
 The changes: they are written in Lean, with lists in the place of linked structures, and without what only makes them faster.
 
-They are under the notice and license below, and not under the MIT license of the rest of the repository.
+They are under the notices and licenses below, and not under the MIT license of the rest of the repository: those in `lean/Raster/Color/Skcms/` under the second one, for
+`modules/skcms` has its own.
 
 ## Skia
 
@@ -61,6 +69,36 @@ met:
   * Neither the name of the copyright holder nor the names of its
     contributors may be used to endorse or promote products derived
     from this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+"AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
+A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
+OWNER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
+DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
+THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+(INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+## skcms
+
+Copyright (c) 2018 Google LLC All rights reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are
+met:
+
+   * Redistributions of source code must retain the above copyright
+notice, this list of conditions and the following disclaimer.
+   * Redistributions in binary form must reproduce the above
+copyright notice, this list of conditions and the following disclaimer
+in the documentation and/or other materials provided with the
+distribution.
+   * Neither the name of Google LLC nor the names of its
+contributors may be used to endorse or promote products derived from
+this software without specific prior written permission.
 
 THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
 "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
