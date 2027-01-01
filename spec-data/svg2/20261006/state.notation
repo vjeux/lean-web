@@ -12,6 +12,21 @@ helper ReflectingAttributes: what an element keeps: the objects that it made for
     set object.[[reference]] = null
     set object.[[timing]] = ~none~
 
+helper RequiredCSSFeatures: an element with a style sheet has none until CSS has read its block
+
+  operation initial SVGStyleElement(object)
+    set object.[[associated CSS style sheet]] = null
+
+helper RequiredCSSFeatures: as an SVG `style`; HTML gives its own `style` the same
+
+  operation initial HTMLLinkElement of svg2(object)
+    set object.[[associated CSS style sheet]] = null
+
+helper RequiredCSSFeatures: as an SVG `style`: the one that `xml-stylesheet` names has to be fetched
+
+  operation initial ProcessingInstruction of svg2(object)
+    set object.[[associated CSS style sheet]] = null
+
 helper UseElement: a `use` whose URL nobody has processed yet refers to nothing
 
   operation initial SVGUseElement(object)
@@ -170,27 +185,43 @@ helper UseShadowTree: a shadow root of a `use`, which gets the style sheets of t
 
 # The members that read an attribute with a value for its animation too.
 
-helper __svg__SVGAnimatedString__baseVal: “On getting `baseVal` or `animVal`, the following steps are run”: the same steps give `animVal`
+helper __svg__SVGAnimatedString__baseVal: “On getting `baseVal` or `animVal`, the following steps are run”: the same steps give `animVal` where nothing is animated (docs/spec-issues/animval-shows-the-animation.md)
 
   operation get SVGAnimatedString.animVal(thisObject)
+    let attribute = thisObject.[[reflected attribute]]
+    let text = TheAnimatedTextOf(attribute.[[element]], attribute.[[name]])
+    if text is not ~none~ then return text
     return algorithm "get SVGAnimatedString.baseVal".(thisObject)
 
 helper __svg__SVGAnimatedNumber__baseVal: “On getting `baseVal` or `animVal`, the following steps are run”
 
   operation get SVGAnimatedNumber.animVal(thisObject)
-    return algorithm "get SVGAnimatedNumber.baseVal".(thisObject)
+    return TheShownNumberOf(thisObject)
 
 helper __svg__SVGAnimatedInteger__baseVal: “On getting `baseVal` or `animVal`, the following steps are run”
 
   operation get SVGAnimatedInteger.animVal(thisObject)
-    return algorithm "get SVGAnimatedInteger.baseVal".(thisObject)
+    return TheShownNumberOf(thisObject)
+
+helper __svg__SVGAnimatedNumber__baseVal: the same steps with the value that is shown (docs/spec-issues/animval-shows-the-animation.md)
+
+  operation TheShownNumberOf(object)
+    let value = AsANumber(TheShownValueOf(object.[[reflected attribute]]))
+    if TakesASecondNumber(object.[[reflected attribute]]) is false then return value
+    if object.[[which it reflects]] is ~first~ then return TheFirstNumberOf(value)
+    if #listLength(value) > 1 then return value[1]
+    return TheImplicitSecondValueOf(object.[[reflected attribute]], value)
 
 helper __svg__SVGAnimatedEnumeration__baseVal: “On getting `baseVal` or `animVal`, the following steps are run”
 
   operation get SVGAnimatedEnumeration.animVal(thisObject)
-    return algorithm "get SVGAnimatedEnumeration.baseVal".(thisObject)
+    return TheNumericTypeValueOf(thisObject.[[reflected attribute]], AsANumber(TheShownValueOf(thisObject.[[reflected attribute]])))
 
 helper __svg__SVGAnimatedBoolean__baseVal: “On getting `baseVal` or `animVal`, the following steps are run”
 
   operation get SVGAnimatedBoolean.animVal(thisObject)
+    let attribute = thisObject.[[reflected attribute]]
+    let text = TheAnimatedTextOf(attribute.[[element]], attribute.[[name]])
+    if text is "true" then return true
+    if text is "false" then return false
     return algorithm "get SVGAnimatedBoolean.baseVal".(thisObject)

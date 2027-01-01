@@ -1944,9 +1944,7 @@ def «TheSubregionOf» : Alg :=
                   (.call n%"TheUnionBoxOf" [.var n%"box", .field (.var n%"input") n%"subregion"])]]
           [],
         .if_ 0x04
-          (.not
-            (.is (.call n%"AttributeWith" [.var n%"element", .lit .null, .lit (.string u%"x")])
-              (.lit .null)))
+          (.is (.call n%"IsSpecified" [.var n%"element", .lit (.string u%"x")]) (.lit (.bool true)))
           [
             .set 0x0400 (.var n%"box")
               (.call n%"Rectangle"
@@ -1961,9 +1959,7 @@ def «TheSubregionOf» : Alg :=
                   .field (.var n%"box") n%"width",
                   .field (.var n%"box") n%"height"])] [],
         .if_ 0x05
-          (.not
-            (.is (.call n%"AttributeWith" [.var n%"element", .lit .null, .lit (.string u%"y")])
-              (.lit .null)))
+          (.is (.call n%"IsSpecified" [.var n%"element", .lit (.string u%"y")]) (.lit (.bool true)))
           [
             .set 0x0500 (.var n%"box")
               (.call n%"Rectangle"
@@ -1978,9 +1974,8 @@ def «TheSubregionOf» : Alg :=
                   .field (.var n%"box") n%"width",
                   .field (.var n%"box") n%"height"])] [],
         .if_ 0x06
-          (.not
-            (.is (.call n%"AttributeWith" [.var n%"element", .lit .null, .lit (.string u%"width")])
-              (.lit .null)))
+          (.is (.call n%"IsSpecified" [.var n%"element", .lit (.string u%"width")])
+            (.lit (.bool true)))
           [
             .set 0x0600 (.var n%"box")
               (.call n%"Rectangle"
@@ -1995,9 +1990,8 @@ def «TheSubregionOf» : Alg :=
                       .var n%"process"],
                   .field (.var n%"box") n%"height"])] [],
         .if_ 0x07
-          (.not
-            (.is (.call n%"AttributeWith" [.var n%"element", .lit .null, .lit (.string u%"height")])
-              (.lit .null)))
+          (.is (.call n%"IsSpecified" [.var n%"element", .lit (.string u%"height")])
+            (.lit (.bool true)))
           [
             .set 0x0700 (.var n%"box")
               (.call n%"Rectangle"
@@ -2091,23 +2085,18 @@ def «TheInputFor» : Alg :=
     quantities := true,
     body := .steps
       [
-        .let_ 0x01 n%"attribute"
-          (.call n%"AttributeWith" [.var n%"element", .lit .null, .var n%"name"]),
-        .if_ 0x02 (.is (.var n%"attribute") (.lit .null))
+        .let_ 0x01 n%"reference" (.call n%"TheSpecifiedTextOf" [.var n%"element", .var n%"name"]),
+        .if_ 0x02 (.is (.var n%"reference") (.lit (.enum n%"none")))
           [.return_ 0x0200 (.field (.var n%"process") n%"last")] [],
-        .let_ 0x03 n%"standard"
-          (.call n%"TheStandardInput" [.field (.var n%"attribute") n%"value", .var n%"process"]),
+        .let_ 0x03 n%"standard" (.call n%"TheStandardInput" [.var n%"reference", .var n%"process"]),
         .if_ 0x04 (.not (.is (.var n%"standard") (.lit (.enum n%"none"))))
           [.return_ 0x0400 (.var n%"standard")] [],
         .if_ 0x05
-          (.is
-            (.call n%"MapHas"
-              [.field (.var n%"process") n%"results", .field (.var n%"attribute") n%"value"])
+          (.is (.call n%"MapHas" [.field (.var n%"process") n%"results", .var n%"reference"])
             (.lit (.bool true)))
           [
             .return_ 0x0500
-              (.call n%"ItemAt"
-                [.field (.var n%"process") n%"results", .field (.var n%"attribute") n%"value"])] [],
+              (.call n%"ItemAt" [.field (.var n%"process") n%"results", .var n%"reference"])] [],
         .return_ 0x06 (.field (.var n%"process") n%"last")] }
 
 set_option exponentiation.threshold 16777216 in

@@ -59,6 +59,17 @@ def «ASegmentFor» : Alg :=
         .set 0x02 (.field (.var n%"segment") n%"command") (.var n%"command"),
         .return_ 0x03 (.var n%"segment")] }
 
+def «initial SVGPathSegment» : Alg :=
+  { id := n%"initial SVGPathSegment",
+    clause := n%"InterfaceSVGPathSegment",
+    params := [{ name := n%"object" }],
+    quantities := true,
+    body := .steps
+      [
+        .set 0x01 (.field (.var n%"object") n%"command")
+          (.record n%"Record" [n%"letter", n%"parameters"] [.lit (.string u%"Z"), .list []]),
+        .return_ 0x02 (.lit (.enum n%"unused"))] }
+
 def «get SVGPathSegment.type» : Alg :=
   { id := n%"get SVGPathSegment.type",
     clause := n%"InterfaceSVGPathSegment",

@@ -1284,8 +1284,8 @@ def «CombinedParameterByParameter» : Alg :=
     quantities := true,
     body := .steps
       [
-        .let_ 0x01 n%"a" (.call n%"TheCommandsOf" [.var n%"first"]),
-        .let_ 0x02 n%"b" (.call n%"TheCommandsOf" [.var n%"second"]),
+        .let_ 0x01 n%"a" (.var n%"first"),
+        .let_ 0x02 n%"b" (.var n%"second"),
         .let_ 0x03 n%"combined" (.list []),
         .forEach 0x04 n%"index"
           (.call n%"TheExclusiveRange" [.lit (.math 0 1), .call n%"SizeOf" [.var n%"a"]])
@@ -1310,7 +1310,12 @@ def «CombinedParameterByParameter» : Alg :=
                 .if_ 0x040303 (.is (.var n%"progress") (.lit (.enum n%"added")))
                   [
                     .act 0x04030300 .append
-                      [.prim .add [.var n%"from", .var n%"to"], .var n%"parameters"]]
+                      [
+                        .call n%"AsAFlagIfItIsOne"
+                          [
+                            .call n%"ItemAt" [.var n%"kinds", .var n%"place"],
+                            .prim .add [.var n%"from", .var n%"to"]],
+                        .var n%"parameters"]]
                   [
                     .act 0x04030300 .append
                       [
@@ -1329,6 +1334,171 @@ def «CombinedParameterByParameter» : Alg :=
                     .var n%"parameters"],
                 .var n%"combined"]],
         .return_ 0x05 (.var n%"combined")] }
+
+def «AsAFlagIfItIsOne» : Alg :=
+  { id := n%"AsAFlagIfItIsOne",
+    clause := n%"TheDProperty",
+    params := [{ name := n%"kind" }, { name := n%"value" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01
+          (.or
+            [
+              .not (.is (.var n%"kind") (.lit (.enum n%"flag"))),
+              .compare .eq (.var n%"value") (.lit (.math 0 1))]) [.return_ 0x0100 (.var n%"value")]
+          [],
+        .return_ 0x02 (.lit (.math 1 1))] }
+
+def «TheCommandsMultiplied» : Alg :=
+  { id := n%"TheCommandsMultiplied",
+    clause := n%"TheDProperty",
+    params := [{ name := n%"commands" }, { name := n%"times" }],
+    quantities := true,
+    body := .steps
+      [
+        .let_ 0x01 n%"multiplied" (.list []),
+        .forEach 0x02 n%"command" (.var n%"commands")
+          [
+            .let_ 0x0201 n%"kinds"
+              (.call n%"TheParametersOfACommand" [.field (.var n%"command") n%"letter"]),
+            .let_ 0x0202 n%"parameters" (.list []),
+            .forEach 0x0203 n%"place"
+              (.call n%"TheExclusiveRange" [.lit (.math 0 1), .call n%"SizeOf" [.var n%"kinds"]])
+              [
+                .act 0x020300 .append
+                  [
+                    .call n%"AsAFlagIfItIsOne"
+                      [
+                        .call n%"ItemAt" [.var n%"kinds", .var n%"place"],
+                        .prim .mul
+                          [
+                            .call n%"ItemAt"
+                              [.field (.var n%"command") n%"parameters", .var n%"place"],
+                            .var n%"times"]],
+                    .var n%"parameters"]],
+            .act 0x0204 .append
+              [
+                .record n%"Record" [n%"letter", n%"parameters"]
+                  [.field (.var n%"command") n%"letter", .var n%"parameters"],
+                .var n%"multiplied"]],
+        .return_ 0x03 (.var n%"multiplied")] }
+
+def «TheAbsoluteCommandsOf» : Alg :=
+  { id := n%"TheAbsoluteCommandsOf",
+    clause := n%"TheDProperty",
+    params := [{ name := n%"commands" }],
+    quantities := true,
+    body := .steps
+      [
+        .let_ 0x01 n%"path" (.call n%"NewPath" []),
+        .let_ 0x02 n%"pen"
+          (.record n%"Record" [n%"x", n%"y", n%"control point", n%"last"]
+            [.lit (.math 0 1), .lit (.math 0 1), .lit (.enum n%"none"), .lit (.enum n%"none")]),
+        .let_ 0x03 n%"absolute" (.list []),
+        .forEach 0x04 n%"command" (.var n%"commands")
+          [
+            .let_ 0x0401 n%"letter"
+              (.call n%"AsciiUppercase" [.field (.var n%"command") n%"letter"]),
+            .let_ 0x0402 n%"parameters" (.field (.var n%"command") n%"parameters"),
+            .if_ 0x0403 (.not (.is (.field (.var n%"command") n%"letter") (.var n%"letter")))
+              [
+                .set 0x040300 (.var n%"parameters")
+                  (.call n%"MovedParameters"
+                    [
+                      .var n%"letter",
+                      .var n%"parameters",
+                      .field (.var n%"pen") n%"x",
+                      .field (.var n%"pen") n%"y"])] [],
+            .act 0x0404 .append
+              [
+                .record n%"Record" [n%"letter", n%"parameters"]
+                  [.var n%"letter", .var n%"parameters"],
+                .var n%"absolute"],
+            .perform 0x0405 (.call n%"DrawACommand" [.var n%"path", .var n%"pen", .var n%"command"])],
+        .return_ 0x05 (.var n%"absolute")] }
+
+def «MovedParameters» : Alg :=
+  { id := n%"MovedParameters",
+    clause := n%"TheDProperty",
+    params := [{ name := n%"letter" }, { name := n%"parameters" }, { name := n%"x" }, { name := n%"y" }],
+    quantities := true,
+    body := .steps
+      [
+        .let_ 0x01 n%"moved" (.list []),
+        .forEach 0x02 n%"place"
+          (.call n%"TheExclusiveRange" [.lit (.math 0 1), .call n%"SizeOf" [.var n%"parameters"]])
+          [
+            .if_ 0x0201
+              (.and
+                [
+                  .is (.var n%"letter") (.lit (.string u%"A")),
+                  .compare .lt (.var n%"place") (.lit (.math 5 1))])
+              [
+                .act 0x020100 .append
+                  [.call n%"ItemAt" [.var n%"parameters", .var n%"place"], .var n%"moved"]]
+              [
+                .if_ 0x0202
+                  (.or
+                    [
+                      .is (.var n%"letter") (.lit (.string u%"V")),
+                      .and
+                        [
+                          .is (.var n%"letter") (.lit (.string u%"A")),
+                          .compare .eq (.var n%"place") (.lit (.math 6 1))],
+                      .and
+                        [
+                          .not (.is (.var n%"letter") (.lit (.string u%"A"))),
+                          .compare .eq (.prim .modulo [.var n%"place", .lit (.math 2 1)])
+                            (.lit (.math 1 1))]])
+                  [
+                    .act 0x020200 .append
+                      [
+                        .prim .add
+                          [.call n%"ItemAt" [.var n%"parameters", .var n%"place"], .var n%"y"],
+                        .var n%"moved"]]
+                  [
+                    .act 0x020300 .append
+                      [
+                        .prim .add
+                          [.call n%"ItemAt" [.var n%"parameters", .var n%"place"], .var n%"x"],
+                        .var n%"moved"]]]],
+        .return_ 0x03 (.var n%"moved")] }
+
+def «InterpolatedByItsOwnRule» : Alg :=
+  { id := n%"InterpolatedByItsOwnRule",
+    clause := n%"interpolationDashPattern",
+    params := [{ name := n%"kind" }, { name := n%"first" }, { name := n%"second" }, { name := n%"progress" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01 (.is (.var n%"kind") (.lit (.enum n%"path")))
+          [
+            .let_ 0x0100 n%"way"
+              (.call n%"TheInterpolatedPathData"
+                [.var n%"first", .var n%"second", .var n%"progress"])]
+          [
+            .let_ 0x0100 n%"way"
+              (.call n%"CombineTwoDashPatterns" [.var n%"first", .var n%"second"])],
+        .if_ 0x02 (.not (.isA (.var n%"way") (.kind .list)))
+          [
+            .if_ 0x0201
+              (.compare .lt (.var n%"progress") (.prim .div [.lit (.math 1 1), .lit (.math 2 1)]))
+              [.return_ 0x020100 (.field (.var n%"way") n%"first")]
+              [.return_ 0x020100 (.field (.var n%"way") n%"second")]] [],
+        .if_ 0x03 (.is (.var n%"kind") (.lit (.enum n%"path"))) [.return_ 0x0300 (.var n%"way")] [],
+        .return_ 0x04
+          (.call n%"MappedWith"
+            [
+              .var n%"way",
+              .closure false [{ name := n%"pair" }] [n%"progress"]
+                [
+                  .return_ 0x0400
+                    (.call n%"InterpolatedPart"
+                      [
+                        .call n%"ItemAt" [.var n%"pair", .lit (.math 0 1)],
+                        .call n%"ItemAt" [.var n%"pair", .lit (.math 1 1)],
+                        .var n%"progress"])]])] }
 
 def «CombinedDiscretely» : Alg :=
   { id := n%"CombinedDiscretely",

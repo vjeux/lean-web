@@ -262,25 +262,25 @@ def «TheColorMatrixOf» : Alg :=
         .if_ 0x02 (.is (.var n%"type") (.lit (.string u%"luminanceToAlpha")))
           [.return_ 0x0200 (.call n%"TheLuminanceToAlphaMatrix" [])] [],
         .let_ 0x03 n%"values" (.call n%"TheDefaultValuesOf" [.var n%"type"]),
-        .let_ 0x04 n%"given"
-          (.call n%"AttributeWith" [.var n%"element", .lit .null, .lit (.string u%"values")]),
-        .if_ 0x05 (.not (.is (.var n%"given") (.lit .null)))
+        .if_ 0x04
+          (.is (.call n%"IsSpecified" [.var n%"element", .lit (.string u%"values")])
+            (.lit (.bool true)))
           [
-            .set 0x0500 (.var n%"values")
-              (.call n%"TheNumbersOfAList" [.field (.var n%"given") n%"value"])] [],
-        .if_ 0x06 (.is (.var n%"type") (.lit (.string u%"matrix")))
+            .set 0x0400 (.var n%"values")
+              (.call n%"TheNumbersOfAList" [.var n%"element", .lit (.string u%"values")])] [],
+        .if_ 0x05 (.is (.var n%"type") (.lit (.string u%"matrix")))
           [
-            .if_ 0x0601 (.compare .eq (.call n%"SizeOf" [.var n%"values"]) (.lit (.math 20 1)))
-              [.return_ 0x060100 (.var n%"values")]
-              [.return_ 0x060100 (.lit (.enum n%"pass through"))]] [],
-        .if_ 0x07 (.not (.is (.call n%"SizeOf" [.var n%"values"]) (.lit (.math 1 1))))
-          [.return_ 0x0700 (.lit (.enum n%"pass through"))] [],
-        .if_ 0x08 (.is (.var n%"type") (.lit (.string u%"saturate")))
+            .if_ 0x0501 (.compare .eq (.call n%"SizeOf" [.var n%"values"]) (.lit (.math 20 1)))
+              [.return_ 0x050100 (.var n%"values")]
+              [.return_ 0x050100 (.lit (.enum n%"pass through"))]] [],
+        .if_ 0x06 (.not (.is (.call n%"SizeOf" [.var n%"values"]) (.lit (.math 1 1))))
+          [.return_ 0x0600 (.lit (.enum n%"pass through"))] [],
+        .if_ 0x07 (.is (.var n%"type") (.lit (.string u%"saturate")))
           [
-            .return_ 0x0800
+            .return_ 0x0700
               (.call n%"TheSaturateMatrix" [.call n%"ItemAt" [.var n%"values", .lit (.math 0 1)]])]
           [],
-        .return_ 0x09
+        .return_ 0x08
           (.call n%"TheHueRotateMatrix" [.call n%"ItemAt" [.var n%"values", .lit (.math 0 1)]])] }
 
 def «TheSaturateMatrix» : Alg :=
@@ -458,19 +458,17 @@ def «TheIdentityColorMatrix» : Alg :=
                   [.act 0x02010100 .append [.lit (.math 0 1), .var n%"matrix"]]]],
         .return_ 0x03 (.var n%"matrix")] }
 
-set_option exponentiation.threshold 16777216 in
 def «TheNumbersOfAList» : Alg :=
   { id := n%"TheNumbersOfAList",
     clause := n%"feColorMatrixElement",
-    params := [{ name := n%"text" }],
+    params := [{ name := n%"element" }, { name := n%"name" }],
     quantities := true,
     body := .steps
       [
-        .let_ 0x01 n%"numbers"
-          (.call n%"ParseSomethingAccordingToACSSGrammar"
-            [.var n%"text", .lit (.string u%"[ [ <number> ,? ]* <number> ]?")]),
-        .if_ 0x02 (.is (.var n%"numbers") (.lit (.enum n%"failure"))) [.return_ 0x0200 (.list [])]
-          [],
+        .let_ 0x01 n%"numbers" (.call n%"TheSpecifiedValueOf" [.var n%"element", .var n%"name"]),
+        .if_ 0x02
+          (.isOneOf (.var n%"numbers") [.lit (.enum n%"not specified"), .lit (.enum n%"failure")])
+          [.return_ 0x0200 (.list [])] [],
         .return_ 0x03 (.var n%"numbers")] }
 
 def «FeComponentTransfer» : Alg :=
@@ -576,13 +574,13 @@ def «ReadATransferFunction» : Alg :=
     body := .steps
       [
         .let_ 0x01 n%"table" (.list []),
-        .let_ 0x02 n%"given"
-          (.call n%"AttributeWith" [.var n%"element", .lit .null, .lit (.string u%"tableValues")]),
-        .if_ 0x03 (.not (.is (.var n%"given") (.lit .null)))
+        .if_ 0x02
+          (.is (.call n%"IsSpecified" [.var n%"element", .lit (.string u%"tableValues")])
+            (.lit (.bool true)))
           [
-            .set 0x0300 (.var n%"table")
-              (.call n%"TheNumbersOfAList" [.field (.var n%"given") n%"value"])] [],
-        .return_ 0x04
+            .set 0x0200 (.var n%"table")
+              (.call n%"TheNumbersOfAList" [.var n%"element", .lit (.string u%"tableValues")])] [],
+        .return_ 0x03
           (.record n%"transfer function"
             [n%"type", n%"table", n%"slope", n%"intercept", n%"amplitude", n%"exponent", n%"offset"]
             [
@@ -1497,8 +1495,7 @@ def «TheKernelOf» : Alg :=
     body := .steps
       [
         .let_ 0x01 n%"weights"
-          (.call n%"TheNumbersOfAList"
-            [.call n%"TheTextOfAnAttribute" [.var n%"element", .lit (.string u%"kernelMatrix")]]),
+          (.call n%"TheNumbersOfAList" [.var n%"element", .lit (.string u%"kernelMatrix")]),
         .if_ 0x02
           (.or
             [
@@ -1835,25 +1832,24 @@ def «TheDivisorOf» : Alg :=
     quantities := true,
     body := .steps
       [
-        .let_ 0x01 n%"attribute"
-          (.call n%"AttributeWith" [.var n%"element", .lit .null, .lit (.string u%"divisor")]),
-        .if_ 0x02
+        .if_ 0x01
           (.and
             [
-              .not (.is (.var n%"attribute") (.lit .null)),
+              .is (.call n%"IsSpecified" [.var n%"element", .lit (.string u%"divisor")])
+                (.lit (.bool true)),
               .not
                 (.is
                   (.call n%"TheValueOfAnAttribute" [.var n%"element", .lit (.string u%"divisor")])
                   (.lit (.math 0 1)))])
           [
-            .return_ 0x0200
+            .return_ 0x0100
               (.call n%"TheValueOfAnAttribute" [.var n%"element", .lit (.string u%"divisor")])] [],
-        .let_ 0x03 n%"sum" (.lit (.math 0 1)),
-        .forEach 0x04 n%"weight" (.var n%"weights")
-          [.set 0x0400 (.var n%"sum") (.prim .add [.var n%"sum", .var n%"weight"])],
-        .if_ 0x05 (.compare .eq (.var n%"sum") (.lit (.math 0 1)))
-          [.return_ 0x0500 (.lit (.math 1 1))] [],
-        .return_ 0x06 (.var n%"sum")] }
+        .let_ 0x02 n%"sum" (.lit (.math 0 1)),
+        .forEach 0x03 n%"weight" (.var n%"weights")
+          [.set 0x0300 (.var n%"sum") (.prim .add [.var n%"sum", .var n%"weight"])],
+        .if_ 0x04 (.compare .eq (.var n%"sum") (.lit (.math 0 1)))
+          [.return_ 0x0400 (.lit (.math 1 1))] [],
+        .return_ 0x05 (.var n%"sum")] }
 
 def «TheTargetOf» : Alg :=
   { id := n%"TheTargetOf",
@@ -1863,7 +1859,7 @@ def «TheTargetOf» : Alg :=
     body := .steps
       [
         .if_ 0x01
-          (.is (.call n%"AttributeWith" [.var n%"element", .lit .null, .var n%"name"]) (.lit .null))
+          (.is (.call n%"IsSpecified" [.var n%"element", .var n%"name"]) (.lit (.bool false)))
           [.return_ 0x0100 (.prim .floor [.prim .div [.var n%"order", .lit (.math 2 1)]])] [],
         .return_ 0x02 (.call n%"TheValueOfAnAttribute" [.var n%"element", .var n%"name"])] }
 
@@ -2402,10 +2398,8 @@ def «TheConeOfASpotLight» : Alg :=
     body := .steps
       [
         .if_ 0x01
-          (.is
-            (.call n%"AttributeWith"
-              [.var n%"source", .lit .null, .lit (.string u%"limitingConeAngle")]) (.lit .null))
-          [.return_ 0x0100 (.lit (.enum n%"no cone"))] [],
+          (.is (.call n%"IsSpecified" [.var n%"source", .lit (.string u%"limitingConeAngle")])
+            (.lit (.bool false))) [.return_ 0x0100 (.lit (.enum n%"no cone"))] [],
         .return_ 0x02
           (.call n%"TheCosineOf"
             [

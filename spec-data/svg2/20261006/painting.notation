@@ -183,6 +183,14 @@ helper PathLengthAttribute: with a “pathLength” of 0 “any non-percentage v
 
 prose StrokeDashing: If any value in the list is negative, the <dasharray> value is invalid. If all of the values in the list are zero, then the stroke is rendered as a solid line without any dashing.
 
+  operation IsAnInvalidDashPattern(values)
+    if values is not a List then return false
+    for each value in values
+      if IsNegative(value) is true then return true
+    return false
+
+prose StrokeDashing: If any value in the list is negative, the <dasharray> value is invalid. If all of the values in the list are zero, then the stroke is rendered as a solid line without any dashing.
+
   operation HasDashes(element)
     let dashes = TheEvenNumberOfDashesOf(element)
     for each dash in dashes
@@ -437,10 +445,27 @@ prose PaintServerTemplates: For any of the specified attributes not defined on t
   operation TheTemplateValueOf(element, name)
     let one = element
     while one is not null
-      let attribute = AttributeWith(one, null, name)
-      if attribute is not null and CanBeTakenFromATemplate(element, one, name) is true then return attribute.[[value]]
+      if CanBeTakenFromATemplate(element, one, name) is true then
+        if IsAnimatedNow(one, name) is true then
+          if IsATransformAttribute(name) is false and TheKindOfAnAttribute(one, name) is ~other~ then return ThePresentationValue(one, name, ~none~)
+          return TheValueByAnimationsOf(one, name, TheBaseForATemplate(one, name))
+        let attribute = AttributeWith(one, null, name)
+        if attribute is not null then return attribute.[[value]]
       set one = TheTemplateOf(one)
     return TheInitialValueOfAnAttribute(element, name)
+
+helper PaintServerTemplates: what an animation of an attribute of a paint server begins with
+
+  operation TheBaseForATemplate(element, name)
+    if IsATransformAttribute(name) is true then return TheFunctionsOfATransformAttribute(element)
+    return TheBaseValueOf(TheReflectedAttributeOf(element, name))
+
+helper PaintServerTemplates: the same, read by the grammar of the attribute; an animation gives it as it is
+
+  operation TheParsedTemplateValueOf(element, name)
+    let value = TheTemplateValueOf(element, name)
+    if value is a String then return ParseAnAttributeValue(element, name, value)
+    return value
 
 prose PaintServerTemplates: Which attributes are duplicated from the template
 
@@ -464,8 +489,11 @@ prose PaintServerTemplates: If the current element has no child elements other t
 prose PaintServerTemplates: If the current element has no child elements other than descriptive elements, the user agent must generate a shadow tree for this element, which must behave equivalently to a use-element shadow tree, except that the host is the current paint server element. The source elements in the referenced document subtree for the element instances cloned into the shadow tree are:
 
   operation HasOnlyDescriptiveChildren(element)
+    note "A gradient counts only its `stop` elements: docs/spec-issues/content-of-a-gradient.md."
+    let isGradient = IsAnSVGElementNamedOneOf(element, « "linearGradient", "radialGradient" »)
     for each child in element.[[children]]
-      if IsAnElement(child) is true and IsADescriptiveElement(child) is false then return false
+      if isGradient is true and IsAnSVGElementNamed(child, "stop") is true then return false
+      if isGradient is false and IsAnElement(child) is true and IsADescriptiveElement(child) is false then return false
     return true
 
 prose PaintServerTemplates: When a paint-server element has a shadow tree, the element instances in that tree must be used in rendering the paint server effect, as if they were the paint server element's own children.
@@ -483,7 +511,7 @@ prose LinearGradientAttributes: If gradientUnits=*"userSpaceOnUse"*, 'x1', 'y1',
 prose LinearGradientAttributes: If gradientUnits=*"objectBoundingBox"*, the user coordinate system for attributes 'x1', 'y1', 'x2' and 'y2' is established using the bounding box of the element to which the gradient is applied (see Object bounding box units) and then applying the transform specified by attribute 'gradientTransform'. Percentages represent values relative to the bounding box for the object.
 
   operation TheNumberOfAGradient(gradient, name, element, direction)
-    let value = ParseAnAttributeValue(gradient, name, TheTemplateValueOf(gradient, name))
+    let value = TheParsedTemplateValueOf(gradient, name)
     if value is ~failure~ or (name is one of ("r", "fr") and IsNegative(value) is true) then set value = ParseAnAttributeValue(gradient, name, TheInitialValueOfAnAttribute(gradient, name))
     if TheTemplateValueOf(gradient, "gradientUnits") is "userSpaceOnUse" then return InUserUnits(value, element, direction)
     return AsAFractionOfTheBox(value)
@@ -493,7 +521,7 @@ prose LinearGradientAttributes: Contains the definition of an optional additiona
   operation TheMatrixOfAnAttribute(element, name)
     let text = TheTemplateValueOf(element, name)
     if text is ~none~ then return Matrix2D(1, 0, 0, 1, 0, 0)
-    let value = ParseAPropertyValue("transform", text)
+    let value = WithoutWords(text)
     if value is ~failure~ or value is ~none~ then return Matrix2D(1, 0, 0, 1, 0, 0)
     return TheMatrixOfATransformList(value)
 
@@ -554,7 +582,7 @@ prose RadialGradientAttributes: If the element references an element that specif
   operation IsSpecifiedByItOrATemplate(gradient, name)
     let one = gradient
     while one is not null
-      if AttributeWith(one, null, name) is not null then return true
+      if IsSpecified(one, name) is true then return true
       set one = TheTemplateOf(one)
     return false
 
@@ -597,8 +625,8 @@ prose GradientStops: The vector of colors to use in a gradient is defined by the
 prose GradientStopAttributes: Indicates were the gradient stop is placed. For linear gradients, the 'offset' attribute represents a location along the gradient vector. For radial gradients, it represents a fractional distance from the edge of the innermost/smallest circle to the edge of the outermost/largest circle.
 
   operation TheOffsetOfAStop(stop)
-    let value = ParseAnAttributeValue(stop, "offset", TheReflectedString(stop, "offset"))
-    if value is ~failure~ then return 0
+    let value = TheSpecifiedValueOf(stop, "offset")
+    if value is one of (~not specified~, ~failure~) then return 0
     return #clamp(AsANumber(value), 0, 1)
 
 prose StopColorProperties: The stop-opacity property defines the opacity of a given gradient stop. The opacity value used for the gradient calculation is the product of the value of stop-opacity and the opacity of the value of stop-color. For stop-color value types of that don't include explicit opacity information, the opacity of that component must be treated as 1.
@@ -676,7 +704,7 @@ prose PatternElementAttributes: If patternUnits=*"userSpaceOnUse"*, 'x', 'y', 'w
 prose PatternElementAttributes: If patternUnits=*"objectBoundingBox"*, the user coordinate system for attributes 'x', 'y', 'width' and 'height' is established using the bounding box of the element to which the pattern is applied (see Object bounding box units) and then applying the transform specified by attribute 'patternTransform'. Percentages represent values relative to the bounding box for the object.
 
   operation TheNumberOfAPattern(pattern, name, element, direction)
-    let value = ParseAnAttributeValue(pattern, name, TheTemplateValueOf(pattern, name))
+    let value = TheParsedTemplateValueOf(pattern, name)
     if value is ~failure~ then return 0
     if TheTemplateValueOf(pattern, "patternUnits") is "objectBoundingBox" then return AsAFractionOfTheBox(value)
     return InUserUnits(value, element, direction)

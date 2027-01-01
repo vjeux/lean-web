@@ -212,7 +212,29 @@ helper Units: the value of an attribute, in user units
 helper syntax: what an attribute has, or its initial value when it has none or an invalid one
 
   operation TheValueOfAnAttribute(element, name)
-    return TheBaseValueOf(TheReflectedAttributeOf(element, name))
+    return TheAnimatedValueOver(element, name, TheBaseValueOf(TheReflectedAttributeOf(element, name)))
+
+helper syntax: what an attribute has that is there or that an animation gives, `~failure~` when it is wrong, and `~not specified~` without one
+
+  operation TheSpecifiedValueOf(element, name)
+    if IsSpecified(element, name) is false then return ~not specified~
+    if IsAnimatedNow(element, name) is true then return TheValueOfAnAttribute(element, name)
+    return ParseAnAttributeValue(element, name, AttributeWith(element, null, name).[[value]])
+
+helper syntax: an attribute that is there, or that an animation gives
+
+  operation IsSpecified(element, name)
+    if AttributeWith(element, null, name) is not null then return true
+    return IsAnimatedNow(element, name)
+
+helper syntax: the words of an attribute that is there or that an animation gives, or none
+
+  operation TheSpecifiedTextOf(element, name)
+    let text = TheAnimatedTextOf(element, name)
+    if text is not ~none~ then return text
+    let attribute = AttributeWith(element, null, name)
+    if attribute is null then return ~none~
+    return attribute.[[value]]
 
 helper RectElement: “the used value of width”
 

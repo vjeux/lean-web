@@ -51,6 +51,27 @@ helper __svg__SVGAnimatedEnumeration__baseVal: the current non-animated value of
   operation TheCurrentNonAnimatedValueOf(attribute)
     return AsANumber(TheBaseValueOf(attribute))
 
+helper InterfaceSVGAnimatedLength: what `animVal` shows: the value with its animations, as web-platform-tests asserts it and all three engines have it (docs/spec-issues/animval-shows-the-animation.md)
+
+  operation TheShownValueOf(attribute)
+    let base = TheBaseValueOf(attribute)
+    if IsATransformAttribute(attribute.[[name]]) is true then set base = TheFunctionsOfATransformAttribute(attribute.[[element]])
+    return TheAnimatedValueOver(attribute.[[element]], attribute.[[name]], base)
+
+helper InterfaceSVGAnimatedLength: the value of the part that an object is: `baseVal`, or `animVal`, which is read only
+
+  operation TheValueOfThePart(object)
+    if object.[[read only]] is true and IsAnimatedNow(object.[[reflected attribute]].[[element]], object.[[reflected attribute]].[[name]]) is true then return TheShownValueOf(object.[[reflected attribute]])
+    return TheBaseValueOf(object.[[reflected attribute]])
+
+helper TermSynchronizeList: the values of the part that a list is
+
+  operation TheValuesOfThePart(list)
+    let attribute = list.[[reflected attribute]]
+    if list.[[read only]] is true and IsAnimatedNow(attribute.[[element]], attribute.[[name]]) is true then return TheShownValueOf(attribute)
+    if IsPresentAndCanBeParsed(attribute) is true then return TheBaseValueOf(attribute)
+    return TheInitialValueOrAnEmptyListOf(attribute)
+
 helper InterfaceSVGAnimatedBoolean: the reflected attribute must be set to …
 
   operation SetTheReflectedAttribute(object, value)

@@ -562,6 +562,8 @@ AnimationAttributesAndProperties/prose-22 head
   whereas attributes and properties that cannot be animated are designated:
 AnimationAttributesAndProperties/prose-24 head
   Some properties are defined as being animatable but only for non-additive
+AnimationAttributesAndProperties/prose-25 issue rotate-and-orient-are-added-to
+  #4626694e75f90acb
 AnimationAttributesAndProperties/prose-27 reader
   Any deviation from the above table or other special note about the
 implicit-aria-semantics/requirement-1 text svg2#implicit-aria-semantics

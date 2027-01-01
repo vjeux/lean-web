@@ -20,7 +20,8 @@ def algs : NameMap Alg :=
       (.node n%"TheCurveOfAPartOfAnArc" «TheCurveOfAPartOfAnArc»
         (.node n%"TheNormalizedCommands" «TheNormalizedCommands»
           (.node n%"ThePlaceOnAnEllipse" «ThePlaceOnAnEllipse» .leaf .leaf) .leaf)
-        (.node n%"TheIndexOfTheCommandAt" «TheIndexOfTheCommandAt» .leaf .leaf)))
+        (.node n%"initial SVGPathSegment" «initial SVGPathSegment»
+          (.node n%"TheIndexOfTheCommandAt" «TheIndexOfTheCommandAt» .leaf .leaf) .leaf)))
     (.node n%"SVGPathElement.setPathData" «SVGPathElement.setPathData»
       (.node n%"ThePathOfTheFirstCommands" «ThePathOfTheFirstCommands»
         (.node n%"TheCommandsInTheAttribute" «TheCommandsInTheAttribute»

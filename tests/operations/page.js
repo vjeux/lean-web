@@ -1,6 +1,6 @@
 // What a browser runs the scripts with: the same functions as `lean-web-operations` gives them, and one answer for all cases, a line each: script, name, what it shows. A case that only our steps are asked
 // has its name there, and no answer.
-const files = (new URLSearchParams(location.search).get("files") ?? "shapes,strokes,boxes,markers,reflecting,pointers,paints,masks,filters,effects,backdrops,colors,blending,geometry,canvas,text,animation,smil,markup").split(",");
+const files = (new URLSearchParams(location.search).get("files") ?? "shapes,strokes,boxes,markers,reflecting,pointers,paints,masks,filters,effects,backdrops,colors,blending,geometry,canvas,text,animation,smil,attributes,markup").split(",");
 let cases = [];
 globalThis.test = (name, body) => cases.push([name, body]);
 globalThis.internal = (name) => cases.push([name, null]);
@@ -74,7 +74,7 @@ globalThis.style = (element, name) => getComputedStyle(element).getPropertyValue
     try { new Function(source)(); } catch (e) { lines.push([file, "the script", `${e}`].join("\t")); }
     for (const [name, body] of cases) {
       // A filter works on the pixels of the screen, so its pictures aren't drawn larger.
-      fine = file === "filters" || file === "effects" && /filter|fe[A-Z]|tile/.test(name) ? 1 : 45;
+      fine = file === "filters" || file === "attributes" && /kernelMatrix/.test(name) || file === "effects" && /filter|fe[A-Z]|tile/.test(name) ? 1 : 45;
       if (body === null) { lines.push([file, name].join("\t")); continue; }
       while (added.length > 0) added.pop().remove();
       let shown;

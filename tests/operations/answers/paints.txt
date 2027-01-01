@@ -111,3 +111,58 @@
 = 0,0,255,255*5 -*2 255,0,0,255 -*2 255,0,0,255 -*3 0,0,255,255 - 0,0,255,255 -*4 0,0,255,255*2 -*5 255,0,0,255 -*7
 [a marker below the stroke]
 = - 0,0,255,255*4 -*2 255,0,0,255*2 - 0,0,255,255 -*2 255,0,0,255*2 - 0,0,255,255 -*5 0,0,255,255 -*13
+[a gradient of another one, with nothing]
+= 0,0,255,255*2
+[a pattern of another one, with nothing]
+= 0,0,255,255*2
+[a gradient of another one, with text]
+= 0,0,255,255*2
+[a pattern of another one, with text]
+= 0,0,255,255*2
+[a gradient of another one, with a title]
+= 0,0,255,255*2
+[a pattern of another one, with a title]
+= -*2  (chromium, webkit)
+= 0,0,255,255*2  (firefox)
+[a gradient of another one, with a set]
+= 0,0,255,255*2
+[a pattern of another one, with a set]
+= -*2  (chromium, webkit)
+= 0,0,255,255*2  (firefox)
+[a gradient of another one, with an animate]
+= 0,0,255,255*2
+[a pattern of another one, with an animate]
+= -*2  (chromium, webkit)
+= 0,0,255,255*2  (firefox)
+[a gradient of another one, with a script]
+= 0,0,255,255*2
+[a pattern of another one, with a script]
+= -*2  (chromium, webkit)
+= 0,0,255,255*2  (firefox)
+[a gradient of another one, with a style]
+= 0,0,255,255*2
+[a pattern of another one, with a style]
+= -*2  (chromium, webkit)
+= 0,0,255,255*2  (firefox)
+[a gradient of another one, with a rect]
+= 0,0,255,255*2
+[a pattern of another one, with a rect]
+= 0,255,0,255 -
+[a gradient of another one, with a stop]
+= 0,255,0,255*2
+[a pattern of another one, with a stop]
+= -*2  (chromium, webkit)
+= 0,0,255,255*2  (firefox)
+[a gradient of another one, with a g]
+= 0,0,255,255*2
+[a pattern of another one, with a g]
+= -*2
+[a gradient of another one, with an unknown element]
+= 0,0,255,255*2
+[a pattern of another one, with an unknown element]
+= -*2
+[a gradient of another one, with an element of HTML]
+= 0,0,255,255*2
+[a pattern of another one, with an element of HTML]
+= -*2  (chromium, webkit)
+= 0,0,255,255*2  (firefox)

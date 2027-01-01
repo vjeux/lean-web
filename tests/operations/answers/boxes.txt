@@ -158,3 +158,23 @@
 [the point at 0 of <polygon/>]
 = 0 InvalidStateError  (chromium, firefox)
 = 0*3  (webkit)
+[an outermost svg with viewBox="0 0 0 0"]
+= 1 2 3 4 | 1 2 3 4 | 1 0*2 1 0*2 | 1 0*2 1 0*2
+[an inner svg with viewBox="0 0 0 0"]
+= 1 2 3 4 | 1 2 3 4 | 1 2 3 4 | 1 2 3 4 | 1 0*2 1 0*2 | 1 0*2 1 0*2  (chromium, webkit)
+= 0*4 | 0*4 | 1 2 3 4 | 1 2 3 4 | 1 0*2 1 0*2 | 1 0*2 1 0*2  (firefox)
+[an outermost svg with viewBox="0 0 0 5"]
+= 1 2 3 4 | 1 2 3 4 | 1 0*2 1 0*2 | 1 0*2 1 0*2
+[an inner svg with viewBox="0 0 0 5"]
+= 1 2 3 4 | 1 2 3 4 | 1 2 3 4 | 1 2 3 4 | 1 0*2 1 0*2 | 1 0*2 1 0*2  (chromium, webkit)
+= 0*4 | 0*4 | 1 2 3 4 | 1 2 3 4 | 1 0*2 1 0*2 | 1 0*2 1 0*2  (firefox)
+[an outermost svg with viewBox="0 0 5 0"]
+= 1 2 3 4 | 1 2 3 4 | 1 0*2 1 0*2 | 1 0*2 1 0*2
+[an inner svg with viewBox="0 0 5 0"]
+= 1 2 3 4 | 1 2 3 4 | 1 2 3 4 | 1 2 3 4 | 1 0*2 1 0*2 | 1 0*2 1 0*2  (chromium, webkit)
+= 0*4 | 0*4 | 1 2 3 4 | 1 2 3 4 | 1 0*2 1 0*2 | 1 0*2 1 0*2  (firefox)
+[an outermost svg with viewBox="1 2 0 0"]
+= 1 2 3 4 | 1 2 3 4 | 1 0*2 1 0*2 | 1 0*2 1 0*2
+[an inner svg with viewBox="1 2 0 0"]
+= 1 2 3 4 | 1 2 3 4 | 1 2 3 4 | 1 2 3 4 | 1 0*2 1 0*2 | 1 0*2 1 0*2  (chromium, webkit)
+= 0*4 | 0*4 | 1 2 3 4 | 1 2 3 4 | 1 0*2 1 0*2 | 1 0*2 1 0*2  (firefox)

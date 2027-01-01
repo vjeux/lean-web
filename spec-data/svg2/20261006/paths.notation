@@ -401,24 +401,25 @@ prose TheDProperty: The d property is used to specify the shape of a 'path' elem
   operation ThePathOfAPathElement(element)
     let value = TheComputedValueOf(element, "d")
     if value is ~none~ then return NewPath()
-    return ThePathOfSVGPathData(value)
+    if value is a String then return ThePathOfSVGPathData(value)
+    return ThePathOfCommands(MappedWith(value, steps(given one: return #listConcat(« one.[[letter]] », one.[[parameters]]))))
 
 prose TheDProperty: For animation, two d property values can only be interpolated smoothly when the path data strings contain have the same structure, (i.e. exactly the same number and types of path data commands which are in the same order). If an animation is specified and the lists of path data commands do not have the same structure, then the values must be interpolated using the discrete animation type.
 
   operation HaveTheSameStructure(first, second)
-    let a = TheCommandsOf(first)
-    let b = TheCommandsOf(second)
+    let a = first
+    let b = second
     if #listLength(a) is not #listLength(b) then return false
     let index = 0
     while index < #listLength(a)
-      if a[index].[[letter]] is not b[index].[[letter]] then return false
+      if AsciiUppercase(a[index].[[letter]]) is not AsciiUppercase(b[index].[[letter]]) then return false
       set index = index + 1
     return true
 
 prose TheDProperty: For from/by animations or additive animations, if the specified animation values are incompatible (i.e. the path data command lists do not have the same structure), then the animation must not produce an effect value. The element must render using the base value for the duration of the animation and after the animation ends. In particular, when 'fill'='freeze' is specified, the frozen value must be the base value.
 
   operation TheEffectOfAnAdditivePathAnimation(base, added)
-    if HaveTheSameStructure(base, added) is false then return ~no effect value~
+    if HaveTheSameStructure(base, added) is false then return ~no effect~
     return CombinedParameterByParameter(base, added, ~added~)
 
 prose TheDProperty: If the list of path data commands have the same structure, then each parameter to each path data command must be interpolated separately as real numbers. Flags and booleans must be interpolated as fractions between zero and one, with any non-zero value considered to be a value of one/true.
@@ -618,10 +619,8 @@ prose LineElement: Because 'line' elements are single lines and thus are geometr
 prose PolylineElement: If an odd number of coordinates is provided, then the element is in error, with the same user agent behavior as occurs with an incorrectly specified 'path' element. In such error cases the user agent will drop the last, odd coordinate and otherwise render the shape.
 
   operation ThePointsOf(element)
-    let attribute = AttributeWith(element, null, "points")
-    if attribute is null then return « »
-    let points = ParseAnAttributeValue(element, "points", attribute.[[value]])
-    if points is ~failure~ then return « »
+    let points = TheSpecifiedValueOf(element, "points")
+    if points is one of (~not specified~, ~failure~) then return « »
     return points
 
 helper PolylineElement: “a list of points. Each point is represented by two number values”

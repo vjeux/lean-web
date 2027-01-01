@@ -29,3 +29,9 @@ for (const [name, markup] of [["a rect without a size", `<g><rect x="3" y="4" wi
 test("the box of a use of a rect without a height", () => box(doc(`<defs><rect id="a" x="5" y="6" width="3"/></defs><use href="#a" x="3" y="3"/>`).find("use")));
 for (const markup of [`<circle cx="3" cy="4"/>`, `<rect x="3" y="4"/>`, `<rect x="3" y="4" width="2"/>`, `<ellipse cx="3" cy="4" rx="2" ry="0"/>`, `<line x1="3" y1="4" x2="3" y2="4"/>`, `<path d="M3 4"/>`, `<path d="M3 4z"/>`, `<polyline points="3,4"/>`, `<polygon/>`])
   test(`the point at 0 of ${markup}`, () => { const one = doc(markup).find(markup.match(/[a-z]+/)[0]); try { const p = one.getPointAtLength(0); return `${one.getTotalLength()} ${p.x} ${p.y}`; } catch (e) { return `${one.getTotalLength()} ${e.name}`; } });
+// A `viewBox` without a width or a height.
+const numbers = (m) => m === null ? "null" : [m.a, m.b, m.c, m.d, m.e, m.f].map((n) => Number(n.toFixed(4))).join(" ");
+for (const given of ["0 0 0 0", "0 0 0 5", "0 0 5 0", "1 2 0 0"]) {
+  test(`an outermost svg with viewBox="${given}"`, () => { const s = svg(`<svg xmlns="http://www.w3.org/2000/svg" width="20" height="10" viewBox="${given}"><rect x="1" y="2" width="3" height="4"/></svg>`), r = s.find("rect"); return [() => box(s), () => box(r), () => numbers(s.getCTM()), () => numbers(r.getCTM())].map(asked).join(" | "); });
+  test(`an inner svg with viewBox="${given}"`, () => { const s = doc(`<g><svg width="8" height="8" viewBox="${given}"><rect x="1" y="2" width="3" height="4"/></svg></g>`), i = s.find("svg"), r = s.find("rect"); return [() => box(s), () => box(s.find("g")), () => box(i), () => box(r), () => numbers(i.getCTM()), () => numbers(r.getCTM())].map(asked).join(" | "); });
+}

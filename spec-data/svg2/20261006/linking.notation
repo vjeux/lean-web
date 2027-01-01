@@ -56,6 +56,8 @@ prose URLforms: URL is not a valid value for presentation attributes for structu
 prose linkRefAttrs: URL references are normally specified with an 'href' attribute. The value of this attribute forms a reference for the desired resource (or secondary resource, if there is a fragment identifier). The value of the 'href' attribute must be a URL.
 
   operation TheURLReferenceAttributeOf(element)
+    let animated = TheAnimatedTextOf(element, "href")
+    if animated is not ~none~ then return TheURLReference(element, "href", animated)
     let attribute = AttributeWith(element, null, "href")
     if attribute is null and RecognizesXLinkHref(element) is true then set attribute = AttributeWith(element, "http://www.w3.org/1999/xlink", "href")
     if attribute is null then return null
@@ -411,6 +413,11 @@ prose Links: The 'a' element may contain any element that its parent may contain
       set node = TheParentInTheRenderedTreeOf(node)
     return true
 
+helper InterfaceSVGAElement: `[Reflect, SameObject] readonly attribute SVGAnimatedString target`
+
+  operation get SVGAElement.target(thisObject)
+    return AnAnimatedObjectReflecting(thisObject, "SVGAnimatedString", "target")
+
 prose InterfaceSVGAElement: The referrerPolicy IDL attribute reflects the 'referrerpolicy' content attribute, limited to only known values.
 
   operation get SVGAElement.referrerPolicy(thisObject)
@@ -527,8 +534,8 @@ prose SVGFragmentIdentifiersDefinitions: If the SVG fragment identifier addresse
 
   operation ApplyAViewElement(view, target)
     if target is null or IsAnSVGElementNamed(target, "view") is false then return ~unused~
-    if AttributeWith(target, null, "viewBox") is not null then set view.[[viewBox]] = TheViewBoxOf(target)
-    if AttributeWith(target, null, "preserveAspectRatio") is not null then set view.[[preserveAspectRatio]] = ThePreserveAspectRatioOf(target)
+    if IsSpecified(target, "viewBox") is true then set view.[[viewBox]] = TheViewBoxOf(target)
+    if IsSpecified(target, "preserveAspectRatio") is true then set view.[[preserveAspectRatio]] = ThePreserveAspectRatioOf(target)
 
 prose SVGFragmentIdentifiersDefinitions: If the SVG fragment identifier addresses specific SVG view (e.g., MyDrawing.svg#svgView(viewBox(0,200,1000,1000))), then the document fragment defined by the root 'svg' element is displayed in the SVG viewport using the SVG view specification provided by the SVG fragment identifier. Parameters of the svgView specification override the parameters defined on the root 'svg' element of the referenced document. Unspecified parameters of the svgView specification don't reset the values defined on the root 'svg' element of the referenced document.
 

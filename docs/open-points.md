@@ -394,6 +394,7 @@ What SVG 2 leaves open, and what holds here, the same everywhere (spec 065). Wha
 | §4.3.5, `TermReserialize`, the digits of a number in an attribute | “an implementation specific string that, if parsed as a \<number> using CSS syntax, would return the number value closest to _value_, given the implementation's supported real number precision” | Six digits that count in Chromium, but for zeros behind the point that it keeps (`1.00000e-10`), and in Firefox; WebKit has up to nine and no exponent for large ones | Six, as Firefox writes them |
 | §13.7.4, `RenderingMarkers`, a marker where the path turns back | “a direction half way between the direction at the end of the preceding segment and the direction at the start of the following segment”: there are two for opposite directions | To the right of the way there in Chromium and Firefox, to its left in WebKit | To the right |
 | §3.2.3, `VisibilityControl`, whether a hidden element can have the focus | It “may receive focus (depending on the value of ‘tabindex’)” | None gives it the focus (`tests/operations/pointers.js`) | It can't |
+| §8.6, `ViewBoxAttribute`, the system inside a `viewBox` without a width or a height | “A value of zero for \<width\> or \<height\> disables rendering of the element”, and the steps of §8.2 divide by it. `getCTM()` and `getBBox()` still ask | All three leave the system as it is without a `viewBox` (`tests/operations/boxes.js`) | The same |
 
 ## Filter Effects 1
 
@@ -442,6 +443,8 @@ What the text of Dec 14 2026 and SMIL Animation (“SMIL”) leave open, and wha
 | An `id` that isn't there when the document has loaded (SMIL §3.6.7) | Whether one that comes later counts | Chromium and Firefox look for the element of an event again. All three find a syncbase that comes later, each in its own way | It is looked for when the event happens, and when an element comes |
 | The moment for which an attribute counts that a script sets | SVG Animations has no step for it | Firefox takes values at once and times when the clock moves, Chromium the other way around with the next frame, and WebKit both when the clock moves | At once |
 | `repeatCount`, a number that is larger than every Number (SVG 2, `Precision`) | “a <number> has the capacity for at least a single-precision floating point number”, and nothing for what is larger | As if the attribute weren't there from 1e309 on, in all three, and with 1e38 and 1e39 as written | The same: web-platform-tests has `svg/animations/repeatcount-numeric-limit.tentative.svg` |
+| The unit of a number between two values (`ValueAttributes`) | Nothing is said of it, and a program sees it in `animVal` | That of the nearer value in all three, and in the middle that of the first in Firefox and of the second in the others. Web-platform-tests asserts the nearer one (`svg/animations/svglength-animation-unitType.html`) and for a list of pixels and percentages the first in the middle (`svglengthlist-animation-unitType.html`) | The nearer one, and in the middle the first |
+| Whole numbers on their way (`AnimationAttributesAndProperties`, `<integer>`) | How 2.5 is rounded | All three round where the value grows, 0.75 to 1 and 2.25 to 2. Firefox has 2 for 2.5 on the way down, and WebKit is too small there | The nearest one, and of two the larger |
 
 ## SVG Paths
 

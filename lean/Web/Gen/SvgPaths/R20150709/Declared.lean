@@ -23,6 +23,6 @@ def otherNames : List (Name × Name) :=
 
 /-- The algorithms that give the objects of an interface their first state, each with the slots that it sets. -/
 def firstStates : List (Name × Name × List Name) :=
-  []
+  [(n%"SVGPathSegment", n%"initial SVGPathSegment", [n%"command"])]
 
 end Web.Gen.SvgPaths.R20150709.Declared

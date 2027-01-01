@@ -24,6 +24,14 @@ def «UpdateTheRectanglesOfAnSVGAnimatedRect» : Alg :=
             .set 0x0300 (.field (.var n%"rect") n%"y coordinate") (.var n%"y"),
             .set 0x0300 (.field (.var n%"rect") n%"width dimension") (.var n%"width"),
             .set 0x0300 (.field (.var n%"rect") n%"height dimension") (.var n%"height")],
+        .lets 0x03 [n%"left", n%"top", n%"across", n%"down"]
+          (.call n%"TheShownValueOf" [.field (.var n%"thisObject") n%"reflected attribute"]),
+        .let_ 0x03 n%"shown"
+          (.call n%"ItemAt" [.call n%"TheRectanglesOf" [.var n%"thisObject"], .lit (.math 1 1)]),
+        .set 0x03 (.field (.var n%"shown") n%"x coordinate") (.var n%"left"),
+        .set 0x03 (.field (.var n%"shown") n%"y coordinate") (.var n%"top"),
+        .set 0x03 (.field (.var n%"shown") n%"width dimension") (.var n%"across"),
+        .set 0x03 (.field (.var n%"shown") n%"height dimension") (.var n%"down"),
         .return_ 0x04 (.lit (.enum n%"unused"))] }
 
 end Web.Gen.Svg2.R20261006

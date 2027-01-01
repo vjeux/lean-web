@@ -72,8 +72,10 @@ helper InterfaceSVGLength: “A <length> with a `cm` unit.”
 helper ComputingAViewportsTransform: “contains”
 
   operation ContainsTheString(string, part)
-    for each index in TheExclusiveRange(0, #stringLength(string) + 1)
-      if StartsWith(CodeUnitSubstringToTheEnd(string, index), part) is true then return true
+    let length = #stringLength(part)
+    if length > #stringLength(string) then return false
+    for each index in TheExclusiveRange(0, #stringLength(string) - length + 1)
+      if #substring(string, index, index + length) is part then return true
     return false
 
 helper InterfaceSVGMarkerElement: the table of an attribute, and the interface that has its constants

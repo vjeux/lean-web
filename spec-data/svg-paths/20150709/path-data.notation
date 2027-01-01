@@ -28,6 +28,11 @@ helper InterfaceSVGPathSegment: the object for one command
     set segment.[[command]] = command
     return segment
 
+helper InterfaceSVGPathSegment: a segment has the command that it was made for
+
+  operation initial SVGPathSegment(object)
+    set object.[[command]] = Record { [[letter]]: "Z", [[parameters]]: « » }
+
 prose InterfaceSVGPathSegment: The type of the path segment as specified in the path grammar.
 
   operation get SVGPathSegment.type(thisObject)

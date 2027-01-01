@@ -1,0 +1,709 @@
+[line x1="1" from="0" to="8" dur="4s"]
+= 1:1 / 0:1 | 1:1 / 2:1 | 1:1 / 4:1 | 1:1 / 6:1 | 1:1 / 1:1
+[rect x="1" from="0" to="8" dur="4s"]
+= 1:1 / 0:1 | 1:1 / 2:1 | 1:1 / 4:1 | 1:1 / 6:1 | 1:1 / 1:1
+[line x1="1" from="0" to="8px" dur="4s"]
+= 1:1 / 0:1 | 1:1 / 2:1 | 1:1 / 4:5 | 1:1 / 6:5  (chromium, webkit)
+= 1:1 / 0:1 | 1:1 / 2:1 | 1:1 / 4:1 | 1:1 / 6:5  (firefox)
+[rect x="1" from="0" to="8px" dur="4s"]
+= 1:1 / 0:1 | 1:1 / 2:1 | 1:1 / 4:5 | 1:1 / 6:5  (chromium, webkit)
+= 1:1 / 0:1 | 1:1 / 2:1 | 1:1 / 4:1 | 1:1 / 6:5  (firefox)
+[line x1="1px" from="0mm" to="1in" dur="4s"]
+= 1:5 / 24:7 | 1:5 / 48:8 | 1:5 / 72:8  (chromium, webkit)
+= 1:5 / 24:7 | 1:5 / 48:7 | 1:5 / 72:8  (firefox)
+[rect x="1px" from="0mm" to="1in" dur="4s"]
+= 1:5 / 24:7 | 1:5 / 48:8 | 1:5 / 72:8  (chromium, webkit)
+= 1:5 / 24:7 | 1:5 / 48:7 | 1:5 / 72:8  (firefox)
+[line x1="1" from="0%" to="50%" dur="4s"]
+= 1:1 / 0:2 | 1:1 / 2.5:2 | 1:1 / 5:2 | 1:1 / 7.5:2
+[rect x="1" from="0%" to="50%" dur="4s"]
+= 1:1 / 0:2 | 1:1 / 2.5:2 | 1:1 / 5:2 | 1:1 / 7.5:2
+[line x1="1" from="10px" to="100%" dur="4s"]
+= 1:1 / 12.5:5 | 1:1 / 15:2 | 1:1 / 17.5:2  (chromium, webkit)
+= 1:1 / 12.5:5 | 1:1 / 15:5 | 1:1 / 17.5:2  (firefox)
+[rect x="1" from="10px" to="100%" dur="4s"]
+= 1:1 / 12.5:5 | 1:1 / 15:2 | 1:1 / 17.5:2  (chromium, webkit)
+= 1:1 / 12.5:5 | 1:1 / 15:5 | 1:1 / 17.5:2  (firefox)
+[line x1="1" from="0" to="1em" dur="4s"]
+= 1:1 / 4:1 | 1:1 / 12:3
+[rect x="1" from="0" to="1em" dur="4s"]
+= 1:1 / 4:1 | 1:1 / 12:3
+[line x1="2px" by="4" dur="4s"]
+= 2:5 / 2:1 | 2:5 / 3:1 | 2:5 / 4:1 | 2:5 / 5:1
+[rect x="2px" by="4" dur="4s"]
+= 2:5 / 2:1 | 2:5 / 3:1 | 2:5 / 4:1 | 2:5 / 5:1
+[line x1="2" by="4px" dur="4s"]
+= 2:1 / 2:1 | 2:1 / 3:1 | 2:1 / 5:5  (chromium, webkit)
+= 2:1 / 2:5 | 2:1 / 3:5 | 2:1 / 5:5  (firefox)
+[rect x="2" by="4px" dur="4s"]
+= 2:1 / 2:1 | 2:1 / 3:1 | 2:1 / 5:5  (chromium, webkit)
+= 2:1 / 2:5 | 2:1 / 3:5 | 2:1 / 5:5  (firefox)
+[line x1="10%" by="4" dur="4s"]
+= 2:2 / 2:1 | 2:2 / 3:1 | 2:2 / 5:1
+[rect x="10%" by="4" dur="4s"]
+= 2:2 / 2:1 | 2:2 / 3:1 | 2:2 / 5:1
+[line x1="2" from="1px" by="10%" dur="4s"]
+= 2:1 / 1.5:5 | 2:1 / 2.5:2
+[rect x="2" from="1px" by="10%" dur="4s"]
+= 2:1 / 1.5:5 | 2:1 / 2.5:2
+[line x1="2px" to="4" dur="4s"]
+= 2:5 / 2.5:5 | 2:5 / 3:1 | 2:5 / 3.5:1  (chromium)
+= 2:5 / 2.5:5 | 2:5 / 3:5 | 2:5 / 3.5:1  (firefox)
+= 2:5 / 2.5:1 | 2:5 / 3:1 | 2:5 / 3.5:1  (webkit)
+[rect x="2px" to="4" dur="4s"]
+= 2:5 / 2.5:5 | 2:5 / 3:1 | 2:5 / 3.5:1  (chromium)
+= 2:5 / 2.5:5 | 2:5 / 3:5 | 2:5 / 3.5:1  (firefox)
+= 2:5 / 2.5:1 | 2:5 / 3:1 | 2:5 / 3.5:1  (webkit)
+[line x1="2" from="1px" to="3px" additive="sum" dur="4s"]
+= 2:1 / 3.5:5 | 2:1 / 4.5:5
+[rect x="2" from="1px" to="3px" additive="sum" dur="4s"]
+= 2:1 / 3.5:5 | 2:1 / 4.5:5
+[line x1="2px" from="1" to="3" additive="sum" dur="4s"]
+= 2:5 / 3.5:1 | 2:5 / 4.5:1
+[rect x="2px" from="1" to="3" additive="sum" dur="4s"]
+= 2:5 / 3.5:1 | 2:5 / 4.5:1
+[line x1="2" from="1px" to="3" accumulate="sum" repeatCount="3" dur="2s"]
+= 2:1 / 1.5:5 | 2:1 / 2.5:1 | 2:1 / 4.5:5 | 2:1 / 5.5:1 | 2:1 / 8:1  (chromium, webkit)
+= 2:1 / 1.5:5 | 2:1 / 2.5:1 | 2:1 / 4.5:1 | 2:1 / 5.5:1 | 2:1 / 8:1  (firefox)
+[rect x="2" from="1px" to="3" accumulate="sum" repeatCount="3" dur="2s"]
+= 2:1 / 1.5:5 | 2:1 / 2.5:1 | 2:1 / 4.5:5 | 2:1 / 5.5:1 | 2:1 / 8:1  (chromium, webkit)
+= 2:1 / 1.5:5 | 2:1 / 2.5:1 | 2:1 / 4.5:1 | 2:1 / 5.5:1 | 2:1 / 8:1  (firefox)
+[line x1="1" values="1px;2;3%" calcMode="discrete" dur="3s"]
+= 1:1 / 1:5 | 1:1 / 2:1 | 1:1 / 0.6:2
+[rect x="1" values="1px;2;3%" calcMode="discrete" dur="3s"]
+= 1:1 / 1:5 | 1:1 / 2:1 | 1:1 / 0.6:2
+[line x1="1" values="1px;2;3%" dur="4s"]
+= 1:1 / 1.25:5 | 1:1 / 1.75:1 | 1:1 / 1.65:1 | 1:1 / 0.95:2
+[rect x="1" values="1px;2;3%" dur="4s"]
+= 1:1 / 1.25:5 | 1:1 / 1.75:1 | 1:1 / 1.65:1 | 1:1 / 0.95:2
+[line x1="1" from="a" to="8" dur="4s"]
+= 1:1 / 1:1
+[rect x="1" from="a" to="8" dur="4s"]
+= 1:1 / 1:1
+[line x1="1" from="0" to="8 8" dur="4s"]
+= 1:1 / 1:1
+[rect x="1" from="0" to="8 8" dur="4s"]
+= 1:1 / 1:1
+[line x1="a" from="0" to="8" additive="sum" dur="4s"]
+= 0:1 / 2:1
+[rect x="a" from="0" to="8" additive="sum" dur="4s"]
+= 0:1 / 2:1
+[line x1="null" from="0" to="8" dur="4s"]
+= 0:1 / 2:1 | 0:1 / 0:1
+[rect x="null" from="0" to="8" dur="4s"]
+= 0:1 / 2:1 | 0:1 / 0:1
+[line x1="null" by="8" dur="4s"]
+= 0:1 / 2:1
+[rect x="null" by="8" dur="4s"]
+= 0:1 / 2:1
+[line x1="null" to="8" dur="4s"]
+= 0:1 / 2:1
+[rect x="null" to="8" dur="4s"]
+= 0:1 / 2:1
+[x1 by set]
+= 1:1 / 18.8976:7 | 1:1 / 1:1
+[x1 by a sum over set]
+= 1:1 / 6:1
+[x by a sum over set]
+= 1:1 / 6:1
+[x1 that is read before the time goes on]
+= 2:1 4:1 true  (chromium, firefox)
+= 2:1*2 false  (webkit)
+[x1 whose base value is set]
+= 3:1 4:1 3:1 4  (chromium)
+= 3:1 4:1 6:1 4  (firefox)
+= 3:1 4:1*2 4  (webkit)
+[the box of a line]
+= 0*2 4*2 | 1 0 3 2.5 | 0*2 4*2
+[text x="3" from="1 2" to="3 6" dur="4s"]
+= [3:1] / [1.5:1, 3:1] | [3:1] / [2.5:1, 5:1] | [3:1] / [3:1]
+[text x="1 2" from="1px 2px" to="10% 20%" dur="4s"]
+= [1:1, 2:1] / [1.25:5, 2.5:5] | [1:1, 2:1] / [1.5:2, 3:2] | [1:1, 2:1] / [1.75:2, 3.5:2]  (chromium, webkit)
+= [1:1, 2:1] / [1.25:5, 2.5:5] | [1:1, 2:1] / [1.5:5, 3:5] | [1:1, 2:1] / [1.75:2, 3.5:2]  (firefox)
+[text x="1 2" by="2 2" dur="4s"]
+= [1:1, 2:1] / [1.5:1, 2.5:1] | [1:1, 2:1] / [2:1, 3:1]
+[text x="1 2" by="2" dur="4s"]
+= [1:1, 2:1] / [1.5:1, 2:1]
+[text x="1 2" to="3 6" dur="4s"]
+= [1:1, 2:1] / [1.5:1, 3:1]
+[text x="1" to="3 6" dur="4s"]
+= [1:1] / [1:1] | [1:1] / [3:1, 6:1]  (chromium, firefox)
+= [1:1] / [1.5:1, 1.5:1] | [1:1] / [2.5:1, 4.5:1]  (webkit)
+[text x="1 2" from="1" to="3 6" dur="4s"]
+= [1:1, 2:1] / [1:1] | [1:1, 2:1] / [3:1, 6:1] | [1:1, 2:1] / [3:1, 6:1]
+[text x="1 2" from="1 a" to="3 6" dur="4s"]
+= [1:1, 2:1] / [1:1, 2:1]
+[text rotate="15" from="0 0" to="45 90" dur="4s"]
+= [15] / [11.25, 22.5] | [15] / [22.5, 45] | [15] / [15]
+[text rotate="15" by="45" dur="4s"]
+= [15] / [26.25]
+[text rotate="15" from="0 45" by="45 45" dur="4s"]
+= [15] / [22.5, 67.5]
+[text rotate="15" from="0" to="10" additive="sum" dur="4s"]
+= [15] / [17.5]
+[text rotate="15" to="45" dur="4s"]
+= [15] / [22.5]
+[text rotate="15" from="0" to="8" accumulate="sum" repeatCount="2" dur="2s"]
+= [15] / [4] | [15] / [12]
+[points="0,0 4,0 4,4" from="0,0 4,0 4,4" to="0,0 8,0 8,8" dur="4s"]
+= [0,0, 4,0, 4,4] / [0,0, 5,0, 5,5] / 0*2 5*2 | [0,0, 4,0, 4,4] / [0,0, 6,0, 6,6] / 0*2 6*2 | [0,0, 4,0, 4,4] / [0,0, 4,0, 4,4] / 0*2 4*2
+[points="0,0 4,0 4,4" from="0,0 4,0 4,4" to="0,0 8,0" dur="4s"]
+= [0,0, 4,0, 4,4] / [0,0, 4,0, 4,4] / 0*2 4*2 | [0,0, 4,0, 4,4] / [0,0, 8,0] / 0*2 8 0 | [0,0, 4,0, 4,4] / [0,0, 8,0] / 0*2 8 0
+[points="0,0 4,0 4,4" by="1,1 2,2 3,3" dur="4s"]
+= [0,0, 4,0, 4,4] / [0.25,0.25, 4.5,0.5, 4.75,4.75] / 0.25*2 4.5*2 | [0,0, 4,0, 4,4] / [0.5,0.5, 5,1, 5.5,5.5] / 0.5*2 5*2
+[points="0,0 4,0 4,4" by="1,1 2,2" dur="4s"]
+= [0,0, 4,0, 4,4] / [0.25,0.25, 4.5,0.5, 4,4] / 0.25*2 4.25 3.75  (chromium, webkit)
+= [0,0, 4,0, 4,4] / [0.25,0.25, 0.5,0.5] / 0.25*4  (firefox)
+[points="0,0 4,0 4,4" to="1,1 2,2 3,3" dur="4s"]
+= [0,0, 4,0, 4,4] / [0.25,0.25, 3.5,0.5, 3.75,3.75] / 0.25*2 3.5*2
+[points="0,0 4,0 4,4" to="1,1 2,2" dur="4s"]
+= [0,0, 4,0, 4,4] / [0,0, 4,0, 4,4] / 0*2 4*2 | [0,0, 4,0, 4,4] / [1,1, 2,2] / 1*4  (chromium, firefox)
+= [0,0, 4,0, 4,4] / [0.25,0.25, 3.5,0.5, 4,4] / 0.25*2 3.75*2 | [0,0, 4,0, 4,4] / [0.75,0.75, 2.5,1.5, 4,4] / 0.75*2 3.25*2  (webkit)
+[points="0,0 4,0" from="1,1 2,2" to="2,2 4,4" additive="sum" accumulate="sum" repeatCount="2" dur="2s"]
+= [0,0, 4,0] / [1.5,1.5, 7,3] / 1.5*2 5.5 1.5 | [0,0, 4,0] / [3.5,3.5, 11,7] / 3.5*2 7.5 3.5
+[points="0,0 4,0" from="0 0 2" to="2 2 4" dur="4s"]
+= [0,0, 4,0] / [0.5,0.5, 4,0] / 0.5 0 3.5 0.5  (chromium, webkit)
+= [0,0, 4,0] / [0.5,0.5] / 0.5*2 0*2  (firefox)
+[points="0,0 4,0" from="0,0 a" to="2,2 4,4" dur="4s"]
+= [0,0, 4,0] / [0,0, 4,0] / 0*2 4 0
+[points="" from="0,0 1,1" to="2,2 4,4" dur="4s"]
+= [] / [1,1, 2.5,2.5] / 1*2 1.5*2 | [] / [] / 0*4
+[points="0,0 4,0" <set]
+= [0,0, 4,0] / [1,1, 3,4] / 1*2 2 3 | [0,0, 4,0] / [0,0, 4,0] / 0*2 4 0
+[feOffset dx="2" from="0" to="8" dur="4s"]
+= 2 / 2 | 2 / 4 | 2 / 2
+[feOffset dx="2" by="8" dur="4s"]
+= 2 / 4
+[feOffset dx="2" from="0px" to="8px" dur="4s"]
+= 2 / 2
+[feGaussianBlur stdDeviation="5" from="5" to="40 10" dur="4s"]
+= 5 / 5; 5 / 5 | 5 / 22.5; 5 / 7.5 | 5 / 31.25; 5 / 8.75
+[feGaussianBlur stdDeviation="5" by="10" dur="4s"]
+= 5 / 10; 5 / 10
+[feGaussianBlur stdDeviation="5 6" to="1" dur="4s"]
+= 5 / 3; 6 / 3.5
+[feGaussianBlur stdDeviation="null" from="A" to="B" dur="4s"]
+= 0 / 0; 0 / 0
+[feTurbulence numOctaves="1" from="0" to="6" dur="8s"]
+= 1 / 1 | 1 / 2 | 1 / 2 | 1 / 3 | 1 / 4
+[feTurbulence numOctaves="1" by="3" dur="8s"]
+= 1 / 1 | 1 / 2 | 1 / 2 | 1 / 3 | 1 / 3
+[feTurbulence numOctaves="4" to="1" dur="8s"]
+= 4 / 4 | 4 / 3 | 4 / 3 | 4 / 3  (chromium)
+= 4 / 4 | 4 / 3 | 4 / 3 | 4 / 2  (firefox)
+= 4 / 0 | 4 / 0 | 4 / 0 | 4 / 1  (webkit)
+[feConvolveMatrix order="3" from="3" to="6 1" dur="8s"]
+= 3 / 3; 3 / 3 | 3 / 4; 3 / 3 | 3 / 5; 3 / 2 | 3 / 5; 3 / 2 | 3 / 6; 3 / 1
+[feConvolveMatrix targetX="0" from="0" to="2" dur="8s"]
+= 0 / 0 | 0 / 1 | 0 / 1 | 0 / 2 | 0 / 2
+[feConvolveMatrix targetX="0" from="A" to="B" dur="4s"]
+= 0 / 0
+[feConvolveMatrix kernelMatrix="1 2" from="0 0" to="8 4" dur="4s"]
+= [1, 2] / [2, 1] | [1, 2] / [1, 2]
+[feConvolveMatrix preserveAlpha="false" from="false" to="true" dur="4s"]
+= false / false | false / false | false / true | false / false  (chromium, webkit)
+= false / false | false / true | false / true | false / false  (firefox)
+[feConvolveMatrix preserveAlpha="false" from="fa lse" to="t rue" dur="4s"]
+= false / false | false / false
+[feConvolveMatrix edgeMode="wrap" values="duplicate;none" dur="4s"]
+= 2 / 1 | 2 / 3 | 2 / 2
+[feConvolveMatrix edgeMode="wrap" values="duplicate;no" dur="4s"]
+= 2 / 2 | 2 / 2  (chromium, firefox)
+= 2 / 1 | 2 / 0  (webkit)
+[feColorMatrix type="null" values="saturate;hueRotate" dur="4s"]
+= 1 / 2 | 1 / 3 | 1 / 1
+[feColorMatrix values="1" from="0" to="8" dur="4s"]
+= [1] / [2] | [1] / [1]
+[feColorMatrix values="1" by="1" dur="4s"]
+= [1] / [1.25]
+[feOffset in="SourceAlpha" values="a;b" dur="4s"]
+= SourceAlpha / a | SourceAlpha / b | SourceAlpha / SourceAlpha
+[feOffset x="10%" from="0%" to="50%" dur="4s"]
+= 2:2 / 2.5:2 | 2:2 / 7.5:2 | 2:2 / 2:2
+[feOffset width="null" from="0%" to="50%" dur="4s"]
+= 20:2 / 2.5:2 | 20:2 / 20:2
+[feComposite k1="1" to="3" dur="4s"]
+= 1 / 2
+[feComposite operator="null" values="xor" dur="4s"]
+= 1 / 5 | 1 / 1
+[stop offset="0" from="0" to="1" dur="4s"]
+= 0 / 0.25 | 0 / 0
+[stop offset="50%" from="0%" to="100%" dur="4s"]
+= 0.5 / 0.5 | 0.5 / 0.5  (chromium, webkit)
+= 0.5 / 0.25 | 0.5 / 0.5  (firefox)
+[stop offset="50%" by=".25" dur="4s"]
+= 0.5 / 0.625
+[stop offset=".5" to="100%" dur="4s"]
+= 0.5 / 0.5  (chromium, webkit)
+= 0.5 / 0.75  (firefox)
+[stop offset=".5" from="0" to="3" dur="4s"]
+= 0.5 / 2.25
+[line pathLength="4" from="4" to="8" dur="4s"]
+= 4 / 6 | 4 / 4
+[line pathLength="4" by="8" dur="4s"]
+= 4 / 6
+[line pathLength="null" from="4" to="8" dur="4s"]
+= 0 / 5
+[orient="0deg" from="0deg" to="200grad" dur="4s"]
+= 2 / 2; 0:2 / 45:2 | 2 / 2; 0:2 / 90:2 | 2 / 2; 0:2 / 135:2 | 2 / 2; 0:2 / 0:2  (chromium, webkit)
+= 2 / 2; 0:2 / 45:2 | 2 / 2; 0:2 / 90:2 | 2 / 2; 0:2 / 135:4 | 2 / 2; 0:2 / 0:2  (firefox)
+[orient="0" from="0" to="90" dur="4s"]
+= 2 / 2; 0:1 / 22.5:1 | 2 / 2; 0:1 / 67.5:1
+[orient="auto" from="0" to="90" dur="4s"]
+= 1 / 2; 0:1 / 22.5:1 | 1 / 1; 0:1 / 0:1
+[orient="0" from="0" to="auto" dur="4s"]
+= 2 / 2; 0:1 / 0:1 | 2 / 1; 0:1 / 0:1
+[orient="0" from="auto" to="auto-start-reverse" dur="4s"]
+= 2 / 1; 0:1 / 0:1 | 2 / 0; 0:1 / 0:1  (chromium)
+= 2 / 1; 0:1 / 0:1 | 2 / 3; 0:1 / 0:1  (firefox, webkit)
+[orient="10" to="90" dur="4s"]
+= 2 / 2; 10:1 / 30:1 | 2 / 2; 10:1 / 50:1  (chromium, firefox)
+= 2 / 2; 10:1 / 22.5:1 | 2 / 2; 10:1 / 45:1  (webkit)
+[orient="auto" to="90" dur="4s"]
+= 1 / 1; 0:1 / 0:1 | 1 / 2; 0:1 / 90:1  (chromium, firefox)
+= 1 / 2; 0:1 / 22.5:1 | 1 / 2; 0:1 / 67.5:1  (webkit)
+[orient="10" by="90" dur="4s"]
+= 2 / 2; 10:1 / 32.5:1
+[orient="10" from="0" to="90" additive="sum" dur="4s"]
+= 2 / 2; 10:1 / 32.5:1
+[orient="10" from="0" to="90" accumulate="sum" repeatCount="2" dur="2s"]
+= 2 / 2; 10:1 / 135:1
+[marker refX="1" from="2" to="10%" dur="4s"]
+= 1:1 / 2:1 | 1:1 / 2:2
+[marker markerUnits="null" from="userSpaceOnUse" to="strokeWidth" dur="4s"]
+= 2 / 1 | 2 / 2 | 2 / 2
+[pattern patternUnits="userSpaceOnUse" from="userSpaceOnUse" to="objectBoundingBox" dur="4s"]
+= 1 / 1 | 1 / 2 | 1 / 1
+[linearGradient spreadMethod="null" values="pad;reflect;repeat" dur="3s"]
+= 1 / 1 | 1 / 2 | 1 / 3 | 1 / 1
+[linearGradient x1="10%" from="0%" to="50%" dur="4s"]
+= 2:2 / 2.5:2 | 2:2 / 7.5:2 | 2:2 / 2:2
+[text lengthAdjust="null" from="spacing" to="spacingAndGlyphs" dur="4s"]
+= 1 / 1 | 1 / 2
+[text textLength="4" from="4" to="8" dur="4s"]
+= 4:1 / 5:1
+[textPath startOffset="0" from="0%" to="50%" dur="4s"]
+= 0:1 / 0:2  (chromium)
+= 0:1 / 2.5:2  (firefox)
+= 0:1 / 1.9764:2  (webkit)
+[a target="base" values="a;b" dur="4s"]
+= base / a | base / b | base / base
+[g class="base" values="a b;c" dur="4s"]
+= base / a b | base / c | base / base
+[use href="#a" values="#b;#c" dur="4s"]
+= #a / #b | #a / #c | #a / #a
+[the outermost svg, viewBox="0 0 8 8" from="0 0 8 8" to="4 4 4 4" dur="4s"]
+= 0*2 8*2 / 1*2 7*2 | 0*2 8*2 / 0*2 8*2
+[the outermost svg, viewBox="0 0 8 8" by="4 4 4 4" dur="4s"]
+= 0*2 8*2 / 1*2 9*2
+[the outermost svg, viewBox="0 0 8 8" from="0 0 8 8" to="4 4 4 4 4" dur="4s"]
+= 0*2 8*2 / 0*2 8*2  (chromium, firefox)
+= 0*2 8*2 / 1*2 7*2  (webkit)
+[the outermost svg, viewBox="null" from="0 0 8 8" to="4 4 4 4" dur="4s"]
+= 0*4 / 1*2 7*2
+[the outermost svg, viewBox="null" to="4 4 4 4" dur="4s"]
+= 0*4 / 1*4 | 0*4 / 3*4  (chromium, webkit)
+= 0*4 / 0*4 | 0*4 / 4*4  (firefox)
+[the outermost svg, preserveAspectRatio="xMinYMin" values="xMaxYMin;none slice" dur="4s"]
+= 2 1 / 4 1 | 2 1 / 1*2 | 2 1 / 2 1  (chromium, webkit)
+= 2 1 / 4 1 | 2 1 / 1 2 | 2 1 / 2 1  (firefox)
+[the outermost svg, preserveAspectRatio="null" values="xMaxYMin;a" dur="4s"]
+= 6 1 / 6 1 | 6 1 / 6 1  (chromium, firefox)
+= 6 1 / 4 1 | 6 1 / 6 1  (webkit)
+[g transform="" <animateTransform attributeName="transform" type="translate" from="0" to="8 4" dur="4s"/>]
+= [] / [2 1 0*2 1 2 1] | [] / []
+[g transform="translate(3)" <animateTransform attributeName="transform" type="scale" from="1" to="3" additive="sum" dur="4s"/>]
+= [2 1 0*2 1 3 0] / [2 1 0*2 1 3 0, 3 2 0*2 2 0 0] | [2 1 0*2 1 3 0] / [2 1 0*2 1 3 0]
+[g transform="rotate(30)" <animateTransform attributeName="transform" type="rotate" by="120" dur="4s"/>]
+= [4 0.866 0.5 -0.5 0.866 0 0] / [4 0.866 0.5 -0.5 0.866 0 0, 4 0.866 0.5 -0.5 0.866 0 0]
+[g transform="scale(2)" <set attributeName="transform" to="translate(5)" dur="4s"/>]
+= [3 2 0*2 2 0 0] / [3 2 0*2 2 0 0] | [3 2 0*2 2 0 0] / [3 2 0*2 2 0 0]  (chromium, firefox)
+= [3 2 0*2 2 0 0] / [2 1 0*2 1 5 0] | [3 2 0*2 2 0 0] / [3 2 0*2 2 0 0]  (webkit)
+[linearGradient gradientTransform="" <animateTransform attributeName="gradientTransform" type="translate" from="0" to="8 4" dur="4s"/>]
+= [] / [2 1 0*2 1 2 1] | [] / []
+[linearGradient gradientTransform="translate(3)" <animateTransform attributeName="gradientTransform" type="scale" from="1" to="3" additive="sum" dur="4s"/>]
+= [2 1 0*2 1 3 0] / [2 1 0*2 1 3 0, 3 2 0*2 2 0 0] | [2 1 0*2 1 3 0] / [2 1 0*2 1 3 0]
+[linearGradient gradientTransform="rotate(30)" <animateTransform attributeName="gradientTransform" type="rotate" by="120" dur="4s"/>]
+= [4 0.866 0.5 -0.5 0.866 0 0] / [4 0.866 0.5 -0.5 0.866 0 0, 4 0.866 0.5 -0.5 0.866 0 0]
+[linearGradient gradientTransform="scale(2)" <set attributeName="gradientTransform" to="translate(5)" dur="4s"/>]
+= [3 2 0*2 2 0 0] / [3 2 0*2 2 0 0] | [3 2 0*2 2 0 0] / [3 2 0*2 2 0 0]  (chromium, firefox)
+= [3 2 0*2 2 0 0] / [2 1 0*2 1 5 0] | [3 2 0*2 2 0 0] / [3 2 0*2 2 0 0]  (webkit)
+[pattern patternTransform="" <animateTransform attributeName="patternTransform" type="translate" from="0" to="8 4" dur="4s"/>]
+= [] / [2 1 0*2 1 2 1] | [] / []
+[pattern patternTransform="translate(3)" <animateTransform attributeName="patternTransform" type="scale" from="1" to="3" additive="sum" dur="4s"/>]
+= [2 1 0*2 1 3 0] / [2 1 0*2 1 3 0, 3 2 0*2 2 0 0] | [2 1 0*2 1 3 0] / [2 1 0*2 1 3 0]
+[pattern patternTransform="rotate(30)" <animateTransform attributeName="patternTransform" type="rotate" by="120" dur="4s"/>]
+= [4 0.866 0.5 -0.5 0.866 0 0] / [4 0.866 0.5 -0.5 0.866 0 0, 4 0.866 0.5 -0.5 0.866 0 0]
+[pattern patternTransform="scale(2)" <set attributeName="patternTransform" to="translate(5)" dur="4s"/>]
+= [3 2 0*2 2 0 0] / [3 2 0*2 2 0 0] | [3 2 0*2 2 0 0] / [3 2 0*2 2 0 0]  (chromium, firefox)
+= [3 2 0*2 2 0 0] / [2 1 0*2 1 5 0] | [3 2 0*2 2 0 0] / [3 2 0*2 2 0 0]  (webkit)
+[the system of a viewBox]
+= 1 0*2 1 0*2 | 1.3333 0*2 1.3333 0*2 | 1 0*2 1 0*2
+[the system of a viewBox that is not there]
+= 1 0*2 1 0*2 | 1.3333 0*2 1.3333 0*2 | 1 0*2 1 0*2
+[the system of a viewBox with another ratio]
+= 1 0*2 1 1.25 0 | 1 0*2 1 2.5 0 | 1 0*2 1 3.75 0
+[the system of a preserveAspectRatio]
+= 1 0*2 1 10 0 | 1 0*2 1 0*2
+[a transform by set]
+= 1 0*2 1*2 0 | 1 0*2 1*2 0  (chromium, firefox)
+= 1 0*2 1 5 0 | 1 0*2 1*2 0  (webkit)
+[the computed x of a rect]
+= 12.5% | 37.5%
+[the computed x of a rect, in em]
+= 12px
+[the box of a use whose href is animated]
+= 0*2 3*2 | 0*2 2 5 | 0*2 1*2
+[the box of a use whose href is animated to nothing]
+= 0*4 | 0*2 1*2
+[d="M0,0 L4,4" from="M0,0 L4,4" to="M0,0 L8,2" dur="4s"]
+= 0*2 5 3.5 | 0*2 6 3 | 0*2 4*2
+[d="M0,0 L4,4" from="M0,0 L4,4" to="M0,0 L8,2 L8,8" dur="4s"]
+= 0*2 4*2 | 0*2 8*2 | 0*2 8*2  (chromium, firefox)
+= 0*2 5 3.5 | 0*2 6 3 | 0*2 7 2.5  (webkit)
+[d="M0,0 L4,4" from="M0,0 L4,4" to="M0,0 H8" dur="4s"]
+= 0*2 4*2 | 0*2 8 0  (chromium, firefox)
+= 0*4 | 0*4  (webkit)
+[d="M0,0" from="M1,1 l4,4" to="M2,2 L8,2" dur="4s"]
+= 1.25*2 4.5 3 | 1.75*2 5.5 1
+[d="M0,0" from="M1,1 c4,4 4,4 8,8 z" to="m2,2 C8,2 8,2 9,1 Z" dur="4s"]
+= 1.25*2 7.75 5.75 | 1.75*2 7.25 1.25
+[d="M0,0" from="M1,1 h4 v4" to="M2,2 H9 V3" dur="4s"]
+= 1.25*2 4.75 3.25 | 1.75*2 6.25 1.75
+[d="M0,0" from="M0,0 A4,4 0 0 1 8,0" to="M0,0 A4,2 0 0 1 8,0" dur="4s"]
+= 0 -3 8 3
+[d="M0,0" from="M0,0 A5,5 0 0 1 8,0" to="M0,0 A5,5 0 1 1 8,0" dur="4s"]
+= 0 -2 8 2 | -1 -8 10 8 | -1 -8 10 8  (chromium)
+= -1.0001 -8 10.0002 8 | -1.0001 -8 10.0002 8 | -1.0001 -8 10.0002 8  (firefox, webkit)
+[d="M0,0" from="M0,0 A5,5 0 0 0 8,0" to="M0,0 A5,5 0 0 1 8,0" dur="4s"]
+= 0*2 8 2 | 0*2 8 2 | 0 -2 8 2  (chromium)
+= 0*2 8 2 | 0 -2 8 2 | 0 -2 8 2  (firefox, webkit)
+[d="M0,0 L4,4" by="M1,1 L2,2" dur="4s"]
+= 0.25*2 4.25*2 | 0.5*2 4.5*2
+[d="M0,0 L4,4" by="M1,1 H2" dur="4s"]
+= 0*2 4*2 | 0*2 4*2  (chromium)
+= 0.25*3 0 | 0.75*3 0  (firefox)
+= 0.25*2 0*2 | 0.75*2 0*2  (webkit)
+[d="M0,0 L4,4" to="M1,1 L8,8" dur="4s"]
+= 0.25*2 4.75*2 | 0.5*2 5.5*2
+[d="M0,0 L4,4" to="M1,1 H8" dur="4s"]
+= 0*2 4*2 | 1*2 7 0  (chromium, firefox)
+= 0.25*2 0*2 | 0.75*2 0*2  (webkit)
+[d="M0,0 L4,4" from="M1,1 L2,2" by="M1,1 L3,4" dur="4s"]
+= 1.25*2 1.5 1.75 | 1.5*2 2 2.5
+[d="M0,0 L4,4" from="M1,1 L2,2" by="M1,1 H4" dur="4s"]
+= 0*2 4*2 | 0*2 4*2  (chromium, firefox)
+= 1*2 0*2 | 1*2 0*2  (webkit)
+[d="M0,0 L4,4" from="M0,0 L1,1" to="M0,0 L2,3" additive="sum" dur="4s"]
+= 0*2 5.25 5.5
+[d="M0,0 H4" from="M0,0 L1,1" to="M0,0 L2,3" additive="sum" dur="4s"]
+= 0*2 4 0  (chromium)
+= 0*2 1.25 1.5  (firefox)
+= 0*4  (webkit)
+[d="" from="M0,0 L1,1" to="M0,0 L2,3" accumulate="sum" repeatCount="3" dur="2s"]
+= 0*2 1.5 2 | 0*2 3.5 5 | 0*2 5.5 8
+[d="M0,0 L4,4" from="" to="M0,0 L2,3" dur="4s"]
+= 0*4 | 0*2 2 3  (chromium, firefox)
+= 0*2 3.5 3.75 | 0*2 2.5 3.25  (webkit)
+[d="M0,0 L4,4" from="M0,0 L2,3" to="" dur="4s"]
+= 0*2 2 3 | 0*4  (chromium, firefox)
+= 0*2 4*2 | 0*2 4*2  (webkit)
+[d="M0,0 L4,4" from="" to="" dur="4s"]
+= 0*4  (chromium, firefox)
+= 0*2 4*2  (webkit)
+[d="M0,0 L4,4" from="" to="" additive="sum" dur="4s"]
+= 0*2 4*2  (chromium, webkit)
+= 0*4  (firefox)
+[d="M0,0 L4,4" by="m1,1 l2,2" dur="4s"]
+= 0*2 4*2 | 0*2 4*2  (chromium)
+= 0.5*2 5*2 | 0.75*2 5.5*2  (firefox)
+= 0*4 | 0*4  (webkit)
+[d="m1,1 l4,4" by="M1,1 L2,2" dur="4s"]
+= 1*2 4*2  (chromium)
+= 1.5*2 4.5*2  (firefox)
+= 0*4  (webkit)
+[d="m1,1 l4,4" by="m1,1 l2,2" dur="4s"]
+= 1.5*2 5*2
+[d="M0,0" from="M1,1 L2,2" by="m1,1 l2,2" dur="4s"]
+= 0*4  (chromium, webkit)
+= 1.5*2 2*2  (firefox)
+[d="M0,0" from="m1,1 l2,2" to="M0,0 L2,3" accumulate="sum" repeatCount="2" dur="2s"]
+= 0.5*2 2 2.5 | 0.5*2 4 5.5
+[d="" to="M0,0 L2,3" dur="4s"]
+= 0*4 | 0*2 2 3  (chromium, firefox)
+= 0*2 0.5 0.75 | 0*2 1.5 2.25  (webkit)
+[d="" by="M0,0 L2,3" dur="4s"]
+= 0*4  (chromium)
+= 0*2 0.5 0.75  (firefox, webkit)
+[d="M0,0 L4,4" from="none" to="M0,0 L2,3" dur="4s"]
+= 0*2 4*2 | 0*2 4*2
+[d="M0,0 L4,4" from="M0,0 L2,3 a" to="M0,0 L6,6" dur="4s"]
+= 0*2 4*2 | 0*2 4*2
+[d="M0,0 L4,4" from="M0,0 L2,3" to="M0,0 L6,6 L" dur="4s"]
+= 0*2 4*2 | 0*2 4*2
+[d="M0,0 L4,4" values="M0,0 L2,3; M0,0 L4,9; M0,0 L1,1" dur="4s"]
+= 0*2 3 6 | 0*2 2.5 5
+[d="M0,0 L4,4" values="M0,0 L2,3; M0,0 L4,9; M0,0 L1,1" calcMode="paced" dur="4s"]
+= 0*2 3 6 | 0*2 2.5 5  (chromium, webkit)
+= 0*2 2 3 | 0*2 1*2  (firefox)
+[d="M0,0 L4,4" values="M0,0 L2,3; M0,0 L4,9; M0,0 L1,1" calcMode="discrete" dur="3s"]
+= 0*2 4 9 | 0*2 1*2
+[d="M0,0 L4,4" from="M0,0 Q4,8 8,0 T 16,0" to="M0,0 q4,4 4,0 t 4,4" dur="4s"]
+= 0 -3.2667 14 6.7667 | 0 -1.9231 10 4.9231
+[d="M0,0 L4,4" from="M0,0 L2,2 M4,4 L5,5 z l1,1" to="m1,1 l1,1 m2,2 l1,1 z L9,9" dur="4s"]
+= 0.25*2 5.75*2 | 0.75*2 7.25*2
+[stroke-dasharray="1 2" from="1 2" to="3 6" dur="4s"]
+= 1.5, 3 | 2, 4 | 1, 2
+[stroke-dasharray="1" from="1 2" to="3 6 9" dur="4s"]
+= 1, 2 | 3, 6, 9 | 3, 6, 9  (chromium, webkit)
+= 1.5, 3,*2 2.25,*2 3.75 | 2, 4, 5, 2.5, 3.5, 5.5 | 2.5, 5, 7, 2.75, 4.75, 7.25  (firefox)
+[stroke-dasharray="1" from="2" to="4 8" dur="4s"]
+= 2 | 4, 8  (chromium, webkit)
+= 2.5, 3.5 | 3.5, 6.5  (firefox)
+[stroke-dasharray="1" from="none" to="4 8" dur="4s"]
+= 1 | 1  (chromium, webkit)
+= none | 4, 8  (firefox)
+[stroke-dasharray="1" from="4 8" to="none" dur="4s"]
+= 1 | 1  (chromium, webkit)
+= 4, 8 | none  (firefox)
+[stroke-dasharray="1 2" by="2 2" dur="4s"]
+= 1.5, 2.5 | 2, 3  (chromium, webkit)
+= 1, 2 | 1, 2  (firefox)
+[stroke-dasharray="1 2" to="3 6" dur="4s"]
+= 1.5, 3 | 2, 4
+[stroke-dasharray="none" to="3 6" dur="4s"]
+= 0.75, 1.5 | 2.25, 4.5  (chromium, webkit)
+= none | 3, 6  (firefox)
+[stroke-dasharray="1 2" from="1 1" to="2 2" additive="sum" dur="4s"]
+= 2.25, 3.25  (chromium, webkit)
+= 1.25, 1.25  (firefox)
+[stroke-dasharray="1 2" from="1 1" to="3 3" accumulate="sum" repeatCount="2" dur="2s"]
+= 2, 2 | 5, 5  (chromium, webkit)
+= 2, 2 | 2, 2  (firefox)
+[stroke-dasharray="1 2" from="1 -1" to="2 2" dur="4s"]
+= 1, 2  (chromium, webkit)
+= 1.25, 0  (firefox)
+[stroke-dasharray="1 2" values="1 2;3 4;1 1" calcMode="discrete" dur="3s"]
+= 3, 4
+[stroke-dasharray="1 2" from="1 1" by="1 2" dur="4s"]
+= 1.5, 2  (chromium, webkit)
+= 1, 2  (firefox)
+[fill="lime" from="none" to="red" dur="4s"]
+= rgb(0, 255, 0) | rgb(0, 255, 0)  (chromium, webkit)
+= none | rgb(255, 0, 0)  (firefox)
+[fill="lime" from="red" to="none" dur="4s"]
+= rgb(0, 255, 0) | rgb(0, 255, 0)  (chromium, webkit)
+= rgb(255, 0, 0) | none  (firefox)
+[fill="none" to="red" dur="4s"]
+= rgb(64, 0, 0) | rgb(191, 0, 0)  (chromium)
+= none | rgb(255, 0, 0)  (firefox)
+= rgba(64, 0,*2 0.25) | rgba(191, 0,*2 0.75)  (webkit)
+[fill="lime" from="none" by="red" dur="4s"]
+= rgb(0, 255, 0) | rgb(0, 255, 0)
+[x1 that is held while its animation is taken out]
+= 2:1 1:1  (chromium, firefox)
+= 2:1*2  (webkit)
+[x1 that is held while another value is set]
+= 2:1*2  (chromium, webkit)
+= 2:1 4:1  (firefox)
+[x1 that is held while its animation ends]
+= 2:1 1:1  (chromium, firefox)
+= 2:1*2  (webkit)
+[x1 that is held while its attribute is set]
+= 2:1*2  (chromium, firefox)
+= 2:1 3:1  (webkit)
+[x1 that is held while an animation comes]
+= 1:1*2  (chromium, webkit)
+= 1:1 7:1  (firefox)
+[rect x="2" by="4" dur="4s"]
+= 2:1 / 3:1 | 2:1 / 4:1
+[rect x="2" from="10%" to="5px" dur="4s"]
+= 2:1 / 2.75:2 | 2:1 / 3.5:5 | 2:1 / 4.25:5  (chromium, webkit)
+= 2:1 / 2.75:2 | 2:1 / 3.5:2 | 2:1 / 4.25:5  (firefox)
+[rect y="2" by="4" dur="4s"]
+= 2:1 / 3:1 | 2:1 / 4:1
+[rect y="2" from="10%" to="5px" dur="4s"]
+= 2:1 / 2:2 | 2:1 / 3:5 | 2:1 / 4:5  (chromium, webkit)
+= 2:1 / 2:2 | 2:1 / 3:2 | 2:1 / 4:5  (firefox)
+[rect width="2" by="4" dur="4s"]
+= 2:1 / 3:1 | 2:1 / 4:1
+[rect width="2" from="10%" to="5px" dur="4s"]
+= 2:1 / 2.75:2 | 2:1 / 3.5:5 | 2:1 / 4.25:5  (chromium, webkit)
+= 2:1 / 2.75:2 | 2:1 / 3.5:2 | 2:1 / 4.25:5  (firefox)
+[rect height="2" by="4" dur="4s"]
+= 2:1 / 3:1 | 2:1 / 4:1
+[rect height="2" from="10%" to="5px" dur="4s"]
+= 2:1 / 2:2 | 2:1 / 3:5 | 2:1 / 4:5  (chromium, webkit)
+= 2:1 / 2:2 | 2:1 / 3:2 | 2:1 / 4:5  (firefox)
+[rect rx="2" by="4" dur="4s"]
+= 2:1 / 3:1 | 2:1 / 4:1
+[rect rx="2" from="10%" to="5px" dur="4s"]
+= 2:1 / 2.75:2 | 2:1 / 3.5:5 | 2:1 / 4.25:5  (chromium, webkit)
+= 2:1 / 2.75:2 | 2:1 / 3.5:2 | 2:1 / 4.25:5  (firefox)
+[rect ry="2" by="4" dur="4s"]
+= 2:1 / 3:1 | 2:1 / 4:1
+[rect ry="2" from="10%" to="5px" dur="4s"]
+= 2:1 / 2:2 | 2:1 / 3:5 | 2:1 / 4:5  (chromium, webkit)
+= 2:1 / 2:2 | 2:1 / 3:2 | 2:1 / 4:5  (firefox)
+[circle cx="2" by="4" dur="4s"]
+= 2:1 / 3:1 | 2:1 / 4:1
+[circle cx="2" from="10%" to="5px" dur="4s"]
+= 2:1 / 2.75:2 | 2:1 / 3.5:5 | 2:1 / 4.25:5  (chromium, webkit)
+= 2:1 / 2.75:2 | 2:1 / 3.5:2 | 2:1 / 4.25:5  (firefox)
+[circle cy="2" by="4" dur="4s"]
+= 2:1 / 3:1 | 2:1 / 4:1
+[circle cy="2" from="10%" to="5px" dur="4s"]
+= 2:1 / 2:2 | 2:1 / 3:5 | 2:1 / 4:5  (chromium, webkit)
+= 2:1 / 2:2 | 2:1 / 3:2 | 2:1 / 4:5  (firefox)
+[circle r="2" by="4" dur="4s"]
+= 2:1 / 3:1 | 2:1 / 4:1
+[circle r="2" from="10%" to="5px" dur="4s"]
+= 2:1 / 2.4359:2 | 2:1 / 3.2906:5 | 2:1 / 4.1453:5  (chromium, webkit)
+= 2:1 / 2.4359:2 | 2:1 / 3.2906:2 | 2:1 / 4.1453:5  (firefox)
+[ellipse cx="2" by="4" dur="4s"]
+= 2:1 / 3:1 | 2:1 / 4:1
+[ellipse cx="2" from="10%" to="5px" dur="4s"]
+= 2:1 / 2.75:2 | 2:1 / 3.5:5 | 2:1 / 4.25:5  (chromium, webkit)
+= 2:1 / 2.75:2 | 2:1 / 3.5:2 | 2:1 / 4.25:5  (firefox)
+[ellipse cy="2" by="4" dur="4s"]
+= 2:1 / 3:1 | 2:1 / 4:1
+[ellipse cy="2" from="10%" to="5px" dur="4s"]
+= 2:1 / 2:2 | 2:1 / 3:5 | 2:1 / 4:5  (chromium, webkit)
+= 2:1 / 2:2 | 2:1 / 3:2 | 2:1 / 4:5  (firefox)
+[ellipse rx="2" by="4" dur="4s"]
+= 2:1 / 3:1 | 2:1 / 4:1
+[ellipse rx="2" from="10%" to="5px" dur="4s"]
+= 2:1 / 2.75:2 | 2:1 / 3.5:5 | 2:1 / 4.25:5  (chromium, webkit)
+= 2:1 / 2.75:2 | 2:1 / 3.5:2 | 2:1 / 4.25:5  (firefox)
+[ellipse ry="2" by="4" dur="4s"]
+= 2:1 / 3:1 | 2:1 / 4:1
+[ellipse ry="2" from="10%" to="5px" dur="4s"]
+= 2:1 / 2:2 | 2:1 / 3:5 | 2:1 / 4:5  (chromium, webkit)
+= 2:1 / 2:2 | 2:1 / 3:2 | 2:1 / 4:5  (firefox)
+[image x="2" by="4" dur="4s"]
+= 2:1 / 3:1 | 2:1 / 4:1
+[image x="2" from="10%" to="5px" dur="4s"]
+= 2:1 / 2.75:2 | 2:1 / 3.5:5 | 2:1 / 4.25:5  (chromium, webkit)
+= 2:1 / 2.75:2 | 2:1 / 3.5:2 | 2:1 / 4.25:5  (firefox)
+[image y="2" by="4" dur="4s"]
+= 2:1 / 3:1 | 2:1 / 4:1
+[image y="2" from="10%" to="5px" dur="4s"]
+= 2:1 / 2:2 | 2:1 / 3:5 | 2:1 / 4:5  (chromium, webkit)
+= 2:1 / 2:2 | 2:1 / 3:2 | 2:1 / 4:5  (firefox)
+[image width="2" by="4" dur="4s"]
+= 2:1 / 3:1 | 2:1 / 4:1
+[image width="2" from="10%" to="5px" dur="4s"]
+= 2:1 / 2.75:2 | 2:1 / 3.5:5 | 2:1 / 4.25:5  (chromium, webkit)
+= 2:1 / 2.75:2 | 2:1 / 3.5:2 | 2:1 / 4.25:5  (firefox)
+[image height="2" by="4" dur="4s"]
+= 2:1 / 3:1 | 2:1 / 4:1
+[image height="2" from="10%" to="5px" dur="4s"]
+= 2:1 / 2:2 | 2:1 / 3:5 | 2:1 / 4:5  (chromium, webkit)
+= 2:1 / 2:2 | 2:1 / 3:2 | 2:1 / 4:5  (firefox)
+[svg width="2" by="4" dur="4s"]
+= 2:1 / 2:1 | 2:1 / 2:1  (chromium, webkit)
+= 2:1 / 3:1 | 2:1 / 4:1  (firefox)
+[svg width="2" from="10%" to="5px" dur="4s"]
+= 2:1 / 2:1 | 2:1 / 2:1 | 2:1 / 2:1  (chromium, webkit)
+= 2:1 / 2.75:2 | 2:1 / 3.5:2 | 2:1 / 4.25:5  (firefox)
+[svg height="2" by="4" dur="4s"]
+= 2:1 / 2:1 | 2:1 / 2:1  (chromium, webkit)
+= 2:1 / 3:1 | 2:1 / 4:1  (firefox)
+[svg height="2" from="10%" to="5px" dur="4s"]
+= 2:1 / 2:1 | 2:1 / 2:1 | 2:1 / 2:1  (chromium, webkit)
+= 2:1 / 2:2 | 2:1 / 3:2 | 2:1 / 4:5  (firefox)
+[foreignObject x="2" by="4" dur="4s"]
+= 2:1 / 3:1 | 2:1 / 4:1
+[foreignObject y="2" by="4" dur="4s"]
+= 2:1 / 3:1 | 2:1 / 4:1
+[foreignObject width="2" by="4" dur="4s"]
+= 2:1 / 3:1 | 2:1 / 4:1
+[foreignObject height="2" by="4" dur="4s"]
+= 2:1 / 3:1 | 2:1 / 4:1
+[drawn: x1 of a line]
+= -*4 0,255,0,255*4 -*4 0,255,0,255*4
+[drawn: points]
+= -*2 0,255,0,255*4 -*4 0,255,0,255*4 -*2
+[drawn: d]
+= -*2 0,255,0,255*4 -*4 0,255,0,255*4 -*2
+[drawn: width and height]
+= 0,255,0,255*4 -*4 0,255,0,255*4 -*4
+[drawn: stroke-dasharray]
+= 0,255,0,255 -*4 0,255,0,255 -*2 0,255,0,255 -*4 0,255,0,255 -*2
+[drawn: stroke-dasharray from two to three values]
+= 0,255,0,255*6 -*10 0,255,0,255*6 -*10  (chromium, webkit)
+= 0,255,0,255*4 -*2 0,255,0,255*2 -*8 0,255,0,255*4 -*2 0,255,0,255*2 -*8  (firefox)
+[drawn: x1 and x2 of a gradient]
+= 0,255,0,255*4 0,230,25,255 0,166,88,255 0,103,152,255 0,39,216,255 0,255,0,255*4 0,230,25,255 0,167,89,255 0,103,153,255 0,39,216,255  (chromium)
+= 0,255,0,255*4 0,230,25,255 0,166,89,255 0,103,152,255 0,39,216,255 0,255,0,255*4 0,230,25,255 0,166,89,255 0,103,152,255 0,39,216,255  (firefox, webkit)
+[drawn: x2 of a gradient that is the template of another]
+= 0,242,12,255 0,210,44,255 0,179,76,255 0,147,108,255 0,115,140,255 0,83,171,255 0,51,204,255 0,19,235,255 0,243,13,255 0,211,44,255 0,179,76,255 0,147,108,255 0,115,140,255 0,83,172,255 0,52,204,255 0,19,236,255  (chromium)
+= 0,243,12,255 0,211,44,255 0,179,76,255 0,147,108,255 0,115,140,255 0,83,172,255 0,51,204,255 0,19,236,255 0,243,12,255 0,211,44,255 0,179,76,255 0,147,108,255 0,115,140,255 0,83,172,255 0,51,204,255 0,19,236,255  (firefox, webkit)
+[drawn: the offset of a stop]
+= 0,242,12,255 0,210,44,255 0,179,76,255 0,147,108,255 0,115,140,255 0,83,171,255 0,51,204,255 0,19,235,255 0,243,13,255 0,211,44,255 0,179,76,255 0,147,108,255 0,115,140,255 0,83,172,255 0,52,204,255 0,19,236,255  (chromium)
+= 0,243,12,255 0,211,44,255 0,179,76,255 0,147,108,255 0,115,140,255 0,83,172,255 0,51,204,255 0,19,236,255 0,243,12,255 0,211,44,255 0,179,76,255 0,147,108,255 0,115,140,255 0,83,172,255 0,51,204,255 0,19,236,255  (firefox, webkit)
+[drawn: gradientUnits and spreadMethod]
+= 0,205,49,255 0,78,177,255 0,205,49,255 0,77,177,255 0,205,49,255 0,78,177,255 0,205,49,255 0,77,177,255 0,206,50,255 0,78,177,255 0,206,50,255 0,78,177,255 0,206,50,255 0,78,177,255 0,206,50,255 0,78,177,255  (chromium)
+= 0,205,50,255 0,78,177,255 0,205,50,255 0,78,177,255 0,205,50,255 0,78,177,255 0,205,50,255 0,78,177,255 0,205,50,255 0,78,177,255 0,205,50,255 0,78,177,255 0,205,50,255 0,78,177,255 0,205,50,255 0,78,177,255  (firefox)
+= 0,249,6,255 0,233,22,255 0,217,38,255 0,201,54,255 0,185,70,255 0,169,86,255 0,153,102,255 0,137,118,255 0,249,6,255 0,233,22,255 0,217,38,255 0,201,54,255 0,185,70,255 0,169,86,255 0,153,102,255 0,137,118,255  (webkit)
+[drawn: gradientTransform]
+= 0,255,0,255*4 0,242,12,255 0,210,44,255 0,179,76,255 0,147,108,255 0,255,0,255*4 0,243,13,255 0,211,44,255 0,179,76,255 0,147,108,255  (chromium)
+= 0,255,0,255*4 0,243,12,255 0,211,44,255 0,179,76,255 0,147,108,255 0,255,0,255*4 0,243,12,255 0,211,44,255 0,179,76,255 0,147,108,255  (firefox, webkit)
+[drawn: the href of a gradient]
+= 0,0,255,255*16
+[drawn: r and fx of a radial gradient]
+= 0,159,96,255 0,195,60,255 0,229,25,255 0,239,15,255 0,214,41,255 0,186,68,255 0,158,97,255 0,130,124,255 0,158,98,255 0,193,63,255 0,224,31,255 0,233,22,255 0,212,44,255 0,185,70,255 0,157,98,255 0,129,126,255  (chromium)
+= 0,159,96,255 0,195,60,255 0,229,26,255 0,239,16,255 0,214,41,255 0,186,69,255 0,158,97,255 0,130,125,255 0,157,98,255 0,192,63,255 0,224,31,255 0,233,22,255 0,211,44,255 0,185,70,255 0,157,98,255 0,129,126,255  (firefox)
+= 0,139,116,255 0,171,84,255 0,202,53,255 0,232,23,255 0,238,17,255 0,209,46,255 0,178,77,255 0,146,109,255 0,138,117,255 0,169,86,255 0,200,55,255 0,227,28,255 0,231,24,255 0,206,49,255 0,176,79,255 0,145,110,255  (webkit)
+[drawn: width and patternUnits of a pattern]
+= 0,255,0,255 -*2 0,255,0,255 -*2 0,255,0,255 - 0,255,0,255 -*2 0,255,0,255 -*2 0,255,0,255 -  (chromium, firefox)
+= 0,255,0,255 -*15  (webkit)
+[drawn: the viewBox of a pattern]
+= 0,255,0,255 - 0,255,0,255 - 0,255,0,255 - 0,255,0,255 -*9
+[drawn: x and maskContentUnits of a mask]
+= -*4 0,255,0,255*4 -*8
+[drawn: clipPathUnits]
+= 0,255,0,255*4 -*4 0,255,0,255*4 -*4
+[drawn: markerWidth, refX and orient of a marker]
+= -*11 0,255,0,255*3 -*2
+[drawn: dx and stdDeviation of a filter]
+= -*4 0,255,0,255*2 -*6 0,255,0,255*2 -*2
+[drawn: the region of a filter and a subregion]
+= 0,255,0,255*16
+[drawn: values and type of a feColorMatrix]
+= 0,255,0,255*16
+[drawn: tableValues and the type of a feFuncG]
+= 0,255,0,255*16
+[drawn: in of a filter primitive]
+= 0,255,0,255*16
+[drawn: kernelMatrix, divisor and targetX]
+= 0,255,0,255*3 255,255,255,255*5 0,255,0,255*3 255,255,255,255*5
+[drawn: the viewBox and the preserveAspectRatio of a symbol]
+= 0,255,0,255*3 -*13
+[drawn: the href of a use]
+= 0,0,255,255*8 0,255,0,255*2 -*6
+[drawn: gradientUnits that isn't there]
+= 0,205,49,255 0,78,177,255 0,0,255,255*6 0,206,50,255 0,78,177,255 0,0,255,255*6  (chromium)
+= 0,205,50,255 0,78,177,255 0,0,255,255*6 0,205,50,255 0,78,177,255 0,0,255,255*6  (firefox)
+= 0,249,6,255 0,233,22,255 0,217,38,255 0,201,54,255 0,185,70,255 0,169,86,255 0,153,102,255 0,137,118,255 0,249,6,255 0,233,22,255 0,217,38,255 0,201,54,255 0,185,70,255 0,169,86,255 0,153,102,255 0,137,118,255  (webkit)
+[drawn: spreadMethod that isn't there]
+= 0,205,49,255 0,78,177,255 0,205,49,255 0,77,177,255 0,205,49,255 0,78,177,255 0,205,49,255 0,77,177,255 0,206,50,255 0,78,177,255 0,206,50,255 0,78,177,255 0,206,50,255 0,78,177,255 0,206,50,255 0,78,177,255  (chromium)
+= 0,205,50,255 0,78,177,255 0,205,50,255 0,78,177,255 0,205,50,255 0,78,177,255 0,205,50,255 0,78,177,255 0,205,50,255 0,78,177,255 0,205,50,255 0,78,177,255 0,205,50,255 0,78,177,255 0,205,50,255 0,78,177,255  (firefox)
+= 0,205,50,255 0,78,177,255 0,0,255,255*6 0,205,50,255 0,78,177,255 0,0,255,255*6  (webkit)
+[drawn: x1 of a gradient that isn't there]
+= 0,255,0,255*4 0,230,25,255 0,166,88,255 0,103,152,255 0,39,216,255 0,255,0,255*4 0,230,25,255 0,167,89,255 0,103,153,255 0,39,216,255  (chromium)
+= 0,255,0,255*4 0,230,25,255 0,166,89,255 0,103,152,255 0,39,216,255 0,255,0,255*4 0,230,25,255 0,166,89,255 0,103,152,255 0,39,216,255  (firefox)
+= 0,243,12,255 0,211,44,255 0,179,76,255 0,147,108,255 0,115,140,255 0,83,172,255 0,51,204,255 0,19,236,255 0,243,12,255 0,211,44,255 0,179,76,255 0,147,108,255 0,115,140,255 0,83,172,255 0,51,204,255 0,19,236,255  (webkit)
+[drawn: patternUnits that isn't there]
+= 0,255,0,255 - 0,255,0,255 - 0,255,0,255 - 0,255,0,255 -*9  (chromium, firefox)
+= 0,255,0,255 -*15  (webkit)
+[drawn: the viewBox of a pattern that isn't there]
+= 0,255,0,255*2 -*2 0,255,0,255*2 -*2 0,255,0,255*2 -*2 0,255,0,255*2 -*2  (chromium, firefox)
+= 0,255,0,255 -*3 0,255,0,255 -*11  (webkit)
+[drawn: the viewBox of a symbol that isn't there]
+= 0,255,0,255*2 -*6 0,255,0,255*2 -*6
+[drawn: x of a subregion that isn't there]
+= -*4 0,255,0,255*4 -*4 0,255,0,255*4  (chromium, firefox)
+= 0,255,0,255*16  (webkit)
+[drawn: maskUnits that isn't there]
+= 0,255,0,255*2 -*6 0,255,0,255*2 -*6

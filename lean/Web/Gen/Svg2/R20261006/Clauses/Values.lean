@@ -470,8 +470,62 @@ def «TheValueOfAnAttribute» : Alg :=
     body := .steps
       [
         .return_ 0x01
-          (.call n%"TheBaseValueOf"
-            [.call n%"TheReflectedAttributeOf" [.var n%"element", .var n%"name"]])] }
+          (.call n%"TheAnimatedValueOver"
+            [
+              .var n%"element",
+              .var n%"name",
+              .call n%"TheBaseValueOf"
+                [.call n%"TheReflectedAttributeOf" [.var n%"element", .var n%"name"]]])] }
+
+def «TheSpecifiedValueOf» : Alg :=
+  { id := n%"TheSpecifiedValueOf",
+    clause := n%"syntax",
+    params := [{ name := n%"element" }, { name := n%"name" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01
+          (.is (.call n%"IsSpecified" [.var n%"element", .var n%"name"]) (.lit (.bool false)))
+          [.return_ 0x0100 (.lit (.enum n%"not specified"))] [],
+        .if_ 0x02
+          (.is (.call n%"IsAnimatedNow" [.var n%"element", .var n%"name"]) (.lit (.bool true)))
+          [.return_ 0x0200 (.call n%"TheValueOfAnAttribute" [.var n%"element", .var n%"name"])] [],
+        .return_ 0x03
+          (.call n%"ParseAnAttributeValue"
+            [
+              .var n%"element",
+              .var n%"name",
+              .field (.call n%"AttributeWith" [.var n%"element", .lit .null, .var n%"name"])
+                n%"value"])] }
+
+def «IsSpecified» : Alg :=
+  { id := n%"IsSpecified",
+    clause := n%"syntax",
+    params := [{ name := n%"element" }, { name := n%"name" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01
+          (.not
+            (.is (.call n%"AttributeWith" [.var n%"element", .lit .null, .var n%"name"])
+              (.lit .null))) [.return_ 0x0100 (.lit (.bool true))] [],
+        .return_ 0x02 (.call n%"IsAnimatedNow" [.var n%"element", .var n%"name"])] }
+
+def «TheSpecifiedTextOf» : Alg :=
+  { id := n%"TheSpecifiedTextOf",
+    clause := n%"syntax",
+    params := [{ name := n%"element" }, { name := n%"name" }],
+    quantities := true,
+    body := .steps
+      [
+        .let_ 0x01 n%"text" (.call n%"TheAnimatedTextOf" [.var n%"element", .var n%"name"]),
+        .if_ 0x02 (.not (.is (.var n%"text") (.lit (.enum n%"none"))))
+          [.return_ 0x0200 (.var n%"text")] [],
+        .let_ 0x03 n%"attribute"
+          (.call n%"AttributeWith" [.var n%"element", .lit .null, .var n%"name"]),
+        .if_ 0x04 (.is (.var n%"attribute") (.lit .null)) [.return_ 0x0400 (.lit (.enum n%"none"))]
+          [],
+        .return_ 0x05 (.field (.var n%"attribute") n%"value")] }
 
 def «TheUsedWidthOf» : Alg :=
   { id := n%"TheUsedWidthOf",

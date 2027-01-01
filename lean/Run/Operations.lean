@@ -583,7 +583,10 @@ def own (alg : AlgId) (args : List (Value M)) (σ : M.Store) (s : State) : Optio
       | _, _, _ => goOnAs n%"SerializeAColor" [v] σ s
     | v => match ratOf v with
       | some q => value (.str (M.strLit (.ofString (decimal q))))
-      | none => match v with | .enum e => value (.str (M.strLit (.ofString e.toString))) | _ => halt (.unsupported alg)
+      | none => match v with
+        | .enum e => value (.str (M.strLit (.ofString e.toString)))
+        | .list _ => value (.str (M.strLit (.ofString (", ".intercalate ((elems σ v).map fun one => match ratOf one with | some q => decimal q | none => decimal ((ratOf (field σ n%"value" one)).getD 0) ++ stringOf (field σ n%"unit" one))))))
+        | _ => halt (.unsupported alg)
   | n%"TheDefaultSizingAlgorithm", [specified, natural, default] => let (w, h) := defaultSize σ specified natural default; made (make (.l [.n w, .n h]) σ)
   | n%"RulesForParsingIntegers", [input] => match number? (stringOf input).toList with
     | some (q, _) => made (make (.n q) σ)

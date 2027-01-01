@@ -6,10 +6,3 @@ IsAnASCIICaseInsensitiveMatch: the words ask for a prefix, and not for the whole
 IsAClosedSubpath: the words ask it of a whole path, which has a single subpath then, and an operation of ours asks for both
   if IsASingleClosedSubpath($a) is false and ($b < 0 or $b > $c) then set $d[$e].[[$f]] = true
   if IsASingleClosedSubpath($a) is true then
-TheReflectedAttributeOf: an object keeps in a field which attribute it reflects, and `TheReflectedAttributeOf` makes such a Record from an element and a name
-  if thisObject.[[reflected attribute]] is present then perform ReserializeAReflectedContentAttribute(thisObject.[[reflected attribute]])
-  if thisObject.[[reflects]] is one of (~the base value~, ~a presentation attribute value~, ~an element of the base value~) then perform ReserializeAReflectedContentAttribute(thisObject.[[reflected attribute]])
-  if thisObject.[[reflects]] is one of (~the base value~, ~an element of the base value~) then perform ReserializeAReflectedContentAttribute(thisObject.[[reflected attribute]])
-  if thisObject.[[reflects]] is ~an element of the base value~ then perform ReserializeAReflectedContentAttribute(thisObject.[[reflected attribute]])
-  if thisObject.[[reflects]] is ~an element of the base value~ then perform ReserializeAReflectedContentAttribute(thisObject.[[reflected attribute]], TheSVGPointListThatReflectsTheBaseValueOf(thisObject.[[reflected attribute]]))
-  if thisObject.[[reflects]] is ~the base value~ then perform ReserializeAReflectedContentAttribute(thisObject.[[reflected attribute]])

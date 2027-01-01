@@ -16,9 +16,7 @@ def «get SVGPreserveAspectRatio.align» : Alg :=
     quantities := true,
     body := .steps
       [
-        .let_ 0x01 n%"value"
-          (.call n%"TheCurrentNonAnimatedValueOf"
-            [.field (.var n%"thisObject") n%"reflected attribute"]),
+        .let_ 0x01 n%"value" (.call n%"TheValueOfThePart" [.var n%"thisObject"]),
         .return_ 0x02 (.call n%"TheConstantOfTheAlignmentTable" [.var n%"value"])] }
 
 set_option exponentiation.threshold 16777216 in
@@ -63,9 +61,7 @@ def «get SVGPreserveAspectRatio.meetOrSlice» : Alg :=
     quantities := true,
     body := .steps
       [
-        .let_ 0x01 n%"value"
-          (.call n%"TheCurrentNonAnimatedValueOf"
-            [.field (.var n%"thisObject") n%"reflected attribute"]),
+        .let_ 0x01 n%"value" (.call n%"TheValueOfThePart" [.var n%"thisObject"]),
         .if_ 0x02 (.is (.call n%"HasAMeetOrSliceValue" [.var n%"value"]) (.lit (.bool false)))
           [.return_ 0x0200 (.lit (.math 1 1))] [],
         .return_ 0x03 (.call n%"TheConstantOfTheMeetOrSliceTable" [.var n%"value"])] }

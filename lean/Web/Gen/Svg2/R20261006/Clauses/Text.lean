@@ -493,22 +493,19 @@ def «TheListOfValuesOf» : Alg :=
     quantities := true,
     body := .steps
       [
-        .let_ 0x01 n%"attribute"
-          (.call n%"AttributeWith" [.var n%"node", .lit .null, .var n%"name"]),
-        .if_ 0x02 (.is (.var n%"attribute") (.lit .null)) [.return_ 0x0200 (.list [])] [],
-        .let_ 0x03 n%"values"
-          (.call n%"ParseAnAttributeValue"
-            [.var n%"node", .var n%"name", .field (.var n%"attribute") n%"value"]),
-        .if_ 0x04 (.is (.var n%"values") (.lit (.enum n%"failure"))) [.return_ 0x0400 (.list [])] [],
-        .if_ 0x05 (.is (.var n%"name") (.lit (.string u%"rotate")))
-          [.return_ 0x0500 (.var n%"values")] [],
-        .return_ 0x06
+        .let_ 0x01 n%"values" (.call n%"TheSpecifiedValueOf" [.var n%"node", .var n%"name"]),
+        .if_ 0x02
+          (.isOneOf (.var n%"values") [.lit (.enum n%"not specified"), .lit (.enum n%"failure")])
+          [.return_ 0x0200 (.list [])] [],
+        .if_ 0x03 (.is (.var n%"name") (.lit (.string u%"rotate")))
+          [.return_ 0x0300 (.var n%"values")] [],
+        .return_ 0x04
           (.call n%"MappedWith"
             [
               .var n%"values",
               .closure false [{ name := n%"value" }] [n%"name", n%"node"]
                 [
-                  .return_ 0x0600
+                  .return_ 0x0400
                     (.call n%"InUserUnits"
                       [
                         .var n%"value",
@@ -583,14 +580,11 @@ def «TheComputedTextLengthOf» : Alg :=
     quantities := true,
     body := .steps
       [
-        .let_ 0x01 n%"attribute"
-          (.call n%"AttributeWith" [.var n%"element", .lit .null, .lit (.string u%"textLength")]),
-        .if_ 0x02 (.is (.var n%"attribute") (.lit .null))
+        .let_ 0x01 n%"value"
+          (.call n%"TheSpecifiedValueOf" [.var n%"element", .lit (.string u%"textLength")]),
+        .if_ 0x02 (.is (.var n%"value") (.lit (.enum n%"not specified")))
           [.return_ 0x0200 (.call n%"TheUserAgentsTextLengthOf" [.var n%"element"])] [],
-        .let_ 0x03 n%"value"
-          (.call n%"ParseAnAttributeValue"
-            [.var n%"element", .lit (.string u%"textLength"), .field (.var n%"attribute") n%"value"]),
-        .return_ 0x04
+        .return_ 0x03
           (.call n%"InUserUnits"
             [.var n%"value", .var n%"element", .call n%"TheDirectionOfALine" [.var n%"element"]])] }
 
@@ -628,24 +622,21 @@ def «HasAValidTextLength» : Alg :=
       [
         .if_ 0x01 (.is (.call n%"IsAnElement" [.var n%"element"]) (.lit (.bool false)))
           [.return_ 0x0100 (.lit (.bool false))] [],
-        .let_ 0x02 n%"attribute"
-          (.call n%"AttributeWith" [.var n%"element", .lit .null, .lit (.string u%"textLength")]),
+        .let_ 0x02 n%"value"
+          (.call n%"TheSpecifiedValueOf" [.var n%"element", .lit (.string u%"textLength")]),
         .if_ 0x03
           (.or
             [
-              .is (.var n%"attribute") (.lit .null),
+              .is (.var n%"value") (.lit (.enum n%"not specified")),
               .is (.call n%"IsTextLengthApplied" [.var n%"element"]) (.lit (.bool false))])
           [.return_ 0x0300 (.lit (.bool false))] [],
-        .let_ 0x04 n%"value"
-          (.call n%"ParseAnAttributeValue"
-            [.var n%"element", .lit (.string u%"textLength"), .field (.var n%"attribute") n%"value"]),
-        .if_ 0x05
+        .if_ 0x04
           (.or
             [
               .is (.var n%"value") (.lit (.enum n%"failure")),
               .is (.call n%"IsNegative" [.var n%"value"]) (.lit (.bool true))])
-          [.return_ 0x0500 (.lit (.bool false))] [],
-        .return_ 0x06 (.lit (.bool true))] }
+          [.return_ 0x0400 (.lit (.bool false))] [],
+        .return_ 0x05 (.lit (.bool true))] }
 
 set_option exponentiation.threshold 16777216 in
 def «IsTextLengthApplied» : Alg :=
@@ -865,11 +856,10 @@ def «ThePathOfATextPath» : Alg :=
     body := .steps
       [
         .let_ 0x01 n%"given"
-          (.call n%"AttributeWith" [.var n%"element", .lit .null, .lit (.string u%"path")]),
-        .if_ 0x02 (.not (.is (.var n%"given") (.lit .null)))
+          (.call n%"TheSpecifiedTextOf" [.var n%"element", .lit (.string u%"path")]),
+        .if_ 0x02 (.not (.is (.var n%"given") (.lit (.enum n%"none"))))
           [
-            .let_ 0x0201 n%"path"
-              (.call n%"ThePathOfSVGPathData" [.field (.var n%"given") n%"value"]),
+            .let_ 0x0201 n%"path" (.call n%"ThePathOfSVGPathData" [.var n%"given"]),
             .if_ 0x0202
               (.is (.call n%"HasNoItems" [.field (.var n%"path") n%"subpaths"]) (.lit (.bool true)))
               [.return_ 0x020200 (.call n%"ThePathOfItsReference" [.var n%"element"])]

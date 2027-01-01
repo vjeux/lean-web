@@ -35,9 +35,10 @@ prose TargetAttributes: Unlike SMIL Animation, the attributeType attribute is no
       if isTransform is false then return ~not animatable~
       if TheTransformTypeOf(element) is "rotate" then return ~rotation~
       return ~numbers~
-    if IsAnSVGElementNamed(element, "set") is true then return ~other~
     if isTransform is true then return ~other~
-    return TheKindOfAnAttribute(name)
+    let kind = TheKindOfAnAttribute(target, name)
+    if IsAnSVGElementNamed(element, "set") is true and kind is ~color~ then return ~other~
+    return kind
 
 prose AnimationAttributesAndProperties: Animatable: no.
 
@@ -55,15 +56,6 @@ prose AnimationAttributesAndProperties: 'svg'
     if element is null then return false
     return IsAnSVGElementNamedOneOf(element, « "svg", "g", "defs", "use", "image", "switch", "path", "rect", "circle", "ellipse", "line", "polyline", "polygon", "text", "clipPath", "mask", "a", "foreignObject" »)
 
-prose AnimationAttributesAndProperties: Animatable: yes (non-additive).
-
-  operation IsOnlyForNonAdditiveAnimations(element)
-    let target = TheTargetElementOf(element)
-    if target is null or IsAnSVGElementNamed(element, "animateMotion") is true then return false
-    let row = TheRowOfAnAttributeFor(target, TheAttributeNameOf(element))
-    if row is not null and ContainsTheString(row.[[Animatable]], "non-additive") is true then return true
-    return false
-
 helper AnimationAttributesAndProperties: the row of an attribute of an element in the tables of SVG 2 and the texts beside it
 
   operation TheRowOfAnAttributeFor(element, name)
@@ -77,22 +69,26 @@ helper AnimateTransformElement: the attributes with a list of transforms
 
 prose AnimationAttributesAndProperties: SVG has a number of different data types used for its various supported attributes and properties. For those attributes and properties that can be animated, the following table indicates which animation elements can be used to animate each of the basic data types. If a given attribute or property can take values of keywords (which are not additive) or numeric values (which are additive), then additive animations are possible if the subsequent animation uses a numeric value even if the base animation uses a keyword value; however, if the subsequent animation uses a keyword value, additive animation is not possible.
 
-  operation TheKindOfAnAttribute(name)
-    let grammar = TheGrammarOfAnAttribute(null, name)
+  operation TheKindOfAnAttribute(element, name)
+    if name is "d" then return ~path~
+    if name is "stroke-dasharray" then return ~dashes~
+    let grammar = TheGrammarOfAnAttribute(element, name)
     if grammar is ~a property's~ then set grammar = TheGrammarOfAProperty(name)
-    if grammar is not a String then return ~other~
+    if grammar is not a String or ContainsTheString(grammar, "<") is false then return ~other~
     if ContainsTheString(grammar, "<url>") is true and ContainsTheString(grammar, "<paint>") is false then return ~other~
-    if name is one of ("points", "viewBox", "stroke-dasharray", "values", "tableValues", "kernelMatrix", "rotate") then return ~numbers~
+    if name is one of ("points", "viewBox", "values", "tableValues", "kernelMatrix", "rotate") then return ~numbers~
+    if TakesASecondNumber(Record { [[name]]: name }) is true or ContainsTheString(grammar, "]+ ]#") is true then return ~numbers~
     for each type in « "<paint>", "<color>", "<length>", "<number>", "<integer>", "<angle>", "<percentage>" »
       if DoesAGrammarHaveAType(grammar, type) is true and #tableValue(~AnimationAttributesAndProperties/table-1~, "Data type", type, "Additive?") is "yes" then return TheKindOfADataType(type)
     return ~other~
 
-helper AnimationAttributesAndProperties: the values of a property, by the table of the text that defines it: SVG's own, Filter Effects', or those of CSS Color 4 (`color`, `opacity`), CSS Fonts 4, CSS Text 4 and CSS Inline 3 for what SVG's refers to
+helper AnimationAttributesAndProperties: the values of a property, by the table of the text that defines it: SVG's own, Filter Effects', or those of CSS Color 4 (`color`, `opacity`), CSS Fonts 4, CSS Text 4, CSS Inline 3 and CSS Sizing 3 (`width`, `height`) for what SVG's refers to
 
   operation TheGrammarOfAProperty(name)
     if name is one of ("color", "stop-color") then return "<color>"
     if IsAnOpacity(name) is true then return "<number> | <percentage>"
     if name is "font-size" then return "<absolute-size> | <relative-size> | <length-percentage [0,∞]> | math"
+    if name is one of ("width", "height") then return "auto | <length-percentage> | stretch | min-content | max-content | fit-content"
     if name is one of ("letter-spacing", "word-spacing") then return "normal | <length-percentage>"
     if name is "baseline-shift" then return "<length-percentage> | sub | super | top | center | bottom"
     if name is "font-size-adjust" then return "none | <number [0,∞]>"
@@ -123,18 +119,47 @@ prose ValueAttributes: All three attributes must be parsed using the rules for p
     let target = TheTargetElementOf(element)
     let name = TheAttributeNameOf(element)
     if IsATransformAttribute(name) is true then return ParseAPropertyValue("transform", text)
-    if kind is ~other~ then return text
-    if text is "inherit" and IsAPresentationAttribute(name) is true then return TheNumbersOfAValue(target, name, kind, TheInheritedValueOf(target, name))
+    let isProperty = IsAnimatedAsAProperty(target, name)
+    if kind is ~other~ then
+      if ParseAnAttributeValue(target, name, text) is ~failure~ and (isProperty is false or IsAWordOfAllProperties(text) is false) then return ~failure~
+      return text
+    if text is "inherit" and isProperty is true then return TheNumbersOfAValue(target, name, kind, TheInheritedValueOf(target, name))
+    note "`none` is no path that is animated: docs/spec-issues/none-for-an-animated-path.md."
+    if kind is ~path~ and text is "none" then return ~failure~
+    if kind is ~path~ then return TheNumbersOfAValue(target, name, kind, text)
     let value = ParseAnAttributeValue(target, name, text)
     if value is ~failure~ then return ~failure~
+    if kind is ~dashes~ and IsAnInvalidDashPattern(value) is true then return ~failure~
     return TheNumbersOfAValue(target, name, kind, value)
 
-helper ValueAttributes: the numbers of a value: lengths in user units, colors as red, green, blue and opacity; a value that has none, as `none` for a color, stays as it is
+helper ValueAttributes: what every property takes: the keywords of CSS Cascading 5 (§7.3) and its `revert` and `revert-layer`
+
+  operation IsAWordOfAllProperties(text)
+    if AsciiLowercase(text) is one of ("inherit", "initial", "unset", "revert", "revert-layer") then return true
+    return false
+
+helper AnimationAttributesAndProperties: a presentation attribute of this element, and not one of another element with the same name, as `x` of a `line` or a `text`
+
+  operation IsAnimatedAsAProperty(element, name)
+    if IsATransformAttribute(name) is true then return true
+    return IsAPresentationAttributeOf(Record { [[namespace]]: null, [[local name]]: name }, element)
+
+helper ValueAttributes: the numbers of a value: lengths and angles with the unit that they had, colors as red, green, blue and opacity, a path as its commands; a value that has none, as `none` for a color, stays as it is
 
   operation TheNumbersOfAValue(element, name, kind, value)
     if kind is ~color~ then
       if IsACSSColor(value) is false then return value
       return TheSRGBComponentsOf(ResolvedColor(TheComputedColorOf(value, element), element))
+    if kind is ~path~ then
+      if value is a List then return value
+      if value is ~none~ or value is "none" then return « »
+      return TheAbsoluteCommandsOf(TheCommandsOf(value))
+    if kind is ~dashes~ and (value is not a List or value[0] is "none") then return ~none~
+    if name is "points" then
+      let coordinates = « »
+      for each point in value do set coordinates = #listConcat(coordinates, point)
+      return coordinates
+    if TakesASecondNumber(Record { [[name]]: name }) is true and value is a List and #listLength(value) = 1 then return « value[0], value[0] »
     if value is a List then return MappedWith(value, steps(given one: return ANumberOfAValue(element, name, one)))
     if value is not a Record and value is not a mathematical value then return value
     return « ANumberOfAValue(element, name, value) »
@@ -143,18 +168,70 @@ helper ValueAttributes: one number of a value
 
   operation ANumberOfAValue(element, name, value)
     if value is a mathematical value then return value
-    if IsACSSNumber(value) is true then return value
-    if IsACSSAngle(value) is true then return ConvertedToDegrees(value)
-    return InUserUnits(value, element, TheDirectionalityOfAnAttribute(Record { [[name]]: name }))
+    if IsACSSNumber(value) is true then return #toMath(value)
+    if IsAPercentage(value) is true and (name is "offset" or IsAnOpacity(name) is true) then return AsANumber(value)
+    let one = TheSizeOfItsUnit(element, name, value)
+    return measured number { [[number]]: TheNumericFactorOf(value) * one, [[value]]: value, [[one]]: one }
 
-helper AnimationAttributesAndProperties: the presentation value: the numbers of an animation as a value of its attribute, inside of the range that it can have
+helper ValueAttributes: how much one of its unit is, in user units or degrees
+
+  operation TheSizeOfItsUnit(element, name, value)
+    if IsACSSAngle(value) is true then return ConvertedToDegrees(ACSSAngle(1, value.[[unit]]))
+    return InUserUnits(WithTheNumericFactor(value, 1), element, TheDirectionalityOfAnAttribute(Record { [[name]]: name }))
+
+helper ValueAttributes: what is calculated with, in user units or degrees
+
+  operation TheNumberOfAPart(part)
+    if part is a mathematical value then return part
+    return part.[[number]]
+
+helper ValueAttributes: another number with the unit that a value has, as all three engines and web-platform-tests have it (`svg/animations/svglength-animation-unitType.html`)
+
+  operation WithTheNumber(part, number)
+    if part is a mathematical value then return number
+    return measured number { [[number]]: number, [[value]]: part.[[value]], [[one]]: part.[[one]] }
+
+helper ValueAttributes: a number between two, with the unit of the one that is nearer, and in the middle that of the first
+
+  operation InterpolatedPart(a, b, part)
+    let number = TheNumberOfAPart(a) + (TheNumberOfAPart(b) - TheNumberOfAPart(a)) * part
+    if part > 1 / 2 then return WithTheNumber(b, number)
+    return WithTheNumber(a, number)
+
+helper ValueAttributes: a number in its unit again
+
+  operation InItsUnit(part)
+    if part is a mathematical value then return part
+    if part.[[one]] = 0 then return WithTheNumericFactor(part.[[value]], 0)
+    if IsACSSAngle(part.[[value]]) is true then return ACSSAngle(part.[[number]] / part.[[one]], part.[[value]].[[unit]])
+    return WithTheNumericFactor(part.[[value]], part.[[number]] / part.[[one]])
+
+helper ValueAttributes: a number as the computed value of a property: “as specified, but with lengths made absolute”, and a percentage stays one
+
+  operation AsAComputedLength(part)
+    if part is not a mathematical value and IsAPercentage(part.[[value]]) is true then return InItsUnit(part)
+    return TheUserUnits(TheNumberOfAPart(part))
+
+helper AnimationAttributesAndProperties: the presentation value: the numbers of an animation as a computed value of its property, inside of the range that it can have
 
   operation TheValueWithNumbers(kind, numbers)
     if numbers is not a List then return numbers
     if kind is ~color~ then return AnSRGBColor(numbers[0], numbers[1], numbers[2], #clamp(numbers[3], 0, 1))
-    if kind is ~length~ then return TheUserUnits(numbers[0])
-    if kind is ~number~ then return numbers[0]
+    if kind is ~length~ then return AsAComputedLength(numbers[0])
+    if kind is ~number~ then return TheNumberOfAPart(numbers[0])
+    if kind is ~dashes~ then return MappedWith(numbers, steps(given one: return AsAComputedLength(one)))
     return numbers
+
+helper AnimationAttributesAndProperties: the numbers of an animation as a value of an attribute, with their units; whole ones are rounded, as all three engines do
+
+  operation TheAttributeValueWithNumbers(element, name, kind, numbers)
+    if numbers is not a List or kind is ~path~ then return numbers
+    if kind is ~color~ then return TheValueWithNumbers(kind, numbers)
+    let values = MappedWith(numbers, steps(given one: return InItsUnit(one)))
+    if name is "order" or TheGrammarOfAnAttribute(element, name) is "<integer>" then set values = MappedWith(values, steps(given one: return #floor(one + 1 / 2)))
+    if name is "points" then return InPairs(values)
+    if kind is one of (~length~, ~number~) then return values[0]
+    return values
 
 helper Inheritance: the value that an attribute or a property has with its animations: its base value when there is none
 
@@ -162,7 +239,7 @@ helper Inheritance: the value that an attribute or a property has with its anima
     let base = TheBaseValueForAnAnimation(element, name)
     let value = ThePresentationValue(element, name, base)
     if name is "the motion" or IsATransformAttribute(name) is true then return value
-    let animated = TheValueWithNumbers(TheKindOfAnAttribute(name), value)
+    let animated = TheValueWithNumbers(TheKindOfAnAttribute(element, name), value)
     if IsAnOpacity(name) is true and animated is a mathematical value then return #clamp(animated, 0, 1)
     return animated
 
@@ -177,17 +254,75 @@ prose DOMAnimationExample: If scripts are modifying the same attributes or prope
   operation TheBaseValueForAnAnimation(element, name)
     if name is "the motion" then return Matrix2D(1, 0, 0, 1, 0, 0)
     if IsATransformAttribute(name) is true then return TheFunctionsOfATransformAttribute(element)
-    let kind = TheKindOfAnAttribute(name)
-    if IsAPresentationAttribute(name) is true then let value = TheValueWithoutAnimations(element, name) else let value = TheValueOfAnAttribute(element, name)
+    let kind = TheKindOfAnAttribute(element, name)
+    let value = TheValueWithoutAnimations(element, name)
     if kind is ~other~ then return value
     return TheNumbersOfAValue(element, name, kind, value)
 
+helper Inheritance: whether an animation has an effect on an attribute now
+
+  operation IsAnimatedNow(element, name)
+    if IsAnSVGElement(element) is false or IsAnAnimationElement(element) is true then return false
+    for each timeline in element.[[node document]].[[animation timelines]] do perform SampleTheTimeline(timeline)
+    for each timing in TheSandwichFor(element, name)
+      if TheAnimationFunctionOf(timing.[[element]]) is not ~no effect~ then return true
+    return false
+
+helper Inheritance: the words that an animation gives an attribute, none when it has no effect or gives numbers
+
+  operation TheAnimatedTextOf(element, name)
+    if IsAnimatedNow(element, name) is false then return ~none~
+    if TheKindOfAnAttribute(element, name) is not ~other~ then return ~none~
+    return ThePresentationValue(element, name, ~none~)
+
+helper Inheritance: the value that an attribute has with its animations, over a base value that is the attribute's own
+
+  operation TheAnimatedValueOver(element, name, base)
+    if IsAnimatedNow(element, name) is false then return base
+    return TheValueByAnimationsOf(element, name, base)
+
+helper Inheritance: the same where an animation has an effect
+
+  operation TheValueByAnimationsOf(element, name, base)
+    if IsATransformAttribute(name) is true then return WithoutWords(ThePresentationValue(element, name, base))
+    let kind = TheKindOfAnAttribute(element, name)
+    if kind is ~other~ then return ParseAnAttributeValue(element, name, ThePresentationValue(element, name, ~none~))
+    return TheAttributeValueWithNumbers(element, name, kind, ThePresentationValue(element, name, TheNumbersOfAValue(element, name, kind, base)))
+
+helper Inheritance: a list of transforms that `set` gives as text
+
+  operation WithoutWords(value)
+    if value is a String then return ParseAPropertyValue("transform", value)
+    return value
+
+helper Inheritance: what an animation changes that a script or the page already has: the objects of `animVal`, and the shadow tree of a `use` whose `href` is animated
+
+  operation ShowTheAnimationsOf(timeline)
+    for each timing in timeline.[[timings]]
+      let target = TheTargetElementOf(timing.[[element]])
+      if target is not null and IsAnSVGElement(target) is true then perform ShowAnAnimatedAttribute(target, TheAttributeNameOf(timing.[[element]]))
+
+helper Inheritance: an animation has come, gone or changed: what it had an effect on may be an attribute of any element of the fragment
+
+  operation ShowEveryAnimatedAttributeAgain(timeline)
+    perform SampleTheTimeline(timeline)
+    for each one in ShadowIncludingInclusiveDescendants(timeline.[[root]])
+      if IsAnSVGElement(one) is true then
+        for each name in MapKeys(one.[[kept objects]]) do perform ShowAnAnimatedAttribute(one, name)
+        if IsAnSVGElementNamed(one, "use") is true then perform ShowAnAnimatedAttribute(one, "href")
+
+helper Inheritance: the same for one attribute
+
+  operation ShowAnAnimatedAttribute(element, name)
+    if name is "href" and IsAnSVGElementNamed(element, "use") is true and TheReferencedElementOfAUseElement(element) is not element.[[referenced element]] then perform WhenTheReferenceOfAUseElementIsSet(element)
+    perform WhenAReflectedAttributeChanges(element, name)
+
 helper AnimateElement: “add to the underlying value”: transforms are multiplied, all else is added number by number
 
-  operation AddAnimatedValues(underlying, value, element)
+  operation AddAnimatedValues(underlying, value, element, kind)
     if IsAnSVGElementNamed(element, "animateMotion") is true then return Multiplied(underlying, value)
     if IsAnSVGElementNamed(element, "animateTransform") is true then return #listConcat(underlying, value)
-    return AddNumbers(underlying, value)
+    return AddNumbers(kind, underlying, value)
 
 prose Inheritance: SVG allows both attributes and properties to be animated. If a given attribute or property is inheritable by descendants, then animations on a parent element such as a 'g' element has the effect of propagating the attribute or property animation values to descendant elements as the animation proceeds; thus, descendant elements can inherit animated attributes and properties from their ancestors.
 
@@ -197,7 +332,7 @@ prose Inheritance: SVG allows both attributes and properties to be animated. If 
       perform SampleTheTimeline(timeline)
       for each timing in timeline.[[timings]]
         let name = TheAttributeNameOf(timing.[[element]])
-        if DoesAnAnimationElementAffect(timing.[[element]], element) is true and IsAPresentationAttribute(name) is true and HasAnEffectNow(timing) is true then perform MapSet(declarations, name, TheAnimatedValueOf(element, name))
+        if DoesAnAnimationElementAffect(timing.[[element]], element) is true and IsAPresentationAttribute(name) is true and IsAnimatedAsAProperty(element, name) is true and HasAnEffectNow(timing) is true then perform MapSet(declarations, name, TheAnimatedValueOf(element, name))
     return declarations
 
 prose complexDistances: Since paced animation is intended to produce an animation with an even pace of change, it does not make sense to define distance functions for all data types. Distance can be usefully defined for types whose values are _n_-dimensional vectors (including scalars, which are 1-dimensional vectors). For example, a <length> value is a scalar value, and a <color> value is a 3-dimensional vector. Thus attributes of these types can have paced animation applied to them. On the other hand, a <dasharray> (as used by 'stroke-dasharray') is a list of scalars (1-dimensional vectors), and <points> (as used by the 'points' attribute on a 'polygon') is a list of 2-dimensional vectors. Therefore, these types do not have a distance function defined and cannot have paced animation applied to them.
@@ -208,7 +343,9 @@ prose complexDistances: Since paced animation is intended to produce an animatio
     if kind is ~color~ then set count = 3
     if kind is ~rotation~ then set count = 1
     let sum = 0
-    for each i in TheExclusiveRange(0, count) do set sum = sum + (a[i] - b[i]) * (a[i] - b[i])
+    for each i in TheExclusiveRange(0, count)
+      let way = TheNumberOfAPart(a[i]) - TheNumberOfAPart(b[i])
+      set sum = sum + way * way
     return TheSquareRootOf(sum)
 
 # Transforms.
@@ -456,7 +593,9 @@ helper RelationshipToSMILAnimation: an `svg` element that comes into a document 
       if TheTimelineOfAnSVGFragment(insertedNode).[[has begun]] is false then perform BeginTheAnimationsOf(insertedNode)
       else if not document.[[animation timelines]] contains insertedNode.[[animation timeline]] then #append(insertedNode.[[animation timeline]], document.[[animation timelines]])
     let timeline = TheTimelineOf(insertedNode)
-    if timeline is not ~none~ and timeline.[[has begun]] is true and insertedNode.[[timing]] is ~none~ and IsAnAnimationThatRuns(insertedNode) is true then perform AddAnAnimationElement(insertedNode, timeline)
+    if timeline is not ~none~ and timeline.[[has begun]] is true and insertedNode.[[timing]] is ~none~ and IsAnAnimationThatRuns(insertedNode) is true then
+      perform AddAnAnimationElement(insertedNode, timeline)
+      perform ShowEveryAnimatedAttributeAgain(timeline)
 
 helper RelationshipToSMILAnimation: “the document fragment has been released and is no longer being processed”: a fragment that is taken out keeps its clock for when it comes again, as in all three engines, and an animation element that is taken out is on none
   ignores oldAncestor: what the node keeps says all
@@ -464,7 +603,10 @@ helper RelationshipToSMILAnimation: “the document fragment has been released a
   operation removing steps of svg-animations(removedNode, oldAncestor)
     if IsAnSVGElement(removedNode) is false then return ~unused~
     let document = removedNode.[[node document]]
-    if removedNode.[[timing]] is not ~none~ then perform RemoveAnAnimationElement(removedNode.[[timing]])
+    if removedNode.[[timing]] is not ~none~ then
+      let timeline = removedNode.[[timing]].[[timeline]]
+      perform RemoveAnAnimationElement(removedNode.[[timing]])
+      perform ShowEveryAnimatedAttributeAgain(timeline)
     if IsAnSVGElementNamed(removedNode, "svg") is true and removedNode.[[animation timeline]] is not ~none~ then
       set document.[[animation timelines]] = all one in document.[[animation timelines]] satisfying (one is not removedNode.[[animation timeline]])
 
@@ -492,6 +634,7 @@ helper InterfaceSVGAnimationElement: “to use the standard `getAttribute`, `set
     if IsAnSVGElement(element) is false then return ~unused~
     if element.[[timing]] is not ~none~ and namespace is null and localName is one of ("begin", "end", "dur", "repeatCount", "repeatDur", "min", "max", "restart") then perform WhenATimingAttributeChanges(element.[[timing]], localName)
     if localName is one of ("id", "href") then perform ReferToTheElementsThatAreThereNow(element.[[node document]])
+    if element.[[timing]] is not ~none~ then perform ShowEveryAnimatedAttributeAgain(element.[[timing]].[[timeline]])
     if namespace is null and localName is one of ("requiredExtensions", "systemLanguage") and IsConnected(element) is true then
       let parent = TheParentInTheRenderedTreeOf(element)
       if parent is not null and IsAnSVGElementNamed(parent, "switch") is true then perform PlayTheAnimationsThatCan(parent) else perform PlayTheAnimationsThatCan(element)
@@ -677,7 +820,7 @@ open complexDistances: Distance functions for all other data types are not defin
   chosen: as `linear`, as Chromium and WebKit do; Firefox takes the distance of the lists as vectors
 
   operation TheModeForPacedAnimation(element, kind)
-    if kind is ~numbers~ and IsAnSVGElementNamed(element, "animate") is true then return "linear"
+    if kind is one of (~numbers~, ~path~, ~dashes~) and IsAnSVGElementNamed(element, "animate") is true then return "linear"
     return "paced"
 
 open AnimateTransformElement: From-to, from-by and by animations are defined in SMIL to be equivalent to a corresponding values animation. See the Animation function values section of SMIL Animation ([SMILANIM], section 3.2.2). However, to animations are a mixture of additive and non-additive behavior, as described in the How from, to and by attributes affect additive behavior section of SMIL Animation ([SMILANIM], section 3.3.6). To animations provide specific functionality to get a smooth change from the underlying value to the 'to' attribute value, which conflicts mathematically with the requirement for additive transform animations to be post-multiplied. As a consequence, in SVG 1.1 the behavior of to animations for 'animateTransform' is undefined. Authors are suggested to use from-to, from-by, by or values animations to achieve any desired transform animation.

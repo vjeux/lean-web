@@ -125,6 +125,71 @@ def «TheCurrentNonAnimatedValueOf» : Alg :=
     quantities := true,
     body := .steps [.return_ 0x01 (.call n%"AsANumber" [.call n%"TheBaseValueOf" [.var n%"attribute"]])] }
 
+def «TheShownValueOf» : Alg :=
+  { id := n%"TheShownValueOf",
+    clause := n%"InterfaceSVGAnimatedLength",
+    params := [{ name := n%"attribute" }],
+    quantities := true,
+    body := .steps
+      [
+        .let_ 0x01 n%"base" (.call n%"TheBaseValueOf" [.var n%"attribute"]),
+        .if_ 0x02
+          (.is (.call n%"IsATransformAttribute" [.field (.var n%"attribute") n%"name"])
+            (.lit (.bool true)))
+          [
+            .set 0x0200 (.var n%"base")
+              (.call n%"TheFunctionsOfATransformAttribute" [.field (.var n%"attribute") n%"element"])]
+          [],
+        .return_ 0x03
+          (.call n%"TheAnimatedValueOver"
+            [
+              .field (.var n%"attribute") n%"element",
+              .field (.var n%"attribute") n%"name",
+              .var n%"base"])] }
+
+def «TheValueOfThePart» : Alg :=
+  { id := n%"TheValueOfThePart",
+    clause := n%"InterfaceSVGAnimatedLength",
+    params := [{ name := n%"object" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01
+          (.and
+            [
+              .is (.field (.var n%"object") n%"read only") (.lit (.bool true)),
+              .is
+                (.call n%"IsAnimatedNow"
+                  [
+                    .field (.field (.var n%"object") n%"reflected attribute") n%"element",
+                    .field (.field (.var n%"object") n%"reflected attribute") n%"name"])
+                (.lit (.bool true))])
+          [
+            .return_ 0x0100
+              (.call n%"TheShownValueOf" [.field (.var n%"object") n%"reflected attribute"])] [],
+        .return_ 0x02 (.call n%"TheBaseValueOf" [.field (.var n%"object") n%"reflected attribute"])] }
+
+def «TheValuesOfThePart» : Alg :=
+  { id := n%"TheValuesOfThePart",
+    clause := n%"TermSynchronizeList",
+    params := [{ name := n%"list" }],
+    quantities := true,
+    body := .steps
+      [
+        .let_ 0x01 n%"attribute" (.field (.var n%"list") n%"reflected attribute"),
+        .if_ 0x02
+          (.and
+            [
+              .is (.field (.var n%"list") n%"read only") (.lit (.bool true)),
+              .is
+                (.call n%"IsAnimatedNow"
+                  [.field (.var n%"attribute") n%"element", .field (.var n%"attribute") n%"name"])
+                (.lit (.bool true))])
+          [.return_ 0x0200 (.call n%"TheShownValueOf" [.var n%"attribute"])] [],
+        .if_ 0x03 (.is (.call n%"IsPresentAndCanBeParsed" [.var n%"attribute"]) (.lit (.bool true)))
+          [.return_ 0x0300 (.call n%"TheBaseValueOf" [.var n%"attribute"])] [],
+        .return_ 0x04 (.call n%"TheInitialValueOrAnEmptyListOf" [.var n%"attribute"])] }
+
 def «SetTheReflectedAttribute» : Alg :=
   { id := n%"SetTheReflectedAttribute",
     clause := n%"InterfaceSVGAnimatedBoolean",

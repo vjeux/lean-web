@@ -119,6 +119,9 @@ prose ReflectingAttributes: This relationship is live, and values must be synchr
   operation WhenAReflectedAttributeChanges(element, name)
     let object = TheObjectKeptFor(element, name)
     if object is null then return ~unused~
+    if object is an Object with slot [[SVGAnimatedRect]] then
+      if object.[[rectangles]] is not ~not created~ then perform UpdateTheRectanglesOfAnSVGAnimatedRect(object)
+      return ~unused~
     for each part in TheObjectsThatReflect(object) do perform SynchronizeAReflectingObject(part)
 
 prose ReflectingAttributes: If the attribute hasn't been specified explicitly in the document markup, the reflected object is nonetheless initialized upon access, to the attribute's initial value. If the attribute's initial value is (none), the object is initialized as defined in Reflecting an empty initial value. This newly constructed object does not generate an attribute on the element until it is modified for the first time. Modifications made to the corresponding attribute are immediately reflected in the object.
@@ -301,7 +304,9 @@ prose InterfaceSVGAnimatedLength: either reflects the base value of the reflecte
 
   operation TheObjectThatReflects(animated, type, part)
     let kept = TheObjectKeptIn(animated, part)
-    if kept is not null then return kept
+    if kept is not null then
+      if part is ~animated value~ then perform SynchronizeAReflectingObject(kept)
+      return kept
     let object = NewObject(TheInterface(type))
     set object.[[reflected attribute]] = animated.[[reflected attribute]]
     set object.[[reflects]] = WhatAnObjectReflects(animated)
@@ -340,13 +345,13 @@ prose InterfaceSVGAnimatedAngle: The baseVal and animVal IDL attributes represen
 prose InterfaceSVGAnimatedRect: The baseVal and animVal IDL attributes represent the current non-animated rectangle value of the reflected attribute. On getting baseVal or animVal, a SVGRect object is returned.
 
   operation get SVGAnimatedRect.baseVal(thisObject)
-    if thisObject.[[rectangles]] is ~not created~ then perform UpdateTheRectanglesOfAnSVGAnimatedRect(thisObject)
+    perform UpdateTheRectanglesOfAnSVGAnimatedRect(thisObject)
     return TheRectanglesOf(thisObject)[0]
 
 prose InterfaceSVGAnimatedRect: The baseVal and animVal IDL attributes represent the current non-animated rectangle value of the reflected attribute. On getting baseVal or animVal, a SVGRect object is returned.
 
   operation get SVGAnimatedRect.animVal(thisObject)
-    if thisObject.[[rectangles]] is ~not created~ then perform UpdateTheRectanglesOfAnSVGAnimatedRect(thisObject)
+    perform UpdateTheRectanglesOfAnSVGAnimatedRect(thisObject)
     return TheRectanglesOf(thisObject)[1]
 
 prose InterfaceSVGAnimatedRect: Whenever the x coordinate, y coordinate, width or height property of the baseVal or animVal SVGRect object changes, except as part of the previous algorithm that reflects the value of the content attribute into the SVGRect, the reflected content attribute must be reserialized.
@@ -378,7 +383,9 @@ prose InterfaceSVGAnimatedLengthList: The baseVal or animVal IDL attributes repr
 
   operation TheListThatReflects(animated, type, part)
     let kept = TheObjectKeptIn(animated, part)
-    if kept is not null then return kept
+    if kept is not null then
+      if part is ~animated value~ then perform SynchronizeAReflectingObject(kept)
+      return kept
     let list = AListReflecting(animated, type, part)
     perform KeepAnObjectIn(animated, part, list)
     return list
@@ -422,7 +429,9 @@ prose TermProperty: Elements in an SVG document can be styled using CSS. Most vi
 prose TermPresentationAttribute: Some styling properties can be specified not only in style sheets and 'style' attributes, but also in presentation attributes. These are attributes whose name matches (or is similar to) a given CSS property and whose value is parsed as a value of that property. Presentation attributes contribute to the author level of the cascade, followed by all other author-level style sheets, and have specificity 0.
 
   operation IsAPresentationAttribute(name)
-    if ThePropertiesWithPresentationAttributes() contains name then return true else return false
+    for each row in #tableRows(~PresentationAttributes/table-1~)
+      if IsInTheCellOfNames(name, row.[[Properties with a presentation attribute]]) is true then return true
+    return false
 
 prose StyleElement: The 'style' element allows style sheets to be embedded directly within SVG content. SVG's 'style' element has the same attributes as the corresponding element in HTML.
 
@@ -495,7 +504,7 @@ prose RequiredCSSFeatures: in XML documents, external CSS style sheets using the
   operation TheStyleSheetsOfProcessingInstructions(document)
     let sheets = « »
     for each node in document.[[children]]
-      if node is an Object with slot [[ProcessingInstruction]] and node.[[target]] is "xml-stylesheet" then #append(TheStyleSheetOfAProcessingInstruction(node), sheets)
+      if node is an Object with slot [[ProcessingInstruction]] and node.[[target]] is "xml-stylesheet" and TheStyleSheetOfAProcessingInstruction(node) is not null then #append(TheStyleSheetOfAProcessingInstruction(node), sheets)
     return sheets
 
 # Geometry properties.

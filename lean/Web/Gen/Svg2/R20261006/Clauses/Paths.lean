@@ -1805,7 +1805,21 @@ def «ThePathOfAPathElement» : Alg :=
         .let_ 0x01 n%"value" (.call n%"TheComputedValueOf" [.var n%"element", .lit (.string u%"d")]),
         .if_ 0x02 (.is (.var n%"value") (.lit (.enum n%"none")))
           [.return_ 0x0200 (.call n%"NewPath" [])] [],
-        .return_ 0x03 (.call n%"ThePathOfSVGPathData" [.var n%"value"])] }
+        .if_ 0x03 (.isA (.var n%"value") .string)
+          [.return_ 0x0300 (.call n%"ThePathOfSVGPathData" [.var n%"value"])] [],
+        .return_ 0x04
+          (.call n%"ThePathOfCommands"
+            [
+              .call n%"MappedWith"
+                [
+                  .var n%"value",
+                  .closure false [{ name := n%"one" }] []
+                    [
+                      .return_ 0x0400
+                        (.prim .listConcat
+                          [
+                            .list [.field (.var n%"one") n%"letter"],
+                            .field (.var n%"one") n%"parameters"])]]])] }
 
 def «HaveTheSameStructure» : Alg :=
   { id := n%"HaveTheSameStructure",
@@ -1814,8 +1828,8 @@ def «HaveTheSameStructure» : Alg :=
     quantities := true,
     body := .steps
       [
-        .let_ 0x01 n%"a" (.call n%"TheCommandsOf" [.var n%"first"]),
-        .let_ 0x02 n%"b" (.call n%"TheCommandsOf" [.var n%"second"]),
+        .let_ 0x01 n%"a" (.var n%"first"),
+        .let_ 0x02 n%"b" (.var n%"second"),
         .if_ 0x03 (.not (.is (.call n%"SizeOf" [.var n%"a"]) (.call n%"SizeOf" [.var n%"b"])))
           [.return_ 0x0300 (.lit (.bool false))] [],
         .let_ 0x04 n%"index" (.lit (.math 0 1)),
@@ -1823,8 +1837,11 @@ def «HaveTheSameStructure» : Alg :=
           [
             .if_ 0x0501
               (.not
-                (.is (.field (.call n%"ItemAt" [.var n%"a", .var n%"index"]) n%"letter")
-                  (.field (.call n%"ItemAt" [.var n%"b", .var n%"index"]) n%"letter")))
+                (.is
+                  (.call n%"AsciiUppercase"
+                    [.field (.call n%"ItemAt" [.var n%"a", .var n%"index"]) n%"letter"])
+                  (.call n%"AsciiUppercase"
+                    [.field (.call n%"ItemAt" [.var n%"b", .var n%"index"]) n%"letter"])))
               [.return_ 0x050100 (.lit (.bool false))] [],
             .set 0x0502 (.var n%"index") (.prim .add [.var n%"index", .lit (.math 1 1)])],
         .return_ 0x06 (.lit (.bool true))] }
@@ -1838,7 +1855,7 @@ def «TheEffectOfAnAdditivePathAnimation» : Alg :=
       [
         .if_ 0x01
           (.is (.call n%"HaveTheSameStructure" [.var n%"base", .var n%"added"]) (.lit (.bool false)))
-          [.return_ 0x0100 (.lit (.enum n%"no effect value"))] [],
+          [.return_ 0x0100 (.lit (.enum n%"no effect"))] [],
         .return_ 0x02
           (.call n%"CombinedParameterByParameter"
             [.var n%"base", .var n%"added", .lit (.enum n%"added")])] }
@@ -2379,14 +2396,12 @@ def «ThePointsOf» : Alg :=
     quantities := true,
     body := .steps
       [
-        .let_ 0x01 n%"attribute"
-          (.call n%"AttributeWith" [.var n%"element", .lit .null, .lit (.string u%"points")]),
-        .if_ 0x02 (.is (.var n%"attribute") (.lit .null)) [.return_ 0x0200 (.list [])] [],
-        .let_ 0x03 n%"points"
-          (.call n%"ParseAnAttributeValue"
-            [.var n%"element", .lit (.string u%"points"), .field (.var n%"attribute") n%"value"]),
-        .if_ 0x04 (.is (.var n%"points") (.lit (.enum n%"failure"))) [.return_ 0x0400 (.list [])] [],
-        .return_ 0x05 (.var n%"points")] }
+        .let_ 0x01 n%"points"
+          (.call n%"TheSpecifiedValueOf" [.var n%"element", .lit (.string u%"points")]),
+        .if_ 0x02
+          (.isOneOf (.var n%"points") [.lit (.enum n%"not specified"), .lit (.enum n%"failure")])
+          [.return_ 0x0200 (.list [])] [],
+        .return_ 0x03 (.var n%"points")] }
 
 def «InPairs» : Alg :=
   { id := n%"InPairs",

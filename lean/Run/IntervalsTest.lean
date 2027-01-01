@@ -152,8 +152,11 @@ def idOf : Alg := DrawingTest.alg n%"ElementID" [n%"element"] [.return_ 1 (.fiel
 /-- A number of one digit, which is all that the cases have. -/
 def digit : Alg := DrawingTest.alg n%"TheDecimalValueOf" [n%"text"] [.return_ 1 (.prim .sub [.call n%"CodePointWithIndex" [x n%"text", int 0], int 48])]
 
+/-- What SVG does when the clock moves: nothing here, where nobody looks at a value. -/
+def shown : Alg := DrawingTest.alg n%"ShowTheAnimationsOf" [n%"timeline"] [.return_ 1 (.lit (.enum n%"unused"))]
+
 /-- SMIL's steps with these, those of DOM that read an attribute, and what they call of ECMA-262. -/
-def given : List Alg := [plays, named, idOf, digit] ++ ([n%"AttributeWith"].filterMap Web.Gen.Dom.R202612.program.algs.find?) ++
+def given : List Alg := [plays, named, idOf, digit, shown] ++ ([n%"AttributeWith"].filterMap Web.Gen.Dom.R202612.program.algs.find?) ++
   (Web.Gen.SmilAnimation.R20010904.program.algs.toList.map (·.2)).filter (fun a => a.id != named.id) ++
   [n%"StringToCodePoints", n%"CodePointAt", n%"CodePointsToString", n%"UTF16EncodeCodePoint", n%"UTF16SurrogatePairToCodePoint"].filterMap Ecma.Gen.Es2026.program.algs.find?
 def program (_ : Unit) : Machine.Program := programWith given

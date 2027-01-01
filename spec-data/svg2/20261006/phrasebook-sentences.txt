@@ -1350,7 +1350,6 @@ IsXLinkHrefAnimatable: svg-animations#TargetElement
 TheNameForEventListeners: svg-animations#TimingAttributes
 DoesAnEventResolveATime: svg-animations#TimingAttributes
 TheTargetOfAnAnimatedAttribute: svg-animations#AnimationAttributesAndProperties
-TheEffectOfAnAdditivePathAnimation: svg-animations#AdditionAttributes
 UpdateAnSVGStyleElement: dom#concept-node-children-changed-ext
 WhenALinkIsActivated: dom#eventtarget-activation-behavior
 TheProcessingModeFor: html#navigate
@@ -1360,7 +1359,6 @@ DoesAnAnimationEventAttributeCount: html#event-handler-attributes
 TheTargetOfAnEventHandlerOfAnSVGElement: html#event-handler-attributes
 DispatchAPointerEvent: uievents#events-uievent-types
 TheSequentialFocusOrder: html#sequential-focus-navigation
-TheInterpolatedPathData: css-transitions-1#application
 ContributesToAClippingPathOrMask: css-masking#ClipPathElement
 IsInTheAccessibilityTree: svg-aam-1-0#exclude_elements
 TheBackdropOfAnSVGDocument: compositing#pagebackdrop

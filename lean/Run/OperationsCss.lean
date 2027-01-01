@@ -399,6 +399,7 @@ def valueByGrammar (text grammar : String) : Option CV :=
   if grammar == "<color>" then (colorOfText text).bind fun | (v, none) => some v | _ => none else
   if grammar == "<transform-list>" then propertyValue "transform" text true else
   if grammar == "<'transform'>" then propertyValue "transform" text false else
+  if grammar == "<'width'>" || grammar == "<'height'>" then parsedBy text "auto | [ <length-percentage> | <number> ] | stretch | min-content | max-content | fit-content" else
   if grammar.startsWith "<'" && grammar.endsWith "'>" then propertyValue ((grammar.drop 2).dropEnd 2).toString text true else
   parsedBy text grammar
 

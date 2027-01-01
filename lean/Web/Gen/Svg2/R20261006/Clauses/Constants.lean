@@ -284,17 +284,24 @@ def «ContainsTheString» : Alg :=
     quantities := true,
     body := .steps
       [
-        .forEach 0x01 n%"index"
+        .let_ 0x01 n%"length" (.prim .stringLength [.var n%"part"]),
+        .if_ 0x02 (.compare .gt (.var n%"length") (.prim .stringLength [.var n%"string"]))
+          [.return_ 0x0200 (.lit (.bool false))] [],
+        .forEach 0x03 n%"index"
           (.call n%"TheExclusiveRange"
-            [.lit (.math 0 1), .prim .add [.prim .stringLength [.var n%"string"], .lit (.math 1 1)]])
+            [
+              .lit (.math 0 1),
+              .prim .add
+                [
+                  .prim .sub [.prim .stringLength [.var n%"string"], .var n%"length"],
+                  .lit (.math 1 1)]])
           [
-            .if_ 0x0101
+            .if_ 0x0301
               (.is
-                (.call n%"StartsWith"
-                  [
-                    .call n%"CodeUnitSubstringToTheEnd" [.var n%"string", .var n%"index"],
-                    .var n%"part"]) (.lit (.bool true))) [.return_ 0x010100 (.lit (.bool true))] []],
-        .return_ 0x02 (.lit (.bool false))] }
+                (.prim .substring
+                  [.var n%"string", .var n%"index", .prim .add [.var n%"index", .var n%"length"]])
+                (.var n%"part")) [.return_ 0x030100 (.lit (.bool true))] []],
+        .return_ 0x04 (.lit (.bool false))] }
 
 set_option exponentiation.threshold 16777216 in
 def «TheConstantsOfTheAttribute» : Alg :=

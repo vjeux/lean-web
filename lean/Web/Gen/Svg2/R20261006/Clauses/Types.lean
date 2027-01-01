@@ -3435,9 +3435,17 @@ def «WhenAReflectedAttributeChanges» : Alg :=
         .let_ 0x01 n%"object" (.call n%"TheObjectKeptFor" [.var n%"element", .var n%"name"]),
         .if_ 0x02 (.is (.var n%"object") (.lit .null)) [.return_ 0x0200 (.lit (.enum n%"unused"))]
           [],
-        .forEach 0x03 n%"part" (.call n%"TheObjectsThatReflect" [.var n%"object"])
-          [.perform 0x0300 (.call n%"SynchronizeAReflectingObject" [.var n%"part"])],
-        .return_ 0x04 (.lit (.enum n%"unused"))] }
+        .if_ 0x03 (.isA (.var n%"object") (.withSlot n%"SVGAnimatedRect"))
+          [
+            .if_ 0x0301
+              (.not (.is (.field (.var n%"object") n%"rectangles") (.lit (.enum n%"not created"))))
+              [
+                .perform 0x030100
+                  (.call n%"UpdateTheRectanglesOfAnSVGAnimatedRect" [.var n%"object"])] [],
+            .return_ 0x0302 (.lit (.enum n%"unused"))] [],
+        .forEach 0x04 n%"part" (.call n%"TheObjectsThatReflect" [.var n%"object"])
+          [.perform 0x0400 (.call n%"SynchronizeAReflectingObject" [.var n%"part"])],
+        .return_ 0x05 (.lit (.enum n%"unused"))] }
 
 def «TheBaseValueOf» : Alg :=
   { id := n%"TheBaseValueOf",
@@ -3931,7 +3939,11 @@ def «TheObjectThatReflects» : Alg :=
     body := .steps
       [
         .let_ 0x01 n%"kept" (.call n%"TheObjectKeptIn" [.var n%"animated", .var n%"part"]),
-        .if_ 0x02 (.not (.is (.var n%"kept") (.lit .null))) [.return_ 0x0200 (.var n%"kept")] [],
+        .if_ 0x02 (.not (.is (.var n%"kept") (.lit .null)))
+          [
+            .if_ 0x0201 (.is (.var n%"part") (.lit (.enum n%"animated value")))
+              [.perform 0x020100 (.call n%"SynchronizeAReflectingObject" [.var n%"kept"])] [],
+            .return_ 0x0202 (.var n%"kept")] [],
         .let_ 0x03 n%"object" (.call n%"NewObject" [.call n%"TheInterface" [.var n%"type"]]),
         .set 0x04 (.field (.var n%"object") n%"reflected attribute")
           (.field (.var n%"animated") n%"reflected attribute"),
@@ -4041,9 +4053,7 @@ def «get SVGAnimatedRect.baseVal» : Alg :=
     quantities := true,
     body := .steps
       [
-        .if_ 0x01 (.is (.field (.var n%"thisObject") n%"rectangles") (.lit (.enum n%"not created")))
-          [.perform 0x0100 (.call n%"UpdateTheRectanglesOfAnSVGAnimatedRect" [.var n%"thisObject"])]
-          [],
+        .perform 0x01 (.call n%"UpdateTheRectanglesOfAnSVGAnimatedRect" [.var n%"thisObject"]),
         .return_ 0x02
           (.call n%"ItemAt" [.call n%"TheRectanglesOf" [.var n%"thisObject"], .lit (.math 0 1)])] }
 
@@ -4056,9 +4066,7 @@ def «get SVGAnimatedRect.animVal» : Alg :=
     quantities := true,
     body := .steps
       [
-        .if_ 0x01 (.is (.field (.var n%"thisObject") n%"rectangles") (.lit (.enum n%"not created")))
-          [.perform 0x0100 (.call n%"UpdateTheRectanglesOfAnSVGAnimatedRect" [.var n%"thisObject"])]
-          [],
+        .perform 0x01 (.call n%"UpdateTheRectanglesOfAnSVGAnimatedRect" [.var n%"thisObject"]),
         .return_ 0x02
           (.call n%"ItemAt" [.call n%"TheRectanglesOf" [.var n%"thisObject"], .lit (.math 1 1)])] }
 
@@ -4143,7 +4151,11 @@ def «TheListThatReflects» : Alg :=
     body := .steps
       [
         .let_ 0x01 n%"kept" (.call n%"TheObjectKeptIn" [.var n%"animated", .var n%"part"]),
-        .if_ 0x02 (.not (.is (.var n%"kept") (.lit .null))) [.return_ 0x0200 (.var n%"kept")] [],
+        .if_ 0x02 (.not (.is (.var n%"kept") (.lit .null)))
+          [
+            .if_ 0x0201 (.is (.var n%"part") (.lit (.enum n%"animated value")))
+              [.perform 0x020100 (.call n%"SynchronizeAReflectingObject" [.var n%"kept"])] [],
+            .return_ 0x0202 (.var n%"kept")] [],
         .let_ 0x03 n%"list"
           (.call n%"AListReflecting" [.var n%"animated", .var n%"type", .var n%"part"]),
         .perform 0x04 (.call n%"KeepAnObjectIn" [.var n%"animated", .var n%"part", .var n%"list"]),
@@ -4255,6 +4267,7 @@ def «TheComputedValueOf» : Alg :=
           [.return_ 0x0200 (.call n%"ItemAt" [.var n%"style", .var n%"name"])] [],
         .return_ 0x03 (.prim .tableValue [.lit (.enum n%"svg2-properties:2:4"), .var n%"name"])] }
 
+set_option exponentiation.threshold 16777216 in
 def «IsAPresentationAttribute» : Alg :=
   { id := n%"IsAPresentationAttribute",
     clause := n%"TermPresentationAttribute",
@@ -4262,13 +4275,72 @@ def «IsAPresentationAttribute» : Alg :=
     quantities := true,
     body := .steps
       [
-        .if_ 0x01
-          (.is
-            (.call n%"IsAnItemOf"
-              [.var n%"name", .call n%"ThePropertiesWithPresentationAttributes" []])
-            (.lit (.bool true))) [.return_ 0x0100 (.lit (.bool true))]
-          [.return_ 0x0100 (.lit (.bool false))],
-        .return_ 0x02 (.lit (.enum n%"unused"))] }
+        .forEach 0x01 n%"row"
+          (.list
+            [
+              .record n%"Record"
+                [
+                  n%"Properties with a presentation attribute",
+                  n%"Elements that support the presentation attribute"]
+                [.lit (.string u%"cx, cy"), .lit (.string u%"‘circle’ and ‘ellipse’")],
+              .record n%"Record"
+                [
+                  n%"Properties with a presentation attribute",
+                  n%"Elements that support the presentation attribute"]
+                [
+                  .lit (.string u%"height, width, x, y"),
+                  .lit (.string u%"‘foreignObject’, ‘image’, ‘rect’, ‘svg’, ‘symbol’, and ‘use’")],
+              .record n%"Record"
+                [
+                  n%"Properties with a presentation attribute",
+                  n%"Elements that support the presentation attribute"]
+                [.lit (.string u%"r"), .lit (.string u%"‘circle’")],
+              .record n%"Record"
+                [
+                  n%"Properties with a presentation attribute",
+                  n%"Elements that support the presentation attribute"]
+                [.lit (.string u%"rx, ry"), .lit (.string u%"‘ellipse’ and ‘rect’")],
+              .record n%"Record"
+                [
+                  n%"Properties with a presentation attribute",
+                  n%"Elements that support the presentation attribute"]
+                [.lit (.string u%"d"), .lit (.string u%"‘path’")],
+              .record n%"Record"
+                [
+                  n%"Properties with a presentation attribute",
+                  n%"Elements that support the presentation attribute"]
+                [
+                  .lit (.string u%"fill"),
+                  .lit
+                    (.string
+                      u%"Any element in the SVG namespace except for animation elements, which have a different ‘fill’ attribute.")],
+              .record n%"Record"
+                [
+                  n%"Properties with a presentation attribute",
+                  n%"Elements that support the presentation attribute"]
+                [
+                  .lit (.string u%"transform"),
+                  .lit
+                    (.string
+                      u%"For historical reasons, the transform property gets represented by different presentation attributes depending on the SVG element it applies to: transform Any element in the SVG namespace with the exception of the ‘pattern’, ‘linearGradient’ and ‘radialGradient’ elements. ‘patternTransform’ ‘pattern’. ‘patternTransform’ gets mapped to the transform CSS property [css-transforms-1]. ‘gradientTransform’ ‘linearGradient’ and ‘radialGradient’ elements. ‘gradientTransform’ gets mapped to the transform CSS property [css-transforms-1].")],
+              .record n%"Record"
+                [
+                  n%"Properties with a presentation attribute",
+                  n%"Elements that support the presentation attribute"]
+                [
+                  .lit
+                    (.string
+                      u%"alignment-baseline, baseline-shift, clip-path, clip-rule, color, color-interpolation, color-interpolation-filters, cursor, direction, display, dominant-baseline, fill-opacity, fill-rule, filter, flood-color, flood-opacity, font-family, font-size, font-size-adjust, font-stretch, font-style, font-variant, font-weight, glyph-orientation-vertical, image-rendering, letter-spacing, lighting-color, marker-end, marker-mid, marker-start, mask, mask-type, opacity, overflow, paint-order, pointer-events, shape-rendering, stop-color, stop-opacity, stroke, stroke-dasharray, stroke-dashoffset, stroke-linecap, stroke-linejoin, stroke-miterlimit, stroke-opacity, stroke-width, text-anchor, text-decoration, text-overflow, text-rendering, transform-origin, unicode-bidi, vector-effect, visibility, white-space, word-spacing, writing-mode"),
+                  .lit (.string u%"Any element in the SVG namespace.")]])
+          [
+            .if_ 0x0101
+              (.is
+                (.call n%"IsInTheCellOfNames"
+                  [
+                    .var n%"name",
+                    .field (.var n%"row") n%"Properties with a presentation attribute"])
+                (.lit (.bool true))) [.return_ 0x010100 (.lit (.bool true))] []],
+        .return_ 0x02 (.lit (.bool false))] }
 
 def «UpdateAnSVGStyleElement» : Alg :=
   { id := n%"UpdateAnSVGStyleElement",
@@ -4489,7 +4561,10 @@ def «TheStyleSheetsOfProcessingInstructions» : Alg :=
               (.and
                 [
                   .isA (.var n%"node") (.withSlot n%"ProcessingInstruction"),
-                  .is (.field (.var n%"node") n%"target") (.lit (.string u%"xml-stylesheet"))])
+                  .is (.field (.var n%"node") n%"target") (.lit (.string u%"xml-stylesheet")),
+                  .not
+                    (.is (.call n%"TheStyleSheetOfAProcessingInstruction" [.var n%"node"])
+                      (.lit .null))])
               [
                 .act 0x020100 .append
                   [.call n%"TheStyleSheetOfAProcessingInstruction" [.var n%"node"], .var n%"sheets"]]

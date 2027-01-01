@@ -13,6 +13,7 @@
 # run says the same.
 
 run animation
+run attributes
 run backdrops
 run blending
 run boxes
@@ -69,6 +70,12 @@ fail: “beginElement twice, and back in front of both” shows InvalidStateErro
 
 fail: “beginElement twice, and back into the first” shows InvalidStateError and not 5 at 25 (chromium), InvalidStateError and not 2 at 25 (firefox), 0 and not 1 at 7 (webkit)
   animation/424
+
+fail: “d="M0,0 L4,4" from="M0,0 L2,3 a" to="M0,0 L6,6" dur="4s"” shows 3 and not 4 at 2 (chromium), 3 and not 4 at 2 (firefox), 3 and not 4 at 2 (webkit)
+  attributes/189
+
+fail: “d="M0,0 L4,4" from="M0,0 L2,3" to="M0,0 L6,6 L" dur="4s"” shows 3 and not 4 at 2 (chromium), 3 and not 4 at 2 (firefox), 3 and not 4 at 2 (webkit)
+  attributes/190
 
 fail: “feConvolveMatrix with units” shows 128,192,64,128 and not 0,0,0,0 at 0 (chromium), 128,192,64,128 and not 0,0,0,0 at 0 (firefox), 128,192,64,128 and not 0,0,0,0 at 0 (webkit)
   filters/37

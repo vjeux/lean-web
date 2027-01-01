@@ -115,22 +115,29 @@ def «TheURLReferenceAttributeOf» : Alg :=
     quantities := true,
     body := .steps
       [
-        .let_ 0x01 n%"attribute"
+        .let_ 0x01 n%"animated"
+          (.call n%"TheAnimatedTextOf" [.var n%"element", .lit (.string u%"href")]),
+        .if_ 0x02 (.not (.is (.var n%"animated") (.lit (.enum n%"none"))))
+          [
+            .return_ 0x0200
+              (.call n%"TheURLReference"
+                [.var n%"element", .lit (.string u%"href"), .var n%"animated"])] [],
+        .let_ 0x03 n%"attribute"
           (.call n%"AttributeWith" [.var n%"element", .lit .null, .lit (.string u%"href")]),
-        .if_ 0x02
+        .if_ 0x04
           (.and
             [
               .is (.var n%"attribute") (.lit .null),
               .is (.call n%"RecognizesXLinkHref" [.var n%"element"]) (.lit (.bool true))])
           [
-            .set 0x0200 (.var n%"attribute")
+            .set 0x0400 (.var n%"attribute")
               (.call n%"AttributeWith"
                 [
                   .var n%"element",
                   .lit (.string u%"http://www.w3.org/1999/xlink"),
                   .lit (.string u%"href")])] [],
-        .if_ 0x03 (.is (.var n%"attribute") (.lit .null)) [.return_ 0x0300 (.lit .null)] [],
-        .return_ 0x04
+        .if_ 0x05 (.is (.var n%"attribute") (.lit .null)) [.return_ 0x0500 (.lit .null)] [],
+        .return_ 0x06
           (.call n%"TheURLReference"
             [.var n%"element", .lit (.string u%"href"), .field (.var n%"attribute") n%"value"])] }
 
@@ -2445,6 +2452,20 @@ def «IsAnActiveLink» : Alg :=
             .set 0x0302 (.var n%"node") (.call n%"TheParentInTheRenderedTreeOf" [.var n%"node"])],
         .return_ 0x04 (.lit (.bool true))] }
 
+set_option exponentiation.threshold 16777216 in
+def «get SVGAElement.target» : Alg :=
+  { id := n%"get SVGAElement.target",
+    clause := n%"InterfaceSVGAElement",
+    params := [{ name := n%"thisObject" }],
+    returns := .either [.completion .normal .any, .completion .throw_ .any],
+    completion := true,
+    quantities := true,
+    body := .steps
+      [
+        .return_ 0x01
+          (.call n%"AnAnimatedObjectReflecting"
+            [.var n%"thisObject", .lit (.string u%"SVGAnimatedString"), .lit (.string u%"target")])] }
+
 def «get SVGAElement.referrerPolicy» : Alg :=
   { id := n%"get SVGAElement.referrerPolicy",
     clause := n%"InterfaceSVGAElement",
@@ -2752,17 +2773,14 @@ def «ApplyAViewElement» : Alg :=
               .is (.call n%"IsAnSVGElementNamed" [.var n%"target", .lit (.string u%"view")])
                 (.lit (.bool false))]) [.return_ 0x0100 (.lit (.enum n%"unused"))] [],
         .if_ 0x02
-          (.not
-            (.is (.call n%"AttributeWith" [.var n%"target", .lit .null, .lit (.string u%"viewBox")])
-              (.lit .null)))
+          (.is (.call n%"IsSpecified" [.var n%"target", .lit (.string u%"viewBox")])
+            (.lit (.bool true)))
           [
             .set 0x0200 (.field (.var n%"view") n%"viewBox")
               (.call n%"TheViewBoxOf" [.var n%"target"])] [],
         .if_ 0x03
-          (.not
-            (.is
-              (.call n%"AttributeWith"
-                [.var n%"target", .lit .null, .lit (.string u%"preserveAspectRatio")]) (.lit .null)))
+          (.is (.call n%"IsSpecified" [.var n%"target", .lit (.string u%"preserveAspectRatio")])
+            (.lit (.bool true)))
           [
             .set 0x0300 (.field (.var n%"view") n%"preserveAspectRatio")
               (.call n%"ThePreserveAspectRatioOf" [.var n%"target"])] [],

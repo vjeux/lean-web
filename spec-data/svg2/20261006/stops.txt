@@ -17,5 +17,4 @@ TheEmbeddingElementOf: may stop: nothing gives: [[node navigable]], from LinkInt
 TheGlyphCellOf: stops: nothing gives: [[global index]]
 TheGlyphsOfAChunk: stops: nothing gives: [[global index]]
 TheObjectKeptFor: may stop: nothing gives: [[kept objects]], from get SVGFitToViewBox.preserveAspectRatio, get SVGFitToViewBox.viewBox
-TheStyleSheetOfAProcessingInstruction: stops: nothing gives: [[associated CSS style sheet]]
 TheTypographicCharacterAt: stops: nothing gives: [[global index]]

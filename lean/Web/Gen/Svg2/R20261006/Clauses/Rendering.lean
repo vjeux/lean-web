@@ -330,9 +330,22 @@ def «TheTransformOfTheViewBoxOf» : Alg :=
                   .lit (.math 1 1),
                   .lit (.math 0 1),
                   .lit (.math 0 1)])] [],
-        .lets 0x04 [n%"translateX", n%"translateY", n%"scaleX", n%"scaleY"]
+        .note 0x04,
+        .if_ 0x05
+          (.is (.call n%"DoesAViewBoxDisableRendering" [.var n%"element"]) (.lit (.bool true)))
+          [
+            .return_ 0x0500
+              (.call n%"Matrix2D"
+                [
+                  .lit (.math 1 1),
+                  .lit (.math 0 1),
+                  .lit (.math 0 1),
+                  .lit (.math 1 1),
+                  .lit (.math 0 1),
+                  .lit (.math 0 1)])] [],
+        .lets 0x06 [n%"translateX", n%"translateY", n%"scaleX", n%"scaleY"]
           (.call n%"ComputeTheEquivalentTransformOfAnSVGViewport" [.var n%"element"]),
-        .return_ 0x05
+        .return_ 0x07
           (.call n%"TranslateAndScale"
             [.var n%"translateX", .var n%"translateY", .var n%"scaleX", .var n%"scaleY"])] }
 
@@ -451,16 +464,15 @@ def «TheViewBoxOf» : Alg :=
     quantities := true,
     body := .steps
       [
-        .let_ 0x01 n%"attribute"
-          (.call n%"AttributeWith" [.var n%"element", .lit .null, .lit (.string u%"viewBox")]),
-        .if_ 0x02 (.is (.var n%"attribute") (.lit .null))
+        .let_ 0x01 n%"numbers"
+          (.call n%"TheSpecifiedValueOf" [.var n%"element", .lit (.string u%"viewBox")]),
+        .if_ 0x02
+          (.or
+            [
+              .is (.var n%"numbers") (.lit (.enum n%"not specified")),
+              .is (.call n%"IsAnInvalidViewBox" [.var n%"numbers"]) (.lit (.bool true))])
           [.return_ 0x0200 (.lit (.enum n%"not specified"))] [],
-        .let_ 0x03 n%"numbers"
-          (.call n%"ParseAnAttributeValue"
-            [.var n%"element", .lit (.string u%"viewBox"), .field (.var n%"attribute") n%"value"]),
-        .if_ 0x04 (.is (.call n%"IsAnInvalidViewBox" [.var n%"numbers"]) (.lit (.bool true)))
-          [.return_ 0x0400 (.lit (.enum n%"not specified"))] [],
-        .return_ 0x05
+        .return_ 0x03
           (.record n%"Record" [n%"x", n%"y", n%"width", n%"height"]
             [
               .call n%"ItemAt" [.var n%"numbers", .lit (.math 0 1)],
@@ -537,10 +549,7 @@ def «ThePreserveAspectRatioOf» : Alg :=
     quantities := true,
     body := .steps
       [
-        .let_ 0x01 n%"attribute"
-          (.call n%"AttributeWith"
-            [.var n%"element", .lit .null, .lit (.string u%"preserveAspectRatio")]),
-        .if_ 0x02
+        .if_ 0x01
           (.and
             [
               .is (.var n%"element")
@@ -551,30 +560,27 @@ def «ThePreserveAspectRatioOf» : Alg :=
                   [.call n%"TheEmbeddingElementOf" [.var n%"element"], .lit (.string u%"image")])
                 (.lit (.bool true))])
           [
-            .return_ 0x0200
+            .return_ 0x0100
               (.call n%"TheAspectRatioOnTheRootOfAnImage" [.var n%"element", .lit (.bool true)])] [],
-        .if_ 0x03
+        .if_ 0x02
           (.or
             [
-              .is (.var n%"attribute") (.lit .null),
+              .is (.call n%"IsSpecified" [.var n%"element", .lit (.string u%"preserveAspectRatio")])
+                (.lit (.bool false)),
               .is (.call n%"HasPreserveAspectRatio" [.var n%"element"]) (.lit (.bool false))])
-          [.return_ 0x0300 (.call n%"TheDefaultPreserveAspectRatio" [])] [],
-        .if_ 0x04
+          [.return_ 0x0200 (.call n%"TheDefaultPreserveAspectRatio" [])] [],
+        .if_ 0x03
           (.and
             [
               .is (.call n%"IsAnSVGElementNamed" [.var n%"element", .lit (.string u%"image")])
                 (.lit (.bool false)),
               .is (.call n%"TheViewBoxOf" [.var n%"element"]) (.lit (.enum n%"not specified"))])
-          [.return_ 0x0400 (.call n%"TheDefaultPreserveAspectRatio" [])] [],
-        .let_ 0x05 n%"value"
-          (.call n%"ParseAnAttributeValue"
-            [
-              .var n%"element",
-              .lit (.string u%"preserveAspectRatio"),
-              .field (.var n%"attribute") n%"value"]),
-        .if_ 0x06 (.is (.var n%"value") (.lit (.enum n%"failure")))
-          [.return_ 0x0600 (.call n%"TheDefaultPreserveAspectRatio" [])] [],
-        .return_ 0x07 (.var n%"value")] }
+          [.return_ 0x0300 (.call n%"TheDefaultPreserveAspectRatio" [])] [],
+        .let_ 0x04 n%"value"
+          (.call n%"TheSpecifiedValueOf" [.var n%"element", .lit (.string u%"preserveAspectRatio")]),
+        .if_ 0x05 (.is (.var n%"value") (.lit (.enum n%"failure")))
+          [.return_ 0x0500 (.call n%"TheDefaultPreserveAspectRatio" [])] [],
+        .return_ 0x06 (.var n%"value")] }
 
 set_option exponentiation.threshold 16777216 in
 def «TheDefaultPreserveAspectRatio» : Alg :=

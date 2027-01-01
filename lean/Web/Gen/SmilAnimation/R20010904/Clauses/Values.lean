@@ -202,38 +202,47 @@ def «TheEffectOf» : Alg :=
             .set 0x0D00 (.var n%"value")
               (.call n%"AddMultipleTimes"
                 [
+                  .field (.var n%"function") n%"kind",
                   .var n%"value",
                   .prim .last [.field (.var n%"function") n%"values"],
                   .field (.var n%"sample") n%"iteration"])] [],
-        .if_ 0x0E (.is (.var n%"isMotion") (.lit (.bool true)))
+        .if_ 0x0E (.is (.var n%"value") (.lit (.enum n%"no effect")))
+          [.return_ 0x0E00 (.var n%"underlying")] [],
+        .if_ 0x0F (.is (.var n%"isMotion") (.lit (.bool true)))
           [
-            .set 0x0E01 (.var n%"value")
+            .set 0x0F01 (.var n%"value")
               (.call n%"TheMatrixOfAMotionValue" [.var n%"element", .var n%"value"]),
-            .if_ 0x0E02
+            .if_ 0x0F02
               (.is (.call n%"IsCumulative" [.var n%"element", .var n%"function"])
                 (.lit (.bool true)))
               [
-                .set 0x0E0200 (.var n%"value")
+                .set 0x0F0200 (.var n%"value")
                   (.call n%"MovedByTheIterations"
                     [
                       .var n%"element",
                       .var n%"function",
                       .var n%"value",
                       .field (.var n%"sample") n%"iteration"])] []] [],
-        .if_ 0x0F
+        .if_ 0x10
           (.is
             (.call n%"IsAnSVGElementNamed" [.var n%"element", .lit (.string u%"animateTransform")])
             (.lit (.bool true)))
           [
-            .set 0x0F00 (.var n%"value")
+            .set 0x1000 (.var n%"value")
               (.call n%"TheTransformOfAnAnimation" [.var n%"element", .var n%"value"])] [],
-        .if_ 0x10
+        .if_ 0x11
           (.is (.call n%"IsAdditive" [.var n%"element", .var n%"function"]) (.lit (.bool true)))
           [
-            .return_ 0x1000
-              (.call n%"AddAnimatedValues" [.var n%"underlying", .var n%"value", .var n%"element"])]
-          [],
-        .return_ 0x11 (.var n%"value")] }
+            .set 0x1100 (.var n%"value")
+              (.call n%"AddAnimatedValues"
+                [
+                  .var n%"underlying",
+                  .var n%"value",
+                  .var n%"element",
+                  .field (.var n%"function") n%"kind"])] [],
+        .if_ 0x12 (.is (.var n%"value") (.lit (.enum n%"no effect")))
+          [.return_ 0x1200 (.var n%"underlying")] [],
+        .return_ 0x13 (.var n%"value")] }
 
 def «TheSampleOf» : Alg :=
   { id := n%"TheSampleOf",
@@ -394,14 +403,14 @@ def «TheGivenValuesOf» : Alg :=
               .is (.var n%"from") (.lit (.enum n%"failure")),
               .is (.var n%"to") (.lit (.enum n%"failure"))])
           [.return_ 0x0700 (.lit (.enum n%"failure"))] [],
-        .if_ 0x08 (.not (.is (.var n%"to") (.lit (.enum n%"none"))))
+        .if_ 0x08 (.not (.is (.var n%"to") (.lit (.enum n%"not specified"))))
           [
             .if_ 0x0801 (.is (.var n%"isSet") (.lit (.bool true)))
               [
                 .return_ 0x080100
                   (.record n%"Record" [n%"form", n%"values"]
                     [.lit (.enum n%"values"), .list [.var n%"to"]])] [],
-            .if_ 0x0802 (.is (.var n%"from") (.lit (.enum n%"none")))
+            .if_ 0x0802 (.is (.var n%"from") (.lit (.enum n%"not specified")))
               [
                 .return_ 0x080200
                   (.record n%"Record" [n%"form", n%"values"]
@@ -413,20 +422,28 @@ def «TheGivenValuesOf» : Alg :=
           (.or
             [
               .is (.var n%"by") (.lit (.enum n%"failure")),
-              .is (.var n%"by") (.lit (.enum n%"none")),
+              .not (.isA (.var n%"by") (.kind .list)),
               .is (.var n%"isSet") (.lit (.bool true)),
               .is (.call n%"CanBeAdded" [.var n%"kind"]) (.lit (.bool false))])
           [.return_ 0x0900 (.lit (.enum n%"failure"))] [],
-        .if_ 0x0A (.is (.var n%"from") (.lit (.enum n%"none")))
+        .if_ 0x0A (.is (.var n%"from") (.lit (.enum n%"not specified")))
           [
             .return_ 0x0A00
               (.record n%"Record" [n%"form", n%"values"]
-                [.lit (.enum n%"by"), .list [.call n%"TheZeroLike" [.var n%"by"], .var n%"by"]])] [],
-        .return_ 0x0B
+                [
+                  .lit (.enum n%"by"),
+                  .list
+                    [
+                      .call n%"TheMultipleOf" [.var n%"kind", .var n%"by", .lit (.math 0 1)],
+                      .var n%"by"]])] [],
+        .if_ 0x0B (.not (.isA (.var n%"from") (.kind .list)))
+          [.return_ 0x0B00 (.lit (.enum n%"failure"))] [],
+        .let_ 0x0C n%"sum" (.call n%"AddNumbers" [.var n%"kind", .var n%"from", .var n%"by"]),
+        .if_ 0x0D (.is (.var n%"sum") (.lit (.enum n%"no effect")))
+          [.return_ 0x0D00 (.lit (.enum n%"failure"))] [],
+        .return_ 0x0E
           (.record n%"Record" [n%"form", n%"values"]
-            [
-              .lit (.enum n%"from-by"),
-              .list [.var n%"from", .call n%"AddNumbers" [.var n%"from", .var n%"by"]]])] }
+            [.lit (.enum n%"from-by"), .list [.var n%"from", .var n%"sum"]])] }
 
 def «TheValueInAnAttribute» : Alg :=
   { id := n%"TheValueInAnAttribute",
@@ -437,8 +454,8 @@ def «TheValueInAnAttribute» : Alg :=
       [
         .let_ 0x01 n%"attribute"
           (.call n%"AttributeWith" [.var n%"element", .lit .null, .var n%"name"]),
-        .if_ 0x02 (.is (.var n%"attribute") (.lit .null)) [.return_ 0x0200 (.lit (.enum n%"none"))]
-          [],
+        .if_ 0x02 (.is (.var n%"attribute") (.lit .null))
+          [.return_ 0x0200 (.lit (.enum n%"not specified"))] [],
         .return_ 0x03
           (.call n%"ParseAnAnimatedValue"
             [
@@ -453,7 +470,7 @@ def «TheCalcModeOf» : Alg :=
     quantities := true,
     body := .steps
       [
-        .if_ 0x01 (.is (.call n%"CanBeAdded" [.var n%"kind"]) (.lit (.bool false)))
+        .if_ 0x01 (.is (.call n%"CanBeInterpolated" [.var n%"kind"]) (.lit (.bool false)))
           [.return_ 0x0100 (.lit (.string u%"discrete"))] [],
         .let_ 0x02 n%"attribute"
           (.call n%"AttributeWith" [.var n%"element", .lit .null, .lit (.string u%"calcMode")]),
@@ -479,6 +496,17 @@ def «TheCalcModeOf» : Alg :=
 def «CanBeAdded» : Alg :=
   { id := n%"CanBeAdded",
     clause := n%"3.3.6",
+    params := [{ name := n%"kind" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01 (.isOneOf (.var n%"kind") [.lit (.enum n%"other"), .lit (.enum n%"dashes")])
+          [.return_ 0x0100 (.lit (.bool false))] [],
+        .return_ 0x02 (.lit (.bool true))] }
+
+def «CanBeInterpolated» : Alg :=
+  { id := n%"CanBeInterpolated",
+    clause := n%"3.2.3",
     params := [{ name := n%"kind" }],
     quantities := true,
     body := .steps
@@ -621,19 +649,7 @@ def «TheValueAt» : Alg :=
         .let_ 0x01 n%"values" (.field (.var n%"function") n%"values"),
         .if_ 0x02 (.is (.field (.var n%"function") n%"form") (.lit (.enum n%"to")))
           [
-            .if_ 0x0201
-              (.and
-                [
-                  .is (.call n%"CanBeAdded" [.field (.var n%"function") n%"kind"])
-                    (.lit (.bool true)),
-                  .or
-                    [
-                      .not (.isA (.var n%"underlying") (.kind .list)),
-                      .not
-                        (.is (.call n%"SizeOf" [.var n%"underlying"])
-                          (.call n%"SizeOf" [.call n%"ItemAt" [.var n%"values", .lit (.math 0 1)]]))]])
-              [.return_ 0x020100 (.lit (.enum n%"no effect"))] [],
-            .set 0x0202 (.var n%"values")
+            .set 0x0200 (.var n%"values")
               (.list [.var n%"underlying", .call n%"ItemAt" [.var n%"values", .lit (.math 0 1)]])]
           [],
         .if_ 0x03 (.compare .eq (.call n%"SizeOf" [.var n%"values"]) (.lit (.math 1 1)))
@@ -667,6 +683,7 @@ def «TheValueAt» : Alg :=
         .return_ 0x0B
           (.call n%"Interpolated"
             [
+              .field (.var n%"function") n%"kind",
               .call n%"ItemAt" [.var n%"values", .var n%"index"],
               .call n%"ItemAt" [.var n%"values", .prim .add [.var n%"index", .lit (.math 1 1)]],
               .var n%"part"])] }
@@ -791,6 +808,7 @@ def «ThePacedValue» : Alg :=
                 .return_ 0x050100
                   (.call n%"Interpolated"
                     [
+                      .var n%"kind",
                       .call n%"ItemAt" [.var n%"values", .var n%"i"],
                       .call n%"ItemAt" [.var n%"values", .prim .add [.var n%"i", .lit (.math 1 1)]],
                       .prim .div [.var n%"left", .call n%"ItemAt" [.var n%"lengths", .var n%"i"]]])]
@@ -802,33 +820,38 @@ def «ThePacedValue» : Alg :=
 def «Interpolated» : Alg :=
   { id := n%"Interpolated",
     clause := n%"3.2.3",
-    params := [{ name := n%"a" }, { name := n%"b" }, { name := n%"part" }],
+    params := [{ name := n%"kind" }, { name := n%"a" }, { name := n%"b" }, { name := n%"part" }],
     quantities := true,
     body := .steps
       [
-        .if_ 0x01 (.not (.is (.call n%"SizeOf" [.var n%"a"]) (.call n%"SizeOf" [.var n%"b"])))
+        .if_ 0x01 (.isOneOf (.var n%"kind") [.lit (.enum n%"path"), .lit (.enum n%"dashes")])
           [
-            .if_ 0x0101
+            .return_ 0x0100
+              (.call n%"InterpolatedByItsOwnRule"
+                [.var n%"kind", .var n%"a", .var n%"b", .var n%"part"])] [],
+        .if_ 0x02
+          (.or
+            [
+              .not (.isA (.var n%"a") (.kind .list)),
+              .not (.isA (.var n%"b") (.kind .list)),
+              .not (.is (.call n%"SizeOf" [.var n%"a"]) (.call n%"SizeOf" [.var n%"b"]))])
+          [
+            .if_ 0x0201
               (.compare .lt (.var n%"part") (.prim .div [.lit (.math 1 1), .lit (.math 2 1)]))
-              [.return_ 0x010100 (.var n%"a")] [.return_ 0x010100 (.var n%"b")]] [],
-        .let_ 0x02 n%"mixed" (.list []),
-        .forEach 0x03 n%"i"
+              [.return_ 0x020100 (.var n%"a")] [.return_ 0x020100 (.var n%"b")]] [],
+        .let_ 0x03 n%"mixed" (.list []),
+        .forEach 0x04 n%"i"
           (.call n%"TheExclusiveRange" [.lit (.math 0 1), .call n%"SizeOf" [.var n%"a"]])
           [
-            .act 0x0300 .append
+            .act 0x0400 .append
               [
-                .prim .add
+                .call n%"InterpolatedPart"
                   [
                     .call n%"ItemAt" [.var n%"a", .var n%"i"],
-                    .prim .mul
-                      [
-                        .prim .sub
-                          [
-                            .call n%"ItemAt" [.var n%"b", .var n%"i"],
-                            .call n%"ItemAt" [.var n%"a", .var n%"i"]],
-                        .var n%"part"]],
+                    .call n%"ItemAt" [.var n%"b", .var n%"i"],
+                    .var n%"part"],
                 .var n%"mixed"]],
-        .return_ 0x04 (.var n%"mixed")] }
+        .return_ 0x05 (.var n%"mixed")] }
 
 def «IsAdditive» : Alg :=
   { id := n%"IsAdditive",
@@ -838,7 +861,7 @@ def «IsAdditive» : Alg :=
     body := .steps
       [
         .if_ 0x01
-          (.is (.call n%"IsOnlyForNonAdditiveAnimations" [.var n%"element"]) (.lit (.bool true)))
+          (.is (.call n%"CanBeAdded" [.field (.var n%"function") n%"kind"]) (.lit (.bool false)))
           [.return_ 0x0100 (.lit (.bool false))] [],
         .if_ 0x02 (.is (.field (.var n%"function") n%"form") (.lit (.enum n%"by")))
           [.return_ 0x0200 (.lit (.bool true))] [],
@@ -846,7 +869,6 @@ def «IsAdditive» : Alg :=
           (.or
             [
               .is (.field (.var n%"function") n%"form") (.lit (.enum n%"to")),
-              .is (.call n%"CanBeAdded" [.field (.var n%"function") n%"kind"]) (.lit (.bool false)),
               .is (.call n%"IsAnSVGElementNamed" [.var n%"element", .lit (.string u%"set")])
                 (.lit (.bool true))]) [.return_ 0x0300 (.lit (.bool false))] [],
         .let_ 0x04 n%"attribute"
@@ -873,68 +895,88 @@ def «IsCumulative» : Alg :=
               .is (.call n%"CanBeAdded" [.field (.var n%"function") n%"kind"]) (.lit (.bool false)),
               .is (.call n%"IsAnSVGElementNamed" [.var n%"element", .lit (.string u%"set")])
                 (.lit (.bool true))]) [.return_ 0x0100 (.lit (.bool false))] [],
-        .if_ 0x02
-          (.is (.call n%"IsOnlyForNonAdditiveAnimations" [.var n%"element"]) (.lit (.bool true)))
-          [.return_ 0x0200 (.lit (.bool false))] [],
-        .let_ 0x03 n%"attribute"
+        .let_ 0x02 n%"attribute"
           (.call n%"AttributeWith" [.var n%"element", .lit .null, .lit (.string u%"accumulate")]),
-        .if_ 0x04
+        .if_ 0x03
           (.and
             [
               .not (.is (.var n%"attribute") (.lit .null)),
               .is (.field (.var n%"attribute") n%"value") (.lit (.string u%"sum"))])
-          [.return_ 0x0400 (.lit (.bool true))] [],
-        .return_ 0x05 (.lit (.bool false))] }
+          [.return_ 0x0300 (.lit (.bool true))] [],
+        .return_ 0x04 (.lit (.bool false))] }
 
 def «AddMultipleTimes» : Alg :=
   { id := n%"AddMultipleTimes",
     clause := n%"heading-36",
-    params := [{ name := n%"value" }, { name := n%"last" }, { name := n%"i" }],
+    params := [{ name := n%"kind" }, { name := n%"value" }, { name := n%"last" }, { name := n%"i" }],
     quantities := true,
     body := .steps
       [
-        .let_ 0x01 n%"more" (.list []),
-        .forEach 0x02 n%"part" (.var n%"last")
-          [.act 0x0200 .append [.prim .mul [.var n%"part", .var n%"i"], .var n%"more"]],
-        .return_ 0x03 (.call n%"AddNumbers" [.var n%"value", .var n%"more"])] }
+        .return_ 0x01
+          (.call n%"AddNumbers"
+            [
+              .var n%"kind",
+              .var n%"value",
+              .call n%"TheMultipleOf" [.var n%"kind", .var n%"last", .var n%"i"]])] }
 
 def «AddNumbers» : Alg :=
   { id := n%"AddNumbers",
     clause := n%"3.3.6",
-    params := [{ name := n%"a" }, { name := n%"b" }],
+    params := [{ name := n%"kind" }, { name := n%"a" }, { name := n%"b" }],
     quantities := true,
     body := .steps
       [
-        .if_ 0x01
-          (.or
+        .if_ 0x01 (.not (.isA (.var n%"a") (.kind .list))) [.return_ 0x0100 (.var n%"b")] [],
+        .if_ 0x02 (.is (.var n%"kind") (.lit (.enum n%"path")))
+          [.return_ 0x0200 (.call n%"TheEffectOfAnAdditivePathAnimation" [.var n%"a", .var n%"b"])]
+          [],
+        .let_ 0x03 n%"sum" (.list []),
+        .forEach 0x04 n%"i"
+          (.call n%"TheExclusiveRange"
             [
-              .not (.isA (.var n%"a") (.kind .list)),
-              .not (.is (.call n%"SizeOf" [.var n%"a"]) (.call n%"SizeOf" [.var n%"b"]))])
-          [.return_ 0x0100 (.var n%"b")] [],
-        .let_ 0x02 n%"sum" (.list []),
-        .forEach 0x03 n%"i"
-          (.call n%"TheExclusiveRange" [.lit (.math 0 1), .call n%"SizeOf" [.var n%"a"]])
+              .lit (.math 0 1),
+              .prim .max [.call n%"SizeOf" [.var n%"a"], .call n%"SizeOf" [.var n%"b"]]])
           [
-            .act 0x0300 .append
+            .if_ 0x0401 (.compare .ge (.var n%"i") (.call n%"SizeOf" [.var n%"b"]))
+              [.act 0x040100 .append [.call n%"ItemAt" [.var n%"a", .var n%"i"], .var n%"sum"]]
               [
-                .prim .add
+                .if_ 0x0402 (.compare .ge (.var n%"i") (.call n%"SizeOf" [.var n%"a"]))
+                  [.act 0x040200 .append [.call n%"ItemAt" [.var n%"b", .var n%"i"], .var n%"sum"]]
                   [
-                    .call n%"ItemAt" [.var n%"a", .var n%"i"],
-                    .call n%"ItemAt" [.var n%"b", .var n%"i"]],
-                .var n%"sum"]],
-        .return_ 0x04 (.var n%"sum")] }
+                    .act 0x040300 .append
+                      [
+                        .call n%"WithTheNumber"
+                          [
+                            .call n%"ItemAt" [.var n%"b", .var n%"i"],
+                            .prim .add
+                              [
+                                .call n%"TheNumberOfAPart"
+                                  [.call n%"ItemAt" [.var n%"a", .var n%"i"]],
+                                .call n%"TheNumberOfAPart"
+                                  [.call n%"ItemAt" [.var n%"b", .var n%"i"]]]],
+                        .var n%"sum"]]]],
+        .return_ 0x05 (.var n%"sum")] }
 
-def «TheZeroLike» : Alg :=
-  { id := n%"TheZeroLike",
+def «TheMultipleOf» : Alg :=
+  { id := n%"TheMultipleOf",
     clause := n%"3.2.2",
-    params := [{ name := n%"value" }],
+    params := [{ name := n%"kind" }, { name := n%"value" }, { name := n%"times" }],
     quantities := true,
     body := .steps
       [
-        .let_ 0x01 n%"zeros" (.list []),
-        .forEach 0x02 n%"part" (.var n%"value")
-          [.act 0x0200 .append [.lit (.math 0 1), .var n%"zeros"]],
-        .return_ 0x03 (.var n%"zeros")] }
+        .if_ 0x01 (.is (.var n%"kind") (.lit (.enum n%"path")))
+          [.return_ 0x0100 (.call n%"TheCommandsMultiplied" [.var n%"value", .var n%"times"])] [],
+        .return_ 0x02
+          (.call n%"MappedWith"
+            [
+              .var n%"value",
+              .closure false [{ name := n%"part" }] [n%"times"]
+                [
+                  .return_ 0x0200
+                    (.call n%"WithTheNumber"
+                      [
+                        .var n%"part",
+                        .prim .mul [.call n%"TheNumberOfAPart" [.var n%"part"], .var n%"times"]])]])] }
 
 set_option exponentiation.threshold 16777216 in
 def «TheAttributeNameOf» : Alg :=

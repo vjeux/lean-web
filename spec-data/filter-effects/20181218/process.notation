@@ -277,10 +277,10 @@ prose FilterPrimitiveSubRegion: x, y, width and height default to the union (i.e
     if IsTheDefaultSubregionTheUnionOf(element, inputs) is true then
       set box = inputs[0].[[subregion]]
       for each input in inputs do set box = TheUnionBoxOf(box, input.[[subregion]])
-    if AttributeWith(element, null, "x") is not null then set box = Rectangle(TheSideOfASubregion(element, "x", ~horizontal~, process), box.[[y]], box.[[width]], box.[[height]])
-    if AttributeWith(element, null, "y") is not null then set box = Rectangle(box.[[x]], TheSideOfASubregion(element, "y", ~vertical~, process), box.[[width]], box.[[height]])
-    if AttributeWith(element, null, "width") is not null then set box = Rectangle(box.[[x]], box.[[y]], TheSideOfASubregion(element, "width", ~horizontal~, process), box.[[height]])
-    if AttributeWith(element, null, "height") is not null then set box = Rectangle(box.[[x]], box.[[y]], box.[[width]], TheSideOfASubregion(element, "height", ~vertical~, process))
+    if IsSpecified(element, "x") is true then set box = Rectangle(TheSideOfASubregion(element, "x", ~horizontal~, process), box.[[y]], box.[[width]], box.[[height]])
+    if IsSpecified(element, "y") is true then set box = Rectangle(box.[[x]], TheSideOfASubregion(element, "y", ~vertical~, process), box.[[width]], box.[[height]])
+    if IsSpecified(element, "width") is true then set box = Rectangle(box.[[x]], box.[[y]], TheSideOfASubregion(element, "width", ~horizontal~, process), box.[[height]])
+    if IsSpecified(element, "height") is true then set box = Rectangle(box.[[x]], box.[[y]], box.[[width]], TheSideOfASubregion(element, "height", ~vertical~, process))
     return box
 
 helper FilterPrimitiveSubRegion: “If there are no referenced nodes …, or one or more of the referenced nodes is a standard input …, or for feTile”
@@ -313,11 +313,11 @@ prose FilterPrimitiveSubRegion: If the filter primitive subregion has a negative
 prose CommonAttributes: Identifies input for the given filter primitive. The value can be either one of six keywords or can be a string which matches a previous result attribute value within the same filter element. If no value is provided and this is the first filter primitive, then this filter primitive will use SourceGraphic as its input. If no value is provided and this is a subsequent filter primitive, then this filter primitive will use the result from the previous filter primitive as its input.
 
   operation TheInputFor(element, name, process)
-    let attribute = AttributeWith(element, null, name)
-    if attribute is null then return process.[[last]]
-    let standard = TheStandardInput(attribute.[[value]], process)
+    let reference = TheSpecifiedTextOf(element, name)
+    if reference is ~none~ then return process.[[last]]
+    let standard = TheStandardInput(reference, process)
     if standard is not ~none~ then return standard
-    if MapHas(process.[[results]], attribute.[[value]]) is true then return process.[[results]][attribute.[[value]]]
+    if MapHas(process.[[results]], reference) is true then return process.[[results]][reference]
     return process.[[last]]
 
 helper FilterPrimitivesOverview: the images that a primitive needs: `in`, for some `in2`, for feMerge those of its nodes, and none for feFlood, feImage and feTurbulence

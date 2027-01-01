@@ -24,6 +24,36 @@ def «initial SVGElement» : Alg :=
         .set 0x08 (.field (.var n%"object") n%"timing") (.lit (.enum n%"none")),
         .return_ 0x09 (.lit (.enum n%"unused"))] }
 
+def «initial SVGStyleElement» : Alg :=
+  { id := n%"initial SVGStyleElement",
+    clause := n%"RequiredCSSFeatures",
+    params := [{ name := n%"object" }],
+    quantities := true,
+    body := .steps
+      [
+        .set 0x01 (.field (.var n%"object") n%"associated CSS style sheet") (.lit .null),
+        .return_ 0x02 (.lit (.enum n%"unused"))] }
+
+def «initial HTMLLinkElement of svg2» : Alg :=
+  { id := n%"initial HTMLLinkElement of svg2",
+    clause := n%"RequiredCSSFeatures",
+    params := [{ name := n%"object" }],
+    quantities := true,
+    body := .steps
+      [
+        .set 0x01 (.field (.var n%"object") n%"associated CSS style sheet") (.lit .null),
+        .return_ 0x02 (.lit (.enum n%"unused"))] }
+
+def «initial ProcessingInstruction of svg2» : Alg :=
+  { id := n%"initial ProcessingInstruction of svg2",
+    clause := n%"RequiredCSSFeatures",
+    params := [{ name := n%"object" }],
+    quantities := true,
+    body := .steps
+      [
+        .set 0x01 (.field (.var n%"object") n%"associated CSS style sheet") (.lit .null),
+        .return_ 0x02 (.lit (.enum n%"unused"))] }
+
 def «initial SVGUseElement» : Alg :=
   { id := n%"initial SVGUseElement",
     clause := n%"UseElement",
@@ -319,7 +349,13 @@ def «get SVGAnimatedString.animVal» : Alg :=
     quantities := true,
     body := .steps
       [
-        .return_ 0x01
+        .let_ 0x01 n%"attribute" (.field (.var n%"thisObject") n%"reflected attribute"),
+        .let_ 0x02 n%"text"
+          (.call n%"TheAnimatedTextOf"
+            [.field (.var n%"attribute") n%"element", .field (.var n%"attribute") n%"name"]),
+        .if_ 0x03 (.not (.is (.var n%"text") (.lit (.enum n%"none"))))
+          [.return_ 0x0300 (.var n%"text")] [],
+        .return_ 0x04
           (.apply (.lit (.algorithm n%"get SVGAnimatedString.baseVal")) [.var n%"thisObject"])] }
 
 def «get SVGAnimatedNumber.animVal» : Alg :=
@@ -329,10 +365,7 @@ def «get SVGAnimatedNumber.animVal» : Alg :=
     returns := .either [.completion .normal .any, .completion .throw_ .any],
     completion := true,
     quantities := true,
-    body := .steps
-      [
-        .return_ 0x01
-          (.apply (.lit (.algorithm n%"get SVGAnimatedNumber.baseVal")) [.var n%"thisObject"])] }
+    body := .steps [.return_ 0x01 (.call n%"TheShownNumberOf" [.var n%"thisObject"])] }
 
 def «get SVGAnimatedInteger.animVal» : Alg :=
   { id := n%"get SVGAnimatedInteger.animVal",
@@ -341,10 +374,28 @@ def «get SVGAnimatedInteger.animVal» : Alg :=
     returns := .either [.completion .normal .any, .completion .throw_ .any],
     completion := true,
     quantities := true,
+    body := .steps [.return_ 0x01 (.call n%"TheShownNumberOf" [.var n%"thisObject"])] }
+
+def «TheShownNumberOf» : Alg :=
+  { id := n%"TheShownNumberOf",
+    clause := n%"__svg__SVGAnimatedNumber__baseVal",
+    params := [{ name := n%"object" }],
+    quantities := true,
     body := .steps
       [
-        .return_ 0x01
-          (.apply (.lit (.algorithm n%"get SVGAnimatedInteger.baseVal")) [.var n%"thisObject"])] }
+        .let_ 0x01 n%"value"
+          (.call n%"AsANumber"
+            [.call n%"TheShownValueOf" [.field (.var n%"object") n%"reflected attribute"]]),
+        .if_ 0x02
+          (.is (.call n%"TakesASecondNumber" [.field (.var n%"object") n%"reflected attribute"])
+            (.lit (.bool false))) [.return_ 0x0200 (.var n%"value")] [],
+        .if_ 0x03 (.is (.field (.var n%"object") n%"which it reflects") (.lit (.enum n%"first")))
+          [.return_ 0x0300 (.call n%"TheFirstNumberOf" [.var n%"value"])] [],
+        .if_ 0x04 (.compare .gt (.call n%"SizeOf" [.var n%"value"]) (.lit (.math 1 1)))
+          [.return_ 0x0400 (.call n%"ItemAt" [.var n%"value", .lit (.math 1 1)])] [],
+        .return_ 0x05
+          (.call n%"TheImplicitSecondValueOf"
+            [.field (.var n%"object") n%"reflected attribute", .var n%"value"])] }
 
 def «get SVGAnimatedEnumeration.animVal» : Alg :=
   { id := n%"get SVGAnimatedEnumeration.animVal",
@@ -356,7 +407,11 @@ def «get SVGAnimatedEnumeration.animVal» : Alg :=
     body := .steps
       [
         .return_ 0x01
-          (.apply (.lit (.algorithm n%"get SVGAnimatedEnumeration.baseVal")) [.var n%"thisObject"])] }
+          (.call n%"TheNumericTypeValueOf"
+            [
+              .field (.var n%"thisObject") n%"reflected attribute",
+              .call n%"AsANumber"
+                [.call n%"TheShownValueOf" [.field (.var n%"thisObject") n%"reflected attribute"]]])] }
 
 def «get SVGAnimatedBoolean.animVal» : Alg :=
   { id := n%"get SVGAnimatedBoolean.animVal",
@@ -367,7 +422,15 @@ def «get SVGAnimatedBoolean.animVal» : Alg :=
     quantities := true,
     body := .steps
       [
-        .return_ 0x01
+        .let_ 0x01 n%"attribute" (.field (.var n%"thisObject") n%"reflected attribute"),
+        .let_ 0x02 n%"text"
+          (.call n%"TheAnimatedTextOf"
+            [.field (.var n%"attribute") n%"element", .field (.var n%"attribute") n%"name"]),
+        .if_ 0x03 (.is (.var n%"text") (.lit (.string u%"true")))
+          [.return_ 0x0300 (.lit (.bool true))] [],
+        .if_ 0x04 (.is (.var n%"text") (.lit (.string u%"false")))
+          [.return_ 0x0400 (.lit (.bool false))] [],
+        .return_ 0x05
           (.apply (.lit (.algorithm n%"get SVGAnimatedBoolean.baseVal")) [.var n%"thisObject"])] }
 
 end Web.Gen.Svg2.R20261006

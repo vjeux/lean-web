@@ -855,19 +855,28 @@ def «AdvanceTheTimelineTo» : Alg :=
       [
         .set 0x01 (.field (.var n%"timeline") n%"is advancing") (.lit (.bool true)),
         .let_ 0x02 n%"next" (.call n%"TheNextToChange" [.var n%"timeline", .var n%"time"]),
-        .while_ 0x03 (.not (.is (.var n%"next") (.lit (.enum n%"none"))))
+        .let_ 0x03 n%"moves" (.lit (.bool true)),
+        .if_ 0x04
+          (.and
+            [
+              .is (.var n%"next") (.lit (.enum n%"none")),
+              .is (.var n%"time") (.field (.var n%"timeline") n%"time")])
+          [.set 0x0400 (.var n%"moves") (.lit (.bool false))] [],
+        .while_ 0x05 (.not (.is (.var n%"next") (.lit (.enum n%"none"))))
           [
-            .set 0x0301 (.field (.var n%"timeline") n%"time")
+            .set 0x0501 (.field (.var n%"timeline") n%"time")
               (.prim .max
                 [.field (.var n%"timeline") n%"time", .call n%"TheNextMomentOf" [.var n%"next"]]),
-            .perform 0x0302 (.call n%"ChangeTheStateOf" [.var n%"next"]),
-            .set 0x0303 (.var n%"next")
+            .perform 0x0502 (.call n%"ChangeTheStateOf" [.var n%"next"]),
+            .set 0x0503 (.var n%"next")
               (.call n%"TheNextToChange" [.var n%"timeline", .var n%"time"])],
-        .set 0x04 (.field (.var n%"timeline") n%"time") (.var n%"time"),
-        .set 0x05 (.field (.var n%"timeline") n%"is advancing") (.lit (.bool false)),
-        .if_ 0x06 (.is (.field (.var n%"timeline") n%"is seeking") (.lit (.bool false)))
-          [.perform 0x0600 (.call n%"QueueTheTimeEventsOf" [.var n%"timeline"])] [],
-        .return_ 0x07 (.lit (.enum n%"unused"))] }
+        .set 0x06 (.field (.var n%"timeline") n%"time") (.var n%"time"),
+        .if_ 0x07 (.is (.var n%"moves") (.lit (.bool true)))
+          [.perform 0x0700 (.call n%"ShowTheAnimationsOf" [.var n%"timeline"])] [],
+        .set 0x08 (.field (.var n%"timeline") n%"is advancing") (.lit (.bool false)),
+        .if_ 0x09 (.is (.field (.var n%"timeline") n%"is seeking") (.lit (.bool false)))
+          [.perform 0x0900 (.call n%"QueueTheTimeEventsOf" [.var n%"timeline"])] [],
+        .return_ 0x0A (.lit (.enum n%"unused"))] }
 
 def «SampleTheTimeline» : Alg :=
   { id := n%"SampleTheTimeline",

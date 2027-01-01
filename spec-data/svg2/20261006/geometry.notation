@@ -395,8 +395,8 @@ helper InterfaceSVGGeometryElement: whether two directions are opposite, whateve
 helper TheDProperty: “each parameter to each path data command must be interpolated separately as real numbers”
 
   operation CombinedParameterByParameter(first, second, progress)
-    let a = TheCommandsOf(first)
-    let b = TheCommandsOf(second)
+    let a = first
+    let b = second
     let combined = « »
     for each index in TheExclusiveRange(0, #listLength(a))
       let kinds = TheParametersOfACommand(a[index].[[letter]])
@@ -404,9 +404,59 @@ helper TheDProperty: “each parameter to each path data command must be interpo
       for each place in TheExclusiveRange(0, #listLength(kinds))
         let from = a[index].[[parameters]][place]
         let to = b[index].[[parameters]][place]
-        if progress is ~added~ then #append(from + to, parameters) else #append(TheInterpolatedParameter(kinds[place], from, to, progress), parameters)
+        if progress is ~added~ then #append(AsAFlagIfItIsOne(kinds[place], from + to), parameters) else #append(TheInterpolatedParameter(kinds[place], from, to, progress), parameters)
       #append(Record { [[letter]]: a[index].[[letter]], [[parameters]]: parameters }, combined)
     return combined
+
+helper TheDProperty: “any non-zero value considered to be a value of one/true”
+
+  operation AsAFlagIfItIsOne(kind, value)
+    if kind is not ~flag~ or value = 0 then return value
+    return 1
+
+helper TheDProperty: each parameter as many times as an iteration asks for
+
+  operation TheCommandsMultiplied(commands, times)
+    let multiplied = « »
+    for each command in commands
+      let kinds = TheParametersOfACommand(command.[[letter]])
+      let parameters = « »
+      for each place in TheExclusiveRange(0, #listLength(kinds)) do #append(AsAFlagIfItIsOne(kinds[place], command.[[parameters]][place] * times), parameters)
+      #append(Record { [[letter]]: command.[[letter]], [[parameters]]: parameters }, multiplied)
+    return multiplied
+
+helper TheDProperty: “the same number and types of path data commands”: `L` and `l` are both a lineto, so a path is calculated with in absolute coordinates, as in all three engines
+
+  operation TheAbsoluteCommandsOf(commands)
+    let path = NewPath()
+    let pen = Record { [[x]]: 0, [[y]]: 0, [[control point]]: ~none~, [[last]]: ~none~ }
+    let absolute = « »
+    for each command in commands
+      let letter = AsciiUppercase(command.[[letter]])
+      let parameters = command.[[parameters]]
+      if command.[[letter]] is not letter then set parameters = MovedParameters(letter, parameters, pen.[[x]], pen.[[y]])
+      #append(Record { [[letter]]: letter, [[parameters]]: parameters }, absolute)
+      perform DrawACommand(path, pen, command)
+    return absolute
+
+helper TheDProperty: the coordinates among the parameters of a command, from another point
+
+  operation MovedParameters(letter, parameters, x, y)
+    let moved = « »
+    for each place in TheExclusiveRange(0, #listLength(parameters))
+      if letter is "A" and place < 5 then #append(parameters[place], moved)
+      else if letter is "V" or (letter is "A" and place = 6) or (letter is not "A" and place modulo 2 = 1) then #append(parameters[place] + y, moved)
+      else #append(parameters[place] + x, moved)
+    return moved
+
+helper interpolationDashPattern: two patterns or two paths at a moment between them, by what the text of their property says
+
+  operation InterpolatedByItsOwnRule(kind, first, second, progress)
+    if kind is ~path~ then let way = TheInterpolatedPathData(first, second, progress) else let way = CombineTwoDashPatterns(first, second)
+    if way is not a List then
+      if progress < 1 / 2 then return way.[[first]] else return way.[[second]]
+    if kind is ~path~ then return way
+    return MappedWith(way, steps(given pair: return InterpolatedPart(pair[0], pair[1], progress)))
 
 helper interpolationDashPattern: discrete interpolation
 

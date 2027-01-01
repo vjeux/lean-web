@@ -112,6 +112,8 @@ prose ComputingAViewportsTransform: The transform applied to content contained b
     let document = element.[[node document]]
     if element is DocumentElement(document) and document.[[view]] is not ~none~ then return TheMatrixOfAnSVGView(element, document.[[view]])
     if TheViewBoxOf(element) is ~not specified~ then return Matrix2D(1, 0, 0, 1, 0, 0)
+    note "A box without a width or a height has nothing to divide by: docs/open-points.md."
+    if DoesAViewBoxDisableRendering(element) is true then return Matrix2D(1, 0, 0, 1, 0, 0)
     let (translateX, translateY, scaleX, scaleY) = ComputeTheEquivalentTransformOfAnSVGViewport(element)
     return TranslateAndScale(translateX, translateY, scaleX, scaleY)
 
@@ -161,10 +163,8 @@ prose ViewportSpace: If the width or height presentation attributes on the outer
 prose ViewBoxAttribute: The value of the 'viewBox' attribute is a list of four numbers <min-x>, <min-y>, <width> and <height>, separated by whitespace and/or a comma, that specify a rectangle in user space that should be mapped to the bounds of the SVG viewport established by the given element, taking into account the 'preserveAspectRatio' attribute. The presence of the 'viewBox' attribute results in a transformation being applied to the viewport coordinate system as described in Computing the equivalent transform of an SVG viewport.
 
   operation TheViewBoxOf(element)
-    let attribute = AttributeWith(element, null, "viewBox")
-    if attribute is null then return ~not specified~
-    let numbers = ParseAnAttributeValue(element, "viewBox", attribute.[[value]])
-    if IsAnInvalidViewBox(numbers) is true then return ~not specified~
+    let numbers = TheSpecifiedValueOf(element, "viewBox")
+    if numbers is ~not specified~ or IsAnInvalidViewBox(numbers) is true then return ~not specified~
     return Record { [[x]]: numbers[0], [[y]]: numbers[1], [[width]]: numbers[2], [[height]]: numbers[3] }
 
 prose ViewBoxAttribute: A negative value for <width> or <height> is an error: the 'viewBox' attribute is invalid and must be treated as if it had not been specified, so no viewBox transformation is applied. A value of zero for <width> or <height> disables rendering of the element, consistent with the treatment of other zero-sized viewports.
@@ -191,11 +191,10 @@ prose PreserveAspectRatioAttribute: Indicates whether or not to force uniform sc
 prose PreserveAspectRatioAttribute: For elements that establish a new SVG viewport (see elements that establish SVG viewports), plus the 'marker', 'pattern' and 'view' elements, 'preserveAspectRatio' only applies when a value has been provided for 'viewBox' on the same element. For these elements, if attribute 'viewBox' is not provided, then 'preserveAspectRatio' is ignored.
 
   operation ThePreserveAspectRatioOf(element)
-    let attribute = AttributeWith(element, null, "preserveAspectRatio")
     if element is DocumentElement(element.[[node document]]) and TheEmbeddingElementOf(element) is not null and IsAnSVGElementNamed(TheEmbeddingElementOf(element), "image") is true then return TheAspectRatioOnTheRootOfAnImage(element, true)
-    if attribute is null or HasPreserveAspectRatio(element) is false then return TheDefaultPreserveAspectRatio()
+    if IsSpecified(element, "preserveAspectRatio") is false or HasPreserveAspectRatio(element) is false then return TheDefaultPreserveAspectRatio()
     if IsAnSVGElementNamed(element, "image") is false and TheViewBoxOf(element) is ~not specified~ then return TheDefaultPreserveAspectRatio()
-    let value = ParseAnAttributeValue(element, "preserveAspectRatio", attribute.[[value]])
+    let value = TheSpecifiedValueOf(element, "preserveAspectRatio")
     if value is ~failure~ then return TheDefaultPreserveAspectRatio()
     return value
 

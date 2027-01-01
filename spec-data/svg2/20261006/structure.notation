@@ -117,10 +117,10 @@ prose SymbolAttributes: Keyword values have the same meaning as for the 'refX' a
 prose SymbolAttributes: Unlike other positioning attributes, 'refX' and 'refY' are interpreted as being in the coordinate system of the symbol contents, after application of the 'viewBox' and 'preserveAspectRatio' attributes. If one or both of the attributes is not specified, no adjustment is made in the corresponding dimension, and the top or left side of the symbol's rectangular viewport region (regardless of the 'viewBox' coordinates) is positioned at the x,y point.
 
   operation TheReferenceCoordinateOf(element, name)
-    let value = AttributeWith(element, null, name)
-    if value is null then return ~not specified~
+    let value = TheSpecifiedValueOf(element, name)
+    if value is ~not specified~ then return ~not specified~
     note "A keyword counts as 0: docs/spec-issues/marker-reference-keywords.md."
-    if ThePercentageOfAReferenceKeyword(value.[[value]]) is not ~no keyword~ then return 0
+    if ThePercentageOfAReferenceKeyword(value) is not ~no keyword~ then return 0
     return InTheCoordinateSystemOfTheContents(element, name, value)
 
 prose SymbolNotes: The user agent style sheet sets the overflow property for 'symbol' elements to hidden, which causes a rectangular clipping path to be created at the bounds of symbol's SVG viewport. Unless the overflow property is overridden, any graphics within the symbol which goes outside of the symbol's SVG viewport will be clipped.

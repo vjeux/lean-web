@@ -70,12 +70,14 @@ prose 3.5: Each additive animation adds its effect to the result of all sandwich
     if function.[[form]] is ~to~ then set below = TheNumbersBelow(element, below)
     let value = TheValueAt(function, sample.[[progress]], below)
     if value is ~no effect~ then return underlying
-    if IsCumulative(element, function) is true and sample.[[iteration]] > 0 and TheAttributeNameOf(element) is not "the motion" then set value = AddMultipleTimes(value, #last(function.[[values]]), sample.[[iteration]])
+    if IsCumulative(element, function) is true and sample.[[iteration]] > 0 and TheAttributeNameOf(element) is not "the motion" then set value = AddMultipleTimes(function.[[kind]], value, #last(function.[[values]]), sample.[[iteration]])
+    if value is ~no effect~ then return underlying
     if isMotion is true then
       set value = TheMatrixOfAMotionValue(element, value)
       if IsCumulative(element, function) is true then set value = MovedByTheIterations(element, function, value, sample.[[iteration]])
     if IsAnSVGElementNamed(element, "animateTransform") is true then set value = TheTransformOfAnAnimation(element, value)
-    if IsAdditive(element, function) is true then return AddAnimatedValues(underlying, value, element)
+    if IsAdditive(element, function) is true then set value = AddAnimatedValues(underlying, value, element, function.[[kind]])
+    if value is ~no effect~ then return underlying
     return value
 
 prose heading-58: ` simpleTime = REMAINDER( activeTime, d ) `
@@ -137,25 +139,28 @@ prose 3.2.2: If a list of values is used, the animation will apply the values in
     let to = TheValueInAnAttribute(element, kind, "to")
     let by = TheValueInAnAttribute(element, kind, "by")
     if from is ~failure~ or to is ~failure~ then return ~failure~
-    if to is not ~none~ then
+    if to is not ~not specified~ then
       if isSet is true then return Record { [[form]]: ~values~, [[values]]: « to » }
-      if from is ~none~ then return Record { [[form]]: ~to~, [[values]]: « to » }
+      if from is ~not specified~ then return Record { [[form]]: ~to~, [[values]]: « to » }
       return Record { [[form]]: ~from-to~, [[values]]: « from, to » }
-    if by is ~failure~ or by is ~none~ or isSet is true or CanBeAdded(kind) is false then return ~failure~
-    if from is ~none~ then return Record { [[form]]: ~by~, [[values]]: « TheZeroLike(by), by » }
-    return Record { [[form]]: ~from-by~, [[values]]: « from, AddNumbers(from, by) » }
+    if by is ~failure~ or by is not a List or isSet is true or CanBeAdded(kind) is false then return ~failure~
+    if from is ~not specified~ then return Record { [[form]]: ~by~, [[values]]: « TheMultipleOf(kind, by, 0), by » }
+    if from is not a List then return ~failure~
+    let sum = AddNumbers(kind, from, by)
+    if sum is ~no effect~ then return ~failure~
+    return Record { [[form]]: ~from-by~, [[values]]: « from, sum » }
 
 helper 3.2.2: the value in `from`, `to` or `by`
 
   operation TheValueInAnAttribute(element, kind, name)
     let attribute = AttributeWith(element, null, name)
-    if attribute is null then return ~none~
+    if attribute is null then return ~not specified~
     return ParseAnAnimatedValue(element, kind, WithoutWhiteSpaceAround(attribute.[[value]]))
 
 prose 3.2.3: Specifies the interpolation mode for the animation. This can take any of the following values. The default mode is *"linear"*, however if the attribute does not support linear interpolation (e.g. for strings), the `calcMode` attribute is ignored and discrete interpolation is used.
 
   operation TheCalcModeOf(element, kind)
-    if CanBeAdded(kind) is false then return "discrete"
+    if CanBeInterpolated(kind) is false then return "discrete"
     let attribute = AttributeWith(element, null, "calcMode")
     if attribute is not null and attribute.[[value]] is "paced" then return TheModeForPacedAnimation(element, kind)
     if attribute is not null and attribute.[[value]] is one of ("discrete", "linear", "spline") then return attribute.[[value]]
@@ -165,6 +170,12 @@ prose 3.2.3: Specifies the interpolation mode for the animation. This can take a
 prose 3.3.6: In addition, some numeric attributes (e.g., a telephone number attribute) may not sensibly support addition - it is left to the host language to specify which attributes support additive animation. Attribute types such as strings and Booleans for which addition is not defined, cannot support additive animation.
 
   operation CanBeAdded(kind)
+    if kind is one of (~other~, ~dashes~) then return false
+    return true
+
+helper 3.2.3: “if the attribute does not support linear interpolation (e.g. for strings), … discrete interpolation is used”: a pattern of dashes does, and can't be added (SVG 2, interpolationDashPattern)
+
+  operation CanBeInterpolated(kind)
     if kind is ~other~ then return false
     return true
 
@@ -224,9 +235,7 @@ prose 2.3: The simple animation function that maps times within the simple durat
 
   operation TheValueAt(function, progress, underlying)
     let values = function.[[values]]
-    if function.[[form]] is ~to~ then
-      if CanBeAdded(function.[[kind]]) is true and (underlying is not a List or #listLength(underlying) is not #listLength(values[0])) then return ~no effect~
-      set values = « underlying, values[0] »
+    if function.[[form]] is ~to~ then set values = « underlying, values[0] »
     if #listLength(values) = 1 then return values[0]
     if function.[[mode]] is "paced" then return ThePacedValue(function.[[kind]], values, progress)
     let times = TheKeyTimesOrEvenOnes(function)
@@ -235,7 +244,7 @@ prose 2.3: The simple animation function that maps times within the simple durat
     if index >= #listLength(values) - 1 then return #last(values)
     let part = TheUnitProgress(times[index], times[index + 1], progress)
     if function.[[mode]] is "spline" then set part = TheSplineAt(function.[[splines]][index], part)
-    return Interpolated(values[index], values[index + 1], part)
+    return Interpolated(function.[[kind]], values[index], values[index + 1], part)
 
 helper 3.2.3: “the animation function uses that value until the next time defined in keyTimes”
 
@@ -280,17 +289,18 @@ prose 3.2.3: Defines interpolation to produce an even pace of change across the 
       set total = total + length
     let left = progress * total
     for each i in TheExclusiveRange(0, #listLength(lengths))
-      if left < lengths[i] then return Interpolated(values[i], values[i + 1], left / lengths[i])
+      if left < lengths[i] then return Interpolated(kind, values[i], values[i + 1], left / lengths[i])
       set left = left - lengths[i]
     return #last(values)
 
-helper 3.2.3: a value between two others
+helper 3.2.3: a value between two others; those that have nothing between them, as a word and a number or two lists of other lengths, change at the middle, as in all three engines
 
-  operation Interpolated(a, b, part)
-    if #listLength(a) is not #listLength(b) then
+  operation Interpolated(kind, a, b, part)
+    if kind is one of (~path~, ~dashes~) then return InterpolatedByItsOwnRule(kind, a, b, part)
+    if a is not a List or b is not a List or #listLength(a) is not #listLength(b) then
       if part < 1 / 2 then return a else return b
     let mixed = « »
-    for each i in TheExclusiveRange(0, #listLength(a)) do #append(a[i] + (b[i] - a[i]) * part, mixed)
+    for each i in TheExclusiveRange(0, #listLength(a)) do #append(InterpolatedPart(a[i], b[i], part), mixed)
     return mixed
 
 # Adding.
@@ -298,9 +308,9 @@ helper 3.2.3: a value between two others
 prose heading-46: If `by` is used without `from`, (by animation) the animation is defined to be additive (i.e., the equivalent of `additive=*"sum"*`).
 
   operation IsAdditive(element, function)
-    if IsOnlyForNonAdditiveAnimations(element) is true then return false
+    if CanBeAdded(function.[[kind]]) is false then return false
     if function.[[form]] is ~by~ then return true
-    if function.[[form]] is ~to~ or CanBeAdded(function.[[kind]]) is false or IsAnSVGElementNamed(element, "set") is true then return false
+    if function.[[form]] is ~to~ or IsAnSVGElementNamed(element, "set") is true then return false
     let attribute = AttributeWith(element, null, "additive")
     if attribute is not null and attribute.[[value]] is "sum" then return true
     return false
@@ -309,32 +319,32 @@ prose heading-35: This attribute is ignored if the target attribute value does n
 
   operation IsCumulative(element, function)
     if function.[[form]] is ~to~ or CanBeAdded(function.[[kind]]) is false or IsAnSVGElementNamed(element, "set") is true then return false
-    if IsOnlyForNonAdditiveAnimations(element) is true then return false
     let attribute = AttributeWith(element, null, "accumulate")
     if attribute is not null and attribute.[[value]] is "sum" then return true
     return false
 
 prose heading-36: `f<sub>i</sub>(t) = (ve * i) + f(t) ; i >= 1`
 
-  operation AddMultipleTimes(value, last, i)
-    let more = « »
-    for each part in last do #append(part * i, more)
-    return AddNumbers(value, more)
+  operation AddMultipleTimes(kind, value, last, i)
+    return AddNumbers(kind, value, TheMultipleOf(kind, last, i))
 
-helper 3.3.6: “add to the underlying value”; nothing is under it when it has other numbers
+helper 3.3.6: “add to the underlying value”; nothing is under it when it has no numbers, and of a list that is longer than the other the rest stays as it is
 
-  operation AddNumbers(a, b)
-    if a is not a List or #listLength(a) is not #listLength(b) then return b
+  operation AddNumbers(kind, a, b)
+    if a is not a List then return b
+    if kind is ~path~ then return TheEffectOfAnAdditivePathAnimation(a, b)
     let sum = « »
-    for each i in TheExclusiveRange(0, #listLength(a)) do #append(a[i] + b[i], sum)
+    for each i in TheExclusiveRange(0, #max(#listLength(a), #listLength(b)))
+      if i >= #listLength(b) then #append(a[i], sum)
+      else if i >= #listLength(a) then #append(b[i], sum)
+      else #append(WithTheNumber(b[i], TheNumberOfAPart(a[i]) + TheNumberOfAPart(b[i])), sum)
     return sum
 
-helper 3.2.2: “starting from a delta of 0”
+helper 3.2.2: a value as many times as it is asked for, and for “starting from a delta of 0” not once
 
-  operation TheZeroLike(value)
-    let zeros = « »
-    for each part in value do #append(0, zeros)
-    return zeros
+  operation TheMultipleOf(kind, value, times)
+    if kind is ~path~ then return TheCommandsMultiplied(value, times)
+    return MappedWith(value, steps(given part: return WithTheNumber(part, TheNumberOfAPart(part) * times)))
 
 # Targets.
 

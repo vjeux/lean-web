@@ -467,6 +467,21 @@ def «ADashOfTheAuthor» : Alg :=
                 [.call n%"ThePathToStroke" [.var n%"element", .lit (.enum n%"none")]],
               .lit (.math 1 1)])] }
 
+def «IsAnInvalidDashPattern» : Alg :=
+  { id := n%"IsAnInvalidDashPattern",
+    clause := n%"StrokeDashing",
+    params := [{ name := n%"values" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01 (.not (.isA (.var n%"values") (.kind .list)))
+          [.return_ 0x0100 (.lit (.bool false))] [],
+        .forEach 0x02 n%"value" (.var n%"values")
+          [
+            .if_ 0x0201 (.is (.call n%"IsNegative" [.var n%"value"]) (.lit (.bool true)))
+              [.return_ 0x020100 (.lit (.bool true))] []],
+        .return_ 0x03 (.lit (.bool false))] }
+
 def «HasDashes» : Alg :=
   { id := n%"HasDashes",
     clause := n%"StrokeDashing",
@@ -1131,18 +1146,64 @@ def «TheTemplateValueOf» : Alg :=
         .let_ 0x01 n%"one" (.var n%"element"),
         .while_ 0x02 (.not (.is (.var n%"one") (.lit .null)))
           [
-            .let_ 0x0201 n%"attribute"
-              (.call n%"AttributeWith" [.var n%"one", .lit .null, .var n%"name"]),
-            .if_ 0x0202
-              (.and
-                [
-                  .not (.is (.var n%"attribute") (.lit .null)),
-                  .is
-                    (.call n%"CanBeTakenFromATemplate"
-                      [.var n%"element", .var n%"one", .var n%"name"]) (.lit (.bool true))])
-              [.return_ 0x020200 (.field (.var n%"attribute") n%"value")] [],
-            .set 0x0203 (.var n%"one") (.call n%"TheTemplateOf" [.var n%"one"])],
+            .if_ 0x0201
+              (.is
+                (.call n%"CanBeTakenFromATemplate" [.var n%"element", .var n%"one", .var n%"name"])
+                (.lit (.bool true)))
+              [
+                .if_ 0x020101
+                  (.is (.call n%"IsAnimatedNow" [.var n%"one", .var n%"name"]) (.lit (.bool true)))
+                  [
+                    .if_ 0x02010101
+                      (.and
+                        [
+                          .is (.call n%"IsATransformAttribute" [.var n%"name"]) (.lit (.bool false)),
+                          .is (.call n%"TheKindOfAnAttribute" [.var n%"one", .var n%"name"])
+                            (.lit (.enum n%"other"))])
+                      [
+                        .return_ 0x0201010100
+                          (.call n%"ThePresentationValue"
+                            [.var n%"one", .var n%"name", .lit (.enum n%"none")])] [],
+                    .return_ 0x02010102
+                      (.call n%"TheValueByAnimationsOf"
+                        [
+                          .var n%"one",
+                          .var n%"name",
+                          .call n%"TheBaseForATemplate" [.var n%"one", .var n%"name"]])] [],
+                .let_ 0x020102 n%"attribute"
+                  (.call n%"AttributeWith" [.var n%"one", .lit .null, .var n%"name"]),
+                .if_ 0x020103 (.not (.is (.var n%"attribute") (.lit .null)))
+                  [.return_ 0x02010300 (.field (.var n%"attribute") n%"value")] []] [],
+            .set 0x0202 (.var n%"one") (.call n%"TheTemplateOf" [.var n%"one"])],
         .return_ 0x03 (.call n%"TheInitialValueOfAnAttribute" [.var n%"element", .var n%"name"])] }
+
+def «TheBaseForATemplate» : Alg :=
+  { id := n%"TheBaseForATemplate",
+    clause := n%"PaintServerTemplates",
+    params := [{ name := n%"element" }, { name := n%"name" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01 (.is (.call n%"IsATransformAttribute" [.var n%"name"]) (.lit (.bool true)))
+          [.return_ 0x0100 (.call n%"TheFunctionsOfATransformAttribute" [.var n%"element"])] [],
+        .return_ 0x02
+          (.call n%"TheBaseValueOf"
+            [.call n%"TheReflectedAttributeOf" [.var n%"element", .var n%"name"]])] }
+
+def «TheParsedTemplateValueOf» : Alg :=
+  { id := n%"TheParsedTemplateValueOf",
+    clause := n%"PaintServerTemplates",
+    params := [{ name := n%"element" }, { name := n%"name" }],
+    quantities := true,
+    body := .steps
+      [
+        .let_ 0x01 n%"value" (.call n%"TheTemplateValueOf" [.var n%"element", .var n%"name"]),
+        .if_ 0x02 (.isA (.var n%"value") .string)
+          [
+            .return_ 0x0200
+              (.call n%"ParseAnAttributeValue" [.var n%"element", .var n%"name", .var n%"value"])]
+          [],
+        .return_ 0x03 (.var n%"value")] }
 
 def «CanBeTakenFromATemplate» : Alg :=
   { id := n%"CanBeTakenFromATemplate",
@@ -1185,15 +1246,28 @@ def «HasOnlyDescriptiveChildren» : Alg :=
     quantities := true,
     body := .steps
       [
-        .forEach 0x01 n%"child" (.field (.var n%"element") n%"children")
+        .note 0x01,
+        .let_ 0x02 n%"isGradient"
+          (.call n%"IsAnSVGElementNamedOneOf"
+            [
+              .var n%"element",
+              .list [.lit (.string u%"linearGradient"), .lit (.string u%"radialGradient")]]),
+        .forEach 0x03 n%"child" (.field (.var n%"element") n%"children")
           [
-            .if_ 0x0101
+            .if_ 0x0301
               (.and
                 [
+                  .is (.var n%"isGradient") (.lit (.bool true)),
+                  .is (.call n%"IsAnSVGElementNamed" [.var n%"child", .lit (.string u%"stop")])
+                    (.lit (.bool true))]) [.return_ 0x030100 (.lit (.bool false))] [],
+            .if_ 0x0302
+              (.and
+                [
+                  .is (.var n%"isGradient") (.lit (.bool false)),
                   .is (.call n%"IsAnElement" [.var n%"child"]) (.lit (.bool true)),
                   .is (.call n%"IsADescriptiveElement" [.var n%"child"]) (.lit (.bool false))])
-              [.return_ 0x010100 (.lit (.bool false))] []],
-        .return_ 0x02 (.lit (.bool true))] }
+              [.return_ 0x030200 (.lit (.bool false))] []],
+        .return_ 0x04 (.lit (.bool true))] }
 
 def «TheElementsIn» : Alg :=
   { id := n%"TheElementsIn",
@@ -1260,12 +1334,7 @@ def «TheNumberOfAGradient» : Alg :=
     quantities := true,
     body := .steps
       [
-        .let_ 0x01 n%"value"
-          (.call n%"ParseAnAttributeValue"
-            [
-              .var n%"gradient",
-              .var n%"name",
-              .call n%"TheTemplateValueOf" [.var n%"gradient", .var n%"name"]]),
+        .let_ 0x01 n%"value" (.call n%"TheParsedTemplateValueOf" [.var n%"gradient", .var n%"name"]),
         .if_ 0x02
           (.or
             [
@@ -1308,8 +1377,7 @@ def «TheMatrixOfAnAttribute» : Alg :=
                   .lit (.math 1 1),
                   .lit (.math 0 1),
                   .lit (.math 0 1)])] [],
-        .let_ 0x03 n%"value"
-          (.call n%"ParseAPropertyValue" [.lit (.string u%"transform"), .var n%"text"]),
+        .let_ 0x03 n%"value" (.call n%"WithoutWords" [.var n%"text"]),
         .if_ 0x04
           (.or
             [
@@ -1573,9 +1641,8 @@ def «IsSpecifiedByItOrATemplate» : Alg :=
         .while_ 0x02 (.not (.is (.var n%"one") (.lit .null)))
           [
             .if_ 0x0201
-              (.not
-                (.is (.call n%"AttributeWith" [.var n%"one", .lit .null, .var n%"name"])
-                  (.lit .null))) [.return_ 0x020100 (.lit (.bool true))] [],
+              (.is (.call n%"IsSpecified" [.var n%"one", .var n%"name"]) (.lit (.bool true)))
+              [.return_ 0x020100 (.lit (.bool true))] [],
             .set 0x0202 (.var n%"one") (.call n%"TheTemplateOf" [.var n%"one"])],
         .return_ 0x03 (.lit (.bool false))] }
 
@@ -1671,12 +1738,9 @@ def «TheOffsetOfAStop» : Alg :=
     body := .steps
       [
         .let_ 0x01 n%"value"
-          (.call n%"ParseAnAttributeValue"
-            [
-              .var n%"stop",
-              .lit (.string u%"offset"),
-              .call n%"TheReflectedString" [.var n%"stop", .lit (.string u%"offset")]]),
-        .if_ 0x02 (.is (.var n%"value") (.lit (.enum n%"failure")))
+          (.call n%"TheSpecifiedValueOf" [.var n%"stop", .lit (.string u%"offset")]),
+        .if_ 0x02
+          (.isOneOf (.var n%"value") [.lit (.enum n%"not specified"), .lit (.enum n%"failure")])
           [.return_ 0x0200 (.lit (.math 0 1))] [],
         .return_ 0x03
           (.prim .clamp [.call n%"AsANumber" [.var n%"value"], .lit (.math 0 1), .lit (.math 1 1)])] }
@@ -1923,12 +1987,7 @@ def «TheNumberOfAPattern» : Alg :=
     quantities := true,
     body := .steps
       [
-        .let_ 0x01 n%"value"
-          (.call n%"ParseAnAttributeValue"
-            [
-              .var n%"pattern",
-              .var n%"name",
-              .call n%"TheTemplateValueOf" [.var n%"pattern", .var n%"name"]]),
+        .let_ 0x01 n%"value" (.call n%"TheParsedTemplateValueOf" [.var n%"pattern", .var n%"name"]),
         .if_ 0x02 (.is (.var n%"value") (.lit (.enum n%"failure")))
           [.return_ 0x0200 (.lit (.math 0 1))] [],
         .if_ 0x03

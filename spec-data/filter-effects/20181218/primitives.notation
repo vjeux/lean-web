@@ -78,8 +78,7 @@ prose feColorMatrixElement: If the number of entries in the values list does not
     let type = TheValueOfAnAttribute(element, "type")
     if type is "luminanceToAlpha" then return TheLuminanceToAlphaMatrix()
     let values = TheDefaultValuesOf(type)
-    let given = AttributeWith(element, null, "values")
-    if given is not null then set values = TheNumbersOfAList(given.[[value]])
+    if IsSpecified(element, "values") is true then set values = TheNumbersOfAList(element, "values")
     if type is "matrix" then
       if #listLength(values) = 20 then return values else return ~pass through~
     if #listLength(values) is not 1 then return ~pass through~
@@ -121,9 +120,9 @@ helper feColorMatrixElement: “the identity matrix could be expressed as”
 
 helper feColorMatrixElement: “separated by whitespace and/or a comma”; an empty list when it is wrong
 
-  operation TheNumbersOfAList(text)
-    let numbers = ParseSomethingAccordingToACSSGrammar(text, "[ [ <number> ,? ]* <number> ]?")
-    if numbers is ~failure~ then return « »
+  operation TheNumbersOfAList(element, name)
+    let numbers = TheSpecifiedValueOf(element, name)
+    if numbers is one of (~not specified~, ~failure~) then return « »
     return numbers
 
 prose feComponentTransferElement: This filter primitive performs component-wise remapping of data as follows:
@@ -162,8 +161,7 @@ prose feFuncRElement: Indicates the type of component transfer function. The typ
 
   operation ReadATransferFunction(element)
     let table = « »
-    let given = AttributeWith(element, null, "tableValues")
-    if given is not null then set table = TheNumbersOfAList(given.[[value]])
+    if IsSpecified(element, "tableValues") is true then set table = TheNumbersOfAList(element, "tableValues")
     return transfer function { [[type]]: TheValueOfAnAttribute(element, "type"), [[table]]: table, [[slope]]: TheValueOfAnAttribute(element, "slope"), [[intercept]]: TheValueOfAnAttribute(element, "intercept"), [[amplitude]]: TheValueOfAnAttribute(element, "amplitude"), [[exponent]]: TheValueOfAnAttribute(element, "exponent"), [[offset]]: TheValueOfAnAttribute(element, "offset") }
 
 prose feFuncRElement: In the following, C is the initial component (e.g., feFuncR), C' is the remapped component; both in the closed interval [0,1].
@@ -425,7 +423,7 @@ helper feConvolveMatrixElement: a part of the way from one pixel to another
 helper feConvolveMatrixElement: what a convolution needs, or that the filter passes its input through
 
   operation TheKernelOf(element, order)
-    let weights = TheNumbersOfAList(TheTextOfAnAttribute(element, "kernelMatrix"))
+    let weights = TheNumbersOfAList(element, "kernelMatrix")
     if order[0] < 1 or order[1] < 1 or #listLength(weights) is not order[0] * order[1] then return ~pass through~
     let target = « TheTargetOf(element, "targetX", order[0]), TheTargetOf(element, "targetY", order[1]) »
     if target[0] < 0 or target[1] < 0 or target[0] >= order[0] or target[1] >= order[1] then return ~pass through~
@@ -491,8 +489,7 @@ prose feConvolveMatrixElement: Indicates the number of cells in each dimension f
 prose feConvolveMatrixElement: After applying the kernelMatrix to the input image to yield a number, that number is divided by divisor to yield the final destination color value. A divisor that is the sum of all the matrix values tends to have an evening effect on the overall color intensity of the result. If the specified divisor is 0 then the default value will be used instead.
 
   operation TheDivisorOf(element, weights)
-    let attribute = AttributeWith(element, null, "divisor")
-    if attribute is not null and TheValueOfAnAttribute(element, "divisor") is not 0 then return TheValueOfAnAttribute(element, "divisor")
+    if IsSpecified(element, "divisor") is true and TheValueOfAnAttribute(element, "divisor") is not 0 then return TheValueOfAnAttribute(element, "divisor")
     let sum = 0
     for each weight in weights do set sum = sum + weight
     if sum = 0 then return 1
@@ -501,7 +498,7 @@ prose feConvolveMatrixElement: After applying the kernelMatrix to the input imag
 prose feConvolveMatrixElement: Determines the positioning in X of the convolution matrix relative to a given target pixel in the input image. The leftmost column of the matrix is column number zero. The value must be such that: 0 <= targetX < orderX. By default, the convolution matrix is centered in X over each pixel of the input image (i.e., targetX = floor ( orderX / 2 )).
 
   operation TheTargetOf(element, name, order)
-    if AttributeWith(element, null, name) is null then return #floor(order / 2)
+    if IsSpecified(element, name) is false then return #floor(order / 2)
     return TheValueOfAnAttribute(element, name)
 
 prose feGaussianBlurElement: This filter primitive performs a Gaussian blur on the input image.
@@ -642,7 +639,7 @@ helper feDiffuseLightingElement: a light source with its color in the space of t
 prose feSpotLightElement: A limiting cone which restricts the region where the light is projected. No light is projected outside the cone. limitingConeAngle represents the angle in degrees between the spot light axis (i.e. the axis between the light source and the point to which it is pointing at) and the spot light cone. User agents should apply a smoothing technique such as anti-aliasing at the boundary of the cone.
 
   operation TheConeOfASpotLight(source)
-    if AttributeWith(source, null, "limitingConeAngle") is null then return ~no cone~
+    if IsSpecified(source, "limitingConeAngle") is false then return ~no cone~
     return TheCosineOf(TheValueOfAnAttribute(source, "limitingConeAngle") * Pi() / 180)
 
 prose feSpotLightElement: Exponent value controlling the focus for the light source.

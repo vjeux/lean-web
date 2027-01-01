@@ -2650,6 +2650,24 @@ The reference is RFC 6386, and in it the program of §20, which defines the form
 - **Approval**: vjeux's rule above, Dec 28 2026, as the decisions inbox applied it to the web the same day: the standards profile does what web-platform-tests asserts.
 - **Tests**: `suite operations/animation`.
 
+### `animVal` shows the animation, `rotate` and `orient` are added to, and `none` is no path to animate (SVG 2 §4.6, §9.3.2, §11.2.1, §13.7.1)
+
+- **The reference**: `animVal` is the same as `baseVal`; `rotate` of a text and `orient` of a marker are "animatable but only for non-additive animations"; `none` is a value of `d`, from which an animation goes on at the half of its time.
+- **Here** ([animval-shows-the-animation](docs/spec-issues/animval-shows-the-animation.md), [rotate-and-orient-are-added-to](docs/spec-issues/rotate-and-orient-are-added-to.md), [none-for-an-animated-path](docs/spec-issues/none-for-an-animated-path.md)): `animVal` has the value with its animations; both attributes are added to, as all numbers are; an animation of `d` with `none` among its values does nothing. The first is in `spec-data/svg2/20261006/corrections.txt` and `reflecting.notation`, the others in the steps of `spec-data/svg-animations/2026-12-14/`, and all hold in every profile.
+- **Why**: the three engines agree against the text. Web-platform-tests asserts the first (`svg/animations/animVal-basics.html` and the other files there that read `animVal`).
+- **All three browsers**: Chromium 159.0.8154.112, Firefox 162.0.2 and WebKit 27.2 (Playwright's build 2413), asked with `tests/operations/attributes.js` on Jan 1 2027.
+- **Approval**: vjeux's rule above, Dec 28 2026; the decisions inbox applied it to the web the same day.
+- **Tests**: `suite operations/attributes`.
+
+### The content of a gradient is its `stop` elements (SVG 2 §14.1.1)
+
+- **The reference**: a gradient takes the content of its template when it has no child elements other than descriptive ones, so one with an animation in it has no stops.
+- **Here** ([content-of-a-gradient](docs/spec-issues/content-of-a-gradient.md)): it takes them when it has no `stop`, in every profile. The step is in `spec-data/svg2/20261006/painting.notation`.
+- **Why**: the three engines agree against the text, and SVG 1.1 said the same as they do.
+- **All three browsers**: Chromium 159.0.8154.112, Firefox 162.0.2 and WebKit 27.2 (Playwright's build 2413), asked with `tests/operations/paints.js` on Jan 1 2027. Web-platform-tests doesn't ask it.
+- **Approval**: vjeux's rule above, Dec 28 2026; the decisions inbox applied it to the web the same day.
+- **Tests**: `suite operations/paints`.
+
 ### An interval without a duration is taken once (SMIL Animation 3.6.8)
 
 - **The reference**: the loop that looks for the first interval goes on from the end of one that is over before the document begins. An interval whose begin is its end is found again, and the loop never ends. The text excludes this for an `end` that is equal to the begin, and not for `repeatDur="0"`.

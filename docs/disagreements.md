@@ -1098,6 +1098,8 @@ What the browsers do otherwise than the text of Oct 6 2026. Chromium 159.0.8154.
 | – | `getEnclosureList` and `checkEnclosure` have the elements that lie in the rectangle, a `use` where it is shown (§5.13.2; what a rectangle 0,0,5,5 has inside) | also a `use` that is shown outside of it | has neither | none | |
 | – | `pointer-events` has the value `bounding-box` (§15.6; pointer-events: bounding-box, not filled) | as the text says | has it not | as the text says | |
 | – | A `foreignObject` can be the target of a pointer (§15.5.1; a foreignObject) | as the text says | as the text says | the `svg` around it is | |
+| – | The box of an inner `svg` whose `viewBox` has no width or no height ([open points](open-points.md); an inner svg with viewBox="0 0 0 0", and three more) | its contents count for what is around it | they don't | its contents count | |
+| – | A `pattern` has content of its own when it has any child element but `desc`, `title` and `metadata` (§14.1.1; `operations/paints`, a pattern of another one, with a title, and six more) | a `title` counts too | only what can be painted counts, so one with an animation has the content of its template | a `title` counts too | |
 
 ## CSS Masking 1
 
@@ -1232,7 +1234,7 @@ What the browsers still have of what SVG 2 left out. The same three ran `tests/p
 
 ## SVG Animations 2, SMIL Animation
 
-What the browsers do otherwise than the text of Dec 14 2026 and the Recommendation of Sep 4 2001, whose sections are given with “SMIL”. The same three ran `tests/profiles/svg/animations` and `paced` on Dec 31 2026, and `tests/operations/animation.js` on Jan 1 2027 (WebKit is Playwright's build 2413).
+What the browsers do otherwise than the text of Dec 14 2026 and the Recommendation of Sep 4 2001, whose sections are given with “SMIL”. The same three ran `tests/profiles/svg/animations` and `paced` on Dec 31 2026, and `tests/operations/animation.js` and `attributes.js` on Jan 1 2027 (WebKit is Playwright's build 2413).
 
 | Case | What the text says | Chromium | Firefox | WebKit | Not yet here |
 |---|---|---|---|---|---|
@@ -1262,7 +1264,7 @@ What the browsers do otherwise than the text of Dec 14 2026 and the Recommendati
 | – | Percentages are resolved against the SVG viewport also at the first moment (SVG 2 §8.9; x from="10%" to="50%") | 0 at the begin | as the text says | as the text says | |
 | – | `getCurrentTime()` and `animationsPaused()` of an inner `svg` are those of the fragment (SVG Animations, interface `SVGSVGElement`; nested) | 0 and false | as the text says | 0 and false | |
 | – | `wallclock(…)` is a moment of the real time (SMIL §3.6.7, `heading-77`; wallclock; web-platform-tests asks for it in `svg/import/animate-elem-60-t-manual.svg`) | never | never | never | |
-| – | The second value of a discrete from-to animation begins at the half of the duration (SMIL §3.2.3; `operations/smil`, 3.2.3, a string from and to) | the first one is still there at the half | as the text says | the first one is still there at the half | |
+| – | The second value of a discrete from-to animation begins at the half of the duration (SMIL §3.2.3; `operations/smil`, 3.2.3, a string from and to; `operations/attributes`, preserveAlpha="false" from="false" to="true") | the first one is still there at the half | as the text says | the first one is still there at the half | |
 | – | A listener that stops the propagation of an event in front of the element leaves the animation alone (SVG 2 §15.3, "after dispatching the DOM event"; begin="g.click", stopPropagation below it, and two more) | as listeners have it, so it doesn't begin | begins | as listeners have it, so it doesn't begin | |
 | – | An ID that a script sets or takes away counts for the events from then on (begin="q.click", an id that is set first, and two more) | as here | as here | the elements are those of the begin | |
 | – | A seek raises the events of what has changed between the two moments ([open points](open-points.md); events of a seek …, fifteen cases) | as here | none from one interval into another | `beginEvent` also where nothing has changed, and no `endEvent` in some of them | |
@@ -1298,13 +1300,43 @@ What the browsers do otherwise than the text of Dec 14 2026 and the Recommendati
 | – | `min="3s"` with `dur="2s"` leaves the frozen value or none after the duration (SMIL §3.3.3; min 3s) | goes back to 0 for one second | as the text says | goes back to 0 for one second | |
 | – | `repeatDur="5s"` without `dur` ends the animation after 5 seconds (SMIL §3.3.1; repeatDur without dur) | goes on for ever | as the text says | goes on for ever | |
 | – | `beginEvent`, `endEvent` and `repeatEvent` are `TimeEvent`s (interface `TimeEvent`; events) | they are `Event`s | as the text says | they are `Event`s | |
-| – | A script that writes the base value below an animation with `by` changes the value at once (SVG, `DOMAnimationExample`; base changed) | the sum with the value before | as the text says | the new base value alone | |
+| – | A script that writes the base value below an animation with `by` changes the value at once (SVG, `DOMAnimationExample`; base changed; `operations/attributes`, x1 whose base value is set) | the sum with the value before | as the text says | the new base value alone | |
 | – | A paced motion doesn't look at `keyTimes` (motion keyPoints paced) | moves by `keyTimes` and `keyPoints` | as the text says | moves by `keyTimes` and `keyPoints` | |
 | – | With `calcMode="linear"` each part of a motion's path between two vertices has the same share of the time (SMIL §3.2.3; motion path linear) | goes at one speed over the whole path | as the text says | goes at one speed over the whole path | |
 | – | A wrong `calcMode` is as if it wasn't given (SVG 2 §4.2; calcMode wrong) | as the text says | turns the animation off | as the text says | |
 | – | `calcMode="spline"` without `keySplines` has an error, and does nothing (SMIL §3.2.3; spline without) | as the text says | goes on in a straight line | as the text says | |
 | – | `mpath` overrides the attribute `path`, and what one to nothing does isn't said (motion mpath nowhere) | the attribute counts | nothing moves | the attribute counts | |
 | – | Whether an element with `display: none` is animated for scripts isn't said (display none) | it is | it keeps its base value | it is | |
+| – | `animVal` and `animatedPoints` that a script keeps go on with the animation ([the page](spec-issues/animval-shows-the-animation.md); `operations/attributes`, x1 that is read before the time goes on, and three more that are held) | as here | as here | the value stays as it was read, or is that of the attribute once a script sets this, and each call gives another object | |
+| – | An animation that comes, or whose values a script sets, shows in `animVal` at once ([open points](open-points.md); x1 that is held while an animation comes, while another value is set) | when the clock moves | as here | when the clock moves | |
+| – | A number on its way has the unit of the value that is nearer, in the middle that of the first, and a sum that of what is added ([open points](open-points.md); x1="1" from="0" to="8px", and 11 more of `line` and `rect`, `from="10%" to="5px"` of every geometry property, the lists of a `text`) | in the middle that of the second; `by` begins without a unit, and an iteration keeps that of its value | as here | as Chromium, and with `to` always that of the last value | |
+| – | The same for angles (web-platform-tests, `svg/animations/svgangle-animation-unitType.html`; orient="0deg" from="0deg" to="200grad") | degrees all the way | as the test asks | degrees all the way | |
+| – | `offset` with percentages is animated as the numbers that they are (SVG 2 §14.2.4.1; offset="50%" from="0%" to="100%", offset=".5" to="100%") | the base value stays | as the text says | the base value stays | |
+| – | `startOffset` in percent is animated (SVG 2 §11.8.2; startOffset="0" from="0%" to="50%") | 0%, where nothing is drawn | as the text says | 1.9764 of 2.5 | |
+| – | An animation gives an attribute a value that isn't there (SMIL §3.5; `operations/attributes`, drawn: gradientUnits that isn't there, and eight more of gradients, patterns and a filter's subregion). In a mask, a marker, a symbol and a `feConvolveMatrix` all three do | as the text says | as the text says | the attribute stays away for what is drawn | |
+| – | The size of an inner `svg` is animated in `animVal` too (SVG 2 §8.8; svg width="2" by="4", and three more) | `animVal` stays at the base value | as here | `animVal` stays at the base value | |
+| – | `orient` that goes from `auto` to `auto-start-reverse` has the type 3 behind the half (SVG 2 §13.12.1) | 0 | as the text says | as the text says | |
+| – | `orient` with `to` alone begins with the base value, and changes at the half where that is `auto` (SMIL §3.2.2, §3.3.6; orient="10" to="90", orient="auto" to="90") | as the text says | as the text says | begins with 0 | |
+| – | A whole number is rounded to the nearest (feTurbulence numOctaves="4" to="1") | as here | 2 and not 3 at the half | 0, 0, 0 and 1 for 4, 3, 3 and 3 | |
+| – | `meet` and `slice` are animated too (SVG 2 §8.7; the outermost svg, preserveAspectRatio="xMinYMin") | stays `meet` | as the text says | stays `meet` | |
+| – | A `viewBox` that isn't there has nothing for `to` to begin with, so it comes at the half (SMIL §3.3.6; the outermost svg, viewBox="null" to="4 4 4 4") | grows from 0 0 0 0 | as the text says | grows from 0 0 0 0 | |
+| – | A value with something behind it is wrong, and the animation in error (SMIL §3.2.2; web-platform-tests, `svg/animations/svgrect-animation-invalid-value-2.html`; the outermost svg, viewBox with five numbers, preserveAspectRatio="null" values="xMaxYMin;a", edgeMode="wrap" values="duplicate;no") | as the text says | as the text says | takes what it can read | |
+| – | A list that goes to one with more values changes at the half (SMIL §3.2.3; text x="1" to="3 6", points="0,0 4,0 4,4" to="1,1 2,2") | as the text says | as the text says | takes the first one to be longer, or keeps what is too much | |
+| – | Of a list that is longer than what is added to it, the rest stays (points="0,0 4,0 4,4" by="1,1 2,2") | as here | only what is added is there | as here | |
+| – | An odd number behind the last point is dropped (SVG 2 §10.6; points="0,0 4,0" from="0 0 2" to="2 2 4") | the base value's point takes its place | as the text says | the base value's point takes its place | |
+| – | A `set` can give a transform (SVG Animations, `SetElement`: "It supports all attribute types"; a transform by set, and three more) | does nothing | does nothing | as the text says | |
+| – | `none` and a color have nothing between them (SVG Animations, `AnimationAttributesAndProperties`; fill="lime" from="none" to="red", and two more) | does nothing; `to` begins with black | as the text says | does nothing; `to` begins with a transparent black | |
+| – | Two paths of other commands change at the half (SVG 2 §9.3.2; d="M0,0 L4,4" from="M0,0 L4,4" to="M0,0 H8", and two more) | as the text says | as the text says | mixes the numbers of the commands until one doesn't fit | |
+| – | An empty path in `from` or `to` is one without commands (SVG 2 §9.3.2; web-platform-tests, `svg/animations/animate-path-from-to-animation-empty-from.tentative.html`; d from="" to="M0,0 L2,3", and three more) | as the text says | as the text says | the base value takes its place, or zeros where that is empty | |
+| – | A path with an error is the one up to the error, in an animation as in `d` (SVG 2 §9.5.4; web-platform-tests, `svg/animations/svgpath-animation-invalid-value-2.html`, which all three fail; d from="M0,0 L2,3 a", to="M0,0 L6,6 L") | does nothing | does nothing | does nothing | |
+| – | A path that is added to one of other commands has no effect (SVG 2 §9.3.2; web-platform-tests, `svg/animations/animate-path-by-animation-mismatch.tentative.html`; d="M0,0 L4,4" by="M1,1 H2", d="" by="M0,0 L2,3", and three more) | as the text says | takes the place of the one below | takes the place of the one below, as far as it can be read | |
+| – | `l` and `L` are the same type of command, so one is added to the other (SVG 2 §9.3.2; d="M0,0 L4,4" by="m1,1 l2,2", and two more). To go from one to the other, all three take them for the same | no effect | as the text says | draws nothing | |
+| – | A flag is 1 as soon as it isn't 0 (SVG 2 §9.3.2; d from="M0,0 A5,5 0 0 1 8,0" to="M0,0 A5,5 0 1 1 8,0") | from the half on | as the text says | as the text says | |
+| – | Paths with `calcMode="paced"` ([open points](open-points.md)) | as `linear` | changes only at the values | as `linear` | |
+| – | Patterns of dashes with other counts are repeated until both have the same (SVG 2 §13.5.6; stroke-dasharray="1" from="1 2" to="3 6 9", from="2" to="4 8") | changes at the half | as the text says | changes at the half | |
+| – | They aren't added (SVG 2 §13.5.6: "`stroke-dasharray` values are not additive"; stroke-dasharray="1 2" by="2 2", and three more) | are | as the text says | are | |
+| – | `none` and a pattern of dashes change at the half (SVG 2 §13.5.6; stroke-dasharray="1" from="none" to="4 8", and two more) | does nothing; `to` begins with zeros | as the text says | does nothing; `to` begins with zeros | |
+| – | A pattern with a negative dash is wrong (SVG 2 §13.5.6; stroke-dasharray="1 2" from="1 -1" to="2 2") | as the text says | goes on from it, and shows 0 for what is below | as the text says | |
 
 ## SVG Paths
 

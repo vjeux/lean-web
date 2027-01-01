@@ -683,18 +683,10 @@ def «TheTransformOfATemplatesViewBox» : Alg :=
     body := .steps
       [
         .let_ 0x01 n%"numbers"
-          (.call n%"ParseAnAttributeValue"
-            [
-              .var n%"pattern",
-              .lit (.string u%"viewBox"),
-              .call n%"TheTemplateValueOf" [.var n%"pattern", .lit (.string u%"viewBox")]]),
+          (.call n%"TheParsedTemplateValueOf" [.var n%"pattern", .lit (.string u%"viewBox")]),
         .let_ 0x02 n%"ratio"
-          (.call n%"ParseAnAttributeValue"
-            [
-              .var n%"pattern",
-              .lit (.string u%"preserveAspectRatio"),
-              .call n%"TheTemplateValueOf"
-                [.var n%"pattern", .lit (.string u%"preserveAspectRatio")]]),
+          (.call n%"TheParsedTemplateValueOf"
+            [.var n%"pattern", .lit (.string u%"preserveAspectRatio")]),
         .let_ 0x03 n%"place"
           (.call n%"FittedRectangle"
             [
@@ -1080,13 +1072,10 @@ def «InTheCoordinateSystemOfTheContents» : Alg :=
     quantities := true,
     body := .steps
       [
-        .let_ 0x01 n%"parsed"
-          (.call n%"ParseAnAttributeValue"
-            [.var n%"element", .var n%"name", .field (.var n%"value") n%"value"]),
-        .if_ 0x02 (.is (.var n%"parsed") (.lit (.enum n%"failure")))
-          [.return_ 0x0200 (.lit (.enum n%"not specified"))] [],
-        .return_ 0x03
-          (.call n%"ResolvedToUserUnits" [.var n%"parsed", .var n%"element", .var n%"name"])] }
+        .if_ 0x01 (.is (.var n%"value") (.lit (.enum n%"failure")))
+          [.return_ 0x0100 (.lit (.enum n%"not specified"))] [],
+        .return_ 0x02
+          (.call n%"ResolvedToUserUnits" [.var n%"value", .var n%"element", .var n%"name"])] }
 
 def «GrammarWithInPlaceOf» : Alg :=
   { id := n%"GrammarWithInPlaceOf",
@@ -1123,6 +1112,7 @@ def «GrammarWithInPlaceOf» : Alg :=
                 .set 0x030202 (.var n%"index") (.prim .add [.var n%"index", .lit (.math 1 1)])]],
         .return_ 0x04 (.var n%"result")] }
 
+set_option exponentiation.threshold 16777216 in
 def «TheGrammarOfTheAttributeDefinitionTable» : Alg :=
   { id := n%"TheGrammarOfTheAttributeDefinitionTable",
     clause := n%"presentation-attribute-css-value",
@@ -1132,11 +1122,13 @@ def «TheGrammarOfTheAttributeDefinitionTable» : Alg :=
       [
         .if_ 0x01 (.is (.var n%"name") (.lit (.string u%"transform")))
           [.return_ 0x0100 (.lit (.string u%"<transform-list>"))] [],
-        .if_ 0x02 (.pred .isInTable [.lit (.enum n%"svg2-properties:2"), .var n%"name"])
+        .if_ 0x02 (.is (.var n%"name") (.lit (.string u%"stroke-dasharray")))
+          [.return_ 0x0200 (.lit (.string u%"none | [ [ <length-percentage> | <number> ]+ ]#"))] [],
+        .if_ 0x03 (.pred .isInTable [.lit (.enum n%"svg2-properties:2"), .var n%"name"])
           [
-            .return_ 0x0200
+            .return_ 0x0300
               (.prim .tableValue [.lit (.enum n%"svg2-properties:2:3"), .var n%"name"])] [],
-        .return_ 0x03
+        .return_ 0x04
           (.prim .stringConcat [.lit (.string u%"<'"), .var n%"name", .lit (.string u%"'>")])] }
 
 set_option exponentiation.threshold 16777216 in
@@ -1932,8 +1924,12 @@ def «IsAValueInProse» : Alg :=
     body := .steps
       [
         .if_ 0x01
-          (.isOneOf (.var n%"words") [.lit (.string u%"path data"), .lit (.string u%"<anything>")])
-          [.return_ 0x0100 (.lit (.bool true))] [],
+          (.or
+            [
+              .isOneOf (.var n%"words")
+                [.lit (.string u%"path data"), .lit (.string u%"<anything>")],
+              .is (.call n%"EndsWith" [.var n%"words", .lit (.string u%"<XML-Name>")])
+                (.lit (.bool true))]) [.return_ 0x0100 (.lit (.bool true))] [],
         .if_ 0x02
           (.or
             [
@@ -2054,78 +2050,17 @@ def «TheFirstNumberOf» : Alg :=
           [.return_ 0x0100 (.call n%"ItemAt" [.var n%"values", .lit (.math 0 1)])],
         .return_ 0x02 (.lit (.enum n%"unused"))] }
 
-set_option exponentiation.threshold 16777216 in
-def «ThePropertiesWithPresentationAttributes» : Alg :=
-  { id := n%"ThePropertiesWithPresentationAttributes",
+def «IsInTheCellOfNames» : Alg :=
+  { id := n%"IsInTheCellOfNames",
     clause := n%"PresentationAttributes",
+    params := [{ name := n%"name" }, { name := n%"names" }],
     quantities := true,
     body := .steps
       [
-        .let_ 0x01 n%"names" (.list []),
-        .forEach 0x02 n%"row"
-          (.list
+        .return_ 0x01
+          (.call n%"ContainsTheString"
             [
-              .record n%"Record"
-                [
-                  n%"Properties with a presentation attribute",
-                  n%"Elements that support the presentation attribute"]
-                [.lit (.string u%"cx, cy"), .lit (.string u%"‘circle’ and ‘ellipse’")],
-              .record n%"Record"
-                [
-                  n%"Properties with a presentation attribute",
-                  n%"Elements that support the presentation attribute"]
-                [
-                  .lit (.string u%"height, width, x, y"),
-                  .lit (.string u%"‘foreignObject’, ‘image’, ‘rect’, ‘svg’, ‘symbol’, and ‘use’")],
-              .record n%"Record"
-                [
-                  n%"Properties with a presentation attribute",
-                  n%"Elements that support the presentation attribute"]
-                [.lit (.string u%"r"), .lit (.string u%"‘circle’")],
-              .record n%"Record"
-                [
-                  n%"Properties with a presentation attribute",
-                  n%"Elements that support the presentation attribute"]
-                [.lit (.string u%"rx, ry"), .lit (.string u%"‘ellipse’ and ‘rect’")],
-              .record n%"Record"
-                [
-                  n%"Properties with a presentation attribute",
-                  n%"Elements that support the presentation attribute"]
-                [.lit (.string u%"d"), .lit (.string u%"‘path’")],
-              .record n%"Record"
-                [
-                  n%"Properties with a presentation attribute",
-                  n%"Elements that support the presentation attribute"]
-                [
-                  .lit (.string u%"fill"),
-                  .lit
-                    (.string
-                      u%"Any element in the SVG namespace except for animation elements, which have a different ‘fill’ attribute.")],
-              .record n%"Record"
-                [
-                  n%"Properties with a presentation attribute",
-                  n%"Elements that support the presentation attribute"]
-                [
-                  .lit (.string u%"transform"),
-                  .lit
-                    (.string
-                      u%"For historical reasons, the transform property gets represented by different presentation attributes depending on the SVG element it applies to: transform Any element in the SVG namespace with the exception of the ‘pattern’, ‘linearGradient’ and ‘radialGradient’ elements. ‘patternTransform’ ‘pattern’. ‘patternTransform’ gets mapped to the transform CSS property [css-transforms-1]. ‘gradientTransform’ ‘linearGradient’ and ‘radialGradient’ elements. ‘gradientTransform’ gets mapped to the transform CSS property [css-transforms-1].")],
-              .record n%"Record"
-                [
-                  n%"Properties with a presentation attribute",
-                  n%"Elements that support the presentation attribute"]
-                [
-                  .lit
-                    (.string
-                      u%"alignment-baseline, baseline-shift, clip-path, clip-rule, color, color-interpolation, color-interpolation-filters, cursor, direction, display, dominant-baseline, fill-opacity, fill-rule, filter, flood-color, flood-opacity, font-family, font-size, font-size-adjust, font-stretch, font-style, font-variant, font-weight, glyph-orientation-vertical, image-rendering, letter-spacing, lighting-color, marker-end, marker-mid, marker-start, mask, mask-type, opacity, overflow, paint-order, pointer-events, shape-rendering, stop-color, stop-opacity, stroke, stroke-dasharray, stroke-dashoffset, stroke-linecap, stroke-linejoin, stroke-miterlimit, stroke-opacity, stroke-width, text-anchor, text-decoration, text-overflow, text-rendering, transform-origin, unicode-bidi, vector-effect, visibility, white-space, word-spacing, writing-mode"),
-                  .lit (.string u%"Any element in the SVG namespace.")]])
-          [
-            .forEach 0x0201 n%"name"
-              (.call n%"SplitOnCommas"
-                [.field (.var n%"row") n%"Properties with a presentation attribute"])
-              [
-                .act 0x020100 .append
-                  [.call n%"StripLeadingAndTrailingASCIIWhitespace" [.var n%"name"], .var n%"names"]]],
-        .return_ 0x03 (.var n%"names")] }
+              .prim .stringConcat [.lit (.string u%", "), .var n%"names", .lit (.string u%", ")],
+              .prim .stringConcat [.lit (.string u%", "), .var n%"name", .lit (.string u%", ")]])] }
 
 end Web.Gen.Svg2.R20261006

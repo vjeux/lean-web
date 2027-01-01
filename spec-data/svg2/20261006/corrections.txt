@@ -260,3 +260,44 @@ correction svg-length-of-a-property
     if thisObject.[[reflects]] is one of (~the base value~, ~an element of the base value~) then perform ReserializeAReflectedContentAttribute(thisObject.[[reflected attribute]])
   becomes
     if thisObject.[[reflects]] is one of (~the base value~, ~a presentation attribute value~, ~an element of the base value~) then perform ReserializeAReflectedContentAttribute(thisObject.[[reflected attribute]])
+
+correction animval-shows-the-animation
+  in TermSynchronize SynchronizeAReflectingObject
+  step 2
+    else set object.[[value]] = TheValueForAnObject(TheBaseValueOf(object.[[reflected attribute]]))
+  becomes
+    else set object.[[value]] = TheValueForAnObject(TheValueOfThePart(object))
+
+correction animval-shows-the-animation
+  in TermSynchronizeList SynchronizeAListInterfaceObject
+  step 1
+    if IsPresentAndCanBeParsed(list.[[reflected attribute]]) is true then let value = TheBaseValueOf(list.[[reflected attribute]]) else let value = TheInitialValueOrAnEmptyListOf(list.[[reflected attribute]])
+  becomes
+    let value = TheValuesOfThePart(list)
+
+correction animval-shows-the-animation
+  in InterfaceSVGAnimatedRect UpdateTheRectanglesOfAnSVGAnimatedRect
+  step 3
+    for each rect in TheRectanglesOf(thisObject) do set rect.[[x coordinate]] = x; set rect.[[y coordinate]] = y; set rect.[[width dimension]] = width; set rect.[[height dimension]] = height
+  becomes
+    for each rect in TheRectanglesOf(thisObject) do set rect.[[x coordinate]] = x; set rect.[[y coordinate]] = y; set rect.[[width dimension]] = width; set rect.[[height dimension]] = height
+    let (left, top, across, down) = TheShownValueOf(thisObject.[[reflected attribute]])
+    let shown = TheRectanglesOf(thisObject)[1]
+    set shown.[[x coordinate]] = left
+    set shown.[[y coordinate]] = top
+    set shown.[[width dimension]] = across
+    set shown.[[height dimension]] = down
+
+correction animval-shows-the-animation
+  in __svg__SVGPreserveAspectRatio__align get SVGPreserveAspectRatio.align
+  step 1
+    let value = TheCurrentNonAnimatedValueOf(thisObject.[[reflected attribute]])
+  becomes
+    let value = TheValueOfThePart(thisObject)
+
+correction animval-shows-the-animation
+  in __svg__SVGPreserveAspectRatio__meetOrSlice get SVGPreserveAspectRatio.meetOrSlice
+  step 1
+    let value = TheCurrentNonAnimatedValueOf(thisObject.[[reflected attribute]])
+  becomes
+    let value = TheValueOfThePart(thisObject)

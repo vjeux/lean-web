@@ -84,12 +84,17 @@ def «TheKindOfTheAnimatedValue» : Alg :=
               (.is (.call n%"TheTransformTypeOf" [.var n%"element"]) (.lit (.string u%"rotate")))
               [.return_ 0x060200 (.lit (.enum n%"rotation"))] [],
             .return_ 0x0603 (.lit (.enum n%"numbers"))] [],
-        .if_ 0x07
-          (.is (.call n%"IsAnSVGElementNamed" [.var n%"element", .lit (.string u%"set")])
-            (.lit (.bool true))) [.return_ 0x0700 (.lit (.enum n%"other"))] [],
-        .if_ 0x08 (.is (.var n%"isTransform") (.lit (.bool true)))
-          [.return_ 0x0800 (.lit (.enum n%"other"))] [],
-        .return_ 0x09 (.call n%"TheKindOfAnAttribute" [.var n%"name"])] }
+        .if_ 0x07 (.is (.var n%"isTransform") (.lit (.bool true)))
+          [.return_ 0x0700 (.lit (.enum n%"other"))] [],
+        .let_ 0x08 n%"kind" (.call n%"TheKindOfAnAttribute" [.var n%"target", .var n%"name"]),
+        .if_ 0x09
+          (.and
+            [
+              .is (.call n%"IsAnSVGElementNamed" [.var n%"element", .lit (.string u%"set")])
+                (.lit (.bool true)),
+              .is (.var n%"kind") (.lit (.enum n%"color"))])
+          [.return_ 0x0900 (.lit (.enum n%"other"))] [],
+        .return_ 0x0A (.var n%"kind")] }
 
 def «IsAnimatable» : Alg :=
   { id := n%"IsAnimatable",
@@ -147,34 +152,6 @@ def «CanHaveAMotion» : Alg :=
                   .lit (.string u%"a"),
                   .lit (.string u%"foreignObject")]])] }
 
-def «IsOnlyForNonAdditiveAnimations» : Alg :=
-  { id := n%"IsOnlyForNonAdditiveAnimations",
-    clause := n%"AnimationAttributesAndProperties",
-    params := [{ name := n%"element" }],
-    quantities := true,
-    body := .steps
-      [
-        .let_ 0x01 n%"target" (.call n%"TheTargetElementOf" [.var n%"element"]),
-        .if_ 0x02
-          (.or
-            [
-              .is (.var n%"target") (.lit .null),
-              .is
-                (.call n%"IsAnSVGElementNamed" [.var n%"element", .lit (.string u%"animateMotion")])
-                (.lit (.bool true))]) [.return_ 0x0200 (.lit (.bool false))] [],
-        .let_ 0x03 n%"row"
-          (.call n%"TheRowOfAnAttributeFor"
-            [.var n%"target", .call n%"TheAttributeNameOf" [.var n%"element"]]),
-        .if_ 0x04
-          (.and
-            [
-              .not (.is (.var n%"row") (.lit .null)),
-              .is
-                (.call n%"ContainsTheString"
-                  [.field (.var n%"row") n%"Animatable", .lit (.string u%"non-additive")])
-                (.lit (.bool true))]) [.return_ 0x0400 (.lit (.bool true))] [],
-        .return_ 0x05 (.lit (.bool false))] }
-
 def «TheRowOfAnAttributeFor» : Alg :=
   { id := n%"TheRowOfAnAttributeFor",
     clause := n%"AnimationAttributesAndProperties",
@@ -201,33 +178,47 @@ def «IsATransformAttribute» : Alg :=
 def «TheKindOfAnAttribute» : Alg :=
   { id := n%"TheKindOfAnAttribute",
     clause := n%"AnimationAttributesAndProperties",
-    params := [{ name := n%"name" }],
+    params := [{ name := n%"element" }, { name := n%"name" }],
     quantities := true,
     body := .steps
       [
-        .let_ 0x01 n%"grammar" (.call n%"TheGrammarOfAnAttribute" [.lit .null, .var n%"name"]),
-        .if_ 0x02 (.is (.var n%"grammar") (.lit (.enum n%"a property's")))
-          [.set 0x0200 (.var n%"grammar") (.call n%"TheGrammarOfAProperty" [.var n%"name"])] [],
-        .if_ 0x03 (.not (.isA (.var n%"grammar") .string))
-          [.return_ 0x0300 (.lit (.enum n%"other"))] [],
-        .if_ 0x04
+        .if_ 0x01 (.is (.var n%"name") (.lit (.string u%"d")))
+          [.return_ 0x0100 (.lit (.enum n%"path"))] [],
+        .if_ 0x02 (.is (.var n%"name") (.lit (.string u%"stroke-dasharray")))
+          [.return_ 0x0200 (.lit (.enum n%"dashes"))] [],
+        .let_ 0x03 n%"grammar" (.call n%"TheGrammarOfAnAttribute" [.var n%"element", .var n%"name"]),
+        .if_ 0x04 (.is (.var n%"grammar") (.lit (.enum n%"a property's")))
+          [.set 0x0400 (.var n%"grammar") (.call n%"TheGrammarOfAProperty" [.var n%"name"])] [],
+        .if_ 0x05
+          (.or
+            [
+              .not (.isA (.var n%"grammar") .string),
+              .is (.call n%"ContainsTheString" [.var n%"grammar", .lit (.string u%"<")])
+                (.lit (.bool false))]) [.return_ 0x0500 (.lit (.enum n%"other"))] [],
+        .if_ 0x06
           (.and
             [
               .is (.call n%"ContainsTheString" [.var n%"grammar", .lit (.string u%"<url>")])
                 (.lit (.bool true)),
               .is (.call n%"ContainsTheString" [.var n%"grammar", .lit (.string u%"<paint>")])
-                (.lit (.bool false))]) [.return_ 0x0400 (.lit (.enum n%"other"))] [],
-        .if_ 0x05
+                (.lit (.bool false))]) [.return_ 0x0600 (.lit (.enum n%"other"))] [],
+        .if_ 0x07
           (.isOneOf (.var n%"name")
             [
               .lit (.string u%"points"),
               .lit (.string u%"viewBox"),
-              .lit (.string u%"stroke-dasharray"),
               .lit (.string u%"values"),
               .lit (.string u%"tableValues"),
               .lit (.string u%"kernelMatrix"),
-              .lit (.string u%"rotate")]) [.return_ 0x0500 (.lit (.enum n%"numbers"))] [],
-        .forEach 0x06 n%"type"
+              .lit (.string u%"rotate")]) [.return_ 0x0700 (.lit (.enum n%"numbers"))] [],
+        .if_ 0x08
+          (.or
+            [
+              .is (.call n%"TakesASecondNumber" [.record n%"Record" [n%"name"] [.var n%"name"]])
+                (.lit (.bool true)),
+              .is (.call n%"ContainsTheString" [.var n%"grammar", .lit (.string u%"]+ ]#")])
+                (.lit (.bool true))]) [.return_ 0x0800 (.lit (.enum n%"numbers"))] [],
+        .forEach 0x09 n%"type"
           (.list
             [
               .lit (.string u%"<paint>"),
@@ -238,7 +229,7 @@ def «TheKindOfAnAttribute» : Alg :=
               .lit (.string u%"<angle>"),
               .lit (.string u%"<percentage>")])
           [
-            .if_ 0x0601
+            .if_ 0x0901
               (.and
                 [
                   .is (.call n%"DoesAGrammarHaveAType" [.var n%"grammar", .var n%"type"])
@@ -247,8 +238,8 @@ def «TheKindOfAnAttribute» : Alg :=
                     (.prim .tableValue
                       [.lit (.enum n%"AnimationAttributesAndProperties/table-1:1:2"), .var n%"type"])
                     (.lit (.string u%"yes"))])
-              [.return_ 0x060100 (.call n%"TheKindOfADataType" [.var n%"type"])] []],
-        .return_ 0x07 (.lit (.enum n%"other"))] }
+              [.return_ 0x090100 (.call n%"TheKindOfADataType" [.var n%"type"])] []],
+        .return_ 0x0A (.lit (.enum n%"other"))] }
 
 set_option exponentiation.threshold 16777216 in
 def «TheGrammarOfAProperty» : Alg :=
@@ -269,20 +260,27 @@ def «TheGrammarOfAProperty» : Alg :=
               (.lit
                 (.string u%"<absolute-size> | <relative-size> | <length-percentage [0,∞]> | math"))]
           [],
-        .if_ 0x04
+        .if_ 0x04 (.isOneOf (.var n%"name") [.lit (.string u%"width"), .lit (.string u%"height")])
+          [
+            .return_ 0x0400
+              (.lit
+                (.string
+                  u%"auto | <length-percentage> | stretch | min-content | max-content | fit-content"))]
+          [],
+        .if_ 0x05
           (.isOneOf (.var n%"name")
             [.lit (.string u%"letter-spacing"), .lit (.string u%"word-spacing")])
-          [.return_ 0x0400 (.lit (.string u%"normal | <length-percentage>"))] [],
-        .if_ 0x05 (.is (.var n%"name") (.lit (.string u%"baseline-shift")))
+          [.return_ 0x0500 (.lit (.string u%"normal | <length-percentage>"))] [],
+        .if_ 0x06 (.is (.var n%"name") (.lit (.string u%"baseline-shift")))
           [
-            .return_ 0x0500
+            .return_ 0x0600
               (.lit (.string u%"<length-percentage> | sub | super | top | center | bottom"))] [],
-        .if_ 0x06 (.is (.var n%"name") (.lit (.string u%"font-size-adjust")))
-          [.return_ 0x0600 (.lit (.string u%"none | <number [0,∞]>"))] [],
-        .let_ 0x07 n%"value" (.call n%"TheValueOfAFilterProperty" [.var n%"name"]),
-        .if_ 0x08 (.not (.is (.var n%"value") (.lit (.enum n%"none"))))
-          [.return_ 0x0800 (.var n%"value")] [],
-        .return_ 0x09 (.call n%"TheGrammarOfTheAttributeDefinitionTable" [.var n%"name"])] }
+        .if_ 0x07 (.is (.var n%"name") (.lit (.string u%"font-size-adjust")))
+          [.return_ 0x0700 (.lit (.string u%"none | <number [0,∞]>"))] [],
+        .let_ 0x08 n%"value" (.call n%"TheValueOfAFilterProperty" [.var n%"name"]),
+        .if_ 0x09 (.not (.is (.var n%"value") (.lit (.enum n%"none"))))
+          [.return_ 0x0900 (.var n%"value")] [],
+        .return_ 0x0A (.call n%"TheGrammarOfTheAttributeDefinitionTable" [.var n%"name"])] }
 
 def «DoesAGrammarHaveAType» : Alg :=
   { id := n%"DoesAGrammarHaveAType",
@@ -338,28 +336,91 @@ def «ParseAnAnimatedValue» : Alg :=
           [
             .return_ 0x0500
               (.call n%"ParseAPropertyValue" [.lit (.string u%"transform"), .var n%"text"])] [],
-        .if_ 0x06 (.is (.var n%"kind") (.lit (.enum n%"other"))) [.return_ 0x0600 (.var n%"text")]
-          [],
-        .if_ 0x07
+        .let_ 0x06 n%"isProperty" (.call n%"IsAnimatedAsAProperty" [.var n%"target", .var n%"name"]),
+        .if_ 0x07 (.is (.var n%"kind") (.lit (.enum n%"other")))
+          [
+            .if_ 0x0701
+              (.and
+                [
+                  .is
+                    (.call n%"ParseAnAttributeValue" [.var n%"target", .var n%"name", .var n%"text"])
+                    (.lit (.enum n%"failure")),
+                  .or
+                    [
+                      .is (.var n%"isProperty") (.lit (.bool false)),
+                      .is (.call n%"IsAWordOfAllProperties" [.var n%"text"]) (.lit (.bool false))]])
+              [.return_ 0x070100 (.lit (.enum n%"failure"))] [],
+            .return_ 0x0702 (.var n%"text")] [],
+        .if_ 0x08
           (.and
             [
               .is (.var n%"text") (.lit (.string u%"inherit")),
-              .is (.call n%"IsAPresentationAttribute" [.var n%"name"]) (.lit (.bool true))])
+              .is (.var n%"isProperty") (.lit (.bool true))])
           [
-            .return_ 0x0700
+            .return_ 0x0800
               (.call n%"TheNumbersOfAValue"
                 [
                   .var n%"target",
                   .var n%"name",
                   .var n%"kind",
                   .call n%"TheInheritedValueOf" [.var n%"target", .var n%"name"]])] [],
-        .let_ 0x08 n%"value"
+        .note 0x09,
+        .if_ 0x0A
+          (.and
+            [
+              .is (.var n%"kind") (.lit (.enum n%"path")),
+              .is (.var n%"text") (.lit (.string u%"none"))])
+          [.return_ 0x0A00 (.lit (.enum n%"failure"))] [],
+        .if_ 0x0B (.is (.var n%"kind") (.lit (.enum n%"path")))
+          [
+            .return_ 0x0B00
+              (.call n%"TheNumbersOfAValue"
+                [.var n%"target", .var n%"name", .var n%"kind", .var n%"text"])] [],
+        .let_ 0x0C n%"value"
           (.call n%"ParseAnAttributeValue" [.var n%"target", .var n%"name", .var n%"text"]),
-        .if_ 0x09 (.is (.var n%"value") (.lit (.enum n%"failure")))
-          [.return_ 0x0900 (.lit (.enum n%"failure"))] [],
-        .return_ 0x0A
+        .if_ 0x0D (.is (.var n%"value") (.lit (.enum n%"failure")))
+          [.return_ 0x0D00 (.lit (.enum n%"failure"))] [],
+        .if_ 0x0E
+          (.and
+            [
+              .is (.var n%"kind") (.lit (.enum n%"dashes")),
+              .is (.call n%"IsAnInvalidDashPattern" [.var n%"value"]) (.lit (.bool true))])
+          [.return_ 0x0E00 (.lit (.enum n%"failure"))] [],
+        .return_ 0x0F
           (.call n%"TheNumbersOfAValue"
             [.var n%"target", .var n%"name", .var n%"kind", .var n%"value"])] }
+
+def «IsAWordOfAllProperties» : Alg :=
+  { id := n%"IsAWordOfAllProperties",
+    clause := n%"ValueAttributes",
+    params := [{ name := n%"text" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01
+          (.isOneOf (.call n%"AsciiLowercase" [.var n%"text"])
+            [
+              .lit (.string u%"inherit"),
+              .lit (.string u%"initial"),
+              .lit (.string u%"unset"),
+              .lit (.string u%"revert"),
+              .lit (.string u%"revert-layer")]) [.return_ 0x0100 (.lit (.bool true))] [],
+        .return_ 0x02 (.lit (.bool false))] }
+
+def «IsAnimatedAsAProperty» : Alg :=
+  { id := n%"IsAnimatedAsAProperty",
+    clause := n%"AnimationAttributesAndProperties",
+    params := [{ name := n%"element" }, { name := n%"name" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01 (.is (.call n%"IsATransformAttribute" [.var n%"name"]) (.lit (.bool true)))
+          [.return_ 0x0100 (.lit (.bool true))] [],
+        .return_ 0x02
+          (.call n%"IsAPresentationAttributeOf"
+            [
+              .record n%"Record" [n%"namespace", n%"local name"] [.lit .null, .var n%"name"],
+              .var n%"element"])] }
 
 def «TheNumbersOfAValue» : Alg :=
   { id := n%"TheNumbersOfAValue",
@@ -379,24 +440,65 @@ def «TheNumbersOfAValue» : Alg :=
                     [
                       .call n%"TheComputedColorOf" [.var n%"value", .var n%"element"],
                       .var n%"element"]])] [],
-        .if_ 0x02 (.isA (.var n%"value") (.kind .list))
+        .if_ 0x02 (.is (.var n%"kind") (.lit (.enum n%"path")))
           [
-            .return_ 0x0200
+            .if_ 0x0201 (.isA (.var n%"value") (.kind .list)) [.return_ 0x020100 (.var n%"value")]
+              [],
+            .if_ 0x0202
+              (.or
+                [
+                  .is (.var n%"value") (.lit (.enum n%"none")),
+                  .is (.var n%"value") (.lit (.string u%"none"))]) [.return_ 0x020200 (.list [])] [],
+            .return_ 0x0203
+              (.call n%"TheAbsoluteCommandsOf" [.call n%"TheCommandsOf" [.var n%"value"]])] [],
+        .if_ 0x03
+          (.and
+            [
+              .is (.var n%"kind") (.lit (.enum n%"dashes")),
+              .or
+                [
+                  .not (.isA (.var n%"value") (.kind .list)),
+                  .is (.call n%"ItemAt" [.var n%"value", .lit (.math 0 1)])
+                    (.lit (.string u%"none"))]]) [.return_ 0x0300 (.lit (.enum n%"none"))] [],
+        .if_ 0x04 (.is (.var n%"name") (.lit (.string u%"points")))
+          [
+            .let_ 0x0401 n%"coordinates" (.list []),
+            .forEach 0x0402 n%"point" (.var n%"value")
+              [
+                .set 0x040200 (.var n%"coordinates")
+                  (.prim .listConcat [.var n%"coordinates", .var n%"point"])],
+            .return_ 0x0403 (.var n%"coordinates")] [],
+        .if_ 0x05
+          (.and
+            [
+              .is (.call n%"TakesASecondNumber" [.record n%"Record" [n%"name"] [.var n%"name"]])
+                (.lit (.bool true)),
+              .isA (.var n%"value") (.kind .list),
+              .compare .eq (.call n%"SizeOf" [.var n%"value"]) (.lit (.math 1 1))])
+          [
+            .return_ 0x0500
+              (.list
+                [
+                  .call n%"ItemAt" [.var n%"value", .lit (.math 0 1)],
+                  .call n%"ItemAt" [.var n%"value", .lit (.math 0 1)]])] [],
+        .if_ 0x06 (.isA (.var n%"value") (.kind .list))
+          [
+            .return_ 0x0600
               (.call n%"MappedWith"
                 [
                   .var n%"value",
                   .closure false [{ name := n%"one" }] [n%"element", n%"name"]
                     [
-                      .return_ 0x020000
+                      .return_ 0x060000
                         (.call n%"ANumberOfAValue" [.var n%"element", .var n%"name", .var n%"one"])]])]
           [],
-        .if_ 0x03
+        .if_ 0x07
           (.and
             [
               .not (.isA (.var n%"value") (.kind .record)),
               .not (.isA (.var n%"value") (.kind .mathematicalValue))])
-          [.return_ 0x0300 (.var n%"value")] [],
-        .return_ 0x04
+          [.return_ 0x0700 (.var n%"value")] [],
+        .return_ 0x08
           (.list [.call n%"ANumberOfAValue" [.var n%"element", .var n%"name", .var n%"value"]])] }
 
 def «ANumberOfAValue» : Alg :=
@@ -409,16 +511,133 @@ def «ANumberOfAValue» : Alg :=
         .if_ 0x01 (.isA (.var n%"value") (.kind .mathematicalValue))
           [.return_ 0x0100 (.var n%"value")] [],
         .if_ 0x02 (.is (.call n%"IsACSSNumber" [.var n%"value"]) (.lit (.bool true)))
-          [.return_ 0x0200 (.var n%"value")] [],
-        .if_ 0x03 (.is (.call n%"IsACSSAngle" [.var n%"value"]) (.lit (.bool true)))
-          [.return_ 0x0300 (.call n%"ConvertedToDegrees" [.var n%"value"])] [],
-        .return_ 0x04
+          [.return_ 0x0200 (.prim .toMath [.var n%"value"])] [],
+        .if_ 0x03
+          (.and
+            [
+              .is (.call n%"IsAPercentage" [.var n%"value"]) (.lit (.bool true)),
+              .or
+                [
+                  .is (.var n%"name") (.lit (.string u%"offset")),
+                  .is (.call n%"IsAnOpacity" [.var n%"name"]) (.lit (.bool true))]])
+          [.return_ 0x0300 (.call n%"AsANumber" [.var n%"value"])] [],
+        .let_ 0x04 n%"one"
+          (.call n%"TheSizeOfItsUnit" [.var n%"element", .var n%"name", .var n%"value"]),
+        .return_ 0x05
+          (.record n%"measured number" [n%"number", n%"value", n%"one"]
+            [
+              .prim .mul [.call n%"TheNumericFactorOf" [.var n%"value"], .var n%"one"],
+              .var n%"value",
+              .var n%"one"])] }
+
+def «TheSizeOfItsUnit» : Alg :=
+  { id := n%"TheSizeOfItsUnit",
+    clause := n%"ValueAttributes",
+    params := [{ name := n%"element" }, { name := n%"name" }, { name := n%"value" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01 (.is (.call n%"IsACSSAngle" [.var n%"value"]) (.lit (.bool true)))
+          [
+            .return_ 0x0100
+              (.call n%"ConvertedToDegrees"
+                [.call n%"ACSSAngle" [.lit (.math 1 1), .field (.var n%"value") n%"unit"]])] [],
+        .return_ 0x02
           (.call n%"InUserUnits"
             [
-              .var n%"value",
+              .call n%"WithTheNumericFactor" [.var n%"value", .lit (.math 1 1)],
               .var n%"element",
               .call n%"TheDirectionalityOfAnAttribute"
                 [.record n%"Record" [n%"name"] [.var n%"name"]]])] }
+
+def «TheNumberOfAPart» : Alg :=
+  { id := n%"TheNumberOfAPart",
+    clause := n%"ValueAttributes",
+    params := [{ name := n%"part" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01 (.isA (.var n%"part") (.kind .mathematicalValue))
+          [.return_ 0x0100 (.var n%"part")] [],
+        .return_ 0x02 (.field (.var n%"part") n%"number")] }
+
+def «WithTheNumber» : Alg :=
+  { id := n%"WithTheNumber",
+    clause := n%"ValueAttributes",
+    params := [{ name := n%"part" }, { name := n%"number" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01 (.isA (.var n%"part") (.kind .mathematicalValue))
+          [.return_ 0x0100 (.var n%"number")] [],
+        .return_ 0x02
+          (.record n%"measured number" [n%"number", n%"value", n%"one"]
+            [.var n%"number", .field (.var n%"part") n%"value", .field (.var n%"part") n%"one"])] }
+
+def «InterpolatedPart» : Alg :=
+  { id := n%"InterpolatedPart",
+    clause := n%"ValueAttributes",
+    params := [{ name := n%"a" }, { name := n%"b" }, { name := n%"part" }],
+    quantities := true,
+    body := .steps
+      [
+        .let_ 0x01 n%"number"
+          (.prim .add
+            [
+              .call n%"TheNumberOfAPart" [.var n%"a"],
+              .prim .mul
+                [
+                  .prim .sub
+                    [
+                      .call n%"TheNumberOfAPart" [.var n%"b"],
+                      .call n%"TheNumberOfAPart" [.var n%"a"]],
+                  .var n%"part"]]),
+        .if_ 0x02 (.compare .gt (.var n%"part") (.prim .div [.lit (.math 1 1), .lit (.math 2 1)]))
+          [.return_ 0x0200 (.call n%"WithTheNumber" [.var n%"b", .var n%"number"])] [],
+        .return_ 0x03 (.call n%"WithTheNumber" [.var n%"a", .var n%"number"])] }
+
+def «InItsUnit» : Alg :=
+  { id := n%"InItsUnit",
+    clause := n%"ValueAttributes",
+    params := [{ name := n%"part" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01 (.isA (.var n%"part") (.kind .mathematicalValue))
+          [.return_ 0x0100 (.var n%"part")] [],
+        .if_ 0x02 (.compare .eq (.field (.var n%"part") n%"one") (.lit (.math 0 1)))
+          [
+            .return_ 0x0200
+              (.call n%"WithTheNumericFactor" [.field (.var n%"part") n%"value", .lit (.math 0 1)])]
+          [],
+        .if_ 0x03
+          (.is (.call n%"IsACSSAngle" [.field (.var n%"part") n%"value"]) (.lit (.bool true)))
+          [
+            .return_ 0x0300
+              (.call n%"ACSSAngle"
+                [
+                  .prim .div [.field (.var n%"part") n%"number", .field (.var n%"part") n%"one"],
+                  .field (.field (.var n%"part") n%"value") n%"unit"])] [],
+        .return_ 0x04
+          (.call n%"WithTheNumericFactor"
+            [
+              .field (.var n%"part") n%"value",
+              .prim .div [.field (.var n%"part") n%"number", .field (.var n%"part") n%"one"]])] }
+
+def «AsAComputedLength» : Alg :=
+  { id := n%"AsAComputedLength",
+    clause := n%"ValueAttributes",
+    params := [{ name := n%"part" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01
+          (.and
+            [
+              .not (.isA (.var n%"part") (.kind .mathematicalValue)),
+              .is (.call n%"IsAPercentage" [.field (.var n%"part") n%"value"]) (.lit (.bool true))])
+          [.return_ 0x0100 (.call n%"InItsUnit" [.var n%"part"])] [],
+        .return_ 0x02 (.call n%"TheUserUnits" [.call n%"TheNumberOfAPart" [.var n%"part"]])] }
 
 def «TheValueWithNumbers» : Alg :=
   { id := n%"TheValueWithNumbers",
@@ -445,10 +664,67 @@ def «TheValueWithNumbers» : Alg :=
         .if_ 0x03 (.is (.var n%"kind") (.lit (.enum n%"length")))
           [
             .return_ 0x0300
-              (.call n%"TheUserUnits" [.call n%"ItemAt" [.var n%"numbers", .lit (.math 0 1)]])] [],
+              (.call n%"AsAComputedLength" [.call n%"ItemAt" [.var n%"numbers", .lit (.math 0 1)]])]
+          [],
         .if_ 0x04 (.is (.var n%"kind") (.lit (.enum n%"number")))
-          [.return_ 0x0400 (.call n%"ItemAt" [.var n%"numbers", .lit (.math 0 1)])] [],
-        .return_ 0x05 (.var n%"numbers")] }
+          [
+            .return_ 0x0400
+              (.call n%"TheNumberOfAPart" [.call n%"ItemAt" [.var n%"numbers", .lit (.math 0 1)]])]
+          [],
+        .if_ 0x05 (.is (.var n%"kind") (.lit (.enum n%"dashes")))
+          [
+            .return_ 0x0500
+              (.call n%"MappedWith"
+                [
+                  .var n%"numbers",
+                  .closure false [{ name := n%"one" }] []
+                    [.return_ 0x050000 (.call n%"AsAComputedLength" [.var n%"one"])]])] [],
+        .return_ 0x06 (.var n%"numbers")] }
+
+def «TheAttributeValueWithNumbers» : Alg :=
+  { id := n%"TheAttributeValueWithNumbers",
+    clause := n%"AnimationAttributesAndProperties",
+    params := [{ name := n%"element" }, { name := n%"name" }, { name := n%"kind" }, { name := n%"numbers" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01
+          (.or
+            [
+              .not (.isA (.var n%"numbers") (.kind .list)),
+              .is (.var n%"kind") (.lit (.enum n%"path"))]) [.return_ 0x0100 (.var n%"numbers")] [],
+        .if_ 0x02 (.is (.var n%"kind") (.lit (.enum n%"color")))
+          [.return_ 0x0200 (.call n%"TheValueWithNumbers" [.var n%"kind", .var n%"numbers"])] [],
+        .let_ 0x03 n%"values"
+          (.call n%"MappedWith"
+            [
+              .var n%"numbers",
+              .closure false [{ name := n%"one" }] []
+                [.return_ 0x0300 (.call n%"InItsUnit" [.var n%"one"])]]),
+        .if_ 0x04
+          (.or
+            [
+              .is (.var n%"name") (.lit (.string u%"order")),
+              .is (.call n%"TheGrammarOfAnAttribute" [.var n%"element", .var n%"name"])
+                (.lit (.string u%"<integer>"))])
+          [
+            .set 0x0400 (.var n%"values")
+              (.call n%"MappedWith"
+                [
+                  .var n%"values",
+                  .closure false [{ name := n%"one" }] []
+                    [
+                      .return_ 0x040000
+                        (.prim .floor
+                          [
+                            .prim .add
+                              [.var n%"one", .prim .div [.lit (.math 1 1), .lit (.math 2 1)]]])]])]
+          [],
+        .if_ 0x05 (.is (.var n%"name") (.lit (.string u%"points")))
+          [.return_ 0x0500 (.call n%"InPairs" [.var n%"values"])] [],
+        .if_ 0x06 (.isOneOf (.var n%"kind") [.lit (.enum n%"length"), .lit (.enum n%"number")])
+          [.return_ 0x0600 (.call n%"ItemAt" [.var n%"values", .lit (.math 0 1)])] [],
+        .return_ 0x07 (.var n%"values")] }
 
 def «TheAnimatedValueOf» : Alg :=
   { id := n%"TheAnimatedValueOf",
@@ -468,7 +744,7 @@ def «TheAnimatedValueOf» : Alg :=
           [.return_ 0x0300 (.var n%"value")] [],
         .let_ 0x04 n%"animated"
           (.call n%"TheValueWithNumbers"
-            [.call n%"TheKindOfAnAttribute" [.var n%"name"], .var n%"value"]),
+            [.call n%"TheKindOfAnAttribute" [.var n%"element", .var n%"name"], .var n%"value"]),
         .if_ 0x05
           (.and
             [
@@ -515,24 +791,196 @@ def «TheBaseValueForAnAnimation» : Alg :=
                   .lit (.math 0 1)])] [],
         .if_ 0x02 (.is (.call n%"IsATransformAttribute" [.var n%"name"]) (.lit (.bool true)))
           [.return_ 0x0200 (.call n%"TheFunctionsOfATransformAttribute" [.var n%"element"])] [],
-        .let_ 0x03 n%"kind" (.call n%"TheKindOfAnAttribute" [.var n%"name"]),
-        .if_ 0x04 (.is (.call n%"IsAPresentationAttribute" [.var n%"name"]) (.lit (.bool true)))
-          [
-            .let_ 0x0400 n%"value"
-              (.call n%"TheValueWithoutAnimations" [.var n%"element", .var n%"name"])]
-          [
-            .let_ 0x0400 n%"value"
-              (.call n%"TheValueOfAnAttribute" [.var n%"element", .var n%"name"])],
+        .let_ 0x03 n%"kind" (.call n%"TheKindOfAnAttribute" [.var n%"element", .var n%"name"]),
+        .let_ 0x04 n%"value" (.call n%"TheValueWithoutAnimations" [.var n%"element", .var n%"name"]),
         .if_ 0x05 (.is (.var n%"kind") (.lit (.enum n%"other"))) [.return_ 0x0500 (.var n%"value")]
           [],
         .return_ 0x06
           (.call n%"TheNumbersOfAValue"
             [.var n%"element", .var n%"name", .var n%"kind", .var n%"value"])] }
 
+def «IsAnimatedNow» : Alg :=
+  { id := n%"IsAnimatedNow",
+    clause := n%"Inheritance",
+    params := [{ name := n%"element" }, { name := n%"name" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01
+          (.or
+            [
+              .is (.call n%"IsAnSVGElement" [.var n%"element"]) (.lit (.bool false)),
+              .is (.call n%"IsAnAnimationElement" [.var n%"element"]) (.lit (.bool true))])
+          [.return_ 0x0100 (.lit (.bool false))] [],
+        .forEach 0x02 n%"timeline"
+          (.field (.field (.var n%"element") n%"node document") n%"animation timelines")
+          [.perform 0x0200 (.call n%"SampleTheTimeline" [.var n%"timeline"])],
+        .forEach 0x03 n%"timing" (.call n%"TheSandwichFor" [.var n%"element", .var n%"name"])
+          [
+            .if_ 0x0301
+              (.not
+                (.is (.call n%"TheAnimationFunctionOf" [.field (.var n%"timing") n%"element"])
+                  (.lit (.enum n%"no effect")))) [.return_ 0x030100 (.lit (.bool true))] []],
+        .return_ 0x04 (.lit (.bool false))] }
+
+def «TheAnimatedTextOf» : Alg :=
+  { id := n%"TheAnimatedTextOf",
+    clause := n%"Inheritance",
+    params := [{ name := n%"element" }, { name := n%"name" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01
+          (.is (.call n%"IsAnimatedNow" [.var n%"element", .var n%"name"]) (.lit (.bool false)))
+          [.return_ 0x0100 (.lit (.enum n%"none"))] [],
+        .if_ 0x02
+          (.not
+            (.is (.call n%"TheKindOfAnAttribute" [.var n%"element", .var n%"name"])
+              (.lit (.enum n%"other")))) [.return_ 0x0200 (.lit (.enum n%"none"))] [],
+        .return_ 0x03
+          (.call n%"ThePresentationValue" [.var n%"element", .var n%"name", .lit (.enum n%"none")])] }
+
+def «TheAnimatedValueOver» : Alg :=
+  { id := n%"TheAnimatedValueOver",
+    clause := n%"Inheritance",
+    params := [{ name := n%"element" }, { name := n%"name" }, { name := n%"base" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01
+          (.is (.call n%"IsAnimatedNow" [.var n%"element", .var n%"name"]) (.lit (.bool false)))
+          [.return_ 0x0100 (.var n%"base")] [],
+        .return_ 0x02
+          (.call n%"TheValueByAnimationsOf" [.var n%"element", .var n%"name", .var n%"base"])] }
+
+def «TheValueByAnimationsOf» : Alg :=
+  { id := n%"TheValueByAnimationsOf",
+    clause := n%"Inheritance",
+    params := [{ name := n%"element" }, { name := n%"name" }, { name := n%"base" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01 (.is (.call n%"IsATransformAttribute" [.var n%"name"]) (.lit (.bool true)))
+          [
+            .return_ 0x0100
+              (.call n%"WithoutWords"
+                [.call n%"ThePresentationValue" [.var n%"element", .var n%"name", .var n%"base"]])]
+          [],
+        .let_ 0x02 n%"kind" (.call n%"TheKindOfAnAttribute" [.var n%"element", .var n%"name"]),
+        .if_ 0x03 (.is (.var n%"kind") (.lit (.enum n%"other")))
+          [
+            .return_ 0x0300
+              (.call n%"ParseAnAttributeValue"
+                [
+                  .var n%"element",
+                  .var n%"name",
+                  .call n%"ThePresentationValue"
+                    [.var n%"element", .var n%"name", .lit (.enum n%"none")]])] [],
+        .return_ 0x04
+          (.call n%"TheAttributeValueWithNumbers"
+            [
+              .var n%"element",
+              .var n%"name",
+              .var n%"kind",
+              .call n%"ThePresentationValue"
+                [
+                  .var n%"element",
+                  .var n%"name",
+                  .call n%"TheNumbersOfAValue"
+                    [.var n%"element", .var n%"name", .var n%"kind", .var n%"base"]]])] }
+
+def «WithoutWords» : Alg :=
+  { id := n%"WithoutWords",
+    clause := n%"Inheritance",
+    params := [{ name := n%"value" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01 (.isA (.var n%"value") .string)
+          [
+            .return_ 0x0100
+              (.call n%"ParseAPropertyValue" [.lit (.string u%"transform"), .var n%"value"])] [],
+        .return_ 0x02 (.var n%"value")] }
+
+def «ShowTheAnimationsOf» : Alg :=
+  { id := n%"ShowTheAnimationsOf",
+    clause := n%"Inheritance",
+    params := [{ name := n%"timeline" }],
+    quantities := true,
+    body := .steps
+      [
+        .forEach 0x01 n%"timing" (.field (.var n%"timeline") n%"timings")
+          [
+            .let_ 0x0101 n%"target"
+              (.call n%"TheTargetElementOf" [.field (.var n%"timing") n%"element"]),
+            .if_ 0x0102
+              (.and
+                [
+                  .not (.is (.var n%"target") (.lit .null)),
+                  .is (.call n%"IsAnSVGElement" [.var n%"target"]) (.lit (.bool true))])
+              [
+                .perform 0x010200
+                  (.call n%"ShowAnAnimatedAttribute"
+                    [
+                      .var n%"target",
+                      .call n%"TheAttributeNameOf" [.field (.var n%"timing") n%"element"]])] []],
+        .return_ 0x02 (.lit (.enum n%"unused"))] }
+
+def «ShowEveryAnimatedAttributeAgain» : Alg :=
+  { id := n%"ShowEveryAnimatedAttributeAgain",
+    clause := n%"Inheritance",
+    params := [{ name := n%"timeline" }],
+    quantities := true,
+    body := .steps
+      [
+        .perform 0x01 (.call n%"SampleTheTimeline" [.var n%"timeline"]),
+        .forEach 0x02 n%"one"
+          (.call n%"ShadowIncludingInclusiveDescendants" [.field (.var n%"timeline") n%"root"])
+          [
+            .if_ 0x0201 (.is (.call n%"IsAnSVGElement" [.var n%"one"]) (.lit (.bool true)))
+              [
+                .forEach 0x020101 n%"name"
+                  (.call n%"MapKeys" [.field (.var n%"one") n%"kept objects"])
+                  [
+                    .perform 0x02010100
+                      (.call n%"ShowAnAnimatedAttribute" [.var n%"one", .var n%"name"])],
+                .if_ 0x020102
+                  (.is (.call n%"IsAnSVGElementNamed" [.var n%"one", .lit (.string u%"use")])
+                    (.lit (.bool true)))
+                  [
+                    .perform 0x02010200
+                      (.call n%"ShowAnAnimatedAttribute" [.var n%"one", .lit (.string u%"href")])]
+                  []] []],
+        .return_ 0x03 (.lit (.enum n%"unused"))] }
+
+def «ShowAnAnimatedAttribute» : Alg :=
+  { id := n%"ShowAnAnimatedAttribute",
+    clause := n%"Inheritance",
+    params := [{ name := n%"element" }, { name := n%"name" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01
+          (.and
+            [
+              .is (.var n%"name") (.lit (.string u%"href")),
+              .is (.call n%"IsAnSVGElementNamed" [.var n%"element", .lit (.string u%"use")])
+                (.lit (.bool true)),
+              .not
+                (.is (.call n%"TheReferencedElementOfAUseElement" [.var n%"element"])
+                  (.field (.var n%"element") n%"referenced element"))])
+          [.perform 0x0100 (.call n%"WhenTheReferenceOfAUseElementIsSet" [.var n%"element"])] [],
+        .perform 0x02 (.call n%"WhenAReflectedAttributeChanges" [.var n%"element", .var n%"name"]),
+        .return_ 0x03 (.lit (.enum n%"unused"))] }
+
 def «AddAnimatedValues» : Alg :=
   { id := n%"AddAnimatedValues",
     clause := n%"AnimateElement",
-    params := [{ name := n%"underlying" }, { name := n%"value" }, { name := n%"element" }],
+    params := [
+      { name := n%"underlying" },
+      { name := n%"value" },
+      { name := n%"element" },
+      { name := n%"kind" }],
     quantities := true,
     body := .steps
       [
@@ -545,7 +993,7 @@ def «AddAnimatedValues» : Alg :=
             (.call n%"IsAnSVGElementNamed" [.var n%"element", .lit (.string u%"animateTransform")])
             (.lit (.bool true)))
           [.return_ 0x0200 (.prim .listConcat [.var n%"underlying", .var n%"value"])] [],
-        .return_ 0x03 (.call n%"AddNumbers" [.var n%"underlying", .var n%"value"])] }
+        .return_ 0x03 (.call n%"AddNumbers" [.var n%"kind", .var n%"underlying", .var n%"value"])] }
 
 def «TheAnimatedDeclarationsFor» : Alg :=
   { id := n%"TheAnimatedDeclarationsFor",
@@ -571,6 +1019,8 @@ def «TheAnimatedDeclarationsFor» : Alg :=
                           [.field (.var n%"timing") n%"element", .var n%"element"])
                         (.lit (.bool true)),
                       .is (.call n%"IsAPresentationAttribute" [.var n%"name"]) (.lit (.bool true)),
+                      .is (.call n%"IsAnimatedAsAProperty" [.var n%"element", .var n%"name"])
+                        (.lit (.bool true)),
                       .is (.call n%"HasAnEffectNow" [.var n%"timing"]) (.lit (.bool true))])
                   [
                     .perform 0x02020200
@@ -600,20 +1050,13 @@ def «TheDistanceForPacing» : Alg :=
         .let_ 0x05 n%"sum" (.lit (.math 0 1)),
         .forEach 0x06 n%"i" (.call n%"TheExclusiveRange" [.lit (.math 0 1), .var n%"count"])
           [
-            .set 0x0600 (.var n%"sum")
-              (.prim .add
+            .let_ 0x0601 n%"way"
+              (.prim .sub
                 [
-                  .var n%"sum",
-                  .prim .mul
-                    [
-                      .prim .sub
-                        [
-                          .call n%"ItemAt" [.var n%"a", .var n%"i"],
-                          .call n%"ItemAt" [.var n%"b", .var n%"i"]],
-                      .prim .sub
-                        [
-                          .call n%"ItemAt" [.var n%"a", .var n%"i"],
-                          .call n%"ItemAt" [.var n%"b", .var n%"i"]]]])],
+                  .call n%"TheNumberOfAPart" [.call n%"ItemAt" [.var n%"a", .var n%"i"]],
+                  .call n%"TheNumberOfAPart" [.call n%"ItemAt" [.var n%"b", .var n%"i"]]]),
+            .set 0x0602 (.var n%"sum")
+              (.prim .add [.var n%"sum", .prim .mul [.var n%"way", .var n%"way"]])],
         .return_ 0x07 (.call n%"TheSquareRootOf" [.var n%"sum"])] }
 
 set_option exponentiation.threshold 16777216 in
@@ -1340,8 +1783,9 @@ def «insertion steps of svg-animations» : Alg :=
               .is (.field (.var n%"insertedNode") n%"timing") (.lit (.enum n%"none")),
               .is (.call n%"IsAnAnimationThatRuns" [.var n%"insertedNode"]) (.lit (.bool true))])
           [
-            .perform 0x0500
-              (.call n%"AddAnAnimationElement" [.var n%"insertedNode", .var n%"timeline"])] [],
+            .perform 0x0501
+              (.call n%"AddAnAnimationElement" [.var n%"insertedNode", .var n%"timeline"]),
+            .perform 0x0502 (.call n%"ShowEveryAnimatedAttributeAgain" [.var n%"timeline"])] [],
         .return_ 0x06 (.lit (.enum n%"unused"))] }
 
 def «removing steps of svg-animations» : Alg :=
@@ -1356,8 +1800,11 @@ def «removing steps of svg-animations» : Alg :=
         .let_ 0x02 n%"document" (.field (.var n%"removedNode") n%"node document"),
         .if_ 0x03 (.not (.is (.field (.var n%"removedNode") n%"timing") (.lit (.enum n%"none"))))
           [
-            .perform 0x0300
-              (.call n%"RemoveAnAnimationElement" [.field (.var n%"removedNode") n%"timing"])] [],
+            .let_ 0x0301 n%"timeline"
+              (.field (.field (.var n%"removedNode") n%"timing") n%"timeline"),
+            .perform 0x0302
+              (.call n%"RemoveAnAnimationElement" [.field (.var n%"removedNode") n%"timing"]),
+            .perform 0x0303 (.call n%"ShowEveryAnimatedAttributeAgain" [.var n%"timeline"])] [],
         .if_ 0x04
           (.and
             [
@@ -1478,7 +1925,12 @@ def «attribute change steps of svg-animations» : Alg :=
             .perform 0x0300
               (.call n%"ReferToTheElementsThatAreThereNow"
                 [.field (.var n%"element") n%"node document"])] [],
-        .if_ 0x04
+        .if_ 0x04 (.not (.is (.field (.var n%"element") n%"timing") (.lit (.enum n%"none"))))
+          [
+            .perform 0x0400
+              (.call n%"ShowEveryAnimatedAttributeAgain"
+                [.field (.field (.var n%"element") n%"timing") n%"timeline"])] [],
+        .if_ 0x05
           (.and
             [
               .is (.var n%"namespace") (.lit .null),
@@ -1486,16 +1938,16 @@ def «attribute change steps of svg-animations» : Alg :=
                 [.lit (.string u%"requiredExtensions"), .lit (.string u%"systemLanguage")],
               .is (.call n%"IsConnected" [.var n%"element"]) (.lit (.bool true))])
           [
-            .let_ 0x0401 n%"parent" (.call n%"TheParentInTheRenderedTreeOf" [.var n%"element"]),
-            .if_ 0x0402
+            .let_ 0x0501 n%"parent" (.call n%"TheParentInTheRenderedTreeOf" [.var n%"element"]),
+            .if_ 0x0502
               (.and
                 [
                   .not (.is (.var n%"parent") (.lit .null)),
                   .is (.call n%"IsAnSVGElementNamed" [.var n%"parent", .lit (.string u%"switch")])
                     (.lit (.bool true))])
-              [.perform 0x040200 (.call n%"PlayTheAnimationsThatCan" [.var n%"parent"])]
-              [.perform 0x040200 (.call n%"PlayTheAnimationsThatCan" [.var n%"element"])]] [],
-        .return_ 0x05 (.lit (.enum n%"unused"))] }
+              [.perform 0x050200 (.call n%"PlayTheAnimationsThatCan" [.var n%"parent"])]
+              [.perform 0x050200 (.call n%"PlayTheAnimationsThatCan" [.var n%"element"])]] [],
+        .return_ 0x06 (.lit (.enum n%"unused"))] }
 
 def «ReferToTheElementsThatAreThereNow» : Alg :=
   { id := n%"ReferToTheElementsThatAreThereNow",
@@ -1933,7 +2385,8 @@ def «TheModeForPacedAnimation» : Alg :=
         .if_ 0x01
           (.and
             [
-              .is (.var n%"kind") (.lit (.enum n%"numbers")),
+              .isOneOf (.var n%"kind")
+                [.lit (.enum n%"numbers"), .lit (.enum n%"path"), .lit (.enum n%"dashes")],
               .is (.call n%"IsAnSVGElementNamed" [.var n%"element", .lit (.string u%"animate")])
                 (.lit (.bool true))]) [.return_ 0x0100 (.lit (.string u%"linear"))] [],
         .return_ 0x02 (.lit (.string u%"paced"))] }

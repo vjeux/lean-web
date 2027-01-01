@@ -14,16 +14,7 @@ def «SynchronizeAListInterfaceObject» : Alg :=
     quantities := true,
     body := .steps
       [
-        .if_ 0x01
-          (.is (.call n%"IsPresentAndCanBeParsed" [.field (.var n%"list") n%"reflected attribute"])
-            (.lit (.bool true)))
-          [
-            .let_ 0x0100 n%"value"
-              (.call n%"TheBaseValueOf" [.field (.var n%"list") n%"reflected attribute"])]
-          [
-            .let_ 0x0100 n%"value"
-              (.call n%"TheInitialValueOrAnEmptyListOf"
-                [.field (.var n%"list") n%"reflected attribute"])],
+        .let_ 0x01 n%"value" (.call n%"TheValuesOfThePart" [.var n%"list"]),
         .let_ 0x02 n%"length" (.call n%"SizeOf" [.field (.var n%"list") n%"list"]),
         .if_ 0x03 (.is (.var n%"value") (.lit (.enum n%"none")))
           [.let_ 0x0300 n%"newLength" (.lit (.math 0 1))]

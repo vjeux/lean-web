@@ -278,8 +278,8 @@ helper SVGFragmentIdentifiersDefinitions: the transform that a box and a ratio g
 helper PatternNotes: the transform that the box of a pattern or its template gives the content of a tile
 
   operation TheTransformOfATemplatesViewBox(pattern, tile)
-    let numbers = ParseAnAttributeValue(pattern, "viewBox", TheTemplateValueOf(pattern, "viewBox"))
-    let ratio = ParseAnAttributeValue(pattern, "preserveAspectRatio", TheTemplateValueOf(pattern, "preserveAspectRatio"))
+    let numbers = TheParsedTemplateValueOf(pattern, "viewBox")
+    let ratio = TheParsedTemplateValueOf(pattern, "preserveAspectRatio")
     let place = FittedRectangle(numbers[2] / numbers[3], Rectangle(0, 0, tile.[[width]], tile.[[height]]), ratio.[[align]], ratio.[[meetOrSlice]])
     let scaleX = place.[[width]] / numbers[2]
     let scaleY = place.[[height]] / numbers[3]
@@ -400,9 +400,8 @@ helper SizingSVGInCSS: “the viewBox on the svg element is correctly specified�
 helper SymbolAttributes: in the coordinate system of the contents, after application of the viewBox and preserveAspectRatio attributes
 
   operation InTheCoordinateSystemOfTheContents(element, name, value)
-    let parsed = ParseAnAttributeValue(element, name, value.[[value]])
-    if parsed is ~failure~ then return ~not specified~
-    return ResolvedToUserUnits(parsed, element, name)
+    if value is ~failure~ then return ~not specified~
+    return ResolvedToUserUnits(value, element, name)
 
 helper presentation-attribute-css-value: replace all instances of <length> with [<length> | <number>]
 
@@ -422,6 +421,7 @@ helper presentation-attribute-css-value: the attribute's ‘Value’ in the attr
 
   operation TheGrammarOfTheAttributeDefinitionTable(name)
     if name is "transform" then return "<transform-list>"
+    if name is "stroke-dasharray" then return "none | [ [ <length-percentage> | <number> ]+ ]#"
     if #isInTable(~svg2-properties~, "Name", name) then return #tableValue(~svg2-properties~, "Name", name, "Value")
     return #stringConcat("<'", name, "'>")
 
@@ -469,7 +469,7 @@ helper syntax: the grammar of an attribute that is no property, with the words b
 helper syntax: a cell that says in words what a value is, or that it is said elsewhere: such a value is a text until its own steps read it
 
   operation IsAValueInProse(words)
-    if words is one of ("path data", "<anything>") then return true
+    if words is one of ("path data", "<anything>") or EndsWith(words, "<XML-Name>") is true then return true
     if StartsWith(words, "(see") is true or EndsWith(words, "]") is true or EndsWith(words, "<filter-primitive-reference>") is true or StartsWith(words, "any value") is true then return true
     return false
 
@@ -513,10 +513,7 @@ helper __svg__SVGAnimatedInteger__baseVal: “the first number”, which is 0 wh
   operation TheFirstNumberOf(values)
     if #isEmpty(values) then return 0 else return values[0]
 
-helper PresentationAttributes: every property that the table names
+helper PresentationAttributes: whether a name is one of those that a cell of the table has, with commas between them
 
-  operation ThePropertiesWithPresentationAttributes()
-    let names = « »
-    for each row in #tableRows(~PresentationAttributes/table-1~)
-      for each name in SplitOnCommas(row.[[Properties with a presentation attribute]]) do #append(StripLeadingAndTrailingASCIIWhitespace(name), names)
-    return names
+  operation IsInTheCellOfNames(name, names)
+    return ContainsTheString(#stringConcat(", ", names, ", "), #stringConcat(", ", name, ", "))

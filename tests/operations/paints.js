@@ -47,3 +47,9 @@ test("markers for the fill's color", marked(`markerWidth="1" markerHeight="1"`, 
 test("markers that show what is outside", marked(`overflow="visible" markerWidth="1" markerHeight="1"`));
 test("a marker on a polygon", marked(`markerWidth="1" markerHeight="1"`, `<polygon points="1,1 4,1 4,4" fill="none" stroke="blue" style="marker: url(#m)"/>`));
 test("a marker below the stroke", marked(`markerWidth="2" markerHeight="2"`, `<path d="M1 1H4V4" fill="none" stroke="blue" marker-start="url(#m)" paint-order="markers"/>`));
+
+// What counts as the content of a paint server that has another one as its template.
+for (const [name, child] of [["nothing", ""], ["text", "a"], ["a title", "<title>a</title>"], ["a set", `<set attributeName="class" to="a"/>`], ["an animate", `<animate attributeName="x1" to="1" dur="9s"/>`], ["a script", "<script/>"], ["a style", "<style/>"], ["a rect", `<rect width="1" height="1" fill="lime"/>`], ["a stop", `<stop stop-color="lime"/>`], ["a g", "<g/>"], ["an unknown element", "<foo/>"], ["an element of HTML", `<b xmlns="http://www.w3.org/1999/xhtml"/>`]]) {
+  test(`a gradient of another one, with ${name}`, filled(`<linearGradient id="q"><stop stop-color="blue"/></linearGradient><linearGradient id="p" href="#q">${child}</linearGradient>`, `<rect width="2" height="1" fill="url(#p)"/>`, 2, 1));
+  test(`a pattern of another one, with ${name}`, filled(`<pattern id="q"><rect width="8" height="2" fill="blue"/></pattern><pattern id="p" href="#q" width="1" height="1">${child}</pattern>`, `<rect width="2" height="1" fill="url(#p)"/>`, 2, 1));
+}

@@ -320,11 +320,14 @@ prose heading-81: Steps 2 to 5 can loop for as many intervals as are defined bef
   operation AdvanceTheTimelineTo(timeline, time)
     set timeline.[[is advancing]] = true
     let next = TheNextToChange(timeline, time)
+    let moves = true
+    if next is ~none~ and time is timeline.[[time]] then set moves = false
     while next is not ~none~
       set timeline.[[time]] = #max(timeline.[[time]], TheNextMomentOf(next))
       perform ChangeTheStateOf(next)
       set next = TheNextToChange(timeline, time)
     set timeline.[[time]] = time
+    if moves is true then perform ShowTheAnimationsOf(timeline)
     set timeline.[[is advancing]] = false
     if timeline.[[is seeking]] is false then perform QueueTheTimeEventsOf(timeline)
 

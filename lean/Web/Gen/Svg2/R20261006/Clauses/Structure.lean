@@ -401,13 +401,13 @@ def «TheReferenceCoordinateOf» : Alg :=
     quantities := true,
     body := .steps
       [
-        .let_ 0x01 n%"value" (.call n%"AttributeWith" [.var n%"element", .lit .null, .var n%"name"]),
-        .if_ 0x02 (.is (.var n%"value") (.lit .null))
+        .let_ 0x01 n%"value" (.call n%"TheSpecifiedValueOf" [.var n%"element", .var n%"name"]),
+        .if_ 0x02 (.is (.var n%"value") (.lit (.enum n%"not specified")))
           [.return_ 0x0200 (.lit (.enum n%"not specified"))] [],
         .note 0x03,
         .if_ 0x04
           (.not
-            (.is (.call n%"ThePercentageOfAReferenceKeyword" [.field (.var n%"value") n%"value"])
+            (.is (.call n%"ThePercentageOfAReferenceKeyword" [.var n%"value"])
               (.lit (.enum n%"no keyword")))) [.return_ 0x0400 (.lit (.math 0 1))] [],
         .return_ 0x05
           (.call n%"InTheCoordinateSystemOfTheContents"

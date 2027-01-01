@@ -219,10 +219,8 @@ prose TSpanAttributes: If a comma- or space-separated list of _n_ <length>s is p
 prose TSpanAttributes: If more <length>s are provided than characters, then the extra <length>s will have no effect on glyph positioning.
 
   operation TheListOfValuesOf(node, name)
-    let attribute = AttributeWith(node, null, name)
-    if attribute is null then return « »
-    let values = ParseAnAttributeValue(node, name, attribute.[[value]])
-    if values is ~failure~ then return « »
+    let values = TheSpecifiedValueOf(node, name)
+    if values is one of (~not specified~, ~failure~) then return « »
     if name is "rotate" then return values
     return MappedWith(values, steps(given value: return InUserUnits(value, node, TheDirectionalityOfAList(name))))
 
@@ -256,9 +254,8 @@ prose TSpanAttributes: This supplemental rotation has no impact on the rules by 
 prose TSpanAttributes: The author's computation of the total sum of all of the advance values that correspond to character data within this element, including the advance value on the glyph (horizontal or vertical), the effect of properties letter-spacing and word-spacing and adjustments due to attributes 'dx' and 'dy' on this 'text' or 'tspan' element or any descendants. This value is used to calibrate the user agent's own calculations with that of the author.
 
   operation TheComputedTextLengthOf(element)
-    let attribute = AttributeWith(element, null, "textLength")
-    if attribute is null then return TheUserAgentsTextLengthOf(element)
-    let value = ParseAnAttributeValue(element, "textLength", attribute.[[value]])
+    let value = TheSpecifiedValueOf(element, "textLength")
+    if value is ~not specified~ then return TheUserAgentsTextLengthOf(element)
     return InUserUnits(value, element, TheDirectionOfALine(element))
 
 prose TSpanAttributes: The purpose of this attribute is to allow the author to achieve exact alignment, in visual rendering order after any bidirectional reordering, for the first and last rendered glyphs that correspond to this element; thus, for the last rendered character (in visual rendering order after any bidirectional reordering), any supplemental inter-character spacing beyond normal glyph advances are ignored (in most cases) when the user agent determines the appropriate amount to expand/compress the text string to fit within a length of 'textLength'.
@@ -276,9 +273,8 @@ prose TSpanAttributes: A negative value is an error (see Error processing).
 
   operation HasAValidTextLength(element)
     if IsAnElement(element) is false then return false
-    let attribute = AttributeWith(element, null, "textLength")
-    if attribute is null or IsTextLengthApplied(element) is false then return false
-    let value = ParseAnAttributeValue(element, "textLength", attribute.[[value]])
+    let value = TheSpecifiedValueOf(element, "textLength")
+    if value is ~not specified~ or IsTextLengthApplied(element) is false then return false
     if value is ~failure~ or IsNegative(value) is true then return false
     return true
 
@@ -362,9 +358,9 @@ prose TextLayoutPreMultiline: Multi-line pre-formatted text may be created by us
 prose TextPathElement: If both attributes are specified on a 'textPath' element, the path that is used must follow the following order of precedence:
 
   operation ThePathOfATextPath(element)
-    let given = AttributeWith(element, null, "path")
-    if given is not null then
-      let path = ThePathOfSVGPathData(given.[[value]])
+    let given = TheSpecifiedTextOf(element, "path")
+    if given is not ~none~ then
+      let path = ThePathOfSVGPathData(given)
       if #isEmpty(path.[[subpaths]]) then return ThePathOfItsReference(element) else return path
     return ThePathOfItsReference(element)
 
