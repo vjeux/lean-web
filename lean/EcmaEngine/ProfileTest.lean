@@ -35,7 +35,7 @@ theorem corrections_are_profile_parameters :
 def asked : List Name := Ecma.Gen.Es2026.corrections ++ Ecma.Gen.Es2026.AnnexB.Next.corrections ++ Ecma.Gen.Es2026.AnnexB.Next.Later.corrections
 
 /-- Those of which ECMA-402's steps ask, whose library stands on this one: `Intl.CorrectionsTest` holds this list to them. -/
-def askedByIntl : List Name := [n%"intl-native-numbering-systems"]
+def askedByIntl : List Name := [n%"intl-locale-of-an-inner-object", n%"intl-native-numbering-systems"]
 
 /-- spec 002 FR1, spec 012 FR8: a profile lists only corrections whose steps ask for it, so a wrong name can not switch one off
 without a word, and each that asks is in some profile. What all four have needs no question, but for two: `strict-spec` keeps the text of the

@@ -85,6 +85,8 @@ const PARTS: &[(&str, &[&str], &[&str])] = &[
     ("h265", &[], &[""]),
     ("h273", &[], &[""]),
     ("icc", &[], &[""]),
+    // ICU's own tests, and the file that its data are made by, whose lists of locales the library has.
+    ("icu", &["icu4c/source/test/"], &["tools/cldr/cldr-to-icu/"]),
     ("icc-v2", &[], &[""]),
     ("iso32000-2", &[], &[""]),
     // A suite reads its test fonts; its sources are nobody's test.

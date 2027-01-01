@@ -934,6 +934,17 @@ def «ListFormatParts» : Alg :=
               [
                 .lit (.intrinsic n%"Intl.ListFormat"),
                 .list [.field (.var n%"durationFormat") n%"Locale", .var n%"lfOpts"]])),
+        .if_ 0x06 (.pred .has [.lit (.enum n%"intl-locale-of-an-inner-object")])
+          [
+            .let_ 0x0601 n%"own"
+              (.prim .fieldNamed
+                [
+                  .field (.lit (.intrinsic n%"Intl.ListFormat")) n%"LocaleData",
+                  .field (.var n%"durationFormat") n%"Locale"]),
+            .set 0x0602 (.field (.var n%"lf") n%"Locale")
+              (.field (.var n%"durationFormat") n%"Locale"),
+            .set 0x0603 (.field (.var n%"lf") n%"Templates")
+              (.prim .fieldNamed [.field (.var n%"own") n%"unit", .var n%"listStyle"])] [],
         .let_ 0x07 n%"strings" (.list []),
         .forEach 0x08 n%"parts" (.var n%"partitionedPartsList")
           [

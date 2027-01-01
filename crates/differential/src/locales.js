@@ -5,7 +5,7 @@ var plain = (text) => String(text).replace(/[\u00A0\u061C\u200E\u200F\u2009\u202
 var once = (texts) => [...new Set(texts)].join(' / ');
 var part = (format, type, value) => format.formatToParts(value).filter((part) => part.type === type).map((part) => part.value).join(' ');
 
-// The texts of a line. `ask` makes one object of a service and has it say some; one without the locale writes those of another locale, which say nothing about this one.
+// The texts of a line. `ask` makes one object of a service and has it say some; one without the locale writes those of another locale, which say nothing about this one, so that it says that it is without it.
 var line = (asks) => {
   const said = [];
   asks((service, locale, options, all) => {
@@ -30,6 +30,14 @@ var line = (asks) => {
   }, (label, text) => said.push(`${label}: ${plain(text)}`));
   return said.join(' ¦ ');
 };
+
+// Which of some locales each service has.
+var available = (tags) => line((_, add) => {
+  const services = ['Segmenter', 'DateTimeFormat', 'RelativeTimeFormat', 'DisplayNames', 'NumberFormat', 'DurationFormat', 'ListFormat', 'PluralRules', 'Collator'];
+  for (const service of services) {
+    add(service, tags.split(' ').filter((tag) => new Intl[service](tag, service === 'DisplayNames' ? { type: 'region' } : {}).resolvedOptions().locale === tag).join(' '));
+  }
+});
 
 // Numbers that have every category of every language together, with a fraction and without one.
 var numbers = [0, 1, 2, 3, 5, 6, 8, 11, 20, 21, 42, 80, 100, 1000000, 1.5, 0.1];
@@ -105,10 +113,9 @@ var amounts = (locale) => line((ask) => {
   for (const type of ['cardinal', 'ordinal']) ask('PluralRules', locale, { type }, [[type, (rules) => `${numbers.map((number) => rules.select(number)).join(' ')} ${rules.selectRange(1, 2)} ${rules.selectRange(0, 5)}`]]);
 });
 
-// What is known of a locale's region and script. Any tag is a Locale, but one without the locale answers by another one's data.
+// What is known of a locale's region and script. Any tag is a Locale, also one that no service has.
 var region = (locale) => line((ask, add) => {
   const own = new Intl.Locale(locale);
   const { firstDay, weekend } = own.getWeekInfo();
-  const isThere = new Intl.NumberFormat(locale).resolvedOptions().locale === locale;
-  for (const [label, value] of Object.entries({ firstDay, weekend, direction: own.getTextInfo().direction, hourCycles: own.getHourCycles(), calendars: own.getCalendars(), numberingSystems: own.getNumberingSystems(), maximal: own.maximize(), minimal: own.minimize() })) add(label, isThere ? value : 'without this locale');
+  for (const [label, value] of Object.entries({ firstDay, weekend, direction: own.getTextInfo().direction, hourCycles: own.getHourCycles(), calendars: own.getCalendars(), numberingSystems: own.getNumberingSystems(), collations: own.getCollations(), maximal: own.maximize(), minimal: own.minimize() })) add(label, value);
 });

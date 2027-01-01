@@ -61,10 +61,10 @@ def localeData (I : Implementation) (service locale : String) (path : List Strin
     | "%Intl.PluralRules%" | "%Intl.Segmenter%" => .record n%"Record" []
     | _ => .missing (token service ("LocaleData" :: locale :: path))
 
-/-- The [[AvailableLocales]] of a service constructor (§9.1): for Intl.Collator the locales with a collation, and for all others the same ones. -/
+/-- The [[AvailableLocales]] of a service constructor (§9.1): for Intl.Collator the locales with a collation, and for all others the same ones, unless the engine has some for each service. -/
 def availableLocales (I : Implementation) (service : String) : List String := match service, I.collators with
   | "%Intl.Collator%", some all => all.locales.map (·.1)
-  | _, _ => I.locales.map (·.1)
+  | _, _ => (((I.localesOfService.lookup service).map Thunk.get).getD I.locales).map (·.1)
 
 /-- What a slot of a service constructor has: its value when it is asked for, and a field of it. -/
 def slot (I : Implementation) (service : String) (path : List String) (field : Option String) : Option (Answer O) :=

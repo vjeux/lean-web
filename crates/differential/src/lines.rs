@@ -384,7 +384,8 @@ struct Case {
 const WITHOUT: &str = "without this locale";
 
 impl Case {
-    /// A case for each text of a line about a locale, without the engines that have not the locale. Where one says something else than texts with these labels, it stays whole.
+    /// A case for each text of a line about a locale, without the engines that have not the locale where the semantics hasn't it either: one that is there for one of the two alone is a difference like any other. Where one says
+    /// something else than texts with these labels, it stays whole.
     fn texts(self) -> Vec<Case> {
         let split = |said: &Said| -> Option<Vec<(String, String)>> {
             let Said::Line(line) = said else { return None };
@@ -402,7 +403,7 @@ impl Case {
             return vec![self];
         }
         let text = |at: usize, label: String| -> Case {
-            let has = |engine: &usize| theirs[*engine][at].1 != WITHOUT;
+            let has = |engine: &usize| theirs[*engine][at].1 != WITHOUT || ours[*engine][at].1 != WITHOUT;
             let said = |texts: &Vec<(String, String)>| Said::Line(texts[at].1.clone());
             let engines: Vec<usize> = (0..theirs.len()).filter(has).collect();
             Case {
@@ -908,12 +909,20 @@ mod tests {
         };
         let own = "full: tammi–touko ¦ day: 1: 2";
         let without = format!("full: {WITHOUT} ¦ day: {WITHOUT}");
-        let texts = case([own; 3], [own, "full: tammi–toukokuu ¦ day: 1: 3", &without]).texts();
+        let texts = case([own, own, &without], [own, "full: tammi–toukokuu ¦ day: 1: 3", &without]).texts();
         assert_eq!(texts.iter().map(Case::kind).collect::<Vec<_>>(), ["range full", "range day"]);
         assert_eq!(texts.iter().map(|text| text.theirs.len()).collect::<Vec<_>>(), [2, 2]);
         assert_eq!(texts[0].rows(About::Locales), Some(vec!["two-forms-in-a-range"]));
         assert_eq!(texts[1].rows(About::Locales), None);
         assert_eq!(texts[1].differ().len(), 1);
+        // A locale that an engine has not, or that it alone has, is told by every text of it.
+        for (ours, theirs) in [(own, &without[..]), (&without[..], own)] {
+            let texts = case([own, own, ours], [own, own, theirs]).texts();
+            assert_eq!(
+                texts.iter().map(|text| (text.theirs.len(), text.differ().len())).collect::<Vec<_>>(),
+                [(3, 1), (3, 1)]
+            );
+        }
         // What has other labels, or none, is looked at whole.
         assert_eq!(case([own; 3], [own, own, "full: a"]).texts().len(), 1);
         assert_eq!(case([own; 3], [own, own, "TypeError"]).texts().len(), 1);

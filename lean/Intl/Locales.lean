@@ -1,4 +1,5 @@
 import Intl.Data.Lookup
+import Intl.Data.Taken
 import Intl.Locale.Valid
 import Intl.Numbers.Plural
 
@@ -28,6 +29,8 @@ structure Locales where
   grammars : Grammars
   /-- Unicode's locale data. -/
   data : Release
+  /-- What ICU takes from these data, where the implementation has the locales that ICU has, and not all of the data. -/
+  taken : Option Data.Taken := none
   /-- Whether what the data says is found as ICU finds it, which every engine has, where UTS #35 has another way: the symbol and the spaces of a currency, the category of a range that the data does not have, the
   region in a key, and the words of lists in Spanish and Hebrew (`docs/disagreements.md`). -/
   asIcu : Bool := false
@@ -85,45 +88,60 @@ def gendersOf (r : Release) : OfLocales String :=
 def lessNarrow (id : Locale.LanguageId) : List Locale.LanguageId :=
   (if id.script.isSome && id.region.isSome then [{ id with script := none }] else []) ++ [{ language := id.language }]
 
-/-- The locales of a release: the documents of `main/`, each by its canonical identifier, and the less narrow ones that §9.1 asks for with them. One without its script has the data of that script where it is the likely one,
-and any other has what it inherits: `ku-IQ` that of `ku`, which is in Latin letters, although the likely ones are Arabic. `en_US_POSIX` is `en-US-u-va-posix`, which only V8 has among its locales: by §9.1 none has an
-extension. -/
-def localesOf (g : Grammar) (r : Release) (aliases : Locale.Aliases) (directory : String := "main/") : List (String × String) :=
-  let names := (r.paths.filter (·.startsWith directory)).map (·.drop directory.length |>.toString)
-  let read := names.filterMap fun name => do
-    let id ← Locale.canonical aliases Locale.fuel (Locale.withoutPosix (← Locale.Id.read g (Locale.normal name)))
-    if name == "root" || !id.extensions.isEmpty then none else some (id.language, name)
-  let more := read.flatMap fun (id, name) => (lessNarrow id).map fun short =>
-    (short, if short.region.isSome && (Locale.addLikely aliases.likely short).any (fun full => full.script == id.script) then some name else none)
+/-- The canonical identifier of a document. `root` has none, and neither has `en_US_POSIX`, which is `en-US-u-va-posix`: only V8 has that among its locales, and by §9.1 none has an extension. -/
+def identifierOf? (g : Grammar) (aliases : Locale.Aliases) (name : String) : Option Locale.LanguageId := do
+  let id ← Locale.canonical aliases Locale.fuel (Locale.withoutPosix (← Locale.Id.read g (Locale.normal name)))
+  if name == "root" || !id.extensions.isEmpty then none else some id.language
+
+/-- The names of the documents in a directory. -/
+def documentsIn (r : Release) (directory : String) : List String := (r.paths.filter (·.startsWith directory)).map (·.drop directory.length |>.toString)
+
+/-- The locales that some documents make, each by its identifier, with the less narrow ones that §9.1 asks for. One without its script has the document of the likely script, and any other one what it inherits: `ku-IQ` that of `ku`,
+which is in Latin letters, although the likely ones are Arabic. -/
+def localesOf (likely : Locale.LikelySubtags) (documents : List (Locale.LanguageId × String)) : List (String × String) :=
+  let more := documents.flatMap fun (id, name) => (lessNarrow id).map fun short =>
+    (short, if short.region.isSome && (Locale.addLikely likely short).any (fun full => full.script == id.script) then some name else none)
   -- The document of the likely script comes first: `zh-HK` has one in either script, and is written in `Hant`.
   let own := more.filterMap fun (short, name) => name.map (short.toString, ·)
-  let all := (read.map fun (id, name) => (id.toString, name)) ++ own ++ more.map fun (short, _) => (short.toString, Data.fileName short)
+  let all := (documents.map fun (id, name) => (id.toString, name)) ++ own ++ more.map fun (short, _) => (short.toString, Data.fileName short)
   (all.foldl (init := (∅ : Std.HashMap String String)) fun known (tag, name) => known.insertIfNew tag name).toList.mergeSort fun a b => a.1 ≤ b.1
 
-/-- The locales of a release, with the grammars of its UTS #35. -/
-def Locales.ofRelease (grammars : Grammars) (data : Release) : Locales :=
+/-- The parents of locales. A name that ICU has for another locale has all from that one: `ars` has no document, and `ar_SA` is its parent. -/
+def parentsWith (data : Release) (taken : Option Data.Taken) : Data.Parents :=
+  let own := Data.parentsOf data ""
+  { own with given := fun name => own.given name <|> taken.bind (·.aliases.lookup name) }
+
+/-- The documents that the locales of a release have: all in `main/`, or those that ICU takes. -/
+def Locales.documents (I : Locales) : List (Locale.LanguageId × String) :=
+  ((documentsIn I.data "main/").filterMap fun name => (identifierOf? I.grammars.core I.aliases name).map (·, name)).filter fun (id, _) => I.taken.all (·.hasDocument I.aliases.likely id)
+
+/-- The locales of a release, with the grammars of its UTS #35; `taken` where they are those of ICU. -/
+def Locales.ofRelease (grammars : Grammars) (data : Release) (taken : Option Data.Taken := none) : Locales :=
   let aliases := Locale.aliases grammars.core data
   let cardinals := Thunk.mk fun _ => pluralRulesOf grammars.numbers data false
   let ordinals := Thunk.mk fun _ => pluralRulesOf grammars.numbers data true
   let pluralRules (isOrdinal : Bool) (locale : String) : Numbers.Rules := ((if isOrdinal then ordinals else cardinals).get.find? aliases.likely locale).getD []
   let genders := Thunk.mk fun _ => gendersOf data
-  let locales := localesOf grammars.core data aliases
-  let names := locales.foldl (init := (∅ : Std.HashMap String String)) fun all (tag, name) => all.insert tag name
   let subdivisions := Thunk.mk fun _ => Locale.subdivisionsOf data
   let regions := Thunk.mk fun _ => Locale.regionsOf data
-  { grammars, data, aliases, pluralRules, locales
-    nameOf := fun tag => names[tag]?
+  let I : Locales := {
+    grammars, data, taken, aliases, pluralRules
+    locales := []
+    nameOf := fun _ => none
     subdivision := fun code => subdivisions.get[code.toLower]?
     hasRegion := fun code => regions.get.contains code
     source := {
       document := data.document
-      parents := Data.parentsOf data ""
+      parents := parentsWith data taken
       likely := aliases.likely
       forms := fun locale => {
         category := fun ordinal number => match Numbers.Written.read number with
           | some w => (pluralRules ordinal locale).select w
           | none => "other"
         gender := (genders.get.find? aliases.likely locale).getD "masculine" } } }
+  let locales := localesOf aliases.likely I.documents
+  let names := Std.HashMap.ofList locales
+  { I with locales, nameOf := fun tag => names[tag]? }
 
 /-- The text that a locale of the data has at a path below `ldml`. -/
 def Locales.text? (I : Locales) (name : String) (path : Path) : Option String := I.source.text? name path

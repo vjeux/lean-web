@@ -85,6 +85,10 @@ def «%Intl.RelativeTimeFormat%» : Alg :=
         .set 0x11 (.field (.var n%"relativeTimeFormat") n%"PluralRules")
           (.mustBeNormal
             (.call n%"Construct" [.lit (.intrinsic n%"Intl.PluralRules"), .list [.var n%"locale"]])),
+        .if_ 0x11 (.pred .has [.lit (.enum n%"intl-locale-of-an-inner-object")])
+          [
+            .set 0x1100 (.field (.field (.var n%"relativeTimeFormat") n%"PluralRules") n%"Locale")
+              (.var n%"locale")] [],
         .return_ 0x12 (.var n%"relativeTimeFormat")] }
 
 end Ecma.Gen.Es2026.AnnexB.Intl

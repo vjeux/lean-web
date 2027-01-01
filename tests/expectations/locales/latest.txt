@@ -23,5 +23,11 @@ run RelativeTimeFormat
 run Segmenter
 run all
 run held
+run lists
 run profiles
 run profiles-2
+
+fail (docs/disagreements.md, locales-of-each-service): does not hold: PluralRules: a law about all: available_locales
+  lists/v8
+  profiles-2/lists/v8
+  profiles/lists/v8

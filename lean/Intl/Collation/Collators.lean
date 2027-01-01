@@ -14,11 +14,22 @@ namespace Intl.Collation
 open EcmaEngine (LocaleChoices)
 open Unicode.Collation
 
-/-- The locales without a collation of their own in the locale data that ICU has one for, and those with one that it has none for. All three engines have these. -/
-def alsoInIcu : List String :=
-  ["ar-SA", "he-IL", "id-ID", "nb-NO", "pa-Guru", "pa-Guru-IN", "pa-IN", "sr-BA", "sr-Cyrl", "sr-Cyrl-BA", "sr-Cyrl-ME", "sr-Cyrl-RS", "sr-Latn-BA", "sr-Latn-RS", "sr-ME", "sr-RS", "zh-CN", "zh-HK", "zh-Hans", "zh-Hans-CN", "zh-Hans-SG", "zh-Hant-HK",
-    "zh-Hant-MO", "zh-Hant-TW", "zh-MO", "zh-SG", "zh-TW"]
-def notInIcu : List String := ["aa", "bal", "bal-Latn", "cu", "sgs", "ssy", "vo"]
+/-- The locales that have collations, each with its name in the data (§9.1). Without the lists of ICU these are the documents in `collation/`, and the less narrow locales that go with them.
+
+ICU's list has more: names whose locale only inherits a collation, as `nb_NO` and `zh_TW`, and names that stand for another locale: `ars` for `ar_SA`, and `in_ID` for `id_ID`. A name without a script stands for the one with the likely
+script where the data have nothing else, as `zh_TW` for `zh_Hant_TW`. What such a locale begins with is there, too: `sr_Cyrl` with `sr_Cyrl_BA`. -/
+def localesWith (L : Locales) : List (String × String) :=
+  let likely := L.aliases.likely
+  let read (name : String) : Option Locale.LanguageId := identifierOf? L.grammars.core L.aliases name
+  let ids := match L.taken with
+    | none => (documentsIn L.data "collation/").filterMap read
+    | some taken => taken.collations.flatMap fun name => match read (((taken.collationAliases ++ taken.aliases).lookup name).getD name) with
+      | none => []
+      | some id =>
+        let whole : Option Locale.LanguageId := (Locale.addLikely likely id).map fun (full : Locale.LanguageId) => { id with script := full.script }
+        let id := if (L.data.document s!"main/{Data.fileName id}").isSome then id else (whole.filter fun id => (L.data.document s!"main/{Data.fileName id}").isSome).getD id
+        if id.script.isSome && id.region.isSome then [id, { id with region := none }] else [id]
+  localesOf likely (ids.map fun id => (id, Data.fileName id))
 
 /-- What a locale of the data has: each type by its name for `-u-co-`. -/
 structure OfLocale where
@@ -73,9 +84,10 @@ def Collators.of (L : Locales) (choices : LocaleChoices) : Option Collators := (
       | some collator => collator.get
       | none => .error s!"no collation {type} of {document}"
     | none => whole.get
-  let own := (localesOf L.grammars.core L.data L.aliases "collation/").filter fun (tag, _) => !(notInIcu ++ choices.collatorWithout).contains tag
-  let more := (alsoInIcu ++ choices.collatorAlso).filterMap fun tag => (L.nameOf tag).map (tag, ·)
-  let locales := (own ++ more.filter fun (tag, _) => (own.lookup tag).isNone).mergeSort fun a b => a.1 ≤ b.1
+  let own := (localesWith L).filter fun (tag, _) => !choices.collatorWithout.contains tag
+  let more := choices.collatorAlso.filterMap fun tag => (L.nameOf tag).map (tag, ·)
+  let locales := ((own ++ more.filter fun (tag, _) => (own.lookup tag).isNone).mergeSort fun a b => a.1 ≤ b.1).map fun (tag, name) =>
+    (tag, if choices.hasCollationAliases then name else (L.nameOf tag).getD name)
   let names := Std.HashMap.ofList locales
   let found := locales.foldl (init := (∅ : Std.HashMap String (Thunk OfLocale))) fun all (_, name) => all.insertIfNew name (Thunk.mk fun _ =>
     let types := ((d.types name).map tagName).filter fun type => type != "standard" && type != "search" && !choices.withoutCollations.contains type

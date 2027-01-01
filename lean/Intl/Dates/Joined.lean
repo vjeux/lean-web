@@ -2,10 +2,9 @@ import Intl.Dates.Fields
 import Intl.Numbers.Rbnf
 
 /-!
-# Dates with times, dates by a day's name, and names of fields
+# Days by their names, names of fields, and numerals of a pattern
 
-How a date and a time are joined (UTS #35 Part 4, `#dateTimeFormat`, `#Missing_Skeleton_Fields`), how a locale says "tomorrow" and "in three days" (`#Calendar_Fields`), and which numbering system a pattern has for one of
-its fields (`#Date_Format_Patterns`).
+How a locale says "tomorrow" and "in three days" (UTS #35 Part 4, `#Calendar_Fields`), and which numbering system a pattern has for one of its fields (`#Date_Format_Patterns`). How a date and a time are joined is in `Data`.
 -/
 
 namespace Intl.Dates

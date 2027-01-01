@@ -13,7 +13,9 @@ use crate::lines::CALENDARS;
 /// The locales of the data, each with the codes that it has names for.
 pub struct Locales {
     all: Vec<Locale>,
-    /// The lines that come first: every one of them once.
+    /// The lines that come before all others, in this order: which locales there are.
+    first: Vec<String>,
+    /// The lines that come next: every one of them once.
     kept: Vec<String>,
 }
 
@@ -74,6 +76,12 @@ const NO_LOCALES: [&str; 2] = ["root", "en_US_POSIX"];
 const CURRENCIES: usize = 8;
 const CODES: usize = 25;
 
+/// How many locales one line asks each service for.
+const TAGS: usize = 10;
+
+/// Tags that the library of the engines has other locales for, by lists of its own, and no document of the data.
+const OTHERS: &str = "ars no-NO no-SJ no-NY en-NH en-RH in-ID iw-IL ks-IN ku-SY mni-IN pa-PK sat-IN sd-PK sh-BA sr-CS sr-XK sr-YU tl-PH uz-AF yue-CN yue-HK zh-TW";
+
 /// See `Locales::step`.
 const STEP: usize = 7919;
 
@@ -126,12 +134,13 @@ impl Locales {
         }
         ensure!(!all.is_empty(), "there are no locales");
         let kept = all.iter().flat_map(Locale::lines).collect();
-        Ok(Locales { all, kept })
+        let first = available(&all);
+        Ok(Locales { all, first, kept })
     }
 
-    /// How many lines come first, each of them once.
+    /// How many lines come before those that nobody has written down, each of them once.
     pub fn kept(&self) -> usize {
-        self.kept.len()
+        self.first.len() + self.kept.len()
     }
 
     /// How far the next line is from the last one among those that come first: a prime, with which every line has its turn unless it divides their number.
@@ -141,6 +150,10 @@ impl Locales {
 
     /// The line at this place among those that come first, or else a new one: codes of any locale, asked of any other one. The first ones go through all locales again and again, so that a run that ends early has seen something of each.
     pub fn line(&self, at: usize, random: &mut Random) -> String {
+        if let Some(line) = self.first.get(at) {
+            return line.clone();
+        }
+        let at = at - self.first.len();
         if at < self.kept.len() {
             return self.kept[at * self.step() % self.kept.len()].clone();
         }
@@ -165,6 +178,26 @@ impl Locales {
             }
         }
     }
+}
+
+/// Which locales each service has (ECMA-402 §9.1), for each document of the data, for what is left of its tag without the script and with the language alone, for every language that some document has a name for, and for some other tags.
+/// An engine can lack a locale that is here, or have one that is not: a text of a locale says nothing of that.
+fn available(all: &[Locale]) -> Vec<String> {
+    let mut tags: BTreeSet<String> = OTHERS.split(' ').map(str::to_string).collect();
+    for locale in all {
+        let subtags: Vec<&str> = locale.tag.split('-').collect();
+        tags.insert(subtags[0].to_string());
+        if let [language, script, more @ ..] = &subtags[..]
+            && script.len() == 4
+            && !more.is_empty()
+        {
+            tags.insert(format!("{language}-{}", more.join("-")));
+        }
+        tags.insert(locale.tag.clone());
+        tags.extend(locale.own.get(&Named::Language).into_iter().flatten().cloned());
+    }
+    let tags: Vec<&str> = tags.iter().map(String::as_str).collect();
+    tags.chunks(TAGS).map(|some| format!("available('{}')", some.join(" "))).collect()
 }
 
 impl Locale {
@@ -264,13 +297,17 @@ mod tests {
             [begin_with("units('de'"), begin_with("units('zh"), begin_with("days('zh")],
             [UNITS.len(), 0, 1]
         );
-        let behind = locales.kept.len();
+        let behind = locales.kept();
         assert_eq!(locales.line(behind, &mut Random(7)), locales.line(behind, &mut Random(7)));
         // Each of them has its turn, whatever their order is.
         let all: BTreeSet<String> = (0..behind).map(|at| locales.line(at, &mut Random(7))).collect();
-        assert_eq!(all, locales.kept.iter().cloned().collect());
+        assert_eq!(all, locales.first.iter().chain(&locales.kept).cloned().collect());
         assert_eq!(all.len(), locales.kept());
-        let many = Locales { all: Vec::new(), kept: (0..STEP).map(|line| line.to_string()).collect() };
+        let many = Locales {
+            all: Vec::new(),
+            first: Vec::new(),
+            kept: (0..STEP).map(|line| line.to_string()).collect(),
+        };
         assert_eq!((0..STEP).map(|at| many.line(at, &mut Random(7))).collect::<BTreeSet<_>>().len(), STEP);
     }
 

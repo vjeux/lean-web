@@ -1,4 +1,4 @@
-// Which locales Intl.Collator has (ECMA-402 §9.1 leaves that to the implementation): those with a collation in the locale data, and with them every tag that begins with one of them. SpiderMonkey lacks three, and has `en-GB` besides.
+// Which locales Intl.Collator has (ECMA-402 §9.1 leaves that to the implementation): those in the list of ICU that its collations are made with, and with them every tag that begins with one of them. SpiderMonkey lacks three, and has `en-GB` besides.
 for (const locale of ['dz', 'sa', 'wae', 'en-GB', 'en-AU', 'nb-NO', 'nb-SJ', 'sr-Latn-RS', 'zh-Hant-MO', 'zh-Hans-MY', 'vo', 'cu', 'sgs', 'ak']) {
   log(locale, Intl.Collator.supportedLocalesOf(locale).length, new Intl.Collator(locale).resolvedOptions().locale);
 }

@@ -31,11 +31,19 @@ def data : Data.Release := { IdentifiersTest.releaseOf ([
   ("bcp47/collation", ["0|ldmlBCP47", "1|keyword", "2|key|%alias=collation|@name=co", "3|type|%alias=phonebook|@name=phonebk", "3|type|@name=pinyin", "3|type|@name=stroke"]),
   ("supplemental/supplementalData", ["0|supplementalData", "1|parentLocales", "2|parentLocale|%locales=nb nn|%parent=no"]),
   ("supplemental/supplementalMetadata", ["0|supplementalData", "1|metadata", "2|alias"]),
-  ("supplemental/likelySubtags", ["0|supplementalData", "1|likelySubtags", "2|likelySubtag|@from=zh|%to=zh_Hans_CN", "2|likelySubtag|@from=de|%to=de_Latn_DE"])] ++
+  ("supplemental/likelySubtags", ["0|supplementalData", "1|likelySubtags", "2|likelySubtag|@from=zh|%to=zh_Hans_CN", "2|likelySubtag|@from=zh_HK|%to=zh_Hant_HK", "2|likelySubtag|@from=de|%to=de_Latn_DE"])] ++
   ["main/root", "main/en", "main/en_GB", "main/nb_NO", "main/zh_Hant_HK"].map fun path => (path, ["0|ldml", "1|identity"])) with version := "48-2" }
 
-def implementation (choices : LocaleChoices) : Implementation :=
-  Implementation.ofRelease Syntax.latest data (Zones.Database.of { version := "", main := [], backzone := "", zoneTab := "" } { countryOf := fun _ => none }) "en" id choices (asIcu := true)
+/-- The lists of an ICU for it: one locale that only inherits an order, one that is another name of something else, and none of `vo`, whose data are not complete. -/
+def taken : Data.Taken where
+  cldr := "48"
+  locales := ["da", "de", "en", "nb", "no", "ru", "th", "zh", "zh_Hant"]
+  collations := ["root", "da", "de", "nb", "nb_NO", "no", "no_NO", "ru", "th", "zh", "zh_Hant", "zh_HK"]
+  aliases := [("no_NO", "no")]
+  collationAliases := []
+
+def implementation (choices : LocaleChoices) (taken : Option Data.Taken := some taken) : Implementation :=
+  Implementation.ofRelease Syntax.latest data (Zones.Database.of { version := "", main := [], backzone := "", zoneTab := "" } { countryOf := fun _ => none }) "en" id choices (asIcu := true) (taken := taken)
 
 /-- What the texts say, and what each engine chooses. -/
 def plain : Implementation := implementation {}
@@ -43,14 +51,14 @@ def v8 : Implementation := implementation Profile.v8.locales
 def spidermonkey : Implementation := implementation Profile.spidermonkey.locales
 def javascriptcore : Implementation := implementation Profile.javascriptcore.locales
 
-/-- spec 017 FR11, FR4, FR5 (§9.1, §10.2.3; UTS #35 Part 5, `#Collation_Types`): the locales are those with a collation, and some that ICU has besides, as far as there is a document for them; each with its script is there without it, too, if that is the likely one.
-A type has its name for a tag, and those that are only a part of others can't be asked for. The default type is that of the locale or of a parent. -/
+/-- spec 017 FR11, FR4, FR5 (§9.1, §10.2.3; UTS #35 Part 5, `#Collation_Types`): the locales are those of ICU's list, also where one only inherits its order, `nb-NO`; a name that is another one for something else, `no_NO`, is none, and `zh_HK` stands for the
+one with its likely script. Without the list they are the documents with collations. A type has its name for a tag, and those that are only a part of others can't be asked for. The default type is that of the locale or of a parent. -/
 def localesAndTypes : Bool :=
   let locales (I : Implementation) : List String := Answers.availableLocales I "%Intl.Collator%"
   let own (I : Implementation) (locale : String) : Option (String × List String) := (I.collators.bind fun all => (all.nameOf locale).bind all.find?).map fun own => (own.defaultType, own.types)
   locales plain == ["da", "de", "nb", "nb-NO", "no", "ru", "th", "zh", "zh-HK", "zh-Hant", "zh-Hant-HK"] && locales spidermonkey == ["da", "de", "en-GB", "nb", "nb-NO", "no", "ru", "th", "zh", "zh-HK", "zh-Hant", "zh-Hant-HK"] &&
     own plain "de" == some ("standard", ["phonebk", "eor"]) && own plain "zh" == some ("pinyin", ["pinyin", "stroke", "eor"]) && own plain "zh-Hant-HK" == some ("stroke", ["pinyin", "stroke", "eor"]) &&
-    own plain "nb-NO" == some ("standard", ["eor"]) && own plain "vo" == none && Answers.availableLocales plain "%Intl.NumberFormat%" == ["en", "en-GB", "nb", "nb-NO", "zh", "zh-HK", "zh-Hant-HK"]
+    own plain "nb-NO" == some ("standard", ["eor"]) && own plain "vo" == none && locales (implementation {} none) == ["da", "de", "nb", "no", "ru", "th", "vo", "zh", "zh-Hant"] && Answers.availableLocales plain "%Intl.NumberFormat%" == ["en", "en-GB", "nb", "nb-NO", "zh", "zh-HK", "zh-Hant-HK"]
 
 /-- What `Intl.Collator` says of two strings. -/
 def order (I : Implementation) (asked : CollatorSlots) (a b : String) : Option Ordering := (collatorFor I asked).map fun c => compareUnits I.choices c (Utf16.unitsOfString a) (Utf16.unitsOfString b)

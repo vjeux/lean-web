@@ -94,12 +94,15 @@ def datumOf (I : Implementation) : (fuel : Nat) → Exact.Store → Val Exact.to
       some (.record (own ++ asked))
     | _ => none
 
+/-- How deep a value is looked into. The deepest ones are the formats of a whole date and time that V8 has for the ranges of each style, with fourteen levels. -/
+def depth : Nat := 20
+
 /-- What a slot of a service constructor has for a locale. A value that is none of those that a text has is `null`, and nothing is as it should be then. -/
 def dataOf (I : Implementation) (service slotName locale : String) : Datum :=
   match slot (O := Exact) I ("%Intl." ++ service ++ "%") [slotName] (some locale) with
   | none => .null
   | some answer => match answer Exact.empty with
-    | .ok (v, σ) => (datumOf I 12 σ v).getD .null
+    | .ok (v, σ) => (datumOf I depth σ v).getD .null
     | .error _ => .null
 
 /-! ## The answers -/

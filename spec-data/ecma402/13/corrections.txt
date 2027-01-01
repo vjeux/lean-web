@@ -438,3 +438,22 @@ correction intl-native-numbering-systems
     if #has(~intl-native-numbering-systems~) then
       let native = NativeNumberingSystem(foundLocale)
       if native is not numberingSystems[0] then #append(native, list)
+
+# An object inside of another one has the locale of that one in V8, whatever locales its own service has.
+
+correction intl-locale-of-an-inner-object
+  in sec-Intl.RelativeTimeFormat Intl.RelativeTimeFormat
+  step 17 #87423210a73cbfb0
+  becomes
+    set relativeTimeFormat.[[PluralRules]] = ! Construct(%Intl.PluralRules%, « locale »)
+    if #has(~intl-locale-of-an-inner-object~) then set relativeTimeFormat.[[PluralRules]].[[Locale]] = locale
+
+correction intl-locale-of-an-inner-object
+  in sec-listformatparts ListFormatParts
+  step 6 #dcf38f3d5a3a555d
+  becomes
+    let lf = ! Construct(%Intl.ListFormat%, « durationFormat.[[Locale]], lfOpts »)
+    if #has(~intl-locale-of-an-inner-object~) then
+      let own = #fieldNamed(%Intl.ListFormat%.[[LocaleData]], durationFormat.[[Locale]])
+      set lf.[[Locale]] = durationFormat.[[Locale]]
+      set lf.[[Templates]] = #fieldNamed(own.[[unit]], listStyle)

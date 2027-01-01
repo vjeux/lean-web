@@ -1,4 +1,5 @@
 import EcmaEngine.Calendars.Dates
+import Intl.Available
 import Intl.Collation.Collators
 import Intl.Dates.Choices
 import Intl.Dates.Fields
@@ -36,6 +37,8 @@ structure Implementation extends Locales where
   segments : (name kind : String) → Segments.Rules
   /-- The collators of the locales, where the root collation of the release is known. -/
   collators : Option Collation.Collators := none
+  /-- The locales of a service constructor, by `%Intl.NumberFormat%`, where it has others than `locales` has; those of `Intl.Collator` are with its collators. -/
+  localesOfService : List (String × Thunk (List (String × String))) := []
 
 instance : CoeOut Implementation Locales := ⟨Implementation.toLocales⟩
 
@@ -49,11 +52,15 @@ def ruleOf? (calendar : String) : Option EcmaEngine.Calendars.Rule :=
 
 /-- An implementation with the locale data of a release, read by the grammars of its version (`Syntax.textsOf?`), and some time zones. `written` is what it writes for a character of a pattern of dates: some have an ordinary space
 for the narrow ones that came with CLDR 42. `choices` are those of its engine, and `asIcu` says whether it finds the data as ICU does. -/
-def Implementation.ofRelease (texts : Syntax.Texts) (data : Data.Release) (zones : Zones.Database) (defaultLocale : String) (written : Char → Char := id) (choices : EcmaEngine.LocaleChoices := {}) (asIcu : Bool := false) :
-    Implementation :=
-  let I := { Locales.ofRelease { core := texts.core, sets := texts.sets, numbers := texts.numbers } data with asIcu }
+def Implementation.ofRelease (texts : Syntax.Texts) (data : Data.Release) (zones : Zones.Database) (defaultLocale : String) (written : Char → Char := id) (choices : EcmaEngine.LocaleChoices := {}) (asIcu : Bool := false)
+    (taken : Option Data.Taken := none) : Implementation :=
+  let I := { Locales.ofRelease { core := texts.core, sets := texts.sets, numbers := texts.numbers } data taken with asIcu }
+  let localesOfService := if choices.hasLocalesByData then servicesByData.map fun service => (service, Thunk.mk fun _ => localesByData I service) else []
+  -- Some of these are in no other list, and have a name in the data, too.
+  let more := Thunk.mk fun _ => Std.HashMap.ofList (localesOfService.flatMap fun (_, all) => all.get)
+  let I := if localesOfService.isEmpty then I else { I with nameOf := fun tag => I.nameOf tag <|> more.get[tag]? }
   let directory := Thunk.mk fun _ => Zones.directoryOf I.data
-  let names := "root" :: I.locales.map (·.2)
+  let names := "root" :: I.locales.map (·.2) ++ if localesOfService.isEmpty then [] else ((taken.map (·.aliases)).getD []).map (·.1)
   -- `islamic` is one of the data, too, and stands for another one (§11.1.2 as "Intl era and monthCode" has it).
   let calendars := names.flatMap fun name => ("islamic" :: calendarNames).map (name, ·)
   let ofCalendar (name calendar : String) : Dates.CalendarData := { (I.dates name calendar).data written with keepsWidthOfHours := choices.keepsWidthOfHours, hasNumerals := choices.numeralsOfStyles }
@@ -69,8 +76,8 @@ def Implementation.ofRelease (texts : Syntax.Texts) (data : Data.Release) (zones
     known := { sets := texts.sets, database := Unicode.reference } }
   let rules := Std.HashMap.ofList (names.flatMap fun name => ["GraphemeClusterBreak", "WordBreak", "SentenceBreak"].map fun kind => ((name, kind), Thunk.mk fun _ => source.rules name kind))
   { I with
-    defaultLocale, choices, directory, calendarData, zones
-    formats := fun name calendar => (formats[(name, calendar)]?).elim [] Thunk.get
+    defaultLocale, choices, directory, calendarData, zones, localesOfService
+    formats := fun name calendar => (formats[(name, calendar)]?).elim (Dates.requiredFormats (calendarData name calendar)) Thunk.get
     eras := fun calendar => (eras.lookup calendar).elim [] Thunk.get
     segments := fun name kind => (rules[(name, kind)]?).elim (source.rules name kind) Thunk.get
     collators := Collation.Collators.of I choices }

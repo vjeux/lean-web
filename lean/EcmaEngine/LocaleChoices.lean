@@ -97,6 +97,8 @@ deriving DecidableEq, Repr
 
 /-- What an engine chooses where ECMA-402 leaves the texts of a locale to it. ECMA-262 alone reads nothing of it. What a field has by default is what the texts say. -/
 structure LocaleChoices where
+  /-- Whether a service has only the locales for which the locale data have something of it, with two that are other names, `ars` and `no-NO`, and not all that ICU takes (`locales-of-each-service`). -/
+  hasLocalesByData : Bool := false
   /-- Whether Intl.DisplayNames gives names as they stand alone, with a capital where the language has one then (`names-that-stand-alone`). Those of currencies have none in any engine. -/
   namesStandAlone : Bool := false
   scriptNames : ScriptNames := .alone
@@ -133,6 +135,8 @@ structure LocaleChoices where
   /-- The locales of `Intl.Collator` that this engine has beside those of the others, and those that it lacks (`locales-of-collators`). -/
   collatorAlso : List String := []
   collatorWithout : List String := []
+  /-- Whether a name for another locale in ICU's list of its collations holds also where the locale data have another one for it: that is `sr-ME` alone, in Cyrillic letters and not in the likely Latin ones (`order-of-serbian-in-montenegro`). -/
+  hasCollationAliases : Bool := false
   /-- Types of collations that it does not know. -/
   withoutCollations : List String := []
   /-- Whether a string is searched for by the order of the root where neither the locale nor its parents have a collation for that, and without the rules for parts of Korean syllables (`collations-for-searching`). The parents are then those that a locale

@@ -1551,6 +1551,7 @@ mod tests {
                 "h264",
                 "icc",
                 "icc-v2",
+                "icu",
                 "iso-4217",
                 "khronos-data-format",
                 "node-source",

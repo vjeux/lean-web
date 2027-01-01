@@ -16,6 +16,7 @@ JSON for each line of JSON. A request has the `"file"` with the data (`cldr data
 * `locale`, with a `"service"` such as `NumberFormat` and a `"document"` of the data such as `de_AT`: `{"wrong": […]}`, those that do not hold of the data of a locale that has this document, `<locale>: <law>`. A locale
   can be there by two tags, with its script and without it;
 * `tag`, with a `"service"` and a `"tag"` such as `ku-IQ`: the same for this locale. Some have no document, since §9.1 asks for less narrow tags with those that have one;
+* `lists`, with a `"profile"`: `{"wrong": […]}`, what is wrong with the lists of locales that the implementation of this profile has, for it takes those of ICU, and not all that there are data for (`wrongInLists`);
 * `collators`, with a number of `"parts"` and a `"part"` from 0 on: the same for the locales of Intl.Collator, which has others than the services with data of their own. It looks at the list of them, and at those whose place in it leaves `part` when it
   is divided by `parts`, so that all parts together have each (`each_is_in_a_part`);
 * `compare`, with `"strings"` as lists of code points, and with a collator: that of a `"locale"`, whose tag can have `-u-co-` and a type at its end, or that of `"rules"` on top of the root. `"settings"` such as `strength 2` hold after those of the rules.
@@ -24,7 +25,7 @@ JSON for each line of JSON. A request has the `"file"` with the data (`cldr data
 
 A request `{"held"}` needs no file: it names something of `Run.LocalesTest`, and the answer is whether it `holds`. What else can be asked, for the tests of the locale data themselves, is in `Run.LocaleData`.
 
-The profile is that of test262, with the time zones that it has. With `"by": "the text"` the same data are read as UTS #35 says, and not as ICU and every engine does (`DIFFERENCES.md`).
+The profile is that of test262, with the time zones that it has, and with every locale that there are data for. With `"by": "the text"` the same data are read as UTS #35 says, and not as ICU and every engine does (`DIFFERENCES.md`).
 -/
 
 namespace Run.Locales
@@ -56,6 +57,29 @@ theorem each_is_asked_about {I : Intl.Implementation} {documents tags : List Str
   by_cases hd : name ∈ documents
   · exact .inl ⟨name, hd, List.mem_map.2 ⟨_, List.mem_filter.2 ⟨hm, by simp⟩, rfl⟩⟩
   · exact .inr (by simpa [hd] using this)
+
+/-- Whether a locale has the same name in the data for two implementations, so that what one says of its data holds for the other. -/
+def isSame (whole I : Intl.Implementation) (tag : String) : Bool := (I.nameOf tag).isSome && I.nameOf tag == whole.nameOf tag
+
+/-- What is wrong with the lists of locales that the implementation of a profile has: with each list by the laws about it, with a locale for which §9.1 wants a less narrow one that is not there, and with the data of a locale that is not the same one
+among all data, as `ars` in V8, which has those of `ar_SA`, and `guw`, which has only plural rules. `whole` has all data, and `I` the lists. -/
+def wrongInLists (whole I : Intl.Implementation) : List String :=
+  let A := I.behaviour
+  ("Collator" :: Intl.services).flatMap fun service =>
+    let own := A.available service
+    ((A.wrongOfService service).map ("a law about all: " ++ ·) ++ (own.filter (!A.hasFallback service ·)).map ("no less narrow one: " ++ ·) ++
+      (own.filter (!isSame whole I ·)).flatMap fun tag => (A.wrongIn Intl.isDecimal service tag).map fun law => s!"{tag}: {law}").map fun wrong => s!"{service}: {wrong}"
+
+/-- spec 017 FR5, FR4: where nothing is wrong with the lists, each locale of a service has a less narrow one where §9.1 wants it, and either the same data that it has among all, which the other cases look at, or data of which each law holds. -/
+theorem lists_of {whole I : Intl.Implementation} (h : wrongInLists whole I = []) {service : String} (hs : service ∈ "Collator" :: Intl.services) {tag : String} (ht : tag ∈ I.behaviour.available service) :
+    I.behaviour.hasFallback service tag = true ∧ (isSame whole I tag = true ∨ I.behaviour.wrongIn Intl.isDecimal service tag = []) := by
+  have h := List.flatMap_eq_nil_iff.1 h service hs
+  simp only [List.map_eq_nil_iff, List.append_eq_nil_iff, List.filter_eq_nil_iff, List.flatMap_eq_nil_iff] at h
+  obtain ⟨⟨_, hf⟩, hd⟩ := h
+  refine ⟨by simpa using hf tag ht, ?_⟩
+  cases e : isSame whole I tag
+  · exact .inr (hd tag (List.mem_filter.2 ⟨ht, by simp [e]⟩))
+  · exact .inl rfl
 
 /-- What is wrong with the data of some locales for a service. -/
 def wrongInEach (I : Intl.Implementation) (service : String) (locales : List String) : Except String Json :=
@@ -121,6 +145,9 @@ def answer (I : Intl.Implementation) (request : Json) : Except String Json := do
     if locales.isEmpty then .error s!"no locale has the document {document}"
     else wrongInEach I (← request.get "service" Json.str?) locales
   | "tag" => wrongInEach I (← request.get "service" Json.str?) [← request.get "tag" Json.str?]
+  | "lists" =>
+    let some p := EcmaEngine.Profile.named? (← request.get "profile" Json.str?) | .error "no such profile"
+    return .obj [("wrong", texts (wrongInLists I (← Run.implementation p I.data)))]
   | "collators" =>
     let parts ← request.get "parts" Json.nat?
     if parts == 0 then .error "no parts"
@@ -160,7 +187,7 @@ def respond (state : State) (request : Json) : Except String (IO (Json × State)
 where
   load (file : String) (isByText : Bool) : IO Intl.Implementation := do
     let data ← IO.ofExcept (← Run.readLocales file)
-    IO.ofExcept (if isByText then Run.byTheText data else Run.implementation .test262 data)
+    IO.ofExcept (if isByText then Run.byTheText data else Run.implementation .test262 data (isWhole := true))
 
 end Run.Locales
 

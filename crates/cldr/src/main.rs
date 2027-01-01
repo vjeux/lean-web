@@ -1,5 +1,5 @@
 #![forbid(unsafe_code)]
-//! Unicode's locale data, for Intl (spec 017 FR3): `cldr gen [--check]` writes the grammars of UTS #35 and ISO 4217's list of currencies as Lean, `cldr data <version> <file>` the locale data of a version as
+//! Unicode's locale data, for Intl (spec 017 FR3): `cldr gen [--check]` writes the grammars of UTS #35, ISO 4217's list of currencies and the locales that ICU takes as Lean, `cldr data <version> <file>` the locale data of a version as
 //! a file that a run of Lean reads, and `cldr coverage --input zic=<directory> --input iso-4217=<directory>` counts the sentences of two manuals of the time zone database's code and that list (`units::run`). The
 //! crate `tzdb` writes the lines of that database.
 
@@ -12,7 +12,7 @@ use std::path::Path;
 use std::process::ExitCode;
 
 use anyhow::{Context as _, Result, bail};
-use cldr::{currencies, data};
+use cldr::{currencies, data, icu};
 use versions::Versions;
 
 fn main() -> ExitCode {
@@ -68,11 +68,16 @@ fn run(arguments: &[String]) -> Result<bool> {
     let published = latest.version(currencies::INPUT)?;
     let digits = currencies::read(&latest.directory(currencies::INPUT)?, published)?;
     modules.push(("Currencies.lean".to_string(), currencies::module(published, &digits)));
+    // The engines have an older release than the newest one, which goes with the newest data.
+    let releases = [latest.version_of_profiles(icu::INPUT)?, latest.version(icu::INPUT)?];
+    let taken = releases.map(|version| Ok((version, icu::read(&known.fetched(icu::INPUT, version)?)?)));
+    let taken = taken.into_iter().collect::<Result<Vec<_>>>()?;
+    modules.push(("Icu.lean".to_string(), icu::module(&taken)));
     let (files, directory) = (generated::files(modules)?, Path::new(DIRECTORY));
     if is_check {
         return generated::is_right(directory, &files);
     }
-    println!("Intl's grammars and currencies: {}", generated::write(directory, &files)?);
+    println!("Intl's grammars, currencies and locales: {}", generated::write(directory, &files)?);
     Ok(true)
 }
 

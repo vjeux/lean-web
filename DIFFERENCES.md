@@ -1462,6 +1462,15 @@ Each difference here is a correction in `spec-data/ecma402/13/corrections.txt`, 
 - **Approval**: vjeux, Dec 28 2026, 08:49 Paris: "Thanks! Let's build what is live for these cases instead of the literal spec. Keep it in differences.md". Coordinator's decision that it covers this case, Jan 1 2027.
 - **Tests**: `corrections_have_a_page_and_fit`, `corrections_are_those_of_the_profiles`, `nativeDigits`; `tests/profiles/native-numbering-systems.js`; test262: the 2 runs of `intl402/Locale/prototype/getNumberingSystems/selected-outputs.js` fail without the correction and pass with it.
 
+### The locale of an object inside of another one, by profile (§18.1.1, step 17; §13.5.14, step 6)
+
+- **The reference**: an Intl.RelativeTimeFormat makes an Intl.PluralRules for its locale, and an Intl.DurationFormat an Intl.ListFormat, each of which looks for it among the locales of its own service.
+- **Here** ([intl-locale-of-an-inner-object](docs/spec-issues/intl-locale-of-an-inner-object.md)): with the profile `v8` the inner object has the locale of the outer one, whatever its service has. The other profiles follow the text.
+- **Why**: each engine profile does what its engine does. V8's services have locales of their own (`locales-of-each-service` in [disagreements.md](docs/disagreements.md)), and by the text a duration in Low German would be a list in English.
+- **The engines**: V8 does so. In SpiderMonkey and JavaScriptCore these services have the same locales, so nothing tells the two ways apart.
+- **Approval**: vjeux, Dec 28 2026, 08:49 Paris: "Thanks! Let's build what is live for these cases instead of the literal spec. Keep it in differences.md".
+- **Tests**: `corrections_have_a_page_and_fit`, `corrections_are_those_of_the_profiles`; `tests/profiles/locale-of-an-inner-object.js`.
+
 ### The exponent of a number has the digits of its numbering system (§16.5.5)
 
 - **The reference**: the digits of a number are those of the numbering system, and the exponent behind them has those of ASCII.

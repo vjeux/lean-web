@@ -3,6 +3,8 @@
 The 78 years of `Persian.later` in `lean/EcmaEngine/Calendars/Persian.lean`, in which the leap year of the Persian calendar comes one year later than by the
 rule of 33 years, are taken from [ICU](https://github.com/unicode-org/icu) 79.1, `icu4c/source/i18n/persncal.cpp` (`nonLeapYears`).
 
+The names of locales in `lean/Intl/Data/Gen/Icu.lean`, which ICU takes from Unicode's locale data, are taken from `tools/cldr/cldr-to-icu/config.xml` of ICU 78.3 and 79.1.
+
 They are under the license below, and not under the MIT license of the rest of the repository.
 
 UNICODE LICENSE V3

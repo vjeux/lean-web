@@ -2,8 +2,8 @@
 //! laws they break; that what passes keeps to the text is a theorem, `Intl.Implementation.is_lawful`.
 //!
 //! A case is a service and a document of the data, `NumberFormat/de_AT`, for all locales that have it, or a service and a locale without a document, `NumberFormat/ku-IQ`, for §9.1 asks for less narrow tags with those
-//! that have one. One more, `all`, is about what is there for every locale, and is refused when the others leave a locale out (`Run.Locales.each_is_asked_about`). A version that the engines bring has the same cases
-//! once more, below `profiles/`, and a second one below `profiles-2/`.
+//! that have one. One more, `all`, is about what is there for every locale, and is refused when the others leave a locale out (`Run.Locales.each_is_asked_about`); and `lists/v8` and its like are about the locales that
+//! an implementation has, which are fewer, for ICU does not take all data (`Run.Locales.lists_of`). A version that the engines bring has the same cases once more, below `profiles/`, and a second one below `profiles-2/`.
 
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
@@ -42,6 +42,9 @@ const SERVICES: [&str; 8] = [
 /// In how many cases the locales of Intl.Collator are asked about, each of which makes the collators of its own ones. Only the program knows which locales these are.
 const PARTS: usize = 16;
 
+/// The profiles that have a list of locales for each service (spec 017 FR5). The program refuses another name.
+const PROFILES: [&str; 4] = ["v8", "spidermonkey", "javascriptcore", "test262"];
+
 /// What has to be so of a release that is made for it, `held/<name>`: names of `Run.LocalesTest.held`. The program refuses one that isn't there.
 /// spec 017 FR4, spec 005 FR13: the laws about dates notice a locale without formats.
 const HELD: [&str; 1] = ["noticed_in_dates"];
@@ -79,6 +82,9 @@ impl Suite for Locales {
                 "all".to_string(),
                 json!({ "ask": "all", "services": SERVICES, "documents": documents, "tags": tags }),
             );
+            for profile in PROFILES {
+                add(format!("lists/{profile}"), json!({ "ask": "lists", "profile": profile }));
+            }
             for service in SERVICES {
                 for document in &documents {
                     let request = json!({ "ask": "locale", "service": service, "document": document });

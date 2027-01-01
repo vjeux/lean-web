@@ -94,6 +94,7 @@ open Ecma Ecma.Notation
 - `LawsTest.lean`: the small implementation, and data that the requirements refuse. `BehaviourTest.lean`: what the checks of the locale data notice in a small release. `NumeralsTest.lean`: which patterns of dates ask for other numerals than their locale has, and how these are written.
 - `Text.lean`: reading and changing short texts by total functions, with theorems about what each does for every text.
 - `Implementation.lean`: what one brings, the data of the locales, the time zones and what a profile chooses, as one value.
+- `Locales.lean` and `Available.lean`: which locales there are and where the data of each are. The engines have those that ICU takes from the data, by its own lists (`Data/Gen/Icu.lean`), and V8 other ones for each service. `AvailableTest.lean` has a small release with such lists.
 - `Answers/`: what it answers to each operation that ECMA-402 leaves to it, by the parts of the text, as functions of the arguments and the store of a run; `Model.lean` is the model of ECMA-262 with these.
 - `RealmTest.lean`: the 23 objects of a new realm are what the text says of them.
 - `CorrectionsTest.lean`: what a profile does otherwise than the text, by the names of its corrections.
@@ -113,6 +114,7 @@ UTS #35 says how Unicode's locale data (CLDR) are read and what they mean. It is
 - `Zones/`: the time zone database, its rules as transitions, and names of zones.
 - `Regions/`, `Lists.lean`, `Segments.lean`: what regions prefer, lists, and breaks by language.
 - `Collation/`: which collation a locale has, and a collator from its rules, which is made when somebody asks for it (`Collators`). The order itself is in `subprojects/unicode`.
+- `RequestsTest.lean`: what the engines and the text say otherwise of a request for a date, one thing at a time, in a small release.
 - `Matching.lean`: which tags a range such as `de-*-DE` is for (RFC 4647).
 
 The words of ECMA-402 are not in this repository, so what is said about a step names its section. `lake build Intl` makes the library.
