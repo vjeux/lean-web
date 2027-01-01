@@ -109,9 +109,6 @@ Wasm.Spec.Ttypeuse_: a theorem: spec 016 FR2
 Wasm.Spec.Ttypeuse_.*: a theorem: spec 016 FR2
 Wasm.Spec.TuN: a theorem: spec 016 FR2
 
-# The document's own sketch of a validation algorithm: it accepts what the rules do, of the instructions that it shows (`Wasm.Algorithm.is_the_rules`).
-Wasm.Algorithm.Checks: a theorem: spec 016 FR16
-Wasm.Algorithm.Checks.*: a theorem: spec 016 FR16
 # What the theorems about principal types are about, which come at the very end (spec 001 DEC-12).
 Wasm.Principal.*: a theorem: spec 016 FR16
 

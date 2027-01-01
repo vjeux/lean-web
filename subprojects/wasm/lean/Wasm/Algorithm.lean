@@ -4,8 +4,8 @@ import Wasm.Gen.ExecutionValues
 # The document's validation algorithm
 
 `appendix/algorithm.rst` sketches how a sequence of opcodes is checked in one pass, "in typed pseudo code whose semantics is intended to be self-explanatory". Each function is here under its name, with its lines behind a
-bar, and a test holds these to the page: each is there, and none of the page's is missing. Two of its cases do not say what the typing rules do, and follow the rules here (`docs/spec-issues/wasm-validation-algorithm.md`). The rules themselves are `Spec.Instr_ok`; that this
-finds exactly what they derive is not proved yet (spec 016 FR16).
+bar, and a test holds these to the page: each is there, and none of the page's is missing. Three of its cases do not say what the typing rules do, and follow the rules here (`docs/spec-issues/wasm-validation-algorithm.md`). The rules themselves are `Spec.Instr_ok`, and
+`is_the_rules` in `Validation/Opcodes.lean` proves that this finds exactly what they derive (spec 016 FR16).
 
 The types of the pseudo code are those of the language: "These representations assume that all types have been closed by substituting all type indices with their respective defined types."
 
@@ -81,12 +81,12 @@ structure Checks where
   matches_val : ValType → ValType → Bool
   matches_ref : ValType → ValType → Bool
 
-/-- What these checks have to say: what the rules do under a context whose types are closed. -/
-structure Checks.Right (c : Checks) (C : Context) : Prop where
-  val : ∀ t, c.validate_val_type t = true ↔ Spec.Valtype_ok C t
-  ref : ∀ t, c.validate_ref_type t = true ↔ Spec.Reftype_ok C t
-  vals : ∀ t_1 t_2, c.matches_val t_1 t_2 = true ↔ Spec.Valtype_sub C t_1 t_2
-  refs : ∀ t_1 t_2, c.matches_ref t_1 t_2 = true ↔ Spec.Valtype_sub C t_1 t_2
+/-- What these checks have to say of the types that validation has: what the rules do under a context whose types are closed. -/
+structure Checks.Right (c : Checks) (C : Context) (Has : ValType → Prop) : Prop where
+  val : ∀ t, Has t → (c.validate_val_type t = true ↔ Spec.Valtype_ok C t)
+  ref : ∀ t, Has t.toValType → (c.validate_ref_type t = true ↔ Spec.Reftype_ok C t)
+  vals : ∀ t_1 t_2, Has t_1 → Has t_2 → (c.matches_val t_1 t_2 = true ↔ Spec.Valtype_sub C t_1 t_2)
+  refs : ∀ t_1 t_2, Has t_1 → Has t_2 → (c.matches_ref t_1 t_2 = true ↔ Spec.Valtype_sub C t_1 t_2)
 
 /--     | func is_func(t : comp_type) : bool -/
 def is_func : CompType → Bool | .FUNC _ _ => true | _ => false
@@ -96,6 +96,18 @@ def is_struct : CompType → Bool | .STRUCT _ => true | _ => false
 
 /--     | func is_array(t : comp_type) : bool -/
 def is_array : CompType → Bool | .ARRAY _ => true | _ => false
+
+/-- `t.params`, of a function type. -/
+def params : CompType → List ValType | .FUNC ts _ => ts | _ => []
+
+/-- `t.results`, of a function type. -/
+def results : CompType → List ValType | .FUNC _ us => us | _ => []
+
+/-- `field.mut` -/
+def is_mut : FieldType → Bool | .mk mut? _ => mut?.isSome
+
+/-- `t.fields`, of a structure type. -/
+def fields : CompType → List FieldType | .STRUCT fts => fts | _ => []
 
 /-- "Finally, the following function computes the least precise supertype of a given heap type (its corresponding top type)". It has none for `Bot`, which "CannotOccurInSource".
 
@@ -123,7 +135,7 @@ def top_heap_type : HeapType → Option HeapType
   | .FUNC | .NOFUNC => some .FUNC
   | .EXTERN | .NOEXTERN => some .EXTERN
   | .EXN | .NOEXN => some .EXN
-  | .DEF rt n => (expand_def ⟨rt, n⟩).map fun | .STRUCT _ | .ARRAY _ => .ANY | .FUNC _ _ => .FUNC
+  | .DEF rt n => (expand_def ⟨rt, n⟩).map fun t => if is_struct t || is_array t then .ANY else .FUNC
   | .BOT | .IDX _ | .REC _ => none
 
 /-! ## Context and stacks -/
@@ -154,8 +166,8 @@ structure CtrlFrame where
   unreachable : Bool
 
 /-- The global variables of the algorithm: "it is maintained in a set of global variables", and "these stacks are simply maintained as global variables". The first of a stack is its top: "`ctrls[0]` accesses the element pushed
-last". The document does not declare `tags`, which its cases for `throw` and `try_table` use. Functions and tags
-have their defined type here, of which `expand_def` gives the function type.
+last". The document does not declare `tags`, which its cases for `throw` and `try_table` use: a tag has its function type
+here, as a function has.
 
     | var return_types : list(val_type)
     | var types : array(def_type)
@@ -178,10 +190,10 @@ structure State where
   locals : List ValType
   locals_init : List Bool
   globals : List GlobalType
-  funcs : List DefType
+  funcs : List CompType
   tables : List TableType
   mems : List MemType
-  tags : List DefType
+  tags : List CompType
   vals : List ValType
   inits : List Nat
   ctrls : List CtrlFrame
@@ -244,10 +256,11 @@ def pop_val_of (c : Checks) (expect : ValType) : Check ValType := do
     | return actual
 -/
 def pop_ref : Check RefType := do
-  match ← pop_val with
+  let actual ← pop_val
+  error_if (!is_ref actual)
+  match actual with
   | .REF null? ht => return .REF null? ht
-  | .BOT => return .REF none .BOT
-  | _ => throw ()
+  | _ => return .REF none .BOT
 
 /--     | func push_vals(types : list(val_type)) = foreach (t in types) push_val(t) -/
 def push_vals (types : List ValType) : Check Unit := types.forM push_val
@@ -357,16 +370,11 @@ inductive Opcode where
   | br_on_cast (n : Nat) (rt1 rt2 : RefType) | return_ | call_ref (x : Nat) | return_call_ref (x : Nat) | struct_new (x : Nat) | struct_set (x n : Nat) | throw_ (x : Nat)
   | try_table (t1s t2s : List ValType) (handlers : List Handler)
 
-/-- The parameters and results of a function type. -/
-def functionType : CompType → Option (List ValType × List ValType)
-  | .FUNC ts us => some (ts, us)
-  | _ => none
-
 /-- `Ref(Def(types[x]), null)` -/
 def refTo (dt : DefType) (null? : Option Null) : ValType := .REF null? (.DEF dt.rectype dt.n)
 
 /-- The parameters of the tag `x`: `tags[x].type.params`. -/
-def tagParams (x : Nat) : Check (List ValType) := do return (← given ((← given (expand_def (← given (← get).tags[x]?))) |> functionType)).1
+def tagParams (x : Nat) : Check (List ValType) := do return params (← given (← get).tags[x]?)
 
 /-- `diff_ref_type`, which is `$diffrt` in the chapter on validation. -/
 def diff_ref_type : RefType → RefType → RefType := Spec.diffrt
@@ -597,47 +605,56 @@ def validate (c : Checks) : Opcode → Check Unit
   -- case (call_ref x) let t = expand_def(types[x]) error_if(not is_func(t)) pop_val(Ref(Def(types[x]), true)) pop_vals(t.params) push_vals(t.results)
   | .call_ref x => do
     let dt ← given (← get).types[x]?
-    let (params, results) ← given (functionType (← given (expand_def dt)))
+    let t ← given (expand_def dt)
+    error_if (!is_func t)
     let _ ← pop_val_of c (refTo dt (some .NULL))
-    let _ ← pop_vals c params
-    push_vals results
+    let _ ← pop_vals c (params t)
+    push_vals (results t)
   -- case (return_call_ref x) … error_if(t.results.len() =/= return_types.len()) push_vals(t.results) pop_vals(return_types) unreachable()
   | .return_call_ref x => do
     let dt ← given (← get).types[x]?
-    let (params, results) ← given (functionType (← given (expand_def dt)))
+    let t ← given (expand_def dt)
+    error_if (!is_func t)
     let _ ← pop_val_of c (refTo dt (some .NULL))
-    let _ ← pop_vals c params
-    error_if (results.length ≠ (← get).return_types.length)
-    push_vals results
+    let _ ← pop_vals c (params t)
+    error_if ((results t).length ≠ (← get).return_types.length)
+    push_vals (results t)
     let _ ← pop_vals c (← get).return_types
     unreachable
   -- case (struct.new x) … for (ti in reverse(t.fields)) pop_val(unpack_field(ti)) push_val(Ref(Def(types[x]), false))
   | .struct_new x => do
     let dt ← given (← get).types[x]?
-    match ← given (expand_def dt) with
-    | .STRUCT fields => do let _ ← pop_vals c (fields.map unpack_field); push_val (refTo dt none)
-    | _ => throw ()
+    let t ← given (expand_def dt)
+    error_if (!is_struct t)
+    let _ ← pop_vals c ((fields t).map unpack_field)
+    push_val (refTo dt none)
   -- case (struct.set x n) … error_if(not field.mut) pop_val(unpack_field(field)) pop_val(Ref(Def(types[x]), true))
   | .struct_set x n => do
     let dt ← given (← get).types[x]?
-    match ← given (expand_def dt) with
-    | .STRUCT fields => match ← given fields[n]? with
-      | .mk (some .MUT) t => do let _ ← pop_val_of c (Spec.unpack t); let _ ← pop_val_of c (refTo dt (some .NULL))
-      | .mk none _ => throw ()
-    | _ => throw ()
+    let t ← given (expand_def dt)
+    error_if (!is_struct t)
+    let field ← given (fields t)[n]?
+    error_if (!is_mut field)
+    let _ ← pop_val_of c (unpack_field field)
+    let _ ← pop_val_of c (refTo dt (some .NULL))
   -- case (throw x) pop_vals(tags[x].type.params) unreachable()
   | .throw_ x => do let _ ← pop_vals c (← tagParams x); unreachable
-  -- case (try_table t1*->t2* handler*)
+  -- case (try_table t1*->t2* handler*). A handler that hands on a reference gives `(ref exn)`, which is never null (`Catch_ok`); `Exnref` can be.
   | .try_table t1s t2s handlers => do
     let _ ← pop_vals c t1s
     handlers.forM fun handler => do
       push_ctrl .catch_ [] (← label handler.label)
       match handler with
       | .catch_ x _ => push_vals (← tagParams x)
-      | .catch_ref x _ => do push_vals (← tagParams x); push_val (.REF (some .NULL) .EXN)
+      | .catch_ref x _ => do push_vals (← tagParams x); push_val (.REF none .EXN)
       | .catch_all _ => pure ()
-      | .catch_all_ref _ => push_val (.REF (some .NULL) .EXN)
+      | .catch_all_ref _ => push_val (.REF none .EXN)
       let _ ← pop_ctrl c
     push_ctrl .try_table t1s t2s
+
+/-- "The algorithm is expressed over the flat sequence of opcodes as occurring in the binary format, and performs only a single pass over it." -/
+def validateAll (c : Checks) : List Opcode → Check Unit
+  | [] => pure ()
+  | op :: ops => do validate c op; validateAll c ops
 
 end Wasm.Algorithm
