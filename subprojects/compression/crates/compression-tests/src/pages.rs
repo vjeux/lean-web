@@ -29,8 +29,8 @@ const ENCODERS: [(Kind, &[&str]); 3] = [
     (Kind::Webkit, &["deflate", "deflate-raw", "gzip"]),
 ];
 
-/// Those for which the decoder of `DecompressionStream` is here with its pieces. For the others the library is asked what a stream decodes to.
-const WITH_PIECES: [&str; 3] = ["deflate", "deflate-raw", "gzip"];
+/// Those for which the decoder of `DecompressionStream` is here with its pieces: all that there are.
+const WITH_PIECES: [&str; 4] = ["deflate", "deflate-raw", "gzip", "brotli"];
 
 /// The names of codings, with a format whose streams are bodies in them.
 const CODINGS: [(&str, Format); 13] = [

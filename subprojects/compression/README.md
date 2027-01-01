@@ -205,7 +205,7 @@ open Compression
 
 What such an encoder writes decodes to what the page wrote, whatever its chunks are: `Encoders.Chromium.chromium_streams_decode_to_their_input` and its siblings for Firefox and WebKit.
 
-**What isn't here yet:** the same theorem for what Firefox writes in `brotli`, and the pieces that its `DecompressionStream` gives of `brotli`; [the plan](specs/062-compression/plan.md) has the order.
+**What isn't here yet:** the same theorem for what Firefox writes in `brotli`; [the plan](specs/062-compression/plan.md) has the order.
 
 ## What is in this folder
 
@@ -224,7 +224,7 @@ What such an encoder writes decodes to what the page wrote, whatever its chunks 
 | LZW as GIF has it (GIF89a, appendix F) | `Compression.Lzw.Expand` | `Lzw.decode`, with the minimum code size of an image, the codes of its data sub-blocks, put together, and how many values it has; `Lzw.expand` gives the table too, which the next image of a file begins with in Firefox |
 | Zstandard (RFC 8878) | `Compression.Zstd.Frame` | `Zstd.decode` for one frame, `Zstd.decodeFrames` for all of a file, with a `Dictionary`; `Zstd.skippables` finds the skippable frames of a file; `Zstd.codingLimits` are those of the content coding (RFC 9659) |
 | The content codings of HTTP (RFC 9110 §8.4.1, RFC 9659, RFC 9842) | `Compression.Coding` | `Coding.decode`, with the names of the codings as the header has them, and the dictionary for `dcb` and `dcz`; `Compression.DictionaryCoding` has the two codings with a dictionary by themselves |
-| What a browser's `CompressionStream` writes and its `DecompressionStream` reads, in zlib's three formats, and what Firefox's writes in `brotli` | `Compression.Encoders.Chromium`, `Compression.Encoders.Firefox`, `Compression.Encoders.WebKit`, `Compression.Decoders.Chromium`, `Compression.Decoders.Firefox`, `Compression.Decoders.WebKit` | `compress`, `compressBrotli` and `decompress`, with the chunks that a page writes |
+| What a browser's `CompressionStream` writes and its `DecompressionStream` reads, in zlib's three formats, and what Firefox's writes and reads in `brotli`; what each throws for a name and a chunk that it doesn't take | `Compression.Encoders.Chromium`, `Compression.Encoders.Firefox`, `Compression.Encoders.WebKit`, `Compression.Decoders.Chromium`, `Compression.Decoders.Firefox`, `Compression.Decoders.WebKit`, `Compression.Encoders.Given` | `compress`, `compressBrotli`, `decompress` and `decompressBrotli`, with the chunks that a page writes; `lookedUp` and `checked` |
 | CRC-32, Adler-32 | `Compression.Crc32`, `Compression.Adler32` | `of`, and `update` for the next piece |
 | XXH32, XXH64, XXH3-64, XXH3-128 | `Compression.XxHash.Digest` | `digest32`, `digest64`, `digest3` and `digest128`, with a seed or a secret; `Algorithm.update` for the next piece |
 

@@ -5,6 +5,7 @@ import Compression.Deflate.Wrapped
 import Compression.Coding
 import Compression.Decoders.Chromium
 import Compression.Decoders.Firefox
+import Compression.Decoders.FirefoxBrotli
 import Compression.Decoders.WebKit
 import Compression.Encoders.Chromium
 import Compression.Encoders.Firefox
@@ -315,8 +316,11 @@ def respond (request : Json) : Except String (IO Json) := do
       | "firefox" => pure (Encoders.StreamFormat.named, Decoders.Firefox.decompress)
       | "webkit" => pure (Encoders.WebKit.named, Decoders.WebKit.decompress)
       | other => .error s!"no decoder of `{other}`"
-    let some from_ := read (← request.get "from" Json.str?) | .error "no such format"
-    let given := decompress from_ (← items "chunks" Json.hex? request)
+    let name ← request.get "from" Json.str?
+    let chunks ← items "chunks" Json.hex? request
+    let given ← if named = "firefox" ∧ name = "brotli" then pure (Decoders.Firefox.decompressBrotli chunks) else match read name with
+      | some from_ => pure (decompress from_ chunks)
+      | none => .error "no such format"
     return pure (.obj (("pieces", .arr (given.map fun own => .arr (own.pieces.map .ofHex))) ::
       (given.getLast?.bind (·.failed)).toList.map fun message => ("message", .str message)))
   | "negotiation" => let answered ← negotiation request; return pure answered

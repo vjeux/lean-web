@@ -32,6 +32,12 @@ BrotliCompressionStreamAlgorithms::Init/1 Compression.Encoders.Firefox.compressB
   [[nodiscard]] nsresult BrotliCompressionStreamAlgorithms::Init() { mState
 BrotliCompressionStreamAlgorithms::Compress/1 Compression.Encoders.Firefox.inBuffers, Compression.Encoders.Firefox.brotliPieces
   void BrotliCompressionStreamAlgorithms::Compress( JSContext* aCx,
+BrotliDecompressionStreamAlgorithms::Create/1 Compression.Decoders.Firefox.decompressBrotli, Compression.Decoders.Firefox.Brotli
+  Result<already_AddRefed<BrotliDecompressionStreamAlgorithms>, nsresult>
+BrotliDecompressionStreamAlgorithms::Init/1 Compression.Decoders.Firefox.Brotli, Compression.Brotli.Rules.reference
+  [[nodiscard]] nsresult BrotliDecompressionStreamAlgorithms::Init( bool
+BrotliDecompressionStreamAlgorithms::Decompress/1 Compression.Decoders.Firefox.Brotli.transform, Compression.Decoders.Firefox.Brotli.run, Compression.Decoders.Firefox.inPieces, Compression.Decoders.Firefox.errorName, Compression.Decoders.Firefox.isFoundAtTheEnd, Compression.Decoders.Firefox.Ring.grow
+  bool BrotliDecompressionStreamAlgorithms::Decompress( JSContext* aCx,
 intoZLibFlush/1 Compression.Encoders.Zlib.Stream.deflate, Compression.Decoders.Inflates.inflate
   NS_IMPL_CYCLE_COLLECTION_INHERITED(ZLibCompressionStreamAlgorithms,
 ZLibWindowBits/1 Compression.Encoders.StreamFormat, Compression.Encoders.Zlib.headerOf, Compression.Decoders.raw, Compression.Decoders.zlib, Compression.Decoders.gzip
