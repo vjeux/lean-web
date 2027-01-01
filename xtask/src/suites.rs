@@ -86,17 +86,40 @@ pub fn conformance(repo: &Repo, args: &Args) -> Result<Verdict> {
         if_present: args.flag("if-present"),
         last: args.flag("last"),
         resume,
-        jobs: number("jobs")?.unwrap_or(default_jobs()),
+        jobs: number("jobs")?
+            .unwrap_or_else(|| if own.is_some() { jobs_of_a_crate() } else { default_jobs() }),
         occasion,
         steps: number("steps")?,
         seconds: number("seconds")?,
         update,
     };
+    let is_ours = settings.program.is_none() || args.value("runner").is_none();
     let summary = match own {
         Some(own) => own.run(repo, set, settings)?,
         None => test262(repo, set, settings)?,
     };
+    if is_ours && suite == "test262" {
+        write_summary(repo, suite, set, &summary)?;
+    }
     Ok(Verdict::pass_if(summary.unexpected == 0))
+}
+
+/// How the last run of a suite went, which the program of its crate writes, and this one for test262: whoever has started it as a process of its own reads it there.
+pub fn summary_file(repo: &Repo, suite: &str, set: &str) -> PathBuf {
+    repo.path(format!("target/conformance/{}-{set}.summary.json", suite.replace('/', "-")))
+}
+
+fn write_summary(repo: &Repo, suite: &str, set: &str, summary: &Summary) -> Result<()> {
+    let file = summary_file(repo, suite, set);
+    std::fs::write(&file, serde_json::to_string(summary)?)
+        .with_context(|| format!("writing {}", file.display()))
+}
+
+/// That of the last run.
+pub fn last_summary(repo: &Repo, suite: &str, set: &str) -> Result<Summary> {
+    let file = summary_file(repo, suite, set);
+    let text = std::fs::read_to_string(&file).with_context(|| format!("reading {}", file.display()))?;
+    serde_json::from_str(&text).with_context(|| format!("reading {}", file.display()))
 }
 
 /// What a landing runs of a suite: nothing unexpected, and no line left in the expectations that is not true any more (spec 004 FR5).
@@ -136,7 +159,8 @@ pub struct Settings {
 impl Settings {
     /// Everything that the expectations of a suite say runs, on the semantics, as in the cycle.
     pub fn whole(repo: &Repo, suite: &str, set: &str) -> Result<Settings> {
-        Ok(Settings { program: Some(lean_runner(repo)?), ..Settings::own(repo, suite, set) })
+        let program = Some(lean_runner(repo)?);
+        Ok(Settings { program, jobs: default_jobs(), ..Settings::own(repo, suite, set) })
     }
 
     /// The same for a suite of a sub-project.
@@ -148,7 +172,7 @@ impl Settings {
             if_present: false,
             last: false,
             resume: false,
-            jobs: default_jobs(),
+            jobs: jobs_of_a_crate(),
             occasion: Occasion::Cycle,
             steps: None,
             seconds: None,
@@ -179,7 +203,7 @@ pub fn test262(repo: &Repo, set: &str, settings: Settings) -> Result<Summary> {
         // The runs that are not long have the rest of the memory, and before a release there are none.
         let free = processes::free_memory();
         let room = if settings.occasion == Occasion::Release { free / 10 * 9 } else { free / 2 };
-        let long = Long { limits: budget, room, expected: OF_A_LONG_RUN };
+        let long = Long { limits: budget, room, at_the_end: free / 10 * 9, expected: OF_A_LONG_RUN };
         (landing, (settings.occasion != Occasion::Landing).then_some(long))
     };
     if !settings.last {
@@ -203,6 +227,7 @@ pub fn test262(repo: &Repo, set: &str, settings: Settings) -> Result<Summary> {
         landing_steps: landing.steps,
         limits,
         long,
+        shared: None,
         named: Some(named),
         update: settings.update,
         log: settings.log,
@@ -354,6 +379,11 @@ const OF_A_LONG_RUN: u64 = 2_000;
 /// One runner per processor, as long as they have room in the half of the memory that the long runs leave.
 pub fn default_jobs() -> u64 {
     processes::jobs(2 * OF_A_RUNNER)
+}
+
+/// A runner of a crate's suite for each processor: how many go at once is for the program of the crate to say, by what each run had the last time (`--together`).
+fn jobs_of_a_crate() -> u64 {
+    processors::share() as u64
 }
 
 /// What a runner takes for a run that is not long, in MiB: all of test262 takes 26 GB with 160 of them, which is 164 for each, and the largest 575 (Dec 30 2026).

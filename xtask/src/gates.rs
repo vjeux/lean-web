@@ -326,13 +326,28 @@ const CALLERS: &str = "lean: callers";
 
 /// Whether the steps of a landing run beside each other: where there are processors and memory for the builds or `replay` with the tests and the suites beside
 /// them. On a smaller machine they run one after the other, each with all processors.
-fn has_room(all: Share) -> bool {
+pub fn has_room(all: Share) -> bool {
     all.processors >= 64 && all.megabytes >= 60_000
+}
+
+/// This program with another command, on this checkout: everything is written that a generator writes, and the step before it has built what cargo builds.
+pub fn this_program(repo: &Repo, args: &[&str]) -> Result<Command> {
+    let mut command = Command::new(std::env::current_exe().context("finding this program")?);
+    // It finds the checkout by its package, as when cargo runs it.
+    command.args(args).current_dir(&repo.root).env("CARGO_MANIFEST_DIR", repo.path("xtask"));
+    generate::is_written(&mut command);
+    programs::are_there(repo, &mut command);
+    Ok(command)
+}
+
+/// clippy, or another command of cargo that builds nothing for others, in a directory of its own: cargo lets one process at a time use one.
+pub fn in_its_own_directory<'a>(repo: &Repo, command: &'a mut Command) -> &'a mut Command {
+    command.env("CARGO_TARGET_DIR", repo.path(OF_CLIPPY))
 }
 
 /// The memory that a step takes with all that it starts, in MiB: some more than was measured on Dec 30 2026 with 160 processors, `at its own peak`. A step that takes more
 /// than it says is named at the end of the check.
-mod takes {
+pub mod takes {
     /// What a command takes that reads the repository, or a suite whose cases are small.
     pub const LITTLE: u64 = 2_000;
     /// The counts: the reader of ECMA-262 and of the web's texts alone takes 5.5 GB, and a machine that lands asks each reader twice, where it can open everything and where it cannot, and each of the base's too
@@ -356,6 +371,23 @@ mod takes {
     pub const SUITE: u64 = 3_000;
     /// The texts of all tests, and what all modules say.
     pub const KNOWLEDGE: u64 = 4_000;
+    /// The tests of `cargo xtask`, built once more, and one program of them for each day: 16,424 on Jan 1 2027.
+    pub const TESTS_OF_DAYS: u64 = 18_000;
+    /// Every generator checks itself, and that of Node's own C++ makes all of it again: 46,822 on Jan 1 2027.
+    pub const GENERATORS: u64 = 52_000;
+    /// Runners of a suite with all of its slices, of which a landing has a part. Those of 174 processors have 20 GB in nearly all of them, and the 24 largest runs of AV1 56 GB at their most, which do not
+    /// have that at one time: with 24 GB for all of it one of these had to give way after 5,050 s, and began again (Jan 1 2027).
+    pub const MOST_OF_A_SUITE: u64 = 48_000;
+    /// Runners of test262 whose runs are long, as many as fit: with more than this others would wait for memory.
+    pub const MOST_OF_TEST262: u64 = 110_000;
+    /// The text of all modules, and the threads of the checker that reads it.
+    pub const OF_TEXTS: u64 = 46_000;
+    /// What both Leans have built, read by one program.
+    pub const BOTH_BUILDS: u64 = 7_000;
+    /// A build of everything from nothing by stock Lean, with a process for each of 58 processors: 54,170 on Jan 1 2027.
+    pub const ALL_BY_STOCK: u64 = 60_000;
+    /// What builds or checks the libraries that a build of everything leaves out.
+    pub const OF_APART: u64 = 8_000;
     /// slean's build of everything with a third of 160 processors, but for the libraries that are built by their name (Jan 1 2027: 31,175 and 32,243).
     pub const BUILD: u64 = 34_000;
     /// Stock Lean's: with more than this it is not quicker.
@@ -451,9 +483,8 @@ impl Jobs<'_> {
         // Two calls of cargo that build in one directory wait for each other.
         if has(Check::Rust) {
             jobs.push(job("rust: tests", self.xtask(TESTS)?, &[PROGRAMS], 24, takes::TESTS));
-            // In a directory of its own: cargo lets one process at a time use one, and clippy has nothing of what the others build.
             let mut clippy = self.cargo(CLIPPY);
-            clippy.env("CARGO_TARGET_DIR", self.repo.path(OF_CLIPPY));
+            in_its_own_directory(repo, &mut clippy);
             jobs.push(job("rust: clippy", clippy, &[], 12, takes::CLIPPY));
             jobs.push(job("rust: format", self.cargo(FORMAT), &[], 1, takes::LITTLE));
         } else {
@@ -523,14 +554,8 @@ impl Jobs<'_> {
         Ok(jobs)
     }
 
-    /// This program with another command, on this checkout.
     fn xtask(&self, args: &[&str]) -> Result<Command> {
-        let mut command = Command::new(std::env::current_exe().context("finding this program")?);
-        // It finds the checkout by its package, as when cargo runs it.
-        command.args(args).current_dir(&self.repo.root).env("CARGO_MANIFEST_DIR", self.repo.path("xtask"));
-        generate::is_written(&mut command);
-        programs::are_there(self.repo, &mut command);
-        Ok(command)
+        this_program(self.repo, args)
     }
 
     fn cargo(&self, args: &[&str]) -> Command {
@@ -1050,10 +1075,11 @@ mod tests {
         let of = |plan: &Plan,
                   own: &[OwnSuite],
                   changed: &Differences|
-         -> Vec<(String, Vec<String>, Vec<&'static str>)> {
+         -> Vec<(String, Vec<String>, Vec<String>)> {
             let jobs = with(plan, own, changed, true).into_iter();
             jobs.map(|job| {
-                (job.name, words(&job.command), [job.after, job.beside.into_iter().collect()].concat())
+                let beside = job.beside.map(str::to_string);
+                (job.name, words(&job.command), job.after.into_iter().chain(beside).collect())
             })
             .collect()
         };
@@ -1141,12 +1167,13 @@ mod tests {
         assert_eq!(replayed("Protocol.Json").unwrap(), ["replay", "--while", word.as_str(), "Protocol.Json"]);
         assert_eq!(replayed("Protocol.Gone"), None);
         // Beside the builds where there is room for both, and behind them where one step comes after the other.
+        let by_stock = [BY_STOCK.to_string()];
         for has_room in [true, false] {
             let steps = with(&everything, &[], &is_all, has_room);
             let replay = steps.iter().find(|job| job.name == "lean: replay").unwrap();
             assert_eq!(
                 (replay.beside, &replay.after[..]),
-                if has_room { (Some(BY_STOCK), &[][..]) } else { (None, &[BY_STOCK][..]) }
+                if has_room { (Some(BY_STOCK), &[][..]) } else { (None, &by_stock[..]) }
             );
             assert_eq!(words(&replay.command).contains(&word), has_room);
         }

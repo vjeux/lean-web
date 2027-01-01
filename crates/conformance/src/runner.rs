@@ -6,9 +6,10 @@ use std::collections::BTreeMap;
 use std::io::{BufRead as _, BufReader, Read as _, Write as _};
 use std::path::PathBuf;
 use std::process::{Child, ChildStdin, Command, Stdio};
+use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::mpsc::{Receiver, sync_channel};
 use std::sync::{Arc, Mutex};
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use anyhow::{Context as _, Result};
 use processors::{Had, Received};
@@ -135,10 +136,11 @@ pub fn with_room_to_recurse(command: &mut Command) -> &mut Command {
     command.env("LEAN_STACK_SIZE_KB", STACK.to_string())
 }
 
-/// The memory that long runs have together, in MiB. What one may take is many times what most of them do, so a place in here is for what is expected of a run. When all together have more than there is,
-/// the one that has most beyond that gives way, and can go again with a place for as much as it had.
+/// The memory that runs have together, in MiB. What one may take is many times what most of them do, so a place in here is for what is expected of a run. When all together have more than there is,
+/// one gives way that has more than that, and can go again with a place for as much as it had: the one of which least is lost for what it leaves. (In the cycle of Jan 1 2027 the one that had most
+/// began again after 5,050 s, and everything else had waited for its end.)
 pub struct Room {
-    megabytes: u64,
+    megabytes: AtomicU64,
     seats: Mutex<BTreeMap<usize, Seat>>,
 }
 
@@ -146,6 +148,7 @@ pub struct Room {
 struct Seat {
     expected: u64,
     has: u64,
+    since: Instant,
 }
 
 /// A place in a room, until it is dropped.
@@ -156,18 +159,27 @@ pub struct Seated {
 
 impl Room {
     pub fn new(megabytes: u64) -> Arc<Room> {
-        Arc::new(Room { megabytes, seats: Mutex::default() })
+        Arc::new(Room { megabytes: AtomicU64::new(megabytes), seats: Mutex::default() })
+    }
+
+    /// There is so much now, if that is more.
+    pub fn grow(&self, megabytes: u64) {
+        self.megabytes.fetch_max(megabytes, Ordering::Relaxed);
+    }
+
+    fn megabytes(&self) -> u64 {
+        self.megabytes.load(Ordering::Relaxed)
     }
 
     /// A place for a run of which so much is expected, when there is one beside what the others have or what is expected of them. Where nobody is, there always is.
     pub fn enter(self: &Arc<Room>, expected: u64) -> Option<Seated> {
         let mut seats = self.seats.lock().expect("no thread panicked");
         let taken: u64 = seats.values().map(|seat| seat.expected.max(seat.has)).sum();
-        if !seats.is_empty() && taken + expected > self.megabytes {
+        if !seats.is_empty() && taken + expected > self.megabytes() {
             return None;
         }
         let number = seats.keys().last().map_or(0, |last| last + 1);
-        seats.insert(number, Seat { expected, has: 0 });
+        seats.insert(number, Seat { expected, has: 0, since: Instant::now() });
         Some(Seated { room: self.clone(), number })
     }
 }
@@ -180,10 +192,18 @@ impl Seated {
             own.has = megabytes;
         }
         let together: u64 = seats.values().map(|seat| seat.has).sum();
-        let beyond = |seat: &Seat| seat.has.saturating_sub(seat.expected);
-        let most = seats.iter().max_by_key(|(_, seat)| beyond(seat)).map(|(number, _)| *number);
-        seats.len() > 1 && together > self.room.megabytes && most == Some(self.number)
+        let all: Vec<(usize, Seat)> = seats.iter().map(|(number, seat)| (*number, *seat)).collect();
+        let first = gives_way(&all, Instant::now());
+        seats.len() > 1 && together > self.room.megabytes() && first == Some(self.number)
     }
+}
+
+/// Which of these gives way: of those that have more than was expected of them the one that has run for the shortest time for each MiB that it leaves. One that has only what it was expected to have is none
+/// of them, for it had its place.
+fn gives_way(all: &[(usize, Seat)], now: Instant) -> Option<usize> {
+    let lost = |seat: &Seat| now.duration_since(seat.since).as_secs_f64() / seat.has.max(1) as f64;
+    let beyond = all.iter().filter(|(_, seat)| seat.has > seat.expected);
+    beyond.min_by(|(_, a), (_, b)| lost(a).total_cmp(&lost(b))).map(|(number, _)| *number)
 }
 
 impl Drop for Seated {
@@ -233,6 +253,11 @@ impl Worker {
         let mut worker = Worker::new(program, limits);
         worker.seat = Some(seat);
         worker
+    }
+
+    /// Give it a place among others that share the memory, for what is asked from now on, or take it back.
+    pub(crate) fn sit(&mut self, seat: Option<Seated>) {
+        self.seat = seat;
     }
 
     /// Have what is asked from now on stop at these limits.
@@ -436,7 +461,27 @@ mod tests {
         }
     }
 
-    /// spec 004 FR10: long runs share the memory by what is expected of each, and not by what it may take. When they have more than there is, the one that has most beyond that gives way; it has not ended, and
+    /// spec 004 FR10: of those that have more than was expected of them the one gives way of which least is lost: not one that is nearly done for one that has begun, nor a small one that leaves nothing for a
+    /// large one. Whoever has what it was expected to have stays.
+    #[test]
+    fn who_gives_way_loses_least() {
+        let now = Instant::now() + Duration::from_secs(10_000);
+        let of = |all: &[(u64, u64, u64)]| {
+            let seat = |(expected, has, seconds): &(u64, u64, u64)| Seat {
+                expected: *expected,
+                has: *has,
+                since: now - Duration::from_secs(*seconds),
+            };
+            gives_way(&all.iter().map(seat).enumerate().collect::<Vec<_>>(), now)
+        };
+        // Nine of AV1's streams had 2,500 MB each, of which 512 were expected, and the one that had most had run for 5,050 s.
+        assert_eq!(of(&[(512, 2_510, 5_050), (512, 2_400, 900), (512, 2_450, 4_000)]), Some(1));
+        assert_eq!(of(&[(512, 600, 10), (512, 2_500, 20)]), Some(1));
+        assert_eq!(of(&[(2_500, 2_500, 1), (512, 2_500, 5_000)]), Some(1));
+        assert_eq!(of(&[(2_500, 2_500, 1), (512, 512, 1)]), None);
+    }
+
+    /// spec 004 FR10: long runs share the memory by what is expected of each, and not by what it may take. When they have more than there is, one of those that have more than that gives way; it has not ended, and
     /// can go again with a place for more. One that is alone never has to.
     #[test]
     fn long_runs_give_way_where_there_is_no_room() {
@@ -445,7 +490,7 @@ mod tests {
         assert!(room.enter(20).is_none());
         assert!(!one.has(30) && !two.has(60), "together they have 90");
         assert!(room.enter(5).is_none(), "the second has more than was expected of it");
-        assert!(!two.has(55) && one.has(48), "together 103, and the first has most beyond what was expected");
+        assert!(!two.has(50) && one.has(53), "together 103, and only the first has more than was expected");
         drop(one);
         assert!(!two.has(1_000));
         assert!(room.enter(1).is_none());

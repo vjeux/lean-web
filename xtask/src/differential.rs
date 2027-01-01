@@ -55,7 +55,7 @@ pub const NAMED: &[&str] =
     &[ENGINES[0], ENGINES[1], ENGINES[2], LINES[0], LINES[1], LINES[2], LINES[3], LINES[4], LINES[5]];
 
 /// The Lean program that calculates: a Lake executable, and where Lake puts it.
-const NUMBERS: (&str, &str) = ("lean-web-numbers", ".lake/build/bin/lean-web-numbers");
+pub const NUMBERS: (&str, &str) = ("lean-web-numbers", ".lake/build/bin/lean-web-numbers");
 
 /// The calculations of the last run whose results differ, one on each line, as `--case` takes them.
 const DIFFERENT: &str = "target/differential/numbers.txt";
@@ -252,19 +252,20 @@ fn programs(repo: &Repo, set: &str, what: What, options: Vec<&str>) -> Result<bo
     }
 }
 
-/// Look for differences that nobody knows, for so many seconds, in what programs do in Node or in whether texts are
-/// programs at all: those that show one.
-pub fn search(repo: &Repo, set: &str, is_parsed: bool, seconds: u64) -> Result<Vec<PathBuf>> {
-    let what = if is_parsed { What::Parse } else { What::Engine(0) };
-    let options = ["--seed", &now()?, "--seconds", &seconds.to_string()];
-    if programs(repo, set, what, options.to_vec())? {
-        return Ok(Vec::new());
-    }
-    let directory = repo.path(what.found());
+/// Where a search leaves the programs that do something else in Node, and where the texts that are a program for one of the two alone.
+pub fn found_of_node() -> [String; 2] {
+    [What::Engine(0), What::Parse].map(What::found)
+}
+
+/// The cases that the last search has left in a directory, by their names. What a comparison needs while it runs is in a directory there.
+pub fn cases(repo: &Repo, found: &str) -> Result<Vec<PathBuf>> {
+    let directory = repo.path(found);
     let entries =
         std::fs::read_dir(&directory).with_context(|| format!("reading {}", directory.display()))?;
-    let paths = entries.flatten().map(|entry| entry.path());
-    Ok(paths.filter(|path| path.extension().is_some_and(|extension| extension == "js")).collect())
+    let mut paths: Vec<PathBuf> =
+        entries.flatten().map(|entry| entry.path()).filter(|path| path.is_file()).collect();
+    paths.sort();
+    Ok(paths)
 }
 
 /// Compare Numbers, with these options of the program `numbers`.

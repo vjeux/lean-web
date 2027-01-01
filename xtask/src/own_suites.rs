@@ -25,7 +25,7 @@ use crate::{answers, counts, fetch, lake, layout, mutate, processes, programs, s
 /// What the name of the suite ends with that runs the examples of a part's texts (`crypto/examples`, spec 006 FR17). They are in its `spec-data/`.
 const OF_EXAMPLES: &str = "/examples";
 
-/// How much more time a case has in a landing than its crate says: there every processor is busy, and its two threads do less than two processors would. A case that took 28 s by itself took 50 of its 60 then (Jan 1 2027). The limit is for a runner that hangs, and one that got slower is found by the cycle.
+/// How much more time a case has in a landing and in a cycle than its crate says: there every processor is busy, and two threads of one core do less than two cores. A case that took 28 s by itself took 50 of its 60 then, and once more than that (Jan 1 2027). The limit is for a runner that hangs.
 const IN_A_CROWD: u64 = 2;
 
 /// Where the answers of suites are kept that were run for none of their cases.
@@ -280,10 +280,11 @@ impl OwnSuite {
         command.args(["--origin", &suites::origin(repo)]);
         command.arg("--runner").arg(repo.path(".lake/build/bin").join(runner));
         command.arg("--log").arg(&settings.log);
-        let crowd = if settings.occasion == Occasion::Landing { IN_A_CROWD } else { 1 };
-        let seconds = settings.seconds.unwrap_or(*seconds * crowd).to_string();
-        let jobs = settings.jobs.min(processes::jobs(*megabytes)).to_string();
-        command.args(["--seconds", &seconds, "--megabytes", &megabytes.to_string(), "--jobs", &jobs]);
+        let seconds = settings.seconds.unwrap_or(*seconds * IN_A_CROWD).to_string();
+        // As many runners as there are processors for, and as many of them at once as the memory is enough for, by what each run had the last time and not by what it may have.
+        let (jobs, together) = (settings.jobs.to_string(), (processes::free_memory() / 10 * 9).to_string());
+        command.args(["--seconds", &seconds, "--megabytes", &megabytes.to_string()]);
+        command.args(["--jobs", &jobs, "--together", &together]);
         let flags = [
             ("--landing", settings.occasion == Occasion::Landing && !settings.update),
             ("--if-present", settings.if_present),
@@ -413,16 +414,13 @@ impl OwnSuite {
 
     /// Run such a call, and read what it says at the end.
     fn summary(&self, repo: &Repo, mut command: Command, set: &str) -> Result<Summary> {
-        let summary =
-            repo.path(format!("target/conformance/{}-{set}.summary.json", self.name.replace('/', "-")));
+        let summary = suites::summary_file(repo, &self.name, set);
         command.arg("--summary").arg(&summary);
         let _ = std::fs::remove_file(&summary);
         std::fs::create_dir_all(repo.path("target/conformance")).context("creating target/conformance")?;
         let status = command.status().context("running cargo")?;
         ensure!(matches!(status.code(), Some(0 | 1)), "{} could not run ({status})", self.name);
-        let text =
-            std::fs::read_to_string(&summary).with_context(|| format!("reading {}", summary.display()))?;
-        serde_json::from_str(&text).with_context(|| format!("reading {}", summary.display()))
+        suites::last_summary(repo, &self.name, set)
     }
 }
 

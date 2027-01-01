@@ -729,6 +729,7 @@ done
             landing_steps: u64::MAX,
             limits: Limits { steps: 0, time: Duration::from_secs(60), memory: 1024 },
             long: None,
+            shared: None,
             named: None,
             update: false,
             log: root.join("log.jsonl"),

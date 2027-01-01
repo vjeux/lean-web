@@ -11,6 +11,7 @@ use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 
 use anyhow::{Context as _, Result, ensure};
+use processors::in_parallel_up_to;
 use serde_json::Value;
 
 use crate::axioms::{self, Fact};
@@ -27,6 +28,9 @@ const TEXTS: &str = "target/replay/text";
 /// than these it is no faster.
 const OF_A_THREAD: u64 = 1_000;
 const MOST_THREADS: u64 = 64;
+
+/// What writes the text of a program, and then what checks it, in MiB: 1,835 at most of eleven of them (Jan 1 2027).
+const OF_A_PROGRAM: u64 = 2_500;
 
 /// The kinds of declarations, each a line of a text.
 const KINDS: [&str; 6] = ["axiom", "def", "inductive", "opaque", "quot", "thm"];
@@ -206,20 +210,29 @@ pub fn check(repo: &Repo, built: &Built, modules: &[Module], only_theorems: bool
         .with_context(|| format!("creating {}", texts.directory.display()))?;
     let (mut declarations, mut theorems, mut good) = (0, 0, true);
     let groups = axioms::groups(modules);
-    let ((), largest) = processes::watch(|| {
-        for group in &groups {
-            let own: Vec<Module> = group.iter().map(|module| (*module).clone()).collect();
-            match texts.modules(&own, only_theorems) {
-                Ok((all, ours)) => (declarations, theorems) = (declarations + all, theorems + ours),
-                Err(why) => {
-                    let more =
-                        if own.len() > 1 { format!(" and {} more", own.len() - 1) } else { String::new() };
-                    println!("replay --text: {}{more}: {why:#}", own[0].name);
-                    good = false;
-                }
+    let of_group = |group: &&Vec<&Module>| {
+        let own: Vec<Module> = group.iter().map(|module| (*module).clone()).collect();
+        texts.modules(&own, only_theorems).map_err(|why| {
+            let more = if own.len() > 1 { format!(" and {} more", own.len() - 1) } else { String::new() };
+            format!("{}{more}: {why:#}", own[0].name)
+        })
+    };
+    // The text of everything that a build of all libraries has takes its time on many processors, and more than half of the memory. Those of the programs take one each: one after the other they were 200 s of a cycle with nothing beside them (Jan 1 2027).
+    let (large, small): (Vec<_>, Vec<_>) = groups.iter().partition(|group| group.len() > 1);
+    let (done, largest) = processes::watch(|| {
+        let mut done: Vec<Result<(usize, usize), String>> = large.iter().map(of_group).collect();
+        done.extend(in_parallel_up_to(processes::jobs(OF_A_PROGRAM) as usize, &small, of_group));
+        done
+    });
+    for one in done {
+        match one {
+            Ok((all, ours)) => (declarations, theorems) = (declarations + all, theorems + ours),
+            Err(why) => {
+                println!("replay --text: {why}");
+                good = false;
             }
         }
-    });
+    }
     println!(
         "replay --text: {declarations} declarations accepted in {} texts, with {theorems} theorems written in {} modules",
         groups.len(),

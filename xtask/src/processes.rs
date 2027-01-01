@@ -214,6 +214,8 @@ pub struct Took {
     pub largest: Option<Largest>,
     /// All of them now, each without what it reads of files, in MiB.
     pub together: u64,
+    /// How long processors have worked for those that are there now, all of them together, and for those that these have seen end, in milliseconds.
+    pub worked: u64,
 }
 
 /// What each of these takes now, with all processes below it.
@@ -224,6 +226,7 @@ pub fn taken_below(pids: &[u32]) -> Vec<Took> {
         Took {
             largest: all.iter().filter_map(|pid| largest(*pid)).max_by_key(|own| own.megabytes),
             together: all.iter().filter_map(|pid| own_memory(*pid)).sum(),
+            worked: all.iter().filter_map(|pid| own_time_with_ended(*pid)).sum(),
         }
     };
     pids.iter().map(of).collect()
@@ -529,6 +532,12 @@ fn own_memory(pid: u32) -> Option<u64> {
 /// How long a process has been running on a processor, all of its threads together, in milliseconds.
 fn own_time(pid: u32) -> Option<u64> {
     own_time_in(&fs::read_to_string(format!("/proc/{pid}/stat")).ok()?)
+}
+
+/// The same with those that it has started and seen end, and those that they have.
+fn own_time_with_ended(pid: u32) -> Option<u64> {
+    let stat = fs::read_to_string(format!("/proc/{pid}/stat")).ok()?;
+    Some(time_in(&stat, 11)? + time_in(&stat, 13)?)
 }
 
 /// The same for all processes that this one has started and seen end, with those that they have: what this is more behind the end of one is what that one took.

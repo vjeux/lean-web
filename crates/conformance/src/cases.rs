@@ -327,6 +327,7 @@ fn run(suites: &[&dyn Suite], arguments: impl Iterator<Item = String>) -> Result
         landing_steps: u64::MAX,
         limits: Limits { steps: 0, time: Duration::from_secs(60), memory: 2_048 },
         long: None,
+        shared: None,
         named: None,
         update: false,
         log: PathBuf::new(),
@@ -352,6 +353,8 @@ fn run(suites: &[&dyn Suite], arguments: impl Iterator<Item = String>) -> Result
             "--jobs" => options.jobs = usize::try_from(number(value()?)?)?,
             "--seconds" => options.limits.time = Duration::from_secs(number(value()?)?),
             "--megabytes" => options.limits.memory = number(value()?)?,
+            // What all runners may have together, by what each had the last time.
+            "--together" => options.shared = Some(number(value()?)?),
             "--landing" => options.occasion = Occasion::Landing,
             "--if-present" => options.if_present = true,
             "--last" => options.last = true,

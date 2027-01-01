@@ -613,8 +613,12 @@ pub const COMMANDS: &[Command] = &[
                 help: "replay modules beside a build of theirs that somebody else runs, until this file says `passed`: how a landing calls it",
             },
             Arg::Flag {
+                name: "times-later",
+                help: "leave it to `--times` to replay by themselves those that took too long beside others",
+            },
+            Arg::Flag {
                 name: "times",
-                help: "replay by themselves those that took too long in the last `--while`, and refuse the ones that do then",
+                help: "replay by themselves those that took too long in the last `--while` or `--times-later`, and refuse the ones that do then",
             },
             IF_PRESENT,
             Arg::Positional {

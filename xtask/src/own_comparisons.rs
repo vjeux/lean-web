@@ -17,7 +17,7 @@
 
 use std::collections::BTreeSet;
 use std::ffi::OsStr;
-use std::path::{Path, PathBuf};
+use std::path::Path;
 
 use anyhow::{Context as _, Result, bail, ensure};
 use versions::Versions;
@@ -26,9 +26,9 @@ use crate::cli::Verdict;
 use crate::generate::Lacking;
 use crate::layout::{self, Crate};
 use crate::own_suites::{self, check_named, without_inputs};
-use crate::repo::{self, Repo};
+use crate::repo::Repo;
 use crate::tree::{Finding, Tree};
-use crate::{differential, keep, lake, spec_check};
+use crate::{differential, keep, lake, programs, spec_check};
 
 /// A comparison of a crate.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -194,13 +194,13 @@ impl OwnComparison {
         let inputs = &self.entry.inputs;
         let versions = Versions::load(&repo.root)?;
         if !options.contains(&"--case") {
-            empty(&self.found(repo))?;
+            empty(&repo.path(self.found()))?;
         }
         let name = layout::uncalled(&self.name).1;
-        let mut command = repo::cargo(repo);
-        command.args(["run", "--quiet", "--package", &self.package, "--", "compare", name]);
+        let mut command = programs::not_for_speed(repo, &self.package);
+        command.args(["compare", name]);
         command.arg("--runner").arg(runner).envs(told.iter().copied());
-        command.arg("--found").arg(self.found(repo));
+        command.arg("--found").arg(repo.path(self.found()));
         for input in inputs {
             let directory = versions.set(set)?.directory(input)?;
             command.arg("--input").arg(format!("{input}={}", directory.to_str().context("not UTF-8")?));
@@ -214,23 +214,19 @@ impl OwnComparison {
         }
     }
 
-    /// Look for differences that nobody knows, as long as a cycle does: the cases that show one.
-    pub fn search(&self, repo: &Repo, set: &str) -> Result<Vec<PathBuf>> {
-        let options = ["--seed", &differential::now()?, "--seconds", &self.entry.seconds.to_string()];
-        if self.run(repo, set, &options)? == Verdict::Pass {
-            return Ok(Vec::new());
-        }
-        let directory = self.found(repo);
-        let entries =
-            std::fs::read_dir(&directory).with_context(|| format!("reading {}", directory.display()))?;
-        let mut paths: Vec<PathBuf> = entries.flatten().map(|entry| entry.path()).collect();
-        paths.sort();
-        Ok(paths)
+    /// For how many seconds a cycle looks for differences that nobody knows.
+    pub fn seconds(&self) -> u64 {
+        self.entry.seconds
+    }
+
+    /// The crate that has it.
+    pub fn package(&self) -> &str {
+        &self.package
     }
 
     /// Where the cases of the last search are that differ.
-    fn found(&self, repo: &Repo) -> PathBuf {
-        repo.path("target/differential").join(&self.name)
+    pub fn found(&self) -> String {
+        format!("target/differential/{}", self.name)
     }
 }
 

@@ -35,6 +35,11 @@ const UNSEEN: u64 = 2_048;
 
 pub fn replay(repo: &Repo, args: &Args) -> Result<Verdict> {
     let named = &args.positional;
+    ensure!(
+        !args.flag("times-later")
+            || args.value("while").is_none() && !args.flag("text") && !args.flag("times"),
+        "`--times-later` is for a replay that measures at its end: `--while` leaves that to others, and `--text` measures nothing"
+    );
     if args.flag("text") {
         let Some((built, names)) = chosen(repo, named, args.flag("if-present"))? else {
             return Ok(Verdict::Pass);
@@ -46,16 +51,26 @@ pub fn replay(repo: &Repo, args: &Args) -> Result<Verdict> {
     let refused = match args.value("while") {
         _ if args.flag("times") => times(repo)?,
         Some(word) => beside(repo, named, &repo.path(word))?,
-        None => check(repo, named, args.flag("if-present"))?,
+        None => check(repo, named, args.flag("if-present"), args.flag("times-later"))?,
     };
+    std::fs::create_dir_all(repo.path(LOGS)).with_context(|| format!("creating {LOGS}"))?;
+    std::fs::write(repo.path(REFUSED), refused.join("\n")).with_context(|| format!("writing {REFUSED}"))?;
     Ok(Verdict::pass_if(refused.is_empty()))
 }
 
+/// The modules that the last run has refused, one in each line, for whoever has started it as a process of its own.
+const REFUSED: &str = "target/replay/refused.txt";
+
+pub fn last_refused(repo: &Repo) -> Result<Vec<String>> {
+    let text = std::fs::read_to_string(repo.path(REFUSED)).with_context(|| format!("reading {REFUSED}"))?;
+    Ok(text.lines().map(str::to_string).collect())
+}
+
 /// Replay what is named, modules or whole libraries, or everything without a name; the modules that were refused.
-/// A name that is none is an error, unless `if_present` says to leave it out: another commit may not have it yet.
-pub fn check(repo: &Repo, named: &[String], if_present: bool) -> Result<Vec<String>> {
+/// A name that is none is an error, unless `if_present` says to leave it out: another commit may not have it yet. With `later` somebody else measures by themselves those that took too long beside others (`times`).
+fn check(repo: &Repo, named: &[String], if_present: bool, later: bool) -> Result<Vec<String>> {
     match chosen(repo, named, if_present)? {
-        Some((built, names)) => again(repo, &built, names),
+        Some((built, names)) => again(repo, &built, names, later),
         None => Ok(Vec::new()),
     }
 }
@@ -309,11 +324,11 @@ fn chosen(repo: &Repo, named: &[String], if_present: bool) -> Result<Option<(Bui
 }
 
 /// Replay these modules of what stock Lean has built; those that were refused.
-pub fn again(repo: &Repo, built: &Built, modules: Vec<String>) -> Result<Vec<String>> {
+fn again(repo: &Repo, built: &Built, modules: Vec<String>, later: bool) -> Result<Vec<String>> {
     let count = modules.len();
     let done = look_again(repo, &built.stock, &built.directory, modules, &repo.path(LOGS))?;
     let command = |module: &str| of_the_kernel(repo, &built.stock, &built.directory, module, false);
-    tell(repo, count, done, Some(&command))
+    tell(repo, count, done, if later { None } else { Some(&command) })
 }
 
 /// Say how it went with so many modules; those that were refused, or that nobody has replayed. `command` replays one of them; without it nobody measures the slow ones now: it is said which the cycle has to, and they are kept for `times`.

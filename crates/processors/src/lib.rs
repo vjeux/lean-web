@@ -29,6 +29,11 @@ pub fn all() -> usize {
 /// What a function gives for each item, in their order, on as many processors as this program may keep busy. Each thread takes the next item: some take a hundred times as
 /// long as others.
 pub fn in_parallel<T: Sync, R: Send>(items: &[T], f: impl Fn(&T) -> R + Sync) -> Vec<R> {
+    in_parallel_up_to(usize::MAX, items, f)
+}
+
+/// The same with no more than so many at once: each takes memory, too.
+pub fn in_parallel_up_to<T: Sync, R: Send>(most: usize, items: &[T], f: impl Fn(&T) -> R + Sync) -> Vec<R> {
     let next = AtomicUsize::new(0);
     let work = || {
         let mut out = Vec::new();
@@ -40,7 +45,8 @@ pub fn in_parallel<T: Sync, R: Send>(items: &[T], f: impl Fn(&T) -> R + Sync) ->
         out
     };
     let mut out: Vec<(usize, R)> = std::thread::scope(|scope| {
-        let threads: Vec<_> = (0..share().min(items.len())).map(|_| scope.spawn(work)).collect();
+        let threads = share().min(most.max(1)).min(items.len());
+        let threads: Vec<_> = (0..threads).map(|_| scope.spawn(work)).collect();
         threads.into_iter().flat_map(|thread| thread.join().expect("no thread panicked")).collect()
     });
     out.sort_by_key(|(i, _)| *i);
@@ -281,6 +287,16 @@ mod tests {
             assert_eq!(said(nothing), None);
         }
         assert!(all() >= 1);
+        // And to no more than what it starts has memory for.
+        let (going, most) = (AtomicUsize::new(0), AtomicUsize::new(0));
+        let twice = in_parallel_up_to(2, &[1, 2, 3, 4, 5, 6], |one| {
+            most.fetch_max(going.fetch_add(1, Ordering::SeqCst) + 1, Ordering::SeqCst);
+            std::thread::sleep(Duration::from_millis(5));
+            going.fetch_sub(1, Ordering::SeqCst);
+            one * 2
+        });
+        assert_eq!(twice, [2, 4, 6, 8, 10, 12]);
+        assert!(most.into_inner() <= 2);
     }
 
     /// spec 004 FR4, FR10: a process that has not begun its program has the memory of whoever started it, which is none of its own.

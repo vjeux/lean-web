@@ -97,6 +97,8 @@ pub struct Options {
     pub limits: Limits,
     /// How the runs go on that these limits cut short. Without it, they are timeouts.
     pub long: Option<Long>,
+    /// The memory that all runs share, in MiB, for a suite without long ones: as many go at once as it is enough for, by what each had the last time. Without it, `jobs` go whatever they take.
+    pub shared: Option<u64>,
     /// The tests that have limits of their own in a release. A suite without steps has none.
     pub named: Option<LongRuns>,
     /// Write the expectations from this run.
@@ -111,9 +113,10 @@ pub struct Options {
 #[derive(Clone, Copy, Debug)]
 pub struct Long {
     pub limits: Limits,
-    /// The memory that they share, in MiB.
+    /// The memory that they share, in MiB, while the others go on, and when these are over.
     pub room: u64,
-    /// What is expected of each, in MiB: many times less than its limits allow.
+    pub at_the_end: u64,
+    /// What is expected of each, in MiB: many times less than its limits allow. One that had less the last time has that.
     pub expected: u64,
 }
 
@@ -491,38 +494,109 @@ const EVERY: Duration = Duration::from_secs(30);
 struct Queue<'a, R> {
     /// Those that need more than the others, each with the memory that is expected of it.
     slow: VecDeque<(&'a (Key, R), u64)>,
-    others: std::slice::Iter<'a, &'a (Key, R)>,
+    others: VecDeque<&'a (Key, R)>,
+    /// What is known of the memory of the others, where they share it too.
+    shares: Option<Shares>,
     /// How many go now: each can turn out to need more.
     going: usize,
 }
 
+/// What the runs of a suite that share the memory are expected to have of it, in MiB.
+struct Shares {
+    /// What each had the last time.
+    known: BTreeMap<Key, u64>,
+    /// One that nobody knows, as long as few are over.
+    unseen: u64,
+    /// What those had that are over now.
+    had: Vec<u64>,
+}
+
+impl Shares {
+    /// As much as it had the last time. One that nobody knows is expected to have what nine of ten had of those that are over.
+    fn expected(&self, run: &Key) -> u64 {
+        let of_others = || {
+            let mut had = self.had.clone();
+            had.sort_unstable();
+            had.get(had.len() * 9 / 10).filter(|_| had.len() >= ENOUGH_TO_KNOW).copied()
+        };
+        self.known.get(run).copied().unwrap_or_else(|| of_others().unwrap_or(self.unseen))
+    }
+}
+
+/// So many runs say what the others will have, about.
+const ENOUGH_TO_KNOW: usize = 10;
+
 /// What a thread does next.
 enum Next<'a, R> {
-    /// This run, with its place among the long ones when it is one.
-    Run(&'a (Key, R), Option<Seated>),
+    /// This run, as this.
+    Run(&'a (Key, R), As),
     /// Nothing now, but others go on.
     Wait,
     Over,
+}
+
+/// The place of a run.
+enum As {
+    /// Among the long ones, with a runner and limits of its own.
+    Long(Seated),
+    /// Among all others that share the memory.
+    One(Seated),
+    /// Nobody counts what it takes.
+    Free,
 }
 
 impl<'a, R> Queue<'a, R> {
     /// The next long run, if there is a place for it. The ones behind it wait as well then: they would take what is getting free, and it would never have its turn.
     fn next(&mut self, room: &Arc<Room>) -> Next<'a, R> {
         let first = self.slow.front().and_then(|(run, expected)| Some((*run, room.enter(*expected)?)));
-        let next = match first {
-            Some((run, seat)) => {
+        let next = match (first, &self.shares) {
+            (Some((run, seat)), shares) => {
                 self.slow.pop_front();
-                Next::Run(run, Some(seat))
+                Next::Run(run, if shares.is_some() { As::One(seat) } else { As::Long(seat) })
             }
-            None => match self.others.next() {
-                Some(run) => Next::Run(run, None),
-                None if self.slow.is_empty() && self.going == 0 => Next::Over,
-                None => Next::Wait,
+            // One that had to give way waits for more room than it had, and so do all others.
+            (None, Some(_)) if !self.slow.is_empty() => Next::Wait,
+            (None, Some(shares)) => match self.others.front() {
+                Some(run) => match room.enter(shares.expected(&run.0)) {
+                    Some(seat) => {
+                        let run = *run;
+                        self.others.pop_front();
+                        Next::Run(run, As::One(seat))
+                    }
+                    None => Next::Wait,
+                },
+                None => self.at_the_end(),
+            },
+            (None, None) => match self.others.pop_front() {
+                Some(run) => Next::Run(run, As::Free),
+                None => self.at_the_end(),
             },
         };
         self.going += usize::from(matches!(next, Next::Run(..)));
         next
     }
+
+    fn at_the_end(&self) -> Next<'a, R> {
+        if self.slow.is_empty() && self.going == 0 { Next::Over } else { Next::Wait }
+    }
+}
+
+/// What a run is expected to have of the memory that nobody has seen here, in MiB, where its limit allows that: of 50 suites nearly all have less at their most (Jan 1 2027). One that has more than it was expected to gives way when there is not enough for all.
+const UNSEEN: u64 = 512;
+
+/// A run that took longer the last time, in seconds, starts before the others, the longest first: nothing waits for one then that started last.
+const LONG: f64 = 10.0;
+
+/// What is known of the runs of a suite from its last one here, whatever it was of, and from one that was cut off.
+fn last_runs(log: &Path) -> BTreeMap<Key, Logged> {
+    let read = |path: PathBuf| {
+        let text = std::fs::read_to_string(path).unwrap_or_default();
+        // One that was cut off can end in the middle of a line.
+        let whole = text.rfind('\n').map_or("", |end| &text[..end]);
+        Log::read(whole).map(|log| log.runs).unwrap_or_default()
+    };
+    let both = [log.to_path_buf(), crate::log::unfinished(log)].into_iter().flat_map(read);
+    both.map(|run| (run.key(), run)).collect()
 }
 
 /// How long a thread waits that has nothing to do.
@@ -547,7 +621,7 @@ struct Done {
 }
 
 /// Run everything, on several runners at once: `slow` is known to need more than `others`, and starts first,
-/// so that nothing waits for one that started last. What turns out to need more joins it, and starts again; and so does
+/// so that nothing waits for one that started last, and so do those that took long the last time. What turns out to need more joins it, and starts again; and so does
 /// one that had to give way, since all of them had more memory than there is.
 /// The log is written on the way, and once more at the end, in the order of the runs, with those that it had before.
 fn execute<S: Runs>(
@@ -558,30 +632,54 @@ fn execute<S: Runs>(
     others: &[&Planned<S>],
 ) -> Result<Log> {
     let started = Instant::now();
+    let last = last_runs(&options.log);
     let going = Going::start(&options.log, &before)?;
     let Log { ran, runs: before } = before;
     let before: BTreeMap<Key, Logged> = before.into_iter().map(|run| (run.key(), run)).collect();
     let total = before.len() + slow.len() + others.len();
     // Without limits of their own, the runs that are known to be slow are runs like others.
-    let (room, expected) = options.long.map_or((u64::MAX, 0), |long| (long.room, long.expected));
+    let (room, expected) = match (options.long, options.shared) {
+        (Some(long), _) => (long.room, long.expected),
+        (None, shared) => (shared.unwrap_or(u64::MAX), 0),
+    };
     let room = Room::new(room);
+    let took = |run: &&Planned<S>| last.get(&run.0).map_or(0.0, |own| own.seconds);
+    let (mut first, others): (Vec<&Planned<S>>, Vec<&Planned<S>>) =
+        others.iter().partition(|run| took(run) > LONG);
+    first.sort_by(|one, other| took(other).total_cmp(&took(one)));
+    let shares = options.shared.filter(|_| options.long.is_none()).map(|_| {
+        let had = last.iter().filter_map(|(key, run)| Some((key.clone(), run.megabytes?)));
+        Shares { known: had.collect(), unseen: UNSEEN.min(options.limits.memory), had: Vec::new() }
+    });
+    let expected_of = |run: &Planned<S>| match last.get(&run.0).and_then(|own| own.megabytes) {
+        Some(had) => had.min(expected),
+        None => expected,
+    };
     let queue = Mutex::new(Queue {
-        slow: slow.iter().map(|run| (*run, expected)).collect(),
-        others: others.iter(),
+        slow: slow.iter().map(|run| (*run, expected_of(run))).collect(),
+        others: first.into_iter().chain(others).collect(),
+        shares,
         going: 0,
     });
     let done = Mutex::new(Done { runs: before, log: going, said: started });
     // One run, and what is expected of it when it has to go again.
-    let one = |worker: &mut Worker, (key, run): &Planned<S>, seat: Option<Seated>| -> Result<Option<u64>> {
-        let is_slow = seat.is_some();
-        let mut own = seat.map(|seat| {
-            let limits = options.limits_of(&key.0);
-            (Worker::seated(options.runner.clone(), limits, seat), limits)
-        });
+    let one = |worker: &mut Worker, (key, run): &Planned<S>, place: As| -> Result<Option<u64>> {
+        let mut own = None;
+        let is_slow = matches!(place, As::Long(_));
+        match place {
+            As::Long(seat) => {
+                let limits = options.limits_of(&key.0);
+                own = Some((Worker::seated(options.runner.clone(), limits, seat), limits));
+            }
+            As::One(seat) => worker.sit(Some(seat)),
+            As::Free => {}
+        }
         let (worker, limits) =
             own.as_mut().map_or((worker, options.limits), |(worker, limits)| (worker, *limits));
         let started_run = Instant::now();
-        let Ended { verdict, steps, is_cut_short } = suite.run(worker, run, &limits)?;
+        let ended = suite.run(worker, run, &limits);
+        worker.sit(None);
+        let Ended { verdict, steps, is_cut_short } = ended?;
         let took = worker.took();
         if took.gave_way {
             let had = took.megabytes.unwrap_or(expected);
@@ -601,6 +699,11 @@ fn execute<S: Runs>(
             seconds: (time.as_secs_f64() * 1000.0).round() / 1000.0,
             megabytes: took.megabytes,
         };
+        if let (Some(shares), Some(had)) =
+            (&mut queue.lock().expect("no thread panicked").shares, logged.megabytes)
+        {
+            shares.had.push(had);
+        }
         let mut done = done.lock().expect("no thread panicked");
         done.log.add(&logged)?;
         done.runs.insert(key.clone(), logged);
@@ -615,16 +718,23 @@ fn execute<S: Runs>(
         loop {
             // The lock is given back before anything runs.
             let next = queue.lock().expect("no thread panicked").next(&room);
-            let (planned, seat) = match next {
-                Next::Run(planned, seat) => (planned, seat),
+            let (planned, place) = match next {
+                Next::Run(planned, place) => (planned, place),
                 Next::Wait => {
+                    // What it keeps without having anything to do is for the others now: 174 such runners kept 66 GB, and the last long runs waited for memory (Jan 1 2027).
+                    worker = Worker::new(options.runner.clone(), options.limits);
+                    if let Some(long) = options.long
+                        && queue.lock().expect("no thread panicked").others.is_empty()
+                    {
+                        room.grow(long.at_the_end);
+                    }
                     std::thread::sleep(WAIT);
                     continue;
                 }
                 Next::Over => return Ok(()),
             };
             let _busy = Busy(&queue);
-            if let Some(expected) = one(&mut worker, planned, seat)? {
+            if let Some(expected) = one(&mut worker, planned, place)? {
                 queue.lock().expect("no thread panicked").slow.push_back((planned, expected));
             }
         }
@@ -789,6 +899,7 @@ mod tests {
                 landing_steps: LANDING.steps,
                 limits: LANDING,
                 long: Some(long(CYCLE)),
+                shared: None,
                 named: None,
                 update: false,
                 log: root.join("log/latest.jsonl"),
@@ -857,7 +968,7 @@ mod tests {
 
     /// Long runs with these limits, one at a time.
     fn long(limits: Limits) -> Long {
-        Long { limits, room: 1, expected: 1 }
+        Long { limits, room: 1, at_the_end: 1, expected: 1 }
     }
 
     /// spec 004 FR10, spec 007 FR9, spec 001 FR10: before a release, what the cycle's budget cuts short runs again, with more, and nothing else does. What passes there, or with a limit of its own, passes; what is
@@ -1013,7 +1124,7 @@ mod tests {
             std::fs::write(suite.join(format!("{name}{i}.js")), "/*---\nflags: [module]\n---*/").unwrap();
         }
         demo.options.jobs = 8;
-        demo.options.long = Some(Long { limits: CYCLE, room: 3, expected: 1 });
+        demo.options.long = Some(Long { limits: CYCLE, room: 3, at_the_end: 3, expected: 1 });
         for listed in [0..0, 0..20, 5..12] {
             let not_listed = 20 - listed.len();
             let lines: String = listed.map(|i| format!("  a/long{i}.js [module]\n")).collect();
@@ -1050,6 +1161,114 @@ mod tests {
             let most = going.into_inner().unwrap().1;
             assert!((1..=3).contains(&most), "{most} long runs at once");
         }
+    }
+
+    /// spec 004 FR10: the runs of a suite without long ones share the memory by what each had the last time, and not by what it may have, and those that took long the last time start first. So do long runs, and when the others are over they have more.
+    #[test]
+    fn runs_share_the_memory_by_what_they_had() {
+        let mut demo = Demo::new("shared");
+        let suite = demo.suite.suite.join("test/a");
+        std::fs::remove_dir_all(&suite).unwrap();
+        std::fs::create_dir_all(&suite).unwrap();
+        let names: Vec<String> = (0..16).map(|i| format!("r{i:02}")).collect();
+        for name in &names {
+            std::fs::write(suite.join(format!("{name}.js")), "/*---\nflags: [module]\n---*/").unwrap();
+        }
+        // How many go at once at the most, and the order in which they start.
+        let run = |demo: &Demo| -> (usize, Vec<String>) {
+            let going = Mutex::new((0, 0, Vec::new()));
+            let answer = |limits: &Limits, request: &Request| {
+                let name = Path::new(&request.test).file_stem().unwrap().to_string_lossy().into_owned();
+                {
+                    let mut going = going.lock().unwrap();
+                    going.0 += 1;
+                    going.1 = going.0.max(going.1);
+                    going.2.push(name);
+                }
+                std::thread::sleep(Duration::from_millis(3));
+                going.lock().unwrap().0 -= 1;
+                let is_enough = demo.options.long.is_none() || limits.steps == CYCLE.steps;
+                Outcome::Answer(Answer {
+                    completion: if is_enough { Completion::Normal } else { Completion::OutOfSteps },
+                    in_: None,
+                    error: None,
+                    printed: vec![],
+                    async_: None,
+                    steps: 1,
+                    recomputed: 0,
+                })
+            };
+            let summary = drive(&Fake { suite: &demo.suite, answer }, &demo.options).unwrap();
+            assert_eq!(show_counts(&summary.counts), "16 runs: 16 pass");
+            let (_, most, order) = going.into_inner().unwrap();
+            (most, order)
+        };
+        let had = |demo: &Demo, megabytes: u64, seconds: &dyn Fn(usize) -> f64| {
+            let of = |(i, name): (usize, &String)| Logged {
+                test: format!("a/{name}.js"),
+                mode: Mode::Module,
+                status: Status::Pass,
+                why: String::new(),
+                steps: None,
+                seconds: seconds(i),
+                megabytes: Some(megabytes),
+            };
+            let ran = Ran { slices: vec!["a".into()], origin: "before".into(), steps: 1, left: 0 };
+            Log { ran, runs: names.iter().enumerate().map(of).collect() }.write(&demo.options.log).unwrap();
+        };
+        demo.expect("run a\n");
+        (demo.options.jobs, demo.options.long, demo.options.shared) = (8, None, Some(300));
+        demo.options.limits.memory = 9_000;
+        // Nobody knows them: each may be as large as most are.
+        let _ = std::fs::remove_file(&demo.options.log);
+        assert_eq!(run(&demo).0, 1);
+        // Until enough of them are over that say what the others will have.
+        let key = |name: &str| (name.to_string(), Mode::Only);
+        let mut shares = Shares { known: [(key("a"), 70)].into(), unseen: 500, had: vec![10; 8] };
+        assert_eq!((shares.expected(&key("a")), shares.expected(&key("b"))), (70, 500));
+        shares.had.extend([90, 20]);
+        assert_eq!((shares.expected(&key("a")), shares.expected(&key("b"))), (70, 90));
+        shares.had.extend([10; 10]);
+        assert_eq!(shares.expected(&key("b")), 20);
+        had(&demo, 100, &|_| 1.0);
+        assert!((1..=3).contains(&run(&demo).0));
+        had(&demo, 10, &|_| 1.0);
+        assert!(run(&demo).0 > 3, "all have room, whatever they may have");
+        // The longest first, and the others in their order.
+        demo.options.jobs = 1;
+        had(&demo, 10, &|i| {
+            if i == 9 {
+                40.0
+            } else if i == 14 {
+                70.0
+            } else {
+                9.0
+            }
+        });
+        let (_, order) = run(&demo);
+        assert_eq!(order[..4], ["r14", "r09", "r00", "r01"]);
+        // One that was cut off says it too, as far as it came.
+        let _ = std::fs::remove_file(crate::log::unfinished(&demo.options.log));
+        had(&demo, 10, &|i| if i == 5 { 30.0 } else { 1.0 });
+        let text = std::fs::read_to_string(&demo.options.log).unwrap();
+        std::fs::remove_file(&demo.options.log).unwrap();
+        std::fs::write(crate::log::unfinished(&demo.options.log), &text[..text.len() - 20]).unwrap();
+        assert_eq!(run(&demo).1[..2], ["r05", "r00"]);
+
+        // Long ones that are known to be small go beside each other where one has room that nobody knows; and there are more when nothing else goes.
+        demo.options.jobs = 8;
+        demo.options.shared = None;
+        let lines: String = names.iter().map(|name| format!("  a/{name}.js [module]\n")).collect();
+        demo.expect(&format!("run a\nlong: known\n{lines}"));
+        let long = |room, at_the_end| Some(Long { limits: CYCLE, room, at_the_end, expected: 100 });
+        demo.options.long = long(100, 100);
+        let _ = std::fs::remove_file(&demo.options.log);
+        assert_eq!(run(&demo).0, 1);
+        had(&demo, 20, &|_| 1.0);
+        assert!((2..=5).contains(&run(&demo).0));
+        let _ = std::fs::remove_file(&demo.options.log);
+        demo.options.long = long(100, 300);
+        assert!((2..=3).contains(&run(&demo).0));
     }
 
     /// spec 004 FR4: a timeout has its own count, and is neither a pass nor a fail.

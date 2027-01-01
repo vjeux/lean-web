@@ -102,7 +102,7 @@ fn make_directory(path: &Path) -> Result<()> {
 }
 
 /// Where a run writes its log while it goes on.
-fn unfinished(path: &Path) -> PathBuf {
+pub(crate) fn unfinished(path: &Path) -> PathBuf {
     let mut name = path.file_name().unwrap_or_default().to_os_string();
     name.push(".part");
     path.with_file_name(name)
