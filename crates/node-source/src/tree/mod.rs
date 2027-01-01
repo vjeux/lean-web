@@ -8,6 +8,7 @@ pub mod forms;
 mod hand;
 mod json;
 mod lean;
+pub mod linked;
 mod lower;
 mod object;
 mod pieces;
@@ -73,7 +74,7 @@ fn as_modules(
     let asks = lean::asking(&all);
     let name_of = |file: &str| library.module_of(file);
     let mut last = Vec::new();
-    for (name, imports, text) in lean::modules(all, name_of) {
+    for (name, imports, text) in lean::modules(all, name_of, usize::MAX) {
         let mut all: Vec<String> = imports.iter().map(|i| format!("Node.Gen.{of}.{i}")).collect();
         if all.is_empty() {
             all.push(types.clone());
@@ -101,7 +102,7 @@ pub struct Source {
 }
 
 impl Source {
-    pub fn read(trees: Vec<Vec<u8>>, files: Vec<String>) -> Result<Source> {
+    pub fn read(trees: Vec<impl std::io::Read>, files: Vec<String>) -> Result<Source> {
         Ok(Source { tree: Tree::read_all(trees.into_iter().map(Ok))?, files })
     }
 

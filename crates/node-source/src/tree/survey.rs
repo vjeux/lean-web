@@ -8,27 +8,10 @@ use anyhow::Result;
 use super::json::Tree;
 use super::lower::Lowering;
 use super::program::Program;
-
-/// The name of a function as the tree has it: one for all variants of a constructor or a destructor.
-pub fn one_of_variants(name: &str) -> String {
-    let b = name.as_bytes();
-    let mut out = name.as_bytes().to_vec();
-    for i in 0..b.len().saturating_sub(2) {
-        // `C2E`, `D0Ev`: behind a name or the arguments of a template.
-        if matches!(b[i], b'C' | b'D')
-            && b[i + 1].is_ascii_digit()
-            && matches!(b[i + 2], b'E' | b'I' | b'B')
-            && i > 2
-            && !b[i - 1].is_ascii_digit()
-        {
-            out[i + 1] = b'1';
-        }
-    }
-    String::from_utf8(out).unwrap_or_else(|_| name.to_string())
-}
+use crate::owners::one_of_variants;
 
 /// The functions that stand at a place `file.cc:12`, node by node.
-pub fn show(tree: Vec<u8>, place: &str, most: usize) -> Result<bool> {
+pub fn show(tree: impl std::io::Read, place: &str, most: usize) -> Result<bool> {
     let tree = Tree::read_all(std::iter::once(Ok(tree)))?;
     let p = Program::of(&tree);
     if let Some(name) = place.strip_prefix("class ") {
@@ -98,11 +81,10 @@ pub fn show(tree: Vec<u8>, place: &str, most: usize) -> Result<bool> {
     Ok(true)
 }
 
-pub fn survey(tree: Vec<u8>, file: &str, roots: &BTreeSet<String>) -> Result<String> {
+pub fn survey(tree: impl std::io::Read, file: &str, roots: &BTreeSet<String>) -> Result<String> {
     let start = std::time::Instant::now();
-    let bytes = tree.len();
     let tree = Tree::read_all(std::iter::once(Ok(tree)))?;
-    let read = start.elapsed();
+    let (read, bytes) = (start.elapsed(), tree.nodes.len());
     let mut l = Lowering::of(Program::of(&tree));
     (l.has_outside, l.is_whole, l.has_through) = (true, true, true);
     let hands = std::rc::Rc::new(super::hand::Hands::read()?);

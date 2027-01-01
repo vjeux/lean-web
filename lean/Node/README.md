@@ -2,7 +2,7 @@
 
 The Node environment. Node's own JavaScript runs as it is, and what that asks of C++ is Lean, made from Node's source. Spec [021](../../specs/021-node/spec.md), and its [plan](../../specs/021-node/plan.md).
 
-`Gen/` has what a program reads from Node's source: every binding with its functions, classes and constants, and HdrHistogram, the library of C behind the histograms of `perf_hooks`, function by function. What a standard describes is not made from Node's libraries: HTTP, TLS, cryptography, compression and URLs come from this project's own. `Cpp/` has what that C stands on: a memory of bytes, the numbers of C, and what C's own library does.
+`Gen/` has what a program reads from Node's source: every binding with its functions, classes and constants, and HdrHistogram, the library of C behind the histograms of `perf_hooks`, function by function. [`NodeProgram`](../NodeProgram/README.md) has Node's own C++. What a standard describes is not made from Node's libraries: HTTP, TLS, cryptography, compression and URLs come from this project's own. `Cpp/` has what that C stands on: a memory of bytes, the numbers of C, and what C's own library does.
 
 ## Use it from Lean
 
@@ -71,5 +71,29 @@ example : at_hdr_histogram_total_count = 88 := rfl
 ```
 
 What such a function calls of others, and what a pointer to a function leads to, comes in as its first argument (`Outside`): a callback is whatever you say that it does. `cargo xtask differential libraries` calls every function with values that a search makes up, here and in the same C as clang compiles it, and compares every byte.
+
+Node's own C++ is one program, in a library of its own that nothing else needs: `lake build NodeProgram`. What `Buffer.from('4c65616e', 'hex')` comes to there, and a text that ends at its first wrong digit, as in Node:
+
+```lean
+import NodeProgram.Gen.DepsNbytesIncludeNbytesHeader
+import NodeProgram.Gen.Variables
+
+open Node.Cpp NodeProgram.Gen
+
+/-- The bytes that `nbytes::HexDecode` makes of a text. C++ has it once for texts of two bytes for each character and once for those of one, which is `HexDecode_2`. -/
+def fromHex (hex : String) : Except Stop (List UInt8) :=
+  let digits := hex.toUTF8
+  let program : M (List UInt8) := do
+    let text ← allocWith (digits.data.map .number)
+    let buffer ← alloc (digits.size / 2)
+    let count ← nbytes.HexDecode_2 buffer (digits.size / 2).toUInt64 text digits.size.toUInt64
+    (List.range count.toNat).mapM fun i => load UInt8 (buffer +ₚ i)
+  (program.run variables).value
+
+#eval fromHex "4c65616e"
+-- Except.ok [76, 101, 97, 110]
+#eval fromHex "4c65zz6e"
+-- Except.ok [76, 101]
+```
 
 How to add lean-web to your project is in the [main README](../../README.md#use-it-from-lean); build this library with `lake build Node`. `cargo xtask coverage Node` says how much of it is written: every function that a program of Node reaches counts.

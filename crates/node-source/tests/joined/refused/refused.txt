@@ -1,0 +1,3 @@
+_ZN6sample6reportEi
+_ZN6sampleL3ownEi@joined/refused/one.cc
+_ZN6sample6PluginC1Ei

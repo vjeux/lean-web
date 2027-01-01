@@ -39,6 +39,8 @@ inductive Stop where
   | undefined (what : String)
   /-- What isn't there yet, by its name. -/
   | missing (what : String)
+  /-- What nobody is going to write, by its name (spec 021 FR21). -/
+  | unsupported (what : String)
   /-- It never ends. -/
   | forever
 deriving DecidableEq, Repr, Inhabited
@@ -131,6 +133,7 @@ theorem monotone_rounds {γ : Type} [PartialOrder γ] {β : Type} (l : Rounds) (
 def stop {α : Type} (why : Stop) : M α := fun _ => .error why
 def undefined {α : Type} (what : String) : M α := stop (.undefined what)
 def missing {α : Type} (what : String) : M α := stop (.missing what)
+def unsupported {α : Type} (what : String) : M α := stop (.unsupported what)
 
 /-! ## Pointers -/
 
@@ -285,6 +288,9 @@ def zeros (size : Nat) : Option (Array Byte) := some (Array.replicate size (.num
 
 /-- An array of numbers of `n` bytes, and zeros behind them. -/
 def numbers (size n : Nat) (all : List Nat) : Option (Array Byte) := filled size (all.flatMap (digits · n))
+
+/-- A text of C, whose units have `n` bytes each: its characters, all below 128, and a zero behind them. -/
+def text (n : Nat) (s : String) : Option (Array Byte) := numbers (n * (s.length + 1)) n (s.toList.map Char.toNat)
 
 /-- An array of structures of `stride` bytes with a number at each of the places `form`, which say how many bytes it has, too. -/
 def table (size stride : Nat) (form : List (Nat × Nat)) (all : List Nat) : Option (Array Byte) :=

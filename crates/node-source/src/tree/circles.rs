@@ -2,9 +2,9 @@
 //! to. Lean takes a function that calls itself when it can see each such call, and in what a function by hand is told it can't. So those calls go through the parameter that knows all calls which
 //! a pointer or an object decides (`super::through`), and no function by hand is in a circle.
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 
-use super::lean::{Function, Step, components};
+use super::lean::{Function, Step, calls_of, components};
 use super::lower::{Lowering, word};
 
 /// The words of a text, with some of them changed.
@@ -31,15 +31,20 @@ pub fn again(name: &str) -> String {
 }
 
 /// The functions, without circles that a function by hand or an element of a container is in.
-pub fn cut(l: &mut Lowering, mut all: Vec<Function>) -> Vec<Function> {
+pub fn cut(l: &mut Lowering, all: Vec<Function>) -> Vec<Function> {
     if !l.has_through {
         return all;
     }
-    let names: BTreeSet<String> = all.iter().map(|f| f.name.clone()).collect();
-    let at: std::collections::HashMap<String, usize> =
-        all.iter().enumerate().map(|(i, f)| (f.name.clone(), i)).collect();
-    let calls: Vec<Vec<usize>> =
-        all.iter().map(|f| f.calls(&names).iter().map(|n| at[n]).collect()).collect();
+    cut_in(&mut l.throughs, &l.handed, all)
+}
+
+/// The same for functions of which these are by hand; what goes through the parameter then comes to `throughs`.
+pub fn cut_in(
+    throughs: &mut BTreeMap<String, (Vec<String>, String)>,
+    handed: &BTreeSet<String>,
+    mut all: Vec<Function>,
+) -> Vec<Function> {
+    let calls = calls_of(&all);
     let is_value = |f: &Function| f.ret.starts_with("= ");
     let mut asked: BTreeSet<usize> = BTreeSet::new();
     for group in components(&calls) {
@@ -47,7 +52,7 @@ pub fn cut(l: &mut Lowering, mut all: Vec<Function>) -> Vec<Function> {
             continue;
         }
         for i in group.iter().copied() {
-            if !is_value(&all[i]) && !l.handed.contains(&all[i].name) {
+            if !is_value(&all[i]) && !handed.contains(&all[i].name) {
                 continue;
             }
             // An element is no call: its own calls are changed.
@@ -72,7 +77,7 @@ pub fn cut(l: &mut Lowering, mut all: Vec<Function>) -> Vec<Function> {
     for i in asked {
         let (name, params, ret) = (all[i].name.clone(), all[i].params.clone(), all[i].ret.clone());
         let types: Vec<String> = params.iter().map(|p| p.1.clone()).collect();
-        l.throughs.insert(again(&name), (types, ret.clone()));
+        throughs.insert(again(&name), (types, ret.clone()));
         let args: String = (0..params.len()).map(|k| format!(" a{k}")).collect();
         all.push(Function {
             name: format!("called.{}", again(&name)),

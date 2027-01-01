@@ -29,7 +29,6 @@ pub const ASKED_FOR: &[&str] = &[
 ];
 
 /// The bindings that Node gives only to its own JavaScript, so that nobody can look at them from outside.
-#[cfg(test)]
 pub const FOR_LIB_ONLY: &[&str] = &["internal_only_v8"];
 
 pub struct List {

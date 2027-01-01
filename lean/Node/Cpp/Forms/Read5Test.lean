@@ -27,28 +27,28 @@ structure Through where
   virtual_f_31 : Ptr → Ptr → M Int32
   virtual_g_36 : Ptr → Ptr → M Int32
 
-/-- `sample::nested_case`, read-5.cc:6 -/
+/-- `sample::nested_case`, forms/read-5.cc:6 -/
 def sample.nested_case (n : Int32) (m : Int32) : M Int32 := do
   let mut n' : Int32 := n
   let mut m' : Int32 := m
   let mut r : Int32 := (0 : Int32) -- :6
   missing "a case inside of another statement" -- :6
 
-/-- `sample::Base::Base`, read-5.cc:3 -/
+/-- `sample::Base::Base`, forms/read-5.cc:3 -/
 def sample.Base.Base_3 (this : Ptr) : M Unit := do
   store this (Ptr.code 1)
 
-/-- `sample::Der::Der`, read-5.cc:4 -/
+/-- `sample::Der::Der`, forms/read-5.cc:4 -/
 def sample.Der.Der_4 (this : Ptr) : M Unit := do
   sample.Base.Base_3 this
   store this (Ptr.code 0)
 
-/-- `v::L::L`, read-5.cc:1 -/
-def v.L.L_1 (this : Ptr) (unnamed : Ptr) : M Unit := do
-  let t1 : Int32 ← load Int32 (unnamed +ₚ at_v_L_n)
+/-- `v::L::L`, forms/read-5.cc:1 -/
+def v.L.L_1 (this : Ptr) (unnamed' : Ptr) : M Unit := do
+  let t1 : Int32 ← load Int32 (unnamed' +ₚ at_v_L_n)
   store (this +ₚ at_v_L_n) t1
 
-/-- `sample::scoped_name`, read-5.cc:5 -/
+/-- `sample::scoped_name`, forms/read-5.cc:5 -/
 def sample.scoped_name (through : Through) : M Int32 := do
   let d : Ptr ← alloc size_of_sample_Der -- :5
   sample.Der.Der_4 d
@@ -63,19 +63,19 @@ def sample.scoped_name (through : Through) : M Int32 := do
   let t5 : Int32 ← add t3 t4
   return t5
 
-/-- `sample::Base::g`, read-5.cc:3 -/
+/-- `sample::Base::g`, forms/read-5.cc:3 -/
 def sample.Base.g (this : Ptr) (l : Ptr) : M Int32 := do
   return (1 : Int32) -- :3
 
-/-- `sample::Base::f`, read-5.cc:3 -/
+/-- `sample::Base::f`, forms/read-5.cc:3 -/
 def sample.Base.f (this : Ptr) (l : Ptr) : M Int32 := do
   return (1 : Int32) -- :3
 
-/-- `sample::Der::g`, read-5.cc:4 -/
+/-- `sample::Der::g`, forms/read-5.cc:4 -/
 def sample.Der.g (this : Ptr) (l : Ptr) : M Int32 := do
   return (2 : Int32) -- :4
 
-/-- `sample::Der::f`, read-5.cc:4 -/
+/-- `sample::Der::f`, forms/read-5.cc:4 -/
 def sample.Der.f (this : Ptr) (l : Ptr) : M Int32 := do
   return (2 : Int32) -- :4
 

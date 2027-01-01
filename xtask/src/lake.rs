@@ -349,11 +349,15 @@ mod tests {
         let libraries = lakefile["lean_lib"].as_array().unwrap();
         let every = named(&[], &["a"]);
         let not_here = by_hand(false).difference(&by_hand(true)).count();
+        let (apart, libraries): (Vec<&str>, Vec<&str>) = libraries
+            .iter()
+            .map(|library| library["name"].as_str().unwrap())
+            .partition(|name| deps::is_apart(name));
         assert_eq!(every.len(), libraries.len() - not_here + 1);
-        for library in libraries {
-            let name = library["name"].as_str().unwrap();
-            assert!(every.iter().any(|own| own == name) || by_hand(false).contains(name), "{library}");
+        for name in libraries {
+            assert!(every.iter().any(|own| own == name) || by_hand(false).contains(name), "{name}");
         }
+        assert!(!apart.iter().any(|name| every.iter().any(|own| own == name)), "{apart:?}");
     }
 
     /// spec 003 FR3, spec 005 FR11: what another Lean has built is found by its trace, and so is what nobody says the Lean of;

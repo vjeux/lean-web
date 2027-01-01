@@ -18,6 +18,13 @@ use crate::{config, files};
 /// What a function of C or C++ waits for before it is Lean.
 const NOT_MADE: &str = "its steps from clang's tree";
 
+/// What one waits for that is Lean in the program of Node's own C++: no build of everything has that, so `cargo xtask callers` can't say it (spec 003 FR17, spec 006 FR17).
+const NOT_USED: &str = "a caller";
+
+/// Where that program is, and in it the places of the functions that it has, as `node-program` writes them.
+const PROGRAM: &str = "lean/NodeProgram/Gen";
+pub const PLACES: &str = "places.txt";
+
 /// What everything else waits for.
 const NOT_DEFINED: &str = "a definition in Lean";
 
@@ -199,9 +206,25 @@ pub fn refused(list: &List) -> BTreeSet<String> {
     refused.filter_map(|item| Some(list.show(item.function?.place?))).collect()
 }
 
+/// The places of the functions that the program of Node's own C++ has, as `places.txt` in it lists them: `src/node_file.cc: 390 401`.
+pub fn places_of_program() -> Result<BTreeSet<String>> {
+    let path = Path::new(PROGRAM).join(PLACES);
+    if !asked::is_file(&path) {
+        return Ok(BTreeSet::new());
+    }
+    let text = asked::read(&path).with_context(|| format!("reading {}", path.display()))?;
+    let lines = text.lines().filter(|line| !line.starts_with('#'));
+    let of = |line: &str| -> Result<Vec<String>> {
+        let (file, own) = line.split_once(": ").with_context(|| format!("{}: `{line}`", path.display()))?;
+        Ok(own.split(' ').map(|at| format!("{file}:{at}")).collect())
+    };
+    Ok(lines.map(of).collect::<Result<Vec<_>>>()?.into_iter().flatten().collect())
+}
+
 /// The lines that `cargo xtask coverage` reads: a unit for each member of a binding, and one for each function that a program of Node reaches (`functions`), by its file and line and its
-/// name there. A function of `config::LIBRARIES` is Lean that is made from it, one of the others waits for that, and one whose source is not compiled here for somebody to write it.
-pub fn lines(list: &List, source: &Path, program: &Program) -> Result<Vec<String>> {
+/// name there. A function of `config::LIBRARIES` is Lean that is made from it, one of the program of Node's own C++ is, too, and nothing runs it yet (`there` has its place), one of the others waits for that, and one
+/// whose source is not compiled here for somebody to write it.
+pub fn lines(list: &List, source: &Path, program: &Program, there: &BTreeSet<String>) -> Result<Vec<String>> {
     let reached = &program.functions;
     let mut files: BTreeMap<String, usize> = BTreeMap::new();
     let mut out = Vec::new();
@@ -220,7 +243,11 @@ pub fn lines(list: &List, source: &Path, program: &Program) -> Result<Vec<String
             text: TEXT.to_string(),
             unit: name_of(place),
             kind: Kind::Algorithm,
-            waits: if is_made { vec![] } else { vec![NOT_MADE.to_string()] },
+            waits: match () {
+                () if is_made => vec![],
+                () if there.contains(place) => vec![NOT_USED.to_string()],
+                () => vec![NOT_MADE.to_string()],
+            },
             uses: function.uses.iter().map(name_of).collect(),
             excluded: function.is_refused.then(|| REFUSED_BY.to_string()),
         };

@@ -1,12 +1,19 @@
 //! Each loop of a function, and each long branch, becomes a function of its own, named by the line of the C++. So something that is said about one of them
 //! stays right when the C++ changes elsewhere in the function.
 
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::{BTreeMap, BTreeSet, HashSet};
 
-use super::lean::{Function, Step, breaks_out, ends, has_word, leaves, returns};
+use processors::in_parallel;
+
+use super::lean::{Function, Step, breaks_out, ends, leaves, returns, words};
 
 /// A branch with as many steps is a function of its own.
 const LONG: usize = 20;
+
+/// A block with more steps than the first is cut behind as many as the second: what stands behind is a function of its own, `from_2230`, which is called at the end. What Lean needs for a block grows
+/// with the square of its steps: 28 s and 8 GB for the 1,500 of `DefineZlibConstants`.
+const LONGEST: usize = 90;
+const BLOCK: usize = 60;
 
 /// A variable that a piece can see: its name, its type, and whether it can be set.
 type Known = (String, String, bool);
@@ -41,16 +48,20 @@ struct Maker<'f> {
 }
 
 pub fn of(all: Vec<Function>) -> Vec<Function> {
-    let mut out = Vec::new();
-    for f in all {
+    let cut = in_parallel(&all, |f| {
+        let mut f = f.clone();
+        // So what stands behind a cut ends the function, too.
+        if f.ret == "Unit" && size(&f.steps) > LONGEST && !leaves(&f.steps) {
+            f.steps.push(Step::Return("()".to_string()));
+        }
         let known = f.params.iter().map(|(x, t)| (x.clone(), t.clone(), false)).collect();
         let mut m = Maker { f: &f, done: vec![], names: BTreeMap::new(), known };
         let steps = m.split(&f.steps, &Way::Plain);
-        let pieces = m.done;
-        out.extend(pieces);
-        out.push(Function { steps, ..f });
-    }
-    out
+        let mut pieces = m.done;
+        pieces.push(Function { steps, ..f });
+        pieces
+    });
+    cut.into_iter().flatten().collect()
 }
 
 fn size(steps: &[Step]) -> usize {
@@ -65,6 +76,27 @@ fn size(steps: &[Step]) -> usize {
             _ => 1,
         })
         .sum()
+}
+
+/// Where a long block is cut, with the line there: between two statements when there is a place soon, and nowhere before something that leaves the loop around it.
+fn cut(steps: &[Step]) -> Option<(usize, u32)> {
+    let all = size(steps);
+    if all <= LONGEST {
+        return None;
+    }
+    let (mut before, mut line) = (0, 0);
+    for (i, s) in steps.iter().enumerate() {
+        let is_new = matches!(s, Step::Line(_));
+        if let Step::Line(n) = s {
+            line = *n;
+        }
+        let is_enough = before >= BLOCK && (is_new || before >= 2 * BLOCK);
+        if is_enough && all - before > LONG && !jumps(&steps[i..]) {
+            return Some((i, line));
+        }
+        before += size(&steps[i..=i]);
+    }
+    None
 }
 
 /// Whether a branch leaves the loop that it's in.
@@ -119,7 +151,14 @@ impl Maker<'_> {
     fn split(&mut self, steps: &[Step], way: &Way) -> Vec<Step> {
         let before = self.known.len();
         let mut out = Vec::new();
+        let cut = cut(steps);
         for (i, s) in steps.iter().enumerate() {
+            if let Some((at, line)) = cut
+                && i == at
+            {
+                self.piece(&format!("from_{line}"), line, &steps[i..], (Sort::Branch, before), way, &mut out);
+                break;
+            }
             match s {
                 Step::Let(x, t, _) | Step::Bind(x, t, _) => self.known.push((x.clone(), t.clone(), false)),
                 Step::Mut(x, t, _) => self.known.push((x.clone(), t.clone(), true)),
@@ -134,7 +173,8 @@ impl Maker<'_> {
                     out.push(Step::Return(tuple(&all)));
                 }
                 Step::Loop(line, body) => {
-                    self.piece(&format!("loop_{line}"), *line, body, Sort::Loop, way, &mut out)
+                    let all = self.known.len();
+                    self.piece(&format!("loop_{line}"), *line, body, (Sort::Loop, all), way, &mut out)
                 }
                 Step::Named(name, line, body) => {
                     // One that ends the loop stays in it.
@@ -142,14 +182,8 @@ impl Maker<'_> {
                         let body = self.split(body, way);
                         out.extend(body);
                     } else {
-                        self.piece(
-                            name,
-                            *line,
-                            body,
-                            if ends(body) { Sort::Branch } else { Sort::Arm },
-                            way,
-                            &mut out,
-                        );
+                        let sort = if ends(body) { Sort::Branch } else { Sort::Arm };
+                        self.piece(name, *line, body, (sort, self.known.len()), way, &mut out);
                     }
                 }
                 Step::If(c, yes, no) => {
@@ -159,14 +193,8 @@ impl Maker<'_> {
                             return m.split(body, way);
                         }
                         let mut one = Vec::new();
-                        m.piece(
-                            &format!("part_{}", line.unwrap()),
-                            line.unwrap(),
-                            body,
-                            Sort::Branch,
-                            way,
-                            &mut one,
-                        );
+                        let (line, all) = (line.unwrap(), m.known.len());
+                        m.piece(&format!("part_{line}"), line, body, (Sort::Branch, all), way, &mut one);
                         one
                     };
                     let (yes, no) = (arm(self, yes), arm(self, no));
@@ -210,8 +238,16 @@ impl Maker<'_> {
         }
     }
 
-    /// Makes a function of some steps, and calls it in their place.
-    fn piece(&mut self, short: &str, line: u32, body: &[Step], sort: Sort, way: &Way, out: &mut Vec<Step>) {
+    /// Makes a function of some steps, and calls it in their place. The first `outer` variables that are known are there behind it, too.
+    fn piece(
+        &mut self,
+        short: &str,
+        line: u32,
+        body: &[Step],
+        (sort, outer): (Sort, usize),
+        way: &Way,
+        out: &mut Vec<Step>,
+    ) {
         let is_loop = sort == Sort::Loop;
         let n = self.names.entry(short.to_string()).or_insert(0);
         *n += 1;
@@ -219,18 +255,20 @@ impl Maker<'_> {
         let name = format!("{}.{short}", self.f.name);
         let (mut text, mut set) = (Vec::new(), BTreeSet::new());
         used(body, &mut text, &mut set);
+        let words: HashSet<&str> = text.iter().flat_map(|t| words(t)).collect();
         let seen: Vec<Known> = self
             .known
             .iter()
-            .filter(|(x, _, _)| set.contains(x) || text.iter().any(|t| has_word(t, x)))
+            .filter(|(x, _, _)| set.contains(x) || words.contains(x.as_str()))
             .cloned()
             .collect();
-        let changed: Vec<&Known> = seen.iter().filter(|(x, _, m)| *m && set.contains(x)).collect();
+        let changed: Vec<Known> = seen.iter().filter(|(x, _, m)| *m && set.contains(x)).cloned().collect();
         // A branch that always leaves gives what the function gives.
         let is_last = sort == Sort::Branch && leaves(body);
         let has_back = !is_last && returns(body);
-        let vars: Vec<String> = changed.iter().map(|k| k.0.clone()).collect();
-        let mut types: Vec<String> = changed.iter().map(|k| k.1.clone()).collect();
+        let is_outer = |k: &&Known| self.known[..outer].iter().any(|(x, _, _)| *x == k.0);
+        let vars: Vec<String> = changed.iter().filter(is_outer).map(|k| k.0.clone()).collect();
+        let mut types: Vec<String> = changed.iter().filter(is_outer).map(|k| k.1.clone()).collect();
         if has_back {
             types.insert(0, format!("Option {}", self.f.ret));
         }
@@ -276,9 +314,10 @@ impl Maker<'_> {
             }
             steps.push(Step::Return(tuple(&all)));
         }
+        let is_changed = |x: &String| changed.iter().any(|k| k.0 == *x);
         let params = seen
             .iter()
-            .map(|(x, t, _)| (if vars.contains(x) { format!("{x}₀") } else { x.clone() }, t.clone()))
+            .map(|(x, t, _)| (if is_changed(x) { format!("{x}₀") } else { x.clone() }, t.clone()))
             .collect();
         self.done.push(Function {
             name: name.clone(),

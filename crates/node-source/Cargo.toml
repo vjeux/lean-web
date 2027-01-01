@@ -26,6 +26,7 @@ serde.workspace = true
 serde_json.workspace = true
 sha2.workspace = true
 anyhow.workspace = true
+asked.workspace = true
 generated.workspace = true
 notation = { path = "../notation" }
 processors.workspace = true

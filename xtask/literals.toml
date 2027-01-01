@@ -36,6 +36,25 @@
 "BROTLI_DECODER_ERROR_FORMAT_BLOCK_SWITCH" = "a constant that a macro of Brotli's `decode.h` puts together (spec 021 FR24)"
 "GroupsOf" = "our name for what ECMA-402 §16.5.5 leaves to the implementation: how the digits of an integer are grouped"
 "HTTP_STATUS_TEAPOT" = "a constant that a macro of Node's `node_http2.h` puts together (spec 021 FR24)"
+"../src/crypto/crypto_tls.cc" = "the file of a check in Node's `src/`, as `__FILE__` gives it to the macro `CHECK` of `util.h` in a build that runs beside `src/` (spec 021 FR25)"
+" node::LibuvStreamWrap::OnUvRead(" = "a function of `src/stream_wrap.cc`, as `__PRETTY_FUNCTION__` gives it to the macro `CHECK` of `util.h` (spec 021 FR25)"
+" node::crypto::TLSWrap::EncOut()" = "a function of `src/crypto/crypto_tls.cc`, in the same way"
+" node::crypto::TLSWrap::OnStreamAfterWrite(" = "a function of `src/crypto/crypto_tls.cc`, in the same way"
+" node::crypto::TLSWrap::OnStreamAlloc(" = "a function of `src/crypto/crypto_tls.cc`, in the same way"
+" node::crypto::TLSWrap::OnStreamRead(" = "a function of `src/crypto/crypto_tls.cc`, in the same way"
+"virtual int node::crypto::TLSWrap::DoShutdown(" = "a function of `src/crypto/crypto_tls.cc`, in the same way"
+"virtual int node::crypto::TLSWrap::DoWrite(" = "a function of `src/crypto/crypto_tls.cc`, in the same way"
+"Node / ContextifyScript" = "the name of a class in a snapshot of the heap, which the macro `SET_CPPGC_NAME` of Node's `cppgc_helpers.h` puts together (spec 021 FR25)"
+"Use --allow-child-process to manage permissions." = "what a macro of Node's `permission/permission.cc` puts together from the option (spec 021 FR25)"
+"Use --allow-fs-write to manage permissions." = "the same with another option"
+"Use --allow-wasi to manage permissions." = "the same with another option"
+"Use --allow-worker to manage permissions." = "the same with another option"
+"localStorage database is malformed: expected key to be a blob" = "what a macro of Node's `node_webstorage.cc` puts together from a column and its type (spec 021 FR25)"
+"localStorage database is malformed: expected schema_version to be an integer" = "the same with another column"
+"localStorage database is malformed: expected value to be a blob" = "the same with another column"
+"node,node.fs,node.fs.async" = "categories of trace events that the macro `TRACING_CATEGORY_NODE2` of Node's `tracing/trace_event.h` puts together (spec 021 FR25)"
+"node,node.fs_dir,node.fs_dir.async" = "the same with other words"
+"node,node.net,node.net.native" = "the same with other words"
 "MapRemove" = "our name for an operation of Infra, section 5.2"
 "IncludesUndefined" = "our name for a definition of Web IDL, section 2.13.32: includes undefined"
 "MergeTwo" = "an operation of our own, for the sorting that ECMA-262 §23.1.3.30.1 leaves to the implementation"
@@ -187,12 +206,12 @@
 "8040201008040201" = "FIPS 204, algorithm 41: how far apart the numbers are that each layer of NTT joins, half as far as in the one before it"
 
 [suites.brotli]
-modules = ["subprojects/compression/lean/Compression/Run/Main.lean", "subprojects/net/lean/Net/Gen/Tls/Tls.lean"]
-why = "the name of an algorithm for certificates (RFC 8879 §3), and the name of a format in the requests of `lean-web-compression` (spec 062)"
+modules = ["lean/NodeProgram/Gen/Variables3.lean", "subprojects/compression/lean/Compression/Run/Main.lean", "subprojects/net/lean/Net/Gen/Tls/Tls.lean"]
+why = "the name of an algorithm for certificates (RFC 8879 §3), and the name of a format in the requests of `lean-web-compression` (spec 062); and of a library in `process.versions`, by Node's `node_metadata.h`"
 
 [suites.cldr]
-modules = ["lean/Intl/Data/Element.lean"]
-why = "the first word of the file with the locale data, as `cldr data` writes it (spec 017 FR3)"
+modules = ["lean/Intl/Data/Element.lean", "lean/NodeProgram/Gen/Variables5.lean"]
+why = "the first word of the file with the locale data, as `cldr data` writes it (spec 017 FR3); and a name in `process.versions`, by Node's `node_metadata.h`"
 
 [suites.harfbuzz]
 modules = ["subprojects/fonts/lean/Fonts/Run/Shaping.lean"]
@@ -203,17 +222,17 @@ modules = ["lean/EcmaEngine/Profile.lean", "lean/Host/Test/Program.lean", "lean/
 why = "the name of a profile, for what test262 asserts (spec 002 FR1), and of the host of the runner (spec 004 FR18)"
 
 [suites.unicode]
-modules = ["lean/Web/Gen/Svg11/R20110816/Clauses/Fonts.lean", "lean/Ecma/Gen/Es2026/AnnexB/Next/Clauses.lean", "lean/Ecma/Gen/Es2026/AnnexB/Next/Later/Program.lean", "lean/Ecma/Gen/Es2026/AnnexB/Next/Program.lean", "lean/Ecma/Gen/Es2026/AnnexB/Program.lean", "lean/Ecma/Gen/Es2026/Clauses/RegexpRegularExpressionObjects.lean", "lean/Ecma/Gen/Es2026/Program.lean", "lean/Intl/Gen/Next/Later/Program.lean", "lean/Intl/Gen/Program.lean", "lean/Web/Gen/Encoding/R202612/Indexes.lean"]
-why = "the name of a property of regular expressions, for their flag `u` (ECMA-262 §22.2.6.18), a label of UTF-16LE (Encoding §4.2), and an attribute of `glyph` (SVG 1.1 §20.4)"
+modules = ["lean/NodeProgram/Gen/Variables5.lean", "lean/Web/Gen/Svg11/R20110816/Clauses/Fonts.lean", "lean/Ecma/Gen/Es2026/AnnexB/Next/Clauses.lean", "lean/Ecma/Gen/Es2026/AnnexB/Next/Later/Program.lean", "lean/Ecma/Gen/Es2026/AnnexB/Next/Program.lean", "lean/Ecma/Gen/Es2026/AnnexB/Program.lean", "lean/Ecma/Gen/Es2026/Clauses/RegexpRegularExpressionObjects.lean", "lean/Ecma/Gen/Es2026/Program.lean", "lean/Intl/Gen/Next/Later/Program.lean", "lean/Intl/Gen/Program.lean", "lean/Web/Gen/Encoding/R202612/Indexes.lean"]
+why = "the name of a property of regular expressions, for their flag `u` (ECMA-262 §22.2.6.18), a label of UTF-16LE (Encoding §4.2), an attribute of `glyph` (SVG 1.1 §20.4), and a name in `process.versions`, by Node's `node_metadata.h`"
 
 [suites.wuffs]
 modules = ["subprojects/compression/lean/Compression/Run/Main.lean"]
 why = "the name of the LZW rules that Wuffs' decoder has, in the same requests (spec 062 FR13)"
 
 [suites.zlib]
-modules = ["lean/Node/Gen/Bindings/Constants.lean", "subprojects/compression/lean/Compression/Run/Main.lean", "subprojects/net/lean/Net/Gen/Tls/Tls.lean"]
-why = "the name of an algorithm for certificates (RFC 8879 §3), the name of a format in the same requests (RFC 1950), and of the constants of it that Node has"
+modules = ["lean/Node/Gen/Bindings/Constants.lean", "lean/NodeProgram/Gen/Variables3.lean", "subprojects/compression/lean/Compression/Run/Main.lean", "subprojects/net/lean/Net/Gen/Tls/Tls.lean"]
+why = "the name of an algorithm for certificates (RFC 8879 §3), the name of a format in the same requests (RFC 1950), and of the constants of it that Node has; and of a library in `process.versions`, by Node's `node_metadata.h`"
 
 [suites.zstd]
-modules = ["subprojects/compression/lean/Compression/Coding.lean", "subprojects/compression/lean/Compression/Gen/Zstd/Coding.lean", "subprojects/compression/lean/Compression/Run/Main.lean", "subprojects/net/lean/Net/Gen/Tls/Tls.lean"]
-why = "the name of a content coding of HTTP (RFC 9659 §5.1), of an algorithm for certificates (RFC 8879 §3), and of a format in the same requests (RFC 8878)"
+modules = ["lean/NodeProgram/Gen/Variables3.lean", "subprojects/compression/lean/Compression/Coding.lean", "subprojects/compression/lean/Compression/Gen/Zstd/Coding.lean", "subprojects/compression/lean/Compression/Run/Main.lean", "subprojects/net/lean/Net/Gen/Tls/Tls.lean"]
+why = "the name of a content coding of HTTP (RFC 9659 §5.1), of an algorithm for certificates (RFC 8879 §3), of a format in the same requests (RFC 8878), and of a library in `process.versions`, by Node's `node_metadata.h`"

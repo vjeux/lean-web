@@ -27,6 +27,8 @@ struct Entry {
     name: String,
     /// What it calls, and what it takes the place of.
     uses: BTreeSet<String>,
+    /// Whether its file keeps it to itself.
+    is_own: bool,
 }
 
 /// A place at which a function stands, and what is there: one of a template has a name for each thing that it is filled in with.
@@ -85,15 +87,22 @@ fn field<'t>(line: &'t str, name: &str) -> Option<&'t str> {
 /// A file as clang compiles it, in LLVM's language.
 fn read(text: &str) -> BTreeMap<String, Entry> {
     let mut files: BTreeMap<&str, String> = BTreeMap::new();
-    let mut functions: BTreeMap<&str, (&str, &str, &str)> = BTreeMap::new();
+    let mut functions: BTreeMap<&str, (String, &str, &str)> = BTreeMap::new();
     for (id, rest) in
         text.lines().filter(|line| line.starts_with('!')).filter_map(|line| line.split_once(" = "))
     {
         let of = |name: &str| field(rest, name).unwrap_or("");
         if rest.starts_with("!DIFile(") {
-            files.insert(id, format!("{}/{}", of("directory"), of("filename")));
+            // One of Node has its name from beside `src/` (`Clang::command`).
+            let name = of("filename");
+            let whole = match name.strip_prefix("../") {
+                Some(own) => format!("/{own}"),
+                None => format!("{}/{name}", of("directory")),
+            };
+            files.insert(id, whole);
         } else if rest.contains("!DISubprogram(") {
-            functions.insert(id, (of("name"), of("file"), of("line")));
+            // A function or a class without a name is called by its place, `(lambda at ../src/util.h:12:3)`, which is that of the file here.
+            functions.insert(id, (of("name").replace(" at ../", " at "), of("file"), of("line")));
         }
     }
     let place_of = |line: &str| -> Option<(String, String)> {
@@ -121,10 +130,9 @@ fn read(text: &str) -> BTreeMap<String, Entry> {
             let mut names = named(own).into_iter();
             let Some(linked) = names.next() else { continue };
             let (place, name) = place_of(line).filter(|_| line.starts_with("define ")).unzip();
-            out.insert(
-                linked.clone(),
-                Entry { place, name: name.unwrap_or_default(), uses: names.collect() },
-            );
+            let is_own = [" internal ", " private "].iter().any(|how| own.contains(how));
+            let entry = Entry { place, name: name.unwrap_or_default(), uses: names.collect(), is_own };
+            out.insert(linked.clone(), entry);
             now = line.starts_with("define ").then_some(linked);
         }
     }
@@ -145,8 +153,9 @@ pub struct Program {
     pub of_node: BTreeMap<String, (String, bool)>,
     /// By each file: the names for the linker of the functions and variables that are its own for the program, without what is refused. One that several files have is the first one's.
     pub of_files: BTreeMap<String, BTreeSet<String>>,
-    /// The names of what is refused.
-    pub refused: BTreeSet<String>,
+    /// What is refused itself, and is called or pointed to all the same by something that is not (DEC-7): the names of these for the linker. One that a file keeps to itself has `@` and that file behind it, and
+    /// where it stands in a header also `@` and the header, as clang's tree has it.
+    pub closed: BTreeSet<String>,
 }
 
 /// The names in front of what a linker calls something of C++: `v8::Value::IsString` of `_ZNK2v85Value8IsStringEv`, and nothing for C. The library of C++ has short forms, and `new` and
@@ -154,6 +163,8 @@ pub struct Program {
 fn path_of(linked: &str) -> Option<String> {
     let own = linked.strip_prefix("_Z")?;
     let own = ["TV", "TT", "TI", "TS", "GV"].iter().find_map(|kind| own.strip_prefix(kind)).unwrap_or(own);
+    // In a namespace or a class there are several names, `N4node11Environment3RunE`, and otherwise one, with the types of the arguments behind it.
+    let is_within = own.starts_with('N');
     let mut own = own.strip_prefix('N').map_or(own, |own| own.trim_start_matches(['r', 'V', 'K', 'R', 'O']));
     let mut path = Vec::new();
     if own.starts_with(['S', 'n', 'd']) {
@@ -169,6 +180,9 @@ fn path_of(linked: &str) -> Option<String> {
         let size: usize = own[..digits].parse().ok()?;
         path.push(own.get(digits..digits + size)?);
         own = &own[digits + size..];
+        if !is_within {
+            break;
+        }
     }
     let mut all = path.join("::");
     if let (Some(class), Some('C' | 'D')) = (path.last(), own.chars().next()) {
@@ -189,10 +203,10 @@ pub fn owner_of(linked: &str, of_c: &BTreeSet<String>) -> Option<&'static str> {
             .and_then(|path| path.strip_prefix(space))
             .is_some_and(|rest| rest.is_empty() || rest.starts_with("::"))
     };
-    let is_its = |own: &&config::Owner| match path {
-        Some(_) => own.spaces.iter().any(is_in),
-        None => own.beginnings.iter().any(|start| linked.starts_with(start)),
-    };
+    // A small function that the header of a library of C has is one of C++ here, `_Z9U_SUCCESS10UErrorCode`, in no namespace.
+    let plain = path.as_deref().unwrap_or(linked);
+    let begins = |own: &config::Owner| own.beginnings.iter().any(|start| plain.starts_with(start));
+    let is_its = |own: &&config::Owner| own.spaces.iter().any(is_in) || !plain.contains("::") && begins(own);
     config::OF_OTHERS.iter().find(is_its).map(|own| own.name)
 }
 
@@ -283,8 +297,20 @@ impl<'t> Linked<'t> {
                 own.names.insert(entry.name.clone());
                 own.uses.extend(self.places_used(one).into_iter().filter(|other| other != place));
             }
-            let next = self.used(one).filter(|next| !is_closed(*next) && seen.insert(*next));
-            left.extend(next.map(|next| (next, by)));
+            for next in self.used(one) {
+                if is_closed(next) {
+                    let entry = self.entry(next);
+                    let of_header =
+                        entry.place.as_ref().and_then(|place| place.rsplit_once(':')).map(|(file, _)| file);
+                    let files = [Some(self.files[next.0].0.as_str()), of_header].into_iter().flatten();
+                    match entry.is_own {
+                        true => out.closed.extend(files.map(|file| format!("{}@{file}", next.1))),
+                        false => drop(out.closed.insert(next.1.to_string())),
+                    }
+                } else if seen.insert(next) {
+                    left.push((next, by));
+                }
+            }
         }
         out
     }
@@ -317,11 +343,7 @@ pub fn reached(clang: &Clang, source: &Path, refused: &BTreeSet<String>) -> Resu
     for (place, function) in &mut program.functions {
         function.is_refused = !others.functions.contains_key(place);
     }
-    let all = std::mem::replace(&mut program.of_files, others.of_files);
-    for (file, names) in all {
-        let own = program.of_files.get(&file);
-        program.refused.extend(names.into_iter().filter(|name| !own.is_some_and(|own| own.contains(name))));
-    }
+    (program.of_files, program.closed) = (others.of_files, others.closed);
     let mut names = program.functions.values().flat_map(|own| &own.names);
     if let Some(name) = names.find(|name| has_machine_in_it(name)) {
         bail!("`{name}` would be another name on another machine");
@@ -379,7 +401,7 @@ define linkonce_odr i32 @shared(i32 %0) !dbg !7 {
 !4 = distinct !DISubprogram(name: "Start", linkageName: "start", scope: !1, file: !1, line: 3, type: !3)
 !5 = distinct !DISubprogram(name: "ByPointer", scope: !1, file: !1, line: 5, type: !3)
 !6 = distinct !DISubprogram(name: "Nobody", scope: !1, file: !1, line: 7, type: !3)
-!7 = distinct !DISubprogram(name: "Shared<1>", scope: !2, file: !2, line: 1, type: !3)
+!7 = distinct !DISubprogram(name: "Shared<(lambda at ../src/one.cc:3:9)>", scope: !2, file: !2, line: 1, type: !3)
 !8 = distinct !DISubprogram(name: "Before", scope: !1, file: !1, line: 9, type: !3)
 !9 = distinct !DISubprogram(name: "__cxx_global_var_init", scope: !1, file: !1, type: !3)
 "#;
@@ -412,10 +434,9 @@ define linkonce_odr i32 @shared(i32 %0) !dbg !7 {
         assert_eq!(uses("src/one.cc:5"), ["deps/two.c:2"]);
         assert_eq!(uses("deps/two.c:2"), ["src/two.h:1"]);
         assert!(found.values().all(|one| one.file == "src/one.cc"));
-        assert_eq!(
-            found["src/two.h:1"].names,
-            BTreeSet::from(["Shared<1>".to_string(), "Shared<2>".to_string()])
-        );
+        // One of a template has a name for each thing that it is filled in with, and one without a name is called by its place, as any other.
+        let names = ["Shared<(lambda at src/one.cc:3:9)>", "Shared<2>"].map(str::to_string);
+        assert_eq!(found["src/two.h:1"].names, BTreeSet::from(names));
     }
 
     /// spec 021 FR25: a name that a program uses and no file has is somebody's whom we know, so a file that is missing is noticed. What a text says is no name.
@@ -434,6 +455,12 @@ define linkonce_odr i32 @shared(i32 %0) !dbg !7 {
         assert_eq!(owner("_ZN4node9inspector5AgentC1EPNS_11EnvironmentE"), Some("Node's inspector"));
         assert_eq!(owner("_ZN4node11Environment3RunEv"), None);
         assert_eq!((owner("EVP_sha256"), owner("evp_sha256")), (Some("OpenSSL"), None));
+        // One of a header in C that is compiled as C++, and one of Node's that only sounds so.
+        assert_eq!(
+            (owner("_Z9U_SUCCESS10UErrorCode"), owner("_ZL14ERR_GET_REASONm")),
+            (Some("ICU"), Some("OpenSSL"))
+        );
+        assert_eq!(owner("_ZN4node9ERR_ThrowEv"), None);
     }
 
     /// spec 021 FR25, DEC-7: what a program comes to only through something that is refused is said, and what it needs all the same is not.
@@ -441,12 +468,18 @@ define linkonce_odr i32 @shared(i32 %0) !dbg !7 {
     fn what_is_refused_ends_where_others_need_it() {
         let files = [("src/one.cc".to_string(), read(ONE)), ("deps/two.c".to_string(), read(TWO))];
         let linked = Linked::of(&files);
-        let without = |place: &str| -> Vec<String> {
+        let without = |place: &str| -> (Vec<String>, Vec<String>) {
             let is_closed = |one: One| linked.is_refused(one, &BTreeSet::from([place.to_string()]));
-            linked.from("start", &is_closed).functions.into_keys().collect()
+            let program = linked.from("start", &is_closed);
+            (program.functions.into_keys().collect(), program.closed.into_iter().collect())
         };
-        assert_eq!(without("src/one.cc:5"), ["src/one.cc:3", "src/one.cc:9", "src/two.h:1"]);
-        assert_eq!(without("deps/two.c:2"), ["src/one.cc:3", "src/one.cc:5", "src/one.cc:9", "src/two.h:1"]);
+        // What is refused, and something that is not calls or points to, has its name there: a table has the first one, which its file keeps to itself.
+        let (found, closed) = without("src/one.cc:5");
+        assert_eq!(found, ["src/one.cc:3", "src/one.cc:9", "src/two.h:1"]);
+        assert_eq!(closed, ["by_pointer@src/one.cc"]);
+        let (found, closed) = without("deps/two.c:2");
+        assert_eq!(found, ["src/one.cc:3", "src/one.cc:5", "src/one.cc:9", "src/two.h:1"]);
+        assert_eq!(closed, ["other"]);
     }
 
     /// spec 021 FR25: a function without a name is called by its place in the source, which is the same on every machine: `Clang::for_debugging` takes away where the source lies, and a name that has it is refused.

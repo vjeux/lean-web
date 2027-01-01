@@ -94,6 +94,12 @@ tools = ["coverage"]
 inputs = ["coverage", "gen"]
 checks = ["coverage"]
 
+# Beside the modules of a generator that only the cycle has make everything again: what they were made from, and the places of what they have, which the reader of Node's source counts by. Its `gen --check` holds
+# both to the modules.
+[[rule]]
+paths = ["lean/NodeProgram/Gen/*.txt"]
+checks = ["coverage"]
+
 # The comparison with real engines, and what each profile prints.
 [[rule]]
 paths = ["tests/profiles/**", "docs/disagreements.md", "xtask/landing.toml"]

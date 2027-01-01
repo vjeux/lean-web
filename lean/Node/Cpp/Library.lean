@@ -240,10 +240,11 @@ def Conversion.fill (c : Conversion) (sign all : List UInt8) (canHaveZeros : Boo
 def Conversion.signOf (c : Conversion) (isNegative : Bool) : List UInt8 := if isNegative then [45] else if c.hasSign then [43] else if c.hasSpace then [32] else []
 
 /-- `printf(3)`: what a format gives with the arguments of a list. -/
-partial def printed (list : Ptr) : List UInt8 → List UInt8 → M (List UInt8)
+def printed (list : Ptr) : List UInt8 → List UInt8 → M (List UInt8)
   | [], out => pure out.reverse
   | 37 :: rest, out => flags {} rest out
   | b :: rest, out => printed list rest (b :: out)
+partial_fixpoint
 where
   flags (c : Conversion) : List UInt8 → List UInt8 → M (List UInt8)
     | 45 :: rest, out => flags { c with isLeft := true } rest out
@@ -256,6 +257,7 @@ where
       -- One below zero is the flag `-` and a width.
       precision (if n < 0 then { c with isLeft := true, width := (toInt n).natAbs } else { c with width := (toInt n).toNat }) rest out
     | rest, out => let (n, rest) := digits rest 0; precision { c with width := n } rest out
+  partial_fixpoint
   digits : List UInt8 → Nat → Nat × List UInt8
     | b :: rest, n => if 48 ≤ b && b ≤ 57 then digits rest (10 * n + (b.toNat - 48)) else (n, b :: rest)
     | [], n => (n, [])
@@ -266,11 +268,13 @@ where
       size { c with precision := if n < 0 then none else some (toInt n).toNat } rest out
     | 46 :: rest, out => let (n, rest) := digits rest 0; size { c with precision := some n } rest out
     | rest, out => size c rest out
+  partial_fixpoint
   size (c : Conversion) : List UInt8 → List UInt8 → M (List UInt8)
     | 104 :: 104 :: rest, out => convert { c with bytes := 1 } rest out
     | 104 :: rest, out => convert { c with bytes := 2 } rest out
     | 108 :: 108 :: rest, out | 108 :: rest, out | 122 :: rest, out | 106 :: rest, out | 116 :: rest, out => convert { c with bytes := 8 } rest out
     | rest, out => convert c rest out
+  partial_fixpoint
   signed (c : Conversion) : M Int := do
     if c.bytes = 8 then return toInt (← vaArg Int64 list)
     let n : Int32 ← vaArg Int32 list
@@ -312,6 +316,7 @@ where
       | _ => missing "a number that is no number, or too large, in a format"
     | b :: _, _ => missing s!"the conversion {b} of a format"
     | [], _ => undefined "a format that ends in a conversion"
+  partial_fixpoint
 
 /-- `vsnprintf(3)`: at most `n` bytes with the zero at the end, and how many there would be without a bound. -/
 def vsnprintf (to_ : Ptr) (n : UInt64) (format list : Ptr) : M Int32 := do
@@ -342,6 +347,7 @@ def given (variables : Store) (begin : M Unit) (call : M String) : String := mat
   | .ok s _ => s
   | .error (.undefined _) => "undefined"
   | .error (.missing _) => "missing"
+  | .error (.unsupported _) => "unsupported"
   | .error (.check _) => "it ends"
   | .error .forever => "it goes on"
 

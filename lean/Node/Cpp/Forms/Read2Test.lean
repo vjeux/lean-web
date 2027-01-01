@@ -131,13 +131,13 @@ def variables : Store := #[
   Node.Cpp.numbers 4 4 [5]
 ]
 
-/-- `sample::F0`, read-2.cc:20 -/
+/-- `sample::F0`, forms/read-2.cc:20 -/
 @[simp] abbrev sample.F0 : Int32 := (0 : Int32)
 
-/-- `sample::F1`, read-2.cc:20 -/
+/-- `sample::F1`, forms/read-2.cc:20 -/
 @[simp] abbrev sample.F1 : Int32 := (1 : Int32)
 
-/-- `sample::F2`, read-2.cc:20 -/
+/-- `sample::F2`, forms/read-2.cc:20 -/
 @[simp] abbrev sample.F2 : Int32 := (2 : Int32)
 
 /-- The calls that a pointer or an object decides. -/
@@ -145,7 +145,7 @@ structure Through where
   virtual_f_1428 : Ptr → M Int32
   virtual_make_1151 : Ptr → M Ptr
 
-/-- `sample::widest`, read-2.cc:53 -/
+/-- `sample::widest`, forms/read-2.cc:53 -/
 def sample.widest : M Int32 := do
   let t1 : Int32 ← negate (2147483647 : Int32) -- :53
   let t2 : Int32 ← sub t1 (1 : Int32)
@@ -154,7 +154,7 @@ def sample.widest : M Int32 := do
   let mut m : Int64 := t3
   return (cast Int32 (m == (2147483648 : Int64)))
 
-/-- `sample::through`, read-2.cc:51 -/
+/-- `sample::through`, forms/read-2.cc:51 -/
 def sample.through : M Int32 := do
   let u : Ptr ← alloc size_of_sample_Un -- :51
   let t1 : UInt32 := (cast UInt32 (16909060 : Int32))
@@ -165,16 +165,16 @@ def sample.through : M Int32 := do
   let t4 : UInt32 ← load UInt32 (u +ₚ at_sample_Un_n)
   return (cast Int32 (t4 &&& (cast UInt32 (65535 : Int32))))
 
-/-- `sample::Two::Two`, read-2.cc:49 -/
-def sample.Two.Two_49 (this : Ptr) (unnamed : Ptr) : M Unit := do
-  let t1 : Ptr ← forward (unnamed +ₚ at_sample_Two_m) (toInt (UInt64.ofNat 0)) 8
+/-- `sample::Two::Two`, forms/read-2.cc:49 -/
+def sample.Two.Two_49 (this : Ptr) (unnamed' : Ptr) : M Unit := do
+  let t1 : Ptr ← forward (unnamed' +ₚ at_sample_Two_m) (toInt (UInt64.ofNat 0)) 8
   let t2 : Ptr ← forward t1 (toInt (UInt64.ofNat 0)) 4
   let t3 : Int32 ← load Int32 t2
   store (this +ₚ at_sample_Two_m) t3
   let t4 : Ptr ← forward t1 (toInt (UInt64.ofNat 1)) 4
   let t5 : Int32 ← load Int32 t4
   store ((this +ₚ at_sample_Two_m) +ₚ 4) t5
-  let t6 : Ptr ← forward (unnamed +ₚ at_sample_Two_m) (toInt (UInt64.ofNat 1)) 8
+  let t6 : Ptr ← forward (unnamed' +ₚ at_sample_Two_m) (toInt (UInt64.ofNat 1)) 8
   let t7 : Ptr ← forward t6 (toInt (UInt64.ofNat 0)) 4
   let t8 : Int32 ← load Int32 t7
   store ((this +ₚ at_sample_Two_m) +ₚ 8) t8
@@ -182,7 +182,7 @@ def sample.Two.Two_49 (this : Ptr) (unnamed : Ptr) : M Unit := do
   let t10 : Int32 ← load Int32 t9
   store (((this +ₚ at_sample_Two_m) +ₚ 8) +ₚ 4) t10
 
-/-- `sample::arrays`, read-2.cc:49 -/
+/-- `sample::arrays`, forms/read-2.cc:49 -/
 def sample.arrays : M Int32 := do
   let t' : Ptr ← alloc size_of_sample_Two -- :49
   store (t' +ₚ at_sample_Two_m) (1 : Int32)
@@ -205,7 +205,7 @@ def sample.arrays : M Int32 := do
   let t11 : Int32 ← add t7 t10
   return t11
 
-/-- `sample::next`, read-2.cc:34 -/
+/-- `sample::next`, forms/read-2.cc:34 -/
 def sample.next : M Int32 := do
   let t1 : Int32 ← load Int32 (Ptr.to 0 0) -- :34
   let t2 : Int32 ← add t1 (1 : Int32)
@@ -213,7 +213,7 @@ def sample.next : M Int32 := do
   store (Ptr.to 0 0) t3
   return t3
 
-/-- `sample::twice`, read-2.cc:47 -/
+/-- `sample::twice`, forms/read-2.cc:47 -/
 def sample.twice : M Int32 := do
   let t1 : Int32 := (0 : Int32) -- :47
   store (Ptr.to 0 0) t1
@@ -226,20 +226,20 @@ def sample.twice : M Int32 := do
   let t6 : Int32 ← add t4 t5
   return t6
 
-/-- `sample::Ba::f`, read-2.cc:45 -/
+/-- `sample::Ba::f`, forms/read-2.cc:45 -/
 def sample.Ba.f (this : Ptr) : M Int32 := do
   return (1 : Int32) -- :45
 
-/-- `sample::Ba::Ba`, read-2.cc:45 -/
+/-- `sample::Ba::Ba`, forms/read-2.cc:45 -/
 def sample.Ba.Ba_45 (this : Ptr) : M Unit := do
   store this (Ptr.code 1)
 
-/-- `sample::De::De`, read-2.cc:45 -/
+/-- `sample::De::De`, forms/read-2.cc:45 -/
 def sample.De.De_45 (this : Ptr) : M Unit := do
   sample.Ba.Ba_45 this
   store this (Ptr.code 0)
 
-/-- `sample::by_name`, read-2.cc:45 -/
+/-- `sample::by_name`, forms/read-2.cc:45 -/
 def sample.by_name (through : Through) : M Int32 := do
   let d : Ptr ← alloc size_of_sample_De -- :45
   sample.De.De_45 d
@@ -250,7 +250,7 @@ def sample.by_name (through : Through) : M Int32 := do
   let t4 : Int32 ← add t2 t3
   return t4
 
-/-- `sample::G::~G`, read-2.cc:43 -/
+/-- `sample::G::~G`, forms/read-2.cc:43 -/
 def sample.G.end_G (this : Ptr) : M Unit := do
   let t1 : Int32 ← load Int32 (Ptr.to 1 0) -- :43
   let t2 : Int32 ← mul t1 (10 : Int32)
@@ -259,7 +259,7 @@ def sample.G.end_G (this : Ptr) : M Unit := do
   let t5 : Int32 := t4
   store (Ptr.to 1 0) t5
 
-/-- `sample::delete_many`, read-2.cc:43 -/
+/-- `sample::delete_many`, forms/read-2.cc:43 -/
 def sample.delete_many : M Int32 := do
   let t1 : Int32 := (0 : Int32) -- :43
   store (Ptr.to 1 0) t1
@@ -297,7 +297,7 @@ def sample.delete_many : M Int32 := do
   let t12 : Int32 ← load Int32 (Ptr.to 1 0)
   return t12
 
-/-- `sample::place_of_two`, read-2.cc:41 -/
+/-- `sample::place_of_two`, forms/read-2.cc:41 -/
 def sample.place_of_two (n : Int32) : M Int32 := do
   let mut n' : Int32 := n
   let a : Ptr ← alloc 4 -- :41
@@ -312,7 +312,7 @@ def sample.place_of_two (n : Int32) : M Int32 := do
   let t6 : Int32 ← add t4 t5
   return t6
 
-/-- `sample::less_or_same`, read-2.cc:39 -/
+/-- `sample::less_or_same`, forms/read-2.cc:39 -/
 def sample.less_or_same (n : Int32) : M Int32 := do
   let mut n' : Int32 := n
   let mut z : Double := (if (n' == (0 : Int32)) then (Double.neg (Double.ofFraction (0 * 10 ^ 0) 1)) else (Double.ofFraction (0 * 10 ^ 0) 1)) -- :39
@@ -320,21 +320,21 @@ def sample.less_or_same (n : Int32) : M Int32 := do
   let t3 : Int32 ← add t2 (cast Int32 (Double.lt (Double.div (Double.ofWhole (1 : Int32)) z) (Double.ofWhole (0 : Int32))))
   return t3
 
-/-- `sample::class_constant`, read-2.cc:37 -/
+/-- `sample::class_constant`, forms/read-2.cc:37 -/
 def sample.class_constant : M Int32 := do
   let t1 : Int32 ← load Int32 (Ptr.to 2 0) -- :37
   let t2 : Int32 ← load Int32 (Ptr.to 2 0)
   let t3 : Int32 ← sub t1 t2
   return t3
 
-/-- `sample::lambda_constant::::operator()`, read-2.cc:35 -/
+/-- `sample::lambda_constant::::operator()`, forms/read-2.cc:35 -/
 def sample.lambda_constant.operatorCall (this : Ptr) : M Int32 := do
   let t1 : Int32 ← load Int32 this -- :35
   let t2 : Int32 ← load Int32 this
   let t3 : Int32 ← add t1 t2
   return t3
 
-/-- `sample::lambda_constant`, read-2.cc:35 -/
+/-- `sample::lambda_constant`, forms/read-2.cc:35 -/
 def sample.lambda_constant : M Int32 := do
   let t1 : Int32 := (0 : Int32) -- :35
   store (Ptr.to 0 0) t1
@@ -348,7 +348,7 @@ def sample.lambda_constant : M Int32 := do
   let t6 : Int32 ← add t4 t5
   return t6
 
-/-- `sample::local_constant`, read-2.cc:34 :34 -/
+/-- `sample::local_constant`, forms/read-2.cc:34 :34 -/
 def sample.local_constant.loop_34 (k : Int32) (s₀ : Int32) (i₀ : Int32) : M (Int32 × Int32) := do
   let mut s : Int32 := s₀
   let mut i : Int32 := i₀
@@ -364,7 +364,7 @@ def sample.local_constant.loop_34 (k : Int32) (s₀ : Int32) (i₀ : Int32) : M 
     i := t7
   return (s, i)
 
-/-- `sample::local_constant`, read-2.cc:34 -/
+/-- `sample::local_constant`, forms/read-2.cc:34 -/
 def sample.local_constant : M Int32 := do
   let t1 : Int32 := (0 : Int32) -- :34
   store (Ptr.to 0 0) t1
@@ -380,31 +380,31 @@ def sample.local_constant : M Int32 := do
   let t10 : Int32 ← add t8 t9
   return t10
 
-/-- `sample::P1::P1`, read-2.cc:32 -/
+/-- `sample::P1::P1`, forms/read-2.cc:32 -/
 def sample.P1.P1_32 (this : Ptr) : M Unit := do
   store (this +ₚ at_sample_P1_x) (cast Int64 (1 : Int32))
 
-/-- `sample::P2::P2`, read-2.cc:32 -/
+/-- `sample::P2::P2`, forms/read-2.cc:32 -/
 def sample.P2.P2_32 (this : Ptr) : M Unit := do
   store (this +ₚ at_sample_P2_y) (cast Int64 (2 : Int32))
 
-/-- `sample::C::C`, read-2.cc:32 -/
+/-- `sample::C::C`, forms/read-2.cc:32 -/
 def sample.C.C_32 (this : Ptr) : M Unit := do
   sample.P1.P1_32 this
   sample.P2.P2_32 (this +ₚ 8)
 
-/-- `sample::M::M`, read-2.cc:32 -/
+/-- `sample::M::M`, forms/read-2.cc:32 -/
 def sample.M_.M__32 (this : Ptr) : M Unit := do
   store this (Ptr.code 3)
   sample.P2.P2_32 (this +ₚ at_sample_M_p)
 
-/-- `sample::N::N`, read-2.cc:32 -/
+/-- `sample::N::N`, forms/read-2.cc:32 -/
 def sample.N.N_32 (this : Ptr) : M Unit := do
   sample.M_.M__32 this
   store this (Ptr.code 2)
   sample.C.C_32 (this +ₚ at_sample_N_c)
 
-/-- `sample::other_class`, read-2.cc:32 -/
+/-- `sample::other_class`, forms/read-2.cc:32 -/
 def sample.other_class (through : Through) : M Int32 := do
   let n : Ptr ← alloc size_of_sample_N -- :32
   sample.N.N_32 n
@@ -413,20 +413,20 @@ def sample.other_class (through : Through) : M Int32 := do
   let t2 : Int64 ← load Int64 (t1 +ₚ at_sample_P2_y)
   return (cast Int32 t2)
 
-/-- `sample::M::make`, read-2.cc:32 -/
+/-- `sample::M::make`, forms/read-2.cc:32 -/
 def sample.M_.make (this : Ptr) : M Ptr := do
   return (this +ₚ at_sample_M_p) -- :32
 
-/-- `sample::begin_order`, read-2.cc:30 -/
+/-- `sample::begin_order`, forms/read-2.cc:30 -/
 def sample.begin_order : M Int32 := do
   let t1 : Int32 ← load Int32 (Ptr.to 3 0) -- :30
   return t1
 
-/-- `sample::H::H`, read-2.cc:27 -/
+/-- `sample::H::H`, forms/read-2.cc:27 -/
 def sample.H.H_27 (this : Ptr) : M Unit := do
   store (this +ₚ at_sample_H_a) (100 : Int32)
 
-/-- `sample::H::g`, read-2.cc:27 -/
+/-- `sample::H::g`, forms/read-2.cc:27 -/
 def sample.H.g (this : Ptr) : M Int32 := do
   let s : Ptr ← alloc size_of_sample_S -- :27
   store (s +ₚ at_sample_S_a) (3 : Int32)
@@ -436,24 +436,24 @@ def sample.H.g (this : Ptr) : M Int32 := do
   let t3 : Int32 ← load Int32 (s +ₚ at_sample_S_b)
   return t3
 
-/-- `sample::own_this`, read-2.cc:27 -/
+/-- `sample::own_this`, forms/read-2.cc:27 -/
 def sample.own_this : M Int32 := do
   let h : Ptr ← alloc size_of_sample_H -- :27
   sample.H.H_27 h
   let t1 : Int32 ← sample.H.g h
   return t1
 
-/-- `sample::too_many`, read-2.cc:25 -/
+/-- `sample::too_many`, forms/read-2.cc:25 -/
 def sample.too_many : M Int32 := do
   let t1 : Ptr ← Library.calloc (cast UInt64 (4294967296 : Int64)) (cast UInt64 (4294967297 : Int64)) -- :25
   return (cast Int32 (t1 == Ptr.null))
 
-/-- `sample::too_large`, read-2.cc:24 -/
+/-- `sample::too_large`, forms/read-2.cc:24 -/
 def sample.too_large : M Int32 := do
   let t1 : Int64 ← Library.strtol (Ptr.to 4 0) Ptr.null (10 : Int32) -- :24
   return (cast Int32 (t1 == (9223372036854775807 : Int64)))
 
-/-- `sample::found_early`, read-2.cc:23 -/
+/-- `sample::found_early`, forms/read-2.cc:23 -/
 def sample.found_early : M Int32 := do
   let s : Ptr ← alloc 3 -- :23
   store s (97 : Int8)
@@ -463,7 +463,7 @@ def sample.found_early : M Int32 := do
   let t2 : Int ← Node.Cpp.distance t1 s 1
   return (cast Int32 (ofInt t2 : Int64))
 
-/-- `sample::no_end`, read-2.cc:22 -/
+/-- `sample::no_end`, forms/read-2.cc:22 -/
 def sample.no_end : M Int32 := do
   let s : Ptr ← alloc 3 -- :22
   store s (97 : Int8)
@@ -472,7 +472,7 @@ def sample.no_end : M Int32 := do
   let t1 : Int32 ← Library.strncmp s (Ptr.to 5 0) (cast UInt64 (10 : Int32))
   return (cast Int32 (decide (t1 < (0 : Int32))))
 
-/-- `sample::operator|=`, read-2.cc:20 -/
+/-- `sample::operator|=`, forms/read-2.cc:20 -/
 def sample.operatorOrIs (a : Ptr) (b : Int32) : M Ptr := do
   let mut b' : Int32 := b
   let t1 : Int32 ← load Int32 a -- :20
@@ -480,7 +480,7 @@ def sample.operatorOrIs (a : Ptr) (b : Int32) : M Ptr := do
   store a t2
   return a
 
-/-- `sample::nonmember_order`, read-2.cc:20 -/
+/-- `sample::nonmember_order`, forms/read-2.cc:20 -/
 def sample.nonmember_order : M Int32 := do
   let f : Ptr ← alloc 12 -- :20
   store f sample.F0
@@ -501,12 +501,12 @@ def sample.nonmember_order : M Int32 := do
   let t11 : Int32 ← add t9 (cast Int32 (ofInt t10 : Int64))
   return t11
 
-/-- `sample::Z::Z`, read-2.cc:18 -/
+/-- `sample::Z::Z`, forms/read-2.cc:18 -/
 def sample.Z.Z_18 (this : Ptr) (k : Int32) : M Unit := do
   let mut k' : Int32 := k
   store (this +ₚ at_sample_Z_n) k'
 
-/-- `sample::Z::~Z`, read-2.cc:18 -/
+/-- `sample::Z::~Z`, forms/read-2.cc:18 -/
 def sample.Z.end_Z (this : Ptr) : M Unit := do
   let t1 : Int32 ← load Int32 (Ptr.to 6 0) -- :18
   let t2 : Int32 ← mul t1 (10 : Int32)
@@ -514,12 +514,12 @@ def sample.Z.end_Z (this : Ptr) : M Unit := do
   let t4 : Int32 := t3
   store (Ptr.to 6 0) t4
 
-/-- `sample::Z::operator bool`, read-2.cc:18 -/
+/-- `sample::Z::operator bool`, forms/read-2.cc:18 -/
 def sample.Z.operator_bool (this : Ptr) : M Bool := do
   let t1 : Int32 ← load Int32 (this +ₚ at_sample_Z_n) -- :18
   return (decide (t1 > (0 : Int32)))
 
-/-- `sample::for_order`, read-2.cc:18 :18 -/
+/-- `sample::for_order`, forms/read-2.cc:18 :18 -/
 def sample.for_order.loop_18 (k₀ : Int32) : M Int32 := do
   let mut k : Int32 := k₀
   for _ in Rounds.mk do -- :18
@@ -541,7 +541,7 @@ def sample.for_order.loop_18 (k₀ : Int32) : M Int32 := do
     sample.Z.end_Z z
   return k
 
-/-- `sample::for_order`, read-2.cc:18 -/
+/-- `sample::for_order`, forms/read-2.cc:18 -/
 def sample.for_order : M Int32 := do
   let t1 : Int32 := (0 : Int32) -- :18
   store (Ptr.to 6 0) t1
@@ -551,33 +551,33 @@ def sample.for_order : M Int32 := do
   let t10 : Int32 ← load Int32 (Ptr.to 6 0)
   return t10
 
-/-- `sample::size_of_it`, read-2.cc:16 -/
+/-- `sample::size_of_it`, forms/read-2.cc:16 -/
 def sample.size_of_it : M Int32 := do
   return (cast Int32 (1 : UInt64)) -- :16
 
-/-- `sample::size_of_reference`, read-2.cc:16 -/
+/-- `sample::size_of_reference`, forms/read-2.cc:16 -/
 def sample.size_of_reference : M Int32 := do
   let t1 : Int32 ← sample.size_of_it -- :16
   return t1
 
-/-- `sample::O::operator delete`, read-2.cc:12 -/
-def sample.O.operator_delete (unnamed : Ptr) : M Unit := do
-  let mut unnamed' : Ptr := unnamed
+/-- `sample::O::operator delete`, forms/read-2.cc:12 -/
+def sample.O.operator_delete (unnamed' : Ptr) : M Unit := do
+  let mut unnamed'2 : Ptr := unnamed'
   let t1 : Int32 ← load Int32 (Ptr.to 7 0) -- :12
   let t2 : Int32 ← add t1 (10 : Int32)
   let t3 : Int32 := t2
   store (Ptr.to 7 0) t3
 
-/-- `sample::O::operator new`, read-2.cc:12 -/
-def sample.O.operator_new (unnamed : UInt64) : M Ptr := do
-  let mut unnamed' : UInt64 := unnamed
+/-- `sample::O::operator new`, forms/read-2.cc:12 -/
+def sample.O.operator_new (unnamed' : UInt64) : M Ptr := do
+  let mut unnamed'2 : UInt64 := unnamed'
   let t1 : Int32 ← load Int32 (Ptr.to 7 0) -- :12
   let t2 : Int32 ← add t1 (1 : Int32)
   let t3 : Int32 := t2
   store (Ptr.to 7 0) t3
   return (Ptr.to 8 0)
 
-/-- `sample::own_new`, read-2.cc:12 -/
+/-- `sample::own_new`, forms/read-2.cc:12 -/
 def sample.own_new : M Int32 := do
   let t1 : Int32 := (0 : Int32) -- :12
   store (Ptr.to 7 0) t1
@@ -596,7 +596,7 @@ def sample.own_new : M Int32 := do
   let t9 : Int32 ← add t7 t8
   return t9
 
-/-- `sample::align_place`, read-2.cc:10 -/
+/-- `sample::align_place`, forms/read-2.cc:10 -/
 def sample.align_place : M Int32 := do
   let q : Ptr ← alloc size_of_sample_Q -- :10
   let t1 : Int ← Node.Cpp.distance (q +ₚ at_sample_Q_b) q 1
@@ -605,7 +605,7 @@ def sample.align_place : M Int32 := do
   let t4 : Int64 ← add t2 (ofInt t3 : Int64)
   return (cast Int32 t4)
 
-/-- `sample::hole`, read-2.cc:8 -/
+/-- `sample::hole`, forms/read-2.cc:8 -/
 def sample.hole (n : Int32) : M Int32 := do
   let mut n' : Int32 := n
   let mut k : UInt32 := (cast UInt32 n') -- :8
@@ -622,7 +622,7 @@ def sample.hole (n : Int32) : M Int32 := do
   let t7 : Int32 ← add t5 (cast Int32 t6)
   return t7
 
-/-- `sample::bool_bits`, read-2.cc:6 -/
+/-- `sample::bool_bits`, forms/read-2.cc:6 -/
 def sample.bool_bits : M Int32 := do
   let f : Ptr ← alloc size_of_sample_F -- :6
   let t1 : Bool := (inBits 1 false)
@@ -635,11 +635,11 @@ def sample.bool_bits : M Int32 := do
   let t6 : Int32 ← add t4 (cast Int32 t5)
   return t6
 
-/-- `sample::N::make`, read-2.cc:32 -/
+/-- `sample::N::make`, forms/read-2.cc:32 -/
 def sample.N.make (this : Ptr) : M Ptr := do
   return (this +ₚ at_sample_N_c) -- :32
 
-/-- `sample::De::f`, read-2.cc:45 -/
+/-- `sample::De::f`, forms/read-2.cc:45 -/
 def sample.De.f (this : Ptr) : M Int32 := do
   let t1 : Int32 ← sample.Ba.f this -- :45
   let t2 : Int32 ← add t1 (10 : Int32)

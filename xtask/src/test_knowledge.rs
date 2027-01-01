@@ -1407,6 +1407,10 @@ impl<'a> Index<'a> {
         if let Some(plain) = without_references(text) {
             self.in_bytes(&plain, &mut found);
         }
+        // A sentence that C has in several strings, one for each line.
+        if let Some(joined) = with_strings_joined(name, text) {
+            self.in_bytes(&without_escapes(&joined, false), &mut found);
+        }
         // And what a page says between its tags: the IDL of the HTML Standard has a link on nearly every name, `<a href=…>Element</a>`.
         if let Some(plain) = without_tags(text) {
             self.in_bytes(&plain, &mut found);
@@ -1433,6 +1437,31 @@ impl<'a> Index<'a> {
         });
         found
     }
+}
+
+/// A file in C or C++ with the strings in it that stand beside each other as one, `"a " "b"`, which is what they are to a compiler ([lex.phases], 1.6), also over the lines of a macro. None when it has no such strings.
+fn with_strings_joined(name: &str, text: &[u8]) -> Option<Vec<u8>> {
+    let (_, ending) = name.rsplit_once('.')?;
+    if !["c", "cc", "cpp", "h", "hpp"].contains(&ending) {
+        return None;
+    }
+    let is_escaped = |at: usize| text[..at].iter().rev().take_while(|byte| **byte == b'\\').count() % 2 == 1;
+    let is_blank =
+        |at: usize| text[at].is_ascii_whitespace() || text[at] == b'\\' && text.get(at + 1) == Some(&b'\n');
+    let (mut out, mut from, mut at) = (Vec::new(), 0, 0);
+    while let Some(quote) = text[at..].iter().position(|byte| *byte == b'"').map(|n| at + n) {
+        at = quote + 1;
+        let next = (at..text.len()).find(|i| !is_blank(*i));
+        if let Some(next) = next.filter(|next| text[*next] == b'"' && *next > at && !is_escaped(quote)) {
+            out.extend_from_slice(&text[from..quote]);
+            (from, at) = (next + 1, next + 1);
+        }
+    }
+    if from == 0 {
+        return None;
+    }
+    out.extend_from_slice(&text[from..]);
+    Some(out)
 }
 
 /// What is in these files, each with the first file that has it.
@@ -1502,6 +1531,35 @@ mod tests {
         assert_eq!((names(there), without), (vec!["Crypto.A".to_string()], vec!["Pdf".to_string()]));
         let (there, without) = whose_texts_are_here(&modules, &BTreeSet::new());
         assert_eq!((there.len(), without.len()), (3, 0));
+    }
+
+    /// spec 002 FR17: strings beside each other are one in C, over lines and in a macro too, so a sentence that is made from them is from that text. In another language they are not.
+    #[test]
+    fn strings_beside_each_other_are_one_in_c() {
+        let joined = |name: &str, text: &str| {
+            with_strings_joined(name, text.as_bytes()).map(|text| String::from_utf8(text).unwrap())
+        };
+        let of = |text: &str| joined("node-source/src/a.cc", text);
+        assert_eq!(
+            of("f(\"not there, \"\n    \"and nobody knows\\n\");").unwrap(),
+            "f(\"not there, and nobody knows\\n\");"
+        );
+        assert_eq!(
+            of("#define A(x) \\\n  \"one \"   \\\n  \"two \" x \" three\"").unwrap(),
+            "#define A(x) \\\n  \"one two \" x \" three\""
+        );
+        assert_eq!(of("g(\"a\" \"b\" \"c\", \"d\")").unwrap(), "g(\"abc\", \"d\")");
+        // An escaped quote ends no string, and an empty one is none beside another.
+        for alone in ["g(\"a \\\" \", 1)", "g(\"a\", \"\", \"b\")", "g('a')"] {
+            assert_eq!(of(alone), None, "{alone}");
+        }
+        assert_eq!(joined("node/lib/a.js", "f(\"a\" \"b\")"), None);
+        let whole = "the cache was not initialized, and so on".to_string();
+        let keys = [Key::Bytes(whole.clone().into_bytes())];
+        let index = Index::of(keys.iter());
+        let text = b"Debug(\"%s the cache was not \"\n      \"initialized, and so on\\n\", a);";
+        assert_eq!(index.in_file("src/a.cc", text).len(), 1);
+        assert!(index.in_file("src/a.js", text).is_empty());
     }
 
     /// spec 002 FR17: a library knows no suite by its name, but it may say the name of a text that has no test and that a suite reads.

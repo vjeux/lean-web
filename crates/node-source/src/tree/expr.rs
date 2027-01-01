@@ -1301,7 +1301,7 @@ impl Body<'_, '_> {
         });
         let class = &before[start.map_or(0, |(i, _)| i + 1)..];
         let names: Vec<String> =
-            n.types.iter().filter(|(k, _)| k == "path").map(|(_, n)| n.clone()).collect();
+            n.types.iter().filter(|(k, _)| *k == "path").map(|(_, n)| n.to_string()).collect();
         let (class, steps) = self.l.p.steps_of_cast(class, &names, None, id)?;
         self.l.distance_of(class, &steps)
     }
@@ -1681,7 +1681,7 @@ impl Body<'_, '_> {
     /// The steps of a cast at `id`, whose class with the bases is that of `derived`, or of what it points to.
     fn steps_of(&mut self, id: Id, derived: Id, is_pointer: bool) -> Result<(Id, Vec<usize>)> {
         let names: Vec<String> =
-            self.node(id).types.iter().filter(|(k, _)| k == "path").map(|(_, n)| n.clone()).collect();
+            self.node(id).types.iter().filter(|(k, _)| *k == "path").map(|(_, n)| n.to_string()).collect();
         let text = self.node(derived).whole_type().trim();
         let text = if is_pointer {
             text.trim_end_matches("const").trim_end().strip_suffix('*').context("a pointer to a class")?

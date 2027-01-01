@@ -64,6 +64,13 @@ name = "Node"
 srcDir = "lean"
 globs = ["Node.+"]
 
+# Node's own C++ as one program, made from clang's tree of it (spec 021 FR25). `defaultTargets` leaves it out, for only what runs Node
+# needs its 1,300 modules (`APART` in xtask/src/deps.rs): `lake build NodeProgram`.
+[[lean_lib]]
+name = "NodeProgram"
+srcDir = "lean"
+globs = ["NodeProgram.+"]
+
 # L1: one Lean function per spec algorithm, generated, with its equivalence proofs (spec 030).
 [[lean_lib]]
 name = "Compiled"

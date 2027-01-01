@@ -11,6 +11,7 @@ use super::hand::Hands;
 use super::json::{Id, Node};
 use super::lean::{Function, Step};
 use super::program::{Part, Program, Ty};
+use crate::owners::one_of_variants;
 
 /// A variable that lives as long as the program: its place in the store.
 #[derive(Clone)]
@@ -22,6 +23,7 @@ pub enum Global {
 }
 
 /// A function that isn't lowered with this file, or a variable of others.
+#[derive(Clone)]
 pub struct Outside {
     /// Whether it is the place of a variable.
     pub is_variable: bool,
@@ -49,15 +51,38 @@ pub struct Pointed {
 /// A class that the object of a call can be of: its table, the function that it has, and the ways to the class that is called and to the one with the function.
 type Arm = (usize, String, usize, Vec<usize>, Id);
 
+/// What an object does for a virtual function that a class of it has: the function by its linker's name, its parameters and what it gives, the place of the table in an `object` of that class, and
+/// for one table, by its number, the steps.
+pub struct ArmOf {
+    pub of: String,
+    pub whole: String,
+    pub params: Vec<(String, &'static str)>,
+    pub ret: &'static str,
+    pub at: String,
+    pub table: Option<(usize, Vec<Step>)>,
+}
+
 pub struct Lowering<'t> {
     pub p: Program<'t>,
     /// Whether every function without a body is one of another file.
     pub is_whole: bool,
+    /// By the number of a file, whether its functions are answered by somebody else.
+    answered: HashMap<u32, bool>,
+    /// The functions that are refused, by the linker's names (`owners::Whose::Refused`): what calls one asks outside for it, and nobody reads its steps.
+    pub closed: BTreeSet<String>,
     /// Whether functions of others may come in as a parameter, and those that do.
     pub has_outside: bool,
     pub outside: BTreeMap<String, Outside>,
     pub names: HashMap<String, String>,
     taken: BTreeSet<String>,
+    /// The names that another one had already, each with what it was to be.
+    pub likes: HashMap<String, String>,
+    /// Whether this is one file of a program whose files are joined behind this (`linked`): then what all files decide together is left to that.
+    pub is_part: bool,
+    /// What each object with a table does for a virtual function, for the linker.
+    pub arms_of: Vec<ArmOf>,
+    /// The variables whose `static` has begun when a guard says so, by the number of the guard.
+    pub guards: HashMap<usize, Id>,
     left: Vec<(String, Id)>,
     pub done: Vec<Function>,
     /// Why a function stops, by its name in Lean.
@@ -104,57 +129,119 @@ pub struct Lowering<'t> {
     pub end_functions: HashMap<String, String>,
 }
 
+/// What a virtual call does with an object that is of no class which has the function.
+pub const NONE_OF_ITS_OWN: &str = "undefined \"a virtual function of an object that has none\"";
+
+/// The words of Lean that no name can be, and those of `Node.Cpp` that one would hide.
 const KEYWORDS: &[&str] = &[
+    "abbrev",
     "at",
-    "from",
-    "end",
-    "open",
-    "prefix",
-    "def",
-    "do",
-    "then",
-    "else",
-    "if",
-    "in",
-    "let",
-    "fun",
-    "where",
-    "with",
-    "by",
-    "show",
-    "have",
-    "match",
-    "return",
-    "for",
-    "local",
-    "section",
-    "namespace",
-    "variable",
-    "instance",
-    "class",
-    "structure",
-    "inductive",
+    "attribute",
     "axiom",
-    "theorem",
-    "example",
-    "infix",
-    "notation",
-    "macro",
-    "syntax",
-    "set_option",
-    "universe",
-    "private",
-    "public",
-    "import",
-    "export",
-    "mutual",
-    "repeat",
-    "while",
-    "until",
-    "try",
+    "bif",
+    "binder_predicate",
+    "break",
+    "by",
+    "by_elab",
+    "calc",
     "catch",
+    "class",
+    "coinductive",
+    "coinductive_fixpoint",
+    "continue",
+    "decreasing_by",
+    "def",
+    "deriving",
+    "do",
+    "elab",
+    "elab_rules",
+    "else",
+    "end",
+    "example",
+    "exists",
+    "export",
+    "extends",
     "finally",
+    "for",
+    "forall",
+    "from",
+    "fun",
+    "generalizing",
+    "have",
+    "hiding",
+    "if",
+    "import",
+    "in",
+    "include",
+    "include_str",
+    "inductive",
+    "inductive_fixpoint",
+    "infix",
+    "infixl",
+    "infixr",
+    "initialize",
+    "instance",
+    "let",
+    "local",
+    "macro",
+    "macro_rules",
+    "match",
+    "matches",
+    "max_prec",
+    "meta",
+    "mod_cast",
+    "mut",
+    "mutual",
+    "namespace",
+    "no_index",
+    "nofun",
     "nomatch",
+    "noncomputable",
+    "nonrec",
+    "notation",
+    "omit",
+    "opaque",
+    "open",
+    "partial",
+    "partial_fixpoint",
+    "postfix",
+    "prefix",
+    "private",
+    "protected",
+    "public",
+    "recall",
+    "renaming",
+    "repeat",
+    "reprove",
+    "return",
+    "scoped",
+    "seal",
+    "section",
+    "set_option",
+    "show",
+    "simproc",
+    "sorry",
+    "structure",
+    "suffices",
+    "syntax",
+    "termination_by",
+    "then",
+    "theorem",
+    "try",
+    "unless",
+    "unsafe",
+    "unseal",
+    "until",
+    "using",
+    "variable",
+    "where",
+    "while",
+    "with",
+    "without_expected_type",
+    "universe",
+    "throwError",
+    "run_cmd",
+    "run_meta",
     "this",
     "not",
     "and",
@@ -181,11 +268,6 @@ const KEYWORDS: &[&str] = &[
     "mul",
     "cast",
     "copy",
-    "calc",
-    "from",
-    "abbrev",
-    "elab",
-    "meta",
     "module",
     "forward",
     "distance",
@@ -265,10 +347,16 @@ impl<'t> Lowering<'t> {
         Lowering {
             p,
             is_whole: false,
+            answered: HashMap::new(),
+            closed: BTreeSet::new(),
             has_outside: false,
             outside: BTreeMap::new(),
             names: HashMap::new(),
             taken: BTreeSet::new(),
+            likes: HashMap::new(),
+            is_part: false,
+            arms_of: Vec::new(),
+            guards: HashMap::new(),
             left: Vec::new(),
             done: Vec::new(),
             refused: BTreeMap::new(),
@@ -309,7 +397,15 @@ impl<'t> Lowering<'t> {
             name = format!("{like}_{n}");
             n += 1;
         }
+        if name != like {
+            self.likes.insert(name.clone(), like.to_string());
+        }
         name
+    }
+
+    /// The number of a table of virtual functions as an address. Functions have numbers of their own, so in a file that is joined with others a table says that it is one.
+    pub fn table_text(&self, i: usize) -> String {
+        if self.is_part { format!("Ptr.table {i}") } else { format!("Ptr.code {i}") }
     }
 
     /// The words of a name with its classes: the last three.
@@ -333,7 +429,7 @@ impl<'t> Lowering<'t> {
         } else {
             of.rsplit_once("::").map_or(String::new(), |(s, _)| s.to_string())
         };
-        let whole = if of.is_empty() { n.name.clone() } else { format!("{of}::{}", n.name) };
+        let whole = if of.is_empty() { n.name.to_string() } else { format!("{of}::{}", n.name) };
         let value = super::expr::literal(&self.p.enumerated(id)?.to_string(), ty)?;
         let name = self.whole_name(&whole);
         let name = self.free_name(&if name.contains('.') { name } else { format!("k.{name}") });
@@ -353,7 +449,7 @@ impl<'t> Lowering<'t> {
                 || n.kind == "NamespaceDecl" && !n.name.is_empty() && !n.is("isInline")
         });
         let of = up.and_then(|u| self.p.qualified.get(&u).cloned()).unwrap_or_else(|| self.p.scope_of(id));
-        let whole = if of.is_empty() { n.name.clone() } else { format!("{of}::{}", n.name) };
+        let whole = if of.is_empty() { n.name.to_string() } else { format!("{of}::{}", n.name) };
         let mut body = Body::of(self, id);
         let v = body.whole(|b| {
             let v = b.value(init)?;
@@ -382,13 +478,16 @@ impl<'t> Lowering<'t> {
         if let Some(found) = self.by_hand(decl) {
             return Some(found);
         }
+        if self.is_closed(decl) {
+            return self.outside(decl).map(|name| (name, decl));
+        }
         let n = self.p.node(decl);
-        let id = *self.p.defined.get(&n.mangled)?;
-        if let Some(name) = self.names.get(&n.mangled) {
+        let id = *self.p.defined.get(&*n.mangled)?;
+        if let Some(name) = self.names.get(&*n.mangled) {
             return Some((name.clone(), id));
         }
         let name = self.name_of(id);
-        self.names.insert(n.mangled.clone(), name.clone());
+        self.names.insert(n.mangled.to_string(), name.clone());
         self.left.push((name.clone(), id));
         Some((name, id))
     }
@@ -396,7 +495,7 @@ impl<'t> Lowering<'t> {
     /// A name in Lean for a function of C++.
     pub fn name_of(&mut self, id: Id) -> String {
         let n = self.p.node(id);
-        let whole = self.p.qualified.get(&id).cloned().unwrap_or_else(|| n.name.clone());
+        let whole = self.p.qualified.get(&id).cloned().unwrap_or_else(|| n.name.to_string());
         // A class whose name is that of a type here gets another one.
         let known =
             ["Ptr", "Cell", "Store", "Double", "Single", "Whole", "Scalar", "Stop", "Exit", "M", "Library"];
@@ -426,37 +525,69 @@ impl<'t> Lowering<'t> {
         }
         let whole = self.p.qualified.get(&f)?;
         let is_of_library = !whole.contains("::") || whole.starts_with("std::");
-        let of = super::object::LIBRARY.iter().find(|(n, _)| is_of_library && *n == self.p.node(f).name)?;
+        let of = super::object::LIBRARY.iter().find(|(n, _)| is_of_library && *n == &*self.p.node(f).name)?;
         Some(format!("Library.{}", of.1))
     }
 
-    /// The name of a function that isn't lowered with this file: one of V8's API, or of another file of Node. It comes in as a parameter.
+    /// Whether a function stands in a library that does what a standard says (`config::is_answered`).
+    fn is_answered(&mut self, f: Id) -> bool {
+        let at = self.p.defined.get(&*self.p.node(f).mangled).copied().unwrap_or(f);
+        let file = self.p.node(at).file;
+        if let Some(known) = self.answered.get(&file) {
+            return *known;
+        }
+        let answered = crate::config::is_answered(super::json::short(&self.p.tree.files[file as usize]));
+        self.answered.insert(file, answered);
+        answered
+    }
+
+    /// Whether a function is refused.
+    fn is_closed(&self, f: Id) -> bool {
+        !self.closed.is_empty() && self.closed.contains(&one_of_variants(&self.p.node(f).mangled))
+    }
+
+    /// Whether nothing of a function with steps is made into Lean unless something here calls it: it stands in a library that does what a standard says, also where the compiler made it, or looks into the bytes of
+    /// V8's own objects.
+    pub fn is_elsewhere(&mut self, f: Id) -> bool {
+        let is_v8 = self.p.qualified.get(&f).is_some_and(|whole| whole.starts_with("v8::"));
+        self.is_answered(f) || is_v8 && self.is_raw(f)
+    }
+
+    /// The name of a function that isn't lowered with this file: one of V8's API, of a library that does what a standard says, or of another file of Node, or one that is refused. It comes in as a parameter.
     pub fn outside(&mut self, f: Id) -> Option<String> {
         if !self.has_outside || self.by_hand(f).is_some() {
             return None;
         }
         let n = self.p.node(f);
         let whole = self.p.qualified.get(&f)?.clone();
-        let is_defined = self.p.defined.contains_key(&n.mangled);
+        let is_defined = self.p.defined.contains_key(&*n.mangled);
         // What V8's headers do themselves is read, unless they look into the bytes of V8's own objects; the rest of its API is V8's.
         let is_v8 = whole.starts_with("v8::");
-        let is_library = !is_defined && super::object::LIBRARY.iter().any(|(of, _)| *of == n.name)
+        let is_library = !is_defined && super::object::LIBRARY.iter().any(|(of, _)| *of == &*n.name)
             || n.name.starts_with("__builtin_");
-        let is_outside = if is_v8 {
-            !is_defined || self.is_raw(*self.p.defined.get(&n.mangled).unwrap_or(&f))
+        // What the compiler makes by itself, such as a copy, it makes in each file that uses it: one without steps is called by nobody there.
+        let is_by_itself = n.is("isImplicit") || n.say("explicitlyDefaulted") == Some("default");
+        let is_closed = self.is_closed(f);
+        let is_answered = !is_by_itself && self.is_answered(f);
+        let is_outside = if is_answered || is_closed {
+            true
+        } else if is_v8 {
+            !is_defined || self.is_raw(*self.p.defined.get(&*n.mangled).unwrap_or(&f))
         } else {
             !is_defined && !is_library && (whole.starts_with("node::") || self.is_whole)
         };
-        if !is_outside {
+        if !is_outside || self.is_part && !is_closed && !is_v8 && !is_defined && is_by_itself {
             return None;
         }
+        // One of a header is the same in every file, also when it is `static` there.
+        let of = if is_answered { n.mangled.split('@').next().unwrap_or(&n.mangled) } else { &n.mangled };
         let (params, ret) = signature(self, f);
         let types: Vec<&'static str> = params.iter().map(|p| p.1).collect();
         let base: Vec<String> = split_scopes(&whole).iter().map(|w| word(w)).collect();
         let base = base.join("_");
         let mut name = base.clone();
         let mut k = 2;
-        while self.outside.get(&name).is_some_and(|o| o.of != n.mangled) {
+        while self.outside.get(&name).is_some_and(|o| o.of != *of) {
             name = format!("{base}_{k}");
             k += 1;
         }
@@ -465,7 +596,7 @@ impl<'t> Lowering<'t> {
             Outside {
                 is_variable: false,
                 is_variadic: super::object::is_variadic(n),
-                of: n.mangled.clone(),
+                of: of.to_string(),
                 whole,
                 types,
                 ret,
@@ -489,8 +620,8 @@ impl<'t> Lowering<'t> {
         self.outside.entry(name.clone()).or_insert_with(|| Outside {
             is_variable: true,
             is_variadic: false,
-            of: n.name.clone(),
-            whole: n.name.clone(),
+            of: if n.mangled.is_empty() { n.name.to_string() } else { n.mangled.to_string() },
+            whole: n.name.to_string(),
             types: vec![],
             ret: "Ptr",
         });
@@ -514,7 +645,7 @@ impl<'t> Lowering<'t> {
         named.retain(|d| super::program::is_function(self.p.node(*d)));
         let found = named.into_iter().any(|d| {
             let whole = self.p.qualified.get(&d).cloned().unwrap_or_default();
-            let of = self.p.defined.get(&self.p.node(d).mangled).copied();
+            let of = self.p.defined.get(&*self.p.node(d).mangled).copied();
             whole.starts_with("v8::internal::Internals")
                 || whole.starts_with("v8::internal::HandleHelper")
                 || whole.starts_with("v8::") && of.is_some_and(|d| self.is_raw(d))
@@ -617,8 +748,9 @@ impl<'t> Lowering<'t> {
         i
     }
 
-    pub fn guard(&mut self) -> usize {
+    pub fn guard(&mut self, of: Id) -> usize {
         self.globals.push(Global::Guard);
+        self.guards.insert(self.globals.len() - 1, of);
         self.globals.len() - 1
     }
 
@@ -661,12 +793,122 @@ impl<'t> Lowering<'t> {
                 continue;
             }
             let Some(g) = self.p.overrider(of, f)? else { continue };
-            let Some((name, g)) = self.function(g) else { continue };
+            // An object of a class where nobody has written it is only there while its base begins or ends, and C++ gives a call of it no meaning ([class.abstract]).
+            if self.p.node(g).is("pure") && !self.p.defined.contains_key(&*self.p.node(g).mangled) {
+                continue;
+            }
+            let found = self.function(g).or_else(|| {
+                // Its steps stand in another file.
+                let name = if self.is_part { self.outside(g) } else { None };
+                name.map(|name| (name, g))
+            });
+            let Some((name, g)) = found else { continue };
             let holder = self.p.parent_class(g)?;
             let to = self.p.path_to(of, holder)?.unwrap_or_default();
             out.push((i, name, way.len(), to, g));
         }
         Ok(out)
+    }
+
+    /// Every virtual function that a class declares which is a part of an object with a table here: another file can call each of them.
+    fn virtuals_of_tables(&mut self) -> Result<Vec<(Id, Id)>> {
+        let mut seen: BTreeSet<Id> = BTreeSet::new();
+        let mut left: Vec<Id> = self.tables.iter().map(|t| t.0).collect();
+        let mut out = Vec::new();
+        while let Some(class) = left.pop() {
+            if !seen.insert(class) {
+                continue;
+            }
+            for part in self.p.class(class)?.parts {
+                if let Part::Base(b) = part {
+                    left.push(b);
+                }
+            }
+            for f in self.p.node(class).inner.clone() {
+                let n = self.p.node(f);
+                let is_one = super::program::is_function(n) && !n.mangled.is_empty() && self.p.is_virtual(f);
+                if is_one {
+                    out.push((f, class));
+                }
+            }
+        }
+        Ok(out)
+    }
+
+    /// The parameters of a virtual call, what it gives, and the place of the table in its object.
+    #[expect(clippy::type_complexity, reason = "three things that belong to one call")]
+    fn head_of(&mut self, f: Id, class: Id) -> Result<(Vec<(String, &'static str)>, &'static str, String)> {
+        let (mut params, ret) = signature(self, f);
+        params.iter_mut().for_each(|p| {
+            if p.0 == "this" {
+                p.0 = "object".to_string()
+            }
+        });
+        let own = self.p.table_places(class)?.first().cloned().unwrap_or_default();
+        let at = self.part_of(class, &own, "object")?;
+        Ok((params, ret, at))
+    }
+
+    fn steps_of_arm(
+        &mut self,
+        f: Id,
+        class: Id,
+        params: &[(String, &'static str)],
+        arm: Arm,
+    ) -> Result<Vec<Step>> {
+        let (i, g, out, to, own) = arm;
+        let of = self.tables[i].0;
+        let way = self.p.path_to(of, class)?.context("a base")?;
+        debug_assert_eq!(way.len(), out);
+        let object = self.whole_of(of, &way, "object")?;
+        let object = self.part_of(of, &to, &object)?;
+        let args: Vec<String> =
+            params.iter().map(|(x, _)| if x == "object" { object.clone() } else { x.clone() }).collect();
+        let mut arm = vec![];
+        match self.other_result(f, own)? {
+            // An override can give a pointer to a class that has the one of the function that it takes the place of as a part.
+            Some((from, way)) => {
+                arm.push(Step::Bind(
+                    "given".to_string(),
+                    "Ptr".to_string(),
+                    format!("{g} {}", args.join(" ")),
+                ));
+                let to = self.part_of(from, &way, "given")?;
+                arm.push(Step::Return(format!("(if given == Ptr.null then Ptr.null else {to})")));
+            }
+            None => arm.push(Step::Return(format!("(← {g} {})", args.join(" ")))),
+        }
+        Ok(arm)
+    }
+
+    /// What the objects of this file do for virtual functions, whoever calls them, and the calls of this file.
+    fn arms_for_the_linker(&mut self) -> Result<()> {
+        let called: Vec<(Id, Id)> = self.virtuals.values().copied().collect();
+        let of_tables = self.virtuals_of_tables()?;
+        let mut done: BTreeSet<Id> = BTreeSet::new();
+        for (f, class) in called.into_iter().chain(of_tables) {
+            if !done.insert(f) {
+                continue;
+            }
+            let (params, ret, at) = self.head_of(f, class)?;
+            let of = self.p.node(f).mangled.to_string();
+            let whole = self.p.qualified.get(&f).cloned().unwrap_or_default();
+            let head = |table| ArmOf {
+                of: of.clone(),
+                whole: whole.clone(),
+                params: params.clone(),
+                ret,
+                at: at.clone(),
+                table,
+            };
+            self.arms_of.push(head(None));
+            for arm in self.arms(f, class)? {
+                let i = arm.0;
+                let steps = self.steps_of_arm(f, class, &params, arm)?;
+                self.arms_of.push(head(Some((i, steps))));
+            }
+        }
+        Ok(())
     }
 
     /// The class to which an override gives a pointer or a reference when it isn't the one that `f` gives, and the way from it to that one.
@@ -696,6 +938,11 @@ impl<'t> Lowering<'t> {
             for (f, class) in self.virtuals.values().copied().collect::<Vec<_>>() {
                 self.arms(f, class)?;
             }
+            if self.is_part {
+                for (f, class) in self.virtuals_of_tables()? {
+                    self.arms(f, class)?;
+                }
+            }
             for i in 0..self.globals.len() {
                 let Global::Variable(id, ty) = self.globals[i].clone() else { continue };
                 let v = self.p.node(id);
@@ -722,7 +969,9 @@ impl<'t> Lowering<'t> {
                 let mut body = Body::of(self, id);
                 let done = body.whole(|b| b.begin(&ty, &format!("(Ptr.to {i} 0)"), e)).map(|()| body.take());
                 let steps = done.unwrap_or_else(|why| {
-                    vec![Step::Do(format!("missing {:?}", ascii(&format!("{why:#}"))))]
+                    let why = format!("{why:#}");
+                    self.refused.insert(name.clone(), why.clone());
+                    vec![Step::Do(format!("missing {:?}", ascii(&why)))]
                 });
                 self.add(name, &v.name, vec![], "Unit", steps);
             }
@@ -732,48 +981,24 @@ impl<'t> Lowering<'t> {
                 break;
             }
         }
-        for (name, (f, class)) in self.virtuals.clone() {
-            let (mut params, ret) = signature(self, f);
-            params.iter_mut().for_each(|p| {
-                if p.0 == "this" {
-                    p.0 = "object".to_string()
+        if self.is_part {
+            self.arms_for_the_linker()?;
+        } else {
+            for (name, (f, class)) in self.virtuals.clone() {
+                let (params, ret, at) = self.head_of(f, class)?;
+                let mut steps = vec![Step::Bind(
+                    "t0".to_string(),
+                    "Ptr".to_string(),
+                    format!("load Ptr {}", super::body::paren(&at)),
+                )];
+                for arm in self.arms(f, class)? {
+                    let i = arm.0;
+                    let arm = self.steps_of_arm(f, class, &params, arm)?;
+                    steps.push(Step::If(format!("t0 == Ptr.code {i}"), arm, vec![]));
                 }
-            });
-            let own = self.p.table_places(class)?.first().cloned().unwrap_or_default();
-            let at = self.part_of(class, &own, "object")?;
-            let mut steps = vec![Step::Bind(
-                "t0".to_string(),
-                "Ptr".to_string(),
-                format!("load Ptr {}", super::body::paren(&at)),
-            )];
-            for (i, g, out, to, own) in self.arms(f, class)? {
-                let of = self.tables[i].0;
-                let way = self.p.path_to(of, class)?.context("a base")?;
-                debug_assert_eq!(way.len(), out);
-                let object = self.whole_of(of, &way, "object")?;
-                let object = self.part_of(of, &to, &object)?;
-                let args: Vec<String> = params
-                    .iter()
-                    .map(|(x, _)| if x == "object" { object.clone() } else { x.clone() })
-                    .collect();
-                let mut arm = vec![];
-                match self.other_result(f, own)? {
-                    // An override can give a pointer to a class that has the one of the function that it takes the place of as a part.
-                    Some((from, way)) => {
-                        arm.push(Step::Bind(
-                            "given".to_string(),
-                            "Ptr".to_string(),
-                            format!("{g} {}", args.join(" ")),
-                        ));
-                        let to = self.part_of(from, &way, "given")?;
-                        arm.push(Step::Return(format!("(if given == Ptr.null then Ptr.null else {to})")));
-                    }
-                    None => arm.push(Step::Return(format!("(← {g} {})", args.join(" ")))),
-                }
-                steps.push(Step::If(format!("t0 == Ptr.code {i}"), arm, vec![]));
+                steps.push(Step::Stop(NONE_OF_ITS_OWN.to_string()));
+                self.add_decided(name.clone(), "a virtual call", params, ret, steps);
             }
-            steps.push(Step::Do("undefined \"a virtual function of an object that has none\"".to_string()));
-            self.add_decided(name.clone(), "a virtual call", params, ret, steps);
         }
         // Naming a function can ask for one that isn't there yet.
         loop {
@@ -784,7 +1009,7 @@ impl<'t> Lowering<'t> {
                 break;
             }
         }
-        for (name, (types, ret)) in self.by_pointer.clone() {
+        for (name, (types, ret)) in if self.is_part { BTreeMap::new() } else { self.by_pointer.clone() } {
             let mut params = vec![("f".to_string(), "Ptr")];
             let types: Vec<&'static str> = types;
             params.extend(types.iter().enumerate().map(|(i, t)| (format!("a{i}"), *t)));
@@ -840,6 +1065,46 @@ impl<'t> Lowering<'t> {
         let mut begun: Vec<(Id, String)> = begun.into_iter().filter(|(_, f)| !f.is_empty()).collect();
         begun.sort_by_key(|(id, _)| (computed.contains(id), *id));
         Ok(begun)
+    }
+
+    /// The sizes of the classes, the places of their fields and the numbers of enumerations that somebody asks for.
+    pub fn numbers(&mut self) -> Result<Vec<super::linked::Number>> {
+        let with_fields: BTreeSet<Id> = self.field_names.keys().map(|(c, _)| *c).collect();
+        for id in with_fields {
+            self.blank(&Ty::Class(id))?;
+        }
+        let mut out = Vec::new();
+        for id in self.blanks.clone() {
+            let args = super::program::arguments(&self.p, self.p.node(id)).join(", ");
+            let args = if args.is_empty() { args } else { format!("<{args}>") };
+            out.push(super::linked::Number {
+                name: self.blank(&Ty::Class(id))?,
+                doc: format!("How many bytes a `{}{args}` has.", self.p.name_of_class(id)),
+                ty: "Nat".to_string(),
+                value: self.layout(&Ty::Class(id))?.0.to_string(),
+            });
+        }
+        for ((class, _), name) in &self.field_names {
+            let (whole, n) = &self.fields[name];
+            let args = super::program::arguments(&self.p, self.p.node(*class)).join(", ");
+            let args = if args.is_empty() { args } else { format!(" of <{args}>") };
+            out.push(super::linked::Number {
+                name: name.clone(),
+                doc: format!("The place of `{whole}`{args}."),
+                ty: "Nat".to_string(),
+                value: n.to_string(),
+            });
+        }
+        for (name, (whole, place, ty, value)) in &self.enumerators {
+            out.push(super::linked::Number {
+                name: name.clone(),
+                doc: format!("`{whole}`, {place}"),
+                ty: ty.to_string(),
+                value: value.clone(),
+            });
+        }
+        out.sort_by(|a, b| a.name.cmp(&b.name));
+        Ok(out)
     }
 
     /// The cells of the classes, in an order in which each comes behind those in it.
@@ -933,7 +1198,7 @@ impl<'t> Lowering<'t> {
             {
                 self.data.insert(*id, size);
                 // The bases of a stream, and the container in a queue, stand where the object does.
-                let name = self.p.node(*id).name.clone();
+                let name = self.p.node(*id).name.to_string();
                 let has_parts = super::hand::WITH_BASES.contains(&name.as_str())
                     || ["queue", "priority_queue", "stack"].contains(&name.as_str());
                 let n = if has_parts { self.p.class(*id)?.parts.len() } else { 0 };
@@ -1150,7 +1415,7 @@ impl<'t> Lowering<'t> {
             return name.clone();
         }
         let whole = self.p.name_of_class(class);
-        let own = self.p.node(f).name.clone();
+        let own = self.p.node(f).name.to_string();
         let mut words: Vec<String> =
             split_scopes(&whole).iter().filter(|w| !w.is_empty()).map(|w| word(w)).collect();
         words = words[words.len().saturating_sub(2)..].to_vec();
@@ -1276,9 +1541,12 @@ fn owned(params: Vec<(String, &'static str)>) -> Vec<(String, String)> {
 
 pub fn signature(l: &mut Lowering, id: Id) -> (Vec<(String, &'static str)>, &'static str) {
     let n = l.p.node(id);
-    let ret = returned(&l.p, n, id).map_or(Ty::Void, |r| r.0);
+    // A class that is only declared where this function is, `class TransferData;`, is a type that nobody knows here. A number or a pointer is known everywhere, so it is an object.
+    let ret = returned(&l.p, n, id).map(|r| r.0);
+    let is_object = ret.as_ref().map_or(true, Ty::is_object);
+    let ret = ret.unwrap_or(Ty::Void);
     let mut params = Vec::new();
-    if ret.is_object() {
+    if is_object {
         params.push(("result".to_string(), "Ptr"));
     }
     if has_this(&l.p, n) {
@@ -1291,7 +1559,7 @@ pub fn signature(l: &mut Lowering, id: Id) -> (Vec<(String, &'static str)>, &'st
     if super::object::is_variadic(n) {
         params.push(("rest".to_string(), "Ptr"));
     }
-    (params, if ret.is_object() { "Unit" } else { ret.lean() })
+    (params, if is_object { "Unit" } else { ret.lean() })
 }
 
 /// Whether a function is asked of an object. `static` stands only where a member is declared, and not where it's defined outside of its class.
@@ -1319,14 +1587,14 @@ pub fn returned(p: &Program, n: &Node, id: Id) -> Result<(Ty, bool)> {
     }
     let text = returned_text(t)?;
     if text.contains("decltype(") && !text.starts_with("decltype(") {
-        let of = p.defined.get(&n.mangled).copied().unwrap_or(id);
+        let of = p.defined.get(&*n.mangled).copied().unwrap_or(id);
         if let Some(e) = first_return(p, of) {
             return Ok((p.ty_of(e)?, false));
         }
     }
     if text.starts_with("decltype(") || text == "auto" || text == "auto &" || text == "auto &&" {
         // What stands behind the first `return` says it.
-        let of = p.defined.get(&n.mangled).copied().unwrap_or(id);
+        let of = p.defined.get(&*n.mangled).copied().unwrap_or(id);
         let Some(e) = first_return(p, of) else { return Ok((Ty::Void, false)) };
         let is_place = matches!(p.node(e).say("valueCategory"), Some("lvalue" | "xvalue"));
         let is_name = text
@@ -1347,7 +1615,7 @@ pub fn returned(p: &Program, n: &Node, id: Id) -> Result<(Ty, bool)> {
     let found = p.ty(text, id);
     if found.is_err() {
         // `auto f() { return x.begin(); }` says `const_iterator` without its class: what stands behind the first `return` knows it.
-        let of = p.defined.get(&n.mangled).copied().unwrap_or(id);
+        let of = p.defined.get(&*n.mangled).copied().unwrap_or(id);
         if let Some(Ok(ty)) = first_return(p, of).map(|e| p.ty_of(e)) {
             return Ok((ty, false));
         }

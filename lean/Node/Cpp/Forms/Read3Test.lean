@@ -96,20 +96,20 @@ structure Through where
   virtual_f_8030 : Ptr → Int32 → M Int32
   virtual_f_8055 : Ptr → Int32 → M Int32
 
-/-- `sample::Le::Le`, read-3.cc:26 -/
+/-- `sample::Le::Le`, forms/read-3.cc:26 -/
 def sample.Le.Le_26 (this : Ptr) : M Unit := do
   store (this +ₚ at_sample_Le_l) (cast Int64 (5 : Int32))
 
-/-- `sample::Ri::Ri`, read-3.cc:26 -/
+/-- `sample::Ri::Ri`, forms/read-3.cc:26 -/
 def sample.Ri.Ri_26 (this : Ptr) : M Unit := do
   store (this +ₚ at_sample_Ri_r) (cast Int64 (6 : Int32))
 
-/-- `sample::Bo::Bo`, read-3.cc:26 -/
+/-- `sample::Bo::Bo`, forms/read-3.cc:26 -/
 def sample.Bo.Bo_26 (this : Ptr) : M Unit := do
   sample.Le.Le_26 this
   sample.Ri.Ri_26 (this +ₚ 8)
 
-/-- `sample::ref_null_base`, read-3.cc:27 -/
+/-- `sample::ref_null_base`, forms/read-3.cc:27 -/
 def sample.ref_null_base (n : Int32) : M Int32 := do
   let mut n' : Int32 := n
   let o : Ptr ← alloc size_of_sample_Bo -- :27
@@ -125,19 +125,19 @@ def sample.ref_null_base (n : Int32) : M Int32 := do
   let t4 : Int32 := t2
   return t4
 
-/-- `sample::down_second_null`, read-3.cc:26 -/
+/-- `sample::down_second_null`, forms/read-3.cc:26 -/
 def sample.down_second_null : M Int32 := do
   let mut r : Ptr := Ptr.null -- :26
   let mut b : Ptr := (if r == Ptr.null then Ptr.null else (r -ₚ 8))
   return (cast Int32 (b == Ptr.null))
 
-/-- `sample::down_null`, read-3.cc:25 -/
+/-- `sample::down_null`, forms/read-3.cc:25 -/
 def sample.down_null : M Int32 := do
   let mut h : Ptr := Ptr.null -- :25
   let mut x : Ptr := h
   return (cast Int32 (x == Ptr.null))
 
-/-- `sample::zeroed`, read-3.cc:24 -/
+/-- `sample::zeroed`, forms/read-3.cc:24 -/
 def sample.zeroed : M Int32 := do
   let t1 : Ptr ← alloc size_of_sample_Bz -- :24
   zero size_of_sample_Bz t1
@@ -151,7 +151,7 @@ def sample.zeroed : M Int32 := do
     free t5
   return r
 
-/-- `sample::short_circuit`, read-3.cc:23 -/
+/-- `sample::short_circuit`, forms/read-3.cc:23 -/
 def sample.short_circuit (n : Int32) : M Int32 := do
   let mut n' : Int32 := n
   let mut k : Int32 := (0 : Int32) -- :23
@@ -175,16 +175,16 @@ def sample.short_circuit (n : Int32) : M Int32 := do
   let t11 : Int32 ← add t10 (cast Int32 b)
   return t11
 
-/-- `sample::T3::T3`, read-3.cc:22 -/
+/-- `sample::T3::T3`, forms/read-3.cc:22 -/
 def sample.T3.T3_22 (this : Ptr) (n : Int32) : M Unit := do
   let mut n' : Int32 := n
   store (this +ₚ at_sample_T3_v) n'
 
-/-- `sample::T3::~T3`, read-3.cc:22 -/
+/-- `sample::T3::~T3`, forms/read-3.cc:22 -/
 def sample.T3.end_T3 (this : Ptr) : M Unit := do
   pure ()
 
-/-- `sample::cond_class`, read-3.cc:22 -/
+/-- `sample::cond_class`, forms/read-3.cc:22 -/
 def sample.cond_class (n : Int32) : M Int32 := do
   let mut n' : Int32 := n
   let t' : Ptr ← alloc size_of_sample_T3 -- :22
@@ -197,7 +197,7 @@ def sample.cond_class (n : Int32) : M Int32 := do
   sample.T3.end_T3 t'
   return t2
 
-/-- `sample::comma_order`, read-3.cc:21 -/
+/-- `sample::comma_order`, forms/read-3.cc:21 -/
 def sample.comma_order : M Int32 := do
   let mut x : Int32 := (1 : Int32) -- :21
   let t1 : Int32 := (2 : Int32)
@@ -206,7 +206,7 @@ def sample.comma_order : M Int32 := do
   let mut y : Int32 := t2
   return y
 
-/-- `sample::conversions`, read-3.cc:20 -/
+/-- `sample::conversions`, forms/read-3.cc:20 -/
 def sample.conversions (n : Int32) : M Int32 := do
   let mut n' : Int32 := n
   let mut c : Int8 := (cast Int8 n') -- :20
@@ -214,21 +214,21 @@ def sample.conversions (n : Int32) : M Int32 := do
   let t1 : Int32 ← add (cast Int32 c) (cast Int32 u)
   return t1
 
-/-- `sample::Vb::g`, read-3.cc:19 -/
+/-- `sample::Vb::g`, forms/read-3.cc:19 -/
 def sample.Vb.g (through : Through) (this : Ptr) : M Int32 := do
   let t1 : Int32 ← through.virtual_f_8030 this (1 : Int32) -- :19
   return t1
 
-/-- `sample::Vb::Vb`, read-3.cc:19 -/
+/-- `sample::Vb::Vb`, forms/read-3.cc:19 -/
 def sample.Vb.Vb_19 (this : Ptr) : M Unit := do
   store this (Ptr.code 1)
 
-/-- `sample::Vd::Vd`, read-3.cc:19 -/
+/-- `sample::Vd::Vd`, forms/read-3.cc:19 -/
 def sample.Vd.Vd_19 (this : Ptr) : M Unit := do
   sample.Vb.Vb_19 this
   store this (Ptr.code 0)
 
-/-- `sample::through_base`, read-3.cc:19 -/
+/-- `sample::through_base`, forms/read-3.cc:19 -/
 def sample.through_base (through : Through) : M Int32 := do
   let d : Ptr ← alloc size_of_sample_Vd -- :19
   sample.Vd.Vd_19 d
@@ -238,17 +238,17 @@ def sample.through_base (through : Through) : M Int32 := do
   let t4 : Int32 ← add t2 t3
   return t4
 
-/-- `sample::Vd::f`, read-3.cc:19 -/
-def sample.Vd.f (this : Ptr) (unnamed : Int32) : M Int32 := do
-  let mut unnamed' : Int32 := unnamed
+/-- `sample::Vd::f`, forms/read-3.cc:19 -/
+def sample.Vd.f (this : Ptr) (unnamed' : Int32) : M Int32 := do
+  let mut unnamed'2 : Int32 := unnamed'
   return (2 : Int32) -- :19
 
-/-- `sample::Vb::f`, read-3.cc:19 -/
-def sample.Vb.f (this : Ptr) (unnamed : Int32) : M Int32 := do
-  let mut unnamed' : Int32 := unnamed
+/-- `sample::Vb::f`, forms/read-3.cc:19 -/
+def sample.Vb.f (this : Ptr) (unnamed' : Int32) : M Int32 := do
+  let mut unnamed'2 : Int32 := unnamed'
   return (1 : Int32) -- :19
 
-/-- `sample::step_compound`, read-3.cc:18 -/
+/-- `sample::step_compound`, forms/read-3.cc:18 -/
 def sample.step_compound : M Int32 := do
   let x : Ptr ← alloc size_of_sample_step_compound -- :18
   storeBits 0 3 (x +ₚ at_sample_step_compound_a) (cast UInt32 (7 : Int32))
@@ -262,7 +262,7 @@ def sample.step_compound : M Int32 := do
   storeBits 0 3 (x +ₚ at_sample_step_compound_a) t6
   return (cast Int32 ((cast UInt32 t4) + t5))
 
-/-- `sample::three_bits`, read-3.cc:17 -/
+/-- `sample::three_bits`, forms/read-3.cc:17 -/
 def sample.three_bits : M Int32 := do
   let b : Ptr ← alloc size_of_sample_Bc -- :17
   storeBits 0 4 (b +ₚ at_sample_Bc_kind) (cast UInt8 (3 : Int32))
@@ -277,7 +277,7 @@ def sample.three_bits : M Int32 := do
   let t7 : Int32 ← add t5 (cast Int32 t6)
   return t7
 
-/-- `sample::bool_flag`, read-3.cc:16 -/
+/-- `sample::bool_flag`, forms/read-3.cc:16 -/
 def sample.bool_flag : M Int32 := do
   let b : Ptr ← alloc size_of_sample_Bt -- :16
   storeBits 0 1 (b +ₚ at_sample_Bt_on) false
@@ -287,7 +287,7 @@ def sample.bool_flag : M Int32 := do
   let t2 : Bool ← loadBits Bool 0 1 (b +ₚ at_sample_Bt_on)
   return (cast Int32 t2)
 
-/-- `sample::no_this`, read-3.cc:15 -/
+/-- `sample::no_this`, forms/read-3.cc:15 -/
 def sample.no_this : M Int32 := do
   let s : Ptr ← alloc size_of_sample_S -- :15
   store (s +ₚ at_sample_S_a) (3 : Int32)
@@ -297,7 +297,7 @@ def sample.no_this : M Int32 := do
   let t3 : Int32 ← load Int32 (s +ₚ at_sample_S_b)
   return t3
 
-/-- `sample::atomic_exchange`, read-3.cc:14 -/
+/-- `sample::atomic_exchange`, forms/read-3.cc:14 -/
 def sample.atomic_exchange : M Int32 := do
   let a : Ptr ← alloc 8 -- :14
   store a (cast Int64 (1 : Int32))
@@ -315,7 +315,7 @@ def sample.atomic_exchange : M Int32 := do
   let t6 : Int64 ← add t4 t5
   return (cast Int32 t6)
 
-/-- `sample::atomic_pointer`, read-3.cc:13 -/
+/-- `sample::atomic_pointer`, forms/read-3.cc:13 -/
 def sample.atomic_pointer : M Int32 := do
   let a : Ptr ← alloc 4 -- :13
   store a (1 : Int32)
@@ -330,7 +330,7 @@ def sample.atomic_pointer : M Int32 := do
   let t2 : Ptr ← load Ptr p
   return (cast Int32 (t2 == b))
 
-/-- `sample::signed_bits`, read-3.cc:12 -/
+/-- `sample::signed_bits`, forms/read-3.cc:12 -/
 def sample.signed_bits (n : Int32) : M Int32 := do
   let mut n' : Int32 := n
   let s : Ptr ← alloc size_of_sample_Sg -- :12
@@ -345,12 +345,12 @@ def sample.signed_bits (n : Int32) : M Int32 := do
   let t7 : Int32 ← add t5 t6
   return t7
 
-/-- `sample::own_name`, read-3.cc:11 -/
+/-- `sample::own_name`, forms/read-3.cc:11 -/
 def sample.own_name (n : Int32) : M Int32 := do
   let mut n' : Int32 := n
   missing "`Pool::abs`" -- :11
 
-/-- `sample::switch_init`, read-3.cc:10 -/
+/-- `sample::switch_init`, forms/read-3.cc:10 -/
 def sample.switch_init (n : Int32) : M Int32 := do
   let mut n' : Int32 := n
   let mut x : Int32 := (default : Int32) -- :10
@@ -364,7 +364,7 @@ def sample.switch_init (n : Int32) : M Int32 := do
     return (30 : Int32)
   return (0 : Int32)
 
-/-- `sample::list_new`, read-3.cc:9 -/
+/-- `sample::list_new`, forms/read-3.cc:9 -/
 def sample.list_new (n : Int32) : M Int32 := do
   let mut n' : Int32 := n
   let t1 : Nat := (toInt (cast UInt64 n')).toNat -- :9
@@ -397,7 +397,7 @@ def sample.list_new (n : Int32) : M Int32 := do
     free t16
   return r
 
-/-- `sample::case_variable`, read-3.cc:8 :8 -/
+/-- `sample::case_variable`, forms/read-3.cc:8 :8 -/
 def sample.case_variable.loop_8 (t1 : Int32) (y₀ : Int32) (on₀ : Bool) : M (Option Int32 × Int32 × Bool) := do
   let mut y : Int32 := y₀
   let mut on : Bool := on₀
@@ -418,7 +418,7 @@ def sample.case_variable.loop_8 (t1 : Int32) (y₀ : Int32) (on₀ : Bool) : M (
     break
   return (back, y, on)
 
-/-- `sample::case_variable`, read-3.cc:8 -/
+/-- `sample::case_variable`, forms/read-3.cc:8 -/
 def sample.case_variable (n : Int32) : M Int32 := do
   let mut n' : Int32 := n
   let t1 : Int32 := n' -- :8
@@ -431,7 +431,7 @@ def sample.case_variable (n : Int32) : M Int32 := do
     return answer
   return (0 : Int32)
 
-/-- `sample::nothrow_new`, read-3.cc:7 -/
+/-- `sample::nothrow_new`, forms/read-3.cc:7 -/
 def sample.nothrow_new : M Int32 := do
   let t1 : Ptr ← alloc 4 -- :7
   store t1 (5 : Int32)

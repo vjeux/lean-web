@@ -179,7 +179,7 @@ impl Body<'_, '_> {
     }
 
     fn pointer_to(&mut self, d: Id) -> Result<String> {
-        let of = self.node(d).mangled.clone();
+        let of = self.node(d).mangled.to_string();
         let i = match self.l.pointed.iter().position(|p| p.id.is_some() && p.of == of) {
             Some(i) => i,
             None => {
@@ -189,6 +189,30 @@ impl Body<'_, '_> {
         };
         self.l.named(d).with_context(|| format!("the address of `{}`", self.node(d).name))?;
         Ok(format!("(Ptr.code {i})"))
+    }
+
+    /// A pointer to a virtual function leads to one that asks the object which it is. It is the same one for all files.
+    fn pointer_to_virtual(&mut self, d: Id) -> Result<String> {
+        let class = self.l.p.parent_class(d)?;
+        let of = format!("asks for {}", self.node(d).mangled);
+        let (params, ret) = super::lower::signature(self.l, d);
+        let types = params.iter().map(|p| p.1).collect();
+        let name = match self.l.names.get(&of) {
+            Some(name) => name.clone(),
+            None => {
+                let args: String = params.iter().map(|(x, _)| format!(" {x}")).collect();
+                let call = format!("{}{args}", self.l.virtual_call(d, class)?);
+                let name = self.l.free_name(&format!("asks_for_{}", super::lower::word(&self.node(d).name)));
+                self.l.names.insert(of.clone(), name.clone());
+                let steps = match ret {
+                    "Unit" => vec![Step::Do(call)],
+                    _ => vec![Step::Return(format!("(← {call})"))],
+                };
+                self.l.add(name.clone(), &of, params, ret, steps);
+                name
+            }
+        };
+        Ok(self.l.code_of(&name, types, ret))
     }
 
     /// The function that a pointer to a function of a class is, when the program says it there.
@@ -210,10 +234,7 @@ impl Body<'_, '_> {
     /// A pointer to a function of a class, at a place.
     fn build_member(&mut self, id: Id, at: &str) -> Result<()> {
         if let Some(d) = self.method_named(id) {
-            if self.node(d).is("virtual") || self.l.p.overrides(d) {
-                bail!("a pointer to a virtual function")
-            }
-            let to = self.pointer_to(d)?;
+            let to = if self.l.p.is_virtual(d) { self.pointer_to_virtual(d)? } else { self.pointer_to(d)? };
             self.act(format!("store {} {to}", paren(at)));
             self.act(format!("store {} (0 : Int64)", further(at, 8)));
             return Ok(());
@@ -256,6 +277,9 @@ impl Body<'_, '_> {
                 self.act(format!("copy 16 {} {}", paren(at), paren(&from)));
                 Ok(())
             }
+            ("CallExpr" | "CXXMemberCallExpr" | "CXXOperatorCallExpr", _) => {
+                self.call(id, Some(at)).map(drop)
+            }
             _ => bail!("a pointer to a member from a {}", n.kind),
         }
     }
@@ -282,7 +306,7 @@ impl Body<'_, '_> {
         if let Some(d) = self.method_named(f) {
             let params = self.params(d);
             let given = self.given(&args, &params)?;
-            let through = (self.node(d).is("virtual") || self.l.p.overrides(d)).then_some((o, true));
+            let through = self.l.p.is_virtual(d).then_some((o, true));
             return self.finish(id, d, Some(paren(&object)), given, &gives, is_place, into, through);
         }
         let from = if self.is_place(f) {
@@ -340,7 +364,7 @@ impl Body<'_, '_> {
         let Some(f) = self.callee(first) else { return self.call_pointer(id, into) };
         self.before_callee(first)?;
         let decl = self.node(f);
-        let name = decl.name.clone();
+        let name = decl.name.to_string();
         let mut on = None;
         let mut on_value = false;
         if n.kind == "CXXMemberCallExpr" {
@@ -432,7 +456,7 @@ impl Body<'_, '_> {
                 return Ok(None);
             }
         }
-        let is_virtual = decl.is("virtual") || self.l.p.overrides(f);
+        let is_virtual = self.l.p.is_virtual(f);
         if is_virtual && n.kind == "CXXOperatorCallExpr" && object.is_some() {
             return self.finish(id, f, object.map(|o| paren(&o)), given, &gives, is_reference, into, on);
         }
@@ -465,14 +489,16 @@ impl Body<'_, '_> {
         through: Option<(Id, bool)>,
     ) -> Result<Option<String>> {
         let decl = self.node(f);
-        let outside = self.l.outside(f);
+        // Where the files are joined behind this, a function that the object decides is found by its class, wherever its steps stand.
+        let is_decided = self.l.is_part && object.is_some() && through.is_some();
+        let outside = if is_decided { None } else { self.l.outside(f) };
         let (name, given) = match outside.clone().map(|n| (n, f)).or_else(|| self.l.function(f)) {
             Some((name, _)) => (name, given),
             None if through.is_some() => (String::new(), given),
             None => {
-                let whole = self.l.p.qualified.get(&f).cloned().unwrap_or_else(|| decl.name.clone());
+                let whole = self.l.p.qualified.get(&f).cloned().unwrap_or_else(|| decl.name.to_string());
                 let is_of_library = !whole.contains("::") || whole.starts_with("std::");
-                let found = LIBRARY.iter().find(|(n, _)| is_of_library && *n == decl.name);
+                let found = LIBRARY.iter().find(|(n, _)| is_of_library && *n == &*decl.name);
                 let Some((_, lib)) = found else { bail!("`{whole}`") };
                 (format!("Library.{lib}"), given)
             }
@@ -932,7 +958,7 @@ impl Body<'_, '_> {
     /// A field begins. A reference keeps the place that it leads to.
     fn begin_field(&mut self, class: Id, f: Id, at: &str, e: Id) -> Result<()> {
         let (way, f) = if self.node(f).kind == "IndirectFieldDecl" {
-            self.l.p.way_to_name(class, &self.node(f).name.clone())?
+            self.l.p.way_to_name(class, &self.node(f).name.to_string())?
         } else {
             (self.l.p.way_to(class, f)?, f)
         };
@@ -1012,7 +1038,7 @@ impl Body<'_, '_> {
         let params = self.params(f);
         // The compiler writes no body for a constructor that only copies the bytes, or that does nothing. Any other without one is of another file.
         let is_own = decl.is("isImplicit") || decl.say("explicitlyDefaulted").is_some();
-        if self.l.p.defined.contains_key(&decl.mangled) || !is_own || self.l.by_hand(f).is_some() {
+        if self.l.p.defined.contains_key(&*decl.mangled) || !is_own || self.l.by_hand(f).is_some() {
             let name = self
                 .l
                 .outside(f)
@@ -1078,7 +1104,8 @@ impl Body<'_, '_> {
         for path in self.l.p.table_places(class)? {
             let i = self.l.table(class, path.clone());
             let at = self.l.part_of(class, &path, &self.this.clone())?;
-            self.act(format!("store {} (Ptr.code {i})", paren(&at)));
+            let table = self.l.table_text(i);
+            self.act(format!("store {} ({table})", paren(&at)));
         }
         Ok(())
     }
@@ -1086,7 +1113,7 @@ impl Body<'_, '_> {
     /// Whether nobody has written a destructor, and clang doesn't show its steps either: it ends the parts.
     fn is_made_by_compiler(&self, d: Id) -> bool {
         let n = self.node(d);
-        !self.l.p.defined.contains_key(&n.mangled)
+        !self.l.p.defined.contains_key(&*n.mangled)
             && (n.is("isImplicit") || n.say("explicitlyDefaulted") == Some("default"))
     }
 

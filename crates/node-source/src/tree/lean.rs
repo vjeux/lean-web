@@ -1,7 +1,9 @@
 //! The Lean that the steps of C++ become: a `do` block for each function, statement by statement, with the line of the C++ beside it.
 
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::fmt::Write;
+
+use processors::in_parallel;
 
 /// A statement of a `do` block. What stands in it as Lean is text.
 #[derive(Clone, Debug, PartialEq)]
@@ -34,6 +36,7 @@ pub enum Step {
     Line(u32),
 }
 
+#[derive(Clone)]
 pub struct Function {
     pub name: String,
     /// The name in C++, and where it is.
@@ -176,11 +179,15 @@ pub fn breaks_out(steps: &[Step]) -> bool {
 
 /// Whether a text has a name in it as a word.
 pub fn has_word(text: &str, name: &str) -> bool {
+    words(text).any(|w| w == name)
+}
+
+/// The names that a text begins something with: `a` and `f` in `f a.b`, and not `b`.
+pub fn words(text: &str) -> impl Iterator<Item = &str> {
     let is_part = |c: char| c.is_alphanumeric() || c == '_' || c == '\'';
-    text.match_indices(name).any(|(i, _)| {
-        !text[..i].chars().next_back().is_some_and(|c| is_part(c) || c == '.')
-            && !text[i + name.len()..].chars().next().is_some_and(is_part)
-    })
+    text.split(move |c: char| !is_part(c) && c != '.')
+        .map(move |w| w.split('.').next().unwrap_or(w))
+        .filter(|w| !w.is_empty())
 }
 
 impl Function {
@@ -282,38 +289,49 @@ fn passed_on(text: &str, asks: &Asks) -> String {
     out
 }
 
+/// For each function the numbers of those that it calls.
+pub fn calls_of(all: &[Function]) -> Vec<Vec<usize>> {
+    let names: BTreeSet<String> = all.iter().map(|f| f.name.clone()).collect();
+    let at: HashMap<&str, usize> = all.iter().enumerate().map(|(i, f)| (f.name.as_str(), i)).collect();
+    in_parallel(all, |f| f.calls(&names).iter().map(|n| at[n.as_str()]).collect())
+}
+
 /// The functions that ask others, themselves or through what they call.
 pub fn asking(all: &[Function]) -> Asks {
-    let names: BTreeSet<String> = all.iter().map(|f| f.name.clone()).collect();
-    let calls: Vec<(&str, BTreeSet<String>)> =
-        all.iter().map(|f| (f.name.as_str(), f.calls(&names))).collect();
-    Asks { outside: asking_for(all, &calls, "outside."), through: asking_for(all, &calls, "through.") }
+    asking_by(all, &calls_of(all))
 }
 
-fn asking_for(all: &[Function], calls: &[(&str, BTreeSet<String>)], what: &str) -> BTreeSet<String> {
-    let mut asks: BTreeSet<String> =
-        all.iter().filter(|f| f.text().contains(what)).map(|f| f.name.clone()).collect();
-    loop {
-        let more: Vec<&str> = calls
-            .iter()
-            .filter(|(f, c)| !asks.contains(*f) && !c.is_disjoint(&asks))
-            .map(|(f, _)| *f)
-            .collect();
-        if more.is_empty() {
-            return asks;
-        }
-        asks.extend(more.into_iter().map(str::to_string));
+/// The same when it is known what each calls.
+pub fn asking_by(all: &[Function], calls: &[Vec<usize>]) -> Asks {
+    let mut callers = vec![vec![]; all.len()];
+    for (i, own) in calls.iter().enumerate() {
+        own.iter().for_each(|j| callers[*j].push(i));
     }
+    let asking_for = |what: &str| -> BTreeSet<String> {
+        let mut asks = in_parallel(all, |f| f.text().contains(what));
+        let mut left: Vec<usize> = (0..all.len()).filter(|i| asks[*i]).collect();
+        while let Some(j) = left.pop() {
+            for i in &callers[j] {
+                if !std::mem::replace(&mut asks[*i], true) {
+                    left.push(*i);
+                }
+            }
+        }
+        all.iter().zip(asks).filter(|(_, asks)| *asks).map(|(f, _)| f.name.clone()).collect()
+    };
+    Asks { outside: asking_for("outside."), through: asking_for("through.") }
 }
 
-/// The functions in modules, one for each file of the source: the name of the module, those that it imports, and its text. Where two files call each other a
+/// The functions in modules, one for each file of the source: the name of the module, those that it imports, and its text. Where two files call each other, or where one gets longer than `most`, a
 /// file has several, `Session` and `Session2`. The modules stand in an order in which each comes behind those that it imports.
-pub fn modules(all: Vec<Function>, name_of: impl Fn(&str) -> String) -> Vec<(String, Vec<String>, String)> {
-    let names: BTreeSet<String> = all.iter().map(|f| f.name.clone()).collect();
-    let of: BTreeMap<String, usize> = all.iter().enumerate().map(|(i, f)| (f.name.clone(), i)).collect();
-    let calls: Vec<Vec<usize>> =
-        all.iter().map(|f| f.calls(&names).iter().map(|n| of[n]).collect()).collect();
-    let asks = asking(&all);
+pub fn modules(
+    all: Vec<Function>,
+    name_of: impl Fn(&str) -> String,
+    most: usize,
+) -> Vec<(String, Vec<String>, String)> {
+    let calls = calls_of(&all);
+    let asks = asking_by(&all, &calls);
+    let long: Vec<usize> = in_parallel(&all, |f| f.text().len());
     let groups = components(&calls);
     let mut group_of = vec![0; all.len()];
     for (g, group) in groups.iter().enumerate() {
@@ -333,35 +351,43 @@ pub fn modules(all: Vec<Function>, name_of: impl Fn(&str) -> String) -> Vec<(Str
     for g in 0..groups.len() {
         depth[g] = next[g].iter().map(|h| depth[*h] + usize::from(file(*h) != file(g))).max().unwrap_or(0);
     }
-    let mut parts: Vec<(&str, Vec<usize>)> = Vec::new();
-    let mut part_of = vec![0; groups.len()];
-    let mut order: Vec<usize> = (0..groups.len()).collect();
-    order.sort_by_key(|g| (depth[*g], *g));
-    for g in order {
-        // Into the last module of its file, unless that is needed by something that this one calls from elsewhere.
-        let own = parts.iter().rposition(|(f, _)| *f == file(g));
-        let fits = own.filter(|p| {
-            let mut left: Vec<usize> = next[g].iter().map(|h| part_of[*h]).filter(|q| q != p).collect();
-            let mut seen = BTreeSet::new();
-            while let Some(q) = left.pop() {
-                if q == *p {
-                    return false;
-                }
-                if seen.insert(q) {
-                    left.extend(
-                        parts[q].1.iter().flat_map(|h| &next[*h]).map(|h| part_of[*h]).filter(|r| *r != q),
-                    );
-                }
-            }
-            true
-        });
-        let p = fits.unwrap_or_else(|| {
-            parts.push((file(g), vec![]));
-            parts.len() - 1
-        });
-        parts[p].1.push(g);
-        part_of[g] = p;
+    // And how high such a number can be, so that no function that needs the group has to come higher than the highest of all.
+    let highest = depth.iter().copied().max().unwrap_or(0);
+    let mut room = vec![highest; groups.len()];
+    for g in (0..groups.len()).rev() {
+        for h in &next[g] {
+            room[*h] = room[*h].min(room[g] - usize::from(file(*h) != file(g)));
+        }
     }
+    // Each group gets the number of a module of its file that has room for it, or else one in the middle of those that it can have. What it calls has a lower number, or the same one in its own file:
+    // so no module needs itself, however indirectly, and the longest way through all of them is no longer than the calls themselves make it. Lean builds one behind the other only along such a way.
+    let mut parts: Vec<(&str, Vec<usize>)> = Vec::new();
+    let mut open: HashMap<&str, BTreeMap<usize, (usize, usize)>> = HashMap::new();
+    let mut part_of = vec![0; groups.len()];
+    let mut height = vec![0; groups.len()];
+    for g in 0..groups.len() {
+        let bytes: usize = groups[g].iter().map(|i| long[*i]).sum();
+        let least = next[g].iter().map(|h| height[*h] + usize::from(file(*h) != file(g))).max().unwrap_or(0);
+        let own = open.entry(file(g)).or_default();
+        let fits = own.range(least..=room[g]).find(|(_, (size, _))| size + bytes <= most).map(|(at, _)| *at);
+        height[g] = fits.unwrap_or_else(|| {
+            let at = (least + room[g]) / 2;
+            parts.push((file(g), vec![]));
+            own.insert(at, (0, parts.len() - 1));
+            at
+        });
+        let (size, part) = own.get_mut(&height[g]).expect("it is there now");
+        *size += bytes;
+        part_of[g] = *part;
+        parts[*part].1.push(g);
+    }
+    // The names of a file's modules go up with what they need.
+    let mut order: Vec<usize> = (0..parts.len()).collect();
+    order.sort_by_key(|p| (height[parts[*p].1[0]], *p));
+    let mut place = vec![0; parts.len()];
+    order.iter().enumerate().for_each(|(new, old)| place[*old] = new);
+    part_of.iter_mut().for_each(|p| *p = place[*p]);
+    let parts: Vec<(&str, Vec<usize>)> = order.iter().map(|p| std::mem::take(&mut parts[*p])).collect();
     let mut count: BTreeMap<String, usize> = BTreeMap::new();
     let titles: Vec<String> = parts
         .iter()
@@ -381,15 +407,14 @@ pub fn modules(all: Vec<Function>, name_of: impl Fn(&str) -> String) -> Vec<(Str
             all.into_iter().collect()
         })
         .collect();
-    let mut out = Vec::new();
-    for p in components(&imports).into_iter().flatten() {
+    let order: Vec<usize> = components(&imports).into_iter().flatten().collect();
+    in_parallel(&order, |p| {
         let mut text = String::new();
-        let mut own = parts[p].1.clone();
+        let mut own = parts[*p].1.clone();
         own.sort_unstable();
         own.iter().for_each(|g| write_group(&all, &groups[*g], &calls, &asks, &mut text));
-        out.push((titles[p].clone(), imports[p].iter().map(|q| titles[*q].clone()).collect(), text));
-    }
-    out
+        (titles[*p].clone(), imports[*p].iter().map(|q| titles[*q].clone()).collect(), text)
+    })
 }
 
 /// Functions that call each other, or one alone.

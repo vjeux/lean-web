@@ -103,6 +103,16 @@ pub const OF_NODE: &[&str] =
 pub const OF_A_STANDARD: &[&str] =
     &["deps/ada/", "deps/icu-small/", "deps/openssl/", "deps/simdjson/", "deps/v8/third_party/simdutf/"];
 
+/// The files that the program of Node's own C++ has (`node-program`): `src/`, and the libraries that do what no standard describes. libuv and HdrHistogram are C, and stand by themselves.
+pub fn is_of_the_program(file: &str) -> bool {
+    ["src/", "deps/merve/", "deps/nbytes/", "deps/ncrypto/"].iter().any(|own| file.starts_with(own))
+}
+
+/// Whether the function that stands in this file is answered by somebody else, even where a header has its steps: one of a library that does what a standard says.
+pub fn is_answered(file: &str) -> bool {
+    OF_A_STANDARD.iter().any(|own| file.starts_with(own))
+}
+
 /// The functions beside the members of bindings through which a program comes to what spec 021 FR21 refuses, by their names (DEC-7).
 pub const REFUSED_FUNCTIONS: &[&str] = &[
     // The bindings that nobody asks for while Node starts.
@@ -134,7 +144,7 @@ pub const OF_OTHERS: &[Owner] = &[
     owner("V8", &["v8", "cppgc", "v8_inspector"], &[]),
     owner("C++'s library", &["std", "__cxxabiv1"], &["__cxa_", "__gxx_", "__dso_handle"]),
     owner("the compiler", &[], &["llvm.", "__cpu_model"]),
-    owner("ICU", &["icu_78"], &["u_", "ucnv_", "ulocdata_", "UCNV_"]),
+    owner("ICU", &["icu_78"], &["U_", "u_", "ucnv_", "ulocdata_", "UCNV_"]),
     owner(
         "OpenSSL",
         &[],
@@ -167,6 +177,7 @@ pub const OF_OTHERS: &[Owner] = &[
             "X509",
             "d2i_",
             "i2d_",
+            "ossl_check_",
         ],
     ),
     owner("llhttp", &[], &["llhttp_"]),
@@ -179,7 +190,8 @@ pub const OF_OTHERS: &[Owner] = &[
     owner("Zstandard", &[], &["ZSTD_"]),
     owner("libffi", &[], &["ffi_"]),
     owner("Abseil", &["absl"], &[]),
-    owner("ada", &["ada"], &[]),
+    // ada's header has a library in it that gives a value or why there is none.
+    owner("ada", &["ada", "tl"], &[]),
     owner("simdjson", &["simdjson"], &[]),
     owner("simdutf", &["simdutf"], &[]),
     owner(

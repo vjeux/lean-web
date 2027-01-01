@@ -165,7 +165,7 @@ pub fn keys(p: &Program, id: Id) -> Option<Vec<String>> {
                 .iter()
                 .map(|c| p.node(*c))
                 .filter(|c| c.kind == "ParmVarDecl")
-                .map(|c| c.ty.clone())
+                .map(|c| c.ty.to_string())
                 .collect()
         } else {
             own
@@ -437,7 +437,7 @@ impl<'t> Lowering<'t> {
     pub fn by_hand(&mut self, decl: Id) -> Option<(String, Id)> {
         let hands = self.hands.clone()?;
         let n = self.p.node(decl);
-        if let Some(name) = self.names.get(&n.mangled) {
+        if let Some(name) = self.names.get(&*n.mangled) {
             return self.handed.contains(name).then(|| (name.clone(), decl));
         }
         let keys = keys(&self.p, decl)?;
@@ -450,7 +450,7 @@ impl<'t> Lowering<'t> {
             return None;
         }
         let name = self.name_of(decl);
-        self.names.insert(n.mangled.clone(), name.clone());
+        self.names.insert(n.mangled.to_string(), name.clone());
         self.handed.insert(name.clone());
         let of = self.p.qualified.get(&decl).cloned().unwrap_or_default();
         let steps = match hand
@@ -632,7 +632,7 @@ impl<'t> Lowering<'t> {
                 }
                 ("Equal", _) if self.argument_of(decl, "Equal").is_err() => self.equal_in(decl)?,
                 ("make_first" | "make_second", _) => {
-                    let start = *self.p.defined.get(&self.p.node(decl).mangled).context("a constructor")?;
+                    let start = *self.p.defined.get(&*self.p.node(decl).mangled).context("a constructor")?;
                     let part = &told[5..];
                     let is_part = |c: &Id| {
                         let i = self.p.node(*c);
@@ -763,7 +763,7 @@ impl<'t> Lowering<'t> {
                 // How the library asks the hash and the comparison about a key of another type.
                 ("OtherHash" | "OtherPred", _) => {
                     let start =
-                        *self.p.defined.get(&self.p.node(decl).mangled).context("a function that finds")?;
+                        *self.p.defined.get(&*self.p.node(decl).mangled).context("a function that finds")?;
                     let wanted =
                         if told == "OtherHash" { "unordered_map_hasher" } else { "unordered_map_equal" };
                     let name = self.found_from(start, |l, f| {
@@ -1158,7 +1158,7 @@ impl<'t> Lowering<'t> {
     /// How each part of a tuple is made from its argument.
     fn made_each(&mut self, decl: Id, params: &[(String, &'static str)]) -> Result<String> {
         let start =
-            *self.p.defined.get(&self.p.node(decl).mangled).context("a function that makes a tuple")?;
+            *self.p.defined.get(&*self.p.node(decl).mangled).context("a function that makes a tuple")?;
         let (mut left, mut seen, mut found) =
             (VecDeque::from([start]), BTreeSet::from([start]), BTreeMap::new());
         while let Some(f) = left.pop_front() {
@@ -1194,7 +1194,7 @@ impl<'t> Lowering<'t> {
 
     /// How each part of a tuple gets the one of another tuple.
     fn assigned_each(&mut self, decl: Id, params: &[(String, &'static str)]) -> Result<String> {
-        let start = *self.p.defined.get(&self.p.node(decl).mangled).context("a function that assigns")?;
+        let start = *self.p.defined.get(&*self.p.node(decl).mangled).context("a function that assigns")?;
         let text = self.found_from(start, |l, f| {
             if !l.p.node(f).name.starts_with("__memberwise_") {
                 return Ok(None);
@@ -1209,7 +1209,7 @@ impl<'t> Lowering<'t> {
             .defined
             .values()
             .copied()
-            .find(|f| self.names.get(&self.p.node(*f).mangled) == Some(&text))
+            .find(|f| self.names.get(&*self.p.node(*f).mangled) == Some(&text))
             .context("the assignments of a tuple")?;
         let n = super::lower::signature(self, f).0.len();
         args.resize(n, "Ptr.null");
@@ -1219,7 +1219,7 @@ impl<'t> Lowering<'t> {
     /// The call of a visitor with each one of a variant.
     fn visits(&mut self, decl: Id, params: &[(String, &'static str)]) -> Result<String> {
         let class = self.variant_of(decl)?;
-        let start = *self.p.defined.get(&self.p.node(decl).mangled).context("a function that visits")?;
+        let start = *self.p.defined.get(&*self.p.node(decl).mangled).context("a function that visits")?;
         let mut all = vec![];
         let (mut left, mut seen) = (VecDeque::from([start]), BTreeSet::from([start]));
         while let Some(f) = left.pop_front() {
@@ -1264,7 +1264,7 @@ impl<'t> Lowering<'t> {
     /// Whether an assignment to a variant makes the new value at its place, and not somewhere else first ([variant.assign]).
     fn are_direct(&mut self, decl: Id) -> Result<Vec<(usize, bool)>> {
         // One that only copies bytes has no body in the tree.
-        let Some(start) = self.p.defined.get(&self.p.node(decl).mangled).copied() else { return Ok(vec![]) };
+        let Some(start) = self.p.defined.get(&*self.p.node(decl).mangled).copied() else { return Ok(vec![]) };
         let (mut left, mut seen, mut out) = (VecDeque::from([start]), BTreeSet::from([start]), vec![]);
         while let Some(f) = left.pop_front() {
             if self.p.node(f).name == "__assign_alt" {
@@ -1295,7 +1295,7 @@ impl<'t> Lowering<'t> {
         ret: &'static str,
     ) -> Result<String> {
         let start =
-            *self.p.defined.get(&self.p.node(decl).mangled).context("a function with another value")?;
+            *self.p.defined.get(&*self.p.node(decl).mangled).context("a function with another value")?;
         let mut left = vec![start];
         let e = loop {
             let at = left.pop().context("the other value")?;
@@ -1346,7 +1346,7 @@ impl<'t> Lowering<'t> {
 
     /// `*result = *first`, or `*result = op(*first)`, as clang has it in the function, with the object that is called and the two places.
     fn moved_in(&mut self, decl: Id, has_call: bool) -> Result<String> {
-        let start = *self.p.defined.get(&self.p.node(decl).mangled).context("a function that copies")?;
+        let start = *self.p.defined.get(&*self.p.node(decl).mangled).context("a function that copies")?;
         let own = self.value_of(decl)?;
         if !has_call {
             let text = ["OutputIterator", "OutIter"]
@@ -1471,7 +1471,7 @@ impl<'t> Lowering<'t> {
             return Ok(format!("(Std.Range.mk {places} {cast} {cast} none)"));
         }
         // An element of another type: how one is made from it stands in what the library does.
-        let start = *self.p.defined.get(&self.p.node(decl).mangled).context("a function with a range")?;
+        let start = *self.p.defined.get(&*self.p.node(decl).mangled).context("a function with a range")?;
         let from_text = self.steps_text(&text, decl).unwrap_or_default();
         let make = self.found_from(start, |l, f| {
             let n = l.p.node(f);
@@ -1541,10 +1541,10 @@ impl<'t> Lowering<'t> {
             // A constructor of a base or of a part, or the one that a class has from its base.
             if let Ok(Ty::Class(c)) = self.p.ty_of(at) {
                 let wanted = n.other_type("ctorType").map(str::to_string);
-                let inherited = (n.kind == "CXXInheritedCtorInitExpr").then(|| self.p.node(f).ty.clone());
+                let inherited = (n.kind == "CXXInheritedCtorInitExpr").then(|| self.p.node(f).ty.to_string());
                 found.extend(wanted.or(inherited).and_then(|w| self.p.constructor(c, &w)));
             }
-            out.extend(found.iter().filter_map(|d| self.p.defined.get(&self.p.node(*d).mangled)));
+            out.extend(found.iter().filter_map(|d| self.p.defined.get(&*self.p.node(*d).mangled)));
             inner.extend(n.inner.iter().rev());
         }
         out
@@ -1556,14 +1556,14 @@ impl<'t> Lowering<'t> {
         if what == "callCode" {
             // In the tree the library keeps the target in a class of its own, which has the call with clang's conversions.
             let start =
-                *self.p.defined.get(&self.p.node(decl).mangled).context("a function that keeps a target")?;
+                *self.p.defined.get(&*self.p.node(decl).mangled).context("a function that keeps a target")?;
             let class = self.class_in(start, "__alloc_func")?;
             let is_call = |c: &Id| {
-                self.p.node(*c).name == "operator()" && self.p.defined.contains_key(&self.p.node(*c).mangled)
+                self.p.node(*c).name == "operator()" && self.p.defined.contains_key(&*self.p.node(*c).mangled)
             };
             let f = self.p.node(class).inner.iter().copied().find(is_call).context("the call of a target")?;
             let (own, ret) = super::lower::signature(self, f);
-            let of = self.p.node(f).mangled.clone();
+            let of = self.p.node(f).mangled.to_string();
             self.function(f).context("the call of a target")?;
             let i = self.pointed.iter().position(|p| p.id.is_some() && p.of == of).unwrap_or_else(|| {
                 self.pointed.push(super::lower::Pointed { of, id: Some(f), types: vec![], ret: "Unit" });
@@ -1798,7 +1798,7 @@ impl<'t> Lowering<'t> {
     /// out which `operator()` that is, and what is made of the elements for it.
     fn call_in(&mut self, decl: Id, of: &Ty, count: usize, gives: &str) -> Result<String> {
         let start =
-            *self.p.defined.get(&self.p.node(decl).mangled).context("a function that calls another one")?;
+            *self.p.defined.get(&*self.p.node(decl).mangled).context("a function that calls another one")?;
         self.call_from(start, of, count, gives)
     }
 
@@ -1876,7 +1876,7 @@ impl<'t> Lowering<'t> {
 
     /// `*first == value`, as clang has it in the function: of numbers that are the same, or by an operator of a class.
     fn equal_in(&mut self, decl: Id) -> Result<String> {
-        let start = *self.p.defined.get(&self.p.node(decl).mangled).context("a function that compares")?;
+        let start = *self.p.defined.get(&*self.p.node(decl).mangled).context("a function that compares")?;
         let found = self.found_from(start, |l, f| {
             let (mut left, mut found) = (vec![f], None);
             while let Some(at) = left.pop() {
@@ -2040,7 +2040,7 @@ impl<'t> Lowering<'t> {
         if template_of(&self.p, decl).is_none()
             && let Ok(c) = self.p.parent_class(decl)
         {
-            let name = self.p.node(c).name.clone();
+            let name = self.p.node(c).name.to_string();
             let first =
                 self.p.node(decl).inner.iter().copied().find(|c| self.p.node(*c).kind == "ParmVarDecl");
             if first.is_some_and(|f| {
@@ -2063,7 +2063,8 @@ impl<'t> Lowering<'t> {
         let first = self.p.node(decl).inner.iter().copied().find(|c| self.p.node(*c).kind == "ParmVarDecl");
         if let (Some(own), Some(first)) = (own_text, first) {
             let text = self.p.node(first).whole_type();
-            let class = self.p.parent_class(decl).map(|c| self.p.node(c).name.clone()).unwrap_or_default();
+            let class =
+                self.p.parent_class(decl).map(|c| self.p.node(c).name.to_string()).unwrap_or_default();
             let bare = text.trim_end_matches(['&', ' ']).trim_start_matches("const ");
             if bare == class
                 || text.contains(&format!("{class}<{own}>"))
@@ -2166,7 +2167,7 @@ impl<'t> Lowering<'t> {
         params: &[(String, &'static str)],
         ret: &'static str,
     ) -> Result<String> {
-        let start = *self.p.defined.get(&self.p.node(decl).mangled).context("a function with a body")?;
+        let start = *self.p.defined.get(&*self.p.node(decl).mangled).context("a function with a body")?;
         let block = self
             .p
             .node(start)
@@ -2191,7 +2192,8 @@ impl<'t> Lowering<'t> {
 
     /// `second = std::forward<M>(obj)`, at a place: the assignment that stands in the function.
     fn assigner(&mut self, decl: Id, params: &[(String, &'static str)]) -> Result<String> {
-        let mut start = *self.p.defined.get(&self.p.node(decl).mangled).context("a function that assigns")?;
+        let mut start =
+            *self.p.defined.get(&*self.p.node(decl).mangled).context("a function that assigns")?;
         let (mut left, mut found, mut deeper) = (vec![start], None, None::<Id>);
         while let Some(at) = left.pop() {
             let n = self.p.node(at);
@@ -2364,7 +2366,7 @@ impl<'t> Lowering<'t> {
             ));
         }
         // One that is defined in another file comes from outside.
-        let f = all.iter().copied().find(|m| self.p.defined.contains_key(&self.p.node(*m).mangled));
+        let f = all.iter().copied().find(|m| self.p.defined.contains_key(&*self.p.node(*m).mangled));
         let f = f.or_else(|| all.iter().copied().find(|m| !self.p.node(*m).mangled.is_empty()));
         let f = f.with_context(|| format!("`operator()` of `{}`", self.p.name_of_class(c)))?;
         let name = self.outside(f).or_else(|| self.function(f).map(|g| g.0)).context("a function to call")?;
@@ -2436,7 +2438,7 @@ impl<'t> Lowering<'t> {
     /// `T(args…)` at a place: which constructor is meant clang has found out where the library makes the object, in `construct_at` ([specialized.construct]) or as a part of another one.
     fn maker(&mut self, decl: Id, params: &[(String, &'static str)]) -> Result<String> {
         let start =
-            *self.p.defined.get(&self.p.node(decl).mangled).context("a function that makes an object")?;
+            *self.p.defined.get(&*self.p.node(decl).mangled).context("a function that makes an object")?;
         let given = |p: &Program, f: Id| -> Vec<String> {
             let all = p.node(f).inner.iter().map(|c| p.node(*c)).filter(|c| c.kind == "ParmVarDecl");
             all.filter(|c| !c.whole_type().contains("in_place_t"))
@@ -2627,7 +2629,7 @@ impl Body<'_, '_> {
     }
 
     fn call_member_by_name(&mut self, f: Id, args: &[&str]) -> Result<()> {
-        let is_there = self.l.p.defined.contains_key(&self.node(f).mangled);
+        let is_there = self.l.p.defined.contains_key(&*self.node(f).mangled);
         let of = self
             .l
             .outside(f)

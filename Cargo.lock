@@ -523,10 +523,23 @@ dependencies = [
 ]
 
 [[package]]
+name = "node-program"
+version = "0.0.0"
+dependencies = [
+ "anyhow",
+ "generated",
+ "node-source",
+ "processors",
+ "sha2",
+ "versions",
+]
+
+[[package]]
 name = "node-source"
 version = "0.0.0"
 dependencies = [
  "anyhow",
+ "asked",
  "generated",
  "notation",
  "processors",

@@ -2,11 +2,12 @@
 //! compiled program gives, `bit_field 9 = 109`. An answer that is a `double` or a `float` is there by the bits of the `double`, `d4715268809856909312`; `undefined` is a call that C++ gives no meaning; and
 //! `not yet` behind an answer says that the generator does not know the form, so that the call has to stop as missing.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write;
+use std::io::Read;
 use std::path::Path;
 
-use anyhow::{Context, Result, bail};
+use anyhow::{Context, Result, bail, ensure};
 use generated::Files;
 use processors::in_parallel;
 
@@ -15,6 +16,7 @@ use super::lean::asking;
 use super::lower::{Lowering, returned};
 use super::program::{Program, Ty};
 use super::{expr, lean, pieces, variables};
+use crate::owners::Whose;
 
 /// A number of a call as it is written: `-3`, `0x18p-1`, `d2.5`, `1/3`, `a`.
 fn given(word: &str, ty: &Ty) -> Result<String> {
@@ -42,20 +44,20 @@ fn given(word: &str, ty: &Ty) -> Result<String> {
 }
 
 /// What a call has to give, as `Node.Cpp.given` says it; nothing where nobody has said it.
-fn wanted(answer: &str) -> String {
+pub fn wanted(answer: &str) -> String {
     let answer = answer.trim();
     if answer.ends_with("not yet") {
         return "missing".to_string();
     }
     match answer.strip_prefix('d') {
         Some(bits) => format!("1 {bits}"),
-        None if answer.is_empty() || answer == "undefined" => answer.to_string(),
+        None if answer.is_empty() || ["undefined", "unsupported"].contains(&answer) => answer.to_string(),
         None => format!("0 {answer}"),
     }
 }
 
 /// The module, and why a function stops, by its name.
-pub fn module(tree: Vec<u8>, calls: &str, name: &str) -> Result<(String, BTreeMap<String, String>)> {
+pub fn module(tree: impl Read, calls: &str, name: &str) -> Result<(String, BTreeMap<String, String>)> {
     let tree = Tree::read_all(std::iter::once(Ok(tree)))?;
     let mut l = Lowering::of(Program::of(&tree));
     l.has_through = true;
@@ -109,7 +111,7 @@ pub fn module(tree: Vec<u8>, calls: &str, name: &str) -> Result<(String, BTreeMa
     };
     let (before, behind) = super::through(&l, &asks);
     let functions: String =
-        lean::modules(all, |_| String::new()).into_iter().map(|(_, _, text)| text).collect();
+        lean::modules(all, |_| String::new(), usize::MAX).into_iter().map(|(_, _, text)| text).collect();
     let mut out = format!(
         "import Node.Cpp.Std.All\n\nset_option linter.all false\nset_option maxRecDepth 100000\n\nnamespace {name}\n\nopen Node.Cpp\n\n{sizes}{tables}{variables}{numbers}{before}{functions}{behind}"
     );
@@ -128,13 +130,60 @@ pub fn module(tree: Vec<u8>, calls: &str, name: &str) -> Result<(String, BTreeMa
 }
 
 /// The files of `tests/forms` that ask nothing of C++'s library but what every file has.
-const TESTS: &[&str] = &["forms", "numbers", "printing", "read-1", "read-2", "read-3", "read-4", "read-5"];
+const TESTS: &[&str] =
+    &["forms", "numbers", "printing", "read-1", "read-2", "read-3", "read-4", "read-5", "tables"];
 
 /// Where their modules are.
 pub const DIRECTORY: &str = "lean/Node/Cpp/Forms";
 
+/// The directories of `tests/joined`, each a program of two files that a linker joins: what one file has and the other asks for, and what each has for itself under the same name. One of them has functions that
+/// are refused, by the linker's names in `refused.txt`: a call of these stops, and that answer is not the compiler's.
+const JOINED: &[&str] = &["shared", "circles", "refused"];
+
+/// The modules of the programs of two files, by their paths in `DIRECTORY`.
+pub fn joined<T: Read>(programs: &Path, tree: impl Fn(&Path) -> Result<T> + Sync) -> Result<Files> {
+    let one = |name: &&str| -> Result<(String, String)> {
+        let own = programs.join(name);
+        let calls = std::fs::read_to_string(own.join("calls.txt"))
+            .with_context(|| format!("reading the calls of {name}"))?;
+        // The linker's names of what is refused, in a program that has something of it.
+        let refused = own.join("refused.txt");
+        let refused = if refused.is_file() { std::fs::read_to_string(refused)? } else { String::new() };
+        let refused: BTreeSet<String> = refused.lines().map(str::to_string).collect();
+        let parts = ["one.cc", "two.cc"].map(|file| {
+            super::linked::part(tree(&own.join(file))?, file, None, &refused)
+                .with_context(|| format!("reading {name}/{file}"))
+        });
+        let parts = parts.into_iter().collect::<Result<Vec<_>>>()?;
+        if let Some((of, why)) = parts.iter().flat_map(|part| &part.refused).next() {
+            bail!("{name}: `{of}` is not read whole: {why}");
+        }
+        let whole = super::linked::link(parts, |name| {
+            ensure!(refused.contains(name), "`{name}` is in none of its files");
+            Ok(Whose::Refused)
+        })?;
+        // Only a call through a pointer can lead elsewhere, and there is nobody here that a pointer could be from.
+        let mut others = Vec::new();
+        for ((_, name), of) in &whole.outside {
+            let any = " _".repeat(of.types.len());
+            others.push(format!("{name} := fun{any} => missing \"a function of others\""));
+        }
+        let others = match others.is_empty() {
+            true => "{}".to_string(),
+            false => format!("{{ {} := {{ {} }} }}", super::linked::GIVEN, others.join(", ")),
+        };
+        let title = format!("Joined{}{}", name[..1].to_uppercase(), &name[1..]);
+        let text = whole.in_one(&calls)?;
+        let module = format!(
+            "import Node.Cpp.Std.All\n\n/-! `crates/node-source/tests/joined/{name}`, two files as one program, as `cargo run -p node-source -- forms` makes it: change these files or the calls, and run this. -/\n\nset_option linter.all false\nset_option maxRecDepth 100000\n\nnamespace Node.Cpp.Forms.{title}Test\n\nopen Node.Cpp\n\n{text}\n/-- What a call through a pointer does that leads to none of the program's own functions. -/\ndef others : Outside := {others}\n\n/-- spec 021 FR25: each call gives what the program gives that g++ makes of the two files. -/\ndef are_as_compiled : Bool := (calls others).all fun (_, call, wanted) => given variables (begin_ others) call == wanted\n\n#guard are_as_compiled\n\nend Node.Cpp.Forms.{title}Test\n"
+        );
+        Ok((format!("{title}Test.lean"), module))
+    };
+    in_parallel(JOINED, one).into_iter().collect()
+}
+
 /// The modules of these files, by their paths in `DIRECTORY`: tests, each of which holds its calls to the compiled program. `tree` gives clang's tree of a file.
-pub fn tests(files: &Path, tree: impl Fn(&Path) -> Result<Vec<u8>> + Sync) -> Result<Files> {
+pub fn tests<T: Read>(files: &Path, tree: impl Fn(&Path) -> Result<T> + Sync) -> Result<Files> {
     let one = |name: &&str| -> Result<(String, String)> {
         let calls = std::fs::read_to_string(files.join(format!("{name}.txt")))
             .with_context(|| format!("reading the calls of {name}"))?;

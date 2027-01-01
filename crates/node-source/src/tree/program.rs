@@ -1,6 +1,6 @@
 //! What a tree says about the whole program: its functions by their linkers' names, and its classes with their parts.
 
-use std::collections::{BTreeMap, HashMap};
+use std::collections::{BTreeMap, BTreeSet, HashMap};
 
 use anyhow::{Context, Result, bail};
 
@@ -77,6 +77,8 @@ pub struct Program<'t> {
     /// The classes, by their name without the arguments of their template.
     named: HashMap<String, Vec<Id>>,
     pub qualified: HashMap<Id, String>,
+    /// The names of namespaces, classes and enumerations, as words of Lean: `x.f` with a variable `x` is no function of a class `x` there.
+    pub scopes: BTreeSet<String>,
     pub classes: BTreeMap<Id, Class>,
     enums: HashMap<String, Vec<Id>>,
     /// The class of a member that is defined outside of it.
@@ -195,6 +197,8 @@ impl<'t> Program<'t> {
             defined: HashMap::new(),
             named: HashMap::new(),
             qualified: HashMap::new(),
+            // Those without a name are called so.
+            scopes: ["unnamed".to_string()].into(),
             classes: BTreeMap::new(),
             enums: HashMap::new(),
             holder: HashMap::new(),
@@ -212,7 +216,7 @@ impl<'t> Program<'t> {
             p.walk(*root, "", false);
         }
         let names: BTreeMap<Id, String> =
-            p.aliases.values().flatten().map(|id| (*id, tree.node(*id).name.clone())).collect();
+            p.aliases.values().flatten().map(|id| (*id, tree.node(*id).name.to_string())).collect();
         for (id, name) in names {
             // `typedef struct {…} uv_buf_t;`
             if let Some(class) = p.declared(id).filter(|c| tree.node(*c).name.is_empty()) {
@@ -241,6 +245,9 @@ impl<'t> Program<'t> {
         let join = |name: &str| if scope.is_empty() { name.to_string() } else { format!("{scope}::{name}") };
         let mut within = scope.to_string();
         let mut children_are_patterns = is_pattern;
+        if (is_class(n) || matches!(n.kind.as_str(), "NamespaceDecl" | "EnumDecl")) && !n.name.is_empty() {
+            self.scopes.insert(super::lower::word(&n.name));
+        }
         match n.kind.as_str() {
             "NamespaceDecl" => {
                 if !n.is("isInline") {
@@ -261,18 +268,18 @@ impl<'t> Program<'t> {
                         !is_class(tree.node(self.parent[i as usize])),
                     )
                 };
-                let at = self.variables.entry(n.mangled.clone()).or_insert(id);
+                let at = self.variables.entry(n.mangled.to_string()).or_insert(id);
                 if rank(id) > rank(*at) {
                     *at = id;
                 }
             }
-            "EnumConstantDecl" => self.constants.entry(n.name.clone()).or_default().push(id),
+            "EnumConstantDecl" => self.constants.entry(n.name.to_string()).or_default().push(id),
             "TypeAliasTemplateDecl" => {
-                self.templates.entry(n.name.clone()).or_default().push(id);
+                self.templates.entry(n.name.to_string()).or_default().push(id);
                 children_are_patterns = true;
             }
             "TypedefDecl" | "TypeAliasDecl" if !is_pattern => {
-                self.aliases.entry(n.name.clone()).or_default().push(id);
+                self.aliases.entry(n.name.to_string()).or_default().push(id);
             }
             "ClassTemplatePartialSpecializationDecl" => children_are_patterns = true,
             "ClassTemplateDecl" => {
@@ -318,7 +325,7 @@ impl<'t> Program<'t> {
                     None => join(&n.name),
                 };
                 if n.is("completeDefinition") && !is_pattern {
-                    self.named.entry(n.name.clone()).or_default().push(id);
+                    self.named.entry(n.name.to_string()).or_default().push(id);
                 }
                 self.qualified.insert(id, within.clone());
             }
@@ -344,7 +351,7 @@ impl<'t> Program<'t> {
                     )
                 });
                 if has_body && !is_pattern && !n.mangled.is_empty() {
-                    self.defined.entry(n.mangled.clone()).or_insert(id);
+                    self.defined.entry(n.mangled.to_string()).or_insert(id);
                 }
             }
             _ => {}
@@ -352,6 +359,27 @@ impl<'t> Program<'t> {
         for c in &n.inner {
             self.walk(*c, &within, children_are_patterns);
         }
+    }
+
+    /// The variables that this file defines outside of its functions: each has a place, whether something here uses it or not. The library's own are nobody's to ask for.
+    pub fn variables(&self) -> Vec<Id> {
+        let is_around = |n: &Node| is_function(n) || n.kind.ends_with("TemplateDecl");
+        let is_one = |id: &Id| {
+            let n = self.node(*id);
+            if n.kind != "VarDecl" || n.mangled.is_empty() || is_reference_text(n.whole_type()) {
+                return false;
+            }
+            let has_value = n.say("init").is_some();
+            let is_said_only = match self.parent_class(*id) {
+                // Of a class it is defined behind it, or with a value at once when it is `inline` or `constexpr`.
+                Ok(_) => !(has_value || n.is("inline") || n.is("constexpr")),
+                Err(_) => n.say("storageClass") == Some("extern") && !has_value,
+            };
+            !is_said_only
+                && self.around(self.parent[*id as usize], is_around).is_none()
+                && !self.space_around(*id).starts_with("std")
+        };
+        (0..self.tree.nodes.len() as Id).filter(is_one).collect()
     }
 
     pub fn node(&self, id: Id) -> &'t Node {
@@ -366,7 +394,7 @@ impl<'t> Program<'t> {
             if n.kind == "NamespaceDecl" && !n.is("isInline") {
                 names.insert(
                     0,
-                    if n.name.is_empty() { "(anonymous namespace)".to_string() } else { n.name.clone() },
+                    if n.name.is_empty() { "(anonymous namespace)".to_string() } else { n.name.to_string() },
                 );
             }
             at = self.parent[at as usize];
@@ -921,7 +949,7 @@ impl<'t> Program<'t> {
         if let Some(id) = n.inner.iter().find(is_alias) {
             return Some(*id);
         }
-        n.types.iter().filter(|(k, _)| k == "base").find_map(|(_, b)| match self.ty(b, class) {
+        n.types.iter().filter(|(k, _)| *k == "base").find_map(|(_, b)| match self.ty(b, class) {
             Ok(Ty::Class(b)) => self.alias_in(b, name),
             _ => None,
         })
@@ -934,7 +962,7 @@ impl<'t> Program<'t> {
         while at != NONE {
             let n = self.node(at);
             if n.kind == "NamespaceDecl" && !n.is("isInline") && !n.name.is_empty() {
-                names.insert(0, n.name.clone());
+                names.insert(0, n.name.to_string());
             } else if is_class(n) || is_function(n) {
                 names.insert(0, "?".to_string());
             }
@@ -1093,7 +1121,7 @@ impl<'t> Program<'t> {
             self.qualified.get(c) == self.qualified.get(&id)
                 && arguments(self, self.node(**c)) == arguments(self, n)
         };
-        self.named.get(&n.name).and_then(|all| all.iter().find(same)).copied().unwrap_or(id)
+        self.named.get(&*n.name).and_then(|all| all.iter().find(same)).copied().unwrap_or(id)
     }
 
     /// The number of a name of an enumeration: what it says, or one more than the one before.
@@ -1191,7 +1219,7 @@ impl<'t> Program<'t> {
                 let Some((name, args)) = it.next() else { return true };
                 let c = self.node(*c);
                 let given = arguments(self, c);
-                if *name != c.name
+                if name[..] != *c.name
                     || args.len() > given.len()
                     || !args
                         .iter()
@@ -1387,12 +1415,8 @@ impl<'t> Program<'t> {
             // A cast to a virtual base names only that, whatever is between.
             let mut left = vec![id];
             while let Some(c) = left.pop() {
-                for (_, base) in self
-                    .node(c)
-                    .types
-                    .clone()
-                    .iter()
-                    .filter(|(key, _)| ["base", "virtualBase"].contains(&key.as_str()))
+                for (_, base) in
+                    self.node(c).types.clone().iter().filter(|(key, _)| ["base", "virtualBase"].contains(key))
                 {
                     if let Ok(Ty::Class(b)) = self.ty(base, c)
                         && !parts.iter().any(|p| matches!(p, Part::Base(x) if *x == b))
@@ -1415,10 +1439,10 @@ impl<'t> Program<'t> {
             return Ok(class);
         }
         for (key, base) in &n.types {
-            if key == "virtualBase" {
+            if *key == "virtualBase" {
                 bail!("the virtual base `{base}`");
             }
-            if key == "base" {
+            if *key == "base" {
                 let Ty::Class(b) = self.ty(base, id)? else { bail!("the base `{base}`") };
                 let of = self.class(b)?;
                 table_in_base |= of.is_polymorphic;
@@ -1497,7 +1521,7 @@ impl<'t> Program<'t> {
                     .iter()
                     .enumerate()
                     .filter_map(|(i, p)| match p {
-                        Part::Base(b) if self.node(*b).name == *name => Some((i, *b)),
+                        Part::Base(b) if *self.node(*b).name == **name => Some((i, *b)),
                         _ => None,
                     })
                     .collect();
@@ -1616,8 +1640,10 @@ fn column_of(p: &Program, n: &Node, t: &str) -> bool {
     if up == NONE || p.node(up).kind != "LambdaExpr" {
         return true;
     }
+    // Of one that stands in a namespace and in no function the type has the namespace in front.
     let own = p.node(up).ty.as_str();
-    own.trim_start_matches("const ") == t || t.contains(own)
+    let own = &own[own.find("(lambda at").unwrap_or(0)..];
+    own == t || t.contains(own)
 }
 
 fn first_bracket(t: &str) -> Option<usize> {
@@ -1847,7 +1873,7 @@ impl Program<'_> {
 
     /// Where a variable of the program or of a class has its value.
     pub fn definition(&self, id: Id) -> Id {
-        self.variables.get(&self.node(id).mangled).copied().unwrap_or(id)
+        self.variables.get(&*self.node(id).mangled).copied().unwrap_or(id)
     }
 
     /// Which part of a class a field is. The fields of a union or a class without a name are in it.
@@ -1870,8 +1896,17 @@ impl Program<'_> {
         Ok(class)
     }
 
+    /// Whether the object decides which function a call means. `virtual` stands at the declaration in the class only, and not at steps that stand outside of it.
+    pub fn is_virtual(&mut self, f: Id) -> bool {
+        let mut first = f;
+        while let Some(before) = self.referred(self.node(first), "previousDecl") {
+            first = before;
+        }
+        self.node(first).is("virtual") || self.overrides(first)
+    }
+
     /// Whether a function takes the place of one of a base, whatever word stands at it.
-    pub fn overrides(&mut self, f: Id) -> bool {
+    fn overrides(&mut self, f: Id) -> bool {
         if let Some(known) = self.overriding.get(&f) {
             return *known;
         }
@@ -1971,7 +2006,7 @@ impl Program<'_> {
             }
         }
         let same = |c: &&Id| self.node(**c).ty == wanted;
-        let has_body = |c: &&Id| self.defined.contains_key(&self.node(**c).mangled);
+        let has_body = |c: &&Id| self.defined.contains_key(&*self.node(**c).mangled);
         let near = |c: &&Id| plain(&self.node(**c).ty) == plain(wanted);
         let found = all
             .iter()
@@ -2029,7 +2064,7 @@ impl Program<'_> {
     pub fn has_virtual_end(&mut self, class: Id) -> Result<bool> {
         for c in self.node(class).inner.clone() {
             let n = self.node(c);
-            if n.kind == "CXXDestructorDecl" && (n.is("virtual") || self.overrides(c)) {
+            if n.kind == "CXXDestructorDecl" && self.is_virtual(c) {
                 return Ok(true);
             }
         }

@@ -22,44 +22,20 @@
 //!
 //! Exit status: 0 all is well, 1 something was found, 2 could not run.
 
-mod ast;
-mod bindings;
-mod clang;
-#[cfg(test)]
-mod compare;
-mod compared;
-mod config;
-mod files;
-mod functions;
-mod js;
-mod kept;
-mod lean;
-mod libraries;
-mod list;
-mod parse;
-mod preprocess;
-mod source;
-mod token;
-mod tree;
-mod types;
-mod typings;
-mod units;
-
-use std::path::{Path, PathBuf};
+use std::path::Path;
 use std::process::ExitCode;
 
 use anyhow::{Context, Result, bail};
-use clang::Clang;
-use list::List;
+use node_source::clang::Clang;
+use node_source::list::List;
+use node_source::{clang, compared, config, functions, js, kept, lean, libraries, tree, units};
 use versions::Versions;
 
 /// Small functions of C++, each for one form of the language, with calls of them.
 const FORMS: &str = "crates/node-source/tests/forms";
 
-/// The directory with the trees that clang has made already, `NODE_SOURCE_TREES`, for whoever works on what reads them.
-fn kept() -> Option<PathBuf> {
-    std::env::var_os("NODE_SOURCE_TREES").map(PathBuf::from)
-}
+/// Programs of two files each, joined as a linker does it.
+const JOINED: &str = "crates/node-source/tests/joined";
 
 fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
@@ -96,7 +72,7 @@ fn run(args: &[String]) -> Result<bool> {
             let program = kept::reached(package, source, &refused, || {
                 functions::reached(&Clang::new(package, source, &scratch)?, source, &refused)
             })?;
-            units::lines(&list, source, &program)
+            units::lines(&list, source, &program, &units::places_of_program()?)
         };
         let lines = lines();
         std::fs::remove_dir_all(&scratch).ok();
@@ -121,14 +97,13 @@ fn run(args: &[String]) -> Result<bool> {
         // The files of `tests/forms` as tests in Lean.
         ["forms"] => {
             let clang = clang()?;
-            let files = tree::forms::tests(Path::new(FORMS), |file| clang.tree_of_own(file))?;
-            println!("{}", generated::write(Path::new(tree::forms::DIRECTORY), &files)?);
+            println!("{}", generated::write(Path::new(tree::forms::DIRECTORY), &forms(&clang)?)?);
             Ok(true)
         }
         // One such file by its tree, whatever it asks for.
         ["forms", tree, calls, name, out] => {
             let (text, refused) =
-                tree::forms::module(std::fs::read(tree)?, &std::fs::read_to_string(calls)?, name)?;
+                tree::forms::module(std::fs::File::open(tree)?, &std::fs::read_to_string(calls)?, name)?;
             std::fs::write(out, text)?;
             refused.iter().for_each(|(name, why)| println!("{name}: {why}"));
             Ok(true)
@@ -148,14 +123,7 @@ fn run(args: &[String]) -> Result<bool> {
             Ok(true)
         }
         // The nodes of clang's tree that begin on a line, for `tools`.
-        ["tree", file, line, depth] => {
-            let tree = if file.ends_with(".json") {
-                std::fs::read(file)?
-            } else {
-                clang()?.kept_tree_of(file, kept().as_deref())?
-            };
-            tree::survey::show(tree, line, depth.parse()?)
-        }
+        ["tree", file, line, depth] => tree::survey::show(clang()?.tree_of(file)?, line, depth.parse()?),
         // How much of each file is read whole, for `tools`.
         ["survey", out, ref rest @ ..] => {
             let clang = clang()?;
@@ -165,15 +133,13 @@ fn run(args: &[String]) -> Result<bool> {
                 .of_files
                 .iter()
                 .filter(|(file, _)| {
-                    let is_own = ["src/", "deps/merve", "deps/nbytes", "deps/ncrypto"]
-                        .iter()
-                        .any(|f| file.starts_with(f));
-                    is_own && (rest.is_empty() || rest.iter().any(|r| file.contains(r)))
+                    config::is_of_the_program(file)
+                        && (rest.is_empty() || rest.iter().any(|r| file.contains(r)))
                 })
                 .collect();
             println!("{} files", files.len());
             let done = processors::in_parallel(&files, |(file, roots)| -> Result<()> {
-                let text = tree::survey::survey(clang.kept_tree_of(file, kept().as_deref())?, file, roots)?;
+                let text = tree::survey::survey(clang.tree_of(file)?, file, roots)?;
                 std::fs::write(Path::new(out).join(format!("{}.txt", file.replace('/', "_"))), text)?;
                 Ok(())
             });
@@ -193,6 +159,13 @@ fn run(args: &[String]) -> Result<bool> {
     }
 }
 
+/// The modules of the small programs in C++.
+fn forms(clang: &Clang) -> Result<generated::Files> {
+    let mut out = tree::forms::tests(Path::new(FORMS), |file| clang.tree_of_own(file))?;
+    out.extend(tree::forms::joined(Path::new(JOINED), |file| clang.tree_of_own(file))?);
+    Ok(out)
+}
+
 /// Everything that is generated: the bindings, and the libraries of C.
 fn modules(list: &List, clang: &Clang) -> Result<generated::Files> {
     let mut out = lean::modules(list)?;
@@ -203,6 +176,8 @@ fn modules(list: &List, clang: &Clang) -> Result<generated::Files> {
 #[cfg(test)]
 mod tests {
     use std::path::PathBuf;
+
+    use node_source::compare;
 
     use super::*;
 
@@ -252,9 +227,9 @@ mod tests {
         };
         let scratch = std::env::temp_dir().join(format!("node-source-forms-{}", std::process::id()));
         let clang = Clang::new(&package, &source, &scratch).unwrap();
-        let files = tree::forms::tests(Path::new(FORMS), |file| clang.tree_of_own(file)).unwrap();
+        let files = forms(&clang).unwrap();
         std::fs::remove_dir_all(&scratch).ok();
-        assert_eq!(files.len(), 8);
+        assert_eq!(files.len(), 12);
         let wrong = generated::check(Path::new(tree::forms::DIRECTORY), &files).unwrap();
         assert_eq!(wrong, Vec::<String>::new(), "`cargo run -p node-source -- forms` writes them");
     }

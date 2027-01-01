@@ -1,0 +1,29 @@
+[package]
+name = "node-program"
+description = "Node's own C++ as one program in Lean (spec 021 FR25)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+# It takes more than a minute on forty processors, so a landing holds what is committed to the number of what it was made from, and the cycle writes it anew.
+[package.metadata.gen]
+writes = "lean/NodeProgram/Gen/"
+reads = ["node-source", "zig"]
+# C++'s library by hand: which function there is for which call stands in the comments on them.
+sees = ["lean/Node/Cpp/Std"]
+# 10.6 GB with 16 processors and 23.4 GB with 40, measured on Jan 1 2027.
+takes = { megabytes = 2_560, of-each = 640 }
+in-the-cycle = true
+
+[dependencies]
+anyhow.workspace = true
+generated.workspace = true
+node-source = { path = "../node-source" }
+processors.workspace = true
+sha2.workspace = true
+versions.workspace = true
+
+[lints]
+workspace = true

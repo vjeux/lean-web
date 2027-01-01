@@ -47,35 +47,35 @@ def variables : Store := #[
 structure Through where
   virtual_size_191 : Ptr → M Int32
 
-/-- `sample::Aa::Aa`, read-4.cc:7 -/
+/-- `sample::Aa::Aa`, forms/read-4.cc:7 -/
 def sample.Aa.Aa_7 (this : Ptr) : M Unit := do
   store this (Ptr.code 2)
 
-/-- `sample::Bb::Bb`, read-4.cc:7 -/
+/-- `sample::Bb::Bb`, forms/read-4.cc:7 -/
 def sample.Bb.Bb_7 (this : Ptr) : M Unit := do
   sample.Aa.Aa_7 this
   store this (Ptr.code 1)
 
-/-- `sample::Cc::Cc`, read-4.cc:7 -/
+/-- `sample::Cc::Cc`, forms/read-4.cc:7 -/
 def sample.Cc.Cc_7 (this : Ptr) : M Unit := do
   sample.Bb.Bb_7 this
   store this (Ptr.code 0)
 
-/-- `sample::Aa::~Aa`, read-4.cc:7 -/
+/-- `sample::Aa::~Aa`, forms/read-4.cc:7 -/
 def sample.Aa.end_Aa (this : Ptr) : M Unit := do
   store this (Ptr.code 2)
 
-/-- `sample::Bb::~Bb`, read-4.cc:7 -/
+/-- `sample::Bb::~Bb`, forms/read-4.cc:7 -/
 def sample.Bb.end_Bb (this : Ptr) : M Unit := do
   store this (Ptr.code 1)
   sample.Aa.end_Aa this -- :7
 
-/-- `sample::Cc::~Cc`, read-4.cc:7 -/
+/-- `sample::Cc::~Cc`, forms/read-4.cc:7 -/
 def sample.Cc.end_Cc (this : Ptr) : M Unit := do
   store this (Ptr.code 0)
   sample.Bb.end_Bb this -- :7
 
-/-- `sample::mixed`, read-4.cc:7 -/
+/-- `sample::mixed`, forms/read-4.cc:7 -/
 def sample.mixed (through : Through) : M Int32 := do
   let c : Ptr ← alloc size_of_sample_Cc -- :7
   sample.Cc.Cc_7 c
@@ -85,17 +85,17 @@ def sample.mixed (through : Through) : M Int32 := do
   sample.Cc.end_Cc c
   return t2
 
-/-- `sample::Bb::size`, read-4.cc:7 -/
+/-- `sample::Bb::size`, forms/read-4.cc:7 -/
 def sample.Bb.size (this : Ptr) : M Int32 := do
   return (2 : Int32) -- :7
 
-/-- `sample::Opt::Opt`, read-4.cc:6 -/
+/-- `sample::Opt::Opt`, forms/read-4.cc:6 -/
 def sample.Opt.Opt_6 (this : Ptr) : M Unit := do
   storeBits 0 1 (this +ₚ at_sample_Opt_x) false
   storeBits 1 1 (this +ₚ at_sample_Opt_y) true
   storeBits 2 1 (this +ₚ at_sample_Opt_z) false
 
-/-- `sample::options`, read-4.cc:6 -/
+/-- `sample::options`, forms/read-4.cc:6 -/
 def sample.options : M Int32 := do
   let o : Ptr ← alloc size_of_sample_Opt -- :6
   sample.Opt.Opt_6 o
@@ -108,13 +108,13 @@ def sample.options : M Int32 := do
   let t7 : Int32 ← add t5 (cast Int32 t6)
   return t7
 
-/-- `sample::big_malloc`, read-4.cc:5 -/
+/-- `sample::big_malloc`, forms/read-4.cc:5 -/
 def sample.big_malloc : M Int32 := do
   let t1 : Ptr ← Library.malloc (cast UInt64 (9223372036854775807 : Int64)) -- :5
   let mut p : Ptr := t1
   return (cast Int32 (p == Ptr.null))
 
-/-- `sample::atomic_compare`, read-4.cc:4 -/
+/-- `sample::atomic_compare`, forms/read-4.cc:4 -/
 def sample.atomic_compare : M Int32 := do
   let a : Ptr ← alloc 4 -- :4
   store a (1 : Int32)
@@ -140,7 +140,7 @@ def sample.atomic_compare : M Int32 := do
   let t7 : Int32 ← add t6 (cast Int32 r)
   return t7
 
-/-- `sample::hole_and_int`, read-4.cc:3 -/
+/-- `sample::hole_and_int`, forms/read-4.cc:3 -/
 def sample.hole_and_int : M Int32 := do
   let h : Ptr ← alloc size_of_sample_Hi -- :3
   storeBits 0 3 (h +ₚ at_sample_Hi_a) (cast UInt32 (1 : Int32))
@@ -159,7 +159,7 @@ def sample.hole_and_int : M Int32 := do
   let t10 : Int32 ← add t8 t9
   return t10
 
-/-- `sample::Cc::size`, read-4.cc:7 -/
+/-- `sample::Cc::size`, forms/read-4.cc:7 -/
 def sample.Cc.size (this : Ptr) : M Int32 := do
   return (3 : Int32) -- :7
 

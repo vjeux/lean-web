@@ -40,7 +40,7 @@ def variables : Store := #[
   Node.Cpp.numbers 5 1 [100, 108, 102, 115, 0]
 ]
 
-/-- `sample::hash`, printing.cc:19 :19 -/
+/-- `sample::hash`, forms/printing.cc:19 :19 -/
 def sample.hash.loop_19 (p' : Ptr) (n' : Int32) (h₀ : UInt64) (i₀ : Int32) : M (UInt64 × Int32) := do
   let mut h : UInt64 := h₀
   let mut i : Int32 := i₀
@@ -57,7 +57,7 @@ def sample.hash.loop_19 (p' : Ptr) (n' : Int32) (h₀ : UInt64) (i₀ : Int32) :
     i := t6
   return (h, i)
 
-/-- `sample::hash`, printing.cc:19 -/
+/-- `sample::hash`, forms/printing.cc:19 -/
 def sample.hash (p : Ptr) (n : Int32) : M UInt64 := do
   let mut p' : Ptr := p
   let mut n' : Int32 := n
@@ -68,7 +68,7 @@ def sample.hash (p : Ptr) (n : Int32) : M UInt64 := do
   i := loop_19.2
   return h
 
-/-- `sample::through`, printing.cc:40 -/
+/-- `sample::through`, forms/printing.cc:40 -/
 def sample.through (b : Ptr) (n : UInt64) (form : Ptr) (rest : Ptr) : M Int32 := do
   let mut b' : Ptr := b
   let mut n' : UInt64 := n
@@ -81,7 +81,7 @@ def sample.through (b : Ptr) (n : UInt64) (form : Ptr) (rest : Ptr) : M Int32 :=
   let mut r : Int32 := t2
   return r
 
-/-- `sample::through_a_list`, printing.cc:41 -/
+/-- `sample::through_a_list`, forms/printing.cc:41 -/
 def sample.through_a_list : M UInt64 := do
   let b : Ptr ← alloc 40 -- :41
   let t1 : Ptr ← alloc 16
@@ -93,7 +93,7 @@ def sample.through_a_list : M UInt64 := do
   let t4 : UInt64 ← sample.hash b t3
   return t4
 
-/-- `sample::one_byte`, printing.cc:39 -/
+/-- `sample::one_byte`, forms/printing.cc:39 -/
 def sample.one_byte : M Int32 := do
   let b : Ptr ← alloc 2 -- :39
   store b (cast Int8 (9 : Int32))
@@ -111,7 +111,7 @@ def sample.one_byte : M Int32 := do
   let t10 : Int32 ← add t7 (cast Int32 t9)
   return t10
 
-/-- `sample::only_counted`, printing.cc:38 -/
+/-- `sample::only_counted`, forms/printing.cc:38 -/
 def sample.only_counted : M Int32 := do
   let t1 : Ptr ← alloc 16 -- :38
   store t1 (Ptr.to 4 0)
@@ -119,7 +119,7 @@ def sample.only_counted : M Int32 := do
   let t2 : Int32 ← Library.snprintf Ptr.null (cast UInt64 (0 : Int32)) (Ptr.to 3 0) t1
   return t2
 
-/-- `sample::cut_off`, printing.cc:37 -/
+/-- `sample::cut_off`, forms/printing.cc:37 -/
 def sample.cut_off : M Int32 := do
   let b : Ptr ← alloc 4 -- :37
   store b (cast Int8 (1 : Int32))
@@ -140,7 +140,7 @@ def sample.cut_off : M Int32 := do
   let t10 : Int32 ← add t7 (cast Int32 t9)
   return t10
 
-/-- `sample::shown`, printing.cc:20 -/
+/-- `sample::shown`, forms/printing.cc:20 -/
 def sample.shown (form : Ptr) (a : Double) (a'2 : Double) : M UInt64 := do
   let mut form' : Ptr := form
   let mut a' : Double := a
@@ -155,17 +155,17 @@ def sample.shown (form : Ptr) (a : Double) (a'2 : Double) : M UInt64 := do
   let t4 : UInt64 ← sample.hash b (cast Int32 (80 : UInt64))
   return ((t4 * (cast UInt64 (1000 : Int32))) + (cast UInt64 n))
 
-/-- `sample::negative_zero`, printing.cc:36 -/
+/-- `sample::negative_zero`, forms/printing.cc:36 -/
 def sample.negative_zero : M UInt64 := do
   let t1 : UInt64 ← sample.shown (Ptr.to 6 0) (Double.neg (Double.ofFraction (0 * 10 ^ 0) 1)) (Double.neg (Double.ofFraction 40000000000000002 (10 ^ 17))) -- :36
   return t1
 
-/-- `sample::large_fractions`, printing.cc:35 -/
+/-- `sample::large_fractions`, forms/printing.cc:35 -/
 def sample.large_fractions : M UInt64 := do
   let t1 : UInt64 ← sample.shown (Ptr.to 7 0) (Double.ofFraction (10 * 10 ^ 21) 1) (Double.ofFraction (12345678901234568 * 10 ^ 1) 1) -- :35
   return t1
 
-/-- `sample::shown`, printing.cc:20 -/
+/-- `sample::shown`, forms/printing.cc:20 -/
 def sample.shown_2 (form : Ptr) (a : Double) (a'2 : Double) (a'4 : Double) (a'6 : Double) (a'8 : Double) (a'10 : Double) : M UInt64 := do
   let mut form' : Ptr := form
   let mut a' : Double := a
@@ -188,17 +188,17 @@ def sample.shown_2 (form : Ptr) (a : Double) (a'2 : Double) (a'4 : Double) (a'6 
   let t4 : UInt64 ← sample.hash b (cast Int32 (80 : UInt64))
   return ((t4 * (cast UInt64 (1000 : Int32))) + (cast UInt64 n))
 
-/-- `sample::small_fractions`, printing.cc:34 -/
+/-- `sample::small_fractions`, forms/printing.cc:34 -/
 def sample.small_fractions : M UInt64 := do
   let t1 : UInt64 ← sample.shown_2 (Ptr.to 8 0) (Double.ofFraction 50000000000000001 (10 ^ 20)) (Double.ofFraction 99999999999999995 (10 ^ 24)) (Double.ofFraction 31415899999999999 (10 ^ 16)) (Double.neg (Double.ofFraction 25 (10 ^ 1))) (Double.neg (Double.ofFraction 25 (10 ^ 1))) (Double.ofFraction (0 * 10 ^ 0) 1) -- :34
   return t1
 
-/-- `sample::fractions`, printing.cc:33 -/
+/-- `sample::fractions`, forms/printing.cc:33 -/
 def sample.fractions : M UInt64 := do
   let t1 : UInt64 ← sample.shown_2 (Ptr.to 9 0) (Double.ofFraction 15 (10 ^ 1)) (Double.ofFraction 26749999999999998 (10 ^ 16)) (Double.ofFraction 5 (10 ^ 1)) (Double.ofFraction 15 (10 ^ 1)) (Double.ofFraction 25 (10 ^ 1)) (Double.ofFraction 25 (10 ^ 2)) -- :33
   return t1
 
-/-- `sample::shown`, printing.cc:20 -/
+/-- `sample::shown`, forms/printing.cc:20 -/
 def sample.shown_3 (form : Ptr) (a : Ptr) (a'2 : Ptr) : M UInt64 := do
   let mut form' : Ptr := form
   let mut a' : Ptr := a
@@ -213,12 +213,12 @@ def sample.shown_3 (form : Ptr) (a : Ptr) (a'2 : Ptr) : M UInt64 := do
   let t4 : UInt64 ← sample.hash b (cast Int32 (80 : UInt64))
   return ((t4 * (cast UInt64 (1000 : Int32))) + (cast UInt64 n))
 
-/-- `sample::no_text`, printing.cc:32 -/
+/-- `sample::no_text`, forms/printing.cc:32 -/
 def sample.no_text : M UInt64 := do
   let t1 : UInt64 ← sample.shown_3 (Ptr.to 10 0) Ptr.null Ptr.null -- :32
   return t1
 
-/-- `sample::shown`, printing.cc:20 -/
+/-- `sample::shown`, forms/printing.cc:20 -/
 def sample.shown_4 (form : Ptr) (a : Ptr) : M UInt64 := do
   let mut form' : Ptr := form
   let mut a' : Ptr := a
@@ -231,7 +231,7 @@ def sample.shown_4 (form : Ptr) (a : Ptr) : M UInt64 := do
   let t4 : UInt64 ← sample.hash b (cast Int32 (80 : UInt64))
   return ((t4 * (cast UInt64 (1000 : Int32))) + (cast UInt64 n))
 
-/-- `sample::not_ended`, printing.cc:31 -/
+/-- `sample::not_ended`, forms/printing.cc:31 -/
 def sample.not_ended : M UInt64 := do
   let a : Ptr ← alloc 3 -- :31
   store a (120 : Int8)
@@ -240,7 +240,7 @@ def sample.not_ended : M UInt64 := do
   let t1 : UInt64 ← sample.shown_4 (Ptr.to 11 0) a
   return t1
 
-/-- `sample::shown`, printing.cc:20 -/
+/-- `sample::shown`, forms/printing.cc:20 -/
 def sample.shown_5 (form : Ptr) (a : Int32) (a'2 : Int32) (a'4 : Int32) (a'6 : Int32) (a'8 : Int32) (a'10 : Ptr) (a'12 : Int32) (a'14 : Ptr) : M UInt64 := do
   let mut form' : Ptr := form
   let mut a' : Int32 := a
@@ -267,14 +267,14 @@ def sample.shown_5 (form : Ptr) (a : Int32) (a'2 : Int32) (a'4 : Int32) (a'6 : I
   let t4 : UInt64 ← sample.hash b (cast Int32 (80 : UInt64))
   return ((t4 * (cast UInt64 (1000 : Int32))) + (cast UInt64 n))
 
-/-- `sample::stars`, printing.cc:30 -/
+/-- `sample::stars`, forms/printing.cc:30 -/
 def sample.stars : M UInt64 := do
   let t1 : Int32 ← negate (5 : Int32) -- :30
   let t2 : Int32 ← negate (1 : Int32)
   let t3 : UInt64 ← sample.shown_5 (Ptr.to 12 0) (5 : Int32) (42 : Int32) t1 (42 : Int32) (2 : Int32) (Ptr.to 2 0) t2 (Ptr.to 2 0)
   return t3
 
-/-- `sample::shown`, printing.cc:20 -/
+/-- `sample::shown`, forms/printing.cc:20 -/
 def sample.shown_6 (form : Ptr) (a : Ptr) (a'2 : Ptr) (a'4 : Ptr) (a'6 : Ptr) (a'8 : Ptr) : M UInt64 := do
   let mut form' : Ptr := form
   let mut a' : Ptr := a
@@ -295,12 +295,12 @@ def sample.shown_6 (form : Ptr) (a : Ptr) (a'2 : Ptr) (a'4 : Ptr) (a'6 : Ptr) (a
   let t4 : UInt64 ← sample.hash b (cast Int32 (80 : UInt64))
   return ((t4 * (cast UInt64 (1000 : Int32))) + (cast UInt64 n))
 
-/-- `sample::texts`, printing.cc:29 -/
+/-- `sample::texts`, forms/printing.cc:29 -/
 def sample.texts : M UInt64 := do
   let t1 : UInt64 ← sample.shown_6 (Ptr.to 13 0) (Ptr.to 14 0) (Ptr.to 15 0) (Ptr.to 16 0) (Ptr.to 17 0) (Ptr.to 18 0) -- :29
   return t1
 
-/-- `sample::shown`, printing.cc:20 -/
+/-- `sample::shown`, forms/printing.cc:20 -/
 def sample.shown_7 (form : Ptr) (a : Int8) (a'2 : Int8) (a'4 : Int8) (a'6 : Int8) : M UInt64 := do
   let mut form' : Ptr := form
   let mut a' : Int8 := a
@@ -319,12 +319,12 @@ def sample.shown_7 (form : Ptr) (a : Int8) (a'2 : Int8) (a'4 : Int8) (a'6 : Int8
   let t4 : UInt64 ← sample.hash b (cast Int32 (80 : UInt64))
   return ((t4 * (cast UInt64 (1000 : Int32))) + (cast UInt64 n))
 
-/-- `sample::letters`, printing.cc:28 -/
+/-- `sample::letters`, forms/printing.cc:28 -/
 def sample.letters : M UInt64 := do
   let t1 : UInt64 ← sample.shown_7 (Ptr.to 19 0) (97 : Int8) (98 : Int8) (99 : Int8) (100 : Int8) -- :28
   return t1
 
-/-- `sample::shown`, printing.cc:20 -/
+/-- `sample::shown`, forms/printing.cc:20 -/
 def sample.shown_8 (form : Ptr) (a : Int32) (a'2 : Int32) (a'4 : Int64) (a'6 : Int64) (a'8 : UInt64) (a'10 : Int32) (a'12 : Int32) : M UInt64 := do
   let mut form' : Ptr := form
   let mut a' : Int32 := a
@@ -349,13 +349,13 @@ def sample.shown_8 (form : Ptr) (a : Int32) (a'2 : Int32) (a'4 : Int64) (a'6 : I
   let t4 : UInt64 ← sample.hash b (cast Int32 (80 : UInt64))
   return ((t4 * (cast UInt64 (1000 : Int32))) + (cast UInt64 n))
 
-/-- `sample::sizes`, printing.cc:27 -/
+/-- `sample::sizes`, forms/printing.cc:27 -/
 def sample.sizes : M UInt64 := do
   let t1 : Int64 ← negate (5000000000 : Int64) -- :27
   let t2 : UInt64 ← sample.shown_8 (Ptr.to 20 0) (300 : Int32) (70000 : Int32) t1 (5000000000 : Int64) (4 : UInt64) (300 : Int32) (70000 : Int32)
   return t2
 
-/-- `sample::shown`, printing.cc:20 -/
+/-- `sample::shown`, forms/printing.cc:20 -/
 def sample.shown_9 (form : Ptr) (a : UInt32) (a'2 : UInt32) (a'4 : UInt32) (a'6 : UInt32) (a'8 : UInt32) (a'10 : UInt64) : M UInt64 := do
   let mut form' : Ptr := form
   let mut a' : UInt32 := a
@@ -378,12 +378,12 @@ def sample.shown_9 (form : Ptr) (a : UInt32) (a'2 : UInt32) (a'4 : UInt32) (a'6 
   let t4 : UInt64 ← sample.hash b (cast Int32 (80 : UInt64))
   return ((t4 * (cast UInt64 (1000 : Int32))) + (cast UInt64 n))
 
-/-- `sample::hexadecimal`, printing.cc:26 -/
+/-- `sample::hexadecimal`, forms/printing.cc:26 -/
 def sample.hexadecimal : M UInt64 := do
   let t1 : UInt64 ← sample.shown_9 (Ptr.to 21 0) (2748 : UInt32) (2748 : UInt32) (2748 : UInt32) (0 : UInt32) (31 : UInt32) (3735928559 : UInt64) -- :26
   return t1
 
-/-- `sample::shown`, printing.cc:20 -/
+/-- `sample::shown`, forms/printing.cc:20 -/
 def sample.shown_10 (form : Ptr) (a : Int32) (a'2 : Int32) (a'4 : Int32) (a'6 : Int32) (a'8 : Int32) : M UInt64 := do
   let mut form' : Ptr := form
   let mut a' : Int32 := a
@@ -404,18 +404,18 @@ def sample.shown_10 (form : Ptr) (a : Int32) (a'2 : Int32) (a'4 : Int32) (a'6 : 
   let t4 : UInt64 ← sample.hash b (cast Int32 (80 : UInt64))
   return ((t4 * (cast UInt64 (1000 : Int32))) + (cast UInt64 n))
 
-/-- `sample::exact_digits`, printing.cc:25 -/
+/-- `sample::exact_digits`, forms/printing.cc:25 -/
 def sample.exact_digits : M UInt64 := do
   let t1 : UInt64 ← sample.shown_10 (Ptr.to 22 0) (7 : Int32) (7 : Int32) (7 : Int32) (7 : Int32) (0 : Int32) -- :25
   return t1
 
-/-- `sample::wide`, printing.cc:24 -/
+/-- `sample::wide`, forms/printing.cc:24 -/
 def sample.wide : M UInt64 := do
   let t1 : Int32 ← negate (42 : Int32) -- :24
   let t2 : UInt64 ← sample.shown_10 (Ptr.to 23 0) (42 : Int32) (42 : Int32) t1 (42 : Int32) (42 : Int32)
   return t2
 
-/-- `sample::shown`, printing.cc:20 -/
+/-- `sample::shown`, forms/printing.cc:20 -/
 def sample.shown_11 (form : Ptr) (a : Int32) (a'2 : Int32) : M UInt64 := do
   let mut form' : Ptr := form
   let mut a' : Int32 := a
@@ -430,7 +430,7 @@ def sample.shown_11 (form : Ptr) (a : Int32) (a'2 : Int32) : M UInt64 := do
   let t4 : UInt64 ← sample.hash b (cast Int32 (80 : UInt64))
   return ((t4 * (cast UInt64 (1000 : Int32))) + (cast UInt64 n))
 
-/-- `sample::negative`, printing.cc:23 -/
+/-- `sample::negative`, forms/printing.cc:23 -/
 def sample.negative : M UInt64 := do
   let t1 : Int32 ← negate (40 : Int32) -- :23
   let t2 : Int32 ← negate (2147483647 : Int32)
@@ -438,7 +438,7 @@ def sample.negative : M UInt64 := do
   let t4 : UInt64 ← sample.shown_11 (Ptr.to 24 0) t1 t3
   return t4
 
-/-- `sample::shown`, printing.cc:20 -/
+/-- `sample::shown`, forms/printing.cc:20 -/
 def sample.shown_12 (form : Ptr) (a : Int32) (a'2 : UInt32) : M UInt64 := do
   let mut form' : Ptr := form
   let mut a' : Int32 := a
@@ -453,12 +453,12 @@ def sample.shown_12 (form : Ptr) (a : Int32) (a'2 : UInt32) : M UInt64 := do
   let t4 : UInt64 ← sample.hash b (cast Int32 (80 : UInt64))
   return ((t4 * (cast UInt64 (1000 : Int32))) + (cast UInt64 n))
 
-/-- `sample::percent`, printing.cc:22 -/
+/-- `sample::percent`, forms/printing.cc:22 -/
 def sample.percent : M UInt64 := do
   let t1 : UInt64 ← sample.shown_12 (Ptr.to 25 0) (40 : Int32) (7 : UInt32) -- :22
   return t1
 
-/-- `sample::shown`, printing.cc:20 -/
+/-- `sample::shown`, forms/printing.cc:20 -/
 def sample.shown_13 (form : Ptr) : M UInt64 := do
   let mut form' : Ptr := form
   let b : Ptr ← alloc 80 -- :20
@@ -469,12 +469,12 @@ def sample.shown_13 (form : Ptr) : M UInt64 := do
   let t4 : UInt64 ← sample.hash b (cast Int32 (80 : UInt64))
   return ((t4 * (cast UInt64 (1000 : Int32))) + (cast UInt64 n))
 
-/-- `sample::plain`, printing.cc:21 -/
+/-- `sample::plain`, forms/printing.cc:21 -/
 def sample.plain : M UInt64 := do
   let t1 : UInt64 ← sample.shown_13 (Ptr.to 2 0) -- :21
   return t1
 
-/-- `sample::twice`, printing.cc:17 -/
+/-- `sample::twice`, forms/printing.cc:17 -/
 def sample.twice (n : Int32) (rest : Ptr) : M Int32 := do
   let at_n : Ptr ← alloc 4
   store at_n n
@@ -490,7 +490,7 @@ def sample.twice (n : Int32) (rest : Ptr) : M Int32 := do
   let t4 : Int32 ← add t3 y
   return t4
 
-/-- `sample::copied_list`, printing.cc:18 -/
+/-- `sample::copied_list`, forms/printing.cc:18 -/
 def sample.copied_list : M Int32 := do
   let t1 : Ptr ← alloc 16 -- :18
   store t1 (7 : Int32)
@@ -498,7 +498,7 @@ def sample.copied_list : M Int32 := do
   let t2 : Int32 ← sample.twice (1 : Int32) t1
   return t2
 
-/-- `sample::mixed`, printing.cc:11 :13 -/
+/-- `sample::mixed`, forms/printing.cc:11 :13 -/
 def sample.mixed.loop_13 (at_form : Ptr) (ap : Ptr) (r₀ : Double) : M Double := do
   let mut r : Double := r₀
   for _ in Rounds.mk do -- :13
@@ -532,7 +532,7 @@ def sample.mixed.loop_13 (at_form : Ptr) (ap : Ptr) (r₀ : Double) : M Double :
     store at_form t17
   return r
 
-/-- `sample::mixed`, printing.cc:11 -/
+/-- `sample::mixed`, forms/printing.cc:11 -/
 def sample.mixed (form : Ptr) (rest : Ptr) : M Double := do
   let at_form : Ptr ← alloc 8
   store at_form form
@@ -543,7 +543,7 @@ def sample.mixed (form : Ptr) (rest : Ptr) : M Double := do
   r := loop_13
   return r -- :14
 
-/-- `sample::all_kinds`, printing.cc:16 -/
+/-- `sample::all_kinds`, forms/printing.cc:16 -/
 def sample.all_kinds : M Double := do
   let t1 : Ptr ← alloc 32 -- :16
   store t1 (1 : Int32)
@@ -553,7 +553,7 @@ def sample.all_kinds : M Double := do
   let t2 : Double ← sample.mixed (Ptr.to 26 0) t1
   return t2
 
-/-- `sample::sum`, printing.cc:8 :8 -/
+/-- `sample::sum`, forms/printing.cc:8 :8 -/
 def sample.sum.loop_8 (at_n : Ptr) (ap : Ptr) (r₀ : Int32) (i₀ : Int32) : M (Int32 × Int32) := do
   let mut r : Int32 := r₀
   let mut i : Int32 := i₀
@@ -572,7 +572,7 @@ def sample.sum.loop_8 (at_n : Ptr) (ap : Ptr) (r₀ : Int32) (i₀ : Int32) : M 
     i := t8
   return (r, i)
 
-/-- `sample::sum`, printing.cc:8 -/
+/-- `sample::sum`, forms/printing.cc:8 -/
 def sample.sum (n : Int32) (rest : Ptr) : M Int32 := do
   let at_n : Ptr ← alloc 4
   store at_n n
@@ -585,13 +585,13 @@ def sample.sum (n : Int32) (rest : Ptr) : M Int32 := do
   i := loop_8.2
   return r
 
-/-- `sample::sum_of_none`, printing.cc:10 -/
+/-- `sample::sum_of_none`, forms/printing.cc:10 -/
 def sample.sum_of_none : M Int32 := do
   let t1 : Ptr ← alloc 0 -- :10
   let t2 : Int32 ← sample.sum (0 : Int32) t1
   return t2
 
-/-- `sample::sum_of_three`, printing.cc:9 -/
+/-- `sample::sum_of_three`, forms/printing.cc:9 -/
 def sample.sum_of_three : M Int32 := do
   let t1 : Ptr ← alloc 24 -- :9
   store t1 (1 : Int32)

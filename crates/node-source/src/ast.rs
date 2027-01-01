@@ -1,9 +1,4 @@
 //! What the source says, as a tree: types, expressions, statements and declarations of C++.
-#![expect(
-    dead_code,
-    reason = "the list needs less of a function than what its body says, which is read next"
-)]
-
 use std::rc::Rc;
 
 use crate::token::{Place, Token};

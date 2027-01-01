@@ -1113,6 +1113,17 @@ def hdr_value_at_percentiles.loop_1012 (h' : Ptr) (percentiles' : Ptr) (values' 
     idx := t83
   return (total, at_pos, idx)
 
+/-- `hdr_value_at_percentiles`, deps/histogram/src/hdr_histogram.c:949 :1012 -/
+def hdr_value_at_percentiles.from_1012 (h' : Ptr) (percentiles' : Ptr) (values' : Ptr) (length' : UInt64) (total₀ : UInt64) (at_pos₀ : UInt64) (counts : Ptr) (len : Int32) (idx₀ : Int32) : M (UInt64 × UInt64) := do
+  let mut total : UInt64 := total₀
+  let mut at_pos : UInt64 := at_pos₀
+  let mut idx : Int32 := idx₀
+  let loop_1012 : (UInt64 × UInt64 × Int32) ← hdr_value_at_percentiles.loop_1012 h' percentiles' values' length' total at_pos counts len idx -- :1012
+  total := loop_1012.1
+  at_pos := loop_1012.2.1
+  idx := loop_1012.2.2
+  return (total, at_pos)
+
 /-- `hdr_value_at_percentiles`, deps/histogram/src/hdr_histogram.c:949 :977 -/
 def hdr_value_at_percentiles.part_977 (h' : Ptr) (percentiles' : Ptr) (values' : Ptr) (length' : UInt64) (total₀ : UInt64) (at_pos₀ : UInt64) : M (UInt64 × UInt64) := do
   let mut total : UInt64 := total₀
@@ -1126,10 +1137,9 @@ def hdr_value_at_percentiles.part_977 (h' : Ptr) (percentiles' : Ptr) (values' :
   total := loop_985.1
   at_pos := loop_985.2.1
   idx := loop_985.2.2
-  let loop_1012 : (UInt64 × UInt64 × Int32) ← hdr_value_at_percentiles.loop_1012 h' percentiles' values' length' total at_pos counts len idx -- :1012
-  total := loop_1012.1
-  at_pos := loop_1012.2.1
-  idx := loop_1012.2.2
+  let from_1012 : (UInt64 × UInt64) ← hdr_value_at_percentiles.from_1012 h' percentiles' values' length' total at_pos counts len idx -- :1012
+  total := from_1012.1
+  at_pos := from_1012.2
   return (total, at_pos)
 
 /-- `hdr_value_at_percentiles`, deps/histogram/src/hdr_histogram.c:949 :1030 -/

@@ -6,14 +6,14 @@ use anyhow::{Context, Result};
 use generated::Files;
 use processors::in_parallel;
 
-use crate::clang::Clang;
+use crate::clang::{Clang, Written};
 use crate::config::{LIBRARIES, Library};
 use crate::tree::{self, Source};
 
 /// A library, read whole.
 pub fn read(clang: &Clang, library: &Library) -> Result<Source> {
     let trees = in_parallel(library.files, |file| clang.tree(library, file));
-    let trees: Vec<Vec<u8>> = trees.into_iter().collect::<Result<_>>()?;
+    let trees: Vec<Written> = trees.into_iter().collect::<Result<_>>()?;
     let files = library.files.iter().map(|file| format!("{}/{file}", library.folder)).collect();
     Source::read(trees, files).with_context(|| library.folder.to_string())
 }

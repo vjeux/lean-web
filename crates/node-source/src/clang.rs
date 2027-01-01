@@ -2,8 +2,9 @@
 //! preprocessor first, so that every place of the tree is one of the text, and none is inside of a macro.
 
 use std::collections::BTreeSet;
+use std::io::Read;
 use std::path::{Path, PathBuf};
-use std::process::{Command, Output};
+use std::process::{Child, ChildStdout, Command, Output, Stdio};
 
 use anyhow::{Context, Result, ensure};
 
@@ -22,6 +23,50 @@ pub struct Clang {
     out: PathBuf,
 }
 
+/// A directory of Node's source from which `../src/` is its `src/`, as from the one that it is built in.
+const BESIDE: &str = "deps";
+
+/// The directory with the headers that Node's build makes, in ours.
+pub const MADE: &str = "/made/";
+
+/// A file of Node's source by its name from there.
+fn from_beside(file: &str) -> String {
+    format!("../{file}")
+}
+
+/// What clang writes, as it comes. A tree of 2 GB has no place in memory, and whoever reads it sees at its end whether clang has read the file.
+pub struct Written {
+    child: Child,
+    from: ChildStdout,
+    /// What it says, which it can only write while somebody reads that.
+    says: Option<std::thread::JoinHandle<String>>,
+}
+
+impl Read for Written {
+    fn read(&mut self, to: &mut [u8]) -> std::io::Result<usize> {
+        let n = self.from.read(to)?;
+        if n == 0
+            && let Some(says) = self.says.take()
+        {
+            let says = says.join().unwrap_or_default();
+            if !self.child.wait()?.success() {
+                return Err(std::io::Error::other(format!("clang: {says}")));
+            }
+        }
+        Ok(n)
+    }
+}
+
+/// Nobody waits for a tree that is no longer wanted.
+impl Drop for Written {
+    fn drop(&mut self) {
+        if self.says.is_some() {
+            self.child.kill().ok();
+            self.child.wait().ok();
+        }
+    }
+}
+
 impl Clang {
     pub fn new(package: &Path, source: &Path, out: &Path) -> Result<Clang> {
         let whole = |path: &Path| path.canonicalize().with_context(|| format!("no {}", path.display()));
@@ -37,7 +82,7 @@ impl Clang {
 
     /// Where the headers are that Node's build makes.
     fn made(&self) -> PathBuf {
-        self.out.join("made")
+        self.out.join(MADE.trim_matches('/'))
     }
 
     fn make_headers(&self) -> Result<()> {
@@ -52,15 +97,37 @@ impl Clang {
         &self.out
     }
 
-    fn run(&self, args: &[String]) -> Result<Output> {
+    /// Node's build runs in `out/`, beside `src/`, and names each file from there. So these names are in the program, `../src/node_file.cc:390` where it checks something, and are the same on every
+    /// machine: from a directory beside `src/` the same words lead to the same files.
+    fn command(&self, args: &[String]) -> Command {
         let mut command = Command::new(&self.program);
-        command.arg("clang").args(args).current_dir(&self.source);
+        command.arg("clang").args(args).current_dir(self.source.join(BESIDE));
         for (name, place) in [("ZIG_GLOBAL_CACHE_DIR", "cache"), ("ZIG_LOCAL_CACHE_DIR", "cache")] {
             command.env(name, self.out.join(place));
         }
-        let output = command.output().with_context(|| format!("starting {}", self.program.display()))?;
+        command
+    }
+
+    fn run(&self, args: &[String]) -> Result<Output> {
+        let output =
+            self.command(args).output().with_context(|| format!("starting {}", self.program.display()))?;
         ensure!(output.status.success(), "clang: {}", String::from_utf8_lossy(&output.stderr));
         Ok(output)
+    }
+
+    /// The same for what is read while it is written.
+    fn start(&self, args: &[String]) -> Result<Written> {
+        let mut command = self.command(args);
+        command.stdin(Stdio::null()).stdout(Stdio::piped()).stderr(Stdio::piped());
+        let mut child = command.spawn().with_context(|| format!("starting {}", self.program.display()))?;
+        let from = child.stdout.take().context("what clang writes")?;
+        let mut says = child.stderr.take().context("what clang says")?;
+        let says = std::thread::spawn(move || {
+            let mut text = Vec::new();
+            says.read_to_end(&mut text).ok();
+            String::from_utf8_lossy(&text).into_owned()
+        });
+        Ok(Written { child, from, says: Some(says) })
     }
 
     /// What every file is compiled with: for Linux with glibc on x86-64, and with the headers of the package and no others.
@@ -100,47 +167,30 @@ impl Clang {
         out.extend(self.headers());
         out.push("-std=gnu11".to_string());
         out.extend(library.defines.iter().map(|define| format!("-D{define}")));
-        out.extend(
-            library.includes.iter().map(|include| format!("-I{}", self.source.join(include).display())),
-        );
+        out.extend(library.includes.iter().map(|include| format!("-I{}", from_beside(include))));
         out
     }
 
     /// The tree of a source file, as JSON.
-    pub fn tree(&self, library: &Library, file: &str) -> Result<Vec<u8>> {
+    pub fn tree(&self, library: &Library, file: &str) -> Result<Written> {
         let whole = format!("{}/{file}", library.folder);
         let text = self.out.join(format!("{}.i", whole.replace('/', "_"))).display().to_string();
         let mut args = self.of(library);
-        args.extend(["-E", "-o", &text, &self.source.join(&whole).display().to_string()].map(str::to_string));
+        args.extend(["-E", "-o", &text, &from_beside(&whole)].map(str::to_string));
         self.run(&args).with_context(|| format!("the preprocessor on {whole}"))?;
         let mut args = Clang::target();
         args.extend(
             ["-std=gnu11", "-x", "cpp-output", "-fsyntax-only", "-Xclang", "-ast-dump=json", &text]
                 .map(str::to_string),
         );
-        Ok(self.run(&args).with_context(|| format!("the tree of {whole}"))?.stdout)
-    }
-
-    /// The tree of a source file, from a directory that keeps them, where it goes when it is not there yet: clang writes one of 2 GB in a minute.
-    pub fn kept_tree_of(&self, file: &str, kept: Option<&Path>) -> Result<Vec<u8>> {
-        let Some(kept) = kept else { return self.tree_of(file) };
-        let at = kept.join(format!("{}.json", file.replace('/', "_")));
-        if at.exists() {
-            return Ok(std::fs::read(&at)?);
-        }
-        let tree = self.tree_of(file)?;
-        std::fs::write(&at, &tree)?;
-        Ok(tree)
+        self.start(&args).with_context(|| format!("the tree of {whole}"))
     }
 
     /// The tree of any source file of the release, as JSON.
-    pub fn tree_of(&self, file: &str) -> Result<Vec<u8>> {
+    pub fn tree_of(&self, file: &str) -> Result<Written> {
         let text = self.out.join(format!("{}.i", file.replace('/', "_"))).display().to_string();
         let mut args = self.of_file(file)?;
-        args.extend(
-            ["-DNDEBUG", "-E", "-o", &text, &self.source.join(file).display().to_string()]
-                .map(str::to_string),
-        );
+        args.extend(["-DNDEBUG", "-E", "-o", &text, &from_beside(file)].map(str::to_string));
         self.run(&args).with_context(|| format!("the preprocessor on {file}"))?;
         let mut args = Clang::target();
         let (standard, language) =
@@ -152,12 +202,11 @@ impl Clang {
         args.extend(
             ["-x", language, "-fsyntax-only", "-Xclang", "-ast-dump=json", &text].map(str::to_string),
         );
-        Ok(self.run(&args).with_context(|| format!("the tree of {file}"))?.stdout)
+        self.start(&args).with_context(|| format!("the tree of {file}"))
     }
 
-    /// How a source file of the release is compiled.
     /// The tree of a file of our own in C++, which includes nothing but the headers of the package.
-    pub fn tree_of_own(&self, file: &Path) -> Result<Vec<u8>> {
+    pub fn tree_of_own(&self, file: &Path) -> Result<Written> {
         let mut args = Clang::target();
         args.push("-nostdinc++".to_string());
         for own in ["libcxx/include", "libcxxabi/include"] {
@@ -181,11 +230,12 @@ impl Clang {
         );
         let place = file.canonicalize().with_context(|| format!("no {}", file.display()))?;
         args.push(place.display().to_string());
-        Ok(self.run(&args).with_context(|| format!("the tree of {}", file.display()))?.stdout)
+        self.start(&args).with_context(|| format!("the tree of {}", file.display()))
     }
 
+    /// How a source file of the release is compiled.
     fn of_file(&self, file: &str) -> Result<Vec<String>> {
-        let include = |place: &str| format!("-I{}", self.source.join(place).display());
+        let include = |place: &str| format!("-I{}", from_beside(place));
         let define = |define: &&str| format!("-D{define}");
         Ok(if let Some(library) = LIBRARIES.iter().find(|library| file.starts_with(library.folder)) {
             self.of(library)
@@ -247,7 +297,7 @@ impl Clang {
             ]
             .map(str::to_string),
         );
-        args.push(self.source.join(file).display().to_string());
+        args.push(from_beside(file));
         Ok(self.run(&args)?.stdout)
     }
 

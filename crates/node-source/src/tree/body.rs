@@ -229,13 +229,17 @@ impl<'l, 't> Body<'l, 't> {
         let is_known = |n: &str| {
             ["back", "answer"].contains(&n)
                 || [
-                    "outside", "result", "t", "σ", "alloc", "forward", "distance", "retype", "settle",
-                    "countOf", "drop", "exact", "least", "most",
+                    "outside", "through", "result", "t", "σ", "alloc", "forward", "distance", "retype",
+                    "settle", "countOf", "drop", "exact", "least", "most",
                 ]
                 .contains(&n)
         };
+        let scopes = &self.l.p.scopes;
         let is_taken = |n: &str, names: &BTreeSet<String>| {
-            names.contains(n) || is_known(n) || n.starts_with('t') && n[1..].parse::<u32>().is_ok()
+            names.contains(n)
+                || is_known(n)
+                || scopes.contains(n)
+                || n.starts_with('t') && n[1..].parse::<u32>().is_ok()
         };
         let mut name = like.clone();
         // The first one of a name gets a `'`, and the others a number: a macro can declare the same one five hundred times.
@@ -1490,7 +1494,7 @@ impl<'l, 't> Body<'l, 't> {
             } else if let Some(e) = init
                 && !v.is("constexpr")
             {
-                let guard = format!("(Ptr.to {} 0)", self.l.guard());
+                let guard = format!("(Ptr.to {} 0)", self.l.guard(id));
                 let begun = self.bind("Bool", format!("load Bool {guard}"));
                 let steps = self.apart(|b| {
                     b.whole(|b| b.begin(&ty, &at, e))?;
