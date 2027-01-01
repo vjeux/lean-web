@@ -1,0 +1,10 @@
+# not yet: firefox
+# The event of `click()` has the `Window` of its target's node document in `view`, “if any, and null otherwise” (HTML §8.1.8.3, step 7 of firing a synthetic pointer event), and an element that is in no document has a
+# node document all the same. Firefox gives null for it, and the `Window` once the element is in the document. Chromium 159.0.8154.112, Firefox 162.0.2 and WebKit 27.2, Jan 1 2027.
+
+const b = document.createElement('b'); let view; b.addEventListener('click', (e) => { view = e.view; }); b.click(); view === null
+
+standard, chromium, webkit:
+false
+firefox:
+true

@@ -1024,6 +1024,7 @@ skip: unsupported: HTMLElement.click
   expressions/events/5
   expressions/events/6
   expressions/events/7
+  profiles/view-of-a-click-in-no-document/ (4 runs)
 
 skip: unsupported: InParallel
   expressions/streams/81
