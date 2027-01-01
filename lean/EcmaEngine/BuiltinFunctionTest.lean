@@ -27,13 +27,13 @@ theorem of_parts (n : Nat) (fs : List (Name × Place × FunctionObject)) (h : �
     rw [Nat.mul_succ, List.take_add, List.all_append, h₁, h₂]
     rfl
 
-/-- spec 010 FR12 (§10.3.4): "Each built-in function defined in this specification is created by calling the CreateBuiltinFunction abstract operation": each of the 584 functions of the
-realm of ES2026 with Annex B, those that are getters and setters too, is the object that the operation creates, and those of ES2026 without the annex are among them. The functions that steps
+/-- spec 010 FR12 (§10.3.4): "Each built-in function defined in this specification is created by calling the CreateBuiltinFunction abstract operation": each of the 586 functions of the
+realm of ES2026 with Annex B, with the two places of the one that only SpiderMonkey has (`internal-error`), those that are getters and setters too, is the object that the operation creates, and those of ES2026 without the annex are among them. The functions that steps
 create all come from the operation itself (`UsesTest.uses_are_listed`). -/
-theorem functions_are_created : areCreated (functions Ecma.Gen.Es2026.AnnexB.program) = true ∧ (functions Ecma.Gen.Es2026.AnnexB.program).length = 584 ∧
+theorem functions_are_created : areCreated (functions Ecma.Gen.Es2026.AnnexB.program) = true ∧ (functions Ecma.Gen.Es2026.AnnexB.program).length = 586 ∧
     (functions Ecma.Gen.Es2026.program).all (fun (x, p, f) => (functions Ecma.Gen.Es2026.AnnexB.program).any fun (x', p', f') =>
       Nat.beq f.alg f'.alg && Nat.beq x x' && p == p' && f == f') = true := by
-  have hn : (functions Ecma.Gen.Es2026.AnnexB.program).length = 584 := by decide +kernel
+  have hn : (functions Ecma.Gen.Es2026.AnnexB.program).length = 586 := by decide +kernel
   refine ⟨?_, hn, by decide +kernel⟩
   have h := of_parts 15 (functions Ecma.Gen.Es2026.AnnexB.program) fun i hi => by
     match i, hi with

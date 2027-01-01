@@ -114,18 +114,19 @@ def v8 : Profile where
     languageTags := .byBoth ["in", "iw", "ji", "jw", "mo", "no", "sh", "tl"], keptZones := ["cst6cdt", "est5edt", "mst7mdt", "pst8pdt"], addsByLength := true }
 
 /-- SpiderMonkey, as Firefox runs it. It has no proper tail calls either. Where a call does not fit on the stack or a String is too long
-it throws an *InternalError*, which the standard does not have; only repeating and padding throw a *RangeError* for the String. -/
+it throws an *InternalError*, which the standard does not have (the correction `internal-error`); only repeating and padding throw a *RangeError* for the String. -/
 def spidermonkey : Profile where
   limits := {
     callDepth := 10000, tailCalls := false, stringLength := 1073741822, bigIntBits := 1048576
     arguments := 500000, dataBlockBytes := 17179869184
-    errors := [⟨n%"String length", [n%"%String.prototype.repeat%", n%"StringPad"], n%"RangeError"⟩,
-      ⟨n%"BigInt size", [], n%"RangeError"⟩, ⟨n%"arguments", [], n%"RangeError"⟩] }
+    errors := [⟨n%"String length", [n%"%String.prototype.repeat%", n%"StringPad"], n%"RangeError"⟩, ⟨n%"String length", [], n%"InternalError"⟩,
+      ⟨n%"BigInt size", [], n%"RangeError"⟩, ⟨n%"call depth", [], n%"InternalError"⟩, ⟨n%"arguments", [], n%"RangeError"⟩] }
   operatorRoom := .spidermonkey
   annexB := true
-  corrections := [n%"caller-of-a-function", n%"caller-on-the-prototype", n%"capture-stack-trace-takes-two", n%"legacy-features-of-every-match",
-    n%"legacy-features-of-every-object", n%"legacy-properties-in-spidermonkey", n%"limit-of-an-iterator", n%"loaded-modules-of-a-realm", n%"no-deferred-imports", n%"private-elements-of-a-fixed-object",
-    n%"promise-try-without-a-wrap", n%"replace-one-by-one", n%"stack-in-spidermonkey", n%"temporal-days-in-spidermonkey", n%"temporal-days-out-of-order"]
+  corrections := [n%"caller-of-a-function", n%"caller-on-the-prototype", n%"capture-stack-trace-takes-two", n%"internal-error", n%"legacy-features-of-every-match",
+    n%"legacy-features-of-every-object", n%"legacy-properties-in-spidermonkey", n%"limit-of-an-iterator", n%"loaded-modules-of-a-realm", n%"no-deferred-imports",
+    n%"private-elements-of-a-fixed-object", n%"promise-try-without-a-wrap", n%"replace-one-by-one", n%"stack-in-spidermonkey", n%"temporal-days-in-spidermonkey",
+    n%"temporal-days-out-of-order"]
   callers := .spidermonkey
   nativeTexts := .spidermonkey
   mathFunctions := .unknown

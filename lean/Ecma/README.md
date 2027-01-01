@@ -83,7 +83,7 @@ open Ecma
 #eval (Gen.Es2026.program.algs.find? n%"ToBoolean").isSome
 -- true
 #eval Gen.Es2026.program.algs.toList.length
--- 1201
+-- 1202
 ```
 
 These are the algorithms that are called by name. The rules for each piece of syntax, such as Evaluation, are in `program.sdos`. `#print Ecma.Gen.Es2026.ToBoolean` shows the steps as data, in which a name is a number: `Name.toString 7021788523068223092` is `"argument"`.

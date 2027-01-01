@@ -1,4 +1,3 @@
-// not yet: spidermonkey
 // Engines report many of their limits as an error that a program can catch (spec 011 FR8): a String that would be too long, and a BigInt.
 // It comes from the operation that would make it, so what was converted before has happened, and generators and promises go on.
 const far = 1n << 70n, long = 2 ** 53 - 1, seen = [];

@@ -192,7 +192,7 @@ mod tests {
     use super::*;
 
     /// The functions that no row calls, by how their paths begin or end, each with the reason.
-    const WITHOUT: [(&str, &str); 9] = [
+    const WITHOUT: [(&str, &str); 10] = [
         ("Temporal.Now", "another time each time"),
         ("toLocale", "`locales.js` has the texts of a locale"),
         ("Math.random", "another number each time"),
@@ -201,6 +201,7 @@ mod tests {
         ("ForInIterator", "no program gets one: `for` with `in` calls it"),
         ("Function.prototype.", "`caller` and `arguments` of a function are in `tests/profiles/`"),
         ("RegExp.multiline", "only SpiderMonkey has it, as `$*`"),
+        ("InternalError", "only SpiderMonkey has it: `tests/profiles/internal-error.js`"),
         ("AbstractModuleSource", "the host has it, and no engine gives it"),
     ];
     /// Others that are no property, or that are the same function under another name.

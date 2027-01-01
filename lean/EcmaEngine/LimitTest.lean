@@ -168,8 +168,8 @@ theorem half_done_changes_stop : called n%"Pushes" = .stops (.limit n%"String le
     called n%"AbovePushes" = .stops (.limit n%"String length") ∧ called n%"Alone" = .stops (.limit n%"String length") := by
   decide +kernel
 
-/-- spec 011 FR8, spec 012 FR8: SpiderMonkey throws a *RangeError* only from where it repeats and pads Strings, and for BigInts. Elsewhere it is
-an error that the standard does not have, and the run stops. -/
+/-- spec 011 FR8, spec 012 FR8: SpiderMonkey throws a *RangeError* only from where it repeats and pads Strings, and for BigInts. Elsewhere it is an *InternalError*, which the standard does not have.
+This realm has none, so there the run stops. -/
 theorem errors_depend_on_the_algorithm : isThrow (called n%"StringPad" .spidermonkey) = true ∧
     isThrow (called n%"BigInt" .spidermonkey) = true ∧ called n%"Direct" .spidermonkey = .stops (.limit n%"String length") := by
   decide +kernel

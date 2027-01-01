@@ -603,3 +603,17 @@ correction name-of-a-bound-function
   becomes
     let internalSlotsList = #listConcat(« [[Prototype]], [[Extensible]] », #slotsOf(~bound function exotic object~))
     if #has(~name-of-a-bound-function~) then #append([[InitialName]], internalSlotsList)
+
+# SpiderMonkey has one more kind of error, InternalError, and throws it where calls are nested too deep and where a String would be too long. It is made as the native errors are.
+correction internal-error
+  in sec-native-error-types-used-in-this-standard-evalerror
+  adds
+    object %InternalError%
+      where nativeError(%InternalError%)
+
+correction internal-error
+  in sec-constructor-properties-of-the-global-object-error
+  adds
+    property InternalError
+      where see(~sec-native-error-types-used-in-this-standard-evalerror~)
+      where #has(~internal-error~)

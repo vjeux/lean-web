@@ -71,6 +71,7 @@ def tailMain : Alg := alg n%"TailMain" [] [
   .let_ 1 n%"realm" (.prim .newRecord [.lit (.enum n%"Realm Record")]),
   .set 2 (.field (var n%"realm") n%"Intrinsics") (.prim .newRecord [.lit (.enum n%"Record")]),
   .set 3 (.field (.field (var n%"realm") n%"Intrinsics") n%"RangeError.prototype") (.lit .null),
+  .set 3 (.field (.field (var n%"realm") n%"Intrinsics") n%"InternalError.prototype") (.lit .null),
   .let_ 4 n%"context" (.prim .newContext []),
   .set 5 (.prim .component [var n%"context", .lit (.enum n%"Realm")]) (var n%"realm"),
   .act 6 .pushContext [var n%"context"],
@@ -85,6 +86,7 @@ def recurseMain : Alg := alg n%"RecurseMain" [] [
   .let_ 1 n%"realm" (.prim .newRecord [.lit (.enum n%"Realm Record")]),
   .set 2 (.field (var n%"realm") n%"Intrinsics") (.prim .newRecord [.lit (.enum n%"Record")]),
   .set 3 (.field (.field (var n%"realm") n%"Intrinsics") n%"RangeError.prototype") (.lit .null),
+  .set 3 (.field (.field (var n%"realm") n%"Intrinsics") n%"InternalError.prototype") (.lit .null),
   .let_ 4 n%"context" (.prim .newContext []),
   .set 5 (.prim .component [var n%"context", .lit (.enum n%"Realm")]) (var n%"realm"),
   .act 6 .pushContext [var n%"context"],
@@ -243,11 +245,11 @@ theorem configurations_are_compared :
 def shallow (n : Nat) (p : Profile := .v8) : Profile :=
   { p with limits := { p.limits with callDepth := n } }
 
-/-- spec 011 FR8, spec 012 FR8: the call that does not fit in the execution context stack throws a *RangeError*, and how
-many fit is up to the profile. SpiderMonkey throws an object that the standard does not have, so there the run stops. -/
-theorem limits_are_profile_parameters : outcome 1000 n%"RecurseMain" [] (p := shallow 3) = .throws 22 ∧
-    outcome 1000 n%"RecurseMain" [] (p := shallow 5) = .throws 34 ∧
-    outcome 1000 n%"RecurseMain" [] (p := shallow 3 .spidermonkey) = .stops (.limit n%"call depth") := by
+/-- spec 011 FR8, spec 012 FR8: the call that does not fit in the execution context stack throws an error that the program can catch, and how many fit is up to the profile. In SpiderMonkey it is an
+*InternalError*, which the standard does not have. -/
+theorem limits_are_profile_parameters : outcome 1000 n%"RecurseMain" [] (p := shallow 3) = .throws 23 ∧
+    outcome 1000 n%"RecurseMain" [] (p := shallow 5) = .throws 35 ∧
+    outcome 1000 n%"RecurseMain" [] (p := shallow 3 .spidermonkey) = .throws 23 := by
   decide +kernel
 
 /-- A profile in which a call can have `n` arguments. -/
@@ -266,10 +268,10 @@ theorem arguments_are_a_profile_parameter :
 the profile has proper tail calls, as in JavaScriptCore and in test262, and calls that are not in tail position do not fit
 after them either; in V8 and SpiderMonkey, which have none, the third one does not fit. -/
 theorem tail_calls_are_a_profile_parameter :
-    outcome 1000 n%"TailMain" [] (p := shallow 3 .test262) = .throws 831 ∧
-    outcome 1000 n%"TailMain" [] (p := shallow 3 .javascriptcore) = .throws 831 ∧
-    outcome 1000 n%"TailMain" [] (p := shallow 3 .v8) = .throws 27 ∧
-    outcome 1000 n%"TailMain" [] (p := shallow 3 .spidermonkey) = .stops (.limit n%"call depth") := by
+    outcome 1000 n%"TailMain" [] (p := shallow 3 .test262) = .throws 832 ∧
+    outcome 1000 n%"TailMain" [] (p := shallow 3 .javascriptcore) = .throws 832 ∧
+    outcome 1000 n%"TailMain" [] (p := shallow 3 .v8) = .throws 28 ∧
+    outcome 1000 n%"TailMain" [] (p := shallow 3 .spidermonkey) = .throws 28 := by
   decide +kernel
 
 /-- spec 011 FR4: steps that refer to the *this* value and are not within a built-in function are the behaviour

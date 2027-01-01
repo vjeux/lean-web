@@ -129,7 +129,7 @@ def onlyWithNew : List Name := [n%"%Proxy%", n%"%Map%", n%"%Set%", n%"%WeakMap%"
 
 /-- Those that do the same. -/
 def withOrWithoutNew : List Name := [n%"%Array%", n%"%Function%", n%"%GeneratorFunction%", n%"%AsyncGeneratorFunction%", n%"%AsyncFunction%", n%"%Error%",
-  n%"%EvalError%", n%"%RangeError%", n%"%ReferenceError%", n%"%SyntaxError%", n%"%TypeError%", n%"%URIError%", n%"%AggregateError%"]
+  n%"%EvalError%", n%"%RangeError%", n%"%ReferenceError%", n%"%SyntaxError%", n%"%TypeError%", n%"%URIError%", n%"%AggregateError%", n%"%InternalError%"]
 
 /-- The constructors of a program. -/
 def constructors (P : Notation.Program) : List Name :=
@@ -139,15 +139,15 @@ def constructors (P : Notation.Program) : List Name :=
 
 /-- spec 010 FR12 (§23.2.5, §24, §25, §26, §27.2.3, §28.2.1): "is not intended to be called as a function and will throw an exception when called in that
 manner": so do 23 constructors, by their first step. "creates and initializes a new Error object when called as a function rather than as a
-constructor. Thus the function call `Error(…)` is equivalent to the object creation expression `new Error(…)` with the same arguments": 13 do the
-same with `new` and without it. Symbol and BigInt throw with it (§20.4.1, §21.2.1). The other eight constructors do something else in each case. -/
+constructor. Thus the function call `Error(…)` is equivalent to the object creation expression `new Error(…)` with the same arguments": 14 do the
+same with `new` and without it, with the `InternalError` that only SpiderMonkey has. Symbol and BigInt throw with it (§20.4.1, §21.2.1). The other eight constructors do something else in each case. -/
 theorem constructors_without_new : programs.all (fun P => (constructors P).all fun f => match P.algs.find? f with
     | some a => throwsWithoutNew a == onlyWithNew.contains f && sameWithoutNew a == withOrWithoutNew.contains f &&
       throwsWithNew a == [n%"%Symbol%", n%"%BigInt%"].contains f
     | none => false) = true ∧
-    programs.all (fun P => (constructors P).length == 46 && (onlyWithNew ++ withOrWithoutNew).all (constructors P).contains) = true ∧
+    programs.all (fun P => (constructors P).length == 47 && (onlyWithNew ++ withOrWithoutNew).all (constructors P).contains) = true ∧
     [n%"%Object%", n%"%Boolean%", n%"%Number%", n%"%Date%", n%"%String%", n%"%RegExp%", n%"%TypedArray%", n%"%Iterator%"].length +
-      onlyWithNew.length + withOrWithoutNew.length + 2 = 46 := by decide +kernel
+      onlyWithNew.length + withOrWithoutNew.length + 2 = 47 := by decide +kernel
 
 /-! ## Methods for one kind of values -/
 

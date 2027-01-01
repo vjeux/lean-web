@@ -15,6 +15,7 @@ def corrections : List Name :=
     n%"data-view-out-of-bounds",
     n%"empty-match-inside-a-pair",
     n%"filter-keeps-zero",
+    n%"internal-error",
     n%"limit-of-an-iterator",
     n%"loaded-modules-of-a-realm",
     n%"name-of-a-bound-function",

@@ -60,8 +60,8 @@ set_option maxRecDepth 100000
 def algs : NameMap Alg :=
   .node n%"%Array.prototype.with%" «%Array.prototype.with%»
     (.node n%"%get RegExp.$*%" «%get RegExp.$*%»
-      (.node n%"ToBigUint64" «ToBigUint64»
-        (.node n%"%Array.of%" «%Array.of%»
+      (.node n%"ToPrimitive" «ToPrimitive»
+        (.node n%"%DataView%" «%DataView%»
           (.node n%"GetValue" «GetValue»
             (.node n%"%Proxy%" «%Proxy%»
               (.node n%"Yield" «Yield»
@@ -109,258 +109,260 @@ def algs : NameMap Alg :=
                   (.node n%"%WeakMap%" «%WeakMap%»
                     (.node n%"%Promise%" «%Promise%» (.node n%"%Boolean%" «%Boolean%» .leaf .leaf)
                       .leaf) (.node n%"%WeakRef%" «%WeakRef%» .leaf .leaf))))
-              (.node n%"MergeDown" «MergeDown»
-                (.node n%"GetMethod" «GetMethod»
+              (.node n%"MergeRuns" «MergeRuns»
+                (.node n%"HasGetter" «HasGetter»
                   (.node n%"BinaryXor" «BinaryXor»
                     (.node n%"BinaryAnd" «BinaryAnd» (.node n%"AddWaiter" «AddWaiter» .leaf .leaf)
-                      .leaf) (.node n%"Construct" «Construct» .leaf .leaf))
-                  (.node n%"IsPromise" «IsPromise»
-                    (.node n%"HasMethod" «HasMethod» (.node n%"HasGetter" «HasGetter» .leaf .leaf)
-                      .leaf) (.node n%"LocalTime" «LocalTime» .leaf .leaf)))
-                (.node n%"SameValue" «SameValue»
-                  (.node n%"ParseText" «ParseText»
-                    (.node n%"ParseJSON" «ParseJSON» (.node n%"MergeRuns" «MergeRuns» .leaf .leaf)
-                      .leaf) (.node n%"PatternOf" «PatternOf» .leaf .leaf))
-                  (.node n%"ToBoolean" «ToBoolean»
-                    (.node n%"StringPad" «StringPad» (.node n%"SortItems" «SortItems» .leaf .leaf)
-                      .leaf) (.node n%"ToNumeric" «ToNumeric» .leaf .leaf))))))
-          (.node n%"%Math.asin%" «%Math.asin%»
-            (.node n%"DateString" «DateString»
-              (.node n%"%Math.min%" «%Math.min%»
-                (.node n%"%Math.abs%" «%Math.abs%»
-                  (.node n%"%Date.now%" «%Date.now%»
-                    (.node n%"%Date.UTC%" «%Date.UTC%»
-                      (.node n%"%DataView%" «%DataView%» .leaf .leaf) .leaf)
-                    (.node n%"%Iterator%" «%Iterator%»
-                      (.node n%"%Function%" «%Function%» .leaf .leaf) .leaf))
-                  (.node n%"%Math.log%" «%Math.log%»
-                    (.node n%"%Math.exp%" «%Math.exp%»
-                      (.node n%"%Math.cos%" «%Math.cos%» .leaf .leaf) .leaf)
-                    (.node n%"%Math.max%" «%Math.max%» .leaf .leaf)))
-                (.node n%"%isFinite%" «%isFinite%»
-                  (.node n%"%Math.tan%" «%Math.tan%»
-                    (.node n%"%Math.sin%" «%Math.sin%»
-                      (.node n%"%Math.pow%" «%Math.pow%» .leaf .leaf) .leaf)
-                    (.node n%"%URIError%" «%URIError%» .leaf .leaf))
-                  (.node n%"Completion" «Completion»
-                    (.node n%"%unescape%" «%unescape%»
-                      (.node n%"%parseInt%" «%parseInt%» .leaf .leaf) .leaf)
-                    (.node n%"CreateHTML" «CreateHTML» .leaf .leaf))))
-              (.node n%"RegExpExec" «RegExpExec»
-                (.node n%"IsLessThan" «IsLessThan»
-                  (.node n%"InLeapYear" «InLeapYear»
-                    (.node n%"FromBase64" «FromBase64»
-                      (.node n%"DaysInYear" «DaysInYear» .leaf .leaf) .leaf)
-                    (.node n%"IsCallable" «IsCallable»
-                      (.node n%"InsertEach" «InsertEach» .leaf .leaf) .leaf))
-                  (.node n%"PrivateGet" «PrivateGet»
-                    (.node n%"MakeMethod" «MakeMethod»
-                      (.node n%"IsWordChar" «IsWordChar» .leaf .leaf) .leaf)
-                    (.node n%"PrivateSet" «PrivateSet» .leaf .leaf)))
-                (.node n%"TrimString" «TrimString»
-                  (.node n%"TimeString" «TimeString»
-                    (.node n%"SortHalves" «SortHalves»
-                      (.node n%"SetDataHas" «SetDataHas» .leaf .leaf) .leaf)
-                    (.node n%"ToBigInt64" «ToBigInt64» .leaf .leaf))
-                  (.node n%"%Int8Array%" «%Int8Array%»
-                    (.node n%"%EvalError%" «%EvalError%»
-                      (.node n%"msFromTime" «msFromTime» .leaf .leaf) .leaf)
-                    (.node n%"%Math.acos%" «%Math.acos%» .leaf .leaf)))))
-            (.node n%"DefineField" «DefineField»
-              (.node n%"%Object.is%" «%Object.is%»
-                (.node n%"%Math.log2%" «%Math.log2%»
-                  (.node n%"%Math.ceil%" «%Math.ceil%»
-                    (.node n%"%Math.cbrt%" «%Math.cbrt%»
-                      (.node n%"%Math.atan%" «%Math.atan%» .leaf .leaf) .leaf)
-                    (.node n%"%Math.imul%" «%Math.imul%»
-                      (.node n%"%Math.cosh%" «%Math.cosh%» .leaf .leaf) .leaf))
-                  (.node n%"%Math.sqrt%" «%Math.sqrt%»
-                    (.node n%"%Math.sinh%" «%Math.sinh%»
-                      (.node n%"%Math.sign%" «%Math.sign%» .leaf .leaf) .leaf)
-                    (.node n%"%Math.tanh%" «%Math.tanh%» .leaf .leaf)))
-                (.node n%"BigInt::add" «BigInt::add»
-                  (.node n%"%encodeURI%" «%encodeURI%»
-                    (.node n%"%decodeURI%" «%decodeURI%»
-                      (.node n%"%TypeError%" «%TypeError%» .leaf .leaf) .leaf)
-                    (.node n%"ArrayCreate" «ArrayCreate» .leaf .leaf))
-                  (.node n%"ComesBefore" «ComesBefore»
-                    (.node n%"CodePointAt" «CodePointAt»
-                      (.node n%"CallerAbove" «CallerAbove» .leaf .leaf) .leaf)
-                    (.node n%"DayFromYear" «DayFromYear» .leaf .leaf))))
-              (.node n%"OrdinaryGet" «OrdinaryGet»
-                (.node n%"HasProperty" «HasProperty»
-                  (.node n%"GroupNameOf" «GroupNameOf»
-                    (.node n%"GetIterator" «GetIterator»
-                      (.node n%"EvaluateNew" «EvaluateNew» .leaf .leaf) .leaf)
-                    (.node n%"HasItsFlags" «HasItsFlags» .leaf .leaf))
-                  (.node n%"MinFromTime" «MinFromTime»
-                    (.node n%"IteratorZip" «IteratorZip»
-                      (.node n%"InThousands" «InThousands» .leaf .leaf) .leaf)
-                    (.node n%"Number::add" «Number::add» .leaf .leaf)))
-                (.node n%"ProxyCreate" «ProxyCreate»
-                  (.node n%"ParseScript" «ParseScript»
-                    (.node n%"ParseModule" «ParseModule»
-                      (.node n%"OrdinarySet" «OrdinarySet» .leaf .leaf) .leaf)
-                    (.node n%"PerformEval" «PerformEval» .leaf .leaf))
-                  (.node n%"SecFromTime" «SecFromTime»
-                    (.node n%"RunDebugger" «RunDebugger»
-                      (.node n%"RegExpAlloc" «RegExpAlloc» .leaf .leaf) .leaf)
-                    (.node n%"SetDataSize" «SetDataSize» .leaf .leaf)))))))
-        (.node n%"DayWithinYear" «DayWithinYear»
-          (.node n%"KeyForSymbol" «KeyForSymbol»
-            (.node n%"%RangeError%" «%RangeError%»
-              (.node n%"%Math.atan2%" «%Math.atan2%»
-                (.node n%"%Int16Array%" «%Int16Array%»
-                  (.node n%"%Array.from%" «%Array.from%»
-                    (.node n%"UpdateEmpty" «UpdateEmpty»
-                      (.node n%"ToPrimitive" «ToPrimitive» .leaf .leaf) .leaf)
-                    (.node n%"%Date.parse%" «%Date.parse%»
-                      (.node n%"%Atomics.or%" «%Atomics.or%» .leaf .leaf) .leaf))
-                  (.node n%"%Math.acosh%" «%Math.acosh%»
-                    (.node n%"%JSON.parse%" «%JSON.parse%»
-                      (.node n%"%Int32Array%" «%Int32Array%» .leaf .leaf) .leaf)
-                    (.node n%"%Math.asinh%" «%Math.asinh%» .leaf .leaf)))
-                (.node n%"%Math.hypot%" «%Math.hypot%»
-                  (.node n%"%Math.expm1%" «%Math.expm1%»
-                    (.node n%"%Math.clz32%" «%Math.clz32%»
-                      (.node n%"%Math.atanh%" «%Math.atanh%» .leaf .leaf) .leaf)
-                    (.node n%"%Math.floor%" «%Math.floor%» .leaf .leaf))
-                  (.node n%"%Math.round%" «%Math.round%»
-                    (.node n%"%Math.log1p%" «%Math.log1p%»
-                      (.node n%"%Math.log10%" «%Math.log10%» .leaf .leaf) .leaf)
-                    (.node n%"%Math.trunc%" «%Math.trunc%» .leaf .leaf))))
-              (.node n%"EvaluateCall" «EvaluateCall»
-                (.node n%"Canonicalize" «Canonicalize»
-                  (.node n%"%TypedArray%" «%TypedArray%»
-                    (.node n%"%Symbol.for%" «%Symbol.for%»
-                      (.node n%"%String.raw%" «%String.raw%» .leaf .leaf) .leaf)
-                    (.node n%"%parseFloat%" «%parseFloat%»
-                      (.node n%"%Uint8Array%" «%Uint8Array%» .leaf .leaf) .leaf))
-                  (.node n%"DateInLocale" «DateInLocale»
-                    (.node n%"DateFromTime" «DateFromTime»
-                      (.node n%"ContextBelow" «ContextBelow» .leaf .leaf) .leaf)
-                    (.node n%"EmptyMatcher" «EmptyMatcher» .leaf .leaf)))
-                (.node n%"GetViewValue" «GetViewValue»
-                  (.node n%"GetSuperBase" «GetSuperBase»
-                    (.node n%"GetSetRecord" «GetSetRecord»
-                      (.node n%"GetNewTarget" «GetNewTarget» .leaf .leaf) .leaf)
-                    (.node n%"GetThisValue" «GetThisValue» .leaf .leaf))
-                  (.node n%"IteratorNext" «IteratorNext»
-                    (.node n%"IsExtensible" «IsExtensible»
-                      (.node n%"HourFromTime" «HourFromTime» .leaf .leaf) .leaf)
-                    (.node n%"IteratorStep" «IteratorStep» .leaf .leaf)))))
-            (.node n%"%Map.groupBy%" «%Map.groupBy%»
-              (.node n%"TimeFromYear" «TimeFromYear»
-                (.node n%"SetDataIndex" «SetDataIndex»
-                  (.node n%"ParsePattern" «ParsePattern»
-                    (.node n%"NotifyWaiter" «NotifyWaiter»
-                      (.node n%"MakeFullYear" «MakeFullYear» .leaf .leaf) .leaf)
-                    (.node n%"RemoveWaiter" «RemoveWaiter»
-                      (.node n%"RegExpCreate" «RegExpCreate» .leaf .leaf) .leaf))
-                  (.node n%"StackTraceOf" «StackTraceOf»
-                    (.node n%"StackTraceIn" «StackTraceIn»
-                      (.node n%"SetViewValue" «SetViewValue» .leaf .leaf) .leaf)
-                    (.node n%"StringCreate" «StringCreate» .leaf .leaf)))
-                (.node n%"%ArrayBuffer%" «%ArrayBuffer%»
-                  (.node n%"WeakRefDeref" «WeakRefDeref»
-                    (.node n%"ToUint8Clamp" «ToUint8Clamp»
-                      (.node n%"ToDateString" «ToDateString» .leaf .leaf) .leaf)
-                    (.node n%"YearFromTime" «YearFromTime» .leaf .leaf))
-                  (.node n%"%Atomics.sub%" «%Atomics.sub%»
-                    (.node n%"%Atomics.and%" «%Atomics.and%»
-                      (.node n%"%Atomics.add%" «%Atomics.add%» .leaf .leaf) .leaf)
-                    (.node n%"%Atomics.xor%" «%Atomics.xor%» .leaf .leaf))))
-              (.node n%"%Reflect.set%" «%Reflect.set%»
-                (.node n%"%Promise.all%" «%Promise.all%»
-                  (.node n%"%Object.keys%" «%Object.keys%»
-                    (.node n%"%Math.random%" «%Math.random%»
-                      (.node n%"%Math.fround%" «%Math.fround%» .leaf .leaf) .leaf)
-                    (.node n%"%Object.seal%" «%Object.seal%» .leaf .leaf))
-                  (.node n%"%Reflect.get%" «%Reflect.get%»
-                    (.node n%"%Promise.try%" «%Promise.try%»
-                      (.node n%"%Promise.any%" «%Promise.any%» .leaf .leaf) .leaf)
-                    (.node n%"%Reflect.has%" «%Reflect.has%» .leaf .leaf)))
-                (.node n%"AllCharacters" «AllCharacters»
-                  (.node n%"%Uint32Array%" «%Uint32Array%»
-                    (.node n%"%Uint16Array%" «%Uint16Array%»
-                      (.node n%"%SyntaxError%" «%SyntaxError%» .leaf .leaf) .leaf)
-                    (.node n%"AddStackTrace" «AddStackTrace» .leaf .leaf))
-                  (.node n%"ByteListEqual" «ByteListEqual»
-                    (.node n%"BindThisValue" «BindThisValue»
-                      (.node n%"BigInt::equal" «BigInt::equal» .leaf .leaf) .leaf)
-                    (.node n%"CountOfOthers" «CountOfOthers» .leaf .leaf))))))
-          (.node n%"GeneratorStart" «GeneratorStart»
-            (.node n%"RoundMVResult" «RoundMVResult»
-              (.node n%"MakeArgGetter" «MakeArgGetter»
-                (.node n%"IsLikeAMethod" «IsLikeAMethod»
-                  (.node n%"HasItsSymbols" «HasItsSymbols»
-                    (.node n%"HasGroupNames" «HasGroupNames»
-                      (.node n%"GetWaiterList" «GetWaiterList» .leaf .leaf) .leaf)
-                    (.node n%"IsConstructor" «IsConstructor»
-                      (.node n%"HasStackTrace" «HasStackTrace» .leaf .leaf) .leaf))
-                  (.node n%"IteratorValue" «IteratorValue»
-                    (.node n%"IteratorClose" «IteratorClose»
-                      (.node n%"IsPlainRegExp" «IsPlainRegExp» .leaf .leaf) .leaf)
-                    (.node n%"LoopContinues" «LoopContinues» .leaf .leaf)))
-                (.node n%"ParseHexOctet" «ParseHexOctet»
-                  (.node n%"MonthFromTime" «MonthFromTime»
-                    (.node n%"MatchSequence" «MatchSequence»
-                      (.node n%"MakeArgSetter" «MakeArgSetter» .leaf .leaf) .leaf)
-                    (.node n%"Number::equal" «Number::equal» .leaf .leaf))
-                  (.node n%"RemoveWaiters" «RemoveWaiters»
-                    (.node n%"RejectPromise" «RejectPromise»
-                      (.node n%"RegExpHasFlag" «RegExpHasFlag» .leaf .leaf) .leaf)
-                    (.node n%"RepeatMatcher" «RepeatMatcher» .leaf .leaf))))
-              (.node n%"%Iterator.zip%" «%Iterator.zip%»
-                (.node n%"%Atomics.load%" «%Atomics.load%»
-                  (.node n%"TimeWithinDay" «TimeWithinDay»
-                    (.node n%"StringIndexOf" «StringIndexOf»
-                      (.node n%"SameValueZero" «SameValueZero» .leaf .leaf) .leaf)
-                    (.node n%"UnicodeEscape" «UnicodeEscape»
-                      (.node n%"ToPropertyKey" «ToPropertyKey» .leaf .leaf) .leaf))
-                  (.node n%"%Float32Array%" «%Float32Array%»
-                    (.node n%"%Float16Array%" «%Float16Array%»
-                      (.node n%"%Atomics.wait%" «%Atomics.wait%» .leaf .leaf) .leaf)
-                    (.node n%"%Float64Array%" «%Float64Array%» .leaf .leaf)))
-                (.node n%"ArraySetLength" «ArraySetLength»
-                  (.node n%"%Promise.race%" «%Promise.race%»
-                    (.node n%"%Number.isNaN%" «%Number.isNaN%»
-                      (.node n%"%JSON.rawJSON%" «%JSON.rawJSON%» .leaf .leaf) .leaf)
-                    (.node n%"AgentSignifier" «AgentSignifier» .leaf .leaf))
-                  (.node n%"CharacterRange" «CharacterRange»
-                    (.node n%"BigIntInLocale" «BigIntInLocale»
-                      (.node n%"BigInt::divide" «BigInt::divide» .leaf .leaf) .leaf)
-                    (.node n%"FulfillPromise" «FulfillPromise» .leaf .leaf)))))
-            (.node n%"%Array.isArray%" «%Array.isArray%»
-              (.node n%"OrdinaryDelete" «OrdinaryDelete»
-                (.node n%"IsSmallInteger" «IsSmallInteger»
-                  (.node n%"GetStringIndex" «GetStringIndex»
-                    (.node n%"GetMatchString" «GetMatchString»
-                      (.node n%"GeneratorYield" «GeneratorYield» .leaf .leaf) .leaf)
-                    (.node n%"IsLooselyEqual" «IsLooselyEqual»
-                      (.node n%"HasOwnProperty" «HasOwnProperty» .leaf .leaf) .leaf))
-                  (.node n%"NumberInLocale" «NumberInLocale»
-                    (.node n%"Number::divide" «Number::divide»
-                      (.node n%"IteratorToList" «IteratorToList» .leaf .leaf) .leaf)
-                    (.node n%"NumberToBigInt" «NumberToBigInt» .leaf .leaf)))
-                (.node n%"StringToBigInt" «StringToBigInt»
-                  (.node n%"SignalSpinWait" «SignalSpinWait»
-                    (.node n%"ResolveBinding" «ResolveBinding»
-                      (.node n%"PromiseResolve" «PromiseResolve» .leaf .leaf) .leaf)
-                    (.node n%"StackTraceName" «StackTraceName» .leaf .leaf))
-                  (.node n%"TimeZoneString" «TimeZoneString»
-                    (.node n%"TemplateString" «TemplateString»
-                      (.node n%"StringToNumber" «StringToNumber» .leaf .leaf) .leaf)
-                    (.node n%"WordCharacters" «WordCharacters» .leaf .leaf))))
+                      .leaf)
+                    (.node n%"GetMethod" «GetMethod» (.node n%"Construct" «Construct» .leaf .leaf)
+                      .leaf))
+                  (.node n%"LocalTime" «LocalTime»
+                    (.node n%"IsPromise" «IsPromise» (.node n%"HasMethod" «HasMethod» .leaf .leaf)
+                      .leaf) (.node n%"MergeDown" «MergeDown» .leaf .leaf)))
+                (.node n%"SortItems" «SortItems»
+                  (.node n%"PatternOf" «PatternOf»
+                    (.node n%"ParseText" «ParseText» (.node n%"ParseJSON" «ParseJSON» .leaf .leaf)
+                      .leaf) (.node n%"SameValue" «SameValue» .leaf .leaf))
+                  (.node n%"ToNumeric" «ToNumeric»
+                    (.node n%"ToBoolean" «ToBoolean» (.node n%"StringPad" «StringPad» .leaf .leaf)
+                      .leaf) (.node n%"%Array.of%" «%Array.of%» .leaf .leaf))))))
+          (.node n%"%Math.atan%" «%Math.atan%»
+            (.node n%"DaysInYear" «DaysInYear»
+              (.node n%"%Math.pow%" «%Math.pow%»
+                (.node n%"%Math.cos%" «%Math.cos%»
+                  (.node n%"%Function%" «%Function%»
+                    (.node n%"%Date.now%" «%Date.now%»
+                      (.node n%"%Date.UTC%" «%Date.UTC%» .leaf .leaf) .leaf)
+                    (.node n%"%Math.abs%" «%Math.abs%»
+                      (.node n%"%Iterator%" «%Iterator%» .leaf .leaf) .leaf))
+                  (.node n%"%Math.max%" «%Math.max%»
+                    (.node n%"%Math.log%" «%Math.log%»
+                      (.node n%"%Math.exp%" «%Math.exp%» .leaf .leaf) .leaf)
+                    (.node n%"%Math.min%" «%Math.min%» .leaf .leaf)))
+                (.node n%"%parseInt%" «%parseInt%»
+                  (.node n%"%URIError%" «%URIError%»
+                    (.node n%"%Math.tan%" «%Math.tan%»
+                      (.node n%"%Math.sin%" «%Math.sin%» .leaf .leaf) .leaf)
+                    (.node n%"%isFinite%" «%isFinite%» .leaf .leaf))
+                  (.node n%"CreateHTML" «CreateHTML»
+                    (.node n%"Completion" «Completion»
+                      (.node n%"%unescape%" «%unescape%» .leaf .leaf) .leaf)
+                    (.node n%"DateString" «DateString» .leaf .leaf))))
+              (.node n%"SetDataHas" «SetDataHas»
+                (.node n%"IsWordChar" «IsWordChar»
+                  (.node n%"InsertEach" «InsertEach»
+                    (.node n%"InLeapYear" «InLeapYear»
+                      (.node n%"FromBase64" «FromBase64» .leaf .leaf) .leaf)
+                    (.node n%"IsLessThan" «IsLessThan»
+                      (.node n%"IsCallable" «IsCallable» .leaf .leaf) .leaf))
+                  (.node n%"PrivateSet" «PrivateSet»
+                    (.node n%"PrivateGet" «PrivateGet»
+                      (.node n%"MakeMethod" «MakeMethod» .leaf .leaf) .leaf)
+                    (.node n%"RegExpExec" «RegExpExec» .leaf .leaf)))
+                (.node n%"msFromTime" «msFromTime»
+                  (.node n%"ToBigInt64" «ToBigInt64»
+                    (.node n%"TimeString" «TimeString»
+                      (.node n%"SortHalves" «SortHalves» .leaf .leaf) .leaf)
+                    (.node n%"TrimString" «TrimString» .leaf .leaf))
+                  (.node n%"%Math.acos%" «%Math.acos%»
+                    (.node n%"%Int8Array%" «%Int8Array%»
+                      (.node n%"%EvalError%" «%EvalError%» .leaf .leaf) .leaf)
+                    (.node n%"%Math.asin%" «%Math.asin%» .leaf .leaf)))))
+            (.node n%"EvaluateNew" «EvaluateNew»
+              (.node n%"%TypeError%" «%TypeError%»
+                (.node n%"%Math.sign%" «%Math.sign%»
+                  (.node n%"%Math.cosh%" «%Math.cosh%»
+                    (.node n%"%Math.ceil%" «%Math.ceil%»
+                      (.node n%"%Math.cbrt%" «%Math.cbrt%» .leaf .leaf) .leaf)
+                    (.node n%"%Math.log2%" «%Math.log2%»
+                      (.node n%"%Math.imul%" «%Math.imul%» .leaf .leaf) .leaf))
+                  (.node n%"%Math.tanh%" «%Math.tanh%»
+                    (.node n%"%Math.sqrt%" «%Math.sqrt%»
+                      (.node n%"%Math.sinh%" «%Math.sinh%» .leaf .leaf) .leaf)
+                    (.node n%"%Object.is%" «%Object.is%» .leaf .leaf)))
+                (.node n%"CallerAbove" «CallerAbove»
+                  (.node n%"ArrayCreate" «ArrayCreate»
+                    (.node n%"%encodeURI%" «%encodeURI%»
+                      (.node n%"%decodeURI%" «%decodeURI%» .leaf .leaf) .leaf)
+                    (.node n%"BigInt::add" «BigInt::add» .leaf .leaf))
+                  (.node n%"DayFromYear" «DayFromYear»
+                    (.node n%"ComesBefore" «ComesBefore»
+                      (.node n%"CodePointAt" «CodePointAt» .leaf .leaf) .leaf)
+                    (.node n%"DefineField" «DefineField» .leaf .leaf))))
+              (.node n%"OrdinarySet" «OrdinarySet»
+                (.node n%"InThousands" «InThousands»
+                  (.node n%"HasItsFlags" «HasItsFlags»
+                    (.node n%"GroupNameOf" «GroupNameOf»
+                      (.node n%"GetIterator" «GetIterator» .leaf .leaf) .leaf)
+                    (.node n%"HasProperty" «HasProperty» .leaf .leaf))
+                  (.node n%"Number::add" «Number::add»
+                    (.node n%"MinFromTime" «MinFromTime»
+                      (.node n%"IteratorZip" «IteratorZip» .leaf .leaf) .leaf)
+                    (.node n%"OrdinaryGet" «OrdinaryGet» .leaf .leaf)))
+                (.node n%"RegExpAlloc" «RegExpAlloc»
+                  (.node n%"PerformEval" «PerformEval»
+                    (.node n%"ParseScript" «ParseScript»
+                      (.node n%"ParseModule" «ParseModule» .leaf .leaf) .leaf)
+                    (.node n%"ProxyCreate" «ProxyCreate» .leaf .leaf))
+                  (.node n%"SetDataSize" «SetDataSize»
+                    (.node n%"SecFromTime" «SecFromTime»
+                      (.node n%"RunDebugger" «RunDebugger» .leaf .leaf) .leaf)
+                    (.node n%"ToBigUint64" «ToBigUint64» .leaf .leaf)))))))
+        (.node n%"GetWaiterList" «GetWaiterList»
+          (.node n%"MakeFullYear" «MakeFullYear»
+            (.node n%"%String.raw%" «%String.raw%»
+              (.node n%"%Math.atanh%" «%Math.atanh%»
+                (.node n%"%Int32Array%" «%Int32Array%»
+                  (.node n%"%Atomics.or%" «%Atomics.or%»
+                    (.node n%"%Array.from%" «%Array.from%»
+                      (.node n%"UpdateEmpty" «UpdateEmpty» .leaf .leaf) .leaf)
+                    (.node n%"%Int16Array%" «%Int16Array%»
+                      (.node n%"%Date.parse%" «%Date.parse%» .leaf .leaf) .leaf))
+                  (.node n%"%Math.asinh%" «%Math.asinh%»
+                    (.node n%"%Math.acosh%" «%Math.acosh%»
+                      (.node n%"%JSON.parse%" «%JSON.parse%» .leaf .leaf) .leaf)
+                    (.node n%"%Math.atan2%" «%Math.atan2%» .leaf .leaf)))
+                (.node n%"%Math.log10%" «%Math.log10%»
+                  (.node n%"%Math.floor%" «%Math.floor%»
+                    (.node n%"%Math.expm1%" «%Math.expm1%»
+                      (.node n%"%Math.clz32%" «%Math.clz32%» .leaf .leaf) .leaf)
+                    (.node n%"%Math.hypot%" «%Math.hypot%» .leaf .leaf))
+                  (.node n%"%Math.trunc%" «%Math.trunc%»
+                    (.node n%"%Math.round%" «%Math.round%»
+                      (.node n%"%Math.log1p%" «%Math.log1p%» .leaf .leaf) .leaf)
+                    (.node n%"%RangeError%" «%RangeError%» .leaf .leaf))))
+              (.node n%"GetNewTarget" «GetNewTarget»
+                (.node n%"ContextBelow" «ContextBelow»
+                  (.node n%"%Uint8Array%" «%Uint8Array%»
+                    (.node n%"%TypedArray%" «%TypedArray%»
+                      (.node n%"%Symbol.for%" «%Symbol.for%» .leaf .leaf) .leaf)
+                    (.node n%"Canonicalize" «Canonicalize»
+                      (.node n%"%parseFloat%" «%parseFloat%» .leaf .leaf) .leaf))
+                  (.node n%"EmptyMatcher" «EmptyMatcher»
+                    (.node n%"DateInLocale" «DateInLocale»
+                      (.node n%"DateFromTime" «DateFromTime» .leaf .leaf) .leaf)
+                    (.node n%"EvaluateCall" «EvaluateCall» .leaf .leaf)))
+                (.node n%"HourFromTime" «HourFromTime»
+                  (.node n%"GetThisValue" «GetThisValue»
+                    (.node n%"GetSuperBase" «GetSuperBase»
+                      (.node n%"GetSetRecord" «GetSetRecord» .leaf .leaf) .leaf)
+                    (.node n%"GetViewValue" «GetViewValue» .leaf .leaf))
+                  (.node n%"IteratorStep" «IteratorStep»
+                    (.node n%"IteratorNext" «IteratorNext»
+                      (.node n%"IsExtensible" «IsExtensible» .leaf .leaf) .leaf)
+                    (.node n%"KeyForSymbol" «KeyForSymbol» .leaf .leaf)))))
+            (.node n%"%Math.fround%" «%Math.fround%»
+              (.node n%"ToDateString" «ToDateString»
+                (.node n%"SetViewValue" «SetViewValue»
+                  (.node n%"RegExpCreate" «RegExpCreate»
+                    (.node n%"ParsePattern" «ParsePattern»
+                      (.node n%"NotifyWaiter" «NotifyWaiter» .leaf .leaf) .leaf)
+                    (.node n%"SetDataIndex" «SetDataIndex»
+                      (.node n%"RemoveWaiter" «RemoveWaiter» .leaf .leaf) .leaf))
+                  (.node n%"StringCreate" «StringCreate»
+                    (.node n%"StackTraceOf" «StackTraceOf»
+                      (.node n%"StackTraceIn" «StackTraceIn» .leaf .leaf) .leaf)
+                    (.node n%"TimeFromYear" «TimeFromYear» .leaf .leaf)))
+                (.node n%"%Atomics.add%" «%Atomics.add%»
+                  (.node n%"YearFromTime" «YearFromTime»
+                    (.node n%"WeakRefDeref" «WeakRefDeref»
+                      (.node n%"ToUint8Clamp" «ToUint8Clamp» .leaf .leaf) .leaf)
+                    (.node n%"%ArrayBuffer%" «%ArrayBuffer%» .leaf .leaf))
+                  (.node n%"%Atomics.xor%" «%Atomics.xor%»
+                    (.node n%"%Atomics.sub%" «%Atomics.sub%»
+                      (.node n%"%Atomics.and%" «%Atomics.and%» .leaf .leaf) .leaf)
+                    (.node n%"%Map.groupBy%" «%Map.groupBy%» .leaf .leaf))))
+              (.node n%"%SyntaxError%" «%SyntaxError%»
+                (.node n%"%Promise.any%" «%Promise.any%»
+                  (.node n%"%Object.seal%" «%Object.seal%»
+                    (.node n%"%Object.keys%" «%Object.keys%»
+                      (.node n%"%Math.random%" «%Math.random%» .leaf .leaf) .leaf)
+                    (.node n%"%Promise.all%" «%Promise.all%» .leaf .leaf))
+                  (.node n%"%Reflect.has%" «%Reflect.has%»
+                    (.node n%"%Reflect.get%" «%Reflect.get%»
+                      (.node n%"%Promise.try%" «%Promise.try%» .leaf .leaf) .leaf)
+                    (.node n%"%Reflect.set%" «%Reflect.set%» .leaf .leaf)))
+                (.node n%"BigInt::equal" «BigInt::equal»
+                  (.node n%"AddStackTrace" «AddStackTrace»
+                    (.node n%"%Uint32Array%" «%Uint32Array%»
+                      (.node n%"%Uint16Array%" «%Uint16Array%» .leaf .leaf) .leaf)
+                    (.node n%"AllCharacters" «AllCharacters» .leaf .leaf))
+                  (.node n%"CountOfOthers" «CountOfOthers»
+                    (.node n%"ByteListEqual" «ByteListEqual»
+                      (.node n%"BindThisValue" «BindThisValue» .leaf .leaf) .leaf)
+                    (.node n%"DayWithinYear" «DayWithinYear» .leaf .leaf))))))
+          (.node n%"GeneratorYield" «GeneratorYield»
+            (.node n%"SameValueZero" «SameValueZero»
+              (.node n%"MakeArgSetter" «MakeArgSetter»
+                (.node n%"IsPlainRegExp" «IsPlainRegExp»
+                  (.node n%"HasStackTrace" «HasStackTrace»
+                    (.node n%"HasItsSymbols" «HasItsSymbols»
+                      (.node n%"HasGroupNames" «HasGroupNames» .leaf .leaf) .leaf)
+                    (.node n%"IsLikeAMethod" «IsLikeAMethod»
+                      (.node n%"IsConstructor" «IsConstructor» .leaf .leaf) .leaf))
+                  (.node n%"LoopContinues" «LoopContinues»
+                    (.node n%"IteratorValue" «IteratorValue»
+                      (.node n%"IteratorClose" «IteratorClose» .leaf .leaf) .leaf)
+                    (.node n%"MakeArgGetter" «MakeArgGetter» .leaf .leaf)))
+                (.node n%"RegExpHasFlag" «RegExpHasFlag»
+                  (.node n%"Number::equal" «Number::equal»
+                    (.node n%"MonthFromTime" «MonthFromTime»
+                      (.node n%"MatchSequence" «MatchSequence» .leaf .leaf) .leaf)
+                    (.node n%"ParseHexOctet" «ParseHexOctet» .leaf .leaf))
+                  (.node n%"RepeatMatcher" «RepeatMatcher»
+                    (.node n%"RemoveWaiters" «RemoveWaiters»
+                      (.node n%"RejectPromise" «RejectPromise» .leaf .leaf) .leaf)
+                    (.node n%"RoundMVResult" «RoundMVResult» .leaf .leaf))))
+              (.node n%"%JSON.rawJSON%" «%JSON.rawJSON%»
+                (.node n%"%Atomics.wait%" «%Atomics.wait%»
+                  (.node n%"ToPropertyKey" «ToPropertyKey»
+                    (.node n%"TimeWithinDay" «TimeWithinDay»
+                      (.node n%"StringIndexOf" «StringIndexOf» .leaf .leaf) .leaf)
+                    (.node n%"%Atomics.load%" «%Atomics.load%»
+                      (.node n%"UnicodeEscape" «UnicodeEscape» .leaf .leaf) .leaf))
+                  (.node n%"%Float64Array%" «%Float64Array%»
+                    (.node n%"%Float32Array%" «%Float32Array%»
+                      (.node n%"%Float16Array%" «%Float16Array%» .leaf .leaf) .leaf)
+                    (.node n%"%Iterator.zip%" «%Iterator.zip%» .leaf .leaf)))
+                (.node n%"BigInt::divide" «BigInt::divide»
+                  (.node n%"AgentSignifier" «AgentSignifier»
+                    (.node n%"%Promise.race%" «%Promise.race%»
+                      (.node n%"%Number.isNaN%" «%Number.isNaN%» .leaf .leaf) .leaf)
+                    (.node n%"ArraySetLength" «ArraySetLength» .leaf .leaf))
+                  (.node n%"FulfillPromise" «FulfillPromise»
+                    (.node n%"CharacterRange" «CharacterRange»
+                      (.node n%"BigIntInLocale" «BigIntInLocale» .leaf .leaf) .leaf)
+                    (.node n%"GeneratorStart" «GeneratorStart» .leaf .leaf)))))
+            (.node n%"%AsyncFunction%" «%AsyncFunction%»
+              (.node n%"PromiseResolve" «PromiseResolve»
+                (.node n%"IteratorToList" «IteratorToList»
+                  (.node n%"HasOwnProperty" «HasOwnProperty»
+                    (.node n%"GetStringIndex" «GetStringIndex»
+                      (.node n%"GetMatchString" «GetMatchString» .leaf .leaf) .leaf)
+                    (.node n%"IsSmallInteger" «IsSmallInteger»
+                      (.node n%"IsLooselyEqual" «IsLooselyEqual» .leaf .leaf) .leaf))
+                  (.node n%"NumberToBigInt" «NumberToBigInt»
+                    (.node n%"NumberInLocale" «NumberInLocale»
+                      (.node n%"Number::divide" «Number::divide» .leaf .leaf) .leaf)
+                    (.node n%"OrdinaryDelete" «OrdinaryDelete» .leaf .leaf)))
+                (.node n%"StringToNumber" «StringToNumber»
+                  (.node n%"StackTraceName" «StackTraceName»
+                    (.node n%"SignalSpinWait" «SignalSpinWait»
+                      (.node n%"ResolveBinding" «ResolveBinding» .leaf .leaf) .leaf)
+                    (.node n%"StringToBigInt" «StringToBigInt» .leaf .leaf))
+                  (.node n%"WordCharacters" «WordCharacters»
+                    (.node n%"TimeZoneString" «TimeZoneString»
+                      (.node n%"TemplateString" «TemplateString» .leaf .leaf) .leaf)
+                    (.node n%"%Array.isArray%" «%Array.isArray%» .leaf .leaf))))
               (.node n%"%Object.create%" «%Object.create%»
-                (.node n%"%BigInt64Array%" «%BigInt64Array%»
-                  (.node n%"%Atomics.store%" «%Atomics.store%»
-                    (.node n%"%Atomics.pause%" «%Atomics.pause%»
-                      (.node n%"%AsyncFunction%" «%AsyncFunction%» .leaf .leaf) .leaf)
-                    (.node n%"%BigInt.asIntN%" «%BigInt.asIntN%» .leaf .leaf))
+                (.node n%"%Error.isError%" «%Error.isError%»
+                  (.node n%"%BigInt.asIntN%" «%BigInt.asIntN%»
+                    (.node n%"%Atomics.store%" «%Atomics.store%»
+                      (.node n%"%Atomics.pause%" «%Atomics.pause%» .leaf .leaf) .leaf)
+                    (.node n%"%BigInt64Array%" «%BigInt64Array%» .leaf .leaf))
                   (.node n%"%Math.f16round%" «%Math.f16round%»
                     (.node n%"%Iterator.from%" «%Iterator.from%»
-                      (.node n%"%Error.isError%" «%Error.isError%» .leaf .leaf) .leaf)
+                      (.node n%"%InternalError%" «%InternalError%» .leaf .leaf) .leaf)
                     (.node n%"%Object.assign%" «%Object.assign%» .leaf .leaf)))
                 (.node n%"%RegExp.escape%" «%RegExp.escape%»
                   (.node n%"%Object.values%" «%Object.values%»
@@ -8793,130 +8795,71 @@ def intrinsics : NameMap Intrinsic :=
                         false false,
                       .data (.string u%"prototype") (.lit (.intrinsic n%"Float32Array.prototype"))
                         false false false] } .leaf .leaf) .leaf))
-            (.node n%"Set.prototype"
-              { id := n%"Set.prototype",
-                clause := n%"sec-properties-of-the-set-prototype-object",
+            (.node n%"Map.prototype"
+              { id := n%"Map.prototype",
+                clause := n%"sec-properties-of-the-map-prototype-object",
                 prototype := some n%"Object.prototype",
                 properties := [
-                  .data (.string u%"add")
-                    (.function { alg := n%"%Set.prototype.add%", length := 1, name := u%"add" })
-                    true false true,
                   .data (.string u%"clear")
-                    (.function { alg := n%"%Set.prototype.clear%", length := 0, name := u%"clear" })
+                    (.function { alg := n%"%Map.prototype.clear%", length := 0, name := u%"clear" })
                     true false true,
-                  .data (.string u%"constructor") (.lit (.intrinsic n%"Set")) true false true,
+                  .data (.string u%"constructor") (.lit (.intrinsic n%"Map")) true false true,
                   .data (.string u%"delete")
                     (.function
-                      { alg := n%"%Set.prototype.delete%", length := 1, name := u%"delete" }) true
+                      { alg := n%"%Map.prototype.delete%", length := 1, name := u%"delete" }) true
                     false true,
-                  .data (.string u%"difference")
-                    (.function
-                      { alg := n%"%Set.prototype.difference%", length := 1, name := u%"difference" })
-                    true false true,
-                  .data (.string u%"entries")
-                    (.function
-                      { alg := n%"%Set.prototype.entries%", length := 0, name := u%"entries" }) true
+                  .data (.string u%"entries") (.lit (.intrinsic n%"Map.prototype.entries")) true
                     false true,
                   .data (.string u%"forEach")
                     (.function
-                      { alg := n%"%Set.prototype.forEach%", length := 1, name := u%"forEach" }) true
+                      { alg := n%"%Map.prototype.forEach%", length := 1, name := u%"forEach" }) true
                     false true,
+                  .data (.string u%"get")
+                    (.function { alg := n%"%Map.prototype.get%", length := 1, name := u%"get" })
+                    true false true,
+                  .data (.string u%"getOrInsert")
+                    (.function
+                      { alg := n%"%Map.prototype.getOrInsert%",
+                        length := 2,
+                        name := u%"getOrInsert" }) true false true,
+                  .data (.string u%"getOrInsertComputed")
+                    (.function
+                      { alg := n%"%Map.prototype.getOrInsertComputed%",
+                        length := 2,
+                        name := u%"getOrInsertComputed" }) true false true,
                   .data (.string u%"has")
-                    (.function { alg := n%"%Set.prototype.has%", length := 1, name := u%"has" })
+                    (.function { alg := n%"%Map.prototype.has%", length := 1, name := u%"has" })
                     true false true,
-                  .data (.string u%"intersection")
-                    (.function
-                      { alg := n%"%Set.prototype.intersection%",
-                        length := 1,
-                        name := u%"intersection" }) true false true,
-                  .data (.string u%"isDisjointFrom")
-                    (.function
-                      { alg := n%"%Set.prototype.isDisjointFrom%",
-                        length := 1,
-                        name := u%"isDisjointFrom" }) true false true,
-                  .data (.string u%"isSubsetOf")
-                    (.function
-                      { alg := n%"%Set.prototype.isSubsetOf%", length := 1, name := u%"isSubsetOf" })
+                  .data (.string u%"keys")
+                    (.function { alg := n%"%Map.prototype.keys%", length := 0, name := u%"keys" })
                     true false true,
-                  .data (.string u%"isSupersetOf")
-                    (.function
-                      { alg := n%"%Set.prototype.isSupersetOf%",
-                        length := 1,
-                        name := u%"isSupersetOf" }) true false true,
-                  .data (.string u%"keys") (.lit (.intrinsic n%"Set.prototype.values")) true false
-                    true,
+                  .data (.string u%"set")
+                    (.function { alg := n%"%Map.prototype.set%", length := 2, name := u%"set" })
+                    true false true,
                   .accessor (.string u%"size")
                     (some
                       (.function
-                        { alg := n%"%get Set.prototype.size%", length := 0, name := u%"get size" }))
+                        { alg := n%"%get Map.prototype.size%", length := 0, name := u%"get size" }))
                     none false true,
-                  .data (.string u%"symmetricDifference")
+                  .data (.string u%"values")
                     (.function
-                      { alg := n%"%Set.prototype.symmetricDifference%",
-                        length := 1,
-                        name := u%"symmetricDifference" }) true false true,
-                  .data (.string u%"union")
-                    (.function { alg := n%"%Set.prototype.union%", length := 1, name := u%"union" })
+                      { alg := n%"%Map.prototype.values%", length := 0, name := u%"values" }) true
+                    false true,
+                  .data (.symbol n%"Symbol.iterator") (.lit (.intrinsic n%"Map.prototype.entries"))
                     true false true,
-                  .data (.string u%"values") (.lit (.intrinsic n%"Set.prototype.values")) true false
-                    true,
-                  .data (.symbol n%"Symbol.iterator") (.lit (.intrinsic n%"Set.prototype.values"))
-                    true false true,
-                  .data (.symbol n%"Symbol.toStringTag") (.lit (.string u%"Set")) false false true] }
-              (.node n%"Map.prototype"
-                { id := n%"Map.prototype",
-                  clause := n%"sec-properties-of-the-map-prototype-object",
-                  prototype := some n%"Object.prototype",
+                  .data (.symbol n%"Symbol.toStringTag") (.lit (.string u%"Map")) false false true] }
+              (.node n%"InternalError"
+                { id := n%"InternalError",
+                  clause := n%"sec-native-error-types-used-in-this-standard-evalerror",
+                  kind := .function
+                    { alg := n%"%InternalError%",
+                      length := 1,
+                      name := u%"InternalError",
+                      constructor := true },
+                  prototype := some n%"Error",
                   properties := [
-                    .data (.string u%"clear")
-                      (.function
-                        { alg := n%"%Map.prototype.clear%", length := 0, name := u%"clear" }) true
-                      false true,
-                    .data (.string u%"constructor") (.lit (.intrinsic n%"Map")) true false true,
-                    .data (.string u%"delete")
-                      (.function
-                        { alg := n%"%Map.prototype.delete%", length := 1, name := u%"delete" }) true
-                      false true,
-                    .data (.string u%"entries") (.lit (.intrinsic n%"Map.prototype.entries")) true
-                      false true,
-                    .data (.string u%"forEach")
-                      (.function
-                        { alg := n%"%Map.prototype.forEach%", length := 1, name := u%"forEach" })
-                      true false true,
-                    .data (.string u%"get")
-                      (.function { alg := n%"%Map.prototype.get%", length := 1, name := u%"get" })
-                      true false true,
-                    .data (.string u%"getOrInsert")
-                      (.function
-                        { alg := n%"%Map.prototype.getOrInsert%",
-                          length := 2,
-                          name := u%"getOrInsert" }) true false true,
-                    .data (.string u%"getOrInsertComputed")
-                      (.function
-                        { alg := n%"%Map.prototype.getOrInsertComputed%",
-                          length := 2,
-                          name := u%"getOrInsertComputed" }) true false true,
-                    .data (.string u%"has")
-                      (.function { alg := n%"%Map.prototype.has%", length := 1, name := u%"has" })
-                      true false true,
-                    .data (.string u%"keys")
-                      (.function { alg := n%"%Map.prototype.keys%", length := 0, name := u%"keys" })
-                      true false true,
-                    .data (.string u%"set")
-                      (.function { alg := n%"%Map.prototype.set%", length := 2, name := u%"set" })
-                      true false true,
-                    .accessor (.string u%"size")
-                      (some
-                        (.function
-                          { alg := n%"%get Map.prototype.size%", length := 0, name := u%"get size" }))
-                      none false true,
-                    .data (.string u%"values")
-                      (.function
-                        { alg := n%"%Map.prototype.values%", length := 0, name := u%"values" }) true
-                      false true,
-                    .data (.symbol n%"Symbol.iterator")
-                      (.lit (.intrinsic n%"Map.prototype.entries")) true false true,
-                    .data (.symbol n%"Symbol.toStringTag") (.lit (.string u%"Map")) false false true] }
+                    .data (.string u%"prototype") (.lit (.intrinsic n%"InternalError.prototype"))
+                      false false false] }
                 (.node n%"BigInt64Array"
                   { id := n%"BigInt64Array",
                     clause := n%"sec-typedarray-constructors",
@@ -8942,7 +8885,83 @@ def intrinsics : NameMap Intrinsic :=
                   prototype := some n%"Error",
                   properties := [
                     .data (.string u%"prototype") (.lit (.intrinsic n%"AggregateError.prototype"))
-                      false false false] } .leaf .leaf)))
+                      false false false] }
+                (.node n%"Set.prototype"
+                  { id := n%"Set.prototype",
+                    clause := n%"sec-properties-of-the-set-prototype-object",
+                    prototype := some n%"Object.prototype",
+                    properties := [
+                      .data (.string u%"add")
+                        (.function { alg := n%"%Set.prototype.add%", length := 1, name := u%"add" })
+                        true false true,
+                      .data (.string u%"clear")
+                        (.function
+                          { alg := n%"%Set.prototype.clear%", length := 0, name := u%"clear" }) true
+                        false true,
+                      .data (.string u%"constructor") (.lit (.intrinsic n%"Set")) true false true,
+                      .data (.string u%"delete")
+                        (.function
+                          { alg := n%"%Set.prototype.delete%", length := 1, name := u%"delete" })
+                        true false true,
+                      .data (.string u%"difference")
+                        (.function
+                          { alg := n%"%Set.prototype.difference%",
+                            length := 1,
+                            name := u%"difference" }) true false true,
+                      .data (.string u%"entries")
+                        (.function
+                          { alg := n%"%Set.prototype.entries%", length := 0, name := u%"entries" })
+                        true false true,
+                      .data (.string u%"forEach")
+                        (.function
+                          { alg := n%"%Set.prototype.forEach%", length := 1, name := u%"forEach" })
+                        true false true,
+                      .data (.string u%"has")
+                        (.function { alg := n%"%Set.prototype.has%", length := 1, name := u%"has" })
+                        true false true,
+                      .data (.string u%"intersection")
+                        (.function
+                          { alg := n%"%Set.prototype.intersection%",
+                            length := 1,
+                            name := u%"intersection" }) true false true,
+                      .data (.string u%"isDisjointFrom")
+                        (.function
+                          { alg := n%"%Set.prototype.isDisjointFrom%",
+                            length := 1,
+                            name := u%"isDisjointFrom" }) true false true,
+                      .data (.string u%"isSubsetOf")
+                        (.function
+                          { alg := n%"%Set.prototype.isSubsetOf%",
+                            length := 1,
+                            name := u%"isSubsetOf" }) true false true,
+                      .data (.string u%"isSupersetOf")
+                        (.function
+                          { alg := n%"%Set.prototype.isSupersetOf%",
+                            length := 1,
+                            name := u%"isSupersetOf" }) true false true,
+                      .data (.string u%"keys") (.lit (.intrinsic n%"Set.prototype.values")) true
+                        false true,
+                      .accessor (.string u%"size")
+                        (some
+                          (.function
+                            { alg := n%"%get Set.prototype.size%",
+                              length := 0,
+                              name := u%"get size" })) none false true,
+                      .data (.string u%"symmetricDifference")
+                        (.function
+                          { alg := n%"%Set.prototype.symmetricDifference%",
+                            length := 1,
+                            name := u%"symmetricDifference" }) true false true,
+                      .data (.string u%"union")
+                        (.function
+                          { alg := n%"%Set.prototype.union%", length := 1, name := u%"union" }) true
+                        false true,
+                      .data (.string u%"values") (.lit (.intrinsic n%"Set.prototype.values")) true
+                        false true,
+                      .data (.symbol n%"Symbol.iterator")
+                        (.lit (.intrinsic n%"Set.prototype.values")) true false true,
+                      .data (.symbol n%"Symbol.toStringTag") (.lit (.string u%"Set")) false false
+                        true] } .leaf .leaf) .leaf)))
           (.node n%"Array.prototype"
             { id := n%"Array.prototype",
               clause := n%"sec-properties-of-the-array-prototype-object",
@@ -10257,11 +10276,39 @@ def intrinsics : NameMap Intrinsic :=
                       false false,
                     .data (.string u%"constructor") (.lit (.intrinsic n%"Int8Array")) true false
                       true] } .leaf .leaf))))))
-    (.node n%"Object.prototype.toString"
-      { id := n%"Object.prototype.toString",
-        clause := n%"sec-object.prototype.tostring",
-        kind := .function { alg := n%"%Object.prototype.toString%", length := 0, name := u%"toString" },
-        prototype := some n%"Function.prototype" }
+    (.node n%"DisposableStack.prototype"
+      { id := n%"DisposableStack.prototype",
+        clause := n%"sec-properties-of-the-disposablestack-prototype-object",
+        prototype := some n%"Object.prototype",
+        properties := [
+          .data (.string u%"adopt")
+            (.function
+              { alg := n%"%DisposableStack.prototype.adopt%", length := 2, name := u%"adopt" }) true
+            false true,
+          .data (.string u%"constructor") (.lit (.intrinsic n%"DisposableStack")) true false true,
+          .data (.string u%"defer")
+            (.function
+              { alg := n%"%DisposableStack.prototype.defer%", length := 1, name := u%"defer" }) true
+            false true,
+          .data (.string u%"dispose") (.lit (.intrinsic n%"DisposableStack.prototype.dispose")) true
+            false true,
+          .accessor (.string u%"disposed")
+            (some
+              (.function
+                { alg := n%"%get DisposableStack.prototype.disposed%",
+                  length := 0,
+                  name := u%"get disposed" })) none false true,
+          .data (.string u%"move")
+            (.function
+              { alg := n%"%DisposableStack.prototype.move%", length := 0, name := u%"move" }) true
+            false true,
+          .data (.string u%"use")
+            (.function { alg := n%"%DisposableStack.prototype.use%", length := 1, name := u%"use" })
+            true false true,
+          .data (.symbol n%"Symbol.dispose")
+            (.lit (.intrinsic n%"DisposableStack.prototype.dispose")) true false true,
+          .data (.symbol n%"Symbol.toStringTag") (.lit (.string u%"DisposableStack")) false false
+            true] }
       (.node n%"AsyncGeneratorFunction"
         { id := n%"AsyncGeneratorFunction",
           clause := n%"sec-asyncgeneratorfunction-constructor",
@@ -10802,125 +10849,93 @@ def intrinsics : NameMap Intrinsic :=
                       false false,
                     .data (.string u%"constructor") (.lit (.intrinsic n%"BigInt64Array")) true false
                       true] } .leaf .leaf)))
-          (.node n%"BigUint64Array.prototype"
-            { id := n%"BigUint64Array.prototype",
-              clause := n%"sec-properties-of-typedarray-prototype-objects",
-              prototype := some n%"TypedArray.prototype",
-              properties := [
-                .data (.string u%"BYTES_PER_ELEMENT") (.lit (.number (.rational 8 1))) false false
-                  false,
-                .data (.string u%"constructor") (.lit (.intrinsic n%"BigUint64Array")) true false
-                  true] }
-            (.node n%"StringIteratorPrototype"
-              { id := n%"StringIteratorPrototype",
-                clause := n%"sec-%stringiteratorprototype%-object",
-                prototype := some n%"Iterator.prototype",
-                properties := [
-                  .data (.string u%"next")
-                    (.function
-                      { alg := n%"%StringIteratorPrototype.next%", length := 0, name := u%"next" })
-                    true false true,
-                  .data (.symbol n%"Symbol.toStringTag") (.lit (.string u%"String Iterator")) false
-                    false true] }
-              (.node n%"String.prototype.concat"
-                { id := n%"String.prototype.concat",
-                  clause := n%"sec-string.prototype.concat",
-                  kind := .function
-                    { alg := n%"%String.prototype.concat%", length := 1, name := u%"concat" },
-                  prototype := some n%"Function.prototype" }
-                (.node n%"IteratorHelperPrototype"
-                  { id := n%"IteratorHelperPrototype",
-                    clause := n%"sec-%iteratorhelperprototype%-object",
+          (.node n%"Array.prototype.toString"
+            { id := n%"Array.prototype.toString",
+              clause := n%"sec-array.prototype.tostring",
+              kind := .function { alg := n%"%Array.prototype.toString%", length := 0, name := u%"toString" },
+              prototype := some n%"Function.prototype" }
+            (.node n%"String.prototype.concat"
+              { id := n%"String.prototype.concat",
+                clause := n%"sec-string.prototype.concat",
+                kind := .function { alg := n%"%String.prototype.concat%", length := 1, name := u%"concat" },
+                prototype := some n%"Function.prototype" }
+              (.node n%"IteratorHelperPrototype"
+                { id := n%"IteratorHelperPrototype",
+                  clause := n%"sec-%iteratorhelperprototype%-object",
+                  prototype := some n%"Iterator.prototype",
+                  properties := [
+                    .data (.string u%"next")
+                      (.function
+                        { alg := n%"%IteratorHelperPrototype.next%", length := 0, name := u%"next" })
+                      true false true,
+                    .data (.string u%"return")
+                      (.function
+                        { alg := n%"%IteratorHelperPrototype.return%",
+                          length := 0,
+                          name := u%"return" }) true false true,
+                    .data (.symbol n%"Symbol.toStringTag") (.lit (.string u%"Iterator Helper"))
+                      false false true] }
+                (.node n%"InternalError.prototype"
+                  { id := n%"InternalError.prototype",
+                    clause := n%"sec-properties-of-the-nativeerror-prototype-objects",
+                    prototype := some n%"Error.prototype",
+                    properties := [
+                      .data (.string u%"constructor") (.lit (.intrinsic n%"InternalError")) true
+                        false true,
+                      .data (.string u%"message") (.lit (.string u%"")) true false true,
+                      .data (.string u%"name") (.lit (.string u%"InternalError")) true false true] }
+                  .leaf .leaf) .leaf)
+              (.node n%"AggregateError.prototype"
+                { id := n%"AggregateError.prototype",
+                  clause := n%"sec-properties-of-the-aggregate-error-prototype-objects",
+                  prototype := some n%"Error.prototype",
+                  properties := [
+                    .data (.string u%"constructor") (.lit (.intrinsic n%"AggregateError")) true
+                      false true,
+                    .data (.string u%"message") (.lit (.string u%"")) true false true,
+                    .data (.string u%"name") (.lit (.string u%"AggregateError")) true false true] }
+                (.node n%"StringIteratorPrototype"
+                  { id := n%"StringIteratorPrototype",
+                    clause := n%"sec-%stringiteratorprototype%-object",
                     prototype := some n%"Iterator.prototype",
                     properties := [
                       .data (.string u%"next")
                         (.function
-                          { alg := n%"%IteratorHelperPrototype.next%",
+                          { alg := n%"%StringIteratorPrototype.next%",
                             length := 0,
                             name := u%"next" }) true false true,
-                      .data (.string u%"return")
-                        (.function
-                          { alg := n%"%IteratorHelperPrototype.return%",
-                            length := 0,
-                            name := u%"return" }) true false true,
-                      .data (.symbol n%"Symbol.toStringTag") (.lit (.string u%"Iterator Helper"))
-                        false false true] } .leaf .leaf) .leaf)
-              (.node n%"Array.prototype.toString"
-                { id := n%"Array.prototype.toString",
-                  clause := n%"sec-array.prototype.tostring",
-                  kind := .function
-                    { alg := n%"%Array.prototype.toString%", length := 0, name := u%"toString" },
-                  prototype := some n%"Function.prototype" }
-                (.node n%"AggregateError.prototype"
-                  { id := n%"AggregateError.prototype",
-                    clause := n%"sec-properties-of-the-aggregate-error-prototype-objects",
-                    prototype := some n%"Error.prototype",
-                    properties := [
-                      .data (.string u%"constructor") (.lit (.intrinsic n%"AggregateError")) true
-                        false true,
-                      .data (.string u%"message") (.lit (.string u%"")) true false true,
-                      .data (.string u%"name") (.lit (.string u%"AggregateError")) true false true] }
-                  .leaf .leaf) .leaf))
-            (.node n%"String.prototype.trimEnd"
-              { id := n%"String.prototype.trimEnd",
-                clause := n%"sec-string.prototype.trimend",
+                      .data (.symbol n%"Symbol.toStringTag") (.lit (.string u%"String Iterator"))
+                        false false true] } .leaf .leaf) .leaf))
+            (.node n%"String.prototype.replace"
+              { id := n%"String.prototype.replace",
+                clause := n%"sec-string.prototype.replace",
                 kind := .function
-                  { alg := n%"%String.prototype.trimEnd%", length := 0, name := u%"trimEnd" },
+                  { alg := n%"%String.prototype.replace%", length := 2, name := u%"replace" },
                 prototype := some n%"Function.prototype" }
-              (.node n%"String.prototype.replace"
-                { id := n%"String.prototype.replace",
-                  clause := n%"sec-string.prototype.replace",
-                  kind := .function
-                    { alg := n%"%String.prototype.replace%", length := 2, name := u%"replace" },
-                  prototype := some n%"Function.prototype" }
-                (.node n%"ReferenceError.prototype"
-                  { id := n%"ReferenceError.prototype",
-                    clause := n%"sec-properties-of-the-nativeerror-prototype-objects",
-                    prototype := some n%"Error.prototype",
-                    properties := [
-                      .data (.string u%"constructor") (.lit (.intrinsic n%"ReferenceError")) true
-                        false true,
-                      .data (.string u%"message") (.lit (.string u%"")) true false true,
-                      .data (.string u%"name") (.lit (.string u%"ReferenceError")) true false true] }
-                  .leaf .leaf) .leaf)
-              (.node n%"DisposableStack.prototype"
-                { id := n%"DisposableStack.prototype",
-                  clause := n%"sec-properties-of-the-disposablestack-prototype-object",
-                  prototype := some n%"Object.prototype",
+              (.node n%"ReferenceError.prototype"
+                { id := n%"ReferenceError.prototype",
+                  clause := n%"sec-properties-of-the-nativeerror-prototype-objects",
+                  prototype := some n%"Error.prototype",
                   properties := [
-                    .data (.string u%"adopt")
-                      (.function
-                        { alg := n%"%DisposableStack.prototype.adopt%",
-                          length := 2,
-                          name := u%"adopt" }) true false true,
-                    .data (.string u%"constructor") (.lit (.intrinsic n%"DisposableStack")) true
+                    .data (.string u%"constructor") (.lit (.intrinsic n%"ReferenceError")) true
                       false true,
-                    .data (.string u%"defer")
-                      (.function
-                        { alg := n%"%DisposableStack.prototype.defer%",
-                          length := 1,
-                          name := u%"defer" }) true false true,
-                    .data (.string u%"dispose")
-                      (.lit (.intrinsic n%"DisposableStack.prototype.dispose")) true false true,
-                    .accessor (.string u%"disposed")
-                      (some
-                        (.function
-                          { alg := n%"%get DisposableStack.prototype.disposed%",
-                            length := 0,
-                            name := u%"get disposed" })) none false true,
-                    .data (.string u%"move")
-                      (.function
-                        { alg := n%"%DisposableStack.prototype.move%",
-                          length := 0,
-                          name := u%"move" }) true false true,
-                    .data (.string u%"use")
-                      (.function
-                        { alg := n%"%DisposableStack.prototype.use%", length := 1, name := u%"use" })
-                      true false true,
-                    .data (.symbol n%"Symbol.dispose")
-                      (.lit (.intrinsic n%"DisposableStack.prototype.dispose")) true false true,
-                    .data (.symbol n%"Symbol.toStringTag") (.lit (.string u%"DisposableStack"))
-                      false false true] } .leaf .leaf)))))
+                    .data (.string u%"message") (.lit (.string u%"")) true false true,
+                    .data (.string u%"name") (.lit (.string u%"ReferenceError")) true false true] }
+                (.node n%"BigUint64Array.prototype"
+                  { id := n%"BigUint64Array.prototype",
+                    clause := n%"sec-properties-of-typedarray-prototype-objects",
+                    prototype := some n%"TypedArray.prototype",
+                    properties := [
+                      .data (.string u%"BYTES_PER_ELEMENT") (.lit (.number (.rational 8 1))) false
+                        false false,
+                      .data (.string u%"constructor") (.lit (.intrinsic n%"BigUint64Array")) true
+                        false true] } .leaf .leaf) .leaf)
+              (.node n%"String.prototype.trimEnd"
+                { id := n%"String.prototype.trimEnd",
+                  clause := n%"sec-string.prototype.trimend",
+                  kind := .function
+                    { alg := n%"%String.prototype.trimEnd%", length := 0, name := u%"trimEnd" },
+                  prototype := some n%"Function.prototype" } .leaf .leaf)))))
       (.node n%"get Function.prototype.caller"
         { id := n%"get Function.prototype.caller",
           clause := n%"get-functionprototypecaller",
@@ -10936,112 +10951,115 @@ def intrinsics : NameMap Intrinsic :=
                 false,
               .data (.string u%"constructor") (.lit (.intrinsic n%"Uint8ClampedArray")) true false
                 true] }
-          (.node n%"GeneratorFunction.prototype"
-            { id := n%"GeneratorFunction.prototype",
-              clause := n%"sec-properties-of-the-generatorfunction-prototype-object",
-              prototype := some n%"Function.prototype",
-              properties := [
-                .data (.string u%"constructor") (.lit (.intrinsic n%"GeneratorFunction")) false
-                  false true,
-                .data (.string u%"prototype") (.lit (.intrinsic n%"GeneratorPrototype")) false false
-                  true,
-                .data (.symbol n%"Symbol.toStringTag") (.lit (.string u%"GeneratorFunction")) false
-                  false true] }
-            (.node n%"String.prototype.substring"
-              { id := n%"String.prototype.substring",
-                clause := n%"sec-string.prototype.substring",
+          (.node n%"get RegExp.prototype.flags"
+            { id := n%"get RegExp.prototype.flags",
+              clause := n%"sec-get-regexp.prototype.flags",
+              kind := .function
+                { alg := n%"%get RegExp.prototype.flags%", length := 0, name := u%"get flags" },
+              prototype := some n%"Function.prototype" }
+            (.node n%"Date.prototype.toUTCString"
+              { id := n%"Date.prototype.toUTCString",
+                clause := n%"sec-date.prototype.toutcstring",
                 kind := .function
-                  { alg := n%"%String.prototype.substring%", length := 2, name := u%"substring" },
+                  { alg := n%"%Date.prototype.toUTCString%", length := 0, name := u%"toUTCString" },
                 prototype := some n%"Function.prototype" }
-              (.node n%"Date.prototype.toUTCString"
-                { id := n%"Date.prototype.toUTCString",
-                  clause := n%"sec-date.prototype.toutcstring",
-                  kind := .function
-                    { alg := n%"%Date.prototype.toUTCString%",
-                      length := 0,
-                      name := u%"toUTCString" },
-                  prototype := some n%"Function.prototype" }
-                (.node n%"SuppressedError.prototype"
-                  { id := n%"SuppressedError.prototype",
-                    clause := n%"sec-properties-of-the-suppressederror-prototype-object",
-                    prototype := some n%"Error.prototype",
-                    properties := [
-                      .data (.string u%"constructor") (.lit (.intrinsic n%"SuppressedError")) true
-                        false true,
-                      .data (.string u%"message") (.lit (.string u%"")) true false true,
-                      .data (.string u%"name") (.lit (.string u%"SuppressedError")) true false true] }
-                  .leaf .leaf) .leaf)
-              (.node n%"get RegExp.prototype.flags"
-                { id := n%"get RegExp.prototype.flags",
-                  clause := n%"sec-get-regexp.prototype.flags",
-                  kind := .function
-                    { alg := n%"%get RegExp.prototype.flags%", length := 0, name := u%"get flags" },
-                  prototype := some n%"Function.prototype" }
-                (.node n%"String.prototype.trimStart"
-                  { id := n%"String.prototype.trimStart",
-                    clause := n%"sec-string.prototype.trimstart",
+              (.node n%"SuppressedError.prototype"
+                { id := n%"SuppressedError.prototype",
+                  clause := n%"sec-properties-of-the-suppressederror-prototype-object",
+                  prototype := some n%"Error.prototype",
+                  properties := [
+                    .data (.string u%"constructor") (.lit (.intrinsic n%"SuppressedError")) true
+                      false true,
+                    .data (.string u%"message") (.lit (.string u%"")) true false true,
+                    .data (.string u%"name") (.lit (.string u%"SuppressedError")) true false true] }
+                (.node n%"Object.prototype.toString"
+                  { id := n%"Object.prototype.toString",
+                    clause := n%"sec-object.prototype.tostring",
                     kind := .function
-                      { alg := n%"%String.prototype.trimStart%",
-                        length := 0,
-                        name := u%"trimStart" },
-                    prototype := some n%"Function.prototype" } .leaf .leaf) .leaf))
-            (.node n%"String.prototype.replaceAll"
-              { id := n%"String.prototype.replaceAll",
-                clause := n%"sec-string.prototype.replaceall",
-                kind := .function
-                  { alg := n%"%String.prototype.replaceAll%", length := 2, name := u%"replaceAll" },
-                prototype := some n%"Function.prototype" }
-              (.node n%"String.prototype.charCodeAt"
-                { id := n%"String.prototype.charCodeAt",
-                  clause := n%"sec-string.prototype.charcodeat",
+                      { alg := n%"%Object.prototype.toString%", length := 0, name := u%"toString" },
+                    prototype := some n%"Function.prototype" } .leaf .leaf) .leaf)
+              (.node n%"String.prototype.trimStart"
+                { id := n%"String.prototype.trimStart",
+                  clause := n%"sec-string.prototype.trimstart",
                   kind := .function
-                    { alg := n%"%String.prototype.charCodeAt%",
-                      length := 1,
-                      name := u%"charCodeAt" },
+                    { alg := n%"%String.prototype.trimStart%", length := 0, name := u%"trimStart" },
                   prototype := some n%"Function.prototype" }
-                (.node n%"SharedArrayBuffer.prototype"
-                  { id := n%"SharedArrayBuffer.prototype",
-                    clause := n%"sec-properties-of-the-sharedarraybuffer-prototype-object",
-                    prototype := some n%"Object.prototype",
+                (.node n%"String.prototype.substring"
+                  { id := n%"String.prototype.substring",
+                    clause := n%"sec-string.prototype.substring",
+                    kind := .function
+                      { alg := n%"%String.prototype.substring%",
+                        length := 2,
+                        name := u%"substring" },
+                    prototype := some n%"Function.prototype" } .leaf .leaf) .leaf))
+            (.node n%"String.prototype.charCodeAt"
+              { id := n%"String.prototype.charCodeAt",
+                clause := n%"sec-string.prototype.charcodeat",
+                kind := .function
+                  { alg := n%"%String.prototype.charCodeAt%", length := 1, name := u%"charCodeAt" },
+                prototype := some n%"Function.prototype" }
+              (.node n%"SharedArrayBuffer.prototype"
+                { id := n%"SharedArrayBuffer.prototype",
+                  clause := n%"sec-properties-of-the-sharedarraybuffer-prototype-object",
+                  prototype := some n%"Object.prototype",
+                  properties := [
+                    .accessor (.string u%"byteLength")
+                      (some
+                        (.function
+                          { alg := n%"%get SharedArrayBuffer.prototype.byteLength%",
+                            length := 0,
+                            name := u%"get byteLength" })) none false true,
+                    .data (.string u%"constructor") (.lit (.intrinsic n%"SharedArrayBuffer")) true
+                      false true,
+                    .data (.string u%"grow")
+                      (.function
+                        { alg := n%"%SharedArrayBuffer.prototype.grow%",
+                          length := 1,
+                          name := u%"grow" }) true false true,
+                    .accessor (.string u%"growable")
+                      (some
+                        (.function
+                          { alg := n%"%get SharedArrayBuffer.prototype.growable%",
+                            length := 0,
+                            name := u%"get growable" })) none false true,
+                    .accessor (.string u%"maxByteLength")
+                      (some
+                        (.function
+                          { alg := n%"%get SharedArrayBuffer.prototype.maxByteLength%",
+                            length := 0,
+                            name := u%"get maxByteLength" })) none false true,
+                    .data (.string u%"slice")
+                      (.function
+                        { alg := n%"%SharedArrayBuffer.prototype.slice%",
+                          length := 2,
+                          name := u%"slice" }) true false true,
+                    .data (.symbol n%"Symbol.toStringTag") (.lit (.string u%"SharedArrayBuffer"))
+                      false false true] }
+                (.node n%"GeneratorFunction.prototype"
+                  { id := n%"GeneratorFunction.prototype",
+                    clause := n%"sec-properties-of-the-generatorfunction-prototype-object",
+                    prototype := some n%"Function.prototype",
                     properties := [
-                      .accessor (.string u%"byteLength")
-                        (some
-                          (.function
-                            { alg := n%"%get SharedArrayBuffer.prototype.byteLength%",
-                              length := 0,
-                              name := u%"get byteLength" })) none false true,
-                      .data (.string u%"constructor") (.lit (.intrinsic n%"SharedArrayBuffer")) true
+                      .data (.string u%"constructor") (.lit (.intrinsic n%"GeneratorFunction"))
+                        false false true,
+                      .data (.string u%"prototype") (.lit (.intrinsic n%"GeneratorPrototype")) false
                         false true,
-                      .data (.string u%"grow")
-                        (.function
-                          { alg := n%"%SharedArrayBuffer.prototype.grow%",
-                            length := 1,
-                            name := u%"grow" }) true false true,
-                      .accessor (.string u%"growable")
-                        (some
-                          (.function
-                            { alg := n%"%get SharedArrayBuffer.prototype.growable%",
-                              length := 0,
-                              name := u%"get growable" })) none false true,
-                      .accessor (.string u%"maxByteLength")
-                        (some
-                          (.function
-                            { alg := n%"%get SharedArrayBuffer.prototype.maxByteLength%",
-                              length := 0,
-                              name := u%"get maxByteLength" })) none false true,
-                      .data (.string u%"slice")
-                        (.function
-                          { alg := n%"%SharedArrayBuffer.prototype.slice%",
-                            length := 2,
-                            name := u%"slice" }) true false true,
-                      .data (.symbol n%"Symbol.toStringTag") (.lit (.string u%"SharedArrayBuffer"))
+                      .data (.symbol n%"Symbol.toStringTag") (.lit (.string u%"GeneratorFunction"))
                         false false true] } .leaf .leaf) .leaf)
               (.node n%"TypedArray.prototype.values"
                 { id := n%"TypedArray.prototype.values",
                   clause := n%"sec-%typedarray%.prototype.values",
                   kind := .function
                     { alg := n%"%TypedArray.prototype.values%", length := 0, name := u%"values" },
-                  prototype := some n%"Function.prototype" } .leaf .leaf)))
+                  prototype := some n%"Function.prototype" }
+                (.node n%"String.prototype.replaceAll"
+                  { id := n%"String.prototype.replaceAll",
+                    clause := n%"sec-string.prototype.replaceall",
+                    kind := .function
+                      { alg := n%"%String.prototype.replaceAll%",
+                        length := 2,
+                        name := u%"replaceAll" },
+                    prototype := some n%"Function.prototype" } .leaf .leaf) .leaf)))
           (.node n%"ErrorCaptureStackTraceSetter"
             { id := n%"ErrorCaptureStackTraceSetter",
               clause := n%"sec-error.capturestacktrace-setter",
@@ -11402,6 +11420,8 @@ def globals : List PropertyDef :=
     .data (.string u%"DataView") (.lit (.intrinsic n%"DataView")) true false true,
     .data (.string u%"Date") (.lit (.intrinsic n%"Date")) true false true,
     .data (.string u%"Error") (.lit (.intrinsic n%"Error")) true false true,
+    .only n%"internal-error" true
+      (.data (.string u%"InternalError") (.lit (.intrinsic n%"InternalError")) true false true),
     .data (.string u%"EvalError") (.lit (.intrinsic n%"EvalError")) true false true,
     .data (.string u%"FinalizationRegistry") (.lit (.intrinsic n%"FinalizationRegistry")) true false
       true,

@@ -101,6 +101,34 @@ def «%EvalError%» : Alg :=
         .return_ 0x05 (.var n%"O")] }
 
 set_option exponentiation.threshold 16777216 in
+def «%InternalError%» : Alg :=
+  { id := n%"%InternalError%",
+    clause := n%"sec-nativeerror",
+    kind := .builtinFunction,
+    params := [{ name := n%"message" }, { name := n%"options", mode := .optional }],
+    completion := true,
+    body := .steps
+      [
+        .if_ 0x01 (.is .newTarget (.lit .undefined))
+          [.let_ 0x0100 n%"newTarget" (.prim .activeFunction [])]
+          [.let_ 0x0100 n%"newTarget" .newTarget],
+        .let_ 0x02 n%"O"
+          (.returnIfAbrupt
+            (.call n%"OrdinaryCreateFromConstructor"
+              [
+                .var n%"newTarget",
+                .lit (.string u%"%InternalError.prototype%"),
+                .list [.lit (.field n%"ErrorData")]])),
+        .if_ 0x03 (.not (.is (.var n%"message") (.lit .undefined)))
+          [
+            .let_ 0x0301 n%"msg" (.returnIfAbrupt (.call n%"ToString" [.var n%"message"])),
+            .perform 0x0302
+              (.call n%"CreateNonEnumerableDataPropertyOrThrow"
+                [.var n%"O", .lit (.string u%"message"), .var n%"msg"])] [],
+        .perform 0x04 (.returnIfAbrupt (.call n%"InstallErrorCause" [.var n%"O", .var n%"options"])),
+        .return_ 0x05 (.var n%"O")] }
+
+set_option exponentiation.threshold 16777216 in
 def «%RangeError%» : Alg :=
   { id := n%"%RangeError%",
     clause := n%"sec-nativeerror",

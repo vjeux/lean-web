@@ -1037,6 +1037,15 @@ Each difference here is a correction in `spec-data/ecma262/es2026/corrections.tx
 - **Approval**: vjeux, Dec 28 2026, 08:49 Paris: "Thanks! Let's build what is live for these cases instead of the literal spec. Keep it in differences.md".
 - **Tests**: `corrections_have_a_page_and_fit`, `replace_asks_another_regexp`; `tests/profiles/sticky-replace-from-the-start.js`, `split-after-a-change.js` and `split-without-a-method.js`.
 
+### An error of SpiderMonkey's own, `InternalError` (ES2026 §20.5.5, §19.3)
+
+- **The reference**: an implementation throws an instance of one of the six _NativeError_ objects, or of AggregateError, "when an ECMAScript implementation detects a runtime error". The global object has no other error.
+- **Here** ([internal-error](docs/spec-issues/internal-error.md)): a realm of the profile `spidermonkey` has `InternalError`, made as the native errors are, and throws it where calls are nested too deep and where a String would be too long, but for `repeat`, `padStart` and `padEnd`. The other profiles have none.
+- **Why**: SpiderMonkey does so, and a program can catch it.
+- **The engines**: V8 and JavaScriptCore throw a *RangeError* in each of these places.
+- **Approval**: vjeux, Dec 28 2026, 08:49 Paris: "Thanks! Let's build what is live for these cases instead of the literal spec. Keep it in differences.md".
+- **Tests**: `corrections_have_a_page_and_fit`; `limits_are_profile_parameters`, `tail_calls_are_a_profile_parameter`; `tests/profiles/limits-that-throw.js`, `tests/profiles/internal-error.js`.
+
 ## The draft after ES2026
 
 Each difference here is a correction in `spec-data/ecma262/next/corrections.txt`, with the name in brackets, of the finished features that the pinned draft of ECMA-262 (Dec 23 2026, commit db75a09a) has and ES2026 has not, which all profiles but `strict-spec` have (spec 010 FR10). “All three engines” are V8 (Node 26.15.1), SpiderMonkey 162.0.2 and JavaScriptCore 331672@main, which ran the page's program on Dec 30 2026.
