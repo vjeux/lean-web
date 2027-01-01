@@ -33,9 +33,9 @@
 
 [iso21496-1]
 # How a JPEG file carries a gain map: in the form of CIPA DC-007 beside the tags of DC-008, two texts whose download asks a person to accept a disclaimer.
-"C.4.2/*" = "vjeux, asked on Jan 1 2027: whether to accept the disclaimer of CIPA, without which nobody gets DC-007 and DC-008"
-"C.4.3/*" = "vjeux, asked on Jan 1 2027: whether to accept the disclaimer of CIPA, without which nobody gets DC-007 and DC-008"
-"C.4.4/*" = "vjeux, asked on Jan 1 2027: whether to accept the disclaimer of CIPA, without which nobody gets DC-007 and DC-008"
-"C.4.5/*" = "vjeux, asked on Jan 1 2027: whether to accept the disclaimer of CIPA, without which nobody gets DC-007 and DC-008"
-"C.4.6/*" = "vjeux, asked on Jan 1 2027: whether to accept the disclaimer of CIPA, without which nobody gets DC-007 and DC-008"
-"C.4.7/*" = "vjeux, asked on Jan 1 2027: whether to accept the disclaimer of CIPA, without which nobody gets DC-007 and DC-008"
+"C.4.2/*" = "vjeux, asked on Dec 31 2026: whether to accept the disclaimer of CIPA, without which nobody gets DC-007 and DC-008"
+"C.4.3/*" = "vjeux, asked on Dec 31 2026: whether to accept the disclaimer of CIPA, without which nobody gets DC-007 and DC-008"
+"C.4.4/*" = "vjeux, asked on Dec 31 2026: whether to accept the disclaimer of CIPA, without which nobody gets DC-007 and DC-008"
+"C.4.5/*" = "vjeux, asked on Dec 31 2026: whether to accept the disclaimer of CIPA, without which nobody gets DC-007 and DC-008"
+"C.4.6/*" = "vjeux, asked on Dec 31 2026: whether to accept the disclaimer of CIPA, without which nobody gets DC-007 and DC-008"
+"C.4.7/*" = "vjeux, asked on Dec 31 2026: whether to accept the disclaimer of CIPA, without which nobody gets DC-007 and DC-008"
