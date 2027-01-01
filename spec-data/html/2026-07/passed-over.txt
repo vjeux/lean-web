@@ -173,3 +173,12 @@ NewHTMLParser: the parser is the one that the document has, and it was made befo
   if $a.[[pending parsing-blocking script]] is null then perform ProcessWhatWasWritten(TheActiveParser($a))
 NewHTMLParser: the parser is the one that the script's parser document has, and it was made before
   if $a.[[type]] is $b and $a.[[parser document]] is not null and HasAStyleSheetThatIsBlockingScripts($a.[[parser document]]) is true and IsAnXMLParserOrNotNestedMoreThanOnce($a.[[parser document]].[[parser]]) is true then
+ShadowIncludingInclusiveDescendants: the condition asks the same of the other of the two: one of them is a shadow-including inclusive ancestor of the other
+  if IsShadowIncludingInclusiveAncestor($b, $a) is true and IsShadowIncludingDescendant($b, $c) is true then return ~unused~
+TheActivationBehaviorOf: the assertion is about when this runs, and an activation behavior runs when the event is no longer dispatched
+  assert event.[[dispatch flag]] is false
+TheLegacyPreActivationBehaviorOf: the values from before it was run are in a Record since then
+  if TheStateOfAnInput(element) is "checkbox" then set element.[[checkedness]] = WhatWasBeforeTheActivation(element).[[checkedness]]; set element.[[indeterminateness]] = WhatWasBeforeTheActivation(element).[[indeterminateness]]
+  if TheStateOfAnInput(element) is "radio" then if IsStillInItsRadioButtonGroup(element, WhatWasBeforeTheActivation(element).[[reference]]) is true then perform SetTheCheckedness(WhatWasBeforeTheActivation(element).[[reference]], true) else set element.[[checkedness]] = false
+UncheckTheOthersOfItsRadioButtonGroup: the link leads to the section on the state that the `type` attribute is in, and nothing is checked here
+  if IsMutable($a) is false and TheStateOfAnInput($a) is not one of ("checkbox", "radio") then return ~unused~

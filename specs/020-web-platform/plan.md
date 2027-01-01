@@ -32,6 +32,7 @@ What the algorithms call and no standard gives steps for. A name with `#` is cal
 |---|---|
 | `NextWork ( )` | the choice point: what happens next |
 | `IsAnyTaskRunnable ( )`, `TheChosenTaskQueue ( )`, `TakeTheFirstRunnableTask ( queue )`, `AppendToTaskQueue ( source, task )` | the task queues (HTML §8.1.7) |
+| `TheJustQueuedTask ( )`, `RemoveFromItsTaskQueue ( task )` | tasks that are taken back, such as the one for `toggle` of a `details` element (HTML §4.11.1) |
 | `AddToThePortMessageQueue ( port, task, enabled, shipped )`, `ThePortMessageQueueIsEnabled ( port )`, `ThePortHasBeenShipped ( port )`, `MoveTheTasksOfAPort ( from, to )` | the port message queues (HTML §9.4.4): a queue is known by its port, and the ports that were never sent share one |
 | `EnqueueAMicrotask ( task )`, `HasAMicrotask ( )`, `DequeueAMicrotask ( )` | the microtask queue |
 | `StartATimer ( orderingIdentifier, milliseconds, steps )`, `InParallel ( source, steps )`, `WaitForAnAnswer ( method, url, steps )`, `TheUserGoesOn ( steps )` | steps in parallel |

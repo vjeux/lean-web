@@ -169,10 +169,11 @@ clause timer-initialisation-steps: To perform the timer initialization steps, gi
     return id
 
 open timer-initialisation-steps#2: an implementation-defined integer that is greater than zero and does not already exist in _global_'s map of setTimeout and setInterval IDs
-  chosen: the number behind the last one that this window gave, from 1 on, as Chromium 159, Firefox 162 and WebKit's build 2413 count
+  chosen: the number behind the last one that this window gave, from 1 on, and behind 2147483647 from 1 on again, as Chromium 159, Firefox 162 and WebKit's build 2413 count: `setTimeout()` returns a `long`
 
   operation ANewTimerID(global)
     repeat
+      if global.[[last timer ID]] is 2147483647 then set global.[[last timer ID]] = 0
       set global.[[last timer ID]] = global.[[last timer ID]] + 1
       if MapHas(global.[[map of setTimeout and setInterval IDs]], global.[[last timer ID]]) is false then return global.[[last timer ID]]
 

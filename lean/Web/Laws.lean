@@ -511,6 +511,18 @@ theorem Good.aside {f : Op M (State M)} (h : ∀ step σ s, ∃ v σ' s', f step
 
 /-! ## The port message queues -/
 
+theorem good_theJustQueuedTask : Good (M := M) theJustQueuedTask := .same fun _ _ s => by
+  unfold theJustQueuedTask
+  split
+  · exact .inr ⟨_, _, rfl⟩
+  · exact .inl ⟨_, rfl⟩
+
+/-- A task that is taken from its queue leaves the others as they are, and its cause waits no longer. -/
+theorem good_removeFromItsTaskQueue (r : Ref) : Good (M := M) (removeFromItsTaskQueue r) := .value fun _ _ s =>
+  .inr ⟨_, _, _, rfl, .of (.refl _) (·.ledger) (fun c hc => .inl (by
+    simp only [State.mem_waiting, List.mem_filter] at hc ⊢
+    exact hc.imp (fun h => h.imp (fun ⟨t, ht, h⟩ => ⟨t, ht.1, h⟩) id) id)) rfl (fun hv => .same hv rfl (Nat.le_refl _))⟩
+
 theorem good_addToThePortMessageQueue (box : Mailbox) (task : Value M) : Good (addToThePortMessageQueue box task) := .value fun _ _ s => by
   unfold addToThePortMessageQueue
   split
@@ -731,7 +743,7 @@ theorem good_own {alg : AlgId} {args : List (Value M)} {f : Op M (State M)} (h :
   split at h
   · refine good_named ?_ h
     simp only [noArgs, List.mem_cons, List.not_mem_nil, or_false]
-    rintro p (rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl)
+    rintro p (rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl)
     · exact good_nextWork
     · exact .same fun _ _ _ => .inr ⟨_, _, rfl⟩
     · exact good_theChosenTaskQueue
@@ -739,6 +751,7 @@ theorem good_own {alg : AlgId} {args : List (Value M)} {f : Op M (State M)} (h :
     · exact good_dequeueAMicrotask
     · exact good_leaveTheCause
     · exact good_unsafeSharedCurrentTime
+    · exact good_theJustQueuedTask
     · exact .same fun _ _ _ => .inr ⟨_, _, rfl⟩
     · exact .aside fun _ _ _ => ⟨_, _, _, rfl, rfl, rfl, rfl, rfl, Nat.le_refl _⟩
     · exact good_drawn (fun _ _ _ => rfl) (fun _ => rfl)
@@ -748,7 +761,7 @@ theorem good_own {alg : AlgId} {args : List (Value M)} {f : Op M (State M)} (h :
     · exact good_waited _
   · refine good_named ?_ h
     simp only [oneArg, List.mem_cons, List.not_mem_nil, or_false]
-    rintro p (rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl)
+    rintro p (rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl)
     · exact good_hostReferences _
     · exact good_garbageToTake _
     · exact good_enqueueAMicrotask _
@@ -768,6 +781,9 @@ theorem good_own {alg : AlgId} {args : List (Value M)} {f : Op M (State M)} (h :
       · exact .wrong _ _
     · dsimp only; split
       · exact good_rebox _ _
+      · exact .wrong _ _
+    · dsimp only; split
+      · exact good_removeFromItsTaskQueue _
       · exact .wrong _ _
     · dsimp only; split
       · exact good_takeTheFirstRunnableTask _

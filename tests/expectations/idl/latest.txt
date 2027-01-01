@@ -29,9 +29,6 @@ fail (docs/disagreements.md, webidl/cross-origin-of-an-fe-image): `.prototype.cr
 fail (docs/disagreements.md, webidl/members-of-the-first-svg): `.prototype.getPathSegAtLength` is "getPathSegAtLength"/1 wec, and "getPathSegAtLength"/0 wec in webkit
   window/SVGPathElement
 
-fail: it gives "true,true,false,false,true,true", and "true,true,true,true,true,true" in every browser
-  expressions/windows/35
-
 fail: it gives "undefined", and "function" in every browser
   expressions/windows/37
   expressions/windows/38
@@ -39,24 +36,8 @@ fail: it gives "undefined", and "function" in every browser
 fail: it gives "undefined,undefined,function", and "function,function,function" in every browser
   expressions/windows/36
 
-fail: it gives throws ReferenceError, and "Enter" in every browser
-  expressions/events/19
-
-fail: it gives throws ReferenceError, and "a" in every browser
-  expressions/events/18
-
-fail: it gives throws ReferenceError, and "insertText" in every browser
-  expressions/events/22
-
 fail: it gives throws ReferenceError, and "number" in every browser
   expressions/windows/28
-
-fail: it gives throws ReferenceError, and 2 in every browser
-  expressions/events/20
-  expressions/events/25
-
-fail: it gives throws ReferenceError, and null in every browser
-  expressions/events/21
 
 fail: it gives throws ReferenceError, and true in every browser
   expressions/windows/29
@@ -104,16 +85,22 @@ fail (docs/disagreements.md, webidl/members-of-the-first-svg): no browser has `.
 fail (docs/disagreements.md, webidl/members-that-no-browser-has): no browser has `CSSFontFeatureValuesMap`, `SVGUseElementShadowRoot`
   names/window
 
+crash: stuck: InitializeTheAttribute, step 2.0: animationName, in InitializeTheAttribute < InnerEventCreationSteps < ConstructEvent < new Event < RunTheMethodSteps#01 < RunStepsOn < RunTheMethodSteps < Creat…
+  expressions/events/23
+
+crash: stuck: InitializeTheAttribute, step 2.0: elapsedTime, in InitializeTheAttribute < InnerEventCreationSteps < ConstructEvent < new Event < RunTheMethodSteps#01 < RunStepsOn < RunTheMethodSteps < CreateA…
+  expressions/events/24
+
 skip: no text here declares `TEXTPATH_SIDETYPE_LEFT`, `TEXTPATH_SIDETYPE_RIGHT`, `TEXTPATH_SIDETYPE_UNKNOWN`, `TEXTPATH_SIDETYPE_LEFT`, `TEXTPATH_SIDETYPE_RIGHT`, `TEXTPATH_SIDETYPE_UNKNOWN`, `side`
   window/SVGTextPathElement
 
-skip: no text here declares `activeViewTransition`, `adoptedStyleSheets`, `caretPositionFromPoint`, `caretRangeFromPoint`, `elementFromPoint`, `elementsFromPoint`, `exitFullscreen`, `exitPointerLock` and 31…
+skip: no text here declares `activeViewTransition`, `adoptedStyleSheets`, `caretPositionFromPoint`, `caretRangeFromPoint`, `elementFromPoint`, `elementsFromPoint`, `exitFullscreen`, `exitPointerLock` and 21…
   window/Document
 
 skip: no text here declares `adoptedStyleSheets`, `elementFromPoint`, `elementsFromPoint`, `fullscreenElement`, `getAnimations`, `pointerLockElement`, `styleSheets`
   window/ShadowRoot
 
-skip: no text here declares `animate`, `ariaActiveDescendantElement`, `ariaAtomic`, `ariaAutoComplete`, `ariaBrailleLabel`, `ariaBrailleRoleDescription`, `ariaBusy`, `ariaChecked` and 69 more
+skip: no text here declares `animate`, `ariaActiveDescendantElement`, `ariaAtomic`, `ariaAutoComplete`, `ariaBrailleLabel`, `ariaBrailleRoleDescription`, `ariaBusy`, `ariaChecked` and 66 more
   window/Element
 
 skip: no text here declares `animation`
@@ -126,10 +113,10 @@ skip: no text here declares `ariaActiveDescendantElement`, `ariaAtomic`, `ariaAu
 skip: no text here declares `async`
   window/SVGScriptElement
 
-skip: no text here declares `attributeStyleMap`, `offsetHeight`, `offsetLeft`, `offsetParent`, `offsetTop`, `offsetWidth`, `oncontentvisibilityautostatechange`, `ongotpointercapture` and 12 more
+skip: no text here declares `attributeStyleMap`, `offsetHeight`, `offsetLeft`, `offsetParent`, `offsetTop`, `offsetWidth`, `oncontentvisibilityautostatechange`, `onselectionchange` and 2 more
   window/HTMLElement
 
-skip: no text here declares `attributeStyleMap`, `oncontentvisibilityautostatechange`, `ongotpointercapture`, `onlostpointercapture`, `onpointercancel`, `onpointerdown`, `onpointerenter`, `onpointerleave` a…
+skip: no text here declares `attributeStyleMap`, `oncontentvisibilityautostatechange`, `onselectionchange`, `onselectstart`, `style`
   window/MathMLElement
   window/SVGElement
 
@@ -142,7 +129,7 @@ skip: no text here declares `cancelVideoFrameCallback`, `getVideoPlaybackQuality
 skip: no text here declares `captureStream`
   window/HTMLCanvasElement
 
-skip: no text here declares `clipboard`, `geolocation`, `getGamepads`, `locks`, `maxTouchPoints`, `mediaCapabilities`, `mediaDevices`, `mediaSession` and 6 more
+skip: no text here declares `clipboard`, `geolocation`, `getGamepads`, `locks`, `mediaCapabilities`, `mediaDevices`, `mediaSession`, `permissions` and 5 more
   window/Navigator
 
 skip: no text here declares `configuration`, `sourceBuffer`
@@ -152,6 +139,9 @@ skip: no text here declares `configuration`, `sourceBuffer`
 skip: no text here declares `createObjectURL`, `revokeObjectURL`
   window/URL
   worker/URL
+
+skip: no text here declares `dataTransfer`, `getTargetRanges`
+  window/InputEvent
 
 skip: no text here declares `decode`
   window/SVGImageElement
@@ -180,6 +170,9 @@ skip: no text here declares `locks`, `mediaCapabilities`, `permissions`
 skip: no text here declares `mediaKeys`, `onencrypted`, `onwaitingforkey`, `setMediaKeys`
   window/HTMLMediaElement
 
+skip: no text here declares `movementX`, `movementY`, `offsetX`, `offsetY`, `x`, `y`
+  window/MouseEvent
+
 skip: no text here declares `ongamepadconnected`, `ongamepaddisconnected`
   window/HTMLBodyElement
   window/HTMLFrameSetElement
@@ -198,6 +191,9 @@ skip: no text here declares `webkitEntries`, `webkitdirectory`
 
 skip: no text here declares `webkitGetAsEntry`
   window/DataTransferItem
+
+skip: no text here declares `wheelDelta`, `wheelDeltaX`, `wheelDeltaY`
+  window/WheelEvent
 
 skip: no text here declares `writeTimestamp`
   window/GPUComputePassEncoder
@@ -322,7 +318,6 @@ skip: no text here declares it yet
   window/ClipboardEvent
   window/ClipboardItem
   window/CloseEvent
-  window/CompositionEvent
   window/CompressionStream
   window/ConstantSourceNode
   window/ContentVisibilityAutoStateChangeEvent
@@ -376,7 +371,6 @@ skip: no text here declares it yet
   window/FileSystemHandle
   window/FileSystemObserver
   window/FileSystemWritableFileStream
-  window/FocusEvent
   window/FontData
   window/FontFace
   window/FontFaceSet
@@ -432,7 +426,6 @@ skip: no text here declares it yet
   window/Ink
   window/InputDeviceCapabilities
   window/InputDeviceInfo
-  window/InputEvent
   window/InstallResultEvent
   window/IntegrityViolationReportBody
   window/InteractionContentfulPaint
@@ -442,7 +435,6 @@ skip: no text here declares it yet
   window/IntersectionObserverEntry
   window/KeyEvent
   window/Keyboard
-  window/KeyboardEvent
   window/KeyboardLayoutMap
   window/KeyframeEffect
   window/LanguageDetector
@@ -498,7 +490,6 @@ skip: no text here declares it yet
   window/MediaStreamTrackGenerator
   window/MediaStreamTrackProcessor
   window/MediaStreamTrackVideoStats
-  window/MouseEvent
   window/MouseScrollEvent
   window/NavigationPreloadManager
   window/NavigatorLogin
@@ -551,7 +542,6 @@ skip: no text here declares it yet
   window/PermissionsPolicy
   window/PictureInPictureEvent
   window/PictureInPictureWindow
-  window/PointerEvent
   window/PopupBlockedEvent
   window/Presentation
   window/PresentationAvailability
@@ -653,7 +643,6 @@ skip: no text here declares it yet
   window/TaskController
   window/TaskPriorityChangeEvent
   window/TaskSignal
-  window/TextEvent
   window/TextFormat
   window/TextFormatUpdateEvent
   window/TextUpdateEvent
@@ -670,7 +659,6 @@ skip: no text here declares it yet
   window/TrustedScriptURL
   window/TrustedTypePolicy
   window/TrustedTypePolicyFactory
-  window/UIEvent
   window/URLPattern
   window/USB
   window/USBAlternateInterface
@@ -736,7 +724,6 @@ skip: no text here declares it yet
   window/WebTransportReceiveStream
   window/WebTransportSendGroup
   window/WebTransportSendStream
-  window/WheelEvent
   window/WindowControlsOverlay
   window/WindowControlsOverlayGeometryChangeEvent
   window/XMLHttpRequest
@@ -1023,16 +1010,6 @@ skip: unsupported: CSSRule, which it inherits from
 skip: unsupported: CSSStyleDeclaration, which it inherits from
   window/CSSFontFaceDescriptors
 
-skip: unsupported: HTMLElement.click
-  expressions/controls/10
-  expressions/controls/19
-  expressions/controls/9
-  expressions/events/4
-  expressions/events/5
-  expressions/events/6
-  expressions/events/7
-  profiles/view-of-a-click-in-no-document/ (4 runs)
-
 skip: unsupported: InParallel
   expressions/streams/81
   expressions/streams/82
@@ -1041,21 +1018,14 @@ skip: unsupported: InParallel
   expressions/streams/88
   expressions/streams/89
 
-skip: unsupported: MouseEvent, which it inherits from
-  window/DragEvent
-
-skip: unsupported: NumericLiteral
-  expressions/events/23
-  expressions/events/24
-
 skip: unsupported: PerformanceEntry, which it inherits from
   window/VisibilityStateEntry
 
+skip: unsupported: get HTMLButtonElement.type
+  expressions/controls/19
+
 skip: unsupported: get HTMLFormElement.elements
   expressions/controls/20
-
-skip: unsupported: get HTMLInputElement.checked
-  expressions/controls/7
 
 skip: unsupported: get HTMLInputElement.selectionStart
   expressions/controls/14
@@ -1092,9 +1062,6 @@ skip: unsupported: get WindowSessionStorage.sessionStorage
 
 skip: unsupported: set HTMLElement.hidden
   expressions/reflections/5
-
-skip: unsupported: set HTMLInputElement.checked
-  expressions/controls/8
 
 skip: unsupported: set HTMLInputElement.value
   expressions/controls/11

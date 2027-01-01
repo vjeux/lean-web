@@ -1,0 +1,456 @@
+# What the events of pointers, mice and wheels say beside what every event of a user interface does (§3.1, §11, §12, §16). Each value is the one that the event was made with (DOM §2.5, inner event creation steps). Which events a pointer causes, and where they go, is for whoever moves one.
+
+# MouseEvent (§11.1).
+
+prose x11-1-mouseevent-interface: The horizontal coordinate at which the event occurred relative to the origin of the screen coordinate system.
+
+  operation get MouseEvent.screenX(thisObject)
+    return thisObject.[[screenX]]
+
+prose x11-1-mouseevent-interface: The un-initialized value of this attribute MUST be `0`.
+
+  fields MouseEvent
+    [[screenX]]: integer default 0
+
+prose x11-1-mouseevent-interface: The vertical coordinate at which the event occurred relative to the origin of the screen coordinate system.
+
+  operation get MouseEvent.screenY(thisObject)
+    return thisObject.[[screenY]]
+
+prose x11-1-mouseevent-interface: The un-initialized value of this attribute MUST be `0`.
+
+  fields MouseEvent
+    [[screenY]]: integer default 0
+
+prose x11-1-mouseevent-interface: The horizontal coordinate at which the event occurred relative to the viewport associated with the event.
+
+  operation get MouseEvent.clientX(thisObject)
+    return thisObject.[[clientX]]
+
+prose x11-1-mouseevent-interface: The un-initialized value of this attribute MUST be `0`.
+
+  fields MouseEvent
+    [[clientX]]: integer default 0
+
+prose x11-1-mouseevent-interface: The vertical coordinate at which the event occurred relative to the viewport associated with the event.
+
+  operation get MouseEvent.clientY(thisObject)
+    return thisObject.[[clientY]]
+
+prose x11-1-mouseevent-interface: The un-initialized value of this attribute MUST be `0`.
+
+  fields MouseEvent
+    [[clientY]]: integer default 0
+
+prose x11-1-mouseevent-interface: The horizontal offset from the nearest ancestor element which is a stacking context, is positioned, or paints in the positioned phase when painting a stacking context.
+
+  operation get MouseEvent.layerX(thisObject)
+    return thisObject.[[layerX]]
+
+prose x11-1-mouseevent-interface: The un-initialized value of this attribute MUST be `0`.
+
+  fields MouseEvent
+    [[layerX]]: integer default 0
+
+prose x11-1-mouseevent-interface: The vertical offset from the nearest ancestor element which is a stacking context, is positioned, or paints in the positioned phase when painting a stacking context.
+
+  operation get MouseEvent.layerY(thisObject)
+    return thisObject.[[layerY]]
+
+prose x11-1-mouseevent-interface: The un-initialized value of this attribute MUST be `0`.
+
+  fields MouseEvent
+    [[layerY]]: integer default 0
+
+prose x11-1-mouseevent-interface: Refer to the `KeyboardEvent`'s `ctrlKey` attribute.
+
+  operation get MouseEvent.ctrlKey(thisObject)
+    return thisObject.[[ctrlKey]]
+
+prose x11-1-mouseevent-interface: The un-initialized value of this attribute MUST be `false`.
+
+  fields MouseEvent
+    [[ctrlKey]]: Boolean default false
+
+prose x11-1-mouseevent-interface: Refer to the `KeyboardEvent`'s `shiftKey` attribute.
+
+  operation get MouseEvent.shiftKey(thisObject)
+    return thisObject.[[shiftKey]]
+
+prose x11-1-mouseevent-interface: The un-initialized value of this attribute MUST be `false`.
+
+  fields MouseEvent
+    [[shiftKey]]: Boolean default false
+
+prose x11-1-mouseevent-interface: Refer to the `KeyboardEvent`'s `altKey` attribute.
+
+  operation get MouseEvent.altKey(thisObject)
+    return thisObject.[[altKey]]
+
+prose x11-1-mouseevent-interface: The un-initialized value of this attribute MUST be `false`.
+
+  fields MouseEvent
+    [[altKey]]: Boolean default false
+
+prose x11-1-mouseevent-interface: Refer to the `KeyboardEvent`'s `metaKey` attribute.
+
+  operation get MouseEvent.metaKey(thisObject)
+    return thisObject.[[metaKey]]
+
+prose x11-1-mouseevent-interface: The un-initialized value of this attribute MUST be `false`.
+
+  fields MouseEvent
+    [[metaKey]]: Boolean default false
+
+prose x11-1-mouseevent-interface: During mouse events caused by the depression or release of a mouse button, `button` MUST be used to indicate which pointer device button changed state.
+
+  operation get MouseEvent.button(thisObject)
+    return thisObject.[[button]]
+
+prose x11-1-mouseevent-interface: The un-initialized value of this attribute MUST be `0`.
+
+  fields MouseEvent
+    [[button]]: integer default 0
+
+prose x11-1-mouseevent-interface: During any mouse events, `buttons` MUST be used to indicate which combination of mouse buttons are currently being pressed, expressed as a bitmask.
+
+  operation get MouseEvent.buttons(thisObject)
+    return thisObject.[[buttons]]
+
+prose x11-1-mouseevent-interface: The un-initialized value of this attribute MUST be `0`.
+
+  fields MouseEvent
+    [[buttons]]: integer default 0
+
+prose x11-1-mouseevent-interface: Used to identify a secondary `EventTarget` related to a UI event, depending on the type of event.
+
+  operation get MouseEvent.relatedTarget(thisObject)
+    return thisObject.[[relatedTarget]]
+
+prose x11-1-mouseevent-interface: Returns `true` if it is a modifier key and the modifier is activated, `false` otherwise.
+
+  operation MouseEvent.getModifierState(thisObject, keyArg)
+    return IsTheModifierActive(thisObject, keyArg)
+
+prose dfn-internal-key-modifier-state: For the purposes of constructing a `MouseEvent`, or object derived from these objects using the algorithm below, all `MouseEvent`, and derived objects have internal key modifier state which can be set and retrieved using the key modifier names described in the Modifier Keys table in [UIEvents-Key].
+
+  fields MouseEvent
+    [[key modifier state]]: List of String default « »
+
+prose dfn-key-modifier-name: For each `EventModifierInit` argument, if the dictionary member begins with the string *"modifier"*, then let the key modifier name be the dictionary member's name excluding the prefix *"modifier"*, and set the `Event` object's internal key modifier state that matches the key modifier name to the corresponding value.
+
+  operation event constructing steps of pointerevents, modifiers(event, eventInitDict)
+    if event is an Object with slot [[MouseEvent]] then set event.[[key modifier state]] = TheModifiersOf(eventInitDict)
+
+# The older initializer (§16.1).
+
+prose dom-mouseevent-initmouseevent: Initializes attributes of a `MouseEvent` object. This method has the same behavior as `UIEvent.initUIEvent()`.
+
+  operation MouseEvent.initMouseEvent(thisObject, type, bubbles, cancelable, view, detail, screenX, screenY, clientX, clientY, ctrlKey, altKey, shiftKey, metaKey, button, relatedTarget)
+    if thisObject.[[dispatch flag]] is true then return ~unused~
+    perform InitializeAUIEvent(thisObject, type, null)
+    set thisObject.[[bubbles]] = bubbles; set thisObject.[[cancelable]] = cancelable
+    set thisObject.[[view]] = view; set thisObject.[[detail]] = detail
+    set thisObject.[[screenX]] = screenX; set thisObject.[[screenY]] = screenY; set thisObject.[[clientX]] = clientX; set thisObject.[[clientY]] = clientY
+    perform SetTheFourModifiers(thisObject, ctrlKey, altKey, shiftKey, metaKey)
+    set thisObject.[[button]] = button; set thisObject.[[relatedTarget]] = relatedTarget
+
+# PointerEvent (§3.1).
+
+prose x3-1-pointerevent-interface: A unique identifier for the pointer causing the event.
+
+  operation get PointerEvent.pointerId(thisObject)
+    return thisObject.[[pointerId]]
+
+helper dom-pointerevent-pointerid: “pointerId = 0” is the default of the dictionary
+
+  fields PointerEvent
+    [[pointerId]]: integer default 0
+
+prose x3-1-pointerevent-interface: The width (magnitude on the X axis), in CSS pixels (see [CSS21]), of the contact geometry of the pointer.
+
+  operation get PointerEvent.width(thisObject)
+    return thisObject.[[width]]
+
+helper dom-pointerevent-width: “the user agent MUST return a default value of `1`”
+
+  fields PointerEvent
+    [[width]]: Number default 1𝔽
+
+prose x3-1-pointerevent-interface: The height (magnitude on the Y axis), in CSS pixels (see [CSS21]), of the contact geometry of the pointer.
+
+  operation get PointerEvent.height(thisObject)
+    return thisObject.[[height]]
+
+helper dom-pointerevent-height: “the user agent MUST return a default value of `1`”
+
+  fields PointerEvent
+    [[height]]: Number default 1𝔽
+
+prose x3-1-pointerevent-interface: The normalized pressure of the pointer input in the range of `[0,1]`, where `0` and `1` represent the minimum and maximum pressure the hardware is capable of detecting, respectively.
+
+  operation get PointerEvent.pressure(thisObject)
+    return thisObject.[[pressure]]
+
+helper dom-pointerevent-pressure: “the value MUST be `0.5` when in the active buttons state and `0` otherwise”
+
+  fields PointerEvent
+    [[pressure]]: Number default +0𝔽
+
+prose x3-1-pointerevent-interface: The normalized tangential pressure (also known as barrel pressure), typically set by an additional control (e.g. a finger wheel on an airbrush stylus), of the pointer input in the range of `[-1,1]`, where `0` is the neutral position of the control.
+
+  operation get PointerEvent.tangentialPressure(thisObject)
+    return thisObject.[[tangentialPressure]]
+
+helper dom-pointerevent-tangentialpressure: “the value MUST be `0`”
+
+  fields PointerEvent
+    [[tangentialPressure]]: Number default +0𝔽
+
+prose x3-1-pointerevent-interface: The plane angle (in degrees, in the range of `[-90,90]`) between the Y-Z plane and the plane containing both the transducer (e.g. pen/stylus) axis and the Y axis.
+
+  operation get PointerEvent.tiltX(thisObject)
+    return thisObject.[[tiltX]]
+
+helper dom-pointerevent-tiltx: “the value MUST be `0`”
+
+  fields PointerEvent
+    [[tiltX]]: integer default 0
+
+prose x3-1-pointerevent-interface: The plane angle (in degrees, in the range of `[-90,90]`) between the X-Z plane and the plane containing both the transducer (e.g. pen/stylus) axis and the X axis.
+
+  operation get PointerEvent.tiltY(thisObject)
+    return thisObject.[[tiltY]]
+
+helper dom-pointerevent-tilty: “the value MUST be `0`”
+
+  fields PointerEvent
+    [[tiltY]]: integer default 0
+
+prose x3-1-pointerevent-interface: The clockwise rotation (in degrees, in the range of `[0,359]`) of a transducer (e.g. pen/stylus) around its own major axis.
+
+  operation get PointerEvent.twist(thisObject)
+    return thisObject.[[twist]]
+
+helper dom-pointerevent-twist: “the value MUST be `0`”
+
+  fields PointerEvent
+    [[twist]]: integer default 0
+
+prose x3-1-pointerevent-interface: The altitude (in radians) of the transducer (e.g. pen/stylus), in the range `[0,π/2]` — where `0` is parallel to the surface (X-Y plane), and `π/2` is perpendicular to the surface.
+
+  operation get PointerEvent.altitudeAngle(thisObject)
+    return thisObject.[[altitudeAngle]]
+
+helper dom-pointerevent-altitudeangle: “the value MUST be `π/2`”. The event constructing steps give it to every event
+
+  fields PointerEvent
+    [[altitudeAngle]]: Number default +0𝔽
+
+prose x3-1-pointerevent-interface: The azimuth angle (in radians) of the transducer (e.g. pen/stylus), in the range `[0, 2π]`
+
+  operation get PointerEvent.azimuthAngle(thisObject)
+    return thisObject.[[azimuthAngle]]
+
+helper dom-pointerevent-azimuthangle: “the value MUST be `0`”
+
+  fields PointerEvent
+    [[azimuthAngle]]: Number default +0𝔽
+
+prose x3-1-pointerevent-interface: Indicates the device type that caused the event (such as mouse, pen, touch).
+
+  operation get PointerEvent.pointerType(thisObject)
+    return thisObject.[[pointerType]]
+
+helper dom-pointerevent-pointertype: “the value MUST be an empty string”
+
+  fields PointerEvent
+    [[pointerType]]: String default ""
+
+prose x3-1-pointerevent-interface: Indicates if the pointer represents the primary pointer of this pointer type.
+
+  operation get PointerEvent.isPrimary(thisObject)
+    return thisObject.[[isPrimary]]
+
+helper dom-pointerevent-isprimary: “isPrimary = false” is the default of the dictionary
+
+  fields PointerEvent
+    [[isPrimary]]: Boolean default false
+
+prose x3-1-pointerevent-interface: A unique identifier for the pointing device.
+
+  operation get PointerEvent.persistentDeviceId(thisObject)
+    return thisObject.[[persistentDeviceId]]
+
+helper dom-pointerevent-persistentdeviceid: “The `persistentDeviceId` value of `0` MUST be reserved and used to indicate events whose generating device could not be identified”
+
+  fields PointerEvent
+    [[persistentDeviceId]]: integer default 0
+
+prose x3-1-pointerevent-interface: A method that returns the list of coalesced events.
+
+  operation PointerEvent.getCoalescedEvents(thisObject)
+    return thisObject.[[coalesced events list]]
+
+prose x3-1-pointerevent-interface: A method that returns the list of predicted events.
+
+  operation PointerEvent.getPredictedEvents(thisObject)
+    return thisObject.[[predicted events list]]
+
+prose dfn-coalesced-events-list: A `PointerEvent` has an associated coalesced events list (a list of zero or more `PointerEvent`s).
+
+  fields PointerEvent
+    [[coalesced events list]]: List of Object default « »
+
+prose dfn-predicted-events-list: A `PointerEvent` has an associated predicted events list (a list of zero or more `PointerEvent`s).
+
+  fields PointerEvent
+    [[predicted events list]]: List of Object default « »
+
+prose dom-pointerevent: The event constructing steps for `PointerEvent` clones `PointerEventInit`'s `coalescedEvents` to coalesced events list and clones `PointerEventInit`'s `predictedEvents` to predicted events list.
+
+  operation event constructing steps of pointerevents, lists(event, eventInitDict)
+    if event is not an Object with slot [[PointerEvent]] then return ~unused~
+    set event.[[coalesced events list]] = CloneOf(MapGet(eventInitDict, "coalescedEvents"))
+    set event.[[predicted events list]] = CloneOf(MapGet(eventInitDict, "predictedEvents"))
+
+# Clicks (§3.3.12).
+
+prose x3-3-12-1-event-attributes: If the events are generated by a non-pointing device (such as voice recognition software or a keyboard interaction), `pointerId` MUST be `-1` and `pointerType` MUST be an empty string.
+
+  operation NoPointingDeviceMadeIt(event)
+    set event.[[pointerId]] = -1
+    set event.[[pointerType]] = ""
+
+# Tilts and angles (§3.1.5). An event that a program makes has both, when it is given one of them.
+
+prose x3-1-5-converting-between-tiltx-tilty-and-altitudeangle-azimuthangle: User agents MUST use the following algorithm for converting these values.
+
+  operation event constructing steps of pointerevents, angles(event, eventInitDict)
+    if event is not an Object with slot [[PointerEvent]] then return ~unused~
+    let hasTilt = HasOneOf(eventInitDict, "tiltX", "tiltY")
+    let hasAngle = HasOneOf(eventInitDict, "altitudeAngle", "azimuthAngle")
+    if MapHas(eventInitDict, "altitudeAngle") is false then set event.[[altitudeAngle]] = Number::divide(3.1415926535897932𝔽, 2𝔽)
+    if hasTilt is true and hasAngle is false then
+      let angles = Tilt2Spherical(event.[[tiltX]], event.[[tiltY]])
+      set event.[[altitudeAngle]] = angles["altitudeAngle"]
+      set event.[[azimuthAngle]] = angles["azimuthAngle"]
+    else if hasAngle is true and hasTilt is false then
+      let tilts = Spherical2Tilt(event.[[altitudeAngle]], event.[[azimuthAngle]])
+      set event.[[tiltX]] = tilts["tiltX"]
+      set event.[[tiltY]] = tilts["tiltY"]
+
+helper dom-pointereventinit: “`tiltX`” and the other three have no default in the dictionary, and whether one is there says which of the two the event was given
+
+  operation HasOneOf(eventInitDict, one, other)
+    if MapHas(eventInitDict, one) is true or MapHas(eventInitDict, other) is true then return true else return false
+
+helper x3-1-5-converting-between-tiltx-tilty-and-altitudeangle-azimuthangle: `spherical2tilt(altitudeAngle, azimuthAngle)` of example 1, which is a program, so its sums are those of Numbers, and its π is `Math.PI`. “When the user agent calculates `tiltX` / `tiltY` from `azimuthAngle` / `altitudeAngle` it SHOULD round the final integer values using Math.round rules”
+
+  operation Spherical2Tilt(altitudeAngle, azimuthAngle)
+    let pi = 3.1415926535897932𝔽
+    let half = Number::divide(pi, 2𝔽)
+    let threeHalves = Number::divide(Number::multiply(3𝔽, pi), 2𝔽)
+    let whole = Number::multiply(2𝔽, pi)
+    let radToDeg = Number::divide(180𝔽, pi)
+    let tiltXrad = +0𝔽
+    let tiltYrad = +0𝔽
+    if altitudeAngle = 0 then
+      if azimuthAngle = 0 or azimuthAngle = whole then set tiltXrad = half
+      if azimuthAngle = half then set tiltYrad = half
+      if azimuthAngle = pi then set tiltXrad = -half
+      if azimuthAngle = threeHalves then set tiltYrad = -half
+      if azimuthAngle > 0 and azimuthAngle < half then set tiltXrad = half; set tiltYrad = half
+      if azimuthAngle > half and azimuthAngle < pi then set tiltXrad = -half; set tiltYrad = half
+      if azimuthAngle > pi and azimuthAngle < threeHalves then set tiltXrad = -half; set tiltYrad = -half
+      if azimuthAngle > threeHalves and azimuthAngle < whole then set tiltXrad = half; set tiltYrad = -half
+    else
+      let tanAlt = ! Call(%Math.tan%, undefined, « altitudeAngle »)
+      set tiltXrad = ! Call(%Math.atan%, undefined, « Number::divide(! Call(%Math.cos%, undefined, « azimuthAngle »), tanAlt) »)
+      set tiltYrad = ! Call(%Math.atan%, undefined, « Number::divide(! Call(%Math.sin%, undefined, « azimuthAngle »), tanAlt) »)
+    return MapOf(« "tiltX", TheRoundedNumberOf(Number::multiply(tiltXrad, radToDeg)) », « "tiltY", TheRoundedNumberOf(Number::multiply(tiltYrad, radToDeg)) »)
+
+helper x3-1-5-converting-between-tiltx-tilty-and-altitudeangle-azimuthangle: “using Math.round rules”
+
+  operation TheRoundedNumberOf(number)
+    return #toMath(! Call(%Math.round%, undefined, « number »))
+
+helper x3-1-5-converting-between-tiltx-tilty-and-altitudeangle-azimuthangle: `tilt2spherical(tiltX, tiltY)` of example 1
+
+  operation Tilt2Spherical(tiltX, tiltY)
+    let pi = 3.1415926535897932𝔽
+    let half = Number::divide(pi, 2𝔽)
+    let tiltXrad = Number::divide(Number::multiply(#toNumber(tiltX), pi), 180𝔽)
+    let tiltYrad = Number::divide(Number::multiply(#toNumber(tiltY), pi), 180𝔽)
+    let azimuthAngle = +0𝔽
+    if tiltX = 0 then
+      if tiltY > 0 then set azimuthAngle = half
+      else if tiltY < 0 then set azimuthAngle = Number::divide(Number::multiply(3𝔽, pi), 2𝔽)
+    else if tiltY = 0 then
+      if tiltX < 0 then set azimuthAngle = pi
+    else if #abs(tiltX) is not 90 and #abs(tiltY) is not 90 then
+      let tanX = ! Call(%Math.tan%, undefined, « tiltXrad »)
+      let tanY = ! Call(%Math.tan%, undefined, « tiltYrad »)
+      set azimuthAngle = ! Call(%Math.atan2%, undefined, « tanY, tanX »)
+      if azimuthAngle < 0 then set azimuthAngle = Number::add(azimuthAngle, Number::multiply(2𝔽, pi))
+    let altitudeAngle = +0𝔽
+    if #abs(tiltX) is not 90 and #abs(tiltY) is not 90 then
+      if tiltX = 0 then set altitudeAngle = Number::subtract(half, ! Call(%Math.abs%, undefined, « tiltYrad »))
+      else if tiltY = 0 then set altitudeAngle = Number::subtract(half, ! Call(%Math.abs%, undefined, « tiltXrad »))
+      else
+        let x = ! Call(%Math.pow%, undefined, « ! Call(%Math.tan%, undefined, « tiltXrad »), 2𝔽 »)
+        let y = ! Call(%Math.pow%, undefined, « ! Call(%Math.tan%, undefined, « tiltYrad »), 2𝔽 »)
+        set altitudeAngle = ! Call(%Math.atan%, undefined, « Number::divide(1𝔽, ! Call(%Math.sqrt%, undefined, « Number::add(x, y) »)) »)
+    return MapOf(« "altitudeAngle", altitudeAngle », « "azimuthAngle", azimuthAngle »)
+
+# WheelEvent (§12.1).
+
+prose interface-wheelevent: In user agents where the default action of the `wheel` event is to scroll, the value MUST be the measurement along the x-axis (in pixels, lines, or pages) to be scrolled in the case where the event is not cancelled.
+
+  operation get WheelEvent.deltaX(thisObject)
+    return thisObject.[[deltaX]]
+
+helper dom-wheelevent-deltax: “The un-initialized value of this attribute MUST be `0.0`”
+
+  fields WheelEvent
+    [[deltaX]]: Number default +0𝔽
+
+prose interface-wheelevent: In user agents where the default action of the `wheel` event is to scroll, the value MUST be the measurement along the y-axis (in pixels, lines, or pages) to be scrolled in the case where the event is not cancelled.
+
+  operation get WheelEvent.deltaY(thisObject)
+    return thisObject.[[deltaY]]
+
+helper dom-wheelevent-deltay: “The un-initialized value of this attribute MUST be `0.0`”
+
+  fields WheelEvent
+    [[deltaY]]: Number default +0𝔽
+
+prose interface-wheelevent: In user agents where the default action of the `wheel` event is to scroll, the value MUST be the measurement along the z-axis (in pixels, lines, or pages) to be scrolled in the case where the event is not cancelled.
+
+  operation get WheelEvent.deltaZ(thisObject)
+    return thisObject.[[deltaZ]]
+
+prose interface-wheelevent: The un-initialized value of this attribute MUST be `0.0`.
+
+  fields WheelEvent
+    [[deltaZ]]: Number default +0𝔽
+
+prose interface-wheelevent: The `deltaMode` attribute contains an indication of the units of measurement for the delta values.
+
+  operation get WheelEvent.deltaMode(thisObject)
+    return thisObject.[[deltaMode]]
+
+prose interface-wheelevent: The un-initialized value of this attribute MUST be `0`.
+
+  fields WheelEvent
+    [[deltaMode]]: integer default 0
+
+prose interface-wheelevent: This attribute must be `true` if this event is synthesized by the platform to simulate scroll inertia after the user has ended the physical scroll interaction (e.g. lifted the finger from a trackpad after a fling), and `false` otherwise.
+
+  operation get WheelEvent.momentum(thisObject)
+    return thisObject.[[momentum]]
+
+prose interface-wheelevent: The un-initialized value of this attribute MUST be `false`.
+
+  fields WheelEvent
+    [[momentum]]: Boolean default false

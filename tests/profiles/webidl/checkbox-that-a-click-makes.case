@@ -1,0 +1,10 @@
+# not yet: chromium, firefox
+# What an `input` does when it is activated goes by the type that it has behind the listeners (HTML §4.10.5, the activation behavior for `input` elements, step 2), so one that has become a checkbox in its click fires `change`, though
+# nothing was checked. Chromium and Firefox fire nothing. Chromium 159.0.8154.112, Firefox 162.0.2 and WebKit 27.2, Jan 1 2027.
+
+(() => { const root = document.documentElement ?? document.appendChild(document.createElement('html')), c = root.appendChild(document.createElement('input')); let n = 0; c.onclick = () => { c.type = 'checkbox'; }; c.onchange = () => n++; c.click(); c.remove(); return n; })()
+
+standard, webkit:
+1
+chromium, firefox:
+0

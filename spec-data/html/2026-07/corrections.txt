@@ -711,3 +711,79 @@ correction close-event-of-a-port
     perform FireAnEvent("close", otherPort, TheInterface("Event"), Record {  })
   becomes
     note "(left out) no browser fires it"
+
+# A handler that is a function runs in a document without scripting, as a listener does, and a text there never becomes one: docs/spec-issues/handlers-in-a-document-without-scripting.md.
+correction handlers-in-a-document-without-scripting
+  in the-event-handler-processing-algorithm TheEventHandlerProcessingAlgorithm
+  step 1
+    if IsScriptingDisabledFor(eventTarget) is true then return ~unused~
+  becomes
+    note "(left out) only the text of a handler is not compiled there"
+
+correction handlers-in-a-document-without-scripting
+  in getting-the-current-value-of-the-event-handler GetTheCurrentValueOfTheEventHandler
+  step 3.2
+    if document.[[active sandboxing flag set]] contains ~sandboxed scripts browsing context flag~ then return null
+  becomes
+    if IsScriptingDisabledFor(document) is true then return null
+
+# A `click()` on a disabled `option` or `optgroup` does nothing: docs/spec-issues/click-on-a-disabled-option.md.
+correction click-on-a-disabled-option
+  in dom-click HTMLElement.click
+  step 1
+    if IsAFormControlThatIsDisabled(thisObject) is true then return ~unused~
+  becomes
+    if IsAFormControlThatIsDisabled(thisObject) is true or IsADisabledOptionOrGroup(thisObject) is true then return ~unused~
+
+# A program's click on a checkbox or a radio button counts as one of the user: docs/spec-issues/clicks-that-make-checkedness-dirty.md.
+correction clicks-that-make-checkedness-dirty
+  in the-input-element:legacy-pre-activation-behavior LegacyPreActivationBehaviorOfInputElements
+  step 1
+    if TheStateOfAnInput(element) is "checkbox" then perform SetTheCheckedness(element, TheOtherCheckedness(element)); set element.[[indeterminateness]] = false
+  becomes
+    if TheStateOfAnInput(element) is one of ("checkbox", "radio") then set element.[[dirty checkedness flag]] = true
+    if TheStateOfAnInput(element) is "checkbox" then perform SetTheCheckedness(element, TheOtherCheckedness(element)); set element.[[indeterminateness]] = false
+
+# When radio buttons that come or change together leave each other unchecked, and whom a click on one tells: docs/spec-issues/radio-buttons-that-change-together.md.
+correction radio-buttons-that-change-together
+  in radio-button-state-(type=radio) UncheckTheOthersOfItsRadioButtonGroup
+  step 2.1
+    if other is not element then set other.[[checkedness]] = false
+  becomes
+    if other is not element and IsYetToBeInserted(other) is false then set other.[[checkedness]] = false
+
+correction radio-buttons-that-change-together
+  in radio-button-state-(type=radio) SetTheCheckedness
+  step 1
+    set element.[[checkedness]] = value
+  becomes
+    if element.[[checkedness]] is value then return ~unused~
+    set element.[[checkedness]] = value
+
+correction radio-buttons-that-change-together
+  in radio-button-state-(type=radio) InsertionStepsOfAnInputElement
+  step 3
+    if IsConnected(element) is true then perform UncheckTheOthersOfItsRadioButtonGroup(element)
+  becomes
+    if IsInADocumentOrHasAForm(element) is true then perform UncheckTheOthersOfItsRadioButtonGroup(element)
+
+correction radio-buttons-that-change-together
+  in radio-button-state-(type=radio) ItsGroupHasChanged
+  step 1
+    if IsAnHTMLElementNamed(element, "input") is true then perform UncheckTheOthersOfItsRadioButtonGroup(element)
+  becomes
+    if IsAnHTMLElementNamed(element, "input") is true and IsInADocumentOrHasAForm(element) is true then perform UncheckTheOthersOfItsRadioButtonGroup(element)
+
+correction radio-buttons-that-change-together
+  in the-input-element:legacy-canceled-activation-behavior LegacyCanceledActivationBehaviorOfInputElements
+  step 2
+    if TheStateOfAnInput(element) is "radio" then if IsStillInItsRadioButtonGroup(element, WhatWasBeforeTheActivation(element).[[reference]]) is true then perform SetTheCheckedness(WhatWasBeforeTheActivation(element).[[reference]], true) else set element.[[checkedness]] = false
+  becomes
+    if TheStateOfAnInput(element) is "radio" then if HaveTheSameNameAndForm(element, WhatWasBeforeTheActivation(element).[[reference]]) is true then perform SetTheCheckedness(WhatWasBeforeTheActivation(element).[[reference]], true) else set element.[[checkedness]] = false
+
+correction radio-buttons-that-change-together
+  in radio-button-state-(type=radio):input-activation-behavior InputActivationBehaviorOfARadioButton
+  step 1
+    if IsConnected(element) is false then return ~unused~
+  becomes
+    if IsConnected(element) is false or WhatWasBeforeTheActivation(element).[[checkedness]] is true then return ~unused~

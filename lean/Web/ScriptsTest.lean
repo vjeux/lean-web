@@ -39,7 +39,7 @@ def programWith (own : List Alg) : Machine.Program :=
     n%"PrepareToRunScript", n%"CleanUpAfterRunningScript", n%"TopmostScriptHavingExecutionContext", n%"SkipWhenDeterminingIncumbentCounterOf", n%"PrepareToRunACallback",
     n%"CleanUpAfterRunningACallback", n%"TheIncumbentSettingsObject", n%"QueueATask", n%"QueueAMicrotask", n%"PerformAMicrotaskCheckpoint", n%"IsAnOpaqueOrigin", n%"SameOrigin", n%"SameOriginDomain",
     n%"PerformASecurityCheck", n%"CrossOriginProperties", n%"IsPlatformObjectSameOrigin", n%"IsASecureContext", n%"IsANonSecureContext",
-    n%"HasAMicrotask", n%"DequeueAMicrotask", n%"EnqueueAMicrotask", n%"RunStepsInARealm", n%"AnExecutionContextOfAScript", n%"OnlyStepsOfATaskRun", n%"QueueAGlobalTask"]
+    n%"HasAMicrotask", n%"DequeueAMicrotask", n%"EnqueueAMicrotask", n%"RunStepsInARealm", n%"AnExecutionContextOfAScript", n%"OnlyStepsOfATaskRun", n%"QueueAGlobalTask", n%"ANewTimerID"]
   let ofLanguage := [n%"MakeBasicObject", n%"SameValue", n%"SameType", n%"SameValueNonNumber", n%"Completion", n%"ThrowCompletion", n%"NormalCompletion"]
   let given := newContext :: own ++ ofHtml.filterMap Gen.Html.R202607.program.algs.find? ++ ofLanguage.filterMap es.algs.find? ++ [n%"HostEquals"].filterMap Gen.Url.R202608.program.algs.find?
   let infra := Gen.Infra.R202607.program
@@ -249,6 +249,23 @@ theorem what_another_origin_may_ask :
     [(u%"https", n%"Window", [true, true, true, true, false, false, false]), (u%"http", n%"Window", [true, true, true, true, true, true, true]),
      (u%"https", n%"Node", [true, true, true, true, true, true, true])].all (fun (scheme, slot, types) =>
       same (gives [mainOfChecks, newException] [tuple scheme .null .null, .e slot, members]) (allowed types)) = true := by decide +kernel
+
+/-! ## The numbers of timers (§8.7) -/
+
+/-- `Main ( last, kept )`: the next four numbers that a window gives to timers when `last` was the one before, and the keys of `kept` are those of timers that still wait. -/
+def mainOfTimers : Alg :=
+  let next : Expr := .call n%"ANewTimerID" [x n%"global"]
+  case n%"Main" [n%"last", n%"kept"] [
+    .let_ 1 n%"global" (.record n%"global object" [n%"last timer ID", n%"map of setTimeout and setInterval IDs"] [x n%"last", x n%"kept"]),
+    .let_ 2 n%"ids" (.list [next]),
+    .act 3 .append [next, x n%"ids"], .act 4 .append [next, x n%"ids"], .act 5 .append [next, x n%"ids"],
+    .return_ 6 (x n%"ids")]
+
+/-- spec 020 FR1 (HTML §8.7, the timer initialization steps, step 2): a window counts its timers from 1 on, and behind the last number that `setTimeout()` can return, a `long`, from 1 on again, past those that still
+wait. All three browsers count so (docs/open-points.md). -/
+theorem numbers_of_timers_begin_anew :
+    same (.xs [gives [mainOfTimers] [0, .m []], gives [mainOfTimers] [2147483646, .m [(1, .null), (3, .null)]]]) (.xs [.xs [1, 2, 3, 4], .xs [2147483647, 2, 4, 5]]) = true := by
+  decide +kernel
 
 /-! ## Secure contexts (§8.1.3.5) -/
 

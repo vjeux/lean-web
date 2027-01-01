@@ -1,0 +1,10 @@
+# not yet: firefox
+# A radio button that the `checked` attribute checks unchecks the other one of its group, also in a tree that is no document (HTML §4.10.5.1.15, the phenomena). In Firefox the attribute doesn't check it there. Chromium
+# 159.0.8154.112, Firefox 162.0.2 and WebKit 27.2, Jan 1 2027.
+
+(() => { const p = document.createElement('p'), [a, b] = [0, 0].map(() => { const e = p.appendChild(document.createElement('input')); e.type = 'radio'; e.name = 'n'; return e; }); a.checked = true; b.setAttribute('checked', ''); return [a, b].map((e) => +e.checked).join(''); })()
+
+standard, chromium, webkit:
+"01"
+firefox:
+"10"

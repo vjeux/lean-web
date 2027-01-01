@@ -1,0 +1,9 @@
+# The tables of this text, row by row: those of its properties, attributes and elements, and those that its phrasebook asks for (docs/notation.md, "Tables of a fixed form").
+# `notation web lists` writes them from the page, and `gen --check` compares them with it.
+
+data pointerevents-constants: what the text says of each in its table
+
+  table pointerevents-constants ("Id", "Interface", "Name", "Meaning")
+    "dom-wheelevent-dom_delta_pixel" => "WheelEvent" => "DOM_DELTA_PIXEL" => "The units of measurement for the delta MUST be pixels. This is the most typical case in most operating system and implementation configurations."
+    "dom-wheelevent-dom_delta_line" => "WheelEvent" => "DOM_DELTA_LINE" => "The units of measurement for the delta MUST be individual lines of text. This is the case for many form controls."
+    "dom-wheelevent-dom_delta_page" => "WheelEvent" => "DOM_DELTA_PAGE" => "The units of measurement for the delta MUST be pages, either defined as a single screen or as a demarcated page."

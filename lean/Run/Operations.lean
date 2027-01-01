@@ -35,7 +35,6 @@ abbrev at_ (x f : Name) : Expr := .field (var x) f
 def ownIDL : String := "
 [Exposed=Window] interface Animation : EventTarget { };
 [Exposed=Window] interface CSSPseudoElement : EventTarget { };
-[Exposed=Window] interface UIEvent : Event { };
 interface mixin LinkStyle { };
 partial interface Element { Element? find(DOMString name); };"
 
@@ -92,6 +91,9 @@ def ownSteps : List Alg := [
   step n%"Operations.QueueAnElementTask" [n%"source", n%"element", n%"steps"] [
     .if_ 1 (.hasField Host.Test.agentRecord n%"tasks of the shell") [] [.set 0x0100 tasks (.list [])],
     .act 2 .append [var n%"steps", tasks]],
+  /- The one that was queued last, and one that is taken back: the steps stand for their task here. -/
+  step n%"Operations.TheJustQueuedTask" [] [.return_ 1 (.prim .last [tasks])],
+  step n%"Operations.RemoveFromItsTaskQueue" [n%"task"] [.act 1 .remove [var n%"task", tasks]],
   step n%"Operations.Built" [n%"tree", n%"parent", n%"document"] [
     .if_ 1 (.hasField (var n%"tree") n%"data") [
       .let_ 0x0101 n%"text" (.call n%"CreateANode" [.call n%"TheInterface" [str u%"Text"], var n%"document"]),
@@ -943,7 +945,8 @@ def ready : Except String Ready := do
   let shell := { Run.Interfaces.shell with
     algs := ← Run.Interfaces.withoutTwice (Run.Interfaces.shell.algs.toList ++ stand.map fun a => (a.id, a))
     fills := Run.Interfaces.shell.fills.filter (·.id != n%"HostDefineGlobalProperties") ++ [defineGlobalProperties] }
-  let others := reals ++ [(n%"Operations.Fetch", n%"Fetch"), (n%"Operations.QueueAnElementTask", n%"QueueAnElementTask"), (n%"Operations.TheLanguagePreferencesOfTheUser", n%"TheLanguagePreferencesOfTheUser")].filterMap fun (own, theirs) =>
+  let others := reals ++ [(n%"Operations.Fetch", n%"Fetch"), (n%"Operations.QueueAnElementTask", n%"QueueAnElementTask"), (n%"Operations.TheJustQueuedTask", n%"TheJustQueuedTask"),
+      (n%"Operations.RemoveFromItsTaskQueue", n%"RemoveFromItsTaskQueue"), (n%"Operations.TheLanguagePreferencesOfTheUser", n%"TheLanguagePreferencesOfTheUser")].filterMap fun (own, theirs) =>
     (ownSteps.find? (·.id == own)).map ({ · with id := theirs })
   let texts := texts.map fun p => { p with algs := .ofEntries (p.algs.toList.map fun (id, a) => (id, match others.find? (·.id == id) with | some r => r | none => { a with quantities := true })) }
   match Program.link (Ecma.Gen.Es2026.AnnexB.program :: shell :: texts) with

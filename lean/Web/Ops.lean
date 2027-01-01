@@ -235,6 +235,22 @@ def appendToTaskQueue (source : Name) (task : Value M) : Op M (State M) := fun _
     | false => .stop (.unsupported n%"steps in parallel that queue a task on another source")
   | true, true, .task _ => .stop (.stuck n%"AppendToTaskQueue" 0 n%"another task is about to run")
 
+/-- Whether a task is the one that a Record stands for. -/
+def isTheTask (r : Ref) (t : Task M) : Bool := match t.item with
+  | .record a => Nat.beq a r
+  | _ => false
+
+/-- `TheJustQueuedTask ( )`: “the just-queued task” (HTML §4.11.1, queue a details toggle event task, step 3): the one that was queued last of those that wait. -/
+def theJustQueuedTask : Op M (State M) := fun _ σ s =>
+  match s.tasks.foldl (fun (last : Option (Task M)) t => match last with
+      | some one => if one.made < t.made then some t else last
+      | none => some t) none with
+  | some t => .value t.item σ s
+  | none => .stop (.stuck n%"TheJustQueuedTask" 0 n%"no task waits")
+
+/-- `RemoveFromItsTaskQueue ( task )`: “Remove …'s task from its task queue” (HTML §4.11.1, queue a details toggle event task, step 1.2). One that has run is in none. -/
+def removeFromItsTaskQueue (r : Ref) : Op M (State M) := act Host.unused fun s => { s with tasks := s.tasks.filter (!isTheTask r ·) }
+
 /-! ## The port message queues (HTML §9.4.4)
 
 Whether the queue of a port is enabled and whether the port has been shipped are fields of the port. The host is told of both with each task, and when they change. -/
@@ -595,7 +611,7 @@ def named (alg : AlgId) : List (Name × Op M (State M)) → Option (Op M (State 
 def noArgs : List (Name × Op M (State M)) :=
   [(n%"NextWork", nextWork), (n%"IsAnyTaskRunnable", isAnyTaskRunnable), (n%"TheChosenTaskQueue", theChosenTaskQueue),
    (n%"HasAMicrotask", hasAMicrotask), (n%"DequeueAMicrotask", dequeueAMicrotask), (n%"LeaveTheCause", leaveTheCause),
-   (n%"UnsafeSharedCurrentTime", unsafeSharedCurrentTime),
+   (n%"UnsafeSharedCurrentTime", unsafeSharedCurrentTime), (n%"TheJustQueuedTask", theJustQueuedTask),
    (n%"ThePageToOpen", thePageToOpen), (n%"#registersForCleanup", registersForCleanup), (n%"#currentTime", currentTime),
    (n%"#currentTimeInNanoseconds", currentTimeInNanoseconds), (n%"#random", random), (n%"CollectGarbageBetweenTasks", collectGarbageBetweenTasks),
    (n%"WaitAWhile", waited n%"WaitAWhile")]
@@ -613,6 +629,7 @@ def oneArg (a : Value M) : List (Name × Op M (State M)) :=
    (n%"KeepTheDocument", match a with | .obj o => keepTheDocument o | _ => wrong n%"KeepTheDocument" n%"not an object"),
    (n%"ThePortMessageQueueIsEnabled", match a with | .obj o => thePortMessageQueueIsEnabled o | _ => wrong n%"ThePortMessageQueueIsEnabled" n%"not an object"),
    (n%"ThePortHasBeenShipped", match a with | .obj o => thePortHasBeenShipped o | _ => wrong n%"ThePortHasBeenShipped" n%"not an object"),
+   (n%"RemoveFromItsTaskQueue", match a with | .record task => removeFromItsTaskQueue task | _ => wrong n%"RemoveFromItsTaskQueue" n%"not a task"),
    (n%"TakeTheFirstRunnableTask", match a with
       | .enum source => takeTheFirstRunnableTask source
       | _ => wrong n%"TakeTheFirstRunnableTask" n%"not a task queue"),

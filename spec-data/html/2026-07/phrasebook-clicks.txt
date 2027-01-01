@@ -1,0 +1,147 @@
+# The words of what a click does to an element of HTML (§4.6.4, §4.10.4 to §4.10.6, §4.11.1, §4.11.2, §6.12.1).
+
+[slots]
+indeterminateness
+selected coordinate
+details toggle task tracker
+
+[host]
+queue-a-details-toggle-event-task: host operation TheJustQueuedTask()
+toggle-task-tracker: host operation RemoveFromItsTaskQueue(task)
+
+[definitions]
+queue-a-details-toggle-event-task: operation QueueADetailsToggleEventTask(element, oldState, newState)
+ensure-details-exclusivity-by-closing-other-elements-if-needed: operation EnsureDetailsExclusivityByClosingOtherElementsIfNeeded(element)
+event-uni: operation UserNavigationInvolvement(event)
+labeled-control: operation LabeledControl(label)
+summary-for-its-parent-details: operation IsTheSummaryForItsParentDetails(element)
+popover-target-element: operation PopoverTargetElement(node)
+popover-target-attribute-activation-behavior: operation PopoverTargetAttributeActivationBehavior(node, eventTarget): normal | throw
+check-popover-validity: operation CheckPopoverValidity(element, expectedToBeShowing, expectedDocument): normal | throw
+determine-if-command-is-valid: operation DetermineIfACommandIsValidForATarget(command, target)
+
+[line]
+perform RemoveFromItsTaskQueue(element.[[details toggle task tracker]].[[task]])
+  Remove _element_'s details toggle task tracker's task from its task queue.
+perform QueueAnElementTask(~DOM manipulation task source~, element, closure())
+  Queue an element task given the DOM manipulation task source and _element_ to run the following steps:
+set element.[[details toggle task tracker]] = toggle task tracker { [[task]]: TheJustQueuedTask(), [[old state]]: oldState }
+  Set _element_'s details toggle task tracker to a struct with task set to the just-queued task and old state set to _oldState_.
+assert not some member in groupMembers satisfies (member is not otherElement and HasContentAttribute(member, "open") is true)
+  Assert: _otherElement_ is the only element in _groupMembers_ that has the `open` attribute set.
+perform RemoveAnAttributeByName("open", otherElement)
+  Remove the `open` attribute on _otherElement_.
+assert event.[[dispatch flag]] is false
+  Assert: this algorithm is being called as part of an activation behavior definition.
+if event.[[isTrusted]] is true then return "activation"
+  If _event_'s `isTrusted` is initialized to true, then return *"activation"*.
+if IsMutable(element) is false and TheStateOfAnInput(element) is not one of ("checkbox", "radio") then return ~unused~
+  If _element_ is not mutable, and _element_'s `type` attribute is neither in the Checkbox nor in the Radio state, then return.
+perform ? RunTheInputActivationBehavior(element, event)
+  Run _element_'s input activation behavior, if any, and do nothing otherwise.
+if element.[[form owner]] is not null and TheStateOfAnInput(element) is not "button" then return ~unused~
+  If _element_ has a form owner and _element_'s `type` attribute is not in the Button state, then return.
+if element.[[form owner]] is null then return ~unused~
+  If the element does not have a form owner, then return.
+if event.[[isTrusted]] is true then set element.[[selected coordinate]] = TheCoordinateTheUserSelected(element, event)
+  If the user activated the control while explicitly selecting a coordinate, then set the element's selected coordinate to that coordinate.
+perform ? ResetAForm(element.[[form owner]])
+  Reset the form owner from the element.
+if TheStateOfAnInput(element) is "checkbox" then perform SetTheCheckedness(element, TheOtherCheckedness(element)); set element.[[indeterminateness]] = false
+  If this element's `type` attribute is in the Checkbox state, then set this element's checkedness to its opposite value (i.e. true if it is false, false if it is true) and set this element's indeterminateness to false.
+if TheStateOfAnInput(element) is "radio" then perform SetTheCheckedness(element, true)
+  If this element's `type` attribute is in the Radio Button state, then get a reference to the element in this element's radio button group that has its checkedness set to true, if any, and then set this element's checkedness to true.
+if TheStateOfAnInput(element) is "checkbox" then set element.[[checkedness]] = WhatWasBeforeTheActivation(element).[[checkedness]]; set element.[[indeterminateness]] = WhatWasBeforeTheActivation(element).[[indeterminateness]]
+  If the element's `type` attribute is in the Checkbox state, then set the element's checkedness and the element's indeterminateness back to the values they had before the legacy-pre-activation behavior was run.
+if TheStateOfAnInput(element) is "radio" then if IsStillInItsRadioButtonGroup(element, WhatWasBeforeTheActivation(element).[[reference]]) is true then perform SetTheCheckedness(WhatWasBeforeTheActivation(element).[[reference]], true) else set element.[[checkedness]] = false
+  If this element's `type` attribute is in the Radio Button state, then if the element to which a reference was obtained in the legacy-pre-activation behavior, if any, is still in what is now this element's radio button group, if it still has one, and if so, set that element's checkedness to true; or else, if there was no such element, or that element is no longer in this element's radio button group, or if this element no longer has a radio button group, set this element's checkedness to false.
+if element.[[form owner]] is not null then
+  If _element_ has a form owner:
+if IsASubmitButton(element) is true then perform ? SubmitAFormElement(element.[[form owner]], element, UserNavigationInvolvement(event)); return ~unused~
+  If _element_ is a submit button, then submit _element_'s form owner from _element_ with userInvolvement set to _event_'s user navigation involvement, and return.
+if StateOfTheAttribute(element, "type") is "reset" then perform ? ResetAForm(element.[[form owner]]); return ~unused~
+  If _element_'s `type` attribute is in the Reset Button state, then reset _element_'s form owner, and return.
+if StateOfTheAttribute(element, "type") is ~Auto~ then return ~unused~
+  If _element_'s `type` attribute is in the Auto state, then return.
+let target = GetTheAttrAssociatedElement(element, "commandfor", TheInterface("Element"))
+  Let _target_ be the result of running _element_'s get the `commandfor`-associated element.
+let command = AttributeValue(element, "command")
+  Let _command_ be _element_'s `command` attribute.
+if TheStateOfACommand(command) is ~Custom~ then return ~unused~
+  If _command_ is in the Custom state, then return.
+if TheStateOfACommand(command) is "hide-popover" then
+  If _command_ is in the Hide Popover state:
+let validity = CheckPopoverValidityOrFalse(target, true)
+  Let _validity_ be the result of running check popover validity given _target_, true, and null. If this throws an exception, catch it, and let _validity_ be false.
+else if TheStateOfACommand(command) is "toggle-popover" then
+  Otherwise, if _command_ is in the Toggle Popover state:
+let validity = CheckPopoverValidityOrFalse(target, false)
+  Let _validity_ be the result of running check popover validity given _target_, false, and null. If this throws an exception, catch it, and let _validity_ be false.
+else if TheStateOfACommand(command) is "show-popover" then
+  Otherwise, if _command_ is in the Show Popover state:
+else if IsAnHTMLElementNamed(target, "dialog") is true then perform ? CommandStepsForDialogElements(target, element, command)
+  Otherwise, if this standard defines command steps for _target_'s local name, then run the corresponding command steps given _target_, _element_, and _command_.
+if TheStateOfACommand(command) is ~Unknown~ then return false
+  If _command_ is in the Unknown state, then return false.
+if TheStateOfACommand(command) is ~Custom~ then return true
+  If _command_ is in the Custom state, then return true.
+if target is not an Object with slot [[HTMLElement]] then return false
+  If _target_ is not an HTML element, then return false.
+if TheStateOfACommand(command) is one of ("toggle-popover", "show-popover", "hide-popover") then return true
+  If _command_ is in any of the following states: • Toggle Popover. • Show Popover. • Hide Popover. then return true.
+if IsAnHTMLElementNamed(target, "dialog") is false then return false
+  If this standard does not define is valid command steps for _target_'s local name, then return false.
+return IsValidCommandStepsForDialogElements(command)
+  Otherwise, return the result of running _target_'s corresponding is valid command steps given _command_.
+if TheStateOfACommand(command) is one of ("close", "request-close", "show-modal") then return true
+  If _command_ is in the Close state, the Request Close state, or the Show Modal state, then return true.
+if IsAButton(node) is false then return null
+  If _node_ is not a button, then return null.
+if node.[[form owner]] is not null and IsASubmitButton(node) is true then return null
+  If _node_ has a form owner and _node_ is a submit button, then return null.
+let popoverElement = GetTheAttrAssociatedElement(node, "popovertarget", TheInterface("Element"))
+  Let _popoverElement_ be the result of running _node_'s get the `popovertarget`-associated element.
+if IsInNoPopoverState(popoverElement) is true then return null
+  If _popoverElement_'s `popover` attribute is in the No Popover state, then return null.
+if IsShadowIncludingInclusiveAncestor(popover, eventTarget) is true and IsShadowIncludingDescendant(popover, node) is true then return ~unused~
+  If _eventTarget_ is a shadow-including inclusive descendant of _popover_ and _popover_ is a shadow-including descendant of _node_, then return.
+if StateOfTheAttribute(node, "popovertargetaction") is "show" and popover.[[popover visibility state]] is ~showing~ then return ~unused~
+  If _node_'s `popovertargetaction` attribute is in the show state and _popover_'s popover visibility state is showing, then return.
+if StateOfTheAttribute(node, "popovertargetaction") is "hide" and popover.[[popover visibility state]] is ~hidden~ then return ~unused~
+  If _node_'s `popovertargetaction` attribute is in the hide state and _popover_'s popover visibility state is hidden, then return.
+let validity = CheckPopoverValidityOrFalse(popover, false)
+  Let _validity_ be the result of running check popover validity given _popover_, false, and null. If this throws an exception, catch it, and let _validity_ be false.
+if IsInNoPopoverState(element) is true then return ThrowCompletion(NewDOMException("NotSupportedError"))
+  If _element_'s `popover` attribute is in the No Popover state, then throw a *"NotSupportedError"* `DOMException`.
+if IsConnected(element) is false or IsFullyActive(element.[[node document]]) is false or expectedDocument is not null and element.[[node document]] is not expectedDocument or IsAnHTMLElementNamed(element, "dialog") is true and element.[[is modal]] is true or IsItsFullscreenFlagSet(element) is true then return ThrowCompletion(NewDOMException("InvalidStateError"))
+  If any of the following are true: • _element_ is not connected; • _element_'s node document is not fully active; • _expectedDocument_ is not null and _element_'s node document is not _expectedDocument_; • _element_ is a `dialog` element and its is modal is set to true; or • _element_'s fullscreen flag is set, then throw an *"InvalidStateError"* `DOMException`.
+if element.[[parent]] is null then return false
+  If this `summary` element has no parent, then return false.
+let parent = element.[[parent]]
+  Let _parent_ be this `summary` element's parent.
+if TheFirstSummaryOf(parent) is not element then return false
+  If _parent_'s first `summary` element child is not this `summary` element, then return false.
+if IsTheSummaryForItsParentDetails(element) is false then return ~unused~
+  If this `summary` element is not the summary for its parent details, then return.
+if HasContentAttribute(parent, "open") is true then perform RemoveAnAttributeByName("open", parent) else perform SetAnAttributeValue(parent, "open", "")
+  If the `open` attribute is present on _parent_, then remove it. Otherwise, set _parent_'s `open` attribute to the empty string.
+if HasContentAttribute(element, "href") is false then return ~unused~
+  If _element_ has no `href` attribute, then return.
+if IsAnHTMLElementNamed(element, "a") is true and IsAnHTMLElementNamed(event.[[target]], "img") is true and HasContentAttribute(event.[[target]], "ismap") is true then
+  If _element_ is an `a` element, and _event_'s target is an `img` with an `ismap` attribute specified:
+if event.[[isTrusted]] is true then set x = TheClickFromTheLeftOfTheImage(event); set y = TheClickFromTheTopOfTheImage(event)
+  If _event_'s `isTrusted` attribute is initialized to true, then set _x_ to the distance in CSS pixels from the left edge of the image to the location of the click, and set _y_ to the distance in CSS pixels from the top edge of the image to the location of the click.
+set hyperlinkSuffix = #stringConcat("?", #radixString(x, 10), ",", #radixString(y, 10))
+  Set _hyperlinkSuffix_ to the concatenation of U+003F (?), the value of _x_ expressed as a base-ten integer using ASCII digits, U+002C (,), and the value of _y_ expressed as a base-ten integer using ASCII digits.
+if element.[[the user asked to download]] is true then set userInvolvement = "browser UI"
+  If the user has expressed a preference to download the hyperlink, then set _userInvolvement_ to *"browser UI"*.
+if HasContentAttribute(element, "download") is true or element.[[the user asked to download]] is true then perform ? DownloadTheHyperlink(element, hyperlinkSuffix, userInvolvement)
+  If _element_ has a `download` attribute, or if the user has expressed a preference to download the hyperlink, then download the hyperlink created by _element_ with hyperlinkSuffix set to _hyperlinkSuffix_ and userInvolvement set to _userInvolvement_.
+else perform ? FollowTheHyperlink(element, hyperlinkSuffix, userInvolvement)
+  Otherwise, follow the hyperlink created by _element_ with hyperlinkSuffix set to _hyperlinkSuffix_ and userInvolvement set to _userInvolvement_.
+if LabeledControl(thisObject) is null then return null
+  If the `label` element has no labeled control, then return null.
+if IsAFormAssociatedElement(LabeledControl(thisObject)) is false then return null
+  If the `label` element's labeled control is not a form-associated element, then return null.
+return LabeledControl(thisObject).[[form owner]]
+  Return the `label` element's labeled control's form owner (which can still be null).

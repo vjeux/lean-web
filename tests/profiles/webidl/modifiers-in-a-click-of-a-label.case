@@ -1,0 +1,12 @@
+# not yet: chromium, firefox, webkit
+# A click on a label clicks its control, and the text doesn't say what the event for the control takes from the other one (HTML §4.10.4, the activation behavior of a label, “should match the platform's label behavior”). Chromium and
+# WebKit give it the modifiers, and Firefox clicks nothing when a program's event has one. Here it is an event of its own. Chromium 159.0.8154.112, Firefox 162.0.2 and WebKit 27.2, Jan 1 2027.
+
+(() => { const root = document.documentElement ?? document.appendChild(document.createElement('html')), l = root.appendChild(document.createElement('label')), c = l.appendChild(document.createElement('input')); c.type = 'checkbox'; let n = 'none'; c.onclick = (e) => { n = String(e.ctrlKey); }; l.dispatchEvent(new MouseEvent('click', { bubbles: true, ctrlKey: true })); l.remove(); return n; })()
+
+standard:
+"false"
+chromium, webkit:
+"true"
+firefox:
+"none"

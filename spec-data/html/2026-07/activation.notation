@@ -1,0 +1,58 @@
+# Clicks that a program makes, and the focus (§6.5, §6.6, §8.1.8.3).
+
+clause fire-a-synthetic-pointer-event: Firing a synthetic pointer event named _e_ at _target_, with an optional _notTrustedFlag_, means running these steps:
+
+  operation FireASyntheticPointerEvent(e, target, optional notTrustedFlag)
+    let event = CreateAnEvent(TheInterface("PointerEvent"), target.[[Realm]])
+    set event.[[type]] = e
+    set event.[[bubbles]] = true; set event.[[cancelable]] = true
+    set event.[[composed flag]] = true
+    if notTrustedFlag is present then set event.[[isTrusted]] = false
+    perform SetTheFourModifiers(event, IsTheKeyPressed("Control"), IsTheKeyPressed("Alt"), IsTheKeyPressed("Shift"), IsTheKeyPressed("Meta"))
+    set event.[[view]] = TheWindowOfAnEventTarget(target)
+    perform AddTheOtherModifiers(event)
+    return Dispatch(event, target)
+
+helper fire-a-synthetic-pointer-event#6: “according to the current state of the key input device, if any (false for any keys that are not available)”: whether one of the keys that the agent knows to be down has this name
+
+  operation IsTheKeyPressed(name)
+    if #agentRecord().[[pressed modifier keys]] contains name then return true else return false
+
+helper fire-a-synthetic-pointer-event#8: the modifiers that are no attribute of the event, such as `CapsLock`. And no pointing device made the event (Pointer Events §3.3.12.1)
+
+  operation AddTheOtherModifiers(event)
+    for each name in #agentRecord().[[pressed modifier keys]]
+      if event.[[key modifier state]] does not contain name then #append(name, event.[[key modifier state]])
+    perform NoPointingDeviceMadeIt(event)
+
+helper fire-a-synthetic-pointer-event#6: the modifier keys that the user holds down. Nobody presses one yet: that is the key modifier state of UI Events (§3.5.5), which its algorithms for native keys keep
+
+  fields agent
+    [[pressed modifier keys]]: List of String default « »
+
+prose click-in-progress-flag: Each element has an associated click in progress flag, which is initially unset.
+
+  fields HTMLElement
+    [[click in progress flag]]: Boolean default false
+
+clause dom-click: The `click()` method must run the following steps:
+
+  operation HTMLElement.click(thisObject)
+    if IsAFormControlThatIsDisabled(thisObject) is true then return ~unused~
+    if thisObject.[[click in progress flag]] is true then return ~unused~
+    set thisObject.[[click in progress flag]] = true
+    perform FireASyntheticPointerEvent("click", thisObject, true)
+    set thisObject.[[click in progress flag]] = false
+
+helper dom-click#1: “this element is a form control that is disabled”: those of which HTML says when they are disabled (§4.10.19.5)
+
+  operation IsAFormControlThatIsDisabled(element)
+    if IsAnHTMLElementNamedOneOf(element, « "button", "input", "select", "textarea" ») is false and IsFormAssociatedCustomElement(element) is false then return false
+    return IsADisabledFormControl(element)
+
+helper dom-click#1: an `option` that is disabled, or a group of them, for a correction (docs/spec-issues/click-on-a-disabled-option.md)
+
+  operation IsADisabledOptionOrGroup(element)
+    if IsAnHTMLElementNamed(element, "option") is true then return IsADisabledOption(element)
+    if IsAnHTMLElementNamed(element, "optgroup") is true then return HasContentAttribute(element, "disabled")
+    return false

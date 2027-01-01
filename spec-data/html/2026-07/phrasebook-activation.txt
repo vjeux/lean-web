@@ -1,0 +1,27 @@
+# The words of clicks that a program makes, and of the focus (§6.5, §6.6, §8.1.8.3).
+
+[slots]
+click in progress flag
+
+[definitions]
+fire-a-synthetic-pointer-event: operation FireASyntheticPointerEvent(e, target, optional notTrustedFlag)
+
+[line]
+let event = CreateAnEvent(TheInterface("PointerEvent"), target.[[Realm]])
+  Let _event_ be the result of creating an event using `PointerEvent`.
+set event.[[bubbles]] = true; set event.[[cancelable]] = true
+  Initialize _event_'s `bubbles` and `cancelable` attributes to true.
+perform SetTheFourModifiers(event, IsTheKeyPressed("Control"), IsTheKeyPressed("Alt"), IsTheKeyPressed("Shift"), IsTheKeyPressed("Meta"))
+  Initialize _event_'s `ctrlKey`, `shiftKey`, `altKey`, and `metaKey` attributes according to the current state of the key input device, if any (false for any keys that are not available).
+set event.[[view]] = TheWindowOfAnEventTarget(target)
+  Initialize _event_'s `view` attribute to _target_'s node document's `Window` object, if any, and null otherwise.
+perform AddTheOtherModifiers(event)
+  _event_'s `getModifierState()` method is to return values appropriately describing the current state of the key input device.
+return Dispatch(event, target)
+  Return the result of dispatching _event_ at _target_.
+if notTrustedFlag is present then set event.[[isTrusted]] = false
+  If the _notTrustedFlag_ is set, initialize _event_'s `isTrusted` attribute to false.
+if IsAFormControlThatIsDisabled(thisObject) is true then return ~unused~
+  If this element is a form control that is disabled, then return.
+perform FireASyntheticPointerEvent("click", thisObject, true)
+  Fire a synthetic pointer event named `click` at this element, with the not trusted flag set.

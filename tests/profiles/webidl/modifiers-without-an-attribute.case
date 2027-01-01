@@ -1,0 +1,14 @@
+# not yet: chromium, firefox, webkit
+# `getModifierState()` is asked for the names of the modifier keys, and an event can be made with each of the ten that have no attribute (UI Events §3.5.3, the dictionary `EventModifierInit`). No browser has Hyper and Super,
+# Chromium has no FnLock and SymbolLock either, and WebKit only AltGraph and CapsLock. Chromium 159.0.8154.112, Firefox 162.0.2 and WebKit 27.2, Jan 1 2027.
+
+(() => { const names = ['AltGraph', 'CapsLock', 'Fn', 'FnLock', 'Hyper', 'NumLock', 'ScrollLock', 'Super', 'Symbol', 'SymbolLock'], e = new MouseEvent('x', Object.fromEntries(names.map((n) => ['modifier' + n, true]))); return names.filter((n) => e.getModifierState(n)).join(); })()
+
+standard:
+"AltGraph,CapsLock,Fn,FnLock,Hyper,NumLock,ScrollLock,Super,Symbol,SymbolLock"
+chromium:
+"AltGraph,CapsLock,Fn,NumLock,ScrollLock,Symbol"
+firefox:
+"AltGraph,CapsLock,Fn,FnLock,NumLock,ScrollLock,Symbol,SymbolLock"
+webkit:
+"AltGraph,CapsLock"

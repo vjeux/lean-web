@@ -44,71 +44,87 @@ def «HTMLElementInsertionSteps» : Alg :=
     quantities := true,
     body := .steps
       [
-        .if_ 0x01
+        .perform 0x01 (.call n%"ItIsInAnotherTree" [.var n%"insertedNode"]),
+        .if_ 0x02 (.is (.call n%"IsConnected" [.var n%"insertedNode"]) (.lit (.bool true)))
+          [
+            .perform 0x0200
+              (.call n%"AnElementWithAnIDComesOrGoes"
+                [.var n%"insertedNode", .call n%"Root" [.var n%"insertedNode"]])] [],
+        .if_ 0x03
           (.is
             (.call n%"IsAnHTMLElementNamedOneOf"
               [.var n%"insertedNode", .list [.lit (.string u%"a"), .lit (.string u%"area")]])
             (.lit (.bool true)))
-          [.perform 0x0100 (.call n%"InsertionStepsOfAHyperlinkElement" [.var n%"insertedNode"])]
+          [.perform 0x0300 (.call n%"InsertionStepsOfAHyperlinkElement" [.var n%"insertedNode"])]
           [
-            .if_ 0x02
+            .if_ 0x04
               (.is
                 (.call n%"IsAnHTMLElementNamed" [.var n%"insertedNode", .lit (.string u%"source")])
                 (.lit (.bool true)))
-              [.perform 0x0200 (.call n%"InsertionStepsOfASourceElement" [.var n%"insertedNode"])]
+              [.perform 0x0400 (.call n%"InsertionStepsOfASourceElement" [.var n%"insertedNode"])]
               [
-                .if_ 0x03
+                .if_ 0x05
                   (.is
                     (.call n%"IsAnHTMLElementNamed" [.var n%"insertedNode", .lit (.string u%"img")])
                     (.lit (.bool true)))
-                  [.perform 0x0300 (.call n%"InsertionStepsOfAnImgElement" [.var n%"insertedNode"])]
+                  [.perform 0x0500 (.call n%"InsertionStepsOfAnImgElement" [.var n%"insertedNode"])]
                   [
-                    .if_ 0x04
+                    .if_ 0x06
                       (.is
                         (.call n%"IsAnHTMLElementNamed"
                           [.var n%"insertedNode", .lit (.string u%"option")]) (.lit (.bool true)))
                       [
-                        .perform 0x0400
+                        .perform 0x0600
                           (.call n%"UpdateAnOptionsNearestAncestorSelect" [.var n%"insertedNode"])]
                       [
-                        .if_ 0x05
+                        .if_ 0x07
                           (.is
                             (.call n%"IsAnHTMLElementNamed"
                               [.var n%"insertedNode", .lit (.string u%"details")])
                             (.lit (.bool true)))
                           [
-                            .perform 0x0500
+                            .perform 0x0700
                               (.call n%"InsertionStepsOfADetailsElement" [.var n%"insertedNode"])]
                           [
-                            .if_ 0x06
+                            .if_ 0x08
                               (.is
                                 (.call n%"IsAnHTMLElementNamed"
                                   [.var n%"insertedNode", .lit (.string u%"dialog")])
                                 (.lit (.bool true)))
                               [
-                                .perform 0x0600
+                                .perform 0x0800
                                   (.call n%"InsertionStepsOfADialogElement" [.var n%"insertedNode"])]
                               [
-                                .if_ 0x07
+                                .if_ 0x09
                                   (.is
                                     (.call n%"IsAnHTMLElementNamed"
                                       [.var n%"insertedNode", .lit (.string u%"frame")])
                                     (.lit (.bool true)))
                                   [
-                                    .perform 0x0700
+                                    .perform 0x0900
                                       (.call n%"InsertionStepsOfAFrameElement"
                                         [.var n%"insertedNode"])]
                                   [
-                                    .if_ 0x08
+                                    .if_ 0x0A
                                       (.is
                                         (.call n%"IsAnHTMLElementNamed"
                                           [.var n%"insertedNode", .lit (.string u%"base")])
                                         (.lit (.bool true)))
                                       [
-                                        .perform 0x0800
+                                        .perform 0x0A00
                                           (.call n%"TheBaseElementsHaveChanged"
-                                            [.field (.var n%"insertedNode") n%"node document"])] []]]]]]]],
-        .return_ 0x09 (.lit (.enum n%"unused"))] }
+                                            [.field (.var n%"insertedNode") n%"node document"])]
+                                      [
+                                        .if_ 0x0B
+                                          (.is
+                                            (.call n%"IsAnHTMLElementNamed"
+                                              [.var n%"insertedNode", .lit (.string u%"input")])
+                                            (.lit (.bool true)))
+                                          [
+                                            .perform 0x0B00
+                                              (.call n%"InsertionStepsOfAnInputElement"
+                                                [.var n%"insertedNode"])] []]]]]]]]],
+        .return_ 0x0C (.lit (.enum n%"unused"))] }
 
 def «post-connection steps of html» : Alg :=
   { id := n%"post-connection steps of html",
@@ -205,7 +221,17 @@ def «removing steps of html» : Alg :=
         .perform 0x02
           (.call n%"RemovingStepsOfHTML"
             [.var n%"removedNode", .var n%"isSubtreeRoot", .var n%"oldAncestor"]),
-        .return_ 0x03 (.lit (.enum n%"unused"))] }
+        .if_ 0x03 (.isA (.var n%"removedNode") (.withSlot n%"HTMLElement"))
+          [.perform 0x0300 (.call n%"ItIsInAnotherTree" [.var n%"removedNode"])] [],
+        .if_ 0x04 (.is (.call n%"IsConnected" [.var n%"oldAncestor"]) (.lit (.bool true)))
+          [
+            .perform 0x0401
+              (.call n%"AnElementWithAnIDComesOrGoes"
+                [.var n%"removedNode", .call n%"Root" [.var n%"oldAncestor"]]),
+            .perform 0x0402
+              (.call n%"AnElementWithAnIDComesOrGoes"
+                [.var n%"removedNode", .call n%"Root" [.var n%"removedNode"]])] [],
+        .return_ 0x05 (.lit (.enum n%"unused"))] }
 
 def «HTMLElementRemovingSteps» : Alg :=
   { id := n%"HTMLElementRemovingSteps",
@@ -343,7 +369,17 @@ def «moving steps of html» : Alg :=
         .perform 0x02
           (.call n%"MovingStepsOfHTML"
             [.var n%"movedNode", .var n%"isSubtreeRoot", .var n%"oldAncestor"]),
-        .return_ 0x03 (.lit (.enum n%"unused"))] }
+        .if_ 0x03
+          (.is (.call n%"IsAFormAssociatedElement" [.var n%"movedNode"]) (.lit (.bool true)))
+          [
+            .perform 0x0301 (.call n%"ResetTheFormOwner" [.var n%"movedNode"]),
+            .perform 0x0302 (.call n%"ItsGroupHasChanged" [.var n%"movedNode"])] [],
+        .if_ 0x04 (.is (.call n%"IsConnected" [.var n%"movedNode"]) (.lit (.bool true)))
+          [
+            .perform 0x0400
+              (.call n%"AnElementWithAnIDComesOrGoes"
+                [.var n%"movedNode", .call n%"Root" [.var n%"movedNode"]])] [],
+        .return_ 0x05 (.lit (.enum n%"unused"))] }
 
 def «HTMLElementMovingSteps» : Alg :=
   { id := n%"HTMLElementMovingSteps",

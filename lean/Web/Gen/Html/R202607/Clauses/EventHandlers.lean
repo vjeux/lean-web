@@ -499,9 +499,7 @@ def «TheEventHandlerProcessingAlgorithm» : Alg :=
     quantities := true,
     body := .steps
       [
-        .if_ 0x01
-          (.is (.call n%"IsScriptingDisabledFor" [.var n%"eventTarget"]) (.lit (.bool true)))
-          [.return_ 0x0100 (.lit (.enum n%"unused"))] [],
+        .note 0x01,
         .let_ 0x02 n%"callback"
           (.call n%"GetTheCurrentValueOfTheEventHandler" [.var n%"eventTarget", .var n%"name"]),
         .if_ 0x03 (.is (.var n%"callback") (.lit .null)) [.return_ 0x0300 (.lit (.enum n%"unused"))]
@@ -715,11 +713,7 @@ def «GetTheCurrentValueOfTheEventHandler» : Alg :=
                 .set 0x030100 (.field (.var n%"document") n%"value")
                   (.field (.var n%"eventTarget") n%"associated Document")],
             .if_ 0x0302
-              (.is
-                (.call n%"IsAnItemOf"
-                  [
-                    .lit (.enum n%"sandboxed scripts browsing context flag"),
-                    .field (.field (.var n%"document") n%"value") n%"active sandboxing flag set"])
+              (.is (.call n%"IsScriptingDisabledFor" [.field (.var n%"document") n%"value"])
                 (.lit (.bool true))) [.return_ 0x030200 (.lit .null)] [],
             .set 0x0303 (.field (.var n%"body") n%"value")
               (.field (.field (.var n%"eventHandler") n%"value") n%"body"),

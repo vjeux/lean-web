@@ -509,6 +509,51 @@ What it says of canvases and pictures stands under [Pictures and geometry](#pict
 - **Approval**: vjeux's rule above, Dec 28 2026; the decisions inbox applied it to the web the same day.
 - **Tests**: `corrections_of_the_web_standards_have_a_page_and_fit`; `texts_are_functions` and `handlers_of_a_window` in `lean/Run/HandlersTest.lean`.
 
+### A handler that is a function runs in a document without a window, and a text there is none (HTML §8.1.8.1, the event handler processing algorithm, step 1, and get the current value of the event handler, step 3.2)
+
+- **The reference**: no handler runs where scripting is disabled, and a text is compiled for whoever asks for the handler, unless the document is sandboxed.
+- **Here** ([handlers-in-a-document-without-scripting](docs/spec-issues/handlers-in-a-document-without-scripting.md)): a handler that is a function runs as a listener does, and a text is *null* wherever scripting is disabled for the document. The corrections are in `spec-data/html/2026-07/corrections.txt`, and hold in every profile.
+- **Why**: read as written, `onclick` of an element from `createHTMLDocument()` does nothing where a listener runs, and web-platform-tests assert the opposite of both.
+- **Browsers**: Chromium 159.0.8154.112, Firefox 162.0.2 and Playwright's build 2413 of WebKit, run on Jan 1 2027, do both so.
+- **Approval**: vjeux's rule above, Dec 28 2026; the decisions inbox applied it to the web the same day.
+- **Tests**: `corrections_of_the_web_standards_have_a_page_and_fit`; `handlers_without_a_window` in `lean/Run/ClicksTest.lean`.
+
+### What does nothing when it is clicked leaves the click to what is around it (DOM §2.9, dispatch, steps 6.5, 6.9.6.1 and 6.9.8.2; HTML §4.6.4, step 1, §4.11.2, step 1)
+
+- **The reference**: every `a`, `area` and `summary` element has activation behavior, also one without `href` or without a `details` around it, and the closest element that has it gets the click alone.
+- **Here** ([clicks-on-elements-that-do-nothing](docs/spec-issues/clicks-on-elements-that-do-nothing.md)): such a link or `summary` has none when an element around it has one, and a `summary` does nothing for a click on a `label`, `select`, `textarea` or `embed` in it. `GivesItsClickAway` in `spec-data/html/2026-07/clicks.notation` and the operation above it say so, in every profile.
+- **Why**: read as written, an anchor in a label keeps the label from working, and a label in a `summary` opens the `details`.
+- **Browsers**: Chromium 159.0.8154.112, Firefox 162.0.2 and Playwright's build 2413 of WebKit, run on Jan 1 2027, do both so. Buttons and fields with nothing to do pass their clicks on in them too, and stay as the text has them, since web-platform-tests assert that.
+- **Approval**: vjeux's rule above, Dec 28 2026; the decisions inbox applied it to the web the same day.
+- **Tests**: `details_open_and_close` in `lean/Run/ClicksTest.lean`.
+
+### A program's click on a checkbox or a radio button counts as the user's (HTML §4.10.5, the legacy-pre-activation behavior for `input` elements, steps 1 and 2)
+
+- **The reference**: the dirty checkedness flag is set “whenever the user interacts with the control in a way that changes the checkedness”, and no step of a click sets it.
+- **Here** ([clicks-that-make-checkedness-dirty](docs/spec-issues/clicks-that-make-checkedness-dirty.md)): the steps of a click set it, whoever made the click. The correction is in `spec-data/html/2026-07/corrections.txt`, and holds in every profile.
+- **Why**: read as written, the `checked` content attribute goes on changing a box that was clicked.
+- **Browsers**: Chromium 159.0.8154.112, Firefox 162.0.2 and Playwright's build 2413 of WebKit, run on Jan 1 2027, do it so, also where the click was canceled.
+- **Approval**: vjeux's rule above, Dec 28 2026; the decisions inbox applied it to the web the same day.
+- **Tests**: `corrections_of_the_web_standards_have_a_page_and_fit`; `clicks_on_checkboxes` in `lean/Run/ClicksTest.lean`.
+
+### Of several radio buttons the last one stays checked, and a click on a checked one tells nobody (HTML §4.10.5.1.15, the phenomena and the input activation behavior, step 1; §4.10.5, the legacy-canceled-activation behavior, step 2)
+
+- **The reference**: each checked button that is inserted, or whose name, form or type changes, unchecks the others of its group, in any tree; a click fires `input` and `change`; and a canceled one checks the former button again if it is still in the group.
+- **Here** ([radio-buttons-that-change-together](docs/spec-issues/radio-buttons-that-change-together.md)): one that is still to come with it is left alone, so the last one stays; these phenomena count in a document or a form only; a click on a button that was checked fires neither; and the former button is checked again also in another tree. The six corrections are in `spec-data/html/2026-07/corrections.txt`, and hold in every profile.
+- **Why**: read as written, a page whose form comes in one piece with two checked buttons shows the first one, and every browser the last.
+- **Browsers**: Chromium 159.0.8154.112, Firefox 162.0.2 and Playwright's build 2413 of WebKit, run on Jan 1 2027, do all four so.
+- **Approval**: vjeux's rule above, Dec 28 2026; the decisions inbox applied it to the web the same day.
+- **Tests**: `corrections_of_the_web_standards_have_a_page_and_fit`; `groups_of_radio_buttons` in `lean/Run/ClicksTest.lean`.
+
+### `click()` does nothing at a disabled `option` (HTML §6.5, step 1)
+
+- **The reference**: `click()` does nothing at a form control that is disabled, and an `option` is no form control.
+- **Here** ([click-on-a-disabled-option](docs/spec-issues/click-on-a-disabled-option.md)): nothing at a disabled `option` or `optgroup` either. The correction is in `spec-data/html/2026-07/corrections.txt`, and holds in every profile.
+- **Why**: no browser fires an event there.
+- **Browsers**: Chromium 159.0.8154.112, Firefox 162.0.2 and Playwright's build 2413 of WebKit, run on Jan 1 2027.
+- **Approval**: vjeux's rule above, Dec 28 2026; the decisions inbox applied it to the web the same day.
+- **Tests**: `corrections_of_the_web_standards_have_a_page_and_fit`; `a_click_by_a_program` in `lean/Run/ClicksTest.lean`.
+
 ### What is sent through a port, and the port itself, go at once (HTML §9.4.4, the transfer steps, steps 1 to 4, and the transfer-receiving steps, steps 2 and 3, of a `MessagePort`; the message port post message steps, steps 5 to 7)
 
 - **The reference**: a port that is sent keeps its messages and its place in the channel until the message that carries it has come, and a message goes to the port that was on the other side before its getters ran.

@@ -1,0 +1,10 @@
+# not yet: webkit
+# A `PointerEvent` that is given angles has the tilts that they make (Pointer Events §3.1.5), `tiltX` is 0 by default, and it has `persistentDeviceId` (§3.1). WebKit has neither the angles nor the id of the device, and its
+# tilt is 90 by default. Chromium 159.0.8154.112, Firefox 162.0.2 and WebKit 27.2, Jan 1 2027.
+
+(() => { const e = new PointerEvent('x', { altitudeAngle: 1, azimuthAngle: 2 }); return [e.tiltX, e.tiltY, e.altitudeAngle, new PointerEvent('x').tiltX, e.persistentDeviceId].join(); })()
+
+standard, chromium, firefox:
+"-15,30,1,0,0"
+webkit:
+"90,0,,90,"

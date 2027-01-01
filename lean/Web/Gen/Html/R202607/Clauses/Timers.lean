@@ -523,15 +523,18 @@ def «ANewTimerID» : Alg :=
       [
         .repeat_ 0x01
           [
-            .set 0x0101 (.field (.var n%"global") n%"last timer ID")
+            .if_ 0x0101
+              (.is (.field (.var n%"global") n%"last timer ID") (.lit (.math 2147483647 1)))
+              [.set 0x010100 (.field (.var n%"global") n%"last timer ID") (.lit (.math 0 1))] [],
+            .set 0x0102 (.field (.var n%"global") n%"last timer ID")
               (.prim .add [.field (.var n%"global") n%"last timer ID", .lit (.math 1 1)]),
-            .if_ 0x0102
+            .if_ 0x0103
               (.is
                 (.call n%"MapHas"
                   [
                     .field (.var n%"global") n%"map of setTimeout and setInterval IDs",
                     .field (.var n%"global") n%"last timer ID"]) (.lit (.bool false)))
-              [.return_ 0x010200 (.field (.var n%"global") n%"last timer ID")] []],
+              [.return_ 0x010300 (.field (.var n%"global") n%"last timer ID")] []],
         .return_ 0x02 (.lit (.enum n%"unused"))] }
 
 def «TheNestingLevelOfTheTimerThatRuns» : Alg :=

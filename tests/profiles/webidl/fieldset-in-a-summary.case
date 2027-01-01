@@ -1,0 +1,10 @@
+# not yet: chromium
+# A click on what has no activation behavior opens the `details` of the `summary` around it (HTML §4.11.2, with DOM §2.9, dispatch). Chromium keeps the click of a `fieldset`. Chromium 159.0.8154.112, Firefox 162.0.2 and WebKit 27.2,
+# Jan 1 2027.
+
+(() => { const root = document.documentElement ?? document.appendChild(document.createElement('html')), d = root.appendChild(document.createElement('details')), v = d.appendChild(document.createElement('summary')).appendChild(document.createElement('fieldset')); v.click(); const r = d.open; d.remove(); return r; })()
+
+standard, firefox, webkit:
+true
+chromium:
+false

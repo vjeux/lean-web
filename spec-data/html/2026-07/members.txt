@@ -15,8 +15,20 @@ WindowOrWorkerGlobalScope.createImageBitmap: CreateAnImageBitmap
 WindowOrWorkerGlobalScope.createImageBitmap#2: CreateAnImageBitmap
 deserialization steps of ImageBitmap: TheImageBitmapInterfaceDeserializationSteps
 deserialization steps of ImageData: TheImageDataInterfaceDeserializationSteps
+get HTMLFieldSetElement.form: get HTMLButtonElement.form
+get HTMLInputElement.form: get HTMLButtonElement.form
 get HTMLInputElement.formEnctype: get HTMLButtonElement.formEnctype
 get HTMLInputElement.formMethod: get HTMLButtonElement.formMethod
+get HTMLInputElement.labels: get HTMLButtonElement.labels
+get HTMLMeterElement.labels: get HTMLButtonElement.labels
+get HTMLObjectElement.form: get HTMLButtonElement.form
+get HTMLOutputElement.form: get HTMLButtonElement.form
+get HTMLOutputElement.labels: get HTMLButtonElement.labels
+get HTMLProgressElement.labels: get HTMLButtonElement.labels
+get HTMLSelectElement.form: get HTMLButtonElement.form
+get HTMLSelectElement.labels: get HTMLButtonElement.labels
+get HTMLTextAreaElement.form: get HTMLButtonElement.form
+get HTMLTextAreaElement.labels: get HTMLButtonElement.labels
 new ImageData#2: new ImageDataOfDomImagedataWithData
 serialization steps of ImageBitmap: TheImageBitmapInterfaceSerializationSteps
 serialization steps of ImageData: TheImageDataInterfaceSerializationSteps

@@ -19,6 +19,8 @@
 "bitmaprenderer"
   ⟦*"bitmaprenderer"*⟧(=canvas-context-bitmaprenderer)
   ⟦*"bitmaprenderer"*⟧(=offscreen-context-type-bitmaprenderer)
+"click"
+  ⟦*"click"*⟧(pointerevents#click)
 "colorSpace"
   ⟦*"colorSpace"*⟧(#dom-imagedatasettings-colorspace)
   ⟦*"colorSpace"*⟧(=dom-imagedatasettings-colorspace)
@@ -35,6 +37,8 @@
   ⟦SVG namespace⟧(infra#svg-namespace)
 "inherit"
   ⟦*"inherit"*⟧(#dom-context-2d-lang-inherit)
+"none"
+  ⟦*"none"*⟧(#uni-none)
 "pixelFormat"
   ⟦*"pixelFormat"*⟧(#dom-imagedatasettings-pixelformat)
   ⟦*"pixelFormat"*⟧(=dom-imagedatasettings-pixelformat)
@@ -196,6 +200,8 @@ $a.[[clause]]
 $a.[[clauses]]
   $a's ⟦clauses⟧(#sr-dr-c-clauses)
   $a's ⟦clauses⟧(#sr-dr-d-clauses)
+$a.[[click in progress flag]]
+  $a's ⟦click in progress flag⟧(#click-in-progress-flag)
 $a.[[client]]
   $a's ⟦client⟧(fetch#concept-request-client)
 $a.[[closed flag]]
@@ -209,6 +215,8 @@ $a.[[colorSpace]]
   the value of $a's ⟦`colorSpace`⟧(#dom-imagedata-colorspace) attribute
   the ⟦`colorSpace`⟧(#dom-imagedata-colorspace) attribute of $a
   the ⟦`colorSpace`⟧(=dom-imagedata-colorspace) attribute of $a
+$a.[[composed flag]]
+  $a's ⟦composed flag⟧(dom#composed-flag)
 $a.[[consider speculative loads microtask queued]]
   $a's ⟦consider speculative loads microtask queued⟧(#consider-speculative-loads-microtask-queued)
 $a.[[construction stack]]
@@ -262,6 +270,8 @@ $a.[[destination]]
   $a's ⟦destination⟧(fetch#concept-request-destination)
 $a.[[desynchronized]]
   $a's ⟦desynchronized⟧(#concept-canvas-desynchronized)
+$a.[[details toggle task tracker]]
+  $a's ⟦details toggle task tracker⟧(#details-toggle-task-tracker)
 $a.[[disabled]]
   $a's ⟦disabled⟧(#selectedcontent-disabled)
 $a.[[document]]
@@ -369,6 +379,8 @@ $a.[[node document]]
   $a's ⟦node document⟧(dom#concept-node-document)
 $a.[[observed attributes]]
   $a's ⟦observed attributes⟧(#concept-custom-element-definition-observed-attributes)
+$a.[[old state]]
+  $a's ⟦old state⟧(#toggle-task-old-state)
 $a.[[ongoing navigation]]
   $a's ⟦ongoing navigation⟧(#ongoing-navigation)
 $a.[[opener browsing context]]
@@ -404,6 +416,8 @@ $a.[[pixelFormat]]
   $a's ⟦`pixelFormat`⟧(#dom-imagedata-pixelformat) attribute
   the value of $a's ⟦`pixelFormat`⟧(#dom-imagedata-pixelformat) attribute
   the ⟦`pixelFormat`⟧(=dom-imagedata-pixelformat) attribute of $a
+$a.[[popover visibility state]]
+  $a's ⟦popover visibility state⟧(#popover-visibility-state)
 $a.[[port 1]]
   $a's ⟦port 1⟧(#port-1)
 $a.[[port 2]]
@@ -482,10 +496,13 @@ $a.[[tags]]
   $a's ⟦tags⟧(#sr-tags)
 $a.[[target element]]
   $a's ⟦target element⟧(#internals-target)
+$a.[[target]]
+  $a's ⟦target⟧(dom#concept-event-target)
 $a.[[throw-on-dynamic-markup-insertion counter]]
   $a's ⟦throw-on-dynamic-markup-insertion counter⟧(#throw-on-dynamic-markup-insertion-counter)
 $a.[[type]]
   $a's ⟦`type`⟧(dom#dom-event-type)
+  $a's ⟦`type`⟧(dom#dom-event-type) attribute
   $a's ⟦type⟧(#concept-script-type)
   $a's ⟦type⟧(dom#concept-document-type)
 $a.[[unload counter]]
@@ -737,6 +754,8 @@ DequeueFrom($a)
   the result of ⟦dequeuing⟧(infra#queue-dequeue) from $a
 DetachArrayBuffer($a)
   ⟦DetachArrayBuffer⟧(ecma262#sec-detacharraybuffer)($a)
+DetermineIfACommandIsValidForATarget($a, $b)
+  the result of ⟦determining if a command is valid for a target⟧(#determine-if-command-is-valid) given $a and $b
 Directionality($a)
   $a's ⟦directionality⟧(#the-directionality)
   the ⟦directionality⟧(#the-directionality) of $a
@@ -759,6 +778,8 @@ FindMatchingLinks($a, $b)
   the result of ⟦finding matching links⟧(#find-matching-links) given $a and $b
 FinishLoadingImportedModule($a, $b, $c, $d)
   ⟦FinishLoadingImportedModule⟧(ecma262#sec-FinishLoadingImportedModule)($a, $b, $c, $d)
+FireAnEvent("command", $a, TheInterface("CommandEvent"), Record { [[command]]: $b, [[source]]: $c, [[cancelable]]: $d })
+  the result of ⟦firing an event⟧(dom#concept-event-fire) named ⟦`command`⟧(#event-command) at $a, using ⟦`CommandEvent`⟧(#commandevent), with its ⟦`command`⟧(#dom-commandevent-command) attribute initialized to $b, its ⟦`source`⟧(#dom-commandevent-source) attribute initialized to $c, and its ⟦`cancelable`⟧(dom#dom-event-cancelable) attribute initialized to $d
 Get($a, $b)
   ⟦Get⟧(ecma262#sec-get-o-p)($a, $b)
 GetASelectsEnabledSelectedcontent($a)
@@ -873,6 +894,8 @@ ParseAReferrerPolicyFromAReferrerPolicyHeader($a)
   the result of ⟦parsing the ``Referrer-Policy`` header⟧(referrer-policy#parse-referrer-policy-from-header) given $a
 ParseASelector($a)
   the result of ⟦parsing a selector⟧(selectors-4#parse-a-selector) given $a
+PopoverTargetElement($a)
+  $a's ⟦popover target element⟧(#popover-target-element)
 Property Descriptor { $a, $b, $c, $d }
   ⟦PropertyDescriptor⟧(ecma262#sec-property-descriptor-specification-type) { $a, $b, $c, $d }
 RealmOf($a)
@@ -1000,6 +1023,8 @@ UnsafeResponse($a)
   $a's ⟦unsafe response⟧(#unsafe-response)
 UnsafeSharedCurrentTime()
   the ⟦unsafe shared current time⟧(hr-time#dfn-unsafe-shared-current-time)
+UserNavigationInvolvement($a)
+  $a's ⟦user navigation involvement⟧(#event-uni)
 [[$a]]
   [[$a]]
 closure($a)
@@ -1039,6 +1064,7 @@ new speculative mock element { }
 null
   null
 thisObject
+  this element
   this ⟦`OffscreenCanvas`⟧(#offscreencanvas) object
   this ⟦`canvas`⟧(#canvas) element
   ⟦this⟧(webidl#this)
@@ -1194,6 +1220,8 @@ undefined
   the ⟦hexadecimal character reference start state⟧(#hexadecimal-character-reference-start-state)
 ~hexadecimal character reference state~
   the ⟦hexadecimal character reference state⟧(#hexadecimal-character-reference-state)
+~hidden~
+  ⟦hidden⟧(#popover-hidden-state)
 ~incorrectly-closed-comment~
   ⟦incorrectly-closed-comment⟧(#parse-error-incorrectly-closed-comment)
 ~incorrectly-opened-comment~
@@ -1297,6 +1325,8 @@ undefined
   the ⟦script data state⟧(#script-data-state)
 ~self-closing start tag state~
   the ⟦self-closing start tag state⟧(#self-closing-start-tag-state)
+~showing~
+  ⟦showing⟧(#popover-showing-state)
 ~speculation rules task source~
   the ⟦speculation rules task source⟧(#speculation-rules-task-source)
 ~tag name state~
@@ -1513,12 +1543,14 @@ $a is one of (NaN𝔽, +∞𝔽, -∞𝔽) or $b.[[m12 element]] is one of (NaN�
 $a is present
   $a was given
 $a is true
+  $a is set
   $a is set to true
 $a is ~error~
   $a is an error
 $a or $b
   $a or $b
   $a, or $b
+  any of the following are true: • $a; or • $b
   either $a, or $b
   one of the following is true: • $a; or • $b
 $a.[[namespace]] is "http://www.w3.org/1998/Math/MathML"
@@ -1535,6 +1567,8 @@ AttributeWith($a, null, "defer") is not null
   $a has a ⟦`defer`⟧(#attr-script-defer) attribute
 AttributeWith($a, null, "integrity") is null
   $a does not have an ⟦`integrity`⟧(#attr-script-integrity) attribute
+AttributeWith($a, null, "open") is not null
+  $a has an ⟦`open`⟧(#attr-details-open) attribute
 AttributeWith($a, null, "src") is not null
   $a has a ⟦`src`⟧(#attr-script-src) attribute
   $a has a ⟦`src`⟧(#attr-script-src) content attribute
@@ -1590,6 +1624,8 @@ HasAnElementOnTheStack(« "template" ») is true
   there is a ⟦`template`⟧(#the-template-element) element on the ⟦stack of open elements⟧(#stack-of-open-elements)
 IsAClassicScript($a) is true
   $a is a ⟦classic script⟧(#classic-script)
+IsADisabledFormControl($a) is true
+  $a is ⟦disabled⟧(#concept-fe-disabled)
 IsAGlobalCustomElementRegistry($a) is true
   $a ⟦is a global custom element registry⟧(dom#is-a-global-custom-element-registry)
 IsAJSONMIMEType($a) is true
@@ -1640,6 +1676,8 @@ IsAnHTMLElementNamed($a, "dd") is false
   $a is not a ⟦`dd`⟧(#the-dd-element) element
 IsAnHTMLElementNamed($a, "dd") is true
   $a is a ⟦`dd`⟧(#the-dd-element) element
+IsAnHTMLElementNamed($a, "details") is false
+  $a is not a ⟦`details`⟧(#the-details-element) element
 IsAnHTMLElementNamed($a, "dt") is false
   $a is not a ⟦`dt`⟧(#the-dt-element) element
 IsAnHTMLElementNamed($a, "dt") is true
@@ -1817,6 +1855,13 @@ perform $a.()
   call $a with no arguments
 perform ? CloneAnOptionIntoASelectedcontent($a, $b)
   run ⟦clone an option into a `selectedcontent`⟧(#clone-an-option-into-a-selectedcontent) given $a and $b
+perform ? HideAPopover($a, $b, $b, $c, $d)
+  run the ⟦hide popover algorithm⟧(#hide-popover-algorithm) given $a, $b, $b, $c, and $d
+perform ? PopoverTargetAttributeActivationBehavior($a, $b)
+  run the ⟦popover target attribute activation behavior⟧(#popover-target-attribute-activation-behavior) given $a and $b
+perform ? ShowPopover($a, $b, $c)
+  run the ⟦show popover algorithm⟧(#show-popover) given $a, $b, and $c
+  run ⟦show popover⟧(#show-popover) given $a, $b, and $c
 perform AcknowledgeTheSelfClosingFlag()
   ⟦acknowledge the token's self-closing flag⟧(#acknowledge-self-closing-flag)
 perform AddToSet($a, $b)
@@ -2123,12 +2168,16 @@ assert attribute.[[limited to only known values]] is true
   ⟦Assert⟧(infra#assert): the ⟦reflected IDL attribute⟧(#reflected-idl-attribute) is ⟦limited to only known values⟧(#limited-to-only-known-values).
 assert document.[[page showing]] is false
   ⟦Assert⟧(infra#assert): ⟦`Document`⟧(#document)'s ⟦page showing⟧(#page-showing) is false.
+assert event.[[dispatch flag]] is false
+  ⟦Assert⟧(infra#assert): this algorithm is being called as part of an ⟦activation behavior⟧(dom#eventtarget-activation-behavior) definition.
 assert not #isEmpty(#agentRecord().[[event loop]].[[backup incumbent settings object stack]])
   ⟦Assert⟧(infra#assert): the ⟦backup incumbent settings object stack⟧(#backup-incumbent-settings-object-stack) is not empty.
 assert not #isReached()
   ⟦Assert⟧(infra#assert): this step is never reached, as one of the previous branches was taken.
 assert not some entry in $a.[[$d]] satisfies ($b.[[$e]] is not $c)
   ⟦Assert⟧(infra#assert): $a.[[$d]] does not contain any ⟦Record⟧(ecma262#sec-list-and-record-specification-type) $b such that $b.[[$e]] is not $c, because we only asked for $c attributes in ⟦HostGetSupportedImportAttributes⟧(#hostgetsupportedimportattributes).
+assert not some member in $b satisfies (member is not $a and HasContentAttribute(member, "open") is true)
+  ⟦Assert⟧(infra#assert): $a is the only element in $b that has the ⟦`open`⟧(#attr-details-open) attribute set.
 break
   ⟦Break⟧(infra#iteration-break).
 continue
@@ -2362,6 +2411,8 @@ else if IsAnEndTagNamed(TheParser().[[token]], « $a ») is true and IsAnElement
   ↪ An end tag whose tag name is $a, if the ⟦current node⟧(#current-node) is an ⟦SVG `script`⟧(svg2#elementdef-script) element
 else if IsAnHTMLElementNamed($a, "canvas") is true then
   ↪ ⟦`canvas`⟧(#canvas) {$a is not named}
+else if IsAnHTMLElementNamed($a, "dialog") is true then perform ? CommandStepsForDialogElements($a, $b, $c)
+  Otherwise, if this standard defines ⟦command steps⟧(#command-steps) for $a's ⟦local name⟧(dom#concept-element-local-name), then run the corresponding ⟦command steps⟧(#command-steps) given $a, $b, and $c.
 else if IsAnHTMLElementNamed($a, "noscript") is true then
   ↪ ⟦`noscript`⟧(#the-noscript-element) {$a is not named}
 else if IsAnHTMLElementNamed($a, "plaintext") is true then
@@ -2394,6 +2445,10 @@ else if TheInterfaceOfTheElementType($a) is not null then return TheInterfaceOfT
   Otherwise, if this specification defines an interface appropriate for the ⟦element type⟧(#element-type) corresponding to the local name $a, then return that interface.
 else if TheNearestAncestorForm($a) is not null then perform AssociateWithAForm($a, TheNearestAncestorForm($a))
   Otherwise, if $a has an ancestor ⟦`form`⟧(#the-form-element) element, then ⟦associate⟧(#concept-form-association) $a with the nearest such ancestor ⟦`form`⟧(#the-form-element) element.
+else if TheStateOfACommand($a) is "show-popover" then
+  Otherwise, if $a is in the ⟦Show Popover⟧(#attr-button-command-show-popover-state) state:
+else if TheStateOfACommand($a) is "toggle-popover" then
+  Otherwise, if $a is in the ⟦Toggle Popover⟧(#attr-button-command-toggle-popover-state) state:
 else if TheStateOfDir(element) is "auto" then
   ↪ ⟦Auto⟧(#attr-dir-auto-state)
 else if TheStateOfDir(element) is "rtl" then
@@ -2468,6 +2523,8 @@ else let typeString = ConcatenationOf(« $b, AttributeValue($a, "language") »)
   Otherwise, $a has a non-empty ⟦`language`⟧(#attr-script-language) attribute; let _theScriptBlock'sTypeString_ be the concatenation of $b and the value of $a's ⟦`language`⟧(#attr-script-language) attribute.
 else perform ? AppendNode(givenValue, DocumentElement(thisObject))
   Otherwise, ⟦the body element⟧(#the-body-element-2) is null, but there's a ⟦document element⟧(dom#document-element). ⟦Append⟧(dom#concept-node-append) the new value to the ⟦document element⟧(dom#document-element).
+else perform ? FollowTheHyperlink($a, $b, $c)
+  Otherwise, ⟦follow the hyperlink⟧(#following-hyperlinks-2) created by $a with ⟦hyperlinkSuffix⟧(#following-hyperlinksuffix) set to $b and ⟦userInvolvement⟧(#following-userinvolvement) set to $c.
 else perform AddTheShortestArcBetweenTheTangentPoints(thisObject, $b, $c, $d, $e, $f, $g, $a)
   Otherwise, let _TheArc_ be the shortest arc given by circumference of the circle that has radius $a, and that has one point tangent to the half-infinite line that crosses the point ($b, $c) and ends at the point ($d, $e), and that has a different point tangent to the half-infinite line that ends at the point ($d, $e) and crosses the point ($f, $g). The points at which this circle touches these two lines are called the start and end tangent points respectively. Connect the point ($b, $c) to the start tangent point by a straight line, adding the start tangent point to the subpath, and then connect the start tangent point to the end tangent point by _TheArc_, adding the end tangent point to the subpath.
 else perform AddToSet($a, #last(reactionsStack.[[stack]]))
@@ -2781,6 +2838,8 @@ if $a is not an Object with slot [[Element]] or IsAnHtmlElementOfAnHTMLDocument(
   If $a is not an ⟦`Element`⟧(dom#interface-element) or all of the following are true: • $a's ⟦node document⟧(dom#concept-node-document) is an HTML document; • $a's ⟦local name⟧(dom#concept-element-local-name) is ⟦*"html"*⟧(#the-html-element); and • $a's ⟦namespace⟧(dom#concept-element-namespace) is the ⟦HTML namespace⟧(infra#html-namespace), then set $a to the result of ⟦creating an element⟧(dom#concept-create-element) given ⟦this⟧(webidl#this)'s ⟦node document⟧(dom#concept-node-document), $b, and the ⟦HTML namespace⟧(infra#html-namespace).
 if $a is not an Object with slot [[HTMLElement]] and $a is not an Object with slot [[SVGElement]] then return ~unused~
   If $a does not ⟦include⟧(webidl#include) ⟦`HTMLOrSVGOrMathMLElement`⟧(#htmlorsvgelement), then return.
+if $a is not an Object with slot [[HTMLElement]] then return false
+  If $a is not an ⟦HTML element⟧(#html-elements), then return false.
 if $a is not an Object with slot [[Window]] and $a is not an Object with slot [[Location]] then return ~unused~
   If $a is not a ⟦`Window`⟧(#window) or ⟦`Location`⟧(#location) object, then return.
 if $a is not an ordered map then throw TypeError
@@ -2907,6 +2966,8 @@ if $a is present then
   If a $a argument was provided:
 if $a is present then let $c = $a else let $c = ANewTimerID($b)
   If $a was given, let _$c_ be $a; otherwise, let _$c_ be an ⟦implementation-defined⟧(infra#implementation-defined) integer that is greater than zero and does not already ⟦exist⟧(infra#map-exists) in $b's ⟦map of setTimeout and setInterval IDs⟧(#map-of-settimeout-and-setinterval-ids).
+if $a is present then set $b.[[isTrusted]] = false
+  If the $a is set, initialize $b's ⟦`isTrusted`⟧(dom#dom-event-istrusted) attribute to false.
 if $a is true and $b is false then jump to "next byte"
   If $a is true but $b is false, then jump to the step below labeled next byte.
 if $a is true and IsAnHTMLElementNamed($b, "picture") is true then perform CountAsARelevantMutation($c)
@@ -3002,6 +3063,12 @@ if $a.[[error to rethrow]] is not null then perform ReportAnException($a.[[error
   If $a's ⟦error to rethrow⟧(#impr-error-to-rethrow) is not null, then ⟦report an exception⟧(#report-an-exception) given by $a's ⟦error to rethrow⟧(#impr-error-to-rethrow) for $b and return.
 if $a.[[form owner]] is not null and (IsAListedElement($a) is false or HasContentAttribute($a, "form") is false) and $a.[[form owner]] is TheNearestAncestorForm($a) then return ~unused~
   If all of the following are true: • $a's ⟦form owner⟧(#form-owner) is not null; • $a is not ⟦listed⟧(#category-listed) or its ⟦`form`⟧(#attr-fae-form) content attribute is not present; and • $a's ⟦form owner⟧(#form-owner) is its nearest ⟦`form`⟧(#the-form-element) element ancestor after the change to the ancestor chain, then return.
+if $a.[[form owner]] is not null and IsASubmitButton($a) is true then return null
+  If $a has a ⟦form owner⟧(#form-owner) and $a is a ⟦submit button⟧(#concept-submit-button), then return null.
+if $a.[[form owner]] is not null and TheStateOfAnInput($a) is not "button" then return ~unused~
+  If $a has a ⟦form owner⟧(#form-owner) and $a's ⟦`type`⟧(#attr-input-type) attribute is not in the ⟦Button⟧(#button-state-(type=button)) state, then return.
+if $a.[[form owner]] is not null then
+  If $a has a ⟦form owner⟧(#form-owner):
 if $a.[[form owner]] is not null then perform EnqueueACustomElementCallbackReaction($a, $b, « $a.[[form owner]] »)
   If $a is associated with a ⟦`form`⟧(#the-form-element) element, then ⟦enqueue a custom element callback reaction⟧(#enqueue-a-custom-element-callback-reaction) with $a, callback name $b, and « the associated ⟦`form`⟧(#the-form-element) ».
 if $a.[[iframe load in progress]] is true then set $a.[[mute iframe load]] = true
@@ -3010,6 +3077,10 @@ if $a.[[in error reporting mode]] is false then
   If $a is not ⟦in error reporting mode⟧(#in-error-reporting-mode):
 if $a.[[is an inert template document]] is false then
   If $a is not a ⟦`Document`⟧(#document) created by this algorithm:
+if $a.[[isTrusted]] is true then return "activation"
+  If $a's ⟦`isTrusted`⟧(dom#dom-event-istrusted) is initialized to true, then return ⟦*"activation"*⟧(#uni-activation).
+if $a.[[isTrusted]] is true then set $b = TheClickFromTheLeftOfTheImage($a); set $c = TheClickFromTheTopOfTheImage($a)
+  If $a's ⟦`isTrusted`⟧(dom#dom-event-istrusted) attribute is initialized to true, then set $b to the distance in ⟦CSS pixels⟧(css-values-4#px) from the left edge of the image to the location of the click, and set $c to the distance in ⟦CSS pixels⟧(css-values-4#px) from the top edge of the image to the location of the click.
 if $a.[[mode]] is $b then set s = Appended(s, $b) else set s = Appended(s, $c)
   If $a's ⟦mode⟧(dom#shadowroot-mode) is $b, then append $b. Otherwise, append $c.
 if $a.[[mode]] is $c then set $b.[[mode]] = $c
@@ -3274,8 +3345,12 @@ if HasAnElementOnTheStack(« "template" ») is true then return ~unused~
   If there is a ⟦`template`⟧(#the-template-element) element on the ⟦stack of open elements⟧(#stack-of-open-elements), then ignore the token.
 if HasContentAttribute($a, "disabled") is true then return true
   If $a's ⟦`disabled`⟧(#attr-option-disabled) attribute is present, then return true.
+if HasContentAttribute($a, "download") is true or $a.[[the user asked to download]] is true then perform ? DownloadTheHyperlink($a, $b, $c)
+  If $a has a ⟦`download`⟧(#attr-hyperlink-download) attribute, or if the user has expressed a preference to download the hyperlink, then ⟦download the hyperlink⟧(#downloading-hyperlinks) created by $a with ⟦hyperlinkSuffix⟧(#downloading-hyperlinksuffix) set to $b and ⟦userInvolvement⟧(#downloading-userinvolvement) set to $c.
 if HasContentAttribute($a, "event") is true and HasContentAttribute($a, "for") is true and $a.[[type]] is $b then
   If $a has an ⟦`event`⟧(#attr-script-event) attribute and a ⟦`for`⟧(#attr-script-for) attribute, and $a's ⟦type⟧(#concept-script-type) is $b:
+if HasContentAttribute($a, "href") is false then return ~unused~
+  If $a has no ⟦`href`⟧(#attr-hyperlink-href) attribute, then return.
 if HasContentAttribute($a, "multiple") is false and #listLength(TheSelectedOptions($a)) >= 2 then perform KeepOnlyTheLastSelectedOption($a)
   If $a's ⟦`multiple`⟧(#attr-select-multiple) attribute is absent, and two or more ⟦`option`⟧(#the-option-element) elements in $a's ⟦list of options⟧(#concept-select-option-list) have their ⟦selectedness⟧(#concept-option-selectedness) set to true, then set the ⟦selectedness⟧(#concept-option-selectedness) of all but the last ⟦`option`⟧(#the-option-element) element with its ⟦selectedness⟧(#concept-option-selectedness) set to true in the ⟦list of options⟧(#concept-select-option-list) in ⟦tree order⟧(dom#concept-tree-order) to false.
 if HasContentAttribute($a, "multiple") is false and DisplaySize($a) is 1 and #isEmpty(TheSelectedOptions($a)) then perform SelectTheFirstOptionThatIsNotDisabled($a); return ~unused~
@@ -3292,6 +3367,8 @@ if HasContentAttribute($a, "open") is true then
   If the ⟦`open`⟧(#attr-details-open) attribute is set on $a:
 if HasContentAttribute($a, "open") is true then perform DialogCleanupSteps($a)
   If $a has an ⟦`open`⟧(#attr-dialog-open) attribute, then run the ⟦dialog cleanup steps⟧(#dialog-cleanup-steps) given $a.
+if HasContentAttribute($a, "open") is true then perform RemoveAnAttributeByName("open", $a) else perform SetAnAttributeValue($a, "open", "")
+  If the ⟦`open`⟧(#attr-details-open) attribute is present on $a, then ⟦remove⟧(dom#concept-element-attributes-remove) it. Otherwise, ⟦set⟧(dom#concept-element-attributes-set-value) $a's ⟦`open`⟧(#attr-details-open) attribute to the empty string.
 if HasContentAttribute($a, "sandbox") is true then perform ParseASandboxingDirective(AttributeValue($a, "sandbox"), $a.[[iframe sandboxing flag set]])
   If $a has a ⟦`sandbox`⟧(#attr-iframe-sandbox) attribute, then ⟦parse the sandboxing directive⟧(#parse-a-sandboxing-directive) given the attribute's value and $a's ⟦`iframe` sandboxing flag set⟧(#iframe-sandboxing-flag-set).
 if HasContentAttribute($a, "selected") is true then set $a.[[selectedness]] = true else set $a.[[selectedness]] = false
@@ -3336,6 +3413,8 @@ if HaveTheSameContents($a, CachedAttrAssociatedElements(thisObject, attribute.[[
   If the contents of $a is equal to the contents of ⟦this⟧(webidl#this)'s ⟦cached _attr_-associated elements⟧(#cached-attr-associated-elements), then return ⟦this⟧(webidl#this)'s ⟦cached _attr_-associated elements object⟧(#cached-attr-associated-elements-object).
 if IsABlendModeOrACompositeMode(givenValue) is false then return ~unused~
   If the given value is not ⟦identical to⟧(infra#string-is) any of the values that the ⟦<blend-mode>⟧(compositing#ltblendmodegt) or the ⟦<composite-mode>⟧(compositing#compositemode) properties are defined to take, then return.
+if IsAButton($a) is false then return null
+  If $a is not a ⟦button⟧(#concept-button), then return null.
 if IsACSSColor(thisObject.[[fill style]]) is true then return SerializeAColorForHTML(thisObject.[[fill style]])
   If ⟦this⟧(webidl#this)'s ⟦fill style⟧(#concept-canvasfillstrokestyles-fill-style) is a CSS color, then return the ⟦serialization⟧(css-color#serializing-color-values) of that color with ⟦HTML-compatible serialization requested⟧(css-color#color-serialization-html-compatible-serialization-is-requested).
 if IsACSSColor(thisObject.[[stroke style]]) is true then return SerializeAColorForHTML(thisObject.[[stroke style]])
@@ -3364,6 +3443,10 @@ if IsAFormAssociatedElement($a) is true and $a.[[form owner]] is not null and Ro
   If $a is a ⟦form-associated element⟧(#form-associated-element) with a non-null ⟦form owner⟧(#form-owner) and $a and its ⟦form owner⟧(#form-owner) are no longer in the same ⟦tree⟧(dom#concept-tree), then ⟦reset the form owner⟧(#reset-the-form-owner) of $a.
 if IsAFormAssociatedElement($a) is true and IsFormAssociatedCustomElement($a) is false and TheParser().[[form element pointer]] is not null and HasAnElementOnTheStack(« "template" ») is false and (IsAListedElement($a) is false or FirstAttributeNamed($a, "form") is null) and Root($b) is Root(TheParser().[[form element pointer]]) then perform AssociateWithAForm($a, TheParser().[[form element pointer]]); set $a.[[parser inserted flag]] = true
   If $a is a ⟦form-associated element⟧(#form-associated-element) and not a ⟦form-associated custom element⟧(#form-associated-custom-element), the ⟦`form` element pointer⟧(#form-element-pointer) is not null, there is no ⟦`template`⟧(#the-template-element) element on the ⟦stack of open elements⟧(#stack-of-open-elements), $a is either not ⟦listed⟧(#category-listed) or doesn't have a ⟦`form`⟧(#attr-fae-form) attribute, and the $b is in the same ⟦tree⟧(dom#concept-tree) as the element pointed to by the ⟦`form` element pointer⟧(#form-element-pointer), then ⟦associate⟧(#concept-form-association) $a with the ⟦`form`⟧(#the-form-element) element pointed to by the ⟦`form` element pointer⟧(#form-element-pointer) and set $a's ⟦parser inserted flag⟧(#parser-inserted-flag).
+if IsAFormAssociatedElement(LabeledControl(thisObject)) is false then return null
+  If the ⟦`label`⟧(#the-label-element) element's ⟦labeled control⟧(#labeled-control) is not a ⟦form-associated element⟧(#form-associated-element), then return null.
+if IsAFormControlThatIsDisabled(thisObject) is true then return ~unused~
+  If this element is a form control that is ⟦disabled⟧(#concept-fe-disabled), then return.
 if IsAJavaScriptMIMETypeEssenceMatch(typeString) is true then set $a.[[type]] = $b
   If _theScriptBlock'sTypeString_ is a ⟦JavaScript MIME type essence match⟧(mimesniff#javascript-mime-type-essence-match), then set $a's ⟦type⟧(#concept-script-type) to $b.
 if IsAListedElement($a) is true and HasContentAttribute($a, "form") is true and IsConnected($a) is true then
@@ -3384,6 +3467,8 @@ if IsAStartTagNamed($b, « $a ») is true then
   ↪ A start tag whose tag name is $a {$b is not named}
 if IsAStartTagNamed($c, « $a, $b ») is true then
   ↪ A start tag whose tag name is one of: $a, $b {$c is not named}
+if IsASubmitButton($a) is true then perform ? SubmitAFormElement($a.[[form owner]], $a, UserNavigationInvolvement($b)); return ~unused~
+  If $a is a ⟦submit button⟧(#concept-submit-button), then ⟦submit⟧(#concept-form-submit) $a's ⟦form owner⟧(#form-owner) from $a with ⟦userInvolvement⟧(#submit-user-involvement) set to $b's ⟦user navigation involvement⟧(#event-uni), and return.
 if IsASupportedImageFormat(format) is false or HasNoImageDimensions($a, format) is true then perform QueueAGlobalTask(~bitmap task source~, thisObject, steps(perform Reject($b, NewDOMException("InvalidStateError")))); return ~unused~
   If $a is not in a supported image file format (e.g., it's not an image at all), or if $a is corrupted in some fatal way such that the image dimensions cannot be obtained (e.g., a vector graphic with no natural size), then ⟦queue a global task⟧(#queue-a-global-task), using the ⟦bitmap task source⟧(#bitmap-task-source), to reject $b with an ⟦*"InvalidStateError"*⟧(webidl#invalidstateerror) ⟦`DOMException`⟧(webidl#dfn-DOMException) and abort these steps.
 if IsAValidCustomElementName($a) is true then return TheInterface("HTMLElement")
@@ -3430,8 +3515,12 @@ if IsAnHTMLDocument($a) is true then return HTMLFragmentSerializationAlgorithm($
   If $a is an ⟦HTML document⟧(dom#html-document), return the result of ⟦HTML fragment serialization algorithm⟧(#html-fragment-serialisation-algorithm) with $b, false, and « ».
 if IsAnHTMLDocument($a) is true then set $b.[[type]] = "html"
   If $a is an ⟦HTML document⟧(dom#html-document), then mark $b as an ⟦HTML document⟧(dom#html-document) also.
+if IsAnHTMLElementNamed($a, "a") is true and IsAnHTMLElementNamed($b.[[target]], "img") is true and HasContentAttribute($b.[[target]], "ismap") is true then
+  If $a is an ⟦`a`⟧(#the-a-element) element, and $b's ⟦target⟧(dom#concept-event-target) is an ⟦`img`⟧(#the-img-element) with an ⟦`ismap`⟧(#attr-img-ismap) attribute specified:
 if IsAnHTMLElementNamed($a, "canvas") is true then set $b = Language($a)
   If $a is a ⟦`canvas`⟧(#canvas) element, then set $b to the $a's ⟦language⟧(#language).
+if IsAnHTMLElementNamed($a, "dialog") is false then return false
+  If this standard does not define ⟦is valid command steps⟧(#is-valid-command-steps) for $a's ⟦local name⟧(dom#concept-element-local-name), then return false.
 if IsAnHTMLElementNamed($a, "img") is true or $a is an Object with slot [[Blob]] then
   If $a is an ⟦`img`⟧(#the-img-element) element or a ⟦`Blob`⟧(file-api#dfn-Blob) object, let _val_ be the value of the ⟦`colorSpaceConversion`⟧(=dom-imagebitmapoptions-colorspaceconversion) member of _options_, and then run these substeps:
 if IsAnHTMLElementNamed($a, "img") is true then perform CountAsARelevantMutation($a)
@@ -3515,6 +3604,8 @@ if IsBeingRendered($a) is false or IsPartOfSkippedContents($a) is true then cont
   If $a is not ⟦being rendered⟧(#being-rendered) or is part of ⟦skipped contents⟧(css-contain-2#skips-its-contents), then ⟦continue⟧(infra#iteration-continue).
 if IsCodeUnitPrefix(URLSerializer($a), URLSerializer($b)) is false then throw TypeError
   If the ⟦serialization⟧(url#concept-url-serializer) of $a is not a ⟦code unit prefix⟧(infra#code-unit-prefix) of the ⟦serialization⟧(url#concept-url-serializer) of $b, then throw a ⟦`TypeError`⟧(ecma262#sec-native-error-types-used-in-this-standard-typeerror) indicating that the resolution of _normalizedSpecifier_ was blocked due to it backtracking above its prefix _specifierKey_.
+if IsConnected($a) is false or IsFullyActive($a.[[node document]]) is false or $b is not null and $a.[[node document]] is not $b or IsAnHTMLElementNamed($a, "dialog") is true and $a.[[is modal]] is true or IsItsFullscreenFlagSet($a) is true then return ThrowCompletion(NewDOMException("InvalidStateError"))
+  If any of the following are true: • $a is not ⟦connected⟧(dom#connected); • $a's ⟦node document⟧(dom#concept-node-document) is not ⟦fully active⟧(#fully-active); • $b is not null and $a's ⟦node document⟧(dom#concept-node-document) is not $b; • $a is a ⟦`dialog`⟧(#the-dialog-element) element and its ⟦is modal⟧(#is-modal) is set to true; or • $a's ⟦fullscreen flag⟧(fullscreen#fullscreen-flag) is set, then throw an ⟦*"InvalidStateError"*⟧(webidl#invalidstateerror) ⟦`DOMException`⟧(webidl#dfn-DOMException).
 if IsConnected($a) is true then perform EnqueueACustomElementCallbackReaction($a, $b, « »)
   If $a is ⟦connected⟧(dom#connected), then ⟦enqueue a custom element callback reaction⟧(#enqueue-a-custom-element-callback-reaction) with $a, callback name $b, and « ».
 if IsDisabled($a) is true then perform EnqueueACustomElementCallbackReaction($a, $b, « true »)
@@ -3530,6 +3621,10 @@ if IsInADocumentTree($a) is false then return ~unused~
   If $a is not ⟦in a document tree⟧(dom#in-a-document-tree), then return.
 if IsInNoPopoverState($a) is false then perform HideAPopover($a, false, false, false, null)
   If $a's ⟦`popover`⟧(#attr-popover) attribute is not in the ⟦No Popover⟧(#attr-popover-none-state) state, then run the ⟦hide popover algorithm⟧(#hide-popover-algorithm) given $a, false, false, false, and null.
+if IsInNoPopoverState($a) is true then return ThrowCompletion(NewDOMException("NotSupportedError"))
+  If $a's ⟦`popover`⟧(#attr-popover) attribute is in the ⟦No Popover⟧(#attr-popover-none-state) state, then throw a ⟦*"NotSupportedError"*⟧(webidl#notsupportederror) ⟦`DOMException`⟧(webidl#dfn-DOMException).
+if IsInNoPopoverState($a) is true then return null
+  If $a's ⟦`popover`⟧(#attr-popover) attribute is in the ⟦No Popover⟧(#attr-popover-none-state) state, then return null.
 if IsInTheSpecialCategory($a) is true and IsAnHTMLElementNamedOneOf($a, « "address", "div", "p" ») is false then jump to "done"
   If $a is in the ⟦special⟧(#special) category, but is not an ⟦`address`⟧(#the-address-element), ⟦`div`⟧(#the-div-element), or ⟦`p`⟧(#the-p-element) element, then jump to the step labeled done below.
 if IsInTheTopLayer($a) is true then perform RemoveAnElementFromTheTopLayerImmediately($a)
@@ -3540,6 +3635,8 @@ if IsInsideThePath(context, WithOpenSubpathsClosed(IntendedPath(context, $c)), $
   If the point given by the $a and $b coordinates, when treated as coordinates in the canvas coordinate space unaffected by the current transformation, is inside the ⟦intended path⟧(#intended-path) for $c as determined by the ⟦fill rule⟧(#fill-rule) indicated by $d, then return true. Open subpaths must be implicitly closed when computing the area inside the path, without affecting the actual subpaths. Points on the path itself must be considered to be inside the path.
 if IsItPossibleToInsert($a, $b) is false then return ~unused~
   If it is not possible to insert $a at $b, abort these steps.
+if IsMutable($a) is false and TheStateOfAnInput($a) is not one of ("checkbox", "radio") then return ~unused~
+  If $a is not ⟦mutable⟧(#concept-fe-mutable), and $a's ⟦`type`⟧(#attr-input-type) attribute is neither in the ⟦Checkbox⟧(#checkbox-state-(type=checkbox)) nor in the ⟦Radio⟧(#radio-button-state-(type=radio)) state, then return.
 if IsNotOriginClean($a) is true then set $b.[[bitmap]].[[origin-clean]] = false
   If $a ⟦is not origin-clean⟧(#the-image-argument-is-not-origin-clean), then set the ⟦origin-clean⟧(#concept-canvas-origin-clean) flag of $b's bitmap to false.
 if IsNotOriginClean($a) is true then set $b.[[not origin-clean]] = true
@@ -3560,6 +3657,8 @@ if IsScriptingDisabledFor($a) is true then return ~unused~
   If ⟦scripting is disabled⟧(#concept-n-noscript) for $a, then return.
 if IsScriptingDisabledFor($a) is true then set $b = ~Disabled~
   If $a's ⟦scripting is disabled⟧(#concept-n-script), then set $b to ⟦Disabled⟧(#scripting-mode-disabled).
+if IsShadowIncludingInclusiveAncestor($b, $a) is true and IsShadowIncludingDescendant($b, $c) is true then return ~unused~
+  If $a is a ⟦shadow-including inclusive descendant⟧(dom#concept-shadow-including-inclusive-descendant) of $b and $b is a ⟦shadow-including descendant⟧(dom#concept-shadow-including-descendant) of $c, then return.
 if IsTheDocumentElementAnSVGSvgElement(thisObject) is true then
   ↪ If the ⟦document element⟧(dom#document-element) is an ⟦SVG `svg`⟧(svg2#elementdef-svg) element
 if IsTheDocumentElementAnSVGSvgElement(thisObject) is true then let $a = ChildTextContent(TheFirstChildNamedOrNull(DocumentElement(thisObject), "http://www.w3.org/2000/svg", "title"))
@@ -3568,6 +3667,8 @@ if IsTheFocusedAreaOf($a, $b) is true then perform MoveTheFocusToTheViewport($a)
   If $a's ⟦focused area⟧(#focused-area-of-the-document) is $b, then set $a's ⟦focused area⟧(#focused-area-of-the-document) to $a's ⟦viewport⟧(css2#viewport), and set $a's ⟦relevant global object⟧(#concept-relevant-global)'s ⟦navigation API⟧(#window-navigation-api)'s ⟦focus changed during ongoing navigation⟧(#focus-changed-during-ongoing-navigation) to false.
 if IsTheResourceAvailable(request) is false then perform OnceTheResourceIsAvailable(request, restFrom(3, 6)); jump to "fallback"
   If the resource is not yet available (e.g. because the resource was not available in the cache, so that loading the resource required making a request over the network), then jump to the step below labeled fallback. The ⟦task⟧(#concept-task) that is ⟦queued⟧(#queue-a-task) by the ⟦networking task source⟧(#networking-task-source) once the resource is available must restart this algorithm from this step. Resources can load incrementally; user agents may opt to consider a resource *"available"* whenever enough data has been obtained to begin processing the resource.
+if IsTheSummaryForItsParentDetails(element) is false then return ~unused~
+  If this ⟦`summary`⟧(#the-summary-element) element is not the ⟦summary for its parent details⟧(#summary-for-its-parent-details), then return.
 if IsUTF16BEOrLE($a) is true then set $a = ~UTF-8~
   If $a is ⟦UTF-16BE/LE⟧(encoding#utf-16be-le), then set $a to ⟦UTF-8⟧(encoding#utf-8).
   If the $a is ⟦UTF-16BE/LE⟧(encoding#utf-16be-le), then change it to ⟦UTF-8⟧(encoding#utf-8).
@@ -3577,6 +3678,8 @@ if IsUTF16BEOrLE(encoding) is true then set encoding = ~UTF-8~
   If the new encoding is ⟦UTF-16BE/LE⟧(encoding#utf-16be-le), then change it to ⟦UTF-8⟧(encoding#utf-8).
 if IsUrlPotentiallyTrustworthy($a.[[top-level creation URL]]) is $b then return true
   If the result of ⟦Is url potentially trustworthy?⟧(secure-contexts#potentially-trustworthy-url) given $a's ⟦top-level creation URL⟧(#concept-environment-top-level-creation-url) is $b, then return true.
+if LabeledControl(thisObject) is null then return null
+  If the ⟦`label`⟧(#the-label-element) element has no ⟦labeled control⟧(#labeled-control), then return null.
 if MapGet($a.[[map of setTimeout and setInterval IDs]], $b) is not $c then return ~unused~
   If $a's ⟦map of setTimeout and setInterval IDs⟧(#map-of-settimeout-and-setinterval-ids)[$b] does not equal $c, then abort these steps.
 if MapHas($a.[[target element]].[[internal content attribute map]], name) is false then return null
@@ -3627,6 +3730,14 @@ if StateOfAValue("shadowrootslotassignment", AttributeOfToken($a, "shadowrootslo
   If $a's ⟦`shadowrootslotassignment`⟧(#attr-template-shadowrootslotassignment) attribute is in the ⟦Manual⟧(#attr-shadowrootslotassignment-manual-state) state, then set $b to $c.
 if StateOfAnEnumeratedAttribute($b, $a) is null or #isEmpty(KeywordsMappingTo($b, StateOfAnEnumeratedAttribute($b, $a))) then return ""
   If $a does not correspond to any state of $b (e.g., it is null and there is no ⟦missing value default⟧(#missing-value-default)), or if it is in a state of $b with no associated keyword value, then return the empty string.
+if StateOfTheAttribute($a, "popovertargetaction") is "hide" and $b.[[popover visibility state]] is ~hidden~ then return ~unused~
+  If $a's ⟦`popovertargetaction`⟧(#attr-popovertargetaction) attribute is in the ⟦hide⟧(#attr-popovertargetaction-hide) state and $b's ⟦popover visibility state⟧(#popover-visibility-state) is ⟦hidden⟧(#popover-hidden-state), then return.
+if StateOfTheAttribute($a, "popovertargetaction") is "show" and $b.[[popover visibility state]] is ~showing~ then return ~unused~
+  If $a's ⟦`popovertargetaction`⟧(#attr-popovertargetaction) attribute is in the ⟦show⟧(#attr-popovertargetaction-show) state and $b's ⟦popover visibility state⟧(#popover-visibility-state) is ⟦showing⟧(#popover-showing-state), then return.
+if StateOfTheAttribute($a, "type") is "reset" then perform ? ResetAForm($a.[[form owner]]); return ~unused~
+  If $a's ⟦`type`⟧(#attr-button-type) attribute is in the ⟦Reset Button⟧(#attr-button-type-reset-state) state, then ⟦reset⟧(#concept-form-reset) $a's ⟦form owner⟧(#form-owner), and return.
+if StateOfTheAttribute($a, "type") is ~Auto~ then return ~unused~
+  If $a's ⟦`type`⟧(#attr-button-type) attribute is in the ⟦Auto⟧(#attr-button-type-auto-state) state, then return.
 if TextNodeBefore($a) is not null then perform AppendToTheDataOf(TextNodeBefore($a), $b)
   If there is a ⟦`Text`⟧(dom#interface-text) node immediately before $a, then append $b to that ⟦`Text`⟧(dom#interface-text) node's ⟦data⟧(dom#concept-cd-data).
 if TheActiveParser($a) is not null and TheActiveParser($a).[[script nesting level]] > 0 then return $a
@@ -3657,6 +3768,8 @@ if TheFirstStrongType($a.[[value]]) is one of (~AL~, ~R~) then return "rtl"
   If $a's ⟦value⟧(#concept-fe-value) contains a character of bidirectional character type AL or R, and there is no character of bidirectional character type L anywhere before it in the element's ⟦value⟧(#concept-fe-value), then return '⟦rtl⟧(#concept-rtl)'.
 if TheFirstStrongType(attribute.[[value]]) is one of (~AL~, ~R~) then return "rtl" else return "ltr"
   Find the first character (in logical order) of the attribute's value that is of bidirectional character type L, AL, or R. If such a character is found and it is of bidirectional character type AL or R, the ⟦directionality of the attribute⟧(#directionality-of-the-attribute) is '⟦rtl⟧(#concept-rtl)'. Otherwise, the ⟦directionality of the attribute⟧(#directionality-of-the-attribute) is '⟦ltr⟧(#concept-ltr)'.
+if TheFirstSummaryOf($a) is not element then return false
+  If $a's first ⟦`summary`⟧(#the-summary-element) element child is not this ⟦`summary`⟧(#the-summary-element) element, then return false.
 if TheFormattingElementNamed("a") is not null then perform HTMLParseError(); let earlier = TheFormattingElementNamed("a"); perform AdoptionAgencyAlgorithm(TheParser().[[token]]); perform RemoveTheFormattingElement(earlier); perform RemoveFromTheStack(earlier)
   If the ⟦list of active formatting elements⟧(#list-of-active-formatting-elements) contains an ⟦`a`⟧(#the-a-element) element between the end of the list and the last ⟦marker⟧(#concept-parser-marker) on the list (or the start of the list if there is no ⟦marker⟧(#concept-parser-marker) on the list), then this is a ⟦parse error⟧(#parse-errors); run the ⟦adoption agency algorithm⟧(#adoption-agency-algorithm) for the token, then remove that element from the ⟦list of active formatting elements⟧(#list-of-active-formatting-elements) and the ⟦stack of open elements⟧(#stack-of-open-elements) if the ⟦adoption agency algorithm⟧(#adoption-agency-algorithm) didn't already remove it (it might not have if the element is not ⟦in table scope⟧(#has-an-element-in-table-scope)).
 if TheFunctionBodyIn($a) is a List of SyntaxError object then
@@ -3719,6 +3832,26 @@ if TheScriptCreatedParser(thisObject) is null then return ~unused~
   If there is no ⟦script-created parser⟧(#script-created-parser) associated with ⟦this⟧(webidl#this), then return.
 if TheShadowRootModeOf($a) is ~None~ or TheParser().[[allow declarative shadow roots]] is false or AdjustedCurrentNode() is #first(TheParser().[[stack of open elements]]) then perform InsertAnHTMLElement(TheParser().[[token]])
   If any of the following are false: • $a's ⟦`shadowrootmode`⟧(#attr-template-shadowrootmode) is not in the ⟦None⟧(#attr-shadowrootmode-none-state) state; • the parser's ⟦allow declarative shadow roots⟧(#allow-declarative-shadow-roots) is true; or • the ⟦adjusted current node⟧(#adjusted-current-node) is not the topmost element in the ⟦stack of open elements⟧(#stack-of-open-elements), then ⟦insert an HTML element⟧(#insert-an-html-element) for the token.
+if TheStateOfACommand($a) is "hide-popover" then
+  If $a is in the ⟦Hide Popover⟧(#attr-button-command-hide-popover-state) state:
+if TheStateOfACommand($a) is one of ("close", "request-close", "show-modal") then return true
+  If $a is in the ⟦Close⟧(#attr-button-command-close-state) state, the ⟦Request Close⟧(#attr-button-command-request-close-state) state, or the ⟦Show Modal⟧(#attr-button-command-show-modal-state) state, then return true.
+if TheStateOfACommand($a) is one of ("toggle-popover", "show-popover", "hide-popover") then return true
+  If $a is in any of the following states: • ⟦Toggle Popover⟧(#attr-button-command-toggle-popover-state). • ⟦Show Popover⟧(#attr-button-command-show-popover-state). • ⟦Hide Popover⟧(#attr-button-command-hide-popover-state). then return true.
+if TheStateOfACommand($a) is ~Custom~ then return true
+  If $a is in the ⟦Custom⟧(#attr-button-command-custom-state) state, then return true.
+if TheStateOfACommand($a) is ~Custom~ then return ~unused~
+  If $a is in the ⟦Custom⟧(#attr-button-command-custom-state) state, then return.
+if TheStateOfACommand($a) is ~Unknown~ then return false
+  If $a is in the ⟦Unknown⟧(#attr-button-command-unknown-state) state, then return false.
+if TheStateOfAnInput(element) is "checkbox" then perform SetTheCheckedness(element, TheOtherCheckedness(element)); set element.[[indeterminateness]] = false
+  If this element's ⟦`type`⟧(#attr-input-type) attribute is in the ⟦Checkbox state⟧(#checkbox-state-(type=checkbox)), then set this element's ⟦checkedness⟧(#concept-fe-checked) to its opposite value (i.e. true if it is false, false if it is true) and set this element's ⟦indeterminateness⟧(#concept-input-indeterminate) to false.
+if TheStateOfAnInput(element) is "checkbox" then set element.[[checkedness]] = WhatWasBeforeTheActivation(element).[[checkedness]]; set element.[[indeterminateness]] = WhatWasBeforeTheActivation(element).[[indeterminateness]]
+  If the element's ⟦`type`⟧(#attr-input-type) attribute is in the ⟦Checkbox state⟧(#checkbox-state-(type=checkbox)), then set the element's ⟦checkedness⟧(#concept-fe-checked) and the element's ⟦indeterminateness⟧(#concept-input-indeterminate) back to the values they had before the ⟦legacy-pre-activation behavior⟧(dom#eventtarget-legacy-pre-activation-behavior) was run.
+if TheStateOfAnInput(element) is "radio" then if IsStillInItsRadioButtonGroup(element, WhatWasBeforeTheActivation(element).[[reference]]) is true then perform SetTheCheckedness(WhatWasBeforeTheActivation(element).[[reference]], true) else set element.[[checkedness]] = false
+  If this element's ⟦`type`⟧(#attr-input-type) attribute is in the ⟦Radio Button state⟧(#radio-button-state-(type=radio)), then if the element to which a reference was obtained in the ⟦legacy-pre-activation behavior⟧(dom#eventtarget-legacy-pre-activation-behavior), if any, is still in what is now this element's ⟦radio button group⟧(#radio-button-group), if it still has one, and if so, set that element's ⟦checkedness⟧(#concept-fe-checked) to true; or else, if there was no such element, or that element is no longer in this element's ⟦radio button group⟧(#radio-button-group), or if this element no longer has a ⟦radio button group⟧(#radio-button-group), set this element's ⟦checkedness⟧(#concept-fe-checked) to false.
+if TheStateOfAnInput(element) is "radio" then perform SetTheCheckedness(element, true)
+  If this element's ⟦`type`⟧(#attr-input-type) attribute is in the ⟦Radio Button state⟧(#radio-button-state-(type=radio)), then get a reference to the element in this element's ⟦radio button group⟧(#radio-button-group) that has its ⟦checkedness⟧(#concept-fe-checked) set to true, if any, and then set this element's ⟦checkedness⟧(#concept-fe-checked) to true.
 if TheStateOfDir($a) is "ltr" then
   The ⟦directionality⟧(=the-directionality) of an element (any element, not just an ⟦HTML element⟧(#html-elements)) is either '⟦ltr⟧(=concept-ltr)' or '⟦rtl⟧(=concept-rtl)'. To compute the ⟦directionality⟧(#the-directionality) given an element $a, switch on $a's ⟦`dir`⟧(#attr-dir) attribute state: ↪ ⟦LTR⟧(#attr-dir-ltr-state)
 if TheTitleElement(thisObject) is not null then let $a = TheTitleElement(thisObject)
@@ -3783,14 +3916,22 @@ if element.[[content navigable]] is null then perform CreateANewChildNavigable(e
   If the ⟦`object`⟧(#the-object-element) element's ⟦content navigable⟧(#content-navigable) is null, then ⟦create a new child navigable⟧(#create-a-new-child-navigable) for the element.
 if element.[[default value override]] is not null then return element.[[default value override]]
   If this element's ⟦default value override⟧(#concept-output-default-value-override) is non-null, then return it.
+if element.[[form owner]] is null then return ~unused~
+  If the element does not have a ⟦form owner⟧(#form-owner), then return.
+if element.[[parent]] is null then return false
+  If this ⟦`summary`⟧(#the-summary-element) element has no parent, then return false.
 if element.[[parser inserted flag]] is true then return ~unused~
   If the ⟦form-associated element⟧(#form-associated-element)'s ⟦parser inserted flag⟧(#parser-inserted-flag) is set, then return.
+if element.[[the user asked to download]] is true then set $a = "browser UI"
+  If the user has expressed a preference to download the hyperlink, then set $a to ⟦*"browser UI"*⟧(#uni-browser-ui).
 if element.[[what it represents]] is not element.[[content navigable]] then perform OnceTheResourceIsLoaded(request, steps(perform QueueAnElementTask(~DOM manipulation task source~, element, steps(perform FireAnEvent("load", element, TheInterface("Event"), Record {  })))))
   If the ⟦`object`⟧(#the-object-element) element does not represent its ⟦content navigable⟧(#content-navigable), then once the resource is completely loaded, ⟦queue an element task⟧(#queue-an-element-task) on the ⟦DOM manipulation task source⟧(#dom-manipulation-task-source) given the ⟦`object`⟧(#the-object-element) element to ⟦fire an event⟧(dom#concept-event-fire) named ⟦`load`⟧(#event-load) at the element.
 if encoding is TheParser().[[encoding]] then set TheParser().[[confidence]] = ~certain~; return ~unused~
   If the new encoding is identical or equivalent to the encoding that is already being used to interpret the input stream, then set the ⟦confidence⟧(#concept-encoding-confidence) to certain and return. This happens when the encoding information found in the file matches what the ⟦encoding sniffing algorithm⟧(#encoding-sniffing-algorithm) determined to be the encoding, and in the second pass through the parser if the first pass found that the encoding sniffing algorithm described in the earlier section failed to find the right encoding.
 if encoding is ~x-user-defined~ then set encoding = ~windows-1252~
   If the new encoding is ⟦x-user-defined⟧(encoding#x-user-defined), then change it to ⟦windows-1252⟧(encoding#windows-1252).
+if event.[[isTrusted]] is true then set element.[[selected coordinate]] = TheCoordinateTheUserSelected(element, event)
+  If the user activated the control while explicitly selecting a coordinate, then set the element's ⟦selected coordinate⟧(#concept-input-type-image-coordinate) to that coordinate.
 if extracted is not ~failure~ and extracted is not null and $a is null then set $a = extracted; set $b = true
   If a character encoding is returned, and if $a is still set to null, let $a be the encoding returned, and set $b to true.
 if formattingElement is null then perform TheEntryForAnyOtherEndTag(); return ~unused~
@@ -3994,6 +4135,8 @@ let $a = CreateADoctype(TheParser().[[document]], EmptyIfMissing(TheParser().[[t
   Let _$a_ be the result of ⟦creating a doctype⟧(dom#create-a-doctype) given the ⟦`Document`⟧(#document) node, the name given in the DOCTYPE token (or the empty string if the name was missing), the public identifier given in the DOCTYPE token (or the empty string if the public identifier was missing), and the system identifier given in the DOCTYPE token (or the empty string if the system identifier was missing).
 let $a = CreateASpeculationRulesParseResult(ChildTextContent(descendant), descendant.[[node document]])
   Let _$a_ be the result of ⟦creating a speculation rules parse result⟧(#create-a-speculation-rules-parse-result) given _element_'s ⟦child text content⟧(dom#concept-child-text-content) and _element_'s ⟦node document⟧(dom#concept-node-document).
+let $a = CreateAnEvent(TheInterface("PointerEvent"), target.[[Realm]])
+  Let _$a_ be the result of ⟦creating an event⟧(dom#concept-event-create) using ⟦`PointerEvent`⟧(pointerevents#pointerevent-interface).
 let $a = CurrentNode()
   Initialize _$a_ to be the ⟦current node⟧(#current-node) (the bottommost node of the stack).
 let $a = EncodingParseAURL(AttributeValue(element, "data"), element.[[node document]])
@@ -4091,6 +4234,8 @@ let $a = descendant.[[result]]
   Let _$a_ be _element_'s ⟦result⟧(#concept-script-result).
 let $a = document.[[Realm]].[[GlobalObject]]
   Let _$a_ be the ⟦`Document`⟧(#document)'s ⟦relevant global object⟧(#concept-relevant-global).
+let $a = element.[[parent]]
+  Let _$a_ be this ⟦`summary`⟧(#the-summary-element) element's parent.
 let $a = new classic script { }
   Let _$a_ be a new ⟦classic script⟧(#classic-script) that this algorithm will subsequently initialize.
 let $a = new import map parse result { [[import map]]: null, [[error to rethrow]]: null }
@@ -4202,10 +4347,16 @@ let $b = AppropriateTemplateContentsOwnerDocument($a.[[node document]])
   Let _$b_ be $a's ⟦node document⟧(dom#concept-node-document)'s ⟦appropriate template contents owner document⟧(#appropriate-template-contents-owner-document).
 let $b = AttributeOfToken($a, "is")
   Let _$b_ be the value of the ⟦*"is"*⟧(#attr-is) attribute in $a, if such an attribute exists; otherwise null.
+let $b = AttributeValue($a, "command")
+  Let _$b_ be $a's ⟦`command`⟧(#attr-button-command) attribute.
 let $b = ByteOrTheEnd($a)
   Let _$b_ be the byte at $a.
 let $b = CORSSettingsAttributeCredentialsMode(StateOfTheAttribute($a, "crossorigin"))
   Let _$b_ be the ⟦CORS settings attribute credentials mode⟧(#cors-settings-attribute-credentials-mode) for $a's ⟦`crossorigin`⟧(#attr-script-crossorigin) content attribute.
+let $b = CheckPopoverValidityOrFalse($a, false)
+  Let _$b_ be the result of running ⟦check popover validity⟧(#check-popover-validity) given $a, false, and null. If this throws an exception, catch it, and let _$b_ be false.
+let $b = CheckPopoverValidityOrFalse($a, true)
+  Let _$b_ be the result of running ⟦check popover validity⟧(#check-popover-validity) given $a, true, and null. If this throws an exception, catch it, and let _$b_ be false.
 let $b = CloneOf($a)
   Let _$b_ be a deep copy of $a.
 let $b = CloneOf($a.[[imports]])
@@ -4237,6 +4388,10 @@ let $b = FirstOrNull(TheSelectedOptions($a))
   Let _$b_ be the first ⟦`option`⟧(#the-option-element) in $a's ⟦list of options⟧(#concept-select-option-list) whose ⟦selectedness⟧(#concept-option-selectedness) is true, if any such ⟦`option`⟧(#the-option-element) exists, otherwise null.
 let $b = GetAnAttributeByNamespace(null, name, $a)
   Let _$b_ be the result of ⟦getting an attribute by namespace and local name⟧(dom#concept-element-attributes-get-by-namespace) given null, the ⟦reflected content attribute name⟧(#reflected-content-attribute-name), and $a.
+let $b = GetTheAttrAssociatedElement($a, "commandfor", TheInterface("Element"))
+  Let _$b_ be the result of running $a's ⟦get the `commandfor`-associated element⟧(#attr-associated-element).
+let $b = GetTheAttrAssociatedElement($a, "popovertarget", TheInterface("Element"))
+  Let _$b_ be the result of running $a's ⟦get the `popovertarget`-associated element⟧(#attr-associated-element).
 let $b = GetTheContentAttribute($a, attr)
   Let _$b_ be the result of running $a's ⟦get the content attribute⟧(#get-the-content-attribute).
 let $b = GetTheElement($a)
@@ -4709,8 +4864,16 @@ perform ? PerformTheTransferReceivingSteps(TheInterface($a), $b, $c)
   Perform the appropriate ⟦transfer-receiving steps⟧(#transfer-receiving-steps) for the interface identified by $a given $b and $c.
 perform ? PerformTheTransferSteps(TheInterface($a), $b, $c)
   Perform the appropriate ⟦transfer steps⟧(#transfer-steps) for the interface identified by $a, given $b and $c.
+perform ? PopoverTargetAttributeActivationBehavior($a, $b)
+  Run the ⟦popover target attribute activation behavior⟧(#popover-target-attribute-activation-behavior) given $a and $b.
 perform ? ReplaceInDom($a, $b, $c)
   ⟦Replace⟧(dom#concept-node-replace) $a with $b within $c.
+perform ? ResetAForm(element.[[form owner]])
+  ⟦Reset⟧(#concept-form-reset) the ⟦form owner⟧(#form-owner) from the element.
+perform ? RunTheInputActivationBehavior($a, event)
+  Run $a's ⟦input activation behavior⟧(=input-activation-behavior), if any, and do nothing otherwise.
+perform ? SubmitAFormElement($a, $b, $c)
+  ⟦Submit⟧(#concept-form-submit) $a from $b with ⟦userInvolvement⟧(#submit-user-involvement) set to $c.
 perform ? UpgradeAnElement($b.[[definition]], $a)
   ⟦Upgrade⟧(#concept-upgrade-an-element) $a using $b's ⟦custom element definition⟧(#custom-element-definition).
 perform AcknowledgeTheSelfClosingFlag()
@@ -4729,6 +4892,8 @@ perform AddTheArcOfAnEllipse(canvasPath, $a, $b, $c, $d, $e, $h, $g, $f)
   Add the start and end points of the arc to the subpath, and connect them with an arc. The arc and its start and end points are defined as follows: Consider an ellipse that has its origin at ($a, $b), that has a major-axis radius $c and a minor-axis radius $d, and that is rotated about its origin such that its semi-major axis is inclined $e radians clockwise from the x-axis. If $f is false and $g − $h is greater than or equal to 2π, or, if $f is true and $h − $g is greater than or equal to 2π, then the arc is the whole circumference of this ellipse, and both the start point and the end point are the result of running the ⟦determine the point on an ellipse steps⟧(#determine-the-point-on-an-ellipse-steps) given this ellipse and $h. Otherwise, the start point is the result of running the ⟦determine the point on an ellipse steps⟧(#determine-the-point-on-an-ellipse-steps) given this ellipse and $h, the end point is the result of running the ⟦determine the point on an ellipse steps⟧(#determine-the-point-on-an-ellipse-steps) given this ellipse and $g, and the arc is the path along the circumference of this ellipse from the start point to the end point, going counterclockwise if $f is true, and clockwise otherwise. Since the points are on the ellipse, as opposed to being simply angles from zero, the arc can never cover an angle greater than 2π radians.
 perform AddTheAttributesThatAreNotThere(TheParser().[[token]], #first(TheParser().[[stack of open elements]]))
   Otherwise, for each attribute on the token, check to see if the attribute is already present on the top element of the ⟦stack of open elements⟧(#stack-of-open-elements).
+perform AddTheOtherModifiers($a)
+  $a's `getModifierState()` method is to return values appropriately describing the current state of the key input device.
 perform AddThePoint(thisObject, $a, $b)
   Add the given point ($a, $b) to the subpath.
   Add the point ($a, $b) to the subpath.
@@ -4941,10 +5106,16 @@ perform FillAPath(thisObject, TraceAPath(ThePathOfTheRectangle(thisObject, x, y,
   Take the result of ⟦tracing the path⟧(#trace-a-path) described below, using the ⟦`CanvasPathDrawingStyles`⟧(#canvaspathdrawingstyles) interface's line styles, and fill it with ⟦this⟧(webidl#this)'s ⟦stroke style⟧(#concept-canvasfillstrokestyles-stroke-style).
 perform FireAPageTransitionEvent("pageshow", $a, false)
   ⟦Fire a page transition event⟧(#fire-a-page-transition-event) named ⟦`pageshow`⟧(#event-pageshow) at $a with false.
+perform FireASyntheticPointerEvent("click", thisObject, true)
+  ⟦Fire a synthetic pointer event⟧(#fire-a-synthetic-pointer-event) named ⟦`click`⟧(pointerevents#click) at this element, with the not trusted flag set.
 perform FireAnEvent("DOMContentLoaded", document, TheInterface("Event"), Record { [[bubbles]]: true })
   ⟦Fire an event⟧(dom#concept-event-fire) named ⟦`DOMContentLoaded`⟧(#event-domcontentloaded) at the ⟦`Document`⟧(#document) object, with its ⟦`bubbles`⟧(dom#dom-event-bubbles) attribute initialized to true.
+perform FireAnEvent("change", $a, TheInterface("Event"), Record { [[bubbles]]: $b })
+  ⟦Fire an event⟧(dom#concept-event-fire) named ⟦`change`⟧(#event-change) at $a with the ⟦`bubbles`⟧(dom#dom-event-bubbles) attribute initialized to $b.
 perform FireAnEvent("close", $a, TheInterface("Event"), Record {  })
   ⟦Fire an event⟧(dom#concept-event-fire) named ⟦`close`⟧(#event-close) at $a.
+perform FireAnEvent("input", $a, TheInterface("Event"), Record { [[bubbles]]: $b, [[composed]]: $b })
+  ⟦Fire an event⟧(dom#concept-event-fire) named ⟦`input`⟧(uievents#input) at $a with the ⟦`bubbles`⟧(dom#dom-event-bubbles) and ⟦`composed`⟧(dom#dom-event-composed) attributes initialized to $b.
 perform FireAnEvent("load", $a, TheInterface("Event"), Record {  }, true)
   ⟦Fire an event⟧(dom#concept-event-fire) named ⟦`load`⟧(#event-load) at $a, with legacy target override flag set.
 perform FireAnEvent("message", $a, TheInterface("MessageEvent"), Record { [[data]]: $b, [[origin]]: $c })
@@ -4955,6 +5126,8 @@ perform FireAnEvent("message", $a, TheInterface("MessageEvent"), Record { [[orig
   ⟦Fire an event⟧(dom#concept-event-fire) named ⟦`message`⟧(#event-message) at $a, using ⟦`MessageEvent`⟧(#messageevent), with its ⟦origin⟧(#concept-messageevent-origin) initialized to $b, the ⟦`source`⟧(#dom-messageevent-source) attribute initialized to $c, the ⟦`data`⟧(#dom-messageevent-data) attribute initialized to $d, and the ⟦`ports`⟧(#dom-messageevent-ports) attribute initialized to $e.
 perform FireAnEvent("readystatechange", $a, TheInterface("Event"), Record {  })
   ⟦Fire an event⟧(dom#concept-event-fire) named ⟦`readystatechange`⟧(#event-readystatechange) at $a.
+perform FireAnEvent("toggle", $a, TheInterface("ToggleEvent"), Record { [[oldState]]: $b, [[newState]]: $c })
+  ⟦Fire an event⟧(dom#concept-event-fire) named ⟦`toggle`⟧(#event-toggle) at $a, using ⟦`ToggleEvent`⟧(#toggleevent), with the ⟦`oldState`⟧(#dom-toggleevent-oldstate) attribute initialized to $b and the ⟦`newState`⟧(#dom-toggleevent-newstate) attribute initialized to $c.
 perform FlushCodePointsConsumedAsACharacterReference()
   ⟦Flush code points consumed as a character reference⟧(#flush-code-points-consumed-as-a-character-reference).
 perform GaussianBlur($a, sigma)
@@ -5193,6 +5366,8 @@ perform QueueAnElementTask($a, $b, closure())
   ⟦Queue an element task⟧(#queue-an-element-task) on $a given $b to perform the following steps:
 perform QueueAnElementTask(CanvasBlobSerializationTaskSource(), thisObject, closure())
   ⟦Queue an element task⟧(#queue-an-element-task) on the ⟦canvas blob serialization task source⟧(=canvas-blob-serialisation-task-source) given the ⟦`canvas`⟧(#canvas) element to run these steps:
+perform QueueAnElementTask(~DOM manipulation task source~, $a, closure())
+  ⟦Queue an element task⟧(#queue-an-element-task) given the ⟦DOM manipulation task source⟧(#dom-manipulation-task-source) and $a to run the following steps:
 perform QueueTheNavigationTimingEntry(document)
   ⟦Queue the navigation timing entry⟧(navigation-timing#dfn-queue-the-navigation-timing-entry) for the ⟦`Document`⟧(#document).
 perform ReconstructTheActiveFormattingElements()
@@ -5225,6 +5400,8 @@ perform RemoveAnAttributeByName("open", $a)
   ⟦Remove⟧(dom#concept-element-attributes-remove) the ⟦`open`⟧(#attr-details-open) attribute on $a.
 perform RemoveAnAttributeByNamespaceAndLocalName(null, name, $a)
   ⟦Remove an attribute by namespace and local name⟧(dom#concept-element-attributes-remove-by-namespace) given null, the ⟦reflected content attribute name⟧(#reflected-content-attribute-name), and $a.
+perform RemoveFromItsTaskQueue($a.[[details toggle task tracker]].[[task]])
+  Remove $a's ⟦details toggle task tracker⟧(#details-toggle-task-tracker)'s ⟦task⟧(#toggle-task-task) from its ⟦task queue⟧(#task-queue).
 perform RemoveFromTheStack($a); perform InsertIntoTheStackBelow(created, $b)
   Remove $a from the ⟦stack of open elements⟧(#stack-of-open-elements), and insert the new element into the ⟦stack of open elements⟧(#stack-of-open-elements) immediately below the position of $b in that stack.
 perform RemoveFromTheStack(TheParser().[[head element pointer]])
@@ -5346,6 +5523,8 @@ perform SetTheContentAttribute(thisObject, attribute.[[reflected content attribu
   Run ⟦this⟧(webidl#this)'s ⟦set the content attribute⟧(#set-the-content-attribute) with $a converted to the shortest possible string representing the number as a ⟦valid non-negative integer⟧(#valid-non-negative-integer).
 perform SetTheContentAttribute(thisObject, attribute.[[reflected content attribute name]], TheShortestStringForAnInteger(givenValue))
   Run ⟦this⟧(webidl#this)'s ⟦set the content attribute⟧(#set-the-content-attribute) with the given value converted to the shortest possible string representing the number as a ⟦valid integer⟧(#valid-integer).
+perform SetTheFourModifiers($a, IsTheKeyPressed("Control"), IsTheKeyPressed("Alt"), IsTheKeyPressed("Shift"), IsTheKeyPressed("Meta"))
+  Initialize $a's `ctrlKey`, `shiftKey`, `altKey`, and `metaKey` attributes according to the current state of the key input device, if any (false for any keys that are not available).
 perform SetThePixelValues($a, thisObject.[[output bitmap]], sourceRectangle, thisObject.[[color space]], $a.[[colorSpace]])
   Set the pixel values of $a to be the pixels of ⟦this⟧(webidl#this)'s ⟦output bitmap⟧(#output-bitmap) in the area specified by the source rectangle in the bitmap's coordinate space units, converted from ⟦this⟧(webidl#this)'s ⟦color space⟧(#concept-canvas-color-space) to $a's ⟦`colorSpace`⟧(#dom-imagedata-colorspace) using ⟦'relative-colorimetric'⟧(css-color-5#valdef-color-profile-rendering-intent-relative-colorimetric) rendering intent.
 perform SetThePixelsOfTheDirtyRectangle($h, $g, $e, $f, $a, $c, $b, $d)
@@ -5514,12 +5693,18 @@ return DescendantTextContent(element)
   Return this element's ⟦descendant text content⟧(dom#concept-descendant-text-content).
 return Directionality(attribute.[[element]])
   The ⟦directionality of the attribute⟧(#directionality-of-the-attribute) is the same as ⟦the element's directionality⟧(#the-directionality).
+return Dispatch($a, $b)
+  Return the result of ⟦dispatching⟧(dom#concept-event-dispatch) $a at $b.
 return InDescendingOrderOfItsKeys($a)
   Return the result of ⟦sorting in descending order⟧(infra#map-sort-in-descending-order) $a, with an entry _a_ being less than an entry _b_ if _a_'s ⟦key⟧(infra#map-key) is ⟦code unit less than⟧(infra#code-unit-less-than) _b_'s ⟦key⟧(infra#map-key).
 return IsCORSCrossOrigin($a.[[current request]].[[image data]])
   $a's ⟦current request⟧(#current-request)'s ⟦image data⟧(#img-req-data) is ⟦CORS-cross-origin⟧(#cors-cross-origin).
 return IsCORSCrossOrigin(TheMediaDataOf($a))
   $a's ⟦media data⟧(#media-data) is ⟦CORS-cross-origin⟧(#cors-cross-origin).
+return IsValidCommandStepsForDialogElements($a)
+  Otherwise, return the result of running _target_'s corresponding ⟦is valid command steps⟧(#is-valid-command-steps) given $a.
+return LabeledControl(thisObject).[[form owner]]
+  Return the ⟦`label`⟧(#the-label-element) element's ⟦labeled control⟧(#labeled-control)'s ⟦form owner⟧(#form-owner) (which can still be null).
 return Language(ParentElement(node))
   Use the ⟦language⟧(#language) of that ⟦parent element⟧(dom#parent-element).
 return Language(node.[[parent]].[[host]])
@@ -5601,6 +5786,8 @@ set #agentRecord().[[event loop]].[[performing a microtask checkpoint]] = false
   Set the ⟦event loop⟧(#event-loop)'s ⟦performing a microtask checkpoint⟧(#performing-a-microtask-checkpoint) to false.
 set #agentRecord().[[event loop]].[[performing a microtask checkpoint]] = true
   Set the ⟦event loop⟧(#event-loop)'s ⟦performing a microtask checkpoint⟧(#performing-a-microtask-checkpoint) to true.
+set $a = #stringConcat("?", #radixString($b, 10), ",", #radixString($c, 10))
+  Set $a to the concatenation of U+003F (?), the value of $b expressed as a base-ten integer using ⟦ASCII digits⟧(infra#ascii-digit), U+002C (,), and the value of $c expressed as a base-ten integer using ⟦ASCII digits⟧(infra#ascii-digit).
 set $a = $a * #result()
   Multiply $a by that integer.
 set $a = $a * 10
@@ -5736,6 +5923,8 @@ set $a.[[bitmap]] = ~empty~; set $a.[[width]] = 0; set $a.[[height]] = 0
 set $a.[[bitmap]].[[origin-clean]] = $b.[[bitmap]].[[origin-clean]]
   Set the ⟦origin-clean⟧(#concept-canvas-origin-clean) flag of $a's bitmap to the same value as the ⟦origin-clean⟧(#concept-canvas-origin-clean) flag of $b's bitmap.
   Set the ⟦origin-clean⟧(#concept-canvas-origin-clean) flag of the $a's bitmap to the same value as the ⟦origin-clean⟧(#concept-canvas-origin-clean) flag of $b's bitmap.
+set $a.[[bubbles]] = true; set $a.[[cancelable]] = true
+  Initialize $a's ⟦`bubbles`⟧(dom#dom-event-bubbles) and ⟦`cancelable`⟧(dom#dom-event-cancelable) attributes to true.
 set $a.[[canvas]] = $b
   Initialize $a's ⟦`canvas`⟧(#dom-context-2d-canvas) attribute to point to $b.
 set $a.[[color space]] = $b["colorSpace"]; if $a.[[output bitmap]] is not null then set $a.[[output bitmap]].[[color space]] = $b["colorSpace"]
@@ -5744,6 +5933,8 @@ set $a.[[color type]] = $b["colorType"]; if $a.[[output bitmap]] is not null the
   Set $a's ⟦color type⟧(#concept-canvas-color-type) to $b[⟦*"colorType"*⟧(=dom-canvasrenderingcontext2dsettings-colortype)].
 set $a.[[completely loaded time]] = UnsafeSharedCurrentTime()
   Set $a's ⟦completely loaded time⟧(#completely-loaded-time) to the current time.
+set $a.[[details toggle task tracker]] = toggle task tracker { [[task]]: TheJustQueuedTask(), [[old state]]: $b }
+  Set $a's ⟦details toggle task tracker⟧(#details-toggle-task-tracker) to a struct with ⟦task⟧(#toggle-task-task) set to the just-queued ⟦task⟧(#concept-task) and ⟦old state⟧(#toggle-task-old-state) set to $b.
 set $a.[[dirtiness]] = false
   Set $a's ⟦dirtiness⟧(#concept-option-dirtiness) to false.
 set $a.[[document]] = $b
@@ -5802,6 +5993,8 @@ set $a.[[value]] = ACallbackFunctionObject(TheIDLType("EventHandlerNonNull"), $b
   Set $a's ⟦value⟧(#event-handler-value) to the result of creating a Web IDL ⟦`EventHandler`⟧(#eventhandler) callback function object whose object reference is $b and whose ⟦callback context⟧(webidl#dfn-callback-context) is $c.
 set $a.[[value]] = internal raw uncompiled handler { [[body]]: $b, [[location]]: $c }
   Set $a's ⟦value⟧(#event-handler-value) to the ⟦internal raw uncompiled handler⟧(#internal-raw-uncompiled-handler) $b/$c.
+set $a.[[view]] = TheWindowOfAnEventTarget($b)
+  Initialize $a's ⟦`view`⟧(uievents#dom-uievent-view) attribute to $b's ⟦node document⟧(dom#concept-node-document)'s ⟦`Window`⟧(#window) object, if any, and null otherwise.
 set $a.[[x]] = (TheLeftEdgeOf(inlineBox) + TheRightEdgeOf(inlineBox)) / 2; let $b = ~center~
   Set the $a's horizontal position to half way between the left and right edges of the ⟦inline box⟧(css2#inline-box), and let _$b_ be center.
 set $a.[[x]] = TheLeftEdgeOf(inlineBox); let $b = ~left~

@@ -2152,20 +2152,16 @@ def tables : NameMap (List (Lit × Lit)) :=
 /-- What the Records of a schema, the objects of a kind, properties, execution contexts and interfaces have. -/
 def members : NameMap (List Member) :=
   .node n%"baseline table" [{ name := n%"dominant baseline", type := .record n%"Enum" }]
-    (.node n%"MouseEvent"
+    (.node n%"text layout"
       [
-        { name := n%"clientX", type := .kind .mathematicalValue, default := some (.math 0 1) },
-        { name := n%"clientY", type := .kind .mathematicalValue, default := some (.math 0 1) },
-        { name := n%"ctrlKey", type := .boolean, default := some (.bool false) }]
+        { name := n%"typographic characters", type := .kind .list },
+        { name := n%"paths", type := .record n%"ordered map" }]
       (.node n%"font"
         [
           { name := n%"baselines", type := .record n%"ordered map" },
           { name := n%"horizontal baseline tables", type := .record n%"ordered map" },
           { name := n%"vertical baseline tables", type := .record n%"ordered map" }] .leaf .leaf)
-      (.node n%"text layout"
-        [
-          { name := n%"typographic characters", type := .kind .list },
-          { name := n%"paths", type := .record n%"ordered map" }] .leaf .leaf))
+      .leaf)
     (.node n%"typographic character"
       [
         { name := n%"characters", type := .kind .list },

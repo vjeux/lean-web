@@ -445,11 +445,19 @@ helper idl-constants: “the result of interpreting all remaining scalar values 
 helper decimal-token-value: “the Mathematical Value that would be obtained if _S_ were parsed as a JavaScript |NumericLiteral|”
 
   operation TheMathematicalValueOfANumericLiteral(S)
-    let negative = StartsWith(S, "-")
-    let literal = ParseText(WithoutASingleLeading(S, "-"), symbol |NumericLiteral|)
-    let value = MV of literal
-    if negative is true then return - 1 * value
+    let parts = StrictlySplit(AsciiLowercase(WithoutASingleLeading(S, "-")), <U+0065 (e)>)
+    let digits = StrictlySplit(parts[0], <U+002E (.)>)
+    let value = TheIntegerInBase(digits[0], 10)
+    if #listLength(digits) > 1 and digits[1] is not "" then set value = value + TheIntegerInBase(digits[1], 10) / 10 ^ #stringLength(digits[1])
+    if #listLength(parts) > 1 then set value = value * 10 ^ TheExponentOf(parts[1])
+    if StartsWith(S, "-") is true then return - 1 * value
     return value
+
+helper decimal-token-value: the exponent, which can have a sign
+
+  operation TheExponentOf(digits)
+    if StartsWith(digits, "-") is true then return - TheIntegerInBase(digits, 10)
+    return TheIntegerInBase(WithoutASingleLeading(digits, "+"), 10)
 
 helper decimal-token-value: “the IEEE 754 single-precision floating point number closest to _result_”
 

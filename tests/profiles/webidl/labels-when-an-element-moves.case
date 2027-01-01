@@ -1,0 +1,10 @@
+# not yet: chromium, webkit
+# `labels` has the labels of an element as they are (HTML §4.10.4, a live `NodeList`), also when the element has moved to another label. In Chromium and WebKit the list is empty then, until `labels` is asked for again. Chromium
+# 159.0.8154.112, Firefox 162.0.2 and WebKit 27.2, Jan 1 2027.
+
+(() => { const l = document.createElement('label'), c = l.appendChild(document.createElement('input')), o = document.createElement('label'), labels = c.labels; labels.length; o.append(c); return labels.length; })()
+
+standard, firefox:
+1
+chromium, webkit:
+0

@@ -7,6 +7,19 @@ namespace Web.Gen.Html.R202607
 
 open Ecma Ecma.Notation
 
+def «TheJustQueuedTask» : Alg :=
+  { id := n%"TheJustQueuedTask",
+    clause := n%"queue-a-details-toggle-event-task",
+    quantities := true,
+    body := .hostDefined }
+
+def «RemoveFromItsTaskQueue» : Alg :=
+  { id := n%"RemoveFromItsTaskQueue",
+    clause := n%"toggle-task-tracker",
+    params := [{ name := n%"task" }],
+    quantities := true,
+    body := .hostDefined }
+
 def «LogAnError» : Alg :=
   { id := n%"LogAnError",
     clause := n%"notify-about-rejected-promises",

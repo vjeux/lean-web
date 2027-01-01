@@ -1,0 +1,12 @@
+# not yet: chromium, firefox
+# A radio button whose click is canceled is unchecked when the button that was checked before is not in its group any more (HTML §4.10.5, the legacy-canceled-activation behavior for `input` elements, step 2). Here `b` comes into the
+# group of `c` in its click. Chromium leaves `b` checked, and Firefox checks `a` again besides. Chromium 159.0.8154.112, Firefox 162.0.2 and WebKit 27.2, Jan 1 2027.
+
+(() => { const root = document.documentElement ?? document.appendChild(document.createElement('html')), [a, b, c] = [0, 0, 0].map(() => { const e = root.appendChild(document.createElement('input')); e.type = 'radio'; e.name = 'n'; return e; }); c.name = 'm'; a.checked = c.checked = true; b.onclick = (e) => { b.name = 'm'; e.preventDefault(); }; b.click(); const r = [a, b, c].map((e) => +e.checked).join(''); for (const e of [a, b, c]) e.remove(); return r; })()
+
+standard, webkit:
+"000"
+chromium:
+"010"
+firefox:
+"110"

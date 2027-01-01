@@ -1,0 +1,9 @@
+# not yet: chromium, webkit
+# `screenX` of a `MouseEvent` is a `long` (Pointer Events §11.1), so 2^31 becomes -2^31 (Web IDL §3.2.4.5). Chromium and WebKit keep it as it is. Chromium 159.0.8154.112, Firefox 162.0.2 and WebKit 27.2, Jan 1 2027.
+
+new MouseEvent('x', { screenX: 2 ** 31 }).screenX
+
+standard, firefox:
+-2147483648
+chromium, webkit:
+2147483648

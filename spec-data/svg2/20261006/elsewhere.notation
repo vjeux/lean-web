@@ -56,21 +56,6 @@ helper event-processing: the text can be selected: a button that goes down over 
     if event.[[type]] is one of ("mousedown", "pointerdown") then return true
     return false
 
-helper event-processing: where the pointer is in an event of the mouse, and whether the control key is down with it (UI Events 3.3.1; CSSOM View 9)
-
-  fields MouseEvent
-    [[clientX]]: mathematical value default 0
-
-helper event-processing: as `clientX`
-
-  fields MouseEvent
-    [[clientY]]: mathematical value default 0
-
-helper event-processing: as `clientX`
-
-  fields MouseEvent
-    [[ctrlKey]]: Boolean default false
-
 helper event-processing: “text selection”: where it begins
 
   operation SelectText(element, event)

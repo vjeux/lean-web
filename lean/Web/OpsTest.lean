@@ -46,7 +46,8 @@ def operations : List (Name × List (Value M)) :=
   let b : Value M := .bool true
   let source : Value M := .enum n%"timer task source"
   [(n%"NextWork", []), (n%"IsAnyTaskRunnable", []), (n%"TheChosenTaskQueue", []), (n%"TakeTheFirstRunnableTask", [source]),
-   (n%"AppendToTaskQueue", [source, .record 0]), (n%"AddToThePortMessageQueue", [.obj 0, .record 0, b, b]), (n%"ThePortMessageQueueIsEnabled", [.obj 0]),
+   (n%"AppendToTaskQueue", [source, .record 0]), (n%"TheJustQueuedTask", []), (n%"RemoveFromItsTaskQueue", [.record 0]),
+   (n%"AddToThePortMessageQueue", [.obj 0, .record 0, b, b]), (n%"ThePortMessageQueueIsEnabled", [.obj 0]),
    (n%"ThePortHasBeenShipped", [.obj 0]), (n%"MoveTheTasksOfAPort", [.obj 0, .obj 0]), (n%"EnqueueAMicrotask", [.record 0]), (n%"HasAMicrotask", []),
    (n%"DequeueAMicrotask", []), (n%"StartATimer", [s, n, .undefined]), (n%"InParallel", [source, .undefined]),
    (n%"TheUserGoesOn", [.undefined]), (n%"WaitForAnAnswer", [.list 0, s, .undefined]),
@@ -106,6 +107,19 @@ theorem ports_give_their_messages_in_order :
     next [letter 7 1, letter 8 2, letter 7 3] = [(1, [2, 3])] ∧ next [letter 7 1 (enabled := false), letter 8 2, letter 7 3 (enabled := false)] = [(2, [1, 3])] ∧
       next [letter 7 1 (enabled := false)] = [] ∧ next [letter 7 1, letter 8 2 (shipped := true), letter 8 3 (shipped := true), letter 9 4 (shipped := true)] = [(1, [2, 3, 4]), (2, [1, 3, 4]), (4, [1, 2, 3])] := by
   decide +kernel
+
+/-- spec 020 FR5 (HTML §4.11.1, queue a details toggle event task): the just-queued task is the one that was queued last, whatever its source and the order of the queues, and one that is removed
+from its queue is gone while the others stay in their order. -/
+theorem a_task_can_be_taken_back :
+    let task (r : Ref) (source : Name) (made : Nat) : Task M := { item := .record r, cause := r, source, made }
+    let s : State M := { tasks := [task 3 n%"DOM manipulation task source" 5, task 4 n%"timer task source" 9, task 5 n%"DOM manipulation task source" 7] }
+    let last := fun (s : State M) => match theJustQueuedTask 0 M.empty s with
+      | .value (.record r) _ _ => some r
+      | _ => none
+    let without := fun (r : Ref) => match removeFromItsTaskQueue r 0 M.empty s with
+      | .value _ _ s => s.tasks.map (·.cause)
+      | _ => []
+    (last s, last {}, [3, 4, 5, 6].map without) = (some 4, none, [[4, 5], [3, 5], [3, 4], [3, 4, 5]]) := by decide +kernel
 
 /-- spec 020 FR5 (HTML §9.4.4, the transfer-receiving steps, step 2): a port that is sent takes its messages along, in their order, and they wait at the new one until that is enabled. -/
 theorem messages_go_along_with_their_port :

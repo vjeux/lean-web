@@ -1,0 +1,54 @@
+# What the words of this text's steps mean here: under each meaning the wordings that say it, with a place for each part ($a) and
+# with the links of the words. The steps are printed back with them, and what is printed is the published text (docs/notation.md,
+# "The dictionary of a text"). `notation web lists` writes this file, and `gen --check` compares it.
+#
+# In a web standard these words of the notation call what the Infra Standard defines (spec-data/infra/): x[i] is ItemAt, set x[i] = v is
+# SetItemAt, x contains i is IsAnItemOf, #isEmpty(x) is HasNoItems, #listLength(x) is SizeOf, #copy(x) is CloneOf, #remove(i, x) is
+# RemoveItem, and for each (k, v) in x goes through PairsOf(x).
+
+[expr]
+$a.[[dispatch flag]]
+  $a's ⟦dispatch flag⟧(dom#dispatch-flag)
+$a.[[due to user interaction flag]]
+  $a's ⟦due to user interaction flag⟧(#uievent-due-to-user-interaction-flag)
+thisObject
+  ⟦this⟧(webidl#this)
+
+[cond]
+$a is true
+  $a is set
+
+[step]
+return ~unused~
+  return
+
+[line]
+if $a then $b
+  If $a, then $b.
+if IsTheResultOfUserInteraction(event) is true then
+  If this event is the result of user interaction, then
+in parts
+  Initialize the following historical attributes
+  Initialize the following public attributes
+perform InitializeAUIEvent(thisObject, $a, null)
+  ⟦Initialize a UIEvent⟧(#initialize-a-uievent) with ⟦this⟧(webidl#this), $a and _eventTarget_
+perform InitializeEvent($a, $b, false, false); set $a.[[target]] = $c
+  ⟦Initialize an Event⟧(#initialize-an-event) with $a, $b and $c
+set $a = true
+  Set $a
+set $a.[[detail]] = 0
+  Set $a.⟦`detail`⟧(#dom-uievent-detail) = 0
+set $a.[[isTrusted]] = false
+  Set $a.⟦`isTrusted`⟧(dom#dom-event-istrusted) = false
+set $a.[[view]] = TheWindowOfAnEventTarget($b)
+  Set $a.⟦`view`⟧(#dom-uievent-view) = the $b's ⟦node document⟧(dom#concept-node-document)'s ⟦`Window`⟧(html#window) object
+set $a.[[which]] = 0
+  Set $a.⟦`which`⟧(#dom-keyboardevent-which) = 0 (used by both ⟦`MouseEvent`⟧(#mouseevent) and ⟦`KeyboardEvent`⟧(#keyboardevent))
+set thisObject.[[bubbles]] = $a
+  Set ⟦this⟧(webidl#this).⟦`bubbles`⟧(dom#dom-event-bubbles) = $a
+set thisObject.[[cancelable]] = $a
+  Set ⟦this⟧(webidl#this).⟦`cancelable`⟧(dom#dom-event-cancelable) = $a
+set thisObject.[[data]] = $a
+  Set ⟦this⟧(webidl#this).⟦`data`⟧(#dom-textevent-data) = $a
+set thisObject.[[view]] = $a
+  Set ⟦this⟧(webidl#this).⟦`view`⟧(#dom-uievent-view) = $a

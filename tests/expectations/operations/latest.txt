@@ -279,16 +279,6 @@ fail: “without alpha” shows {"alpha":false,"colorSpace":"srgb","colorType":"
 skip: unsupported: IsAFocusableArea
   selectors/440
 
-skip: unsupported: QueueADetailsToggleEventTask
-  selectors/418
-  selectors/419
-
 skip: unsupported: Selection.removeAllRanges
   svgtext/362
   svgtext/363
-
-skip: unsupported: set HTMLInputElement.indeterminate
-  selectors/451
-  selectors/452
-  selectors/453
-  selectors/454

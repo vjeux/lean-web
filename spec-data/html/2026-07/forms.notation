@@ -14,6 +14,7 @@ prose concept-form-association: When a form-associated element is to be associat
 
   operation AssociateWithAForm(element, form)
     set element.[[form owner]] = form
+    perform ItsGroupHasChanged(element)
 
 clause reset-the-form-owner: To reset the form owner of a form-associated element _element_:
 
@@ -34,12 +35,26 @@ helper reset-the-form-owner: “its nearest `form` element ancestor”, or null
       set node = node.[[parent]]
     return null
 
-helper reset-the-form-owner: “the first element in _element_'s tree, in tree order, to have an ID that is identical to”, or null
+helper reset-the-form-owner: “the first element in _element_'s tree, in tree order, to have an ID that is identical to”, or null. An `id` attribute that is empty gives no ID (DOM §4.9)
 
   operation TheFirstElementWithTheID(root, id)
+    if id is "" then return null
     for each node in InclusiveDescendants(root)
       if node is an Object with slot [[Element]] and AttributeWith(node, null, "id") is not null and AttributeWith(node, null, "id").[[value]] is id then return node
     return null
+
+prose association-of-controls-and-forms: When a listed form-associated element has a `form` attribute and the ID of any of the elements in the tree changes, then the user agent must reset the form owner of that form-associated element.
+
+  operation TheIDsInATreeHaveChanged(root)
+    for each element in InclusiveDescendants(root) satisfying (IsAListedElement(element) is true)
+      if HasContentAttribute(element, "form") is true then
+        perform ResetTheFormOwner(element)
+        perform ItsGroupHasChanged(element)
+
+prose association-of-controls-and-forms: When a listed form-associated element has a `form` attribute and an element with an ID is inserted into or removed from the `Document`, or its HTML element moving steps are run, then the user agent must reset the form owner of that form-associated element.
+
+  operation AnElementWithAnIDComesOrGoes(element, root)
+    if element is an Object with slot [[Element]] and AttributeValue(element, "id") is not one of (null, "") then perform TheIDsInATreeHaveChanged(root)
 
 helper boolean-attribute: “If a boolean attribute is present”, “has a `form` content attribute”: whether an element has an attribute with this name in no namespace
 
@@ -142,7 +157,7 @@ prose the-input-element:concept-form-reset-control: The reset algorithm for `inp
   operation ResetAnInputElement(element)
     set element.[[user validity]] = false; set element.[[dirty value flag]] = false; set element.[[dirty checkedness flag]] = false
     if AttributeValue(element, "value") is null then set element.[[value]] = "" else set element.[[value]] = AttributeValue(element, "value")
-    set element.[[checkedness]] = HasContentAttribute(element, "checked")
+    perform SetTheCheckedness(element, HasContentAttribute(element, "checked"))
     set element.[[list of selected files]] = « »
     perform ValueSanitizationAlgorithm(element)
 

@@ -14,6 +14,7 @@ helper concept-element-attributes-change-ext: The attribute change steps hook fo
     if IsAnHTMLElementNamedOneOf(element, « "a", "area" ») is true then perform AttributeChangeStepsForHyperlinkElements(element, localName, oldValue, value, namespace)
     perform AttributeChangeStepsForReflectedElements(element, localName, oldValue, value, namespace)
     if namespace is null then perform WhatTheAttributeDoes(element, localName, oldValue, value)
+    if namespace is null and localName is "id" and IsConnected(element) is true then perform TheIDsInATreeHaveChanged(Root(element))
 
 helper concept-element-attributes-change-ext: what the sections of the elements say of their own attributes: “when the `value` content attribute is added, set, or removed”
 
@@ -22,12 +23,15 @@ helper concept-element-attributes-change-ext: what the sections of the elements 
       if value is null then set element.[[value]] = "" else set element.[[value]] = value
       perform ValueSanitizationAlgorithm(element)
     if IsAnHTMLElementNamed(element, "input") is true and localName is "checked" and element.[[dirty checkedness flag]] is false then
-      if oldValue is null then set element.[[checkedness]] = true
-      if value is null then set element.[[checkedness]] = false
+      if oldValue is null then perform SetTheCheckedness(element, true)
+      if value is null then perform SetTheCheckedness(element, false)
+    if IsAnHTMLElementNamed(element, "input") is true and localName is one of ("name", "type") then perform ItsGroupHasChanged(element)
     if IsAnHTMLElementNamed(element, "option") is true and localName is "selected" and element.[[dirtiness]] is false then
       if oldValue is null then set element.[[selectedness]] = true
       if value is null then set element.[[selectedness]] = false
-    if IsAListedElement(element) is true and localName is "form" then perform ResetTheFormOwner(element)
+    if IsAListedElement(element) is true and localName is "form" then
+      perform ResetTheFormOwner(element)
+      perform ItsGroupHasChanged(element)
     if IsAnHTMLElementNamed(element, "base") is true and localName is "href" then set element.[[frozen base URL]] = null; perform TheBaseElementsHaveChanged(element.[[node document]])
     if IsAnHTMLElementNamed(element, "img") is true and localName is one of ("src", "srcset", "width", "sizes", "crossorigin", "referrerpolicy") then perform CountAsARelevantMutation(element)
 

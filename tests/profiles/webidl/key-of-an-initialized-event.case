@@ -1,0 +1,9 @@
+# not yet: chromium, webkit
+# `initKeyboardEvent()` sets `key` to its fifth argument (UI Events §6.1.2). Chromium and WebKit leave it empty. Chromium 159.0.8154.112, Firefox 162.0.2 and WebKit 27.2, Jan 1 2027.
+
+(() => { const e = document.createEvent('KeyboardEvent'); e.initKeyboardEvent('x', true, true, null, 'a', 1); return e.key; })()
+
+standard, firefox:
+"a"
+chromium, webkit:
+""

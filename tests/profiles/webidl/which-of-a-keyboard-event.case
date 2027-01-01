@@ -1,0 +1,9 @@
+# not yet: chromium
+# `which` of a `KeyboardEvent` is the member `which` of its dictionary (UI Events §7.1.2). Chromium gives that of `keyCode`. Chromium 159.0.8154.112, Firefox 162.0.2 and WebKit 27.2, Jan 1 2027.
+
+new KeyboardEvent('x', { which: 4, keyCode: 5 }).which
+
+standard, firefox, webkit:
+4
+chromium:
+5

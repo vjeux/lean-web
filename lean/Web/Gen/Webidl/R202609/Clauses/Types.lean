@@ -1398,16 +1398,71 @@ def «TheMathematicalValueOfANumericLiteral» : Alg :=
     quantities := true,
     body := .steps
       [
-        .let_ 0x01 n%"negative" (.call n%"StartsWith" [.var n%"S", .lit (.string u%"-")]),
-        .let_ 0x02 n%"literal"
-          (.call n%"ParseText"
+        .let_ 0x01 n%"parts"
+          (.call n%"StrictlySplit"
             [
-              .call n%"WithoutASingleLeading" [.var n%"S", .lit (.string u%"-")],
-              .lit (.nonterminal n%"NumericLiteral")]),
-        .let_ 0x03 n%"value" (.sdo n%"MV" (.var n%"literal") []),
-        .if_ 0x04 (.is (.var n%"negative") (.lit (.bool true)))
-          [.return_ 0x0400 (.prim .mul [.prim .neg [.lit (.math 1 1)], .var n%"value"])] [],
-        .return_ 0x05 (.var n%"value")] }
+              .call n%"AsciiLowercase"
+                [.call n%"WithoutASingleLeading" [.var n%"S", .lit (.string u%"-")]],
+              .lit (.codePoint 0x0065)]),
+        .let_ 0x02 n%"digits"
+          (.call n%"StrictlySplit"
+            [.call n%"ItemAt" [.var n%"parts", .lit (.math 0 1)], .lit (.codePoint 0x002E)]),
+        .let_ 0x03 n%"value"
+          (.call n%"TheIntegerInBase"
+            [.call n%"ItemAt" [.var n%"digits", .lit (.math 0 1)], .lit (.math 10 1)]),
+        .if_ 0x04
+          (.and
+            [
+              .compare .gt (.call n%"SizeOf" [.var n%"digits"]) (.lit (.math 1 1)),
+              .not
+                (.is (.call n%"ItemAt" [.var n%"digits", .lit (.math 1 1)]) (.lit (.string u%"")))])
+          [
+            .set 0x0400 (.var n%"value")
+              (.prim .add
+                [
+                  .var n%"value",
+                  .prim .div
+                    [
+                      .call n%"TheIntegerInBase"
+                        [.call n%"ItemAt" [.var n%"digits", .lit (.math 1 1)], .lit (.math 10 1)],
+                      .prim .pow
+                        [
+                          .lit (.math 10 1),
+                          .prim .stringLength [.call n%"ItemAt" [.var n%"digits", .lit (.math 1 1)]]]]])]
+          [],
+        .if_ 0x05 (.compare .gt (.call n%"SizeOf" [.var n%"parts"]) (.lit (.math 1 1)))
+          [
+            .set 0x0500 (.var n%"value")
+              (.prim .mul
+                [
+                  .var n%"value",
+                  .prim .pow
+                    [
+                      .lit (.math 10 1),
+                      .call n%"TheExponentOf" [.call n%"ItemAt" [.var n%"parts", .lit (.math 1 1)]]]])]
+          [],
+        .if_ 0x06
+          (.is (.call n%"StartsWith" [.var n%"S", .lit (.string u%"-")]) (.lit (.bool true)))
+          [.return_ 0x0600 (.prim .mul [.prim .neg [.lit (.math 1 1)], .var n%"value"])] [],
+        .return_ 0x07 (.var n%"value")] }
+
+def «TheExponentOf» : Alg :=
+  { id := n%"TheExponentOf",
+    clause := n%"decimal-token-value",
+    params := [{ name := n%"digits" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01
+          (.is (.call n%"StartsWith" [.var n%"digits", .lit (.string u%"-")]) (.lit (.bool true)))
+          [
+            .return_ 0x0100
+              (.prim .neg [.call n%"TheIntegerInBase" [.var n%"digits", .lit (.math 10 1)]])] [],
+        .return_ 0x02
+          (.call n%"TheIntegerInBase"
+            [
+              .call n%"WithoutASingleLeading" [.var n%"digits", .lit (.string u%"+")],
+              .lit (.math 10 1)])] }
 
 def «TheSinglePrecisionNumberClosestTo» : Alg :=
   { id := n%"TheSinglePrecisionNumberClosestTo",

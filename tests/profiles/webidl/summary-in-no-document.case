@@ -1,0 +1,10 @@
+# not yet: firefox
+# A click on the `summary` of a `details` opens it wherever the two are (HTML §4.11.2, the activation behavior of `summary` elements). Firefox opens none in a tree that is no document. Chromium 159.0.8154.112, Firefox 162.0.2 and
+# WebKit 27.2, Jan 1 2027.
+
+(() => { const d = document.createElement('details'), s = d.appendChild(document.createElement('summary')); s.click(); return d.open; })()
+
+standard, chromium, webkit:
+true
+firefox:
+false

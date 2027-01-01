@@ -34,9 +34,9 @@ open Ecma Ecma.Notation
 
 /-- The algorithms, by id. -/
 def algs : NameMap Alg :=
-  .node n%"NamedPropertyDeleterOf" «NamedPropertyDeleterOf»
-    (.node n%"IsAPlatformObject" «IsAPlatformObject»
-      (.node n%"ANewDictionary" «ANewDictionary»
+  .node n%"IsNamedPropertyVisible" «IsNamedPropertyVisible»
+    (.node n%"IsABufferViewType" «IsABufferViewType»
+      (.node n%"UponRejection" «UponRejection»
         (.node n%"MemberTypes" «MemberTypes»
           (.node n%"IsVariadic" «IsVariadic»
             (.node n%"NewObject" «NewObject»
@@ -79,247 +79,247 @@ def algs : NameMap Alg :=
                   (.node n%"ConvertToLong" «ConvertToLong» .leaf .leaf) .leaf)
                 (.node n%"IsAStringType" «IsAStringType»
                   (.node n%"IsABufferType" «IsABufferType» .leaf .leaf) .leaf))
-              (.node n%"TypeOfANumber" «TypeOfANumber»
+              (.node n%"TheExponentOf" «TheExponentOf»
                 (.node n%"NewDictionary" «NewDictionary»
                   (.node n%"MostArguments" «MostArguments» .leaf .leaf) .leaf)
-                (.node n%"UponRejection" «UponRejection»
-                  (.node n%"TypeOfAString" «TypeOfAString» .leaf .leaf) .leaf)))))
-        (.node n%"LongestTypeList" «LongestTypeList»
-          (.node n%"TheBackingList" «TheBackingList»
-            (.node n%"IsAnArrayIndex" «IsAnArrayIndex»
-              (.node n%"ConvertToUnion" «ConvertToUnion»
-                (.node n%"ConvertToOctet" «ConvertToOctet»
-                  (.node n%"ConvertToFloat" «ConvertToFloat» .leaf .leaf)
-                  (.node n%"ConvertToShort" «ConvertToShort» .leaf .leaf))
-                (.node n%"IsANumericType" «IsANumericType»
-                  (.node n%"DefaultValueOf" «DefaultValueOf» .leaf .leaf) .leaf))
-              (.node n%"IteratorResult" «IteratorResult»
-                (.node n%"IsTransferable" «IsTransferable»
-                  (.node n%"IsAnObjectType" «IsAnObjectType» .leaf .leaf) .leaf)
-                (.node n%"OwnExposureSet" «OwnExposureSet»
-                  (.node n%"NoteTheTypesOf" «NoteTheTypesOf» .leaf .leaf) .leaf)))
-            (.node n%"ConvertToRecord" «ConvertToRecord»
-              (.node n%"ConvertToDouble" «ConvertToDouble»
-                (.node n%"ConvertToBigInt" «ConvertToBigInt»
-                  (.node n%"AssociatedRealm" «AssociatedRealm» .leaf .leaf) .leaf)
-                (.node n%"ConvertToObject" «ConvertToObject»
-                  (.node n%"ConvertToIDLFor" «ConvertToIDLFor» .leaf .leaf) .leaf))
-              (.node n%"GetTheNextValue" «GetTheNextValue»
-                (.node n%"DeclaresAMember" «DeclaresAMember»
-                  (.node n%"ConvertToSymbol" «ConvertToSymbol» .leaf .leaf) .leaf)
-                (.node n%"IsAnIntegerType" «IsAnIntegerType»
-                  (.node n%"ImplementsOneOf" «ImplementsOneOf» .leaf .leaf) .leaf))))
-          (.node n%"UnderlyingBuffer" «UnderlyingBuffer»
-            (.node n%"HasOnlyJSONTypes" «HasOnlyJSONTypes»
-              (.node n%"ConvertToBoolean" «ConvertToBoolean»
-                (.node n%"UponFulfillment" «UponFulfillment»
-                  (.node n%"NewDOMException" «NewDOMException» .leaf .leaf)
-                  (.node n%"ChangeTheRealmOf" «ChangeTheRealmOf» .leaf .leaf))
-                (.node n%"HasADefaultValue" «HasADefaultValue»
-                  (.node n%"ConvertToPromise" «ConvertToPromise» .leaf .leaf) .leaf))
-              (.node n%"TheGetterStepsOf" «TheGetterStepsOf»
-                (.node n%"OptionalityValue" «OptionalityValue»
-                  (.node n%"IsAPrimitiveType" «IsAPrimitiveType» .leaf .leaf) .leaf)
-                (.node n%"ThrowAnException" «ThrowAnException»
-                  (.node n%"TheIntegerInBase" «TheIntegerInBase» .leaf .leaf) .leaf)))
-            (.node n%"ConvertToSequence" «ConvertToSequence»
-              (.node n%"ConvertToDataView" «ConvertToDataView»
-                (.node n%"APromiseOfTheType" «APromiseOfTheType»
-                  (.node n%"new DOMException" «new DOMException» .leaf .leaf) .leaf)
-                (.node n%"ConvertToNullable" «ConvertToNullable»
-                  (.node n%"ConvertToLongLong" «ConvertToLongLong» .leaf .leaf) .leaf))
-              (.node n%"IncludesUndefined" «IncludesUndefined»
-                (.node n%"HasACodeUnitAbove" «HasACodeUnitAbove»
-                  (.node n%"CreateAnException" «CreateAnException» .leaf .leaf) .leaf)
-                (.node n%"IsABufferViewType" «IsABufferViewType»
-                  (.node n%"InterfaceObjectOf" «InterfaceObjectOf» .leaf .leaf) .leaf))))))
-      (.node n%"DeclareTheInterfaces" «DeclareTheInterfaces»
-        (.node n%"ConvertToByteString" «ConvertToByteString»
-          (.node n%"CreateASetIterator" «CreateASetIterator»
-            (.node n%"TheSequenceTypeIn" «TheSequenceTypeIn»
-              (.node n%"RunTheMethodSteps" «RunTheMethodSteps»
-                (.node n%"ReactInEitherCase" «ReactInEitherCase»
-                  (.node n%"IsDistinguishable" «IsDistinguishable» .leaf .leaf)
-                  (.node n%"ResolveAnOverload" «ResolveAnOverload» .leaf .leaf))
-                (.node n%"TheNearestInteger" «TheNearestInteger»
-                  (.node n%"SetAnIndexedValue" «SetAnIndexedValue» .leaf .leaf) .leaf))
-              (.node n%"ConvertToUSVString" «ConvertToUSVString»
-                (.node n%"ConvertToInterface" «ConvertToInterface»
-                  (.node n%"ConvertToDOMString" «ConvertToDOMString» .leaf .leaf) .leaf)
-                (.node n%"CreateAMapIterator" «CreateAMapIterator»
-                  (.node n%"CreateAFrozenArray" «CreateAFrozenArray» .leaf .leaf) .leaf)))
-            (.node n%"TheConstantOfAType" «TheConstantOfAType»
-              (.node n%"GiveTheFirstValues" «GiveTheFirstValues»
-                (.node n%"DefineTheConstants" «DefineTheConstants»
-                  (.node n%"DefaultMemberValue" «DefaultMemberValue» .leaf .leaf) .leaf)
-                (.node n%"SetTheIndexedValue" «SetTheIndexedValue»
-                  (.node n%"IncludesTypeOfKind" «IncludesTypeOfKind» .leaf .leaf) .leaf))
-              (.node n%"TheTypeParameterOf" «TheTypeParameterOf»
-                (.node n%"TheKindOfOperation" «TheKindOfOperation»
-                  (.node n%"TheIDLDeclarations" «TheIDLDeclarations» .leaf .leaf) .leaf)
-                (.node n%"WriteAByteSequence" «WriteAByteSequence»
-                  (.node n%"WithoutAnnotations" «WithoutAnnotations» .leaf .leaf) .leaf))))
-          (.node n%"RunTheSetterStepsOf" «RunTheSetterStepsOf»
-            (.node n%"InterfacesExposedIn" «InterfacesExposedIn»
-              (.node n%"DefineTheOperations" «DefineTheOperations»
-                (.node n%"ConvertToTypedArray" «ConvertToTypedArray»
-                  (.node n%"ConvertToJavaScript" «ConvertToJavaScript» .leaf .leaf)
-                  (.node n%"DefineTheAttributes" «DefineTheAttributes» .leaf .leaf))
-                (.node n%"InheritedInterfaces" «InheritedInterfaces»
-                  (.node n%"DetachAnArrayBuffer" «DetachAnArrayBuffer» .leaf .leaf) .leaf))
-              (.node n%"NoteTheSpecificType" «NoteTheSpecificType»
-                (.node n%"NamespacesExposedIn" «NamespacesExposedIn»
-                  (.node n%"IsABufferSourceType" «IsABufferSourceType» .leaf .leaf) .leaf)
-                (.node n%"RunTheGetterStepsOf" «RunTheGetterStepsOf»
-                  (.node n%"OpenAnAsyncSequence" «OpenAnAsyncSequence» .leaf .leaf) .leaf)))
-            (.node n%"APromiseRejectedWith" «APromiseRejectedWith»
-              (.node n%"TheInitialObjectsOf" «TheInitialObjectsOf»
-                (.node n%"TheBytesOfTheBuffer" «TheBytesOfTheBuffer»
-                  (.node n%"SortedByInheritance" «SortedByInheritance» .leaf .leaf) .leaf)
-                (.node n%"TypedArrayTypeNamed" «TypedArrayTypeNamed»
-                  (.node n%"TheObjectOperatedOn" «TheObjectOperatedOn» .leaf .leaf) .leaf))
-              (.node n%"ConvertToArrayBuffer" «ConvertToArrayBuffer»
-                (.node n%"CloseAnAsyncIterator" «CloseAnAsyncIterator»
-                  (.node n%"APromiseResolvedWith" «APromiseResolvedWith» .leaf .leaf) .leaf)
-                (.node n%"ConvertToFrozenArray" «ConvertToFrozenArray»
-                  (.node n%"ConvertToEnumeration" «ConvertToEnumeration» .leaf .leaf) .leaf)))))
-        (.node n%"TheSetStepsOfAMaplike" «TheSetStepsOfAMaplike»
-          (.node n%"IncludesANullableType" «IncludesANullableType»
-            (.node n%"IsOneOfTheAboveTypes" «IsOneOfTheAboveTypes»
-              (.node n%"FlattenedMemberTypes" «FlattenedMemberTypes»
-                (.node n%"DefineTheStringifier" «DefineTheStringifier»
-                  (.node n%"DefineTheClassString" «DefineTheClassString» .leaf .leaf)
-                  (.node n%"DeleteAnIndexedValue" «DeleteAnIndexedValue» .leaf .leaf))
-                (.node n%"IsAValueOfTheIDLType" «IsAValueOfTheIDLType»
-                  (.node n%"HasOtherDataAttached" «HasOtherDataAttached» .leaf .leaf) .leaf))
-              (.node n%"ConvertToUnsignedLong" «ConvertToUnsignedLong»
-                (.node n%"ShortestArgumentList" «ShortestArgumentList»
-                  (.node n%"OwnStringKeysInOrder" «OwnStringKeysInOrder» .leaf .leaf) .leaf)
-                (.node n%"HasDefaultMethodSteps" «HasDefaultMethodSteps»
-                  (.node n%"CreateAPlatformObject" «CreateAPlatformObject» .leaf .leaf) .leaf)))
-            (.node n%"TheAddStepsOfASetlike" «TheAddStepsOfASetlike»
-              (.node n%"NamedPropertySetterOf" «NamedPropertySetterOf»
-                (.node n%"NamedPropertyGetterOf" «NamedPropertyGetterOf»
-                  (.node n%"InheritedDictionaries" «InheritedDictionaries» .leaf .leaf) .leaf)
-                (.node n%"PerformTheMethodSteps" «PerformTheMethodSteps»
-                  (.node n%"NewObjectImplementing" «NewObjectImplementing» .leaf .leaf) .leaf))
-              (.node n%"TheHasStepsOfAMaplike" «TheHasStepsOfAMaplike»
-                (.node n%"TheGetStepsOfAMaplike" «TheGetStepsOfAMaplike»
-                  (.node n%"TheDefaultToJSONSteps" «TheDefaultToJSONSteps» .leaf .leaf) .leaf)
-                (.node n%"TheResultOfPerforming" «TheResultOfPerforming»
-                  (.node n%"TheHasStepsOfASetlike" «TheHasStepsOfASetlike» .leaf .leaf) .leaf))))
-          (.node n%"CreateANamespaceObject" «CreateANamespaceObject»
-            (.node n%"get DOMException.name" «get DOMException.name»
-              (.node n%"ValueOfANamedProperty" «ValueOfANamedProperty»
-                (.node n%"TreatsNonObjectAsNull" «TreatsNonObjectAsNull»
-                  (.node n%"TransferAnArrayBuffer" «TransferAnArrayBuffer» .leaf .leaf) .leaf)
-                (.node n%"get DOMException.code" «get DOMException.code»
-                  (.node n%"WithoutTheUnforgeable" «WithoutTheUnforgeable» .leaf .leaf) .leaf))
-              (.node n%"ConvertAnyToJavaScript" «ConvertAnyToJavaScript»
-                (.node n%"CollectAttributeValues" «CollectAttributeValues»
-                  (.node n%"BackingObservableArray" «BackingObservableArray» .leaf .leaf) .leaf)
-                (.node n%"ConvertToUnsignedShort" «ConvertToUnsignedShort»
-                  (.node n%"ConvertToAsyncSequence" «ConvertToAsyncSequence» .leaf .leaf) .leaf)))
-            (.node n%"DefineTheSetOfAMaplike" «DefineTheSetOfAMaplike»
-              (.node n%"DefineTheGetOfAMaplike" «DefineTheGetOfAMaplike»
-                (.node n%"DefineTheAddOfASetlike" «DefineTheAddOfASetlike»
-                  (.node n%"CreateASimpleException" «CreateASimpleException» .leaf .leaf) .leaf)
-                (.node n%"DefineTheHasOfASetlike" «DefineTheHasOfASetlike»
-                  (.node n%"DefineTheHasOfAMaplike" «DefineTheHasOfAMaplike» .leaf .leaf) .leaf))
-              (.node n%"InLexicographicalOrder" «InLexicographicalOrder»
-                (.node n%"HasTheRegularAttribute" «HasTheRegularAttribute»
-                  (.node n%"EntryWithOneOfTheTypes" «EntryWithOneOfTheTypes» .leaf .leaf) .leaf)
-                (.node n%"IsNamedPropertyVisible" «IsNamedPropertyVisible»
-                  (.node n%"IsConditionallyExposed" «IsConditionallyExposed» .leaf .leaf) .leaf)))))))
+                (.node n%"TypeOfAString" «TypeOfAString»
+                  (.node n%"TypeOfANumber" «TypeOfANumber» .leaf .leaf) .leaf)))))
+        (.node n%"IsAnIntegerType" «IsAnIntegerType»
+          (.node n%"OwnExposureSet" «OwnExposureSet»
+            (.node n%"IsANumericType" «IsANumericType»
+              (.node n%"ConvertToShort" «ConvertToShort»
+                (.node n%"ConvertToFloat" «ConvertToFloat»
+                  (.node n%"ANewDictionary" «ANewDictionary» .leaf .leaf)
+                  (.node n%"ConvertToOctet" «ConvertToOctet» .leaf .leaf))
+                (.node n%"DefaultValueOf" «DefaultValueOf»
+                  (.node n%"ConvertToUnion" «ConvertToUnion» .leaf .leaf) .leaf))
+              (.node n%"IsTransferable" «IsTransferable»
+                (.node n%"IsAnObjectType" «IsAnObjectType»
+                  (.node n%"IsAnArrayIndex" «IsAnArrayIndex» .leaf .leaf) .leaf)
+                (.node n%"NoteTheTypesOf" «NoteTheTypesOf»
+                  (.node n%"IteratorResult" «IteratorResult» .leaf .leaf) .leaf)))
+            (.node n%"ConvertToObject" «ConvertToObject»
+              (.node n%"ConvertToBigInt" «ConvertToBigInt»
+                (.node n%"AssociatedRealm" «AssociatedRealm»
+                  (.node n%"TheBackingList" «TheBackingList» .leaf .leaf) .leaf)
+                (.node n%"ConvertToIDLFor" «ConvertToIDLFor»
+                  (.node n%"ConvertToDouble" «ConvertToDouble» .leaf .leaf) .leaf))
+              (.node n%"DeclaresAMember" «DeclaresAMember»
+                (.node n%"ConvertToSymbol" «ConvertToSymbol»
+                  (.node n%"ConvertToRecord" «ConvertToRecord» .leaf .leaf) .leaf)
+                (.node n%"ImplementsOneOf" «ImplementsOneOf»
+                  (.node n%"GetTheNextValue" «GetTheNextValue» .leaf .leaf) .leaf))))
+          (.node n%"ThrowAnException" «ThrowAnException»
+            (.node n%"HasADefaultValue" «HasADefaultValue»
+              (.node n%"ChangeTheRealmOf" «ChangeTheRealmOf»
+                (.node n%"NewDOMException" «NewDOMException»
+                  (.node n%"LongestTypeList" «LongestTypeList» .leaf .leaf)
+                  (.node n%"UponFulfillment" «UponFulfillment» .leaf .leaf))
+                (.node n%"ConvertToPromise" «ConvertToPromise»
+                  (.node n%"ConvertToBoolean" «ConvertToBoolean» .leaf .leaf) .leaf))
+              (.node n%"OptionalityValue" «OptionalityValue»
+                (.node n%"IsAPrimitiveType" «IsAPrimitiveType»
+                  (.node n%"HasOnlyJSONTypes" «HasOnlyJSONTypes» .leaf .leaf) .leaf)
+                (.node n%"TheIntegerInBase" «TheIntegerInBase»
+                  (.node n%"TheGetterStepsOf" «TheGetterStepsOf» .leaf .leaf) .leaf)))
+            (.node n%"ConvertToNullable" «ConvertToNullable»
+              (.node n%"APromiseOfTheType" «APromiseOfTheType»
+                (.node n%"new DOMException" «new DOMException»
+                  (.node n%"UnderlyingBuffer" «UnderlyingBuffer» .leaf .leaf) .leaf)
+                (.node n%"ConvertToLongLong" «ConvertToLongLong»
+                  (.node n%"ConvertToDataView" «ConvertToDataView» .leaf .leaf) .leaf))
+              (.node n%"HasACodeUnitAbove" «HasACodeUnitAbove»
+                (.node n%"CreateAnException" «CreateAnException»
+                  (.node n%"ConvertToSequence" «ConvertToSequence» .leaf .leaf) .leaf)
+                (.node n%"InterfaceObjectOf" «InterfaceObjectOf»
+                  (.node n%"IncludesUndefined" «IncludesUndefined» .leaf .leaf) .leaf))))))
+      (.node n%"ConvertToFrozenArray" «ConvertToFrozenArray»
+        (.node n%"WriteAByteSequence" «WriteAByteSequence»
+          (.node n%"CreateAMapIterator" «CreateAMapIterator»
+            (.node n%"TheNearestInteger" «TheNearestInteger»
+              (.node n%"ResolveAnOverload" «ResolveAnOverload»
+                (.node n%"IsDistinguishable" «IsDistinguishable»
+                  (.node n%"IsAPlatformObject" «IsAPlatformObject» .leaf .leaf)
+                  (.node n%"ReactInEitherCase" «ReactInEitherCase» .leaf .leaf))
+                (.node n%"SetAnIndexedValue" «SetAnIndexedValue»
+                  (.node n%"RunTheMethodSteps" «RunTheMethodSteps» .leaf .leaf) .leaf))
+              (.node n%"ConvertToInterface" «ConvertToInterface»
+                (.node n%"ConvertToDOMString" «ConvertToDOMString»
+                  (.node n%"TheSequenceTypeIn" «TheSequenceTypeIn» .leaf .leaf) .leaf)
+                (.node n%"CreateAFrozenArray" «CreateAFrozenArray»
+                  (.node n%"ConvertToUSVString" «ConvertToUSVString» .leaf .leaf) .leaf)))
+            (.node n%"SetTheIndexedValue" «SetTheIndexedValue»
+              (.node n%"DefineTheConstants" «DefineTheConstants»
+                (.node n%"DefaultMemberValue" «DefaultMemberValue»
+                  (.node n%"CreateASetIterator" «CreateASetIterator» .leaf .leaf) .leaf)
+                (.node n%"IncludesTypeOfKind" «IncludesTypeOfKind»
+                  (.node n%"GiveTheFirstValues" «GiveTheFirstValues» .leaf .leaf) .leaf))
+              (.node n%"TheKindOfOperation" «TheKindOfOperation»
+                (.node n%"TheIDLDeclarations" «TheIDLDeclarations»
+                  (.node n%"TheConstantOfAType" «TheConstantOfAType» .leaf .leaf) .leaf)
+                (.node n%"WithoutAnnotations" «WithoutAnnotations»
+                  (.node n%"TheTypeParameterOf" «TheTypeParameterOf» .leaf .leaf) .leaf))))
+          (.node n%"RunTheGetterStepsOf" «RunTheGetterStepsOf»
+            (.node n%"InheritedInterfaces" «InheritedInterfaces»
+              (.node n%"DefineTheAttributes" «DefineTheAttributes»
+                (.node n%"ConvertToJavaScript" «ConvertToJavaScript»
+                  (.node n%"ConvertToByteString" «ConvertToByteString» .leaf .leaf)
+                  (.node n%"ConvertToTypedArray" «ConvertToTypedArray» .leaf .leaf))
+                (.node n%"DetachAnArrayBuffer" «DetachAnArrayBuffer»
+                  (.node n%"DefineTheOperations" «DefineTheOperations» .leaf .leaf) .leaf))
+              (.node n%"NamespacesExposedIn" «NamespacesExposedIn»
+                (.node n%"IsABufferSourceType" «IsABufferSourceType»
+                  (.node n%"InterfacesExposedIn" «InterfacesExposedIn» .leaf .leaf) .leaf)
+                (.node n%"OpenAnAsyncSequence" «OpenAnAsyncSequence»
+                  (.node n%"NoteTheSpecificType" «NoteTheSpecificType» .leaf .leaf) .leaf)))
+            (.node n%"TypedArrayTypeNamed" «TypedArrayTypeNamed»
+              (.node n%"TheBytesOfTheBuffer" «TheBytesOfTheBuffer»
+                (.node n%"SortedByInheritance" «SortedByInheritance»
+                  (.node n%"RunTheSetterStepsOf" «RunTheSetterStepsOf» .leaf .leaf) .leaf)
+                (.node n%"TheObjectOperatedOn" «TheObjectOperatedOn»
+                  (.node n%"TheInitialObjectsOf" «TheInitialObjectsOf» .leaf .leaf) .leaf))
+              (.node n%"CloseAnAsyncIterator" «CloseAnAsyncIterator»
+                (.node n%"APromiseResolvedWith" «APromiseResolvedWith»
+                  (.node n%"APromiseRejectedWith" «APromiseRejectedWith» .leaf .leaf) .leaf)
+                (.node n%"ConvertToEnumeration" «ConvertToEnumeration»
+                  (.node n%"ConvertToArrayBuffer" «ConvertToArrayBuffer» .leaf .leaf) .leaf)))))
+        (.node n%"TheResultOfPerforming" «TheResultOfPerforming»
+          (.node n%"HasDefaultMethodSteps" «HasDefaultMethodSteps»
+            (.node n%"IsAValueOfTheIDLType" «IsAValueOfTheIDLType»
+              (.node n%"DeleteAnIndexedValue" «DeleteAnIndexedValue»
+                (.node n%"DefineTheClassString" «DefineTheClassString»
+                  (.node n%"DeclareTheInterfaces" «DeclareTheInterfaces» .leaf .leaf)
+                  (.node n%"DefineTheStringifier" «DefineTheStringifier» .leaf .leaf))
+                (.node n%"HasOtherDataAttached" «HasOtherDataAttached»
+                  (.node n%"FlattenedMemberTypes" «FlattenedMemberTypes» .leaf .leaf) .leaf))
+              (.node n%"ShortestArgumentList" «ShortestArgumentList»
+                (.node n%"OwnStringKeysInOrder" «OwnStringKeysInOrder»
+                  (.node n%"IsOneOfTheAboveTypes" «IsOneOfTheAboveTypes» .leaf .leaf) .leaf)
+                (.node n%"CreateAPlatformObject" «CreateAPlatformObject»
+                  (.node n%"ConvertToUnsignedLong" «ConvertToUnsignedLong» .leaf .leaf) .leaf)))
+            (.node n%"PerformTheMethodSteps" «PerformTheMethodSteps»
+              (.node n%"NamedPropertyGetterOf" «NamedPropertyGetterOf»
+                (.node n%"InheritedDictionaries" «InheritedDictionaries»
+                  (.node n%"IncludesANullableType" «IncludesANullableType» .leaf .leaf) .leaf)
+                (.node n%"NewObjectImplementing" «NewObjectImplementing»
+                  (.node n%"NamedPropertySetterOf" «NamedPropertySetterOf» .leaf .leaf) .leaf))
+              (.node n%"TheGetStepsOfAMaplike" «TheGetStepsOfAMaplike»
+                (.node n%"TheDefaultToJSONSteps" «TheDefaultToJSONSteps»
+                  (.node n%"TheAddStepsOfASetlike" «TheAddStepsOfASetlike» .leaf .leaf) .leaf)
+                (.node n%"TheHasStepsOfASetlike" «TheHasStepsOfASetlike»
+                  (.node n%"TheHasStepsOfAMaplike" «TheHasStepsOfAMaplike» .leaf .leaf) .leaf))))
+          (.node n%"ConvertToUnsignedShort" «ConvertToUnsignedShort»
+            (.node n%"get DOMException.code" «get DOMException.code»
+              (.node n%"TreatsNonObjectAsNull" «TreatsNonObjectAsNull»
+                (.node n%"TransferAnArrayBuffer" «TransferAnArrayBuffer»
+                  (.node n%"TheSetStepsOfAMaplike" «TheSetStepsOfAMaplike» .leaf .leaf) .leaf)
+                (.node n%"WithoutTheUnforgeable" «WithoutTheUnforgeable»
+                  (.node n%"ValueOfANamedProperty" «ValueOfANamedProperty» .leaf .leaf) .leaf))
+              (.node n%"CollectAttributeValues" «CollectAttributeValues»
+                (.node n%"BackingObservableArray" «BackingObservableArray»
+                  (.node n%"get DOMException.name" «get DOMException.name» .leaf .leaf) .leaf)
+                (.node n%"ConvertToAsyncSequence" «ConvertToAsyncSequence»
+                  (.node n%"ConvertAnyToJavaScript" «ConvertAnyToJavaScript» .leaf .leaf) .leaf)))
+            (.node n%"DefineTheHasOfASetlike" «DefineTheHasOfASetlike»
+              (.node n%"DefineTheAddOfASetlike" «DefineTheAddOfASetlike»
+                (.node n%"CreateASimpleException" «CreateASimpleException»
+                  (.node n%"CreateANamespaceObject" «CreateANamespaceObject» .leaf .leaf) .leaf)
+                (.node n%"DefineTheHasOfAMaplike" «DefineTheHasOfAMaplike»
+                  (.node n%"DefineTheGetOfAMaplike" «DefineTheGetOfAMaplike» .leaf .leaf) .leaf))
+              (.node n%"HasTheRegularAttribute" «HasTheRegularAttribute»
+                (.node n%"EntryWithOneOfTheTypes" «EntryWithOneOfTheTypes»
+                  (.node n%"DefineTheSetOfAMaplike" «DefineTheSetOfAMaplike» .leaf .leaf) .leaf)
+                (.node n%"IsConditionallyExposed" «IsConditionallyExposed»
+                  (.node n%"InLexicographicalOrder" «InLexicographicalOrder» .leaf .leaf) .leaf)))))))
     (.node n%"DefineTheIteratorOfAMaplike" «DefineTheIteratorOfAMaplike»
-      (.node n%"get DOMException.message" «get DOMException.message»
-        (.node n%"TheClearStepsOfAMaplike" «TheClearStepsOfAMaplike»
-          (.node n%"DefineTheKeysOfAMaplike" «DefineTheKeysOfAMaplike»
-            (.node n%"new QuotaExceededError" «new QuotaExceededError»
-              (.node n%"TheStepsOfAStringifier" «TheStepsOfAStringifier»
-                (.node n%"TheSizeStepsOfAMaplike" «TheSizeStepsOfAMaplike»
-                  (.node n%"TheKeysStepsOfAMaplike" «TheKeysStepsOfAMaplike» .leaf .leaf)
-                  (.node n%"TheSizeStepsOfASetlike" «TheSizeStepsOfASetlike» .leaf .leaf))
-                (.node n%"ThoseApplicableToTypes" «ThoseApplicableToTypes»
-                  (.node n%"TheValueOfAStringToken" «TheValueOfAStringToken» .leaf .leaf) .leaf))
-              (.node n%"CreateAnAttributeGetter" «CreateAnAttributeGetter»
-                (.node n%"CreateAnArrayBufferView" «CreateAnArrayBufferView»
-                  (.node n%"ConvertToDictionaryType" «ConvertToDictionaryType» .leaf .leaf) .leaf)
-                (.node n%"CreateAnInterfaceObject" «CreateAnInterfaceObject»
-                  (.node n%"CreateAnAttributeSetter" «CreateAnAttributeSetter» .leaf .leaf) .leaf)))
-            (.node n%"ExposureSetIntersection" «ExposureSetIntersection»
-              (.node n%"DefineTheSetlikeMembers" «DefineTheSetlikeMembers»
-                (.node n%"DefineTheMaplikeMembers" «DefineTheMaplikeMembers»
-                  (.node n%"DefineTheKeysOfASetlike" «DefineTheKeysOfASetlike» .leaf .leaf) .leaf)
-                (.node n%"DefineTheSizeOfASetlike" «DefineTheSizeOfASetlike»
-                  (.node n%"DefineTheSizeOfAMaplike" «DefineTheSizeOfAMaplike» .leaf .leaf) .leaf))
-              (.node n%"IndexedPropertySetterOf" «IndexedPropertySetterOf»
-                (.node n%"IndexedPropertyGetterOf" «IndexedPropertyGetterOf»
-                  (.node n%"HasTheExtendedAttribute" «HasTheExtendedAttribute» .leaf .leaf) .leaf)
-                (.node n%"SupportsNamedProperties" «SupportsNamedProperties»
-                  (.node n%"InvokeACallbackFunction" «InvokeACallbackFunction» .leaf .leaf) .leaf))))
-          (.node n%"RunTheDefaultMethodSteps" «RunTheDefaultMethodSteps»
-            (.node n%"DeclaresAToJSONOperation" «DeclaresAToJSONOperation»
-              (.node n%"ValuePairsToIterateOver" «ValuePairsToIterateOver»
-                (.node n%"TheNumberThatRepresents" «TheNumberThatRepresents»
-                  (.node n%"TheClearStepsOfASetlike" «TheClearStepsOfASetlike» .leaf .leaf)
-                  (.node n%"TheValueOfADecimalToken" «TheValueOfADecimalToken» .leaf .leaf))
-                (.node n%"CreateAnInheritanceStack" «CreateAnInheritanceStack»
-                  (.node n%"ConvertToBigIntOrNumeric" «ConvertToBigIntOrNumeric» .leaf .leaf) .leaf))
-              (.node n%"IsADefaultIteratorObject" «IsADefaultIteratorObject»
-                (.node n%"DefineTheClearOfASetlike" «DefineTheClearOfASetlike»
-                  (.node n%"DefineTheClearOfAMaplike" «DefineTheClearOfAMaplike» .leaf .leaf) .leaf)
-                (.node n%"NewDefaultIteratorObject" «NewDefaultIteratorObject»
-                  (.node n%"IsASupportedPropertyName" «IsASupportedPropertyName» .leaf .leaf) .leaf)))
-            (.node n%"TheUnderspecifiedRealmOf" «TheUnderspecifiedRealmOf»
-              (.node n%"TheDeleteStepsOfASetlike" «TheDeleteStepsOfASetlike»
-                (.node n%"TheDeleteStepsOfAMaplike" «TheDeleteStepsOfAMaplike»
-                  (.node n%"SupportedPropertyNamesOf" «SupportedPropertyNamesOf» .leaf .leaf) .leaf)
-                (.node n%"TheNextStepsOfAnIterator" «TheNextStepsOfAnIterator»
-                  (.node n%"TheMemberTypeThatMatches" «TheMemberTypeThatMatches» .leaf .leaf) .leaf))
-              (.node n%"TheValuesStepsOfAMaplike" «TheValuesStepsOfAMaplike»
-                (.node n%"TheValueOfAnIntegerToken" «TheValueOfAnIntegerToken»
-                  (.node n%"TheValueOfASpecialNumber" «TheValueOfASpecialNumber» .leaf .leaf) .leaf)
-                (.node n%"VisibleNamedPropertiesOf" «VisibleNamedPropertiesOf»
-                  (.node n%"TheValuesStepsOfASetlike" «TheValuesStepsOfASetlike» .leaf .leaf) .leaf)))))
-        (.node n%"DefineTheEntriesOfASetlike" «DefineTheEntriesOfASetlike»
-          (.node n%"DefineTheValuesOfASetlike" «DefineTheValuesOfASetlike»
-            (.node n%"DefineTheDeleteOfAMaplike" «DefineTheDeleteOfAMaplike»
-              (.node n%"ConvertToCallbackFunction" «ConvertToCallbackFunction»
-                (.node n%"ConvertBigIntToJavaScript" «ConvertBigIntToJavaScript»
-                  (.node n%"CallAUserObjectsOperation" «CallAUserObjectsOperation» .leaf .leaf)
-                  (.node n%"ConvertRecordToJavaScript" «ConvertRecordToJavaScript» .leaf .leaf))
-                (.node n%"CreateAnOperationFunction" «CreateAnOperationFunction»
-                  (.node n%"ConvertToUnsignedLongLong" «ConvertToUnsignedLongLong» .leaf .leaf)
+      (.node n%"VisibleNamedPropertiesOf" «VisibleNamedPropertiesOf»
+        (.node n%"SupportsNamedProperties" «SupportsNamedProperties»
+          (.node n%"CreateAnInterfaceObject" «CreateAnInterfaceObject»
+            (.node n%"ThoseApplicableToTypes" «ThoseApplicableToTypes»
+              (.node n%"TheSizeStepsOfASetlike" «TheSizeStepsOfASetlike»
+                (.node n%"TheKeysStepsOfAMaplike" «TheKeysStepsOfAMaplike»
+                  (.node n%"NamedPropertyDeleterOf" «NamedPropertyDeleterOf» .leaf .leaf)
+                  (.node n%"TheSizeStepsOfAMaplike" «TheSizeStepsOfAMaplike» .leaf .leaf))
+                (.node n%"TheValueOfAStringToken" «TheValueOfAStringToken»
+                  (.node n%"TheStepsOfAStringifier" «TheStepsOfAStringifier» .leaf .leaf) .leaf))
+              (.node n%"CreateAnArrayBufferView" «CreateAnArrayBufferView»
+                (.node n%"ConvertToDictionaryType" «ConvertToDictionaryType»
+                  (.node n%"new QuotaExceededError" «new QuotaExceededError» .leaf .leaf) .leaf)
+                (.node n%"CreateAnAttributeSetter" «CreateAnAttributeSetter»
+                  (.node n%"CreateAnAttributeGetter" «CreateAnAttributeGetter» .leaf .leaf) .leaf)))
+            (.node n%"DefineTheSizeOfASetlike" «DefineTheSizeOfASetlike»
+              (.node n%"DefineTheMaplikeMembers" «DefineTheMaplikeMembers»
+                (.node n%"DefineTheKeysOfASetlike" «DefineTheKeysOfASetlike»
+                  (.node n%"DefineTheKeysOfAMaplike" «DefineTheKeysOfAMaplike» .leaf .leaf) .leaf)
+                (.node n%"DefineTheSizeOfAMaplike" «DefineTheSizeOfAMaplike»
+                  (.node n%"DefineTheSetlikeMembers" «DefineTheSetlikeMembers» .leaf .leaf) .leaf))
+              (.node n%"IndexedPropertyGetterOf" «IndexedPropertyGetterOf»
+                (.node n%"HasTheExtendedAttribute" «HasTheExtendedAttribute»
+                  (.node n%"ExposureSetIntersection" «ExposureSetIntersection» .leaf .leaf) .leaf)
+                (.node n%"InvokeACallbackFunction" «InvokeACallbackFunction»
+                  (.node n%"IndexedPropertySetterOf" «IndexedPropertySetterOf» .leaf .leaf) .leaf))))
+          (.node n%"NewDefaultIteratorObject" «NewDefaultIteratorObject»
+            (.node n%"CreateAnInheritanceStack" «CreateAnInheritanceStack»
+              (.node n%"TheValueOfADecimalToken" «TheValueOfADecimalToken»
+                (.node n%"TheClearStepsOfASetlike" «TheClearStepsOfASetlike»
+                  (.node n%"TheClearStepsOfAMaplike" «TheClearStepsOfAMaplike» .leaf .leaf)
+                  (.node n%"TheNumberThatRepresents" «TheNumberThatRepresents» .leaf .leaf))
+                (.node n%"ConvertToBigIntOrNumeric" «ConvertToBigIntOrNumeric»
+                  (.node n%"ValuePairsToIterateOver" «ValuePairsToIterateOver» .leaf .leaf) .leaf))
+              (.node n%"DefineTheClearOfASetlike" «DefineTheClearOfASetlike»
+                (.node n%"DefineTheClearOfAMaplike" «DefineTheClearOfAMaplike»
+                  (.node n%"DeclaresAToJSONOperation" «DeclaresAToJSONOperation» .leaf .leaf) .leaf)
+                (.node n%"IsASupportedPropertyName" «IsASupportedPropertyName»
+                  (.node n%"IsADefaultIteratorObject" «IsADefaultIteratorObject» .leaf .leaf) .leaf)))
+            (.node n%"TheNextStepsOfAnIterator" «TheNextStepsOfAnIterator»
+              (.node n%"TheDeleteStepsOfAMaplike" «TheDeleteStepsOfAMaplike»
+                (.node n%"SupportedPropertyNamesOf" «SupportedPropertyNamesOf»
+                  (.node n%"RunTheDefaultMethodSteps" «RunTheDefaultMethodSteps» .leaf .leaf) .leaf)
+                (.node n%"TheMemberTypeThatMatches" «TheMemberTypeThatMatches»
+                  (.node n%"TheDeleteStepsOfASetlike" «TheDeleteStepsOfASetlike» .leaf .leaf) .leaf))
+              (.node n%"TheValueOfAnIntegerToken" «TheValueOfAnIntegerToken»
+                (.node n%"TheValueOfASpecialNumber" «TheValueOfASpecialNumber»
+                  (.node n%"TheUnderspecifiedRealmOf" «TheUnderspecifiedRealmOf» .leaf .leaf) .leaf)
+                (.node n%"TheValuesStepsOfASetlike" «TheValuesStepsOfASetlike»
+                  (.node n%"TheValuesStepsOfAMaplike" «TheValuesStepsOfAMaplike» .leaf .leaf) .leaf)))))
+        (.node n%"DefineTheEntriesOfAMaplike" «DefineTheEntriesOfAMaplike»
+          (.node n%"DefineTheValuesOfAMaplike" «DefineTheValuesOfAMaplike»
+            (.node n%"CreateAnOperationFunction" «CreateAnOperationFunction»
+              (.node n%"ConvertRecordToJavaScript" «ConvertRecordToJavaScript»
+                (.node n%"CallAUserObjectsOperation" «CallAUserObjectsOperation»
+                  (.node n%"get DOMException.message" «get DOMException.message» .leaf .leaf)
+                  (.node n%"ConvertBigIntToJavaScript" «ConvertBigIntToJavaScript» .leaf .leaf))
+                (.node n%"ConvertToUnsignedLongLong" «ConvertToUnsignedLongLong»
+                  (.node n%"ConvertToCallbackFunction" «ConvertToCallbackFunction» .leaf .leaf)
                   .leaf))
-              (.node n%"DefineTheStaticAttributes" «DefineTheStaticAttributes»
-                (.node n%"DefineTheIterationMethods" «DefineTheIterationMethods»
-                  (.node n%"DefineTheDeleteOfASetlike" «DefineTheDeleteOfASetlike» .leaf .leaf)
+              (.node n%"DefineTheIterationMethods" «DefineTheIterationMethods»
+                (.node n%"DefineTheDeleteOfASetlike" «DefineTheDeleteOfASetlike»
+                  (.node n%"DefineTheDeleteOfAMaplike" «DefineTheDeleteOfAMaplike» .leaf .leaf)
                   .leaf)
-                (.node n%"DefineTheValuesOfAMaplike" «DefineTheValuesOfAMaplike»
-                  (.node n%"DefineTheStaticOperations" «DefineTheStaticOperations» .leaf .leaf)
+                (.node n%"DefineTheStaticOperations" «DefineTheStaticOperations»
+                  (.node n%"DefineTheStaticAttributes" «DefineTheStaticAttributes» .leaf .leaf)
                   .leaf)))
-            (.node n%"TheForEachStepsOfAMaplike" «TheForEachStepsOfAMaplike»
-              (.node n%"SupportsIndexedProperties" «SupportsIndexedProperties»
-                (.node n%"IsASupportedPropertyIndex" «IsASupportedPropertyIndex»
-                  (.node n%"InAscendingNumericalOrder" «InAscendingNumericalOrder» .leaf .leaf)
+            (.node n%"TheEntriesStepsOfASetlike" «TheEntriesStepsOfASetlike»
+              (.node n%"IsASupportedPropertyIndex" «IsASupportedPropertyIndex»
+                (.node n%"InAscendingNumericalOrder" «InAscendingNumericalOrder»
+                  (.node n%"DefineTheValuesOfASetlike" «DefineTheValuesOfASetlike» .leaf .leaf)
                   .leaf)
-                (.node n%"TheEntriesStepsOfASetlike" «TheEntriesStepsOfASetlike»
-                  (.node n%"TheEntriesStepsOfAMaplike" «TheEntriesStepsOfAMaplike» .leaf .leaf)
+                (.node n%"TheEntriesStepsOfAMaplike" «TheEntriesStepsOfAMaplike»
+                  (.node n%"SupportsIndexedProperties" «SupportsIndexedProperties» .leaf .leaf)
                   .leaf))
-              (.node n%"ConvertToSharedArrayBuffer" «ConvertToSharedArrayBuffer»
-                (.node n%"ConvertToCallbackInterface" «ConvertToCallbackInterface»
-                  (.node n%"TheForEachStepsOfASetlike" «TheForEachStepsOfASetlike» .leaf .leaf)
+              (.node n%"ConvertToCallbackInterface" «ConvertToCallbackInterface»
+                (.node n%"TheForEachStepsOfASetlike" «TheForEachStepsOfASetlike»
+                  (.node n%"TheForEachStepsOfAMaplike" «TheForEachStepsOfAMaplike» .leaf .leaf)
                   .leaf)
-                (.node n%"DefineTheEntriesOfAMaplike" «DefineTheEntriesOfAMaplike»
-                  (.node n%"ConvertToUnrestrictedFloat" «ConvertToUnrestrictedFloat» .leaf .leaf)
+                (.node n%"ConvertToUnrestrictedFloat" «ConvertToUnrestrictedFloat»
+                  (.node n%"ConvertToSharedArrayBuffer" «ConvertToSharedArrayBuffer» .leaf .leaf)
                   .leaf))))
           (.node n%"MakeAnObjectThatImplements" «MakeAnObjectThatImplements»
             (.node n%"GetTrapOfAnObservableArray" «GetTrapOfAnObservableArray»
               (.node n%"DefineTheRegularAttributes" «DefineTheRegularAttributes»
-                (.node n%"DefineTheForEachOfASetlike" «DefineTheForEachOfASetlike»
-                  (.node n%"DefineTheForEachOfAMaplike" «DefineTheForEachOfAMaplike» .leaf .leaf)
-                  .leaf)
+                (.node n%"DefineTheForEachOfAMaplike" «DefineTheForEachOfAMaplike»
+                  (.node n%"DefineTheEntriesOfASetlike" «DefineTheEntriesOfASetlike» .leaf .leaf)
+                  (.node n%"DefineTheForEachOfASetlike" «DefineTheForEachOfASetlike» .leaf .leaf))
                 (.node n%"ExposedRegularAttributesOf" «ExposedRegularAttributesOf»
                   (.node n%"DefineTheRegularOperations" «DefineTheRegularOperations» .leaf .leaf)
                   .leaf))

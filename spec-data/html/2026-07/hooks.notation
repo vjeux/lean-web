@@ -12,6 +12,8 @@ clause dom-trees:concept-node-insert-ext: The insertion steps for the HTML Stand
 prose html-element-insertion-steps: An HTML element can have specific HTML element insertion steps, HTML element post-connection steps, HTML element removing steps, and HTML element moving steps all defined for the element's local name.
 
   operation HTMLElementInsertionSteps(insertedNode)
+    perform ItIsInAnotherTree(insertedNode)
+    if IsConnected(insertedNode) is true then perform AnElementWithAnIDComesOrGoes(insertedNode, Root(insertedNode))
     if IsAnHTMLElementNamedOneOf(insertedNode, « "a", "area" ») is true then perform InsertionStepsOfAHyperlinkElement(insertedNode)
     else if IsAnHTMLElementNamed(insertedNode, "source") is true then perform InsertionStepsOfASourceElement(insertedNode)
     else if IsAnHTMLElementNamed(insertedNode, "img") is true then perform InsertionStepsOfAnImgElement(insertedNode)
@@ -20,6 +22,7 @@ prose html-element-insertion-steps: An HTML element can have specific HTML eleme
     else if IsAnHTMLElementNamed(insertedNode, "dialog") is true then perform InsertionStepsOfADialogElement(insertedNode)
     else if IsAnHTMLElementNamed(insertedNode, "frame") is true then perform InsertionStepsOfAFrameElement(insertedNode)
     else if IsAnHTMLElementNamed(insertedNode, "base") is true then perform TheBaseElementsHaveChanged(insertedNode.[[node document]])
+    else if IsAnHTMLElementNamed(insertedNode, "input") is true then perform InsertionStepsOfAnInputElement(insertedNode)
 
 clause dom-trees:concept-node-post-connection-ext: The post-connection steps for the HTML Standard, given _insertedNode_, are defined as the following:
 
@@ -47,6 +50,10 @@ helper dom-trees:concept-node-remove-ext: the DOM Standard gives the removing st
   operation removing steps of html(removedNode, oldAncestor)
     if removedNode.[[parent]] is null and removedNode is not an Object with slot [[ShadowRoot]] then let isSubtreeRoot = true else let isSubtreeRoot = false
     perform RemovingStepsOfHTML(removedNode, isSubtreeRoot, oldAncestor)
+    if removedNode is an Object with slot [[HTMLElement]] then perform ItIsInAnotherTree(removedNode)
+    if IsConnected(oldAncestor) is true then
+      perform AnElementWithAnIDComesOrGoes(removedNode, Root(oldAncestor))
+      perform AnElementWithAnIDComesOrGoes(removedNode, Root(removedNode))
 
 prose html-element-removing-steps: An HTML element can have specific HTML element insertion steps, HTML element post-connection steps, HTML element removing steps, and HTML element moving steps all defined for the element's local name.
 
@@ -72,6 +79,10 @@ helper dom-trees:concept-node-move-ext: the DOM Standard gives the moving steps 
   operation moving steps of html(movedNode, oldAncestor, subtreeRoot)
     if movedNode is subtreeRoot then let isSubtreeRoot = true else let isSubtreeRoot = false
     perform MovingStepsOfHTML(movedNode, isSubtreeRoot, oldAncestor)
+    if IsAFormAssociatedElement(movedNode) is true then
+      perform ResetTheFormOwner(movedNode)
+      perform ItsGroupHasChanged(movedNode)
+    if IsConnected(movedNode) is true then perform AnElementWithAnIDComesOrGoes(movedNode, Root(movedNode))
 
 prose html-element-moving-steps: An HTML element can have specific HTML element insertion steps, HTML element post-connection steps, HTML element removing steps, and HTML element moving steps all defined for the element's local name.
 

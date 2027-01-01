@@ -1,0 +1,10 @@
+# not yet: webkit
+# Of the open `details` elements with one name in a tree only the first stays open, whatever the tree is (HTML §4.11.1, ensure details exclusivity by closing the given element if needed). WebKit leaves both open when the parser makes them in a
+# fragment. Chromium 159.0.8154.112, Firefox 162.0.2 and WebKit 27.2, Jan 1 2027.
+
+(() => { const d = document.createElement('div'); d.innerHTML = '<details name=q open></details><details name=q open></details>'; return [...d.children].map((e) => +e.open).join(''); })()
+
+standard, chromium, firefox:
+"10"
+webkit:
+"11"

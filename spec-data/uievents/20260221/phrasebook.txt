@@ -1,0 +1,31 @@
+# The words of UI Events, and of its algorithms beside the text.
+
+[definitions]
+initialize-a-uievent: operation InitializeAUIEvent(event, eventType, eventTarget)
+
+[line]
+set thisObject.[[bubbles]] = bubbles
+  Set this.`bubbles` = _bubbles_.
+set thisObject.[[cancelable]] = cancelable
+  Set this.`cancelable` = _cancelable_.
+set thisObject.[[view]] = view
+  Set this.`view` = _view_.
+set thisObject.[[data]] = data
+  Set this.`data` = _data_.
+perform InitializeAUIEvent(thisObject, type, null)
+  Initialize a UIEvent with this, _type_ and _eventTarget_.
+perform InitializeEvent(event, eventType, false, false); set event.[[target]] = eventTarget
+  Initialize an Event with _event_, _eventType_ and _eventTarget_.
+in parts
+  Initialize the following public attributes. {public}
+  Initialize the following historical attributes. {historical}
+set event.[[view]] = TheWindowOfAnEventTarget(eventTarget)
+  Set _event_.`view` = the _eventTarget_'s node document's `Window` object.
+set event.[[detail]] = 0
+  Set _event_.`detail` = 0.
+set event.[[which]] = 0
+  Set _event_.`which` = 0 (used by both `MouseEvent` and `KeyboardEvent`).
+if IsTheResultOfUserInteraction(event) is true then
+  If this event is the result of user interaction, then
+set event.[[isTrusted]] = false
+  Set _event_.`isTrusted` = false.

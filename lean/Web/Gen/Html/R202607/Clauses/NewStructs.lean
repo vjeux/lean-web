@@ -20,18 +20,20 @@ def «a new HTML parser» : Alg :=
 
 def «a new agent of html» : Alg :=
   { id := n%"a new agent of html",
-    clause := n%"concept-agent-event-loop",
+    clause := n%"fire-a-synthetic-pointer-event#6",
     params := [{ name := n%"given" }],
     quantities := true,
     body := .steps
       [
-        .if_ 0x01 (.not (.hasField (.var n%"given") n%"event loop"))
+        .if_ 0x01 (.not (.hasField (.var n%"given") n%"pressed modifier keys"))
+          [.set 0x0100 (.field (.var n%"given") n%"pressed modifier keys") (.list [])] [],
+        .if_ 0x02 (.not (.hasField (.var n%"given") n%"event loop"))
           [
-            .set 0x0100 (.field (.var n%"given") n%"event loop")
+            .set 0x0200 (.field (.var n%"given") n%"event loop")
               (.call n%"a new event loop" [.record n%"event loop" [] []])] [],
-        .if_ 0x02 (.not (.hasField (.var n%"given") n%"broadcast channels"))
-          [.set 0x0200 (.field (.var n%"given") n%"broadcast channels") (.list [])] [],
-        .return_ 0x03 (.var n%"given")] }
+        .if_ 0x03 (.not (.hasField (.var n%"given") n%"broadcast channels"))
+          [.set 0x0300 (.field (.var n%"given") n%"broadcast channels") (.list [])] [],
+        .return_ 0x04 (.var n%"given")] }
 
 def «a new browsing context» : Alg :=
   { id := n%"a new browsing context",

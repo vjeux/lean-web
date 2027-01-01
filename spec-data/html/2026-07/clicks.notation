@@ -1,0 +1,562 @@
+# What a click does to an element of HTML (§4.6.4, §4.10.5, §4.10.6, §4.11.2, §6.12.1), the groups of radio buttons (§4.10.5.1.15), and labels (§4.10.4).
+
+helper activation-behaviour: The activation behavior hook. By the text an element that does nothing keeps its click; here it gives it away, as in all browsers (docs/spec-issues/clicks-on-elements-that-do-nothing.md)
+
+  operation activation behavior of html(element)
+    if HasAnActivationBehavior(element) is false or GivesItsClickAway(element) is true then return null
+    return steps(given event: return RunTheActivationBehaviorOfAnHTMLElement(element, event))
+
+helper activation-behaviour: the elements that have one: `a` and `area` (§4.6.4), `input` (§4.10.5), `button` (§4.10.6), `summary` (§4.11.2), and a `label` that has a labeled control (§4.10.4)
+
+  operation HasAnActivationBehavior(element)
+    if IsAnHTMLElementNamed(element, "label") is true and LabeledControl(element) is not null then return true
+    return IsAnHTMLElementNamedOneOf(element, « "a", "area", "input", "button", "summary" »)
+
+helper activation-behaviour: the activation behavior of each element that has one. That of a `summary` leaves out what is in a label or another control, as all browsers do (docs/spec-issues/clicks-on-elements-that-do-nothing.md)
+
+  operation RunTheActivationBehaviorOfAnHTMLElement(element, event): normal | throw
+    if IsAnHTMLElementNamedOneOf(element, « "a", "area" ») is true then perform ? ActivationBehaviorOfAnAOrAreaElement(element, event)
+    if IsAnHTMLElementNamed(element, "input") is true then
+      perform ? ActivationBehaviorForInputElements(element, event)
+      perform TheActivationHasEnded(element)
+    if IsAnHTMLElementNamed(element, "button") is true then perform ? ActivationBehaviorOfAButtonElement(element, event)
+    if IsAnHTMLElementNamed(element, "summary") is true and IsInOneOfTheseElements(event.[[target]], « "label", "select", "textarea", "embed" », element) is false then perform ActivationBehaviorOfSummaryElements(element)
+    if IsAnHTMLElementNamed(element, "label") is true then perform ActivationBehaviorOfALabelElement(element, event)
+
+helper activation-behaviour: whether one of the elements from a node up to an element around it has one of these names
+
+  operation IsInOneOfTheseElements(target, names, around)
+    let node = target
+    while node is not null and node is not around
+      if IsAnHTMLElementNamedOneOf(node, names) is true then return true
+      set node = node.[[parent]]
+    return false
+
+helper activation-behaviour: whether an element does nothing when it is activated, and one around it does something
+
+  operation GivesItsClickAway(element)
+    if DoesSomethingWhenActivated(element) is true then return false
+    let node = element.[[parent]]
+    while node is not null
+      if HasAnActivationBehavior(node) is true and DoesSomethingWhenActivated(node) is true then return true
+      set node = node.[[parent]]
+    return false
+
+helper activation-behaviour: whether the steps of such a link or `summary` do something; those of all others count as if they did
+
+  operation DoesSomethingWhenActivated(element)
+    if IsAnHTMLElementNamedOneOf(element, « "a", "area" ») is true then return HasContentAttribute(element, "href")
+    if IsAnHTMLElementNamed(element, "summary") is true then return IsTheSummaryForItsParentDetails(element)
+    return true
+
+clause event-uni: For convenience at certain call sites, the user navigation involvement for an `Event` _event_ is defined as follows:
+
+  operation UserNavigationInvolvement(event)
+    assert event.[[dispatch flag]] is false
+    assert event.[[type]] is "click"
+    if event.[[isTrusted]] is true then return "activation"
+    return "none"
+
+# `input` elements (§4.10.5).
+
+clause the-input-element:activation-behaviour: The activation behavior for `input` elements _element_, given _event_, are these steps:
+
+  operation ActivationBehaviorForInputElements(element, event): normal | throw
+    if IsMutable(element) is false and TheStateOfAnInput(element) is not one of ("checkbox", "radio") then return ~unused~
+    perform ? RunTheInputActivationBehavior(element, event)
+    if element.[[form owner]] is not null and TheStateOfAnInput(element) is not "button" then return ~unused~
+    perform ? PopoverTargetAttributeActivationBehavior(element, event.[[target]])
+
+helper the-input-element:activation-behaviour#2: “_element_'s input activation behavior, if any”, by the state of its `type` attribute
+
+  operation RunTheInputActivationBehavior(element, event): normal | throw
+    let state = TheStateOfAnInput(element)
+    if state is "checkbox" then perform InputActivationBehaviorOfACheckbox(element)
+    if state is "radio" then perform InputActivationBehaviorOfARadioButton(element)
+    if state is "submit" then perform ? InputActivationBehaviorOfASubmitButton(element, event)
+    if state is "image" then perform ? InputActivationBehaviorOfAnImageButton(element, event)
+    if state is "reset" then perform ? InputActivationBehaviorOfAResetButton(element)
+    if state is one of ("file", "color") then perform ShowThePickerIfApplicable(element)
+
+clause checkbox-state-(type=checkbox):input-activation-behavior: The input activation behavior is to run the following steps:
+
+  operation InputActivationBehaviorOfACheckbox(element)
+    if IsConnected(element) is false then return ~unused~
+    perform FireAnEvent("input", element, TheInterface("Event"), Record { [[bubbles]]: true, [[composed]]: true })
+    perform FireAnEvent("change", element, TheInterface("Event"), Record { [[bubbles]]: true })
+
+clause radio-button-state-(type=radio):input-activation-behavior: The input activation behavior is to run the following steps:
+
+  operation InputActivationBehaviorOfARadioButton(element)
+    if IsConnected(element) is false then return ~unused~
+    perform FireAnEvent("input", element, TheInterface("Event"), Record { [[bubbles]]: true, [[composed]]: true })
+    perform FireAnEvent("change", element, TheInterface("Event"), Record { [[bubbles]]: true })
+
+clause submit-button-state-(type=submit):input-activation-behavior: The element's input activation behavior given _event_ is as follows:
+
+  operation InputActivationBehaviorOfASubmitButton(element, event): normal | throw
+    if element.[[form owner]] is null then return ~unused~
+    if IsFullyActive(element.[[node document]]) is false then return ~unused~
+    perform ? SubmitAFormElement(element.[[form owner]], element, UserNavigationInvolvement(event))
+
+clause image-button-state-(type=image):input-activation-behavior: The element's input activation behavior given _event_ is as follows:
+
+  operation InputActivationBehaviorOfAnImageButton(element, event): normal | throw
+    if element.[[form owner]] is null then return ~unused~
+    if IsFullyActive(element.[[node document]]) is false then return ~unused~
+    if event.[[isTrusted]] is true then set element.[[selected coordinate]] = TheCoordinateTheUserSelected(element, event)
+    perform ? SubmitAFormElement(element.[[form owner]], element, UserNavigationInvolvement(event))
+
+prose concept-input-type-image-coordinate: The element's selected coordinate consists of an _x_-component and a _y_-component. It is initially (0, 0).
+
+  fields HTMLInputElement
+    [[selected coordinate]]: List of integer default « 0, 0 »
+
+clause reset-button-state-(type=reset):input-activation-behavior: The element's input activation behavior is as follows:
+
+  operation InputActivationBehaviorOfAResetButton(element): normal | throw
+    if element.[[form owner]] is null then return ~unused~
+    if IsFullyActive(element.[[node document]]) is false then return ~unused~
+    perform ? ResetAForm(element.[[form owner]])
+
+helper legacy-pre-activation-behavior: The legacy-pre-activation behavior hook
+
+  operation legacy-pre-activation behavior of html(element)
+    if IsAnHTMLElementNamed(element, "input") is false then return null
+    return steps(return BeginTheActivation(element))
+
+helper the-input-element:legacy-pre-activation-behavior#1: what is before the steps is noted for those of a canceled activation, in one Record for each activation that is going on, since a click can come in a click
+
+  operation BeginTheActivation(element)
+    #append(Record { [[checkedness]]: element.[[checkedness]], [[indeterminateness]]: element.[[indeterminateness]], [[reference]]: TheCheckedOneOfItsRadioButtonGroup(element) }, element.[[activations going on]])
+    perform LegacyPreActivationBehaviorOfInputElements(element)
+
+helper the-input-element:legacy-pre-activation-behavior#1: the activations that are going on, the last one at the end
+
+  fields HTMLInputElement
+    [[activations going on]]: List of Record default « »
+
+helper the-input-element:legacy-canceled-activation-behavior#1: “the values they had before the legacy-pre-activation behavior was run”, and “the element to which a reference was obtained in the legacy-pre-activation behavior, if any”
+
+  operation WhatWasBeforeTheActivation(element)
+    return #last(element.[[activations going on]])
+
+helper the-input-element:legacy-canceled-activation-behavior#1: the last one is no longer going on
+
+  operation TheActivationHasEnded(element)
+    #removeLast(element.[[activations going on]])
+
+clause the-input-element:legacy-pre-activation-behavior: The legacy-pre-activation behavior for `input` elements are these steps:
+
+  operation LegacyPreActivationBehaviorOfInputElements(element)
+    if TheStateOfAnInput(element) is "checkbox" then perform SetTheCheckedness(element, TheOtherCheckedness(element)); set element.[[indeterminateness]] = false
+    if TheStateOfAnInput(element) is "radio" then perform SetTheCheckedness(element, true)
+
+helper the-input-element:legacy-pre-activation-behavior#1: “its opposite value (i.e. true if it is false, false if it is true)”
+
+  operation TheOtherCheckedness(element)
+    if element.[[checkedness]] is true then return false else return true
+
+helper the-input-element:legacy-pre-activation-behavior#2: “the element in this element's radio button group that has its checkedness set to true, if any”, or null
+
+  operation TheCheckedOneOfItsRadioButtonGroup(element)
+    if TheStateOfAnInput(element) is not "radio" then return null
+    if element.[[checkedness]] is true then return element
+    for each one in RadioButtonGroup(element)
+      if one.[[checkedness]] is true then return one
+    return null
+
+helper legacy-canceled-activation-behavior: The legacy-canceled-activation behavior hook
+
+  operation legacy-canceled-activation behavior of html(element)
+    if IsAnHTMLElementNamed(element, "input") is false then return null
+    return steps(return CancelTheActivation(element))
+
+helper legacy-canceled-activation-behavior: the steps, and then nothing of the activation is left
+
+  operation CancelTheActivation(element)
+    perform LegacyCanceledActivationBehaviorOfInputElements(element)
+    perform TheActivationHasEnded(element)
+
+clause the-input-element:legacy-canceled-activation-behavior: The legacy-canceled-activation behavior for `input` elements are these steps:
+
+  operation LegacyCanceledActivationBehaviorOfInputElements(element)
+    if TheStateOfAnInput(element) is "checkbox" then set element.[[checkedness]] = WhatWasBeforeTheActivation(element).[[checkedness]]; set element.[[indeterminateness]] = WhatWasBeforeTheActivation(element).[[indeterminateness]]
+    if TheStateOfAnInput(element) is "radio" then if IsStillInItsRadioButtonGroup(element, WhatWasBeforeTheActivation(element).[[reference]]) is true then perform SetTheCheckedness(WhatWasBeforeTheActivation(element).[[reference]], true) else set element.[[checkedness]] = false
+
+helper the-input-element:legacy-canceled-activation-behavior#2: “if the element to which a reference was obtained in the legacy-pre-activation behavior, if any, is still in what is now this element's radio button group, if it still has one”
+
+  operation IsStillInItsRadioButtonGroup(element, reference)
+    if reference is null then return false
+    if RadioButtonGroup(element) contains reference then return true else return false
+
+helper the-input-element:legacy-canceled-activation-behavior#2: whether two buttons would be in one group if they were in one tree, for a correction (docs/spec-issues/radio-buttons-that-change-together.md)
+
+  operation HaveTheSameNameAndForm(element, reference)
+    if reference is null then return false
+    if reference is element then return true
+    if IsAnInputInOneOfTheseStates(reference, « "radio" ») is false or element.[[form owner]] is not reference.[[form owner]] then return false
+    if AttributeValue(element, "name") is null or AttributeValue(element, "name") is "" then return false
+    if AttributeValue(reference, "name") is AttributeValue(element, "name") then return true else return false
+
+# Which buttons of a group are checked (§4.10.5.1.15).
+
+prose radio-button-state-(type=radio): When any of the following phenomena occur, if the element's checkedness state is true after the occurrence, the checkedness state of all the other elements in the same radio button group must be set to false:
+
+  operation UncheckTheOthersOfItsRadioButtonGroup(element)
+    if IsAnInputInOneOfTheseStates(element, « "radio" ») is false or element.[[checkedness]] is false then return ~unused~
+    for each other in RadioButtonGroup(element)
+      if other is not element then set other.[[checkedness]] = false
+
+prose radio-button-state-(type=radio): The element's checkedness state is set to true (for whatever reason).
+
+  operation SetTheCheckedness(element, value)
+    set element.[[checkedness]] = value
+    perform UncheckTheOthersOfItsRadioButtonGroup(element)
+
+prose radio-button-state-(type=radio): The element becomes connected.
+
+  operation InsertionStepsOfAnInputElement(element)
+    if element.[[parser inserted flag]] is false then perform ResetTheFormOwner(element)
+    if IsInADocumentOrHasAForm(element) is true then set element.[[its insertion steps have run]] = true
+    if IsConnected(element) is true then perform UncheckTheOthersOfItsRadioButtonGroup(element)
+
+prose radio-button-state-(type=radio): The element's form owner changes.
+
+  operation ItsGroupHasChanged(element)
+    if IsAnHTMLElementNamed(element, "input") is true then perform UncheckTheOthersOfItsRadioButtonGroup(element)
+
+helper radio-button-state-(type=radio): whether an element is in a document or has a form, for a correction (docs/spec-issues/radio-buttons-that-change-together.md)
+
+  operation IsInADocumentOrHasAForm(element)
+    if element.[[form owner]] is not null then return true
+    return IsConnected(element)
+
+helper radio-button-state-(type=radio): whether a button comes together with another one and behind it, so that its own insertion steps are still to run, for the same correction
+
+  operation IsYetToBeInserted(element)
+    if element.[[its insertion steps have run]] is true then return false
+    return IsInADocumentOrHasAForm(element)
+
+helper radio-button-state-(type=radio): for the one before: no step says it otherwise
+
+  fields HTMLInputElement
+    [[its insertion steps have run]]: Boolean default false
+
+# `checked` and `indeterminate` (§4.10.5).
+
+prose dom-input-checked: On getting, it must return the current checkedness of the element; and on setting, it must set the element's checkedness to the new value and set the element's dirty checkedness flag to true.
+
+  operation get HTMLInputElement.checked(thisObject)
+    return thisObject.[[checkedness]]
+
+prose dom-input-checked: On getting, it must return the current checkedness of the element; and on setting, it must set the element's checkedness to the new value and set the element's dirty checkedness flag to true.
+
+  operation set HTMLInputElement.checked(thisObject, givenValue)
+    set thisObject.[[dirty checkedness flag]] = true
+    perform SetTheCheckedness(thisObject, givenValue)
+
+prose dom-input-indeterminate: The `indeterminate` getter steps are to return this's indeterminateness.
+
+  operation get HTMLInputElement.indeterminate(thisObject)
+    return thisObject.[[indeterminateness]]
+
+helper dom-input-indeterminate: “The `indeterminate` setter steps are to set this's indeterminateness to the given value”
+
+  operation set HTMLInputElement.indeterminate(thisObject, givenValue)
+    set thisObject.[[indeterminateness]] = givenValue
+
+# `button` elements (§4.10.6).
+
+clause the-button-element:the-button-element-4: A `button` element _element_'s activation behavior given _event_ is:
+
+  operation ActivationBehaviorOfAButtonElement(element, event): normal | throw
+    if IsADisabledFormControl(element) is true then return ~unused~
+    if IsFullyActive(element.[[node document]]) is false then return ~unused~
+    if element.[[form owner]] is not null then
+      if IsASubmitButton(element) is true then perform ? SubmitAFormElement(element.[[form owner]], element, UserNavigationInvolvement(event)); return ~unused~
+      if StateOfTheAttribute(element, "type") is "reset" then perform ? ResetAForm(element.[[form owner]]); return ~unused~
+      if StateOfTheAttribute(element, "type") is ~Auto~ then return ~unused~
+    let target = GetTheAttrAssociatedElement(element, "commandfor", TheInterface("Element"))
+    if target is not null then
+      let command = AttributeValue(element, "command")
+      if DetermineIfACommandIsValidForATarget(command, target) is false then return ~unused~
+      let continue = FireAnEvent("command", target, TheInterface("CommandEvent"), Record { [[command]]: command, [[source]]: element, [[cancelable]]: true })
+      if continue is false then return ~unused~
+      if IsConnected(target) is false then return ~unused~
+      if TheStateOfACommand(command) is ~Custom~ then return ~unused~
+      if TheStateOfACommand(command) is "hide-popover" then
+        let validity = CheckPopoverValidityOrFalse(target, true)
+        if validity is true then perform ? HideAPopover(target, true, true, false, element)
+      else if TheStateOfACommand(command) is "toggle-popover" then
+        let validity = CheckPopoverValidityOrFalse(target, false)
+        if validity is true then perform ? ShowPopover(target, false, element)
+        else
+          let validity = CheckPopoverValidityOrFalse(target, true)
+          if validity is true then perform ? HideAPopover(target, true, true, false, element)
+      else if TheStateOfACommand(command) is "show-popover" then
+        let validity = CheckPopoverValidityOrFalse(target, false)
+        if validity is true then perform ? ShowPopover(target, false, element)
+      else if IsAnHTMLElementNamed(target, "dialog") is true then perform ? CommandStepsForDialogElements(target, element, command)
+    else perform ? PopoverTargetAttributeActivationBehavior(element, event.[[target]])
+
+prose attr-button-command-custom: A custom command keyword is a string that starts with *"--"*.
+
+  operation TheStateOfACommand(command)
+    if command is not null and StartsWith(command, "--") is true then return ~Custom~
+    return StateOfAValue("command", command)
+
+clause determine-if-command-is-valid: To determine if a command is valid for a target given a `command` attribute _command_ and an element _target_:
+
+  operation DetermineIfACommandIsValidForATarget(command, target)
+    if TheStateOfACommand(command) is ~Unknown~ then return false
+    if TheStateOfACommand(command) is ~Custom~ then return true
+    if target is not an Object with slot [[HTMLElement]] then return false
+    if TheStateOfACommand(command) is one of ("toggle-popover", "show-popover", "hide-popover") then return true
+    if IsAnHTMLElementNamed(target, "dialog") is false then return false
+    return IsValidCommandStepsForDialogElements(command)
+
+clause the-dialog-element:is-valid-command-steps: The is valid command steps for `dialog` elements, given a `command` attribute _command_, are:
+
+  operation IsValidCommandStepsForDialogElements(command)
+    if TheStateOfACommand(command) is one of ("close", "request-close", "show-modal") then return true
+    return false
+
+# The attributes for popovers (§6.12.1).
+
+helper concept-button: “Some submittable elements can be, depending on their attributes, buttons”: `button` elements, and `input` elements as §4.10.5.1.18 to §4.10.5.1.21 say
+
+  operation IsAButton(node)
+    if IsAnInputInOneOfTheseStates(node, « "submit", "image", "reset", "button" ») is true then return true
+    return IsAnHTMLElementNamed(node, "button")
+
+clause popover-target-element: To get the popover target element given a `Node` _node_, perform the following steps. They return an HTML element or null.
+
+  operation PopoverTargetElement(node)
+    if IsAButton(node) is false then return null
+    if IsADisabledFormControl(node) is true then return null
+    if node.[[form owner]] is not null and IsASubmitButton(node) is true then return null
+    let popoverElement = GetTheAttrAssociatedElement(node, "popovertarget", TheInterface("Element"))
+    if popoverElement is null then return null
+    if IsInNoPopoverState(popoverElement) is true then return null
+    return popoverElement
+
+clause popover-target-attribute-activation-behavior: To run the popover target attribute activation behavior given a `Node` _node_ and a `Node` _eventTarget_:
+
+  operation PopoverTargetAttributeActivationBehavior(node, eventTarget): normal | throw
+    let popover = PopoverTargetElement(node)
+    if popover is null then return ~unused~
+    if IsShadowIncludingInclusiveAncestor(popover, eventTarget) is true and IsShadowIncludingDescendant(popover, node) is true then return ~unused~
+    if StateOfTheAttribute(node, "popovertargetaction") is "show" and popover.[[popover visibility state]] is ~showing~ then return ~unused~
+    if StateOfTheAttribute(node, "popovertargetaction") is "hide" and popover.[[popover visibility state]] is ~hidden~ then return ~unused~
+    if popover.[[popover visibility state]] is ~showing~ then perform ? HideAPopover(popover, true, true, false, node)
+    else
+      let validity = CheckPopoverValidityOrFalse(popover, false)
+      if validity is true then perform ? ShowPopover(popover, false, node)
+
+helper popover-target-attribute-activation-behavior#7.1: “If this throws an exception, catch it, and let _validity_ be false”
+
+  operation CheckPopoverValidityOrFalse(element, expectedToBeShowing)
+    let validity = Completion(CheckPopoverValidity(element, expectedToBeShowing, null))
+    if validity is a throw then return false
+    return validity.[[Value]]
+
+clause check-popover-validity: To check popover validity for an HTML element _element_ given a boolean _expectedToBeShowing_ and a `Document` or null _expectedDocument_, perform the following steps. They throw an exception or return a boolean.
+
+  operation CheckPopoverValidity(element, expectedToBeShowing, expectedDocument): normal | throw
+    if IsInNoPopoverState(element) is true then return ThrowCompletion(NewDOMException("NotSupportedError"))
+    if expectedToBeShowing is true and element.[[popover visibility state]] is not ~showing~ or expectedToBeShowing is false and element.[[popover visibility state]] is not ~hidden~ then return false
+    if IsConnected(element) is false or IsFullyActive(element.[[node document]]) is false or expectedDocument is not null and element.[[node document]] is not expectedDocument or IsAnHTMLElementNamed(element, "dialog") is true and element.[[is modal]] is true or IsItsFullscreenFlagSet(element) is true then return ThrowCompletion(NewDOMException("InvalidStateError"))
+    return true
+
+# `summary` elements (§4.11.2).
+
+clause summary-for-its-parent-details: A `summary` element is a summary for its parent details if the following algorithm returns true:
+
+  operation IsTheSummaryForItsParentDetails(element)
+    if element.[[parent]] is null then return false
+    let parent = element.[[parent]]
+    if IsAnHTMLElementNamed(parent, "details") is false then return false
+    if TheFirstSummaryOf(parent) is not element then return false
+    return true
+
+helper summary-for-its-parent-details#4: “_parent_'s first `summary` element child”, or null
+
+  operation TheFirstSummaryOf(parent)
+    for each child in parent.[[children]]
+      if IsAnHTMLElementNamed(child, "summary") is true then return child
+    return null
+
+clause the-summary-element:activation-behaviour: The activation behavior of `summary` elements is to run the following steps:
+
+  operation ActivationBehaviorOfSummaryElements(element)
+    if IsTheSummaryForItsParentDetails(element) is false then return ~unused~
+    let parent = element.[[parent]]
+    if HasContentAttribute(parent, "open") is true then perform RemoveAnAttributeByName("open", parent) else perform SetAnAttributeValue(parent, "open", "")
+
+# `details` elements (§4.11.1): the event that tells of a change, and one that is open in each group.
+
+prose details-toggle-task-tracker: Every `details` element has a details toggle task tracker, which is a toggle task tracker or null, initially null.
+
+  fields HTMLElement
+    [[details toggle task tracker]]: (null | toggle task tracker) default null
+
+helper toggle-task-tracker: “A toggle task tracker is a struct which has: task … old state …”
+
+  fields toggle task tracker
+    [[task]]: task
+    [[old state]]: String
+
+clause queue-a-details-toggle-event-task: To queue a details toggle event task given a `details` element _element_, a string _oldState_, and a string _newState_:
+
+  operation QueueADetailsToggleEventTask(element, oldState, newState)
+    if element.[[details toggle task tracker]] is not null then
+      set oldState = element.[[details toggle task tracker]].[[old state]]
+      perform RemoveFromItsTaskQueue(element.[[details toggle task tracker]].[[task]])
+      set element.[[details toggle task tracker]] = null
+    perform QueueAnElementTask(~DOM manipulation task source~, element, closure())
+      perform FireAnEvent("toggle", element, TheInterface("ToggleEvent"), Record { [[oldState]]: oldState, [[newState]]: newState })
+      set element.[[details toggle task tracker]] = null
+    set element.[[details toggle task tracker]] = toggle task tracker { [[task]]: TheJustQueuedTask(), [[old state]]: oldState }
+
+clause ensure-details-exclusivity-by-closing-other-elements-if-needed: To ensure details exclusivity by closing other elements if needed given a `details` element _element_:
+
+  operation EnsureDetailsExclusivityByClosingOtherElementsIfNeeded(element)
+    assert AttributeWith(element, null, "open") is not null
+    if AttributeValue(element, "name") is one of (null, "") then return ~unused~
+    let groupMembers = TheOthersOfTheDetailsNameGroup(element)
+    for each otherElement in groupMembers
+      if HasContentAttribute(otherElement, "open") is true then
+        assert not some member in groupMembers satisfies (member is not otherElement and HasContentAttribute(member, "open") is true)
+        perform RemoveAnAttributeByName("open", otherElement)
+        break
+
+# Links (§4.6.4). Where they lead is for navigation.
+
+clause links-created-by-a-and-area-elements:activation-behaviour-2: The activation behavior of an `a` or `area` element _element_ given an event _event_ is:
+
+  operation ActivationBehaviorOfAnAOrAreaElement(element, event): normal | throw
+    if HasContentAttribute(element, "href") is false then return ~unused~
+    let hyperlinkSuffix = null
+    if IsAnHTMLElementNamed(element, "a") is true and IsAnHTMLElementNamed(event.[[target]], "img") is true and HasContentAttribute(event.[[target]], "ismap") is true then
+      let x = 0; let y = 0
+      if event.[[isTrusted]] is true then set x = TheClickFromTheLeftOfTheImage(event); set y = TheClickFromTheTopOfTheImage(event)
+      if x < 0 then set x = 0
+      if y < 0 then set y = 0
+      set hyperlinkSuffix = #stringConcat("?", #radixString(x, 10), ",", #radixString(y, 10))
+    let userInvolvement = UserNavigationInvolvement(event)
+    if element.[[the user asked to download]] is true then set userInvolvement = "browser UI"
+    if HasContentAttribute(element, "download") is true or element.[[the user asked to download]] is true then perform ? DownloadTheHyperlink(element, hyperlinkSuffix, userInvolvement)
+    else perform ? FollowTheHyperlink(element, hyperlinkSuffix, userInvolvement)
+
+helper links-created-by-a-and-area-elements:activation-behaviour-2#5: “the user has expressed a preference to download the hyperlink”, which is the user's to do
+
+  fields HTMLElement
+    [[the user asked to download]]: Boolean default false
+
+# Whose form a control belongs to (§4.10.18.3).
+
+prose dom-fae-form: Listed form-associated elements except for form-associated custom elements have a `form` IDL attribute, which, on getting, must return the element's form owner, or null if there isn't one.
+
+  operation get HTMLButtonElement.form(thisObject)
+    where also("HTMLFieldSetElement")
+    where also("HTMLInputElement")
+    where also("HTMLObjectElement")
+    where also("HTMLOutputElement")
+    where also("HTMLSelectElement")
+    where also("HTMLTextAreaElement")
+    return thisObject.[[form owner]]
+
+# `label` elements (§4.10.4).
+
+prose category-label: Some elements, not all of them form-associated, are categorized as labelable elements. These are elements that can be associated with a `label` element.
+
+  operation IsLabelable(element)
+    if IsAnHTMLElementNamed(element, "input") is true then
+      if TheStateOfAnInput(element) is "hidden" then return false else return true
+    if IsAnHTMLElementNamedOneOf(element, « "button", "meter", "output", "progress", "select", "textarea" ») is true then return true
+    return IsFormAssociatedCustomElement(element)
+
+prose attr-label-for: If the attribute is specified and there is an element in the tree whose ID is equal to the value of the `for` attribute, and the first such element in tree order is a labelable element, then that element is the `label` element's labeled control.
+
+  operation LabeledControl(label)
+    if HasContentAttribute(label, "for") is false then return TheFirstLabelableDescendant(label)
+    if AttributeValue(label, "for") is "" then return null
+    let first = TheFirstElementWithTheID(Root(label), AttributeValue(label, "for"))
+    if first is not null and IsLabelable(first) is true then return first else return null
+
+prose the-label-element: If the `for` attribute is not specified, but the `label` element has a labelable element descendant, then the first such descendant in tree order is the `label` element's labeled control.
+
+  operation TheFirstLabelableDescendant(label)
+    for each node in InclusiveDescendants(label)
+      if node is not label and IsLabelable(node) is true then return node
+    return null
+
+open the-label-element: The `label` element's exact default presentation and behavior, in particular what its activation behavior might be, if anything, should match the platform's label behavior.
+  chosen: that of all three browsers: a click on the label is one on its control
+
+  operation ActivationBehaviorOfALabelElement(label, event)
+    if IsInInteractiveContentOf(event.[[target]], label) is true then return ~unused~
+    let control = LabeledControl(label)
+    if control is not null then perform algorithm "HTMLElement.click".(control)
+
+prose the-label-element: The activation behavior of a `label` element for events targeted at interactive content descendants of a `label` element, and any descendants of those interactive content descendants, must be to do nothing.
+
+  operation IsInInteractiveContentOf(target, label)
+    let node = target
+    while node is not null and node is not label
+      if IsInteractiveContent(node) is true then return true
+      set node = node.[[parent]]
+    return false
+
+prose interactive-content-2: Interactive content is content that is specifically intended for user interaction.
+
+  operation IsInteractiveContent(node)
+    if IsAnHTMLElementNamedOneOf(node, « "button", "details", "embed", "iframe", "label", "select", "textarea" ») is true then return true
+    if IsAnHTMLElementNamed(node, "a") is true then return HasContentAttribute(node, "href")
+    if IsAnHTMLElementNamedOneOf(node, « "audio", "video" ») is true then return HasContentAttribute(node, "controls")
+    if IsAnHTMLElementNamed(node, "img") is true and (HasContentAttribute(node, "usemap") is true or HasContentAttribute(node, "controls") is true) then return true
+    if IsAnHTMLElementNamed(node, "input") is true and TheStateOfAnInput(node) is not "hidden" then return true
+    return false
+
+prose dom-label-control: The `control` IDL attribute must return the `label` element's labeled control, if any, or null if there isn't one.
+
+  operation get HTMLLabelElement.control(thisObject)
+    return LabeledControl(thisObject)
+
+clause dom-label-form: The `form` IDL attribute must run the following steps:
+
+  operation get HTMLLabelElement.form(thisObject)
+    if LabeledControl(thisObject) is null then return null
+    if IsAFormAssociatedElement(LabeledControl(thisObject)) is false then return null
+    return LabeledControl(thisObject).[[form owner]]
+
+prose dom-lfe-labels: Labelable elements and all `input` elements have a live `NodeList` object associated with them that represents the list of `label` elements, in tree order, whose labeled control is the element in question.
+
+  fields HTMLElement
+    [[labels]]: (null | Object with slot [[NodeList]]) default null
+
+prose dom-lfe-labels: The `labels` IDL attribute of labelable elements that are not form-associated custom elements, and the `labels` IDL attribute of `input` elements, on getting, must return that `NodeList` object, and that same value must always be returned, unless this element is an `input` element whose `type` attribute is in the Hidden state, in which case it must instead return null.
+
+  operation get HTMLButtonElement.labels(thisObject)
+    where also("HTMLInputElement")
+    where also("HTMLMeterElement")
+    where also("HTMLOutputElement")
+    where also("HTMLProgressElement")
+    where also("HTMLSelectElement")
+    where also("HTMLTextAreaElement")
+    if IsAnInputInOneOfTheseStates(thisObject, « "hidden" ») is true then return null
+    if thisObject.[[labels]] is null then set thisObject.[[labels]] = TheLiveListOfLabels(thisObject)
+    return thisObject.[[labels]]
+
+helper dom-lfe-labels: “a live `NodeList` object … that represents the list of `label` elements, in tree order, whose labeled control is the element in question”
+
+  operation TheLiveListOfLabels(element)
+    return NewCollection(TheInterface("NodeList"), Root(element), closure(node))
+      if IsALabelOf(node, element) is true then return true else return false
+
+helper dom-lfe-labels: “live”: the list of labels is one of the tree that the element is in now. Whether an `input` element has become connected starts again there
+
+  operation ItIsInAnotherTree(node)
+    if node.[[labels]] is not null then set node.[[labels]].[[root]] = Root(node)
+    if node has slot [[its insertion steps have run]] then set node.[[its insertion steps have run]] = false

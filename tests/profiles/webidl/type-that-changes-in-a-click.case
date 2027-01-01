@@ -1,0 +1,10 @@
+# not yet: firefox
+# A click that is canceled gives a checkbox its checkedness back if it still is a checkbox then (HTML §4.10.5, the legacy-canceled-activation behavior for `input` elements, step 1). One that has become a text field stays checked.
+# Firefox gives it back all the same, and web-platform-tests assert that in a tentative test (`dom/events/Event-dispatch-click.tentative.html`). Chromium 159.0.8154.112, Firefox 162.0.2 and WebKit 27.2, Jan 1 2027.
+
+(() => { const c = document.createElement('input'); c.type = 'checkbox'; c.onclick = (e) => { c.type = 'text'; e.preventDefault(); }; c.click(); return c.checked; })()
+
+standard, chromium, webkit:
+true
+firefox:
+false

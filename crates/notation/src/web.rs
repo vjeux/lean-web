@@ -167,6 +167,8 @@ const OPEN: &[&str] = &[
     "an approximation can be used",
     // Streams §4.9.1, ReadableStreamPipeTo.
     "there is flexibility in how this is done",
+    // HTML §4.10.4.
+    "should match the platform",
     "with the constraint that this is to be consistent",
 ];
 

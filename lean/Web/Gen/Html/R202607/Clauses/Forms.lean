@@ -15,7 +15,8 @@ def «AssociateWithAForm» : Alg :=
     body := .steps
       [
         .set 0x01 (.field (.var n%"element") n%"form owner") (.var n%"form"),
-        .return_ 0x02 (.lit (.enum n%"unused"))] }
+        .perform 0x02 (.call n%"ItsGroupHasChanged" [.var n%"element"]),
+        .return_ 0x03 (.lit (.enum n%"unused"))] }
 
 def «ResetTheFormOwner» : Alg :=
   { id := n%"ResetTheFormOwner",
@@ -101,9 +102,10 @@ def «TheFirstElementWithTheID» : Alg :=
     quantities := true,
     body := .steps
       [
-        .forEach 0x01 n%"node" (.call n%"InclusiveDescendants" [.var n%"root"])
+        .if_ 0x01 (.is (.var n%"id") (.lit (.string u%""))) [.return_ 0x0100 (.lit .null)] [],
+        .forEach 0x02 n%"node" (.call n%"InclusiveDescendants" [.var n%"root"])
           [
-            .if_ 0x0101
+            .if_ 0x0201
               (.and
                 [
                   .isA (.var n%"node") (.withSlot n%"Element"),
@@ -114,8 +116,45 @@ def «TheFirstElementWithTheID» : Alg :=
                   .is
                     (.field
                       (.call n%"AttributeWith" [.var n%"node", .lit .null, .lit (.string u%"id")])
-                      n%"value") (.var n%"id")]) [.return_ 0x010100 (.var n%"node")] []],
-        .return_ 0x02 (.lit .null)] }
+                      n%"value") (.var n%"id")]) [.return_ 0x020100 (.var n%"node")] []],
+        .return_ 0x03 (.lit .null)] }
+
+def «TheIDsInATreeHaveChanged» : Alg :=
+  { id := n%"TheIDsInATreeHaveChanged",
+    clause := n%"association-of-controls-and-forms",
+    params := [{ name := n%"root" }],
+    quantities := true,
+    body := .steps
+      [
+        .forEach 0x01 n%"element" (.call n%"InclusiveDescendants" [.var n%"root"])
+          [
+            .if_ 0x01
+              (.not (.is (.call n%"IsAListedElement" [.var n%"element"]) (.lit (.bool true))))
+              [.continue_ 0x01] [],
+            .if_ 0x0101
+              (.is (.call n%"HasContentAttribute" [.var n%"element", .lit (.string u%"form")])
+                (.lit (.bool true)))
+              [
+                .perform 0x010101 (.call n%"ResetTheFormOwner" [.var n%"element"]),
+                .perform 0x010102 (.call n%"ItsGroupHasChanged" [.var n%"element"])] []],
+        .return_ 0x02 (.lit (.enum n%"unused"))] }
+
+def «AnElementWithAnIDComesOrGoes» : Alg :=
+  { id := n%"AnElementWithAnIDComesOrGoes",
+    clause := n%"association-of-controls-and-forms",
+    params := [{ name := n%"element" }, { name := n%"root" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01
+          (.and
+            [
+              .isA (.var n%"element") (.withSlot n%"Element"),
+              .not
+                (.isOneOf (.call n%"AttributeValue" [.var n%"element", .lit (.string u%"id")])
+                  [.lit .null, .lit (.string u%"")])])
+          [.perform 0x0100 (.call n%"TheIDsInATreeHaveChanged" [.var n%"root"])] [],
+        .return_ 0x02 (.lit (.enum n%"unused"))] }
 
 def «HasContentAttribute» : Alg :=
   { id := n%"HasContentAttribute",
@@ -188,8 +227,11 @@ def «ResetAnInputElement» : Alg :=
           [
             .set 0x0200 (.field (.var n%"element") n%"value")
               (.call n%"AttributeValue" [.var n%"element", .lit (.string u%"value")])],
-        .set 0x03 (.field (.var n%"element") n%"checkedness")
-          (.call n%"HasContentAttribute" [.var n%"element", .lit (.string u%"checked")]),
+        .perform 0x03
+          (.call n%"SetTheCheckedness"
+            [
+              .var n%"element",
+              .call n%"HasContentAttribute" [.var n%"element", .lit (.string u%"checked")]]),
         .set 0x04 (.field (.var n%"element") n%"list of selected files") (.list []),
         .perform 0x05 (.call n%"ValueSanitizationAlgorithm" [.var n%"element"]),
         .return_ 0x06 (.lit (.enum n%"unused"))] }
