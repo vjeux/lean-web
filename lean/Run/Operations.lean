@@ -59,9 +59,25 @@ def ownSteps : List Alg := [
     .set 4 (at_ n%"document" n%"URL") (var n%"url"),
     .set 5 (at_ n%"document" n%"origin") (.call n%"OriginOfURL" [var n%"url"]),
     .let_ 6 n%"tree" (.call n%"Operations.TheTreeOf" [var n%"markup"]),
-    .let_ 7 n%"root" (.call n%"Operations.Built" [var n%"tree", var n%"document", var n%"document"]),
-    .perform 8 (.call n%"Operations.Connected" [var n%"root"]),
-    .return_ 9 (var n%"root")],
+    .let_ 7 n%"root" (.call n%"Operations.Built" [var n%"tree", null, var n%"document"]),
+    .perform 8 (.call n%"Insert" [var n%"root", var n%"document", null]),
+    .perform 9 (.call n%"WhenADocumentHasLoaded" [var n%"document"]),
+    .perform 11 (.call n%"Operations.Remember" [var n%"document"]),
+    .return_ 10 (var n%"root")],
+  /- `wait()`: what happens while a page waits: a frame, which brings the animations of each document up to date, and the tasks that are queued, one after the other. -/
+  Host.Test.function n%"Operations.wait" [] [
+    .forEach 1 n%"document" (.call n%"Operations.TheDocuments" []) [
+      .forEach 0x0101 n%"timeline" (at_ n%"document" n%"animation timelines") [.perform 0x010101 (.call n%"SampleTheTimeline" [var n%"timeline"])]],
+    .perform 2 (.call n%"PerformAMicrotaskCheckpoint" []),
+    .return_ 3 (.lit .undefined)],
+  /- There is no network here: what an element refers to in another file is asked for, and never arrives. -/
+  step n%"CreateAPotentialCORSRequest" [n%"url", n%"destination", n%"corsAttributeState"] [.return_ 1 (.record n%"request" [n%"URL", n%"destination", n%"client", n%"origin"] [var n%"url", var n%"destination", null, null])],
+  step n%"ShouldRequestBeBlockedByContentSecurityPolicy" [n%"request"] [.return_ 1 (.lit (.enum n%"allowed"))],
+  step n%"Operations.Fetch" [n%"request", n%"processRequestBodyChunkLength", n%"processRequestEndOfBody", n%"processEarlyHintsResponse", n%"processResponse", n%"processResponseEndOfBody", n%"processResponseConsumeBody"] [.return_ 1 unused],
+  /- What `navigator.languages` gives in the browsers that answer. -/
+  step n%"Operations.TheLanguagePreferencesOfTheUser" [n%"document"] [.return_ 1 (.list [.lit (.string u%"en-US"), .lit (.string u%"en")])],
+  /- HTML's tasks wait where the microtasks of a page do: a script that runs here has no other ones. -/
+  step n%"Operations.QueueAnElementTask" [n%"source", n%"element", n%"steps"] [.perform 1 (.call n%"QueueAMicrotask" [var n%"steps", null])],
   step n%"Operations.Built" [n%"tree", n%"parent", n%"document"] [
     .if_ 1 (.hasField (var n%"tree") n%"data") [
       .let_ 0x0101 n%"text" (.call n%"CreateANode" [.call n%"TheInterface" [str u%"Text"], var n%"document"]),
@@ -71,29 +87,29 @@ def ownSteps : List Alg := [
     .let_ 4 n%"element" (.call n%"CreateAnElement" [var n%"document", at_ n%"tree" n%"local name", at_ n%"tree" n%"namespace"]),
     .forEach 10 n%"attribute" (at_ n%"tree" n%"attributes") [
       .perform 0x0A01 (.call n%"AppendAnAttribute" [.call n%"CreateAnAttribute" ([var n%"document"] ++ [n%"local name", n%"namespace", n%"namespace prefix", n%"value"].map (at_ n%"attribute")), var n%"element"])],
-    .perform 11 (.call n%"AppendAChild" [var n%"element", var n%"parent"]),
+    .if_ 11 (.is (var n%"parent") null) [] [.perform 0x0B01 (.call n%"AppendAChild" [var n%"element", var n%"parent"])],
     .forEach 12 n%"child" (at_ n%"tree" n%"children") [.perform 0x0C01 (.call n%"Operations.Built" [var n%"child", var n%"element", var n%"document"])],
     .return_ 13 (var n%"element")],
-  /- What the texts do when an element is connected or an attribute of it is set. -/
-  step n%"Operations.Connected" [n%"root"] [
-    .forEach 1 n%"node" (.call n%"InclusiveDescendants" [var n%"root"]) [.perform 0x0101 (.call n%"Operations.WhenAnAttributeChanges" [var n%"node", str u%"href"])]],
-  step n%"Operations.WhenAnAttributeChanges" [n%"element", n%"name"] [
-    .perform 1 (.call n%"Operations.Forget" []),
-    .if_ 2 (.is (.call n%"IsAnSVGElementNamed" [var n%"element", str u%"use"]) yes) [.perform 0x0200 (.call n%"WhenTheReferenceOfAUseElementIsSet" [var n%"element"])] [],
-    .if_ 3 (.is (.call n%"IsAnSVGElement" [var n%"element"]) yes) [.perform 0x0300 (.call n%"WhenAReflectedAttributeChanges" [var n%"element", var n%"name"])] []],
-  /- An element that has a parent is of a document here, or of a tree in one; the attributes that it was made with say nothing yet. -/
-  step n%"attribute change steps of the runs" [n%"element", n%"localName", n%"oldValue", n%"value", n%"namespace"] [
-    .if_ 1 (.is (at_ n%"element" n%"parent") null) [.return_ 0x0100 unused] [],
-    .perform 2 (.call n%"Operations.WhenAnAttributeChanges" [var n%"element", var n%"localName"])],
-  /- `element.find(name)`: the first element below with this local name, as a page gets it by `querySelector`. -/
+  /- No style that was computed counts any longer when a node comes, goes or changes. The names stand in front of those of the texts, which compute some again. -/
+  step n%"attribute change steps of a run" [n%"element", n%"localName", n%"oldValue", n%"value", n%"namespace"] [.perform 1 (.call n%"Operations.Forget" [])],
+  step n%"insertion steps of a run" [n%"insertedNode"] [.perform 1 (.call n%"Operations.Forget" [])],
+  step n%"children changed steps of a run" [n%"node"] [.perform 1 (.call n%"Operations.Forget" [])],
+  /- `element.find(name)`: the first element below with this local name, or `#name`, that with this ID, as a page gets it by `querySelector`. -/
   step n%"Element.find" [n%"thisObject", n%"name"] [
-    .forEach 1 n%"node" (.call n%"Descendants" [var n%"thisObject"]) [
-      .if_ 0x0101 (.and [.is (.call n%"IsAnElement" [var n%"node"]) yes, .is (at_ n%"node" n%"local name") (var n%"name")]) [.return_ 0x010100 (var n%"node")] []],
-    .return_ 2 null],
+    .if_ 1 (.is (.prim .substring [var n%"name", .lit (.math 0 1), .lit (.math 1 1)]) (str u%"#")) [
+      .return_ 0x0100 (.call n%"TheElementWithTheID" [.call n%"Root" [var n%"thisObject"], .prim .substringFrom [var n%"name", .lit (.math 1 1)]])] [],
+    .forEach 2 n%"node" (.call n%"Descendants" [var n%"thisObject"]) [
+      .if_ 0x0201 (.and [.is (.call n%"IsAnElement" [var n%"node"]) yes, .is (at_ n%"node" n%"local name") (var n%"name")]) [.return_ 0x020100 (var n%"node")] []],
+    .return_ 3 null],
   step n%"IsSameOrigin" [n%"a", n%"b"] [.if_ 1 (.is (at_ n%"a" n%"host") (at_ n%"b" n%"host")) [.return_ 0x0100 yes] [], .return_ 2 no],
-  /- A list of filter functions has colors, whose steps CSS Color has; `<color>` itself is read by the one who asked. -/
+  /- A list of filter functions has colors, and a property can be one, whose steps CSS Color has; `<color>` itself is read by the one who asked. -/
   step n%"ParseSomethingAccordingToACSSGrammar" [n%"input", n%"grammar"] [
     .let_ 1 n%"value" (.call n%"Operations.Parsed" [var n%"input", var n%"grammar"]),
+    .let_ 4 n%"raw" (.call n%"Operations.TheRawColorOf" [var n%"value"]),
+    .if_ 5 (.is (var n%"raw") null) [] [
+      .let_ 0x0501 n%"color" (.call n%"TheColorFor" [var n%"raw"]),
+      .if_ 0x0502 (.is (var n%"color") (.lit (.enum n%"invalid"))) [.return_ 0x050200 (.lit (.enum n%"failure"))] [],
+      .return_ 0x0503 (var n%"color")],
     .if_ 2 (.is (var n%"grammar") (str u%"<filter-value-list>")) [
       .forEach 0x0201 n%"place" (.call n%"Operations.ThePlacesOfColorsInAList" [var n%"value"]) [
         .perform 0x020101 (.call n%"Operations.PutTheColor" [var n%"place", .call n%"TheUsedColorWithoutAnElement" [.call n%"TheColorFor" [at_ n%"place" n%"raw"]]])]] [],
@@ -114,7 +130,12 @@ def ownSteps : List Alg := [
       .let_ 0x0701 n%"color" (.call n%"TheComputedColorOf" [.call n%"TheColorFor" [at_ n%"place" n%"raw"], var n%"element"]),
       .perform 0x0702 (.call n%"Operations.PutTheColor" [var n%"place", var n%"color"])],
     .perform 8 (.call n%"Operations.Keep" [var n%"element", var n%"style"]),
-    .return_ 9 (var n%"style")],
+    /- What animations do to a property is above all other declarations; the value below stays under a name of its own (`TheValueWithoutAnimations`). -/
+    .forEach 9 n%"animated" (.call n%"PairsOf" [.call n%"TheAnimatedDeclarationsFor" [var n%"element"]]) [
+      .perform 0x0901 (.call n%"Operations.PutTheAnimatedValue" [var n%"style", .index (var n%"animated") (.lit (.math 0 1)), .index (var n%"animated") (.lit (.math 1 1)), var n%"above"])],
+    .forEach 11 n%"place" (.call n%"Operations.ThePlacesOfColorsIn" [var n%"style"]) [
+      .perform 0x0B01 (.call n%"Operations.PutTheColor" [var n%"place", .call n%"TheComputedColorOf" [.call n%"TheColorFor" [at_ n%"place" n%"raw"], var n%"element"]])],
+    .return_ 12 (var n%"style")],
   /- `picture(element, width, height)`: the bytes of a picture of the document, one color for each pixel, that of its middle. -/
   Host.Test.function n%"Operations.picture" [n%"element", n%"width", n%"height"] [
     .let_ 1 n%"picture" (.call n%"PaintInOrder" [.call n%"TheLayersOf" [var n%"element"], .call n%"TheTransparentBackdrop" []]),
@@ -137,6 +158,8 @@ def ownSteps : List Alg := [
     .let_ 4 n%"id" (.call n%"AttributeWith" [var n%"found", null, str u%"id"]),
     .if_ 5 (.is (var n%"id") null) [.return_ 0x0500 (at_ n%"found" n%"local name")] [],
     .return_ 6 (at_ n%"id" n%"value")],
+  /- `style(element, name)`: the text of a computed value. -/
+  Host.Test.function n%"Operations.style" [n%"element", n%"name"] [.return_ 1 (.call n%"SerializeACSSValue" [.call n%"TheComputedValueOf" [var n%"element", var n%"name"]])],
   /- `focusable(element)`: whether it can have the focus. -/
   Host.Test.function n%"Operations.focusable" [n%"element"] [.return_ 1 (.call n%"IsAFocusableElement" [var n%"element"])],
   /- `color(text)`: what an element answers whose `color` was set to that, or the empty string when that is no color. -/
@@ -159,11 +182,11 @@ def ownSteps : List Alg := [
 
 /-- What the host does in one step, by name with the names of its arguments. -/
 def ownAtoms : List Alg := ([
-  (n%"Operations.TheTreeOf", [n%"markup"]), (n%"Operations.Forget", []), (n%"Operations.BeginAStyle", [n%"above"]),
+  (n%"Operations.TheTreeOf", [n%"markup"]), (n%"Operations.TheRawColorOf", [n%"value"]), (n%"Operations.Remember", [n%"document"]), (n%"Operations.TheDocuments", []), (n%"Operations.Forget", []), (n%"Operations.BeginAStyle", [n%"above"]),
   (n%"Operations.Declare", [n%"style", n%"name", n%"text", n%"above"]), (n%"Operations.DeclareTheStyleAttribute", [n%"style", n%"element", n%"above"]), (n%"Operations.ThePlacesOfColorsIn", [n%"style"]),
   (n%"Operations.PutTheColor", [n%"place", n%"color"]), (n%"Operations.Keep", [n%"element", n%"style"]), (n%"Operations.ThePlacesOfPixels", [n%"width", n%"height"]), (n%"Operations.TheBytesOf", [n%"colors"]),
   (n%"Operations.Called", [n%"name", n%"given"]), (n%"Operations.Shown", [n%"value"]), (n%"Operations.TheColorIn", [n%"text"]), (n%"Operations.TheMixtureOf", [n%"how", n%"first", n%"second"]),
-  (n%"Operations.APoint", [n%"x", n%"y"]),
+  (n%"Operations.APoint", [n%"x", n%"y"]), (n%"Operations.PutTheAnimatedValue", [n%"style", n%"name", n%"value", n%"above"]),
   (n%"DocumentBaseURL", [n%"document"]),
   (n%"TheComputedStyleOf", [n%"element"]), (n%"TheDeclarationThatWinsFor", [n%"element", n%"name"]), (n%"Operations.Parsed", [n%"input", n%"grammar"]), (n%"Operations.ThePlacesOfColorsInAList", [n%"items"]), (n%"SerializeACSSValue", [n%"value"]),
   (n%"TheDefaultSizingAlgorithm", [n%"specified", n%"natural", n%"default"]), (n%"RulesForParsingIntegers", [n%"input"]), (n%"ContentDocument", [n%"element"]), (n%"EstablishesAStackingContextInCSS", [n%"element"]),
@@ -176,8 +199,10 @@ def ownAtoms : List Alg := ([
 
 structure State where
   page : Run.Interfaces.State
-  /-- The computed style of each element that was asked for, by its address. -/
-  styles : Std.HashMap Nat (Value M) := {}
+  /-- The documents that a case made, in their order. -/
+  documents : List (Value M) := []
+  /-- The computed style of each element that was asked for, by its address, with the moment for which it is so. -/
+  styles : Std.HashMap Nat (Value M × List (Option Rat × Bool)) := {}
 
 mutual
 partial def make : CV → M.Store → Value M × M.Store
@@ -316,6 +341,13 @@ def ratOf : Value M → Option Rat
   | .num x => (M.numMath x).bind (·.rat?)
   | _ => none
 
+/-- What the animations of an element's document are at: for each of its clocks the time, and for each animation its iteration, where its interval begins and ends and whether it is active; nothing without any. -/
+def momentOf (σ : M.Store) (element : Value M) : List (Option Rat × Bool) :=
+  (elems σ (field σ n%"animation timelines" (field σ n%"node document" element))).flatMap fun timeline =>
+    (ratOf (field σ n%"time" timeline), true) :: (elems σ (field σ n%"timings" timeline)).flatMap fun one =>
+      let interval := field σ n%"current interval" one
+      [(ratOf (field σ n%"iteration" one), field σ n%"is active" one matches .bool true), (ratOf (field σ n%"begin" interval), field σ n%"last interval" one matches .record _), (ratOf (field σ n%"end" interval), true)]
+
 /-- A number with at most six digits behind the point. -/
 def decimal (q : Rat) : String :=
   let scaled := (q * 1000000 + 1 / 2).floor
@@ -432,8 +464,10 @@ def own (alg : AlgId) (args : List (Value M)) (σ : M.Store) (s : State) : Optio
   | n%"Operations.TheTreeOf", [markup] => match (treesOf (stringOf markup).toList "http://www.w3.org/2000/svg").1 with
     | one :: _ => made (make one σ)
     | [] => halt (.stuck alg 0 n%"no element")
+  | n%"Operations.TheRawColorOf", [v] => value (match v with | .record r => if M.kind σ r == some n%"raw color" then M.field σ r n%"raw" else .null | _ => .null)
   | n%"Operations.Forget", [] => give (.enum n%"unused") σ { s with styles := {} }
-
+  | n%"Operations.Remember", [document] => give (.enum n%"unused") σ { s with documents := s.documents ++ [document] }
+  | n%"Operations.TheDocuments", [] => made (list s.documents σ)
   | n%"Operations.BeginAStyle", [above] => made (beginAStyle above σ)
   | n%"Operations.Declare", [style, name, text, above] =>
     give (.enum n%"unused") ((longhands (stringOf name) (stringOf text)).foldl (fun σ (name, text) => declare style above name text true σ) σ) s
@@ -451,7 +485,14 @@ def own (alg : AlgId) (args : List (Value M)) (σ : M.Store) (s : State) : Optio
   | n%"Operations.PutTheColor", [place, color] => match field σ n%"holder" place, field σ n%"name" place with
     | .record r, .enum name => give (.enum n%"unused") (M.setField σ r name color) s
     | _, _ => halt (.stuck alg 0 n%"no place")
-  | n%"Operations.Keep", [.obj element, style] => give (.enum n%"unused") σ { s with styles := s.styles.insert element style }
+  | n%"Operations.Keep", [.obj element, style] => give (.enum n%"unused") σ { s with styles := s.styles.insert element (style, momentOf σ (.obj element)) }
+  /- The value is a computed one, or the text of an attribute, which is declared as another one is. -/
+  | n%"Operations.PutTheAnimatedValue", [style, name, v, above] => match entryOf σ style (stringOf name), field σ n%"entries" style with
+    | some e, .list l =>
+      let (r, σ) := M.alloc σ n%"map entry" [(n%"key", .str (M.strLit (.ofString s!"without animations: {stringOf name}"))), (n%"value", M.field σ e n%"value")]
+      let σ := M.setElems σ l (M.elems σ l ++ [.record r])
+      give (.enum n%"unused") (match v with | .str _ => declare style above (stringOf name) (stringOf v) true σ | _ => M.setField σ e n%"value" v) s
+    | _, _ => done
   | n%"Operations.ThePlacesOfPixels", [width, height] =>
     let (w, h) := ((ratOf width).map (·.floor.toNat) |>.getD 0, (ratOf height).map (·.floor.toNat) |>.getD 0)
     made (make (.l ((List.range h).flatMap fun (y : Nat) => (List.range w).map fun (x : Nat) => .l [.n ((x : Rat) + 7 / 18), .n ((y : Rat) + 19 / 30)])) σ)
@@ -472,10 +513,11 @@ def own (alg : AlgId) (args : List (Value M)) (σ : M.Store) (s : State) : Optio
     | some v => made (make v σ)
     | none => halt (.unsupported n%"no mixture")
   | n%"DocumentBaseURL", [document] => value (field σ n%"URL" document)
+  /- A style that was computed is that of a moment: what it was computed with is kept beside it, the time of the element's document and which of its animations are active. -/
   | n%"TheComputedStyleOf", [.obj element] => match M.field σ element n%"computed style" with
     | .record r => value (.record r)
     | _ => match s.styles[element]? with
-      | some style => value style
+      | some (style, moment) => if moment == momentOf σ (.obj element) then value style else goOnAs n%"Operations.Compute" [.obj element] σ s
       | none => goOnAs n%"Operations.Compute" [.obj element] σ s
   | n%"TheDeclarationThatWinsFor", [element, name] =>
     let own := (qualified? σ element "style").map fun one => declarationsOf (stringOf (field σ n%"value" one))
@@ -535,7 +577,7 @@ def host (S : Web.Bindings.Source) (agent : Ref) : HostOps M where
 /-- The global functions of a case. -/
 def defineGlobalProperties : Alg := operation n%"HostDefineGlobalProperties" [n%"global"] (
   ([(Host.Test.print, u%"print")] ++ [(n%"Operations.svg", u%"svg"), (n%"Operations.picture", u%"picture"), (n%"Operations.ask", u%"ask"), (n%"Operations.shown", u%"shown"), (n%"Operations.color", u%"color"),
-      (n%"Operations.hit", u%"hit"), (n%"Operations.focusable", u%"focusable"),
+      (n%"Operations.hit", u%"hit"), (n%"Operations.focusable", u%"focusable"), (n%"Operations.style", u%"style"), (n%"Operations.wait", u%"wait"),
       (n%"Operations.mixed", u%"mixed")].filterMap fun (id, name) =>
       (ownSteps.find? (·.id == id)).map (·, name)).zipIdx.map (fun ((alg, name), i) => Host.Test.defineGlobal (i + 1) name (Host.Test.newFunction alg name)) ++
   [.perform 98 (.call n%"Idl.GiveADocument" [var n%"global"]), .return_ 99 unused])
@@ -553,7 +595,9 @@ def ready : Except String Ready := do
   let shell := { Run.Interfaces.shell with
     algs := .ofEntries (Run.Interfaces.shell.algs.toList ++ stand.map fun a => (a.id, a))
     fills := Run.Interfaces.shell.fills.filter (·.id != n%"HostDefineGlobalProperties") ++ [defineGlobalProperties] }
-  let texts := texts.map fun p => { p with algs := .ofEntries (p.algs.toList.map fun (id, a) => (id, match reals.find? (·.id == id) with | some r => r | none => { a with quantities := true })) }
+  let others := reals ++ [(n%"Operations.Fetch", n%"Fetch"), (n%"Operations.QueueAnElementTask", n%"QueueAnElementTask"), (n%"Operations.TheLanguagePreferencesOfTheUser", n%"TheLanguagePreferencesOfTheUser")].filterMap fun (own, theirs) =>
+    (ownSteps.find? (·.id == own)).map ({ · with id := theirs })
+  let texts := texts.map fun p => { p with algs := .ofEntries (p.algs.toList.map fun (id, a) => (id, match others.find? (·.id == id) with | some r => r | none => { a with quantities := true })) }
   match Program.link (Ecma.Gen.Es2026.AnnexB.program :: shell :: texts) with
   | .error (.definedTwice n) => .error s!"{Name.toString n} is defined twice"
   | .error (.notDeclared n) => .error s!"{Name.toString n} is not declared"
@@ -573,8 +617,11 @@ inductive Ended where
   | stopped (why : Stop) (frames : List (Ecma.Frame M.toSorts))
 deriving Inhabited
 
-/-- Runs to the end, or to the end of the budget, and counts each activation. -/
-def go (P : Machine.Program) (H : HostOps M) (budget : Nat) (entered : Entered) (c : Machine.Config M H) : Ended × Entered × Machine.Config M H :=
+/-- What the clock of a case says whenever it is asked, in nanoseconds: Jan 1 2027, 12:00 UTC. A case that lets time pass sets the time of its animations itself. -/
+def noon : Host.Choice := .now 1798804800000000000
+
+/-- Runs to the end, or to the end of the budget, and counts each activation. A question for the clock is answered with `noon`, and every other choice stops the run. -/
+def go (P : Machine.Program) (H : HostOps M) (clock : H.Choice) (budget : Nat) (entered : Entered) (c : Machine.Config M H) : Ended × Entered × Machine.Config M H :=
   match budget with
   | 0 => (.stopped (.limit n%"steps") c.frames, entered, c)
   | n + 1 => match Machine.step P H c with
@@ -582,8 +629,10 @@ def go (P : Machine.Program) (H : HostOps M) (budget : Nat) (entered : Entered) 
       let entered := match c.frames with
         | .alg id 0 _ _ :: _ => entered.alter id fun k => some (k.getD 0 + 1)
         | _ => entered
-      go P H n entered c
-    | .needs c _ => (.stopped (.unsupported n%"a choice") c.frames, entered, c)
+      go P H clock n entered c
+    | .needs c k => match k clock with
+      | some c => go P H clock n entered c
+      | none => (.stopped (.unsupported n%"a choice") c.frames, entered, c)
     | .done v c => (.done v, entered, c)
     | .stop why c => (.stopped why c.frames, entered, c)
 
@@ -605,7 +654,7 @@ def Live.call (R : Ready) (r : Live) (alg : AlgId) (args : List (Value M)) (ente
   match activate R.program alg args r.store with
   | .error why => { value := .error (why, []), entered, live := r }
   | .ok (frame, σ) =>
-    let (ended, entered, c) := go R.program (host R.source r.agent) budget entered ⟨[frame], [], r.agent, σ, r.state, 0⟩
+    let (ended, entered, c) := go R.program (host R.source r.agent) noon budget entered ⟨[frame], [], r.agent, σ, r.state, 0⟩
     let live := { r with store := c.store, state := c.host }
     match ended with
     | .done v => { value := .ok v, entered, live }
@@ -631,7 +680,7 @@ def Live.new (R : Ready) : Except String (Live × Entered) :=
       return ({ live with context }, entered)
 
 /-- A script in the realm: its completion. -/
-def Live.run (R : Ready) (r : Live) (source : String) (entered : Entered) (budget : Nat := 3000000) : Outcome :=
+def Live.run (R : Ready) (r : Live) (source : String) (entered : Entered) (budget : Nat := 60000000) : Outcome :=
   r.call R n%"Idl.RunScript" [r.context, Run.Interfaces.sourceText source] entered budget
 
 end Run.Operations

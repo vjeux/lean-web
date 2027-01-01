@@ -5,6 +5,7 @@
 prose 3.5: Within an OM, animations are prioritized according to when each begins. The animation first begun has lowest priority and the most recently begun animation has highest priority. When two animations start at the same moment in time, the activation order is resolved as follows:
 
   operation ThePresentationValue(element, name, base)
+    for each timeline in element.[[node document]].[[animation timelines]] do perform SampleTheTimeline(timeline)
     let value = base
     for each timing in TheSandwichFor(element, name) do set value = TheEffectOf(timing, value)
     return value
@@ -13,10 +14,9 @@ prose 3.5: Note that if an animation is restarted (see also Restarting animation
 
   operation TheSandwichFor(element, name)
     let layers = « »
-    let timeline = TheTimelineOf(element)
-    if timeline is ~none~ or timeline.[[has begun]] is false then return layers
-    for each timing in timeline.[[timings]]
-      if TheTargetElementOf(timing.[[element]]) is element and TheAttributeNameOf(timing.[[element]]) is name and HasAnEffectNow(timing) is true then #append(timing, layers)
+    for each timeline in element.[[node document]].[[animation timelines]]
+      for each timing in timeline.[[timings]]
+        if DoesAnAnimationElementAffect(timing.[[element]], element) is true and TheAttributeNameOf(timing.[[element]]) is name and HasAnEffectNow(timing) is true then #append(timing, layers)
     return SortInAscendingOrder(layers, steps(given a, b: return IsBelow(a, b)))
 
 prose 3.5: If one animation is a time dependent of another (e.g., it is specified to begin when another begins), then the time dependent is considered to activate after the syncbase element, and so has higher priority. Time dependency is further discussed in Propagating changes to times. This rule applies independent of the timing described for the syncbase element - i.e., it does not matter whether the syncbase element begins on an offset, relative to another syncbase, relative to an event-base, or via hyperlinking. In all cases, the syncbase is begun before any time dependents are begun, and so the syncbase has lower priority than the time dependent.
@@ -34,10 +34,10 @@ helper 3.6.6: “element A is an indirect time dependent of element C”
   operation IsATimeDependentOf(timing, other, seen)
     if seen contains timing then return false
     for each condition in #listConcat(timing.[[begin conditions]], timing.[[end conditions]])
-      if IsASyncbaseConditionOn(condition, other.[[element]]) is true then return true
+      if IsASyncbaseConditionOn(condition, timing, other.[[element]]) is true then return true
     for each next in timing.[[timeline]].[[timings]]
       for each condition in #listConcat(timing.[[begin conditions]], timing.[[end conditions]])
-        if IsASyncbaseConditionOn(condition, next.[[element]]) is true and IsATimeDependentOf(next, other, #listConcat(seen, « timing »)) is true then return true
+        if IsASyncbaseConditionOn(condition, timing, next.[[element]]) is true and IsATimeDependentOf(next, other, #listConcat(seen, « timing »)) is true then return true
     return false
 
 prose 3.3.5: The animation effect F(t) is defined to freeze the effect value at the last value of the active duration. The animation effect is *"frozen"* for the remainder of the document duration (or until the animation is restarted - see Restarting animations).
@@ -55,19 +55,6 @@ helper 3.5: the interval whose layer is in the sandwich
     if timing.[[is active]] is true then return timing.[[current interval]]
     return timing.[[last interval]]
 
-helper heading-46: “the current base value”: that of the layers below
-
-  operation TheUnderlyingValueFor(timing)
-    let element = timing.[[element]]
-    let target = TheTargetElementOf(element)
-    if target is null then return ~none~
-    let name = TheAttributeNameOf(element)
-    let value = TheBaseValueForAnAnimation(target, name)
-    for each layer in TheSandwichFor(target, name)
-      if layer is timing then return value
-      set value = TheEffectOf(layer, value)
-    return value
-
 prose 3.5: Each additive animation adds its effect to the result of all sandwich layers below. A non-additive animation simply overrides the result of all lower sandwich layers. The end result at the top of the sandwich is the presentation value that must be reflected in the document view.
 
   operation TheEffectOf(timing, underlying)
@@ -78,8 +65,8 @@ prose 3.5: Each additive animation adds its effect to the result of all sandwich
     let interval = TheShownIntervalOf(timing)
     let d = TheSimpleDurationOf(element)
     let below = underlying
-    if timing.[[is active]] is false and function.[[form]] is ~to~ and timing.[[value below when it ended]] is not ~none~ then set below = timing.[[value below when it ended]]
     let sample = TheSampleOf(timing, interval, d)
+    note "Also when it is frozen, as in all three engines: docs/spec-issues/a-to-animation-that-is-frozen.md."
     if function.[[form]] is ~to~ then set below = TheNumbersBelow(element, below)
     let value = TheValueAt(function, sample.[[progress]], below)
     if value is ~no effect~ then return underlying
@@ -371,9 +358,8 @@ prose heading-15: If an explicit target element reference cannot be resolved (e.
 prose 3: The time model depends upon several definitions for the host document: A host document is presented over a certain time interval. The start of the interval in which the document is presented is referred to as the document begin. The end of the interval in which the document is presented is referred to as the document end. The difference between the end and the begin is referred to as the document duration. The formal definitions of presentation and document begin and end are left to the host language designer (see also Required host language definitions).
 
   operation TheTimelineOf(element)
-    let document = element.[[node document]]
-    if IsInADocument(element) is false then return ~none~
-    return document.[[animation timeline]]
+    if IsConnected(element) is false then return ~none~
+    return TheTimelineOfAnimationsIn(element)
 
 helper heading-46: “the current base value” as the numbers that a to animation begins with
 
@@ -397,4 +383,4 @@ helper heading-36: a motion that goes on where the last iteration ended: the end
 
   operation MovedByTheIterations(element, function, matrix, iteration)
     let end = TheMatrixOfAMotionValue(element, #last(function.[[values]]))
-    return Multiplied(Matrix2D(1, 0, 0, 1, end.[[m41 element]] * iteration, end.[[m42 element]] * iteration), matrix)
+    return Multiplied(Matrix2D(1, 0, 0, 1, end.[[e]] * iteration, end.[[f]] * iteration), matrix)

@@ -166,6 +166,23 @@ def «IsAnASCIICaseInsensitivePrefix» : Alg :=
           (.call n%"StartsWith"
             [.call n%"AsciiLowercase" [.var n%"string"], .call n%"AsciiLowercase" [.var n%"prefix"]])] }
 
+def «IsAHyphenBehind» : Alg :=
+  { id := n%"IsAHyphenBehind",
+    clause := n%"ConditionalProcessingSystemLanguageAttribute",
+    params := [{ name := n%"tag" }, { name := n%"prefix" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01
+          (.and
+            [
+              .compare .gt (.prim .stringLength [.var n%"tag"])
+                (.prim .stringLength [.var n%"prefix"]),
+              .is
+                (.call n%"CodePointWithIndex" [.var n%"tag", .prim .stringLength [.var n%"prefix"]])
+                (.lit (.codePoint 0x002D))]) [.return_ 0x0100 (.lit (.bool true))] [],
+        .return_ 0x02 (.lit (.bool false))] }
+
 def «DoesALanguageMatch» : Alg :=
   { id := n%"DoesALanguageMatch",
     clause := n%"DescriptionDefinitions",
@@ -194,8 +211,8 @@ def «TheLanguagePreferencesOfTheUser» : Alg :=
           (.returnIfAbrupt
             (.apply (.lit (.algorithm n%"get NavigatorLanguage.languages"))
               [
-                .field (.field (.field (.var n%"document") n%"Realm") n%"GlobalObject")
-                  n%"navigator"]))] }
+                .apply (.lit (.algorithm n%"get Window.navigator"))
+                  [.field (.field (.var n%"document") n%"Realm") n%"GlobalObject"]]))] }
 
 set_option exponentiation.threshold 16777216 in
 def «IsTheExtensionSupported» : Alg :=

@@ -99,8 +99,10 @@ def «ResolveTheInstanceTimesOf» : Alg :=
     quantities := true,
     body := .steps
       [
-        .return_ 0x01
-          (.call n%"ResolveTheEventsOf" [.var n%"element", .field (.var n%"event") n%"type"])] }
+        .forEach 0x01 n%"timeline"
+          (.field (.field (.var n%"element") n%"node document") n%"animation timelines")
+          [.perform 0x0100 (.call n%"SampleTheTimeline" [.var n%"timeline"])],
+        .return_ 0x02 (.lit (.enum n%"unused"))] }
 
 def «IsPartOfATextSelection» : Alg :=
   { id := n%"IsPartOfATextSelection",
@@ -788,5 +790,111 @@ def «TheNaturalLogarithmOf» : Alg :=
     quantities := true,
     body := .steps
       [.return_ 0x01 (.prim .realFunction [.lit (.enum n%"natural logarithm"), .var n%"number"])] }
+
+def «insertion steps of svg2» : Alg :=
+  { id := n%"insertion steps of svg2",
+    clause := n%"processingURL",
+    params := [{ name := n%"insertedNode" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01 (.is (.call n%"IsAnSVGElement" [.var n%"insertedNode"]) (.lit (.bool false)))
+          [.return_ 0x0100 (.lit (.enum n%"unused"))] [],
+        .perform 0x02
+          (.call n%"WhenAnElementIsConnectedOrItsReferenceIsSet" [.var n%"insertedNode"]),
+        .if_ 0x03
+          (.and
+            [
+              .is (.call n%"IsAnSVGElementNamed" [.var n%"insertedNode", .lit (.string u%"use")])
+                (.lit (.bool true)),
+              .is (.call n%"IsConnected" [.var n%"insertedNode"]) (.lit (.bool true))])
+          [.perform 0x0300 (.call n%"WhenTheReferenceOfAUseElementIsSet" [.var n%"insertedNode"])]
+          [],
+        .return_ 0x04 (.lit (.enum n%"unused"))] }
+
+def «children changed steps of svg2» : Alg :=
+  { id := n%"children changed steps of svg2",
+    clause := n%"UseShadowTree",
+    params := [{ name := n%"node" }],
+    quantities := true,
+    body := .steps
+      [
+        .perform 0x01
+          (.call n%"WhenTheElementsOfADocumentChange" [.field (.var n%"node") n%"node document"]),
+        .perform 0x02 (.call n%"WhenAReferencedDocumentSubtreeChanges" [.var n%"node"]),
+        .return_ 0x03 (.lit (.enum n%"unused"))] }
+
+set_option exponentiation.threshold 16777216 in
+def «attribute change steps of svg2» : Alg :=
+  { id := n%"attribute change steps of svg2",
+    clause := n%"processingURL",
+    params := [
+      { name := n%"element" },
+      { name := n%"localName" },
+      { name := n%"oldValue" },
+      { name := n%"value" },
+      { name := n%"namespace" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01 (.is (.call n%"IsAnSVGElement" [.var n%"element"]) (.lit (.bool false)))
+          [.return_ 0x0100 (.lit (.enum n%"unused"))] [],
+        .if_ 0x02
+          (.and
+            [
+              .is (.var n%"localName") (.lit (.string u%"href")),
+              .is (.call n%"IsConnected" [.var n%"element"]) (.lit (.bool true))])
+          [
+            .if_ 0x0201 (.is (.var n%"namespace") (.lit .null))
+              [
+                .perform 0x020100
+                  (.call n%"WhenAnElementIsConnectedOrItsReferenceIsSet" [.var n%"element"])] [],
+            .if_ 0x0202 (.is (.var n%"namespace") (.lit (.string u%"http://www.w3.org/1999/xlink")))
+              [.perform 0x020200 (.call n%"WhenXLinkHrefIsSet" [.var n%"element"])] [],
+            .if_ 0x0203
+              (.is (.call n%"IsAnSVGElementNamed" [.var n%"element", .lit (.string u%"use")])
+                (.lit (.bool true)))
+              [.perform 0x020300 (.call n%"WhenTheReferenceOfAUseElementIsSet" [.var n%"element"])]
+              []] [],
+        .if_ 0x03 (.is (.var n%"namespace") (.lit .null))
+          [
+            .perform 0x0300
+              (.call n%"WhenAReflectedAttributeChanges" [.var n%"element", .var n%"localName"])] [],
+        .if_ 0x04 (.is (.var n%"localName") (.lit (.string u%"id")))
+          [
+            .perform 0x0400
+              (.call n%"WhenTheElementsOfADocumentChange"
+                [.field (.var n%"element") n%"node document"])] [],
+        .perform 0x05 (.call n%"WhenAReferencedDocumentSubtreeChanges" [.var n%"element"]),
+        .return_ 0x06 (.lit (.enum n%"unused"))] }
+
+def «WhenTheElementsOfADocumentChange» : Alg :=
+  { id := n%"WhenTheElementsOfADocumentChange",
+    clause := n%"processingURL",
+    params := [{ name := n%"document" }],
+    quantities := true,
+    body := .steps
+      [
+        .forEach 0x01 n%"element" (.call n%"InclusiveDescendants" [.var n%"document"])
+          [
+            .if_ 0x0101
+              (.and
+                [
+                  .is (.call n%"IsAnSVGElement" [.var n%"element"]) (.lit (.bool true)),
+                  .not (.is (.field (.var n%"element") n%"reference") (.lit .null))])
+              [
+                .perform 0x010101 (.call n%"WhenTheDocumentOfAReferenceChanges" [.var n%"element"]),
+                .if_ 0x010102
+                  (.and
+                    [
+                      .is (.call n%"IsAnSVGElementNamed" [.var n%"element", .lit (.string u%"use")])
+                        (.lit (.bool true)),
+                      .not
+                        (.is (.call n%"TheReferencedElementOfAUseElement" [.var n%"element"])
+                          (.field (.var n%"element") n%"referenced element"))])
+                  [
+                    .perform 0x01010200
+                      (.call n%"WhenTheReferenceOfAUseElementIsSet" [.var n%"element"])] []] []],
+        .return_ 0x02 (.lit (.enum n%"unused"))] }
 
 end Web.Gen.Svg2.R20261006

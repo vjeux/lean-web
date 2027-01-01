@@ -79,6 +79,12 @@ helper ConditionalProcessingSystemLanguageAttribute: “an ASCII case-insensitiv
   operation IsAnASCIICaseInsensitivePrefix(prefix, string)
     return StartsWith(AsciiLowercase(string), AsciiLowercase(prefix))
 
+helper ConditionalProcessingSystemLanguageAttribute: “the code point in _tag_ immediately following the prefix is U+002D HYPHEN-MINUS (-)”
+
+  operation IsAHyphenBehind(tag, prefix)
+    if #stringLength(tag) > #stringLength(prefix) and CodePointWithIndex(tag, #stringLength(prefix)) is <U+002D HYPHEN-MINUS> then return true
+    return false
+
 helper DescriptionDefinitions: the element whose language best matches: the same language, or the same with more behind a hyphen
 
   operation DoesALanguageMatch(language, preference)
@@ -89,7 +95,7 @@ helper DescriptionDefinitions: the element whose language best matches: the same
 helper ConditionalProcessingSystemLanguageAttribute: “the user's ordered list of preferred languages”: what `navigator.languages` gives
 
   operation TheLanguagePreferencesOfTheUser(document)
-    return ? algorithm "get NavigatorLanguage.languages".(document.[[Realm]].[[GlobalObject]].[[navigator]])
+    return ? algorithm "get NavigatorLanguage.languages".(algorithm "get Window.navigator".(document.[[Realm]].[[GlobalObject]]))
 
 helper ConditionalProcessingRequiredExtensionsAttribute: “the given extensions are supported”: no engine has any, and HTML's and MathML's names are those of what a `foreignObject` can have
 

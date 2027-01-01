@@ -12,6 +12,7 @@
 # of what came after that version (spec 004 FR16). It is written by hand, and stays as long as the
 # run says the same.
 
+run animation
 run backdrops
 run blending
 run boxes
@@ -27,10 +28,14 @@ run paints
 run pointers
 run reflecting
 run shapes
+run smil
 run strokes
 
 fail: “SVGFEDropShadowElement.setStdDeviation” shows 3 and not null at 0 (chromium), 3 and not 3, at 0 (firefox), 3 and not null at 0 (webkit)
   filters/110
+
+fail: “a begin="1s;2s" dur="4s", b begin="a.end-3s" dur="9s"” shows 2.2222 and not 1 at 13 (chromium), -1 and not 2 at 11 (firefox), -1 and not 2 at 16 (webkit)
+  animation/198
 
 fail: “a box clipped by a triangle, on a group” shows 2 and not 6 at 2 (chromium), 2 and not 6 at 2 (firefox), 2 and not 6 at 2 (webkit)
   boxes/24
@@ -46,6 +51,21 @@ fail: “a box of overflow that is hidden” shows 3 and not 9 at 2 (chromium), 
 
 fail: “a filter by an element in units of the box” shows 255,0,0,255 and not 0,0,0,0 at 7 (chromium), 255,0,0,255 and not 0,0,0,0 at 7 (firefox), 255,0,0,255 and not 255,0,0,64 at 7 (webkit)
   effects/78
+
+fail: “a fragment that is taken out and put in again” shows InvalidStateError and not 0 at 1 (chromium), true and not false at 0 (firefox), InvalidStateError and not 0 at 1 (webkit)
+  animation/388
+
+fail: “a syncbase that is added” shows 0.4444 and not 1 at 8 (chromium), 1.3333 and not 0 at 7 (firefox), 1.5 and not InvalidStateError at 6 (webkit)
+  animation/383
+
+fail: “another language that is taken away” shows InvalidStateError and not 0 at 0 (chromium), 1.7778 and not 0 at 7 (firefox), InvalidStateError and not 0 at 0 (webkit)
+  animation/431
+
+fail: “beginElement twice, and back in front of both” shows InvalidStateError and not 5 at 25 (chromium), InvalidStateError and not 2 at 25 (firefox), 0 and not 1 at 7 (webkit)
+  animation/425
+
+fail: “beginElement twice, and back into the first” shows InvalidStateError and not 5 at 25 (chromium), InvalidStateError and not 2 at 25 (firefox), 0 and not 1 at 7 (webkit)
+  animation/424
 
 fail: “feConvolveMatrix with units” shows 128,192,64,128 and not 0,0,0,0 at 0 (chromium), 128,192,64,128 and not 0,0,0,0 at 0 (firefox), 128,192,64,128 and not 0,0,0,0 at 0 (webkit)
   filters/37
@@ -86,6 +106,12 @@ fail: “red and blue in a98-rgb” shows 0.429296 and not 0.426364 at 1 (chromi
 fail: “rgb with spaces” shows rgba(2, and not rgb(2, at 18 (chromium), color(srgb and not rgb(0, at 9 (firefox), rgba(2, and not rgb(2, at 18 (webkit)
   colors/4
 
+fail: “script: back behind a beginElement” shows InvalidStateError and not 2 at 15 (chromium), InvalidStateError and not 2 at 15 (firefox), 0 and not 1 at 7 (webkit)
+  animation/269
+
+fail: “script: click - 1s” shows 4 and not 1 at 7 (chromium), 4 and not 0 at 7 (firefox), 4 and not 1 at 7 (webkit)
+  animation/244
+
 fail: “the edge of a curve” shows 0,0,0,68 and not 0,0,0,64 at 1 (chromium), 0,0,0,68 and not 0,0,0,54 at 1 (firefox), 0,0,0,68 and not 0,0,0,54 at 1 (webkit)
   canvas/11
 
@@ -97,6 +123,9 @@ fail: “the point at 0 of <rect x="3" y="4"/>” shows 3 and not InvalidStateEr
 
 fail: “units of lengths” shows 8.000 and not 8.576 at 13 (chromium), 8.000 and not 9.000 at 13 (firefox), 8.000 and not 9.000 at 13 (webkit)
   reflecting/36
+
+fail: “wallclock” shows 60 and not InvalidStateError at 0 (chromium), 60 and not InvalidStateError at 0 (firefox), 60 and not InvalidStateError at 0 (webkit)
+  animation/387
 
 fail: “what a rectangle 0,0,5,5 has inside” shows a and not a,u at 0 (chromium), a and not throws at 0 (firefox), a and not  at 0 (webkit)
   pointers/60

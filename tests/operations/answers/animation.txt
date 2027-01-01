@@ -1,0 +1,1209 @@
+[x from="0" to="8" dur="4s"]
+= 0 | 2 | 6 | 1 | 1
+[x from="0" to="8" dur="4s" fill="freeze"]
+= 2 | 8 | 8
+[x from="2" by="4" dur="4s"]
+= 2 | 3 | 5
+[x by="4" dur="4s"]
+= 1 | 2 | 4
+[x to="9" dur="4s"]
+= 1 | 3 | 7
+[x to="9" dur="4s" fill="freeze"]
+= 9 | 9
+[x by="4" dur="4s" fill="freeze"]
+= 5 | 5
+[x values="0;8;4" dur="4s"]
+= 0 | 4 | 8 | 6 | 1
+[x values="0;8;4;" dur="4s"]
+= 4 | 6
+[x values=" 0 ; 8 ; 4 " dur="4s"]
+= 4 | 6
+[x values="5" dur="4s"]
+= 5 | 5
+[x values="0;8;4" from="1" to="2" dur="4s"]
+= 4 | 6
+[x values="" dur="4s"]
+= 1
+[x dur="4s"]
+= 1
+[x from="0" dur="4s"]
+= 1
+[x from="0" to="b" dur="4s"]
+= 1
+[x from="a" to="8" dur="4s"]
+= 1
+[x values="0;b;4" dur="4s"]
+= 1
+[x from="a" by="8" dur="4s"]
+= 1
+[x from="0" to="8"]
+= 0 | 0 | 0
+[x from="0" to="8" dur="indefinite"]
+= 0 | 0
+[x values="0;8;4;2" dur="4s" calcMode="discrete"]
+= 0 | 0 | 8 | 4 | 2
+[x from="0" to="8" dur="4s" calcMode="discrete"]
+= 0 | 0 | 8 | 8
+[x to="8" dur="4s" calcMode="discrete"]
+= 1 | 1 | 8 | 8
+[x values="0;8;9" dur="9s" calcMode="paced"]
+= 0 | 1 | 7 | 8 | 8.5
+[x values="0;8;4" dur="4s" keyTimes="0;.75;1"]
+= 2.6667 | 8 | 6
+[x values="0;8;4" dur="4s" keyTimes="0;.75;.9"]
+= 1 | 1
+[x values="0;8;4" dur="4s" keyTimes="0;.75"]
+= 1
+[x values="0;8;4" dur="4s" keyTimes=".1;.75;1"]
+= 1
+[x values="0;8;4" dur="4s" keyTimes="0;.75;.5"]
+= 1
+[x values="0;8;4" dur="4s" keyTimes="0;.5;1;"]
+= 4
+[x values="0;8;4" dur="4s" keyTimes="0; .5 ;1"]
+= 4
+[x values="0;8;4" dur="4s" keyTimes="0;a;1"]
+= 1
+[x values="0;8;4" dur="4s" keyTimes="0;.25;.75" calcMode="discrete"]
+= 0 | 8 | 4
+[x values="0;8;4" dur="4s" keyTimes="0;.25;1" calcMode="paced"]
+= 3 | 6
+[x from="0" to="8" dur="4s" keyTimes="0;1"]
+= 2
+[x to="9" dur="4s" keyTimes="0;1"]
+= 3
+[x from="0" to="8" dur="4s" calcMode="spline" keySplines="0 0 1 1" keyTimes="0;1"]
+= 2 | 4
+[x from="0" to="8" dur="4s" calcMode="spline" keySplines=".5 0 .5 1" keyTimes="0;1"]
+= 0 | 0.8471 | 4 | 7.1529
+[x from="0" to="8" dur="4s" calcMode="spline" keySplines="0 1 0 1" keyTimes="0;1"]
+= 7 | 7.5946 | 7.9298
+[x values="0;8;4" dur="4s" calcMode="spline" keyTimes="0;.5;1" keySplines=".25 .1 .25 1;1 0 0 1"]
+= 6.4192 | 8 | 6
+[x values="0;8;4" dur="4s" calcMode="spline" keyTimes="0;.5;1" keySplines=".25,.1,.25,1 ; 1 0 0 1;"]
+= 6.4192 | 6
+[x from="0" to="8" dur="4s" calcMode="spline"]
+= 1  (chromium, webkit)
+= 2  (firefox)
+[x from="0" to="8" dur="4s" calcMode="spline" keySplines=".5 0 .5 1"]
+= 2  (chromium, webkit)
+= 0.8471  (firefox)
+[x from="0" to="8" dur="4s" calcMode="spline" keySplines=".5 0 .5 2" keyTimes="0;1"]
+= 1
+[x from="0" to="8" dur="4s" calcMode="spline" keySplines=".5 0 .5" keyTimes="0;1"]
+= 1
+[x from="0" to="8" dur="4s" calcMode="spline" keySplines=".5 0 .5 1;0 0 1 1" keyTimes="0;1"]
+= 1
+[x from="0" to="8" dur="4s" calcMode="cubic"]
+= 2  (chromium, webkit)
+= 1  (firefox)
+[x from="0" to="8" dur="4s" additive="sum"]
+= 1 | 3
+[x values="0;8" dur="4s" additive="sum" fill="freeze"]
+= 3 | 9
+[x to="8" dur="4s" additive="sum"]
+= 2.75
+[x from="0" to="8" dur="4s" additive="add"]
+= 2  (chromium, webkit)
+= 1  (firefox)
+[x from="0" to="8" dur="2s" repeatCount="3" accumulate="sum"]
+= 4 | 8 | 12 | 20 | 1
+[x from="0" to="8" dur="2s" repeatCount="3" accumulate="sum" fill="freeze"]
+= 24 | 24
+[x by="4" dur="2s" repeatCount="3" accumulate="sum"]
+= 3 | 7 | 11
+[x to="8" dur="2s" repeatCount="3" accumulate="sum"]
+= 4.5 | 4.5
+[x values="0;2;1" dur="2s" repeatCount="2.5" accumulate="sum" additive="sum" fill="freeze"]
+= 3 | 4 | 4 | 5 | 5
+[x from="10%" to="50%" dur="4s"]
+= 0 | 4  (chromium)
+= 2 | 4  (firefox, webkit)
+[x from="0" to="1em" dur="4s"]
+= 4
+[x from="2px" to="1cm" dur="4s"]
+= 10.9488
+[x values="1;2;3;4;5" dur="4s" calcMode="linear"]
+= 1.5 | 4.5
+[x FROM="0" to="8" dur="4s"]
+= 2.75
+[dur="2s" repeatCount="2" from 0 to 8]
+= 4 | 0 | 4 | 1
+[dur="2s" repeatCount="1.5" from 0 to 8]
+= 4 | 2 | 1
+[dur="2s" repeatCount="1.5" fill="freeze" from 0 to 8]
+= 2 | 4 | 4
+[dur="2s" repeatCount="indefinite" from 0 to 8]
+= 4 | 4
+[dur="2s" repeatDur="3s" from 0 to 8]
+= 4 | 2 | 1
+[dur="2s" repeatDur="3s" fill="freeze" from 0 to 8]
+= 4 | 4
+[dur="2s" repeatDur="indefinite" from 0 to 8]
+= 4
+[dur="2s" repeatCount="2" repeatDur="3s" from 0 to 8]
+= 2 | 1
+[dur="2s" repeatCount="1" repeatDur="5s" from 0 to 8]
+= 6 | 1
+[dur="2s" repeatCount="indefinite" repeatDur="5s" from 0 to 8]
+= 2 | 1
+[dur="2s" repeatCount="0" from 0 to 8]
+= 4 | 1
+[dur="2s" repeatCount="-1" from 0 to 8]
+= 4 | 1
+[dur="2s" repeatCount="a" from 0 to 8]
+= 4 | 1
+[dur="2s" repeatCount=" 2 " from 0 to 8]
+= 1  (chromium, webkit)
+= 4  (firefox)
+[dur="2s" repeatCount=".5" from 0 to 8]
+= 2 | 1
+[dur="2s" repeatDur="0" from 0 to 8]
+= 4 | 1  (chromium, webkit)
+= 1 | 1  (firefox)
+[begin="1s" dur="2s" repeatDur="0" from 0 to 8]
+= 1 | 0 | 4  (chromium, webkit)
+= 1 | 1 | 1  (firefox)
+[begin="-1s;1s" dur="2s" repeatDur="0" fill="freeze" from 0 to 8]
+= 6 | 2  (chromium, webkit)
+= 1 | 0  (firefox)
+[repeatCount="2" from 0 to 8]
+= 0 | 0
+[repeatDur="2s" from 0 to 8]
+= 0 | 0  (chromium, webkit)
+= 0 | 1  (firefox)
+[dur="4s" max="3s" from 0 to 8]
+= 2 | 1
+[dur="4s" max="3s" fill="freeze" from 0 to 8]
+= 6 | 6
+[dur="2s" min="3s" from 0 to 8]
+= 4 | 0 | 1  (chromium, webkit)
+= 4 | 1 | 1  (firefox)
+[dur="2s" min="3s" fill="freeze" from 0 to 8]
+= 4 | 8 | 4  (chromium, webkit)
+= 4 | 8 | 8  (firefox)
+[dur="2s" repeatCount="3" min="3s" from 0 to 8]
+= 6 | 4
+[dur="4s" min="3s" max="2s" from 0 to 8]
+= 2 | 5 | 7
+[dur="4s" max="0" from 0 to 8]
+= 2 | 6
+[dur="4s" min="0" from 0 to 8]
+= 2 | 6
+[dur="4s" min="a" from 0 to 8]
+= 2 | 6
+[dur="4s" end="1s" min="3s" from 0 to 8]
+= 1 | 4 | 1
+[dur="4s" end="2s" from 0 to 8]
+= 2 | 1
+[dur="4s" end="2s" fill="freeze" from 0 to 8]
+= 2 | 4 | 4
+[end="2s" from 0 to 8]
+= 0 | 1
+[dur="4s" end="6s" from 0 to 8]
+= 6 | 1
+[dur="2s" repeatCount="9" end="3s" from 0 to 8]
+= 4 | 2 | 1
+[dur="2s" repeatCount="9" end="3s" fill="freeze" from 0 to 8]
+= 4 | 4
+[dur="4s" end="indefinite" from 0 to 8]
+= 6 | 1
+[end="indefinite" from 0 to 8]
+= 0 | 0
+[dur="4s" end="a" from 0 to 8]
+= 2 | 6
+[dur="4s" end="1s;3s" from 0 to 8]
+= 1 | 1 | 1
+[dur="4s" end="0" from 0 to 8]
+= 1 | 1
+[dur="4s" end="0;2s" from 0 to 8]
+= 0 | 2 | 1  (chromium, firefox)
+= 1 | 1 | 1  (webkit)
+[begin="1s" dur="4s" end="1s" from 0 to 8]
+= 1 | 1 | 1
+[begin="1s" dur="4s" end="1s;3s" from 0 to 8]
+= 0 | 2 | 1  (chromium, firefox)
+= 1 | 1 | 1  (webkit)
+[begin="2s" dur="4s" end="1s" from 0 to 8]
+= 1 | 1 | 1
+[begin="1s;1s" dur="2s" end="1s;2s" from 0 to 8]
+= 0 | 2 | 1  (chromium, firefox)
+= 1 | 1 | 1  (webkit)
+[dur="2"]
+= 2
+[dur="2s"]
+= 2
+[dur="1.5s"]
+= 1.5
+[dur="1500ms"]
+= 1.5
+[dur="2min"]
+= 120
+[dur="1h"]
+= 3600
+[dur="1.5h"]
+= 5400
+[dur=".5s"]
+= 0.5
+[dur="5.s"]
+= 5  (chromium, webkit)
+= NotSupportedError  (firefox)
+[dur="0.25"]
+= 0.25
+[dur="02:03"]
+= 123
+[dur="2:03"]
+= NotSupportedError
+[dur="02:3"]
+= NotSupportedError
+[dur="02:60"]
+= NotSupportedError
+[dur="02:03.5"]
+= 123.5
+[dur="02:03."]
+= NotSupportedError
+[dur="01:02:03"]
+= 3723
+[dur="1:02:03"]
+= 3723
+[dur="100:02:03"]
+= 360123
+[dur="01:02"]
+= 62
+[dur="01:60:03"]
+= NotSupportedError
+[dur="01:02:03.25"]
+= 3723.25
+[dur="1:2:3"]
+= NotSupportedError
+[dur="a:02:03"]
+= NotSupportedError
+[dur=" 2s "]
+= 2
+[dur="2 s"]
+= NotSupportedError
+[dur="2 min"]
+= NotSupportedError
+[dur="+2s"]
+= 2  (chromium, webkit)
+= NotSupportedError  (firefox)
+[dur="-2s"]
+= NotSupportedError
+[dur="0s"]
+= NotSupportedError
+[dur="0"]
+= NotSupportedError
+[dur="2S"]
+= NotSupportedError
+[dur="2sec"]
+= NotSupportedError
+[dur="2 "]
+= 2
+[dur="1e1s"]
+= 10  (chromium, webkit)
+= NotSupportedError  (firefox)
+[dur="media"]
+= NotSupportedError
+[dur="indefinite"]
+= NotSupportedError
+[dur=" indefinite"]
+= NotSupportedError
+[dur=""]
+= NotSupportedError
+[dur="00:00"]
+= NotSupportedError
+[dur="2s;3s"]
+= NotSupportedError
+[begin="1s" dur="2s"]
+= 1*2 | 1 0 | 1 4 | InvalidStateError 1 | InvalidStateError 1  (chromium, firefox)
+= 1*2 | 1 0 | 1 4 | 1*2 | 1*2  (webkit)
+[begin="-1s" dur="4s"]
+= -1 2 | -1 4 | InvalidStateError 1  (chromium, firefox)
+= -1 2 | -1 4 | -1 1  (webkit)
+[begin="-4s" dur="4s"]
+= InvalidStateError 1 | InvalidStateError 1
+[begin="-5s" dur="4s" fill="freeze"]
+= InvalidStateError 1 | InvalidStateError 1
+[begin="-3s" dur="2s" repeatCount="3"]
+= -3 4 | -3 4
+[begin="1s;4s" dur="2s"]
+= 1*2 | 1 0 | 4 1 | 4 1 | 4*2 | InvalidStateError 1  (chromium, firefox)
+= 1*2 | 1 0 | 4 1 | 4 1 | 4*2 | 4 1  (webkit)
+[begin="4s;1s" dur="2s"]
+= 1*2 | 1 4 | 4*2
+[begin="1s;2s" dur="4s"]
+= 1*2 | 2 0 | 2*2 | 2 6
+[begin="1s;2s" dur="4s" restart="whenNotActive"]
+= 1*2 | 1 2 | 1 4 | InvalidStateError 1  (chromium, firefox)
+= 1*2 | 2 0 | 2*2 | 2 6  (webkit)
+[begin="1s;2s" dur="4s" restart="never"]
+= 1*2 | 1 4 | 1*2  (chromium)
+= 1*2 | 1 4 | InvalidStateError 1  (firefox)
+= 1*2 | 2*2 | 2 6  (webkit)
+[begin="1s;6s" dur="4s" restart="never"]
+= 1 2 | 1*2 | 1*2  (chromium)
+= 1 2 | InvalidStateError 1 | InvalidStateError 1  (firefox)
+= 1 2 | 6 1 | 6 2  (webkit)
+[begin="1s;6s" dur="4s" restart="whenNotActive"]
+= 1 2 | 6 1 | 6 2
+[begin="1s;6s" dur="4s" restart="b"]
+= 1 2 | 6 2
+[begin="1s;6s" dur="4s" fill="freeze"]
+= 6 8 | 6 2 | InvalidStateError 8  (chromium, firefox)
+= 6 1 | 6 2 | 6 8  (webkit)
+[begin="indefinite" dur="2s"]
+= InvalidStateError 1 | InvalidStateError 1
+[begin="" dur="2s"]
+= InvalidStateError 1 | InvalidStateError 1
+[begin="a b" dur="2s"]
+= InvalidStateError 1 | InvalidStateError 1
+[begin="a b;1s" dur="2s"]
+= 1*2 | 1 4
+[begin="1s;a b" dur="2s"]
+= 1*2 | 1 4
+[begin="1s;" dur="2s"]
+= 1*2 | 1 4
+[begin=";1s" dur="2s"]
+= 1*2 | 1 4
+[begin="1s;;3s" dur="1s"]
+= 1*2 | 3 1 | 3 4
+[begin=" 1s ; 3s " dur="1s"]
+= 1*2 | 3 1 | 3 4
+[begin="indefinite;1s" dur="2s"]
+= 1*2 | 1 4
+[begin="+1s" dur="2s"]
+= 1*2 | 1 4
+[begin="+ 1s" dur="2s"]
+= InvalidStateError 1 | InvalidStateError 1  (chromium, webkit)
+= 1*2 | 1 4  (firefox)
+[begin="- 1s" dur="2s"]
+= InvalidStateError 1 | InvalidStateError 1  (chromium, webkit)
+= -1 4 | InvalidStateError 1  (firefox)
+[begin="+-1s" dur="2s"]
+= InvalidStateError 1 | InvalidStateError 1
+[begin="1 s" dur="2s"]
+= InvalidStateError 1 | InvalidStateError 1
+[begin=".5s" dur="2s"]
+= 0.5 1 | 0.5 6
+[begin="0.5" dur="2s"]
+= 0.5 1 | 0.5 6
+[begin="00:01" dur="2s"]
+= 1*2 | 1 4
+[begin="-1s" end="0s"]
+= InvalidStateError 1 | InvalidStateError 1
+[begin="-2s;1s" dur="1s"]
+= 1*2 | 1 4
+[begin="-2s;1s" dur="1s" restart="never"]
+= 1*2 | 1 4  (chromium, webkit)
+= InvalidStateError 1 | InvalidStateError 1  (firefox)
+[begin="0s;0s" dur="1s"]
+= 0*2 | 0 4 | InvalidStateError 1  (chromium, firefox)
+= 0*2 | 0 4 | 0 1  (webkit)
+[begin="click" dur="2s"]
+= InvalidStateError 1 | InvalidStateError 1
+[begin="wallclock(2020-01-01T00:00Z)" dur="2s"]
+= InvalidStateError 1 | InvalidStateError 1
+[begin="b.begin" dur="2s"]
+= InvalidStateError 1 | InvalidStateError 1
+[a dur="2s", b begin="a.end" dur="2s"]
+= 0 2 0 1 | 0 2 4 1 | InvalidStateError 2 1 0 | InvalidStateError 2 1 4 | InvalidStateError*2 1*2  (chromium, firefox)
+= 0 2 0 1 | 0 2 4 1 | 0 2 1 0 | 0 2 1 4 | 0 2 1*2  (webkit)
+[a begin="1s" dur="2s", b begin="a.begin" dur="2s"]
+= 1*4 | 1*2 0*2 | 1*2 4*2
+[a begin="1s" dur="2s", b begin="a.begin+1s" dur="2s"]
+= 1 2 1*2 | 1 2 4 0 | InvalidStateError 2 1 4  (chromium, firefox)
+= 1 2 1*2 | 1 2 4 0 | 1 2 1 4  (webkit)
+[a begin="1s" dur="2s", b begin="a.end-1s" dur="2s"]
+= 1 2 1*2 | 1 2 4 0 | InvalidStateError 2 1 4  (chromium, firefox)
+= 1 2 1*2 | 1 2 4 0 | 1 2 1 4  (webkit)
+[a begin="1s" dur="2s", b begin="a.end + 1s" dur="2s"]
+= 1 4 1*2 | InvalidStateError 4 1 4  (chromium, firefox)
+= 1 4 1*2 | 1 4 1 4  (webkit)
+[a begin="1s" dur="2s", b begin="a.begin-1s" dur="4s"]
+= 1 0 1 0 | 1 0*2 2
+[a begin="1s;4s" dur="2s", b begin="a.end" dur="1s"]
+= 1 3 1*2 | 4 3 1 4 | InvalidStateError 6 1 4  (chromium, firefox)
+= 1 3 1*2 | 4 3 1 4 | 4 6 1 4  (webkit)
+[a begin="1s;2s" dur="4s", b begin="a.end" dur="1s"]
+= 1 5 1*2 | 1 2 1*2 | 2*2 1 4 | InvalidStateError 6 1 4  (chromium)
+= 1 5 1*2 | 1 5 1*2 | 2*2 1 4 | InvalidStateError 6 1 4  (firefox)
+= 1 5 1*2 | 1 2 1*2 | 2*2 1 4 | 2 6 1 4  (webkit)
+[a begin="1s;2s" dur="4s", b begin="a.begin" dur="9s"]
+= 1*4 | 1*3 0.4444 | 2*2 1 0.4444
+[a begin="1s;2s" dur="4s", b begin="a.end-3s" dur="9s"]
+= 1 2 1*2 | 1 2 1*2 | 1 -1 1*2 | 2 -1 1 3.1111 | 2*2 4 1.7778  (chromium)
+= 1 2 1*2 | 1 2 1*2 | 1 2 1*2 | 2 -1 1 3.1111 | 2 3 4 0.8889  (firefox)
+= 1 2 1*2 | 1 2 1*2 | 1 -1 1 2.2222 | 2*2 1 0.4444 | 2 3 4 0.8889  (webkit)
+[a dur="2s", b end="a.end" dur="5s"]
+= 0*2 4 1.6 | InvalidStateError*2 1*2  (chromium, firefox)
+= 0*2 4 1.6 | 0*2 1*2  (webkit)
+[a dur="2s", b end="a.end" dur="5s" fill="freeze"]
+= 0*2 4 1.6 | InvalidStateError*2 1 3.2  (chromium, firefox)
+= 0*2 4 1.6 | 0*2 1 3.2  (webkit)
+[a begin="b.end" dur="2s", b begin="1s" dur="1s"]
+= 2 1*3 | 2 InvalidStateError 4 1  (chromium, firefox)
+= 2 1*3 | 2 1 4 1  (webkit)
+[a begin="b.end" dur="2s", b begin="a.end" dur="1s"]
+= InvalidStateError*2 1*2 | InvalidStateError*2 1*2
+[a begin="0s;b.end" dur="2s", b begin="a.end" dur="1s"]
+= 0 2 0 1 | 3 2 1 4 | 3 5 4 1 | 6 5 1 4 | 6 8 4 1
+[a begin="indefinite" dur="2s", b begin="a.end" dur="1s"]
+= InvalidStateError*2 1*2 | InvalidStateError*2 1*2
+[a dur="2s" repeatCount="3", b begin="a.repeat(1)" dur="1s"]
+= 0 InvalidStateError 4 1 | 0 InvalidStateError 2 1 | 0 InvalidStateError 0 1
+[a dur="2s" repeatCount="3", b begin="a.repeat(2)+1s" dur="1s"]
+= 0 InvalidStateError 4 1 | 0 InvalidStateError 2 1 | 0 InvalidStateError 6 1
+[a dur="2s" repeatCount="3", b begin="a.repeat(0)" dur="1s"]
+= 0 InvalidStateError 2 1 | 0 InvalidStateError 2 1
+[a dur="2s" repeatCount="3", b begin="a.repeatEvent" dur="1s"]
+= 0 InvalidStateError 4 1 | 0 InvalidStateError 2 1 | 0 InvalidStateError 2 1
+[a begin="1s" dur="2s", b begin="a.beginEvent" dur="2s"]
+= 1 InvalidStateError 1*2 | 1 InvalidStateError 4 1
+[a begin="1s" dur="2s", b begin="a.endEvent" dur="2s"]
+= 1 InvalidStateError 1*2 | InvalidStateError*2 1*2  (chromium, firefox)
+= 1 InvalidStateError 1*2 | 1 InvalidStateError 1*2  (webkit)
+[a begin="1s" dur="2s", b begin="a .begin" dur="2s"]
+= 1 InvalidStateError 1*2 | 1 InvalidStateError 4 1
+[a begin="1s" dur="2s", b begin="a. begin" dur="2s"]
+= 1 InvalidStateError 1*2 | 1 InvalidStateError 4 1
+[a begin="1s" dur="2s", b begin=" a.begin " dur="2s"]
+= 1*4 | 1*2 4*2
+[a begin="1s" dur="2s", b begin="A.begin" dur="2s"]
+= 1 InvalidStateError 1*2 | 1 InvalidStateError 4 1
+[a begin="1s" dur="2s", b begin="c.begin" dur="2s"]
+= 1 InvalidStateError 1*2 | 1 InvalidStateError 4 1
+[a begin="1s" dur="2s", b begin="c.begin;a.end" dur="2s"]
+= 1 3 1*2 | InvalidStateError 3 1 4  (chromium, firefox)
+= 1 3 1*2 | 1 3 1 4  (webkit)
+[a begin="1s", b begin="a.end" dur="2s"]
+= 1 InvalidStateError 1*2 | 1 InvalidStateError 0 1
+[a begin="1s;5s" dur="2s" restart="never", b begin="a.end" dur="1s"]
+= 1 3 1*2 | 1 3 1 4 | 1 InvalidStateError 1*2  (chromium)
+= 1 3 1*2 | InvalidStateError 3 1 4 | InvalidStateError*2 1*2  (firefox)
+= 1 3 1*2 | 5 3 1 4 | 5 7 1 4  (webkit)
+[back: a begin="1s" dur="2s", b begin="a.end" dur="2s"]
+= InvalidStateError 3 1 4 | 1 3 1*2 | 1 3 4 1 | InvalidStateError*2 1*2 | 1 3 0 1  (chromium, firefox)
+= 1 3 1 4 | 1 3 1*2 | 1 3 4 1 | 1 3 1*2 | 1 3 0 1  (webkit)
+[back: a begin="1s;4s" dur="2s", b begin="a.end" dur="1s"]
+= InvalidStateError 6 1 4 | 1 3 1*2 | 4 3 1 4 | InvalidStateError 6 1 4  (chromium, firefox)
+= 4 6 1 4 | 1 3 1*2 | 4 3 1 4 | 4 6 1 4  (webkit)
+[back: a dur="2s" repeatCount="3" accumulate="sum", b begin="a.repeat(1)" dur="1s"]
+= 0 InvalidStateError 20 1 | 0 InvalidStateError 4 1 | 0 InvalidStateError 10 1 | 0 InvalidStateError 0 1
+[script: beginElement]
+= InvalidStateError*2 1*2 | 2*2 0*2 | 2*2 1 0.4444 | 2*2 5 2.2222 | InvalidStateError 2 1 4.4444  (chromium, firefox)
+= InvalidStateError*2 1*2 | 2*2 1*2 | 2*2 1 0.4444 | 2*2 5 2.2222 | 2*2 1 4.4444  (webkit)
+[script: beginElementAt 1]
+= InvalidStateError*2 1*2 | 3*2 1*2 | 3*2 1*2 | 3*3 1.3333 | InvalidStateError 3 1 4  (chromium, firefox)
+= InvalidStateError*2 1*2 | 3*2 1*2 | 3*2 1*2 | 3*3 1.3333 | 3*2 1 4  (webkit)
+[script: beginElementAt -1]
+= InvalidStateError none 1*2 | 1 none 1*2 | 1 none 1*2 | 1 none 1*2  (chromium)
+= InvalidStateError none 1*2 | 1 none 2 1 | 1 none 3 1 | 1 none 7 1  (firefox)
+= InvalidStateError none 1*2 | 1 none 1*2 | 1 none 3 1 | 1 none 7 1  (webkit)
+[script: beginElementAt -5]
+= InvalidStateError none 1*2 | InvalidStateError none 1*2 | InvalidStateError none 1*2  (chromium)
+= InvalidStateError none 1*2 | 0 none 4 1 | 0 none 5 1  (firefox)
+= InvalidStateError none 1*2 | -3 none 1*2 | -3 none 8 1  (webkit)
+[script: beginElement twice]
+= InvalidStateError none 1*2 | 2 none 0 1 | 2 none 2 1 | 3 none 0 1 | 3 none 2 1 | 3 none 7 1 | InvalidStateError none 1*2  (chromium, firefox)
+= InvalidStateError none 1*2 | 2 none 1*2 | 2 none 2 1 | 2 none 2 1 | 3 none 2 1 | 3 none 7 1 | 3 none 1*2  (webkit)
+[script: beginElement of one that runs]
+= 0 4*2 1 | 2*2 0*2 | 2*3 0.8889  (chromium, firefox)
+= 0 4*2 1 | 0 4*2 1 | 2 4 2 1  (webkit)
+[script: beginElement of one that runs, never]
+= 0 none 4 1 | 0 none 4 1 | 0 none 6 1  (chromium, firefox)
+= 0 none 4 1 | 0 none 4 1 | 2 none 2 1  (webkit)
+[script: beginElement of one that runs, whenNotActive]
+= 0 none 4 1 | 0 none 4 1 | 0 none 6 1 | InvalidStateError none 1*2  (chromium, firefox)
+= 0 none 4 1 | 0 none 4 1 | 2 none 2 1 | 2 none 6 1  (webkit)
+[script: beginElement of one that is over]
+= InvalidStateError none 1*2 | 2 none 0 1 | 2 none 4 1  (chromium, firefox)
+= 0 none 1*2 | 2 none 1*2 | 2 none 4 1  (webkit)
+[script: beginElement of one that is over, never]
+= 0 none 1*2 | 0 none 1*2 | 0 none 1*2  (chromium)
+= InvalidStateError none 1*2 | InvalidStateError none 1*2 | InvalidStateError none 1*2  (firefox)
+= 0 none 1*2 | 0 none 1*2 | 2 none 4 1  (webkit)
+[script: beginElementAt 1 of one that runs]
+= 0 none 4 1 | 0 none 4 1 | 0 none 5 1 | 3 none 1*2
+[script: endElement]
+= 0 4*2 1 | InvalidStateError 2 1 0 | InvalidStateError 2 1 0.8889  (chromium, firefox)
+= 0 4*2 1 | 0 2 4 1 | 0 2 1 0.8889  (webkit)
+[script: endElement, frozen]
+= 0 none 4 1 | InvalidStateError none 4 1 | InvalidStateError none 4 1  (chromium, firefox)
+= 0 none 4 1 | 0 none 4 1 | 0 none 4 1  (webkit)
+[script: endElementAt 1]
+= 0 4*2 1 | 0 3 4 1 | 0 3 5 1 | InvalidStateError 3 1 0.4444  (chromium, firefox)
+= 0 4*2 1 | 0 3 4 1 | 0 3 5 1 | 0 3 1 0.4444  (webkit)
+[script: endElementAt -1]
+= 0 4*2 1 | InvalidStateError 1 2 1 | InvalidStateError 1 2 1  (chromium)
+= 0 4*2 1 | InvalidStateError 1 2 0.8889 | InvalidStateError 1 2 1.7778  (firefox)
+= 0 4*2 1 | 0 1 4 1 | 0 1 2 1.7778  (webkit)
+[script: endElement of one that waits]
+= 3 none 1*2 | 3 none 1*2 | 3 none 3 1
+[script: endElementAt 2 of one that waits]
+= 3 none 1*2 | 3 none 1*2 | 3 none 3 1
+[script: endElement with an end]
+= 0 none 1.7778 1 | InvalidStateError none 1*2 | InvalidStateError none 1*2  (chromium, firefox)
+= 0 none 1.7778 1 | 0 none 1.7778 1 | 0 none 1*2  (webkit)
+[script: endElement with a min]
+= 0 none 4 1 | 0 none 4 1 | 0 none 5 1 | InvalidStateError none 1*2  (chromium, firefox)
+= 0 none 4 1 | 0 none 4 1 | 0 none 5 1 | 0 none 1*2  (webkit)
+[script: beginElement, then endElement]
+= InvalidStateError none 1*2 | 2 none 0 1 | 2 none 1*2  (chromium, firefox)
+= InvalidStateError none 1*2 | 2 none 1*2 | 2 none 1*2  (webkit)
+[script: click]
+= InvalidStateError none 1*2 | 2 none 0 1 | 2 none 4 1 | InvalidStateError none 1*2  (chromium, firefox)
+= InvalidStateError none 1*2 | 2 none 1*2 | 2 none 4 1 | 2 none 1*2  (webkit)
+[script: click + 1s]
+= InvalidStateError none 1*2 | 3 none 1*2 | 3 none 1*2 | 3 none 2 1
+[script: click - 1s]
+= InvalidStateError none 1*2 | 1 none 1*2 | 1 none 1*2  (chromium)
+= InvalidStateError none 1*2 | 1 none 0 1 | 1 none 6 1  (firefox)
+= InvalidStateError none 1*2 | 1 none 1*2 | 1 none 6 1  (webkit)
+[script: click - 3s]
+= InvalidStateError none 1*2 | InvalidStateError none 1*2 | InvalidStateError none 1*2  (chromium)
+= InvalidStateError none 1*2 | InvalidStateError none 8 1 | InvalidStateError none 8 1  (firefox)
+= InvalidStateError none 1*2 | -1 none 1*2 | -1 none 8 1  (webkit)
+[script: click twice]
+= InvalidStateError none 1*2 | 2 none 0 1 | 2 none 2 1 | 3 none 0 1 | 3 none 2 1  (chromium, firefox)
+= InvalidStateError none 1*2 | 2 none 1*2 | 2 none 2 1 | 2 none 2 1 | 3 none 2 1  (webkit)
+[script: click twice, whenNotActive]
+= InvalidStateError none 1*2 | 2 none 0 1 | 2 none 2 1 | 2 none 2 1 | 2 none 4 1  (chromium, firefox)
+= InvalidStateError none 1*2 | 2 none 1*2 | 2 none 2 1 | 2 none 2 1 | 3 none 2 1  (webkit)
+[script: click for the end]
+= 0 none 1.7778 1 | InvalidStateError none 1*2 | InvalidStateError none 1*2  (chromium, firefox)
+= 0 none 1.7778 1 | 0 none 1.7778 1 | 0 none 1*2  (webkit)
+[script: click for the end + 1s]
+= 0 none 1.7778 1 | 0 none 1.7778 1 | 0 none 2.2222 1 | InvalidStateError none 1*2  (chromium, firefox)
+= 0 none 1.7778 1 | 0 none 1.7778 1 | 0 none 2.2222 1 | 0 none 1*2  (webkit)
+[script: click for both]
+= InvalidStateError none 1*2 | 2 none 0 1 | 2 none 0.8889 1 | 3 none 0 1 | 3 none 0.8889 1  (chromium, firefox)
+= InvalidStateError none 1*2 | 2 none 1*2 | 2 none 1*2 | 3 none 1*2 | 2 none 1*2  (webkit)
+[script: click for both, whenNotActive]
+= InvalidStateError none 1*2 | 2 none 0 1 | 2 none 0.8889 1 | 3 none 0 1 | 3 none 0.8889 1 | 4 none 0 1 | 4 none 0.8889 1  (chromium, firefox)
+= InvalidStateError none 1*2 | 2 none 1*2 | 2 none 1*2 | 3 none 1*2 | 2 none 1*2 | 4 none 1*2 | 2 none 1*2  (webkit)
+[script: click before it begins]
+= 3 none 1*2 | 3 none 1*2 | 3 none 0.8889 1
+[script: r.click]
+= InvalidStateError none 1*2 | 2 none 0 1 | 2 none 4 1  (chromium, firefox)
+= InvalidStateError none 1*2 | 2 none 1*2 | 2 none 4 1  (webkit)
+[script: b.click]
+= InvalidStateError none 1*2 | InvalidStateError none 1*2 | InvalidStateError none 1*2
+[script: Click]
+= InvalidStateError none 1*2 | InvalidStateError none 1*2 | InvalidStateError none 1*2
+[script: a name of one's own]
+= InvalidStateError none 1*2 | InvalidStateError none 1*2 | InvalidStateError none 1*2
+[script: a name with a dot]
+= InvalidStateError none 1*2 | InvalidStateError none 1*2 | InvalidStateError none 1*2  (chromium, webkit)
+= InvalidStateError none 1*2 | 2 none 0 1 | 2 none 4 1  (firefox)
+[script: a click that bubbles]
+= InvalidStateError none 1*2 | 2 none 0 1 | 2 none 4 1  (chromium, firefox)
+= InvalidStateError none 1*2 | 2 none 1*2 | 2 none 4 1  (webkit)
+[script: beginEvent]
+= 3 InvalidStateError 1*2 | 3 4 2 0 | 3 4*2 0.8889  (chromium, firefox)
+= 3 InvalidStateError 1*2 | 3 4 2 1 | 3 4*2 0.8889  (webkit)
+[script: beginEvent + 1s]
+= 3 InvalidStateError 1*2 | 3 5 2 1 | 3 5 6 0.8889
+[script: endEvent]
+= 0 InvalidStateError 4 1 | InvalidStateError 5 1 0 | InvalidStateError 5 1 0.8889  (chromium, firefox)
+= 0 InvalidStateError 4 1 | 0 5 1*2 | 0 5 1 0.8889  (webkit)
+[script: both in one seek]
+= 3 InvalidStateError 1*2 | InvalidStateError*2 1*2 | InvalidStateError*2 1*2  (chromium, firefox)
+= 3 InvalidStateError 1*2 | 3 5 1*2 | 3 5 1 0.8889  (webkit)
+[script: repeatEvent]
+= 0 InvalidStateError 0 1 | 0 InvalidStateError 4 1 | 0 InvalidStateError 4 1 | 0 InvalidStateError 0 1  (chromium, firefox)
+= 0 2 0 1 | 0 2 4 0.4444 | 0 2.5 4 0.8889 | 0 3.5 0 0.4444  (webkit)
+[script: repeat(3)]
+= 0 InvalidStateError 0 1 | 0 InvalidStateError 4 1 | 0 InvalidStateError 4 1 | 0 InvalidStateError 0 1  (chromium, firefox)
+= 0 InvalidStateError 0 1 | 0 InvalidStateError 4 1 | 0 3.5 4 1 | 0 3.5 0 0.4444  (webkit)
+[script: beginEvent, back]
+= 1 2*2 0 | 1 2 1*2 | 1 2.5 3 0 | 1 2.5 4 0.4444  (chromium, firefox)
+= 1 2*2 1 | 1 2 1*2 | 1 2 3 0.4444 | 1 2.5 4 0.4444  (webkit)
+[script: beginEvent of beginElement]
+= InvalidStateError*2 1*2 | 2*2 0*2 | 2*3 0.8889  (chromium, firefox)
+= InvalidStateError*2 1*2 | 2 InvalidStateError 1*2 | 2 3 2 1  (webkit)
+[script: endEvent of endElement]
+= 0 InvalidStateError 4 1 | InvalidStateError 2 1 0 | InvalidStateError 2 1 0.8889  (chromium, firefox)
+= 0 InvalidStateError 4 1 | 0 InvalidStateError 4 1 | 0 3 1*2  (webkit)
+[script: back behind a click]
+= InvalidStateError none 1*2 | 2 none 0 1 | 2 none 2 1 | 2 none 1*2 | 2 none 2 1  (chromium, firefox)
+= InvalidStateError none 1*2 | 2 none 1*2 | 2 none 2 1 | 2 none 1*2 | 2 none 2 1  (webkit)
+[script: back behind a beginElement]
+= InvalidStateError none 1*2 | 2 none 0 1 | 2 none 2 1 | 2 none 1*2 | 2 none 2 1  (chromium, firefox)
+= InvalidStateError none 1*2 | 2 none 1*2 | 2 none 2 1 | InvalidStateError none 1*2 | InvalidStateError none 1*2  (webkit)
+[an id with an escaped dash]
+= InvalidStateError
+[an id with an escaped dot]
+= 1
+[an id with a dash]
+= InvalidStateError
+[an id with a dot]
+= InvalidStateError
+[an id with begin]
+= 1
+[an id with indefinite]
+= 1
+[an id with wallclock]
+= 1
+[an id with an escaped wallclock]
+= 1  (chromium, firefox)
+= InvalidStateError  (webkit)
+[an id with a letter that needs none]
+= 1  (chromium, firefox)
+= InvalidStateError  (webkit)
+[an id with two]
+= 1  (chromium)
+= InvalidStateError  (firefox, webkit)
+[an id with ä]
+= 1
+[an id with a number]
+= 1  (chromium, webkit)
+= InvalidStateError  (firefox)
+[an id with an escaped number]
+= 1  (chromium)
+= InvalidStateError  (firefox, webkit)
+[begin="2s" dur="4s" end="1s;b c"]
+= 2*2  (chromium, webkit)
+= InvalidStateError 1  (firefox)
+[begin="2s" dur="4s" end="b c;1s"]
+= 2*2  (chromium, webkit)
+= InvalidStateError 1  (firefox)
+[begin="2s" dur="4s" end=""]
+= 2*2
+[begin="2s" dur="4s" end="1s;"]
+= InvalidStateError 1
+[begin="2s" dur="4s" end="1s;click"]
+= 2*2
+[begin="2s" dur="4s" end="1s;b.end"]
+= InvalidStateError 1
+[begin="2s" dur="4s" end="1s;indefinite"]
+= 2*2
+[begin="2s" dur="4s" end="indefinite;3s"]
+= 2 1 | InvalidStateError 1  (chromium, firefox)
+= 2 1 | 2 1  (webkit)
+[begin="0;2" dur="4s" end="1;3"]
+= 0 1 | 2 1 | 2 1 | InvalidStateError 1  (chromium, firefox)
+= 0 1 | 2 1 | 2 1 | 2 1  (webkit)
+[begin="accessKey(a)" dur="2s"]
+= InvalidStateError 1
+[begin="accessKey(a);1s" dur="2s"]
+= 1 4
+[begin="repeat(1)" dur="2s"]
+= InvalidStateError 1
+[begin="b.repeat(x);1s" dur="2s"]
+= 1 4
+[begin="wallclock(2020-01-01);1s" dur="2s"]
+= 1 4
+[begin="1s,3s" dur="2s"]
+= InvalidStateError 1
+[begin="1s 3s" dur="2s"]
+= InvalidStateError 1
+[begin="1s⏎;3s" dur="1s"]
+= 1 4 | 3 4
+[begin="1h" dur="2s"]
+= 3600 1
+[begin="00:00:01.5" dur="2s"]
+= 1.5 2
+[begin="01:02" dur="2s"]
+= 62 1
+[begin="1min" dur="2s"]
+= 60 1
+[begin="500ms" dur="2s"]
+= 0.5 2
+[nested]
+= 0 false 1 true  (chromium, webkit)
+= 1 true 1 true  (firefox)
+[the clock]
+= false true 0 1000000000 TypeError*2 1.25*2 false
+[events of a seek into it]
+= nothing | begin
+[events of a seek out of it]
+= nothing | end
+[events of a seek over it]
+= nothing | nothing  (chromium, firefox)
+= nothing | end  (webkit)
+[events of a seek within it]
+= nothing | nothing  (chromium, firefox)
+= nothing | begin  (webkit)
+[events of a seek into the next interval]
+= nothing | end begin  (chromium)
+= nothing | nothing  (firefox)
+= nothing | begin  (webkit)
+[events of a seek over an end that is a begin]
+= nothing | end begin  (chromium)
+= nothing | nothing  (firefox)
+= nothing | begin  (webkit)
+[events of a seek over a repeat]
+= nothing | nothing  (chromium, firefox)
+= nothing | begin  (webkit)
+[events of a seek over three repeats]
+= nothing | nothing  (chromium, firefox)
+= nothing | begin repeat  (webkit)
+[events of a seek back within it]
+= nothing | nothing  (chromium, firefox)
+= nothing | begin  (webkit)
+[events of a seek back out of it]
+= nothing | end  (chromium, firefox)
+= nothing | nothing  (webkit)
+[events of a seek back into it]
+= nothing | begin
+[events of a seek back over it]
+= nothing | nothing
+[events of a seek back into another interval]
+= nothing | end begin  (chromium)
+= nothing | nothing  (firefox)
+= nothing | begin  (webkit)
+[events of a seek back over a repeat]
+= nothing | nothing  (chromium, firefox)
+= nothing | begin  (webkit)
+[events of a seek to where it is]
+= nothing | nothing  (chromium, firefox)
+= nothing | begin  (webkit)
+[an event of time]
+= beginEvent false*2 true  false true Event  (chromium)
+= beginEvent false*2 true 0 true*2 TimeEvent  (firefox)
+= none  (webkit)
+[begin="click", preventDefault]
+= InvalidStateError | 2
+[begin="g.click", stopPropagation below it]
+= InvalidStateError | InvalidStateError  (chromium, webkit)
+= InvalidStateError | 2  (firefox)
+[begin="click", stopPropagation at it]
+= InvalidStateError | 2
+[begin="click", stopPropagation above it]
+= InvalidStateError | InvalidStateError  (chromium, webkit)
+= InvalidStateError | 2  (firefox)
+[begin="click", stopImmediatePropagation by a later listener]
+= InvalidStateError | 2
+[begin="click", stopImmediatePropagation by a capturing listener]
+= InvalidStateError | InvalidStateError  (chromium, webkit)
+= InvalidStateError | 2  (firefox)
+[begin="g.click", a click that bubbles to it]
+= InvalidStateError | 2
+[begin="g.click", a click that doesn't]
+= InvalidStateError | InvalidStateError
+[begin="q.click", an id that is set first]
+= InvalidStateError | 2  (chromium, firefox)
+= InvalidStateError | InvalidStateError  (webkit)
+[begin="g.click", an id that is taken away first]
+= InvalidStateError | InvalidStateError  (chromium, firefox)
+= InvalidStateError | 2  (webkit)
+[begin="9s", begin set first]
+= 9 | 2
+[begin="click", an animation that isn't there]
+= InvalidStateError | InvalidStateError
+[begin="click", a target that is set first]
+= InvalidStateError | 2  (chromium, firefox)
+= InvalidStateError | InvalidStateError  (webkit)
+[begin="load", load]
+= InvalidStateError | InvalidStateError
+[an animation that is added]
+= 1*2 | 4 1 | 6 1  (chromium)
+= 1*2 | 0 1 | 6 1  (firefox)
+= 1*2 | 1*2 | 6 1  (webkit)
+[an animation that is added behind its begin]
+= 1*2 | 2 1 | 4 1  (chromium)
+= 1*2 | 0 1 | 4 1  (firefox)
+= 1*2 | 1*2 | 4 1  (webkit)
+[an animation that is added behind its end]
+= 1*2 | 8 1 | 8 1  (chromium, firefox)
+= 1*2 | 1*2 | 8 1  (webkit)
+[an animation that is added for a click]
+= 1*2 | 0 1 | 2 1  (chromium, firefox)
+= 1*2 | 1*2 | 1*2  (webkit)
+[an animation that is taken out]
+= 4 1 | 1*2 | 1*2
+[a frozen animation that is taken out]
+= 8 1 | 1*2 | 1*2
+[an animation that moves to another element]
+= 4 1 | 1*2 | 1*2
+[dur="8s" that is set]
+= 4 1 | 2 1 | 3 1 | 5 1  (chromium)
+= 4 1 | 4 1 | 3 1 | 5 1  (firefox, webkit)
+[dur="2s" that is set]
+= 4 1 | 1*2 | 1*2 | 1*2  (chromium, firefox)
+= 4 1 | 4 1 | 1*2 | 1*2  (webkit)
+[dur="1s" that is set]
+= 4 1 | 1*2 | 1*2 | 1*2  (chromium, firefox)
+= 4 1 | 4 1 | 1*2 | 1*2  (webkit)
+[dur="x" that is set]
+= 4 1 | 0 1 | 0 1 | 0 1  (chromium)
+= 4 1 | 4 1 | 0 1 | 0 1  (firefox, webkit)
+[begin="1s" that is set]
+= 4 1 | 2 1 | 4 1 | 1*2  (chromium)
+= 4 1 | 0 1 | 4 1 | 1*2  (firefox)
+= 4 1 | 4 1 | 4 1 | 1*2  (webkit)
+[begin="3s" that is set]
+= 4 1 | 4 1 | 0 1 | 4 1
+[begin="indefinite" that is set]
+= 4 1 | 4 1 | 6 1 | 1*2
+[begin="click" that is set]
+= 4 1 | 4 1 | 6 1 | 1*2
+[end="1s" that is set]
+= 4 1 | 1*2 | 1*2 | 1*2  (chromium, firefox)
+= 4 1 | 4 1 | 1*2 | 1*2  (webkit)
+[end="3s" that is set]
+= 4 1 | 4 1 | 1*2 | 1*2
+[repeatCount="2" that is set]
+= 4 1 | 4 1 | 6 1 | 2 1
+[to="4" that is set]
+= 4 1 | 4 1 | 3 1 | 1*2  (chromium, webkit)
+= 4 1 | 2 1 | 3 1 | 1*2  (firefox)
+[to="b" that is set]
+= 4 1 | 4 1 | 1*2 | 1*2  (chromium, webkit)
+= 4 1 | 1*2 | 1*2 | 1*2  (firefox)
+[values="0;4" that is set]
+= 4 1 | 4 1 | 3 1 | 1*2  (chromium, webkit)
+= 4 1 | 2 1 | 3 1 | 1*2  (firefox)
+[from="4" that is set]
+= 4 1 | 4 1 | 7 1 | 1*2  (chromium, webkit)
+= 4 1 | 6 1 | 7 1 | 1*2  (firefox)
+[fill="freeze" that is set]
+= 4 1 | 4 1 | 6 1 | 8 1
+[attributeName="y" that is set]
+= 4 1 | 1*2 | 1 6 | 1*2  (chromium, webkit)
+= 4 1 | 1 4 | 1 6 | 1*2  (firefox)
+[href="#q" that is set]
+= 4 1 | 1*2 | 1*2 | 1*2
+[calcMode="discrete" that is set]
+= 4 1 | 4 1 | 8 1 | 1*2  (chromium, webkit)
+= 4 1 | 8 1 | 8 1 | 1*2  (firefox)
+[additive="sum" that is set]
+= 4 1 | 4 1 | 7 1 | 1*2  (chromium)
+= 4 1 | 5 1 | 7 1 | 1*2  (firefox)
+= 4 1 | 4 1 | 6 1 | 1*2  (webkit)
+[min="5s" that is set]
+= 4 1 | 4 1 | 6 1 | 1*2
+[max="1s" that is set]
+= 4 1 | 1*2 | 1*2 | 1*2  (chromium, firefox)
+= 4 1 | 4 1 | 1*2 | 1*2  (webkit)
+[restart="never" that is set]
+= 4 1 | 4 1 | 6 1 | 1*2
+[begin that is taken away]
+= 2 1 | 2 1 | 4 1
+[dur that is set behind the end]
+= 1*2 | 1*2 | 1*2  (chromium, firefox)
+= 1*2 | 1*2 | 6 1  (webkit)
+[begin that is set behind the end]
+= 1*2 | 1*2 | 4 1
+[a base value that is set]
+= 3 1 | 3 1 | 8 1  (chromium, webkit)
+= 3 1 | 7 1 | 8 1  (firefox)
+[a click that begins and ends 1s later]
+= InvalidStateError none 1*2 | 2 none 0 1 | 2 none 0.4444 1 | InvalidStateError none 1*2 | 3.5 none 0 1 | 3.5 none 0.6222 1  (chromium)
+= InvalidStateError none 1*2 | 2 none 0 1 | 2 none 0.4444 1 | 2 none 1.3333 1 | 3.5 none 0 1 | 3.5 none 0.6222 1  (firefox)
+= InvalidStateError none 1*2 | 2 none 1*2 | 2 none 0.4444 1 | 2 none 1*2 | 3.5 none 1*2 | 3.5 none 0.6222 1  (webkit)
+[a click before the begin, for the end 3s later]
+= 3 none 1*2 | 3 none 1*2 | 3 none 0.8889 1 | InvalidStateError none 1*2  (chromium)
+= 3 none 1*2 | 3 none 1*2 | 3 none 0.8889 1 | 3 none 2.6667 1  (firefox)
+= 3 none 1*2 | 3 none 1*2 | 3 none 0.8889 1 | 3 none 1*2  (webkit)
+[a click that begins and ends 1s later, whenNotActive]
+= InvalidStateError none 1*2 | 2 none 0 1 | 2 none 0.4444 1 | 2 none 0.4444 1 | InvalidStateError none 1*2 | InvalidStateError none 1*2  (chromium)
+= InvalidStateError none 1*2 | 2 none 0 1 | 2 none 0.4444 1 | 2 none 0.4444 1 | 2 none 1.0667 1 | InvalidStateError none 1*2  (firefox)
+= InvalidStateError none 1*2 | 2 none 1*2 | 2 none 0.4444 1 | 2 none 0.4444 1 | 2.5 none 1*2 | 2.5 none 1*2  (webkit)
+[beginElement behind endElement]
+= 0 none 4 1 | InvalidStateError none 1*2 | InvalidStateError none 1*2 | 3 none 0 1 | 3 none 2 1 | InvalidStateError none 1*2  (chromium, firefox)
+= 0 none 4 1 | 0 none 4 1 | 0 none 1*2 | InvalidStateError none 1*2 | 0 none 1*2 | 0 none 1*2  (webkit)
+[beginElement behind endElement, with end="9s"]
+= 0 none 4 1 | InvalidStateError none 1*2 | InvalidStateError none 1*2 | 3 none 0 1 | 3 none 2 1 | InvalidStateError none 1*2  (chromium, firefox)
+= 0 none 4 1 | 0 none 4 1 | 0 none 1*2 | 3 none 1*2 | 3 none 2 1 | 3 none 1*2  (webkit)
+[a begin behind endElement]
+= 0 none 4 1 | 5 none 1*2 | 5 none 1*2 | 5 none 2 1  (chromium, firefox)
+= 0 none 4 1 | 0 none 4 1 | 0 none 1*2 | 0 none 1*2  (webkit)
+[a begin behind end="3s"]
+= 0 none 4 1 | InvalidStateError none 1*2 | InvalidStateError none 1*2  (chromium, firefox)
+= 0 none 4 1 | 0 none 1*2 | 0 none 1*2  (webkit)
+[begin that is set behind a click]
+= InvalidStateError none 1*2 | 5 none 1*2 | 5 none 1*2 | 5 none 1*2 | 5 none 4 1 | 9 none 4 1  (chromium, webkit)
+= InvalidStateError none 1*2 | 5 none 1*2 | 5 none 1*2 | 9 none 1*2 | 9 none 1*2 | 9 none 4 1  (firefox)
+[begin that is set to what it is]
+= InvalidStateError none 1*2 | 2 none 0 1 | 2 none 0.8889 1 | 2 none 0.8889 1 | 2 none 1.7778 1  (chromium, firefox)
+= InvalidStateError none 1*2 | 2 none 1*2 | 2 none 0.8889 1 | 2 none 0.8889 1 | 2 none 1.7778 1  (webkit)
+[end that is set behind endElementAt]
+= 0 none 1.7778 1 | 0 none 1.7778 1 | 0 none 2.6667 1 | 0 none 2.6667 1 | 0 none 3.5556 1 | InvalidStateError none 1*2  (chromium, firefox)
+= 0 none 1.7778 1 | 0 none 1.7778 1 | 0 none 2.6667 1 | 0 none 2.6667 1 | 0 none 3.5556 1 | 0 none 1*2  (webkit)
+[a syncbase that is taken out]
+= 0 4*2 1 | none 4 1*2 | none 4 1 0.8889  (chromium, webkit)
+= 0 4*2 1 | none InvalidStateError 1*2 | none InvalidStateError 1*2  (firefox)
+[a syncbase that is taken out behind its end]
+= InvalidStateError 1*2 0.8889 | none 1*2 0.8889 | none 1*2 3.5556  (chromium, firefox)
+= 0 1*2 0.8889 | none 1*2 0.8889 | none 1*2 3.5556  (webkit)
+[a syncbase that is added]
+= none InvalidStateError 1*2 | 0.5 1.5 1.3333 1 | 0.5 1.5 4 1  (chromium)
+= none InvalidStateError 1*2 | 0.5 1.5 0*2 | 0.5 1.5 4 3.1111  (firefox)
+= none InvalidStateError 1*2 | 0.5 InvalidStateError 1*2 | 0.5 InvalidStateError 4 1  (webkit)
+[a syncbase that loses its id]
+= 0.5 3.5 6 1 | none 3.5 6 1 | none 3.5 1 1.3333  (chromium, webkit)
+= 0.5 3.5 6 1 | none InvalidStateError 6 1 | none InvalidStateError 1*2  (firefox)
+[a syncbase that loses its id behind its begin]
+= 0.5 1.5 6 0.4444 | none 1.5 6 0.4444 | none 1.5 1 3.1111
+[an id that two animations have]
+= 0.5 | 0.5
+[wallclock]
+= InvalidStateError
+[a fragment that is taken out and put in again]
+= true 0 true 2 1*2  (chromium)
+= false InvalidStateError true 2 4 1  (firefox)
+= true 0 false 2 1*2  (webkit)
+[two animations: the later one of two that begin together]
+= 14
+[two animations: the one that began later]
+= 11 | 1
+[two animations: a sum over another]
+= 16
+[two animations: a sum under another]
+= 14
+[two animations: by over from and to]
+= 6
+[two animations: to over by]
+= 1 | 3 | 8.2 | 10
+[two animations: set over animate]
+= 0.5 | 9 | 2.5
+[two animations: one that depends on a later one]
+= 14  (chromium, webkit)
+= 2  (firefox)
+[two animations: another over a frozen one]
+= 4 | 14 | 4
+[two animations: a to animation over one that is over]
+= 2.875 | 5
+[two animations: a frozen to animation over one that goes on]
+= 3 | 5.5 | 6
+[an instance: in the element]
+= 4*2 | 6*2
+[an instance: beside it]
+= 4 0 | 6 0  (chromium, firefox)
+= 4*2 | 6*2  (webkit)
+[an instance: of its transform]
+= 0 4 | 0 6  (chromium, firefox)
+= 0*2 | 0*2  (webkit)
+[an instance: by a click on the element]
+= 0*2 | 0*2 | 2 0  (chromium, firefox)
+= 0*2 | 0*2 | 2*2  (webkit)
+[an instance: by a click on its id]
+= 0*2 | 0*2 | 2*2
+[an instance: by a click on another]
+= 0*2 | 0*2 | 2*2
+[an instance: by beginElement]
+= 0*2 | 0*2 | 2*2  (chromium, webkit)
+= 0*2 | 0*2 | 2 0  (firefox)
+[an instance: in a use that comes later]
+= 4*2 | 4*2 | 6*2
+[an instance: in a use that comes behind a click]
+= 0*2 | 0*2 | 0*2 | 2*2  (chromium, webkit)
+= 0*2 | 0*2 | 0*2 | 2 0  (firefox)
+[an instance: in an element that a used one has]
+= 4*2 | 6*2
+[begin="accessKey(a)", and an event of that name]
+= InvalidStateError  | 2 begin  (chromium)
+= InvalidStateError  | InvalidStateError   (firefox, webkit)
+[begin="accesskey(a)", and an event of that name]
+= InvalidStateError  | InvalidStateError 
+[begin="other(a)", and an event of that name]
+= InvalidStateError  | 2 begin  (chromium)
+= InvalidStateError  | InvalidStateError   (firefox)
+= InvalidStateError  | 2   (webkit)
+[begin="repeat(a)", and an event of that name]
+= InvalidStateError  | InvalidStateError 
+[begin="Repeat(1)", and an event of that name]
+= InvalidStateError  | 2 begin  (chromium)
+= InvalidStateError  | InvalidStateError   (firefox)
+= InvalidStateError  | 2   (webkit)
+[a g around it with another language]
+= 0 1*2  | 0 1*2   (chromium, webkit)
+= InvalidStateError 1*2  | InvalidStateError 1*2   (firefox)
+[its own language]
+= 0 1*2  | 0 1*2   (chromium, webkit)
+= InvalidStateError 1*2  | InvalidStateError 1*2   (firefox)
+[its own extensions]
+= 0 1*2  | 0 1*2   (chromium, webkit)
+= InvalidStateError 1*2  | InvalidStateError 1*2   (firefox)
+[a switch that takes another element]
+= 0*2 1  | 0 4 1   (chromium)
+= InvalidStateError 1*2  | InvalidStateError 1*2   (firefox)
+= 0*2 1 begin | 0 4 1 begin*2  (webkit)
+[repeatCount="1e309"]
+= 4 1 | 1*2
+[repeatCount="1e39"]
+= 4 1 | 4 1
+[repeatCount="1e38"]
+= 4 1 | 4 1
+[repeatCount="1 and 329 times 0"]
+= 4 1 | 1*2
+[beginElement twice, and back into the second]
+= InvalidStateError none 1*2 | 2 none 0 1 | 2 none 6 1 | 5 none 0 1 | 5 none 2 1 | 5 none 1*2  (chromium, firefox)
+= InvalidStateError none 1*2 | 2 none 1*2 | 2 none 6 1 | 2 none 6 1 | 5 none 2 1 | 5 none 1*2  (webkit)
+[beginElement twice, and back into the first]
+= InvalidStateError none 1*2 | 2 none 0 1 | 2 none 6 1 | 5 none 0 1 | 5 none 2 1 | 5 none 1*2  (chromium)
+= InvalidStateError none 1*2 | 2 none 0 1 | 2 none 6 1 | 5 none 0 1 | 5 none 2 1 | 2 none 2 1  (firefox)
+= InvalidStateError none 1*2 | 2 none 1*2 | 2 none 6 1 | 2 none 6 1 | 5 none 2 1 | InvalidStateError none 1*2  (webkit)
+[beginElement twice, and back in front of both]
+= InvalidStateError none 1*2 | 2 none 0 1 | 2 none 6 1 | 5 none 0 1 | 5 none 2 1 | 5 none 1*2 | 5 none 2 1  (chromium)
+= InvalidStateError none 1*2 | 2 none 0 1 | 2 none 6 1 | 5 none 0 1 | 5 none 2 1 | 2 none 1*2 | InvalidStateError none 1*2  (firefox)
+= InvalidStateError none 1*2 | 2 none 1*2 | 2 none 6 1 | 2 none 6 1 | 5 none 2 1 | InvalidStateError none 1*2 | InvalidStateError none 1*2  (webkit)
+[beginElementAt 2, and back in front of it]
+= InvalidStateError none 1*2 | 4 none 1*2 | 4 none 2 1 | 4 none 1*2 | 4 none 2 1  (chromium, firefox)
+= InvalidStateError none 1*2 | 4 none 1*2 | 4 none 2 1 | InvalidStateError none 1*2 | InvalidStateError none 1*2  (webkit)
+[endElement, and back in front of it]
+= 0 none 1.7778 1 | InvalidStateError none 1*2 | InvalidStateError none 1*2 | 0 none 0.8889 1 | InvalidStateError none 1*2  (chromium)
+= 0 none 1.7778 1 | InvalidStateError none 1*2 | InvalidStateError none 1*2 | 0 none 0.8889 1 | 0 none 2.6667 1  (firefox)
+= 0 none 1.7778 1 | 0 none 1.7778 1 | 0 none 1*2 | 0 none 0.8889 1 | 0 none 2.6667 1  (webkit)
+[endElementAt 2, and back in front of it]
+= 0 none 1.7778 1 | 0 none 1.7778 1 | InvalidStateError none 1*2 | 0 none 2.6667 1 | InvalidStateError none 1*2  (chromium)
+= 0 none 1.7778 1 | 0 none 1.7778 1 | InvalidStateError none 1*2 | 0 none 2.6667 1 | 0 none 4.4444 1  (firefox)
+= 0 none 1.7778 1 | 0 none 1.7778 1 | 0 none 1*2 | 0 none 2.6667 1 | 0 none 4.4444 1  (webkit)
+[a click for the end, and back in front of it]
+= 0 none 1.7778 1 | InvalidStateError none 1*2 | InvalidStateError none 1*2 | 0 none 0.8889 1 | InvalidStateError none 1*2  (chromium)
+= 0 none 1.7778 1 | InvalidStateError none 1*2 | InvalidStateError none 1*2 | 0 none 0.8889 1 | 0 none 2.6667 1  (firefox)
+= 0 none 1.7778 1 | 0 none 1.7778 1 | 0 none 1*2 | 0 none 0.8889 1 | 0 none 1*2  (webkit)
+[another language that is set]
+= 0 none 1.7778 1 | 0 none 1.7778 1 | 0 none 2.6667 1  (chromium)
+= 0 none 1.7778 1 | InvalidStateError none 1*2 | InvalidStateError none 1*2  (firefox)
+= 0 none 1.7778 1 | 0 none 1.7778 1 | 0 none 1*2  (webkit)
+[another language that is taken away]
+= 0 none 1*2 | 0 none 1*2 | 0 none 1*2  (chromium, webkit)
+= InvalidStateError none 1*2 | 0 none 0 1 | 0 none 2.6667 1  (firefox)
+[another language of the target that is set for a while]
+= 0 none 1.7778 1 | 0 none 1.7778 1 | 0 none 3.5556 1  (chromium, firefox)
+= 0 none 1.7778 1 | 0 none 0*2 | 0 none 0*2  (webkit)
+[a motion with rotate="45"]
+= 1 0*2 10 | 1 0*2 20  (chromium)
+= 0.71*2 0 10 | 0.71*2 0 20  (firefox, webkit)
+[a motion with rotate="-90"]
+= 1 0*2 10 | 1 0*2 20  (chromium)
+= 0 -1 0 10 | 0 -1 0 20  (firefox, webkit)
+[a motion with rotate="0"]
+= 1 0*2 10 | 1 0*2 20
+[a motion with rotate="bogus"]
+= 1 0*2 10 | 1 0*2 20
+[a motion with rotate="45deg"]
+= 1 0*2 10 | 1 0*2 20  (chromium, webkit)
+= 0.71*2 0 10 | 0.71*2 0 20  (firefox)
+[a motion with rotate="auto"]
+= 0 1 0 10 | 0 1 0 20
+[a motion with rotate="auto-reverse"]
+= 0 -1 0 10 | 0 -1 0 20
+[a motion with rotate=" 30 "]
+= 1 0*2 10 | 1 0*2 20  (chromium)
+= 0.87 0.5 0 10 | 0.87 0.5 0 20  (firefox, webkit)
+[a closed polyline that is accumulated, rotate="0"]
+= 1 0 10 50 | 1 0 20 60 | 1 0 30*2
+[a closed polyline that is accumulated, rotate="auto"]
+= 0 1 10 50 | 0 1 20 60 | -1 0 30*2  (chromium, webkit)
+= 1 0 10 50 | 1 0 20 60 | -1 0 30*2  (firefox)
+[a closed polyline that is accumulated, rotate="auto-reverse"]
+= 0 -1 10 50 | 0 -1 20 60 | 1 0 30*2  (chromium, webkit)
+= -1 0 10 50 | -1 0 20 60 | 1 0 30*2  (firefox)
+[a closed polyline that is accumulated, rotate="60"]
+= 1 0 10 50 | 1 0 20 60 | 1 0 30*2  (chromium)
+= 0.5 0.87 10 50 | 0.5 0.87 20 60 | 0.5 0.87 30*2  (firefox, webkit)
+[an open curve that is accumulated, rotate="0"]
+= 1 0 12.1713 19.7683 | 1 0 42.1713 29.7683 | 1 0 90 30  (chromium)
+= 1 0 12.1179 19.6705 | 1 0 42.1179 29.6705 | 1 0 90 30  (firefox)
+= 1 0 12.118 19.6704 | 1 0 42.118 29.6704 | 1 0 90 30  (webkit)
+[an open curve that is accumulated, rotate="auto"]
+= 0.48 0.88 12.1713 19.7683 | 0.48 0.88 42.1713 29.7683 | 0 -1 90 30  (chromium)
+= 0.48 0.88 12.1179 19.6705 | 0.48 0.88 42.1179 29.6705 | 0 -1 90 30  (firefox)
+= 0.47 0.88 12.118 19.6704 | 0.47 0.88 42.118 29.6704 | 0.01 -1 90 30  (webkit)
+[an open curve that is accumulated, rotate="auto-reverse"]
+= -0.48 -0.88 12.1713 19.7683 | -0.48 -0.88 42.1713 29.7683 | 0 1 90 30  (chromium)
+= -0.48 -0.88 12.1179 19.6705 | -0.48 -0.88 42.1179 29.6705 | 0 1 90 30  (firefox)
+= -0.47 -0.88 12.118 19.6704 | -0.47 -0.88 42.118 29.6704 | -0.01 1 90 30  (webkit)
+[an open curve that is accumulated, rotate="60"]
+= 1 0 12.1713 19.7683 | 1 0 42.1713 29.7683 | 1 0 90 30  (chromium)
+= 0.5 0.87 12.1179 19.6705 | 0.5 0.87 42.1179 29.6705 | 0.5 0.87 90 30  (firefox)
+= 0.5 0.87 12.118 19.6704 | 0.5 0.87 42.118 29.6704 | 0.5 0.87 90 30  (webkit)
+[a discrete motion along M0,0 C50,0 50,100 100,100 L200,100]
+= 1 0*3 | 1 0 100*2 | 1 0 200 100 | 1 0 200 100  (chromium)
+= 1 0*3 | 1 0 100.0001 100 | 1 0 200 100 | 1 0 200 100  (firefox)
+= 1 0 33.8289 21.0669 | 1 0 77.3113 91.4752 | 1 0 158.4119 100 | 1 0 200 100  (webkit)
+[a discrete motion along M0,0 L100,0 Z M50,50 L150,50]
+= 1 0*3 | 1 0 100 0 | 1 0*3 | 1 0 50*2 | 1 0 150 50 | 1 0 150 50  (chromium)
+= 1 0*3 | 1 0 100 0 | 1 0 50*2 | 1 0 50*2 | 1 0 150 50 | 1 0 150 50  (firefox)
+= 1 0 30 0 | 1 0 90 0 | 1 0 50 0 | 1 0 20 0 | 1 0 90 50 | 1 0 150 50  (webkit)
+[a discrete motion along M0,0 L100,0 Z L150,50]
+= 1 0*3 | 1 0 100 0 | 1 0*3 | 1 0 150 50  (chromium, firefox)
+= 1 0 44.7642 0 | 1 0 65.7073 0 | 1 0 22.5987 7.5329 | 1 0 107.5329 35.8443  (webkit)
+[a motion along M 10 10]
+= 1 0 10*2 | 1 0 10*2 | 1 0 10*2 | 1 0 10*2
+[a motion along M 10 10 that is accumulated]
+= 1 0 10*2 | 1 0 20*2 | 1 0 20*2
+[a motion along an mpath M 10 10]
+= 1 0 10*2 | 1 0 10*2 | 1 0 10*2
+[a motion along M 20 10]
+= 1 0 20 10 | 1 0 20 10 | 1 0 20 10 | 1 0 20 10
+[a motion along M 20 10 that is accumulated]
+= 1 0 20 10 | 1 0 40 20 | 1 0 40 20
+[a motion along an mpath M 20 10]
+= 1 0 20 10 | 1 0 20 10 | 1 0 20 10
+[a motion along M 10 10 L 10 10]
+= 1 0 10*2 | 1 0 10*2 | 1 0 10*2 | 1 0 10*2
+[a motion along M 10 10 L 10 10 that is accumulated]
+= 1 0 10*2 | 1 0 20*2 | 1 0 20*2
+[a motion along an mpath M 10 10 L 10 10]
+= 1 0 10*2 | 1 0 10*2 | 1 0 10*2
+[a motion along M 10 10 Z]
+= 1 0 10*2 | 1 0 10*2 | 1 0 10*2 | 1 0 10*2
+[a motion along M 10 10 Z that is accumulated]
+= 1 0 10*2 | 1 0 20*2 | 1 0 20*2
+[a motion along an mpath M 10 10 Z]
+= 1 0 10*2 | 1 0 10*2 | 1 0 10*2
+[a motion along a circle]
+= 1 0*3 | 1 0*3  (chromium, webkit)
+= -1 0 -10 10 | 1 0 -10*2  (firefox)
+[a motion along an ellipse]
+= 1 0*3 | 1 0*3  (chromium, webkit)
+= -1 0 -10 5 | 1 0 -10 -5  (firefox)
+[a motion along a rect]
+= 1 0*3 | 1 0*3  (chromium, webkit)
+= 1 0 7.5 0 | -1 0 2.5 5  (firefox)
+[a motion along a line]
+= 1 0*3 | 1 0*3  (chromium, webkit)
+= 1 0 2.5 0 | 1 0 7.5 0  (firefox)
+[a motion along a polygon]
+= 1 0*3 | 1 0*3  (chromium, webkit)
+= 1 0 8.5355 0 | -0.71*2 6.0355*2  (firefox)
+[fill from="red" to="rgb(0 0 255)" dur="4s", over fill="lime"]
+= rgb(255, 0, 0) | rgb(191, 0, 64) | rgb(128, 0, 128) | rgb(0, 255, 0)
+[fill from="red" to="blue" dur="4s", over fill="lime" color-interpolation="linearRGB"]
+= rgb(191, 0, 64)
+[fill by="#001000" dur="4s", over fill="#102030"]
+= rgb(16, 32, 48) | rgb(16, 40, 48) | rgb(16, 44, 48)
+[stroke from="currentColor" to="black" dur="4s", over color="#808080"]
+= rgb(128, 128, 128) | rgb(64, 64, 64)
+[fill values="red;none;blue" dur="3s"]
+= rgb(0, 0, 0) | rgb(0, 0, 0) | rgb(0, 0, 0)  (chromium, webkit)
+= rgb(255, 0, 0) | none | rgb(0, 0, 255)  (firefox)
+[opacity from="0" to="1" dur="4s", over opacity=".5"]
+= 0 | 0.25 | 0.5
+[stroke-width from="1" to="5" dur="4s"]
+= 1px | 2px | 3px
+[visibility values="hidden;visible" dur="4s"]
+= hidden | visible | visible
+[fill from="red" to="transparent" dur="4s"]
+= rgb(255, 0, 0) | rgba(128, 0,*2 0.5)  (chromium, webkit)
+= rgb(255, 0, 0) | rgba(255, 0,*2 0.5)  (firefox)
+[fill by="#ffffff" dur="4s" fill="freeze", over fill="#808080"]
+= rgb(192, 192, 192) | rgb(255, 255, 255) | rgb(255, 255, 255)
+[opacity from="0" to="1" dur="4s" additive="sum" fill="freeze", over opacity=".5"]
+= 0.75 | 1
+[stop-color from="red" to="blue" dur="4s"]
+= rgb(191, 0, 64)
+[flood-color from="red" to="blue" dur="4s"]
+= rgb(191, 0, 64)
+[color from="red" to="blue" dur="4s"]
+= rgb(191, 0, 64)
+[fill-opacity from="0" to="1" dur="4s"]
+= 0.25
+[stop-opacity from="0" to="1" dur="4s"]
+= 0.25
+[letter-spacing from="1px" to="5px" dur="4s"]
+= 2px
+[font-size from="10px" to="18px" dur="4s"]
+= 12px
+[fill from="red" to="xyz" dur="4s", over fill="lime"]
+= rgb(0, 255, 0)
+[fill from="red" to="blue" dur="4s" calcMode="discrete"]
+= rgb(255, 0, 0) | rgb(0, 0, 255)
+[fill values="black;red;white" dur="4s" calcMode="paced"]
+= rgb(154, 0, 0) | rgb(255, 37, 37) | rgb(255, 146, 146)
+[fill from="inherit" to="red" dur="4s", over fill="lime"]
+= rgb(0, 0, 0) | rgb(128, 0, 0)

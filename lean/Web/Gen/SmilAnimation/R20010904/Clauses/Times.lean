@@ -296,34 +296,41 @@ def «ParseATimingSpecifier» : Alg :=
               (.record n%"timing condition" [n%"kind", n%"offset"]
                 [.lit (.enum n%"indefinite"), .lit (.math 0 1)])] [],
         .if_ 0x02
-          (.is (.call n%"StartsWith" [.var n%"text", .lit (.string u%"wallclock")])
+          (.is (.call n%"StartsWith" [.var n%"text", .lit (.string u%"wallclock(")])
             (.lit (.bool true))) [.return_ 0x0200 (.call n%"ParseAWallclockValue" [.var n%"text"])]
           [],
-        .if_ 0x03
+        .note 0x03,
+        .if_ 0x04
+          (.is
+            (.call n%"StartsWith"
+              [.call n%"AsciiLowercase" [.var n%"text"], .lit (.string u%"accesskey(")])
+            (.lit (.bool true))) [.return_ 0x0400 (.call n%"ParseAnAccessKeyValue" [.var n%"text"])]
+          [],
+        .if_ 0x05
           (.or
             [
               .is (.call n%"HasASign" [.var n%"text"]) (.lit (.bool true)),
               .is (.call n%"DoesANumberBegin" [.var n%"text"]) (.lit (.bool true))])
           [
-            .let_ 0x0301 n%"offset" (.call n%"ParseAnOffsetValue" [.var n%"text"]),
-            .if_ 0x0302 (.is (.var n%"offset") (.lit (.enum n%"failure")))
-              [.return_ 0x030200 (.lit (.enum n%"failure"))] [],
-            .return_ 0x0303
+            .let_ 0x0501 n%"offset" (.call n%"ParseAnOffsetValue" [.var n%"text"]),
+            .if_ 0x0502 (.is (.var n%"offset") (.lit (.enum n%"failure")))
+              [.return_ 0x050200 (.lit (.enum n%"failure"))] [],
+            .return_ 0x0503
               (.record n%"timing condition" [n%"kind", n%"offset"]
                 [.lit (.enum n%"offset"), .var n%"offset"])] [],
-        .let_ 0x04 n%"at" (.call n%"ThePositionOfTheSignIn" [.var n%"text"]),
-        .let_ 0x05 n%"token"
+        .let_ 0x06 n%"at" (.call n%"ThePositionOfTheSignIn" [.var n%"text"]),
+        .let_ 0x07 n%"token"
           (.call n%"WithoutWhiteSpaceAround"
             [.call n%"CodeUnitSubstringByPositions" [.var n%"text", .lit (.math 0 1), .var n%"at"]]),
-        .let_ 0x06 n%"offset" (.lit (.math 0 1)),
-        .if_ 0x07 (.compare .lt (.var n%"at") (.prim .stringLength [.var n%"text"]))
+        .let_ 0x08 n%"offset" (.lit (.math 0 1)),
+        .if_ 0x09 (.compare .lt (.var n%"at") (.prim .stringLength [.var n%"text"]))
           [
-            .set 0x0700 (.var n%"offset")
+            .set 0x0900 (.var n%"offset")
               (.call n%"ParseAnOffsetValue"
                 [.call n%"CodeUnitSubstringToTheEnd" [.var n%"text", .var n%"at"]])] [],
-        .if_ 0x08 (.is (.var n%"offset") (.lit (.enum n%"failure")))
-          [.return_ 0x0800 (.lit (.enum n%"failure"))] [],
-        .return_ 0x09 (.call n%"ParseATokenOfATime" [.var n%"token", .var n%"offset"])] }
+        .if_ 0x0A (.is (.var n%"offset") (.lit (.enum n%"failure")))
+          [.return_ 0x0A00 (.lit (.enum n%"failure"))] [],
+        .return_ 0x0B (.call n%"ParseATokenOfATime" [.var n%"token", .var n%"offset"])] }
 
 def «DoesANumberBegin» : Alg :=
   { id := n%"DoesANumberBegin",
@@ -363,11 +370,6 @@ def «ThePositionOfTheSignIn» : Alg :=
               (.and
                 [
                   .isOneOf (.var n%"one") [.lit (.string u%"+"), .lit (.string u%"-")],
-                  .not
-                    (.is
-                      (.call n%"CodeUnitSubstringByPositions"
-                        [.var n%"text", .prim .sub [.var n%"at", .lit (.math 1 1)], .var n%"at"])
-                      (.lit (.string u%"\\\\"))),
                   .compare .eq (.var n%"found") (.prim .stringLength [.var n%"text"])])
               [.set 0x020200 (.var n%"found") (.var n%"at")] []],
         .return_ 0x03 (.var n%"found")] }
@@ -414,14 +416,7 @@ def «ParseATokenOfATime» : Alg :=
           [
             .return_ 0x0700
               (.call n%"ParseARepeatValue" [.var n%"symbol", .var n%"id", .var n%"offset"])] [],
-        .if_ 0x08
-          (.and
-            [
-              .is (.call n%"StartsWith" [.var n%"symbol", .lit (.string u%"accessKey(")])
-                (.lit (.bool true)),
-              .is (.var n%"id") (.lit (.enum n%"the target element"))])
-          [.return_ 0x0800 (.call n%"ParseAnAccessKeyValue" [.var n%"symbol", .var n%"offset"])] [],
-        .return_ 0x09
+        .return_ 0x08
           (.record n%"timing condition" [n%"kind", n%"offset", n%"id", n%"symbol"]
             [
               .lit (.enum n%"event"),
@@ -451,12 +446,9 @@ def «ThePositionOfTheDotIn» : Alg :=
                       .compare .eq (.var n%"at") (.lit (.math 0 1)),
                       .not
                         (.is
-                          (.call n%"CodeUnitSubstringByPositions"
-                            [
-                              .var n%"token",
-                              .prim .sub [.var n%"at", .lit (.math 1 1)],
-                              .var n%"at"]) (.lit (.string u%"\\\\")))]])
-              [.return_ 0x010100 (.var n%"at")] []],
+                          (.call n%"CodePointWithIndex"
+                            [.var n%"token", .prim .sub [.var n%"at", .lit (.math 1 1)]])
+                          (.lit (.codePoint 0x005C)))]]) [.return_ 0x010100 (.var n%"at")] []],
         .return_ 0x02 (.lit (.enum n%"none"))] }
 
 def «WithoutTheEscapesIn» : Alg :=
@@ -466,9 +458,20 @@ def «WithoutTheEscapesIn» : Alg :=
     quantities := true,
     body := .steps
       [
-        .return_ 0x01
-          (.call n%"Concatenate"
-            [.call n%"StrictlySplit" [.var n%"text", .lit (.codePoint 0x005C)], .lit (.string u%"")])] }
+        .let_ 0x01 n%"kept" (.list []),
+        .let_ 0x02 n%"isEscaped" (.lit (.bool false)),
+        .forEach 0x03 n%"c" (.call n%"StringToCodePoints" [.var n%"text"])
+          [
+            .if_ 0x0301
+              (.and
+                [
+                  .is (.var n%"c") (.lit (.codePoint 0x005C)),
+                  .is (.var n%"isEscaped") (.lit (.bool false))])
+              [.set 0x030100 (.var n%"isEscaped") (.lit (.bool true))]
+              [
+                .act 0x030201 .append [.var n%"c", .var n%"kept"],
+                .set 0x030202 (.var n%"isEscaped") (.lit (.bool false))]],
+        .return_ 0x04 (.call n%"CodePointsToString" [.var n%"kept"])] }
 
 def «IsWhiteSpaceIn» : Alg :=
   { id := n%"IsWhiteSpaceIn",
@@ -511,22 +514,38 @@ def «ParseARepeatValue» : Alg :=
 def «ParseAnAccessKeyValue» : Alg :=
   { id := n%"ParseAnAccessKeyValue",
     clause := n%"heading-76",
-    params := [{ name := n%"symbol" }, { name := n%"offset" }],
+    params := [{ name := n%"text" }],
     quantities := true,
     body := .steps
       [
         .if_ 0x01
           (.or
             [
-              .is (.call n%"EndsWith" [.var n%"symbol", .lit (.string u%")")]) (.lit (.bool false)),
-              .not (.is (.call n%"CodePointLength" [.var n%"symbol"]) (.lit (.math 12 1)))])
-          [.return_ 0x0100 (.lit (.enum n%"failure"))] [],
-        .return_ 0x02
+              .compare .lt (.call n%"CodePointLength" [.var n%"text"]) (.lit (.math 12 1)),
+              .not
+                (.is
+                  (.call n%"CodePointSubstring" [.var n%"text", .lit (.math 11 1), .lit (.math 1 1)])
+                  (.lit (.string u%")")))]) [.return_ 0x0100 (.lit (.enum n%"failure"))] [],
+        .let_ 0x02 n%"behind"
+          (.call n%"WithoutWhiteSpaceAround"
+            [.call n%"CodePointSubstringToTheEnd" [.var n%"text", .lit (.math 12 1)]]),
+        .let_ 0x03 n%"offset" (.lit (.math 0 1)),
+        .if_ 0x04
+          (.and
+            [
+              .not (.is (.var n%"behind") (.lit (.string u%""))),
+              .is (.call n%"HasASign" [.var n%"behind"]) (.lit (.bool false))])
+          [.return_ 0x0400 (.lit (.enum n%"failure"))] [],
+        .if_ 0x05 (.not (.is (.var n%"behind") (.lit (.string u%""))))
+          [.set 0x0500 (.var n%"offset") (.call n%"ParseAnOffsetValue" [.var n%"behind"])] [],
+        .if_ 0x06 (.is (.var n%"offset") (.lit (.enum n%"failure")))
+          [.return_ 0x0600 (.lit (.enum n%"failure"))] [],
+        .return_ 0x07
           (.record n%"timing condition" [n%"kind", n%"offset", n%"character"]
             [
               .lit (.enum n%"access key"),
               .var n%"offset",
-              .call n%"CodePointSubstring" [.var n%"symbol", .lit (.math 10 1), .lit (.math 1 1)]])] }
+              .call n%"CodePointSubstring" [.var n%"text", .lit (.math 10 1), .lit (.math 1 1)]])] }
 
 def «ParseAWallclockValue» : Alg :=
   { id := n%"ParseAWallclockValue",

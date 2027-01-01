@@ -218,7 +218,7 @@ heading-18/requirement-1 out it says what others may consider
   #a906ff96c0327c23
 heading-18/prose-3 steps 3.2.1/prose-6
   #8ce424e41f41190e
-heading-18/prose-4 out it asks something of authors, and nothing of who reads what they make
+heading-18/prose-4 steps heading-82/requirement-1
   #5e3afd98c9eeb987
 heading-18/prose-5 out it asks something of authors, and nothing of who reads what they make
   #74116cd80b5061d2
@@ -690,7 +690,7 @@ heading-40/prose-1 reader
   #4bde0fc9e8699919
 3.3.5/prose-13 reader
   #ee8dfd34da3cdda9
-heading-44/requirement-1 reader
+heading-44/requirement-1 steps 3.3.5/prose-9
   #eab6a241ca05da65
 3.3.6/prose-1 reader
   #b0fb44d19b2dd044
@@ -832,7 +832,7 @@ heading-51/requirement-1 reader
   #e568c28df0b409d5
 3.5/prose-3 text svg-animations#Inheritance
   #5fbd940a1126deac
-3.5/requirement-5 out it says what others may consider
+3.5/requirement-5 text css-cascade-5#cascade-sort
   #3cef77e2b770ebfd
 3.5/prose-6 steps 3.5/prose-5
   #4f89b1b9fa1e7f3b
@@ -846,7 +846,7 @@ heading-51/requirement-1 reader
   #065ccf8ebeac012d
 3.5/requirement-9 text svg-animations#Inheritance
   #6b97ed270088dce8
-3.5/requirement-10 reader
+3.5/requirement-10 text svg-animations#DOMAnimationExample
   #0cc773a48bb6a4df
 3.5/requirement-11 text svg-animations#Inheritance
   #d5830a04f8d8baf3
@@ -1114,7 +1114,7 @@ heading-77/requirement-4 steps heading-77/prose-10
   #763e325e5586015e
 3.6.8/requirement-1 steps heading-79/prose-3
   #ece3a428d4a3484c
-3.6.8/requirement-2 reader
+3.6.8/requirement-2 steps heading-80/prose-2; steps heading-82/requirement-3
   #f24e94e5b82fe158
 3.6.8/prose-2 steps heading-81/prose-2
   #897336c8ef44b568
@@ -1122,7 +1122,7 @@ heading-77/requirement-4 steps heading-77/prose-10
   #fbcd01999e6cd5f8
 3.6.8/requirement-4 steps heading-83/prose-2
   #791736df24cc09dc
-3.6.8/prose-3 reader
+3.6.8/prose-3 steps heading-79/prose-3; steps heading-82/requirement-3
   #32fe633ca73edc7d
 3.6.8/requirement-5 steps heading-80/prose-2
   #50dfa2e4c2070b52
@@ -1130,7 +1130,7 @@ heading-77/requirement-4 steps heading-77/prose-10
   #eb15e0db96a15241
 3.6.8/prose-4 reader
   #4b3225adfe501b15
-heading-79/requirement-1 out it says what others may consider
+heading-79/requirement-1 steps heading-79/prose-1; steps heading-82/requirement-3
   #9612ad84487b1e43
 heading-79/requirement-2 steps heading-81/prose-2
   #50312e498b6e7020
@@ -1338,7 +1338,7 @@ heading-90/prose-4 reader
   #9c1284784def78b8
 4.4/prose-2 text svg-animations#ValueAttributes
   #06c49d3a785d76fe
-4.4/requirement-4 out it says what others may consider
+4.4/requirement-4 text svg2#RangeClamping
   #462fe4f4599397b2
 4.4/requirement-5 text svg-animations#complexDistances
   #fb8f8a0d45893492

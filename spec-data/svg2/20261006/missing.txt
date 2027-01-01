@@ -35,6 +35,7 @@ TheDefaultSizingAlgorithm: TheConcreteObjectOf, TheConcreteObjectSizeOf, TheSize
 TheMediaDataOf: TheDecodedImageOf
 UpdateAStyleBlock: UpdateAnSVGStyleElement
 get NavigatorLanguage.languages: TheLanguagePreferencesOfTheUser
+get Window.navigator: TheLanguagePreferencesOfTheUser
 
 # The aliases that the text begins with “Set” and not with “Let”: whoever reads the steps sees here that no name is one with a mistake.
 [begun with set]

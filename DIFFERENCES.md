@@ -2450,7 +2450,34 @@ The reference is RFC 6386, and in it the program of §20, which defines the form
 - **Why**: the three engines agree against the text.
 - **All three browsers**: Chromium 159.0.8154.112, Firefox 162.0.2 and WebKit 27.2, asked with the page of `tests/profiles/svg/animations` on Dec 31 2026.
 - **Approval**: vjeux's rule above, Dec 28 2026; the decisions inbox applied it to the web the same day.
-- **Tests**: none runs an animation yet. It is in steps that wait for their run (spec 023 FR11).
+- **Tests**: `tests/profiles/svg/animations`; `suite operations/animation`, fill from="red" to="blue" with `color-interpolation="linearRGB"`.
+
+### What SMIL Animation says of events, methods and frozen values, and no browser does (SMIL Animation 3.3.6, 3.6.4, 3.6.7, 6.2)
+
+- **The reference**: a to-animation that is frozen keeps its value while the layers below it go on; a click that `begin` and `end` name ends an animation that plays and can't restart, and begins nothing; an `endElement()` before the begin leaves no interval; an access key begins an animation.
+- **Here** ([a-to-animation-that-is-frozen](docs/spec-issues/a-to-animation-that-is-frozen.md), [an-event-that-begins-and-ends](docs/spec-issues/an-event-that-begins-and-ends.md), [an-end-before-the-begin](docs/spec-issues/an-end-before-the-begin.md), [access-keys-of-animations](docs/spec-issues/access-keys-of-animations.md)): a frozen to-animation goes on with what is below it; the click begins the next interval, too; an end that a method gives counts only while the element is active; no key begins anything. It is in the steps of `spec-data/smil-animation/20010904/`, and holds in every profile.
+- **Why**: the three engines agree against the text. Web-platform-tests asserts the third (`svg/animations/scripted/end-element-on-inactive-element.svg`) and the fourth (`svg/animations/begin-end-accesskey-keypress.tentative.html`).
+- **All three browsers**: Chromium 159.0.8154.112, Firefox 162.0.2 and WebKit 27.2 (Playwright's build 2413), asked with `tests/operations/animation.js` on Jan 1 2027; the access keys by web-platform-tests.
+- **Approval**: vjeux's rule above, Dec 28 2026; the decisions inbox applied it to the web the same day.
+- **Tests**: `suite operations/animation`.
+
+### Two places where web-platform-tests says something else than SMIL Animation (SMIL Animation 3.6.5; SVG Animations 2, `animateMotion`)
+
+- **The reference**: a begin that a method gave stays when the document is seeked to a time in front of it; a moveto inside the path of a discrete motion is no value of it.
+- **Here** ([times-that-a-seek-clears](docs/spec-issues/times-that-a-seek-clears.md), [moveto-in-a-discrete-motion](docs/spec-issues/moveto-in-a-discrete-motion.md)): the times of methods go, as SMIL 3.0 says, and a moveto counts when `calcMode` is `discrete`. It holds in every profile; what each browser does stands in [docs/disagreements.md](docs/disagreements.md).
+- **Why**: web-platform-tests asserts both: `svg/animations/seek-to-zero-clears-stale-instance-times.html`, `backwards-seek-resets-dynamic-begin-times.html` and `animateMotion-calcMode-discrete-path-curves.html`.
+- **Browsers**: WebKit 27.2 (Playwright's build 2413) does the first and Chromium 159.0.8154.112 the second, and Firefox 162.0.2 neither (Jan 1 2027).
+- **Approval**: vjeux's rule above, Dec 28 2026, as the decisions inbox applied it to the web the same day: the standards profile does what web-platform-tests asserts.
+- **Tests**: `suite operations/animation`.
+
+### An interval without a duration is taken once (SMIL Animation 3.6.8)
+
+- **The reference**: the loop that looks for the first interval goes on from the end of one that is over before the document begins. An interval whose begin is its end is found again, and the loop never ends. The text excludes this for an `end` that is equal to the begin, and not for `repeatDur="0"`.
+- **Here** ([an-interval-without-a-duration](docs/spec-issues/an-interval-without-a-duration.md)): the begin of such an interval isn't taken a second time, neither for the first interval nor for the next one. It holds in every profile.
+- **Why**: read as written, a document with `begin="-1s" dur="2s" repeatDur="0"` never comes to its end.
+- **Browsers**: Firefox 162.0.2 goes on to the next begin. Chromium 159.0.8154.112 and WebKit 27.2 take `repeatDur="0"` as if it weren't there (Jan 1 2027).
+- **Approval**: vjeux's rule above, Dec 28 2026; the decisions inbox applied it to the web the same day.
+- **Tests**: `suite operations/animation`.
 
 ### `background` leaves `background-blend-mode` as it is (Compositing and Blending 1 §3.4.3)
 

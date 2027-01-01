@@ -102,7 +102,9 @@ prose heading-69/1: Several of the timing specification values have a similar sy
 
   operation ParseATimingSpecifier(text)
     if text is "indefinite" then return timing condition { [[kind]]: ~indefinite~, [[offset]]: 0 }
-    if StartsWith(text, "wallclock") is true then return ParseAWallclockValue(text)
+    if StartsWith(text, "wallclock(") is true then return ParseAWallclockValue(text)
+    note "In capitals or not, as web-platform-tests asserts: docs/spec-issues/access-keys-of-animations.md."
+    if StartsWith(AsciiLowercase(text), "accesskey(") is true then return ParseAnAccessKeyValue(text)
     if HasASign(text) is true or DoesANumberBegin(text) is true then
       let offset = ParseAnOffsetValue(text)
       if offset is ~failure~ then return ~failure~
@@ -121,13 +123,13 @@ helper heading-69: “If the value begins with a number”
     if IsAnASCIIDigit(CodePointWithIndex(text, 0)) is true or StartsWith(text, ".") is true then return true
     return false
 
-helper heading-69: where the first sign is that no backslash is in front of
+helper heading-69: “up to but not including any sign indicator”: where the first sign is
 
   operation ThePositionOfTheSignIn(text)
     let found = #stringLength(text)
     for each at in TheExclusiveRange(1, #stringLength(text))
       let one = CodeUnitSubstringByPositions(text, at, at + 1)
-      if one is one of ("+", "-") and CodeUnitSubstringByPositions(text, at - 1, at) is not "\\" and found = #stringLength(text) then set found = at
+      if one is one of ("+", "-") and found = #stringLength(text) then set found = at
     return found
 
 prose heading-69/1: Several of the timing specification values have a similar syntax. In addition, XML ID attributes are allowed to contain the dot '`.`' separator character. The backslash character '\' can be used to escape the dot separator within identifier and event-name references. To parse an individual item in a value-list, the following approach defines the correct interpretation.
@@ -142,20 +144,26 @@ prose heading-69/1: Several of the timing specification values have a similar sy
     if symbol is "" or id is "" or IsWhiteSpaceIn(token) is true then return ~failure~
     if id is not ~the target element~ and symbol is one of ("begin", "end") then return timing condition { [[kind]]: ~syncbase~, [[offset]]: offset, [[id]]: id, [[symbol]]: symbol }
     if StartsWith(symbol, "repeat(") is true then return ParseARepeatValue(symbol, id, offset)
-    if StartsWith(symbol, "accessKey(") is true and id is ~the target element~ then return ParseAnAccessKeyValue(symbol, offset)
     return timing condition { [[kind]]: ~event~, [[offset]]: offset, [[id]]: id, [[symbol]]: WithoutTheEscapesIn(symbol) }
 
 helper heading-69: the first “.” separator that no backslash is in front of
 
   operation ThePositionOfTheDotIn(token)
     for each at in TheExclusiveRange(0, #stringLength(token))
-      if CodeUnitSubstringByPositions(token, at, at + 1) is "." and (at = 0 or CodeUnitSubstringByPositions(token, at - 1, at) is not "\\") then return at
+      if CodeUnitSubstringByPositions(token, at, at + 1) is "." and (at = 0 or CodePointWithIndex(token, at - 1) is not <U+005C REVERSE SOLIDUS>) then return at
     return ~none~
 
-helper heading-69: strip any leading backslash escape character
+helper heading-69: “strip any leading backslash escape character”, and the one in front of a dot: what is behind a backslash stays, also another one
 
   operation WithoutTheEscapesIn(text)
-    return Concatenate(StrictlySplit(text, <U+005C REVERSE SOLIDUS>), "")
+    let kept = « »
+    let isEscaped = false
+    for each c in StringToCodePoints(text)
+      if c is <U+005C REVERSE SOLIDUS> and isEscaped is false then set isEscaped = true
+      else
+        #append(c, kept)
+        set isEscaped = false
+    return CodePointsToString(kept)
 
 prose heading-73: No embedded white space is allowed between a syncbase element and a time-symbol.
 
@@ -173,9 +181,14 @@ prose heading-75: A repeat value has the following syntax:
 
 prose heading-76: An access key value has the following syntax:
 
-  operation ParseAnAccessKeyValue(symbol, offset)
-    if EndsWith(symbol, ")") is false or CodePointLength(symbol) is not 12 then return ~failure~
-    return timing condition { [[kind]]: ~access key~, [[offset]]: offset, [[character]]: CodePointSubstring(symbol, 10, 1) }
+  operation ParseAnAccessKeyValue(text)
+    if CodePointLength(text) < 12 or CodePointSubstring(text, 11, 1) is not ")" then return ~failure~
+    let behind = WithoutWhiteSpaceAround(CodePointSubstringToTheEnd(text, 12))
+    let offset = 0
+    if behind is not "" and HasASign(behind) is false then return ~failure~
+    if behind is not "" then set offset = ParseAnOffsetValue(behind)
+    if offset is ~failure~ then return ~failure~
+    return timing condition { [[kind]]: ~access key~, [[offset]]: offset, [[character]]: CodePointSubstring(text, 10, 1) }
 
 prose heading-77: Exactly the components shown here must be present, with exactly this punctuation.
 

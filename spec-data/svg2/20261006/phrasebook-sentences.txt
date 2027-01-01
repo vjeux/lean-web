@@ -30,7 +30,7 @@ AssignToDOMPoint: operation AfterAssigningToAnAttributeOfAnSVGPoint(thisObject)
 ElementsInTheSVGDOM/requirement-2: operation ElementInterfaceInTheSVGNamespace(name)
 BoundingBoxes/1: operation ComputeABoundingBox(element, space, fill, stroke, markers, clipped)
 ComputingAViewportsTransform: operation ComputeTheEquivalentTransformOfAnSVGViewport(element)
-ConditionalProcessingSystemLanguageAttribute: operation EvaluateTheSystemLanguageAttribute(V)
+ConditionalProcessingSystemLanguageAttribute: operation EvaluateTheSystemLanguageAttribute(V, element)
 InterfaceSVGAElement: operation SetTheURLOfAnSVGAElement(thisObject)
 InterfaceSVGAElement/2: operation UpdateHrefOfAnSVGAElement(thisObject)
 InterfaceSVGAngle/4: operation set SVGAngle.value(thisObject, givenValue)
@@ -75,11 +75,11 @@ let tags = SetOfCommaSeparatedTokens(V)
   Let _tags_ be the result of parsing _V_ as a set of comma-separated tokens [HTML].
 set tags = all tag in tags satisfying (tag is not "")
   Remove from _tags_ any token that is the empty string.
-let userLanguages = TheLanguagePreferencesOfTheUser(V.[[element]].[[node document]])
+let userLanguages = TheLanguagePreferencesOfTheUser(element.[[node document]])
   Let _userLanguages_ be the user's ordered list of preferred languages.
-for each (tag, userLang) in EachWithEach(tags, userLanguages)
+for each tuple (tag, userLang) in EachWithEach(tags, userLanguages)
   For each _tag_ in _tags_, for each _userLang_ in _userLanguages_:
-if IsAnASCIICaseInsensitivePrefix(userLang, tag) is true and #listLength(tag) > #listLength(userLang) and tag[#listLength(userLang)] is <U+002D HYPHEN-MINUS> then return true
+if IsAnASCIICaseInsensitivePrefix(userLang, tag) is true and IsAHyphenBehind(tag, userLang) is true then return true
   If _userLang_ is an ASCII case-insensitive prefix of _tag_ and the code point in _tag_ immediately following the prefix is U+002D HYPHEN-MINUS (-), return true.
 if IsTheOutermostSVGElement(thisObject) is false then return 1
   If the current 'svg' element is not the outermost svg element, then return 1.
@@ -1349,15 +1349,8 @@ TheDeclarationOfAPresentationAttribute: css-cascade-5#preshint
 IsXLinkHrefAnimatable: svg-animations#TargetElement
 TheNameForEventListeners: svg-animations#TimingAttributes
 DoesAnEventResolveATime: svg-animations#TimingAttributes
-IsATargetForTheTimingOf: svg-animations#TimingAttributes
-CanAnAnimationElementPlay: svg-animations#ConditionalProcessing
 TheTargetOfAnAnimatedAttribute: svg-animations#AnimationAttributesAndProperties
 TheEffectOfAnAdditivePathAnimation: svg-animations#AdditionAttributes
-WhenXLinkHrefIsSet: dom#concept-element-attributes-change-ext
-WhenTheReferenceOfAUseElementIsSet: dom#concept-element-attributes-change-ext
-WhenAReflectedAttributeChanges: dom#concept-element-attributes-change-ext
-WhenTheDocumentOfAReferenceChanges: dom#concept-node-children-changed-ext
-WhenAReferencedDocumentSubtreeChanges: dom#concept-node-children-changed-ext
 UpdateAnSVGStyleElement: dom#concept-node-children-changed-ext
 WhenALinkIsActivated: dom#eventtarget-activation-behavior
 TheProcessingModeFor: html#navigate
@@ -1375,7 +1368,6 @@ TheBackdropOfAnSVGDocument: compositing#pagebackdrop
 TheSizeThatAnSVGElementAsksFor: css-sizing-3#intrinsic-sizes
 TheUserAgentsOverflowOf: css-cascade-5#cascade-sort
 DoesAStyleRuleApplyTo: css-cascade-5#cascade-sort
-TheTimelineOfAnimationsIn: web-animations-1#timelines
 TheEventListenersOfAnInstance: dom#concept-event-listener
 TheTextsForTheNameAndTheDescriptionOf: svg-aam-1-0#x7-1-name-and-description
 CountsForTheNameOfARenderedElement: svg-aam-1-0#x7-1-name-and-description

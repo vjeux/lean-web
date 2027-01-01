@@ -10,7 +10,7 @@ open Ecma Ecma.Notation
 def «EvaluateTheSystemLanguageAttribute» : Alg :=
   { id := n%"EvaluateTheSystemLanguageAttribute",
     clause := n%"ConditionalProcessingSystemLanguageAttribute",
-    params := [{ name := n%"V" }],
+    params := [{ name := n%"V" }, { name := n%"element" }],
     quantities := true,
     body := .steps
       [
@@ -29,10 +29,8 @@ def «EvaluateTheSystemLanguageAttribute» : Alg :=
         .if_ 0x03 (.is (.call n%"HasNoItems" [.var n%"tags"]) (.lit (.bool true)))
           [.return_ 0x0300 (.lit (.bool false))] [],
         .let_ 0x04 n%"userLanguages"
-          (.call n%"TheLanguagePreferencesOfTheUser"
-            [.field (.field (.var n%"V") n%"element") n%"node document"]),
-        .forEach 0x05 n%"tag"
-          (.call n%"PairsOf" [.call n%"EachWithEach" [.var n%"tags", .var n%"userLanguages"]])
+          (.call n%"TheLanguagePreferencesOfTheUser" [.field (.var n%"element") n%"node document"]),
+        .forEach 0x05 n%"tag" (.call n%"EachWithEach" [.var n%"tags", .var n%"userLanguages"])
           [
             .lets 0x05 [n%"tag", n%"userLang"] (.var n%"tag"),
             .if_ 0x0501
@@ -43,10 +41,8 @@ def «EvaluateTheSystemLanguageAttribute» : Alg :=
                 [
                   .is (.call n%"IsAnASCIICaseInsensitivePrefix" [.var n%"userLang", .var n%"tag"])
                     (.lit (.bool true)),
-                  .compare .gt (.call n%"SizeOf" [.var n%"tag"])
-                    (.call n%"SizeOf" [.var n%"userLang"]),
-                  .is (.call n%"ItemAt" [.var n%"tag", .call n%"SizeOf" [.var n%"userLang"]])
-                    (.lit (.codePoint 0x002D))]) [.return_ 0x050200 (.lit (.bool true))] []],
+                  .is (.call n%"IsAHyphenBehind" [.var n%"tag", .var n%"userLang"])
+                    (.lit (.bool true))]) [.return_ 0x050200 (.lit (.bool true))] []],
         .return_ 0x06 (.lit (.bool false))] }
 
 end Web.Gen.Svg2.R20261006

@@ -4452,4 +4452,18 @@ def «InterpolateFilterImages» : Alg :=
                       .var n%"p"]])] [],
         .return_ 0x02 (.call n%"InterpolatedAsAnImage" [.var n%"a", .var n%"b", .var n%"p"])] }
 
+def «TheValueOfAFilterProperty» : Alg :=
+  { id := n%"TheValueOfAFilterProperty",
+    clause := n%"FloodColorProperty",
+    params := [{ name := n%"name" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01 (.pred .isInTable [.lit (.enum n%"filter-effects-properties:2"), .var n%"name"])
+          [
+            .return_ 0x0100
+              (.prim .tableValue [.lit (.enum n%"filter-effects-properties:2:3"), .var n%"name"])]
+          [],
+        .return_ 0x02 (.lit (.enum n%"none"))] }
+
 end Web.Gen.FilterEffects.R20181218

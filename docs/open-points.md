@@ -396,12 +396,19 @@ What the Candidate Recommendation Draft of Dec 17 2026 leaves open, and what hol
 
 ## SVG Animations 2
 
-What the text of Dec 14 2026 leaves open, and what holds here, the same everywhere (spec 065). The same three were asked with `tests/profiles/svg/animations` and `paced`.
+What the text of Dec 14 2026 and SMIL Animation (“SMIL”) leave open, and what holds here, the same everywhere (spec 065). The same three were asked with `tests/profiles/svg/animations` and `paced`, and with `tests/operations/animation.js`.
 
 | Place | What the text leaves open | What the engines do | Here |
 |---|---|---|---|
 | `complexDistances`, `calcMode="paced"` for lists and other types | “the animation effect is undefined. SVG user agents may choose to perform the animation as if calcMode="linear"” | As `linear` in Chromium and WebKit. Firefox takes the distance of the lists as vectors | As `linear` |
 | `AnimateTransformElement`, an animation of a transform with `to` alone | It “conflicts mathematically with the requirement for additive transform animations”, and SVG 1.1 left its behavior undefined | All three begin with the numbers of the transform that is there, if it is a single one of the same type, and else with those that change nothing | The same |
+| `begin-value-list` (SMIL §3.2.1, `heading-18`), a value that is none | “the host language must specify how the user agent deals with this”, and SVG says nothing | The other values of the list count in Chromium and WebKit, for `begin` and `end`. Firefox leaves the whole attribute out | As `indefinite`, which the same section has for a value that refers to nothing, so the others count |
+| A seek (SMIL §3.6.5, and `setCurrentTime()`) and the events | Whether `beginEvent`, `endEvent` and `repeatEvent` are raised for what it goes over | Chromium raises `endEvent` and `beginEvent` when another interval plays, or none, than before, and nothing for the rest. Firefox does the same but from one interval of an element into another. WebKit raises `beginEvent` after every seek into an element that plays. web-platform-tests has eight cases, `svg/animations/seeking-events-*.html` | As Chromium, which the eight cases ask for |
+| A `begin` or `end` that a script changes (SMIL §5.3) | “introduces semantic complications to the model that are not yet sufficiently resolved” | Chromium and WebKit keep the times of events and methods, Firefox drops them | They stay, and the others are those of the new value |
+| An outermost `svg` that is taken out of its document | What becomes of its clock | It goes on when the element comes back, in all three. Until then Chromium and WebKit show no value, and WebKit forgets a pause | The clock belongs to the element, and nothing is animated while it is no document fragment of a document |
+| An `id` that isn't there when the document has loaded (SMIL §3.6.7) | Whether one that comes later counts | Chromium and Firefox look for the element of an event again. All three find a syncbase that comes later, each in its own way | It is looked for when the event happens, and when an element comes |
+| The moment for which an attribute counts that a script sets | SVG Animations has no step for it | Firefox takes values at once and times when the clock moves, Chromium the other way around with the next frame, and WebKit both when the clock moves | At once |
+| `repeatCount`, a number that is larger than every Number (SVG 2, `Precision`) | “a <number> has the capacity for at least a single-precision floating point number”, and nothing for what is larger | As if the attribute weren't there from 1e309 on, in all three, and with 1e38 and 1e39 as written | The same: web-platform-tests has `svg/animations/repeatcount-numeric-limit.tentative.svg` |
 
 ## SVG Paths
 

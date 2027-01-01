@@ -273,8 +273,6 @@ for each $d in TheAddressableIndexesFrom($c, $a, $b)
   For each index _$d_ in the range [$a, $b] where the *"addressable"* flag of $c[_$d_] is true:
 for each ($b, $c) in TheAnchoredChunksOf($a)
   For each slice $a[_$b_.._$c_] (inclusive of both _$b_ and _$c_), where:
-for each ($c, $d) in EachWithEach($a, $b)
-  For each _$c_ in $a, for each _$d_ in $b:
 for each character in TheItemsWithAnIndexBetween(characters, $a, $a + $b)
   For each ⟦addressable character⟧(#TermAddressableCharacter) in the DOM within this element that has an index such that $a ≤ index < ($a + $b):
 for each descendant in $b do #append(descendant, $a)
@@ -291,6 +289,8 @@ for each rect in TheRectanglesOf(thisObject) do set rect.[[x coordinate]] = $a; 
   Set the ⟦SVGRect⟧(geometry#domrect) object's ⟦x coordinate⟧(geometry#rectangle-x-coordinate), ⟦y coordinate⟧(geometry#rectangle-y-coordinate), ⟦width⟧(geometry#rectangle-width-dimension) and ⟦height⟧(geometry#rectangle-height-dimension) to $a, $b, $c and $d, respectively.
 for each subpath in TheSubpathsToStroke($a)
   For each subpath of $a:
+for each tuple ($c, $d) in EachWithEach($a, $b)
+  For each _$c_ in $a, for each _$d_ in $b:
 if #isEmpty($a) then return $a
   If $a is empty, then return $a.
 if #listLength($a) > 1 then let $b = $a[1] else let $b = TheImplicitSecondValueOf(thisObject.[[reflected attribute]], $a)
@@ -483,7 +483,7 @@ if IsATransformFunctionOf(thisObject.[[value]], « ~matrix~, ~translate~, ~scale
   If the ⟦SVGTransform⟧(#InterfaceSVGTransform)'s ⟦value⟧(#TransformValue) is a matrix(…), translate(…), scale(…), rotate(…), skewX(…) or skewY(…) function, then return the corresponding constant value from the transform type table above.
 if IsATransformFunctionOf(thisObject.[[value]], « ~rotate~, ~skewX~, ~skewY~ ») is true then return TheAngleArgumentInDegreesOf(thisObject.[[value]])
   If the ⟦SVGTransform⟧(#InterfaceSVGTransform) object's ⟦value⟧(#TransformValue) is a rotate(…), skewX(…) or skewY(…) function, return its angle argument in degrees.
-if IsAnASCIICaseInsensitivePrefix($a, $b) is true and #listLength($b) > #listLength($a) and $b[#listLength($a)] is <U+002D HYPHEN-MINUS> then return true
+if IsAnASCIICaseInsensitivePrefix($a, $b) is true and IsAHyphenBehind($b, $a) is true then return true
   If $a is an ⟦ASCII case-insensitive⟧(infra#ascii-case-insensitive) prefix of $b and the code point in $b immediately following the prefix is U+002D HYPHEN-MINUS (-), return true.
 if IsAnAbsoluteValue(TheWidthPropertyOf(element)) is true and IsAnAbsoluteValue(TheHeightPropertyOf(element)) is true then
   If the ⟦width⟧(#Sizing) and ⟦height⟧(#Sizing) sizing properties on the '⟦svg⟧(#SVGElement)' element are both absolute values:
@@ -768,7 +768,7 @@ let $a = TheHeightForPercentages(thisObject.[[associated element]])
   _$a_ is the height of the ⟦associated element⟧(#LengthAssociatedElement)'s SVG viewport
 let $a = TheHorizontalDistanceFromTheCenterOfTheGlyphToTheAlignmentPoint(root, index)
   Let _$a_ be the horizontal distance from the vertical center line of the glyph to the alignment point.
-let $a = TheLanguagePreferencesOfTheUser(V.[[element]].[[node document]])
+let $a = TheLanguagePreferencesOfTheUser(element.[[node document]])
   Let _$a_ be the user's ordered list of preferred languages.
 let $a = TheLengthOfTheSVGViewportDiagonalOf(thisObject.[[associated element]])
   _$a_ is the length of the ⟦associated element⟧(#LengthAssociatedElement)'s SVG viewport diagonal (see ⟦Units⟧(#Units))

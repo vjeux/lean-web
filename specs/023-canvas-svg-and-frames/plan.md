@@ -29,6 +29,6 @@ An element gives a layer: a shape with its paint, a group of layers, a picture. 
 ## The order of work (FR17)
 
 1. What draws: shapes, strokes, markers, paints, clips, masks, filters, blending, colors, geometry, a canvas. Written, read, run.
-2. The documents: links, views, scripts, conditional processing, text and its layout, animation. Written, to be run next.
+2. The documents. Animation runs, with its clock, events, methods and the instances of a `use`; what shows an animated attribute that is no property comes next. Links, views, scripts, conditional processing, text and its layout are written, to be run.
 3. Text, files and media of a canvas, then the suites of WPT (FR18), comparisons on random drawings, and mutations.
 4. Frames (FR15), and each profile's arithmetic (spec 065 FR12).

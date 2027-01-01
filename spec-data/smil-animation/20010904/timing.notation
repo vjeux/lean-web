@@ -6,7 +6,7 @@ prose heading-81: When the document and the associated timegraph are initialized
   operation InitializeTheTimingOf(element, timeline)
     let begins = TheConditionsOf(element, "begin")
     let ends = TheConditionsOf(element, "end")
-    let timing = element timing { [[element]]: element, [[timeline]]: timeline, [[begin conditions]]: begins, [[end conditions]]: ends, [[begin instances]]: « », [[end instances]]: « », [[current interval]]: ~none~, [[last interval]]: ~none~, [[is active]]: false, [[iteration]]: 0, [[value below when it ended]]: ~none~ }
+    let timing = element timing { [[element]]: element, [[timeline]]: timeline, [[begin conditions]]: begins, [[end conditions]]: ends, [[begin instances]]: « », [[end instances]]: « », [[current interval]]: ~none~, [[last interval]]: ~none~, [[is active]]: false, [[iteration]]: 0, [[event listeners]]: « » }
     for each condition in begins do perform AddTheTimeOf(condition, timing.[[begin instances]], timeline, false)
     for each condition in ends do perform AddTheTimeOf(condition, timing.[[end instances]], timeline, true)
     set element.[[timing]] = timing
@@ -22,14 +22,14 @@ prose heading-80: If no attribute is present, the default begin value (an offset
 prose heading-80: offset-values are the simplest. Each offset-value condition yields a single instance time.
 
   operation AddTheTimeOf(condition, instances, timeline, isEnd)
-    if condition.[[kind]] is ~offset~ then #append(AFixedTime(condition.[[offset]], false), instances)
-    if condition.[[kind]] is ~wallclock~ then #append(AFixedTime(TheDocumentTimeOfAWallclockCondition(condition, timeline), false), instances)
-    if condition.[[kind]] is ~indefinite~ and isEnd is true then #append(AFixedTime(~indefinite~, false), instances)
+    if condition.[[kind]] is ~offset~ then #append(AFixedTime(condition.[[offset]], ~attribute~), instances)
+    if condition.[[kind]] is ~wallclock~ then #append(AFixedTime(TheDocumentTimeOfAWallclockCondition(condition, timeline), ~attribute~), instances)
+    if condition.[[kind]] is ~indefinite~ and isEnd is true then #append(AFixedTime(~indefinite~, ~attribute~), instances)
 
-helper 3.6.8: an instance time that does not come of an interval; those of events and method calls are cleared when the element restarts
+helper 3.6.8: an instance time that does not come of an interval, with what it comes of: ~attribute~, ~event~ or ~method~
 
-  operation AFixedTime(time, isCleared)
-    return instance time { [[time]]: time, [[is cleared]]: isCleared, [[interval]]: ~none~, [[part]]: ~begin~, [[offset]]: 0 }
+  operation AFixedTime(time, origin)
+    return instance time { [[time]]: time, [[origin]]: origin, [[interval]]: ~none~, [[part]]: ~begin~, [[offset]]: 0 }
 
 prose heading-79: If an instance time was defined as syncbase-values, the instance time will maintain a time dependency relationship to the associated interval for the syncbase element. This means that if the associated begin or end time of the syncbase current interval changes, then the dependent instance time for this element will change as well.
 
@@ -73,6 +73,8 @@ prose 3.3.1: This is a (base 10) *"floating point"* numeric value that specifies
     if text is "indefinite" then return ~indefinite~
     let count = ParseSomethingAccordingToACSSGrammar(text, "<number>")
     if count is ~failure~ or count <= 0 then return ~none~
+    note "A number that no Number is near enough to counts as none, as in all three engines and web-platform-tests (docs/open-points.md)."
+    if #toNumber(count) is +∞𝔽 then return ~none~
     return count
 
 prose 3.3.1: At most one of `repeatCount` or `repeatDur` should be specified. If both are specified (and the simple duration is not indefinite), the active duration is defined as the minimum of the specified repeatDur and the simple duration multiplied by repeatCount. For the purposes of this comparison, a defined value is considered to be *"less than"* a value of *"indefinite"*. If the simple duration is indefinite, and both `repeatCount` and `repeatDur` are specified, the `repeatCount` will be ignored, and the `repeatDur` will be used (refer to the examples below describing `repeatDur` and an indefinite simple duration). These rules are included in the section Computing the active duration.
@@ -80,13 +82,24 @@ prose 3.3.1: At most one of `repeatCount` or `repeatDur` should be specified. If
   operation TheRepeatingDurationOf(element)
     let d = TheSimpleDurationOf(element)
     let count = TheRepeatCountOf(element)
-    let repeatDur = ThePositiveClockValueOf(element, "repeatDur", ~none~)
+    let repeatDur = TheRepeatDurOf(element)
     if count is ~none~ and repeatDur is ~none~ then return d
     let counted = ~indefinite~
     if d is a mathematical value and count is a mathematical value then set counted = count * d
     if repeatDur is ~none~ then return counted
     if count is ~none~ or d is ~indefinite~ then return repeatDur
     return TheEarlierOf(counted, repeatDur)
+
+helper 3.3.1: “Specifies the duration in presentation time to repeat the animation function”: any clock value, also 0
+
+  operation TheRepeatDurOf(element)
+    let attribute = AttributeWith(element, null, "repeatDur")
+    if attribute is null then return ~none~
+    let text = WithoutWhiteSpaceAround(attribute.[[value]])
+    if text is "indefinite" then return ~indefinite~
+    let value = ParseAClockValue(text)
+    if value is ~failure~ then return ~none~
+    return value
 
 prose 3.3.4: If `end` is specified but neither of `repeatCount` or `repeatDur` are specified, then the active duration is defined as the minimum of the simple duration and the duration defined by `end`.
 
@@ -100,6 +113,7 @@ prose 3.3.4: If `end` is specified but neither of `repeatCount` or `repeatDur` a
 prose 3.3.3: The rule to apply to compute the active duration of an element with `min` or `max` specified is the following: Each time the active duration of an element is computed (i.e. for each interval of the element if it begins more than once), this computation is made without taking into account the `min` and `max` attributes (by applying the algorithm described in Computing the active duration). The result of this step is checked against the `min` and `max` bounds. If the result is within the bounds, this first computed value is correct. Otherwise two situations may occur:
 
   operation TheDurationBetweenMinAndMax(element, duration)
+    note "The value 0 of `min` is refused as a value there, and 0 holds then, too."
     let min = ThePositiveClockValueOf(element, "min", 0)
     let max = ThePositiveClockValueOf(element, "max", ~indefinite~)
     if min is ~indefinite~ then set min = 0
@@ -126,6 +140,8 @@ prose heading-82: An element life cycle begins with the beginning of the documen
       else if end is not a mathematical value or end > 0 then set found = interval { [[begin]]: begin, [[end]]: end }
       else if TheRestartOf(timing) is "never" then set found = ~none~
       else
+        note "The text's loop never ends for an interval of no duration: docs/spec-issues/an-interval-without-a-duration.md."
+        if used contains end then set begins = all time in begins satisfying (IsEarlier(end, time) is true)
         set beginAfter = end
         #append(end, used)
     return found
@@ -140,10 +156,10 @@ helper 3.6.8: “the first value in the begin list that is >= beginAfter”
 helper 3.6.8: “the first value in the end list that is >= tempBegin”, and the active end that comes of it
 
   operation TheEndForABegin(timing, begin, ends, used)
-    if #isEmpty(timing.[[end conditions]]) and #isEmpty(ends) then return TheActiveEnd(timing.[[element]], begin, ~none~)
     let found = ~none~
     for each time in ends
       if found is ~none~ and IsEarlier(time, begin) is false and not (time is begin and used contains time) then set found = time
+    if found is ~none~ and #isEmpty(timing.[[end conditions]]) then return TheActiveEnd(timing.[[element]], begin, ~none~)
     if found is ~none~ and not #isEmpty(ends) and DoesTheEndHaveEventConditions(timing) is false then return ~failure~
     if found is ~none~ then set found = ~unresolved~
     return TheActiveEnd(timing.[[element]], begin, found)
@@ -159,7 +175,10 @@ prose heading-85: The algorithm used is very similar to that used in step 1, exc
 
   operation GetTheNextInterval(timing)
     let after = timing.[[last interval]].[[end]]
-    let begin = TheFirstTimeFrom(TheSortedTimesOf(timing.[[begin instances]]), after)
+    let begins = TheSortedTimesOf(timing.[[begin instances]])
+    note "Nor does a second interval of no duration come at the same moment: docs/spec-issues/an-interval-without-a-duration.md."
+    if timing.[[last interval]].[[begin]] is after and TheRepeatingDurationOf(timing.[[element]]) is 0 then set begins = all time in begins satisfying (IsEarlier(after, time) is true)
+    let begin = TheFirstTimeFrom(begins, after)
     if begin is ~none~ or TheRestartOf(timing) is "never" then return ~none~
     let end = TheEndForABegin(timing, begin, TheSortedTimesOf(timing.[[end instances]]), « after »)
     if end is ~failure~ then return ~none~
@@ -186,7 +205,6 @@ prose heading-82: If the model yields no first interval for the element, it will
   operation TakeAnInterval(timing, interval, visited)
     set timing.[[current interval]] = interval
     if interval is ~none~ then return ~unused~
-    perform CutShortByARestart(timing, interval)
     for each other in timing.[[timeline]].[[timings]]
       if AddATimeForEachSyncbaseConditionOn(timing, interval, other) is true then perform ReconsiderTheIntervalOf(other, visited)
 
@@ -195,21 +213,33 @@ prose heading-82: When a dependent element gets a *"new interval"* notice, this 
   operation AddATimeForEachSyncbaseConditionOn(timing, interval, other)
     let isAdded = false
     for each condition in other.[[begin conditions]]
-      if IsASyncbaseConditionOn(condition, timing.[[element]]) is true then
-        #append(instance time { [[time]]: ~unresolved~, [[is cleared]]: false, [[interval]]: interval, [[part]]: ThePartNamed(condition.[[symbol]]), [[offset]]: condition.[[offset]] }, other.[[begin instances]])
+      if IsASyncbaseConditionOn(condition, other, timing.[[element]]) is true then
+        #append(ATimeOfAnInterval(interval, condition), other.[[begin instances]])
         set isAdded = true
     for each condition in other.[[end conditions]]
-      if IsASyncbaseConditionOn(condition, timing.[[element]]) is true then
-        #append(instance time { [[time]]: ~unresolved~, [[is cleared]]: false, [[interval]]: interval, [[part]]: ThePartNamed(condition.[[symbol]]), [[offset]]: condition.[[offset]] }, other.[[end instances]])
+      if IsASyncbaseConditionOn(condition, other, timing.[[element]]) is true then
+        #append(ATimeOfAnInterval(interval, condition), other.[[end instances]])
         set isAdded = true
     return isAdded
 
+helper heading-82: “this new instance time will maintain a time dependency relationship to the syncbase interval”
+
+  operation ATimeOfAnInterval(interval, condition)
+    return instance time { [[time]]: ~unresolved~, [[origin]]: ~attribute~, [[interval]]: interval, [[part]]: ThePartNamed(condition.[[symbol]]), [[offset]]: condition.[[offset]] }
+
 prose 3.6.6: An element A is a time dependent of another element B if A specifies B as a syncbase element. In addition, if element A is a time dependent of element B, and if element B is a time dependent of element C (i.e., element B defines element C as a syncbase element), then element A is an indirect time dependent of element C.
 
-  operation IsASyncbaseConditionOn(condition, element)
-    if condition.[[kind]] is not ~syncbase~ then return false
-    if ElementID(element) is condition.[[id]] and IsAnAnimationElement(element) is true then return true
+  operation IsASyncbaseConditionOn(condition, timing, element)
+    if condition.[[kind]] is not ~syncbase~ or ElementID(element) is not condition.[[id]] then return false
+    if TheElementNamedBy(condition.[[id]], timing.[[element]]) is element then return true
     return false
+
+helper heading-73: “the value of an "id" attribute of another element”: in the tree that the animation element is in, or for an instance that a `use` made, also in that of its original
+
+  operation TheElementNamedBy(id, element)
+    let own = TheElementWithTheID(Root(element), id)
+    if own is not null then return own
+    return TheElementWithTheID(Root(TheOriginalOf(element)), id)
 
 helper heading-73: “Specifies the begin time of the syncbase element”, or its active end
 
@@ -231,7 +261,6 @@ prose heading-83: When an instance time changes, or when a new instance time is 
       if current is not ~none~ then perform DeleteTheIntervalOf(timing, chain)
       perform TakeAnInterval(timing, next, chain)
       return ~unused~
-    perform CutShortByARestart(timing, next)
     if next.[[begin]] is current.[[begin]] and next.[[end]] is current.[[end]] then return ~unused~
     set current.[[begin]] = next.[[begin]]
     set current.[[end]] = next.[[end]]
@@ -251,7 +280,6 @@ prose heading-80: When a new instance time is added to the end list, or when an 
     let end = TheEndForABegin(timing, interval.[[begin]], TheSortedTimesOf(timing.[[end instances]]), « »)
     if end is not ~failure~ then set interval.[[end]] = end
     perform CutShortByARestart(timing, interval)
-    if IsEarlier(interval.[[end]], timing.[[timeline]].[[time]]) is true then set interval.[[end]] = timing.[[timeline]].[[time]]
     if interval.[[end]] is not before then perform PropagateAChangeOf(timing, visited)
 
 prose heading-83: It is possible during this stage that the begin and end times could change such that the interval would never begin (i.e., the interval end is before the interval begin). In this case, the interval must be deleted and all dependent instance times must be removed from the respective instance lists of dependent elements. These changes to the instance lists will cause re-evaluation of the dependent element current intervals, in the same manner as a changed instance time does.
@@ -282,17 +310,35 @@ helper heading-81: the elements of a document get their first intervals
     set timeline.[[time]] = 0
     for each element in timeline.[[elements]] do perform InitializeTheTimingOf(element, timeline)
     set timeline.[[timings]] = MappedWith(timeline.[[elements]], steps(given element: return element.[[timing]]))
-    for each timing in timeline.[[timings]] do perform ReconsiderTheIntervalOf(timing, « »)
+    for each timing in timeline.[[timings]]
+      perform ListenForTheEventsOf(timing)
+      perform ReconsiderTheIntervalOf(timing, « »)
+    perform AdvanceTheTimelineTo(timeline, 0)
 
 prose heading-81: Steps 2 to 5 can loop for as many intervals as are defined before the end of the parent simple duration. At any time during step 2, the begin time for the current interval can change, and at any time during steps 2 or 3, the end time for the current interval can change. When either happens, the changes are propagated to time dependents.
 
   operation AdvanceTheTimelineTo(timeline, time)
+    set timeline.[[is advancing]] = true
     let next = TheNextToChange(timeline, time)
     while next is not ~none~
       set timeline.[[time]] = #max(timeline.[[time]], TheNextMomentOf(next))
       perform ChangeTheStateOf(next)
       set next = TheNextToChange(timeline, time)
     set timeline.[[time]] = time
+    set timeline.[[is advancing]] = false
+    if timeline.[[is seeking]] is false then perform QueueTheTimeEventsOf(timeline)
+
+helper 2.1: “The animation function is evaluated as needed over time by the implementation”: what methods, events and attributes change happens when a value is asked for or the clock moves on, as in all three engines: an element that `beginElement()` begins is not active before that
+
+  operation SampleTheTimeline(timeline)
+    if timeline.[[has begun]] is true and timeline.[[is advancing]] is false then perform AdvanceTheTimelineTo(timeline, timeline.[[time]])
+
+helper 6.1: the events of a moment reach the document behind the steps that made them: a task of its own for each, as in all three engines
+
+  operation QueueTheTimeEventsOf(timeline)
+    let events = timeline.[[events to raise]]
+    set timeline.[[events to raise]] = « »
+    for each one in events do perform QueueAnElementTask(~DOM manipulation task source~, one.[[element]], steps(perform FireATimeEvent(one.[[element]], one.[[type]], one.[[detail]])))
 
 helper 3.6.8: the element that begins, repeats or ends first until a time, with the earlier one in the document first when several do so together
 
@@ -300,8 +346,18 @@ helper 3.6.8: the element that begins, repeats or ends first until a time, with 
     let found = ~none~
     for each timing in timeline.[[timings]]
       let moment = TheNextMomentOf(timing)
-      if moment is a mathematical value and moment <= time and (found is ~none~ or moment < TheNextMomentOf(found)) then set found = timing
+      if moment is a mathematical value and moment <= time and (found is ~none~ or moment < TheNextMomentOf(found) or (moment is TheNextMomentOf(found) and WaitsFor(found, timing) is true)) then set found = timing
     return found
+
+prose 3.6.6: When an element begins or ends, the time dependents of the element are effectively notified of the action, and the schedule for the time dependents may be affected. Note than an element must actually begin before any of the time dependents (dependent on the begin) are affected, and that an element must actually end before any of the time dependents (dependent on the end) are affected. This impacts the definition of the priority ordering of animation elements, as discussed in The animation sandwich model.
+
+  operation WaitsFor(timing, other)
+    let moment = TheNextMomentOf(timing)
+    let instances = timing.[[begin instances]]
+    if timing.[[is active]] is true then set instances = timing.[[end instances]]
+    if other.[[current interval]] is ~none~ then return false
+    if some instance in instances satisfies (instance.[[interval]] is other.[[current interval]] and TheTimeOfAnInstance(instance) is moment) then return true
+    return false
 
 helper 3.6.8: when an element begins, or when it repeats or ends
 
@@ -335,88 +391,127 @@ prose 6.1: This event is raised when the element local timeline begins to play. 
   operation BeginTheIntervalOf(timing)
     set timing.[[is active]] = true
     set timing.[[iteration]] = 0
-    set timing.[[value below when it ended]] = ~none~
     if timing.[[last interval]] is not ~none~ then perform ResetTheStateOf(timing)
     let late = timing.[[timeline]].[[time]] - timing.[[current interval]].[[begin]]
     let d = TheSimpleDurationOf(timing.[[element]])
     if late > 0 and d is a mathematical value then set timing.[[iteration]] = #floor(late / d)
-    perform RaiseATimeEvent(timing.[[element]], "beginEvent", 0)
+    perform EndAtTheNextBegin(timing)
+    perform RaiseATimeEvent(timing, "beginEvent", 0)
+
+prose heading-84: If restart is set to *"always"*, then the current interval will end early if there is an instance time in the begin list that is before (i.e. earlier than) the defined end for the current interval. Ending in this manner will also send a changed time notice to all time dependents for the current interval end. See also Interaction with restart semantics.
+
+  operation EndAtTheNextBegin(timing)
+    let interval = timing.[[current interval]]
+    let before = interval.[[end]]
+    perform CutShortByARestart(timing, interval)
+    if interval.[[end]] is not before then perform PropagateAChangeOf(timing, « timing »)
 
 prose heading-50: Any instance times associated with past event-values, repeat-values, accessKey-values or added via DOM method calls are removed from the dependent begin and end instance times lists. In effect, all events and DOM methods calls in the past are cleared. This does not apply to an instance time that defines the begin of the current interval.
 
   operation ResetTheStateOf(timing)
     let begin = timing.[[current interval]].[[begin]]
-    set timing.[[begin instances]] = all instance in timing.[[begin instances]] satisfying (instance.[[is cleared]] is false or instance.[[time]] >= begin)
-    set timing.[[end instances]] = all instance in timing.[[end instances]] satisfying (instance.[[is cleared]] is false or instance.[[time]] >= begin)
+    set timing.[[begin instances]] = all instance in timing.[[begin instances]] satisfying (instance.[[origin]] is ~attribute~ or instance.[[time]] >= begin)
+    set timing.[[end instances]] = all instance in timing.[[end instances]] satisfying (instance.[[origin]] is ~attribute~ or instance.[[time]] >= begin)
 
 prose 6.1: This event is raised when the element local timeline repeats. It will be raised each time the element repeats, after the first iteration. Associated with the repeat event is an integer that indicates which repeat iteration is beginning. The value is a 0-based integer, but the repeat event is not raised for the first iteration and so the observed values will be >= 1.
 
   operation RepeatTheAnimationOf(timing)
     set timing.[[iteration]] = timing.[[iteration]] + 1
-    let element = timing.[[element]]
-    perform RaiseATimeEvent(element, "repeatEvent", timing.[[iteration]])
-    for each other in timing.[[timeline]].[[timings]] do perform TakeAnEvent(other, steps(given condition: return IsARepeatConditionOn(condition, other, element, timing.[[iteration]])))
+    perform RaiseATimeEvent(timing, "repeatEvent", timing.[[iteration]])
 
 prose heading-75: If this qualified form is used, the eventbase value will only be resolved when a repeat is observed that has a iteration value that matches the specified iteration.
 
-  operation IsARepeatConditionOn(condition, timing, element, iteration)
-    if condition.[[kind]] is not ~repeat~ or condition.[[iteration]] is not iteration then return false
-    if TheEventBaseOf(condition, timing) is element then return true
+  operation IsTheRepeatOf(condition, event)
+    if condition.[[kind]] is not ~repeat~ then return true
+    if event is an Object with slot [[TimeEvent]] and event.[[detail]] is condition.[[iteration]] then return true
     return false
 
 prose 6.1: This event is raised at the active end of the element. Note that this event is not raised at the simple end of each repeat. This event may be raised both in the course of normal (i.e. scheduled or interactive) timeline play, as well as in the case that the element was ended with a DOM method.
 
   operation EndTheIntervalOf(timing)
-    set timing.[[value below when it ended]] = TheUnderlyingValueFor(timing)
     set timing.[[is active]] = false
     set timing.[[last interval]] = timing.[[current interval]]
-    perform RaiseATimeEvent(timing.[[element]], "endEvent", 0)
+    perform RaiseATimeEvent(timing, "endEvent", 0)
     perform TakeAnInterval(timing, GetTheNextInterval(timing), « timing »)
 
 helper 6.1: an event for the element, which does not bubble and can't be canceled
 
-  operation RaiseATimeEvent(element, type, detail)
-    perform FireATimeEvent(element, type, detail)
+  operation RaiseATimeEvent(timing, type, detail)
+    if timing.[[timeline]].[[is seeking]] is false then #append(time event { [[element]]: timing.[[element]], [[type]]: type, [[detail]]: detail }, timing.[[timeline]].[[events to raise]])
 
 # Events, methods and links.
 
 prose 3.6.4: The timing model supports synchronization based upon unpredictable events such as DOM events or user interface generated events. The model for handling events is that the notification of the event is delivered to the timing element, and the timing element uses a set of rules to resolve any synchronization dependent upon the event.
 
-  operation ResolveTheEventsOf(element, type)
-    let timeline = TheTimelineOf(element)
-    if timeline is ~none~ or timeline.[[has begun]] is false then return ~unused~
-    for each timing in timeline.[[timings]] do perform TakeAnEvent(timing, steps(given condition: return IsAnEventConditionOn(condition, timing, element, type)))
+  operation ListenForTheEventsOf(timing)
+    perform StopListeningForTheEventsOf(timing)
+    for each condition in #listConcat(timing.[[begin conditions]], timing.[[end conditions]])
+      let type = TheTypeOfTheEventOf(condition)
+      if type is not ~none~ then
+        for each base in TheEventBasesOf(condition, timing) do perform ListenForAnEvent(timing, base, type)
+
+helper 3.6.4: an element whose conditions change, or that is taken out, hears nothing by the old ones
+
+  operation StopListeningForTheEventsOf(timing)
+    for each one in timing.[[event listeners]] do perform RemoveAnEventListener(one.[[target]], one.[[listener]])
+    set timing.[[event listeners]] = « »
+
+helper 3.6.4: “the notification of the event is delivered to the timing element”, once for each element and each type
+
+  operation ListenForAnEvent(timing, target, type)
+    if some one in timing.[[event listeners]] satisfies (one.[[target]] is target and one.[[type]] is type) then return ~unused~
+    let steps = closure(event)
+      perform TakeAnEvent(timing, steps(given condition: return IsAnEventConditionFor(condition, timing, target, event)))
+      return undefined
+    let function = CreateBuiltinFunction(steps, 1, "", « », target.[[Realm]])
+    let callback = Record { [[object]]: function, [[callback context]]: target.[[Realm]].[[HostDefined]], [[type]]: TheInterface("EventListener").[[type]] }
+    let listener = event listener { [[type]]: type, [[callback]]: callback, [[capture]]: false, [[passive]]: null, [[once]]: false, [[signal]]: null, [[removed]]: false }
+    perform AddAnEventListener(target, listener)
+    #append(Record { [[target]]: target, [[type]]: type, [[listener]]: listener }, timing.[[event listeners]])
+
+helper heading-74: “the name of the event that is raised on the Event-base element”; a repeat value is a variant of it
+
+  operation TheTypeOfTheEventOf(condition)
+    if condition.[[kind]] is ~event~ then return condition.[[symbol]]
+    if condition.[[kind]] is ~repeat~ then return "repeatEvent"
+    return ~none~
+
+prose heading-74: If the Eventbase-element term is missing, the event-base element is defined to be the target element of the animation,
+
+  operation TheEventBasesOf(condition, timing)
+    return TheTargetsForTheTimingOf(timing.[[element]], condition.[[id]])
+
+helper heading-74: “The event value must specify an Event-symbol.”
+
+  operation IsAnEventConditionFor(condition, timing, element, event)
+    if TheTypeOfTheEventOf(condition) is not event.[[type]] or IsTheRepeatOf(condition, event) is false then return false
+    if TheEventBasesOf(condition, timing) contains element then return true
+    return false
 
 prose 3.6.4/1: The semantics of element sensitivity to events are described by the following set of rules:
 
   operation TakeAnEvent(timing, isNamed)
-    let now = timing.[[timeline]].[[time]]
     let isBegin = false
-    if timing.[[is active]] is false or TheRestartOf(timing) is "always" then
-      for each condition in timing.[[begin conditions]]
-        if isNamed.(condition) is true then
-          #append(AFixedTime(now + condition.[[offset]], true), timing.[[begin instances]])
-          set isBegin = true
+    for each condition in timing.[[begin conditions]]
+      if isNamed.(condition) is true then
+        set isBegin = true
+        perform AddABeginInstance(timing, condition.[[offset]], ~event~)
     let isEnd = false
-    if isBegin is false and timing.[[is active]] is true then
+    note "An element that plays and can't restart takes an event for its end and for its next begin, as in all three engines: docs/spec-issues/an-event-that-begins-and-ends.md."
+    if timing.[[is active]] is true and (isBegin is false or TheRestartOf(timing) is not "always") then
       for each condition in timing.[[end conditions]]
         if isNamed.(condition) is true then
-          #append(AFixedTime(now + condition.[[offset]], true), timing.[[end instances]])
           set isEnd = true
+          #append(AFixedTime(timing.[[timeline]].[[time]] + condition.[[offset]], ~event~), timing.[[end instances]])
     if isBegin is true or isEnd is true then perform ReconsiderTheIntervalOf(timing, « »)
 
-prose heading-74: If the Eventbase-element term is missing, the event-base element is defined to be the target element of the animation,
+helper heading-19: “If ABS(o) >= AD then the element does not begin.”: a time that is resolved so late that its active duration is over already
 
-  operation TheEventBaseOf(condition, timing)
-    if condition.[[id]] is ~the target element~ then return TheTargetElementOf(timing.[[element]])
-    return TheElementWithTheID(Root(timing.[[element]]), condition.[[id]])
-
-helper heading-74: “The event value must specify an Event-symbol.”
-
-  operation IsAnEventConditionOn(condition, timing, element, type)
-    if condition.[[kind]] is not ~event~ or condition.[[symbol]] is not type then return false
-    if TheEventBaseOf(condition, timing) is element then return true
-    return false
+  operation AddABeginInstance(timing, offset, origin)
+    let now = timing.[[timeline]].[[time]]
+    let end = TheActiveEnd(timing.[[element]], now + offset, ~none~)
+    if offset < 0 and end is a mathematical value and end <= now then return ~unused~
+    #append(AFixedTime(now + offset, origin), timing.[[begin instances]])
 
 prose heading-76: AccessKey values allow an author to tie a begin or end time to a particular keypress, independent of focus issues. It is modeled on the HTML accessKey support. Unlike with HTML, user agents should not require that a modifier key (such as *"ALT"*) be required to activate an access key.
 
@@ -432,15 +527,72 @@ helper heading-76: “the access key character is input by the user”
 prose 6.2: Creates a begin instance time for the current time plus or minus the passed offset.
 
   operation AddABeginTime(timing, offset)
-    #append(AFixedTime(timing.[[timeline]].[[time]] + offset, true), timing.[[begin instances]])
+    perform AddABeginInstance(timing, offset, ~method~)
     perform ReconsiderTheIntervalOf(timing, « »)
 
 prose 6.2: Creates an end instance time for the current time plus or minus the passed offset.
 
   operation AddAnEndTime(timing, offset)
+    note "An end that a method gives counts only while the element is active, as in all three engines: docs/spec-issues/an-end-before-the-begin.md."
     if timing.[[is active]] is false then return ~unused~
-    #append(AFixedTime(timing.[[timeline]].[[time]] + offset, true), timing.[[end instances]])
+    #append(AFixedTime(timing.[[timeline]].[[time]] + offset, ~method~), timing.[[end instances]])
     perform ReconsiderTheIntervalOf(timing, « »)
+
+open 5.3: Dynamically changing the attribute values of animation elements introduces semantic complications to the model that are not yet sufficiently resolved. This constraint may be lifted in a future version of SMIL Animation.
+  chosen: a new `begin` or `end` replaces the instance times of the old one but for those of events and methods, and the interval is reconsidered as when an instance time changes, as in Chromium and WebKit
+
+  operation WhenATimingAttributeChanges(timing, name)
+    if name is "begin" then
+      set timing.[[begin conditions]] = TheConditionsOf(timing.[[element]], "begin")
+      set timing.[[begin instances]] = #listConcat(TheFirstInstancesOf(timing, timing.[[begin conditions]], false), all one in timing.[[begin instances]] satisfying (one.[[origin]] is not ~attribute~))
+    if name is "end" then
+      set timing.[[end conditions]] = TheConditionsOf(timing.[[element]], "end")
+      set timing.[[end instances]] = #listConcat(TheFirstInstancesOf(timing, timing.[[end conditions]], true), all one in timing.[[end instances]] satisfying (one.[[origin]] is not ~attribute~))
+    let d = TheSimpleDurationOf(timing.[[element]])
+    if timing.[[is active]] is true and d is a mathematical value then set timing.[[iteration]] = #max(#floor((timing.[[timeline]].[[time]] - timing.[[current interval]].[[begin]]) / d), 0)
+    perform ListenForTheEventsOf(timing)
+    perform ReconsiderTheIntervalOf(timing, « »)
+
+helper 5.3: the instance times that conditions have at once: those of offsets, and of the intervals that the other elements have now
+
+  operation TheFirstInstancesOf(timing, conditions, isEnd)
+    let instances = « »
+    for each condition in conditions
+      perform AddTheTimeOf(condition, instances, timing.[[timeline]], isEnd)
+      for each other in timing.[[timeline]].[[timings]]
+        if other.[[current interval]] is not ~none~ and IsASyncbaseConditionOn(condition, timing, other.[[element]]) is true then #append(ATimeOfAnInterval(other.[[current interval]], condition), instances)
+    return instances
+
+helper 5.3: an animation element that comes into a document whose clock runs, between the others in the order of the document
+
+  operation AddAnAnimationElement(element, timeline)
+    let elements = all one in ShadowIncludingInclusiveDescendants(timeline.[[root]]) satisfying (one is element or timeline.[[elements]] contains one)
+    set timeline.[[elements]] = elements
+    perform InitializeTheTimingOf(element, timeline)
+    let timing = element.[[timing]]
+    set timeline.[[timings]] = MappedWith(elements, steps(given one: return one.[[timing]]))
+    set timing.[[begin instances]] = TheFirstInstancesOf(timing, timing.[[begin conditions]], false)
+    set timing.[[end instances]] = TheFirstInstancesOf(timing, timing.[[end conditions]], true)
+    perform ListenForTheEventsOf(timing)
+    perform ReconsiderTheIntervalOf(timing, « »)
+
+helper 5.3: an element has come, or an ID has changed: conditions that name another element now get the interval that it has, and what they have of the one before stays, as in Chromium and WebKit
+
+  operation ResolveTheSyncbasesOf(timing)
+    let isAdded = false
+    for each other in timing.[[timeline]].[[timings]]
+      let interval = other.[[current interval]]
+      if interval is not ~none~ and not some one in #listConcat(timing.[[begin instances]], timing.[[end instances]]) satisfies (one.[[interval]] is interval) and AddATimeForEachSyncbaseConditionOn(other, interval, timing) is true then set isAdded = true
+    if isAdded is true then perform ReconsiderTheIntervalOf(timing, « »)
+
+helper 5.3: an animation element that goes: its effect is no longer there, and what depends on its interval keeps these times, as in Chromium and WebKit
+
+  operation RemoveAnAnimationElement(timing)
+    perform StopListeningForTheEventsOf(timing)
+    let timeline = timing.[[timeline]]
+    set timeline.[[elements]] = all one in timeline.[[elements]] satisfying (one is not timing.[[element]])
+    set timeline.[[timings]] = all one in timeline.[[timings]] satisfying (one is not timing)
+    set timing.[[element]].[[timing]] = ~none~
 
 prose 3.6.5/1: A hyperlink may be targeted at an animation element by specifying the value of the `id` attribute of an animation element in the fragment part of the link locator. Traversing a hyperlink that refers to an animation will behave according to the following rules:
 
@@ -450,22 +602,53 @@ prose 3.6.5/1: A hyperlink may be targeted at an animation element by specifying
       perform SeekTheTimeline(timeline, timing.[[current interval]].[[begin]])
       return ~unused~
     let begin = TheFirstTimeFrom(TheSortedTimesOf(timing.[[begin instances]]), ~the start~)
-    if begin is not ~none~ then perform SeekTheTimeline(timeline, begin) else perform AddABeginTime(timing, 0)
+    if begin is not ~none~ then
+      perform SeekTheTimeline(timeline, begin)
+      return ~unused~
+    set timing.[[last interval]] = ~none~
+    perform AddABeginInstance(timing, 0, ~event~)
+    perform ReconsiderTheIntervalOf(timing, « »)
 
 prose 3.6.5: If the resolved begin time for an animation element that is the target of a hyperlink is before the current presentation time, the presentation must seek backwards. Seeking backwards will rewind any animations active during the seek interval and will turn off any animations that are resolved to begin at a time after the seeked-to time. Note that resolved begin times (e.g. a begin associated with an event) are not cleared or lost by seeking to an earlier time. Subject to the rules above for hyperlinks that target animation elements, hyperlinking to elements with resolved begin times will function normally, advancing the presentation time forward to the previously resolved time.
 
   operation SeekTheTimeline(timeline, time)
     let to = #max(time, 0)
-    if to < timeline.[[time]] then perform RewindTheTimeline(timeline)
+    let before = MappedWith(timeline.[[timings]], steps(given timing: return TheIntervalPlayedBy(timing)))
+    set timeline.[[is seeking]] = true
+    if to < timeline.[[time]] then perform RewindTheTimeline(timeline, to)
     perform AdvanceTheTimelineTo(timeline, to)
+    set timeline.[[is seeking]] = false
+    for each i in TheExclusiveRange(0, #listLength(before)) do perform RaiseTheEventsOfASeek(timeline.[[timings]][i], before[i])
+    perform QueueTheTimeEventsOf(timeline)
+
+helper 3.6.5: where the interval begins that an element plays
+
+  operation TheIntervalPlayedBy(timing)
+    if timing.[[is active]] is true then return timing.[[current interval]].[[begin]]
+    return ~none~
+
+helper 3.6.5: the events of a seek, which the text leaves open (docs/open-points.md): an element raises `endEvent` when it plays no longer, or another interval, and `beginEvent` when it plays now, or another interval, and nothing for what the seek goes over, as in Chromium
+
+  operation RaiseTheEventsOfASeek(timing, before)
+    let now = TheIntervalPlayedBy(timing)
+    if now is before then return ~unused~
+    if before is not ~none~ then perform RaiseATimeEvent(timing, "endEvent", 0)
+    if now is not ~none~ then perform RaiseATimeEvent(timing, "beginEvent", 0)
+
+helper 3.6.5: a time that a method gave goes with a seek to a time in front of it, as SMIL 3.0 says under “Hyperlinks and timing” and web-platform-tests asserts, and stays otherwise (docs/spec-issues/times-that-a-seek-clears.md)
+
+  operation DoesATimeStay(instance, to)
+    if instance.[[interval]] is not ~none~ then return false
+    if instance.[[origin]] is not ~method~ or IsEarlier(to, instance.[[time]]) is false then return true
+    return false
 
 helper 3.6.5: “Seeking backwards will rewind any animations active during the seek interval”; “resolved begin times … are not cleared”
 
-  operation RewindTheTimeline(timeline)
+  operation RewindTheTimeline(timeline, to)
     set timeline.[[time]] = 0
     for each timing in timeline.[[timings]]
-      set timing.[[begin instances]] = all instance in timing.[[begin instances]] satisfying (instance.[[interval]] is ~none~)
-      set timing.[[end instances]] = all instance in timing.[[end instances]] satisfying (instance.[[interval]] is ~none~)
+      set timing.[[begin instances]] = all instance in timing.[[begin instances]] satisfying (DoesATimeStay(instance, to) is true)
+      set timing.[[end instances]] = all instance in timing.[[end instances]] satisfying (DoesATimeStay(instance, to) is true)
       set timing.[[current interval]] = ~none~
       set timing.[[last interval]] = ~none~
       set timing.[[is active]] = false

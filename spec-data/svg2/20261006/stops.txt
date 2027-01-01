@@ -17,9 +17,7 @@ TheDecodedImageOf: may stop: nothing gives: [[response URL]], from IsInTheMaskPa
 TheEmbeddingElementOf: may stop: nothing gives: [[node navigable]], from LinkIntoAView, TheBackdropOfAnSVGDocument, TheBackgroundOf, TheColorOfTheTileAt, ThePictureInARectangle, TheRootElementGroup, TheShapeOfAChildOfAClipPath, TheSystemInsideAMarker, TheValueOfAMaskElementAt
 TheGlyphCellOf: stops: nothing gives: [[global index]]
 TheGlyphsOfAChunk: stops: nothing gives: [[global index]]
-TheLanguagePreferencesOfTheUser: may stop: nothing gives: [[navigator]], from BeginTheAnimationsOf, CanAnAnimationElementPlay, ContributesToAClippingPathOrMask, HasAnAncestorWithinTheMarkerThatHidesIt, IsANonRenderedElement, IsAddressable, IsDrawn, IsLeftOutOfTheBoxOf, IsOfSemanticImportance, TheChildThatASwitchRenders, TheShapeOfAChildOfAClipPath, TheShapeOfAClipPath, TheTextsForTheNameAndTheDescriptionOf, TheUsedDisplayOfText
 TheObjectKeptFor: may stop: nothing gives: [[kept objects]], from get SVGFitToViewBox.preserveAspectRatio, get SVGFitToViewBox.viewBox
 TheStyleSheetOfAProcessingInstruction: stops: nothing gives: [[associated CSS style sheet]]
 TheStyleSheetsOfTheDocument: may stop: nothing gives: [[associated CSS style sheet]], from TheStyleSheetsForTheElement, WhenAReferencedDocumentSubtreeChanges, WhenTheReferenceOfAUseElementIsSet
-TheTimelineOfAnimationsIn: stops: nothing gives: [[default document timeline]]
 TheTypographicCharacterAt: stops: nothing gives: [[global index]]

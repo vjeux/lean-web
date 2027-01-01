@@ -13,78 +13,97 @@ open Ecma Ecma.Notation
 
 /-- The algorithms, by id. -/
 def algs : NameMap Alg :=
-  .node n%"TheAnimationElementsOf" «TheAnimationElementsOf»
-    (.node n%"get TimeEvent.view" «get TimeEvent.view»
-      (.node n%"AddAnimatedValues" «AddAnimatedValues»
+  .node n%"WhenADocumentHasLoaded" «WhenADocumentHasLoaded»
+    (.node n%"TheMotionFunctionOf" «TheMotionFunctionOf»
+      (.node n%"IsAnimationActive" «IsAnimationActive»
         (.node n%"TheKeyPointsOf" «TheKeyPointsOf»
-          (.node n%"CanHaveAMotion" «CanHaveAMotion»
-            (.node n%"IsAnimatable" «IsAnimatable» (.node n%"TheTimingOf" «TheTimingOf» .leaf .leaf)
-              .leaf) (.node n%"FireATimeEvent" «FireATimeEvent» .leaf .leaf))
-          (.node n%"TheClockValueOf" «TheClockValueOf»
-            (.node n%"ANumberOfAValue" «ANumberOfAValue» .leaf .leaf)
-            (.node n%"TheMotionPathOf" «TheMotionPathOf» .leaf .leaf)))
-        (.node n%"TheKindOfADataType" «TheKindOfADataType»
-          (.node n%"WhenTheClockMoves" «WhenTheClockMoves»
-            (.node n%"TheValuesListedIn" «TheValuesListedIn»
-              (.node n%"IsAnimationActive" «IsAnimationActive» .leaf .leaf) .leaf)
-            (.node n%"TheAnimatedValueOf" «TheAnimatedValueOf» .leaf .leaf))
-          (.node n%"TheTargetElementOf" «TheTargetElementOf»
-            (.node n%"TheNumbersOfAValue" «TheNumbersOfAValue» .leaf .leaf)
-            (.node n%"TheTransformTypeOf" «TheTransformTypeOf» .leaf .leaf))))
-      (.node n%"TheMatrixOfTheMotion" «TheMatrixOfTheMotion»
-        (.node n%"ParseAnAnimatedValue" «ParseAnAnimatedValue»
-          (.node n%"TheValueWithNumbers" «TheValueWithNumbers»
-            (.node n%"TheMotionFunctionOf" «TheMotionFunctionOf»
-              (.node n%"SetTheCurrentTimeOf" «SetTheCurrentTimeOf» .leaf .leaf) .leaf)
-            (.node n%"BeginTheAnimationsOf" «BeginTheAnimationsOf» .leaf .leaf))
-          (.node n%"TheDistanceForPacing" «TheDistanceForPacing»
-            (.node n%"PauseTheAnimationsAt" «PauseTheAnimationsAt» .leaf .leaf)
-            (.node n%"TheKindOfAnAttribute" «TheKindOfAnAttribute» .leaf .leaf)))
-        (.node n%"IsAPropertyAnimatable" «IsAPropertyAnimatable»
-          (.node n%"get TimeEvent.detail" «get TimeEvent.detail»
-            (.node n%"TheMotionTransformOf" «TheMotionTransformOf» .leaf .leaf)
-            (.node n%"DoesAGrammarHaveAType" «DoesAGrammarHaveAType» .leaf .leaf))
-          (.node n%"TheDistanceToAPointOn" «TheDistanceToAPointOn»
-            (.node n%"IsATransformAttribute" «IsATransformAttribute» .leaf .leaf)
-            (.node n%"WithTheImpliedNumbers" «WithTheImpliedNumbers» .leaf .leaf)))))
-    (.node n%"TheDistancesAlongAMotionPath" «TheDistancesAlongAMotionPath»
-      (.node n%"TheTransformOfAnAnimation" «TheTransformOfAnAnimation»
-        (.node n%"TimeEvent.initTimeEvent" «TimeEvent.initTimeEvent»
-          (.node n%"TheDirectionAtADistance" «TheDirectionAtADistance»
-            (.node n%"ParseAPairOfCoordinates" «ParseAPairOfCoordinates»
-              (.node n%"TheRowOfAnAttributeFor" «TheRowOfAnAttributeFor» .leaf .leaf) .leaf)
-            (.node n%"TheMatrixOfAMotionValue" «TheMatrixOfAMotionValue» .leaf .leaf))
-          (.node n%"TheRotationOnAMotionPath" «TheRotationOnAMotionPath»
-            (.node n%"TheModeForPacedAnimation" «TheModeForPacedAnimation» .leaf .leaf)
-            (.node n%"TheKindOfTheAnimatedValue" «TheKindOfTheAnimatedValue» .leaf .leaf)))
-        (.node n%"TheTimelineOfAnSVGFragment" «TheTimelineOfAnSVGFragment»
-          (.node n%"TheAnimatedDeclarationsFor" «TheAnimatedDeclarationsFor»
-            (.node n%"TheValueWithoutAnimations" «TheValueWithoutAnimations» .leaf .leaf)
-            (.node n%"TheBaseValueForAnAnimation" «TheBaseValueForAnAnimation» .leaf .leaf))
-          (.node n%"SVGSVGElement.getCurrentTime" «SVGSVGElement.getCurrentTime»
-            (.node n%"ParseTheNumbersOfATransform" «ParseTheNumbersOfATransform» .leaf .leaf)
-            (.node n%"SVGSVGElement.setCurrentTime" «SVGSVGElement.setCurrentTime» .leaf .leaf))))
-      (.node n%"SVGAnimationElement.beginElement" «SVGAnimationElement.beginElement»
-        (.node n%"IsOnlyForNonAdditiveAnimations" «IsOnlyForNonAdditiveAnimations»
-          (.node n%"TheNumbersOfTheTransformBelow" «TheNumbersOfTheTransformBelow»
-            (.node n%"SVGSVGElement.pauseAnimations" «SVGSVGElement.pauseAnimations»
-              (.node n%"TheRotationOfAStraightMotion" «TheRotationOfAStraightMotion» .leaf .leaf)
+          (.node n%"IsAnimatable" «IsAnimatable»
+            (.node n%"TheTimingOf" «TheTimingOf» (.node n%"IsAnOpacity" «IsAnOpacity» .leaf .leaf)
               .leaf)
-            (.node n%"TheOffsetOfTheLocalTimeZoneAt" «TheOffsetOfTheLocalTimeZoneAt» .leaf .leaf))
-          (.node n%"SVGSVGElement.animationsPaused" «SVGSVGElement.animationsPaused»
-            (.node n%"SVGAnimationElement.endElement" «SVGAnimationElement.endElement» .leaf .leaf)
-            (.node n%"SVGSVGElement.unpauseAnimations" «SVGSVGElement.unpauseAnimations» .leaf .leaf)))
-        (.node n%"SVGAnimationElement.beginElementAt" «SVGAnimationElement.beginElementAt»
-          (.node n%"SVGAnimationElement.getStartTime" «SVGAnimationElement.getStartTime»
-            (.node n%"SVGAnimationElement.endElementAt" «SVGAnimationElement.endElementAt» .leaf
+            (.node n%"FireATimeEvent" «FireATimeEvent»
+              (.node n%"CanHaveAMotion" «CanHaveAMotion» .leaf .leaf) .leaf))
+          (.node n%"TheMotionPathOf" «TheMotionPathOf»
+            (.node n%"TheClockValueOf" «TheClockValueOf»
+              (.node n%"ANumberOfAValue" «ANumberOfAValue» .leaf .leaf) .leaf)
+            (.node n%"AddAnimatedValues" «AddAnimatedValues» .leaf .leaf)))
+        (.node n%"TheNumbersOfAValue" «TheNumbersOfAValue»
+          (.node n%"TheAnimatedValueOf" «TheAnimatedValueOf»
+            (.node n%"WhenTheClockMoves" «WhenTheClockMoves»
+              (.node n%"TheValuesListedIn" «TheValuesListedIn» .leaf .leaf) .leaf)
+            (.node n%"TheKindOfADataType" «TheKindOfADataType» .leaf .leaf))
+          (.node n%"get TimeEvent.view" «get TimeEvent.view»
+            (.node n%"TheTransformTypeOf" «TheTransformTypeOf»
+              (.node n%"TheTargetElementOf" «TheTargetElementOf» .leaf .leaf) .leaf)
+            (.node n%"SetTheCurrentTimeOf" «SetTheCurrentTimeOf» .leaf .leaf))))
+      (.node n%"DoesAGrammarHaveAType" «DoesAGrammarHaveAType»
+        (.node n%"TheDistanceForPacing" «TheDistanceForPacing»
+          (.node n%"BeginTheAnimationsOf" «BeginTheAnimationsOf»
+            (.node n%"TheValueWithNumbers" «TheValueWithNumbers»
+              (.node n%"ThePathOfOneSubpath" «ThePathOfOneSubpath» .leaf .leaf) .leaf)
+            (.node n%"PauseTheAnimationsAt" «PauseTheAnimationsAt»
+              (.node n%"ParseAnAnimatedValue" «ParseAnAnimatedValue» .leaf .leaf) .leaf))
+          (.node n%"TheMotionTransformOf" «TheMotionTransformOf»
+            (.node n%"TheMatrixOfTheMotion" «TheMatrixOfTheMotion»
+              (.node n%"TheKindOfAnAttribute" «TheKindOfAnAttribute» .leaf .leaf) .leaf)
+            (.node n%"get TimeEvent.detail" «get TimeEvent.detail» .leaf .leaf)))
+        (.node n%"TheGrammarOfAProperty" «TheGrammarOfAProperty»
+          (.node n%"IsAnAnimationThatRuns" «IsAnAnimationThatRuns»
+            (.node n%"IsATransformAttribute" «IsATransformAttribute»
+              (.node n%"IsAPropertyAnimatable" «IsAPropertyAnimatable» .leaf .leaf) .leaf)
+            (.node n%"TheDistanceToAPointOn" «TheDistanceToAPointOn» .leaf .leaf))
+          (.node n%"TheInstanceInTheTreeOf" «TheInstanceInTheTreeOf»
+            (.node n%"TheAnimationElementsOf" «TheAnimationElementsOf»
+              (.node n%"WithTheImpliedNumbers" «WithTheImpliedNumbers» .leaf .leaf) .leaf)
+            (.node n%"TheRowOfAnAttributeFor" «TheRowOfAnAttributeFor» .leaf .leaf)))))
+    (.node n%"SVGSVGElement.pauseAnimations" «SVGSVGElement.pauseAnimations»
+      (.node n%"TheAnimatedDeclarationsFor" «TheAnimatedDeclarationsFor»
+        (.node n%"TheModeForPacedAnimation" «TheModeForPacedAnimation»
+          (.node n%"TheMatrixOfAMotionValue" «TheMatrixOfAMotionValue»
+            (.node n%"TheDirectionAtADistance" «TheDirectionAtADistance»
+              (.node n%"ParseAPairOfCoordinates" «ParseAPairOfCoordinates» .leaf .leaf) .leaf)
+            (.node n%"PlayTheAnimationsThatCan" «PlayTheAnimationsThatCan»
+              (.node n%"TimeEvent.initTimeEvent" «TimeEvent.initTimeEvent» .leaf .leaf) .leaf))
+          (.node n%"TheTransformOfAnAnimation" «TheTransformOfAnAnimation»
+            (.node n%"TheKindOfTheAnimatedValue" «TheKindOfTheAnimatedValue»
+              (.node n%"TheRotationOnAMotionPath" «TheRotationOnAMotionPath» .leaf .leaf) .leaf)
+            (.node n%"TheValueWithoutAnimations" «TheValueWithoutAnimations» .leaf .leaf)))
+        (.node n%"ParseTheNumbersOfATransform" «ParseTheNumbersOfATransform»
+          (.node n%"TheTimelineOfAnSVGFragment" «TheTimelineOfAnSVGFragment»
+            (.node n%"ThePointsOfADiscreteMotion" «ThePointsOfADiscreteMotion»
+              (.node n%"TheBaseValueForAnAnimation" «TheBaseValueForAnAnimation» .leaf .leaf) .leaf)
+            (.node n%"TheTimingsOfAllInstancesOf" «TheTimingsOfAllInstancesOf» .leaf .leaf))
+          (.node n%"TheDistancesAlongAMotionPath" «TheDistancesAlongAMotionPath»
+            (.node n%"SVGSVGElement.setCurrentTime" «SVGSVGElement.setCurrentTime»
+              (.node n%"SVGSVGElement.getCurrentTime" «SVGSVGElement.getCurrentTime» .leaf .leaf)
               .leaf)
-            (.node n%"TheFunctionsOfATransformAttribute" «TheFunctionsOfATransformAttribute» .leaf
+            (.node n%"TheRotationOfAStraightMotion" «TheRotationOfAStraightMotion» .leaf .leaf))))
+      (.node n%"removing steps of svg-animations" «removing steps of svg-animations»
+        (.node n%"SVGSVGElement.animationsPaused" «SVGSVGElement.animationsPaused»
+          (.node n%"IsOnlyForNonAdditiveAnimations" «IsOnlyForNonAdditiveAnimations»
+            (.node n%"TheOffsetOfTheLocalTimeZoneAt" «TheOffsetOfTheLocalTimeZoneAt»
+              (.node n%"TheNumbersOfTheTransformBelow" «TheNumbersOfTheTransformBelow» .leaf .leaf)
+              .leaf)
+            (.node n%"SVGAnimationElement.endElement" «SVGAnimationElement.endElement» .leaf .leaf))
+          (.node n%"SVGAnimationElement.endElementAt" «SVGAnimationElement.endElementAt»
+            (.node n%"SVGAnimationElement.beginElement" «SVGAnimationElement.beginElement»
+              (.node n%"SVGSVGElement.unpauseAnimations" «SVGSVGElement.unpauseAnimations» .leaf
+                .leaf) .leaf)
+            (.node n%"SVGAnimationElement.getStartTime" «SVGAnimationElement.getStartTime» .leaf
+              .leaf)))
+        (.node n%"SVGAnimationElement.getCurrentTime" «SVGAnimationElement.getCurrentTime»
+          (.node n%"insertion steps of svg-animations" «insertion steps of svg-animations»
+            (.node n%"TheFunctionsOfATransformAttribute" «TheFunctionsOfATransformAttribute»
+              (.node n%"ReferToTheElementsThatAreThereNow" «ReferToTheElementsThatAreThereNow» .leaf
+                .leaf) .leaf)
+            (.node n%"SVGAnimationElement.beginElementAt" «SVGAnimationElement.beginElementAt» .leaf
               .leaf))
-          (.node n%"SVGAnimationElement.getSimpleDuration" «SVGAnimationElement.getSimpleDuration»
-            (.node n%"SVGAnimationElement.getCurrentTime" «SVGAnimationElement.getCurrentTime» .leaf
-              .leaf)
+          (.node n%"attribute change steps of svg-animations"
+            «attribute change steps of svg-animations»
             (.node n%"get SVGAnimationElement.targetElement" «get SVGAnimationElement.targetElement»
-              .leaf .leaf)))))
+              (.node n%"SVGAnimationElement.getSimpleDuration"
+                «SVGAnimationElement.getSimpleDuration» .leaf .leaf) .leaf)
+            (.node n%"children changed steps of svg-animations"
+              «children changed steps of svg-animations» .leaf .leaf)))))
 
 /-- The syntax-directed operations, by name. -/
 def sdos : NameMap Sdo :=
@@ -124,7 +143,11 @@ def tables : NameMap (List (Lit × Lit)) :=
 
 /-- What the Records of a schema, the objects of a kind, properties, execution contexts and interfaces have. -/
 def members : NameMap (List Member) :=
-  .leaf
+  .node n%"TimeEvent"
+    [
+      { name := n%"view", type := .any, default := some .null },
+      { name := n%"detail", type := .kind .mathematicalValue, default := some (.math 0 1) }] .leaf
+    .leaf
 
 /-- The abstract methods of the Records of a schema. -/
 def abstractMethods : NameMap (List Name) :=

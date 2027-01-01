@@ -392,7 +392,9 @@ def propertyValue (name text : String) (units : Bool) : Option CV :=
 
 /-- What a text is by a grammar: the value of a property for `<'…'>`, a font as its text, and else what the grammar takes. -/
 def valueByGrammar (text grammar : String) : Option CV :=
+  let grammar := (grammar.replace "‘" "'").replace "’" "'"
   if grammar == "<filter-value-list>" then propertyValue "filter" text false else
+  if grammar == "<paint>" then propertyValue "fill" text true else
   if grammar == "<'font'>" then some (.s text) else
   if grammar == "<color>" then (colorOfText text).bind fun | (v, none) => some v | _ => none else
   if grammar == "<transform-list>" then propertyValue "transform" text true else

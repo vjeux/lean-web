@@ -1,6 +1,6 @@
 // What a browser runs the scripts with: the same functions as `lean-web-operations` gives them, and one answer for all cases, a line each: script, name, what it shows. A case that only our steps are asked
 // has its name there, and no answer.
-const files = (new URLSearchParams(location.search).get("files") ?? "shapes,strokes,boxes,markers,reflecting,pointers,paints,masks,filters,effects,backdrops,colors,blending,geometry,canvas").split(",");
+const files = (new URLSearchParams(location.search).get("files") ?? "shapes,strokes,boxes,markers,reflecting,pointers,paints,masks,filters,effects,backdrops,colors,blending,geometry,canvas,animation").split(",");
 let cases = [];
 globalThis.test = (name, body) => cases.push([name, body]);
 globalThis.internal = (name) => cases.push([name, null]);
@@ -57,6 +57,9 @@ globalThis.hit = (root, x, y) => {
   return found === root ? "svg" : root.contains(found) ? found.id : "none";
 };
 globalThis.focusable = (element) => { element.focus(); const has = document.activeElement === element; element.blur(); return has; };
+// What each step gives once its events have come: a browser raises those of an animation some time behind what a script does.
+globalThis.later = async (steps, read) => { const said = []; for (const step of steps) { step(); await new Promise((done) => requestAnimationFrame(() => setTimeout(done, 20))); said.push(read()); } return said.join(" | "); };
+globalThis.style = (element, name) => getComputedStyle(element).getPropertyValue(name);
 (async () => {
   const lines = [];
   for (const file of files) {

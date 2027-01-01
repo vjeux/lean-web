@@ -25,6 +25,7 @@ prose InterfaceSVGSVGElement: An SVGSVGElement object maintains an internal SVGP
     set point.[[associated element]] = object
     set object.[[current translate point object]] = point
     set object.[[view object]] = ~none~
+    set object.[[animation timeline]] = ~none~
 
 helper processing-modes: a document is in the dynamic interactive mode until something that refers to it says another one, and nothing is moved or magnified in it
 
@@ -35,7 +36,9 @@ helper processing-modes: a document is in the dynamic interactive mode until som
     set object.[[shown by]] = null
     set object.[[view]] = ~none~
     set object.[[documents being fetched]] = MapOf()
-    set object.[[animation timeline]] = ~none~
+    set object.[[delays the load event]] = false
+    set object.[[animation timelines]] = « »
+    set object.[[have its animations begun]] = false
     set object.[[magnification and panning transform]] = « 1, 0, 0, 1, 0, 0 »
     set object.[[hovered element]] = null
     set object.[[active element]] = null

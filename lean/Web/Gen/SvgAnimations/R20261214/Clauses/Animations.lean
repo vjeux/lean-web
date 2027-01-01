@@ -32,7 +32,26 @@ def «TheTargetElementOf» : Alg :=
               .not
                 (.is (.field (.var n%"target") n%"node document")
                   (.field (.var n%"element") n%"node document"))]) [.return_ 0x0300 (.lit .null)] [],
-        .return_ 0x04 (.var n%"target")] }
+        .return_ 0x04 (.call n%"TheInstanceInTheTreeOf" [.var n%"element", .var n%"target"])] }
+
+def «TheInstanceInTheTreeOf» : Alg :=
+  { id := n%"TheInstanceInTheTreeOf",
+    clause := n%"TargetElement",
+    params := [{ name := n%"element" }, { name := n%"target" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01 (.is (.call n%"Root" [.var n%"target"]) (.call n%"Root" [.var n%"element"]))
+          [.return_ 0x0100 (.var n%"target")] [],
+        .forEach 0x02 n%"one" (.call n%"InclusiveDescendants" [.call n%"Root" [.var n%"element"]])
+          [
+            .if_ 0x0201
+              (.and
+                [
+                  .is (.call n%"IsAnSVGElement" [.var n%"one"]) (.lit (.bool true)),
+                  .is (.field (.var n%"one") n%"corresponding element") (.var n%"target")])
+              [.return_ 0x020100 (.var n%"one")] []],
+        .return_ 0x03 (.lit .null)] }
 
 def «TheKindOfTheAnimatedValue» : Alg :=
   { id := n%"TheKindOfTheAnimatedValue",
@@ -188,9 +207,7 @@ def «TheKindOfAnAttribute» : Alg :=
       [
         .let_ 0x01 n%"grammar" (.call n%"TheGrammarOfAnAttribute" [.lit .null, .var n%"name"]),
         .if_ 0x02 (.is (.var n%"grammar") (.lit (.enum n%"a property's")))
-          [
-            .set 0x0200 (.var n%"grammar")
-              (.call n%"TheGrammarOfTheAttributeDefinitionTable" [.var n%"name"])] [],
+          [.set 0x0200 (.var n%"grammar") (.call n%"TheGrammarOfAProperty" [.var n%"name"])] [],
         .if_ 0x03 (.not (.isA (.var n%"grammar") .string))
           [.return_ 0x0300 (.lit (.enum n%"other"))] [],
         .if_ 0x04
@@ -232,6 +249,40 @@ def «TheKindOfAnAttribute» : Alg :=
                     (.lit (.string u%"yes"))])
               [.return_ 0x060100 (.call n%"TheKindOfADataType" [.var n%"type"])] []],
         .return_ 0x07 (.lit (.enum n%"other"))] }
+
+set_option exponentiation.threshold 16777216 in
+def «TheGrammarOfAProperty» : Alg :=
+  { id := n%"TheGrammarOfAProperty",
+    clause := n%"AnimationAttributesAndProperties",
+    params := [{ name := n%"name" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01
+          (.isOneOf (.var n%"name") [.lit (.string u%"color"), .lit (.string u%"stop-color")])
+          [.return_ 0x0100 (.lit (.string u%"<color>"))] [],
+        .if_ 0x02 (.is (.call n%"IsAnOpacity" [.var n%"name"]) (.lit (.bool true)))
+          [.return_ 0x0200 (.lit (.string u%"<number> | <percentage>"))] [],
+        .if_ 0x03 (.is (.var n%"name") (.lit (.string u%"font-size")))
+          [
+            .return_ 0x0300
+              (.lit
+                (.string u%"<absolute-size> | <relative-size> | <length-percentage [0,∞]> | math"))]
+          [],
+        .if_ 0x04
+          (.isOneOf (.var n%"name")
+            [.lit (.string u%"letter-spacing"), .lit (.string u%"word-spacing")])
+          [.return_ 0x0400 (.lit (.string u%"normal | <length-percentage>"))] [],
+        .if_ 0x05 (.is (.var n%"name") (.lit (.string u%"baseline-shift")))
+          [
+            .return_ 0x0500
+              (.lit (.string u%"<length-percentage> | sub | super | top | center | bottom"))] [],
+        .if_ 0x06 (.is (.var n%"name") (.lit (.string u%"font-size-adjust")))
+          [.return_ 0x0600 (.lit (.string u%"none | <number [0,∞]>"))] [],
+        .let_ 0x07 n%"value" (.call n%"TheValueOfAFilterProperty" [.var n%"name"]),
+        .if_ 0x08 (.not (.is (.var n%"value") (.lit (.enum n%"none"))))
+          [.return_ 0x0800 (.var n%"value")] [],
+        .return_ 0x09 (.call n%"TheGrammarOfTheAttributeDefinitionTable" [.var n%"name"])] }
 
 def «DoesAGrammarHaveAType» : Alg :=
   { id := n%"DoesAGrammarHaveAType",
@@ -289,11 +340,24 @@ def «ParseAnAnimatedValue» : Alg :=
               (.call n%"ParseAPropertyValue" [.lit (.string u%"transform"), .var n%"text"])] [],
         .if_ 0x06 (.is (.var n%"kind") (.lit (.enum n%"other"))) [.return_ 0x0600 (.var n%"text")]
           [],
-        .let_ 0x07 n%"value"
+        .if_ 0x07
+          (.and
+            [
+              .is (.var n%"text") (.lit (.string u%"inherit")),
+              .is (.call n%"IsAPresentationAttribute" [.var n%"name"]) (.lit (.bool true))])
+          [
+            .return_ 0x0700
+              (.call n%"TheNumbersOfAValue"
+                [
+                  .var n%"target",
+                  .var n%"name",
+                  .var n%"kind",
+                  .call n%"TheInheritedValueOf" [.var n%"target", .var n%"name"]])] [],
+        .let_ 0x08 n%"value"
           (.call n%"ParseAnAttributeValue" [.var n%"target", .var n%"name", .var n%"text"]),
-        .if_ 0x08 (.is (.var n%"value") (.lit (.enum n%"failure")))
-          [.return_ 0x0800 (.lit (.enum n%"failure"))] [],
-        .return_ 0x09
+        .if_ 0x09 (.is (.var n%"value") (.lit (.enum n%"failure")))
+          [.return_ 0x0900 (.lit (.enum n%"failure"))] [],
+        .return_ 0x0A
           (.call n%"TheNumbersOfAValue"
             [.var n%"target", .var n%"name", .var n%"kind", .var n%"value"])] }
 
@@ -310,7 +374,11 @@ def «TheNumbersOfAValue» : Alg :=
               [.return_ 0x010100 (.var n%"value")] [],
             .return_ 0x0102
               (.call n%"TheSRGBComponentsOf"
-                [.call n%"ResolvedColor" [.var n%"value", .var n%"element"]])] [],
+                [
+                  .call n%"ResolvedColor"
+                    [
+                      .call n%"TheComputedColorOf" [.var n%"value", .var n%"element"],
+                      .var n%"element"]])] [],
         .if_ 0x02 (.isA (.var n%"value") (.kind .list))
           [
             .return_ 0x0200
@@ -322,7 +390,12 @@ def «TheNumbersOfAValue» : Alg :=
                       .return_ 0x020000
                         (.call n%"ANumberOfAValue" [.var n%"element", .var n%"name", .var n%"one"])]])]
           [],
-        .if_ 0x03 (.isA (.var n%"value") (.record n%"enum")) [.return_ 0x0300 (.var n%"value")] [],
+        .if_ 0x03
+          (.and
+            [
+              .not (.isA (.var n%"value") (.kind .record)),
+              .not (.isA (.var n%"value") (.kind .mathematicalValue))])
+          [.return_ 0x0300 (.var n%"value")] [],
         .return_ 0x04
           (.list [.call n%"ANumberOfAValue" [.var n%"element", .var n%"name", .var n%"value"]])] }
 
@@ -393,9 +466,34 @@ def «TheAnimatedValueOf» : Alg :=
               .is (.var n%"name") (.lit (.string u%"the motion")),
               .is (.call n%"IsATransformAttribute" [.var n%"name"]) (.lit (.bool true))])
           [.return_ 0x0300 (.var n%"value")] [],
-        .return_ 0x04
+        .let_ 0x04 n%"animated"
           (.call n%"TheValueWithNumbers"
-            [.call n%"TheKindOfAnAttribute" [.var n%"name"], .var n%"value"])] }
+            [.call n%"TheKindOfAnAttribute" [.var n%"name"], .var n%"value"]),
+        .if_ 0x05
+          (.and
+            [
+              .is (.call n%"IsAnOpacity" [.var n%"name"]) (.lit (.bool true)),
+              .isA (.var n%"animated") (.kind .mathematicalValue)])
+          [.return_ 0x0500 (.prim .clamp [.var n%"animated", .lit (.math 0 1), .lit (.math 1 1)])]
+          [],
+        .return_ 0x06 (.var n%"animated")] }
+
+def «IsAnOpacity» : Alg :=
+  { id := n%"IsAnOpacity",
+    clause := n%"AnimationAttributesAndProperties",
+    params := [{ name := n%"name" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01
+          (.isOneOf (.var n%"name")
+            [
+              .lit (.string u%"opacity"),
+              .lit (.string u%"fill-opacity"),
+              .lit (.string u%"stroke-opacity"),
+              .lit (.string u%"stop-opacity"),
+              .lit (.string u%"flood-opacity")]) [.return_ 0x0100 (.lit (.bool true))] [],
+        .return_ 0x02 (.lit (.bool false))] }
 
 def «TheBaseValueForAnAnimation» : Alg :=
   { id := n%"TheBaseValueForAnAnimation",
@@ -457,32 +555,31 @@ def «TheAnimatedDeclarationsFor» : Alg :=
     body := .steps
       [
         .let_ 0x01 n%"declarations" (.call n%"MapOf" []),
-        .let_ 0x02 n%"timeline" (.call n%"TheTimelineOf" [.var n%"element"]),
-        .if_ 0x03
-          (.or
-            [
-              .is (.var n%"timeline") (.lit (.enum n%"none")),
-              .is (.field (.var n%"timeline") n%"has begun") (.lit (.bool false))])
-          [.return_ 0x0300 (.var n%"declarations")] [],
-        .forEach 0x04 n%"timing" (.field (.var n%"timeline") n%"timings")
+        .forEach 0x02 n%"timeline"
+          (.field (.field (.var n%"element") n%"node document") n%"animation timelines")
           [
-            .let_ 0x0401 n%"name"
-              (.call n%"TheAttributeNameOf" [.field (.var n%"timing") n%"element"]),
-            .if_ 0x0402
-              (.and
-                [
-                  .is (.call n%"TheTargetElementOf" [.field (.var n%"timing") n%"element"])
-                    (.var n%"element"),
-                  .is (.call n%"IsAPresentationAttribute" [.var n%"name"]) (.lit (.bool true)),
-                  .is (.call n%"HasAnEffectNow" [.var n%"timing"]) (.lit (.bool true))])
+            .perform 0x0201 (.call n%"SampleTheTimeline" [.var n%"timeline"]),
+            .forEach 0x0202 n%"timing" (.field (.var n%"timeline") n%"timings")
               [
-                .perform 0x040200
-                  (.call n%"MapSet"
+                .let_ 0x020201 n%"name"
+                  (.call n%"TheAttributeNameOf" [.field (.var n%"timing") n%"element"]),
+                .if_ 0x020202
+                  (.and
                     [
-                      .var n%"declarations",
-                      .var n%"name",
-                      .call n%"TheAnimatedValueOf" [.var n%"element", .var n%"name"]])] []],
-        .return_ 0x05 (.var n%"declarations")] }
+                      .is
+                        (.call n%"DoesAnAnimationElementAffect"
+                          [.field (.var n%"timing") n%"element", .var n%"element"])
+                        (.lit (.bool true)),
+                      .is (.call n%"IsAPresentationAttribute" [.var n%"name"]) (.lit (.bool true)),
+                      .is (.call n%"HasAnEffectNow" [.var n%"timing"]) (.lit (.bool true))])
+                  [
+                    .perform 0x02020200
+                      (.call n%"MapSet"
+                        [
+                          .var n%"declarations",
+                          .var n%"name",
+                          .call n%"TheAnimatedValueOf" [.var n%"element", .var n%"name"]])] []]],
+        .return_ 0x03 (.var n%"declarations")] }
 
 def «TheDistanceForPacing» : Alg :=
   { id := n%"TheDistanceForPacing",
@@ -802,7 +899,9 @@ def «TheDirectionAtADistance» : Alg :=
                   [
                     .return_ 0x03020100
                       (.call n%"TheDirectionAtAPart"
-                        [.var n%"drawn", .prim .div [.var n%"left", .var n%"length"]])] [],
+                        [
+                          .var n%"drawn",
+                          .call n%"ThePartAtADistance" [.var n%"drawn", .var n%"left"]])] [],
                 .set 0x030202 (.var n%"direction")
                   (.call n%"TheDirectionAtAPart" [.var n%"drawn", .lit (.math 1 1)]),
                 .set 0x030203 (.var n%"left") (.prim .sub [.var n%"left", .var n%"length"])] []],
@@ -883,6 +982,44 @@ def «TheDistancesAlongAMotionPath» : Alg :=
             .act 0x0802 .append [.var n%"at", .var n%"distances"]],
         .return_ 0x09 (.var n%"distances")] }
 
+def «ThePointsOfADiscreteMotion» : Alg :=
+  { id := n%"ThePointsOfADiscreteMotion",
+    clause := n%"AnimateMotionElement",
+    params := [{ name := n%"path" }],
+    quantities := true,
+    body := .steps
+      [
+        .note 0x01,
+        .let_ 0x02 n%"points" (.list []),
+        .forEach 0x03 n%"i"
+          (.call n%"TheExclusiveRange"
+            [.lit (.math 0 1), .call n%"SizeOf" [.field (.var n%"path") n%"subpaths"]])
+          [
+            .let_ 0x0301 n%"at" (.lit (.math 0 1)),
+            .act 0x0302 .append [.list [.var n%"at", .var n%"i"], .var n%"points"],
+            .forEach 0x0303 n%"drawn"
+              (.call n%"TheDrawnSegmentsOf"
+                [.call n%"ThePathOfOneSubpath" [.var n%"path", .var n%"i"]])
+              [
+                .set 0x030301 (.var n%"at")
+                  (.prim .add [.var n%"at", .call n%"TheLengthOfASegment" [.var n%"drawn"]]),
+                .act 0x030302 .append [.list [.var n%"at", .var n%"i"], .var n%"points"]]],
+        .return_ 0x04 (.var n%"points")] }
+
+def «ThePathOfOneSubpath» : Alg :=
+  { id := n%"ThePathOfOneSubpath",
+    clause := n%"AnimateMotionElement",
+    params := [{ name := n%"path" }, { name := n%"i" }],
+    quantities := true,
+    body := .steps
+      [
+        .let_ 0x01 n%"one" (.call n%"NewPath" []),
+        .act 0x02 .append
+          [
+            .call n%"ItemAt" [.field (.var n%"path") n%"subpaths", .var n%"i"],
+            .field (.var n%"one") n%"subpaths"],
+        .return_ 0x03 (.var n%"one")] }
+
 def «TheMotionFunctionOf» : Alg :=
   { id := n%"TheMotionFunctionOf",
     clause := n%"AnimateMotionElement",
@@ -904,7 +1041,13 @@ def «TheMotionFunctionOf» : Alg :=
               .var n%"distances",
               .closure false [{ name := n%"distance" }] []
                 [.return_ 0x0600 (.list [.var n%"distance"])]]),
-        .let_ 0x07 n%"function"
+        .if_ 0x07
+          (.and
+            [
+              .is (.var n%"mode") (.lit (.string u%"discrete")),
+              .is (.call n%"TheKeyPointsOf" [.var n%"element"]) (.lit (.enum n%"none"))])
+          [.set 0x0700 (.var n%"values") (.call n%"ThePointsOfADiscreteMotion" [.var n%"path"])] [],
+        .let_ 0x08 n%"function"
           (.record n%"animation function"
             [n%"kind", n%"form", n%"values", n%"mode", n%"key times", n%"splines"]
             [
@@ -914,23 +1057,23 @@ def «TheMotionFunctionOf» : Alg :=
               .var n%"mode",
               .lit (.enum n%"none"),
               .lit (.enum n%"none")]),
-        .if_ 0x08 (.not (.is (.var n%"mode") (.lit (.string u%"paced"))))
+        .if_ 0x09 (.not (.is (.var n%"mode") (.lit (.string u%"paced"))))
           [
-            .let_ 0x0801 n%"times" (.call n%"TheKeyTimesOf" [.var n%"element", .var n%"function"]),
-            .if_ 0x0802 (.is (.var n%"times") (.lit (.enum n%"failure")))
-              [.return_ 0x080200 (.lit (.enum n%"no effect"))] [],
-            .set 0x0803 (.field (.var n%"function") n%"key times") (.var n%"times")] [],
-        .if_ 0x09 (.is (.var n%"mode") (.lit (.string u%"spline")))
+            .let_ 0x0901 n%"times" (.call n%"TheKeyTimesOf" [.var n%"element", .var n%"function"]),
+            .if_ 0x0902 (.is (.var n%"times") (.lit (.enum n%"failure")))
+              [.return_ 0x090200 (.lit (.enum n%"no effect"))] [],
+            .set 0x0903 (.field (.var n%"function") n%"key times") (.var n%"times")] [],
+        .if_ 0x0A (.is (.var n%"mode") (.lit (.string u%"spline")))
           [
-            .let_ 0x0901 n%"splines"
+            .let_ 0x0A01 n%"splines"
               (.call n%"TheKeySplinesOf"
                 [
                   .var n%"element",
                   .call n%"SizeOf" [.call n%"TheKeyTimesOrEvenOnes" [.var n%"function"]]]),
-            .if_ 0x0902 (.is (.var n%"splines") (.lit (.enum n%"failure")))
-              [.return_ 0x090200 (.lit (.enum n%"no effect"))] [],
-            .set 0x0903 (.field (.var n%"function") n%"splines") (.var n%"splines")] [],
-        .return_ 0x0A (.var n%"function")] }
+            .if_ 0x0A02 (.is (.var n%"splines") (.lit (.enum n%"failure")))
+              [.return_ 0x0A0200 (.lit (.enum n%"no effect"))] [],
+            .set 0x0A03 (.field (.var n%"function") n%"splines") (.var n%"splines")] [],
+        .return_ 0x0B (.var n%"function")] }
 
 def «TheMotionTransformOf» : Alg :=
   { id := n%"TheMotionTransformOf",
@@ -961,15 +1104,28 @@ def «TheMatrixOfAMotionValue» : Alg :=
     body := .steps
       [
         .let_ 0x01 n%"path" (.call n%"TheMotionPathOf" [.var n%"element"]),
-        .if_ 0x02 (.not (.is (.var n%"path") (.lit (.enum n%"none"))))
+        .if_ 0x02
+          (.and
+            [
+              .not (.is (.var n%"path") (.lit (.enum n%"none"))),
+              .compare .eq (.call n%"SizeOf" [.var n%"numbers"]) (.lit (.math 2 1))])
           [
             .return_ 0x0200
               (.call n%"TheMatrixOfTheMotion"
                 [
                   .var n%"element",
+                  .call n%"ThePathOfOneSubpath"
+                    [.var n%"path", .call n%"ItemAt" [.var n%"numbers", .lit (.math 1 1)]],
+                  .call n%"ItemAt" [.var n%"numbers", .lit (.math 0 1)]])] [],
+        .if_ 0x03 (.not (.is (.var n%"path") (.lit (.enum n%"none"))))
+          [
+            .return_ 0x0300
+              (.call n%"TheMatrixOfTheMotion"
+                [
+                  .var n%"element",
                   .var n%"path",
                   .call n%"ItemAt" [.var n%"numbers", .lit (.math 0 1)]])] [],
-        .return_ 0x03
+        .return_ 0x04
           (.call n%"Multiplied"
             [
               .call n%"Matrix2D"
@@ -1064,62 +1220,297 @@ def «TheDistanceToAPointOn» : Alg :=
 def «BeginTheAnimationsOf» : Alg :=
   { id := n%"BeginTheAnimationsOf",
     clause := n%"RelationshipToSMILAnimation",
-    params := [{ name := n%"document" }],
+    params := [{ name := n%"root" }],
     quantities := true,
     body := .steps
       [
-        .let_ 0x01 n%"root" (.call n%"DocumentElement" [.var n%"document"]),
-        .let_ 0x02 n%"elements" (.list []),
-        .forEach 0x02 n%"element" (.call n%"InclusiveDescendants" [.var n%"root"])
-          [
-            .if_ 0x02
-              (.and
+        .let_ 0x01 n%"timeline" (.call n%"TheTimelineOfAnSVGFragment" [.var n%"root"]),
+        .if_ 0x02 (.is (.field (.var n%"timeline") n%"has begun") (.lit (.bool true)))
+          [.return_ 0x0200 (.lit (.enum n%"unused"))] [],
+        .set 0x03 (.field (.var n%"timeline") n%"elements")
+          (.mustBeNormal
+            (.apply
+              (.closure true [] [n%"root"]
                 [
-                  .is (.call n%"IsAnAnimationElement" [.var n%"element"]) (.lit (.bool true)),
-                  .is (.call n%"DoesConditionalProcessingEvaluateToTrue" [.var n%"element"])
-                    (.lit (.bool true))]) [.act 0x02 .append [.var n%"element", .var n%"elements"]]
-              []],
-        .let_ 0x03 n%"timeline"
-          (.record n%"animation timeline"
-            [
-              n%"document",
-              n%"elements",
-              n%"timings",
-              n%"time",
-              n%"has begun",
-              n%"is paused",
-              n%"time to seek to",
-              n%"wallclock begin",
-              n%"time zone offset"]
-            [
-              .var n%"document",
-              .var n%"elements",
-              .list [],
-              .lit (.math 0 1),
-              .lit (.bool false),
-              .lit (.bool false),
-              .lit (.enum n%"none"),
-              .lit (.math 0 1),
-              .lit (.math 0 1)]),
-        .if_ 0x04
-          (.not (.is (.field (.var n%"document") n%"animation timeline") (.lit (.enum n%"none"))))
+                  .let_ 0x00 n%"the element there are" (.list []),
+                  .forEach 0x00 n%"element"
+                    (.call n%"ShadowIncludingInclusiveDescendants" [.var n%"root"])
+                    [
+                      .if_ 0x00
+                        (.is (.call n%"IsAnAnimationThatRuns" [.var n%"element"])
+                          (.lit (.bool true)))
+                        [.act 0x00 .append [.var n%"element", .var n%"the element there are"]] []],
+                  .return_ 0x00 (.var n%"the element there are")]) [])),
+        .act 0x04 .append
           [
-            .set 0x0401 (.field (.var n%"timeline") n%"is paused")
-              (.field (.field (.var n%"document") n%"animation timeline") n%"is paused"),
-            .set 0x0402 (.field (.var n%"timeline") n%"time to seek to")
-              (.field (.field (.var n%"document") n%"animation timeline") n%"time to seek to")] [],
+            .var n%"timeline",
+            .field (.field (.var n%"root") n%"node document") n%"animation timelines"],
         .set 0x05 (.field (.var n%"timeline") n%"wallclock begin")
           (.prim .div [.prim .toMath [.prim .currentTime []], .lit (.math 1000 1)]),
         .set 0x06 (.field (.var n%"timeline") n%"time zone offset")
           (.call n%"TheOffsetOfTheLocalTimeZoneAt" [.prim .currentTime []]),
-        .set 0x07 (.field (.var n%"document") n%"animation timeline") (.var n%"timeline"),
-        .perform 0x08 (.call n%"StartTheTimeline" [.var n%"timeline"]),
-        .if_ 0x09 (.isA (.field (.var n%"timeline") n%"time to seek to") (.kind .mathematicalValue))
+        .perform 0x07 (.call n%"StartTheTimeline" [.var n%"timeline"]),
+        .if_ 0x08 (.isA (.field (.var n%"timeline") n%"time to seek to") (.kind .mathematicalValue))
           [
-            .perform 0x0900
+            .perform 0x0800
               (.call n%"SeekTheTimeline"
                 [.var n%"timeline", .field (.var n%"timeline") n%"time to seek to"])] [],
-        .return_ 0x0A (.lit (.enum n%"unused"))] }
+        .return_ 0x09 (.lit (.enum n%"unused"))] }
+
+def «IsAnAnimationThatRuns» : Alg :=
+  { id := n%"IsAnAnimationThatRuns",
+    clause := n%"RelationshipToSMILAnimation",
+    params := [{ name := n%"element" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01
+          (.and
+            [
+              .is (.call n%"IsAnAnimationElement" [.var n%"element"]) (.lit (.bool true)),
+              .is (.call n%"CanAnAnimationElementPlay" [.var n%"element"]) (.lit (.bool true))])
+          [.return_ 0x0100 (.lit (.bool true))] [],
+        .return_ 0x02 (.lit (.bool false))] }
+
+def «WhenADocumentHasLoaded» : Alg :=
+  { id := n%"WhenADocumentHasLoaded",
+    clause := n%"RelationshipToSMILAnimation",
+    params := [{ name := n%"document" }],
+    quantities := true,
+    body := .steps
+      [
+        .set 0x01 (.field (.var n%"document") n%"have its animations begun") (.lit (.bool true)),
+        .forEach 0x02 n%"element" (.call n%"InclusiveDescendants" [.var n%"document"])
+          [
+            .if_ 0x0201
+              (.and
+                [
+                  .is (.call n%"IsAnSVGElementNamed" [.var n%"element", .lit (.string u%"svg")])
+                    (.lit (.bool true)),
+                  .is (.call n%"IsTheOutermostSVGElement" [.var n%"element"]) (.lit (.bool true))])
+              [.perform 0x020100 (.call n%"BeginTheAnimationsOf" [.var n%"element"])] []],
+        .return_ 0x03 (.lit (.enum n%"unused"))] }
+
+def «insertion steps of svg-animations» : Alg :=
+  { id := n%"insertion steps of svg-animations",
+    clause := n%"RelationshipToSMILAnimation",
+    params := [{ name := n%"insertedNode" }],
+    quantities := true,
+    body := .steps
+      [
+        .let_ 0x01 n%"document" (.field (.var n%"insertedNode") n%"node document"),
+        .if_ 0x02
+          (.or
+            [
+              .is (.call n%"IsAnSVGElement" [.var n%"insertedNode"]) (.lit (.bool false)),
+              .is (.field (.var n%"document") n%"have its animations begun") (.lit (.bool false)),
+              .is (.call n%"IsConnected" [.var n%"insertedNode"]) (.lit (.bool false))])
+          [.return_ 0x0200 (.lit (.enum n%"unused"))] [],
+        .if_ 0x03
+          (.and
+            [
+              .is (.call n%"IsAnSVGElementNamed" [.var n%"insertedNode", .lit (.string u%"svg")])
+                (.lit (.bool true)),
+              .is (.call n%"IsTheOutermostSVGElement" [.var n%"insertedNode"]) (.lit (.bool true))])
+          [
+            .if_ 0x0301
+              (.is
+                (.field (.call n%"TheTimelineOfAnSVGFragment" [.var n%"insertedNode"]) n%"has begun")
+                (.lit (.bool false)))
+              [.perform 0x030100 (.call n%"BeginTheAnimationsOf" [.var n%"insertedNode"])]
+              [
+                .if_ 0x0302
+                  (.not
+                    (.is
+                      (.call n%"IsAnItemOf"
+                        [
+                          .field (.var n%"insertedNode") n%"animation timeline",
+                          .field (.var n%"document") n%"animation timelines"]) (.lit (.bool true))))
+                  [
+                    .act 0x030200 .append
+                      [
+                        .field (.var n%"insertedNode") n%"animation timeline",
+                        .field (.var n%"document") n%"animation timelines"]] []]] [],
+        .let_ 0x04 n%"timeline" (.call n%"TheTimelineOf" [.var n%"insertedNode"]),
+        .if_ 0x05
+          (.and
+            [
+              .not (.is (.var n%"timeline") (.lit (.enum n%"none"))),
+              .is (.field (.var n%"timeline") n%"has begun") (.lit (.bool true)),
+              .is (.field (.var n%"insertedNode") n%"timing") (.lit (.enum n%"none")),
+              .is (.call n%"IsAnAnimationThatRuns" [.var n%"insertedNode"]) (.lit (.bool true))])
+          [
+            .perform 0x0500
+              (.call n%"AddAnAnimationElement" [.var n%"insertedNode", .var n%"timeline"])] [],
+        .return_ 0x06 (.lit (.enum n%"unused"))] }
+
+def «removing steps of svg-animations» : Alg :=
+  { id := n%"removing steps of svg-animations",
+    clause := n%"RelationshipToSMILAnimation",
+    params := [{ name := n%"removedNode" }, { name := n%"oldAncestor" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01 (.is (.call n%"IsAnSVGElement" [.var n%"removedNode"]) (.lit (.bool false)))
+          [.return_ 0x0100 (.lit (.enum n%"unused"))] [],
+        .let_ 0x02 n%"document" (.field (.var n%"removedNode") n%"node document"),
+        .if_ 0x03 (.not (.is (.field (.var n%"removedNode") n%"timing") (.lit (.enum n%"none"))))
+          [
+            .perform 0x0300
+              (.call n%"RemoveAnAnimationElement" [.field (.var n%"removedNode") n%"timing"])] [],
+        .if_ 0x04
+          (.and
+            [
+              .is (.call n%"IsAnSVGElementNamed" [.var n%"removedNode", .lit (.string u%"svg")])
+                (.lit (.bool true)),
+              .not
+                (.is (.field (.var n%"removedNode") n%"animation timeline") (.lit (.enum n%"none")))])
+          [
+            .set 0x0401 (.field (.var n%"document") n%"animation timelines")
+              (.mustBeNormal
+                (.apply
+                  (.closure true [] [n%"document", n%"removedNode"]
+                    [
+                      .let_ 0x00 n%"the one there are" (.list []),
+                      .forEach 0x00 n%"one" (.field (.var n%"document") n%"animation timelines")
+                        [
+                          .if_ 0x00
+                            (.not
+                              (.is (.var n%"one")
+                                (.field (.var n%"removedNode") n%"animation timeline")))
+                            [.act 0x00 .append [.var n%"one", .var n%"the one there are"]] []],
+                      .return_ 0x00 (.var n%"the one there are")]) []))] [],
+        .return_ 0x05 (.lit (.enum n%"unused"))] }
+
+def «children changed steps of svg-animations» : Alg :=
+  { id := n%"children changed steps of svg-animations",
+    clause := n%"TargetElement",
+    params := [{ name := n%"node" }],
+    quantities := true,
+    body := .steps
+      [
+        .perform 0x01
+          (.call n%"ReferToTheElementsThatAreThereNow" [.field (.var n%"node") n%"node document"]),
+        .if_ 0x02
+          (.is (.call n%"IsAnSVGElementNamed" [.var n%"node", .lit (.string u%"switch")])
+            (.lit (.bool true)))
+          [.perform 0x0200 (.call n%"PlayTheAnimationsThatCan" [.var n%"node"])] [],
+        .return_ 0x03 (.lit (.enum n%"unused"))] }
+
+def «PlayTheAnimationsThatCan» : Alg :=
+  { id := n%"PlayTheAnimationsThatCan",
+    clause := n%"RelationshipToSMILAnimation",
+    params := [{ name := n%"root" }],
+    quantities := true,
+    body := .steps
+      [
+        .let_ 0x01 n%"timeline" (.call n%"TheTimelineOf" [.var n%"root"]),
+        .if_ 0x02
+          (.or
+            [
+              .is (.var n%"timeline") (.lit (.enum n%"none")),
+              .is (.field (.var n%"timeline") n%"has begun") (.lit (.bool false))])
+          [.return_ 0x0200 (.lit (.enum n%"unused"))] [],
+        .forEach 0x03 n%"one" (.call n%"ShadowIncludingInclusiveDescendants" [.var n%"root"])
+          [
+            .if_ 0x0301
+              (.and
+                [
+                  .is (.call n%"IsAnSVGElement" [.var n%"one"]) (.lit (.bool true)),
+                  .is (.call n%"IsAnAnimationElement" [.var n%"one"]) (.lit (.bool true))])
+              [
+                .let_ 0x030101 n%"runs" (.call n%"IsAnAnimationThatRuns" [.var n%"one"]),
+                .if_ 0x030102
+                  (.and
+                    [
+                      .is (.var n%"runs") (.lit (.bool true)),
+                      .is (.field (.var n%"one") n%"timing") (.lit (.enum n%"none"))])
+                  [
+                    .perform 0x03010200
+                      (.call n%"AddAnAnimationElement" [.var n%"one", .var n%"timeline"])] [],
+                .if_ 0x030103
+                  (.and
+                    [
+                      .is (.var n%"runs") (.lit (.bool false)),
+                      .not (.is (.field (.var n%"one") n%"timing") (.lit (.enum n%"none")))])
+                  [
+                    .perform 0x03010300
+                      (.call n%"RemoveAnAnimationElement" [.field (.var n%"one") n%"timing"])] []]
+              []],
+        .return_ 0x04 (.lit (.enum n%"unused"))] }
+
+set_option exponentiation.threshold 16777216 in
+def «attribute change steps of svg-animations» : Alg :=
+  { id := n%"attribute change steps of svg-animations",
+    clause := n%"InterfaceSVGAnimationElement",
+    params := [
+      { name := n%"element" },
+      { name := n%"localName" },
+      { name := n%"oldValue" },
+      { name := n%"value" },
+      { name := n%"namespace" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01 (.is (.call n%"IsAnSVGElement" [.var n%"element"]) (.lit (.bool false)))
+          [.return_ 0x0100 (.lit (.enum n%"unused"))] [],
+        .if_ 0x02
+          (.and
+            [
+              .not (.is (.field (.var n%"element") n%"timing") (.lit (.enum n%"none"))),
+              .is (.var n%"namespace") (.lit .null),
+              .isOneOf (.var n%"localName")
+                [
+                  .lit (.string u%"begin"),
+                  .lit (.string u%"end"),
+                  .lit (.string u%"dur"),
+                  .lit (.string u%"repeatCount"),
+                  .lit (.string u%"repeatDur"),
+                  .lit (.string u%"min"),
+                  .lit (.string u%"max"),
+                  .lit (.string u%"restart")]])
+          [
+            .perform 0x0200
+              (.call n%"WhenATimingAttributeChanges"
+                [.field (.var n%"element") n%"timing", .var n%"localName"])] [],
+        .if_ 0x03 (.isOneOf (.var n%"localName") [.lit (.string u%"id"), .lit (.string u%"href")])
+          [
+            .perform 0x0300
+              (.call n%"ReferToTheElementsThatAreThereNow"
+                [.field (.var n%"element") n%"node document"])] [],
+        .if_ 0x04
+          (.and
+            [
+              .is (.var n%"namespace") (.lit .null),
+              .isOneOf (.var n%"localName")
+                [.lit (.string u%"requiredExtensions"), .lit (.string u%"systemLanguage")],
+              .is (.call n%"IsConnected" [.var n%"element"]) (.lit (.bool true))])
+          [
+            .let_ 0x0401 n%"parent" (.call n%"TheParentInTheRenderedTreeOf" [.var n%"element"]),
+            .if_ 0x0402
+              (.and
+                [
+                  .not (.is (.var n%"parent") (.lit .null)),
+                  .is (.call n%"IsAnSVGElementNamed" [.var n%"parent", .lit (.string u%"switch")])
+                    (.lit (.bool true))])
+              [.perform 0x040200 (.call n%"PlayTheAnimationsThatCan" [.var n%"parent"])]
+              [.perform 0x040200 (.call n%"PlayTheAnimationsThatCan" [.var n%"element"])]] [],
+        .return_ 0x05 (.lit (.enum n%"unused"))] }
+
+def «ReferToTheElementsThatAreThereNow» : Alg :=
+  { id := n%"ReferToTheElementsThatAreThereNow",
+    clause := n%"TargetElement",
+    params := [{ name := n%"document" }],
+    quantities := true,
+    body := .steps
+      [
+        .forEach 0x01 n%"timeline" (.field (.var n%"document") n%"animation timelines")
+          [
+            .forEach 0x0101 n%"timing" (.field (.var n%"timeline") n%"timings")
+              [
+                .perform 0x010101 (.call n%"ListenForTheEventsOf" [.var n%"timing"]),
+                .perform 0x010102 (.call n%"ResolveTheSyncbasesOf" [.var n%"timing"])]],
+        .return_ 0x02 (.lit (.enum n%"unused"))] }
 
 def «TheOffsetOfTheLocalTimeZoneAt» : Alg :=
   { id := n%"TheOffsetOfTheLocalTimeZoneAt",
@@ -1166,32 +1557,40 @@ def «TheTimelineOfAnSVGFragment» : Alg :=
     quantities := true,
     body := .steps
       [
-        .let_ 0x01 n%"document" (.field (.var n%"element") n%"node document"),
-        .if_ 0x02 (.is (.field (.var n%"document") n%"animation timeline") (.lit (.enum n%"none")))
+        .let_ 0x01 n%"root" (.call n%"TheOutermostSVGElementOf" [.var n%"element"]),
+        .if_ 0x02 (.is (.field (.var n%"root") n%"animation timeline") (.lit (.enum n%"none")))
           [
-            .set 0x0200 (.field (.var n%"document") n%"animation timeline")
+            .set 0x0200 (.field (.var n%"root") n%"animation timeline")
               (.record n%"animation timeline"
                 [
-                  n%"document",
+                  n%"root",
                   n%"elements",
                   n%"timings",
                   n%"time",
                   n%"has begun",
                   n%"is paused",
+                  n%"is advancing",
+                  n%"is seeking",
+                  n%"events to raise",
                   n%"time to seek to",
+                  n%"time to pause at",
                   n%"wallclock begin",
                   n%"time zone offset"]
                 [
-                  .var n%"document",
+                  .var n%"root",
                   .list [],
                   .list [],
                   .lit (.math 0 1),
                   .lit (.bool false),
                   .lit (.bool false),
+                  .lit (.bool false),
+                  .lit (.bool false),
+                  .list [],
+                  .lit (.enum n%"none"),
                   .lit (.enum n%"none"),
                   .lit (.math 0 1),
                   .lit (.math 0 1)])] [],
-        .return_ 0x03 (.field (.var n%"document") n%"animation timeline")] }
+        .return_ 0x03 (.field (.var n%"root") n%"animation timeline")] }
 
 def «SVGSVGElement.animationsPaused» : Alg :=
   { id := n%"SVGSVGElement.animationsPaused",
@@ -1243,8 +1642,7 @@ def «FireATimeEvent» : Alg :=
         .set 0x05 (.field (.var n%"event") n%"isTrusted") (.lit (.bool true)),
         .set 0x06 (.field (.var n%"event") n%"detail") (.var n%"detail"),
         .set 0x07 (.field (.var n%"event") n%"view")
-          (.field (.field (.field (.var n%"element") n%"node document") n%"browsing context")
-            n%"Window"),
+          (.field (.field (.var n%"element") n%"Realm") n%"GlobalObject"),
         .perform 0x08 (.call n%"Dispatch" [.var n%"event", .var n%"element"]),
         .return_ 0x09 (.lit (.enum n%"unused"))] }
 
@@ -1282,7 +1680,7 @@ def «TimeEvent.initTimeEvent» : Alg :=
         .if_ 0x01 (.is (.field (.var n%"thisObject") n%"dispatch flag") (.lit (.bool true)))
           [.return_ 0x0100 (.lit (.enum n%"unused"))] [],
         .perform 0x02
-          (.call n%"InitializeAnEvent"
+          (.call n%"InitializeEvent"
             [.var n%"thisObject", .var n%"typeArg", .lit (.bool false), .lit (.bool false)]),
         .set 0x03 (.field (.var n%"thisObject") n%"view") (.var n%"viewArg"),
         .set 0x04 (.field (.var n%"thisObject") n%"detail") (.var n%"detailArg"),
@@ -1295,7 +1693,11 @@ def «get SVGAnimationElement.targetElement» : Alg :=
     returns := .either [.completion .normal .any, .completion .throw_ .any],
     completion := true,
     quantities := true,
-    body := .steps [.return_ 0x01 (.call n%"TheTargetElementOf" [.var n%"thisObject"])] }
+    body := .steps
+      [
+        .if_ 0x01 (.is (.call n%"IsConnected" [.var n%"thisObject"]) (.lit (.bool false)))
+          [.return_ 0x0100 (.lit .null)] [],
+        .return_ 0x02 (.call n%"TheTargetElementOf" [.var n%"thisObject"])] }
 
 set_option exponentiation.threshold 16777216 in
 def «SVGAnimationElement.getStartTime» : Alg :=
@@ -1308,16 +1710,18 @@ def «SVGAnimationElement.getStartTime» : Alg :=
     body := .steps
       [
         .let_ 0x01 n%"timing" (.call n%"TheTimingOf" [.var n%"thisObject"]),
-        .if_ 0x02
+        .if_ 0x02 (.not (.is (.var n%"timing") (.lit (.enum n%"none"))))
+          [.perform 0x0200 (.call n%"SampleTheTimeline" [.field (.var n%"timing") n%"timeline"])] [],
+        .if_ 0x03
           (.or
             [
               .is (.var n%"timing") (.lit (.enum n%"none")),
               .is (.field (.var n%"timing") n%"current interval") (.lit (.enum n%"none"))])
           [
-            .return_ 0x0200
+            .return_ 0x0300
               (.call n%"ThrowCompletion"
                 [.call n%"NewDOMException" [.lit (.string u%"InvalidStateError")]])] [],
-        .return_ 0x03 (.field (.field (.var n%"timing") n%"current interval") n%"begin")] }
+        .return_ 0x04 (.field (.field (.var n%"timing") n%"current interval") n%"begin")] }
 
 def «SVGAnimationElement.getCurrentTime» : Alg :=
   { id := n%"SVGAnimationElement.getCurrentTime",
@@ -1327,7 +1731,10 @@ def «SVGAnimationElement.getCurrentTime» : Alg :=
     completion := true,
     quantities := true,
     body := .steps
-      [.return_ 0x01 (.field (.call n%"TheTimelineOfAnSVGFragment" [.var n%"thisObject"]) n%"time")] }
+      [
+        .if_ 0x01 (.is (.call n%"TheOutermostSVGElementOf" [.var n%"thisObject"]) (.lit .null))
+          [.return_ 0x0100 (.lit (.math 0 1))] [],
+        .return_ 0x02 (.field (.call n%"TheTimelineOfAnSVGFragment" [.var n%"thisObject"]) n%"time")] }
 
 set_option exponentiation.threshold 16777216 in
 def «SVGAnimationElement.getSimpleDuration» : Alg :=
@@ -1356,10 +1763,9 @@ def «SVGAnimationElement.beginElement» : Alg :=
     quantities := true,
     body := .steps
       [
-        .let_ 0x01 n%"timing" (.call n%"TheTimingOf" [.var n%"thisObject"]),
-        .if_ 0x02 (.not (.is (.var n%"timing") (.lit (.enum n%"none"))))
-          [.perform 0x0200 (.call n%"AddABeginTime" [.var n%"timing", .lit (.math 0 1)])] [],
-        .return_ 0x03 (.lit (.enum n%"unused"))] }
+        .forEach 0x01 n%"timing" (.call n%"TheTimingsOfAllInstancesOf" [.var n%"thisObject"])
+          [.perform 0x0100 (.call n%"AddABeginTime" [.var n%"timing", .lit (.math 0 1)])],
+        .return_ 0x02 (.lit (.enum n%"unused"))] }
 
 def «SVGAnimationElement.beginElementAt» : Alg :=
   { id := n%"SVGAnimationElement.beginElementAt",
@@ -1370,10 +1776,9 @@ def «SVGAnimationElement.beginElementAt» : Alg :=
     quantities := true,
     body := .steps
       [
-        .let_ 0x01 n%"timing" (.call n%"TheTimingOf" [.var n%"thisObject"]),
-        .if_ 0x02 (.not (.is (.var n%"timing") (.lit (.enum n%"none"))))
-          [.perform 0x0200 (.call n%"AddABeginTime" [.var n%"timing", .var n%"offset"])] [],
-        .return_ 0x03 (.lit (.enum n%"unused"))] }
+        .forEach 0x01 n%"timing" (.call n%"TheTimingsOfAllInstancesOf" [.var n%"thisObject"])
+          [.perform 0x0100 (.call n%"AddABeginTime" [.var n%"timing", .var n%"offset"])],
+        .return_ 0x02 (.lit (.enum n%"unused"))] }
 
 def «SVGAnimationElement.endElement» : Alg :=
   { id := n%"SVGAnimationElement.endElement",
@@ -1384,10 +1789,9 @@ def «SVGAnimationElement.endElement» : Alg :=
     quantities := true,
     body := .steps
       [
-        .let_ 0x01 n%"timing" (.call n%"TheTimingOf" [.var n%"thisObject"]),
-        .if_ 0x02 (.not (.is (.var n%"timing") (.lit (.enum n%"none"))))
-          [.perform 0x0200 (.call n%"AddAnEndTime" [.var n%"timing", .lit (.math 0 1)])] [],
-        .return_ 0x03 (.lit (.enum n%"unused"))] }
+        .forEach 0x01 n%"timing" (.call n%"TheTimingsOfAllInstancesOf" [.var n%"thisObject"])
+          [.perform 0x0100 (.call n%"AddAnEndTime" [.var n%"timing", .lit (.math 0 1)])],
+        .return_ 0x02 (.lit (.enum n%"unused"))] }
 
 def «SVGAnimationElement.endElementAt» : Alg :=
   { id := n%"SVGAnimationElement.endElementAt",
@@ -1398,10 +1802,28 @@ def «SVGAnimationElement.endElementAt» : Alg :=
     quantities := true,
     body := .steps
       [
-        .let_ 0x01 n%"timing" (.call n%"TheTimingOf" [.var n%"thisObject"]),
-        .if_ 0x02 (.not (.is (.var n%"timing") (.lit (.enum n%"none"))))
-          [.perform 0x0200 (.call n%"AddAnEndTime" [.var n%"timing", .var n%"offset"])] [],
-        .return_ 0x03 (.lit (.enum n%"unused"))] }
+        .forEach 0x01 n%"timing" (.call n%"TheTimingsOfAllInstancesOf" [.var n%"thisObject"])
+          [.perform 0x0100 (.call n%"AddAnEndTime" [.var n%"timing", .var n%"offset"])],
+        .return_ 0x02 (.lit (.enum n%"unused"))] }
+
+def «TheTimingsOfAllInstancesOf» : Alg :=
+  { id := n%"TheTimingsOfAllInstancesOf",
+    clause := n%"InterfaceSVGAnimationElement",
+    params := [{ name := n%"element" }],
+    quantities := true,
+    body := .steps
+      [
+        .let_ 0x01 n%"timings" (.list []),
+        .forEach 0x02 n%"timeline"
+          (.field (.field (.var n%"element") n%"node document") n%"animation timelines")
+          [
+            .forEach 0x0201 n%"timing" (.field (.var n%"timeline") n%"timings")
+              [
+                .if_ 0x020101
+                  (.is (.call n%"TheOriginalOf" [.field (.var n%"timing") n%"element"])
+                    (.var n%"element"))
+                  [.act 0x02010100 .append [.var n%"timing", .var n%"timings"]] []]],
+        .return_ 0x03 (.var n%"timings")] }
 
 def «TheTimingOf» : Alg :=
   { id := n%"TheTimingOf",

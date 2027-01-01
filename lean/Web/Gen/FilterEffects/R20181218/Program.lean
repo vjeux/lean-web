@@ -213,52 +213,53 @@ def algs : NameMap Alg :=
                   (.node n%"TheColorSpaceOfAPrimitive" «TheColorSpaceOfAPrimitive» .leaf .leaf)
                   .leaf)
                 (.node n%"TheLuminanceToAlphaMatrix" «TheLuminanceToAlphaMatrix» .leaf .leaf)))))
-        (.node n%"get SVGFECompositeElement.k1" «get SVGFECompositeElement.k1»
-          (.node n%"get SVGFEBlendElement.mode" «get SVGFEBlendElement.mode»
-            (.node n%"get SVGFEOffsetElement.dx" «get SVGFEOffsetElement.dx»
-              (.node n%"get SVGFEBlendElement.in1" «get SVGFEBlendElement.in1»
-                (.node n%"TransformedByAColorMatrix" «TransformedByAColorMatrix»
+        (.node n%"TheColorOfAFilteredPictureAt" «TheColorOfAFilteredPictureAt»
+          (.node n%"TheResultOfAFilterFunction" «TheResultOfAFilterFunction»
+            (.node n%"get SVGFEBlendElement.in2" «get SVGFEBlendElement.in2»
+              (.node n%"TransformedByAColorMatrix" «TransformedByAColorMatrix»
+                (.node n%"TheValueOfAFilterProperty" «TheValueOfAFilterProperty»
                   (.node n%"TheResultOfAFilterElement" «TheResultOfAFilterElement» .leaf .leaf)
                   .leaf)
-                (.node n%"get SVGFEBlendElement.in2" «get SVGFEBlendElement.in2» .leaf .leaf))
-              (.node n%"TheInitialValueInASentence" «TheInitialValueInASentence»
-                (.node n%"InterpolateAFilterFunction" «InterpolateAFilterFunction»
-                  (.node n%"get SVGFEOffsetElement.dy" «get SVGFEOffsetElement.dy» .leaf .leaf)
+                (.node n%"get SVGFEBlendElement.in1" «get SVGFEBlendElement.in1» .leaf .leaf))
+              (.node n%"InterpolateAFilterFunction" «InterpolateAFilterFunction»
+                (.node n%"get SVGFEOffsetElement.dy" «get SVGFEOffsetElement.dy»
+                  (.node n%"get SVGFEOffsetElement.dx" «get SVGFEOffsetElement.dx» .leaf .leaf)
                   .leaf)
-                (.node n%"TheResultOfAFilterFunction" «TheResultOfAFilterFunction» .leaf .leaf)))
-            (.node n%"get SVGFESpotLightElement.x" «get SVGFESpotLightElement.x»
-              (.node n%"TheDirectionOfADistantLight" «TheDirectionOfADistantLight»
-                (.node n%"get SVGFilterElement.width" «get SVGFilterElement.width»
-                  (.node n%"get SVGFEOffsetElement.in1" «get SVGFEOffsetElement.in1» .leaf .leaf)
+                (.node n%"TheInitialValueInASentence" «TheInitialValueInASentence» .leaf .leaf)))
+            (.node n%"ThePlaceOfAPixelInUserUnits" «ThePlaceOfAPixelInUserUnits»
+              (.node n%"get SVGFilterElement.width" «get SVGFilterElement.width»
+                (.node n%"get SVGFEOffsetElement.in1" «get SVGFEOffsetElement.in1»
+                  (.node n%"get SVGFEBlendElement.mode" «get SVGFEBlendElement.mode» .leaf .leaf)
                   .leaf)
-                (.node n%"ThePlaceOfAPixelInUserUnits" «ThePlaceOfAPixelInUserUnits» .leaf .leaf))
-              (.node n%"get SVGFilterElement.height" «get SVGFilterElement.height»
-                (.node n%"get SVGFESpotLightElement.z" «get SVGFESpotLightElement.z»
-                  (.node n%"get SVGFESpotLightElement.y" «get SVGFESpotLightElement.y» .leaf .leaf)
+                (.node n%"TheDirectionOfADistantLight" «TheDirectionOfADistantLight» .leaf .leaf))
+              (.node n%"get SVGFESpotLightElement.z" «get SVGFESpotLightElement.z»
+                (.node n%"get SVGFESpotLightElement.y" «get SVGFESpotLightElement.y»
+                  (.node n%"get SVGFESpotLightElement.x" «get SVGFESpotLightElement.x» .leaf .leaf)
                   .leaf)
-                (.node n%"TheColorOfAFilteredPictureAt" «TheColorOfAFilteredPictureAt» .leaf .leaf))))
-          (.node n%"get SVGFEDropShadowElement.dx" «get SVGFEDropShadowElement.dx»
-            (.node n%"get SVGFEPointLightElement.y" «get SVGFEPointLightElement.y»
-              (.node n%"get SVGFECompositeElement.k4" «get SVGFECompositeElement.k4»
-                (.node n%"get SVGFECompositeElement.k3" «get SVGFECompositeElement.k3»
-                  (.node n%"get SVGFECompositeElement.k2" «get SVGFECompositeElement.k2» .leaf .leaf)
+                (.node n%"get SVGFilterElement.height" «get SVGFilterElement.height» .leaf .leaf))))
+          (.node n%"get SVGFECompositeElement.in2" «get SVGFECompositeElement.in2»
+            (.node n%"get SVGFEPointLightElement.x" «get SVGFEPointLightElement.x»
+              (.node n%"get SVGFECompositeElement.k3" «get SVGFECompositeElement.k3»
+                (.node n%"get SVGFECompositeElement.k2" «get SVGFECompositeElement.k2»
+                  (.node n%"get SVGFECompositeElement.k1" «get SVGFECompositeElement.k1» .leaf .leaf)
                   .leaf)
-                (.node n%"get SVGFEPointLightElement.x" «get SVGFEPointLightElement.x» .leaf .leaf))
-              (.node n%"get SVGFECompositeElement.in1" «get SVGFECompositeElement.in1»
-                (.node n%"TheSystemOfAReferencedElement" «TheSystemOfAReferencedElement»
-                  (.node n%"get SVGFEPointLightElement.z" «get SVGFEPointLightElement.z» .leaf .leaf)
+                (.node n%"get SVGFECompositeElement.k4" «get SVGFECompositeElement.k4» .leaf .leaf))
+              (.node n%"TheSystemOfAReferencedElement" «TheSystemOfAReferencedElement»
+                (.node n%"get SVGFEPointLightElement.z" «get SVGFEPointLightElement.z»
+                  (.node n%"get SVGFEPointLightElement.y" «get SVGFEPointLightElement.y» .leaf .leaf)
                   .leaf)
-                (.node n%"get SVGFECompositeElement.in2" «get SVGFECompositeElement.in2» .leaf .leaf)))
-            (.node n%"get SVGFEDropShadowElement.in1" «get SVGFEDropShadowElement.in1»
-              (.node n%"InterpolatedFunctionByFunction" «InterpolatedFunctionByFunction»
-                (.node n%"get SVGFEMergeNodeElement.in1" «get SVGFEMergeNodeElement.in1»
-                  (.node n%"get SVGFEDropShadowElement.dy" «get SVGFEDropShadowElement.dy» .leaf
+                (.node n%"get SVGFECompositeElement.in1" «get SVGFECompositeElement.in1» .leaf .leaf)))
+            (.node n%"TheConstantsOfAFilterInterface" «TheConstantsOfAFilterInterface»
+              (.node n%"get SVGFEMergeNodeElement.in1" «get SVGFEMergeNodeElement.in1»
+                (.node n%"get SVGFEDropShadowElement.dy" «get SVGFEDropShadowElement.dy»
+                  (.node n%"get SVGFEDropShadowElement.dx" «get SVGFEDropShadowElement.dx» .leaf
                     .leaf) .leaf)
-                (.node n%"TheConstantsOfAFilterInterface" «TheConstantsOfAFilterInterface» .leaf
+                (.node n%"InterpolatedFunctionByFunction" «InterpolatedFunctionByFunction» .leaf
                   .leaf))
               (.node n%"IsTheDefaultSubregionTheUnionOf" «IsTheDefaultSubregionTheUnionOf»
-                (.node n%"get SVGFEMorphologyElement.in1" «get SVGFEMorphologyElement.in1» .leaf
-                  .leaf)
+                (.node n%"get SVGFEMorphologyElement.in1" «get SVGFEMorphologyElement.in1»
+                  (.node n%"get SVGFEDropShadowElement.in1" «get SVGFEDropShadowElement.in1» .leaf
+                    .leaf) .leaf)
                 (.node n%"TheFunctionsWithLengthsInPixels" «TheFunctionsWithLengthsInPixels» .leaf
                   .leaf))))))
       (.node n%"SVGFEGaussianBlurElement.setStdDeviation" «SVGFEGaussianBlurElement.setStdDeviation»

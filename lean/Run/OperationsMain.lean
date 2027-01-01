@@ -1,5 +1,6 @@
 import Protocol.Batch
 import Run.ArcsTest
+import Run.IntervalsTest
 import Run.Operations
 import Run.StrokesTest
 import Run.VerticesTest
@@ -32,6 +33,11 @@ def prelude : String := "
 var toRun = [];
 function test(name, body) { toRun.push([name, body]); }
 function internal(name, body) { toRun.push([name, body]); }
+function later(steps, read) {
+  const said = [];
+  for (const step of steps) { step(); wait(); said.push(read()); }
+  return said.join(' | ');
+}
 "
 
 structure Case where
@@ -68,7 +74,7 @@ def posted (o : Outcome) : Protocol.Json :=
   | .error (why, at_) => .obj [("stopped", .str s!"{Run.Interfaces.shown why}, in {" < ".intercalate ((at_.take 4).map Name.toString)}")]
 
 /-- What has to be so of the steps for drawings, by its name: no browser is asked, and Lean isn't either while it builds. -/
-def held : List (String × (Unit → Bool)) := Run.DrawingTest.all ++ Run.StrokesTest.all ++ Run.ArcsTest.all ++ Run.VerticesTest.all
+def held : List (String × (Unit → Bool)) := Run.DrawingTest.all ++ Run.StrokesTest.all ++ Run.ArcsTest.all ++ Run.VerticesTest.all ++ Run.IntervalsTest.all
 
 /-- A request `{"held"}` names one of these, and the answer is whether it `holds`. -/
 def held? (j : Protocol.Json) : Except String (Option Protocol.Json) := do
@@ -107,7 +113,7 @@ def main (args : List String) : IO UInt32 := do
   let mut chosen : List String := []
   let mut jobs := 16
   let mut listing := false
-  let mut budget := 3000000
+  let mut budget := 60000000
   let mut only : Option String := none
   let mut rest := args
   repeat

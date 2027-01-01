@@ -236,6 +236,9 @@ prose UseElement: Otherwise, the user agent must generate a shadow tree of re-us
     if TheDocumentOf(element) is not use.[[node document]] then perform MakeTheURLReferencesAbsolute(instance, TheDocumentOf(element))
     perform UseTheStyleSheetsOf(root, TheDocumentOf(element))
     perform GenerateTheAnimationElementsFor(use)
+    for each node in InclusiveDescendants(root)
+      if IsAnAnimationElement(node) is true then perform StartTheInstanceOfAnAnimation(node)
+    perform ReferToTheElementsThatAreThereNow(use.[[node document]])
     return root
 
 prose UseElement: A 'use' that has an unresolved or invalid URL reference is not rendered. For the purpose of bounding box calculations, it is equivalent to an empty container element.
@@ -268,6 +271,7 @@ prose UseShadowTree: The referenced element, and all of its descendent nodes.
 prose UseShadowTree: A ShadowRoot object, a type of DocumentFragment node which is associated with a host Element, and which contains the content that will be used to render that host. A shadow root should be implemented in conformance with the dom specification [dom], or its future replacement.
 
   operation ANewUseElementShadowRoot(use)
+    perform DiscardTheShadowTreeOf(use)
     let root = NewNode(TheInterface("SVGUseElementShadowRoot"), use.[[Realm]], use.[[node document]])
     set root.[[host]] = use
     set root.[[mode]] = "closed"
@@ -317,7 +321,6 @@ prose UseShadowTree: Each node in the shadow tree is an instance of a correspond
       set copy.[[read only]] = true
     perform AppendAChild(copy, parent)
     if IsAnSVGElementNamed(node, "use") is true then perform UpdateTheShadowTreeOf(copy)
-    if IsAnAnimationElement(node) is true then perform StartTheInstanceOfAnAnimation(copy)
     for each child in node.[[children]] do perform AnInstanceOf(child, use, copy)
     return copy
 
@@ -344,6 +347,9 @@ prose UseShadowTree: The user agent must ensure that all mutations to the refere
 prose UseShadowTree: If either the 'use' element or the referenced element is altered in a way that causes the 'use' element's URL reference to become unresolved again, then the entire shadow tree for that use element is discarded.
 
   operation DiscardTheShadowTreeOf(use)
+    if use.[[shadow root]] is not null then
+      for each node in ShadowIncludingInclusiveDescendants(use.[[shadow root]])
+        if IsAnAnimationElement(node) is true and node.[[timing]] is not ~none~ then perform RemoveAnAnimationElement(node.[[timing]])
     set use.[[shadow root]] = null
     return null
 
@@ -411,7 +417,9 @@ prose UseStyleInheritance: CSS media queries within a shadow tree's scope are ev
 prose UseAnimations: All animations within a use-element shadow tree operate in the same document timeline as for the host 'use' element, regardless of whether the referenced element is from the same or an external document.
 
   operation TheTimelineOfAnimationsIn(node)
-    return TheDocumentWhoseMediaQueriesCount(node).[[default document timeline]]
+    let root = TheOutermostSVGElementOf(node)
+    if root is null then return ~none~
+    return root.[[animation timeline]]
 
 prose UseAnimations: For each animation element [svg-animation] that targets an element in the referenced document subtree, the user agent must ensure that an equivalent animation element is in effect in the use-element shadow tree. If the animation element itself is part of the referenced document subtree, then this happens as a matter of course through the creation of an element instance for the animation element. Otherwise, the user agent must generate an element instance for the animation element that has the same effect as if it was a node in the shadow tree. The effective document order for these generated animation elements must be the same as the document order for their source elements in the referenced document subtree.
 
@@ -432,35 +440,40 @@ prose UseAnimations: Each animation element or instance must only affect a targe
 
 prose UseAnimations: All animation elements, in the document or in the shadow trees, which are timed to begin or end in response to an event on another element identified by its 'id' attribute, must also begin or end when any instance of an element with that 'id' receives the same event. This is consistent with how event listeners on a referenced element also listen to events on instances of that element, as described in the section on Event handling in use-element shadow trees. This behavior does not apply to animation begin or end times defined only by an event and not by an 'id' (and therefore implicitly listening for the event on the target element); in that case, each animation element is only triggered by its own target.
 
-  operation IsATargetForTheTimingOf(animation, target, id)
-    if id is null then return DoesAnAnimationElementAffect(animation, target)
-    if ElementID(target) is not id then return false
-    return true
+  operation TheTargetsForTheTimingOf(animation, id)
+    if id is ~the target element~ then let base = TheTargetElementOf(animation) else let base = TheElementNamedBy(id, animation)
+    if base is null then return « »
+    if id is ~the target element~ then return « base »
+    let original = TheOriginalOf(base)
+    return all one in ShadowIncludingInclusiveDescendants(ShadowIncludingRoot(animation)) satisfying (IsAnElement(one) is true and TheOriginalOf(one) is original)
+
+helper UseAnimations: “any instance of an element with that 'id'”: the element that an instance was made of, also by a `use` in what another one uses
+
+  operation TheOriginalOf(element)
+    let original = element
+    while IsAnSVGElement(original) is true and original.[[corresponding element]] is not ~none~ do set original = original.[[corresponding element]]
+    return original
 
 prose UseAnimations: At the time an instance of an animation element is generated within a shadow tree, if there is an active animation associated with the source element in the referenced document subtree (including a frozen animation), and the timing event that initiated that animation would also have initiated the instance if it existed, then the animation for the element instance must be initiated, with its begin time adjusted backwards in the document timeline to match the timing of the source element.
 
   operation StartTheInstanceOfAnAnimation(instance)
-    let source = instance.[[corresponding element]]
-    if IsAnimationActive(source) is false then return ~unused~
-    let timing = TheTimingOfAnElement(source)
-    if timing is ~none~ or timing.[[current interval]] is ~none~ then return ~unused~
-    let began = timing.[[current interval]].[[begin]]
-    if WasBegunByAnEvent(timing, began) is true then #append(AFixedTime(began, true), TheTimingOfAnElement(instance).[[begin instances]])
+    let timeline = TheTimelineOf(instance)
+    if timeline is ~none~ or timeline.[[has begun]] is false or IsAnAnimationThatRuns(instance) is false then return ~unused~
+    perform AddAnAnimationElement(instance, timeline)
+    let timing = TheTimingOf(instance.[[corresponding element]])
+    if timing is ~none~ or HasAnEffectNow(timing) is false then return ~unused~
+    let began = TheShownIntervalOf(timing).[[begin]]
+    let origin = WhatBegan(timing, began)
+    if origin is not ~attribute~ then
+      #append(AFixedTime(began, origin), instance.[[timing]].[[begin instances]])
+      perform ReconsiderTheIntervalOf(instance.[[timing]], « »)
 
 helper UseAnimations: if there is an active animation associated with the source element in the referenced document subtree … and the timing event that initiated that animation would also have initiated the animation of the instance: the times of events are those that a restart clears, and the instance has the same conditions
 
-  operation WasBegunByAnEvent(timing, began)
-    if some instance in timing.[[begin instances]] satisfies (instance.[[is cleared]] is true and instance.[[time]] is began) then return true
-    return false
-
-helper UseAnimations: the timing of an animation element in the timeline of its document
-
-  operation TheTimingOfAnElement(element)
-    let timeline = TheTimelineOf(element)
-    if timeline is ~none~ then return ~none~
-    for each timing in timeline.[[timings]]
-      if timing.[[element]] is element then return timing
-    return ~none~
+  operation WhatBegan(timing, began)
+    for each instance in timing.[[begin instances]]
+      if instance.[[origin]] is not ~attribute~ and instance.[[time]] is began then return instance.[[origin]]
+    return ~attribute~
 
 prose UseEventHandling: Any event listeners defined on an element in the referenced graphics must also listen for the same event, at the same capture phase, on each instance of that element in a use-element shadow tree. This includes event listeners assigned using event attributes (which would be duplicated as with any other DOM attribute) and also event listeners assigned using the `addEventListener` method. The user agent must ensure that the list of event listeners for each element instance is synchronized to match its source element in the referenced document subtree. An event listener cannot be directly assigned to a read-only element instance in a use-element shadow tree. Any attempt to add an event listener to such an element must throw a `NoModificationAllowedError`.
 
@@ -473,7 +486,7 @@ prose ConditionalProcessingOverview: Attributes 'requiredExtensions' and 'system
     if EvaluatesRequiredExtensions(element) is false then return false
     let languages = AttributeWith(element, null, "systemLanguage")
     if languages is null then return true
-    return EvaluateTheSystemLanguageAttribute(languages)
+    return EvaluateTheSystemLanguageAttribute(languages.[[value]], element)
 
 prose ConditionalProcessingOverview: When an element is excluded because of conditional processing, it is treated as if it had a used value of `none` for the display property. Similar to the display property, conditional processing attributes only affect the direct rendering of elements and do not prevent elements from being successfully referenced by other elements (such as via a 'use').
 
@@ -495,6 +508,7 @@ prose ConditionalProcessingOverview: When an element is excluded because of cond
 prose ConditionalProcessingOverview: conditional processing affects the visual display of graphics elements, 'a', 'foreignObject', and text content elements.
 
   operation IsAffectedByConditionalProcessing(element)
+    if IsANeverRenderedElement(element) is true then return false
     if IsAGraphicsElement(element) is true or IsATextContentElement(element) is true then return true
     if IsAnSVGElementNamedOneOf(element, « "a", "foreignObject" ») is true then return true
     if IsAnAnimationElement(element) is true then return true
@@ -503,7 +517,11 @@ prose ConditionalProcessingOverview: conditional processing affects the visual d
 prose ConditionalProcessingOverview: conditional processing prevents animation elements from playing.
 
   operation CanAnAnimationElementPlay(element)
-    return DoesConditionalProcessingEvaluateToTrue(element)
+    let one = element
+    while one is not null and IsAnSVGElement(one) is true
+      if IsExcludedByConditionalProcessing(one) is true then return false
+      set one = TheParentInTheRenderedTreeOf(one)
+    return true
 
 prose ConditionalProcessingOverview: conditional processing of child content of a never-rendered container element (e.g., a 'pattern' or a 'mask') will affect whether that child content contributes to the graphical effect.
 

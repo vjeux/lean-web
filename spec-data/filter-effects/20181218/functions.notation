@@ -308,3 +308,9 @@ prose interpolating-filter-image: If both the starting and ending image are <fil
     if a has field [[functions]] and b has field [[functions]] and a.[[image]] is b.[[image]] then
       return filtered image { [[image]]: a.[[image]], [[functions]]: InterpolateFilters(a.[[functions]], b.[[functions]], p) }
     return InterpolatedAsAnImage(a, b, p)
+helper FloodColorProperty: the values of a property that this text defines, ~none~ for one of another text
+
+  operation TheValueOfAFilterProperty(name)
+    if #isInTable(~filter-effects-properties~, "Name", name) then return #tableValue(~filter-effects-properties~, "Name", name, "Value")
+    return ~none~
+

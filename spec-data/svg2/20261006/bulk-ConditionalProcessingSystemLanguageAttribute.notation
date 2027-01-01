@@ -1,11 +1,11 @@
 clause ConditionalProcessingSystemLanguageAttribute: To evaluate the 'systemLanguage' attribute with value _V_:
 
-  operation EvaluateTheSystemLanguageAttribute(V)
+  operation EvaluateTheSystemLanguageAttribute(V, element)
     let tags = SetOfCommaSeparatedTokens(V)
     set tags = all tag in tags satisfying (tag is not "")
     if #isEmpty(tags) then return false
-    let userLanguages = TheLanguagePreferencesOfTheUser(V.[[element]].[[node document]])
-    for each (tag, userLang) in EachWithEach(tags, userLanguages)
+    let userLanguages = TheLanguagePreferencesOfTheUser(element.[[node document]])
+    for each tuple (tag, userLang) in EachWithEach(tags, userLanguages)
       if IsAnASCIICaseInsensitiveMatch(tag, userLang) is true then return true
-      if IsAnASCIICaseInsensitivePrefix(userLang, tag) is true and #listLength(tag) > #listLength(userLang) and tag[#listLength(userLang)] is <U+002D HYPHEN-MINUS> then return true
+      if IsAnASCIICaseInsensitivePrefix(userLang, tag) is true and IsAHyphenBehind(tag, userLang) is true then return true
     return false

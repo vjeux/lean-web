@@ -14,10 +14,13 @@ def «ThePresentationValue» : Alg :=
     quantities := true,
     body := .steps
       [
-        .let_ 0x01 n%"value" (.var n%"base"),
-        .forEach 0x02 n%"timing" (.call n%"TheSandwichFor" [.var n%"element", .var n%"name"])
-          [.set 0x0200 (.var n%"value") (.call n%"TheEffectOf" [.var n%"timing", .var n%"value"])],
-        .return_ 0x03 (.var n%"value")] }
+        .forEach 0x01 n%"timeline"
+          (.field (.field (.var n%"element") n%"node document") n%"animation timelines")
+          [.perform 0x0100 (.call n%"SampleTheTimeline" [.var n%"timeline"])],
+        .let_ 0x02 n%"value" (.var n%"base"),
+        .forEach 0x03 n%"timing" (.call n%"TheSandwichFor" [.var n%"element", .var n%"name"])
+          [.set 0x0300 (.var n%"value") (.call n%"TheEffectOf" [.var n%"timing", .var n%"value"])],
+        .return_ 0x04 (.var n%"value")] }
 
 def «TheSandwichFor» : Alg :=
   { id := n%"TheSandwichFor",
@@ -27,30 +30,28 @@ def «TheSandwichFor» : Alg :=
     body := .steps
       [
         .let_ 0x01 n%"layers" (.list []),
-        .let_ 0x02 n%"timeline" (.call n%"TheTimelineOf" [.var n%"element"]),
-        .if_ 0x03
-          (.or
-            [
-              .is (.var n%"timeline") (.lit (.enum n%"none")),
-              .is (.field (.var n%"timeline") n%"has begun") (.lit (.bool false))])
-          [.return_ 0x0300 (.var n%"layers")] [],
-        .forEach 0x04 n%"timing" (.field (.var n%"timeline") n%"timings")
+        .forEach 0x02 n%"timeline"
+          (.field (.field (.var n%"element") n%"node document") n%"animation timelines")
           [
-            .if_ 0x0401
-              (.and
-                [
-                  .is (.call n%"TheTargetElementOf" [.field (.var n%"timing") n%"element"])
-                    (.var n%"element"),
-                  .is (.call n%"TheAttributeNameOf" [.field (.var n%"timing") n%"element"])
-                    (.var n%"name"),
-                  .is (.call n%"HasAnEffectNow" [.var n%"timing"]) (.lit (.bool true))])
-              [.act 0x040100 .append [.var n%"timing", .var n%"layers"]] []],
-        .return_ 0x05
+            .forEach 0x0201 n%"timing" (.field (.var n%"timeline") n%"timings")
+              [
+                .if_ 0x020101
+                  (.and
+                    [
+                      .is
+                        (.call n%"DoesAnAnimationElementAffect"
+                          [.field (.var n%"timing") n%"element", .var n%"element"])
+                        (.lit (.bool true)),
+                      .is (.call n%"TheAttributeNameOf" [.field (.var n%"timing") n%"element"])
+                        (.var n%"name"),
+                      .is (.call n%"HasAnEffectNow" [.var n%"timing"]) (.lit (.bool true))])
+                  [.act 0x02010100 .append [.var n%"timing", .var n%"layers"]] []]],
+        .return_ 0x03
           (.call n%"SortInAscendingOrder"
             [
               .var n%"layers",
               .closure false [{ name := n%"a" }, { name := n%"b" }] []
-                [.return_ 0x0500 (.call n%"IsBelow" [.var n%"a", .var n%"b"])]])] }
+                [.return_ 0x0300 (.call n%"IsBelow" [.var n%"a", .var n%"b"])]])] }
 
 def «IsBelow» : Alg :=
   { id := n%"IsBelow",
@@ -88,8 +89,8 @@ def «IsATimeDependentOf» : Alg :=
             .if_ 0x0201
               (.is
                 (.call n%"IsASyncbaseConditionOn"
-                  [.var n%"condition", .field (.var n%"other") n%"element"]) (.lit (.bool true)))
-              [.return_ 0x020100 (.lit (.bool true))] []],
+                  [.var n%"condition", .var n%"timing", .field (.var n%"other") n%"element"])
+                (.lit (.bool true))) [.return_ 0x020100 (.lit (.bool true))] []],
         .forEach 0x03 n%"next" (.field (.field (.var n%"timing") n%"timeline") n%"timings")
           [
             .forEach 0x0301 n%"condition"
@@ -103,7 +104,7 @@ def «IsATimeDependentOf» : Alg :=
                     [
                       .is
                         (.call n%"IsASyncbaseConditionOn"
-                          [.var n%"condition", .field (.var n%"next") n%"element"])
+                          [.var n%"condition", .var n%"timing", .field (.var n%"next") n%"element"])
                         (.lit (.bool true)),
                       .is
                         (.call n%"IsATimeDependentOf"
@@ -159,25 +160,6 @@ def «TheShownIntervalOf» : Alg :=
           [.return_ 0x0100 (.field (.var n%"timing") n%"current interval")] [],
         .return_ 0x02 (.field (.var n%"timing") n%"last interval")] }
 
-def «TheUnderlyingValueFor» : Alg :=
-  { id := n%"TheUnderlyingValueFor",
-    clause := n%"heading-46",
-    params := [{ name := n%"timing" }],
-    quantities := true,
-    body := .steps
-      [
-        .let_ 0x01 n%"element" (.field (.var n%"timing") n%"element"),
-        .let_ 0x02 n%"target" (.call n%"TheTargetElementOf" [.var n%"element"]),
-        .if_ 0x03 (.is (.var n%"target") (.lit .null)) [.return_ 0x0300 (.lit (.enum n%"none"))] [],
-        .let_ 0x04 n%"name" (.call n%"TheAttributeNameOf" [.var n%"element"]),
-        .let_ 0x05 n%"value" (.call n%"TheBaseValueForAnAnimation" [.var n%"target", .var n%"name"]),
-        .forEach 0x06 n%"layer" (.call n%"TheSandwichFor" [.var n%"target", .var n%"name"])
-          [
-            .if_ 0x0601 (.is (.var n%"layer") (.var n%"timing"))
-              [.return_ 0x060100 (.var n%"value")] [],
-            .set 0x0602 (.var n%"value") (.call n%"TheEffectOf" [.var n%"layer", .var n%"value"])],
-        .return_ 0x07 (.var n%"value")] }
-
 def «TheEffectOf» : Alg :=
   { id := n%"TheEffectOf",
     clause := n%"3.5",
@@ -196,17 +178,9 @@ def «TheEffectOf» : Alg :=
         .let_ 0x05 n%"interval" (.call n%"TheShownIntervalOf" [.var n%"timing"]),
         .let_ 0x06 n%"d" (.call n%"TheSimpleDurationOf" [.var n%"element"]),
         .let_ 0x07 n%"below" (.var n%"underlying"),
-        .if_ 0x08
-          (.and
-            [
-              .is (.field (.var n%"timing") n%"is active") (.lit (.bool false)),
-              .is (.field (.var n%"function") n%"form") (.lit (.enum n%"to")),
-              .not
-                (.is (.field (.var n%"timing") n%"value below when it ended")
-                  (.lit (.enum n%"none")))])
-          [.set 0x0800 (.var n%"below") (.field (.var n%"timing") n%"value below when it ended")] [],
-        .let_ 0x09 n%"sample"
+        .let_ 0x08 n%"sample"
           (.call n%"TheSampleOf" [.var n%"timing", .var n%"interval", .var n%"d"]),
+        .note 0x09,
         .if_ 0x0A (.is (.field (.var n%"function") n%"form") (.lit (.enum n%"to")))
           [
             .set 0x0A00 (.var n%"below")
@@ -1016,10 +990,9 @@ def «TheTimelineOf» : Alg :=
     quantities := true,
     body := .steps
       [
-        .let_ 0x01 n%"document" (.field (.var n%"element") n%"node document"),
-        .if_ 0x02 (.is (.call n%"IsInADocument" [.var n%"element"]) (.lit (.bool false)))
-          [.return_ 0x0200 (.lit (.enum n%"none"))] [],
-        .return_ 0x03 (.field (.var n%"document") n%"animation timeline")] }
+        .if_ 0x01 (.is (.call n%"IsConnected" [.var n%"element"]) (.lit (.bool false)))
+          [.return_ 0x0100 (.lit (.enum n%"none"))] [],
+        .return_ 0x02 (.call n%"TheTimelineOfAnimationsIn" [.var n%"element"])] }
 
 def «TheNumbersBelow» : Alg :=
   { id := n%"TheNumbersBelow",
@@ -1083,8 +1056,8 @@ def «MovedByTheIterations» : Alg :=
                   .lit (.math 0 1),
                   .lit (.math 0 1),
                   .lit (.math 1 1),
-                  .prim .mul [.field (.var n%"end") n%"m41 element", .var n%"iteration"],
-                  .prim .mul [.field (.var n%"end") n%"m42 element", .var n%"iteration"]],
+                  .prim .mul [.field (.var n%"end") n%"e", .var n%"iteration"],
+                  .prim .mul [.field (.var n%"end") n%"f", .var n%"iteration"]],
               .var n%"matrix"])] }
 
 end Web.Gen.SmilAnimation.R20010904

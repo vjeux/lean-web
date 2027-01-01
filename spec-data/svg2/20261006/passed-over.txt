@@ -2,7 +2,7 @@
 # `gen --check` refuses them, and a reason that is about nothing any more.
 
 IsAnASCIICaseInsensitiveMatch: the words ask for a prefix, and not for the whole string
-  if IsAnASCIICaseInsensitivePrefix($a, $b) is true and #listLength($b) > #listLength($a) and $b[#listLength($a)] is <U+002D HYPHEN-MINUS> then return true
+  if IsAnASCIICaseInsensitivePrefix($a, $b) is true and IsAHyphenBehind($b, $a) is true then return true
 IsAClosedSubpath: the words ask it of a whole path, which has a single subpath then, and an operation of ours asks for both
   if IsASingleClosedSubpath($a) is false and ($b < 0 or $b > $c) then set $d[$e].[[$f]] = true
   if IsASingleClosedSubpath($a) is true then

@@ -44,10 +44,11 @@ helper event-processing: dynamic pseudo-classes such as `:hover`, `:active`: whi
     if event.[[type]] is one of ("mousedown", "pointerdown") then set document.[[active element]] = element
     if event.[[type]] is one of ("mouseup", "pointerup") then set document.[[active element]] = null
 
-helper event-processing: event-based animations
+helper event-processing: event-based animations: their listeners have resolved the instance times while the event was dispatched, and what begins or ends by that does so now
+  ignores event: the listeners had it
 
   operation ResolveTheInstanceTimesOf(element, event)
-    return ResolveTheEventsOf(element, event.[[type]])
+    for each timeline in element.[[node document]].[[animation timelines]] do perform SampleTheTimeline(timeline)
 
 helper event-processing: the text can be selected: a button that goes down over a text
 
@@ -311,3 +312,39 @@ helper ColorInterpolation: the power that e needs for a number above 0
 
   operation TheNaturalLogarithmOf(number)
     return #realFunction(~natural logarithm~, number)
+
+# What DOM tells this text: nodes that come, go and change.
+
+helper processingURL: “at the time the element is connected to a document”
+
+  operation insertion steps of svg2(insertedNode)
+    if IsAnSVGElement(insertedNode) is false then return ~unused~
+    perform WhenAnElementIsConnectedOrItsReferenceIsSet(insertedNode)
+    if IsAnSVGElementNamed(insertedNode, "use") is true and IsConnected(insertedNode) is true then perform WhenTheReferenceOfAUseElementIsSet(insertedNode)
+
+helper UseShadowTree: “all mutations to the referenced document subtree are reflected in the shadow tree. This includes changes to elements, attributes, and text and other nodes.”
+
+  operation children changed steps of svg2(node)
+    perform WhenTheElementsOfADocumentChange(node.[[node document]])
+    perform WhenAReferencedDocumentSubtreeChanges(node)
+
+helper processingURL: “at the time when the attribute is set”: `href`, and `xlink:href` where there is none
+  ignores oldValue, value: the attribute has the new one already
+
+  operation attribute change steps of svg2(element, localName, oldValue, value, namespace)
+    if IsAnSVGElement(element) is false then return ~unused~
+    if localName is "href" and IsConnected(element) is true then
+      if namespace is null then perform WhenAnElementIsConnectedOrItsReferenceIsSet(element)
+      if namespace is "http://www.w3.org/1999/xlink" then perform WhenXLinkHrefIsSet(element)
+      if IsAnSVGElementNamed(element, "use") is true then perform WhenTheReferenceOfAUseElementIsSet(element)
+    if namespace is null then perform WhenAReflectedAttributeChanges(element, localName)
+    if localName is "id" then perform WhenTheElementsOfADocumentChange(element.[[node document]])
+    perform WhenAReferencedDocumentSubtreeChanges(element)
+
+helper processingURL: “modifications … of attributes or properties, or removal of elements from the DOM, may cause an URL reference to return to the unresolved state”: each reference into the document is processed again
+
+  operation WhenTheElementsOfADocumentChange(document)
+    for each element in InclusiveDescendants(document)
+      if IsAnSVGElement(element) is true and element.[[reference]] is not null then
+        perform WhenTheDocumentOfAReferenceChanges(element)
+        if IsAnSVGElementNamed(element, "use") is true and TheReferencedElementOfAUseElement(element) is not element.[[referenced element]] then perform WhenTheReferenceOfAUseElementIsSet(element)
