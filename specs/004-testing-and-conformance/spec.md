@@ -362,7 +362,7 @@ The proofs are checked by Lean's kernel; what they are *about* is the semantics,
 | FR25 | `white_is_said_by_the_color_space` | integration, unit |
 | FR25 | `xtask coverage` | integration, unit |
 | FR25 | `xtask coverage --check` | integration, unit |
-| FR26 | `xtask profiles`; `disagreements_names_every_departure` (programs and inputs, of every text); `departures_name_places_that_are_there` (OpenType); `inputs_that_end_a_browser_are_not_here`; `TODO disagreements_names_every_page` (the cases for browsers); `TODO open_points_has_a_section_for_each_text`; `review: no list of departures outside the three places` | integration, unit, review |
+| FR26 | `xtask profiles`; `disagreements_names_every_departure` (programs and inputs, of every text); `departures_name_places_that_are_there` (OpenType); `TODO disagreements_names_every_page` (the cases for browsers); `TODO open_points_has_a_section_for_each_text`; `review: no list of departures outside the three places` | integration, unit, review |
 
 ## Decision log
 

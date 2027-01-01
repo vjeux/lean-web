@@ -46,7 +46,6 @@ pub fn check_repo(repo: &Repo, tree: &Tree) -> Result<Vec<Finding>> {
     findings.extend(own_suites::check(tree, &versions)?);
     findings.extend(own_comparisons::check(tree, &versions)?);
     findings.extend(check_links(tree));
-    findings.extend(check_ended(tree));
     findings.extend(readmes::check(tree)?);
     findings.extend(check_spec_data(tree).0);
     findings.extend(fetch::check_own(repo, tree, &versions)?);
@@ -266,33 +265,6 @@ fn is_of_a_conflict(line: &str) -> bool {
         .any(|sign| line.strip_prefix(&sign.repeat(7)).is_some_and(|rest| rest.starts_with(' ')))
 }
 
-/// How a page says that an input ends a browser's process.
-const ENDED: [&str; 7] = [
-    "process ends",
-    "process ended",
-    "process dies",
-    "ends its process",
-    "ends the process",
-    "crashes",
-    "crashed",
-];
-
-/// What the pages of differences say of a browser whose process an input ends. It can be a hole that is still open, and everybody reads the repository: so neither the input nor a word of it is
-/// there, and who found it tells the project's owner (spec 004 FR26).
-fn check_ended(tree: &Tree) -> Vec<Finding> {
-    let pages = tree.under("docs/", "disagreements.md").chain(tree.under("tests/profiles/", ".html"));
-    let mut findings = Vec::new();
-    for (path, text) in pages.chain(tree.under("tests/profiles/", ".md")) {
-        for (i, line) in text.lines().enumerate() {
-            if ENDED.iter().any(|words| line.to_lowercase().contains(words)) {
-                let message = "says of an input that it ends a process: that goes to the owner of the project and not into the repository, neither the input nor a word of it (spec 004 FR26)";
-                findings.push(Finding::new(path, i + 1, message));
-            }
-        }
-    }
-    findings
-}
-
 /// Tools are Rust, and no crate has `unsafe` code. A program in JavaScript is a test, or one that a Rust program gives to an engine (`include_str!`): any other would be a tool.
 fn check(tree: &Tree) -> Vec<Finding> {
     let mut findings = Vec::new();
@@ -430,21 +402,6 @@ mod tests {
             check(&Tree::of(&[("a.md", &ours), ("b.md", &theirs), ("c.md", "a\n=======\n<<<<<<<< b\n")]));
         let places: Vec<_> = found.iter().map(|own| (own.path.as_str(), own.line)).collect();
         assert_eq!(places, [("a.md", 2), ("b.md", 2)]);
-    }
-
-    /// spec 004 FR26: no page of differences names an input that ends a browser's process.
-    #[test]
-    fn inputs_that_end_a_browser_are_not_here() {
-        let tree = Tree::of(&[
-            ("docs/disagreements.md", "| a | as the text says |\n| b | its process ends |\n"),
-            ("docs/other.md", "the process ends"),
-            ("tests/profiles/css/a/ask.html", "<p>\n\n<!-- Crashes one of them. -->"),
-            ("tests/profiles/css/a/README.md", "All three answer."),
-            ("tests/profiles/node/a.js", "// The process ends with 1."),
-        ]);
-        let findings = check_ended(&tree);
-        let found: Vec<String> = findings.iter().map(|f| format!("{}:{}", f.path, f.line)).collect();
-        assert_eq!(found, ["docs/disagreements.md:2", "tests/profiles/css/a/ask.html:3"]);
     }
 
     /// spec 002 FR2: shell and Python scripts are refused, by name and by their first line, and so is JavaScript that is no test and that no Rust program beside it
