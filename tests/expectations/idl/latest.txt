@@ -32,6 +32,10 @@ fail (docs/disagreements.md, webidl/members-of-the-first-svg): `.prototype.getPa
 fail (docs/disagreements.md, webidl/iterators-that-are-inherited): it lacks `.prototype[@@iterator]`, which every browser has
   window/HTMLOptionsCollection
 
+fail (docs/disagreements.md, webidl/members-that-no-browser-has): no browser has `.namespaceInstance`, "namespaceInstance"/1 wec
+  window/WebAssembly
+  worker/WebAssembly
+
 fail (docs/disagreements.md, webidl/members-that-no-browser-has): no browser has `.prototype.controls`, get "get controls"/0, set "set controls"/1 ec
   window/HTMLImageElement
 

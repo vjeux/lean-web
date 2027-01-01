@@ -117,7 +117,11 @@ def «CreateAnInterfaceObject» : Alg :=
         .perform 0x0D (.call n%"DefineTheConstants" [.var n%"I", .var n%"F", .var n%"realm"]),
         .perform 0x0E (.call n%"DefineTheStaticAttributes" [.var n%"I", .var n%"F", .var n%"realm"]),
         .perform 0x0F (.call n%"DefineTheStaticOperations" [.var n%"I", .var n%"F", .var n%"realm"]),
-        .return_ 0x10 (.var n%"F")] }
+        .if_ 0x10 (.hasField (.var n%"I") n%"steps after creating it")
+          [.perform 0x1000 (.apply (.field (.var n%"I") n%"steps after creating it") [.var n%"F"])]
+          [],
+        .return_ 0x10 (.var n%"F"),
+        .return_ 0x11 (.lit (.enum n%"unused"))] }
 
 def «CreateALegacyFactoryFunction» : Alg :=
   { id := n%"CreateALegacyFactoryFunction",

@@ -272,6 +272,18 @@ helper instantiate-the-core-of-a-webassembly-module: “Instantiate the core of 
     perform InitializeTheBindingsOfTheExports(record, module, coreInstance, instanceObject)
     return ~unused~
 
+# Source Phase Imports of TC39 has an intrinsic object from which every class of such sources inherits. A realm of a program that is linked without that proposal has none, and `Module` is there as the published text has it.
+
+helper modules: “the interface prototype object for `Module` must have as its [[Prototype]] set to %AbstractModuleSource%`.prototype`, as if created by OrdinaryObjectCreate(%AbstractModuleSource%`.prototype`). In addition, the interface object for `Module` must have as its [[Prototype]] set to %AbstractModuleSource%”
+
+  operation after creating Module(interfaceObject)
+    let intrinsics = interfaceObject.[[Realm]].[[Intrinsics]]
+    if intrinsics has no field [[%AbstractModuleSource%]] then return ~unused~
+    let prototype = ! Get(interfaceObject, "prototype")
+    set prototype.[[Prototype]] = intrinsics.[[%AbstractModuleSource.prototype%]]
+    set interfaceObject.[[Prototype]] = intrinsics.[[%AbstractModuleSource%]]
+    return ~unused~
+
 # What a program can ask of such a module.
 
 helper webassembly-namespace: “The namespaceInstance(_namespace_) method, when invoked, performs the following steps:”

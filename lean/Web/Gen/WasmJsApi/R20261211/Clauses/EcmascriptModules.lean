@@ -697,6 +697,25 @@ def «WebAssembly Module Record.ExecuteModule» : Alg :=
             [.var n%"record", .var n%"module", .var n%"coreInstance", .var n%"instanceObject"]),
         .return_ 0x0D (.lit (.enum n%"unused"))] }
 
+def «after creating Module» : Alg :=
+  { id := n%"after creating Module",
+    clause := n%"modules",
+    params := [{ name := n%"interfaceObject" }],
+    quantities := true,
+    body := .steps
+      [
+        .let_ 0x01 n%"intrinsics"
+          (.field (.field (.var n%"interfaceObject") n%"Realm") n%"Intrinsics"),
+        .if_ 0x02 (.not (.hasField (.var n%"intrinsics") n%"AbstractModuleSource"))
+          [.return_ 0x0200 (.lit (.enum n%"unused"))] [],
+        .let_ 0x03 n%"prototype"
+          (.mustBeNormal (.call n%"Get" [.var n%"interfaceObject", .lit (.string u%"prototype")])),
+        .set 0x04 (.field (.var n%"prototype") n%"Prototype")
+          (.field (.var n%"intrinsics") n%"AbstractModuleSource.prototype"),
+        .set 0x05 (.field (.var n%"interfaceObject") n%"Prototype")
+          (.field (.var n%"intrinsics") n%"AbstractModuleSource"),
+        .return_ 0x06 (.lit (.enum n%"unused"))] }
+
 def «WebAssembly.namespaceInstance» : Alg :=
   { id := n%"WebAssembly.namespaceInstance",
     clause := n%"webassembly-namespace",

@@ -138,7 +138,7 @@ def algs : NameMap Alg :=
               (.node n%"WebAssembly.compile" «WebAssembly.compile»
                 (.node n%"TheModuleRequestFor" «TheModuleRequestFor» .leaf .leaf) .leaf))))))
     (.node n%"ANewWebAssemblyModuleRecord" «ANewWebAssemblyModuleRecord»
-      (.node n%"CoerceAJavaScriptReturn" «CoerceAJavaScriptReturn»
+      (.node n%"WithTheFieldOfTheArray" «WithTheFieldOfTheArray»
         (.node n%"SetTheAssociatedStore" «SetTheAssociatedStore»
           (.node n%"RetrievingAHostValue" «RetrievingAHostValue»
             (.node n%"InitializeATagObject" «InitializeATagObject»
@@ -154,27 +154,28 @@ def algs : NameMap Alg :=
                 (.node n%"get Instance.exports" «get Instance.exports» .leaf .leaf))
               (.node n%"RunAPromisingFunction" «RunAPromisingFunction»
                 (.node n%"JSStringFromCodePoint" «JSStringFromCodePoint» .leaf .leaf) .leaf)))
-          (.node n%"CreateABuiltinFunction" «CreateABuiltinFunction»
-            (.node n%"static Module.imports" «static Module.imports»
-              (.node n%"get WebAssembly.JSTag" «get WebAssembly.JSTag»
+          (.node n%"CallTheWrappedFunction" «CallTheWrappedFunction»
+            (.node n%"static Module.exports" «static Module.exports»
+              (.node n%"after creating Module" «after creating Module»
                 (.node n%"WebAssembly.promising" «WebAssembly.promising» .leaf .leaf)
-                (.node n%"static Module.exports" «static Module.exports» .leaf .leaf))
-              (.node n%"CallTheWrappedFunction" «CallTheWrappedFunction»
-                (.node n%"CallAnExportedFunction" «CallAnExportedFunction» .leaf .leaf) .leaf))
-            (.node n%"RunASuspendingFunction" «RunASuspendingFunction»
-              (.node n%"InstantiateABuiltinSet" «InstantiateABuiltinSet»
-                (.node n%"InitializeATableObject" «InitializeATableObject» .leaf .leaf)
-                (.node n%"RefreshTheMemoryBuffer" «RefreshTheMemoryBuffer» .leaf .leaf))
-              (.node n%"WithTheFieldOfTheArray" «WithTheFieldOfTheArray»
-                (.node n%"TheObjectOfAnException" «TheObjectOfAnException» .leaf .leaf) .leaf))))
+                (.node n%"get WebAssembly.JSTag" «get WebAssembly.JSTag» .leaf .leaf))
+              (.node n%"CallAnExportedFunction" «CallAnExportedFunction»
+                (.node n%"static Module.imports" «static Module.imports» .leaf .leaf) .leaf))
+            (.node n%"RefreshTheMemoryBuffer" «RefreshTheMemoryBuffer»
+              (.node n%"InitializeATableObject" «InitializeATableObject»
+                (.node n%"CreateABuiltinFunction" «CreateABuiltinFunction» .leaf .leaf)
+                (.node n%"InstantiateABuiltinSet" «InstantiateABuiltinSet» .leaf .leaf))
+              (.node n%"TheObjectOfAnException" «TheObjectOfAnException»
+                (.node n%"RunASuspendingFunction" «RunASuspendingFunction» .leaf .leaf) .leaf))))
         (.node n%"JSStringFromCharCodeArray" «JSStringFromCharCodeArray»
           (.node n%"ValidateBuiltinSetNames" «ValidateBuiltinSetNames»
-            (.node n%"IsTheFunctionOfABuiltin" «IsTheFunctionOfABuiltin»
-              (.node n%"InitializeAGlobalObject" «InitializeAGlobalObject»
-                (.node n%"CreateAnExceptionObject" «CreateAnExceptionObject» .leaf .leaf)
-                (.node n%"InitializeAMemoryObject" «InitializeAMemoryObject» .leaf .leaf))
-              (.node n%"TheArrayTypeOfCharCodes" «TheArrayTypeOfCharCodes»
-                (.node n%"ParseAWebAssemblyModule" «ParseAWebAssemblyModule» .leaf .leaf) .leaf))
+            (.node n%"InitializeAMemoryObject" «InitializeAMemoryObject»
+              (.node n%"CreateAnExceptionObject" «CreateAnExceptionObject»
+                (.node n%"CoerceAJavaScriptReturn" «CoerceAJavaScriptReturn» .leaf .leaf)
+                (.node n%"InitializeAGlobalObject" «InitializeAGlobalObject» .leaf .leaf))
+              (.node n%"ParseAWebAssemblyModule" «ParseAWebAssemblyModule»
+                (.node n%"IsTheFunctionOfABuiltin" «IsTheFunctionOfABuiltin» .leaf .leaf)
+                (.node n%"TheArrayTypeOfCharCodes" «TheArrayTypeOfCharCodes» .leaf .leaf)))
             (.node n%"CoerceJavaScriptArguments" «CoerceJavaScriptArguments»
               (.node n%"DefaultValueOfAValueType" «DefaultValueOfAValueType»
                 (.node n%"WebAssembly.instantiate" «WebAssembly.instantiate» .leaf .leaf)

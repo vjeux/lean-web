@@ -319,15 +319,16 @@ fn add_interfaces(world: &mut World, idl: &Idl, others: &BTreeMap<String, String
             }
         }
     }
-    // “`supported property names of X`”, “`after creating X`”: Web IDL calls them with an object of that interface.
+    // “`supported property names of X`”: Web IDL calls them with an object of that interface. And “`after creating X`” with the namespace object of `X`, or with the interface object, which is a function and no `X`.
     for (name, algorithm) in &mut world.algorithms {
-        let of = name.rsplit_once(" of ").or_else(|| name.split_once("after creating "));
-        if let Some((_, of)) = of
+        let created = name.split_once("after creating ");
+        if let Some((_, of)) = name.rsplit_once(" of ").or(created)
             && let Some((of, _)) = world.above.get_key_value(of)
             && algorithm.given.first().is_some_and(Option::is_none)
             && name.contains(' ')
         {
-            algorithm.given[0] = Some(Ty::Object(of));
+            let is_an_interface = created.is_some() && idl.interfaces().any(|one| one.name == *of);
+            algorithm.given[0] = Some(if is_an_interface { Ty::All(kinds::OBJECT) } else { Ty::Object(of) });
         }
     }
     // “Their deserialization steps, given _serialized_ and _value_, are”: a text describes them for an interface and has a name of its own for them (`where called("… of X")`). The object is
@@ -880,6 +881,9 @@ mod tests {
             steps("Up.d(thisObject, x)", "return x.[[mixed]]"),
             ["Up.d: stops: a field that it hasn't: [[mixed]]"]
         );
+        // What is there once an interface is made is its interface object, which has nothing that its objects have: the slot is not looked for there. A property key is no function.
+        assert_eq!(steps("after creating Up(made)", "return #stringLength(made)").len(), 1);
+        assert_eq!(steps("after creating Up(made)", "return made.[[up]]"), [""; 0]);
     }
 
     /// spec 020 FR1: what the steps of a member give has to be a value of the type that its IDL says. “Return” without a value gives ~unused~, and so does the end of the steps: a page would get that. Four members of

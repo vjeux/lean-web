@@ -1,3 +1,4 @@
+import EcmaParse.Es2026.AnnexB.Next.Later.Parser
 import Run.Interfaces
 
 /-!
@@ -211,6 +212,30 @@ def a_name_comes_before_an_attribute (R : Ready) : Bool := isTrueInAWindow R "
   const form = d.createElement('form'); form.setAttribute('id', 'item'); d.documentElement.append(form);
   before && d.title === image && Object.hasOwn(d, 'title') && typeof d.forms.item === 'function' && d.forms.namedItem('item') === form" matches .ok true
 
+/-- What an expression gives in a new realm of the shell, when that is *true*. -/
+def isTrueInAShell (R : Ready) (source : String) : Except String Bool := do
+  let r ← (Live.new R "ShellGlobalScope").mapError (·.why)
+  let (value, _) ← gives R r source
+  return value matches .bool true
+
+/-- spec 016 FR5 (WebAssembly's proposal for ECMAScript modules, Modules; Source Phase Imports, %AbstractModuleSource%), as web-platform-tests asserts it: in a realm whose language has the texts after ES2026 the class `Module` inherits
+from %AbstractModuleSource%, which is no global name, and its prototype object from that one's, whose getter says of a module object that it is a `WebAssembly.Module` and of another object nothing. In a realm of ES2026 alone it is
+a class like any other. -/
+def a_module_is_a_source (R : Ready) : Bool :=
+  let ofTheClass := "const ofTheClass = Object.getPrototypeOf(WebAssembly.Module), ofItsObjects = Object.getPrototypeOf(WebAssembly.Module.prototype);"
+  let withIt := do
+    let R ← readyFor Ecma.Gen.Es2026.AnnexB.Next.Later.program EcmaParse.Es2026.AnnexB.Next.Later.edition.ops
+    isTrueInAShell R (ofTheClass ++ "
+      const tag = Object.getOwnPropertyDescriptor(ofItsObjects, Symbol.toStringTag).get, module = new WebAssembly.Module(Uint8Array.of(0, 0x61, 0x73, 0x6d, 1, 0, 0, 0));
+      typeof AbstractModuleSource === 'undefined' && ofTheClass.name === 'AbstractModuleSource' && ofTheClass.prototype === ofItsObjects && Object.getPrototypeOf(WebAssembly.Instance) === Function.prototype &&
+        tag.call(module) === 'WebAssembly.Module' && tag.call({}) === undefined && module instanceof ofTheClass && WebAssembly.Module.prototype.constructor === WebAssembly.Module")
+  let without := isTrueInAShell R (ofTheClass ++ " ofTheClass === Function.prototype && ofItsObjects === Object.prototype")
+  withIt matches .ok true && without matches .ok true
+
+/-- spec 016 FR5 (the same, The WebAssembly Namespace: “If _namespace_ is not a Module Namespace exotic object with a [[Module]] internal slot, throw a `TypeError` exception”), as web-platform-tests asserts it. -/
+def an_instance_is_of_a_namespace (R : Ready) : Bool := isTrueInAShell R "
+  [{}, null, undefined, 42, 'not a namespace', [], function () {}].every((value) => { try { WebAssembly.namespaceInstance(value); } catch (error) { return error instanceof TypeError; } })" matches .ok true
+
 /-- What has to be so of a realm, each by its name. The compiled program answers them for the suite `idl` (`held/<name>`), and no `#guard` asks here: Lean would have to interpret what links every
 algorithm of ECMA-262 and of the web, which takes stock Lean four minutes and the program a second. -/
 def all : List (String × (Ready → Bool)) :=
@@ -218,6 +243,6 @@ def all : List (String × (Ready → Bool)) :=
     ("equal_nodes", equal_nodes), ("headers_and_responses", headers_and_responses), ("a_page_has_an_address", a_page_has_an_address), ("walkers_and_imports", walkers_and_imports), ("a_listener_that_throws_is_told", a_listener_that_throws_is_told),
     ("a_fired_event_has_its_attributes", a_fired_event_has_its_attributes), ("a_slotchange_bubbles", a_slotchange_bubbles), ("an_uncaptured_error_is_in_its_event", an_uncaptured_error_is_in_its_event),
     ("a_task_source_need_not_be_provided", a_task_source_need_not_be_provided), ("an_iterator_without_a_return_method_closes", an_iterator_without_a_return_method_closes),
-    ("a_name_comes_before_an_attribute", a_name_comes_before_an_attribute)]
+    ("a_name_comes_before_an_attribute", a_name_comes_before_an_attribute), ("a_module_is_a_source", a_module_is_a_source), ("an_instance_is_of_a_namespace", an_instance_is_of_a_namespace)]
 
 end Run.InterfacesTest

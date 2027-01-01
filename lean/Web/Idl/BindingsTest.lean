@@ -129,14 +129,15 @@ theorem steps_of_event_handlers :
     (match stepsOf 2 n%"getter steps" with | .alg id => Nat.beq id n%"get Bell.other" | _ => false) = true ∧
     (match stepsOf 0 n%"getter steps" [n%"get Bell.onring"] with | .alg id => Nat.beq id n%"get Bell.onring" | _ => false) = true := by decide +kernel
 
-/-- spec 020 FR2 (Web IDL §3.13.1): what another text says of the creation of a namespace object is there when the program has it, for a namespace and for nothing else. -/
+/-- spec 020 FR2 (Web IDL §3.7.1, §3.13.1): what another text says of the creation of a namespace object or of an interface object is there when the program has it. -/
 theorem steps_after_a_namespace_object :
     let S := source [n%"after creating Tools", n%"after creating Base"]
     let ofANamespace : Name := match M.alloc M.empty n%"Record" [] with
       | (agent, σ) => match ask S n%"TheIDLDeclarations" [] σ agent with
         | some (v, σ) => match follow σ v [.field n%"namespaces", .item 0, .field n%"steps after creating it"] with | .alg id => id | _ => 0
         | none => 0
-    ofANamespace = n%"after creating Tools" ∧ algorithmAt u%"Base" [.field n%"steps after creating it"] [n%"after creating Base"] = 0 := by decide +kernel
+    ofANamespace = n%"after creating Tools" ∧ algorithmAt u%"Base" [.field n%"steps after creating it"] [n%"after creating Base"] = n%"after creating Base" ∧
+    algorithmAt u%"Heir" [.field n%"steps after creating it"] [n%"after creating Base"] = 0 := by decide +kernel
 
 /-- spec 020 FR2 (DOM §4.2.3, §4.4): the algorithms that the texts have for one purpose of the DOM are found by their names, HTML's first and the others in their order, and one of another purpose is none of them. With
 HTML's elements there, a purpose of HTML's that has no steps stands in the list all the same, so that a run stops at it. Of two objects the one that was made first has the smaller address. -/

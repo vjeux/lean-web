@@ -19,4 +19,7 @@ partial dictionary MemoryDescriptor {
 };
 
 # from wasm-esm-integration, document/js-api/index.bs, The WebAssembly Namespace
-# not WebAssembly.namespaceInstance: no engine has it (docs/disagreements.md), and its steps are written
+[Exposed=*]
+partial namespace WebAssembly {
+    Instance namespaceInstance(object moduleNamespace);
+};

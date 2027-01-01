@@ -157,3 +157,8 @@ interface Suspending {
 partial dictionary MemoryDescriptor {
   boolean shared = false;
 };
+
+[Exposed=*]
+partial namespace WebAssembly {
+    Instance namespaceInstance(object moduleNamespace);
+};

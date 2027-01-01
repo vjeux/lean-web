@@ -269,9 +269,13 @@ def ofLater : List Alg := [
 /-- The operations that the shell itself does. -/
 def atoms : List Alg := [Host.Test.atomic n%"HostPrint" [n%"text"], Host.Test.atomic n%"Idl.TheGlobal" [], Host.Test.atomic n%"KeepTheDocument" [n%"document"]]
 
-/-- The programs of the web's texts; what they leave to others is `ofACheckpoint`, `ofHTMLForDOM` and `ofLater` where they have nothing. The shell has ES2026 without the texts that came after it, so nobody there declares what Source Phase
-Imports ask a host for, and what WebAssembly's modules define for them is left out. -/
-def webs : List Program := Web.Gen.Latest.programs.map fun p => { p with fills := p.fills.filter fun a => !Nat.beq a.id n%"HostGetModuleSourceModuleRecord" }
+/-- The programs of the web's texts, for a program of the language; what they leave to others is `ofACheckpoint`, `ofHTMLForDOM` and `ofLater` where they have nothing. ES2026 without the texts that came after it does not declare what
+Source Phase Imports ask a host for, and what WebAssembly's modules define for them is left out there. -/
+def websFor (language : Program) : List Program :=
+  Web.Gen.Latest.programs.map fun p => { p with fills := p.fills.filter fun a => !Nat.beq a.id n%"HostGetModuleSourceModuleRecord" || language.algs.contains a.id }
+
+/-- The same for the language of the shell, which is ES2026. -/
+def webs : List Program := websFor Ecma.Gen.Es2026.AnnexB.program
 
 /-- Whether the texts' steps can make a document. -/
 def haveDocuments : Bool := webs.any (·.algs.contains n%"CreateADocument")
@@ -372,14 +376,15 @@ structure Ready where
   program : Machine.Program
   source : Web.Bindings.Source
 
-/-- The texts as they are linked. What objects of an interface have is left out there: several texts say something of the same one, as Streams and HTML do of a global object, and `sourceOf` puts that together. -/
-def linked : List Program := webs.map fun p => { p with members := .leaf }
-
-def ready : Except String Ready := do
-  match Program.link (Ecma.Gen.Es2026.AnnexB.program :: shell :: linked) with
+/-- The shell with a program of the language and its parser. What objects of an interface have is left out where the texts are linked: several say something of the same one, as Streams and HTML do of a global object, and
+`sourceOf` puts that together. -/
+def readyFor (language : Program) (parser : ParserOps) : Except String Ready := do
+  match Program.link (language :: shell :: (websFor language).map fun p => { p with members := .leaf }) with
   | .error (.definedTwice n) => .error s!"{Name.toString n} is defined twice"
   | .error (.notDeclared n) => .error s!"{Name.toString n} is not declared"
-  | .ok p => .ok { program := lower p EcmaParse.Es2026.AnnexB.edition.ops, source := ← sourceOf p.algs }
+  | .ok p => .ok { program := lower p parser, source := ← sourceOf p.algs }
+
+def ready : Except String Ready := readyFor Ecma.Gen.Es2026.AnnexB.program EcmaParse.Es2026.AnnexB.edition.ops
 
 /-- How many steps an algorithm of the shell may take. -/
 def budget : Nat := 200000000

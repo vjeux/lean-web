@@ -36,6 +36,7 @@ idl_fragment declarations :=
   "[Exposed=*]\npartial namespace WebAssembly {\n    Function promising(Function wasmFunc);\n};"
   "[LegacyNamespace=WebAssembly, Exposed=*]\ninterface Suspending {\n    constructor(Function jsFun);\n};"
   "partial dictionary MemoryDescriptor {\n  boolean shared = false;\n};"
+  "[Exposed=*]\npartial namespace WebAssembly {\n    Instance namespaceInstance(object moduleNamespace);\n};"
 
 /-- The algorithms that have the steps of a member and another name than the member's own. -/
 def otherNames : List (Name × Name) :=

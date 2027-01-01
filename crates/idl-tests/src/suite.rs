@@ -29,9 +29,9 @@ const PROFILES: &str = "profiles/webidl";
 const STANDARD: &str = "standard";
 
 /// What no browser is asked by the page of the suite, and has to be so of a realm: the names in `Run.InterfacesTest`, `Run.FetchTest`, `Run.ReflectingTest`, `Run.StreamsTest`, `Run.StructuredTest` and `Run.HandlersTest`. The program refuses one that they don't have.
-/// spec 013 FR5, spec 016 FR5: the functions that only a table of WebAssembly refers to, and the task source that `WebAssembly.compile` does not provide; spec 020 FR1, spec 002 FR1: what DOM and Fetch were corrected for, and Fetch's own tables; spec 020 FR1: headers and
+/// spec 013 FR5, spec 016 FR5: the functions that only a table of WebAssembly refers to, the task source that `WebAssembly.compile` does not provide, and what ECMAScript modules ask of the class `Module`; spec 020 FR1, spec 002 FR1: what DOM and Fetch were corrected for, and Fetch's own tables; spec 020 FR1: headers and
 /// responses that a script makes, and programs with streams, with clones of values and with event handlers; spec 020 FR2: what Web IDL was corrected for, and an extended attribute at a part of an interface.
-const HELD: [&str; 51] = [
+const HELD: &[&str] = &[
     "a_page_keeps_the_functions_of_a_table",
     "names_of_attributes_in_a_processing_instruction",
     "equal_nodes",
@@ -45,6 +45,8 @@ const HELD: [&str; 51] = [
     "a_task_source_need_not_be_provided",
     "an_iterator_without_a_return_method_closes",
     "a_name_comes_before_an_attribute",
+    "a_module_is_a_source",
+    "an_instance_is_of_a_namespace",
     "quoted_strings_and_lists",
     "ranges_and_encodings",
     "names_of_parts",

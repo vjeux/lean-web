@@ -220,6 +220,8 @@ README:_Implementation,_Source_Phase_Imports/1 reader
   Source phase imports expose the source phase of the module loading
 README:_Implementation,_Source_Phase_Imports/2 reader
   For WebAssembly, the benefit of this import phase is being able to
+README:_Implementation,_Source_Phase_Imports/3 text wasm-js-api#modules
+  Source phase objects exposed by the module system must contain
 README:_Implementation,_Host_Instance_Linking/1 reader
   While the source phase import model provides a flexible ESM integration
 README:_Implementation,_Host_Instance_Linking/2 reader
@@ -366,6 +368,8 @@ README:_FAQ,_Is_WebAssembly.instantiateStreaming_still_recommended_for_custom_in
   If custom compilation options are needed or if custom streams need to be
 README:_FAQ,_Where_is_the_specification_for_this_proposal?/1 reader
   If you want to dig into the details, see the updated WebAssembly JS API
+js-api/index:_The_WebAssembly_Namespace/1 text wasm-js-api#webassembly-namespace
+  dictionary WebAssemblyInstantiatedSource { required Module module;
 js-api/index:_The_WebAssembly_Namespace/2 text wasm-js-api#webassembly-namespace
   * [[ModuleRecord]] : the WebAssembly Module Record if this WebAssembly
 js-api/index:_The_WebAssembly_Namespace/3 text wasm-js-api#construct-a-webassembly-module-object; text wasm-js-api#webassembly-namespace
@@ -380,6 +384,10 @@ js-api/index:_The_WebAssembly_Namespace/7 text wasm-js-api#webassembly-namespace
   The namespaceInstance(namespace) method, when invoked, performs the
 js-api/index:_The_WebAssembly_Namespace/8 text wasm-js-api#construct-a-webassembly-module-object; text wasm-js-api#webassembly-namespace
   It takes out: To construct a WebAssembly module object from a module
+js-api/index:_The_WebAssembly_Namespace,_Modules/1 text wasm-js-api#modules
+  Per ECMA-262 requirements for Source Phase Imports
+js-api/index:_The_WebAssembly_Namespace,_Modules/2 text wasm-js-api#modules
+  In addition, the interface object for Module must have as its
 js-api/index:_The_WebAssembly_Namespace,_Modules/3 text wasm-js-api#dom-module-imports
   To get the external imports of a Module moduleObject, perform the
 js-api/index:_The_WebAssembly_Namespace,_Modules/4 text wasm-js-api#dom-module-imports

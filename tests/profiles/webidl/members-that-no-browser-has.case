@@ -1,10 +1,11 @@
 # not yet: chromium, firefox, webkit
 # `MessagePort` has `onclose` (HTML §9.4.4), an `img` element has `controls` (HTML §4.8.3), the root of a `use` element's shadow tree is an `SVGUseElementShadowRoot` (SVG 2 §5.13.10), and
 # `SVGSVGElement` includes `WindowEventHandlers` (SVG 2 §5.13.2), so it has `onafterprint`. No browser has any of them. Chromium 159.0.8154.112, Firefox 162.0.2 and WebKit 27.2, Dec 31 2026.
+# `WebAssembly.namespaceInstance` gives the instance behind the namespace of a module (WebAssembly's proposal for ECMAScript modules, The WebAssembly Namespace). None has it, Jan 1 2027.
 
-["onclose" in MessagePort.prototype, "controls" in HTMLImageElement.prototype, typeof SVGUseElementShadowRoot, "onafterprint" in SVGSVGElement.prototype].join()
+["onclose" in MessagePort.prototype, "controls" in HTMLImageElement.prototype, typeof SVGUseElementShadowRoot, "onafterprint" in SVGSVGElement.prototype, "namespaceInstance" in WebAssembly].join()
 
 standard:
-"true,true,function,true"
+"true,true,function,true,true"
 chromium, firefox, webkit:
-"false,false,undefined,false"
+"false,false,undefined,false,false"

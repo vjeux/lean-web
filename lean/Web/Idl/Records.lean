@@ -439,8 +439,9 @@ def collections (D : Declared) (all : Ref) (c : Construct) (members : List (Plac
     -- “Such interfaces must also define the following algorithms” (HTML §2.7.1, §2.7.2).
     described "serialization steps" n%"serialization steps" ++ described "deserialization steps" n%"deserialization steps" ++
     described "transfer steps" n%"transfer steps" ++ described "transfer-receiving steps" n%"transfer-receiving steps" ++
-    -- “When the namespace object for the `WebAssembly` namespace is created, the following steps must be run” (WebAssembly JavaScript Interface, §4.12): `after creating WebAssembly`.
-    (let id := D.names.of (nameOf (t%"after creating " ++ name)); when (c.kind == .namespace && D.names.isDefined id) n%"steps after creating it" (.alg id))
+    -- “When the namespace object for the `WebAssembly` namespace is created, the following steps must be run” (WebAssembly JavaScript Interface, §4.12): `after creating WebAssembly`. An interface object can have
+    -- such steps, too: “the interface object for `Module` must have as its [[Prototype]] set to %AbstractModuleSource%” (WebAssembly's proposal for ECMAScript modules, Modules).
+    (let id := D.names.of (nameOf (t%"after creating " ++ name)); when (c.kind != .callbackInterface && D.names.isDefined id) n%"steps after creating it" (.alg id))
 
 /-- The legacy factory functions of an interface (§3.4.3), each a Record as an operation has it. -/
 def factories (D : Declared) (all : Ref) (extended : List Extended) : Make M (List (Value M)) :=

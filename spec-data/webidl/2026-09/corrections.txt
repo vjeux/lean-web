@@ -138,6 +138,14 @@ correction properties-that-no-step-defines
     return interfaceProtoObj
 
 correction properties-that-no-step-defines
+  in create-an-interface-object CreateAnInterfaceObject
+  step 16
+    return F
+  becomes
+    if I has field [[steps after creating it]] then perform I.[[steps after creating it]].(F)
+    return F
+
+correction properties-that-no-step-defines
   in create-a-named-properties-object CreateANamedPropertiesObject
   step 4
     let obj = MakeBasicObject(« [[Prototype]], [[Extensible]], [[Realm]], [[named interface]] »)
