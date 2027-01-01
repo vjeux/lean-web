@@ -529,18 +529,27 @@ pub fn ask(function: &mut Function, said: &[&Said]) -> Vec<usize> {
         };
         let names: Vec<String> =
             when.iter().chain([what]).flat_map(names).filter(|own| own != name).collect();
-        if behind_all(&mut function.body, element, &names, &step) {
+        let mut known: BTreeSet<String> = function.parameters.iter().cloned().collect();
+        if behind_all(&mut function.body, element, &names, &mut known, &step) {
             done.push(number);
         }
     }
     done
 }
 
-/// Put a question behind each place where an element is read; or, where something that it looks at comes later, behind the last of these in the same list. Gives whether
-/// it is read at all.
-fn behind_all(steps: &mut Vec<Stmt>, element: &Expr, names: &[String], asks: &dyn Fn(&Expr) -> Stmt) -> bool {
+/// Put a question behind each place where an element is read; or, where something that it looks at is there only later, behind the last of these in the same list. What is
+/// `known` before has the value that is meant, and what is done with it later changes nothing: `CurrMbAddr` goes on by the run that is asked about. Gives whether the element
+/// is read at all.
+fn behind_all(
+    steps: &mut Vec<Stmt>,
+    element: &Expr,
+    names: &[String],
+    known: &mut BTreeSet<String>,
+    asks: &dyn Fn(&Expr) -> Stmt,
+) -> bool {
     let (mut is_there, mut at) = (false, 0);
     while at < steps.len() {
+        let new = given(&steps[at]);
         let read = match &steps[at] {
             Stmt::Read(to, _) if is_same_place(to, element) => Some(to.clone()),
             _ => None,
@@ -548,25 +557,28 @@ fn behind_all(steps: &mut Vec<Stmt>, element: &Expr, names: &[String], asks: &dy
         if let Some(read) = read {
             let later = (at + 1..steps.len())
                 .rev()
-                .find(|&at| given(&steps[at]).iter().any(|own| names.contains(own)));
+                .find(|&at| given(&steps[at]).iter().any(|own| names.contains(own) && !known.contains(own)));
             steps.insert(later.unwrap_or(at) + 1, asks(&read));
             is_there = true;
             at += 1;
         } else {
             is_there |= match &mut steps[at] {
-                Stmt::Block(inside) => behind_all(inside, element, names, asks),
+                Stmt::Block(inside) => behind_all(inside, element, names, &mut known.clone(), asks),
                 Stmt::If(_, yes, no) => {
                     let own = |one: &mut Box<Stmt>| {
-                        one.is_reading(element) && behind_all(list(one), element, names, asks)
+                        one.is_reading(element)
+                            && behind_all(list(one), element, names, &mut known.clone(), asks)
                     };
                     own(yes) | no.as_mut().is_some_and(own)
                 }
                 Stmt::For(.., body) | Stmt::While(_, body) | Stmt::DoWhile(body, _) => {
-                    body.is_reading(element) && behind_all(list(body), element, names, asks)
+                    body.is_reading(element)
+                        && behind_all(list(body), element, names, &mut known.clone(), asks)
                 }
                 _ => false,
             };
         }
+        known.extend(new);
         at += 1;
     }
     is_there
@@ -829,6 +841,22 @@ mod tests {
             "{own}"
         );
         assert_eq!(of("hay shall be equal to 1.").0, 0);
+    }
+
+    /// spec 068 FR6, FR21: what is asked is asked with the values that are there when the element is read: a loop behind it that goes on with one of them doesn't change the question
+    /// (H.264 §7.4.4, `mb_skip_run`).
+    #[test]
+    fn elements_are_asked_with_what_was_there() {
+        let mut own = functions(
+            "| barn( ) { | **Type**\n|   Stall = 0\n|   @@wool | u(1)\n|   for ( i = 0; i < wool; i++ )\n|     Stall = Stall + 1\n|   @@lamb | u(1)\n| }\n",
+        )
+        .remove(0);
+        assert_eq!(ask(&mut own, &[&said("wool shall be less than 9 - Stall.")]).len(), 1);
+        assert_eq!(ask(&mut own, &[&said("wool shall not be equal to lamb.")]).len(), 1);
+        let own = signs(&own.body);
+        assert!(own.contains("@wool u ( 1 ) said 7/1 { require wool < 9 - Stall } for"), "{own}");
+        // What is read later has no value before that.
+        assert!(own.ends_with("@lamb u ( 1 ) said 7/1 { require ! ( wool == lamb ) }"), "{own}");
     }
 
     /// spec 068 FR9, FR21: what is said of an element holds for one that has the same semantics, with its own names, whether these stand in another section or in the same.

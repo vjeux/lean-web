@@ -105,9 +105,7 @@ def process_8_5 : Function where
   body := [
     .branch (.name "transform_size_8x8_flag")
       (.step (.call "process_8_5_3" [.name "blkIdx"]))
-      (.step (.call "process_8_5_1" [.name "blkIdx"])),
-    .branch (.between .or (.between .eq (.name "mb_type") (.name "P_Skip")) (.between .eq (.name "mb_type") (.name "B_Skip")))
-      (.step (.call "no_levels" [])) .skip]
+      (.step (.call "process_8_5_1" [.name "blkIdx"]))]
 
 /-- H264 8.5.1, from its words. -/
 def process_8_5_1 : Function where
@@ -237,12 +235,14 @@ def process_8_5_5 : Function where
   body := [
     .forLoop (.assign (.name "iCbCr") .is (.num 0)) (.between .le (.name "iCbCr") (.num 1)) (.step (.after (.name "iCbCr") true))
       (.block [
-        .branch (.between .eq (.call "MbModeOf" [.name "CurrMbAddr"]) (.name "Intra_16x16"))
+        .branch (.between .or (.between .eq (.call "MbModeOf" [.name "CurrMbAddr"]) (.name "Intra_16x16")) (.call "MbIsInter" [.name "CurrMbAddr"]))
           (.block [
             .assign (.name "Component") .is (.between .plus (.num 1) (.name "iCbCr")),
             .step (.call "process_8_5_8" []),
             .step (.call "process_8_5_9" []),
-            .step (.call "process_8_5_2" [])]) .skip])]
+            .branch (.call "MbIsInter" [.name "CurrMbAddr"])
+              (.step (.call "put_blocks" []))
+              (.step (.call "process_8_5_2" []))]) .skip])]
 
 /-- H264 8.5.6, from its words. -/
 def process_8_5_6 : Function where

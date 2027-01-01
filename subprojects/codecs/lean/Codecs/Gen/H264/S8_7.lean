@@ -90,13 +90,71 @@ def HasLevels : Function where
     .give (some (.num 0))]
 
 /-- H264 8.7.2.1, from its words. -/
+def BlockOfSide : Function where
+  name := "BlockOfSide"
+  «section» := "8.7.2.1"
+  parameters := ["side"]
+  body := [
+    .give (some (.between .plus (.between .times (.between .over (.between .mod (.call "YOfSide" [.name "side"]) (.num 16)) (.num 4)) (.num 4)) (.between .over (.between .mod (.call "XOfSide" [.name "side"]) (.num 16)) (.num 4))))]
+
+/-- H264 8.7.2.1, from its words. -/
+def PictureOfSide : Function where
+  name := "PictureOfSide"
+  «section» := "8.7.2.1"
+  parameters := ["side", "X"]
+  body := [
+    .give (some (.at (.at (.at (.name "PictureAt") (.call "MbOfSide" [.name "side"])) (.name "X")) (.call "BlockOfSide" [.name "side"])))]
+
+/-- H264 8.7.2.1, from its words. -/
+def CountOfSide : Function where
+  name := "CountOfSide"
+  «section» := "8.7.2.1"
+  parameters := ["side"]
+  body := [
+    .give (some (.between .plus (.paren (.between .ge (.call "PictureOfSide" [.name "side", .num 0]) (.num 0))) (.paren (.between .ge (.call "PictureOfSide" [.name "side", .num 1]) (.num 0)))))]
+
+/-- H264 8.7.2.1, from its words. -/
+def IsFar : Function where
+  name := "IsFar"
+  «section» := "8.7.2.1"
+  parameters := ["a", "b"]
+  body := [
+    .branch (.between .ge (.call "Abs" [.between .minus (.at (.at (.at (.at (.name "MotionAt") (.call "MbOfSide" [.num 0])) (.name "a")) (.call "BlockOfSide" [.num 0])) (.num 0)) (.at (.at (.at (.at (.name "MotionAt") (.call "MbOfSide" [.num 1])) (.name "b")) (.call "BlockOfSide" [.num 1])) (.num 0))]) (.num 4))
+      (.give (some (.num 1))) .skip,
+    .give (some (.between .ge (.call "Abs" [.between .minus (.at (.at (.at (.at (.name "MotionAt") (.call "MbOfSide" [.num 0])) (.name "a")) (.call "BlockOfSide" [.num 0])) (.num 1)) (.at (.at (.at (.at (.name "MotionAt") (.call "MbOfSide" [.num 1])) (.name "b")) (.call "BlockOfSide" [.num 1])) (.num 1))]) (.paren (.choice (.at (.name "MbIsField") (.call "MbOfSide" [.num 0])) (.num 2) (.num 4)))))]
+
+/-- H264 8.7.2.1, from its words. -/
+def HaveSamePictures : Function where
+  name := "HaveSamePictures"
+  «section» := "8.7.2.1"
+  parameters := []
+  body := [
+    .branch (.between .and (.between .eq (.call "PictureOfSide" [.num 0, .num 0]) (.call "PictureOfSide" [.num 1, .num 0])) (.between .eq (.call "PictureOfSide" [.num 0, .num 1]) (.call "PictureOfSide" [.num 1, .num 1])))
+      (.give (some (.num 1))) .skip,
+    .give (some (.between .and (.between .eq (.call "PictureOfSide" [.num 0, .num 0]) (.call "PictureOfSide" [.num 1, .num 1])) (.between .eq (.call "PictureOfSide" [.num 0, .num 1]) (.call "PictureOfSide" [.num 1, .num 0]))))]
+
+/-- H264 8.7.2.1, from its words. -/
 def MotionDiffers : Function where
   name := "MotionDiffers"
   «section» := "8.7.2.1"
   parameters := ["how"]
   body := [
-    .require (.num 0),
-    .give (some (.num 0))]
+    .branch (.between .eq (.name "how") (.num 0))
+      (.give (some (.before .not (.call "HaveSamePictures" [])))) .skip,
+    .branch (.between .eq (.name "how") (.num 1))
+      (.give (some (.between .and (.between .and (.between .eq (.call "CountOfSide" [.num 0]) (.num 1)) (.between .eq (.call "CountOfSide" [.num 1]) (.num 1))) (.call "IsFar" [.between .lt (.call "PictureOfSide" [.num 0, .num 0]) (.num 0), .between .lt (.call "PictureOfSide" [.num 1, .num 0]) (.num 0)])))) .skip,
+    .branch (.between .eq (.name "how") (.num 2))
+      (.block [
+        .branch (.between .or (.between .ne (.call "CountOfSide" [.num 0]) (.num 2)) (.between .eq (.call "PictureOfSide" [.num 0, .num 0]) (.call "PictureOfSide" [.num 0, .num 1])))
+          (.give (some (.num 0))) .skip,
+        .branch (.between .eq (.call "PictureOfSide" [.num 0, .num 0]) (.call "PictureOfSide" [.num 1, .num 0]))
+          (.give (some (.between .or (.call "IsFar" [.num 0, .num 0]) (.call "IsFar" [.num 1, .num 1])))) .skip,
+        .give (some (.between .or (.call "IsFar" [.num 0, .num 1]) (.call "IsFar" [.num 1, .num 0])))]) .skip,
+    .branch (.between .eq (.name "how") (.num 3))
+      (.give (some (.between .and (.between .eq (.call "CountOfSide" [.num 0]) (.num 2)) (.between .eq (.call "PictureOfSide" [.num 0, .num 0]) (.call "PictureOfSide" [.num 0, .num 1]))))) .skip,
+    .branch (.between .eq (.name "how") (.num 4))
+      (.give (some (.between .or (.call "IsFar" [.num 0, .num 0]) (.call "IsFar" [.num 1, .num 1])))) .skip,
+    .give (some (.between .or (.call "IsFar" [.num 0, .num 1]) (.call "IsFar" [.num 1, .num 0])))]
 
 /-- H264 8.7.2.3, from its words. -/
 def Clip1 : Function where

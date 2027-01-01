@@ -34,6 +34,14 @@ def se : Function where
   body := [
     .give (some (.call "signed_code" [.call "code_num" []]))]
 
+/-- H264 9.1, from its words. -/
+def te : Function where
+  name := "te"
+  «section» := "9.1"
+  parameters := ["range"]
+  body := [
+    .give (some (.choice (.between .gt (.name "range") (.num 1)) (.call "code_num" []) (.before .not (.call "read_bits" [.num 1]))))]
+
 /-- H264 9.1.1, from its words. -/
 def signed_code : Function where
   name := "signed_code"

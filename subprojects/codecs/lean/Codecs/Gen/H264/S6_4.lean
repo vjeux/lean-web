@@ -7,6 +7,46 @@ namespace Codecs.H264
 
 open Codecs.Notation
 
+/-- H264 6.4.2, from its words. -/
+def HasSubTypes : Function where
+  name := "HasSubTypes"
+  «section» := "6.4.2"
+  parameters := ["type"]
+  body := [
+    .give (some (.between .or (.between .or (.between .eq (.name "type") (.name "P_8x8")) (.between .eq (.name "type") (.name "P_8x8ref0"))) (.between .eq (.name "type") (.name "B_8x8"))))]
+
+/-- H264 6.4.2, from its words. -/
+def MbPartWidth : Function where
+  name := "MbPartWidth"
+  «section» := "6.4.2"
+  parameters := ["type"]
+  body := [
+    .give (some (.choice (.between .eq (.name "type") (.name "P_Skip")) (.num 16) (.choice (.between .eq (.name "type") (.name "B_Skip")) (.num 8) (.choice (.between .lt (.name "type") (.num 200)) (.at (.name "WidthOfP") (.between .minus (.name "type") (.num 100))) (.at (.name "WidthOfB") (.between .minus (.name "type") (.num 200)))))))]
+
+/-- H264 6.4.2, from its words. -/
+def MbPartHeight : Function where
+  name := "MbPartHeight"
+  «section» := "6.4.2"
+  parameters := ["type"]
+  body := [
+    .give (some (.choice (.between .eq (.name "type") (.name "P_Skip")) (.num 16) (.choice (.between .eq (.name "type") (.name "B_Skip")) (.num 8) (.choice (.between .lt (.name "type") (.num 200)) (.at (.name "HeightOfP") (.between .minus (.name "type") (.num 100))) (.at (.name "HeightOfB") (.between .minus (.name "type") (.num 200)))))))]
+
+/-- H264 6.4.2, from its words. -/
+def SubMbPartWidth : Function where
+  name := "SubMbPartWidth"
+  «section» := "6.4.2"
+  parameters := ["type"]
+  body := [
+    .give (some (.choice (.between .ge (.name "type") (.num 500)) (.at (.name "SubWidthOfP") (.between .minus (.name "type") (.num 500))) (.at (.name "SubWidthOfB") (.between .minus (.name "type") (.num 400)))))]
+
+/-- H264 6.4.2, from its words. -/
+def SubMbPartHeight : Function where
+  name := "SubMbPartHeight"
+  «section» := "6.4.2"
+  parameters := ["type"]
+  body := [
+    .give (some (.choice (.between .ge (.name "type") (.num 500)) (.at (.name "SubHeightOfP") (.between .minus (.name "type") (.num 500))) (.at (.name "SubHeightOfB") (.between .minus (.name "type") (.num 400)))))]
+
 /-- H264 6.4.8, from its words. -/
 def IsOfOther : Function where
   name := "IsOfOther"
@@ -58,14 +98,13 @@ def process_6_4_2 : Function where
   name := "process_6_4_2"
   «section» := "6.4.2"
   parameters := []
-  body := [
-    .step (.call "section 6.4.2, 5" [])]
+  body := []
 
 /-- H264 6.4.2.1, from its words. -/
 def process_6_4_2_1 : Function where
   name := "process_6_4_2_1"
   «section» := "6.4.2.1"
-  parameters := []
+  parameters := ["mbPartIdx"]
   body := [
     .assign (.name "x") .is (.call "InverseRasterScan" [.name "mbPartIdx", .call "MbPartWidth" [.name "mb_type"], .call "MbPartHeight" [.name "mb_type"], .num 16, .num 0]),
     .assign (.name "y") .is (.call "InverseRasterScan" [.name "mbPartIdx", .call "MbPartWidth" [.name "mb_type"], .call "MbPartHeight" [.name "mb_type"], .num 16, .num 1])]
@@ -74,7 +113,7 @@ def process_6_4_2_1 : Function where
 def process_6_4_2_2 : Function where
   name := "process_6_4_2_2"
   «section» := "6.4.2.2"
-  parameters := []
+  parameters := ["mbPartIdx", "subMbPartIdx"]
   body := [
     .branch (.paren (.between .or (.between .or (.between .eq (.name "mb_type") (.name "P_8x8")) (.between .eq (.name "mb_type") (.name "P_8x8ref0"))) (.between .eq (.name "mb_type") (.name "B_8x8"))))
       (.block [
@@ -288,20 +327,17 @@ def process_6_4_11_6 : Function where
 def process_6_4_11_7 : Function where
   name := "process_6_4_11_7"
   «section» := "6.4.11.7"
-  parameters := []
+  parameters := ["mbPartIdx", "currSubMbType", "subMbPartIdx"]
   body := [
-    .step (.call "section 6.4.11.7, 2" []),
-    .step (.call "section 6.4.11.7, 3" []),
-    .step (.call "section 6.4.11.7, 4" []),
-    .step (.call "section 6.4.11.7, 6" []),
-    .step (.call "section 6.4.11.7, 7" []),
-    .step (.call "section 6.4.11.7, 8" []),
-    .step (.call "section 6.4.11.7, 9" []),
     .forLoop (.assign (.name "N") .is (.num 0)) (.between .le (.name "N") (.num 3)) (.step (.after (.name "N") true))
       (.block [
-        .step (.call "section 6.4.11.7, 11" []),
-        .step (.call "section 6.4.11.7, 15" []),
-        .step (.call "section 6.4.11.7, 16" []),
+        .invoke "process_6_4_2_1" [.name "mbPartIdx"] [{ name := some "x", to := .name "x", merged := false }, { name := some "y", to := .name "y", merged := false }],
+        .branch (.paren (.between .or (.between .or (.between .eq (.name "mb_type") (.name "P_8x8")) (.between .eq (.name "mb_type") (.name "P_8x8ref0"))) (.between .eq (.name "mb_type") (.name "B_8x8"))))
+          (.block [
+            .invoke "process_6_4_2_2" [.name "mbPartIdx", .name "subMbPartIdx"] [{ name := some "x", to := .name "xS", merged := false }, { name := some "y", to := .name "yS", merged := false }]])
+          (.block [
+            .assign (.name "xS") .is (.num 0),
+            .assign (.name "yS") .is (.num 0)]),
         .branch (.paren (.between .or (.between .or (.between .eq (.name "mb_type") (.name "P_Skip")) (.between .eq (.name "mb_type") (.name "B_Skip"))) (.between .eq (.name "mb_type") (.name "B_Direct_16x16"))))
           (.block [
             .assign (.name "predPartWidth") .is (.num 16)])
@@ -317,13 +353,19 @@ def process_6_4_11_7 : Function where
                 .assign (.name "predPartWidth") .is (.call "SubMbPartWidth" [.at (.name "sub_mb_type") (.name "mbPartIdx")])])
               (.block [
                 .assign (.name "predPartWidth") .is (.call "MbPartWidth" [.name "mb_type"])]))),
-        .assign (.name "xD") .is (.at (.name "XD") (.name "N")),
-        .assign (.name "yD") .is (.at (.name "YD") (.name "N")),
+        .block [
+          .block [
+            .assign (.name "xD") .is (.choice (.between .eq (.name "N") (.num 2)) (.name "predPartWidth") (.at (.name "XD") (.name "N"))),
+            .assign (.name "yD") .is (.at (.name "YD") (.name "N"))]],
         .assign (.name "xN") .is (.between .plus (.between .plus (.name "x") (.name "xS")) (.name "xD")),
         .assign (.name "yN") .is (.between .plus (.between .plus (.name "y") (.name "yS")) (.name "yD")),
         .invoke "process_6_4_12" [.num 0, .name "xN", .name "yN"] [{ name := some "mbAddrAt", to := .at (.name "mbAddrN") (.name "N"), merged := false }, { name := some "xW", to := .name "xW", merged := false }, { name := some "yW", to := .name "yW", merged := false }],
-        .step (.call "section 6.4.11.7, 36" []),
-        .step (.call "section 6.4.11.7, 37" [])])]
+        .branch (.there (.at (.name "mbAddrN") (.name "N")))
+          (.block [
+            .invoke "process_6_4_13_4" [.name "xW", .name "yW", .at (.name "TypeOf") (.at (.name "mbAddrN") (.name "N")), .at (.name "SubTypesOf") (.at (.name "mbAddrN") (.name "N"))] [{ name := some "mbPartIdx", to := .at (.name "mbPartIdxN") (.name "N"), merged := false }, { name := some "subMbPartIdx", to := .at (.name "subMbPartIdxN") (.name "N"), merged := false }],
+            .branch (.between .and (.paren (.between .eq (.at (.name "mbAddrN") (.name "N")) (.name "CurrMbAddr"))) (.paren (.paren (.between .or (.between .gt (.at (.name "mbPartIdxN") (.name "N")) (.name "mbPartIdx")) (.paren (.between .and (.between .eq (.at (.name "mbPartIdxN") (.name "N")) (.name "mbPartIdx")) (.between .gt (.at (.name "subMbPartIdxN") (.name "N")) (.name "subMbPartIdx"))))))))
+              (.block [
+                .forget (.at (.name "mbAddrN") (.name "N"))]) .skip]) .skip])]
 
 /-- H264 6.4.12, from its words. -/
 def process_6_4_12 : Function where
@@ -434,18 +476,21 @@ def process_6_4_13_3 : Function where
 def process_6_4_13_4 : Function where
   name := "process_6_4_13_4"
   «section» := "6.4.13.4"
-  parameters := []
+  parameters := ["xP", "yP", "mbType", "subMbType"]
   body := [
-    .step (.call "section 6.4.13.4, 2" []),
-    .step (.call "section 6.4.13.4, 3" []),
-    .step (.call "section 6.4.13.4, 4" []),
-    .step (.call "section 6.4.13.4, 6" []),
-    .step (.call "section 6.4.13.4, 7" []),
-    .step (.call "section 6.4.13.4, 9" []),
-    .step (.call "section 6.4.13.4, 10" []),
-    .step (.call "section 6.4.13.4, 13" []),
-    .step (.call "section 6.4.13.4, 14" []),
-    .step (.call "section 6.4.13.4, 16" [])]
+    .branch (.between .or (.between .lt (.name "mbType") (.num 100)) (.between .eq (.name "mbType") (.num 300)))
+      (.block [
+        .assign (.name "mbPartIdx") .is (.num 0)])
+      (.block [
+        .assign (.name "mbPartIdx") .is (.between .plus (.between .times (.paren (.between .over (.num 16) (.call "MbPartWidth" [.name "mbType"]))) (.paren (.between .over (.name "yP") (.call "MbPartHeight" [.name "mbType"])))) (.paren (.between .over (.name "xP") (.call "MbPartWidth" [.name "mbType"]))))]),
+    .branch (.paren (.between .and (.between .and (.between .and (.between .and (.between .ne (.name "mbType") (.name "P_8x8")) (.between .ne (.name "mbType") (.name "P_8x8ref0"))) (.between .ne (.name "mbType") (.name "B_8x8"))) (.between .ne (.name "mbType") (.name "B_Skip"))) (.between .ne (.name "mbType") (.name "B_Direct_16x16"))))
+      (.block [
+        .assign (.name "subMbPartIdx") .is (.num 0)])
+      (.branch (.paren (.between .or (.between .eq (.name "mbType") (.name "B_Skip")) (.between .eq (.name "mbType") (.name "B_Direct_16x16"))))
+        (.block [
+          .assign (.name "subMbPartIdx") .is (.between .plus (.between .times (.num 2) (.paren (.between .over (.paren (.between .mod (.name "yP") (.num 8))) (.num 4)))) (.paren (.between .over (.paren (.between .mod (.name "xP") (.num 8))) (.num 4))))])
+        (.block [
+          .assign (.name "subMbPartIdx") .is (.between .plus (.between .times (.paren (.between .over (.num 8) (.call "SubMbPartWidth" [.at (.name "subMbType") (.name "mbPartIdx")]))) (.paren (.between .over (.paren (.between .mod (.name "yP") (.num 8))) (.call "SubMbPartHeight" [.at (.name "subMbType") (.name "mbPartIdx")])))) (.paren (.between .over (.paren (.between .mod (.name "xP") (.num 8))) (.call "SubMbPartWidth" [.at (.name "subMbType") (.name "mbPartIdx")]))))]))]
 
 /-- H264 6.4.11, from the rows of its tables. -/
 def XD : Table where

@@ -39,7 +39,8 @@ planes, a slice in three parts, and planes with other depths. -/
 def what_is_missing_is_said : Bool :=
   let is (hex «section» : String) := shown hex == ([], some (.unsupported «section»))
   is "0000012742000ada7900000128ee3c80000001258884affffc3d14fc" "9.3"
-    && is "0000012742000ada7900000128ce3c80000001219a02bffff0f453f0" "8.4"
+    -- A B slice behind a first picture, which comes out before that.
+    && shown "0000012742000ada7900000128ce3c80000001258884affffc3d7f000001219e20a5" == ([[(16, 16), (8, 8), (8, 8)]], some (.unsupported "8.4.1.2"))
     && is "0000012742000ada7900000128ce3c80000001258a84d7fffe1e8a7e" "8.6"
     && is "0000012742000ada2e4000000128c5f1e4000001258884affffc3d14fc" "8.2.2.1"
     && is "0000012742000ada648000000128ce3c800000012588852bffff0f453f" "C.4.5.1"
@@ -155,5 +156,53 @@ def pictures_before_a_wrong_unit_come_out : Bool :=
   shown "0000012742000ada7900000128ce3c80000001258884affffc3d14fc0000012588" == ([[(16, 16), (8, 8), (8, 8)]], some (.error (.undefined "slice_header")))
     && shown "0000012742000ada7900000128ce3c80000001258884affffc3d14fc00000125884fffff" == ([[(16, 16), (8, 8), (8, 8)]], some (.error (.undefined "slice_header")))
 #guard pictures_before_a_wrong_unit_come_out
+
+
+/-- The first sample of each macroblock in the first line of the last picture. In these streams each picture before it is of one color, so that says which picture each one is from. -/
+def lastLine (hex : String) : List Nat × Option (End Error) := match checkedLinked with
+  | .error _ => ([], none)
+  | .ok l =>
+    let (frames, own) := decode l (bytes hex)
+    (((frames.getLast?.bind (·.planes[0]?)).elim [] fun p => (List.range (p.width / 16)).map fun (m : Nat) => ((p.samples[16 * m]?).getD 0).toNat), some own)
+
+/-- spec 068 FR9: a macroblock is predicted from the picture that its index names in the list of its slice: the last reference comes first, and a long-term one behind the others (H.264 §8.2.4.2.1);
+and a slice can take another one to the front of its list (§8.2.4.3.1). The pictures before have the colors 125, 135 and 118, and the macroblocks the indices 0, 1, 2 and the one of a skipped
+macroblock, 0. -/
+def references_come_from_their_list : Bool :=
+  lastLine "0000012742000ad904e400000128ce3c80000001258884affffc3d7e4e4e4f00000121888abffff0f45f939393c0000001218892bffff0f451f2727278000001219a7657fafbea" == ([118, 135, 125, 118], some .done)
+    && lastLine "0000012742000ad904e400000128ce3c80000001258884affffc3d7e4e4e4f00000121888abffff0f45f939393c0000001218892bffff0f451f2727278000001219a77b22bfd7df5" == ([125, 118, 135, 125], some .done)
+    && lastLine "0000012742000ad904e400000128ce3c80000001258885affffc3d7e4e4e4f00000121888abffff0f45f939393c0000001218892bffff0f451f2727278000001219a7657fafbea" == ([118, 135, 125, 118], some .done)
+#guard references_come_from_their_list
+
+/-- spec 068 FR9: a vector says where the samples of a macroblock are in the picture before, in quarters of a sample (H.264 §8.4.2.2). That picture has two macroblocks of one color each, 130 and 127.
+In the first stream the left one takes its samples 8 to the right, and the right one 16 to the left; its vector is the one of its neighbor and the difference (§8.4.1.3). In the second one the left
+macroblock lies 12 and a half to the right: where the six taps of §8.4.2.2.1 reach over the border of the two colors, 130 * 36 - 127 * 4, 130 * 16 + 127 * 16 and 127 * 36 - 130 * 4 are divided by 32
+and rounded. What is beyond the edge of the picture has the color at the edge. -/
+def vectors_move_macroblocks : Bool :=
+  let line (hex : String) : List (List Nat) := match checkedLinked with
+    | .error _ => []
+    | .ok l => (decode l (bytes hex)).1.map fun f => (f.planes[0]?).elim [] fun own => own.samples.toList.take 32 |>.map (·.toNat)
+  let before := List.replicate 16 130 ++ List.replicate 16 127
+  line "0000012742000ada2e4000000128ce3c80000001258884a262993141c0000001219a22b020780c1e"
+      == [before, List.replicate 8 130 ++ List.replicate 8 127 ++ List.replicate 16 130]
+    && line "0000012742000ada2e4000000128ce3c80000001258884a262993141c0000001219a22b0326a"
+      == [before, [130, 130, 130, 129] ++ List.replicate 28 127]
+#guard vectors_move_macroblocks
+
+/-- spec 068 FR9: with weights a sample is half of the one before it, rounded up, and 9 more (H.264 §8.4.2.3.2): (125 + 1) / 2 + 9. And a list whose last place has no picture is refused, with the sentence
+that says so (§7.4.3.1). -/
+def weights_and_empty_places : Bool :=
+  order "0000012742000ada7900000128cf3c80000001258884affffc3d7f000001219a22d048a5" == ([125, 72], some .done)
+    && order "0000012742000ad91e4000000128ce3c80000001258884affffc3d7f000001219a345280" == ([125], some (.error (.refused "7.4.3.1/4")))
+#guard weights_and_empty_places
+
+/-- spec 068 FR9: two pictures that a stream has can't have one order count (H.264 §8.2.1), but a frame that only stands in for a number that is left out can have the one of another picture
+(docs/spec-issues/h264-frames-that-stand-in.md). In the first stream the picture behind the gap has the count of a frame in it, and in the second one a frame in it has the count of the picture
+before; in the third one both are pictures of the stream. -/
+def frames_that_stand_in_can_have_the_counts_of_others : Bool :=
+  order "0000012742000ad3447f2000000128ce3c8000000125888657fffe1ebf8000000121889955ffff87a2fe" == ([125, 135], some .done)
+    && order "0000012742000ad3447f2000000128ce3c8000000125888657fffe1ebf800000010188892bffff0f45fc00000121889d5ffff87a28fc" == ([125, 135, 118], some .done)
+    && (order "0000012742000af6f200000128ce3c800000012588840affffc3d7f000000121888a2bffff0f45fc0000012188922bffff0f451f80").2 matches some (.error (.refused _))
+#guard frames_that_stand_in_can_have_the_counts_of_others
 
 end Codecs.H264.DecodeTest

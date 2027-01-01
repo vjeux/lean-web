@@ -8,6 +8,15 @@ namespace Codecs.H264
 open Codecs.Notation
 
 /-- H264 8, from its words. -/
+def put_blocks : Function where
+  name := "put_blocks"
+  «section» := "8"
+  parameters := []
+  body := [
+    .forLoop (.assign (.name "i") .is (.num 0)) (.between .lt (.name "i") (.paren (.choice (.name "transform_size_8x8_flag") (.num 4) (.num 16)))) (.step (.after (.name "i") true))
+      (.step (.call "process_8_5" [.name "i"]))]
+
+/-- H264 8, from its words. -/
 def decode_macroblock : Function where
   name := "decode_macroblock"
   «section» := "8"
@@ -16,10 +25,15 @@ def decode_macroblock : Function where
     .assign (.name "Component") .is (.num 0),
     .branch (.between .ne (.name "mb_type") (.name "I_PCM"))
       (.block [
-        .branch (.between .and (.between .and (.between .eq (.name "CodedBlockPatternLuma") (.num 0)) (.between .eq (.name "CodedBlockPatternChroma") (.num 0))) (.between .ne (.call "MbModeOf" [.name "CurrMbAddr"]) (.name "Intra_16x16")))
+        .branch (.between .or (.between .or (.between .eq (.name "mb_type") (.name "P_Skip")) (.between .eq (.name "mb_type") (.name "B_Skip"))) (.between .and (.between .and (.between .eq (.name "CodedBlockPatternLuma") (.num 0)) (.between .eq (.name "CodedBlockPatternChroma") (.num 0))) (.between .ne (.call "MbModeOf" [.name "CurrMbAddr"]) (.name "Intra_16x16"))))
           (.step (.call "no_levels" [])) .skip,
         .step (.call "process_8_5_9" [])]) .skip,
-    .step (.call "process_8_3" []),
+    .branch (.call "MbIsInter" [.name "CurrMbAddr"])
+      (.block [
+        .step (.call "process_8_4" []),
+        .assign (.name "Component") .is (.num 0),
+        .step (.call "put_blocks" [])])
+      (.step (.call "process_8_3" [])),
     .branch (.between .ne (.name "mb_type") (.name "I_PCM"))
       (.block [
         .branch (.between .eq (.name "ChromaArrayType") (.num 3))

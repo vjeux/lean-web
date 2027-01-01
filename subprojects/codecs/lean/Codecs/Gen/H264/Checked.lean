@@ -809,6 +809,10 @@ def Checked.slice_header : Function where
     .branch (.between .or (.between .or (.paren (.between .or (.paren (.between .or (.between .eq (.name "slice_type") (.name "P")) (.between .eq (.name "slice_type") (.num 5)))) (.between .eq (.name "slice_type") (.num 5)))) (.paren (.between .or (.paren (.between .or (.between .eq (.name "slice_type") (.name "SP")) (.between .eq (.name "slice_type") (.num 8)))) (.between .eq (.name "slice_type") (.num 8))))) (.paren (.between .or (.paren (.between .or (.between .eq (.name "slice_type") (.name "B")) (.between .eq (.name "slice_type") (.num 6)))) (.between .eq (.name "slice_type") (.num 6)))))
       (.block [
         .read (.name "num_ref_idx_active_override_flag") (some (.call "read_bits" [.num 1])),
+        .said "7.4.3/120" [
+          .require (.between .or (.between .or (.between .or (.between .or (.between .eq (.between .mod (.name "slice_type") (.num 5)) (.num 2)) (.between .eq (.between .mod (.name "slice_type") (.num 5)) (.num 4))) (.name "field_pic_flag")) (.between .le (.name "num_ref_idx_l0_default_active_minus1") (.num 15))) (.name "num_ref_idx_active_override_flag"))],
+        .said "7.4.3/121" [
+          .require (.between .or (.between .or (.between .or (.between .ne (.between .mod (.name "slice_type") (.num 5)) (.num 1)) (.name "field_pic_flag")) (.between .le (.name "num_ref_idx_l1_default_active_minus1") (.num 15))) (.name "num_ref_idx_active_override_flag"))],
         .branch (.name "num_ref_idx_active_override_flag")
           (.block [
             .read (.at (.name "num_ref_idx_l_active_minus1") (.num 0)) (some (.call "ue" [])),
@@ -898,6 +902,9 @@ def Checked.ref_pic_list_modification : Function where
   «section» := "7.3.3.1"
   parameters := []
   body := [
+    .assign (.name "ChangedList") .is (.before .minus (.num 1)),
+    .assign (.at (.name "ChangeCount") (.num 0)) .is (.num 0),
+    .assign (.at (.name "ChangeCount") (.num 1)) .is (.num 0),
     .forget (.name "abs_diff_pic_num_minus1"),
     .forget (.name "long_term_pic_num"),
     .forget (.name "modification_of_pic_nums_idc"),
@@ -905,35 +912,53 @@ def Checked.ref_pic_list_modification : Function where
     .branch (.between .and (.between .ne (.between .mod (.name "slice_type") (.num 5)) (.num 2)) (.between .ne (.between .mod (.name "slice_type") (.num 5)) (.num 4)))
       (.block [
         .read (.at (.name "ref_pic_list_modification_flag_l") (.num 0)) (some (.call "read_bits" [.num 1])),
+        .block [
+          .step (.after (.name "ChangedList") true)],
         .branch (.at (.name "ref_pic_list_modification_flag_l") (.num 0))
-          (.block [
-            .doLoop
-              (.block [
-                .read (.name "modification_of_pic_nums_idc") (some (.call "ue" [])),
-                .branch (.between .or (.between .eq (.name "modification_of_pic_nums_idc") (.num 0)) (.between .eq (.name "modification_of_pic_nums_idc") (.num 1)))
+          (.doLoop
+            (.block [
+              .read (.name "modification_of_pic_nums_idc") (some (.call "ue" [])),
+              .block [
+                .assign (.at (.at (.name "ChangeOf") (.name "ChangedList")) (.at (.name "ChangeCount") (.name "ChangedList"))) .is (.name "modification_of_pic_nums_idc"),
+                .step (.after (.at (.name "ChangeCount") (.name "ChangedList")) true)],
+              .branch (.between .or (.between .eq (.name "modification_of_pic_nums_idc") (.num 0)) (.between .eq (.name "modification_of_pic_nums_idc") (.num 1)))
+                (.block [
+                  .read (.name "abs_diff_pic_num_minus1") (some (.call "ue" [])),
+                  .said "7.4.3.1/12" [
+                    .require (.between .lt (.name "abs_diff_pic_num_minus1") (.name "MaxPicNum"))],
+                  .block [
+                    .assign (.at (.at (.name "ChangeBy") (.name "ChangedList")) (.between .minus (.at (.name "ChangeCount") (.name "ChangedList")) (.num 1))) .is (.name "abs_diff_pic_num_minus1")]])
+                (.branch (.between .eq (.name "modification_of_pic_nums_idc") (.num 2))
                   (.block [
-                    .read (.name "abs_diff_pic_num_minus1") (some (.call "ue" [])),
-                    .said "7.4.3.1/12" [
-                      .require (.between .and (.between .ge (.name "abs_diff_pic_num_minus1") (.num 0)) (.between .le (.name "abs_diff_pic_num_minus1") (.between .minus (.name "MaxPicNum") (.num 1))))]])
-                  (.branch (.between .eq (.name "modification_of_pic_nums_idc") (.num 2))
-                    (.read (.name "long_term_pic_num") (some (.call "ue" []))) .skip)])
-              (.between .ne (.name "modification_of_pic_nums_idc") (.num 3))]) .skip]) .skip,
+                    .read (.name "long_term_pic_num") (some (.call "ue" [])),
+                    .block [
+                      .assign (.at (.at (.name "ChangeBy") (.name "ChangedList")) (.between .minus (.at (.name "ChangeCount") (.name "ChangedList")) (.num 1))) .is (.name "long_term_pic_num")]]) .skip)])
+            (.between .ne (.name "modification_of_pic_nums_idc") (.num 3))) .skip]) .skip,
     .branch (.between .eq (.between .mod (.name "slice_type") (.num 5)) (.num 1))
       (.block [
         .read (.at (.name "ref_pic_list_modification_flag_l") (.num 1)) (some (.call "read_bits" [.num 1])),
+        .block [
+          .step (.after (.name "ChangedList") true)],
         .branch (.at (.name "ref_pic_list_modification_flag_l") (.num 1))
-          (.block [
-            .doLoop
-              (.block [
-                .read (.name "modification_of_pic_nums_idc") (some (.call "ue" [])),
-                .branch (.between .or (.between .eq (.name "modification_of_pic_nums_idc") (.num 0)) (.between .eq (.name "modification_of_pic_nums_idc") (.num 1)))
+          (.doLoop
+            (.block [
+              .read (.name "modification_of_pic_nums_idc") (some (.call "ue" [])),
+              .block [
+                .assign (.at (.at (.name "ChangeOf") (.name "ChangedList")) (.at (.name "ChangeCount") (.name "ChangedList"))) .is (.name "modification_of_pic_nums_idc"),
+                .step (.after (.at (.name "ChangeCount") (.name "ChangedList")) true)],
+              .branch (.between .or (.between .eq (.name "modification_of_pic_nums_idc") (.num 0)) (.between .eq (.name "modification_of_pic_nums_idc") (.num 1)))
+                (.block [
+                  .read (.name "abs_diff_pic_num_minus1") (some (.call "ue" [])),
+                  .said "7.4.3.1/12" [
+                    .require (.between .lt (.name "abs_diff_pic_num_minus1") (.name "MaxPicNum"))],
+                  .block [
+                    .assign (.at (.at (.name "ChangeBy") (.name "ChangedList")) (.between .minus (.at (.name "ChangeCount") (.name "ChangedList")) (.num 1))) .is (.name "abs_diff_pic_num_minus1")]])
+                (.branch (.between .eq (.name "modification_of_pic_nums_idc") (.num 2))
                   (.block [
-                    .read (.name "abs_diff_pic_num_minus1") (some (.call "ue" [])),
-                    .said "7.4.3.1/12" [
-                      .require (.between .and (.between .ge (.name "abs_diff_pic_num_minus1") (.num 0)) (.between .le (.name "abs_diff_pic_num_minus1") (.between .minus (.name "MaxPicNum") (.num 1))))]])
-                  (.branch (.between .eq (.name "modification_of_pic_nums_idc") (.num 2))
-                    (.read (.name "long_term_pic_num") (some (.call "ue" []))) .skip)])
-              (.between .ne (.name "modification_of_pic_nums_idc") (.num 3))]) .skip]) .skip]
+                    .read (.name "long_term_pic_num") (some (.call "ue" [])),
+                    .block [
+                      .assign (.at (.at (.name "ChangeBy") (.name "ChangedList")) (.between .minus (.at (.name "ChangeCount") (.name "ChangedList")) (.num 1))) .is (.name "long_term_pic_num")]]) .skip)])
+            (.between .ne (.name "modification_of_pic_nums_idc") (.num 3))) .skip]) .skip]
 
 /-- H264 7.3.3.2, with what it asks of streams. -/
 def Checked.pred_weight_table : Function where
@@ -1143,6 +1168,10 @@ def Checked.slice_data : Function where
     .assign (.at (.name "OffsetBOf") (.name "SliceNumber")) .is (.name "FilterOffsetB"),
     .assign (.at (.name "DisableOf") (.name "SliceNumber")) .is (.name "disable_deblocking_filter_idc"),
     .assign (.at (.name "SliceTypeOf") (.name "SliceNumber")) .is (.name "slice_type"),
+    .branch (.between .and (.between .ne (.between .mod (.name "slice_type") (.num 5)) (.num 2)) (.between .ne (.between .mod (.name "slice_type") (.num 5)) (.num 4)))
+      (.step (.call "process_8_2_4" [])) .skip,
+    .branch (.between .or (.between .eq (.between .mod (.name "slice_type") (.num 5)) (.num 0)) (.between .eq (.between .mod (.name "slice_type") (.num 5)) (.num 3)))
+      (.assign (.at (.name "num_ref_idx_l_active_minus1") (.num 1)) .is (.num 0)) .skip,
     .forget (.name "cabac_alignment_one_bit"),
     .forget (.name "coded_block_pattern"),
     .forget (.name "end_of_slice_flag"),
@@ -1162,11 +1191,6 @@ def Checked.slice_data : Function where
     .forget (.name "rem_intra4x4_pred_mode"),
     .forget (.name "rem_intra8x8_pred_mode"),
     .forget (.name "sub_mb_type"),
-    .branch (.between .eq (.name "MbaffFrameFlag") (.num 1))
-      (.block [
-        .step (.call "section 7.4.4, 9" []),
-        .step (.call "section 7.4.4, 10" []),
-        .step (.call "section 7.4.4, 11" [])]) .skip,
     .branch (.name "entropy_coding_mode_flag")
       (.whileLoop (.before .not (.call "byte_aligned" []))
         (.read (.name "cabac_alignment_one_bit") (some (.call "read_bits" [.num 1])))) .skip,
@@ -1180,11 +1204,20 @@ def Checked.slice_data : Function where
             .branch (.before .not (.name "entropy_coding_mode_flag"))
               (.block [
                 .read (.name "mb_skip_run") (some (.call "ue" [])),
+                .said "7.4.4/3" [
+                  .require (.between .and (.between .ge (.name "mb_skip_run") (.num 0)) (.between .le (.name "mb_skip_run") (.between .minus (.name "PicSizeInMbs") (.name "CurrMbAddr"))))],
+                .block [
+                  .assign (.name "address") .is (.name "CurrMbAddr"),
+                  .assign (.name "transform_size_8x8_flag") .is (.num 0),
+                  .forLoop (.assign (.name "skipped") .is (.num 0)) (.between .lt (.name "skipped") (.name "mb_skip_run")) (.step (.after (.name "skipped") true))
+                    (.block [
+                      .require (.before .not (.there (.at (.name "SliceOf") (.name "CurrMbAddr")))),
+                      .step (.call "skip_macroblock" []),
+                      .assign (.name "CurrMbAddr") .is (.call "NextMbAddress" [.name "CurrMbAddr"])]),
+                  .assign (.name "CurrMbAddr") .is (.name "address")],
                 .assign (.name "prevMbSkipped") .is (.paren (.between .gt (.name "mb_skip_run") (.num 0))),
                 .forLoop (.assign (.name "i") .is (.num 0)) (.between .lt (.name "i") (.name "mb_skip_run")) (.step (.after (.name "i") true))
                   (.assign (.name "CurrMbAddr") .is (.call "NextMbAddress" [.name "CurrMbAddr"])),
-                .said "7.4.4/3" [
-                  .require (.between .and (.between .ge (.name "mb_skip_run") (.num 0)) (.between .le (.name "mb_skip_run") (.between .minus (.name "PicSizeInMbs") (.name "CurrMbAddr"))))],
                 .branch (.between .gt (.name "mb_skip_run") (.num 0))
                   (.assign (.name "moreDataFlag") .is (.call "more_rbsp_data" [])) .skip])
               (.block [
@@ -1237,14 +1270,7 @@ def Checked.macroblock_layer : Function where
     .block [
       .require (.before .not (.there (.at (.name "SliceOf") (.name "CurrMbAddr")))),
       .assign (.name "mb_type") .is (.call "type_of_slice" [.name "mb_type"]),
-      .step (.call "begin_quantization" []),
-      .assign (.at (.name "TypeOf") (.name "CurrMbAddr")) .is (.name "mb_type"),
-      .assign (.at (.name "SliceOf") (.name "CurrMbAddr")) .is (.name "SliceNumber"),
-      .assign (.at (.name "MbIsField") (.name "CurrMbAddr")) .is (.name "field_pic_flag"),
-      .assign (.at (.name "Has8x8Of") (.name "CurrMbAddr")) .is (.num 0),
-      .forLoop (.assign (.name "i") .is (.num 0)) (.between .lt (.name "i") (.num 3)) (.step (.after (.name "i") true))
-        (.forLoop (.assign (.name "j") .is (.num 0)) (.between .lt (.name "j") (.num 16)) (.step (.after (.name "j") true))
-          (.assign (.at (.at (.at (.name "CountOf") (.name "i")) (.name "CurrMbAddr")) (.name "j")) .is (.choice (.between .eq (.name "mb_type") (.name "I_PCM")) (.num 16) (.num 0)))),
+      .step (.call "begin_macroblock" []),
       .branch (.between .and (.between .gt (.name "mb_type") (.num 0)) (.between .lt (.name "mb_type") (.num 25)))
         (.block [
           .assign (.name "Intra16x16PredMode") .is (.at (.name "PredModeOfI") (.name "mb_type")),
@@ -1317,6 +1343,16 @@ def Checked.mb_pred : Function where
     .forget (.name "ref_idx_l"),
     .forget (.name "rem_intra4x4_pred_mode"),
     .forget (.name "rem_intra8x8_pred_mode"),
+    .forLoop (.assign (.name "mbPartIdx") .is (.num 0)) (.between .lt (.name "mbPartIdx") (.call "NumMbPart" [.name "mb_type"])) (.step (.after (.name "mbPartIdx") true))
+      (.block [
+        .assign (.at (.at (.name "ref_idx_l") (.num 0)) (.name "mbPartIdx")) .is (.num 0),
+        .said "7.4.5.1/12,13" [
+          .require (.between .le (.at (.at (.name "ref_idx_l") (.num 0)) (.name "mbPartIdx")) (.call "range_of_ref_idx_l" [.num 0, .name "mbPartIdx"]))]]),
+    .forLoop (.assign (.name "mbPartIdx") .is (.num 0)) (.between .lt (.name "mbPartIdx") (.call "NumMbPart" [.name "mb_type"])) (.step (.after (.name "mbPartIdx") true))
+      (.block [
+        .assign (.at (.at (.name "ref_idx_l") (.num 1)) (.name "mbPartIdx")) .is (.num 0),
+        .said "7.4.5.1/12,13" [
+          .require (.between .le (.at (.at (.name "ref_idx_l") (.num 0)) (.name "mbPartIdx")) (.call "range_of_ref_idx_l" [.num 0, .name "mbPartIdx"]))]]),
     .branch (.between .or (.between .or (.between .eq (.call "MbPartPredMode" [.name "mb_type", .num 0]) (.name "Intra_4x4")) (.between .eq (.call "MbPartPredMode" [.name "mb_type", .num 0]) (.name "Intra_8x8"))) (.between .eq (.call "MbPartPredMode" [.name "mb_type", .num 0]) (.name "Intra_16x16")))
       (.block [
         .branch (.between .eq (.call "MbPartPredMode" [.name "mb_type", .num 0]) (.name "Intra_4x4"))
@@ -1341,10 +1377,16 @@ def Checked.mb_pred : Function where
           (.block [
             .forLoop (.assign (.name "mbPartIdx") .is (.num 0)) (.between .lt (.name "mbPartIdx") (.call "NumMbPart" [.name "mb_type"])) (.step (.after (.name "mbPartIdx") true))
               (.branch (.between .and (.paren (.between .or (.between .gt (.at (.name "num_ref_idx_l_active_minus1") (.num 0)) (.num 0)) (.between .ne (.name "mb_field_decoding_flag") (.name "field_pic_flag")))) (.between .ne (.call "MbPartPredMode" [.name "mb_type", .name "mbPartIdx"]) (.name "Pred_L1")))
-                (.read (.at (.at (.name "ref_idx_l") (.num 0)) (.name "mbPartIdx")) (some (.choice (.name "entropy_coding_mode_flag") (.call "ae_ref_idx_l" [.num 0, .name "mbPartIdx"]) (.call "te" [.call "range_of_ref_idx_l" [.num 0, .name "mbPartIdx"]])))) .skip),
+                (.block [
+                  .read (.at (.at (.name "ref_idx_l") (.num 0)) (.name "mbPartIdx")) (some (.choice (.name "entropy_coding_mode_flag") (.call "ae_ref_idx_l" [.num 0, .name "mbPartIdx"]) (.call "te" [.call "range_of_ref_idx_l" [.num 0, .name "mbPartIdx"]]))),
+                  .said "7.4.5.1/12,13" [
+                    .require (.between .le (.at (.at (.name "ref_idx_l") (.num 0)) (.name "mbPartIdx")) (.call "range_of_ref_idx_l" [.num 0, .name "mbPartIdx"]))]]) .skip),
             .forLoop (.assign (.name "mbPartIdx") .is (.num 0)) (.between .lt (.name "mbPartIdx") (.call "NumMbPart" [.name "mb_type"])) (.step (.after (.name "mbPartIdx") true))
               (.branch (.between .and (.paren (.between .or (.between .gt (.at (.name "num_ref_idx_l_active_minus1") (.num 1)) (.num 0)) (.between .ne (.name "mb_field_decoding_flag") (.name "field_pic_flag")))) (.between .ne (.call "MbPartPredMode" [.name "mb_type", .name "mbPartIdx"]) (.name "Pred_L0")))
-                (.read (.at (.at (.name "ref_idx_l") (.num 1)) (.name "mbPartIdx")) (some (.choice (.name "entropy_coding_mode_flag") (.call "ae_ref_idx_l" [.num 1, .name "mbPartIdx"]) (.call "te" [.call "range_of_ref_idx_l" [.num 1, .name "mbPartIdx"]])))) .skip),
+                (.block [
+                  .read (.at (.at (.name "ref_idx_l") (.num 1)) (.name "mbPartIdx")) (some (.choice (.name "entropy_coding_mode_flag") (.call "ae_ref_idx_l" [.num 1, .name "mbPartIdx"]) (.call "te" [.call "range_of_ref_idx_l" [.num 1, .name "mbPartIdx"]]))),
+                  .said "7.4.5.1/12,13" [
+                    .require (.between .le (.at (.at (.name "ref_idx_l") (.num 0)) (.name "mbPartIdx")) (.call "range_of_ref_idx_l" [.num 0, .name "mbPartIdx"]))]]) .skip),
             .forLoop (.assign (.name "mbPartIdx") .is (.num 0)) (.between .lt (.name "mbPartIdx") (.call "NumMbPart" [.name "mb_type"])) (.step (.after (.name "mbPartIdx") true))
               (.block [
                 .branch (.between .ne (.call "MbPartPredMode" [.name "mb_type", .name "mbPartIdx"]) (.name "Pred_L1"))
@@ -1363,6 +1405,59 @@ def Checked.mb_pred : Function where
                         .read (.at (.at (.at (.at (.name "mvd_l") (.num 1)) (.name "mbPartIdx")) (.num 0)) (.name "compIdx")) (some (.choice (.name "entropy_coding_mode_flag") (.call "ae_mvd_l" [.num 1, .name "mbPartIdx", .num 0, .name "compIdx"]) (.call "se" []))),
                         .said "7.4.5.1/23" [
                           .require (.between .and (.between .ge (.at (.at (.at (.at (.name "mvd_l") (.num 1)) (.name "mbPartIdx")) (.num 0)) (.name "compIdx")) (.before .minus (.num 8192))) (.between .le (.at (.at (.at (.at (.name "mvd_l") (.num 1)) (.name "mbPartIdx")) (.num 0)) (.name "compIdx")) (.num 8191)))]])]) .skip])]) .skip])]
+
+/-- H264 7.3.5.2, with what it asks of streams. -/
+def Checked.sub_mb_pred : Function where
+  name := "sub_mb_pred"
+  «section» := "7.3.5.2"
+  parameters := ["mb_type"]
+  body := [
+    .forget (.name "mvd_l"),
+    .forget (.name "ref_idx_l"),
+    .forget (.name "sub_mb_type"),
+    .forLoop (.assign (.name "mbPartIdx") .is (.num 0)) (.between .lt (.name "mbPartIdx") (.num 4)) (.step (.after (.name "mbPartIdx") true))
+      (.block [
+        .read (.at (.name "sub_mb_type") (.name "mbPartIdx")) (some (.choice (.name "entropy_coding_mode_flag") (.call "ae_sub_mb_type" [.name "mbPartIdx"]) (.call "ue" []))),
+        .said "7.4.5.2/6" [
+          .require (.between .or (.between .eq (.between .mod (.name "slice_type") (.num 5)) (.num 1)) (.between .lt (.at (.name "sub_mb_type") (.name "mbPartIdx")) (.num 504)))],
+        .said "7.4.5.2/12" [
+          .require (.between .or (.between .ne (.between .mod (.name "slice_type") (.num 5)) (.num 1)) (.between .lt (.at (.name "sub_mb_type") (.name "mbPartIdx")) (.num 413)))],
+        .block [
+          .assign (.at (.name "sub_mb_type") (.name "mbPartIdx")) .is (.call "type_of_sub" [.at (.name "sub_mb_type") (.name "mbPartIdx")]),
+          .said "7.4.5.2/6" [
+            .require (.between .or (.between .eq (.between .mod (.name "slice_type") (.num 5)) (.num 1)) (.between .lt (.at (.name "sub_mb_type") (.name "mbPartIdx")) (.num 504)))],
+          .said "7.4.5.2/12" [
+            .require (.between .or (.between .ne (.between .mod (.name "slice_type") (.num 5)) (.num 1)) (.between .lt (.at (.name "sub_mb_type") (.name "mbPartIdx")) (.num 413)))]]]),
+    .forLoop (.assign (.name "mbPartIdx") .is (.num 0)) (.between .lt (.name "mbPartIdx") (.num 4)) (.step (.after (.name "mbPartIdx") true))
+      (.block [
+        .assign (.at (.at (.name "ref_idx_l") (.num 0)) (.name "mbPartIdx")) .is (.num 0),
+        .said "7.4.5.2/28" [
+          .require (.between .le (.at (.at (.name "ref_idx_l") (.num 0)) (.name "mbPartIdx")) (.call "range_of_ref_idx_l" [.num 0, .name "mbPartIdx"]))],
+        .branch (.between .and (.between .and (.between .and (.paren (.between .or (.between .gt (.at (.name "num_ref_idx_l_active_minus1") (.num 0)) (.num 0)) (.between .ne (.name "mb_field_decoding_flag") (.name "field_pic_flag")))) (.between .ne (.name "mb_type") (.name "P_8x8ref0"))) (.between .ne (.at (.name "sub_mb_type") (.name "mbPartIdx")) (.name "B_Direct_8x8"))) (.between .ne (.call "SubMbPredMode" [.at (.name "sub_mb_type") (.name "mbPartIdx")]) (.name "Pred_L1")))
+          (.block [
+            .read (.at (.at (.name "ref_idx_l") (.num 0)) (.name "mbPartIdx")) (some (.choice (.name "entropy_coding_mode_flag") (.call "ae_ref_idx_l" [.num 0, .name "mbPartIdx"]) (.call "te" [.call "range_of_ref_idx_l" [.num 0, .name "mbPartIdx"]]))),
+            .said "7.4.5.2/28" [
+              .require (.between .le (.at (.at (.name "ref_idx_l") (.num 0)) (.name "mbPartIdx")) (.call "range_of_ref_idx_l" [.num 0, .name "mbPartIdx"]))]]) .skip]),
+    .forLoop (.assign (.name "mbPartIdx") .is (.num 0)) (.between .lt (.name "mbPartIdx") (.num 4)) (.step (.after (.name "mbPartIdx") true))
+      (.block [
+        .assign (.at (.at (.name "ref_idx_l") (.num 1)) (.name "mbPartIdx")) .is (.num 0),
+        .said "7.4.5.2/28" [
+          .require (.between .le (.at (.at (.name "ref_idx_l") (.num 0)) (.name "mbPartIdx")) (.call "range_of_ref_idx_l" [.num 0, .name "mbPartIdx"]))],
+        .branch (.between .and (.between .and (.paren (.between .or (.between .gt (.at (.name "num_ref_idx_l_active_minus1") (.num 1)) (.num 0)) (.between .ne (.name "mb_field_decoding_flag") (.name "field_pic_flag")))) (.between .ne (.at (.name "sub_mb_type") (.name "mbPartIdx")) (.name "B_Direct_8x8"))) (.between .ne (.call "SubMbPredMode" [.at (.name "sub_mb_type") (.name "mbPartIdx")]) (.name "Pred_L0")))
+          (.block [
+            .read (.at (.at (.name "ref_idx_l") (.num 1)) (.name "mbPartIdx")) (some (.choice (.name "entropy_coding_mode_flag") (.call "ae_ref_idx_l" [.num 1, .name "mbPartIdx"]) (.call "te" [.call "range_of_ref_idx_l" [.num 1, .name "mbPartIdx"]]))),
+            .said "7.4.5.2/28" [
+              .require (.between .le (.at (.at (.name "ref_idx_l") (.num 0)) (.name "mbPartIdx")) (.call "range_of_ref_idx_l" [.num 0, .name "mbPartIdx"]))]]) .skip]),
+    .forLoop (.assign (.name "mbPartIdx") .is (.num 0)) (.between .lt (.name "mbPartIdx") (.num 4)) (.step (.after (.name "mbPartIdx") true))
+      (.branch (.between .and (.between .ne (.at (.name "sub_mb_type") (.name "mbPartIdx")) (.name "B_Direct_8x8")) (.between .ne (.call "SubMbPredMode" [.at (.name "sub_mb_type") (.name "mbPartIdx")]) (.name "Pred_L1")))
+        (.forLoop (.assign (.name "subMbPartIdx") .is (.num 0)) (.between .lt (.name "subMbPartIdx") (.call "NumSubMbPart" [.at (.name "sub_mb_type") (.name "mbPartIdx")])) (.step (.after (.name "subMbPartIdx") true))
+          (.forLoop (.assign (.name "compIdx") .is (.num 0)) (.between .lt (.name "compIdx") (.num 2)) (.step (.after (.name "compIdx") true))
+            (.read (.at (.at (.at (.at (.name "mvd_l") (.num 0)) (.name "mbPartIdx")) (.name "subMbPartIdx")) (.name "compIdx")) (some (.choice (.name "entropy_coding_mode_flag") (.call "ae_mvd_l" [.num 0, .name "mbPartIdx", .name "subMbPartIdx", .name "compIdx"]) (.call "se" [])))))) .skip),
+    .forLoop (.assign (.name "mbPartIdx") .is (.num 0)) (.between .lt (.name "mbPartIdx") (.num 4)) (.step (.after (.name "mbPartIdx") true))
+      (.branch (.between .and (.between .ne (.at (.name "sub_mb_type") (.name "mbPartIdx")) (.name "B_Direct_8x8")) (.between .ne (.call "SubMbPredMode" [.at (.name "sub_mb_type") (.name "mbPartIdx")]) (.name "Pred_L0")))
+        (.forLoop (.assign (.name "subMbPartIdx") .is (.num 0)) (.between .lt (.name "subMbPartIdx") (.call "NumSubMbPart" [.at (.name "sub_mb_type") (.name "mbPartIdx")])) (.step (.after (.name "subMbPartIdx") true))
+          (.forLoop (.assign (.name "compIdx") .is (.num 0)) (.between .lt (.name "compIdx") (.num 2)) (.step (.after (.name "compIdx") true))
+            (.read (.at (.at (.at (.at (.name "mvd_l") (.num 1)) (.name "mbPartIdx")) (.name "subMbPartIdx")) (.name "compIdx")) (some (.choice (.name "entropy_coding_mode_flag") (.call "ae_mvd_l" [.num 1, .name "mbPartIdx", .name "subMbPartIdx", .name "compIdx"]) (.call "se" [])))))) .skip)]
 
 /-- H264 E.1.1, with what it asks of streams. -/
 def Checked.vui_parameters : Function where
@@ -1627,54 +1722,17 @@ def Checked.end_picture : Function where
           .assign (.name "Listed_Count") .is (.num 0),
           .step (.call "list_counts" [.at (.name "TopOf") (.name "CurrPic"), .at (.name "BottomOf") (.name "CurrPic")])]) .skip]]
 
-/-- H264 C.4.2, with what it asks of streams. -/
-def Checked.store_missing : Function where
-  name := "store_missing"
-  «section» := "C.4.2"
-  parameters := []
+/-- H264 8.4.2.1, with what it asks of streams. -/
+def Checked.take_picture : Function where
+  name := "take_picture"
+  «section» := "8.4.2.1"
+  parameters := ["X"]
   body := [
-    .branch (.between .ne (.name "pic_order_cnt_type") (.num 0))
-      (.block [
-        .assign (.name "isField") .is (.name "field_pic_flag"),
-        .assign (.name "isBottom") .is (.name "bottom_field_flag"),
-        .assign (.name "reference") .is (.name "nal_ref_idc"),
-        .assign (.name "first") .is (.choice (.between .eq (.name "pic_order_cnt_type") (.num 1)) (.at (.name "delta_pic_order_cnt") (.num 0)) (.num 0)),
-        .assign (.name "second") .is (.choice (.between .eq (.name "pic_order_cnt_type") (.num 1)) (.at (.name "delta_pic_order_cnt") (.num 1)) (.num 0)),
-        .assign (.name "field_pic_flag") .is (.num 0),
-        .assign (.name "bottom_field_flag") .is (.num 0),
-        .assign (.name "nal_ref_idc") .is (.num 1),
-        .assign (.at (.name "delta_pic_order_cnt") (.num 0)) .is (.num 0),
-        .assign (.at (.name "delta_pic_order_cnt") (.num 1)) .is (.num 0),
-        .step (.call "process_8_2_1" []),
-        .assign (.name "field_pic_flag") .is (.name "isField"),
-        .assign (.name "bottom_field_flag") .is (.name "isBottom"),
-        .assign (.name "nal_ref_idc") .is (.name "reference"),
-        .assign (.at (.name "delta_pic_order_cnt") (.num 0)) .is (.name "first"),
-        .assign (.at (.name "delta_pic_order_cnt") (.num 1)) .is (.name "second")]) .skip,
-    .step (.call "empty_unneeded" []),
-    .step (.call "make_room" []),
-    .assign (.name "at") .is (.call "empty_place" []),
-    .step (.call "begin_place" [.name "at"]),
-    .assign (.at (.name "IsUsed") (.name "at")) .is (.num 1),
-    .assign (.at (.name "IsMissing") (.name "at")) .is (.num 1),
-    .assign (.at (.name "HasTop") (.name "at")) .is (.num 1),
-    .assign (.at (.name "HasBottom") (.name "at")) .is (.num 1),
-    .assign (.at (.name "TopOf") (.name "at")) .is (.choice (.between .ne (.name "pic_order_cnt_type") (.num 0)) (.name "TopFieldOrderCnt") (.num 0)),
-    .assign (.at (.name "BottomOf") (.name "at")) .is (.choice (.between .ne (.name "pic_order_cnt_type") (.num 0)) (.name "BottomFieldOrderCnt") (.num 0)),
-    .assign (.at (.name "FrameNumOf") (.name "at")) .is (.name "frame_num"),
-    .step (.call "mark_frame" [.name "at", .num 1]),
-    .assign (.name "PrevFrameNum") .is (.name "frame_num"),
-    .assign (.name "PrevFrameNumOffset") .is (.name "FrameNumOffset"),
-    .assign (.name "PrevHasOperation5") .is (.num 0),
-    .branch (.before .not (.name "ReferenceOfPicture"))
-      (.block [
-        .assign (.name "HasGapBehind") .is (.num 1),
-        .assign (.name "FrameNumOfGap") .is (.name "frame_num")]) .skip,
-    .said "8.2.1/22" [
-      .branch (.between .ne (.name "pic_order_cnt_type") (.num 0))
-        (.block [
-          .require (.before .not (.call "touches_listed" [.name "TopFieldOrderCnt", .name "BottomFieldOrderCnt"])),
-          .step (.call "list_counts" [.name "TopFieldOrderCnt", .name "BottomFieldOrderCnt"])]) .skip]]
+    .assign (.name "entry") .is (.at (.at (.name "RefPicList") (.name "X")) (.at (.name "refIdxL") (.name "X"))),
+    .said "8.2.5.2/17" [
+      .require (.before .not (.at (.name "IsMissing") (.between .over (.name "entry") (.num 2))))],
+    .require (.between .ge (.name "entry") (.num 0)),
+    .assign (.at (.name "refPicL") (.name "X")) .is (.at (.name "PlanesOf") (.between .over (.name "entry") (.num 2)))]
 
 /-- H264 8.2.1, with what it asks of streams. -/
 def Checked.process_8_2_1 : Function where
@@ -1689,6 +1747,138 @@ def Checked.process_8_2_1 : Function where
         (.step (.call "process_8_2_1_3" []))),
     .said "8.2.1/29" [
       .require (.between .and (.between .and (.between .and (.call "has_32_bits" [.name "TopFieldOrderCnt"]) (.call "has_32_bits" [.name "BottomFieldOrderCnt"])) (.call "has_32_bits" [.name "PicOrderCntMsb"])) (.call "has_32_bits" [.name "FrameNumOffset"]))]]
+
+/-- H264 8.2.4.2, with what it asks of streams. -/
+def Checked.process_8_2_4_2 : Function where
+  name := "process_8_2_4_2"
+  «section» := "8.2.4.2"
+  parameters := []
+  body := [
+    .said "7.4.3/124,125,126,127" [
+      .require (.between .le (.at (.name "num_ref_idx_l_active_minus1") (.num 0)) (.paren (.choice (.name "field_pic_flag") (.num 31) (.num 15))))],
+    .said "7.4.3/130" [
+      .require (.between .or (.between .ne (.between .mod (.name "slice_type") (.num 5)) (.num 1)) (.between .le (.at (.name "num_ref_idx_l_active_minus1") (.num 1)) (.paren (.choice (.name "field_pic_flag") (.num 31) (.num 15)))))],
+    .said "7.4.3.1/3" [
+      .require (.between .or (.before .not (.at (.name "ref_pic_list_modification_flag_l") (.num 0))) (.between .le (.between .minus (.at (.name "ChangeCount") (.num 0)) (.num 1)) (.between .plus (.at (.name "num_ref_idx_l_active_minus1") (.num 0)) (.num 1))))],
+    .said "7.4.3.1/6" [
+      .require (.between .or (.between .or (.between .ne (.between .mod (.name "slice_type") (.num 5)) (.num 1)) (.before .not (.at (.name "ref_pic_list_modification_flag_l") (.num 1)))) (.between .le (.between .minus (.at (.name "ChangeCount") (.num 1)) (.num 1)) (.between .plus (.at (.name "num_ref_idx_l_active_minus1") (.num 1)) (.num 1))))],
+    .said "7.4.3.1/10" [
+      .require (.between .and (.paren (.between .or (.before .not (.at (.name "ref_pic_list_modification_flag_l") (.num 0))) (.between .gt (.at (.name "ChangeCount") (.num 0)) (.num 1)))) (.paren (.between .or (.between .or (.between .ne (.between .mod (.name "slice_type") (.num 5)) (.num 1)) (.before .not (.at (.name "ref_pic_list_modification_flag_l") (.num 1)))) (.between .gt (.at (.name "ChangeCount") (.num 1)) (.num 1)))))],
+    .block [
+      .block [
+        .assign (.at (.name "PlaceCount") (.num 0)) .is (.num 0),
+        .assign (.at (.name "PlaceCount") (.num 1)) .is (.num 0),
+        .assign (.at (.name "PlaceCount") (.num 2)) .is (.num 0),
+        .branch (.name "field_pic_flag")
+          (.block [
+            .branch (.between .eq (.between .mod (.name "slice_type") (.num 5)) (.num 1))
+              (.step (.call "process_8_2_4_2_4" []))
+              (.step (.call "process_8_2_4_2_2" []))])
+          (.branch (.between .eq (.between .mod (.name "slice_type") (.num 5)) (.num 1))
+            (.step (.call "process_8_2_4_2_3" []))
+            (.step (.call "process_8_2_4_2_1" [])))]],
+    .forLoop (.assign (.name "X") .is (.num 0)) (.between .le (.name "X") (.paren (.between .eq (.between .mod (.name "slice_type") (.num 5)) (.num 1)))) (.step (.after (.name "X") true))
+      (.forLoop (.assign (.name "n") .is (.between .plus (.at (.name "num_ref_idx_l_active_minus1") (.name "X")) (.num 1))) (.between .le (.name "n") (.num 33)) (.step (.after (.name "n") true))
+        (.assign (.at (.at (.name "RefPicList") (.name "X")) (.name "n")) .is (.name "NoPicture")))]
+
+/-- H264 8.2.4.2.1, with what it asks of streams. -/
+def Checked.process_8_2_4_2_1 : Function where
+  name := "process_8_2_4_2_1"
+  «section» := "8.2.4.2.1"
+  parameters := []
+  body := [
+    .said "8.2.4.2.1/2" [
+      .require (.call "HasReference" [])],
+    .step (.call "put_places" [.num 0, .num 1, .num 1, .num 0]),
+    .block [
+      .block [
+        .step (.call "put_places" [.num 2, .num 2, .num 0, .num 0]),
+        .step (.call "put_frames" [.num 0]),
+        .step (.call "fill_list" [.num 0])]]]
+
+/-- H264 8.2.4.3, with what it asks of streams. -/
+def Checked.process_8_2_4_3 : Function where
+  name := "process_8_2_4_3"
+  «section» := "8.2.4.3"
+  parameters := []
+  body := [
+    .branch (.between .eq (.at (.name "ref_pic_list_modification_flag_l") (.num 0)) (.num 1))
+      (.block [
+        .block [
+          .block [
+            .assign (.at (.name "refIdxL") (.num 0)) .is (.num 0),
+            .assign (.at (.name "picNumLPred") (.num 0)) .is (.name "CurrPicNum")]],
+        .forLoop (.assign (.name "n") .is (.num 0)) (.between .lt (.name "n") (.between .minus (.at (.name "ChangeCount") (.num 0)) (.num 1))) (.step (.after (.name "n") true))
+          (.block [
+            .step (.call "begin_change" [.num 0, .name "n"]),
+            .block [
+              .branch (.paren (.between .or (.between .eq (.name "modification_of_pic_nums_idc") (.num 0)) (.between .eq (.name "modification_of_pic_nums_idc") (.num 1))))
+                (.block [
+                  .invoke "process_8_2_4_3_1" [.num 0] []])
+                (.branch (.between .eq (.name "modification_of_pic_nums_idc") (.num 2))
+                  (.block [
+                    .invoke "process_8_2_4_3_2" [.num 0] []]) .skip)]])]) .skip,
+    .branch (.between .and (.paren (.between .or (.paren (.between .or (.between .eq (.name "slice_type") (.name "B")) (.between .eq (.name "slice_type") (.num 6)))) (.between .eq (.name "slice_type") (.num 6)))) (.between .eq (.at (.name "ref_pic_list_modification_flag_l") (.num 1)) (.num 1)))
+      (.block [
+        .block [
+          .block [
+            .assign (.at (.name "refIdxL") (.num 1)) .is (.num 0),
+            .assign (.at (.name "picNumLPred") (.num 1)) .is (.name "CurrPicNum")]],
+        .forLoop (.assign (.name "n") .is (.num 0)) (.between .lt (.name "n") (.between .minus (.at (.name "ChangeCount") (.num 1)) (.num 1))) (.step (.after (.name "n") true))
+          (.block [
+            .step (.call "begin_change" [.num 1, .name "n"]),
+            .block [
+              .branch (.paren (.between .or (.between .eq (.name "modification_of_pic_nums_idc") (.num 0)) (.between .eq (.name "modification_of_pic_nums_idc") (.num 1))))
+                (.block [
+                  .invoke "process_8_2_4_3_1" [.num 1] []])
+                (.branch (.between .eq (.name "modification_of_pic_nums_idc") (.num 2))
+                  (.block [
+                    .invoke "process_8_2_4_3_2" [.num 1] []]) .skip)]])]) .skip,
+    .said "7.4.3.1/4" [
+      .require (.between .ne (.at (.at (.name "RefPicList") (.num 0)) (.at (.name "num_ref_idx_l_active_minus1") (.num 0))) (.name "NoPicture"))],
+    .said "7.4.3.1/7" [
+      .require (.between .or (.between .ne (.between .mod (.name "slice_type") (.num 5)) (.num 1)) (.between .ne (.at (.at (.name "RefPicList") (.num 1)) (.at (.name "num_ref_idx_l_active_minus1") (.num 1))) (.name "NoPicture")))]]
+
+/-- H264 8.2.4.3.1, with what it asks of streams. -/
+def Checked.process_8_2_4_3_1 : Function where
+  name := "process_8_2_4_3_1"
+  «section» := "8.2.4.3.1"
+  parameters := ["X"]
+  body := [
+    .branch (.between .eq (.name "modification_of_pic_nums_idc") (.num 0))
+      (.block [
+        .branch (.between .lt (.between .minus (.at (.name "picNumLPred") (.name "X")) (.paren (.between .plus (.name "abs_diff_pic_num_minus1") (.num 1)))) (.num 0))
+          (.assign (.at (.name "picNumLNoWrap") (.name "X")) .is (.between .plus (.between .minus (.at (.name "picNumLPred") (.name "X")) (.paren (.between .plus (.name "abs_diff_pic_num_minus1") (.num 1)))) (.name "MaxPicNum")))
+          (.assign (.at (.name "picNumLNoWrap") (.name "X")) .is (.between .minus (.at (.name "picNumLPred") (.name "X")) (.paren (.between .plus (.name "abs_diff_pic_num_minus1") (.num 1)))))])
+      (.block [
+        .branch (.between .ge (.between .plus (.at (.name "picNumLPred") (.name "X")) (.paren (.between .plus (.name "abs_diff_pic_num_minus1") (.num 1)))) (.name "MaxPicNum"))
+          (.assign (.at (.name "picNumLNoWrap") (.name "X")) .is (.between .minus (.between .plus (.at (.name "picNumLPred") (.name "X")) (.paren (.between .plus (.name "abs_diff_pic_num_minus1") (.num 1)))) (.name "MaxPicNum")))
+          (.assign (.at (.name "picNumLNoWrap") (.name "X")) .is (.between .plus (.at (.name "picNumLPred") (.name "X")) (.paren (.between .plus (.name "abs_diff_pic_num_minus1") (.num 1)))))]),
+    .assign (.at (.name "picNumLPred") (.name "X")) .is (.at (.name "picNumLNoWrap") (.name "X")),
+    .branch (.between .gt (.at (.name "picNumLNoWrap") (.name "X")) (.name "CurrPicNum"))
+      (.block [
+        .assign (.at (.name "picNumL") (.name "X")) .is (.between .minus (.at (.name "picNumLNoWrap") (.name "X")) (.name "MaxPicNum")),
+        .said "8.2.4.3.1/13" [
+          .require (.call "has_place" [.num 1, .at (.name "picNumL") (.name "X")])],
+        .said "8.2.5.2/18" [
+          .require (.before .not (.at (.name "IsMissing") (.between .over (.call "place_of" [.num 1, .at (.name "picNumL") (.name "X")]) (.num 2))))]])
+      (.block [
+        .assign (.at (.name "picNumL") (.name "X")) .is (.at (.name "picNumLNoWrap") (.name "X")),
+        .said "8.2.4.3.1/13" [
+          .require (.call "has_place" [.num 1, .at (.name "picNumL") (.name "X")])],
+        .said "8.2.5.2/18" [
+          .require (.before .not (.at (.name "IsMissing") (.between .over (.call "place_of" [.num 1, .at (.name "picNumL") (.name "X")]) (.num 2))))]]),
+    .step (.call "move_entry" [.name "X", .num 1, .at (.name "picNumL") (.name "X")])]
+
+/-- H264 8.2.4.3.2, with what it asks of streams. -/
+def Checked.process_8_2_4_3_2 : Function where
+  name := "process_8_2_4_3_2"
+  «section» := "8.2.4.3.2"
+  parameters := ["X"]
+  body := [
+    .said "7.4.3.1/15,16" [
+      .require (.call "has_place" [.num 2, .name "long_term_pic_num"])],
+    .step (.call "move_entry" [.name "X", .num 2, .name "long_term_pic_num"])]
 
 /-- H264 8.2.5.1, with what it asks of streams. -/
 def Checked.process_8_2_5_1 : Function where
@@ -1816,6 +2006,87 @@ def Checked.process_8_2_5_4_6 : Function where
       (.step (.call "mark_frame" [.name "CurrPic", .num 2])) .skip,
     .said "8.2.5.4.6/7" [
       .require (.between .le (.call "references" []) (.call "Max" [.name "max_num_ref_frames", .num 1]))]]
+
+/-- H264 8.4.3, with what it asks of streams. -/
+def Checked.process_8_4_3 : Function where
+  name := "process_8_4_3"
+  «section» := "8.4.3"
+  parameters := []
+  body := [
+    .branch (.between .and (.between .and (.between .and (.between .eq (.name "weighted_bipred_idc") (.num 2)) (.between .eq (.paren (.between .mod (.name "slice_type") (.num 5))) (.num 1))) (.between .eq (.at (.name "predFlagL") (.num 0)) (.num 1))) (.between .eq (.at (.name "predFlagL") (.num 1)) (.num 1)))
+      (.block [
+        .assign (.name "implicitModeFlag") .is (.num 1),
+        .assign (.name "explicitModeFlag") .is (.num 0)])
+      (.branch (.between .and (.between .and (.between .eq (.name "weighted_bipred_idc") (.num 1)) (.between .eq (.paren (.between .mod (.name "slice_type") (.num 5))) (.num 1))) (.paren (.between .or (.between .eq (.between .plus (.at (.name "predFlagL") (.num 0)) (.at (.name "predFlagL") (.num 1))) (.num 1)) (.between .eq (.between .plus (.at (.name "predFlagL") (.num 0)) (.at (.name "predFlagL") (.num 1))) (.num 2)))))
+        (.block [
+          .assign (.name "implicitModeFlag") .is (.num 0),
+          .assign (.name "explicitModeFlag") .is (.num 1)])
+        (.branch (.between .and (.between .and (.between .eq (.name "weighted_pred_flag") (.num 1)) (.paren (.between .or (.between .eq (.paren (.between .mod (.name "slice_type") (.num 5))) (.num 0)) (.between .eq (.paren (.between .mod (.name "slice_type") (.num 5))) (.num 3))))) (.between .eq (.at (.name "predFlagL") (.num 0)) (.num 1)))
+          (.block [
+            .assign (.name "implicitModeFlag") .is (.num 0),
+            .assign (.name "explicitModeFlag") .is (.num 1)])
+          (.block [
+            .assign (.name "implicitModeFlag") .is (.num 0),
+            .assign (.name "explicitModeFlag") .is (.num 0)]))),
+    .forLoop (.assign (.name "C") .is (.num 0)) (.between .le (.name "C") (.between .times (.num 2) (.paren (.between .ne (.name "ChromaArrayType") (.num 0))))) (.step (.after (.name "C") true))
+      (.block [
+        .branch (.between .eq (.name "implicitModeFlag") (.num 1))
+          (.block [
+            .assign (.at (.name "logWD") (.name "C")) .is (.num 5),
+            .assign (.at (.at (.name "o_C") (.num 0)) (.name "C")) .is (.num 0),
+            .assign (.at (.at (.name "o_C") (.num 1)) (.name "C")) .is (.num 0),
+            .branch (.between .and (.between .eq (.name "field_pic_flag") (.num 0)) (.between .eq (.at (.name "MbIsField") (.name "CurrMbAddr")) (.num 1)))
+              (.step (.call "weights_for_macroblock" [])) .skip,
+            .block [
+              .block [
+                .branch (.name "field_pic_flag")
+                  (.step (.call "weights_for_field" [])) .skip,
+                .assign (.name "pic0") .is (.between .over (.at (.at (.name "RefPicList") (.num 0)) (.at (.name "refIdxL") (.num 0))) (.num 2)),
+                .assign (.name "pic1") .is (.between .over (.at (.at (.name "RefPicList") (.num 1)) (.at (.name "refIdxL") (.num 1))) (.num 2)),
+                .assign (.name "tb") .is (.call "Clip3" [.before .minus (.num 128), .num 127, .call "DiffPicOrderCnt" [.name "CurrPic", .name "pic0"]]),
+                .assign (.name "td") .is (.call "Clip3" [.before .minus (.num 128), .num 127, .call "DiffPicOrderCnt" [.name "pic1", .name "pic0"]]),
+                .branch (.between .ne (.name "td") (.num 0))
+                  (.block [
+                    .assign (.name "tx") .is (.between .over (.paren (.between .plus (.num 16384) (.call "Abs" [.between .over (.name "td") (.num 2)]))) (.name "td")),
+                    .assign (.name "DistScaleFactor") .is (.call "Clip3" [.before .minus (.num 1024), .num 1023, .between .right (.paren (.between .plus (.between .times (.name "tb") (.name "tx")) (.num 32))) (.num 6)])]) .skip]],
+            .branch (.between .or (.between .or (.between .or (.between .or (.between .eq (.call "DiffPicOrderCnt" [.name "pic1", .name "pic0"]) (.num 0)) (.between .eq (.at (.at (.name "MarkOf") (.name "pic1")) (.num 0)) (.num 2))) (.between .eq (.at (.at (.name "MarkOf") (.name "pic0")) (.num 0)) (.num 2))) (.between .lt (.paren (.between .right (.name "DistScaleFactor") (.num 2))) (.before .minus (.num 64)))) (.between .gt (.paren (.between .right (.name "DistScaleFactor") (.num 2))) (.num 128)))
+              (.block [
+                .assign (.at (.at (.name "w_C") (.num 0)) (.name "C")) .is (.num 32),
+                .assign (.at (.at (.name "w_C") (.num 1)) (.name "C")) .is (.num 32)])
+              (.block [
+                .assign (.at (.at (.name "w_C") (.num 0)) (.name "C")) .is (.between .minus (.num 64) (.paren (.between .right (.name "DistScaleFactor") (.num 2)))),
+                .assign (.at (.at (.name "w_C") (.num 1)) (.name "C")) .is (.between .right (.name "DistScaleFactor") (.num 2))])])
+          (.branch (.between .eq (.name "explicitModeFlag") (.num 1))
+            (.block [
+              .branch (.between .and (.between .eq (.name "MbaffFrameFlag") (.num 1)) (.between .eq (.at (.name "MbIsField") (.name "CurrMbAddr")) (.num 1)))
+                (.block [
+                  .assign (.at (.name "refIdxLWP") (.num 0)) .is (.between .right (.at (.name "refIdxL") (.num 0)) (.num 1)),
+                  .assign (.at (.name "refIdxLWP") (.num 1)) .is (.between .right (.at (.name "refIdxL") (.num 1)) (.num 1))])
+                (.block [
+                  .assign (.at (.name "refIdxLWP") (.num 0)) .is (.at (.name "refIdxL") (.num 0)),
+                  .assign (.at (.name "refIdxLWP") (.num 1)) .is (.at (.name "refIdxL") (.num 1))]),
+              .branch (.between .eq (.name "C") (.num 0))
+                (.block [
+                  .assign (.at (.name "logWD") (.name "C")) .is (.name "luma_log2_weight_denom"),
+                  .assign (.at (.at (.name "w_C") (.num 0)) (.name "C")) .is (.at (.at (.name "luma_weight_l") (.num 0)) (.at (.name "refIdxLWP") (.num 0))),
+                  .branch (.at (.name "predFlagL") (.num 1))
+                    (.assign (.at (.at (.name "w_C") (.num 1)) (.name "C")) .is (.at (.at (.name "luma_weight_l") (.num 1)) (.at (.name "refIdxLWP") (.num 1)))) .skip,
+                  .assign (.at (.at (.name "o_C") (.num 0)) (.name "C")) .is (.between .times (.at (.at (.name "luma_offset_l") (.num 0)) (.at (.name "refIdxLWP") (.num 0))) (.paren (.between .left (.num 1) (.paren (.between .minus (.name "BitDepth_Y") (.num 8)))))),
+                  .branch (.at (.name "predFlagL") (.num 1))
+                    (.assign (.at (.at (.name "o_C") (.num 1)) (.name "C")) .is (.between .times (.at (.at (.name "luma_offset_l") (.num 1)) (.at (.name "refIdxLWP") (.num 1))) (.paren (.between .left (.num 1) (.paren (.between .minus (.name "BitDepth_Y") (.num 8))))))) .skip])
+                (.block [
+                  .assign (.name "iCbCr") .is (.between .minus (.name "C") (.num 1)),
+                  .assign (.at (.name "logWD") (.name "C")) .is (.name "chroma_log2_weight_denom"),
+                  .assign (.at (.at (.name "w_C") (.num 0)) (.name "C")) .is (.at (.at (.at (.name "chroma_weight_l") (.num 0)) (.at (.name "refIdxLWP") (.num 0))) (.name "iCbCr")),
+                  .branch (.at (.name "predFlagL") (.num 1))
+                    (.assign (.at (.at (.name "w_C") (.num 1)) (.name "C")) .is (.at (.at (.at (.name "chroma_weight_l") (.num 1)) (.at (.name "refIdxLWP") (.num 1))) (.name "iCbCr"))) .skip,
+                  .assign (.at (.at (.name "o_C") (.num 0)) (.name "C")) .is (.between .times (.at (.at (.at (.name "chroma_offset_l") (.num 0)) (.at (.name "refIdxLWP") (.num 0))) (.name "iCbCr")) (.paren (.between .left (.num 1) (.paren (.between .minus (.name "BitDepth_C") (.num 8)))))),
+                  .branch (.at (.name "predFlagL") (.num 1))
+                    (.assign (.at (.at (.name "o_C") (.num 1)) (.name "C")) .is (.between .times (.at (.at (.at (.name "chroma_offset_l") (.num 1)) (.at (.name "refIdxLWP") (.num 1))) (.name "iCbCr")) (.paren (.between .left (.num 1) (.paren (.between .minus (.name "BitDepth_C") (.num 8))))))) .skip])]) .skip)]),
+    .said "8.4.3/59" [
+      .branch (.between .and (.between .and (.name "explicitModeFlag") (.at (.name "predFlagL") (.num 0))) (.at (.name "predFlagL") (.num 1)))
+        (.forLoop (.assign (.name "C") .is (.num 0)) (.between .le (.name "C") (.between .times (.num 2) (.paren (.between .ne (.name "ChromaArrayType") (.num 0))))) (.step (.after (.name "C") true))
+          (.require (.between .and (.between .ge (.between .plus (.at (.at (.name "w_C") (.num 0)) (.name "C")) (.at (.at (.name "w_C") (.num 1)) (.name "C"))) (.before .minus (.num 128))) (.between .le (.between .plus (.at (.at (.name "w_C") (.num 0)) (.name "C")) (.at (.at (.name "w_C") (.num 1)) (.name "C"))) (.paren (.choice (.between .eq (.at (.name "logWD") (.name "C")) (.num 7)) (.num 127) (.num 128))))))) .skip]]
 
 /-- H264 8.5.1, with what it asks of streams. -/
 def Checked.process_8_5_1 : Function where
@@ -2036,10 +2307,10 @@ def checkedRoutines : List Routine := [
   { function := Checked.ref_pic_list_modification, parameters := [], locals := [], outer := [], gives := none, outputs := [] },
   { function := Checked.pred_weight_table, parameters := [], locals := [⟨"i", 0⟩, ⟨"j", 0⟩], outer := [], gives := none, outputs := [] },
   { function := Checked.dec_ref_pic_marking, parameters := [], locals := [], outer := [], gives := none, outputs := [] },
-  { function := Checked.slice_data, parameters := [], locals := [⟨"n", 0⟩, ⟨"moreDataFlag", 0⟩, ⟨"prevMbSkipped", 0⟩, ⟨"i", 0⟩], outer := [], gives := none, outputs := [] },
-  { function := Checked.macroblock_layer, parameters := [], locals := [⟨"i", 0⟩, ⟨"j", 0⟩, ⟨"noSubMbPartSizeLessThan8x8Flag", 0⟩, ⟨"mbPartIdx", 0⟩], outer := [], gives := none, outputs := [] },
-  { function := Checked.mb_pred, parameters := [{ name := "mb_type", levels := 0 }], locals := [⟨"luma4x4BlkIdx", 0⟩, ⟨"luma8x8BlkIdx", 0⟩, ⟨"mbPartIdx", 0⟩, ⟨"compIdx", 0⟩], outer := [], gives := none, outputs := [] },
-  { function := Meant.sub_mb_pred, parameters := [{ name := "mb_type", levels := 0 }], locals := [⟨"mbPartIdx", 0⟩, ⟨"subMbPartIdx", 0⟩, ⟨"compIdx", 0⟩], outer := [], gives := none, outputs := [] },
+  { function := Checked.slice_data, parameters := [], locals := [⟨"n", 0⟩, ⟨"moreDataFlag", 0⟩, ⟨"prevMbSkipped", 0⟩, ⟨"address", 0⟩, ⟨"skipped", 0⟩, ⟨"i", 0⟩], outer := [], gives := none, outputs := [] },
+  { function := Checked.macroblock_layer, parameters := [], locals := [⟨"i", 0⟩, ⟨"noSubMbPartSizeLessThan8x8Flag", 0⟩, ⟨"mbPartIdx", 0⟩], outer := [], gives := none, outputs := [] },
+  { function := Checked.mb_pred, parameters := [{ name := "mb_type", levels := 0 }], locals := [⟨"mbPartIdx", 0⟩, ⟨"luma4x4BlkIdx", 0⟩, ⟨"luma8x8BlkIdx", 0⟩, ⟨"compIdx", 0⟩], outer := [], gives := none, outputs := [] },
+  { function := Checked.sub_mb_pred, parameters := [{ name := "mb_type", levels := 0 }], locals := [⟨"mbPartIdx", 0⟩, ⟨"subMbPartIdx", 0⟩, ⟨"compIdx", 0⟩], outer := [], gives := none, outputs := [] },
   { function := Meant.residual, parameters := [{ name := "startIdx", levels := 0 }, { name := "endIdx", levels := 0 }], locals := [⟨"i16x16DClevel", 1⟩, ⟨"i16x16AClevel", 2⟩, ⟨"level4x4", 2⟩, ⟨"level8x8", 2⟩, ⟨"iCbCr", 0⟩, ⟨"i", 0⟩, ⟨"i8x8", 0⟩, ⟨"i4x4", 0⟩], outer := [], gives := none, outputs := [], before := [
     .assign (.name "LumaPlane") .is (.before .minus (.num 1))] },
   { function := Meant.residual_luma, parameters := [{ name := "i16x16DClevel", levels := 1, isReference := true }, { name := "i16x16AClevel", levels := 2, isReference := true }, { name := "level4x4", levels := 2, isReference := true }, { name := "level8x8", levels := 2, isReference := true }, { name := "startIdx", levels := 0 }, { name := "endIdx", levels := 0 }], locals := [⟨"i8x8", 0⟩, ⟨"i4x4", 0⟩, ⟨"i", 0⟩], outer := [], gives := none, outputs := [] },
@@ -2056,6 +2327,11 @@ def checkedRoutines : List Routine := [
   { function := bits_for, parameters := [{ name := "n", levels := 0 }], locals := [⟨"bits", 0⟩], outer := [], gives := some 0, outputs := [] },
   { function := Clip3, parameters := [{ name := "x", levels := 0 }, { name := "y", levels := 0 }, { name := "z", levels := 0 }], locals := [], outer := [], gives := some 0, outputs := [] },
   { function := InverseRasterScan, parameters := [{ name := "a", levels := 0 }, { name := "b", levels := 0 }, { name := "c", levels := 0 }, { name := "d", levels := 0 }, { name := "e", levels := 0 }], locals := [], outer := [], gives := some 0, outputs := [] },
+  { function := HasSubTypes, parameters := [{ name := "type", levels := 0 }], locals := [], outer := [], gives := some 0, outputs := [] },
+  { function := MbPartWidth, parameters := [{ name := "type", levels := 0 }], locals := [], outer := [], gives := some 0, outputs := [] },
+  { function := MbPartHeight, parameters := [{ name := "type", levels := 0 }], locals := [], outer := [], gives := some 0, outputs := [] },
+  { function := SubMbPartWidth, parameters := [{ name := "type", levels := 0 }], locals := [], outer := [], gives := some 0, outputs := [] },
+  { function := SubMbPartHeight, parameters := [{ name := "type", levels := 0 }], locals := [], outer := [], gives := some 0, outputs := [] },
   { function := IsOfOther, parameters := [{ name := "address", levels := 0 }], locals := [], outer := [], gives := some 0, outputs := [] },
   { function := is_nxn, parameters := [{ name := "type", levels := 0 }], locals := [], outer := [], gives := some 0, outputs := [] },
   { function := byte_aligned, parameters := [], locals := [], outer := [], gives := some 0, outputs := [] },
@@ -2072,10 +2348,13 @@ def checkedRoutines : List Routine := [
   { function := bits_of_frame_num, parameters := [], locals := [], outer := [], gives := some 0, outputs := [] },
   { function := bits_of_pic_order_cnt_lsb, parameters := [], locals := [], outer := [], gives := some 0, outputs := [] },
   { function := bits_of_slice_group_change_cycle, parameters := [], locals := [], outer := [], gives := some 0, outputs := [] },
+  { function := has_place, parameters := [{ name := "mark", levels := 0 }, { name := "number", levels := 0 }], locals := [⟨"s", 0⟩, ⟨"f", 0⟩], outer := [], gives := some 0, outputs := [] },
   { function := place_of, parameters := [{ name := "mark", levels := 0 }, { name := "number", levels := 0 }], locals := [⟨"s", 0⟩, ⟨"f", 0⟩], outer := [], gives := some 0, outputs := [] },
+  { function := skip_macroblock, parameters := [], locals := [], outer := [], gives := none, outputs := [] },
   { function := type_of_slice, parameters := [{ name := "value", levels := 0 }], locals := [], outer := [], gives := some 0, outputs := [] },
   { function := MbPartPredMode, parameters := [{ name := "type", levels := 0 }, { name := "part", levels := 0 }], locals := [], outer := [], gives := some 0, outputs := [] },
   { function := MbTypeOf, parameters := [{ name := "address", levels := 0 }], locals := [], outer := [], gives := some 0, outputs := [] },
+  { function := begin_macroblock, parameters := [], locals := [⟨"i", 0⟩, ⟨"j", 0⟩], outer := [], gives := none, outputs := [] },
   { function := MbIsInter, parameters := [{ name := "address", levels := 0 }], locals := [], outer := [], gives := some 0, outputs := [] },
   { function := MbModeIsNxN, parameters := [{ name := "address", levels := 0 }], locals := [], outer := [], gives := some 0, outputs := [] },
   { function := MbModeOf, parameters := [{ name := "address", levels := 0 }], locals := [], outer := [], gives := some 0, outputs := [] },
@@ -2084,15 +2363,34 @@ def checkedRoutines : List Routine := [
   { function := put_raw, parameters := [{ name := "own", levels := 2, isReference := true }, { name := "left", levels := 0 }, { name := "top", levels := 0 }, { name := "step", levels := 0 }, { name := "first", levels := 0 }], locals := [⟨"j", 0⟩, ⟨"i", 0⟩], outer := [], gives := none, outputs := [] },
   { function := bits_of_pcm_sample_chroma, parameters := [{ name := "i", levels := 0 }], locals := [], outer := [], gives := some 0, outputs := [] },
   { function := begin_quantization, parameters := [], locals := [], outer := [], gives := none, outputs := [] },
+  { function := range_of_ref_idx_l, parameters := [{ name := "X", levels := 0 }, { name := "mbPartIdx", levels := 0 }], locals := [], outer := [], gives := some 0, outputs := [] },
+  { function := type_of_sub, parameters := [{ name := "value", levels := 0 }], locals := [], outer := [], gives := some 0, outputs := [] },
+  { function := NumSubMbPart, parameters := [{ name := "type", levels := 0 }], locals := [], outer := [], gives := some 0, outputs := [] },
+  { function := SubMbPredMode, parameters := [{ name := "type", levels := 0 }], locals := [], outer := [], gives := some 0, outputs := [] },
   { function := TotalCoeff, parameters := [{ name := "token", levels := 0 }], locals := [], outer := [], gives := some 0, outputs := [] },
   { function := TrailingOnes, parameters := [{ name := "token", levels := 0 }], locals := [], outer := [], gives := some 0, outputs := [] },
   { function := residual_block, parameters := [{ name := "coeffLevel", levels := 1, isReference := true }, { name := "startIdx", levels := 0 }, { name := "endIdx", levels := 0 }, { name := "maxNumCoeff", levels := 0 }], locals := [], outer := [], gives := none, outputs := [] },
+  { function := put_blocks, parameters := [], locals := [⟨"i", 0⟩], outer := [], gives := none, outputs := [] },
   { function := decode_macroblock, parameters := [], locals := [], outer := [], gives := none, outputs := [] },
   { function := Checked.begin_picture, parameters := [], locals := [⟨"s", 0⟩, ⟨"n", 0⟩], outer := [], gives := none, outputs := [] },
   { function := Checked.end_picture, parameters := [], locals := [⟨"tempPicOrderCnt", 0⟩], outer := [], gives := none, outputs := [] },
   { function := IsTopField, parameters := [], locals := [], outer := [], gives := some 0, outputs := [] },
   { function := PicOrderCnt, parameters := [{ name := "picX", levels := 0 }], locals := [], outer := [], gives := some 0, outputs := [] },
   { function := NextMbAddress, parameters := [{ name := "n", levels := 0 }], locals := [], outer := [], gives := some 0, outputs := [] },
+  { function := IsEntry, parameters := [{ name := "s", levels := 0 }, { name := "mark", levels := 0 }], locals := [], outer := [], gives := some 0, outputs := [] },
+  { function := is_placed, parameters := [{ name := "kind", levels := 0 }, { name := "s", levels := 0 }], locals := [⟨"n", 0⟩], outer := [], gives := some 0, outputs := [] },
+  { function := KeyOf, parameters := [{ name := "s", levels := 0 }, { name := "mark", levels := 0 }], locals := [], outer := [], gives := some 0, outputs := [] },
+  { function := put_places, parameters := [{ name := "kind", levels := 0 }, { name := "mark", levels := 0 }, { name := "isDown", levels := 0 }, { name := "part", levels := 0 }], locals := [⟨"best", 0⟩, ⟨"s", 0⟩], outer := [], gives := none, outputs := [] },
+  { function := put_entry, parameters := [{ name := "X", levels := 0 }, { name := "entry", levels := 0 }], locals := [], outer := [], gives := none, outputs := [] },
+  { function := put_frames, parameters := [{ name := "X", levels := 0 }], locals := [⟨"n", 0⟩], outer := [], gives := none, outputs := [] },
+  { function := fill_list, parameters := [{ name := "X", levels := 0 }], locals := [⟨"n", 0⟩], outer := [], gives := none, outputs := [] },
+  { function := HasReference, parameters := [], locals := [⟨"s", 0⟩], outer := [], gives := some 0, outputs := [] },
+  { function := is_in_part, parameters := [{ name := "s", levels := 0 }, { name := "part", levels := 0 }], locals := [], outer := [], gives := some 0, outputs := [] },
+  { function := turn_second_list, parameters := [], locals := [⟨"isSame", 0⟩, ⟨"n", 0⟩, ⟨"entry", 0⟩], outer := [], gives := none, outputs := [] },
+  { function := next_field, parameters := [{ name := "kind", levels := 0 }, { name := "parity", levels := 0 }], locals := [⟨"n", 0⟩], outer := [], gives := some 0, outputs := [] },
+  { function := put_fields, parameters := [{ name := "X", levels := 0 }, { name := "kind", levels := 0 }], locals := [⟨"parity", 0⟩, ⟨"n", 0⟩], outer := [], gives := none, outputs := [] },
+  { function := begin_change, parameters := [{ name := "X", levels := 0 }, { name := "n", levels := 0 }], locals := [], outer := [], gives := none, outputs := [] },
+  { function := move_entry, parameters := [{ name := "X", levels := 0 }, { name := "mark", levels := 0 }, { name := "number", levels := 0 }], locals := [⟨"at", 0⟩, ⟨"cIdx", 0⟩, ⟨"nIdx", 0⟩], outer := [], gives := none, outputs := [] },
   { function := IsSecondOfShort, parameters := [], locals := [], outer := [], gives := some 0, outputs := [] },
   { function := mark_current, parameters := [{ name := "mark", levels := 0 }], locals := [], outer := [], gives := none, outputs := [] },
   { function := IsReference, parameters := [{ name := "s", levels := 0 }], locals := [], outer := [], gives := some 0, outputs := [] },
@@ -2102,6 +2400,19 @@ def checkedRoutines : List Routine := [
   { function := sum_above, parameters := [{ name := "p", levels := 2 }, { name := "first", levels := 0 }, { name := "count", levels := 0 }], locals := [⟨"sum", 0⟩, ⟨"i", 0⟩], outer := [], gives := some 0, outputs := [] },
   { function := sum_left, parameters := [{ name := "p", levels := 2 }, { name := "first", levels := 0 }, { name := "count", levels := 0 }], locals := [⟨"sum", 0⟩, ⟨"i", 0⟩], outer := [], gives := some 0, outputs := [] },
   { function := fill_block, parameters := [{ name := "own", levels := 2, isReference := true }, { name := "xFrom", levels := 0 }, { name := "yFrom", levels := 0 }, { name := "size", levels := 0 }, { name := "value", levels := 0 }], locals := [⟨"x", 0⟩, ⟨"y", 0⟩], outer := [], gives := none, outputs := [] },
+  { function := LastSubPart, parameters := [{ name := "part", levels := 0 }], locals := [], outer := [], gives := some 0, outputs := [] },
+  { function := LastPart, parameters := [], locals := [], outer := [], gives := some 0, outputs := [] },
+  { function := IsDirect, parameters := [{ name := "part", levels := 0 }], locals := [], outer := [], gives := some 0, outputs := [] },
+  { function := UsesList, parameters := [{ name := "X", levels := 0 }, { name := "part", levels := 0 }], locals := [⟨"mode", 0⟩], outer := [], gives := some 0, outputs := [] },
+  { function := skipped_motion, parameters := [], locals := [], outer := [], gives := none, outputs := [] },
+  { function := ListedCount, parameters := [{ name := "X", levels := 0 }], locals := [], outer := [], gives := some 0, outputs := [] },
+  { function := IsMoved, parameters := [{ name := "X", levels := 0 }, { name := "mbAddrN", levels := 1 }, { name := "mbPartIdxN", levels := 1 }, { name := "N", levels := 0 }], locals := [], outer := [], gives := some 0, outputs := [] },
+  { function := chroma_of_field, parameters := [{ name := "X", levels := 0 }], locals := [⟨"isBottom", 0⟩, ⟨"isOfBottom", 0⟩], outer := [], gives := none, outputs := [] },
+  { function := Checked.take_picture, parameters := [{ name := "X", levels := 0 }], locals := [⟨"entry", 0⟩], outer := [], gives := none, outputs := [] },
+  { function := field_of_picture, parameters := [{ name := "X", levels := 0 }], locals := [], outer := [], gives := none, outputs := [] },
+  { function := SampleAt, parameters := [{ name := "X", levels := 0 }, { name := "whichPlane", levels := 0 }, { name := "x", levels := 0 }, { name := "y", levels := 0 }], locals := [], outer := [], gives := some 0, outputs := [] },
+  { function := across, parameters := [{ name := "X", levels := 0 }, { name := "whichPlane", levels := 0 }, { name := "x", levels := 0 }, { name := "y", levels := 0 }], locals := [], outer := [], gives := some 0, outputs := [] },
+  { function := down, parameters := [{ name := "X", levels := 0 }, { name := "whichPlane", levels := 0 }, { name := "x", levels := 0 }, { name := "y", levels := 0 }], locals := [], outer := [], gives := some 0, outputs := [] },
   { function := no_levels, parameters := [], locals := [⟨"i", 0⟩, ⟨"j", 0⟩, ⟨"k", 0⟩], outer := [], gives := none, outputs := [] },
   { function := HasOwnDc, parameters := [], locals := [], outer := [], gives := some 0, outputs := [] },
   { function := QpOfChroma, parameters := [{ name := "value", levels := 0 }], locals := [], outer := [], gives := some 0, outputs := [] },
@@ -2120,11 +2431,17 @@ def checkedRoutines : List Routine := [
   { function := EitherIsIntra, parameters := [], locals := [], outer := [], gives := some 0, outputs := [] },
   { function := EitherSwitches, parameters := [], locals := [], outer := [], gives := some 0, outputs := [] },
   { function := HasLevels, parameters := [{ name := "side", levels := 0 }, { name := "count", levels := 0 }], locals := [⟨"x", 0⟩, ⟨"y", 0⟩, ⟨"first", 0⟩, ⟨"i", 0⟩], outer := [], gives := some 0, outputs := [] },
+  { function := BlockOfSide, parameters := [{ name := "side", levels := 0 }], locals := [], outer := [], gives := some 0, outputs := [] },
+  { function := PictureOfSide, parameters := [{ name := "side", levels := 0 }, { name := "X", levels := 0 }], locals := [], outer := [], gives := some 0, outputs := [] },
+  { function := CountOfSide, parameters := [{ name := "side", levels := 0 }], locals := [], outer := [], gives := some 0, outputs := [] },
+  { function := IsFar, parameters := [{ name := "a", levels := 0 }, { name := "b", levels := 0 }], locals := [], outer := [], gives := some 0, outputs := [] },
+  { function := HaveSamePictures, parameters := [], locals := [], outer := [], gives := some 0, outputs := [] },
   { function := MotionDiffers, parameters := [{ name := "how", levels := 0 }], locals := [], outer := [], gives := some 0, outputs := [] },
   { function := Clip1, parameters := [{ name := "x", levels := 0 }], locals := [], outer := [], gives := some 0, outputs := [] },
   { function := code_num, parameters := [], locals := [⟨"leadingZeroBits", 0⟩, ⟨"b", 0⟩], outer := [], gives := some 0, outputs := [] },
   { function := ue, parameters := [], locals := [], outer := [], gives := some 0, outputs := [] },
   { function := se, parameters := [], locals := [], outer := [], gives := some 0, outputs := [] },
+  { function := te, parameters := [{ name := "range", levels := 0 }], locals := [], outer := [], gives := some 0, outputs := [] },
   { function := signed_code, parameters := [{ name := "k", levels := 0 }], locals := [], outer := [], gives := some 0, outputs := [] },
   { function := me, parameters := [], locals := [⟨"k", 0⟩], outer := [], gives := some 0, outputs := [] },
   { function := read_code, parameters := [{ name := "own", levels := 1 }, { name := "root", levels := 0 }], locals := [⟨"at", 0⟩], outer := [], gives := some 0, outputs := [] },
@@ -2140,7 +2457,7 @@ def checkedRoutines : List Routine := [
   { function := begin_place, parameters := [{ name := "s", levels := 0 }], locals := [], outer := [], gives := none, outputs := [] },
   { function := fullness, parameters := [], locals := [⟨"count", 0⟩, ⟨"s", 0⟩], outer := [], gives := some 0, outputs := [] },
   { function := empty_place, parameters := [], locals := [⟨"s", 0⟩], outer := [], gives := some 0, outputs := [] },
-  { function := Checked.store_missing, parameters := [], locals := [⟨"isField", 0⟩, ⟨"isBottom", 0⟩, ⟨"reference", 0⟩, ⟨"first", 0⟩, ⟨"second", 0⟩, ⟨"at", 0⟩], outer := [], gives := none, outputs := [] },
+  { function := store_missing, parameters := [], locals := [⟨"isField", 0⟩, ⟨"isBottom", 0⟩, ⟨"reference", 0⟩, ⟨"first", 0⟩, ⟨"second", 0⟩, ⟨"at", 0⟩], outer := [], gives := none, outputs := [] },
   { function := empty_unneeded, parameters := [], locals := [⟨"s", 0⟩], outer := [], gives := none, outputs := [] },
   { function := drop_all, parameters := [], locals := [⟨"s", 0⟩], outer := [], gives := none, outputs := [] },
   { function := store_current, parameters := [], locals := [⟨"at", 0⟩], outer := [], gives := none, outputs := [] },
@@ -2152,8 +2469,8 @@ def checkedRoutines : List Routine := [
   { function := process_6_4, parameters := [], locals := [], outer := [], gives := none, outputs := [] },
   { function := process_6_4_1, parameters := [{ name := "mbAddr", levels := 0 }], locals := [⟨"x", 0⟩, ⟨"y", 0⟩, ⟨"xO", 0⟩, ⟨"yO", 0⟩], outer := [], gives := none, outputs := ["x", "y"] },
   { function := process_6_4_2, parameters := [], locals := [], outer := [], gives := none, outputs := [] },
-  { function := process_6_4_2_1, parameters := [], locals := [⟨"mbPartIdx", 0⟩, ⟨"x", 0⟩, ⟨"y", 0⟩], outer := [], gives := none, outputs := [] },
-  { function := process_6_4_2_2, parameters := [], locals := [⟨"subMbPartIdx", 0⟩, ⟨"mbPartIdx", 0⟩, ⟨"x", 0⟩, ⟨"y", 0⟩], outer := [], gives := none, outputs := [] },
+  { function := process_6_4_2_1, parameters := [{ name := "mbPartIdx", levels := 0 }], locals := [⟨"x", 0⟩, ⟨"y", 0⟩], outer := [], gives := none, outputs := ["x", "y"] },
+  { function := process_6_4_2_2, parameters := [{ name := "mbPartIdx", levels := 0 }, { name := "subMbPartIdx", levels := 0 }], locals := [⟨"x", 0⟩, ⟨"y", 0⟩], outer := [], gives := none, outputs := ["x", "y"] },
   { function := process_6_4_3, parameters := [{ name := "luma4x4BlkIdx", levels := 0 }], locals := [⟨"x", 0⟩, ⟨"y", 0⟩], outer := [], gives := none, outputs := ["x", "y"] },
   { function := process_6_4_4, parameters := [], locals := [], outer := [], gives := none, outputs := [] },
   { function := process_6_4_5, parameters := [{ name := "luma8x8BlkIdx", levels := 0 }], locals := [⟨"x", 0⟩, ⟨"y", 0⟩], outer := [], gives := none, outputs := ["x", "y"] },
@@ -2169,7 +2486,7 @@ def checkedRoutines : List Routine := [
   { function := process_6_4_11_4, parameters := [{ name := "luma4x4BlkIdx", levels := 0 }], locals := [⟨"xD", 0⟩, ⟨"yD", 0⟩, ⟨"x", 0⟩, ⟨"y", 0⟩, ⟨"xN", 0⟩, ⟨"yN", 0⟩, ⟨"mbAddrN", 1⟩, ⟨"xW", 0⟩, ⟨"yW", 0⟩, ⟨"luma4x4BlkIdxN", 1⟩], outer := [], gives := none, outputs := ["mbAddrN", "luma4x4BlkIdxN"] },
   { function := process_6_4_11_5, parameters := [{ name := "chroma4x4BlkIdx", levels := 0 }], locals := [⟨"xD", 0⟩, ⟨"yD", 0⟩, ⟨"x", 0⟩, ⟨"y", 0⟩, ⟨"xN", 0⟩, ⟨"yN", 0⟩, ⟨"mbAddrN", 1⟩, ⟨"xW", 0⟩, ⟨"yW", 0⟩, ⟨"chroma4x4BlkIdxN", 1⟩], outer := [], gives := none, outputs := ["mbAddrN", "chroma4x4BlkIdxN"] },
   { function := process_6_4_11_6, parameters := [{ name := "luma4x4BlkIdx", levels := 0 }], locals := [⟨"mbAddrN", 1⟩, ⟨"luma4x4BlkIdxN", 1⟩], outer := [], gives := none, outputs := ["mbAddrN", "luma4x4BlkIdxN"] },
-  { function := Meant.process_6_4_11_7, parameters := [], locals := [], outer := [], gives := none, outputs := [] },
+  { function := process_6_4_11_7, parameters := [{ name := "mbPartIdx", levels := 0 }, { name := "currSubMbType", levels := 0 }, { name := "subMbPartIdx", levels := 0 }], locals := [⟨"x", 0⟩, ⟨"y", 0⟩, ⟨"xS", 0⟩, ⟨"yS", 0⟩, ⟨"predPartWidth", 0⟩, ⟨"xD", 0⟩, ⟨"yD", 0⟩, ⟨"xN", 0⟩, ⟨"yN", 0⟩, ⟨"mbAddrN", 1⟩, ⟨"xW", 0⟩, ⟨"yW", 0⟩, ⟨"mbPartIdxN", 1⟩, ⟨"subMbPartIdxN", 1⟩], outer := [], gives := none, outputs := ["mbAddrN", "mbPartIdxN", "subMbPartIdxN"] },
   { function := process_6_4_12, parameters := [{ name := "isChroma", levels := 0 }, { name := "xN", levels := 0 }, { name := "yN", levels := 0 }], locals := [⟨"maxW", 0⟩, ⟨"maxH", 0⟩, ⟨"mbAddrAt", 0⟩, ⟨"xW", 0⟩, ⟨"yW", 0⟩], outer := [], gives := none, outputs := ["mbAddrAt", "xW", "yW"] },
   { function := process_6_4_12_1, parameters := [{ name := "xN", levels := 0 }, { name := "yN", levels := 0 }, { name := "maxW", levels := 0 }, { name := "maxH", levels := 0 }], locals := [⟨"mbAddrN", 1⟩, ⟨"mbAddrAt", 0⟩, ⟨"xW", 0⟩, ⟨"yW", 0⟩], outer := [], gives := none, outputs := ["mbAddrAt", "xW", "yW"] },
   { function := Meant.process_6_4_12_2, parameters := [{ name := "xN", levels := 0 }, { name := "yN", levels := 0 }, { name := "maxW", levels := 0 }, { name := "maxH", levels := 0 }], locals := [⟨"mbAddrAt", 0⟩, ⟨"xW", 0⟩, ⟨"yW", 0⟩], outer := [], gives := none, outputs := ["mbAddrAt", "xW", "yW"] },
@@ -2177,7 +2494,7 @@ def checkedRoutines : List Routine := [
   { function := process_6_4_13_1, parameters := [{ name := "xP", levels := 0 }, { name := "yP", levels := 0 }], locals := [⟨"luma4x4BlkIdx", 0⟩], outer := [], gives := none, outputs := ["luma4x4BlkIdx"] },
   { function := process_6_4_13_2, parameters := [{ name := "xP", levels := 0 }, { name := "yP", levels := 0 }], locals := [⟨"chroma4x4BlkIdx", 0⟩], outer := [], gives := none, outputs := ["chroma4x4BlkIdx"] },
   { function := process_6_4_13_3, parameters := [{ name := "xP", levels := 0 }, { name := "yP", levels := 0 }], locals := [⟨"luma8x8BlkIdx", 0⟩], outer := [], gives := none, outputs := ["luma8x8BlkIdx"] },
-  { function := Meant.process_6_4_13_4, parameters := [], locals := [], outer := [], gives := none, outputs := [] },
+  { function := process_6_4_13_4, parameters := [{ name := "xP", levels := 0 }, { name := "yP", levels := 0 }, { name := "mbType", levels := 0 }, { name := "subMbType", levels := 1 }], locals := [⟨"mbPartIdx", 0⟩, ⟨"subMbPartIdx", 0⟩], outer := [], gives := none, outputs := ["mbPartIdx", "subMbPartIdx"] },
   { function := Meant.process_8, parameters := [], locals := [], outer := [], gives := none, outputs := [] },
   { function := process_8_1, parameters := [], locals := [], outer := [], gives := none, outputs := [] },
   { function := Checked.process_8_2_1, parameters := [], locals := [], outer := [], gives := none, outputs := [] },
@@ -2186,17 +2503,17 @@ def checkedRoutines : List Routine := [
   { function := process_8_2_1_3, parameters := [], locals := [⟨"prevFrameNum", 0⟩, ⟨"prevFrameNumOffset", 0⟩, ⟨"tempPicOrderCnt", 0⟩], outer := [], gives := none, outputs := ["BottomFieldOrderCnt"] },
   { function := Meant.process_8_2_2, parameters := [], locals := [], outer := [], gives := none, outputs := [] },
   { function := Meant.process_8_2_3, parameters := [], locals := [], outer := [], gives := none, outputs := [] },
-  { function := Meant.process_8_2_4, parameters := [], locals := [], outer := [], gives := none, outputs := [] },
+  { function := process_8_2_4, parameters := [], locals := [], outer := [], gives := none, outputs := [] },
   { function := process_8_2_4_1, parameters := [], locals := [⟨"s", 0⟩, ⟨"f", 0⟩], outer := [], gives := none, outputs := [] },
-  { function := Meant.process_8_2_4_2, parameters := [], locals := [], outer := [], gives := none, outputs := [] },
-  { function := Meant.process_8_2_4_2_1, parameters := [], locals := [], outer := [], gives := none, outputs := [] },
-  { function := Meant.process_8_2_4_2_2, parameters := [], locals := [], outer := [], gives := none, outputs := [] },
-  { function := Meant.process_8_2_4_2_3, parameters := [], locals := [], outer := [], gives := none, outputs := [] },
-  { function := Meant.process_8_2_4_2_4, parameters := [], locals := [], outer := [], gives := none, outputs := [] },
-  { function := process_8_2_4_2_5, parameters := [], locals := [], outer := [], gives := none, outputs := [] },
-  { function := Meant.process_8_2_4_3, parameters := [], locals := [], outer := [], gives := none, outputs := [] },
-  { function := Meant.process_8_2_4_3_1, parameters := [], locals := [], outer := [], gives := none, outputs := [] },
-  { function := Meant.process_8_2_4_3_2, parameters := [], locals := [], outer := [], gives := none, outputs := [] },
+  { function := Checked.process_8_2_4_2, parameters := [], locals := [⟨"n", 0⟩], outer := [], gives := none, outputs := [] },
+  { function := Checked.process_8_2_4_2_1, parameters := [], locals := [], outer := [], gives := none, outputs := [] },
+  { function := process_8_2_4_2_2, parameters := [], locals := [], outer := [], gives := none, outputs := [] },
+  { function := process_8_2_4_2_3, parameters := [], locals := [], outer := [], gives := none, outputs := [] },
+  { function := process_8_2_4_2_4, parameters := [], locals := [], outer := [], gives := none, outputs := [] },
+  { function := process_8_2_4_2_5, parameters := [{ name := "X", levels := 0 }], locals := [], outer := [], gives := none, outputs := [] },
+  { function := Checked.process_8_2_4_3, parameters := [], locals := [⟨"n", 0⟩], outer := [], gives := none, outputs := [] },
+  { function := Checked.process_8_2_4_3_1, parameters := [{ name := "X", levels := 0 }], locals := [⟨"picNumLNoWrap", 1⟩, ⟨"picNumL", 1⟩], outer := [], gives := none, outputs := [] },
+  { function := Checked.process_8_2_4_3_2, parameters := [{ name := "X", levels := 0 }], locals := [], outer := [], gives := none, outputs := [] },
   { function := process_8_2_5, parameters := [], locals := [], outer := [], gives := none, outputs := [] },
   { function := Checked.process_8_2_5_1, parameters := [], locals := [⟨"s", 0⟩], outer := [], gives := none, outputs := [] },
   { function := Checked.process_8_2_5_2, parameters := [], locals := [⟨"number", 0⟩], outer := [], gives := none, outputs := [] },
@@ -2246,26 +2563,26 @@ def checkedRoutines : List Routine := [
   { function := process_8_3_4_4, parameters := [{ name := "C", levels := 0 }, { name := "p", levels := 2 }], locals := [⟨"x", 0⟩, ⟨"y", 0⟩, ⟨"xCF", 0⟩, ⟨"yCF", 0⟩, ⟨"a", 0⟩, ⟨"H", 0⟩, ⟨"i", 0⟩, ⟨"b", 0⟩, ⟨"V", 0⟩, ⟨"c", 0⟩], outer := [], gives := none, outputs := [] },
   { function := process_8_3_4_5, parameters := [], locals := [⟨"iCbCr", 0⟩], outer := [], gives := none, outputs := [] },
   { function := process_8_3_5, parameters := [], locals := [⟨"dy", 0⟩, ⟨"xP", 0⟩, ⟨"yP", 0⟩, ⟨"i", 0⟩], outer := [], gives := none, outputs := [] },
-  { function := Meant.process_8_4, parameters := [], locals := [], outer := [], gives := none, outputs := [] },
-  { function := Meant.process_8_4_1, parameters := [], locals := [], outer := [], gives := none, outputs := [] },
-  { function := Meant.process_8_4_1_1, parameters := [], locals := [⟨"refIdxL", 0⟩], outer := [], gives := none, outputs := ["refIdxL"] },
-  { function := Meant.process_8_4_1_2, parameters := [], locals := [], outer := [], gives := none, outputs := [] },
+  { function := process_8_4, parameters := [], locals := [⟨"mbPartIdx", 0⟩, ⟨"subMbPartIdx", 0⟩, ⟨"xP", 0⟩, ⟨"yP", 0⟩, ⟨"xS", 0⟩, ⟨"yS", 0⟩, ⟨"i", 0⟩, ⟨"j", 0⟩, ⟨"x", 0⟩, ⟨"y", 0⟩], outer := [], gives := none, outputs := [] },
+  { function := process_8_4_1, parameters := [{ name := "mbPartIdx", levels := 0 }, { name := "subMbPartIdx", levels := 0 }], locals := [⟨"currSubMbType", 0⟩], outer := [], gives := none, outputs := [] },
+  { function := process_8_4_1_1, parameters := [], locals := [⟨"mbAddrN", 1⟩], outer := [], gives := none, outputs := [] },
+  { function := Meant.process_8_4_1_2, parameters := [{ name := "mbPartIdx", levels := 0 }, { name := "subMbPartIdx", levels := 0 }], locals := [], outer := [], gives := none, outputs := [] },
   { function := Meant.process_8_4_1_2_1, parameters := [], locals := [], outer := [], gives := none, outputs := [] },
   { function := Meant.process_8_4_1_2_2, parameters := [], locals := [], outer := [], gives := none, outputs := [] },
   { function := Meant.process_8_4_1_2_3, parameters := [], locals := [], outer := [], gives := none, outputs := [] },
-  { function := Meant.process_8_4_1_3, parameters := [], locals := [], outer := [], gives := none, outputs := [] },
-  { function := Meant.process_8_4_1_3_1, parameters := [], locals := [], outer := [], gives := none, outputs := [] },
-  { function := Meant.process_8_4_1_3_2, parameters := [], locals := [], outer := [], gives := none, outputs := [] },
-  { function := Meant.process_8_4_1_4, parameters := [], locals := [], outer := [], gives := none, outputs := [] },
-  { function := Meant.process_8_4_2, parameters := [], locals := [], outer := [], gives := none, outputs := [] },
-  { function := Meant.process_8_4_2_1, parameters := [], locals := [], outer := [], gives := none, outputs := [] },
-  { function := Meant.process_8_4_2_2, parameters := [], locals := [], outer := [], gives := none, outputs := [] },
-  { function := Meant.process_8_4_2_2_1, parameters := [], locals := [], outer := [], gives := none, outputs := [] },
-  { function := Meant.process_8_4_2_2_2, parameters := [], locals := [], outer := [], gives := none, outputs := [] },
-  { function := Meant.process_8_4_2_3, parameters := [], locals := [], outer := [], gives := none, outputs := [] },
-  { function := Meant.process_8_4_2_3_1, parameters := [], locals := [], outer := [], gives := none, outputs := [] },
-  { function := Meant.process_8_4_2_3_2, parameters := [], locals := [], outer := [], gives := none, outputs := [] },
-  { function := Meant.process_8_4_3, parameters := [], locals := [], outer := [], gives := none, outputs := [] },
+  { function := process_8_4_1_3, parameters := [{ name := "mbPartIdx", levels := 0 }, { name := "subMbPartIdx", levels := 0 }, { name := "currSubMbType", levels := 0 }, { name := "X", levels := 0 }], locals := [⟨"mbAddrN", 1⟩], outer := [], gives := none, outputs := [] },
+  { function := process_8_4_1_3_1, parameters := [{ name := "X", levels := 0 }, { name := "mbAddrN", levels := 1 }], locals := [], outer := [], gives := none, outputs := [] },
+  { function := process_8_4_1_3_2, parameters := [{ name := "mbPartIdx", levels := 0 }, { name := "subMbPartIdx", levels := 0 }, { name := "currSubMbType", levels := 0 }, { name := "X", levels := 0 }, { name := "mbAddrN", levels := 1, isReference := true }], locals := [⟨"mbPartIdxN", 1⟩, ⟨"subMbPartIdxN", 1⟩], outer := [], gives := none, outputs := [] },
+  { function := process_8_4_1_4, parameters := [{ name := "X", levels := 0 }], locals := [], outer := [], gives := none, outputs := [] },
+  { function := process_8_4_2, parameters := [{ name := "mbPartIdx", levels := 0 }, { name := "subMbPartIdx", levels := 0 }], locals := [], outer := [], gives := none, outputs := [] },
+  { function := process_8_4_2_1, parameters := [{ name := "X", levels := 0 }], locals := [], outer := [], gives := none, outputs := [] },
+  { function := process_8_4_2_2, parameters := [{ name := "mbPartIdx", levels := 0 }, { name := "subMbPartIdx", levels := 0 }, { name := "X", levels := 0 }], locals := [⟨"xM", 0⟩, ⟨"yM", 0⟩, ⟨"xP", 0⟩, ⟨"yP", 0⟩, ⟨"xS", 0⟩, ⟨"yS", 0⟩], outer := [], gives := none, outputs := [] },
+  { function := process_8_4_2_2_1, parameters := [{ name := "X", levels := 0 }, { name := "whichPlane", levels := 0 }, { name := "xInt_L", levels := 0 }, { name := "yInt_L", levels := 0 }, { name := "xFrac_L", levels := 0 }, { name := "yFrac_L", levels := 0 }], locals := [⟨"G", 0⟩, ⟨"predicted", 0⟩, ⟨"A", 0⟩, ⟨"C", 0⟩, ⟨"M", 0⟩, ⟨"R", 0⟩, ⟨"T", 0⟩, ⟨"h1", 0⟩, ⟨"h", 0⟩, ⟨"d", 0⟩, ⟨"n", 0⟩, ⟨"E", 0⟩, ⟨"F", 0⟩, ⟨"H", 0⟩, ⟨"I", 0⟩, ⟨"J", 0⟩, ⟨"b1", 0⟩, ⟨"b", 0⟩, ⟨"a", 0⟩, ⟨"e", 0⟩, ⟨"cc", 0⟩, ⟨"dd", 0⟩, ⟨"m1", 0⟩, ⟨"ee", 0⟩, ⟨"ff", 0⟩, ⟨"j1", 0⟩, ⟨"j", 0⟩, ⟨"i", 0⟩, ⟨"s1", 0⟩, ⟨"s", 0⟩, ⟨"p", 0⟩, ⟨"f", 0⟩, ⟨"q", 0⟩, ⟨"c", 0⟩, ⟨"m", 0⟩, ⟨"g", 0⟩, ⟨"k", 0⟩, ⟨"r", 0⟩], outer := [], gives := none, outputs := ["predicted"] },
+  { function := process_8_4_2_2_2, parameters := [{ name := "X", levels := 0 }, { name := "C", levels := 0 }, { name := "xInt_C", levels := 0 }, { name := "yInt_C", levels := 0 }, { name := "xFrac_C", levels := 0 }, { name := "yFrac_C", levels := 0 }], locals := [⟨"predicted", 0⟩], outer := [], gives := none, outputs := ["predicted"] },
+  { function := process_8_4_2_3, parameters := [{ name := "C", levels := 0 }], locals := [], outer := [], gives := none, outputs := [] },
+  { function := process_8_4_2_3_1, parameters := [{ name := "C", levels := 0 }], locals := [⟨"x", 0⟩, ⟨"y", 0⟩], outer := [], gives := none, outputs := [] },
+  { function := process_8_4_2_3_2, parameters := [{ name := "C", levels := 0 }], locals := [⟨"x", 0⟩, ⟨"y", 0⟩], outer := [], gives := none, outputs := [] },
+  { function := Checked.process_8_4_3, parameters := [], locals := [⟨"implicitModeFlag", 0⟩, ⟨"explicitModeFlag", 0⟩, ⟨"pic0", 0⟩, ⟨"pic1", 0⟩, ⟨"tb", 0⟩, ⟨"td", 0⟩, ⟨"tx", 0⟩, ⟨"refIdxLWP", 1⟩, ⟨"iCbCr", 0⟩], outer := [], gives := none, outputs := [] },
   { function := process_8_5, parameters := [{ name := "blkIdx", levels := 0 }], locals := [], outer := [], gives := none, outputs := [] },
   { function := Checked.process_8_5_1, parameters := [{ name := "luma4x4BlkIdx", levels := 0 }], locals := [⟨"c", 2⟩, ⟨"r", 2⟩, ⟨"xO", 0⟩, ⟨"yO", 0⟩, ⟨"i", 0⟩, ⟨"j", 0⟩, ⟨"u", 2⟩], outer := [], gives := none, outputs := [] },
   { function := Checked.process_8_5_2, parameters := [], locals := [⟨"c", 2⟩, ⟨"dcY", 2⟩, ⟨"luma4x4BlkIdx", 0⟩, ⟨"lumaList", 1⟩, ⟨"k", 0⟩, ⟨"r", 2⟩, ⟨"xO", 0⟩, ⟨"yO", 0⟩, ⟨"i", 0⟩, ⟨"j", 0⟩, ⟨"rMb", 2⟩, ⟨"u", 2⟩], outer := [], gives := none, outputs := [] },
@@ -2347,7 +2664,7 @@ def checkedRoutines : List Routine := [
 /-- The program, with what its text asks of a stream. -/
 def checked : Program := { program with
   routines := checkedRoutines
-  shared := [⟨"Between_Count", 0⟩, ⟨"Between_Of", 1⟩, ⟨"BitDepth_C", 0⟩, ⟨"BitDepth_Y", 0⟩, ⟨"BlockIdx", 0⟩, ⟨"BlockKind", 0⟩, ⟨"BlockPlane", 0⟩, ⟨"BlockSize", 0⟩, ⟨"BottomFieldOrderCnt", 0⟩, ⟨"BottomOf", 1⟩, ⟨"C", 0⟩, ⟨"ChromaACLevel", 3⟩, ⟨"ChromaArrayType", 0⟩, ⟨"ChromaDCLevel", 2⟩, ⟨"CodedBlockPatternChroma", 0⟩, ⟨"CodedBlockPatternLuma", 0⟩, ⟨"Component", 0⟩, ⟨"CountOf", 3⟩, ⟨"Count_Of_4", 0⟩, ⟨"Count_Of_5", 0⟩, ⟨"Count_Of_6", 0⟩, ⟨"Count_To_3", 0⟩, ⟨"CpbSize", 1⟩, ⟨"Cpb_Counts", 0⟩, ⟨"CropUnitX", 0⟩, ⟨"CropUnitY", 0⟩, ⟨"CroppedHeight", 0⟩, ⟨"CroppedWidth", 0⟩, ⟨"CurrMbAddr", 0⟩, ⟨"CurrPic", 0⟩, ⟨"CurrPicNum", 0⟩, ⟨"DepthFlag", 0⟩, ⟨"DifferenceOf", 1⟩, ⟨"DisableOf", 1⟩, ⟨"EdgeIsVertical", 0⟩, ⟨"EdgeX", 0⟩, ⟨"EdgeY", 0⟩, ⟨"ExpectedDeltaPerPicOrderCntCycle", 0⟩, ⟨"FilterOffsetA", 0⟩, ⟨"FilterOffsetB", 0⟩, ⟨"First_Address", 0⟩, ⟨"First_Count", 0⟩, ⟨"First_Drops", 0⟩, ⟨"First_Has_Pair", 0⟩, ⟨"First_Id", 0⟩, ⟨"First_Index", 1⟩, ⟨"First_Is_Bottom", 0⟩, ⟨"First_Is_Field", 0⟩, ⟨"First_Is_Idr", 0⟩, ⟨"First_Is_Long", 0⟩, ⟨"First_Number", 1⟩, ⟨"First_Operation", 1⟩, ⟨"First_Reference", 0⟩, ⟨"Flat_4x4_16", 1⟩, ⟨"Flat_8x8_16", 1⟩, ⟨"FrameHeightInMbs", 0⟩, ⟨"FrameNum", 0⟩, ⟨"FrameNumOf", 1⟩, ⟨"FrameNumOfGap", 0⟩, ⟨"FrameNumOfReference", 0⟩, ⟨"FrameNumOffset", 0⟩, ⟨"FrameNumWrap", 0⟩, ⟨"FrameNumWrapOf", 1⟩, ⟨"Has8x8Of", 1⟩, ⟨"HasBottom", 1⟩, ⟨"HasGapBehind", 0⟩, ⟨"HasOperation5", 0⟩, ⟨"HasTop", 1⟩, ⟨"IdrFlagOfPicture", 0⟩, ⟨"IdrPicFlag", 0⟩, ⟨"Input_Size", 0⟩, ⟨"Intra16x16ACLevel_C", 3⟩, ⟨"Intra16x16DCLevel_C", 2⟩, ⟨"Intra16x16PredMode", 0⟩, ⟨"Intra4x4PredMode", 1⟩, ⟨"Intra8x8PredMode", 1⟩, ⟨"IsMissing", 1⟩, ⟨"IsNeeded", 1⟩, ⟨"IsSameParity", 0⟩, ⟨"IsUsed", 1⟩, ⟨"Level4x4_C", 3⟩, ⟨"Level8x8_C", 3⟩, ⟨"Listed_Count", 0⟩, ⟨"Listed_Least", 1⟩, ⟨"Listed_Most", 1⟩, ⟨"LongIndexOf", 1⟩, ⟨"LongMostOf", 1⟩, ⟨"LongNumberOf", 1⟩, ⟨"LongTermFrameIdx", 0⟩, ⟨"LongTermFrameIdxOf", 1⟩, ⟨"LongTermPicNum", 0⟩, ⟨"LumaPlane", 0⟩, ⟨"MapUnitsInSliceGroup0", 0⟩, ⟨"MarkOf", 2⟩, ⟨"MaxFrameNum", 0⟩, ⟨"MaxLongTermFrameIdx", 0⟩, ⟨"MaxPicNum", 0⟩, ⟨"MaxPicOrderCntLsb", 0⟩, ⟨"MbHeightC", 0⟩, ⟨"MbIsField", 1⟩, ⟨"MbWidthC", 0⟩, ⟨"MbaffFrameFlag", 0⟩, ⟨"ModesOf4x4", 2⟩, ⟨"ModesOf8x8", 2⟩, ⟨"MvCnt", 0⟩, ⟨"N", 0⟩, ⟨"NumBytesInRBSP", 0⟩, ⟨"NumC8x8", 0⟩, ⟨"NumberOf", 1⟩, ⟨"OffsetAOf", 1⟩, ⟨"OffsetBOf", 1⟩, ⟨"OperationCount", 0⟩, ⟨"OperationOf", 1⟩, ⟨"PairOf", 0⟩, ⟨"PicHeightInMapUnits", 0⟩, ⟨"PicHeightInMbs", 0⟩, ⟨"PicHeightInSamples_C", 0⟩, ⟨"PicHeightInSamples_L", 0⟩, ⟨"PicNum", 0⟩, ⟨"PicNumOf", 2⟩, ⟨"PicOrderCntMsb", 0⟩, ⟨"PicSizeInMapUnits", 0⟩, ⟨"PicSizeInMbs", 0⟩, ⟨"PicWidthInMbs", 0⟩, ⟨"PicWidthInSamples_C", 0⟩, ⟨"PicWidthInSamples_L", 0⟩, ⟨"PictureCount", 0⟩, ⟨"PrevFrameNum", 0⟩, ⟨"PrevFrameNumOffset", 0⟩, ⟨"PrevHasOperation5", 0⟩, ⟨"PrevRefFrameNum", 0⟩, ⟨"PrevRefHasOperation5", 0⟩, ⟨"PrevRefIsBottom", 0⟩, ⟨"PrevRefPicOrderCntLsb", 0⟩, ⟨"PrevRefPicOrderCntMsb", 0⟩, ⟨"PrevRefTopFieldOrderCnt", 0⟩, ⟨"QP_C", 0⟩, ⟨"QP_Y", 0⟩, ⟨"QP_Y_PREV", 0⟩, ⟨"QPprime_C", 0⟩, ⟨"QPprime_Y", 0⟩, ⟨"QS_C", 0⟩, ⟨"QS_Y", 0⟩, ⟨"QpBdOffset_C", 0⟩, ⟨"QpBdOffset_Y", 0⟩, ⟨"QpOf", 1⟩, ⟨"RawMbBits", 0⟩, ⟨"ReferenceOfPicture", 0⟩, ⟨"S", 3⟩, ⟨"ScalingList4x4", 2⟩, ⟨"ScalingList8x8", 2⟩, ⟨"SchedSelIdx", 0⟩, ⟨"SliceGroupChangeRate", 0⟩, ⟨"SliceNumber", 0⟩, ⟨"SliceOf", 1⟩, ⟨"SliceQP_Y", 0⟩, ⟨"SliceTypeOf", 1⟩, ⟨"Sprime", 3⟩, ⟨"SubHeightC", 0⟩, ⟨"SubWidthC", 0⟩, ⟨"TopFieldOrderCnt", 0⟩, ⟨"TopOf", 1⟩, ⟨"TransformBypassModeFlag", 0⟩, ⟨"TypeOf", 1⟩, ⟨"UnusedShortTermFrameNum", 0⟩, ⟨"UseDefaultScalingMatrix4x4Flag", 1⟩, ⟨"UseDefaultScalingMatrix8x8Flag", 1⟩, ⟨"WeightScale4x4", 2⟩, ⟨"WeightScale8x8", 2⟩, ⟨"a_p", 0⟩, ⟨"a_q", 0⟩, ⟨"abs_diff_pic_num_minus1", 0⟩, ⟨"accurate_statistics_flag", 0⟩, ⟨"adaptive_ref_pic_marking_mode_flag", 0⟩, ⟨"additional_extension2_data_flag", 0⟩, ⟨"additional_extension2_flag", 0⟩, ⟨"additional_extension_flag", 0⟩, ⟨"alpha_incr_flag", 0⟩, ⟨"alpha_opaque_value", 0⟩, ⟨"alpha_transparent_value", 0⟩, ⟨"ambient_illuminance", 0⟩, ⟨"ambient_light_x", 0⟩, ⟨"ambient_light_y", 0⟩, ⟨"anticlockwise_rotation", 0⟩, ⟨"aspect_ratio_idc", 0⟩, ⟨"aspect_ratio_info_present_flag", 0⟩, ⟨"aux_format_idc", 0⟩, ⟨"avc_3d_extension_flag", 0⟩, ⟨"average_bit_rate", 0⟩, ⟨"average_frame_rate", 0⟩, ⟨"average_rate_flag", 0⟩, ⟨"bit_depth_aux_minus8", 0⟩, ⟨"bit_depth_chroma_minus8", 0⟩, ⟨"bit_depth_luma_minus8", 0⟩, ⟨"bit_equal_to_one", 0⟩, ⟨"bit_equal_to_zero", 0⟩, ⟨"bit_rate_scale", 0⟩, ⟨"bit_rate_value_minus1", 1⟩, ⟨"bitstream_restriction_flag", 0⟩, ⟨"blending_mode_id", 0⟩, ⟨"bottom_field_flag", 0⟩, ⟨"bottom_field_pic_order_in_frame_present_flag", 0⟩, ⟨"bottom_gb_height", 0⟩, ⟨"bottom_right", 1⟩, ⟨"broken_link_flag", 0⟩, ⟨"byte_alignment_bit_equal_to_one", 0⟩, ⟨"cabac_alignment_one_bit", 0⟩, ⟨"cabac_init_idc", 0⟩, ⟨"cabac_zero_word", 0⟩, ⟨"camera_iso_speed_idc", 0⟩, ⟨"camera_iso_speed_value", 0⟩, ⟨"cbr_flag", 1⟩, ⟨"ccv_avg_luminance_value", 0⟩, ⟨"ccv_avg_luminance_value_present_flag", 0⟩, ⟨"ccv_cancel_flag", 0⟩, ⟨"ccv_max_luminance_value", 0⟩, ⟨"ccv_max_luminance_value_present_flag", 0⟩, ⟨"ccv_min_luminance_value", 0⟩, ⟨"ccv_min_luminance_value_present_flag", 0⟩, ⟨"ccv_persistence_flag", 0⟩, ⟨"ccv_primaries_present_flag", 0⟩, ⟨"ccv_primaries_x", 0⟩, ⟨"ccv_primaries_y", 0⟩, ⟨"ccv_reserved_zero_2bits", 0⟩, ⟨"changing_slice_group_idc", 0⟩, ⟨"chroma_format_idc", 0⟩, ⟨"chroma_loc_info_present_flag", 0⟩, ⟨"chroma_log2_weight_denom", 0⟩, ⟨"chroma_offset_l", 3⟩, ⟨"chroma_qp_index_offset", 0⟩, ⟨"chroma_sample_loc_type_bottom_field", 0⟩, ⟨"chroma_sample_loc_type_top_field", 0⟩, ⟨"chroma_weight_l", 3⟩, ⟨"chroma_weight_l_flag", 1⟩, ⟨"clock_timestamp_flag", 0⟩, ⟨"cmp_cancel_flag", 0⟩, ⟨"cmp_persistence_flag", 0⟩, ⟨"cnt_dropped_flag", 0⟩, ⟨"coded_block_flag", 0⟩, ⟨"coded_block_pattern", 0⟩, ⟨"coded_data_bit_depth", 0⟩, ⟨"coded_pivot_value", 0⟩, ⟨"coeff_abs_level_minus1", 1⟩, ⟨"coeff_sign_flag", 1⟩, ⟨"coeff_token", 0⟩, ⟨"colour_description_present_flag", 0⟩, ⟨"colour_plane_id", 0⟩, ⟨"colour_primaries", 0⟩, ⟨"colour_remap_cancel_flag", 0⟩, ⟨"colour_remap_coeffs", 0⟩, ⟨"colour_remap_full_range_flag", 0⟩, ⟨"colour_remap_id", 0⟩, ⟨"colour_remap_input_bit_depth", 0⟩, ⟨"colour_remap_matrix_coefficients", 0⟩, ⟨"colour_remap_matrix_present_flag", 0⟩, ⟨"colour_remap_output_bit_depth", 0⟩, ⟨"colour_remap_primaries", 0⟩, ⟨"colour_remap_repetition_period", 0⟩, ⟨"colour_remap_transfer_function", 0⟩, ⟨"colour_remap_video_signal_info_present_flag", 0⟩, ⟨"comp_model_present_flag", 0⟩, ⟨"comp_model_value", 0⟩, ⟨"constituent_picture_matching_flag", 0⟩, ⟨"constrained_intra_pred_flag", 0⟩, ⟨"constraint_set0_flag", 0⟩, ⟨"constraint_set1_flag", 0⟩, ⟨"constraint_set2_flag", 0⟩, ⟨"constraint_set3_flag", 0⟩, ⟨"constraint_set4_flag", 0⟩, ⟨"constraint_set5_flag", 0⟩, ⟨"content_interpretation_type", 0⟩, ⟨"counting_type", 0⟩, ⟨"cpb_cnt_minus1", 0⟩, ⟨"cpb_removal_delay", 0⟩, ⟨"cpb_removal_delay_length_minus1", 0⟩, ⟨"cpb_size_scale", 0⟩, ⟨"cpb_size_value_minus1", 1⟩, ⟨"ct_type", 0⟩, ⟨"current_frame_is_frame0_flag", 0⟩, ⟨"current_frame_is_left_view_flag", 0⟩, ⟨"deblocking_display_preference_cancel_flag", 0⟩, ⟨"deblocking_display_preference_repetition_period", 0⟩, ⟨"deblocking_filter_control_present_flag", 0⟩, ⟨"dec_frame_buffering_constraint_flag", 0⟩, ⟨"delta_pic_order_always_zero_flag", 0⟩, ⟨"delta_pic_order_cnt", 1⟩, ⟨"delta_pic_order_cnt_bottom", 0⟩, ⟨"delta_scale", 0⟩, ⟨"delta_spare_frame_num", 0⟩, ⟨"depth_flag", 0⟩, ⟨"difference_of_pic_nums_minus1", 0⟩, ⟨"direct_8x8_inference_flag", 0⟩, ⟨"direct_spatial_mv_pred_flag", 0⟩, ⟨"disable_deblocking_filter_idc", 0⟩, ⟨"discontinuity_flag", 0⟩, ⟨"display_orientation_cancel_flag", 0⟩, ⟨"display_orientation_extension_flag", 0⟩, ⟨"display_orientation_repetition_period", 0⟩, ⟨"display_primaries_x", 0⟩, ⟨"display_primaries_y", 0⟩, ⟨"display_prior_to_deblocking_preferred_flag", 0⟩, ⟨"dpb_output_delay", 0⟩, ⟨"dpb_output_delay_length_minus1", 0⟩, ⟨"duration_flag", 0⟩, ⟨"emulation_prevention_three_byte", 0⟩, ⟨"end_of_slice_flag", 0⟩, ⟨"entropy_coding_mode_flag", 0⟩, ⟨"exact_match_flag", 0⟩, ⟨"exact_sample_value_match_flag", 0⟩, ⟨"exposure_compensation_value_denom_idc", 0⟩, ⟨"exposure_compensation_value_numerator", 0⟩, ⟨"exposure_compensation_value_sign_flag", 0⟩, ⟨"exposure_index_idc", 0⟩, ⟨"exposure_index_value", 0⟩, ⟨"extended_range_white_level", 0⟩, ⟨"extended_white_level_luma_code_value", 0⟩, ⟨"ff_byte", 0⟩, ⟨"field_pic_flag", 0⟩, ⟨"field_views_flag", 0⟩, ⟨"film_grain_bit_depth_chroma_minus8", 0⟩, ⟨"film_grain_bit_depth_luma_minus8", 0⟩, ⟨"film_grain_characteristics_cancel_flag", 0⟩, ⟨"film_grain_characteristics_repetition_period", 0⟩, ⟨"film_grain_colour_primaries", 0⟩, ⟨"film_grain_full_range_flag", 0⟩, ⟨"film_grain_matrix_coefficients", 0⟩, ⟨"film_grain_model_id", 0⟩, ⟨"film_grain_transfer_characteristics", 0⟩, ⟨"filter_hint_size_x", 0⟩, ⟨"filter_hint_size_y", 0⟩, ⟨"filter_hint_type", 0⟩, ⟨"filter_hint_value", 0⟩, ⟨"first_mb_in_slice", 0⟩, ⟨"first_ref_pic_flag", 0⟩, ⟨"fixed_frame_rate_flag", 0⟩, ⟨"fixed_shutter_interval_within_cvs_flag", 0⟩, ⟨"forbidden_zero_bit", 0⟩, ⟨"frame0_flipped_flag", 0⟩, ⟨"frame0_grid_position_x", 0⟩, ⟨"frame0_grid_position_y", 0⟩, ⟨"frame0_self_contained_flag", 0⟩, ⟨"frame1_grid_position_x", 0⟩, ⟨"frame1_grid_position_y", 0⟩, ⟨"frame1_self_contained_flag", 0⟩, ⟨"frame_crop_bottom_offset", 0⟩, ⟨"frame_crop_left_offset", 0⟩, ⟨"frame_crop_right_offset", 0⟩, ⟨"frame_crop_top_offset", 0⟩, ⟨"frame_cropping_flag", 0⟩, ⟨"frame_mbs_only_flag", 0⟩, ⟨"frame_num", 0⟩, ⟨"frame_packing_arrangement_cancel_flag", 0⟩, ⟨"frame_packing_arrangement_extension_flag", 0⟩, ⟨"frame_packing_arrangement_id", 0⟩, ⟨"frame_packing_arrangement_repetition_period", 0⟩, ⟨"frame_packing_arrangement_reserved_byte", 0⟩, ⟨"frame_packing_arrangement_type", 0⟩, ⟨"full_frame_freeze_repetition_period", 0⟩, ⟨"full_timestamp_flag", 0⟩, ⟨"gaps_in_frame_num_value_allowed_flag", 0⟩, ⟨"gb_not_used_for_pred_flag", 0⟩, ⟨"gb_type", 0⟩, ⟨"guard_band_flag", 0⟩, ⟨"hor_flip", 0⟩, ⟨"hours_flag", 0⟩, ⟨"hours_value", 0⟩, ⟨"idr_pic_id", 0⟩, ⟨"initial_cpb_removal_delay", 0⟩, ⟨"initial_cpb_removal_delay_length_minus1", 0⟩, ⟨"initial_cpb_removal_delay_offset", 0⟩, ⟨"intensity_interval_lower_bound", 0⟩, ⟨"intensity_interval_upper_bound", 0⟩, ⟨"intra_chroma_pred_mode", 0⟩, ⟨"itu_t_t35_country_code", 0⟩, ⟨"itu_t_t35_country_code_extension_byte", 0⟩, ⟨"itu_t_t35_payload_byte", 0⟩, ⟨"last_payload_size_byte", 0⟩, ⟨"last_payload_type_byte", 0⟩, ⟨"last_pic_flag", 0⟩, ⟨"last_significant_coeff_flag", 1⟩, ⟨"leading_non_ref_pic_flag", 0⟩, ⟨"leading_zero_8bits", 0⟩, ⟨"left_gb_width", 0⟩, ⟨"left_view_self_contained_flag", 0⟩, ⟨"level_idc", 0⟩, ⟨"level_prefix", 0⟩, ⟨"level_suffix", 0⟩, ⟨"log2_matrix_denom", 0⟩, ⟨"log2_max_frame_num_minus4", 0⟩, ⟨"log2_max_mv_length_horizontal", 0⟩, ⟨"log2_max_mv_length_vertical", 0⟩, ⟨"log2_max_pic_order_cnt_lsb_minus4", 0⟩, ⟨"log2_scale_factor", 0⟩, ⟨"long_term_frame_idx", 0⟩, ⟨"long_term_pic_num", 0⟩, ⟨"long_term_reference_flag", 0⟩, ⟨"low_delay_hrd_flag", 0⟩, ⟨"luma_log2_weight_denom", 0⟩, ⟨"luma_offset_l", 2⟩, ⟨"luma_weight_l", 2⟩, ⟨"luma_weight_l_flag", 1⟩, ⟨"manifest_num_sei_msg_types", 0⟩, ⟨"manifest_sei_description", 0⟩, ⟨"manifest_sei_payload_type", 0⟩, ⟨"matrix_coefficients", 0⟩, ⟨"max_bits_per_mb_denom", 0⟩, ⟨"max_bytes_per_pic_denom", 0⟩, ⟨"max_content_light_level", 0⟩, ⟨"max_dec_frame_buffering", 0⟩, ⟨"max_display_mastering_luminance", 0⟩, ⟨"max_long_term_frame_idx_plus1", 0⟩, ⟨"max_num_ref_frames", 0⟩, ⟨"max_num_reorder_frames", 0⟩, ⟨"max_pic_average_light_level", 0⟩, ⟨"max_value", 0⟩, ⟨"mb_adaptive_frame_field_flag", 0⟩, ⟨"mb_field_decoding_flag", 0⟩, ⟨"mb_qp_delta", 0⟩, ⟨"mb_skip_flag", 0⟩, ⟨"mb_skip_run", 0⟩, ⟨"mb_type", 0⟩, ⟨"memory_management_control_operation", 0⟩, ⟨"min_display_mastering_luminance", 0⟩, ⟨"min_value", 0⟩, ⟨"minutes_flag", 0⟩, ⟨"minutes_value", 0⟩, ⟨"modification_of_pic_nums_idc", 0⟩, ⟨"motion_vectors_over_pic_boundaries_flag", 0⟩, ⟨"mvc_vui_parameters_present_flag", 0⟩, ⟨"mvd_l", 4⟩, ⟨"nC", 0⟩, ⟨"n_N", 1⟩, ⟨"n_frames", 0⟩, ⟨"nal_hrd_parameters_present_flag", 0⟩, ⟨"nal_ref_idc", 0⟩, ⟨"nal_unit_type", 0⟩, ⟨"next_frame_is_second_view_flag", 0⟩, ⟨"no_output_of_prior_pics_flag", 0⟩, ⟨"nominal_black_level_luma_code_value", 0⟩, ⟨"nominal_white_level_luma_code_value", 0⟩, ⟨"nuit_field_based_flag", 0⟩, ⟨"num_bits_in_prefix_indication_minus1", 0⟩, ⟨"num_intensity_intervals_minus1", 0⟩, ⟨"num_model_values_minus1", 0⟩, ⟨"num_packed_regions", 0⟩, ⟨"num_pivots", 0⟩, ⟨"num_ref_frames_in_pic_order_cnt_cycle", 0⟩, ⟨"num_ref_idx_active_override_flag", 0⟩, ⟨"num_ref_idx_l0_default_active_minus1", 0⟩, ⟨"num_ref_idx_l1_default_active_minus1", 0⟩, ⟨"num_ref_idx_l_active_minus1", 1⟩, ⟨"num_referenced_subseqs", 0⟩, ⟨"num_refinement_steps_minus1", 0⟩, ⟨"num_sei_prefix_indications_minus1", 0⟩, ⟨"num_slice_groups_in_set_minus1", 0⟩, ⟨"num_slice_groups_minus1", 0⟩, ⟨"num_spare_pics_minus1", 0⟩, ⟨"num_sub_seq_layers_minus1", 0⟩, ⟨"num_units_in_tick", 0⟩, ⟨"offset_for_non_ref_pic", 0⟩, ⟨"offset_for_ref_frame", 1⟩, ⟨"offset_for_top_to_bottom_field", 0⟩, ⟨"omni_viewport_azimuth_centre", 0⟩, ⟨"omni_viewport_cancel_flag", 0⟩, ⟨"omni_viewport_cnt_minus1", 0⟩, ⟨"omni_viewport_elevation_centre", 0⟩, ⟨"omni_viewport_hor_range", 0⟩, ⟨"omni_viewport_id", 0⟩, ⟨"omni_viewport_persistence_flag", 0⟩, ⟨"omni_viewport_tilt_centre", 0⟩, ⟨"omni_viewport_ver_range", 0⟩, ⟨"original_bottom_field_flag", 0⟩, ⟨"original_field_pic_flag", 0⟩, ⟨"original_frame_num", 0⟩, ⟨"original_idr_flag", 0⟩, ⟨"overscan_appropriate_flag", 0⟩, ⟨"overscan_info_present_flag", 0⟩, ⟨"packed_picture_height", 0⟩, ⟨"packed_picture_width", 0⟩, ⟨"packed_region_height", 0⟩, ⟨"packed_region_left", 0⟩, ⟨"packed_region_top", 0⟩, ⟨"packed_region_width", 0⟩, ⟨"pan_scan_cnt_minus1", 0⟩, ⟨"pan_scan_rect_bottom_offset", 0⟩, ⟨"pan_scan_rect_cancel_flag", 0⟩, ⟨"pan_scan_rect_flag", 0⟩, ⟨"pan_scan_rect_id", 0⟩, ⟨"pan_scan_rect_left_offset", 0⟩, ⟨"pan_scan_rect_repetition_period", 0⟩, ⟨"pan_scan_rect_right_offset", 0⟩, ⟨"pan_scan_rect_top_offset", 0⟩, ⟨"pcm_alignment_zero_bit", 0⟩, ⟨"pcm_sample_chroma", 1⟩, ⟨"pcm_sample_luma", 1⟩, ⟨"pic_height_in_map_units_minus1", 0⟩, ⟨"pic_init_qp_minus26", 0⟩, ⟨"pic_init_qs_minus26", 0⟩, ⟨"pic_order_cnt_lsb", 0⟩, ⟨"pic_order_cnt_type", 0⟩, ⟨"pic_parameter_set_id", 0⟩, ⟨"pic_scaling_list_present_flag", 1⟩, ⟨"pic_scaling_matrix_present_flag", 0⟩, ⟨"pic_size_in_map_units_minus1", 0⟩, ⟨"pic_struct", 0⟩, ⟨"pic_struct_present_flag", 0⟩, ⟨"pic_width_in_mbs_minus1", 0⟩, ⟨"pitch_rotation", 0⟩, ⟨"post_lut_coded_value", 0⟩, ⟨"post_lut_num_val_minus1", 0⟩, ⟨"post_lut_target_value", 0⟩, ⟨"pre_lut_coded_value", 0⟩, ⟨"pre_lut_num_val_minus1", 0⟩, ⟨"pre_lut_target_value", 0⟩, ⟨"pred4x4_L", 2⟩, ⟨"pred8x8_L", 2⟩, ⟨"pred_C", 3⟩, ⟨"preferred_transfer_characteristics", 0⟩, ⟨"prefix_sei_payload_type", 0⟩, ⟨"prev_intra4x4_pred_mode_flag", 1⟩, ⟨"prev_intra8x8_pred_mode_flag", 1⟩, ⟨"primary_pic_type", 0⟩, ⟨"profile_idc", 0⟩, ⟨"progressive_refinement_id", 0⟩, ⟨"proj_picture_height", 0⟩, ⟨"proj_picture_width", 0⟩, ⟨"proj_region_height", 0⟩, ⟨"proj_region_left", 0⟩, ⟨"proj_region_top", 0⟩, ⟨"proj_region_width", 0⟩, ⟨"qP_DC", 0⟩, ⟨"qP_I", 0⟩, ⟨"qP_Offset", 0⟩, ⟨"qP_av", 0⟩, ⟨"qP_z", 1⟩, ⟨"qpprime_y_zero_transform_bypass_flag", 0⟩, ⟨"quincunx_sampling_flag", 0⟩, ⟨"rbsp_alignment_zero_bit", 0⟩, ⟨"rbsp_byte", 1⟩, ⟨"rbsp_stop_one_bit", 0⟩, ⟨"recovery_frame_cnt", 0⟩, ⟨"redundant_pic_cnt", 0⟩, ⟨"redundant_pic_cnt_present_flag", 0⟩, ⟨"ref_idx_l", 2⟩, ⟨"ref_pic_list_modification_flag_l", 1⟩, ⟨"ref_screen_luminance_white", 0⟩, ⟨"ref_sub_seq_direction", 0⟩, ⟨"ref_sub_seq_id", 0⟩, ⟨"ref_sub_seq_layer_num", 0⟩, ⟨"rem_intra4x4_pred_mode", 1⟩, ⟨"rem_intra8x8_pred_mode", 1⟩, ⟨"reserved_zero_2bits", 0⟩, ⟨"residual_block", 0⟩, ⟨"right_gb_width", 0⟩, ⟨"right_view_self_contained_flag", 0⟩, ⟨"roll_rotation", 0⟩, ⟨"run_before", 0⟩, ⟨"run_length_minus1", 1⟩, ⟨"rwp_cancel_flag", 0⟩, ⟨"rwp_gb_reserved_zero_3bits", 0⟩, ⟨"rwp_persistence_flag", 0⟩, ⟨"rwp_reserved_zero_4bits", 0⟩, ⟨"rwp_reserved_zero_5bits", 0⟩, ⟨"sar_height", 0⟩, ⟨"sar_width", 0⟩, ⟨"scene_id", 0⟩, ⟨"scene_info_present_flag", 0⟩, ⟨"scene_transition_type", 0⟩, ⟨"second_chroma_qp_index_offset", 0⟩, ⟨"second_scene_id", 0⟩, ⟨"seconds_flag", 0⟩, ⟨"seconds_value", 0⟩, ⟨"sei_prefix_data_bit", 0⟩, ⟨"sei_reserved_payload_extension_data", 0⟩, ⟨"separate_colour_description_present_flag", 0⟩, ⟨"separate_colour_plane_flag", 0⟩, ⟨"seq_parameter_set_id", 0⟩, ⟨"seq_scaling_list_present_flag", 1⟩, ⟨"seq_scaling_matrix_present_flag", 0⟩, ⟨"shutter_interval_info_present_flag", 0⟩, ⟨"sigmoid_midpoint", 0⟩, ⟨"sigmoid_width", 0⟩, ⟨"significant_coeff_flag", 1⟩, ⟨"sii_max_sub_layers_minus1", 0⟩, ⟨"sii_num_units_in_shutter_interval", 0⟩, ⟨"sii_sub_layer_idx", 0⟩, ⟨"sii_time_scale", 0⟩, ⟨"slice_alpha_c0_offset_div2", 0⟩, ⟨"slice_beta_offset_div2", 0⟩, ⟨"slice_group_change_cycle", 0⟩, ⟨"slice_group_change_direction_flag", 0⟩, ⟨"slice_group_change_rate_minus1", 0⟩, ⟨"slice_group_id", 1⟩, ⟨"slice_group_map_type", 0⟩, ⟨"slice_id", 0⟩, ⟨"slice_qp_delta", 0⟩, ⟨"slice_qs_delta", 0⟩, ⟨"slice_skip_flag", 0⟩, ⟨"slice_type", 0⟩, ⟨"snapshot_id", 0⟩, ⟨"sp_for_switch_flag", 0⟩, ⟨"spare_area_idc", 0⟩, ⟨"spare_bottom_field_flag", 0⟩, ⟨"spare_field_flag", 0⟩, ⟨"spare_unit_flag", 0⟩, ⟨"spatial_flipping_flag", 0⟩, ⟨"sphere_rotation_cancel_flag", 0⟩, ⟨"sphere_rotation_persistence_flag", 0⟩, ⟨"sphere_rotation_reserved_zero_6bits", 0⟩, ⟨"start_code_prefix_one_3bytes", 0⟩, ⟨"start_of_coded_interval", 0⟩, ⟨"sub_layer_num_units_in_shutter_interval", 0⟩, ⟨"sub_mb_type", 1⟩, ⟨"sub_seq_duration", 0⟩, ⟨"sub_seq_frame_num", 0⟩, ⟨"sub_seq_frame_num_flag", 0⟩, ⟨"sub_seq_id", 0⟩, ⟨"sub_seq_layer_num", 0⟩, ⟨"suffixLength", 0⟩, ⟨"svc_extension_flag", 0⟩, ⟨"svc_vui_parameters_present_flag", 0⟩, ⟨"t_C", 0⟩, ⟨"t_C0", 0⟩, ⟨"target_bit_depth", 0⟩, ⟨"target_bottom_field_flag", 0⟩, ⟨"target_frame_num", 0⟩, ⟨"target_pivot_value", 0⟩, ⟨"time_offset", 0⟩, ⟨"time_offset_length", 0⟩, ⟨"time_scale", 0⟩, ⟨"timing_info_present_flag", 0⟩, ⟨"tone_map_cancel_flag", 0⟩, ⟨"tone_map_id", 0⟩, ⟨"tone_map_model_id", 0⟩, ⟨"tone_map_repetition_period", 0⟩, ⟨"top_field_is_left_view_flag", 0⟩, ⟨"top_gb_height", 0⟩, ⟨"top_left", 1⟩, ⟨"total_zeros", 0⟩, ⟨"tprime_C0", 0⟩, ⟨"trailing_ones_sign_flag", 0⟩, ⟨"trailing_zero_8bits", 0⟩, ⟨"transfer_characteristics", 0⟩, ⟨"transform_8x8_mode_flag", 0⟩, ⟨"transform_size_8x8_flag", 0⟩, ⟨"transform_type", 0⟩, ⟨"user_data_payload_byte", 0⟩, ⟨"uuid_iso_iec_11578", 0⟩, ⟨"vcl_hrd_parameters_present_flag", 0⟩, ⟨"ver_flip", 0⟩, ⟨"video_format", 0⟩, ⟨"video_full_range_flag", 0⟩, ⟨"video_signal_type_present_flag", 0⟩, ⟨"vui_parameters_present_flag", 0⟩, ⟨"weighted_bipred_idc", 0⟩, ⟨"weighted_pred_flag", 0⟩, ⟨"white_point_x", 0⟩, ⟨"white_point_y", 0⟩, ⟨"yaw_rotation", 0⟩, ⟨"zero_byte", 0⟩, ⟨"zero_run_length", 0⟩, ⟨"zerosLeft", 0⟩]
-  given := [("Input_Size", 0), ("SliceNumber", 0), ("QS_C", 0), ("CurrPic", 16), ("PictureCount", 0), ("HasOperation5", 0), ("FrameNumOfReference", 0), ("FrameNumOfGap", 0), ("HasGapBehind", 0), ("PrevRefHasOperation5", 0), ("PrevRefIsBottom", 0), ("PrevRefPicOrderCntMsb", 0), ("PrevRefPicOrderCntLsb", 0), ("PrevRefTopFieldOrderCnt", 0), ("PrevHasOperation5", 0), ("PrevFrameNumOffset", 0), ("PrevFrameNum", 0), ("MaxLongTermFrameIdx", -1), ("FrameNumOffset", 0), ("PicOrderCntMsb", 0), ("Cpb_Counts", 0), ("Between_Count", 0), ("Count_Of_4", 0), ("Count_Of_5", 0), ("Count_Of_6", 0), ("Count_To_3", 0), ("Listed_Count", 0), ("First_Address", 0), ("First_Count", 0), ("First_Drops", 0), ("First_Is_Long", 0), ("First_Has_Pair", 0), ("First_Is_Field", 0), ("First_Is_Bottom", 0), ("First_Is_Idr", 0), ("First_Id", 0), ("First_Reference", 0)] }
+  shared := [⟨"Between_Count", 0⟩, ⟨"Between_Of", 1⟩, ⟨"BitDepth_C", 0⟩, ⟨"BitDepth_Y", 0⟩, ⟨"BlockIdx", 0⟩, ⟨"BlockKind", 0⟩, ⟨"BlockPlane", 0⟩, ⟨"BlockSize", 0⟩, ⟨"BottomFieldOrderCnt", 0⟩, ⟨"BottomOf", 1⟩, ⟨"C", 0⟩, ⟨"ChangeBy", 2⟩, ⟨"ChangeCount", 1⟩, ⟨"ChangeOf", 2⟩, ⟨"ChangedList", 0⟩, ⟨"ChromaACLevel", 3⟩, ⟨"ChromaArrayType", 0⟩, ⟨"ChromaDCLevel", 2⟩, ⟨"CodedBlockPatternChroma", 0⟩, ⟨"CodedBlockPatternLuma", 0⟩, ⟨"Component", 0⟩, ⟨"CountOf", 3⟩, ⟨"Count_Of_4", 0⟩, ⟨"Count_Of_5", 0⟩, ⟨"Count_Of_6", 0⟩, ⟨"Count_To_3", 0⟩, ⟨"CpbSize", 1⟩, ⟨"Cpb_Counts", 0⟩, ⟨"CropUnitX", 0⟩, ⟨"CropUnitY", 0⟩, ⟨"CroppedHeight", 0⟩, ⟨"CroppedWidth", 0⟩, ⟨"CurrMbAddr", 0⟩, ⟨"CurrPic", 0⟩, ⟨"CurrPicNum", 0⟩, ⟨"DepthFlag", 0⟩, ⟨"DifferenceOf", 1⟩, ⟨"DisableOf", 1⟩, ⟨"DistScaleFactor", 0⟩, ⟨"EdgeIsVertical", 0⟩, ⟨"EdgeX", 0⟩, ⟨"EdgeY", 0⟩, ⟨"ExpectedDeltaPerPicOrderCntCycle", 0⟩, ⟨"FilterOffsetA", 0⟩, ⟨"FilterOffsetB", 0⟩, ⟨"First_Address", 0⟩, ⟨"First_Count", 0⟩, ⟨"First_Drops", 0⟩, ⟨"First_Has_Pair", 0⟩, ⟨"First_Id", 0⟩, ⟨"First_Index", 1⟩, ⟨"First_Is_Bottom", 0⟩, ⟨"First_Is_Field", 0⟩, ⟨"First_Is_Idr", 0⟩, ⟨"First_Is_Long", 0⟩, ⟨"First_Number", 1⟩, ⟨"First_Operation", 1⟩, ⟨"First_Reference", 0⟩, ⟨"FlagsOf", 3⟩, ⟨"Flat_4x4_16", 1⟩, ⟨"Flat_8x8_16", 1⟩, ⟨"FrameHeightInMbs", 0⟩, ⟨"FrameNum", 0⟩, ⟨"FrameNumOf", 1⟩, ⟨"FrameNumOfGap", 0⟩, ⟨"FrameNumOfReference", 0⟩, ⟨"FrameNumOffset", 0⟩, ⟨"FrameNumWrap", 0⟩, ⟨"FrameNumWrapOf", 1⟩, ⟨"Has8x8Of", 1⟩, ⟨"HasBottom", 1⟩, ⟨"HasGapBehind", 0⟩, ⟨"HasOperation5", 0⟩, ⟨"HasTop", 1⟩, ⟨"IdrFlagOfPicture", 0⟩, ⟨"IdrPicFlag", 0⟩, ⟨"IndicesOf", 3⟩, ⟨"Input_Size", 0⟩, ⟨"Intra16x16ACLevel_C", 3⟩, ⟨"Intra16x16DCLevel_C", 2⟩, ⟨"Intra16x16PredMode", 0⟩, ⟨"Intra4x4PredMode", 1⟩, ⟨"Intra8x8PredMode", 1⟩, ⟨"IsMissing", 1⟩, ⟨"IsNeeded", 1⟩, ⟨"IsSameParity", 0⟩, ⟨"IsUsed", 1⟩, ⟨"Level4x4_C", 3⟩, ⟨"Level8x8_C", 3⟩, ⟨"ListCount", 0⟩, ⟨"Listed_Count", 0⟩, ⟨"Listed_Least", 1⟩, ⟨"Listed_Most", 1⟩, ⟨"LongIndexOf", 1⟩, ⟨"LongMostOf", 1⟩, ⟨"LongNumberOf", 1⟩, ⟨"LongTermFrameIdx", 0⟩, ⟨"LongTermFrameIdxOf", 1⟩, ⟨"LongTermPicNum", 0⟩, ⟨"LumaPlane", 0⟩, ⟨"MapUnitsInSliceGroup0", 0⟩, ⟨"MarkOf", 2⟩, ⟨"MaxFrameNum", 0⟩, ⟨"MaxLongTermFrameIdx", 0⟩, ⟨"MaxPicNum", 0⟩, ⟨"MaxPicOrderCntLsb", 0⟩, ⟨"MbHeightC", 0⟩, ⟨"MbIsField", 1⟩, ⟨"MbWidthC", 0⟩, ⟨"MbaffFrameFlag", 0⟩, ⟨"ModesOf4x4", 2⟩, ⟨"ModesOf8x8", 2⟩, ⟨"MotionAt", 4⟩, ⟨"MotionOf", 5⟩, ⟨"MvCnt", 0⟩, ⟨"MvL", 4⟩, ⟨"N", 0⟩, ⟨"NextOf", 1⟩, ⟨"NoPicture", 0⟩, ⟨"NumBytesInRBSP", 0⟩, ⟨"NumC8x8", 0⟩, ⟨"NumberOf", 1⟩, ⟨"OffsetAOf", 1⟩, ⟨"OffsetBOf", 1⟩, ⟨"OperationCount", 0⟩, ⟨"OperationOf", 1⟩, ⟨"PairOf", 0⟩, ⟨"PicHeightInMapUnits", 0⟩, ⟨"PicHeightInMbs", 0⟩, ⟨"PicHeightInSamples_C", 0⟩, ⟨"PicHeightInSamples_L", 0⟩, ⟨"PicNum", 0⟩, ⟨"PicNumOf", 2⟩, ⟨"PicOrderCntMsb", 0⟩, ⟨"PicSizeInMapUnits", 0⟩, ⟨"PicSizeInMbs", 0⟩, ⟨"PicWidthInMbs", 0⟩, ⟨"PicWidthInSamples_C", 0⟩, ⟨"PicWidthInSamples_L", 0⟩, ⟨"PictureAt", 3⟩, ⟨"PictureCount", 0⟩, ⟨"PlaceCount", 1⟩, ⟨"PlaceOf", 2⟩, ⟨"PlanesOf", 4⟩, ⟨"PredFlagL", 2⟩, ⟨"PrevFrameNum", 0⟩, ⟨"PrevFrameNumOffset", 0⟩, ⟨"PrevHasOperation5", 0⟩, ⟨"PrevRefFrameNum", 0⟩, ⟨"PrevRefHasOperation5", 0⟩, ⟨"PrevRefIsBottom", 0⟩, ⟨"PrevRefPicOrderCntLsb", 0⟩, ⟨"PrevRefPicOrderCntMsb", 0⟩, ⟨"PrevRefTopFieldOrderCnt", 0⟩, ⟨"QP_C", 0⟩, ⟨"QP_Y", 0⟩, ⟨"QP_Y_PREV", 0⟩, ⟨"QPprime_C", 0⟩, ⟨"QPprime_Y", 0⟩, ⟨"QS_C", 0⟩, ⟨"QS_Y", 0⟩, ⟨"QpBdOffset_C", 0⟩, ⟨"QpBdOffset_Y", 0⟩, ⟨"QpOf", 1⟩, ⟨"RawMbBits", 0⟩, ⟨"RefIdxL", 2⟩, ⟨"RefPicList", 2⟩, ⟨"ReferenceOfPicture", 0⟩, ⟨"S", 3⟩, ⟨"ScalingList4x4", 2⟩, ⟨"ScalingList8x8", 2⟩, ⟨"SchedSelIdx", 0⟩, ⟨"SliceGroupChangeRate", 0⟩, ⟨"SliceNumber", 0⟩, ⟨"SliceOf", 1⟩, ⟨"SliceQP_Y", 0⟩, ⟨"SliceTypeOf", 1⟩, ⟨"Sprime", 3⟩, ⟨"SubHeightC", 0⟩, ⟨"SubTypesOf", 2⟩, ⟨"SubWidthC", 0⟩, ⟨"TopFieldOrderCnt", 0⟩, ⟨"TopOf", 1⟩, ⟨"TransformBypassModeFlag", 0⟩, ⟨"TypeOf", 1⟩, ⟨"UnusedShortTermFrameNum", 0⟩, ⟨"UseDefaultScalingMatrix4x4Flag", 1⟩, ⟨"UseDefaultScalingMatrix8x8Flag", 1⟩, ⟨"WeightScale4x4", 2⟩, ⟨"WeightScale8x8", 2⟩, ⟨"X", 0⟩, ⟨"a_p", 0⟩, ⟨"a_q", 0⟩, ⟨"abs_diff_pic_num_minus1", 0⟩, ⟨"accurate_statistics_flag", 0⟩, ⟨"adaptive_ref_pic_marking_mode_flag", 0⟩, ⟨"additional_extension2_data_flag", 0⟩, ⟨"additional_extension2_flag", 0⟩, ⟨"additional_extension_flag", 0⟩, ⟨"alpha_incr_flag", 0⟩, ⟨"alpha_opaque_value", 0⟩, ⟨"alpha_transparent_value", 0⟩, ⟨"ambient_illuminance", 0⟩, ⟨"ambient_light_x", 0⟩, ⟨"ambient_light_y", 0⟩, ⟨"anticlockwise_rotation", 0⟩, ⟨"aspect_ratio_idc", 0⟩, ⟨"aspect_ratio_info_present_flag", 0⟩, ⟨"aux_format_idc", 0⟩, ⟨"avc_3d_extension_flag", 0⟩, ⟨"average_bit_rate", 0⟩, ⟨"average_frame_rate", 0⟩, ⟨"average_rate_flag", 0⟩, ⟨"bit_depth_aux_minus8", 0⟩, ⟨"bit_depth_chroma_minus8", 0⟩, ⟨"bit_depth_luma_minus8", 0⟩, ⟨"bit_equal_to_one", 0⟩, ⟨"bit_equal_to_zero", 0⟩, ⟨"bit_rate_scale", 0⟩, ⟨"bit_rate_value_minus1", 1⟩, ⟨"bitstream_restriction_flag", 0⟩, ⟨"blending_mode_id", 0⟩, ⟨"bottom_field_flag", 0⟩, ⟨"bottom_field_pic_order_in_frame_present_flag", 0⟩, ⟨"bottom_gb_height", 0⟩, ⟨"bottom_right", 1⟩, ⟨"broken_link_flag", 0⟩, ⟨"byte_alignment_bit_equal_to_one", 0⟩, ⟨"cabac_alignment_one_bit", 0⟩, ⟨"cabac_init_idc", 0⟩, ⟨"cabac_zero_word", 0⟩, ⟨"camera_iso_speed_idc", 0⟩, ⟨"camera_iso_speed_value", 0⟩, ⟨"cbr_flag", 1⟩, ⟨"ccv_avg_luminance_value", 0⟩, ⟨"ccv_avg_luminance_value_present_flag", 0⟩, ⟨"ccv_cancel_flag", 0⟩, ⟨"ccv_max_luminance_value", 0⟩, ⟨"ccv_max_luminance_value_present_flag", 0⟩, ⟨"ccv_min_luminance_value", 0⟩, ⟨"ccv_min_luminance_value_present_flag", 0⟩, ⟨"ccv_persistence_flag", 0⟩, ⟨"ccv_primaries_present_flag", 0⟩, ⟨"ccv_primaries_x", 0⟩, ⟨"ccv_primaries_y", 0⟩, ⟨"ccv_reserved_zero_2bits", 0⟩, ⟨"changing_slice_group_idc", 0⟩, ⟨"chroma_format_idc", 0⟩, ⟨"chroma_loc_info_present_flag", 0⟩, ⟨"chroma_log2_weight_denom", 0⟩, ⟨"chroma_offset_l", 3⟩, ⟨"chroma_qp_index_offset", 0⟩, ⟨"chroma_sample_loc_type_bottom_field", 0⟩, ⟨"chroma_sample_loc_type_top_field", 0⟩, ⟨"chroma_weight_l", 3⟩, ⟨"chroma_weight_l_flag", 1⟩, ⟨"clock_timestamp_flag", 0⟩, ⟨"cmp_cancel_flag", 0⟩, ⟨"cmp_persistence_flag", 0⟩, ⟨"cnt_dropped_flag", 0⟩, ⟨"coded_block_flag", 0⟩, ⟨"coded_block_pattern", 0⟩, ⟨"coded_data_bit_depth", 0⟩, ⟨"coded_pivot_value", 0⟩, ⟨"coeff_abs_level_minus1", 1⟩, ⟨"coeff_sign_flag", 1⟩, ⟨"coeff_token", 0⟩, ⟨"colour_description_present_flag", 0⟩, ⟨"colour_plane_id", 0⟩, ⟨"colour_primaries", 0⟩, ⟨"colour_remap_cancel_flag", 0⟩, ⟨"colour_remap_coeffs", 0⟩, ⟨"colour_remap_full_range_flag", 0⟩, ⟨"colour_remap_id", 0⟩, ⟨"colour_remap_input_bit_depth", 0⟩, ⟨"colour_remap_matrix_coefficients", 0⟩, ⟨"colour_remap_matrix_present_flag", 0⟩, ⟨"colour_remap_output_bit_depth", 0⟩, ⟨"colour_remap_primaries", 0⟩, ⟨"colour_remap_repetition_period", 0⟩, ⟨"colour_remap_transfer_function", 0⟩, ⟨"colour_remap_video_signal_info_present_flag", 0⟩, ⟨"comp_model_present_flag", 0⟩, ⟨"comp_model_value", 0⟩, ⟨"constituent_picture_matching_flag", 0⟩, ⟨"constrained_intra_pred_flag", 0⟩, ⟨"constraint_set0_flag", 0⟩, ⟨"constraint_set1_flag", 0⟩, ⟨"constraint_set2_flag", 0⟩, ⟨"constraint_set3_flag", 0⟩, ⟨"constraint_set4_flag", 0⟩, ⟨"constraint_set5_flag", 0⟩, ⟨"content_interpretation_type", 0⟩, ⟨"counting_type", 0⟩, ⟨"cpb_cnt_minus1", 0⟩, ⟨"cpb_removal_delay", 0⟩, ⟨"cpb_removal_delay_length_minus1", 0⟩, ⟨"cpb_size_scale", 0⟩, ⟨"cpb_size_value_minus1", 1⟩, ⟨"ct_type", 0⟩, ⟨"current_frame_is_frame0_flag", 0⟩, ⟨"current_frame_is_left_view_flag", 0⟩, ⟨"deblocking_display_preference_cancel_flag", 0⟩, ⟨"deblocking_display_preference_repetition_period", 0⟩, ⟨"deblocking_filter_control_present_flag", 0⟩, ⟨"dec_frame_buffering_constraint_flag", 0⟩, ⟨"delta_pic_order_always_zero_flag", 0⟩, ⟨"delta_pic_order_cnt", 1⟩, ⟨"delta_pic_order_cnt_bottom", 0⟩, ⟨"delta_scale", 0⟩, ⟨"delta_spare_frame_num", 0⟩, ⟨"depth_flag", 0⟩, ⟨"difference_of_pic_nums_minus1", 0⟩, ⟨"direct_8x8_inference_flag", 0⟩, ⟨"direct_spatial_mv_pred_flag", 0⟩, ⟨"disable_deblocking_filter_idc", 0⟩, ⟨"discontinuity_flag", 0⟩, ⟨"display_orientation_cancel_flag", 0⟩, ⟨"display_orientation_extension_flag", 0⟩, ⟨"display_orientation_repetition_period", 0⟩, ⟨"display_primaries_x", 0⟩, ⟨"display_primaries_y", 0⟩, ⟨"display_prior_to_deblocking_preferred_flag", 0⟩, ⟨"dpb_output_delay", 0⟩, ⟨"dpb_output_delay_length_minus1", 0⟩, ⟨"duration_flag", 0⟩, ⟨"emulation_prevention_three_byte", 0⟩, ⟨"end_of_slice_flag", 0⟩, ⟨"entropy_coding_mode_flag", 0⟩, ⟨"exact_match_flag", 0⟩, ⟨"exact_sample_value_match_flag", 0⟩, ⟨"exposure_compensation_value_denom_idc", 0⟩, ⟨"exposure_compensation_value_numerator", 0⟩, ⟨"exposure_compensation_value_sign_flag", 0⟩, ⟨"exposure_index_idc", 0⟩, ⟨"exposure_index_value", 0⟩, ⟨"extended_range_white_level", 0⟩, ⟨"extended_white_level_luma_code_value", 0⟩, ⟨"ff_byte", 0⟩, ⟨"field_pic_flag", 0⟩, ⟨"field_views_flag", 0⟩, ⟨"film_grain_bit_depth_chroma_minus8", 0⟩, ⟨"film_grain_bit_depth_luma_minus8", 0⟩, ⟨"film_grain_characteristics_cancel_flag", 0⟩, ⟨"film_grain_characteristics_repetition_period", 0⟩, ⟨"film_grain_colour_primaries", 0⟩, ⟨"film_grain_full_range_flag", 0⟩, ⟨"film_grain_matrix_coefficients", 0⟩, ⟨"film_grain_model_id", 0⟩, ⟨"film_grain_transfer_characteristics", 0⟩, ⟨"filter_hint_size_x", 0⟩, ⟨"filter_hint_size_y", 0⟩, ⟨"filter_hint_type", 0⟩, ⟨"filter_hint_value", 0⟩, ⟨"first_mb_in_slice", 0⟩, ⟨"first_ref_pic_flag", 0⟩, ⟨"fixed_frame_rate_flag", 0⟩, ⟨"fixed_shutter_interval_within_cvs_flag", 0⟩, ⟨"forbidden_zero_bit", 0⟩, ⟨"frame0_flipped_flag", 0⟩, ⟨"frame0_grid_position_x", 0⟩, ⟨"frame0_grid_position_y", 0⟩, ⟨"frame0_self_contained_flag", 0⟩, ⟨"frame1_grid_position_x", 0⟩, ⟨"frame1_grid_position_y", 0⟩, ⟨"frame1_self_contained_flag", 0⟩, ⟨"frame_crop_bottom_offset", 0⟩, ⟨"frame_crop_left_offset", 0⟩, ⟨"frame_crop_right_offset", 0⟩, ⟨"frame_crop_top_offset", 0⟩, ⟨"frame_cropping_flag", 0⟩, ⟨"frame_mbs_only_flag", 0⟩, ⟨"frame_num", 0⟩, ⟨"frame_packing_arrangement_cancel_flag", 0⟩, ⟨"frame_packing_arrangement_extension_flag", 0⟩, ⟨"frame_packing_arrangement_id", 0⟩, ⟨"frame_packing_arrangement_repetition_period", 0⟩, ⟨"frame_packing_arrangement_reserved_byte", 0⟩, ⟨"frame_packing_arrangement_type", 0⟩, ⟨"full_frame_freeze_repetition_period", 0⟩, ⟨"full_timestamp_flag", 0⟩, ⟨"gaps_in_frame_num_value_allowed_flag", 0⟩, ⟨"gb_not_used_for_pred_flag", 0⟩, ⟨"gb_type", 0⟩, ⟨"guard_band_flag", 0⟩, ⟨"hor_flip", 0⟩, ⟨"hours_flag", 0⟩, ⟨"hours_value", 0⟩, ⟨"idr_pic_id", 0⟩, ⟨"initial_cpb_removal_delay", 0⟩, ⟨"initial_cpb_removal_delay_length_minus1", 0⟩, ⟨"initial_cpb_removal_delay_offset", 0⟩, ⟨"intensity_interval_lower_bound", 0⟩, ⟨"intensity_interval_upper_bound", 0⟩, ⟨"intra_chroma_pred_mode", 0⟩, ⟨"itu_t_t35_country_code", 0⟩, ⟨"itu_t_t35_country_code_extension_byte", 0⟩, ⟨"itu_t_t35_payload_byte", 0⟩, ⟨"last_payload_size_byte", 0⟩, ⟨"last_payload_type_byte", 0⟩, ⟨"last_pic_flag", 0⟩, ⟨"last_significant_coeff_flag", 1⟩, ⟨"leading_non_ref_pic_flag", 0⟩, ⟨"leading_zero_8bits", 0⟩, ⟨"left_gb_width", 0⟩, ⟨"left_view_self_contained_flag", 0⟩, ⟨"level_idc", 0⟩, ⟨"level_prefix", 0⟩, ⟨"level_suffix", 0⟩, ⟨"log2_matrix_denom", 0⟩, ⟨"log2_max_frame_num_minus4", 0⟩, ⟨"log2_max_mv_length_horizontal", 0⟩, ⟨"log2_max_mv_length_vertical", 0⟩, ⟨"log2_max_pic_order_cnt_lsb_minus4", 0⟩, ⟨"log2_scale_factor", 0⟩, ⟨"logWD", 1⟩, ⟨"long_term_frame_idx", 0⟩, ⟨"long_term_pic_num", 0⟩, ⟨"long_term_reference_flag", 0⟩, ⟨"low_delay_hrd_flag", 0⟩, ⟨"luma_log2_weight_denom", 0⟩, ⟨"luma_offset_l", 2⟩, ⟨"luma_weight_l", 2⟩, ⟨"luma_weight_l_flag", 1⟩, ⟨"manifest_num_sei_msg_types", 0⟩, ⟨"manifest_sei_description", 0⟩, ⟨"manifest_sei_payload_type", 0⟩, ⟨"matrix_coefficients", 0⟩, ⟨"max_bits_per_mb_denom", 0⟩, ⟨"max_bytes_per_pic_denom", 0⟩, ⟨"max_content_light_level", 0⟩, ⟨"max_dec_frame_buffering", 0⟩, ⟨"max_display_mastering_luminance", 0⟩, ⟨"max_long_term_frame_idx_plus1", 0⟩, ⟨"max_num_ref_frames", 0⟩, ⟨"max_num_reorder_frames", 0⟩, ⟨"max_pic_average_light_level", 0⟩, ⟨"max_value", 0⟩, ⟨"mb_adaptive_frame_field_flag", 0⟩, ⟨"mb_field_decoding_flag", 0⟩, ⟨"mb_qp_delta", 0⟩, ⟨"mb_skip_flag", 0⟩, ⟨"mb_skip_run", 0⟩, ⟨"mb_type", 0⟩, ⟨"memory_management_control_operation", 0⟩, ⟨"min_display_mastering_luminance", 0⟩, ⟨"min_value", 0⟩, ⟨"minutes_flag", 0⟩, ⟨"minutes_value", 0⟩, ⟨"modification_of_pic_nums_idc", 0⟩, ⟨"motion_vectors_over_pic_boundaries_flag", 0⟩, ⟨"mvCL", 2⟩, ⟨"mvL", 2⟩, ⟨"mvLN", 3⟩, ⟨"mvc_vui_parameters_present_flag", 0⟩, ⟨"mvd_l", 4⟩, ⟨"mvpL", 2⟩, ⟨"nC", 0⟩, ⟨"n_N", 1⟩, ⟨"n_frames", 0⟩, ⟨"nal_hrd_parameters_present_flag", 0⟩, ⟨"nal_ref_idc", 0⟩, ⟨"nal_unit_type", 0⟩, ⟨"next_frame_is_second_view_flag", 0⟩, ⟨"no_output_of_prior_pics_flag", 0⟩, ⟨"nominal_black_level_luma_code_value", 0⟩, ⟨"nominal_white_level_luma_code_value", 0⟩, ⟨"nuit_field_based_flag", 0⟩, ⟨"num_bits_in_prefix_indication_minus1", 0⟩, ⟨"num_intensity_intervals_minus1", 0⟩, ⟨"num_model_values_minus1", 0⟩, ⟨"num_packed_regions", 0⟩, ⟨"num_pivots", 0⟩, ⟨"num_ref_frames_in_pic_order_cnt_cycle", 0⟩, ⟨"num_ref_idx_active_override_flag", 0⟩, ⟨"num_ref_idx_l0_default_active_minus1", 0⟩, ⟨"num_ref_idx_l1_default_active_minus1", 0⟩, ⟨"num_ref_idx_l_active_minus1", 1⟩, ⟨"num_referenced_subseqs", 0⟩, ⟨"num_refinement_steps_minus1", 0⟩, ⟨"num_sei_prefix_indications_minus1", 0⟩, ⟨"num_slice_groups_in_set_minus1", 0⟩, ⟨"num_slice_groups_minus1", 0⟩, ⟨"num_spare_pics_minus1", 0⟩, ⟨"num_sub_seq_layers_minus1", 0⟩, ⟨"num_units_in_tick", 0⟩, ⟨"o_C", 2⟩, ⟨"offset_for_non_ref_pic", 0⟩, ⟨"offset_for_ref_frame", 1⟩, ⟨"offset_for_top_to_bottom_field", 0⟩, ⟨"omni_viewport_azimuth_centre", 0⟩, ⟨"omni_viewport_cancel_flag", 0⟩, ⟨"omni_viewport_cnt_minus1", 0⟩, ⟨"omni_viewport_elevation_centre", 0⟩, ⟨"omni_viewport_hor_range", 0⟩, ⟨"omni_viewport_id", 0⟩, ⟨"omni_viewport_persistence_flag", 0⟩, ⟨"omni_viewport_tilt_centre", 0⟩, ⟨"omni_viewport_ver_range", 0⟩, ⟨"original_bottom_field_flag", 0⟩, ⟨"original_field_pic_flag", 0⟩, ⟨"original_frame_num", 0⟩, ⟨"original_idr_flag", 0⟩, ⟨"overscan_appropriate_flag", 0⟩, ⟨"overscan_info_present_flag", 0⟩, ⟨"packed_picture_height", 0⟩, ⟨"packed_picture_width", 0⟩, ⟨"packed_region_height", 0⟩, ⟨"packed_region_left", 0⟩, ⟨"packed_region_top", 0⟩, ⟨"packed_region_width", 0⟩, ⟨"pan_scan_cnt_minus1", 0⟩, ⟨"pan_scan_rect_bottom_offset", 0⟩, ⟨"pan_scan_rect_cancel_flag", 0⟩, ⟨"pan_scan_rect_flag", 0⟩, ⟨"pan_scan_rect_id", 0⟩, ⟨"pan_scan_rect_left_offset", 0⟩, ⟨"pan_scan_rect_repetition_period", 0⟩, ⟨"pan_scan_rect_right_offset", 0⟩, ⟨"pan_scan_rect_top_offset", 0⟩, ⟨"partHeight", 0⟩, ⟨"partHeightC", 0⟩, ⟨"partWidth", 0⟩, ⟨"partWidthC", 0⟩, ⟨"pcm_alignment_zero_bit", 0⟩, ⟨"pcm_sample_chroma", 1⟩, ⟨"pcm_sample_luma", 1⟩, ⟨"picNumLPred", 1⟩, ⟨"pic_height_in_map_units_minus1", 0⟩, ⟨"pic_init_qp_minus26", 0⟩, ⟨"pic_init_qs_minus26", 0⟩, ⟨"pic_order_cnt_lsb", 0⟩, ⟨"pic_order_cnt_type", 0⟩, ⟨"pic_parameter_set_id", 0⟩, ⟨"pic_scaling_list_present_flag", 1⟩, ⟨"pic_scaling_matrix_present_flag", 0⟩, ⟨"pic_size_in_map_units_minus1", 0⟩, ⟨"pic_struct", 0⟩, ⟨"pic_struct_present_flag", 0⟩, ⟨"pic_width_in_mbs_minus1", 0⟩, ⟨"pitch_rotation", 0⟩, ⟨"post_lut_coded_value", 0⟩, ⟨"post_lut_num_val_minus1", 0⟩, ⟨"post_lut_target_value", 0⟩, ⟨"pre_lut_coded_value", 0⟩, ⟨"pre_lut_num_val_minus1", 0⟩, ⟨"pre_lut_target_value", 0⟩, ⟨"pred4x4_L", 2⟩, ⟨"pred8x8_L", 2⟩, ⟨"predFlagL", 1⟩, ⟨"predPart", 3⟩, ⟨"predPartL", 4⟩, ⟨"pred_C", 3⟩, ⟨"preferred_transfer_characteristics", 0⟩, ⟨"prefix_sei_payload_type", 0⟩, ⟨"prev_intra4x4_pred_mode_flag", 1⟩, ⟨"prev_intra8x8_pred_mode_flag", 1⟩, ⟨"primary_pic_type", 0⟩, ⟨"profile_idc", 0⟩, ⟨"progressive_refinement_id", 0⟩, ⟨"proj_picture_height", 0⟩, ⟨"proj_picture_width", 0⟩, ⟨"proj_region_height", 0⟩, ⟨"proj_region_left", 0⟩, ⟨"proj_region_top", 0⟩, ⟨"proj_region_width", 0⟩, ⟨"qP_DC", 0⟩, ⟨"qP_I", 0⟩, ⟨"qP_Offset", 0⟩, ⟨"qP_av", 0⟩, ⟨"qP_z", 1⟩, ⟨"qpprime_y_zero_transform_bypass_flag", 0⟩, ⟨"quincunx_sampling_flag", 0⟩, ⟨"rbsp_alignment_zero_bit", 0⟩, ⟨"rbsp_byte", 1⟩, ⟨"rbsp_stop_one_bit", 0⟩, ⟨"recovery_frame_cnt", 0⟩, ⟨"redundant_pic_cnt", 0⟩, ⟨"redundant_pic_cnt_present_flag", 0⟩, ⟨"refIdxL", 1⟩, ⟨"refIdxLN", 2⟩, ⟨"refPicHeightEffective_C", 0⟩, ⟨"refPicHeightEffective_L", 0⟩, ⟨"refPicL", 4⟩, ⟨"ref_idx_l", 2⟩, ⟨"ref_pic_list_modification_flag_l", 1⟩, ⟨"ref_screen_luminance_white", 0⟩, ⟨"ref_sub_seq_direction", 0⟩, ⟨"ref_sub_seq_id", 0⟩, ⟨"ref_sub_seq_layer_num", 0⟩, ⟨"rem_intra4x4_pred_mode", 1⟩, ⟨"rem_intra8x8_pred_mode", 1⟩, ⟨"reserved_zero_2bits", 0⟩, ⟨"residual_block", 0⟩, ⟨"right_gb_width", 0⟩, ⟨"right_view_self_contained_flag", 0⟩, ⟨"roll_rotation", 0⟩, ⟨"run_before", 0⟩, ⟨"run_length_minus1", 1⟩, ⟨"rwp_cancel_flag", 0⟩, ⟨"rwp_gb_reserved_zero_3bits", 0⟩, ⟨"rwp_persistence_flag", 0⟩, ⟨"rwp_reserved_zero_4bits", 0⟩, ⟨"rwp_reserved_zero_5bits", 0⟩, ⟨"sar_height", 0⟩, ⟨"sar_width", 0⟩, ⟨"scene_id", 0⟩, ⟨"scene_info_present_flag", 0⟩, ⟨"scene_transition_type", 0⟩, ⟨"second_chroma_qp_index_offset", 0⟩, ⟨"second_scene_id", 0⟩, ⟨"seconds_flag", 0⟩, ⟨"seconds_value", 0⟩, ⟨"sei_prefix_data_bit", 0⟩, ⟨"sei_reserved_payload_extension_data", 0⟩, ⟨"separate_colour_description_present_flag", 0⟩, ⟨"separate_colour_plane_flag", 0⟩, ⟨"seq_parameter_set_id", 0⟩, ⟨"seq_scaling_list_present_flag", 1⟩, ⟨"seq_scaling_matrix_present_flag", 0⟩, ⟨"shutter_interval_info_present_flag", 0⟩, ⟨"sigmoid_midpoint", 0⟩, ⟨"sigmoid_width", 0⟩, ⟨"significant_coeff_flag", 1⟩, ⟨"sii_max_sub_layers_minus1", 0⟩, ⟨"sii_num_units_in_shutter_interval", 0⟩, ⟨"sii_sub_layer_idx", 0⟩, ⟨"sii_time_scale", 0⟩, ⟨"slice_alpha_c0_offset_div2", 0⟩, ⟨"slice_beta_offset_div2", 0⟩, ⟨"slice_group_change_cycle", 0⟩, ⟨"slice_group_change_direction_flag", 0⟩, ⟨"slice_group_change_rate_minus1", 0⟩, ⟨"slice_group_id", 1⟩, ⟨"slice_group_map_type", 0⟩, ⟨"slice_id", 0⟩, ⟨"slice_qp_delta", 0⟩, ⟨"slice_qs_delta", 0⟩, ⟨"slice_skip_flag", 0⟩, ⟨"slice_type", 0⟩, ⟨"snapshot_id", 0⟩, ⟨"sp_for_switch_flag", 0⟩, ⟨"spare_area_idc", 0⟩, ⟨"spare_bottom_field_flag", 0⟩, ⟨"spare_field_flag", 0⟩, ⟨"spare_unit_flag", 0⟩, ⟨"spatial_flipping_flag", 0⟩, ⟨"sphere_rotation_cancel_flag", 0⟩, ⟨"sphere_rotation_persistence_flag", 0⟩, ⟨"sphere_rotation_reserved_zero_6bits", 0⟩, ⟨"start_code_prefix_one_3bytes", 0⟩, ⟨"start_of_coded_interval", 0⟩, ⟨"subMvCnt", 0⟩, ⟨"sub_layer_num_units_in_shutter_interval", 0⟩, ⟨"sub_mb_type", 1⟩, ⟨"sub_seq_duration", 0⟩, ⟨"sub_seq_frame_num", 0⟩, ⟨"sub_seq_frame_num_flag", 0⟩, ⟨"sub_seq_id", 0⟩, ⟨"sub_seq_layer_num", 0⟩, ⟨"suffixLength", 0⟩, ⟨"svc_extension_flag", 0⟩, ⟨"svc_vui_parameters_present_flag", 0⟩, ⟨"t_C", 0⟩, ⟨"t_C0", 0⟩, ⟨"target_bit_depth", 0⟩, ⟨"target_bottom_field_flag", 0⟩, ⟨"target_frame_num", 0⟩, ⟨"target_pivot_value", 0⟩, ⟨"time_offset", 0⟩, ⟨"time_offset_length", 0⟩, ⟨"time_scale", 0⟩, ⟨"timing_info_present_flag", 0⟩, ⟨"tone_map_cancel_flag", 0⟩, ⟨"tone_map_id", 0⟩, ⟨"tone_map_model_id", 0⟩, ⟨"tone_map_repetition_period", 0⟩, ⟨"top_field_is_left_view_flag", 0⟩, ⟨"top_gb_height", 0⟩, ⟨"top_left", 1⟩, ⟨"total_zeros", 0⟩, ⟨"tprime_C0", 0⟩, ⟨"trailing_ones_sign_flag", 0⟩, ⟨"trailing_zero_8bits", 0⟩, ⟨"transfer_characteristics", 0⟩, ⟨"transform_8x8_mode_flag", 0⟩, ⟨"transform_size_8x8_flag", 0⟩, ⟨"transform_type", 0⟩, ⟨"user_data_payload_byte", 0⟩, ⟨"uuid_iso_iec_11578", 0⟩, ⟨"vcl_hrd_parameters_present_flag", 0⟩, ⟨"ver_flip", 0⟩, ⟨"video_format", 0⟩, ⟨"video_full_range_flag", 0⟩, ⟨"video_signal_type_present_flag", 0⟩, ⟨"vui_parameters_present_flag", 0⟩, ⟨"w_C", 2⟩, ⟨"weighted_bipred_idc", 0⟩, ⟨"weighted_pred_flag", 0⟩, ⟨"white_point_x", 0⟩, ⟨"white_point_y", 0⟩, ⟨"xA_C", 0⟩, ⟨"xA_L", 0⟩, ⟨"xB_C", 0⟩, ⟨"xC_C", 0⟩, ⟨"xD_C", 0⟩, ⟨"xFrac_C", 0⟩, ⟨"xFrac_L", 0⟩, ⟨"xInt_C", 0⟩, ⟨"xInt_L", 0⟩, ⟨"x_C", 0⟩, ⟨"x_L", 0⟩, ⟨"yA_C", 0⟩, ⟨"yA_L", 0⟩, ⟨"yB_C", 0⟩, ⟨"yC_C", 0⟩, ⟨"yD_C", 0⟩, ⟨"yFrac_C", 0⟩, ⟨"yFrac_L", 0⟩, ⟨"yInt_C", 0⟩, ⟨"yInt_L", 0⟩, ⟨"y_C", 0⟩, ⟨"y_L", 0⟩, ⟨"yaw_rotation", 0⟩, ⟨"zero_byte", 0⟩, ⟨"zero_run_length", 0⟩, ⟨"zerosLeft", 0⟩]
+  given := [("Input_Size", 0), ("SliceNumber", 0), ("QS_C", 0), ("CurrPic", 16), ("PictureCount", 0), ("HasOperation5", 0), ("FrameNumOfReference", 0), ("FrameNumOfGap", 0), ("HasGapBehind", 0), ("PrevRefHasOperation5", 0), ("PrevRefIsBottom", 0), ("PrevRefPicOrderCntMsb", 0), ("PrevRefPicOrderCntLsb", 0), ("PrevRefTopFieldOrderCnt", 0), ("PrevHasOperation5", 0), ("PrevFrameNumOffset", 0), ("PrevFrameNum", 0), ("MaxLongTermFrameIdx", -1), ("FrameNumOffset", 0), ("PicOrderCntMsb", 0), ("NoPicture", -1), ("ListCount", 0), ("ChangedList", 0), ("Cpb_Counts", 0), ("Between_Count", 0), ("Count_Of_4", 0), ("Count_Of_5", 0), ("Count_Of_6", 0), ("Count_To_3", 0), ("Listed_Count", 0), ("First_Address", 0), ("First_Count", 0), ("First_Drops", 0), ("First_Is_Long", 0), ("First_Has_Pair", 0), ("First_Is_Field", 0), ("First_Is_Bottom", 0), ("First_Is_Idr", 0), ("First_Id", 0), ("First_Reference", 0)] }
 
 end Codecs.H264

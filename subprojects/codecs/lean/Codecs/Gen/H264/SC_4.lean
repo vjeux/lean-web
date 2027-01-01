@@ -21,6 +21,7 @@ def begin_place : Function where
     .assign (.at (.name "FrameNumOf") (.name "s")) .is (.num 0),
     .assign (.at (.name "FrameNumWrapOf") (.name "s")) .is (.num 0),
     .assign (.at (.name "LongTermFrameIdxOf") (.name "s")) .is (.num 0),
+    .forget (.at (.name "PlanesOf") (.name "s")),
     .step (.call "mark_frame" [.name "s", .num 0])]
 
 /-- H264 C.4.1, from its words. -/
@@ -127,7 +128,8 @@ def store_current : Function where
     .assign (.at (.name "FrameNumOf") (.name "at")) .is (.choice (.name "HasOperation5") (.num 0) (.name "frame_num")),
     .assign (.at (.name "LongTermFrameIdxOf") (.name "at")) .is (.at (.name "LongTermFrameIdxOf") (.name "CurrPic")),
     .assign (.at (.at (.name "MarkOf") (.name "at")) (.num 0)) .is (.at (.at (.name "MarkOf") (.name "CurrPic")) (.num 0)),
-    .assign (.at (.at (.name "MarkOf") (.name "at")) (.num 1)) .is (.at (.at (.name "MarkOf") (.name "CurrPic")) (.num 1))]
+    .assign (.at (.at (.name "MarkOf") (.name "at")) (.num 1)) .is (.at (.at (.name "MarkOf") (.name "CurrPic")) (.num 1)),
+    .assign (.at (.name "PlanesOf") (.name "at")) .is (.name "S")]
 
 /-- H264 C.4.5.2, from its words. -/
 def store_unreferenced : Function where

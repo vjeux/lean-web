@@ -95,7 +95,9 @@ check 7.4.3.3 36 process_8_2_5_4_4 first
   require( !IsReference( CurrPic ) || LongTermFrameIdxOf[ CurrPic ] < max_long_term_frame_idx_plus1 )
 
 # The order counts (8.2.1). Of each picture since the last one that began anew the lower and the higher count are kept: that no two fields have one count, and that nothing stands between the two
-# of a frame, is that these pairs don't touch each other. Frames that stand in for others are among them, but for counts of type 0.
+# of a frame, is that these pairs don't touch each other. Frames that stand in for
+# others are not among them, though unit 22 has them there for the types 1 and 2: a stream of the conformance suite on ITU's server has such frames with the counts of others
+# (docs/spec-issues/h264-frames-that-stand-in.md).
 defines 8.2.1 29
   has_32_bits( v ) {
     return v >= -( 1 << 31 ) && v <= ( 1 << 31 ) - 1
@@ -122,11 +124,6 @@ check 8.2.1 14-28 begin_picture last
     Listed_Count = 0
   require( !touches_listed( TopOf[ CurrPic ], BottomOf[ CurrPic ] ) )
   list_counts( TopOf[ CurrPic ], BottomOf[ CurrPic ] )
-check 8.2.1 22 store_missing last
-  if ( pic_order_cnt_type != 0 ) {
-    require( !touches_listed( TopFieldOrderCnt, BottomFieldOrderCnt ) )
-    list_counts( TopFieldOrderCnt, BottomFieldOrderCnt )
-  }
 check 8.2.1 37 process_8_2_5_4_5 first
   for ( n = 0; n < Listed_Count - 1; n++ )
     require( PicOrderCnt( CurrPic ) > Listed_Least[ n ] )
@@ -240,3 +237,55 @@ check 7.4.3 106 slice_header last
 check 7.4.3 83 slice_header last
   require( pic_order_cnt_type != 0 || delta_pic_order_cnt_bottom > -( 1 << 31 ) && delta_pic_order_cnt_bottom < ( 1 << 31 ) )
 
+
+# How many pictures a slice chooses from (7.4.3). The list of a frame has at most 16, and that of a field 32.
+check 7.4.3 120 slice_header behind num_ref_idx_active_override_flag
+  require( slice_type % 5 == 2 || slice_type % 5 == 4 || field_pic_flag || num_ref_idx_l0_default_active_minus1 <= 15 || num_ref_idx_active_override_flag )
+check 7.4.3 121 slice_header behind num_ref_idx_active_override_flag
+  require( slice_type % 5 != 1 || field_pic_flag || num_ref_idx_l1_default_active_minus1 <= 15 || num_ref_idx_active_override_flag )
+check 7.4.3 124-127 process_8_2_4_2 first
+  require( num_ref_idx_l_active_minus1[ 0 ] <= ( field_pic_flag ? 31 : 15 ) )
+check 7.4.3 130 process_8_2_4_2 first
+  require( slice_type % 5 != 1 || num_ref_idx_l_active_minus1[ 1 ] <= ( field_pic_flag ? 31 : 15 ) )
+
+# The lists (8.2.4). A P slice needs a picture that is there. When the last place of a list has none, the list is changed until it has one, and each change names a picture that is there. So a
+# list that goes into the decoding has a picture in its last place, and one without is refused, whoever asks for it.
+check 8.2.4.2.1 2 process_8_2_4_2_1 first
+  require( HasReference( ) )
+check 7.4.3.1 3 process_8_2_4_2 first
+  require( !ref_pic_list_modification_flag_l[ 0 ] || ChangeCount[ 0 ] - 1 <= num_ref_idx_l_active_minus1[ 0 ] + 1 )
+check 7.4.3.1 4 process_8_2_4_3 last
+  require( RefPicList[ 0 ][ num_ref_idx_l_active_minus1[ 0 ] ] != NoPicture )
+check 7.4.3.1 6 process_8_2_4_2 first
+  require( slice_type % 5 != 1 || !ref_pic_list_modification_flag_l[ 1 ] || ChangeCount[ 1 ] - 1 <= num_ref_idx_l_active_minus1[ 1 ] + 1 )
+check 7.4.3.1 7 process_8_2_4_3 last
+  require( slice_type % 5 != 1 || RefPicList[ 1 ][ num_ref_idx_l_active_minus1[ 1 ] ] != NoPicture )
+check 7.4.3.1 10 process_8_2_4_2 first
+  require( ( !ref_pic_list_modification_flag_l[ 0 ] || ChangeCount[ 0 ] > 1 ) && ( slice_type % 5 != 1 || !ref_pic_list_modification_flag_l[ 1 ] || ChangeCount[ 1 ] > 1 ) )
+check 7.4.3.1 12 ref_pic_list_modification behind abs_diff_pic_num_minus1
+  require( abs_diff_pic_num_minus1 < MaxPicNum )
+check 7.4.3.1 15-16 process_8_2_4_3_2 first
+  require( has_place( 2, long_term_pic_num ) )
+check 8.2.4.3.1 13 process_8_2_4_3_1 behind picNumL
+  require( has_place( 1, picNumL[ X ] ) )
+check 8.2.5.2 18 process_8_2_4_3_1 behind picNumL
+  require( !IsMissing[ place_of( 1, picNumL[ X ] ) / 2 ] )
+check 8.2.5.2 17 take_picture behind entry
+  require( !IsMissing[ entry / 2 ] )
+
+# The elements of a P macroblock (7.4.5.1, 7.4.5.2): which picture, and how far off.
+check 7.4.5.1 12-13 mb_pred behind ref_idx_l
+  require( ref_idx_l[ 0 ][ mbPartIdx ] <= range_of_ref_idx_l( 0, mbPartIdx ) )
+# The types of sub-macroblocks (7.4.5.2): each kind of slice has its own table, and these are their numbers behind it.
+check 7.4.5.2 6 sub_mb_pred behind sub_mb_type
+  require( slice_type % 5 == 1 || sub_mb_type[ mbPartIdx ] < 504 )
+check 7.4.5.2 12 sub_mb_pred behind sub_mb_type
+  require( slice_type % 5 != 1 || sub_mb_type[ mbPartIdx ] < 413 )
+check 7.4.5.2 28 sub_mb_pred behind ref_idx_l
+  require( ref_idx_l[ 0 ][ mbPartIdx ] <= range_of_ref_idx_l( 0, mbPartIdx ) )
+
+# Weights (8.4.3): two that are used together do not come over what the sum can hold.
+check 8.4.3 59 process_8_4_3 last
+  if ( explicitModeFlag && predFlagL[ 0 ] && predFlagL[ 1 ] )
+    for ( C = 0; C <= 2 * ( ChromaArrayType != 0 ); C++ )
+      require( w_C[ 0 ][ C ] + w_C[ 1 ][ C ] >= -128 && w_C[ 0 ][ C ] + w_C[ 1 ][ C ] <= ( logWD[ C ] == 7 ? 127 : 128 ) )

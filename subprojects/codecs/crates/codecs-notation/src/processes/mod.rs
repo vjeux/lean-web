@@ -2,6 +2,7 @@
 //! sentence is a statement, a list under it is what it speaks of, and a piece of pseudo-code stands where its sentence says.
 
 pub mod functions;
+mod lazy;
 pub mod meaning;
 mod signatures;
 mod steps;
@@ -452,6 +453,9 @@ impl Reader<'_> {
         let mut steps = Steps::default();
         self.list(nodes, &mut steps)?;
         let mut body = steps.all;
+        if self.readings.is_lazy(&section.number) {
+            body = lazy::asked(body).with_context(|| section.number.clone())?;
+        }
         if self.readings.is_of_each_component(&section.number) {
             for step in &mut body {
                 step.change(&mut |own| own.each(&mut of_each_component));

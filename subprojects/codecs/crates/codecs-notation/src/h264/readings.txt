@@ -397,7 +397,7 @@ defines 7.4.5 21
   }
 defines 7.4.5 39
   NumMbPart( type ) {
-    return type < 200 ? PartsOfP[ type - 100 ] : PartsOfB[ type - 200 ]
+    return type < 100 || type == SiMacroblock ? 0 : type == P_Skip ? 1 : type < 200 ? PartsOfP[ type - 100 ] : PartsOfB[ type - 200 ]
   }
 reads-at 8.3.1.1 21 48 #26-27 $i #32-43 $a => ModesOf4x4[ $a ] [ $i ]
 reads-at 8.3.1.1 22 52 #28-29 $i #36-47 $a => ModesOf8x8[ $a ] [ $i ]
@@ -412,6 +412,18 @@ defines 7.4.5 28
   MbTypeOf( address ) {
     return TypeOf[ address ]
   }
+  begin_macroblock( ) {
+    begin_quantization( )
+    TypeOf[ CurrMbAddr ] = mb_type
+    SliceOf[ CurrMbAddr ] = SliceNumber
+    if ( !MbaffFrameFlag )
+      mb_field_decoding_flag = field_pic_flag
+    MbIsField[ CurrMbAddr ] = mb_field_decoding_flag
+    Has8x8Of[ CurrMbAddr ] = 0
+    for ( i = 0; i < 3; i++ )
+      for ( j = 0; j < 16; j++ )
+        CountOf[ i ][ CurrMbAddr ][ j ] = mb_type == I_PCM ? 16 : 0
+  }
   MbIsInter( address ) {
     return TypeOf[ address ] >= 100 && TypeOf[ address ] < 300
   }
@@ -425,14 +437,7 @@ defines 7.4.5 28
 after 7.4.5 19 macroblock_layer mb_type
   require( !is_written( SliceOf[ CurrMbAddr ] ) )
   mb_type = type_of_slice( mb_type )
-  begin_quantization( )
-  TypeOf[ CurrMbAddr ] = mb_type
-  SliceOf[ CurrMbAddr ] = SliceNumber
-  MbIsField[ CurrMbAddr ] = field_pic_flag
-  Has8x8Of[ CurrMbAddr ] = 0
-  for ( i = 0; i < 3; i++ )
-    for ( j = 0; j < 16; j++ )
-      CountOf[ i ][ CurrMbAddr ][ j ] = mb_type == I_PCM ? 16 : 0
+  begin_macroblock( )
   if ( mb_type > 0 && mb_type < 25 ) {
     Intra16x16PredMode = PredModeOfI[ mb_type ]
     CodedBlockPatternChroma = ChromaOfI[ mb_type ]
@@ -656,18 +661,26 @@ means 8.5 4
     process_8_5_3( blkIdx )
   else
     process_8_5_1( blkIdx )
-means 8.5 8
-  if ( mb_type == P_Skip || mb_type == B_Skip )
-    no_levels( )
+# A skipped macroblock has none before its first block (`decode_macroblock`).
+elsewhere 8.5 8
 defines 8 5
+  put_blocks( ) {
+    for ( i = 0; i < ( transform_size_8x8_flag ? 4 : 16 ); i++ )
+      process_8_5( i )
+  }
   decode_macroblock( ) {
     Component = 0
     if ( mb_type != I_PCM ) {
-      if ( CodedBlockPatternLuma == 0 && CodedBlockPatternChroma == 0 && MbModeOf( CurrMbAddr ) != Intra_16x16 )
+      if ( mb_type == P_Skip || mb_type == B_Skip || CodedBlockPatternLuma == 0 && CodedBlockPatternChroma == 0 && MbModeOf( CurrMbAddr ) != Intra_16x16 )
         no_levels( )
       process_8_5_9( )
     }
-    process_8_3( )
+    if ( MbIsInter( CurrMbAddr ) ) {
+      process_8_4( )
+      Component = 0
+      put_blocks( )
+    } else
+      process_8_3( )
     if ( mb_type != I_PCM ) {
       if ( ChromaArrayType == 3 ) {
         Component = 0
@@ -1038,11 +1051,14 @@ takes 8.5.5 ->
 each 8.5.5 1-6 iCbCr 0 1
 # The blocks of the other intra macroblocks were put together behind the prediction of each (8.3.1, 8.3.2).
 means 8.5.5 3
-  if ( MbModeOf( CurrMbAddr ) == Intra_16x16 ) {
+  if ( MbModeOf( CurrMbAddr ) == Intra_16x16 || MbIsInter( CurrMbAddr ) ) {
     Component = 1 + iCbCr
     process_8_5_8( )
     process_8_5_9( )
-    process_8_5_2( )
+    if ( MbIsInter( CurrMbAddr ) )
+      put_blocks( )
+    else
+      process_8_5_2( )
   }
 remarks 8.5.5 5-6
 
@@ -1120,7 +1136,7 @@ reads-at 8.7.2 13 38 #21-36 @s => QpOfChroma( 0 )
 reads-at 8.7.2 14 45 #24-43 @s => QpOfChroma( QpOf[ MbOfSide( z ) ] )
 
 
-# How strong an edge is filtered (8.7.2.1). What is said of motion vectors is not here yet: no intra macroblock comes to it.
+# How strong an edge is filtered (8.7.2.1). Of a block that is predicted from other pictures it is kept which ones these are and how far off (8.4, 65).
 reads-at 8.7.2.1 4 48 #8-40 => MbIsField[ MbOfSide( 0 ) ] is not equal to MbIsField[ MbOfSide( 1 ) ]
 reads-at 8.7.2.1 7 29 #2-9 => MbOfSide( 0 ) is not equal to MbOfSide( 1 )
 reads a value of bS equal to $n is the output => bS is set equal to $n
@@ -1155,9 +1171,42 @@ defines 8.7.2.1 18-21
     return 0
   }
 defines 8.7.2.1 26
+  BlockOfSide( side ) {
+    return YOfSide( side ) % 16 / 4 * 4 + XOfSide( side ) % 16 / 4
+  }
+  PictureOfSide( side, X ) {
+    return PictureAt[ MbOfSide( side ) ][ X ][ BlockOfSide( side ) ]
+  }
+  CountOfSide( side ) {
+    return ( PictureOfSide( side, 0 ) >= 0 ) + ( PictureOfSide( side, 1 ) >= 0 )
+  }
+  IsFar( a, b ) {
+    if ( Abs( MotionAt[ MbOfSide( 0 ) ][ a ][ BlockOfSide( 0 ) ][ 0 ] - MotionAt[ MbOfSide( 1 ) ][ b ][ BlockOfSide( 1 ) ][ 0 ] ) >= 4 )
+      return 1
+    return Abs( MotionAt[ MbOfSide( 0 ) ][ a ][ BlockOfSide( 0 ) ][ 1 ] - MotionAt[ MbOfSide( 1 ) ][ b ][ BlockOfSide( 1 ) ][ 1 ] ) >= ( MbIsField[ MbOfSide( 0 ) ] ? 2 : 4 )
+  }
+  HaveSamePictures( ) {
+    if ( PictureOfSide( 0, 0 ) == PictureOfSide( 1, 0 ) && PictureOfSide( 0, 1 ) == PictureOfSide( 1, 1 ) )
+      return 1
+    return PictureOfSide( 0, 0 ) == PictureOfSide( 1, 1 ) && PictureOfSide( 0, 1 ) == PictureOfSide( 1, 0 )
+  }
   MotionDiffers( how ) {
-    require( 0 )
-    return 0
+    if ( how == 0 )
+      return !HaveSamePictures( )
+    if ( how == 1 )
+      return CountOfSide( 0 ) == 1 && CountOfSide( 1 ) == 1 && IsFar( PictureOfSide( 0, 0 ) < 0, PictureOfSide( 1, 0 ) < 0 )
+    if ( how == 2 ) {
+      if ( CountOfSide( 0 ) != 2 || PictureOfSide( 0, 0 ) == PictureOfSide( 0, 1 ) )
+        return 0
+      if ( PictureOfSide( 0, 0 ) == PictureOfSide( 1, 0 ) )
+        return IsFar( 0, 0 ) || IsFar( 1, 1 )
+      return IsFar( 0, 1 ) || IsFar( 1, 0 )
+    }
+    if ( how == 3 )
+      return CountOfSide( 0 ) == 2 && PictureOfSide( 0, 0 ) == PictureOfSide( 0, 1 )
+    if ( how == 4 )
+      return IsFar( 0, 0 ) || IsFar( 1, 1 )
+    return IsFar( 0, 1 ) || IsFar( 1, 0 )
   }
 reads-at 8.7.2.1 24 56 #1-55 => MotionDiffers( 0 ) is equal to 1
 reads-at 8.7.2.1 27 79 #1-78 => MotionDiffers( 1 ) is equal to 1
@@ -1405,6 +1454,14 @@ means 8.2.5.4 2
 remarks 8.2.5.4 6-7
 # Where a picture with this number is; the run ends where the header names one that is not there.
 defines 7.4.3.3 27-29
+  has_place( mark, number ) {
+    for ( s = 0; s < 16; s++ )
+      if ( field_pic_flag ? MarkOf[ s ][ 0 ] == mark || MarkOf[ s ][ 1 ] == mark : IsFrameMarked( s, mark ) )
+        for ( f = 0; f < 2; f++ )
+          if ( MarkOf[ s ][ f ] == mark && PicNumOf[ s ][ f ] == number )
+            return 1
+    return 0
+  }
   place_of( mark, number ) {
     for ( s = 0; s < 16; s++ )
       if ( field_pic_flag ? MarkOf[ s ][ 0 ] == mark || MarkOf[ s ][ 1 ] == mark : IsFrameMarked( s, mark ) )
@@ -1518,6 +1575,7 @@ defines C.4.1 1-7
     FrameNumOf[ s ] = 0
     FrameNumWrapOf[ s ] = 0
     LongTermFrameIdxOf[ s ] = 0
+    forget( PlanesOf[ s ] )
     mark_frame( s, 0 )
   }
   fullness( ) {
@@ -1623,6 +1681,7 @@ defines C.4.5.1 1-11
     LongTermFrameIdxOf[ at ] = LongTermFrameIdxOf[ CurrPic ]
     MarkOf[ at ][ 0 ] = MarkOf[ CurrPic ][ 0 ]
     MarkOf[ at ][ 1 ] = MarkOf[ CurrPic ][ 1 ]
+    PlanesOf[ at ] = S
   }
 defines C.4.5.2 4-20
   store_unreferenced( ) {
@@ -1694,3 +1753,696 @@ defines 8 31
     PrevFrameNum = HasOperation5 ? 0 : frame_num
     PrevFrameNumOffset = FrameNumOffset
   }
+
+# Lists of reference pictures (8.2.4). An entry is a field of a place of the buffer: twice the place, and one more for its bottom field. A frame is meant by its top field, and `NoPicture`
+# stands where there is none. A list is one longer than what the slice says while it is changed (8.2.4.3.1).
+given NoPicture -1
+given ListCount 0
+given ChangedList 0
+everywhere refIdxL picNumLPred
+first 8.2.4 1 slice_data
+  if ( slice_type % 5 != 2 && slice_type % 5 != 4 )
+    process_8_2_4( )
+remarks 8.2.4 2
+means 8.2.4 5
+  process_8_2_4_1( )
+remarks 8.2.4 6-8
+means 8.2.4 13
+  process_8_2_4_2( )
+means 8.2.4 15
+  process_8_2_4_3( )
+requires 8.2.4 19
+
+# Which places are in a list, and in which order: `PlaceOf[ kind ]` has them, for 0 and 1 the short-term ones of this list, and for 2 the long-term ones. One goes behind another by its number in
+# a P slice and by its order count in a B slice, and in a field a place is there when one of its fields is a reference (8.2.4.2.1 to 8.2.4.2.4).
+defines 8.2.4.2.1 1
+  IsEntry( s, mark ) {
+    if ( slice_type % 5 == 1 && pic_order_cnt_type == 0 && IsMissing[ s ] )
+      return 0
+    return field_pic_flag ? MarkOf[ s ][ 0 ] == mark || MarkOf[ s ][ 1 ] == mark : IsFrameMarked( s, mark )
+  }
+  is_placed( kind, s ) {
+    for ( n = 0; n < PlaceCount[ kind ]; n++ )
+      if ( PlaceOf[ kind ][ n ] == s )
+        return 1
+    return 0
+  }
+  KeyOf( s, mark ) {
+    return mark == 2 ? LongTermFrameIdxOf[ s ] : slice_type % 5 == 1 ? PicOrderCnt( s ) : FrameNumWrapOf[ s ]
+  }
+  put_places( kind, mark, isDown, part ) {
+    do {
+      best = -1
+      for ( s = 0; s < 16; s++ )
+        if ( IsEntry( s, mark ) && !is_placed( kind, s ) && ( part == 0 || is_in_part( s, part ) ) )
+          if ( best < 0 || ( isDown ? KeyOf( s, mark ) > KeyOf( best, mark ) : KeyOf( s, mark ) < KeyOf( best, mark ) ) )
+            best = s
+      if ( best >= 0 ) {
+        PlaceOf[ kind ][ PlaceCount[ kind ] ] = best
+        PlaceCount[ kind ]++
+      }
+    } while ( best >= 0 )
+  }
+  put_entry( X, entry ) {
+    RefPicList[ X ][ ListCount ] = entry
+    ListCount++
+  }
+  put_frames( X ) {
+    ListCount = 0
+    for ( n = 0; n < PlaceCount[ X ]; n++ )
+      put_entry( X, 2 * PlaceOf[ X ][ n ] )
+    for ( n = 0; n < PlaceCount[ 2 ]; n++ )
+      put_entry( X, 2 * PlaceOf[ 2 ][ n ] )
+  }
+  fill_list( X ) {
+    for ( n = ListCount; n <= 33; n++ )
+      RefPicList[ X ][ n ] = NoPicture
+  }
+  HasReference( ) {
+    for ( s = 0; s < 16; s++ )
+      if ( !IsMissing[ s ] && ( IsEntry( s, 1 ) || IsEntry( s, 2 ) ) )
+        return 1
+    return 0
+  }
+# Before or behind the picture that is decoded, by the order counts. A field that has the count of the picture itself is the first one of the same frame, and stands before it (8.2.4.2.4, 13).
+defines 8.2.4.2.3 11-12
+  is_in_part( s, part ) {
+    if ( part == 1 )
+      return field_pic_flag ? PicOrderCnt( s ) <= PicOrderCnt( CurrPic ) : PicOrderCnt( s ) < PicOrderCnt( CurrPic )
+    return PicOrderCnt( s ) > PicOrderCnt( CurrPic )
+  }
+means 8.2.4.2 1
+  PlaceCount[ 0 ] = 0
+  PlaceCount[ 1 ] = 0
+  PlaceCount[ 2 ] = 0
+  if ( field_pic_flag ) {
+    if ( slice_type % 5 == 1 )
+      process_8_2_4_2_4( )
+    else
+      process_8_2_4_2_2( )
+  } else if ( slice_type % 5 == 1 )
+    process_8_2_4_2_3( )
+  else
+    process_8_2_4_2_1( )
+means 8.2.4.2 3
+  for ( X = 0; X <= ( slice_type % 5 == 1 ); X++ )
+    for ( n = num_ref_idx_l_active_minus1[ X ] + 1; n <= 33; n++ )
+      RefPicList[ X ][ n ] = NoPicture
+# `fill_list` has done that.
+remarks 8.2.4.2 4
+
+requires 8.2.4.2.1 2
+remarks 8.2.4.2.1 3
+means 8.2.4.2.1 4
+  put_places( 0, 1, 1, 0 )
+means 8.2.4.2.1 5
+  put_places( 2, 2, 0, 0 )
+  put_frames( 0 )
+  fill_list( 0 )
+
+# In a field the places come in an order first, and then their fields by turns (8.2.4.2.2, 8.2.4.2.5): each parity goes on from its own place in the order, and when one has no field left, the
+# other ones follow as they stand there. The first field of a pair whose second one is decoded is in a place already, and is among them.
+requires 8.2.4.2.2 2
+remarks 8.2.4.2.2 1,3
+head 8.2.4.2.2 5
+means 8.2.4.2.2 7
+  put_places( 0, 1, 1, 0 )
+means 8.2.4.2.2 10
+  put_places( 2, 2, 0, 0 )
+means 8.2.4.2.2 13
+  process_8_2_4_2_5( 0 )
+takes 8.2.4.2.5 X ->
+defines 8.2.4.2.5 5-7
+  next_field( kind, parity ) {
+    for ( n = NextOf[ parity ]; n < PlaceCount[ kind ]; n++ )
+      if ( MarkOf[ PlaceOf[ kind ][ n ] ][ parity ] == ( kind == 2 ? 2 : 1 ) )
+        return n
+    return -1
+  }
+  put_fields( X, kind ) {
+    NextOf[ 0 ] = 0
+    NextOf[ 1 ] = 0
+    parity = bottom_field_flag
+    while ( next_field( kind, 0 ) >= 0 || next_field( kind, 1 ) >= 0 ) {
+      if ( next_field( kind, parity ) < 0 )
+        parity = 1 - parity
+      n = next_field( kind, parity )
+      put_entry( X, 2 * PlaceOf[ kind ][ n ] + parity )
+      NextOf[ parity ] = n + 1
+      parity = 1 - parity
+    }
+  }
+head 8.2.4.2.5 2
+means 8.2.4.2.5 4
+  ListCount = 0
+  put_fields( X, X )
+means 8.2.4.2.5 8
+  put_fields( X, 2 )
+  fill_list( X )
+
+# For B slices (8.2.4.2.3, 8.2.4.2.4): those before the picture from the nearest one back, and then those behind it from the nearest one on, and for the second list the other way around.
+requires 8.2.4.2.3 3
+remarks 8.2.4.2.3 1-2,4
+head 8.2.4.2.3 7,15
+means 8.2.4.2.3 9
+  put_places( 0, 1, 1, 1 )
+  put_places( 0, 1, 0, 0 )
+means 8.2.4.2.3 13
+  put_places( 2, 2, 0, 0 )
+  put_frames( 0 )
+  fill_list( 0 )
+means 8.2.4.2.3 17
+  put_places( 1, 1, 0, 2 )
+  put_places( 1, 1, 1, 0 )
+means 8.2.4.2.3 21
+  put_frames( 1 )
+  fill_list( 1 )
+defines 8.2.4.2.3 24
+  turn_second_list( ) {
+    isSame = ListCount > 1
+    for ( n = 0; n < ListCount; n++ )
+      if ( RefPicList[ 0 ][ n ] != RefPicList[ 1 ][ n ] )
+        isSame = 0
+    if ( isSame ) {
+      entry = RefPicList[ 1 ][ 0 ]
+      RefPicList[ 1 ][ 0 ] = RefPicList[ 1 ][ 1 ]
+      RefPicList[ 1 ][ 1 ] = entry
+    }
+  }
+means 8.2.4.2.3 23
+  turn_second_list( )
+requires 8.2.4.2.4 2
+remarks 8.2.4.2.4 1,3
+head 8.2.4.2.4 8
+means 8.2.4.2.4 11
+  put_places( 0, 1, 1, 1 )
+  put_places( 0, 1, 0, 0 )
+means 8.2.4.2.4 16
+  put_places( 1, 1, 0, 2 )
+# The sentence goes on behind the end of a page.
+means 8.2.4.2.4 20
+  put_places( 1, 1, 1, 0 )
+means 8.2.4.2.4 22
+  put_places( 2, 2, 0, 0 )
+means 8.2.4.2.4 25
+  process_8_2_4_2_5( 0 )
+means 8.2.4.2.4 26
+  process_8_2_4_2_5( 1 )
+means 8.2.4.2.4 27
+  turn_second_list( )
+
+# What changes a list (8.2.4.3). The elements are kept as they are read, for the list is made when the whole header is there.
+first 7.4.3.1 8 ref_pic_list_modification
+  ChangedList = -1
+  ChangeCount[ 0 ] = 0
+  ChangeCount[ 1 ] = 0
+after 7.4.3.1 8 ref_pic_list_modification ref_pic_list_modification_flag_l
+  ChangedList++
+after 7.4.3.1 8 ref_pic_list_modification modification_of_pic_nums_idc
+  ChangeOf[ ChangedList ][ ChangeCount[ ChangedList ] ] = modification_of_pic_nums_idc
+  ChangeCount[ ChangedList ]++
+after 7.4.3.1 8 ref_pic_list_modification abs_diff_pic_num_minus1
+  ChangeBy[ ChangedList ][ ChangeCount[ ChangedList ] - 1 ] = abs_diff_pic_num_minus1
+after 7.4.3.1 8 ref_pic_list_modification long_term_pic_num
+  ChangeBy[ ChangedList ][ ChangeCount[ ChangedList ] - 1 ] = long_term_pic_num
+takes 8.2.4.3.1 X ->
+takes 8.2.4.3.2 X ->
+defines 8.2.4.3 6
+  begin_change( X, n ) {
+    modification_of_pic_nums_idc = ChangeOf[ X ][ n ]
+    abs_diff_pic_num_minus1 = ChangeBy[ X ][ n ]
+    long_term_pic_num = ChangeBy[ X ][ n ]
+  }
+means 8.2.4.3 2
+  refIdxL[ 0 ] = 0
+  picNumLPred[ 0 ] = CurrPicNum
+means 8.2.4.3 5
+  for ( n = 0; n < ChangeCount[ 0 ] - 1; n++ ) {
+    begin_change( 0, n )
+    items( )
+  }
+means 8.2.4.3 12
+  refIdxL[ 1 ] = 0
+  picNumLPred[ 1 ] = CurrPicNum
+means 8.2.4.3 15
+  for ( n = 0; n < ChangeCount[ 1 ] - 1; n++ ) {
+    begin_change( 1, n )
+    items( )
+  }
+remarks 8.2.4.3 10,20
+reads-at 8.2.4.3 8 37 #17-36 => is invoked with X set equal to 0 as the input
+reads-at 8.2.4.3 9 35 #15-34 => is invoked with X set equal to 0 as the input
+reads-at 8.2.4.3 18 37 #17-36 => is invoked with X set equal to 1 as the input
+reads-at 8.2.4.3 19 35 #15-34 => is invoked with X set equal to 1 as the input
+
+# One of them moves the picture that it names to the next place, and what was there already goes behind it (8-37, 8-38). The entry of a picture is where `place_of` finds it.
+means 8.2.4.3.1 8
+  picNumLPred[ X ] = picNumLNoWrap[ X ]
+defines 8.2.4.3.1 14
+  move_entry( X, mark, number ) {
+    at = place_of( mark, number )
+    for ( cIdx = num_ref_idx_l_active_minus1[ X ] + 1; cIdx > refIdxL[ X ]; cIdx-- )
+      RefPicList[ X ][ cIdx ] = RefPicList[ X ][ cIdx - 1 ]
+    RefPicList[ X ][ refIdxL[ X ] ] = at
+    refIdxL[ X ]++
+    nIdx = refIdxL[ X ]
+    for ( cIdx = refIdxL[ X ]; cIdx <= num_ref_idx_l_active_minus1[ X ] + 1; cIdx++ )
+      if ( RefPicList[ X ][ cIdx ] != at ) {
+        RefPicList[ X ][ nIdx ] = RefPicList[ X ][ cIdx ]
+        nIdx++
+      }
+  }
+requires 8.2.4.3.1 13
+means 8.2.4.3.1 15
+  move_entry( X, 1, picNumL[ X ] )
+remarks 8.2.4.3.1 16-18
+means 8.2.4.3.2 4
+  move_entry( X, 2, long_term_pic_num )
+remarks 8.2.4.3.2 3,5-7
+
+# What P and B macroblocks are made of (Tables 7-13, 7-14, 7-17, 7-18). A sub-macroblock type has one number for both, too: its value with 500 more in P and 400 more in B.
+rows array 7.4.5 37 WidthOfP 1 6
+rows array 7.4.5 37 HeightOfP 1 7
+rows array 7.4.5 51 WidthOfB 1 6
+rows array 7.4.5 51 HeightOfB 1 7
+rows array 7.4.5.2 7 SubPartsOfP 1 3
+rows names 7.4.5.2 7 SubModeOfP 1 4 0
+rows array 7.4.5.2 7 SubWidthOfP 1 5
+rows array 7.4.5.2 7 SubHeightOfP 1 6
+rows array 7.4.5.2 13 SubPartsOfB 1 3
+rows names 7.4.5.2 13 SubModeOfB 1 4 0
+rows array 7.4.5.2 13 SubWidthOfB 1 5
+rows array 7.4.5.2 13 SubHeightOfB 1 6
+defines 6.4.2 5
+  HasSubTypes( type ) {
+    return type == P_8x8 || type == P_8x8ref0 || type == B_8x8
+  }
+  MbPartWidth( type ) {
+    return type == P_Skip ? 16 : type == B_Skip ? 8 : type < 200 ? WidthOfP[ type - 100 ] : WidthOfB[ type - 200 ]
+  }
+  MbPartHeight( type ) {
+    return type == P_Skip ? 16 : type == B_Skip ? 8 : type < 200 ? HeightOfP[ type - 100 ] : HeightOfB[ type - 200 ]
+  }
+  SubMbPartWidth( type ) {
+    return type >= 500 ? SubWidthOfP[ type - 500 ] : SubWidthOfB[ type - 400 ]
+  }
+  SubMbPartHeight( type ) {
+    return type >= 500 ? SubHeightOfP[ type - 500 ] : SubHeightOfB[ type - 400 ]
+  }
+defines 7.4.5.2 3
+  type_of_sub( value ) {
+    return slice_type % 5 == 1 ? 400 + value : 500 + value
+  }
+  NumSubMbPart( type ) {
+    return type >= 500 ? SubPartsOfP[ type - 500 ] : SubPartsOfB[ type - 400 ]
+  }
+  SubMbPredMode( type ) {
+    return type >= 500 ? SubModeOfP[ type - 500 ] : SubModeOfB[ type - 400 ]
+  }
+after 7.4.5.2 6 sub_mb_pred sub_mb_type
+  sub_mb_type[ mbPartIdx ] = type_of_sub( sub_mb_type[ mbPartIdx ] )
+
+# A code whose range says how it is read (9.1), and an index that is 0 where it isn't there.
+defines 9.1 24
+  te( range ) {
+    return range > 1 ? code_num( ) : !read_bits( 1 )
+  }
+defines 7.4.5.1 11
+  range_of_ref_idx_l( X, mbPartIdx ) {
+    return MbaffFrameFlag && mb_field_decoding_flag ? 2 * num_ref_idx_l_active_minus1[ X ] + 1 : num_ref_idx_l_active_minus1[ X ]
+  }
+infers 7.4.5.1 14 ref_idx_l[0][mbPartIdx] 0
+infers 7.4.5.1 15 ref_idx_l[1][mbPartIdx] 0
+
+# A skipped macroblock is predicted alone, and is done where its run is read (7.4.4).
+defines 7.4.4 12
+  skip_macroblock( ) {
+    mb_type = slice_type % 5 == 1 ? B_Skip : P_Skip
+    begin_macroblock( )
+    CodedBlockPatternLuma = 0
+    CodedBlockPatternChroma = 0
+    QpOf[ CurrMbAddr ] = QP_Y
+    decode_macroblock( )
+  }
+after 7.4.4 2 slice_data mb_skip_run
+  address = CurrMbAddr
+  transform_size_8x8_flag = 0
+  for ( skipped = 0; skipped < mb_skip_run; skipped++ ) {
+    require( !is_written( SliceOf[ CurrMbAddr ] ) )
+    skip_macroblock( )
+    CurrMbAddr = NextMbAddress( CurrMbAddr )
+  }
+  CurrMbAddr = address
+
+# The tables of 7.3.5.1 and 7.3.5.2 ask for the size of the second list in P slices too, which have none and say nothing of it. Whatever it was, the answer is the same: what stands behind it
+# there is false for each partition of a P macroblock, for these use the first list alone.
+first 7.4.3 128 slice_data
+  if ( slice_type % 5 == 0 || slice_type % 5 == 3 )
+    num_ref_idx_l_active_minus1[ 1 ] = 0
+
+# The partitions beside one (6.4.11.7). `mbAddrN` is there when the partition is, and not only its macroblock. Of the macroblock that is decoded those are there that come before this one.
+takes 6.4.2.1 mbPartIdx -> x y
+takes 6.4.2.2 mbPartIdx subMbPartIdx -> x y
+takes 6.4.11.7 mbPartIdx currSubMbType subMbPartIdx -> mbAddrN mbPartIdxN subMbPartIdxN
+takes 6.4.13.4 xP yP mbType subMbType -> mbPartIdx subMbPartIdx
+reads-at 6.4.11.7 11 27 #1-27 => The process in [6.4.2.1] is invoked with mbPartIdx give x , y .
+reads-at 6.4.11.7 15 40 #12-40 => run [6.4.2.2] on mbPartIdx , subMbPartIdx give xS , yS .
+reads-at 6.4.11.7 16 16 #3-16 => xS is set equal to 0 and yS is set equal to 0 .
+remarks 6.4.11.7 36
+means 6.4.11.7 37
+  if ( is_written( mbAddrN[ N ] ) )
+    items( )
+remarks 6.4.11.7 38
+head 6.4.11.7 39
+reads-at 6.4.11.7 40 31 #1-31 => The process in [6.4.13.4] is invoked with xW , yW , TypeOf[ mbAddrN[ N ] ] , SubTypesOf[ mbAddrN[ N ] ] give mbPartIdxN[ N ] , subMbPartIdxN[ N ] .
+reads-at 6.4.11.7 41 42 #1-42 => When mbAddrN[ N ] == CurrMbAddr and ( mbPartIdxN[ N ] > mbPartIdx || ( mbPartIdxN[ N ] == mbPartIdx && subMbPartIdxN[ N ] > subMbPartIdx ) ) , mbAddrN[ N ] is marked as not available .
+reads-at 6.4.13.4 9 15 #2-7 => mbType < 100 || mbType == 300
+
+# The motion of each partition (8.4.1), and what is kept of it for those that come after it.
+everywhere predFlagL mvL mvCL mvpL mvLN refIdxLN subMvCnt
+takes 8.4.1 mbPartIdx subMbPartIdx ->
+takes 8.4.1.1 ->
+takes 8.4.1.2 mbPartIdx subMbPartIdx ->
+takes 8.4.1.3 mbPartIdx subMbPartIdx currSubMbType X ->
+takes 8.4.1.3.1 X mbAddrN ->
+takes 8.4.1.3.2 mbPartIdx subMbPartIdx currSubMbType X mbAddrN ->
+takes 8.4.1.4 X ->
+defines 8.4.1 7
+  IsDirect( part ) {
+    return mb_type == B_Skip || mb_type == B_Direct_16x16 || mb_type == B_8x8 && sub_mb_type[ part ] == B_Direct_8x8
+  }
+  UsesList( X, part ) {
+    mode = HasSubTypes( mb_type ) ? SubMbPredMode( sub_mb_type[ part ] ) : MbPartPredMode( mb_type, part )
+    return mode == Pred_L0 + X || mode == BiPred
+  }
+means 8.4.1 10
+  if ( mb_type == P_Skip ) {
+    process_8_4_1_1( )
+    predFlagL[ 0 ] = 1
+    forget( mvL[ 1 ] )
+    refIdxL[ 1 ] = -1
+    predFlagL[ 1 ] = 0
+    subMvCnt = 1
+  }
+means 8.4.1 12
+  if ( IsDirect( mbPartIdx ) )
+    process_8_4_1_2( mbPartIdx, subMbPartIdx )
+means 8.4.1 13
+  if ( mb_type != P_Skip && !IsDirect( mbPartIdx ) )
+    for ( X = 0; X < 2; X++ )
+      items( )
+reads-at 8.4.1 16 23 #2-22 => UsesList( X , mbPartIdx ) is equal to 1
+means 8.4.1 22
+  if ( X == 1 )
+    subMvCnt = predFlagL[ 0 ] + predFlagL[ 1 ]
+means 8.4.1 24
+  currSubMbType = mb_type == B_8x8 ? sub_mb_type[ mbPartIdx ] : na
+remarks 8.4.1 26-27
+means 8.4.1 28
+  if ( predFlagL[ X ] == 1 ) {
+    process_8_4_1_3( mbPartIdx, subMbPartIdx, currSubMbType, X )
+    items( )
+  }
+means 8.4.1 33
+  for ( X = 0; X < 2; X++ )
+    if ( ChromaArrayType != 0 && predFlagL[ X ] == 1 )
+      process_8_4_1_4( X )
+
+means 8.4.1.1 6
+  process_8_4_1_3_2( 0, 0, na, 0, mbAddrN )
+reads-at 8.4.1.1 10 25 #10-25 => mvL[ 0 ] [ 0 ] is set equal to 0 and mvL[ 0 ] [ 1 ] is set equal to 0 :
+reads-at 8.4.1.1 13 27 #1-27 => refIdxLN[ 0 ] [ 0 ] is equal to 0 and mvLN[ 0 ] [ 0 ] [ 0 ] is equal to 0 and mvLN[ 0 ] [ 0 ] [ 1 ] is equal to 0 ,
+reads-at 8.4.1.1 14 27 #1-27 => refIdxLN[ 0 ] [ 1 ] is equal to 0 and mvLN[ 0 ] [ 1 ] [ 0 ] is equal to 0 and mvLN[ 0 ] [ 1 ] [ 1 ] is equal to 0 .
+reads-at 8.4.1.1 15 49 #3-49 => the function skipped_motion( ) is invoked .
+defines 8.4.1.1 2
+  skipped_motion( ) {
+    process_8_4_1_3( 0, 0, na, 0 )
+    mvL[ 0 ] = mvpL[ 0 ]
+  }
+means 8.4.1.3 7
+  process_8_4_1_3_2( mbPartIdx, subMbPartIdx, currSubMbType, X, mbAddrN )
+reads-at 8.4.1.3 17 76 #3-76 => the process in [8.4.1.3.1] is invoked with X , mbAddrN as input .
+case 8.4.1.3.1 8-13 !is_written(mbAddrN[1])&&!is_written(mbAddrN[2])&&is_written(mbAddrN[0])
+defines 8.4.1.3.1 6
+  ListedCount( X ) {
+    return ( refIdxLN[ X ][ 0 ] == refIdxL[ X ] ) + ( refIdxLN[ X ][ 1 ] == refIdxL[ X ] ) + ( refIdxLN[ X ][ 2 ] == refIdxL[ X ] )
+  }
+means 8.4.1.3.1 16
+  if ( ListedCount( X ) == 1 )
+    for ( N = 0; N < 3; N++ )
+      if ( refIdxLN[ X ][ N ] == refIdxL[ X ] )
+        items( )
+means 8.4.1.3.1 19
+  if ( ListedCount( X ) != 1 )
+    items( )
+
+remarks 8.4.1.3.2 7-10,12
+reads-at 8.4.1.3.2 14 42 #1-42 => run [6.4.11.7] on mbPartIdx , currSubMbType , subMbPartIdx give mbAddrN , mbPartIdxN , subMbPartIdxN .
+means 8.4.1.3.2 16
+  if ( !is_written( mbAddrN[ 2 ] ) )
+    items( )
+defines 8.4.1.3.2 6
+  IsMoved( X, mbAddrN, mbPartIdxN, N ) {
+    if ( is_written( mbAddrN[ N ] ) )
+      if ( MbIsInter( mbAddrN[ N ] ) )
+        return FlagsOf[ mbAddrN[ N ] ][ X ][ mbPartIdxN[ N ] ]
+    return 0
+  }
+means 8.4.1.3.2 22
+  for ( N = 0; N < 3; N++ )
+    if ( !IsMoved( X, mbAddrN, mbPartIdxN, N ) ) {
+      mvLN[ X ][ N ][ 0 ] = 0
+      mvLN[ X ][ N ][ 1 ] = 0
+      refIdxLN[ X ][ N ] = -1
+    }
+means 8.4.1.3.2 23
+  for ( N = 0; N < 3; N++ )
+    if ( IsMoved( X, mbAddrN, mbPartIdxN, N ) )
+      items( )
+means 8.4.1.3.2 24
+  mvLN[ X ][ N ] = MotionOf[ mbAddrN[ N ] ][ X ][ mbPartIdxN[ N ] ][ subMbPartIdxN[ N ] ]
+  refIdxLN[ X ][ N ] = IndicesOf[ mbAddrN[ N ] ][ X ][ mbPartIdxN[ N ] ]
+remarks 8.4.1.3.2 34
+remarks 8.4.1.4 1,5
+means 8.4.1.4 11
+  if ( ChromaArrayType == 1 && MbIsField[ CurrMbAddr ] )
+    chroma_of_field( X )
+defines 8.4.1.4 13
+  chroma_of_field( X ) {
+    isBottom = MbaffFrameFlag ? CurrMbAddr % 2 : bottom_field_flag
+    isOfBottom = field_pic_flag ? RefPicList[ X ][ refIdxL[ X ] ] % 2 : ( isBottom + refIdxL[ X ] ) % 2
+    mvCL[ X ][ 0 ] = mvL[ X ][ 0 ]
+    mvCL[ X ][ 1 ] = mvL[ X ][ 1 ] + 2 * ( isBottom - isOfBottom )
+  }
+# Table 6-2 has the width of the partition for the neighbour above to the right, which no block asks for.
+means 6.4.11.7 26
+  xD = N == 2 ? predPartWidth : XD[ N ]
+  yD = YD[ N ]
+
+# A macroblock with its partitions (8.4): each of them, and each of its parts, has its motion, its samples and its place. What it leaves for others is kept by its number, and for the filter of
+# the edges by blocks of 4x4 samples: which picture of the buffer each of its lists names there, or -1, and how far off.
+everywhere predPart predPartL refPicL partWidth partHeight partWidthC partHeightC
+takes 8.4 ->
+defines 8.4 11
+  LastSubPart( part ) {
+    return IsDirect( part ) ? 3 : HasSubTypes( mb_type ) ? NumSubMbPart( sub_mb_type[ part ] ) - 1 : 0
+  }
+defines 8.4 12
+  LastPart( ) {
+    return mb_type == B_Skip || mb_type == B_Direct_16x16 ? 3 : NumMbPart( mb_type ) - 1
+  }
+remarks 8.4 2-3,8
+means 8.4 10
+  MvCnt = 0
+  if ( HasSubTypes( mb_type ) )
+    SubTypesOf[ CurrMbAddr ] = sub_mb_type
+each 8.4 13-69 mbPartIdx 0 LastPart()
+reads-at 8.4 14 32 #18-32 => the following applies :
+reads-at 8.4 17 52 #29-52 => the following applies :
+reads-at 8.4 20 43 #1-43 => Otherwise , the following applies :
+each 8.4 25-69 subMbPartIdx 0 LastSubPart(mbPartIdx)
+reads-at 8.4 27 17 #1-17 => The process in [8.4.1] is invoked with mbPartIdx , subMbPartIdx as input .
+remarks 8.4 29-36,41-44,47-55
+reads-at 8.4 39 52 #2-38 => weighted_pred_flag == 1 && ( slice_type % 5 == 0 || slice_type % 5 == 3 ) || weighted_bipred_idc > 0 && slice_type % 5 == 1
+takes 8.4.3 ->
+takes 8.4.2 mbPartIdx subMbPartIdx ->
+reads-at 8.4 45 14 #1-14 => run [8.4.2] on mbPartIdx , subMbPartIdx as input .
+head 8.4 56
+reads-at 8.4 63 51 #1-51 => The process in [6.4.2.1] is invoked with mbPartIdx give xP , yP .
+reads-at 8.4 64 56 #1-56 => run [6.4.2.2] on mbPartIdx , subMbPartIdx give xS , yS .
+means 8.4 65
+  MotionOf[ CurrMbAddr ] = MvL
+  IndicesOf[ CurrMbAddr ] = RefIdxL
+  FlagsOf[ CurrMbAddr ] = PredFlagL
+  for ( X = 0; X < 2; X++ )
+    for ( i = ( xP + xS ) / 4; i < ( xP + xS + partWidth ) / 4; i++ )
+      for ( j = ( yP + yS ) / 4; j < ( yP + yS + partHeight ) / 4; j++ )
+        if ( predFlagL[ X ] ) {
+          PictureAt[ CurrMbAddr ][ X ][ 4 * j + i ] = RefPicList[ X ][ refIdxL[ X ] ]
+          MotionAt[ CurrMbAddr ][ X ][ 4 * j + i ] = mvL[ X ]
+        } else
+          PictureAt[ CurrMbAddr ][ X ][ 4 * j + i ] = -1
+reads-at 8.4 68 53 #31-49 => , and C = 1 .. 2
+
+# The samples of a partition (8.4.2): what the pictures that it names have there, by the lists that it uses, and out of these its own.
+means 8.4.2 10
+  for ( X = 0; X < 2; X++ )
+    if ( predFlagL[ X ] == 1 ) {
+      process_8_4_2_1( X )
+      process_8_4_2_2( mbPartIdx, subMbPartIdx, X )
+    }
+remarks 8.4.2 11
+head 8.4.2 12
+remarks 8.4.2 13-14
+means 8.4.2 15
+  for ( C = 0; C < ( ChromaArrayType != 0 ? 3 : 1 ); C++ ) {
+    Component = C
+    process_8_4_2_3( C )
+  }
+takes 8.4.2.1 X ->
+takes 8.4.2.2 mbPartIdx subMbPartIdx X ->
+takes 8.4.2.3 C ->
+takes 8.4.2.3.1 C ->
+takes 8.4.2.3.2 C ->
+reads-at 8.4.2.1 7 99 #8-99 => the function field_of_picture( X ) is invoked .
+reads-at 8.4.2.1 10 99 #10-99 => the function take_picture( X ) is invoked .
+reads-at 8.4.2.1 22 96 #8-96 => the following applies :
+defines 8.4.2.1 2
+  take_picture( X ) {
+    entry = RefPicList[ X ][ refIdxL[ X ] ]
+    require( entry >= 0 )
+    refPicL[ X ] = PlanesOf[ entry / 2 ]
+  }
+  field_of_picture( X ) {
+    require( 0 )
+  }
+# A field of a frame, for a macroblock of a field and for the planes of a picture in three: not here yet, and each stops by its own name.
+means 8.4.2.1 13
+  field_for_macroblock( X )
+remarks 8.4.2.1 17-19
+means 8.4.2.1 24
+  planes_apart( X )
+remarks 8.4.2.1 25-26
+
+# A sample between samples (8.4.2.2). Where nothing is between, none of the filters runs, and the values in the middle only where the table asks for one of them.
+everywhere logWD w_C o_C
+takes 8.4.2.2.1 X whichPlane xInt_L yInt_L xFrac_L yFrac_L -> predicted
+takes 8.4.2.2.2 X C xInt_C yInt_C xFrac_C yFrac_C -> predicted
+reads-at 8.4.2.2 10 51 #1-51 => run [6.4.1] on CurrMbAddr give xM , yM . run [6.4.2.1] on mbPartIdx give xP , yP . run [6.4.2.2] on mbPartIdx , subMbPartIdx give xS , yS . xA_L is set equal to xM + xP + xS and yA_L is set equal to yM + yP + yS .
+remarks 8.4.2.2 11,21
+reads-at 8.4.2.2 13 61 #1-61 => For x_L = 0 .. partWidth - 1 and y_L = 0 .. partHeight - 1 , the following ordered steps are specified :
+reads-at 8.4.2.2 18 51 #1-51 => The process in [8.4.2.2.1] is invoked with X , whichPlane set equal to 0 , xInt_L , yInt_L , xFrac_L , yFrac_L give predPartL[ X ] [ 0 ] [ x_L ] [ y_L ] .
+case 8.4.2.2 20-42 ChromaArrayType != 0
+reads-at 8.4.2.2 23 83 #1-83 => For x_C = 0 .. partWidthC - 1 and y_C = 0 .. partHeightC - 1 , the following ordered steps are specified :
+reads-at 8.4.2.2 38 50 #1-50 => The process in [8.4.2.2.2] is invoked with X , C set equal to 1 , xInt_C , yInt_C , xFrac_C , yFrac_C give predPartL[ X ] [ 1 ] [ x_C ] [ y_C ] .
+reads-at 8.4.2.2 39 50 #1-50 => The process in [8.4.2.2.2] is invoked with X , C set equal to 2 , xInt_C , yInt_C , xFrac_C , yFrac_C give predPartL[ X ] [ 2 ] [ x_C ] [ y_C ] .
+reads-at 8.4.2.2 41 50 #1-50 => The process in [8.4.2.2.1] is invoked with X , whichPlane set equal to 1 , xInt_L set equal to xInt_C , yInt_L set equal to yInt_C , xFrac_L set equal to xFrac_C , yFrac_L set equal to yFrac_C give predPartL[ X ] [ 1 ] [ x_C ] [ y_C ] .
+reads-at 8.4.2.2 42 50 #1-50 => The process in [8.4.2.2.1] is invoked with X , whichPlane set equal to 2 , xInt_L set equal to xInt_C , yInt_L set equal to yInt_C , xFrac_L set equal to xFrac_C , yFrac_L set equal to yFrac_C give predPartL[ X ] [ 2 ] [ x_C ] [ y_C ] .
+own 8.4.2.2.1 A C E F G H I J M R T
+rows row 8.4.2.2.1 15 XDZ 2
+rows row 8.4.2.2.1 15 YDZ 3
+chosen 8.4.2.2.1 39 2 predicted
+lazy 8.4.2.2.1
+defines 8.4.2.2.1 10-13
+  SampleAt( X, whichPlane, x, y ) {
+    return refPicL[ X ][ whichPlane ][ Clip3( 0, PicWidthInSamples_L - 1, x ) ][ Clip3( 0, refPicHeightEffective_L - 1, y ) ]
+  }
+  across( X, whichPlane, x, y ) {
+    return SampleAt( X, whichPlane, x - 2, y ) - 5 * SampleAt( X, whichPlane, x - 1, y ) + 20 * SampleAt( X, whichPlane, x, y ) + 20 * SampleAt( X, whichPlane, x + 1, y ) - 5 * SampleAt( X, whichPlane, x + 2, y ) + SampleAt( X, whichPlane, x + 3, y )
+  }
+  down( X, whichPlane, x, y ) {
+    return SampleAt( X, whichPlane, x, y - 2 ) - 5 * SampleAt( X, whichPlane, x, y - 1 ) + 20 * SampleAt( X, whichPlane, x, y ) + 20 * SampleAt( X, whichPlane, x, y + 1 ) - 5 * SampleAt( X, whichPlane, x, y + 2 ) + SampleAt( X, whichPlane, x, y + 3 )
+  }
+means 8.4.2.2.1 16
+  A = SampleAt( X, whichPlane, xInt_L + XDZ[ 0 ], yInt_L + YDZ[ 0 ] )
+  C = SampleAt( X, whichPlane, xInt_L + XDZ[ 2 ], yInt_L + YDZ[ 2 ] )
+  E = SampleAt( X, whichPlane, xInt_L + XDZ[ 4 ], yInt_L + YDZ[ 4 ] )
+  F = SampleAt( X, whichPlane, xInt_L + XDZ[ 5 ], yInt_L + YDZ[ 5 ] )
+  G = SampleAt( X, whichPlane, xInt_L + XDZ[ 6 ], yInt_L + YDZ[ 6 ] )
+  H = SampleAt( X, whichPlane, xInt_L + XDZ[ 7 ], yInt_L + YDZ[ 7 ] )
+  I = SampleAt( X, whichPlane, xInt_L + XDZ[ 8 ], yInt_L + YDZ[ 8 ] )
+  J = SampleAt( X, whichPlane, xInt_L + XDZ[ 9 ], yInt_L + YDZ[ 9 ] )
+  M = SampleAt( X, whichPlane, xInt_L + XDZ[ 12 ], yInt_L + YDZ[ 12 ] )
+  R = SampleAt( X, whichPlane, xInt_L + XDZ[ 16 ], yInt_L + YDZ[ 16 ] )
+  T = SampleAt( X, whichPlane, xInt_L + XDZ[ 18 ], yInt_L + YDZ[ 18 ] )
+head 8.4.2.2.1 20
+means 8.4.2.2.1 26
+  j1 = cc - 5 * dd + 20 * h1 + 20 * m1 - 5 * ee + ff
+means 8.4.2.2.1 27
+  cc = down( X, whichPlane, xInt_L - 2, yInt_L )
+  dd = down( X, whichPlane, xInt_L - 1, yInt_L )
+  m1 = down( X, whichPlane, xInt_L + 1, yInt_L )
+  ee = down( X, whichPlane, xInt_L + 2, yInt_L )
+  ff = down( X, whichPlane, xInt_L + 3, yInt_L )
+  s1 = across( X, whichPlane, xInt_L, yInt_L + 1 )
+  items( )
+remarks 8.4.2.2.1 36
+remarks 8.4.2.2.2 1
+# One letter is a sample there and the whichPlane as well.
+means 8.4.2.2.2 15
+  predicted = ( ( 8 - xFrac_C ) * ( 8 - yFrac_C ) * refPicL[ X ][ C ][ xA_C ][ yA_C ] + xFrac_C * ( 8 - yFrac_C ) * refPicL[ X ][ C ][ xB_C ][ yB_C ] + ( 8 - xFrac_C ) * yFrac_C * refPicL[ X ][ C ][ xC_C ][ yC_C ] + xFrac_C * yFrac_C * refPicL[ X ][ C ][ xD_C ][ yD_C ] + 32 ) >> 6
+
+# What the lists say of one sample makes one value (8.4.2.3), with weights when the slice has them (8.4.3).
+means 8.4.2.3 11
+  if ( slice_type % 5 != 1 )
+    items( )
+means 8.4.2.3 14
+  if ( slice_type % 5 == 1 )
+    items( )
+reads-at 8.4.2.3 12 33 #8-33 => the process in [8.4.2.3.1] is invoked with C as input .
+reads-at 8.4.2.3 13 35 #10-35 => the process in [8.4.2.3.2] is invoked with C as input .
+reads-at 8.4.2.3 15 33 #8-33 => the process in [8.4.2.3.1] is invoked with C as input .
+reads-at 8.4.2.3 16 35 #10-35 => the process in [8.4.2.3.2] is invoked with C as input .
+reads-at 8.4.2.3 18 45 #20-45 => the process in [8.4.2.3.2] is invoked with C as input .
+reads-at 8.4.2.3 19 46 #1-46 => Otherwise , the process in [8.4.2.3.1] is invoked with C as input .
+means 8.4.2.3.1 7
+  for ( x = 0; x < ( C == 0 ? partWidth : partWidthC ); x++ )
+    for ( y = 0; y < ( C == 0 ? partHeight : partHeightC ); y++ )
+      items( )
+remarks 8.4.2.3.1 1-2,4-6
+means 8.4.2.3.2 7
+  for ( x = 0; x < ( C == 0 ? partWidth : partWidthC ); x++ )
+    for ( y = 0; y < ( C == 0 ? partHeight : partHeightC ); y++ )
+      items( )
+remarks 8.4.2.3.2 1-2,4-6
+reads-at 8.4.2.3.2 8 38 #1-38 => If predFlagL[ 0 ] == 1 and predFlagL[ 1 ] == 0 , the following applies :
+reads-at 8.4.2.3.2 10 40 #1-40 => Otherwise , if predFlagL[ 0 ] == 0 and predFlagL[ 1 ] == 1 , the following applies :
+reads-at 8.4.2.3.2 12 36 #1-36 => Otherwise , the following applies :
+reads-at 8.4.3 10 63 #1-63 => For C = 0 .. 2 * ( ChromaArrayType != 0 ) , the following applies :
+reads-at 8.4.3 11 16 #8-16 => the following applies :
+reads-at 8.4.3 35 23 #10-23 => the following ordered steps are specified :
+reads-at 8.4.3 46 9 #1-9 => If C == 0 , the following applies :
+reads-at 8.4.3 52 27 #1-27 => Otherwise , iCbCr is set equal to C - 1 and the following applies :
+remarks 8.4.3 58
+requires 8.4.3 59
+# Weights by the distance of the pictures (8.4.3, 8.4.1.2.3). A frame is known by its place, and that is half of its entry.
+means 8.4.3 18
+  if ( field_pic_flag == 0 && MbIsField[ CurrMbAddr ] == 1 )
+    weights_for_macroblock( )
+remarks 8.4.3 19-25
+means 8.4.3 26
+  if ( field_pic_flag )
+    weights_for_field( )
+  pic0 = RefPicList[ 0 ][ refIdxL[ 0 ] ] / 2
+  pic1 = RefPicList[ 1 ][ refIdxL[ 1 ] ] / 2
+  tb = Clip3( -128, 127, DiffPicOrderCnt( CurrPic, pic0 ) )
+  td = Clip3( -128, 127, DiffPicOrderCnt( pic1, pic0 ) )
+  if ( td != 0 ) {
+    tx = ( 16384 + Abs( td / 2 ) ) / td
+    DistScaleFactor = Clip3( -1024, 1023, ( tb * tx + 32 ) >> 6 )
+  }
+reads-at 8.4.3 29 67 #8-48 => == 0 || MarkOf[ pic1 ] [ 0 ] == 2 || MarkOf[ pic0 ] [ 0 ] == 2 || ( DistScaleFactor >> 2 ) < - 64 || ( DistScaleFactor >> 2 ) > 128 ,
+reads-at 8.4.3 32 66 #1-66 => Otherwise , the following applies :
+# A P slice has no weights for the second list, and nothing uses them there (8.4.2.3.2).
+means 8.4.3 49
+  if ( predFlagL[ 1 ] )
+    w_C[ 1 ][ C ] = luma_weight_l[ 1 ][ refIdxLWP[ 1 ] ]
+means 8.4.3 51
+  if ( predFlagL[ 1 ] )
+    o_C[ 1 ][ C ] = luma_offset_l[ 1 ][ refIdxLWP[ 1 ] ] * ( 1 << ( BitDepth_Y - 8 ) )
+means 8.4.3 55
+  if ( predFlagL[ 1 ] )
+    w_C[ 1 ][ C ] = chroma_weight_l[ 1 ][ refIdxLWP[ 1 ] ][ iCbCr ]
+means 8.4.3 57
+  if ( predFlagL[ 1 ] )
+    o_C[ 1 ][ C ] = chroma_offset_l[ 1 ][ refIdxLWP[ 1 ] ][ iCbCr ] * ( 1 << ( BitDepth_C - 8 ) )

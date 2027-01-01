@@ -521,6 +521,25 @@ fn heads_have_no_condition() {
     assert!(marked("Sheep eat grass in the north.").is_ok());
 }
 
+/// spec 068 FR9, FR21: what is equal to one or equal to another is one of them, and what is not equal to several is none; and the rest of a condition that isn't read is no part of the process that
+/// follows it (H.264 §8.2.4.3, §8.4).
+#[test]
+fn conditions_have_several_values() {
+    let shear = ("7.2", "Fleece process", "The variable wool is set equal to 1.\n");
+    let of = |condition: &str| {
+        let source = format!(
+            "If Barn is {condition}, the process in [section 7.2] is invoked with Barn give northN.\n"
+        );
+        let all = counted(&[("7.1", "Mill process", &source), shear], "takes 7.2 sheepN -> wool\n");
+        let open = all.states.values().any(|own| matches!(own, State::Open(_)));
+        (does(&all, "process_7_1").split(" ) {").next().unwrap().to_string(), open)
+    };
+    assert_eq!(of("equal to 0 or equal to 1"), ("if ( ( Barn == 0 || Barn == 1 )".into(), false));
+    assert_eq!(of("not equal to 2, 3, or 4"), ("if ( ( Barn != 2 && Barn != 3 && Barn != 4 )".into(), false));
+    assert!(of("equal to 0 or as large as the sheep").1);
+    assert!(of("equal to 0 and as large as the sheep").1);
+}
+
 /// spec 068 FR9, FR21: a process is started in whatever words, by its section: `a set equal to b`, two variables at once, `a give b` in short, and a name that is not said is
 /// the same here. What it is given too many of is refused, and a condition among the words is not passed over.
 #[test]
@@ -545,11 +564,16 @@ fn processes_start_in_other_words() {
             "The process in [section 7.2] is invoked with bladeN set equal to 5 give northN.",
             "invoke process_7_2 ( sheepN , 5 ) -> wool : northN",
         ),
+        (
+            "run [section 7.2] on sheepN , bladeN give northN .",
+            "invoke process_7_2 ( sheepN , bladeN ) -> wool : northN",
+        ),
     ] {
         assert_eq!(of(words), (means.to_string(), false), "{words}");
     }
     for words in [
         "The process in [section 7.2] is invoked when needed with sheepN set equal to 3 give northN.",
+        "run [section 7.2] when needed on sheepN give northN .",
         "The process in [section 7.2] is invoked with lambN set equal to 3 give northN.",
         // One of its two inputs, and nobody says which: the first one is a guess.
         "The process in [section 7.2] is invoked with lambN as the input and northN as the output.",

@@ -359,6 +359,14 @@ impl Reader<'_> {
                 steps.all.push(columns::chosen(block, *count).with_context(|| self.section.clone())?);
                 Ok(())
             }
+            What::Table(block)
+                if let Some((count, name)) = self.readings.chosen(&self.section, node.number) =>
+            {
+                self.choices.insert(place());
+                let own = columns::chosen_across(block, *count, name);
+                steps.all.push(own.with_context(|| self.section.clone())?);
+                Ok(())
+            }
             // It says which process each value means.
             What::Table(_) if self.spec.modes.contains(&(&*self.section, node.number)) => {
                 self.choices.insert(place());

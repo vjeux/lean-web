@@ -12,3 +12,11 @@
 8.5.11.2 16 = 59 qP qP_DC h264-slips
 8.5.11 7 = 10 MbWidthC MbHeightC h264-slips
 8.5.11 7 = 29 MbHeightC MbWidthC h264-slips
+8.4.2.2 34 = 4 mvCX mvCL h264-slips
+8.4.2.2 34 + 5 [ h264-slips
+8.4.2.2 34 + 5 X h264-slips
+8.4.2.2 34 + 5 ] h264-slips
+8.4.2.2 34 = 14 mvCX mvCL h264-slips
+8.4.2.2 34 + 15 [ h264-slips
+8.4.2.2 34 + 15 X h264-slips
+8.4.2.2 34 + 15 ] h264-slips

@@ -41,6 +41,178 @@ def NextMbAddress : Function where
   body := [
     .give (some (.between .plus (.name "n") (.num 1)))]
 
+/-- H264 8.2.4.2.1, from its words. -/
+def IsEntry : Function where
+  name := "IsEntry"
+  «section» := "8.2.4.2.1"
+  parameters := ["s", "mark"]
+  body := [
+    .branch (.between .and (.between .and (.between .eq (.between .mod (.name "slice_type") (.num 5)) (.num 1)) (.between .eq (.name "pic_order_cnt_type") (.num 0))) (.at (.name "IsMissing") (.name "s")))
+      (.give (some (.num 0))) .skip,
+    .give (some (.choice (.name "field_pic_flag") (.between .or (.between .eq (.at (.at (.name "MarkOf") (.name "s")) (.num 0)) (.name "mark")) (.between .eq (.at (.at (.name "MarkOf") (.name "s")) (.num 1)) (.name "mark"))) (.call "IsFrameMarked" [.name "s", .name "mark"])))]
+
+/-- H264 8.2.4.2.1, from its words. -/
+def is_placed : Function where
+  name := "is_placed"
+  «section» := "8.2.4.2.1"
+  parameters := ["kind", "s"]
+  body := [
+    .forLoop (.assign (.name "n") .is (.num 0)) (.between .lt (.name "n") (.at (.name "PlaceCount") (.name "kind"))) (.step (.after (.name "n") true))
+      (.branch (.between .eq (.at (.at (.name "PlaceOf") (.name "kind")) (.name "n")) (.name "s"))
+        (.give (some (.num 1))) .skip),
+    .give (some (.num 0))]
+
+/-- H264 8.2.4.2.1, from its words. -/
+def KeyOf : Function where
+  name := "KeyOf"
+  «section» := "8.2.4.2.1"
+  parameters := ["s", "mark"]
+  body := [
+    .give (some (.choice (.between .eq (.name "mark") (.num 2)) (.at (.name "LongTermFrameIdxOf") (.name "s")) (.choice (.between .eq (.between .mod (.name "slice_type") (.num 5)) (.num 1)) (.call "PicOrderCnt" [.name "s"]) (.at (.name "FrameNumWrapOf") (.name "s")))))]
+
+/-- H264 8.2.4.2.1, from its words. -/
+def put_places : Function where
+  name := "put_places"
+  «section» := "8.2.4.2.1"
+  parameters := ["kind", "mark", "isDown", "part"]
+  body := [
+    .doLoop
+      (.block [
+        .assign (.name "best") .is (.before .minus (.num 1)),
+        .forLoop (.assign (.name "s") .is (.num 0)) (.between .lt (.name "s") (.num 16)) (.step (.after (.name "s") true))
+          (.branch (.between .and (.between .and (.call "IsEntry" [.name "s", .name "mark"]) (.before .not (.call "is_placed" [.name "kind", .name "s"]))) (.paren (.between .or (.between .eq (.name "part") (.num 0)) (.call "is_in_part" [.name "s", .name "part"]))))
+            (.branch (.between .or (.between .lt (.name "best") (.num 0)) (.paren (.choice (.name "isDown") (.between .gt (.call "KeyOf" [.name "s", .name "mark"]) (.call "KeyOf" [.name "best", .name "mark"])) (.between .lt (.call "KeyOf" [.name "s", .name "mark"]) (.call "KeyOf" [.name "best", .name "mark"])))))
+              (.assign (.name "best") .is (.name "s")) .skip) .skip),
+        .branch (.between .ge (.name "best") (.num 0))
+          (.block [
+            .assign (.at (.at (.name "PlaceOf") (.name "kind")) (.at (.name "PlaceCount") (.name "kind"))) .is (.name "best"),
+            .step (.after (.at (.name "PlaceCount") (.name "kind")) true)]) .skip])
+      (.between .ge (.name "best") (.num 0))]
+
+/-- H264 8.2.4.2.1, from its words. -/
+def put_entry : Function where
+  name := "put_entry"
+  «section» := "8.2.4.2.1"
+  parameters := ["X", "entry"]
+  body := [
+    .assign (.at (.at (.name "RefPicList") (.name "X")) (.name "ListCount")) .is (.name "entry"),
+    .step (.after (.name "ListCount") true)]
+
+/-- H264 8.2.4.2.1, from its words. -/
+def put_frames : Function where
+  name := "put_frames"
+  «section» := "8.2.4.2.1"
+  parameters := ["X"]
+  body := [
+    .assign (.name "ListCount") .is (.num 0),
+    .forLoop (.assign (.name "n") .is (.num 0)) (.between .lt (.name "n") (.at (.name "PlaceCount") (.name "X"))) (.step (.after (.name "n") true))
+      (.step (.call "put_entry" [.name "X", .between .times (.num 2) (.at (.at (.name "PlaceOf") (.name "X")) (.name "n"))])),
+    .forLoop (.assign (.name "n") .is (.num 0)) (.between .lt (.name "n") (.at (.name "PlaceCount") (.num 2))) (.step (.after (.name "n") true))
+      (.step (.call "put_entry" [.name "X", .between .times (.num 2) (.at (.at (.name "PlaceOf") (.num 2)) (.name "n"))]))]
+
+/-- H264 8.2.4.2.1, from its words. -/
+def fill_list : Function where
+  name := "fill_list"
+  «section» := "8.2.4.2.1"
+  parameters := ["X"]
+  body := [
+    .forLoop (.assign (.name "n") .is (.name "ListCount")) (.between .le (.name "n") (.num 33)) (.step (.after (.name "n") true))
+      (.assign (.at (.at (.name "RefPicList") (.name "X")) (.name "n")) .is (.name "NoPicture"))]
+
+/-- H264 8.2.4.2.1, from its words. -/
+def HasReference : Function where
+  name := "HasReference"
+  «section» := "8.2.4.2.1"
+  parameters := []
+  body := [
+    .forLoop (.assign (.name "s") .is (.num 0)) (.between .lt (.name "s") (.num 16)) (.step (.after (.name "s") true))
+      (.branch (.between .and (.before .not (.at (.name "IsMissing") (.name "s"))) (.paren (.between .or (.call "IsEntry" [.name "s", .num 1]) (.call "IsEntry" [.name "s", .num 2]))))
+        (.give (some (.num 1))) .skip),
+    .give (some (.num 0))]
+
+/-- H264 8.2.4.2.3, from its words. -/
+def is_in_part : Function where
+  name := "is_in_part"
+  «section» := "8.2.4.2.3"
+  parameters := ["s", "part"]
+  body := [
+    .branch (.between .eq (.name "part") (.num 1))
+      (.give (some (.choice (.name "field_pic_flag") (.between .le (.call "PicOrderCnt" [.name "s"]) (.call "PicOrderCnt" [.name "CurrPic"])) (.between .lt (.call "PicOrderCnt" [.name "s"]) (.call "PicOrderCnt" [.name "CurrPic"]))))) .skip,
+    .give (some (.between .gt (.call "PicOrderCnt" [.name "s"]) (.call "PicOrderCnt" [.name "CurrPic"])))]
+
+/-- H264 8.2.4.2.3, from its words. -/
+def turn_second_list : Function where
+  name := "turn_second_list"
+  «section» := "8.2.4.2.3"
+  parameters := []
+  body := [
+    .assign (.name "isSame") .is (.between .gt (.name "ListCount") (.num 1)),
+    .forLoop (.assign (.name "n") .is (.num 0)) (.between .lt (.name "n") (.name "ListCount")) (.step (.after (.name "n") true))
+      (.branch (.between .ne (.at (.at (.name "RefPicList") (.num 0)) (.name "n")) (.at (.at (.name "RefPicList") (.num 1)) (.name "n")))
+        (.assign (.name "isSame") .is (.num 0)) .skip),
+    .branch (.name "isSame")
+      (.block [
+        .assign (.name "entry") .is (.at (.at (.name "RefPicList") (.num 1)) (.num 0)),
+        .assign (.at (.at (.name "RefPicList") (.num 1)) (.num 0)) .is (.at (.at (.name "RefPicList") (.num 1)) (.num 1)),
+        .assign (.at (.at (.name "RefPicList") (.num 1)) (.num 1)) .is (.name "entry")]) .skip]
+
+/-- H264 8.2.4.2.5, from its words. -/
+def next_field : Function where
+  name := "next_field"
+  «section» := "8.2.4.2.5"
+  parameters := ["kind", "parity"]
+  body := [
+    .forLoop (.assign (.name "n") .is (.at (.name "NextOf") (.name "parity"))) (.between .lt (.name "n") (.at (.name "PlaceCount") (.name "kind"))) (.step (.after (.name "n") true))
+      (.branch (.between .eq (.at (.at (.name "MarkOf") (.at (.at (.name "PlaceOf") (.name "kind")) (.name "n"))) (.name "parity")) (.paren (.choice (.between .eq (.name "kind") (.num 2)) (.num 2) (.num 1))))
+        (.give (some (.name "n"))) .skip),
+    .give (some (.before .minus (.num 1)))]
+
+/-- H264 8.2.4.2.5, from its words. -/
+def put_fields : Function where
+  name := "put_fields"
+  «section» := "8.2.4.2.5"
+  parameters := ["X", "kind"]
+  body := [
+    .assign (.at (.name "NextOf") (.num 0)) .is (.num 0),
+    .assign (.at (.name "NextOf") (.num 1)) .is (.num 0),
+    .assign (.name "parity") .is (.name "bottom_field_flag"),
+    .whileLoop (.between .or (.between .ge (.call "next_field" [.name "kind", .num 0]) (.num 0)) (.between .ge (.call "next_field" [.name "kind", .num 1]) (.num 0)))
+      (.block [
+        .branch (.between .lt (.call "next_field" [.name "kind", .name "parity"]) (.num 0))
+          (.assign (.name "parity") .is (.between .minus (.num 1) (.name "parity"))) .skip,
+        .assign (.name "n") .is (.call "next_field" [.name "kind", .name "parity"]),
+        .step (.call "put_entry" [.name "X", .between .plus (.between .times (.num 2) (.at (.at (.name "PlaceOf") (.name "kind")) (.name "n"))) (.name "parity")]),
+        .assign (.at (.name "NextOf") (.name "parity")) .is (.between .plus (.name "n") (.num 1)),
+        .assign (.name "parity") .is (.between .minus (.num 1) (.name "parity"))])]
+
+/-- H264 8.2.4.3, from its words. -/
+def begin_change : Function where
+  name := "begin_change"
+  «section» := "8.2.4.3"
+  parameters := ["X", "n"]
+  body := [
+    .assign (.name "modification_of_pic_nums_idc") .is (.at (.at (.name "ChangeOf") (.name "X")) (.name "n")),
+    .assign (.name "abs_diff_pic_num_minus1") .is (.at (.at (.name "ChangeBy") (.name "X")) (.name "n")),
+    .assign (.name "long_term_pic_num") .is (.at (.at (.name "ChangeBy") (.name "X")) (.name "n"))]
+
+/-- H264 8.2.4.3.1, from its words. -/
+def move_entry : Function where
+  name := "move_entry"
+  «section» := "8.2.4.3.1"
+  parameters := ["X", "mark", "number"]
+  body := [
+    .assign (.name "at") .is (.call "place_of" [.name "mark", .name "number"]),
+    .forLoop (.assign (.name "cIdx") .is (.between .plus (.at (.name "num_ref_idx_l_active_minus1") (.name "X")) (.num 1))) (.between .gt (.name "cIdx") (.at (.name "refIdxL") (.name "X"))) (.step (.after (.name "cIdx") false))
+      (.assign (.at (.at (.name "RefPicList") (.name "X")) (.name "cIdx")) .is (.at (.at (.name "RefPicList") (.name "X")) (.between .minus (.name "cIdx") (.num 1)))),
+    .assign (.at (.at (.name "RefPicList") (.name "X")) (.at (.name "refIdxL") (.name "X"))) .is (.name "at"),
+    .step (.after (.at (.name "refIdxL") (.name "X")) true),
+    .assign (.name "nIdx") .is (.at (.name "refIdxL") (.name "X")),
+    .forLoop (.assign (.name "cIdx") .is (.at (.name "refIdxL") (.name "X"))) (.between .le (.name "cIdx") (.between .plus (.at (.name "num_ref_idx_l_active_minus1") (.name "X")) (.num 1))) (.step (.after (.name "cIdx") true))
+      (.branch (.between .ne (.at (.at (.name "RefPicList") (.name "X")) (.name "cIdx")) (.name "at"))
+        (.block [
+          .assign (.at (.at (.name "RefPicList") (.name "X")) (.name "nIdx")) .is (.at (.at (.name "RefPicList") (.name "X")) (.name "cIdx")),
+          .step (.after (.name "nIdx") true)]) .skip)]
+
 /-- H264 8.2.5, from its words. -/
 def IsSecondOfShort : Function where
   name := "IsSecondOfShort"
@@ -261,14 +433,9 @@ def process_8_2_4 : Function where
   «section» := "8.2.4"
   parameters := []
   body := [
-    .step (.call "section 8.2.4, 2" []),
-    .step (.call "section 8.2.4, 5" []),
-    .step (.call "section 8.2.4, 6" []),
-    .step (.call "section 8.2.4, 7" []),
-    .step (.call "section 8.2.4, 8" []),
-    .step (.call "section 8.2.4, 13" []),
-    .step (.call "section 8.2.4, 15" []),
-    .step (.call "section 8.2.4, 19" [])]
+    .step (.call "process_8_2_4_1" []),
+    .step (.call "process_8_2_4_2" []),
+    .step (.call "process_8_2_4_3" [])]
 
 /-- H264 8.2.4.1, from its words. -/
 def process_8_2_4_1 : Function where
@@ -337,9 +504,22 @@ def process_8_2_4_2 : Function where
   «section» := "8.2.4.2"
   parameters := []
   body := [
-    .step (.call "section 8.2.4.2, 1" []),
-    .step (.call "section 8.2.4.2, 3" []),
-    .step (.call "section 8.2.4.2, 4" [])]
+    .block [
+      .block [
+        .assign (.at (.name "PlaceCount") (.num 0)) .is (.num 0),
+        .assign (.at (.name "PlaceCount") (.num 1)) .is (.num 0),
+        .assign (.at (.name "PlaceCount") (.num 2)) .is (.num 0),
+        .branch (.name "field_pic_flag")
+          (.block [
+            .branch (.between .eq (.between .mod (.name "slice_type") (.num 5)) (.num 1))
+              (.step (.call "process_8_2_4_2_4" []))
+              (.step (.call "process_8_2_4_2_2" []))])
+          (.branch (.between .eq (.between .mod (.name "slice_type") (.num 5)) (.num 1))
+            (.step (.call "process_8_2_4_2_3" []))
+            (.step (.call "process_8_2_4_2_1" [])))]],
+    .forLoop (.assign (.name "X") .is (.num 0)) (.between .le (.name "X") (.paren (.between .eq (.between .mod (.name "slice_type") (.num 5)) (.num 1)))) (.step (.after (.name "X") true))
+      (.forLoop (.assign (.name "n") .is (.between .plus (.at (.name "num_ref_idx_l_active_minus1") (.name "X")) (.num 1))) (.between .le (.name "n") (.num 33)) (.step (.after (.name "n") true))
+        (.assign (.at (.at (.name "RefPicList") (.name "X")) (.name "n")) .is (.name "NoPicture")))]
 
 /-- H264 8.2.4.2.1, from its words. -/
 def process_8_2_4_2_1 : Function where
@@ -347,11 +527,12 @@ def process_8_2_4_2_1 : Function where
   «section» := "8.2.4.2.1"
   parameters := []
   body := [
-    .step (.call "section 8.2.4.2.1, 1" []),
-    .step (.call "section 8.2.4.2.1, 2" []),
-    .step (.call "section 8.2.4.2.1, 3" []),
-    .step (.call "section 8.2.4.2.1, 4" []),
-    .step (.call "section 8.2.4.2.1, 5" [])]
+    .step (.call "put_places" [.num 0, .num 1, .num 1, .num 0]),
+    .block [
+      .block [
+        .step (.call "put_places" [.num 2, .num 2, .num 0, .num 0]),
+        .step (.call "put_frames" [.num 0]),
+        .step (.call "fill_list" [.num 0])]]]
 
 /-- H264 8.2.4.2.2, from its words. -/
 def process_8_2_4_2_2 : Function where
@@ -359,13 +540,9 @@ def process_8_2_4_2_2 : Function where
   «section» := "8.2.4.2.2"
   parameters := []
   body := [
-    .step (.call "section 8.2.4.2.2, 1" []),
-    .step (.call "section 8.2.4.2.2, 2" []),
-    .step (.call "section 8.2.4.2.2, 3" []),
-    .step (.call "section 8.2.4.2.2, 5" []),
-    .step (.call "section 8.2.4.2.2, 7" []),
-    .step (.call "section 8.2.4.2.2, 10" []),
-    .step (.call "section 8.2.4.2.2, 13" [])]
+    .step (.call "put_places" [.num 0, .num 1, .num 1, .num 0]),
+    .step (.call "put_places" [.num 2, .num 2, .num 0, .num 0]),
+    .step (.call "process_8_2_4_2_5" [.num 0])]
 
 /-- H264 8.2.4.2.3, from its words. -/
 def process_8_2_4_2_3 : Function where
@@ -373,12 +550,24 @@ def process_8_2_4_2_3 : Function where
   «section» := "8.2.4.2.3"
   parameters := []
   body := [
-    .step (.call "section 8.2.4.2.3, 1" []),
-    .step (.call "section 8.2.4.2.3, 2" []),
-    .step (.call "section 8.2.4.2.3, 3" []),
-    .step (.call "section 8.2.4.2.3, 4" []),
-    .step (.call "section 8.2.4.2.3, 7" []),
-    .step (.call "section 8.2.4.2.3, 15" [])]
+    .block [
+      .block [
+        .step (.call "put_places" [.num 0, .num 1, .num 1, .num 1]),
+        .step (.call "put_places" [.num 0, .num 1, .num 0, .num 0])]],
+    .block [
+      .block [
+        .step (.call "put_places" [.num 2, .num 2, .num 0, .num 0]),
+        .step (.call "put_frames" [.num 0]),
+        .step (.call "fill_list" [.num 0])]],
+    .block [
+      .block [
+        .step (.call "put_places" [.num 1, .num 1, .num 0, .num 2]),
+        .step (.call "put_places" [.num 1, .num 1, .num 1, .num 0])]],
+    .block [
+      .block [
+        .step (.call "put_frames" [.num 1]),
+        .step (.call "fill_list" [.num 1])]],
+    .step (.call "turn_second_list" [])]
 
 /-- H264 8.2.4.2.4, from its words. -/
 def process_8_2_4_2_4 : Function where
@@ -386,25 +575,31 @@ def process_8_2_4_2_4 : Function where
   «section» := "8.2.4.2.4"
   parameters := []
   body := [
-    .step (.call "section 8.2.4.2.4, 1" []),
-    .step (.call "section 8.2.4.2.4, 2" []),
-    .step (.call "section 8.2.4.2.4, 3" []),
-    .step (.call "section 8.2.4.2.4, 8" []),
-    .step (.call "section 8.2.4.2.4, 11" []),
-    .step (.call "section 8.2.4.2.4, 16" []),
-    .step (.call "section 8.2.4.2.4, 20" []),
-    .step (.call "section 8.2.4.2.4, 22" []),
-    .step (.call "section 8.2.4.2.4, 25" []),
-    .step (.call "section 8.2.4.2.4, 26" []),
-    .step (.call "section 8.2.4.2.4, 27" [])]
+    .block [
+      .block [
+        .step (.call "put_places" [.num 0, .num 1, .num 1, .num 1]),
+        .step (.call "put_places" [.num 0, .num 1, .num 0, .num 0])]],
+    .step (.call "put_places" [.num 1, .num 1, .num 0, .num 2]),
+    .step (.call "put_places" [.num 1, .num 1, .num 1, .num 0]),
+    .step (.call "put_places" [.num 2, .num 2, .num 0, .num 0]),
+    .step (.call "process_8_2_4_2_5" [.num 0]),
+    .step (.call "process_8_2_4_2_5" [.num 1]),
+    .step (.call "turn_second_list" [])]
 
 /-- H264 8.2.4.2.5, from its words. -/
 def process_8_2_4_2_5 : Function where
   name := "process_8_2_4_2_5"
   «section» := "8.2.4.2.5"
-  parameters := []
+  parameters := ["X"]
   body := [
-    .step (.call "section 8.2.4.2.5, 2" [])]
+    .block [
+      .block [
+        .assign (.name "ListCount") .is (.num 0),
+        .step (.call "put_fields" [.name "X", .name "X"])]],
+    .block [
+      .block [
+        .step (.call "put_fields" [.name "X", .num 2]),
+        .step (.call "fill_list" [.name "X"])]]]
 
 /-- H264 8.2.4.3, from its words. -/
 def process_8_2_4_3 : Function where
@@ -414,18 +609,42 @@ def process_8_2_4_3 : Function where
   body := [
     .branch (.between .eq (.at (.name "ref_pic_list_modification_flag_l") (.num 0)) (.num 1))
       (.block [
-        .step (.call "section 8.2.4.3, 2" []),
-        .step (.call "section 8.2.4.3, 5" [])]) .skip,
+        .block [
+          .block [
+            .assign (.at (.name "refIdxL") (.num 0)) .is (.num 0),
+            .assign (.at (.name "picNumLPred") (.num 0)) .is (.name "CurrPicNum")]],
+        .forLoop (.assign (.name "n") .is (.num 0)) (.between .lt (.name "n") (.between .minus (.at (.name "ChangeCount") (.num 0)) (.num 1))) (.step (.after (.name "n") true))
+          (.block [
+            .step (.call "begin_change" [.num 0, .name "n"]),
+            .block [
+              .branch (.paren (.between .or (.between .eq (.name "modification_of_pic_nums_idc") (.num 0)) (.between .eq (.name "modification_of_pic_nums_idc") (.num 1))))
+                (.block [
+                  .invoke "process_8_2_4_3_1" [.num 0] []])
+                (.branch (.between .eq (.name "modification_of_pic_nums_idc") (.num 2))
+                  (.block [
+                    .invoke "process_8_2_4_3_2" [.num 0] []]) .skip)]])]) .skip,
     .branch (.between .and (.between .eq (.name "slice_type") (.name "B")) (.between .eq (.at (.name "ref_pic_list_modification_flag_l") (.num 1)) (.num 1)))
       (.block [
-        .step (.call "section 8.2.4.3, 12" []),
-        .step (.call "section 8.2.4.3, 15" [])]) .skip]
+        .block [
+          .block [
+            .assign (.at (.name "refIdxL") (.num 1)) .is (.num 0),
+            .assign (.at (.name "picNumLPred") (.num 1)) .is (.name "CurrPicNum")]],
+        .forLoop (.assign (.name "n") .is (.num 0)) (.between .lt (.name "n") (.between .minus (.at (.name "ChangeCount") (.num 1)) (.num 1))) (.step (.after (.name "n") true))
+          (.block [
+            .step (.call "begin_change" [.num 1, .name "n"]),
+            .block [
+              .branch (.paren (.between .or (.between .eq (.name "modification_of_pic_nums_idc") (.num 0)) (.between .eq (.name "modification_of_pic_nums_idc") (.num 1))))
+                (.block [
+                  .invoke "process_8_2_4_3_1" [.num 1] []])
+                (.branch (.between .eq (.name "modification_of_pic_nums_idc") (.num 2))
+                  (.block [
+                    .invoke "process_8_2_4_3_2" [.num 1] []]) .skip)]])]) .skip]
 
 /-- H264 8.2.4.3.1, from its words. -/
 def process_8_2_4_3_1 : Function where
   name := "process_8_2_4_3_1"
   «section» := "8.2.4.3.1"
-  parameters := []
+  parameters := ["X"]
   body := [
     .branch (.between .eq (.name "modification_of_pic_nums_idc") (.num 0))
       (.block [
@@ -436,26 +655,19 @@ def process_8_2_4_3_1 : Function where
         .branch (.between .ge (.between .plus (.at (.name "picNumLPred") (.name "X")) (.paren (.between .plus (.name "abs_diff_pic_num_minus1") (.num 1)))) (.name "MaxPicNum"))
           (.assign (.at (.name "picNumLNoWrap") (.name "X")) .is (.between .minus (.between .plus (.at (.name "picNumLPred") (.name "X")) (.paren (.between .plus (.name "abs_diff_pic_num_minus1") (.num 1)))) (.name "MaxPicNum")))
           (.assign (.at (.name "picNumLNoWrap") (.name "X")) .is (.between .plus (.at (.name "picNumLPred") (.name "X")) (.paren (.between .plus (.name "abs_diff_pic_num_minus1") (.num 1)))))]),
-    .step (.call "section 8.2.4.3.1, 8" []),
+    .assign (.at (.name "picNumLPred") (.name "X")) .is (.at (.name "picNumLNoWrap") (.name "X")),
     .branch (.between .gt (.at (.name "picNumLNoWrap") (.name "X")) (.name "CurrPicNum"))
       (.assign (.at (.name "picNumL") (.name "X")) .is (.between .minus (.at (.name "picNumLNoWrap") (.name "X")) (.name "MaxPicNum")))
       (.assign (.at (.name "picNumL") (.name "X")) .is (.at (.name "picNumLNoWrap") (.name "X"))),
-    .step (.call "section 8.2.4.3.1, 13" []),
-    .step (.call "section 8.2.4.3.1, 14" []),
-    .step (.call "section 8.2.4.3.1, 15" []),
-    .step (.call "section 8.2.4.3.1, 17" []),
-    .step (.call "section 8.2.4.3.1, 18" [])]
+    .step (.call "move_entry" [.name "X", .num 1, .at (.name "picNumL") (.name "X")])]
 
 /-- H264 8.2.4.3.2, from its words. -/
 def process_8_2_4_3_2 : Function where
   name := "process_8_2_4_3_2"
   «section» := "8.2.4.3.2"
-  parameters := []
+  parameters := ["X"]
   body := [
-    .step (.call "section 8.2.4.3.2, 3" []),
-    .step (.call "section 8.2.4.3.2, 4" []),
-    .step (.call "section 8.2.4.3.2, 6" []),
-    .step (.call "section 8.2.4.3.2, 7" [])]
+    .step (.call "move_entry" [.name "X", .num 2, .name "long_term_pic_num"])]
 
 /-- H264 8.2.5, from its words. -/
 def process_8_2_5 : Function where

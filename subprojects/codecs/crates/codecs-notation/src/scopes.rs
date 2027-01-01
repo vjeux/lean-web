@@ -551,7 +551,9 @@ pub fn scopes(routines: &[Routine], names: &Names) -> Result<Scopes> {
     for own in routines {
         let is_known = |name: &str| names.constants.contains(name) || names.tables.contains_key(name);
         let mut all = uses(&own.function, &references);
-        all.retain(|(name, _)| own.function.parameters.contains(name) || !is_known(name));
+        // A letter can be a variable here, and something that is the same everywhere else.
+        let is_own = |name: &String| own.function.parameters.contains(name) || own.own.contains(name);
+        all.retain(|(name, _)| is_own(name) || !is_known(name));
         for name in &own.outputs {
             if !all.iter().any(|(own, _)| own == name) {
                 problems.push(format!("{} {}: nothing writes {name}", own.section, own.function.name));

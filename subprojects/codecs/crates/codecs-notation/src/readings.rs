@@ -157,6 +157,10 @@ pub struct Readings {
     forms: Vec<Wording>,
     /// The sections about luma that hold for each component, with those below them.
     components: Vec<String>,
+    /// Tables whose columns are the cases: how many rows say which one it is, and what the last row gives.
+    chosen: BTreeMap<(String, usize), (usize, String)>,
+    /// Processes whose values are only worked out where the table at their end asks for them.
+    lazy: BTreeSet<String>,
     /// What functions of the pseudo-code do behind each place where a name gets its value.
     after: Vec<After>,
     /// The tables that say what is called for each value of an element.
@@ -270,7 +274,8 @@ impl Readings {
                 ["case", section, all, ..] => {
                     let all = numbers(all).with_context(what)?;
                     let condition = words[3..].join(" ");
-                    let condition = parse::expression(&Piece::cut(&condition, Form::Code, at + 1)?.signs)?;
+                    let condition =
+                        asked(parse::expression(&Piece::cut(&condition, Form::Code, at + 1)?.signs)?);
                     own.add(section, all[0], Reading::Case(condition, all[all.len() - 1]))?;
                 }
                 // `each 1.2 3-9 C 1 2`
@@ -336,7 +341,7 @@ impl Readings {
                 [
                     "rows",
                     kind @ ("array" | "names" | "codes" | "places" | "line" | "drawn" | "signs" | "column"
-                    | "levels"),
+                    | "levels" | "row"),
                     section,
                     tables,
                     name,
@@ -356,6 +361,14 @@ impl Readings {
                         rest: words[5..].iter().map(|own| own.to_string()).collect(),
                         line: at + 1,
                     });
+                }
+                // `chosen 1.2 3 2 value`: a table whose columns are the cases, by the names of its first two rows; `lazy 1.2`: what stands before it is worked out where it is asked.
+                ["chosen", section, table, count, name] => {
+                    let place = (section.to_string(), table.parse().with_context(what)?);
+                    own.chosen.insert(place, (count.parse().with_context(what)?, name.to_string()));
+                }
+                ["lazy", section] => {
+                    own.lazy.insert(section.to_string());
                 }
                 ["apart", section] => {
                     own.apart.insert(section.into());
@@ -550,6 +563,14 @@ impl Readings {
 
     pub fn is_apart(&self, section: &str) -> bool {
         self.apart.contains(section)
+    }
+
+    pub fn chosen(&self, section: &str, table: usize) -> Option<&(usize, String)> {
+        self.chosen.get(&(section.to_string(), table))
+    }
+
+    pub fn is_lazy(&self, section: &str) -> bool {
+        self.lazy.contains(section)
     }
 
     pub fn inferred(&self) -> &[(String, usize, Expr, Expr)] {

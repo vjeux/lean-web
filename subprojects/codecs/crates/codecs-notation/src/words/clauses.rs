@@ -220,6 +220,10 @@ impl Reader<'_> {
         let condition = if has_condition { Some(self.condition()?) } else { None };
         let mut then = self.aside();
         then.extend(self.one_of(&[", then?", "then"]).unwrap_or_default());
+        // `If a is equal to 0 or …, the process …`: a part of the condition is not read, and is no word of what follows it.
+        if matches!(self.next(), Some("or" | "and")) {
+            return None;
+        }
         // `If a is equal to 1,`, and then nothing: the formula stands below.
         if self.next().is_none() {
             let body = Box::new(Clause::Head { words: vec![], ranges: vec![], after: vec![] });
@@ -305,7 +309,8 @@ impl Reader<'_> {
                 };
                 words.extend(phrase);
                 let mut with = vec![(vec![], own.compared()?)];
-                if mark == "==" {
+                // `not equal to a, b, or c` is none of them.
+                if mark == "==" || mark == "!=" {
                     with.extend(own.attempt(Self::alternatives).unwrap_or_default());
                 }
                 tests.push(Test { words, mark, with });
@@ -371,7 +376,8 @@ impl Reader<'_> {
         };
         let mut all = Vec::new();
         loop {
-            let words = self.one_of(&[",? or", ","])?;
+            // `a or equal to b` says the same again.
+            let words = self.one_of(&[",? or equal to", ",? or", ","])?;
             let is_last = words != [","];
             all.push((words, name(self)?));
             if is_last {

@@ -114,13 +114,13 @@ fn over_one(ranges: &[Range], all: Vec<Stmt>) -> Vec<Stmt> {
     })
 }
 
-/// Whether one of several has to be so of an expression.
+/// Whether one of several has to be so of an expression, or none of them: `not equal to a or b`.
 fn tested(left: &Expr, test: &Test) -> Option<Expr> {
     let all = test.with.iter().map(|(_, with)| match test.mark {
         MULTIPLE => between("==", between("%", left.clone(), paren(with.clone())), Expr::Number("0".into())),
         mark => between(mark, left.clone(), with.clone()),
     });
-    let own = several("||", all)?;
+    let own = several(if test.mark == "!=" { "&&" } else { "||" }, all)?;
     Some(if test.with.len() > 1 { paren(own) } else { own })
 }
 

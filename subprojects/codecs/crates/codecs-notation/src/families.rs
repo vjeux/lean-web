@@ -106,6 +106,10 @@ fn place(name: &str) -> Option<String> {
     if name == "sprime" {
         return Some("Sprime[ Component ]".into());
     }
+    // Above a line its letter stands on no line of its own.
+    if name == "logWDC" {
+        return Some("logWD[ C ]".into());
+    }
     // The arrays of both components of the chroma, which a process is given together.
     if name == "cS_C" {
         return Some("cS_C[ C ]".into());

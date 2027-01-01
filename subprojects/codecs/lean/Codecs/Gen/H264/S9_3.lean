@@ -276,7 +276,7 @@ def process_9_3_3_1_1_6 : Function where
   body := [
     .step (.call "section 9.3.3.1.1.6, 4" []),
     .step (.call "section 9.3.3.1.1.6, 5" []),
-    .step (.call "section 9.3.3.1.1.6, 6" []),
+    .invoke "process_6_4_11_7" [.name "mbPartIdx", .at (.name "sub_mb_type") (.name "mbPartIdx"), .num 0] [{ name := some "mbAddrN", to := .name "mbAddrN", merged := false }, { name := some "mbPartIdxN", to := .name "mbPartIdxN", merged := false }],
     .forLoop (.assign (.name "N") .is (.num 0)) (.between .le (.name "N") (.num 1)) (.step (.after (.name "N") true))
       (.block [
         .branch (.between .and (.between .and (.between .eq (.name "MbaffFrameFlag") (.num 1)) (.between .eq (.at (.name "MbIsField") (.name "CurrMbAddr")) (.num 0))) (.between .eq (.at (.name "MbIsField") (.at (.name "mbAddrN") (.name "N"))) (.num 1)))
@@ -299,7 +299,7 @@ def process_9_3_3_1_1_7 : Function where
   body := [
     .step (.call "section 9.3.3.1.1.7, 4" []),
     .step (.call "section 9.3.3.1.1.7, 5" []),
-    .step (.call "section 9.3.3.1.1.7, 6" []),
+    .invoke "process_6_4_11_7" [.name "mbPartIdx", .at (.name "sub_mb_type") (.name "mbPartIdx"), .name "subMbPartIdx"] [{ name := some "mbAddrN", to := .name "mbAddrN", merged := false }, { name := some "mbPartIdxN", to := .name "mbPartIdxN", merged := false }, { name := some "subMbPartIdxN", to := .name "subMbPartIdxN", merged := false }],
     .branch (.between .eq (.name "ctxIdxOffset") (.num 40))
       (.block [
         .assign (.name "compIdx") .is (.num 0)])
@@ -344,13 +344,8 @@ def process_9_3_3_1_1_9 : Function where
     .branch (.paren (.between .or (.between .or (.between .eq (.name "ctxBlockCat") (.num 0)) (.between .eq (.name "ctxBlockCat") (.num 6))) (.between .eq (.name "ctxBlockCat") (.num 10))))
       (.block [
         .step (.call "section 9.3.3.1.1.9, 14" []),
-        .branch (.there (.at (.name "mbAddrN") (.name "N")))
-          (.block [
-            .step (.call "section 9.3.3.1.1.9, 19" []),
-            .step (.call "section 9.3.3.1.1.9, 20" []),
-            .step (.call "section 9.3.3.1.1.9, 21" [])])
-          (.block [
-            .forget (.at (.name "transBlockN") (.name "N"))])])
+        .step (.call "section 9.3.3.1.1.9, 18" []),
+        .step (.call "section 9.3.3.1.1.9, 22" [])])
       (.branch (.paren (.between .or (.between .eq (.name "ctxBlockCat") (.num 1)) (.between .eq (.name "ctxBlockCat") (.num 2))))
         (.block [
           .invoke "process_6_4_11_4" [.name "luma4x4BlkIdx"] [{ name := some "mbAddrN", to := .at (.name "mbAddrN") (.name "N"), merged := false }, { name := some "luma4x4BlkIdxN", to := .at (.name "luma4x4BlkIdxN") (.name "N"), merged := false }],

@@ -47,14 +47,16 @@ impl Reader<'_> {
         let more = (start..end).find(|&at| self.is_at(at, ", and the variable|variables"));
         let end = more.unwrap_or(end);
         let all = &self.signs[start..end];
-        let word = |own: &Sign| matches!(&*own.text, "invoked" | "invoking");
+        // `run [1.2] on a , b give c .`, as `readings.txt` says it in short.
+        let is_short = all.first().is_some_and(|own| own.text == "run");
+        let word = |own: &Sign| is_short || matches!(&*own.text, "invoked" | "invoking");
         all.iter().any(word).then_some(())?;
         let mut sections = all.iter().filter_map(|own| section(&own.text));
         let number = sections.next().filter(|_| sections.next().is_none())?;
         let place = start + all.iter().position(|own| section(&own.text).is_some())?;
-        // `with a give b`, as `readings.txt` says it in short.
+        // `with a give b`, in the same way.
         let is_split = |at: &usize| self.is_at(*at, INPUT) || self.signs[*at].text == "give";
-        let with = (place..end).find(|&at| self.is_at(at, "with"));
+        let with = (place..end).find(|&at| self.is_at(at, if is_short { "on" } else { "with" }));
         let split = (place..end).find(is_split);
         let split =
             split.or_else(|| (place..end).find(|&at| self.is_at(at, ",? and the output|outputs is|are")));

@@ -125,6 +125,13 @@ pub fn made(own: &Rows, blocks: &[&Block]) -> Result<Vec<(String, Vec<Expr>)>> {
             }
             Ok(vec![(name.clone(), all)])
         }
+        // One row with its numbers, behind the cell that names it.
+        "row" => {
+            let row = rows.get(column(0)?).context("no such row")?;
+            let all: Option<Vec<i64>> = row.iter().skip(1).map(|own| cell(own).ok().flatten()).collect();
+            let all = all.filter(|own| !own.is_empty()).context("a row without numbers")?;
+            Ok(vec![(name.clone(), list(&all))])
+        }
         // A matrix that is drawn: its page has all of its numbers, from the last one to the first, without what stands between them.
         "drawn" => {
             let length: usize = own.rest.first().context("how many digits a number has")?.parse()?;
@@ -485,6 +492,25 @@ pub fn chosen(block: &Block, count: usize) -> Result<Stmt> {
     chain.context("a table without rows")
 }
 
+/// The same for a table on its side, whose columns are the cases: the first `count` rows begin with the names, and the last one has what `to` is then.
+pub fn chosen_across(block: &Block, count: usize, to: &str) -> Result<Stmt> {
+    let rows = rows(block);
+    ensure!(rows.len() == count + 1 && count > 0, "it has {} rows", rows.len());
+    let length = rows[0].len();
+    ensure!(length > 1 && rows.iter().all(|own| own.len() == length), "its rows have several lengths");
+    let mut chain: Option<Stmt> = None;
+    for at in (1..length).rev() {
+        let mut test: Option<Expr> = None;
+        for row in &rows[..count] {
+            let own = between("==", expression(&row[0], block.line)?, expression(&row[at], block.line)?);
+            test = Some(test.map_or(own.clone(), |all| between("&&", all, own)));
+        }
+        let step = Stmt::Set(Expr::Name(to.into()), "=".into(), expression(&rows[count][at], block.line)?);
+        chain = Some(Stmt::If(test.context("no row")?, Box::new(step), chain.map(Box::new)));
+    }
+    chain.context("a table without columns")
+}
+
 /// A function that calls for each value of an element what a table says: a column has the values, `1`, `16..18`, and another one the calls among its words.
 pub fn calls(block: &Block, value: usize, call: usize, name: &str) -> Result<Function> {
     let rows = rows(block);
@@ -630,9 +656,25 @@ mod tests {
         assert!(one("column", "2", "| N | x |\n| A | width |\n").is_err(), "a name that nobody says");
         assert_eq!(one("line", "1 2 3", "| a | 3 | 4 |\n| b | 9 | 8 |\n").unwrap(), [9, 8]);
         assert!(one("line", "1 2 3", "| a | 3 | 5 |\n| b | 9 | 8 |\n").is_err(), "one is left out");
+        assert_eq!(one("row", "2", "| a | 3 | -4 |\n| b | 9 | 8 |\n").unwrap(), [9, 8]);
+        assert!(one("row", "3", "| a | 3 | 4 |\n| b | 9 | 8 |\n").is_err(), "a row that isn't there");
+        assert!(one("row", "1", "| a | 3 | Ewe |\n").is_err(), "a row with a name among its numbers");
         // Where each number of a line stands in a square, row and column behind a letter: the other way round.
         assert_eq!(one("places", "idx c", "| idx | c00 | c10 | c01 | c11 |\n").unwrap(), [0, 2, 1, 3]);
         assert!(one("places", "idx c", "| idx | c00 | c10 | c01 | c01 |\n").is_err(), "a place twice");
+    }
+
+    /// spec 068 FR9, FR21: in a table on its side the columns are the cases (H.264 Table 8-12).
+    #[test]
+    fn cases_stand_in_columns() {
+        let own =
+            |source: &str, count: usize| chosen_across(&block(source), count, "wool").map(|own| signs(&own));
+        assert_eq!(
+            own("| hayN | 0 | 1 |\n| oatN | 2 | 3 |\n| fleece | Ewe | Doe |\n", 2).unwrap(),
+            "if ( hayN == 0 && oatN == 2 ) wool = Ewe else if ( hayN == 1 && oatN == 3 ) wool = Doe"
+        );
+        assert!(own("| hayN | 0 | 1 |\n| fleece | Ewe | Doe |\n", 2).is_err(), "a row is missing");
+        assert!(own("| hayN | 0 | 1 |\n| fleece | Ewe |\n", 1).is_err(), "a case without a value");
     }
 
     /// spec 068 FR9, FR21: a table of codes is a tree whose ends are the rows, and codes of which one begins another are refused.
