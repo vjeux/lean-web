@@ -138,7 +138,8 @@ def evaluate (start : Nat) (first : List Nat) (m : Model) (pos : Nat) (starts : 
     else nodes[pos - n.copy - n.insert]!.shortcut
   let nodes := nodes.modify pos ({ · with shortcut })
   let literals := m.between 0 pos
-  if n.cost ≤ literals then (push starts { pos, last := lastDistances nodes first 4 pos, more := n.cost - literals, cost := n.cost }, nodes)
+  -- The source has only the second condition: a place that nothing leads to costs more than any literals. The first one says the same without what a `log2` gives, which a proof can't see.
+  if (pos = 0 ∨ n.copy ≠ 1) ∧ n.cost ≤ literals then (push starts { pos, last := lastDistances nodes first 4 pos, more := n.cost - literals, cost := n.cost }, nodes)
   else (starts, nodes)
 
 /-- `ComputeMinimumCopyLength`: no shorter copy can lead to a better way: what a copy costs grows with its extra bits. -/
@@ -277,25 +278,25 @@ def create (p : DistanceParams) (size start : Nat) : (way : List Node) → (pos 
     create p size start way (at_ + n.copy) { commands := c.commands.push command, last, insert := 0 }
 
 /-- The first loop of `BrotliCreateHqZopfliBackwardReferences`: what came before at each place of the block. Behind a string longer than `longest` nothing is looked for until it ends. -/
-def findMatches (d : Dictionary) (input : ByteArray) (size start stop : Nat) :
+def findMatches (d : Dictionary) (input : ByteArray) (size start stop : Nat) (depth : Nat := treeDepth) :
     (fuel pos : Nat) → Trees → (found : Array (List Match)) → Trees × Array (List Match)
   | 0, _, t, found => (t, found)
   | fuel + 1, pos, t, found =>
     if size ≤ pos + 3 then (t, found)
     else
-      let (t, own) := findAll t d input (start + pos) (size - pos)
+      let (t, own) := findAll t d input (start + pos) (size - pos) depth
       match own.back? with
-      | none => findMatches d input size start stop fuel (pos + 1) t (found.push [])
+      | none => findMatches d input size start stop depth fuel (pos + 1) t (found.push [])
       | some f =>
         if longest < f.length then
-          let t := t.putRange input (start + pos + 1) (min (start + pos + f.length) stop)
-          findMatches d input size start stop fuel (pos + f.length) t (found.push [f] ++ Array.replicate (f.length - 1) [])
-        else findMatches d input size start stop fuel (pos + 1) t (found.push own.toList)
+          let t := t.putRange input (start + pos + 1) (min (start + pos + f.length) stop) depth
+          findMatches d input size start stop depth fuel (pos + f.length) t (found.push [f] ++ Array.replicate (f.length - 1) [])
+        else findMatches d input size start stop depth fuel (pos + 1) t (found.push own.toList)
 
 /-- `BrotliCreateHqZopfliBackwardReferences`: the commands for the `size` bytes from `start` on, behind those that there are. -/
-def choose (d : Dictionary) (p : DistanceParams) (input : ByteArray) (size start : Nat) (t : Trees) (c : Chosen) : Trees × Chosen :=
+def choose (d : Dictionary) (p : DistanceParams) (input : ByteArray) (size start : Nat) (t : Trees) (c : Chosen) (depth : Nat := treeDepth) : Trees × Chosen :=
   let stop := if treeLength ≤ size then start + size - treeLength + 1 else start
-  let (t, found) := findMatches d input size start stop (size + 1) 0 t #[]
+  let (t, found) := findMatches d input size start stop depth (size + 1) 0 t #[]
   let attempt (m : Model) : Chosen :=
     let nodes := (Array.replicate (size + 1) Node.none).set! 0 { Node.none with copy := 0, code := 0, cost := 0 }
     let nodes := iterate p input size start c.last m found (size + 1) 0 0 [] nodes

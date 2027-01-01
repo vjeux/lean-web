@@ -34,7 +34,7 @@ def compress (format : StreamFormat) (chunks : List ByteArray) : List (List Byte
 def inBuffers (bytes : ByteArray) : List ByteArray := (List.range ((bytes.size + 16383) / 16384)).map fun i => bytes.extract (16384 * i) (16384 * (i + 1))
 
 /-- What the encoder knows of its dictionary, which is made once. -/
-def dictionary : Thunk Brotli.Dictionary := Thunk.mk Brotli.Dictionary.make
+def dictionary : Thunk Brotli.Dictionary := Thunk.mk fun _ => Brotli.Dictionary.make
 
 /-- The pieces for each chunk, and for the end, where `intoBrotliOp` gives `BROTLI_OPERATION_FINISH`. -/
 def brotliPieces (d : Brotli.Dictionary) : (chunks : List ByteArray) → Brotli.Stream → List (List ByteArray)

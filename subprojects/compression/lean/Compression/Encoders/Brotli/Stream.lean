@@ -32,6 +32,10 @@ structure Stream where
   /-- What was written and did not go out, which `last_bytes_` has; at the beginning the window of 22 bits (`EncodeWindowBits`). -/
   out : Bits := Bits.send {} 11 4
 
+/-- A command whose copy has so many bytes more. -/
+def Command.longer (c : Command) (count : Nat) : Command :=
+  { c with copy := c.copy + count, code := c.code + count, symbol := combine (insertCode c.insert) (copyCode (c.code + count)) (c.distance = 0) }
+
 /-- `ExtendLastCommand`: the last copy goes on over the bytes that came since. Gives how many they are. -/
 def extend (input : ByteArray) (processed : Nat) (c : Chosen) : Nat × Chosen :=
   match c.commands.back? with
@@ -42,8 +46,7 @@ def extend (input : ByteArray) (processed : Nat) (c : Chosen) : Nat × Chosen :=
     let most := min (processed - last.copy) mostBackward
     if (code < shortCodes ∨ code - (shortCodes - 1) = distance) ∧ distance ≤ most then
       let count := matchLength input (processed - distance) processed (input.size - processed) 0
-      let command := { last with copy := last.copy + count, code := last.code + count, symbol := combine (insertCode last.insert) (copyCode (last.code + count)) (last.distance = 0) }
-      (count, { c with commands := c.commands.set! (c.commands.size - 1) command })
+      (count, { c with commands := c.commands.set! (c.commands.size - 1) (last.longer count) })
     else (0, c)
 
 /-- `ShouldCompress`: not when there are nearly only literals and these are like noise. -/
@@ -62,12 +65,12 @@ def writeMetaBlock (input : ByteArray) (pos : Nat) (isLast isText : Bool) (saved
   else if !shouldCompress input pos size ((c.commands.map (·.insert)).foldl (· + ·) 0) c.commands.size then plainly
   else
     let p := chooseDistances c.commands {}
-    let commands := c.commands.map (·.withParams {} p)
+    let commands := c.commands.toList.map (·.withParams {} p)
     let plan := plan input pos isText p commands
     match header isText p plan with
     | none => plainly
     | some (e, fields) =>
-      let out := storeCommands input isText plan commands.toList pos e (sendAll b (kindFields isLast size ++ fields))
+      let out := storeCommands input isText plan commands pos e (sendAll b (kindFields isLast size ++ fields))
       let out := if isLast then out.windup else out
       -- `storage_ix` counts from this meta-block on, and not what waits from the ones before it in the same call.
       if size + 4 < out.bytes.size - b.bytes.size then plainly else (out, c.last)
@@ -75,21 +78,28 @@ def writeMetaBlock (input : ByteArray) (pos : Nat) (isLast isText : Bool) (saved
 /-- `WrapPosition`: "Wraps 64-bit input position to 32-bit ring-buffer position preserving "not-a-first-lap" feature." -/
 def wrapped (pos : Nat) : Nat := if 3 * 2 ^ 30 ≤ pos then (1 + (pos / 2 ^ 30 - 1) % 2) * 2 ^ 30 + pos % 2 ^ 30 else pos
 
-/-- `EncodeData`: commands for the bytes since the last call, and a meta-block when there are enough of them or at the end. What a stream without any input has is what one has whose last meta-block had none left. -/
-def Stream.encode (d : Dictionary) (s : Stream) (isLast : Bool) : Stream :=
+/-- The trees and the commands with the bytes since the last call: the first half of `EncodeData`. -/
+def Stream.look (d : Dictionary) (s : Stream) : Trees × Chosen :=
   let size := s.input.size - s.processed
   let trees := (s.trees.grow s.input.size).stitch s.input s.processed size
-  let isText := isMostlyUtf8 s.input s.flushed (s.input.size - s.flushed)
   let (count, chosen) := if s.chosen.insert = 0 then extend s.input s.processed s.chosen else (0, s.chosen)
   let (trees, chosen) := choose d {} s.input (size - count) (s.processed + count) trees chosen
-  let trees := if wrapped s.input.size < wrapped s.processed then trees.reset else trees
-  let literals := (chosen.commands.map (·.insert)).foldl (· + ·) 0
-  let s := { s with processed := s.input.size, trees, chosen }
-  if !isLast && s.input.size - s.flushed + blockSize ≤ mostMetaBlock && literals < mostMetaBlock / 8 && chosen.commands.size < mostMetaBlock / 8 then s
+  (if wrapped s.input.size < wrapped s.processed then trees.reset else trees, chosen)
+
+/-- All commands of a meta-block: the literals that wait for a copy are one more. -/
+def Chosen.all (c : Chosen) : Chosen := if 0 < c.insert then { c with commands := c.commands.push (.ofInsert c.insert), insert := 0 } else c
+
+/-- Whether `EncodeData` waits for more input: one more block has room in the meta-block, and there aren't too many literals or commands. -/
+def Stream.waits (s : Stream) (c : Chosen) : Bool :=
+  s.input.size - s.flushed + blockSize ≤ mostMetaBlock && (c.commands.map (·.insert)).foldl (· + ·) 0 < mostMetaBlock / 8 && c.commands.size < mostMetaBlock / 8
+
+/-- `EncodeData`: commands for the bytes since the last call, and a meta-block when there are enough of them or at the end. What a stream without any input has is what one has whose last meta-block had none left. -/
+def Stream.encode (d : Dictionary) (s : Stream) (isLast : Bool) : Stream :=
+  let (trees, chosen) := s.look d
+  if !isLast && s.waits chosen then { s with processed := s.input.size, trees, chosen }
   else
-    let chosen := if 0 < chosen.insert then { chosen with commands := chosen.commands.push (.ofInsert chosen.insert), insert := 0 } else chosen
-    let (out, last) := writeMetaBlock s.input s.flushed isLast isText s.saved chosen s.out
-    { s with flushed := s.input.size, chosen := ⟨#[], last, 0⟩, saved := last, out }
+    let (out, last) := writeMetaBlock s.input s.flushed isLast (isMostlyUtf8 s.input s.flushed (s.input.size - s.flushed)) s.saved chosen.all s.out
+    { s with processed := s.input.size, trees, flushed := s.input.size, chosen := ⟨#[], last, 0⟩, saved := last, out }
 
 /-- The input that comes with a call, a block after the other: each that is full is encoded at once. -/
 def Stream.feed (d : Dictionary) (chunk : ByteArray) : (fuel pos : Nat) → Stream → Stream

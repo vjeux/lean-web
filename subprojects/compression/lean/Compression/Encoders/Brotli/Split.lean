@@ -101,6 +101,13 @@ def without (pairs : Array Pair) (a b : Nat) : Array Pair := Id.run do
       if kept.size = 1 then front := p
   return kept
 
+/-- The clusters when the two of a pair have become one, which has the number of the first. -/
+def Clusters.union (c : Clusters) (p : Pair) : Clusters where
+  out := c.out.set! p.first { c.out[p.first]!.plus c.out[p.second]! with cost := p.combined }
+  sizes := c.sizes.set! p.first (c.sizes[p.first]! + c.sizes[p.second]!)
+  symbols := c.symbols.map fun s => if s = p.second then p.first else s
+  clusters := c.clusters.filter (· ≠ p.second)
+
 /-- The loop of `BrotliHistogramCombine`: the two whose union saves the most become one, as long as that saves something and then until there are `most` of them. -/
 def combineLoop (most mostPairs : Nat) : (fuel : Nat) → (isForced : Bool) → (pairs : Array Pair) → Clusters → Clusters
   | 0, _, _, c => c
@@ -111,15 +118,8 @@ def combineLoop (most mostPairs : Nat) : (fuel : Nat) → (isForced : Bool) → 
       | some best =>
         if (if isForced then infinite else 0) ≤ best.more then if isForced then c else combineLoop most mostPairs fuel true pairs c
         else
-          let (a, b) := (best.first, best.second)
-          let { out, sizes, symbols, clusters } := c
-          let joined := { out[a]!.plus out[b]! with cost := best.combined }
-          let out := out.set! a joined
-          let sizes := sizes.set! a (sizes[a]! + sizes[b]!)
-          let symbols := symbols.map fun s => if s = b then a else s
-          let clusters := clusters.filter (· ≠ b)
-          let pairs := clusters.foldl (fun pairs other => compareAndPush out sizes a other mostPairs pairs) (without pairs a b)
-          combineLoop most mostPairs fuel isForced pairs { out, sizes, symbols, clusters }
+          let c := c.union best
+          combineLoop most mostPairs fuel isForced (c.clusters.foldl (fun pairs other => compareAndPush c.out c.sizes best.first other mostPairs pairs) (without pairs best.first best.second)) c
 
 /-- `BrotliHistogramCombine` -/
 def combineHistograms (most mostPairs : Nat) (c : Clusters) : Clusters := Id.run do
@@ -139,6 +139,10 @@ def nearest (out : Array Histogram) (clusters : Array Nat) (h : Histogram) (own 
     let other := costWith h out[c]!
     if other < cost then (c, other) else (best, cost)).1
 
+/-- `BrotliHistogramRemap`: the nearest cluster of each of `count` histograms, where the one that the histogram before it has comes first. -/
+def nearestOfAll (c : Clusters) (own : Array Histogram) (count : Nat) : Array Nat :=
+  (List.range count).foldl (init := c.symbols) fun symbols i => symbols.set! i (nearest c.out c.clusters own[i]! (if i = 0 then symbols[0]! else symbols[i - 1]!))
+
 /-- The numbers of some clusters in the order in which they come up first (`BrotliHistogramReindex`), and these clusters. -/
 def reindex (symbols : Array Nat) (size : Nat) : Array Nat × Array Nat :=
   let (_, order, mapped) := symbols.foldl (init := (Array.replicate size none, #[], #[])) fun (numbers, order, mapped) s =>
@@ -148,28 +152,23 @@ def reindex (symbols : Array Nat) (size : Nat) : Array Nat × Array Nat :=
   (mapped, order)
 
 /-- `BrotliClusterHistograms` with `BrotliHistogramRemap`: the histograms that are left of some, 256 at most, and the one of each that there was. -/
-def cluster (all : Array Histogram) : Array Histogram × Array Nat := Id.run do
+def cluster (all : Array Histogram) : Array Histogram × Array Nat :=
   let size := all.size
-  let mut c : Clusters := { out := all.map (·.costed), sizes := .replicate size 1, symbols := .range size, clusters := #[] }
   -- "For the first pass of clustering, we allow all pairs", 64 histograms at a time.
-  let mut left : Array Nat := #[]
-  for i in [0:(size + 63) / 64] do
-    let own := (Array.range (min 64 (size - 64 * i))).map (64 * i + ·)
-    c := combineHistograms 256 2048 { c with clusters := own }
-    left := left ++ c.clusters
-  let n := left.size
+  let (c, left) := (List.range ((size + 63) / 64)).foldl (firstPass size) ({ out := all.map (·.costed), sizes := .replicate size 1, symbols := .range size, clusters := #[] }, #[])
   -- "For the second pass, we limit the total number of histogram pairs."
-  c := combineHistograms 256 (min (64 * n) (n / 2 * n)) { c with clusters := left }
+  let c := combineHistograms 256 (min (64 * left.size) (left.size / 2 * left.size)) { c with clusters := left }
   -- "Find the optimal map from original histograms to the final ones."
-  let mut symbols := c.symbols
-  for i in [0:size] do
-    symbols := symbols.set! i (nearest c.out c.clusters all[i]! (if i = 0 then symbols[0]! else symbols[i - 1]!))
+  let symbols := nearestOfAll c all size
   let empty := Histogram.empty all[0]!.counts.size
-  let mut out := c.clusters.foldl (fun out k => out.set! k empty) c.out
-  for i in [0:size] do
-    out := out.modify symbols[i]! (·.plus all[i]!)
+  let out := (List.range size).foldl (fun out i => out.modify symbols[i]! (·.plus all[i]!)) (c.clusters.foldl (fun out k => out.set! k empty) c.out)
   let (mapped, order) := reindex symbols size
-  return (order.map (out[·]!), mapped)
+  (order.map (out[·]!), mapped)
+where
+  /-- The clusters with those of 64 histograms more, and all that are left. -/
+  firstPass (size : Nat) (before : Clusters × Array Nat) (i : Nat) : Clusters × Array Nat :=
+    let c := combineHistograms 256 2048 { before.1 with clusters := (Array.range (min 64 (size - 64 * i))).map (64 * i + ·) }
+    (c, before.2 ++ c.clusters)
 
 /-! ## Blocks (`block_splitter_inc.h`) -/
 
@@ -217,11 +216,17 @@ def sampled (s : Splitter) (data : Array Nat) (count : Nat) : Array Histogram :=
 def lessAtFirst : Float := 0.77
 def lessForEach : Float := 0.07 / 2000
 
-/-- `FindBlocks`: the histogram for each symbol by which all of them cost the least, where each change of it costs something too. -/
-def findBlocks (s : Splitter) (data : Array Nat) (all : Array Histogram) : ByteArray := Id.run do
+/-- "Trace back from the last position and switch at the marked places": the other loop of `FindBlocks`, over the places before `i`. `width` bytes say for each place which histograms would rather change there. -/
+def traceBack (signals : ByteArray) (width : Nat) : (i : Nat) → (own : UInt8) → (ids : ByteArray) → ByteArray
+  | 0, _, ids => ids
+  | i + 1, own, ids =>
+    let own := if signals[i * width + own.toNat / 8]! &&& (1 <<< (own % 8)) ≠ 0 then ids[i]! else own
+    traceBack signals width i own (setByte ids i own)
+
+/-- The first loop of `FindBlocks`: for each symbol the histogram that is the best one up to there, and which ones would rather change there. -/
+def bestBlocks (s : Splitter) (data : Array Nat) (all : Array Histogram) : ByteArray × ByteArray := Id.run do
   let size := data.size
   let count := all.size
-  if count ≤ 1 then return ⟨.replicate size 0⟩
   -- What a symbol costs in each histogram: `insert_cost`, with `BitCost`.
   let mut costs := FloatArray.emptyWithCapacity (s.alphabet * count)
   for symbol in [0:s.alphabet] do
@@ -255,13 +260,14 @@ def findBlocks (s : Splitter) (data : Array Nat) (all : Array Histogram) : ByteA
         else
           cost := cost.change k c
       signals := signals.push signal
-  -- "Trace back from the last position and switch at the marked places."
-  let mut own := ids[size - 1]!
-  for k in [1:size] do
-    let i := size - 1 - k
-    if signals[i * width + own.toNat / 8]! &&& (1 <<< (own % 8)) ≠ 0 then own := ids[i]!
-    ids := setByte ids i own
-  return ids
+  return (signals, ids)
+
+/-- `FindBlocks`: the histogram for each symbol by which all of them cost the least, where each change of it costs something too. -/
+def findBlocks (s : Splitter) (data : Array Nat) (all : Array Histogram) : ByteArray :=
+  if all.size ≤ 1 then ⟨.replicate data.size 0⟩
+  else
+    let (signals, ids) := bestBlocks s data all
+    traceBack signals ((all.size + 7) / 8) (data.size - 1) ids[data.size - 1]! ids
 
 /-- `RemapBlockIds` and `BuildBlockHistograms`: the histograms by these blocks, in the order in which they come up first. -/
 def rebuilt (s : Splitter) (data : Array Nat) (ids : ByteArray) (count : Nat) : Array Histogram := Id.run do
@@ -287,36 +293,31 @@ def runs (ids : ByteArray) : Array Nat := Id.run do
   return all
 
 /-- `ClusterBlocks`: the blocks get types, of which there are 256 at most, and blocks of the same type that stand side by side become one. -/
-def clusterBlocks (s : Splitter) (data : Array Nat) (ids : ByteArray) : Blocks := Id.run do
+def clusterBlocks (s : Splitter) (data : Array Nat) (ids : ByteArray) : Blocks :=
   let lengths := runs ids
-  let count := lengths.size
-  let mut own : Array Histogram := Array.emptyWithCapacity count
-  let mut pos := 0
-  for length in lengths do
-    own := own.push ((Histogram.empty s.alphabet).addAll data pos length)
-    pos := pos + length
-  let mut all : Array Histogram := #[]
-  let mut sizes : Array Nat := #[]
-  let mut symbols : Array Nat := #[]
-  for i in [0:(count + 63) / 64] do
-    let n := min 64 (count - 64 * i)
-    let c := combineHistograms 64 2048 { out := (own.extract (64 * i) (64 * i + n)).map (·.costed), sizes := .replicate n 1, symbols := .range n, clusters := .range n }
-    let base := all.size
-    all := all ++ c.clusters.map (c.out[·]!)
-    sizes := sizes ++ c.clusters.map (c.sizes[·]!)
-    symbols := symbols ++ c.symbols.map fun s => base + (c.clusters.idxOf s)
+  let own := ofRuns s data lengths.toList 0 (Array.emptyWithCapacity lengths.size)
+  let (all, sizes, symbols) := (List.range ((lengths.size + 63) / 64)).foldl (combined own) (#[], #[], #[])
   let n := all.size
   let c := combineHistograms 256 (min (64 * n) (n / 2 * n)) { out := all, sizes, symbols, clusters := .range n }
-  symbols := c.symbols
-  for i in [0:count] do
-    symbols := symbols.set! i (nearest c.out c.clusters own[i]! (if i = 0 then symbols[0]! else symbols[i - 1]!))
-  let (types, order) := reindex symbols n
-  -- From the last block on, each with those of its type that stand before it.
-  let blocks := (types.toList.zip lengths.toList).foldr (init := ([] : List (Nat × Nat))) fun (type, length) rest =>
-    match rest with
-    | (other, more) :: after => if other = type then (type, length + more) :: after else (type, length) :: rest
-    | [] => [(type, length)]
-  return { types := order.size, blocks }
+  let (types, order) := reindex (nearestOfAll c own lengths.size) n
+  { types := order.size, blocks := joinSame (types.toList.zip lengths.toList) }
+where
+  /-- The histogram of each run, the first of which begins at `pos`. -/
+  ofRuns (s : Splitter) (data : Array Nat) : List Nat → (pos : Nat) → Array Histogram → Array Histogram
+    | [], _, own => own
+    | length :: rest, pos, own => ofRuns s data rest (pos + length) (own.push ((Histogram.empty s.alphabet).addAll data pos length))
+  /-- One round of the first pass: 64 blocks become clusters by themselves, which come behind those that there are. -/
+  combined (own : Array Histogram) (before : Array Histogram × Array Nat × Array Nat) (i : Nat) : Array Histogram × Array Nat × Array Nat :=
+    let (all, sizes, symbols) := before
+    let n := min 64 (own.size - 64 * i)
+    let c := combineHistograms 64 2048 { out := (own.extract (64 * i) (64 * i + n)).map (·.costed), sizes := .replicate n 1, symbols := .range n, clusters := .range n }
+    (all ++ c.clusters.map (c.out[·]!), sizes ++ c.clusters.map (c.sizes[·]!), symbols ++ c.symbols.map fun s => all.size + c.clusters.idxOf s)
+  /-- From the last block on, each with those of its type that stand before it. -/
+  joinSame : List (Nat × Nat) → List (Nat × Nat)
+    | [] => []
+    | (type, length) :: rest => match joinSame rest with
+      | (other, more) :: after => if other = type then (type, length + more) :: after else (type, length) :: (other, more) :: after
+      | [] => [(type, length)]
 
 /-- `SplitByteVector` -/
 def split (s : Splitter) (data : Array Nat) : Blocks :=
@@ -409,90 +410,110 @@ def contextAt (input : ByteArray) (isText : Bool) (pos : Nat) : Nat :=
   let p2 := if 2 ≤ pos then input[pos - 2]! else 0
   if isText then Gen.Brotli.UTF8 p1 p2 else Gen.Brotli.Signed p1 p2
 
+/-- The literals of a command, `count` of them from `pos` on: each is counted by the type of its block and its context. -/
+def countLiterals (input : ByteArray) (isText : Bool) : (count pos : Nat) → Walk → Array Histogram → Walk × Array Histogram
+  | 0, _, w, all => (w, all)
+  | count + 1, pos, w, all => countLiterals input isText count (pos + 1) w.next (all.modify (64 * w.next.type + contextAt input isText pos) (·.add input[pos]!.toNat))
+
+/-- Where the walks over the blocks are, and how often each symbol came up in each block type and context. -/
+structure Counts where
+  literals : Walk
+  commands : Walk
+  distances : Walk
+  ofLiterals : Array Histogram
+  ofCommands : Array Histogram
+  ofDistances : Array Histogram
+
+/-- The loop of `BrotliBuildHistogramsWithContext` over the commands, the first of which begins at `pos`. -/
+def countCommands (input : ByteArray) (isText : Bool) : List Command → (pos : Nat) → Counts → Counts
+  | [], _, c => c
+  | command :: rest, pos, { literals, commands, distances, ofLiterals, ofCommands, ofDistances } =>
+    let ofCommands := ofCommands.modify commands.next.type (·.add command.symbol)
+    let (literals, ofLiterals) := countLiterals input isText command.insert pos literals ofLiterals
+    countCommands input isText rest (pos + command.insert + command.copy) <|
+      if command.hasDistance then
+        { literals, commands := commands.next, distances := distances.next, ofLiterals, ofCommands
+          ofDistances := ofDistances.modify (4 * distances.next.type + command.distanceContext) (·.add command.distance) }
+      else { literals, commands := commands.next, distances, ofLiterals, ofCommands, ofDistances }
+
 /-- `BrotliBuildHistogramsWithContext`: how often each symbol comes up in each block type and context. -/
-def histograms (input : ByteArray) (start : Nat) (isText : Bool) (commands : Array Command) (ofL ofC ofD : Blocks) : Array Histogram × Array Histogram × Array Histogram := Id.run do
-  let mut literals : Array Histogram := .replicate (64 * ofL.types) (.empty 256)
-  let mut lengths : Array Histogram := .replicate ofC.types (.empty 704)
-  let mut distances : Array Histogram := .replicate (4 * ofD.types) (.empty 544)
-  let mut pos := start
-  let mut (l, c, d) := (ofL.walk, ofC.walk, ofD.walk)
-  for command in commands do
-    c := c.next
-    lengths := lengths.modify c.type (·.add command.symbol)
-    for _ in [0:command.insert] do
-      l := l.next
-      literals := literals.modify (64 * l.type + contextAt input isText pos) (·.add input[pos]!.toNat)
-      pos := pos + 1
-    pos := pos + command.copy
-    if command.hasDistance then
-      d := d.next
-      distances := distances.modify (4 * d.type + command.distanceContext) (·.add command.distance)
-  return (literals, lengths, distances)
+def histograms (input : ByteArray) (start : Nat) (isText : Bool) (commands : List Command) (ofL ofC ofD : Blocks) : Counts :=
+  countCommands input isText commands start { literals := ofL.walk, commands := ofC.walk, distances := ofD.walk, ofLiterals := .replicate (64 * ofL.types) (.empty 256)
+                                              ofCommands := .replicate ofC.types (.empty 704), ofDistances := .replicate (4 * ofD.types) (.empty 544) }
+
+/-- The counts while `smoothed` levels them: how many stand side by side since the last time, what they add up to, and what the next one is compared with. -/
+structure Level where
+  counts : Array Nat
+  stride : Nat := 0
+  sum : Nat := 0
+  limit : Nat
+
+/-- The counts side by side before `i` all become their mean, when there are enough of them, and the next ones begin. -/
+def Level.stop (l : Level) (length i : Nat) : Level :=
+  let count := if l.sum = 0 then 0 else max 1 ((l.sum + l.stride / 2) / l.stride)
+  let counts := if 4 ≤ l.stride || 3 ≤ l.stride && l.sum = 0 then (List.range l.stride).foldl (fun counts k => counts.set! (i - k - 1) count) l.counts else l.counts
+  { counts, limit := if i + 2 < length then 256 * (counts[i]! + counts[i + 1]! + counts[i + 2]!) / 3 + 420 else if i < length then 256 * counts[i]! else 0 }
+
+/-- One more count. -/
+def Level.more (l : Level) (length i : Nat) : Level :=
+  let stride := l.stride + 1
+  if i = length then { l with stride }
+  else
+    let sum := l.sum + l.counts[i]!
+    let limit := if 4 ≤ stride then (256 * sum + stride / 2) / stride else l.limit
+    { l with stride, sum, limit := if stride = 4 then limit + 120 else limit }
+
+/-- A round of the last loop of `BrotliOptimizeHuffmanCountsForRle`, where a count that is much unlike the ones before it, or one that is well as it is, stops them. A difference below 0 is a very large number in the source. -/
+def Level.round (good : Array Bool) (length : Nat) (l : Level) (i : Nat) : Level :=
+  let stops := i = length || good[i]! || (i ≠ 0 && good[i - 1]!) || 256 * l.counts[i]! + 1240 < l.limit || l.limit + 1240 ≤ 256 * l.counts[i]!
+  (if stops then l.stop length i else l).more length i
 
 /-- `BrotliOptimizeHuffmanCountsForRle`: "Change the population counts in a way that the consequent Huffman tree compression, especially its RLE-part will be more likely to compress this data more efficiently", for the first `size` symbols. -/
-def smoothed (counts : Array Nat) (size : Nat) : Array Nat := Id.run do
+def smoothed (counts : Array Nat) (size : Nat) : Array Nat :=
   let own := counts.extract 0 size
-  if (own.foldl (fun n c => if c = 0 then n else n + 1) 0) < 16 then return counts
-  -- "Let's make the Huffman code more compatible with RLE encoding": without the zeros at the end.
-  let mut length := size
-  for _ in [0:size] do
-    if length ≠ 0 && own[length - 1]! = 0 then length := length - 1
   let used := own.foldl (fun n c => if c = 0 then n else n + 1) 0
-  let least := own.foldl (fun least c => if c ≠ 0 && c < least then c else least) (2 ^ 30)
-  let mut counts := counts
-  if least < 4 && length - used < 6 then
-    for i in [1:length - 1] do
-      if counts[i - 1]! ≠ 0 && counts[i]! = 0 && counts[i + 1]! ≠ 0 then counts := counts.set! i 1
-  if used < 28 then return counts
-  -- "Mark all population counts that already can be encoded with an RLE code."
-  let mut good : Array Bool := .replicate length false
-  let mut symbol := counts[0]!
-  let mut step := 0
-  for i in [0:length + 1] do
-    if i = length || counts[i]! ≠ symbol then
-      if symbol = 0 && 5 ≤ step || symbol ≠ 0 && 7 ≤ step then
-        for k in [0:step] do good := good.set! (i - k - 1) true
-      step := 1
-      if i ≠ length then symbol := counts[i]!
-    else step := step + 1
-  -- "Replace those population counts that lead to more RLE codes."
-  let mut stride := 0
-  let mut limit := 256 * (counts[0]! + counts[1]! + counts[2]!) / 3 + 420
-  let mut sum := 0
-  for i in [0:length + 1] do
-    -- A difference below 0 is a very large number in the source.
-    if i = length || good[i]! || (i ≠ 0 && good[i - 1]!) || 256 * counts[i]! + 1240 < limit || limit + 1240 ≤ 256 * counts[i]! then
-      if 4 ≤ stride || 3 ≤ stride && sum = 0 then
-        let count := if sum = 0 then 0 else max 1 ((sum + stride / 2) / stride)
-        for k in [0:stride] do counts := counts.set! (i - k - 1) count
-      stride := 0
-      sum := 0
-      limit := if i + 2 < length then 256 * (counts[i]! + counts[i + 1]! + counts[i + 2]!) / 3 + 420 else if i < length then 256 * counts[i]! else 0
-    stride := stride + 1
-    if i ≠ length then
-      sum := sum + counts[i]!
-      if 4 ≤ stride then limit := (256 * sum + stride / 2) / stride
-      if stride = 4 then limit := limit + 120
-  return counts
+  if used < 16 then counts
+  else
+    -- "Let's make the Huffman code more compatible with RLE encoding": without the zeros at the end.
+    let length := size - (own.toList.reverse.takeWhile (· = 0)).length
+    let least := own.foldl (fun least c => if c ≠ 0 && c < least then c else least) (2 ^ 30)
+    let counts := if least < 4 && length - used < 6 then (List.range (length - 2)).foldl fillHole counts else counts
+    -- "Replace those population counts that lead to more RLE codes."
+    if used < 28 then counts
+    else (List.range (length + 1)).foldl (Level.round (repeating counts length) length) { counts, limit := 256 * (counts[0]! + counts[1]! + counts[2]!) / 3 + 420 } |>.counts
+where
+  /-- A symbol that doesn't come up, between two that do, counts once. -/
+  fillHole (counts : Array Nat) (k : Nat) : Array Nat := if counts[k]! ≠ 0 && counts[k + 1]! = 0 && counts[k + 2]! ≠ 0 then counts.set! (k + 1) 1 else counts
+  /-- "Mark all population counts that already can be encoded with an RLE code." -/
+  repeating (counts : Array Nat) (length : Nat) : Array Bool := Id.run do
+    let mut good : Array Bool := .replicate length false
+    let mut symbol := counts[0]!
+    let mut step := 0
+    for i in [0:length + 1] do
+      if i = length || counts[i]! ≠ symbol then
+        if symbol = 0 && 5 ≤ step || symbol ≠ 0 && 7 ≤ step then
+          for k in [0:step] do good := good.set! (i - k - 1) true
+        step := 1
+        if i ≠ length then symbol := counts[i]!
+      else step := step + 1
+    return good
 
 /-- `BrotliBuildMetaBlock` with `BrotliOptimizeHistograms`, for commands whose distances have their symbols by `p` already. -/
-def plan (input : ByteArray) (start : Nat) (isText : Bool) (p : DistanceParams) (commands : Array Command) : Plan :=
-  let literals := Id.run do
-    let mut all : Array Nat := #[]
-    let mut pos := start
-    for c in commands do
-      for k in [0:c.insert] do all := all.push input[pos + k]!.toNat
-      pos := pos + c.insert + c.copy
-    return all
-  let ofL := split ofLiterals literals
-  let ofC := split ofCommands (commands.map (·.symbol))
-  let ofD := split ofDistances ((commands.filter (·.hasDistance)).map (·.distance))
-  let (l, c, d) := histograms input start isText commands ofL ofC ofD
-  let (l, literalMap) := cluster l
-  let (d, distanceMap) := cluster d
+def plan (input : ByteArray) (start : Nat) (isText : Bool) (p : DistanceParams) (commands : List Command) : Plan :=
+  let ofL := split ofLiterals (literalsOf input commands start #[])
+  let ofC := split ofCommands (commands.map (·.symbol)).toArray
+  let ofD := split ofDistances ((commands.filter (·.hasDistance)).map (·.distance)).toArray
+  let counts := histograms input start isText commands ofL ofC ofD
+  let (l, literalMap) := cluster counts.ofLiterals
+  let (d, distanceMap) := cluster counts.ofDistances
   { literals := ofL, commands := ofC, distances := ofD, literalMap, distanceMap
     ofLiterals := l.map fun h => smoothed h.counts 256
-    ofCommands := c.map fun h => smoothed h.counts 704
+    ofCommands := counts.ofCommands.map fun h => smoothed h.counts 704
     ofDistances := d.map fun h => smoothed h.counts p.alphabet }
+where
+  /-- `CopyLiteralsToByteArray`: all literals one after the other. -/
+  literalsOf (input : ByteArray) : List Command → (pos : Nat) → (all : Array Nat) → Array Nat
+    | [], _, all => all
+    | c :: rest, pos, all => literalsOf input rest (pos + c.insert + c.copy) ((List.range c.insert).foldl (fun all k => all.push input[pos + k]!.toNat) all)
 
 end Compression.Encoders.Brotli

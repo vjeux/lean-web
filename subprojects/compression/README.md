@@ -203,9 +203,9 @@ open Compression
 -- [some "The input data is corrupted: incorrect header check"]
 ```
 
-What such an encoder writes decodes to what the page wrote, whatever its chunks are: `Encoders.Chromium.chromium_streams_decode_to_their_input` and its siblings for Firefox and WebKit.
+What such an encoder writes decodes to what the page wrote, whatever its chunks are: `Encoders.Chromium.chromium_streams_decode_to_their_input` and its siblings for Firefox and WebKit, and `Encoders.Firefox.firefox_brotli_streams_decode_to_their_input` for `brotli`.
 
-**What isn't here yet:** the same theorem for what Firefox writes in `brotli`; [the plan](specs/062-compression/plan.md) has the order.
+**What isn't here:** the frames that Zstandard had before its version 0.8, which RFC 8878 leaves out, and an encoder that is no browser's: for one of your own there are the relations above.
 
 ## What is in this folder
 

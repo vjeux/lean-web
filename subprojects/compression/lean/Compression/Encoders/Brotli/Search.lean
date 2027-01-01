@@ -50,20 +50,17 @@ def addEntry (table : Array (List Entry)) (e : Entry) : Array (List Entry) :=
   let key := e.key
   if table[key]!.any fun other => other.length = e.length && other.bytes == e.bytes then table else table.modify key (e :: ·)
 
+/-- The entries of one kind for all words of a length that `when` says yes to. -/
+def addWords (length kind : Nat) (when : List UInt8 → Bool) (table : Array (List Entry)) : Array (List Entry) :=
+  (List.range (2 ^ Gen.Brotli.sizeBits[length]!)).foldl (fun table i => if when (word length i) then addEntry table (.of length i kind) else table) table
+
 /-- `DoBrotliEncoderInitStaticDictionaryLut`: what `kStaticDictionaryWords` and `kStaticDictionaryBuckets` have, which that function makes out of the dictionary: for each value of `Hash15` the words that begin so. For each length those come first that are
 as the dictionary has them, then those with a capital letter, and then those of ASCII in capital letters, each unless it is there already. The source has the numbers of a table; the words themselves are here, and a list for each value. -/
-def dictionaryTable : Array (List Entry) := Id.run do
-  let mut table : Array (List Entry) := .replicate 32768 []
-  for length in [4:25] do
-    let count := 2 ^ Gen.Brotli.sizeBits[length]!
-    for i in [0:count] do
-      table := addEntry table (.of length i 0)
-    for i in [0:count] do
-      if isSmall ((word length i).headD 0) then table := addEntry table (.of length i 1)
-    for i in [0:count] do
-      let own := word length i
-      if own.all (· < 128) && (own.drop 1).any isSmall then table := addEntry table (.of length i 2)
-  return table
+def dictionaryTable (buckets : Nat) : Array (List Entry) :=
+  (List.range 21).foldl (init := .replicate buckets []) fun table k =>
+    let table := addWords (4 + k) 0 (fun _ => true) table
+    let table := addWords (4 + k) 1 (fun own => isSmall (own.headD 0)) table
+    addWords (4 + k) 2 (fun own => own.all (· < 128) && (own.drop 1).any isSmall) table
 
 /-- The transformations of the text that put `pre` before a word and apply an elementary one to it, by their numbers, with what they put behind it. -/
 def transformsWith (pre : List UInt8) (kind : Nat) : List (Nat × ByteArray) :=
@@ -79,12 +76,15 @@ structure Dictionary where
   /-- Behind `.`, `e `, `s `, `, `, a no-break space, ` the ` and `.com/`. -/
   behind : List (ByteArray × List (Nat × ByteArray))
 
-def Dictionary.make (_ : Unit) : Dictionary where
-  table := dictionaryTable
+def Dictionary.make (buckets : Nat := 2 ^ 15) : Dictionary where
+  table := dictionaryTable buckets
   plain := [0, 1, 2].map (transformsWith [])
   spaced := [0, 1, 2].map (transformsWith [0x20])
-  behind := ["e ", "s ", ", ", " the ", ".com/"].map (fun pre => (pre.toUTF8, transformsWith pre.toUTF8.data.toList 0)) ++
-    [(⟨#[0xC2, 0xA0]⟩, transformsWith [0xC2, 0xA0] 0), (⟨#[0x2E]⟩, transformsWith [0x2E] 0)]
+  behind := prefixes.map fun pre => (pre.toByteArray, transformsWith pre 0)
+where
+  /-- `e `, `s `, `, `, ` the `, `.com/`, a no-break space, and `.`. -/
+  prefixes : List (List UInt8) :=
+    [[0x65, 0x20], [0x73, 0x20], [0x2C, 0x20], [0x20, 0x74, 0x68, 0x65, 0x20], [0x2E, 0x63, 0x6F, 0x6D, 0x2F], [0xC2, 0xA0], [0x2E]]
 
 /-- `BROTLI_MAX_STATIC_DICTIONARY_MATCH_LEN` -/
 def mostWord : Nat := 37
@@ -211,35 +211,38 @@ def descend (input : ByteArray) (cur most backward : Nat) (reroots : Bool) :
         let forest := if reroots then forest.set! right prev else forest
         descend input cur most backward reroots fuel forest[node]! left node bestLeft length best forest found
 
+/-- `HashBytes`: the bucket of a string. -/
+def keyAt (input : ByteArray) (p : Nat) : Nat := hash 17 input[p]! input[p + 1]! input[p + 2]! input[p + 3]!
+
 /-- `StoreAndFindMatches`: the strings before `cur` that are longer than `best` and than those nearer. The position becomes the root when there is enough behind it. -/
-def Trees.store (t : Trees) (input : ByteArray) (cur most backward best : Nat) (found : Array Match) : Trees × Array Match :=
-  let key := hash 17 input[cur]! input[cur + 1]! input[cur + 2]! input[cur + 3]!
+def Trees.store (t : Trees) (input : ByteArray) (cur most backward best : Nat) (found : Array Match) (depth : Nat := treeDepth) : Trees × Array Match :=
+  let key := keyAt input cur
   let reroots := treeLength ≤ most
   let node := 2 * (cur % windowSize)
   let { buckets, forest } := t
   let prev := buckets[key]!
-  let (forest, found) := descend input cur most backward reroots treeDepth prev node (node + 1) 0 0 best forest found
+  let (forest, found) := descend input cur most backward reroots depth prev node (node + 1) 0 0 best forest found
   ({ buckets := if reroots then buckets.set! key (cur + 1) else buckets, forest }, found)
 
 /-- `Store` -/
-def Trees.put (t : Trees) (input : ByteArray) (cur : Nat) : Trees := (t.store input cur treeLength mostBackward treeLength #[]).1
+def Trees.put (t : Trees) (input : ByteArray) (cur : Nat) (depth : Nat := treeDepth) : Trees := (t.store input cur treeLength mostBackward treeLength #[] depth).1
 
 /-- The trees without anything in them (`HasherReset`, and `Prepare` of this kind of hasher). -/
 def Trees.reset (t : Trees) : Trees := { t with buckets := .replicate (2 ^ 17) 0 }
 
 /-- `StoreRange`: of a long string only the last 63 positions, and every eighth one before them when there are many. -/
-def Trees.putRange (t : Trees) (input : ByteArray) (start stop : Nat) : Trees :=
+def Trees.putRange (t : Trees) (input : ByteArray) (start stop : Nat) (depth : Nat := treeDepth) : Trees :=
   let i := if start + 63 ≤ stop then stop - 63 else start
-  let t := if start + 512 ≤ i then (List.range ((i - start + 7) / 8)).foldl (fun t k => t.put input (start + 8 * k)) t else t
-  (List.range (stop - i)).foldl (fun t k => t.put input (i + k)) t
+  let t := if start + 512 ≤ i then (List.range ((i - start + 7) / 8)).foldl (fun t k => t.put input (start + 8 * k) depth) t else t
+  (List.range (stop - i)).foldl (fun t k => t.put input (i + k) depth) t
 
 /-- `StitchToPreviousBlock`: the last 127 positions before a block, which could not be stored while the block wasn't there. -/
-def Trees.stitch (t : Trees) (input : ByteArray) (pos size : Nat) : Trees :=
+def Trees.stitch (t : Trees) (input : ByteArray) (pos size : Nat) (depth : Nat := treeDepth) : Trees :=
   if 3 ≤ size && treeLength ≤ pos then
     let start := pos - treeLength + 1
     (List.range (min pos (start + size) - start)).foldl (init := t) fun t k =>
       let i := start + k
-      (t.store input i treeLength (windowSize - 1 - max 15 (pos - i)) treeLength #[]).1
+      (t.store input i treeLength (windowSize - 1 - max 15 (pos - i)) treeLength #[] depth).1
   else t
 
 /-- The first loop of `FindAllMatches`: what is as long as two bytes and comes within the 64 positions before, until something has three. -/
@@ -253,11 +256,11 @@ def near (input : ByteArray) (cur most : Nat) : (left i best : Nat) → (found :
       if best < length then near input cur most left (i - 1) length (found.push ⟨cur - i, length, length⟩) else near input cur most left (i - 1) best found
 
 /-- `FindAllMatches`: strings that came before `cur`, each longer than the one before it, and then words of the dictionary that are longer still. -/
-def findAll (t : Trees) (d : Dictionary) (input : ByteArray) (cur most : Nat) : Trees × Array Match :=
+def findAll (t : Trees) (d : Dictionary) (input : ByteArray) (cur most : Nat) (depth : Nat := treeDepth) : Trees × Array Match :=
   let backward := min cur mostBackward
   let stop := cur - 64
   let (best, found) := near input cur most (cur - 1 - stop) (cur - 1) 1 #[]
-  let (t, found) := if best < most then t.store input cur most backward best found else (t, found)
+  let (t, found) := if best < most then t.store input cur most backward best found depth else (t, found)
   let best := (found.back?.map (·.length)).getD best
   let least := max 4 (best + 1)
   let words := d.search input cur least most

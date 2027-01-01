@@ -205,9 +205,11 @@ def typeSymbols : (last second : Nat) → (blocks : List (Nat × Nat)) → List 
 /-- How often each symbol comes up. -/
 def countsOf (size : Nat) (symbols : List Nat) : Array Nat := symbols.foldl (fun counts s => counts.modify s (· + 1)) (.replicate size 0)
 
-/-- `BuildAndStoreBlockSplitCode`: what the header says of the blocks of a category. The type of the first one is 0 and is not written. -/
+/-- `BuildAndStoreBlockSplitCode`: what the header says of the blocks of a category. The type of the first one is 0 and is not written. None for more than 256 types, which the format doesn't have: `clusterBlocks` leaves 256 at most, for
+any two of more would cost less as one, and that hangs on logarithms, of which a proof knows nothing. -/
 def switchesOf (b : Blocks) : Option (Option Switches × List Field) :=
   if b.types ≤ 1 then some (none, countFields 1)
+  else if 256 < b.types then none
   else do
     let types ← codingOf (countsOf (b.types + 2) (typeSymbols 1 0 b.blocks).tail) (b.types + 2)
     let lengths ← codingOf (countsOf 26 (b.blocks.map (lengthSymbol ·.2))) 26
@@ -233,9 +235,10 @@ def zeroRuns (most : Nat) : (fuel count : Nat) → List Run
 def mapSymbols (most : Nat) (runs : List (Nat × Nat)) : List Run :=
   runs.flatMap fun (v, count) => if v = 0 then zeroRuns most count count else List.replicate count (v + most, 0)
 
-/-- `EncodeContextMap` -/
+/-- `EncodeContextMap`. None for more than 256 codes, as in `switchesOf`. -/
 def mapFields (map : List Nat) (codes : Nat) : Option (List Field) :=
   if codes ≤ 1 then some (countFields 1)
+  else if 256 < codes then none
   else
     let runs := group (moveToFront (List.range codes) map)
     let longest := (runs.filter (·.1 = 0)).foldl (fun n r => max n r.2) 0

@@ -156,7 +156,7 @@ CopyLiteralsToByteArray/1 Compression.Encoders.Brotli.plan
   static void CopyLiteralsToByteArray(const Command* cmds, const size_t
 MyRand/1 Compression.Encoders.Brotli.random
   static BROTLI_INLINE uint32_t MyRand(uint32_t* seed) { *seed *= 16807U;
-BitCost/1 Compression.Encoders.Brotli.findBlocks
+BitCost/1 Compression.Encoders.Brotli.bestBlocks
   static BROTLI_INLINE double BitCost(size_t count) { return count == 0 ?
 BrotliInitBlockSplit/1 Compression.Encoders.Brotli.Blocks
   void BrotliInitBlockSplit(BlockSplit* self) { self->num_types = 0;
@@ -170,7 +170,7 @@ RandomSample/1 Compression.Encoders.Brotli.sampled
   static void FN(RandomSample)(uint32_t* seed, const DataType* data, size_t
 RefineEntropyCodes/1 Compression.Encoders.Brotli.sampled
   static void FN(RefineEntropyCodes)(const DataType* data, size_t length,
-FindBlocks/1 Compression.Encoders.Brotli.findBlocks
+FindBlocks/1 Compression.Encoders.Brotli.findBlocks, Compression.Encoders.Brotli.bestBlocks, Compression.Encoders.Brotli.traceBack
   static size_t FN(FindBlocks)(const DataType* data, const size_t length,
 RemapBlockIds/1 Compression.Encoders.Brotli.rebuilt
   static size_t FN(RemapBlockIds)(uint8_t* block_ids, const size_t length,
@@ -244,11 +244,11 @@ ClusterCostDiff/1 Compression.Encoders.Brotli.clusterCost
   static BROTLI_INLINE double ClusterCostDiff(size_t size_a, size_t size_b)
 BrotliCompareAndPushToQueue/1 Compression.Encoders.Brotli.compareAndPush
   BROTLI_INTERNAL void FN(BrotliCompareAndPushToQueue)( const
-BrotliHistogramCombine/1 Compression.Encoders.Brotli.combineHistograms, Compression.Encoders.Brotli.combineLoop, Compression.Encoders.Brotli.without
+BrotliHistogramCombine/1 Compression.Encoders.Brotli.combineHistograms, Compression.Encoders.Brotli.combineLoop, Compression.Encoders.Brotli.Clusters.union, Compression.Encoders.Brotli.without
   BROTLI_INTERNAL size_t FN(BrotliHistogramCombine)(HistogramType* out,
 BrotliHistogramBitCostDistance/1 Compression.Encoders.Brotli.costWith
   BROTLI_INTERNAL double FN(BrotliHistogramBitCostDistance)( const
-BrotliHistogramRemap/1 Compression.Encoders.Brotli.cluster, Compression.Encoders.Brotli.nearest
+BrotliHistogramRemap/1 Compression.Encoders.Brotli.cluster, Compression.Encoders.Brotli.nearestOfAll, Compression.Encoders.Brotli.nearest
   BROTLI_INTERNAL void FN(BrotliHistogramRemap)(const HistogramType* in,
 BrotliHistogramReindex/1 Compression.Encoders.Brotli.reindex
   BROTLI_INTERNAL size_t FN(BrotliHistogramReindex)(MemoryManager* m,
@@ -318,11 +318,11 @@ BrotliEncoderCreateInstance/1 Compression.Encoders.Brotli.Stream
   BrotliEncoderState* BrotliEncoderCreateInstance( brotli_alloc_func
 CopyInputToRingBuffer/1 Compression.Encoders.Brotli.Stream.feed
   static void CopyInputToRingBuffer(BrotliEncoderState* s, const size_t
-UpdateLastProcessedPos/1 Compression.Encoders.Brotli.Stream.encode, Compression.Encoders.Brotli.wrapped
+UpdateLastProcessedPos/1 Compression.Encoders.Brotli.Stream.look, Compression.Encoders.Brotli.wrapped
   static BROTLI_BOOL UpdateLastProcessedPos(BrotliEncoderState* s) {
-ExtendLastCommand/1 Compression.Encoders.Brotli.extend
+ExtendLastCommand/1 Compression.Encoders.Brotli.extend, Compression.Encoders.Brotli.Command.longer
   static void ExtendLastCommand(BrotliEncoderState* s, uint32_t* bytes,
-EncodeData/1 Compression.Encoders.Brotli.Stream.encode
+EncodeData/1 Compression.Encoders.Brotli.Stream.encode, Compression.Encoders.Brotli.Stream.look, Compression.Encoders.Brotli.Stream.waits, Compression.Encoders.Brotli.Chosen.all
   static BROTLI_BOOL EncodeData( BrotliEncoderState* s, const BROTLI_BOOL
 InjectFlushOrPushOutput/1 Compression.Encoders.Brotli.Stream.take, Compression.Encoders.Firefox.inBuffers
   static BROTLI_BOOL InjectFlushOrPushOutput(BrotliEncoderState* s, size_t*
@@ -350,7 +350,7 @@ BrotliWriteHuffmanTreeRepetitions/1 Compression.Encoders.Brotli.repeated
   static void BrotliWriteHuffmanTreeRepetitions( const uint8_t
 BrotliWriteHuffmanTreeRepetitionsZeros/1 Compression.Encoders.Brotli.repeatedZeros
   static void BrotliWriteHuffmanTreeRepetitionsZeros( size_t repetitions,
-BrotliOptimizeHuffmanCountsForRle/1 Compression.Encoders.Brotli.smoothed
+BrotliOptimizeHuffmanCountsForRle/1 Compression.Encoders.Brotli.smoothed, Compression.Encoders.Brotli.Level, Compression.Encoders.Brotli.Level.round, Compression.Encoders.Brotli.Level.stop, Compression.Encoders.Brotli.Level.more
   void BrotliOptimizeHuffmanCountsForRle(size_t length, uint32_t* counts,
 DecideOverRleUse/1 Compression.Encoders.Brotli.decideRuns
   static void DecideOverRleUse(const uint8_t* depth, const size_t length,
@@ -412,7 +412,7 @@ HashTypeLength_(modules/brotli/enc/hash_to_binary_tree_inc.h)/1 Compression.Enco
   static BROTLI_INLINE size_t FN(HashTypeLength)(void) { return 4; }
 StoreLookahead_(modules/brotli/enc/hash_to_binary_tree_inc.h)/1 Compression.Encoders.Brotli.choose
   static BROTLI_INLINE size_t FN(StoreLookahead)(void) { return
-HashBytes_(modules/brotli/enc/hash_to_binary_tree_inc.h)/1 Compression.Encoders.Brotli.hash, Compression.Encoders.Brotli.Trees.store
+HashBytes_(modules/brotli/enc/hash_to_binary_tree_inc.h)/1 Compression.Encoders.Brotli.hash, Compression.Encoders.Brotli.keyAt
   static uint32_t FN(HashBytes)(const uint8_t* BROTLI_RESTRICT data) {
 Initialize_(modules/brotli/enc/hash_to_binary_tree_inc.h)/1 Compression.Encoders.Brotli.Trees, Compression.Encoders.Brotli.Trees.grow
   static void FN(Initialize)( HasherCommon* common, HashToBinaryTree*
@@ -438,7 +438,7 @@ InitBlockSplitIterator/1 Compression.Encoders.Brotli.Blocks.walk
   static void InitBlockSplitIterator(BlockSplitIterator* self, const
 BlockSplitIteratorNext/1 Compression.Encoders.Brotli.Walk.next
   static void BlockSplitIteratorNext(BlockSplitIterator* self) { if
-BrotliBuildHistogramsWithContext/1 Compression.Encoders.Brotli.histograms, Compression.Encoders.Brotli.contextAt
+BrotliBuildHistogramsWithContext/1 Compression.Encoders.Brotli.histograms, Compression.Encoders.Brotli.countCommands, Compression.Encoders.Brotli.countLiterals, Compression.Encoders.Brotli.contextAt
   void BrotliBuildHistogramsWithContext( const Command* cmds, const size_t
 BROTLI_NUM_HISTOGRAM_DISTANCE_SYMBOLS/1 Compression.Encoders.Brotli.ofDistances
   #define BROTLI_NUM_HISTOGRAM_DISTANCE_SYMBOLS 544
@@ -500,7 +500,7 @@ BROTLI_LONG_COPY_QUICK_STEP/1 Compression.Encoders.Brotli.iterate
   #define BROTLI_LONG_COPY_QUICK_STEP 16384
 MAX_ZOPFLI_LEN_QUALITY_11/1 Compression.Encoders.Brotli.longest
   #define MAX_ZOPFLI_LEN_QUALITY_11 325
-HQ_ZOPFLIFICATION_QUALITY/1 Compression.Encoders.Brotli.Stream.encode
+HQ_ZOPFLIFICATION_QUALITY/1 Compression.Encoders.Brotli.Stream.look
   #define HQ_ZOPFLIFICATION_QUALITY 11
 MIN_QUALITY_FOR_HQ_BLOCK_SPLITTING/1 Compression.Encoders.Brotli.writeMetaBlock, Compression.Encoders.Brotli.plan
   #define MIN_QUALITY_FOR_HQ_BLOCK_SPLITTING 10
@@ -530,7 +530,7 @@ BROTLI_ENC_STATIC_DICT_LUT_NUM_ITEMS/1 Compression.Encoders.Brotli.dictionaryTab
   #define BROTLI_ENC_STATIC_DICT_LUT_NUM_ITEMS 31705
 kStaticDictionaryBuckets/1 Compression.Encoders.Brotli.dictionaryTable
   const BROTLI_MODEL("small") uint16_t
-kStaticDictionaryWords/1 Compression.Encoders.Brotli.dictionaryTable, Compression.Encoders.Brotli.addEntry
+kStaticDictionaryWords/1 Compression.Encoders.Brotli.dictionaryTable, Compression.Encoders.Brotli.addWords, Compression.Encoders.Brotli.addEntry
   const BROTLI_MODEL("small") DictWord
 BrotliParseAsUTF8/1 Compression.Encoders.Brotli.parseAsUtf8
   static size_t BrotliParseAsUTF8( int* symbol, const uint8_t* input,
