@@ -808,7 +808,7 @@ def ready : Except String Ready := do
   let isTheTexts (id : Name) : Bool := texts.any (·.algs.contains id)
   let stand := (ownSteps ++ ownAtoms).filter fun a => !isTheTexts a.id
   let shell := { Run.Interfaces.shell with
-    algs := .ofEntries (Run.Interfaces.shell.algs.toList ++ stand.map fun a => (a.id, a))
+    algs := ← Run.Interfaces.withoutTwice (Run.Interfaces.shell.algs.toList ++ stand.map fun a => (a.id, a))
     fills := Run.Interfaces.shell.fills.filter (·.id != n%"HostDefineGlobalProperties") ++ [defineGlobalProperties] }
   let others := reals ++ [(n%"Operations.Fetch", n%"Fetch"), (n%"Operations.QueueAnElementTask", n%"QueueAnElementTask"), (n%"Operations.TheLanguagePreferencesOfTheUser", n%"TheLanguagePreferencesOfTheUser")].filterMap fun (own, theirs) =>
     (ownSteps.find? (·.id == own)).map ({ · with id := theirs })

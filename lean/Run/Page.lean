@@ -109,17 +109,17 @@ def besideTheTexts : List Alg := [printAll, takeTheAnswer, openAPage, theTreeOfT
 /-- The programs of the texts for a page. -/
 def webs : List Program := Interfaces.webs.map fun p => { p with members := .leaf, algs := .ofEntries (p.algs.toList.filter fun (id, _) => !inThePlaceOfTheTexts.any (·.id == id)) }
 
-/-- The shell of a window with the steps of a page. -/
-def shell : Program :=
+/-- The shell of a window with the steps of a page, or the name of a stand-in that two of them have. -/
+def shell : Except String Program := do
   let isDefined (id : AlgId) : Bool := webs.any (·.algs.contains id) || Interfaces.shell.algs.contains id
   let own := inThePlaceOfTheTexts ++ besideTheTexts.filter fun a => !isDefined a.id
-  { Interfaces.shell with
-    algs := .ofEntries ((Interfaces.shell.algs.toList.filter fun (id, _) => !own.any (·.id == id)) ++ own.map fun a => (a.id, a))
+  return { Interfaces.shell with
+    algs := ← withoutTwice ((Interfaces.shell.algs.toList.filter fun (id, _) => !own.any (·.id == id)) ++ own.map fun a => (a.id, a))
     fills := Interfaces.shell.fills.filter (·.id != defineGlobalProperties.id) ++ [defineGlobalProperties] }
 
 /-- The program of a page. -/
 def ready : Except String Ready := do
-  match Program.link (Ecma.Gen.Es2026.AnnexB.program :: shell :: webs) with
+  match Program.link (Ecma.Gen.Es2026.AnnexB.program :: (← shell) :: webs) with
   | .error (.definedTwice n) => .error s!"{Name.toString n} is defined twice"
   | .error (.notDeclared n) => .error s!"{Name.toString n} is not declared"
   | .ok p => .ok { program := lower p EcmaParse.Es2026.AnnexB.edition.ops, source := ← sourceOf p.algs }

@@ -236,6 +236,13 @@ def a_module_is_a_source (R : Ready) : Bool :=
 def an_instance_is_of_a_namespace (R : Ready) : Bool := isTrueInAShell R "
   [{}, null, undefined, 42, 'not a namespace', [], function () {}].every((value) => { try { WebAssembly.namespaceInstance(value); } catch (error) { return error instanceof TypeError; } })" matches .ok true
 
+/- spec 020 FR1: a name that two stand-ins beside the shell have is said, as the linker says it of two programs, and not left to whichever stands first. -/
+#guard twice [(n%"A", 1), (n%"B", 2), (n%"A", 3)] == some n%"A"
+#guard twice [(n%"A", 1), (n%"B", 2)] == none
+#guard match withoutTwice [(n%"CreateACSSStyleSheet", 1), (n%"B", 2), (n%"CreateACSSStyleSheet", 3)] with
+  | .error why => why == "CreateACSSStyleSheet is defined twice"
+  | .ok _ => false
+
 /-- What has to be so of a realm, each by its name. The compiled program answers them for the suite `idl` (`held/<name>`), and no `#guard` asks here: Lean would have to interpret what links every
 algorithm of ECMA-262 and of the web, which takes stock Lean four minutes and the program a second. -/
 def all : List (String × (Ready → Bool)) :=

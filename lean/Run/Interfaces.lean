@@ -9,6 +9,7 @@ import Host.Test.State
 import Web.Gen.Latest
 import Web.Idl.Bindings
 import Web.Indexes
+import Std.Data.HashSet
 
 /-!
 # A realm with the interfaces of the web, and nothing else of a page
@@ -319,6 +320,20 @@ def ofLater : List Alg := [
 
 /-- The operations that the shell itself does. -/
 def atoms : List Alg := [Host.Test.atomic n%"HostPrint" [n%"text"], Host.Test.atomic n%"Idl.TheGlobal" [], Host.Test.atomic n%"Idl.ANewNumber" [], Host.Test.atomic n%"KeepTheDocument" [n%"document"], Host.Test.atomic n%"NextWork" []]
+
+/-- The first name that two of these entries have, in the order in which they stand. `NameMap.ofEntries` keeps one of them without a word, so whoever puts stand-ins beside the shell's own asks this first: two
+hand-offs that each bring a stand-in for the same algorithm are right by themselves and wrong together (Jan 1 2027, `CreateACSSStyleSheet`). -/
+def twice {α : Type} (entries : List (Name × α)) : Option Name :=
+  let rec go : List (Name × α) → Std.HashSet Name → Option Name
+    | [], _ => none
+    | (name, _) :: rest, seen => if seen.contains name then some name else go rest (seen.insert name)
+  go entries {}
+
+/-- The entries as a map, or the name that two of them have, as the linker says it of two programs. -/
+def withoutTwice {α : Type} (entries : List (Name × α)) : Except String (NameMap α) :=
+  match twice entries with
+  | some name => .error s!"{Name.toString name} is defined twice"
+  | none => .ok (.ofEntries entries)
 
 /-- The programs of the web's texts, for a program of the language; what they leave to others is `ofACheckpoint`, `ofHTMLForDOM` and `ofLater` where they have nothing. ES2026 without the texts that came after it does not declare what
 Source Phase Imports ask a host for, and what WebAssembly's modules define for them is left out there. -/
