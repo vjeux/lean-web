@@ -30,6 +30,8 @@ structure CalendarData where
   written : Char → Char
   /-- Whether a style has its hours as wide as the locale has them, when others than the locale's are asked for. -/
   keepsWidthOfHours : Bool := true
+  /-- Whether the numbers of a style are written in the numbering systems that its pattern asks for. -/
+  hasNumerals : Bool := false
 
 def View.data (v : View) (written : Char → Char := id) : CalendarData := {
   view := v

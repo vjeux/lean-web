@@ -829,69 +829,87 @@ def «FormatDateTimePattern» : Alg :=
                                   [
                                     .if_ 0x0F060701 (.is (.var n%"v") (.lit (.math 0 1)))
                                       [.set 0x0F06070100 (.var n%"v") (.lit (.math 24 1))] []] [],
-                                .if_ 0x0F0608 (.is (.var n%"f") (.lit (.string u%"numeric")))
+                                .let_ 0x0F0608 n%"numeral" (.lit .undefined),
+                                .if_ 0x0F0608
+                                  (.isOneOf (.var n%"f")
+                                    [.lit (.string u%"numeric"), .lit (.string u%"2-digit")])
                                   [
-                                    .let_ 0x0F060801 n%"fv"
-                                      (.call n%"FormatNumeric" [.var n%"nf", .var n%"v"])]
+                                    .set 0x0F060800 (.var n%"numeral")
+                                      (.call n%"NumeralInLocale"
+                                        [
+                                          .var n%"format",
+                                          .var n%"tm",
+                                          .var n%"p",
+                                          .var n%"v",
+                                          .var n%"f"])] [],
+                                .if_ 0x0F0608 (.not (.is (.var n%"numeral") (.lit .undefined)))
+                                  [.let_ 0x0F060800 n%"fv" (.var n%"numeral")]
                                   [
-                                    .if_ 0x0F0609 (.is (.var n%"f") (.lit (.string u%"2-digit")))
+                                    .if_ 0x0F0608 (.is (.var n%"f") (.lit (.string u%"numeric")))
                                       [
-                                        .let_ 0x0F060901 n%"last" (.var n%"v"),
-                                        .if_ 0x0F060901
-                                          (.compare .lt (.var n%"v") (.lit (.math 0 1)))
-                                          [
-                                            .set 0x0F06090100 (.var n%"last")
-                                              (.prim .neg
-                                                [
-                                                  .prim .modulo
-                                                    [.prim .abs [.var n%"v"], .lit (.math 100 1)]])]
-                                          [],
-                                        .if_ 0x0F060901
-                                          (.and
-                                            [
-                                              .compare .lt (.var n%"v") (.lit (.math 0 1)),
-                                              .compare .eq (.var n%"last") (.lit (.math 0 1))])
-                                          [
-                                            .set 0x0F06090100 (.var n%"last")
-                                              (.lit (.enum n%"negative-zero"))] [],
-                                        .let_ 0x0F060901 n%"fv"
-                                          (.call n%"FormatNumeric" [.var n%"nf2", .var n%"last"]),
-                                        .let_ 0x0F060902 n%"codePoints"
-                                          (.call n%"StringToCodePoints" [.var n%"fv"]),
-                                        .let_ 0x0F060903 n%"count"
-                                          (.prim .listLength [.var n%"codePoints"]),
-                                        .if_ 0x0F060904
-                                          (.and
-                                            [
-                                              .compare .gt (.var n%"count") (.lit (.math 2 1)),
-                                              .compare .ge (.var n%"v") (.lit (.math 0 1))])
-                                          [
-                                            .let_ 0x0F06090401 n%"tens"
-                                              (.index (.var n%"codePoints")
-                                                (.prim .sub [.var n%"count", .lit (.math 2 1)])),
-                                            .let_ 0x0F06090402 n%"ones"
-                                              (.index (.var n%"codePoints")
-                                                (.prim .sub [.var n%"count", .lit (.math 1 1)])),
-                                            .set 0x0F06090403 (.var n%"fv")
-                                              (.call n%"CodePointsToString"
-                                                [.list [.var n%"tens", .var n%"ones"]])] []]
+                                        .let_ 0x0F060801 n%"fv"
+                                          (.call n%"FormatNumeric" [.var n%"nf", .var n%"v"])]
                                       [
-                                        .if_ 0x0F060A
-                                          (.isOneOf (.var n%"f")
-                                            [
-                                              .lit (.string u%"narrow"),
-                                              .lit (.string u%"short"),
-                                              .lit (.string u%"long")])
+                                        .if_ 0x0F0609
+                                          (.is (.var n%"f") (.lit (.string u%"2-digit")))
                                           [
-                                            .let_ 0x0F060A01 n%"fv"
-                                              (.call n%"DateFieldInLocale"
+                                            .let_ 0x0F060901 n%"last" (.var n%"v"),
+                                            .if_ 0x0F060901
+                                              (.compare .lt (.var n%"v") (.lit (.math 0 1)))
+                                              [
+                                                .set 0x0F06090100 (.var n%"last")
+                                                  (.prim .neg
+                                                    [
+                                                      .prim .modulo
+                                                        [
+                                                          .prim .abs [.var n%"v"],
+                                                          .lit (.math 100 1)]])] [],
+                                            .if_ 0x0F060901
+                                              (.and
                                                 [
-                                                  .var n%"dateTimeFormat",
-                                                  .var n%"p",
-                                                  .var n%"v",
-                                                  .var n%"f",
-                                                  .var n%"format",
-                                                  .var n%"tm"])] []]],
+                                                  .compare .lt (.var n%"v") (.lit (.math 0 1)),
+                                                  .compare .eq (.var n%"last") (.lit (.math 0 1))])
+                                              [
+                                                .set 0x0F06090100 (.var n%"last")
+                                                  (.lit (.enum n%"negative-zero"))] [],
+                                            .let_ 0x0F060901 n%"fv"
+                                              (.call n%"FormatNumeric" [.var n%"nf2", .var n%"last"]),
+                                            .let_ 0x0F060902 n%"codePoints"
+                                              (.call n%"StringToCodePoints" [.var n%"fv"]),
+                                            .let_ 0x0F060903 n%"count"
+                                              (.prim .listLength [.var n%"codePoints"]),
+                                            .if_ 0x0F060904
+                                              (.and
+                                                [
+                                                  .compare .gt (.var n%"count") (.lit (.math 2 1)),
+                                                  .compare .ge (.var n%"v") (.lit (.math 0 1))])
+                                              [
+                                                .let_ 0x0F06090401 n%"tens"
+                                                  (.index (.var n%"codePoints")
+                                                    (.prim .sub [.var n%"count", .lit (.math 2 1)])),
+                                                .let_ 0x0F06090402 n%"ones"
+                                                  (.index (.var n%"codePoints")
+                                                    (.prim .sub [.var n%"count", .lit (.math 1 1)])),
+                                                .set 0x0F06090403 (.var n%"fv")
+                                                  (.call n%"CodePointsToString"
+                                                    [.list [.var n%"tens", .var n%"ones"]])] []]
+                                          [
+                                            .if_ 0x0F060A
+                                              (.isOneOf (.var n%"f")
+                                                [
+                                                  .lit (.string u%"narrow"),
+                                                  .lit (.string u%"short"),
+                                                  .lit (.string u%"long")])
+                                              [
+                                                .let_ 0x0F060A01 n%"fv"
+                                                  (.call n%"DateFieldInLocale"
+                                                    [
+                                                      .var n%"dateTimeFormat",
+                                                      .var n%"p",
+                                                      .var n%"v",
+                                                      .var n%"f",
+                                                      .var n%"format",
+                                                      .var n%"tm"])] []]]],
                                 .if_ 0x0F060B
                                   (.and
                                     [
@@ -981,6 +999,18 @@ def «LeapMonthInLocale» : Alg :=
       { name := n%"dateTimeFormat", type := .withSlot n%"InitializedDateTimeFormat" },
       { name := n%"month", type := .string }],
     returns := .string,
+    body := .hostDefined }
+
+def «NumeralInLocale» : Alg :=
+  { id := n%"NumeralInLocale",
+    clause := n%"sec-formatdatetimepattern",
+    params := [
+      { name := n%"format", type := .kind .record },
+      { name := n%"time", type := .record n%"ToLocalTime Record" },
+      { name := n%"field", type := .string },
+      { name := n%"value", type := .kind .integer },
+      { name := n%"width", type := .string }],
+    returns := .either [.string, .undefined],
     body := .hostDefined }
 
 def «PartitionDateTimePattern» : Alg :=

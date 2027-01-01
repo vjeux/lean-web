@@ -220,6 +220,20 @@ correction intl-years-before-an-era
     let fv = FormatNumeric(nf, v)
     if #hasFieldNamed(format, "RelatedYearOfTwoDigits") then set fv = FormatNumeric(nf2, v)
 
+correction intl-numerals-of-a-pattern
+  in sec-formatdatetimepattern
+  adds
+    implementation operation NumeralInLocale(format: Record, time: ToLocalTime Record, field: String, value: integer, width: String): String | undefined
+
+correction intl-numerals-of-a-pattern
+  in sec-formatdatetimepattern FormatDateTimePattern
+  step 15.6.8 #ee01fb6db8e2d25a
+  becomes
+    let numeral = undefined
+    if f is one of ("numeric", "2-digit") then set numeral = NumeralInLocale(format, tm, p, v, f)
+    if numeral is not undefined then let fv = numeral
+    else if f is "numeric" then …
+
 correction intl-decimal-of-seconds
   in sec-formatdatetimepattern FormatDateTimePattern
   step 15.3.5 #05d48c32e0878cb9

@@ -56,14 +56,6 @@ pub fn known(text: &Text<'_>) -> Option<&'static str> {
             if is(&["javascriptcore"]) && same_but_for_an_era(ours, theirs) {
                 return Some("years-before-an-era");
             }
-            let of_patterns: &[&str] = if is(&["v8", "spidermonkey"]) && call == "days" && is_style {
-                &NUMERALS
-            } else {
-                &NUMERALS[..1]
-            };
-            if same_but_for_numerals(ours, theirs, of_patterns) {
-                return Some("numerals-of-patterns");
-            }
             let is_of_the_moon = calendar == "chinese" || calendar == "dangi";
             if is(&["v8", "javascriptcore"]) && is_of_the_moon && is_a_day_away(ours, theirs) {
                 return Some("new-moons-of-a-formatter");
@@ -201,53 +193,30 @@ fn same_but_for_an_era(ours: &str, theirs: &str) -> bool {
         && plain(ours) == plain(theirs)
 }
 
-/// The signs of numerals that patterns ask for: the word for the first year of an era, the Han ones, the Hebrew ones and small Roman ones.
-const NUMERALS: [&str; 4] =
-    ["元", "〇一二三四五六七八九十廿卅百千初", "אבגדהוזחטיכלמנסעפצקרשתךםןףץ׳״", "ivx"];
-
-/// The same but for numbers that are written with these signs.
-fn same_but_for_numerals(ours: &str, theirs: &str, signs: &[&str]) -> bool {
-    let is_sign = |c: char, set: &str| set.contains(c);
-    let mut rest = theirs;
-    let mut others = 0;
-    let all = parts(ours);
-    for (at, part) in all.iter().enumerate() {
-        match part {
-            Part::Words(words) => match rest.strip_prefix(words.as_str()) {
-                Some(behind) => rest = behind,
-                None => return false,
-            },
-            Part::Number(number) => {
-                let own = rest.find(|c| digit(c).is_none()).unwrap_or(rest.len());
-                if own > 0 {
-                    if numbers(&rest[..own]) != [*number] {
-                        return false;
-                    }
-                    rest = &rest[own..];
-                    continue;
-                }
-                // What stands behind the number can begin with one of these signs, too: the numeral ends where that begins.
-                let behind = match all.get(at + 1) {
-                    Some(Part::Words(words)) => words.as_str(),
-                    _ => "",
-                };
-                let ends = |end: &usize| {
-                    rest.is_char_boundary(*end)
-                        && rest[*end..].starts_with(behind)
-                        && signs.iter().any(|set| rest[..*end].chars().all(|c| is_sign(c, set)))
-                        && (!behind.is_empty() || *end == rest.len())
-                };
-                let Some(end) = (1..=rest.len()).find(ends) else { return false };
-                rest = &rest[end..];
-                others += 1;
-            }
-        }
-    }
-    others > 0 && rest.is_empty()
+/// A text with the Han numerals in it as numbers: `二六`, `廿六` and `初六` are 26, 26 and 6. V8 writes the days of China's calendar so.
+fn with_han_numerals_read(text: &str) -> String {
+    const SIGNS: &str = "〇一二三四五六七八九十廿卅初";
+    let value = |run: &str| -> u64 {
+        let of = |c: char| SIGNS.chars().position(|sign| sign == c).unwrap_or_default() as u64;
+        // The tens that are said so far, and the digit behind them.
+        run.chars().fold(0, |so_far, c| match c {
+            '初' => 0,
+            '十' => so_far.max(1) * 10,
+            '廿' => 20,
+            '卅' => 30,
+            c if so_far > 0 && so_far % 10 == 0 => so_far + of(c),
+            c => so_far * 10 + of(c),
+        })
+    };
+    let is_sign = |c: &char| SIGNS.contains(*c);
+    let all: Vec<char> = text.chars().collect();
+    let runs = all.chunk_by(|a, b| is_sign(a) == is_sign(b)).map(|run| run.iter().collect::<String>());
+    runs.map(|run| if run.starts_with(|c| is_sign(&c)) { value(&run).to_string() } else { run }).collect()
 }
 
 /// Two dates one day apart: the same words, and one number, or two where a month begins, that are others.
 fn is_a_day_away(ours: &str, theirs: &str) -> bool {
+    let (ours, theirs) = (&with_han_numerals_read(ours)[..], &with_han_numerals_read(theirs)[..]);
     let words = |text: &str| -> String {
         parts(text)
             .into_iter()
@@ -496,29 +465,25 @@ mod tests {
         ),
         (
             "v8",
-            "days('he', 'hebrew', 1)",
-            "1 long",
-            "12 בטבת 5786",
-            "י״ב בטבת תשפ״ו",
-            Some("numerals-of-patterns"),
-        ),
-        ("javascriptcore", "days('he', 'hebrew', 1)", "1 long", "12 בטבת 5786", "י״ב בטבת תשפ״ו", None),
-        (
-            "spidermonkey",
-            "days('zh', 'chinese', 1)",
-            "1 long",
-            "2025乙巳年十一月13",
-            "2025乙巳年十一月十三",
-            Some("numerals-of-patterns"),
+            "days('zh-Hans-SG', 'chinese', -1)",
+            "-1 long",
+            "戊申年十月二六日",
+            "戊申年十月二七日",
+            Some("new-moons-of-a-formatter"),
         ),
         (
-            "javascriptcore",
-            "days('ja', 'japanese', 1)",
-            "1 long",
-            "令和1年6月1日",
-            "令和元年6月1日",
-            Some("numerals-of-patterns"),
+            "v8",
+            "days('zh', 'chinese', -1)",
+            "-1 long",
+            "1811辛未年五月初一",
+            "1811辛未年四月三十",
+            Some("new-moons-of-a-formatter"),
         ),
+        ("v8", "days('zh', 'chinese', -1)", "-1 long", "1811辛未年五月廿一", "1811辛未年五月廿三", None),
+        ("v8", "days('zh', 'chinese', -1)", "-1 long", "1811辛未年五月十九", "1811辛未年五月初九", None),
+        // The profiles have the numerals of the patterns, so that another one is no habit of an engine.
+        ("v8", "days('he', 'hebrew', 1)", "1 long", "12 בטבת 5786", "י״ב בטבת תשפ״ו", None),
+        ("javascriptcore", "days('ja', 'japanese', 1)", "1 long", "令和1年6月1日", "令和元年6月1日", None),
         (
             "spidermonkey",
             "days('en', 'iso8601', 1)",
@@ -603,15 +568,7 @@ mod tests {
             Some("dates-of-iso-8601"),
         ),
         ("javascriptcore", "fields('en', 'iso8601', 1)", "MMMM", "January", "", Some("dates-of-iso-8601")),
-        (
-            "spidermonkey",
-            "days('haw', 'gregory', 1)",
-            "1 short",
-            "1/1/26",
-            "1/i/26",
-            Some("numerals-of-patterns"),
-        ),
-        ("spidermonkey", "days('haw', 'gregory', 1)", "1 short", "1/1/26", "1/i/27", None),
+        ("spidermonkey", "days('haw', 'gregory', 1)", "1 short", "1/1/26", "1/i/26", None),
         (
             "spidermonkey",
             "range('fi', 'gregory', 0, 1)",

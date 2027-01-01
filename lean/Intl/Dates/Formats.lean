@@ -130,15 +130,31 @@ def withHoursOf (d : CalendarData) (isTwelve : Bool) (items : List Item) : List 
   if (isTwelve? items).all (· == isTwelve) then items
   else d.generator.best (withCycle ((fieldsOf items).filter fun f => !f.isKind .period) isTwelve) d.keepsWidthOfHours
 
+/-- The pattern of a date style and of a time style. -/
+def ofDate (d : CalendarData) (style : String) : List Item := readPattern ((d.view.style? "date" style).getD "y-MM-dd")
+def ofTime (d : CalendarData) (style : String) : List Item := readPattern ((d.view.style? "time" style).getD "HH:mm")
+def ofBoth (d : CalendarData) (date time : String) : List Item := fillPlaces (d.view.glue date) [('0', ofTime d time), ('1', ofDate d date)]
+
 /-- The pattern that something is there for, with hours up to 12 or up to 24 where it has any. -/
 def Wanted.items (d : CalendarData) (isTwelve : Bool) : Wanted → List Item
   | .skeleton s => d.generator.best (withCycle s isTwelve)
-  | .date style => ofDate style
-  | .time style => withHoursOf d isTwelve (ofTime style)
-  | .both date' time' => withHoursOf d isTwelve (fillPlaces (d.view.glue date') [('0', ofTime time'), ('1', ofDate date')])
-where
-  ofDate (style : String) : List Item := readPattern ((d.view.style? "date" style).getD "y-MM-dd")
-  ofTime (style : String) : List Item := readPattern ((d.view.style? "time" style).getD "HH:mm")
+  | .date style => ofDate d style
+  | .time style => withHoursOf d isTwelve (ofTime d style)
+  | .both date' time' => withHoursOf d isTwelve (ofBoth d date' time')
+
+/-- The numbering systems that the pattern of a style asks for the numbers of its date: none where another pattern takes its place, for hours that the locale has not. -/
+def Wanted.numbers (d : CalendarData) (isTwelve : Bool) : Wanted → Option String
+  | .skeleton _ | .time _ => none
+  | .date style => if d.hasNumerals then d.view.numbersOfStyle? "date" style else none
+  | .both date' time' => if d.hasNumerals && (isTwelve? (ofBoth d date' time')).all (· == isTwelve) then d.view.numbersOfStyle? "date" date' else none
+
+/-- The same for any pattern of the calendar. In Japanese a year of an era is written by the system for these years where the word for a year stands beside it, whatever the pattern asks for: `元年` is the first one. All engines do so, and the locale data ask for it in styles
+alone (`docs/spec-issues/intl-numerals-of-a-pattern.md`). -/
+def numbersFor (d : CalendarData) (asked : Option String) (items : List Item) : Option String :=
+  let hasWord : Item → Bool
+    | .literal t => t.toList.contains '年'
+    | .field _ => false
+  if asked.isNone && d.view.calendar == "japanese" && (d.view.name.splitOn "_").head? == some "ja" && items.any hasWord then some "y=jpanyear" else asked
 
 /-! ## Formats -/
 
@@ -154,12 +170,15 @@ structure Shape where
   own : Option String
   /-- Whether the year of ISO 8601 beside the name of a year in a cycle has two digits, which the options have no word for. -/
   hasShortRelatedYear : Bool := false
+  /-- The numbering systems for its numbers that are not in the one of the locale, as a pattern asks for them. -/
+  numbers : Option String := none
   parts : List (String × String)
 deriving Repr, Inhabited
 
-def Shape.of (d : CalendarData) (sides : Sides) : Shape :=
+def Shape.of (d : CalendarData) (sides : Sides) (numbers : Option String := none) : Shape :=
   let items := sides.flatMap (·.2)
   { components := componentsOf items
+    numbers := numbersFor d numbers items
     own := if (fieldsOf items).any fun f => "Lc".toList.contains f.letter then some (writePattern items) else none
     hasShortRelatedYear := (fieldsOf items).any fun f => f.letter == 'r' && f.length == 2
     parts := sides.map fun (side, items) => (patternString d items, sideName side) }
@@ -179,7 +198,7 @@ structure Format where
 def Format.of (d : CalendarData) (source : Wanted) : Format :=
   let shapes (isTwelve : Bool) : Shapes :=
     let items := source.items d isTwelve
-    { one := .of d [(.shared, items)], whole := .of d (wholeSides d.fallback items) }
+    { one := .of d [(.shared, items)] (source.numbers d isTwelve), whole := .of d (wholeSides d.fallback items) }
   let own := shapes false
   { source, own, twelve := if own.one.components.any (·.1 == "hour") then some (shapes true) else none }
 

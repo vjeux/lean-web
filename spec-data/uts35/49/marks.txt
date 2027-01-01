@@ -5522,18 +5522,28 @@ RBNF_Syntax/prose-1 reader
   #12b94313094df400
 RBNF_Syntax/prose-2 Intl.Numbers.Rbnf.readRules; Intl.Numbers.Rbnf.RuleSet.ruleFor?
   #6528275368d2ff16
+RBNF_Syntax/data-2 Intl.Numbers.Rbnf.readRules; Intl.Numbers.Rbnf.RuleSet.ruleFor?
+  #19544fbed7eb6568
 RBNF_Syntax/prose-3 head
   #241dd4981823dac1
+RBNF_Syntax/data-3 Intl.Numbers.Rbnf.readRules; Intl.Numbers.Rbnf.World.body
+  #0e4aafac6d428c14
 RBNF_Syntax/prose-4 Intl.Numbers.Rbnf.readRules; Intl.Numbers.Rbnf.RuleSet.ruleFor?
   #20246646909b7901
 RBNF_Syntax/prose-5 head
   #9e06466a89c0b54d
+RBNF_Syntax/data-4 Intl.Numbers.Rbnf.divisorOf; Intl.Numbers.Rbnf.World.body
+  #2256664131671c47
 RBNF_Syntax/prose-6 Intl.Numbers.Rbnf.readRules; Intl.Numbers.Rbnf.RuleSet.ruleFor?
   #ccfc6ad71fe45ae3
 RBNF_Syntax/prose-7 head
   #010935fb19c8dbb2
+RBNF_Syntax/data-5 Intl.Numbers.Rbnf.divisorOf; Intl.Numbers.Rbnf.World.body
+  #1cf6b69bd60c2d7d
 RBNF_Syntax/prose-8 Intl.Numbers.Rbnf.readRules; Intl.Numbers.Rbnf.RuleSet.ruleFor?
   #77e9298d43c02ec2
+RBNF_Syntax/data-6 Intl.Numbers.Rbnf.readDescriptor; Intl.Numbers.Rbnf.readWriter
+  #41c8feb6076ae18e
 RBNF_Syntax/prose-9 Intl.Numbers.Rbnf.readRules; Intl.Numbers.Rbnf.RuleSet.ruleFor?
   #dbec0c320538c83a
 RBNF_Syntax/prose-10 head
@@ -5542,10 +5552,14 @@ RBNF_Syntax/table-1 Intl.Numbers.Rbnf.World.format
   #e8e83cf2c95a5ad9
 RBNF_Syntax/prose-11 Intl.Numbers.Rbnf.World.format
   #01a9ae31bd6f98d8
+RBNF_Syntax/data-7 Intl.Numbers.Rbnf.readDescriptor; Intl.Numbers.Rbnf.World.format
+  #ac4f761820f14745
 RBNF_Syntax/prose-12 Intl.Numbers.Rbnf.World.format
   #a7b68baee6ccb4fe
 RBNF_Syntax/prose-13 Intl.Numbers.Rbnf.World.format
   #743afddc656bebef
+RBNF_Syntax/data-8 Intl.Numbers.Rbnf.RuleSet.ruleForFraction?; Intl.Numbers.Rbnf.World.format
+  #ed45b83646c4c13e
 RBNF_Syntax/prose-14 Intl.Numbers.Rbnf.World.format
   #8d50e760071e6762
 RBNF_Syntax_Rule_Set/requirement-1 Intl.Numbers.Rbnf.readSets
@@ -5870,7 +5884,7 @@ dateFormats/requirement-1 reader
   #79ac229211c865b7
 dateFormats/prose-2 Intl.Dates.View.style?
   #4e7fa8227871d3df
-dateFormats/prose-3 Intl.Dates.readNumbers; Intl.Dates.systemOf
+dateFormats/prose-3 Intl.Dates.readNumbers; Intl.Dates.systemOf?
   #f1636b04f17e888b
 dateFormats/prose-4 reader
   #fa0ba490af32f185
@@ -6546,7 +6560,7 @@ Date_Format_Patterns/requirement-3 out it says what others may consider
   #20f3e3f8e30974ce
 Date_Format_Patterns/data-1 out it is for whoever writes a file, and a reader takes any
   #86c5d57b3eb41687
-Date_Format_Patterns/prose-6 Intl.Dates.readNumbers; Intl.Dates.systemOf
+Date_Format_Patterns/prose-6 Intl.Dates.readNumbers; Intl.Dates.systemOf?
   #3f3439f8de30fcb1
 Date_Format_Patterns/prose-7 head
   #a954eeeb6cd96c04

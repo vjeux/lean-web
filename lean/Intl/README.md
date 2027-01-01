@@ -91,7 +91,7 @@ open Ecma Ecma.Notation
 
 - `Laws.lean`: what an implementation answers (`Behaviour`), and what the text asks of these answers (`Lawful`), each with its section.
 - `Behaviour.lean`: the answers of `Implementation` as the text speaks of them, a function that names the laws which the data of a locale break, and the theorem that what passes keeps to these laws.
-- `LawsTest.lean`: the small implementation, and data that the requirements refuse. `BehaviourTest.lean`: what the checks of the locale data notice in a small release.
+- `LawsTest.lean`: the small implementation, and data that the requirements refuse. `BehaviourTest.lean`: what the checks of the locale data notice in a small release. `NumeralsTest.lean`: which patterns of dates ask for other numerals than their locale has, and how these are written.
 - `Text.lean`: reading and changing short texts by total functions, with theorems about what each does for every text.
 - `Implementation.lean`: what one brings, the data of the locales, the time zones and what a profile chooses, as one value.
 - `Answers/`: what it answers to each operation that ECMA-402 leaves to it, by the parts of the text, as functions of the arguments and the store of a run; `Model.lean` is the model of ECMA-262 with these.

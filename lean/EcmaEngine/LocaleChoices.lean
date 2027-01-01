@@ -115,6 +115,8 @@ structure LocaleChoices where
   stylesByFields : Bool := false
   /-- Whether the hour of such a pattern is as wide as in the locale's own one, and not as in the pattern that is found (`twelve-hours-of-a-style`). -/
   keepsWidthOfHours : Bool := true
+  /-- Whether the numbers of a date style are written in the numbering systems that its pattern asks for (`numerals-of-patterns`). -/
+  numeralsOfStyles : Bool := false
   /-- Whether a thin space of the locale data, U+2009, is written as one in dates (`spaces-in-ranges-of-dates`). -/
   hasThinSpaces : Bool := true
   /-- Whether `getHourCycles` gives the most common one alone, and `getCalendars` also those that ECMA-402 does not have (`preferences-of-a-region`). -/

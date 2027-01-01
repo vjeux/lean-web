@@ -110,7 +110,7 @@ def v8 : Profile where
   timeZones := .v8
   locales := {
     scriptNames := .beside, hasFixedBrackets := true, currencyNames := .names, oldRegions := .listed, japaneseEras := .own, beforeHijra := .none, beforeMartyrs := .noName
-    hasJulianDays := true, stylesByFields := true, regionsAsData := true, longNumbers := .cut }
+    hasJulianDays := true, stylesByFields := true, numeralsOfStyles := true, regionsAsData := true, longNumbers := .cut }
 
 /-- SpiderMonkey, as Firefox runs it. It has no proper tail calls either. Where a call does not fit on the stack or a String is too long
 it throws an *InternalError*, which the standard does not have; only repeating and padding throw a *RangeError* for the String. -/
@@ -134,7 +134,7 @@ def spidermonkey : Profile where
   timeZones := .spidermonkey
   locales := {
     scriptNames := .longAlone, hasFixedBrackets := true, currencyNames := .orCode false, oldRegions := .all, japaneseEras := .sinceMeiji, beforeHijra := .none, rangesByRequest := true
-    stylesByFields := true, keepsWidthOfHours := false, hasThinSpaces := false, signsByNumber := true, moneyDigits := .ofList []
+    stylesByFields := true, keepsWidthOfHours := false, numeralsOfStyles := true, hasThinSpaces := false, signsByNumber := true, moneyDigits := .ofList []
     sortsHanByCodePoint := true, sortsSurrogatesAsUnknown := true, collatorAlso := ["en-GB"], collatorWithout := ["dz", "sa", "wae"], withoutCollations := ["searchjl"], searchesByOwnRules := true
     collationsByName := ["emoji", "eor"]
     longNumbers := .cutBehindEqualDigits }

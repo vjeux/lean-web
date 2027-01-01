@@ -1281,6 +1281,15 @@ Each difference here is a correction in `spec-data/ecma402/13/corrections.txt`, 
 - **Approval**: vjeux, Dec 28 2026, 08:49 Paris: "Thanks! Let's build what is live for these cases instead of the literal spec. Keep it in differences.md". Coordinator's decision that it covers this case, Dec 30 2026.
 - **Tests**: `corrections_have_a_page_and_fit`.
 
+### The first year of an era is a word in Japanese (§11.5.5, step 15.6.8; step 16.6.8 in Temporal's chapter)
+
+- **The reference**: a year as a number is written by a NumberFormat with the numbering system of the formatter: `令和1年`.
+- **Here** ([intl-numerals-of-a-pattern](docs/spec-issues/intl-numerals-of-a-pattern.md)): in Japanese, in the Japanese calendar, a year of an era that has `年` right behind it is `元` when it is 1, and any other one has ASCII digits. So it is with styles, in single fields and in ranges, and the part `year` has the value `元`. A year without the word beside it stays a number, `R1/6/1`, and so does one of a Gregorian era.
+- **Why**: people write it so. For the styles the locale data ask for it by the numbering system `jpanyear` (UTS #35 Part 4, `#Date_Format_Patterns`), and ECMA-402 doesn't say how the two go together. For single fields and ranges the locale data ask for nothing, and the library of all three engines does it there, too.
+- **All three engines** write `令和元年6月1日`. No test of test262 has an era of this calendar in Japanese letters.
+- **Approval**: vjeux, Dec 28 2026, 08:49 Paris: "Thanks! Let's build what is live for these cases instead of the literal spec. Keep it in differences.md". Coordinator's decision that it covers this case, Jan 1 2027.
+- **Tests**: `corrections_have_a_page_and_fit`, `whichPatternsHaveThem`, `numbersBySystems`; `tests/profiles/first-year-of-a-japanese-era.js`.
+
 ### A year before the first one of an era goes on below 1 (§11.5.5, steps 15.6.4, 15.6.9 and 15.8.2)
 
 - **The reference**: a year that is 0 or less is subtracted from 1, in every calendar, so the year before the first one is 1 again. A year of two digits has the last two of its text, so a negative one loses its sign.

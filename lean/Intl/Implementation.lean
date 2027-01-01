@@ -56,7 +56,7 @@ def Implementation.ofRelease (texts : Syntax.Texts) (data : Data.Release) (zones
   let names := "root" :: I.locales.map (·.2)
   -- `islamic` is one of the data, too, and stands for another one (§11.1.2 as "Intl era and monthCode" has it).
   let calendars := names.flatMap fun name => ("islamic" :: calendarNames).map (name, ·)
-  let ofCalendar (name calendar : String) : Dates.CalendarData := { (I.dates name calendar).data written with keepsWidthOfHours := choices.keepsWidthOfHours }
+  let ofCalendar (name calendar : String) : Dates.CalendarData := { (I.dates name calendar).data written with keepsWidthOfHours := choices.keepsWidthOfHours, hasNumerals := choices.numeralsOfStyles }
   let all := Std.HashMap.ofList (calendars.map fun (name, calendar) => ((name, calendar), Thunk.mk fun _ => ofCalendar name calendar))
   let calendarData (name calendar : String) : Dates.CalendarData := (all[(name, calendar)]?).elim (ofCalendar name calendar) Thunk.get
   let formats := Std.HashMap.ofList (calendars.map fun (name, calendar) => ((name, calendar), Thunk.mk fun _ => Dates.requiredFormats (calendarData name calendar)))

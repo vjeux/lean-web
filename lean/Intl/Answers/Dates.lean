@@ -2,6 +2,7 @@ import Intl.Answers.Numbers
 import Intl.Answers.Regions
 import Intl.Answers.Zones
 import Intl.Dates.Formats
+import Intl.Dates.Joined
 
 /-!
 # Answers about dates and times
@@ -23,10 +24,13 @@ def asked (path : List String) : Answer O := .asked "%Intl.DateTimeFormat%" ("Lo
 /-- The field of a format that has the pattern of the locale data where it matters. -/
 def ownPattern : Name := n%"#pattern"
 
+/-- The field of a format that has the numbering systems for some of its numbers, as a pattern of the locale data asks for them: `hebr` or `d=hanidays`. -/
+def ownNumbers : Name := n%"#numbers"
+
 def componentAnswers (s : Shape) : List (Name × Answer O) :=
   s.components.map (fun (name, value) => (nameOf name, match value with
     | .inl s => .text s
-    | .inr n => .pure (.math (.int n)))) ++ (s.own.map fun own => (ownPattern, .text own)).toList ++
+    | .inr n => .pure (.math (.int n)))) ++ (s.own.map fun own => (ownPattern, .text own)).toList ++ (s.numbers.map fun numbers => (ownNumbers, .text numbers)).toList ++
     if s.hasShortRelatedYear then [(n%"RelatedYearOfTwoDigits", .bool true)] else []
 
 /-- A DateTime Range Pattern Format Record. -/
@@ -249,6 +253,24 @@ def leapMonthInLocale (I : Implementation) : Operation O
     some (.text ((((w.view.leapPattern? none).getD "{0}").replace "{0}" (← textOf month)).map d.written))) σ
   | _ => .missing n%"LeapMonthInLocale"
 
+/-- The letter of a pattern for a number of a date, by the field of the text. -/
+def letterOf : String → Option Char
+  | "year" => some 'y'
+  | "relatedYear" => some 'r'
+  | "month" => some 'M'
+  | "day" => some 'd'
+  | _ => none
+
+/-- `NumeralInLocale ( _format_, _time_, _field_, _value_, _width_ )`: a number of a date in the numbering system that the pattern of the locale data asks for, if it does (`docs/spec-issues/intl-numerals-of-a-pattern.md`). The years of the eras that
+a calendar has from another one have none: in SpiderMonkey a day before Meiji has a Gregorian year in the Japanese calendar. -/
+def numeralInLocale (I : Implementation) : Operation O
+  | [format, time, field, value, width] => fun σ => (match textField σ format ownNumbers, (textOf field).bind letterOf with
+    | some numbers, some letter =>
+      if (systemOf? (readNumbers numbers) letter).isNone || letter == 'y' && (fieldsOfTime σ time).eraOf.isSome then Answer.pure .undefined
+      else orMissing n%"NumeralInLocale" ((intOf value).bind fun value => (numeral? I numbers letter value (textOf width == some "2-digit")).map .text)
+    | _, _ => Answer.pure .undefined) σ
+  | _ => .missing n%"NumeralInLocale"
+
 /-- `DateWordInLocale ( _dateTimeFormat_, _value_ )`: the halves of a day, and the names of the years in a cycle. -/
 def dateWordInLocale (I : Implementation) : Operation O
   | [dtf, value] => fun σ => orMissing n%"DateWordInLocale" (do
@@ -274,6 +296,6 @@ def dayPeriodInLocale (I : Implementation) : Operation O
 def ofDates (I : Implementation) : List (Name × Operation O) :=
   [(n%"BestFitFormatMatcher", bestFitFormatMatcher I), (n%"DateFieldInLocale", dateFieldInLocale I), (n%"DateWordInLocale", dateWordInLocale I),
     (n%"DayPeriodInLocale", dayPeriodInLocale I), (n%"LocalTimeInCalendar", localTimeInCalendar I),
-    (n%"LeapMonthInLocale", leapMonthInLocale I)]
+    (n%"LeapMonthInLocale", leapMonthInLocale I), (n%"NumeralInLocale", numeralInLocale I)]
 
 end Intl.Answers

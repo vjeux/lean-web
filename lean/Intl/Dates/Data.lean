@@ -61,6 +61,11 @@ def View.withStyles (v : View) : (fuel : Nat) → View
 /-- The pattern of a `date` or a `time` of a length, `full` to `short`. -/
 def View.style? (v : View) (sort length : String) : Option String := (if v.I.asIcu then v.withStyles 4 else v).text? (stylePath sort length)
 
+/-- The numbering systems that such a pattern asks for, `hebr` or `d=hanidays`, beside the one of the locale (`#Date_Format_Patterns`). -/
+def View.numbersOfStyle? (v : View) (sort length : String) : Option String :=
+  let v := if v.I.asIcu then v.withStyles 4 else v
+  (v.I.source.element? v.name 16 (v.path (stylePath sort length))).bind (·.attribute? "numbers")
+
 /-- The pattern that joins a date and a time, for a date of a length: the one for a certain time of a day (`#Element_dateTimeFormat`), or for an interval the standard one. ICU has the first one from the calendar or from the Gregorian one,
 by the locale and its parents but not by `root`; and there the four lengths of a calendar are one entry, so that a locale that has a pattern for a certain time for one of them has its standard ones for the others. -/
 def View.glue (v : View) (length : String) (isInterval : Bool := false) : String :=

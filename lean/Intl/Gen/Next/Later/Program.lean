@@ -517,9 +517,9 @@ def algs : NameMap Alg :=
                     (.node n%"IsInItsOwnGroup" «IsInItsOwnGroup»
                       (.node n%"ISODateToFields" «ISODateToFields» .leaf .leaf)
                       (.node n%"IsStrictlyEqual" «IsStrictlyEqual» .leaf .leaf))))))
-            (.node n%"%Object.entries%" «%Object.entries%»
-              (.node n%"ThisBigIntValue" «ThisBigIntValue»
-                (.node n%"PrivateFieldAdd" «PrivateFieldAdd»
+            (.node n%"%JSON.stringify%" «%JSON.stringify%»
+              (.node n%"SubtagsMatching" «SubtagsMatching»
+                (.node n%"ParseJSONModule" «ParseJSONModule»
                   (.node n%"MostDaysInMonth" «MostDaysInMonth»
                     (.node n%"MakeConstructor" «MakeConstructor»
                       (.node n%"MakeBasicObject" «MakeBasicObject»
@@ -527,34 +527,35 @@ def algs : NameMap Alg :=
                       (.node n%"MeasureInLocale" «MeasureInLocale» .leaf .leaf))
                     (.node n%"NumberBitwiseOp" «NumberBitwiseOp»
                       (.node n%"NonISODateUntil" «NonISODateUntil» .leaf .leaf)
-                      (.node n%"ParseJSONModule" «ParseJSONModule» .leaf .leaf)))
-                  (.node n%"RegulateISODate" «RegulateISODate»
-                    (.node n%"QuoteJSONString" «QuoteJSONString»
-                      (.node n%"ProcessLocaleId" «ProcessLocaleId» .leaf .leaf)
-                      (.node n%"ReferenceYearOf" «ReferenceYearOf» .leaf .leaf))
-                    (.node n%"StackTraceUnder" «StackTraceUnder»
-                      (.node n%"SetFunctionName" «SetFunctionName» .leaf .leaf)
-                      (.node n%"SubtagsMatching" «SubtagsMatching» .leaf .leaf))))
-                (.node n%"WithoutNotation" «WithoutNotation»
-                  (.node n%"ThrowCompletion" «ThrowCompletion»
-                    (.node n%"ThisStringValue" «ThisStringValue»
-                      (.node n%"ThisNumberValue" «ThisNumberValue» .leaf .leaf)
-                      (.node n%"ThisSymbolValue" «ThisSymbolValue» .leaf .leaf))
-                    (.node n%"WeekdayToUValue" «WeekdayToUValue»
-                      (.node n%"UpdateModifiers" «UpdateModifiers» .leaf .leaf)
-                      (.node n%"WithTwoReplaced" «WithTwoReplaced» .leaf .leaf)))
-                  (.node n%"%BigUint64Array%" «%BigUint64Array%»
-                    (.node n%"%Atomics.notify%" «%Atomics.notify%»
-                      (.node n%"%AggregateError%" «%AggregateError%» .leaf .leaf)
-                      (.node n%"%BigInt.asUintN%" «%BigInt.asUintN%» .leaf .leaf))
-                    (.node n%"%JSON.isRawJSON%" «%JSON.isRawJSON%»
-                      (.node n%"%Intl.Segmenter%" «%Intl.Segmenter%» .leaf .leaf)
-                      (.node n%"%JSON.stringify%" «%JSON.stringify%» .leaf .leaf)))))
+                      (.node n%"NumeralInLocale" «NumeralInLocale» .leaf .leaf)))
+                  (.node n%"ReferenceYearOf" «ReferenceYearOf»
+                    (.node n%"ProcessLocaleId" «ProcessLocaleId»
+                      (.node n%"PrivateFieldAdd" «PrivateFieldAdd» .leaf .leaf)
+                      (.node n%"QuoteJSONString" «QuoteJSONString» .leaf .leaf))
+                    (.node n%"SetFunctionName" «SetFunctionName»
+                      (.node n%"RegulateISODate" «RegulateISODate» .leaf .leaf)
+                      (.node n%"StackTraceUnder" «StackTraceUnder» .leaf .leaf))))
+                (.node n%"WithTwoReplaced" «WithTwoReplaced»
+                  (.node n%"ThisSymbolValue" «ThisSymbolValue»
+                    (.node n%"ThisNumberValue" «ThisNumberValue»
+                      (.node n%"ThisBigIntValue" «ThisBigIntValue» .leaf .leaf)
+                      (.node n%"ThisStringValue" «ThisStringValue» .leaf .leaf))
+                    (.node n%"UpdateModifiers" «UpdateModifiers»
+                      (.node n%"ThrowCompletion" «ThrowCompletion» .leaf .leaf)
+                      (.node n%"WeekdayToUValue" «WeekdayToUValue» .leaf .leaf)))
+                  (.node n%"%BigInt.asUintN%" «%BigInt.asUintN%»
+                    (.node n%"%AggregateError%" «%AggregateError%»
+                      (.node n%"WithoutNotation" «WithoutNotation» .leaf .leaf)
+                      (.node n%"%Atomics.notify%" «%Atomics.notify%» .leaf .leaf))
+                    (.node n%"%Intl.Segmenter%" «%Intl.Segmenter%»
+                      (.node n%"%BigUint64Array%" «%BigUint64Array%» .leaf .leaf)
+                      (.node n%"%JSON.isRawJSON%" «%JSON.isRawJSON%» .leaf .leaf)))))
               (.node n%"CreateIntrinsics" «CreateIntrinsics»
                 (.node n%"AtMostWithDigits" «AtMostWithDigits»
                   (.node n%"%ThrowTypeError%" «%ThrowTypeError%»
                     (.node n%"%Promise.reject%" «%Promise.reject%»
-                      (.node n%"%Object.groupBy%" «%Object.groupBy%» .leaf .leaf)
+                      (.node n%"%Object.groupBy%" «%Object.groupBy%»
+                        (.node n%"%Object.entries%" «%Object.entries%» .leaf .leaf) .leaf)
                       (.node n%"%ReferenceError%" «%ReferenceError%» .leaf .leaf))
                     (.node n%"AddToKeptObjects" «AddToKeptObjects»
                       (.node n%"AddDaysToISODate" «AddDaysToISODate» .leaf .leaf)
