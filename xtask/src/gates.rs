@@ -365,9 +365,10 @@ pub mod takes {
     /// Compilers, and then the programs of the tests.
     pub const TESTS: u64 = 10_000;
     pub const CLIPPY: u64 = 6_000;
-    pub const PROFILES: u64 = 9_000;
-    /// Each example is a program of its own, with all of its system.
-    pub const EXAMPLES: u64 = 9_500;
+    /// The profiles of every engine: 9,182 in the cycle of Jan 1 2027, 18:06.
+    pub const PROFILES: u64 = 10_000;
+    /// Each example is a program of its own, with all of its system: 10,428 in the same cycle.
+    pub const EXAMPLES: u64 = 11_500;
     /// All that is built here in one process, and a process for each program.
     pub const CALLERS: u64 = 18_000;
     /// The runner of test262 for each of many processors, and what looks at all that is built.
@@ -385,8 +386,8 @@ pub mod takes {
     pub const MOST_OF_A_SUITE: u64 = 48_000;
     /// Runners of test262 whose runs are long, as many as fit: with more than this others would wait for memory.
     pub const MOST_OF_TEST262: u64 = 110_000;
-    /// The text of all modules, and the threads of the checker that reads it.
-    pub const OF_TEXTS: u64 = 46_000;
+    /// The text of all modules, and the threads of the checker that reads it: 50,656 in the same cycle.
+    pub const OF_TEXTS: u64 = 55_000;
     /// What both Leans have built, read by one program.
     pub const BOTH_BUILDS: u64 = 7_000;
     /// A build of everything from nothing by stock Lean, with a process for each of 58 processors: 54,170 on Jan 1 2027.
