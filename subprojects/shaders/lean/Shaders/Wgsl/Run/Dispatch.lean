@@ -12,13 +12,15 @@ namespace Shaders.Wgsl
 
 /-- What is not said by the text or by the module, and is chosen. -/
 structure Choices where
-  /-- Which invocation goes on, for the number of each request: “you cannot assume that workgroups are launched in a particular order.” -/
+  /-- Which invocation goes on of those that run at once, for the number of each request: “you cannot assume that workgroups are launched in a particular order.” -/
   order : Nat → Option Nat := fun _ => none
   /-- “The actual size depends on the shader, device properties, and the device compiler.” (§15.5) -/
   subgroupSize : Nat := 4
   mostIterations : Nat := 100000
   /-- The run stops after this many requests. -/
   mostRequests : Nat := 10000000
+  /-- How many workgroups, or quads, begin before others are over: “you cannot assume more than one workgroup executes at a time.” -/
+  atOnce : Nat := 1024
   /-- The pairs of variables whose buffers or textures overlap, which whoever binds them knows. -/
   overlaps : List (String × String) := []
 
@@ -32,9 +34,9 @@ structure Outcome where
   /-- The textures, by the names of their variables. -/
   textures : List (String × Image) := []
   /-- The results of the entry point, for each invocation. -/
-  results : List (Option Value)
+  results : Array (Option Value)
   /-- Whether each invocation is a helper invocation at its end. -/
-  helpers : List Bool := []
+  helpers : Array Bool := #[]
   /-- §2.2: if there is one, “the program may not behave as described in the rest of this specification.” -/
   errors : List DynamicError
   /-- Whether control flow could have gone another way, so that other results are allowed than those between the bounds. -/
@@ -90,43 +92,76 @@ def sharedOf (stage : ShaderStage) (buffers : List (String × Buffer)) (handles 
     errors := (choices.overlaps.filter fun (a, b) => isMutable a || isMutable b).map fun (a, b) => .overlap a b
     memory := .ofList (buffers.map fun (name, buffer) => ((name, none), { buffer })) }
 
-/-- An invocation of the entry point. -/
-def begin (stage : ShaderStage) (world : World) (privates : List (String × Value)) (arguments : List Item) : Task (Option Item × Private) :=
-  (callFunction world stage.functions stage.entry.name arguments).run { privates := .ofList privates }
+/-- An invocation of the entry point, with what it has of its own at the beginning. -/
+def begin (stage : ShaderStage) (world : World) (arguments : List Item) (own : Private) : Task (Option Item × Private) :=
+  (callFunction world stage.functions stage.entry.name arguments).run own
+
+/-- What is left of invocations of a stage that ran: what they share, what each of them begins with, how many there were, and how many requests the others may still have. -/
+structure Ran where
+  shared : Shared
+  privates : List (String × Value)
+  done : Nat := 0
+  left : Nat
+  /-- What each of the last ones gave. -/
+  results : Array (Option Value) := #[]
+  helpers : Array Bool := #[]
+  isUnsure : Bool := false
+  stopped : Option String := none
+
+/-- Nothing has run yet. -/
+def Ran.start (stage : ShaderStage) (buffers : List (String × Buffer)) (handles : List (String × Handle)) (choices : Choices) : Ran :=
+  { shared := sharedOf stage buffers handles choices, privates := privatesOf stage, left := choices.mostRequests }
+
+/-- Run some invocations at once, each of which has its place in one of `groups`. What they share goes to them and comes back, so that nothing of it is copied. -/
+private def Ran.together (order : Nat → Option Nat) (members : Array Invocation) (groups : List (List Nat)) : Ran → Ran
+  | { shared, privates, done, left, results, helpers, isUnsure, stopped } => match Machine.run order groups left 0 0 { shared, members } with
+    | (left, { shared, members }) => {
+      shared, privates, done := done + members.size, left
+      results := results ++ members.map fun m => match m.status with
+        | .finished (some (.value v)) .. => some v
+        | _ => none
+      helpers := helpers ++ members.map fun m => match m.status with
+        | .finished _ isHelper _ => isHelper
+        | _ => false
+      isUnsure := isUnsure || members.any fun m => match m.status with
+        | .finished _ _ isUnsure => isUnsure
+        | _ => false
+      stopped := stopped <|> members.toList.findSome? fun m => match m.status with
+        | .stopped what => some what
+        | .fresh _ | .running _ | .waiting .. => some tooManyRequests
+        | .finished .. => none }
+
+/-- Run `count` more invocations, in workgroups or quads of `width`, as many at once as `Choices.atOnce` says. `member` makes each by its number among these. -/
+def Ran.more (ran : Ran) (choices : Choices) (count width : Nat) (member : Nat → Invocation) : Ran :=
+  let most := max (choices.atOnce * width) 1
+  (List.range ((count + most - 1) / most)).foldl (init := { ran with results := #[], helpers := #[] }) fun ran part =>
+    if ran.stopped.isSome then ran
+    else
+      let first := part * most
+      let size := min most (count - first)
+      let groups := (List.range ((size + width - 1) / max width 1)).map fun g => ((List.range width).map (g * width + ·)).filter (· < size)
+      ran.together choices.order ((Array.range size).map fun i => member (first + i)) groups
 
 /-- What all invocations gave. -/
-def outcomeOf (stage : ShaderStage) (s : Machine) : Outcome :=
-  let results := s.members.toList.map fun m => match m.status with
-    | .finished (some (.value v)) _ => some v
-    | _ => none
+def outcomeOf (stage : ShaderStage) (ran : Ran) : Outcome :=
   { buffers := stage.variables.filterMap fun v => match v.space with
-      | .storage | .uniform | .immediate => some (v.name, (s.shared.region v.name 0).buffer)
+      | .storage | .uniform | .immediate => some (v.name, (ran.shared.region v.name 0).buffer)
       | _ => none
-    textures := stage.variables.filterMap fun v => match s.shared.handles.get? v.name with
+    textures := stage.variables.filterMap fun v => match ran.shared.handles.get? v.name with
       | some (.texture t) | some (.external t) => some (v.name, t)
       | _ => none
-    results
-    helpers := s.members.toList.map fun m => match m.status with
-      | .finished _ own => own.isHelper
-      | _ => false
-    errors := s.shared.errors.reverse
-    isUnsure := s.shared.isUnsure || s.members.any fun m => match m.status with
-      | .finished _ own => own.isUnsure
-      | _ => false
-    stopped := s.members.toList.findSome? fun m => match m.status with
-      | .stopped what => some what
-      | .running _ | .waiting .. => some tooManyRequests
-      | .finished .. => none }
+    results := ran.results, helpers := ran.helpers, errors := ran.shared.errors.reverse, isUnsure := ran.shared.isUnsure || ran.isUnsure, stopped := ran.stopped }
 
 /-- Run a compute shader for “(group_count_x, group_count_y, group_count_z)” workgroups. -/
 def dispatch (stage : ShaderStage) (count : Nat × Nat × Nat) (buffers : List (String × Buffer)) (choices : Choices := {}) (handles : List (String × Handle) := []) : Outcome :=
-  let shared := sharedOf stage buffers handles choices
-  let privates := privatesOf stage
+  let ran := Ran.start stage buffers handles choices
+  let (world, privates) := (ran.shared.world, ran.privates)
   let (x, y, z) := stage.workgroupSize
   let (gx, gy, gz) := count
   let size := x * y * z
   let subgroupSize := max (stage.subgroupSize.getD choices.subgroupSize) 1
-  let members := (List.range (gx * gy * gz)).flatMap fun g => (List.range size).map fun i =>
+  let member (number : Nat) : Invocation :=
+    let (g, i) := (number / size, number % size)
     let w := (g % gx, g / gx % gy, g / (gx * gy))
     -- “i + (j × workgroup_size_x) + (k × workgroup_size_x × workgroup_size_y)”
     let l := (i % x, i / x % y, i / (x * y))
@@ -140,12 +175,11 @@ def dispatch (stage : ShaderStage) (count : Nat × Nat × Nat) (buffers : List (
       (.global_invocation_index, u32 (id.1 + id.2.1 * x * gx + id.2.2 * x * gx * y * gy)),
       (.subgroup_invocation_id, u32 (i % subgroupSize)), (.subgroup_size, u32 subgroupSize), (.subgroup_id, u32 (i / subgroupSize)),
       (.num_subgroups, u32 ((size + subgroupSize - 1) / subgroupSize))]
-    let status : Status := match argumentsOf stage.types stage.entry builtins [] with
-      | some arguments => .running (begin stage shared.world privates arguments)
+    let start (_ : Unit) : Task (Option Item × Private) := match argumentsOf stage.types stage.entry builtins [] with
+      | some arguments => begin stage world arguments { privates := .ofList privates }
       | none => .stopped "an input"
-    ({ group := g, «local» := i, subgroup := g * size + i / subgroupSize, inSubgroup := i % subgroupSize, status } : Invocation)
-  let groups := (List.range (gx * gy * gz)).map fun g => (List.range size).map (g * size + ·)
-  outcomeOf stage (Machine.run choices.order groups choices.mostRequests 0 0 { shared, members := members.toArray })
+    { number, group := g, subgroup := g * size + i / subgroupSize, inSubgroup := i % subgroupSize, status := .fresh start }
+  outcomeOf stage (ran.more choices (gx * gy * gz * size) size member)
 
 /-- What one invocation of a vertex or a fragment shader is given. -/
 structure Input where
@@ -157,22 +191,27 @@ structure Input where
   /-- Whether only another rasterizer has the invocation, for a sample on an edge that two triangles share: its output is one of those that are allowed, and what it would write is not there. -/
   isElsewhere : Bool := false
 
-/-- Run the invocations of a vertex shader, or those of a fragment shader, where four that follow each other are a quad: “ID 0 is the upper-left invocation. ID 1 is the
-upper-right invocation. ID 2 is the lower-left invocation. ID 3 is the lower-right invocation.” Each quad is a subgroup here. -/
-def invoke (stage : ShaderStage) (inputs : List Input) (buffers : List (String × Buffer)) (choices : Choices := {}) (handles : List (String × Handle) := []) : Outcome :=
-  let shared := sharedOf stage buffers handles choices
-  let privates := privatesOf stage
+/-- Run more invocations of a vertex shader, or of a fragment shader, where four that follow each other are a quad: “ID 0 is the upper-left invocation. ID 1 is the
+upper-right invocation. ID 2 is the lower-left invocation. ID 3 is the lower-right invocation.” Each quad is a subgroup here. There are `count` of them, and `input` says what each is given: it is asked when the
+invocation begins, for a draw can have millions. -/
+def Ran.invoke (ran : Ran) (stage : ShaderStage) (choices : Choices) (count : Nat) (input : Nat → Input) : Ran :=
   let width := if stage.stage = .fragment then 4 else 1
-  let members := inputs.zipIdx.map fun (input, i) =>
-    let builtins : Inputs := (.subgroup_invocation_id, u32 (i % width)) :: (.subgroup_size, u32 4) :: input.builtins
-    let status : Status := match argumentsOf stage.types stage.entry builtins input.located with
-      | some arguments => .running ((callFunction shared.world stage.functions stage.entry.name arguments).run
-          { privates := .ofList privates, isHelper := input.isHelper, isElsewhere := input.isElsewhere })
+  let (world, privates, before) := (ran.shared.world, ran.privates, ran.done)
+  let member (number : Nat) : Invocation :=
+    let start (_ : Unit) : Task (Option Item × Private) :=
+      let input := input number
+      let builtins : Inputs := (.subgroup_invocation_id, u32 (number % width)) :: (.subgroup_size, u32 4) :: input.builtins
+      match argumentsOf stage.types stage.entry builtins input.located with
+      | some arguments => begin stage world arguments { privates := .ofList privates, isHelper := input.isHelper, isElsewhere := input.isElsewhere }
       | none => .stopped "an input"
-    ({ group := i / width, «local» := i % width, subgroup := i / width, inSubgroup := i % width, status } : Invocation)
-  let groups := (List.range ((inputs.length + width - 1) / width)).map fun g =>
-    ((List.range width).map (g * width + ·)).filter (· < inputs.length)
-  outcomeOf stage (Machine.run choices.order groups choices.mostRequests 0 0 { shared, members := members.toArray })
+    let quad := (before + number) / width
+    { number := before + number, group := quad, subgroup := quad, inSubgroup := number % width, status := .fresh start }
+  ran.more choices count width member
+
+/-- All invocations of a vertex or a fragment shader, for inputs that are there. -/
+def invoke (stage : ShaderStage) (inputs : List Input) (buffers : List (String × Buffer)) (choices : Choices := {}) (handles : List (String × Handle) := []) : Outcome :=
+  let inputs := inputs.toArray
+  outcomeOf stage ((Ran.start stage buffers handles choices).invoke stage choices inputs.size fun i => (inputs[i]?).getD {})
 
 /-! ## What a run allows -/
 

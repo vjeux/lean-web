@@ -1546,7 +1546,7 @@ What the browsers do otherwise than WebGPU's Candidate Recommendation Draft of N
 
 | Case | What the text says | Chromium | Firefox | WebKit | Not yet here |
 |---|---|---|---|---|---|
-| – | `importExternalTexture()` gives colors “with unpremultiplied alpha” (§6.4.1; [the page](spec-issues/webgpu-alpha-of-external-textures.md)) | multiplied by their alpha | has no such function | not run | |
+| `webgpu/alpha-of-a-frame` | `importExternalTexture()` gives colors “with unpremultiplied alpha” (§6.4.1; [the page](spec-issues/webgpu-alpha-of-external-textures.md)) | multiplied by their alpha, which the conformance suite wants too | has no such function | not run | `chromium`, `firefox` |
 
 ## Modules of ASN.1
 

@@ -20,7 +20,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 
 use crate::blocks::Blocks;
-use crate::profiles::{self, Input, dispatch, numbers_of, preparations, rows_of, zeros};
+use crate::profiles::{self, Input, OF_A_FRAME, dispatch, numbers_of, preparations, rows_of, zeros};
 use crate::programs::{self, BUFFERS, Module};
 use crate::reduce::reduce;
 
@@ -372,6 +372,7 @@ fn said(browser: &mut Browser, input: &Input) -> Result<Vec<String>> {
         Input::Module(code) => json!({ "code": code, "buffers": null }),
         Input::Run(code) => json!({ "code": format!("{BUFFERS}{code}"), "buffers": zeros() }),
         Input::Texels(of) => of.question(),
+        Input::Frame(pixel) => json!({ "code": OF_A_FRAME, "frame": pixel }),
     };
     let width = usize::try_from(question["width"].as_u64().unwrap_or(1))?;
     let seen = asked(browser, &[question])?.pop().context("one question has one answer")?;
@@ -383,7 +384,7 @@ fn said(browser: &mut Browser, input: &Input) -> Result<Vec<String>> {
     ensure!(seen.stopped.is_none(), "it stops: {}", seen.stopped.unwrap_or_default());
     match (input, &seen.texels, seen.out.as_deref()) {
         (Input::Texels(_), Some(texels), _) => Ok(rows_of(&first_components(texels)?, width)),
-        (Input::Run(_), _, Some([.., last])) => Ok(vec![numbers_of(last)?]),
+        (Input::Run(_) | Input::Frame(_), _, Some([.., last])) => Ok(vec![numbers_of(last)?]),
         (Input::Module(_), None, Some([])) => Ok(vec!["a module".into()]),
         _ => bail!("the page has no answer for this"),
     }

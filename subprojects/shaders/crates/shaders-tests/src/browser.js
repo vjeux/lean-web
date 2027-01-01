@@ -104,12 +104,35 @@ async function texelsOf(gpu, { format, width, height, columns, bytes }) {
   return why === undefined ? { texels: result } : { stopped: why };
 }
 
+/** What a shader reads of a frame of a video whose pixels are all the same: `{ out }`, one buffer with a number of `f32` for each component, or `{ refused }` where there are no such textures. */
+async function frameOf(gpu, { code, frame }) {
+  if (gpu.importExternalTexture === undefined) return { refused: { why: "no importExternalTexture", place: 0 } };
+  const side = 16;
+  const pixels = Uint8Array.from({ length: 4 * side * side }, (_, i) => frame[i % 4]);
+  const source = new VideoFrame(pixels, { format: "RGBA", codedWidth: side, codedHeight: side, timestamp: 0 });
+  const { result, why } = await watched(gpu, async () => {
+    const pipeline = gpu.createComputePipeline({ layout: "auto", compute: { module: gpu.createShaderModule({ code }) } });
+    const buffer = gpu.createBuffer({ size: 16, usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_SRC });
+    const entries = [{ binding: 0, resource: gpu.importExternalTexture({ source }) }, { binding: 1, resource: { buffer } }];
+    const encoder = gpu.createCommandEncoder();
+    const pass = encoder.beginComputePass();
+    pass.setPipeline(pipeline);
+    pass.setBindGroup(0, gpu.createBindGroup({ layout: pipeline.getBindGroupLayout(0), entries }));
+    pass.dispatchWorkgroups(1);
+    pass.end();
+    gpu.queue.submit([encoder.finish()]);
+    return hex(await read(gpu, buffer));
+  });
+  source.close();
+  return why === undefined ? { out: [result] } : { stopped: why };
+}
+
 /** The answers to the parts of a question, in their order. */
 async function answer(question) {
   const out = [];
   for (const one of question) {
     const gpu = await device();
-    out.push(await (one.code === undefined ? texelsOf(gpu, one) : moduleOf(gpu, one)));
+    out.push(await (one.frame !== undefined ? frameOf : one.code === undefined ? texelsOf : moduleOf)(gpu, one));
   }
   return out;
 }

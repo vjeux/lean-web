@@ -22,6 +22,8 @@ structure Primitive where
   isFront : Decision
   /-- The vertex whose values an input has that is not interpolated. It is the first one in WebGPU, and the last one in OpenGL ES (its 3.0, §2.17). -/
   provoking : Nat := 0
+  /-- Where the middle of a point of OpenGL ES is, and its size, for `gl_PointCoord`. -/
+  point : Option (Dyadic × Dyadic × Dyadic) := none
 
 /-! ## Interpolation (WGSL §13.3.1.4) -/
 
@@ -124,9 +126,8 @@ def fragmentInput (stage : ShaderStage) (p : Primitive) (vp : Viewport) (c : Cov
 
 /-! ## Quads -/
 
-/-- An invocation of the fragment shader: its primitive, its pixel, and its sample if it is for one. -/
+/-- An invocation of the fragment shader for a primitive: its pixel, and its sample if it is for one. -/
 structure Place where
-  primitive : Nat
   covered : Covered
   sample : Option Nat := none
 deriving Repr, Inhabited
@@ -139,7 +140,7 @@ def Place.isCovered (p : Place) : Decision := match p.sample with
 /-- The invocations for the pixels of a primitive, four for each quad. WGSL §15.4: “Invocations in the fragment shader stage are divided into 2x2 grids of invocations with neighbouring positions in the X and Y dimensions.” “Ordinarily, fragment
 processing creates one invocation of a fragment shader for each RasterizationPoint produced by rasterization. Sometimes there may be insufficient RasterizationPoints to fully populate a quad, for example at the edge of a graphics primitive. When a
 quad has only 1, 2, or 3 invocations corresponding to RasterizationPoints, fragment processing will create a helper invocation for each unpopulated position in the quad.” The grid begins at the first pixel of the framebuffer here. -/
-def quadsOf (primitive : Nat) (s : Shape) (samples : Nat) (perSample : Bool) (pixels : List Covered) : List Place :=
+def quadsOf (s : Shape) (samples : Nat) (perSample : Bool) (pixels : List Covered) : List Place :=
   let half (n : Int) : Int := n / 2
   let quads := (pixels.map fun c => (half c.pixel.1, half c.pixel.2)).eraseDups
   let byPixel : Std.HashMap (Int × Int) Covered := .ofList (pixels.map fun c => (c.pixel, c))
@@ -149,15 +150,14 @@ def quadsOf (primitive : Nat) (s : Shape) (samples : Nat) (perSample : Bool) (pi
       (byPixel[pixel]?).getD { coverOf s samples pixel with samples := List.replicate (samplePositions samples).length { holds := false } }
     if perSample then
       (List.range (samplePositions samples).length).flatMap fun k =>
-        let all : List Place := four.map fun covered => { primitive, covered, sample := some k }
+        let all : List Place := four.map fun covered => { covered, sample := some k }
         if all.any (·.isCovered.isPossible) then all else []
-    else four.map fun covered => { primitive, covered }
+    else four.map fun covered => { covered }
 
 /-! ## What an invocation leaves -/
 
 /-- “This stage produces a Fragment for each RasterizationPoint”. -/
 structure Fragment where
-  primitive : Nat
   pixel : Int × Int
   /-- “coverageMask refers to multisample coverage mask”: the samples that it is for, but for the masks of the pipeline and the shader. -/
   samples : List Decision
@@ -175,7 +175,7 @@ def fragmentOf (stage : ShaderStage) (p : Place) (result : Option Value) : Fragm
   let samples := match p.sample with
     | none => p.covered.samples
     | some k => p.covered.samples.zipIdx.map fun (d, i) => if i = k then d else { holds := false }
-  { primitive := p.primitive, pixel := p.covered.pixel, samples
+  { pixel := p.covered.pixel, samples
     colors := all.filterMap fun (io, v) => io.location.map fun n => ((n, io.blendSource.getD 0), v)
     depth := (all.find? (·.1.builtin = some .frag_depth)).bind fun (io, v) => (v.scalars.head?).map fun (_, x) => (x, io.depth)
     mask := (all.find? (·.1.builtin = some .sample_mask)).bind fun (_, v) => (v.scalars.head?).map (·.2) }

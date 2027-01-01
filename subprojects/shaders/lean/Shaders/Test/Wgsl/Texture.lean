@@ -38,7 +38,7 @@ def sampled (type expression : String) (t : Image) (s : SamplerState) (at_ : Lis
       let number (q : Rat) : Approx := .ofFloat (ofRat 60 q).middle
       let o := invoke stage (at_.map fun (x, y) => { located := [(0, .vec .f32 [number x, number y])] }) [] {} [("t", .texture t), ("s", .sampler s)]
       if o.stopped.isSome then none
-      else o.results.mapM fun
+      else o.results.toList.mapM fun
         | some (.vec _ all) => some (all.map fun x => (taken x, match x with | .float _ (some i) _ => some (i.low.toRat, i.high.toRat) | _ => none))
         | _ => none
 

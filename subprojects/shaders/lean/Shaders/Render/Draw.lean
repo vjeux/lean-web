@@ -1,4 +1,4 @@
-import Shaders.Render.Merge
+import Shaders.Render.Paint
 
 /-!
 # Drawing
@@ -83,89 +83,101 @@ structure RenderOutcome where
   errors : List DynamicError := []
   /-- Whether another way was allowed that is not between the bounds. -/
   isUnsure : Bool := false
-  /-- The same for what shaders write to the bindings. -/
-  hasUnsureWrites : Bool := false
   stopped : Option String := .none
 deriving Repr, Inhabited
 
 /-! ## A draw -/
 
-/-- The numbers of a list, each once. -/
-private def distinct (all : List Nat) : List Nat :=
-  (all.foldl (init := ((#[], {}) : Array Nat × Std.HashSet Nat)) fun (out, seen) n => if seen.contains n then (out, seen) else (out.push n, seen.insert n)).1.toList
+/-- Some primitives of a draw, each with its number and the indices of its vertices, and all of these indices once, with the place of each. -/
+structure Batch where
+  primitives : List (List Nat × Nat) := []
+  indices : Array Nat := #[]
+  places : Std.HashMap Nat Nat := {}
 
-/-- Whether a stage can write to what others see. -/
-def writesOutside (stage : ShaderStage) : Bool := stage.variables.any fun v => match v.store with
-  | .texture (.storage _ _ _ (.is mode)) => mode ≠ .read
-  | _ => v.space = .storage ∧ v.access ≠ .read
+/-- The batch with more vertices. -/
+private def Batch.with (b : Batch) (vertices : List Nat) : Batch :=
+  vertices.foldl (init := b) fun { primitives, indices, places } v =>
+    let place := indices.size
+    let (isThere, places) := places.containsThenInsertIfNew v place
+    { primitives, indices := if isThere then indices else indices.push v, places }
 
-/-- The primitives of a draw for the vertices that the shader has made, with whether something about them is not known. WGSL §13.1: “Fixed-function stages map vertices into graphic primitives (such as triangles) which are then rasterized to
+/-- `assemble primitives` for all lists of vertices of an instance, as batches of up to `size` primitives. A batch has the vertices that it needs, and one that two batches have runs in both: “The target platform caches the results of vertex
+shader invocations. There is no guarantee that any vertexIndex that repeats more than once will result in multiple invocations. Similarly, there is no guarantee that a single vertexIndex will only be processed once.” (§23.2.2) The vertices that
+are in no primitive have a batch without one, for the shader runs for them, too. -/
+def batchesOf (t : Topology) (lists : List (List Nat)) (size : Nat := 1024) : List Batch :=
+  let all := (lists.flatMap (assemble t)).zipIdx.toArray
+  let batches := (List.range ((all.size + size - 1) / max size 1)).map fun i =>
+    let own := (all.extract (i * size) ((i + 1) * size)).toList
+    ({ primitives := own } : Batch).with (own.flatMap (·.1))
+  let others := lists.flatMap fun list => list.filter fun v => batches.all (!·.places.contains v)
+  if others.isEmpty then batches else batches ++ [({} : Batch).with others]
+
+/-- What a draw has done up to now: what its vertex shader left, and what its primitives did. -/
+structure Drawn where
+  vertices : Ran
+  painted : Painted
+  /-- Whether a vertex has a position with a `w` of 0. -/
+  hasNoPosition : Bool := false
+  /-- Whether something about a primitive is not known. -/
+  isUnsure : Bool := false
+
+/-- The primitive of some vertices, unless it is clipped away or culled, with whether something about it is not known. WGSL §13.1: “Fixed-function stages map vertices into graphic primitives (such as triangles) which are then rasterized to
 produce rasterization fragments.” -/
-def primitivesOf (p : RenderPipeline) (vp : Viewport) (l : Latitude) (lists : List (List Nat)) (instances : List Nat) (vertexOf : Nat × Nat → Option Vertex) : List Primitive × Bool :=
-  let all := instances.flatMap fun i => (lists.flatMap fun vl => assemble p.topology vl).zipIdx.map fun (vertices, n) => (vertices.filterMap fun v => vertexOf (i, v), n)
-  all.foldr (init := ([], false)) fun (vertices, index) (rest, isUnsure) => match vertices.mapM Vertex.corner? with
-    | none => (rest, true)
-    | some corners =>
-      -- A vertex that may lie in the plane of the eye, or behind it, is not known well enough.
-      let isUnsure := isUnsure || corners.any fun c => c.w.range.has 0 && !c.w.range.isPoint
-      match shapeOf corners vp l p.unclippedDepth with
-      | none => (rest, isUnsure)
-      | some shape =>
-        let isFront : Decision := if !shape.isPolygon ∨ p.isCounterClockwise then shape.isFront else { shape.isFront with holds := !shape.isFront.holds }
-        let isCulled := shape.isPolygon && match p.cull with | .none => false | .front => isFront.holds | .back => !isFront.holds
-        let isUnsure := isUnsure || (shape.isPolygon && p.cull ≠ .none && !isFront.isSure)
-        (if isCulled then rest else { shape, vertices, index, isFront } :: rest, isUnsure)
+def primitiveOf (p : RenderPipeline) (vp : Viewport) (l : Latitude) (vertices : List Vertex) (index : Nat) : Option Primitive × Bool :=
+  match vertices.mapM Vertex.corner? with
+  | none => (none, true)
+  | some corners =>
+    -- A vertex that may lie in the plane of the eye, or behind it, is not known well enough.
+    let isUnsure := corners.any fun c => c.w.range.has 0 && !c.w.range.isPoint
+    match shapeOf corners vp l p.unclippedDepth with
+    | none => (none, isUnsure)
+    | some shape =>
+      let isFront : Decision := if !shape.isPolygon ∨ p.isCounterClockwise then shape.isFront else { shape.isFront with holds := !shape.isFront.holds }
+      let isCulled := shape.isPolygon && match p.cull with | .none => false | .front => isFront.holds | .back => !isFront.holds
+      let isUnsure := isUnsure || (shape.isPolygon && p.cull ≠ .none && !isFront.isSure)
+      (if isCulled then none else some { shape, vertices, index, isFront }, isUnsure)
 
-/-- `render`: “Resolve indices.” “Process vertices.” “Assemble primitives.” “Clip primitives.” “Rasterize.” “Process fragments.” “Write pixels.” Of a vertex that comes several times the shader runs once here: “The target platform caches the results
-of vertex shader invocations. There is no guarantee that any vertexIndex that repeats more than once will result in multiple invocations.” (§23.2.2) -/
+/-- Draw the primitives of a batch for an instance: their vertices, and then one primitive after the other. -/
+def Drawn.and (drawn : Drawn) (p : RenderPipeline) (s : RenderState) (l : Latitude) (choices : Choices) (painting : Painting) (types : List (Nat × Ty)) (index : Nat) (b : Batch) : Drawn :=
+  if drawn.vertices.stopped.isSome then drawn
+  else
+    let ran := drawn.vertices.invoke p.vertex choices b.indices.size fun n => vertexInput s.vertexBuffers types (b.indices.getD n 0) index
+    let vertices := ran.results.map fun v => v.map (vertexOf p.vertex)
+    let drawn : Drawn := { drawn with
+      vertices := ran
+      hasNoPosition := drawn.hasNoPosition || vertices.any fun v => v.any fun v => match v.position with | [_, _, _, .float (.finite w) _ _] => w = 0 | _ => false }
+    b.primitives.foldl (init := drawn) fun { vertices := ran, painted, hasNoPosition, isUnsure } (own, number) =>
+      let (one, isUnknown) := primitiveOf p s.viewport l (own.filterMap fun v => (b.places[v]?).bind fun place => (vertices[place]?).join) number
+      { vertices := ran, painted := match one with | some one => painted.and painting one | none => painted, hasNoPosition, isUnsure := isUnsure || isUnknown }
+
+/-- `render`: “Resolve indices.” “Process vertices.” “Assemble primitives.” “Clip primitives.” “Rasterize.” “Process fragments.” “Write pixels.” The fragment shader has the bindings as they are before the draw, for a vertex shader writes nothing:
+“If entry.visibility includes VERTEX”, “entry.buffer.type must be "uniform" or "read-only-storage"” and “entry.storageTexture.access must be "read-only"” (§8.1.1). -/
 def draw (p : RenderPipeline) (s : RenderState) (call : DrawCall) (attachments : Attachments) (l : Latitude := {}) (choices : Choices := {}) : RenderOutcome :=
   let lists := resolveIndices call s.indexBuffer (if p.topology.isStrip then p.stripIndexFormat else none)
-  let indices := distinct lists.flatten
+  let batches := batchesOf p.topology lists
   let instances := (List.range call.instanceCount).map (call.firstInstance + ·)
   let types := (locatedOf p.vertex.types p.vertex.entry .input).map fun (n, d) => (n, d.type)
-  let places := instances.flatMap fun i => indices.map (i, ·)
-  let inputs := places.map fun (i, v) => vertexInput s.vertexBuffers types v i
   -- “Optionally (implementation-defined), empty vertexIndexList and return, cancelling the draw call.”
-  let isOutside := inputs.any (·.2)
-  let (buffers, handles) := resourcesOf p.vertex s.bindings s.immediates
-  let first := invoke p.vertex (inputs.map (·.1)) buffers choices handles
+  let isOutside := instances.any fun i => batches.any fun b => b.indices.any fun v => s.vertexBuffers.any (·.isOutside v i)
+  let start (stage : ShaderStage) : Ran := let (buffers, handles) := resourcesOf stage s.bindings s.immediates; Ran.start stage buffers handles choices
+  let state : MergeState := {
+    targets := p.targets, depthStencil := p.depthStencil, sampleMask := p.sampleMask, alphaToCoverage := p.alphaToCoverage
+    blendConstant := s.blendConstant, stencilReference := s.stencilReference, viewport := s.viewport, latitude := l }
+  let painting : Painting := {
+    state, samples := p.samples, scissor := s.scissor
+    shading := p.fragment.map fun stage => { stage, choices, input := fun one place => fragmentInput stage one s.viewport place.covered place.sample place.isCovered } }
+  let drawn := instances.foldl (init := ({ vertices := start p.vertex, painted := { attachments, ran := p.fragment.map start } } : Drawn)) fun drawn i =>
+    batches.foldl (init := drawn) fun drawn b => drawn.and p s l choices painting types i b
+  let first := outcomeOf p.vertex drawn.vertices
+  let errors := first.errors ++ if drawn.hasNoPosition then [.noPosition] else []
   let bindings := s.bindings.after p.vertex first
-  let vertices : Std.HashMap (Nat × Nat) Vertex := .ofList ((places.zip first.results).filterMap fun (place, v) => v.map fun v => (place, vertexOf p.vertex v))
-  let hasNoPosition := vertices.any fun _ v => match v.position with | [_, _, _, .float (.finite w) _ _] => w = 0 | _ => false
-  let (primitives, isUnknown) := primitivesOf p s.viewport l lists instances (vertices[·]?)
-  let primitives := primitives.toArray
-  let start : RenderOutcome := {
-    attachments, bindings
-    errors := first.errors ++ if hasNoPosition then [.noPosition] else []
-    isUnsure := first.isUnsure || isOutside || isUnknown
-    hasUnsureWrites := isOutside && writesOutside p.vertex
-    stopped := first.stopped }
-  if start.stopped.isSome then start
-  else
-    let state : MergeState := {
-      targets := p.targets, depthStencil := p.depthStencil, sampleMask := p.sampleMask, alphaToCoverage := p.alphaToCoverage
-      blendConstant := s.blendConstant, stencilReference := s.stencilReference, viewport := s.viewport, latitude := l }
-    let pixels := primitives.toList.zipIdx.map fun (one, i) => (i, one, rasterize one.shape p.samples s.scissor.1 s.scissor.2)
-    match p.fragment with
-    | none =>
-      let fragments := pixels.flatMap fun (i, _, all) => all.map fun c => ({ primitive := i, pixel := c.pixel, samples := c.samples } : Fragment)
-      { start with attachments := fragments.foldl (fun all f => merge state primitives f all) attachments }
-    | some stage =>
-      -- WGSL §13.1: “Typically, one fragment shader invocation is created for each rasterization fragment. More than one fragment invocation may be created if the rasterization fragment covers multiple samples.”
-      let places := pixels.flatMap fun (i, one, all) => quadsOf i one.shape p.samples (isPerSample stage) all
-      -- “If the rasterization fragment is near the boundary of the primitive, then additional helper invocations may also be created.”
-      let inputs := places.map fun place => match primitives[place.primitive]? with
-        | some one => fragmentInput stage one s.viewport place.covered place.sample place.isCovered
-        | none => {}
-      let (buffers, handles) := resourcesOf stage bindings s.immediates
-      let second := invoke stage inputs buffers choices handles
-      let fragments := (places.zip (second.results.zip second.helpers)).filterMap fun (place, result, isHelper) => if isHelper then none else some (fragmentOf stage place result)
-      { attachments := fragments.foldl (fun all f => merge state primitives f all) attachments
-        bindings := bindings.after stage second
-        errors := start.errors ++ second.errors.filter (!start.errors.contains ·)
-        isUnsure := start.isUnsure || second.isUnsure
-        hasUnsureWrites := start.hasUnsureWrites || (writesOutside stage && places.any fun place => !place.isCovered.isSure)
-        stopped := second.stopped }
+  let isUnsure := first.isUnsure || isOutside || drawn.isUnsure
+  match p.fragment, drawn.painted.ran with
+  | some stage, some ran =>
+    let second := outcomeOf stage ran
+    { attachments := drawn.painted.attachments, bindings := bindings.after stage second, errors := errors ++ second.errors.filter (!errors.contains ·), isUnsure := isUnsure || second.isUnsure
+      stopped := first.stopped <|> second.stopped }
+  | _, _ => { attachments := drawn.painted.attachments, bindings, errors, isUnsure, stopped := first.stopped }
 
 /-- What is known of an attachment after a draw, against the texels that something else has there. -/
 def RenderOutcome.check (o : RenderOutcome) (a : Attachment) (output : Array Nat) : Verdict :=

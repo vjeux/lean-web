@@ -282,93 +282,90 @@ def alphaMask (alpha : Approx) (count sample : Nat) : Decision := match alpha wi
   | _ => { holds := true, isSure := false }
 
 /-- `process depth stencil` and `process color attachments`, for one sample of a fragment. -/
-def mergeSample (m : MergeState) (primitives : Array Primitive) (f : Fragment) (sample : Nat) (is : Decision) (all : Attachments) : Attachments :=
-  match primitives[f.primitive]? with
-  | none => all
-  | some p =>
-    let count := f.samples.length
-    -- §23.2.11: “The final sample mask for a pixel is computed as: rasterization mask & mask & shader-output mask.” “Only the lower count bits of the mask are considered.” “If the least-significant bit at position N of the final sample mask has
-    -- value of "0", the sample color outputs (corresponding to sample N) to all attachments of the fragment shader are discarded. Also, no depth test or stencil operations are executed on the relevant samples of the depth-stencil attachment.”
-    let color := fourOf (f.colors.lookup (0, 0))
-    -- “If the builtin is not output from the fragment shader, and alphaToCoverageEnabled is enabled, the shader-output mask becomes the alpha-to-coverage mask. Otherwise, it defaults to 0xFFFFFFFF.”
-    let shader : Decision := match f.mask with
-      | some (.int n low high) => { holds := n.toNat.testBit sample, isSure := low = high }
-      | some _ => { holds := true, isSure := false }
-      | none => if m.alphaToCoverage then alphaMask (color.getD 3 (.any .f32)) count sample else { holds := true }
-    let share : Decision := match m.coverage with
-      | some (value, isInverted) => let d := alphaMask (.ofFloat value) count sample; if isInverted then { d with holds := !d.holds } else d
+def mergeSample (m : MergeState) (p : Primitive) (f : Fragment) (sample : Nat) (is : Decision) (all : Attachments) : Attachments :=
+  let count := f.samples.length
+  -- §23.2.11: “The final sample mask for a pixel is computed as: rasterization mask & mask & shader-output mask.” “Only the lower count bits of the mask are considered.” “If the least-significant bit at position N of the final sample mask has
+  -- value of "0", the sample color outputs (corresponding to sample N) to all attachments of the fragment shader are discarded. Also, no depth test or stencil operations are executed on the relevant samples of the depth-stencil attachment.”
+  let color := fourOf (f.colors.lookup (0, 0))
+  -- “If the builtin is not output from the fragment shader, and alphaToCoverageEnabled is enabled, the shader-output mask becomes the alpha-to-coverage mask. Otherwise, it defaults to 0xFFFFFFFF.”
+  let shader : Decision := match f.mask with
+    | some (.int n low high) => { holds := n.toNat.testBit sample, isSure := low = high }
+    | some _ => { holds := true, isSure := false }
+    | none => if m.alphaToCoverage then alphaMask (color.getD 3 (.any .f32)) count sample else { holds := true }
+  let share : Decision := match m.coverage with
+    | some (value, isInverted) => let d := alphaMask (.ofFloat value) count sample; if isInverted then { d with holds := !d.holds } else d
+    | none => { holds := true }
+  let is := ((is.and { holds := m.sampleMask.testBit sample }).and shader).and share
+  if !is.isPossible then all
+  else
+    let (x, y) := (samplePositions count).getD sample (twoTo (-1), twoTo (-1))
+    let state := m.depthStencil.getD {}
+    let depth := all.depthStencil.depth
+    let stencil := all.depthStencil.stencil
+    -- The depth of the sample: that of the shader, which is held in the viewport's range, or that of the primitive.
+    let own := p.depth m.viewport ((f.pixel.1 : Dyadic) + x) ((f.pixel.2 : Dyadic) + y)
+    let z : Approx := match f.depth with
+      | some (z, none) => z
+      -- WGSL §13.3.1.1.2: “If the shader returns a depth value that violates the depth mode promise, then an indeterminate depth value may be used instead.” The promise is about “the original depth of the fragment”.
+      | some (z, some mode) =>
+        let isKept := ((own.map (·.toApprox)).map fun original => compareFragment (match mode with | .less => .lessEqual | .greater => .greaterEqual) z original).getD { holds := true, isSure := false }
+        if isKept.holds ∧ isKept.isSure then z else z.unsure .f32
+      | none => match own with
+        | none => .any .f32
+        | some z => match depth with
+          | none => z.toApprox
+          | some a =>
+            (biasedDepth state a.image.layout p m.viewport (m.viewport.depthOf p.shape.greatestDepth) z).toApprox
+    -- “Set fragment.depth to clamp(value, vp.minDepth, vp.maxDepth).” “The depth input to this stage, if any, is clamped to the current [[viewport]] depth range (regardless of whether the fragment shader stage writes the frag_depth builtin).”
+    let z : Approx := match z with
+      | .float v range _ =>
+        let (low, high) := m.depths.getD (m.viewport.minDepth, m.viewport.maxDepth)
+        let held (x : Dyadic) : Dyadic := greatest low (least high x)
+        let v := match v with | .finite x => .finite (held x) | _ => .finite low
+        .float v (some (range.elim ⟨low, high⟩ fun i => i.rising held)) none
+      | x => x
+    let stored (a : Attachment) : Approx := ((a.image.read? (a.address f.pixel sample)).bind (·.head?)).getD (.any .f32)
+    -- What is compared is the depth as the attachment would have it.
+    let compared (a : Attachment) : Approx := ((a.image.layout.read (a.image.layout.write [z])).head?).getD z
+    let depthPassed : Decision := match depth with
+      | some a => compareFragment state.depthCompare (compared a) (stored a)
       | none => { holds := true }
-    let is := ((is.and { holds := m.sampleMask.testBit sample }).and shader).and share
-    if !is.isPossible then all
-    else
-      let (x, y) := (samplePositions count).getD sample (twoTo (-1), twoTo (-1))
-      let state := m.depthStencil.getD {}
-      let depth := all.depthStencil.depth
-      let stencil := all.depthStencil.stencil
-      -- The depth of the sample: that of the shader, which is held in the viewport's range, or that of the primitive.
-      let own := p.depth m.viewport ((f.pixel.1 : Dyadic) + x) ((f.pixel.2 : Dyadic) + y)
-      let z : Approx := match f.depth with
-        | some (z, none) => z
-        -- WGSL §13.3.1.1.2: “If the shader returns a depth value that violates the depth mode promise, then an indeterminate depth value may be used instead.” The promise is about “the original depth of the fragment”.
-        | some (z, some mode) =>
-          let isKept := ((own.map (·.toApprox)).map fun original => compareFragment (match mode with | .less => .lessEqual | .greater => .greaterEqual) z original).getD { holds := true, isSure := false }
-          if isKept.holds ∧ isKept.isSure then z else z.unsure .f32
-        | none => match own with
-          | none => .any .f32
-          | some z => match depth with
-            | none => z.toApprox
-            | some a =>
-              (biasedDepth state a.image.layout p m.viewport (m.viewport.depthOf p.shape.greatestDepth) z).toApprox
-      -- “Set fragment.depth to clamp(value, vp.minDepth, vp.maxDepth).” “The depth input to this stage, if any, is clamped to the current [[viewport]] depth range (regardless of whether the fragment shader stage writes the frag_depth builtin).”
-      let z : Approx := match z with
-        | .float v range _ =>
-          let (low, high) := m.depths.getD (m.viewport.minDepth, m.viewport.maxDepth)
-          let held (x : Dyadic) : Dyadic := greatest low (least high x)
-          let v := match v with | .finite x => .finite (held x) | _ => .finite low
-          .float v (some (range.elim ⟨low, high⟩ fun i => i.rising held)) none
-        | x => x
-      let stored (a : Attachment) : Approx := ((a.image.read? (a.address f.pixel sample)).bind (·.head?)).getD (.any .f32)
-      -- What is compared is the depth as the attachment would have it.
-      let compared (a : Attachment) : Approx := ((a.image.layout.read (a.image.layout.write [z])).head?).getD z
-      let depthPassed : Decision := match depth with
-        | some a => compareFragment state.depthCompare (compared a) (stored a)
-        | none => { holds := true }
-      -- “Set stencilState to depthStencilDesc?.stencilFront if rp.frontFacing is true and depthStencilDesc?.stencilBack otherwise.” Where it is not sure which it is, either can be used.
-      let isFront := p.isFront
-      let face := if isFront.holds then state.front else state.back
-      let bits := (stencil.bind fun a => a.image.layout.channels.head?.map (·.2.2.bits)).getD 8
-      let reference : Approx := .ofInt (m.stencilReference % 2 ^ bits : Nat)
-      let stencilPassed : Decision := match stencil with
-        | some a =>
-          let d := compareFragment face.compare (read state.readMask reference) (read state.readMask (stored a))
-          if isFront.isSure ∨ state.front = state.back then d else { d with isSure := false }
-        | none => { holds := true }
-      let stencil := stencil.map fun a =>
-        let old := stored a
-        -- “If fragment.stencilPassed is false: Let stencilOp be stencilState.failOp. Otherwise, if fragment.depthPassed is false: Let stencilOp be stencilState.depthFailOp. Otherwise: Let stencilOp be stencilState.passOp.”
-        let after (op : StencilOperation) : Approx := masked state.writeMask bits (op.apply bits reference old) old
-        let join (a b : Approx) : Approx := a.join .u32 b
-        let new := stencilPassed.choose join (depthPassed.choose join (after face.pass) (after face.depthFail)) (after face.fail)
-        let new := if isFront.isSure ∨ state.front = state.back then new else new.unsure .u32
-        a.put f.pixel sample is (a.image.layout.write [new])
-      -- “If pipeline.[[writesDepth]] is true and fragment.depthPassed is true: Set the value of the depth aspect of state.[[depthStencilAttachment]] at fragment.destination to fragment.depth.” The words
-      -- say nothing of the stencil test there.
-      let passed := (is.and depthPassed).and stencilPassed
-      let depth := depth.map fun a => if state.depthWrites then a.put f.pixel sample (if m.latitude.depthNeedsStencil then passed else is.and depthPassed) (a.image.layout.write [z]) else a
-      -- “If fragment.depthPassed is false or fragment.stencilPassed is false, return.”
-      let colors := all.colors.zipIdx.map fun (a, i) => match a, (m.targets.getD i none) with
-        | some a, some t => match f.colors.lookup (i, 0), a.image.texel? (a.address f.pixel sample) with
-          | some v, some old =>
-            let texel := blended t a.image.layout (m.blendConstant.map .ofFloat) (fourOf v) (fourOf (f.colors.lookup (i, 1))) old
-            some (a.put f.pixel sample passed texel)
-          | _, _ => some a
-        | a, _ => a
-      let (n, low, high) := all.passed
-      { colors, depthStencil := { depth, stencil }
-        passed := (if passed.holds then n + 1 else n, if passed.holds ∧ passed.isSure then low + 1 else low, if passed.isPossible then high + 1 else high) }
+    -- “Set stencilState to depthStencilDesc?.stencilFront if rp.frontFacing is true and depthStencilDesc?.stencilBack otherwise.” Where it is not sure which it is, either can be used.
+    let isFront := p.isFront
+    let face := if isFront.holds then state.front else state.back
+    let bits := (stencil.bind fun a => a.image.layout.channels.head?.map (·.2.2.bits)).getD 8
+    let reference : Approx := .ofInt (m.stencilReference % 2 ^ bits : Nat)
+    let stencilPassed : Decision := match stencil with
+      | some a =>
+        let d := compareFragment face.compare (read state.readMask reference) (read state.readMask (stored a))
+        if isFront.isSure ∨ state.front = state.back then d else { d with isSure := false }
+      | none => { holds := true }
+    let stencil := stencil.map fun a =>
+      let old := stored a
+      -- “If fragment.stencilPassed is false: Let stencilOp be stencilState.failOp. Otherwise, if fragment.depthPassed is false: Let stencilOp be stencilState.depthFailOp. Otherwise: Let stencilOp be stencilState.passOp.”
+      let after (op : StencilOperation) : Approx := masked state.writeMask bits (op.apply bits reference old) old
+      let join (a b : Approx) : Approx := a.join .u32 b
+      let new := stencilPassed.choose join (depthPassed.choose join (after face.pass) (after face.depthFail)) (after face.fail)
+      let new := if isFront.isSure ∨ state.front = state.back then new else new.unsure .u32
+      a.put f.pixel sample is (a.image.layout.write [new])
+    -- “If pipeline.[[writesDepth]] is true and fragment.depthPassed is true: Set the value of the depth aspect of state.[[depthStencilAttachment]] at fragment.destination to fragment.depth.” The words
+    -- say nothing of the stencil test there.
+    let passed := (is.and depthPassed).and stencilPassed
+    let depth := depth.map fun a => if state.depthWrites then a.put f.pixel sample (if m.latitude.depthNeedsStencil then passed else is.and depthPassed) (a.image.layout.write [z]) else a
+    -- “If fragment.depthPassed is false or fragment.stencilPassed is false, return.”
+    let colors := all.colors.zipIdx.map fun (a, i) => match a, (m.targets.getD i none) with
+      | some a, some t => match f.colors.lookup (i, 0), a.image.texel? (a.address f.pixel sample) with
+        | some v, some old =>
+          let texel := blended t a.image.layout (m.blendConstant.map .ofFloat) (fourOf v) (fourOf (f.colors.lookup (i, 1))) old
+          some (a.put f.pixel sample passed texel)
+        | _, _ => some a
+      | a, _ => a
+    let (n, low, high) := all.passed
+    { colors, depthStencil := { depth, stencil }
+      passed := (if passed.holds then n + 1 else n, if passed.holds ∧ passed.isSure then low + 1 else low, if passed.isPossible then high + 1 else high) }
 
 /-- What a fragment changes. Its samples are not changed by one another. -/
-def merge (m : MergeState) (primitives : Array Primitive) (f : Fragment) (all : Attachments) : Attachments :=
-  f.samples.zipIdx.foldl (fun all (is, sample) => mergeSample m primitives f sample is all) all
+def merge (m : MergeState) (p : Primitive) (f : Fragment) (all : Attachments) : Attachments :=
+  f.samples.zipIdx.foldl (fun all (is, sample) => mergeSample m p f sample is all) all
 
 end Shaders.Render

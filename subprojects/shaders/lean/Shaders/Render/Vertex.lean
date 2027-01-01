@@ -185,24 +185,29 @@ def adjust (data : Scalar) (all : List Approx) (to : Ty) : Option Value :=
   | .vec (.is n) (.is s) => ((filled.take n).mapM (convert s)).map (.vec s)
   | _ => none
 
-/-- What a vertex buffer has for a vertex: each attribute at its location, and whether one of them is behind the end of the buffer. -/
-def attributesOf (b : VertexBuffer) (types : List (Nat × Ty)) (vertexIndex instanceIndex : Nat) : List (Nat × Value) × Bool :=
+/-- Where a vertex buffer has an attribute of a vertex: “Let attributeOffset be vertexBufferOffset + vertexElementIndex * vertexBufferLayout.arrayStride + attributeDesc.offset.” -/
+def VertexBuffer.place (b : VertexBuffer) (vertexIndex instanceIndex : Nat) (a : VertexAttribute) : Nat :=
   -- “"vertex": vertexIndex. "instance": instanceIndex.”
   let element := match b.stepMode with
     | .vertex => vertexIndex
     | .«instance» => instanceIndex
-  -- “Let attributeOffset be vertexBufferOffset + vertexElementIndex * vertexBufferLayout.arrayStride + attributeDesc.offset.”
-  let place (a : VertexAttribute) : Nat := b.offset + element * b.stride + a.offset
-  -- “If attributeOffset + byteSize(attributeDesc.format) > vertexBufferOffset + vertexBufferBindingSize: Set drawCallOutOfBounds to true.”
-  let isOutside := b.attributes.any fun a => place a + a.format.bits / 8 > b.offset + b.size
-  let all := b.attributes.filterMap fun a => (types.lookup a.location).bind fun type =>
+  b.offset + element * b.stride + a.offset
+
+/-- “If attributeOffset + byteSize(attributeDesc.format) > vertexBufferOffset + vertexBufferBindingSize: Set drawCallOutOfBounds to true.” -/
+def VertexBuffer.isOutside (b : VertexBuffer) (vertexIndex instanceIndex : Nat) : Bool :=
+  b.attributes.any fun a => b.place vertexIndex instanceIndex a + a.format.bits / 8 > b.offset + b.size
+
+/-- What a vertex buffer has for a vertex: each attribute at its location. -/
+def attributesOf (b : VertexBuffer) (types : List (Nat × Ty)) (vertexIndex instanceIndex : Nat) : List (Nat × Value) :=
+  let place := b.place vertexIndex instanceIndex
+  let isOutside := b.isOutside vertexIndex instanceIndex
+  b.attributes.filterMap fun a => (types.lookup a.location).bind fun type =>
     let data := a.format.channels.map fun (letter, first, c) => (letter, channelAt b.contents c (8 * place a + first))
     -- “The components are loaded in the order x, y, z, w from buffer memory.” Those of `unorm8x4-bgra` are not.
     let ordered := a.format.value.2.filterMap fun | .channel letter => data.lookup letter | .constant _ => none
     let v := adjust a.format.value.1 ordered type
     -- “Load the attribute data according to WGSL's invalid memory reference behavior, from vertexBuffer.” “Invalid memory reference allows several behaviors”.
     (if isOutside then v.map Value.unsure else v).map (a.location, ·)
-  (all, isOutside)
 
 /-! ## Vertices (§23.2.2) -/
 
@@ -243,8 +248,8 @@ the “Index of the current vertex within the current API-level draw command, in
 whether provided directly or indirectly. The index is incremented by one for each additional vertex in the draw instance. For an indexed draw, the index is equal to the index buffer entry for the vertex, plus the
 baseVertex argument of the draw, whether provided directly or indirectly.” And the second, by §13.3.1.1.6: “Instance index of the current vertex within the current API-level draw command. The first instance has an
 index equal to the firstInstance argument of the draw, whether provided directly or indirectly. The index is incremented by one for each additional instance in the draw.” -/
-def vertexInput (buffers : List VertexBuffer) (types : List (Nat × Ty)) (vertexIndex instanceIndex : Nat) : Input × Bool :=
-  let all := buffers.map fun b => attributesOf b types vertexIndex instanceIndex
-  ({ builtins := [(.vertex_index, .scalar .u32 (.ofInt vertexIndex)), (.instance_index, .scalar .u32 (.ofInt instanceIndex))], located := all.flatMap (·.1) }, all.any (·.2))
+def vertexInput (buffers : List VertexBuffer) (types : List (Nat × Ty)) (vertexIndex instanceIndex : Nat) : Input :=
+  { builtins := [(.vertex_index, .scalar .u32 (.ofInt vertexIndex)), (.instance_index, .scalar .u32 (.ofInt instanceIndex))]
+    located := buffers.flatMap fun b => attributesOf b types vertexIndex instanceIndex }
 
 end Shaders.Render

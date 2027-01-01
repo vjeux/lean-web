@@ -4,6 +4,8 @@
 //! - `run <module>`: a compute shader behind the declarations of `programs::BUFFERS`, whose buffers are all 0 before. A profile gives the first four numbers of `ru`, in hexadecimal digits, or `an error` if that is no
 //!   module or no pipeline;
 //! - `texels <format> <bytes>`: a block of a compressed texture. A profile gives the first component of each texel as the bits of an `f32`, the texels of a row on a line.
+//! - `frame <red> <green> <blue> <alpha>`: a frame of a video whose pixels have these numbers from 0 to 255, as an external texture (WebGPU §6.4.1). A profile gives what `textureLoad` has for a pixel, 255 times each number and
+//!   as the nearest whole one, in hexadecimal digits, or `an error` where there are no such textures.
 //!
 //! Browsers were asked for these when the cases were written, and the comments of each say which and when. The suite `shaders/profiles` holds our Lean to the files, and the comparisons with browsers
 //! (`browser.rs`) hold each browser to what they say of it, before they look for anything else.
@@ -20,7 +22,11 @@ use crate::programs::{BUFFERS, COUNT};
 pub struct Profiles;
 
 /// Where the cases are, from the root of the repository. The names of those of `wgsl` stand alone in the suite.
-const FOLDERS: [(&str, &str); 2] = [("tests/profiles/wgsl", ""), ("tests/profiles/khronos", "khronos/")];
+const FOLDERS: [(&str, &str); 3] = [
+    ("tests/profiles/wgsl", ""),
+    ("tests/profiles/khronos", "khronos/"),
+    ("tests/profiles/webgpu", "webgpu/"),
+];
 
 /// What a case asks for.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -28,12 +34,21 @@ pub enum Input {
     Module(String),
     Run(String),
     Texels(Blocks),
+    Frame([u8; 4]),
 }
+
+/// The shader that reads a pixel of a frame.
+pub const OF_A_FRAME: &str = "@group(0) @binding(0) var t: texture_external; @group(0) @binding(1) var<storage, read_write> o: vec4u; \
+     @compute @workgroup_size(1) fn main() { o = vec4u(round(textureLoad(t, vec2u(0)) * 255)); }";
 
 impl Input {
     pub fn read(line: &str) -> Result<Input> {
         if let Some(code) = line.strip_prefix("run ") {
             return Ok(Input::Run(code.to_string()));
+        }
+        if let Some(pixel) = line.strip_prefix("frame ") {
+            let all = pixel.split(' ').map(str::parse).collect::<Result<Vec<u8>, _>>()?;
+            return Ok(Input::Frame(all.try_into().ok().context("a pixel has four numbers")?));
         }
         let Some(texels) = line.strip_prefix("texels ") else { return Ok(Input::Module(line.to_string())) };
         let (format, data) = texels.split_once(' ').context("`texels` has a format and bytes")?;
@@ -65,6 +80,24 @@ pub fn dispatch(buffers: &[String; 3]) -> Value {
         .map(|i| json!({ "group": 0, "binding": i, "buffer": 10 + i, "offset": 0, "size": size }))
         .collect();
     json!({ "ask": "dispatch", "pipeline": 2, "count": [1, 1, 1], "bindings": bindings })
+}
+
+/// What is asked to read a frame behind the module: its pipeline, 2, the frame as a texture with one pixel, 3, and the buffer, 15, that the numbers come into.
+fn reading(pixel: [u8; 4]) -> Vec<Value> {
+    let data = pixel.iter().map(|byte| format!("{byte:02x}")).collect::<String>();
+    let view = json!({
+        "texture": 3, "format": "rgba8unorm", "dimension": "2d", "aspect": "all", "baseMipLevel": 0, "mipLevelCount": 1, "baseArrayLayer": 0,
+        "arrayLayerCount": 1, "swizzle": "rgba", "can be filtered": true,
+    });
+    vec![
+        json!({ "ask": "compute pipeline", "id": 2, "module": 1, "entry": "main", "constants": [] }),
+        json!({ "ask": "texture", "id": 3, "format": "rgba8unorm", "size": [1, 1, 1], "volume": false, "levels": 1, "samples": 1 }),
+        json!({ "ask": "write texels", "texture": 3, "level": 0, "layer": 0, "aspect": "all", "first": [0, 0, 0], "count": [1, 1, 1], "data": data }),
+        json!({ "ask": "buffer", "id": 15, "size": 16 }),
+        json!({ "ask": "dispatch", "pipeline": 2, "count": [1, 1, 1], "bindings": [
+            { "group": 0, "binding": 0, "view": view }, { "group": 0, "binding": 1, "buffer": 15, "offset": 0, "size": 16 }] }),
+        json!({ "ask": "read", "buffer": 15, "offset": 0, "size": 16 }),
+    ]
 }
 
 /// The first numbers of a buffer, by its bytes.
@@ -128,6 +161,7 @@ fn cases_of(name: &str, given: &Given) -> Result<Vec<Case>> {
                 then.push(json!({ "ask": "read", "buffer": 15, "offset": 0, "size": 16 }));
                 (module(&format!("{BUFFERS}{code}")), then, 0)
             }
+            Input::Frame(pixel) => (module(OF_A_FRAME), reading(*pixel), 0),
             Input::Texels(blocks) => {
                 let mut question = blocks.question();
                 question["ask"] = json!("image");

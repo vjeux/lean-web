@@ -128,6 +128,9 @@ impl Kind {
                         "--enable-unsafe-webgpu",
                         "--use-webgpu-adapter=swiftshader",
                         "--use-angle=swiftshader",
+                        // Its GPU process ends at a frame of a video otherwise.
+                        "--enable-features=Vulkan",
+                        "--use-vulkan=swiftshader",
                     ]),
                 };
                 command.args(["--disable-background-networking", "--disable-field-trial-config"]);

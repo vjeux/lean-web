@@ -239,59 +239,54 @@ def sizeOf (s : DrawState) (v : Vertex) : Number := match v.outputs.lookup point
     | none => .exact s.pointSizes.1
   | _ => .exact 1
 
-/-- The primitives of some vertices, without those that are culled. -/
-def primitivesOf (s : DrawState) (mode : Mode) (lists : List (List (Option Vertex))) : List (Primitive × Option (Dyadic × Dyadic × Dyadic)) :=
-  let all := lists.flatMap (assemble mode)
-  all.zipIdx.filterMap fun (vertices, index) => do
-    let vertices ← vertices.mapM id
-    let corners ← vertices.mapM Vertex.corner?
-    let corners := corners.map fun c => shallow (turned c)
-    let provoking := vertices.length - 1
-    match corners, vertices with
-    | [c], [v] =>
-      let size := sizeOf s v
-      let shape ← point c size s.viewport (s.samples > 1) s.clampsDepth
-      let (x, y) ← c.place? s.viewport
-      some ({ shape, vertices, index, isFront := { holds := true }, provoking }, some (x, y, size.value))
-    | [a, b], _ => do
-      let shape ← line a b s.viewport s.clampsDepth (some { samples := s.samples })
-      some ({ shape, vertices, index, isFront := { holds := true }, provoking }, none)
-    | _, _ => do
-      let shape ← triangle corners s.viewport {} s.clampsDepth
-      -- The mirrored triangle is seen the other way round.
-      let isFront : Decision := { shape.isFront with holds := shape.isFront.holds ≠ s.isCounterClockwise }
-      if (isFront.holds ∧ s.cullsFront) ∨ (!isFront.holds ∧ s.cullsBack) then none
-      else some ({ shape, vertices, index, isFront, provoking }, none)
+/-- The primitive of some vertices, unless it is culled. -/
+def primitiveOf (s : DrawState) (vertices : List Vertex) (index : Nat) : Option Primitive := do
+  let corners ← vertices.mapM Vertex.corner?
+  let corners := corners.map fun c => shallow (turned c)
+  let provoking := vertices.length - 1
+  match corners, vertices with
+  | [c], [v] =>
+    let size := sizeOf s v
+    let shape ← point c size s.viewport (s.samples > 1) s.clampsDepth
+    let (x, y) ← c.place? s.viewport
+    some { shape, vertices, index, isFront := { holds := true }, provoking, point := some (x, y, size.value) }
+  | [a, b], _ => do
+    let shape ← line a b s.viewport s.clampsDepth (some { samples := s.samples })
+    some { shape, vertices, index, isFront := { holds := true }, provoking }
+  | _, _ => do
+    let shape ← triangle corners s.viewport {} s.clampsDepth
+    -- The mirrored triangle is seen the other way round.
+    let isFront : Decision := { shape.isFront with holds := shape.isFront.holds ≠ s.isCounterClockwise }
+    if (isFront.holds ∧ s.cullsFront) ∨ (!isFront.holds ∧ s.cullsBack) then none
+    else some { shape, vertices, index, isFront, provoking }
 
 /-- Draw. `inputs` has what the vertex shader gets for each vertex of each list, by its place in `places`; `lists` the vertices of each list by their number there. -/
 def draw (s : DrawState) (vertex fragment : ShaderStage) (mode : Mode) (lists : List (List Nat)) (inputs : List Input) (handles : List (String × Handle))
     (attachments : Attachments) (choices : Choices := {}) : DrawOutcome :=
   let first := invoke vertex inputs [] choices handles
-  let vertices := (first.results.map fun v => v.map (vertexOf vertex)).toArray
-  let results := first.results.toArray
-  let captured := (lists.flatMap (assemble mode)).filterMap fun all => all.mapM fun i => (results[i]?).join
+  let vertices := first.results.map fun v => v.map (vertexOf vertex)
+  let assembled := lists.flatMap (assemble mode)
+  let captured := assembled.filterMap fun all => all.mapM fun i => (first.results[i]?).join
   let start : DrawOutcome := { attachments, captured, isUnsure := first.isUnsure, errors := first.errors, stopped := first.stopped }
   if start.stopped.isSome ∨ s.discardsPrimitives then start
   else
-    let made := primitivesOf s mode (lists.map fun list => list.map fun i => (vertices[i]?).join)
-    let primitives := (made.map (·.1)).toArray
-    let points := (made.map (·.2)).toArray
     let state : MergeState := {
       targets := s.targets, depthStencil := s.depthStencil, alphaToCoverage := s.alphaToCoverage, blendConstant := s.blendConstant, stencilReference := s.stencilReference, viewport := s.viewport
       depths := some (0, 1), coverage := s.coverage }
-    let places := (primitives.toList.zipIdx.map fun (one, i) => quadsOf i one.shape s.samples (isPerSample fragment) (rasterize one.shape s.samples s.scissor.1 s.scissor.2)).flatten
-    let inputs := places.map fun place => match primitives[place.primitive]? with
-      | none => {}
-      | some one =>
-        let own := fragmentInput fragment one s.viewport place.covered place.sample place.isCovered
-        let coordinate := ((points[place.primitive]?).join.map fun (x, y, size) => pointCoordinate x y size place.covered.pixel).getD (.vec .f32 [.zero .f32, .zero .f32])
-        { own with located := (pointCoordLocation, coordinate) :: own.located }
-    let second := invoke fragment inputs [] choices handles
-    let fragments := (places.zip (second.results.zip second.helpers)).filterMap fun (place, result, isHelper) => if isHelper then none else some (fragmentOf fragment place result)
+    let input (one : Primitive) (place : Place) : Input :=
+      let own := fragmentInput fragment one s.viewport place.covered place.sample place.isCovered
+      let coordinate := (one.point.map fun (x, y, size) => pointCoordinate x y size place.covered.pixel).getD (.vec .f32 [.zero .f32, .zero .f32])
+      { own with located := (pointCoordLocation, coordinate) :: own.located }
+    let painting : Painting := { state, samples := s.samples, scissor := s.scissor, shading := some { stage := fragment, input, choices } }
+    let painted := assembled.zipIdx.foldl (init := ({ attachments, ran := some (.start fragment [] handles choices) } : Painted)) fun painted (all, index) =>
+      match (all.mapM fun i => (vertices[i]?).join).bind (primitiveOf s · index) with
+      | some one => painted.and painting one
+      | none => painted
+    let second := painted.ran.map (outcomeOf fragment)
     { start with
-      attachments := fragments.foldl (fun all f => merge state primitives f all) attachments
-      isUnsure := start.isUnsure || second.isUnsure
-      errors := start.errors ++ second.errors
-      stopped := second.stopped }
+      attachments := painted.attachments
+      isUnsure := start.isUnsure || second.any (·.isUnsure)
+      errors := start.errors ++ (second.map (·.errors)).getD []
+      stopped := second.bind (·.stopped) }
 
 end Shaders.Render.Gl

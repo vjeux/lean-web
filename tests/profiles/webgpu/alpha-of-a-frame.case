@@ -1,0 +1,12 @@
+# not yet: chromium, firefox
+# An external texture has the image "with unpremultiplied alpha" (WebGPU §6.4.1), so a pixel of a frame with the numbers 200, 100, 50 and the alpha 128 is read as they are. Chromium gives a shader the
+# colors multiplied by their alpha, 100, 50 and 25, and the conformance suite wants that. Firefox has no `importExternalTexture()`. Chromium 159.0.8154.112 and Firefox 162.0.2, on SwiftShader, Jan 1 2027.
+
+frame 200 100 50 128
+
+standard:
+000000c8 00000064 00000032 00000080
+chromium:
+00000064 00000032 00000019 00000080
+firefox:
+an error

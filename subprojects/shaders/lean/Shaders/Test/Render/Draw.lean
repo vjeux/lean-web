@@ -34,14 +34,14 @@ def attributes_are_fetched : Bool :=
   let fetch (format : String) (words : List Nat) (type : Ty) : Option (List Rat) := do
     let f ← vertexFormat? format
     let b : VertexBuffer := { contents := (words.map Cell.bits).toArray, size := 2 * words.length, stride := 0, attributes := [{ format := f, offset := 0, location := 3 }] }
-    let v ← (attributesOf b [(3, type)] 0 0).1.lookup 3
+    let v ← (attributesOf b [(3, type)] 0 0).lookup 3
     return takenOf v
   let vec (n : Nat) (s : Scalar) : Ty := .vec (.is n) (.is s)
   let near (all : Option (List Rat)) (others : List Rat) : Bool := all.any fun all => all.length = others.length ∧ (all.zip others).all fun (a, b) => a - b < 1 / 100 ∧ b - a < 1 / 100
   near (fetch "snorm8x2" [0xD070] (vec 2 .f32)) [88 / 100, -38 / 100] && fetch "float32x3" [0, 0x3F80, 0, 0x4000, 0, 0x4040] (vec 2 .f32) == some [1, 2] &&
   fetch "sint32" [5, 0] (vec 4 .i32) == some [5, 0, 0, 1] && near (fetch "unorm8x2" [0xFF7F] (vec 4 .f16)) [1 / 2, 1, 0, 1] && near (fetch "unorm8x2" [0xFF7F] (.scalar .f16)) [1 / 2] &&
   fetch "unorm8x4-bgra" [0xFF00, 0x00FF] (vec 4 .f32) == some [1, 1, 0, 0] && fetch "uint16x2" [7, 8] (vec 2 .u32) == some [7, 8] &&
-  fetch "unorm10-10-10-2" [0x03FF, 0xC000] (vec 4 .f32) == some [1, 0, 0, 1] && (attributesOf { contents := #[.bits 0], size := 2, stride := 4, attributes := [{ format := default, offset := 0, location := 0 }] } [] 1 0).2
+  fetch "unorm10-10-10-2" [0x03FF, 0xC000] (vec 4 .f32) == some [1, 0, 0, 1] && ({ contents := #[.bits 0], size := 2, stride := 4, attributes := [{ format := default, offset := 0, location := 0 }] } : VertexBuffer).isOutside 1 0
 
 #guard attributes_are_fetched
 
@@ -217,6 +217,22 @@ def samples_are_covered : Bool :=
   run square "struct Out { @builtin(sample_mask) m: u32, @location(0) c: u32 } @fragment fn f(@builtin(sample_mask) m: u32) -> Out { return Out(m & 3u, 7); }" = some [7, 7, 0, 0, 7, 7, 0, 0]
 
 #guard samples_are_covered
+
+/-- spec 067 FR5, FR6: a draw goes batch by batch, and each vertex that a batch needs has its place there, so that a strip which goes on in the next one is the strip that it was; and the vertices that are in no
+primitive run as well. 1,030 points are two batches: the last one is drawn over the others, and each vertex adds to what the fragment shader counts. -/
+def draws_go_batch_by_batch : Bool :=
+  let lists := [[7, 8, 9, 7, 10], [3, 4]]
+  let batches := batchesOf .triangleStrip lists 2
+  batches.map (fun b => (b.primitives, b.indices)) = [([([7, 8, 9], 0), ([9, 8, 7], 1)], #[7, 8, 9]), ([([9, 7, 10], 2)], #[9, 7, 10]), ([], #[3, 4])] ∧
+  batches.all (fun b => b.indices.toList.zipIdx.all fun (v, place) => b.places[v]? = some place) ∧
+  let points := "@vertex fn v(@builtin(vertex_index) i: u32) -> @builtin(position) vec4f { return vec4f(f32(i % 4) / 2 - 0.75, 0.75, 0, 1); }"
+  let count := "enable primitive_index; @group(0) @binding(0) var<storage, read_write> n: atomic<u32>; @fragment fn f(@builtin(primitive_index) i: u32) -> @location(0) u32 { atomicAdd(&n, 1u); return i; }"
+  let o := drawn points count 1030 (fun p => { p with topology := .pointList }) (state := fun s => { s with bindings := [((0, 0), .buffer (.zero 4))] })
+  (colorOf o).map (·.take 4) = some [1028, 1029, 1026, 1027] ∧ o.any fun o => match o.bindings with
+    | [(_, .buffer b)] => (b.bitsAt 0).value = 1030
+    | _ => false
+
+#guard draws_go_batch_by_batch
 
 /-- spec 067 FR13: a pixel whose middle is on an edge can be covered or not, and other outputs are outside. -/
 def edges_are_free : Bool :=

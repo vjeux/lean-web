@@ -80,7 +80,7 @@ abstract-opdef-render/item-3 Shaders.Render.draw, Shaders.Render.vertexInput
   Process vertices. See § 23.2.2 Vertex Processing. Execute process
 abstract-opdef-render/item-4 Shaders.Render.draw, Shaders.Render.assemble
   Assemble primitives. See § 23.2.3 Primitive Assembly. Execute assemble
-abstract-opdef-render/item-5 Shaders.Render.primitivesOf, Shaders.Render.shapeOf
+abstract-opdef-render/item-5 Shaders.Render.primitiveOf, Shaders.Render.shapeOf
   Clip primitives. See § 23.2.4 Primitive Clipping. Let _primitiveList_ be
 abstract-opdef-render/item-6 Shaders.Render.draw, Shaders.Render.rasterize
   Rasterize. See § 23.2.5 Rasterization. Let _rasterizationList_ be the
@@ -232,7 +232,7 @@ primitive-clipping/1/item-5 Shaders.Render.triangle, Shaders.Render.line, Shader
   Otherwise, if the interpolation qualifier is perspective:
 primitive-clipping/1/item-6 Shaders.Render.triangle, Shaders.Render.line, Shaders.Render.Primitive.input
   The value is linearly interpolated in clip space, producing
-abstract-opdef-rasterize/intro Shaders.Render.rasterize, Shaders.Render.primitivesOf
+abstract-opdef-rasterize/intro Shaders.Render.rasterize, Shaders.Render.primitiveOf
   rasterize(primitiveList, state) Arguments: • _primitiveList_: List of
 abstract-opdef-rasterize/item-1 Shaders.Render.Corner.place?, Shaders.Render.triangle, Shaders.Render.line, Shaders.Render.point
   First, the clipped vertices are transformed into NDC - normalized device
@@ -266,27 +266,27 @@ abstract-opdef-rasterize-polygon/item-2 Shaders.Render.triangle
   Let _v_(_i_) be the framebuffer coordinates for the clipped vertex number
 abstract-opdef-rasterize-polygon/item-3 Shaders.Render.triangle
   Determine if the polygon is front-facing, which depends on the sign of
-abstract-opdef-rasterize-polygon/item-4 Shaders.Render.primitivesOf
+abstract-opdef-rasterize-polygon/item-4 Shaders.Render.primitiveOf
   If the `primitive`.`frontFace` is *"ccw"*:
-abstract-opdef-rasterize-polygon/item-5 Shaders.Render.primitivesOf
+abstract-opdef-rasterize-polygon/item-5 Shaders.Render.primitiveOf
   _area_ > 0 is considered front-facing, otherwise back-facing
-abstract-opdef-rasterize-polygon/item-6 Shaders.Render.primitivesOf
+abstract-opdef-rasterize-polygon/item-6 Shaders.Render.primitiveOf
   Otherwise, if the `primitive`.`frontFace` is *"cw"*:
-abstract-opdef-rasterize-polygon/item-7 Shaders.Render.primitivesOf
+abstract-opdef-rasterize-polygon/item-7 Shaders.Render.primitiveOf
   _area_ < 0 is considered front-facing, otherwise back-facing
-abstract-opdef-rasterize-polygon/item-8 Shaders.Render.primitivesOf
+abstract-opdef-rasterize-polygon/item-8 Shaders.Render.primitiveOf
   Cull based on `primitive`.`cullMode`: ↪
-abstract-opdef-rasterize-polygon/item-9 Shaders.Render.primitivesOf
+abstract-opdef-rasterize-polygon/item-9 Shaders.Render.primitiveOf
   If `primitive`.`cullMode` is *"none"*:
-abstract-opdef-rasterize-polygon/item-10 Shaders.Render.primitivesOf
+abstract-opdef-rasterize-polygon/item-10 Shaders.Render.primitiveOf
   All polygons pass this test.
-abstract-opdef-rasterize-polygon/item-11 Shaders.Render.primitivesOf
+abstract-opdef-rasterize-polygon/item-11 Shaders.Render.primitiveOf
   Otherwise, if `primitive`.`cullMode` is *"front"*:
-abstract-opdef-rasterize-polygon/item-12 Shaders.Render.primitivesOf
+abstract-opdef-rasterize-polygon/item-12 Shaders.Render.primitiveOf
   The front-facing polygons are discarded, and do not process in later
-abstract-opdef-rasterize-polygon/item-13 Shaders.Render.primitivesOf
+abstract-opdef-rasterize-polygon/item-13 Shaders.Render.primitiveOf
   Otherwise, if `primitive`.`cullMode` is *"back"*:
-abstract-opdef-rasterize-polygon/item-14 Shaders.Render.primitivesOf
+abstract-opdef-rasterize-polygon/item-14 Shaders.Render.primitiveOf
   The back-facing polygons are discarded.
 abstract-opdef-rasterize-polygon/item-15 Shaders.Render.rasterize, Shaders.Render.coverOf
   Determine a set of fragments inside the polygon in framebuffer space -
@@ -2172,7 +2172,7 @@ gpurenderpipeline/prose-13 Shaders.Render.vertexInput, Shaders.Render.vertexOf
   Vertex shader, controlled by `GPUVertexState`
 gpurenderpipeline/prose-14 Shaders.Render.assemble
   Primitive assembly, controlled by `GPUPrimitiveState`
-gpurenderpipeline/prose-15 Shaders.Render.rasterize, Shaders.Render.primitivesOf
+gpurenderpipeline/prose-15 Shaders.Render.rasterize, Shaders.Render.primitiveOf
   Rasterization, controlled by `GPUPrimitiveState`, `GPUDepthStencilState`,
 gpurenderpipeline/prose-16 Shaders.Render.fragmentInput, Shaders.Render.fragmentOf
   Fragment shader, controlled by `GPUFragmentState`
@@ -2282,9 +2282,9 @@ primitive-state/requirement-1 steps abstract-opdef-valid-to-draw-indexed
   To use a strip-topology pipeline with an indexed draw call
 primitive-state/prose-4 reader
   See § 23.2.3 Primitive Assembly for additional details.
-primitive-state/prose-5 Shaders.Render.primitivesOf
+primitive-state/prose-5 Shaders.Render.primitiveOf
   Defines which polygons are considered front-facing.
-primitive-state/prose-6 Shaders.Render.primitivesOf
+primitive-state/prose-6 Shaders.Render.primitiveOf
   Defines which polygon orientation will be culled, if any.
 primitive-state/prose-7 Shaders.Render.triangle, Shaders.Render.point, Shaders.Render.line
   If true, indicates that depth clipping is disabled.
@@ -2310,17 +2310,17 @@ primitive-state/prose-17 Shaders.Render.assemble
   Each vertex after the first two defines a triangle primitive between it
 primitive-state/prose-18 head
   `GPUFrontFace` defines which polygons are considered front-facing by a
-primitive-state/prose-19 Shaders.Render.primitivesOf
+primitive-state/prose-19 Shaders.Render.primitiveOf
   Polygons with vertices whose framebuffer coordinates are given in
-primitive-state/prose-20 Shaders.Render.primitivesOf
+primitive-state/prose-20 Shaders.Render.primitiveOf
   Polygons with vertices whose framebuffer coordinates are given in
 primitive-state/prose-21 head
   `GPUPrimitiveTopology` defines which polygons will be culled by draw
-primitive-state/prose-22 Shaders.Render.primitivesOf
+primitive-state/prose-22 Shaders.Render.primitiveOf
   No polygons are discarded.
-primitive-state/prose-23 Shaders.Render.primitivesOf
+primitive-state/prose-23 Shaders.Render.primitiveOf
   Front-facing polygons are discarded.
-primitive-state/prose-24 Shaders.Render.primitivesOf
+primitive-state/prose-24 Shaders.Render.primitiveOf
   Back-facing polygons are discarded.
 multisample-state/prose-1 head
   `GPUMultisampleState` has the following members, which describe how a
@@ -3968,13 +3968,13 @@ primitive-assembly/prose-2 head
   assemble primitives(vertexIndexList, drawCall, desc)
 primitive-assembly/prose-3 head
   Arguments:
-primitive-assembly/prose-4 Shaders.Render.assemble, Shaders.Render.primitivesOf
+primitive-assembly/prose-4 Shaders.Render.assemble, Shaders.Render.primitiveOf
   _vertexIndexList_: List of vertex indices to process.
 primitive-assembly/requirement-1 Shaders.Render.DrawCall
   _drawCall_: The draw call parameters. May come from function arguments or
-primitive-assembly/prose-5 Shaders.Render.assemble, Shaders.Render.primitivesOf
+primitive-assembly/prose-5 Shaders.Render.assemble, Shaders.Render.primitiveOf
   _desc_: The descriptor of type `GPUPrimitiveState`.
-primitive-assembly/prose-6 Shaders.Render.assemble, Shaders.Render.primitivesOf
+primitive-assembly/prose-6 Shaders.Render.assemble, Shaders.Render.primitiveOf
   For each instance, the primitives get assembled from the vertices that
 clip-position Shaders.Render.Vertex, Shaders.Wgsl.Rejection.positionMissing
   #4ad84ea267d57904
@@ -4058,13 +4058,13 @@ rasterization/prose-12 head
   rasterize(primitiveList, state)
 rasterization/prose-13 head
   Arguments:
-rasterization/prose-14 Shaders.Render.rasterize, Shaders.Render.primitivesOf, Shaders.Render.draw
+rasterization/prose-14 Shaders.Render.rasterize, Shaders.Render.primitiveOf, Shaders.Render.draw
   _primitiveList_: List of primitives to rasterize.
-rasterization/prose-15 Shaders.Render.rasterize, Shaders.Render.primitivesOf, Shaders.Render.draw
+rasterization/prose-15 Shaders.Render.rasterize, Shaders.Render.primitiveOf, Shaders.Render.draw
   _state_: The active RenderState.
 rasterization/prose-16 data
   Returns: list of RasterizationPoint.
-rasterization/prose-17 Shaders.Render.rasterize, Shaders.Render.primitivesOf, Shaders.Render.draw
+rasterization/prose-17 Shaders.Render.rasterize, Shaders.Render.primitiveOf, Shaders.Render.draw
   Each primitive in _primitiveList_ is processed independently. However,
 point-rasterization/prose-1 Shaders.Render.point, Shaders.Render.coverOf
   A single FragmentDestination is selected within the pixel containing the

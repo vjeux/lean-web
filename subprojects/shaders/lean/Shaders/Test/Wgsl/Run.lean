@@ -209,10 +209,18 @@ def quads_have_derivatives : Bool :=
       let results := o.results.map fun
         | some (.vec _ all) => all.map fun | .float (.finite x) _ _ => (floor x).toNat | _ => 0
         | _ => ([] : List Nat)
-      results = [[2, 19, 21, 0], [2, 32, 21, 0], [15, 19, 21, 0], [15, 32, 21, 0]] ∧ o.helpers = [false, false, true, true] ∧
+      results = #[[2, 19, 21, 0], [2, 32, 21, 0], [15, 19, 21, 0], [15, 32, 21, 0]] ∧ o.helpers = #[false, false, true, true] ∧
         (o.buffers.lookup "a").map wordsOf = some [2] ∧ o.errors.isEmpty
 
 #guard quads_have_derivatives
+
+/-- spec 067 FR2: how many workgroups begin before others are over changes nothing that a workgroup does alone: each has its own memory and its own barriers, and what all of them add to a buffer is there at the end. -/
+def workgroups_run_in_parts : Bool :=
+  let run (atOnce : Nat) : Option (List Nat) := after (outcome "var<workgroup> n: atomic<u32>;"
+    "atomicAdd(&n, i + 1); workgroupBarrier(); if i == 0 { a[w.x] = atomicLoad(&n) + w.x; }" (List.replicate 5 0) "2" (5, 1, 1) "array<u32>" { atOnce })
+  [1, 2, 3, 5, 1024].all fun atOnce => run atOnce = some [3, 4, 5, 6, 7]
+
+#guard workgroups_run_in_parts
 
 /-! ## Pipelines -/
 

@@ -3546,7 +3546,7 @@ gpurenderpipeline Shaders.Render.RenderPipeline, Shaders.Render.draw; text webgp
   A draw command uses a GPURenderPipeline to run a multi-stage process with
 vertex-shader-stage Shaders.Render.vertexInput, Shaders.Render.vertexOf, Shaders.Render.draw
   A vertex shader stage maps input attributes for a single vertex into
-rasterization-fragments Shaders.Render.primitivesOf, Shaders.Render.rasterize, Shaders.Render.Covered
+rasterization-fragments Shaders.Render.primitiveOf, Shaders.Render.rasterize, Shaders.Render.Covered
   Fixed-function stages map vertices into graphic primitives (such as
 fragment-shader-stage Shaders.Render.fragmentInput, Shaders.Render.fragmentOf, Shaders.Render.draw
   A fragment shader stage processes each fragment, possibly producing a
@@ -3678,7 +3678,7 @@ clip-distances-builtin-value/table-1/cell-10 Shaders.Render.triangle, Shaders.Re
   Each value in the array represents a distance to a user-defined clip
 frag-depth-builtin-value/table-1/cell-10 Shaders.Render.mergeSample, Shaders.Render.fragmentOf, Shaders.Wgsl.IoAttributes; issue wgsl-depth-mode
   Updated depth of the fragment, in the viewport depth range. See WebGPU §
-front-facing-builtin-value/table-1/cell-10 Shaders.Render.fragmentInput, Shaders.Render.primitivesOf
+front-facing-builtin-value/table-1/cell-10 Shaders.Render.fragmentInput, Shaders.Render.primitiveOf
   True when the current fragment is on a front-facing primitive. False
 global-invocation-id-builtin-value/table-1/cell-10 Shaders.Wgsl.argumentsOf
   The current invocation’s global invocation ID, i.e. its position in the
@@ -3696,7 +3696,7 @@ position-builtin-value/table-1/cell-10 Shaders.Render.Vertex, Shaders.Render.Cor
   The clip position of the current vertex, in clip space coordinates. An
 position-builtin-value/table-2/cell-10 Shaders.Render.fragmentInput, Shaders.Render.Primitive.depth, Shaders.Render.Viewport.depthOf, Shaders.Render.triangle; text webgpu#rasterization
   Input position of the current fragment rasterization point. Let rp be the
-primitive-index-builtin-value/table-1/cell-10 Shaders.Render.Primitive, Shaders.Render.primitivesOf, Shaders.Render.fragmentInput
+primitive-index-builtin-value/table-1/cell-10 Shaders.Render.Primitive, Shaders.Render.primitiveOf, Shaders.Render.fragmentInput
   Per-primitive index based on the number of primitives processed for the
 sample-index-builtin-value/table-1/cell-10 Shaders.Render.fragmentInput, Shaders.Render.quadsOf, Shaders.Render.isPerSample; text webgpu#gpurenderpipeline
   Sample index for the current fragment rasterization point. The value is

@@ -26,11 +26,120 @@ function must be visible to all other threads in the workgroup before any affect
 executed by a member of the workgroup.” Nothing orders the accesses of different workgroups of one dispatch. -/
 def Touch.isBefore (a b : Touch) : Bool := a.invocation = b.invocation || (a.group = b.group && a.barriers < b.barriers)
 
+/-- The reads of something since its last write, as far as a later write asks for them, which is whether all of them are ordered before it (`Readers.areBefore_eq`). Thousands of invocations can read one place. -/
+inductive Readers where
+  | none
+  /-- Whatever is after this one is after all others. -/
+  | one (who : Touch)
+  /-- Several invocations of a workgroup, after so many barriers. -/
+  | several (group barriers : Nat)
+  /-- Invocations of more than one workgroup, which nothing orders. -/
+  | everywhere
+deriving Repr, Inhabited
+
+namespace Readers
+
+/-- The same with one more read. -/
+def add (reads : Readers) (who : Touch) : Readers := match reads with
+  | .none => .one who
+  | .one before =>
+    if before.isBefore who then .one who
+    else if before.group = who.group then .several who.group who.barriers
+    else .everywhere
+  | .several group barriers =>
+    if group ≠ who.group then .everywhere
+    else if barriers < who.barriers then .one who
+    else .several group barriers
+  | .everywhere => .everywhere
+
+/-- Whether all of them are ordered before something. -/
+def areBefore (reads : Readers) (who : Touch) : Bool := match reads with
+  | .none => true
+  | .one before => before.isBefore who
+  | .several group barriers => group = who.group && barriers < who.barriers
+  | .everywhere => false
+
+/-- Accesses in the order in which they happened, the last one first: an invocation is always of the same workgroup, and that has never fewer barriers behind it than before. -/
+def InOrder : List Touch → Prop
+  | [] => True
+  | a :: rest => (∀ b ∈ rest, (b.invocation = a.invocation → b.group = a.group) ∧ (b.group = a.group → b.barriers ≤ a.barriers)) ∧ InOrder rest
+
+/-- All reads of a list, the last one first. -/
+def ofAll : List Touch → Readers
+  | [] => .none
+  | who :: rest => (ofAll rest).add who
+
+/-- What a list has if it gives some reads. -/
+private def Of (all : List Touch) : Readers → Prop
+  | .none => all = []
+  | .one who => who ∈ all
+  | .several group barriers => ∃ who ∈ all, who.group = group ∧ who.barriers = barriers
+  | .everywhere => True
+
+private theorem of_ofAll : (all : List Touch) → Of all (ofAll all)
+  | [] => rfl
+  | who :: rest => by
+    have h := of_ofAll rest
+    simp only [ofAll]
+    cases hr : ofAll rest with
+    | none => simp [add, Of]
+    | one before =>
+      simp only [add]
+      split
+      · simp [Of]
+      · split
+        · exact ⟨who, by simp, rfl, rfl⟩
+        · trivial
+    | several group barriers =>
+      rw [hr] at h
+      obtain ⟨old, hold, hg, hb⟩ := h
+      simp only [add]
+      split
+      · trivial
+      · split
+        · simp [Of]
+        · exact ⟨old, by simp [hold], hg, hb⟩
+    | everywhere => trivial
+
+/-- spec 067 FR2: a write races with a read unless all reads since the last write are ordered before it, and the summary says so exactly when the list of all of them does. -/
+theorem areBefore_eq (all : List Touch) (who : Touch) (h : InOrder (who :: all)) : (ofAll all).areBefore who = all.all (·.isBefore who) := by
+  induction all with
+  | nil => rfl
+  | cons last rest ih =>
+    obtain ⟨hwho, hlast, hrest⟩ := h
+    have ih := ih ⟨fun b hb => hwho b (List.mem_cons_of_mem _ hb), hrest⟩
+    have hl := hwho last List.mem_cons_self
+    have hof := of_ofAll rest
+    simp only [List.all_cons, ← ih, ofAll]
+    cases hr : ofAll rest with
+    | none => simp [add, areBefore]
+    | one before =>
+      rw [hr] at hof
+      have h1 := hlast before hof
+      have h2 := hwho before (List.mem_cons_of_mem _ hof)
+      simp only [add]
+      split
+      · simp only [areBefore, Touch.isBefore, Bool.or_eq_true, decide_eq_true_eq, Bool.and_eq_true] at *
+        grind
+      · split <;> simp only [areBefore, Touch.isBefore] at * <;> grind
+    | several group barriers =>
+      rw [hr] at hof
+      obtain ⟨old, hold, hg, hb⟩ := hof
+      have h1 := hlast old hold
+      have h2 := hwho old (List.mem_cons_of_mem _ hold)
+      simp only [add]
+      split
+      · simp only [areBefore, Touch.isBefore] at *; grind
+      · split <;> simp only [areBefore, Touch.isBefore] at * <;> grind
+    | everywhere => simp [add, areBefore]
+
+end Readers
+
 /-- The accesses to two bytes that something later could race with. -/
 structure Trace where
   write : Option Touch := none
-  /-- The last read of each invocation since that write. -/
-  reads : List Touch := []
+  /-- Those since that write. -/
+  reads : Readers := .none
 deriving Inhabited
 
 /-- The memory of one variable. -/
@@ -56,21 +165,24 @@ deriving Repr
 /-! ## The state of all invocations -/
 
 inductive Status where
+  /-- It has done nothing yet. What it begins with is made when it is its turn, so that a million of them take little room. -/
+  | fresh (start : Unit → Task (Option Item × Private))
   | running (task : Task (Option Item × Private))
   /-- It waits for others: what it asks for, and how it goes on. -/
   | waiting (request : Request) (next : Item → Task (Option Item × Private))
-  | finished (result : Option Item) (own : Private)
+  /-- It is at its end, with what `Private` says of it there. -/
+  | finished (result : Option Item) (isHelper isUnsure : Bool)
   | stopped (what : String)
 
-/-- An invocation, with its number and that of its workgroup, its place in there and its place in the subgroup. -/
+/-- An invocation, with its number among all of the dispatch or the draw, those of its workgroup and its subgroup, and its place in the subgroup. -/
 structure Invocation where
+  number : Nat
   group : Nat
-  «local» : Nat
   subgroup : Nat
   inSubgroup : Nat
   status : Status
 
-instance : Inhabited Invocation := ⟨{ group := 0, «local» := 0, subgroup := 0, inSubgroup := 0, status := .stopped "" }⟩
+instance : Inhabited Invocation := ⟨{ number := 0, group := 0, subgroup := 0, inSubgroup := 0, status := .stopped "" }⟩
 
 structure Shared where
   world : World
@@ -94,11 +206,16 @@ private def key (s : Shared) (name : String) (group : Nat) : String × Option Na
   | _ => (name, none)
 
 /-- The memory of a variable. §7.3: “For variables in the workgroup address space: When the store type is constructible, the zero value for the store type.” -/
-def region (s : Shared) (name : String) (group : Nat) : Region :=
-  (s.memory[s.key name group]?).getD { buffer := Buffer.zero (((s.variables[name]?).map (·.bytes)).getD 0) }
+def region (s : Shared) (name : String) (group : Nat) : Region := match s.memory[s.key name group]? with
+  | some r => r
+  | none => { buffer := Buffer.zero (((s.variables[name]?).map (·.bytes)).getD 0) }
 
 /-- The memory of a variable, and everything else without it, until `note` puts it back: nobody else has it in between, so an access changes it where it is and copies nothing. -/
-private def take (s : Shared) (name : String) (group : Nat) : Region × Shared := (s.region name group, { s with memory := s.memory.erase (s.key name group) })
+private def take (s : Shared) (name : String) (group : Nat) : Region × Shared :=
+  let key := s.key name group
+  let region := s.region name group
+  match s with
+  | { world, variables, memory, handles, texels, barriers, errors, isUnsure } => (region, { world, variables, memory := memory.erase key, handles, texels, barriers, errors, isUnsure })
 
 def error (s : Shared) (e : DynamicError) : Shared := if s.errors.contains e then s else { s with errors := e :: s.errors }
 
@@ -112,41 +229,43 @@ def trace (s : Shared) (name : String) (who : Touch) (isWrite : Bool) (bytes : L
     let (traces, hasRace) := cells.foldl (init := (traces, false)) fun (traces, hasRace) i =>
       let t := traces.getD i {}
       let afterWrite := t.write.all (·.isBefore who)
-      if isWrite then (traces.setIfInBounds i { write := some who }, hasRace || !(afterWrite && t.reads.all (·.isBefore who)))
-      else (traces.setIfInBounds i { t with reads := who :: t.reads.filter (·.invocation ≠ who.invocation) }, hasRace || !afterWrite)
+      if isWrite then (traces.setIfInBounds i { write := some who }, hasRace || !(afterWrite && t.reads.areBefore who))
+      else (traces.setIfInBounds i { t with reads := t.reads.add who }, hasRace || !afterWrite)
     ({ r with traces }, hasRace)
 
 /-- Who an invocation is for an access to a variable. -/
-def accessOf (s : Shared) (name : String) (invocation : Nat) (m : Invocation) : Touch :=
+def accessOf (s : Shared) (name : String) (m : Invocation) : Touch :=
   let (workgroup, storage, _) := (s.barriers[m.group]?).getD (0, 0, 0)
-  { invocation, group := m.group, barriers := match s.variables[name]? with
+  { invocation := m.number, group := m.group, barriers := match s.variables[name]? with
     | some { kind := .workgroup, .. } => workgroup
     | _ => storage }
 
 private def note (s : Shared) (name : String) (group : Nat) (r : Region) (hasRace : Bool) : Shared :=
-  let s := { s with memory := s.memory.insert (s.key name group) r }
+  let key := s.key name group
+  let s : Shared := match s with
+    | { world, variables, memory, handles, texels, barriers, errors, isUnsure } => { world, variables, memory := memory.insert key r, handles, texels, barriers, errors, isUnsure }
   if hasRace then s.error (.dataRace name) else s
 
-def load (s : Shared) (invocation : Nat) (m : Invocation) (name : String) (r : Reference) (t : Ty) : Shared × Value :=
+def load (s : Shared) (m : Invocation) (name : String) (r : Reference) (t : Ty) : Shared × Value :=
   let Γ := s.world.types
   let of (region : Region) : Value := Γ.read region.buffer (Γ.depthOf t) t r.offset
   match s.variables[name]? with
   -- Nothing races with a read of what nobody writes, so there is nothing to note.
   | some { kind := .constant, .. } => (s, of (s.region name m.group))
   | _ =>
-    let who := s.accessOf name invocation m
+    let who := s.accessOf name m
     let (region, s) := s.take name m.group
     let (region, hasRace) := s.trace name who false (Γ.accessible (Γ.depthOf t) t r.offset) region
     let v := of region
     (s.note name m.group region hasRace, v)
 
 /-- Write a value. Where it is a component of a vector, only that is written, but it races as if the whole vector were. -/
-def store (s : Shared) (invocation : Nat) (m : Invocation) (name : String) (r : Reference) (t : Ty) (v : Value) : Shared :=
+def store (s : Shared) (m : Invocation) (name : String) (r : Reference) (t : Ty) (v : Value) : Shared :=
   let Γ := s.world.types
   let bytes := match r.vector with
     | some vector => [vector]
     | none => Γ.accessible (Γ.depthOf t) t r.offset
-  let who := s.accessOf name invocation m
+  let who := s.accessOf name m
   let (region, s) := s.take name m.group
   let (region, hasRace) := s.trace name who true bytes region
   let v := if r.isSure then v else v.unsure
@@ -185,16 +304,17 @@ def atomicOperation (name : String) (t : Ty) (old : Value) (arguments : List Val
   | _, _ => let _ := t; throw (.unsupported s!"the function {name}")
 
 /-- “All atomic built-in functions use a relaxed memory ordering.” Of accesses that are atomic none races with another one. -/
-def atomic (s : Shared) (m : Invocation) (name : String) (at_ : Reference) (t : Ty) (arguments : List Value) (variable_ : String) : Evaluated (Shared × Value) := do
+def atomic (s : Shared) (m : Invocation) (name : String) (at_ : Reference) (t : Ty) (arguments : List Value) (variable_ : String) : Shared × Evaluated Value :=
   let Γ := s.world.types
-  let old := Γ.read (s.region variable_ m.group).buffer (Γ.depthOf t) t at_.offset
-  let (new, result) ← atomicOperation name t old arguments
-  match new with
-  | none => return (s, result)
-  | some v =>
-    let v := if at_.isSure then v else v.unsure
-    let (region, s) := s.take variable_ m.group
-    return (s.note variable_ m.group { region with buffer := Γ.write (Γ.depthOf t) t at_.offset v region.buffer } false, result)
+  match s.take variable_ m.group with
+  | ({ buffer, traces }, s) =>
+    let old := Γ.read buffer (Γ.depthOf t) t at_.offset
+    match atomicOperation name t old arguments with
+    | .error f => (s.note variable_ m.group { buffer, traces } false, .error f)
+    | .ok (none, result) => (s.note variable_ m.group { buffer, traces } false, .ok result)
+    | .ok (some v, result) =>
+      let v := if at_.isSure then v else v.unsure
+      (s.note variable_ m.group { buffer := Γ.write (Γ.depthOf t) t at_.offset v buffer, traces } false, .ok result)
 
 /-! ## Textures -/
 
@@ -205,18 +325,18 @@ def isWritten (types : List (Option Ty)) : Bool := types.any fun
 
 /-- Note an access to a texel. “All non-atomic read accesses in the handle address space are considered non-private”, “All non-atomic write accesses in the handle address space are considered non-private”,
 with “the Workgroup scope” (§14.5.5): what orders them is a barrier for textures in the same workgroup. -/
-def traceTexel (s : Shared) (invocation : Nat) (m : Invocation) (name : String) (a : Address) (isWrite : Bool) : Shared :=
-  let who : Touch := { invocation, group := m.group, barriers := ((s.barriers[m.group]?).getD (0, 0, 0)).2.2 }
+def traceTexel (s : Shared) (m : Invocation) (name : String) (a : Address) (isWrite : Bool) : Shared :=
+  let who : Touch := { invocation := m.number, group := m.group, barriers := ((s.barriers[m.group]?).getD (0, 0, 0)).2.2 }
   let t := (s.texels[(name, a)]?).getD {}
   let afterWrite := t.write.all (·.isBefore who)
-  let hasRace := if isWrite then !(afterWrite && t.reads.all (·.isBefore who)) else !afterWrite
-  let t : Trace := if isWrite then { write := some who } else { t with reads := who :: t.reads.filter (·.invocation ≠ who.invocation) }
+  let hasRace := if isWrite then !(afterWrite && t.reads.areBefore who) else !afterWrite
+  let t : Trace := if isWrite then { write := some who } else { t with reads := t.reads.add who }
   let s := { s with texels := s.texels.insert (name, a) t }
   if hasRace then s.error (.dataRace name) else s
 
 /-- What a function of a texture gives to an invocation that calls it alone, and what it does to the texture. §14.5.1: “A read access occurs when an invocation executes” “Any texture builtin function except:
 textureDimensions, textureStore, textureNumLayers, textureNumLevels, textureNumSamples”, and “A write access occurs when an invocation executes” “A textureStore built-in function”. -/
-def texture (s : Shared) (invocation : Nat) (m : Invocation) (name : String) (types : List (Option Ty)) (all : List Item) (gradients : Option (List Dyadic × List Dyadic) := none) :
+def texture (s : Shared) (m : Invocation) (name : String) (types : List (Option Ty)) (all : List Item) (gradients : Option (List Dyadic × List Dyadic) := none) :
     Evaluated (Shared × Item) := do
   let variable_ := (all.findSome? fun
     | .handle n => match s.handles[n]? with
@@ -229,7 +349,7 @@ def texture (s : Shared) (invocation : Nat) (m : Invocation) (name : String) (ty
     -- The texture is taken out until it has its new texel, so that it is changed where it is.
     let s := { s with handles := s.handles.erase variable_ }
     let (new, address, isSure) := TextureCall.store t types values
-    let s := if (new.place? address).isSome then s.traceTexel invocation m variable_ address true else s
+    let s := if (new.place? address).isSome then s.traceTexel m variable_ address true else s
     let s := { s with handles := s.handles.insert variable_ (.texture new) }
     return (if isSure then s else { s with isUnsure := true }, .value (.array []))
   | _, held =>
@@ -238,7 +358,7 @@ def texture (s : Shared) (invocation : Nat) (m : Invocation) (name : String) (ty
       | "textureLoad", some (.texture t) =>
         if isWritten types then
           let address := (TextureCall.loadArguments t types values).1
-          if (t.place? address).isSome then s.traceTexel invocation m variable_ address false else s
+          if (t.place? address).isSome then s.traceTexel m variable_ address false else s
         else s
       | _, _ => s
     return (s, .value v)
@@ -335,36 +455,41 @@ namespace Machine
 def set (s : Machine) (i : Nat) (status : Status) : Machine := { s with members := s.members.modify i fun m => { m with status } }
 
 private def isRunning (m : Invocation) : Bool := match m.status with
-  | .running _ => true
+  | .fresh _ | .running _ => true
   | _ => false
 
-/-- One request of an invocation, or its end. -/
-def step (s : Machine) (i : Nat) : Machine := match s.members[i]? with
-  | none => s
-  | some m => match m.status with
-    | .running (.done (result, own)) =>
-      let shared := own.errors.foldl Shared.error s.shared
-      { s with shared }.set i (.finished result own)
-    | .running (.stopped what) => s.set i (.stopped what)
-    | .running (.ask request next) => match request with
-      | .load r t => match r.base with
-        | .shared name => let (shared, v) := s.shared.load i m name r t; { s with shared }.set i (.running (next (.value v)))
-        | _ => s.set i (.stopped "a load")
-      | .store r t v => match r.base with
-        | .shared name => { s with shared := s.shared.store i m name r t v }.set i (.running (next (.value v)))
-        | _ => s.set i (.stopped "a store")
-      | .atomic name r t arguments => match r.base with
-        | .shared variable_ => match s.shared.atomic m name r t arguments variable_ with
-          | .ok (shared, v) => { s with shared }.set i (.running (next (.value v)))
-          | .error f => s.set i (.stopped (reprStr f))
-        | _ => s.set i (.stopped name)
-      | .texture name types arguments =>
-        if TextureCall.needsQuad name then s.set i (.waiting request next)
-        else match s.shared.texture i m name types arguments with
-          | .ok (shared, item) => { s with shared }.set i (.running (next item))
-          | .error f => s.set i (.stopped (reprStr f))
-      | request => s.set i (.waiting request next)
-    | _ => s
+/-- One request of an invocation, or its end. What is shared goes to whoever changes it, and nobody has it meanwhile, so that an access copies nothing. -/
+def step : Machine → Nat → Machine
+  | { shared, members }, i => match members[i]? with
+    | none => { shared, members }
+    | some m =>
+      let task? := match m.status with
+        | .fresh start => some (start ())
+        | .running task => some task
+        | _ => none
+      match task? with
+      | some (.done (result, own)) => set { shared := own.errors.foldl Shared.error shared, members } i (.finished result own.isHelper own.isUnsure)
+      | some (.stopped what) => set { shared, members } i (.stopped what)
+      | some (.ask request next) => match request with
+        | .load r t => match r.base with
+          | .shared name => match shared.load m name r t with
+            | (shared, v) => set { shared, members } i (.running (next (.value v)))
+          | _ => set { shared, members } i (.stopped "a load")
+        | .store r t v => match r.base with
+          | .shared name => set { shared := shared.store m name r t v, members } i (.running (next (.value v)))
+          | _ => set { shared, members } i (.stopped "a store")
+        | .atomic name r t arguments => match r.base with
+          | .shared variable_ => match shared.atomic m name r t arguments variable_ with
+            | (shared, .ok v) => set { shared, members } i (.running (next (.value v)))
+            | (shared, .error f) => set { shared, members } i (.stopped (reprStr f))
+          | _ => set { shared, members } i (.stopped name)
+        | .texture name types arguments =>
+          if TextureCall.needsQuad name then set { shared, members } i (.waiting request next)
+          else match shared.texture m name types arguments with
+            | .ok (shared, item) => set { shared, members } i (.running (next item))
+            | .error f => set { shared, members } i (.stopped (reprStr f))
+        | request => set { shared, members } i (.waiting request next)
+      | none => { shared, members }
 
 /-- What the invocations of a workgroup do when none of them can go on alone: those that wait for the same thing get it. A barrier is for all of them, so it is only met when none waits for the others of its
 subgroup or of its quad. -/
@@ -398,7 +523,7 @@ def meet (s : Machine) (group : List Nat) : Machine :=
       let (shared, answer) : Shared × Item := match request, s.members[first]? with
         | .uniformLoad r t, some m => match r.base with
           | .shared name =>
-            let (shared, v) := shared.load first m name r t
+            let (shared, v) := shared.load m name r t
             ({ shared with barriers := shared.barriers.insert number (after.1 + 1, after.2) }, .value v)
           | _ => (shared, .value (.array []))
         | _, _ => (shared, .value (.array []))
@@ -433,7 +558,7 @@ def meet (s : Machine) (group : List Nat) : Machine :=
           match s.members[i]?, own with
           | some m, some arguments =>
             let gradients := (numbersOf (derivative "dpdx" values (place i).2), numbersOf (derivative "dpdy" values (place i).2))
-            match s.shared.texture i m name types arguments (some gradients) with
+            match s.shared.texture m name types arguments (some gradients) with
             -- “An indeterminate value results if called in non-uniform control flow.”
             | .ok (shared, item) => { s with shared }.set i (.running (next (if all.length = 4 then item else match item with | .value v => .value v.unsure | item => item)))
             | .error f => s.set i (.stopped (reprStr f))
@@ -444,10 +569,10 @@ def meet (s : Machine) (group : List Nat) : Machine :=
             s.set i (.running (next (.value v)))
           | .error f => s.set i (.stopped (reprStr f))
 
-/-- Run all invocations until none can go on. `groups` has the numbers of the invocations of each workgroup that are left, and `pick` can name an invocation that goes on
-now, for every number of a request: “WebGPU provides no guarantees about” any order (§15.3). Without one the first that can go on does. -/
-def run (pick : Nat → Option Nat) (groups : List (List Nat)) : (fuel k current : Nat) → Machine → Machine
-  | 0, _, _, s => s
+/-- Run all invocations until none can go on, and tell how many requests are left of those that they may have. `groups` has the places of the invocations of each workgroup that are left, and `pick` can name one
+that goes on now, for every number of a request: “WebGPU provides no guarantees about” any order (§15.3). Without one the first that can go on does. -/
+def run (pick : Nat → Option Nat) (groups : List (List Nat)) : (fuel k current : Nat) → Machine → Nat × Machine
+  | 0, _, _, s => (0, s)
   | fuel + 1, k, current, s =>
     let isAble (i : Nat) : Bool := (s.members[i]?).any isRunning
     let isStuck (group : List Nat) : Bool := group.any fun i => match s.members[i]? with
@@ -461,7 +586,7 @@ def run (pick : Nat → Option Nat) (groups : List (List Nat)) : (fuel k current
         -- A workgroup whose invocations are all at their end is over, and is not looked at again.
         let groups := groups.dropWhile fun group => !(group.any isAble || isStuck group)
         match groups with
-        | [] => s
+        | [] => (fuel, s)
         | group :: _ => match group.find? isAble with
           | some i => run pick groups fuel (k + 1) i (s.step i)
           | none => run pick groups fuel (k + 1) current (s.meet group)

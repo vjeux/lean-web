@@ -167,6 +167,7 @@ run shader/execution/mutation
 run shader/execution/override
 run shader/execution/padding
 run shader/execution/robust_access
+run shader/execution/robust_access_vertex
 run shader/execution/shader_io
 run shader/execution/shadow
 run shader/execution/stage
@@ -181,7 +182,7 @@ fail (docs/disagreements.md, wgsl/ldexp-of-an-abstract-number): 16 times refused
   shader/validation/expression/call/builtin/ldexp/values/stage="constant";typeA="vec3%3Cabstract-float%3E";typeB="vec3%3Ci32%3E"
   shader/validation/expression/call/builtin/ldexp/values/stage="constant";typeA="vec4%3Cabstract-float%3E";typeB="vec4%3Ci32%3E"
 
-fail (docs/spec-issues/webgpu-alpha-of-external-textures.md): 2 times result was not as expected:
+fail (docs/disagreements.md, webgpu/alpha-of-a-frame): 2 times result was not as expected:
   shader/execution/expression/call/builtin/textureSampleBaseClampToEdge/2d_coords/stage="c";textureType="texture_external";filt="linear";modeU="c";modeV="c"
   shader/execution/expression/call/builtin/textureSampleBaseClampToEdge/2d_coords/stage="c";textureType="texture_external";filt="linear";modeU="c";modeV="m"
   shader/execution/expression/call/builtin/textureSampleBaseClampToEdge/2d_coords/stage="c";textureType="texture_external";filt="linear";modeU="c";modeV="r"
@@ -303,7 +304,7 @@ fail (docs/disagreements.md, wgsl/ldexp-of-an-abstract-number): 7 times refused:
   shader/validation/expression/call/builtin/ldexp/values/stage="constant";typeA="vec3%3Cabstract-int%3E";typeB="vec3%3Ci32%3E"
   shader/validation/expression/call/builtin/ldexp/values/stage="constant";typeA="vec4%3Cabstract-int%3E";typeB="vec4%3Ci32%3E"
 
-fail (docs/spec-issues/webgpu-alpha-of-external-textures.md): 8 times result was not as expected:
+fail (docs/disagreements.md, webgpu/alpha-of-a-frame): 8 times result was not as expected:
   shader/execution/expression/call/builtin/textureLoad/external/stage="c"
   shader/execution/expression/call/builtin/textureLoad/external/stage="f"
   shader/execution/expression/call/builtin/textureLoad/external/stage="v"

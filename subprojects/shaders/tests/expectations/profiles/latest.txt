@@ -65,3 +65,4 @@ run vectors-inside-of-a-select
 run zero-of-a-vector
 run zero-shifted-far
 run zeros-in-a-vector
+run webgpu/alpha-of-a-frame
