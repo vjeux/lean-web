@@ -148,8 +148,8 @@ exec/numerics:_Numerics,_paragraph_5,_a_note Wasm.Spec.fcopysign_
 exec/numerics:_Numerics,_paragraph_6,_a_note Wasm.Spec.fcopysign_
 exec/numerics:_Numerics,_paragraph_7,_a_note Wasm.Spec.fcopysign_
 exec/numerics:_Numerics,_paragraph_8,_a_note Wasm.Spec.fcopysign_
-exec/numerics:_Numerics,_paragraph_9 Wasm.Document.lifted, Wasm.Document.lifted_to_pairs, Wasm.Sentences.lengths_must_be_equal
-exec/numerics:_Numerics,_formula_1 Wasm.Document.lifted, Wasm.Document.lifted_to_pairs
+exec/numerics:_Numerics,_paragraph_9 Wasm.Machine.lanes1_lifted, Wasm.Machine.lanes2_lifted, Wasm.Sentences.lengths_must_be_equal
+exec/numerics:_Numerics,_formula_1 Wasm.Machine.lanes1_lifted, Wasm.Machine.lanes2_lifted
 exec/numerics:_Numerics,_paragraph_10,_a_note reader
 exec/numerics:_Numerics,_paragraph_11,_a_note reader
 exec/numerics:_Numerics,_paragraph_12,_a_note reader
@@ -680,7 +680,7 @@ appendix/custom:_section Wasm.Spec.Tsec; issue wasm-words-beside-rules
 appendix/custom:_Custom_Sections_and_Annotations,_Custom_Annotations,_paragraph_3 Wasm.Spec.Tcustomannot, Wasm.CustomSection
 appendix/custom:_Custom_Sections_and_Annotations,_Custom_Annotations,_paragraph_4 Wasm.placed, Wasm.Placement.MayStand, Wasm.Spec.Tcustomannot; issue wasm-words-beside-rules
 appendix/custom:_Custom_Sections_and_Annotations,_Custom_Annotations,_paragraph_5 Wasm.placed
-appendix/custom:_Custom_Sections_and_Annotations,_Custom_Annotations,_paragraph_7 Wasm.placedWithNames
+appendix/custom:_Custom_Sections_and_Annotations,_Custom_Annotations,_paragraph_7 Wasm.placed, Wasm.names_in_place
 appendix/custom:_Custom_Sections_and_Annotations,_Custom_Annotations,_paragraph_8,_a_note head
 appendix/custom:_Custom_Sections_and_Annotations,_Custom_Annotations,_example_1 Wasm.order_of_the_example
 appendix/custom:_Custom_Sections_and_Annotations,_Custom_Annotations,_paragraph_9,_a_note head

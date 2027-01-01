@@ -60,6 +60,12 @@ inductive Malformed where
   | nameMapOrder
   /-- In a name section, where names are grouped: a second group for an index. -/
   | nameMapTwice
+  /-- In a section of branch hints: its name is another one. -/
+  | hintSection
+  /-- In a section of branch hints: a byte that is no hint. -/
+  | hintPayload
+  /-- In a section of branch hints: functions or offsets that do not increase. -/
+  | hintOrder
   deriving Repr, DecidableEq
 
 /-- Two hexadecimal digits or more. -/
@@ -112,6 +118,9 @@ def Malformed.text : Malformed → String
   | nameTwice => "an index has two names"
   | nameMapOrder => "groups of names are not in the order of their indices"
   | nameMapTwice => "an index has two groups of names"
+  | hintSection => "the section has no branch hints"
+  | hintPayload => "a byte that is no branch hint"
+  | hintOrder => "branch hints are not in the order of their functions and offsets"
 
 instance : ToString Malformed := ⟨Malformed.text⟩
 

@@ -1,5 +1,6 @@
 import Protocol.Batch
 import Wasm.Names.Text
+import Wasm.Names.Hints
 import Wasm.Run.Module
 import Wasm.Run.Threads
 
@@ -20,7 +21,11 @@ import Wasm.Run.Threads
   A module that has more is answered with `{"limit": "<the dimension>"}`, and a call that comes to more with `{"exhausted": "<the dimension>"}`;
 * `{"names": "<hexadecimal digits>"}` or `{"names of": "<a text>"}`, the second also with `"identifiers": true` if these are names, too: what is named in a module, by its name section or by the annotations of its text.
   It answers `{"names": {"functions": [[0, "f"]], "locals": [[0, [[1, "x"]]]], …}}` with the subsections that are there, `{"malformed names": "<the condition>"}` or `{"invalid names": "<the condition>"}`, if a module has names
-  that are none or do not fit it, and what `decode` answers, if there is no module.
+  that are none or do not fit it, and what `decode` answers, if there is no module;
+* `{"hints": "<hexadecimal digits>"}`: what the branch hints of a module say of each branch that can have one. It answers `{"hints": [[0, 5, "likely"], [0, 9, null], …]}` with the index of a function and an offset in its declaration,
+  `{"malformed hints": "<the condition>"}` if the section is none, and `{"hint for another": [0, 4]}` if it has one for something else;
+* `{"sections of": "<a text>"}`: the sections of a module in the binary format, in their order, with those that annotations of the text stand for. It answers `{"sections": ["type", {"custom": "A", "data": "<hexadecimal digits>"}, {"names": {…}}, …],
+  "beside": ["A", …]}`, where the last are those that are placed beside a section that is not there, and `{"malformed custom": "<the condition>"}`, if the annotations are wrong.
 
 A condition is said by its name (FR12), as in `unknown "type" 3`. Values are written with their type and their bits.
 -/
@@ -99,10 +104,39 @@ def namesOfText (request : Json) : Except String Json := do
       | .ok (_, n) => .obj [("names", writeNames n)]
       | .error e => .obj [("malformed names", .str (nameOf e.why)), ("place", .num (source.length - e.source.length))]
 
+/-- What the hints in the bytes of a module say of each of its branches. -/
+def hintsOfBytes (request : Json) : Except String Json := do
+  let bytes ← request.get "hints" Json.hex?
+  let f ← featuresOf request
+  match Binary.decode bytes {} f with
+  | .error why => return answerBytes why
+  | .ok m => return match Metadata.likelihoods m bytes with
+    | .ok bs => .obj [("hints", .arr (bs.map fun ((x, offset), h) => .arr [.num x.toNat, .num offset.toNat, match h with | some .likely => .str "likely" | some .unlikely => .str "unlikely" | none => .null]))]
+    | .error (.malformed why place) => .obj [("malformed hints", .str (nameOf why)), ("place", .num place)]
+    | .error (.noBranch x offset) => .obj [("hint for another", .arr [.num x.toNat, .num offset.toNat])]
+
+def secWord : Sec → String
+  | .type => "type" | .import_ => "import" | .func => "func" | .table => "table" | .memory => "memory" | .tag => "tag" | .global_ => "global" | .export_ => "export" | .start => "start" | .elem => "elem"
+  | .datacount => "datacount" | .code => "code" | .data => "data"
+
+/-- The sections of the module of a text, with those of its annotations. -/
+def sectionsOfText (request : Json) : Except String Json := do
+  let source := (← request.get "sections of" Json.str?).toList
+  return match Annotations.ofText source (← featuresOf request) with
+    | .error e => .obj [("malformed", .str (nameOf e.why)), ("place", .num (source.length - e.source.length))]
+    | .ok (_, .error why) => answer (Script.refusedNotes [] why)
+    | .ok (m, .ok notes) =>
+      let name (c : CustomSection) : Json := .str (String.ofList c.name)
+      .obj [("sections", .arr ((notes.order m).map fun
+          | .known s => .str (secWord s)
+          | .custom c => .obj [("custom", name c), ("data", .ofHex ⟨c.data.toArray⟩)]
+          | .names n => .obj [("names", writeNames n)])),
+        ("beside", .arr ((notes.beside m).map name))]
+
 def respond (kept : Kept) (request : Json) : Except String (IO (Json × Kept)) := do
   if (request.field? "script").isNone then
     let has (name : String) : Bool := (request.field? name).isSome
-    let out ← if has "modules" then ofModules request else if has "names" then namesOfBytes request else if has "names of" then namesOfText request else if has "parse" then parse request else decode request
+    let out ← if has "modules" then ofModules request else if has "names" then namesOfBytes request else if has "names of" then namesOfText request else if has "sections of" then sectionsOfText request else if has "hints" then hintsOfBytes request else if has "parse" then parse request else decode request
     return pure (out, kept)
   let file ← request.get "script" Json.str?
   let before ← request.get "before" Json.str?

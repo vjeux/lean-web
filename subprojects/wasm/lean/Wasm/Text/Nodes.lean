@@ -148,9 +148,10 @@ def absheaptype? : String → Option HeapType
   | _ => none
 
 /-- The short forms of reference types. -/
-def shortRef? : String → Option HeapType
-  | "anyref" => some .ANY | "eqref" => some .EQ | "i31ref" => some .I31 | "structref" => some .STRUCT | "arrayref" => some .ARRAY | "nullref" => some .NONE
-  | "funcref" => some .FUNC | "nullfuncref" => some .NOFUNC | "exnref" => some .EXN | "nullexnref" => some .NOEXN | "externref" => some .EXTERN | "nullexternref" => some .NOEXTERN
+def shortRef? : String → Option RefType
+  | "anyref" => some Spec.ANYREF | "eqref" => some Spec.EQREF | "i31ref" => some Spec.I31REF | "structref" => some Spec.STRUCTREF | "arrayref" => some Spec.ARRAYREF | "nullref" => some Spec.NULLREF
+  | "funcref" => some Spec.FUNCREF | "nullfuncref" => some Spec.NULLFUNCREF | "exnref" => some Spec.EXNREF | "nullexnref" => some Spec.NULLEXNREF
+  | "externref" => some Spec.EXTERNREF | "nullexternref" => some Spec.NULLEXTERNREF
   | _ => none
 
 def heaptype (s : Scope) (nodes : List Node) : P (HeapType × List Node) :=
@@ -163,7 +164,7 @@ def heaptype (s : Scope) (nodes : List Node) : P (HeapType × List Node) :=
 /-- A reference type, if one stands there. -/
 def reftype? (s : Scope) (nodes : List Node) : P (Option (RefType × List Node)) :=
   match nodes with
-  | .atom ⟨text, .word, _⟩ :: rest => pure ((shortRef? text).map fun ht => (.REF (some .NULL) ht, rest))
+  | .atom ⟨text, .word, _⟩ :: rest => pure ((shortRef? text).map (·, rest))
   | .list _ (.atom ⟨"ref", .word, _⟩ :: inside) :: rest => do
     let (null?, inside) := match inside with
       | .atom ⟨"null", .word, _⟩ :: inside => (some Null.NULL, inside)

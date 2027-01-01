@@ -94,4 +94,36 @@ theorem reserved_begin_no_type {b : Byte} {bs : List Byte} (h : b ∈ reserved) 
     | REC _ => simp only [List.cons_append, List.cons.injEq] at e; obtain ⟨rfl, _⟩ := e; revert h; decide
     | REC_2 g => subst e; exact sub_not_reserved g h
 
+/-! ## What the decoder does with them -/
+
+/-- The bytes of the index from 0x40 to 0x7F: a code begins a type, and a reserved one begins none. -/
+def Rows : Prop := (∀ b : Byte, 0x40 ≤ b ∧ b ≤ 0x7F ↔ b ∈ codes.map (·.1) ++ reserved) ∧ (∀ c ∈ codes, ∃ i : sN 7, i.toInt = c.2 ∧ Spec.BsN 7 [c.1] i) ∧
+  ∀ b ∈ reserved, ∀ (a : ByteArray), a[0]? = some b → ∀ (t : ValType) (j : Nat), Binary.Bvaltype.read a 0 ≠ .ok t j
+
+theorem value_not_empty {t : ValType} (g : Spec.Bvaltype [] t) : False := by
+  cases g with
+  | numtype g => cases g
+  | vectype g => cases g
+  | reftype g =>
+    generalize e : ([] : List Byte) = cs at g
+    cases g with
+    | REF_NULL _ | REF _ => cases e
+    | REF_NULL_2 g => subst e; cases g
+
+/-- spec 016 FR1, FR2: **the index of types and the decoder agree**: of the bytes from 0x40 to 0x7F each is a code or reserved, and where the decoder is asked for a value type, it reads none from a reserved byte on. -/
+theorem rows : Rows := by
+  refine ⟨every_code_is_there, codes_are_numbers, fun b mem a first t j h => ?_⟩
+  obtain ⟨bs, ⟨s, _⟩, g⟩ := (Binary.Bvaltype.reads a.size a 0 (Nat.zero_le _) (by omega) t j).mp h
+  cases bs with
+  | nil => exact value_not_empty g
+  | cons b' bs =>
+    have here : a.data.toList[0]? = some b' := by
+      rw [List.drop_zero] at s; rw [s]; rfl
+    have there : a.data.toList[0]? = some b := by
+      rw [Array.getElem?_toList]
+      obtain ⟨less, e⟩ := getElem?_eq_some_iff.mp first
+      exact Array.getElem?_eq_some_iff.mpr ⟨less, e⟩
+    obtain rfl : b' = b := Option.some.inj (here.symm.trans there)
+    exact (reserved_begin_no_type mem).1 t g
+
 end Wasm.Index

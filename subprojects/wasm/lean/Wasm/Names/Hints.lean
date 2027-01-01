@@ -1,4 +1,5 @@
 import Wasm.Names.Annotations
+import Wasm.Names.Metadata
 
 /-!
 # Branch hints in a text
@@ -73,8 +74,6 @@ def hintsIn (nodes : List Node) : Except Refused (List (List Waiting)) := do
   (fields.filter isDefined).mapM fun n => do match ← hinted none n with
     | (none, is) => pure is
     | (some (source, _), _) => throw (.target source)
-
-instance : DecidablePred BranchHint.MayStandAt := fun i => by unfold BranchHint.MayStandAt; split <;> infer_instance
 
 /-! ## All annotations -/
 

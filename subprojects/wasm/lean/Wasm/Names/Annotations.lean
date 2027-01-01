@@ -122,6 +122,28 @@ def customSections (nodes : List Node) : Except Fault (List CustomSection) := do
       | none => .ok none
   pure (all.filterMap id)
 
+/-- The known sections of a module's binary encoding that has no empty one, and says how many data segments there are only where a function needs to know. -/
+def knownSections (m : Module) : List Sec := allSections.filter fun
+  | .type => !m.types.isEmpty | .import_ => !m.imports.isEmpty | .func | .code => !m.funcs.isEmpty | .table => !m.tables.isEmpty | .memory => !m.mems.isEmpty | .tag => !m.tags.isEmpty
+  | .global_ => !m.globals.isEmpty | .export_ => !m.exports.isEmpty | .start => m.start?.isSome | .elem => !m.elems.isEmpty | .data => !m.datas.isEmpty
+  | .datacount => !((Spec.dataidx_funcs m.funcs).getD []).isEmpty
+
+/-- All sections of a module with its annotations, in their order. -/
+def Annotations.order (a : Annotations) (m : Module) : List (Piece NameSection) := placed (knownSections m) a.sections (if a.names = {} then none else some a.names)
+
+/-- The custom sections whose annotations place them beside a section that the module does not have. That one "must exist and be non-empty", and the document's own example has two of these (`wasm-words-beside-rules`). -/
+def Annotations.beside (a : Annotations) (m : Module) : List CustomSection :=
+  let there := knownSections m
+  a.sections.filter fun c => match c.placement with
+    | .before s | .after s => !there.contains s
+    | _ => false
+
+/-- spec 016 FR17: and these are all that may not stand where they do. -/
+theorem beside_iff {a : Annotations} {m : Module} {c : CustomSection} : c ∈ a.beside m ↔ c ∈ a.sections ∧ ¬c.placement.MayStand (knownSections m) := by
+  unfold Annotations.beside Placement.MayStand
+  rw [List.mem_filter]
+  cases c.placement <;> simp
+
 /-- The contents of a custom section with these bytes that has names: that name comes first. -/
 def nameContents (data : List Byte) : ByteArray := ⟨(0x04 :: "name".toUTF8.data.toList ++ data).toArray⟩
 

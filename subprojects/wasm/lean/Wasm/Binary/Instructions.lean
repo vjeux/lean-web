@@ -315,11 +315,19 @@ def block (r : Reader Instr) (b : Byte) : Reader Instr :=
 /-- What is wrong with a byte that begins no instruction. -/
 def noOpcode (b : Byte) : Malformed := if isElseOrEnd b then .endExpected else .illegalOpcode b none
 
-/-- What stands behind the first byte of another instruction. -/
-def operands (b : Byte) : Reader Instr :=
-  match opcodes.find? (·.first == b) with
+/-- How each first byte goes on, made once: the rows are searched for none of a module's instructions. -/
+def operandsOf : Array (Reader Instr) := .ofFn fun b : Fin 256 =>
+  match opcodes.find? (·.first == UInt8.ofNat b) with
   | some row => row.rest.read
-  | none => fun _ i => .fail (noOpcode b) (i - 1)
+  | none => fun _ i => .fail (noOpcode (UInt8.ofNat b)) (i - 1)
+
+/-- What stands behind the first byte of another instruction. -/
+def operands (b : Byte) : Reader Instr := operandsOf[b.toNat]'(by simpa [operandsOf] using b.toNat_lt)
+
+theorem operands_eq (b : Byte) : operands b = match opcodes.find? (·.first == b) with
+    | some row => row.rest.read
+    | none => fun _ i => .fail (noOpcode b) (i - 1) := by
+  simp only [operands, operandsOf, Array.getElem_ofFn, UInt8.ofNat_toNat]
 
 /-- An instruction, where at most `n` bytes are left. -/
 def instr : (n : Nat) → Reader Instr
@@ -369,7 +377,7 @@ theorem reads_block {n : Nat} {r : Reader Instr} (hr : Reads n r Spec.Binstr) {b
       | TRY_TABLE g_1 g_2 same each => exact ⟨_, _, _, _, _, _, by simp, g_1, g_2, ⟨_, rfl, same, each⟩, rfl⟩
 
 theorem reads_operands (n : Nat) {b : Byte} (h : isBlock b = false) : Reads n (operands b) fun bs v => Spec.Binstr (b :: bs) v := by
-  unfold operands
+  rw [operands_eq]
   split
   · next row found =>
     have e : row.first = b := by simpa using List.find?_some found

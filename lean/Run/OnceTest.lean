@@ -17,17 +17,20 @@ import Images.Png.Browser.Frames
 import Images.Webp.Decode
 import Intl.Behaviour
 import Run.Later
+import Wasm.Embedding
+import Wasm.Names.Hints
+import Wasm.Names.Text
 
 /-!
 # What is made once
 
-No definition that the programs of ECMA-402 reach makes something before it is the function that its type says, for that would be again with each call, and none of images, colors and fonts. The countries of time zones, the plural rules and the genders of a
+No definition that the programs of ECMA-402 reach makes something before it is the function that its type says, for that would be again with each call, and none of images, colors, fonts and WebAssembly. The countries of time zones, the plural rules and the genders of a
 locale were made so until Jan 1 2027, and the dates of `am-ET` took `lean-web-locales` 129 s in place of 12.
 -/
 
 namespace Run.OnceTest
 
-nothing_before_a_function within Intl Run Host Ecma EcmaEngine EcmaParse Unicode Protocol Images Raster Fonts
+nothing_before_a_function within Intl Run Host Ecma EcmaEngine EcmaParse Unicode Protocol Images Raster Fonts Wasm
 
 /-! ## What the command says -/
 

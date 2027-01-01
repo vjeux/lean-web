@@ -320,7 +320,10 @@ theorem with_lanes {sh : Shape} {v : Vec_ .V128} {α : Type} {f g : List (Lane_ 
     (h : ∀ cs, cs.length = (Spec.dim sh).i → f cs = g cs) : (Spec.lanes_ sh v).bind f = (Spec.lanes_ sh v).bind g :=
   Option.bind_congr fun cs e => h cs (lanes_length e)
 
-theorem ivbitmask_ : (sh : IShape) → (v : Vec_ .V128) → Spec.vbitmaskop_ sh v = (Spec.lanes_ sh.shape v).bind (integers sh.shape)
+/-- `ivbitmask_N` of the lanes of a vector. -/
+def maskOf (sh : Shape) (v : Vec_ .V128) : Option U32 := (Spec.lanes_ sh v).bind (integers sh)
+
+theorem ivbitmask_ : (sh : IShape) → (v : Vec_ .V128) → Spec.vbitmaskop_ sh v = maskOf sh.shape v
   | ⟨.X .I32 M h, _⟩, v => with_lanes (sh := .X .I32 M h) (f := mask 32 M.i) fun cs l => by rw [← show cs.length = M.i from l]; exact mask_eq cs
   | ⟨.X .I64 M h, _⟩, v => with_lanes (sh := .X .I64 M h) (f := mask 64 M.i) fun cs l => by rw [← show cs.length = M.i from l]; exact mask_eq cs
   | ⟨.X .I8 M h, _⟩, v => with_lanes (sh := .X .I8 M h) (f := mask 8 M.i) fun cs l => by rw [← show cs.length = M.i from l]; exact mask_eq cs
@@ -328,9 +331,21 @@ theorem ivbitmask_ : (sh : IShape) → (v : Vec_ .V128) → Spec.vbitmaskop_ sh 
   | ⟨.X .F32 M h, i⟩, v => nomatch (i : (none : Option Jnn).isSome = true)
   | ⟨.X .F64 M h, i⟩, v => nomatch (i : (none : Option Jnn).isSome = true)
 
+/-- A vector from the lanes of two others, by an operator of the document on both lists of lanes. -/
+def byLanes (sh : Shape) (f : List (Lane_ (Spec.lanetype sh)) → List (Lane_ (Spec.lanetype sh)) → Option (List (Lane_ (Spec.lanetype sh)))) (v_1 v_2 : Vec_ .V128) : Option (Vec_ .V128) :=
+  (Spec.lanes_ sh v_1).bind fun cs => (Spec.lanes_ sh v_2).bind fun cs' => (f cs cs').bind (Spec.inv_lanes_ sh)
+
+/-- `ivswizzle_8` on the lanes of two vectors. -/
+def swizzle (M : Dim) (h : Shape.X_ok .I8 M) : Vec_ .V128 → Vec_ .V128 → Option (Vec_ .V128) := byLanes (.X .I8 M h) (Spec.document_ivswizzle_ 8)
+
+/-- `ivrelaxedswizzle` on them. -/
+def relaxedSwizzle (P : Choices) (M : Dim) (h : Shape.X_ok .I8 M) : Vec_ .V128 → Vec_ .V128 → Option (Vec_ .V128) := byLanes (.X .I8 M h) (Spec.document_ivrelaxed_swizzle_ P)
+
+/-- `ivshuffle` with these indices. -/
+def shuffle (M : Dim) (h : Shape.X_ok .I8 M) (is : List LaneIdx) : Vec_ .V128 → Vec_ .V128 → Option (Vec_ .V128) := byLanes (.X .I8 M h) (Spec.document_ivshuffle_ 8 is)
+
 theorem ivswizzle_ (M : Dim) (h : Shape.X_ok .I8 M) (i : BShape.mk_ok (.X .I8 M h)) (v_1 v_2 : Vec_ .V128) :
-    Spec.vswizzlop_ P ⟨.X .I8 M h, i⟩ .SWIZZLE v_1 v_2 = (Spec.lanes_ (.X .I8 M h) v_1).bind fun cs => (Spec.lanes_ (.X .I8 M h) v_2).bind fun is =>
-      (Spec.document_ivswizzle_ 8 cs is).bind (Spec.inv_lanes_ (.X .I8 M h)) := by
+    Spec.vswizzlop_ P ⟨.X .I8 M h, i⟩ .SWIZZLE v_1 v_2 = swizzle M h v_1 v_2 := by
   refine with_lanes (sh := .X .I8 M h) fun cs l => with_lanes (sh := .X .I8 M h) fun is l' => ?_
   have same : Spec.document_ivswizzle_ 8 cs is = is.mapM (Spec.iswizzle_lane_ 8 cs) := ite_eq_left (l.trans l'.symm)
   rw [same]
@@ -341,8 +356,7 @@ theorem sixteen {M : Dim} (h : Shape.X_ok .I8 M) : M.i = 16 := by
   omega
 
 theorem ivrelaxed_swizzle_ (M : Dim) (h : Shape.X_ok .I8 M) (i : BShape.mk_ok (.X .I8 M h)) (v_1 v_2 : Vec_ .V128) :
-    Spec.vswizzlop_ P ⟨.X .I8 M h, i⟩ .RELAXED_SWIZZLE v_1 v_2 = (Spec.lanes_ (.X .I8 M h) v_1).bind fun cs => (Spec.lanes_ (.X .I8 M h) v_2).bind fun is =>
-      (Spec.document_ivrelaxed_swizzle_ P cs is).bind (Spec.inv_lanes_ (.X .I8 M h)) := by
+    Spec.vswizzlop_ P ⟨.X .I8 M h, i⟩ .RELAXED_SWIZZLE v_1 v_2 = relaxedSwizzle P M h v_1 v_2 := by
   refine with_lanes (sh := .X .I8 M h) fun cs l => with_lanes (sh := .X .I8 M h) fun is l' => ?_
   have same : Spec.document_ivrelaxed_swizzle_ P cs is = is.mapM (Spec.document_irelaxed_swizzle_lane_ P cs) := ite_eq_left (l.trans l'.symm)
   rw [same, show Spec.document_irelaxed_swizzle_lane_ P cs = Spec.irelaxed_swizzle_lane_ P 8 cs from
@@ -351,8 +365,7 @@ theorem ivrelaxed_swizzle_ (M : Dim) (h : Shape.X_ok .I8 M) (i : BShape.mk_ok (.
 
 /-- What shuffles has as many indices as lanes, each below the number of all lanes, or there is no result in the source either. -/
 theorem ivshuffle_ (M : Dim) (h : Shape.X_ok .I8 M) (i : BShape.mk_ok (.X .I8 M h)) (is : List LaneIdx) (v_1 v_2 : Vec_ .V128) :
-    Spec.vshufflop_ ⟨.X .I8 M h, i⟩ is v_1 v_2 = (Spec.lanes_ (.X .I8 M h) v_1).bind fun cs => (Spec.lanes_ (.X .I8 M h) v_2).bind fun cs' =>
-      (Spec.document_ivshuffle_ 8 is cs cs').bind (Spec.inv_lanes_ (.X .I8 M h)) := by
+    Spec.vshufflop_ ⟨.X .I8 M h, i⟩ is v_1 v_2 = shuffle M h is v_1 v_2 := by
   refine with_lanes (sh := .X .I8 M h) fun cs l => with_lanes (sh := .X .I8 M h) fun cs' l' => ?_
   show ((is.mapM fun i => (cs ++ cs')[i.toNat]?).bind (Spec.inv_lanes_ (.X .I8 M h))) = _
   unfold Spec.document_ivshuffle_

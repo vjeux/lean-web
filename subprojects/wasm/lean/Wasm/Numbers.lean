@@ -1867,9 +1867,12 @@ theorem sum_ones (bs : List Bit) (k : Nat) : Spec.sum (bs.map BitVec.toNat) = k 
       rw [this, zeros, sum_cons, ih, List.length_cons, Nat.add_comm]
       rfl
 
-/-- spec 016 FR1: `$ipopcnt_N(i)` is k where `\ibits_N(i) = (0^\ast~1)^k~0^\ast`. -/
-theorem ipopcnt_iff {N : Nat} {i c : iN N} : Spec.ipopcnt_ N i = some c ↔ ∃ zs last, zs.length = c.toNat ∧ Spec.ibits_ N i = ones zs last := by
-  unfold Spec.ipopcnt_ Spec.ibits_
+/-- `\ibits_N(i) = (0^\ast~1)^k~0^\ast`. -/
+def HasOnes (N : Nat) (i : iN N) (k : Nat) : Prop := ∃ zs last, zs.length = k ∧ Spec.ibits_ N i = ones zs last
+
+/-- spec 016 FR1: `$ipopcnt_N(i)` is the k with which the bits of `i` are so. -/
+theorem ipopcnt_iff {N : Nat} {i c : iN N} : Spec.ipopcnt_ N i = some c ↔ HasOnes N i c.toNat := by
+  unfold Spec.ipopcnt_ HasOnes Spec.ibits_
   rw [uN.mk?_eq_some, eq_comm]
   exact sum_ones _ _
 

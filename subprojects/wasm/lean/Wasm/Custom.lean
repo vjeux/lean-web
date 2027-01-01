@@ -299,36 +299,86 @@ def Placement.MayStand (there : List Sec) : Placement → Prop
   | .before s | .after s => s ∈ there
   | _ => True
 
-/-- What a module's binary encoding consists of: its known sections and those that annotations bring. -/
-inductive Piece where
+/-- What a module's binary encoding consists of: its known sections, those that `@custom` annotations bring, and the name section that its `@name` annotations stand for, whose contents are of the type `N`. -/
+inductive Piece (N : Type) where
   | known (s : Sec)
   | custom (c : CustomSection)
+  | names (n : N)
 deriving DecidableEq
+
+variable {N : Type}
 
 /-- All sections in their order, as they are known. -/
 def allSections : List Sec := [.type, .import_, .func, .table, .memory, .tag, .global_, .export_, .start, .elem, .datacount, .code, .data]
 
-/-- The order of the sections of a module that has the known sections `there`: "If multiple placement directives appear for the same position, then the sections are all placed there, in order of their
+/-- The order of the sections of a module that has the known sections `there`, and names that annotations give: "If multiple placement directives appear for the same position, then the sections are all placed there, in order of their
 appearance in the text. For this purpose, the position `after` a section is considered different from the position `before` the consecutive section, and the former occurs before the latter." A
-section that is not there still has its place among the others, as the document's example has it. -/
-def placed (there : List Sec) (cs : List CustomSection) : List Piece :=
-  let at_ (p : Placement) := (cs.filter fun c => c.placement = p).map Piece.custom
-  at_ .beforeFirst ++ (allSections.flatMap fun s => at_ (.before s) ++ (if s ∈ there then [.known s] else []) ++ at_ (.after s)) ++ at_ .afterLast
+section that is not there still has its place among the others, as the document's example has it.
 
-/-- "The name section should appear only once in a module, and only after the data section": no known section stands behind it. -/
-def NamesInPlace (ps : List Piece) : Prop :=
-  let isNames | .custom c => c.name = "name".toList | .known _ => False
-  ∀ before p after, ps = before ++ p :: after → isNames p → (∀ q ∈ after, ¬isNames q ∧ ∃ c, q = .custom c)
-
-/-- "If a custom section with a specific section id is given as well as annotations representing the same custom section (e.g., `@name` annotations as well as a `@custom` annotation for a `name` section),
+"If a custom section with a specific section id is given as well as annotations representing the same custom section (e.g., `@name` annotations as well as a `@custom` annotation for a `name` section),
 then two sections are assumed to be created. Their relative placement will depend on the placement directive given for the `@custom` annotation as well as the implicit placement requirements of the custom section,
 which are applied to the other annotation": a name section goes behind the data section. -/
-def placedWithNames (there : List Sec) (cs : List CustomSection) (names : List Byte) : List Piece := placed there (cs ++ [⟨"name".toList, .after .data, names⟩])
+def placed (there : List Sec) (cs : List CustomSection) (names : Option N) : List (Piece N) :=
+  let at_ (p : Placement) : List (Piece N) := (cs.filter fun c => c.placement = p).map .custom
+  at_ .beforeFirst ++ (allSections.flatMap fun s => at_ (.before s) ++ (if s ∈ there then [.known s] else []) ++ at_ (.after s)) ++ names.toList.map .names ++ at_ .afterLast
+
+/-- Whether a section has names. -/
+def Piece.IsNames : Piece N → Prop
+  | .custom c => c.name = "name".toList
+  | .known _ => False
+  | .names _ => True
+
+/-- "The name section should appear only once in a module, and only after the data section": behind it there is no other one, and no known section. -/
+def NamesInPlace (ps : List (Piece N)) : Prop := ∀ before p after, ps = before ++ p :: after → p.IsNames → ∀ q ∈ after, ¬q.IsNames ∧ ∀ s, q ≠ .known s
+
+/-- spec 016 FR17: the names that annotations give are in their place, if no `@custom` annotation is for a name section, too. -/
+theorem names_in_place {there : List Sec} {cs : List CustomSection} (no : ∀ c ∈ cs, c.name ≠ "name".toList) (names : Option N) : NamesInPlace (placed there cs names) := by
+  have quiet {p : Placement} {q : Piece N} (m : q ∈ (cs.filter fun c => c.placement = p).map Piece.custom) : ¬q.IsNames ∧ ∀ s, q ≠ .known s := by
+    obtain ⟨c, there, rfl⟩ := List.mem_map.mp m
+    exact ⟨no c (List.mem_filter.mp there).1, fun s e => by cases e⟩
+  intro before p after e isNames
+  unfold placed at e
+  -- Nothing in front of the names is one.
+  let front : List (Piece N) := (cs.filter fun c => c.placement = .beforeFirst).map Piece.custom ++ (allSections.flatMap fun s =>
+    (cs.filter fun c => c.placement = .before s).map Piece.custom ++ (if s ∈ there then [.known s] else []) ++ (cs.filter fun c => c.placement = .after s).map Piece.custom)
+  have calm : ∀ q ∈ front, ¬q.IsNames := by
+    intro q m
+    rcases List.mem_append.mp m with m | m
+    · exact (quiet m).1
+    · obtain ⟨s, _, m⟩ := List.mem_flatMap.mp m
+      rcases List.mem_append.mp m with m | m
+      · rcases List.mem_append.mp m with m | m
+        · exact (quiet m).1
+        · split at m
+          · obtain rfl := List.mem_singleton.mp m; exact id
+          · cases m
+      · exact (quiet m).1
+  have e : front ++ (names.toList.map .names ++ (cs.filter fun c => c.placement = .afterLast).map Piece.custom) = before ++ p :: after := by rw [← List.append_assoc]; exact e
+  have last : ∀ {before after : List (Piece N)}, names.toList.map .names ++ (cs.filter fun c => c.placement = .afterLast).map Piece.custom = before ++ p :: after → ∀ q ∈ after, ¬q.IsNames ∧ ∀ s, q ≠ .known s := by
+    intro before after e q m
+    cases names with
+    | none =>
+      have m : q ∈ (cs.filter fun c => c.placement = .afterLast).map Piece.custom := by
+        rw [show (cs.filter fun c => c.placement = .afterLast).map Piece.custom = _ from e]; simp [m]
+      exact quiet m
+    | some n =>
+      cases before with
+      | nil => cases e; exact quiet m
+      | cons b before =>
+        have e : (cs.filter fun c => c.placement = .afterLast).map Piece.custom = before ++ p :: after := by injection e
+        exact quiet (by rw [e]; simp [m])
+  rcases List.append_eq_append_iff.mp e with ⟨x, _, e₂⟩ | ⟨x, e₁, e₂⟩
+  · exact last e₂
+  · cases x with
+    | nil => exact last (before := []) (by simpa using e₂.symm)
+    | cons y x =>
+      obtain ⟨rfl, _⟩ : p = y ∧ _ := by simpa using e₂
+      exact (calm p (by rw [e₁]; simp) isNames).elim
 
 /-- spec 016 FR17: the document's example, "the following module will result in the following section ordering". It places sections after `import` and after `data`, which its module does not have. -/
 theorem order_of_the_example :
     let c (name : String) (p : Placement) (data : String) : CustomSection := ⟨name.toList, p, data.toUTF8.data.toList⟩
-    placed [.type, .func, .table, .code] [c "A" .afterLast "aaa", c "B" (.after .func) "bbb", c "C" (.before .func) "ccc", c "D" .afterLast "ddd", c "E" (.after .import_) "eee",
+    placed (N := Empty) [.type, .func, .table, .code] (names := none) [c "A" .afterLast "aaa", c "B" (.after .func) "bbb", c "C" (.before .func) "ccc", c "D" .afterLast "ddd", c "E" (.after .import_) "eee",
       c "F" (.before .type) "fff", c "G" (.after .data) "ggg", c "H" (.after .code) "hhh", c "I" (.after .func) "iii", c "J" (.before .func) "jjj", c "K" .beforeFirst "kkk"] =
     [.custom (c "K" .beforeFirst "kkk"), .custom (c "F" (.before .type) "fff"), .known .type, .custom (c "E" (.after .import_) "eee"), .custom (c "C" (.before .func) "ccc"),
       .custom (c "J" (.before .func) "jjj"), .known .func, .custom (c "B" (.after .func) "bbb"), .custom (c "I" (.after .func) "iii"), .known .table, .known .code,

@@ -69,20 +69,26 @@ def lanes (bytes : List Char → Option (Option (List Byte))) (n : Nat) (nodes :
   if there.length ≠ n then fail .laneLiterals ((nodes.head?.map Node.source).getD [])
   pure (← there.mapM fun node => do pure (← literal bytes [node]).1, nodes.drop n)
 
+/-- `Ti16`, the lanes of `i16x8`. -/
+def i16? (text : List Char) : Option (Option U16) := integer? 16 text
+
+/-- The vector with these bytes, which are as many as it has. -/
+def vectorOf (bytes : List Byte) : Option I128 := Spec.inv_ibytes_ 128 bytes
+
 /-- `v128.const` -/
 def vector (nodes : List Node) : P (Instr × List Node) := do
   let ints (N : Nat) (text : List Char) := (integer? N text).map (·.bind (Spec.ibytes_ N))
   let floats (N : Nat) (text : List Char) := (float? N text).map (·.bind (Spec.fbytes_ N))
   let (n, read, rest) ← match nodes with
     | .atom ⟨"i8x16", .word, _⟩ :: rest => pure (16, ints 8, rest)
-    | .atom ⟨"i16x8", .word, _⟩ :: rest => pure (8, ints 16, rest)
+    | .atom ⟨"i16x8", .word, _⟩ :: rest => pure (8, fun text => (i16? text).map (·.bind (Spec.ibytes_ 16)), rest)
     | .atom ⟨"i32x4", .word, _⟩ :: rest => pure (4, ints 32, rest)
     | .atom ⟨"i64x2", .word, _⟩ :: rest => pure (2, ints 64, rest)
     | .atom ⟨"f32x4", .word, _⟩ :: rest => pure (4, floats 32, rest)
     | .atom ⟨"f64x2", .word, _⟩ :: rest => pure (2, floats 64, rest)
     | nodes => unexpected nodes
   let (bytes, rest') ← lanes read n rest
-  match Spec.inv_ibytes_ 128 (Spec.concat_ bytes) with
+  match vectorOf (Spec.concat_ bytes) with
   | some c => pure (.VCONST .V128 c, rest')
   | none => unexpected rest
 
