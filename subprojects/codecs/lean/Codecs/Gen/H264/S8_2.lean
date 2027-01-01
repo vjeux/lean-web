@@ -45,6 +45,78 @@ def PicOrderCnt : Function where
       (.give (some (.call "Min" [.at (.name "TopOf") (.name "picX"), .at (.name "BottomOf") (.name "picX")]))) .skip,
     .give (some (.choice (.at (.name "HasTop") (.name "picX")) (.at (.name "TopOf") (.name "picX")) (.at (.name "BottomOf") (.name "picX"))))]
 
+/-- H264 8.2.3, from its words. -/
+def begin_slice : Function where
+  name := "begin_slice"
+  «section» := "8.2.3"
+  parameters := []
+  body := [
+    .assign (.name "Part") .is (.num 2)]
+
+/-- H264 8.2.3, from its words. -/
+def keep_partition : Function where
+  name := "keep_partition"
+  «section» := "8.2.3"
+  parameters := []
+  body := [
+    .assign (.at (.name "PartBegin") (.name "nal_unit_type")) .is (.call "get_position" []),
+    .assign (.name "last") .is (.between .minus (.between .times (.num 8) (.name "Input_Size")) (.num 1)),
+    .whileLoop (.between .and (.between .gt (.name "last") (.call "get_position" [])) (.before .not (.call "bit_at" [.name "last"])))
+      (.step (.after (.name "last") false)),
+    .assign (.at (.name "PartEnd") (.name "nal_unit_type")) .is (.name "last"),
+    .step (.call "advance" [.between .minus (.name "last") (.call "get_position" [])])]
+
+/-- H264 8.2.3, from its words. -/
+def take_partition : Function where
+  name := "take_partition"
+  «section» := "8.2.3"
+  parameters := ["kind"]
+  body := [
+    .branch (.between .and (.between .eq (.name "nal_unit_type") (.num 2)) (.between .ne (.name "Part") (.name "kind")))
+      (.block [
+        .require (.there (.at (.name "PartBegin") (.name "kind"))),
+        .require (.between .or (.between .eq (.name "Part") (.num 2)) (.between .le (.call "get_position" []) (.at (.name "PartEnd") (.name "Part")))),
+        .assign (.at (.name "PartBegin") (.name "Part")) .is (.call "get_position" []),
+        .step (.call "advance" [.between .minus (.at (.name "PartBegin") (.name "kind")) (.call "get_position" [])]),
+        .assign (.name "Part") .is (.name "kind")]) .skip]
+
+/-- H264 8.2.3, from its words. -/
+def slice_in_parts : Function where
+  name := "slice_in_parts"
+  «section» := "8.2.3"
+  parameters := ["sizeOfIntra", "sizeOfInter", "size"]
+  body := [
+    .require (.before .not (.name "entropy_coding_mode_flag")),
+    .forget (.name "PartBegin"),
+    .forget (.name "PartEnd"),
+    .branch (.between .gt (.name "sizeOfIntra") (.num 0))
+      (.block [
+        .assign (.name "nal_unit_type") .is (.num 3),
+        .assign (.name "Input_Size") .is (.name "sizeOfIntra"),
+        .step (.call "slice_data_partition_b_layer_rbsp" [])]) .skip,
+    .step (.call "advance" [.between .minus (.between .times (.num 8) (.name "sizeOfIntra")) (.call "get_position" [])]),
+    .branch (.between .gt (.name "sizeOfInter") (.num 0))
+      (.block [
+        .assign (.name "nal_unit_type") .is (.num 4),
+        .assign (.name "Input_Size") .is (.between .plus (.name "sizeOfIntra") (.name "sizeOfInter")),
+        .step (.call "slice_data_partition_c_layer_rbsp" [])]) .skip,
+    .step (.call "advance" [.between .minus (.between .times (.num 8) (.paren (.between .plus (.name "sizeOfIntra") (.name "sizeOfInter")))) (.call "get_position" [])]),
+    .assign (.name "nal_unit_type") .is (.num 2),
+    .assign (.name "Input_Size") .is (.between .plus (.between .plus (.name "sizeOfIntra") (.name "sizeOfInter")) (.name "size")),
+    .assign (.name "IsJoined") .is (.num 1),
+    .step (.call "slice_data_partition_a_layer_rbsp" []),
+    .assign (.name "IsJoined") .is (.num 0),
+    .step (.call "close_partitions" [])]
+
+/-- H264 8.2.3, from its words. -/
+def close_partitions : Function where
+  name := "close_partitions"
+  «section» := "8.2.3"
+  parameters := []
+  body := [
+    .forLoop (.assign (.name "kind") .is (.num 3)) (.between .lt (.name "kind") (.num 5)) (.step (.after (.name "kind") true))
+      (.require (.between .or (.before .not (.there (.at (.name "PartBegin") (.name "kind")))) (.between .eq (.at (.name "PartBegin") (.name "kind")) (.at (.name "PartEnd") (.name "kind")))))]
+
 /-- H264 8.2.4.2.1, from its words. -/
 def IsEntry : Function where
   name := "IsEntry"
@@ -573,17 +645,6 @@ def process_8_2_2_8 : Function where
               .assign (.at (.name "MbToSliceGroupMap") (.name "i")) .is (.at (.name "mapUnitToSliceGroupMap") (.between .over (.name "i") (.num 2)))])
             (.block [
               .assign (.at (.name "MbToSliceGroupMap") (.name "i")) .is (.at (.name "mapUnitToSliceGroupMap") (.between .plus (.between .times (.paren (.between .over (.name "i") (.paren (.between .times (.num 2) (.name "PicWidthInMbs"))))) (.name "PicWidthInMbs")) (.paren (.between .mod (.name "i") (.name "PicWidthInMbs")))))]))])]
-
-/-- H264 8.2.3, from its words. -/
-def process_8_2_3 : Function where
-  name := "process_8_2_3"
-  «section» := "8.2.3"
-  parameters := []
-  body := [
-    .step (.call "section 8.2.3, 2" []),
-    .step (.call "section 8.2.3, 3" []),
-    .step (.call "section 8.2.3, 4" []),
-    .step (.call "section 8.2.3, 12" [])]
 
 /-- H264 8.2.4, from its words. -/
 def process_8_2_4 : Function where

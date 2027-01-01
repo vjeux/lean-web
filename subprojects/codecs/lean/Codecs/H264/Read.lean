@@ -109,8 +109,11 @@ def unit (l : Linked) (data : ByteArray) (s : State) : State × Notation.State :
         | some picture =>
           let s := { activate l picture s with own.shown := own.shown }
           if s.own.signal != .on then (s, s.own) else
-            let own := run l "slice_header" [] bytes s.own
+            -- The number of a slice in parts stands behind its header (§7.3.2.9.1).
+            let own := run l (if type = 2 then "rbsp" else "slice_header") [] bytes s.own
             ({ s with own }, own)
+      -- The parts with its levels go by the parameter sets of the slice before them (§7.3.2.9.2, §7.3.2.9.3).
+      | 3 | 4 => let own := run l "rbsp" [] bytes own; ({ s with own }, own)
       | 9 | 10 | 11 | 12 => let own := run l "rbsp" [] bytes own; (s, own)
       | _ => (s, own)
 

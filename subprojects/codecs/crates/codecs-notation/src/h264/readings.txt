@@ -434,6 +434,75 @@ defines 7.4.5 28
   MbModeOf( address ) {
     return TypeOf[ address ] == 300 ? Intra_4x4 : TypeOf[ address ] == 0 ? ( Has8x8Of[ address ] ? Intra_8x8 : Intra_4x4 ) : TypeOf[ address ] < 25 ? Intra_16x16 : na
   }
+# A slice in parts (7.3.2.9, 8.2.3): one unit has its header and all but its levels, one the levels of its intra macroblocks, and one those of the others. What is decoded has the three
+# one after the other, that with the header last, as `Codecs.H264.decodeSlice` puts them there when the picture ends. The tables of the two others are read first: where their data begin is
+# kept, and where they end. Then the slice is read like any other one, and goes from one part to another where the elements of a macroblock do; behind it nothing is left in any. Arithmetic
+# codes go through a slice as one, and no profile has them with such parts (A.2.3).
+given IsJoined 0
+given Part 2
+first 8.2.3 13 slice_data
+  if ( nal_unit_type == 3 || nal_unit_type == 4 || nal_unit_type == 2 && !IsJoined ) {
+    keep_partition( )
+    return
+  }
+  begin_slice( )
+defines 8.2.3 12
+  begin_slice( ) {
+    Part = 2
+  }
+  keep_partition( ) {
+    PartBegin[ nal_unit_type ] = get_position( )
+    last = 8 * Input_Size - 1
+    while ( last > get_position( ) && !bit_at( last ) )
+      last--
+    PartEnd[ nal_unit_type ] = last
+    advance( last - get_position( ) )
+  }
+  take_partition( kind ) {
+    if ( nal_unit_type == 2 && Part != kind ) {
+      require( is_written( PartBegin[ kind ] ) )
+      require( Part == 2 || get_position( ) <= PartEnd[ Part ] )
+      PartBegin[ Part ] = get_position( )
+      advance( PartBegin[ kind ] - get_position( ) )
+      Part = kind
+    }
+  }
+  slice_in_parts( sizeOfIntra, sizeOfInter, size ) {
+    require( !entropy_coding_mode_flag )
+    forget( PartBegin )
+    forget( PartEnd )
+    if ( sizeOfIntra > 0 ) {
+      nal_unit_type = 3
+      Input_Size = sizeOfIntra
+      slice_data_partition_b_layer_rbsp( )
+    }
+    advance( 8 * sizeOfIntra - get_position( ) )
+    if ( sizeOfInter > 0 ) {
+      nal_unit_type = 4
+      Input_Size = sizeOfIntra + sizeOfInter
+      slice_data_partition_c_layer_rbsp( )
+    }
+    advance( 8 * ( sizeOfIntra + sizeOfInter ) - get_position( ) )
+    nal_unit_type = 2
+    Input_Size = sizeOfIntra + sizeOfInter + size
+    IsJoined = 1
+    slice_data_partition_a_layer_rbsp( )
+    IsJoined = 0
+    close_partitions( )
+  }
+  close_partitions( ) {
+    for ( kind = 3; kind < 5; kind++ )
+      require( !is_written( PartBegin[ kind ] ) || PartBegin[ kind ] == PartEnd[ kind ] )
+  }
+# The samples of a macroblock that has them raw are for intra macroblocks (7.3.5).
+after 7.4.2.9.2 3 macroblock_layer mb_type
+  if ( mb_type == I_PCM )
+    take_partition( 3 )
+before 7.4.2.9.3 3 macroblock_layer residual
+  take_partition( MbIsInter( CurrMbAddr ) ? 4 : 3 )
+after 7.4.2.9.1 2 slice_data macroblock_layer
+  take_partition( 2 )
+other 8.2.3
 # A macroblock is there once in a picture: where none of it was decoded before, it has no slice (`Codecs.H264.beginning_of_picture`).
 after 7.4.5 19 macroblock_layer mb_type
   require( !is_written( SliceOf[ CurrMbAddr ] ) )

@@ -6,10 +6,10 @@ import Codecs.H264.Read
 # H.264, decoded
 
 `codecs-notation` makes a program of H.264's specification (spec 068 FR9, FR21). Here its slices are read with their macroblocks, and what comes out is a picture. What is by
-hand is where one picture ends and the next one begins, and in which order they are shown.
+hand is where one picture ends and the next one begins, which units make one slice, and in which order pictures are shown.
 
-There are intra pictures with codes of variable length so far, which come out in the order of their counts (§8.2.1, §C.4). Whatever else a stream needs stops as `unsupported` with the
-section of the text that is not here.
+There are pictures in frames so far, with slices of all types and both codes, which come out in the order of their counts (§8.2.1, §C.4). Whatever else a stream needs stops as `unsupported`
+with the section of the text that is not here: fields, pairs of macroblocks, and planes that are coded apart.
 -/
 
 namespace Codecs.H264
@@ -60,11 +60,24 @@ def Header.differs (a b : Header) : Bool :=
 two slices, too, and there the next slice says whether it is of another picture. -/
 def endsPicture (type : Nat) : Bool := type = 6 || 9 ≤ type && type ≤ 11
 
+/-- A slice whose levels are in units of their own (§7.3.2.9), or one that came behind such a slice. -/
+structure Held where
+  /-- The unit with its header. -/
+  data : ByteArray
+  /-- `slice_id`, by which its other parts find it; none when it has no parts. -/
+  number : Option Int := none
+  /-- What the units with the levels of its intra macroblocks and of its others carry. -/
+  intra : Option ByteArray := none
+  inter : Option ByteArray := none
+deriving Inhabited
+
 /-- What a decoder keeps from one unit to the next. -/
 structure Decoder where
   own : State
   /-- The header of the last slice of a picture that was not given yet. -/
   last : Option Header := none
+  /-- The slices of that picture that are not decoded yet, from the first one in parts on: the parts of a slice can stand behind other slices (§7.4.1.2.5), so all is there only when the picture ends. -/
+  held : List Held := []
   /-- The pictures that were not shown yet, by the numbers that the buffer of pictures has for them (§C.4). -/
   waiting : List (Int × Frame) := []
 
@@ -78,12 +91,10 @@ def ended (s : Notation.State) : End Error := match s.signal, s.why with
   | _, _ => .done
 
 /-- What a stream needs that is not here yet, by the section of the text. -/
-def missing (l : Linked) (type : Nat) (s : Notation.State) : Option String :=
+def missing (l : Linked) (s : Notation.State) : Option String :=
   let is (x : String) := (l.number x s).any (· != 0)
-  -- A slice in three parts.
-  if 2 ≤ type && type ≤ 4 then some "7.3.2.9"
   -- A frame here has one depth for all of its planes.
-  else if is "ChromaArrayType" && l.number "BitDepth_Y" s != l.number "BitDepth_C" s then some "7.4.2.1.1"
+  if is "ChromaArrayType" && l.number "BitDepth_Y" s != l.number "BitDepth_C" s then some "7.4.2.1.1"
   -- Two fields that make one frame.
   else if is "field_pic_flag" then some "C.4.5.1"
   -- Pairs of macroblocks, each of a frame or of its two fields.
@@ -139,11 +150,51 @@ def onBuffer (l : Linked) (f : String) (d : Decoder) : Decoder × List Frame × 
   let (frames, waiting) := fromBuffer l s d.waiting
   ({ d with own.own := { s with shown := #[] }, waiting }, frames, ended s)
 
+/-- Decode a slice whose NAL unit was read, from the first bit on of what that carries: its header once more, for now the picture has begun, its data, and the bits behind them. One in parts has the
+two with its levels before it (§8.2.3). -/
+def readSlice (l : Linked) (parts : Option (ByteArray × ByteArray)) (s : Notation.State) : Notation.State := match parts with
+  | none => run l "rbsp" [] s.input s
+  | some (intra, inter) => run l "slice_in_parts" [intra.size, inter.size, s.input.size] (intra ++ inter ++ s.input) s
+
+/-- Decode the slices that wait, in the order in which they came. -/
+def settle (l : Linked) (d : Decoder) : Decoder :=
+  let own := d.held.foldl (init := d.own.own) fun s slice =>
+    if s.signal != .on then s else
+      let s := run l "nal_unit" [slice.data.size] slice.data s
+      if s.signal != .on then s else
+        readSlice l (slice.number.map fun _ => (slice.intra.getD .empty, slice.inter.getD .empty)) { s with input := payload l s }
+  { d with own.own := { own with shown := #[] }, held := [] }
+
+/-- Whether the slices of a picture can come in any order (§A.2): in the baseline and the extended profile, unless the stream keeps to the main one as well. -/
+def allowsAnyOrder (l : Linked) (s : Notation.State) : Bool :=
+  let is (x : String) (v : Int) := l.number x s == some v
+  (is "profile_idc" 66 || is "profile_idc" 88) && !is "constraint_set1_flag" 1
+
+/-- A part with levels goes to its slice, which came before it, and that of the intra macroblocks before the other one. Where slices have an order, the parts of one stand directly behind each other
+(§7.4.1.2.5): then `before` is the type of the unit before this one. -/
+def attach (l : Linked) (type before : Nat) (number : Option Int) (part : ByteArray) (d : Decoder) : Decoder × End Error :=
+  let refused (place : String) : Decoder × End Error := (d, .error (.refused place))
+  let (behind, others) := d.held.reverse.span fun own => own.number.isNone || own.number != number
+  match others with
+  | [] => refused (if type = 3 then "7.4.1.2.5/11" else "7.4.1.2.5/12")
+  | own :: others =>
+    let isNext := allowsAnyOrder l d.own.own || behind.isEmpty && (before = 2 || before = 3)
+    let put (own : Held) : Decoder × End Error := ({ d with held := others.reverse ++ own :: behind.reverse }, .done)
+    if type = 3 then
+      if own.inter.isSome then refused "7.4.1.2.5/13"
+      else if own.intra.isSome then refused "7.4.2.9.2/13"
+      else if !isNext then refused "7.4.1.2.5/16"
+      else put { own with intra := some part }
+    else if own.inter.isSome then refused "7.4.2.9.3/8"
+    else if !isNext then refused (if own.intra.isSome then "7.4.1.2.5/18" else "7.4.1.2.5/17")
+    else put { own with inter := some part }
+
 /-- The picture that is open, when there is one, goes into the buffer behind its deblocking filter (§8.7), which looks at all of its macroblocks. It comes out when its turn is, or never when
 a later picture says so (§C.4.4). A sample that no macroblock has written is an error, and not a picture less. -/
 def close (l : Linked) (d : Decoder) : Decoder × List Frame × End Error :=
   if d.last.isNone then (d, [], .done) else
-    let d := { d with last := none }
+    let d := settle l { d with last := none }
+    if d.own.own.signal != .on then (d, [], ended d.own.own) else
     if (picture l d.own.own).isNone then (d, [], .error (.undefined "picture")) else
       let s := l.call "process_8_7" [] d.own.own
       let d := { d with own.own := s }
@@ -160,7 +211,7 @@ def decodeUnit (l : Linked) (data : ByteArray) (d : Decoder) : Decoder × List F
   if left.signal != .on then
     -- The picture before a unit that can't be read is given when it is whole: an error keeps what was there before it.
     let (closed, frames, end_) := close l d
-    if end_ == .done then (closed, frames, ended left) else ({ d with last := none }, [], ended left)
+    if end_ == .done then (closed, frames, ended left) else ({ d with last := none, held := [] }, [], ended left)
   else if isNone then ({ d with own := s }, [], .done)
   else if endsPicture type then
     let (d, frames, end_) := close l d
@@ -168,8 +219,13 @@ def decodeUnit (l : Linked) (data : ByteArray) (d : Decoder) : Decoder × List F
   else if type = 0 || type > 5 then ({ d with own := s }, [], .done)
   -- A slice of a redundant picture, which is there for the case that the first one is lost: it stands behind a slice of that, and a decoder may leave it out (§7.4.3). Then everything is
   -- as it was before.
-  else if (type = 1 || type = 5) && (l.number "redundant_pic_cnt" left).any (· > 0) then
+  else if (l.number "redundant_pic_cnt" left).any (· > 0) then
     ({ d with own.before := type }, [], if d.last.isNone then .error (.refused "7.4.3/91") else .done)
+  else if type = 3 || type = 4 then
+    -- It is a part of a reference picture when its slice is (§7.4.1).
+    let isOther := d.last.any fun own => (own.reference == some 0) != (l.number "nal_ref_idc" left == some 0)
+    let (d, end_) := attach l type d.own.before (l.number "slice_id" left) left.input { d with own := s }
+    (d, [], if isOther && end_ == .done then .error (.refused "7.4.1/15") else end_)
   else
     let header := Header.of l left
     let isNew := d.last.all header.differs
@@ -180,13 +236,22 @@ def decodeUnit (l : Linked) (data : ByteArray) (d : Decoder) : Decoder × List F
     let (d, frames, end_) := if isBehind then close l d else (d, [], .done)
     if end_ != .done then (d, frames, end_) else
     let (s, left) := if isBehind then unit l data d.own else (s, left)
-    match missing l type left with
+    match missing l left with
     | some «section» => ({ d with own := s }, frames, .unsupported «section»)
     | none =>
       let own := if isNew then beginning_of_picture l { left with shown := #[] } else left
       let (more, waiting) := if isNew then fromBuffer l own d.waiting else ([], d.waiting)
-      let own := if own.signal = .on then l.call "slice_data" [] { own with shown := #[] } else own
-      ({ own := { s with own }, last := some header, waiting }, frames ++ more, ended own)
+      let own := { own with shown := #[] }
+      let d : Decoder := { own := { s with own }, last := some header, held := if isNew then [] else d.held, waiting }
+      if own.signal != .on then (d, frames ++ more, ended own)
+      else if type = 2 || !d.held.isEmpty then
+        let number := if type = 2 then l.number "slice_id" own else none
+        -- No other slice of the picture has its number (§7.4.2.9.1).
+        let isThere := number.isSome && d.held.any (·.number == number)
+        ({ d with held := d.held ++ [{ data, number }] }, frames ++ more, if isThere then .error (.refused "7.4.2.9.1/8") else .done)
+      else
+        let own := readSlice l none own
+        ({ d with own.own := own }, frames ++ more, ended own)
 
 /-- The end of a stream: the picture that is open, unless something was wrong before, and then all pictures that wait, in their order. -/
 def finish (l : Linked) (d : Decoder) (before : End Error) : Decoder × List Frame × End Error :=

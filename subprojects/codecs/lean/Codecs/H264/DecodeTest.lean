@@ -34,14 +34,12 @@ def pictures_come_out : Bool :=
     && shown "0000012742000ada7d6d00000128ce3c80000001258884affffc3d14fc" == ([[(14, 12), (7, 6), (7, 6)]], some .done)
 #guard pictures_come_out
 
-/-- spec 068 FR9: what is not decoded yet is said by its section, and gives no picture: fields, pairs of macroblocks, separate planes, a
-slice in three parts, and planes with other depths. -/
+/-- spec 068 FR9: what is not decoded yet is said by its section, and gives no picture: fields, pairs of macroblocks, separate planes, and planes with other depths. -/
 def what_is_missing_is_said : Bool :=
   let is (hex «section» : String) := shown hex == ([], some (.unsupported «section»))
   is "0000012742000ada648000000128ce3c800000012588852bffff0f453f" "C.4.5.1"
     && is "0000012742000ada6c8000000128ce3c8000000125888257fffe1e8a7e" "6.4.10"
     && is "00000127f4000a93969e4000000128ce3c800000012588812bfffe2e29f8" "8"
-    && is "0000012742000ada7900000128ce3c80000001228882bffff0f453f0" "7.3.2.9"
     && is "000001276e000aa52d3c8000000128ce3c80000001258884affffc3d14fc" "7.4.2.1.1"
 #guard what_is_missing_is_said
 
@@ -282,5 +280,23 @@ def both_codes_give_the_same_samples : Bool :=
   (short.map (·.length)) == some 3
     && short == samples "0000012764001eacb47c8000000128ee3cb0000001258884afde08e358c155e81be3a3d06ebf909591da1ffec4c348000001219a235fdd7c87e4c9af509f936e39dbd3772a3d84e72e8f000001019e51aff7761407fbbfdb3efe60cfd1cca93ff8d7ff"
 #guard both_codes_give_the_same_samples
+
+/-- spec 068 FR9: a slice whose levels are in units of their own gives what it gives whole (H.264 §8.2.3), also where these stand behind another slice of the picture, and where it has no levels and
+no such units. When the slice has such levels and their unit is not there, or the one for intra macroblocks stands behind the other one, it is refused, and the picture before it comes out (§7.4.2.9.3,
+§7.4.1.2.5). -/
+def slices_come_in_parts : Bool :=
+  let first := "0000012758000ada2e4000000128ce3c80000001258884a2628001084314717fffe0000001"
+  let samples (hex : String) : Nat × List (Array UInt16) × Option (End Error) := match checkedLinked with
+    | .error _ => (0, [], none)
+    | .ok l => let (all, e) := decode l (bytes (first ++ hex)); (all.length, (all.getLast?.elim [] (·.planes.toList.map (·.samples))), some e)
+  let (whole, other) := (samples "219a22b1171007fe15c53d7fff", samples "219a22b1171007fe000001214688af7d70")
+  whole.1 == 2 && whole.2.2 == some .done && other.1 == 2 && other.2.2 == some .done && whole.2.1 != other.2.1
+    && samples "229a22b88bc2bc000001238a7afffe000001248803ff" == whole
+    && samples "229a22b88bc0000001224688a5ef000001248803ff000001245ae0" == other
+    && (samples "229a22aa2046").2.2 == some .done
+    && (samples "229a22b88bc2bc000001238a7afffe").2.2 == some (.error (.refused "7.4.2.9.3/8"))
+    && (samples "229a22b88bc2bc000001248803ff000001238a7afffe").2.2 == some (.error (.refused "7.4.1.2.5/13"))
+    && (samples "229a22b88bc2bc000001238a7afffe").1 == 1
+#guard slices_come_in_parts
 
 end Codecs.H264.DecodeTest

@@ -178,7 +178,7 @@ note 7.4.3.3 6 begin_picture last
       First_Index[ n ] = OperationOf[ n ] == 3 ? LongIndexOf[ n ] : 0
     }
   }
-check 7.4.3.3 6 slice_data first
+check 7.4.3.3 6 begin_slice first
   if ( nal_ref_idc ) {
     require( OperationCount == First_Count )
     require( !IdrPicFlag || no_output_of_prior_pics_flag == First_Drops && long_term_reference_flag == First_Is_Long )
@@ -187,7 +187,7 @@ check 7.4.3.3 6 slice_data first
       require( OperationOf[ n ] != 3 || LongIndexOf[ n ] == First_Index[ n ] )
     }
   }
-check 7.4.3 3-4 slice_data first
+check 7.4.3 3-4 begin_slice first
   require( ( profile_idc == 66 || profile_idc == 88 ) && !constraint_set1_flag || separate_colour_plane_flag || first_mb_in_slice >= First_Address )
   First_Address = first_mb_in_slice
 
@@ -340,7 +340,7 @@ given Has_One_Kind 0
 note 7.4.3 11 begin_picture last
   First_Kind = slice_type % 5
   Has_One_Kind = 0
-check 7.4.3 11 slice_data first
+check 7.4.3 11 begin_slice first
   Has_One_Kind = Has_One_Kind || slice_type >= 5
   require( !Has_One_Kind || slice_type % 5 == First_Kind )
 
@@ -351,3 +351,30 @@ check 7.4.4 1 slice_data behind cabac_alignment_one_bit
   require( cabac_alignment_one_bit == 1 )
 check 7.4.5 73 macroblock_layer behind pcm_alignment_zero_bit
   require( pcm_alignment_zero_bit == 0 )
+
+# A slice in parts (7.4.2.9, 7.4.1). Its number is one of those that its picture can have, and counts the slices where these come in their order. A part with levels is there when the slice has
+# such levels, and not otherwise, and one that is there has some.
+check 7.4.2.9.1 13 slice_data_partition_a_layer_rbsp behind slice_id
+  require( MbaffFrameFlag || slice_id < PicSizeInMbs )
+check 7.4.2.9.1 14 slice_data_partition_a_layer_rbsp behind slice_id
+  require( !MbaffFrameFlag || slice_id < PicSizeInMbs / 2 )
+given Slices_In_Parts 0
+note 7.4.2.9.1 7 begin_picture last
+  Slices_In_Parts = 0
+check 7.4.2.9.1 7 slice_in_parts last
+  require( ( profile_idc == 66 || profile_idc == 88 ) && !constraint_set1_flag || separate_colour_plane_flag || slice_id == Slices_In_Parts )
+  Slices_In_Parts++
+check 7.4.1 21 keep_partition last
+  require( nal_unit_type == 2 || PartEnd[ nal_unit_type ] > PartBegin[ nal_unit_type ] )
+check 7.4.2.9.2 13 take_partition first
+  require( nal_unit_type != 2 || kind != 3 || is_written( PartBegin[ 3 ] ) )
+check 7.4.2.9.3 8 take_partition first
+  require( nal_unit_type != 2 || kind != 4 || is_written( PartBegin[ 4 ] ) )
+note 7.4.2.9.2 14 slice_in_parts first
+  forget( Is_Taken )
+note 7.4.2.9.2 14 take_partition last
+  Is_Taken[ kind ] = 1
+check 7.4.2.9.2 14 close_partitions first
+  require( !is_written( PartBegin[ 3 ] ) || is_written( Is_Taken[ 3 ] ) )
+check 7.4.2.9.3 9 close_partitions first
+  require( !is_written( PartBegin[ 4 ] ) || is_written( Is_Taken[ 4 ] ) )
