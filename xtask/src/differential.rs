@@ -28,9 +28,10 @@ pub const OWN: &[(&str, &[&str])] = &[
     (LINES[2], &["node", "spidermonkey", "javascriptcore", "tzdb"]),
     (LINES[3], &["node", "spidermonkey", "javascriptcore", "ecma404", "json-checker"]),
     (LINES[4], &["node", "spidermonkey", "javascriptcore"]),
+    (LINES[5], &["node", "spidermonkey", "javascriptcore"]),
 ];
 /// The tests in which these are given wrong answers and refuse them, each with the crate that has it; none where a test is owed (`own_comparisons`).
-pub const REFUSES: [(&str, &str, &str); 10] = [
+pub const REFUSES: [(&str, &str, &str); 11] = [
     (PROFILES[0].0, PROGRAM, "answers_are_compared"),
     (PROFILES[1].0, PROGRAM, "answers_are_compared"),
     (PROFILES[2].0, PROGRAM, "answers_are_compared"),
@@ -41,17 +42,18 @@ pub const REFUSES: [(&str, &str, &str); 10] = [
     (LINES[2], PROGRAM, "a_row_needs_an_engine_that_agrees"),
     (LINES[3], PROGRAM, "a_row_needs_an_engine_that_agrees"),
     (LINES[4], PROGRAM, "rows_about_locales_look_at_both_texts"),
+    (LINES[5], PROGRAM, "a_rule_needs_all_else_to_be_the_same"),
 ];
 const PROGRAM: &str = "crates/differential/";
 
 /// Whether texts are programs, for all engines, and one operation on numbers at a time.
 const PARSE: &str = "parse";
 const NUMERIC: &str = "numbers";
-/// Calls of Temporal, every year of its calendars, its time zones, texts of JSON, and what is written in every locale, in all engines: a line each.
-const LINES: [&str; 5] = ["temporal", "calendars", "zones", "json", "locales"];
+/// Calls of Temporal, every year of its calendars, its time zones, texts of JSON, what is written in every locale, and calls of every built-in function, in all engines: a line each.
+const LINES: [&str; 6] = ["temporal", "calendars", "zones", "json", "locales", "builtins"];
 /// What the command line can name.
 pub const NAMED: &[&str] =
-    &[ENGINES[0], ENGINES[1], ENGINES[2], LINES[0], LINES[1], LINES[2], LINES[3], LINES[4]];
+    &[ENGINES[0], ENGINES[1], ENGINES[2], LINES[0], LINES[1], LINES[2], LINES[3], LINES[4], LINES[5]];
 
 /// The Lean program that calculates: a Lake executable, and where Lake puts it.
 const NUMBERS: (&str, &str) = ("lean-web-numbers", ".lake/build/bin/lean-web-numbers");

@@ -1,0 +1,1440 @@
+# Calls of every built-in function, each a case by itself (`builtins.rs`). A row is
+#   on <paths>: <receiver>, <operand>, …    a call of each of these functions
+#   new <paths>: <operand>, …               the same as a constructor
+#   line <text>                             anything else that a program can write
+# `{a,b}` in a path stands for each of them. `$word` is one of the ways below that are called `word`, and `$=word` the same one again. Each row comes up with every way of each of its operands, and then with others by chance.
+# What the ways use is in `builtins.js`. `builtins.rs` has the functions that no row calls, each with the reason.
+
+index 1
+index -1
+index undefined
+index made(1)
+index made(-2)
+index 1.9
+index Infinity
+index -Infinity
+index NaN
+index '1'
+index older(2, '1')
+index older({}, '1')
+index Symbol('s')
+index 3n
+small 2
+small undefined
+small made(3)
+small -1
+small '2'
+small 1n
+# Which bits a NaN has is the implementation's own.
+finite 0
+finite -0
+finite 1.5
+finite 1e300
+finite 1e-40
+finite 65519.99
+finite -Infinity
+finite made(0.1)
+finite 5n
+number 0
+number -0
+number 0.5
+number -0.5
+number 1
+number -1.5
+number 2.5
+number 7
+number 1e21
+number 1e-7
+number 4294967296.5
+number -2147483649
+number Infinity
+number -Infinity
+number NaN
+number undefined
+number null
+number '0x10'
+number made(3)
+number made('4')
+number made(5n)
+number older(6, '7')
+number Symbol('s')
+number 5n
+value 1
+value 'a'
+value undefined
+value NaN
+value -0
+value 0
+value 5n
+value null
+value traced({ a: 1 })
+value Symbol.iterator
+key 'a'
+key 0
+key Symbol.toStringTag
+key made('a')
+key older(1, 'b')
+key 'length'
+key undefined
+key made(Symbol.iterator)
+text 'abcab'
+text ''
+text '\uD83D\uDE00x\uD83D'
+text made('bab')
+text older(5, '12')
+text 12
+text undefined
+text null
+text Symbol('s')
+text ' \t1\n'
+text 'ABC'
+part 'b'
+part ''
+part 'ab'
+part made('a')
+part undefined
+part /b/
+part watched(/a/, '@match')
+part 5
+callback calls()
+callback calls((value) => value > 1)
+callback calls(() => traced([7, 8]))
+callback calls(() => { throw 'thrown'; })
+callback undefined
+callback {}
+receiver undefined
+receiver 'T'
+receiver traced({})
+array traced([1, 2, , 4])
+array traced([3, 1, 2])
+array traced([])
+array traced({ length: 3, 0: 'a', 1: 'b', 2: 'c' })
+array traced({ length: made(2), 0: 'x', 1: 'y' })
+array specied([1, [2, [3]]], calls(function (n) { return traced({}); }))
+array specied([1, 2, 3], calls(function (n) { return Object.freeze([9]); }))
+array specied([2, 1], null)
+array Object.freeze(['a', 'b', 'c'])
+array traced(Object.freeze([1, 2]))
+array [1, traced([2, , 3]), 4]
+array 'ab'
+array null
+array viewed(Uint8Array, undefined, 1, 2, 3)
+array trapped('get', [1, 2], undefined)
+far traced({ length: 2 ** 53 + 5, 9007199254740989: 'y', 9007199254740990: 'z' })
+far { length: 2 ** 53 - 1 }
+far { length: -3 }
+far { length: '2', 1: 5 }
+typed viewed(Uint8Array, undefined, 1, 2, 3)
+typed viewed(Float64Array, undefined, 3, NaN, 1, -0, 0)
+typed viewed(BigInt64Array, 2, 5n, -5n)
+typed viewed(Uint8ClampedArray, 3, 250, 1, 9)
+typed specied(viewed(Int16Array, undefined, 5, -6, 7), calls(function (n) { return viewed(Float32Array, undefined, 1, 2, 3, 4); }))
+typed specied(new Int8Array([1, 2, 3]), calls(function (n) { return new Int8Array(1); }))
+typed specied(new Int8Array([1, 2, 3]), calls(function (n) { return new BigInt64Array(3); }))
+typed gone(new Int16Array(2))
+typed traced(new Uint8Array(2))
+typed [1]
+element 7
+element made(-1)
+element 5n
+element made(6n)
+element 300
+element 2.5
+element NaN
+element undefined
+element 'x'
+iterable iterates(1, 2, 3)
+iterable iterates()
+iterable traced([1, 2])
+iterable [1, , 3]
+iterable 'a\uD83D\uDE00b'
+iterable over(steps('a', 'b'))
+iterable over(5)
+iterable undefined
+iterable 5
+iterable {}
+iterable setOf(1, 2)
+entries iterates([1, 2], ['a', 'b'])
+entries iterates(traced([1, 2]), 5)
+entries [[1, 2], [1, 3], [NaN, 4], [-0, 5]]
+entries undefined
+entries null
+entries mapped([1, 2], ['a', 'b'])
+entries iterates(traced({ 0: {}, 1: 1 }))
+promises iterates(1, later(2))
+promises iterates(later(1), later(2, true))
+promises iterates(Promise.reject(3), Promise.resolve(4))
+promises iterates()
+promises [1, later(2, true), Promise.reject(4)]
+promises undefined
+maker Promise
+maker traced(Promise)
+maker calls(function (go) { return Object.assign(new Promise(go), { a: 1 }); })
+maker calls(function (go) { go(hears(), hears()); })
+maker calls(function (go) { go(calls(() => { throw 'refused'; }), calls()); })
+maker calls(function (go) { go(1, 2); })
+maker calls(function (go) { go(hears(), hears()); go(calls(), calls()); })
+maker undefined
+maker {}
+# The same but for the one whose functions throw: here a job calls them, and an error that comes out of a job goes to the host.
+species Promise
+species traced(Promise)
+species calls(function (go) { return Object.assign(new Promise(go), { a: 1 }); })
+species calls(function (go) { go(hears(), hears()); })
+species calls(function (go) { go(1, 2); })
+species calls(function (go) { go(hears(), hears()); go(calls(), calls()); })
+species undefined
+species {}
+object traced({ a: 1, b: 2, 1: 3, [Symbol.iterator]: 4 })
+object traced({})
+object traced([1, 2])
+object traced({ get a() { return this; }, set a(value) {} })
+object Object.freeze({ a: 1 })
+object traced(Object.freeze({ a: 1 }))
+object traced(Object.preventExtensions({ a: 1 }))
+object traced(calls())
+object new String('ab')
+object viewed(Uint8Array, undefined, 1, 2)
+object revoked({})
+object 'ab'
+object 5
+object null
+object undefined
+prototype null
+prototype traced({ c: 1 })
+prototype undefined
+prototype 5
+descriptor { value: 1 }
+descriptor traced({ value: 1, writable: true, enumerable: true, configurable: true })
+descriptor traced({ get: calls(), set: calls(), enumerable: 0, configurable: 'x' })
+descriptor traced({ get: 5 })
+descriptor traced({ set: {} })
+descriptor traced({ get: undefined, value: 2 })
+descriptor traced({ set: undefined, writable: 1 })
+descriptor {}
+descriptor undefined
+map mapped([1, 'x'], ['a', 2], [NaN, 3], [0, 4])
+map mapped()
+map setOf(1)
+map traced(new Map())
+map 5
+set setOf(1, 2, 3)
+set setOf()
+set setOf(0, NaN, 'a')
+set mapped([1, 2])
+set {}
+other like(2, 2, 3)
+other like(9, 1, 2, 3, 4)
+other like(0)
+other like(made(2), -0, 2)
+other like(NaN, 1)
+other like(-1, 1)
+other traced({ size: 1, has: 5, keys: calls() })
+other traced({ size: 1, has: calls(), keys: undefined })
+other traced({ size: 2, has: calls(() => made(1)), keys: calls(() => 5) })
+other setOf(3, 2)
+other mapped([2, 3])
+other [1, 2]
+weakkey traced({})
+weakkey Symbol('weak')
+weakkey Symbol.for('registered')
+weakkey Symbol.iterator
+weakkey 1
+iterator steps(1, 2, 3)
+iterator steps()
+iterator iterates(1)
+iterator { next: gives({ done: false, value: 1 }, { done: true }) }
+iterator {}
+iterator 5
+length 8
+length undefined
+length made(4)
+length -1
+length 2 ** 53
+length '2'
+length 1n
+buffer resizable(8, 16)
+buffer new ArrayBuffer(8)
+buffer gone(new Uint8Array(8)).buffer
+buffer specied(new ArrayBuffer(8), calls(function (n) { return new ArrayBuffer(16); }))
+buffer specied(new ArrayBuffer(8), calls(function (n) { return new ArrayBuffer(1); }))
+buffer specied(new ArrayBuffer(8), calls(function (n) { return gone(new Uint8Array(8)).buffer; }))
+buffer new SharedArrayBuffer(8)
+buffer {}
+shared new SharedArrayBuffer(8, { maxByteLength: 16 })
+shared new SharedArrayBuffer(8)
+shared specied(new SharedArrayBuffer(8), calls(function (n) { return new SharedArrayBuffer(16); }))
+shared specied(new SharedArrayBuffer(8), calls(function (n) { return new ArrayBuffer(8); }))
+shared new ArrayBuffer(8)
+view viewOf(8, undefined)
+view viewOf(8, 4)
+view gone(new DataView(new ArrayBuffer(8)))
+view new Uint8Array(8)
+offset 0
+offset 1
+offset made(2)
+offset undefined
+offset -1
+offset 7
+offset 2 ** 53
+little true
+little undefined
+little made(0)
+atomic viewed(Int32Array, undefined, 5, 6)
+atomic viewed(Uint8Array, undefined, 5, 6)
+atomic viewed(BigInt64Array, undefined, 5n, 6n)
+atomic new Int32Array(new SharedArrayBuffer(8))
+atomic new Uint8ClampedArray(2)
+atomic new Float64Array(2)
+atomic gone(new Int32Array(2))
+atomic []
+date new Date(0)
+date new Date(951782400123)
+date new Date(-1)
+date new Date(NaN)
+date traced(new Date(0))
+date {}
+regexp watched(/b(.)?/, 'flags exec lastIndex')
+regexp watched(/(?<n>a)|b/g, 'flags exec lastIndex constructor')
+regexp /a/y
+regexp /(?:)/gu
+regexp traced({ flags: 'g', lastIndex: 0, exec: gives(traced({ index: 1, 0: 'b', 1: 'x', length: 2, groups: undefined }), null), constructor: undefined })
+regexp traced({ flags: '', exec: calls(() => 5) })
+regexp traced({ flags: 'u', lastIndex: 1, exec: gives(traced({ index: made(1), 0: made(''), length: made(1), groups: traced({ n: 1 }) }), null) })
+regexp 5
+replacement '[$&$1$<n>$`$\']'
+replacement calls(() => 'R')
+replacement made('$$')
+replacement calls(() => Symbol('s'))
+replacement undefined
+pattern '(a)(b)?'
+pattern /a/gi
+pattern watched(/a/, '@match source flags constructor')
+pattern undefined
+pattern '('
+flags 'gi'
+flags undefined
+flags 'gg'
+flags made('y')
+error new Error('m')
+error traced({ name: 'N', message: made('m') })
+error traced({ name: undefined, message: undefined })
+error traced({ name: '', message: 'm' })
+error 5
+options traced({ cause: 1 })
+options traced({})
+options undefined
+options 5
+json '{"a": [1, {"b": null}], "c": -0, "a": 2}'
+json '[1, 2'
+json made('"\\u0041"')
+json 5
+json undefined
+written traced({ a: [1, undefined, calls()], b: { toJSON: calls(() => 5) }, c: new Number(3) })
+written traced([new String('x'), 5n, 1])
+written { a: traced({ b: NaN }), c: Symbol('s'), d: '\uD800"\n' }
+written undefined
+replacer calls(function (key, value) { return value; })
+replacer traced(['a', 1, new String('b'), {}, 'a'])
+replacer null
+replacer undefined
+space 2
+space '--'
+space new Number(1)
+space watched(new String('xx'), 'toString')
+space undefined
+symbol Symbol('s')
+symbol Object(Symbol.iterator)
+symbol Symbol()
+symbol 'a'
+bigint 300n
+bigint -5n
+bigint Object(7n)
+bigint made(9n)
+bigint '12'
+bigint 3
+bits 8
+bits made(3)
+bits 0
+bits 64
+bits -1
+bits 1.5
+hint 'default'
+hint 'number'
+hint 'string'
+hint 'other'
+hint undefined
+sixtyfour 'Zm9v YmE='
+sixtyfour 'Zm9vYm'
+sixtyfour 'Zm9v-_A'
+sixtyfour 'Zg=a'
+sixtyfour ''
+sixtyfour 5
+alphabet traced({ alphabet: 'base64url', lastChunkHandling: 'strict' })
+alphabet traced({ alphabet: 'base64', lastChunkHandling: 'stop-before-partial', omitPadding: 1 })
+alphabet traced({ alphabet: 'x' })
+alphabet traced({ lastChunkHandling: new String('loose') })
+alphabet undefined
+alphabet 5
+hex '00ffA0'
+hex 'abc'
+hex 'xy'
+hex 5
+resource traced({ [Symbol.dispose]: calls() })
+resource traced({ [Symbol.asyncDispose]: calls(() => later(1)) })
+resource traced({ [Symbol.dispose]: calls(() => { throw 'on dispose'; }) })
+resource null
+resource undefined
+resource 5
+resource { [Symbol.dispose]: 5 }
+function calls()
+function traced(function f(a, b) { return this; })
+function class A {}
+function 5
+target calls()
+target traced(class A { constructor() { this.b = 1; } })
+target () => 1
+target 5
+list traced([1, 2])
+list traced({ length: made(1), 0: 'x' })
+list undefined
+list 5
+list null
+arrays Array
+arrays traced(Array)
+arrays calls(function () { return traced({}); })
+arrays calls(function () { return Object.freeze([9]); })
+arrays undefined
+comparator calls((a, b) => b - a)
+comparator calls(() => made(1))
+comparator calls(() => NaN)
+comparator undefined
+comparator null
+comparator 5
+separator undefined
+separator '-'
+separator made('+')
+separator Symbol('s')
+spread traced({ length: 2, 0: 'x', 1: 'y', [Symbol.isConcatSpreadable]: true })
+spread traced([5, , 6])
+spread traced(Object.assign([1], { [Symbol.isConcatSpreadable]: false }))
+spread 7
+newtarget traced(function () {})
+newtarget traced(Object.assign(function () {}, { prototype: 5 }))
+newtarget revoked(function () {})
+numeral ' -0x1F'
+numeral '12.5e1z'
+numeral '\u2028+.5'
+numeral '-Infinity'
+numeral made('077')
+numeral ''
+numeral -0
+radix undefined
+radix made(8)
+radix 1
+radix 37
+radix 16.9
+radix 4294967298
+uri 'a%E2%82%AC%2Fb'
+uri '%'
+uri '%C0%80'
+uri 'a \uD83D\uDE00/?'
+uri '\uD83D'
+uri made('%41')
+codepoint 97
+codepoint 0x1F600
+codepoint -1
+codepoint 1.5
+codepoint made(0x110000)
+form 'NFD'
+form undefined
+form made('NFKC')
+form 'x'
+milliseconds 5
+milliseconds made(-5)
+milliseconds NaN
+milliseconds 8.64e15
+milliseconds 1n
+day '2024-02-29T12:30:45.678Z'
+day '2024-02-30T00:00Z'
+day '+275760-09-13T00:00:00.000Z'
+day '-000000-01-01T00:00Z'
+day 'Tue, 05 Mar 2024 01:02:03 GMT'
+day 5
+day made('2024-01')
+day undefined
+
+on eval: undefined, $value
+on eval: undefined, '(1, [2])'
+on {isFinite,isNaN,Number.isFinite,Number.isNaN,Number.isInteger,Number.isSafeInteger}: undefined, $number
+on {parseFloat,Number}: undefined, $numeral
+on parseInt: undefined, $numeral, $radix
+on {decodeURI,decodeURIComponent,encodeURI,encodeURIComponent,escape,unescape}: undefined, $uri
+on {Number,BigInt,Boolean,String,Symbol,Object}: undefined, $value
+on {Number,BigInt}: undefined, $number
+new {Number,Boolean,String,Object,Symbol,BigInt}: $value
+line makeFor($newtarget, '{Number,Boolean,String,Object,Map,Set,WeakMap,WeakSet,Error,TypeError,Array}')
+line makeFor($newtarget, 'Date', 0)
+line makeFor($newtarget, '{ArrayBuffer,SharedArrayBuffer,Uint8Array,BigInt64Array}', 2)
+line makeFor($newtarget, '{Promise,FinalizationRegistry,Function}', calls())
+line makeFor($newtarget, 'DataView', $buffer, 0)
+line makeFor($newtarget, 'RegExp', $pattern, $flags)
+line makeFor($newtarget, 'WeakRef', $weakkey)
+line makeFor($newtarget, 'AggregateError', $iterable, made('m'), $options)
+line makeFor($newtarget, 'Iterator')
+on {Map,Set,WeakMap,WeakSet,Promise,Iterator,DataView,ArrayBuffer,SharedArrayBuffer,Uint8Array,WeakRef,FinalizationRegistry,Proxy,DisposableStack,AsyncDisposableStack,TypedArray}: undefined, {}, {}
+new TypedArray: 1
+on Number.prototype.{toFixed,toExponential,toPrecision,toString}: $number, $index
+on Number.prototype.{toFixed,toPrecision,toString}: 123.456, $radix
+on {Number,String,Boolean,Symbol,BigInt}.prototype.valueOf: $value
+on {Number,String,Boolean,Symbol,BigInt,Object,Error,Function}.prototype.toString: $value
+on BigInt.prototype.toString: $bigint, $radix
+on BigInt.{asIntN,asUintN}: undefined, $bits, $bigint
+on Math.{abs,ceil,clz32,floor,fround,f16round,round,sign,sqrt,trunc}: Math, $number
+on Math.{acos,acosh,asin,asinh,atan,atanh,cbrt,cos,cosh,exp,expm1,log,log1p,log10,log2,sin,sinh,tan,tanh}: Math, $number
+on Math.{atan2,pow,imul,max,min,hypot}: Math, $number, $number
+on Math.{max,min,hypot}: Math, made(1), made(2), made(3)
+on Math.sumPrecise: Math, $iterable
+on Math.sumPrecise: Math, iterates(1, $number, 1e308, 1e308)
+on Array: undefined, $length
+new Array: $length
+new Array: $value, 'b'
+on Array.from: $arrays, $iterable, $callback, 'T'
+on Array.from: $arrays, $array, $callback
+on Array.of: $arrays, 1, 'a'
+on Array.fromAsync: $arrays, $iterable, $callback
+on Array.fromAsync: $arrays, $array, $callback
+on Array.fromAsync: $arrays, awaits(1, 2), calls((value) => later(value)), 'T'
+on Array.fromAsync: $arrays, iterates(later(1), later(2, true)), $callback
+on Array.isArray: undefined, $array
+on Array.isArray: undefined, $object
+on Array.isArray: undefined, revoked([])
+on get {Array,Map,Set,Promise,RegExp,ArrayBuffer,SharedArrayBuffer,TypedArray}.@species: $value
+on Array.prototype.at: $array, $index
+on Array.prototype.concat: $array, $spread, $spread
+on Array.prototype.copyWithin: $array, $index, $index, $index
+line asked(on('Array.prototype.{entries,keys,values}', $array))
+on Array.prototype.{every,some,find,findIndex,findLast,findLastIndex,filter,forEach,map,flatMap}: $array, $callback, $receiver
+on Array.prototype.fill: $array, $value, $index, $index
+on Array.prototype.flat: $array, $index
+on Array.prototype.{includes,indexOf,lastIndexOf}: $array, $value, $index
+on Array.prototype.{includes,indexOf,lastIndexOf}: $array, 2
+on Array.prototype.join: $array, $separator
+on {Array,TypedArray}.prototype.toLocaleString: traced([older(1, 'a')])
+on Array.prototype.{pop,shift,reverse,toReversed,toString}: $array
+on Array.prototype.{push,unshift}: $array, 'x', 'y'
+on Array.prototype.{push,pop,unshift}: $far, 'x', 'y'
+on Array.prototype.{slice,splice}: $far, -3, 2, 'x'
+on Array.prototype.{fill,includes,indexOf}: $far, 'z', -3
+on Array.prototype.{toReversed,toSorted}: { length: 2 ** 32 }
+on Array.prototype.{toSpliced,with}: $far, 0, 0, 'x', 'y'
+on Array.prototype.concat: [1], Object.assign($far, { [Symbol.isConcatSpreadable]: true })
+on Array.prototype.{reduce,reduceRight}: $array, calls((a, b) => a), $value
+on Array.prototype.{reduce,reduceRight}: $array, $callback
+on Array.prototype.slice: $array, $index, $index
+on Array.prototype.{sort,toSorted}: $array, $comparator
+on Array.prototype.{splice,toSpliced}: $array, $index, $index, 'x', 'y'
+on Array.prototype.splice: $array, $index
+on Array.prototype.with: $array, $index, 'w'
+new {Uint8Array,Float64Array,BigInt64Array}: $length
+new {Uint8Array,Float64Array,BigInt64Array}: $iterable
+new {Int16Array,Float32Array,BigUint64Array,Int8Array,Uint16Array,Uint32Array,Uint8ClampedArray,Float16Array}: $typed
+new {Uint8Array,Int32Array}: $buffer, $offset, $small
+new {Uint8Array,Int32Array}: $shared, $offset, $small
+on TypedArray.{from,of}: {Uint8Array,BigInt64Array}, $iterable, $callback
+on TypedArray.from: calls(function (n) { return $typed; }), $iterable, $callback, 'T'
+on TypedArray.of: calls(function (n) { return $typed; }), $element, 2
+on TypedArray.prototype.at: $typed, $index
+on TypedArray.prototype.copyWithin: $typed, $index, $index, $index
+line asked(on('TypedArray.prototype.{entries,keys,values}', $typed))
+on TypedArray.prototype.{every,some,find,findIndex,findLast,findLastIndex,filter,forEach,map}: $typed, $callback, $receiver
+on TypedArray.prototype.fill: $typed, $element, $index, $index
+on TypedArray.prototype.{includes,indexOf,lastIndexOf}: $typed, $element, $index
+on TypedArray.prototype.{includes,indexOf,lastIndexOf}: $typed, NaN
+on TypedArray.prototype.join: $typed, $separator
+on TypedArray.prototype.{reverse,toReversed}: $typed
+on TypedArray.prototype.{reduce,reduceRight}: $typed, $callback, $value
+on TypedArray.prototype.{reduce,reduceRight}: $typed, $callback
+on TypedArray.prototype.set: $typed, $array, $offset
+on TypedArray.prototype.set: $typed, $typed, $offset
+on TypedArray.prototype.{slice,subarray}: $typed, $index, $index
+on TypedArray.prototype.{sort,toSorted}: $typed, $comparator
+on TypedArray.prototype.with: $typed, $index, $element
+on get TypedArray.prototype.{buffer,byteLength,byteOffset,length,@toStringTag}: $typed
+on Uint8Array.fromBase64: undefined, $sixtyfour, $alphabet
+on Uint8Array.fromHex: undefined, $hex
+on Uint8Array.prototype.setFromBase64: $typed, $sixtyfour, $alphabet
+on Uint8Array.prototype.setFromHex: $typed, $hex
+on Uint8Array.prototype.toBase64: $typed, $alphabet
+on Uint8Array.prototype.toHex: $typed
+on String.{fromCharCode,fromCodePoint}: undefined, $codepoint, 98
+on String.raw: undefined, traced({ raw: traced({ length: 3, 0: 'a', 1: made('b'), 2: 'c' }) }), 1, $value
+on String.raw: undefined, { raw: $list }, 1
+on String.prototype.{at,charAt,charCodeAt,codePointAt}: $text, $index
+on String.prototype.concat: $text, $value, 'z'
+on String.prototype.{endsWith,includes,indexOf,lastIndexOf,startsWith}: $text, $part, $index
+on String.prototype.{isWellFormed,toWellFormed,toLowerCase,toUpperCase,trim,trimEnd,trimStart}: $text
+line asked(on('String.prototype.@iterator', $text))
+on String.prototype.localeCompare: $text, $value
+on String.prototype.{match,matchAll,search}: $text, $part
+on String.prototype.{match,matchAll,search}: $text, traced({ [Symbol.match]: calls(), [Symbol.matchAll]: calls(), [Symbol.search]: calls(), flags: 'g' })
+on String.prototype.normalize: $text, $form
+on String.prototype.{padEnd,padStart}: $text, $small, $part
+on String.prototype.repeat: $text, $small
+on String.prototype.{replace,replaceAll}: $text, $part, $replacement
+on String.prototype.{replace,replaceAll}: 'aXbXc', 'X', $replacement
+on String.prototype.replaceAll: $text, traced({ [Symbol.replace]: calls(), [Symbol.match]: 1, flags: made('g') }), 'r'
+on String.prototype.{slice,substring,substr}: $text, $index, $index
+on String.prototype.split: $text, $part, $small
+on String.prototype.split: $text, traced({ [Symbol.split]: calls() }), 2
+on String.prototype.{anchor,fontcolor,fontsize,link}: $text, $value
+on String.prototype.{big,blink,bold,fixed,italics,small,strike,sub,sup}: $text
+on RegExp: undefined, $pattern, $flags
+new RegExp: $pattern, $flags
+on RegExp.escape: undefined, $text
+on RegExp.prototype.{exec,test,@match,@search}: $regexp, $text
+on RegExp.prototype.@split: $regexp, $text, $small
+on RegExp.prototype.@split: watched(Object.assign(/b/, { constructor: traced({ [Symbol.species]: calls(function (own, flags) { return watched(new RegExp(own, flags), 'lastIndex exec'); }) }) }), 'flags'), 'abab', $small
+line asked(on('RegExp.prototype.@matchAll', $regexp, $text))
+on RegExp.prototype.@replace: $regexp, $text, $replacement
+on RegExp.prototype.compile: $regexp, $pattern, $flags
+on RegExp.prototype.toString: $regexp
+on RegExp.prototype.toString: traced({ source: made('s'), flags: 5 })
+on get RegExp.prototype.{dotAll,global,hasIndices,ignoreCase,multiline,source,sticky,unicode,unicodeSets}: $regexp
+on get RegExp.prototype.{dotAll,global,hasIndices,ignoreCase,multiline,source,sticky,unicode,unicodeSets}: RegExp.prototype
+on get RegExp.prototype.flags: traced({ hasIndices: 1, global: 1, ignoreCase: 0, multiline: 'm', dotAll: 1, unicode: 1, unicodeSets: 1, sticky: 1 })
+line [/(c)/.exec('abcd'), /(.)(.)?/.exec($text), several(RegExp, '$1 $2 $3 input lastMatch lastParen leftContext rightContext')]
+line [/(b)(x)?(.)(.)(.)(.)(.)(.)(.)/.exec('abcdefghijk'), on('get RegExp.{input,lastMatch,lastParen,leftContext,rightContext,$1,$2,$3,$4,$5,$6,$7,$8,$9,$&,$+,$`,$_}', $maker)]
+line [/(b)/.exec('abc'), on('set RegExp.{input,$_}', $maker, $value), RegExp.input, RegExp.lastMatch]
+on Date.UTC: undefined, $number, $index, $index, $index, $index, $index, $index
+on Date.parse: undefined, $day
+new Date: $day
+new Date: $number
+new Date: $date
+new Date: $number, $index, $index, $index, $index, $index, $index
+new Date: 99, 0
+on Date.prototype.{getDate,getDay,getFullYear,getHours,getMilliseconds,getMinutes,getMonth,getSeconds,getTime,getTimezoneOffset,getYear,toISOString,toString,toUTCString,toDateString,toTimeString,valueOf}: $date
+on Date.prototype.{getUTCDate,getUTCDay,getUTCFullYear,getUTCHours,getUTCMilliseconds,getUTCMinutes,getUTCMonth,getUTCSeconds}: $date
+line ((date) => [on('Date.prototype.{setDate,setHours,setUTCHours,setMilliseconds,setMinutes,setUTCMinutes,setMonth,setUTCMonth,setSeconds,setUTCSeconds,setFullYear,setUTCFullYear,setTime,setUTCDate,setUTCMilliseconds,setYear}', date, $number, $index, $index, $index), date])($date)
+line ((date) => [on('Date.prototype.{setDate,setHours,setUTCHours,setMinutes,setMonth,setSeconds,setFullYear,setTime,setYear}', date), date])($date)
+line ((date) => [on('Date.prototype.{setHours,setUTCHours,setMinutes,setUTCMinutes,setMonth,setUTCMonth,setSeconds,setUTCSeconds,setFullYear,setUTCFullYear,setYear}', date, $index), date])($date)
+on Date.prototype.setTime: new Date(0), $milliseconds
+on Date.prototype.toJSON: $date, 'k'
+on Date.prototype.toJSON: traced({ valueOf: calls(() => 1), toISOString: calls(() => 'iso') })
+on Date.prototype.toJSON: traced({ [Symbol.toPrimitive]: calls(() => NaN) })
+on Date.prototype.@toPrimitive: $date, $hint
+on Date.prototype.@toPrimitive: older({}, 's'), $hint
+on Date.prototype.toTemporalInstant: $date
+on JSON.parse: undefined, $json, $replacer
+on JSON.parse: undefined, '[1, {"a": [2]}]', calls(function (key, value, context) { if (key === 'a') this.b = 5; return key === '0' ? undefined : value; })
+on JSON.parse: undefined, '[1, 2]', calls(function (key, value) { if (key === '0') this[1] = traced({ c: 1 }); return value; })
+on JSON.{rawJSON,isRawJSON}: undefined, $json
+on JSON.{rawJSON,isRawJSON}: undefined, $value
+on JSON.isRawJSON: undefined, JSON.rawJSON('5')
+on JSON.stringify: undefined, $written, $replacer, $space
+on JSON.stringify: undefined, { a: JSON.rawJSON('1e5'), b: new Date($number) }
+new Map: $entries
+on Map.groupBy: undefined, $iterable, $callback
+on Map.prototype.{clear,entries,keys,values}: $map
+on get Map.prototype.size: $map
+line ((map) => [on('Map.prototype.{delete,get,has}', map, $value), map])($map)
+line ((map) => [on('Map.prototype.{set,getOrInsert}', map, $value, 'new'), map])($map)
+line ((map) => [on('Map.prototype.getOrInsertComputed', map, $value, $callback), map])($map)
+line ((map) => [on('Map.prototype.getOrInsertComputed', map, 'k', calls((key) => map.set(key, 'inside'))), map])($map)
+on Map.prototype.forEach: $map, $callback, $receiver
+on Map.prototype.forEach: $map, calls(function (value, key, map) { if (String(key).length < 3) map.delete(key), map.set(`${key}+`, value); })
+new Set: $iterable
+on Set.prototype.{clear,entries,values}: $set
+on get Set.prototype.size: $set
+line ((set) => [on('Set.prototype.{add,delete,has}', set, $value), set])($set)
+on Set.prototype.forEach: $set, $callback, $receiver
+on Set.prototype.{union,intersection,difference,symmetricDifference,isSubsetOf,isSupersetOf,isDisjointFrom}: $set, $other
+line ((set) => on('Set.prototype.{union,intersection,difference,symmetricDifference,isSubsetOf,isSupersetOf,isDisjointFrom}', set, traced({ size: $small, has: calls((value) => { set.delete(2); set.add(5); return value === 1; }), keys: calls(() => steps(2, 3, 2)) })))($set)
+line asked(on('{Map,Set}.prototype.entries', $map))
+line ((set) => ((iterator) => [iterator.next(), set.delete(2), set.add(4), ...asked(iterator)])(on('Set.prototype.values', set)))(new Set([1, 2, 3]))
+new {WeakMap,WeakSet}: $entries
+line ((key) => ((map) => [on('WeakMap.prototype.{delete,get,has}', map, $weakkey), map.has(key)])(new WeakMap([[key, 1]])))($weakkey)
+line ((key) => ((map) => [on('WeakMap.prototype.{set,getOrInsert}', map, $weakkey, 2), map.get(key)])(new WeakMap([[key, 1]])))($weakkey)
+line ((key) => ((map) => [on('WeakMap.prototype.getOrInsertComputed', map, $weakkey, $callback), map.get(key)])(new WeakMap([[key, 1]])))($weakkey)
+line ((key) => ((set) => [on('WeakSet.prototype.{add,delete,has}', set, $weakkey), set.has(key)])(new WeakSet([key])))($weakkey)
+on {WeakMap,WeakSet}.prototype.{has,delete}: $map, {}
+on WeakRef.prototype.deref: $object
+on WeakRef.prototype.deref: new WeakRef($weakkey)
+on FinalizationRegistry.prototype.register: new FinalizationRegistry(calls()), $weakkey, $value, $weakkey
+line ((key, registry) => [registry.register({}, 1, key), on('FinalizationRegistry.prototype.unregister', registry, $weakkey), registry.unregister(key)])($weakkey, new FinalizationRegistry(calls()))
+new FinalizationRegistry: $callback
+on Object.assign: undefined, $object, $object, $object
+on Object.create: undefined, $prototype, $object
+on Object.create: undefined, null, traced({ a: $descriptor, b: $descriptor })
+on Object.defineProperties: undefined, $object, traced({ a: $descriptor, b: $descriptor })
+on {Object,Reflect}.defineProperty: undefined, $object, $key, $descriptor
+on {Object,Reflect}.defineProperty: undefined, $object, 'a', $descriptor
+on Object.defineProperty: undefined, [1, 2], 'length', traced({ value: $length, writable: $little })
+on Object.{entries,values,keys,getOwnPropertyDescriptors,getOwnPropertyNames,getOwnPropertySymbols,getPrototypeOf,isExtensible,isFrozen,isSealed,freeze,seal,preventExtensions}: undefined, $object
+on Object.fromEntries: undefined, $entries
+on {Object,Reflect}.getOwnPropertyDescriptor: undefined, $object, $key
+on Object.groupBy: undefined, $iterable, $callback
+on Object.hasOwn: undefined, $object, $key
+on Object.is: undefined, $value, $value
+on {Object,Reflect}.setPrototypeOf: undefined, $object, $prototype
+on Object.prototype.{hasOwnProperty,propertyIsEnumerable,__lookupGetter__,__lookupSetter__}: $object, $key
+on Object.prototype.isPrototypeOf: $object, $object
+on Object.prototype.{toLocaleString,toString,valueOf}: $object
+on Object.prototype.{__defineGetter__,__defineSetter__}: $object, $key, $callback
+on get Object.prototype.__proto__: $object
+on set Object.prototype.__proto__: $object, $prototype
+on Reflect.apply: undefined, $function, $receiver, $list
+on Reflect.construct: undefined, $target, $list
+on Reflect.construct: undefined, $target, $list, $newtarget
+on Reflect.{deleteProperty,get,has}: undefined, $object, $key, $object
+on Reflect.{getPrototypeOf,isExtensible,ownKeys,preventExtensions}: undefined, $object
+on Reflect.set: undefined, $object, $key, $value, $object
+on Reflect.set: undefined, $object, 'a', 5, $object
+new Proxy: $object, $object
+on Proxy.revocable: undefined, $object, $object
+mode undefined
+mode traced({ mode: 'longest' })
+mode traced({ mode: 'longest', padding: iterates('p', 'q') })
+mode traced({ mode: 'longest', padding: traced({ a: 'p', b: 'q' }) })
+mode traced({ mode: 'strict' })
+mode traced({ mode: undefined, padding: 5 })
+mode traced({ mode: 'x' })
+mode 5
+sent 1
+sent later(5)
+sent Promise.reject(6)
+sent traced(Promise.resolve(7))
+generator function* () { try { const x = yield 1; yield x; } finally { yield 'f'; } }
+generator function* () { return yield* iterates(1, 2); }
+generator function* () { return yield* [1, , 3]; }
+generator function* () { throw 'thrown'; }
+generator function* () { try { yield 1; } catch (error) { yield error; } }
+generator function* () { yield* { [Symbol.iterator]: () => ({ next: () => ({ done: false, value: 1 }) }) }; }
+asyncgenerator async function* () { try { const x = yield 1; yield x; } finally { yield 'f'; } }
+asyncgenerator async function* () { yield later(1); return later(2); }
+asyncgenerator async function* () { return yield* iterates(1, later(2)); }
+asyncgenerator async function* () { return yield* awaits(1, 2); }
+asyncgenerator async function* () { yield later(1, true); }
+asyncgenerator async function* () { yield* iterates(Promise.reject(1)); }
+
+on Promise: undefined, $callback
+new Promise: $callback
+new Promise: calls(function (resolve, reject) { resolve($sent); reject(1); throw 2; })
+new Promise: calls(function (resolve, reject) { resolve(traced({ then: $callback })); })
+on Promise.{all,allSettled,any,race,allKeyed,allSettledKeyed}: $maker, $promises
+on Promise.{allKeyed,allSettledKeyed}: $maker, traced({ a: later(1), b: 2, [Symbol.iterator]: Promise.reject(3) })
+on Promise.{allKeyed,allSettledKeyed}: $maker, $object
+on Promise.{all,allSettled,any}: calls(function (go) { go(hears(), hears()); }), iterates(traced({ then: calls(function (yes, no) { yes(1); yes(2); no(3); }) }), 5)
+on Promise.{all,allSettled,any,race}: watched(class extends Promise {}, 'resolve'), $promises
+on Promise.{resolve,reject}: $maker, $sent
+on Promise.resolve: Promise, watched(Promise.resolve(1), 'constructor')
+on Promise.try: $maker, $callback, 1, 2
+on Promise.withResolvers: $maker
+on Promise.prototype.then: watched(Promise.resolve(1), 'constructor'), $callback, $callback
+on Promise.prototype.then: watched(Promise.reject(1), 'constructor'), $callback, $callback
+on Promise.prototype.then: specied(Promise.resolve(1), $species), $callback
+on Promise.prototype.catch: $sent, $callback
+on Promise.prototype.catch: traced({ then: calls() }), $callback
+on Promise.prototype.finally: $sent, $callback
+on Promise.prototype.finally: specied(Promise.reject(1), $species), $callback
+on Promise.prototype.finally: traced({ then: calls((yes, no) => [yes(1), no(2)]), constructor: $maker }), $callback
+line (async () => [await $sent, await later(1), await later(2, true)])()
+line asked(on('Iterator.from', undefined, $iterator))
+line left(on('Iterator.from', undefined, $iterator))
+line asked(on('Iterator.concat', undefined, $iterable, $iterable))
+line left(on('Iterator.concat', undefined, $iterable, $iterable))
+line asked(on('Iterator.zip', undefined, iterates($iterable, $iterable), $mode))
+line left(on('Iterator.zip', undefined, iterates($iterable, $iterable), $mode))
+line asked(on('Iterator.zip', undefined, $iterable, $mode))
+line asked(on('Iterator.zipKeyed', undefined, traced({ a: $iterable, b: $iterable, c: undefined }), $mode))
+line left(on('Iterator.zipKeyed', undefined, traced({ a: $iterable, b: $iterable }), $mode))
+on Iterator.prototype.{every,some,find,forEach}: $iterator, $callback
+on Iterator.prototype.reduce: $iterator, calls((a, b) => a), $value
+on Iterator.prototype.reduce: $iterator, $callback
+on Iterator.prototype.{toArray,join,@iterator,@dispose}: $iterator
+on Iterator.prototype.join: $iterator, $separator
+on Iterator.prototype.includes: $iterator, $value, $index
+line asked(on('Iterator.prototype.{map,filter,flatMap}', $iterator, $callback))
+line left(on('Iterator.prototype.{map,filter,flatMap}', $iterator, $callback))
+line asked(on('Iterator.prototype.flatMap', $iterator, calls(() => $iterable)))
+line left(on('Iterator.prototype.flatMap', $iterator, calls(() => $iterable)))
+line asked(on('Iterator.prototype.{drop,take}', $iterator, $index))
+line left(on('Iterator.prototype.{drop,take}', $iterator, $index))
+line asked(on('Iterator.prototype.{chunks,windows}', $iterator, $index))
+line asked(on('Iterator.prototype.windows', $iterator, 2, $value))
+on {get Iterator.prototype.constructor,get Iterator.prototype.@toStringTag}: $object
+on {set Iterator.prototype.constructor,set Iterator.prototype.@toStringTag}: $object, 5
+on {ArrayIterator,SetIterator,MapIterator,StringIterator,RegExpStringIterator,IteratorHelper,WrapForValidIterator}.prototype.next: $value
+on {IteratorHelper,WrapForValidIterator}.prototype.return: $value
+line ((own) => [own.next('a'), own.next('b'), own.next('c'), own.next()])(($generator)())
+line ((own) => [own.next('a'), own.return($value), own.next('c'), own.next()])(($generator)())
+line ((own) => [own.next('a'), own.throw($value), own.next('c'), own.next()])(($generator)())
+line ((own) => [own.return(1), own.next()])(($generator)())
+on Generator.prototype.{next,return,throw}: $value, 1
+line (async (own) => [await own.next('a'), await own.next('b'), await own.next('c'), await own.next()])(($asyncgenerator)())
+line (async (own) => [await own.next('a'), await own.return($sent), await own.next('c'), await own.next()])(($asyncgenerator)())
+line (async (own) => [await own.next('a'), await own.throw($value), await own.next('c'), await own.next()])(($asyncgenerator)())
+line (async (own) => Promise.allSettled([own.next(1), own.return(2), own.throw(3), own.next(4)]))(($asyncgenerator)())
+line (async (own) => Promise.allSettled([own.return($sent), own.next(4)]))(($asyncgenerator)())
+on AsyncGenerator.prototype.{next,return,throw}: $value, 1
+on AsyncIterator.prototype.{@asyncIterator,@asyncDispose}: $object
+on Function.prototype.apply: $function, $receiver, $list
+on Function.prototype.call: $function, $receiver, 1, 2
+line ((own) => [own, own(3), own.length, own.name])(on('Function.prototype.bind', $function, $receiver, 1, 2))
+line new (on('Function.prototype.bind', $target, $receiver, 1))(2)
+on Function.prototype.bind: Object.defineProperties(traced(function () {}), { length: { value: $number }, name: { value: $value } }), $receiver
+on Function.prototype.@hasInstance: $target, $object
+on Function.prototype.@hasInstance: traced(Object.assign(function () {}, { prototype: $prototype })), $object
+line ($object) instanceof ($target)
+line ($object) instanceof traced({ [Symbol.hasInstance]: $callback })
+on {Function,GeneratorFunction,AsyncFunction,AsyncGeneratorFunction}: undefined, made('a'), made('b = 1'), made('return a')
+new {Function,GeneratorFunction,AsyncFunction,AsyncGeneratorFunction}: $value
+on {Error,TypeError,RangeError}: undefined, $value, $options
+new {Error,SyntaxError,EvalError,ReferenceError,URIError}: $value, $options
+on AggregateError: undefined, $iterable, $value, $options
+on SuppressedError: undefined, 1, 2, $value
+on Error.isError: undefined, $error
+on Error.captureStackTrace: undefined, $object, $callback
+on Error.prototype.toString: $error
+on set Error.prototype.stack: $object, 'x'
+on get Error.prototype.stack: $object
+on Symbol: undefined, $value
+on Symbol.for: undefined, $value
+on Symbol.keyFor: undefined, $weakkey
+on get Symbol.prototype.description: $symbol
+on Symbol.prototype.{toString,valueOf}: $symbol
+on Symbol.prototype.@toPrimitive: $symbol, $hint
+new {ArrayBuffer,SharedArrayBuffer}: $length
+new {ArrayBuffer,SharedArrayBuffer}: $length, traced({ maxByteLength: $length })
+on ArrayBuffer.isView: undefined, $typed
+on ArrayBuffer.prototype.slice: $buffer, $index, $index
+on ArrayBuffer.prototype.{transfer,transferToFixedLength}: $buffer, $length
+on ArrayBuffer.prototype.{transfer,transferToFixedLength}: $buffer
+line ((buffer) => [on('ArrayBuffer.prototype.resize', buffer, $length), buffer])($buffer)
+on get {ArrayBuffer,SharedArrayBuffer}.prototype.{byteLength,maxByteLength}: $buffer
+on get ArrayBuffer.prototype.{detached,resizable}: $buffer
+on get SharedArrayBuffer.prototype.growable: $shared
+on SharedArrayBuffer.prototype.slice: $shared, $index, $index
+line ((buffer) => [on('SharedArrayBuffer.prototype.grow', buffer, $length), buffer])($shared)
+new DataView: $buffer, $offset, $small
+new DataView: $buffer, $offset
+on get DataView.prototype.{buffer,byteLength,byteOffset}: $view
+on DataView.prototype.{getBigInt64,getBigUint64,getFloat16,getFloat32,getFloat64,getInt8,getInt16,getInt32,getUint8,getUint16,getUint32}: $view, $offset, $little
+line ((view) => [on('DataView.prototype.{setFloat16,setFloat32,setFloat64}', view, $offset, $finite, $little), view])($view)
+line ((view) => [on('DataView.prototype.{setInt8,setInt16,setInt32,setUint8,setUint16,setUint32}', view, $offset, $number, $little), view])($view)
+line ((view) => [on('DataView.prototype.{setBigInt64,setBigUint64}', view, $offset, $bigint, $little), view])($view)
+line ((view) => [on('Atomics.{add,and,exchange,or,store,sub,xor}', undefined, view, $offset, $element), view])($atomic)
+line ((view) => [on('Atomics.compareExchange', undefined, view, $offset, $element, $element), view])($atomic)
+on Atomics.load: undefined, $atomic, $offset
+on Atomics.{wait,waitAsync}: undefined, $atomic, $offset, $element, 0
+on Atomics.notify: undefined, $atomic, $offset, $index
+on Atomics.isLockFree: undefined, $number
+# known: atomics-pause-with-an-argument
+on Atomics.pause: undefined
+on DisposableStack.prototype.use: new DisposableStack(), $resource
+on AsyncDisposableStack.prototype.use: new AsyncDisposableStack(), $resource
+on DisposableStack.prototype.adopt: new DisposableStack(), 1, $callback
+on DisposableStack.prototype.defer: new DisposableStack(), $callback
+on AsyncDisposableStack.prototype.adopt: new AsyncDisposableStack(), 1, $callback
+on AsyncDisposableStack.prototype.defer: new AsyncDisposableStack(), $callback
+on DisposableStack.prototype.dispose: $object
+on {DisposableStack,AsyncDisposableStack}.prototype.{move,use}: $object, $resource
+on get {DisposableStack,AsyncDisposableStack}.prototype.disposed: $object
+line ((stack) => [stack.use($resource), stack.adopt(1, calls()), stack.defer(calls()), stack.disposed, stack.dispose(), stack.disposed, stack.dispose()])(new DisposableStack())
+line ((stack) => { const moved = (stack.use($resource), stack.move()); moved.dispose(); return [stack.disposed, moved.disposed, stack.move()]; })(new DisposableStack())
+line (async (stack) => [stack.use($resource), stack.adopt(1, calls()), stack.defer(calls()), stack.disposed, await stack.disposeAsync(), stack.disposed, await stack.disposeAsync()])(new AsyncDisposableStack())
+on AsyncDisposableStack.prototype.disposeAsync: $object
+
+# The language itself, for the ways that lead out of its steps: patterns, spreading, loops, classes, operators, calls.
+binding a
+binding { b: a }
+binding [a]
+binding [a] = iterates('x')
+binding { b: a } = traced({ b: 2 })
+head a
+head { b: a }
+head [a]
+head [a = made(1)]
+head { b: a = made(1), ...c }
+source iterates(1, 2, 3)
+source iterates()
+source traced([1, { b: 3 }])
+source iterates(traced({ b: 1 }), iterates(4))
+source [undefined, undefined]
+source 'ab'
+source undefined
+source 5
+fields traced({ a: 1, b: undefined, c: { d: 2 } })
+fields traced({})
+fields iterates(1)
+fields 'ab'
+fields null
+fields undefined
+operand 1
+operand made(2)
+operand made('a')
+operand made(3n)
+operand older({}, 'b')
+operand undefined
+operand null
+operand 'x'
+operand 2n
+operand NaN
+operand Symbol('s')
+operand traced({ a: 1 })
+binary +
+binary -
+binary *
+binary /
+binary %
+binary **
+binary <<
+binary >>
+binary >>>
+binary &
+binary |
+binary ^
+binary <
+binary >
+binary <=
+binary >=
+binary ==
+binary !=
+binary ===
+binary in
+binary instanceof
+binary &&
+binary ||
+binary ??
+assigning =
+assigning +=
+assigning -=
+assigning **=
+assigning >>>=
+assigning &&=
+assigning ||=
+assigning ??=
+unary -
+unary +
+unary ~
+unary !
+unary typeof
+unary void
+member .a
+member [0]
+member [made('a')]
+member [older({}, 'b')]
+member [undefined]
+member [Symbol.iterator]
+parent class { constructor(a) { this.a = a; } m() { return 1; } static s() { return 2; } }
+parent traced(class { constructor() { return traced({}); } })
+parent function () { return 5; }
+parent traced(Object.assign(function () {}, { prototype: null }))
+parent traced(Object.assign(function () {}, { prototype: 5 }))
+parent null
+parent undefined
+parent () => 1
+parent Array
+parent Promise
+
+line (() => { const [$binding] = $source; return a; })()
+line (() => { const [a = made(1)] = $source; return a; })()
+line (() => { const [...[b, a]] = $source; return [a, b]; })()
+line (() => { const [, $binding] = $source; return a; })()
+line (() => { const [b, ...a] = $source; return [a, b]; })()
+line (() => { const { a = made(5), [made('b')]: b = 6, ...c } = $fields; return [a, b, c]; })()
+line (() => { const { c: { d } = { d: 1 }, [$key]: e } = $fields; return [d, e]; })()
+line (() => { let a, b; const o = traced({}); [a = made(1), o.x, [b] = [7], ...o[$key]] = $source; return [a, b, o]; })()
+line (() => { let a; const o = traced({}); ({ a, b: o.y = made(1), [made('c')]: o[$key], ...o.z } = $fields); return [a, o]; })()
+line (([$binding]) => a)($source)
+line (({ a, b = made(1), ...c }, ...d) => [a, b, c, d])($fields, 2, 3)
+line (() => { try { throw $source; } catch ([$binding]) { return a; } })()
+line [1, ...$source, 2, ...$iterable]
+line calls((...all) => all)(...$source, 1, ...$iterable)
+line new (calls(function (...all) { this.all = all; }))(...$source)
+line Math.max(...iterates(1, made(2)), ...$source)
+line ({ a: 1, ...$object, [$key]: 2, get b() { return 3; }, __proto__: $prototype })
+line ({ [$key]: $value, [$key]() {}, get [$key]() { return 1; }, set [$key](value) {} })
+line ({ __proto__: $prototype, m() { return [super.c, super[$key], delete this.x]; } }).m()
+line ({ __proto__: traced({ set c(value) { this.d = value; } }), m() { super.c = $value; super[$key] = 1; return this; } }).m()
+line ((did) => { for (const $head of iterates([1], { b: 2 })) { did('body'); if (a === 1) break; } })(calls())
+line ((did) => { for (const a of $source) { did(a); continue; } })(calls())
+line ((did) => { for (const a of $iterable) { did(a); throw 'body'; } })(calls())
+line ((did) => { out: for (const a of $iterable) for (const b of iterates(5, 6)) { did(b); if (b === 5) continue out; break out; } })(calls())
+line ((did) => { const o = traced({}); for (o.x of $iterable) did(1); for ([o.y] of iterates($source)) did(2); return o; })(calls())
+line (function () { for (const a of iterates(1, 2)) return made(a); })()
+# known: for-in-over-a-proxy
+plain { a: 1, b: 2, 1: 3, [Symbol.iterator]: 4 }
+plain { __proto__: { c: 1, a: 2 }, a: 3 }
+plain Object.defineProperty({ __proto__: { a: 1, b: 2 } }, 'a', { value: 3 })
+plain [1, , 3]
+plain 'ab'
+plain new String('ab')
+plain null
+plain undefined
+plain 5
+line ((did) => { for (const a in $plain) did(a); for (const a in $plain) { did(a); break; } })(calls())
+line ((did) => { const o = { __proto__: { a: 1, c: 3 }, a: 2, b: 3 }; for (const a in o) { did(a); delete o.b; o.z = 1; } return o; })(calls())
+line (async (did) => { for await (const a of $source) { did(a); if (a === 2) break; } })(calls())
+line (async (did) => { for await (const a of awaits(later(1), 2)) did(a); for await (const [a] of awaits(iterates(1))) did(a); })(calls())
+line (async (did) => { for await (const a of iterates(later(1), later(2, true))) did(a); })(calls())
+line (async (did) => { const o = traced({}); for await (o.x of $iterable) did(1); return o; })(calls())
+line ($operand) $binary ($operand)
+line ((a) => [a $assigning $operand, a])($operand)
+line ((o) => [o$member $assigning $value, o])(traced({ a: undefined, b: 1 }))
+line ((o) => [o$member++, --o$member, o])(traced({ a: 1, b: 2n, 0: made(3) }))
+line ((o) => [o$member, delete o$member, o?.[$value], o$member?.a])(traced({ a: null, b: 1 }))
+line ($object)$member
+line ((o) => { o$member = 1; return o; })($object)
+line $unary ($operand)
+line [$unary traced({ a: 1 }).a, ($operand) ? made(1) : 2]
+line `a${$value}b${$value}`
+line calls((strings, ...rest) => [strings, strings.raw, Object.isFrozen(strings), rest])`a${$value}\u0062`
+line traced({ f: calls() }).f?.($value)
+line traced({ f: $callback }).f($value)
+line ((o) => [o?.a, o?.[$key], o?.a.b?.(), delete o?.a])($object)
+line (() => { class A extends ($parent) { b = made(1); static c = this; [$key] = 2; m() { return super.m?.(); } } return [A, Object.getPrototypeOf(A.prototype), new A(5), new A().m()]; })()
+line (() => { class A extends ($parent) { constructor() { const f = () => super($value); f(); this.x = new.target; return $object; } } return new A(); })()
+line (() => { class A extends ($parent) { constructor() { return $value; } } return new A(); })()
+line (() => { class A { #a = $value; static #s = 1; static has(o) { return #a in o; } get #g() { return this.#a; } set #g(value) { this.#a = value; } m(o) { o.#g += 'x'; return [o.#a, A.#s++]; } } return [A.has(new A()), new A().m(new A()), A.has($object)]; })()
+line (() => { class A { #a() { return 1; } static set(o) { o.#a = 2; } static get(o) { return o.#a(); } } return [A.get(new A()), A.set($object)]; })()
+line (() => { class A { static { this.x = made(1); } static [$key] = $value; static async *[$key]() {} get [made('q')]() { return 1; } } return A; })()
+line (() => { class Base { constructor(o) { return o; } } class A extends Base { #a = 1; constructor(o) { super(o); } static read(o) { return o.#a; } } const o = $object; return [A.read(new A(o)), new A(o)]; })()
+line (() => { switch ($value) { case made(1): return 'made'; case 1: return 1; default: return 'default'; case 'a': return 'a'; } })()
+line (() => { try { $callback(made(1)); return 'done'; } catch (error) { return error; } finally { calls()(2); } })()
+line (() => { try { return $value; } finally { out: { break out; } } })()
+line (function (a, b = a, ...c) { 'x'; arguments[0] = 9; return [a, b, c, arguments.length, typeof arguments.callee]; })(1, undefined, $value)
+line (function (a = made(1), { b } = traced({ b: 2 }), [c] = iterates(3)) { return [a, b, c]; })($value, $fields, $source)
+line (async (a) => { const b = await $sent; return [a, b, await $sent]; })(1)
+line (async (a = (() => { throw 'parameter'; })()) => a)()
+line (async () => { try { await $sent; await later(1, true); } catch (error) { return ['caught', error]; } finally { await later('last'); } })()
+line (async () => { await using a = $resource; using b = { [Symbol.dispose]: calls() }; throw 'body'; })()
+line (() => { using a = $resource; using b = { [Symbol.dispose]: calls(() => { throw 'b'; }) }; return 'body'; })()
+line (async () => { await using a = null, b = $resource; return 'body'; })()
+line (() => { for (using a of iterates($resource, { [Symbol.dispose]: calls() })) calls()(1); return 'after'; })()
+line ((0, eval)(made('1')), (0, eval)('var x' + 'y = 5; xy'))
+# known: with-asks-once
+line new Function('a', 'with (a) { b = 1; c = typeof d; return [b, c, delete b]; }')({ b: 0, d: 2, c: 1, [Symbol.unscopables]: traced({ c: true, d: $value }) })
+line new Function('a', 'return [this === globalThis, typeof this, arguments.length]').call($value, 1)
+line new Function('a', 'arguments[0] = 2; const b = a; a = 3; delete arguments[0]; a = 4; return [b, arguments[0], a, arguments]')($value)
+line [/a/.exec($operand), /(?<y>\d)|(?<y>[a-c])/u.exec($text)?.groups, ($text)?.replace?.(/(?<=(.))b/g, '<$1>')]
+
+# Patterns, as `exec`, `match` and `replace` see them, each with texts that nearly match.
+class [\w--[a-c]]
+class [\w&&[a-c\u{1F600}]]
+class [[a-z]&&[c-f\q{ab|cd|e}]]
+class [\q{abc|a|}x]
+class [\q{ab|c}--\q{ab}]
+class [\q{ab|c}&&\q{ab|d}]
+class [^\d\s]
+class [^a-c]
+class \p{Lu}
+class \P{ASCII}
+class [\p{Emoji_Keycap_Sequence}a]
+class \p{Script=Greek}
+class [a-c\-\]_]
+class .
+atom (a)
+atom (?<n>a|b)
+atom (?:ab|b)
+atom (?:(?=b))
+atom (?:(?!b))
+atom (?:(?<=a))
+atom (?:(?<!a))
+atom (?:(?<=(a)(\1)))
+atom (?i:a)
+atom (?-i:B)
+atom (?s-m:.)
+atom (a)?\1
+atom (?:\b)
+atom (?:\B)
+atom (?:^)
+atom (?:$)
+atom (?:(a*)*)
+atom (?:\u{61})
+atom \x62
+atom \cJ
+atom \0
+many +
+many
+many *
+many ?
+many *?
+many +?
+many ??
+many {2}
+many {1,}
+many {1,2}?
+many {0}
+subject 'abcab\u{1F600}\n'
+subject 'aabbAB'
+subject '\uD83D\uDE00\uDE00\u03A31\uFE0F\u20E3'
+subject ''
+subject 'ab\nab\r\na'
+line $subject.match(/$class/gv)
+line $subject.match(/$class/giv)
+line /$class$many/iv.exec($subject)
+line /b?$class/dv.exec($subject)?.indices
+line $subject.match(/$atom$many/g)
+line /(?<m>.)$atom$many/du.exec($subject)
+line /$atom$many(b|(c))?/misy.exec($subject)
+line $subject.replace(/$atom(?<m>.)?/gs, '[$1|$<m>|$`|$&]')
+line $subject.split(/$atom/u)
+line ['[' + $text + ']', 'a{2}|(' + $text + ')', $text].map((text) => { try { return RegExp(text, 'v'); } catch (error) { return error.name; } })
+
+# Functions of every kind, as declarations and expressions, and what they inherit.
+kind function
+kind function*
+kind async function
+kind async function*
+line (() => { $kind f(a, b = 1) {} return [f, f.name, f.length, Object.getPrototypeOf(f), Object.getOwnPropertyNames(f), f.prototype]; })()
+line (() => { const f = $kind (a, b = 1) {}; return [f, f.name, Object.getPrototypeOf(f), f.prototype]; })()
+line (() => { const f = $kind g(a) { return typeof g; }; return [f.name, f.prototype, typeof f(1)]; })()
+line (() => { const { f, g, h, [$key]: i } = { *f() {}, async g() {}, async *h() {}, get i() { return 1; }, set i(a) {}, [$key]: () => {} }; return [f, g, h, i, f.prototype, h.prototype]; })()
+line (() => { const f = (() => {}), { g = class {}, h = function () {}, i = async () => {} } = {}; let j; j ??= () => {}; [j = class { static name() {} }] = []; return [f, g, h, i, j].map((own) => show(own.name)); })()
+line (function f() { f = 1; var g = () => f; { function h() { return arguments; } } return [typeof f, g(), typeof h, h(1, 2)]; })()
+line new Function('a', 'a = 1; { function a() {} } { function b() {} } var c = typeof b; switch (1) { case 1: function d() {} } return [typeof a, c, typeof d]')(2)
+line new Function('a', 'b = a', '{ c }', 'eval("var a = 5; var d = 6; function e() {}"); return [a, b, c, d, typeof e, delete d]')($value, undefined, { c: 1 })
+line new Function('return (function () { eval("function f() { return 1; } var f; let g = 2; const h = 3; class A {}"); return [f(), typeof g, delete f]; })()')()
+line new Function('"use strict"; return eval("var x = 1; function y() {} [typeof y, x]")')()
+line (0, eval)('var V = 1; function F() {} if (true) { function G() {} } [V, delete globalThis.V, typeof F, delete globalThis.F, typeof G, Object.getOwnPropertyDescriptor(globalThis, "G"), delete globalThis.G]')
+line (0, eval)('let L = 1; const C = 2; typeof globalThis.L')
+line (0, eval)('function undefined() {}')
+tail 1 || f(n - 1)
+tail n ? f(n - 1) : 0
+tail (1, f(n - 1))
+tail n ?? f(n - 1)
+tail (n && f(n - 1))
+tail f?.(n - 1)
+tail this.g(n - 1)
+tail f`${n}`
+tail new.target ?? f(n - 1)
+line ((f) => f(3))(function f(n) { if (n <= 0 || typeof n === 'object') return [f.length, n]; { return $tail; } }.bind({ g: (n) => n }))
+line ((f) => f(3))(function f(n) { if (n <= 0) return 'end'; try { switch (n) { case 3: return f(n - 1); default: for (;;) return f(n - 1); } } catch { return f(0); } finally { n = 0; } })
+
+# Sorts that are long enough to merge runs, and those of each element type.
+order (a, b) => a - b
+order (a, b) => b - a
+order (a, b) => (a % 4) - (b % 4)
+order () => 0
+order (a, b) => (a > b ? 1 : -1)
+order undefined
+shape (i) => (i * 7919) % 101
+shape (i) => i
+shape (i) => -i
+shape (i) => (i < 20 ? 1000 - i : i * 3)
+shape (i) => (i % 64 < 50 ? i + 500 : i)
+shape (i) => (i % 20 < 10 ? i : 100 - i)
+shape (i) => (i < 40 ? i * 2 : (i - 40) * 2 + 1)
+shape (i) => (i < 60 ? 5 : i % 3)
+size 150
+size 33
+size 64
+size 100
+size 300
+line ((all) => [all.sort($order).join(), new Set(all).size])(Array.from({ length: $size }, (_, i) => ($shape)(i)))
+line Array.from({ length: $size }, (_, i) => ({ k: ($shape)(i) % 10, i })).sort((a, b) => a.k - b.k).map(({ i }) => i).join()
+line new Float64Array(Array.from({ length: $size }, (_, i) => ($shape)(i) || (i % 2 ? -0 : NaN))).sort($order).join()
+line new BigInt64Array(Array.from({ length: $size }, (_, i) => BigInt(($shape)(i)))).sort().join()
+line ((n) => { try { return Array.from({ length: $size }, (_, i) => ($shape)(i)).sort((a, b) => { n += 1; if (n === 50) throw 'fifty'; return a - b; }).length; } catch (error) { return [error, n]; } })(0)
+
+# What belongs to a realm: objects that a function of another one makes, and its errors.
+realm Array
+realm Uint8Array
+realm Map
+realm Promise
+realm Error
+realm RegExp
+realm ArrayBuffer
+realm Date
+line ((other) => { const made = Reflect.construct($realm, [], new other.Function()); return [Object.getPrototypeOf(made) === other.$=realm.prototype, made instanceof $=realm]; })($262.createRealm().global)
+line ((other) => { const array = new other.Array(1, 2); array.constructor = other.Array; return [Object.getPrototypeOf([].concat.call(array)) === Array.prototype, Array.isArray(array), array.map((a) => a) instanceof other.Array]; })($262.createRealm().global)
+line ((other) => { const names = []; for (const f of [() => other.$realm.call(), () => new other.$realm(-1), () => other.eval('null.x'), () => other.Function.prototype.call.call(5)]) try { names.push(typeof f()); } catch (error) { names.push(error instanceof other.TypeError, error instanceof TypeError); } return names; })($262.createRealm().global)
+line ((other) => [other.Symbol.for('x') === Symbol.for('x'), other.Symbol.iterator === Symbol.iterator, Symbol.keyFor(other.Symbol.for('y')), new Proxy(other.$realm, {}) instanceof Function])($262.createRealm().global)
+line ((o) => { Error.captureStackTrace(o, $callback); return [Object.keys(o), typeof o.stack, 'stack' in o]; })({ a: 1 })
+
+# Temporal, for what its functions ask their operands, one field after the other. What they answer for dates and times of every kind is in `temporal.txt`.
+ofdate traced({ year: 2024, month: 2, day: 29 })
+ofdate traced({ year: made(2023), monthCode: made('M02'), day: made(31), calendar: 'gregory' })
+ofdate traced({ era: made('bce'), eraYear: made(5), month: made(13), day: 1, calendar: 'gregory' })
+ofdate traced({ year: 5784, monthCode: 'M05L', day: 30, calendar: 'hebrew' })
+ofdate traced({ year: 5783, monthCode: 'M05L', month: 6, day: 30, calendar: 'hebrew' })
+ofdate traced({ year: 2024, day: 1 })
+ofdate traced({ month: 2, day: 1, calendar: 'japanese' })
+ofdate traced({ year: 2024, month: -1, day: 0 })
+ofdate traced({ year: Infinity, month: 1, day: 1 })
+ofdate traced({ year: 2019, eraYear: 1, era: 'reiwa', month: 4, day: 30, calendar: 'japanese' })
+ofdate new Temporal.PlainDate(2024, 2, 29, 'gregory')
+ofdate new Temporal.PlainDateTime(2024, 2, 29, 23, 59)
+ofdate new Temporal.ZonedDateTime(5n, 'UTC')
+ofdate '2024-02-29T10:00[UTC][u-ca=hebrew]'
+ofdate '2024-02-30'
+ofdate 5
+ofdate undefined
+oftime traced({ hour: 25, minute: 60, second: 61, millisecond: 1000, microsecond: 1000, nanosecond: 1000 })
+oftime traced({ hour: made(-1), minute: made(5), second: made(6), millisecond: made(7), microsecond: made(8), nanosecond: made(9) })
+oftime traced({ hour: 1, millisecond: -5 })
+oftime traced({})
+oftime new Temporal.PlainTime(1, 2, 3, 4, 5, 6)
+oftime new Temporal.PlainDateTime(2024, 2, 29, 23, 59)
+oftime '12:30:45.123456789'
+oftime 'T24'
+oftime 5
+oftime undefined
+both traced({ year: 2024, month: 2, day: 29, hour: 23, minute: 59, second: made(59), millisecond: 1, microsecond: 2, nanosecond: 3 })
+both traced({ year: 2024, month: 15, day: 40, hour: 30 })
+both '2024-02-29T10:00:60.5'
+both new Temporal.PlainDateTime(2024, 2, 29, 23, 59)
+both undefined
+withzone traced({ year: 2024, month: 2, day: 29, hour: 2, timeZone: 'UTC', offset: made('+00:00') })
+withzone traced({ year: 2024, month: 2, day: 29, timeZone: '+05:30', offset: '+05:29' })
+withzone traced({ year: 2024, month: 2, day: 29, timeZone: made('UTC') })
+withzone traced({ year: 275760, month: 9, day: 13, timeZone: 'UTC' })
+withzone '2024-02-29T10:00+01:00[+01:00]'
+withzone '2024-02-29T10:00+01:00[UTC]'
+withzone '2024-02-29T10:00Z[UTC][u-ca=buddhist]'
+withzone new Temporal.ZonedDateTime(5n, 'UTC', 'hebrew')
+withzone undefined
+ofmonth traced({ year: 2024, month: 2 })
+ofmonth traced({ year: made(2024), monthCode: made('M13'), calendar: 'coptic' })
+ofmonth traced({ year: 275760, month: 10 })
+ofmonth '2024-02'
+ofmonth undefined
+ofday traced({ monthCode: 'M02', day: 30 })
+ofday traced({ month: 2, day: 29, year: 2023 })
+ofday traced({ monthCode: 'M05L', day: 30, calendar: 'hebrew' })
+ofday traced({ month: 2, day: 29, calendar: 'chinese' })
+ofday '02-29'
+ofday undefined
+span traced({ years: 1, months: -2 })
+span traced({ years: made(1), months: made(2), weeks: made(3), days: made(4), hours: made(5), minutes: made(6), seconds: made(7), milliseconds: made(8), microseconds: made(9), nanoseconds: made(10) })
+span traced({ hours: 2 ** 53 })
+span traced({ years: 4294967296 })
+span traced({ days: 1.5 })
+span traced({ days: -1, hours: -30 })
+span traced({})
+span 'P1Y2M3W4DT5H6M7.008009010S'
+span '-PT1.5H'
+span new Temporal.Duration(0, 1, 0, 40, 30)
+span 'x'
+span undefined
+overflowing traced({ overflow: made('reject') })
+overflowing traced({ overflow: 'constrain' })
+overflowing traced({ overflow: 'x' })
+overflowing traced({ disambiguation: made('later'), offset: made('prefer'), overflow: made('constrain') })
+overflowing traced({ disambiguation: 'reject', offset: 'use' })
+overflowing undefined
+overflowing 5
+spanning traced({ largestUnit: made('year'), smallestUnit: made('day'), roundingIncrement: made(1), roundingMode: made('halfExpand') })
+spanning traced({ largestUnit: 'month', smallestUnit: 'week' })
+spanning traced({ smallestUnit: 'hour', roundingIncrement: 5 })
+spanning traced({ smallestUnit: 'hours', roundingIncrement: 4, roundingMode: 'ceil' })
+spanning traced({ largestUnit: 'auto', smallestUnit: 'second', roundingIncrement: 30, roundingMode: 'halfEven' })
+spanning traced({ largestUnit: 'day', smallestUnit: 'year' })
+spanning traced({ smallestUnit: 'month', roundingIncrement: 3, roundingMode: 'floor' })
+spanning traced({ roundingIncrement: 1e10 })
+spanning undefined
+rounding traced({ smallestUnit: made('hour'), roundingIncrement: made(2), roundingMode: made('trunc'), largestUnit: made('day'), relativeTo: '2024-02-29' })
+rounding traced({ largestUnit: 'year', smallestUnit: 'month', relativeTo: traced({ year: 2024, month: 1, day: 31, timeZone: 'UTC', offset: undefined, calendar: 'hebrew' }) })
+rounding traced({ largestUnit: 'week', relativeTo: new Temporal.PlainDate(2024, 2, 29) })
+rounding traced({ smallestUnit: 'day', roundingMode: 'expand' })
+rounding traced({ unit: made('days'), relativeTo: made('x') })
+rounding traced({ unit: 'months', relativeTo: '2024-01-31T00:00+01:00[+01:00]' })
+rounding traced({ unit: 'nanosecond' })
+rounding 'minute'
+rounding undefined
+writing traced({ calendarName: made('critical'), fractionalSecondDigits: made('auto'), offset: made('never'), roundingMode: made('ceil'), smallestUnit: made('minute'), timeZoneName: made('critical'), timeZone: 'UTC' })
+writing traced({ fractionalSecondDigits: made(3) })
+writing traced({ fractionalSecondDigits: 2.7, smallestUnit: 'second' })
+writing traced({ smallestUnit: 'day' })
+writing traced({ calendarName: 'always', timeZoneName: 'never' })
+writing undefined
+calendar 'hebrew'
+calendar 'HEBREW'
+calendar undefined
+calendar made('gregory')
+calendar new Temporal.PlainDate(2024, 2, 29, 'roc')
+calendar 'x'
+timezone 'UTC'
+timezone '+05:30'
+timezone 'x'
+timezone '2024-02-29T10:00[UTC]'
+timezone new Temporal.ZonedDateTime(5n, '+01:00')
+timezone traced({ timeZone: made('UTC'), plainTime: '10:00' })
+timezone undefined
+timezone 5
+moment 0n
+moment made(86400000000000n)
+moment 8640000000000000000001n
+moment '5'
+moment 5
+moment undefined
+whole 1
+whole made(2)
+whole 1.5
+whole -1
+whole Infinity
+whole undefined
+
+new Temporal.PlainDate: $whole, $whole, $whole, $calendar
+new Temporal.PlainDate: made(2024), made(2), made(29), $calendar
+new Temporal.PlainDateTime: made(2024), 2, 29, $whole, $whole, $whole, $whole, $whole, $whole, $calendar
+new Temporal.PlainTime: $whole, $whole, $whole, $whole, $whole, $whole
+new Temporal.PlainYearMonth: made(2024), $whole, $calendar, $whole
+new Temporal.PlainMonthDay: $whole, $whole, $calendar, $whole
+new Temporal.ZonedDateTime: $moment, $timezone, $calendar
+new Temporal.Instant: $moment
+new Temporal.Duration: $whole, $whole, $whole, $whole, $whole, $whole, $whole, $whole, $whole, $whole
+on Temporal.PlainDate.from: undefined, $ofdate, $overflowing
+on Temporal.PlainTime.from: undefined, $oftime, $overflowing
+on Temporal.PlainDateTime.from: undefined, $both, $overflowing
+on Temporal.ZonedDateTime.from: undefined, $withzone, $overflowing
+on Temporal.PlainYearMonth.from: undefined, $ofmonth, $overflowing
+on Temporal.PlainMonthDay.from: undefined, $ofday, $overflowing
+on Temporal.Duration.from: undefined, $span
+on Temporal.Instant.from: undefined, $withzone
+on Temporal.Instant.{fromEpochMilliseconds,fromEpochNanoseconds}: undefined, $moment
+on Temporal.PlainDate.compare: undefined, $ofdate, $ofdate
+on Temporal.PlainTime.compare: undefined, $oftime, $oftime
+on Temporal.PlainDateTime.compare: undefined, $both, $both
+on Temporal.ZonedDateTime.compare: undefined, $withzone, $withzone
+on Temporal.PlainYearMonth.compare: undefined, $ofmonth, $ofmonth
+on Temporal.Duration.compare: undefined, $span, $span, $rounding
+on Temporal.Instant.compare: undefined, $withzone, '1970-01-01T00Z'
+on Temporal.PlainDate.prototype.{add,subtract}: new Temporal.PlainDate(2024, 2, 29, 'gregory'), $span, $overflowing
+on Temporal.PlainDate.prototype.{until,since}: new Temporal.PlainDate(2022, 1, 31), $ofdate, $spanning
+on Temporal.PlainDate.prototype.with: new Temporal.PlainDate(2024, 2, 29, 'japanese'), $ofdate, $overflowing
+on Temporal.PlainDate.prototype.{withCalendar,equals}: new Temporal.PlainDate(2024, 2, 29), $calendar
+on Temporal.PlainDate.prototype.equals: new Temporal.PlainDate(2024, 2, 29), $ofdate
+on Temporal.PlainDate.prototype.toPlainDateTime: new Temporal.PlainDate(2024, 2, 29), $oftime
+on Temporal.PlainDate.prototype.toZonedDateTime: new Temporal.PlainDate(2024, 2, 29), $timezone
+on Temporal.PlainDate.prototype.{toPlainYearMonth,toPlainMonthDay,toJSON,valueOf,toLocaleString}: new Temporal.PlainDate(2024, 2, 29, 'hebrew')
+on Temporal.{PlainDate,PlainDateTime,PlainYearMonth,PlainMonthDay,ZonedDateTime,PlainTime,Instant,Duration}.prototype.toString: $thing, $writing
+on Temporal.PlainTime.prototype.{add,subtract}: new Temporal.PlainTime(1, 2, 3), $span
+on Temporal.PlainTime.prototype.{until,since}: new Temporal.PlainTime(1, 2, 3), $oftime, $spanning
+on Temporal.PlainTime.prototype.with: new Temporal.PlainTime(1, 2, 3), $oftime, $overflowing
+on Temporal.PlainTime.prototype.{equals,round}: new Temporal.PlainTime(1, 2, 3), $oftime
+on Temporal.{PlainTime,PlainDateTime,ZonedDateTime,Instant,Duration}.prototype.round: $thing, $rounding
+on Temporal.Duration.prototype.total: $thing, $rounding
+on Temporal.PlainDateTime.prototype.{add,subtract}: new Temporal.PlainDateTime(2024, 2, 29, 23), $span, $overflowing
+on Temporal.PlainDateTime.prototype.{until,since}: new Temporal.PlainDateTime(2022, 1, 31, 23), $both, $spanning
+on Temporal.PlainDateTime.prototype.with: new Temporal.PlainDateTime(2024, 2, 29, 23), $both, $overflowing
+on Temporal.PlainDateTime.prototype.withPlainTime: new Temporal.PlainDateTime(2024, 2, 29, 23), $oftime
+on Temporal.PlainDateTime.prototype.toZonedDateTime: new Temporal.PlainDateTime(2024, 2, 29, 23), $timezone, $overflowing
+on Temporal.PlainDateTime.prototype.{equals,withCalendar}: new Temporal.PlainDateTime(2024, 2, 29, 23), $both
+on Temporal.ZonedDateTime.prototype.{add,subtract}: new Temporal.ZonedDateTime(5n, 'UTC', 'hebrew'), $span, $overflowing
+on Temporal.ZonedDateTime.prototype.{until,since}: new Temporal.ZonedDateTime(5n, 'UTC'), $withzone, $spanning
+on Temporal.ZonedDateTime.prototype.with: new Temporal.ZonedDateTime(5n, '+01:00'), $both, $overflowing
+on Temporal.ZonedDateTime.prototype.withPlainTime: new Temporal.ZonedDateTime(5n, '+01:00'), $oftime
+on Temporal.ZonedDateTime.prototype.withTimeZone: new Temporal.ZonedDateTime(5n, '+01:00'), $timezone
+on Temporal.ZonedDateTime.prototype.withCalendar: new Temporal.ZonedDateTime(5n, '+01:00'), $calendar
+on Temporal.ZonedDateTime.prototype.getTimeZoneTransition: new Temporal.ZonedDateTime(5n, 'UTC'), traced({ direction: made('next') })
+on Temporal.ZonedDateTime.prototype.getTimeZoneTransition: new Temporal.ZonedDateTime(5n, '+01:00'), $value
+on Temporal.ZonedDateTime.prototype.{equals,startOfDay,toInstant,toPlainDate,toPlainTime,toPlainDateTime,toJSON,valueOf}: new Temporal.ZonedDateTime(5n, '+01:00'), $withzone
+on Temporal.PlainYearMonth.prototype.{add,subtract}: new Temporal.PlainYearMonth(2024, 2), $span, $overflowing
+on Temporal.PlainYearMonth.prototype.{until,since}: new Temporal.PlainYearMonth(2022, 1), $ofmonth, $spanning
+on Temporal.PlainYearMonth.prototype.with: new Temporal.PlainYearMonth(2024, 2, 'hebrew'), $ofmonth, $overflowing
+on Temporal.PlainYearMonth.prototype.toPlainDate: new Temporal.PlainYearMonth(2024, 2), $ofdate
+on Temporal.PlainYearMonth.prototype.equals: new Temporal.PlainYearMonth(2024, 2), $ofmonth
+on Temporal.PlainMonthDay.prototype.with: new Temporal.PlainMonthDay(2, 29), $ofday, $overflowing
+on Temporal.PlainMonthDay.prototype.toPlainDate: new Temporal.PlainMonthDay(2, 29), $ofdate
+on Temporal.PlainMonthDay.prototype.equals: new Temporal.PlainMonthDay(2, 29), $ofday
+on Temporal.Instant.prototype.{add,subtract}: new Temporal.Instant(5n), $span
+on Temporal.Instant.prototype.{until,since}: new Temporal.Instant(5n), $withzone, $spanning
+on Temporal.Instant.prototype.{equals,toJSON}: new Temporal.Instant(5n), $withzone
+on Temporal.Instant.prototype.toZonedDateTimeISO: new Temporal.Instant(5n), $timezone
+on Temporal.Duration.prototype.with: new Temporal.Duration(1, 2, 0, 3), $span
+on Temporal.Duration.prototype.{add,subtract}: new Temporal.Duration(0, 0, 0, 3, 5), $span
+on Temporal.Duration.prototype.{negated,abs,toJSON,valueOf}: $thing
+thing new Temporal.Duration(1, 2, 3, 4, 5, 6, 7, 8, 9, 10)
+thing new Temporal.Duration(0, 0, 0, -3, -30)
+thing new Temporal.PlainDate(2024, 2, 29, 'gregory')
+thing new Temporal.PlainTime(23, 59, 59, 999, 999, 999)
+thing new Temporal.PlainDateTime(2024, 2, 29, 23, 59, 59, 999)
+thing new Temporal.PlainYearMonth(2024, 2, 'hebrew')
+thing new Temporal.PlainMonthDay(2, 29, 'hebrew', 1972)
+thing new Temporal.ZonedDateTime(5n, '+01:00', 'gregory')
+thing new Temporal.Instant(-5n)
+thing {}
+
+# Every operator with every pair of values.
+against [undefined, null, true, false, 0, -0, 1, -1, 2, 2.5, -7, 31, 32, 4294967295, 2147483648, 1e21, 1e-7, 9007199254740993, Infinity, -Infinity, NaN]
+against ['', ' ', '0', '-0', '1', '1n', 'a', 'B', '0x10', 'Infinity', 'NaN', '-', '\uD800', '\uE000', 1, 10, 97, null, undefined, 0n, 1n, 16n]
+against [0n, 1n, -1n, 2n, -7n, 31n, 64n, 65n, 2n ** 64n, -(2n ** 63n), 2n ** 100n + 1n, 1, 2.5, -1, NaN, Infinity, 2 ** 64, '2', '18446744073709551616', 'x', true, null]
+against [Symbol.iterator, Object(1n), Object('a'), Object(Symbol.iterator), new Date(5), [], [1], [[2]], {}, () => 1, /a/, 1n, 1, 'a', '', null, undefined, 5, '5']
+line ((all) => all.map((a) => all.map((b) => { try { return a {+,-,*,/,%} b; } catch (error) { return error.name; } })).join('|'))($against)
+line ((all) => all.map((a) => all.map((b) => { try { return a {&,^,<<,>>,>>>} b; } catch (error) { return error.name; } })).join('|'))($against)
+line ((all) => all.map((a) => all.map((b) => { try { return a | b; } catch (error) { return error.name; } })).join())($against)
+line ((all) => all.map((a) => all.map((b) => { try { return a {<,>,<=,>=,==,!=,===,!==} b; } catch (error) { return error.name; } })).join('|'))($against)
+line ((all) => all.map((a) => all.map((b) => { try { return a ** (typeof b === 'bigint' && b > 65n ? 3n : b); } catch (error) { return error.name; } })).join('|'))($against)
+line ((all) => all.map((a) => all.map((b) => { try { return a in Object(b); } catch (error) { return error.name; } })).join('|'))($against)
+line ((all) => all.map((a) => ['-', '+', '~', '!', 'typeof ', 'void '].map((own) => { try { return String(new Function('a', `return ${own}a`)(a)); } catch (error) { return error.name; } })).join('|'))($against)
+line [0, -0, 1, -1.5, Infinity, -Infinity, NaN, 1e-320].map((y, _, all) => all.map((x) => show(Math.{atan2,hypot,max,min,pow}(y, x)))).join('|')
+line [0, -0, 1, -1.5, 0.5, -0.5, 2.5, 4503599627370497.5, Infinity, -Infinity, NaN, 5e-324].map((x) => show(Math.{abs,ceil,floor,round,sign,sqrt,trunc,fround,f16round,clz32}(x))).join()
+
+# Classes without the flags `u` and `v`, and which classes can be negated.
+loose [a-c]
+loose [^a-c]
+loose [\w-b]
+loose [\d-\w]
+loose [\c0]
+loose [\c]
+loose [\b\cA\08]
+loose []
+loose [^]
+loose \c
+loose \8
+loose \08
+loose (?:a{,1})
+loose ]
+loose (?:(?=a)*)
+loose \k<a>
+loose (?<a>b)\k<a>
+line $subject.match(/$loose$many/gi)
+line /(.)$loose|(b)/s.exec($subject)
+line ['ab', '\\q{ab}', '\\q{a|b}', '\\q{}', '[\\q{ab}]', '\\p{RGI_Emoji}', '\\P{L}', '\\q{ab|c}&&\\q{ab}', '\\q{ab}&&a', 'a&&\\q{ab}', '\\q{ab}--\\q{ab}', 'a--\\q{ab}', 'a\\q{b}', 'a\\q{bc}', '^a', 'a&&&b', 'a--b--\\q{cd}', '[a&&\\q{b}]c'].map((text) => ['', '^'].map((not) => { try { return [...'aAb'].filter((c) => RegExp(`[${not}${text}]`, 'v{,i}').test(c)).join(''); } catch (error) { return error.name; } })).join()
+line ['(?<a>.)\\k<a>', '(?<a>.)|(?<a>b)', '(?<a>.)(?<a>b)', '\\k<a>', '(?<𝒜>.)', '(?<a', '\\u{110000}', '\\u{1F600}', '[b-a]', '[\\d-a]', '(?<=a)*', '(?i-i:a)', '(?ii:a)', '(?-:a)', '(?m-s:^.)', '\\-', '[\\-]', 'a{2,1}', '{1}', '\\1(a)', '\\2(a)', '(?:', ')', '\\p{X}', '\\p{sc=Greek}', '\\p{Script_Extensions=Grek}', '\\p{ASCII}'].map((text) => ['', 'u', 'v'].map((flags) => { try { return RegExp(text, flags).source.length; } catch (error) { return 0; } }).join('')).join()
+
+# Scripts, one after the other, in a realm of their own.
+script var a = 1;
+script let a = 2;
+script const b = 1; let c = b;
+script function a() { return 5; }
+script function undefined() {}
+script var undefined = 7;
+script class a {}
+script { function d() {} } typeof d
+script if (true) function e() {} typeof e
+script a = 5; delete globalThis.a
+script (0, eval)('var globalThis = 5; function parseFloat() {}'); [typeof globalThis, typeof parseFloat(1), delete this.globalThis].join()
+script void Object.preventExtensions(globalThis);
+script void Object.defineProperty(globalThis, 'a', { value: 1, configurable: true });
+script void Object.defineProperty(globalThis, 'a', { value: 1, writable: true, enumerable: true });
+script void Object.defineProperty(globalThis, 'a', { get() { return 'got'; }, configurable: true });
+script eval('var a = 1; function f() {} let g = 1; typeof g')
+script (0, eval)('"use strict"; var h = 1; function i() {}'); typeof h + typeof i
+script 1; if (false) 2; do { 3; break; } while (false)
+script 'use strict'; undefined_ = 1;
+script typeof b + typeof c; c = 1; b = 2;
+script throw 5
+script let x = (() => { throw 6; })();
+script x
+script var { a, ...rest } = { a: 1, z: 2 }; rest.z
+script for (var k in { q: 1 }) ; k
+script switch (1) { case 1: let m = 1; function n() {} default: m } typeof n
+line ((realm) => [`$script`, `$script`, `$script`, 'a', 'Object.getOwnPropertyDescriptor(globalThis, "a")?.configurable'].map((text) => { try { return show(realm.evalScript(text)); } catch (error) { return error?.name ?? error; } }))($262.createRealm())
+line ((realm) => [`$script`, `$script`, 'typeof a', 'a = 6; a', 'delete globalThis.a'].map((text) => { try { return show(realm.evalScript(text)); } catch (error) { return error?.name ?? error; } }))($262.createRealm())
+
+# The other methods and the getters of Temporal, each on an object of every kind: one of their own, and others.
+on Temporal.{PlainDateTime,PlainMonthDay,PlainTime,PlainYearMonth}.prototype.{toJSON,valueOf}: $thing
+on Temporal.Instant.prototype.valueOf: $thing
+on Temporal.PlainDateTime.prototype.{toPlainDate,toPlainTime}: $thing
+on get Temporal.Duration.prototype.{years,months,weeks,days,hours,minutes,seconds,milliseconds,microseconds,nanoseconds,sign,blank}: $thing
+on get Temporal.Instant.prototype.{epochMilliseconds,epochNanoseconds}: $thing
+on get Temporal.PlainTime.prototype.{hour,minute,second,millisecond,microsecond,nanosecond}: $thing
+on get Temporal.PlainMonthDay.prototype.{calendarId,monthCode,day}: $thing
+on get Temporal.PlainYearMonth.prototype.{calendarId,era,eraYear,year,month,monthCode,daysInYear,daysInMonth,monthsInYear,inLeapYear}: $thing
+on get Temporal.PlainDate.prototype.{calendarId,era,eraYear,year,month,monthCode,day,dayOfWeek,dayOfYear,weekOfYear,yearOfWeek,daysInWeek,daysInMonth,daysInYear,monthsInYear,inLeapYear}: $thing
+on get Temporal.PlainDateTime.prototype.{calendarId,era,eraYear,year,month,monthCode,day,hour,minute,second,millisecond,microsecond,nanosecond,dayOfWeek,dayOfYear,weekOfYear,yearOfWeek,daysInWeek,daysInMonth,daysInYear,monthsInYear,inLeapYear}: $thing
+on get Temporal.ZonedDateTime.prototype.{calendarId,timeZoneId,era,eraYear,year,month,monthCode,day,hour,minute,second,millisecond,microsecond,nanosecond,epochMilliseconds,epochNanoseconds}: $thing
+on get Temporal.ZonedDateTime.prototype.{dayOfWeek,dayOfYear,weekOfYear,yearOfWeek,hoursInDay,daysInWeek,daysInMonth,daysInYear,monthsInYear,inLeapYear,offsetNanoseconds,offset}: $thing

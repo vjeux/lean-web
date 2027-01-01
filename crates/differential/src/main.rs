@@ -14,6 +14,8 @@
 //! `differential profiles … [--update] --case <file>...` holds programs that somebody wrote to what they say each
 //! profile prints (`profiles.rs`).
 
+mod builtin_rows;
+mod builtins;
 mod compare;
 mod garbage;
 mod grammar;

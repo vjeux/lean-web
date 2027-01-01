@@ -52,6 +52,11 @@ paths = [
 ]
 checks = ["rust"]
 
+# The built-in functions, for each of which the table of `differential builtins` has to have a row.
+[[rule]]
+paths = ["lean/Ecma/Gen/Es2026/**.lean"]
+checks = ["rust"]
+
 # The names of the primitives, which the reader of the texts holds every step against.
 [[rule]]
 paths = ["lean/Ecma/Notation/Prim.lean"]

@@ -15,7 +15,7 @@ const plain = (global) => {
 };
 
 // What each of them has for it: a realm in which `print` is the given function, whether a text is a script, running
-// one, running the promise jobs, reading a file, collecting garbage, calling something after the callbacks of finalization
+// one, which gives its value, running the promise jobs, reading a file, collecting garbage, calling something after the callbacks of finalization
 // registries, and answering every line of the input.
 const node = () => {
   const [fs, readline, v8, vm] = ['fs', 'readline', 'v8', 'vm'].map((name) => require(`node:${name}`));
@@ -41,8 +41,7 @@ const node = () => {
     check: (source) => void new vm.Script(source),
     checkModule: (source) => void new vm.SourceTextModule(source),
     // Without `displayErrors: false` it reads `stack` of what is thrown, which a program can see.
-    run: (realm, source) =>
-      void new vm.Script(source).runInContext(realm, { displayErrors: false }),
+    run: (realm, source) => new vm.Script(source).runInContext(realm, { displayErrors: false }),
     // Those of a script that throws are left, and run at the end of the next one.
     finish: (realm) => void new vm.Script('').runInContext(realm),
     read: (file) => fs.readFileSync(file, 'utf8'),
@@ -107,7 +106,7 @@ const spidermonkey = ({ compileToStencil, drainJobQueue, gc, newGlobal, os } = g
     realm: () => plain(newGlobal()),
     check: (source) => void compileToStencil(source),
     checkModule: (source) => void compileToStencil(source, { module: true }),
-    run: (realm, source) => void realm.evaluate(source),
+    run: (realm, source) => realm.evaluate(source),
     finish: () => drainJobQueue(),
     read: (file) => os.file.readFile(file),
   });
@@ -143,7 +142,7 @@ const javascriptcore = (
     },
     check: (source) => syntax(checkScriptSyntax, source),
     checkModule: (source) => syntax(checkModuleSyntax, source),
-    run: (realm, source) => void realms.get(realm).evalScript(source),
+    run: (realm, source) => realms.get(realm).evalScript(source),
     finish: () => {
       drainMicrotasks();
       if (isAsked) collect();
@@ -200,7 +199,7 @@ const answering = function* ({ test, mode, preludes, steps, parse }) {
   const print = (text) => {
     if (!isQuiet) printed.push(text);
   };
-  const host = { print, collect: engine.collect, make: engine.realm };
+  const host = { print, collect: engine.collect, make: engine.realm, run: engine.run };
   Object.defineProperty(realm, 'host', { value: host, configurable: true });
   engine.run(realm, HOST);
   for (const file of [...preludes, test]) {
@@ -234,10 +233,13 @@ const answering = function* ({ test, mode, preludes, steps, parse }) {
 
 // What the test host has too. These are functions of the realm that uses them, for that is where a promise job runs them.
 const HOST = `{
-  const { print: write, collect, make } = host;
+  const { print: write, collect, make, run } = host;
   delete globalThis.host;
   const { print, gc } = { print(value) { write(\`\${value}\`); }, gc() { collect(); } };
-  const createRealm = () => ({ global: make() });
+  const createRealm = () => {
+    const global = make();
+    return { global, evalScript: (source) => run(global, source) };
+  };
   for (const [name, value] of [['print', print], ['$262', { gc, createRealm }]]) {
     Object.defineProperty(globalThis, name, { value, writable: true, enumerable: false, configurable: true });
   }

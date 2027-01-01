@@ -1,7 +1,7 @@
 //! Cases that are a line each (spec 004 FR6, spec 006 FR16): calls of Temporal, which `temporal.txt` writes, the years of its calendars,
 //! what it knows of time zones, with calls around the changes of their clocks, which `zones.txt` writes, and texts of JSON (`json.rs`). All engines say what comes of a line,
 //! and so does the semantics, with the profile of each of them in turn: no profile has a Temporal of its own. But each has time zones of its
-//! own, those of its engine's version of the database, and choices about the texts of a locale (`locales.rs`), so for these every engine is held against its own profile.
+//! own, those of its engine's version of the database, and choices about the texts of a locale (`locales.rs`), and some functions that the others have not (`builtins.rs`), so for these every engine is held against its own profile.
 //! Where an engine does something else, a row of `docs/disagreements.md` may say so: which lines that is about is in `rows.rs`.
 
 use std::collections::BTreeMap;
@@ -19,7 +19,7 @@ use numbers::Random;
 use crate::compare::{Engine, Ours};
 use crate::grammar::{Grammar, Writer};
 use crate::locales::Locales;
-use crate::{json, locale_rows, rows};
+use crate::{builtin_rows, builtins, json, locale_rows, rows};
 
 const GRAMMAR: &str = include_str!("temporal.txt");
 const ZONES: &str = include_str!("zones.txt");
@@ -28,6 +28,7 @@ const PRELUDE: &str = include_str!("temporal.js");
 const ZONES_PRELUDE: &str = include_str!("zones.js");
 const JSON_PRELUDE: &str = include_str!("json.js");
 const LOCALES_PRELUDE: &str = include_str!("locales.js");
+const BUILTINS_PRELUDE: &str = include_str!("builtins.js");
 
 /// What the lines are about.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -42,19 +43,24 @@ pub enum About {
     Json,
     /// What is written in every locale: each name of its data once, and then others.
     Locales,
+    /// Calls of every built-in function, with every operand that it can have, and then others.
+    BuiltIns,
 }
 
 /// Their names, as the command line has them.
-pub const ABOUT: [(&str, About); 5] = [
+pub const ABOUT: [(&str, About); 6] = [
     ("temporal", About::Calls),
     ("calendars", About::Years),
     ("zones", About::Zones),
     ("json", About::Json),
     ("locales", About::Locales),
+    ("builtins", About::BuiltIns),
 ];
 
 /// How many lines come from one seed. An engine is asked for all of them at once.
 const LINES: usize = 40;
+/// The same for lines about built-in functions, of which one can take as long as a thousand others.
+const LINES_OF_BUILTINS: usize = 10;
 /// The same of lines about locales, for each of which the semantics is asked with the profile of each engine, and takes seconds. A new runner takes half a second.
 const LINES_OF_LOCALES: usize = 8;
 
@@ -65,6 +71,8 @@ const LIMITS: Limits = Limits { steps: 4_000_000, time: Duration::from_secs(120)
 const JSON_LIMITS: Limits = Limits { steps: 100_000_000, ..LIMITS };
 /// The same for a line about a locale, which writes a hundred texts and more. What is read of the locale data stays with the runner.
 const LOCALES_LIMITS: Limits = Limits { steps: 40_000_000, ..LIMITS };
+/// The same for a line about a built-in function, which makes its call a hundred times and more.
+const BUILTINS_LIMITS: Limits = Limits { steps: 60_000_000, ..LIMITS };
 
 /// The calendars but for that of ISO 8601.
 pub const CALENDARS: [&str; 15] = [
@@ -114,6 +122,7 @@ struct Lines {
     zones: Vec<String>,
     texts: Option<json::Texts>,
     locales: Option<Locales>,
+    table: Option<builtins::Table>,
 }
 
 /// What the lines are made from that is not here: the names of the time zones, the texts of JSON, and the locale data.
@@ -134,6 +143,11 @@ impl Lines {
             let (mut random, before) = (Random(seed), self.before(seed) / LINES * LINES_OF_LOCALES);
             let line = |at: usize| locales.line(before.saturating_add(at), &mut random);
             return Ok((0..LINES_OF_LOCALES).map(line).collect());
+        }
+        if let Some(table) = &self.table {
+            let (mut random, before) = (Random(seed), self.before(seed) / LINES * LINES_OF_BUILTINS);
+            let line = |at: usize| table.line(before.saturating_add(at), &mut random);
+            return Ok((0..LINES_OF_BUILTINS).map(line).collect());
         }
         Ok(self.of_calls(seed))
     }
@@ -423,14 +437,14 @@ impl Case {
 }
 
 impl Case {
-    /// The rows that say why engines do something else with it, one for each of them; nothing when none says so of one. At least one engine
+    /// The rows that say why engines do something else with it, at least one for each of them; nothing when none says so of one. At least one engine
     /// has to do as the semantics does: where none does, the mistake may be ours. A row about locales says what an engine makes of what the semantics says, so there every engine can have one.
     fn rows(&self, about: About) -> Option<Vec<&'static str>> {
         let differs = self.differ();
-        if differs.len() == self.theirs.len() && about != About::Locales {
+        if differs.len() == self.theirs.len() && !matches!(about, About::Locales | About::BuiltIns) {
             return None;
         }
-        let row = |(ours, (engine, theirs)): &(&Said, &(Engine, Said))| match (ours, theirs) {
+        let of = |(ours, (engine, theirs)): &(&Said, &(Engine, Said))| match (ours, theirs) {
             (Said::Line(ours), Said::Line(theirs)) => match &self.label {
                 Some(label) => {
                     let line = &self.line;
@@ -441,12 +455,16 @@ impl Case {
                         ours,
                         theirs,
                     })
+                    .map(|row| vec![row])
                 }
-                None => rows::known(about, engine.profile, &self.line, ours, theirs),
+                None if about == About::BuiltIns => {
+                    builtin_rows::known(engine.profile, &self.line, ours, theirs)
+                }
+                None => rows::known(about, engine.profile, &self.line, ours, theirs).map(|row| vec![row]),
             },
             _ => None,
         };
-        differs.iter().map(row).collect()
+        Some(differs.iter().map(of).collect::<Option<Vec<_>>>()?.concat())
     }
 }
 
@@ -533,7 +551,27 @@ impl Tally {
         Ok(())
     }
 
-    fn add(&mut self, about: About, case: Case) -> Result<()> {
+    /// Leave out the engines with whose profile the semantics has not yet what the line asks for, such as the last digits of `Math.sin`. The others are compared.
+    fn leave_out(&mut self, case: &mut Case) {
+        let is_there = |said: &Said| !matches!(said, Said::Unsupported(_));
+        let kept: Vec<bool> = case.ours.iter().map(is_there).collect();
+        for (ours, (engine, _)) in case.ours.iter().zip(&case.theirs) {
+            if let Said::Unsupported(what) = ours {
+                *self.unsupported.entry(format!("{what} ({})", engine.profile)).or_default() += 1;
+            }
+        }
+        let (mut ours, mut theirs) = (kept.iter(), kept.iter());
+        case.ours.retain(|_| ours.next().copied().unwrap_or(true));
+        case.theirs.retain(|_| theirs.next().copied().unwrap_or(true));
+    }
+
+    fn add(&mut self, about: About, mut case: Case) -> Result<()> {
+        if about == About::BuiltIns {
+            self.leave_out(&mut case);
+            if case.theirs.is_empty() {
+                return Ok(());
+            }
+        }
         for ours in &case.ours {
             match ours {
                 Said::Unsupported(what) => {
@@ -590,14 +628,16 @@ pub fn search(
     std::fs::write(&prelude, &text).with_context(|| format!("writing {}", prelude.display()))?;
     let prelude = prelude.to_str().context("a path is not UTF-8")?;
     let grammar = Grammar::read(if about == About::Zones { ZONES } else { GRAMMAR })?;
-    let lines = Lines { about, grammar, first, zones, texts, locales };
+    let table = if about == About::BuiltIns { Some(builtins::Table::load()?) } else { None };
+    let lines = Lines { about, grammar, first, zones, texts, locales, table };
     let limits = match about {
         About::Json => JSON_LIMITS,
         About::Locales => LOCALES_LIMITS,
+        About::BuiltIns => BUILTINS_LIMITS,
         _ => LIMITS,
     };
-    // Each engine brings its own time zones, and what it chooses for a locale.
-    let has_own = matches!(about, About::Zones | About::Locales);
+    // Each engine brings its own time zones, what it chooses for a locale, and the functions that it has.
+    let has_own = matches!(about, About::Zones | About::Locales | About::BuiltIns);
     // A runner keeps every locale that it has read, so its memory grows as long as it runs. A thread has one at a time for these lines: it asks it for some of them with one profile, ends it, and does so with the next profile.
     let is_one_at_a_time = about == About::Locales;
     let found = if is_one_at_a_time { Some(Found::new(directory)?) } else { None };
@@ -654,6 +694,15 @@ pub fn search(
     })?;
     let last = next.load(Ordering::Relaxed).saturating_sub(1);
     println!("seeds {first} to {last}, in {} s", started.elapsed().as_secs());
+    if let Some(table) = &lines.table {
+        let asked = usize::try_from(last + 1 - first).unwrap_or(usize::MAX).saturating_mul(LINES_OF_BUILTINS);
+        println!(
+            "{} of the {} lines that go through every way of each operand were asked, and {} more",
+            asked.min(table.kept()),
+            table.kept(),
+            asked.saturating_sub(table.kept())
+        );
+    }
     if let Some(locales) = &lines.locales {
         let asked = usize::try_from(last + 1 - first).unwrap_or(usize::MAX).saturating_mul(LINES_OF_LOCALES);
         let kept = locales.kept();
@@ -672,6 +721,7 @@ fn prelude_of(about: About, zones: &[String]) -> String {
         About::Calls | About::Years => return PRELUDE.to_string(),
         About::Json => return format!("{PRELUDE}{JSON_PRELUDE}"),
         About::Locales => return format!("{PRELUDE}{LOCALES_PRELUDE}"),
+        About::BuiltIns => return BUILTINS_PRELUDE.to_string(),
         About::Zones => {}
     }
     let names: Vec<String> = zones.iter().map(|zone| format!("'{zone}'")).collect();
@@ -768,7 +818,7 @@ mod tests {
     fn lines(about: About) -> Lines {
         let grammar = Grammar::read(if about == About::Zones { ZONES } else { GRAMMAR }).unwrap();
         let zones = ["Asia/Gaza", "Europe/Paris", "UTC"].map(str::to_string).to_vec();
-        Lines { about, grammar, first: 5, zones, texts: None, locales: None }
+        Lines { about, grammar, first: 5, zones, texts: None, locales: None, table: None }
     }
 
     /// spec 004 FR6: the same seed writes the same calls, another seed others, and every kind of call comes up.
