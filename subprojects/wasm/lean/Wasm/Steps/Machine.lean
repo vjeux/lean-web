@@ -30,8 +30,12 @@ def Struct.spec (s : Struct) : StructInst := ⟨s.type, s.fields.toList⟩
 def Arr.spec (a : Arr) : ArrayInst := ⟨a.type, a.fields.toList⟩
 def Exn.spec (e : Exn) : ExnInst := ⟨e.tag, e.fields⟩
 
-/-- A function, with its module's instance. -/
-def Function.spec (instances : Array Instance) (f : Function) : FuncInst := ⟨f.type, (instances[f.home]?.getD {}).spec, f.code⟩
+/-- The instance of a function's module. A function of the host has none, and gets an empty one (`func_alloc` in `appendix/embedding.rst`). -/
+def Function.module (instances : Array Instance) (f : Function) : Instance := match f.code with
+  | .FUNC .. => instances[f.home]?.getD {}
+  | .HOSTFUNC _ => {}
+
+def Function.spec (instances : Array Instance) (f : Function) : FuncInst := ⟨f.type, (f.module instances).spec, f.code⟩
 
 def Store.spec (s : Store) : Wasm.Store where
   TAGS := s.tags.toList.map fun d => ⟨d.toTypeUse⟩

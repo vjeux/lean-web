@@ -123,11 +123,8 @@ Wasm.Spec.Arrayinst_ok: a theorem: spec 016 FR16
 Wasm.Spec.Config_ok: a theorem: spec 016 FR16
 Wasm.Spec.Datainst_ok: a theorem: spec 016 FR16
 Wasm.Spec.Eleminst_ok: a theorem: spec 016 FR16
-Wasm.Spec.Eval_expr: a theorem: spec 016 FR16
 Wasm.Spec.Exninst_ok: a theorem: spec 016 FR16
 Wasm.Spec.Exportinst_ok: a theorem: spec 016 FR16
-Wasm.Spec.Externaddr_ok: a theorem: spec 016 FR16
-Wasm.Spec.Externaddr_ok.*: a theorem: spec 016 FR16
 Wasm.Spec.Fieldval_ok: a theorem: spec 016 FR16
 Wasm.Spec.Frame_ok: a theorem: spec 016 FR16
 Wasm.Spec.Funcinst_ok: a theorem: spec 016 FR16
@@ -147,32 +144,6 @@ Wasm.Spec.Store_ok: a theorem: spec 016 FR16
 Wasm.Spec.Structinst_ok: a theorem: spec 016 FR16
 Wasm.Spec.Tableinst_ok: a theorem: spec 016 FR16
 Wasm.Spec.Taginst_ok: a theorem: spec 016 FR16
-Wasm.Spec.allocdata: a theorem: spec 016 FR16
-Wasm.Spec.allocdatas: a theorem: spec 016 FR16
-Wasm.Spec.allocelem: a theorem: spec 016 FR16
-Wasm.Spec.allocelems: a theorem: spec 016 FR16
-Wasm.Spec.allocexport: a theorem: spec 016 FR16
-Wasm.Spec.allocexports: a theorem: spec 016 FR16
-Wasm.Spec.allocfunc: a theorem: spec 016 FR16
-Wasm.Spec.allocfuncs: a theorem: spec 016 FR16
-Wasm.Spec.allocglobal: a theorem: spec 016 FR16
-Wasm.Spec.allocglobals: a theorem: spec 016 FR16
-Wasm.Spec.allocmem: a theorem: spec 016 FR16
-Wasm.Spec.allocmems: a theorem: spec 016 FR16
-Wasm.Spec.allocmodule: a theorem: spec 016 FR16
-Wasm.Spec.alloctable: a theorem: spec 016 FR16
-Wasm.Spec.alloctables: a theorem: spec 016 FR16
-Wasm.Spec.alloctag: a theorem: spec 016 FR16
-Wasm.Spec.alloctags: a theorem: spec 016 FR16
-Wasm.Spec.alloctypes: a theorem: spec 016 FR16
-Wasm.Spec.evalexprs: a theorem: spec 016 FR16
-Wasm.Spec.evalglobals: a theorem: spec 016 FR16
-Wasm.Spec.funcsxa: a theorem: spec 016 FR16
-Wasm.Spec.globalsxa: a theorem: spec 016 FR16
-Wasm.Spec.instantiate: a theorem: spec 016 FR16
-Wasm.Spec.memsxa: a theorem: spec 016 FR16
-Wasm.Spec.tablesxa: a theorem: spec 016 FR16
-Wasm.Spec.tagsxa: a theorem: spec 016 FR16
 # The examples that the document explains its rules with.
 Wasm.Test.Notes.*: a theorem: spec 016 FR16
 # The document's own functions on numbers: theorems say that they are the source's, and only the steps ask for these.
@@ -186,11 +157,7 @@ Wasm.Spec.document_vextternop__: a theorem: spec 016 FR16
 # Threads: what the machine and its host do with a shared memory is a run of the relations (`Wasm.Threads.runs_spec`).
 Wasm.Act.*: a theorem: spec 016 FR7
 Wasm.Threads.*: a theorem: spec 016 FR7
-Wasm.Spec.Externaddr_act: a theorem: spec 016 FR7
-Wasm.Spec.Externaddr_act.*: a theorem: spec 016 FR7
 Wasm.Spec.Step_shared.*: a theorem: spec 016 FR7
-Wasm.Spec.memacts: a theorem: spec 016 FR7
-Wasm.Spec.perform: a theorem: spec 016 FR7
 Wasm.Spec.tearing: a theorem: spec 016 FR7
 
 # Limits: a run ends early only where one of the appendix's dimensions is exceeded (`Wasm.Limit.runs_end_at_a_limit`).

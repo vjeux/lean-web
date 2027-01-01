@@ -54,6 +54,8 @@ theorem runs_value (v : Val) : Runs v.toInstr := ⟨.value v, by cases v <;> tri
 
 theorem runs_written {i : Instr} (w : Written i) (n : NoFence i) : Runs i := ⟨.written w, n⟩
 
+theorem runs_invoked (dt : DefType) : Runs (.CALL_REF dt.toTypeUse) := ⟨.invoked dt, trivial⟩
+
 theorem code_nil : Code [] := fun _ m => by cases m
 theorem code_append {is js : List Instr} (h : Code is) (h' : Code js) : Code (is ++ js) := fun i m => (List.mem_append.mp m).elim (h i) (h' i)
 theorem code_cons {i : Instr} {is : List Instr} (h : Runs i) (h' : Code is) : Code (i :: is) := fun j m => (List.mem_cons.mp m).elim (fun e => e ▸ h) (h' j)
@@ -72,10 +74,20 @@ structure FrameKept (f : Frame) : Prop where
   blocks : ∀ b ∈ f.blocks, BlockKept b
   code : Code f.code
 
+/-- A heap type in the type of a global: a closed one. While a module is instantiated, its own globals are in the store with their types as they are written, where an index can stand, until the instance gets others with closed types. -/
+def Named (a : HeapType) : Prop := ClosedHeap a ∨ ∃ x, a = .IDX x
+
+/-- What an import is compared with has closed types. -/
+structure ExternsIn (s : Store) : Prop where
+  tags : ∀ (a : Nat) (d : DefType), s.tags[a]? = some d → ClosedHeap d.toHeapType
+  globals : ∀ (a : Nat) (g : GlobalInst), s.globals[a]? = some g → g.TYPE.valtype.Every Named
+  tables : ∀ (a : Nat) (t : Table), s.tables[a]? = some t → ClosedHeap t.type.reftype.heaptype
+
 structure StoreKept (s : Store) : Prop where
   functions : FunctionsIn s
   types : TypesIn s
   alone : Alone s
+  externs : ExternsIn s
   instances : ∀ (a : Nat) (i : Instance), s.instances[a]? = some i → TypesOf i
   /-- The types of a function's parameters are closed, as its own is: arguments from outside are compared with them. -/
   params : ∀ (a : Nat) (f : Function) (as bs : List ValType), s.funcs[a]? = some f → expand f.type = some (.FUNC as bs) → ∀ t ∈ as, t.Every ClosedHeap
@@ -137,8 +149,8 @@ theorem keeps_compute (k : Kept c) (i : Instr) : Keeps P (compute P i c) := by
 theorem StoreKept.change {s s' : Store} (k : StoreKept s) (funcs : s'.funcs = s.funcs) (instances : s'.instances = s.instances)
     (structs : ∀ (a : Nat) (i : Struct), s'.structs[a]? = some i → ClosedHeap i.type.toHeapType ∧ ∃ fts, expand i.type = some (.STRUCT fts))
     (arrays : ∀ (a : Nat) (i : Arr), s'.arrays[a]? = some i → ClosedHeap i.type.toHeapType ∧ ∃ ft, expand i.type = some (.ARRAY ft))
-    (mems : ∀ (a : Nat) (m : Memory), s'.mems[a]? = some m → m.type.share? = none) : StoreKept s' := by
-  refine ⟨⟨?_, ?_⟩, ⟨?_, structs, arrays⟩, mems, ?_, ?_, ?_⟩
+    (mems : ∀ (a : Nat) (m : Memory), s'.mems[a]? = some m → m.type.share? = none) (externs : ExternsIn s') : StoreKept s' := by
+  refine ⟨⟨?_, ?_⟩, ⟨?_, structs, arrays⟩, mems, externs, ?_, ?_, ?_⟩
   · rw [funcs]; exact k.functions.shape
   · rw [funcs, instances]; exact k.functions.home
   · rw [funcs]; exact k.types.funcs
@@ -146,9 +158,9 @@ theorem StoreKept.change {s s' : Store} (k : StoreKept s) (funcs : s'.funcs = s.
   · rw [funcs]; exact k.params
   · rw [funcs]; exact k.bodies
 
-/-- Nothing of it is looked at in globals, tables, segments, tags and exceptions. -/
-theorem StoreKept.rest {s : Store} (k : StoreKept s) (tags : Array DefType) (globals : Array GlobalInst) (tables : Array Table) (datas : Array ByteArray) (elems : Array Elem) (exns : Array Exn) :
-    StoreKept { s with tags := tags, globals := globals, tables := tables, datas := datas, elems := elems, exns := exns } := k.change rfl rfl k.types.structs k.types.arrays k.alone
+/-- Nothing of it is looked at in segments and exceptions. -/
+theorem StoreKept.rest {s : Store} (k : StoreKept s) (datas : Array ByteArray) (elems : Array Elem) (exns : Array Exn) :
+    StoreKept { s with datas := datas, elems := elems, exns := exns } := k.change rfl rfl k.types.structs k.types.arrays k.alone ⟨k.externs.tags, k.externs.globals, k.externs.tables⟩
 
 theorem get_modify {α : Type} {xs : Array α} {a b : Nat} {f : α → α} {y : α} (h : (xs.modify a f)[b]? = some y) : ∃ x, xs[b]? = some x ∧ (y = x ∨ y = f x) := by
   rw [Array.getElem?_modify] at h
@@ -158,22 +170,33 @@ theorem get_modify {α : Type} {xs : Array α} {a b : Nat} {f : α → α} {y : 
 
 theorem Kept.withMem (k : Kept c) (a : Nat) (f : ByteArray → ByteArray) : Kept (c.withMem a f) := by
   obtain ⟨⟨tags, globals, mems, tables, funcs, datas, elems, structs, arrays, exns, instances⟩, frame, callers, depth⟩ := c
-  refine ⟨k.store.change rfl rfl k.store.types.structs k.store.types.arrays fun b m h => ?_, k.frame, k.callers, k.deep⟩
+  refine ⟨k.store.change rfl rfl k.store.types.structs k.store.types.arrays (fun b m h => ?_) ⟨k.store.externs.tags, k.store.externs.globals, k.store.externs.tables⟩, k.frame, k.callers, k.deep⟩
   obtain ⟨m', e, same⟩ := get_modify (xs := mems) h
   have := k.store.alone b m' e
   rcases same with rfl | rfl <;> exact this
 
-theorem Kept.withTable (k : Kept c) (a : Nat) (f : Array Ref → Array Ref) : Kept (c.withTable a f) := by
+/-- Of the table `a`, only what it has is another, or its limits. -/
+theorem Kept.changeTable (k : Kept c) (a : Nat) (f : Table → Table) (h : ∀ t, c.store.tables[a]? = some t → (f t).type.reftype = t.type.reftype) : Kept (c.mapTables (·.modify a f)) := by
   obtain ⟨⟨tags, globals, mems, tables, funcs, datas, elems, structs, arrays, exns, instances⟩, frame, callers, depth⟩ := c
-  exact ⟨k.store.change rfl rfl k.store.types.structs k.store.types.arrays k.store.alone, k.frame, k.callers, k.deep⟩
+  refine ⟨k.store.change rfl rfl k.store.types.structs k.store.types.arrays k.store.alone ⟨k.store.externs.tags, k.store.externs.globals, fun b t h' => ?_⟩, k.frame, k.callers, k.deep⟩
+  have h' : (tables.modify a f)[b]? = some t := h'
+  rw [Array.getElem?_modify] at h'
+  split at h'
+  · next same =>
+    subst same
+    obtain ⟨t', e, rfl⟩ := Option.map_eq_some_iff.mp h'
+    rw [h t' e]; exact k.store.externs.tables _ t' e
+  · exact k.store.externs.tables b t h'
 
-theorem Kept.mapTables (k : Kept c) (f : Array Table → Array Table) : Kept (c.mapTables f) := by
-  obtain ⟨⟨tags, globals, mems, tables, funcs, datas, elems, structs, arrays, exns, instances⟩, frame, callers, depth⟩ := c
-  exact ⟨k.store.change rfl rfl k.store.types.structs k.store.types.arrays k.store.alone, k.frame, k.callers, k.deep⟩
+theorem Kept.withTable (k : Kept c) (a : Nat) (f : Array Ref → Array Ref) : Kept (c.withTable a f) := k.changeTable a _ fun _ _ => rfl
 
-theorem Kept.mapGlobals (k : Kept c) (f : Array GlobalInst → Array GlobalInst) : Kept (c.mapGlobals f) := by
+/-- The value of a global is another. -/
+theorem Kept.withGlobal (k : Kept c) (a : Nat) (v : Val) : Kept (c.mapGlobals (·.modify a fun ⟨type, _⟩ => ⟨type, v⟩)) := by
   obtain ⟨⟨tags, globals, mems, tables, funcs, datas, elems, structs, arrays, exns, instances⟩, frame, callers, depth⟩ := c
-  exact ⟨k.store.change rfl rfl k.store.types.structs k.store.types.arrays k.store.alone, k.frame, k.callers, k.deep⟩
+  refine ⟨k.store.change rfl rfl k.store.types.structs k.store.types.arrays k.store.alone ⟨k.store.externs.tags, fun b g h => ?_, k.store.externs.tables⟩, k.frame, k.callers, k.deep⟩
+  obtain ⟨g', e, same⟩ := get_modify (xs := globals) h
+  have := k.store.externs.globals b g' e
+  rcases same with rfl | rfl <;> exact this
 
 /-! ## Memories and tables -/
 
@@ -220,14 +243,14 @@ theorem keeps_initTableOne (k : Kept c) (x y : Idx) (vals : List Val) : Keeps P 
 /-- Of the memory `a`, only what it is shared as is looked at. -/
 theorem Kept.grownMem (k : Kept c) (a : Nat) (m : Memory) (e : c.store.mems[a]? = some m) (f : Memory → Memory) (h : ∀ m', (f m').type.share? = m.type.share?) : Kept (c.mapMems (·.modify a f)) := by
   obtain ⟨⟨tags, globals, mems, tables, funcs, datas, elems, structs, arrays, exns, instances⟩, frame, callers, depth⟩ := c
-  refine ⟨k.store.change rfl rfl k.store.types.structs k.store.types.arrays fun b m' h' => ?_, k.frame, k.callers, k.deep⟩
+  refine ⟨k.store.change rfl rfl k.store.types.structs k.store.types.arrays (fun b m' h' => ?_) ⟨k.store.externs.tags, k.store.externs.globals, k.store.externs.tables⟩, k.frame, k.callers, k.deep⟩
   obtain ⟨m'', e', same⟩ := get_modify (xs := mems) h'
   rcases same with rfl | rfl
   · exact k.store.alone b _ e'
   · rw [h]; exact k.store.alone a m e
 
-theorem Kept.mapStore (k : Kept c) (tables : Array Table) (datas : Array ByteArray) (elems : Array Elem) : Kept { c with store := { c.store with tables := tables, datas := datas, elems := elems } } :=
-  k.withStore (k.store.rest _ _ _ _ _ _)
+theorem Kept.mapStore (k : Kept c) (datas : Array ByteArray) (elems : Array Elem) : Kept { c with store := { c.store with datas := datas, elems := elems } } :=
+  k.withStore (k.store.rest _ _ _)
 
 theorem keeps_memory (k : Kept c) (i : Instr) : Keeps P (memory P i c) := by
   cases i with
@@ -273,7 +296,7 @@ theorem keeps_memory (k : Kept c) (i : Instr) : Keeps P (memory P i c) := by
     rw [this]
     refine keeps_bind fun a _ => ?_
     split
-    · exact k.mapStore _ _ _
+    · exact k.mapStore _ _
     · trivial
   | _ => unfold memory; split <;> first | trivial | (repeat into)
 
@@ -290,7 +313,7 @@ theorem keeps_tables (k : Kept c) (i : Instr) : Keeps P (tables P i c) := by
     · exact k.put _
     · refine keeps_bind fun m e => ?_
       obtain ⟨⟨at_, lim, rt⟩, refs⟩ := m
-      exact keeps_growth k (k.mapTables _)
+      exact keeps_growth k (k.changeTable _ _ fun t' e' => by cases e.symm.trans e'; rfl)
   | TABLE_FILL x =>
     have : tables P (.TABLE_FILL x) c = match fillTable c x c.frame.vals with
       | some (a, i, r, n, vs) => some (.step ((c.put vs).withTable a fun refs => n.fold (init := refs) fun k _ refs => refs.set! (i + k) r))
@@ -319,7 +342,7 @@ theorem keeps_tables (k : Kept c) (i : Instr) : Keeps P (tables P i c) := by
     have : tables P (.ELEM_DROP y) c = (c.frame.home.elems[y.toNat]?).bind fun a => (c.store.elems[a]?).bind fun e => some (.step { c with store := { c.store with elems := c.store.elems.set! a ⟨e.type, #[]⟩ } }) := by
       unfold tables; cases c.frame.vals <;> rfl
     rw [this]
-    exact keeps_bind fun a _ => keeps_bind fun e _ => k.mapStore _ _ _
+    exact keeps_bind fun a _ => keeps_bind fun e _ => k.mapStore _ _
   | _ => unfold tables; split <;> first | trivial | (repeat into)
 
 theorem keeps_atomics (k : Kept c) (i : Instr) : Keeps P (atomics i c) := by
@@ -358,7 +381,7 @@ theorem Kept.newStruct (k : Kept c) {x : Idx} (fields : Array FieldVal) (vs : Li
   unfold Config.newStruct
   refine keeps_bind fun dt e => ?_
   obtain ⟨⟨tags, globals, mems, tables, funcs, datas, elems, structs, arrays, exns, instances⟩, frame, callers, depth⟩ := c
-  refine Kept.put (c := Config.mapStructs ⟨⟨tags, globals, mems, tables, funcs, datas, elems, structs, arrays, exns, instances⟩, frame, callers, depth⟩ (·.push ⟨dt, fields⟩)) ⟨k.store.change rfl rfl (fun a i h => ?_) k.store.types.arrays k.store.alone, k.frame, k.callers, k.deep⟩ _
+  refine Kept.put (c := Config.mapStructs ⟨⟨tags, globals, mems, tables, funcs, datas, elems, structs, arrays, exns, instances⟩, frame, callers, depth⟩ (·.push ⟨dt, fields⟩)) ⟨k.store.change rfl rfl (fun a i h => ?_) k.store.types.arrays k.store.alone ⟨k.store.externs.tags, k.store.externs.globals, k.store.externs.tables⟩, k.frame, k.callers, k.deep⟩ _
   have h : (structs.push ⟨dt, fields⟩)[a]? = some i := h
   rw [Array.getElem?_push] at h
   split at h
@@ -377,7 +400,7 @@ theorem Kept.newArray (k : Kept c) {x : Idx} (fields : Array FieldVal) (vs : Lis
   unfold Config.newArray
   refine keeps_bind fun dt e => ?_
   obtain ⟨⟨tags, globals, mems, tables, funcs, datas, elems, structs, arrays, exns, instances⟩, frame, callers, depth⟩ := c
-  refine Kept.put (c := Config.mapArrays ⟨⟨tags, globals, mems, tables, funcs, datas, elems, structs, arrays, exns, instances⟩, frame, callers, depth⟩ (·.push ⟨dt, fields⟩)) ⟨k.store.change rfl rfl k.store.types.structs (fun a i h => ?_) k.store.alone, k.frame, k.callers, k.deep⟩ _
+  refine Kept.put (c := Config.mapArrays ⟨⟨tags, globals, mems, tables, funcs, datas, elems, structs, arrays, exns, instances⟩, frame, callers, depth⟩ (·.push ⟨dt, fields⟩)) ⟨k.store.change rfl rfl k.store.types.structs (fun a i h => ?_) k.store.alone ⟨k.store.externs.tags, k.store.externs.globals, k.store.externs.tables⟩, k.frame, k.callers, k.deep⟩ _
   have h : (arrays.push ⟨dt, fields⟩)[a]? = some i := h
   rw [Array.getElem?_push] at h
   split at h
@@ -394,7 +417,7 @@ theorem Kept.newArray (k : Kept c) {x : Idx} (fields : Array FieldVal) (vs : Lis
 
 theorem Kept.changeStruct (k : Kept c) (a : Nat) (f : Struct → Struct) (h : ∀ s, (f s).type = s.type) : Kept (c.mapStructs (·.modify a f)) := by
   obtain ⟨⟨tags, globals, mems, tables, funcs, datas, elems, structs, arrays, exns, instances⟩, frame, callers, depth⟩ := c
-  refine ⟨k.store.change rfl rfl (fun b i h' => ?_) k.store.types.arrays k.store.alone, k.frame, k.callers, k.deep⟩
+  refine ⟨k.store.change rfl rfl (fun b i h' => ?_) k.store.types.arrays k.store.alone ⟨k.store.externs.tags, k.store.externs.globals, k.store.externs.tables⟩, k.frame, k.callers, k.deep⟩
   obtain ⟨s, e, same⟩ := get_modify (xs := structs) h'
   have := k.store.types.structs b s e
   rcases same with rfl | rfl
@@ -403,7 +426,7 @@ theorem Kept.changeStruct (k : Kept c) (a : Nat) (f : Struct → Struct) (h : �
 
 theorem Kept.changeArray (k : Kept c) (a : Nat) (f : Arr → Arr) (h : ∀ s, (f s).type = s.type) : Kept (c.mapArrays (·.modify a f)) := by
   obtain ⟨⟨tags, globals, mems, tables, funcs, datas, elems, structs, arrays, exns, instances⟩, frame, callers, depth⟩ := c
-  refine ⟨k.store.change rfl rfl k.store.types.structs (fun b i h' => ?_) k.store.alone, k.frame, k.callers, k.deep⟩
+  refine ⟨k.store.change rfl rfl k.store.types.structs (fun b i h' => ?_) k.store.alone ⟨k.store.externs.tags, k.store.externs.globals, k.store.externs.tables⟩, k.frame, k.callers, k.deep⟩
   obtain ⟨s, e, same⟩ := get_modify (xs := arrays) h'
   have := k.store.types.arrays b s e
   rcases same with rfl | rfl
@@ -680,10 +703,18 @@ theorem keeps_family (k : Kept c) (i : Instr) (h : exec P i c = match family i w
   · exact keeps_atomics k i
   · exact keeps_compute k i
 
+theorem keeps_call_ref (k : Kept c) (tu : TypeUse) : Keeps P (exec P (.CALL_REF tu) c) := by
+  unfold exec
+  dsimp only
+  split <;> first | contradiction | trivial | skip
+  · exact k.trap _
+  · exact keeps_call k _ _ _
+
 theorem keeps_exec (k : Kept c) {i : Instr} (r : Runs i) : Keeps P (exec P i c) := by
   obtain ⟨inside, no⟩ := r
   cases inside with
   | value v => cases v <;> exact k.put _
+  | invoked dt => exact keeps_call_ref k _
   | written w =>
     cases i with
     | NOP => exact k
@@ -750,11 +781,7 @@ theorem keeps_exec (k : Kept c) {i : Instr} (r : Runs i) : Keeps P (exec P i c) 
     | CALL x => exact keeps_bind fun a _ => keeps_call k _ _ _
     | RETURN_CALL x => exact keeps_bind fun a _ => keeps_call k _ _ _
     | CALL_REF tu =>
-      unfold exec
-      dsimp only
-      split <;> first | contradiction | trivial | skip
-      · exact k.trap _
-      · exact keeps_call k _ _ _
+      exact keeps_call_ref k tu
     | RETURN_CALL_REF tu =>
       have empty : Kept { c with frame := { c.frame with blocks := [] } } := ⟨k.store, ⟨k.frame.home, fun _ m => (by cases m), k.frame.code⟩, k.callers, k.deep⟩
       unfold exec
@@ -783,7 +810,7 @@ theorem keeps_exec (k : Kept c) {i : Instr} (r : Runs i) : Keeps P (exec P i c) 
       · exact k.trap _
     | THROW x =>
       refine keeps_bind fun q _ => keeps_bind fun r _ => keeps_throwing ?_ _
-      exact k.withStore (k.store.rest _ _ _ _ _ _)
+      exact k.withStore (k.store.rest _ _ _)
     | THROW_REF =>
       unfold exec
       dsimp only
@@ -817,7 +844,7 @@ theorem keeps_exec (k : Kept c) {i : Instr} (r : Runs i) : Keeps P (exec P i c) 
       split <;> first | contradiction | trivial | skip
       refine keeps_bind fun a _ => ?_
       split
-      · exact (k.put _).mapGlobals _
+      · exact (k.put _).withGlobal _ _
       · trivial
     | ATOMIC_FENCE => exact no.elim
     | DROP | SELECT =>

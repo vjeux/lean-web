@@ -90,64 +90,94 @@ def exportOf (home : Instance) (e : Export) : Option ExportInst := (match e.exte
   | .TABLE x => home.tables[x.toNat]?.map ExternAddr.TABLE
   | .FUNC x => home.funcs[x.toNat]?.map ExternAddr.FUNC).map fun a => ⟨e.name, a⟩
 
+/-- So many addresses, from this one on. -/
+def from_ (first count : Nat) : Array Nat := (List.range' first count).toArray
+
+/-- What constant expressions see of an instance that isn't there yet: its types, the globals that it imports, and its functions, whose addresses are known before any of them is there. -/
+def early (s : Store) (m : Module) (types : Array DefType) (shapes : Array CompType) (imports : List ExternAddr) : Instance :=
+  let given := importing {} imports
+  { types := types, shapes := shapes, globals := given.globals, funcs := given.funcs ++ from_ s.funcs.size m.funcs.length }
+
+/-- The value of one global. The global is in the store then, with its type as it is written, until the instance gets its own. -/
+def globalValue (P : Profile) : Store × Instance × Array Val → Global → Except LinkError (Store × Instance × Array Val)
+  | (s, home, vs), g => do
+    let (s, v) ← constant P s home g.expr
+    pure ({ s with globals := s.globals.push ⟨g.globaltype, v⟩ }, { home with globals := home.globals.push s.globals.size }, vs.push v)
+
+/-- `$evalglobals`: the values of a module's globals. Each can use those before it. -/
+def globalValues (P : Profile) (s : Store) (home : Instance) (gs : List Global) : Except LinkError (Store × Instance × Array Val) := gs.foldlM (globalValue P) (s, home, #[])
+
+/-- The reference that a constant expression gives. -/
+def refValue (P : Profile) (home : Instance) : Store × Array Ref → Expr → Except LinkError (Store × Array Ref)
+  | (s, rs), e => do
+    let (s, v) ← constant P s home e
+    pure (s, rs.push (← given "a constant expression that is no reference" (ref? v)))
+
+/-- `$evalexprs`: those of a list of them. -/
+def refValues (P : Profile) (s : Store) (home : Instance) (es : List Expr) : Except LinkError (Store × Array Ref) := es.foldlM (refValue P home) (s, Array.emptyWithCapacity es.length)
+
+def segmentValue (P : Profile) (home : Instance) : Store × Array (Array Ref) → List Expr → Except LinkError (Store × Array (Array Ref))
+  | (s, rss), es => do
+    let (s, rs) ← refValues P s home es
+    pure (s, rss.push rs)
+
+/-- `$evalexprss`: those of element segments. -/
+def segmentValues (P : Profile) (s : Store) (home : Instance) (ess : List (List Expr)) : Except LinkError (Store × Array (Array Ref)) := ess.foldlM (segmentValue P home) (s, Array.emptyWithCapacity ess.length)
+
+/-- A function of the module whose instance is at `self`. -/
+def functionOf (types : Array DefType) (shapes : Array CompType) (self : Nat) (f : Func) : Option Function := do
+  let dt ← types[f.typeidx.toNat]?
+  let .FUNC t_1s t_2s ← shapes[f.typeidx.toNat]? | none
+  some ⟨dt, t_1s.length, t_2s.length, self, f.toFuncCode⟩
+
+/-- `$allocmodule`: everything that a module defines, with the values that were found for it, and its instance. -/
+def allocate (s : Store) (m : Module) (types : Array DefType) (shapes : Array CompType) (imports : List ExternAddr) (vals : Array Val) (refs : Array Ref) (segments : Array (Array Ref)) : Option (Store × Instance) := do
+  let tags ← m.tags.mapM fun t => Types.closeUse types t.tagtype
+  let globals ← (m.globals.zip vals.toList).mapM fun (g, v) => (Types.closeGlobal types g.globaltype).map fun gt => (⟨gt, v⟩ : GlobalInst)
+  let tables ← (m.tables.zip refs.toList).mapM fun (t, r) => (Types.closeTable types t.tabletype).map fun tt => (⟨tt, Array.replicate tt.limits.u64.toNat r⟩ : Table)
+  let elems ← (m.elems.zip segments.toList).mapM fun (e, rs) => (Types.closeRef types e.reftype).map fun rt => (⟨rt, rs⟩ : Elem)
+  let self := s.instances.size
+  let funcs ← m.funcs.mapM (functionOf types shapes self)
+  let given := importing {} imports
+  let home : Instance := {
+    types := types
+    shapes := shapes
+    tags := given.tags ++ from_ s.tags.size tags.length
+    globals := given.globals ++ from_ s.globals.size globals.length
+    mems := given.mems ++ from_ s.mems.size m.mems.length
+    tables := given.tables ++ from_ s.tables.size tables.length
+    funcs := given.funcs ++ from_ s.funcs.size funcs.length
+    datas := from_ s.datas.size m.datas.length
+    elems := from_ s.elems.size elems.length }
+  let home := { home with exports := ← m.exports.mapM (exportOf home) }
+  some ({ s with
+    tags := s.tags ++ tags.toArray
+    globals := s.globals ++ globals.toArray
+    mems := s.mems ++ (m.mems.map fun mem => (⟨mem.memtype, zeros (mem.memtype.limits.u64.toNat * 65536)⟩ : Memory)).toArray
+    tables := s.tables ++ tables.toArray
+    funcs := s.funcs ++ funcs.toArray
+    datas := s.datas ++ (m.datas.map fun d => (⟨d.bytes.toArray⟩ : ByteArray)).toArray
+    elems := s.elems ++ elems.toArray
+    instances := s.instances.push home }, home)
+
+/-- The instructions of active segments, and the call of the start function. -/
+def startCode (m : Module) : Option (List Instr) := do
+  let elems ← m.elems.zipIdx.mapM fun (e, i) => do Spec.runelem_ (← uN.mk? 32 i) e
+  let datas ← m.datas.zipIdx.mapM fun (d, i) => do Spec.rundata_ (← uN.mk? 32 i) d
+  some (elems.flatten ++ datas.flatten ++ match m.start? with
+    | some st => [.CALL st.funcidx]
+    | none => [])
+
 /-- `$instantiate`: the place of the instance, and the configuration that goes on with its segments and its start function. -/
 def instantiate (P : Profile) (s : Store) (m : Module) (imports : List ExternAddr) : Except LinkError (Nat × Config) := do
-  let (types, shapes) : Array DefType × Array CompType ← given "types" (typesOf m)
+  let (types, shapes) ← given "types" (typesOf m)
   linked s types m imports
   roomFor P m
-  let self := s.instances.size
-  let home := importing { types := types, shapes := shapes } imports
-  -- Functions, whose addresses constant expressions can name.
-  let firstFunc := s.funcs.size
-  let funcs ← m.funcs.mapM fun f => do
-    let dt ← given "a function's type" types[f.typeidx.toNat]?
-    match shapes[f.typeidx.toNat]? with
-    | some (CompType.FUNC t_1s t_2s) => pure (⟨dt, t_1s.length, t_2s.length, self, f.toFuncCode⟩ : Function)
-    | _ => throw (.stuck "a function's type")
-  let s := { s with funcs := s.funcs ++ funcs.toArray, instances := s.instances.push {} }
-  let home := { home with funcs := home.funcs ++ (List.range funcs.length).toArray.map (firstFunc + ·) }
-  -- Each global can use those before it.
-  let (s, early, globals) ← m.globals.foldlM (init := (s, home, (#[] : Array GlobalInst))) fun (s, home, gs) g => do
-    let gt ← given "a global's type" (Types.closeGlobal types g.globaltype)
-    let (s, v) ← constant P s home g.expr
-    let a := s.globals.size
-    pure ({ s with globals := s.globals.push ⟨gt, v⟩ }, { home with globals := home.globals.push a }, gs.push ⟨gt, v⟩)
-  let value (s : Store) (e : Expr) : Except LinkError (Store × Ref) := do
-    let (s, v) ← constant P s early e
-    pure (s, ← given "a reference" (ref? v))
-  let (s, tables) ← m.tables.foldlM (init := (s, (#[] : Array Table))) fun (s, ts) t => do
-    let tt ← given "a table's type" (Types.closeTable types t.tabletype)
-    let (s, r) ← value s t.expr
-    pure (s, ts.push ⟨tt, Array.replicate tt.limits.u64.toNat r⟩)
-  let (s, elems) ← m.elems.foldlM (init := (s, (#[] : Array Elem))) fun (s, es) e => do
-    let (s, rs) ← e.exprs.foldlM (init := (s, Array.emptyWithCapacity e.exprs.length)) fun (s, rs) e => do let (s, r) ← value s e; pure (s, rs.push r)
-    let et ← given "a segment's type" (Types.closeRef types e.reftype)
-    pure (s, es.push ⟨et, rs⟩)
-  let tags ← m.tags.mapM fun t => given "a tag's type" (Types.closeUse types t.tagtype)
-  let from_ (first count : Nat) : Array Nat := (List.range count).toArray.map (first + ·)
-  let home := { home with
-    tags := home.tags ++ from_ s.tags.size tags.length
-    globals := home.globals ++ from_ s.globals.size globals.size
-    mems := home.mems ++ from_ s.mems.size m.mems.length
-    tables := home.tables ++ from_ s.tables.size tables.size
-    datas := from_ s.datas.size m.datas.length
-    elems := from_ s.elems.size elems.size }
-  let exports ← given "an export" (m.exports.mapM (exportOf home))
-  let home := { home with exports := exports }
-  let s := { s with
-    tags := s.tags ++ tags.toArray
-    globals := s.globals ++ globals
-    mems := s.mems ++ m.mems.toArray.map fun mem => ⟨mem.memtype, zeros (mem.memtype.limits.u64.toNat * 65536)⟩
-    tables := s.tables ++ tables
-    datas := s.datas ++ m.datas.toArray.map fun d => ⟨d.bytes.toArray⟩
-    elems := s.elems ++ elems
-    instances := s.instances.set! self home }
-  let elemCode ← given "a segment" ((m.elems.zipIdx).mapM fun (e, i) => Spec.runelem_ (BitVec.ofNat 32 i) e)
-  let dataCode ← given "a segment" ((m.datas.zipIdx).mapM fun (d, i) => Spec.rundata_ (BitVec.ofNat 32 i) d)
-  let start : List Instr := match m.start? with
-    | some st => [.CALL st.funcidx]
-    | none => []
-  pure (self, { store := s, frame := { arity := 0, home := home, code := elemCode.flatten ++ dataCode.flatten ++ start } })
+  let (s, home, vals) ← globalValues P s (early s m types shapes imports) m.globals
+  let (s, refs) ← refValues P s home (m.tables.map (·.expr))
+  let (s, segments) ← segmentValues P s home (m.elems.map (·.exprs))
+  let (s', home) ← given "a part of the module" (allocate s m types shapes imports vals refs segments)
+  pure (s.instances.size, { store := s', frame := { arity := 0, home := home, code := ← given "a segment" (startCode m) } })
 
 /-- `$invoke`: a call of a function with arguments of its types. -/
 def invoke (s : Store) (a : FuncAddr) (arguments : List Val) : Option Config := do

@@ -87,7 +87,7 @@ theorem call_iff (fs : FunctionsIn c.store) {P : Choices} {vs : List Val} {yy : 
       obtain ⟨i, home⟩ := fs.home _ f _ _ _ there code
       subst frame
       rw [← l₂, q]
-      have same : (f.spec c.store.instances).MODULE = i.spec := by show ((c.store.instances[f.home]?).getD {}).spec = _; rw [home]; rfl
+      have same : (f.spec c.store.instances).MODULE = i.spec := by show (f.module c.store.instances).spec = _; rw [Function.module, show f.code = _ from code]; simp only [home, Option.getD_some]
       rw [same]
       exact .func there (l.trans (l₁.symm.trans p)) code home (by rw [locals_eq, locals_list]; exact more)
     | call_ref_hostfunc_res l g l₁ l₂ exp code run =>
@@ -102,7 +102,7 @@ theorem call_iff (fs : FunctionsIn c.store) {P : Choices} {vs : List Val} {yy : 
     cases r with
     | @func f home x ls body more g l code there start =>
       obtain ⟨ts, us, e, p, q⟩ := fs.shape a f g
-      have same : (f.spec c.store.instances).MODULE = home.spec := by show ((c.store.instances[f.home]?).getD {}).spec = _; rw [there]; rfl
+      have same : (f.spec c.store.instances).MODULE = home.spec := by show (f.module c.store.instances).spec = _; rw [Function.module, code]; simp only [there, Option.getD_some]
       rw [← same, ← q]
       refine .call_ref_func (fi := f.spec c.store.instances) (ts := ls.map Local.valtype) (x := x) (n := vs.length) rfl (by rw [funcs_eq, g]; rfl) (p.trans l.symm) rfl (expand_iff.mpr e) ?_ (by rw [← locals_eq]; exact start) rfl
       rw [← locals_all]; exact code

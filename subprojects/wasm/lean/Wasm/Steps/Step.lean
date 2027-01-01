@@ -21,6 +21,8 @@ variable {H : Host} {P : Profile} {c : Config}
 inductive InCode : Instr → Prop where
   | value (v : Val) : InCode v.toInstr
   | written {i : Instr} : Validation.Written i → InCode i
+  /-- The call that `$invoke` begins with names the function's closed type. -/
+  | invoked (dt : DefType) : InCode (.CALL_REF dt.toTypeUse)
 
 /-- What the theorem about a step asks of a configuration. A valid module brings all of it about, and every step keeps it. -/
 structure Sound (c : Config) : Prop where
@@ -39,6 +41,7 @@ theorem exec_goes (s : Sound c) (room : P.pages = none ∧ P.entries = none) {i 
   obtain ⟨functions, types, alone, home, blocks, deep⟩ := s
   cases w with
   | value v => rw [value?_toInstr] at none_; cases none_
+  | invoked dt => exact does_call_ref functions
   | written w =>
     cases i with
     | NOP => by_rules right_nop
