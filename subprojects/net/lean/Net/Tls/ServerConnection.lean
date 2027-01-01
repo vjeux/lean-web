@@ -74,15 +74,22 @@ def coalescedOfServer : List Output.OfServer → List Output.OfServer
       if level == other then .send level (message ++ next) :: rest else output :: .send other next :: rest
     | _, rest => output :: rest
 
+/-- The pieces of a message that go out in a record each. What goes out before there are keys, the ServerHello above all, has none that is longer than a
+`max_fragment_length` of the client that the server follows, though its answer comes behind that, in the EncryptedExtensions: "the client and server MUST
+immediately begin fragmenting messages (including handshake messages)" (RFC 6066, 4), and a client that has asked for it may have no room for more. Under
+keys `Channel.write` cuts a message, and there `record_size_limit` counts too, for "[u]nprotected messages are not subject to this limit" (RFC 8449, 4). -/
+def ServerConnection.piecesOf (own : ServerConnection) (message : Bytes) : List Bytes :=
+  if own.writes.isSome then [message] else fragments (own.server.greeting.fragmentLength.getD largestContent) message
+
 /-- What the handshake asks for, one after the other. -/
 def ServerConnection.perform (own : ServerConnection) (outputs : List Output.OfServer) : Outcome.OfServer :=
   (if own.choices.coalesces then coalescedOfServer outputs else outputs).foldl (fun now output => andThen now fun own =>
     match output with
     | .send _ message =>
       let written := do
-        let (channel, first) ← own.withRoomFor message.size
-        let (channel, bytes) ← channel.write .handshake message
-        return (channel, first ++ bytes)
+        (own.piecesOf message).foldlM (fun (channel, out) piece => do
+          let (channel, bytes) ← channel.write .handshake piece
+          return (channel, out ++ bytes)) (← own.withRoomFor message.size)
       match written with
       | some (channel, bytes) => ({ own with toChannel := channel }, bytes, [])
       | none => own.fail .internal_error

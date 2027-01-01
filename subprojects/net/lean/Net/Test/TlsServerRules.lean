@@ -118,6 +118,24 @@ def extensions_of_a_client : Bool :=
 
 #guard extensions_of_a_client
 
+/-- spec 069 FR10: a server of TLS 1.3 cuts its ServerHello too where the client has asked for shorter records with `max_fragment_length` (RFC 6066, 4), which it can't say there yet; and
+`record_size_limit` says nothing of messages without protection (RFC 8449, 4). -/
+def server_hello_in_pieces : Bool :=
+  let sizes (type : Tls.ExtensionType) (value : Bytes) (group : Tls.NamedGroup := .X25519MLKEM768) : List Nat := (do
+    let own ← meet { groups := [group], shares := [group], others := [{ extension_type := type, extension_data := value }] } { groups := [group] } {} [] none 0
+    let (_, bytes, _) := (own.server.received own.toServer).1.answer TlsServer.stock chance 0
+    return records bytes.size bytes).getD []
+  sizes .max_fragment_length (hex "01") == [512, 512, 186] && sizes .record_size_limit (hex "0200") == [1210] && sizes .max_fragment_length (hex "01") .x25519 == [122]
+where
+  /-- How long the records are that go out without protection. -/
+  records : Nat → Bytes → List Nat
+    | 0, _ => []
+    | fuel + 1, bytes => if bytes[0]? != some 22 then [] else
+      let size := (bytes[3]?.getD 0).toNat * 256 + (bytes[4]?.getD 0).toNat
+      size :: records fuel (bytes.extract (5 + size) bytes.size)
+
+#guard server_hello_in_pieces
+
 /-- spec 069 FR10: the shares of a client (4.3.8, 4.3.8.1, 7.4.2): of a group that stands there twice (4.3.7), or that is not in the list, one
 that is none, one that gives a secret of zeros, and none at all; certificates that do not go with what it takes (4.3.3, 4.5.1.2); and
 messages in another order (4, 4.2.2). -/

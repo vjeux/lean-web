@@ -98,11 +98,12 @@ def Connection.limits (own : Connection) : Nat × Nat :=
   let most := (own.client.resumed.bind (·.fragment)).getD largestContent
   (min own.nextLimits.1 most, min own.nextLimits.2 most)
 
-/-- What the handshake asks for, one after the other. -/
+/-- What the handshake asks for, one after the other. A length of fragments counts at once (`Channel.atOnce`), in what the client sends and in the messages
+behind the ServerHello. -/
 def Connection.perform (own : Connection) (outputs : List Output) : Outcome :=
   (if own.records.coalesces then coalesced outputs else outputs).foldl (fun now output => andThen now fun own =>
     match output with
-    | .send message => match own.write .handshake message with
+    | .send message => match own.writeMessage message with
       | some (channel, bytes) => ({ own with toChannel := channel }, bytes, [])
       | none => own.fail .internal_error
     | .writeWith suite keys => match own.writeWith suite keys own.limits.1 with
@@ -112,7 +113,7 @@ def Connection.perform (own : Connection) (outputs : List Output) : Outcome :=
       | some channel => ({ own with toChannel := channel }, .empty, [])
       | none => own.fail .internal_error
     | .accepted protocol extensions => match recordLimits own.client.offer.others extensions with
-      | .ok nextLimits => ({ own with nextLimits }, .empty, [.handshake (.accepted protocol extensions)])
+      | .ok nextLimits => ({ own with toChannel := { own.atOnce own.client.fragment with nextLimits } }, .empty, [.handshake (.accepted protocol extensions)])
       | .error why => own.fail why
     | .falseStart => ({ own with isEarly := true }, .empty, [.handshake .falseStart])
     | .complete =>
@@ -232,7 +233,7 @@ def Connection.takeContent (own : Connection) (type : Tls.ContentType) (content 
 
 /-- One record (`Channel.unprotect`). -/
 def Connection.takeRecord (own : Connection) (record : RawRecord) : Outcome :=
-  match own.unprotect record with
+  if own.isTooLong record then own.fail .record_overflow else match own.unprotect record with
   | .error why => own.fail why
   | .ok (channel, content) => { own with toChannel := channel }.takeContent record.type content
 

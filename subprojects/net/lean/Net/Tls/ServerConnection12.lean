@@ -72,22 +72,26 @@ def coalescedOfServer : List Output.OfServer → List Output.OfServer
     | .send message, .send next :: rest => .send (message ++ next) :: rest
     | _, rest => output :: rest
 
-/-- How many bytes of content a record has at most behind this handshake, for what we send and for what we get: by `record_size_limit`, or by
-`max_fragment_length`, also that of the session that goes on (RFC 8449, 4; RFC 6066, 4). -/
-def Server.limits (own : Server) : Nat × Nat :=
-  let length := match own.resumed with
-    | some session => session.fragment
-    | none => own.greeting.fragmentLength
-  match own.greeting.recordLimit, length with
-  | some theirs, _ => (min theirs largestContent, min (own.service.recordLimit.getD largestContent) largestContent)
-  | none, some length => (min length largestContent, min length largestContent)
-  | none, none => (largestContent, largestContent)
+/-- The length of fragments that this handshake has agreed on, or that of the session that goes on: "The negotiated length applies for the duration of the
+session including session resumptions" (RFC 6066, 4). -/
+def Server.fragment? (own : Server) : Option Nat :=
+  match own.resumed with
+  | some session => session.fragment
+  | none => own.greeting.fragmentLength
 
-/-- What the handshake asks for, one after the other. Each ChangeCipherSpec brings the limits of this handshake with it (`Channel.writeWith`). -/
+/-- How many bytes of content a record has at most behind this handshake, for what we send and for what we get: by `record_size_limit`, by
+`max_fragment_length`, or by both, where a session with such a length goes on in a connection with the other limit (RFC 8449, 4; RFC 6066, 4). -/
+def Server.limits (own : Server) : Nat × Nat :=
+  let most := min (own.fragment?.getD largestContent) largestContent
+  own.greeting.recordLimit.elim (most, most) fun theirs => (min theirs most, min (own.service.recordLimit.getD most) most)
+
+/-- What the handshake asks for, one after the other. Each ChangeCipherSpec brings the limits of this handshake with it (`Channel.writeWith`), and a length of
+fragments counts from the ServerHello on, that one too (`Channel.atOnce`): a client that has asked for it may have no room for more. In another handshake of
+the connection the client's data can be on their way that it has sent before it knows of that, so what comes is held to it behind the client's ChangeCipherSpec. -/
 def ServerConnection.perform (own : ServerConnection) (outputs : List Output.OfServer) : Outcome.OfServer :=
   (if own.records.coalesces then coalescedOfServer outputs else outputs).foldl (fun now output => andThen now fun own =>
     match output with
-    | .send message => match own.write .handshake message with
+    | .send message => match own.writeMessage message with
       | some (channel, bytes) => ({ own with toChannel := channel }, bytes, [])
       | none => own.fail .internal_error
     | .writeWith suite keys => match own.writeWith suite keys own.server.limits.1 with
@@ -97,7 +101,8 @@ def ServerConnection.perform (own : ServerConnection) (outputs : List Output.OfS
       | some channel => ({ own with toChannel := channel }, .empty, [])
       | none => own.fail .internal_error
     | .accepted isResumed protocol extensions =>
-      ({ own with session := if isResumed && !own.server.id.isEmpty then some own.server.id else own.session }, .empty,
+      let channel := own.atOnce own.server.fragment?
+      ({ own with toChannel := { channel with ourLimit := if own.reads.isSome then own.ourLimit else channel.ourLimit }, session := if isResumed && !own.server.id.isEmpty then some own.server.id else own.session }, .empty,
         [.handshake (.accepted isResumed protocol extensions)])
     | .session session => ({ own with session := some session.id }, .empty, [.handshake (.session session)])
     | .complete => ({ own with binding := some own.server.binding, isAsked := false }, .empty, [.handshake .complete])
@@ -179,7 +184,7 @@ def ServerConnection.takeContent (own : ServerConnection) (type : Tls.ContentTyp
 
 /-- One record (`Channel.unprotect`). -/
 def ServerConnection.takeRecord (own : ServerConnection) (record : RawRecord) : Outcome.OfServer :=
-  match own.unprotect record with
+  if own.isTooLong record then own.fail .record_overflow else match own.unprotect record with
   | .error why => own.fail why
   | .ok (channel, content) => { own with toChannel := channel }.takeContent record.type content
 

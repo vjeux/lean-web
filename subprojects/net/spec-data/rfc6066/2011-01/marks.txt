@@ -146,7 +146,7 @@
   The "extension_data" field of this extension SHALL contain a
 4/10 Net.Tls13.fragmentLengthOf, Net.Tls13.Service.greeting
   If a server receives a maximum fragment length negotiation request for a
-4/12 Net.Tls12.Channel.write, Net.Tls12.Channel.writeWith
+4/12 Net.Tls12.Channel.atOnce, Net.Tls12.Channel.writeMessage, Net.Tls13.ServerConnection.piecesOf
   Once a maximum fragment length other than 2^14 has been successfully
 4/13 reader
   Note that TLS already requires clients and servers to support
@@ -232,7 +232,7 @@
   Since it is possible for a client to present a different server_name in
 11.1/4 Net.Tls.ServerNameList.codec
   Implementations MUST ensure that a buffer overflow does not occur,
-11.2/1 Net.Tls12.Channel.writeWith, Net.Tls12.Channel.readWith
+11.2/1 Net.Tls12.Channel.atOnce, Net.Tls12.Channel.writeMessage, Net.Tls13.ServerConnection.piecesOf
   The maximum fragment length takes effect immediately, including for
 11.2/2 reader
   However, that does not introduce any security complications that are not

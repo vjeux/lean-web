@@ -232,6 +232,13 @@ def records_of_an_older_server : Bool :=
   (do let (ours, theirs) ← sessionsOf (meet half)
       -- The session says it, and the ClientHello does not.
       return limits (meet offer service (withCache [← theirs]) {} (some ours) false)) == some (some (512, 512)) &&
+  (do let (ours, theirs) ← sessionsOf (meet half)
+      -- There `record_size_limit` doesn't take its place, and the shorter one counts on both sides.
+      let kept ← theirs
+      let again (size : Bytes) := meet { offer with others := [ext .record_size_limit size] } service (withCache [kept]) {} (some ours) false
+      let ofClient (own : Option Both) : Option (Nat × Nat) := (own.bind (·.older)).map fun (client, _) => (client.theirLimit, client.ourLimit)
+      let all := [hex "4000", hex "0100"].map fun size => (limits (again size), ofClient (again size), agree (again size))
+      return all == [(some (512, 512), some (512, 512), true), (some (256, 512), some (512, 256), true)]) == some true &&
   (do let own ← meet cbc service {} { renegotiates := true }
       let (client, server) ← own.older
       let vectorOf (bytes : Bytes) : Bytes := bytes.extract 5 21
@@ -245,5 +252,58 @@ def records_of_an_older_server : Bool :=
     some (3, (["accepted h2", "certificate 1", "complete", "session"], ["greeted", "accepted h2", "complete", "session"]))
 
 #guard records_of_an_older_server
+
+/-- How many bytes each of these records has behind its header, by its type. -/
+def sizesOf (bytes : Bytes) : List (Nat × Nat) :=
+  go bytes.size 0
+where
+  go : Nat → Nat → List (Nat × Nat)
+    | 0, _ => []
+    | fuel + 1, at_ => match bytes[at_]?, bytes[at_ + 3]?, bytes[at_ + 4]? with
+      | some type, some high, some low => let size := high.toNat * 256 + low.toNat; (type.toNat, size) :: go fuel (at_ + 5 + size)
+      | _, _, _ => []
+
+/-- spec 069 FR10: a length of fragments counts from the ServerHello on, before there are keys: the certificates of both sides go out in pieces of 512 bytes, and the ServerHello too; and a
+longer record is refused, by either side (RFC 6066, 4). Without the extension they are one record. In another handshake it counts at once for what the server sends, and for what comes only
+under the new keys, for the client's data may be on their way. -/
+def fragments_at_once : Bool :=
+  let half : Offer := { offer with others := [ext .max_fragment_length (hex "01")] }
+  let long : Candidate := { onPoint with first := { onPoint.first with entry := { onPoint.first.entry with variant := .X509 (body 1300) } } }
+  let ways : Ways := { stock := fun _ => { stock with certificates := [long], wish := some wish }, own := some { long with first := { long.first with entry := { long.first.entry with variant := .X509 (body 1100) } } } }
+  -- What each has sent in the first round, before the other one has read it.
+  let begun (offer : Offer) : Option (Both × List (Nat × Nat)) := do
+    let own ← meet offer service ways {} none true false 0
+    let (bytes, old) := (own.toServer, own.theirs.length)
+    let own := ({ own with toServer := .empty }.withServer (own.server.received bytes)).serve ways 20 old
+    return (own, sizesOf own.toClient)
+  let second (offer : Offer) : Option (Both × List (Nat × Nat)) := do
+    let (own, _) ← begun offer
+    let (bytes, old) := (own.toClient, own.ours.length)
+    let own := ({ own with toClient := .empty }.withClient (own.client.received bytes)).ask ways 20 old
+    return (own, sizesOf own.toServer)
+  let handshakes (step : Option (Both × List (Nat × Nat))) : List Nat := ((step.map (·.2)).getD []).takeWhile (·.1 = 22) |>.map (·.2)
+  handshakes (begun half) == [512, 512, 512, 14] && handshakes (second half) == [512, 512, 201] && handshakes (begun offer) == [1545] && handshakes (second offer) == [1226] && agree (meet half service ways) &&
+  -- A longer record than that, from one who doesn't keep to it.
+  (do let (own, _) ← begun half
+      let (told, _) ← begun offer
+      let (_, _, events) := own.client.received (own.toClient.extract 0 517 ++ told.toClient)
+      return events.filterMap short) == some ["accepted h2", "failed ours 22"] &&
+  (do let (own, _) ← second half
+      let (told, _) ← second offer
+      let (_, _, events) := own.server.received (told.toServer)
+      return events.filterMap shortOfServer) == some ["failed ours 22"] &&
+  -- Another handshake.
+  (do let own ← meet offer service {} { renegotiates := true } none true true
+      let (client, _) ← own.older
+      let next := own.withClient (Tls.Connection.old (← client.renegotiate half first chance))
+      let (bytes, old) := (next.toServer, next.theirs.length)
+      let next := ({ next with toServer := .empty }.withServer (next.server.received bytes)).serve {} 20 old
+      let (_, server) ← next.older
+      let (_, _, events) := server.received (← client.send (body 2000)).2
+      let done := next.turns
+      let (_, after) ← done.older
+      return ((server.theirLimit, server.ourLimit), events.length, (after.theirLimit, after.ourLimit))) == some ((512, 16384), 2, (512, 512))
+
+#guard fragments_at_once
 
 end Net.Test.Tls12Server

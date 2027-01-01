@@ -83,6 +83,25 @@ def Channel.close (own : Channel) (isEarly : Bool) : Channel × Bytes :=
     let (own, last) := own.alert .close_notify
     ({ own with isWriteClosed := true }, first ++ last)
 
+/-- A length of fragments was agreed on, which counts for what is sent from here on, whatever its keys are: "Once a maximum fragment length other than 2^14 has
+been successfully negotiated, the client and server MUST immediately begin fragmenting messages (including handshake messages) to ensure that no
+fragment larger than the negotiated length is sent" (RFC 6066, 4). Where another one holds for the keys of now, the shorter one counts until they change.
+Before there are keys this is the only limit: of `record_size_limit` it is said that "[u]nprotected messages are not subject to this limit" (RFC 8449, 4). -/
+def Channel.atOnce (own : Channel) (length : Option Nat) : Channel :=
+  length.elim own fun most => { own with theirLimit := min own.theirLimit most, ourLimit := min own.ourLimit most }
+
+/-- A handshake message in records. Under keys `Channel.write` cuts it, and here it is cut where there are none yet (`Channel.atOnce`). -/
+def Channel.writeMessage (own : Channel) (message : Bytes) : Option (Channel × Bytes) :=
+  if own.writes.isSome then own.write .handshake message
+  else (Tls13.fragments own.theirLimit message).foldlM (fun (own, out) piece => do
+    let (own, record) ← own.write .handshake piece
+    return (own, out ++ record)) (own, .empty)
+
+/-- Whether a record that comes before there are keys has more than was agreed on: the "negotiated length limits the input that the record layer may process
+without fragmentation" (RFC 6066, 4). Under keys `Channel.unprotect` finds it. -/
+def Channel.isTooLong (own : Channel) (record : RawRecord) : Bool :=
+  own.reads.isNone && own.ourLimit < record.body.size
+
 /-! ## The keys of a handshake -/
 
 /-- A ChangeCipherSpec goes out, and what comes behind it is under these keys: "Immediately after sending this message, the
