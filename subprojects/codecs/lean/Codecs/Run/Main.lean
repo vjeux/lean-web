@@ -15,6 +15,12 @@ open Protocol
 
 def answer (request : Json) : Except String (IO Json) := do
   if let some (.str name) := request.field? "text" then return pure (← ofText name request)
+  if let some (.str path) := request.field? "of" then
+    let name ← request.get "codec" Json.str?
+    return do
+      match ofFile name (← IO.FS.readBinFile path) with
+      | .ok answer => return answer
+      | .error why => throw (.userError why)
   if let some (.str name) := request.field? "codec" then return pure (← ofCodec name request)
   if let some (.str name) := request.field? "noted" then return pure (← ofNoted name request)
   if let some (.str name) := request.field? "headers" then return pure (← ofHeaders name request)

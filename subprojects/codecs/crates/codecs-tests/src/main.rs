@@ -6,6 +6,7 @@ mod carried;
 mod examples;
 mod ffmpeg;
 mod frames;
+mod h264;
 mod ivf;
 mod meson;
 mod notation;
@@ -29,7 +30,7 @@ fn main() -> ExitCode {
         };
     }
     conformance::examples::main(
-        &[&notation::Notation, &av1::Av1, &frames::VP8, &frames::VP9, &examples::Examples],
+        &[&notation::Notation, &av1::Av1, &frames::VP8, &frames::VP9, &h264::H264, &examples::Examples],
         &|source| Ok(Box::new(ffmpeg::Ffmpeg::of(source)?)),
     )
 }

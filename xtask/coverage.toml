@@ -487,6 +487,7 @@ n3220 = "the draft next to C23, read beside the edition for the numbers of its p
 n4950 = "the draft next to C++23, read beside the edition for what each paragraph is: what it says is counted in `iso14882` (spec 072 DEC-2, DEC-3)"
 cpp-draft = "what C++ and its library are, from which the containers that Node's C++ calls are written by hand: what Node reaches of them counts in `node-source` (spec 021 FR25)"
 dav1d-test-data = "test vectors"
+h264-conformance = "test vectors"
 ffmpeg-source = "a program that is asked for the answers of examples"
 "ecma262-draft/biblio" = "what others build their pages with"
 "ecma262-draft/esmeta-ignore.json" = "what the page is checked with"

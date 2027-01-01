@@ -344,7 +344,7 @@ lean = ["Codecs.H264", "Codecs.Notation"]
 [h264.suites]
 "codecs/notation/h264" = "55 cases, the signs of its syntax tables, of the formulas that define functions and of the arrays in its tables"
 "codecs/examples/h264" = "283 examples of what its headers have to be, on either side of where the answer changes, with FFmpeg 9.1's answers"
-"codecs/h264" = "195 bitstreams of ITU-T H.264.1, those that FFmpeg has among its test vectors with their pictures' sums"
+"codecs/h264" = "244 bitstreams of ITU-T H.264.1, all that the ITU's server has of its first, fidelity range and professional profiles"
 
 [h264.comparisons]
 "codecs/h264-decoders" = "frames made of the text's own trees of syntax with random symbols, and broken streams made of these, in FFmpeg and openh264"

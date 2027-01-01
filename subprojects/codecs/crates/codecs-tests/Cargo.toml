@@ -14,7 +14,9 @@ conformance.workspace = true
 pdf-text.workspace = true
 processors.workspace = true
 serde_json.workspace = true
+sha2.workspace = true
 versions.workspace = true
+zip.workspace = true
 
 [lints]
 workspace = true
@@ -61,6 +63,20 @@ landing = [
 ]
 seconds = 7200
 megabytes = 8192
+
+# The bitstreams of ITU-T H.264.1, picture by picture. A landing has five short ones. The largest have up to 905 Mbit and would take hours.
+[package.metadata.suites.h264]
+runner = "lean-web-codecs"
+inputs = ["h264-conformance"]
+landing = [
+  "itu/BASQP1_Sony_C",
+  "itu/CABA1_SVA_B",
+  "itu/CANL1_SVA_B",
+  "itu/Hi422FR13_SONY_A",
+  "itu/SVA_BA1_B",
+]
+seconds = 1800
+megabytes = 4096
 
 # The same for VP8, frame by frame.
 [package.metadata.suites.vp8]

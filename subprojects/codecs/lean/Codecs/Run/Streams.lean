@@ -34,9 +34,9 @@ def ending {ε : Type} (name : ε → String) : End ε → String
   | .limit which => s!"limit.{which}"
   | .unsupported what => s!"unsupported.{what}"
 
-/-- The MD5 sum of some bytes. -/
-def sum (bytes : ByteArray) : String :=
-  (Crypto.Hash.md5.digest bytes).foldl (init := "") fun out b => (out.push (Nat.digitChar (b.toNat / 16))).push (Nat.digitChar (b.toNat % 16))
+/-- The digest of some bytes, in hexadecimal digits: MD5, as most test vectors have it, or another one. -/
+def sum (bytes : ByteArray) (by_ : Crypto.Hash := .md5) : String :=
+  (by_.digest bytes).foldl (init := "") fun out b => (out.push (Nat.digitChar (b.toNat / 16))).push (Nat.digitChar (b.toNat % 16))
 
 namespace Av1
 
@@ -175,6 +175,16 @@ def answer (stream : ByteArray) : Except String Json := do
   if ended != .done || frames.isEmpty then return .obj [("error", .str (if ended = .done then "no picture" else ending nameOf ended)), ("frames", .num frames.length)]
   return .obj [("frames", .num frames.length), ("md5", .str (sum (frames.foldl (fun out frame => out ++ frame.bytes) .empty)))]
 
+/-- The pictures of a byte stream by their sizes in bytes and their SHA-256, `"bytes"` and `"each"`, and how it ended. None of them is kept, so a long stream needs no more memory than a
+short one. -/
+def each (stream : ByteArray) : Except String Json := do
+  let (all, ended) := foldFrames (← checkedLinked) stream (start := []) fun all frame =>
+    let bytes := frame.bytes
+    (bytes.size, sum bytes .sha256) :: all
+  if let .unsupported what := ended then return unsupported s!"H.264, {what}"
+  let all := all.reverse
+  return .obj [("ended", .str (ending nameOf ended)), ("bytes", .arr (all.map (.num ·.1))), ("each", .arr (all.map (.str ·.2)))]
+
 end H264
 
 /-- The answer to `{"pictures": "h264", "stream": "<hexadecimal digits>"}`. -/
@@ -197,5 +207,9 @@ def ofCodec (name : String) (request : Json) : Except String Json := do
   | "vp8" => return Vp8.answer pieces
   | "vp9" => return Vp9.answer pieces
   | _ => return unsupported name
+
+/-- The answer to `{"codec": …, "of": <path>}`, with what is in this file: its digits in a request would take many times its room. -/
+def ofFile (name : String) (stream : ByteArray) : Except String Json :=
+  if name == "h264" then H264.each stream else return unsupported name
 
 end Codecs.Run

@@ -144,7 +144,9 @@ dependencies = [
  "pdf-text",
  "processors",
  "serde_json",
+ "sha2",
  "versions",
+ "zip",
 ]
 
 [[package]]

@@ -1,0 +1,131 @@
+# codecs/h264 with the version set `latest`: the slices that run, and every run in them that does not
+# pass, or not while a landing waits (spec 004 FR4, FR5, FR10), under what it says.
+# `cargo xtask conformance codecs/h264 --update` writes this file from a run with the cycle's budget;
+# a commit that adds runs says why in its message.
+#
+# <status>: <why>
+# <status> (<what explains it>): <why>
+#   <test> [<modes>], or only the name of a case that has none
+#   <directory>/ (<all its runs> runs)
+#
+# What explains a run is a page of this repository, a requirement, or `after <version>` for a test
+# of what came after that version (spec 004 FR16). It is written by hand, and stays as long as the
+# run says the same.
+
+run itu
+
+timeout: out of time
+  itu/FREH10-1
+  itu/FREH10-2
+  itu/MV1_BRCM_D
+  itu/PPCV444I1_2008
+  itu/PPCV444I2_2008
+  itu/PPCV444I3_2008
+  itu/PPH444I1_2008
+  itu/PPH444I2_2008
+  itu/PPH444I3_2008
+  itu/PPH444P1_2008
+  itu/PPH444P2_2008
+  itu/PPH444P3_2008
+  itu/PPH444P4_2008
+  itu/PPH444P5_2008
+
+skip: unsupported: H.264, 6.4.10
+  itu/CAMA1_Sony_C
+  itu/CAMA1_TOSHIBA_B
+  itu/CAMA3_Sand_E
+  itu/CAMACI3_Sony_C
+  itu/CAMANL1_TOSHIBA_B
+  itu/CAMANL2_TOSHIBA_B
+  itu/CAMANL3_Sand_E
+  itu/CAMASL3_Sony_B
+  itu/CAMP_MOT_MBAFF_L30
+  itu/CAMP_MOT_MBAFF_L31
+  itu/CANLMA2_Sony_C
+  itu/CANLMA3_Sony_C
+  itu/CAPAMA3_Sand_F
+  itu/CVCANLMA2_Sony_C
+  itu/CVMA1_Sony_D
+  itu/CVMA1_TOSHIBA_B
+  itu/CVMANL1_TOSHIBA_B
+  itu/CVMANL2_TOSHIBA_B
+  itu/CVMAQP2_Sony_G
+  itu/CVMAQP3_Sony_D
+  itu/FREXT01_JVC_D
+  itu/FREXT02_JVC_C
+  itu/FRExt4_Panasonic_B
+  itu/HCAMFF1_HHI_B
+  itu/HPCAMAPALQ_BRCM_B
+  itu/Hi422FREXT17_SONY_A
+  itu/Hi422FREXT19_SONY_A
+  itu/MR9_BT_B
+  itu/PPH10I6_Panasonic_A
+  itu/PPH10I7_Panasonic_A
+  itu/PPH422I6_Panasonic_A
+  itu/PPH422I7_Panasonic_A
+  itu/brcm_freh5
+  itu/cabac_mot_mbaff0_full
+  itu/cavlc_mot_mbaff0_full_B
+
+skip: unsupported: H.264, 8
+  itu/PPCV444I4_Mitsubishi_A
+  itu/PPCV444I5_Mitsubishi_A
+  itu/PPCV444I6_Mitsubishi_A
+  itu/PPCV444I7_SejongUniv_A
+  itu/PPH444I4_Mitsubishi_A
+  itu/PPH444I5_Mitsubishi_A
+  itu/PPH444I6_Mitsubishi_A
+  itu/PPH444I7_SejongUniv_A
+  itu/PPH444P10_SejongUniv_A
+  itu/PPH444P6_Mitsubishi_A
+  itu/PPH444P7_Mitsubishi_A
+  itu/PPH444P8_Mitsubishi_A
+  itu/PPH444P9_Mitsubishi_A
+
+skip: unsupported: H.264, C.4.5.1
+  itu/CABREF3_Sand_D
+  itu/CAFI1_SVA_C
+  itu/CAPA1_TOSHIBA_B
+  itu/CVFI1_SVA_C
+  itu/CVFI1_Sony_D
+  itu/CVFI2_SVA_C
+  itu/CVFI2_Sony_H
+  itu/CVMAPAQP3_Sony_E
+  itu/CVMP_MOT_FLD_L30_B
+  itu/CVMP_MOT_FRM_L31_B
+  itu/CVNLFI1_Sony_C
+  itu/CVNLFI2_Sony_H
+  itu/CVPA1_TOSHIBA_B
+  itu/FI1_Sony_E
+  itu/FRExt2_Panasonic_C
+  itu/HCAFF1_HHI_B
+  itu/HCHP3_HHI_A
+  itu/HPCAFLNL_BRCM_C
+  itu/HPCAFL_BRCM_C
+  itu/HPCVFLNL_BRCM_A
+  itu/HPCVFL_BRCM_A
+  itu/HVLCFI0_Sony_B
+  itu/HVLCMFF0_Sony_B
+  itu/HVLCPFF0_Sony_B
+  itu/Hi422FREXT16_SONY_A
+  itu/Hi422FREXT18_SONY_A
+  itu/MR6_BT_B
+  itu/MR7_BT_B
+  itu/MR8_BT_B
+  itu/Sharp_MP_Field_1_B
+  itu/Sharp_MP_Field_2_B
+  itu/Sharp_MP_Field_3_B
+  itu/Sharp_MP_PAFF_1r2
+  itu/Sharp_MP_PAFF_2r
+  itu/brcm_freh10
+  itu/brcm_freh11
+  itu/brcm_freh4
+  itu/brcm_freh6
+  itu/cabac_mot_fld0_full
+  itu/cabac_mot_picaff0_full
+  itu/cama1_vtc_c
+  itu/cama2_vtc_b
+  itu/cama3_vtc_b
+  itu/cavlc_mot_fld0_full_B
+  itu/cavlc_mot_picaff0_full_B
+  itu/freh7_b

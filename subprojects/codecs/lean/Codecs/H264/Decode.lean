@@ -196,16 +196,21 @@ def finish (l : Linked) (d : Decoder) (before : End Error) : Decoder × List Fra
     let (d, rest, _) := onBuffer l "flush" d
     (d, frames ++ rest, end_)
 
-/-- A byte stream, up to the first unit that does not end well. With the program that has the text's conditions, a stream that does not keep to one of them ends there; the pictures before
-that come out all the same. -/
-def decode (l : Linked) (stream : ByteArray) : List Frame × End Error :=
+/-- Something made of the pictures of a byte stream, one after the other as they come out, up to the first unit that does not end well. With the program that has the text's conditions, a stream
+that does not keep to one of them ends there; the pictures before that come out all the same. -/
+def foldFrames {α : Type} (l : Linked) (stream : ByteArray) (give : α → Frame → α) (start : α) : α × End Error :=
   let first : Decoder := { own := beginning l }
-  let (d, frames, end_) := (units stream).foldl (init := (first, ([] : List Frame), (.done : End Error))) fun (d, frames, end_) data =>
+  let (d, all, end_) := (units stream).foldl (init := (first, start, (.done : End Error))) fun (d, all, end_) data =>
     if end_ matches .done then
       let (d, own, end_) := decodeUnit l data d
-      (d, frames ++ own, end_)
-    else (d, frames, end_)
+      (d, own.foldl give all, end_)
+    else (d, all, end_)
   let (_, last, end_) := finish l d end_
-  (frames ++ last, end_)
+  (last.foldl give all, end_)
+
+/-- The pictures of a byte stream, and how it ended. -/
+def decode (l : Linked) (stream : ByteArray) : List Frame × End Error :=
+  let (frames, end_) := foldFrames l stream (fun all frame => frame :: all) []
+  (frames.reverse, end_)
 
 end Codecs.H264
