@@ -22,8 +22,9 @@ stack_grows_only_in
   Ecma.Lower Ecma.Notation Ecma.Machine.Prim.numbersInTable Ecma.Machine.Realm
   -- the tree of a source text
   Ecma.ParseNode Ecma.Machine.findRule Ecma.Machine.findOnly Ecma.Machine.countNodes Ecma.Machine.Prim.presentKids Ecma.Machine.kidsOf Ecma.Machine.Walk
-  Ecma.Machine.legacyFunctions Ecma.Machine.legacyFunctionsIn Ecma.Machine.saysOf Ecma.Machine.bothOfList
-  Ecma.Machine.parameterNames
+  Ecma.Machine.saysOf Ecma.Machine.bothOfList Ecma.Machine.parameterNames
+  -- the texts that are kept with their trees, at most 256
+  Ecma.Machine.Trees.within
   -- the digits of an array index, at most ten, and the variables of a loop that are copied in one step, at most 16
   Ecma.Machine.decimalOf Ecma.Machine.valuesIn
   -- the arguments of a call for which their object is made in one step, at most 1,024, and the parameters that got one
@@ -39,9 +40,8 @@ stack_grows_only_in
   -- values in one another: completions, and what a closure captured, when two closures are compared
   Ecma.Machine.isSameDeep Ecma.Machine.areSameDeep Ecma.instDecidableEqRealTerm
   -- the parser: a tree of a source text, by its depth, and the children of a node (spec 015 FR17)
-  EcmaParse.Raw.count EcmaParse.Raw.countAll EcmaParse.Raw.tokens EcmaParse.Raw.tokensAll EcmaParse.Raw.cps EcmaParse.Raw.cpsAll EcmaParse.Kid.full
-  EcmaParse.Kid.fullAll EcmaParse.Kid.fullFrames EcmaParse.Finish.node EcmaParse.Finish.nodes EcmaParse.Finish.nodeTo EcmaParse.Finish.lexNode
-  EcmaParse.Finish.lexNodes EcmaParse.Finish.wrap EcmaParse.Finish.inBlocks EcmaParse.Finish.prologue EcmaParse.Finish.beginsStrict
+  EcmaParse.Raw.tokens EcmaParse.Raw.tokensAll EcmaParse.Kid.full EcmaParse.Kid.fullAll EcmaParse.Kid.fullFrames EcmaParse.Finish.node
+  EcmaParse.Finish.nodes EcmaParse.Finish.nodeTo EcmaParse.Finish.wrap EcmaParse.Finish.inBlocks EcmaParse.Finish.prologue EcmaParse.Finish.beginsStrict
   EcmaParse.Finish.beginsStrictAny
   -- the places where what ends at one place begins, which are as many as it is deep there
   EcmaParse.Engine.mark

@@ -291,6 +291,8 @@ inductive Shortcut where
   | stringIndex
   /-- CreateMappedArgumentsObject (§10.4.4.7), for parameters that are names alone -/
   | mappedArguments
+  /-- MV of |HexDigits| that are more than one (§12.9.3.1) -/
+  | hexDigits
 deriving DecidableEq, Repr, Inhabited
 
 /-- An algorithm as the machine runs it. -/

@@ -46,6 +46,91 @@ def hexOnto : (unit rest : Nat) → ParseNode → Option Nat
     | _, _ => none
   | _, _, _ => none
 
+/-- The digits of |HexDigits| or |CodePoint|, in front of `behind`. -/
+def hexDigitsOf : (behind : List Nat) → ParseNode → Option (List Nat)
+  | behind, .node _ alt _ _ _ _ [k] _ => match Nat.beq alt n%"CodePoint.1" with
+    | true => hexDigitsOf behind k
+    | false => match Nat.beq alt n%"HexDigits.1", digitOf k with
+      | true, some d => some (d :: behind)
+      | _, _ => none
+  | behind, .node _ alt _ _ _ _ [k, d] _ => match Nat.beq alt n%"HexDigits.2", digitOf d with
+    | true, some d => hexDigitsOf (d :: behind) k
+    | _, _ => none
+  | _, _ => none
+
+/-- The number that these digits have, when those before them have `n`. -/
+def hexNumber (n : Nat) (ds : List Nat) : Nat := ds.foldl (fun n d => n * 16 + d) n
+
+theorem hexNumber_last (ds : List Nat) (d : Nat) : hexNumber 0 (ds ++ [d]) = hexNumber 0 ds * 16 + d := by
+  unfold hexNumber; rw [List.foldl_append]; rfl
+
+theorem hexOnto_digits : ∀ (n : ParseNode) (behind : List Nat) (unit rest : Nat), (hexDigitsOf behind n = none ∧ hexOnto unit rest n = none) ∨
+    ∃ ds, hexDigitsOf behind n = some (ds ++ behind) ∧ hexOnto unit rest n = some (hexNumber 0 ds * unit + rest)
+  | .node i a p s x y [k] cs, behind, unit, rest => by
+    unfold hexDigitsOf hexOnto
+    split
+    · exact hexOnto_digits k behind unit rest
+    · split
+      · next d _ _ => exact .inr ⟨[d], rfl, by rw [show hexNumber 0 [d] = d from Nat.zero_add d]⟩
+      · exact .inl ⟨rfl, rfl⟩
+  | .node i a p s x y [k, d] cs, behind, unit, rest => by
+    unfold hexDigitsOf hexOnto
+    split
+    · next d _ _ =>
+      rcases hexOnto_digits k (d :: behind) (unit * 16) (d * unit + rest) with h | ⟨ds, h₁, h₂⟩
+      · exact .inl h
+      · refine .inr ⟨ds ++ [d], by rw [h₁, List.append_assoc]; rfl, ?_⟩
+        rw [h₂, hexNumber_last, Nat.add_mul, Nat.mul_assoc, Nat.mul_comm 16 unit, Nat.add_assoc]
+    · exact .inl ⟨rfl, rfl⟩
+  | .absent, _, _, _ | .term _ _, _, _, _ | .node _ _ _ _ _ _ [] _, _, _, _ | .node _ _ _ _ _ _ (_ :: _ :: _ :: _) _, _, _, _ => .inl ⟨by unfold hexDigitsOf; rfl, by unfold hexOnto; rfl⟩
+
+/-- `hexOnto`, from the first digit on: `unit` would be a number with as many digits as there are. -/
+def hexOntoByDigits (unit rest : Nat) (n : ParseNode) : Option Nat := match hexDigitsOf [] n with
+  | some ds => some (hexNumber 0 ds * unit + rest)
+  | none => none
+
+/-- spec 011 FR17: the loop is the definition. -/
+@[csimp] theorem hexOnto_eq : @hexOnto = @hexOntoByDigits := by
+  funext unit rest n
+  unfold hexOntoByDigits
+  rcases hexOnto_digits n [] unit rest with ⟨h₁, h₂⟩ | ⟨ds, h₁, h₂⟩
+  · rw [h₁, h₂]
+  · rw [h₁, h₂, List.append_nil]
+
+/-- The digits without the zeros in front. -/
+def withoutZeros : List Nat → List Nat
+  | [] => []
+  | d :: ds => match d with
+    | 0 => withoutZeros ds
+    | d + 1 => (d + 1) :: ds
+
+theorem withoutZeros_eq : ∀ ds : List Nat, hexNumber 0 (withoutZeros ds) = hexNumber 0 ds
+  | [] => rfl
+  | 0 :: ds => by
+    show hexNumber 0 (withoutZeros ds) = hexNumber 0 ds
+    exact withoutZeros_eq ds
+  | (_ + 1) :: _ => rfl
+
+/-- The number that these digits have, when at most 1,024 are left without the zeros in front: each further digit takes as long as the number has digits, which the steps are a better place for. -/
+def hexNumberOf (ds : List Nat) : Option Nat := match withoutZeros ds with
+  | ds => match Nat.ble ds.length 1024 with
+    | true => some (hexNumber 0 ds)
+    | false => none
+
+theorem hexNumberOf_eq {ds : List Nat} {v : Nat} (h : hexNumberOf ds = some v) : v = hexNumber 0 ds := by
+  unfold hexNumberOf at h
+  simp only at h
+  split at h
+  · cases h; exact withoutZeros_eq ds
+  · cases h
+
+/-- MV of |HexDigits| that are some |HexDigits| and a |HexDigit| (§12.9.3.1). -/
+def hexOf (k d : ParseNode) : Option Nat := match digitOf d with
+  | some d => match hexDigitsOf [d] k with
+    | some ds => hexNumberOf ds
+    | none => none
+  | none => none
+
 /-- MV of |Hex4Digits| (§12.9.3.1). -/
 def fourOf : ParseNode → Option Nat
   | .node _ alt _ _ _ _ [a, b, c, d] _ => match Nat.beq alt n%"Hex4Digits.1", digitOf a, digitOf b, digitOf c, digitOf d with
@@ -741,7 +826,7 @@ def startTurn (P : Program) (σ : M.Store) (context outer : Ref) (bs : List (M.S
 RegExpBuiltinExec (§22.2.7.2) makes a List of them for a pattern with `u` or `v`, and finds the place of the last one in the String again when it has a match. -/
 
 /-- How long a String can be for one step to go over it: what a run may cost is counted in steps, and the longest Strings have hundreds of millions of code units. -/
-def mostUnits : Nat := 16777216
+def mostUnits : Nat := 33554432
 
 /-- The code unit with which the code point number `count` begins, or the end of the String when there aren't so many (GetStringIndex, §22.2.7.5). `done` code units are before these. -/
 def indexOfPoint : (count : Nat) → List Nat → (done : Nat) → Nat
@@ -976,7 +1061,7 @@ def Shortcut.answer (s : Shortcut) (P : Program) (cx : List Ref) (ag : Ref) (arg
   | .codePoints => match args with
     | [.str s] => match Nat.ble (M.strLength s) mostUnits with
       | true => match M.alloc σ n%"List" [] with
-        | (r, σ) => (some (.list r), M.setElems σ r ((Prim.codePointsOf (M.strUnits s)).map Prim.nat))
+        | (r, σ) => (some (.list r), M.setElems σ r (Prim.nats (Prim.codePointsOf (M.strUnits s))))
       | false => (none, σ)
     | _ => (none, σ)
   | .stringIndex => match args with
@@ -990,5 +1075,10 @@ def Shortcut.answer (s : Shortcut) (P : Program) (cx : List Ref) (ag : Ref) (arg
         | (o, σ) => (some (.obj o), σ)
       | none => (none, σ)
     | _, _ => (none, σ)
+  | .hexDigits => match args with
+    | [_, .node _ k, .node _ d] => match hexOf k d with
+      | some n => (some (Prim.nat n), σ)
+      | none => (none, σ)
+    | _ => (none, σ)
 
 end Ecma.Machine

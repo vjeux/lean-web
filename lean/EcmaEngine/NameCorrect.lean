@@ -157,6 +157,17 @@ theorem digit_of {n : ParseNode} {d : Nat} (h : digitOf n = some d) :
   · exact ⟨⟨_, _, _, _, _, _, _, _, rfl⟩, digit_gives has digits_say h⟩
   · cases h
 
+/-- §12.9.3.1: "The MV of |HexDigits| is (the MV of |HexDigits| × 16) plus the MV of |HexDigit|", for the values of these two. -/
+theorem two_give {σ : M.Store} {v : Value M} {t t' : Ref} {k d : ParseNode} {m e : Nat} (hk : Does P H σ n%"MV" t k fun w _ => w = Prim.nat m) (hd : ∀ σ₁, Does P H σ₁ n%"MV" t' d fun w _ => w = Prim.nat e) :
+    Returns P H σ n%"MV@HexDigits.2" 0 (initialLocals [v, .node t k, .node t' d] 6) fun w _ => w = Prim.nat (m * 16 + e) := by
+  have at_ := has.fetch (a := n%"MV@HexDigits.2") (by decide)
+  refine .sdo (at_ 0) rfl hk fun v σ₁ _ h₁ => ?_
+  subst h₁
+  refine .eval (at_ 1) (fun E => rfl) (.refl _) ?_
+  refine .sdo (at_ 2) rfl (hd σ₁) fun v σ₂ _ h₂ => ?_
+  subst h₂
+  exact .ret (at_ 3) (fun E => rfl) (.refl _) rfl
+
 /-- §12.9.3.1: MV of |HexDigits| and |CodePoint| is what `hexOnto` says. -/
 theorem hex_gives : ∀ (n : ParseNode) (unit rest v : Nat), hexOnto unit rest n = some v →
     (∃ i a p s x y ks cs, n = .node i a p s x y ks cs) ∧ ∃ m, v = m * unit + rest ∧ Gives P H n%"MV" n (Prim.nat m)
@@ -183,14 +194,7 @@ theorem hex_gives : ∀ (n : ParseNode) (unit rest v : Nat), hexOnto unit rest n
       obtain ⟨⟨_, _, _, _, _, _, _, _, rfl⟩, m, hv, ih₁⟩ := hex_gives k _ _ v h
       obtain ⟨⟨_, _, _, _, _, _, _, _, rfl⟩, ih₂⟩ := digit_of (H := H) has hd
       refine ⟨m * 16 + e, by rw [hv, Nat.add_mul, Nat.mul_assoc, Nat.mul_comm 16 unit, Nat.add_assoc], fun σ t => ?_⟩
-      have at_ := has.fetch (a := n%"MV@HexDigits.2") (by decide)
-      refine does_rule has (proc := n%"MV@HexDigits.2") (kids := [0, 1]) (by decide) (by decide) (by decide) rfl rfl rfl rfl rfl ?_
-      refine .sdo (at_ 0) rfl (ih₁ σ t) fun v σ₁ _ h₁ => ?_
-      subst h₁
-      refine .eval (at_ 1) (fun E => rfl) (.refl _) ?_
-      refine .sdo (at_ 2) rfl (ih₂ σ₁ t) fun v σ₂ _ h₂ => ?_
-      subst h₂
-      exact .ret (at_ 3) (fun E => rfl) (.refl _) rfl
+      exact does_rule has (proc := n%"MV@HexDigits.2") (kids := [0, 1]) (by decide) (by decide) (by decide) rfl rfl rfl rfl rfl (two_give has (ih₁ _ _) fun σ₁ => ih₂ σ₁ _)
     · cases h
   | .absent, _, _, _, h | .term _ _, _, _, _, h | .node _ _ _ _ _ _ [] _, _, _, _, h | .node _ _ _ _ _ _ (_ :: _ :: _ :: _) _, _, _, _, h => by
     unfold hexOnto at h; cases h
@@ -221,6 +225,34 @@ theorem four_gives {n : ParseNode} {v : Nat} (h : fourOf n = some v) : Gives P H
       exact .ret (at_ 7) (fun E => rfl) (.refl _) rfl
     · cases h
   · cases h
+
+/-- spec 011 FR4, spec 002 FR3 (§12.9.3.1): MV of |HexDigits| that are more than one is the number that `hexOf` finds, for every tree and in every store. -/
+theorem hexes_are_the_steps {P' : Machine.Program} {cx : List Ref} {ag : Ref} {vs : List (Value M)} {σ σ' : M.Store} {v : Value M} (ha : Shortcut.hexDigits.answer P' cx ag vs σ = (some v, σ')) :
+    StepsGive P H cx ag σ n%"MV@HexDigits.2" vs v σ' := by
+  unfold Shortcut.answer at ha
+  simp only at ha
+  split at ha
+  case h_2 => cases ha
+  next w t k t' d =>
+  split at ha
+  case h_2 => cases ha
+  next n hn =>
+  cases ha
+  unfold hexOf at hn
+  split at hn
+  case h_2 => cases hn
+  next e he =>
+  split at hn
+  case h_2 => cases hn
+  next ds hds =>
+  rcases hexOnto_digits k [e] 1 0 with ⟨h, _⟩ | ⟨ds', h₁, h₂⟩
+  · rw [h] at hds; cases hds
+  rw [h₁] at hds
+  cases hds
+  obtain ⟨_, m, hm, hk⟩ := hex_gives (H := H) has k 1 0 _ h₂
+  have number : n = m * 16 + e := by rw [hexNumberOf_eq hn, hexNumber_last, show hexNumber 0 ds' = m by omega]
+  subst number
+  exact ⟨_, has.steps n%"MV@HexDigits.2" (by decide), rfl, .imp ((two_give has (hk σ t) fun σ₁ => (digit_of has he).2 σ₁ t').ends _ _ _) fun w _ ⟨k, e⟩ => by rw [e]; exact .alone rfl k⟩
 
 /-- §12.7.1.3: the code point of `\u0061` and of `\u{61}`. -/
 theorem escape_gives {n : ParseNode} {cp : Nat} (h : escapeOf n = some cp) : Gives P H n%"IdentifierCodePoint" n (Prim.nat cp) := by

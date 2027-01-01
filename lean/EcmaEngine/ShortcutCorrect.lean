@@ -76,7 +76,7 @@ theorem answers_are_the_steps {P : Machine.Program} (has : HasShortcuts P) {a : 
     obtain ⟨q', hq'⟩ : ∃ q', Es2026.def? a = some (.proc q') := by rcases is with rfl | rfl <;> exact ⟨_, rfl⟩
     have hd : P.plain.def? a = (Es2026.def? a).map Def.plain := by rcases is with rfl | rfl <;> exact has.names.steps _ (by decide)
     exact names_are_the_steps has.names is hq' (by rw [hv, params hd hq']) ha
-  rcases which with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
+  rcases which with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
   · exact names (.inl rfl) rfl
   · exact names (.inr rfl) rfl
   · rw [params (has.tails n%"IsInTailPosition" (by decide)) rfl] at hv
@@ -96,6 +96,7 @@ theorem answers_are_the_steps {P : Machine.Program} (has : HasShortcuts P) {a : 
   · exact Points.points_are_the_steps has.numbers.keys.points ha
   · exact Points.indices_are_the_steps has.numbers.keys.points ha
   · exact Arguments.arguments_are_the_steps has.arguments rfl ha
+  · exact hexes_are_the_steps has.names ha
 
 theorem the_standard_has_variables : HasVariables es2026.plain where
   steps a _ := by rw [def?_plain, show es2026 = Es2026 from Es2026.eq_lower]

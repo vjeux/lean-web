@@ -194,6 +194,111 @@ def lexNodes (strict : Bool) (pos : Nat) : List Raw → (id : Nat) → List Pars
       | (ns, id) => (n :: ns, id)
 end
 
+/-! ### In a loop
+
+A tree of the lexical grammar is as deep as its text is long: |HexDigits| has |HexDigits| in it. The code that runs keeps what it has to come back to in a list, and not on the stack (spec 011 FR17). And nothing else
+has the tree, so each part of it goes when its Parse Node comes. -/
+
+/-- The Parse Node of an alternative with its finished children. -/
+def closed (strict : Bool) (pos id alt args : Nat) (ns : List ParseNode) : ParseNode :=
+  if Nat.beq alt 0 then .term (startOf pos ns) (stopOf pos ns) else .node id alt args strict (startOf pos ns) (stopOf pos ns) ns []
+
+/-- The nodes whose children are being finished, each with the trees that are left, the innermost first. Such a node has its number, its alternative, 0 for a run of code points, its parameters and the finished
+children, the last one first: it takes as much as the Parse Node that it becomes, and its place in memory is free for that one then. -/
+abbrev Unfinished := List (ParseNode × List Raw)
+
+def opened (id alt args : Nat) (done : List ParseNode) : ParseNode := .node id alt args false 0 0 done []
+
+/-- What is left to do in the nodes around. -/
+noncomputable def leftIn : Unfinished → Nat
+  | [] => 0
+  | o :: os => 1 + 2 * sizeOf o.2 + leftIn os
+
+/-- Finish the node with the number `own`, whose children `done` are finished and `left` are not, and then those that it is in, `around`; `id` is the next number. -/
+def lexLoop (strict : Bool) (pos : Nat) (own alt args : Nat) (done : List ParseNode) (left : List Raw) (id : Nat) (around : Unfinished) : ParseNode × Nat :=
+  match left with
+  | [] => match around with
+    | [] => (closed strict pos own alt args done.reverse, id)
+    | (.node own' alt' args' _ _ _ done' _, left) :: around => lexLoop strict pos own' alt' args' (closed strict pos own alt args done.reverse :: done') left id around
+    -- `opened` gives a node
+    | _ :: _ => (closed strict pos own alt args done.reverse, id)
+  | .absent :: ks => lexLoop strict pos own alt args (.absent :: done) ks id around
+  | .leaf s e _ :: ks => lexLoop strict pos own alt args (.term s e :: done) ks id around
+  | .node a p ms :: ks => lexLoop strict pos id a p [] ms (if Nat.beq a 0 then id else id + 1) ((opened own alt args done, ks) :: around)
+termination_by 2 * sizeOf left + leftIn around
+decreasing_by all_goals simp only [leftIn, List.cons.sizeOf_spec, List.nil.sizeOf_spec, Raw.node.sizeOf_spec]; omega
+
+/-- What comes after a finished node. -/
+def lexOn (strict : Bool) (pos : Nat) (n : ParseNode) (id : Nat) : Unfinished → ParseNode × Nat
+  | (.node own alt args _ _ _ done _, left) :: around => lexLoop strict pos own alt args (n :: done) left id around
+  | _ => (n, id)
+
+mutual
+theorem lexLoop_node {strict : Bool} {pos : Nat} : ∀ (t : Raw) {own alt args : Nat} {done : List ParseNode} {ks : List Raw} {id : Nat} {around : Unfinished},
+    lexLoop strict pos own alt args done (t :: ks) id around =
+      lexLoop strict pos own alt args ((lexNode strict pos t id).1 :: done) ks (lexNode strict pos t id).2 around
+  | .absent, _, _, _, _, _, _, _ => by rw [lexLoop, lexNode]
+  | .leaf _ _ _, _, _, _, _, _, _, _ => by rw [lexLoop, lexNode]
+  | .node a p ms, own, alt, args, done, ks, id, around => by
+    rw [lexLoop, lexLoop_all ms, List.reverse_nil, List.nil_append]
+    show lexLoop strict pos own alt args (_ :: done) ks _ around = _
+    rw [lexNode]
+    unfold closed
+    split <;> rfl
+theorem lexLoop_all {strict : Bool} {pos : Nat} : ∀ (ks : List Raw) {own alt args : Nat} {done : List ParseNode} {id : Nat} {around : Unfinished},
+    lexLoop strict pos own alt args done ks id around =
+      lexOn strict pos (closed strict pos own alt args (done.reverse ++ (lexNodes strict pos ks id).1)) (lexNodes strict pos ks id).2 around
+  | [], own, alt, args, done, id, around => by
+    rw [lexNodes, List.append_nil]
+    match around with
+    | [] => rw [lexLoop]; rfl
+    | (.node .., _) :: _ => rw [lexLoop]; rfl
+    | (.absent, _) :: _ => rw [lexLoop]; rfl; exact nofun
+    | (.term .., _) :: _ => rw [lexLoop]; rfl; exact nofun
+  | k :: ks, own, alt, args, done, id, around => by
+    rw [lexLoop_node k, lexLoop_all ks, lexNodes, List.reverse_cons, List.append_assoc, List.singleton_append]
+end
+
+/-- `lexNode`, in a loop. -/
+def lexNodeByLoop (strict : Bool) (pos : Nat) (t : Raw) (id : Nat) : ParseNode × Nat :=
+  match t with
+  | .absent => (.absent, id)
+  | .leaf s e _ => (.term s e, id)
+  | .node alt args ks => lexLoop strict pos id alt args [] ks (if Nat.beq alt 0 then id else id + 1) []
+
+/-- spec 011 FR17: the loop is the definition. -/
+@[csimp] theorem lexNode_eq : @lexNode = @lexNodeByLoop := by
+  funext strict pos t id
+  cases t with
+  | absent => rw [lexNode]; rfl
+  | leaf => rw [lexNode]; rfl
+  | node alt args ks =>
+    rw [lexNodeByLoop, lexLoop_all, lexNode, List.reverse_nil, List.nil_append]
+    unfold closed
+    split <;> rfl
+
+/-- `lexNodes` with each tree in the loop, behind the finished nodes `done`, the last one first. -/
+def lexNodesLoop (strict : Bool) (pos : Nat) : (ks : List Raw) → (done : List ParseNode) → (id : Nat) → List ParseNode × Nat
+  | [], done, id => (done.reverse, id)
+  | k :: ks, done, id => match lexNodeByLoop strict pos k id with
+    | (n, id) => lexNodesLoop strict pos ks (n :: done) id
+
+theorem lexNodesLoop_eq (strict : Bool) (pos : Nat) : ∀ (ks : List Raw) (done : List ParseNode) (id : Nat),
+    lexNodesLoop strict pos ks done id = (done.reverse ++ (lexNodes strict pos ks id).1, (lexNodes strict pos ks id).2)
+  | [], done, id => by rw [lexNodesLoop, lexNodes, List.append_nil]
+  | k :: ks, done, id => by
+    rw [lexNodesLoop, ← lexNode_eq]
+    show lexNodesLoop strict pos ks (_ :: done) _ = _
+    rw [lexNodesLoop_eq strict pos ks, lexNodes, List.reverse_cons, List.append_assoc, List.singleton_append]
+
+/-- `lexNodes`, in a loop. -/
+def lexNodesByLoop (strict : Bool) (pos : Nat) (ks : List Raw) (id : Nat) : List ParseNode × Nat := lexNodesLoop strict pos ks [] id
+
+/-- spec 011 FR17: the loop is the definition. -/
+@[csimp] theorem lexNodes_eq : @lexNodes = @lexNodesByLoop := by
+  funext strict pos ks id
+  rw [lexNodesByLoop, lexNodesLoop_eq, List.reverse_nil, List.nil_append]
+
 /-- A Parse Node with what it covers. -/
 def withCover (c : ParseNode) : ParseNode → ParseNode
   | .node id alt args strict start stop kids _ =>

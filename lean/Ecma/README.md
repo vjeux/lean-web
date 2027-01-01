@@ -28,7 +28,7 @@ open Run Run.Test262 EcmaEngine
 def js (source : String) (p : Profile := .test262) (steps : Nat := 100000000) : IO (List String) := do
   let .ok program := program? p | return []
   let limits : Limits (M p) := { budget := steps, dropping := {} }
-  let ran : Run.Test262.Run (Live (M p)) := do
+  let ran : Run.Test262.Run (Live (M p) program) := do
     let (context, start) ← newRealm program limits
     runScript program { limits with held := [context] } context "script.js" (unitsOf source) start
   match ← ran.run with

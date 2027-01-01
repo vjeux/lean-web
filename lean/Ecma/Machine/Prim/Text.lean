@@ -386,7 +386,7 @@ def characterNumbers (σ : M.Store) : Value M → Option (List Nat)
 code point again. -/
 def codeUnitsAsCodePoints (_ : Env M) (args : List (Value M)) (σ : M.Store) : Res M (Value M) :=
   match args with
-  | [.str s] => newList ((M.strUnits s).map nat) σ
+  | [.str s] => newList (nats (M.strUnits s)) σ
   | _ => badArgs σ
 
 def codePointCount (_ : Env M) (args : List (Value M)) (σ : M.Store) : Res M (Value M) :=
@@ -428,7 +428,7 @@ def codePoint (_ : Env M) (args : List (Value M)) (σ : M.Store) : Res M (Value 
 def codePoints (_ : Env M) (args : List (Value M)) (σ : M.Store) : Res M (Value M) :=
   match args with
   | [v] => match codePointsVal σ v with
-    | some cps => newList (cps.map nat) σ
+    | some cps => newList (nats cps) σ
     | none => badArgs σ
   | _ => badArgs σ
 
@@ -622,7 +622,7 @@ def replaceAll (_ : Env M) (args : List (Value M)) (σ : M.Store) : Res M (Value
 
 def codeUnits (_ : Env M) (args : List (Value M)) (σ : M.Store) : Res M (Value M) :=
   match args with
-  | [.str s] => newList ((M.strUnits s).map nat) σ
+  | [.str s] => newList (nats (M.strUnits s)) σ
   | _ => badArgs σ
 
 /-- Whether a String starts with another one. -/
@@ -672,7 +672,7 @@ def trim (_ : Env M) (args : List (Value M)) (σ : M.Store) : Res M (Value M) :=
 def mapCodePoints (f : List Nat → List Nat) (args : List (Value M)) (σ : M.Store) : Res M (Value M) :=
   match args with
   | [v] => match codePointsVal σ v with
-    | some cps => newList ((f cps).map nat) σ
+    | some cps => newList (nats (f cps)) σ
     | none => badArgs σ
   | _ => badArgs σ
 

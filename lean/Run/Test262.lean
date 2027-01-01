@@ -125,9 +125,9 @@ def thrown {α : Type} (completion : String) (v : Value M) (c : Conf M) : Run α
   fail c completion name message
 
 /-- Run an algorithm of the host in the first agent to its end, within a budget of steps for the whole request. -/
-def runAlg (P : Machine.Program) (l : Limits M) (alg : AlgId) (args : List (Value M)) (r : Live M) :
-    Run (Value M × Live M) := do
-  let halt (why : Stop) (c : Conf M) : Run (Value M × Live M) :=
+def runAlg (P : Machine.Program) (l : Limits M) (alg : AlgId) (args : List (Value M)) (r : Live M P) :
+    Run (Value M × Live M P) := do
+  let halt (why : Stop) (c : Conf M) : Run (Value M × Live M P) :=
     let (completion, name, message) := stopped why
     fail c completion name message
   match r.run (call P alg args) with
@@ -158,12 +158,12 @@ def refused {α : Type} (P : Machine.Program) (goal : Name) (source : List Nat) 
 
 /-- Run the jobs that are waiting, and those that others start, to the end. An error that one of them did not catch is in the ledger: “Once evaluation
 of a Job starts, it must run to completion before evaluation of any other Job starts” (§9.5), and the others run all the same. -/
-def runTasks (P : Machine.Program) (l : Limits M) (r : Live M) : Run (Live M) := do
+def runTasks (P : Machine.Program) (l : Limits M) (r : Live M P) : Run (Live M P) := do
   let (_, r) ← runAlg P l n%"TestHost.RunTasks" [] r
   return r
 
 /-- `runTasks`, after which an error that nothing caught ends the request. -/
-def runJobs (P : Machine.Program) (l : Limits M) (r : Live M) : Run (Live M) := do
+def runJobs (P : Machine.Program) (l : Limits M) (r : Live M P) : Run (Live M P) := do
   let r ← runTasks P l r
   match r.state.ledger.errors.getLast? with
   | some e => fail r.state "throw" e.name e.message
@@ -172,7 +172,7 @@ def runJobs (P : Machine.Program) (l : Limits M) (r : Live M) : Run (Live M) := 
 /-- Run a script in the realm of `context`, then the jobs that are waiting: those of a script that throws, too, as in the shells of SpiderMonkey and
 JavaScriptCore. What the error says is what it said before they ran. -/
 def runScript (P : Machine.Program) (l : Limits M) (context : Value M) (path : String) (source : List Nat)
-    (r : Live M) : Run (Live M) := do
+    (r : Live M P) : Run (Live M P) := do
   let (v, r) ← runAlg P l n%"TestHost.RunScript"
     [context, .text (M.strOfUnits source), strOf path] r
   match v with
@@ -187,7 +187,7 @@ def runScript (P : Machine.Program) (l : Limits M) (context : Value M) (path : S
 
 /-- Say whether a source text is a program, and run nothing (spec 015 FR7). -/
 def parseOnly (P : Machine.Program) (l : Limits M) (context : Value M) (goal : Name) (source : List Nat)
-    (r : Live M) : Run (Live M) := do
+    (r : Live M P) : Run (Live M P) := do
   let (v, r) ← runAlg P l n%"TestHost.Parse" [context, .text (M.strOfUnits source), .enum goal] r
   match v with
   | .list errors => refused P goal source errors r.state
@@ -204,7 +204,7 @@ def rejection (c : Conf M) : Value M → Option (Value M)
 /-- Run a module in the realm of `context`: load the modules it imports, link it, evaluate it, and run the
 jobs that are waiting. An error before the evaluation is one of the resolution (test262's phases). -/
 def runModule (P : Machine.Program) (l : Limits M) (context : Value M) (path : String) (source : List Nat)
-    (r : Live M) : Run (Live M) := do
+    (r : Live M P) : Run (Live M P) := do
   let (v, r) ← runAlg P l n%"TestHost.LoadMain"
     [context, .text (M.strOfUnits source), strOf path] r
   let main ← match v with
@@ -225,7 +225,7 @@ def runModule (P : Machine.Program) (l : Limits M) (context : Value M) (path : S
   return r
 
 /-- The configuration with a new realm, and the realm's execution context. -/
-def newRealm (P : Machine.Program) (l : Limits M) : Run (Value M × Live M) := do
+def newRealm (P : Machine.Program) (l : Limits M) : Run (Value M × Live M P) := do
   let c ← match Machine.start P (TestHost M) n%"TestHost.NewRealm" [] {} with
     | .ok c => pure ⟨.ofConfig c, 0⟩
     | .error why =>
@@ -253,11 +253,11 @@ def Request.before (r : Request) : List String := if r.parse then [] else r.prel
 
 /-- Everything a request starts from: the configuration after the preludes, or the answer of the prelude
 that failed. -/
-structure Prepared (M : Model) where
+structure Prepared (M : Model) (P : Machine.Program) where
   /-- Each file with what stood in it, the last one first. -/
   preludes : List (String × String)
   budget : Nat
-  state : Except Answer (Value M × Live M)
+  state : Except Answer (Value M × Live M P)
 
 /-- The first agent cannot block. -/
 def cannotBlock (c : Conf M) : Conf M :=
@@ -271,7 +271,7 @@ def kept : Nat := 16
 /-- What a request starts from, among the configurations that are kept or new. After fewer of the preludes it is one that other
 requests may start from, so that is kept too. -/
 def prepared (P : Machine.Program) (budget : Nat) (dropping : Dropping) :
-    (preludes : List (String × String)) → (cache : List (Prepared M)) → IO (Prepared M × List (Prepared M))
+    (preludes : List (String × String)) → (cache : List (Prepared M P)) → IO (Prepared M P × List (Prepared M P))
   | preludes, cache => do
     if let some i := cache.findIdx? fun x => x.preludes == preludes && x.budget == budget then
       if let some x := cache[i]? then return (x, x :: cache.eraseIdx i)
@@ -289,7 +289,7 @@ def prepared (P : Machine.Program) (budget : Nat) (dropping : Dropping) :
         pure (state, cache)
     -- It is kept for other requests, so what no run can reach goes at once.
     let state := state.map fun (context, r) => (context, r.drop { every := some 0 } [context])
-    let x : Prepared M := { preludes, budget, state }
+    let x : Prepared M P := { preludes, budget, state }
     return (x, (x :: cache).take kept)
 
 /-- The preludes of a request as they are now, the last one first. -/
@@ -297,11 +297,11 @@ def Request.sources (r : Request) : IO (List (String × String)) :=
   r.before.reverse.mapM fun (file : String) => do return (file, ← IO.FS.readFile file)
 
 /-- Answer a request. -/
-def answer (P : Machine.Program) (dropping : Dropping) (prepared : Prepared M) (r : Request) : IO Answer := do
+def answer (P : Machine.Program) (dropping : Dropping) (prepared : Prepared M P) (r : Request) : IO Answer := do
   match prepared.state with
   | .error a => return a
   | .ok (context, start) =>
-    let start : Live M := { conf := .of (if r.canBlock then start.state else cannotBlock start.state) }
+    let start : Live M P := { conf := .of (if r.canBlock then start.state else cannotBlock start.state) }
     let l : Limits M := { budget := r.steps, dropping, held := [context] }
     let source ← IO.FS.readFile r.test
     let isModule := r.mode == "module"
@@ -314,7 +314,7 @@ def answer (P : Machine.Program) (dropping : Dropping) (prepared : Prepared M) (
     | .error a => return a
 
 /-- Prepare for a request and answer it. The answer says how often the runner had to compute a state again. -/
-def answerFrom (P : Machine.Program) (dropping : Dropping) (cache : List (Prepared M)) (r : Request) : IO (Answer × List (Prepared M)) := do
+def answerFrom (P : Machine.Program) (dropping : Dropping) (cache : List (Prepared M P)) (r : Request) : IO (Answer × List (Prepared M P)) := do
   let before ← recomputations.get
   let (start, cache) ← prepared P r.steps dropping (← r.sources) cache
   let a ← answer P dropping start r
@@ -343,8 +343,8 @@ def readRequest (j : Json) : Except String Request := do
            canBlock := ← j.getD "canBlock" Json.bool? true, parse := ← j.getD "parse" Json.bool? false }
 
 /-- Answer one request of a batch, with the configurations that are kept. -/
-def respond (P : Machine.Program) (dropping : Dropping) (cache : List (Prepared M)) (j : Json) :
-    Except String (IO (Json × List (Prepared M))) := do
+def respond (P : Machine.Program) (dropping : Dropping) (cache : List (Prepared M P)) (j : Json) :
+    Except String (IO (Json × List (Prepared M P))) := do
   let r ← readRequest j
   return do
     let (a, cache) ← answerFrom P dropping cache r

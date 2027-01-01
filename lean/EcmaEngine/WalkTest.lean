@@ -142,6 +142,28 @@ theorem walks_are_one_step : (begin_ (n%"AskHas", nested (tree n%"M.1" []) 20, [
     some (4, 525) := by
   decide +kernel
 
+/-! ## Deep trees
+
+A walk goes a thousand levels down at once. What is below is only counted, when nothing in it stops the walk; and otherwise it goes on from there. -/
+
+/-- A chain of 2,300 nodes around one that no rule is for, one with a rule of its own, and one that is looked for. -/
+def deep : List ParseNode := [tree n%"M.1" [], tree n%"F.1" [tree n%"S.1" []], tree n%"S.1" [leaf 3]].map fun inner => nested inner 2300
+
+/-- spec 011 FR19, FR5: both ways to run come to the same configuration for a question about these trees, with enough steps and where the budget ends above, in and below what is only counted. -/
+def deep_trees_are_counted : Bool :=
+  deep.all fun t => match begin_ (n%"AskHas", t, [.enum n%"S"]) with
+    | none => false
+    | some c => [100000, 30000, 20000, 9000].all fun n =>
+      let (a, c₁) := seen (run n program (host .v8) c [])
+      let (b, c₂) := seen (runKeeping n 0 program (host .v8) [] c []).1
+      -- and a walk that goes on past the end of the budget says by how much
+      let (r, _, more) := runKeeping n 50000 program (host .v8) [] c []
+      let (d, c₃) := seen r
+      let (e, c₄) := seen (run (n + more) program (host .v8) c [])
+      a.isSome == b.isSome && decide (c₁ = c₂) && d.isSome == e.isSome && decide (c₃ = c₄)
+
+#guard deep_trees_are_counted
+
 /-! ## What is refused -/
 
 /-- A way to walk: from the frames of a configuration, the frames that it goes on with, and the number of steps. -/

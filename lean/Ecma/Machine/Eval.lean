@@ -1035,9 +1035,56 @@ def earlyByLoop (P : Program) (tree : Ref) (ns : List ParseNode) : List (Value M
 @[csimp] theorem earlyErrorClosures_eq : @earlyErrorClosures = @earlyByLoop := by
   funext M P tree ns; rw [earlyByLoop, earlyLoop_eq]; rfl
 
+/-- The rules of the nodes of a tree that are asked. -/
+def earlyErrorsIn (P : Program) (tree : Ref) (n : ParseNode) : List (Value M) := earlyErrorClosures P tree (n.earlyErrorNodes false [])
+
+/-- Go over the nodes that are left and put their rules on `done`, the last one first. Few nodes have a rule, and a list of all nodes would be as long as the text. -/
+def earlyIn (P : Program) (tree : Ref) (done : List (Value M)) (left : ParseNode.Left Bool) : List (Value M) :=
+  match left with
+  | [] => done.reverse
+  | (first, n) :: left => match ParseNode.earlyTakes first n with
+    | true => match P.earlyErrors.find? n.alt with
+      | some rs => earlyIn P tree ((closuresFor tree n rs).reverseAux done) (ParseNode.earlyPush first n left)
+      | none => earlyIn P tree done (ParseNode.earlyPush first n left)
+    | false => earlyIn P tree done (ParseNode.earlyPush first n left)
+termination_by ParseNode.weight left
+decreasing_by all_goals exact ParseNode.earlyPush_down first n left
+
+theorem earlyIn_eq (P : Program) (tree : Ref) (done : List (Value M)) (left : ParseNode.Left Bool) (found : List ParseNode)
+    (h : done = (earlyErrorClosures P tree found.reverse).reverse) :
+    earlyIn P tree done left = earlyErrorClosures P tree (ParseNode.gather ParseNode.earlyTakes ParseNode.earlyPush ParseNode.earlyPush_down [] found left) := by
+  have append : ∀ (xs ys : List ParseNode), earlyErrorClosures (M := M) P tree (xs ++ ys) = earlyErrorClosures P tree xs ++ earlyErrorClosures P tree ys := fun xs ys => by
+    induction xs with
+    | nil => rfl
+    | cons x xs ih =>
+      rw [List.cons_append, earlyErrorClosures, earlyErrorClosures, ih]
+      split <;> simp
+  fun_induction earlyIn P tree done left generalizing found with
+  | case1 done => rw [ParseNode.gather, h, List.reverse_reverse, List.reverseAux_eq, List.append_nil]
+  | case2 done first n left ht rs hr ih =>
+    rw [ParseNode.gather, ht]
+    refine ih (n :: found) ?_
+    rw [h, List.reverse_cons, append, earlyErrorClosures, hr, earlyErrorClosures, List.reverseAux_eq, List.reverse_append]
+    simp only [List.append_nil]
+  | case3 done first n left ht hr ih =>
+    rw [ParseNode.gather, ht]
+    refine ih (n :: found) ?_
+    rw [h, List.reverse_cons, append, earlyErrorClosures, hr, earlyErrorClosures]
+    simp only [List.append_nil]
+  | case4 done first n left ht ih =>
+    rw [ParseNode.gather, ht]
+    exact ih found h
+
+def earlyErrorsByLoop (P : Program) (tree : Ref) (n : ParseNode) : List (Value M) := earlyIn P tree [] [(false, n)]
+
+/-- spec 011 FR17, FR15: the loop is the definition. -/
+@[csimp] theorem earlyErrorsIn_eq : @earlyErrorsIn = @earlyErrorsByLoop := by
+  funext M P tree n
+  rw [earlyErrorsByLoop, earlyIn_eq P tree [] _ [] rfl, earlyErrorsIn, ParseNode.earlyErrorNodes_eq]; rfl
+
 /-- The early error rules of a parsed text. -/
 def earlyErrorsOf (P : Program) : Res M (Value M) → Res M (Value M)
-  | .ok (.node tree n) σ => .ok (.rest (earlyErrorClosures P tree (n.earlyErrorNodes false []))) σ
+  | .ok (.node tree n) σ => .ok (.rest (earlyErrorsIn P tree n)) σ
   | .ok _ σ => .fail (.stuck n%"not a Parse Node") σ
   | .fail why σ => .fail why σ
 

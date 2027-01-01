@@ -24,7 +24,6 @@ run language
 run staging
 
 named: passes with its limit in tests/long-runs.toml, and not with the release's budget
-  built-ins/Function/prototype/toString/built-in-function-object.js [non-strict, strict]
   built-ins/TypedArray/prototype/copyWithin/coerced-values-end-detached-prototype.js [non-strict, strict]
   built-ins/TypedArray/prototype/copyWithin/coerced-values-end-detached.js [non-strict, strict]
   built-ins/TypedArray/prototype/copyWithin/coerced-values-start-detached.js [non-strict, strict]
@@ -45,6 +44,8 @@ named: passes with its limit in tests/long-runs.toml, and not with the release's
   staging/sm/Date/dst-offset-caching-7-of-8.js [non-strict, strict]
   staging/sm/Date/dst-offset-caching-8-of-8.js [non-strict, strict]
   staging/sm/JSON/parse-mega-huge-array.js [non-strict, strict]
+  staging/sm/RegExp/unicode-braced.js [non-strict, strict]
+  staging/sm/RegExp/unicode-class-braced.js [non-strict, strict]
   staging/sm/String/unicode-braced.js [non-strict, strict]
   staging/sm/TypedArray/element-setting-converts-using-ToNumber.js [non-strict, strict]
   staging/sm/TypedArray/set-same-buffer-different-source-target-types.js [non-strict, strict]
@@ -56,6 +57,7 @@ release: passes with the release's budget, and not with the cycle's
   annexB/built-ins/RegExp/RegExp-leading-escape-BMP.js [non-strict, strict]
   annexB/built-ins/RegExp/RegExp-trailing-escape-BMP.js [non-strict, strict]
   built-ins/Array/prototype/concat/Array.prototype.concat_large-typed-array.js [non-strict, strict]
+  built-ins/Function/prototype/toString/built-in-function-object.js [non-strict, strict]
   built-ins/Iterator/zip/basic-longest.js [non-strict, strict]
   built-ins/Iterator/zip/basic-shortest.js [non-strict, strict]
   built-ins/Iterator/zipKeyed/basic-longest.js [non-strict, strict]
@@ -781,7 +783,3 @@ long: passes, with more steps than a landing waits for
   staging/sm/expressions/object-literal-__proto__.js [non-strict, strict]
   staging/sm/misc/getter-setter-outerize-this.js [non-strict, strict]
   staging/sm/regress/regress-1507322-deep-weakmap.js [non-strict, strict]
-
-crash-release: out of memory
-  staging/sm/RegExp/unicode-braced.js [non-strict, strict]
-  staging/sm/RegExp/unicode-class-braced.js [non-strict, strict]

@@ -27,11 +27,16 @@ variable {α β γ : Type}
 /-- A state that is kept as it is. -/
 def of (a : α) : Again α := { state := a, start := a, changes := [], eq := rfl }
 
-/-- One change more, which also gives something else. -/
-def run (x : Again α) (f : α → β × α) : β × Again α :=
+/-- One change more, which also gives something else. `f` makes it. When the state is computed again, `g` makes the same one from what `says` takes of the rest: that, and what `g` has itself, stays in memory as
+long as the run does. -/
+@[noinline] def runAs {κ : Type} (x : Again α) (f : α → β × α) (says : β → κ) (g : κ → α → α) (h : ∀ a, (f a).2 = g (says (f a).1) a) : β × Again α :=
   match x with
-  | { state, start, changes, eq } => match h : f state with
-    | (b, state') => (b, { state := state', start, changes := (fun a => (f a).2) :: changes, eq := by rw [List.foldr_cons, eq]; exact congrArg Prod.snd h })
+  | { state, start, changes, eq } => match hf : f state with
+    | (b, state') =>
+      (b, { state := state', start, changes := g (says b) :: changes, eq := by have := h state; rw [hf] at this; rw [List.foldr_cons, eq]; exact this.symm })
+
+/-- One change more, which also gives something else. -/
+def run (x : Again α) (f : α → β × α) : β × Again α := x.runAs f (fun _ => ()) (fun _ a => (f a).2) fun _ => rfl
 
 /-- The state, computed again. `watch` sees that it is, and changes nothing. -/
 def again (watch : (Unit → α) → Unit → α) (start : α) (changes : List (α → α)) : Thunk α :=

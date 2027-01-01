@@ -72,14 +72,30 @@ def mark (gs : List Asked) : List Ch → Res (List Ch)
 
 /-! ### In a loop
 
-`mark` takes a stack frame for each code point. The code that runs goes along the text turned around (spec 011 FR17). -/
+`mark` takes a stack frame for each code point. The code that runs goes along the text turned around (spec 011 FR17). And where a code point has the same nonterminals written on it as the next one, they are there once:
+a pattern can have millions of digits. -/
+
+/-- `c`, whose list of nonterminals is that of the next code point where both are the same. -/
+@[inline] def withNext (c : Ch) : List Ch → Ch
+  | d :: _ => match decEq d.ahead c.ahead with
+    | isTrue _ => { c with ahead := d.ahead }
+    | isFalse _ => c
+  | [] => c
+
+theorem withNext_eq (c : Ch) (cs : List Ch) : withNext c cs = c := by
+  unfold withNext
+  split
+  · split
+    · next e _ => rw [e]
+    · rfl
+  · rfl
 
 /-- Go on with the code points `cs`, the last one first, before the marked text `done`. -/
 def markOnto (gs : List Asked) : (cs done : List Ch) → Res (List Ch)
   | [], done => .ok done
   | c :: cs, done =>
     match L.markOne done (L.bitsAt c) gs c with
-    | .ok c => markOnto gs cs (c :: done)
+    | .ok c => markOnto gs cs (withNext c done :: done)
     | .ambiguous => .ambiguous
     | .limit => .limit
 
@@ -107,7 +123,7 @@ theorem markOnto_eq {gs : List Asked} : ∀ (cs : List Ch) {bs done : List Ch}, 
         | .limit => .limit := by rw [mark, h]
     rw [markOnto, List.reverse_cons, List.append_assoc, List.singleton_append]
     cases hc : L.markOne done (L.bitsAt c) gs c with
-    | ok c' => rw [hc] at one; exact markOnto_eq cs one
+    | ok c' => rw [hc] at one; simp only [withNext_eq]; exact markOnto_eq cs one
     | ambiguous => rw [hc] at one; rw [L.mark_append (fun _ => by rw [one]; nofun), one]
     | limit => rw [hc] at one; rw [L.mark_append (fun _ => by rw [one]; nofun), one]
 

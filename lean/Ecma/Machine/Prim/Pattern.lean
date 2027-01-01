@@ -166,7 +166,7 @@ def characterRange (_ : Env M) (args : List (Value M)) (σ : M.Store) : Res M (V
 def onlyElement (_ : Env M) (args : List (Value M)) (σ : M.Store) : Res M (Value M) :=
   match args with
   | [.charSet A] => match A.elements with
-    | [s] => newList (s.map nat) σ
+    | [s] => newList (nats s) σ
     | _ => badArgs σ
   | _ => badArgs σ
 
@@ -186,14 +186,14 @@ def singleCharacters (_ : Env M) (args : List (Value M)) (σ : M.Store) : Res M 
 def newLists : List (List Nat) → M.Store → List (Value M) × M.Store
   | [], σ => ([], σ)
   | s :: ss, σ => match M.alloc σ n%"List" [] with
-    | (r, σ) => match newLists ss (M.setElems σ r (s.map nat)) with
+    | (r, σ) => match newLists ss (M.setElems σ r (nats s)) with
       | (vs, σ) => (.list r :: vs, σ)
 
 /-- `newLists` in a loop. -/
 def newListsLoop : (done : List (Value M)) → List (List Nat) → M.Store → List (Value M) × M.Store
   | done, [], σ => (done.reverse, σ)
   | done, s :: ss, σ => match M.alloc σ n%"List" [] with
-    | (r, σ) => newListsLoop (.list r :: done) ss (M.setElems σ r (s.map nat))
+    | (r, σ) => newListsLoop (.list r :: done) ss (M.setElems σ r (nats s))
 
 theorem newListsLoop_eq : ∀ (ss : List (List Nat)) (done : List (Value M)) (σ : M.Store),
     newListsLoop done ss σ = (done.reverse ++ (newLists ss σ).1, (newLists ss σ).2)

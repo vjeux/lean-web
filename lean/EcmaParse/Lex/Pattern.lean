@@ -26,6 +26,45 @@ def Raw.countAll (alts : List Name) : List Raw → Nat
   | k :: ks => k.count alts + Raw.countAll alts ks
 end
 
+/-- `n`, and one more when `alt` is one of the alternatives. -/
+def oneMore (alts : List Name) (alt n : Nat) : Nat := match alts.any (Nat.beq alt) with
+  | true => n + 1
+  | false => n
+
+/-- `n` and how many nodes of the lists of trees `ks` and `more` match one of the alternatives. -/
+def Raw.countLoop (alts : List Name) (n : Nat) (ks : List Raw) (more : List (List Raw)) : Nat :=
+  match ks with
+  | [] => match more with
+    | [] => n
+    | ks :: more => Raw.countLoop alts n ks more
+  | .absent :: ks => Raw.countLoop alts n ks more
+  | .leaf .. :: ks => Raw.countLoop alts n ks more
+  | .node alt _ ms :: ks => Raw.countLoop alts (oneMore alts alt n) ms (ks :: more)
+termination_by 2 * sizeOf ks + Raw.weight more
+decreasing_by all_goals simp only [Raw.weight, List.cons.sizeOf_spec, List.nil.sizeOf_spec, Raw.node.sizeOf_spec]; omega
+
+/-- The same of the lists that are left. -/
+def Raw.countMore (alts : List Name) : List (List Raw) → Nat
+  | [] => 0
+  | ks :: more => Raw.countAll alts ks + Raw.countMore alts more
+
+theorem Raw.countLoop_eq (alts : List Name) (n : Nat) (ks : List Raw) (more : List (List Raw)) :
+    Raw.countLoop alts n ks more = n + Raw.countAll alts ks + Raw.countMore alts more := by
+  fun_induction Raw.countLoop alts n ks more with
+  | case1 n => simp only [Raw.countAll, Raw.countMore, Nat.add_zero]
+  | case2 n ks more ih => rw [ih]; simp only [Raw.countAll, Raw.countMore]; omega
+  | case3 n more ks ih => rw [ih]; simp only [Raw.countAll, Raw.count]; omega
+  | case4 n more _ _ _ ks ih => rw [ih]; simp only [Raw.countAll, Raw.count]; omega
+  | case5 n more alt _ ms ks ih => rw [ih]; simp only [oneMore, Raw.countAll, Raw.count, Raw.countMore]; split <;> omega
+
+/-- `Raw.count`, in a loop: a tree can be as deep as its text is long. -/
+def Raw.countByLoop (alts : List Name) (r : Raw) : Nat := Raw.countLoop alts 0 [r] []
+
+/-- spec 011 FR17: the loop is the definition. -/
+@[csimp] theorem Raw.count_eq : @Raw.count = @Raw.countByLoop := by
+  funext alts r
+  rw [Raw.countByLoop, Raw.countLoop_eq]; simp only [Raw.countAll, Raw.countMore]; omega
+
 /-- What the lexical grammar takes from elsewhere, for a pattern with `n` groups. -/
 def Unicode.with (U : Unicode) (n : Nat) : Unicode := { U with groups := n }
 

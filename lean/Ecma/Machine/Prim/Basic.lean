@@ -134,6 +134,37 @@ def int (n : Int) : Value M := .math (.int n)
 /-- A natural number, as a value. -/
 def nat (n : Nat) : Value M := .math (.int (Int.ofNat n))
 
+/-- Natural numbers, as values. -/
+@[reducible] def nats (ns : List Nat) : List (Value M) := ns.map nat
+
+/-- The values of `ns` behind those that are there, the last one first. `v` is the value of the number before them, `n`: where the same number comes again, it is the same value in memory. A text can have
+millions of characters that are all alike. -/
+def natsLoop (done : List (Value M)) (n : Nat) (v : Value M) (h : v = nat n) : List Nat → List (Value M)
+  | [] => done.reverse
+  | m :: ms => match decEq m n with
+    | isTrue _ => natsLoop (v :: done) n v h ms
+    | isFalse _ => let w := nat m; natsLoop (w :: done) m w rfl ms
+
+theorem natsLoop_eq : ∀ (ns : List Nat) (done : List (Value M)) (n : Nat) (v : Value M) (h : v = nat n), natsLoop done n v h ns = done.reverse ++ ns.map nat
+  | [], done, _, _, _ => by rw [natsLoop, List.map_nil, List.append_nil]
+  | m :: ms, done, n, v, h => by
+    unfold natsLoop
+    split
+    · next e _ => rw [natsLoop_eq ms, List.reverse_cons, List.append_assoc, List.singleton_append, List.map_cons, h, e]
+    · rw [natsLoop_eq ms, List.reverse_cons, List.append_assoc, List.singleton_append, List.map_cons]
+
+/-- `nats`, where equal neighbors are one value in memory. -/
+def natsByLoop : List Nat → List (Value M)
+  | [] => []
+  | n :: ns => let v := nat n; natsLoop [v] n v rfl ns
+
+/-- spec 011 FR15: the loop is the definition. -/
+@[csimp] theorem nats_eq : @nats = @natsByLoop := by
+  funext M ns
+  cases ns with
+  | nil => rfl
+  | cons n ns => rw [natsByLoop, natsLoop_eq]; rfl
+
 /-- ~empty~ -/
 def empty : Value M := .enum n%"empty"
 

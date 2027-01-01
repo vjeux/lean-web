@@ -114,6 +114,49 @@ def Raw.cpsAll : List Raw → List Nat → List Nat
   | k :: ks, acc => k.cps (Raw.cpsAll ks acc)
 end
 
+/-! ### In a loop
+
+A tree can be as deep as its text is long: |HexDigits| has |HexDigits| in it. The code that runs keeps the lists that are left in another one, and what it has found, the last one first (spec 011 FR17). -/
+
+/-- How much is left. -/
+noncomputable def Raw.weight : List (List Raw) → Nat
+  | [] => 0
+  | ks :: more => 2 * sizeOf ks + Raw.weight more
+
+/-- Put the code points of the lists of trees `ks` and `more` on `done`, the last one first. -/
+def Raw.cpsLoop (done : List Nat) (ks : List Raw) (more : List (List Raw)) : List Nat :=
+  match ks with
+  | [] => match more with
+    | [] => done
+    | ks :: more => Raw.cpsLoop done ks more
+  | .absent :: ks => Raw.cpsLoop done ks more
+  | .leaf _ _ c :: ks => Raw.cpsLoop (c :: done) ks more
+  | .node _ _ ms :: ks => Raw.cpsLoop done ms (ks :: more)
+termination_by 2 * sizeOf ks + Raw.weight more
+decreasing_by all_goals simp only [Raw.weight, List.cons.sizeOf_spec, List.nil.sizeOf_spec, Raw.node.sizeOf_spec]; omega
+
+/-- The code points of the lists that are left, in front of `acc`. -/
+def Raw.cpsMore : List (List Raw) → List Nat → List Nat
+  | [], acc => acc
+  | ks :: more, acc => Raw.cpsAll ks (Raw.cpsMore more acc)
+
+theorem Raw.cpsLoop_eq (done : List Nat) (ks : List Raw) (more : List (List Raw)) (acc : List Nat) :
+    (Raw.cpsLoop done ks more).reverseAux acc = done.reverseAux (Raw.cpsAll ks (Raw.cpsMore more acc)) := by
+  fun_induction Raw.cpsLoop done ks more with
+  | case1 done => rfl
+  | case2 done ks more ih => exact ih
+  | case3 done more ks ih => rw [ih, Raw.cpsAll, Raw.cps]
+  | case4 done more _ _ c ks ih => rw [ih, Raw.cpsAll, Raw.cps]; rfl
+  | case5 done more _ _ ms ks ih => rw [ih, Raw.cpsMore, Raw.cpsAll, Raw.cps]
+
+/-- `Raw.cps`, in a loop. -/
+def Raw.cpsByLoop (r : Raw) (acc : List Nat) : List Nat := (Raw.cpsLoop [] [r] []).reverseAux acc
+
+/-- spec 011 FR17: the loop is the definition. -/
+@[csimp] theorem Raw.cps_eq : @Raw.cps = @Raw.cpsByLoop := by
+  funext r acc
+  rw [Raw.cpsByLoop, Raw.cpsLoop_eq, Raw.cpsAll, Raw.cpsAll]; rfl
+
 /-- Is the text `cs` one that `es` describes? -/
 def describes (U : Unicode) : List Elem → List Nat → Bool
   | [], [] => true

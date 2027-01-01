@@ -1,4 +1,4 @@
-import Ecma.ParseNode
+import Ecma.Gather
 
 /-!
 # What the text asks of a source text in prose
@@ -109,5 +109,60 @@ def legacyFunctionsIn (direct : Bool) : List ParseNode → (rest : List ParseNod
   | [], rest => rest
   | k :: ks, rest => legacyFunctions direct k (legacyFunctionsIn direct ks rest)
 end
+
+/-! ### In a loop
+
+A tree can be as deep as its text is long (`Ecma.ParseNode.gather`). -/
+
+def legacyTakes (direct : Bool) : ParseNode → Bool
+  | .node _ a .. => direct && Nat.beq (ParseNode.lhs 8 a) n%"FunctionDeclaration"
+  | _ => false
+
+/-- What `legacyFunctions` looks at next after a node. -/
+def legacyPush (direct : Bool) (n : ParseNode) (left : ParseNode.Left Bool) : ParseNode.Left Bool := match n with
+  | .node _ a _ _ _ _ ks _ => match Nat.beq (ParseNode.lhs 8 a) n%"FunctionDeclaration" || isOwnCode (ParseNode.lhs 8 a) with
+    | true => left
+    | false => match isListPart (ParseNode.lhs 8 a) with
+      | true => ParseNode.pushAll direct ks left
+      | false => ParseNode.pushAll (isBlockLike (ParseNode.lhs 8 a)) ks left
+  | _ => left
+
+theorem legacyPush_down (direct : Bool) (n : ParseNode) (left : ParseNode.Left Bool) :
+    ParseNode.weight (legacyPush direct n left) < ParseNode.weight ((direct, n) :: left) := by
+  cases n with
+  | node i a p s x y ks cs =>
+    have h₁ := ParseNode.weight_pushAll direct ks left
+    have h₂ := ParseNode.weight_pushAll (isBlockLike (ParseNode.lhs 8 a)) ks left
+    simp only [legacyPush, ParseNode.weight, ParseNode.node.sizeOf_spec]
+    split
+    · omega
+    · split <;> omega
+  | _ => simp only [legacyPush, ParseNode.weight]; omega
+
+/-- `legacyFunctions`, in a loop. -/
+def legacyFunctionsByLoop (direct : Bool) (n : ParseNode) (rest : List ParseNode) : List ParseNode :=
+  ParseNode.gather legacyTakes legacyPush legacyPush_down rest [] [(direct, n)]
+
+/-- spec 011 FR17: the loop is the definition. -/
+@[csimp] theorem legacyFunctions_eq : @legacyFunctions = @legacyFunctionsByLoop := by
+  funext direct n rest
+  have absent (d : Bool) (r : List ParseNode) : legacyFunctions d .absent r = r := by rw [legacyFunctions]; exact nofun
+  have term (d : Bool) (u v : Nat) (r : List ParseNode) : legacyFunctions d (.term u v) r = r := by rw [legacyFunctions]; exact nofun
+  refine .trans rfl (ParseNode.gather_eq (F := legacyFunctions) (fun direct n left => ?_) [] [(direct, n)]).symm
+  have below := ParseNode.all_pushAll (F := legacyFunctions) (G := legacyFunctionsIn) rest (fun _ _ => by rw [legacyFunctionsIn]) (fun _ _ _ _ => by rw [legacyFunctionsIn])
+    absent term
+  cases n with
+  | absent => exact absent ..
+  | term => exact term ..
+  | node i a p s x y ks cs =>
+    conv => lhs; unfold legacyFunctions
+    simp only [legacyTakes, legacyPush]
+    cases Nat.beq (ParseNode.lhs 8 a) n%"FunctionDeclaration" with
+    | true => cases direct <;> rfl
+    | false =>
+      simp only [Bool.and_false, Bool.false_or]
+      cases isOwnCode (ParseNode.lhs 8 a) with
+      | true => rfl
+      | false => cases isListPart (ParseNode.lhs 8 a) <;> exact (below ..).symm
 
 end Ecma.Machine

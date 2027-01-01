@@ -76,14 +76,44 @@ def pausedAt (P : Machine.Program) (agents : List (Agent M)) (jumped k : Nat) : 
     let what := (nextCall P c).map fun (alg, args) => Host.Test.need alg args c.store c.host
     (.needs what, ⟨Cluster.put agents k c, jumped⟩)
 
-/-- Run the agent `k` until the run has taken `last` steps or it needs something. -/
-def piece (P : Machine.Program) (last k : Nat) (choices : List Choice) (c : Conf M) : Paused M × Conf M :=
+/-- Run the agent `k` until the run has taken `last` steps, and `past` more, or it needs something. -/
+def piece (P : Machine.Program) (last k : Nat) (choices : List Choice) (c : Conf M) (past : Nat := 0) : Paused M × Conf M :=
   match c with
   | ⟨C, jumped⟩ =>
     let agents := C.agents
     match Cluster.config (Host.Test.agents M) C k with
     | none => (.cannotGoOn, ⟨C, jumped⟩)
-    | some c => pausedAt P agents jumped k (Machine.run (last - c.steps) P (TestHost M) c choices)
+    | some c => pausedAt P agents jumped k (Machine.run (last - c.steps + past) P (TestHost M) c choices)
+
+/-- What else comes of a piece that keeps the texts that the run has parsed. -/
+structure Left (M : Model) (P : Machine.Program) where
+  paused : Paused M
+  trees : Trees M P.parser
+  /-- How many steps the piece went on past its end, in the middle of a walk. -/
+  past : Nat
+
+/-- The same with the texts that the run has parsed, which the next piece gets. Where the end of the piece is in the middle of a walk, it goes on to the end of that, but not past `most` steps of the run: an
+activation for each node that the walk is in would stay in memory otherwise. -/
+def keepingPiece (P : Machine.Program) (last most k : Nat) (choices : List Choice) (trees : Trees M P.parser) (c : Conf M) : Left M P × Conf M :=
+  match c with
+  | ⟨C, jumped⟩ =>
+    let agents := C.agents
+    match Cluster.config (Host.Test.agents M) C k with
+    | none => (⟨.cannotGoOn, trees, 0⟩, ⟨C, jumped⟩)
+    | some c => match Machine.runKeeping (last - c.steps) (most - last) P (TestHost M) trees c choices with
+      | (r, trees, past) => match pausedAt P agents jumped k r with
+        | (paused, c) => (⟨paused, trees, past⟩, c)
+
+/-- spec 011 FR19, FR15, spec 002 FR3: whatever texts are kept, such a piece is a piece of the run. -/
+theorem keepingPiece_is_a_piece (P : Machine.Program) (last most k : Nat) (choices : List Choice) (trees : Trees M P.parser) (c : Conf M) :
+    ((keepingPiece P last most k choices trees c).1.paused, (keepingPiece P last most k choices trees c).2) =
+      piece P last k choices c (keepingPiece P last most k choices trees c).1.past := by
+  obtain ⟨C, jumped⟩ := c
+  unfold keepingPiece piece
+  simp only
+  split
+  · rfl
+  · next c _ => rw [← (Machine.runKeeping_eq (last - c.steps) (most - last) P (TestHost M) trees c choices).1]
 
 /-- The same with notes about the steps on its way. -/
 def notedPiece (P : Machine.Program) (last k : Nat) (choices : List Choice) (notes : Reached.Notes) (c : Conf M) : (Paused M × Reached.Notes) × Conf M :=
@@ -104,7 +134,7 @@ theorem notedPiece_is_the_piece (P : Machine.Program) (last k : Nat) (choices : 
   simp only
   split
   · rfl
-  · next c _ => rw [← Reached.noting_is_the_run (Reached.Notes.add P) P (last - c.steps) c choices notes]
+  · next c _ => rw [Nat.add_zero, ← Reached.noting_is_the_run (Reached.Notes.add P) P (last - c.steps) c choices notes]
 
 /-! ## What stays in memory -/
 
@@ -177,9 +207,10 @@ structure Dropping where
   /-- Of everything, also of what the run can still reach. That is computed again then, so a test sees that no answer depends on it. -/
   all : Bool := false
 
-/-- The state of a run, with what it takes to compute it again. -/
-structure Live (M : Model) where
+/-- The state of a run, with what it takes to compute it again, and the texts that it has parsed last. -/
+structure Live (M : Model) (P : Machine.Program) where
   conf : Again (Conf M)
+  trees : Trees M P.parser := []
   /-- After how many steps the run last let go of what it couldn't reach. -/
   dropped : Nat := conf.state.steps
   /-- How much there was to look at then: activations, parts of values that can be shared, and what stayed in the store (`Ops.forget`). -/
@@ -187,17 +218,35 @@ structure Live (M : Model) where
 
 namespace Live
 
-abbrev state (r : Live M) : Conf M := r.conf.state
+variable {P : Machine.Program}
+
+abbrev state (r : Live M P) : Conf M := r.conf.state
 
 /-- One change of the state. -/
-def run {β : Type} (r : Live M) (f : Conf M → β × Conf M) : β × Live M :=
+def run {β : Type} (r : Live M P) (f : Conf M → β × Conf M) : β × Live M P :=
   match r with
-  | { conf, dropped, stayed } => match conf.run f with
-    | (b, conf) => (b, { conf, dropped, stayed })
+  | { conf, trees, dropped, stayed } => match conf.run f with
+    | (b, conf) => (b, { conf, trees, dropped, stayed })
+
+/-- A piece of the run of agent `k`, which ends after `last` steps of the run, or in the middle of a walk after at most `most`. What computes the state again has no texts: then each of them is parsed again. -/
+def piece (r : Live M P) (last most k : Nat) (choices : List Choice) : Paused M × Live M P :=
+  match r with
+  | { conf, trees, dropped, stayed } =>
+    match conf.runAs (keepingPiece P last most k choices trees) (·.past) (fun past c => (Run.piece P last k choices c past).2)
+      (fun c => congrArg Prod.snd (keepingPiece_is_a_piece P last most k choices trees c)) with
+    | (⟨paused, trees, _⟩, conf) => (paused, { conf, trees, dropped, stayed })
+
+/-- The same with notes about its steps. It parses every text again. -/
+def notedPiece (r : Live M P) (last k : Nat) (choices : List Choice) (notes : Reached.Notes) : (Paused M × Reached.Notes) × Live M P :=
+  match r with
+  | { conf, trees, dropped, stayed } =>
+    match conf.runAs (Run.notedPiece P last k choices notes) (fun _ => ()) (fun _ c => (Run.piece P last k choices c).2)
+      (fun c => congrArg Prod.snd (notedPiece_is_the_piece P last k choices notes c)) with
+    | (paused, conf) => (paused, { conf, trees, dropped, stayed })
 
 /-- When the run lets go of values the next time. The search for what it can reach takes about a step's time for each thing that it looks at, so there
 are eight times as many steps between two of them, and a million at least. -/
-def dropsAt (d : Dropping) (r : Live M) : Nat :=
+def dropsAt (d : Dropping) (r : Live M P) : Nat :=
   r.dropped + match d.every with
     | some n => max n 1
     | none => max 1000000 (8 * r.stayed)
@@ -208,19 +257,19 @@ def withStore (c : Conf M) (σ : M.Store) : Conf M := { c with cluster := { c.cl
 theorem withStore_store (c : Conf M) : withStore c c.store = c := rfl
 
 /-- Let go of what the run can't reach, if it is time for that. -/
-def drop (d : Dropping) (held : List (Value M)) (r : Live M) : Live M :=
+def drop (d : Dropping) (held : List (Value M)) (r : Live M P) : Live M P :=
   if r.state.steps < r.dropsAt d then r else
     let steps := r.state.steps
     let activations := activationsOf r.state
     let (been, roots) := if d.all then ({}, []) else rootsOf held r.state
     match r with
-    | { conf, .. } =>
+    | { conf, trees, .. } =>
       match conf.forget (·.store) withStore withStore_store counted (fun _ => rfl) look been roots with
-      | ((been, stayed), conf) => { conf, dropped := steps, stayed := activations + been.size + stayed }
+      | ((been, stayed), conf) => { conf, trees, dropped := steps, stayed := activations + been.size + stayed }
 
 /-- spec 011 FR15, spec 002 FR3: letting go of values changes no state. -/
-theorem state_drop (d : Dropping) (held : List (Value M)) (r : Live M) : (r.drop d held).state = r.state := by
-  obtain ⟨conf, dropped, stayed⟩ := r
+theorem state_drop (d : Dropping) (held : List (Value M)) (r : Live M P) : (r.drop d held).state = r.state := by
+  obtain ⟨conf, trees, dropped, stayed⟩ := r
   unfold drop
   split
   · rfl
@@ -249,12 +298,12 @@ inductive Turn (M : Model) where
   | cannotGoOn
 
 /-- Run one agent until it has to wait or the run has taken `last` steps, and give it what it needs. -/
-partial def turn (P : Machine.Program) (l : Limits M) (last k : Nat) (r : Live M) (choices : List Choice) : IO (Turn M × Live M) := do
+partial def turn (P : Machine.Program) (l : Limits M) (last k : Nat) (r : Live M P) (choices : List Choice) : IO (Turn M × Live M P) := do
   let r := r.drop l.dropping l.held
   let until_ := min last (r.dropsAt l.dropping)
   let (paused, r) ← match ← Reached.notes.modifyGet fun notes => (notes, none) with
-    | none => pure (r.run (piece P until_ k choices))
-    | some notes => match r.run (notedPiece P until_ k choices notes) with
+    | none => pure (r.piece until_ last k choices)
+    | some notes => match r.notedPiece until_ k choices notes with
       | ((paused, notes), r) => do Reached.notes.set (some notes); pure (paused, r)
   match paused with
   | .done v => return (.done v, r)
@@ -299,8 +348,8 @@ def beginAgent (P : Machine.Program) (k : Nat) (c : Conf M) : Option (Option Sto
 
 /-- Let the agents take turns, from the agent `k` on, until the algorithm of the first one returns. The last `waiting` agents
 could not go on, the first of them at the time `wake`. -/
-partial def takeTurns (P : Machine.Program) (l : Limits M) (r : Live M) (k waiting : Nat) (wake : Option Nat) :
-    IO (Ended M × Live M) := do
+partial def takeTurns (P : Machine.Program) (l : Limits M) (r : Live M P) (k waiting : Nat) (wake : Option Nat) :
+    IO (Ended M × Live M P) := do
   let count := 1 + ((Host.Test.agents M).started r.state.host).length
   if waiting ≥ count then
     match wake with

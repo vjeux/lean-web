@@ -387,6 +387,119 @@ def loop (A : Nat) (start : Bool) : Nat → Work → Outcome
           | none => .syntaxError k.start
         else .syntaxError k.start
 
+/-! ### One token at a time in memory
+
+A token is read under the goal symbol of a restriction first, and often again under the one that the grammar asks for. Its tree can be as long as the source, when that is one literal. So the code that runs lets go of
+the first one before it reads the second. -/
+
+/-- `nextToken`, where nothing else has `ahead`: it is gone when the token is read again. -/
+def nextLetting (start : Bool) (st : St) (ts : List Token) (rest : List Ch) (ahead : Next) : Res Next :=
+  match ahead with
+  | .tok nl src m true => .ok (.tok nl src m true)
+  | ahead =>
+    match P.regExp.any (st.permits P.C), P.tail.any (st.permits P.C) with
+    | true, true => P.next P.goals.regExpOrTail rest (if ts.isEmpty && start then P.goals.hashbang else P.goals.regExpOrTail) rest false true
+    | true, false => P.next P.goals.regExp rest (if ts.isEmpty && start then P.goals.hashbang else P.goals.regExp) rest false true
+    | false, true => P.next P.goals.tail rest (if ts.isEmpty && start then P.goals.hashbang else P.goals.tail) rest false true
+    | false, false => .ok ahead
+
+theorem nextLetting_eq (start : Bool) (w : Work) : P.nextLetting start w.st w.ts w.rest w.ahead = P.nextToken start w := by
+  obtain ⟨st, ts, rest, ahead⟩ := w
+  cases ahead with
+  | tok nl src m any => cases any <;> rfl
+  | _ => rfl
+
+/-- `loop`, with the parts of a `Work` by themselves. -/
+def loopLetting (A : Nat) (start : Bool) : Nat → St → List Token → List Ch → Next → Outcome
+  | 0, _, _, _, _ => .limit
+  | f + 1, st, ts, rest, ahead =>
+    match P.nextLetting start st ts rest ahead with
+    | .ambiguous => .ambiguous
+    | .limit => .limit
+    | .ok (.bad src) => .syntaxError (Token.source src 0).start
+    | .ok (.fin _) =>
+      let w : Work := ⟨st, ts, rest, .fin false⟩
+      match P.finish A w with
+      | some t => .tree w.ts.reverse t
+      | none =>
+        let pos := w.lastStop
+        match P.push w (.semicolon false pos []) (P.semiTerms false pos) with
+        | some (.ok w') =>
+          match P.finish A w' with
+          | some t => .tree w'.ts.reverse t
+          | none => .syntaxError pos
+        | some .ambiguous => .ambiguous
+        | some .limit => .limit
+        | none => .syntaxError pos
+    | .ok (.tok nl src m _) =>
+      let w : Work := ⟨st, ts, rest, .fin false⟩
+      let k := Token.source src m.st.i
+      match P.push w k (P.tokenTerms P.toks src m.st) with
+      | some (.ok ⟨st, ts, rest, ahead⟩) => loopLetting A start f st ts rest ahead
+      | some .ambiguous => .ambiguous
+      | some .limit => .limit
+      | none =>
+        let anywhere := nl && !P.divides w src || decide (k.text = [0x7D])
+        if anywhere || decide (w.ts.head?.map Token.text = some [0x29]) then
+          let pos := w.lastStop
+          match P.push w (.semicolon (!anywhere) pos src) (P.semiTerms (!anywhere) pos) with
+          | some (.ok ⟨st, ts, rest, ahead⟩) => loopLetting A start f st ts rest ahead
+          | some .ambiguous => .ambiguous
+          | some .limit => .limit
+          | none => .syntaxError k.start
+        else .syntaxError k.start
+
+theorem loopLetting_eq (A : Nat) (start : Bool) : ∀ (f : Nat) (w : Work), P.loopLetting A start f w.st w.ts w.rest w.ahead = P.loop A start f w
+  | 0, _ => rfl
+  | f + 1, w => by
+    have ih := loopLetting_eq A start f
+    unfold loopLetting loop
+    rw [nextLetting_eq]
+    cases P.nextToken start w with
+    | ambiguous | limit => rfl
+    | ok x => cases x with
+      | bad | fin => rfl
+      | tok nl src m any =>
+        show (match P.push w (Token.source src m.st.i) (P.tokenTerms P.toks src m.st) with
+          | some (.ok ⟨st, ts, rest, ahead⟩) => P.loopLetting A start f st ts rest ahead
+          | some .ambiguous => .ambiguous
+          | some .limit => .limit
+          | none => _) = (match P.push w (Token.source src m.st.i) (P.tokenTerms P.toks src m.st) with
+          | some (.ok w') => P.loop A start f w'
+          | some .ambiguous => .ambiguous
+          | some .limit => .limit
+          | none => _)
+        cases P.push w (Token.source src m.st.i) (P.tokenTerms P.toks src m.st) with
+        | some r => cases r with
+          | ok w' => exact ih w'
+          | ambiguous | limit => rfl
+        | none =>
+          simp only
+          have hd : P.divides ⟨w.st, w.ts, w.rest, .fin false⟩ src = P.divides w src := by cases src <;> rfl
+          rw [hd]
+          split
+          · show (match P.push w (.semicolon _ w.lastStop src) (P.semiTerms _ w.lastStop) with
+              | some (.ok ⟨st, ts, rest, ahead⟩) => P.loopLetting A start f st ts rest ahead
+              | some .ambiguous => .ambiguous
+              | some .limit => .limit
+              | none => _) = _
+            cases P.push w (.semicolon (!(nl && !P.divides w src || decide ((Token.source src m.st.i).text = [0x7D]))) w.lastStop src)
+              (P.semiTerms (!(nl && !P.divides w src || decide ((Token.source src m.st.i).text = [0x7D]))) w.lastStop) with
+            | some r => cases r with
+              | ok w' => exact ih w'
+              | ambiguous | limit => rfl
+            | none => rfl
+          · rfl
+
+/-- `loop`, as compiled code does it. -/
+def loopByParts (A : Nat) (start : Bool) (f : Nat) : Work → Outcome
+  | ⟨st, ts, rest, ahead⟩ => P.loopLetting A start f st ts rest ahead
+
+/-- spec 011 FR19, spec 015 FR17: the loop that lets go of a token before it reads it again is the definition. -/
+@[csimp] theorem loop_eq : @loop = @loopByParts := by
+  funext P A start f w
+  exact (P.loopLetting_eq A start f w).symm
+
 /-- Is a parse for `nt` one of a whole |Script| or |Module|? -/
 def startsScript (nt : Name) : Bool := Nat.beq nt n%"Script" || Nat.beq nt n%"Module"
 
