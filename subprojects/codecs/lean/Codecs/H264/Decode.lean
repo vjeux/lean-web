@@ -85,8 +85,6 @@ def missing (l : Linked) (type : Nat) (s : Notation.State) : Option String :=
   -- P and B slices look at other pictures, and SP and SI slices have transforms of their own.
   else if (l.number "slice_type" s).any (· % 5 < 2) then some "8.4"
   else if (l.number "slice_type" s).any (· % 5 != 2) then some "8.6"
-  -- Another picture for the case that the first one is lost.
-  else if is "redundant_pic_cnt" then some "7.4.3"
   -- A frame here has one depth for all of its planes.
   else if is "ChromaArrayType" && l.number "BitDepth_Y" s != l.number "BitDepth_C" s then some "7.4.2.1.1"
   else if is "entropy_coding_mode_flag" then some "9.3"
@@ -173,6 +171,10 @@ def decodeUnit (l : Linked) (data : ByteArray) (d : Decoder) : Decoder × List F
     let (d, frames, end_) := close l d
     ({ d with own := (unit l data d.own).1 }, frames, end_)
   else if type = 0 || type > 5 then ({ d with own := s }, [], .done)
+  -- A slice of a redundant picture, which is there for the case that the first one is lost: it stands behind a slice of that, and a decoder may leave it out (§7.4.3). Then everything is
+  -- as it was before.
+  else if (type = 1 || type = 5) && (l.number "redundant_pic_cnt" left).any (· > 0) then
+    ({ d with own.before := type }, [], if d.last.isNone then .error (.refused "7.4.3/91") else .done)
   else
     let header := Header.of l left
     let isNew := d.last.all header.differs

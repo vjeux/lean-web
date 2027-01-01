@@ -444,6 +444,13 @@ impl Reader<'_> {
                     self.open(node.number, &format!("{why:#}"), steps);
                 }
                 let is_same = steps.all.len() == before && steps.all.last() == last.as_ref();
+                let does = steps.all.get(before..).unwrap_or_default().iter().any(|own| !is_open(own));
+                ensure!(
+                    !node.has_case || !does,
+                    "{} {}: a mark calls it a head, and it has a condition and steps under it",
+                    self.section,
+                    node.number
+                );
                 let from = if steps.all.len() > before { before } else { before.saturating_sub(1) };
                 let is_open = || first_open(steps.all.get(from..).unwrap_or_default()).is_some();
                 if node.is_head() && (is_same || is_open()) {

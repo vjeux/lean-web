@@ -69,9 +69,15 @@ pub struct Units {
     pub first: usize,
     /// What each of them says: a sentence, or all of a formula or a table.
     pub parts: Vec<String>,
+    /// The numbers of those that a mark calls heads although the text has a condition in them: nothing that is done may stand under one.
+    pub cases: Vec<usize>,
 }
 
 impl Units {
+    pub fn of(first: usize, parts: Vec<String>) -> Units {
+        Units { first, parts, cases: vec![] }
+    }
+
     pub fn has(&self, number: usize) -> bool {
         (self.first..self.first + self.parts.len()).contains(&number)
     }

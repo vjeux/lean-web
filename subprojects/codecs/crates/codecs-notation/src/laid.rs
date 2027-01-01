@@ -136,8 +136,11 @@ impl Marks {
                 Some(Mark::Reader) => dash.trim().to_string(),
                 _ => own.to_string(),
             };
-            let own = units.entry(blocks[paragraph]).or_insert(Units { first: number + 1, parts: vec![] });
-            own.parts.push(says);
+            let to = units.entry(blocks[paragraph]).or_insert(Units::of(number + 1, vec![]));
+            if says.ends_with("as follows:") && says != own && has_case(own) {
+                to.cases.push(number + 1);
+            }
+            to.parts.push(says);
         }
         for (at, block) in section.blocks.iter_mut().enumerate() {
             block.units = units.remove(&at);
@@ -147,6 +150,16 @@ impl Marks {
             }
         }
     }
+}
+
+/// Whether what a sentence says is for some cases only, behind the number that it may have in a list.
+fn has_case(own: &str) -> bool {
+    let own = own.trim_start_matches("– ");
+    let own = match own.split_once(' ') {
+        Some((mark, rest)) if mark.ends_with(['.', ')']) && mark.len() <= 4 => rest,
+        _ => own,
+    };
+    ["If ", "When ", "Otherwise", "While "].iter().any(|word| own.starts_with(word))
 }
 
 /// A block in the signs of the notation.
@@ -593,7 +606,7 @@ mod tests {
             "It is shorn with one,\n\ntwo and three.\n\nIt rains.\n",
         );
         for (first, block) in (69..).zip(own.blocks.iter_mut().filter(|own| own.kind == Kind::Prose)) {
-            block.units = Some(Units { first, parts: vec![block.source.trim().to_string()] });
+            block.units = Some(Units::of(first, vec![block.source.trim().to_string()]));
         }
         let mut other = own.clone();
         joined(&mut own);
@@ -606,6 +619,17 @@ mod tests {
         let before = other.clone();
         joined(&mut other);
         assert_eq!(format!("{:?}", other.blocks), format!("{:?}", before.blocks));
+    }
+
+    /// spec 068 FR21: a sentence that is for some cases only says so with its first word, also behind its number in a list.
+    #[test]
+    fn cases_begin_with_their_word() {
+        let all =
+            ["If Barn is 7,", "– Otherwise, if", "– Otherwise (Barn is 7),", "1. When Barn", "b) While the"];
+        assert!(all.iter().all(|own| has_case(own)));
+        let none =
+            ["Iffy wool", "The following applies:", "– the wool is that of 1. If", "1. The wool, when"];
+        assert!(!none.iter().any(|own| has_case(own)));
     }
 
     /// spec 068 FR21, spec 003 FR8: what the reader of H.264 passes over is what the marks of the text say, and nothing else.

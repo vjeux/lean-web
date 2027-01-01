@@ -835,7 +835,7 @@ mod tests {
     #[test]
     fn elements_are_as_others() {
         let block = |source: &str| {
-            let own = |(at, one): (usize, &str)| Units { first: at + 1, parts: vec![one.to_string()] };
+            let own = |(at, one): (usize, &str)| Units::of(at + 1, vec![one.to_string()]);
             let blocks = source.lines().enumerate().map(|one| crate::markdown::Block {
                 kind: Kind::Prose,
                 source: format!("{}\n", one.1),

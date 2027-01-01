@@ -32,3 +32,211 @@ check 8.2.5.1 16 process_8_2_5_1 last
   require( references( ) <= Max( max_num_ref_frames, 1 ) )
 check 8.2.5.4.6 7 process_8_2_5_4_6 last
   require( references( ) <= Max( max_num_ref_frames, 1 ) )
+
+# The numbers of frames (7.4.3). They are held to the pictures before, so they are asked where a picture begins. That two fields can have one number stays open until fields are there.
+check 7.4.3 28 slice_header behind frame_num
+  require( !IdrPicFlag || frame_num == 0 )
+check 7.4.3 29 begin_picture first
+  require( IdrPicFlag || field_pic_flag || PictureCount == 0 || frame_num != PrevRefFrameNum )
+check 7.4.3 42 process_8_2_5_2 first
+  require( gaps_in_frame_num_value_allowed_flag )
+# No number behind that of the last reference, up to the picture's own, is that of a picture that is still there as a short-term reference: how far behind the last reference each of them is.
+check 7.4.3 39 begin_picture first
+  if ( PictureCount > 0 && !IdrPicFlag && frame_num != PrevRefFrameNum )
+    for ( s = 0; s < 16; s++ )
+      if ( MarkOf[ s ][ 0 ] == 1 || MarkOf[ s ][ 1 ] == 1 )
+        require( ( FrameNumOf[ s ] - PrevRefFrameNum - 1 + MaxFrameNum ) % MaxFrameNum > ( frame_num - PrevRefFrameNum - 1 + MaxFrameNum ) % MaxFrameNum )
+# The pictures behind the last reference that are none themselves, by their numbers.
+given Between_Count 0
+note 7.4.3 44-49 end_picture last
+  if ( nal_ref_idc )
+    Between_Count = 0
+  else {
+    Between_Of[ Between_Count ] = frame_num
+    Between_Count++
+  }
+check 7.4.3 44-46 begin_picture first
+  if ( gaps_in_frame_num_value_allowed_flag && !IdrPicFlag && frame_num > PrevRefFrameNum )
+    for ( n = 0; n < Between_Count; n++ )
+      require( Between_Of[ n ] >= PrevRefFrameNum && Between_Of[ n ] <= frame_num )
+check 7.4.3 47-49 begin_picture first
+  if ( gaps_in_frame_num_value_allowed_flag && !IdrPicFlag && frame_num < PrevRefFrameNum )
+    for ( n = 0; n < Between_Count; n++ )
+      require( Between_Of[ n ] >= PrevRefFrameNum || Between_Of[ n ] <= frame_num )
+
+# The operations of a header (7.4.3.3): how many there are of a kind, which go together, and that none takes the picture away that an earlier one has made a long-term one.
+given Count_Of_4 0
+given Count_Of_5 0
+given Count_Of_6 0
+given Count_To_3 0
+note 7.4.3.3 31-35 dec_ref_pic_marking first
+  Count_Of_4 = 0
+  Count_Of_5 = 0
+  Count_Of_6 = 0
+  Count_To_3 = 0
+note 7.4.3.3 31-35 dec_ref_pic_marking behind memory_management_control_operation
+  Count_Of_4 += memory_management_control_operation == 4
+  Count_Of_5 += memory_management_control_operation == 5
+  Count_Of_6 += memory_management_control_operation == 6
+  Count_To_3 += memory_management_control_operation >= 1 && memory_management_control_operation <= 3
+check 7.4.3.3 31 dec_ref_pic_marking last
+  require( Count_Of_4 <= 1 )
+check 7.4.3.3 32 dec_ref_pic_marking last
+  require( Count_Of_5 <= 1 )
+check 7.4.3.3 33 dec_ref_pic_marking last
+  require( Count_Of_6 <= 1 )
+check 7.4.3.3 34 dec_ref_pic_marking last
+  require( Count_Of_5 == 0 || Count_To_3 == 0 )
+check 7.4.3.3 35 dec_ref_pic_marking behind memory_management_control_operation
+  require( memory_management_control_operation != 5 || Count_Of_6 == 0 )
+check 7.4.3.3 36 process_8_2_5_4_3 first
+  require( !IsReference( CurrPic ) || LongTermFrameIdxOf[ CurrPic ] != long_term_frame_idx )
+check 7.4.3.3 36 process_8_2_5_4_4 first
+  require( !IsReference( CurrPic ) || LongTermFrameIdxOf[ CurrPic ] < max_long_term_frame_idx_plus1 )
+
+# The order counts (8.2.1). Of each picture since the last one that began anew the lower and the higher count are kept: that no two fields have one count, and that nothing stands between the two
+# of a frame, is that these pairs don't touch each other. Frames that stand in for others are among them, but for counts of type 0.
+defines 8.2.1 29
+  has_32_bits( v ) {
+    return v >= -( 1 << 31 ) && v <= ( 1 << 31 ) - 1
+  }
+check 8.2.1 29 process_8_2_1 last
+  require( has_32_bits( TopFieldOrderCnt ) && has_32_bits( BottomFieldOrderCnt ) && has_32_bits( PicOrderCntMsb ) && has_32_bits( FrameNumOffset ) )
+check 8.2.1 12-13 begin_picture last
+  require( !IdrPicFlag || PicOrderCnt( CurrPic ) == 0 )
+given Listed_Count 0
+defines 8.2.1 14-28
+  touches_listed( a, b ) {
+    for ( n = 0; n < Listed_Count; n++ )
+      if ( Max( a, b ) >= Listed_Least[ n ] && Min( a, b ) <= Listed_Most[ n ] )
+        return 1
+    return 0
+  }
+  list_counts( a, b ) {
+    Listed_Least[ Listed_Count ] = Min( a, b )
+    Listed_Most[ Listed_Count ] = Max( a, b )
+    Listed_Count++
+  }
+check 8.2.1 14-28 begin_picture last
+  if ( IdrPicFlag )
+    Listed_Count = 0
+  require( !touches_listed( TopOf[ CurrPic ], BottomOf[ CurrPic ] ) )
+  list_counts( TopOf[ CurrPic ], BottomOf[ CurrPic ] )
+check 8.2.1 22 store_missing last
+  if ( pic_order_cnt_type != 0 ) {
+    require( !touches_listed( TopFieldOrderCnt, BottomFieldOrderCnt ) )
+    list_counts( TopFieldOrderCnt, BottomFieldOrderCnt )
+  }
+check 8.2.1 37 process_8_2_5_4_5 first
+  for ( n = 0; n < Listed_Count - 1; n++ )
+    require( PicOrderCnt( CurrPic ) > Listed_Least[ n ] )
+note 8.2.1 18 end_picture last
+  if ( HasOperation5 ) {
+    Listed_Count = 0
+    list_counts( TopOf[ CurrPic ], BottomOf[ CurrPic ] )
+  }
+
+# What the header of a unit says of what is in it (7.4.1). Units of the types 13 and 15 are passed over whole.
+check 7.4.1 14 nal_unit behind nal_unit_type
+  require( nal_ref_idc != 0 || nal_unit_type != 7 && nal_unit_type != 8 && nal_unit_type != 13 && nal_unit_type != 15 )
+check 7.4.1 16 nal_unit behind nal_unit_type
+  require( nal_ref_idc != 0 || nal_unit_type != 5 )
+check 7.4.1 17 nal_unit behind nal_unit_type
+  require( nal_ref_idc == 0 || nal_unit_type != 6 && ( nal_unit_type < 9 || nal_unit_type > 12 ) )
+
+# The header of a slice alone (7.4.3): its type in a picture that begins a sequence, its first macroblock, how far apart two counts are beside an operation 5, and its two parameters.
+check 7.4.3 14 slice_header behind slice_type
+  require( nal_unit_type != 5 || slice_type % 5 == 2 || slice_type % 5 == 4 )
+check 7.4.3 7 slice_header last
+  require( MbaffFrameFlag || first_mb_in_slice < PicSizeInMbs )
+check 7.4.3 82 slice_header last
+  require( nal_ref_idc == 0 || Count_Of_5 == 0 || pic_order_cnt_type != 0 || delta_pic_order_cnt_bottom >= 1 - MaxPicOrderCntLsb )
+check 7.4.3 136 slice_header last
+  require( SliceQP_Y >= -QpBdOffset_Y && SliceQP_Y <= 51 )
+check 7.4.3 143 slice_header last
+  require( slice_type % 5 < 3 || QS_Y >= 0 && QS_Y <= 51 )
+
+# The slices of a picture (7.4.3, 7.4.3.3): what the first one says is kept where the picture begins. Without arbitrary order they come by their first macroblocks.
+given First_Address 0
+given First_Count 0
+given First_Drops 0
+given First_Is_Long 0
+defines 7.4.3.3 6
+  number_of_operation( n ) {
+    if ( OperationOf[ n ] == 1 || OperationOf[ n ] == 3 )
+      return DifferenceOf[ n ]
+    if ( OperationOf[ n ] == 2 )
+      return LongNumberOf[ n ]
+    return OperationOf[ n ] == 4 ? LongMostOf[ n ] : OperationOf[ n ] == 6 ? LongIndexOf[ n ] : 0
+  }
+note 7.4.3.3 6 begin_picture last
+  First_Address = -1
+  if ( nal_ref_idc ) {
+    First_Count = OperationCount
+    First_Drops = IdrPicFlag && no_output_of_prior_pics_flag
+    First_Is_Long = IdrPicFlag && long_term_reference_flag
+    for ( n = 0; n < OperationCount; n++ ) {
+      First_Operation[ n ] = OperationOf[ n ]
+      First_Number[ n ] = number_of_operation( n )
+      First_Index[ n ] = OperationOf[ n ] == 3 ? LongIndexOf[ n ] : 0
+    }
+  }
+check 7.4.3.3 6 slice_data first
+  if ( nal_ref_idc ) {
+    require( OperationCount == First_Count )
+    require( !IdrPicFlag || no_output_of_prior_pics_flag == First_Drops && long_term_reference_flag == First_Is_Long )
+    for ( n = 0; n < OperationCount; n++ ) {
+      require( OperationOf[ n ] == First_Operation[ n ] && number_of_operation( n ) == First_Number[ n ] )
+      require( OperationOf[ n ] != 3 || LongIndexOf[ n ] == First_Index[ n ] )
+    }
+  }
+check 7.4.3 3-4 slice_data first
+  require( ( profile_idc == 66 || profile_idc == 88 ) && !constraint_set1_flag || separate_colour_plane_flag || first_mb_in_slice >= First_Address )
+  First_Address = first_mb_in_slice
+
+# A redundant picture goes with the one that is there (7.4.3, 96 to 106). A decoder leaves its slices out, but their headers are read: what they say has to fit to the first picture.
+given First_Has_Pair 0
+given First_Is_Field 0
+given First_Is_Bottom 0
+given First_Is_Idr 0
+given First_Id 0
+given First_Reference 0
+note 7.4.3 96-98 begin_picture last
+  First_Has_Pair = bottom_field_pic_order_in_frame_present_flag
+  First_Is_Field = field_pic_flag
+  First_Is_Bottom = bottom_field_flag
+  First_Is_Idr = IdrPicFlag
+  First_Id = IdrPicFlag ? idr_pic_id : 0
+  First_Reference = nal_ref_idc > 0
+defines 7.4.3 96-98
+  is_beside_first( ) {
+    return redundant_pic_cnt > 0 && PictureCount > 0
+  }
+
+check 7.4.3 96 slice_header last
+  require( !is_beside_first( ) || bottom_field_pic_order_in_frame_present_flag == First_Has_Pair )
+check 7.4.3 97 slice_header last
+  if ( is_beside_first( ) ) {
+    require( field_pic_flag == First_Is_Field && bottom_field_flag == First_Is_Bottom )
+    require( !IdrPicFlag || !First_Is_Idr || idr_pic_id == First_Id )
+  }
+check 7.4.3 98 slice_header last
+  require( !is_beside_first( ) || ( nal_ref_idc > 0 ) == First_Reference )
+check 7.4.3 103 slice_header last
+  if ( is_beside_first( ) && IdrPicFlag && First_Is_Idr )
+    require( no_output_of_prior_pics_flag == First_Drops && long_term_reference_flag == First_Is_Long )
+check 7.4.3 104 slice_header last
+  if ( is_beside_first( ) && !IdrPicFlag && First_Is_Idr )
+    require( Count_Of_5 == 1 )
+check 7.4.3 105 slice_header last
+  if ( is_beside_first( ) && !IdrPicFlag && First_Is_Idr && !First_Is_Long )
+    require( Count_Of_6 == 0 )
+check 7.4.3 106 slice_header last
+  if ( is_beside_first( ) && !IdrPicFlag && First_Is_Idr && First_Is_Long ) {
+    require( OperationCount >= 3 && OperationOf[ 0 ] == 5 && OperationOf[ 1 ] == 4 && OperationOf[ 2 ] == 6 )
+    require( LongMostOf[ 1 ] == 1 && LongIndexOf[ 2 ] == 0 )
+  }
+# How far the counts of the two fields of a frame may be from each other (7.4.3, 83).
+check 7.4.3 83 slice_header last
+  require( pic_order_cnt_type != 0 || delta_pic_order_cnt_bottom > -( 1 << 31 ) && delta_pic_order_cnt_bottom < ( 1 << 31 ) )
+

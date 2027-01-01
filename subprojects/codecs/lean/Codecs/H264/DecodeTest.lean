@@ -35,7 +35,7 @@ def pictures_come_out : Bool :=
 #guard pictures_come_out
 
 /-- spec 068 FR9: what is not decoded yet is said by its section, and gives no picture: CABAC, slices of other kinds, groups of slices, fields, pairs of macroblocks, separate
-planes, a slice in three parts, a picture that another one stands in for, and planes with other depths. -/
+planes, a slice in three parts, and planes with other depths. -/
 def what_is_missing_is_said : Bool :=
   let is (hex «section» : String) := shown hex == ([], some (.unsupported «section»))
   is "0000012742000ada7900000128ee3c80000001258884affffc3d14fc" "9.3"
@@ -46,7 +46,6 @@ def what_is_missing_is_said : Bool :=
     && is "0000012742000ada6c8000000128ce3c8000000125888257fffe1e8a7e" "6.4.10"
     && is "00000127f4000a93969e4000000128ce3c800000012588812bfffe2e29f8" "8"
     && is "0000012742000ada7900000128ce3c80000001228882bffff0f453f0" "7.3.2.9"
-    && is "0000012742000ada7900000128ce3d8000000125888515ffff87a29f80" "7.4.3"
     && is "000001276e000aa52d3c8000000128ce3c80000001258884affffc3d14fc" "7.4.2.1.1"
 #guard what_is_missing_is_said
 
@@ -143,6 +142,13 @@ def counts_begin_anew_behind_operation_5 : Bool :=
 def pictures_can_be_dropped : Bool :=
   shown "0000012742000ada2e4000000128ce3c80000001258884affffc3d14fffffe1e8a7e000001258882abffff0f4500021fffff87a280010f80" == ([[(32, 16), (16, 8), (16, 8)]], some .done)
 #guard pictures_can_be_dropped
+
+/-- spec 068 FR9: a redundant picture, which is there for the case that the first one is lost, is left out (H.264 §7.4.3). Here it stands behind the second picture, with other samples. -/
+def redundant_pictures_are_left_out : Bool :=
+  let two := "0000012742000ad94b9000000128ce3d8000000125888657fffe1ebf278000000121888d5ffff87a280015f278"
+  order two == ([125, 92], some .done)
+    && order (two ++ "00000121888a57fffe1e8a0005bc9e") == ([125, 92], some .done)
+#guard redundant_pictures_are_left_out
 
 /-- spec 068 FR9: a whole picture is given although the unit behind it can't be read: here a slice names a parameter set that isn't there. -/
 def pictures_before_a_wrong_unit_come_out : Bool :=

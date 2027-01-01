@@ -480,7 +480,7 @@ mod tests {
             if block.source.starts_with('|') {
                 block.kind = Kind::Table;
             }
-            block.units = Some(Units { first: at + 1, parts: vec![block.source.trim().to_string()] });
+            block.units = Some(Units::of(at + 1, vec![block.source.trim().to_string()]));
         }
         let spec: &'static Spec = Box::leak(Box::new(Spec {
             corrections: "",

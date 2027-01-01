@@ -17,6 +17,8 @@ pub struct Node<'a> {
     /// The unit that each of its sentences is, or belongs to.
     pub units: Vec<usize>,
     pub children: Vec<Node<'a>>,
+    /// A mark calls it a head, and the text has a condition in it.
+    pub has_case: bool,
 }
 
 pub enum What<'a> {
@@ -131,7 +133,8 @@ pub fn nodes<'a>(
             }
             _ => continue,
         };
-        all.push((block.depth, Node { what, number, units, children: vec![] }));
+        let has_case = block.units.as_ref().is_some_and(|own| !own.cases.is_empty());
+        all.push((block.depth, Node { what, number, units, children: vec![], has_case }));
     }
     // Where formulas are counted like sentences, each is a block of its own, and those behind one another stand under one sentence.
     let is_run = section.blocks.iter().any(|block| block.units.is_some());

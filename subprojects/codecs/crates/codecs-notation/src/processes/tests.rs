@@ -400,7 +400,7 @@ fn tried_counted(sections: &[(&str, &str, &str)], readings: &str) -> Result<Proc
         for block in own.blocks.iter_mut().filter(|block| block.kind == Kind::Prose) {
             let parts: Vec<String> = block.source.trim().split_inclusive(". ").map(str::to_string).collect();
             let count = parts.len();
-            block.units = Some(crate::markdown::Units { first, parts });
+            block.units = Some(crate::markdown::Units::of(first, parts));
             first += count;
         }
     }
@@ -506,6 +506,19 @@ fn heads_have_no_condition() {
     assert!(of("The following applies:").is_ok());
     let why = of("When Barn is 7, the following applies:").unwrap_err().to_string();
     assert_eq!(why, "7.1 1: a head with a condition, and steps under it");
+    // One that a mark calls so has lost its words by then, and only whether there was a condition in them is left.
+    let marked = |under: &str| {
+        let mut all = section("7.1", "Mill process", &format!("as follows:\n\n- {under}\n"));
+        for (at, block) in all.blocks.iter_mut().filter(|own| own.kind == Kind::Prose).enumerate() {
+            let mut units = crate::markdown::Units::of(at + 1, vec![block.source.trim().to_string()]);
+            units.cases.extend((at == 0).then_some(1));
+            block.units = Some(units);
+        }
+        processes(&COUNTED, &[all], &[], &Readings::default()).map(|_| ())
+    };
+    let why = marked("The variable Wool is set equal to 1.").unwrap_err().to_string();
+    assert_eq!(why, "7.1 1: a mark calls it a head, and it has a condition and steps under it");
+    assert!(marked("Sheep eat grass in the north.").is_ok());
 }
 
 /// spec 068 FR9, FR21: a process is started in whatever words, by its section: `a set equal to b`, two variables at once, `a give b` in short, and a name that is not said is
