@@ -113,6 +113,12 @@ def seedOf (r : Json) (name : String := "seed") : Except String Dsa.Seed := do
 def dsaPrimes (r : Json) : Answer := do
   let (h, l, n, isPrime) := ((← hash r).1, ← nat r "l", ← nat r "n", ← testOf r)
   match ← string r "method" with
+  | "agreement" =>
+    match Dsa.agreementPrimes l n (← seedOf r).length isPrime isPrime ((← seedOf r).value :: (← numbers r "draws")) with
+    | some (some own, _) =>
+      let generator := (Dsa.agreementGenerator own.p own.q).map fun (j, g) => [("j", ofNumber j), ("g", ofNumber g)]
+      return .obj ([("p", ofNumber own.p), ("q", ofNumber own.q), ("counter", .num own.counter), ("seed", ofNumber own.seed.value)] ++ generator.getD [])
+    | _ => return failed "failure"
   | "probable" =>
     match Dsa.probablePrimes h l n (← seedOf r).length isPrime isPrime ((← seedOf r).value :: (← numbers r "draws")) with
     | some (some own, _) => return .obj [("p", ofNumber own.p), ("q", ofNumber own.q), ("counter", .num own.counter)]
@@ -135,6 +141,7 @@ def dsaPrimesCheck (r : Json) : Answer := do
   let isRight ← match method with
     | "probable" => pure (Dsa.areProbablePrimes h own isPrime isPrime)
     | "old" => pure (Dsa.arePrimesOfOldEditions own isPrime isPrime)
+    | "agreement" => pure (Dsa.areAgreementPrimes own isPrime isPrime)
     | other => throw s!"no method `{other}`"
   match isRight draws with
   | some (valid, _) => return .obj [("valid", .bool valid)]

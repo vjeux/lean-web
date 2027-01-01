@@ -2736,7 +2736,7 @@ license = "distribution is unlimited (\"Status of This Memo\")"
 
 [rfc2268]
 title = "RFC 2268, A Description of the RC2(r) Encryption Algorithm"
-used-by = ["coverage"]
+used-by = ["gen", "coverage", "conformance crypto/printed"]
 latest = { fixed = "an RFC does not change" }
 
 [rfc2268.versions.1998-03]
@@ -2776,7 +2776,7 @@ license = "the Internet Society's, which permits copying it and implementing it 
 
 [rfc2631]
 title = "RFC 2631, Diffie-Hellman Key Agreement Method"
-used-by = ["coverage"]
+used-by = ["coverage", "conformance crypto/printed"]
 latest = { fixed = "an RFC does not change" }
 
 [rfc2631.versions.1999-06]
@@ -2802,6 +2802,16 @@ latest = { fixed = "an RFC does not change" }
 [rfc3174.versions.2001-09]
 files = { "rfc3174.txt" = "https://www.rfc-editor.org/rfc/rfc3174.txt" }
 hash = "sha256:b528dd0de8b960e3a76a166b74eb0ee32f811f435d1dee6e4679afb4c37f6c27"
+license = "the Internet Society's, which permits copying it and implementing it (\"Full Copyright Statement\")"
+
+[rfc3211]
+title = "RFC 3211, Password-based Encryption for CMS"
+used-by = ["coverage", "conformance crypto/printed"]
+latest = { fixed = "an RFC does not change" }
+
+[rfc3211.versions.2001-12]
+files = { "rfc3211.txt" = "https://www.rfc-editor.org/rfc/rfc3211.txt" }
+hash = "sha256:f5ac455e43fdf7b3427724e7610187f7aa4d0b389fdb96c58e9e3b3982b2a0b0"
 license = "the Internet Society's, which permits copying it and implementing it (\"Full Copyright Statement\")"
 
 [rfc3217]
@@ -2866,7 +2876,7 @@ license = "the Internet Society's, which permits copying it and implementing it 
 
 [rfc3565]
 title = "RFC 3565, Use of the Advanced Encryption Standard (AES) Encryption Algorithm in Cryptographic Message Syntax (CMS)"
-used-by = ["coverage"]
+used-by = ["coverage", "conformance crypto/printed"]
 latest = { fixed = "an RFC does not change" }
 
 [rfc3565.versions.2003-07]
@@ -2912,6 +2922,16 @@ latest = { fixed = "an RFC does not change" }
 [rfc4055.versions.2005-06]
 files = { "rfc4055.txt" = "https://www.rfc-editor.org/rfc/rfc4055.txt" }
 hash = "sha256:72cf91e793dee2e6b5121bc0a50cf900aba442097132a4a6f2b097557949d4ff"
+license = "BCP 78's, which permits copying it and implementing it (\"Full Copyright Statement\")"
+
+[rfc4134]
+title = "RFC 4134, Examples of S/MIME Messages"
+used-by = ["coverage", "conformance crypto/printed"]
+latest = { fixed = "an RFC does not change" }
+
+[rfc4134.versions.2005-07]
+files = { "rfc4134.txt" = "https://www.rfc-editor.org/rfc/rfc4134.txt" }
+hash = "sha256:b0abc9d402158a13816c18c589e8ec21f9d5ae0e2f20130575ad15c6d51c3ae3"
 license = "BCP 78's, which permits copying it and implementing it (\"Full Copyright Statement\")"
 
 [rfc4231]

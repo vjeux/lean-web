@@ -230,6 +230,23 @@ def section_6_2_5 : String := "      OtherRecipientInfo ::= SEQUENCE {
         oriType OBJECT IDENTIFIER,
         oriValue ANY DEFINED BY oriType }"
 
+/-- (RFC 5652, 7) -/
+def section_7 : String := "      id-digestedData OBJECT IDENTIFIER ::= { iso(1) member-body(2)
+          us(840) rsadsi(113549) pkcs(1) pkcs7(7) 5 }"
+
+/-- (RFC 5652, 7) -/
+def section_7'1.part1 : String := "      DigestedData ::= SEQUENCE {
+        version CMSVersion,
+        digestAlgorithm DigestAlgorithmIdentifier,
+        encapContentInfo EncapsulatedContentInfo,
+        digest Digest }"
+
+/-- (RFC 5652, 7) -/
+def section_7'1.part2 : String := "      Digest ::= OCTET STRING"
+
+/-- All of it. -/
+def section_7'1 : String := "\n\n".intercalate ([section_7'1.part1, section_7'1.part2])
+
 /-- (RFC 5652, 8) -/
 def section_8 : String := "      id-encryptedData OBJECT IDENTIFIER ::= { iso(1) member-body(2)
           us(840) rsadsi(113549) pkcs(1) pkcs7(7) 6 }"
@@ -239,6 +256,35 @@ def section_8'1 : String := "      EncryptedData ::= SEQUENCE {
         version CMSVersion,
         encryptedContentInfo EncryptedContentInfo,
         unprotectedAttrs [1] IMPLICIT UnprotectedAttributes OPTIONAL }"
+
+/-- (RFC 5652, 9.1) -/
+def section_9_1 : String := "      id-ct-authData OBJECT IDENTIFIER ::= { iso(1) member-body(2)
+         us(840) rsadsi(113549) pkcs(1) pkcs-9(9) smime(16)
+         ct(1) 2 }"
+
+/-- (RFC 5652, 9.1) -/
+def section_9_1'1.part1 : String := "      AuthenticatedData ::= SEQUENCE {
+        version CMSVersion,
+        originatorInfo [0] IMPLICIT OriginatorInfo OPTIONAL,
+        recipientInfos RecipientInfos,
+        macAlgorithm MessageAuthenticationCodeAlgorithm,
+        digestAlgorithm [1] DigestAlgorithmIdentifier OPTIONAL,
+        encapContentInfo EncapsulatedContentInfo,
+        authAttrs [2] IMPLICIT AuthAttributes OPTIONAL,
+        mac MessageAuthenticationCode,
+        unauthAttrs [3] IMPLICIT UnauthAttributes OPTIONAL }"
+
+/-- (RFC 5652, 9.1) -/
+def section_9_1'1.part2 : String := "      AuthAttributes ::= SET SIZE (1..MAX) OF Attribute"
+
+/-- (RFC 5652, 9.1) -/
+def section_9_1'1.part3 : String := "      UnauthAttributes ::= SET SIZE (1..MAX) OF Attribute"
+
+/-- (RFC 5652, 9.1) -/
+def section_9_1'1.part4 : String := "      MessageAuthenticationCode ::= OCTET STRING"
+
+/-- All of it. -/
+def section_9_1'1 : String := "\n\n".intercalate ([section_9_1'1.part1, section_9_1'1.part2, section_9_1'1.part3, section_9_1'1.part4])
 
 /-- (RFC 5652, 10.1.1) -/
 def section_10_1_1 : String := "      DigestAlgorithmIdentifier ::= AlgorithmIdentifier"

@@ -273,6 +273,12 @@ def pkcs3Of (own : AlgorithmIdentifier) (rules : Rules := .distinguished) : Resu
   let value ← read? pkcs3Module.get rules (← pkcs3Module.get.type? "Pieces" "DHParameter") own
   return { p := ← natural (← part value "prime"), g := ← natural (← part value "base"), l := ← optional value "privateValueLength" natural }
 
+/-- DomainParameters: "p identifies the prime p defining the Galois field", g "the generator of the multiplicative subgroup of order q" and q "the prime factor of p-1", with j and what they came from where these are there (RFC 3279, 2.3.3). -/
+def dhParametersOf (own : ByteArray) (rules : Rules := .distinguished) : Result DhParameters := do
+  let value ← readIn "PKIX1Algorithms88" "DomainParameters" own rules
+  let validation ← optional value "validationParms" fun own => do return (← bits (← part own "seed"), ← natural (← part own "pgenCounter"))
+  return { p := ← natural (← part value "p"), g := ← natural (← part value "g"), q := ← natural (← part value "q"), j := ← optional value "j" natural, validation }
+
 /-- What a SubjectPublicKeyInfo says: `none` for an algorithm that is not here, and an error for one whose parameters or key are not what its text asks for. -/
 def publicKeyOf (own : SubjectPublicKeyInfo) : Option (Result PublicKey) :=
   let id := own.algorithm.algorithm
@@ -308,10 +314,7 @@ def publicKeyOf (own : SubjectPublicKeyInfo) : Option (Result PublicKey) :=
       return .dsa (some ⟨← natural (← part value "p"), ← natural (← part value "q"), ← natural (← part value "g")⟩) y
   else if id = dhPublicNumber then some do
     let some parameters := parameters | throw ⟨"RFC 3279, 2.3.3", "the key has no parameters"⟩
-    let value ← readIn "PKIX1Algorithms88" "DomainParameters" parameters
-    let validation ← optional value "validationParms" fun own => do return (← bits (← part own "seed"), ← natural (← part own "pgenCounter"))
-    return .dh { p := ← natural (← part value "p"), g := ← natural (← part value "g"), q := ← natural (← part value "q"), j := ← optional value "j" natural, validation }
-      (← natural (← insideOfKey own.key "DHPublicKey" "RFC 3279, 2.3.3"))
+    return .dh (← dhParametersOf parameters) (← natural (← insideOfKey own.key "DHPublicKey" "RFC 3279, 2.3.3"))
   else if id = idDhKeyAgreement then some do
     -- PKCS #3 says nothing of a SubjectPublicKeyInfo. The public value is an INTEGER, as RFC 3279, 2.3.3 has it, and so does every program.
     return .dhKeyAgreement (← pkcs3Of own.algorithm) (← natural (← insideOfKey own.key "DHPublicKey" "RFC 3279, 2.3.3"))

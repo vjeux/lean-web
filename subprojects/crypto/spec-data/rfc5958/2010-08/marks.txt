@@ -176,6 +176,8 @@ Abstract/4 reader
   When .p8 files are PEM encoded they use the .pem file extension.
 5/20 head
   PEM encoding is either the Base64 encoding, from Section 4 of [RFC4648],
+5/21 Crypto.Pkix.typesOfLabels
+  -----BEGIN ENCRYPTED PRIVATE KEY----- -----END ENCRYPTED PRIVATE KEY-----
 5/22 head
   or the Base64 encoding, see Section 4 of [RFC4648], of the DER- encoded
 5/23 Crypto.Pkix.PrivateKey.toPem

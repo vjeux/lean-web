@@ -128,8 +128,12 @@ Abstract/2 reader
   For i = 1, ... , m Q[i] = LSB(8, MSB(8*i, P))
 5/1 reader
   Some security protocols employ ASN.1 [X.680] and employ algorithm
+5/2 Crypto.Cms.keyWraps
+  To support these protocols, the AES Key Wrap with Padding algorithm has
 5/3 reader
   The AES Key Wrap (without padding) algorithm identifiers are also
+5/8 Crypto.Cms.keyWrapOf
+  In all cases, the AlgorithmIdentifier parameter field MUST be absent.
 6/1 reader
   The examples in this section were generated using the index-based
 6/2 reader

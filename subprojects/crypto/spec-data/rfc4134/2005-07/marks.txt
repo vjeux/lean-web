@@ -1,0 +1,522 @@
+# What makes true here what this text says, and what of it needs nothing: a unit, or a part of it by its place there (`5.3/2`), with its mark
+# (`units::marks`), and under it how its words begin where they may be here. `cargo xtask coverage --mark <text> <file>` writes it.
+1/1 reader
+  The examples in this document show the structure and format of CMS
+1/2 reader
+  They are useful to implementors who use protocols that rely on CMS, such
+1/3 reader
+  There are also examples of simple S/MIME messages [SMIME-MSG] (including
+1/4 reader
+  Every example in this document has been checked by two different
+1/5 reader
+  This strongly indicates (but does not assure) that the examples are
+1/6 reader
+  All CMS implementors must read the CMS document carefully before
+1/7 reader
+  No one should use the examples in this document as stand-alone
+1/8 reader
+  This document explicitly does not attempt to cover many PKIX [PKIX]
+1/9 reader
+  Documents with examples of that format may be forthcoming.
+1/10 reader
+  Also, note that [DVCS], which covers PKIX Data Validation and
+1/11 reader
+  The examples shown here were created and validated by many different
+1/12 reader
+  Because of this, some of the dates used in the examples are many years in
+1/13 reader
+  This, plus the fact that some of the certificates in the examples have
+2/1 reader
+  This section defines the data used in the rest of the document.
+2/2 reader
+  The names of the constants indicate their use.
+2/3 reader
+  For example, AlicePrivDSSSign is the private part of Alice's DSS signing
+2/4 reader
+  - Alice is the creator of the message bodies in this document.
+2/5 reader
+  - Bob is the recipient of the messages.
+2/6 reader
+  - Carl is a CA.
+2/7 reader
+  - Diane sometimes gets involved with these folks.
+2/8 reader
+  - Erica also sometimes gets involved.
+2.1/1 head
+  ExContent is the following sentence:
+2.1/2 Crypto.Cms.Message
+  This is some sample content.
+2.1/3 Crypto.Cms.Message
+  That is, it is the string of characters starting with "T" up to and
+2.1/4 head
+  The hex for ExContent is
+2.1/5 Crypto.Cms.Message
+  5468 6973 2069 7320 736f 6d65 2073 616d 706c 6520 636f 6e74 656e 742e
+2.1/6 head
+  The MD5 hash of ExContent is
+2.1/7 Crypto.Md5.digest
+  9898 cac8 fab7 691f f89d c207 24e7 4a04
+2.1/8 head
+  The SHA-1 hash of ExContent is
+2.1/9 Crypto.Sha1.digest
+  406a ec08 5279 ba6e 1602 2d9e 0629 c022 9687 dd48
+2.2/1 head
+  The following private keys are needed to create the samples.
+2.2/2 head
+  To find the public keys, see the certificates in the next section.
+2.2/3 Crypto.Pkix.privateKeyOfInfo
+  AlicePrivDSSSign = 0 30 331: SEQUENCE { 4 02 1: INTEGER 0 7 30 299:
+2.2/4 Crypto.Pkix.privateKeyOfInfo
+  179 02 128: INTEGER : 26 38 D0 14 89 32 AA 39 FB 3E 6D D9 : 4B 59 6A 4C
+2.2/5 Crypto.Pkix.privateKeyOfInfo
+  AlicePrivRSASign = 0 30 630: SEQUENCE { 4 02 1: INTEGER 0 7 30 13:
+2.2/6 Crypto.Pkix.privateKeyOfInfo
+  BobPrivRSAEncrypt = 0 30 645: SEQUENCE { 4 02 1: INTEGER 0 7 30 13:
+2.2/7 Crypto.Pkix.privateKeyOfInfo
+  CarlPrivDSSSign = 0 30 330: SEQUENCE { 4 02 1: INTEGER 0 7 30 299:
+2.2/8 Crypto.Pkix.privateKeyOfInfo
+  CarlPrivRSASign = 0 30 630: SEQUENCE { 4 02 1: INTEGER 0 7 30 13:
+2.2/9 Crypto.Pkix.privateKeyOfInfo
+  DianePrivDSSSign = 0 30 331: SEQUENCE { 4 02 1: INTEGER 0 7 30 299:
+2.2/10 Crypto.Pkix.privateKeyOfInfo
+  DianePrivRSASignEncrypt = 0 30 631: SEQUENCE { 4 02 1: INTEGER 0 7 30 13:
+2.3/1 Crypto.Pkix.Certificate.read
+  AliceDSSSignByCarlNoInherit = 0 30 732: SEQUENCE { 4 30 667: SEQUENCE { 8
+2.3/2 Crypto.Pkix.Certificate.read
+  : (ANSI X9.57 algorithm) : } 28 30 18: SEQUENCE { 30 31 16: SET { 32 30
+2.3/3 Crypto.Pkix.Certificate.read
+  AliceRSASignByCarl =
+2.3/4 Crypto.Pkix.Certificate.read
+  0 30 556: SEQUENCE { 4 30 405: SEQUENCE { 8 A0 3: [0] { 10 02 1: INTEGER
+2.3/5 Crypto.Pkix.Certificate.read
+  BobRSASignByCarl = 0 30 551: SEQUENCE { 4 30 400: SEQUENCE { 8 A0 3: [0]
+2.3/6 Crypto.Pkix.Certificate.read
+  31 30 13: SEQUENCE { 33 06 9: OBJECT IDENTIFIER : sha1withRSAEncryption
+2.3/7 Crypto.Pkix.Certificate.read
+  CarlDSSSelf = 0 30 667: SEQUENCE { 4 30 602: SEQUENCE { 8 A0 3: [0] { 10
+2.3/8 Crypto.Pkix.Certificate.read
+  : } : } : } 47 30 30: SEQUENCE { 49 17 13: UTCTime '990816225050Z' 64 17
+2.3/9 Crypto.Pkix.Certificate.read
+  CarlRSASelf = 0 30 491: SEQUENCE { 4 30 340: SEQUENCE { 8 A0 3: [0] { 10
+2.3/10 Crypto.Pkix.Certificate.read
+  98 30 18: SEQUENCE { 100 31 16: SET { 102 30 14: SEQUENCE { 104 06 3:
+2.3/11 Crypto.Pkix.Certificate.read
+  DianeDSSSignByCarlInherit = 0 30 440: SEQUENCE { 4 30 375: SEQUENCE { 8
+2.3/12 Crypto.Pkix.Certificate.read
+  DianeRSASignByCarl = 0 30 556: SEQUENCE { 4 30 405: SEQUENCE { 8 A0 3:
+2.3/13 Crypto.Pkix.Certificate.read
+  98 30 19: SEQUENCE { 100 31 17: SET { 102 30 15: SEQUENCE { 104 06 3:
+2.3/14 Crypto.Pkix.Certificate.read
+  307 01 1: BOOLEAN TRUE 310 04 4: OCTET STRING, encapsulates { 312 03 2:
+2.4/1 Crypto.Pkix.RevocationList.read
+  CarlDSSCRLForAll = 0 30 216: SEQUENCE { 3 30 153: SEQUENCE { 6 30 9:
+2.4/2 Crypto.Pkix.RevocationList.read
+  138 30 19: SEQUENCE { 140 02 2: INTEGER 212 144 17 13: UTCTime
+2.4/3 Crypto.Pkix.RevocationList.read
+  CarlDSSCRLForCarl = 0 30 131: SEQUENCE { 3 30 68: SEQUENCE { 5 30 9:
+2.4/4 Crypto.Pkix.RevocationList.read
+  : (ANSI X9.57 algorithm) : } 84 03 48: BIT STRING 0 unused bits,
+2.4/5 Crypto.Pkix.RevocationList.read
+  CarlDSSCRLEmpty = 0 30 109: SEQUENCE { 2 30 46: SEQUENCE { 4 30 9:
+2.4/6 Crypto.Pkix.RevocationList.read
+  CarlRSACRLForAll = 0 30 307: SEQUENCE { 4 30 157: SEQUENCE { 7 30 13:
+2.4/7 Crypto.Pkix.RevocationList.read
+  CarlRSACRLForCarl = 0 30 236: SEQUENCE { 3 30 87: SEQUENCE { 5 30 13:
+2.4/8 Crypto.Pkix.RevocationList.read
+  CarlRSACRLEmpty = 0 30 199: SEQUENCE { 3 30 50: SEQUENCE { 5 30 13:
+3/1 head
+  This section covers examples of small CMS types.
+3.1/1 Crypto.Cms.Message.read
+  The object is a ContentInfo containing a Data object in BER format that
+3.1/2 Crypto.Cms.Message.read
+  0 30 NDEF: SEQUENCE { 2 06 9: OBJECT IDENTIFIER data (1 2 840 113549 1 7
+3.2/1 Crypto.Cms.Message.read
+  The object is a ContentInfo containing a Data object in DER format that
+3.2/2 Crypto.Cms.Message.read
+  0 30 43: SEQUENCE { 2 06 9: OBJECT IDENTIFIER data (1 2 840 113549 1 7 1)
+4.1/1 Crypto.Cms.SignedData.verify
+  A SignedData with no attribute certificates, signed by Alice using DSS,
+4.1/2 Crypto.Cms.SignedData.verify
+  The message is ExContent, and is included in the eContent.
+4.1/3 Crypto.Cms.SignedData.verify
+  There are no signed or unsigned attributes.
+4.1/4 Crypto.Cms.SignedData.verify
+  0 30 919: SEQUENCE { 4 06 9: OBJECT IDENTIFIER signedData (1 2 840 113549
+4.1/5 Crypto.Cms.SignedData.verify
+  : BE 6C A1 B3 E3 C1 F7 ED 43 70 A4 CE : 13 01 E2 FD E3 97 FE CD : } : }
+4.1/6 Crypto.Cms.SignedData.verify
+  851 02 2: INTEGER 200 : } 855 30 7: SEQUENCE { 857 06 5: OBJECT
+4.2/1 Crypto.Cms.SignedData.verify
+  Same as 4.1, except using RSA signatures.
+4.2/2 Crypto.Cms.SignedData.verify
+  A SignedData with no attribute certificates, signed by Alice using RSA,
+4.2/3 Crypto.Cms.SignedData.verify
+  The message is ExContent, and is included in the eContent.
+4.2/4 Crypto.Cms.SignedData.verify
+  There are no signed or unsigned attributes.
+4.2/5 Crypto.Cms.SignedData.verify
+  0 30 850: SEQUENCE { 4 06 9: OBJECT IDENTIFIER signedData (1 2 840 113549
+4.2/6 Crypto.Cms.SignedData.verify
+  39 30 43: SEQUENCE { 41 06 9: OBJECT IDENTIFIER data (1 2 840 113549 1 7
+4.3/1 Crypto.Cms.SignedData.verify
+  Same as 4.1, except with no eContent.
+4.3/2 Crypto.Cms.SignedData.verify
+  A SignedData with no attribute certificates, signed by Alice using DSS,
+4.3/3 Crypto.Cms.SignedData.verify
+  The message is ExContent, but the eContent is not included.
+4.3/4 Crypto.Cms.SignedData.verify
+  There are no signed or unsigned attributes.
+4.3/5 Crypto.Cms.SignedData.verify
+  0 30 887: SEQUENCE { 4 06 9: OBJECT IDENTIFIER signedData (1 2 840 113549
+4.4/1 Crypto.Cms.SignedData.verify
+  Same as 4.1, but includes Carl's root cert, Carl's CRL, some signed and
+4.4/2 Crypto.Cms.SignedData.verify
+  A SignedData with no attribute certificates, signed by Alice using DSS,
+4.4/3 Crypto.Cms.SignedData.verify
+  The message is ExContent, and is included in the eContent.
+4.4/4 Crypto.Cms.SignedData.verify
+  The signed attributes are Content Type, Message Digest and Signing Time;
+4.4/5 Crypto.Cms.SignedData.verify
+  The message includes also Alice's RSA certificate.
+4.4/6 Crypto.Cms.SignedData.verify
+  0 30 2829: SEQUENCE { 4 06 9: OBJECT IDENTIFIER signedData (1 2 840
+4.4/7 Crypto.Cms.SignedData.verify
+  : } 184 30 19: SEQUENCE { 186 31 17: SET { 188 30 15: SEQUENCE { 190 06
+4.4/8 Crypto.Cms.SignedData.verify
+  : } : } : } 745 30 439: SEQUENCE { 749 30 299: SEQUENCE { 753 06 7:
+4.4/9 Crypto.Cms.SignedData.verify
+  : } : } : } : } : } : } 1992 30 9: SEQUENCE { 1994 06 7: OBJECT
+4.4/10 Crypto.Cms.SignedData.verify
+  2308 02 2: INTEGER 200 : } 2312 30 7: SEQUENCE { 2314 06 5: OBJECT
+4.5/1 Crypto.Cms.SignedData.verify
+  Same as 4.2, but includes Carl's RSA root cert (but no CRL).
+4.5/2 Crypto.Cms.SignedData.verify
+  A SignedData with no attribute certificates, signed by Alice using RSA,
+4.5/3 Crypto.Cms.SignedData.verify
+  The message is ExContent, and is included in the eContent.
+4.5/4 Crypto.Cms.SignedData.verify
+  There are no signed or unsigned attributes.
+4.5/5 Crypto.Cms.SignedData.verify
+  0 30 NDEF: SEQUENCE { 2 06 9: OBJECT IDENTIFIER signedData (1 2 840
+4.5/6 Crypto.Cms.SignedData.verify
+  : } 136 30 18: SEQUENCE { 138 31 16: SET { 140 30 14: SEQUENCE { 142 06
+4.6/1 Crypto.Cms.SignedData.verify
+  Similar to 4.1, but the message is also signed by Diane.
+4.6/2 Crypto.Cms.SignedData.verify
+  Two signerInfos (one for Alice, one for Diane) with no attribute
+4.6/3 Crypto.Cms.SignedData.verify
+  The message is ExContent, and is included in the eContent.
+4.6/4 Crypto.Cms.SignedData.verify
+  There are no signed or unsigned attributes.
+4.6/5 Crypto.Cms.SignedData.verify
+  0 30 1463: SEQUENCE { 4 06 9: OBJECT IDENTIFIER signedData (1 2 840
+4.6/6 Crypto.Cms.SignedData.verify
+  : commonName (2 5 4 3) : (X.520 id-at (2 5 4)) 621 13 8: PrintableString
+4.6/7 Crypto.Cms.SignedData.verify
+  : } 1300 30 7: SEQUENCE { 1302 06 5: OBJECT IDENTIFIER sha1 (1 3 14 3 2
+4.6/8 Crypto.Cms.SignedData.verify
+  : 15 FF 81 4D 8C AD 80 4E 9B 35 58 04 : 37 6E 63 6E E9 5B 83 FA 1445 02
+4.7/1 Crypto.Cms.SignedData.verify
+  Same as 4.1, but the signature uses the SKI instead of the issuer/serial
+4.7/2 Crypto.Cms.SignedData.verify
+  A SignedData with no attribute certificates, signed by Alice using DSS,
+4.7/3 Crypto.Cms.SignedData.verify
+  The message is ExContent, and is included in the eContent.
+4.7/4 Crypto.Cms.SignedData.verify
+  There are no signed or unsigned attributes.
+4.7/5 Crypto.Cms.SignedData.verify
+  0 30 915: SEQUENCE { 4 06 9: OBJECT IDENTIFIER signedData (1 2 840 113549
+4.7/6 Crypto.Cms.SignedData.verify
+  103 30 9: SEQUENCE { 105 06 7: OBJECT IDENTIFIER : dsaWithSha1 (1 2 840
+4.7/7 Crypto.Cms.SignedData.verify
+  : 00 E2 47 A6 1A 45 66 B8 13 C6 DA 8F : B8 37 21 2B 62 8B F7 93 CD 363 02
+4.8/1 Crypto.Cms.SignedData.verify
+  A full S/MIME message, including MIME, that includes the body part from
+4.8/2 Crypto.Cms.SignedData.verify
+  MIME-Version: 1.0 To: User2@examples.com From: aliceDss@examples.com
+4.8/3 Crypto.Cms.SignedData.verify
+  This is a multi-part message in MIME format.
+4.8/4 Crypto.Cms.SignedData.verify
+  ------=_NextBoundry____Fri,_06_Sep_2002_00:25:21
+4.8/5 Crypto.Cms.SignedData.verify
+  This is some sample content.
+4.8/6 Crypto.Cms.SignedData.verify
+  MIIDdwYJKoZIhvcNAQcCoIIDaDCCA2QCAQExCTAHBgUrDgMCGjALBgkqhkiG9w0BBwGgggL
+4.8/7 Crypto.Cms.SignedData.verify
+  ------=_NextBoundry____Fri,_06_Sep_2002_00:25:21--
+4.9/1 Crypto.Cms.SignedData.verify
+  A full S/MIME message, including the MIME parts.
+4.9/2 Crypto.Cms.SignedData.verify
+  MIME-Version: 1.0 To: User2@examples.com From: aliceDss@examples.com
+4.9/3 Crypto.Cms.SignedData.verify
+  Content-Transfer-Encoding: base64 Content-Disposition: attachment;
+4.9/4 Crypto.Cms.SignedData.verify
+  MIIDmQYJKoZIhvcNAQcCoIIDijCCA4YCAQExCTAHBgUrDgMCGjAtBgkqhkiG9w0BBwGgIAQ
+4.10/1 Crypto.Cms.SignedData.verify
+  A SignedData message with the following list of signedAttributes:
+4.10/2 Crypto.Cms.SignedData.verify
+  -unknown OID -contentHints -smimeCapablilties -securityLabel
+4.10/3 Crypto.Cms.SignedData.verify
+  0 30 2047: SEQUENCE { 4 06 9: OBJECT IDENTIFIER signedData (1 2 840
+4.10/4 Crypto.Cms.SignedData.verify
+  : basicConstraints (2 5 29 19) : (X.509 id-ce (2 5 29)) 641 01 1: BOOLEAN
+4.10/5 Crypto.Cms.SignedData.verify
+  : data (1 2 840 113549 1 7 1) : (PKCS #7) : } : } 898 30 35: SEQUENCE {
+4.10/6 Crypto.Cms.SignedData.verify
+  : } 1083 30 48: SEQUENCE { 1085 06 6: OBJECT IDENTIFIER '1 2 3 4 5 6 77'
+4.10/7 Crypto.Cms.SignedData.verify
+  1315 04 40: OCTET STRING : 'Content Reference Signature Value B' :
+4.10/8 Crypto.Cms.SignedData.verify
+  2029 02 20: INTEGER : 63 96 A2 14 8B CF 57 DE B0 48 5F 6C : 64 DD 84 04
+4.11/1 Crypto.Cms.SignedData.isDegenerate
+  CA SignedData message with no content or signature, containing only
+4.11/2 Crypto.Cms.SignedData.isDegenerate
+  0 30 1672: SEQUENCE { 4 06 9: OBJECT IDENTIFIER signedData (1 2 840
+5.1/1 Crypto.Cms.EnvelopedData.open
+  An EnvelopedData from Alice to Bob of ExContent using TripleDES for
+5.1/2 Crypto.Cms.EnvelopedData.open
+  Does not have an OriginatorInfo.
+5.1/3 Crypto.Cms.EnvelopedData.open
+  0 30 286: SEQUENCE { 4 06 9: OBJECT IDENTIFIER : envelopedData (1 2 840
+5.2/1 Crypto.Cms.EnvelopedData.open
+  Same as 5.1, except using RC2/128 for encryption and RSA for key
+5.2/2 Crypto.Cms.EnvelopedData.open
+  An EnvelopedData from Alice to Bob of ExContent using RC2/40 for
+5.2/3 Crypto.Cms.EnvelopedData.open
+  Does not have an OriginatorInfo or any attributes.
+5.2/4 Crypto.Cms.EnvelopedData.open
+  0 30 291: SEQUENCE { 4 06 9: OBJECT IDENTIFIER : envelopedData (1 2 840
+5.3/1 Crypto.Cms.EnvelopedData.open
+  A full S/MIME message, including MIME, that includes the body part from
+5.3/2 Crypto.Cms.EnvelopedData.open
+  MIME-Version: 1.0 Message-Id: <00103112005203.00349@amyemily.ig.com>
+5.3/3 Crypto.Cms.EnvelopedData.open
+  MIIBHgYJKoZIhvcNAQcDoIIBDzCCAQsCAQAxgcAwgb0CAQAwJjASMRAwDgYDVQQDEwdDYXJ
+6/1 Crypto.Cms.DigestedData.verify
+  A DigestedData from Alice to Bob of ExContent using SHA-1.
+6/2 Crypto.Cms.DigestedData.verify
+  0 30 94: SEQUENCE { 2 06 9: OBJECT IDENTIFIER digestedData (1 2 840
+7.1/1 Crypto.Cms.EncryptedData.decrypt
+  An EncryptedData from Alice to Bob of ExContent with no attributes.
+7.1/2 Crypto.Cms.EncryptedData.decrypt
+  0 30 87: SEQUENCE { 2 06 9: OBJECT IDENTIFIER : encryptedData (1 2 840
+7.1/3 Crypto.Cms.EncryptedData.decrypt
+  The TripleDES key is:
+7.1/4 Crypto.Cms.EncryptedData.decrypt
+  73 7c 79 1f 25 ea d0 e0 46 29 25 43 52 f7 dc 62 91 e5 cb 26 91 7a da 32
+7.2/1 Crypto.Cms.EncryptedData.decrypt
+  An EncryptedData from Alice to Bob of ExContent with unprotected
+7.2/2 Crypto.Cms.EncryptedData.decrypt
+  0 30 149: SEQUENCE { 3 06 9: OBJECT IDENTIFIER : encryptedData (1 2 840
+8/1 reader
+  Because this document shows examples of S/MIME and CMS messages, this
+8/2 out it asks something of tools that check or write documents, or of user agents that are no browser
+  The Perl script in Appendix A writes to the user's local hard drive.
+8/3 out it asks something of tools that check or write documents, or of user agents that are no browser
+  A malicious attacker could modify the Perl script in this document.
+8/4 out it asks something of tools that check or write documents, or of user agents that are no browser
+  Be sure to read the Perl code carefully before executing it.
+A/1 reader
+  This section contains the binaries of the examples shown in the rest of
+A/2 reader
+  The binaries are stored in a modified Base64 format.
+A/3 reader
+  There is a Perl program that, when run over the contents of this
+A/4 reader
+  The program requires Perl.
+A.1/1 reader
+  The program in the next section looks for lines that begin with a '|'
+A.1/2 reader
+  If the line begins with '|', the second character tells what kind of line
+A.1/3 reader
+  A line that begins with |* is a comment A line that begins with |> gives
+A.1/4 reader
+  The program writes out a series of files, so you should run this in an
+A.1/5 reader
+  The program will overwrite files (if it can), but won't delete other
+A.1/6 reader
+  Run this program with this document as the standard input, such as:
+A.1/7 reader
+  ./extractsample.pl <draft-ietf-smime-examples
+A.1/8 reader
+  If you want to extract without the program, copy all the lines between
+A.1/9 reader
+  The result is a valid Base64 blob that can be processed by any Base64
+A.2/1 reader
+  #!/usr/bin/perl
+A.2/2 reader
+  # CMS Samples extraction program. v 1.1
+A.2/3 reader
+  # Get all the input as an array of lines @AllIn = (); while (<STDIN>) {
+A.2/4 reader
+  $Base64Chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqr' .
+A.2/5 reader
+  foreach $Line (@AllIn) {
+A.2/6 reader
+  $LineCount++; # Keep the line counter for error messages $Line =~
+A.2/7 reader
+  sub StartNewFile { $TheNewFile = shift(@_); if($CurrFile ne '') { die
+A.2/8 reader
+  sub EndCurrFile { $FileToEnd = shift(@_); if($CurrFile ne $FileToEnd) {
+A.2/9 reader
+  sub DoBase64 { $TheIn = shift(@_); if($CurrFile eq '') { die "Got some
+A.2/10 reader
+  # Don't output anything, just fill the left of $LeftOver $LeftOver =
+B/1 Crypto.Cms.Message.read
+  From Section 2.1
+B/2 Crypto.Cms.Message.read
+  ***ExContent.bin***
+B/3 Crypto.Cms.Message.read
+  |* Section 2.1 |>ExContent.bin |VGhpcyBpcyBzb21lIHNhbXBsZSBjb250ZW50Lg==
+B/4 Crypto.Cms.Message.read
+  From Section 2.2
+B/5 Crypto.Cms.Message.read
+  ***AlicePrivDSSSign.pri***
+B/6 Crypto.Cms.Message.read
+  |* Example AlicePrivDSSSign.pri |>AlicePrivDSSSign.pri
+B/7 Crypto.Cms.Message.read
+  ***AlicePrivRSASign.pri***
+B/8 Crypto.Cms.Message.read
+  |* Example AlicePrivRSASign.pri |>AlicePrivRSASign.pri
+B/9 Crypto.Cms.Message.read
+  ***BobPrivRSAEncrypt.pri***
+B/10 Crypto.Cms.Message.read
+  |* Example BobPrivRSAEncrypt.pri |>BobPrivRSAEncrypt.pri
+B/11 Crypto.Cms.Message.read
+  ***CarlPrivDSSSign.pri***
+B/12 Crypto.Cms.Message.read
+  |* Example CarlPrivDSSSign.pri |>CarlPrivDSSSign.pri
+B/13 Crypto.Cms.Message.read
+  ***CarlPrivRSASign.pri***
+B/14 Crypto.Cms.Message.read
+  |* Example CarlPrivRSASign.pri |>CarlPrivRSASign.pri
+B/15 Crypto.Cms.Message.read
+  ***DianePrivDSSSign.pri***
+B/16 Crypto.Cms.Message.read
+  |* Example DianePrivDSSSign.pri |>DianePrivDSSSign.pri
+B/17 Crypto.Cms.Message.read
+  ***DianePrivRSASignEncrypt.pri***
+B/18 Crypto.Cms.Message.read
+  |* Example DianePrivRSASignEncrypt.pri |>DianePrivRSASignEncrypt.pri
+B/19 Crypto.Cms.Message.read
+  From Section 2.3
+B/20 Crypto.Cms.Message.read
+  ***AliceDSSSignByCarlNoInherit.cer***
+B/21 Crypto.Cms.Message.read
+  |* Example AliceDSSSignByCarlNoInherit.cer
+B/22 Crypto.Cms.Message.read
+  ***AliceRSASignByCarl.cer***
+B/23 Crypto.Cms.Message.read
+  |* Example AliceRSASignByCarl.cer |>AliceRSASignByCarl.cer
+B/24 Crypto.Cms.Message.read
+  |* Example BobRSASignByCarl.cer |>BobRSASignByCarl.cer
+B/25 Crypto.Cms.Message.read
+  ***CarlDSSSelf.cer***
+B/26 Crypto.Cms.Message.read
+  |* Example CarlDSSSelf.cer |>CarlDSSSelf.cer
+B/27 Crypto.Cms.Message.read
+  ***CarlRSASelf.cer***
+B/28 Crypto.Cms.Message.read
+  |* Example CarlRSASelf.cer |>CarlRSASelf.cer
+B/29 Crypto.Cms.Message.read
+  ***DianeDSSSignByCarlInherit.cer***
+B/30 Crypto.Cms.Message.read
+  |* Example DianeDSSSignByCarlInherit.cer |>DianeDSSSignByCarlInherit.cer
+B/31 Crypto.Cms.Message.read
+  ***DianeRSASignByCarl.cer***
+B/32 Crypto.Cms.Message.read
+  |* Example DianeRSASignByCarl.cer |>DianeRSASignByCarl.cer
+B/33 Crypto.Cms.Message.read
+  From Section 2.4
+B/34 Crypto.Cms.Message.read
+  ***CarlDSSCRLForAll.crl***
+B/35 Crypto.Cms.Message.read
+  |* Example CarlDSSCRLForAll.crl |>CarlDSSCRLForAll.crl
+B/36 Crypto.Cms.Message.read
+  |* Example CarlDSSCRLForCarl.crl |>CarlDSSCRLForCarl.crl
+B/37 Crypto.Cms.Message.read
+  ***CarlDSSCRLEmpty.crl***
+B/38 Crypto.Cms.Message.read
+  |* Example CarlDSSCRLEmpty.crl |>CarlDSSCRLEmpty.crl
+B/39 Crypto.Cms.Message.read
+  ***CarlRSACRLForAll.crl***
+B/40 Crypto.Cms.Message.read
+  |* Example CarlRSACRLForAll.crl |>CarlRSACRLForAll.crl
+B/41 Crypto.Cms.Message.read
+  ***CarlRSACRLForCarl.crl***
+B/42 Crypto.Cms.Message.read
+  |* Example CarlRSACRLForCarl.crl |>CarlRSACRLForCarl.crl
+B/43 Crypto.Cms.Message.read
+  ***CarlRSACRLEmpty.crl***
+B/44 Crypto.Cms.Message.read
+  |* Example CarlRSACRLEmpty.crl |>CarlRSACRLEmpty.crl
+B/45 Crypto.Cms.Message.read
+  Rest of the sections
+B/46 Crypto.Cms.Message.read
+  ***3.1.bin***
+B/47 Crypto.Cms.Message.read
+  |* Example 3.1.bin |>3.1.bin
+B/48 Crypto.Cms.Message.read
+  ***3.2.bin***
+B/49 Crypto.Cms.Message.read
+  |* Example 3.2.bin |>3.2.bin
+B/50 Crypto.Cms.Message.read
+  ***4.1.bin***
+B/51 Crypto.Cms.Message.read
+  |* Example 4.1.bin |>4.1.bin
+B/52 Crypto.Cms.Message.read
+  |* Example 4.2.bin |>4.2.bin
+B/53 Crypto.Cms.Message.read
+  ***4.3.bin***
+B/54 Crypto.Cms.Message.read
+  |* Example 4.3.bin |>4.3.bin
+B/55 Crypto.Cms.Message.read
+  |* Example 4.4.bin |>4.4.bin
+B/56 Crypto.Cms.Message.read
+  ***4.5.bin***
+B/57 Crypto.Cms.Message.read
+  |* Example 4.5.bin |>4.5.bin
+B/58 Crypto.Cms.Message.read
+  |* Example 4.6.bin |>4.6.bin
+B/59 Crypto.Cms.Message.read
+  ***4.7.bin***
+B/60 Crypto.Cms.Message.read
+  |* Example 4.7.bin |>4.7.bin
+B/61 Crypto.Cms.Message.read
+  ***4.8.eml***
+B/62 Crypto.Cms.Message.read
+  |* Example 4.8.eml |>4.8.eml
+B/63 Crypto.Cms.Message.read
+  ***4.9.eml***
+B/64 Crypto.Cms.Message.read
+  |* Example 4.9.eml |>4.9.eml
+B/65 Crypto.Cms.Message.read
+  ***4.10.bin***
+B/66 Crypto.Cms.Message.read
+  |* Example 4.10.bin |>4.10.bin
+B/67 Crypto.Cms.Message.read
+  ***4.11.bin***
+B/68 Crypto.Cms.Message.read
+  |* Example 4.11.bin |>4.11.bin
+B/69 Crypto.Cms.Message.read
+  ***5.1.bin***
+B/70 Crypto.Cms.Message.read
+  |* Example 5.1.bin |>5.1.bin
+B/71 Crypto.Cms.Message.read
+  |* Example 5.2.bin |>5.2.bin
+B/72 Crypto.Cms.Message.read
+  ***5.3.eml***
+B/73 Crypto.Cms.Message.read
+  |* Example 5.3.eml |>5.3.eml
+B/74 Crypto.Cms.Message.read
+  ***6.0.bin***
+B/75 Crypto.Cms.Message.read
+  |* Example 6.0.bin |>6.0.bin
+B/76 Crypto.Cms.Message.read
+  |* Example 7.1.bin |>7.1.bin
+B/77 Crypto.Cms.Message.read
+  ***7.2.bin***
+B/78 Crypto.Cms.Message.read
+  |* Example 7.2.bin |>7.2.bin
+erratum_1716 reader
+erratum_7125 Crypto.Cms.EnvelopedData.open

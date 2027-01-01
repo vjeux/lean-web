@@ -454,6 +454,44 @@ def issuer (now : Nat) : Option String := do
 
 `Crypto.Jose.CoseKeys` reads and writes keys of COSE, which is what an authenticator of Web Authentication gives, and `Crypto.Encoding.Cbor` and `Crypto.Encoding.Json` have what they are written in.
 
+**Read and write messages of CMS** (RFC 5652, and PKCS #7 before it), which signed mail, signed documents and the encryption of PDF with certificates are made of. Somebody signs here, and an envelope goes to whoever knows a password:
+
+```lean
+import Crypto.Cms.Enveloped
+
+open Crypto
+open Crypto.Cms
+open Crypto.Pkix (AlgorithmIdentifier PrivateKey idEd25519)
+
+def sha256 : AlgorithmIdentifier := { algorithm := [2, 16, 840, 1, 101, 3, 4, 2, 1] }
+def key : PrivateKey := .ed25519 (zeros 32)
+def signer : Signer := { identifier := .subjectKey "me".toUTF8, key, digestAlgorithm := sha256, signatureAlgorithm := { algorithm := idEd25519 } }
+
+/-- Signed and written, and then read and checked with the signer's public key. -/
+def isSigned : Option Bool := do
+  let message ← (SignedData.make "Hello".toUTF8 [signer] >>= fun own => (Message.signed own).write).toOption
+  let .ok (.signed own) := Message.read message | none
+  let content ← own.content.content
+  return own.signers.all fun one => (key.publicKey?.map fun half => (one.verify (some own.content.type) content half).toBool).getD false
+
+/-- An envelope with a key for its content that somebody has drawn, and what a reader with a password finds in it. -/
+def opened (password : String) : Option String := do
+  let cipher : ContentCipher := .of (.of128 .aes 16) (zeros 16)
+  let to : To := .password "open sesame".toUTF8 (some (.pbkdf2 { salt := "salt".toUTF8, iterations := 1000 })) cipher (zeros 12)
+  let message ← (EnvelopedData.make "Hello".toUTF8 ("0123456789abcdef".toUTF8) cipher [to] >>= fun own => (Message.enveloped own).write).toOption
+  match openEnvelope message { passwords := [password.toUTF8] } with
+  | .content _ own => String.fromUTF8? own
+  | .notForReader => none
+  | .fault why => some why.what
+
+#eval isSigned
+-- some true
+#eval [opened "open sesame", opened "open barley"]
+-- [some "Hello", none]
+```
+
+`openEnvelope` says which of three things holds: here is the content, nothing in the message is for this reader, or something in it can't be read, with the name of an algorithm that this library doesn't have. A reader has certificates with their private keys, keys with names, and passwords.
+
 **Prove something about it:**
 
 ```lean
@@ -469,7 +507,7 @@ example (key nonce text aad sealed : ByteArray) (h : ChaCha20Poly1305.encrypt ke
 
 There are also the message encryption of Web Push (`Crypto.Http.WebPush`) and the content coding it is made of (`Crypto.Http.Aes128Gcm`), RC4 for old files (`Crypto.Cipher.Rc4`), HKDF (`Crypto.Kdf.Hkdf`), ECDH on P-256, P-384 and P-521 (`Crypto.Curve.Ecdh`), X448 (`Crypto.Curve.X448`), the points of curve25519, edwards448 and their like by themselves, with RFC 7748's maps between them (`Crypto.Curve.Shapes`), RSA (`Crypto.Rsa.Schemes`, and in `Crypto.Rsa.More` decryption that gives another message for a wrong padding, X9.31's signatures and SP 800-56B's RSASVE), DSA (`Crypto.Dsa.Dsa`), ML-DSA (`Crypto.Lattice.MlDsa`) and SLH-DSA (`Crypto.HashBased.SlhDsa`).
 
-**Not there yet:** PKCS #12, CMS, OCSP, timestamps of certificates and TLS; the [plan](specs/063-cryptography/plan.md) has the whole list. This library says what the right answers are, to compare with and to prove things about. It isn't made to keep secrets from somebody who measures how long it takes.
+**Not there yet:** PKCS #12, OCSP, timestamps of certificates and TLS; the [plan](specs/063-cryptography/plan.md) has the whole list. This library says what the right answers are, to compare with and to prove things about. It isn't made to keep secrets from somebody who measures how long it takes.
 
 - [Spec 063](specs/063-cryptography/spec.md) says what it has to do, and which tests hold it to that.
 - `lean/Crypto/` is its library, `Crypto`. It imports nothing but Lean's own library.

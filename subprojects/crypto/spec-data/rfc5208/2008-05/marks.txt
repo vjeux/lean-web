@@ -88,6 +88,8 @@ A/3 reader
   -- This module has been checked for conformance with the ASN.1 --
 A/6 reader
   -- EXPORTS All -- -- All types and values defined in this module is
+A/9 reader
+  Attribute FROM InformationFramework informationFramework
 A/11 reader
   -- Private-key information syntax
 A/16 reader

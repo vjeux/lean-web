@@ -4,7 +4,7 @@ use anyhow::Result;
 use conformance::{Case, Cause, Inputs, Suite, Verdict};
 use serde_json::Value;
 
-use crate::judge::no_result;
+use crate::judge::{judge, no_result};
 use crate::landing;
 use crate::{limbo, pkits};
 
@@ -18,6 +18,7 @@ impl Suite for X509 {
     fn cases(&self, inputs: &Inputs) -> Result<Vec<Case>> {
         let mut cases = limbo::cases(inputs)?;
         cases.extend(pkits::cases(inputs)?);
+        cases.extend(pkits::messages(inputs)?);
         Ok(cases)
     }
 
@@ -26,6 +27,9 @@ impl Suite for X509 {
     }
 
     fn judge(&self, case: &Case, answer: &Value) -> Verdict {
+        if case.request["op"] == "cms verify" {
+            return judge(&case.expected, answer);
+        }
         match (case.expected == no_result(), answer.get("error").and_then(Value::as_str)) {
             (true, Some(_)) => Verdict::pass(),
             (true, None) => Verdict::fail("there is a path, and there should be none"),

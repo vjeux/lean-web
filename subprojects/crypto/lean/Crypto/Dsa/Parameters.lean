@@ -99,6 +99,62 @@ def arePrimesOfOldEditions (own : Probable) (isP isQ : Nat → Draws Bool) : Dra
   let found ← searchP .sha1 own.seed 1024 q isP 2 7 (own.counter + 1) 0
   return found == some (own.p, own.counter)
 
+/-! ## Parameters of any length, for Diffie-Hellman -/
+
+/-- The sum U or V of digests over m' or L' numbers, each of its own 160 bits (RFC 2631, 2.2.1.1, steps 6 and 12). -/
+def sumOf (count : Nat) (one : Nat → Nat) : Nat := (List.range count).foldl (fun sum i => sum + one i * 2 ^ (160 * i)) 0
+
+/-- q of m bits from a seed: U is made of pairs of digests, whose exclusive or is taken, and q is U modulo 2^m with its first and its last bit set (RFC 2631, 2.2.1.1, steps 1 and 5 to 7, as erratum 2506 has them: the seed with a number more is taken modulo 2^seedlen). -/
+def agreementQ (seed : Seed) (m : Nat) : Nat :=
+  let count := ceilDiv m 160
+  let u := sumOf count fun i => (seed.add i).hash .sha1 ^^^ (seed.add (count + i)).hash .sha1
+  u % 2 ^ m ||| 2 ^ (m - 1) ||| 1
+
+/-- The candidate for p of L bits by its counter: R = seed + 2 m' + L' counter, V of L' digests from there on, X = V mod 2^L with the first bit set, and the number below it that is 1 more than a multiple of 2 q (RFC 2631, 2.2.1.1, steps 9 to 15). -/
+def agreementP (seed : Seed) (l m q counter : Nat) : Nat :=
+  let count := ceilDiv l 160
+  let first := 2 * ceilDiv m 160 + count * counter
+  let x := sumOf count (fun i => (seed.add (first + i)).hash .sha1) % 2 ^ l ||| 2 ^ (l - 1)
+  x - x % (2 * q) + 1
+
+/-- Steps 8 to 20: candidates from one counter on, each asked only if it is greater than 2^(L-1) (RFC 2631, 2.2.1.1). -/
+def agreementSearch (seed : Seed) (l m q : Nat) (isPrime : Nat → Draws Bool) : (fuel counter : Nat) → Draws (Option (Nat × Nat))
+  | 0, _ => pure none
+  | fuel + 1, counter => do
+    let p := agreementP seed l m q counter
+    if 2 ^ (l - 1) < p then
+      if ← isPrime p then return some (p, counter)
+    agreementSearch seed l m q isPrime fuel (counter + 1)
+
+/-- How many candidates there are: "If counter < (4096 * N) then go to 8", with N = L / 1024, rounded upwards as m' and L' are (RFC 2631, 2.2.1.1, steps 3 and 19; erratum 6302 for the letter). -/
+def agreementMost (l : Nat) : Nat := 4096 * ceilDiv l 1024
+
+/-- p of L bits and q of m from seeds that somebody draws, until q is a prime and one of the candidates is p (RFC 2631, 2.2.1.1). "m MUST be >=160 bits in length", "p must be a minimum of 512 bits long" (2.2), and the seed has m bits or more (step 4). A seed without a prime p is given up, and so gives
+`some none`, as the text's "failure". -/
+def agreementPrimes (l m seedlen : Nat) (isP isQ : Nat → Draws Bool) : Draws (Option Probable) := do
+  if l < 512 ∨ m < 160 ∨ l ≤ m ∨ seedlen < m then return none
+  let (seed, q) ← Draws.again do
+    let seed : Seed := ⟨← Draws.bits seedlen, seedlen⟩
+    let q := agreementQ seed m
+    return if ← isQ q then some (seed, q) else none
+  match ← agreementSearch seed l m q isP (agreementMost l) 0 with
+  | some (p, counter) => return some ⟨p, q, seed, counter⟩
+  | none => return none
+
+/-- Whether p and q came from a seed and a counter so (RFC 2631, 2.2.2): "Verify that p=qj + 1", "[v]erify that q is prime" and p, and that p is found with this counter, from no seed without them. -/
+def areAgreementPrimes (own : Probable) (isP isQ : Nat → Draws Bool) : Draws Bool := do
+  let (l, m) := (len own.p, len own.q)
+  if l < 512 ∨ m < 160 ∨ own.seed.length < m ∨ own.counter ≥ agreementMost l ∨ agreementQ own.seed m ≠ own.q then return false
+  if !(← isQ own.q) then return false
+  return (← agreementSearch own.seed l m own.q isP (own.counter + 1) 0) == some (own.p, own.counter)
+
+/-- j, by which p is q j + 1, and g = h^j for the first h from 2 on that doesn't give 1 (RFC 2631, 2.2.1.2): "h is any integer, where 1 < h < p - 1 and h differs from any value previously tried". -/
+def agreementGenerator (p q : Nat) (most : Nat := 100) : Option (Nat × Nat) :=
+  if q = 0 ∨ (p - 1) % q ≠ 0 then none
+  else ((List.range most).findSome? fun i => if i + 2 < p - 1 then generator? (i + 2) else none)
+where
+  generator? (h : Nat) : Option (Nat × Nat) := let g := Nat.powMod h ((p - 1) / q) p; if g ≤ 1 then none else some ((p - 1) / q, g)
+
 /-! ## Primes that are proved -/
 
 /-- p and q that are proved to be primes, with the seeds and counters of each: the whole seed is firstseed, pseed and qseed (A.1.2.1). -/

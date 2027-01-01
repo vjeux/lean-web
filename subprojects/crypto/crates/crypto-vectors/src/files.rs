@@ -40,10 +40,8 @@ pub fn sort<R>(root: &Path, what: impl Fn(&str) -> Option<Use<R>>) -> Result<Sor
     Ok(sorted)
 }
 
-/// The octets of the first block of a file in PEM, as hexadecimal digits (RFC 7468, 3).
-pub fn pem(text: &str) -> Result<String> {
-    let mut lines = text.lines().skip_while(|line| !line.starts_with("-----BEGIN ")).skip(1);
-    let written: String = lines.by_ref().take_while(|line| !line.starts_with("-----END ")).collect();
+/// The octets of a text in base64, as hexadecimal digits (RFC 4648, 4). Its lines can end anywhere.
+pub fn base64(written: &str) -> Result<String> {
     let mut out = String::new();
     let (mut bits, mut count) = (0u32, 0);
     for c in written.bytes().filter(|c| *c != b'=' && !c.is_ascii_whitespace()) {
@@ -63,6 +61,14 @@ pub fn pem(text: &str) -> Result<String> {
             }
         }
     }
+    Ok(out)
+}
+
+/// The octets of the first block of a file in PEM, as hexadecimal digits (RFC 7468, 3).
+pub fn pem(text: &str) -> Result<String> {
+    let mut lines = text.lines().skip_while(|line| !line.starts_with("-----BEGIN ")).skip(1);
+    let written: String = lines.by_ref().take_while(|line| !line.starts_with("-----END ")).collect();
+    let out = base64(&written)?;
     ensure!(!out.is_empty(), "no block of PEM");
     Ok(out)
 }

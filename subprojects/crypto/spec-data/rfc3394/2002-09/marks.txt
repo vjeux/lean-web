@@ -138,6 +138,8 @@
   In order to accommodate a set of alternatives that may evolve over time,
 3/1 reader
   NIST has assigned the following object identifiers to identify the key
+3/2 Crypto.Cms.keyWraps
+  One object identifier is assigned for use with each of the KEK AES key
 4/1 reader
   The examples in this section were generated using the index-based
 4/2 reader

@@ -290,4 +290,15 @@ def primes_of_old_editions (_ : Unit) : Bool :=
   isRight own && ([{ own with counter := 91 }, { own with counter := 93 }, { own with counter := 4096 }, { own with q := own.q + 2 }, { own with p := own.p + 2 * own.q }, { own with seed := own.seed.add 1 }, { own with seed := ⟨own.seed.value, 161⟩ }] :
     List Dsa.Probable).all fun other => !isRight other
 
+/-- spec 063 FR19: p and q for Diffie-Hellman from a seed, with the counter that says which candidate p was, and their generator (RFC 2631, 2.2.1, with its errata). The numbers are those of another program that was written from the text. No other counter, no other seed and no other number is right, nor lengths below
+the text's. -/
+def agreement_parameters (_ : Unit) : Bool :=
+  let all : List (Nat × Nat × Dsa.Probable × Nat) := [(512, 160, ⟨0x858655a25b695c7b906ef5793c0b77c48e364aaa332adcde131a69e50739cdc8516fdb8ff13579162bec5de0f06b42c79eda8b29315f598bde02be49e0b09073, 0xad81707dd2c4a0e3c70d9baa1fa4a9d6ecd5a39b, ⟨0x90283a9a473852e53cde1ad7209471da96d349, 160⟩, 59⟩, 0x3fc15d45d0983f68c2ae2fadcd5620407621d79662b47c7ce8cee12771f879a926df2e13d42ac335d93ba8e4a5998941353bb20b059600e370e7584386242415),
+    (1024, 224, ⟨0xf4eaf3394e8b8d13fa816b3fed96e4f7103fdac7680be1c53f2f398cec3fba23b49590041269216691cb99623323f3562ff5191ecbb9350b1b400bb9ebd4e3810ea9f1f73efa9402f97e61faca226e1794fd853cf267895030ed11340a3b9391a7e9c4358d9f7bb3cbc0134264601c3ccf6683f87de3a6ba9c036127697f1ed3, 0x8d3e8c9ee0f6a2d7db60e33bb57482730599fad921aa4cd7f8a3cc63, ⟨0xda8f93419de3fc3071dd8d200d6da6f63893ea76f6c0965775acf35e25595813, 256⟩, 312⟩, 0x32ce07603647a20b9a262c2d8ee48ccd927a40be091ab5fbb056f08ac0fa4f6090481013c709b2bf7781187efd5630bc26446a62fce4a229b644df0eeee061b6283cbb053f67a593dac2ac6627d7095567ec851c0e15428941ea0d63d23569091bbc72e66c92e315999bba4c11010f525ffea1555d2cb9b564a891628c13518d)]
+  let isRight (own : Dsa.Probable) := holds (Dsa.areAgreementPrimes own isPrime isPrime)
+  all.all (fun (l, m, own, g) =>
+    (Dsa.agreementPrimes l m own.seed.length isPrime isPrime [own.seed.value]).map (·.1) == some (some own) && isRight own && Dsa.agreementGenerator own.p own.q == some ((own.p - 1) / own.q, g) &&
+    ([{ own with counter := own.counter + 1 }, { own with counter := 4096 }, { own with q := own.q + 2 }, { own with p := own.p + 2 * own.q }, { own with seed := own.seed.add 1 }, { own with seed := ⟨own.seed.value, own.seed.length + 8⟩ }] : List Dsa.Probable).all fun other => !isRight other) &&
+  [(511, 160, 160), (512, 159, 160), (512, 160, 159), (160, 160, 160)].all fun (l, m, size) => (Dsa.agreementPrimes l m size isPrime isPrime [0]).map (·.1) == some none
+
 end Crypto.Test.Parameters

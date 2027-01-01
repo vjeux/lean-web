@@ -10,6 +10,7 @@ use conformance::{Asked, Case, Cause, Inputs, Over, Status, Suite, Verdict};
 use serde_json::{Value, json};
 
 use crate::ascii_der;
+use crate::cms;
 use crate::files;
 use crate::jose;
 use crate::judge::{judge, no_result};
@@ -362,6 +363,7 @@ impl Suite for Printed {
         cases.extend(labelled.iter().flat_map(of_label));
         cases.extend(jose::cases(inputs)?);
         cases.extend(worked::cases(inputs)?);
+        cases.extend(cms::corrected(inputs)?);
         cases.extend(codes(&std::fs::read_to_string(inputs.directory("rfc9879")?.join("rfc9879.txt"))?)?);
         for (public, others) in PAIRS {
             for own in others {

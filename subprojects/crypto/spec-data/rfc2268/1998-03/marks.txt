@@ -42,22 +42,38 @@
   Decryption.
 1.1/14 reader
   The inverse operation to encryption.
+2/1 reader
+  Since we will be dealing with eight-bit byte operations as well as 16-bit
 2/2 head
   for referring to the key buffer:
+2/3 Crypto.Rc2.expand
+  For word operations, we will refer to the positions of the buffer as
+2/4 Crypto.Rc2.expand
+  For byte operations, we will refer to the key buffer as L[0], ...,
 2/5 reader
   These are alternative views of the same data buffer.
+2/6 Crypto.Rc2.expand
+  At all times it will be true that
 2/8 reader
   (Note that the low-order byte of each K word is given before the
 2/9 reader
   We will assume that exactly T bytes of key are supplied, for some T in
 2/10 reader
   (Our current implementation uses T = 8.)
+2/11 Crypto.Rc2.expand
+  However, regardless of T, the algorithm has a maximum effective key
 2/12 reader
   That is, the search space is 2^(8*T), or 2^T1, whichever is smaller.
 2/13 reader
   The purpose of the key-expansion algorithm is to modify the key buffer so
+2/14 Crypto.Rc2.expand
+  The key expansion algorithm begins by placing the supplied T-byte key
+2/15 Crypto.Rc2.expand
+  The key expansion algorithm then computes the effective key length in
 2/16 head
   It uses the following operations:
+2/18 Crypto.Rc2.expand
+  Thus TM has its 8 - (8*T8 - T1) least significant bits set.
 2/19 reader
   For example, with an effective key length of 64 bits, T1 = 64, T8 = 8 and
 2/20 reader
@@ -72,39 +88,144 @@
   The key expansion operation consists of the following two loops and
 2/30 reader
   (In the first loop, the addition of L[i-1] and L[i-T] is performed modulo
+2/31 Crypto.Rc2.expand
+  The "effective key" consists of the values L[128-T8],..., L[127].
 2/32 reader
   The intermediate step's bitwise "and" operation reduces the search space
 2/33 reader
   The expanded key depends only on the effective key bits, regardless of
+3/1 Crypto.Rc2.rol
+  The encryption operation is defined in terms of primitive "mix" and
+3/2 Crypto.Rc2.rol
+  Here the expression "x rol k" denotes the 16-bit word x rotated left by k
 3.1/1 head
   The primitive "Mix up R[i]" operation is defined as follows, where s[0]
 3.1/2 head
   "wrapped around" so that R always has a subscript in the range 0 to 3
+3.1/3 Crypto.Rc2.Step.addend, Crypto.Rc2.Step.apply
+  R[i] = R[i] + K[j] + (R[i-1] & R[i-2]) + ((~R[i-1]) & R[i-3]); j = j + 1;
+3.1/4 Crypto.Rc2.Step.addend, Crypto.Rc2.Step.apply
+  In words: The next key word K[j] is added to R[i], and j is advanced.
+3.1/5 Crypto.Rc2.Step.addend, Crypto.Rc2.Step.apply
+  Then R[i-1] is used to create a "composite" word which is added to R[i].
+3.1/6 Crypto.Rc2.Step.addend, Crypto.Rc2.Step.apply
+  The composite word is identical with R[i-2] in those positions where
+3.1/7 Crypto.Rc2.Step.addend, Crypto.Rc2.Step.apply
+  Then R[i] is rotated left by s[i] bits (bits rotated out the left end of
+3.1/8 Crypto.Rc2.Step.addend, Crypto.Rc2.Step.apply
+  Here j is a "global" variable so that K[j] is always the first key word
 3.2/1 head
   A "mixing round" consists of the following operations:
+3.2/2 Crypto.Rc2.steps
+  Mix up R[0] Mix up R[1] Mix up R[2] Mix up R[3]
 3.3/1 head
   The primitive "Mash R[i]" operation is defined as follows (using the
+3.3/2 Crypto.Rc2.Step.addend, Crypto.Rc2.Step.apply
+  R[i] = R[i] + K[R[i-1] & 63];
+3.3/3 Crypto.Rc2.Step.addend, Crypto.Rc2.Step.apply
+  In words: R[i] is "mashed" by adding to it one of the words of the
+3.3/4 Crypto.Rc2.Step.addend, Crypto.Rc2.Step.apply
+  The key word to be used is determined by looking at the low-order six
 3.4/1 head
   A "mashing round" consists of:
+3.4/2 Crypto.Rc2.steps
+  Mash R[0] Mash R[1] Mash R[2] Mash R[3]
+3.5/1 Crypto.Rc2.steps, Crypto.Rc2.cipher
+  The entire encryption operation can now be described as follows.
+3.5/2 Crypto.Rc2.steps, Crypto.Rc2.cipher
+  Here j is a global integer variable which is affected by the mixing
+3.5/4 Crypto.Rc2.steps, Crypto.Rc2.cipher
+  Initialize words R[0], ..., R[3] to contain the 64-bit input value.
+3.5/6 Crypto.Rc2.steps, Crypto.Rc2.cipher
+  Expand the key, so that words K[0], ..., K[63] become defined.
+3.5/8 Crypto.Rc2.steps, Crypto.Rc2.cipher
+  Initialize j to zero.
+3.5/10 Crypto.Rc2.steps, Crypto.Rc2.cipher
+  Perform five mixing rounds.
+3.5/12 Crypto.Rc2.steps, Crypto.Rc2.cipher
+  Perform one mashing round.
+3.5/14 Crypto.Rc2.steps, Crypto.Rc2.cipher
+  Perform six mixing rounds.
+3.5/16 Crypto.Rc2.steps, Crypto.Rc2.cipher
+  Perform one mashing round.
+3.5/18 Crypto.Rc2.steps, Crypto.Rc2.cipher
+  Perform five mixing rounds.
 3.5/19 reader
   Note that each mixing round uses four key words, and that there are 16
 3.5/20 reader
   The mashing rounds will refer to up to eight of the key words in a
 3.5/21 reader
   (There may be repetitions, and the actual set of words referred to will
+4/1 Crypto.Rc2.ror, Crypto.Rc2.Step.undo
+  The decryption operation is defined in terms of primitive operations that
+4/2 Crypto.Rc2.ror, Crypto.Rc2.Step.undo
+  They are named "r-mix" and "r-mash" (r- denotes the reverse operation).
+4/3 Crypto.Rc2.ror, Crypto.Rc2.Step.undo
+  Here the expression "x ror k" denotes the 16-bit word x rotated right by
 4.1/1 head
   The primitive "R-Mix up R[i]" operation is defined as follows, where s[0]
+4.1/2 Crypto.Rc2.Step.undo
+  R[i] = R[i] ror s[i]; R[i] = R[i] - K[j] - (R[i-1] & R[i-2]) - ((~R[i-1])
+4.1/3 Crypto.Rc2.Step.undo
+  In words: R[i] is rotated right by s[i] bits (bits rotated out the right
+4.1/4 Crypto.Rc2.Step.undo
+  Here j is a "global" variable so that K[j] is always the key word with
+4.1/5 Crypto.Rc2.Step.undo
+  The key word K[j] is subtracted from R[i], and j is decremented.
+4.1/6 Crypto.Rc2.Step.undo
+  R[i-1] is used to create a "composite" word which is subtracted from
+4.1/7 Crypto.Rc2.Step.undo
+  The composite word is identical with R[i-2] in those positions where
 4.2/1 head
   An "r-mixing round" consists of the following operations:
+4.2/2 Crypto.Rc2.cipher
+  R-Mix up R[3] R-Mix up R[2] R-Mix up R[1] R-Mix up R[0]
 4.3/1 head
   The primitive "R-Mash R[i]" operation is defined as follows (using the
+4.3/2 Crypto.Rc2.Step.undo
+  R[i] = R[i] - K[R[i-1] & 63];
+4.3/3 Crypto.Rc2.Step.undo
+  In words: R[i] is "r-mashed" by subtracting from it one of the words of
+4.3/4 Crypto.Rc2.Step.undo
+  The key word to be used is determined by looking at the low-order six
 4.4/1 head
   An "r-mashing round" consists of:
+4.4/2 Crypto.Rc2.cipher
+  R-Mash R[3] R-Mash R[2] R-Mash R[1] R-Mash R[0]
+4.5/1 Crypto.Rc2.cipher
+  The entire decryption operation can now be described as follows.
+4.5/2 Crypto.Rc2.cipher
+  Here j is a global integer variable which is affected by the mixing
+4.5/4 Crypto.Rc2.cipher
+  Initialize words R[0], ..., R[3] to contain the 64-bit ciphertext value.
+4.5/6 Crypto.Rc2.cipher
+  Expand the key, so that words K[0], ..., K[63] become defined.
+4.5/8 Crypto.Rc2.cipher
+  Initialize j to 63.
+4.5/10 Crypto.Rc2.cipher
+  Perform five r-mixing rounds.
+4.5/12 Crypto.Rc2.cipher
+  Perform one r-mashing round.
+4.5/14 Crypto.Rc2.cipher
+  Perform six r-mixing rounds.
+4.5/16 Crypto.Rc2.cipher
+  Perform one r-mashing round.
+4.5/18 Crypto.Rc2.cipher
+  Perform five r-mixing rounds.
 6/1 head
   The Object Identifier for RC2 in cipher block chaining mode is
+6/7 Crypto.Rc2.bitsOfVersion, Crypto.Rc2.versionOfBits
+  RC2 in CBC mode has two parameters: an 8-byte initialization vector (IV)
 6/8 head
   The correspondence between effective key bits and version number is as
+6/10 Crypto.Rc2.bitsOfVersion, Crypto.Rc2.versionOfBits
+  If the number EKB of effective key bits is in the range 1-255, then the
 6/11 reader
   Table[] specifies a permutation on the numbers 0-255; note that it is not
+6/13 Crypto.Rc2.bitsOfVersion, Crypto.Rc2.versionOfBits
+  If the number EKB of effective key bits is in the range 256-1024, then
+6/14 Crypto.Rc2.bitsOfVersion, Crypto.Rc2.versionOfBits
+  The default number of effective key bits for RC2 is 32.
 A/1 reader
   RC2 is a registered trademark of RSA Data Security, Inc. RSA's
+erratum_465 Crypto.Rc2.bitsOfVersion

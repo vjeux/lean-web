@@ -86,6 +86,16 @@ notice = "subprojects/raster/spec-data/fdlibm/netbsd-b5abee9b/LICENSE.md"
 [port.modules]
 "subprojects/raster/lean/Raster/Libm.lean" = ["e_acosf.c", "s_cosf.c"]
 
+# Numbers and choices, no steps: which signature algorithms Firefox takes in a certificate, and its shortest keys.
+[[port]]
+program = "firefox"
+version = "162.0.2"
+license = "MPL-2.0"
+notice = "subprojects/crypto/spec-data/firefox/162.0.2/LICENSE.md"
+open = "asked vjeux, Jan 1 2027"
+[port.modules]
+"subprojects/crypto/lean/Crypto/Pkix/Search.lean" = ["security/certverifier/CertVerifier.cpp", "security/certverifier/NSSCertDBTrustDomain.cpp"]
+
 [[port]]
 program = "firefox-compression"
 version = "162.0.2"
@@ -202,6 +212,8 @@ license = "Apache-2.0"
 notice = "subprojects/net/spec-data/openssl/3.5.10/LICENSE.md"
 
 [port.modules]
+"subprojects/crypto/lean/Crypto/Curve/Gen/OpenSsl.lean" = ["crypto/ec/ec_curve.c", "crypto/objects/objects.txt"]
+"subprojects/crypto/lean/Crypto/Rsa/More.lean" = ["crypto/rsa/rsa_x931.c"]
 "subprojects/net/lean/Net/Tls/Advice.lean" = ["ssl/t1_lib.c"]
 
 [[port]]
@@ -384,6 +396,12 @@ why = "the same tool"
 [mentions."subprojects/codecs/lean/Codecs/Notation/Noted.lean"]
 files = ["carried.rs"]
 why = "a file of our own crate `codecs-notation`"
+[mentions."subprojects/crypto/lean/Crypto/Curve/Ed25519.lean"]
+files = ["Hacl_Ed25519.c", "curve25519.cc"]
+why = "choices, no steps: RFC 8032 leaves four to whoever verifies, and Chromium and Firefox take theirs in these files; the steps are the RFC's"
+[mentions."subprojects/crypto/lean/Crypto/Pkix/Search.lean"]
+files = ["cert_verify_proc_builtin.cc", "simple_path_builder_delegate.cc"]
+why = "numbers and choices, no steps: which signature algorithms Chromium takes in a certificate, and its shortest key; the steps are RFC 5280's"
 [mentions."subprojects/rust/lean/Rust/Names/Expand.lean"]
 files = ["mod.rs"]
 why = "the name of a file that the Rust Reference's rules for modules are about"

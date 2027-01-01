@@ -192,7 +192,16 @@ fn table(name: &str, section: &'static str, says: &str, kind: Kind, numbers: Vec
 }
 
 pub fn read(set: &VersionSet) -> Result<Vec<Module>> {
-    Ok(vec![aria(set)?, camellia(set)?, sm4(set)?, des(set)?, blake2(set)?, ripemd(set)?, sm3(set)?])
+    Ok(vec![
+        aria(set)?,
+        camellia(set)?,
+        sm4(set)?,
+        des(set)?,
+        blake2(set)?,
+        ripemd(set)?,
+        sm3(set)?,
+        rc2(set)?,
+    ])
 }
 
 fn aria(set: &VersionSet) -> Result<Module> {
@@ -216,6 +225,25 @@ fn camellia(set: &VersionSet) -> Result<Module> {
     let own = square(after(&lines, "SBOX1:")?, 10).context("SBOX1 of Camellia")?;
     let tables = vec![table("sbox1", "RFC 3713, 2.4.1", "The table SBOX1", Kind::Bytes, own)];
     Ok(Module { name: "Camellia", cited: "RFC 3713", title: "The table of Camellia", tables })
+}
+
+/// The bytes of π that RC2's keys are mixed with, and the numbers by which its parameters say how many bits of a key count. Both are permutations, each behind words that stand there once.
+fn rc2(set: &VersionSet) -> Result<Module> {
+    let lines = lines_of_rfc(set, "rfc2268")?;
+    let digits =
+        square(after(&lines, "the PITABLE in hexadecimal notation:")?, 16).context("RC2's PITABLE")?;
+    let versions = square(after(&lines, "containing a version and an IV.")?, 16).context("RC2's versions")?;
+    let tables = vec![
+        table("piTable", "RFC 2268, 2", "The table PITABLE", Kind::Bytes, digits),
+        table(
+            "versions",
+            "RFC 2268, 6",
+            "Table: the version number for each number of effective key bits up to 255",
+            Kind::Bytes,
+            versions,
+        ),
+    ];
+    Ok(Module { name: "Rc2", cited: "RFC 2268", title: "The tables of RC2", tables })
 }
 
 fn sm4(set: &VersionSet) -> Result<Module> {

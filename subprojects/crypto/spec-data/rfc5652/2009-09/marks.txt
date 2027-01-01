@@ -134,6 +134,10 @@
   This document defines six content types: data, signed-data,
 2/5 reader
   Additional content types can be defined outside this document.
+2/6 Crypto.Cms.messageOf
+  An implementation that conforms to this specification MUST implement the
+2/7 Crypto.Cms.messageOf
+  The other content types MAY be implemented.
 2/8 reader
   As a general design philosophy, each content type permits single pass
 2/9 reader
@@ -150,8 +154,18 @@
   The CMS associates a content type identifier with a content.
 3/7 head
   The fields of ContentInfo have the following meanings:
+3/8 Crypto.Cms.Message.read, Crypto.Cms.messageOf
+  contentType indicates the type of the associated content.
+3/9 Crypto.Cms.Message.read, Crypto.Cms.messageOf
+  It is an object identifier; it is a unique string of integers assigned by
+3/10 Crypto.Cms.Message.read, Crypto.Cms.messageOf
+  content is the associated content.
+3/11 Crypto.Cms.Message.read, Crypto.Cms.messageOf
+  The type of content can be determined uniquely by contentType.
 3/12 reader
   Content types for data, signed-data, enveloped-data, digested-data,
+3/13 out it says how standards are to be written
+  If additional content types are defined in other documents, the ASN.1
 4/1 head
   The following object identifier identifies the data content type:
 4/3 reader
@@ -174,6 +188,20 @@
   Another typical application disseminates certificates and certificate
 5/5 head
   The process by which signed-data is constructed involves the following
+5/8 Crypto.Cms.Signer.sign, Crypto.Cms.SignerInfo.signedOctets
+  If the signer is signing any information other than the content, the
+5/10 Crypto.Cms.Signer.sign, Crypto.Cms.signWith
+  For each signer, the message digest is digitally signed using the
+5/12 Crypto.Cms.Signer.sign
+  For each signer, the signature value and other signer-specific
+5/13 Crypto.Cms.SignedData.make
+  Certificates and CRLs for each signer, and those not corresponding to any
+5/15 Crypto.Cms.SignedData.make
+  The message digest algorithms for all the signers and the SignerInfo
+5/16 Crypto.Cms.SignerInfo.verify
+  A recipient independently computes the message digest.
+5/17 Crypto.Cms.SignerInfo.verify
+  This message digest and the signer's public key are used to verify the
 5/18 reader
   The signer's public key is referenced in one of two ways.
 5/19 reader
@@ -184,6 +212,10 @@
   While not required, the signer's certificate can be included in the
 5/23 reader
   However, there are some application environments where other rules are
+5/24 reader
+  An application that employs a rule other than one valid signature for
+5/25 reader
+  Also, where simple matching of the signer identifier is not sufficient to
 5/26 reader
   Support of different communities of recipients is the primary reason that
 5/27 reader
@@ -196,34 +228,82 @@
   The first part describes the top-level type SignedData, the second part
 5.1/1 head
   The following object identifier identifies the signed-data content type:
+5.1/3 Crypto.Cms.signedDataOf, Crypto.Cms.SignedData.value
+  The signed-data content type shall have ASN.1 type SignedData:
 5.1/7 head
   The fields of type SignedData have the following meanings:
+5.1/8 Crypto.Cms.SignedData.versionFor
+  version is the syntax version number.
+5.1/9 Crypto.Cms.SignedData.versionFor
+  The appropriate value depends on certificates, eContentType, and
+5.1/10 Crypto.Cms.SignedData.versionFor
+  The version MUST be assigned as follows:
+5.1/11 Crypto.Cms.SignedData.versionFor
+  IF ((certificates is present) AND (any certificates with a type of other
+5.1/12 Crypto.Cms.SignedData.make
+  digestAlgorithms is a collection of message digest algorithm identifiers.
+5.1/13 Crypto.Cms.SignedData.make
+  There MAY be any number of elements in the collection, including zero.
+5.1/14 Crypto.Cms.SignedData.make
+  Each element identifies the message digest algorithm, along with any
 5.1/15 reader
   The collection is intended to list the message digest algorithms employed
+5.1/16 Crypto.Cms.SignedData.verify
+  Implementations MAY fail to validate signatures that use a digest
 5.1/17 reader
   The message digesting process is described in Section 5.4.
+5.1/18 Crypto.Cms.SignedData
+  encapContentInfo is the signed content, consisting of a content type
 5.1/19 reader
   Details of the EncapsulatedContentInfo type are discussed in Section 5.2.
+5.1/20 Crypto.Cms.SignedData
+  certificates is a collection of certificates.
 5.1/21 reader
   It is intended that the set of certificates be sufficient to contain
 5.1/22 reader
   There may be more certificates than necessary, and there may be
 5.1/23 reader
   There may also be fewer certificates than necessary, if it is expected
+5.1/24 Crypto.Cms.SignedData
+  The signer's certificate MAY be included.
+5.1/25 reader
+  The use of version 1 attribute certificates is strongly discouraged.
+5.1/26 Crypto.Cms.SignedData
+  crls is a collection of revocation status information.
 5.1/27 reader
   It is intended that the collection contain information sufficient to
 5.1/28 reader
   Certificate revocation lists (CRLs) are the primary source of revocation
+5.1/29 Crypto.Cms.SignedData
+  There MAY be more CRLs than necessary, and there MAY also be fewer CRLs
+5.1/30 Crypto.Cms.SignedData
+  signerInfos is a collection of per-signer information.
+5.1/31 Crypto.Cms.SignedData
+  There MAY be any number of elements in the collection, including zero.
+5.1/32 Crypto.Cms.SignedData.verify
+  When the collection represents more than one signature, the successful
 5.1/33 reader
   However, there are some application environments where other rules are
 5.1/34 reader
   The details of the SignerInfo type are discussed in Section 5.3.
+5.1/36 Crypto.Cms.signatureOf, Crypto.Cms.lacks
+  Further, since all implementations will not support every possible
 5.2/1 head
   The content is represented in the type EncapsulatedContentInfo:
 5.2/4 head
   The fields of type EncapsulatedContentInfo have the following meanings:
+5.2/5 Crypto.Cms.Content, Crypto.Cms.contentOf
+  eContentType is an object identifier.
+5.2/6 Crypto.Cms.Content, Crypto.Cms.contentOf
+  The object identifier uniquely specifies the content type.
+5.2/8 Crypto.Cms.Content, Crypto.Cms.contentOf
+  The eContent need not be DER encoded.
 5.2/9 reader
   The optional omission of the eContent within the EncapsulatedContentInfo
+5.2/10 Crypto.Cms.Content, Crypto.Cms.contentOf
+  In the case of external signatures, the content being signed is absent
+5.2/11 Crypto.Cms.SignedData.make, Crypto.Cms.SignedData.verify
+  If the eContent value within EncapsulatedContentInfo is absent, then the
 5.2/12 reader
   In the degenerate case where there are no signers, the
 5.2.1/1 reader
@@ -232,8 +312,12 @@
   Both the CMS and PKCS #7 identify the type of the encapsulated content
 5.2.1/3 head
   PKCS #7 defines content as:
+5.2.1/4 reader
+  content [0] EXPLICIT ANY DEFINED BY contentType OPTIONAL
 5.2.1/5 head
   The CMS defines eContent as:
+5.2.1/6 reader
+  eContent [0] EXPLICIT OCTET STRING OPTIONAL
 5.2.1/7 reader
   The CMS definition is much easier to use in most applications, and it is
 5.2.1/8 reader
@@ -252,40 +336,140 @@
   However, if an RFC 2634 signed receipt is encapsulated in the PKCS #7
 5.2.1/15 reader
   Therefore, the message digest is computed using only the value octets of
+5.2.1/16 reader
+  The following strategy can be used to achieve backward compatibility with
+5.2.1/17 out it says what others may consider
+  If the implementation is unable to ASN.1 decode the SignedData type using
+5.2.1/18 reader
+  The following strategy can be used to achieve backward compatibility with
+5.2.1/19 out it says what others may consider
+  Implementations MAY examine the value of the eContentType, and then
+5.2.1/20 out it says what others may consider
+  For example, to support Microsoft Authenticode [MSAC], the following
+5.2.1/21 reader
+  eContentType Object Identifier is set to { 1 3 6 1 4 1 311 2 1 4 }
+5.2.1/22 reader
+  eContent contains DER-encoded Authenticode signing information
 5.3/1 head
   Per-signer information is represented in the type SignerInfo:
 5.3/9 head
   The fields of type SignerInfo have the following meanings:
+5.3/10 Crypto.Cms.Identifier.signerVersion
+  version is the syntax version number.
+5.3/13 Crypto.Cms.Identifier
+  sid specifies the signer's certificate (and thereby the signer's public
 5.3/14 reader
   The signer's public key is needed by the recipient to verify the
 5.3/15 reader
   SignerIdentifier provides two alternatives for specifying the signer's
+5.3/16 Crypto.Cms.Identifier
+  The issuerAndSerialNumber alternative identifies the signer's certificate
+5.3/17 Crypto.Cms.Identifier.isOf
+  When an X.509 certificate is referenced, the key identifier matches the
+5.3/18 out it says how standards are to be written
+  When other certificate formats are referenced, the documents that specify
+5.3/19 Crypto.Cms.Identifier
+  Implementations MUST support the reception of the issuerAndSerialNumber
+5.3/20 Crypto.Cms.Identifier
+  When generating a SignerIdentifier, implementations MAY support one of
+5.3/21 Crypto.Cms.Identifier
+  However, subjectKeyIdentifier MUST be used to refer to a public key
+5.3/22 Crypto.Cms.SignerInfo, Crypto.Cms.SignerInfo.signedOctets
+  digestAlgorithm identifies the message digest algorithm, and any
+5.3/23 Crypto.Cms.SignerInfo, Crypto.Cms.SignerInfo.signedOctets
+  The message digest is computed on either the content being signed or the
+5.3/24 Crypto.Cms.SignedData.make
+  The message digest algorithm SHOULD be among those listed in the
+5.3/25 Crypto.Cms.SignerInfo.verify
+  Implementations MAY fail to validate signatures that use a digest
+5.3/26 Crypto.Cms.checkAttributes, Crypto.Cms.withRequired
+  signedAttrs is a collection of attributes that are signed.
+5.3/27 Crypto.Cms.checkAttributes, Crypto.Cms.withRequired
+  The field is optional, but it MUST be present if the content type of the
+5.3/28 Crypto.Cms.attributesEncoded
+  SignedAttributes MUST be DER encoded, even if the rest of the structure
 5.3/29 reader
   Useful attribute types, such as signing time, are defined in Section 11.
+5.3/30 Crypto.Cms.checkAttributes, Crypto.Cms.withRequired
+  If the field is present, it MUST contain, at a minimum, the following two
+5.3/31 Crypto.Cms.checkAttributes, Crypto.Cms.withRequired
+  A content-type attribute having as its value the content type of the
 5.3/32 reader
   Section 11.1 defines the content-type attribute.
+5.3/33 Crypto.Cms.checkAttributes, Crypto.Cms.SignerInfo.countersigns
+  However, the content-type attribute MUST NOT be used as part of a
+5.3/34 Crypto.Cms.checkAttributes, Crypto.Cms.withRequired
+  A message-digest attribute, having as its value the message digest of the
 5.3/35 reader
   Section 11.2 defines the message-digest attribute.
+5.3/36 Crypto.Cms.SignerInfo, Crypto.Cms.Signer.sign
+  signatureAlgorithm identifies the signature algorithm, and any associated
+5.3/37 Crypto.Cms.SignerInfo, Crypto.Cms.Signer.sign
+  signature is the result of digital signature generation, using the
+5.3/38 Crypto.Cms.signWith
+  The details of the signature depend on the signature algorithm employed.
+5.3/39 Crypto.Cms.SignerInfo
+  unsignedAttrs is a collection of attributes that are not signed.
 5.3/40 reader
   The field is optional.
 5.3/41 reader
   Useful attribute types, such as countersignatures, are defined in Section
 5.3/42 head
   The fields of type SignedAttribute and UnsignedAttribute have the
+5.3/44 Crypto.Cms.Attribute, Crypto.Cms.attributeOf
+  It is an object identifier.
 5.3/46 reader
   The type of each value in the set can be determined uniquely by attrType.
 5.3/47 reader
   The attrType can impose restrictions on the number of items in the set.
+5.4/1 Crypto.Cms.SignerInfo.signedOctets
+  The message digest calculation process computes a message digest on
+5.4/2 Crypto.Cms.SignerInfo.signedOctets
+  In either case, the initial input to the message digest calculation
+5.4/3 Crypto.Cms.SignerInfo.signedOctets
+  Specifically, the initial input is the encapContentInfo eContent OCTET
+5.4/4 Crypto.Cms.SignerInfo.signedOctets
+  Only the octets comprising the value of the eContent OCTET STRING are
+5.4/5 Crypto.Cms.SignerInfo.signedOctets
+  The result of the message digest calculation process depends on whether
+5.4/6 Crypto.Cms.SignerInfo.signedOctets
+  When the field is absent, the result is just the message digest of the
+5.4/7 Crypto.Cms.attributesEncoded, Crypto.Cms.SignerInfo.signedOctets
+  When the field is present, however, the result is the message digest of
+5.4/8 reader
+  Since the SignedAttrs value, when present, must contain the content-type
+5.4/9 Crypto.Cms.checkAttributes
+  The content-type attribute MUST NOT be included in a countersignature
+5.4/10 Crypto.Cms.attributesEncoded, Crypto.Cms.SignerInfo.signedOctets
+  A separate encoding of the signedAttrs field is performed for message
+5.4/11 Crypto.Cms.attributesEncoded, Crypto.Cms.SignerInfo.signedOctets
+  The IMPLICIT [0] tag in the signedAttrs is not used for the DER encoding,
+5.4/13 Crypto.Cms.SignerInfo.signedOctets
+  When the signedAttrs field is absent, only the octets comprising the
 5.4/14 reader
   This has the advantage that the length of the content being signed need
 5.4/15 reader
   Although the encapContentInfo eContent OCTET STRING tag and length octets
 5.4/16 reader
   The length octets are protected by the nature of the message digest
+5.5/1 Crypto.Cms.Signer.sign, Crypto.Cms.signWith
+  The input to the signature generation process includes the result of the
 5.5/2 reader
   The details of the signature generation depend on the signature algorithm
+5.5/3 Crypto.Cms.SignerInfo.value
+  The object identifier, along with any parameters, that specifies the
+5.5/4 Crypto.Cms.SignerInfo.value
+  The signature value generated by the signer MUST be encoded as an OCTET
+5.6/1 Crypto.Cms.SignerInfo.verify, Crypto.Pkix.verifies
+  The input to the signature verification process includes the result of
+5.6/2 Crypto.Cms.SignerInfo.certificateIn
+  The recipient MAY obtain the correct public key for the signer by any
 5.6/4 reader
   The details of the signature verification depend on the signature
+5.6/6 Crypto.Cms.SignerInfo.verify, Crypto.Cms.checkAttributes
+  If the SignedData signerInfo includes signedAttributes, then the content
+5.6/8 Crypto.Cms.SignerInfo.verify, Crypto.Cms.checkAttributes
+  If the SignedData signerInfo includes signedAttributes, then the
 6/1 reader
   The enveloped-data content type consists of an encrypted content of any
 6/2 reader
@@ -296,14 +480,48 @@
   The typical application of the enveloped-data content type will represent
 6/5 head
   Enveloped-data is constructed by the following steps:
+6/7 Crypto.Cms.EnvelopedData.make
+  A content-encryption key for a particular content-encryption algorithm is
+6/9 Crypto.Cms.To.recipient
+  The content-encryption key is encrypted for each recipient.
+6/10 head
+  The details of this encryption depend on the key management algorithm
+6/11 Crypto.Cms.To.recipient
+  key transport: the content-encryption key is encrypted in the recipient's
+6/12 Crypto.Cms.To.recipient
+  key agreement: the recipient's public key and the sender's private key
+6/13 Crypto.Cms.To.recipient
+  symmetric key-encryption keys: the content-encryption key is encrypted in
+6/14 Crypto.Cms.To.recipient
+  passwords: the content-encryption key is encrypted in a key- encryption
+6/16 Crypto.Cms.To.recipient
+  For each recipient, the encrypted content-encryption key and other
+6/18 Crypto.Cms.EnvelopedData.make
+  The content is encrypted with the content-encryption key.
+6/19 Crypto.Cbc.pad
+  Content encryption may require that the content be padded to a multiple
+6/21 Crypto.Cms.EnvelopedData.make
+  The RecipientInfo values for all the recipients are collected together
 6/23 reader
   This section is divided into four parts.
 6/24 reader
   The first part describes the top-level type EnvelopedData, the second
 6.1/1 head
   The following object identifier identifies the enveloped-data content
+6.1/3 Crypto.Cms.envelopedDataOf, Crypto.Cms.EnvelopedData.value
+  The enveloped-data content type shall have ASN.1 type EnvelopedData:
 6.1/10 head
   The fields of type EnvelopedData have the following meanings:
+6.1/11 Crypto.Cms.EnvelopedData.versionFor
+  version is the syntax version number.
+6.1/12 Crypto.Cms.EnvelopedData.versionFor
+  The appropriate value depends on originatorInfo, RecipientInfo, and
+6.1/13 Crypto.Cms.EnvelopedData.versionFor
+  The version MUST be assigned as follows:
+6.1/14 Crypto.Cms.EnvelopedData.versionFor
+  IF (originatorInfo is present) AND ((any certificates with a type of
+6.1/15 Crypto.Cms.Material, Crypto.Cms.EnvelopedData
+  originatorInfo optionally provides information about the originator.
 6.1/16 reader
   It is present only if required by the key management algorithm.
 6.1/17 reader
@@ -316,16 +534,34 @@
   However, certs may contain more certificates than necessary, and there
 6.1/21 reader
   Alternatively, certs may contain fewer certificates than necessary, if it
+6.1/22 Crypto.Cms.Material
+  crls is a collection of CRLs.
 6.1/23 reader
   It is intended that the set contain information sufficient to determine
+6.1/24 Crypto.Cms.Material
+  There MAY be more CRLs than necessary, and there MAY also be fewer CRLs
+6.1/25 Crypto.Cms.EnvelopedData
+  recipientInfos is a collection of per-recipient information.
+6.1/27 Crypto.Cms.Encrypted
+  encryptedContentInfo is the encrypted content information.
+6.1/28 Crypto.Cms.EnvelopedData
+  unprotectedAttrs is a collection of attributes that are not encrypted.
 6.1/29 reader
   The field is optional.
 6.1/30 reader
   Useful attribute types are defined in Section 11.
 6.1/31 head
   The fields of type EncryptedContentInfo have the following meanings:
+6.1/32 Crypto.Cms.Encrypted
+  contentType indicates the type of content.
+6.1/33 Crypto.Cms.Encrypted
+  contentEncryptionAlgorithm identifies the content-encryption algorithm,
 6.1/34 reader
   The content-encryption process is described in Section 6.3.
+6.1/35 Crypto.Cms.EnvelopedData.make
+  The same content-encryption algorithm and content-encryption key are used
+6.1/36 Crypto.Cms.Encrypted
+  encryptedContent is the result of encrypting the content.
 6.1/38 reader
   The recipientInfos field comes before the encryptedContentInfo field so
 6.2/1 reader
@@ -336,46 +572,158 @@
   Any of the key management techniques can be used for each recipient of
 6.2/4 reader
   In all cases, the encrypted content-encryption key is transferred to one
+6.2/5 Crypto.Cms.lacks, Crypto.Cms.Reader.open
+  Since all implementations will not support every possible key management
+6.2/6 Crypto.Cms.lacks, Crypto.Cms.Reader.open
+  For example, if a recipient receives a content-encryption key encrypted
+6.2/7 Crypto.Cms.Recipient, Crypto.Cms.Reader.open
+  Implementations MUST support key transport, key agreement, and previously
+6.2/8 Crypto.Cms.Recipient, Crypto.Cms.Reader.open
+  Implementations MAY support the password-based key management as
+6.2/9 Crypto.Cms.Recipient, Crypto.Cms.Reader.open
+  Implementations MAY support any other key management technique as
+6.2/10 Crypto.Cms.Recipient, Crypto.Cms.Message.wrongVersions
+  Since each recipient can employ a different key management technique and
 6.2.1/1 reader
   Per-recipient information using key transport is represented in the type
 6.2.1/2 reader
   Each instance of KeyTransRecipientInfo transfers the content-encryption
 6.2.1/5 head
   The fields of type KeyTransRecipientInfo have the following meanings:
+6.2.1/6 Crypto.Cms.Recipient.versionFor, Crypto.Cms.To.recipient
+  version is the syntax version number.
+6.2.1/7 Crypto.Cms.Recipient.versionFor, Crypto.Cms.To.recipient
+  If the RecipientIdentifier is the CHOICE issuerAndSerialNumber, then the
+6.2.1/8 Crypto.Cms.Recipient.versionFor, Crypto.Cms.To.recipient
+  If the RecipientIdentifier is subjectKeyIdentifier, then the version MUST
+6.2.1/9 Crypto.Cms.To.recipient, Crypto.Cms.Reader.open
+  rid specifies the recipient's certificate or key that was used by the
+6.2.1/10 Crypto.Cms.To.recipient, Crypto.Cms.Reader.open
+  The content- encryption key is encrypted with the recipient's public key.
+6.2.1/11 Crypto.Cms.To.recipient, Crypto.Cms.Reader.open
+  The RecipientIdentifier provides two alternatives for specifying the
+6.2.1/12 Crypto.Cms.mayBeFor, Crypto.Cms.Reader.open
+  The recipient's certificate must contain a key transport public key.
+6.2.1/14 Crypto.Cms.To.recipient, Crypto.Cms.Reader.open
+  The issuerAndSerialNumber alternative identifies the recipient's
+6.2.1/15 Crypto.Cms.Identifier.isOf
+  When an X.509 certificate is referenced, the key identifier matches the
+6.2.1/16 out it says how standards are to be written
+  When other certificate formats are referenced, the documents that specify
+6.2.1/17 Crypto.Cms.To.recipient, Crypto.Cms.Reader.open
+  For recipient processing, implementations MUST support both of these
+6.2.1/18 Crypto.Cms.To.recipient, Crypto.Cms.Reader.open
+  For sender processing, implementations MUST support at least one of these
+6.2.1/19 Crypto.Cms.To.recipient, Crypto.Cms.Reader.open
+  keyEncryptionAlgorithm identifies the key-encryption algorithm, and any
 6.2.1/20 reader
   The key-encryption process is described in Section 6.4.
+6.2.1/21 Crypto.Cms.To.recipient, Crypto.Cms.Reader.open
+  encryptedKey is the result of encrypting the content-encryption key for
 6.2.2/1 reader
   Recipient information using key agreement is represented in the type
 6.2.2/2 reader
   Each instance of KeyAgreeRecipientInfo will transfer the
 6.2.2/11 head
   The fields of type KeyAgreeRecipientInfo have the following meanings:
+6.2.2/12 Crypto.Cms.Recipient.versionFor
+  version is the syntax version number.
+6.2.2/13 Crypto.Cms.Recipient.versionFor
+  It MUST always be 3.
+6.2.2/14 Crypto.Cms.Originator, Crypto.Cms.originatorKey
+  originator is a CHOICE with three alternatives specifying the sender's
+6.2.2/15 Crypto.Cms.agreedKey, Crypto.Cms.Reader.open
+  The sender uses the corresponding private key and the recipient's public
+6.2.2/16 Crypto.Cms.agreedKey, Crypto.Cms.Reader.open
+  The content-encryption key is encrypted in the pairwise key.
+6.2.2/17 Crypto.Cms.Originator, Crypto.Cms.originatorKey
+  The issuerAndSerialNumber alternative identifies the sender's
+6.2.2/18 Crypto.Cms.Originator, Crypto.Cms.originatorKey
+  The subjectKeyIdentifier alternative identifies the sender's certificate,
+6.2.2/19 Crypto.Cms.Identifier.isOf
+  When an X.509 certificate is referenced, the key identifier matches the
+6.2.2/20 out it says how standards are to be written
+  When other certificate formats are referenced, the documents that specify
+6.2.2/21 Crypto.Cms.Originator, Crypto.Cms.originatorKey
+  The originatorKey alternative includes the algorithm identifier and
 6.2.2/22 reader
   This alternative permits originator anonymity since the public key is not
+6.2.2/23 Crypto.Cms.Originator, Crypto.Cms.originatorKey
+  Implementations MUST support all three alternatives for specifying the
 6.2.2/24 reader
   ukm is optional.
+6.2.2/25 Crypto.Cms.agreedKey
+  With some key agreement algorithms, the sender provides a User Keying
+6.2.2/26 Crypto.Cms.agreedKey
+  Implementations MUST accept a KeyAgreeRecipientInfo SEQUENCE that
+6.2.2/27 Crypto.Cms.agreedKey
+  Implementations that do not support key agreement algorithms that make
+6.2.2/28 Crypto.Cms.agreedKey, Crypto.Cms.Reader.open
+  keyEncryptionAlgorithm identifies the key-encryption algorithm, and any
 6.2.2/29 reader
   The key-encryption process is described in Section 6.4.
+6.2.2/30 Crypto.Cms.Recipient, Crypto.Cms.Reader.open
+  recipientEncryptedKeys includes a recipient identifier and encrypted key
+6.2.2/31 Crypto.Cms.Recipient, Crypto.Cms.Reader.open
+  The KeyAgreeRecipientIdentifier is a CHOICE with two alternatives
+6.2.2/32 Crypto.Cms.mayBeFor, Crypto.Cms.Reader.open
+  The recipient's certificate must contain a key agreement public key.
+6.2.2/33 Crypto.Cms.mayBeFor, Crypto.Cms.Reader.open
+  Therefore, a recipient X.509 version 3 certificate that contains a key
+6.2.2/34 Crypto.Cms.agreedKey, Crypto.Cms.Reader.open
+  The content-encryption key is encrypted in the pairwise key-encryption
+6.2.2/35 Crypto.Cms.Recipient, Crypto.Cms.Reader.open
+  The issuerAndSerialNumber alternative identifies the recipient's
+6.2.2/36 Crypto.Cms.agreedKey, Crypto.Cms.Reader.open
+  The encryptedKey is the result of encrypting the content-encryption key
+6.2.2/37 Crypto.Cms.Recipient, Crypto.Cms.Reader.open
+  Implementations MUST support both alternatives for specifying the
 6.2.2/38 head
   The fields of type RecipientKeyIdentifier have the following meanings:
+6.2.2/39 Crypto.Cms.Recipient, Crypto.Cms.Reader.open
+  subjectKeyIdentifier identifies the recipient's certificate by a key
+6.2.2/40 Crypto.Cms.Identifier.isOf
+  When an X.509 certificate is referenced, the key identifier matches the
+6.2.2/41 out it says how standards are to be written
+  When other certificate formats are referenced, the documents that specify
 6.2.2/42 reader
   date is optional.
+6.2.2/43 Crypto.Cms.KeyHint
+  When present, the date specifies which of the recipient's previously
 6.2.2/44 reader
   other is optional.
+6.2.2/45 Crypto.Cms.KeyHint
+  When present, this field contains additional information used by the
 6.2.3/1 reader
   Recipient information using previously distributed symmetric keys is
 6.2.3/2 reader
   Each instance of KEKRecipientInfo will transfer the content-encryption
 6.2.3/5 head
   The fields of type KEKRecipientInfo have the following meanings:
+6.2.3/6 Crypto.Cms.Recipient.versionFor
+  version is the syntax version number.
+6.2.3/7 Crypto.Cms.Recipient.versionFor
+  It MUST always be 4.
+6.2.3/8 Crypto.Cms.Reader.open, Crypto.Cms.To.recipient
+  kekid specifies a symmetric key-encryption key that was previously
+6.2.3/9 Crypto.Cms.Reader.open, Crypto.Cms.To.recipient
+  keyEncryptionAlgorithm identifies the key-encryption algorithm, and any
 6.2.3/10 reader
   The key-encryption process is described in Section 6.4.
+6.2.3/11 Crypto.Cms.Reader.open, Crypto.Cms.To.recipient
+  encryptedKey is the result of encrypting the content-encryption key in
 6.2.3/12 head
   The fields of type KEKIdentifier have the following meanings:
+6.2.3/13 Crypto.Cms.Reader.open, Crypto.Cms.To.recipient
+  keyIdentifier identifies the key-encryption key that was previously
 6.2.3/14 reader
   date is optional.
+6.2.3/15 Crypto.Cms.KeyHint
+  When present, the date specifies a single key- encryption key from a set
 6.2.3/16 reader
   other is optional.
+6.2.3/17 Crypto.Cms.KeyHint
+  When present, this field contains additional information used by the
 6.2.4/1 reader
   Recipient information using a password or shared secret value is
 6.2.4/2 reader
@@ -386,20 +734,76 @@
   The PasswordRecipientInfo structure is repeated here for completeness.
 6.2.4/6 head
   The fields of type PasswordRecipientInfo have the following meanings:
+6.2.4/7 Crypto.Cms.Recipient.versionFor
+  version is the syntax version number.
+6.2.4/8 Crypto.Cms.Recipient.versionFor
+  It MUST always be 0.
+6.2.4/9 Crypto.Cms.Reader.open, Crypto.Cms.To.recipient
+  keyDerivationAlgorithm identifies the key-derivation algorithm, and any
+6.2.4/10 Crypto.Cms.Reader.open, Crypto.Cms.To.recipient
+  If this field is absent, the key-encryption key is supplied from an
+6.2.4/11 Crypto.Cms.Reader.open, Crypto.Cms.To.recipient
+  keyEncryptionAlgorithm identifies the encryption algorithm, and any
+6.2.4/12 Crypto.Cms.Reader.open, Crypto.Cms.To.recipient
+  encryptedKey is the result of encrypting the content-encryption key with
 6.2.5/1 reader
   Recipient information for additional key management techniques are
 6.2.5/2 reader
   The OtherRecipientInfo type allows key management techniques beyond key
+6.2.5/3 Crypto.Cms.Recipient, Crypto.Cms.recipientOf
+  An object identifier uniquely identifies such key management techniques.
 6.2.5/5 head
   The fields of type OtherRecipientInfo have the following meanings:
+6.2.5/6 Crypto.Cms.Recipient, Crypto.Cms.recipientOf
+  oriType identifies the key management technique.
+6.2.5/7 Crypto.Cms.Recipient, Crypto.Cms.recipientOf
+  oriValue contains the protocol data elements needed by a recipient using
+6.3/1 Crypto.Cms.EnvelopedData.make
+  The content-encryption key for the desired content-encryption algorithm
+6.3/3 Crypto.Cms.ContentCipher.encrypt
+  The encryption operation maps an arbitrary string of octets (the data) to
+6.3/4 Crypto.Cms.ContentCipher.encrypt
+  The encrypted data is included in the EnvelopedData encryptedContentInfo
+6.3/5 Crypto.Cbc.pad
+  Some content-encryption algorithms assume the input length is a multiple
+6.3/6 Crypto.Cbc.pad
+  For such algorithms, the input shall be padded at the trailing end with
 6.3/7 reader
   In other words, the input is padded at the trailing end with one of the
 6.3/9 reader
   The padding can be removed unambiguously since all input is padded,
 6.3/10 reader
   This padding method is well defined if and only if k is less than 256.
+6.4/1 Crypto.Cms.To.recipient
+  The input to the key-encryption process -- the value supplied to the
 6.4/2 reader
   Any of the aforementioned key management techniques can be used for each
+7/1 Crypto.Cms.DigestedData
+  The digested-data content type consists of content of any type and a
+7/2 reader
+  Typically, the digested-data content type is used to provide content
+7/3 head
+  The following steps construct digested-data:
+7/5 Crypto.Cms.DigestedData.make
+  A message digest is computed on the content with a message-digest
+7/9 head
+  The following object identifier identifies the digested-data content
+7/11 Crypto.Cms.messageOf, Crypto.Cms.Message.content
+  The digested-data content type shall have ASN.1 type DigestedData:
+7/14 head
+  The fields of type DigestedData have the following meanings:
+7/15 Crypto.Cms.DigestedData.versionFor
+  version is the syntax version number.
+7/17 Crypto.Cms.DigestedData, Crypto.Cms.DigestedData.make
+  digestAlgorithm identifies the message digest algorithm, and any
+7/18 Crypto.Cms.DigestedData, Crypto.Cms.DigestedData.make
+  The message-digesting process is the same as in Section 5.4 in the case
+7/19 Crypto.Cms.DigestedData, Crypto.Cms.DigestedData.make
+  encapContentInfo is the content that is digested, as defined in Section
+7/20 Crypto.Cms.DigestedData, Crypto.Cms.DigestedData.make
+  digest is the result of the message-digesting process.
+7/21 reader
+  The ordering of the digestAlgorithm field, the encapContentInfo field,
 8/1 reader
   The encrypted-data content type consists of encrypted content of any
 8/2 reader
@@ -408,12 +812,154 @@
   The typical application of the encrypted-data content type will be to
 8/5 head
   The following object identifier identifies the encrypted-data content
+8/7 Crypto.Cms.messageOf, Crypto.Cms.Message.content
+  The encrypted-data content type shall have ASN.1 type EncryptedData:
 8/9 head
   The fields of type EncryptedData have the following meanings:
+8/10 Crypto.Cms.EncryptedData.versionFor
+  version is the syntax version number.
+8/13 Crypto.Cms.EncryptedData
+  encryptedContentInfo is the encrypted content information, as defined in
+8/14 Crypto.Cms.EncryptedData
+  unprotectedAttrs is a collection of attributes that are not encrypted.
 8/15 reader
   The field is optional.
 8/16 reader
   Useful attribute types are defined in Section 11.
+9/1 Crypto.Cms.AuthenticatedData
+  The authenticated-data content type consists of content of any type, a
+9/2 reader
+  The combination of the MAC and one encrypted authentication key for a
+9/3 Crypto.Cms.AuthenticatedData
+  Any type of content can be integrity protected for an arbitrary number of
+9/4 head
+  The process by which authenticated-data is constructed involves the
+9/6 Crypto.Cms.AuthenticatedData.make
+  A message-authentication key for a particular message- authentication
+9/8 Crypto.Cms.AuthenticatedData.make
+  The message-authentication key is encrypted for each recipient.
+9/9 Crypto.Cms.AuthenticatedData.make
+  The details of this encryption depend on the key management algorithm
+9/11 Crypto.Cms.AuthenticatedData.make
+  For each recipient, the encrypted message-authentication key and other
+9/13 Crypto.Cms.AuthenticatedData.make
+  Using the message-authentication key, the originator computes a MAC value
+9/14 Crypto.Cms.AuthenticatedData.make
+  If the originator is authenticating any information in addition to the
+9.1/1 head
+  The following object identifier identifies the authenticated-data content
+9.1/3 Crypto.Cms.messageOf, Crypto.Cms.Message.content
+  The authenticated-data content type shall have ASN.1 type
+9.1/8 head
+  The fields of type AuthenticatedData have the following meanings:
+9.1/9 Crypto.Cms.AuthenticatedData.versionFor
+  version is the syntax version number.
+9.1/10 Crypto.Cms.AuthenticatedData.versionFor
+  The version MUST be assigned as follows:
+9.1/11 Crypto.Cms.AuthenticatedData.versionFor
+  IF (originatorInfo is present) AND ((any certificates with a type of
+9.1/12 Crypto.Cms.AuthenticatedData
+  originatorInfo optionally provides information about the originator.
+9.1/13 Crypto.Cms.AuthenticatedData
+  It is present only if required by the key management algorithm.
+9.1/14 Crypto.Cms.AuthenticatedData
+  It MAY contain certificates, attribute certificates, and CRLs, as defined
+9.1/15 Crypto.Cms.AuthenticatedData
+  recipientInfos is a collection of per-recipient information, as defined
+9.1/17 Crypto.Cms.AuthenticatedData
+  macAlgorithm is a message authentication code (MAC) algorithm identifier.
+9.1/18 Crypto.Cms.AuthenticatedData
+  It identifies the MAC algorithm, along with any associated parameters,
+9.1/19 reader
+  Placement of the macAlgorithm field facilitates one-pass processing by
+9.1/20 Crypto.Cms.AuthenticatedData
+  digestAlgorithm identifies the message digest algorithm, and any
+9.1/21 reader
+  The message digesting process is described in Section 9.2.
+9.1/22 reader
+  Placement of the digestAlgorithm field facilitates one-pass processing by
+9.1/24 Crypto.Cms.AuthenticatedData
+  encapContentInfo is the content that is authenticated, as defined in
+9.1/25 Crypto.Cms.AuthenticatedData
+  authAttrs is a collection of authenticated attributes.
+9.1/27 Crypto.Cms.AuthenticatedData.macOctets
+  If the authAttrs field is present, then the digestAlgorithm field MUST
+9.1/28 Crypto.Cms.attributesEncoded
+  The AuthAttributes structure MUST be DER encoded, even if the rest of the
+9.1/29 reader
+  Useful attribute types are defined in Section 11.
+9.1/30 Crypto.Cms.AuthenticatedData.macOctets
+  If the authAttrs field is present, it MUST contain, at a minimum, the
+9.1/31 Crypto.Cms.AuthenticatedData.macOctets
+  A content-type attribute having as its value the content type of the
+9.1/32 reader
+  Section 11.1 defines the content-type attribute.
+9.1/33 Crypto.Cms.AuthenticatedData.macOctets
+  A message-digest attribute, having as its value the message digest of the
+9.1/34 reader
+  Section 11.2 defines the message-digest attribute.
+9.1/35 Crypto.Cms.AuthenticatedData
+  mac is the message authentication code.
+9.1/36 Crypto.Cms.AuthenticatedData
+  unauthAttrs is a collection of attributes that are not authenticated.
+9.1/37 Crypto.Cms.AuthenticatedData
+  The field is optional.
+9.1/38 reader
+  To date, no attributes have been defined for use as unauthenticated
+9.2/1 Crypto.Cms.AuthenticatedData.macOctets
+  The MAC calculation process computes a message authentication code (MAC)
+9.2/2 Crypto.Cms.AuthenticatedData.macOctets
+  If the authAttrs field is absent, the input to the MAC calculation
+9.2/3 Crypto.Cms.AuthenticatedData.macOctets
+  Only the octets comprising the value of the eContent OCTET STRING are
+9.2/4 reader
+  This has the advantage that the length of the content being authenticated
+9.2/5 Crypto.Cms.AuthenticatedData.macOctets
+  If the authAttrs field is present, the content-type attribute (as
+9.2/6 Crypto.Cms.attributesEncoded
+  A separate encoding of the authAttrs field is performed for message
+9.2/7 Crypto.Cms.attributesEncoded
+  The IMPLICIT [2] tag in the authAttrs field is not used for the DER
+9.2/8 Crypto.Cms.attributesEncoded
+  That is, the DER encoding of the SET OF tag, rather than of the IMPLICIT
+9.2/9 Crypto.Cms.AuthenticatedData.macOctets
+  The message digest calculation process computes a message digest on the
+9.2/10 Crypto.Cms.AuthenticatedData.macOctets
+  The initial input to the message digest calculation process is the
+9.2/11 Crypto.Cms.AuthenticatedData.macOctets
+  Specifically, the input is the encapContentInfo eContent OCTET STRING to
+9.2/12 Crypto.Cms.AuthenticatedData.macOctets
+  Only the octets comprising the value of the encapContentInfo eContent
+9.2/13 reader
+  This has the advantage that the length of the content being authenticated
+9.2/14 reader
+  Although the encapContentInfo eContent OCTET STRING tag and length octets
+9.2/15 reader
+  The length octets are protected by the nature of the message digest
+9.2/16 Crypto.Cms.AuthenticatedData.macOctets
+  The input to the MAC calculation process includes the MAC input data,
+9.2/17 Crypto.Cms.macOf
+  The details of MAC calculation depend on the MAC algorithm employed
+9.2/18 Crypto.Cms.macOf
+  The object identifier, along with any parameters, that specifies the MAC
+9.2/19 Crypto.Cms.AuthenticatedData.make
+  The MAC value generated by the originator is encoded as an OCTET STRING
+9.3/1 Crypto.Cms.AuthenticatedData.verify
+  The input to the MAC verification process includes the input data
+9.3/2 Crypto.Cms.AuthenticatedData.verify
+  The details of the MAC verification process depend on the MAC algorithm
+9.3/3 Crypto.Cms.AuthenticatedData.verify
+  The recipient MUST NOT rely on any MAC values or message digest values
+9.3/4 Crypto.Cms.AuthenticatedData.verify
+  The content is authenticated as described in Section 9.2.
+9.3/5 Crypto.Cms.AuthenticatedData.verify
+  If the originator includes authenticated attributes, then the content of
+9.3/6 Crypto.Cms.AuthenticatedData.verify
+  For authentication to succeed, the MAC value calculated by the recipient
+9.3/7 Crypto.Cms.AuthenticatedData.verify
+  Similarly, for authentication to succeed when the authAttrs field is
+9.3/8 Crypto.Cms.AuthenticatedData.verify
+  If the AuthenticatedData includes authAttrs, then the content-type
 10/1 reader
   This section is divided into two parts.
 10/2 reader
@@ -502,6 +1048,8 @@
   The RevocationInfoChoices type gives a set of revocation status
 10.2.1/2 reader
   It is intended that the set contain information sufficient to determine
+10.2.1/3 Crypto.Cms.Material, Crypto.Cms.materialOf
+  However, there MAY be more revocation status information than necessary
 10.2.1/4 reader
   X.509 Certificate revocation lists (CRLs) [X.509-97] are the primary
 10.2.1/5 reader
@@ -522,8 +1070,12 @@
   The CertificateChoices type gives either a PKCS #6 extended certificate
 10.2.2/2 reader
   The PKCS #6 extended certificate is obsolete.
+10.2.2/3 Crypto.Cms.Material, Crypto.Cms.materialOf
+  The PKCS #6 certificate is included for backward compatibility, and PKCS
 10.2.2/4 reader
   The ACv1 is also obsolete.
+10.2.2/5 Crypto.Cms.Material, Crypto.Cms.materialOf
+  ACv1 is included for backward compatibility, and ACv1 SHOULD NOT be used.
 10.2.2/6 reader
   The Internet profile of X.509 certificates is specified in the "Internet
 10.2.2/7 reader
@@ -540,12 +1092,16 @@
   The CertificateSet type provides a set of certificates.
 10.2.3/2 reader
   It is intended that the set be sufficient to contain certification paths
+10.2.3/3 Crypto.Cms.Material, Crypto.Cms.materialOf
+  However, there may be more certificates than necessary, or there MAY be
 10.2.3/4 reader
   The precise meaning of a "certification path" is outside the scope of
 10.2.3/5 reader
   However, [PROFILE] provides a definition for X.509 certificates.
 10.2.3/6 reader
   Some applications may impose upper limits on the length of a
+10.2.4/1 Crypto.Cms.Identifier
+  The IssuerAndSerialNumber type identifies a certificate, and thereby an
 10.2.4/2 reader
   The definition of Name is taken from X.501 [X.501-88], and the definition
 10.2.5/1 reader
@@ -578,42 +1134,114 @@
   The attributes are not listed in any particular order.
 11/5 reader
   Additional attributes are defined in many places, notably the S/MIME
+11.1/1 Crypto.Cms.contentTypeIn
+  The content-type attribute type specifies the content type of the
+11.1/2 Crypto.Cms.checkAttributes, Crypto.Cms.AuthenticatedData.macOctets
+  The content- type attribute type MUST be present whenever signed
+11.1/3 Crypto.Cms.checkAttributes, Crypto.Cms.AuthenticatedData.macOctets
+  The content-type attribute value MUST match the encapContentInfo
 11.1/5 head
   The following object identifier identifies the content-type attribute:
 11.1/7 head
   Content-type attribute values have ASN.1 type ContentType:
 11.1/10 reader
   The SignedAttributes and AuthAttributes syntaxes are each defined as a
+11.2/1 Crypto.Cms.checkAttributes, Crypto.Cms.AuthenticatedData.macOctets
+  The message-digest attribute type specifies the message digest of the
+11.2/2 Crypto.Cms.checkAttributes, Crypto.Cms.AuthenticatedData.macOctets
+  For signed-data, the message digest is computed using the signer's
+11.2/3 Crypto.Cms.checkAttributes, Crypto.Cms.AuthenticatedData.macOctets
+  For authenticated-data, the message digest is computed using the
+11.2/4 Crypto.Cms.checkAttributes, Crypto.Cms.AuthenticatedData.macOctets
+  Within signed-data, the message-digest signed attribute type MUST be
+11.2/5 Crypto.Cms.checkAttributes, Crypto.Cms.AuthenticatedData.macOctets
+  Within authenticated-data, the message-digest authenticated attribute
+11.2/6 Crypto.Cms.misplaced
+  The message-digest attribute MUST be a signed attribute or an
 11.2/7 head
   The following object identifier identifies the message-digest attribute:
 11.2/9 head
   Message-digest attribute values have ASN.1 type MessageDigest:
+11.2/11 Crypto.Cms.single
+  A message-digest attribute MUST have a single attribute value, even
+11.2/12 Crypto.Cms.single
+  There MUST NOT be zero or multiple instances of AttributeValue present.
 11.2/13 reader
   The SignedAttributes syntax and AuthAttributes syntax are each defined as
+11.2/14 Crypto.Cms.single
+  The SignedAttributes in a signerInfo MUST include only one instance of
+11.2/15 Crypto.Cms.single
+  Similarly, the AuthAttributes in an AuthenticatedData MUST include only
 11.3/2 reader
   The signing-time attribute type is intended for use in signed-data.
+11.3/3 Crypto.Cms.misplaced
+  The signing-time attribute MUST be a signed attribute or an authenticated
 11.3/4 head
   The following object identifier identifies the signing-time attribute:
 11.3/6 head
   Signing-time attribute values have ASN.1 type SigningTime:
 11.3/9 reader
   Note: The definition of Time matches the one specified in the 1997
+11.3/11 Crypto.Cms.signingTimeIn
+  Any dates with year values before 1950 or after 2049 MUST be encoded as
+11.3/12 Crypto.Pkix.timeOf, Crypto.Cms.signingTimeIn
+  UTCTime values MUST be expressed in Coordinated Universal Time (formerly
+11.3/13 Crypto.Pkix.timeOf, Crypto.Cms.signingTimeIn
+  Midnight MUST be represented as "YYMMDD000000Z".
+11.3/14 Crypto.Pkix.timeOf, Crypto.Cms.signingTimeIn
+  Century information is implicit, and the century MUST be determined as
+11.3/15 Crypto.Pkix.timeOf, Crypto.Cms.signingTimeIn
+  Where YY is greater than or equal to 50, the year MUST be interpreted as
+11.3/16 Crypto.Pkix.timeOf, Crypto.Cms.signingTimeIn
+  Where YY is less than 50, the year MUST be interpreted as 20YY.
+11.3/17 Crypto.Pkix.timeOf, Crypto.Cms.signingTimeIn
+  GeneralizedTime values MUST be expressed in Coordinated Universal Time
+11.3/18 Crypto.Pkix.timeOf, Crypto.Cms.signingTimeIn
+  GeneralizedTime values MUST NOT include fractional seconds.
+11.3/19 Crypto.Cms.single
+  A signing-time attribute MUST have a single attribute value, even though
+11.3/20 Crypto.Cms.single
+  There MUST NOT be zero or multiple instances of AttributeValue present.
 11.3/21 reader
   The SignedAttributes syntax and the AuthAttributes syntax are each
+11.3/22 Crypto.Cms.single
+  The SignedAttributes in a signerInfo MUST NOT include multiple instances
+11.3/23 Crypto.Cms.single
+  Similarly, the AuthAttributes in an AuthenticatedData MUST NOT include
 11.3/24 reader
   No requirement is imposed concerning the correctness of the signing time,
 11.3/25 reader
   It is expected, however, that some signers, such as time-stamp servers,
+11.4/1 Crypto.Cms.SignerInfo.countersigns
+  The countersignature attribute type specifies one or more signatures on
 11.4/2 reader
   That is, the message digest is computed over the octets comprising the
+11.4/3 Crypto.Cms.SignerInfo.countersigns
+  Thus, the countersignature attribute type countersigns (signs in serial)
+11.4/4 Crypto.Cms.misplaced
+  The countersignature attribute MUST be an unsigned attribute; it MUST NOT
 11.4/5 head
   The following object identifier identifies the countersignature
 11.4/7 head
   Countersignature attribute values have ASN.1 type Countersignature:
 11.4/9 head
   Countersignature values have the same meaning as SignerInfo values for
+11.4/11 Crypto.Cms.checkAttributes
+  The signedAttributes field MUST NOT contain a content-type attribute;
+11.4/13 Crypto.Cms.checkAttributes
+  The signedAttributes field MUST contain a message-digest attribute if it
+11.4/15 Crypto.Cms.SignerInfo.countersigns
+  The input to the message-digesting process is the contents octets of the
+11.4/16 Crypto.Cms.SignerInfo.countersignatures
+  A countersignature attribute can have multiple attribute values.
+11.4/17 Crypto.Cms.SignerInfo.countersignatures
+  The syntax is defined as a SET OF AttributeValue, and there MUST be one
 11.4/18 reader
   The UnsignedAttributes syntax is defined as a SET OF Attributes.
+11.4/20 Crypto.Cms.SignerInfo.countersignatures
+  A countersignature, since it has type SignerInfo, can itself contain a
+11.4/21 Crypto.Cms.SignerInfo.countersignatures
+  Thus, it is possible to construct an arbitrarily long series of
 12/1 reader
   Section 12.1 contains the ASN.1 module for the CMS, and Section 12.2
 12.1/8 reader
@@ -632,16 +1260,24 @@
   -- Definition extracted from X.509-1997 [X.509-97], but -- different type
 14/1 reader
   The Cryptographic Message Syntax provides a method for digitally signing
+14/2 out it says what others may consider
+  Implementations must protect the signer's private key.
 14/3 reader
   Compromise of the signer's private key permits masquerade.
+14/4 out it says what others may consider
+  Implementations must protect the key management private key, the
 14/5 reader
   Compromise of the key management private key or the key-encryption key
 14/6 reader
   Similarly, compromise of the content-encryption key may result in
+14/7 out it says what others may consider
+  Implementations must protect the key management private key and the
 14/8 reader
   Compromise of the key management private key permits masquerade of
 14/9 reader
   Similarly, compromise of the message-authentication key may result in
+14/10 reader
+  The key management technique employed to distribute message-
 14/11 reader
   Neither RSA [PKCS#1] [NEWPKCS#1] nor Ephemeral-Static Diffie-Hellman
 14/12 reader
@@ -650,6 +1286,8 @@
   When more than two parties share the same message-authentication key,
 14/14 reader
   Any party that knows the message-authentication key can compute a valid
+14/15 out it says what others may consider
+  Implementations must randomly generate content-encryption keys,
 14/16 reader
   Also, the generation of public/private key pairs relies on random
 14/17 reader
@@ -668,9 +1306,21 @@
   If, for example, content is encrypted with Triple-DES using a 168-bit
 14/24 reader
   A trivial search to determine the value of the 40-bit RC2 key can recover
+14/25 out it says what others may consider
+  Therefore, implementers must ensure that key-encryption algorithms are as
+14/26 reader
+  Implementers should be aware that cryptographic algorithms become weaker
 14/27 reader
   As new cryptoanalysis techniques are developed and computing performance
+14/28 out it says what others may consider
+  Therefore, cryptographic algorithm implementations should be modular,
+14/29 out it says what others may consider
+  That is, implementers should be prepared for the set of algorithms that
 14/30 reader
   The countersignature unsigned attribute includes a digital signature that
 14/31 reader
   This structure permits implementation efficiency advantages; however,
+14/32 out it says what others may consider
+  Therefore, implementations that perform countersignatures should either
+erratum_6250 Crypto.Cms.AuthenticatedData.macOctets
+erratum_7863 Crypto.Cms.SignedData.isDegenerate

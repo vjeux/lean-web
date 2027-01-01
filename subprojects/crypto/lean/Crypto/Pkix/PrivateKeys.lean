@@ -159,7 +159,11 @@ def PrivateKeyInfo.key? (own : PrivateKeyInfo) (rules : Rules := .distinguished)
     return .dsa (← own.algorithm.parameters.mapM fun parameters => do
       let value ← readIn "PKIX1Algorithms88" "Dss-Parms" parameters rules
       return ⟨← natural (← part value "p"), ← natural (← part value "q"), ← natural (← part value "g")⟩) x
-  -- An INTEGER as of DSA, for PKCS #3 says nothing of it.
+  -- An INTEGER as of DSA, for RFC 3279, 2.3.3 says it of the public key alone.
+  else if id = dhPublicNumber then some do
+    let some parameters := own.algorithm.parameters | throw ⟨"RFC 3279, 2.3.3", "the key has no parameters"⟩
+    return .dh (← dhParametersOf parameters rules) (← natural (← readIn "PKIX1Algorithms88" "DHPublicKey" own.key rules))
+  -- And so for PKCS #3, which says nothing of it.
   else if id = idDhKeyAgreement then some do return .dhKeyAgreement (← pkcs3Of own.algorithm rules) (← natural (← readIn "PKIX1Algorithms88" "DHPublicKey" own.key rules))
   else if id = idEcPublicKey then some (ec .any)
   else if id = idEcDh then some (ec .dh)

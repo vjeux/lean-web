@@ -7,6 +7,7 @@
 mod acvp;
 mod ascii_der;
 mod cavp;
+mod cms;
 mod diagnostic;
 mod evp;
 mod examples;

@@ -111,15 +111,20 @@ def groups_cases (_ : Unit) : Bool :=
   -- 5 is no square modulo 23, and so not in the group; 0, 1, 22 and 23 are out of the range.
   [0, 1, 5, 22, 23, 25].all (fun y => (agree? (.dh small 3) (.dh small y)).isNone) && (agree? (.dh small 3) (.dh (small 47) 4)).isNone && agree? (.dh small 3) (.dh small 4) == some (ofNatBE 1 18)
 
-/-- spec 063 FR9, FR19: PBES2 and PBMAC1 with their parameters written and read, and each of them that is not as it has to be (RFC 8018, A.2 to A.5 and B.2.5). -/
+/-- spec 063 FR9, FR19: PBES2 and PBMAC1 with their parameters written and read, and each of them that is not as it has to be (RFC 8018, A.2 to A.5 and B.2). -/
 def password_cases (_ : Unit) : Bool :=
   let (password, salt) := ("password".toUTF8, ofNatBE 8 0x0102030405060708)
-  let parameters (prf : List Nat := [1, 2, 840, 113549, 2, 9]) (length : Option Nat := none) (iterations : Nat := 3) : Pbes2Parameters :=
-    { derivation := .pbkdf2 { salt, iterations, length, prf }, cipher := .of128 .aes 16, iv := zeros 16 }
+  let parameters (prf : List Nat := [1, 2, 840, 113549, 2, 9]) (length : Option Nat := none) (iterations : Nat := 3) (cipher : Cms.ContentCipher := .of (.of128 .aes 16) (zeros 16)) : Pbes2Parameters :=
+    { derivation := .pbkdf2 { salt, iterations, length, prf }, cipher }
   let message := ofNatBE 20 (2 ^ 150 + 9)
   hmacs.all (fun (prf, _) => [none, some 16].all fun length =>
     let own := parameters prf length
     (own.identifier >>= (pbes2Of ·)).toOption == some own && ((own.encrypt password message).bind (own.decrypt password ·)) == some message) &&
+  -- Every cipher (RFC 8018, B.2): RC2 needs a length of its key, and RC4 is none of them.
+  (passwordCiphers.map (fun (one : List Nat × PasswordCipher) => let cipher := one.2; (Cms.ContentCipher.of cipher (zeros cipher.ivLength), (none : Option Nat))) ++ [(Cms.ContentCipher.des (zeros 8), none), (Cms.ContentCipher.rc2 40 (zeros 8), some 5), (Cms.ContentCipher.rc2 32 (zeros 8), some 16)]).all (fun (cipher, length) =>
+    let own := parameters (length := length) (cipher := cipher)
+    (own.identifier >>= (pbes2Of ·)).toOption == some own && ((own.encrypt password message).bind (own.decrypt password ·)) == some message) &&
+  ((parameters (cipher := .rc2 40 (zeros 8))).encrypt password message).isNone && refuses ((parameters (length := some 16) (cipher := .rc4)).identifier >>= (pbes2Of ·)) &&
   -- A length that isn't the cipher's, no iteration, and a function that nobody has.
   ((parameters (length := some 24)).encrypt password message).isNone && ((parameters (iterations := 0)).encrypt password message).isNone && ((parameters (prf := [1, 2])).encrypt password message).isNone &&
   -- Another password gives another message or none.

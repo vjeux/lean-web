@@ -12,12 +12,19 @@
 # of what came after that version (spec 004 FR16). It is written by hand, and stays as long as the
 # run says the same.
 
+run agreement_parameters
 run all
 run base_points_of_seeds
 run certificate_departures_cases
 run certificate_extensions_cases
 run certificate_names_and_policies_cases
 run certificate_paths_cases
+run cms_ciphers
+run cms_countersignatures
+run cms_messages
+run cms_readers
+run cms_signatures
+run cms_wraps
 run cose_key_cases
 run curve_signature_cases
 run curves_are_valid

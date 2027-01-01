@@ -2,6 +2,8 @@
 # (`units::marks`), and under it how its words begin where they may be here. `cargo xtask coverage --mark <text> <file>` writes it.
 A/1 reader
   This ASN.1 Module builds upon the conventions established in [RFC5911].
+A/5 reader
+  IMPORTS PUBLIC-KEY, SIGNATURE-ALGORITHM, SMIME-CAPS FROM
 A/6 reader
   -- -- Object Identifiers --
 A/21 reader

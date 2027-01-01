@@ -12,7 +12,7 @@ use serde_json::{Value, json};
 use units::Tree;
 use units::sentences::Form;
 
-use crate::hpke;
+use crate::{cms, hpke};
 
 /// A text, the sections of its examples, and who reads them.
 type Reader = fn(&Parts) -> Result<Vec<Asked>>;
@@ -22,8 +22,13 @@ const RFCS: &[(&str, &[&str], Reader)] = &[
     ("concrete-hybrid-kems", &["B."], hpke::hybrids),
     ("hpke-hpke", &["C.", "D."], hpke::examples),
     ("hpke-pq", &["A."], hpke::examples),
-    ("rfc3217", &["3.4"], triple_des_wrap),
+    ("rfc2268", &["5"], cms::rc2),
+    ("rfc2631", &["2.1.6", "2.1.7"], cms::key_material),
+    ("rfc3211", &["3"], cms::wrapped_twice),
+    ("rfc3217", &["3.4", "4.4"], wraps),
+    ("rfc3565", &["2.3.1."], cms::key_material),
     ("rfc3713", &["A"], camellia),
+    ("rfc4134", &["2.1", "7.1", "B"], cms::messages),
     ("rfc5297", &["A.1", "A.2"], siv),
     ("rfc5649", &["6"], wrap_padded),
     ("rfc5794", &["A.1", "A.2", "A.3"], aria),
@@ -98,14 +103,14 @@ impl Parts {
     }
 
     /// The figures of a section: its places and what they say.
-    fn figures(&self, section: &str) -> Vec<(&str, &str)> {
+    pub fn figures(&self, section: &str) -> Vec<(&str, &str)> {
         self.of(section)
             .filter(|(_, is_sentence, _)| !is_sentence)
             .map(|(place, _, text)| (place.as_str(), text.as_str()))
             .collect()
     }
 
-    fn get(&self, place: &str) -> Result<&str> {
+    pub fn get(&self, place: &str) -> Result<&str> {
         let found = self.all.iter().find(|(own, ..)| own == place);
         Ok(&found.with_context(|| format!("nothing stands at {place}"))?.2)
     }
@@ -163,7 +168,7 @@ pub fn left_out() -> Vec<(String, Cause)> {
 }
 
 /// A request for what an algorithm computes on the way.
-fn steps(of: &str, mut given: Value) -> Value {
+pub fn steps(of: &str, mut given: Value) -> Value {
     given["op"] = json!("steps");
     given["of"] = json!(of);
     given
@@ -212,7 +217,7 @@ pub fn fields<'a>(text: &'a str, names: &[&str]) -> Result<Vec<&'a str>> {
 }
 
 /// Digits with anything between them that is none.
-fn digits(text: &str) -> String {
+pub fn digits(text: &str) -> String {
     text.chars().filter(char::is_ascii_hexdigit).collect::<String>().to_lowercase()
 }
 
@@ -244,7 +249,7 @@ fn base64url(text: &str) -> Result<String> {
 }
 
 /// A text encrypted and decrypted by an operation that has `decrypt`.
-fn both_ways(place: &str, request: &Value, plaintext: &str, ciphertext: &str) -> [Asked; 2] {
+pub fn both_ways(place: &str, request: &Value, plaintext: &str, ciphertext: &str) -> [Asked; 2] {
     let way = |text: &str, decrypt: bool| {
         let mut own = request.clone();
         own["text"] = json!(text);
@@ -289,6 +294,11 @@ fn wrap_padded(parts: &Parts) -> Result<Vec<Asked>> {
     }
     ensure!(asked.len() == 4, "{} questions", asked.len());
     Ok(asked)
+}
+
+/// The two wrapped keys of RFC 3217.
+fn wraps(parts: &Parts) -> Result<Vec<Asked>> {
+    Ok([triple_des_wrap(parts)?, cms::rc2_wrap(parts)?].concat())
 }
 
 /// The wrapped key of RFC 3217, 3.4.

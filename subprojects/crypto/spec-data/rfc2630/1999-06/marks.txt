@@ -192,6 +192,8 @@ A/95 Crypto.Modules.Rfc2630.CryptographicMessageSyntax.part95
   ExtendedCertificateInfo ::= SEQUENCE { version CMSVersion, certificate
 A/96 Crypto.Modules.Rfc2630.CryptographicMessageSyntax.part96
   Signature ::= BIT STRING
+A/97 reader
+  END -- of CryptographicMessageSyntax References
 A/98 reader
   3DES American National Standards Institute.
 A/99 reader

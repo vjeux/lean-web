@@ -44,6 +44,7 @@ The suites (task 3) grow with each piece.
 18. **What Web Crypto names and no pinned browser ships** (FR1, FR2, FR3, FR7): cSHAKE, KMAC, TurboSHAKE, KT128 and KT256, Argon2, OCB, X448, Ed448, the other two combinations with ML-KEM, SLH-DSA. Shown by `suite crypto/acvp`, `suite crypto/wycheproof` and the examples of their standards.
 19. **Profiles** (FR16): the parameters of each browser, its anchors as data, and the comparison with the browsers themselves. The parameters of an algorithm come with its task; the comparison starts with Web Crypto, whose results a browser gives without a network. Shown by `xtask differential <browser> --crypto`. Together with the lane of spec 069 for connections.
 20. **What Node reaches** (FR19), with spec 021's phase 3 and in the order that it needs them: the hashes, ciphers and modes, the prime and binary curves, SM2, DSA, Diffie-Hellman, scrypt, the formats of Annex B, and TLS's suites with PSK and SRP. Shown by `node_reaches_what_annex_b_lists`, the suites' files that FR19's row names, and the comparison with Node of spec 021.
+21. **Messages** (FR20): CMS whole, with the algorithms of its neighbours, RC2 and X9.42's derivation among them, and what PDF's envelopes need. Shown by `suite crypto/printed` (`rfc4134`), `suite crypto/x509` (`pkits/smime`), the `cms_…` tests of `suite crypto/held`, and `Crypto.Cms.Inverse`, which proves that what is encrypted comes back.
 
 ## Decisions
 

@@ -126,7 +126,7 @@ def DigestAlgorithm.md5 : DigestAlgorithm := ⟨.md5, [1, 2, 840, 113549, 2, 5]�
 /-- "In RSA signing, a 36-byte structure of two hashes (one SHA and one MD5) is signed", "encoded with PKCS #1 block type 1" (see RFC 4346, 4.7): the digests stand in the encoding by themselves. -/
 def DigestAlgorithm.md5Sha1 : DigestAlgorithm := ⟨.md5Sha1, []⟩
 def DigestAlgorithm.sha1 : DigestAlgorithm := ⟨.sha1, [1, 3, 14, 3, 2, 26]⟩
-/-- RIPEMD-160 by the identifier that OpenSSL has for it (`crypto/objects/objects.txt`), which Node signs and verifies with (spec 063 FR19). -/
+/-- RIPEMD-160 by the identifier that the signatures of Node 26.15.1 have for it: `crypto.publicDecrypt` of one gives the DigestInfo (spec 063 FR19). -/
 def DigestAlgorithm.ripemd160 : DigestAlgorithm := ⟨.ripemd160, [1, 3, 36, 3, 2, 1]⟩
 /-- SM3 as Node signs and verifies with it, by OpenSSL: in place of an identifier of the hash function (see 9.2, step 2) it has that of the signature algorithm, `id-dsa-rsasm3` (see draft-sca-cfrg-sm3, 8.1.3; docs/disagreements.md). -/
 def DigestAlgorithm.sm3 : DigestAlgorithm := ⟨.sm3, [1, 2, 156, 10197, 1, 504]⟩

@@ -1,3 +1,4 @@
+import Crypto.Cms.Algorithms
 import Crypto.Cipher.ChaCha20Poly1305
 import Crypto.Cipher.Rc4
 import Crypto.Http.WebPush
@@ -185,6 +186,20 @@ def tripleDesWrapSteps (kek : CipherOn UInt64) (iv : UInt64) (cek : ByteArray) :
   let temp2 := push64BE .empty iv ++ temp1
   return [icv, cek ++ icv, temp1, temp2, TripleDesWrap.reverse temp2, ← TripleDesWrap.wrap kek iv cek]
 
+/-- Key wrap of RC2 (RFC 3217, 4.1): LCEK, LCEKPAD, ICV, LCEKPADICV, TEMP1, TEMP2, TEMP3, and the result. -/
+def rc2WrapSteps (kek : CipherOn UInt64) (iv : UInt64) (padding cek : ByteArray) : Option (List ByteArray) := do
+  let sized := ByteArray.empty.push cek.size.toUInt8 ++ cek
+  let padded := sized ++ padding
+  let icv := TripleDesWrap.checksum padded
+  let temp1 ← Cbc.encrypt kek iv (padded ++ icv)
+  let temp2 := push64BE .empty iv ++ temp1
+  return [sized, padded, icv, padded ++ icv, temp1, temp2, TripleDesWrap.reverse temp2, ← Rc2.wrap kek iv padding cek]
+
+/-- The wrap of a key by a password's (RFC 3211, 2.3.1): the key with its length, its check value and its padding, and that encrypted once and twice. -/
+def twiceSteps (kek : CipherOn UInt64) (iv : UInt64) (padding cek : ByteArray) : Option (List ByteArray) := do
+  let text ← Cms.formatted 8 cek padding
+  return [text, ← Cbc.encrypt kek iv text, ← Cms.encryptTwice kek iv text]
+
 /-- The content coding (RFC 8188, 2.2 and 2.3): PRK, cek_info, CEK, nonce_info and NONCE. -/
 def codingSteps (salt ikm : ByteArray) : Option (List ByteArray) := do
   let (cek, nonce) ← Aes128Gcm.keys salt ikm
@@ -251,6 +266,8 @@ def steps (r : Json) : Answer := do
       pure (aes.map fun cipher => chainSteps cipher (nat? r "segment") (Block.read iv 0) (Bits.first length text) (flag r "decrypt"))
     | "ocb" => pure (ocbSteps (← nat r "key size") (← nat r "tag size"))
     | "triple des wrap" => pure ((TripleDes.withKey key).bind fun kek => tripleDesWrapSteps kek (read64BE iv 0) text)
+    | "rc2 wrap" => pure ((Rc2.withKey key (← nat r "bits")).bind fun kek => rc2WrapSteps kek (read64BE iv 0) aad text)
+    | "wrap twice" => pure ((if key.size = 8 then some (Des.cipher (read64BE key 0)) else TripleDes.withKey key).bind fun kek => twiceSteps kek (read64BE iv 0) aad text)
     | "content coding" => pure (codingSteps iv key)
     | "web push" => pure (pushSteps (toNatBE key) (← given "user agent") (← given "authentication secret") iv)
     | "argon2" =>

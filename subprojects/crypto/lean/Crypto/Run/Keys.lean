@@ -147,12 +147,16 @@ def passwordParameters (r : Json) : Except String (Option Pbes2Parameters) := do
     | some blockSize => pure (some (.scrypt { salt, cost := ← nat r "iterations", blockSize, parallelism := ← nat r "parallelism" }))
     | none =>
       let iterations ← nat r "iterations"
-      pure ((hmacId (← string r "hash")).map fun prf => .pbkdf2 { salt, iterations, prf })
-  let cipher : Option PasswordCipher := match (r.field? "cipher").bind Json.str? with
-    | none => some (.of128 .aes keyLength)
-    | some "des-ede3" => if keyLength = 24 then some .desEde3 else none
-    | some name => (Blocks128.named name).map (.of128 · keyLength)
-  return do return { derivation := ← derivation, cipher := ← cipher, iv }
+      -- RC2 doesn't say how long its key is.
+      let length := if (r.field? "cipher").bind Json.str? == some "rc2" then some keyLength else none
+      pure ((hmacId (← string r "hash")).map fun prf => .pbkdf2 { salt, iterations, length, prf })
+  let cipher : Option Cms.ContentCipher := match (r.field? "cipher").bind Json.str? with
+    | none => some (.of (.of128 .aes keyLength) iv)
+    | some "des-ede3" => if keyLength = 24 then some (.of .desEde3 iv) else none
+    | some "des" => if keyLength = 8 then some (.des iv) else none
+    | some "rc2" => some (.rc2 ((nat? r "bits").getD (8 * keyLength)) iv)
+    | some name => (Blocks128.named name).map fun cipher => .of (.of128 cipher keyLength) iv
+  return do return { derivation := ← derivation, cipher := ← cipher }
 
 /-- A private key under a password (RFC 5958, 3): `key` in any format, and the parameters of PBES2. -/
 def keyEncryption (r : Json) : Answer := do

@@ -56,6 +56,15 @@ impl Number {
         self.path.get(shared).map_or(next.path[shared] <= 2, |last| next.path[shared] == last + 1)
     }
 
+    /// Whether `next` can be the first section below the one after this, which then has no title of its own: RFC 3211 has a 2.3.1 behind its 2.2.1, and no 2.3.
+    fn is_followed_below(&self, next: &Number) -> bool {
+        let parent = next.path.len().checked_sub(1).filter(|depth| *depth > 1);
+        let parent =
+            parent.map(|depth| Number { is_appendix: next.is_appendix, path: next.path[..depth].to_vec() });
+        next.path.last() == Some(&1)
+            && parent.is_some_and(|parent| self.depth() >= parent.depth() && self.is_followed_by(&parent))
+    }
+
     /// The number that a wrong one stands for, between two others: X.509 has 3.3.23 between 3.5.22 and 3.5.24.
     pub fn meant(&self, before: &Number, after: &Number) -> Option<Number> {
         let below = before.path.iter().copied().chain([1]).collect::<Vec<_>>();
@@ -440,6 +449,7 @@ fn by_numbers(lines: &[String], headings: &[Heading]) -> Vec<Place> {
             // The informative references are a section with any number: 7.2 after 6.1 in RFC 5915.
             Some(number) => {
                 number.is_followed_by(&heading.number)
+                    || number.is_followed_below(&heading.number)
                     || heading.number.depth() == number.depth()
                         && words(&heading.title) == ["informative", "references"]
             }
@@ -528,6 +538,18 @@ mod tests {
             ("1", "1"),
         ] {
             assert!(!number(one).is_followed_by(&number(next)), "{one} {next}");
+        }
+        // A section without a title, whose first one below it has one.
+        for (one, next, is_right) in [
+            ("2.2.1", "2.3.1", true),
+            ("2.2", "2.3.1", true),
+            ("2.2.1", "2.3.2", false),
+            ("2.2.1", "2.4.1", false),
+            ("2", "2.1.1", false),
+            ("2.2", "3.1", false),
+            ("2.2.1", "3.1.1", false),
+        ] {
+            assert_eq!(number(one).is_followed_below(&number(next)), is_right, "{one} {next}");
         }
         // What a wrong one between two others stands for: as deep as it is, and one that the third can follow.
         for (before, wrong, after, meant) in [

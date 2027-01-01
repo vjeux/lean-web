@@ -10,10 +10,18 @@
   This document updates the following RFCs to use ASN.1 modules that
 1/5 reader
   Note that not all the modules are updated; some are included to simply
+1/6 reader
+  o RFC 3370, CMS Algorithms [RFC3370]
+1/7 reader
+  o RFC 3565, Use of AES in CMS [RFC3565]
 1/8 reader
   o RFC 3851, S/MIME Version 3.1 Message Specification [RFC3851]
+1/9 reader
+  o RFC 3852, CMS main [RFC3852]
 1/10 reader
   o RFC 4108, Using CMS to Protect Firmware Packages [RFC4108]
+1/11 reader
+  o RFC 4998, Evidence Record Syntax (ERS) [RFC4998]
 1/12 reader
   o RFC 5035, Enhanced Security Services (ESS) [RFC5035]
 1/13 reader
@@ -74,6 +82,8 @@
   -- Suggested prefixes for algorithm objects are: --
 2/8 reader
   -- mda- Message Digest Algorithms -- sa- Signature Algorithms -- kta- Key
+2/9 Crypto.Modules.Rfc5911.AlgorithmInformation_2009.part6
+  ParamOptions ::= ENUMERATED { required, -- Parameters MUST be encoded in
 2/10 reader
   -- DIGEST-ALGORITHM --
 2/11 reader
@@ -152,10 +162,14 @@
   -- Describes a generic algorithm identifier --
 2/58 reader
   -- &id - contains the OID identifying the algorithm -- &Params - if
+2/59 Crypto.Modules.Rfc5911.AlgorithmInformation_2009.part56
+  -- This would be used for cases where an algorithm of an unknown -- type
 2/61 reader
   -- AlgorithmIdentifier --
 2/62 reader
   -- Provides the generic structure that is used to encode algorithm --
+2/63 Crypto.Modules.Rfc5911.AlgorithmInformation_2009.part60
+  -- The first parameter represents the type of the algorithm being --
 2/64 reader
   -- occur to the right of an extension marker. --
 2/65 reader
@@ -248,6 +262,8 @@
   kwa-aes256-wrap KEY-WRAP ::= { IDENTIFIER id-aes256-wrap PARAMS ARE
 4/18 Crypto.Modules.Rfc5911.CMSAesRsaesOaep_2009.part18
   END
+5/10 Crypto.Modules.Rfc5911.SecureMimeMessageV3dot1_2009.part10
+  -- The S/MIME Capabilities attribute provides a method of broadcasting --
 5/13 reader
   -- Encryption Key Preference provides a method of broadcasting the --
 5/17 reader

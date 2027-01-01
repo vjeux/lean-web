@@ -17,8 +17,13 @@ run concrete-hybrid-kems
 run fips197
 run hpke-hpke
 run hpke-pq
+run rfc2268
+run rfc2631
+run rfc3211
 run rfc3217
+run rfc3565
 run rfc3713
+run rfc4134
 run rfc5297
 run rfc5649
 run rfc5794

@@ -97,14 +97,12 @@ pub enum Sections {
 
 /// The sections whose assignments beside a module are here, of the texts of which not all count. What decides that is `spec-data/scope.txt`, which changes with other decisions, too, so that no
 /// generator may read it; the suite `crypto/modules` holds this to it (`sections_that_differ`).
-pub const COUNTED: [(&str, Sections); 13] = [
+pub const COUNTED: [(&str, Sections); 11] = [
     ("rfc2315", Sections::Only(&["7", "8", "9.4", "13", "14"])),
     ("rfc2630", Sections::Only(&["12.6"])),
     ("rfc2985", Sections::Only(&["1", "2", "5.5", "6.1"])),
-    ("rfc3217", Sections::Without(&["4"])),
     ("rfc3281", Sections::Only(&[])),
     ("rfc3739", Sections::Only(&["3.2.6"])),
-    ("rfc5652", Sections::Without(&["7", "9"])),
     ("rfc8018", Sections::Without(&["A.3", "B.2.4"])),
     ("rfc9629", Sections::Only(&["6"])),
     ("rfc9814", Sections::Without(&["3"])),

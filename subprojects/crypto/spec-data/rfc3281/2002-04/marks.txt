@@ -2,5 +2,15 @@
 # (`units::marks`), and under it how its words begin where they may be here. `cargo xtask coverage --mark <text> <file>` writes it.
 B/4 reader
   -- EXPORTS ALL --
+B/6 Crypto.Modules.Rfc3281.PKIXAttributeCertificate.part6
+  -- IMPORTed module OIDs MAY change if [PKIXPROF] changes -- PKIX
+B/7 reader
+  GeneralName, GeneralNames, id-ce FROM PKIX1Implicit88 {iso(1)
 B/11 reader
   -- Uncomment this if using a 1988 level ASN.1 compiler -- UTF8String ::=
+B/19 Crypto.Modules.Rfc3281.PKIXAttributeCertificate.part19
+  -- otherObjectTypes MUST NOT -- MUST NOT be used in this profile
+B/20 Crypto.Modules.Rfc3281.PKIXAttributeCertificate.part20
+  AttCertIssuer ::= CHOICE { v1Form GeneralNames, -- MUST NOT be used in
+B/21 Crypto.Modules.Rfc3281.PKIXAttributeCertificate.part21
+  V2Form ::= SEQUENCE { issuerName GeneralNames OPTIONAL, baseCertificateID

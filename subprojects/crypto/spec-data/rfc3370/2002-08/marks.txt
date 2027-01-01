@@ -6,6 +6,8 @@
   This companion specification describes the use of common cryptographic
 1/3 reader
   Implementations of the CMS may support these algorithms; implementations
+1/4 reader
+  However, if an implementation chooses to support one of the algorithms
 1/5 reader
   The CMS values are generated using ASN.1 [X.208-88], using BER- encoding
 1/6 reader
@@ -40,8 +42,22 @@
   The algorithm identifier for SHA-1 is:
 2.1/4 reader
   There are two possible encodings for the SHA-1 AlgorithmIdentifier
+2.1/5 reader
+  The two alternatives arise from the fact that when the 1988 syntax for
+2.1/6 reader
+  Later the OPTIONAL was recovered via a defect report, but by then many
 2.1/7 reader
   Because of this history some implementations encode parameters as a NULL
+2.1/9 Crypto.Cms.messageDigestOf
+  The AlgorithmIdentifier parameters field is OPTIONAL.
+2.1/10 Crypto.Cms.messageDigestOf
+  If present, the parameters field MUST contain a NULL.
+2.1/11 Crypto.Cms.messageDigestOf
+  Implementations MUST accept SHA-1 AlgorithmIdentifiers with absent
+2.1/12 Crypto.Cms.messageDigestOf
+  Implementations MUST accept SHA-1 AlgorithmIdentifiers with NULL
+2.1/13 Crypto.Cms.messageDigestOf
+  Implementations SHOULD generate SHA-1 AlgorithmIdentifiers with absent
 2.2/1 reader
   The MD5 digest algorithm is defined in RFC 1321 [MD5].
 2.2/2 head
@@ -58,32 +74,64 @@
   Also, signature values are located in the SignerInfo signature field of
 3.1/1 reader
   The DSA signature algorithm is defined in FIPS Pub 186 [DSS].
+3.1/2 Crypto.Cms.signatureOf
+  DSA MUST be used with the SHA-1 message digest algorithm.
 3.1/3 head
   The algorithm identifier for DSA subject public keys in certificates is:
+3.1/5 Crypto.Cms.keyAmong
+  DSA signature validation requires three parameters, commonly called p, q,
+3.1/6 Crypto.Pkix.publicKeyOf
+  If present, the AlgorithmIdentifier parameters field MUST contain the
+3.1/9 Crypto.Pkix.publicKeyOf
+  When the id-dsa algorithm identifier is used, the DSA public key,
 3.1/10 reader
   The output of this encoding is carried in the certificate subject public
 3.1/12 head
   The algorithm identifier for DSA with SHA-1 signature values is:
+3.1/14 Crypto.Pkix.signatureAlgorithmOf
+  When the id-dsa-with-sha1 algorithm identifier is used, the
+3.1/15 Crypto.Cms.signWith, Crypto.Pkix.pairOf
+  When signing, the DSA algorithm generates two values, commonly called r
 3.2/1 reader
   The RSA (PKCS #1 v1.5) signature algorithm is defined in RFC 2437
 3.2/2 reader
   RFC 2437 specifies the use of the RSA signature algorithm with the SHA-1
 3.2/3 head
   The algorithm identifier for RSA subject public keys in certificates is:
+3.2/5 Crypto.Pkix.publicKeyOf
+  When the rsaEncryption algorithm identifier is used, the
+3.2/6 Crypto.Pkix.publicKeyOf
+  When the rsaEncryption algorithm identifier is used, the RSA public key,
 3.2/7 reader
   The output of this encoding is carried in the certificate subject public
+3.2/9 Crypto.Cms.messageDigestOf
+  CMS implementations that include the RSA (PKCS #1 v1.5) signature
+3.2/10 Crypto.Cms.messageDigestOf
+  Such implementations SHOULD also support the MD5 message digest
+3.2/11 Crypto.Cms.signatureOf
+  The rsaEncryption algorithm identifier is used to identify RSA (PKCS #1
+3.2/12 Crypto.Cms.signatureOf
+  CMS implementations that include the RSA (PKCS #1 v1.5) signature
 3.2/13 head
   The algorithm identifier for RSA (PKCS #1 v1.5) with SHA-1 signature
 3.2/15 head
   The algorithm identifier for RSA (PKCS #1 v1.5) with MD5 signature values
+3.2/17 Crypto.Cms.signatureOf
+  When the rsaEncryption, sha1WithRSAEncryption, or md5WithRSAEncryption
+3.2/18 Crypto.Cms.signWith
+  When signing, the RSA algorithm generates a single value, and that value
 4/1 reader
   CMS accommodates the following general key management techniques: key
 4.1/1 reader
   This section specifies the conventions employed by CMS implementations
 4.1/2 reader
   When a key agreement algorithm is used, a key-encryption algorithm is
+4.1/3 Crypto.Cms.agreedKey
+  Therefore, when key agreement is supported, a key- encryption algorithm
 4.1/4 reader
   The key wrap algorithms for Triple-DES and RC2 are described in RFC 3217
+4.1/5 Crypto.Cms.KeyWrap.keySize
+  For key agreement of RC2 key-encryption keys, 128 bits MUST be generated
 4.1/6 reader
   Key agreement algorithm identifiers are located in the EnvelopedData
 4.1/7 reader
@@ -96,42 +144,82 @@
   Ephemeral-Static Diffie-Hellman key agreement is defined in RFC 2631
 4.1.1/2 head
   When using Ephemeral-Static Diffie-Hellman, the EnvelopedData
+4.1.1/3 Crypto.Cms.To.recipient, Crypto.Cms.agreedKey
+  version MUST be 3.
+4.1.1/4 Crypto.Cms.To.recipient, Crypto.Cms.agreedKey
+  originator MUST be the originatorKey alternative.
+4.1.1/6 Crypto.Cms.To.recipient, Crypto.Cms.agreedKey
+  The originatorKey publicKey field MUST contain the sender's ephemeral
 4.1.1/7 head
   The dh-public-number object identifier is:
+4.1.1/9 Crypto.Cms.To.recipient, Crypto.Cms.agreedKey
+  ukm may be present or absent.
+4.1.1/10 Crypto.Cms.To.recipient, Crypto.Cms.agreedKey
+  CMS implementations MUST support ukm being absent, and CMS
 4.1.1/11 reader
   When present, the ukm is used to ensure that a different key-encryption
+4.1.1/12 Crypto.Cms.To.recipient, Crypto.Cms.agreedKey
+  keyEncryptionAlgorithm MUST be the id-alg-ESDH algorithm identifier.
+4.1.1/13 Crypto.Cms.To.recipient, Crypto.Cms.agreedKey
+  The algorithm identifier parameter field for id-alg- ESDH is
 4.1.1/14 reader
   The KeyWrapAlgorithm denotes the symmetric encryption algorithm used to
 4.1.1/15 reader
   Triple-DES and RC2 key wrap algorithms are described in RFC 3217 [WRAP].
 4.1.1/16 head
   The id-alg-ESDH algorithm identifier and parameter syntax is:
+4.1.1/19 Crypto.Cms.To.recipient, Crypto.Cms.agreedKey
+  recipientEncryptedKeys contains an identifier and an encrypted key for
+4.1.1/20 Crypto.Cms.To.recipient, Crypto.Cms.agreedKey
+  The RecipientEncryptedKey KeyAgreeRecipientIdentifier MUST contain either
 4.1.1/21 reader
   In both cases, the recipient's certificate contains the recipient's
+4.1.1/22 Crypto.Cms.To.recipient, Crypto.Cms.agreedKey
+  RecipientEncryptedKey EncryptedKey MUST contain the content-encryption
 4.1.2/1 reader
   Static-Static Diffie-Hellman key agreement is defined in RFC 2631
 4.1.2/2 head
   When using Static-Static Diffie-Hellman, the EnvelopedData RecipientInfos
+4.1.2/3 Crypto.Cms.To.recipient, Crypto.Cms.agreedKey
+  version MUST be 3.
+4.1.2/4 Crypto.Cms.To.recipient, Crypto.Cms.agreedKey
+  originator MUST be either the issuerAndSerialNumber or
 4.1.2/5 reader
   In both cases, the originator's certificate contains the sender's static
 4.1.2/6 reader
   RFC 3279 [CERTALGS] specifies the AlgorithmIdentifier parameters syntax
+4.1.2/7 Crypto.Cms.To.recipient, Crypto.Cms.agreedKey
+  The originator's certificate subject public key information field MUST
+4.1.2/9 Crypto.Cms.To.recipient, Crypto.Cms.agreedKey
+  ukm MUST be present.
 4.1.2/10 reader
   The ukm ensures that a different key- encryption key is generated for
+4.1.2/11 Crypto.Cms.To.recipient, Crypto.Cms.agreedKey
+  keyEncryptionAlgorithm MUST be the id-alg-SSDH algorithm identifier.
+4.1.2/12 Crypto.Cms.To.recipient, Crypto.Cms.agreedKey
+  The algorithm identifier parameter field for id-alg- SSDH is
 4.1.2/13 reader
   The KeyWrapAlgorithm denotes the symmetric encryption algorithm used to
 4.1.2/14 reader
   Triple-DES and RC2 key wrap algorithms are described in RFC 3217 [WRAP].
 4.1.2/15 head
   The id-alg-SSDH algorithm identifier and parameter syntax is:
+4.1.2/18 Crypto.Cms.To.recipient, Crypto.Cms.agreedKey
+  recipientEncryptedKeys contains an identifier and an encrypted key for
+4.1.2/19 Crypto.Cms.To.recipient, Crypto.Cms.agreedKey
+  The RecipientEncryptedKey KeyAgreeRecipientIdentifier MUST contain either
 4.1.2/20 reader
   In both cases, the recipient's certificate contains the recipient's
+4.1.2/21 Crypto.Cms.To.recipient, Crypto.Cms.agreedKey
+  RecipientEncryptedKey EncryptedKey MUST contain the content- encryption
 4.2/1 reader
   This section specifies the conventions employed by CMS implementations
 4.2/2 reader
   Key transport algorithm identifiers are located in the EnvelopedData
 4.2/3 reader
   Key transport encrypted content-encryption keys are located in the
+4.2.1/1 Crypto.Cms.Transport.encrypt, Crypto.Cms.Transport.decrypt
+  The RSA key transport algorithm is the RSA encryption scheme defined in
 4.2.1/2 head
   The algorithm identifier for RSA (PKCS #1 v1.5) is:
 4.2.1/6 reader
@@ -146,6 +234,12 @@
   Within RFC 2437, this RSA encryption scheme is called RSAES-PKCS1-v1_5.
 4.3/1 reader
   This section specifies the conventions employed by CMS implementations
+4.3/2 Crypto.Cms.keyWrapOf
+  When RC2 is supported, RC2 128-bit keys MUST be used as key-encryption
+4.3/3 Crypto.Cms.KeyWrap.wrap
+  A CMS implementation MAY support mixed key-encryption and content-
+4.3/4 Crypto.Cms.KeyWrap.wrap
+  For example, a 40-bit RC2 content-encryption key MAY be wrapped with a
 4.3/5 reader
   Key wrap algorithm identifiers are located in the EnvelopedData
 4.3/6 reader
@@ -156,16 +250,48 @@
   The output of a key agreement algorithm is a key-encryption key, and this
 4.3/9 reader
   To support key agreement, key wrap algorithm identifiers are located in
+4.3/10 out it says what others may consider
+  However, only key agreement algorithms that inherently provide
 4.3/11 reader
   Wrapped content-encryption keys are located in the EnvelopedData
+4.3.1/1 Crypto.Cms.KeyWrap.wrap
+  A CMS implementation MAY support mixed key-encryption and content-
+4.3.1/2 Crypto.Cms.KeyWrap.wrap
+  For example, a 128-bit RC2 content-encryption key MAY be wrapped with a
 4.3.1/3 head
   Triple-DES key encryption has the algorithm identifier:
+4.3.1/5 Crypto.Cms.keyWrapOf
+  The AlgorithmIdentifier parameter field MUST be NULL.
+4.3.1/6 Crypto.TripleDesWrap.wrap, Crypto.TripleDesWrap.unwrap
+  The key wrap algorithm used to encrypt a Triple-DES content- encryption
+4.3.1/7 Crypto.TripleDesWrap.wrap, Crypto.TripleDesWrap.unwrap
+  The corresponding key unwrap algorithm is specified in section 3.2 of RFC
 4.3.1/8 reader
   Out-of-band distribution of the Triple-DES key-encryption key used to
+4.3.2/1 Crypto.Cms.KeyWrap.wrap
+  A CMS implementation MAY support mixed key-encryption and content-
+4.3.2/2 Crypto.Cms.KeyWrap.wrap
+  For example, a 128-bit RC2 content-encryption key MAY be wrapped with a
+4.3.2/3 Crypto.Cms.KeyWrap.wrap
+  Similarly, a 40-bit RC2 content-encryption key MAY be wrapped with a
 4.3.2/4 head
   RC2 key encryption has the algorithm identifier:
+4.3.2/6 Crypto.Cms.keyWrapOf
+  The AlgorithmIdentifier parameter field MUST be RC2wrapParameter:
+4.3.2/9 Crypto.Rc2.bitsOfVersion, Crypto.Rc2.versionOfBits
+  The RC2 effective-key-bits (key size) greater than 32 and less than 256
+4.3.2/10 Crypto.Rc2.bitsOfVersion, Crypto.Rc2.versionOfBits
+  For the effective-key- bits of 40, 64, and 128, the rc2ParameterVersion
 4.3.2/11 reader
   These values are not simply the RC2 key length.
+4.3.2/12 Crypto.Ber.writeInteger
+  Note that the value 160 must be encoded as two octets (00 A0), because
+4.3.2/13 Crypto.Cms.keyWrapOf
+  RC2 128-bit keys MUST be used as key-encryption keys, and they MUST be
+4.3.2/14 Crypto.Rc2.wrap, Crypto.Rc2.unwrap
+  The key wrap algorithm used to encrypt a RC2 content-encryption key with
+4.3.2/15 Crypto.Rc2.wrap, Crypto.Rc2.unwrap
+  The corresponding key unwrap algorithm is specified 4.2 of RFC 3217
 4.3.2/16 reader
   Out-of-band distribution of the RC2 key-encryption key used to encrypt
 4.4/1 reader
@@ -186,6 +312,14 @@
   The KeyDerivationAlgorithmIdentifer identifies the key- derivation
 4.4.1/3 head
   The algorithm identifier for the PBKDF2 key derivation algorithm is:
+4.4.1/4 Crypto.Pkix.idPbkdf2
+  id-PBKDF2 OBJECT IDENTIFIER ::= { iso(1) member-body(2) us(840)
+4.4.1/5 Crypto.Pkix.pbkdf2Of
+  The AlgorithmIdentifier parameter field MUST be PBKDF2-params:
+4.4.1/6 Crypto.Pkix.pbkdf2Of
+  PBKDF2-params ::= SEQUENCE { salt CHOICE { specified OCTET STRING,
+4.4.1/7 Crypto.Pkix.pbkdf2Of
+  Within the PBKDF2-params, the salt MUST use the specified OCTET STRING.
 5/1 reader
   This section specifies the conventions employed by CMS implementations
 5/2 reader
@@ -194,14 +328,32 @@
   Content encryption algorithms are used to encipher the content located in
 5.1/1 reader
   The Triple-DES algorithm is described in ANSI X9.52 [3DES].
+5.1/2 Crypto.TripleDes.ofKeys
+  The Triple-DES is composed from three sequential DES [DES] operations:
+5.1/3 Crypto.TripleDes.withKey
+  Three-Key Triple-DES uses a different key for each DES operation.
+5.1/4 Crypto.TripleDes.withKey
+  Two-Key Triple-DES uses one key for the two encrypt operations and a
+5.1/5 Crypto.TripleDes.withKey
+  The same algorithm identifiers are used for Three-Key Triple-DES and
 5.1/6 head
   The algorithm identifier for Triple-DES in Cipher Block Chaining (CBC)
+5.1/8 Crypto.Cms.contentCipherOf
+  The AlgorithmIdentifier parameters field MUST be present, and the
 5.2/1 reader
   The RC2 algorithm is described in RFC 2268 [RC2].
 5.2/2 head
   The algorithm identifier for RC2 in CBC mode is:
+5.2/4 Crypto.Cms.rc2Of
+  The AlgorithmIdentifier parameters field MUST be present, and the
+5.2/6 Crypto.Rc2.bitsOfVersion, Crypto.Rc2.versionOfBits
+  The RC2 effective-key-bits (key size) greater than 32 and less than 256
+5.2/7 Crypto.Rc2.bitsOfVersion, Crypto.Rc2.versionOfBits
+  For the effective-key- bits of 40, 64, and 128, the rc2ParameterVersion
 5.2/8 reader
   These values are not simply the RC2 key length.
+5.2/9 Crypto.Rc2.bitsOfVersion, Crypto.Rc2.versionOfBits
+  Note that the value 160 must be encoded as two octets (00 A0), since the
 6/1 reader
   This section specifies the conventions employed by CMS implementations
 6/2 reader
@@ -214,22 +366,42 @@
   The algorithm identifier for HMAC with SHA-1 is:
 6.1/4 reader
   There are two possible encodings for the HMAC with SHA-1
+6.1/5 reader
+  The two alternatives arise from the fact that when the 1988 syntax for
+6.1/6 reader
+  Later the OPTIONAL was recovered via a defect report, but by then many
 6.1/7 reader
   Because of this history some implementations may encode parameters as a
+6.1/8 Crypto.Cms.macOf
+  The AlgorithmIdentifier parameters field is OPTIONAL.
+6.1/9 Crypto.Cms.macOf
+  If present, the parameters field MUST contain a NULL.
+6.1/11 Crypto.Cms.macOf
+  Implementations MUST accept HMAC with SHA-1 AlgorithmIdentifiers with
+6.1/12 Crypto.Cms.macOf
+  Implementations SHOULD generate HMAC with SHA-1 AlgorithmIdentifiers with
 9/1 reader
   The CMS provides a method for digitally signing data, digesting data,
 9/2 reader
   This document identifies the conventions for using several cryptographic
+9/3 out it says what others may consider
+  Implementations must protect the signer's private key.
 9/4 reader
   Compromise of the signer's private key permits masquerade.
+9/5 out it says what others may consider
+  Implementations must protect the key management private key, the
 9/6 reader
   Compromise of the key management private key or the key-encryption key
 9/7 reader
   Similarly, compromise of the content-encryption key may result in
+9/8 out it says what others may consider
+  Implementations must protect the key management private key and the
 9/9 reader
   Compromise of the key management private key permits masquerade of
 9/10 reader
   Similarly, compromise of the message-authentication key may result in
+9/11 reader
+  The key management technique employed to distribute message-
 9/12 reader
   Neither RSA [PKCS#1, NEWPKCS#1] nor Ephemeral-Static Diffie-Hellman [DH-
 9/13 reader
@@ -238,6 +410,8 @@
   When more than two parties share the same message-authentication key,
 9/15 reader
   Any party that knows the message-authentication key can compute a valid
+9/16 out it says what others may consider
+  Implementations must randomly generate content-encryption keys,
 9/17 reader
   Also, the generation of public/private key pairs relies on a random
 9/18 reader
@@ -256,6 +430,8 @@
   If, for example, content is encrypted with 168-bit Triple-DES and the
 9/25 reader
   A trivial search to determine the value of the 40-bit RC2 key can recover
+9/26 out it says what others may consider
+  Therefore, implementers must ensure that key-encryption algorithms are as
 9/27 reader
   RFC 3217 [WRAP] specifies key wrap algorithms used to encrypt a
 9/28 reader
@@ -266,8 +442,16 @@
   They have not been reviewed for use with other cryptographic modes or
 9/31 reader
   Therefore, if a CMS implementation wishes to support ciphers in addition
+9/32 reader
+  Implementers should be aware that cryptographic algorithms become weaker
 9/33 reader
   As new cryptanalysis techniques are developed and computing performance
+9/34 out it says what others may consider
+  Therefore, cryptographic algorithm implementations should be modular
+9/35 out it says what others may consider
+  That is, implementers should be prepared to regularly update the set of
+9/36 reader
+  Users of the CMS, particularly those employing the CMS to support
 9/37 reader
   Exploitation of this identified vulnerability, revealing the result of a
 9/38 reader
@@ -280,9 +464,14 @@
   This updated document supersedes RFC 2313.
 9/42 reader
   PKCS #1 Version 2.0 preserves support for the encryption padding format
+9/43 reader
+  To resolve the adaptive chosen ciphertext vulnerability, the PKCS #1
+9/44 reader
+  Designers of protocols and systems employing CMS for interactive
 9/45 reader
   Support for OAEP will likely be added to a future version of the CMS
 9/46 reader
   See RFC 3218 [MMA] for more information about thwarting the adaptive
 11/1 reader
   Russell Housley RSA Laboratories 918 Spring Knoll Drive Herndon, VA 20170
+erratum_289 reader

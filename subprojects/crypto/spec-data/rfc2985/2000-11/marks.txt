@@ -52,8 +52,12 @@
   This has been done in an attempt to simplify the task of integrating this
 2.2/4 reader
   The keywords "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT",
+5.5.1/1 reader
+  The friendlyName attribute type specifies a user-friendly name of the
 5.5.1/2 reader
   It is referenced in [17].
+5.5.2/1 reader
+  The localKeyId attribute type specifies an identifier for a particular
 5.5.2/2 reader
   It is only to be used locally in applications.
 5.5.2/3 reader
@@ -62,6 +66,14 @@ A/1 reader
   This appendix includes all of the ASN.1 type and value definitions
 A/5 reader
   -- EXPORTS All -- -- All types and values defined in this module is
+A/8 reader
+  ub-name FROM UpperBounds upperBounds
+A/9 reader
+  OBJECT-CLASS, ATTRIBUTE, MATCHING-RULE, Attribute, top,
+A/10 reader
+  ALGORITHM, Extensions, Time FROM AuthenticationFramework
+A/11 reader
+  DirectoryString, octetStringMatch, caseIgnoreMatch, caseExactMatch,
 A/16 reader
   -- Upper bounds
 A/18 reader
@@ -76,9 +88,18 @@ A/37 reader
   -- Useful types
 A/39 reader
   -- Object classes
+A/40 Crypto.Modules.Rfc2985.PKCS_9.part39
+  pkcsEntity OBJECT-CLASS ::= { SUBCLASS OF { top } KIND auxiliary MAY
+A/41 Crypto.Modules.Rfc2985.PKCS_9.part40
+  naturalPerson OBJECT-CLASS ::= { SUBCLASS OF { top } KIND auxiliary MAY
 A/42 reader
   -- Attribute sets
 A/44 reader
   -- Attributes
+A/54 Crypto.Modules.Rfc2985.PKCS_9.part53
+  countryOfCitizenship ATTRIBUTE ::= { WITH SYNTAX PrintableString
+A/55 Crypto.Modules.Rfc2985.PKCS_9.part54
+  countryOfResidence ATTRIBUTE ::= { WITH SYNTAX PrintableString
 A/78 reader
   -- Matching rules
+erratum_356 reader

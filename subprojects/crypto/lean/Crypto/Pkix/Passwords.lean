@@ -1,5 +1,4 @@
-import Crypto.Cipher.Cbc
-import Crypto.Cipher.Named
+import Crypto.Cms.Ciphers
 import Crypto.Kdf.Pbkdf2
 import Crypto.Kdf.Scrypt
 import Crypto.Pkix.Formats
@@ -14,11 +13,7 @@ interpretation as a text string is unspecified" (RFC 8018, 3).
 namespace Crypto.Pkix
 
 open Crypto.Asn1 Crypto.Ber
-
-/-- The modules of PKCS #5 (RFC 8018, C) and of scrypt (RFC 7914, 7.1). -/
-def passwordModule : Thunk Spec := .mk fun _ => specOf ["PKCS5v2-1", "Module-scrypt-0"]
-
-def readPassword (type : String) (own : ByteArray) (rules : Rules := .distinguished) : Result Val := do read? passwordModule.get rules (← passwordModule.get.type? "PKCS5v2-1" type) own
+open Crypto.Cms (ContentCipher contentCipherOf lacks)
 
 def idPbkdf2 : List Nat := [1, 2, 840, 113549, 1, 5, 12]
 def idPbes2 : List Nat := [1, 2, 840, 113549, 1, 5, 13]
@@ -34,44 +29,6 @@ def idHmacWithSha1 : List Nat := [1, 2, 840, 113549, 2, 7]
 def hmacs : List (List Nat × Hash) :=
   let id (n : Nat) : List Nat := [1, 2, 840, 113549, 2, n]
   [(idHmacWithSha1, .sha1), (id 8, .sha224), (id 9, .sha256), (id 10, .sha384), (id 11, .sha512), (id 12, .sha512_224), (id 13, .sha512_256)]
-
-/-- The ciphers of PBES2 that are here, all in CBC mode with the padding of RFC 1423: those with blocks of 128 bits with a key of so many octets, and DES-EDE3-CBC-Pad (RFC 8018, B.2.2). -/
-inductive PasswordCipher where
-  | of128 (cipher : Blocks128) (keyLength : Nat)
-  | desEde3
-deriving DecidableEq
-
-/-- How many octets the key has. "DES-EDE3-CBC-Pad has a 24-octet encryption key and an eight-octet initialization vector." (RFC 8018, B.2.2) -/
-def PasswordCipher.keyLength : PasswordCipher → Nat
-  | .of128 _ n => n
-  | .desEde3 => 24
-
-@[inherit_doc PasswordCipher.keyLength] def PasswordCipher.ivLength : PasswordCipher → Nat
-  | .of128 .. => 16
-  | .desEde3 => 8
-
-/-- The encryption schemes by their identifiers: AES-CBC-Pad with keys of 16, 24 and 32 octets (RFC 8018, B.2.5), DES-EDE3-CBC-Pad (RFC 8018, B.2.2), Camellia (RFC 3713, 3), ARIA (RFC 5794, B) and SM4.
-PBES2's set of them is open, and OpenSSL, and so Node, has the last three in it. Those of RFC 8018, B.2.1 and B.2.3, and the one with RC5, are old, and nothing in scope reaches their ciphers (spec 063 DEC-3). -/
-def passwordCiphers : List (List Nat × PasswordCipher) :=
-  let aes (n : Nat) : List Nat := [2, 16, 840, 1, 101, 3, 4, 1, n]
-  let camellia (n : Nat) : List Nat := [1, 2, 392, 200011, 61, 1, 1, 1, n]
-  let aria (n : Nat) : List Nat := [1, 2, 410, 200046, 1, 1, n]
-  [(aes 2, .of128 .aes 16), (aes 22, .of128 .aes 24), (aes 42, .of128 .aes 32), ([1, 2, 840, 113549, 3, 7], .desEde3),
-   (camellia 2, .of128 .camellia 16), (camellia 3, .of128 .camellia 24), (camellia 4, .of128 .camellia 32), (aria 2, .of128 .aria 16), (aria 7, .of128 .aria 24), (aria 12, .of128 .aria 32),
-   ([1, 2, 156, 10197, 1, 104, 2], .of128 .sm4 16)]
-
-/-- CBC with padding under a key and with a vector of the sizes that the cipher has. -/
-def PasswordCipher.encrypt (own : PasswordCipher) (key iv message : ByteArray) : Option ByteArray := do
-  if key.size ≠ own.keyLength ∨ iv.size ≠ own.ivLength then none
-  match own with
-  | .of128 cipher _ => return Cbc.encryptPadded (← cipher.withKey key) (Block.read iv 0) message
-  | .desEde3 => return Cbc.encryptPadded (← TripleDes.withKey key) (read64BE iv 0) message
-
-@[inherit_doc PasswordCipher.encrypt] def PasswordCipher.decrypt (own : PasswordCipher) (key iv ciphertext : ByteArray) : Option ByteArray := do
-  if key.size ≠ own.keyLength ∨ iv.size ≠ own.ivLength then none
-  match own with
-  | .of128 cipher _ => Cbc.decryptPadded (← cipher.withKey key) (Block.read iv 0) ciphertext
-  | .desEde3 => Cbc.decryptPadded (← TripleDes.withKey key) (read64BE iv 0) ciphertext
 
 /-- PBKDF2-params (RFC 8018, A.2). -/
 structure Pbkdf2Parameters where
@@ -101,14 +58,14 @@ def passwordAlgorithm (own : Val) : Result AlgorithmIdentifier := do
 
 /-- "The parameters field associated with this OID in an AlgorithmIdentifier shall have type PBKDF2-params" (RFC 8018, A.2). "It shall either be an octet string or an algorithm ID with an OID in the set PBKDF2-SaltSources, which is reserved for future versions of
 PKCS #5", so that a salt is one that is written here. -/
-def pbkdf2Of (own : AlgorithmIdentifier) (rules : Rules := .distinguished) : Result Pbkdf2Parameters := do
+def pbkdf2Of (own : AlgorithmIdentifier) (rules : Rules := .distinguished) (renamed : AlgorithmIdentifier → AlgorithmIdentifier := id) : Result Pbkdf2Parameters := do
   if own.algorithm != idPbkdf2 then throw ⟨"RFC 8018, A.4", "the key derivation function has to be PBKDF2"⟩
   let some parameters := own.parameters | throw ⟨"RFC 8018, A.2", "PBKDF2 needs its parameters"⟩
   let value ← readPassword "PBKDF2-params" parameters rules
   let salt ← match ← part value "salt" with
     | .choice "specified" salt => octets salt
     | _ => throw ⟨"RFC 8018, A.2", "there is no source of salts"⟩
-  let prf ← passwordAlgorithm (← part value "prf")
+  let prf := renamed (← passwordAlgorithm (← part value "prf"))
   let _ ← hmacOf prf
   return { salt, iterations := ← natural (← part value "iterationCount"), length := ← optional value "keyLength" natural, prf := prf.algorithm }
 
@@ -147,6 +104,11 @@ inductive Derivation where
   | scrypt (own : ScryptParameters)
 deriving DecidableEq
 
+/-- The key length that the parameters name. -/
+def Derivation.length? : Derivation → Option Nat
+  | .pbkdf2 own => own.length
+  | .scrypt own => own.length
+
 def derivationOf (own : AlgorithmIdentifier) (rules : Rules := .distinguished) : Result Derivation :=
   if own.algorithm == idScrypt then .scrypt <$> scryptOf own rules else .pbkdf2 <$> pbkdf2Of own rules
 
@@ -158,34 +120,34 @@ def derivationOf (own : AlgorithmIdentifier) (rules : Rules := .distinguished) :
     let some key := Scrypt.derive password own.salt own.cost own.blockSize own.parallelism length | throw ⟨"RFC 7914, 2", "there is no key with these parameters"⟩
     return key
 
-/-- PBES2-params (RFC 8018, A.4): the key's derivation, the cipher and the initialization vector for CBC mode, of 16 octets or, for DES-EDE3-CBC-Pad, of 8 (RFC 8018, B.2.2 and B.2.5). -/
+/-- PBES2-params (RFC 8018, A.4): the key's derivation, and the cipher with the initialization vector for CBC mode, of 16 octets or, for DES, Triple DES and RC2, of 8 (RFC 8018, B.2.1 to B.2.3 and B.2.5). -/
 structure Pbes2Parameters where
   derivation : Derivation
-  cipher : PasswordCipher
-  iv : ByteArray
+  cipher : ContentCipher
 deriving DecidableEq
 
 /-- What PBES2's parameters say: "It shall be an algorithm ID with an OID in the set PBES2-KDFs, which for this version of PKCS #5 shall consist of id-PBKDF2", to which RFC 7914, 7.1 adds scrypt, and "an OID in the set
-PBES2-Encs, whose definition is left to the application" (RFC 8018, A.4): `passwordCiphers`. "The parameters field associated with this OID in an AlgorithmIdentifier shall have type OCTET STRING (SIZE(16)),
-specifying the initialization vector for CBC mode" (RFC 8018, B.2.5), and "(SIZE(8))" for DES-EDE3-CBC-Pad (RFC 8018, B.2.2). -/
+PBES2-Encs, whose definition is left to the application" (RFC 8018, A.4): all that encrypt a message of CMS but RC4, which has no blocks. "The parameters field associated with this OID in an AlgorithmIdentifier shall have type OCTET STRING (SIZE(16)),
+specifying the initialization vector for CBC mode" (RFC 8018, B.2.5), and "(SIZE(8))" for DES-CBC-Pad and DES-EDE3-CBC-Pad (RFC 8018, B.2.1 and B.2.2); RC2's are an RC2-CBC-Parameter (RFC 8018, B.2.3). -/
 def pbes2Of (own : AlgorithmIdentifier) (rules : Rules := .distinguished) : Result Pbes2Parameters := do
   if own.algorithm != idPbes2 then throw ⟨"spec 063 FR18", s!"unsupported: the encryption {".".intercalate (own.algorithm.map toString)}"⟩
   let some parameters := own.parameters | throw ⟨"RFC 8018, A.4", "PBES2 needs its parameters"⟩
   let value ← readPassword "PBES2-params" parameters rules
   let scheme ← passwordAlgorithm (← part value "encryptionScheme")
-  let some cipher := passwordCiphers.lookup scheme.algorithm | throw ⟨"spec 063 FR18", s!"unsupported: the cipher {".".intercalate (scheme.algorithm.map toString)}"⟩
-  let some written := scheme.parameters | throw ⟨"RFC 8018, B.2.5", "the initialization vector is not there"⟩
-  let iv ← octets (← readIn "PKIX1Algorithms88" "FieldElement" written rules)
-  if iv.size != cipher.ivLength then throw ⟨"RFC 8018, B.2.5", s!"the initialization vector has to have {cipher.ivLength} octets"⟩
-  return { derivation := ← derivationOf (← passwordAlgorithm (← part value "keyDerivationFunc")) rules, cipher, iv }
+  let cipher ← contentCipherOf scheme rules
+  if cipher = .rc4 then lacks "cipher" scheme.algorithm
+  return { derivation := ← derivationOf (← passwordAlgorithm (← part value "keyDerivationFunc")) rules, cipher }
+
+/-- "Obtain the key length in octets, dkLen, of the derived key for the underlying encryption scheme" (RFC 8018, 6.2.1, step 2): RC2's is the one that the derivation names, for the cipher takes any. -/
+def Pbes2Parameters.keyLength? (own : Pbes2Parameters) : Option Nat := own.cipher.keyLength?.or own.derivation.length?
 
 /-- PBES2's decryption (RFC 8018, 6.2.2): the key from the password, the salt and the iteration count, and the message under it. "If the decryption function outputs "decryption error", then output "decryption error" and stop." -/
 def Pbes2Parameters.decrypt (own : Pbes2Parameters) (password ciphertext : ByteArray) : Option ByteArray := do
-  own.cipher.decrypt (← (own.derivation.derive password own.cipher.keyLength).toOption) own.iv ciphertext
+  own.cipher.decrypt (← (own.derivation.derive password (← own.keyLength?)).toOption) ciphertext
 
 /-- PBES2's encryption (RFC 8018, 6.2.1) with a salt and an initialization vector that somebody has drawn, which are in the parameters. -/
 def Pbes2Parameters.encrypt (own : Pbes2Parameters) (password message : ByteArray) : Option ByteArray := do
-  own.cipher.encrypt (← (own.derivation.derive password own.cipher.keyLength).toOption) own.iv message
+  own.cipher.encrypt (← (own.derivation.derive password (← own.keyLength?)).toOption) message
 
 /-- PBMAC1 (RFC 8018, 7.1.1): the code of a message, by HMAC under a key from a password. "It shall be an algorithm ID with an OID in the set PBMAC1-MACs" (RFC 8018, A.5); HMAC takes a key of any length, so that the parameters have to say one. -/
 def pbmac1 (own : AlgorithmIdentifier) (password message : ByteArray) (rules : Rules := .distinguished) : Result ByteArray := do
@@ -203,24 +165,22 @@ def pbmac1Verifies (own : AlgorithmIdentifier) (password message code : ByteArra
 
 /-! ## Writing -/
 
-/-- A value of a type of PKCS #5's module, by DER. -/
-def writePassword (type : String) (own : Val) : Result ByteArray := writeAs passwordModule.get "PKCS5v2-1" type own
-
 /-- "The object identifier id-PBKDF2 identifies the PBKDF2 key derivation function (Section 5.2)" (RFC 8018, A.2), with its parameters. DER leaves the function out where it is the default (X.690, 11.5). -/
 def Pbkdf2Parameters.identifier (own : Pbkdf2Parameters) : Result AlgorithmIdentifier := do
   let prf := if own.prf = idHmacWithSha1 then [] else [("prf", Val.components [("algorithm", .arcs own.prf), ("parameters", .encoded nullParameters)])]
   let value := Val.components ([("salt", .choice "specified" (.octets own.salt)), ("iterationCount", number own.iterations)] ++ (own.length.map fun n => ("keyLength", number n)).toList ++ prf)
   return { algorithm := idPbkdf2, parameters := some (← writePassword "PBKDF2-params" value) }
 
+@[inherit_doc Pbkdf2Parameters.identifier] def Derivation.identifier : Derivation → Result AlgorithmIdentifier
+  | .pbkdf2 own => own.identifier
+  | .scrypt own => own.identifier
+
 /-- "The object identifier id-PBES2 identifies the PBES2 encryption scheme (Section 6.2)" (RFC 8018, A.4), with its parameters: "The salt S, the iteration count c, the key length dkLen, and identifiers for the key derivation function and the underlying
 encryption scheme may be conveyed to the party performing decryption in an AlgorithmIdentifier value" (RFC 8018, 6.2.1). -/
 def Pbes2Parameters.identifier (own : Pbes2Parameters) : Result AlgorithmIdentifier := do
-  let some (cipher, _) := passwordCiphers.find? (·.2 = own.cipher) | throw ⟨"RFC 8018, B.2.5", "the cipher has no key of this length"⟩
-  let iv ← writeAs algorithmModules.get "PKIX1Algorithms88" "FieldElement" (.octets own.iv)
-  let derivation ← match own.derivation with
-    | .pbkdf2 own => own.identifier
-    | .scrypt own => own.identifier
-  let value := Val.components [("keyDerivationFunc", algorithmValue derivation), ("encryptionScheme", algorithmValue { algorithm := cipher, parameters := some iv })]
+  let cipher ← own.cipher.identifier
+  let derivation ← own.derivation.identifier
+  let value := Val.components [("keyDerivationFunc", algorithmValue derivation), ("encryptionScheme", algorithmValue cipher)]
   return { algorithm := idPbes2, parameters := some (← writePassword "PBES2-params" value) }
 
 /-- "The object identifier id-PBMAC1 identifies the PBMAC1 message authentication scheme (Section 7.1)" (RFC 8018, A.5), with PBKDF2, whose parameters say how long the key is, and the HMAC with one of these functions. -/

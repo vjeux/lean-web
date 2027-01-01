@@ -2,6 +2,8 @@
 # (`units::marks`), and under it how its words begin where they may be here. `cargo xtask coverage --mark <text> <file>` writes it.
 7/1 reader
   The general syntax for content exchanged between entities according to
+7/2 reader
+  The syntax shall have ASN.1 type ContentInfo:
 7/3 Crypto.Pieces.Rfc2315.section_7.part1
   ContentInfo ::= SEQUENCE { contentType ContentType, content [0] EXPLICIT
 7/4 Crypto.Pieces.Rfc2315.section_7.part2
@@ -16,14 +18,32 @@
   This document defines six content types (see Section 14): data,
 7/9 reader
   o content is the content.
+7/10 reader
+  The field is optional, and if the field is not present, its intended
 7/11 reader
   Its type is defined along with the object identifier for contentType.
 7/12 head
   Notes.
+7/14 reader
+  The methods below assume that the type of content can be determined
+7/16 Crypto.Cms.elementOf, Crypto.Cms.SignerInfo.verify
+  When a ContentInfo value is the inner content of signed-data,
+7/17 reader
+  When a ContentInfo value is the inner content of enveloped-data or
+7/19 Crypto.Cms.SignedData.make, Crypto.Cms.SignedData.verify
+  The optional omission of the content field makes it possible to construct
+7/20 Crypto.Cms.SignedData.make, Crypto.Cms.SignedData.verify
+  In the case of external signatures, the content being signed would be
+8/1 reader
+  The data content type is just an octet string.
+8/2 reader
+  It shall have ASN.1 type Data:
 8/4 reader
   The data content type is intended to refer to arbitrary octet strings,
 8/5 reader
   Such strings need not have any internal structure (although they may;
+9.4/1 Crypto.Cms.signatureOf
+  The input to the digest-encryption process--the value supplied to the
 9.4/2 head
   The result of the digest-encryption process is the encryption with the
 9.4/3 Crypto.Pieces.Rfc2315.section_9_4.part1
@@ -34,10 +54,42 @@
   The fields of type DigestInfo have the following meanings:
 9.4/6 reader
   o digestAlgorithm identifies the message-digest algorithm (and any
+9.4/7 Crypto.Cms.signatureOf
+  It should be the same as the digestAlgorithm field of the superior
 9.4/8 reader
   o digest is the result of the message-digesting process.
 9.4/9 head
   Notes.
+9.4/11 Crypto.Cms.SignerInfo
+  The only difference between the signature process defined here and the
+9.4/12 Crypto.Cms.SignerInfo
+  Here, encrypted message digests are octet strings.
+9.4/14 reader
+  The input to the encryption process typically will have 30 or fewer
+9.4/15 reader
+  If digestEncryptionAlgorithm is PKCS #1's rsaEncryption, then this means
+9.4/17 reader
+  A message-digest algorithm identifier is included in the DigestInfo value
+9.4/18 reader
+  For instance, suppose an adversary were able to find messages with a
+9.4/19 reader
+  That adversary could then forge a signature by finding a message with the
+9.4/20 reader
+  This attack would succeed only if the signer previously used MD2, since
+9.4/21 reader
+  If a signer never trusted the MD2 algorithm and always used MD5, then the
+9.4/22 reader
+  If the DigestInfo value contained only the message digest, however, the
+9.4/24 reader
+  There is potential for ambiguity due to the fact that the DigestInfo
+9.4/25 reader
+  In other words, it is possible for an adversary to transform a signature
+9.4/26 reader
+  (The reverse transformation is possible, but requires that the content be
+9.4/27 reader
+  This ambiguity is not a new problem, nor is it a significant one, as
+9.4/28 reader
+  Indeed, it is also possible for an adversary to transform a signature on
 13/1 reader
   The encrypted-data content type consists of encrypted content of any
 13/2 reader
@@ -46,10 +98,14 @@
   Keys are assumed to be managed by other means.
 13/4 reader
   It is expected that the typical application of the encrypted-data content
+13/5 reader
+  The encrypted-data content type shall have ASN.1 type EncryptedData:
 13/7 head
   The fields of type EncryptedData have the following meanings:
 13/8 reader
   o version is the syntax version number.
+13/9 reader
+  It shall be 0 for this version of the document.
 13/10 reader
   o encryptedContentInfo is the encrypted content information, as in
 14/1 reader
@@ -58,6 +114,8 @@
   The object identifier pkcs-7 identifies this document.
 14/3 Crypto.Pieces.Rfc2315.section_14; issue asn1-modules
   pkcs-7 OBJECT IDENTIFIER ::= { iso(1) member-body(2) US(840)
+14/4 reader
+  The object identifiers data, signedData, envelopedData,
 14/5 Crypto.Pieces.Rfc2315.section_14'1
   data OBJECT IDENTIFIER ::= { pkcs-7 1 } signedData OBJECT IDENTIFIER ::=
 14/6 reader

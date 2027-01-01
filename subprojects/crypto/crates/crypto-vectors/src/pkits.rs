@@ -12,11 +12,14 @@ use pdf_text::document::{Document, Section};
 use pdf_text::names::{ENCODINGS, GLYPHS, METRICS};
 use serde_json::{Value, json};
 
-use crate::files;
-use crate::judge::no_result;
+use crate::judge::{another, no_result};
+use crate::{cms, files};
 
 /// The runs of the tests: 185 have the inputs of clause 3, and 39 are inputs that a test lists.
 const RUNS: usize = 247;
+
+/// The signed messages, one for each certificate that a test ends with.
+const MESSAGES: usize = 224;
 
 /// Noon of April 14, 2011, the day of the suite, in seconds from 1970 on: its certificates are for the time from 2010 on.
 const NOW: i64 = 1_302_782_400;
@@ -380,6 +383,33 @@ pub fn cases(inputs: &Inputs) -> Result<Vec<Case>> {
     Ok(cases)
 }
 
+/// Whether a file is a signed message.
+fn is_message(name: &str) -> bool {
+    name.starts_with("data/smime/") && name.ends_with(".eml")
+}
+
+/// The signed messages, one for the certificate of each test, and each a second time with another content, which its signature isn't for. Whether the certificate is good is asked by the other cases.
+pub fn messages(inputs: &Inputs) -> Result<Vec<Case>> {
+    let mut cases = Vec::new();
+    for (name, path) in files::below(inputs.directory("pkits")?)?.iter().filter(|(name, _)| is_message(name))
+    {
+        let (content, message) = cms::signed_parts(&std::fs::read_to_string(path)?)?;
+        let name = name.trim_start_matches("data/smime/").trim_end_matches(".eml");
+        let serial = cms::signer(&message).with_context(|| format!("the signer of {name}"))?;
+        let right = json!({ "signatures": [{ "signer": { "serial": serial }, "valid": true }] });
+        for (id, content, expected) in [
+            (format!("pkits/smime/{name}"), content.clone(), right.clone()),
+            (format!("pkits/smime/{name}/changed"), format!("{content} "), another(right)),
+        ] {
+            let content: String = content.bytes().map(|octet| format!("{octet:02x}")).collect();
+            let request = json!({ "op": "cms verify", "message": message, "content": content, "only": ["signer", "valid"] });
+            cases.push(Case { id, request, expected });
+        }
+    }
+    ensure!(cases.len() == 2 * MESSAGES, "{} messages of PKITS", cases.len() / 2);
+    Ok(cases)
+}
+
 /// What is right of an answer that has a path: its policies and its notice, where the test says them.
 pub fn wrong(expected: &Value, answer: &Value) -> Option<String> {
     let texts = |own: &Value| {
@@ -416,7 +446,7 @@ pub fn left_out(inputs: &Inputs) -> Result<Vec<(String, Cause)>> {
         _ if name.starts_with("data/pkcs12/") => {
             Some(("the key of a certificate of `certs/`, for whoever makes messages", Some(NO_TEST)))
         }
-        _ if name.starts_with("data/smime/") => Some(("signed messages are not there yet", None)),
+        _ if is_message(name) => None,
         _ if name.starts_with("data/certs/") || name.starts_with("data/crls/") => {
             Some(("no test of clause 4 names it", Some(NO_TEST)))
         }
