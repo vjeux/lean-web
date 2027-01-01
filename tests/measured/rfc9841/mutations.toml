@@ -2,8 +2,8 @@
 lean = "e4b7120c22994a62d2cc08ea6e3f0d6b"
 seed = "1, for the cases of the comparisons: every change was tried"
 broken = 1
-same = 0
-waits = 66
+same = 66
+waits = 0
 of-theorems = 44
 not-reached = 0
 survived = 0
