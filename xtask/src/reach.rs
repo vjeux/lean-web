@@ -12,6 +12,7 @@ use versions::Versions;
 use crate::repo::{self, Repo};
 use crate::tree::Tree;
 use crate::{generate, layout, literals, remembered};
+use processors::in_parallel;
 
 /// What a change makes different, but for the modules.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
@@ -173,13 +174,19 @@ pub const TOOLS: &str = "xtask";
 fn tools(tree: &Tree, files: &[String], all: bool) -> BTreeSet<String> {
     let name = |path: &str| path.strip_prefix("xtask/src/")?.strip_suffix(".rs").map(str::to_string);
     let changed: BTreeSet<String> = files.iter().filter_map(|path| name(path)).collect();
-    let modules: BTreeMap<String, &str> =
+    // Nobody uses one of none, and to read what 70 modules name takes a second.
+    if changed.is_empty() && !all {
+        return changed;
+    }
+    let modules: Vec<(String, &str)> =
         tree.under("xtask/src/", ".rs").filter_map(|(path, text)| Some((name(path)?, text))).collect();
-    let is_other = |text: &str| {
-        used(&literals::code_of_rust(text)).iter().any(|used| *used != "cli" && changed.contains(*used))
+    let is_other = |(_, text): &(String, &str)| {
+        all || used(&literals::code_of_rust(text))
+            .iter()
+            .any(|used| *used != "cli" && changed.contains(*used))
     };
-    let users = modules.iter().filter(|(_, text)| all || is_other(text)).map(|(name, _)| name.clone());
-    users.chain(changed.iter().cloned()).collect()
+    let users = modules.iter().zip(in_parallel(&modules, is_other)).filter(|(_, is_other)| *is_other);
+    users.map(|((name, _), _)| name.clone()).chain(changed.iter().cloned()).collect()
 }
 
 /// What a module of `cargo xtask` names of others in its code: `use crate::{deps, lake}`, `crate::fetch::hash`. Names that are no modules can

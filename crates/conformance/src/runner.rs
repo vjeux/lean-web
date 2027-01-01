@@ -453,7 +453,7 @@ mod tests {
         // A runner that has to give way is stopped, and what it said is not taken for its end.
         let (_other, own) = (room.enter(60).unwrap(), room.enter(10).unwrap());
         _other.has(95);
-        let mut worker = stand_in("x=$(head -c 40000000 /dev/zero | tr '\\0' a); sleep 60");
+        let mut worker = stand_in("x=$(head -c 80000000 /dev/zero | tr '\\0' a); sleep 60");
         worker.seat = Some(own);
         assert!(matches!(worker.ask::<Answer>(&request()).unwrap(), Outcome::OutOfMemory(_)));
         let took = worker.took();

@@ -191,6 +191,25 @@ mod tests {
         (engine, move |written| is_of_it(written) && is_in(&written.0, &wanted))
     }
 
+    /// How many programs of a grammar have each of these texts, for its engine, and no more than `ENOUGH`. The programs of an engine are written once for all of its texts: a rule with seven of them took 46 s before.
+    fn counts(grammar: &Grammar, texts: &[(&'static str, &'static str)]) -> Vec<usize> {
+        let texts: Vec<_> = texts.iter().map(|(engine, text)| looks_for(engine, text)).collect();
+        let mut found = vec![0; texts.len()];
+        for engine in ENGINES {
+            let mut open: Vec<usize> = (0..texts.len()).filter(|i| texts[*i].0 == engine).collect();
+            for written in programs(grammar, engine, 0..SEEDS) {
+                open.retain(|i| {
+                    found[*i] += usize::from(texts[*i].1(&written));
+                    found[*i] < ENOUGH
+                });
+                if open.is_empty() {
+                    break;
+                }
+            }
+        }
+        found
+    }
+
     /// What is wrong about a rule: a text that is there or not there against its word, or one that is not there and proves nothing by that.
     fn wrong(whole: &Whole, grammar: &'static str, rule: &Rule) -> Vec<String> {
         let name = rule.name;
@@ -206,7 +225,8 @@ mod tests {
             }
         }
         let lifted = Grammar::read(format!("{grammar}\n{}\n", rule.lifted.join("\n")).leak()).unwrap();
-        for (engine, text) in &rule.never {
+        let without_it = counts(&lifted, if rule.lifted.is_empty() { &[] } else { &rule.never });
+        for (i, (engine, text)) in rule.never.iter().enumerate() {
             let (own, is_it) = looks_for(engine, text);
             let here = whole[own].iter().filter(|written| is_it(written)).count();
             if here > 0 {
@@ -216,9 +236,7 @@ mod tests {
                 |other: &&str| whole[*other].iter().filter(|written| is_it(written)).take(ENOUGH).count();
             let without = match rule.lifted.is_empty() {
                 true => ENGINES.iter().filter(|other| **other != own).map(of_another).max().unwrap_or(0),
-                false => {
-                    programs(&lifted, own, 0..SEEDS).filter(|written| is_it(written)).take(ENOUGH).count()
-                }
+                false => without_it[i],
             };
             if without < ENOUGH {
                 found.push(format!(
