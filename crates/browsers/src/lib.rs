@@ -53,17 +53,29 @@ const PAGE: &str = include_str!("page.js");
 pub struct Site {
     script: String,
     answers: Arc<Answers>,
+    /// Whether the page is isolated from other origins, which it needs for a `SharedArrayBuffer` (HTML, §7.1.3).
+    is_isolated: bool,
 }
 
 impl Site {
     /// The page has this script, which defines `answer`, a function from a question to an answer or to a promise of one.
     pub fn new(script: impl Into<String>) -> Site {
-        Site { script: script.into(), answers: Arc::new(|_: &Request| Response::status(404)) }
+        Site {
+            script: script.into(),
+            answers: Arc::new(|_: &Request| Response::status(404)),
+            is_isolated: false,
+        }
     }
 
     /// What is at the other paths than `/`, `/question` and `/answer`.
     pub fn with(self, answers: impl Fn(&Request) -> Response + Send + Sync + 'static) -> Site {
         Site { answers: Arc::new(answers), ..self }
+    }
+
+    /// The same page isolated from other origins: it comes with `Cross-Origin-Opener-Policy: same-origin` and `Cross-Origin-Embedder-Policy: require-corp`, and
+    /// all else that it asks for is of its own origin.
+    pub fn isolated(self) -> Site {
+        Site { is_isolated: true, ..self }
     }
 
     fn page(&self) -> String {
@@ -155,6 +167,9 @@ impl Browser {
         let asked = Mutex::new(asked);
         let site = self.site.clone();
         let respond = move |request: &Request| match (request.method.as_str(), request.path.as_str()) {
+            ("GET", "/") if site.is_isolated => Response::new("text/html; charset=utf-8", site.page())
+                .with("Cross-Origin-Opener-Policy", "same-origin")
+                .with("Cross-Origin-Embedder-Policy", "require-corp"),
             ("GET", "/") => Response::new("text/html; charset=utf-8", site.page()),
             ("GET", "/question") => {
                 // It waits here until there is a question, or nobody asks any more.

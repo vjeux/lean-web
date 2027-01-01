@@ -2,7 +2,7 @@
 # (`units::marks`), and under it how its words begin where they may be here. `cargo xtask coverage --mark <text> <file>` writes it.
 compare256/1 Compression.Encoders.Zlib.sameBytes
   static inline int compare256(const unsigned char* src0, const unsigned
-LookupCompressionFormat/1 Compression.Encoders.StreamFormat.named
+LookupCompressionFormat/1 Compression.Encoders.Chromium.lookup, Compression.Encoders.StreamFormat.named
   CompressionFormat LookupCompressionFormat(const AtomicString& format,
 CompressionStream::CompressionStream/1 Compression.Encoders.Chromium.start, Compression.Encoders.StreamFormat.named
   CompressionStream::CompressionStream(ScriptState* script_state, const
@@ -94,7 +94,7 @@ Dad/1 Compression.Encoders.Zlib.Shape
   #define Dad dl.dad
 DeflateTransformer::DeflateTransformer/1 Compression.Encoders.Chromium.start
   DeflateTransformer::DeflateTransformer(ScriptState* script_state,
-DeflateTransformer::Transform/1 Compression.Encoders.Chromium.pieces
+DeflateTransformer::Transform/1 Compression.Encoders.Chromium.pieces, Compression.Encoders.Chromium.check, Compression.Encoders.Chromium.mostChunk
   ScriptPromise<IDLUndefined> DeflateTransformer::Transform(
 DeflateTransformer::Flush/1 Compression.Encoders.Chromium.pieces
   ScriptPromise<IDLUndefined> DeflateTransformer::Flush(
@@ -104,7 +104,7 @@ DeflateTransformer::kBufferSize/1 Compression.Encoders.Chromium.bufferSize
   static constexpr wtf_size_t kBufferSize = 16384;
 InflateTransformer::InflateTransformer/1 Compression.Decoders.raw, Compression.Decoders.zlib, Compression.Decoders.gzip, Compression.Encoders.StreamFormat.inflates, Compression.Decoders.Stream
   InflateTransformer::InflateTransformer(ScriptState* script_state,
-InflateTransformer::Transform/1 Compression.Decoders.Chromium.transform, Compression.Decoders.Stream.feed
+InflateTransformer::Transform/1 Compression.Decoders.Chromium.transform, Compression.Decoders.Stream.feed, Compression.Encoders.Chromium.check, Compression.Encoders.Chromium.mostChunk
   ScriptPromise<IDLUndefined> InflateTransformer::Transform(
 InflateTransformer::Flush/1 Compression.Decoders.Chromium.flush
   ScriptPromise<IDLUndefined> InflateTransformer::Flush(

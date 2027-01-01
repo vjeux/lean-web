@@ -149,8 +149,10 @@ impl Page {
     pub fn new(kind: Kind, directory: &Path, node: &Path) -> Result<Page> {
         let there = Arc::new(Mutex::new(There::default()));
         let asked = Arc::clone(&there);
+        // Isolated, so that it can make a `SharedArrayBuffer` and write it to a stream.
         let site = Site::new(PAGE)
-            .with(move |request| asked.lock().unwrap_or_else(PoisonError::into_inner).answer(request));
+            .with(move |request| asked.lock().unwrap_or_else(PoisonError::into_inner).answer(request))
+            .isolated();
         let mut browser = Browser::new(kind, directory, site, FOR_A_BROWSER);
         if kind == Kind::Firefox {
             // It keeps dictionaries only for a page that comes over TLS. The certificate is one of the tests of Node.
@@ -198,6 +200,18 @@ impl Page {
             said = self.browser.ask(&question)?;
         }
         answer(said)
+    }
+}
+
+impl Page {
+    /// What the browser throws for a name of a format or a chunk (`given` in `page.js`), if it throws anything.
+    pub fn given(&mut self, question: &serde_json::Value) -> Result<Option<String>> {
+        #[derive(Deserialize)]
+        struct Thrown {
+            thrown: Option<String>,
+        }
+        let Thrown { thrown } = answer(self.browser.ask(&json!({ "given": question }))?)?;
+        Ok(thrown)
     }
 }
 

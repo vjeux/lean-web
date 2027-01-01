@@ -4,7 +4,7 @@ These modules are ported from [Chromium](https://chromium.googlesource.com/chrom
 
 - `Compression.Encoders.Zlib.Trees` and `Compression.Encoders.Zlib.Tables`, from `third_party/zlib/trees.c` and `trees.h`;
 - `Compression.Encoders.Zlib.Deflate` and `Compression.Encoders.Zlib.Stream`, from `third_party/zlib/deflate.c`, `deflate.h`, `contrib/optimizations/insert_string.h` and `compare256.h`;
-- `Compression.Encoders.Chromium` and `Compression.Decoders.Chromium`, from `third_party/blink/renderer/modules/compression/`.
+- `Compression.Encoders.Chromium` and `Compression.Decoders.Chromium`, and the namespace `Compression.Encoders.Chromium` of `Compression.Encoders.Given`, from `third_party/blink/renderer/modules/compression/`.
 
 They are altered: written in Lean, without what no browser asks for, with whole numbers in the place of the hardware's and with functions that give a new state in the place of memory that changes. What else is
 otherwise than there stands at the top of each module.

@@ -132,6 +132,9 @@ pub fn run(options: &Options) -> Result<bool> {
         let held = profiles::held(&options.name, &mut page()?)
             .with_context(|| format!("{} does not do what a case says of it", options.name))?;
         println!("{held} cases of tests/profiles say what it does, and it does so");
+        let told =
+            told(kind, &options.name, &mut page()?, &mut decoders::Sides::new(&options.runner(), &program))?;
+        println!("{told} names of formats and chunks of each kind are told what the library says");
     }
     compare::run(options, || {
         let decoders = decoders::Sides::new(&options.runner(), &program);
@@ -252,6 +255,62 @@ fn to_compress(random: &mut Random, formats: &[&str]) -> Case {
     data.truncate(size);
     let chunks = cuts(random, size);
     Case { to: Some(random.pick(formats).to_string()), chunks, data: Hex(data), ..Case::default() }
+}
+
+/// The names of formats that a page gives to `CompressionStream` and `DecompressionStream`: those that there are, in other letters, and those that there aren't.
+const NAMES: [&str; 12] = [
+    "gzip",
+    "deflate",
+    "deflate-raw",
+    "brotli",
+    "zstd",
+    "GZIP",
+    "Brotli",
+    "gz\u{130}p",
+    "",
+    "x'y",
+    "undefined",
+    "deflate ",
+];
+
+/// Chunks of each kind, as `page.js` makes them: its kind, how many bytes, whether it is a view. The large ones are those at the limit of a browser's bindings.
+const CHUNKS: [(&str, usize, bool, Option<Kind>); 12] = [
+    ("buffer", 3, false, None),
+    ("buffer", 3, true, None),
+    ("buffer", 0, true, None),
+    ("shared", 3, false, None),
+    ("shared", 3, true, None),
+    ("resizable", 3, false, None),
+    ("resizable", 3, true, None),
+    ("other", 0, false, None),
+    ("hasBuffer", 0, false, None),
+    ("buffer", 2_145_386_497, true, Some(Kind::Chromium)),
+    ("buffer", 2_147_483_648, false, Some(Kind::Firefox)),
+    ("buffer", 2_147_483_648, true, Some(Kind::Firefox)),
+];
+
+/// Hold a browser to what the library says it throws for each name and each chunk (spec 062 FR17): every question is asked of both. Gives how many there were.
+fn told(kind: Kind, rules: &str, page: &mut Page, decoders: &mut decoders::Sides) -> Result<usize> {
+    let names = NAMES
+        .iter()
+        .flat_map(|name| ["compress", "decompress"].map(|side| json!({ "side": side, "name": name })));
+    let chunks = CHUNKS.iter().filter(|(.., only)| only.is_none_or(|own| own == kind));
+    let chunks =
+        chunks.map(|(own, size, view, _)| json!({ "chunk": { "kind": own, "size": size, "view": view } }));
+    let mut told = 0;
+    for question in names.chain(chunks) {
+        let theirs = page.given(&question)?;
+        let mut request = question.clone();
+        (request["format"], request["rules"]) = (json!("given"), json!(rules));
+        #[derive(Deserialize)]
+        struct Thrown {
+            thrown: Option<String>,
+        }
+        let Thrown { thrown: ours } = answer(decoders.ours.ask(&request)?)?;
+        anyhow::ensure!(ours == theirs, "for {question} it throws {theirs:?}, and the library says {ours:?}");
+        told += 1;
+    }
+    Ok(told)
 }
 
 /// Where a page cuts so many bytes into chunks: often nowhere, at a few places, or into many of the same size.
@@ -492,6 +551,18 @@ mod tests {
             "TypeError: Failed to execute 'close' on 'WritableStreamDefaultWriter': bad"
         );
         assert_eq!(of(&[&[]], Some("bad")).seen(Kind::Chromium, 1, 0).message.unwrap(), "TypeError: bad");
+    }
+
+    /// spec 062 FR17: each browser is asked of every name and of every kind of chunk, and the limits of the bindings are asked only of the browser that has them.
+    #[test]
+    fn names_and_chunks_are_told_as_in_the_browser() {
+        assert!(NAMES.contains(&"brotli") && NAMES.contains(&"GZIP") && NAMES.contains(&"zstd"));
+        for kind in ["buffer", "shared", "resizable", "other", "hasBuffer"] {
+            assert!(CHUNKS.iter().any(|(own, ..)| *own == kind), "{kind}");
+        }
+        let large =
+            |kind| CHUNKS.iter().filter(|(_, size, _, only)| *size > 1 << 20 && *only == Some(kind)).count();
+        assert_eq!((large(Kind::Chromium), large(Kind::Firefox), large(Kind::Webkit)), (1, 2, 0));
     }
 
     /// spec 062 FR17: the chunks of a case have the sizes that it says, and the last one has the rest. One that has been made smaller still has as many.

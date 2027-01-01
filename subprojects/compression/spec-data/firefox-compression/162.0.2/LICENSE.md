@@ -6,7 +6,9 @@ These modules are ported from [Firefox](https://github.com/mozilla-firefox/firef
   `deflate/hash_calc.rs` there;
 - `Compression.Decoders.Firefox.isBegun` and `Compression.Decoders.Firefox.isInFastLoop`, from `third_party/rust/zlib-rs/src/inflate.rs`;
 - `Compression.Encoders.Brotli`, all of its modules, from `modules/brotli/enc/`;
-- all else of `Compression.Encoders.Firefox` and `Compression.Decoders.Firefox`, from `dom/compression/`.
+- `Compression.Zstd.Loose`, `Compression.Zstd.Wrapped` and `Compression.Zstd.History`, from `third_party/zstd/lib/`, as `spec-data/chromium-zstd/159.0.8154.112/LICENSE.md` says with the
+  notice of Zstandard;
+- all else of `Compression.Encoders.Firefox` and `Compression.Decoders.Firefox`, and the namespace `Compression.Encoders.Firefox` of `Compression.Encoders.Given`, from `dom/compression/`.
 
 They are altered: written in Lean, without what Firefox doesn't ask for, with whole numbers in the place of the hardware's and with functions that give a new state in the place of memory that changes. What else is otherwise than there stands at the
 top of each module.

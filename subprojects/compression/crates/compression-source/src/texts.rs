@@ -41,6 +41,7 @@ const FOR_DEBUGGING: &str =
 const OF_AN_ERROR: &str =
     "nothing that a browser or Node does reaches it: no browser calls it with what it refuses";
 const OF_APPLE: &str = "nothing that a browser or Node does reaches it: it is for Apple's systems";
+const OF_FIREFOX_ITSELF: &str = "nothing that a browser or Node does reaches it: only Firefox's own pages and pdf.js may make it, which are no pages of the web";
 const OF_ANOTHER_HASH: &str =
     "nothing that a browser or Node does reaches it: Chromium has a hash of its own";
 const ITS_OWN_WORDS: &str =
@@ -52,6 +53,11 @@ const A_NAME: &str = "spec 062 DEC-8: it only makes a name, for a function, a ty
 const NOBODY_ASKS: &str = "spec 062 DEC-8: it says something of the input that no browser asks for";
 const A_PROCESSOR: &str =
     "spec 062 DEC-8: it gives what another function here gives, on some processors faster";
+/// The fourth stream of literals is decoded with the other three or between them (`HUF_4X2_4WAY`), and each of the four gives the same either way.
+const AN_ORDER: (&str, &[&str]) = (
+    "spec 062 DEC-8: it says in which order something is done that comes out the same in any",
+    &["HUF_4X2_4WAY", "HUF_4X2_3WAY"],
+);
 
 /// Or the standard has it.
 const THE_STREAMS: &str = "in compression: the object with its two streams";
@@ -550,6 +556,16 @@ pub const TEXTS: &[Text] = &[
             ),
             // `total_out` is a null pointer, and the mode for anything does what no mode does.
             (NOBODY_ASKS, &["State::detect_data_type", "Z_UNKNOWN", "SetTotalOut", "BROTLI_DEFAULT_MODE"]),
+            AN_ORDER,
+            // `DecompressionStream::Constructor` makes one for `zstd` only for these, or with a setting that is off (`Compression.Encoders.Firefox.lookup`).
+            (
+                OF_FIREFOX_ITSELF,
+                &[
+                    "ZstdDecompressionStreamAlgorithms::Create",
+                    "ZstdDecompressionStreamAlgorithms::Init",
+                    "ZstdDecompressionStreamAlgorithms::Decompress",
+                ],
+            ),
             (
                 A_NAME,
                 &[
@@ -582,7 +598,7 @@ pub const TEXTS: &[Text] = &[
         own: &[],
         used: &[zstandard("lib")],
         of_a_standard: &["lib/"],
-        closed: &[],
+        closed: &[AN_ORDER],
     },
 ];
 

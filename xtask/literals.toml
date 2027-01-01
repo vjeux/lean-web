@@ -167,6 +167,11 @@
 "application/gzip" = "RFC 6713 §3, which registers the media type; WebKit's library has it beside `application/x-gzip`, of the types whose body it gives as it came"
 "gzip-file" = "of our own questions to `lean-web-compression`: members one after the other, as RFC 1952 §2.2 has them in a file"
 
+" branch of (ArrayBufferView or ArrayBuffer) can't be an ArrayBuffer or an ArrayBufferView larger than 2 GB" = "what the pinned Firefox throws for such a chunk of a `CompressionStream`, as it showed it; Web IDL's file in the tests is the union, and none of the words"
+" branch of (ArrayBufferView or ArrayBuffer) can't be a SharedArrayBuffer or an ArrayBufferView backed by a SharedArrayBuffer" = "the same for a shared buffer"
+" branch of (ArrayBufferView or ArrayBuffer) can't be a resizable ArrayBuffer or ArrayBufferView" = "the same for a resizable buffer"
+"Unsupported algorithm" = "what WebKit's `CompressionStreamEncoder::create` and `DecompressionStreamDecoder::create` throw for `brotli` on another system than Apple's (`webkit-compression`)"
+
 [numbers]
 "2.3219280948873622" = "the logarithm of 5 to the base 2, as `kBrotliLog2Table` of Brotli's `enc/fast_log.c` has it, in the copy that Firefox has"
 "2.8073549220576042" = "the logarithm of 7 in the same table"
@@ -220,8 +225,8 @@
 "8040201008040201" = "FIPS 204, algorithm 41: how far apart the numbers are that each layer of NTT joins, half as far as in the one before it"
 
 [suites.brotli]
-modules = ["lean/NodeProgram/Gen/Variables*.lean", "subprojects/compression/lean/Compression/Run/Main.lean", "subprojects/net/lean/Net/Gen/Tls/Tls.lean"]
-why = "the name of an algorithm for certificates (RFC 8879 §3), and the name of a format in the requests of `lean-web-compression` (spec 062); and of a library in `process.versions`, by Node's `node_metadata.h`"
+modules = ["lean/NodeProgram/Gen/Variables*.lean", "subprojects/compression/lean/Compression/Encoders/Given.lean", "subprojects/compression/lean/Compression/Run/Main.lean", "subprojects/net/lean/Net/Gen/Tls/Tls.lean"]
+why = "the name of an algorithm for certificates (RFC 8879 §3), and the name of a format in the requests of `lean-web-compression` and of the Compression Standard (spec 062); and of a library in `process.versions`, by Node's `node_metadata.h`"
 
 [suites.cldr]
 modules = ["lean/Intl/Data/Element.lean", "lean/NodeProgram/Gen/Variables*.lean"]

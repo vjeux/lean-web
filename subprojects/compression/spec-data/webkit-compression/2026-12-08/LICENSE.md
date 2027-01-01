@@ -1,6 +1,6 @@
 # Copyright and license of what is taken from WebKit
 
-`Compression.Encoders.WebKit` and `Compression.Decoders.WebKit` are ported from [WebKit](https://github.com/WebKit/WebKit), whose files `external.toml` pins as `webkit-compression`: `CompressionStreamEncoder.cpp`,
+`Compression.Encoders.WebKit`, `Compression.Decoders.WebKit` and the namespace `Compression.Encoders.WebKit` of `Compression.Encoders.Given` are ported from [WebKit](https://github.com/WebKit/WebKit), whose files `external.toml` pins as `webkit-compression`: `CompressionStreamEncoder.cpp`,
 `CompressionStreamEncoder.h` and `CompressionStream.js`; `DecompressionStreamDecoder.cpp`, `DecompressionStreamDecoder.h` and `DecompressionStream.js`; and `ZStream.cpp`. They are altered: written in Lean, without what is only there on
 Apple's systems.
 

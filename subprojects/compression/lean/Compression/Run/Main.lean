@@ -8,6 +8,7 @@ import Compression.Decoders.Firefox
 import Compression.Decoders.WebKit
 import Compression.Encoders.Chromium
 import Compression.Encoders.Firefox
+import Compression.Encoders.Given
 import Compression.Encoders.WebKit
 import Compression.Gzip
 import Compression.Lzw.Expand
@@ -56,6 +57,8 @@ What is no stream by itself has a format and an answer of its own:
 * `"compress"` has the `"chunks"` that a page writes to a `CompressionStream` with the format `"to"`, and the rules `"chromium"`, `"firefox"` or `"webkit"`. The answer has the `"pieces"`: a list for each chunk, and one for the end.
 * `"decompress"` has the `"chunks"` that a page writes to a `DecompressionStream` with the format `"from"`, and the same rules. The answer has the `"pieces"` too, up to those of the chunk with which the stream fails, and then the `"message"` of
   its `TypeError`.
+* `"given"` is what a page gives a browser of `"rules"`: a `"name"` of a format for a stream on the `"side"` `"compress"` or `"decompress"`, or a `"chunk"` that it writes, `{"kind": …, "size": …, "view": …}` with the kinds
+  `buffer`, `shared`, `resizable`, `other` and `hasBuffer`. The answer has the `"thrown"` error as the page shows it, or `null`.
 * `"xxhash"` has the `"digest"`: `xxh32`, `xxh64`, `xxh3` or `xxh128`, and the `"seed"` or the `"secret"` or both.
 -/
 
@@ -238,7 +241,7 @@ def digest (request : Json) (data : ByteArray) : Except String String := do
 /-! ## The answer to a request -/
 
 /-- The formats whose requests have no `"data"`. -/
-def withoutData : List String := ["gif", "messages", "compress-messages", "compress", "decompress", "negotiation"]
+def withoutData : List String := ["gif", "messages", "compress-messages", "compress", "decompress", "negotiation", "given"]
 
 /-- The answer to a request. -/
 def respond (request : Json) : Except String (IO Json) := do
@@ -317,6 +320,22 @@ def respond (request : Json) : Except String (IO Json) := do
     return pure (.obj (("pieces", .arr (given.map fun own => .arr (own.pieces.map .ofHex))) ::
       (given.getLast?.bind (·.failed)).toList.map fun message => ("message", .str message)))
   | "negotiation" => let answered ← negotiation request; return pure answered
+  | "given" =>
+    let side : Encoders.Side := if (← optional "side" Json.str? request) = some "compress" then .compress else .decompress
+    let thrown ← match request.field? "chunk" with
+      | some chunk =>
+        let isView := (chunk.field? "view" >>= Json.bool?).getD false
+        let kind ← chunk.get "kind" Json.str?
+        let given : Encoders.Chunk ← match kind with
+          | "buffer" => pure (.buffer ((chunk.field? "size" >>= Json.nat?).getD 0) isView)
+          | "shared" => pure (.shared isView)
+          | "resizable" => pure (.resizable isView)
+          | "hasBuffer" => pure .hasBuffer
+          | "other" => pure .other
+          | other => .error s!"no chunk `{other}`"
+        pure (Encoders.checked named given)
+      | none => pure (Encoders.lookedUp named side (← request.get "name" Json.str?))
+    return pure (.obj [("thrown", (thrown.map fun t => Json.str t.said).getD .null)])
   | "dcb" | "dcz" =>
     let raw : DictionaryCoding.Raw := { content := dictionary.getD .empty, hash := ← request.get "hash" Json.hex? }
     if format = "dcb" then

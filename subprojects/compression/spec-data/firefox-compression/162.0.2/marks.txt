@@ -16,6 +16,14 @@ CompressionStreamAlgorithms::kBufferSize/1 Compression.Encoders.Chromium.bufferS
   protected: static const uint16_t kBufferSize = 16384;
 DecompressionStreamAlgorithms::kBufferSize/1 Compression.Decoders.Firefox.bufferSize
   protected: static const uint16_t kBufferSize = 16384;
+CreateCompressionStreamAlgorithms/1 Compression.Encoders.Firefox.lookup, Compression.Encoders.Firefox.compress, Compression.Encoders.Firefox.compressBrotli
+  NS_IMPL_CYCLE_COLLECTION_WRAPPERCACHE(CompressionStream, mGlobal,
+CompressionStream::Constructor/1 Compression.Encoders.Firefox.lookup, Compression.Encoders.Firefox.check
+  already_AddRefed<CompressionStream> CompressionStream::Constructor( const
+CreateDecompressionStreamAlgorithms/1 Compression.Encoders.Firefox.lookup, Compression.Decoders.Firefox.decompress
+  static Result<already_AddRefed<DecompressionStreamAlgorithms>, nsresult>
+DecompressionStream::Constructor/1 Compression.Encoders.Firefox.lookup, Compression.Encoders.Firefox.check
+  already_AddRefed<DecompressionStream> DecompressionStream::Constructor(
 intoBrotliOp/1 Compression.Encoders.Firefox.brotliPieces, Compression.Encoders.Brotli.Stream.write, Compression.Encoders.Brotli.Stream.finish
   NS_IMPL_CYCLE_COLLECTION_INHERITED(BrotliCompressionStreamAlgorithms,
 BrotliCompressionStreamAlgorithms::Create/1 Compression.Encoders.Firefox.compressBrotli, Compression.Encoders.Brotli.Stream
@@ -792,3 +800,85 @@ deflate::trees_tbl::BASE_LENGTH/1 Compression.Encoders.Zlib.baseLength
   pub const BASE_LENGTH: [u8; LENGTH_CODES] = [ 0, 1, 2, 3, 4, 5, 6, 7, 8,
 deflate::trees_tbl::BASE_DIST/1 Compression.Encoders.Zlib.baseDist
   #[rustfmt::skip] pub const BASE_DIST: [u16; D_CODES] = [ 0, 1, 2, 3, 4,
+BIT_initDStream/1 Compression.Zstd.Loaded.init
+  MEM_STATIC size_t BIT_initDStream(BIT_DStream_t* bitD, const void*
+BIT_lookBits/1 Compression.Zstd.numberBefore
+  FORCE_INLINE_TEMPLATE BitContainerType BIT_lookBits(const BIT_DStream_t*
+BIT_lookBitsFast/1 Compression.Zstd.Loaded.look
+  MEM_STATIC BitContainerType BIT_lookBitsFast(const BIT_DStream_t* bitD,
+BIT_skipBits/1 Compression.Zstd.Giving.single, Compression.Zstd.Giving.double, Compression.Zstd.Giving.last
+  FORCE_INLINE_TEMPLATE void BIT_skipBits(BIT_DStream_t* bitD, U32 nbBits)
+BIT_reloadDStream_internal/1 Compression.Zstd.Loaded.reload
+  MEM_STATIC BIT_DStream_status BIT_reloadDStream_internal(BIT_DStream_t*
+BIT_reloadDStreamFast/1 Compression.Zstd.Loaded.reload, Compression.Zstd.looseStreams
+  MEM_STATIC BIT_DStream_status BIT_reloadDStreamFast(BIT_DStream_t* bitD)
+BIT_reloadDStream/1 Compression.Zstd.Loaded.reload, Compression.Zstd.Giving.whileMore
+  FORCE_INLINE_TEMPLATE BIT_DStream_status BIT_reloadDStream(BIT_DStream_t*
+BIT_endOfDStream/1 Compression.Zstd.Loaded.isAtEnd, Compression.Zstd.looseStream
+  MEM_STATIC unsigned BIT_endOfDStream(const BIT_DStream_t* DStream) {
+FSE_readNCount_body/1 Compression.Zstd.wrappedDistribution, Compression.Zstd.wrappedPoints, Compression.Zstd.repeatFlags, Compression.Zstd.wrapped, Compression.Zstd.numberAt, Compression.Zstd.describedTable
+  FORCE_INLINE_TEMPLATE size_t FSE_readNCount_body(short*
+HUF_initFastDStream/1 Compression.Zstd.Lane.load, Compression.Zstd.fastStreams
+  static size_t HUF_initFastDStream(BYTE const* ip) { BYTE const lastByte =
+HUF_DecompressFastArgs_init/1 Compression.Zstd.fastStreams
+  static size_t HUF_DecompressFastArgs_init(HUF_DecompressFastArgs* args,
+HUF_initRemainingDStream/1 Compression.Zstd.fastStreams
+  static size_t HUF_initRemainingDStream(BIT_DStream_t* bit,
+HUF_decodeSymbolX1/1 Compression.Zstd.Giving.single, Compression.Zstd.Huffman.first
+  FORCE_INLINE_TEMPLATE BYTE HUF_decodeSymbolX1(BIT_DStream_t* Dstream,
+HUF_decodeStreamX1/1 Compression.Zstd.Giving.singles, Compression.Zstd.Giving.whileMore, Compression.Zstd.Giving.until
+  HINT_INLINE size_t HUF_decodeStreamX1(BYTE* p, BIT_DStream_t* const
+HUF_decompress1X1_usingDTable_internal_body/1 Compression.Zstd.looseStream
+  FORCE_INLINE_TEMPLATE size_t HUF_decompress1X1_usingDTable_internal_body(
+HUF_decompress4X1_usingDTable_internal_body/1 Compression.Zstd.looseStreams, Compression.Zstd.readFourStreams
+  FORCE_INLINE_TEMPLATE size_t HUF_decompress4X1_usingDTable_internal_body(
+HUF_decompress4X1_usingDTable_internal_fast_c_loop/1 Compression.Zstd.fastLoop, Compression.Zstd.fives, Compression.Zstd.Lane.five
+  static HUF_FAST_BMI2_ATTRS void
+HUF_decompress4X1_usingDTable_internal_fast/1 Compression.Zstd.fastStreams
+  static HUF_FAST_BMI2_ATTRS size_t
+HUF_decodeSymbolX2/1 Compression.Zstd.Giving.double, Compression.Zstd.Huffman.pair
+  FORCE_INLINE_TEMPLATE U32 HUF_decodeSymbolX2(void* op, BIT_DStream_t*
+HUF_decodeLastSymbolX2/1 Compression.Zstd.Giving.last
+  FORCE_INLINE_TEMPLATE U32 HUF_decodeLastSymbolX2(void* op, BIT_DStream_t*
+HUF_decodeStreamX2/1 Compression.Zstd.Giving.doubles, Compression.Zstd.Giving.whileMore, Compression.Zstd.Giving.until
+  HINT_INLINE size_t HUF_decodeStreamX2(BYTE* p, BIT_DStream_t* bitDPtr,
+HUF_decompress1X2_usingDTable_internal_body/1 Compression.Zstd.looseStream
+  FORCE_INLINE_TEMPLATE size_t HUF_decompress1X2_usingDTable_internal_body(
+HUF_decompress4X2_usingDTable_internal_body/1 Compression.Zstd.looseStreams, Compression.Zstd.readFourStreams
+  FORCE_INLINE_TEMPLATE size_t HUF_decompress4X2_usingDTable_internal_body(
+HUF_decompress4X2_usingDTable_internal_fast_c_loop/1 Compression.Zstd.fastLoop, Compression.Zstd.fives, Compression.Zstd.Lane.five
+  static HUF_FAST_BMI2_ATTRS void
+HUF_decompress4X2_usingDTable_internal_fast/1 Compression.Zstd.fastStreams
+  static HUF_FAST_BMI2_ATTRS size_t
+algoTime/1 Compression.Zstd.tableTimes
+  static const algo_time_t algoTime[16 ][2 ] = { {{0,0}, {1,1}}, {{0,0},
+HUF_selectDecoder/1 Compression.Zstd.takesPairs
+  U32 HUF_selectDecoder (size_t dstSize, size_t cSrcSize) { assert(dstSize
+HUF_DECODER_FAST_TABLELOG/1 Compression.Zstd.fastStreams
+  #define HUF_DECODER_FAST_TABLELOG 11
+HUF_DECODE_SYMBOLX1_0/1 Compression.Zstd.Giving.single
+  #define HUF_DECODE_SYMBOLX1_0(ptr,DStreamPtr) do { *ptr++ =
+HUF_DECODE_SYMBOLX1_1/1 Compression.Zstd.Giving.singles
+  #define HUF_DECODE_SYMBOLX1_1(ptr,DStreamPtr) do { if (MEM_64bits() ||
+HUF_DECODE_SYMBOLX1_2/1 Compression.Zstd.Giving.singles
+  #define HUF_DECODE_SYMBOLX1_2(ptr,DStreamPtr) do { if (MEM_64bits())
+HUF_4X_FOR_EACH_STREAM/1 Compression.Zstd.fives
+  #define HUF_4X_FOR_EACH_STREAM(X) do { X(0); X(1); X(2); X(3); } while
+HUF_4X_FOR_EACH_STREAM_WITH_VAR/1 Compression.Zstd.fives
+  #define HUF_4X_FOR_EACH_STREAM_WITH_VAR(X,var) do { X(0, (var)); X(1,
+HUF_4X1_DECODE_SYMBOL/1 Compression.Zstd.Lane.step
+  #define HUF_4X1_DECODE_SYMBOL(_stream,_symbol) do { U64 const index =
+HUF_5X1_RELOAD_STREAM/1 Compression.Zstd.Lane.five, Compression.Zstd.Lane.load, Compression.Zstd.trailingZeros
+  #define HUF_5X1_RELOAD_STREAM(_stream) do { U64 const ctz =
+HUF_DECODE_SYMBOLX2_0/1 Compression.Zstd.Giving.double
+  #define HUF_DECODE_SYMBOLX2_0(ptr,DStreamPtr) do { ptr +=
+HUF_DECODE_SYMBOLX2_1/1 Compression.Zstd.Giving.doubles
+  #define HUF_DECODE_SYMBOLX2_1(ptr,DStreamPtr) do { if (MEM_64bits() ||
+HUF_DECODE_SYMBOLX2_2/1 Compression.Zstd.Giving.doubles
+  #define HUF_DECODE_SYMBOLX2_2(ptr,DStreamPtr) do { if (MEM_64bits()) ptr
+HUF_4X2_DECODE_SYMBOL/1 Compression.Zstd.Lane.step
+  #define HUF_4X2_DECODE_SYMBOL(_stream,_decode3) do { if ((_decode3) ||
+HUF_5X2_RELOAD_STREAM/1 Compression.Zstd.Lane.five, Compression.Zstd.Lane.load, Compression.Zstd.trailingZeros
+  #define HUF_5X2_RELOAD_STREAM(_stream,_decode3) do { if (_decode3)
+ZSTD_checkContinuity/1 Compression.Zstd.History.wrote, Compression.Zstd.History.reach
+  ZSTD_ALLOW_POINTER_OVERFLOW_ATTR void ZSTD_checkContinuity(ZSTD_DCtx*

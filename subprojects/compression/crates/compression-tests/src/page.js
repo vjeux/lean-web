@@ -77,9 +77,37 @@ async function through({ readable, writable }, chunks) {
   return { ended: isWhole ? "done" : "error", size, crc32: ~crc >>> 0, pieces, message };
 }
 
+// What a page's name of a format, and a chunk of each kind, are told (spec 062 FR17): the error that is thrown, or `null`.
+const KINDS = {
+  buffer: (size, view) => (view ? new Uint8Array(size) : new ArrayBuffer(size)),
+  shared: (_, view) => (view ? new Uint8Array(new SharedArrayBuffer(3)) : new SharedArrayBuffer(3)),
+  resizable: (_, view) => (view ? new Uint8Array(new ArrayBuffer(3, { maxByteLength: 8 })) : new ArrayBuffer(3, { maxByteLength: 8 })),
+  other: () => "abc",
+  hasBuffer: () => ({ buffer: new ArrayBuffer(3) }),
+};
+
+async function given({ side, name, chunk }) {
+  const Stream = side === "compress" ? CompressionStream : DecompressionStream;
+  if (name !== undefined) {
+    try {
+      new Stream(name);
+      return { thrown: null };
+    } catch (error) {
+      return { thrown: `${error}` };
+    }
+  }
+  // The bindings are the same for both streams, and a buffer is always something to compress: what is thrown is theirs.
+  const { readable, writable } = new CompressionStream("deflate");
+  const writer = writable.getWriter();
+  readable.getReader().read().catch(() => {});
+  writer.closed.catch(() => {});
+  return { thrown: await writer.write(KINDS[chunk.kind](chunk.size, chunk.view)).then(() => null, (error) => `${error}`) };
+}
+
 let kept = 0;
 
-async function answer({ format, path, dictionary, to, chunks }) {
+async function answer({ format, path, dictionary, to, chunks, given: asked }) {
+  if (asked) return given(asked);
   if (chunks) return through(to ? new CompressionStream(to) : new DecompressionStream(format), chunks);
   if (dictionary && dictionary !== kept) {
     if (!(await keep(dictionary))) throw new Error("the browser offers no dictionary");
