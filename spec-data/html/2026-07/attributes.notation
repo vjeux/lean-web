@@ -12,6 +12,7 @@ helper concept-element-attributes-change-ext: The attribute change steps hook fo
     if IsAnHTMLElementNamed(element, "details") is true then perform AttributeChangeStepsForDetailsElements(element, localName, oldValue, value, namespace)
     if IsAnHTMLElementNamed(element, "dialog") is true then perform AttributeChangeStepsForDialogElements(element, localName, oldValue, value, namespace)
     if IsAnHTMLElementNamedOneOf(element, « "a", "area" ») is true then perform AttributeChangeStepsForHyperlinkElements(element, localName, oldValue, value, namespace)
+    perform AttributeChangeStepsForReflectedElements(element, localName, oldValue, value, namespace)
     if namespace is null then perform WhatTheAttributeDoes(element, localName, oldValue, value)
 
 helper concept-element-attributes-change-ext: what the sections of the elements say of their own attributes: “when the `value` content attribute is added, set, or removed”

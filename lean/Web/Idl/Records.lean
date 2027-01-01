@@ -285,6 +285,46 @@ def numbered (text : Text) (n : Nat) : Name := match n with
 /-- An algorithm by the name that it has when nothing else is said. -/
 def alg (D : Declared) (name : Name) : Value M := .alg (D.names.of name)
 
+/-! ## Attributes that reflect a content attribute (HTML §2.6.2) -/
+
+/-- The names of the “primary reflection extended attributes”, “and only one of these can be used at a time”, each with the field of a `reflected IDL attribute` that says what its attributes are besides: “treated as a
+URL”, “limited to only non-negative numbers”, “limited to only positive numbers” and “limited to only positive numbers with fallback”. -/
+def reflectionAttributes : List (Text × Option Name) := [
+  (t%"Reflect", none), (t%"ReflectSetter", none), (t%"ReflectURL", some n%"treated as a URL"), (t%"ReflectNonNegative", some n%"limited to only non-negative numbers"),
+  (t%"ReflectPositive", some n%"limited to only positive numbers"), (t%"ReflectPositiveWithFallback", some n%"limited to only positive numbers with fallback")]
+
+/-- “`[ReflectRange]` must take an integer list limited to two values” (§2.6.2). -/
+def reflectedRange (extended : List Extended) : List (Name × Value M) := match (attributesNamed t%"ReflectRange" extended).head?.map Extended.form with
+  | some (.integers [low, high]) =>
+    [(n%"clamped to the range", .bool true), (n%"clampedMin", .math (.int (Rules.integerOf low))), (n%"clampedMax", .math (.int (Rules.integerOf high)))]
+  | _ => [(n%"clamped to the range", .bool false), (n%"clampedMin", .math (.int 0)), (n%"clampedMax", .math (.int 0))]
+
+/-- “IDL attributes with the `[ReflectDefault]` extended attribute have a default value provided by the argument”: an integer, or a decimal for a `double`. -/
+def reflectedDefault (extended : List Extended) : Value M := match (attributesNamed t%"ReflectDefault" extended).head?.map Extended.form with
+  | some (.integer written) => .math (.int (Rules.integerOf written))
+  | some (.decimal written) =>
+    let (a, b) := Rules.decimalOf written
+    .math (Machine.Prim.ratio (if startsWith written [0x2D] then -a else a) b)
+  | _ => .null
+
+/-- How an attribute reflects, when one of its extended attributes says so: “its reflected content attribute name is the string value it takes, if one is provided; otherwise it is the IDL attribute name converted to ASCII
+lowercase.” The type is that of the attribute. -/
+def reflectionOf (identifier : Text) (extended : List Extended) (type : Value M) : Option (List (Name × Value M)) :=
+  reflectionAttributes.findSome? fun (name, limit) => (attributesNamed name extended).head?.map fun one =>
+    let named := match one.form with | .string value => value | _ => identifier.map fun c => if Nat.ble 0x41 c && Nat.ble c 0x5A then c + 0x20 else c
+    let limits := reflectionAttributes.filterMap fun (_, field) => field.map fun field => (field, Val.bool (match limit with | some own => Nat.beq own field | none => false))
+    [(n%"reflected content attribute name", str named), (n%"type", type), (n%"limited to only known values", .bool false)] ++ limits ++ reflectedRange extended ++ [(n%"default value", reflectedDefault extended)]
+
+/-- The getter and the setter of an attribute that reflects, which hold how it does. An algorithm with the name of the getter or of the setter goes first: those are the steps that a text has for this one attribute.
+`[ReflectSetter]` is about the setter alone, “on setting must reflect”. -/
+def reflecting (D : Declared) (type : Value M) (identifier : Text) (extended : List Extended) (getter setter : Value M) : Make M (Value M × Value M) := match reflectionOf identifier extended type with
+  | none => return (getter, setter)
+  | some fields => fun σ => match M.alloc σ n%"reflected IDL attribute" fields with
+    | (r, σ) =>
+      let isWritten : Value M → Bool := fun steps => match steps with | .alg id => D.names.isDefined id | _ => false
+      let own : Value M := .closure n%"get and set of a reflected IDL attribute" [.record r]
+      ((if isWritten getter || Idl.has t%"ReflectSetter" extended then getter else own, if isWritten setter then setter else own), σ)
+
 /-- The Record of a member. `host` is that of the interface, the callback interface or the namespace, `on` that of the definition that the member stands in, and `n` says how many members with
 the same name and of the same kind stand before it. -/
 def memberRecord (D : Declared) (all : Ref) (host on : Value M) (one : Placed) (n : Nat) : Make M (Value M) := do
@@ -307,9 +347,10 @@ def memberRecord (D : Declared) (all : Ref) (host on : Value M) (one : Placed) (
     let changes (what : String) : List (Name × Value M) :=
       let name := D.names.of (nameOf (stepsNamed (what.toList.map Char.toNat) one))
       when (D.names.isDefined name) (nameOf ((what.toList.map Char.toNat).dropLast.dropLast.dropLast.dropLast)) (.alg name)
-    record (common ++ [(n%"type", ← typeOf D all type extended), (n%"read only", .bool readOnly), (n%"inherit", .bool inherits),
-      (n%"getter steps", ofAHandler type n%"TheValueOfAnEventHandlerIDLAttribute" (steps ("get " ++ before))),
-      (n%"setter steps", ofAHandler type n%"SetAnEventHandlerIDLAttribute" (steps ("set " ++ before)))] ++
+    let typed ← typeOf D all type extended
+    let (getter, setter) ← reflecting D typed identifier extended (ofAHandler type n%"TheValueOfAnEventHandlerIDLAttribute" (steps ("get " ++ before)))
+      (ofAHandler type n%"SetAnEventHandlerIDLAttribute" (steps ("set " ++ before)))
+    record (common ++ [(n%"type", typed), (n%"read only", .bool readOnly), (n%"inherit", .bool inherits), (n%"getter steps", getter), (n%"setter steps", setter)] ++
       when (has t%"LegacyLenientThis") n%"LegacyLenientThis" (.bool true) ++ when (has t%"LegacyLenientSetter") n%"LegacyLenientSetter" (.bool true) ++
       when (has t%"Replaceable") n%"Replaceable" (.bool true) ++ field n%"PutForwards" forwards ++ changes "set an indexed value of " ++ changes "delete an indexed value of ")
   | .operation returns arguments specials static =>

@@ -138,6 +138,14 @@ Each entry gives: the reference and the clause or API, what the reference does, 
 - **Approval**: vjeux's rule above, Dec 28 2026; the decisions inbox applied it to the web the same day.
 - **Tests**: `corrections_of_the_web_standards_have_a_page_and_fit`.
 
+### Two reflected elements have the names that their sections give (HTML §4.10.6, §6.12.1)
+
+- **The reference**: `[Reflect]` without a name takes the one of the IDL attribute in ASCII lowercase (§2.6.2), which would be `commandforelement` and `popovertargetelement`.
+- **Here** ([names-of-reflected-elements](docs/spec-issues/names-of-reflected-elements.md)): `commandForElement` reflects `commandfor` and `popoverTargetElement` reflects `popovertarget`, in every profile (`spec-data/html/2026-07/known-values.notation`).
+- **Why**: the sections describe these content attributes and no others, and the steps of a button ask for the elements by these names. Chromium and Firefox do so, and WPT's copy of the IDL has the names.
+- **Approval**: vjeux's rule above, Dec 28 2026; the decisions inbox applied it to the web the same day.
+- **Tests**: `elements_reflect` of the suite `idl`.
+
 ### An exception that inherits from `DOMException` has its slots (Web IDL §3.8, step 5)
 
 - **The reference**: the step gives [[ErrorData]] to objects of `DOMException` alone, and §3.14.1 says of its prototype object that it has [[ErrorData]] and [[Stack]] “like all built-in exceptions”.

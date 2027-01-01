@@ -30,3 +30,75 @@ clause rules-for-parsing-non-negative-integers: The rules for parsing non-negati
     if value < 0 then return ~error~
     return value
 
+
+clause rules-for-parsing-floating-point-number-values: The rules for parsing floating-point number values are as given in the following algorithm. This algorithm must be aborted at the first step that returns something. This algorithm will return either a number or an error.
+
+  operation RulesForParsingFloatingPointNumberValues(string)
+    let input = string
+    let position = NewPosition(input)
+    let value = 1
+    let divisor = 1
+    let exponent = 1
+    perform SkipASCIIWhitespace(input, position)
+    if IsPastTheEnd(position, input) is true then return ~error~
+    if CodePointAtPosition(position) is <U+002D HYPHEN-MINUS> then
+      set value = -1; set divisor = -1
+      perform AdvanceThePosition(position, 1)
+      if IsPastTheEnd(position, input) is true then return ~error~
+    else if CodePointAtPosition(position) is <U+002B PLUS SIGN> then
+      perform AdvanceThePosition(position, 1)
+      if IsPastTheEnd(position, input) is true then return ~error~
+    if CodePointAtPosition(position) is <U+002E FULL STOP> and IsTheNextCharacterAnASCIIDigit(position, input) is true then set value = 0; jump to "fraction"
+    if IsAnASCIIDigit(CodePointAtPosition(position)) is false then return ~error~
+    in one step
+      perform CollectASequenceOfCodePoints(OneOf(« algorithm "IsAnASCIIDigit" »), input, position); perform IntegerRepresentedBy(#result(), 10)
+      set value = value * #result()
+    if IsPastTheEnd(position, input) is true then jump to "conversion"
+    [fraction] if CodePointAtPosition(position) is <U+002E FULL STOP> then
+      perform AdvanceThePosition(position, 1)
+      if IsPastTheEnd(position, input) is true or IsAnASCIIDigit(CodePointAtPosition(position)) is false and CodePointAtPosition(position) is not one of (<U+0065 LATIN SMALL LETTER E>, <U+0045 LATIN CAPITAL LETTER E>) then jump to "conversion"
+      if CodePointAtPosition(position) is one of (<U+0065 LATIN SMALL LETTER E>, <U+0045 LATIN CAPITAL LETTER E>) then #goTo(15)
+      [fraction loop] set divisor = divisor * 10
+      set value = value + TheValueOfABaseTenDigit(CodePointAtPosition(position)) / divisor
+      perform AdvanceThePosition(position, 1)
+      if IsPastTheEnd(position, input) is true then jump to "conversion"
+      if IsAnASCIIDigit(CodePointAtPosition(position)) is true then jump to "fraction loop"
+    if CodePointAtPosition(position) is one of (<U+0065 LATIN SMALL LETTER E>, <U+0045 LATIN CAPITAL LETTER E>) then
+      perform AdvanceThePosition(position, 1)
+      if IsPastTheEnd(position, input) is true then jump to "conversion"
+      if CodePointAtPosition(position) is <U+002D HYPHEN-MINUS> then
+        set exponent = -1
+        perform AdvanceThePosition(position, 1)
+        if IsPastTheEnd(position, input) is true then jump to "conversion"
+      else if CodePointAtPosition(position) is <U+002B PLUS SIGN> then
+        perform AdvanceThePosition(position, 1)
+        if IsPastTheEnd(position, input) is true then jump to "conversion"
+      if IsAnASCIIDigit(CodePointAtPosition(position)) is false then jump to "conversion"
+      in one step
+        perform CollectASequenceOfCodePoints(OneOf(« algorithm "IsAnASCIIDigit" »), input, position); perform IntegerRepresentedBy(#result(), 10)
+        set exponent = exponent * #result()
+      set value = value * 10 ^ exponent
+    [conversion] let S = ~double-precision numbers, with 2^1024 and its opposite~
+    let roundedValue = TheDoubleClosestTo(S, value)
+    if roundedValue is one of (+∞𝔽, -∞𝔽) then return ~error~
+    return roundedValue
+
+helper rules-for-parsing-floating-point-number-values: “the value of the character indicated by _position_, interpreted as a base-ten digit (0..9)”
+
+  operation TheValueOfABaseTenDigit(codePoint)
+    return IntegerRepresentedBy(CodePointsToString(« codePoint »), 10)
+
+helper rules-for-parsing-floating-point-number-values: “that is not the last character in _input_, and the character after the character indicated by _position_ is an ASCII digit”
+
+  operation IsTheNextCharacterAnASCIIDigit(position, input)
+    let next = NewPosition(input)
+    set next.[[index]] = position.[[index]]
+    perform AdvanceThePosition(next, 1)
+    if IsPastTheEnd(next, input) is true then return false
+    return IsAnASCIIDigit(CodePointAtPosition(next, input))
+
+helper rules-for-parsing-floating-point-number-values: “the number in _S_ that is closest to _value_, selecting the number with an even significand if there are two equally close values”. The two special values are the infinities here, which are returned for the same values (ECMA-262 §6.1.6.1)
+
+  operation TheDoubleClosestTo(S, value)
+    assert S is ~double-precision numbers, with 2^1024 and its opposite~
+    return #toNumber(value)

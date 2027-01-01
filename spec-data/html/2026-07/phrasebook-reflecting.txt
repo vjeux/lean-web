@@ -1,0 +1,228 @@
+# The words of §2.3.3 on enumerated attributes, of §2.3.4.3 on floating-point numbers, and of §2.6.1 on attributes of an interface that reflect content attributes.
+#
+# The steps for reflecting are written once for all attributes. What they call “this” is thisObject, and “the reflected IDL attribute” is `attribute`, a Record that says how it reflects.
+
+[definitions]
+keywords-and-enumerated-attributes: operation StateOfAnEnumeratedAttribute(attribute, value)
+canonical-keyword: operation CanonicalKeyword(attribute, state)
+rules-for-parsing-floating-point-number-values: operation RulesForParsingFloatingPointNumberValues(string)
+encoding-parsing-and-serializing-a-url: operation EncodingParseAndSerializeAURL(url, environment)
+attr-associated-element: operation GetTheAttrAssociatedElement(reflectedTarget, attr, T)
+attr-associated-elements: operation GetTheAttrAssociatedElements(reflectedTarget, attr, T)
+best-representation-of-the-number-as-a-floating-point-number: operation BestRepresentationAsAFloatingPointNumber(n)
+reflect: operation get and set of a reflected IDL attribute(attribute, thisObject, optional givenValue): normal(anything) | throw
+reflected-target: operation GetTheElement(reflectedTarget)
+get-the-element: nothing
+get-the-content-attribute: operation GetTheContentAttribute(reflectedTarget, name)
+set-the-content-attribute: operation SetTheContentAttribute(reflectedTarget, name, value)
+delete-the-content-attribute: operation DeleteTheContentAttribute(reflectedTarget, name)
+enumerated-attribute: thing enumerated attribute
+missing-value-default: field missing value default
+invalid-value-default: field invalid value default
+empty-value-default: field empty value default
+internal-content-attribute-map: field internal content attribute map
+internals-target: field target element
+
+[line]
+if value is null then
+  If the attribute is not specified:
+if attribute.[[missing value default]] is not ~none~ then return attribute.[[missing value default]]
+  If the attribute has a missing value default state defined, then return that missing value default state.
+else return null
+  Otherwise, return no state.
+if MappingOfTheKeyword(attribute, value) is not null then return MappingOfTheKeyword(attribute, value).[[state]]
+  If the attribute's value is an ASCII case-insensitive match for one of the keywords defined for the attribute, then return the state represented by that keyword.
+if attribute.[[empty value default]] is not ~none~ and value is "" then return attribute.[[empty value default]]
+  If the attribute has an empty value default state defined and the attribute's value is the empty string, then return that empty value default state.
+if attribute.[[invalid value default]] is not ~none~ then return attribute.[[invalid value default]]
+  If the attribute has an invalid value default state defined, then return that invalid value default state.
+return null
+  Return no state.
+if #listLength(KeywordsMappingTo(attribute, state)) is 1 then return KeywordsMappingTo(attribute, state)[0].[[keyword]]
+  If there is only one keyword mapping to the given state, then it is that keyword.
+if #listLength(ConformingKeywordsMappingTo(attribute, state)) is 1 then return ConformingKeywordsMappingTo(attribute, state)[0].[[keyword]]
+  If there is only one conforming keyword mapping to the given state, then it is that conforming keyword.
+if #listLength(ConformingKeywordsMappingTo(attribute, state)) is 2 and some one in ConformingKeywordsMappingTo(attribute, state) satisfies (one.[[keyword]] is "") then return (the one in ConformingKeywordsMappingTo(attribute, state) satisfying (one.[[keyword]] is not "")).[[keyword]]
+  If there are two conforming keywords mapping to the given state, and one is the empty string, then the canonical keyword will be the conforming keyword that is not the empty string.
+return TheCanonicalKeywordThatIsGivenForTheAttribute(attribute, state)
+  Otherwise, the canonical keyword for the state will be explicitly given in the specification for the attribute.
+set value = -1; set divisor = -1
+  Change _value_ and _divisor_ to −1.
+if CodePointAtPosition(position) is <U+002E FULL STOP> and IsTheNextCharacterAnASCIIDigit(position, input) is true then set value = 0; jump to "fraction"
+  If the character indicated by _position_ is a U+002E FULL STOP (.), and that is not the last character in _input_, and the character after the character indicated by _position_ is an ASCII digit, then set _value_ to zero and jump to the step labeled fraction.
+set value = value * #result()
+  Multiply _value_ by that integer.
+if CodePointAtPosition(position) is <U+002E FULL STOP> then
+  If the character indicated by _position_ is a U+002E FULL STOP (.):
+if IsPastTheEnd(position, input) is true or IsAnASCIIDigit(CodePointAtPosition(position)) is false and CodePointAtPosition(position) is not one of (<U+0065 LATIN SMALL LETTER E>, <U+0045 LATIN CAPITAL LETTER E>) then jump to "conversion"
+  If _position_ is past the end of _input_, or if the character indicated by _position_ is not an ASCII digit, U+0065 LATIN SMALL LETTER E (e), or U+0045 LATIN CAPITAL LETTER E (E), then jump to the step labeled conversion.
+if CodePointAtPosition(position) is one of (<U+0065 LATIN SMALL LETTER E>, <U+0045 LATIN CAPITAL LETTER E>) then #goTo(15)
+  If the character indicated by _position_ is a U+0065 LATIN SMALL LETTER E character (e) or a U+0045 LATIN CAPITAL LETTER E character (E), skip the remainder of these substeps.
+set divisor = divisor * 10
+  Multiply _divisor_ by ten.
+set value = value + TheValueOfABaseTenDigit(CodePointAtPosition(position)) / divisor
+  Add the value of the character indicated by _position_, interpreted as a base-ten digit (0..9) and divided by _divisor_, to _value_.
+if IsAnASCIIDigit(CodePointAtPosition(position)) is true then jump to "fraction loop"
+  If the character indicated by _position_ is an ASCII digit, jump back to the step labeled fraction loop in these substeps.
+if CodePointAtPosition(position) is one of (<U+0065 LATIN SMALL LETTER E>, <U+0045 LATIN CAPITAL LETTER E>) then
+  If the character indicated by _position_ is U+0065 (e) or a U+0045 (E):
+set exponent = -1
+  Change _exponent_ to −1.
+set exponent = exponent * #result()
+  Multiply _exponent_ by that integer.
+set value = value * 10 ^ exponent
+  Multiply _value_ by ten raised to the _exponent_th power.
+let S = ~double-precision numbers, with 2^1024 and its opposite~
+  Let _S_ be the set of finite IEEE 754 double-precision floating-point values except −0, but with two special values added: 2<sup>1024</sup> and −2<sup>1024</sup>.
+let roundedValue = TheDoubleClosestTo(S, value)
+  Let _roundedValue_ be the number in _S_ that is closest to _value_, selecting the number with an even significand if there are two equally close values. (The two special values 2<sup>1024</sup> and −2<sup>1024</sup> are considered to have even significands for this purpose.)
+if roundedValue is one of (+∞𝔽, -∞𝔽) then return ~error~
+  If _roundedValue_ is 2<sup>1024</sup> or −2<sup>1024</sup>, return an error.
+
+# §2.6.1
+
+[line]
+let attribute = GetAnAttributeByNamespace(null, name, element)
+  Let _attribute_ be the result of getting an attribute by namespace and local name given null, the reflected content attribute name, and _element_.
+perform SetAnAttributeValue(element, name, value)
+  Set an attribute value given _element_, the reflected content attribute name, and _value_.
+perform RemoveAnAttributeByNamespaceAndLocalName(null, name, element)
+  Remove an attribute by namespace and local name given null, the reflected content attribute name, and _element_.
+if MapHas(elementInternals.[[target element]].[[internal content attribute map]], name) is false then return null
+  If _elementInternals_'s target element's internal content attribute map[the reflected content attribute name] does not exist, then return null.
+return elementInternals.[[target element]].[[internal content attribute map]][name]
+  Return _elementInternals_'s target element's internal content attribute map[the reflected content attribute name].
+set elementInternals.[[target element]].[[internal content attribute map]][name] = value
+  Set _elementInternals_'s target element's internal content attribute map[the reflected content attribute name] to _value_.
+perform MapRemove(elementInternals.[[target element]].[[internal content attribute map]], name)
+  Remove _elementInternals_'s target element's internal content attribute map[the reflected content attribute name].
+let element = GetTheElement(thisObject)
+  Let _element_ be the result of running this's get the element.
+let contentAttributeValue = GetTheContentAttribute(thisObject, attribute.[[reflected content attribute name]])
+  Let _contentAttributeValue_ be the result of running this's get the content attribute.
+let attributeDefinition = TheEnumeratedAttribute(element, attribute.[[reflected content attribute name]])
+  Let _attributeDefinition_ be the attribute definition of _element_'s content attribute whose namespace is null and local name is the reflected content attribute name.
+if attributeDefinition is not null and attribute.[[limited to only known values]] is true then
+  If _attributeDefinition_ indicates it is an enumerated attribute and the reflected IDL attribute is defined to be limited to only known values:
+if StateOfAnEnumeratedAttribute(attributeDefinition, contentAttributeValue) is null or #isEmpty(KeywordsMappingTo(attributeDefinition, StateOfAnEnumeratedAttribute(attributeDefinition, contentAttributeValue))) then return ""
+  If _contentAttributeValue_ does not correspond to any state of _attributeDefinition_ (e.g., it is null and there is no missing value default), or if it is in a state of _attributeDefinition_ with no associated keyword value, then return the empty string.
+return CanonicalKeyword(attributeDefinition, StateOfAnEnumeratedAttribute(attributeDefinition, contentAttributeValue))
+  Return the canonical keyword for the state of _attributeDefinition_ that _contentAttributeValue_ corresponds to.
+if attributeDefinition is not null then
+  If _attributeDefinition_ indicates it is an enumerated attribute:
+assert attribute.[[limited to only known values]] is true
+  Assert: the reflected IDL attribute is limited to only known values.
+assert StateOfAnEnumeratedAttribute(attributeDefinition, contentAttributeValue) is not null
+  Assert: _contentAttributeValue_ corresponds to a state of _attributeDefinition_.
+if #isEmpty(KeywordsMappingTo(attributeDefinition, StateOfAnEnumeratedAttribute(attributeDefinition, contentAttributeValue))) then return null
+  If _contentAttributeValue_ corresponds to a state of _attributeDefinition_ with no associated keyword value, then return null.
+if givenValue is null then perform DeleteTheContentAttribute(thisObject, attribute.[[reflected content attribute name]])
+  If the given value is null, then run this's delete the content attribute.
+else perform SetTheContentAttribute(thisObject, attribute.[[reflected content attribute name]], givenValue)
+  Otherwise, run this's set the content attribute with the given value.
+if attribute.[[treated as a URL]] is true then
+  If the reflected IDL attribute is treated as a URL:
+return TheValueAsAScalarValueString(contentAttributeValue)
+  Return _contentAttributeValue_, converted to a scalar value string.
+if givenValue is false then perform DeleteTheContentAttribute(thisObject, attribute.[[reflected content attribute name]])
+  If the given value is false, then run this's delete the content attribute.
+if givenValue is true then perform SetTheContentAttribute(thisObject, attribute.[[reflected content attribute name]], "")
+  If the given value is true, then run this's set the content attribute with the empty string.
+if attribute.[[limited to only non-negative numbers]] is false then let parsedValue = RulesForParsingIntegers(contentAttributeValue) else let parsedValue = RulesForParsingNonNegativeIntegers(contentAttributeValue)
+  Let _parsedValue_ be the result of integer parsing _contentAttributeValue_ if the reflected IDL attribute is not limited to only non-negative numbers; otherwise the result of non-negative integer parsing _contentAttributeValue_.
+if parsedValue is not ~error~ and parsedValue >= -2147483648 and parsedValue <= 2147483647 then return parsedValue
+  If _parsedValue_ is not an error and is within the `long` range, then return _parsedValue_.
+if attribute.[[default value]] is not null then return attribute.[[default value]]
+  If the reflected IDL attribute has a default value, then return _defaultValue_.
+if attribute.[[limited to only non-negative numbers]] is true then return -1
+  If the reflected IDL attribute is limited to only non-negative numbers, then return −1.
+if attribute.[[limited to only non-negative numbers]] is true and givenValue < 0 then return ThrowCompletion(NewDOMException("IndexSizeError"))
+  If the reflected IDL attribute is limited to only non-negative numbers and the given value is negative, then throw an *"IndexSizeError"* `DOMException`.
+perform SetTheContentAttribute(thisObject, attribute.[[reflected content attribute name]], TheShortestStringForAnInteger(givenValue))
+  Run this's set the content attribute with the given value converted to the shortest possible string representing the number as a valid integer.
+if attribute.[[limited to only positive numbers]] is true or attribute.[[limited to only positive numbers with fallback]] is true then set minimum = 1
+  If the reflected IDL attribute is limited to only positive numbers or limited to only positive numbers with fallback, then set _minimum_ to 1.
+if attribute.[[clamped to the range]] is true then set minimum = attribute.[[clampedMin]]
+  If the reflected IDL attribute is clamped to the range, then set _minimum_ to _clampedMin_.
+if attribute.[[clamped to the range]] is false then let maximum = 2147483647 else let maximum = attribute.[[clampedMax]]
+  Let _maximum_ be 2147483647 if the reflected IDL attribute is not clamped to the range; otherwise _clampedMax_.
+let parsedValue = RulesForParsingNonNegativeIntegers(contentAttributeValue)
+  Let _parsedValue_ be the result of non-negative integer parsing _contentAttributeValue_.
+if parsedValue is not ~error~ and parsedValue >= minimum and parsedValue <= maximum then return parsedValue
+  If _parsedValue_ is not an error and is in the range _minimum_ to _maximum_, inclusive, then return _parsedValue_.
+if parsedValue is not ~error~ and attribute.[[clamped to the range]] is true then
+  If _parsedValue_ is not an error and the reflected IDL attribute is clamped to the range:
+if attribute.[[limited to only positive numbers]] is true and givenValue is 0 then return ThrowCompletion(NewDOMException("IndexSizeError"))
+  If the reflected IDL attribute is limited to only positive numbers and the given value is 0, then throw an *"IndexSizeError"* `DOMException`.
+if attribute.[[default value]] is not null then set newValue = attribute.[[default value]]
+  If the reflected IDL attribute has a default value, then set _newValue_ to _defaultValue_.
+if givenValue >= minimum and givenValue <= 2147483647 then set newValue = givenValue
+  If the given value is in the range _minimum_ to 2147483647, inclusive, then set _newValue_ to it.
+perform SetTheContentAttribute(thisObject, attribute.[[reflected content attribute name]], TheShortestStringForAnInteger(newValue))
+  Run this's set the content attribute with _newValue_ converted to the shortest possible string representing the number as a valid non-negative integer.
+let parsedValue = RulesForParsingFloatingPointNumberValues(contentAttributeValue)
+  Let _parsedValue_ be the result of floating-point number parsing _contentAttributeValue_.
+if parsedValue is not ~error~ and attribute.[[limited to only positive numbers]] is false then return parsedValue
+  If _parsedValue_ is not an error and the reflected IDL attribute is not limited to only positive numbers, then return _parsedValue_.
+if attribute.[[limited to only positive numbers]] is true and not givenValue > 0 then return ~unused~
+  If the reflected IDL attribute is limited to only positive numbers and the given value is not greater than 0, then return.
+perform SetTheContentAttribute(thisObject, attribute.[[reflected content attribute name]], BestRepresentationAsAFloatingPointNumber(givenValue))
+  Run this's set the content attribute with the given value, converted to the best representation of the number as a floating-point number.
+
+[line]
+let element = GetTheElement(reflectedTarget)
+  Let _element_ be the result of running _reflectedTarget_'s get the element.
+let contentAttributeValue = GetTheContentAttribute(reflectedTarget, attr)
+  Let _contentAttributeValue_ be the result of running _reflectedTarget_'s get the content attribute.
+if ExplicitlySetAttrElement(reflectedTarget, attr) is not null then
+  If _reflectedTarget_'s explicitly set _attr_-element is not null:
+if IsADescendantOfAShadowIncludingAncestor(ExplicitlySetAttrElement(reflectedTarget, attr), element) is true then return ExplicitlySetAttrElement(reflectedTarget, attr)
+  If _reflectedTarget_'s explicitly set _attr_-element is a descendant of any of _element_'s shadow-including ancestors, then return _reflectedTarget_'s explicitly set _attr_-element.
+else if contentAttributeValue is not null then return TheFirstElementWithTheIDThatImplements(element, contentAttributeValue, T)
+  Otherwise, if _contentAttributeValue_ is not null, return the first element _candidate_, in tree order, that meets the following criteria: • _candidate_'s root is the same as _element_'s root; • _candidate_'s ID is _contentAttributeValue_; and • _candidate_ implements _T_. If no such element exists, then return null.
+if givenValue is null then
+  If the given value is null:
+set thisObject.[[explicitly set attr-element]][attribute.[[reflected content attribute name]]] = null
+  Set this's explicitly set _attr_-element to null.
+perform DeleteTheContentAttribute(thisObject, attribute.[[reflected content attribute name]])
+  Run this's delete the content attribute.
+perform SetTheContentAttribute(thisObject, attribute.[[reflected content attribute name]], "")
+  Run this's set the content attribute with the empty string.
+set thisObject.[[explicitly set attr-element]][attribute.[[reflected content attribute name]]] = givenValue
+  Set this's explicitly set _attr_-element to a weak reference to the given value.
+if localName is not attr or namespace is not null then return ~unused~
+  If _localName_ is not _attr_ or _namespace_ is not null, then return.
+set element.[[explicitly set attr-element]][attr] = null
+  Set _element_'s explicitly set _attr_-element to null.
+if ExplicitlySetAttrElements(reflectedTarget, attr) is not null then
+  If _reflectedTarget_'s explicitly set _attr_-elements is not null:
+for each attrElement in ExplicitlySetAttrElements(reflectedTarget, attr)
+  For each _attrElement_ in _reflectedTarget_'s explicitly set _attr_-elements:
+if IsADescendantOfAShadowIncludingAncestor(attrElement, element) is false then continue
+  If _attrElement_ is not a descendant of any of _element_'s shadow-including ancestors, then continue.
+let tokens = SplitOnASCIIWhitespace(contentAttributeValue)
+  Let _tokens_ be _contentAttributeValue_, split on ASCII whitespace.
+let candidate = TheFirstElementWithTheIDThatImplements(element, id, T)
+  Let _candidate_ be the first element, in tree order, that meets the following criteria: • _candidate_'s root is the same as _element_'s root; • _candidate_'s ID is _id_; and • _candidate_ implements _T_.
+if candidate is null then continue
+  If no such element exists, then continue.
+let elements = GetTheAttrAssociatedElements(thisObject, attribute.[[reflected content attribute name]], TheInterfaceOfAReflectedElement(attribute))
+  Let _elements_ be the result of running this's get the _attr_-associated elements.
+if HaveTheSameContents(elements, CachedAttrAssociatedElements(thisObject, attribute.[[reflected content attribute name]])) is true then return CachedAttrAssociatedElementsObject(thisObject, attribute.[[reflected content attribute name]])
+  If the contents of _elements_ is equal to the contents of this's cached _attr_-associated elements, then return this's cached _attr_-associated elements object.
+if elements is null then let elementsAsFrozenArray = null else let elementsAsFrozenArray = ? CreateAFrozenArray(elements, TheTypeOfAReflectedElement(attribute))
+  Let _elementsAsFrozenArray_ be _elements_, converted to a `FrozenArray<_T_>?`.
+set thisObject.[[cached attr-associated elements]][attribute.[[reflected content attribute name]]] = elements
+  Set this's cached _attr_-associated elements to _elements_.
+set thisObject.[[cached attr-associated elements object]][attribute.[[reflected content attribute name]]] = elementsAsFrozenArray
+  Set this's cached _attr_-associated elements object to _elementsAsFrozenArray_.
+set thisObject.[[explicitly set attr-elements]][attribute.[[reflected content attribute name]]] = null
+  Set this's explicitly set _attr_-elements to null.
+for each element in TheItemsOfAFrozenArray(givenValue)
+  For each _element_ in the given value:
+#append(element, elements)
+  Append a weak reference to _element_ to _elements_.
+set thisObject.[[explicitly set attr-elements]][attribute.[[reflected content attribute name]]] = elements
+  Set this's explicitly set _attr_-elements to _elements_.
+set element.[[explicitly set attr-elements]][attr] = null
+  Set _element_'s explicitly set _attr_-elements to null.

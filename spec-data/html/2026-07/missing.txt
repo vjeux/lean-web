@@ -4,7 +4,6 @@
 
 [steps]
 UpgradeAnElement: 8, 9, 10, 10.1, 10.2, 10.3, 10.4, 11, 11.1, 11.2, 11.3, 12, 12.1, 12.2, 12.3
-StateOfAValue: 7
 SpinTheEventLoop: 3, 4, 5, 6, 6.1, 6.2, 6.2.1, 6.2.2, 7
 SanitizeAValueWithASyntax: 2
 PerformAutomaticTextTrackSelection: 4
@@ -106,7 +105,6 @@ ProcessTheIframeAttributes: PostConnectionStepsOfAnIframeElement
 QueueADetailsToggleEventTask: AttributeChangeStepsForDetailsElements
 QueueTheNavigationTimingEntry: StopParsing
 RecordTimingInfoForMicrotaskCheckpoint: PerformAMicrotaskCheckpoint
-ReflectTheUnsignedLong: set HTMLCanvasElement.height, set HTMLCanvasElement.width
 RegisterAnImportMap: ExecuteTheScriptElement
 RemoveACSSStyleSheet: UpdateAStyleBlock
 RenderedToABitmapOfTheSize: CreateAnImageBitmap

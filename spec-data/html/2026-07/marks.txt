@@ -514,6 +514,12 @@ common-parser-idioms/prose-1 reader
   Some of the micro-parsers described below follow the pattern of having an
 boolean-attributes/requirement-1 out it asks something of authors, and nothing of who reads what they make
   If the attribute is present, its value must either be the empty string or
+invalid-value-default steps keywords-and-enumerated-attributes
+  #e9299af11bd9f35c
+missing-value-default steps keywords-and-enumerated-attributes
+  #e9299af11bd9f35c
+empty-value-default steps keywords-and-enumerated-attributes
+  #e9299af11bd9f35c
 keywords-and-enumerated-attributes/requirement-1 out it asks something of authors, and nothing of who reads what they make
   For authoring conformance purposes, if an enumerated attribute is
 keywords-and-enumerated-attributes/prose-1 out it asks something of authors, and nothing of who reads what they make
@@ -604,10 +610,14 @@ reflecting-content-attributes-in-idl-attributes/prose-1 head
   The building blocks for reflecting are as follows:
 reflecting-content-attributes-in-idl-attributes/prose-2 head
   Reflected targets have these associated algorithms:
+get-the-element steps reflected-target
+  #bc15220d1daa1cba
 reflecting-content-attributes-in-idl-attributes/prose-3 head
   For a reflected target that is an element _element_, these are defined as
 reflecting-content-attributes-in-idl-attributes/prose-8 head
   For a reflected target that is an `ElementInternals` object
+reflecting-content-attributes-in-idl-attributes/prose-13 head
+  #bff30a28927406e6
 reflecting-content-attributes-in-idl-attributes/prose-15 head
   If a reflected IDL attribute has the type `DOMString?`:
 reflecting-content-attributes-in-idl-attributes/prose-17 head
@@ -618,16 +628,50 @@ reflecting-content-attributes-in-idl-attributes/prose-20 head
   If a reflected IDL attribute has the type `_T_?`, where _T_ is either
 reflecting-content-attributes-in-idl-attributes/prose-22 head
   If a reflected IDL attribute has the type `FrozenArray<_T_>?`, where _T_
+xattr-reflect Web.Bindings.reflectionAttributes
+  #ed6407c612f54f27
+xattr-reflectsetter Web.Bindings.reflectionAttributes
+  #ed6407c612f54f27
+xattr-reflecturl Web.Bindings.reflectionAttributes
+  #ed6407c612f54f27
+xattr-reflectnonnegative Web.Bindings.reflectionAttributes
+  #ed6407c612f54f27
+xattr-reflectpositive Web.Bindings.reflectionAttributes
+  #ed6407c612f54f27
+xattr-reflectpositivewithfallback Web.Bindings.reflectionAttributes
+  #ed6407c612f54f27
+using-reflect-via-idl-extended-attributes/prose-1 Web.Bindings.reflectionOf
+  #712b3f07d850c24b
+using-reflect-via-idl-extended-attributes/requirement-1 Web.Bindings.reflecting, Web.Bindings.reflectionAttributes
+  #8b5493230779289f
+using-reflect-via-idl-extended-attributes/requirement-2 Web.Bindings.reflecting
+  #3ec80ca5b71bd2d2
 using-reflect-via-idl-extended-attributes/requirement-3 out it says how standards are to be written
   The `[ReflectURL]` extended attribute must only appear on attributes with
+using-reflect-via-idl-extended-attributes/requirement-4 Web.Bindings.reflecting, Web.Bindings.reflectionAttributes
+  #0e544ea81ba908e5
 using-reflect-via-idl-extended-attributes/requirement-5 out it says how standards are to be written
   The `[ReflectNonNegative]` extended attribute must only appear on
+using-reflect-via-idl-extended-attributes/requirement-6 Web.Bindings.reflecting, Web.Bindings.reflectionAttributes
+  #b04f7450c2b457b9
 using-reflect-via-idl-extended-attributes/requirement-7 out it says how standards are to be written
   The `[ReflectPositive]` and `[ReflectPositiveWithFallback]` extended
+using-reflect-via-idl-extended-attributes/requirement-8 Web.Bindings.reflecting, Web.Bindings.reflectionAttributes
+  #872ed77578f2f74d
+using-reflect-via-idl-extended-attributes/requirement-9 Web.Bindings.reflecting, Web.Bindings.reflectionAttributes
+  #6e255df8316cd2db
+xattr-reflectrange Web.Bindings.reflectedRange
+  #5042c9f6c8e52b2c
+xattr-reflectdefault Web.Bindings.reflectedDefault
+  #5042c9f6c8e52b2c
 using-reflect-via-idl-extended-attributes/requirement-10 out it says how standards are to be written
   The `[ReflectRange]` extended attribute must take an integer list limited
+using-reflect-via-idl-extended-attributes/prose-2 Web.Bindings.reflectedRange
+  #bd244d9035f55ffb
 using-reflect-via-idl-extended-attributes/requirement-11 out it says how standards are to be written
   The `[ReflectDefault]` extended attribute must only be used on attributes
+using-reflect-via-idl-extended-attributes/prose-3 Web.Bindings.reflectedDefault
+  #830a1292a5b69e42
 using-reflect-in-specifications/requirement-1 out it says how standards are to be written
   Reflection is primarily about improving web developer ergonomics by
 using-reflect-in-specifications/prose-1 out it says how standards are to be written

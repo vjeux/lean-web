@@ -69,4 +69,264 @@ def «RulesForParsingNonNegativeIntegers» : Alg :=
           [.return_ 0x0400 (.lit (.enum n%"error"))] [],
         .return_ 0x05 (.var n%"value")] }
 
+def «RulesForParsingFloatingPointNumberValues» : Alg :=
+  { id := n%"RulesForParsingFloatingPointNumberValues",
+    clause := n%"rules-for-parsing-floating-point-number-values",
+    params := [{ name := n%"string" }],
+    quantities := true,
+    body := .steps
+      [
+        .let_ 0x01 n%"the next piece of " (.lit (.math 0 1)),
+        .repeat_ 0x01
+          [
+            .let_ 0x01 n%"the first piece of " (.var n%"the next piece of "),
+            .set 0x01 (.var n%"the next piece of ") (.lit (.enum n%"nowhere")),
+            .if_ 0x01 (.compare .le (.var n%"the first piece of ") (.lit (.math 0 1)))
+              [
+                .let_ 0x01 n%"input" (.var n%"string"),
+                .let_ 0x02 n%"position" (.call n%"NewPosition" [.var n%"input"]),
+                .let_ 0x03 n%"value" (.lit (.math 1 1)),
+                .let_ 0x04 n%"divisor" (.lit (.math 1 1)),
+                .let_ 0x05 n%"exponent" (.lit (.math 1 1)),
+                .perform 0x06 (.call n%"SkipASCIIWhitespace" [.var n%"input", .var n%"position"]),
+                .if_ 0x07
+                  (.is (.call n%"IsPastTheEnd" [.var n%"position", .var n%"input"])
+                    (.lit (.bool true))) [.return_ 0x0700 (.lit (.enum n%"error"))] [],
+                .if_ 0x08
+                  (.is (.call n%"CodePointAtPosition" [.var n%"position"])
+                    (.lit (.codePoint 0x002D)))
+                  [
+                    .set 0x0801 (.var n%"value") (.lit (.math (-1) 1)),
+                    .set 0x0801 (.var n%"divisor") (.lit (.math (-1) 1)),
+                    .perform 0x0802
+                      (.call n%"AdvanceThePosition" [.var n%"position", .lit (.math 1 1)]),
+                    .if_ 0x0803
+                      (.is (.call n%"IsPastTheEnd" [.var n%"position", .var n%"input"])
+                        (.lit (.bool true))) [.return_ 0x080300 (.lit (.enum n%"error"))] []]
+                  [
+                    .if_ 0x09
+                      (.is (.call n%"CodePointAtPosition" [.var n%"position"])
+                        (.lit (.codePoint 0x002B)))
+                      [
+                        .perform 0x0901
+                          (.call n%"AdvanceThePosition" [.var n%"position", .lit (.math 1 1)]),
+                        .if_ 0x0902
+                          (.is (.call n%"IsPastTheEnd" [.var n%"position", .var n%"input"])
+                            (.lit (.bool true))) [.return_ 0x090200 (.lit (.enum n%"error"))] []] []],
+                .if_ 0x0A
+                  (.and
+                    [
+                      .is (.call n%"CodePointAtPosition" [.var n%"position"])
+                        (.lit (.codePoint 0x002E)),
+                      .is
+                        (.call n%"IsTheNextCharacterAnASCIIDigit"
+                          [.var n%"position", .var n%"input"]) (.lit (.bool true))])
+                  [
+                    .set 0x0A00 (.var n%"value") (.lit (.math 0 1)),
+                    .set 0x0A00 (.var n%"the next piece of ") (.lit (.math 1 1)),
+                    .continue_ 0x0A00] [],
+                .if_ 0x0B
+                  (.is
+                    (.call n%"IsAnASCIIDigit" [.call n%"CodePointAtPosition" [.var n%"position"]])
+                    (.lit (.bool false))) [.return_ 0x0B00 (.lit (.enum n%"error"))] [],
+                .let_ 0x0C n%"what step 12 gives"
+                  (.call n%"CollectASequenceOfCodePoints"
+                    [
+                      .call n%"OneOf" [.list [.lit (.algorithm n%"IsAnASCIIDigit")]],
+                      .var n%"input",
+                      .var n%"position"]),
+                .let_ 0x0C n%"what step 12 gives, 2"
+                  (.call n%"IntegerRepresentedBy" [.var n%"what step 12 gives", .lit (.math 10 1)]),
+                .set 0x0C (.var n%"value")
+                  (.prim .mul [.var n%"value", .var n%"what step 12 gives, 2"]),
+                .if_ 0x0D
+                  (.is (.call n%"IsPastTheEnd" [.var n%"position", .var n%"input"])
+                    (.lit (.bool true)))
+                  [.set 0x0D00 (.var n%"the next piece of ") (.lit (.math 3 1)), .continue_ 0x0D00]
+                  []] [],
+            .if_ 0x0E (.compare .le (.var n%"the first piece of ") (.lit (.math 1 1)))
+              [
+                .if_ 0x0E
+                  (.is (.call n%"CodePointAtPosition" [.var n%"position"])
+                    (.lit (.codePoint 0x002E)))
+                  [
+                    .let_ 0x0E01 n%"the next piece of 14" (.lit (.math 0 1)),
+                    .repeat_ 0x0E01
+                      [
+                        .let_ 0x0E01 n%"the first piece of 14" (.var n%"the next piece of 14"),
+                        .set 0x0E01 (.var n%"the next piece of 14") (.lit (.enum n%"nowhere")),
+                        .if_ 0x0E01
+                          (.compare .le (.var n%"the first piece of 14") (.lit (.math 0 1)))
+                          [
+                            .perform 0x0E01
+                              (.call n%"AdvanceThePosition" [.var n%"position", .lit (.math 1 1)]),
+                            .if_ 0x0E02
+                              (.or
+                                [
+                                  .is (.call n%"IsPastTheEnd" [.var n%"position", .var n%"input"])
+                                    (.lit (.bool true)),
+                                  .and
+                                    [
+                                      .is
+                                        (.call n%"IsAnASCIIDigit"
+                                          [.call n%"CodePointAtPosition" [.var n%"position"]])
+                                        (.lit (.bool false)),
+                                      .not
+                                        (.isOneOf
+                                          (.call n%"CodePointAtPosition" [.var n%"position"])
+                                          [.lit (.codePoint 0x0065), .lit (.codePoint 0x0045)])]])
+                              [
+                                .set 0x0E0200 (.var n%"the next piece of ") (.lit (.math 3 1)),
+                                .break_ 0x0E0200] [],
+                            .if_ 0x0E03
+                              (.isOneOf (.call n%"CodePointAtPosition" [.var n%"position"])
+                                [.lit (.codePoint 0x0065), .lit (.codePoint 0x0045)])
+                              [
+                                .set 0x0E0300 (.var n%"the next piece of ") (.lit (.math 2 1)),
+                                .break_ 0x0E0300] []] [],
+                        .if_ 0x0E04
+                          (.compare .le (.var n%"the first piece of 14") (.lit (.math 1 1)))
+                          [
+                            .set 0x0E04 (.var n%"divisor")
+                              (.prim .mul [.var n%"divisor", .lit (.math 10 1)]),
+                            .set 0x0E05 (.var n%"value")
+                              (.prim .add
+                                [
+                                  .var n%"value",
+                                  .prim .div
+                                    [
+                                      .call n%"TheValueOfABaseTenDigit"
+                                        [.call n%"CodePointAtPosition" [.var n%"position"]],
+                                      .var n%"divisor"]]),
+                            .perform 0x0E06
+                              (.call n%"AdvanceThePosition" [.var n%"position", .lit (.math 1 1)]),
+                            .if_ 0x0E07
+                              (.is (.call n%"IsPastTheEnd" [.var n%"position", .var n%"input"])
+                                (.lit (.bool true)))
+                              [
+                                .set 0x0E0700 (.var n%"the next piece of ") (.lit (.math 3 1)),
+                                .break_ 0x0E0700] [],
+                            .if_ 0x0E08
+                              (.is
+                                (.call n%"IsAnASCIIDigit"
+                                  [.call n%"CodePointAtPosition" [.var n%"position"]])
+                                (.lit (.bool true)))
+                              [
+                                .set 0x0E0800 (.var n%"the next piece of 14") (.lit (.math 1 1)),
+                                .continue_ 0x0E0800] []] [],
+                        .break_ 0x0E08],
+                    .if_ 0x0E (.not (.is (.var n%"the next piece of ") (.lit (.enum n%"nowhere"))))
+                      [.continue_ 0x0E] []] []] [],
+            .if_ 0x0F (.compare .le (.var n%"the first piece of ") (.lit (.math 2 1)))
+              [
+                .if_ 0x0F
+                  (.isOneOf (.call n%"CodePointAtPosition" [.var n%"position"])
+                    [.lit (.codePoint 0x0065), .lit (.codePoint 0x0045)])
+                  [
+                    .perform 0x0F01
+                      (.call n%"AdvanceThePosition" [.var n%"position", .lit (.math 1 1)]),
+                    .if_ 0x0F02
+                      (.is (.call n%"IsPastTheEnd" [.var n%"position", .var n%"input"])
+                        (.lit (.bool true)))
+                      [
+                        .set 0x0F0200 (.var n%"the next piece of ") (.lit (.math 3 1)),
+                        .continue_ 0x0F0200] [],
+                    .if_ 0x0F03
+                      (.is (.call n%"CodePointAtPosition" [.var n%"position"])
+                        (.lit (.codePoint 0x002D)))
+                      [
+                        .set 0x0F0301 (.var n%"exponent") (.lit (.math (-1) 1)),
+                        .perform 0x0F0302
+                          (.call n%"AdvanceThePosition" [.var n%"position", .lit (.math 1 1)]),
+                        .if_ 0x0F0303
+                          (.is (.call n%"IsPastTheEnd" [.var n%"position", .var n%"input"])
+                            (.lit (.bool true)))
+                          [
+                            .set 0x0F030300 (.var n%"the next piece of ") (.lit (.math 3 1)),
+                            .continue_ 0x0F030300] []]
+                      [
+                        .if_ 0x0F04
+                          (.is (.call n%"CodePointAtPosition" [.var n%"position"])
+                            (.lit (.codePoint 0x002B)))
+                          [
+                            .perform 0x0F0401
+                              (.call n%"AdvanceThePosition" [.var n%"position", .lit (.math 1 1)]),
+                            .if_ 0x0F0402
+                              (.is (.call n%"IsPastTheEnd" [.var n%"position", .var n%"input"])
+                                (.lit (.bool true)))
+                              [
+                                .set 0x0F040200 (.var n%"the next piece of ") (.lit (.math 3 1)),
+                                .continue_ 0x0F040200] []] []],
+                    .if_ 0x0F05
+                      (.is
+                        (.call n%"IsAnASCIIDigit"
+                          [.call n%"CodePointAtPosition" [.var n%"position"]]) (.lit (.bool false)))
+                      [
+                        .set 0x0F0500 (.var n%"the next piece of ") (.lit (.math 3 1)),
+                        .continue_ 0x0F0500] [],
+                    .let_ 0x0F06 n%"what step 15.6 gives"
+                      (.call n%"CollectASequenceOfCodePoints"
+                        [
+                          .call n%"OneOf" [.list [.lit (.algorithm n%"IsAnASCIIDigit")]],
+                          .var n%"input",
+                          .var n%"position"]),
+                    .let_ 0x0F06 n%"what step 15.6 gives, 2"
+                      (.call n%"IntegerRepresentedBy"
+                        [.var n%"what step 15.6 gives", .lit (.math 10 1)]),
+                    .set 0x0F06 (.var n%"exponent")
+                      (.prim .mul [.var n%"exponent", .var n%"what step 15.6 gives, 2"]),
+                    .set 0x0F07 (.var n%"value")
+                      (.prim .mul
+                        [.var n%"value", .prim .pow [.lit (.math 10 1), .var n%"exponent"]])] []] [],
+            .if_ 0x10 (.compare .le (.var n%"the first piece of ") (.lit (.math 3 1)))
+              [
+                .let_ 0x10 n%"S"
+                  (.lit (.enum n%"double-precision numbers, with 2^1024 and its opposite")),
+                .let_ 0x11 n%"roundedValue"
+                  (.call n%"TheDoubleClosestTo" [.var n%"S", .var n%"value"]),
+                .if_ 0x12
+                  (.isOneOf (.var n%"roundedValue")
+                    [.lit (.number (.infinity false)), .lit (.number (.infinity true))])
+                  [.return_ 0x1200 (.lit (.enum n%"error"))] [],
+                .return_ 0x13 (.var n%"roundedValue")] [],
+            .break_ 0x13]] }
+
+def «TheValueOfABaseTenDigit» : Alg :=
+  { id := n%"TheValueOfABaseTenDigit",
+    clause := n%"rules-for-parsing-floating-point-number-values",
+    params := [{ name := n%"codePoint" }],
+    quantities := true,
+    body := .steps
+      [
+        .return_ 0x01
+          (.call n%"IntegerRepresentedBy"
+            [.call n%"CodePointsToString" [.list [.var n%"codePoint"]], .lit (.math 10 1)])] }
+
+def «IsTheNextCharacterAnASCIIDigit» : Alg :=
+  { id := n%"IsTheNextCharacterAnASCIIDigit",
+    clause := n%"rules-for-parsing-floating-point-number-values",
+    params := [{ name := n%"position" }, { name := n%"input" }],
+    quantities := true,
+    body := .steps
+      [
+        .let_ 0x01 n%"next" (.call n%"NewPosition" [.var n%"input"]),
+        .set 0x02 (.field (.var n%"next") n%"index") (.field (.var n%"position") n%"index"),
+        .perform 0x03 (.call n%"AdvanceThePosition" [.var n%"next", .lit (.math 1 1)]),
+        .if_ 0x04 (.is (.call n%"IsPastTheEnd" [.var n%"next", .var n%"input"]) (.lit (.bool true)))
+          [.return_ 0x0400 (.lit (.bool false))] [],
+        .return_ 0x05
+          (.call n%"IsAnASCIIDigit" [.call n%"CodePointAtPosition" [.var n%"next", .var n%"input"]])] }
+
+def «TheDoubleClosestTo» : Alg :=
+  { id := n%"TheDoubleClosestTo",
+    clause := n%"rules-for-parsing-floating-point-number-values",
+    params := [{ name := n%"S" }, { name := n%"value" }],
+    quantities := true,
+    body := .steps
+      [
+        .assert 0x01
+          (.is (.var n%"S")
+            (.lit (.enum n%"double-precision numbers, with 2^1024 and its opposite"))),
+        .return_ 0x02 (.prim .toNumber [.var n%"value"])] }
+
 end Web.Gen.Html.R202607

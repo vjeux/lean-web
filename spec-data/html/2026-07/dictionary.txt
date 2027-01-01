@@ -402,6 +402,8 @@ $a.[[tag name]]
 $a.[[tags]]
   $a's ⟦tags⟧(#sl-candidate-tags)
   $a's ⟦tags⟧(#sr-tags)
+$a.[[target element]]
+  $a's ⟦target element⟧(#internals-target)
 $a.[[throw-on-dynamic-markup-insertion counter]]
   $a's ⟦throw-on-dynamic-markup-insertion counter⟧(#throw-on-dynamic-markup-insertion-counter)
 $a.[[type]]
@@ -414,6 +416,7 @@ $a.[[user validity]]
   $a's ⟦user validity⟧(#user-validity)
 $a.[[value]]
   $a's ⟦value⟧(#event-handler-value)
+  $a's ⟦value⟧(dom#concept-attribute-value)
   the value of $a
 $a.[[width]]
   $a's ⟦`width`⟧(#dom-imagedata-width) attribute
@@ -477,6 +480,8 @@ $a[3]
   U+0026 AMPERSAND (&)
 <U+0027 APOSTROPHE>
   U+0027 APOSTROPHE (')
+<U+002B PLUS SIGN>
+  a U+002B PLUS SIGN character (+)
 <U+002D HYPHEN-MINUS>
   U+002D HYPHEN-MINUS
   U+002D HYPHEN-MINUS (-)
@@ -628,6 +633,8 @@ ElementAbove($a)
   the element immediately above $a in the ⟦stack of open elements⟧(#stack-of-open-elements)
 EncodingParseAURL($a, $b)
   the result of ⟦encoding-parsing a URL⟧(#encoding-parsing-a-url) given $a, relative to $b
+EncodingParseAndSerializeAURL($a, $b)
+  the result of ⟦encoding-parsing-and-serializing a URL⟧(#encoding-parsing-and-serializing-a-url) given $a, relative to $b
 FindMatchingLinks($a, $b)
   the result of ⟦finding matching links⟧(#find-matching-links) given $a and $b
 Get($a, $b)
@@ -817,6 +824,8 @@ URLParser($a, $b)
   the result of ⟦URL parsing⟧(url#concept-url-parser) $a with $b
 URLParser($a, $b, $c)
   the result of applying the ⟦URL parser⟧(url#concept-url-parser) to $a, with $b and $c
+URLSerializer($a)
+  the result of applying the ⟦URL serializer⟧(url#concept-url-serializer) to $a
 UTF8Decode($a)
   the result of ⟦UTF-8 decoding⟧(encoding#utf-8-decode) $a
 [[$a]]
@@ -1176,6 +1185,8 @@ undefined
 #isEmpty($a)
   $a is empty
   $a ⟦is empty⟧(infra#list-is-empty)
+$a < $b
+  $a is less than $b
 $a < 0
   $a are negative
   $a is negative
@@ -1280,6 +1291,8 @@ $a is not one of ($b, $c, $d, $e, $f, $g, $h)
 $a is not present
   $a is not given
   $a was not given
+$a is not ~error~
+  $a is not an error
 $a is one of ($b, $c)
   $a is $b or $c
   $a is either $b or $c
@@ -1562,6 +1575,8 @@ break
   ⟦break⟧(infra#iteration-break)
 continue
   ⟦continue⟧(infra#iteration-continue)
+jump to "conversion"
+  jump to the step labeled conversion
 jump to "convert"
   jump to the step labeled convert
 jump to "fallback"
@@ -1725,6 +1740,8 @@ return ThrowCompletion(NewDOMException("SyntaxError"))
   throw a ⟦*"SyntaxError"*⟧(webidl#syntaxerror) ⟦`DOMException`⟧(webidl#dfn-DOMException)
 return ~error~
   return an error
+return ~failure~
+  return failure
 return ~unused~
   abort these steps
   return
@@ -1775,6 +1792,7 @@ throw RangeError
 #append($a, $b)
   Add $a to the end of $b.
   ⟦Append⟧(infra#list-append) $a to $b.
+  ⟦Append⟧(infra#list-append) a weak reference to $a to $b.
 #append($a, TheParser().[[stack of open elements]])
   Push $a onto the ⟦stack of open elements⟧(#stack-of-open-elements) so that it is the new ⟦current node⟧(#current-node).
 #append($a.[[Value]], $b.[[speculation rule sets]])
@@ -1845,12 +1863,16 @@ assert IsAnHTMLElementNamed(CurrentNode(), "input") is true; perform PopTheCurre
   Pop that ⟦`input`⟧(#the-input-element) element off the ⟦stack of open elements⟧(#stack-of-open-elements).
 assert IsAnHTMLElementNamed(CurrentNode(), "tr") is true; perform PopTheCurrentNode()
   Pop the ⟦current node⟧(#current-node) (which will be a ⟦`tr`⟧(#the-tr-element) element) from the ⟦stack of open elements⟧(#stack-of-open-elements).
+assert StateOfAnEnumeratedAttribute($b, $a) is not null
+  ⟦Assert⟧(infra#assert): $a corresponds to a state of $b.
 assert TemplateContentsOf(thisObject) is not an Object with slot [[ShadowRoot]]
   ⟦Assert⟧(infra#assert): ⟦this⟧(webidl#this)'s ⟦template contents⟧(#template-contents) is not a ⟦`ShadowRoot`⟧(dom#interface-shadowroot) node.
 assert TheParser().[[head element pointer]] is not null; perform SwitchTheInsertionModeTo("after head"); return ~unused~
   Otherwise, the ⟦`head` element pointer⟧(#head-element-pointer) is not null, switch the ⟦insertion mode⟧(#insertion-mode) to ⟦*"after head"*⟧(#the-after-head-insertion-mode) and return.
 assert TheParser().[[script nesting level]] is 0; set TheParser().[[parser pause flag]] = false
   If the parser's ⟦script nesting level⟧(#script-nesting-level) is zero (which it always should be at this point), then set the ⟦parser pause flag⟧(#parser-pause-flag) to false.
+assert attribute.[[limited to only known values]] is true
+  ⟦Assert⟧(infra#assert): the ⟦reflected IDL attribute⟧(#reflected-idl-attribute) is ⟦limited to only known values⟧(#limited-to-only-known-values).
 assert document.[[page showing]] is false
   ⟦Assert⟧(infra#assert): ⟦`Document`⟧(#document)'s ⟦page showing⟧(#page-showing) is false.
 assert not #isEmpty(#agentRecord().[[event loop]].[[backup incumbent settings object stack]])
@@ -1901,6 +1923,8 @@ else if $a is an Object with slot [[VideoFrame]] then
   ↪ ⟦`VideoFrame`⟧(webcodecs#videoframe-interface) {$a is not named}
 else if $a is not an ordinary object and IsTheObjectPrototypeOfARealm($a) is false then return ThrowCompletion(NewDOMException("DataCloneError"))
   Otherwise, if $a is an exotic object and $a is not the ⟦%Object.prototype%⟧(ecma262#sec-properties-of-the-object-prototype-object) intrinsic object associated with any ⟦realm⟧(ecma262#sec-code-realms), then throw a ⟦*"DataCloneError"*⟧(webidl#datacloneerror) ⟦`DOMException`⟧(webidl#dfn-DOMException).
+else if $a is not null then return TheFirstElementWithTheIDThatImplements($b, $a, $c)
+  Otherwise, if $a is not null, return the first element _candidate_, in ⟦tree order⟧(dom#concept-tree-order), that meets the following criteria: • _candidate_'s ⟦root⟧(dom#concept-tree-root) is the same as $b's ⟦root⟧(dom#concept-tree-root); • _candidate_'s ⟦ID⟧(dom#concept-id) is $a; and • _candidate_ ⟦implements⟧(webidl#implements) $c. If no such element exists, then return null.
 else if $a is ~off~ then
   ↪ If $a is off
 else if $a then
@@ -2211,12 +2235,16 @@ else perform ReportAnException($a.[[error to rethrow]], $b)
   Otherwise, ⟦report an exception⟧(#report-an-exception) given by $a's ⟦error to rethrow⟧(#srpr-error-to-rethrow) for $b.
 else perform Resolve($a, NewBlobRepresenting($c, $b.[[Realm]]))
   Otherwise, resolve $a with a new ⟦`Blob`⟧(file-api#dfn-Blob) object, created in $b's ⟦relevant realm⟧(#concept-relevant-realm), representing $c.
+else perform SetTheContentAttribute(thisObject, attribute.[[reflected content attribute name]], givenValue)
+  Otherwise, run ⟦this⟧(webidl#this)'s ⟦set the content attribute⟧(#set-the-content-attribute) with the given value.
 else perform SwitchTheInsertionModeTo("after after body")
   Otherwise, switch the ⟦insertion mode⟧(#insertion-mode) to ⟦*"after after body"*⟧(#the-after-after-body-insertion-mode).
 else return TheFirstBaseElementWithAnHref($a).[[frozen base URL]]
   Otherwise, return the ⟦frozen base URL⟧(#frozen-base-url) of the first ⟦`base`⟧(#the-base-element) element in $a that has an ⟦`href`⟧(#attr-base-href) attribute, in ⟦tree order⟧(dom#concept-tree-order).
 else return TheNamedElementsAsACollection(document, $a)
   Otherwise, return an ⟦`HTMLCollection`⟧(dom#interface-htmlcollection) rooted at the ⟦`Document`⟧(#document) node, whose filter matches only ⟦named elements⟧(#dom-document-nameditem-filter) with the name $a.
+else return null
+  Otherwise, return no state.
 else set #target() = $a
   Otherwise, set it to $a.
 else set $a = ANewObjectWithSlots("SharedArrayBuffer", $b, Record { [[$d]]: $c.[[$d]], [[$e]]: $c.[[$e]] })
@@ -2227,6 +2255,8 @@ else set $a = ANewObjectWithSlots($c.[[$e]], $b, Record { [[$f]]: $d, [[$g]]: $c
   Otherwise, set $a to a new typed array object in $b, using the constructor given by $c.[[$e]], whose [[$f]] internal slot value is $d, whose [[$g]] internal slot value is $c.[[$e]], whose [[$h]] internal slot value is $c.[[$h]], whose [[$i]] internal slot value is $c.[[$i]], and whose [[$j]] internal slot value is $c.[[$j]].
 else set $a = AppendTo($a, ? ByteAt($b))
   Otherwise, append a code point to $a whose value is the same as the value of the byte at $b.
+for each $a in TheItemsOfAFrozenArray(givenValue)
+  ⟦For each⟧(infra#list-iterate) _$a_ in the given value:
 for each $b in $a
   For each _$b_ of $a:
   ⟦For each⟧(infra#list-iterate) _$b_ of $a:
@@ -2260,6 +2290,8 @@ for each $c in $a do $b
   ⟦For each⟧(infra#list-iterate) _$c_ of $a, $b.
 for each $c in $b.[[children]] do if IsAnHTMLElementNamed($a, "img") is true then perform CountAsARelevantMutation($a)
   ⟦for each⟧(infra#list-iterate) $a of $b's ⟦children⟧(dom#concept-tree-child), if _$c_ is an ⟦`img`⟧(#the-img-element) element, then count this as a ⟦relevant mutation⟧(#relevant-mutations) for _$c_.
+for each $c in ExplicitlySetAttrElements($a, $b)
+  ⟦For each⟧(infra#list-iterate) _$c_ in $a's ⟦explicitly set ${b}-elements⟧(#explicitly-set-attr-elements):
 for each $c in TheExpectLinksOf($b) do perform ProcessInternalResourceLink($a)
   ⟦For each⟧(infra#list-iterate) ⟦`expect`⟧(#link-type-expect) ⟦`link`⟧(#the-link-element) element $a in $b's ⟦render-blocking element set⟧(#render-blocking-element-set), ⟦process⟧(#process-internal-resource-link) _$c_.
 for each $d in $b.[[attribute list]] do perform EnqueueACustomElementCallbackReaction($b, $c, « $a.[[local name]], null, $a.[[value]], $a.[[namespace]] »)
@@ -2278,6 +2310,8 @@ if #contextStackEmpty() then perform PerformAMicrotaskCheckpoint()
   If the ⟦JavaScript execution context stack⟧(ecma262#execution-context-stack) is now empty, ⟦perform a microtask checkpoint⟧(#perform-a-microtask-checkpoint). (If this runs scripts, these algorithms will be invoked reentrantly.)
 if #isEmpty($a.[[stack]]) then
   If $a is empty:
+if #isEmpty(KeywordsMappingTo($b, StateOfAnEnumeratedAttribute($b, $a))) then return null
+  If $a corresponds to a state of $b with no associated keyword value, then return null.
 if #isEmpty(TheParser().[[list of active formatting elements]]) then return ~unused~
   If there are no entries in the ⟦list of active formatting elements⟧(#list-of-active-formatting-elements), then there is nothing to reconstruct; stop this algorithm.
 if #listLength($a) is 1 and IsAnHTMLElementNamed($a[0], "iframe") is true and $a[0].[[content navigable]] is not null then return ActiveWindowProxy($a[0].[[content navigable]])
@@ -2288,6 +2322,12 @@ if #listLength($a) is not one of (1, 2, 3, 4) then throw RangeError
   If $a is not a list of size one, two, three, or four, then throw a ⟦`RangeError`⟧(ecma262#sec-native-error-types-used-in-this-standard-rangeerror).
 if #listLength($a) modulo 2 is 1 then set $a = #listConcat($a, $a)
   If the number of elements in $a is odd, then let $a be the concatenation of two copies of $a.
+if #listLength(ConformingKeywordsMappingTo(attribute, state)) is 1 then return ConformingKeywordsMappingTo(attribute, state)[0].[[keyword]]
+  If there is only one conforming keyword mapping to the given state, then it is that conforming keyword.
+if #listLength(ConformingKeywordsMappingTo(attribute, state)) is 2 and some one in ConformingKeywordsMappingTo(attribute, state) satisfies (one.[[keyword]] is "") then return (the one in ConformingKeywordsMappingTo(attribute, state) satisfying (one.[[keyword]] is not "")).[[keyword]]
+  If there are two conforming keywords mapping to the given state, and one is the empty string, then the canonical keyword will be the conforming keyword that is not the empty string.
+if #listLength(KeywordsMappingTo(attribute, state)) is 1 then return KeywordsMappingTo(attribute, state)[0].[[keyword]]
+  If there is only one keyword mapping to the given state, then it is that keyword.
 if #listLength(TheKeysAmong($a, « $b, $c, $d, $e, $f »)) is not 1 then
   If $a does not ⟦contain⟧(infra#map-exists) exactly one of $b, $c, $d, $e, or $f:
 if #listLength(TheParser().[[stack of open elements]]) is 1 or IsAnHTMLElementNamed(TheParser().[[stack of open elements]][1], "body") is false or HasAnElementOnTheStack(« "template" ») is true then note "nothing" else set TheParser().[[frameset-ok flag]] = $a; perform AddTheAttributesThatAreNotThere(TheParser().[[token]], TheParser().[[stack of open elements]][1])
@@ -2326,6 +2366,8 @@ if $a > $b then let $c = $b
   If $a is greater than $b, then let _$c_ be the offset $b on _L_.
 if $a > 3 and TheParser().[[list of active formatting elements]] contains $b then set bookmark = TheBookmarkWithout($b, bookmark); #remove($b, TheParser().[[list of active formatting elements]])
   If $a is greater than 3 and $b is in the ⟦list of active formatting elements⟧(#list-of-active-formatting-elements), then remove $b from the ⟦list of active formatting elements⟧(#list-of-active-formatting-elements).
+if $a and $d > $b then $c
+  If $a and is greater than $b, then $c. {$d is not named}
 if $a contains $b then #remove($b, $a); return ~unused~
   If $a ⟦contains⟧(infra#list-contain) $b, then ⟦remove⟧(infra#list-remove) $b from that list and return.
 if $a contains attribute.[[name]] then jump to "attributes"
@@ -2408,6 +2450,8 @@ if $a is not "popover" then return ~unused~
   If $a is not ⟦`popover`⟧(#attr-popover), then return.
 if $a is not #last(TheParser().[[list of active formatting elements]]) then jump to "advance"
   If the entry for $a in the ⟦list of active formatting elements⟧(#list-of-active-formatting-elements) is not the last entry in the list, return to the step labeled advance.
+if $a is not $b or $c is not null then return ~unused~
+  If $a is not $b or $c is not null, then return.
 if $a is not 0 then set $b = ~on~
   If $a is nonzero, then let $b be on.
 if $a is not a List then set $a = « $a »
@@ -2428,8 +2472,12 @@ if $a is not null and ($b is null or IsLowerOnTheStack($a, $b) is true) then let
   If there is a $a and either there is no $b, or there is one, but $a is lower (more recently added) than $b in the ⟦stack of open elements⟧(#stack-of-open-elements), then let _$c_ be inside $a's ⟦template contents⟧(#template-contents), after its last child (if any), and abort these steps.
 if $a is not null and ContainerDocument($a) is not null then
   If the ⟦HTML parser⟧(#html-parser) for which this algorithm is being run is associated with a ⟦`Document`⟧(#document) $a whose ⟦container document⟧(#doc-container-document) is non-null:
+if $a is not null and attribute.[[limited to only known values]] is true then
+  If $a indicates it is an ⟦enumerated attribute⟧(#enumerated-attribute) and the ⟦reflected IDL attribute⟧(#reflected-idl-attribute) is defined to be ⟦limited to only known values⟧(#limited-to-only-known-values):
 if $a is not null or IsTheNameOfAnEventHandlerContentAttribute($c, $b) is false then return ~unused~
   If $a is not null, or $b is not the name of an ⟦event handler content attribute⟧(#event-handler-content-attributes) on $c, then return.
+if $a is not null then
+  If $a indicates it is an ⟦enumerated attribute⟧(#enumerated-attribute):
 if $a is not null then let $b = ParseACSSColorValue(givenValue, $a) else let $b = ParseACSSColorValue(givenValue)
   Let _$b_ be the result of ⟦parsing⟧(css-color#parse-a-css-color-value) the given value with $a if non-null.
 if $a is not null then set $a = NewBlobRepresenting($a, thisObject.[[Realm]])
@@ -2450,6 +2498,14 @@ if $a is not present then set $a = undefined
   If the algorithm was passed some arguments, let $a be the first such argument. Otherwise, let $a be undefined.
 if $a is not ~empty~ then #append($a, $b)
   If $a is not the special value empty, ⟦append⟧(infra#list-append) $a to $b.
+if $a is not ~error~ and $a >= $b and $a <= $c then return $a
+  If $a is not an error and is in the range $b to $c, inclusive, then return $a.
+if $a is not ~error~ and $a >= -2147483648 and $a <= 2147483647 then return $a
+  If $a is not an error and is within the ⟦`long`⟧(webidl#idl-long) range, then return $a.
+if $a is not ~error~ and attribute.[[clamped to the range]] is true then
+  If $a is not an error and the ⟦reflected IDL attribute⟧(#reflected-idl-attribute) is ⟦clamped to the range⟧(#clamped-to-the-range):
+if $a is not ~error~ and attribute.[[limited to only positive numbers]] is false then return $a
+  If $a is not an error and the ⟦reflected IDL attribute⟧(#reflected-idl-attribute) is not ⟦limited to only positive numbers⟧(#limited-to-only-non-negative-numbers-greater-than-zero), then return $a.
 if $a is not ~failure~ then set element.[[url]] = $a
   If $a is not failure, then set this element's ⟦url⟧(#concept-hyperlink-url) to $a.
 if $a is null and $b is not null or $a is not null and $b is null then
@@ -2462,6 +2518,8 @@ if $a is null or SkipWhenDeterminingIncumbentCounterOf($a) > 0 then
   If $a is null, or if $a's ⟦skip-when-determining-incumbent counter⟧(#skip-when-determining-incumbent-counter) is greater than zero:
 if $a is null then let $b = InsideAfterTheLastChild(#first(TheParser().[[stack of open elements]])); #goTo(3)
   If there is no $a, then let _$b_ be inside the first element in the ⟦stack of open elements⟧(#stack-of-open-elements) (the ⟦`html`⟧(#the-html-element) element), after its last child (if any), and abort these steps.
+if $a is null then let $b = null else let $b = ? CreateAFrozenArray($a, TheTypeOfAReflectedElement(attribute))
+  Let _$b_ be $a, ⟦converted⟧(webidl#es-type-mapping) to a `FrozenArray&lt;_T_>?`.
 if $a is null then perform PopElementsUntilTheNode($b); perform RemoveTheFormattingElement($b); return ~unused~
   If there is no $a, then the UA must first pop all the nodes from the bottom of the ⟦stack of open elements⟧(#stack-of-open-elements), from the ⟦current node⟧(#current-node) up to and including $b, then remove $b from the ⟦list of active formatting elements⟧(#list-of-active-formatting-elements), and finally return.
 if $a is null then perform QueueADetailsToggleEventTask(element, $b, $c)
@@ -2490,6 +2548,8 @@ if $a is one of ("href", "referrerpolicy", "rel") then perform ConsiderSpeculati
   If $a is ⟦`href`⟧(#attr-hyperlink-href), ⟦`referrerpolicy`⟧(#attr-hyperlink-referrerpolicy), or ⟦`rel`⟧(#attr-hyperlink-rel), then ⟦consider speculative loads⟧(#consider-speculative-loads) given $b's ⟦node document⟧(dom#concept-node-document).
 if $a is one of ("listing", "xmp") then return TheInterface("HTMLPreElement")
   If $a is ⟦`listing`⟧(#listing) or ⟦`xmp`⟧(#xmp), then return ⟦`HTMLPreElement`⟧(#htmlpreelement).
+if $a is one of (+∞𝔽, -∞𝔽) then return ~error~
+  If $a is 2<sup>1024</sup> or −2<sup>1024</sup>, return an error.
 if $a is one of (undefined, null) or $a is a Boolean or $a is a Number or $a is a BigInt or $a is a String then return Record { [[$c]]: $b, [[$d]]: $a }
   If $a is undefined, null, ⟦a Boolean⟧(ecma262#sec-ecmascript-language-types-boolean-type), ⟦a Number⟧(ecma262#sec-ecmascript-language-types-number-type), ⟦a BigInt⟧(ecma262#sec-ecmascript-language-types-bigint-type), or ⟦a String⟧(ecma262#sec-ecmascript-language-types-string-type), then return { [[$c]]: $b, [[$d]]: $a }.
 if $a is present and $a is 0 or $b is present and $b is 0 then return ? APromiseRejectedWith(#newError(~RangeError~), #currentRealm())
@@ -2725,6 +2785,14 @@ if CanTheImageBeRendered(TheResponseFor(request), imageType) is false then jump 
   If the image cannot be rendered, e.g. because it is malformed or in an unsupported format, jump to the step below labeled fallback.
 if CodePointAtPosition($a) is <U+002D HYPHEN-MINUS> then
   If the character indicated by $a (the first character) is a U+002D HYPHEN-MINUS character (-):
+if CodePointAtPosition($a) is <U+002E FULL STOP> and IsTheNextCharacterAnASCIIDigit($a, $b) is true then set $c = 0; jump to "fraction"
+  If the character indicated by $a is a U+002E FULL STOP (.), and that is not the last character in $b, and the character after the character indicated by $a is an ⟦ASCII digit⟧(infra#ascii-digit), then set $c to zero and jump to the step labeled fraction.
+if CodePointAtPosition($a) is <U+002E FULL STOP> then
+  Fraction: If the character indicated by $a is a U+002E FULL STOP (.), run these substeps:
+if CodePointAtPosition($a) is one of (<U+0065 LATIN SMALL LETTER E>, <U+0045 LATIN CAPITAL LETTER E>) then
+  If the character indicated by $a is U+0065 (e) or a U+0045 (E):
+if CodePointAtPosition($a) is one of (<U+0065 LATIN SMALL LETTER E>, <U+0045 LATIN CAPITAL LETTER E>) then #goTo(15)
+  If the character indicated by $a is a U+0065 LATIN SMALL LETTER E character (e) or a U+0045 LATIN CAPITAL LETTER E character (E), skip the remainder of these substeps.
 if ContentTypeMetadata(TheResponseFor(request)) is "application/octet-stream" then set $a = true
   If the type specified in ⟦the resource's Content-Type metadata⟧(#content-type) is ⟦*"application/octet-stream"*⟧(https://www.rfc-editor.org/rfc/rfc2046#section-4.5.1), then set $a to true.
 if ContentTypeMetadata(TheResponseFor(request)) is "text/plain" and RulesForDistinguishingIfAResourceIsTextOrBinary(TheResponseFor(request)) is not "text/plain" then set $a = true
@@ -2759,6 +2827,10 @@ if EndsWithASemicolon(match) is false then perform HTMLParseErrorOfCode(~missing
   If the last character matched is not a U+003B SEMICOLON character (;), then this is a ⟦missing-semicolon-after-character-reference⟧(#parse-error-missing-semicolon-after-character-reference) ⟦parse error⟧(#parse-errors).
 if Exists($a, "resizeWidth") is true and $a["resizeWidth"] is 0 or Exists($a, "resizeHeight") is true and $a["resizeHeight"] is 0 then return ? APromiseRejectedWith(NewDOMException("InvalidStateError"), #currentRealm())
   If either $a's ⟦`resizeWidth`⟧(=dom-imagebitmapoptions-resizewidth) or $a's ⟦`resizeHeight`⟧(=dom-imagebitmapoptions-resizeheight) is present and is 0, then return ⟦a promise rejected with⟧(webidl#a-promise-rejected-with) an ⟦*"InvalidStateError"*⟧(webidl#invalidstateerror) ⟦`DOMException`⟧(webidl#dfn-DOMException).
+if ExplicitlySetAttrElement($a, $b) is not null then
+  If $a's ⟦explicitly set ${b}-element⟧(#explicitly-set-attr-element) is not null:
+if ExplicitlySetAttrElements($a, $b) is not null then
+  If $a's ⟦explicitly set ${b}-elements⟧(#explicitly-set-attr-elements) is not null:
 if FirstAttributeNamed(CurrentNode(), "charset") is not null and GetAnEncoding(FirstAttributeNamed(CurrentNode(), "charset").[[value]]) is not ~failure~ and TheParser().[[confidence]] is ~tentative~ then perform ChangeTheEncoding(GetAnEncoding(FirstAttributeNamed(CurrentNode(), "charset").[[value]]))
   If the element has a ⟦`charset`⟧(#attr-meta-charset) attribute, and ⟦getting an encoding⟧(encoding#concept-encoding-get) from its value results in an ⟦encoding⟧(encoding#encoding), and the ⟦confidence⟧(#concept-encoding-confidence) is currently tentative, then ⟦change the encoding⟧(#change-the-encoding) to the resulting encoding.
 if GetAnAttributeByNamespace("http://www.w3.org/2000/xmlns/", "$b", $a) is not null and GetAnAttributeValue($a, "$b", "http://www.w3.org/2000/xmlns/") is not $a.[[namespace]] then perform HTMLParseError()
@@ -2843,6 +2915,8 @@ if HasTheKeyword(AttributeValue($a, "rel"), "noreferrer") is true then return $b
   If $a's ⟦link types⟧(#linkTypes) includes the ⟦`noreferrer`⟧(#link-type-noreferrer) keyword, then return $b.
 if HasTheLoadFailed(request) is true then perform FireAnEvent("error", element, TheInterface("Event"), Record {  }); jump to "fallback"
   If the load failed (e.g. there was an HTTP 404 error, there was a DNS error), ⟦fire an event⟧(dom#concept-event-fire) named ⟦`error`⟧(#event-error) at the element, then jump to the step below labeled fallback.
+if HaveTheSameContents($a, CachedAttrAssociatedElements(thisObject, attribute.[[reflected content attribute name]])) is true then return CachedAttrAssociatedElementsObject(thisObject, attribute.[[reflected content attribute name]])
+  If the contents of $a is equal to the contents of ⟦this⟧(webidl#this)'s ⟦cached _attr_-associated elements⟧(#cached-attr-associated-elements), then return ⟦this⟧(webidl#this)'s ⟦cached _attr_-associated elements object⟧(#cached-attr-associated-elements-object).
 if IsABlendModeOrACompositeMode(givenValue) is false then return ~unused~
   If the given value is not ⟦identical to⟧(infra#string-is) any of the values that the ⟦<blend-mode>⟧(compositing#ltblendmodegt) or the ⟦<composite-mode>⟧(compositing#compositemode) properties are defined to take, then return.
 if IsACSSColor(thisObject.[[fill style]]) is true then return SerializeAColorForHTML(thisObject.[[fill style]])
@@ -2859,6 +2933,10 @@ if IsACharacterToken(TheParser().[[token]]) is true and IsAnHTMLElementNamedOneO
   ↪ A character token, if the ⟦current node⟧(#current-node) is ⟦`table`⟧(#the-table-element), ⟦`tbody`⟧(#the-tbody-element), ⟦`template`⟧(#the-template-element), ⟦`tfoot`⟧(#the-tfoot-element), ⟦`thead`⟧(#the-thead-element), or ⟦`tr`⟧(#the-tr-element) element
 if IsACommentToken($a) is true then
   ↪ A comment token {$a is not named}
+if IsADescendantOfAShadowIncludingAncestor($a, $b) is false then continue
+  If $a is not a ⟦descendant⟧(dom#concept-tree-descendant) of any of $b's ⟦shadow-including ancestors⟧(dom#concept-shadow-including-ancestor), then ⟦continue⟧(infra#iteration-continue).
+if IsADescendantOfAShadowIncludingAncestor(ExplicitlySetAttrElement($a, $b), $c) is true then return ExplicitlySetAttrElement($a, $b)
+  If $a's ⟦explicitly set ${b}-element⟧(#explicitly-set-attr-element) is a ⟦descendant⟧(dom#concept-tree-descendant) of any of $c's ⟦shadow-including ancestors⟧(dom#concept-shadow-including-ancestor), then return $a's ⟦explicitly set ${b}-element⟧(#explicitly-set-attr-element).
 if IsADirectionalityCapableAttribute(attribute) is true and TheStateOfDir(attribute.[[element]]) is "auto" then
   ↪ If the attribute is a ⟦directionality-capable attribute⟧(#directionality-capable-attribute) and the element's ⟦`dir`⟧(#attr-dir) attribute is in the ⟦Auto⟧(#attr-dir-auto-state) state
 if IsADoctypeToken($a) is true then
@@ -2909,6 +2987,8 @@ if IsAnASCIICaseInsensitiveMatch($a, $b) is true or IsAnASCIICaseInsensitiveMatc
   ↪ If $a is an ⟦ASCII case-insensitive⟧(infra#ascii-case-insensitive) match for the string $b ↪ If $a is an ⟦ASCII case-insensitive⟧(infra#ascii-case-insensitive) match for the string $c
 if IsAnASCIIDigit($a) is true then
   ↪ ⟦ASCII digit⟧(infra#ascii-digit) {$a is not named}
+if IsAnASCIIDigit(CodePointAtPosition($a)) is true then jump to "fraction loop"
+  If the character indicated by $a is an ⟦ASCII digit⟧(infra#ascii-digit), jump back to the step labeled fraction loop in these substeps.
 if IsAnASCIIHexDigit($a) is true then
   ↪ ⟦ASCII hex digit⟧(infra#ascii-hex-digit) {$a is not named}
 if IsAnActiveDocument($a.[[node document]]) is false then return null
@@ -3035,6 +3115,8 @@ if IsOnAStackOfOpenElements($a) is true then return ~unused~
   If $a is in a ⟦stack of open elements⟧(#stack-of-open-elements) of an ⟦HTML parser⟧(#html-parser), then return.
 if IsOneOfTheElementTypes($a, $b, isWide) is true then return false
   Otherwise, if $a is one of the element types in $b, terminate in a failure state.
+if IsPastTheEnd($a, $b) is true or IsAnASCIIDigit(CodePointAtPosition($a)) is false and CodePointAtPosition($a) is not one of (<U+0065 LATIN SMALL LETTER E>, <U+0045 LATIN CAPITAL LETTER E>) then jump to "conversion"
+  If $a is past the end of $b, or if the character indicated by $a is not an ⟦ASCII digit⟧(infra#ascii-digit), U+0065 LATIN SMALL LETTER E (e), or U+0045 LATIN CAPITAL LETTER E (E), then jump to the step labeled conversion.
 if IsRenderBlocking($a) is true then set $b.[[render-blocking]] = true
   If $a is currently ⟦render-blocking⟧(#render-blocking), then set $b's ⟦render-blocking⟧(#concept-script-fetch-options-render-blocking) to true.
 if IsScriptingDisabledFor($a) is true then return ~unused~
@@ -3058,6 +3140,10 @@ if IsUTF16BEOrLE(encoding) is true then set encoding = ~UTF-8~
   If the new encoding is ⟦UTF-16BE/LE⟧(encoding#utf-16be-le), then change it to ⟦UTF-8⟧(encoding#utf-8).
 if IsUrlPotentiallyTrustworthy($a.[[top-level creation URL]]) is $b then return true
   If the result of ⟦Is url potentially trustworthy?⟧(secure-contexts#potentially-trustworthy-url) given $a's ⟦top-level creation URL⟧(#concept-environment-top-level-creation-url) is $b, then return true.
+if MapHas($a.[[target element]].[[internal content attribute map]], name) is false then return null
+  If $a's ⟦target element⟧(#internals-target)'s ⟦internal content attribute map⟧(#internal-content-attribute-map)[the ⟦reflected content attribute name⟧(#reflected-content-attribute-name)] ⟦does not exist⟧(infra#map-exists), then return null.
+if MappingOfTheKeyword(attribute, value) is not null then return MappingOfTheKeyword(attribute, value).[[state]]
+  If the attribute's value is an ⟦ASCII case-insensitive⟧(infra#ascii-case-insensitive) match for one of the keywords defined for the attribute, then return the state represented by that keyword.
 if MatchASelectorAgainstAnElement($a, $b, Root($b)) is ~success~ then return true
   If performing a ⟦match⟧(selectors-4#match-a-selector-against-an-element) given $a and $b with the ⟦scoping root⟧(selectors-4#scoping-root) set to $b's ⟦root⟧(dom#concept-tree-root) returns success, then return true.
 if MatchAURLPattern($a, $b.[[url]]) is not null then return true
@@ -3082,6 +3168,8 @@ if StartsWith(AttributeValue(element, "type"), $a) is true and IsAnXMLMIMEType(A
   If the attribute's value is a type that starts with $a that is not also an ⟦XML MIME type⟧(mimesniff#xml-mime-type), then let the $b be the type specified in that ⟦`type`⟧(#attr-object-type) attribute.
 if StateOfAValue("shadowrootslotassignment", AttributeOfToken($a, "shadowrootslotassignment")) is $c then set $b = $c
   If $a's ⟦`shadowrootslotassignment`⟧(#attr-template-shadowrootslotassignment) attribute is in the ⟦Manual⟧(#attr-shadowrootslotassignment-manual-state) state, then set $b to $c.
+if StateOfAnEnumeratedAttribute($b, $a) is null or #isEmpty(KeywordsMappingTo($b, StateOfAnEnumeratedAttribute($b, $a))) then return ""
+  If $a does not correspond to any state of $b (e.g., it is null and there is no ⟦missing value default⟧(#missing-value-default)), or if it is in a state of $b with no associated keyword value, then return the empty string.
 if TextNodeBefore($a) is not null then perform AppendToTheDataOf(TextNodeBefore($a), $b)
   If there is a ⟦`Text`⟧(dom#interface-text) node immediately before $a, then append $b to that ⟦`Text`⟧(dom#interface-text) node's ⟦data⟧(dom#concept-cd-data).
 if TheAgentClusterOf($a) is not $b.[[$c]] then return ThrowCompletion(NewDOMException("DataCloneError"))
@@ -3172,12 +3260,42 @@ if WasConsumedAsPartOfAnAttribute() is true and EndsWithASemicolon(match) is fal
   If the character reference was ⟦consumed as part of an attribute⟧(#charref-in-attribute), and the last character matched is not a U+003B SEMICOLON character (;), and the ⟦next input character⟧(#next-input-character) is either a U+003D EQUALS SIGN character (=) or an ⟦ASCII alphanumeric⟧(infra#ascii-alphanumeric), then, for historical reasons, ⟦flush code points consumed as a character reference⟧(#flush-code-points-consumed-as-a-character-reference) and switch to the _returnState_.
 if attribute is null then jump to "processing"
   If no attribute was sniffed, then jump to the processing step below.
+if attribute.[[clamped to the range]] is false then let $a = 2147483647 else let $a = attribute.[[clampedMax]]
+  Let _$a_ be 2147483647 if the ⟦reflected IDL attribute⟧(#reflected-idl-attribute) is not ⟦clamped to the range⟧(#clamped-to-the-range); otherwise _clampedMax_.
+if attribute.[[clamped to the range]] is true then set $a = attribute.[[clampedMin]]
+  If the ⟦reflected IDL attribute⟧(#reflected-idl-attribute) is ⟦clamped to the range⟧(#clamped-to-the-range), then set $a to _clampedMin_.
+if attribute.[[default value]] is not null then return attribute.[[default value]]
+  If the ⟦reflected IDL attribute⟧(#reflected-idl-attribute) has a ⟦default value⟧(#default-value), then return _defaultValue_.
+if attribute.[[default value]] is not null then set $a = attribute.[[default value]]
+  If the ⟦reflected IDL attribute⟧(#reflected-idl-attribute) has a ⟦default value⟧(#default-value), then set $a to _defaultValue_.
+if attribute.[[empty value default]] is not ~none~ and value is "" then return attribute.[[empty value default]]
+  If the attribute has an ⟦empty value default⟧(#empty-value-default) state defined and the attribute's value is the empty string, then return that ⟦empty value default⟧(#empty-value-default) state.
+if attribute.[[invalid value default]] is not ~none~ then return attribute.[[invalid value default]]
+  If the attribute has an ⟦invalid value default⟧(#invalid-value-default) state defined, then return that ⟦invalid value default⟧(#invalid-value-default) state.
+if attribute.[[limited to only non-negative numbers]] is false then let $b = RulesForParsingIntegers($a) else let $b = RulesForParsingNonNegativeIntegers($a)
+  Let _$b_ be the result of ⟦integer parsing⟧(#rules-for-parsing-integers) $a if the ⟦reflected IDL attribute⟧(#reflected-idl-attribute) is not ⟦limited to only non-negative numbers⟧(#limited-to-only-non-negative-numbers); otherwise the result of ⟦non-negative integer parsing⟧(#rules-for-parsing-non-negative-integers) $a.
+if attribute.[[limited to only non-negative numbers]] is true and givenValue < 0 then return ThrowCompletion(NewDOMException("IndexSizeError"))
+  If the ⟦reflected IDL attribute⟧(#reflected-idl-attribute) is ⟦limited to only non-negative numbers⟧(#limited-to-only-non-negative-numbers) and the given value is negative, then throw an ⟦*"IndexSizeError"*⟧(webidl#indexsizeerror) ⟦`DOMException`⟧(webidl#dfn-DOMException).
+if attribute.[[limited to only non-negative numbers]] is true then return -1
+  If the ⟦reflected IDL attribute⟧(#reflected-idl-attribute) is ⟦limited to only non-negative numbers⟧(#limited-to-only-non-negative-numbers), then return −1.
+if attribute.[[limited to only positive numbers]] is true and givenValue is 0 then return ThrowCompletion(NewDOMException("IndexSizeError"))
+  If the ⟦reflected IDL attribute⟧(#reflected-idl-attribute) is ⟦limited to only positive numbers⟧(#limited-to-only-non-negative-numbers-greater-than-zero) and the given value is 0, then throw an ⟦*"IndexSizeError"*⟧(webidl#indexsizeerror) ⟦`DOMException`⟧(webidl#dfn-DOMException).
+if attribute.[[limited to only positive numbers]] is true and not givenValue > 0 then return ~unused~
+  If the ⟦reflected IDL attribute⟧(#reflected-idl-attribute) is ⟦limited to only positive numbers⟧(#limited-to-only-non-negative-numbers-greater-than-zero) and the given value is not greater than 0, then return.
+if attribute.[[limited to only positive numbers]] is true or attribute.[[limited to only positive numbers with fallback]] is true then set $a = 1
+  If the ⟦reflected IDL attribute⟧(#reflected-idl-attribute) is ⟦limited to only positive numbers⟧(#limited-to-only-non-negative-numbers-greater-than-zero) or ⟦limited to only positive numbers with fallback⟧(#limited-to-only-non-negative-numbers-greater-than-zero-with-fallback), then set $a to 1.
+if attribute.[[missing value default]] is not ~none~ then return attribute.[[missing value default]]
+  If the attribute has a ⟦missing value default⟧(#missing-value-default) state defined, then return that ⟦missing value default⟧(#missing-value-default) state.
 if attribute.[[name]] is $a then
   ↪ If the attribute's name is $a
 if attribute.[[namespace]] is null then
   ↪ If the attribute has no namespace
+if attribute.[[treated as a URL]] is true then
+  If the ⟦reflected IDL attribute⟧(#reflected-idl-attribute) is ⟦treated as a URL⟧(#treated-as-a-url):
 if attribute.[[value]] is $a then set $b = true
   If the attribute's value is $a, then set $b to true.
+if candidate is null then continue
+  If no such element exists, then ⟦continue⟧(infra#iteration-continue).
 if characters is present then let $a = characters else let $a = AppendTo("", TheParser().[[token]])
   Let _$a_ be the characters passed to the algorithm, or, if no characters were explicitly specified, the character of the character token being processed.
 if context.[[current filter]] is not $a and AreTheExternalFiltersLoaded(context.[[current filter]], TheFontStyleSourceObjectOf(context)) is true then let $c = TheResultOfTheFilter(context, $b) else let $c = $b
@@ -3206,12 +3324,22 @@ if extracted is not ~failure~ and extracted is not null and $a is null then set 
   If a character encoding is returned, and if $a is still set to null, let $a be the encoding returned, and set $b to true.
 if formattingElement is null then perform TheEntryForAnyOtherEndTag(); return ~unused~
   If there is no such element, then act as described in the *"any other end tag"* entry above and return.
+if givenValue >= $a and givenValue <= 2147483647 then set $b = givenValue
+  If the given value is in the range $a to 2147483647, inclusive, then set $b to it.
 if givenValue is an Object with slot [[CanvasPattern]] and givenValue.[[not origin-clean]] is true then set thisObject.[[output bitmap]].[[origin-clean]] = false
   If the given value is a ⟦`CanvasPattern`⟧(#canvaspattern) object that is marked as ⟦not origin-clean⟧(#concept-canvas-pattern-not-origin-clean), then set ⟦this⟧(webidl#this)'s ⟦origin-clean⟧(#concept-canvas-origin-clean) flag to false.
+if givenValue is false then perform DeleteTheContentAttribute(thisObject, attribute.[[reflected content attribute name]])
+  If the given value is false, then run ⟦this⟧(webidl#this)'s ⟦delete the content attribute⟧(#delete-the-content-attribute).
 if givenValue is null or IsAnHTMLElementNamedOneOf(givenValue, « "body", "frameset" ») is false then return ThrowCompletion(NewDOMException("HierarchyRequestError"))
   If the new value is not a ⟦`body`⟧(#the-body-element) or ⟦`frameset`⟧(#frameset) element, then throw a ⟦*"HierarchyRequestError"*⟧(webidl#hierarchyrequesterror) ⟦`DOMException`⟧(webidl#dfn-DOMException).
+if givenValue is null then
+  If the given value is null:
+if givenValue is null then perform DeleteTheContentAttribute(thisObject, attribute.[[reflected content attribute name]])
+  If the given value is null, then run ⟦this⟧(webidl#this)'s ⟦delete the content attribute⟧(#delete-the-content-attribute).
 if givenValue is one of (NaN𝔽, +∞𝔽, -∞𝔽) or not (givenValue >= 0 and givenValue <= 1) then return ~unused~
   If the given value is either infinite, NaN, or not in the range 0.0 to 1.0, then return.
+if givenValue is true then perform SetTheContentAttribute(thisObject, attribute.[[reflected content attribute name]], "")
+  If the given value is true, then run ⟦this⟧(webidl#this)'s ⟦set the content attribute⟧(#set-the-content-attribute) with the empty string.
 if imageData is ~read error~ then perform QueueAGlobalTask(~bitmap task source~, thisObject, steps(perform Reject($a, NewDOMException("InvalidStateError")))); return ~unused~
   If an ⟦error occurs during reading of the object⟧(#file-error-read), then ⟦queue a global task⟧(#queue-a-global-task), using the ⟦bitmap task source⟧(#bitmap-task-source), to reject $a with an ⟦*"InvalidStateError"*⟧(webidl#invalidstateerror) ⟦`DOMException`⟧(webidl#dfn-DOMException) and abort these steps.
 if imageData.[[data]] is ~could not be allocated~ then throw RangeError
@@ -3292,6 +3420,8 @@ if thisObject.[[output bitmap]].[[origin-clean]] is false then return ThrowCompl
   If the ⟦`CanvasRenderingContext2D`⟧(#canvasrenderingcontext2d)'s ⟦origin-clean⟧(#concept-canvas-origin-clean) flag is set to false, then throw a ⟦*"SecurityError"*⟧(webidl#securityerror) ⟦`DOMException`⟧(webidl#dfn-DOMException).
 if transportEncoding is not null then return Record { [[encoding]]: transportEncoding, [[confidence]]: ~certain~ }
   If the transport layer specifies a character encoding, and it is supported, return that encoding with the ⟦confidence⟧(#concept-encoding-confidence) certain.
+if value is null then
+  If the attribute is not specified:
 in parts
   Append the appropriate string from the following list to _s_:
   Apply the appropriate step from the following list to determine the value of _direction_:
@@ -3373,6 +3503,12 @@ let $a = FollowTheCanvasRenderingOfWebGPU(thisObject, options)
   Let _$a_ be the result of following the instructions given in WebGPU's ⟦Canvas Rendering⟧(webgpu#canvas-rendering) section.
 let $a = FollowTheContextCreationOfWebGL(thisObject, contextId, options)
   Let _$a_ be the result of following the instructions given in the WebGL specifications' Context Creation sections.
+let $a = GetTheAttrAssociatedElements(thisObject, attribute.[[reflected content attribute name]], TheInterfaceOfAReflectedElement(attribute))
+  Let _$a_ be the result of running ⟦this⟧(webidl#this)'s ⟦get the _attr_-associated elements⟧(#attr-associated-elements).
+let $a = GetTheContentAttribute(thisObject, attribute.[[reflected content attribute name]])
+  Let _$a_ be the result of running ⟦this⟧(webidl#this)'s ⟦get the content attribute⟧(#get-the-content-attribute).
+let $a = GetTheElement(thisObject)
+  Let _$a_ be the result of running ⟦this⟧(webidl#this)'s ⟦get the element⟧(#get-the-element).
 let $a = InfiniteBitmapWith(sourceImage)
   Let _$a_ be an infinite ⟦transparent black⟧(css-color#transparent-black) bitmap on which the source image for which a shadow is being created has been rendered.
 let $a = MapOf(« "colorSpace", thisObject.[[colorSpace]] », « "pixelFormat", thisObject.[[pixelFormat]] »)
@@ -3449,6 +3585,8 @@ let $a = styleElement
   Let _$a_ be the ⟦`style`⟧(#the-style-element) element.
 let $a = thisObject
   Let _$a_ be the ⟦`ImageBitmapRenderingContext`⟧(#imagebitmaprenderingcontext) object on which the ⟦`transferFromImageBitmap()`⟧(#dom-imagebitmaprenderingcontext-transferfromimagebitmap) method was called.
+let $a = ~double-precision numbers, with 2^1024 and its opposite~
+  Conversion: Let _$a_ be the set of finite IEEE 754 double-precision floating-point values except −0, but with two special values added: 2<sup>1024</sup> and −2<sup>1024</sup>.
 let $a = ~off~
   Let _$a_ be off (the other states being on and zero-on).
 let $a = ~unknown~
@@ -3540,6 +3678,12 @@ let $b = FirstChild($a)
   Let _$b_ be the ⟦first child⟧(dom#concept-tree-first-child) of $a in ⟦tree order⟧(dom#concept-tree-order).
 let $b = FirstOrNull(TheSelectedOptions($a))
   Let _$b_ be the first ⟦`option`⟧(#the-option-element) in $a's ⟦list of options⟧(#concept-select-option-list) whose ⟦selectedness⟧(#concept-option-selectedness) is true, if any such ⟦`option`⟧(#the-option-element) exists, otherwise null.
+let $b = GetAnAttributeByNamespace(null, name, $a)
+  Let _$b_ be the result of ⟦getting an attribute by namespace and local name⟧(dom#concept-element-attributes-get-by-namespace) given null, the ⟦reflected content attribute name⟧(#reflected-content-attribute-name), and $a.
+let $b = GetTheContentAttribute($a, attr)
+  Let _$b_ be the result of running $a's ⟦get the content attribute⟧(#get-the-content-attribute).
+let $b = GetTheElement($a)
+  Let _$b_ be the result of running $a's ⟦get the element⟧(#get-the-element).
 let $b = InfiniteTransparentBlackBitmapLike($a)
   Let _$b_ be an infinite ⟦transparent black⟧(css-color#transparent-black) bitmap, with a coordinate space and an origin identical to $a.
 let $b = InsertAnHTMLElement(TheTokenFor(TheParser().[[list of active formatting elements]][$a]))
@@ -3558,8 +3702,14 @@ let $b = PopTheElementQueue(RelevantAgent($a))
   Let _$b_ be the result of popping from $a's ⟦relevant agent⟧(#relevant-agent)'s ⟦custom element reactions stack⟧(#custom-element-reactions-stack).
 let $b = Record { [[$c]]: $a.[[$c]], [[$d]]: $a.[[$d]] }
   Let _$b_ be a new ⟦Record⟧(ecma262#sec-list-and-record-specification-type) { [[$c]]: $a.[[$c]], [[$d]]: $a.[[$d]] }.
+let $b = RulesForParsingFloatingPointNumberValues($a)
+  Let _$b_ be the result of ⟦floating-point number parsing⟧(#rules-for-parsing-floating-point-number-values) $a.
 let $b = RulesForParsingIntegers($a)
   Let _$b_ be the result of parsing $a using the ⟦rules for parsing integers⟧(#rules-for-parsing-integers).
+let $b = RulesForParsingNonNegativeIntegers($a)
+  Let _$b_ be the result of ⟦non-negative integer parsing⟧(#rules-for-parsing-non-negative-integers) $a.
+let $b = SplitOnASCIIWhitespace($a)
+  Let _$b_ be $a, ⟦split on ASCII whitespace⟧(infra#split-on-ascii-whitespace).
 let $b = StateOfAValue("shadowrootmode", AttributeOfToken($a, "shadowrootmode"))
   Let _$b_ be $a's ⟦`shadowrootmode`⟧(#attr-template-shadowrootmode) attribute's value.
 let $b = StateOfTheAttribute($a, "crossorigin")
@@ -3572,6 +3722,8 @@ let $b = TheCoordinateLineAlong($a)
   Define _$b_ to be a linear coordinate line defined along all lines in $a, such that the start of the first line in the subpath is defined as coordinate 0, and the end of the last line in the subpath is defined as coordinate _subpathWidth_.
 let $b = TheEccentricCircleOf($a)
   Let _$b_ be the circle that shares its origin with $a, with a radius equal to the semi-major axis of $a.
+let $b = TheEnumeratedAttribute($a, attribute.[[reflected content attribute name]])
+  Let _$b_ be the attribute definition of $a's content attribute whose namespace is null and local name is the ⟦reflected content attribute name⟧(#reflected-content-attribute-name).
 let $b = TheFirstStrongCodePoint($a.[[data]])
   Let _$b_ be the first code point in $a's ⟦data⟧(dom#concept-cd-data) whose bidirectional character type is L, AL, or R.
 let $b = TheFormattingElementNamed($a)
@@ -3622,6 +3774,8 @@ let $c = SerializeTheBitmapAsAFile($a, $b["type"], MapGet($b, "quality"))
   Let _$c_ be ⟦a serialization of $a as a file⟧(#a-serialisation-of-the-bitmap-as-a-file), with $b's ⟦`type`⟧(=image-encode-options-type) and ⟦`quality`⟧(=image-encode-options-quality) if present.
 let $c = SerializeTheBitmapAsAFile(thisObject.[[bitmap]], $a, $b)
   Let _$c_ be ⟦a serialization of this `canvas` element's bitmap as a file⟧(#a-serialisation-of-the-bitmap-as-a-file), passing $a and $b if given.
+let $c = TheDoubleClosestTo($a, $b)
+  Let _$c_ be the number in $a that is closest to $b, selecting the number with an even significand if there are two equally close values. (The two special values 2<sup>1024</sup> and −2<sup>1024</sup> are considered to have even significands for this purpose.)
 let $c = ThePerpendicularFromTheMajorAxisTo($a, $b)
   Let _$c_ be the line perpendicular to $a's major axis between this axis and $b.
 let $c = TheURLPatternOrNull($a, $b)
@@ -3638,6 +3792,8 @@ let $d = Completion(Call($a.[[$e]], $b, $c))
   Let _$d_ be ⟦Call⟧(ecma262#sec-call)($a.[[$e]], $b, $c).
 let $d = CreateAnElementForAToken($a, $b, $c.[[parent]])
   Let _$d_ be the result of ⟦creating an element for the token⟧(#create-an-element-for-the-token) given $a, $b, and the element in which the $c finds itself.
+let $d = TheFirstElementWithTheIDThatImplements($a, $b, $c)
+  Let _$d_ be the first element, in ⟦tree order⟧(dom#concept-tree-order), that meets the following criteria: • _$d_'s ⟦root⟧(dom#concept-tree-root) is the same as $a's ⟦root⟧(dom#concept-tree-root); • _$d_'s ⟦ID⟧(dom#concept-id) is $b; and • _$d_ ⟦implements⟧(webidl#implements) $c.
 let $d = ThePointAtAnAngleFromTheSemiMajorAxis($a, $b, $c)
   Let _$d_ be the point on $a's circumference at $b measured in radians clockwise from $c's semi-major axis.
 let $e = CreateAClassicScript($a, $b, $c, $d)
@@ -4005,6 +4161,8 @@ perform DeactivateAnEventHandler($a, $b)
   ⟦deactivate an event handler⟧(#deactivate-an-event-handler) given $a and $b.
 perform DelayTheLoadEventUntilItIsFetched(element.[[node document]], request)
   Fetching the resource must ⟦delay the load event⟧(#delay-the-load-event) of the element's ⟦node document⟧(dom#concept-node-document) until the ⟦task⟧(#concept-task) that is ⟦queued⟧(#queue-a-task) by the ⟦networking task source⟧(#networking-task-source) once the resource has been fetched (defined next) has been run.
+perform DeleteTheContentAttribute(thisObject, attribute.[[reflected content attribute name]])
+  Run ⟦this⟧(webidl#this)'s ⟦delete the content attribute⟧(#delete-the-content-attribute).
 perform DescribeTheParsingError($a, parser)
   Optionally, add attributes or children to $a to describe the nature of the parsing error.
 perform DestroyAChildNavigable(element)
@@ -4179,6 +4337,8 @@ perform InvokeWebDriverBiDiLoadComplete(document.[[browsing context]], Record { 
   Invoke ⟦WebDriver BiDi load complete⟧(webdriver-bidi#webdriver-bidi-load-complete) with the ⟦`Document`⟧(#document)'s ⟦browsing context⟧(#concept-document-bc), and a new ⟦WebDriver BiDi navigation status⟧(webdriver-bidi#webdriver-bidi-navigation-status) whose ⟦id⟧(webdriver-bidi#navigation-status-id) is the ⟦`Document`⟧(#document) object's ⟦during-loading navigation ID for WebDriver BiDi⟧(#concept-document-navigation-id), ⟦status⟧(webdriver-bidi#navigation-status-status) is ⟦*"complete"*⟧(webdriver-bidi#navigation-status-complete), and ⟦url⟧(webdriver-bidi#navigation-status-url) is the ⟦`Document`⟧(#document) object's ⟦URL⟧(dom#concept-document-url).
 perform KeepForWhatTheUserDoes(document, group)
   When deciding whether to execute this *"may"* step, user agents should consider _prefetchCandidate_'s ⟦eagerness⟧(#sl-candidate-eagerness), in accordance to the current behavior of the user and the definitions of ⟦speculation rule eagerness⟧(#speculation-rule-eagerness). _prefetchCandidate_'s ⟦No-Vary-Search hint⟧(#sl-candidate-nvs-hint) can also be useful in implementing the heuristics defined for the ⟦speculation rule eagerness⟧(#speculation-rule-eagerness) values. For example, a user hovering of a link whose ⟦URL⟧(#concept-hyperlink-url) is ⟦equivalent modulo search variance⟧(https://httpwg.org/http-extensions/draft-ietf-httpbis-no-vary-search.html#name-comparing) to _prefetchCandidate_'s ⟦URL⟧(#sl-candidate-url) given _prefetchCandidate_'s ⟦No-Vary-Search hint⟧(#sl-candidate-nvs-hint) could indicate to the user agent that performing this step would be useful. When deciding whether to execute this *"may"* step, user agents should prioritize user preferences (express or implied, such as data-saver or battery-saver modes) over the eagerness supplied by the web developer.
+perform MapRemove($a.[[target element]].[[internal content attribute map]], name)
+  ⟦Remove⟧(infra#map-remove) $a's ⟦target element⟧(#internals-target)'s ⟦internal content attribute map⟧(#internal-content-attribute-map)[the ⟦reflected content attribute name⟧(#reflected-content-attribute-name)].
 perform MarkAsReady($a, $b)
   ⟦Mark as ready⟧(#mark-as-ready) $a given $b.
 perform MarkTheSubpathAsClosed(thisObject)
@@ -4323,6 +4483,8 @@ perform RemoveAllEventListeners($a)
   ⟦Remove all event listeners⟧(dom#remove-all-event-listeners) given $a.
 perform RemoveAnAttributeByName("open", $a)
   ⟦Remove⟧(dom#concept-element-attributes-remove) the ⟦`open`⟧(#attr-details-open) attribute on $a.
+perform RemoveAnAttributeByNamespaceAndLocalName(null, name, $a)
+  ⟦Remove an attribute by namespace and local name⟧(dom#concept-element-attributes-remove-by-namespace) given null, the ⟦reflected content attribute name⟧(#reflected-content-attribute-name), and $a.
 perform RemoveFromTheStack($a); perform InsertIntoTheStackBelow(created, $b)
   Remove $a from the ⟦stack of open elements⟧(#stack-of-open-elements), and insert the new element into the ⟦stack of open elements⟧(#stack-of-open-elements) immediately below the position of $b in that stack.
 perform RemoveFromTheStack(TheParser().[[head element pointer]])
@@ -4407,6 +4569,8 @@ perform RunStepsAfterATimeout($a, $b, $c, $d)
   ⟦Run steps after a timeout⟧(#run-steps-after-a-timeout) given $a, $b, $c, and $d.
 perform SelectednessSettingAlgorithm($a)
   Run the ⟦selectedness setting algorithm⟧(#selectedness-setting-algorithm) given $a.
+perform SetAnAttributeValue($a, name, $b)
+  ⟦Set an attribute value⟧(dom#concept-element-attributes-set-value) given $a, the ⟦reflected content attribute name⟧(#reflected-content-attribute-name), and $b.
 perform SetAnImageBitmapRenderingContextsOutputBitmap($a)
   Run the steps to ⟦set an `ImageBitmapRenderingContext`'s output bitmap⟧(#set-an-imagebitmaprenderingcontext's-output-bitmap) with $a.
 perform SetAnImageBitmapRenderingContextsOutputBitmap($a, $b.[[bitmap]])
@@ -4415,6 +4579,14 @@ perform SetBitmapDimensions(context, TheNumericValueOf($a, "width"), TheNumericV
   ⟦Set bitmap dimensions⟧(#concept-canvas-set-bitmap-dimensions) to ⟦the numeric values⟧(#obtain-numeric-values) of $a's ⟦`width`⟧(#attr-canvas-width) and ⟦`height`⟧(#attr-canvas-height) content attributes.
 perform SetTheColorComponents($a, shadowColor)
   Set the red, green, and blue components of every pixel in $a to the red, green, and blue components (respectively) of the ⟦shadow color⟧(#concept-canvasshadowstyles-shadow-color).
+perform SetTheContentAttribute(thisObject, attribute.[[reflected content attribute name]], "")
+  Run ⟦this⟧(webidl#this)'s ⟦set the content attribute⟧(#set-the-content-attribute) with the empty string.
+perform SetTheContentAttribute(thisObject, attribute.[[reflected content attribute name]], BestRepresentationAsAFloatingPointNumber(givenValue))
+  Run ⟦this⟧(webidl#this)'s ⟦set the content attribute⟧(#set-the-content-attribute) with the given value, converted to the ⟦best representation of the number as a floating-point number⟧(#best-representation-of-the-number-as-a-floating-point-number).
+perform SetTheContentAttribute(thisObject, attribute.[[reflected content attribute name]], TheShortestStringForAnInteger($a))
+  Run ⟦this⟧(webidl#this)'s ⟦set the content attribute⟧(#set-the-content-attribute) with $a converted to the shortest possible string representing the number as a ⟦valid non-negative integer⟧(#valid-non-negative-integer).
+perform SetTheContentAttribute(thisObject, attribute.[[reflected content attribute name]], TheShortestStringForAnInteger(givenValue))
+  Run ⟦this⟧(webidl#this)'s ⟦set the content attribute⟧(#set-the-content-attribute) with the given value converted to the shortest possible string representing the number as a ⟦valid integer⟧(#valid-integer).
 perform SetThePixelValues($a, thisObject.[[output bitmap]], sourceRectangle, thisObject.[[color space]], $a.[[colorSpace]])
   Set the pixel values of $a to be the pixels of ⟦this⟧(webidl#this)'s ⟦output bitmap⟧(#output-bitmap) in the area specified by the source rectangle in the bitmap's coordinate space units, converted from ⟦this⟧(webidl#this)'s ⟦color space⟧(#concept-canvas-color-space) to $a's ⟦`colorSpace`⟧(#dom-imagedata-colorspace) using ⟦'relative-colorimetric'⟧(css-color-5#valdef-color-profile-rendering-intent-relative-colorimetric) rendering intent.
 perform SetThePixelsOfTheDirtyRectangle($h, $g, $e, $f, $a, $c, $b, $d)
@@ -4534,6 +4706,8 @@ return $a
   The shadow is in the bitmap $a, and is rendered as part of the ⟦drawing model⟧(#drawing-model) described below.
 return $a.[[Realm]].[[HostDefined]]
   Return $a's Realm component's ⟦settings object⟧(#concept-realm-settings-object).
+return $a.[[target element]].[[internal content attribute map]][name]
+  Return $a's ⟦target element⟧(#internals-target)'s ⟦internal content attribute map⟧(#internal-content-attribute-map)[the ⟦reflected content attribute name⟧(#reflected-content-attribute-name)].
 return %Function.prototype%
   ⟦%Function.prototype%⟧(ecma262#sec-properties-of-the-function-prototype-object)
 return ? FragmentSerializingAlgorithmSteps($a, true)
@@ -4544,6 +4718,8 @@ return Appended($a, attribute.[[local name]])
   The attribute's serialized name is $a followed by the attribute's local name.
 return AttributeWith(node, LangNamespaceOf(node), "lang").[[value]]
   Use the value of that attribute.
+return CanonicalKeyword($a, StateOfAnEnumeratedAttribute($a, $b))
+  Return the ⟦canonical keyword⟧(#canonical-keyword) for the state of $a that $b corresponds to.
 return DataURLRepresenting($a)
   Return a ⟦`data:` URL⟧(https://www.rfc-editor.org/rfc/rfc2397#section-2) representing $a.
 return DescendantTextContent(element)
@@ -4576,6 +4752,8 @@ return StateOfTheAttribute($a, "referrerpolicy")
   Return the current state of $a's ⟦`referrerpolicy`⟧(#attr-hyperlink-referrerpolicy) content attribute.
 return TemplateContentsOf(thisObject)
   Return ⟦this⟧(webidl#this)'s ⟦template contents⟧(#template-contents).
+return TheCanonicalKeywordThatIsGivenForTheAttribute(attribute, state)
+  Otherwise, the canonical keyword for the state will be explicitly given in the specification for the attribute.
 return TheContextReturnedFor(thisObject, contextId)
   Return the same object as was returned the last time the method was invoked with this same first argument.
   Return the same value as was returned the last time the method was invoked with this same first argument.
@@ -4583,6 +4761,8 @@ return TheFunctionBodyIn($a)
   The result of parsing $a above.
 return TheHeightOfTheBitmap(thisObject.[[bitmap]])
   Return ⟦this⟧(webidl#this)'s height, in ⟦CSS pixels⟧(css-values-4#px).
+return TheValueAsAScalarValueString($a)
+  Return $a, ⟦converted to a scalar value string⟧(infra#javascript-string-convert).
 return TheWidthOfTheBitmap(thisObject.[[bitmap]])
   Return ⟦this⟧(webidl#this)'s width, in ⟦CSS pixels⟧(css-values-4#px).
 return ThrowCompletion(NewDOMException("InvalidStateError"))
@@ -4597,6 +4777,8 @@ return bitmap
   The resulting bitmap is what is to be rendered, with the same origin and same scale.
 return new speculation rule { [[URLs]]: $a, [[predicate]]: $b, [[eagerness]]: $c, [[referrer policy]]: $d, [[tags]]: $e, [[requirements]]: $f, [[no-Vary-Search hint]]: $g }
   Return a ⟦speculation rule⟧(#speculation-rule) with: { ⟦URLs⟧(#sr-urls) → $a ⁏ ⟦predicate⟧(#sr-predicate) → $b ⁏ ⟦eagerness⟧(#sr-eagerness) → $c ⁏ ⟦referrer policy⟧(#sr-referrer-policy) → $d ⁏ ⟦tags⟧(#sr-tags) → $e ⁏ ⟦requirements⟧(#sr-requirements) → $f ⁏ ⟦No-Vary-Search hint⟧(#sr-nvs-hint) → $g }
+return null
+  Return no state.
 return stroke
   Return the newly created path.
 return ~non-lexical-this~
@@ -4611,6 +4793,12 @@ set #agentRecord().[[event loop]].[[performing a microtask checkpoint]] = false
   Set the ⟦event loop⟧(#event-loop)'s ⟦performing a microtask checkpoint⟧(#performing-a-microtask-checkpoint) to false.
 set #agentRecord().[[event loop]].[[performing a microtask checkpoint]] = true
   Set the ⟦event loop⟧(#event-loop)'s ⟦performing a microtask checkpoint⟧(#performing-a-microtask-checkpoint) to true.
+set $a = $a * #result()
+  Multiply $a by that integer.
+set $a = $a * 10
+  Fraction loop: Multiply $a by ten.
+set $a = $a * 10 ^ $b
+  Multiply $a by ten raised to the ${b}th power.
 set $a = $a + $b
   Increment $a by $b.
 set $a = $a + 1
@@ -4633,6 +4821,10 @@ set $a = $b.[[inherited language]]
   Set $a to the $b's ⟦inherited language⟧(#offscreencanvas-inherited-lang).
 set $a = $b; set $c = $d
   Set $a to $b and $c to $d.
+set $a = -1
+  Change $a to −1.
+set $a = -1; set $b = -1
+  Change $a and $b to −1.
 set $a = ? ConvertAnyToJavaScript($a)
   Set $a to the result of ⟦converting⟧(webidl#es-type-mapping) $a to a JavaScript value.
 set $a = ANewObjectWithSlots("Map", $b, Record { [[$c]]: « » })
@@ -4729,6 +4921,10 @@ set $a.[[dirtiness]] = false
 set $a.[[document]] = $b
   Let $a parse into $b.
   Set $a's ⟦document⟧(#concept-task-document) to the $b.
+set $a.[[explicitly set attr-element]][$b] = null
+  Set $a's ⟦explicitly set ${b}-element⟧(#explicitly-set-attr-element) to null.
+set $a.[[explicitly set attr-elements]][$b] = null
+  Set $a's ⟦explicitly set ${b}-elements⟧(#explicitly-set-attr-elements) to null.
 set $a.[[index]] = $a.[[index]] + 1
   Advance $a to the next byte.
 set $a.[[index]] = $a.[[index]] + 8
@@ -4762,6 +4958,8 @@ set $a.[[steps to run when the result is ready]] = null
   Set $a's ⟦steps to run when the result is ready⟧(#steps-to-run-when-the-result-is-ready) to null.
 set $a.[[steps to run when the result is ready]] = steps(set $a.[[ready to be parser-executed]] = true)
   Set $a's ⟦steps to run when the result is ready⟧(#steps-to-run-when-the-result-is-ready) to the following: set $a's ⟦ready to be parser-executed⟧(#ready-to-be-parser-executed) to true.
+set $a.[[target element]].[[internal content attribute map]][name] = $b
+  ⟦Set⟧(infra#map-set) $a's ⟦target element⟧(#internals-target)'s ⟦internal content attribute map⟧(#internal-content-attribute-map)[the ⟦reflected content attribute name⟧(#reflected-content-attribute-name)] to $b.
 set $a.[[template contents]] = $b
   Set $a's ⟦template contents⟧(#template-contents) to $b.
 set $a.[[value]] = ACallbackFunctionObject(TheIDLType("EventHandlerNonNull"), $b, $c)
@@ -4789,6 +4987,8 @@ set $a.[[y]] = TheTopOfTheEmBoxOf(inlineBox)
 set $b = AppendTo($b, ? ByteAt($a))
   Append a code point with the same value as the byte at $a to $b.
   Append the code point with the same value as the byte at $a to $b. (It doesn't actually matter how bytes outside the ASCII range are handled here, since only ASCII bytes can contribute to the detection of a character encoding.)
+set $c = $c + TheValueOfABaseTenDigit(CodePointAtPosition($a)) / $b
+  Add the value of the character indicated by $a, interpreted as a base-ten digit (0..9) and divided by $b, to $c.
 set $c = TheSourceWidth($c, $g, thisObject); set $d = TheSourceHeight($d, $g, thisObject); let (sourceRectangle, destinationRectangle) = TheSourceAndDestinationRectangles(thisObject, $g, $e, $f, $c, $d, $h, $i, $a, $b)
   Establish the source and destination rectangles as follows: If not specified, the $a and $b arguments must default to the values of $c and $d, interpreted such that one ⟦CSS pixel⟧(css-values-4#px) in the image is treated as one unit in the ⟦output bitmap⟧(#output-bitmap)'s coordinate space. If the $e, $f, $c, and $d arguments are omitted, then they must default to 0, 0, the image's ⟦natural width⟧(css-images#natural-width) in image pixels, and the image's ⟦natural height⟧(css-images#natural-height) in image pixels, respectively. If the image has no ⟦natural dimensions⟧(css-images#natural-dimensions), then the concrete object size must be used instead, as determined using the CSS ⟦*"Concrete Object Size Resolution"*⟧(css-images#default-sizing) algorithm, with the specified size having neither a definite width nor height, nor any additional constraints, the object's natural properties being those of the $g argument, and the ⟦default object size⟧(css-images#default-object-size) being the size of the ⟦output bitmap⟧(#output-bitmap). The source rectangle is the rectangle whose corners are the four points ($e, $f), ($e+$c, $f), ($e+$c, $f+$d), ($e, $f+$d). The destination rectangle is the rectangle whose corners are the four points ($h, $i), ($h+$a, $i), ($h+$a, $i+$b), ($h, $i+$b). When the source rectangle is outside the source image, the source rectangle must be clipped to the source image and the destination rectangle must be clipped in the same proportion.
 set TheParser().[[blocked]] = false
@@ -4959,6 +5159,10 @@ set thisObject.[[bitmap]] = TheBitmapOfANewObject($a, $b)
   Initialize the ⟦bitmap⟧(#offscreencanvas-bitmap) of ⟦this⟧(webidl#this) to a rectangular array of ⟦transparent black⟧(css-color#transparent-black) pixels of the dimensions specified by $a and $b.
 set thisObject.[[bitmap]] = null
   Unset ⟦this⟧(webidl#this)'s ⟦bitmap data⟧(#concept-imagebitmap-bitmap-data).
+set thisObject.[[cached attr-associated elements object]][attribute.[[reflected content attribute name]]] = $a
+  Set ⟦this⟧(webidl#this)'s ⟦cached _attr_-associated elements object⟧(#cached-attr-associated-elements-object) to $a.
+set thisObject.[[cached attr-associated elements]][attribute.[[reflected content attribute name]]] = $a
+  Set ⟦this⟧(webidl#this)'s ⟦cached _attr_-associated elements⟧(#cached-attr-associated-elements) to $a.
 set thisObject.[[canvas context mode]] = ~2d~; set thisObject.[[rendering context]] = context
   Set ⟦this⟧(webidl#this)'s ⟦context mode⟧(#concept-canvas-context-mode) to ⟦2d⟧(#concept-canvas-2d).
 set thisObject.[[canvas context mode]] = ~bitmaprenderer~; set thisObject.[[rendering context]] = context
@@ -4983,6 +5187,14 @@ set thisObject.[[current transformation matrix]] = TheProductOfMatrices(thisObje
   Replace the ⟦current transformation matrix⟧(#current-transformation-matrix) with the result of ⟦multiplying⟧(geometry#matrix-multiply) the ⟦current transformation matrix⟧(#current-transformation-matrix) with the matrix described by: | $a | $b | $c | | $d | $e | $f | | 0 | 0 | 1 |
 set thisObject.[[dash list]] = $a
   Set the object's ⟦dash list⟧(#dash-list) to $a.
+set thisObject.[[explicitly set attr-element]][attribute.[[reflected content attribute name]]] = givenValue
+  Set ⟦this⟧(webidl#this)'s ⟦explicitly set _attr_-element⟧(#explicitly-set-attr-element) to a weak reference to the given value.
+set thisObject.[[explicitly set attr-element]][attribute.[[reflected content attribute name]]] = null
+  Set ⟦this⟧(webidl#this)'s ⟦explicitly set _attr_-element⟧(#explicitly-set-attr-element) to null.
+set thisObject.[[explicitly set attr-elements]][attribute.[[reflected content attribute name]]] = $a
+  Set ⟦this⟧(webidl#this)'s ⟦explicitly set _attr_-elements⟧(#explicitly-set-attr-elements) to $a.
+set thisObject.[[explicitly set attr-elements]][attribute.[[reflected content attribute name]]] = null
+  Set ⟦this⟧(webidl#this)'s ⟦explicitly set _attr_-elements⟧(#explicitly-set-attr-elements) to null.
 set thisObject.[[transformation matrix]] = The2DMatrixOf($a)
   Reset the pattern's transformation matrix to $a.
 while $a

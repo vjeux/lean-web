@@ -1,0 +1,143 @@
+# Which attributes have states (§2.3.3). A state is called by its canonical keyword here, and one that no keyword maps to by its name, `~No CORS~`.
+
+helper enumerated-attribute: “an attribute's value, a set of keyword/state mappings, and three possible special states”: the invalid value default, the missing value default and the empty value default, each ~none~ where the attribute has none
+
+  fields enumerated attribute
+    [[name]]: String
+
+helper enumerated-attribute: “an attribute's value, a set of keyword/state mappings, and three possible special states”: the invalid value default, the missing value default and the empty value default, each ~none~ where the attribute has none
+
+  fields enumerated attribute
+    [[keywords]]: List of Record
+
+helper enumerated-attribute: “an attribute's value, a set of keyword/state mappings, and three possible special states”: the invalid value default, the missing value default and the empty value default, each ~none~ where the attribute has none
+
+  fields enumerated attribute
+    [[missing value default]]: String | Enum default ~none~
+
+helper enumerated-attribute: “an attribute's value, a set of keyword/state mappings, and three possible special states”: the invalid value default, the missing value default and the empty value default, each ~none~ where the attribute has none
+
+  fields enumerated attribute
+    [[invalid value default]]: String | Enum default ~none~
+
+helper enumerated-attribute: “an attribute's value, a set of keyword/state mappings, and three possible special states”: the invalid value default, the missing value default and the empty value default, each ~none~ where the attribute has none
+
+  fields enumerated attribute
+    [[empty value default]]: String | Enum default ~none~
+
+clause keywords-and-enumerated-attributes: To determine the state of an attribute, use the following steps:
+
+  operation StateOfAnEnumeratedAttribute(attribute, value)
+    if value is null then
+      if attribute.[[missing value default]] is not ~none~ then return attribute.[[missing value default]]
+      else return null
+    if MappingOfTheKeyword(attribute, value) is not null then return MappingOfTheKeyword(attribute, value).[[state]]
+    if attribute.[[empty value default]] is not ~none~ and value is "" then return attribute.[[empty value default]]
+    if attribute.[[invalid value default]] is not ~none~ then return attribute.[[invalid value default]]
+    return null
+
+helper enumerated-attribute: “If the attribute's value is an ASCII case-insensitive match for one of the keywords defined for the attribute”: the keyword with its state, or null
+
+  operation MappingOfTheKeyword(attribute, value)
+    for each one in attribute.[[keywords]]
+      if IsAnASCIICaseInsensitiveMatch(value, one.[[keyword]]) is true then return one
+    return null
+
+clause canonical-keyword: For reflection purposes, states which have any keywords mapping to them are said to have a canonical keyword. This is determined as follows:
+
+  operation CanonicalKeyword(attribute, state)
+    if #listLength(KeywordsMappingTo(attribute, state)) is 1 then return KeywordsMappingTo(attribute, state)[0].[[keyword]]
+    if #listLength(ConformingKeywordsMappingTo(attribute, state)) is 1 then return ConformingKeywordsMappingTo(attribute, state)[0].[[keyword]]
+    if #listLength(ConformingKeywordsMappingTo(attribute, state)) is 2 and some one in ConformingKeywordsMappingTo(attribute, state) satisfies (one.[[keyword]] is "") then return (the one in ConformingKeywordsMappingTo(attribute, state) satisfying (one.[[keyword]] is not "")).[[keyword]]
+    return TheCanonicalKeywordThatIsGivenForTheAttribute(attribute, state)
+
+helper canonical-keyword: “will be explicitly given in the specification for the attribute”: the text gives it for no attribute that is reflected. Two of `autocapitalize` have two conforming keywords each, and its getter names the one that it returns (§6.8.7)
+
+  operation TheCanonicalKeywordThatIsGivenForTheAttribute(attribute, state)
+    assert attribute.[[name]] is "autocapitalize"
+    return state
+
+helper canonical-keyword: “keyword mapping to the given state”, none for a state that has no keyword
+
+  operation KeywordsMappingTo(attribute, state)
+    return all one in attribute.[[keywords]] satisfying (one.[[state]] is state)
+
+helper canonical-keyword: “conforming keyword mapping to the given state”
+
+  operation ConformingKeywordsMappingTo(attribute, state)
+    return all one in attribute.[[keywords]] satisfying (one.[[state]] is state and one.[[is conforming]] is true)
+
+helper enumerated-attribute: the state of an attribute of an element, null where there is none
+
+  operation StateOfTheAttribute(element, name)
+    return StateOfAnEnumeratedAttribute(TheEnumeratedAttribute(element, name), AttributeValue(element, name))
+
+helper enumerated-attribute: the state that an attribute with this name has by its value, for one that is of no element yet
+
+  operation StateOfAValue(name, value)
+    return StateOfAnEnumeratedAttribute(TheEnumeratedAttribute(null, name), value)
+
+helper enumerated-attribute: the states of an attribute, each called by its keyword, and its defaults in the order of the steps: for what is missing, for what no keyword matches, and for the empty string
+
+  operation EnumeratedAttribute(name, keywords, missing, invalid, empty)
+    let mappings = « »
+    for each keyword in keywords do #append(Record { [[keyword]]: keyword, [[state]]: keyword, [[is conforming]]: true }, mappings)
+    return new enumerated attribute { [[name]]: name, [[keywords]]: mappings, [[missing value default]]: missing, [[invalid value default]]: invalid, [[empty value default]]: empty }
+
+helper enumerated-attribute: the same with a keyword that is another one for a state
+
+  operation WithAnotherKeyword(attribute, keyword, state, isConforming)
+    #append(Record { [[keyword]]: keyword, [[state]]: state, [[is conforming]]: isConforming }, attribute.[[keywords]])
+    return attribute
+
+helper enumerated-attribute: “is an enumerated attribute with the following keywords and states”, with the sentence about its defaults, for every such attribute of HTML (§2.5.4 to §2.5.9, §3.2.6, §4, §6, §16.3); null for an attribute that is no enumerated one. `element` is null for an attribute of a token. The keywords of `as` are the preload destinations and the module preload destinations (§4.6.8.13, §4.6.8.19), with the script-like ones of Fetch (§2.2.5). For a `preload` of no known value the text leaves the state open (§4.8.11.5), and it is the Metadata state here, which it suggests (docs/open-points.md)
+
+  operation TheEnumeratedAttribute(element, name)
+    if name is "crossorigin" then return EnumeratedAttribute(name, « "anonymous", "use-credentials" », ~No CORS~, "anonymous", "anonymous")
+    if name is "referrerpolicy" then return EnumeratedAttribute(name, « "", "no-referrer", "no-referrer-when-downgrade", "same-origin", "origin", "strict-origin", "origin-when-cross-origin", "strict-origin-when-cross-origin", "unsafe-url" », "", "", ~none~)
+    if name is "loading" then return EnumeratedAttribute(name, « "lazy", "eager" », "eager", "eager", ~none~)
+    if name is "fetchpriority" then return EnumeratedAttribute(name, « "high", "low", "auto" », "auto", "auto", ~none~)
+    if name is "translate" then return EnumeratedAttribute(name, « "yes", "no" », ~Inherit~, ~Inherit~, "yes")
+    if name is "dir" then return EnumeratedAttribute(name, « "ltr", "rtl", "auto" », ~undefined~, ~undefined~, ~none~)
+    if name is "decoding" then return EnumeratedAttribute(name, « "sync", "async", "auto" », "auto", "auto", ~none~)
+    if name is "preload" then return EnumeratedAttribute(name, « "auto", "none", "metadata" », "metadata", "metadata", "auto")
+    if name is "colorspace" then return EnumeratedAttribute(name, « "limited-srgb", "display-p3" », "limited-srgb", "limited-srgb", ~none~)
+    if name is "command" then return EnumeratedAttribute(name, « "toggle-popover", "show-popover", "hide-popover", "close", "request-close", "show-modal" », ~Unknown~, ~Unknown~, ~none~)
+    if name is "formmethod" then return EnumeratedAttribute(name, « "get", "post", "dialog" », ~none~, "get", ~none~)
+    if name is "formenctype" then return EnumeratedAttribute(name, « "application/x-www-form-urlencoded", "multipart/form-data", "text/plain" », ~none~, "application/x-www-form-urlencoded", ~none~)
+    if name is "closedby" then return EnumeratedAttribute(name, « "any", "closerequest", "none" », ~Auto~, ~Auto~, ~none~)
+    if name is "shadowrootmode" then return EnumeratedAttribute(name, « "open", "closed" », ~None~, ~None~, ~none~)
+    if name is "shadowrootslotassignment" then return EnumeratedAttribute(name, « "named", "manual" », "named", "named", ~none~)
+    if name is "hidden" then return EnumeratedAttribute(name, « "hidden", "until-found" », ~Not Hidden~, "hidden", "hidden")
+    if name is "contenteditable" then return EnumeratedAttribute(name, « "true", "false", "plaintext-only" », ~Inherit~, ~Inherit~, "true")
+    if name is "spellcheck" then return EnumeratedAttribute(name, « "true", "false" », ~Default~, ~Default~, "true")
+    if name is "writingsuggestions" then return EnumeratedAttribute(name, « "true", "false" », ~Default~, "true", "true")
+    if name is "autocapitalize" then return WithAnotherKeyword(WithAnotherKeyword(EnumeratedAttribute(name, « "none", "sentences", "words", "characters" », ~Default~, "sentences", ~none~), "off", "none", true), "on", "sentences", true)
+    if name is "autocorrect" then return EnumeratedAttribute(name, « "on", "off" », "on", "on", "on")
+    if name is "inputmode" then return EnumeratedAttribute(name, « "none", "text", "tel", "url", "email", "numeric", "decimal", "search" », ~none~, ~none~, ~none~)
+    if name is "enterkeyhint" then return EnumeratedAttribute(name, « "enter", "done", "go", "next", "previous", "search", "send" », ~none~, ~none~, ~none~)
+    if name is "draggable" then return EnumeratedAttribute(name, « "true", "false" », ~Auto~, ~Auto~, ~none~)
+    if name is "popover" then return EnumeratedAttribute(name, « "auto", "manual", "hint" », ~No Popover~, "manual", "auto")
+    if name is "popovertargetaction" then return EnumeratedAttribute(name, « "toggle", "show", "hide" », "toggle", "toggle", ~none~)
+    if element is null then return null
+    if name is "as" and IsAnHTMLElementNamed(element, "link") is true then return EnumeratedAttribute(name, « "fetch", "font", "image", "script", "style", "track", "json", "text", "audioworklet", "paintworklet", "serviceworker", "sharedworker", "worker" », ~none~, ~none~, ~none~)
+    if name is "kind" and IsAnHTMLElementNamed(element, "track") is true then return EnumeratedAttribute(name, « "subtitles", "captions", "descriptions", "chapters", "metadata" », "subtitles", "metadata", ~none~)
+    if name is "shape" and IsAnHTMLElementNamed(element, "area") is true then return TheShapeOfAnArea()
+    if name is "scope" and IsAnHTMLElementNamed(element, "th") is true then return EnumeratedAttribute(name, « "row", "col", "rowgroup", "colgroup" », ~Auto~, ~Auto~, ~none~)
+    if name is "wrap" and IsAnHTMLElementNamed(element, "textarea") is true then return EnumeratedAttribute(name, « "soft", "hard" », "soft", "soft", ~none~)
+    if IsAnHTMLElementNamed(element, "form") is true then
+      if name is "method" then return EnumeratedAttribute(name, « "get", "post", "dialog" », "get", "get", ~none~)
+      if name is "enctype" then return EnumeratedAttribute(name, « "application/x-www-form-urlencoded", "multipart/form-data", "text/plain" », "application/x-www-form-urlencoded", "application/x-www-form-urlencoded", ~none~)
+      if name is "autocomplete" then return EnumeratedAttribute(name, « "on", "off" », "on", "on", ~none~)
+    if name is "type" and IsAnHTMLElementNamed(element, "input") is true then return EnumeratedAttribute(name, « "hidden", "text", "search", "tel", "url", "email", "password", "date", "month", "week", "time", "datetime-local", "number", "range", "color", "checkbox", "radio", "file", "submit", "image", "reset", "button" », "text", "text", ~none~)
+    if name is "type" and IsAnHTMLElementNamed(element, "button") is true then return EnumeratedAttribute(name, « "submit", "reset", "button" », ~Auto~, ~Auto~, ~none~)
+    if name is "behavior" and IsAnHTMLElementNamed(element, "marquee") is true then return EnumeratedAttribute(name, « "scroll", "slide", "alternate" », "scroll", "scroll", ~none~)
+    if name is "direction" and IsAnHTMLElementNamed(element, "marquee") is true then return EnumeratedAttribute(name, « "left", "right", "up", "down" », "left", "left", ~none~)
+    return null
+
+helper attr-area-shape: the states of the `shape` attribute, of whose keywords three are not conforming (§4.8.14)
+
+  operation TheShapeOfAnArea()
+    let attribute = EnumeratedAttribute("shape", « "circle", "default", "poly", "rect" », "rect", "rect", ~none~)
+    return WithAnotherKeyword(WithAnotherKeyword(WithAnotherKeyword(attribute, "circ", "circle", false), "polygon", "poly", false), "rectangle", "rect", false)
+

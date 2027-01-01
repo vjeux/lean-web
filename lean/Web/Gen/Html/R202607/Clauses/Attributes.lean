@@ -103,12 +103,20 @@ def «attribute change steps of html» : Alg :=
                   .var n%"oldValue",
                   .var n%"value",
                   .var n%"namespace"])] [],
-        .if_ 0x0A (.is (.var n%"namespace") (.lit .null))
+        .perform 0x0A
+          (.call n%"AttributeChangeStepsForReflectedElements"
+            [
+              .var n%"element",
+              .var n%"localName",
+              .var n%"oldValue",
+              .var n%"value",
+              .var n%"namespace"]),
+        .if_ 0x0B (.is (.var n%"namespace") (.lit .null))
           [
-            .perform 0x0A00
+            .perform 0x0B00
               (.call n%"WhatTheAttributeDoes"
                 [.var n%"element", .var n%"localName", .var n%"oldValue", .var n%"value"])] [],
-        .return_ 0x0B (.lit (.enum n%"unused"))] }
+        .return_ 0x0C (.lit (.enum n%"unused"))] }
 
 def «WhatTheAttributeDoes» : Alg :=
   { id := n%"WhatTheAttributeDoes",

@@ -28,10 +28,10 @@ const PROFILES: &str = "profiles/webidl";
 /// The profile that does as the texts say: the one that there is.
 const STANDARD: &str = "standard";
 
-/// What no browser is asked by the page of the suite, and has to be so of a realm: the names in `Run.InterfacesTest`, `Run.FetchTest`, `Run.StreamsTest`, `Run.StructuredTest` and `Run.HandlersTest`. The program refuses one that they don't have.
+/// What no browser is asked by the page of the suite, and has to be so of a realm: the names in `Run.InterfacesTest`, `Run.FetchTest`, `Run.ReflectingTest`, `Run.StreamsTest`, `Run.StructuredTest` and `Run.HandlersTest`. The program refuses one that they don't have.
 /// spec 013 FR5, spec 016 FR5: the functions that only a table of WebAssembly refers to, and the task source that `WebAssembly.compile` does not provide; spec 020 FR1, spec 002 FR1: what DOM and Fetch were corrected for, and Fetch's own tables; spec 020 FR1: headers and
 /// responses that a script makes, and programs with streams, with clones of values and with event handlers; spec 020 FR2: what Web IDL was corrected for, and an extended attribute at a part of an interface.
-const HELD: [&str; 44] = [
+const HELD: [&str; 51] = [
     "a_page_keeps_the_functions_of_a_table",
     "names_of_attributes_in_a_processing_instruction",
     "equal_nodes",
@@ -54,6 +54,13 @@ const HELD: [&str; 44] = [
     "overridden_fetches",
     "what_requests_have",
     "aborted_with_a_filtered_response",
+    "strings_reflect",
+    "nullable_strings_reflect",
+    "booleans_and_token_lists_reflect",
+    "numbers_reflect",
+    "doubles_reflect",
+    "scalar_value_strings_reflect",
+    "elements_reflect",
     "a_stream_is_read_to_its_end",
     "pipes_and_transforms",
     "a_pipe_is_aborted",

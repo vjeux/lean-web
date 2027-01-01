@@ -63,7 +63,7 @@ helper attr-dir: “_element_'s `dir` attribute state”: the keywords `ltr`, `r
 
   operation TheStateOfDir(element)
     if element is not an Object with slot [[HTMLElement]] then return ~undefined~
-    return TheStateAmong(AttributeValue(element, "dir"), « "ltr", "rtl", "auto" », ~undefined~, ~undefined~)
+    return StateOfTheAttribute(element, "dir")
 
 helper attr-input-type: “an `input` element whose `type` attribute is in the Telephone state”: a state is called by its keyword, and the one of an attribute that is not there or that says none of them is Text
 
@@ -74,7 +74,7 @@ helper attr-input-type: “an `input` element whose `type` attribute is in the T
 helper attr-input-type: “The `type` attribute … is an enumerated attribute with the following keywords and states”
 
   operation TheStateOfAnInput(element)
-    return TheStateAmong(AttributeValue(element, "type"), « "hidden", "text", "search", "tel", "url", "email", "password", "date", "month", "week", "time", "datetime-local", "number", "range", "color", "checkbox", "radio", "file", "submit", "image", "reset", "button" », "text", "text")
+    return StateOfTheAttribute(element, "type")
 
 prose auto-directionality-form-associated-elements: The auto-directionality form-associated elements are: • `input` elements whose `type` attribute is in the Hidden, Text, Search, Telephone, URL, Email, Password, Submit Button, Reset Button, or Button state, and • `textarea` elements.
 

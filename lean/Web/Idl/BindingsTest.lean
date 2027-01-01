@@ -234,6 +234,38 @@ theorem names_of_what_an_object_has :
         | some (v, σ) => Web.InfraTest.same (show_ σ 2 v) (.xs [.e n%"Prototype", .e n%"MapData"])
         | none => false) = true := by decide +kernel
 
+/-! ## Attributes that reflect a content attribute (HTML §2.6.2) -/
+
+idl_fragment thatReflects := "[Exposed=Window] interface Reflecting {
+  [Reflect] attribute DOMString httpEquivalent; [Reflect=\"accept-charset\"] attribute DOMString charset; [ReflectSetter] attribute long index; [ReflectURL] attribute USVString source;
+  [Reflect, ReflectDefault=-2, ReflectRange=(0, 1000)] attribute unsigned long span; [ReflectPositive, ReflectDefault=1.5] attribute double most; attribute DOMString plain; };"
+
+/-- What a path leads to below an attribute of `Reflecting`, by its place, for a program that has the algorithms with these names. -/
+def reflected (place : Nat) (path : List At) (algorithms : List Name := []) : V := match M.alloc M.empty n%"Record" [] with
+  | (agent, σ) =>
+    let S : Source := { declared := declared thatReflects { other := fun _ => none, isDefined := algorithms.contains }, slots := .leaf, params := fun _ => none }
+    match ask S n%"TheInterface" [.str (M.strLit u%"Reflecting")] σ agent with
+    | some (v, σ) => match follow σ v [.field n%"regular attributes", .item place, .field n%"getter steps"], follow σ v [.field n%"regular attributes", .item place, .field n%"setter steps"], path with
+      | getter, _, [] => match getter with | .closure id _ => .e id | .alg id => .e id | _ => .other
+      | _, .closure _ [held], [.field n%"set"] => show_ σ 1 (follow σ held [.field n%"reflected content attribute name"])
+      | _, .alg id, [.field n%"set"] => .e id
+      | .closure _ [held], _, path => show_ σ 1 (follow σ held path)
+      | _, _, _ => .other
+    | none => .other
+
+/-- spec 020 FR2, FR1 (HTML §2.6.2): the getter and the setter of an attribute that reflects hold how it does: the name in `[Reflect]`, or that of the attribute in ASCII lowercase; what `[ReflectURL]` and `[ReflectPositive]` limit;
+the range and the default value. `[ReflectSetter]` is about the setter alone, and steps that a text has for an attribute go first. -/
+theorem attributes_that_reflect :
+    let same := Web.InfraTest.same
+    let all := n%"get and set of a reflected IDL attribute"
+    same (reflected 0 []) (.e all) = true ∧ same (reflected 0 [.field n%"reflected content attribute name"]) (.s u%"httpequivalent") = true ∧
+    same (reflected 1 [.field n%"reflected content attribute name"]) (.s u%"accept-charset") = true ∧ same (reflected 1 [.field n%"set"]) (.s u%"accept-charset") = true ∧
+    same (reflected 2 []) (.e n%"get Reflecting.index") = true ∧ same (reflected 2 [.field n%"set"]) (.s u%"index") = true ∧
+    same (reflected 3 [.field n%"treated as a URL"]) (.b true) = true ∧ same (reflected 0 [.field n%"treated as a URL"]) (.b false) = true ∧
+    same (reflected 4 [.field n%"default value"]) (.n (-2)) = true ∧ same (reflected 4 [.field n%"clamped to the range"]) (.b true) = true ∧ same (reflected 4 [.field n%"clampedMax"]) (.n 1000) = true ∧
+    same (reflected 5 [.field n%"limited to only positive numbers"]) (.b true) = true ∧ same (reflected 5 [.field n%"limited to only positive numbers with fallback"]) (.b false) = true ∧
+    same (reflected 6 []) (.e n%"get Reflecting.plain") = true ∧ same (reflected 0 [] [n%"get Reflecting.httpEquivalent"]) (.e n%"get Reflecting.httpEquivalent") = true := by decide +kernel
+
 /-! ## IDL of its time -/
 
 idl_fragment withAliases :="[Exposed=Window, LegacyWindowAlias=(Matrix, Other)] interface New { }; [Exposed=Window] interface Matrix { };"

@@ -13,9 +13,13 @@ WindowOrWorkerGlobalScope.createImageBitmap: CreateAnImageBitmap
 WindowOrWorkerGlobalScope.createImageBitmap#2: CreateAnImageBitmap
 deserialization steps of ImageBitmap: TheImageBitmapInterfaceDeserializationSteps
 deserialization steps of ImageData: TheImageDataInterfaceDeserializationSteps
+get HTMLInputElement.formEnctype: get HTMLButtonElement.formEnctype
+get HTMLInputElement.formMethod: get HTMLButtonElement.formMethod
 new ImageData#2: new ImageDataOfDomImagedataWithData
 serialization steps of ImageBitmap: TheImageBitmapInterfaceSerializationSteps
 serialization steps of ImageData: TheImageDataInterfaceSerializationSteps
+set HTMLInputElement.formEnctype: set HTMLButtonElement.formEnctype
+set HTMLInputElement.formMethod: set HTMLButtonElement.formMethod
 transfer steps of ImageBitmap: TheImageBitmapInterfaceTransferSteps
 transfer steps of OffscreenCanvas: TheTransferStepsOfOffscreenCanvas
 transfer-receiving steps of ImageBitmap: TheImageBitmapInterfaceTransferReceivingSteps

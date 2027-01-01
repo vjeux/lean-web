@@ -128,6 +128,13 @@ def «a new document rule selector predicate» : Alg :=
     quantities := true,
     body := .steps [.return_ 0x01 (.var n%"given")] }
 
+def «a new enumerated attribute» : Alg :=
+  { id := n%"a new enumerated attribute",
+    clause := n%"enumerated-attribute",
+    params := [{ name := n%"given" }],
+    quantities := true,
+    body := .steps [.return_ 0x01 (.var n%"given")] }
+
 def «a new event handler» : Alg :=
   { id := n%"a new event handler",
     clause := n%"event-handler-value",
@@ -166,6 +173,44 @@ def «a new prefetch candidate» : Alg :=
     params := [{ name := n%"given" }],
     quantities := true,
     body := .steps [.return_ 0x01 (.var n%"given")] }
+
+def «a new reflected IDL attribute» : Alg :=
+  { id := n%"a new reflected IDL attribute",
+    clause := n%"reflected-content-attribute-name",
+    params := [{ name := n%"given" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01 (.not (.hasField (.var n%"given") n%"type"))
+          [.set 0x0100 (.field (.var n%"given") n%"type") (.lit .null)] [],
+        .if_ 0x02 (.not (.hasField (.var n%"given") n%"limited to only known values"))
+          [
+            .set 0x0200 (.field (.var n%"given") n%"limited to only known values")
+              (.lit (.bool false))] [],
+        .if_ 0x03 (.not (.hasField (.var n%"given") n%"treated as a URL"))
+          [.set 0x0300 (.field (.var n%"given") n%"treated as a URL") (.lit (.bool false))] [],
+        .if_ 0x04 (.not (.hasField (.var n%"given") n%"limited to only non-negative numbers"))
+          [
+            .set 0x0400 (.field (.var n%"given") n%"limited to only non-negative numbers")
+              (.lit (.bool false))] [],
+        .if_ 0x05 (.not (.hasField (.var n%"given") n%"default value"))
+          [.set 0x0500 (.field (.var n%"given") n%"default value") (.lit .null)] [],
+        .if_ 0x06 (.not (.hasField (.var n%"given") n%"limited to only positive numbers"))
+          [
+            .set 0x0600 (.field (.var n%"given") n%"limited to only positive numbers")
+              (.lit (.bool false))] [],
+        .if_ 0x07
+          (.not (.hasField (.var n%"given") n%"limited to only positive numbers with fallback"))
+          [
+            .set 0x0700 (.field (.var n%"given") n%"limited to only positive numbers with fallback")
+              (.lit (.bool false))] [],
+        .if_ 0x08 (.not (.hasField (.var n%"given") n%"clamped to the range"))
+          [.set 0x0800 (.field (.var n%"given") n%"clamped to the range") (.lit (.bool false))] [],
+        .if_ 0x09 (.not (.hasField (.var n%"given") n%"clampedMin"))
+          [.set 0x0900 (.field (.var n%"given") n%"clampedMin") (.lit (.math 0 1))] [],
+        .if_ 0x0A (.not (.hasField (.var n%"given") n%"clampedMax"))
+          [.set 0x0A00 (.field (.var n%"given") n%"clampedMax") (.lit (.math 0 1))] [],
+        .return_ 0x0B (.var n%"given")] }
 
 def «a new similar-origin window agent of html» : Alg :=
   { id := n%"a new similar-origin window agent of html",

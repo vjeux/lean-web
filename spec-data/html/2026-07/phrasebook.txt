@@ -145,7 +145,6 @@ syntax-start-tag: no steps
 syntax-end-tag: no steps
 rel-alternate:rel-alternate+1: no steps
 the-source-element:the-picture-element-7: no steps
-keywords-and-enumerated-attributes: operation StateOfTheAttribute(element, attribute)
 template-contents: field template contents
 making-entire-documents-editable:-the-designmode-idl-attribute:designMode-2: operation set Document.designMode(thisObject, givenValue)
 valid-custom-element-name: condition IsAValidCustomElementName(name)

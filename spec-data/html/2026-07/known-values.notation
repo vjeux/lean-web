@@ -1,0 +1,409 @@
+# Attributes of elements that reflect an enumerated content attribute, “limited to only known values” (§2.6.1). Each has a sentence in the section of its element, and no extended attribute says it.
+
+prose dom-dir: The `dir` IDL attribute on an element must reflect the `dir` content attribute of that element, limited to only known values.
+
+  operation get HTMLElement.dir(thisObject)
+    return ReflectAString(thisObject, LimitedToOnlyKnownValues("dir"))
+
+prose dom-dir: The `dir` IDL attribute on an element must reflect the `dir` content attribute of that element, limited to only known values.
+
+  operation set HTMLElement.dir(thisObject, givenValue)
+    perform SetAReflectedString(thisObject, LimitedToOnlyKnownValues("dir"), givenValue)
+
+prose dom-link-as: The `as` IDL attribute must reflect the `as` content attribute, limited to only known values.
+
+  operation get HTMLLinkElement.as(thisObject)
+    return ReflectAString(thisObject, LimitedToOnlyKnownValues("as"))
+
+prose dom-link-as: The `as` IDL attribute must reflect the `as` content attribute, limited to only known values.
+
+  operation set HTMLLinkElement.as(thisObject, givenValue)
+    perform SetAReflectedString(thisObject, LimitedToOnlyKnownValues("as"), givenValue)
+
+prose dom-link-crossorigin: The `crossOrigin` IDL attribute must reflect the `crossorigin` content attribute, limited to only known values.
+
+  operation get HTMLLinkElement.crossOrigin(thisObject)
+    return ReflectANullableString(thisObject, LimitedToOnlyKnownValues("crossorigin"))
+
+prose dom-link-crossorigin: The `crossOrigin` IDL attribute must reflect the `crossorigin` content attribute, limited to only known values.
+
+  operation set HTMLLinkElement.crossOrigin(thisObject, givenValue)
+    perform SetAReflectedNullableString(thisObject, LimitedToOnlyKnownValues("crossorigin"), givenValue)
+
+prose dom-link-referrerpolicy: The `referrerPolicy` IDL attribute must reflect the `referrerpolicy` content attribute, limited to only known values.
+
+  operation get HTMLLinkElement.referrerPolicy(thisObject)
+    return ReflectAString(thisObject, LimitedToOnlyKnownValues("referrerpolicy"))
+
+prose dom-link-referrerpolicy: The `referrerPolicy` IDL attribute must reflect the `referrerpolicy` content attribute, limited to only known values.
+
+  operation set HTMLLinkElement.referrerPolicy(thisObject, givenValue)
+    perform SetAReflectedString(thisObject, LimitedToOnlyKnownValues("referrerpolicy"), givenValue)
+
+prose dom-link-fetchpriority: The `fetchPriority` IDL attribute must reflect the `fetchpriority` content attribute, limited to only known values.
+
+  operation get HTMLLinkElement.fetchPriority(thisObject)
+    return ReflectAString(thisObject, LimitedToOnlyKnownValues("fetchpriority"))
+
+prose dom-link-fetchpriority: The `fetchPriority` IDL attribute must reflect the `fetchpriority` content attribute, limited to only known values.
+
+  operation set HTMLLinkElement.fetchPriority(thisObject, givenValue)
+    perform SetAReflectedString(thisObject, LimitedToOnlyKnownValues("fetchpriority"), givenValue)
+
+prose dom-a-referrerpolicy: The IDL attribute `referrerPolicy` must reflect the `referrerpolicy` content attribute, limited to only known values.
+
+  operation get HTMLAnchorElement.referrerPolicy(thisObject)
+    return ReflectAString(thisObject, LimitedToOnlyKnownValues("referrerpolicy"))
+
+prose dom-a-referrerpolicy: The IDL attribute `referrerPolicy` must reflect the `referrerpolicy` content attribute, limited to only known values.
+
+  operation set HTMLAnchorElement.referrerPolicy(thisObject, givenValue)
+    perform SetAReflectedString(thisObject, LimitedToOnlyKnownValues("referrerpolicy"), givenValue)
+
+prose dom-img-crossorigin: The `crossOrigin` IDL attribute must reflect the `crossorigin` content attribute, limited to only known values.
+
+  operation get HTMLImageElement.crossOrigin(thisObject)
+    return ReflectANullableString(thisObject, LimitedToOnlyKnownValues("crossorigin"))
+
+prose dom-img-crossorigin: The `crossOrigin` IDL attribute must reflect the `crossorigin` content attribute, limited to only known values.
+
+  operation set HTMLImageElement.crossOrigin(thisObject, givenValue)
+    perform SetAReflectedNullableString(thisObject, LimitedToOnlyKnownValues("crossorigin"), givenValue)
+
+prose dom-img-referrerpolicy: The `referrerPolicy` IDL attribute must reflect the `referrerpolicy` content attribute, limited to only known values.
+
+  operation get HTMLImageElement.referrerPolicy(thisObject)
+    return ReflectAString(thisObject, LimitedToOnlyKnownValues("referrerpolicy"))
+
+prose dom-img-referrerpolicy: The `referrerPolicy` IDL attribute must reflect the `referrerpolicy` content attribute, limited to only known values.
+
+  operation set HTMLImageElement.referrerPolicy(thisObject, givenValue)
+    perform SetAReflectedString(thisObject, LimitedToOnlyKnownValues("referrerpolicy"), givenValue)
+
+prose dom-img-decoding: The `decoding` IDL attribute must reflect the `decoding` content attribute, limited to only known values.
+
+  operation get HTMLImageElement.decoding(thisObject)
+    return ReflectAString(thisObject, LimitedToOnlyKnownValues("decoding"))
+
+prose dom-img-decoding: The `decoding` IDL attribute must reflect the `decoding` content attribute, limited to only known values.
+
+  operation set HTMLImageElement.decoding(thisObject, givenValue)
+    perform SetAReflectedString(thisObject, LimitedToOnlyKnownValues("decoding"), givenValue)
+
+prose dom-img-loading: The `loading` IDL attribute must reflect the `loading` content attribute, limited to only known values.
+
+  operation get HTMLImageElement.loading(thisObject)
+    return ReflectAString(thisObject, LimitedToOnlyKnownValues("loading"))
+
+prose dom-img-loading: The `loading` IDL attribute must reflect the `loading` content attribute, limited to only known values.
+
+  operation set HTMLImageElement.loading(thisObject, givenValue)
+    perform SetAReflectedString(thisObject, LimitedToOnlyKnownValues("loading"), givenValue)
+
+prose dom-img-fetchpriority: The `fetchPriority` IDL attribute must reflect the `fetchpriority` content attribute, limited to only known values.
+
+  operation get HTMLImageElement.fetchPriority(thisObject)
+    return ReflectAString(thisObject, LimitedToOnlyKnownValues("fetchpriority"))
+
+prose dom-img-fetchpriority: The `fetchPriority` IDL attribute must reflect the `fetchpriority` content attribute, limited to only known values.
+
+  operation set HTMLImageElement.fetchPriority(thisObject, givenValue)
+    perform SetAReflectedString(thisObject, LimitedToOnlyKnownValues("fetchpriority"), givenValue)
+
+prose dom-iframe-referrerpolicy: The `referrerPolicy` IDL attribute must reflect the `referrerpolicy` content attribute, limited to only known values.
+
+  operation get HTMLIFrameElement.referrerPolicy(thisObject)
+    return ReflectAString(thisObject, LimitedToOnlyKnownValues("referrerpolicy"))
+
+prose dom-iframe-referrerpolicy: The `referrerPolicy` IDL attribute must reflect the `referrerpolicy` content attribute, limited to only known values.
+
+  operation set HTMLIFrameElement.referrerPolicy(thisObject, givenValue)
+    perform SetAReflectedString(thisObject, LimitedToOnlyKnownValues("referrerpolicy"), givenValue)
+
+prose dom-iframe-loading: The `loading` IDL attribute must reflect the `loading` content attribute, limited to only known values.
+
+  operation get HTMLIFrameElement.loading(thisObject)
+    return ReflectAString(thisObject, LimitedToOnlyKnownValues("loading"))
+
+prose dom-iframe-loading: The `loading` IDL attribute must reflect the `loading` content attribute, limited to only known values.
+
+  operation set HTMLIFrameElement.loading(thisObject, givenValue)
+    perform SetAReflectedString(thisObject, LimitedToOnlyKnownValues("loading"), givenValue)
+
+prose dom-track-kind: The `kind` IDL attribute must reflect the content attribute of the same name, limited to only known values.
+
+  operation get HTMLTrackElement.kind(thisObject)
+    return ReflectAString(thisObject, LimitedToOnlyKnownValues("kind"))
+
+prose dom-track-kind: The `kind` IDL attribute must reflect the content attribute of the same name, limited to only known values.
+
+  operation set HTMLTrackElement.kind(thisObject, givenValue)
+    perform SetAReflectedString(thisObject, LimitedToOnlyKnownValues("kind"), givenValue)
+
+prose dom-media-loading: The `loading` IDL attribute must reflect the `loading` content attribute, limited to only known values.
+
+  operation get HTMLMediaElement.loading(thisObject)
+    return ReflectAString(thisObject, LimitedToOnlyKnownValues("loading"))
+
+prose dom-media-loading: The `loading` IDL attribute must reflect the `loading` content attribute, limited to only known values.
+
+  operation set HTMLMediaElement.loading(thisObject, givenValue)
+    perform SetAReflectedString(thisObject, LimitedToOnlyKnownValues("loading"), givenValue)
+
+prose dom-media-crossorigin: The `crossOrigin` IDL attribute must reflect the `crossorigin` content attribute, limited to only known values.
+
+  operation get HTMLMediaElement.crossOrigin(thisObject)
+    return ReflectANullableString(thisObject, LimitedToOnlyKnownValues("crossorigin"))
+
+prose dom-media-crossorigin: The `crossOrigin` IDL attribute must reflect the `crossorigin` content attribute, limited to only known values.
+
+  operation set HTMLMediaElement.crossOrigin(thisObject, givenValue)
+    perform SetAReflectedNullableString(thisObject, LimitedToOnlyKnownValues("crossorigin"), givenValue)
+
+prose dom-media-preload: The `preload` IDL attribute must reflect the content attribute of the same name, limited to only known values.
+
+  operation get HTMLMediaElement.preload(thisObject)
+    return ReflectAString(thisObject, LimitedToOnlyKnownValues("preload"))
+
+prose dom-media-preload: The `preload` IDL attribute must reflect the content attribute of the same name, limited to only known values.
+
+  operation set HTMLMediaElement.preload(thisObject, givenValue)
+    perform SetAReflectedString(thisObject, LimitedToOnlyKnownValues("preload"), givenValue)
+
+prose dom-area-referrerpolicy: The IDL attribute `referrerPolicy` must reflect the `referrerpolicy` content attribute, limited to only known values.
+
+  operation get HTMLAreaElement.referrerPolicy(thisObject)
+    return ReflectAString(thisObject, LimitedToOnlyKnownValues("referrerpolicy"))
+
+prose dom-area-referrerpolicy: The IDL attribute `referrerPolicy` must reflect the `referrerpolicy` content attribute, limited to only known values.
+
+  operation set HTMLAreaElement.referrerPolicy(thisObject, givenValue)
+    perform SetAReflectedString(thisObject, LimitedToOnlyKnownValues("referrerpolicy"), givenValue)
+
+prose dom-th-scope: The `scope` IDL attribute must reflect the content attribute of the same name, limited to only known values.
+
+  operation get HTMLTableCellElement.scope(thisObject)
+    return ReflectAString(thisObject, LimitedToOnlyKnownValues("scope"))
+
+prose dom-th-scope: The `scope` IDL attribute must reflect the content attribute of the same name, limited to only known values.
+
+  operation set HTMLTableCellElement.scope(thisObject, givenValue)
+    perform SetAReflectedString(thisObject, LimitedToOnlyKnownValues("scope"), givenValue)
+
+prose dom-form-autocomplete: The `autocomplete` IDL attribute must reflect the content attribute of the same name, limited to only known values.
+
+  operation get HTMLFormElement.autocomplete(thisObject)
+    return ReflectAString(thisObject, LimitedToOnlyKnownValues("autocomplete"))
+
+prose dom-form-autocomplete: The `autocomplete` IDL attribute must reflect the content attribute of the same name, limited to only known values.
+
+  operation set HTMLFormElement.autocomplete(thisObject, givenValue)
+    perform SetAReflectedString(thisObject, LimitedToOnlyKnownValues("autocomplete"), givenValue)
+
+prose dom-input-colorspace: The `colorSpace` IDL attribute must reflect the `colorspace` content attribute, limited to only known values.
+
+  operation get HTMLInputElement.colorSpace(thisObject)
+    return ReflectAString(thisObject, LimitedToOnlyKnownValues("colorspace"))
+
+prose dom-input-colorspace: The `colorSpace` IDL attribute must reflect the `colorspace` content attribute, limited to only known values.
+
+  operation set HTMLInputElement.colorSpace(thisObject, givenValue)
+    perform SetAReflectedString(thisObject, LimitedToOnlyKnownValues("colorspace"), givenValue)
+
+prose dom-input-type: The `type` IDL attribute must reflect the respective content attribute of the same name, limited to only known values.
+
+  operation get HTMLInputElement.type(thisObject)
+    return ReflectAString(thisObject, LimitedToOnlyKnownValues("type"))
+
+prose dom-input-type: The `type` IDL attribute must reflect the respective content attribute of the same name, limited to only known values.
+
+  operation set HTMLInputElement.type(thisObject, givenValue)
+    perform SetAReflectedString(thisObject, LimitedToOnlyKnownValues("type"), givenValue)
+
+prose dom-fs-method: The `method` and `enctype` IDL attributes must reflect the respective content attributes of the same name, limited to only known values.
+
+  operation get HTMLFormElement.method(thisObject)
+    return ReflectAString(thisObject, LimitedToOnlyKnownValues("method"))
+
+prose dom-fs-method: The `method` and `enctype` IDL attributes must reflect the respective content attributes of the same name, limited to only known values.
+
+  operation set HTMLFormElement.method(thisObject, givenValue)
+    perform SetAReflectedString(thisObject, LimitedToOnlyKnownValues("method"), givenValue)
+
+prose dom-fs-enctype: The `method` and `enctype` IDL attributes must reflect the respective content attributes of the same name, limited to only known values.
+
+  operation get HTMLFormElement.enctype(thisObject)
+    return ReflectAString(thisObject, LimitedToOnlyKnownValues("enctype"))
+
+prose dom-fs-enctype: The `method` and `enctype` IDL attributes must reflect the respective content attributes of the same name, limited to only known values.
+
+  operation set HTMLFormElement.enctype(thisObject, givenValue)
+    perform SetAReflectedString(thisObject, LimitedToOnlyKnownValues("enctype"), givenValue)
+
+prose dom-fs-encoding: The `encoding` IDL attribute must reflect the `enctype` content attribute, limited to only known values.
+
+  operation get HTMLFormElement.encoding(thisObject)
+    return ReflectAString(thisObject, LimitedToOnlyKnownValues("enctype"))
+
+prose dom-fs-encoding: The `encoding` IDL attribute must reflect the `enctype` content attribute, limited to only known values.
+
+  operation set HTMLFormElement.encoding(thisObject, givenValue)
+    perform SetAReflectedString(thisObject, LimitedToOnlyKnownValues("enctype"), givenValue)
+
+prose dom-fs-formenctype: The `formEnctype` IDL attribute must reflect the `formenctype` content attribute, limited to only known values.
+
+  operation get HTMLButtonElement.formEnctype(thisObject)
+    where also("HTMLInputElement")
+    return ReflectAString(thisObject, LimitedToOnlyKnownValues("formenctype"))
+
+prose dom-fs-formenctype: The `formEnctype` IDL attribute must reflect the `formenctype` content attribute, limited to only known values.
+
+  operation set HTMLButtonElement.formEnctype(thisObject, givenValue)
+    where also("HTMLInputElement")
+    perform SetAReflectedString(thisObject, LimitedToOnlyKnownValues("formenctype"), givenValue)
+
+prose dom-fs-formmethod: The `formMethod` IDL attribute must reflect the `formmethod` content attribute, limited to only known values.
+
+  operation get HTMLButtonElement.formMethod(thisObject)
+    where also("HTMLInputElement")
+    return ReflectAString(thisObject, LimitedToOnlyKnownValues("formmethod"))
+
+prose dom-fs-formmethod: The `formMethod` IDL attribute must reflect the `formmethod` content attribute, limited to only known values.
+
+  operation set HTMLButtonElement.formMethod(thisObject, givenValue)
+    where also("HTMLInputElement")
+    perform SetAReflectedString(thisObject, LimitedToOnlyKnownValues("formmethod"), givenValue)
+
+prose dom-script-crossorigin: The `crossOrigin` IDL attribute must reflect the `crossorigin` content attribute, limited to only known values.
+
+  operation get HTMLScriptElement.crossOrigin(thisObject)
+    return ReflectANullableString(thisObject, LimitedToOnlyKnownValues("crossorigin"))
+
+prose dom-script-crossorigin: The `crossOrigin` IDL attribute must reflect the `crossorigin` content attribute, limited to only known values.
+
+  operation set HTMLScriptElement.crossOrigin(thisObject, givenValue)
+    perform SetAReflectedNullableString(thisObject, LimitedToOnlyKnownValues("crossorigin"), givenValue)
+
+prose dom-script-referrerpolicy: The `referrerPolicy` IDL attribute must reflect the `referrerpolicy` content attribute, limited to only known values.
+
+  operation get HTMLScriptElement.referrerPolicy(thisObject)
+    return ReflectAString(thisObject, LimitedToOnlyKnownValues("referrerpolicy"))
+
+prose dom-script-referrerpolicy: The `referrerPolicy` IDL attribute must reflect the `referrerpolicy` content attribute, limited to only known values.
+
+  operation set HTMLScriptElement.referrerPolicy(thisObject, givenValue)
+    perform SetAReflectedString(thisObject, LimitedToOnlyKnownValues("referrerpolicy"), givenValue)
+
+prose dom-script-fetchpriority: The `fetchPriority` IDL attribute must reflect the `fetchpriority` content attribute, limited to only known values.
+
+  operation get HTMLScriptElement.fetchPriority(thisObject)
+    return ReflectAString(thisObject, LimitedToOnlyKnownValues("fetchpriority"))
+
+prose dom-script-fetchpriority: The `fetchPriority` IDL attribute must reflect the `fetchpriority` content attribute, limited to only known values.
+
+  operation set HTMLScriptElement.fetchPriority(thisObject, givenValue)
+    perform SetAReflectedString(thisObject, LimitedToOnlyKnownValues("fetchpriority"), givenValue)
+
+prose dom-template-shadowrootmode: The `shadowRootMode` IDL attribute must reflect the `shadowrootmode` content attribute, limited to only known values.
+
+  operation get HTMLTemplateElement.shadowRootMode(thisObject)
+    return ReflectAString(thisObject, LimitedToOnlyKnownValues("shadowrootmode"))
+
+prose dom-template-shadowrootmode: The `shadowRootMode` IDL attribute must reflect the `shadowrootmode` content attribute, limited to only known values.
+
+  operation set HTMLTemplateElement.shadowRootMode(thisObject, givenValue)
+    perform SetAReflectedString(thisObject, LimitedToOnlyKnownValues("shadowrootmode"), givenValue)
+
+prose dom-template-shadowrootslotassignment: The `shadowRootSlotAssignment` IDL attribute must reflect the `shadowrootslotassignment` content attribute, limited to only known values.
+
+  operation get HTMLTemplateElement.shadowRootSlotAssignment(thisObject)
+    return ReflectAString(thisObject, LimitedToOnlyKnownValues("shadowrootslotassignment"))
+
+prose dom-template-shadowrootslotassignment: The `shadowRootSlotAssignment` IDL attribute must reflect the `shadowrootslotassignment` content attribute, limited to only known values.
+
+  operation set HTMLTemplateElement.shadowRootSlotAssignment(thisObject, givenValue)
+    perform SetAReflectedString(thisObject, LimitedToOnlyKnownValues("shadowrootslotassignment"), givenValue)
+
+prose dom-inputmode: The `inputMode` IDL attribute must reflect the `inputmode` content attribute, limited to only known values.
+
+  operation get ElementContentEditable.inputMode(thisObject)
+    return ReflectAString(thisObject, LimitedToOnlyKnownValues("inputmode"))
+
+prose dom-inputmode: The `inputMode` IDL attribute must reflect the `inputmode` content attribute, limited to only known values.
+
+  operation set ElementContentEditable.inputMode(thisObject, givenValue)
+    perform SetAReflectedString(thisObject, LimitedToOnlyKnownValues("inputmode"), givenValue)
+
+prose dom-enterkeyhint: The `enterKeyHint` IDL attribute must reflect the `enterkeyhint` content attribute, limited to only known values.
+
+  operation get ElementContentEditable.enterKeyHint(thisObject)
+    return ReflectAString(thisObject, LimitedToOnlyKnownValues("enterkeyhint"))
+
+prose dom-enterkeyhint: The `enterKeyHint` IDL attribute must reflect the `enterkeyhint` content attribute, limited to only known values.
+
+  operation set ElementContentEditable.enterKeyHint(thisObject, givenValue)
+    perform SetAReflectedString(thisObject, LimitedToOnlyKnownValues("enterkeyhint"), givenValue)
+
+prose dom-popover: The `popover` IDL attribute must reflect the popover attribute, limited to only known values.
+
+  operation get HTMLElement.popover(thisObject)
+    return ReflectANullableString(thisObject, LimitedToOnlyKnownValues("popover"))
+
+prose dom-popover: The `popover` IDL attribute must reflect the popover attribute, limited to only known values.
+
+  operation set HTMLElement.popover(thisObject, givenValue)
+    perform SetAReflectedNullableString(thisObject, LimitedToOnlyKnownValues("popover"), givenValue)
+
+prose dom-popovertargetaction: The `popoverTargetAction` IDL attribute must reflect the `popovertargetaction` attribute, limited to only known values.
+
+  operation get PopoverTargetAttributes.popoverTargetAction(thisObject)
+    return ReflectAString(thisObject, LimitedToOnlyKnownValues("popovertargetaction"))
+
+prose dom-popovertargetaction: The `popoverTargetAction` IDL attribute must reflect the `popovertargetaction` attribute, limited to only known values.
+
+  operation set PopoverTargetAttributes.popoverTargetAction(thisObject, givenValue)
+    perform SetAReflectedString(thisObject, LimitedToOnlyKnownValues("popovertargetaction"), givenValue)
+
+helper limited-to-only-known-values: “must reflect the … content attribute, limited to only known values”: how such an attribute reflects
+
+  operation LimitedToOnlyKnownValues(name)
+    return new reflected IDL attribute { [[reflected content attribute name]]: name, [[limited to only known values]]: true }
+
+# The one attribute whose sentence says more than its extended attribute: `[Reflect] attribute unsigned long size`.
+
+prose the-size-attribute: The `size` IDL attribute is limited to only positive numbers and has a default value of 20.
+
+  operation get HTMLInputElement.size(thisObject)
+    return ReflectAnUnsignedLong(thisObject, TheReflectionOfTheSizeOfAnInput())
+
+prose the-size-attribute: The `size` IDL attribute is limited to only positive numbers and has a default value of 20.
+
+  operation set HTMLInputElement.size(thisObject, givenValue): normal | throw
+    perform ? SetAReflectedUnsignedLong(thisObject, TheReflectionOfTheSizeOfAnInput(), givenValue)
+
+helper the-size-attribute: how the `size` attribute reflects
+
+  operation TheReflectionOfTheSizeOfAnInput()
+    return new reflected IDL attribute { [[reflected content attribute name]]: "size", [[limited to only positive numbers]]: true, [[default value]]: 20 }
+
+# Two attributes whose `[Reflect]` has no name, where the content attribute is called otherwise (docs/spec-issues/names-of-reflected-elements.md).
+
+helper dom-popovertargetelement: “[CEReactions, Reflect] attribute Element? popoverTargetElement”, with the content attribute `popovertarget` that §6.12.1 describes
+
+  operation get PopoverTargetAttributes.popoverTargetElement(thisObject)
+    return GetTheAttrAssociatedElement(thisObject, "popovertarget", TheInterface("Element"))
+
+helper dom-popovertargetelement: the same attribute when it is set
+
+  operation set PopoverTargetAttributes.popoverTargetElement(thisObject, givenValue)
+    perform SetAReflectedElement(thisObject, new reflected IDL attribute { [[reflected content attribute name]]: "popovertarget" }, givenValue)
+
+helper dom-button-commandforelement: “[CEReactions, Reflect] attribute Element? commandForElement”, with the content attribute `commandfor` that §4.10.6 describes
+
+  operation get HTMLButtonElement.commandForElement(thisObject)
+    return GetTheAttrAssociatedElement(thisObject, "commandfor", TheInterface("Element"))
+
+helper dom-button-commandforelement: the same attribute when it is set
+
+  operation set HTMLButtonElement.commandForElement(thisObject, givenValue)
+    perform SetAReflectedElement(thisObject, new reflected IDL attribute { [[reflected content attribute name]]: "commandfor" }, givenValue)

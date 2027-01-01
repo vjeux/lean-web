@@ -173,13 +173,7 @@ def «TheStateOfDir» : Alg :=
       [
         .if_ 0x01 (.not (.isA (.var n%"element") (.withSlot n%"HTMLElement")))
           [.return_ 0x0100 (.lit (.enum n%"undefined"))] [],
-        .return_ 0x02
-          (.call n%"TheStateAmong"
-            [
-              .call n%"AttributeValue" [.var n%"element", .lit (.string u%"dir")],
-              .list [.lit (.string u%"ltr"), .lit (.string u%"rtl"), .lit (.string u%"auto")],
-              .lit (.enum n%"undefined"),
-              .lit (.enum n%"undefined")])] }
+        .return_ 0x02 (.call n%"StateOfTheAttribute" [.var n%"element", .lit (.string u%"dir")])] }
 
 def «IsAnInputInOneOfTheseStates» : Alg :=
   { id := n%"IsAnInputInOneOfTheseStates",
@@ -205,37 +199,7 @@ def «TheStateOfAnInput» : Alg :=
     params := [{ name := n%"element" }],
     quantities := true,
     body := .steps
-      [
-        .return_ 0x01
-          (.call n%"TheStateAmong"
-            [
-              .call n%"AttributeValue" [.var n%"element", .lit (.string u%"type")],
-              .list
-                [
-                  .lit (.string u%"hidden"),
-                  .lit (.string u%"text"),
-                  .lit (.string u%"search"),
-                  .lit (.string u%"tel"),
-                  .lit (.string u%"url"),
-                  .lit (.string u%"email"),
-                  .lit (.string u%"password"),
-                  .lit (.string u%"date"),
-                  .lit (.string u%"month"),
-                  .lit (.string u%"week"),
-                  .lit (.string u%"time"),
-                  .lit (.string u%"datetime-local"),
-                  .lit (.string u%"number"),
-                  .lit (.string u%"range"),
-                  .lit (.string u%"color"),
-                  .lit (.string u%"checkbox"),
-                  .lit (.string u%"radio"),
-                  .lit (.string u%"file"),
-                  .lit (.string u%"submit"),
-                  .lit (.string u%"image"),
-                  .lit (.string u%"reset"),
-                  .lit (.string u%"button")],
-              .lit (.string u%"text"),
-              .lit (.string u%"text")])] }
+      [.return_ 0x01 (.call n%"StateOfTheAttribute" [.var n%"element", .lit (.string u%"type")])] }
 
 def «IsAnAutoDirectionalityFormAssociatedElement» : Alg :=
   { id := n%"IsAnAutoDirectionalityFormAssociatedElement",

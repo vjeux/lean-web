@@ -1,0 +1,10 @@
+# not yet: chromium, firefox, webkit
+# The getter of an attribute of the type `USVString` converts the content attribute "to a scalar value string" (HTML §2.6.1), so a lone surrogate that `setAttribute` has put there comes back as U+FFFD. All three
+# browsers give the surrogate back, and only their setters convert. Chromium 159.0.8154.112, Firefox 162.0.2 and WebKit 27.2, Jan 1 2027.
+
+((a) => { a.setAttribute("ping", "a\uD800b"); const given = a.ping.isWellFormed(); a.ping = "a\uD800b"; return [given, a.ping.isWellFormed(), a.getAttribute("ping").isWellFormed()].join(); })(document.createElement("a"))
+
+standard:
+"true,true,true"
+chromium, firefox, webkit:
+"false,true,true"

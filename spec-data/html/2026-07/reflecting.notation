@@ -1,0 +1,548 @@
+# Attributes of an interface that reflect content attributes (§2.6.1, §2.6.2).
+#
+# The steps for them are written once for all of them, and ask how this one reflects: that is a Record `reflected IDL attribute`. `lean/Web/Idl/Records.lean` makes one of the extended attributes of §2.6.2, and the getter and the setter
+# of the attribute hold it. What a sentence of another section says of an attribute of its own, “must reflect the respective content attributes of the same name, with the same defaults”, is such a Record too.
+
+prose reflected-content-attribute-name: A reflected content attribute name is a string.
+
+  fields reflected IDL attribute
+    [[reflected content attribute name]]: String
+
+prose reflected-idl-attribute: A reflected IDL attribute is an attribute interface member.
+
+  fields reflected IDL attribute
+    [[type]]: (null | Record) default null
+
+prose limited-to-only-known-values: IDL attributes of type `DOMString` or `DOMString?` that reflect enumerated content attributes can be limited to only known values.
+
+  fields reflected IDL attribute
+    [[limited to only known values]]: Boolean default false
+
+prose treated-as-a-url: If a reflected IDL attribute has the type `USVString`, optionally treated as a URL:
+
+  fields reflected IDL attribute
+    [[treated as a URL]]: Boolean default false
+
+prose limited-to-only-non-negative-numbers: If a reflected IDL attribute has the type `long`, optionally limited to only non-negative numbers and optionally with a default value _defaultValue_:
+
+  fields reflected IDL attribute
+    [[limited to only non-negative numbers]]: Boolean default false
+
+prose default-value: If a reflected IDL attribute has the type `long`, optionally limited to only non-negative numbers and optionally with a default value _defaultValue_:
+
+  fields reflected IDL attribute
+    [[default value]]: (null | integer) default null
+
+prose limited-to-only-non-negative-numbers-greater-than-zero: If a reflected IDL attribute has the type `unsigned long`, optionally limited to only positive numbers, limited to only positive numbers with fallback, or clamped to the range [_clampedMin_, _clampedMax_], and optionally with a default value _defaultValue_:
+
+  fields reflected IDL attribute
+    [[limited to only positive numbers]]: Boolean default false
+
+prose limited-to-only-non-negative-numbers-greater-than-zero-with-fallback: If a reflected IDL attribute has the type `unsigned long`, optionally limited to only positive numbers, limited to only positive numbers with fallback, or clamped to the range [_clampedMin_, _clampedMax_], and optionally with a default value _defaultValue_:
+
+  fields reflected IDL attribute
+    [[limited to only positive numbers with fallback]]: Boolean default false
+
+prose clamped-to-the-range: If a reflected IDL attribute has the type `unsigned long`, optionally limited to only positive numbers, limited to only positive numbers with fallback, or clamped to the range [_clampedMin_, _clampedMax_], and optionally with a default value _defaultValue_:
+
+  fields reflected IDL attribute
+    [[clamped to the range]]: Boolean default false
+
+helper clamped-to-the-range: “[_clampedMin_, _clampedMax_]”, the smallest number of the range
+
+  fields reflected IDL attribute
+    [[clampedMin]]: integer default 0
+
+helper clamped-to-the-range: “[_clampedMin_, _clampedMax_]”, the largest number of the range
+
+  fields reflected IDL attribute
+    [[clampedMax]]: integer default 0
+
+# What a reflected target has: an element, or an `ElementInternals` object.
+
+clause reflecting-content-attributes-in-idl-attributes/1: Reflecting content attributes in IDL attributes
+
+  operation GetTheElementOfAnElement(element)
+    return element
+
+clause reflecting-content-attributes-in-idl-attributes/5: Reflecting content attributes in IDL attributes
+
+  operation GetTheElementOfElementInternals(elementInternals)
+    return elementInternals.[[target element]]
+
+prose reflected-target: A reflected target is an element or `ElementInternals` object.
+
+  operation GetTheElement(reflectedTarget)
+    if reflectedTarget is an Object with slot [[ElementInternals]] then return GetTheElementOfElementInternals(reflectedTarget)
+    return GetTheElementOfAnElement(reflectedTarget)
+
+clause reflecting-content-attributes-in-idl-attributes/2: Reflecting content attributes in IDL attributes
+
+  operation GetTheContentAttributeOfAnElement(element, name)
+    let attribute = GetAnAttributeByNamespace(null, name, element)
+    if attribute is null then return null
+    return attribute.[[value]]
+
+clause reflecting-content-attributes-in-idl-attributes/6: Reflecting content attributes in IDL attributes
+
+  operation GetTheContentAttributeOfElementInternals(elementInternals, name)
+    if MapHas(elementInternals.[[target element]].[[internal content attribute map]], name) is false then return null
+    return elementInternals.[[target element]].[[internal content attribute map]][name]
+
+prose get-the-content-attribute: get the content attribute: takes no arguments; returns null or a string.
+
+  operation GetTheContentAttribute(reflectedTarget, name)
+    if reflectedTarget is an Object with slot [[ElementInternals]] then return GetTheContentAttributeOfElementInternals(reflectedTarget, name)
+    return GetTheContentAttributeOfAnElement(reflectedTarget, name)
+
+clause reflecting-content-attributes-in-idl-attributes/3: Reflecting content attributes in IDL attributes
+
+  operation SetTheContentAttributeOfAnElement(element, name, value)
+    perform SetAnAttributeValue(element, name, value)
+
+clause reflecting-content-attributes-in-idl-attributes/7: Reflecting content attributes in IDL attributes
+
+  operation SetTheContentAttributeOfElementInternals(elementInternals, name, value)
+    set elementInternals.[[target element]].[[internal content attribute map]][name] = value
+
+prose set-the-content-attribute: Set the content attribute: takes a string _value_; returns nothing.
+
+  operation SetTheContentAttribute(reflectedTarget, name, value)
+    if reflectedTarget is an Object with slot [[ElementInternals]] then perform SetTheContentAttributeOfElementInternals(reflectedTarget, name, value)
+    else perform SetTheContentAttributeOfAnElement(reflectedTarget, name, value)
+
+clause reflecting-content-attributes-in-idl-attributes/4: Reflecting content attributes in IDL attributes
+
+  operation DeleteTheContentAttributeOfAnElement(element, name)
+    perform RemoveAnAttributeByNamespaceAndLocalName(null, name, element)
+
+clause reflecting-content-attributes-in-idl-attributes/8: Reflecting content attributes in IDL attributes
+
+  operation DeleteTheContentAttributeOfElementInternals(elementInternals, name)
+    perform MapRemove(elementInternals.[[target element]].[[internal content attribute map]], name)
+
+prose delete-the-content-attribute: delete the content attribute: takes no arguments; returns nothing.
+
+  operation DeleteTheContentAttribute(reflectedTarget, name)
+    if reflectedTarget is an Object with slot [[ElementInternals]] then perform DeleteTheContentAttributeOfElementInternals(reflectedTarget, name)
+    else perform DeleteTheContentAttributeOfAnElement(reflectedTarget, name)
+
+prose internals-target: Each `ElementInternals` has a target element, which is a custom element.
+
+  fields ElementInternals
+    [[target element]]: (null | Object with slot [[HTMLElement]]) default null
+
+prose internal-content-attribute-map: Each custom element has an internal content attribute map, which is a map, initially empty.
+
+  fields HTMLElement
+    [[internal content attribute map]]: ordered map default MapOf()
+
+# The getter and the setter, by the type of the attribute.
+
+prose reflect: A reflected IDL attribute can be defined to reflect a reflected content attribute name of a reflected target.
+
+  operation get and set of a reflected IDL attribute(attribute, thisObject, optional givenValue): normal(anything) | throw
+    let type = attribute.[[type]]
+    let isNullable = false
+    if type.[[kind]] is ~nullable type~ then
+      set isNullable = true
+      set type = type.[[inner type]]
+    if givenValue is not present then
+      if type.[[kind]] is ~DOMString~ and isNullable is true then return ReflectANullableString(thisObject, attribute)
+      if type.[[kind]] is ~DOMString~ then return ReflectAString(thisObject, attribute)
+      if type.[[kind]] is ~USVString~ then return ReflectAScalarValueString(thisObject, attribute)
+      if type.[[kind]] is ~boolean~ then return ReflectABoolean(thisObject, attribute)
+      if type.[[kind]] is ~long~ then return ReflectALong(thisObject, attribute)
+      if type.[[kind]] is ~unsigned long~ then return ReflectAnUnsignedLong(thisObject, attribute)
+      if type.[[kind]] is ~double~ then return ReflectADouble(thisObject, attribute)
+      if type.[[kind]] is ~interface type~ and type.[[interface]].[[identifier]] is "DOMTokenList" then return ReflectATokenList(thisObject, attribute)
+      if type.[[kind]] is ~interface type~ then return ReflectAnElement(thisObject, attribute)
+      assert type.[[kind]] is ~frozen array type~
+      return ? ReflectElements(thisObject, attribute)
+    if type.[[kind]] is ~DOMString~ and isNullable is true then perform SetAReflectedNullableString(thisObject, attribute, givenValue)
+    else if type.[[kind]] is ~DOMString~ then perform SetAReflectedString(thisObject, attribute, givenValue)
+    else if type.[[kind]] is ~USVString~ then perform SetAReflectedScalarValueString(thisObject, attribute, givenValue)
+    else if type.[[kind]] is ~boolean~ then perform SetAReflectedBoolean(thisObject, attribute, givenValue)
+    else if type.[[kind]] is ~long~ then perform ? SetAReflectedLong(thisObject, attribute, givenValue)
+    else if type.[[kind]] is ~unsigned long~ then perform ? SetAReflectedUnsignedLong(thisObject, attribute, givenValue)
+    else if type.[[kind]] is ~double~ then perform SetAReflectedDouble(thisObject, attribute, givenValue)
+    else if type.[[kind]] is ~interface type~ then perform SetAReflectedElement(thisObject, attribute, givenValue)
+    else
+      assert type.[[kind]] is ~frozen array type~
+      perform SetReflectedElements(thisObject, attribute, givenValue)
+    return undefined
+
+# `DOMString`
+
+clause reflecting-content-attributes-in-idl-attributes/9: The getter steps are:
+
+  operation ReflectAString(thisObject, attribute)
+    let element = GetTheElement(thisObject)
+    let contentAttributeValue = GetTheContentAttribute(thisObject, attribute.[[reflected content attribute name]])
+    let attributeDefinition = TheEnumeratedAttribute(element, attribute.[[reflected content attribute name]])
+    if attributeDefinition is not null and attribute.[[limited to only known values]] is true then
+      if StateOfAnEnumeratedAttribute(attributeDefinition, contentAttributeValue) is null or #isEmpty(KeywordsMappingTo(attributeDefinition, StateOfAnEnumeratedAttribute(attributeDefinition, contentAttributeValue))) then return ""
+      return CanonicalKeyword(attributeDefinition, StateOfAnEnumeratedAttribute(attributeDefinition, contentAttributeValue))
+    if contentAttributeValue is null then return ""
+    return contentAttributeValue
+
+prose reflecting-content-attributes-in-idl-attributes: The setter steps are to run this's set the content attribute with the given value.
+
+  operation SetAReflectedString(thisObject, attribute, givenValue)
+    perform SetTheContentAttribute(thisObject, attribute.[[reflected content attribute name]], givenValue)
+
+# `DOMString?`
+
+clause reflecting-content-attributes-in-idl-attributes/10: The getter steps are:
+
+  operation ReflectANullableString(thisObject, attribute)
+    let element = GetTheElement(thisObject)
+    let contentAttributeValue = GetTheContentAttribute(thisObject, attribute.[[reflected content attribute name]])
+    let attributeDefinition = TheEnumeratedAttribute(element, attribute.[[reflected content attribute name]])
+    if attributeDefinition is not null then
+      assert attribute.[[limited to only known values]] is true
+      assert StateOfAnEnumeratedAttribute(attributeDefinition, contentAttributeValue) is not null
+      if #isEmpty(KeywordsMappingTo(attributeDefinition, StateOfAnEnumeratedAttribute(attributeDefinition, contentAttributeValue))) then return null
+      return CanonicalKeyword(attributeDefinition, StateOfAnEnumeratedAttribute(attributeDefinition, contentAttributeValue))
+    return contentAttributeValue
+
+clause reflecting-content-attributes-in-idl-attributes/11: The setter steps are:
+
+  operation SetAReflectedNullableString(thisObject, attribute, givenValue)
+    if givenValue is null then perform DeleteTheContentAttribute(thisObject, attribute.[[reflected content attribute name]])
+    else perform SetTheContentAttribute(thisObject, attribute.[[reflected content attribute name]], givenValue)
+
+# `USVString`
+
+clause reflecting-content-attributes-in-idl-attributes/12: The getter steps are:
+
+  operation ReflectAScalarValueString(thisObject, attribute)
+    let element = GetTheElement(thisObject)
+    let contentAttributeValue = GetTheContentAttribute(thisObject, attribute.[[reflected content attribute name]])
+    if attribute.[[treated as a URL]] is true then
+      if contentAttributeValue is null then return ""
+      let urlString = EncodingParseAndSerializeAURL(contentAttributeValue, element.[[node document]])
+      if urlString is not ~failure~ then return urlString
+    return TheValueAsAScalarValueString(contentAttributeValue)
+
+helper reflecting-content-attributes-in-idl-attributes/12: “_contentAttributeValue_, converted to a scalar value string”. For an attribute that isn't there it is null, of which the steps say nothing. Every browser gives the empty string, as the other types have it
+
+  operation TheValueAsAScalarValueString(contentAttributeValue)
+    if contentAttributeValue is null then return ""
+    return ConvertToScalarValueString(contentAttributeValue)
+
+prose reflecting-content-attributes-in-idl-attributes: The setter steps are to run this's set the content attribute with the given value.
+
+  operation SetAReflectedScalarValueString(thisObject, attribute, givenValue)
+    perform SetTheContentAttribute(thisObject, attribute.[[reflected content attribute name]], givenValue)
+
+clause encoding-parsing-and-serializing-a-url: To encoding-parse-and-serialize a URL, given a string _url_, relative to a `Document` object or environment settings object _environment_, run these steps. They return failure or a string.
+
+  operation EncodingParseAndSerializeAURL(url, environment)
+    let url = EncodingParseAURL(url, environment)
+    if url is ~failure~ then return ~failure~
+    return URLSerializer(url)
+
+# `boolean`
+
+clause reflecting-content-attributes-in-idl-attributes/13: The getter steps are:
+
+  operation ReflectABoolean(thisObject, attribute)
+    let contentAttributeValue = GetTheContentAttribute(thisObject, attribute.[[reflected content attribute name]])
+    if contentAttributeValue is null then return false
+    return true
+
+clause reflecting-content-attributes-in-idl-attributes/14: The setter steps are:
+
+  operation SetAReflectedBoolean(thisObject, attribute, givenValue)
+    if givenValue is false then perform DeleteTheContentAttribute(thisObject, attribute.[[reflected content attribute name]])
+    if givenValue is true then perform SetTheContentAttribute(thisObject, attribute.[[reflected content attribute name]], "")
+
+# `long`
+
+clause reflecting-content-attributes-in-idl-attributes/15: The getter steps are:
+
+  operation ReflectALong(thisObject, attribute)
+    let contentAttributeValue = GetTheContentAttribute(thisObject, attribute.[[reflected content attribute name]])
+    if contentAttributeValue is not null then
+      if attribute.[[limited to only non-negative numbers]] is false then let parsedValue = RulesForParsingIntegers(contentAttributeValue) else let parsedValue = RulesForParsingNonNegativeIntegers(contentAttributeValue)
+      if parsedValue is not ~error~ and parsedValue >= -2147483648 and parsedValue <= 2147483647 then return parsedValue
+    if attribute.[[default value]] is not null then return attribute.[[default value]]
+    if attribute.[[limited to only non-negative numbers]] is true then return -1
+    return 0
+
+clause reflecting-content-attributes-in-idl-attributes/16: The setter steps are:
+
+  operation SetAReflectedLong(thisObject, attribute, givenValue): normal | throw
+    if attribute.[[limited to only non-negative numbers]] is true and givenValue < 0 then return ThrowCompletion(NewDOMException("IndexSizeError"))
+    perform SetTheContentAttribute(thisObject, attribute.[[reflected content attribute name]], TheShortestStringForAnInteger(givenValue))
+
+helper valid-integer: “converted to the shortest possible string representing the number as a valid integer”
+
+  operation TheShortestStringForAnInteger(integer)
+    if integer < 0 then return ConcatenationOf(« "-", SerializeAnInteger(0 - integer) »)
+    return SerializeAnInteger(integer)
+
+# `unsigned long`
+
+clause reflecting-content-attributes-in-idl-attributes/17: The getter steps are:
+
+  operation ReflectAnUnsignedLong(thisObject, attribute)
+    let contentAttributeValue = GetTheContentAttribute(thisObject, attribute.[[reflected content attribute name]])
+    let minimum = 0
+    if attribute.[[limited to only positive numbers]] is true or attribute.[[limited to only positive numbers with fallback]] is true then set minimum = 1
+    if attribute.[[clamped to the range]] is true then set minimum = attribute.[[clampedMin]]
+    if attribute.[[clamped to the range]] is false then let maximum = 2147483647 else let maximum = attribute.[[clampedMax]]
+    if contentAttributeValue is not null then
+      let parsedValue = RulesForParsingNonNegativeIntegers(contentAttributeValue)
+      if parsedValue is not ~error~ and parsedValue >= minimum and parsedValue <= maximum then return parsedValue
+      if parsedValue is not ~error~ and attribute.[[clamped to the range]] is true then
+        if parsedValue < minimum then return minimum
+        return maximum
+    if attribute.[[default value]] is not null then return attribute.[[default value]]
+    return minimum
+
+clause reflecting-content-attributes-in-idl-attributes/18: The setter steps are:
+
+  operation SetAReflectedUnsignedLong(thisObject, attribute, givenValue): normal | throw
+    if attribute.[[limited to only positive numbers]] is true and givenValue is 0 then return ThrowCompletion(NewDOMException("IndexSizeError"))
+    let minimum = 0
+    if attribute.[[limited to only positive numbers]] is true or attribute.[[limited to only positive numbers with fallback]] is true then set minimum = 1
+    let newValue = minimum
+    if attribute.[[default value]] is not null then set newValue = attribute.[[default value]]
+    if givenValue >= minimum and givenValue <= 2147483647 then set newValue = givenValue
+    perform SetTheContentAttribute(thisObject, attribute.[[reflected content attribute name]], TheShortestStringForAnInteger(newValue))
+
+helper dom-canvas-width: “must reflect the respective content attributes of the same name, with the same defaults”, for what is set
+
+  operation ReflectTheUnsignedLong(thisObject, name, givenValue, defaultValue)
+    perform ! SetAReflectedUnsignedLong(thisObject, new reflected IDL attribute { [[reflected content attribute name]]: name, [[default value]]: defaultValue }, givenValue)
+
+# `double`
+
+clause reflecting-content-attributes-in-idl-attributes/19: The getter steps are:
+
+  operation ReflectADouble(thisObject, attribute)
+    let contentAttributeValue = GetTheContentAttribute(thisObject, attribute.[[reflected content attribute name]])
+    if contentAttributeValue is not null then
+      let parsedValue = RulesForParsingFloatingPointNumberValues(contentAttributeValue)
+      if parsedValue is not ~error~ and parsedValue > 0 then return parsedValue
+      if parsedValue is not ~error~ and attribute.[[limited to only positive numbers]] is false then return parsedValue
+    if attribute.[[default value]] is not null then return attribute.[[default value]]
+    return 0
+
+clause reflecting-content-attributes-in-idl-attributes/20: The setter steps are:
+
+  operation SetAReflectedDouble(thisObject, attribute, givenValue)
+    if attribute.[[limited to only positive numbers]] is true and not givenValue > 0 then return ~unused~
+    perform SetTheContentAttribute(thisObject, attribute.[[reflected content attribute name]], BestRepresentationAsAFloatingPointNumber(givenValue))
+
+prose best-representation-of-the-number-as-a-floating-point-number: The best representation of the number _n_ as a floating-point number is the string obtained from running ToString(_n_).
+
+  operation BestRepresentationAsAFloatingPointNumber(n)
+    return ! ToString(n)
+
+# `DOMTokenList`
+
+prose reflecting-content-attributes-in-idl-attributes: If a reflected IDL attribute has the type `DOMTokenList`, then its getter steps are to return a `DOMTokenList` object whose associated element is this and associated attribute's local name is the reflected content attribute name.
+
+  operation ReflectATokenList(thisObject, attribute)
+    return ATokenListOf(thisObject, attribute.[[reflected content attribute name]])
+
+# An element. “Its reflected target has an explicitly set _attr_-element”: one for each such attribute, so the slot has a map with their names.
+
+prose explicitly-set-attr-element: Its reflected target has an explicitly set _attr_-element, which is a weak reference to an element or null. It is initially null.
+
+  fields Element
+    [[explicitly set attr-element]]: ordered map default MapOf()
+
+helper explicitly-set-attr-element: an `ElementInternals` object is a reflected target too
+
+  fields ElementInternals
+    [[explicitly set attr-element]]: ordered map default MapOf()
+
+helper explicitly-set-attr-element: what a reflected target has for _attr_, “initially null”
+
+  operation ExplicitlySetAttrElement(reflectedTarget, attr)
+    if MapHas(reflectedTarget.[[explicitly set attr-element]], attr) is false then return null
+    return reflectedTarget.[[explicitly set attr-element]][attr]
+
+clause attr-associated-element: Its reflected target _reflectedTarget_ has a get the _attr_-associated element algorithm, that runs these steps:
+
+  operation GetTheAttrAssociatedElement(reflectedTarget, attr, T)
+    let element = GetTheElement(reflectedTarget)
+    let contentAttributeValue = GetTheContentAttribute(reflectedTarget, attr)
+    if ExplicitlySetAttrElement(reflectedTarget, attr) is not null then
+      if IsADescendantOfAShadowIncludingAncestor(ExplicitlySetAttrElement(reflectedTarget, attr), element) is true then return ExplicitlySetAttrElement(reflectedTarget, attr)
+      return null
+    else if contentAttributeValue is not null then return TheFirstElementWithTheIDThatImplements(element, contentAttributeValue, T)
+    return null
+
+helper attr-associated-element: “is a descendant of any of _element_'s shadow-including ancestors”
+
+  operation IsADescendantOfAShadowIncludingAncestor(node, element)
+    let at = element
+    while at is not null
+      if at is an Object with slot [[ShadowRoot]] then set at = at.[[host]] else set at = at.[[parent]]
+      if at is not null and IsDescendant(node, at) is true then return true
+    return false
+
+helper attr-associated-element: “the first element _candidate_, in tree order, that meets the following criteria: _candidate_'s root is the same as _element_'s root; _candidate_'s ID is …; and _candidate_ implements _T_. If no such element exists, then return null.”
+
+  operation TheFirstElementWithTheIDThatImplements(element, ID, T)
+    for each candidate in InclusiveDescendants(Root(element))
+      if candidate is an Object with slot [[Element]] and ElementID(candidate) is ID and Implements(candidate, T) is true then return candidate
+    return null
+
+prose reflecting-content-attributes-in-idl-attributes: The getter steps are to return the result of running this's get the _attr_-associated element.
+
+  operation ReflectAnElement(thisObject, attribute)
+    return GetTheAttrAssociatedElement(thisObject, attribute.[[reflected content attribute name]], TheInterfaceOfAReflectedElement(attribute))
+
+helper reflecting-content-attributes-in-idl-attributes: “where _T_ is either `Element` or an interface that inherits from `Element`”, of `_T_?` and of `FrozenArray<_T_>?`
+
+  operation TheInterfaceOfAReflectedElement(attribute)
+    let type = WithoutAnnotations(attribute.[[type]]).[[inner type]]
+    if type.[[kind]] is ~frozen array type~ then set type = type.[[type parameter]]
+    return type.[[interface]]
+
+clause reflecting-content-attributes-in-idl-attributes/22: The setter steps are:
+
+  operation SetAReflectedElement(thisObject, attribute, givenValue)
+    if givenValue is null then
+      set thisObject.[[explicitly set attr-element]][attribute.[[reflected content attribute name]]] = null
+      perform DeleteTheContentAttribute(thisObject, attribute.[[reflected content attribute name]])
+      return ~unused~
+    perform SetTheContentAttribute(thisObject, attribute.[[reflected content attribute name]], "")
+    set thisObject.[[explicitly set attr-element]][attribute.[[reflected content attribute name]]] = givenValue
+
+clause reflecting-content-attributes-in-idl-attributes:reflected-target-11: For element reflected targets only: the following attribute change steps, given _element_, _localName_, _oldValue_, _value_, and _namespace_, are used to synchronize between the content attribute and the IDL attribute:
+
+  operation SynchronizeAReflectedElement(attr, element, localName, oldValue, value, namespace)
+    if localName is not attr or namespace is not null then return ~unused~
+    set element.[[explicitly set attr-element]][attr] = null
+
+# Several elements.
+
+prose explicitly-set-attr-elements: Its reflected target has an explicitly set _attr_-elements, which is either a list of weak references to elements or null. It is initially null.
+
+  fields Element
+    [[explicitly set attr-elements]]: ordered map default MapOf()
+
+helper explicitly-set-attr-elements: an `ElementInternals` object is a reflected target too
+
+  fields ElementInternals
+    [[explicitly set attr-elements]]: ordered map default MapOf()
+
+prose cached-attr-associated-elements: Its reflected target has a cached _attr_-associated elements, which is a list of elements. It is initially « ».
+
+  fields Element
+    [[cached attr-associated elements]]: ordered map default MapOf()
+
+helper cached-attr-associated-elements: an `ElementInternals` object is a reflected target too
+
+  fields ElementInternals
+    [[cached attr-associated elements]]: ordered map default MapOf()
+
+prose cached-attr-associated-elements-object: Its reflected target has a cached _attr_-associated elements object, which is a `FrozenArray<_T_>?`. It is initially null.
+
+  fields Element
+    [[cached attr-associated elements object]]: ordered map default MapOf()
+
+helper cached-attr-associated-elements-object: an `ElementInternals` object is a reflected target too
+
+  fields ElementInternals
+    [[cached attr-associated elements object]]: ordered map default MapOf()
+
+helper explicitly-set-attr-elements: what a reflected target has for _attr_, “initially null”
+
+  operation ExplicitlySetAttrElements(reflectedTarget, attr)
+    if MapHas(reflectedTarget.[[explicitly set attr-elements]], attr) is false then return null
+    return reflectedTarget.[[explicitly set attr-elements]][attr]
+
+helper cached-attr-associated-elements: what a reflected target has for _attr_, “initially « »”
+
+  operation CachedAttrAssociatedElements(reflectedTarget, attr)
+    if MapHas(reflectedTarget.[[cached attr-associated elements]], attr) is false then return « »
+    return reflectedTarget.[[cached attr-associated elements]][attr]
+
+helper cached-attr-associated-elements-object: what a reflected target has for _attr_, “initially null”
+
+  operation CachedAttrAssociatedElementsObject(reflectedTarget, attr)
+    if MapHas(reflectedTarget.[[cached attr-associated elements object]], attr) is false then return null
+    return reflectedTarget.[[cached attr-associated elements object]][attr]
+
+clause attr-associated-elements: Its reflected target _reflectedTarget_ has a get the _attr_-associated elements algorithm, which runs these steps:
+
+  operation GetTheAttrAssociatedElements(reflectedTarget, attr, T)
+    let elements = « »
+    let element = GetTheElement(reflectedTarget)
+    if ExplicitlySetAttrElements(reflectedTarget, attr) is not null then
+      for each attrElement in ExplicitlySetAttrElements(reflectedTarget, attr)
+        if IsADescendantOfAShadowIncludingAncestor(attrElement, element) is false then continue
+        #append(attrElement, elements)
+    else
+      let contentAttributeValue = GetTheContentAttribute(reflectedTarget, attr)
+      if contentAttributeValue is null then return null
+      let tokens = SplitOnASCIIWhitespace(contentAttributeValue)
+      for each id in tokens
+        in one step
+          let candidate = TheFirstElementWithTheIDThatImplements(element, id, T)
+          if candidate is null then continue
+        #append(candidate, elements)
+    return elements
+
+clause reflecting-content-attributes-in-idl-attributes/25: The getter steps are:
+
+  operation ReflectElements(thisObject, attribute): normal(anything) | throw
+    let elements = GetTheAttrAssociatedElements(thisObject, attribute.[[reflected content attribute name]], TheInterfaceOfAReflectedElement(attribute))
+    if HaveTheSameContents(elements, CachedAttrAssociatedElements(thisObject, attribute.[[reflected content attribute name]])) is true then return CachedAttrAssociatedElementsObject(thisObject, attribute.[[reflected content attribute name]])
+    if elements is null then let elementsAsFrozenArray = null else let elementsAsFrozenArray = ? CreateAFrozenArray(elements, TheTypeOfAReflectedElement(attribute))
+    set thisObject.[[cached attr-associated elements]][attribute.[[reflected content attribute name]]] = elements
+    set thisObject.[[cached attr-associated elements object]][attribute.[[reflected content attribute name]]] = elementsAsFrozenArray
+    return elementsAsFrozenArray
+
+helper cached-attr-associated-elements: “the contents of _elements_ is equal to the contents of this's cached _attr_-associated elements”; null has other contents than a list
+
+  operation HaveTheSameContents(a, b)
+    if a is null or b is null then
+      if a is b then return true else return false
+    if #listLength(a) is not #listLength(b) then return false
+    for each i in #integersFromTo(0, #listLength(a) - 1)
+      if a[i] is not b[i] then return false
+    return true
+
+helper reflecting-content-attributes-in-idl-attributes: “`_T_`” of `FrozenArray<_T_>?`, as the type that it is
+
+  operation TheTypeOfAReflectedElement(attribute)
+    return WithoutAnnotations(attribute.[[type]]).[[inner type]].[[type parameter]]
+
+clause reflecting-content-attributes-in-idl-attributes/26: The setter steps are:
+
+  operation SetReflectedElements(thisObject, attribute, givenValue)
+    if givenValue is null then
+      set thisObject.[[explicitly set attr-elements]][attribute.[[reflected content attribute name]]] = null
+      perform DeleteTheContentAttribute(thisObject, attribute.[[reflected content attribute name]])
+      return ~unused~
+    perform SetTheContentAttribute(thisObject, attribute.[[reflected content attribute name]], "")
+    let elements = « »
+    for each element in TheItemsOfAFrozenArray(givenValue)
+      #append(element, elements)
+    set thisObject.[[explicitly set attr-elements]][attribute.[[reflected content attribute name]]] = elements
+
+helper reflecting-content-attributes-in-idl-attributes/26: “For each _element_ in the given value”: a frozen array is an Array of ECMAScript, whose elements nothing can change
+
+  operation TheItemsOfAFrozenArray(array)
+    return ! CreateListFromArrayLike(array)
+
+clause reflecting-content-attributes-in-idl-attributes:reflected-target-16: For element reflected targets only: the following attribute change steps, given _element_, _localName_, _oldValue_, _value_, and _namespace_, are used to synchronize between the content attribute and the IDL attribute:
+
+  operation SynchronizeReflectedElements(attr, element, localName, oldValue, value, namespace)
+    if localName is not attr or namespace is not null then return ~unused~
+    set element.[[explicitly set attr-elements]][attr] = null
+
+helper reflecting-content-attributes-in-idl-attributes:reflected-target-11: these attribute change steps for every attribute that an element has a value for
+
+  operation AttributeChangeStepsForReflectedElements(element, localName, oldValue, value, namespace)
+    if MapHas(element.[[explicitly set attr-element]], localName) is true then perform SynchronizeAReflectedElement(localName, element, localName, oldValue, value, namespace)
+    if MapHas(element.[[explicitly set attr-elements]], localName) is true then perform SynchronizeReflectedElements(localName, element, localName, oldValue, value, namespace)
