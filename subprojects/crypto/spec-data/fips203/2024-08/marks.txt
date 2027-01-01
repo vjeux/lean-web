@@ -2106,6 +2106,8 @@ Algorithm_21/7 Crypto.MlKem.decaps
   This standard approves the parameter sets given in Table 2.
 8/11 reader
   Each parameter set is associated with a required security strength for
+8/12 Crypto.MlKem.Params.sizes, Crypto.MlKem.sizes_eq
+  The sizes of the ML-KEM keys and ciphertexts for each parameter set are
 8/13 Crypto.MlKem.mlKem512, Crypto.MlKem.mlKem768, Crypto.MlKem.mlKem1024
   Table 2.
 8/14 Crypto.MlKem.mlKem512, Crypto.MlKem.mlKem768, Crypto.MlKem.mlKem1024
@@ -2118,6 +2120,18 @@ Algorithm_21/7 Crypto.MlKem.decaps
   ML-KEM-768 256 3329 3 2 2 10 4 192
 8/18 Crypto.MlKem.mlKem512, Crypto.MlKem.mlKem768, Crypto.MlKem.mlKem1024
   ML-KEM-1024 256 3329 4 2 2 11 5 256
+8/19 Crypto.MlKem.Params.sizes, Crypto.MlKem.sizes_eq
+  Table 3.
+8/20 Crypto.MlKem.Params.sizes, Crypto.MlKem.sizes_eq
+  Sizes (in bytes) of keys and ciphertexts of ML-KEM
+8/21 Crypto.MlKem.Params.sizes, Crypto.MlKem.sizes_eq
+  encapsulation key decapsulation key ciphertext shared secret key
+8/22 Crypto.MlKem.Params.sizes, Crypto.MlKem.sizes_eq
+  ML-KEM-512 800 1632 768 32
+8/23 Crypto.MlKem.Params.sizes, Crypto.MlKem.sizes_eq
+  ML-KEM-768 1184 2400 1088 32
+8/24 Crypto.MlKem.Params.sizes, Crypto.MlKem.sizes_eq
+  ML-KEM-1024 1568 3168 1568 32
 8/25 reader
   A parameter set name can also be said to denote a (parameter-free) KEM.
 8/26 reader

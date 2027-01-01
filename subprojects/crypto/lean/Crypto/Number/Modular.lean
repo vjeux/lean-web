@@ -12,6 +12,9 @@ def len (n : Nat) : Nat := if n = 0 then 0 else n.log2 + 1
 /-- a / b, rounded up. -/
 def ceilDiv (a b : Nat) : Nat := (a + b - 1) / b
 
+/-- The greatest number whose square isn't above c, bit by bit from the highest one on. -/
+def root (c : Nat) : Nat := (List.range (len c / 2 + 1)).foldr (fun i r => if (r + 2 ^ i) * (r + 2 ^ i) ≤ c then r + 2 ^ i else r) 0
+
 /-- (e, q) with n = 2^e q and q odd, for n that is not 0. -/
 def split (n : Nat) : Nat × Nat :=
   if n ≠ 0 ∧ n % 2 = 0 then

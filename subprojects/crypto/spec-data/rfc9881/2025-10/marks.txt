@@ -34,6 +34,8 @@
   * parameters, which are optional, are the associated parameters for the
 2/8 head
   The NIST-registered OIDs [CSOR] are:
+2/12 Crypto.Pkix.publicKeyOf, Crypto.Pkix.signatureAlgorithmOf
+  The contents of the parameters component for each algorithm MUST be
 3/1 reader
   ML-DSA is a digital signature scheme built upon the Fiat-Shamir-with-
 3/2 reader
@@ -54,8 +56,16 @@
   | NOTE: The above syntax is from [RFC5912] and is compatible with | the
 3/16 reader
   The identifiers defined in Section 2 can be used as the
+3/18 Crypto.Pkix.signatureAlgorithmOf
+  That is, the AlgorithmIdentifier SHALL be a SEQUENCE of one component,
+3/19 Crypto.Pkix.verifies
+  The signatureValue field contains the corresponding ML-DSA signature
+3/20 Crypto.Pkix.verifies
+  The optional context string (ctx) parameter as defined in Section 5.2 of
 3/21 out it asks something of authors, and nothing of who reads what they make
   Conforming Certification Authority (CA) implementations MUST specify the
+3/22 Crypto.Pkix.signatureAlgorithmOf
+  Conforming client implementations that process certificates and CRLs
 3/23 reader
   Encoding rules for ML-DSA signature values are specified in Section 2.
 4/1 head
@@ -68,6 +78,12 @@
   The fields in SubjectPublicKeyInfo have the following meaning:
 4/6 reader
   * algorithm is the algorithm identifier and parameters for the public key
+4/7 Crypto.Pkix.publicKeyOf
+  * subjectPublicKey contains the public key.
+4/8 Crypto.Pkix.publicKeyOf
+  Algorithm 22 in Section 7.2 of [FIPS204] defines the raw byte string
+4/9 Crypto.Pkix.publicKeyOf
+  When used in a SubjectPublicKeyInfo type, the subjectPublicKey BIT STRING
 4/10 reader
   When an ML-DSA public key appears outside of a SubjectPublicKeyInfo type
 4/11 head
@@ -86,6 +102,12 @@
   Appendix C contains example ML-DSA public keys encoded using the textual
 5/1 reader
   The intended application for the key is indicated in the keyUsage
+5/2 Crypto.Pkix.usesOf
+  If the keyUsage extension is present in a certificate that includes
+5/3 Crypto.Pkix.usesOf
+  This means that the keyUsage extension MUST have at least one of the
+5/8 Crypto.Pkix.usesOf
+  ML-DSA subject public keys cannot be used to establish keys or encrypt
 5/14 reader
   Requirements about the keyUsage extension bits defined in [RFC5280] still
 6/3 reader
@@ -106,6 +128,8 @@
   Appendix C contains example ML-DSA private keys encoded using the textual
 7/1 head
   For the ASN.1 module in Appendix A, IANA has assigned the following
+7/2 reader
+  +=========+=========================+===========+ | Decimal | Description
 7/3 head
   Table 1: Registered ASN.1 Module
 8.1/2 reader
@@ -124,6 +148,8 @@
   The seed consistency check consists of regenerating the expanded form
 8.2/5 reader
   Appendix C.4 includes some examples of inconsistent seeds and expanded
+8.3/1 Crypto.Pkix.mlDsaSets
+  The HashML-DSA mode defined in Section 5.4 of [FIPS204] MUST NOT be used;
 8.3/2 reader
   This restriction is primarily to increase interoperability.
 8.3/3 reader
@@ -204,6 +230,10 @@ A/1 reader
   This appendix includes the ASN.1 module [X680] for the ML-DSA.
 A/2 reader
   Note that as per [RFC5280], certificates use the Distinguished Encoding
+A/3 reader
+  This module imports objects from [RFC5912].
+A/8 Crypto.Modules.Rfc9881.X509_ML_DSA_2025.part5
+  PUBLIC-KEY, SIGNATURE-ALGORITHM FROM AlgorithmInformation-2009 -- [RFC
 A/9 reader
   -- -- ML-DSA Identifiers --
 A/15 reader

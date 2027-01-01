@@ -2,7 +2,7 @@
 
 use std::path::{Path, PathBuf};
 
-use anyhow::{Context as _, Result, bail};
+use anyhow::{Context as _, Result, bail, ensure};
 use conformance::Cause;
 
 /// What becomes of a file.
@@ -40,8 +40,28 @@ pub fn sort<R>(root: &Path, what: impl Fn(&str) -> Option<Use<R>>) -> Result<Sor
     Ok(sorted)
 }
 
+/// The octets of the first block of a file in PEM, as hexadecimal digits (RFC 7468, 3).
+pub fn pem(text: &str) -> Result<String> {
+    let mut lines = text.lines().skip_while(|line| !line.starts_with("-----BEGIN ")).skip(1);
+    let written: String = lines.by_ref().take_while(|line| !line.starts_with("-----END ")).collect();
+    let mut out = String::new();
+    let (mut bits, mut count) = (0u32, 0);
+    for c in written.bytes().filter(|c| *c != b'=' && !c.is_ascii_whitespace()) {
+        let digits = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+        let value =
+            digits.iter().position(|digit| *digit == c).context("a character that is not of base64")?;
+        (bits, count) = (bits << 6 | value as u32, count + 6);
+        if count >= 8 {
+            count -= 8;
+            out.push_str(&format!("{:02x}", bits >> count & 0xff));
+        }
+    }
+    ensure!(!out.is_empty(), "no block of PEM");
+    Ok(out)
+}
+
 /// The files below a directory with their paths from it, in order.
-fn below(root: &Path) -> Result<Vec<(String, PathBuf)>> {
+pub fn below(root: &Path) -> Result<Vec<(String, PathBuf)>> {
     let mut found = Vec::new();
     let mut directories = vec![(String::new(), root.to_path_buf())];
     while let Some((prefix, directory)) = directories.pop() {

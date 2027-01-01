@@ -12,6 +12,14 @@
   The additions are to be made to the end of Section 3 of [RFC5480].
 2/1 reader
   The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT",
+3/1 Crypto.Pkix.usesOf
+  If the keyUsage extension is present in a certificate that indicates
+3/2 Crypto.Pkix.usesOf
+  keyEncipherment; and dataEncipherment.
+3/3 Crypto.Pkix.usesOf
+  If the keyUsage extension is present in a certificate that indicates
+3/4 Crypto.Pkix.usesOf
+  keyEncipherment; and dataEncipherment.
 4/1 reader
   This document introduces no new security considerations beyond those
 5/1 reader

@@ -42,6 +42,82 @@
   Please note that when k is generated from T, the result of bits2int is
 3.2/42 Crypto.Ecdsa.deterministicNonce
   Performing a simple modular reduction would induce biases that would be
+A.2.1/1 Crypto.Test.Examples.Dsa.dsa_1024_examples
+  Key pair:
+A.2.1/2 Crypto.Test.Examples.Dsa.dsa_1024_examples
+  key parameters:
+A.2.1/3 Crypto.Test.Examples.Dsa.dsa_1024_examples
+  p = 86F5CA03DCFEB225063FF830A0C769B9DD9D6153AD91D7CE27F787C43278B447
+A.2.1/4 Crypto.Test.Examples.Dsa.dsa_1024_examples
+  q = 996F967F6C8E388D9E28D01E205FBA957A5698B1
+A.2.1/5 Crypto.Test.Examples.Dsa.dsa_1024_examples
+  g = 07B0F92546150B62514BB771E2A0C0CE387F03BDA6C56B505209FF25FD3C133D
+A.2.1/6 Crypto.Test.Examples.Dsa.dsa_1024_examples
+  private key:
+A.2.1/7 Crypto.Test.Examples.Dsa.dsa_1024_examples
+  x = 411602CB19A6CCC34494D79D98EF1E7ED5AF25F7
+A.2.1/8 Crypto.Test.Examples.Dsa.dsa_1024_examples
+  public key:
+A.2.1/9 Crypto.Test.Examples.Dsa.dsa_1024_examples
+  y = 5DF5E01DED31D0297E274E1691C192FE5868FEF9E19A84776454B100CF16F653
+A.2.1/10 Crypto.Test.Examples.Dsa.dsa_1024_examples
+  Signatures:
+A.2.1/11 Crypto.Test.Examples.Dsa.dsa_1024_examples
+  With SHA-1, message = "sample": k =
+A.2.1/12 Crypto.Test.Examples.Dsa.dsa_1024_examples
+  With SHA-224, message = "sample": k =
+A.2.1/13 Crypto.Test.Examples.Dsa.dsa_1024_examples
+  With SHA-256, message = "sample": k =
+A.2.1/14 Crypto.Test.Examples.Dsa.dsa_1024_examples
+  With SHA-512, message = "sample": k =
+A.2.1/15 Crypto.Test.Examples.Dsa.dsa_1024_examples
+  With SHA-1, message = "test": k =
+A.2.1/16 Crypto.Test.Examples.Dsa.dsa_1024_examples
+  With SHA-224, message = "test": k =
+A.2.1/17 Crypto.Test.Examples.Dsa.dsa_1024_examples
+  With SHA-256, message = "test": k =
+A.2.1/18 Crypto.Test.Examples.Dsa.dsa_1024_examples
+  With SHA-384, message = "test": k =
+A.2.1/19 Crypto.Test.Examples.Dsa.dsa_1024_examples
+  With SHA-512, message = "test": k =
+A.2.2/1 Crypto.Test.Examples.Dsa.dsa_2048_examples
+  Key pair:
+A.2.2/2 Crypto.Test.Examples.Dsa.dsa_2048_examples
+  key parameters:
+A.2.2/3 Crypto.Test.Examples.Dsa.dsa_2048_examples
+  p = 9DB6FB5951B66BB6FE1E140F1D2CE5502374161FD6538DF1648218642F0B5C48
+A.2.2/4 Crypto.Test.Examples.Dsa.dsa_2048_examples
+  q = F2C3119374CE76C9356990B465374A17F23F9ED35089BD969F61C6DDE9998C1F
+A.2.2/5 Crypto.Test.Examples.Dsa.dsa_2048_examples
+  g = 5C7FF6B06F8F143FE8288433493E4769C4D988ACE5BE25A0E24809670716C613
+A.2.2/6 Crypto.Test.Examples.Dsa.dsa_2048_examples
+  private key:
+A.2.2/7 Crypto.Test.Examples.Dsa.dsa_2048_examples
+  x = 69C7548C21D0DFEA6B9A51C9EAD4E27C33D3B3F180316E5BCAB92C933F0E4DBC
+A.2.2/8 Crypto.Test.Examples.Dsa.dsa_2048_examples
+  public key:
+A.2.2/9 Crypto.Test.Examples.Dsa.dsa_2048_examples
+  y = 667098C654426C78D7F8201EAC6C203EF030D43605032C2F1FA937E5237DBD94
+A.2.2/10 Crypto.Test.Examples.Dsa.dsa_2048_examples
+  Signatures:
+A.2.2/11 Crypto.Test.Examples.Dsa.dsa_2048_examples
+  With SHA-1, message = "sample": k =
+A.2.2/12 Crypto.Test.Examples.Dsa.dsa_2048_examples
+  With SHA-256, message = "sample": k =
+A.2.2/13 Crypto.Test.Examples.Dsa.dsa_2048_examples
+  With SHA-384, message = "sample": k =
+A.2.2/14 Crypto.Test.Examples.Dsa.dsa_2048_examples
+  With SHA-512, message = "sample": k =
+A.2.2/15 Crypto.Test.Examples.Dsa.dsa_2048_examples
+  With SHA-1, message = "test": k =
+A.2.2/16 Crypto.Test.Examples.Dsa.dsa_2048_examples
+  With SHA-224, message = "test": k =
+A.2.2/17 Crypto.Test.Examples.Dsa.dsa_2048_examples
+  With SHA-256, message = "test": k =
+A.2.2/18 Crypto.Test.Examples.Dsa.dsa_2048_examples
+  With SHA-384, message = "test": k =
+A.2.2/19 Crypto.Test.Examples.Dsa.dsa_2048_examples
+  With SHA-512, message = "test": k =
 A.2.5/9 Crypto.Test.Examples.Ecdsa.p256_examples
   Signatures:
 A.2.5/10 Crypto.Test.Examples.Ecdsa.p256_examples

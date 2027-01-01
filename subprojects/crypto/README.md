@@ -223,6 +223,28 @@ def inCertificates (module type : String) (octets : List UInt8) : Except String 
 
 `Spec.of` takes several modules that import from each other, `Spec.wrong` says what the texts are against in them, and `Val` has the forms of all values. The suite `crypto/modules` holds the library's modules to their texts. That what is read by DER is written back as it was, is `Crypto.Ber.write_read`.
 
+**Certificates.** `Crypto.Pkix.Certificate.read` takes the DER of one, `Crypto.Pkix.publicKeyOf` says what key it is for, and `Certificate.isFor` whom it names:
+
+```lean
+import Crypto.Test.Examples.Certificates
+
+open Crypto.Pkix
+
+/-- The second certificate that RFC 5280 prints, in its appendix C.2. -/
+def printed : Option Certificate := (Certificate.read Crypto.Test.Examples.Certificates.entity).toOption
+
+#eval printed.map (·.serial)
+-- some 18
+#eval printed.map (·.isCa)
+-- some false
+#eval printed.map (·.isFor (.mail "end.entity@example.com"))
+-- some true
+#eval printed.map (·.isFor (.dns "example.com"))
+-- some false
+```
+
+`Crypto.Pkix.validate` says whether certificates are a valid path from an anchor at some time, or which rule of RFC 5280, 6.1 stops it at which of them. `findPath` looks for a path among certificates, with what a browser asks besides (`PathRule`). Revocation lists are in `revocationStatus`, and `Certificate.departures` has what the profile of RFC 5280 asks of whoever makes a certificate. Time, the anchors and the lists are arguments. Strings of names with other characters than ASCII need a `Preparation` that knows Unicode, which is an argument too.
+
 **Prove something about it:**
 
 ```lean
@@ -236,9 +258,9 @@ example (key nonce text aad sealed : ByteArray) (h : ChaCha20Poly1305.encrypt ke
   ChaCha20Poly1305.decrypt_encrypt h
 ```
 
-There are also CBC, CTR and key wrap (`Crypto.Cipher.Cbc`, `Crypto.Cipher.Ctr`, `Crypto.Cipher.KeyWrap`), RC4 for old files (`Crypto.Cipher.Rc4`), HKDF (`Crypto.Kdf.Hkdf`), ECDH on P-256, P-384 and P-521 (`Crypto.Curve.Ecdh`), X448 (`Crypto.Curve.X448`), RSA (`Crypto.Rsa.Schemes`), ML-DSA (`Crypto.Lattice.MlDsa`) and SLH-DSA (`Crypto.HashBased.SlhDsa`).
+There are also CBC, CTR and key wrap (`Crypto.Cipher.Cbc`, `Crypto.Cipher.Ctr`, `Crypto.Cipher.KeyWrap`), RC4 for old files (`Crypto.Cipher.Rc4`), HKDF (`Crypto.Kdf.Hkdf`), ECDH on P-256, P-384 and P-521 (`Crypto.Curve.Ecdh`), X448 (`Crypto.Curve.X448`), RSA (`Crypto.Rsa.Schemes`), DSA (`Crypto.Dsa.Dsa`), ML-DSA (`Crypto.Lattice.MlDsa`) and SLH-DSA (`Crypto.HashBased.SlhDsa`).
 
-**Not there yet:** key formats and certificates, TLS, SM2 to SM4, Argon2, OCB, and most of what only Node has; the [plan](specs/063-cryptography/plan.md) has the whole list. This library says what the right answers are, to compare with and to prove things about. It isn't made to keep secrets from somebody who measures how long it takes.
+**Not there yet:** private keys and the formats of keys but that of certificates, OCSP, timestamps of certificates, TLS, SM2 to SM4, Argon2, OCB, and most of what only Node has; the [plan](specs/063-cryptography/plan.md) has the whole list. This library says what the right answers are, to compare with and to prove things about. It isn't made to keep secrets from somebody who measures how long it takes.
 
 - [Spec 063](specs/063-cryptography/spec.md) says what it has to do, and which tests hold it to that.
 - `lean/Crypto/` is its library, `Crypto`. It imports nothing but Lean's own library.
@@ -260,6 +282,12 @@ cargo xtask fetch --sub-project crypto
 cargo xtask conformance crypto/cavp
 cargo xtask conformance crypto/acvp
 cargo xtask conformance crypto/wycheproof
+```
+
+To look for paths among the certificates of C2SP's x509-limbo and NIST's PKITS:
+
+```
+cargo xtask conformance crypto/x509
 ```
 
 The library's own tests run while it builds, but for some that take Lean's interpreter too long. The compiled program answers those:

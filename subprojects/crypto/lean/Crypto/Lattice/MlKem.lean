@@ -187,6 +187,12 @@ def isEncapsulationKey (P : Params) (ek : ByteArray) : Bool :=
 def isDecapsulationKey (P : Params) (dk : ByteArray) : Bool :=
   dk.size = 768 * P.k + 96 && H (dk.extract (384 * P.k) (768 * P.k + 32)) == dk.extract (768 * P.k + 32) (768 * P.k + 64)
 
+/-- The lengths of the encapsulation key, the decapsulation key, the ciphertext and the shared secret (see FIPS 203, Algorithms 16 and 17). -/
+def Params.sizes (P : Params) : Nat × Nat × Nat × Nat := (384 * P.k + 32, 768 * P.k + 96, 32 * (P.du * P.k + P.dv), 32)
+
+/-- They are those of Table 3. -/
+theorem sizes_eq : [mlKem512, mlKem768, mlKem1024].map Params.sizes = [(800, 1632, 768, 32), (1184, 2400, 1088, 32), (1568, 3168, 1568, 32)] := by decide
+
 /-- The length of a ciphertext: 32 (d_u k + d_v) bytes. -/
 def Params.ciphertextSize (P : Params) : Nat := 32 * (P.du * P.k + P.dv)
 

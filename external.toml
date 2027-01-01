@@ -178,7 +178,7 @@ license = "CC-BY-4.0; BSD-3-Clause for portions in source code"
 
 [encoding]
 title = "Encoding Standard"
-used-by = ["gen", "conformance codecs/notation", "conformance pdf/jpx", "conformance pdf/pages", "conformance crypto/modules"]
+used-by = ["gen", "conformance codecs/notation", "conformance pdf/jpx", "conformance pdf/pages", "conformance crypto/modules", "conformance crypto/x509"]
 latest = { page = "https://encoding.spec.whatwg.org/review-drafts/", pattern = '"{version}/"' }
 
 [encoding.without]
@@ -591,7 +591,7 @@ license = "IETF Trust's Legal Provisions, with Revised BSD for code (its section
 
 [public-suffix-list]
 title = "The Public Suffix List"
-used-by = ["gen"]
+used-by = ["gen", "conformance crypto/x509"]
 latest = { head = "https://github.com/publicsuffix/list" }
 
 # No releases: a version is the newest commit of the day it is named for.
@@ -4178,7 +4178,7 @@ license = "its authors', only to read"
 # stand for, and how wide the letters of the 14 fonts are that a file can name without having them.
 [adobe-glyph-list]
 title = "Adobe's lists of the names of glyphs, with their characters"
-used-by = ["gen", "conformance codecs/notation", "coverage", "conformance pdf/jpx", "conformance pdf/pages", "conformance crypto/modules"]
+used-by = ["gen", "conformance codecs/notation", "coverage", "conformance pdf/jpx", "conformance pdf/pages", "conformance crypto/modules", "conformance crypto/x509"]
 latest = { head = "https://github.com/adobe-type-tools/agl-aglfn" }
 
 # No releases since: a version is the day of its commit, the newest one.
@@ -4192,7 +4192,7 @@ license = "BSD-3-Clause (in each file)"
 
 [adobe-core14-metrics]
 title = "The metrics of the 14 standard fonts of PostScript, by Adobe, as Apache PDFBox has them"
-used-by = ["gen", "conformance codecs/notation", "coverage", "conformance pdf/jpx", "conformance pdf/pages", "conformance crypto/modules"]
+used-by = ["gen", "conformance codecs/notation", "coverage", "conformance pdf/jpx", "conformance pdf/pages", "conformance crypto/modules", "conformance crypto/x509"]
 latest = { fixed = "Adobe's of May 1997, which no longer change" }
 
 [adobe-core14-metrics.versions.1997-05]

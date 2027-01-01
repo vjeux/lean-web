@@ -38,10 +38,20 @@ Abstract/3 reader
   CAs that issue certificates with the id-RSASSA-PSS algorithm identifier
 2/5 reader
   CAs MAY require that the parameters be present in the publicKeyAlgorithms
+2/6 reader
+  CAs that use the RSASSA-PSS algorithm for signing certificates SHOULD
+2/7 reader
+  CAs that use the RSASSA-PSS algorithm for signing certificates or CRLs
 2/8 reader
   New:
+2/9 Crypto.Pkix.signatureAlgorithmOf
+  When the id-RSASSA-PSS object identifier appears in the TBSCertificate or
+2/10 Crypto.Pkix.wrongKey
+  When the id-RSASSA-PSS object identifier appears in the TBSCertificate
 2/11 reader
   When the id-RSASSA-PSS object identifier appears in the TBSCertificate
+2/12 Crypto.Pkix.signatureAlgorithmOf
+  All certificates and CRLs signed by a CA that supports the id-RSASSA- PSS
 3/1 reader
   This change prohibits the inclusion of RSAES-OAEP-params in the
 3/2 reader
@@ -52,8 +62,14 @@ Abstract/3 reader
   Old:
 3/5 out it asks something of authors, and nothing of who reads what they make
   CAs that issue certificates with the id-RSAES-OAEP algorithm identifier
+3/6 reader
+  Entities that use a certificate with a publicKeyAlgorithm value of
+3/7 reader
+  Entities that use a certificate with a publicKeyAlgorithm value of
 3/8 reader
   New:
+3/9 Crypto.Pkix.wrongKey
+  CAs that issue certificates with the id-RSAES-OAEP algorithm identifier
 4/1 reader
   This change prohibits the inclusion of parameters in the
 4/2 reader
@@ -62,8 +78,18 @@ Abstract/3 reader
   A poll of implementers was taken and there were no objections to this
 4/4 head
   Old:
+4/5 reader
+  When id-RSAES-OAEP is used in an AlgorithmIdentifier, the parameters MUST
+4/6 reader
+  The parameters may be either absent or present when used as subject
+4/7 reader
+  The parameters MUST be present when used in the algorithm identifier
 4/8 head
   New:
+4/9 Crypto.Pkix.oaepParametersOf
+  When id-RSAES-OAEP is used in an AlgorithmIdentifier, the parameters MUST
+4/10 Crypto.Pkix.wrongKey
+  The parameters MUST be absent when used in the subjectPublicKeyInfo
 5/1 reader
   The security considerations from [RFC4055] apply.
 5/2 reader

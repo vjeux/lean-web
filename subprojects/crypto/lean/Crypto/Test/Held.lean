@@ -1,5 +1,8 @@
 import Crypto.Test.Asn1Empty
+import Crypto.Test.Certificates
 import Crypto.Test.Curves
+import Crypto.Test.Examples.Certificates
+import Crypto.Test.Examples.Dsa
 import Crypto.Test.SlhDsa
 
 /-!
@@ -15,6 +18,12 @@ namespace Crypto.Test
 def held : List (String × (Unit → Bool)) := [
   ("empty_types_have_no_value", Asn1.empty_types_have_no_value), ("tables_of_every_field", Asn1.tables_of_every_field), ("empty_tables_have_no_value", Asn1.empty_tables_have_no_value),
   ("curves_hold", Curves.curves_hold), ("edwards448_holds", Curves.edwards448_holds), ("openssl_agrees", Curves.openssl_agrees), ("oakley_groups", Curves.oakley_groups),
-  ("openssl_identifiers", Curves.openssl_identifiers), ("slh_sizes", SlhDsa.slh_sizes), ("slh_round_trip", SlhDsa.slh_round_trip), ("slh_limits", SlhDsa.slh_limits)]
+  ("openssl_identifiers", Curves.openssl_identifiers), ("slh_sizes", SlhDsa.slh_sizes), ("slh_round_trip", SlhDsa.slh_round_trip), ("slh_limits", SlhDsa.slh_limits),
+  ("certificate_paths_cases", Certificates.certificate_paths_cases), ("certificate_extensions_cases", Certificates.certificate_extensions_cases), ("certificate_departures_cases", Certificates.certificate_departures_cases),
+  ("server_names_cases", Certificates.server_names_cases), ("revocation_cases", Certificates.revocation_cases), ("path_search_cases", Certificates.path_search_cases),
+  ("self_signed_ca", Examples.Certificates.self_signed_ca), ("end_entity", Examples.Certificates.end_entity), ("dsa_end_entity", Examples.Certificates.dsa_end_entity),
+  ("revocation_list", Examples.Certificates.revocation_list), ("ed25519_key", Examples.Certificates.ed25519_key), ("x25519_certificate", Examples.Certificates.x25519_certificate),
+  ("smtp_utf8_mailbox", Examples.Certificates.smtp_utf8_mailbox), ("key_cases", Certificates.key_cases), ("dsa_1024_examples", Examples.Dsa.dsa_1024_examples),
+  ("dsa_2048_examples", Examples.Dsa.dsa_2048_examples)]
 
 end Crypto.Test

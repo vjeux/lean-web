@@ -70,12 +70,22 @@
   To specify any address within | a domain, the constraint is specified
 2.2/10 reader
   For example, ".example.com" indicates all the | Internet mail addresses
+2.2/12 Crypto.Pkix.mailWithin
+  | A name constraint for Internet mail addresses MAY specify all |
+2.2/13 Crypto.Pkix.mailWithin
+  To | indicate all Internet mail addresses on a particular host, the |
 2.2/14 reader
   For example, the | constraint "example.com" is satisfied by any mail
+2.2/15 Crypto.Pkix.mailWithin
+  To specify any address within a domain, the | constraint is specified
+2.2/16 Crypto.Pkix.mailWithin
+  For | example, ".example.com" indicates all the Internet mail addresses |
 2.3/1 reader
   This update aligns with IDNA2008.
 2.3/2 reader
   Since all of Section 7.2 of [RFC5280] is replaced, the OLD text is not
+2.3/3 head
+  NEW
 2.3/4 reader
   | Internationalized Domain Names (IDNs) may be included in | certificates
 2.3/5 reader
@@ -86,6 +96,10 @@
   To | accommodate IDNs, U-labels are converted to A-labels.
 2.3/8 out it asks something of authors, and nothing of who reads what they make
   The A-label | is the encoding of the U-label according to the Punycode
+2.3/9 Crypto.Pkix.GeneralName.matches
+  | | When comparing DNS names for equality, conforming implementations |
+2.3/10 Crypto.Pkix.dnsWithin
+  When evaluating name constraints, conforming | implementations MUST
 2.3/11 reader
   As noted in Section 4.2.1.10, any DNS name | that may be constructed by
 2.3/12 out it is about a user interface, which no program can see
@@ -98,6 +112,8 @@
   An IDN ACE label will begin with the four | additional characters "xn--",
 2.4/1 reader
   This update aligns with IDNA2008.
+2.4/2 head
+  OLD
 2.4/3 reader
   | Domain Names may also be represented as distinguished names using |
 2.4/4 reader
@@ -108,6 +124,10 @@
   To represent a label from an IDN in | the distinguished name, the
 2.4/7 out it asks something of authors, and nothing of who reads what they make
   | The label SHALL be considered a "stored string".
+2.4/8 out it asks something of authors, and nothing of who reads what they make
+  That is, the | AllowUnassigned flag SHALL NOT be set.
+2.4/9 head
+  NEW
 2.4/10 reader
   | Domain names may also be represented as distinguished names using |
 2.4/11 reader
@@ -122,6 +142,8 @@
   This update aligns with IDNA2008 and [RFC8398].
 2.5/3 reader
   Since all of Section 7.5 of [RFC5280] is replaced, the OLD text is not
+2.5/4 head
+  NEW
 2.5/5 reader
   | Electronic Mail addresses may be included in certificates and CRLs | in
 2.5/6 reader
@@ -134,6 +156,8 @@
   | | When the host-part contains an IDN, conforming implementations | MUST
 2.5/10 head
   | | 7.5.1.
+2.5/11 Crypto.Pkix.GeneralName.matches
+  Local-Part Contains Only ASCII Characters | | Two email addresses are
 2.5/12 out it is about a user interface, which no program can see
   | | Implementations that have a user interface SHOULD convert the |
 2.5/13 out it is about a user interface, which no program can see
@@ -148,6 +172,8 @@
   The email | address local-part within the SmtpUTF8Mailbox MUST conform to
 2.5/18 text rfc9598#5
   | | Two email addresses are considered to match if: | | 1) The local-part
+2.5/19 out it is about a user interface, which no program can see
+  | | Implementations that have a user interface SHOULD convert the |
 2.5/20 out it is about a user interface, which no program can see
   Specifically, conforming | implementations convert A-labels to U-labels
 3/1 reader

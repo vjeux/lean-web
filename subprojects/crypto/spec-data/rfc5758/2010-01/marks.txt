@@ -20,6 +20,8 @@
   SHA-224, SHA-256, SHA-384, and SHA-512 produce a 224-bit, 256-bit,
 2/3 head
   The listed one-way hash functions are identified by the following object
+2/8 Crypto.Pkix.digestOf
+  When one of these OIDs appears in an AlgorithmIdentifier, all
 2/9 out it asks something of authors, and nothing of who reads what they make
   Conforming certification authority (CA) implementations SHOULD use
 3/1 reader
@@ -38,6 +40,10 @@
   When SHA-224 is used, the OID is:
 3.1/7 head
   When SHA-256 is used, the OID is:
+3.1/9 Crypto.Pkix.signatureAlgorithmOf
+  When the id-dsa-with-sha224 or id-dsa-with-sha256 algorithm identifier
+3.1/10 Crypto.Pkix.signatureAlgorithmOf
+  That is, the AlgorithmIdentifier SHALL be a SEQUENCE of one component,
 3.1/11 reader
   Encoding rules for DSA signature values are specified in [RFC3279].
 3.1/12 out it asks something of authors, and nothing of who reads what they make
@@ -48,8 +54,14 @@
   The Elliptic Curve Digital Signature Algorithm (ECDSA) is defined in
 3.2/2 head
   The ASN.1 OIDs used to specify that an ECDSA signature was generated
+3.2/7 Crypto.Pkix.signatureAlgorithmOf
+  When the ecdsa-with-SHA224, ecdsa-with-SHA256, ecdsa-with-SHA384, or
+3.2/8 Crypto.Pkix.signatureAlgorithmOf
+  That is, the AlgorithmIdentifier SHALL be a SEQUENCE of one component,
 3.2/9 out it asks something of authors, and nothing of who reads what they make
   Conforming CA implementations MUST specify the hash algorithm explicitly
+3.2/11 Crypto.Pkix.pairOf
+  Encoding rules for ECDSA signature values are specified in RFC 3279
 3.2/12 out it asks something of authors, and nothing of who reads what they make
   Conforming CA implementations that generate ECDSA signatures in
 3.2/13 out it asks something of authors, and nothing of who reads what they make

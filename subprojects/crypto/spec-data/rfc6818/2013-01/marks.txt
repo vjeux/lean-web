@@ -36,13 +36,21 @@
   An explicitText field includes the textual statement directly in the
 3/3 reader
   The explicitText field is a string with a maximum size of 200 characters.
+3/4 reader
+  Conforming CAs SHOULD use the | UTF8String encoding for explicitText, but
+3/5 reader
+  | Conforming CAs MUST NOT encode explicitText as VisibleString or |
+3/6 reader
+  The explicitText string SHOULD NOT include any control | characters
+3/7 reader
+  When | the UTF8String encoding is used, all character sequences SHOULD be
 3/8 head
   This paragraph is replaced with:
-3/9 out it is about a user interface, which no program can see
+3/9 Crypto.Pkix.Qualifier
   An explicitText field includes the textual statement directly in the
-3/10 out it is about a user interface, which no program can see
+3/10 Crypto.Pkix.wrongQualifier
   The explicitText field is a string with a maximum size of 200 characters.
-3/12 out it is about a user interface, which no program can see
+3/12 Crypto.Pkix.wrongQualifier
   VisibleString or BMPString | are acceptable but less preferred
 3/15 out it asks something of authors, and nothing of who reads what they make
   When the UTF8String or BMPString encoding is used, all character
@@ -96,8 +104,12 @@
   Domain Names may also be represented as distinguished names using domain
 5/11 reader
   As with the dNSName in the GeneralName type, the value of this attribute
+5/12 reader
+  Each domainComponent attribute represents a single label.
 5/13 out it asks something of authors, and nothing of who reads what they make
   To represent a label from an IDN in the distinguished name, the
+5/14 out it asks something of authors, and nothing of who reads what they make
+  The label SHALL be considered a "stored string".
 5/15 out it asks something of authors, and nothing of who reads what they make
   That is, the | AllowUnassigned flag SHALL NOT be set.
 5/16 out it asks something of authors, and nothing of who reads what they make

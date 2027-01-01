@@ -52,24 +52,46 @@
   The algorithm field in the SubjectPublicKeyInfo structure [PKI] indicates
 2.1/2 head
   Three algorithm identifiers are defined in this document:
+2.1/3 Crypto.Pkix.publicKeyOf, Crypto.Pkix.EcUse
+  o id-ecPublicKey indicates that the algorithms that can be used with the
+2.1/4 Crypto.Pkix.publicKeyOf, Crypto.Pkix.EcUse
+  The key is only restricted by the values indicated in the key usage
 2.1/5 reader
   See Section 2.1.1.
 2.1/6 reader
   This value is also included in certificates when a public key is used
+2.1/7 Crypto.Pkix.publicKeyOf, Crypto.Pkix.EcUse
+  o id-ecDH indicates that the algorithm that can be used with the subject
+2.1/8 Crypto.Pkix.publicKeyOf, Crypto.Pkix.EcUse
+  See Section 2.1.2. id-ecDH MAY be supported.
 2.1/9 reader
   o id-ecMQV indicates that the algorithm that can be used with the subject
+2.1/10 Crypto.Pkix.publicKeyOf, Crypto.Pkix.EcUse
+  See Section 2.1.2. id-ecMQV MAY be supported.
 2.1.1/1 head
   The "unrestricted" algorithm identifier is:
 2.1.1/3 reader
   The public key (ECPoint) syntax is described in Section 2.2.
+2.1.1/4 Crypto.Pkix.publicKeyOf
+  The parameter for id-ecPublicKey is as follows and MUST always be
+2.1.1/5 Crypto.Pieces.Rfc5480.section_2_1_1'1, Crypto.Pkix.wrongKey
+  ECParameters ::= CHOICE { namedCurve OBJECT IDENTIFIER -- implicitCurve
 2.1.1/6 head
   The fields in ECParameters have the following meanings:
+2.1.1/7 Crypto.Pkix.ecParametersOf
+  o namedCurve identifies all the required values for a particular set of
+2.1.1/8 Crypto.Pkix.ecParametersOf
+  This choice MUST be supported.
 2.1.1/9 reader
   See Section 2.1.1.1.
 2.1.1/10 reader
   o implicitCurve allows the elliptic curve domain parameters to be
+2.1.1/11 Crypto.Pkix.wrongKey
+  This choice MUST NOT be used.
 2.1.1/12 reader
   o specifiedCurve, which is of type SpecifiedECDomain type (defined in
+2.1.1/13 Crypto.Pkix.wrongKey
+  This choice MUST NOT be used.
 2.1.1/14 reader
   See Section 5, "ASN.1 Considerations".
 2.1.1/15 reader
@@ -88,6 +110,8 @@
   Two "restricted" algorithms are defined for key agreement algorithms: the
 2.1.2/2 reader
   Both algorithms are identified by an object identifier and have
+2.1.2/3 Crypto.Pkix.publicKeyOf
+  The object identifier varies based on the algorithm, but the parameters
 2.1.2/4 head
   The ECDH algorithm uses the following object identifier:
 2.1.2/6 head
@@ -96,18 +120,56 @@
   The subjectPublicKey from SubjectPublicKeyInfo is the ECC public key.
 2.2/2 head
   ECC public keys have the following syntax:
+2.2/4 Crypto.Pkix.publicKeyOf
+  Implementations of Elliptic Curve Cryptography according to this document
+2.2/5 Crypto.Pkix.publicKeyOf
+  The hybrid form of the ECC public key from [X9.62] MUST NOT be used.
 2.2/6 head
   As specified in [SEC1]:
+2.2/7 Crypto.Pkix.publicKeyOf
+  o The elliptic curve public key (a value of type ECPoint that is an OCTET
 2.2/8 reader
   Conversion routines are found in Sections 2.3.1 and 2.3.2 of [SEC1].
 2.2/9 Crypto.Point.decode
   o The first octet of the OCTET STRING indicates whether the key is
 2.2/10 Crypto.Point.decode
   The uncompressed form is indicated by 0x04 and the compressed form is
+2.2/11 Crypto.Pkix.publicKeyOf
+  The public key MUST be rejected if any other value is included in the
+3/1 Crypto.Pkix.usesOf
+  If the keyUsage extension is present in a Certification Authority (CA)
+3/2 Crypto.Pkix.usesOf
+  digitalSignature; nonRepudiation; keyAgreement; keyCertSign; and cRLSign.
+3/3 Crypto.Pkix.usesOf
+  If the CA certificate keyUsage extension asserts keyAgreement, then it
+3/4 Crypto.Pkix.wrongUses
+  However, this specification RECOMMENDS that if keyCertSign or cRLSign is
+3/5 Crypto.Pkix.usesOf
+  If the keyUsage extension is present in an End Entity (EE) certificate
+3/6 Crypto.Pkix.usesOf
+  digitalSignature; nonRepudiation; and keyAgreement.
+3/7 Crypto.Pkix.usesOf
+  If the EE certificate keyUsage extension asserts keyAgreement, then it
+3/8 Crypto.Pkix.usesOf
+  If the keyUsage extension is present in a certificate that indicates
+3/10 Crypto.Pkix.usesOf
+  one of the following MAY be present:
+3/11 Crypto.Pkix.usesOf
+  encipherOnly; or decipherOnly.
+3/12 Crypto.Pkix.usesOf
+  If the keyUsage extension is present in a certificate that indicates
+3/13 Crypto.Pkix.usesOf
+  digitalSignature; nonRepudiation; keyTransport; keyCertSign; and cRLSign.
 4/1 reader
   The security considerations in [PKI-ALG] apply.
 4/2 head
   When implementing ECC in X.509 Certificates and Certificate Revocation
+4/3 reader
+  1) What is the public key size?
+4/4 reader
+  2) What is the hash algorithm [FIPS180-3]?
+4/5 reader
+  3) What is the curve?
 4/6 out it says what others may consider
   Consideration must be given by the CA to the strength of the security
 4/7 reader
@@ -132,6 +194,8 @@
   There are security risks with using keys not associated with well- known
 4/17 reader
   For example, the curve may not satisfy the Menezes-Okamoto-Vanstone (MOV)
+4/18 Crypto.Pkix.publicKeyOf
+  Additionally, either a) all of the arithmetic properties of a candidate
 4/19 out it says what others may consider
   As noted in [PKI-ALG], the use of MD2 and MD5 for new applications is
 4/20 reader
@@ -356,3 +420,4 @@ A/99 Crypto.Modules.Rfc5480.PKIX1Algorithms2008.part99
   sect571r1 OBJECT IDENTIFIER ::= { iso(1) identified-organization(3)
 A/100 Crypto.Modules.Rfc5480.PKIX1Algorithms2008.part100
   END
+erratum_6670 Crypto.Pkix.usesOf

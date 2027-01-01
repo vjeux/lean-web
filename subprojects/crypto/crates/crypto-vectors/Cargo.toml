@@ -11,6 +11,7 @@ publish.workspace = true
 anyhow.workspace = true
 asn1-gen = { path = "../asn1-gen" }
 conformance.workspace = true
+pdf-text = { path = "../../../../crates/pdf-text" }
 serde_json.workspace = true
 
 [lints]
@@ -76,4 +77,11 @@ megabytes = 2048
 runner = "lean-web-crypto"
 inputs = ["wycheproof"]
 seconds = 30
+megabytes = 2048
+
+# Paths of certificates (spec 063 FR4, FR10 to FR12): x509-limbo, with the registries of the Public Suffix List for its wildcards, and PKITS, whose tests stand in a PDF.
+[package.metadata.suites.x509]
+runner = "lean-web-crypto"
+inputs = ["x509-limbo", "pkits", "public-suffix-list", "adobe-core14-metrics", "adobe-glyph-list", "encoding"]
+seconds = 60
 megabytes = 2048

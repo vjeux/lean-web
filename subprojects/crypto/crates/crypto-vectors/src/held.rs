@@ -4,8 +4,9 @@ use anyhow::Result;
 use conformance::{Case, Inputs, Suite, Verdict};
 use serde_json::{Value, json};
 
-/// spec 063 FR8: which types of ASN.1 have a value; spec 063 FR19: the parameters of curves; spec 063 FR7: signatures of SLH-DSA.
-const HELD: [&str; 11] = [
+/// spec 063 FR8: which types of ASN.1 have a value; spec 063 FR19: the parameters of curves; spec 063 FR7: signatures of SLH-DSA; spec 063 FR19: DSA; spec 063 FR4, FR10, FR11 and FR12:
+/// certificates, paths and lists, those of the texts and some that are made for one rule each.
+const HELD: [&str; 27] = [
     "empty_types_have_no_value",
     "tables_of_every_field",
     "empty_tables_have_no_value",
@@ -17,6 +18,22 @@ const HELD: [&str; 11] = [
     "slh_sizes",
     "slh_round_trip",
     "slh_limits",
+    "certificate_paths_cases",
+    "certificate_extensions_cases",
+    "certificate_departures_cases",
+    "server_names_cases",
+    "revocation_cases",
+    "path_search_cases",
+    "self_signed_ca",
+    "end_entity",
+    "dsa_end_entity",
+    "revocation_list",
+    "ed25519_key",
+    "x25519_certificate",
+    "smtp_utf8_mailbox",
+    "key_cases",
+    "dsa_1024_examples",
+    "dsa_2048_examples",
 ];
 
 pub struct Held;

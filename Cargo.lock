@@ -229,6 +229,7 @@ dependencies = [
  "anyhow",
  "asn1-gen",
  "conformance",
+ "pdf-text",
  "serde_json",
 ]
 

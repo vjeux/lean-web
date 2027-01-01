@@ -40,8 +40,10 @@
   The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT",
 3/1 reader
   This section describes how a sender constructs an unsigned certificate.
-3.1/3 out it asks something of authors, and nothing of who reads what they make
+3.1/3 Crypto.Pkix.wrongAlgorithm
   The parameters for id-alg-unsigned MUST be omitted.
+3.1/4 Crypto.Pkix.wrongAlgorithm
+  The Certificate's signatureValue field MUST be a BIT STRING of length
 3.2/1 reader
   An unsigned certificate takes the place of a self-signed certificate in
 3.2/2 reader
@@ -50,6 +52,10 @@
   However, the application may have pre-existing requirements derived from
 3.2/4 head
   In particular, the following fields describe a certificate's issuer:
+3.2/5 reader
+  * issuer (Section 4.1.2.4 of [RFC5280])
+3.2/6 reader
+  * issuerUniqueID (Section 4.1.2.8 of [RFC5280])
 3.2/7 reader
   The issuer field is not optional, and both [X.509] and Section 4.1.2.4 of
 3.2/8 out it asks something of authors, and nothing of who reads what they make
@@ -58,12 +64,16 @@
   This may be useful in applications that, for example, expect trust
 3.2/10 reader
   This is, however, a placeholder value.
+3.2/11 Crypto.Pkix.Certificate.isSelfIssued, Crypto.Pkix.Certificate.isSelfSigned
+  The unsigned certificate is not considered self-signed or self-issued.
 3.2/12 out it asks something of authors, and nothing of who reads what they make
   Senders MAY alternatively use a short placeholder issuer consisting of a
 3.2/13 Crypto.Pieces.Rfc9925.section_3_2
   id-rdna-unsigned OBJECT IDENTIFIER ::= {1 3 6 1 5 5 7 25 1}
 3.2/14 head
   This placeholder name, in the string representation of [RFC4514], is:
+3.2/15 reader
+  1.3.6.1.5.5.7.25.1=#0C00
 3.2/16 out it asks something of authors, and nothing of who reads what they make
   Senders MUST omit the issuerUniqueID field, as it is optional, not
 3.3/1 reader
@@ -98,6 +108,8 @@
   X.509 signatures of type id-alg-unsigned are always invalid:
 4/2 out it says what others may consider
   * When processing X.509 certificates without verifying signatures,
+4/4 Crypto.Pkix.signatureAlgorithmOf
+  In particular, X.509 validators MUST NOT accept id-alg-unsigned in the
 4/5 reader
   It is expected that most unmodified X.509 applications will already be
 4/7 reader
@@ -136,16 +148,22 @@
   IANA has added the following entry in the "SMI Security for PKIX Module
 6.1/2 head
   +=========+=========================+===========+ | Decimal | Description
+6.1/3 head
+  Table 1
 6.2/1 reader
   IANA has added the following entry to the "SMI Security for PKIX
 6.2/2 head
   +=========+=================+===========+ | Decimal | Description |
+6.2/3 head
+  Table 2
 6.3/1 head
   To allocate id-rdna-unsigned, this document introduces a new PKIX OID arc
 6.3/2 reader
   IANA has added the following entry to the "SMI Security for PKIX"
 6.3/3 head
   +=========+=======================================+===========+ | Decimal
+6.3/4 head
+  Table 3
 6.3/5 reader
   IANA has created the "SMI Security for PKIX Relative Distinguished Name
 6.3/6 reader
@@ -154,6 +172,8 @@
   The new registry has three columns and is initialized with the following
 6.3/8 head
   +=========+==================+===========+ | Decimal | Description |
+6.3/9 head
+  Table 4
 6.3/10 reader
   Future updates to this table are to be made according to the
 A/1 reader

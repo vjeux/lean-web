@@ -66,6 +66,8 @@ A/6 reader
   This module replaces the modules in Section 4 of [RFC5912] and Appendix
 A/7 reader
   Although a 2008 ASN.1 module is provided, the module in Appendix A.1
+A.1/4 Crypto.Modules.Rfc9654.OCSP_2024_88
+  Name, CertificateSerialNumber, Extensions, id-kp, id-ad-ocsp,
 A.1/30 reader
   -- Object Identifiers
 A.2/35 reader

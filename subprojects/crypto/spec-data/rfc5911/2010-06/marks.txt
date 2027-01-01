@@ -322,6 +322,8 @@
   -- Section 4.4
 9/55 reader
   -- Section 5.4
+10/2 Crypto.Modules.Rfc5911.CMS_AuthEnvelopedData_2009
+  AuthAttributes, CMSVersion, EncryptedContentInfo,
 11/3 reader
   -- Add this algorithm set to include all of the algorithms defined in --
 11/6 reader

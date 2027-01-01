@@ -115,6 +115,8 @@ const PARTS: &[(&str, &[&str], &[&str])] = &[
     ("opentype", &[], &[]),
     // Hosts with their registrable domains, beside the page that says how the Public Suffix List is read.
     ("psl-format", &["tests/"], &["docs/"]),
+    // A suite reads the names of registries, as the library does: the list says what these are, and tests nothing.
+    ("public-suffix-list", &[], &[""]),
     // The fields of WebSocket's compression come from this text, and a suite has its streams.
     ("rfc7692", &[], &[""]),
     // The archive of the text has the streams of a suite too, and a program that reads them.

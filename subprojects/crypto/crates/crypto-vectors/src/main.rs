@@ -1,8 +1,8 @@
 #![forbid(unsafe_code)]
 //! The published test vectors of cryptography, as cases for the Lean runner (spec 063 FR6).
 //!
-//! `cavp` has NIST's response files, `acvp` its newer files, and `wycheproof` Project Wycheproof's. `examples` has those of the texts themselves, whose answers OpenSSL gives (spec 006 FR17), and `held` what the
-//! library's own tests say that take too long for Lean's interpreter.
+//! `cavp` has NIST's response files, `acvp` its newer files, `wycheproof` Project Wycheproof's and `x509` paths of certificates. `examples` has those of the texts themselves, whose answers OpenSSL gives
+//! (spec 006 FR17), and `held` what the library's own tests say that take too long for Lean's interpreter.
 
 mod acvp;
 mod cavp;
@@ -11,9 +11,12 @@ mod files;
 mod held;
 mod json;
 mod judge;
+mod limbo;
 mod modules;
+mod pkits;
 mod response;
 mod wycheproof;
+mod x509;
 
 use std::process::ExitCode;
 
@@ -26,6 +29,7 @@ fn main() -> ExitCode {
             &held::Held,
             &modules::Modules,
             &wycheproof::Wycheproof,
+            &x509::X509,
         ],
         &|node| Ok(Box::new(examples::OpenSsl::of(node)?)),
     )

@@ -13,14 +13,30 @@
 # run says the same.
 
 run all
+run certificate_departures_cases
+run certificate_extensions_cases
+run certificate_paths_cases
 run curves_hold
+run dsa_1024_examples
+run dsa_2048_examples
+run dsa_end_entity
+run ed25519_key
 run edwards448_holds
 run empty_tables_have_no_value
 run empty_types_have_no_value
+run end_entity
+run key_cases
 run oakley_groups
 run openssl_agrees
 run openssl_identifiers
+run path_search_cases
+run revocation_cases
+run revocation_list
+run self_signed_ca
+run server_names_cases
 run slh_limits
 run slh_round_trip
 run slh_sizes
+run smtp_utf8_mailbox
 run tables_of_every_field
+run x25519_certificate

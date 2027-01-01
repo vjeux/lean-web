@@ -38,7 +38,7 @@ sp800-56b without 7.2.2: in rfc8017: it has OAEP
 sp800-56b only 6.1, 6.2, 7.1, 7.2.1, B: spec 063 DEC-3: schemes of key agreement and transport
 rfc2409 only 6: nothing that a browser or Node does reaches it: IKE; its groups are Node's
 rfc2631 without 2.1.2, 2.1.3, 2.1.4, 2.1.6, 2.1.7: spec 063 DEC-3: X9.42's derivation
-rfc6979 only 3.2, A.2.5: in fips186-5: A.3.3 has the same number k for ECDSA, which NIST's files ask for; no pinned browser signs that way, and Node doesn't
+rfc6979 only 3.2, A.2.1, A.2.2, A.2.5: in fips186-5: A.3.3 has the same number k for ECDSA, which NIST's files ask for; no pinned browser signs that way, and Node doesn't; DSA's signatures show DSA
 wtls only A/124-310: nothing that a browser or Node does reaches it: WAP's protocol; its curves are Node's
 
 # Keys and certificates

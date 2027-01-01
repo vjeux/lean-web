@@ -30,6 +30,8 @@ const READ: &[(&str, Reader)] = &[
     ("chacha20_counter", chacha20),
     ("chacha20_poly1305", chacha20_poly1305),
     ("ec_prime_order_curves", curve_parameters),
+    ("ecdsa_secp256k1_sha256_bitcoin", verify_bitcoin),
+    ("dsa_", verify_with_key),
     ("ecdh_secp224r1_ecpoint", ecdh),
     ("ecdh_secp256r1_ecpoint", ecdh),
     ("ecdh_secp384r1_ecpoint", ecdh),
@@ -60,12 +62,8 @@ const NOT_YET: &[(&str, &str)] = &[
     ("ecdh_secp256r1", "the formats of keys are not there yet"),
     ("ecdh_secp384r1", "the formats of keys are not there yet"),
     ("ecdh_secp521r1", "the formats of keys are not there yet"),
-    ("ecdsa_secp256r1", "signatures in DER are not there yet (spec 063 FR8)"),
-    ("ecdsa_secp384r1", "signatures in DER are not there yet (spec 063 FR8)"),
-    ("ecdsa_secp521r1", "signatures in DER are not there yet (spec 063 FR8)"),
     ("x25519_", "the formats of keys are not there yet"),
     ("x448_", "the formats of keys are not there yet"),
-    ("rsa_pss_", "the formats of keys are not there yet"),
     ("primality", "Node's tests of primality are not there yet (spec 063 FR19)"),
     ("hpke_", "HPKE is not there yet"),
     ("json_web_", "the formats of keys are not there yet"),
@@ -81,16 +79,10 @@ const NOT_YET: &[(&str, &str)] = &[
     ("aead_aes_siv_cmac", "AES-SIV is not there yet (spec 063 FR19)"),
     ("aes_cmac", "CMAC is not there yet (spec 063 FR19)"),
     ("aes_kwp", "key wrap with padding is not there yet (spec 063 FR19)"),
-    ("dsa_", "DSA is not there yet (spec 063 FR19)"),
     ("ecdh_brainpool", "the formats of keys are not there yet (spec 063 FR19)"),
     ("ecdh_secp224r1", "the formats of keys are not there yet (spec 063 FR19)"),
     ("ecdh_secp256k1", "the formats of keys are not there yet (spec 063 FR19)"),
     ("ecdh_sect", "the formats of keys are not there yet (spec 063 FR19)"),
-    ("ecdsa_brainpool", "signatures in DER are not there yet (spec 063 FR19)"),
-    ("ecdsa_secp160", "signatures in DER are not there yet (spec 063 FR19)"),
-    ("ecdsa_secp192", "signatures in DER are not there yet (spec 063 FR19)"),
-    ("ecdsa_secp224", "signatures in DER are not there yet (spec 063 FR19)"),
-    ("ecdsa_secp256k1", "signatures in DER are not there yet (spec 063 FR19)"),
     ("pbes2_", "encrypted private keys are not there yet (spec 063 FR19)"),
     ("siphash_2_4", "SipHash is not there yet (spec 063 FR19)"),
     ("siphashx_2_4", "SipHash is not there yet (spec 063 FR19)"),
@@ -129,9 +121,12 @@ fn what(name: &str) -> Option<Use<Reader>> {
     if file.starts_with("ecdsa_") && file.ends_with("_p1363_test.json") {
         return Some(Use::Read(ecdsa_p1363));
     }
-    // RSASSA-PSS with its parameters in the key's SubjectPublicKeyInfo waits for the formats of keys.
-    if file.starts_with("rsa_pss_") && !file.contains("_params") {
-        return Some(Use::Read(rsa_pss_verify));
+    // The others have their signatures in DER, and RSASSA-PSS can have its parameters in the key's SubjectPublicKeyInfo.
+    if file.starts_with("ecdsa_") {
+        return Some(Use::Read(verify_with_key));
+    }
+    if file.starts_with("rsa_pss_") {
+        return Some(Use::Read(if file.contains("_params") { verify_with_key } else { rsa_pss_verify }));
     }
     if let Some((_, why)) = NOT_YET.iter().find(|(start, _)| file.starts_with(start)) {
         return Some(Use::LeftOut(why, None));
@@ -348,6 +343,38 @@ fn signature_hash(group: &Value) -> Result<&'static str> {
         Some("SHAKE256") => Ok("SHAKE256"),
         other => bail!("which hash function is {other:?}?"),
     }
+}
+
+/// Verification with the public key of the group in SubjectPublicKeyInfo: ECDSA and DSA with signatures in DER (RFC 3279, 2.2.2 and 2.2.3) or, in the files of P1363, as two numbers of one length each, and RSASSA-PSS whose key
+/// has the parameters (RFC 4055, 3.1). A signature that is no DER is none: "MissingZero" is a negative number.
+fn verify_with_key(_: &File, group: &Value, test: &Value) -> Result<Asked> {
+    let kind = group["type"].as_str().context("a group without a type")?;
+    let mut request = json!({ "op": "key verify", "spki": group["publicKeyDer"], "message": test["msg"], "signature": test["sig"],
+                              "fixed": kind.contains("P1363") });
+    // The key of RSASSA-PSS says its hash functions itself.
+    if kind != "RsassaPssWithParametersVerify" {
+        request["hash"] = json!(signature_hash(group)?);
+    }
+    let valid = match test["result"].as_str() {
+        Some("valid") => true,
+        Some("invalid") => false,
+        Some("acceptable") if has_flag(test, "MissingZero") => false,
+        other => bail!("a result {other:?} with the flags {}", test["flags"]),
+    };
+    Ok(vec![("", request, json!({ "valid": valid }))])
+}
+
+/// Bitcoin's rule for signatures by secp256k1 takes only an s of at most half the order. ECDSA itself takes both (SEC 1, 4.1.4), so what is refused for that alone is right here: what has the flag, and one that only its comment
+/// tells, whose s is one more than the half.
+fn verify_bitcoin(file: &File, group: &Value, test: &Value) -> Result<Asked> {
+    let is_edge = test["comment"] == "edge case for signature malleability" && test["result"] == "invalid";
+    if !has_flag(test, "SignatureMalleabilityBitcoin") && !is_edge {
+        return verify_with_key(file, group, test);
+    }
+    ensure!(test["result"] == "invalid", "a result {}", test["result"]);
+    let mut own = test.clone();
+    own["result"] = json!("valid");
+    verify_with_key(file, group, &own)
 }
 
 /// Verification of ECDSA with signatures as r and s one after the other (IEEE 1363), and the public key as an uncompressed

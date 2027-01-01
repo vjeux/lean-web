@@ -1404,10 +1404,20 @@ A.1/1 reader
   This section defines ASN.1 object identifiers for RSA public and private
 A.1/2 reader
   The intended application of these definitions includes X.509
+A.1/3 Crypto.Pkix.publicKeyOf
+  The object identifier rsaEncryption identifies RSA public and private
+A.1/4 Crypto.Pkix.publicKeyOf
+  The parameters field has associated with this OID in a value of type
 A.1/6 reader
   The definitions in this section have been extended to support multi-
+A.1.1/1 Crypto.Pkix.publicKeyOf
+  An RSA public key should be represented with the ASN.1 type RSAPublicKey:
 A.1.1/3 head
   The fields of type RSAPublicKey have the following meanings:
+A.1.1/4 Crypto.Pkix.publicKeyOf
+  o modulus is the RSA modulus n.
+A.1.1/5 Crypto.Pkix.publicKeyOf
+  o publicExponent is the RSA public exponent e.
 A.1.2/3 head
   The fields of type RSAPrivateKey have the following meanings:
 A.1.2/19 head
@@ -1422,14 +1432,32 @@ A.2/3 reader
   The intended application of these definitions includes X.509 certificates
 A.2/4 head
   Here are type identifier definitions for the PKCS #1 OIDs:
+A.2.1/1 Crypto.Pkix.idRsaesOaep
+  The object identifier id-RSAES-OAEP identifies the RSAES-OAEP encryption
+A.2.1/3 Crypto.Pkix.oaepParametersOf
+  The parameters field associated with this OID in a value of type
 A.2.1/5 head
   The fields of type RSAES-OAEP-params have the following meanings:
+A.2.1/6 Crypto.Pkix.oaepParametersOf, Crypto.Pkix.maskedDigests
+  o hashAlgorithm identifies the hash function.
+A.2.1/7 Crypto.Pkix.oaepParametersOf, Crypto.Pkix.maskedDigests
+  It SHALL be an algorithm ID with an OID in the set
 A.2.1/8 reader
   For a discussion of supported hash functions, see Appendix B.1.
 A.2.1/11 head
   The default hash function is SHA-1:
+A.2.1/14 Crypto.Pkix.oaepParametersOf
+  o maskGenAlgorithm identifies the mask generation function.
+A.2.1/15 Crypto.Pkix.maskHashOf
+  It SHALL be an algorithm ID with an OID in the set PKCS1MGFAlgorithms,
+A.2.1/16 Crypto.Pkix.maskHashOf
+  The parameters field associated with id-mgf1 SHALL be an algorithm ID
 A.2.1/19 head
   o The default mask generation function is MGF1 with SHA-1:
+A.2.1/21 Crypto.Pkix.oaepParametersOf
+  o pSourceAlgorithm identifies the source (and possibly the value) of the
+A.2.1/22 Crypto.Pkix.oaepParametersOf
+  The parameters field associated with id-pSpecified SHALL have a value of
 A.2.1/23 reader
   In previous versions of this specification, the term "encoding
 A.2.1/28 head
@@ -1438,10 +1466,38 @@ A.2.1/31 head
   If all of the default values of the fields in RSAES-OAEP-params are used,
 A.2.2/3 reader
   This is the same as in PKCS #1 v1.5.
+A.2.3/1 Crypto.Pkix.idRsassaPss
+  The object identifier id-RSASSA-PSS identifies the RSASSA-PSS encryption
+A.2.3/3 Crypto.Pkix.pssParametersOf
+  The parameters field associated with this OID in a value of type
 A.2.3/5 head
   The fields of type RSASSA-PSS-params have the following meanings:
+A.2.3/6 Crypto.Pkix.pssParametersOf, Crypto.Pkix.maskedDigests
+  o hashAlgorithm identifies the hash function.
+A.2.3/7 Crypto.Pkix.pssParametersOf, Crypto.Pkix.maskedDigests
+  It SHALL be an algorithm ID with an OID in the set
+A.2.3/8 Crypto.Pkix.pssParametersOf, Crypto.Pkix.maskedDigests
+  The default hash function is SHA-1.
+A.2.3/9 Crypto.Pkix.maskHashOf
+  o maskGenAlgorithm identifies the mask generation function.
+A.2.3/10 Crypto.Pkix.maskHashOf
+  It SHALL be an algorithm ID with an OID in the set PKCS1MGFAlgorithms
+A.2.3/11 Crypto.Pkix.maskHashOf
+  The default mask generation function is MGF1 with SHA-1.
 A.2.3/12 out it says what others may consider
   For MGF1 (and more generally, for other mask generation functions based
+A.2.3/13 Crypto.Pkix.PssParameters
+  o saltLength is the octet length of the salt.
+A.2.3/14 Crypto.Pkix.PssParameters
+  It SHALL be an integer.
+A.2.3/15 Crypto.Pkix.PssParameters; issue length-of-a-salt-that-is-left-out
+  For a given hashAlgorithm, the default value of saltLength is the octet
+A.2.3/16 Crypto.Pkix.verifies
+  Unlike the other fields of type RSASSA-PSS-params, saltLength does not
+A.2.3/17 Crypto.Pkix.pssParametersOf
+  o trailerField is the trailer field number, for compatibility with IEEE
+A.2.3/18 Crypto.Pkix.pssParametersOf
+  It SHALL be 1 for this version of the document, which represents the
 A.2.3/19 reader
   Other trailer fields (including the trailer field HashID || 0xcc in IEEE
 A.2.3/21 head
@@ -1534,6 +1590,8 @@ B.1/21 Crypto.Rsa.DigestAlgorithm.sha512_256
   id-sha512-256 OBJECT IDENTIFIER ::= { joint-iso-itu-t (2) country (16) us
 B.1/25 reader
   This is to align with the definitions originally promulgated by NIST.
+B.1/26 Crypto.Pkix.digestOf
+  For the SHA algorithms, implementations MUST accept AlgorithmIdentifier
 B.1/27 Crypto.Rsa.digestInfo
   Exception: When formatting the DigestInfoValue in EMSA-PKCS1-v1_5 (see
 B.1/28 reader
@@ -1620,8 +1678,12 @@ B.2.1/20 Crypto.Rsa.mgf1
   T = T || Hash(mgfSeed || C) .
 B.2.1/22 Crypto.Rsa.mgf1
   Output the leading maskLen octets of T as the octet string mask.
+B.2.1/23 Crypto.Pkix.maskHashOf
+  The object identifier id-mgf1 identifies the MGF1 mask generation
 B.2.1/24 Crypto.Pieces.Rfc8017.section_B_2_1
   id-mgf1 OBJECT IDENTIFIER ::= { pkcs-1 8 }
+B.2.1/25 Crypto.Pkix.maskHashOf
+  The parameters field associated with this OID in a value of type
 C/6 reader
   -- EXPORTS ALL -- All types and values defined in this module are
 C/9 reader
@@ -1644,6 +1706,8 @@ C/52 reader
   -- -- Identifier for default RSAES-OAEP algorithm identifier. -- The DER
 C/55 reader
   --
+D/1 head
+  Versions 1.0 - 1.5:
 D/2 reader
   Versions 1.0 - 1.3 were distributed to participants in RSA Data Security,
 D/3 reader
@@ -1660,18 +1724,24 @@ D/8 reader
   * Section 11: md4WithRSAEncryption object identifier was added.
 D/9 reader
   Version 1.5 was republished as [RFC2313] (which was later obsoleted by
+D/10 head
+  Version 2.0:
 D/11 reader
   Version 2.0 incorporated major editorial changes in terms of the document
 D/12 reader
   This version continued to support the encryption and signature processes
 D/13 reader
   Version 2.0 was republished as [RFC2437] (which was later obsoleted by
+D/14 head
+  Version 2.1:
 D/15 reader
   Version 2.1 introduced multi-prime RSA and the RSASSA-PSS signature
 D/16 reader
   This version continued to support the schemes in version 2.0.
 D/17 reader
   Version 2.1 was republished as [RFC3447].
+D/18 head
+  Version 2.2:
 D/19 reader
   Version 2.2 updates the list of allowed hashing algorithms to align them
 D/20 head
@@ -1690,3 +1760,4 @@ E/4 reader
   Further development of most PKCS documents occurs through the IETF.
 E/5 reader
   Suggestions for improvement are welcome.
+erratum_5111 reader

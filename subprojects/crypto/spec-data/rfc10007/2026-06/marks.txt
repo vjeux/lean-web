@@ -56,13 +56,27 @@
   Relying parties download the CRL published in step 4.
 3/26 reader
   The CRL validates successfully according to Section 6.3.3 of [RFC5280],
+4/1 reader
+  To remediate the security issue described in Section 3, this document
 4/3 reader
   | (f) Obtain and validate the certification path for the issuer of | the
+4/4 reader
+  The trust anchor for the certification path | MUST be the same as the
 4/5 reader
   If a key usage extension is present in the CRL | issuer's certificate,
+4/7 Crypto.Pkix.statusBy
+  | (f) Obtain and validate the certification path for the issuer of | the
+4/9 Crypto.Pkix.Certificate.signsLists
+  If the version of the CRL issuer's certificate is | version 3 (v3), then
 4/10 reader
   This change ensures that the CRL issuer's key is certified for CRL
+4/11 Crypto.Pkix.Certificate.signsLists
+  However, this check is not performed if the CRL issuer's key is certified
 5/1 reader
   If a CA has signed certificates to be used for CRL verification but do
+5/2 out it asks something of authors, and nothing of who reads what they make
+  It is RECOMMENDED that CAs include the keyUsage extension in certificates
+5/3 out it asks something of authors, and nothing of who reads what they make
+  If it is not possible to update the profile of CRL issuer certificates,
 6/1 reader
   This document has no IANA actions.

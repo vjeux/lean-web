@@ -24,10 +24,14 @@
   Section 6 includes certification path validation procedures.
 1/12 reader
   These procedures are based upon the ISO/IEC/ITU-T definition.
+1/13 Crypto.Pkix.validate
+  Implementations are REQUIRED to derive the same results but are not
 1/14 reader
   Procedures for identification and encoding of public key materials and
 1/15 reader
   Implementations of this specification are not required to use any
+1/16 Crypto.Pkix.publicKeyOf, Crypto.Pkix.signatureAlgorithmOf
+  However, conforming implementations that use the algorithms identified in
 1/17 reader
   Finally, three appendices are provided to aid implementers.
 1/18 reader
@@ -214,6 +218,26 @@
   For PEM, RFC 1422 defined a rigid hierarchical structure of CAs.
 3.2/7 reader
   There are three types of PEM certification authority:
+3.2/8 reader
+  (a) Internet Policy Registration Authority (IPRA): This authority,
+3.2/9 reader
+  It issues certificates only for the next level of authorities, PCAs.
+3.2/10 reader
+  All certification paths start with the IPRA.
+3.2/11 reader
+  (b) Policy Certification Authorities (PCAs): PCAs are at level 2 of the
+3.2/12 reader
+  A PCA shall establish and publish a statement of its policy with respect
+3.2/13 reader
+  Distinct PCAs aim to satisfy different user needs.
+3.2/14 reader
+  For example, one PCA (an organizational PCA) might support the general
+3.2/15 reader
+  (c) Certification Authorities (CAs): CAs are at level 3 of the hierarchy
+3.2/16 reader
+  Those at level 3 are certified by PCAs.
+3.2/17 reader
+  CAs represent, for example, particular organizations, particular
 3.2/18 reader
   RFC 1422 furthermore has a name subordination rule, which requires that a
 3.2/19 reader
@@ -228,12 +252,34 @@
   The limitations of X.509 v1 required imposition of several structural
 3.2/24 reader
   These restrictions included:
+3.2/25 reader
+  (a) a pure top-down hierarchy, with all certification paths starting from
+3.2/26 reader
+  (b) a naming subordination rule restricting the names of a CA's subjects;
+3.2/27 reader
+  (c) use of the PCA concept, which requires knowledge of individual PCAs
+3.2/28 reader
+  Knowledge of individual PCAs was required to determine if a chain could
 3.2/29 reader
   With X.509 v3, most of the requirements addressed by RFC 1422 can be
 3.2/30 reader
   In particular, the certificate extensions relating to certificate
 3.2/31 reader
   As a result, this document supports a more flexible architecture,
+3.2/32 reader
+  (a) Certification paths start with a public key of a CA in a user's own
+3.2/33 reader
+  Starting with the public key of a CA in a user's own domain has certain
+3.2/34 reader
+  In some environments, the local domain is the most trusted.
+3.2/35 reader
+  (b) Name constraints may be imposed through explicit inclusion of a name
+3.2/36 reader
+  (c) Policy extensions and policy mappings replace the PCA concept, which
+3.2/37 reader
+  The application can determine if the certification path is acceptable
+3.2/38 reader
+  This permits automation of certification path processing.
 3.2/39 reader
   X.509 v3 also includes an extension that identifies the subject of a
 3.2/40 reader
@@ -244,8 +290,12 @@
   Cross-certificates are CA certificates in which the issuer and subject
 3.2/43 reader
   Cross-certificates describe a trust relationship between the two CAs.
+3.2/44 Crypto.Pkix.Certificate.isSelfIssued
+  Self-issued certificates are CA certificates in which the issuer and
 3.2/45 reader
   Self-issued certificates are generated to support changes in policy or
+3.2/46 Crypto.Pkix.Certificate.isSelfSigned
+  Self- signed certificates are self-issued certificates where the digital
 3.2/47 reader
   Self-signed certificates are used to convey a public key for use to begin
 3.2/48 reader
@@ -312,8 +362,28 @@
   For example, a management protocol might be used between a CA and a
 3.5/3 reader
   The set of functions that potentially need to be supported by management
+3.5/4 reader
+  (a) registration: This is the process whereby a user first makes itself
+3.5/5 reader
+  (b) initialization: Before a client system can operate securely, it is
+3.5/6 reader
+  For example, the client needs to be securely initialized with the public
 3.5/7 reader
   Furthermore, a client typically needs to be initialized with its own key
+3.5/8 reader
+  (c) certification: This is the process in which a CA issues a certificate
+3.5/9 reader
+  (d) key pair recovery: As an option, user client key materials (e.g., a
+3.5/10 reader
+  If a user needs to recover these backed-up key materials (e.g., as a
+3.5/11 reader
+  (e) key pair update: All key pairs need to be updated regularly, i.e.,
+3.5/12 reader
+  (f) revocation request: An authorized person advises a CA of an abnormal
+3.5/13 reader
+  (g) cross-certification: Two CAs exchange information used in
+3.5/14 reader
+  A cross-certificate is a certificate issued by one CA to another CA that
 3.5/15 reader
   Note that on-line protocols are not the only way of implementing the
 3.5/16 reader
@@ -346,20 +416,36 @@
   The X.509 v3 certificate basic syntax is as follows.
 4.1/3 reader
   ASN.1 DER encoding is a tag, length, value encoding system for each
+4.1/6 Crypto.Pieces.Rfc5280.section_4_1.part3, Crypto.Pkix.Certificate.departures
+  -- If present, version MUST be v2 or v3
+4.1/7 Crypto.Pieces.Rfc5280.section_4_1.part4
+  subjectUniqueID [2] IMPLICIT UniqueIdentifier OPTIONAL,
+4.1/8 Crypto.Pieces.Rfc5280.section_4_1.part5, Crypto.Pkix.Certificate.departures
+  -- If present, version MUST be v2 or v3 extensions [3] EXPLICIT
+4.1/9 Crypto.Pieces.Rfc5280.section_4_1.part6, Crypto.Pkix.Certificate.departures
+  -- If present, version MUST be v3 }
 4.1/18 head
   The following items describe the X.509 v3 certificate for use in the
+4.1.1/1 Crypto.Pkix.Certificate
+  The Certificate is a SEQUENCE of three required fields.
 4.1.1/2 head
   The fields are described in detail in the following subsections.
 4.1.1.1/1 reader
   The field contains the names of the subject and issuer, a public key
 4.1.1.1/2 reader
   The fields are described in detail in Section 4.1.2; the tbsCertificate
+4.1.1.2/1 Crypto.Pkix.Certificate
+  The signatureAlgorithm field contains the identifier for the
 4.1.1.2/2 reader
   [RFC3279], [RFC4055], and [RFC4491] list supported signature algorithms,
 4.1.1.2/3 head
   An algorithm identifier is defined by the following ASN.1 structure:
 4.1.1.2/7 reader
   The contents of the optional parameters field will vary according to the
+4.1.1.3/1 Crypto.Pkix.Certificate
+  The signatureValue field contains a digital signature computed upon the
+4.1.1.3/3 Crypto.Pkix.Certificate
+  This signature value is encoded as a BIT STRING and included in the
 4.1.1.3/4 reader
   The details of this process are specified for each of the algorithms
 4.1.1.3/5 reader
@@ -376,18 +462,46 @@
   A TBSCertificate usually includes extensions.
 4.1.2/5 reader
   Extensions for the Internet PKI are described in Section 4.2.
+4.1.2.1/1 Crypto.Pkix.Certificate
+  This field describes the version of the encoded certificate.
+4.1.2.1/2 Crypto.Pkix.Certificate.departures
+  When extensions are used, as expected in this profile, version MUST be 3
+4.1.2.1/3 Crypto.Pkix.Certificate.departures
+  If no extensions are present, but a UniqueIdentifier is present, the
+4.1.2.1/4 Crypto.Pkix.Certificate.departures
+  If only basic fields are present, the version SHOULD be 1 (the value is
+4.1.2.1/5 Crypto.Pkix.Certificate.read
+  Implementations SHOULD be prepared to accept any version certificate.
+4.1.2.1/6 Crypto.Pkix.Certificate.read
+  At a minimum, conforming implementations MUST recognize version 3
 4.1.2.1/7 reader
   Generation of version 2 certificates is not expected by implementations
+4.1.2.2/1 Crypto.Pkix.Certificate.departures
+  The serial number MUST be a positive integer assigned by the CA to each
 4.1.2.2/2 out it asks something of authors, and nothing of who reads what they make
   It MUST be unique for each certificate issued by a given CA (i.e., the
+4.1.2.2/3 Crypto.Pkix.Certificate.departures
+  CAs MUST force the serialNumber to be a non-negative integer.
 4.1.2.2/4 reader
   Given the uniqueness requirements above, serial numbers can be expected
+4.1.2.2/5 Crypto.Pkix.Certificate.read
+  Certificate users MUST be able to handle serialNumber values up to 20
+4.1.2.2/6 Crypto.Pkix.Certificate.departures
+  Conforming CAs MUST NOT use serialNumber values longer than 20 octets.
 4.1.2.2/7 reader
   Note: Non-conforming CAs may issue certificates with serial numbers that
+4.1.2.2/8 Crypto.Pkix.Certificate.read
+  Certificate users SHOULD be prepared to gracefully handle such
 4.1.2.3/3 reader
   The contents of the optional parameters field will vary according to the
+4.1.2.3/4 Crypto.Pkix.signatureAlgorithmOf
+  [RFC3279], [RFC4055], and [RFC4491] list supported signature algorithms,
 4.1.2.4/1 reader
   The issuer field identifies the entity that has signed and issued the
+4.1.2.4/2 Crypto.Pkix.Certificate.departures
+  The issuer field MUST contain a non-empty distinguished name (DN).
+4.1.2.4/3 Crypto.Pkix.Name
+  The issuer field is defined as the X.501 type Name [X.501].
 4.1.2.4/4 head
   Name is defined by the following ASN.1 structures:
 4.1.2.4/5 Crypto.Pieces.Rfc5280.section_4_1_2_4.part1
@@ -404,16 +518,32 @@
   AttributeValue ::= ANY -- DEFINED BY AttributeType
 4.1.2.4/11 Crypto.Pieces.Rfc5280.section_4_1_2_4.part7
   DirectoryString ::= CHOICE { teletexString TeletexString (SIZE (1..MAX)),
+4.1.2.4/15 Crypto.Pkix.Certificate.departures
+  CAs conforming to this profile MUST use either the PrintableString or
 4.1.2.4/16 out it says what others may consider
   When CAs have previously issued certificates with issuer fields with
 4.1.2.4/17 out it says what others may consider
   Also, new CAs that are added to a domain where existing CAs issue
+4.1.2.4/18 Crypto.Pkix.Name
+  As noted above, distinguished names are composed of attributes.
 4.1.2.4/19 reader
   This specification does not restrict the set of attribute types that may
+4.1.2.4/20 Crypto.Pkix.attributeTypes
+  However, conforming implementations MUST be prepared to receive
+4.1.2.4/21 Crypto.Pkix.attributeTypes
+  This specification RECOMMENDS support for additional attribute types.
 4.1.2.4/22 reader
   Standard sets of attributes have been defined in the X.500 series of
+4.1.2.4/27 Crypto.Pkix.attributeTypes
+  * distinguished name qualifier,
+4.1.2.4/28 Crypto.Pkix.attributeTypes
+  * state or province name,
+4.1.2.4/29 Crypto.Pkix.attributeTypes
+  * common name (e.g., "Susan Housley"), and
 4.1.2.4/39 reader
   The syntax and associated object identifiers (OIDs) for these attribute
+4.1.2.4/40 Crypto.Pkix.attributeTypes
+  In addition, implementations of this specification MUST be prepared to
 4.1.2.4/41 reader
   The Domain Name System (DNS) provides a hierarchical resource labeling
 4.1.2.4/42 reader
@@ -424,10 +554,22 @@
   Implementations are not required to convert such names into DNS names.
 4.1.2.4/45 reader
   The syntax and associated OID for this attribute type are provided in the
+4.1.2.4/46 Crypto.Pkix.Name.matches
+  Certificate users MUST be prepared to process the issuer distinguished
+4.1.2.4/47 Crypto.Pkix.basicProcessing
+  Name chaining is performed by matching the issuer distinguished name in
 4.1.2.4/48 reader
   Rules for comparing distinguished names are specified in Section 7.1.
+4.1.2.4/49 Crypto.Pkix.Certificate.isSelfIssued
+  If the names in the issuer and subject field in a certificate match
 4.1.2.5/1 reader
   The certificate validity period is the time interval during which the CA
+4.1.2.5/2 Crypto.Pkix.Certificate
+  The field is represented as a SEQUENCE of two dates: the date on which
+4.1.2.5/3 Crypto.Pkix.choiceOfTime
+  Both notBefore and notAfter may be encoded as UTCTime or GeneralizedTime.
+4.1.2.5/4 Crypto.Pkix.Certificate.departures
+  CAs conforming to this profile MUST always encode certificate validity
 4.1.2.5/7 reader
   In some situations, devices are given certificates for which no good
 4.1.2.5/8 reader
@@ -444,6 +586,8 @@
   UTCTime specifies the year through the two low-order digits and time is
 4.1.2.5.1/3 reader
   UTCTime includes either Z (for Zulu, or Greenwich Mean Time) or a time
+4.1.2.5.1/5 Crypto.Pkix.timeOf
+  Conforming systems MUST interpret the year field (YY) as follows:
 4.1.2.5.2/1 reader
   The generalized time type, GeneralizedTime, is a standard ASN.1 type for
 4.1.2.5.2/2 reader
@@ -452,36 +596,86 @@
   The subject field identifies the entity associated with the public key
 4.1.2.6/2 reader
   The subject name MAY be carried in the subject field and/or the
+4.1.2.6/3 Crypto.Pkix.Certificate.departures, Crypto.Pkix.basicProcessing
+  If the subject is a CA (e.g., the basic constraints extension, as
+4.1.2.6/4 Crypto.Pkix.Certificate.departures, Crypto.Pkix.statusBy
+  If the subject is a CRL issuer (e.g., the key usage extension, as
+4.1.2.6/5 Crypto.Pkix.Certificate.departures
+  If subject naming information is present only in the subjectAltName
+4.1.2.6/6 Crypto.Pkix.Certificate
+  Where it is non-empty, the subject field MUST contain an X.500
 4.1.2.6/7 out it asks something of authors, and nothing of who reads what they make
   The DN MUST be unique for each subject entity certified by the one CA as
 4.1.2.6/8 out it asks something of authors, and nothing of who reads what they make
   A CA MAY issue more than one certificate with the same DN to the same
+4.1.2.6/9 Crypto.Pkix.Name
+  The subject field is defined as the X.501 type Name.
 4.1.2.6/10 reader
   Implementation requirements for this field are those defined for the
+4.1.2.6/11 Crypto.Pkix.attributeTypes
+  Implementations of this specification MUST be prepared to receive subject
+4.1.2.6/12 Crypto.Pkix.attributeTypes
+  Implementations of this specification SHOULD be prepared to receive
+4.1.2.6/13 Crypto.Pkix.Attribute.matches
+  The syntax and associated object identifiers (OIDs) for these attribute
 4.1.2.6/15 reader
   This allows implementations to process certificates with unfamiliar
+4.1.2.6/16 Crypto.Pkix.Certificate.departures
+  When encoding attribute values of type DirectoryString, conforming CAs
+4.1.2.6/17 Crypto.Pkix.departuresBetween
+  (a) When the subject of the certificate is a CA, the subject field MUST
+4.1.2.6/18 Crypto.Pkix.departuresBetween
+  Thus, if the subject CA encodes attributes in the issuer fields of
+4.1.2.6/19 Crypto.Pkix.listDeparturesFrom
+  (b) When the subject of the certificate is a CRL issuer, the subject
+4.1.2.6/20 Crypto.Pkix.hasOtherStrings
+  (c) TeletexString, BMPString, and UniversalString are included for
+4.1.2.6/21 Crypto.Pkix.hasOtherStrings
+  However, these types MAY be used in certificates where the name was
+4.1.2.6/22 Crypto.Pkix.Attribute.string?
+  Certificate users SHOULD be prepared to receive certificates with these
 4.1.2.6/23 reader
   Legacy implementations exist where an electronic mail address is embedded
 4.1.2.6/24 reader
   The attribute value for emailAddress is of type IA5String to permit
+4.1.2.6/25 Crypto.Pkix.Certificate.departures
+  Conforming implementations generating new certificates with electronic
 4.1.2.6/26 reader
   Simultaneous inclusion of the emailAddress attribute in the subject
+4.1.2.7/2 Crypto.Pkix.SubjectPublicKeyInfo
+  The algorithm is identified using the AlgorithmIdentifier structure
 4.1.2.7/3 reader
   The object identifiers for the supported algorithms and the methods for
+4.1.2.8/1 Crypto.Pkix.Certificate.departures
+  These fields MUST only appear if the version is 2 or 3 (Section 4.1.2.1).
+4.1.2.8/2 Crypto.Pkix.Certificate.departures
+  These fields MUST NOT appear if the version is 1.
 4.1.2.8/3 reader
   The subject and issuer unique identifiers are present in the certificate
 4.1.2.8/4 out it says what others may consider
   This profile RECOMMENDS that names not be reused for different entities
+4.1.2.8/5 Crypto.Pkix.Certificate.departures
+  CAs conforming to this profile MUST NOT generate certificates with unique
+4.1.2.8/6 Crypto.Pkix.Certificate.read
+  Applications conforming to this profile SHOULD be capable of parsing
+4.1.2.9/1 Crypto.Pkix.Certificate.departures
+  This field MUST only appear if the version is 3 (Section 4.1.2.1).
 4.1.2.9/3 reader
   The format and content of certificate extensions in the Internet PKI are
 4.2/1 reader
   The extensions defined for X.509 v3 certificates provide methods for
 4.2/2 reader
   The X.509 v3 certificate format also allows communities to define private
+4.2/3 Crypto.Pkix.Extension
+  Each extension in a certificate is designated as either critical or
+4.2/5 Crypto.Pkix.wrongExtensions?
+  A non-critical extension MAY be ignored if it is not recognized, but MUST
 4.2/6 reader
   The following sections present recommended extensions used within
 4.2/7 reader
   Communities may elect to use additional extensions; however, caution
+4.2/10 Crypto.Pkix.wrongExtensions?
+  A certificate MUST NOT include more than one instance of a particular
 4.2/11 reader
   For example, a certificate may contain only one authority key identifier
 4.2/13 reader
@@ -494,6 +688,10 @@
   Support for the remaining extensions is OPTIONAL.
 4.2/17 reader
   Conforming CAs MAY support extensions that are not identified within this
+4.2/18 Crypto.Pkix.processed, Crypto.Pkix.contents
+  At a minimum, applications conforming to this profile MUST recognize the
+4.2/19 Crypto.Pkix.processed, Crypto.Pkix.contents
+  In addition, applications conforming to this profile SHOULD recognize the
 4.2.1/1 reader
   This section identifies standard certificate extensions defined in
 4.2.1/2 reader
@@ -504,6 +702,12 @@
   The authority key identifier extension provides a means of identifying
 4.2.1.1/2 reader
   This extension is used where an issuer has multiple signing keys (either
+4.2.1.1/3 Crypto.Pkix.AuthorityKeyIdentifier
+  The identification MAY be based on either the key identifier (the subject
+4.2.1.1/4 Crypto.Pkix.Certificate.departures
+  The keyIdentifier field of the authorityKeyIdentifier extension MUST be
+4.2.1.1/5 Crypto.Pkix.Certificate.departures, Crypto.Pkix.Certificate.isSelfSigned
+  There is one exception; where a CA distributes its public key in the form
 4.2.1.1/6 reader
   The signature on a self-signed certificate is generated with the private
 4.2.1.1/7 reader
@@ -520,42 +724,86 @@
   Where a key identifier has been previously established, the CA SHOULD use
 4.2.1.1/13 out it says what others may consider
   This profile RECOMMENDS support for the key identifier method by all
+4.2.1.1/14 Crypto.Pkix.wrongCritical
+  Conforming CAs MUST mark this extension as non-critical.
 4.2.1.2/1 reader
   The subject key identifier extension provides a means of identifying
+4.2.1.2/2 Crypto.Pkix.Certificate.departures
+  To facilitate certification path construction, this extension MUST appear
 4.2.1.2/4 reader
   Applications are not required to verify that key identifiers match when
 4.2.1.2/5 out it asks something of authors, and nothing of who reads what they make
   For CA certificates, subject key identifiers SHOULD be derived from the
 4.2.1.2/6 head
   Two common methods for generating key identifiers from the public key
+4.2.1.2/7 Crypto.Pkix.SubjectPublicKeyInfo.identifier
+  (1) The keyIdentifier is composed of the 160-bit SHA-1 hash of the value
+4.2.1.2/8 Crypto.Pkix.SubjectPublicKeyInfo.identifier
+  (2) The keyIdentifier is composed of a four-bit type field with the value
 4.2.1.2/9 reader
   Other methods of generating unique numbers are also acceptable.
 4.2.1.2/10 reader
   For end entity certificates, the subject key identifier extension
 4.2.1.2/11 reader
   Where an end entity has obtained multiple certificates, especially from
+4.2.1.2/12 Crypto.Pkix.Certificate.departures
+  To assist applications in identifying the appropriate end entity
 4.2.1.2/13 out it asks something of authors, and nothing of who reads what they make
   For end entity certificates, subject key identifiers SHOULD be derived
 4.2.1.2/14 reader
   Two common methods for generating key identifiers from the public key are
 4.2.1.2/15 out it says what others may consider
   Where a key identifier has not been previously established, this
+4.2.1.2/16 out it asks something of authors, and nothing of who reads what they make
+  Where a key identifier has been previously established, the CA SHOULD use
+4.2.1.3/1 Crypto.Pkix.KeyUse
+  The key usage extension defines the purpose (e.g., encipherment,
 4.2.1.3/2 reader
   The usage restriction might be employed when a key that could be used for
 4.2.1.3/3 reader
   For example, when an RSA key should be used only to verify signatures on
 4.2.1.3/4 reader
   Likewise, when an RSA key should be used only for key management, the
+4.2.1.3/5 Crypto.Pkix.Certificate.departures
+  Conforming CAs MUST include this extension in certificates that contain
+4.2.1.3/6 Crypto.Pkix.wrongCritical
+  When present, conforming CAs SHOULD mark this extension as critical.
 4.2.1.3/9 head
   Bits in the KeyUsage type are used as follows:
+4.2.1.3/10 Crypto.Pkix.KeyUse
+  The digitalSignature bit is asserted when the subject public key is used
+4.2.1.3/11 Crypto.Pkix.KeyUse
+  The nonRepudiation bit is asserted when the subject public key is used to
 4.2.1.3/12 reader
   In the case of later conflict, a reliable third party may determine the
 4.2.1.3/13 reader
   (Note that recent editions of X.509 have renamed the nonRepudiation bit
+4.2.1.3/14 Crypto.Pkix.KeyUse
+  The keyEncipherment bit is asserted when the subject public key is used
+4.2.1.3/15 Crypto.Pkix.KeyUse
+  For example, this bit shall be set when an RSA public key is to be used
+4.2.1.3/16 Crypto.Pkix.KeyUse
+  The dataEncipherment bit is asserted when the subject public key is used
 4.2.1.3/17 reader
   Note that the use of this bit is extremely uncommon; almost all
+4.2.1.3/18 Crypto.Pkix.KeyUse
+  The keyAgreement bit is asserted when the subject public key is used for
 4.2.1.3/19 reader
   For example, when a Diffie-Hellman key is to be used for key management,
+4.2.1.3/20 Crypto.Pkix.KeyUse
+  The keyCertSign bit is asserted when the subject public key is used for
+4.2.1.3/21 Crypto.Pkix.wrongContent
+  If the keyCertSign bit is asserted, then the cA bit in the basic
+4.2.1.3/22 Crypto.Pkix.KeyUse
+  The cRLSign bit is asserted when the subject public key is used for
+4.2.1.3/23 Crypto.Pkix.KeyUse
+  The meaning of the encipherOnly bit is undefined in the absence of the
+4.2.1.3/24 Crypto.Pkix.KeyUse
+  When the encipherOnly bit is asserted and the keyAgreement bit is also
+4.2.1.3/25 Crypto.Pkix.KeyUse
+  The meaning of the decipherOnly bit is undefined in the absence of the
+4.2.1.3/26 Crypto.Pkix.KeyUse
+  When the decipherOnly bit is asserted and the keyAgreement bit is also
 4.2.1.3/28 out it asks something of authors, and nothing of who reads what they make
   If the subject public key is only to be used for verifying signatures on
 4.2.1.3/29 reader
@@ -568,8 +816,14 @@
   This profile does not restrict the combinations of bits that may be set
 4.2.1.3/33 reader
   However, appropriate values for keyUsage extensions for particular
+4.2.1.3/34 Crypto.Pkix.wrongContent
+  When the keyUsage extension appears in a certificate, at least one of the
+4.2.1.4/1 Crypto.Pkix.PolicyInformation
+  The certificate policies extension contains a sequence of one or more
 4.2.1.4/2 reader
   Optional qualifiers, which MAY be present, are not expected to change the
+4.2.1.4/3 Crypto.Pkix.wrongContent
+  A certificate policy OID MUST NOT appear more than once in a certificate
 4.2.1.4/4 reader
   In an end entity certificate, these policy information terms indicate the
 4.2.1.4/5 reader
@@ -578,12 +832,18 @@
   When a CA does not wish to limit the set of policies for certification
 4.2.1.4/7 reader
   Applications with specific policy requirements are expected to have a
+4.2.1.4/8 Crypto.Pkix.wrongExtensions?
+  If this extension is critical, the path validation software MUST be able
 4.2.1.4/9 out it says what others may consider
   To promote interoperability, this profile RECOMMENDS that policy
 4.2.1.4/10 out it asks something of authors, and nothing of who reads what they make
   Where an OID alone is insufficient, this profile strongly recommends that
+4.2.1.4/12 Crypto.Pkix.constrainedPolicies
+  Only those qualifiers returned as a result of path validation are
 4.2.1.4/13 reader
   This specification defines two policy qualifier types for use by
+4.2.1.4/14 Crypto.Pkix.Qualifier
+  The qualifier types are the CPS Pointer and User Notice qualifiers.
 4.2.1.4/17 reader
   Processing requirements for this qualifier are a local matter.
 4.2.1.4/18 reader
@@ -596,12 +856,20 @@
   If a notice is duplicated, only one copy need be displayed.
 4.2.1.4/22 out it asks something of authors, and nothing of who reads what they make
   To prevent such duplication, this qualifier SHOULD only be present in end
+4.2.1.4/23 Crypto.Pkix.Qualifier
+  The user notice has two optional fields: the noticeRef field and the
+4.2.1.4/25 Crypto.Pkix.Qualifier
+  The noticeRef field, if used, names an organization and identifies, by
 4.2.1.4/26 reader
   For example, it might identify the organization "CertsRUs" and notice
 4.2.1.4/27 reader
   In a typical implementation, the application software will have a notice
 4.2.1.4/28 reader
   Messages MAY be multilingual, allowing the software to select the
+4.2.1.4/29 Crypto.Pkix.Qualifier
+  An explicitText field includes the textual statement directly in the
+4.2.1.4/30 text rfc6818#3
+  The explicitText field is a string with a maximum size of 200 characters.
 4.2.1.4/31 text rfc6818#3
   Conforming CAs SHOULD use the UTF8String encoding for explicitText, but
 4.2.1.4/32 text rfc6818#3
@@ -618,10 +886,18 @@
   -- policyQualifierIds for Internet policy qualifiers
 4.2.1.5/1 reader
   This extension is used in CA certificates.
+4.2.1.5/2 Crypto.Pkix.Content
+  It lists one or more pairs of OIDs; each pair includes an
+4.2.1.5/3 Crypto.Pkix.withMappings
+  The pairing indicates the issuing CA considers its issuerDomainPolicy
 4.2.1.5/4 reader
   The issuing CA's users might accept an issuerDomainPolicy for certain
 4.2.1.5/5 reader
   The policy mapping defines the list of policies associated with the
+4.2.1.5/6 Crypto.Pkix.wrongContent
+  Each issuerDomainPolicy named in the policy mappings extension SHOULD
+4.2.1.5/7 Crypto.Pkix.wrongContent
+  Policies MUST NOT be mapped either to or from the special value anyPolicy
 4.2.1.5/8 reader
   In general, certificate policies that appear in the issuerDomainPolicy
 4.2.1.5/9 reader
@@ -634,6 +910,8 @@
   Each policy mapping would have an issuerDomainPolicy of p1; one policy
 4.2.1.5/13 reader
   This extension MAY be supported by CAs and/or applications.
+4.2.1.5/14 Crypto.Pkix.wrongCritical
+  Conforming CAs SHOULD mark this extension as critical.
 4.2.1.6/1 reader
   The subject alternative name extension allows identities to be bound to
 4.2.1.6/2 reader
@@ -650,30 +928,64 @@
   Note that where such names are represented in the subject field
 4.2.1.6/8 out it asks something of authors, and nothing of who reads what they make
   Because the subject alternative name is considered to be definitively
+4.2.1.6/9 Crypto.Pkix.Certificate.departures
+  Further, if the only subject identity included in the certificate is an
+4.2.1.6/10 Crypto.Pkix.wrongCritical
+  If the subject field contains an empty sequence, then the issuing CA MUST
+4.2.1.6/11 Crypto.Pkix.wrongCritical
+  When including the subjectAltName extension in a certificate that has a
+4.2.1.6/12 Crypto.Pkix.GeneralName
+  When the subjectAltName extension contains an Internet mail address, the
+4.2.1.6/13 Crypto.Pkix.mailbox?
+  The format of an rfc822Name is a "Mailbox" as defined in Section 4.1.2 of
 4.2.1.6/15 reader
   Note that a Mailbox has no phrase (such as a common name) before it, has
 4.2.1.6/16 reader
   Rules for encoding Internet mail addresses that include internationalized
+4.2.1.6/17 Crypto.Pkix.GeneralName
+  When the subjectAltName extension contains an iPAddress, the address MUST
+4.2.1.6/18 Crypto.Pkix.GeneralName
+  The least significant bit (LSB) of each octet is the LSB of the
+4.2.1.6/19 Crypto.Pkix.wrongName
+  For IP version 4, as specified in [RFC791], the octet string MUST contain
+4.2.1.6/20 Crypto.Pkix.wrongName
+  For IP version 6, as specified in [RFC2460], the octet string MUST
+4.2.1.6/21 Crypto.Pkix.GeneralName
+  When the subjectAltName extension contains a domain name system label,
 4.2.1.6/23 reader
   Note that while uppercase and lowercase letters are allowed in domain
 4.2.1.6/25 out it asks something of authors, and nothing of who reads what they make
   Finally, the use of the DNS representation for Internet mail addresses
 4.2.1.6/26 reader
   Rules for encoding internationalized domain names are specified in
+4.2.1.6/27 Crypto.Pkix.GeneralName
+  When the subjectAltName extension contains a URI, the name MUST be stored
 4.2.1.6/31 reader
   Rules for encoding Internationalized Resource Identifiers (IRIs) are
+4.2.1.6/32 Crypto.Pkix.normalizedUri
+  As specified in [RFC3986], the scheme name is not case-sensitive (e.g.,
+4.2.1.6/33 Crypto.Pkix.normalizedUri
+  The host part, if present, is also not case-sensitive, but other
 4.2.1.6/34 reader
   Rules for comparing URIs are specified in Section 7.4.
 4.2.1.6/35 reader
   When the subjectAltName extension contains a DN in the directoryName, the
+4.2.1.6/36 out it asks something of authors, and nothing of who reads what they make
+  The DN MUST be unique for each subject entity certified by the one CA as
+4.2.1.6/37 out it asks something of authors, and nothing of who reads what they make
+  A CA MAY issue more than one certificate with the same DN to the same
 4.2.1.6/38 reader
   The subjectAltName MAY carry additional name types through the use of the
 4.2.1.6/41 reader
   For example, Kerberos [RFC4120] format names can be encoded into the
 4.2.1.6/42 reader
   Subject alternative names MAY be constrained in the same manner as
+4.2.1.6/43 Crypto.Pkix.readAs
+  If the subjectAltName extension is present, the sequence MUST contain at
 4.2.1.6/45 reader
   For example, an rfc822Name is represented as an IA5String.
+4.2.1.6/46 Crypto.Pkix.wrongName
+  While an empty string is a valid IA5String, such an rfc822Name is not
 4.2.1.6/47 reader
   The behavior of clients that encounter such a certificate when processing
 4.2.1.6/48 reader
@@ -682,40 +994,104 @@
   Applications with specific requirements MAY use such names, but they must
 4.2.1.7/1 reader
   As with Section 4.2.1.6, this extension is used to associate Internet
+4.2.1.7/2 Crypto.Pkix.contents
+  Issuer alternative name MUST be encoded as in 4.2.1.6.
 4.2.1.7/3 reader
   Issuer alternative names are not processed as part of the certification
 4.2.1.7/4 reader
   (That is, issuer alternative names are not used in name chaining and name
+4.2.1.7/5 Crypto.Pkix.wrongCritical
+  Where present, conforming CAs SHOULD mark this extension as non-
 4.2.1.8/1 reader
   The subject directory attributes extension is used to convey
+4.2.1.8/2 Crypto.Pkix.Content
+  The extension is defined as a sequence of one or more attributes.
+4.2.1.9/2 Crypto.Pkix.prepareNext
+  The cA boolean indicates whether the certified public key may be used to
+4.2.1.9/3 Crypto.Pkix.wrongContent
+  If the cA boolean is not asserted, then the keyCertSign bit in the key
+4.2.1.9/5 Crypto.Pkix.prepareNext
+  The pathLenConstraint field is meaningful only if the cA boolean is
+4.2.1.9/6 Crypto.Pkix.prepareNext
+  In this case, it gives the maximum number of non-self-issued intermediate
 4.2.1.9/7 reader
   (Note: The last certificate in the certification path is not an
 4.2.1.9/8 reader
   Usually, the last certificate is an end entity certificate, but it can be
+4.2.1.9/9 Crypto.Pkix.prepareNext
+  A pathLenConstraint of zero indicates that no non- self-issued
+4.2.1.9/10 Crypto.Pkix.BasicConstraints
+  Where it appears, the pathLenConstraint field MUST be greater than or
+4.2.1.9/11 Crypto.Pkix.prepareNext
+  Where pathLenConstraint does not appear, no limit is imposed.
+4.2.1.9/12 Crypto.Pkix.Certificate.departures, Crypto.Pkix.wrongCritical
+  Conforming CAs MUST include this extension in all CA certificates that
 4.2.1.9/13 reader
   This extension MAY appear as a critical or non- critical extension in CA
 4.2.1.9/14 reader
   Such CA certificates include ones that contain public keys used
 4.2.1.9/15 reader
   This extension MAY appear as a critical or non-critical extension in end
+4.2.1.9/16 Crypto.Pkix.wrongContent
+  CAs MUST NOT include the pathLenConstraint field unless the cA boolean is
+4.2.1.10/1 Crypto.Pkix.wrongContent, Crypto.Pkix.basicProcessing
+  The name constraints extension, which MUST be used only in a CA
+4.2.1.10/2 Crypto.Pkix.Certificate.constrainedNames
+  Restrictions apply to the subject distinguished name and apply to subject
+4.2.1.10/4 Crypto.Pkix.Subtrees.wrong?
+  If no name of the type is in the certificate, the certificate is
+4.2.1.10/5 Crypto.Pkix.basicProcessing
+  Name constraints are not applied to self-issued certificates (unless the
 4.2.1.10/6 reader
   (This could prevent CAs that use name constraints from employing
+4.2.1.10/10 Crypto.Pkix.wrongContent
+  Conforming CAs MUST NOT issue certificates where name constraints is an
+4.2.1.10/11 Crypto.Pkix.wrongContent
+  That is, either the permittedSubtrees field or the excludedSubtrees MUST
+4.2.1.10/12 Crypto.Pkix.GeneralName.within
+  Applications conforming to this profile MUST be able to process name
+4.2.1.10/13 Crypto.Pkix.GeneralName.within, Crypto.Pkix.Subtrees.wrong?
+  If a name constraints extension that is marked as critical imposes
+4.2.1.10/16 Crypto.Pkix.hostOfUri?, Crypto.Pkix.GeneralName.within
+  For URIs, the constraint applies to the host part of the name.
+4.2.1.10/17 Crypto.Pkix.wrongSubtree
+  The constraint MUST be specified as a fully qualified domain name and MAY
 4.2.1.10/18 reader
   Examples would be "host.example.com" and ".example.com".
 4.2.1.10/20 reader
   That is, the constraint ".example.com" is satisfied by both
+4.2.1.10/24 Crypto.Pkix.mailWithin
+  A name constraint for Internet mail addresses MAY specify a particular
+4.2.1.10/25 Crypto.Pkix.mailWithin
+  To indicate a particular mailbox, the constraint is the complete mail
 4.2.1.10/26 reader
   For example, "root@example.com" indicates the root mailbox on the host
+4.2.1.10/27 Crypto.Pkix.mailWithin
+  To indicate all Internet mail addresses on a particular host, the
 4.2.1.10/28 reader
   For example, the constraint "example.com" is satisfied by any mail
 4.2.1.10/30 reader
   For example, ".example.com" indicates all the Internet mail addresses in
+4.2.1.10/31 Crypto.Pkix.dnsWithin, Crypto.Pkix.wrongSubtree
+  DNS name restrictions are expressed as host.example.com.
 4.2.1.10/33 reader
   For example, www.host.example.com would satisfy the constraint but
+4.2.1.10/34 Crypto.Pkix.Certificate.constrainedNames
+  Legacy implementations exist where an electronic mail address is embedded
+4.2.1.10/36 Crypto.Pkix.emailAddress
+  The ASN.1 syntax for emailAddress and the corresponding OID are supplied
+4.2.1.10/38 Crypto.Pkix.Certificate.constrainedNames
+  Restrictions of the form x400Address MUST be applied to any names of type
+4.2.1.10/39 Crypto.Pkix.Name.isWithin
+  When applying restrictions of the form directoryName, an implementation
+4.2.1.10/40 Crypto.Pkix.Name.isWithin
+  At a minimum, implementations MUST perform the DN comparison rules
 4.2.1.10/41 out it asks something of authors, and nothing of who reads what they make
   CAs issuing certificates with a restriction of the form directoryName
 4.2.1.10/42 out it asks something of authors, and nothing of who reads what they make
   This implies name restrictions MUST be stated identically to the encoding
+4.2.1.10/43 Crypto.Pkix.addressWithin, Crypto.Pkix.wrongSubtree
+  The syntax of iPAddress MUST be as described in Section 4.2.1.6 with the
 4.2.1.10/46 reader
   For example, a name constraint for "class C" subnet 192.0.2.0 is
 4.2.1.10/47 reader
@@ -724,8 +1100,28 @@
   The syntax and semantics for name constraints for otherName,
 4.2.1.11/1 reader
   The policy constraints extension can be used in certificates issued to
+4.2.1.11/2 Crypto.Pkix.PolicyConstraints
+  The policy constraints extension constrains path validation in two ways.
+4.2.1.11/4 Crypto.Pkix.prepareNext
+  If the inhibitPolicyMapping field is present, the value indicates the
 4.2.1.11/5 reader
   For example, a value of one indicates that policy mapping may be
+4.2.1.11/6 Crypto.Pkix.prepareNext
+  If the requireExplicitPolicy field is present, the value of
+4.2.1.11/7 Crypto.Pkix.prepareNext
+  When an explicit policy is required, it is necessary for all certificates
+4.2.1.11/8 Crypto.Pkix.prepareNext
+  An acceptable policy identifier is the identifier of a policy required by
+4.2.1.11/9 Crypto.Pkix.prepareNext
+  Conforming applications MUST be able to process the requireExplicitPolicy
+4.2.1.11/10 Crypto.Pkix.prepareNext
+  Applications that support the inhibitPolicyMapping field MUST also
+4.2.1.11/11 Crypto.Pkix.prepareNext, Crypto.Pkix.wrongExtensions?
+  If the policyConstraints extension is marked as critical and the
+4.2.1.11/12 Crypto.Pkix.wrongContent
+  Conforming CAs MUST NOT issue certificates where policy constraints is an
+4.2.1.11/13 Crypto.Pkix.wrongContent
+  That is, either the inhibitPolicyMapping field or the
 4.2.1.11/14 reader
   The behavior of clients that encounter an empty policy constraints field
 4.2.1.12/1 reader
@@ -740,16 +1136,32 @@
   Object identifiers used to identify key purposes MUST be assigned in
 4.2.1.12/9 reader
   This extension MAY, at the option of the certificate issuer, be either
-4.2.1.12/12 out it says what others may consider
+4.2.1.12/11 Crypto.Pkix.Certificate.isForPurpose
+  If multiple purposes are indicated the application need not recognize all
+4.2.1.12/12 Crypto.Pkix.PathRule, Crypto.Pkix.PathRule.wrong?
   Certificate using applications MAY require that the extended key usage
 4.2.1.12/13 reader
   If a CA includes extended key usages to satisfy such applications, but
+4.2.1.12/14 Crypto.Pkix.wrongCritical
+  Conforming CAs SHOULD NOT mark this extension as critical if the
+4.2.1.12/16 Crypto.Pkix.Certificate.hasUseFor, Crypto.Pkix.PathRule.wrong?
+  If a certificate contains both a key usage extension and an extended key
 4.2.1.12/18 head
   The following key usage purposes are defined:
 4.2.1.13/1 reader
   The CRL distribution points extension identifies how CRL information is
+4.2.1.13/2 Crypto.Pkix.wrongCritical
+  The extension SHOULD be non-critical, but this profile RECOMMENDS support
 4.2.1.13/3 reader
   Further discussion of CRL management is contained in Section 5.
+4.2.1.13/4 Crypto.Pkix.DistributionPoint
+  The cRLDistributionPoints extension is a SEQUENCE of DistributionPoint.
+4.2.1.13/7 Crypto.Pkix.listDeparturesFor, Crypto.Pkix.wrongScope?
+  If the certificate issuer is not the CRL issuer, then the cRLIssuer field
+4.2.1.13/8 Crypto.Pkix.wrongCrlIssuer, Crypto.Pkix.wrongPoint
+  If the certificate issuer is also the CRL issuer, then conforming CAs
+4.2.1.13/10 Crypto.Pkix.PointName
+  If the DistributionPointName contains multiple values, each name
 4.2.1.13/11 reader
   For example, the same CRL could be available for retrieval through both
 4.2.1.13/12 out it says what others may consider
@@ -760,6 +1172,8 @@
   The CRL is to be obtained by the application from whatever directory
 4.2.1.13/15 reader
   The protocol the application uses to access the directory (e.g., DAP or
+4.2.1.13/16 Crypto.Pkix.wrongScope?
+  If the DistributionPointName contains a general name of type URI, the
 4.2.1.13/17 out it asks something of authors, and nothing of who reads what they make
   When the HTTP or FTP URI scheme is used, the URI MUST point to a single
 4.2.1.13/18 out it says what others may consider
@@ -768,16 +1182,36 @@
   When the LDAP URI scheme [RFC4516] is used, the URI MUST include a <dn>
 4.2.1.13/20 reader
   Omitting the <host> (e.g.,
+4.2.1.13/22 Crypto.Pkix.PointName
+  If the DistributionPointName contains the single value
+4.2.1.13/23 Crypto.Pkix.PointName.names
+  The fragment is appended to the X.500 distinguished name of the CRL
+4.2.1.13/27 Crypto.Pkix.listDeparturesFor
+  If the DistributionPoint omits the reasons field, the CRL MUST include
 4.2.1.13/28 out it says what others may consider
   This profile RECOMMENDS against segmenting CRLs by reason code.
+4.2.1.13/29 Crypto.Pkix.wrongContent
+  When a conforming CA includes a cRLDistributionPoints extension in a
+4.2.1.13/30 Crypto.Pkix.DistributionPoint
+  The cRLIssuer identifies the entity that signs and issues the CRL.
+4.2.1.13/31 Crypto.Pkix.wrongCrlIssuer
+  If present, the cRLIssuer MUST only contain the distinguished name (DN)
+4.2.1.13/32 Crypto.Pkix.listDeparturesFor
+  The encoding of the name in the cRLIssuer field MUST be exactly the same
 4.2.1.13/33 out it asks something of authors, and nothing of who reads what they make
   If the cRLIssuer field is included and the DN in that field does not
 4.2.1.14/1 reader
   The inhibit anyPolicy extension can be used in certificates issued to
+4.2.1.14/2 Crypto.Pkix.basicProcessing
+  The inhibit anyPolicy extension indicates that the special anyPolicy OID,
+4.2.1.14/3 Crypto.Pkix.prepareNext
+  The value indicates the number of additional non-self-issued certificates
 4.2.1.14/4 reader
   For example, a value of one indicates that anyPolicy may be processed in
 4.2.1.15/1 reader
   The freshest CRL extension identifies how delta CRL information is
+4.2.1.15/2 Crypto.Pkix.wrongCritical
+  The extension MUST be marked as non-critical by conforming CAs.
 4.2.1.15/3 reader
   Further discussion of CRL management is contained in Section 5.
 4.2.1.15/4 reader
@@ -820,8 +1254,16 @@
   id-ad-caIssuers OBJECT IDENTIFIER ::= { id-ad 2 }
 4.2.2.1/11 Crypto.Pieces.Rfc5280.section_4_2_2_1.part6
   id-ad-ocsp OBJECT IDENTIFIER ::= { id-ad 1 } Each entry in the sequence
+4.2.2.1/12 Crypto.Pkix.accessMethod
+  This profile defines two accessMethod OIDs: id-ad-caIssuers and
+4.2.2.1/13 Crypto.Pkix.accessMethod
+  In a public key certificate, the id-ad-caIssuers OID is used when the
 4.2.2.1/14 reader
   The referenced CA issuers description is intended to aid certificate
+4.2.2.1/15 Crypto.Pkix.AccessDescription
+  When id-ad-caIssuers appears as accessMethod, the accessLocation field
+4.2.2.1/16 Crypto.Pkix.AccessDescription
+  The accessLocation field is defined as a GeneralName, which can take
 4.2.2.1/17 reader
   When the accessLocation is a directoryName, the information is to be
 4.2.2.1/18 reader
@@ -836,11 +1278,13 @@
   Omitting the <host> (e.g., <ldap:///cn=exampleCA,dc=example,dc=com?
 4.2.2.1/23 out it asks something of authors, and nothing of who reads what they make
   Where the information is available via HTTP or FTP, accessLocation MUST
+4.2.2.1/24 Crypto.Pkix.certificatesIn
+  Conforming applications that support HTTP or FTP for accessing
 4.2.2.1/25 out it says what others may consider
   HTTP server implementations accessed via the URI SHOULD specify the media
 4.2.2.1/26 out it says what others may consider
   For FTP, the name of a file that contains a single DER encoded
-4.2.2.1/27 reader
+4.2.2.1/27 Crypto.Pkix.certificatesIn
   Consuming clients may use the media type or file extension as a hint to
 4.2.2.1/28 reader
   The semantics of other id-ad-caIssuers accessLocation name forms are not
@@ -848,6 +1292,12 @@
   An authorityInfoAccess extension may include multiple instances of the
 4.2.2.1/30 reader
   The different instances may specify different methods for accessing the
+4.2.2.1/31 Crypto.Pkix.wrongContent
+  When the id-ad-caIssuers accessMethod is used, at least one instance
+4.2.2.1/32 Crypto.Pkix.accessMethod
+  The id-ad-ocsp OID is used when revocation information for the
+4.2.2.1/33 Crypto.Pkix.AccessDescription
+  When id-ad-ocsp appears as accessMethod, the accessLocation field is the
 4.2.2.1/34 reader
   Additional access descriptors may be defined in other PKIX
 4.2.2.2/1 reader
@@ -860,22 +1310,54 @@
   In this case, the contents of this extension are defined in the protocol
 4.2.2.2/5 reader
   This extension may be included in end entity or CA certificates.
+4.2.2.2/10 Crypto.Pkix.AccessDescription
+  Each entry in the sequence SubjectInfoAccessSyntax describes the format
+4.2.2.2/12 Crypto.Pkix.AccessDescription
+  The retrieval mechanism may be implied by the accessMethod or specified
+4.2.2.2/13 Crypto.Pkix.accessMethod
+  This profile defines one access method to be used when the subject is a
 4.2.2.2/14 reader
   Additional access methods may be defined in the future in the protocol
+4.2.2.2/15 Crypto.Pkix.accessMethod
+  The id-ad-caRepository OID is used when the subject is a CA that
+4.2.2.2/16 Crypto.Pkix.AccessDescription
+  The accessLocation field is defined as a GeneralName, which can take
 4.2.2.2/17 reader
   When the accessLocation is a directoryName, the information is to be
 4.2.2.2/18 reader
   When the extension is used to point to CA certificates, the entry for the
 4.2.2.2/19 reader
   The protocol the application uses to access the directory (e.g., DAP or
+4.2.2.2/20 out it asks something of authors, and nothing of who reads what they make
+  Where the information is available via LDAP, the accessLocation SHOULD be
+4.2.2.2/21 out it asks something of authors, and nothing of who reads what they make
+  The LDAP URI [RFC4516] MUST include a <dn> field containing the
 4.2.2.2/22 reader
   Omitting the <host> (e.g., <ldap:///cn=exampleCA,dc=example,dc=com?
+4.2.2.2/23 out it asks something of authors, and nothing of who reads what they make
+  Where the information is available via HTTP or FTP, accessLocation MUST
+4.2.2.2/24 Crypto.Pkix.certificatesIn
+  Conforming applications that support HTTP or FTP for accessing
+4.2.2.2/25 out it says what others may consider
+  HTTP server implementations accessed via the URI SHOULD specify the media
+4.2.2.2/26 out it says what others may consider
+  For FTP, the name of a file that contains a single DER encoded
+4.2.2.2/27 Crypto.Pkix.certificatesIn
+  Consuming clients may use the media type or file extension as a hint to
 4.2.2.2/28 reader
   The semantics of other id-ad-caRepository accessLocation name forms are
 4.2.2.2/29 reader
   A subjectInfoAccess extension may include multiple instances of the
 4.2.2.2/30 reader
   The different instances may specify different methods for accessing the
+4.2.2.2/31 Crypto.Pkix.wrongContent
+  When the id-ad-caRepository accessMethod is used, at least one instance
+4.2.2.2/32 Crypto.Pkix.accessMethod
+  The id-ad-timeStamping OID is used when the subject offers timestamping
+4.2.2.2/33 Crypto.Pkix.wrongContent
+  Where the timestamping services are available via HTTP or FTP,
+4.2.2.2/34 Crypto.Pkix.wrongContent
+  Where the timestamping services are available via electronic mail,
 4.2.2.2/35 reader
   Where timestamping services are available using TCP/IP, the dNSName or
 4.2.2.2/36 reader
@@ -926,20 +1408,36 @@
   A delta CRL only lists those certificates, within its scope, whose
 5/22 reader
   The referenced complete CRL is referred to as a base CRL.
+5/23 Crypto.Pkix.listDeparturesBetween, Crypto.Pkix.isDeltaOf
+  The scope of a delta CRL MUST be the same as the base CRL that it
 5/24 reader
   This profile defines one private Internet CRL extension but does not
 5/25 reader
   Environments with additional or special purpose requirements may build on
 5/26 reader
   Conforming CAs are not required to issue CRLs if other revocation or
+5/27 Crypto.Pkix.RevocationList.departures
+  When CRLs are issued, the CRLs MUST be version 2 CRLs, include the date
+5/28 Crypto.Pkix.RevocationList.read, Crypto.Pkix.revocationStatus
+  Conforming applications that support CRLs are REQUIRED to process both
 5/29 reader
   Conforming applications are not required to support processing of delta
 5.1/1 head
   The X.509 v2 CRL syntax is as follows.
+5.1/2 Crypto.Pkix.RevocationList.read
+  For signature calculation, the data that is to be signed is ASN.1 DER
 5.1/3 reader
   ASN.1 DER encoding is a tag, length, value encoding system for each
+5.1/6 Crypto.Pieces.Rfc5280.section_5_1.part3, Crypto.Pkix.RevocationList.departures
+  -- if present, MUST be v2 signature AlgorithmIdentifier, issuer Name,
+5.1/7 Crypto.Pieces.Rfc5280.section_5_1.part4, Crypto.Pkix.RevocationList.departures
+  -- if present, version MUST be v2 } OPTIONAL, crlExtensions [0] EXPLICIT
+5.1/8 Crypto.Pieces.Rfc5280.section_5_1.part5, Crypto.Pkix.RevocationList.departures
+  -- if present, version MUST be v2 }
 5.1/11 head
   The following items describe the use of the X.509 v2 CRL in the Internet
+5.1.1/1 Crypto.Pkix.RevocationList
+  The CertificateList is a SEQUENCE of three required fields.
 5.1.1/2 head
   The fields are described in detail in the following subsections.
 5.1.1.1/1 reader
@@ -950,10 +1448,16 @@
   When there are no revoked certificates, the revoked certificates list is
 5.1.1.1/4 reader
   When one or more certificates are revoked, each entry on the revoked
+5.1.1.2/1 Crypto.Pkix.RevocationList
+  The signatureAlgorithm field contains the algorithm identifier for the
 5.1.1.2/2 reader
   The field is of type AlgorithmIdentifier, which is defined in Section
 5.1.1.2/3 reader
   [RFC3279], [RFC4055], and [RFC4491] list supported algorithms for this
+5.1.1.3/1 Crypto.Pkix.RevocationList.isSignedBy
+  The signatureValue field contains a digital signature computed upon the
+5.1.1.3/3 Crypto.Pkix.RevocationList.read
+  This signature value is encoded as a BIT STRING and included in the CRL
 5.1.1.3/4 reader
   The details of this process are specified for each of the supported
 5.1.1.3/5 reader
@@ -968,6 +1472,10 @@
   Many applications construct a certification path, and then validate the
 5.1.1.3/10 reader
   CRL checking in turn requires a separate certification path to be
+5.1.1.3/11 Crypto.Pkix.statusBy
+  Applications that perform CRL checking MUST support certification path
+5.1.1.3/12 Crypto.Pkix.statusBy
+  These applications SHOULD support certification path validation when
 5.1.2/1 reader
   The certificate list to be signed, or TBSCertList, is a sequence of
 5.1.2/2 reader
@@ -978,40 +1486,82 @@
   The revoked certificate list is optional to support the case where a CA
 5.1.2/5 reader
   This profile requires conforming CRL issuers to include the nextUpdate
+5.1.2.2/1 Crypto.Pkix.RevocationList
+  This field contains the algorithm identifier for the algorithm used to
 5.1.2.2/2 reader
   [RFC3279], [RFC4055], and [RFC4491] list OIDs for the most popular
+5.1.2.2/3 Crypto.Pkix.RevocationList.wrong?
+  This field MUST contain the same algorithm identifier as the
 5.1.2.3/1 reader
   The issuer name identifies the entity that has signed and issued the CRL.
 5.1.2.3/2 reader
   The issuer identity is carried in the issuer field.
 5.1.2.3/3 reader
   Alternative name forms may also appear in the issuerAltName extension
+5.1.2.3/4 Crypto.Pkix.RevocationList.departures
+  The issuer field MUST contain a non-empty X.500 distinguished name (DN).
+5.1.2.3/5 Crypto.Pkix.RevocationList.departures
+  The issuer field is defined as the X.501 type Name, and MUST follow the
+5.1.2.4/1 Crypto.Pkix.choiceOfTime
+  This field indicates the issue date of this CRL. thisUpdate may be
+5.1.2.4/3 Crypto.Pkix.RevocationList.departures
+  CRL issuers conforming to this profile MUST encode thisUpdate as
+5.1.2.4/4 Crypto.Pkix.choiceOfTime
+  Conforming applications MUST be able to process dates that are encoded in
+5.1.2.4/5 Crypto.Pkix.timeOf
+  Where encoded as UTCTime, thisUpdate MUST be specified and interpreted as
+5.1.2.4/6 Crypto.Pkix.timeOf
+  Where encoded as GeneralizedTime, thisUpdate MUST be specified and
 5.1.2.5/2 reader
   The next CRL could be issued before the indicated date, but it will not
 5.1.2.5/3 out it asks something of authors, and nothing of who reads what they make
   CRL issuers SHOULD issue CRLs with a nextUpdate time equal to or later
+5.1.2.5/4 Crypto.Pkix.RevocationList.departures
+  Conforming CRL issuers MUST include the nextUpdate field in all CRLs.
 5.1.2.5/5 reader
   Note that the ASN.1 syntax of TBSCertList describes this field as
 5.1.2.5/6 reader
   The behavior of clients processing CRLs that omit nextUpdate is not
+5.1.2.5/7 Crypto.Pkix.RevocationList.departures
+  CRL issuers conforming to this profile MUST encode nextUpdate as UTCTime
+5.1.2.5/8 Crypto.Pkix.RevocationList.departures
+  CRL issuers conforming to this profile MUST encode nextUpdate as
+5.1.2.5/9 Crypto.Pkix.choiceOfTime
+  Conforming applications MUST be able to process dates that are encoded in
+5.1.2.5/10 Crypto.Pkix.timeOf
+  Where encoded as UTCTime, nextUpdate MUST be specified and interpreted as
+5.1.2.5/11 Crypto.Pkix.timeOf
+  Where encoded as GeneralizedTime, nextUpdate MUST be specified and
 5.1.2.6/3 reader
   Certificates revoked by the CA are uniquely identified by the certificate
+5.1.2.6/4 Crypto.Pkix.RevokedEntry
+  The date on which the revocation occurred is specified.
+5.1.2.6/5 Crypto.Pkix.RevocationList.departures
+  The time for revocationDate MUST be expressed as described in Section
 5.1.2.6/6 reader
   Additional information may be supplied in CRL entry extensions; CRL entry
+5.1.2.7/1 Crypto.Pkix.RevocationList.wrong?
+  This field may only appear if the version is 2 (Section 5.1.2.1).
 5.1.2.7/3 reader
   CRL extensions are discussed in Section 5.2.
 5.2/1 reader
   The extensions defined by ANSI X9, ISO/IEC, and ITU-T for X.509 v2 CRLs
 5.2/2 reader
   The X.509 v2 CRL format also allows communities to define private
+5.2/3 Crypto.Pkix.Extension
+  Each extension in a CRL may be designated as critical or non-critical.
 5.2/6 reader
   The following subsections present those extensions used within Internet
 5.2/7 reader
   Communities may elect to include extensions in CRLs that are not defined
 5.2/8 reader
   However, caution should be exercised in adopting any critical extensions
+5.2/9 Crypto.Pkix.RevocationList.departures
+  Conforming CRL issuers are REQUIRED to include the authority key
 5.2.1/1 reader
   The authority key identifier extension provides a means of identifying
+5.2.1/2 Crypto.Pkix.AuthorityKeyIdentifier
+  The identification can be based on either the key identifier (the subject
 5.2.1/3 reader
   This extension is especially useful where an issuer has more than one
 5.2.1/5 reader
@@ -1024,12 +1574,18 @@
   Multiple instances of a name form and multiple name forms may be
 5.2.2/4 out it asks something of authors, and nothing of who reads what they make
   Whenever such identities are used, the issuer alternative name extension
+5.2.2/5 Crypto.Pkix.RevocationList.departures
+  Conforming CRL issuers SHOULD mark the issuerAltName extension as
 5.2.2/6 reader
   The OID and syntax for this CRL extension are defined in Section 4.2.1.7.
+5.2.3/1 Crypto.Pkix.RevocationList.number
+  The CRL number is a non-critical CRL extension that conveys a
 5.2.3/2 reader
   This extension allows users to easily determine when a particular CRL
 5.2.3/3 reader
   CRL numbers also support the identification of complementary complete
+5.2.3/4 Crypto.Pkix.RevocationList.departures
+  CRL issuers conforming to this profile MUST include this extension in all
 5.2.3/5 out it asks something of authors, and nothing of who reads what they make
   If a CRL issuer generates delta CRLs in addition to complete CRLs for a
 5.2.3/6 out it asks something of authors, and nothing of who reads what they make
@@ -1042,6 +1598,10 @@
   That is, if the this update field (Section 5.1.2.4) in the two CRLs are
 5.2.3/10 reader
   Given the requirements above, CRL numbers can be expected to contain long
+5.2.3/11 Crypto.Pkix.RevocationList.number
+  CRL verifiers MUST be able to handle CRLNumber values up to 20 octets.
+5.2.3/12 Crypto.Pkix.RevocationList.departures
+  Conforming CRL issuers MUST NOT use CRLNumber values longer than 20
 5.2.4/2 reader
   Delta CRLs contain updates to revocation information previously
 5.2.4/3 reader
@@ -1050,12 +1610,58 @@
   Delta CRLs are generally smaller than the CRLs they update, so
 5.2.4/5 reader
   Applications that store revocation information in a format other than the
+5.2.4/6 Crypto.Pkix.RevocationList.baseNumber
+  The delta CRL indicator extension contains the single value of type
+5.2.4/7 Crypto.Pkix.RevocationList.baseNumber
+  The CRL number identifies the CRL, complete for a given scope, that was
 5.2.4/8 out it asks something of authors, and nothing of who reads what they make
   A conforming CRL issuer MUST publish the referenced base CRL as a
+5.2.4/9 reader
+  The delta CRL contains all updates to the revocation status for that same
+5.2.4/10 Crypto.Pkix.combined
+  The combination of a delta CRL plus the referenced base CRL is equivalent
+5.2.4/11 Crypto.Pkix.RevocationList.departures
+  When a conforming CRL issuer generates a delta CRL, the delta CRL MUST
+5.2.4/12 Crypto.Pkix.listDeparturesBetween
+  When a delta CRL is issued, it MUST cover the same set of reasons and the
+5.2.4/13 Crypto.Pkix.listDeparturesBetween
+  That is, the scope of the delta CRL MUST be the same as the scope of the
+5.2.4/16 Crypto.Pkix.combined
+  An application that supports delta CRLs can construct a CRL that is
+5.2.4/17 Crypto.Pkix.combined
+  When a delta CRL is combined with a complete CRL or a locally constructed
+5.2.4/18 Crypto.Pkix.combined
+  In addition, the resulting locally constructed CRL has the thisUpdate and
+5.2.4/19 Crypto.Pkix.combined
+  In addition, the locally constructed CRL inherits the issuing
+5.2.4/20 Crypto.Pkix.isDeltaOf
+  A complete CRL and a delta CRL MAY be combined if the following four
+5.2.4/23 Crypto.Pkix.isDeltaOf
+  The two CRLs have the same scope if either of the following conditions
+5.2.4/24 Crypto.Pkix.isDeltaOf
+  (1) The issuingDistributionPoint extension is omitted from both the
+5.2.4/25 Crypto.Pkix.isDeltaOf
+  (2) The issuingDistributionPoint extension is present in both the
+5.2.4/26 Crypto.Pkix.isDeltaOf
+  (c) The CRL number of the complete CRL is equal to or greater than the
+5.2.4/27 Crypto.Pkix.isDeltaOf
+  That is, the complete CRL contains (at a minimum) all the revocation
+5.2.4/28 Crypto.Pkix.isDeltaOf
+  (d) The CRL number of the complete CRL is less than the CRL number of the
+5.2.4/29 Crypto.Pkix.isDeltaOf
+  That is, the delta CRL follows the complete CRL in the numbering
 5.2.4/30 out it asks something of authors, and nothing of who reads what they make
   CRL issuers MUST ensure that the combination of a delta CRL and any
 5.2.4/31 out it asks something of authors, and nothing of who reads what they make
   The CRL issuer MUST include an entry in the delta CRL for each
+5.2.4/32 out it asks something of authors, and nothing of who reads what they make
+  (a) If the certificate is revoked for a reason included in the scope of
+5.2.4/33 out it asks something of authors, and nothing of who reads what they make
+  (b) If the certificate is valid and was listed on the referenced base CRL
+5.2.4/34 out it asks something of authors, and nothing of who reads what they make
+  (c) If the certificate is revoked for a reason outside the scope of the
+5.2.4/35 out it asks something of authors, and nothing of who reads what they make
+  (d) If the certificate is revoked for a reason outside the scope of the
 5.2.4/36 reader
   The status of a certificate is considered to have changed if it is
 5.2.4/37 reader
@@ -1068,34 +1674,60 @@
   If a certificate revocation notice first appears on a delta CRL, then it
 5.2.4/41 out it asks something of authors, and nothing of who reads what they make
   In this case, the revocation notice MUST be included in all subsequent
+5.2.4/43 Crypto.Pkix.combined
+  An application that supports delta CRLs MAY also be able to construct a
 5.2.4/45 reader
   Under some circumstances, the CRL issuer may publish one or more delta
+5.2.4/46 Crypto.Pkix.processList
+  If more than one current delta CRL for a given scope is encountered, the
+5.2.5/1 Crypto.Pkix.IssuingDistributionPoint
+  The issuing distribution point is a critical CRL extension that
 5.2.5/2 reader
   Although the extension is critical, conforming implementations are not
+5.2.5/3 Crypto.Pkix.wrongScope?
+  However, implementations that do not support this extension MUST either
+5.2.5/4 reader
+  The CRL is signed using the CRL issuer's private key.
 5.2.5/5 reader
   CRL distribution points do not have their own key pairs.
 5.2.5/6 reader
   If the CRL is stored in the X.500 directory, it is stored in the
+5.2.5/7 Crypto.Pkix.IssuingDistributionPoint, Crypto.Pkix.processList
+  The reason codes associated with a distribution point MUST be specified
+5.2.5/8 Crypto.Pkix.IssuingDistributionPoint, Crypto.Pkix.processList
+  If onlySomeReasons does not appear, the distribution point MUST contain
 5.2.5/9 reader
   CAs may use CRL distribution points to partition the CRL on the basis of
 5.2.5/10 reader
   In this case, the revocations with reason code keyCompromise (1),
 5.2.5/12 reader
   The assigned revocation reason is used to determine on which CRL(s) to
+5.2.5/13 Crypto.Pkix.IssuingDistributionPoint, Crypto.Pkix.PointName.names
+  The syntax and semantics for the distributionPoint field are the same as
+5.2.5/14 Crypto.Pkix.listDeparturesFor
+  If the distributionPoint field is present, then it MUST include at least
+5.2.5/15 Crypto.Pkix.listDeparturesFor
+  The identical encoding MUST be used in the distributionPoint fields of
 5.2.5/16 out it asks something of authors, and nothing of who reads what they make
   If the distributionPoint field is absent, the CRL MUST contain entries
 5.2.5/17 out it asks something of authors, and nothing of who reads what they make
   If the scope of the CRL only includes certificates issued by the CRL
 5.2.5/18 out it asks something of authors, and nothing of who reads what they make
   Otherwise, if the scope of the CRL includes certificates issued by one or
+5.2.5/19 Crypto.Pkix.RevocationList.entries
+  The authority responsible for each entry is indicated by the certificate
 5.2.5/20 out it asks something of authors, and nothing of who reads what they make
   If the scope of the CRL only includes end entity public key certificates,
 5.2.5/21 out it asks something of authors, and nothing of who reads what they make
   If the scope of the CRL only includes CA certificates, then
+5.2.5/22 Crypto.Pkix.listDeparturesFor
+  If either onlyContainsUserCerts or onlyContainsCACerts is set to TRUE,
 5.2.6/1 reader
   The freshest CRL extension identifies how delta CRL information for this
 5.2.6/4 reader
   The same syntax is used for this extension as the cRLDistributionPoints
+5.2.6/5 Crypto.Pkix.RevocationList.departures
+  However, only the distribution point field is meaningful in this context.
 5.2.6/7 reader
   Each distribution point name provides the location at which a delta CRL
 5.2.6/8 out it asks something of authors, and nothing of who reads what they make
@@ -1106,6 +1738,28 @@
   The encoding conventions defined for distribution points in Section
 5.2.7/1 reader
   This section defines the use of the Authority Information Access
+5.2.7/2 Crypto.Pkix.processedInLists, Crypto.Pkix.contents
+  The syntax and semantics defined in Section 4.2.2.1 for the certificate
+5.2.7/3 Crypto.Pkix.RevocationList.departures
+  This CRL extension MUST be marked as non-critical.
+5.2.7/4 Crypto.Pkix.RevocationList.departures
+  When present in a CRL, this extension MUST include at least one
+5.2.7/5 reader
+  The id-ad-caIssuers OID is used when the information available lists
+5.2.7/6 Crypto.Pkix.RevocationList.departures
+  Access method types other than id-ad-caIssuers MUST NOT be included.
+5.2.7/7 Crypto.Pkix.RevocationList.departures
+  At least one instance of AccessDescription SHOULD specify an
+5.2.7/8 out it asks something of authors, and nothing of who reads what they make
+  Where the information is available via HTTP or FTP, accessLocation MUST
+5.2.7/9 Crypto.Pkix.certificatesIn
+  Conforming applications that support HTTP or FTP for accessing
+5.2.7/10 out it says what others may consider
+  HTTP server implementations accessed via the URI SHOULD specify the media
+5.2.7/11 out it says what others may consider
+  For FTP, the name of a file that contains a single DER encoded
+5.2.7/12 Crypto.Pkix.certificatesIn
+  Consuming clients may use the media type or file extension as a hint to
 5.2.7/13 reader
   When the accessLocation is a directoryName, the information is to be
 5.2.7/14 reader
@@ -1116,12 +1770,22 @@
   Thus, implementations that support the directoryName form of
 5.2.7/17 reader
   The protocol that an application uses to access the directory (e.g., DAP
+5.2.7/18 out it asks something of authors, and nothing of who reads what they make
+  Where the information is available via LDAP, the accessLocation SHOULD be
+5.2.7/19 out it asks something of authors, and nothing of who reads what they make
+  The LDAP URI [RFC4516] MUST include a <dn> field containing the
 5.2.7/20 reader
   Omitting the <host> (e.g., <ldap:///cn=exampleCA,dc=example,dc=com?
 5.3/1 reader
   The CRL entry extensions defined by ISO/IEC, ITU-T, and ANSI X9 for X.509
 5.3/2 reader
   The X.509 v2 CRL format also allows communities to define private CRL
+5.3/3 Crypto.Pkix.Extension
+  Each extension in a CRL entry may be designated as critical or
+5.3/4 Crypto.Pkix.RevocationList.wrong?
+  If a CRL contains a critical CRL entry extension that the application
+5.3/5 Crypto.Pkix.RevocationList.wrong?
+  However, applications may ignore unrecognized non-critical CRL entry
 5.3/6 reader
   The following subsections present recommended extensions used within
 5.3/7 reader
@@ -1130,12 +1794,32 @@
   Support for the CRL entry extensions defined in this specification is
 5.3/9 out it asks something of authors, and nothing of who reads what they make
   However, CRL issuers SHOULD include reason codes (Section 5.3.1) and
+5.3.1/1 Crypto.Pkix.Reason
+  The reasonCode is a non-critical CRL entry extension that identifies the
+5.3.1/2 Crypto.Pkix.RevokedEntry.departures
+  CRL issuers are strongly encouraged to include meaningful reason codes in
+5.3.1/3 Crypto.Pkix.RevokedEntry.departures, Crypto.Pkix.processList
+  The removeFromCRL (8) reasonCode value may only appear in delta CRLs and
+5.3.1/4 Crypto.Pkix.processList
+  All other reason codes may appear in any CRL and indicate that the
 5.3.1/6 reader
   -- reasonCode ::= { CRLReason }
+5.3.2/1 Crypto.Pkix.RevokedEntry.invalidityDate
+  The invalidity date is a non-critical CRL entry extension that provides
 5.3.2/2 reader
   This date may be earlier than the revocation date in the CRL entry, which
+5.3.2/3 Crypto.Pkix.listDeparturesBetween
+  When a revocation is first posted by a CRL issuer in a CRL, the
 5.3.2/4 out it asks something of authors, and nothing of who reads what they make
   Whenever this information is available, CRL issuers are strongly
+5.3.2/5 Crypto.Pkix.timeOf
+  The GeneralizedTime values included in this field MUST be expressed in
+5.3.3/1 Crypto.Pkix.RevocationList.entries
+  This CRL entry extension identifies the certificate issuer associated
+5.3.3/2 Crypto.Pkix.RevocationList.entryFor
+  When present, the certificate issuer CRL entry extension includes one or
+5.3.3/4 Crypto.Pkix.RevocationList.entries
+  On subsequent entries in an indirect CRL, if this extension is not
 5.3.3/5 head
   This field is defined as follows:
 5.3.3/8 out it asks something of authors, and nothing of who reads what they make
@@ -1154,6 +1838,8 @@
   The basic constraints and policy constraints extensions allow the
 6/5 reader
   This section describes an algorithm for validating certification paths.
+6/6 Crypto.Pkix.validate
+  Conforming implementations of this specification are not required to
 6/7 reader
   Any algorithm may be used by a particular implementation so long as it
 6/8 reader
@@ -1174,6 +1860,8 @@
   Section 6.3 describes the steps necessary to determine if a certificate
 6.1/1 reader
   This text describes an algorithm for X.509 path processing.
+6.1/2 Crypto.Pkix.validate
+  A conforming implementation MUST include an X.509 path processing
 6.1/3 reader
   However, support for some of the certificate extensions processed in this
 6.1/4 reader
@@ -1188,12 +1876,16 @@
   Therefore, the algorithm only includes checks to verify that the
 6.1/10 reader
   While the algorithm could be extended to include checks for conformance
+6.1/11 Crypto.Pkix.PathInputs, Crypto.Pkix.basicProcessing
+  The algorithm presented in this section validates the certificate with
 6.1/13 reader
   Note that mechanisms are not available for validating a certificate with
 6.1/14 reader
   The trust anchor is an input to the algorithm.
 6.1/15 reader
   There is no requirement that the same trust anchor be used to validate
+6.1/16 Crypto.Pkix.findPath
+  Different trust anchors MAY be used to validate different paths, as
 6.1/17 reader
   The primary goal of path validation is to verify the binding between a
 6.1/18 reader
@@ -1204,12 +1896,24 @@
   The procedure performed to obtain this sequence of certificates is
 6.1/21 head
   To meet this goal, the path validation process verifies, among other
+6.1/22 Crypto.Pkix.basicProcessing, Crypto.Pkix.prepareNext
+  (a) for all x in {1, ..., n-1}, the subject of certificate x is the
+6.1/23 Crypto.Pkix.PathState.initial, Crypto.Pkix.basicProcessing
+  (b) certificate 1 is issued by the trust anchor;
+6.1/24 Crypto.Pkix.validateFrom
+  (c) certificate n is the certificate to be validated (i.e., the target
+6.1/25 Crypto.Pkix.basicProcessing
+  (d) for all x in {1, ..., n}, the certificate was valid at the time in
+6.1/27 Crypto.Pkix.validate
+  When the trust anchor is provided in the form of a self-signed
 6.1/28 reader
   Information about trust anchors is provided as inputs to the
 6.1/29 reader
   A particular certification path may not, however, be appropriate for all
 6.1/30 reader
   Therefore, an application MAY augment this algorithm to further limit the
+6.1/31 Crypto.Pkix.constrainedPolicies
+  The path validation process also determines the set of certificate
 6.1/32 text rfc9618#5.1
   To achieve this, the path validation algorithm constructs a valid policy
 6.1/33 text rfc9618#5.1
@@ -1218,6 +1922,8 @@
   In general, the issuer and subject of the certificates that make up a
 6.1/36 reader
   However, a CA may issue a certificate to itself to support key rollover
+6.1/37 Crypto.Pkix.prepareNext, Crypto.Pkix.basicProcessing
+  These self-issued certificates are not counted when evaluating path
 6.1/38 reader
   This section presents the algorithm in four basic steps: (1)
 6.1/42 reader
@@ -1230,8 +1936,52 @@
   Certification Path Processing Flowchart
 6.1.1/1 head
   This algorithm assumes that the following nine inputs are provided to the
+6.1.1/2 Crypto.Pkix.validate
+  (a) a prospective certification path of length n.
+6.1.1/4 Crypto.Pkix.PathInputs
+  (c) user-initial-policy-set: A set of certificate policy identifiers
+6.1.1/5 Crypto.Pkix.PathInputs
+  The user-initial-policy-set contains the special value any-policy if the
+6.1.1/6 Crypto.Pkix.TrustAnchor
+  (d) trust anchor information, describing a CA that serves as a trust
+6.1.1/7 Crypto.Pkix.TrustAnchor
+  The trust anchor information includes:
+6.1.1/8 Crypto.Pkix.TrustAnchor
+  (1) the trusted issuer name,
+6.1.1/9 Crypto.Pkix.TrustAnchor
+  (2) the trusted public key algorithm,
+6.1.1/10 Crypto.Pkix.TrustAnchor
+  (3) the trusted public key, and
+6.1.1/11 Crypto.Pkix.TrustAnchor
+  (4) optionally, the trusted public key parameters associated with the
+6.1.1/12 Crypto.Pkix.TrustAnchor.ofCertificate
+  The trust anchor information may be provided to the path processing
 6.1.1/14 reader
   The trust anchor information is trusted because it was delivered to the
+6.1.1/15 Crypto.Pkix.TrustAnchor
+  If the trusted public key algorithm requires parameters, then the
+6.1.1/16 Crypto.Pkix.PathInputs
+  (e) initial-policy-mapping-inhibit, which indicates if policy mapping is
+6.1.1/17 Crypto.Pkix.PathInputs
+  (f) initial-explicit-policy, which indicates if the path must be valid
+6.1.1/18 Crypto.Pkix.PathInputs
+  (g) initial-any-policy-inhibit, which indicates whether the anyPolicy OID
+6.1.1/19 Crypto.Pkix.Subtrees
+  (h) initial-permitted-subtrees, which indicates for each name type (e.g.,
+6.1.1/20 Crypto.Pkix.Subtrees
+  The initial-permitted-subtrees input includes a set for each name type.
+6.1.1/21 Crypto.Pkix.Subtrees
+  For each name type, the set may consist of a single subtree that includes
+6.1.1/22 Crypto.Pkix.Subtrees.wrong?
+  If the set for a name type is empty, then the certification path will be
+6.1.1/23 Crypto.Pkix.Subtrees
+  (i) initial-excluded-subtrees, which indicates for each name type (e.g.,
+6.1.1/24 Crypto.Pkix.Subtrees
+  The initial-excluded-subtrees input includes a set for each name type.
+6.1.1/25 Crypto.Pkix.Subtrees
+  For each name type, the set may be empty or may consist of one or more
+6.1.1/26 Crypto.Pkix.Subtrees.wrong?
+  If the set for a name type is empty, then no names of that name type are
 6.1.1/27 reader
   Conforming implementations are not required to support the setting of all
 6.1.1/28 reader
@@ -1250,6 +2000,12 @@
   Each node in the valid_policy_tree includes three data objects: the valid
 6.1.2/7 head
   If the node is at depth x, the components of the node have the following
+6.1.2/8 text rfc9618#5.2
+  (1) The valid_policy is a single policy OID representing a valid policy
+6.1.2/9 text rfc9618#5.2
+  (2) The qualifier_set is a set of policy qualifiers associated with the
+6.1.2/10 text rfc9618#5.2
+  (3) The expected_policy_set contains one or more policy OIDs that would
 6.1.2/11 text rfc9618#5.2
   The initial value of the valid_policy_tree is a single node with
 6.1.2/12 text rfc9618#5.2
@@ -1264,8 +2020,88 @@
   Figure 3.
 6.1.2/17 reader
   Initial Value of the valid_policy_tree State Variable
+6.1.2/18 Crypto.Pkix.Subtrees, Crypto.Pkix.PathState.initial
+  (b) permitted_subtrees: a set of root names for each name type (e.g.,
+6.1.2/19 Crypto.Pkix.Subtrees, Crypto.Pkix.PathState.initial
+  This variable includes a set for each name type, and the initial value is
+6.1.2/20 Crypto.Pkix.Subtrees, Crypto.Pkix.PathState.initial
+  (c) excluded_subtrees: a set of root names for each name type (e.g.,
+6.1.2/21 Crypto.Pkix.Subtrees, Crypto.Pkix.PathState.initial
+  This variable includes a set for each name type, and the initial value is
+6.1.2/22 Crypto.Pkix.PathState
+  (d) explicit_policy: an integer that indicates if a non-NULL
+6.1.2/23 Crypto.Pkix.PathState
+  The integer indicates the number of non-self-issued certificates to be
+6.1.2/24 Crypto.Pkix.prepareNext
+  Once set, this variable may be decreased, but may not be increased.
+6.1.2/25 Crypto.Pkix.prepareNext
+  That is, if a certificate in the path requires a non-NULL
+6.1.2/27 Crypto.Pkix.PathState
+  (e) inhibit_anyPolicy: an integer that indicates whether the anyPolicy
+6.1.2/28 Crypto.Pkix.PathState
+  The integer indicates the number of non-self-issued certificates to be
+6.1.2/29 Crypto.Pkix.prepareNext
+  Once set, this variable may be decreased, but may not be increased.
+6.1.2/30 Crypto.Pkix.prepareNext
+  That is, if a certificate in the path inhibits processing of anyPolicy, a
+6.1.2/31 Crypto.Pkix.PathState.initial
+  If initial-any-policy- inhibit is set, then the initial value is 0,
+6.1.2/32 Crypto.Pkix.PathState
+  (f) policy_mapping: an integer that indicates if policy mapping is
+6.1.2/33 Crypto.Pkix.PathState
+  The integer indicates the number of non-self- issued certificates to be
+6.1.2/34 Crypto.Pkix.prepareNext
+  Once set, this variable may be decreased, but may not be increased.
+6.1.2/35 Crypto.Pkix.prepareNext
+  That is, if a certificate in the path specifies that policy mapping is
+6.1.2/36 Crypto.Pkix.PathState.initial
+  If initial-policy- mapping-inhibit is set, then the initial value is 0,
+6.1.2/37 Crypto.Pkix.PathState, Crypto.Pkix.PathState.initial
+  (g) working_public_key_algorithm: the digital signature algorithm used to
+6.1.2/38 Crypto.Pkix.PathState, Crypto.Pkix.PathState.initial
+  The working_public_key_algorithm is initialized from the trusted public
+6.1.2/39 Crypto.Pkix.PathState, Crypto.Pkix.PathState.initial
+  (h) working_public_key: the public key used to verify the signature of a
+6.1.2/40 Crypto.Pkix.PathState, Crypto.Pkix.PathState.initial
+  The working_public_key is initialized from the trusted public key
+6.1.2/41 Crypto.Pkix.PathState, Crypto.Pkix.PathState.initial
+  (i) working_public_key_parameters: parameters associated with the current
+6.1.2/42 Crypto.Pkix.PathState, Crypto.Pkix.PathState.initial
+  The working_public_key_parameters variable is initialized from the
+6.1.2/43 Crypto.Pkix.PathState, Crypto.Pkix.PathState.initial
+  (j) working_issuer_name: the issuer distinguished name expected in the
+6.1.2/44 Crypto.Pkix.PathState, Crypto.Pkix.PathState.initial
+  The working_issuer_name is initialized to the trusted issuer name
+6.1.2/45 Crypto.Pkix.PathState.initial, Crypto.Pkix.prepareNext
+  (k) max_path_length: this integer is initialized to n, is decremented for
+6.1.2/46 Crypto.Pkix.validateFrom
+  Upon completion of the initialization steps, perform the basic
 6.1.3/1 head
   The basic path processing actions to be performed for certificate i (for
+6.1.3/2 Crypto.Pkix.basicProcessing
+  (a) Verify the basic certificate information.
+6.1.3/3 Crypto.Pkix.basicProcessing
+  The certificate MUST satisfy each of the following:
+6.1.3/4 Crypto.Pkix.basicProcessing
+  (1) The signature on the certificate can be verified using
+6.1.3/5 Crypto.Pkix.basicProcessing
+  (2) The certificate validity period includes the current time.
+6.1.3/6 Crypto.Pkix.basicProcessing
+  (3) At the current time, the certificate is not revoked.
+6.1.3/8 Crypto.Pkix.basicProcessing
+  (4) The certificate issuer name is the working_issuer_name.
+6.1.3/9 Crypto.Pkix.basicProcessing
+  (b) If certificate i is self-issued and it is not the final certificate
+6.1.3/10 Crypto.Pkix.basicProcessing
+  (c) If certificate i is self-issued and it is not the final certificate
+6.1.3/11 text rfc9618#5.3
+  (d) If the certificate policies extension is present in the certificate
+6.1.3/12 text rfc9618#5.3
+  (1) For each policy P not equal to anyPolicy in the certificate policies
+6.1.3/13 text rfc9618#5.3
+  P. Perform the following steps in order:
+6.1.3/14 text rfc9618#5.3
+  (i) For each node of depth i-1 in the valid_policy_tree where P-OID is in
 6.1.3/15 reader
   For example, consider a valid_policy_tree with a node of depth i-1 where
 6.1.3/16 reader
@@ -1326,6 +2162,16 @@
   Applying this rule to the resulting tree will cause the node at depth i-2
 6.1.3/44 reader
   In the resulting tree, there are no nodes of depth i-1 or less without
+6.1.3/45 text rfc9618#5.3
+  (e) If the certificate policies extension is not present, set the
+6.1.3/46 text rfc9618#5.3
+  (f) Verify that either explicit_policy is greater than 0 or the
+6.1.3/47 Crypto.Pkix.validateFrom
+  If any of steps (a), (b), (c), or (f) fails, the procedure terminates,
+6.1.3/48 Crypto.Pkix.validateFrom
+  If i is not equal to n, continue by performing the preparatory steps
+6.1.3/49 Crypto.Pkix.validateFrom
+  If i is equal to n, perform the wrap-up steps listed in Section 6.1.5.
 6.1.3/50 head
   +-----------+ | | node of depth i-3 +-----------+ / | \ / | \ / | \
 6.1.3/51 reader
@@ -1334,10 +2180,134 @@
   Pruning the valid_policy_tree
 6.1.4/1 head
   To prepare for processing of certificate i+1, perform the following steps
+6.1.4/2 Crypto.Pkix.prepareNext
+  (a) If a policy mappings extension is present, verify that the special
+6.1.4/3 text rfc9618#5.4
+  (b) If a policy mappings extension is present, then for each
+6.1.4/4 text rfc9618#5.4
+  (1) If the policy_mapping variable is greater than 0, for each node in
 6.1.4/5 head
   If no node of depth i in the valid_policy_tree has a valid_policy of ID-P
+6.1.4/6 text rfc9618#5.4
+  (i) set the valid_policy to ID-P;
+6.1.4/7 text rfc9618#5.4
+  (ii) set the qualifier_set to the qualifier set of the policy anyPolicy
+6.1.4/8 text rfc9618#5.4
+  (iii) set the expected_policy_set to the set of subjectDomainPolicy
+6.1.4/9 text rfc9618#5.4
+  (2) If the policy_mapping variable is equal to 0:
+6.1.4/10 text rfc9618#5.4
+  (i) delete each node of depth i in the valid_policy_tree where ID-P is
+6.1.4/11 text rfc9618#5.4
+  (ii) If there is a node in the valid_policy_tree of depth i-1 or less
+6.1.4/12 text rfc9618#5.4
+  Repeat this step until there are no nodes of depth i-1 or less without
+6.1.4/13 Crypto.Pkix.prepareNext
+  (c) Assign the certificate subject name to working_issuer_name.
+6.1.4/14 Crypto.Pkix.prepareNext
+  (d) Assign the certificate subjectPublicKey to working_public_key.
+6.1.4/15 Crypto.Pkix.PublicKey.inherit
+  (e) If the subjectPublicKeyInfo field of the certificate contains an
+6.1.4/17 Crypto.Pkix.PublicKey.inherit
+  If the certificate subjectPublicKey algorithm and the
+6.1.4/18 Crypto.Pkix.prepareNext
+  (f) Assign the certificate subjectPublicKey algorithm to the
+6.1.4/19 Crypto.Pkix.Subtrees.and
+  (g) If a name constraints extension is included in the certificate,
+6.1.4/20 Crypto.Pkix.Subtrees.and
+  (1) If permittedSubtrees is present in the certificate, set the
+6.1.4/21 Crypto.Pkix.Subtrees.and
+  If permittedSubtrees does not include a particular name type, the
+6.1.4/22 Crypto.Pkix.Subtrees.wrong?
+  For example, the intersection of example.com and foo.example.com is
+6.1.4/23 Crypto.Pkix.Subtrees.wrong?
+  And the intersection of example.com and example.net is the empty set.
+6.1.4/24 Crypto.Pkix.Subtrees.and
+  (2) If excludedSubtrees is present in the certificate, set the
+6.1.4/25 Crypto.Pkix.Subtrees.and
+  If excludedSubtrees does not include a particular name type, the
+6.1.4/26 Crypto.Pkix.Subtrees.wrong?
+  For example, the union of the name spaces example.com and foo.example.com
+6.1.4/27 Crypto.Pkix.Subtrees.wrong?
+  And the union of example.com and example.net is both name spaces.
+6.1.4/28 Crypto.Pkix.prepareNext
+  (h) If certificate i is not self-issued:
+6.1.4/29 Crypto.Pkix.prepareNext
+  (1) If explicit_policy is not 0, decrement explicit_policy by 1.
+6.1.4/30 Crypto.Pkix.prepareNext
+  (2) If policy_mapping is not 0, decrement policy_mapping by 1.
+6.1.4/31 Crypto.Pkix.prepareNext
+  (3) If inhibit_anyPolicy is not 0, decrement inhibit_anyPolicy by 1.
+6.1.4/32 Crypto.Pkix.prepareNext
+  (i) If a policy constraints extension is included in the certificate,
+6.1.4/33 Crypto.Pkix.prepareNext
+  (1) If requireExplicitPolicy is present and is less than explicit_policy,
+6.1.4/34 Crypto.Pkix.prepareNext
+  (2) If inhibitPolicyMapping is present and is less than policy_mapping,
+6.1.4/35 Crypto.Pkix.prepareNext
+  (j) If the inhibitAnyPolicy extension is included in the certificate and
+6.1.4/36 Crypto.Pkix.prepareNext
+  (k) If certificate i is a version 3 certificate, verify that the
+6.1.4/38 Crypto.Pkix.prepareNext
+  Conforming implementations may choose to reject all version 1 and version
+6.1.4/39 Crypto.Pkix.prepareNext
+  (l) If the certificate was not self-issued, verify that max_path_length
+6.1.4/40 Crypto.Pkix.prepareNext
+  (m) If pathLenConstraint is present in the certificate and is less than
+6.1.4/41 Crypto.Pkix.prepareNext
+  (n) If a key usage extension is present, verify that the keyCertSign bit
+6.1.4/42 Crypto.Pkix.wrongExtensions?
+  (o) Recognize and process any other critical extension present in the
+6.1.4/43 Crypto.Pkix.processed, Crypto.Pkix.contents
+  Process any other recognized non-critical extension present in the
+6.1.4/44 Crypto.Pkix.validateFrom
+  If check (a), (k), (l), (n), or (o) fails, the procedure terminates,
+6.1.4/45 Crypto.Pkix.validateFrom
+  If (a), (k), (l), (n), and (o) have completed successfully, increment i
 6.1.5/1 head
   To complete the processing of the target certificate, perform the
+6.1.5/2 Crypto.Pkix.wrapUp
+  (a) If explicit_policy is not 0, decrement explicit_policy by 1.
+6.1.5/3 Crypto.Pkix.wrapUp
+  (b) If a policy constraints extension is included in the certificate and
+6.1.5/4 Crypto.Pkix.wrapUp
+  (c) Assign the certificate subjectPublicKey to working_public_key.
+6.1.5/5 Crypto.Pkix.wrapUp, Crypto.Pkix.PublicKey.inherit
+  (d) If the subjectPublicKeyInfo field of the certificate contains an
+6.1.5/7 Crypto.Pkix.wrapUp, Crypto.Pkix.PublicKey.inherit
+  If the certificate subjectPublicKey algorithm and the
+6.1.5/8 Crypto.Pkix.wrapUp
+  (e) Assign the certificate subjectPublicKey algorithm to the
+6.1.5/9 Crypto.Pkix.wrongExtensions?
+  (f) Recognize and process any other critical extension present in the
+6.1.5/10 text rfc9618#5.5
+  (g) Calculate the intersection of the valid_policy_tree and the
+6.1.5/11 text rfc9618#5.5
+  (i) If the valid_policy_tree is NULL, the intersection is NULL.
+6.1.5/12 text rfc9618#5.5
+  (ii) If the valid_policy_tree is not NULL and the user-
+6.1.5/13 text rfc9618#5.5
+  (iii) If the valid_policy_tree is not NULL and the user-
+6.1.5/15 text rfc9618#5.5
+  Determine the set of policy nodes whose parent nodes have a valid_policy
+6.1.5/16 text rfc9618#5.5
+  This is the valid_policy_node_set.
+6.1.5/18 text rfc9618#5.5
+  If the valid_policy of any node in the valid_policy_node_set is not in
+6.1.5/20 text rfc9618#5.5
+  If the valid_policy_tree includes a node of depth n with the valid_policy
+6.1.5/21 text rfc9618#5.5
+  a. Set P-Q to the qualifier_set in the node of depth n with valid_policy
+6.1.5/22 text rfc9618#5.5
+  b. For each P-OID in the user-initial-policy-set that is not the
+6.1.5/23 text rfc9618#5.5
+  Set the values in the child node as follows: set the valid_policy to
+6.1.5/24 text rfc9618#5.5
+  c. Delete the node of depth n with the valid_policy anyPolicy.
+6.1.5/26 text rfc9618#5.5
+  If there is a node in the valid_policy_tree of depth n-1 or less without
+6.1.5/27 text rfc9618#5.5
+  Repeat this step until there are no nodes of depth n-1 or less without
 6.1.5/28 text rfc9618#5.5
   If either (1) the value of explicit_policy variable is greater than zero
 6.1.6/1 text rfc9618#5.6
@@ -1376,6 +2346,8 @@
   Implementations that use self-signed certificates to specify trust anchor
 6.3/1 reader
   This section describes the steps necessary to determine if a certificate
+6.3/2 Crypto.Pkix.revocationStatus
+  Conforming implementations that support CRLs are not required to
 6.3/3 reader
   Any algorithm may be used by a particular implementation so long as it
 6.3/4 reader
@@ -1388,8 +2360,32 @@
   The algorithm output is the revocation status of the certificate.
 6.3.1/1 head
   To support revocation processing, the algorithm requires two inputs:
+6.3.1/2 Crypto.Pkix.revocationStatus
+  (a) certificate: The algorithm requires the certificate serial number and
+6.3.1/3 Crypto.Pkix.wrongScope?
+  The basicConstraints extension is used to determine whether the supplied
+6.3.1/4 Crypto.Pkix.revocationStatus, Crypto.Pkix.processList
+  If present, the algorithm uses the cRLDistributionPoints and freshestCRL
+6.3.1/5 Crypto.Pkix.RevocationInputs
+  (b) use-deltas: This boolean input determines whether delta CRLs are
 6.3.2/1 head
   To support CRL processing, the algorithm requires the following state
+6.3.2/2 Crypto.Pkix.RevocationState
+  (a) reasons_mask: This variable contains the set of revocation reasons
+6.3.2/3 Crypto.Pkix.Reason.flags, Crypto.Pkix.RevocationState.isAll
+  The legal members of the set are the possible revocation reason values
+6.3.2/4 Crypto.Pkix.Reason.flags, Crypto.Pkix.RevocationState.isAll
+  The special value all-reasons is used to denote the set of all legal
+6.3.2/5 Crypto.Pkix.RevocationState
+  This variable is initialized to the empty set.
+6.3.2/6 Crypto.Pkix.RevocationState
+  (b) cert_status: This variable contains the status of the certificate.
+6.3.2/7 Crypto.Pkix.RevocationState
+  This variable may be assigned one of the following values: unspecified,
+6.3.2/8 Crypto.Pkix.RevocationState
+  This variable is initialized to the special value UNREVOKED.
+6.3.2/9 Crypto.Pkix.processList
+  (c) interim_reasons_mask: This contains the set of revocation reasons
 6.3.2/10 reader
   Note: In some environments, it is not necessary to check all reason
 6.3.2/11 reader
@@ -1398,10 +2394,100 @@
   This algorithm checks all reason codes.
 6.3.2/13 reader
   Additional processing and state variables may be necessary to limit the
+6.3.3/1 Crypto.Pkix.RevocationState
+  This algorithm begins by assuming that the certificate is not revoked.
+6.3.3/2 Crypto.Pkix.revocationStatus
+  The algorithm checks one or more CRLs until either the certificate status
 6.3.3/3 head
   For each distribution point (DP) in the certificate's CRL distribution
+6.3.3/4 Crypto.Pkix.revocationStatus
+  (a) Update the local CRL cache by obtaining a complete CRL, a delta CRL,
+6.3.3/5 Crypto.Pkix.processList
+  (1) If the current time is after the value of the CRL next update field,
+6.3.3/6 Crypto.Pkix.processList
+  (i) If use-deltas is set and either the certificate or the CRL contains
+6.3.3/7 Crypto.Pkix.RevocationList.isCurrent, Crypto.Pkix.processList
+  (ii) Update the local CRL cache with a current complete CRL, verify that
+6.3.3/8 Crypto.Pkix.processList
+  If use-deltas is set and either the certificate or the CRL contains the
+6.3.3/9 Crypto.Pkix.processList
+  (2) If the current time is before the value of the next update field,
+6.3.3/10 Crypto.Pkix.wrongScope?
+  (b) Verify the issuer and scope of the complete CRL as follows:
+6.3.3/11 Crypto.Pkix.wrongScope?
+  (1) If the DP includes cRLIssuer, then verify that the issuer field in
+6.3.3/12 Crypto.Pkix.wrongScope?
+  Otherwise, verify that the CRL issuer matches the certificate issuer.
+6.3.3/13 Crypto.Pkix.wrongScope?
+  (2) If the complete CRL includes an issuing distribution point (IDP) CRL
+6.3.3/14 Crypto.Pkix.wrongScope?
+  (i) If the distribution point name is present in the IDP CRL extension
+6.3.3/15 Crypto.Pkix.wrongScope?
+  If the distribution point name is present in the IDP CRL extension and
+6.3.3/16 Crypto.Pkix.wrongScope?
+  (ii) If the onlyContainsUserCerts boolean is asserted in the IDP CRL
+6.3.3/17 Crypto.Pkix.wrongScope?
+  (iii) If the onlyContainsCACerts boolean is asserted in the IDP CRL
+6.3.3/18 Crypto.Pkix.wrongScope?
+  (iv) Verify that the onlyContainsAttributeCerts boolean is not asserted.
+6.3.3/19 Crypto.Pkix.isDeltaOf
+  (c) If use-deltas is set, verify the issuer and scope of the delta CRL as
+6.3.3/20 Crypto.Pkix.isDeltaOf
+  (1) Verify that the delta CRL issuer matches the complete CRL issuer.
+6.3.3/21 Crypto.Pkix.isDeltaOf
+  (2) If the complete CRL includes an issuing distribution point (IDP) CRL
+6.3.3/22 Crypto.Pkix.isDeltaOf
+  If the complete CRL omits an IDP CRL extension, verify that the delta CRL
+6.3.3/23 Crypto.Pkix.isDeltaOf
+  (3) Verify that the delta CRL authority key identifier extension matches
+6.3.3/24 Crypto.Pkix.processList
+  (d) Compute the interim_reasons_mask for this CRL as follows:
+6.3.3/25 Crypto.Pkix.processList
+  (1) If the issuing distribution point (IDP) CRL extension is present and
+6.3.3/26 Crypto.Pkix.processList
+  (2) If the IDP CRL extension includes onlySomeReasons but the DP omits
+6.3.3/27 Crypto.Pkix.processList
+  (3) If the IDP CRL extension is not present or omits onlySomeReasons but
+6.3.3/28 Crypto.Pkix.processList
+  (4) If the IDP CRL extension is not present or omits onlySomeReasons and
+6.3.3/29 Crypto.Pkix.processList
+  (e) Verify that interim_reasons_mask includes one or more reasons that
+6.3.3/30 Crypto.Pkix.statusBy
+  (f) Obtain and validate the certification path for the issuer of the
+6.3.3/31 Crypto.Pkix.statusBy
+  The trust anchor for the certification path MUST be the same as the trust
+6.3.3/32 text rfc10007#4
+  If a key usage extension is present in the CRL issuer's certificate,
+6.3.3/33 Crypto.Pkix.RevocationList.isSignedBy
+  (g) Validate the signature on the complete CRL using the public key
+6.3.3/34 Crypto.Pkix.processList
+  (h) If use-deltas is set, then validate the signature on the delta CRL
+6.3.3/35 Crypto.Pkix.processList
+  (i) If use-deltas is set, then search for the certificate on the delta
+6.3.3/36 Crypto.Pkix.processList
+  If an entry is found that matches the certificate issuer and serial
+6.3.3/37 Crypto.Pkix.RevokedEntry.reason, Crypto.Pkix.processList
+  (1) If the reason code CRL entry extension is present, set the
+6.3.3/38 Crypto.Pkix.RevokedEntry.reason, Crypto.Pkix.processList
+  (2) If the reason code CRL entry extension is not present, set the
+6.3.3/39 Crypto.Pkix.processList
+  (j) If (cert_status is UNREVOKED), then search for the certificate on the
+6.3.3/40 Crypto.Pkix.processList
+  If an entry is found that matches the certificate issuer and serial
+6.3.3/41 Crypto.Pkix.processList
+  (k) If (cert_status is removeFromCRL), then set cert_status to UNREVOKED.
+6.3.3/42 Crypto.Pkix.processList
+  (l) Set the reasons_mask state variable to the union of its previous
+6.3.3/43 Crypto.Pkix.revocationStatus
+  If ((reasons_mask is all-reasons) OR (cert_status is not UNREVOKED)),
+6.3.3/44 Crypto.Pkix.revocationStatus
+  If the revocation status has not been determined, repeat the process
+6.3.3/45 Crypto.Pkix.revocationStatus
+  For the processing of such a CRL, assume a DP with both the reasons and
 6.3.3/46 reader
   That is, the sequence of names in fullName is generated from the
+6.3.3/47 Crypto.Pkix.revocationStatus
+  After processing such CRLs, if the revocation status has still not been
 7/1 reader
   Internationalized names may be encountered in numerous certificate and
 7/2 reader
@@ -1418,12 +2504,18 @@
   Representation of internationalized names in distinguished names is
 7.1/2 reader
   Standard naming attributes, such as common name, employ the
+7.1/3 Crypto.Pkix.Attribute.string?
+  Conforming implementations MUST support UTF8String and PrintableString.
 7.1/4 reader
   RFC 3280 required only binary comparison of attribute values encoded in
 7.1/5 reader
   Implementations may encounter certificates and CRLs with names encoded
+7.1/7 Crypto.Pkix.Attribute.matches
+  Conforming implementations MUST support name comparisons using
 7.1/8 reader
   Support for attribute types that use other equality matching rules is
+7.1/13 Crypto.Pkix.prepared
+  Comparisons of domainComponent attributes MUST be performed as specified
 7.2/1 reader
   Internationalized Domain Names (IDNs) may be included in certificates and
 7.2/2 reader
@@ -1444,10 +2536,20 @@
   * in step 4, process each label with the "ToASCII" operation; and
 7.2/10 out it asks something of authors, and nothing of who reads what they make
   * in step 5, change all label separators to U+002E (full stop).
+7.2/12 Crypto.Pkix.dnsWithin
+  When evaluating name constraints, conforming implementations MUST perform
+7.2/13 Crypto.Pkix.dnsWithin
+  As noted in Section 4.2.1.10, any DNS name that may be constructed by
 7.2/14 out it is about a user interface, which no program can see
   Implementations should convert IDNs to Unicode before display.
 7.2/15 out it is about a user interface, which no program can see
   Specifically, conforming implementations should perform the conversion
+7.2/16 out it is about a user interface, which no program can see
+  * in step 1, the domain name SHALL be considered a "stored string".
+7.2/17 out it is about a user interface, which no program can see
+  That is, the AllowUnassigned flag SHALL NOT be set;
+7.2/18 out it is about a user interface, which no program can see
+  * in step 3, set the flag called "UseSTD3ASCIIRules";
 7.2/19 out it is about a user interface, which no program can see
   * in step 4, process each label with the "ToUnicode" operation; and
 7.2/21 reader
@@ -1466,6 +2568,8 @@
   The label SHALL be considered a "stored string".
 7.3/6 out it asks something of authors, and nothing of who reads what they make
   That is, the AllowUnassigned flag SHALL NOT be set.
+7.3/7 Crypto.Pkix.prepared
+  Conforming implementations shall perform a case-insensitive exact match
 7.3/8 out it is about a user interface, which no program can see
   Implementations should convert ACE labels to Unicode before display.
 7.3/9 out it is about a user interface, which no program can see
@@ -1490,6 +2594,26 @@
   * perform step 2 using the output from step 1.
 7.4/10 out it asks something of authors, and nothing of who reads what they make
   Implementations MUST NOT convert the ireg-name component before
+7.4/11 Crypto.Pkix.normalizedUri
+  Before URIs may be compared, conforming implementations MUST perform a
+7.4/12 Crypto.Pkix.normalizedUri
+  Specifically, conforming implementations MUST prepare URIs for comparison
+7.4/13 Crypto.Pkix.normalizedUri
+  * Step 1: Where IRIs allow the usage of IDNs, those names MUST be
+7.4/14 Crypto.Pkix.normalizedUri
+  * Step 2: The scheme and host are normalized to lowercase, as described
+7.4/15 Crypto.Pkix.normalizedUri
+  * Step 3: Perform percent-encoding normalization, as specified in Section
+7.4/16 Crypto.Pkix.normalizedUri
+  * Step 4: Perform path segment normalization, as specified in Section
+7.4/17 Crypto.Pkix.portOf, Crypto.Pkix.normalizedUri
+  * Step 5: If recognized, the implementation MUST perform scheme- based
+7.4/18 Crypto.Pkix.portOf, Crypto.Pkix.normalizedUri
+  Conforming implementations MUST recognize and perform scheme-based
+7.4/19 Crypto.Pkix.portOf, Crypto.Pkix.normalizedUri
+  If the scheme is not recognized, step 5 is omitted.
+7.4/20 Crypto.Pkix.normalizedUri, Crypto.Pkix.GeneralName.matches
+  When comparing URIs for equivalence, conforming implementations shall
 7.4/21 out it is about a user interface, which no program can see
   Implementations should convert URIs to Unicode before display.
 7.4/22 out it is about a user interface, which no program can see
@@ -1504,6 +2628,10 @@
   Where the host-part (the Domain of the Mailbox) contains an
 7.5/5 head
   Two email addresses are considered to match if:
+7.5/6 Crypto.Pkix.GeneralName.matches
+  1) the local-part of each name is an exact match, AND
+7.5/7 Crypto.Pkix.GeneralName.matches
+  2) the host-part of each name matches using a case-insensitive ASCII
 7.5/8 out it is about a user interface, which no program can see
   Implementations should convert the host-part of internationalized email
 7.5/9 out it is about a user interface, which no program can see
@@ -1626,6 +2754,8 @@
   As a means of reducing problems and security issues related to issuer
 8/59 out it says what others may consider
   Implementers should take into account the possible existence of multiple
+8/60 Crypto.Pkix.statusBy
+  At a minimum, implementations validating CRLs MUST ensure that the
 8/61 reader
   While the local-part of an electronic mail address is case sensitive
 8/62 reader
@@ -1634,6 +2764,8 @@
   Implementers should not include an email address in the emailAddress
 8/64 out it says what others may consider
   Implementers should be aware of risks involved if the CRL distribution
+8/65 Crypto.Pkix.Certificate.read
+  Implementers should always take the steps of validating the retrieved
 8/66 reader
   When certificates include a cRLDistributionPoints extension with an https
 8/67 reader
@@ -1642,6 +2774,8 @@
   Circular conditions can also be created with an https URI (or similar
 8/69 reader
   At worst, this situation can create unresolvable dependencies.
+8/70 Crypto.Pkix.wrongLocation
+  CAs SHOULD NOT include URIs that specify https, ldaps, or similar schemes
 8/71 out it asks something of authors, and nothing of who reads what they make
   CAs that include an https URI in one of these extensions MUST ensure that
 8/72 out it says what others may consider
@@ -1766,8 +2900,20 @@ A.1/79 reader
   -- Directory string type --
 A.1/81 reader
   -- certificate and CRL specific structures begin here
+A.1/84 Crypto.Modules.Rfc5280.PKIX1Explicit88.part84, Crypto.Pkix.Certificate.departures
+  -- If present, version MUST be v2 or v3 subjectUniqueID [2] IMPLICIT
+A.1/85 Crypto.Modules.Rfc5280.PKIX1Explicit88.part85, Crypto.Pkix.Certificate.departures
+  -- If present, version MUST be v2 or v3 extensions [3] Extensions
+A.1/86 Crypto.Modules.Rfc5280.PKIX1Explicit88.part86, Crypto.Pkix.Certificate.departures
+  -- If present, version MUST be v3 -- }
 A.1/95 reader
   -- CRL structures
+A.1/98 Crypto.Modules.Rfc5280.PKIX1Explicit88.part98, Crypto.Pkix.RevocationList.departures
+  -- if present, MUST be v2 signature AlgorithmIdentifier, issuer Name,
+A.1/99 Crypto.Modules.Rfc5280.PKIX1Explicit88.part99, Crypto.Pkix.RevocationList.departures
+  -- if present, version MUST be v2 } OPTIONAL, crlExtensions [0]
+A.1/100 Crypto.Modules.Rfc5280.PKIX1Explicit88.part100, Crypto.Pkix.RevocationList.departures
+  -- if present, version MUST be v2
 A.1/101 reader
   -- Version, Time, CertificateSerialNumber, and Extensions were -- defined
 A.1/103 reader
@@ -1786,12 +2932,16 @@ A.1/130 reader
   -- Extension types and attribute values
 A.1/175 reader
   -- Extension Domain-defined Attributes
+A.1/179 Crypto.Pkix.wrongAttribute, Crypto.Pkix.attributeTypes
+  -- specifications of Upper Bounds MUST be regarded as mandatory -- from
 A.1/181 reader
   -- Note - upper bounds on string types, such as TeletexString, are --
 A.1/182 reader
   -- TeletexString. For UTF8String or UniversalString at least four --
 A.2/4 reader
   -- EXPORTS ALL --
+A.2/5 Crypto.Modules.Rfc5280.PKIX1Implicit88
+  IMPORTS id-pe, id-kp, id-qt-unotice, id-qt-cps,
 A.2/7 reader
   -- ISO arc for standard certificate and CRL extensions
 A.2/9 reader
@@ -1806,6 +2956,8 @@ A.2/21 out nothing that a browser or Node does reaches it
   PrivateKeyUsagePeriod ::= SEQUENCE { notBefore [0] GeneralizedTime
 A.2/22 reader
   -- certificate policies extension OID and syntax
+A.2/28 Crypto.Pkix.Qualifier
+  -- Implementations that recognize additional policy qualifiers MUST --
 A.2/30 reader
   -- CPS pointer qualifier
 A.2/32 reader
@@ -1856,14 +3008,24 @@ A.2/110 reader
   -- ANSI X9 holdinstructions
 A.2/114 reader
   -- invalidity date CRL entry extension OID and syntax
+B/1 Crypto.Pkix.Certificate.departures
+  CAs MUST force the serialNumber to be a non-negative integer, that is,
 B/2 reader
   This can be done by adding a leading (leftmost) `00'H octet if necessary.
 B/3 reader
   This removes a potential ambiguity in mapping between a string of octets
 B/4 reader
   As noted in Section 4.1.2.2, serial numbers can be expected to contain
+B/5 Crypto.Pkix.Certificate.read
+  Certificate users MUST be able to handle serialNumber values up to 20
+B/6 Crypto.Pkix.Certificate.departures
+  Conforming CAs MUST NOT use serialNumber values longer than 20 octets.
 B/7 reader
   As noted in Section 5.2.3, CRL numbers can be expected to contain long
+B/8 Crypto.Pkix.RevocationList.number
+  CRL validators MUST be able to handle cRLNumber values up to 20 octets in
+B/9 Crypto.Pkix.RevocationList.departures
+  Conforming CRL issuers MUST NOT use cRLNumber values longer than 20
 B/10 reader
   The construct "SEQUENCE SIZE (1..MAX) OF" appears in several ASN.1
 B/11 reader
@@ -1882,8 +3044,12 @@ B/17 reader
   Implementers should note that the at sign ('@') and underscore ('_')
 B/18 reader
   These characters often appear in Internet addresses.
+B/19 Crypto.Pkix.wrongAttribute
+  Such addresses MUST be encoded using an ASN.1 type that supports them.
 B/20 reader
   They are usually encoded as IA5String in either the emailAddress
+B/21 Crypto.Pkix.wrongAttribute
+  Conforming implementations MUST NOT encode strings that include either
 B/22 reader
   The character string type TeletexString is a superset of PrintableString.
 B/23 reader
@@ -1930,8 +3096,14 @@ B/43 reader
   For example, a BasicConstraints extension whose cA value is FALSE would
 B/44 reader
   Object Identifiers (OIDs) are used throughout this specification to
+B/45 Crypto.Pkix.Certificate.read
+  This specification mandates support for OIDs that have arc elements with
 B/46 reader
   This allows each arc element to be represented within a single 32-bit
+B/47 Crypto.Pkix.Certificate.read
+  Implementations MUST also support OIDs where the length of the dotted
+B/48 Crypto.Pkix.Certificate.read
+  Implementations MUST be able to handle OIDs with up to 20 elements
 B/49 out it asks something of authors, and nothing of who reads what they make
   CAs SHOULD NOT issue certificates that contain OIDs that exceed these
 B/50 out it asks something of authors, and nothing of who reads what they make
@@ -1940,14 +3112,28 @@ B/51 reader
   The content-specific rules for encoding GeneralName field values in the
 B/52 reader
   In all other certificate, CRL, and CRL entry extensions specified in this
+B/53 Crypto.Pkix.wrongUri
+  For example, values in the uniformResourceIdentifier field must contain a
 B/54 reader
   The content-specific rules for encoding values in the nameConstraints
+B/55 Crypto.Pkix.wrongSubtree
+  For example, when the uniformResourceIdentifier field appears in a
 B/56 reader
   Implementors are warned that the X.500 standards community has developed
 B/57 reader
   These rules determine when an ASN.1 definition can be changed without
 B/58 reader
   For example, at least two extension definitions included in [RFC2459],
+B/59 Crypto.Pkix.Extension.content?, Crypto.Pkix.optional
+  If unknown elements appear within an extension, and the extension is not
+B/60 Crypto.Pkix.namedBits
+  (a) ignore all unknown bit name assignments within a bit string;
+B/61 Crypto.Pkix.optional
+  (b) ignore all unknown named numbers in an ENUMERATED type or INTEGER
+B/62 Crypto.Pkix.Extension.content?, Crypto.Pkix.optional
+  (c) ignore all unknown elements in SETs, at the end of SEQUENCEs, or in
+B/63 Crypto.Pkix.Extension.content?, Crypto.Pkix.wrongExtensions?
+  If an extension containing unexpected values is marked as critical, the
 C/1 reader
   This appendix contains four examples: three certificates and a CRL.
 C/2 reader
@@ -1976,3 +3162,101 @@ C/13 reader
   The binaries for the certificates and CRLs are available at
 C/14 reader
   In places in this appendix where a distinguished name is specified using
+C.1/1 Crypto.Test.Examples.Certificates.self_signed_ca
+  This appendix contains an annotated hex dump of a 578 byte version 3
+C.1/2 Crypto.Test.Examples.Certificates.self_signed_ca
+  The certificate contains the following information:
+C.1/3 Crypto.Test.Examples.Certificates.self_signed_ca
+  (a) the serial number is 17;
+C.1/4 Crypto.Test.Examples.Certificates.self_signed_ca
+  (b) the certificate is signed with RSA and the SHA-1 hash algorithm;
+C.1/5 Crypto.Test.Examples.Certificates.self_signed_ca
+  (c) the issuer's distinguished name is cn=Example CA,dc=example,dc=com;
+C.1/6 Crypto.Test.Examples.Certificates.self_signed_ca
+  (d) the subject's distinguished name is cn=Example CA,dc=example,dc=com;
+C.1/7 Crypto.Test.Examples.Certificates.self_signed_ca
+  (e) the certificate was issued on April 30, 2004 and expired on April 30,
+C.1/8 Crypto.Test.Examples.Certificates.self_signed_ca
+  (f) the certificate contains a 1024-bit RSA public key;
+C.1/9 Crypto.Test.Examples.Certificates.self_signed_ca
+  (g) the certificate contains a subject key identifier extension generated
+C.1/10 Crypto.Test.Examples.Certificates.self_signed_ca
+  (h) the certificate is a CA certificate (as indicated through the basic
+C.1/11 Crypto.Test.Examples.Certificates.self_signed_ca
+  0 574: SEQUENCE { 4 423: SEQUENCE { 8 3: [0] { 10 1: INTEGER 2 : } 13 1:
+C.2/1 Crypto.Test.Examples.Certificates.end_entity
+  This appendix contains an annotated hex dump of a 629-byte version 3
+C.2/2 Crypto.Test.Examples.Certificates.end_entity
+  The certificate contains the following information:
+C.2/3 Crypto.Test.Examples.Certificates.end_entity
+  (a) the serial number is 18;
+C.2/4 Crypto.Test.Examples.Certificates.end_entity
+  (b) the certificate is signed with RSA and the SHA-1 hash algorithm;
+C.2/5 Crypto.Test.Examples.Certificates.end_entity
+  (c) the issuer's distinguished name is cn=Example CA,dc=example,dc=com;
+C.2/6 Crypto.Test.Examples.Certificates.end_entity
+  (d) the subject's distinguished name is cn=End Entity,dc=example,dc=com;
+C.2/7 Crypto.Test.Examples.Certificates.end_entity
+  (e) the certificate was valid from September 15, 2004 through March 15,
+C.2/8 Crypto.Test.Examples.Certificates.end_entity
+  (f) the certificate contains a 1024-bit RSA public key;
+C.2/9 Crypto.Test.Examples.Certificates.end_entity
+  (g) the certificate is an end entity certificate, as the basic
+C.2/10 Crypto.Test.Examples.Certificates.end_entity
+  (h) the certificate contains an authority key identifier extension
+C.2/11 Crypto.Test.Examples.Certificates.end_entity
+  (i) the certificate includes one alternative name -- an electronic mail
+C.2/12 Crypto.Test.Examples.Certificates.end_entity
+  0 625: SEQUENCE { 4 474: SEQUENCE { 8 3: [0] { 10 1: INTEGER 2 : } 13 1:
+C.2/13 Crypto.Test.Examples.Certificates.end_entity
+  : 00 E1 6A E4 03 30 97 02 3C F4 10 F3 B5 1E 4D 7F : 14 7B F6 F5 D0 78 E9
+C.3/1 Crypto.Test.Examples.Certificates.dsa_end_entity
+  This appendix contains an annotated hex dump of a 914-byte version 3
+C.3/2 Crypto.Test.Examples.Certificates.dsa_end_entity
+  The certificate contains the following information:
+C.3/3 Crypto.Test.Examples.Certificates.dsa_end_entity
+  (a) the serial number is 256;
+C.3/4 Crypto.Test.Examples.Certificates.dsa_end_entity
+  (b) the certificate is signed with DSA and the SHA-1 hash algorithm;
+C.3/5 Crypto.Test.Examples.Certificates.dsa_end_entity
+  (c) the issuer's distinguished name is cn=Example DSA
+C.3/6 Crypto.Test.Examples.Certificates.dsa_end_entity
+  (d) the subject's distinguished name is cn=DSA End
+C.3/7 Crypto.Test.Examples.Certificates.dsa_end_entity
+  (e) the certificate was issued on May 2, 2004 and expired on May 2, 2005;
+C.3/8 Crypto.Test.Examples.Certificates.dsa_end_entity
+  (f) the certificate contains a 1024-bit DSA public key with parameters;
+C.3/9 Crypto.Test.Examples.Certificates.dsa_end_entity
+  (g) the certificate is an end entity certificate (not a CA certificate);
+C.3/10 Crypto.Test.Examples.Certificates.dsa_end_entity
+  (h) the certificate includes a subject alternative name of
+C.3/11 Crypto.Test.Examples.Certificates.dsa_end_entity
+  (i) the certificate includes an authority key identifier extension and a
+C.3/12 Crypto.Test.Examples.Certificates.dsa_end_entity
+  (j) the certificate includes a critical key usage extension specifying
+C.3/13 Crypto.Test.Examples.Certificates.dsa_end_entity
+  0 910: SEQUENCE { 4 846: SEQUENCE { 8 3: [0] { 10 1: INTEGER 2 : } 13 2:
+C.3/14 Crypto.Test.Examples.Certificates.dsa_end_entity
+  151 3: IA5String 'com' : } : } 156 23: SET { 158 21: SEQUENCE { 160 10:
+C.3/15 Crypto.Test.Examples.Certificates.dsa_end_entity
+  : 30 B6 75 F7 7C 20 31 AE 38 BB 7E 0D 2B AB A0 9C : 4B DF 20 D5 24 13 3C
+C.4/1 Crypto.Test.Examples.Certificates.revocation_list
+  This appendix contains an annotated hex dump of a version 2 CRL with two
+C.4/2 Crypto.Test.Examples.Certificates.revocation_list
+  The CRL was issued by cn=Example CA,dc=example,dc=com on February 5,
+C.4/3 Crypto.Test.Examples.Certificates.revocation_list
+  The CRL includes one revoked certificate: serial number 18, which was
+C.4/4 Crypto.Test.Examples.Certificates.revocation_list
+  The CRL itself is number 12, and it was signed with RSA and SHA-1.
+C.4/5 Crypto.Test.Examples.Certificates.revocation_list
+  0 352: SEQUENCE { 4 202: SEQUENCE { 7 1: INTEGER 1 10 13: SEQUENCE { 12
+erratum_3200 Crypto.Pkix.Certificate.departures
+erratum_3986 reader
+erratum_5802 reader
+erratum_5876 reader
+erratum_5938 reader
+erratum_5997 Crypto.Pkix.wrongSubtree
+erratum_6414 Crypto.Pkix.usesForPurpose
+erratum_7634 reader
+erratum_7661 reader
+erratum_8561 reader

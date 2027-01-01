@@ -14,10 +14,38 @@
   The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT",
 3/1 reader
   The intended application for the key is indicated in the keyUsage
+3/2 Crypto.Pkix.usesOf
+  If the keyUsage extension is present in a certificate that indicates
+3/4 Crypto.Pkix.usesOf
+  One of the following MAY also be present:
+3/6 Crypto.Pkix.usesOf
+  and any of the following MUST NOT be present:
+3/7 Crypto.Pkix.usesOf
+  digitalSignature nonRepudiation keyEncipherment dataEncipherment
+3/8 Crypto.Pkix.usesOf
+  If the keyUsage extension is present in an end-entity certificate that
+3/10 Crypto.Pkix.usesOf
+  and any of the following MUST NOT be present:
+3/11 Crypto.Pkix.usesOf
+  keyEncipherment dataEncipherment keyAgreement keyCertSign encipherOnly
+3/12 Crypto.Pkix.usesOf, Crypto.Pkix.Certificate.signsLists
+  If the keyUsage extension is present in a CRL issuer certificate that
 3/14 head
   and zero or more of the following:
+3/16 Crypto.Pkix.usesOf
+  and any of the following MUST NOT be present:
+3/17 Crypto.Pkix.usesOf
+  keyEncipherment dataEncipherment keyAgreement encipherOnly decipherOnly
+3/18 Crypto.Pkix.usesOf
+  and if the CRL issuer is also a certification authority, then the
+3/20 Crypto.Pkix.usesOf
+  If the keyUsage extension is present in a certification authority
 3/22 head
   and zero or more of the following:
+3/24 Crypto.Pkix.usesOf
+  and any of the following MUST NOT be present:
+3/25 Crypto.Pkix.usesOf
+  keyEncipherment dataEncipherment keyAgreement encipherOnly decipherOnly
 4/1 reader
   This document introduces no new security considerations beyond those
 5/1 reader

@@ -28,12 +28,18 @@
   * algorithm identifies the cryptographic algorithm with an OID.
 3/7 reader
   * parameters, which are optional, are the associated parameters for the
+3/8 Crypto.Pkix.mlKemSets
+  The AlgorithmIdentifier for an ML-KEM public key MUST use one of the
+3/9 Crypto.Pkix.publicKeyOf
+  The parameters field of the AlgorithmIdentifier for the ML-KEM public key
 4/1 head
   In the X.509 certificate, the subjectPublicKeyInfo field has the
 4/3 head
   The fields in SubjectPublicKeyInfo have the following meaning:
 4/4 reader
   * algorithm is the algorithm identifier and parameters for the public key
+4/5 Crypto.Pkix.publicKeyOf
+  * subjectPublicKey contains the byte stream of the public key.
 4/6 head
   For each ML-KEM parameter set (see Table 1), we define a PUBLIC-KEY ASN.1
 4/13 reader
@@ -50,6 +56,8 @@
   Appendix C.2 contains examples for ML-KEM public keys encoded using the
 5/1 reader
   The intended application for the key is indicated in the keyUsage
+5/2 Crypto.Pkix.usesOf
+  If the keyUsage extension is present in certificates, then
 6/3 reader
   If the expanded private key is generated without exporting the seed,
 6/6 reader
@@ -116,6 +124,8 @@ A/1 reader
   This appendix includes the ASN.1 module [X680] for the ML-KEM.
 A/2 reader
   Note that as per [RFC5280], certificates use the Distinguished Encoding
+A/3 reader
+  This module imports objects from [RFC5912] and [RFC9629].
 A/10 reader
   -- -- ML-KEM Identifiers --
 A/16 reader

@@ -266,6 +266,9 @@ def decode (T : Domain) (bytes : ByteArray) (allowHybrid : Bool := false) : Opti
 
 /-! ## Keys -/
 
+/-- The cofactor by the order of the field and that of the base point, ⌊(√q + 1)² / n⌋, where (√q + 1)² is q + 1 + √(4 q) (see SEC 1, 3.1.1.2.1, step 6, and 3.1.2.2.1, step 7). -/
+def cofactorOf (q n : Nat) : Nat := (q + 1 + Number.root (4 * q)) / n
+
 /-- Whether a point can be a public key: one of the curve and not at infinity, whose multiple by n is (see SEC 1, 3.2.2.1; SP 800-186, D.1.1.2 and D.1.4.2; SP 800-56A, 5.6.2.3.3;
 GB/T 32918.1, 6.2.1 and 6.2.2). -/
 def isPublicKey (T : Domain) (q : Point) : Bool := q != .infinity && T.isOn q && T.mul T.n q == .infinity

@@ -23,12 +23,6 @@ open Crypto.Ec
 def isAgain : Int × Int × Nat → Bool
   | (one, other, modulus) => if modulus = 0 then one == other else (one - other) % modulus == 0
 
-/-- The greatest number whose square isn't above c: 4 q has it between √(4 q) and 1 less, bit by bit from the highest one on. -/
-def root (c : Nat) : Nat := (List.range (Number.len c / 2 + 1)).foldr (fun i r => if (r + 2 ^ i) * (r + 2 ^ i) ≤ c then r + 2 ^ i else r) 0
-
-/-- The cofactor by the order of the field and that of the base point, ⌊(√q + 1)² / n⌋, where (√q + 1)² is q + 1 + √(4 q). -/
-def cofactorOf (q n : Nat) : Nat := (q + 1 + root (4 * q)) / n
-
 /-- What is wrong with a curve that a text prints, by the name of what doesn't hold. -/
 def wrong (own : Printed) : List String :=
   let T := own.domain
@@ -37,7 +31,7 @@ def wrong (own : Printed) : List String :=
     ("again", own.again.all isAgain),
     ("the base point is on the curve", T.isOn T.base),
     ("the base point has the order n", T.mul T.n T.base == .infinity),
-    ("h", T.h == cofactorOf F.order T.n),
+    ("h", T.h == Domain.cofactorOf F.order T.n),
     ("the strings", own.strings == [] || own.strings == [T.encode .compressed T.base, T.encode .uncompressed T.base]),
     ("the strings are read", own.strings.all fun bytes => T.decode bytes == some T.base),
     ("the compressed point is read", T.decode (T.encode .compressed T.base) == some T.base),
