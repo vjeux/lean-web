@@ -28,19 +28,28 @@ def withNotes (l : Linked) (own : Arr) (s : Notation.State) : Notation.State := 
 /-- What a stream notes behind what was noted before it. A unit that does not end well is the last one. -/
 def notesOf (l : Linked) (before : Arr) (request : Json) : Except String Arr := do
   let stream ← request.get "stream" Json.hex?
-  let first := beginning l
+  let all := units stream
   let isOfPictures := (request.field? "pictures").isSome
-  let (d, isGood) := (units stream).foldl (init := (({ own := { first with own := withNotes l before first.own } } : Decoder), true)) fun (d, isGood) data =>
-    if !isGood then (d, false)
-    else if isOfPictures then
-      let (d, _, end_) := decodeUnit l data d
-      (d, end_ matches .done)
-    else
-      -- What a parameter set notes is only in what it leaves.
-      let (s, left) := unit l data d.own
-      ({ d with own := { s with own := withNotes l (l.array noted left) s.own } }, left.signal == .on)
+  -- One decoder goes on with the notes of the one before it.
+  let after (run : Decoder → Decoder × Bool) (own : List Decoder) (notes : Arr) : List Decoder × Arr × Bool :=
+    own.foldl (init := ([], notes, true)) fun (out, notes, isGood) d =>
+      if !isGood then (out ++ [d], notes, false) else
+        let (d, isGood) := run { d with own.own := withNotes l notes d.own.own }
+        (out ++ [d], l.array noted d.own.own, isGood)
+  let (own, notes, isGood) := all.foldl (init := (if isOfPictures then decoders l all else [{ own := beginning l }], before, true)) fun (own, notes, isGood) data =>
+    if !isGood then (own, notes, false) else
+      let step (d : Decoder) : Decoder × Bool :=
+        if isOfPictures then
+          let (d, _, end_) := decodeUnit l data d
+          (d, end_ matches .done)
+        else
+          -- What a parameter set notes is only in what it leaves.
+          let (s, left) := unit l data d.own
+          ({ d with own := { s with own := withNotes l (l.array noted left) s.own } }, left.signal == .on)
+      after step own notes
   -- The last picture ends with its stream.
-  return l.array noted (finish l d (if isGood then .done else .error (.undefined "picture"))).1.own.own
+  let (_, notes, _) := after (fun d => ((finish l d (if isGood then .done else .error (.undefined "picture"))).1, true)) own notes
+  return notes
 
 end H264
 

@@ -649,7 +649,7 @@ def process_9_3_3_1_1_1 : Function where
   parameters := []
   body := [
     .branch (.name "MbaffFrameFlag")
-      (.step (.call "field_for_macroblock" [])) .skip,
+      (.assign (.at (.name "MbIsField") (.name "CurrMbAddr")) .is (.choice (.between .or (.between .eq (.between .mod (.name "CurrMbAddr") (.num 2)) (.num 0)) (.name "TopWaits")) (.call "infer_field" []) (.at (.name "MbIsField") (.between .minus (.name "CurrMbAddr") (.num 1))))) .skip,
     .invoke "process_6_4_11_1" [] [{ name := some "mbAddrN", to := .name "mbAddrN", merged := false }],
     .forLoop (.assign (.name "N") .is (.num 0)) (.between .le (.name "N") (.num 1)) (.step (.after (.name "N") true))
       (.block [
@@ -666,14 +666,14 @@ def process_9_3_3_1_1_2 : Function where
   «section» := "9.3.3.1.1.2"
   parameters := []
   body := [
-    .assign (.name "N") .is (.num 0),
-    .invoke "process_6_4_10" [] [],
-    .step (.call "section 9.3.3.1.1.2, 3" []),
-    .branch (.between .or (.before .not (.there (.at (.name "mbAddrN") (.name "N")))) (.between .eq (.at (.name "MbIsField") (.at (.name "mbAddrN") (.name "N"))) (.num 0)))
+    .invoke "process_6_4_10" [] [{ name := some "mbAddrN", to := .name "mbAddrN", merged := false }],
+    .forLoop (.assign (.name "N") .is (.num 0)) (.between .le (.name "N") (.num 1)) (.step (.after (.name "N") true))
       (.block [
-        .assign (.at (.name "condTermFlagN") (.name "N")) .is (.num 0)])
-      (.block [
-        .assign (.at (.name "condTermFlagN") (.name "N")) .is (.num 1)]),
+        .branch (.between .or (.before .not (.there (.at (.name "mbAddrN") (.name "N")))) (.between .eq (.at (.name "MbIsField") (.at (.name "mbAddrN") (.name "N"))) (.num 0)))
+          (.block [
+            .assign (.at (.name "condTermFlagN") (.name "N")) .is (.num 0)])
+          (.block [
+            .assign (.at (.name "condTermFlagN") (.name "N")) .is (.num 1)])]),
     .assign (.name "ctxIdxInc") .is (.between .plus (.at (.name "condTermFlagN") (.num 0)) (.at (.name "condTermFlagN") (.num 1)))]
 
 /-- H264 9.3.3.1.1.3, from its words. -/
@@ -744,7 +744,7 @@ def process_9_3_3_1_1_6 : Function where
     .invoke "process_6_4_11_7" [.name "mbPartIdx", .name "currSubMbType", .name "subMbPartIdx"] [{ name := some "mbAddrN", to := .name "mbAddrN", merged := false }, { name := some "mbPartIdxN", to := .name "mbPartIdxN", merged := false }, { name := some "subMbPartIdxN", to := .name "subMbPartIdxN", merged := false }],
     .forLoop (.assign (.name "N") .is (.num 0)) (.between .le (.name "N") (.num 1)) (.step (.after (.name "N") true))
       (.block [
-        .branch (.between .and (.between .and (.between .eq (.name "MbaffFrameFlag") (.num 1)) (.between .eq (.at (.name "MbIsField") (.name "CurrMbAddr")) (.num 0))) (.between .eq (.at (.name "MbIsField") (.at (.name "mbAddrN") (.name "N"))) (.num 1)))
+        .branch (.between .and (.between .and (.between .and (.between .eq (.name "MbaffFrameFlag") (.num 1)) (.there (.at (.name "mbAddrN") (.name "N")))) (.between .eq (.at (.name "MbIsField") (.name "CurrMbAddr")) (.num 0))) (.between .eq (.at (.name "MbIsField") (.at (.name "mbAddrN") (.name "N"))) (.num 1)))
           (.block [
             .assign (.at (.name "refIdxZeroFlagN") (.name "N")) .is (.choice (.between .gt (.at (.at (.at (.name "IndexReadOf") (.at (.name "mbAddrN") (.name "N"))) (.name "X")) (.at (.name "mbPartIdxN") (.name "N"))) (.num 1)) (.num 0) (.num 1))])
           (.block [

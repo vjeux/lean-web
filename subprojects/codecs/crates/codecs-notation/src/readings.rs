@@ -183,6 +183,8 @@ pub struct Readings {
     values: Vec<(String, usize, usize, usize, usize)>,
     /// Tables whose rows are the values of an array: the columns, each with its head's meaning.
     arrays: Vec<Rows>,
+    /// Tables whose lines say what holds when, with the columns that are read of them.
+    decided: BTreeMap<(String, usize), BTreeSet<usize>>,
     /// Sections whose variables follow from the elements of a syntax table: they are calculated in the table, before what its own semantics say.
     behind: Vec<(String, String)>,
 }
@@ -742,6 +744,45 @@ impl Readings {
             all.into_iter().for_each(|one| one.source = rows.iter().map(line).collect());
         }
         Ok(())
+    }
+
+    /// Put what tables decide where it is asked for: a line `table <unit> <conditions> <results>` in what a sentence means (`columns::decided`), `table 19 1-4,6 8=other,9`.
+    pub fn take_tables(&mut self, sections: &[Section]) -> Result<()> {
+        let Readings { all, decided, .. } = self;
+        for ((section, _), reading) in all {
+            let Reading::Means(code, line) = reading else { continue };
+            let mut out = String::new();
+            for own in code.lines() {
+                let ["table", unit, conditions, results] = own.split_whitespace().collect::<Vec<_>>()[..]
+                else {
+                    out.push_str(own);
+                    out.push('\n');
+                    continue;
+                };
+                let what = || format!("from line {line} on: `{}`", own.trim());
+                let unit: usize = unit.parse().with_context(what)?;
+                let conditions = numbers(conditions).with_context(what)?;
+                let of = |own: &str| match own.split_once('=') {
+                    Some((column, name)) => Ok((column.parse::<usize>()?, Some(name.to_string()))),
+                    None => Ok((own.parse::<usize>()?, None)),
+                };
+                let results: Vec<(usize, Option<String>)> =
+                    results.split(',').map(of).collect::<Result<_>>().with_context(what)?;
+                let named: Vec<(usize, Option<&str>)> =
+                    results.iter().map(|(column, name)| (*column, name.as_deref())).collect();
+                let block = columns::block(sections, section, unit).with_context(what)?;
+                out.push_str(&columns::decided(block, &conditions, &named).with_context(what)?);
+                let read = decided.entry((section.clone(), unit)).or_default();
+                read.extend(conditions.into_iter().chain(results.into_iter().map(|(column, _)| column)));
+            }
+            *code = out;
+        }
+        Ok(())
+    }
+
+    /// The tables that decide something, with the numbers of their columns that are read.
+    pub fn decided(&self) -> &BTreeMap<(String, usize), BTreeSet<usize>> {
+        &self.decided
     }
 
     /// Every place of which something is said, to see that each is there.

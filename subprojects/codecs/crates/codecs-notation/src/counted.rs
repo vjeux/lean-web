@@ -108,7 +108,10 @@ fn held(text: &Text, has_wordings: bool) -> Result<BTreeSet<String>> {
                         is_carried
                     }
                     Kind::Table => {
-                        tables.contains(&(number, unit)) && (is_meant(number) || is_run.contains(number))
+                        let decides = text.readings.decided().contains_key(&(number.to_string(), unit));
+                        tables.contains(&(number, unit))
+                            && (is_meant(number) || is_run.contains(number))
+                            && (!decides || is_carried)
                     }
                     // What is said by hand has a mark.
                     _ if is_by_hand(number, unit) => false,
@@ -246,6 +249,10 @@ fn tables_by_rows<'a>(text: &'a Text, used: &Used) -> Result<BTreeSet<(&'a str, 
                 _ => {}
             }
         }
+    }
+    // What a table decides is code, whose steps are counted where they stand.
+    for ((section, table), columns) in text.readings.decided() {
+        read.entry((&**section, *table)).or_default().0.extend(columns);
     }
     for (section, table, value, name, _) in text.readings.values() {
         read.entry((&**section, *table)).or_default().0.extend([*value, *name]);

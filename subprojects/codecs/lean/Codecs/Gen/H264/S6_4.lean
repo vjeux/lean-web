@@ -85,7 +85,7 @@ def process_6_4_1 : Function where
       (.block [
         .assign (.name "xO") .is (.call "InverseRasterScan" [.between .over (.name "mbAddr") (.num 2), .num 16, .num 32, .name "PicWidthInSamples_L", .num 0]),
         .assign (.name "yO") .is (.call "InverseRasterScan" [.between .over (.name "mbAddr") (.num 2), .num 16, .num 32, .name "PicWidthInSamples_L", .num 1]),
-        .branch (.between .eq (.at (.name "MbIsField") (.name "CurrMbAddr")) (.num 0))
+        .branch (.between .eq (.at (.name "MbIsField") (.name "mbAddr")) (.num 0))
           (.block [
             .assign (.name "x") .is (.name "xO"),
             .assign (.name "y") .is (.between .plus (.name "yO") (.between .times (.paren (.between .mod (.name "mbAddr") (.num 2))) (.num 16)))])
@@ -206,11 +206,6 @@ def process_6_4_10 : Function where
   «section» := "6.4.10"
   parameters := []
   body := [
-    .step (.call "section 6.4.10, 1" []),
-    .step (.call "section 6.4.10, 3" []),
-    .step (.call "section 6.4.10, 4" []),
-    .step (.call "section 6.4.10, 5" []),
-    .step (.call "section 6.4.10, 6" []),
     .assign (.at (.name "mbAddrN") (.num 0)) .is (.between .times (.num 2) (.paren (.between .minus (.between .over (.name "CurrMbAddr") (.num 2)) (.num 1)))),
     .invoke "process_6_4_8" [.at (.name "mbAddrN") (.num 0)] [{ name := some "mbAddr", to := .at (.name "mbAddrN") (.num 0), merged := false }],
     .branch (.between .eq (.between .mod (.paren (.between .over (.name "CurrMbAddr") (.num 2))) (.name "PicWidthInMbs")) (.num 0))
@@ -418,26 +413,210 @@ def process_6_4_12_2 : Function where
   «section» := "6.4.12.2"
   parameters := ["xN", "yN", "maxW", "maxH"]
   body := [
-    .assign (.name "N") .is (.num 0),
-    .step (.call "section 6.4.12.2, 1" []),
-    .step (.call "section 6.4.12.2, 2" []),
+    .invoke "process_6_4_10" [] [{ name := some "mbAddrN", to := .name "mbAddrN", merged := false }],
     .branch (.between .eq (.at (.name "MbIsField") (.name "CurrMbAddr")) (.num 0))
       (.block [
         .assign (.name "currMbFrameFlag") .is (.num 1)])
       (.block [
         .assign (.name "currMbFrameFlag") .is (.num 0)]),
-    .step (.call "section 6.4.12.2, 7" []),
-    .step (.call "section 6.4.12.2, 8" []),
+    .branch (.between .eq (.between .mod (.name "CurrMbAddr") (.num 2)) (.num 0))
+      (.block [
+        .assign (.name "mbIsTopMbFlag") .is (.num 1)])
+      (.block [
+        .assign (.name "mbIsTopMbFlag") .is (.num 0)]),
+    .block [
+      .block [
+        .assign (.name "yM") .is (.num 0),
+        .forget (.name "mbAddrX"),
+        .branch (.between .and (.between .and (.between .and (.between .lt (.name "xN") (.num 0)) (.between .lt (.name "yN") (.num 0))) (.between .eq (.name "currMbFrameFlag") (.num 1))) (.between .eq (.name "mbIsTopMbFlag") (.num 1)))
+          (.block [
+            .copy (.name "mbAddrX") (.at (.name "mbAddrN") (.num 3))])
+          (.branch (.between .and (.between .and (.between .and (.between .lt (.name "xN") (.num 0)) (.between .lt (.name "yN") (.num 0))) (.between .eq (.name "currMbFrameFlag") (.num 1))) (.between .eq (.name "mbIsTopMbFlag") (.num 0)))
+            (.block [
+              .copy (.name "mbAddrX") (.at (.name "mbAddrN") (.num 0))])
+            (.branch (.between .and (.between .and (.between .and (.between .lt (.name "xN") (.num 0)) (.between .lt (.name "yN") (.num 0))) (.between .eq (.name "currMbFrameFlag") (.num 0))) (.between .eq (.name "mbIsTopMbFlag") (.num 1)))
+              (.block [
+                .copy (.name "mbAddrX") (.at (.name "mbAddrN") (.num 3))])
+              (.branch (.between .and (.between .and (.between .and (.between .lt (.name "xN") (.num 0)) (.between .lt (.name "yN") (.num 0))) (.between .eq (.name "currMbFrameFlag") (.num 0))) (.between .eq (.name "mbIsTopMbFlag") (.num 0)))
+                (.block [
+                  .copy (.name "mbAddrX") (.at (.name "mbAddrN") (.num 3))])
+                (.branch (.between .and (.between .and (.between .and (.between .and (.between .lt (.name "xN") (.num 0)) (.between .ge (.name "yN") (.num 0))) (.between .le (.name "yN") (.between .minus (.name "maxH") (.num 1)))) (.between .eq (.name "currMbFrameFlag") (.num 1))) (.between .eq (.name "mbIsTopMbFlag") (.num 1)))
+                  (.block [
+                    .copy (.name "mbAddrX") (.at (.name "mbAddrN") (.num 0))])
+                  (.branch (.between .and (.between .and (.between .and (.between .and (.between .lt (.name "xN") (.num 0)) (.between .ge (.name "yN") (.num 0))) (.between .le (.name "yN") (.between .minus (.name "maxH") (.num 1)))) (.between .eq (.name "currMbFrameFlag") (.num 1))) (.between .eq (.name "mbIsTopMbFlag") (.num 0)))
+                    (.block [
+                      .copy (.name "mbAddrX") (.at (.name "mbAddrN") (.num 0))])
+                    (.branch (.between .and (.between .and (.between .and (.between .and (.between .lt (.name "xN") (.num 0)) (.between .ge (.name "yN") (.num 0))) (.between .le (.name "yN") (.between .minus (.name "maxH") (.num 1)))) (.between .eq (.name "currMbFrameFlag") (.num 0))) (.between .eq (.name "mbIsTopMbFlag") (.num 1)))
+                      (.block [
+                        .copy (.name "mbAddrX") (.at (.name "mbAddrN") (.num 0))])
+                      (.branch (.between .and (.between .and (.between .and (.between .and (.between .lt (.name "xN") (.num 0)) (.between .ge (.name "yN") (.num 0))) (.between .le (.name "yN") (.between .minus (.name "maxH") (.num 1)))) (.between .eq (.name "currMbFrameFlag") (.num 0))) (.between .eq (.name "mbIsTopMbFlag") (.num 0)))
+                        (.block [
+                          .copy (.name "mbAddrX") (.at (.name "mbAddrN") (.num 0))])
+                        (.branch (.between .and (.between .and (.between .and (.between .and (.between .ge (.name "xN") (.num 0)) (.between .le (.name "xN") (.between .minus (.name "maxW") (.num 1)))) (.between .lt (.name "yN") (.num 0))) (.between .eq (.name "currMbFrameFlag") (.num 1))) (.between .eq (.name "mbIsTopMbFlag") (.num 1)))
+                          (.block [
+                            .copy (.name "mbAddrX") (.at (.name "mbAddrN") (.num 1))])
+                          (.branch (.between .and (.between .and (.between .and (.between .and (.between .ge (.name "xN") (.num 0)) (.between .le (.name "xN") (.between .minus (.name "maxW") (.num 1)))) (.between .lt (.name "yN") (.num 0))) (.between .eq (.name "currMbFrameFlag") (.num 1))) (.between .eq (.name "mbIsTopMbFlag") (.num 0)))
+                            (.block [
+                              .assign (.name "mbAddrX") .is (.name "CurrMbAddr")])
+                            (.branch (.between .and (.between .and (.between .and (.between .and (.between .ge (.name "xN") (.num 0)) (.between .le (.name "xN") (.between .minus (.name "maxW") (.num 1)))) (.between .lt (.name "yN") (.num 0))) (.between .eq (.name "currMbFrameFlag") (.num 0))) (.between .eq (.name "mbIsTopMbFlag") (.num 1)))
+                              (.block [
+                                .copy (.name "mbAddrX") (.at (.name "mbAddrN") (.num 1))])
+                              (.branch (.between .and (.between .and (.between .and (.between .and (.between .ge (.name "xN") (.num 0)) (.between .le (.name "xN") (.between .minus (.name "maxW") (.num 1)))) (.between .lt (.name "yN") (.num 0))) (.between .eq (.name "currMbFrameFlag") (.num 0))) (.between .eq (.name "mbIsTopMbFlag") (.num 0)))
+                                (.block [
+                                  .copy (.name "mbAddrX") (.at (.name "mbAddrN") (.num 1))])
+                                (.branch (.between .and (.between .and (.between .and (.between .ge (.name "xN") (.num 0)) (.between .le (.name "xN") (.between .minus (.name "maxW") (.num 1)))) (.between .ge (.name "yN") (.num 0))) (.between .le (.name "yN") (.between .minus (.name "maxH") (.num 1))))
+                                  (.block [
+                                    .assign (.name "mbAddrX") .is (.name "CurrMbAddr")])
+                                  (.branch (.between .and (.between .and (.between .and (.between .gt (.name "xN") (.between .minus (.name "maxW") (.num 1))) (.between .lt (.name "yN") (.num 0))) (.between .eq (.name "currMbFrameFlag") (.num 1))) (.between .eq (.name "mbIsTopMbFlag") (.num 1)))
+                                    (.block [
+                                      .copy (.name "mbAddrX") (.at (.name "mbAddrN") (.num 2))])
+                                    (.branch (.between .and (.between .and (.between .and (.between .gt (.name "xN") (.between .minus (.name "maxW") (.num 1))) (.between .lt (.name "yN") (.num 0))) (.between .eq (.name "currMbFrameFlag") (.num 1))) (.between .eq (.name "mbIsTopMbFlag") (.num 0)))
+                                      (.block [
+                                        .forget (.name "mbAddrX")])
+                                      (.branch (.between .and (.between .and (.between .and (.between .gt (.name "xN") (.between .minus (.name "maxW") (.num 1))) (.between .lt (.name "yN") (.num 0))) (.between .eq (.name "currMbFrameFlag") (.num 0))) (.between .eq (.name "mbIsTopMbFlag") (.num 1)))
+                                        (.block [
+                                          .copy (.name "mbAddrX") (.at (.name "mbAddrN") (.num 2))])
+                                        (.branch (.between .and (.between .and (.between .and (.between .gt (.name "xN") (.between .minus (.name "maxW") (.num 1))) (.between .lt (.name "yN") (.num 0))) (.between .eq (.name "currMbFrameFlag") (.num 0))) (.between .eq (.name "mbIsTopMbFlag") (.num 0)))
+                                          (.block [
+                                            .copy (.name "mbAddrX") (.at (.name "mbAddrN") (.num 2))])
+                                          (.branch (.between .and (.between .and (.between .gt (.name "xN") (.between .minus (.name "maxW") (.num 1))) (.between .ge (.name "yN") (.num 0))) (.between .le (.name "yN") (.between .minus (.name "maxH") (.num 1))))
+                                            (.block [
+                                              .forget (.name "mbAddrX")])
+                                            (.branch (.between .and (.between .gt (.name "xN") (.between .minus (.name "maxW") (.num 1))) (.between .gt (.name "yN") (.between .minus (.name "maxH") (.num 1))))
+                                              (.block [
+                                                .forget (.name "mbAddrX")]) .skip))))))))))))))))))]],
     .branch (.before .not (.there (.name "mbAddrX")))
       (.block [
-        .forget (.at (.name "mbAddrN") (.name "N"))])
+        .forget (.name "mbAddrAt")])
       (.block [
         .branch (.between .eq (.at (.name "MbIsField") (.name "mbAddrX")) (.num 0))
           (.block [
             .assign (.name "mbAddrXFrameFlag") .is (.num 1)])
           (.block [
             .assign (.name "mbAddrXFrameFlag") .is (.num 0)])]),
-    .step (.call "section 6.4.12.2, table 19" []),
+    .branch (.there (.name "mbAddrX"))
+      (.block [
+        .branch (.between .and (.between .and (.between .and (.between .lt (.name "xN") (.num 0)) (.between .lt (.name "yN") (.num 0))) (.between .eq (.name "currMbFrameFlag") (.num 1))) (.between .eq (.name "mbIsTopMbFlag") (.num 1)))
+          (.block [
+            .assign (.name "mbAddrAt") .is (.between .plus (.at (.name "mbAddrN") (.num 3)) (.num 1)),
+            .assign (.name "yM") .is (.name "yN")])
+          (.branch (.between .and (.between .and (.between .and (.between .and (.between .lt (.name "xN") (.num 0)) (.between .lt (.name "yN") (.num 0))) (.between .eq (.name "currMbFrameFlag") (.num 1))) (.between .eq (.name "mbIsTopMbFlag") (.num 0))) (.between .eq (.name "mbAddrXFrameFlag") (.num 1)))
+            (.block [
+              .copy (.name "mbAddrAt") (.at (.name "mbAddrN") (.num 0)),
+              .assign (.name "yM") .is (.name "yN")])
+            (.branch (.between .and (.between .and (.between .and (.between .and (.between .lt (.name "xN") (.num 0)) (.between .lt (.name "yN") (.num 0))) (.between .eq (.name "currMbFrameFlag") (.num 1))) (.between .eq (.name "mbIsTopMbFlag") (.num 0))) (.between .eq (.name "mbAddrXFrameFlag") (.num 0)))
+              (.block [
+                .assign (.name "mbAddrAt") .is (.between .plus (.at (.name "mbAddrN") (.num 0)) (.num 1)),
+                .assign (.name "yM") .is (.between .right (.paren (.between .plus (.name "yN") (.name "maxH"))) (.num 1))])
+              (.branch (.between .and (.between .and (.between .and (.between .and (.between .lt (.name "xN") (.num 0)) (.between .lt (.name "yN") (.num 0))) (.between .eq (.name "currMbFrameFlag") (.num 0))) (.between .eq (.name "mbIsTopMbFlag") (.num 1))) (.between .eq (.name "mbAddrXFrameFlag") (.num 1)))
+                (.block [
+                  .assign (.name "mbAddrAt") .is (.between .plus (.at (.name "mbAddrN") (.num 3)) (.num 1)),
+                  .assign (.name "yM") .is (.between .times (.num 2) (.name "yN"))])
+                (.branch (.between .and (.between .and (.between .and (.between .and (.between .lt (.name "xN") (.num 0)) (.between .lt (.name "yN") (.num 0))) (.between .eq (.name "currMbFrameFlag") (.num 0))) (.between .eq (.name "mbIsTopMbFlag") (.num 1))) (.between .eq (.name "mbAddrXFrameFlag") (.num 0)))
+                  (.block [
+                    .copy (.name "mbAddrAt") (.at (.name "mbAddrN") (.num 3)),
+                    .assign (.name "yM") .is (.name "yN")])
+                  (.branch (.between .and (.between .and (.between .and (.between .lt (.name "xN") (.num 0)) (.between .lt (.name "yN") (.num 0))) (.between .eq (.name "currMbFrameFlag") (.num 0))) (.between .eq (.name "mbIsTopMbFlag") (.num 0)))
+                    (.block [
+                      .assign (.name "mbAddrAt") .is (.between .plus (.at (.name "mbAddrN") (.num 3)) (.num 1)),
+                      .assign (.name "yM") .is (.name "yN")])
+                    (.branch (.between .and (.between .and (.between .and (.between .and (.between .and (.between .lt (.name "xN") (.num 0)) (.between .ge (.name "yN") (.num 0))) (.between .le (.name "yN") (.between .minus (.name "maxH") (.num 1)))) (.between .eq (.name "currMbFrameFlag") (.num 1))) (.between .eq (.name "mbIsTopMbFlag") (.num 1))) (.between .eq (.name "mbAddrXFrameFlag") (.num 1)))
+                      (.block [
+                        .copy (.name "mbAddrAt") (.at (.name "mbAddrN") (.num 0)),
+                        .assign (.name "yM") .is (.name "yN")])
+                      (.branch (.between .and (.between .and (.between .and (.between .and (.between .and (.between .and (.between .lt (.name "xN") (.num 0)) (.between .ge (.name "yN") (.num 0))) (.between .le (.name "yN") (.between .minus (.name "maxH") (.num 1)))) (.between .eq (.name "currMbFrameFlag") (.num 1))) (.between .eq (.name "mbIsTopMbFlag") (.num 1))) (.between .eq (.name "mbAddrXFrameFlag") (.num 0))) (.paren (.between .eq (.between .mod (.name "yN") (.num 2)) (.num 0))))
+                        (.block [
+                          .copy (.name "mbAddrAt") (.at (.name "mbAddrN") (.num 0)),
+                          .assign (.name "yM") .is (.between .right (.name "yN") (.num 1))])
+                        (.branch (.between .and (.between .and (.between .and (.between .and (.between .and (.between .and (.between .lt (.name "xN") (.num 0)) (.between .ge (.name "yN") (.num 0))) (.between .le (.name "yN") (.between .minus (.name "maxH") (.num 1)))) (.between .eq (.name "currMbFrameFlag") (.num 1))) (.between .eq (.name "mbIsTopMbFlag") (.num 1))) (.between .eq (.name "mbAddrXFrameFlag") (.num 0))) (.paren (.between .ne (.between .mod (.name "yN") (.num 2)) (.num 0))))
+                          (.block [
+                            .assign (.name "mbAddrAt") .is (.between .plus (.at (.name "mbAddrN") (.num 0)) (.num 1)),
+                            .assign (.name "yM") .is (.between .right (.name "yN") (.num 1))])
+                          (.branch (.between .and (.between .and (.between .and (.between .and (.between .and (.between .lt (.name "xN") (.num 0)) (.between .ge (.name "yN") (.num 0))) (.between .le (.name "yN") (.between .minus (.name "maxH") (.num 1)))) (.between .eq (.name "currMbFrameFlag") (.num 1))) (.between .eq (.name "mbIsTopMbFlag") (.num 0))) (.between .eq (.name "mbAddrXFrameFlag") (.num 1)))
+                            (.block [
+                              .assign (.name "mbAddrAt") .is (.between .plus (.at (.name "mbAddrN") (.num 0)) (.num 1)),
+                              .assign (.name "yM") .is (.name "yN")])
+                            (.branch (.between .and (.between .and (.between .and (.between .and (.between .and (.between .and (.between .lt (.name "xN") (.num 0)) (.between .ge (.name "yN") (.num 0))) (.between .le (.name "yN") (.between .minus (.name "maxH") (.num 1)))) (.between .eq (.name "currMbFrameFlag") (.num 1))) (.between .eq (.name "mbIsTopMbFlag") (.num 0))) (.between .eq (.name "mbAddrXFrameFlag") (.num 0))) (.paren (.between .eq (.between .mod (.name "yN") (.num 2)) (.num 0))))
+                              (.block [
+                                .copy (.name "mbAddrAt") (.at (.name "mbAddrN") (.num 0)),
+                                .assign (.name "yM") .is (.between .right (.paren (.between .plus (.name "yN") (.name "maxH"))) (.num 1))])
+                              (.branch (.between .and (.between .and (.between .and (.between .and (.between .and (.between .and (.between .lt (.name "xN") (.num 0)) (.between .ge (.name "yN") (.num 0))) (.between .le (.name "yN") (.between .minus (.name "maxH") (.num 1)))) (.between .eq (.name "currMbFrameFlag") (.num 1))) (.between .eq (.name "mbIsTopMbFlag") (.num 0))) (.between .eq (.name "mbAddrXFrameFlag") (.num 0))) (.paren (.between .ne (.between .mod (.name "yN") (.num 2)) (.num 0))))
+                                (.block [
+                                  .assign (.name "mbAddrAt") .is (.between .plus (.at (.name "mbAddrN") (.num 0)) (.num 1)),
+                                  .assign (.name "yM") .is (.between .right (.paren (.between .plus (.name "yN") (.name "maxH"))) (.num 1))])
+                                (.branch (.between .and (.between .and (.between .and (.between .and (.between .and (.between .and (.between .lt (.name "xN") (.num 0)) (.between .ge (.name "yN") (.num 0))) (.between .le (.name "yN") (.between .minus (.name "maxH") (.num 1)))) (.between .eq (.name "currMbFrameFlag") (.num 0))) (.between .eq (.name "mbIsTopMbFlag") (.num 1))) (.between .eq (.name "mbAddrXFrameFlag") (.num 1))) (.paren (.between .lt (.name "yN") (.paren (.between .over (.name "maxH") (.num 2))))))
+                                  (.block [
+                                    .copy (.name "mbAddrAt") (.at (.name "mbAddrN") (.num 0)),
+                                    .assign (.name "yM") .is (.between .left (.name "yN") (.num 1))])
+                                  (.branch (.between .and (.between .and (.between .and (.between .and (.between .and (.between .and (.between .lt (.name "xN") (.num 0)) (.between .ge (.name "yN") (.num 0))) (.between .le (.name "yN") (.between .minus (.name "maxH") (.num 1)))) (.between .eq (.name "currMbFrameFlag") (.num 0))) (.between .eq (.name "mbIsTopMbFlag") (.num 1))) (.between .eq (.name "mbAddrXFrameFlag") (.num 1))) (.paren (.between .ge (.name "yN") (.paren (.between .over (.name "maxH") (.num 2))))))
+                                    (.block [
+                                      .assign (.name "mbAddrAt") .is (.between .plus (.at (.name "mbAddrN") (.num 0)) (.num 1)),
+                                      .assign (.name "yM") .is (.between .minus (.paren (.between .left (.name "yN") (.num 1))) (.name "maxH"))])
+                                    (.branch (.between .and (.between .and (.between .and (.between .and (.between .and (.between .lt (.name "xN") (.num 0)) (.between .ge (.name "yN") (.num 0))) (.between .le (.name "yN") (.between .minus (.name "maxH") (.num 1)))) (.between .eq (.name "currMbFrameFlag") (.num 0))) (.between .eq (.name "mbIsTopMbFlag") (.num 1))) (.between .eq (.name "mbAddrXFrameFlag") (.num 0)))
+                                      (.block [
+                                        .copy (.name "mbAddrAt") (.at (.name "mbAddrN") (.num 0)),
+                                        .assign (.name "yM") .is (.name "yN")])
+                                      (.branch (.between .and (.between .and (.between .and (.between .and (.between .and (.between .and (.between .lt (.name "xN") (.num 0)) (.between .ge (.name "yN") (.num 0))) (.between .le (.name "yN") (.between .minus (.name "maxH") (.num 1)))) (.between .eq (.name "currMbFrameFlag") (.num 0))) (.between .eq (.name "mbIsTopMbFlag") (.num 0))) (.between .eq (.name "mbAddrXFrameFlag") (.num 1))) (.paren (.between .lt (.name "yN") (.paren (.between .over (.name "maxH") (.num 2))))))
+                                        (.block [
+                                          .copy (.name "mbAddrAt") (.at (.name "mbAddrN") (.num 0)),
+                                          .assign (.name "yM") .is (.between .plus (.paren (.between .left (.name "yN") (.num 1))) (.num 1))])
+                                        (.branch (.between .and (.between .and (.between .and (.between .and (.between .and (.between .and (.between .lt (.name "xN") (.num 0)) (.between .ge (.name "yN") (.num 0))) (.between .le (.name "yN") (.between .minus (.name "maxH") (.num 1)))) (.between .eq (.name "currMbFrameFlag") (.num 0))) (.between .eq (.name "mbIsTopMbFlag") (.num 0))) (.between .eq (.name "mbAddrXFrameFlag") (.num 1))) (.paren (.between .ge (.name "yN") (.paren (.between .over (.name "maxH") (.num 2))))))
+                                          (.block [
+                                            .assign (.name "mbAddrAt") .is (.between .plus (.at (.name "mbAddrN") (.num 0)) (.num 1)),
+                                            .assign (.name "yM") .is (.between .minus (.between .plus (.paren (.between .left (.name "yN") (.num 1))) (.num 1)) (.name "maxH"))])
+                                          (.branch (.between .and (.between .and (.between .and (.between .and (.between .and (.between .lt (.name "xN") (.num 0)) (.between .ge (.name "yN") (.num 0))) (.between .le (.name "yN") (.between .minus (.name "maxH") (.num 1)))) (.between .eq (.name "currMbFrameFlag") (.num 0))) (.between .eq (.name "mbIsTopMbFlag") (.num 0))) (.between .eq (.name "mbAddrXFrameFlag") (.num 0)))
+                                            (.block [
+                                              .assign (.name "mbAddrAt") .is (.between .plus (.at (.name "mbAddrN") (.num 0)) (.num 1)),
+                                              .assign (.name "yM") .is (.name "yN")])
+                                            (.branch (.between .and (.between .and (.between .and (.between .and (.between .ge (.name "xN") (.num 0)) (.between .le (.name "xN") (.between .minus (.name "maxW") (.num 1)))) (.between .lt (.name "yN") (.num 0))) (.between .eq (.name "currMbFrameFlag") (.num 1))) (.between .eq (.name "mbIsTopMbFlag") (.num 1)))
+                                              (.block [
+                                                .assign (.name "mbAddrAt") .is (.between .plus (.at (.name "mbAddrN") (.num 1)) (.num 1)),
+                                                .assign (.name "yM") .is (.name "yN")])
+                                              (.branch (.between .and (.between .and (.between .and (.between .and (.between .ge (.name "xN") (.num 0)) (.between .le (.name "xN") (.between .minus (.name "maxW") (.num 1)))) (.between .lt (.name "yN") (.num 0))) (.between .eq (.name "currMbFrameFlag") (.num 1))) (.between .eq (.name "mbIsTopMbFlag") (.num 0)))
+                                                (.block [
+                                                  .assign (.name "mbAddrAt") .is (.between .minus (.name "CurrMbAddr") (.num 1)),
+                                                  .assign (.name "yM") .is (.name "yN")])
+                                                (.branch (.between .and (.between .and (.between .and (.between .and (.between .and (.between .ge (.name "xN") (.num 0)) (.between .le (.name "xN") (.between .minus (.name "maxW") (.num 1)))) (.between .lt (.name "yN") (.num 0))) (.between .eq (.name "currMbFrameFlag") (.num 0))) (.between .eq (.name "mbIsTopMbFlag") (.num 1))) (.between .eq (.name "mbAddrXFrameFlag") (.num 1)))
+                                                  (.block [
+                                                    .assign (.name "mbAddrAt") .is (.between .plus (.at (.name "mbAddrN") (.num 1)) (.num 1)),
+                                                    .assign (.name "yM") .is (.between .times (.num 2) (.name "yN"))])
+                                                  (.branch (.between .and (.between .and (.between .and (.between .and (.between .and (.between .ge (.name "xN") (.num 0)) (.between .le (.name "xN") (.between .minus (.name "maxW") (.num 1)))) (.between .lt (.name "yN") (.num 0))) (.between .eq (.name "currMbFrameFlag") (.num 0))) (.between .eq (.name "mbIsTopMbFlag") (.num 1))) (.between .eq (.name "mbAddrXFrameFlag") (.num 0)))
+                                                    (.block [
+                                                      .copy (.name "mbAddrAt") (.at (.name "mbAddrN") (.num 1)),
+                                                      .assign (.name "yM") .is (.name "yN")])
+                                                    (.branch (.between .and (.between .and (.between .and (.between .and (.between .ge (.name "xN") (.num 0)) (.between .le (.name "xN") (.between .minus (.name "maxW") (.num 1)))) (.between .lt (.name "yN") (.num 0))) (.between .eq (.name "currMbFrameFlag") (.num 0))) (.between .eq (.name "mbIsTopMbFlag") (.num 0)))
+                                                      (.block [
+                                                        .assign (.name "mbAddrAt") .is (.between .plus (.at (.name "mbAddrN") (.num 1)) (.num 1)),
+                                                        .assign (.name "yM") .is (.name "yN")])
+                                                      (.branch (.between .and (.between .and (.between .and (.between .ge (.name "xN") (.num 0)) (.between .le (.name "xN") (.between .minus (.name "maxW") (.num 1)))) (.between .ge (.name "yN") (.num 0))) (.between .le (.name "yN") (.between .minus (.name "maxH") (.num 1))))
+                                                        (.block [
+                                                          .assign (.name "mbAddrAt") .is (.name "CurrMbAddr"),
+                                                          .assign (.name "yM") .is (.name "yN")])
+                                                        (.branch (.between .and (.between .and (.between .and (.between .gt (.name "xN") (.between .minus (.name "maxW") (.num 1))) (.between .lt (.name "yN") (.num 0))) (.between .eq (.name "currMbFrameFlag") (.num 1))) (.between .eq (.name "mbIsTopMbFlag") (.num 1)))
+                                                          (.block [
+                                                            .assign (.name "mbAddrAt") .is (.between .plus (.at (.name "mbAddrN") (.num 2)) (.num 1)),
+                                                            .assign (.name "yM") .is (.name "yN")])
+                                                          (.branch (.between .and (.between .and (.between .and (.between .gt (.name "xN") (.between .minus (.name "maxW") (.num 1))) (.between .lt (.name "yN") (.num 0))) (.between .eq (.name "currMbFrameFlag") (.num 1))) (.between .eq (.name "mbIsTopMbFlag") (.num 0)))
+                                                            (.block [
+                                                              .forget (.name "mbAddrAt")])
+                                                            (.branch (.between .and (.between .and (.between .and (.between .and (.between .gt (.name "xN") (.between .minus (.name "maxW") (.num 1))) (.between .lt (.name "yN") (.num 0))) (.between .eq (.name "currMbFrameFlag") (.num 0))) (.between .eq (.name "mbIsTopMbFlag") (.num 1))) (.between .eq (.name "mbAddrXFrameFlag") (.num 1)))
+                                                              (.block [
+                                                                .assign (.name "mbAddrAt") .is (.between .plus (.at (.name "mbAddrN") (.num 2)) (.num 1)),
+                                                                .assign (.name "yM") .is (.between .times (.num 2) (.name "yN"))])
+                                                              (.branch (.between .and (.between .and (.between .and (.between .and (.between .gt (.name "xN") (.between .minus (.name "maxW") (.num 1))) (.between .lt (.name "yN") (.num 0))) (.between .eq (.name "currMbFrameFlag") (.num 0))) (.between .eq (.name "mbIsTopMbFlag") (.num 1))) (.between .eq (.name "mbAddrXFrameFlag") (.num 0)))
+                                                                (.block [
+                                                                  .copy (.name "mbAddrAt") (.at (.name "mbAddrN") (.num 2)),
+                                                                  .assign (.name "yM") .is (.name "yN")])
+                                                                (.branch (.between .and (.between .and (.between .and (.between .gt (.name "xN") (.between .minus (.name "maxW") (.num 1))) (.between .lt (.name "yN") (.num 0))) (.between .eq (.name "currMbFrameFlag") (.num 0))) (.between .eq (.name "mbIsTopMbFlag") (.num 0)))
+                                                                  (.block [
+                                                                    .assign (.name "mbAddrAt") .is (.between .plus (.at (.name "mbAddrN") (.num 2)) (.num 1)),
+                                                                    .assign (.name "yM") .is (.name "yN")])
+                                                                  (.branch (.between .and (.between .and (.between .gt (.name "xN") (.between .minus (.name "maxW") (.num 1))) (.between .ge (.name "yN") (.num 0))) (.between .le (.name "yN") (.between .minus (.name "maxH") (.num 1))))
+                                                                    (.block [
+                                                                      .forget (.name "mbAddrAt")])
+                                                                    (.branch (.between .and (.between .gt (.name "xN") (.between .minus (.name "maxW") (.num 1))) (.between .gt (.name "yN") (.between .minus (.name "maxH") (.num 1))))
+                                                                      (.block [
+                                                                        .forget (.name "mbAddrAt")]) .skip))))))))))))))))))))))))))))))]) .skip,
     .assign (.name "xW") .is (.between .mod (.paren (.between .plus (.name "xN") (.name "maxW"))) (.name "maxW")),
     .assign (.name "yW") .is (.between .mod (.paren (.between .plus (.name "yM") (.name "maxH"))) (.name "maxH"))]
 

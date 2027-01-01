@@ -2364,6 +2364,15 @@ The reference is ITU-T H.264, edition of June 2026. It may not be quoted here, s
 - **Approval**: vjeux, Dec 28 2026, 08:49 Paris: "Thanks! Let's build what is live for these cases instead of the literal spec. Keep it in differences.md".
 - **Tests**: `corrections_of_h264_have_a_page_and_an_entry`; the suite `codecs/examples` with `h264/9.3.3.1.1.9/50`, `h264/9.3.3.1.1.9/65` and `h264/9.3.3.1.1.9/80`.
 
+### The place of a macroblock in a frame with pairs (H.264 §6.4.1)
+
+- **The reference**: in a frame whose macroblocks go by pairs, each a frame's or two fields, the place of a macroblock follows from the kind of the current one, also when it is a neighbour's place that is asked for.
+- **Here** ([h264-place-of-a-neighbour](docs/spec-issues/h264-place-of-a-neighbour.md)): from the kind of the macroblock whose place it is.
+- **Why**: as it is written, intra prediction takes other samples than those beside the macroblock wherever two pairs of different kinds meet.
+- **Who does so**: the JM reference software 19.1 and FFmpeg 9.1's own decoder, run on Jan 1 2027 on 414 random streams, and the published samples of the ITU's conformance suite.
+- **Approval**: vjeux, Dec 28 2026, 08:49 Paris: "Thanks! Let's build what is live for these cases instead of the literal spec. Keep it in differences.md".
+- **Tests**: `corrections_of_h264_have_a_page_and_an_entry`; the suite `codecs/examples` with `h264/6.4.1/14` and `h264/8.3.1.2/25`.
+
 ### The chroma of SP and SI slices: an index, a sign and a scale (H.264 §8.6.1.2, §8.6.2.2)
 
 - **The reference**: the four DC coefficients of a chroma plane go line by line into a 2×2 matrix, and the levels are taken and the results put back column by column (Equations 8-428, 8-431, 8-440, 8-441). The sign of a coefficient is multiplied in before the shift, where luma has it behind (8-425, 8-429, 8-435, 8-439). In pictures that switch, the DC coefficients are copied without a scale (8-441).
@@ -2381,6 +2390,15 @@ The reference is ITU-T H.264, edition of June 2026. It may not be quoted here, s
 - **Who does so**: the JM reference software 19.1 and FFmpeg 9.1, run on Jan 1 2027: both decode the 300 pictures of that stream with the samples that the suite has beside it.
 - **Approval**: coordinator's decision, Jan 1 2027: the suite's own stream has to decode, and the condition goes for these frames alone. vjeux has not seen it yet.
 - **Tests**: `frames_that_stand_in_can_have_the_counts_of_others`.
+
+### In 4:4:4 a picture with groups of slices can have slices that begin before others (H.264 §7.4.3)
+
+- **The reference**: only the baseline and the extended profile have groups of slices and slices in any order (§A.2). In all others no slice of a picture, or of a plane that is coded apart, begins at a smaller address than one before it (§7.4.3, units 3 to 5).
+- **Here** ([h264-groups-in-444](docs/spec-issues/h264-groups-in-444.md)): in the profiles 44 and 244 that is not asked of a picture that has groups of slices.
+- **Why**: three streams of ITU's conformance suite in these profiles have three groups, one behind the other. With the condition as it stands each stops in its first picture.
+- **Who does so**: the JM reference software 19.1, run on Jan 1 2027: it decodes the 100 pictures of each. FFmpeg 9.1 decodes no stream of that kind.
+- **Approval**: asked with the hand-over of Jan 1 2027. For the other stream of the suite that the text refuses, `MR5_TANDBERG_C`, the coordinator decided on that day that it has to decode.
+- **Tests**: `groups_in_444_come_one_behind_another`; the suite `codecs/h264` with the three streams.
 
 ### A field without the other one of its frame is shown in the size of a frame (H.264 §C.4.5.3)
 

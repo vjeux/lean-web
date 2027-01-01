@@ -766,6 +766,61 @@ pub fn chosen_across(block: &Block, count: usize, to: &str) -> Result<Stmt> {
     chain.context("a table without columns")
 }
 
+/// What a table decides, as code: a line of it says under which conditions its results hold. The head of a column is what is asked and the cell what it has to be: a value, `0..n - 1`, or `< 0`;
+/// under a head that is no expression the cell is the whole condition. An empty cell goes on from the line above as long as nothing stands left of it in its own line, and else asks for nothing.
+/// A result is a column, with another name for it where it needs one. An element of an array can be one that isn't there, and then the result isn't there either.
+pub fn decided(block: &Block, conditions: &[usize], results: &[(usize, Option<&str>)]) -> Result<String> {
+    const MARKS: [&str; 6] = ["<=", ">=", "==", "!=", "<", ">"];
+    let rows = rows(block);
+    let (head, rows) = rows.split_first().context("an empty table")?;
+    let mut above = vec![String::new(); head.len()];
+    let mut all: Vec<(String, String)> = Vec::new();
+    for row in rows {
+        ensure!(row.len() <= head.len(), "a line with {} cells under {}", row.len(), head.len());
+        let first = row.iter().position(|own| !own.is_empty()).context("an empty line")?;
+        for (at, cell) in above.iter_mut().enumerate().skip(first) {
+            *cell = row.get(at).cloned().unwrap_or_default();
+        }
+        let of = |column: usize| {
+            let at = column.checked_sub(1).filter(|at| *at < head.len());
+            at.map(|at| (&*head[at], &*above[at])).with_context(|| format!("no column {column}"))
+        };
+        let mut tests = Vec::new();
+        for &column in conditions {
+            let (name, cell) = of(column)?;
+            let mark = MARKS.iter().find(|own| cell.starts_with(**own));
+            tests.extend(match (expression(name, block.line), cell.split_once("..")) {
+                _ if cell.is_empty() => None,
+                (Err(_), _) => Some(format!("( {cell} )")),
+                (Ok(_), Some((from, to))) => Some(format!("{name} >= {from} && {name} <= {to}")),
+                (Ok(_), None) if mark.is_some() => Some(format!("{name} {cell}")),
+                (Ok(_), None) => Some(format!("{name} == {cell}")),
+            });
+        }
+        ensure!(!tests.is_empty(), "a line that asks for nothing");
+        let mut does = String::new();
+        for &(column, other) in results {
+            let (name, cell) = of(column)?;
+            let name = other.unwrap_or(name);
+            match cell {
+                "" | "na" => {}
+                "not available" => does.push_str(&format!("forget( {name} )\n")),
+                _ if cell.ends_with(']') => does.push_str(&format!("copy( {name}, {cell} )\n")),
+                _ => does.push_str(&format!("{name} = {cell}\n")),
+            }
+        }
+        let test = tests.join(" && ");
+        match all.iter().find(|(own, _)| *own == test) {
+            Some((_, other)) => ensure!(*other == does, "`{test}` gives two things"),
+            None => all.push((test, does)),
+        }
+    }
+    all.retain(|(_, does)| !does.is_empty());
+    ensure!(!all.is_empty(), "no line gives anything");
+    let all: Vec<String> = all.iter().map(|(test, does)| format!("if ( {test} ) {{\n{does}}}")).collect();
+    Ok(all.join(" else ") + "\n")
+}
+
 /// A function that calls for each value of an element what a table says: a column has the values, `1`, `16..18`, and another one the calls among its words.
 pub fn calls(block: &Block, value: usize, call: usize, name: &str) -> Result<Function> {
     let rows = rows(block);
@@ -929,6 +984,24 @@ mod tests {
         let offsets =
             "| e | o |\n| x | prefix: 4 suffix: na, (uses it) |\n| y | prefix: 73 suffix: 77 |\n| z | 11 |\n";
         assert_eq!(all_of("offsets", "2 2-4", offsets).unwrap()[0].1, [4, -1, 73, 77, 11, -1]);
+    }
+
+    /// spec 068 FR9, FR21: a table says by its lines what holds when (H.264's Tables 6-4 and 8-8): a comparison, a range or a value under the head of its column, and a cell that is empty goes on
+    /// from the line above, but not when something stands left of it.
+    #[test]
+    fn tables_decide_by_their_lines() {
+        let table = "| w | h( x ) | what else | to | v |\n| < 0 | 1 | | a[ 3 ] | w |\n| | 0 | w % 2 == 0 | a[ 1 ] + 1 | 2*w |\n| | | w % 2 != 0 | b | w |\n| 0..n - 1 | | | not available | na |\n";
+        let of = |conditions: &[usize], results: &[(usize, Option<&str>)]| {
+            decided(&block(table), conditions, results).map_err(|why| why.to_string())
+        };
+        assert_eq!(
+            of(&[1, 2, 3], &[(4, None), (5, Some("x"))]).unwrap(),
+            "if ( w < 0 && h( x ) == 1 ) {\ncopy( to, a[ 3 ] )\nx = w\n} else if ( w < 0 && h( x ) == 0 && ( w % 2 == 0 ) ) {\nto = a[ 1 ] + 1\nx = 2*w\n} \
+             else if ( w < 0 && h( x ) == 0 && ( w % 2 != 0 ) ) {\nto = b\nx = w\n} else if ( w >= 0 && w <= n - 1 ) {\nforget( to )\n}\n"
+        );
+        assert!(of(&[1, 2], &[(4, None)]).unwrap_err().contains("two things"), "the third column decides");
+        assert_eq!(of(&[3], &[(5, None)]).unwrap_err(), "a line that asks for nothing");
+        assert_eq!(of(&[1], &[(6, None)]).unwrap_err(), "no column 6");
     }
 
     /// spec 068 FR9, FR21: a row of numbers goes on in the same row of the next table (H.264's Tables 8-16 and 8-17), from the place where it ended.

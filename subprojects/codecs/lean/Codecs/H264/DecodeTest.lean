@@ -34,12 +34,10 @@ def pictures_come_out : Bool :=
     && shown "0000012742000ada7d6d00000128ce3c80000001258884affffc3d14fc" == ([[(14, 12), (7, 6), (7, 6)]], some .done)
 #guard pictures_come_out
 
-/-- spec 068 FR9: what is not decoded yet is said by its section, and gives no picture: pairs of macroblocks, separate planes, and planes with other depths. -/
+/-- spec 068 FR9: what is not decoded yet is said by its section, and gives no picture: planes with other depths than that of the luma. -/
 def what_is_missing_is_said : Bool :=
   let is (hex «section» : String) := shown hex == ([], some (.unsupported «section»))
-  is "0000012742000ada6c8000000128ce3c8000000125888257fffe1e8a7e" "6.4.10"
-    && is "00000127f4000a93969e4000000128ce3c800000012588812bfffe2e29f8" "8"
-    && is "000001276e000aa52d3c8000000128ce3c80000001258884affffc3d14fc" "7.4.2.1.1"
+  is "000001276e000aa52d3c8000000128ce3c80000001258884affffc3d14fc" "7.4.2.1.1"
 #guard what_is_missing_is_said
 
 /-- spec 068 FR9: a picture is given when each of its macroblocks was there once in it, in whatever order its slices come. When one is missing it is an error, and no picture with something of
@@ -252,7 +250,7 @@ def groups_of_slices_have_their_maps : Bool :=
     && map "0000012742000ada109900000128c4b1e4000001258884affffc3d7fffff87affffff0f5fffffe1ebfffffc3d7fffff87affffff0f5fffffe1ebf80000012542212bffff0f45fffffe1e8bfffffc3d17fffff87a2ffffff0f45fffffe1e8bfffffc3d17fffff87a2fe"
       == [b, a, b, a, a, b, a, b, b, a, b, a, a, b, a, b]
     && shown "000001274d000ada109900000128c4b1e4000001258884affffc3d7e4e4f0000012542212bffff0f45f93939393939393c00000125102212bffff0f451f272727278"
-      == ([], some (.error (.refused "7.4.1.2.5/6,15")))
+      == ([], some (.error (.refused "7.4.1.2.5/6,7,15,19")))
 #guard groups_of_slices_have_their_maps
 
 /-- spec 068 FR9: an SP picture, one that switches to it, and an SI picture have different levels and predictions, and the same samples (H.264 §8.6, units 6 and 8): what is predicted goes through the
@@ -316,5 +314,43 @@ def two_fields_make_a_frame : Bool :=
     && lines top == ([[125, 125, 125, 125]], some .done)
     && lines "888502bffff0f5fc0000012188862affffc3d17f000001219a2815ffc0000001019e52455258" == ([[125, 135, 125, 135], [125, 125, 125, 125], [125, 135, 125, 135]], some .done)
 #guard two_fields_make_a_frame
+
+/-- spec 068 FR9, FR21: in a frame whose macroblocks go by pairs, two of them stand one below the other, or are two fields whose lines go by turns (H.264 §6.4.1). When the first one is
+skipped, that is known by the second one alone, also where CABAC says it behind both flags for being skipped (§7.3.4, §7.4.4). -/
+def pairs_are_of_frames_or_fields : Bool :=
+  -- The first samples of the first two lines of both halves of each picture.
+  let lines (hex : String) : List (List Nat) × Option (End Error) := match checkedLinked with
+    | .error _ => ([], none)
+    | .ok l =>
+      let (all, e) := decode l (bytes ("000001274d001ef4d900000128" ++ hex))
+      (all.map fun f => f.planes[0]?.elim [] fun p => [0, 1, 16, 17].map fun y => (p.samples[y * p.width]?.getD 0).toNat, some e)
+  let pair := "ce3c8000000125888205498a64c501c0"
+  lines "ce3c8000000125888205098a64c501c0" == ([[130, 130, 126, 126]], some .done)
+    && lines pair == ([[130, 124, 130, 124]], some .done)
+    -- The second one is predicted from the other field, or from the frame.
+    && lines (pair ++ "000001219a2814b780") == ([[130, 124, 130, 124], [130, 130, 130, 130]], some .done)
+    && lines (pair ++ "000001219a28149f") == ([[130, 124, 130, 124], [130, 124, 130, 124]], some .done)
+    && lines "ee3c80000001258882057ffefe054fb47b9d60000001219a281aa02a44" == ([[130, 124, 130, 124], [130, 130, 130, 130]], some .done)
+#guard pairs_are_of_frames_or_fields
+
+/-- spec 068 FR9, FR21: three planes that are coded apart are three pictures without color, each of its own slices (H.264 §8). Those come in any order to each other, and a picture that lacks one of
+its planes is refused (§6.3). -/
+def planes_are_coded_apart : Bool :=
+  let firsts (hex : String) : List (List Nat) × Option (End Error) := match checkedLinked with
+    | .error _ => ([], none)
+    | .ok l =>
+      let (all, e) := decode l (bytes ("00000127f4001e93969e4000000128ce3c8000000125888128914e0000012588c12891407" ++ hex))
+      (all.map fun f => f.planes.toList.map fun p => (p.samples[0]?.getD 0).toNat, some e)
+  firsts "00000012588a1289c000001219a88afc0000001219a08a5000001219b08af5143f0" == ([[130, 128, 124], [130, 128, 137]], some .done)
+    && firsts "0" == ([], some (.error (.refused "6.3/11")))
+#guard planes_are_coded_apart
+
+/-- spec 068 FR9: in the profiles for 4:4:4 a picture can have groups of slices that come one behind another, as streams of the ITU's own suite do, though the text has them nowhere but in two other
+profiles (H.264 §7.4.3, docs/spec-issues/h264-groups-in-444.md). In the main profile that is refused, and so is a group that comes back behind another one. -/
+def groups_in_444_come_one_behind_another : Bool :=
+  shown "00000127f4001eacb45c8000000128c4b1e40000012542212898a7000001258884a2628e" == ([[(32, 16), (16, 8), (16, 8)]], some .done)
+    && shown "000001274d001eda2e4000000128c4b1e40000012542212898a7000001258884a2628e" == ([], some (.error (.refused "7.4.3/3,4,5")))
+    && shown "00000127f4001eacb4272000000128c4b1e4000001258884a2629c0000012542212898a32780000001256221289ac0" == ([], some (.error (.refused "7.4.1.2.5/6,7,15,19")))
+#guard groups_in_444_come_one_behind_another
 
 end Codecs.H264.DecodeTest

@@ -67,11 +67,11 @@ def keep_samples : Function where
           (.forget (.at (.name "FieldsOf") (.name "at"))) .skip,
         .assign (.at (.at (.name "FieldsOf") (.name "at")) (.name "bottom_field_flag")) .is (.name "S"),
         .forget (.at (.name "PlanesOf") (.name "at")),
-        .step (.call "keep_motion" [.between .plus (.between .times (.num 2) (.name "at")) (.name "bottom_field_flag")])])
+        .step (.call "keep_motion" [.between .plus (.between .plus (.num 32) (.between .times (.num 2) (.name "at"))) (.name "bottom_field_flag")])])
       (.block [
         .assign (.at (.name "PlanesOf") (.name "at")) .is (.name "S"),
         .forget (.at (.name "FieldsOf") (.name "at")),
-        .step (.call "keep_motion" [.between .times (.num 2) (.name "at")])])]
+        .step (.call "keep_motion" [.name "at"])])]
 
 /-- H264 C.4.2, from its words. -/
 def store_missing : Function where

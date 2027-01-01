@@ -15,33 +15,48 @@ def begin_filtering : Function where
   body := [
     .assign (.name "SliceNumber") .is (.at (.name "SliceOf") (.name "CurrMbAddr")),
     .assign (.name "disable_deblocking_filter_idc") .is (.at (.name "DisableOf") (.name "SliceNumber")),
-    .assign (.name "transform_size_8x8_flag") .is (.at (.name "Has8x8Of") (.name "CurrMbAddr"))]
+    .assign (.name "transform_size_8x8_flag") .is (.at (.name "Has8x8Of") (.name "CurrMbAddr")),
+    .assign (.name "mb_field_decoding_flag") .is (.at (.name "MbIsField") (.name "CurrMbAddr"))]
 
 /-- H264 8.7.1, from its words. -/
 def begin_edge : Function where
   name := "begin_edge"
   «section» := "8.7.1"
-  parameters := ["isVertical", "x", "y"]
+  parameters := ["isVertical", "x", "y", "step"]
   body := [
     .assign (.name "EdgeIsVertical") .is (.name "isVertical"),
     .assign (.name "EdgeX") .is (.name "x"),
-    .assign (.name "EdgeY") .is (.name "y")]
+    .assign (.name "EdgeY") .is (.name "y"),
+    .assign (.name "EdgeStep") .is (.name "step"),
+    .forLoop (.assign (.name "side") .is (.num 0)) (.between .lt (.name "side") (.num 2)) (.step (.after (.name "side") true))
+      (.step (.call "find_side" [.name "side"]))]
 
 /-- H264 8.7.1, from its words. -/
-def XOfSide : Function where
-  name := "XOfSide"
+def LineOfSide : Function where
+  name := "LineOfSide"
   «section» := "8.7.1"
   parameters := ["side"]
   body := [
-    .give (some (.choice (.between .and (.between .eq (.name "side") (.num 0)) (.name "EdgeIsVertical")) (.between .minus (.name "EdgeX") (.num 1)) (.name "EdgeX")))]
+    .give (some (.choice (.between .and (.between .eq (.name "side") (.num 0)) (.before .not (.name "EdgeIsVertical"))) (.between .minus (.name "EdgeY") (.name "EdgeStep")) (.name "EdgeY")))]
 
 /-- H264 8.7.1, from its words. -/
-def YOfSide : Function where
-  name := "YOfSide"
+def find_side : Function where
+  name := "find_side"
   «section» := "8.7.1"
   parameters := ["side"]
   body := [
-    .give (some (.choice (.between .and (.between .eq (.name "side") (.num 0)) (.before .not (.name "EdgeIsVertical"))) (.between .minus (.name "EdgeY") (.num 1)) (.name "EdgeY")))]
+    .assign (.name "x") .is (.choice (.between .and (.between .eq (.name "side") (.num 0)) (.name "EdgeIsVertical")) (.between .minus (.name "EdgeX") (.num 1)) (.name "EdgeX")),
+    .assign (.name "y") .is (.call "LineOfSide" [.name "side"]),
+    .assign (.at (.name "XInSide") (.name "side")) .is (.between .mod (.name "x") (.num 16)),
+    .branch (.name "MbaffFrameFlag")
+      (.block [
+        .assign (.name "pair") .is (.between .plus (.between .times (.between .over (.name "y") (.num 32)) (.name "PicWidthInMbs")) (.between .over (.name "x") (.num 16))),
+        .assign (.name "isField") .is (.at (.name "MbIsField") (.between .times (.num 2) (.name "pair"))),
+        .assign (.at (.name "MbSide") (.name "side")) .is (.between .plus (.between .times (.num 2) (.name "pair")) (.paren (.choice (.name "isField") (.between .mod (.name "y") (.num 2)) (.between .over (.between .mod (.name "y") (.num 32)) (.num 16))))),
+        .assign (.at (.name "YInSide") (.name "side")) .is (.choice (.name "isField") (.between .over (.between .mod (.name "y") (.num 32)) (.num 2)) (.between .mod (.name "y") (.num 16)))])
+      (.block [
+        .assign (.at (.name "MbSide") (.name "side")) .is (.between .plus (.between .times (.between .over (.name "y") (.num 16)) (.name "PicWidthInMbs")) (.between .over (.name "x") (.num 16))),
+        .assign (.at (.name "YInSide") (.name "side")) .is (.between .mod (.name "y") (.num 16))])]
 
 /-- H264 8.7.1, from its words. -/
 def MbOfSide : Function where
@@ -49,7 +64,17 @@ def MbOfSide : Function where
   «section» := "8.7.1"
   parameters := ["side"]
   body := [
-    .give (some (.between .plus (.between .times (.between .over (.call "YOfSide" [.name "side"]) (.num 16)) (.name "PicWidthInMbs")) (.between .over (.call "XOfSide" [.name "side"]) (.num 16))))]
+    .give (some (.at (.name "MbSide") (.name "side")))]
+
+/-- H264 8.7.1, from its words. -/
+def LineOfLuma : Function where
+  name := "LineOfLuma"
+  «section» := "8.7.1"
+  parameters := ["y"]
+  body := [
+    .branch (.between .and (.name "MbaffFrameFlag") (.between .eq (.name "SubHeightC") (.num 2)))
+      (.give (some (.between .plus (.between .times (.num 4) (.paren (.between .over (.name "y") (.num 2)))) (.between .mod (.name "y") (.num 2))))) .skip,
+    .give (some (.between .times (.name "SubHeightC") (.name "y")))]
 
 /-- H264 8.7.2.1, from its words. -/
 def BothAreFrames : Function where
@@ -81,8 +106,8 @@ def HasLevels : Function where
   «section» := "8.7.2.1"
   parameters := ["side", "count"]
   body := [
-    .assign (.name "x") .is (.between .mod (.call "XOfSide" [.name "side"]) (.num 16)),
-    .assign (.name "y") .is (.between .mod (.call "YOfSide" [.name "side"]) (.num 16)),
+    .assign (.name "x") .is (.at (.name "XInSide") (.name "side")),
+    .assign (.name "y") .is (.at (.name "YInSide") (.name "side")),
     .assign (.name "first") .is (.between .times (.between .over (.paren (.between .plus (.between .plus (.between .plus (.between .times (.between .over (.name "y") (.num 8)) (.num 8)) (.between .times (.between .over (.name "x") (.num 8)) (.num 4))) (.between .times (.between .over (.between .mod (.name "y") (.num 8)) (.num 4)) (.num 2))) (.between .over (.between .mod (.name "x") (.num 8)) (.num 4)))) (.name "count")) (.name "count")),
     .forLoop (.assign (.name "i") .is (.num 0)) (.between .lt (.name "i") (.name "count")) (.step (.after (.name "i") true))
       (.branch (.between .gt (.at (.at (.at (.name "CountOf") (.num 0)) (.call "MbOfSide" [.name "side"])) (.between .plus (.name "first") (.name "i"))) (.num 0))
@@ -95,7 +120,7 @@ def BlockOfSide : Function where
   «section» := "8.7.2.1"
   parameters := ["side"]
   body := [
-    .give (some (.between .plus (.between .times (.between .over (.between .mod (.call "YOfSide" [.name "side"]) (.num 16)) (.num 4)) (.num 4)) (.between .over (.between .mod (.call "XOfSide" [.name "side"]) (.num 16)) (.num 4))))]
+    .give (some (.between .plus (.between .times (.between .over (.at (.name "YInSide") (.name "side")) (.num 4)) (.num 4)) (.between .over (.at (.name "XInSide") (.name "side")) (.num 4))))]
 
 /-- H264 8.7.2.1, from its words. -/
 def PictureOfSide : Function where
@@ -414,7 +439,8 @@ def process_8_7_1 : Function where
         .assign (.name "yP") .is (.between .over (.paren (.between .minus (.between .plus (.name "yI") (.name "SubHeightC")) (.num 1))) (.name "SubHeightC"))]),
     .forLoop (.assign (.name "k") .is (.num 0)) (.between .lt (.name "k") (.name "nE")) (.step (.after (.name "k") true))
       (.block [
-        .step (.call "begin_edge" [.name "verticalEdgeFlag", .between .plus (.name "xI") (.between .times (.paren (.choice (.name "chromaEdgeFlag") (.name "SubWidthC") (.num 1))) (.at (.name "xE") (.name "k"))), .between .plus (.name "yI") (.between .times (.paren (.choice (.name "chromaEdgeFlag") (.name "SubHeightC") (.num 1))) (.at (.name "yE") (.name "k")))]),
+        .assign (.name "line") .is (.choice (.name "verticalEdgeFlag") (.between .plus (.name "yP") (.between .times (.name "dy") (.at (.name "yE") (.name "k")))) (.between .minus (.between .plus (.name "yP") (.between .times (.name "dy") (.at (.name "yE") (.name "k")))) (.between .mod (.at (.name "yE") (.name "k")) (.num 2)))),
+        .step (.call "begin_edge" [.name "verticalEdgeFlag", .between .times (.paren (.choice (.name "chromaEdgeFlag") (.name "SubWidthC") (.num 1))) (.paren (.between .plus (.name "xP") (.at (.name "xE") (.name "k")))), .choice (.name "chromaEdgeFlag") (.call "LineOfLuma" [.name "line"]) (.name "line"), .name "dy"]),
         .block [
           .forLoop (.assign (.name "i") .is (.num 0)) (.between .le (.name "i") (.num 3)) (.step (.after (.name "i") true))
             (.block [

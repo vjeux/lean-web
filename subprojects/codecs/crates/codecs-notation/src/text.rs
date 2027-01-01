@@ -87,6 +87,7 @@ pub fn read(spec: &'static Spec, mut sections: Vec<Section>) -> Result<Text> {
     let mut readings = Readings::parse(spec.readings)?;
     readings.take_wordings(&sections)?;
     readings.correct_cells(&mut sections)?;
+    readings.take_tables(&sections)?;
     for (is, other) in readings.names() {
         let own = constants.iter().find(|one| one.name == *is);
         let own = own.with_context(|| format!("no table has {is}"))?.clone();

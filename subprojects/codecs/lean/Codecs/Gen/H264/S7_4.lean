@@ -173,6 +173,54 @@ def place_of : Function where
     .give (some (.num 0))]
 
 /-- H264 7.4.4, from its words. -/
+def wait_for_field : Function where
+  name := "wait_for_field"
+  «section» := "7.4.4"
+  parameters := []
+  body := [
+    .assign (.at (.name "TypeOf") (.name "CurrMbAddr")) .is (.choice (.between .eq (.between .mod (.name "slice_type") (.num 5)) (.num 1)) (.name "B_Skip") (.name "P_Skip")),
+    .assign (.at (.name "SliceOf") (.name "CurrMbAddr")) .is (.name "SliceNumber"),
+    .assign (.name "TopWaits") .is (.num 1)]
+
+/-- H264 7.4.4, from its words. -/
+def decode_waiting : Function where
+  name := "decode_waiting"
+  «section» := "7.4.4"
+  parameters := []
+  body := [
+    .branch (.name "TopWaits")
+      (.block [
+        .assign (.name "TopWaits") .is (.num 0),
+        .assign (.name "CurrMbAddr") .is (.between .minus (.name "CurrMbAddr") (.num 1)),
+        .step (.call "skip_macroblock" []),
+        .assign (.name "CurrMbAddr") .is (.between .plus (.name "CurrMbAddr") (.num 1))]) .skip]
+
+/-- H264 7.4.4, from its words. -/
+def infer_field : Function where
+  name := "infer_field"
+  «section» := "7.4.4"
+  parameters := []
+  body := [
+    .assign (.name "pair") .is (.between .over (.name "CurrMbAddr") (.num 2)),
+    .branch (.between .gt (.between .mod (.name "pair") (.name "PicWidthInMbs")) (.num 0))
+      (.branch (.before .not (.call "IsOfOther" [.between .times (.num 2) (.paren (.between .minus (.name "pair") (.num 1)))]))
+        (.give (some (.at (.name "MbIsField") (.between .times (.num 2) (.paren (.between .minus (.name "pair") (.num 1))))))) .skip) .skip,
+    .branch (.between .ge (.name "pair") (.name "PicWidthInMbs"))
+      (.branch (.before .not (.call "IsOfOther" [.between .times (.num 2) (.paren (.between .minus (.name "pair") (.name "PicWidthInMbs")))]))
+        (.give (some (.at (.name "MbIsField") (.between .times (.num 2) (.paren (.between .minus (.name "pair") (.name "PicWidthInMbs"))))))) .skip) .skip,
+    .give (some (.num 0))]
+
+/-- H264 7.4.4, from its words. -/
+def set_field : Function where
+  name := "set_field"
+  «section» := "7.4.4"
+  parameters := []
+  body := [
+    .branch (.before .not (.name "MbaffFrameFlag"))
+      (.assign (.name "mb_field_decoding_flag") .is (.name "field_pic_flag")) .skip,
+    .assign (.at (.name "MbIsField") (.name "CurrMbAddr")) .is (.name "mb_field_decoding_flag")]
+
+/-- H264 7.4.4, from its words. -/
 def skip_macroblock : Function where
   name := "skip_macroblock"
   «section» := "7.4.4"
@@ -228,9 +276,7 @@ def begin_macroblock : Function where
     .step (.call "begin_quantization" []),
     .assign (.at (.name "TypeOf") (.name "CurrMbAddr")) .is (.name "mb_type"),
     .assign (.at (.name "SliceOf") (.name "CurrMbAddr")) .is (.name "SliceNumber"),
-    .branch (.before .not (.name "MbaffFrameFlag"))
-      (.assign (.name "mb_field_decoding_flag") .is (.name "field_pic_flag")) .skip,
-    .assign (.at (.name "MbIsField") (.name "CurrMbAddr")) .is (.name "mb_field_decoding_flag"),
+    .step (.call "set_field" []),
     .assign (.at (.name "Has8x8Of") (.name "CurrMbAddr")) .is (.num 0),
     .step (.call "begin_for_contexts" []),
     .forLoop (.assign (.name "i") .is (.num 0)) (.between .lt (.name "i") (.num 3)) (.step (.after (.name "i") true))

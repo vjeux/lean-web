@@ -1,6 +1,7 @@
 # Streams of ITU-T H.264.1 that are published without their samples: how many pictures each has, and the SHA-256 of the lines with the SHA-256 of each picture. Samples of more than 8 bits have
 # two bytes, the lower one first, and planes stand in the order in which they are coded.
-# The JM reference software 19.1 and FFmpeg 9.1 give the same pictures, run on Jan 1 2027. JM writes the three planes of a picture in RGB in another order, which was put right here.
+# The JM reference software 19.1 gives these pictures, run on Jan 1 2027, and so does FFmpeg 9.1, but for the 13 streams whose planes are coded apart, which it refuses: PPCV444I4 to I7, PPH444I4 to
+# I7 and PPH444P6 to P10. JM writes the three planes of a picture in RGB in another order, which was put right here.
 FREH10-1 360 5bbbaf5458b2f4763c2d6ba90eea234e918ff6e6631ae162f282212c0a66b799
 FREH10-2 358 9ea4ee051525984ab499d223f96ebe76d212f2c26c1d5b64b25d7c3be04fe883
 Hi422FR1_SONY_A 5 5f4b5de2fa02cd6268181f59cd434d28a0c2fca90d19258a12ee0c9803cfb1d7

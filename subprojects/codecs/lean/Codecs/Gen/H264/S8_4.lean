@@ -60,7 +60,20 @@ def keep_motion : Function where
     .assign (.at (.name "MotionKept") (.name "at")) .is (.name "MotionOf"),
     .assign (.at (.name "IndicesKept") (.name "at")) .is (.name "IndicesOf"),
     .assign (.at (.name "FlagsKept") (.name "at")) .is (.name "FlagsOf"),
-    .assign (.at (.name "NumbersKept") (.name "at")) .is (.name "NumbersOf")]
+    .assign (.at (.name "NumbersKept") (.name "at")) .is (.name "NumbersOf"),
+    .assign (.at (.name "FieldsKept") (.name "at")) .is (.name "MbIsField"),
+    .branch (.between .lt (.name "at") (.num 32))
+      (.assign (.at (.name "IsOfPairs") (.name "at")) .is (.name "MbaffFrameFlag")) .skip]
+
+/-- H264 8.4.1.2.1, from its words. -/
+def PicCodingStruct : Function where
+  name := "PicCodingStruct"
+  «section» := "8.4.1.2.1"
+  parameters := ["picture"]
+  body := [
+    .branch (.between .eq (.name "picture") (.name "CurrPic"))
+      (.give (some (.choice (.name "field_pic_flag") (.name "FLD") (.choice (.name "mb_adaptive_frame_field_flag") (.name "AFRM") (.name "FRM"))))) .skip,
+    .give (some (.choice (.between .ge (.name "picture") (.num 32)) (.name "FLD") (.choice (.at (.name "IsOfPairs") (.name "picture")) (.name "AFRM") (.name "FRM"))))]
 
 /-- H264 8.4.1.2.2, from its words. -/
 def IsStill : Function where
@@ -96,6 +109,14 @@ def MinPositive : Function where
     .give (some (.choice (.between .and (.between .ge (.name "x") (.num 0)) (.between .ge (.name "y") (.num 0))) (.call "Min" [.name "x", .name "y"]) (.call "Max" [.name "x", .name "y"])))]
 
 /-- H264 8.4.1.2.3, from its words. -/
+def field_beside : Function where
+  name := "field_beside"
+  «section» := "8.4.1.2.3"
+  parameters := ["entry", "isOther"]
+  body := [
+    .give (some (.between .plus (.between .plus (.num 32) (.name "entry")) (.between .mod (.paren (.between .plus (.name "CurrMbAddr") (.name "isOther"))) (.num 2))))]
+
+/-- H264 8.4.1.2.3, from its words. -/
 def picture_of : Function where
   name := "picture_of"
   «section» := "8.4.1.2.3"
@@ -112,6 +133,19 @@ def IsMarked : Function where
     .give (some (.choice (.between .ge (.name "picture") (.num 32)) (.between .eq (.at (.at (.name "MarkOf") (.between .minus (.between .over (.name "picture") (.num 2)) (.num 16))) (.between .mod (.name "picture") (.num 2))) (.name "mark")) (.call "IsFrameMarked" [.name "picture", .name "mark"])))]
 
 /-- H264 8.4.1.2.3, from its words. -/
+def MapColToList0 : Function where
+  name := "MapColToList0"
+  «section» := "8.4.1.2.3"
+  parameters := ["refIdxCol"]
+  body := [
+    .branch (.name "field_pic_flag")
+      (.give (some (.call "index_of_number" [.between .over (.name "numberCol") (.num 2), .choice (.between .eq (.name "vertMvScale") (.name "Frm_To_Fld")) (.name "bottom_field_flag") (.between .mod (.name "numberCol") (.num 2))]))) .skip,
+    .assign (.name "refIdxL0Frm") .is (.call "index_of_number" [.between .over (.name "numberCol") (.num 2), .num 0]),
+    .branch (.between .or (.between .lt (.name "refIdxL0Frm") (.num 0)) (.before .not (.at (.name "MbIsField") (.name "CurrMbAddr"))))
+      (.give (some (.name "refIdxL0Frm"))) .skip,
+    .give (some (.between .plus (.paren (.between .left (.name "refIdxL0Frm") (.num 1))) (.paren (.between .and (.between .eq (.name "vertMvScale") (.name "One_To_One")) (.between .ne (.between .mod (.name "numberCol") (.num 2)) (.between .mod (.name "CurrMbAddr") (.num 2)))))))]
+
+/-- H264 8.4.1.2.3, from its words. -/
 def index_of_number : Function where
   name := "index_of_number"
   «section» := "8.4.1.2.3"
@@ -122,16 +156,6 @@ def index_of_number : Function where
         (.branch (.between .and (.between .eq (.at (.name "NumberOf") (.between .over (.at (.at (.name "RefPicList") (.num 0)) (.name "n")) (.num 2))) (.name "number")) (.between .eq (.between .mod (.at (.at (.name "RefPicList") (.num 0)) (.name "n")) (.num 2)) (.name "parity")))
           (.give (some (.name "n"))) .skip) .skip),
     .give (some (.before .minus (.num 1)))]
-
-/-- H264 8.4.1.2.3, from its words. -/
-def MapColToList0 : Function where
-  name := "MapColToList0"
-  «section» := "8.4.1.2.3"
-  parameters := ["refIdxCol"]
-  body := [
-    .branch (.name "MbaffFrameFlag")
-      (.give (some (.call "index_in_fields" [.name "refIdxCol"]))) .skip,
-    .give (some (.call "index_of_number" [.between .over (.name "numberCol") (.num 2), .choice (.before .not (.name "field_pic_flag")) (.num 0) (.choice (.between .eq (.name "vertMvScale") (.name "Frm_To_Fld")) (.name "bottom_field_flag") (.between .mod (.name "numberCol") (.num 2)))]))]
 
 /-- H264 8.4.1.3.1, from its words. -/
 def ListedCount : Function where
@@ -164,6 +188,18 @@ def chroma_of_field : Function where
     .assign (.at (.at (.name "mvCL") (.name "X")) (.num 1)) .is (.between .plus (.at (.at (.name "mvL") (.name "X")) (.num 1)) (.between .times (.num 2) (.paren (.between .minus (.name "isBottom") (.name "isOfBottom")))))]
 
 /-- H264 8.4.2.1, from its words. -/
+def entry_of : Function where
+  name := "entry_of"
+  «section» := "8.4.2.1"
+  parameters := ["X"]
+  body := [
+    .branch (.between .and (.name "MbaffFrameFlag") (.at (.name "MbIsField") (.name "CurrMbAddr")))
+      (.block [
+        .assign (.name "entry") .is (.at (.at (.name "RefPicList") (.name "X")) (.between .over (.at (.name "refIdxL") (.name "X")) (.num 2))),
+        .give (some (.choice (.between .lt (.name "entry") (.num 0)) (.name "entry") (.between .plus (.name "entry") (.between .mod (.paren (.between .plus (.name "CurrMbAddr") (.at (.name "refIdxL") (.name "X")))) (.num 2)))))]) .skip,
+    .give (some (.at (.at (.name "RefPicList") (.name "X")) (.at (.name "refIdxL") (.name "X"))))]
+
+/-- H264 8.4.2.1, from its words. -/
 def take_picture : Function where
   name := "take_picture"
   «section» := "8.4.2.1"
@@ -181,7 +217,7 @@ def field_of_picture : Function where
   «section» := "8.4.2.1"
   parameters := ["X"]
   body := [
-    .assign (.name "entry") .is (.at (.at (.name "RefPicList") (.name "X")) (.at (.name "refIdxL") (.name "X"))),
+    .assign (.name "entry") .is (.call "entry_of" [.name "X"]),
     .require (.between .ge (.name "entry") (.num 0)),
     .branch (.before .not (.at (.name "HasFields") (.between .over (.name "entry") (.num 2))))
       (.step (.call "split_frame" [.between .over (.name "entry") (.num 2)])) .skip,
@@ -195,9 +231,11 @@ def join_fields : Function where
   body := [
     .forget (.name "Joined"),
     .forLoop (.assign (.name "C") .is (.num 0)) (.between .lt (.name "C") (.paren (.choice (.between .ne (.name "ChromaArrayType") (.num 0)) (.num 3) (.num 1)))) (.step (.after (.name "C") true))
-      (.forLoop (.assign (.name "x") .is (.num 0)) (.between .lt (.name "x") (.paren (.choice (.between .eq (.name "C") (.num 0)) (.name "PicWidthInSamples_L") (.name "PicWidthInSamples_C")))) (.step (.after (.name "x") true))
-        (.forLoop (.assign (.name "y") .is (.num 0)) (.between .lt (.name "y") (.paren (.choice (.between .eq (.name "C") (.num 0)) (.name "PicHeightInSamples_L") (.name "PicHeightInSamples_C")))) (.step (.after (.name "y") true))
-          (.assign (.at (.at (.at (.name "Joined") (.name "C")) (.name "x")) (.name "y")) .is (.at (.at (.at (.at (.at (.name "FieldsOf") (.name "s")) (.between .mod (.name "y") (.num 2))) (.name "C")) (.name "x")) (.between .over (.name "y") (.num 2)))))),
+      (.block [
+        .assign (.name "plane") .is (.choice (.name "separate_colour_plane_flag") (.name "colour_plane_id") (.name "C")),
+        .forLoop (.assign (.name "x") .is (.num 0)) (.between .lt (.name "x") (.paren (.choice (.between .eq (.name "C") (.num 0)) (.name "PicWidthInSamples_L") (.name "PicWidthInSamples_C")))) (.step (.after (.name "x") true))
+          (.forLoop (.assign (.name "y") .is (.num 0)) (.between .lt (.name "y") (.paren (.choice (.between .eq (.name "C") (.num 0)) (.name "PicHeightInSamples_L") (.name "PicHeightInSamples_C")))) (.step (.after (.name "y") true))
+            (.assign (.at (.at (.at (.name "Joined") (.name "plane")) (.name "x")) (.name "y")) .is (.at (.at (.at (.at (.at (.name "FieldsOf") (.name "s")) (.between .mod (.name "y") (.num 2))) (.name "plane")) (.name "x")) (.between .over (.name "y") (.num 2)))))]),
     .assign (.at (.name "PlanesOf") (.name "s")) .is (.name "Joined"),
     .assign (.at (.name "HasPlanes") (.name "s")) .is (.num 1)]
 
@@ -207,13 +245,16 @@ def split_frame : Function where
   «section» := "8.4.2.1"
   parameters := ["s"]
   body := [
+    .assign (.name "parts") .is (.choice (.name "field_pic_flag") (.num 1) (.num 2)),
     .forLoop (.assign (.name "f") .is (.num 0)) (.between .lt (.name "f") (.num 2)) (.step (.after (.name "f") true))
       (.block [
         .forget (.name "Joined"),
         .forLoop (.assign (.name "C") .is (.num 0)) (.between .lt (.name "C") (.paren (.choice (.between .ne (.name "ChromaArrayType") (.num 0)) (.num 3) (.num 1)))) (.step (.after (.name "C") true))
-          (.forLoop (.assign (.name "x") .is (.num 0)) (.between .lt (.name "x") (.paren (.choice (.between .eq (.name "C") (.num 0)) (.name "PicWidthInSamples_L") (.name "PicWidthInSamples_C")))) (.step (.after (.name "x") true))
-            (.forLoop (.assign (.name "y") .is (.num 0)) (.between .lt (.name "y") (.paren (.choice (.between .eq (.name "C") (.num 0)) (.name "PicHeightInSamples_L") (.name "PicHeightInSamples_C")))) (.step (.after (.name "y") true))
-              (.assign (.at (.at (.at (.name "Joined") (.name "C")) (.name "x")) (.name "y")) .is (.at (.at (.at (.at (.name "PlanesOf") (.name "s")) (.name "C")) (.name "x")) (.between .plus (.between .times (.num 2) (.name "y")) (.name "f")))))),
+          (.block [
+            .assign (.name "plane") .is (.choice (.name "separate_colour_plane_flag") (.name "colour_plane_id") (.name "C")),
+            .forLoop (.assign (.name "x") .is (.num 0)) (.between .lt (.name "x") (.paren (.choice (.between .eq (.name "C") (.num 0)) (.name "PicWidthInSamples_L") (.name "PicWidthInSamples_C")))) (.step (.after (.name "x") true))
+              (.forLoop (.assign (.name "y") .is (.num 0)) (.between .lt (.name "y") (.between .over (.paren (.choice (.between .eq (.name "C") (.num 0)) (.name "PicHeightInSamples_L") (.name "PicHeightInSamples_C"))) (.name "parts"))) (.step (.after (.name "y") true))
+                (.assign (.at (.at (.at (.name "Joined") (.name "plane")) (.name "x")) (.name "y")) .is (.at (.at (.at (.at (.name "PlanesOf") (.name "s")) (.name "plane")) (.name "x")) (.between .plus (.between .times (.num 2) (.name "y")) (.name "f")))))]),
         .assign (.at (.at (.name "FieldsOf") (.name "s")) (.name "f")) .is (.name "Joined")]),
     .assign (.at (.name "HasFields") (.name "s")) .is (.num 1)]
 
@@ -292,13 +333,13 @@ def process_8_4 : Function where
                 .assign (.at (.name "FlagsOf") (.name "CurrMbAddr")) .is (.name "PredFlagL"),
                 .forLoop (.assign (.name "X") .is (.num 0)) (.between .lt (.name "X") (.num 2)) (.step (.after (.name "X") true))
                   (.branch (.at (.name "predFlagL") (.name "X"))
-                    (.assign (.at (.at (.at (.name "NumbersOf") (.name "CurrMbAddr")) (.name "X")) (.name "mbPartIdx")) .is (.between .plus (.between .times (.num 2) (.at (.name "NumberOf") (.between .over (.at (.at (.name "RefPicList") (.name "X")) (.at (.name "refIdxL") (.name "X"))) (.num 2)))) (.between .mod (.at (.at (.name "RefPicList") (.name "X")) (.at (.name "refIdxL") (.name "X"))) (.num 2)))) .skip),
+                    (.assign (.at (.at (.at (.name "NumbersOf") (.name "CurrMbAddr")) (.name "X")) (.name "mbPartIdx")) .is (.between .plus (.between .times (.num 2) (.at (.name "NumberOf") (.between .over (.call "entry_of" [.name "X"]) (.num 2)))) (.between .mod (.call "entry_of" [.name "X"]) (.num 2)))) .skip),
                 .forLoop (.assign (.name "X") .is (.num 0)) (.between .lt (.name "X") (.num 2)) (.step (.after (.name "X") true))
                   (.forLoop (.assign (.name "i") .is (.between .over (.paren (.between .plus (.name "xP") (.name "xS"))) (.num 4))) (.between .lt (.name "i") (.between .over (.paren (.between .plus (.between .plus (.name "xP") (.name "xS")) (.name "partWidth"))) (.num 4))) (.step (.after (.name "i") true))
                     (.forLoop (.assign (.name "j") .is (.between .over (.paren (.between .plus (.name "yP") (.name "yS"))) (.num 4))) (.between .lt (.name "j") (.between .over (.paren (.between .plus (.between .plus (.name "yP") (.name "yS")) (.name "partHeight"))) (.num 4))) (.step (.after (.name "j") true))
                       (.branch (.at (.name "predFlagL") (.name "X"))
                         (.block [
-                          .assign (.at (.at (.at (.name "PictureAt") (.name "CurrMbAddr")) (.name "X")) (.between .plus (.between .times (.num 4) (.name "j")) (.name "i"))) .is (.at (.at (.name "RefPicList") (.name "X")) (.at (.name "refIdxL") (.name "X"))),
+                          .assign (.at (.at (.at (.name "PictureAt") (.name "CurrMbAddr")) (.name "X")) (.between .plus (.between .times (.num 4) (.name "j")) (.name "i"))) .is (.call "entry_of" [.name "X"]),
                           .assign (.at (.at (.at (.name "MotionAt") (.name "CurrMbAddr")) (.name "X")) (.between .plus (.between .times (.num 4) (.name "j")) (.name "i"))) .is (.at (.name "mvL") (.name "X"))])
                         (.assign (.at (.at (.at (.name "PictureAt") (.name "CurrMbAddr")) (.name "X")) (.between .plus (.between .times (.num 4) (.name "j")) (.name "i"))) .is (.before .minus (.num 1))))))]],
             .forLoop (.assign (.name "x") .is (.num 0)) (.between .le (.name "x") (.between .minus (.name "partWidth") (.num 1))) (.step (.after (.name "x") true))
@@ -396,50 +437,109 @@ def process_8_4_1_2_1 : Function where
   body := [
     .block [
       .block [
-        .branch (.name "MbaffFrameFlag")
-          (.step (.call "place_in_fields" [])) .skip,
         .require (.between .ge (.at (.at (.name "RefPicList") (.num 1)) (.num 0)) (.num 0)),
-        .assign (.name "isColOfFields") .is (.at (.name "IsOfFields") (.between .over (.at (.at (.name "RefPicList") (.num 1)) (.num 0)) (.num 2))),
-        .assign (.name "firstRefPicL1Top") .is (.between .plus (.num 32) (.between .times (.between .over (.at (.at (.name "RefPicList") (.num 1)) (.num 0)) (.num 2)) (.num 2))),
-        .assign (.name "firstRefPicL1Bottom") .is (.between .plus (.name "firstRefPicL1Top") (.num 1)),
-        .assign (.name "vertMvScale") .is (.choice (.between .eq (.name "isColOfFields") (.name "field_pic_flag")) (.name "One_To_One") (.choice (.name "field_pic_flag") (.name "Frm_To_Fld") (.name "Fld_To_Frm"))),
-        .branch (.between .and (.name "isColOfFields") (.before .not (.name "field_pic_flag")))
-          (.block []) .skip]],
+        .assign (.name "firstRefPicL1Top") .is (.between .plus (.num 32) (.at (.at (.name "RefPicList") (.num 1)) (.num 0))),
+        .assign (.name "firstRefPicL1Bottom") .is (.between .plus (.name "firstRefPicL1Top") (.before .not (.name "field_pic_flag")))]],
     .assign (.name "topAbsDiffPOC") .is (.call "Abs" [.call "DiffPicOrderCnt" [.name "firstRefPicL1Top", .name "CurrPic"]]),
     .assign (.name "bottomAbsDiffPOC") .is (.call "Abs" [.call "DiffPicOrderCnt" [.name "firstRefPicL1Bottom", .name "CurrPic"]]),
     .block [
       .block [
-        .assign (.name "colPic") .is (.between .times (.between .over (.at (.at (.name "RefPicList") (.num 1)) (.num 0)) (.num 2)) (.num 2)),
-        .branch (.name "isColOfFields")
-          (.assign (.name "colPic") .plus (.choice (.name "field_pic_flag") (.between .mod (.at (.at (.name "RefPicList") (.num 1)) (.num 0)) (.num 2)) (.between .ge (.name "topAbsDiffPOC") (.name "bottomAbsDiffPOC")))) .skip]],
+        .assign (.name "isColOfFields") .is (.at (.name "IsOfFields") (.between .over (.at (.at (.name "RefPicList") (.num 1)) (.num 0)) (.num 2))),
+        .branch (.name "field_pic_flag")
+          (.assign (.name "colPic") .is (.choice (.name "isColOfFields") (.between .plus (.num 32) (.at (.at (.name "RefPicList") (.num 1)) (.num 0))) (.between .over (.at (.at (.name "RefPicList") (.num 1)) (.num 0)) (.num 2))))
+          (.branch (.before .not (.name "isColOfFields"))
+            (.assign (.name "colPic") .is (.between .over (.at (.at (.name "RefPicList") (.num 1)) (.num 0)) (.num 2)))
+            (.branch (.at (.name "MbIsField") (.name "CurrMbAddr"))
+              (.assign (.name "colPic") .is (.choice (.between .eq (.paren (.between .bitAnd (.name "CurrMbAddr") (.num 1))) (.num 0)) (.name "firstRefPicL1Top") (.name "firstRefPicL1Bottom")))
+              (.assign (.name "colPic") .is (.choice (.between .lt (.name "topAbsDiffPOC") (.name "bottomAbsDiffPOC")) (.name "firstRefPicL1Top") (.name "firstRefPicL1Bottom")))))]],
     .branch (.between .eq (.name "direct_8x8_inference_flag") (.num 0))
       (.block [
         .assign (.name "luma4x4BlkIdx") .is (.paren (.between .plus (.between .times (.num 4) (.name "mbPartIdx")) (.name "subMbPartIdx")))])
       (.block [
         .assign (.name "luma4x4BlkIdx") .is (.paren (.between .times (.num 5) (.name "mbPartIdx")))]),
     .invoke "process_6_4_3" [.name "luma4x4BlkIdx"] [{ name := some "x", to := .name "xCol", merged := false }, { name := some "y", to := .name "yCol", merged := false }],
-    .branch (.between .ne (.name "vertMvScale") (.name "One_To_One"))
-      (.block [
-        .assign (.name "mbAddrCol1") .is (.between .plus (.between .plus (.between .times (.between .times (.num 2) (.name "PicWidthInMbs")) (.paren (.between .over (.name "CurrMbAddr") (.name "PicWidthInMbs")))) (.paren (.between .mod (.name "CurrMbAddr") (.name "PicWidthInMbs")))) (.between .times (.name "PicWidthInMbs") (.paren (.between .over (.name "yCol") (.num 8))))),
-        .assign (.name "mbAddrCol2") .is (.between .plus (.between .times (.num 2) (.name "CurrMbAddr")) (.paren (.between .over (.name "yCol") (.num 8)))),
-        .assign (.name "mbAddrCol3") .is (.between .plus (.between .times (.num 2) (.name "CurrMbAddr")) (.name "bottom_field_flag")),
-        .assign (.name "mbAddrCol4") .is (.between .plus (.between .times (.name "PicWidthInMbs") (.paren (.between .over (.name "CurrMbAddr") (.paren (.between .times (.num 2) (.name "PicWidthInMbs")))))) (.paren (.between .mod (.name "CurrMbAddr") (.name "PicWidthInMbs")))),
-        .assign (.name "mbAddrCol5") .is (.between .over (.name "CurrMbAddr") (.num 2)),
-        .assign (.name "mbAddrCol6") .is (.between .plus (.between .times (.num 2) (.paren (.between .over (.name "CurrMbAddr") (.num 2)))) (.paren (.choice (.paren (.between .lt (.name "topAbsDiffPOC") (.name "bottomAbsDiffPOC"))) (.num 0) (.num 1)))),
-        .assign (.name "mbAddrCol7") .is (.between .plus (.between .times (.num 2) (.paren (.between .over (.name "CurrMbAddr") (.num 2)))) (.paren (.between .over (.name "yCol") (.num 8))))]) .skip,
     .block [
       .block [
+        .assign (.name "mbAddrX") .is (.num 0),
+        .branch (.between .and (.between .eq (.call "PicCodingStruct" [.name "CurrPic"]) (.name "FLD")) (.between .eq (.call "PicCodingStruct" [.name "colPic"]) (.name "AFRM")))
+          (.block [
+            .assign (.name "mbAddrX") .is (.between .times (.num 2) (.name "CurrMbAddr"))])
+          (.branch (.between .and (.between .eq (.call "PicCodingStruct" [.name "CurrPic"]) (.name "AFRM")) (.between .eq (.call "PicCodingStruct" [.name "colPic"]) (.name "AFRM")))
+            (.block [
+              .assign (.name "mbAddrX") .is (.name "CurrMbAddr")]) .skip)]],
+    .branch (.between .eq (.at (.at (.name "FieldsKept") (.name "colPic")) (.name "mbAddrX")) (.num 1))
+      (.block [
+        .assign (.name "fieldDecodingFlagX") .is (.num 1)])
+      (.block [
+        .assign (.name "fieldDecodingFlagX") .is (.num 0)]),
+    .assign (.name "mbAddrCol1") .is (.between .plus (.between .plus (.between .times (.between .times (.num 2) (.name "PicWidthInMbs")) (.paren (.between .over (.name "CurrMbAddr") (.name "PicWidthInMbs")))) (.paren (.between .mod (.name "CurrMbAddr") (.name "PicWidthInMbs")))) (.between .times (.name "PicWidthInMbs") (.paren (.between .over (.name "yCol") (.num 8))))),
+    .assign (.name "mbAddrCol2") .is (.between .plus (.between .times (.num 2) (.name "CurrMbAddr")) (.paren (.between .over (.name "yCol") (.num 8)))),
+    .assign (.name "mbAddrCol3") .is (.between .plus (.between .times (.num 2) (.name "CurrMbAddr")) (.name "bottom_field_flag")),
+    .assign (.name "mbAddrCol4") .is (.between .plus (.between .times (.name "PicWidthInMbs") (.paren (.between .over (.name "CurrMbAddr") (.paren (.between .times (.num 2) (.name "PicWidthInMbs")))))) (.paren (.between .mod (.name "CurrMbAddr") (.name "PicWidthInMbs")))),
+    .assign (.name "mbAddrCol5") .is (.between .over (.name "CurrMbAddr") (.num 2)),
+    .assign (.name "mbAddrCol6") .is (.between .plus (.between .times (.num 2) (.paren (.between .over (.name "CurrMbAddr") (.num 2)))) (.paren (.choice (.paren (.between .lt (.name "topAbsDiffPOC") (.name "bottomAbsDiffPOC"))) (.num 0) (.num 1)))),
+    .assign (.name "mbAddrCol7") .is (.between .plus (.between .times (.num 2) (.paren (.between .over (.name "CurrMbAddr") (.num 2)))) (.paren (.between .over (.name "yCol") (.num 8)))),
+    .branch (.between .and (.between .eq (.call "PicCodingStruct" [.name "CurrPic"]) (.name "FLD")) (.between .eq (.call "PicCodingStruct" [.name "colPic"]) (.name "FLD")))
+      (.block [
         .assign (.name "mbAddrCol") .is (.name "CurrMbAddr"),
         .assign (.name "yM") .is (.name "yCol"),
-        .branch (.between .eq (.name "vertMvScale") (.name "Frm_To_Fld"))
+        .assign (.name "vertMvScale") .is (.name "One_To_One")])
+      (.branch (.between .and (.between .eq (.call "PicCodingStruct" [.name "CurrPic"]) (.name "FLD")) (.between .eq (.call "PicCodingStruct" [.name "colPic"]) (.name "FRM")))
+        (.block [
+          .assign (.name "mbAddrCol") .is (.name "mbAddrCol1"),
+          .assign (.name "yM") .is (.between .mod (.paren (.between .times (.num 2) (.name "yCol"))) (.num 16)),
+          .assign (.name "vertMvScale") .is (.name "Frm_To_Fld")])
+        (.branch (.between .and (.between .and (.between .eq (.call "PicCodingStruct" [.name "CurrPic"]) (.name "FLD")) (.between .eq (.call "PicCodingStruct" [.name "colPic"]) (.name "AFRM"))) (.between .eq (.name "fieldDecodingFlagX") (.num 0)))
           (.block [
-            .assign (.name "mbAddrCol") .is (.name "mbAddrCol1"),
-            .assign (.name "yM") .is (.between .mod (.paren (.between .times (.num 2) (.name "yCol"))) (.num 16))]) .skip,
-        .branch (.between .eq (.name "vertMvScale") (.name "Fld_To_Frm"))
-          (.block [
-            .assign (.name "mbAddrCol") .is (.name "mbAddrCol4"),
-            .assign (.name "yM") .is (.between .plus (.between .times (.num 8) (.paren (.between .mod (.paren (.between .over (.name "CurrMbAddr") (.name "PicWidthInMbs"))) (.num 2)))) (.between .times (.num 4) (.paren (.between .over (.name "yCol") (.num 8)))))]) .skip,
-        .assign (.name "mbTypeCol") .is (.at (.at (.name "TypesKept") (.name "colPic")) (.name "mbAddrCol"))]],
+            .assign (.name "mbAddrCol") .is (.name "mbAddrCol2"),
+            .assign (.name "yM") .is (.between .mod (.paren (.between .times (.num 2) (.name "yCol"))) (.num 16)),
+            .assign (.name "vertMvScale") .is (.name "Frm_To_Fld")])
+          (.branch (.between .and (.between .and (.between .eq (.call "PicCodingStruct" [.name "CurrPic"]) (.name "FLD")) (.between .eq (.call "PicCodingStruct" [.name "colPic"]) (.name "AFRM"))) (.between .eq (.name "fieldDecodingFlagX") (.num 1)))
+            (.block [
+              .assign (.name "mbAddrCol") .is (.name "mbAddrCol3"),
+              .assign (.name "yM") .is (.name "yCol"),
+              .assign (.name "vertMvScale") .is (.name "One_To_One")])
+            (.branch (.between .and (.between .eq (.call "PicCodingStruct" [.name "CurrPic"]) (.name "FRM")) (.between .eq (.call "PicCodingStruct" [.name "colPic"]) (.name "FLD")))
+              (.block [
+                .assign (.name "mbAddrCol") .is (.name "mbAddrCol4"),
+                .assign (.name "yM") .is (.between .plus (.between .times (.num 8) (.paren (.between .mod (.paren (.between .over (.name "CurrMbAddr") (.name "PicWidthInMbs"))) (.num 2)))) (.between .times (.num 4) (.paren (.between .over (.name "yCol") (.num 8))))),
+                .assign (.name "vertMvScale") .is (.name "Fld_To_Frm")])
+              (.branch (.between .and (.between .eq (.call "PicCodingStruct" [.name "CurrPic"]) (.name "FRM")) (.between .eq (.call "PicCodingStruct" [.name "colPic"]) (.name "FRM")))
+                (.block [
+                  .assign (.name "mbAddrCol") .is (.name "CurrMbAddr"),
+                  .assign (.name "yM") .is (.name "yCol"),
+                  .assign (.name "vertMvScale") .is (.name "One_To_One")])
+                (.branch (.between .and (.between .and (.between .eq (.call "PicCodingStruct" [.name "CurrPic"]) (.name "AFRM")) (.between .eq (.call "PicCodingStruct" [.name "colPic"]) (.name "FLD"))) (.between .eq (.name "mb_field_decoding_flag") (.num 0)))
+                  (.block [
+                    .assign (.name "mbAddrCol") .is (.name "mbAddrCol5"),
+                    .assign (.name "yM") .is (.between .plus (.between .times (.num 8) (.paren (.between .mod (.name "CurrMbAddr") (.num 2)))) (.between .times (.num 4) (.paren (.between .over (.name "yCol") (.num 8))))),
+                    .assign (.name "vertMvScale") .is (.name "Fld_To_Frm")])
+                  (.branch (.between .and (.between .and (.between .eq (.call "PicCodingStruct" [.name "CurrPic"]) (.name "AFRM")) (.between .eq (.call "PicCodingStruct" [.name "colPic"]) (.name "FLD"))) (.between .eq (.name "mb_field_decoding_flag") (.num 1)))
+                    (.block [
+                      .assign (.name "mbAddrCol") .is (.name "mbAddrCol5"),
+                      .assign (.name "yM") .is (.name "yCol"),
+                      .assign (.name "vertMvScale") .is (.name "One_To_One")])
+                    (.branch (.between .and (.between .and (.between .and (.between .eq (.call "PicCodingStruct" [.name "CurrPic"]) (.name "AFRM")) (.between .eq (.call "PicCodingStruct" [.name "colPic"]) (.name "AFRM"))) (.between .eq (.name "mb_field_decoding_flag") (.num 0))) (.between .eq (.name "fieldDecodingFlagX") (.num 0)))
+                      (.block [
+                        .assign (.name "mbAddrCol") .is (.name "CurrMbAddr"),
+                        .assign (.name "yM") .is (.name "yCol"),
+                        .assign (.name "vertMvScale") .is (.name "One_To_One")])
+                      (.branch (.between .and (.between .and (.between .and (.between .eq (.call "PicCodingStruct" [.name "CurrPic"]) (.name "AFRM")) (.between .eq (.call "PicCodingStruct" [.name "colPic"]) (.name "AFRM"))) (.between .eq (.name "mb_field_decoding_flag") (.num 0))) (.between .eq (.name "fieldDecodingFlagX") (.num 1)))
+                        (.block [
+                          .assign (.name "mbAddrCol") .is (.name "mbAddrCol6"),
+                          .assign (.name "yM") .is (.between .plus (.between .times (.num 8) (.paren (.between .mod (.name "CurrMbAddr") (.num 2)))) (.between .times (.num 4) (.paren (.between .over (.name "yCol") (.num 8))))),
+                          .assign (.name "vertMvScale") .is (.name "Fld_To_Frm")])
+                        (.branch (.between .and (.between .and (.between .and (.between .eq (.call "PicCodingStruct" [.name "CurrPic"]) (.name "AFRM")) (.between .eq (.call "PicCodingStruct" [.name "colPic"]) (.name "AFRM"))) (.between .eq (.name "mb_field_decoding_flag") (.num 1))) (.between .eq (.name "fieldDecodingFlagX") (.num 0)))
+                          (.block [
+                            .assign (.name "mbAddrCol") .is (.name "mbAddrCol7"),
+                            .assign (.name "yM") .is (.between .mod (.paren (.between .times (.num 2) (.name "yCol"))) (.num 16)),
+                            .assign (.name "vertMvScale") .is (.name "Frm_To_Fld")])
+                          (.branch (.between .and (.between .and (.between .and (.between .eq (.call "PicCodingStruct" [.name "CurrPic"]) (.name "AFRM")) (.between .eq (.call "PicCodingStruct" [.name "colPic"]) (.name "AFRM"))) (.between .eq (.name "mb_field_decoding_flag") (.num 1))) (.between .eq (.name "fieldDecodingFlagX") (.num 1)))
+                            (.block [
+                              .assign (.name "mbAddrCol") .is (.name "CurrMbAddr"),
+                              .assign (.name "yM") .is (.name "yCol"),
+                              .assign (.name "vertMvScale") .is (.name "One_To_One")]) .skip))))))))))),
+    .assign (.name "mbTypeCol") .is (.at (.at (.name "TypesKept") (.name "colPic")) (.name "mbAddrCol")),
     .invoke "process_6_4_13_4" [.name "xCol", .name "yM", .name "mbTypeCol", .at (.at (.name "SubTypesKept") (.name "colPic")) (.name "mbAddrCol")] [{ name := some "mbPartIdx", to := .name "mbPartIdxCol", merged := false }, { name := some "subMbPartIdx", to := .name "subMbPartIdxCol", merged := false }],
     .branch (.between .or (.between .lt (.name "mbTypeCol") (.num 100)) (.between .eq (.name "mbTypeCol") (.num 300)))
       (.block [
@@ -511,8 +611,14 @@ def process_8_4_1_2_3 : Function where
       (.branch (.between .eq (.name "vertMvScale") (.name "Fld_To_Frm"))
         (.block [
           .assign (.at (.name "mvCol") (.num 1)) .is (.between .times (.at (.name "mvCol") (.num 1)) (.num 2))]) .skip),
-    .branch (.name "MbaffFrameFlag")
-      (.step (.call "pictures_in_fields" []))
+    .branch (.between .and (.between .eq (.name "field_pic_flag") (.num 0)) (.between .eq (.at (.name "MbIsField") (.name "CurrMbAddr")) (.num 1)))
+      (.block [
+        .assign (.name "currPicOrField") .is (.between .plus (.num 64) (.between .mod (.name "CurrMbAddr") (.num 2))),
+        .assign (.name "pic1") .is (.call "field_beside" [.at (.at (.name "RefPicList") (.num 1)) (.num 0), .num 0]),
+        .branch (.between .eq (.between .mod (.at (.name "refIdxL") (.num 0)) (.num 2)) (.num 0))
+          (.assign (.name "pic0") .is (.call "field_beside" [.at (.at (.name "RefPicList") (.num 0)) (.between .over (.at (.name "refIdxL") (.num 0)) (.num 2)), .num 0])) .skip,
+        .branch (.between .ne (.between .mod (.at (.name "refIdxL") (.num 0)) (.num 2)) (.num 0))
+          (.assign (.name "pic0") .is (.call "field_beside" [.at (.at (.name "RefPicList") (.num 0)) (.between .over (.at (.name "refIdxL") (.num 0)) (.num 2)), .num 1])) .skip])
       (.block [
         .assign (.name "currPicOrField") .is (.name "CurrPic"),
         .assign (.name "pic1") .is (.call "picture_of" [.at (.at (.name "RefPicList") (.num 1)) (.num 0)]),
@@ -657,11 +763,16 @@ def process_8_4_2_1 : Function where
           (.block [
             .step (.call "take_picture" [.name "X"])])
           (.block [
-            .step (.call "field_for_macroblock" [.name "X"])])]),
+            .step (.call "field_of_picture" [.name "X"])])]),
     .branch (.between .eq (.name "separate_colour_plane_flag") (.num 0))
       (.block [])
       (.block [
-        .step (.call "planes_apart" [.name "X"])])]
+        .branch (.between .eq (.name "colour_plane_id") (.num 0))
+          (.assign (.at (.at (.name "refPicL") (.name "X")) (.num 0)) .is (.at (.at (.name "refPicL") (.name "X")) (.num 0))) .skip,
+        .branch (.between .eq (.name "colour_plane_id") (.num 1))
+          (.assign (.at (.at (.name "refPicL") (.name "X")) (.num 0)) .is (.at (.at (.name "refPicL") (.name "X")) (.num 1))) .skip,
+        .branch (.between .eq (.name "colour_plane_id") (.num 2))
+          (.assign (.at (.at (.name "refPicL") (.name "X")) (.num 0)) .is (.at (.at (.name "refPicL") (.name "X")) (.num 2))) .skip])]
 
 /-- H264 8.4.2.2, from its words. -/
 def process_8_4_2_2 : Function where
@@ -673,7 +784,7 @@ def process_8_4_2_2 : Function where
     .invoke "process_6_4_2_1" [.name "mbPartIdx"] [{ name := some "x", to := .name "xP", merged := false }, { name := some "y", to := .name "yP", merged := false }],
     .invoke "process_6_4_2_2" [.name "mbPartIdx", .name "subMbPartIdx"] [{ name := some "x", to := .name "xS", merged := false }, { name := some "y", to := .name "yS", merged := false }],
     .assign (.name "xA_L") .is (.between .plus (.between .plus (.name "xM") (.name "xP")) (.name "xS")),
-    .assign (.name "yA_L") .is (.between .plus (.between .plus (.name "yM") (.name "yP")) (.name "yS")),
+    .assign (.name "yA_L") .is (.between .plus (.between .plus (.paren (.choice (.between .and (.name "MbaffFrameFlag") (.at (.name "MbIsField") (.name "CurrMbAddr"))) (.between .over (.name "yM") (.num 2)) (.name "yM"))) (.name "yP")) (.name "yS")),
     .forLoop (.assign (.name "x_L") .is (.num 0)) (.between .le (.name "x_L") (.between .minus (.name "partWidth") (.num 1))) (.step (.after (.name "x_L") true))
       (.block [
         .forLoop (.assign (.name "y_L") .is (.num 0)) (.between .le (.name "y_L") (.between .minus (.name "partHeight") (.num 1))) (.step (.after (.name "y_L") true))
@@ -1073,24 +1184,36 @@ def process_8_4_3 : Function where
             .assign (.at (.at (.name "o_C") (.num 0)) (.name "C")) .is (.num 0),
             .assign (.at (.at (.name "o_C") (.num 1)) (.name "C")) .is (.num 0),
             .branch (.between .and (.between .eq (.name "field_pic_flag") (.num 0)) (.between .eq (.at (.name "MbIsField") (.name "CurrMbAddr")) (.num 1)))
-              (.step (.call "weights_for_macroblock" [])) .skip,
+              (.block [
+                .assign (.name "currPicOrField") .is (.between .plus (.num 64) (.between .mod (.name "CurrMbAddr") (.num 2))),
+                .branch (.between .eq (.between .mod (.at (.name "refIdxL") (.num 0)) (.num 2)) (.num 0))
+                  (.assign (.name "pic0") .is (.call "field_beside" [.at (.at (.name "RefPicList") (.num 0)) (.between .over (.at (.name "refIdxL") (.num 0)) (.num 2)), .num 0])) .skip,
+                .branch (.between .ne (.between .mod (.at (.name "refIdxL") (.num 0)) (.num 2)) (.num 0))
+                  (.assign (.name "pic0") .is (.call "field_beside" [.at (.at (.name "RefPicList") (.num 0)) (.between .over (.at (.name "refIdxL") (.num 0)) (.num 2)), .num 1])) .skip,
+                .branch (.between .eq (.between .mod (.at (.name "refIdxL") (.num 1)) (.num 2)) (.num 0))
+                  (.assign (.name "pic1") .is (.call "field_beside" [.at (.at (.name "RefPicList") (.num 1)) (.between .over (.at (.name "refIdxL") (.num 1)) (.num 2)), .num 0])) .skip,
+                .branch (.between .ne (.between .mod (.at (.name "refIdxL") (.num 1)) (.num 2)) (.num 0))
+                  (.assign (.name "pic1") .is (.call "field_beside" [.at (.at (.name "RefPicList") (.num 1)) (.between .over (.at (.name "refIdxL") (.num 1)) (.num 2)), .num 1])) .skip])
+              (.block [
+                .assign (.name "currPicOrField") .is (.name "CurrPic"),
+                .assign (.name "pic1") .is (.call "picture_of" [.at (.at (.name "RefPicList") (.num 1)) (.at (.name "refIdxL") (.num 1))]),
+                .assign (.name "pic0") .is (.call "picture_of" [.at (.at (.name "RefPicList") (.num 0)) (.at (.name "refIdxL") (.num 0))])]),
             .block [
               .block [
-                .assign (.name "pic0") .is (.call "picture_of" [.at (.at (.name "RefPicList") (.num 0)) (.at (.name "refIdxL") (.num 0))]),
-                .assign (.name "pic1") .is (.call "picture_of" [.at (.at (.name "RefPicList") (.num 1)) (.at (.name "refIdxL") (.num 1))]),
-                .assign (.name "tb") .is (.call "Clip3" [.before .minus (.num 128), .num 127, .call "DiffPicOrderCnt" [.name "CurrPic", .name "pic0"]]),
+                .assign (.name "tb") .is (.call "Clip3" [.before .minus (.num 128), .num 127, .call "DiffPicOrderCnt" [.name "currPicOrField", .name "pic0"]]),
                 .assign (.name "td") .is (.call "Clip3" [.before .minus (.num 128), .num 127, .call "DiffPicOrderCnt" [.name "pic1", .name "pic0"]]),
                 .branch (.between .ne (.name "td") (.num 0))
                   (.block [
                     .assign (.name "tx") .is (.between .over (.paren (.between .plus (.num 16384) (.call "Abs" [.between .over (.name "td") (.num 2)]))) (.name "td")),
-                    .assign (.name "DistScaleFactor") .is (.call "Clip3" [.before .minus (.num 1024), .num 1023, .between .right (.paren (.between .plus (.between .times (.name "tb") (.name "tx")) (.num 32))) (.num 6)])]) .skip]],
-            .branch (.between .or (.between .or (.between .or (.between .or (.between .eq (.call "DiffPicOrderCnt" [.name "pic1", .name "pic0"]) (.num 0)) (.call "IsMarked" [.name "pic1", .num 2])) (.call "IsMarked" [.name "pic0", .num 2])) (.between .lt (.paren (.between .right (.name "DistScaleFactor") (.num 2))) (.before .minus (.num 64)))) (.between .gt (.paren (.between .right (.name "DistScaleFactor") (.num 2))) (.num 128)))
-              (.block [
-                .assign (.at (.at (.name "w_C") (.num 0)) (.name "C")) .is (.num 32),
-                .assign (.at (.at (.name "w_C") (.num 1)) (.name "C")) .is (.num 32)])
-              (.block [
-                .assign (.at (.at (.name "w_C") (.num 0)) (.name "C")) .is (.between .minus (.num 64) (.paren (.between .right (.name "DistScaleFactor") (.num 2)))),
-                .assign (.at (.at (.name "w_C") (.num 1)) (.name "C")) .is (.between .right (.name "DistScaleFactor") (.num 2))])])
+                    .assign (.name "DistScaleFactor") .is (.call "Clip3" [.before .minus (.num 1024), .num 1023, .between .right (.paren (.between .plus (.between .times (.name "tb") (.name "tx")) (.num 32))) (.num 6)])]) .skip,
+                .block [
+                  .branch (.between .or (.between .or (.between .or (.between .or (.between .eq (.call "DiffPicOrderCnt" [.name "pic1", .name "pic0"]) (.num 0)) (.call "IsMarked" [.name "pic1", .num 2])) (.call "IsMarked" [.name "pic0", .num 2])) (.between .lt (.paren (.between .right (.name "DistScaleFactor") (.num 2))) (.before .minus (.num 64)))) (.between .gt (.paren (.between .right (.name "DistScaleFactor") (.num 2))) (.num 128)))
+                    (.block [
+                      .assign (.at (.at (.name "w_C") (.num 0)) (.name "C")) .is (.num 32),
+                      .assign (.at (.at (.name "w_C") (.num 1)) (.name "C")) .is (.num 32)])
+                    (.block [
+                      .assign (.at (.at (.name "w_C") (.num 0)) (.name "C")) .is (.between .minus (.num 64) (.paren (.between .right (.name "DistScaleFactor") (.num 2)))),
+                      .assign (.at (.at (.name "w_C") (.num 1)) (.name "C")) .is (.between .right (.name "DistScaleFactor") (.num 2))])]]]])
           (.branch (.between .eq (.name "explicitModeFlag") (.num 1))
             (.block [
               .branch (.between .and (.between .eq (.name "MbaffFrameFlag") (.num 1)) (.between .eq (.at (.name "MbIsField") (.name "CurrMbAddr")) (.num 1)))

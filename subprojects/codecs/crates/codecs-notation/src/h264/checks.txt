@@ -205,7 +205,7 @@ check 7.4.1 17 nal_unit behind nal_unit_type
 check 7.4.3 14 slice_header behind slice_type
   require( nal_unit_type != 5 || slice_type % 5 == 2 || slice_type % 5 == 4 )
 check 7.4.3 7 slice_header last
-  require( MbaffFrameFlag || first_mb_in_slice < PicSizeInMbs )
+  require( first_mb_in_slice * ( 1 + MbaffFrameFlag ) < PicSizeInMbs )
 check 7.4.3 82 slice_header last
   require( nal_ref_idc == 0 || Count_Of_5 == 0 || pic_order_cnt_type != 0 || delta_pic_order_cnt_bottom >= 1 - MaxPicOrderCntLsb )
 check 7.4.3 136 slice_header last
@@ -247,8 +247,15 @@ check 7.4.3.3 6 begin_slice first
       require( OperationOf[ n ] != 3 || LongIndexOf[ n ] == First_Index[ n ] )
     }
   }
-check 7.4.3 3-4 begin_slice first
-  require( ( profile_idc == 66 || profile_idc == 88 ) && !constraint_set1_flag || separate_colour_plane_flag || first_mb_in_slice >= First_Address )
+# Where planes are coded apart each of them has a decoder of its own, which sees the slices of no other plane (`Codecs.H264.Decoder`): so what is asked of the slices of one plane is asked of all.
+check 7.4.3 19 slice_header behind colour_plane_id
+  require( colour_plane_id < 3 )
+check 7.4.2.9.2 6 slice_data_partition_b_layer_rbsp behind colour_plane_id
+  require( colour_plane_id < 3 )
+check 7.4.2.9.3 5 slice_data_partition_c_layer_rbsp behind colour_plane_id
+  require( colour_plane_id < 3 )
+check 7.4.3 3-5 begin_slice first
+  require( allows_any_order( ) || has_groups_all_the_same( ) || first_mb_in_slice >= First_Address )
   First_Address = first_mb_in_slice
 
 # A redundant picture goes with the one that is there (7.4.3, 96 to 106). A decoder leaves its slices out, but their headers are read: what they say has to fit to the first picture.
@@ -377,7 +384,7 @@ check 8.2.5.3 9 process_8_2_5_3 behind isFull
 check 8.2.4.2.3 3 process_8_2_4_2_3 first
   require( HasReference( ) )
 check 8.2.5.2 16 process_8_4_1_2_1 behind colPic
-  require( !IsMissing[ colPic / 2 ] )
+  require( !IsMissing[ colPic >= 32 ? colPic / 2 - 16 : colPic ] )
 check 8.4.1.2.3 22 process_8_4_1_2_3 behind refIdxL
   require( refIdxL[ 0 ] >= 0 )
 
@@ -388,14 +395,25 @@ check 7.4.2.2 28 process_8_2_2_3 first
 check 7.4.2.2 29 process_8_2_2_3 first
   for ( n = 0; n < num_slice_groups_minus1; n++ )
     require( top_left[ n ] % PicWidthInMbs <= bottom_right[ n ] % PicWidthInMbs )
+# Slices come in any order in the baseline and the extended profile, when a stream does not keep to the main one as well (A.2).
+defines 7.4.1.2.5 4
+  allows_any_order( ) {
+    return ( profile_idc == 66 || profile_idc == 88 ) && !constraint_set1_flag
+  }
+# These two are the only ones with groups of slices, but the suite of the ITU has streams with groups in the two profiles for 4:4:4. There one group comes behind another, so the addresses go back
+# (docs/spec-issues/h264-groups-in-444.md).
+defines 7.4.3 3
+  has_groups_all_the_same( ) {
+    return ( profile_idc == 44 || profile_idc == 244 ) && num_slice_groups_minus1 > 0
+  }
 given Last_Group 0
-note 7.4.1.2.5 6,15 begin_picture last
+note 7.4.1.2.5 6-7,15,19 begin_picture last
   Last_Group = -1
   for ( n = 0; n < 8; n++ )
     Group_Is_Over[ n ] = 0
-check 7.4.1.2.5 6,15 process_8_2_2 last
+check 7.4.1.2.5 6-7,15,19 process_8_2_2 last
   group = MbToSliceGroupMap[ first_mb_in_slice * ( 1 + MbaffFrameFlag ) ]
-  require( ( profile_idc == 66 || profile_idc == 88 ) && !constraint_set1_flag || separate_colour_plane_flag || !Group_Is_Over[ group ] )
+  require( allows_any_order( ) || !Group_Is_Over[ group ] )
   if ( Last_Group >= 0 && group != Last_Group )
     Group_Is_Over[ Last_Group ] = 1
   Last_Group = group
@@ -425,10 +443,10 @@ check 7.4.2.9.1 13 slice_data_partition_a_layer_rbsp behind slice_id
 check 7.4.2.9.1 14 slice_data_partition_a_layer_rbsp behind slice_id
   require( !MbaffFrameFlag || slice_id < PicSizeInMbs / 2 )
 given Slices_In_Parts 0
-note 7.4.2.9.1 7 begin_picture last
+note 7.4.2.9.1 7,10 begin_picture last
   Slices_In_Parts = 0
-check 7.4.2.9.1 7 slice_in_parts last
-  require( ( profile_idc == 66 || profile_idc == 88 ) && !constraint_set1_flag || separate_colour_plane_flag || slice_id == Slices_In_Parts )
+check 7.4.2.9.1 7,10 slice_in_parts last
+  require( allows_any_order( ) || slice_id == Slices_In_Parts )
   Slices_In_Parts++
 check 7.4.1 21 keep_partition last
   require( nal_unit_type == 2 || PartEnd[ nal_unit_type ] > PartBegin[ nal_unit_type ] )

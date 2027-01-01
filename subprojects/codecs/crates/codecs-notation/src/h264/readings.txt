@@ -194,8 +194,18 @@ defines 7.4.1.2.1 7
   }
 
 # What a sentence says of a macroblock, by what is kept of each (`MbTypeOf` and those beside it, below).
+reads-at 9.3.3.1.1.6 8 27 #1-27 => If MbaffFrameFlag is equal to 1 , mbAddrN[ N ] is available , MbIsField[ CurrMbAddr ] is equal to 0 , and MbIsField[ mbAddrN[ N ] ] is equal to 1 ,
 reads-at 6.4.1 14 8 #2-7 coded? #8 => MbIsField[ CurrMbAddr ] is equal to 0
 reads-at 6.4.1 17 11 #3-8 coded? #9 => MbIsField[ CurrMbAddr ] is equal to 1
+# In that section itself it is the macroblock whose place is asked for, which need not be the one that is decoded.
+slip 6.4.1 14 3 current h264-place-of-a-neighbour
+slip 6.4.1 14 4 macroblock macroblock mbAddr h264-place-of-a-neighbour
+slip 6.4.1 17 4 current h264-place-of-a-neighbour
+slip 6.4.1 17 5 macroblock macroblock mbAddr h264-place-of-a-neighbour
+reads-at 6.4.12.2 7 32 #1-25 => If CurrMbAddr % 2 is equal to 0 ,
+reads-at 6.4.12.2 8 33 #1-26 => Otherwise ,
+reads-at 6.4.12.2 14 16 #1-15 => If mbAddrX is not available , mbAddrAt is marked as not available
+reads-at 6.4.12.2 15 50 #1-50 => Otherwise , the following applies :
 reads the macroblock $a is a field coded? macroblock => MbIsField[ $a ] is equal to 1
 reads the macroblock $a is a frame coded? macroblock => MbIsField[ $a ] is equal to 0
 
@@ -408,6 +418,26 @@ defines 6.4.8 7
   is_nxn( type ) {
     return type == 0 || type == 300
   }
+# Whether a macroblock is one of a field. In a frame with pairs both of a pair are, or none (7.4.4), by the flag that the first one has which isn't skipped, and else as the pair beside it, or
+# the one above, in the same slice.
+defines 7.4.4 9-11
+  infer_field( ) {
+    pair = CurrMbAddr / 2
+    if ( pair % PicWidthInMbs > 0 )
+      if ( !IsOfOther( 2 * ( pair - 1 ) ) )
+        return MbIsField[ 2 * ( pair - 1 ) ]
+    if ( pair >= PicWidthInMbs )
+      if ( !IsOfOther( 2 * ( pair - PicWidthInMbs ) ) )
+        return MbIsField[ 2 * ( pair - PicWidthInMbs ) ]
+    return 0
+  }
+  set_field( ) {
+    if ( !MbaffFrameFlag )
+      mb_field_decoding_flag = field_pic_flag
+    MbIsField[ CurrMbAddr ] = mb_field_decoding_flag
+  }
+first 7.4.4 5 macroblock_layer
+  set_field( )
 defines 7.4.5 28
   MbTypeOf( address ) {
     return TypeOf[ address ]
@@ -416,9 +446,7 @@ defines 7.4.5 28
     begin_quantization( )
     TypeOf[ CurrMbAddr ] = mb_type
     SliceOf[ CurrMbAddr ] = SliceNumber
-    if ( !MbaffFrameFlag )
-      mb_field_decoding_flag = field_pic_flag
-    MbIsField[ CurrMbAddr ] = mb_field_decoding_flag
+    set_field( )
     Has8x8Of[ CurrMbAddr ] = 0
     begin_for_contexts( )
     for ( i = 0; i < 3; i++ )
@@ -712,8 +740,22 @@ means 6.4.12.1 4
     else if ( xN < maxW )
       mbAddrAt = CurrMbAddr
   }
+# In a frame whose macroblocks go by pairs, each of which can be two fields (MBAFF): the neighbours are pairs, and Table 6-4 says which macroblock of one it is and which of its lines.
 process 6.4.12.2
 takes 6.4.12.2 xN yN maxW maxH -> mbAddrAt xW yW
+process 6.4.10
+takes 6.4.10 -> mbAddrN
+remarks 6.4.10 1,7-9
+remarks 6.4.12.2 1,18
+head 6.4.12.2 9
+means 6.4.12.2 10
+  yM = 0
+  forget( mbAddrX )
+  table 19 1-4 5
+means 6.4.12.2 19
+  if ( is_written( mbAddrX ) ) {
+    table 19 1-4,6-7 8=mbAddrAt,9
+  }
 
 # What a macroblock does (8.3, 8.5): for a mode by blocks each block is predicted and put together before the next one.
 remarks 8.3 4-6
@@ -1159,6 +1201,7 @@ defines 8.7 6
     SliceNumber = SliceOf[ CurrMbAddr ]
     disable_deblocking_filter_idc = DisableOf[ SliceNumber ]
     transform_size_8x8_flag = Has8x8Of[ CurrMbAddr ]
+    mb_field_decoding_flag = MbIsField[ CurrMbAddr ]
   }
 means 8.7 21
   for ( CurrMbAddr = 0; CurrMbAddr < PicSizeInMbs; CurrMbAddr++ ) {
@@ -1185,25 +1228,49 @@ takes 8.7.2.4 p q chromaEdgeFlag chromaStyleFilteringFlag alpha beta -> pprime q
 
 # An edge is known by the luma sample at the place of q0, also where the samples are those of the chroma (8.7.2, 5): 0 is the side of p0, and 1 that of q0.
 defines 8.7.1 1
-  begin_edge( isVertical, x, y ) {
+  begin_edge( isVertical, x, y, step ) {
     EdgeIsVertical = isVertical
     EdgeX = x
     EdgeY = y
+    EdgeStep = step
+    for ( side = 0; side < 2; side++ )
+      find_side( side )
   }
-  XOfSide( side ) {
-    return side == 0 && EdgeIsVertical ? EdgeX - 1 : EdgeX
+  LineOfSide( side ) {
+    return side == 0 && !EdgeIsVertical ? EdgeY - EdgeStep : EdgeY
   }
-  YOfSide( side ) {
-    return side == 0 && !EdgeIsVertical ? EdgeY - 1 : EdgeY
+# Where the sample of a side is: its macroblock, and its place in there. Of a pair of fields the lines go to both by turns.
+defines 8.7.1 2
+  find_side( side ) {
+    x = side == 0 && EdgeIsVertical ? EdgeX - 1 : EdgeX
+    y = LineOfSide( side )
+    XInSide[ side ] = x % 16
+    if ( MbaffFrameFlag ) {
+      pair = y / 32 * PicWidthInMbs + x / 16
+      isField = MbIsField[ 2 * pair ]
+      MbSide[ side ] = 2 * pair + ( isField ? y % 2 : y % 32 / 16 )
+      YInSide[ side ] = isField ? y % 32 / 2 : y % 16
+    } else {
+      MbSide[ side ] = y / 16 * PicWidthInMbs + x / 16
+      YInSide[ side ] = y % 16
+    }
   }
   MbOfSide( side ) {
-    return YOfSide( side ) / 16 * PicWidthInMbs + XOfSide( side ) / 16
+    return MbSide[ side ]
+  }
+# The line of the luma for one of the chroma, in the same field (8.7.2, 5): in a frame with pairs every other line is one of the other field.
+defines 8.7.1 16
+  LineOfLuma( y ) {
+    if ( MbaffFrameFlag && SubHeightC == 2 )
+      return 4 * ( y / 2 ) + y % 2
+    return SubHeightC * y
   }
 reads Sprime[ Component ] represents the luma sample array ...a . => Component is set equal to 0 .
 reads Sprime[ Component ] represents the chroma sample array Sprime[ $n ] ...a . => Component is set equal to $n .
 means 8.7.1 17
   for ( k = 0; k < nE; k++ ) {
-    begin_edge( verticalEdgeFlag, xI + ( chromaEdgeFlag ? SubWidthC : 1 ) * xE[ k ], yI + ( chromaEdgeFlag ? SubHeightC : 1 ) * yE[ k ] )
+    line = verticalEdgeFlag ? yP + dy * yE[ k ] : yP + dy * yE[ k ] - yE[ k ] % 2
+    begin_edge( verticalEdgeFlag, ( chromaEdgeFlag ? SubWidthC : 1 ) * ( xP + xE[ k ] ), chromaEdgeFlag ? LineOfLuma( line ) : line, dy )
     items( )
   }
 reads-at 8.7.1 18 78 #1-58 =>
@@ -1245,8 +1312,8 @@ reads-at 8.7.2.1 20 42 #17-41 => HasLevels( 1 , 4 ) is equal to 1
 reads-at 8.7.2.1 21 42 #17-41 => HasLevels( 1 , 1 ) is equal to 1
 defines 8.7.2.1 18-21
   HasLevels( side, count ) {
-    x = XOfSide( side ) % 16
-    y = YOfSide( side ) % 16
+    x = XInSide[ side ]
+    y = YInSide[ side ]
     first = ( y / 8 * 8 + x / 8 * 4 + y % 8 / 4 * 2 + x % 8 / 4 ) / count * count
     for ( i = 0; i < count; i++ )
       if ( CountOf[ 0 ][ MbOfSide( side ) ][ first + i ] > 0 )
@@ -1255,7 +1322,7 @@ defines 8.7.2.1 18-21
   }
 defines 8.7.2.1 26
   BlockOfSide( side ) {
-    return YOfSide( side ) % 16 / 4 * 4 + XOfSide( side ) % 16 / 4
+    return YInSide[ side ] / 4 * 4 + XInSide[ side ] / 4
   }
   PictureOfSide( side, X ) {
     return PictureAt[ MbOfSide( side ) ][ X ][ BlockOfSide( side ) ]
@@ -1798,11 +1865,11 @@ defines C.4.1 2
         forget( FieldsOf[ at ] )
       FieldsOf[ at ][ bottom_field_flag ] = S
       forget( PlanesOf[ at ] )
-      keep_motion( 2 * at + bottom_field_flag )
+      keep_motion( 32 + 2 * at + bottom_field_flag )
     } else {
       PlanesOf[ at ] = S
       forget( FieldsOf[ at ] )
-      keep_motion( 2 * at )
+      keep_motion( at )
     }
   }
 defines C.4.5.2 4-20
@@ -2234,11 +2301,31 @@ defines 7.4.4 12
     QpOf[ CurrMbAddr ] = QP_Y
     decode_macroblock( )
   }
+# The first macroblock of a pair, when it is skipped, can't be predicted before it is known whether the pair is one of fields. With CABAC that says the second one, whose flag for being skipped
+# comes before: until then the first one is only known to be skipped. Without CABAC the flag is the next bit, when the second one isn't skipped.
+defines 7.4.4 8
+  wait_for_field( ) {
+    TypeOf[ CurrMbAddr ] = slice_type % 5 == 1 ? B_Skip : P_Skip
+    SliceOf[ CurrMbAddr ] = SliceNumber
+    TopWaits = 1
+  }
+  decode_waiting( ) {
+    if ( TopWaits ) {
+      TopWaits = 0
+      CurrMbAddr = CurrMbAddr - 1
+      skip_macroblock( )
+      CurrMbAddr = CurrMbAddr + 1
+    }
+  }
+first 7.4.4 12 slice_data
+  TopWaits = 0
 after 7.4.4 2 slice_data mb_skip_run
   address = CurrMbAddr
   transform_size_8x8_flag = 0
   for ( skipped = 0; skipped < mb_skip_run; skipped++ ) {
     require( !is_written( SliceOf[ CurrMbAddr ] ) )
+    if ( MbaffFrameFlag && CurrMbAddr % 2 == 0 )
+      mb_field_decoding_flag = skipped == mb_skip_run - 1 && more_rbsp_data( ) ? next_bits( 1 ) : infer_field( )
     skip_macroblock( )
     CurrMbAddr = NextMbAddress( CurrMbAddr )
   }
@@ -2404,6 +2491,9 @@ defines 8.4.1.2.1 1
     IndicesKept[ at ] = IndicesOf
     FlagsKept[ at ] = FlagsOf
     NumbersKept[ at ] = NumbersOf
+    FieldsKept[ at ] = MbIsField
+    if ( at < 32 )
+      IsOfPairs[ at ] = MbaffFrameFlag
   }
 takes 8.4.1.2.1 mbPartIdx subMbPartIdx ->
 takes 8.4.1.2.2 mbPartIdx subMbPartIdx ->
@@ -2419,35 +2509,43 @@ means 8.4.1.2 10
   }
 
 # The picture, the macroblock and the partition (8.4.1.2.1, Tables 8-6 to 8-8). Where the first picture of the second list was decoded as a frame, its macroblocks are looked at, and else those
-# of one of its fields: twice its place, and one more for the bottom field. Pairs of macroblocks are not here yet, and stop by the name of a function that nobody defines.
+# of one of its fields. A picture is known by its place in the buffer, and one of its fields by 32 more than its entry in a list. A list of fields names one field, and no other is asked then.
+constant FLD 0 8.4.1.2.1 11
+constant FRM 1 8.4.1.2.1 11
+constant AFRM 2 8.4.1.2.1 11
 means 8.4.1.2.1 3
-  if ( MbaffFrameFlag )
-    place_in_fields( )
   require( RefPicList[ 1 ][ 0 ] >= 0 )
-  isColOfFields = IsOfFields[ RefPicList[ 1 ][ 0 ] / 2 ]
-  firstRefPicL1Top = 32 + RefPicList[ 1 ][ 0 ] / 2 * 2
-  firstRefPicL1Bottom = firstRefPicL1Top + 1
-  vertMvScale = isColOfFields == field_pic_flag ? One_To_One : field_pic_flag ? Frm_To_Fld : Fld_To_Frm
-  if ( isColOfFields && !field_pic_flag )
-    items( )
+  firstRefPicL1Top = 32 + RefPicList[ 1 ][ 0 ]
+  firstRefPicL1Bottom = firstRefPicL1Top + !field_pic_flag
 means 8.4.1.2.1 6
-  colPic = RefPicList[ 1 ][ 0 ] / 2 * 2
-  if ( isColOfFields )
-    colPic += field_pic_flag ? RefPicList[ 1 ][ 0 ] % 2 : topAbsDiffPOC >= bottomAbsDiffPOC
-case 8.4.1.2.1 25-32 vertMvScale != One_To_One
-remarks 8.4.1.2.1 7,9,11,16-17,20,22-24,33
+  isColOfFields = IsOfFields[ RefPicList[ 1 ][ 0 ] / 2 ]
+  if ( field_pic_flag )
+    colPic = isColOfFields ? 32 + RefPicList[ 1 ][ 0 ] : RefPicList[ 1 ][ 0 ] / 2
+  else if ( !isColOfFields )
+    colPic = RefPicList[ 1 ][ 0 ] / 2
+  else if ( MbIsField[ CurrMbAddr ] )
+    colPic = ( CurrMbAddr & 1 ) == 0 ? firstRefPicL1Top : firstRefPicL1Bottom
+  else
+    colPic = topAbsDiffPOC < bottomAbsDiffPOC ? firstRefPicL1Top : firstRefPicL1Bottom
+defines 8.4.1.2.1 9
+  PicCodingStruct( picture ) {
+    if ( picture == CurrPic )
+      return field_pic_flag ? FLD : mb_adaptive_frame_field_flag ? AFRM : FRM
+    return picture >= 32 ? FLD : IsOfPairs[ picture ] ? AFRM : FRM
+  }
+remarks 8.4.1.2.1 7,11,24
 reads-at 8.4.1.2.1 15 35 #1-35 => run [6.4.3] on luma4x4BlkIdx give xCol , yCol .
+head 8.4.1.2.1 16
+# It is asked only where a picture has pairs, and elsewhere it is any macroblock.
+means 8.4.1.2.1 17
+  mbAddrX = 0
+  table 33 1,2 3
+reads-at 8.4.1.2.1 22 20 #2-12 => FieldsKept[ colPic ] [ mbAddrX ] is equal to 1
+reads-at 8.4.1.2.1 23 22 #3-13 => FieldsKept[ colPic ] [ mbAddrX ] is equal to 0
+reads-at 8.4.1.2.1 25 14 #1-14 => The following applies :
+means 8.4.1.2.1 33
+  table 33 1,2,4,5 6,7,8=vertMvScale
 means 8.4.1.2.1 34
-  mbAddrCol = CurrMbAddr
-  yM = yCol
-  if ( vertMvScale == Frm_To_Fld ) {
-    mbAddrCol = mbAddrCol1
-    yM = ( 2 * yCol ) % 16
-  }
-  if ( vertMvScale == Fld_To_Frm ) {
-    mbAddrCol = mbAddrCol4
-    yM = 8 * ( ( CurrMbAddr / PicWidthInMbs ) % 2 ) + 4 * ( yCol / 8 )
-  }
   mbTypeCol = TypesKept[ colPic ][ mbAddrCol ]
 reads-at 8.4.1.2.1 35 106 #1-106 => run [6.4.13.4] on xCol , yM , mbTypeCol , SubTypesKept[ colPic ] [ mbAddrCol ] give mbPartIdxCol , subMbPartIdxCol .
 reads-at 8.4.1.2.1 38 31 #2-31 => mbTypeCol < 100 || mbTypeCol == 300 , refIdxCol is set equal to - 1 , mvCol[ 1 ] is set equal to 0 , and mvCol[ 0 ] is set equal to 0 .
@@ -2493,7 +2591,7 @@ remarks 8.4.1.2.2 43
 reads-at 8.4.1.2.2 46 21 #20 => predFlagL[ 1 ]
 
 # From the block at the same place, scaled by the distances of the pictures (8.4.1.2.3). What an index named there is known by the number of its picture.
-remarks 8.4.1.2.3 12,37
+remarks 8.4.1.2.3 37
 reads-at 8.4.1.2.3 7 31 #1-31 => run [8.4.1.2.1] on mbPartIdx , subMbPartIdx as input .
 
 defines 8.4.1.2.3 13
@@ -2504,10 +2602,15 @@ defines 8.4.1.2.3 13
           return n
     return -1
   }
+# In a frame an index names frames, and that of a macroblock of a field is twice as large, and one more for the field of the other parity.
+defines 8.4.1.2.3 12
   MapColToList0( refIdxCol ) {
-    if ( MbaffFrameFlag )
-      return index_in_fields( refIdxCol )
-    return index_of_number( numberCol / 2, !field_pic_flag ? 0 : vertMvScale == Frm_To_Fld ? bottom_field_flag : numberCol % 2 )
+    if ( field_pic_flag )
+      return index_of_number( numberCol / 2, vertMvScale == Frm_To_Fld ? bottom_field_flag : numberCol % 2 )
+    refIdxL0Frm = index_of_number( numberCol / 2, 0 )
+    if ( refIdxL0Frm < 0 || !MbIsField[ CurrMbAddr ] )
+      return refIdxL0Frm
+    return ( refIdxL0Frm << 1 ) + ( vertMvScale == One_To_One && numberCol % 2 != CurrMbAddr % 2 )
   }
 # A picture is a place of the buffer, and a field of one is 32 more than its entry in a list.
 defines 8.4.1.2.3 11
@@ -2517,10 +2620,21 @@ defines 8.4.1.2.3 11
   IsMarked( picture, mark ) {
     return picture >= 32 ? MarkOf[ picture / 2 - 16 ][ picture % 2 ] == mark : IsFrameMarked( picture, mark )
   }
-means 8.4.1.2.3 39
-  if ( MbaffFrameFlag )
-    pictures_in_fields( )
-remarks 8.4.1.2.3 40-45
+# The field of a frame in a list that has the parity of the macroblock, or the other one.
+defines 8.4.1.2.3 5
+  field_beside( entry, isOther ) {
+    return 32 + entry + ( CurrMbAddr + isOther ) % 2
+  }
+means 8.4.1.2.3 40
+  currPicOrField = 64 + CurrMbAddr % 2
+means 8.4.1.2.3 41
+  pic1 = field_beside( RefPicList[ 1 ][ 0 ], 0 )
+means 8.4.1.2.3 44
+  if ( refIdxL[ 0 ] % 2 == 0 )
+    pic0 = field_beside( RefPicList[ 0 ][ refIdxL[ 0 ] / 2 ], 0 )
+means 8.4.1.2.3 45
+  if ( refIdxL[ 0 ] % 2 != 0 )
+    pic0 = field_beside( RefPicList[ 0 ][ refIdxL[ 0 ] / 2 ], 1 )
 reads-at 8.4.1.2.3 46 56 #18-56 => currPicOrField is set equal to CurrPic , pic1 is set equal to picture_of( RefPicList[ 1 ] [ 0 ] ) , and pic0 is set equal to picture_of( RefPicList[ 0 ] [ refIdxL[ 0 ] ] ) .
 reads-at 8.4.1.2.3 51 50 #2-50 => IsMarked( pic0 , 2 ) || DiffPicOrderCnt( pic1 , pic0 ) == 0 , the following applies :
 means 8.4.1.2.3 53
@@ -2573,12 +2687,12 @@ means 8.4 65
   FlagsOf[ CurrMbAddr ] = PredFlagL
   for ( X = 0; X < 2; X++ )
     if ( predFlagL[ X ] )
-      NumbersOf[ CurrMbAddr ][ X ][ mbPartIdx ] = 2 * NumberOf[ RefPicList[ X ][ refIdxL[ X ] ] / 2 ] + RefPicList[ X ][ refIdxL[ X ] ] % 2
+      NumbersOf[ CurrMbAddr ][ X ][ mbPartIdx ] = 2 * NumberOf[ entry_of( X ) / 2 ] + entry_of( X ) % 2
   for ( X = 0; X < 2; X++ )
     for ( i = ( xP + xS ) / 4; i < ( xP + xS + partWidth ) / 4; i++ )
       for ( j = ( yP + yS ) / 4; j < ( yP + yS + partHeight ) / 4; j++ )
         if ( predFlagL[ X ] ) {
-          PictureAt[ CurrMbAddr ][ X ][ 4 * j + i ] = RefPicList[ X ][ refIdxL[ X ] ]
+          PictureAt[ CurrMbAddr ][ X ][ 4 * j + i ] = entry_of( X )
           MotionAt[ CurrMbAddr ][ X ][ 4 * j + i ] = mvL[ X ]
         } else
           PictureAt[ CurrMbAddr ][ X ][ 4 * j + i ] = -1
@@ -2607,7 +2721,15 @@ takes 8.4.2.3.2 C ->
 reads-at 8.4.2.1 7 99 #8-99 => the function field_of_picture( X ) is invoked .
 reads-at 8.4.2.1 10 99 #10-99 => the function take_picture( X ) is invoked .
 reads-at 8.4.2.1 22 96 #8-96 => the following applies :
+# What an index names. That of a macroblock of a field in a frame counts the fields of the frames in the list: even ones have its parity, and odd ones the other (8.4.2.1, 14 to 18).
 defines 8.4.2.1 2
+  entry_of( X ) {
+    if ( MbaffFrameFlag && MbIsField[ CurrMbAddr ] ) {
+      entry = RefPicList[ X ][ refIdxL[ X ] / 2 ]
+      return entry < 0 ? entry : entry + ( CurrMbAddr + refIdxL[ X ] ) % 2
+    }
+    return RefPicList[ X ][ refIdxL[ X ] ]
+  }
   take_picture( X ) {
     entry = RefPicList[ X ][ refIdxL[ X ] ]
     require( entry >= 0 )
@@ -2616,7 +2738,7 @@ defines 8.4.2.1 2
     refPicL[ X ] = PlanesOf[ entry / 2 ]
   }
   field_of_picture( X ) {
-    entry = RefPicList[ X ][ refIdxL[ X ] ]
+    entry = entry_of( X )
     require( entry >= 0 )
     if ( !HasFields[ entry / 2 ] )
       split_frame( entry / 2 )
@@ -2626,37 +2748,48 @@ defines 8.4.2.1 2
 defines 8.4.2.1 4-5
   join_fields( s ) {
     forget( Joined )
-    for ( C = 0; C < ( ChromaArrayType != 0 ? 3 : 1 ); C++ )
+    for ( C = 0; C < ( ChromaArrayType != 0 ? 3 : 1 ); C++ ) {
+      plane = separate_colour_plane_flag ? colour_plane_id : C
       for ( x = 0; x < ( C == 0 ? PicWidthInSamples_L : PicWidthInSamples_C ); x++ )
         for ( y = 0; y < ( C == 0 ? PicHeightInSamples_L : PicHeightInSamples_C ); y++ )
-          Joined[ C ][ x ][ y ] = FieldsOf[ s ][ y % 2 ][ C ][ x ][ y / 2 ]
+          Joined[ plane ][ x ][ y ] = FieldsOf[ s ][ y % 2 ][ plane ][ x ][ y / 2 ]
+    }
     PlanesOf[ s ] = Joined
     HasPlanes[ s ] = 1
   }
   split_frame( s ) {
+    parts = field_pic_flag ? 1 : 2
     for ( f = 0; f < 2; f++ ) {
       forget( Joined )
-      for ( C = 0; C < ( ChromaArrayType != 0 ? 3 : 1 ); C++ )
+      for ( C = 0; C < ( ChromaArrayType != 0 ? 3 : 1 ); C++ ) {
+        plane = separate_colour_plane_flag ? colour_plane_id : C
         for ( x = 0; x < ( C == 0 ? PicWidthInSamples_L : PicWidthInSamples_C ); x++ )
-          for ( y = 0; y < ( C == 0 ? PicHeightInSamples_L : PicHeightInSamples_C ); y++ )
-            Joined[ C ][ x ][ y ] = PlanesOf[ s ][ C ][ x ][ 2 * y + f ]
+          for ( y = 0; y < ( C == 0 ? PicHeightInSamples_L : PicHeightInSamples_C ) / parts; y++ )
+            Joined[ plane ][ x ][ y ] = PlanesOf[ s ][ plane ][ x ][ 2 * y + f ]
+      }
       FieldsOf[ s ][ f ] = Joined
     }
     HasFields[ s ] = 1
   }
-# A field of a frame, for a macroblock of a field and for the planes of a picture in three: not here yet, and each stops by its own name.
+# A field of a frame, for a macroblock of a field. Where a picture comes in three planes, each a picture of its own without chroma, the samples are those of the plane that the slice is of.
 means 8.4.2.1 13
-  field_for_macroblock( X )
-remarks 8.4.2.1 17-19
+  field_of_picture( X )
+remarks 8.4.2.1 15-20
 means 8.4.2.1 24
-  planes_apart( X )
-remarks 8.4.2.1 25-26
+  if ( colour_plane_id == 0 )
+    refPicL[ X ][ 0 ] = refPicL[ X ][ 0 ]
+means 8.4.2.1 25
+  if ( colour_plane_id == 1 )
+    refPicL[ X ][ 0 ] = refPicL[ X ][ 1 ]
+means 8.4.2.1 26
+  if ( colour_plane_id == 2 )
+    refPicL[ X ][ 0 ] = refPicL[ X ][ 2 ]
 
 # A sample between samples (8.4.2.2). Where nothing is between, none of the filters runs, and the values in the middle only where the table asks for one of them.
 everywhere logWD w_C o_C
 takes 8.4.2.2.1 X whichPlane xInt_L yInt_L xFrac_L yFrac_L -> predicted
 takes 8.4.2.2.2 X C xInt_C yInt_C xFrac_C yFrac_C -> predicted
-reads-at 8.4.2.2 10 51 #1-51 => run [6.4.1] on CurrMbAddr give xM , yM . run [6.4.2.1] on mbPartIdx give xP , yP . run [6.4.2.2] on mbPartIdx , subMbPartIdx give xS , yS . xA_L is set equal to xM + xP + xS and yA_L is set equal to yM + yP + yS .
+reads-at 8.4.2.2 10 51 #1-51 => run [6.4.1] on CurrMbAddr give xM , yM . run [6.4.2.1] on mbPartIdx give xP , yP . run [6.4.2.2] on mbPartIdx , subMbPartIdx give xS , yS . xA_L is set equal to xM + xP + xS and yA_L is set equal to ( MbaffFrameFlag && MbIsField[ CurrMbAddr ] ? yM / 2 : yM ) + yP + yS .
 remarks 8.4.2.2 11,21
 reads-at 8.4.2.2 13 61 #1-61 => For x_L = 0 .. partWidth - 1 and y_L = 0 .. partHeight - 1 , the following ordered steps are specified :
 reads-at 8.4.2.2 18 51 #1-51 => The process in [8.4.2.2.1] is invoked with X , whichPlane set equal to 0 , xInt_L , yInt_L , xFrac_L , yFrac_L give predPartL[ X ] [ 0 ] [ x_L ] [ y_L ] .
@@ -2743,20 +2876,30 @@ reads-at 8.4.3 46 9 #1-9 => If C == 0 , the following applies :
 reads-at 8.4.3 52 27 #1-27 => Otherwise , iCbCr is set equal to C - 1 and the following applies :
 remarks 8.4.3 58
 requires 8.4.3 59
-# Weights by the distance of the pictures (8.4.3, 8.4.1.2.3). A frame is known by its place, and that is half of its entry.
-means 8.4.3 18
-  if ( field_pic_flag == 0 && MbIsField[ CurrMbAddr ] == 1 )
-    weights_for_macroblock( )
-remarks 8.4.3 19-25
-means 8.4.3 26
-  pic0 = picture_of( RefPicList[ 0 ][ refIdxL[ 0 ] ] )
-  pic1 = picture_of( RefPicList[ 1 ][ refIdxL[ 1 ] ] )
-  tb = Clip3( -128, 127, DiffPicOrderCnt( CurrPic, pic0 ) )
+# Weights by the distance of the pictures (8.4.3, 8.4.1.2.3). A macroblock of a field in a frame takes the fields that its indices name, and the field of this picture that it is in itself.
+means 8.4.3 19
+  currPicOrField = 64 + CurrMbAddr % 2
+means 8.4.3 21
+  if ( refIdxL[ 0 ] % 2 == 0 )
+    pic0 = field_beside( RefPicList[ 0 ][ refIdxL[ 0 ] / 2 ], 0 )
+means 8.4.3 22
+  if ( refIdxL[ 0 ] % 2 != 0 )
+    pic0 = field_beside( RefPicList[ 0 ][ refIdxL[ 0 ] / 2 ], 1 )
+means 8.4.3 24
+  if ( refIdxL[ 1 ] % 2 == 0 )
+    pic1 = field_beside( RefPicList[ 1 ][ refIdxL[ 1 ] / 2 ], 0 )
+means 8.4.3 25
+  if ( refIdxL[ 1 ] % 2 != 0 )
+    pic1 = field_beside( RefPicList[ 1 ][ refIdxL[ 1 ] / 2 ], 1 )
+reads-at 8.4.3 26 51 #18-51 => currPicOrField is set equal to CurrPic , pic1 is set equal to picture_of( RefPicList[ 1 ] [ refIdxL[ 1 ] ] ) , and pic0 is set equal to picture_of( RefPicList[ 0 ] [ refIdxL[ 0 ] ] ) .
+means 8.4.3 27
+  tb = Clip3( -128, 127, DiffPicOrderCnt( currPicOrField, pic0 ) )
   td = Clip3( -128, 127, DiffPicOrderCnt( pic1, pic0 ) )
   if ( td != 0 ) {
     tx = ( 16384 + Abs( td / 2 ) ) / td
     DistScaleFactor = Clip3( -1024, 1023, ( tb * tx + 32 ) >> 6 )
   }
+  items( )
 reads-at 8.4.3 29 67 #8-48 => == 0 || IsMarked( pic1 , 2 ) || IsMarked( pic0 , 2 ) || ( DistScaleFactor >> 2 ) < - 64 || ( DistScaleFactor >> 2 ) > 128 ,
 reads-at 8.4.3 32 66 #1-66 => Otherwise , the following applies :
 # A list that a partition does not use has no weights there, and nothing asks for them (8.4.2.3.2).
@@ -3043,9 +3186,18 @@ after 7.4.4 4 slice_data mb_skip_flag
   if ( mb_skip_flag ) {
     transform_size_8x8_flag = 0
     require( !is_written( SliceOf[ CurrMbAddr ] ) )
-    skip_macroblock( )
+    if ( MbaffFrameFlag && CurrMbAddr % 2 == 0 )
+      wait_for_field( )
+    else {
+      if ( TopWaits )
+        mb_field_decoding_flag = infer_field( )
+      decode_waiting( )
+      skip_macroblock( )
+    }
     prevMbAddr = CurrMbAddr
   }
+after 7.4.4 12 slice_data mb_field_decoding_flag
+  decode_waiting( )
 process 9.3.1.2
 takes 9.3.1.2 ->
 means 9.3.1.2 3
@@ -3387,9 +3539,14 @@ process 9.3.3.1.1.10
 takes 9.3.3.1.1.10 ->
 takes 6.4.11.3 luma8x8BlkIdx -> mbAddrN luma8x8BlkIdxN
 reads-at 6.4.11.3 2 68 #1-22 @s ...a #68 => The process in @s is invoked with luma8x8BlkIdx give mbAddrN and luma8x8BlkIdxN .
+# The flag of the pair isn't known yet when the first macroblock is skipped, or asked whether it is: until then it is the inferred one.
 means 9.3.3.1.1.1 2
   if ( MbaffFrameFlag )
-    field_for_macroblock( )
+    MbIsField[ CurrMbAddr ] = CurrMbAddr % 2 == 0 || TopWaits ? infer_field( ) : MbIsField[ CurrMbAddr - 1 ]
+reads-at 9.3.3.1.1.2 2 35 #1-35 => The process in [6.4.10] is invoked give mbAddrN .
+# A skipped pair has the inferred flag since it was decoded (7.4.4).
+remarks 9.3.3.1.1.2 3
+each 9.3.3.1.1.2 4-8 N 0 1
 reads-at 9.3.3.1.1.4 12 60 #1-60 => HasLumaBeside( mbAddrN[ N ] , luma8x8BlkIdxN[ N ] ) is equal to 1 ,
 reads-at 9.3.3.1.1.4 13 33 #1-33 => mbAddrN[ N ] is equal to CurrMbAddr and Prior[ luma8x8BlkIdxN[ N ] ] is not equal to 0 .
 after 9.3.3.1.1.5 2 slice_data macroblock_layer
@@ -3400,7 +3557,6 @@ remarks 9.3.3.1.1.7 4-5
 reads-at 9.3.3.1.1.6 6 55 #1-55 => run [6.4.11.7] on mbPartIdx , currSubMbType , subMbPartIdx give mbAddrN , mbPartIdxN , subMbPartIdxN .
 reads-at 9.3.3.1.1.7 6 63 #1-63 => run [6.4.11.7] on mbPartIdx , currSubMbType , subMbPartIdx give mbAddrN , mbPartIdxN , subMbPartIdxN .
 # What is asked of a macroblock that is not there makes no difference, and is not asked.
-reads-at 9.3.3.1.1.6 8 27 #1-27 => If MbaffFrameFlag == 1 && is_written( mbAddrN[ N ] ) && MbIsField[ CurrMbAddr ] == 0 && MbIsField[ mbAddrN[ N ] ] == 1 ,
 means 9.3.3.1.1.6 9
   refIdxZeroFlagN[ N ] = IndexReadOf[ mbAddrN[ N ] ][ X ][ mbPartIdxN[ N ] ] > 1 ? 0 : 1
 means 9.3.3.1.1.6 11
