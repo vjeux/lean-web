@@ -1,0 +1,60 @@
+# <name> | <options> | <how it ends> | <the program>
+# Programs that mean something, with every end that C23 allows. GCC 14.4.1 on x86-64 Linux gives one of the ends of each, but where a line says otherwise.
+returns | - | exits 42 | int main(void) { return 42; }
+falls-off-main | - | exits 0 | int main(void) { }
+splice | - | exits 3 | int ma\⏎in(void) { re\⏎turn 3; } // a comment that goes \⏎on
+longest-match | - | exits 3 | int main(void) { int a = 1, b = 2; return a+++b; }
+digits | - | exits 7 | int main(void) { return 0b101 + 01 + 0x1 + 1'000 - 1000; }
+character | - | exits 97 | int main(void) { return 'a'; }
+characters | - | exits 1 | int main(void) { return 'ab' == 'a' * 256 + 'b' && '\x41' == 'A' && '\101' == 'A' && '\0' == 0; }
+adjacent-strings | - | exits 1 | int main(void) { return sizeof("a" "b") == 3 && "a" "b"[1] == 'b'; }
+promotions | - | exits 1 | int main(void) { unsigned char a = 255; return a + a == 510 && ~a == -256 && sizeof(+a) == sizeof(int); }
+unsigned-wraps | - | exits 1 | int main(void) { unsigned x = 0; return x - 1 == 4294967295; }
+mixed-signs | - | exits 1 | int main(void) { return -1 > 0u && -1L < 0u; }
+bit-precise | - | exits 1 | int main(void) { unsigned _BitInt(5) a = 30; a += 3; _BitInt(7) b = 63; return a == 1 && b + 0wb == 63 && sizeof(a) == 1; }
+division | - | exits 1 | int main(void) { int a = -7, b = 2; return a / b == -3 && a % b == -1; }
+shifts | - | exits 1 | int main(void) { int a = -8; return a >> 1 == -4 && 1u << 31 == 2147483648; }
+floating | - | exits 1 | int main(void) { double a = 0.1, b = 0.2; return a + b != 0.3 && (float)(a + b) == 0.3f && 1.0 / 3.0 * 3.0 == 1.0; }
+decimal | - | exits 1 | int main(void) { _Decimal64 a = 0.1DD, b = 0.2DD; return a + b == 0.3DD; }
+complex | - | exits 1 | int main(void) { double _Complex a = 3.0, b = a * a; return b == 9.0; }
+pointers | - | exits 6 | int main(void) { int a[3] = {1, 2, 3}, s = 0; for (int *p = a; p != a + 3; p++) s += *p; return s; }
+negative-index | - | exits 2 | int main(void) { int a[3] = {1, 2, 3}; int *p = a + 2; return p[-1]; }
+index-the-other-way | - | exits 3 | int main(void) { int a[3] = {1, 2, 3}; return 2[a]; }
+rows | - | exits 12 | int main(void) { int a[3][4] = {{1}, {2, 3}, {4, 5, 6}}, s = 0; for (int i = 0; i < 3; i++) s += a[i][0] + a[i][1]; return s - 3; }
+structures | - | exits 5 | struct S { int a, b; } f(struct S s) { s.a += s.b; return s; } int main(void) { struct S s = {.b = 3, .a = 2}; return f(s).a; }
+array-in-a-value | - | exits 2 | struct S { int a[2]; } f(void) { return (struct S){{1, 2}}; } int main(void) { return f().a[1]; }
+bit-fields | - | exits 1 | struct { unsigned a : 3; int b : 2; unsigned : 0; unsigned c : 1; } s; int main(void) { s.a = 9; s.b = -2; s.c = 1; return s.a == 1 && s.b == -2 && sizeof s == 8; }
+union | - | exits 1 | int main(void) { union { float f; unsigned u; } x = {1.0f}; return x.u == 0x3f800000; }
+anonymous | - | exits 3 | struct { int a; union { int b; float c; }; } s = {1, {2}}; int main(void) { return s.a + s.b; }
+flexible-array | - | exits 4 or exits 9 | #include <stdlib.h>⏎struct S { int n; int a[]; }; int main(void) { struct S *s = malloc(sizeof *s + 2 * sizeof(int)); if (!s) return 9; s->a[1] = 4; return s->a[1]; }
+enumeration | - | exits 7 | enum E { A, B = 5, C }; enum F : unsigned char { D = 1 }; int main(void) { enum E e = C; return e + D; }
+typedefs | - | exits 1 | typedef int T; int main(void) { T T = 1; return T; }
+function-pointers | - | exits 9 | int f(int x) { return x * x; } int main(void) { int (*p)(int) = f; return (*p)(3) == p(3) ? (****p)(3) : 0; }
+variable-length | - | exits 12 | int f(int n, int a[n][n]) { return sizeof a[0]; } int main(void) { int n = 3; int a[n][n]; return f(n, a); }
+designated | - | exits 9 | int main(void) { int a[] = {[2] = 4, 5, [0] = 1}; return sizeof a / sizeof *a + a[3]; }
+compound-literal | - | exits 3 | int main(void) { int *p = (int []){1, 2}; p[0]++; return p[0] + 1; }
+compound-literal-in-a-loop | - | exits 1 | int main(void) { int *p = 0, *q; int n = 0; a: q = p; p = &(int){n++}; if (n < 2) goto a; return p == q && *p == 1; }
+string-in-an-array | - | exits 3 | char s[] = "ab", t[2] = "ab"; int main(void) { return sizeof s * (t[1] == 'b'); }
+generic | - | exits 2 | int main(void) { const float x = 1; return _Generic(x, default: 1, float: 2); }
+typeof | - | exits 1 | int main(void) { const int x = 1; typeof_unqual(x) y = x; y = 2; typeof(x) *p = &x; return sizeof(typeof(1.0f)) == 4 && *p == 1; }
+auto | - | exits 1 | int main(void) { auto x = 1.5f; static auto y = 2; return sizeof x == 4 && y == 2; }
+constexpr | - | exits 7 | constexpr int n = 3; int a[n + 1]; struct S { int a, b; }; constexpr struct S s = {1, 2}; static int x = s.b + n; int main(void) { return x + s.b; }
+null-pointer-constant | - | exits 1 | int main(void) { int *p = nullptr, *q = 0; typeof(nullptr) n = nullptr; return p == q && !n && p == n; }
+conditional-type | - | exits 1 | int main(void) { int x = 1; void *p = &x; return sizeof(0 ? 1 : 1.0) == 8 && *(1 ? &x : p == 0 ? &x : 0) == 1; }
+short-circuit | - | exits 1 | int n; int f(void) { return ++n; } int main(void) { 0 && f(); 1 || f(); return n + 1; }
+comma | - | exits 3 | int main(void) { int i = 1; i++, i++; return i; }
+switch | - | exits 6 | int main(void) { int s = 0; for (int i = 0; i < 4; i++) switch (i) { case 0: s += 1; case 1: s += 1; break; default: s += 1; continue; } return s + 1; }
+switch-into-a-loop | - | exits 7 | int main(void) { int n = 7, s = 0; switch (n % 4) { case 0: do { s++; case 3: s++; case 2: s++; case 1: s++; } while ((n -= 4) > 0); } return s; }
+goto | - | exits 5 | int main(void) { int i = 0; again: if (++i < 5) goto again; return i; }
+loops | - | exits 10 | int main(void) { int s = 0; for (int i = 0; ; i++) { if (i == 5) break; s += i; } do ; while (0); while (s < 10) s++; return s; }
+recursion | - | exits 120 | int f(int n) { return n ? n * f(n - 1) : 1; } int main(void) { return f(5); }
+static-in-a-function | - | exits 3 | int f(void) { static int n; return ++n; } int main(void) { f(); f(); return f(); }
+tentative | - | exits 2 | int x; int x = 2; int x; int main(void) { return x; }
+hidden-names | - | exits 1 | int x = 1; int main(void) { int x = 2; { extern int x; return x; } }
+alignment | - | exits 1 | alignas(64) char a; int main(void) { return (unsigned long)&a % 64 == 0 && alignof(double) == 8; }
+order-of-operands | runs=12 | exits 3: ab or exits 3: ba | #include <stdio.h>⏎int a(void) { putchar('a'); return 1; } int b(void) { putchar('b'); return 2; } int main(void) { return a() + b(); }
+order-of-arguments | runs=12 | exits 12 or exits 21 | int n; int next(void) { return ++n; } int f(int a, int b) { return 10 * a + b; } int main(void) { return f(next(), next()); }
+order-of-an-initializer | runs=12 | exits 12 or exits 21 | int n; int next(void) { return ++n; } int main(void) { int a[2] = {next(), next()}; return 10 * a[0] + a[1]; }
+calls-do-not-interleave | runs=40 | exits 0: aabb or exits 0: bbaa | #include <stdio.h>⏎int f(int c) { putchar(c); putchar(c); return 0; } int main(void) { return f('a') + f('b'); }
+size-expression | runs=12 | exits 0 or exits 1 | int main(void) { int n = 0, m = 2; (void)sizeof(int (*)[(n++, m)]); return n; }
+unnamed-padding | - | exits 1 | struct { char a; int b; } s; int main(void) { return sizeof s == 8 && ((unsigned char *)&s)[5] == 0; }

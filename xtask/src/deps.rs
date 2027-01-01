@@ -23,8 +23,9 @@ const GRAPH: &[(&str, &[&str])] = &[
     ("Crypto", &[]),
     ("Raster", &[]),
     ("Wasm", &[]),
-    ("IsoC", &["Unicode"]),
-    ("IsoCpp", &["Unicode", "IsoC"]),
+    ("Atomics", &[]),
+    ("IsoC", &["Unicode", "Atomics"]),
+    ("IsoCpp", &["Unicode", "Atomics", "IsoC"]),
     ("Fonts", &["Unicode", "Compression", "Raster"]),
     ("Codecs", &["Raster", "Compression", "Crypto"]),
     ("Images", &["Compression", "Raster", "Codecs"]),
@@ -461,8 +462,9 @@ mod tests {
             ("Crypto", ""),
             ("Raster", ""),
             ("Wasm", ""),
-            ("IsoC", "Unicode"),
-            ("IsoCpp", "Unicode IsoC"),
+            ("Atomics", ""),
+            ("IsoC", "Unicode Atomics"),
+            ("IsoCpp", "Unicode Atomics IsoC"),
             ("Fonts", "Unicode Compression Raster"),
             ("Codecs", "Raster Compression Crypto"),
             ("Images", "Compression Raster Codecs Crypto"),
@@ -495,7 +497,7 @@ mod tests {
         ] {
             assert_eq!(allowed(library), may.split_whitespace().collect(), "for {library}");
         }
-        assert_eq!(GRAPH.len(), 36);
+        assert_eq!(GRAPH.len(), 37);
         // What no build of everything has is imported by nothing that such a build has.
         for library in libraries().filter(|library| !is_apart(library)) {
             assert!(!allowed(library).iter().any(|below| is_apart(below)), "{library}");

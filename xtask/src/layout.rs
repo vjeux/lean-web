@@ -12,7 +12,7 @@ use crate::{gates, generate};
 
 /// The folders of `subprojects/`, and the Lean libraries of each.
 pub const SUB_PROJECTS: &[(&str, &[&str])] = &[
-    ("c-cpp", &["IsoC", "IsoCpp"]),
+    ("c-cpp", &["Atomics", "IsoC", "IsoCpp"]),
     ("codecs", &["Codecs", "Mp4"]),
     ("compression", &["Compression"]),
     ("crypto", &["Crypto"]),

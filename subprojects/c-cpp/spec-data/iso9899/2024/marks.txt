@@ -5,10 +5,10 @@
 3.7.p1/2 IsoC.IntegerProfile.byteBits
 3.12.p1/1 IsoC.Stop.refused
 3.12.p1/2 IsoC.Stop.refused
-3.17.p1/1 IsoC.Operator.member, IsoC.Placed.location
-3.17.p1/2 IsoC.Operator.member, IsoC.Placed.location
-3.22.p1/1 IsoC.Question
-3.22.p1/2 IsoC.Question
+3.17.p1/1 IsoC.Memory.noteBits, IsoC.Operator.member, IsoC.Placed.location
+3.17.p1/2 IsoC.Memory.noteBits, IsoC.Operator.member, IsoC.Placed.location
+3.22.p1/1 IsoC.Memory.anyValue, IsoC.Question
+3.22.p1/2 IsoC.Memory.anyValue, IsoC.Question
 3.23.p1/1 IsoC.Question
 3.23.p1/2 IsoC.Question
 3.30.p1/1 IsoC.Place.isCritical
@@ -71,10 +71,30 @@
 5.2.1.3.p3/3 IsoC.Stop.refused
 5.2.1.3.p3/4 reader
 5.2.2.1.p1/1 reader
+5.2.2.1.p1/3 IsoC.Machine.initializeAll
+5.2.2.1.p1/4 IsoC.Machine.initializeAll
 5.2.2.2.p1/1 reader
 5.2.2.2.p1/2 reader
 5.2.2.2.p2/1 reader
 5.2.2.3.1.p1/1 reader
+5.2.2.3.2.p1/1 IsoC.Machine.start
+5.2.2.3.2.p1/2 IsoC.Machine.start
+5.2.2.3.2.p1/3 IsoC.Machine.start
+5.2.2.3.2.p1/4 IsoC.Machine.start
+5.2.2.3.2.p1/5 IsoC.Machine.start
+5.2.2.3.2.p1/6 IsoC.Machine.start
+5.2.2.3.2.p1/7 IsoC.Machine.start
+5.2.2.3.2.p2/1 IsoC.Machine.start
+5.2.2.3.2.p2/2 IsoC.Machine.start
+5.2.2.3.2.p2/3 IsoC.Machine.start
+5.2.2.3.2.p2/4 IsoC.Machine.start
+5.2.2.3.2.p2/5 IsoC.Machine.start
+5.2.2.3.2.p2/6 IsoC.Machine.start
+5.2.2.3.2.p2/7 IsoC.Machine.start
+5.2.2.3.2.p2/8 IsoC.Machine.start
+5.2.2.3.2.p2/9 IsoC.Machine.newString, IsoC.Machine.start
+5.2.2.3.4.p1/1 IsoC.Library.exit, IsoC.Machine.deliver, IsoC.Machine.stepActivation
+5.2.2.3.4.p1/2 IsoC.Library.exit, IsoC.Machine.deliver
 5.2.2.4.p1/1 reader
 5.2.2.4.p2/1 IsoC.Touched
 5.2.2.4.p2/2 IsoC.Touched
@@ -87,17 +107,59 @@
 5.2.2.4.p3/5 IsoC.Order.oneByOne
 5.2.2.4.p3/6 IsoC.Order.oneByOne
 5.2.2.4.p4/2 reader
+5.2.2.4.p5/1 IsoC.Interrupted, IsoC.Machine.receive
+5.2.2.4.p5/2 IsoC.Interrupted, IsoC.Machine.receive
+5.2.2.4.p6/1 IsoC.Observation
+5.2.2.4.p6/2 IsoC.Observation
+5.2.2.4.p6/3 IsoC.Observation
+5.2.2.4.p6/4 IsoC.Observation
+5.2.2.4.p6/5 IsoC.Observation
+5.2.2.4.p6/6 IsoC.Observation
 5.2.2.4.p7/1 reader
 5.2.2.4.p8/1 reader
-5.2.2.5.p14/1 IsoC.Trace.sources
-5.2.2.5.p14/2 IsoC.Trace.sources
-5.2.2.5.p14/3 IsoC.Operators.isApart, IsoC.Trace.sources
-5.2.2.5.p14/4 IsoC.Trace.sources
-5.2.2.5.p14/5 IsoC.Trace.sources
-5.2.2.5.p14/6 IsoC.Trace.sources
-5.2.2.5.p14/7 IsoC.Trace.sources
-5.2.2.5.p14/8 IsoC.Trace.sources
-5.2.2.5.p14/9 IsoC.Trace.sources
+5.2.2.5.p1/1 IsoC.Machine.choose, IsoC.Shared
+5.2.2.5.p1/2 IsoC.Machine.choose, IsoC.Shared
+5.2.2.5.p1/3 IsoC.Machine.choose, IsoC.Shared
+5.2.2.5.p1/4 IsoC.Machine.choose, IsoC.Shared
+5.2.2.5.p2/1 IsoC.Shared
+5.2.2.5.p4/1 IsoC.Memory.noteBits, IsoC.Shared
+5.2.2.5.p5/1 IsoC.Shared
+5.2.2.5.p5/2 IsoC.Shared
+5.2.2.5.p5/3 IsoC.Shared
+5.2.2.5.p5/4 IsoC.Shared
+5.2.2.5.p5/5 Atomics.Event.isUpdate, IsoC.Machine.updateAtomic, IsoC.Shared
+5.2.2.5.p7/1 Atomics.History, IsoC.Memory.finish, IsoC.Shared
+5.2.2.5.p10/1 Atomics.State.given, IsoC.Shared
+5.2.2.5.p11/1 IsoC.Memory.give, IsoC.Shared
+5.2.2.5.p11/2 Atomics.State.act, IsoC.Shared
+5.2.2.5.p14/1 IsoC.Pending.sources, IsoC.Shared, IsoC.Trace.sources
+5.2.2.5.p14/2 IsoC.Pending.sources, IsoC.Shared, IsoC.Trace.sources
+5.2.2.5.p14/3 IsoC.Operators.isApart, IsoC.Pending.sources, IsoC.Shared, IsoC.Trace.sources
+5.2.2.5.p14/4 IsoC.Pending.sources, IsoC.Shared, IsoC.Trace.sources
+5.2.2.5.p14/5 IsoC.Pending.sources, IsoC.Shared, IsoC.Trace.sources
+5.2.2.5.p14/6 IsoC.Pending.sources, IsoC.Shared, IsoC.Trace.sources
+5.2.2.5.p14/7 IsoC.Pending.sources, IsoC.Shared, IsoC.Trace.sources
+5.2.2.5.p14/8 IsoC.Pending.sources, IsoC.Shared, IsoC.Trace.sources
+5.2.2.5.p14/9 IsoC.Pending.sources, IsoC.Shared, IsoC.Trace.sources
+5.2.2.5.p15/1 Atomics.State.act, Atomics.State.readable, IsoC.Followed.consumed, IsoC.Memory.dependencyOf, IsoC.Shared
+5.2.2.5.p15/2 Atomics.State.act, Atomics.State.readable, IsoC.Followed.consumed, IsoC.Memory.dependencyOf, IsoC.Shared
+5.2.2.5.p15/3 Atomics.State.act, Atomics.State.readable, IsoC.Followed.consumed, IsoC.Memory.dependencyOf, IsoC.Shared
+5.2.2.5.p16/1 Atomics.State.act, IsoC.Shared
+5.2.2.5.p16/2 Atomics.State.act, IsoC.Shared
+5.2.2.5.p16/3 Atomics.State.act, IsoC.Shared
+5.2.2.5.p16/4 Atomics.State.act, IsoC.Shared
+5.2.2.5.p18/1 IsoC.Shared
+5.2.2.5.p20/1 IsoC.Shared
+5.2.2.5.p20/2 IsoC.Shared
+5.2.2.5.p20/3 IsoC.Shared
+5.2.2.5.p20/4 IsoC.Shared
+5.2.2.5.p23/1 Atomics.State.readable, IsoC.Memory.begin_, IsoC.Memory.isOpen, IsoC.Shared
+5.2.2.5.p25/1 Atomics.State.keepPromise, Atomics.State.least, IsoC.Shared
+5.2.2.5.p27/1 Atomics.State.keepPromise, Atomics.State.least, IsoC.Shared
+5.2.2.5.p29/1 Atomics.State.keepPromise, Atomics.State.least, IsoC.Shared
+5.2.2.5.p31/1 Atomics.State.keepPromise, Atomics.State.least, IsoC.Shared
+5.2.2.5.p35/1 IsoC.Memory.note, IsoC.Shared
+5.2.2.5.p35/2 IsoC.Memory.note, IsoC.Shared
 5.3.1.p1/1 reader
 5.3.1.p1/2 reader
 5.3.1.p1/3 reader
@@ -474,33 +536,36 @@
 6.2.3.p1/2 head
 6.2.3.p1/4 IsoC.Tag
 6.2.3.p1/8 IsoC.Entity
-6.2.4.p2/1 IsoC.Place.isCritical
-6.2.4.p2/2 IsoC.Place.isCritical
-6.2.4.p2/3 IsoC.Place.isCritical
-6.2.4.p2/4 IsoC.Place.isCritical
-6.2.4.p2/5 IsoC.Place.isCritical
+6.2.4.p1/1 IsoC.Duration
+6.2.4.p1/2 IsoC.Duration
+6.2.4.p1/3 IsoC.Duration
+6.2.4.p2/1 IsoC.Machine.compute, IsoC.Memory.allocate, IsoC.Memory.begin_, IsoC.Memory.checkAccess, IsoC.Memory.checkUsable, IsoC.Memory.load, IsoC.Memory.locate, IsoC.Memory.move, IsoC.Memory.readBytes, IsoC.Memory.start, IsoC.Place.isCritical
+6.2.4.p2/2 IsoC.Machine.compute, IsoC.Memory.allocate, IsoC.Memory.begin_, IsoC.Memory.checkAccess, IsoC.Memory.checkUsable, IsoC.Memory.load, IsoC.Memory.locate, IsoC.Memory.move, IsoC.Memory.readBytes, IsoC.Memory.start, IsoC.Place.isCritical
+6.2.4.p2/3 IsoC.Machine.compute, IsoC.Memory.allocate, IsoC.Memory.begin_, IsoC.Memory.checkAccess, IsoC.Memory.checkUsable, IsoC.Memory.load, IsoC.Memory.locate, IsoC.Memory.move, IsoC.Memory.readBytes, IsoC.Memory.start, IsoC.Place.isCritical
+6.2.4.p2/4 IsoC.Machine.compute, IsoC.Memory.allocate, IsoC.Memory.begin_, IsoC.Memory.checkAccess, IsoC.Memory.checkUsable, IsoC.Memory.load, IsoC.Memory.locate, IsoC.Memory.move, IsoC.Memory.readBytes, IsoC.Memory.start, IsoC.Place.isCritical
+6.2.4.p2/5 IsoC.Machine.compute, IsoC.Memory.allocate, IsoC.Memory.begin_, IsoC.Memory.checkAccess, IsoC.Memory.checkUsable, IsoC.Memory.load, IsoC.Memory.locate, IsoC.Memory.move, IsoC.Memory.readBytes, IsoC.Memory.start, IsoC.Place.isCritical
 6.2.4.p3/1 IsoC.StaticObject
-6.2.4.p3/2 IsoC.StaticObject
-6.2.4.p4/1 IsoC.StaticObject
-6.2.4.p4/2 IsoC.StaticObject
-6.2.4.p4/3 IsoC.StaticObject
-6.2.4.p4/4 IsoC.StaticObject, IsoC.StorageProfile.sharesThreads
-6.2.4.p5/1 IsoC.AutomaticObject, IsoC.Translate.declareOne
-6.2.4.p5/2 IsoC.AutomaticObject, IsoC.StorageProfile.sharesThreads, IsoC.Translate.declareOne
-6.2.4.p6/1 IsoC.Statement.block
-6.2.4.p6/2 IsoC.Statement.block
-6.2.4.p6/3 IsoC.Statement.block
-6.2.4.p6/4 IsoC.Statement.block
-6.2.4.p6/5 IsoC.Statement.block, IsoC.Statement.declare
-6.2.4.p7/1 IsoC.Statement.declare
-6.2.4.p7/2 IsoC.Statement.declare
-6.2.4.p7/3 IsoC.Statement.declare
-6.2.4.p8/1 IsoC.Operator.keep, IsoC.Translate.member
-6.2.4.p8/2 IsoC.Operator.keep, IsoC.Translate.member
-6.2.4.p8/3 IsoC.Operator.keep, IsoC.Translate.member
-6.2.4.p8/4 IsoC.Operator.keep, IsoC.Translate.member
-6.2.4.p8/5 IsoC.Operator.keep, IsoC.Translate.member
-6.2.4.p8/6 IsoC.Operator.keep, IsoC.Translate.member
+6.2.4.p3/2 IsoC.Machine.initialBytes, IsoC.StaticObject
+6.2.4.p4/1 IsoC.Duration, IsoC.Memory.checkAccess, IsoC.StaticObject, IsoC.Thread.objects
+6.2.4.p4/2 IsoC.Duration, IsoC.Machine.startThread, IsoC.Memory.checkAccess, IsoC.StaticObject, IsoC.Thread.objects
+6.2.4.p4/3 IsoC.Duration, IsoC.Memory.checkAccess, IsoC.StaticObject, IsoC.Thread.objects
+6.2.4.p4/4 IsoC.Duration, IsoC.Memory.checkAccess, IsoC.StaticObject, IsoC.StorageProfile.sharesThreads, IsoC.Thread.objects
+6.2.4.p5/1 IsoC.AutomaticObject, IsoC.Duration, IsoC.Memory.checkAccess, IsoC.Translate.declareOne
+6.2.4.p5/2 IsoC.AutomaticObject, IsoC.Duration, IsoC.Memory.checkAccess, IsoC.StorageProfile.sharesThreads, IsoC.Translate.declareOne
+6.2.4.p6/1 IsoC.Machine.beginObjects, IsoC.Next.leave, IsoC.Statement.block
+6.2.4.p6/2 IsoC.Machine.beginObjects, IsoC.Next.leave, IsoC.Statement.block
+6.2.4.p6/3 IsoC.Machine.beginObjects, IsoC.Next.leave, IsoC.Statement.block
+6.2.4.p6/4 IsoC.Machine.beginObjects, IsoC.Machine.newObject, IsoC.Next.leave, IsoC.Statement.block
+6.2.4.p6/5 IsoC.Machine.beginObjects, IsoC.Next.leave, IsoC.Statement.block, IsoC.Statement.declare
+6.2.4.p7/1 IsoC.Machine.beginObjects, IsoC.Machine.compute, IsoC.Machine.jump, IsoC.Statement.declare
+6.2.4.p7/2 IsoC.Machine.beginObjects, IsoC.Machine.jump, IsoC.Statement.declare
+6.2.4.p7/3 IsoC.Machine.beginObjects, IsoC.Machine.jump, IsoC.Statement.declare
+6.2.4.p8/1 IsoC.Duration, IsoC.Memory.checkAccess, IsoC.Operator.keep, IsoC.Translate.member
+6.2.4.p8/2 IsoC.Duration, IsoC.Machine.perform, IsoC.Memory.checkAccess, IsoC.Operator.keep, IsoC.Translate.member
+6.2.4.p8/3 IsoC.Duration, IsoC.Evaluation.temporaries, IsoC.Memory.checkAccess, IsoC.Operator.keep, IsoC.Translate.member
+6.2.4.p8/4 IsoC.Duration, IsoC.Memory.checkAccess, IsoC.Operator.keep, IsoC.Translate.member
+6.2.4.p8/5 IsoC.Duration, IsoC.Memory.checkAccess, IsoC.Operator.keep, IsoC.Translate.member
+6.2.4.p8/6 IsoC.Duration, IsoC.Memory.checkAccess, IsoC.Operator.keep, IsoC.Translate.member
 6.2.5.p1/1 IsoC.decode
 6.2.5.p1/2 reader
 6.2.5.p1/3 IsoC.Ty.isObject
@@ -578,19 +643,24 @@
 6.2.5.p32/3 IsoC.Qualifiers, IsoC.StorageProfile.atomic
 6.2.5.p32/4 IsoC.Qualifiers
 6.2.5.p32/5 IsoC.Qualifiers
-6.2.6.1.p2/1 IsoC.IntegerProfile.bitPreciseLayout, IsoC.StorageProfile.isLittleEndian, IsoC.integerExtent
-6.2.6.1.p4/1 IsoC.writePart
-6.2.6.1.p4/2 IsoC.bytesOf, IsoC.writePart
-6.2.6.1.p4/3 IsoC.writePart
-6.2.6.1.p4/4 IsoC.writePart
-6.2.6.1.p4/5 IsoC.writePart
-6.2.6.1.p5/1 IsoC.Decoded.noValue, IsoC.integerOfBytes
-6.2.6.1.p5/2 IsoC.integerOfBytes
-6.2.6.1.p5/3 IsoC.integerOfBytes
-6.2.6.1.p5/4 IsoC.integerOfBytes
-6.2.6.1.p6/1 IsoC.Operator.member, IsoC.bytesOf, IsoC.paddingBeside
-6.2.6.1.p6/2 IsoC.Operator.member, IsoC.paddingBeside
-6.2.6.1.p7/1 IsoC.Operator.member, IsoC.paddingBeside
+6.2.6.1.p1/1 IsoC.Memory.store
+6.2.6.1.p2/1 IsoC.IntegerProfile.bitPreciseLayout, IsoC.Memory.store, IsoC.StorageProfile.isLittleEndian, IsoC.integerExtent
+6.2.6.1.p3/1 IsoC.Memory.store
+6.2.6.1.p4/1 IsoC.Memory.store, IsoC.writePart
+6.2.6.1.p4/2 IsoC.Memory.store, IsoC.bytesOf, IsoC.writePart
+6.2.6.1.p4/3 IsoC.Memory.store, IsoC.writePart
+6.2.6.1.p4/4 IsoC.Memory.store, IsoC.writePart
+6.2.6.1.p4/5 IsoC.Memory.store, IsoC.writePart
+6.2.6.1.p5/1 IsoC.Decoded.noValue, IsoC.Memory.anyValue, IsoC.Memory.store, IsoC.Memory.valueOf, IsoC.integerOfBytes
+6.2.6.1.p5/2 IsoC.Memory.anyValue, IsoC.Memory.store, IsoC.Memory.valueOf, IsoC.integerOfBytes
+6.2.6.1.p5/3 IsoC.Memory.anyValue, IsoC.Memory.store, IsoC.Memory.valueOf, IsoC.integerOfBytes
+6.2.6.1.p5/4 IsoC.Memory.anyValue, IsoC.Memory.store, IsoC.Memory.valueOf, IsoC.integerOfBytes
+6.2.6.1.p6/1 IsoC.Memory.store, IsoC.Operator.member, IsoC.bytesOf, IsoC.paddingBeside
+6.2.6.1.p6/2 IsoC.Memory.store, IsoC.Operator.member, IsoC.paddingBeside
+6.2.6.1.p7/1 IsoC.Memory.store, IsoC.Operator.member, IsoC.paddingBeside
+6.2.6.1.p8/1 IsoC.Memory.store
+6.2.6.1.p8/2 IsoC.Memory.store
+6.2.6.1.p9/1 IsoC.Memory.load, IsoC.Memory.store
 6.2.6.2.p1/1 IsoC.IntegerProfile.width
 6.2.6.2.p1/2 IsoC.IntegerProfile.least, IsoC.IntegerProfile.width
 6.2.6.2.p1/3 IsoC.IntegerProfile.width
@@ -656,93 +726,112 @@
 6.2.9.p2/2 IsoC.unitsOf
 6.2.9.p2/3 IsoC.unitsOf
 6.2.9.p2/4 IsoC.unitsOf
-6.3.1.p1/1 reader
-6.3.1.p1/2 reader
-6.3.1.p1/3 IsoC.Translate.converted
-6.3.2.1.p1/1 IsoC.IntegerType.rank
-6.3.2.1.p1/2 IsoC.IntegerType.rank
-6.3.2.1.p1/3 IsoC.IntegerType.rank
-6.3.2.1.p1/4 IsoC.IntegerType.order, IsoC.IntegerType.rank
-6.3.2.1.p1/5 IsoC.IntegerType.rank
-6.3.2.1.p1/6 IsoC.IntegerType.rank
-6.3.2.1.p1/7 IsoC.IntegerType.rank
-6.3.2.1.p1/8 IsoC.IntegerProfile.isExtendedHigher, IsoC.IntegerType.rank
-6.3.2.1.p1/9 IsoC.IntegerType.rank
-6.3.2.1.p1/10 IsoC.IntegerType.order, IsoC.IntegerType.rank
-6.3.2.1.p1/11 IsoC.IntegerType.rank, IsoC.promotedType
-6.3.2.1.p1/12 IsoC.IntegerProfile.isExtendedHigher, IsoC.IntegerType.rank
-6.3.2.1.p1/13 IsoC.IntegerType.rank
-6.3.2.1.p2/1 IsoC.IntegerType.promoted, IsoC.Translate.promoted
-6.3.2.1.p2/2 IsoC.IntegerType.promoted, IsoC.Translate.promoted
-6.3.2.1.p2/3 IsoC.IntegerType.promoted, IsoC.IntegerType.promotedBits, IsoC.Translate.promoted
-6.3.2.1.p2/4 IsoC.IntegerType.promoted, IsoC.IntegerType.promotedBits, IsoC.Translate.promoted
-6.3.2.1.p2/5 IsoC.IntegerType.promoted, IsoC.IntegerType.promotedBits, IsoC.Translate.promoted
-6.3.2.1.p2/6 IsoC.IntegerType.promoted, IsoC.Translate.promoted
-6.3.2.1.p2/7 IsoC.IntegerType.promoted, IsoC.Translate.promoted, IsoC.promotedType
-6.3.2.1.p4/2 reader
-6.3.2.2.p1/1 IsoC.Translate.convertedKnown, IsoC.convertArithmetic, IsoC.convertInteger, IsoC.isTrue
-6.3.2.3.p1/1 IsoC.convertArithmetic, IsoC.convertInteger
-6.3.2.3.p2/1 IsoC.convertArithmetic, IsoC.convertInteger
-6.3.2.3.p3/1 IsoC.IntegerProfile.overflowed, IsoC.convertArithmetic, IsoC.convertInteger
-6.3.2.4.p1/1 IsoC.Translate.convertedKnown, IsoC.convertArithmetic, IsoC.floatingToInteger
-6.3.2.4.p1/2 IsoC.Translate.convertedKnown, IsoC.convertArithmetic, IsoC.floatingToInteger
-6.3.2.4.p2/1 IsoC.convertArithmetic, IsoC.floatingToInteger
-6.3.2.4.p2/2 IsoC.convertArithmetic, IsoC.floatingToInteger
-6.3.2.4.p3/1 IsoC.Floating.ofInteger, IsoC.convertArithmetic
-6.3.2.4.p3/2 IsoC.Floating.ofInteger, IsoC.FloatingProfile.isCorrectlyRounded, IsoC.convertArithmetic
-6.3.2.4.p3/3 IsoC.Floating.ofInteger, IsoC.convertArithmetic
-6.3.2.4.p3/4 IsoC.Floating.ofInteger, IsoC.convertArithmetic
-6.3.2.4.p4/1 IsoC.Floating.ofInteger, IsoC.convertArithmetic
-6.3.2.4.p4/2 IsoC.Floating.ofInteger, IsoC.convertArithmetic
-6.3.2.5.p1/1 IsoC.Floating.convert, IsoC.convertArithmetic
-6.3.2.5.p2/1 IsoC.Floating.convert, IsoC.FloatingProfile.isCorrectlyRounded, IsoC.convertArithmetic
-6.3.2.5.p2/2 IsoC.Floating.convert, IsoC.convertArithmetic
-6.3.2.5.p3/1 IsoC.Floating.convert, IsoC.convertArithmetic
-6.3.2.5.p4/1 IsoC.Floating.convert, IsoC.convertArithmetic
-6.3.2.6.p1/1 IsoC.convertArithmetic
-6.3.2.7.p1/1 IsoC.convertArithmetic
-6.3.2.7.p2/1 IsoC.convertArithmetic
-6.3.2.8.p1/1 IsoC.Translate.usualConversions, IsoC.usual
-6.3.2.8.p1/2 IsoC.Translate.usualConversions, IsoC.usual
-6.3.2.8.p1/3 IsoC.Translate.usualConversions, IsoC.usual
-6.3.2.8.p1/4 IsoC.Translate.usualConversions, IsoC.usual
-6.3.2.8.p1/5 IsoC.Translate.usualConversions, IsoC.usual
-6.3.2.8.p1/6 IsoC.Translate.usualConversions, IsoC.usual
-6.3.2.8.p1/7 IsoC.FloatingType.common, IsoC.Translate.usualConversions, IsoC.usual
-6.3.2.8.p1/8 IsoC.FloatingType.common, IsoC.Translate.usualConversions, IsoC.usual
-6.3.2.8.p1/9 IsoC.FloatingType.common, IsoC.Translate.usualConversions, IsoC.usual
-6.3.2.8.p1/10 IsoC.FloatingType.common, IsoC.Translate.usualConversions, IsoC.usual
-6.3.2.8.p1/11 IsoC.FloatingType.common, IsoC.Translate.usualConversions, IsoC.usual
-6.3.2.8.p1/12 IsoC.FloatingType.common, IsoC.Translate.usualConversions, IsoC.usual
-6.3.2.8.p1/13 IsoC.Translate.usualConversions, IsoC.usual
-6.3.2.8.p1/14 IsoC.IntegerType.common, IsoC.Translate.usualConversions, IsoC.usual
-6.3.2.8.p1/15 IsoC.IntegerType.common, IsoC.Translate.usualConversions, IsoC.usual
-6.3.2.8.p1/16 IsoC.IntegerType.common, IsoC.Translate.usualConversions, IsoC.usual
-6.3.2.8.p1/17 IsoC.IntegerType.common, IsoC.Translate.usualConversions, IsoC.usual
-6.3.2.8.p1/18 IsoC.IntegerType.common, IsoC.Translate.usualConversions, IsoC.usual
-6.3.2.8.p1/19 IsoC.IntegerType.common, IsoC.Translate.usualConversions, IsoC.usual
-6.3.2.8.p1/20 IsoC.IntegerType.common, IsoC.Translate.usualConversions, IsoC.usual
-6.3.2.8.p2/2 reader
-6.3.3.1.p1/1 IsoC.Place.isCritical, IsoC.Translate.valueOf, IsoC.Typed.isPlace
-6.3.3.1.p1/2 IsoC.Place.isCritical, IsoC.Translate.valueOf
-6.3.3.1.p1/3 IsoC.Place.isCritical, IsoC.Translate.isModifiable, IsoC.Translate.valueOf
-6.3.3.1.p2/1 IsoC.Operator.load, IsoC.Translate.valueOf
-6.3.3.1.p2/2 IsoC.Operator.load, IsoC.Translate.valueOf
-6.3.3.1.p2/3 IsoC.Operator.load, IsoC.Translate.valueOf
-6.3.3.1.p2/4 IsoC.AutomaticObject.isUntouched, IsoC.Operator.load, IsoC.Translate.touch, IsoC.Translate.valueOf
-6.3.3.1.p3/1 IsoC.Operator.decay, IsoC.Translate.valueOf
-6.3.3.1.p3/2 IsoC.Operator.decay, IsoC.Translate.valueOf
-6.3.3.1.p4/1 IsoC.Operator.address, IsoC.Translate.valueOf
-6.3.3.1.p4/2 IsoC.Operator.address, IsoC.Translate.valueOf
-6.3.3.2.p1/1 IsoC.Translate.discarded
-6.3.3.2.p1/2 IsoC.Translate.discarded
-6.3.3.2.p1/3 IsoC.Translate.discarded
-6.3.3.3.p3/1 IsoC.Known.isNull, IsoC.Translate.convertedKnown, IsoC.Typed.isNullConstant, IsoC.nullPointer
-6.3.3.3.p3/2 IsoC.Known.isNull, IsoC.Translate.convertedKnown, IsoC.Typed.isNullConstant, IsoC.nullPointer
-6.3.3.3.p5/2 IsoC.StorageProfile.ofAddress
-6.3.3.3.p6/2 IsoC.StorageProfile.ofAddress
-6.3.3.3.p8/1 IsoC.Place.isCritical
-6.3.3.3.p8/2 IsoC.Place.isCritical
+6.3.1.p1/1 IsoC.Machine.convert
+6.3.1.p1/2 IsoC.Machine.convert
+6.3.1.p1/3 IsoC.Machine.convert, IsoC.Translate.converted
+6.3.1.p2/1 IsoC.Machine.convert
+6.3.2.1.p1/1 IsoC.IntegerType.rank, IsoC.Machine.convert
+6.3.2.1.p1/2 IsoC.IntegerType.rank, IsoC.Machine.convert
+6.3.2.1.p1/3 IsoC.IntegerType.rank, IsoC.Machine.convert
+6.3.2.1.p1/4 IsoC.IntegerType.order, IsoC.IntegerType.rank, IsoC.Machine.convert
+6.3.2.1.p1/5 IsoC.IntegerType.rank, IsoC.Machine.convert
+6.3.2.1.p1/6 IsoC.IntegerType.rank, IsoC.Machine.convert
+6.3.2.1.p1/7 IsoC.IntegerType.rank, IsoC.Machine.convert
+6.3.2.1.p1/8 IsoC.IntegerProfile.isExtendedHigher, IsoC.IntegerType.rank, IsoC.Machine.convert
+6.3.2.1.p1/9 IsoC.IntegerType.rank, IsoC.Machine.convert
+6.3.2.1.p1/10 IsoC.IntegerType.order, IsoC.IntegerType.rank, IsoC.Machine.convert
+6.3.2.1.p1/11 IsoC.IntegerType.rank, IsoC.Machine.convert, IsoC.promotedType
+6.3.2.1.p1/12 IsoC.IntegerProfile.isExtendedHigher, IsoC.IntegerType.rank, IsoC.Machine.convert
+6.3.2.1.p1/13 IsoC.IntegerType.rank, IsoC.Machine.convert
+6.3.2.1.p2/1 IsoC.IntegerType.promoted, IsoC.Machine.convert, IsoC.Translate.promoted
+6.3.2.1.p2/2 IsoC.IntegerType.promoted, IsoC.Machine.convert, IsoC.Translate.promoted
+6.3.2.1.p2/3 IsoC.IntegerType.promoted, IsoC.IntegerType.promotedBits, IsoC.Machine.convert, IsoC.Translate.promoted
+6.3.2.1.p2/4 IsoC.IntegerType.promoted, IsoC.IntegerType.promotedBits, IsoC.Machine.convert, IsoC.Translate.promoted
+6.3.2.1.p2/5 IsoC.IntegerType.promoted, IsoC.IntegerType.promotedBits, IsoC.Machine.convert, IsoC.Translate.promoted
+6.3.2.1.p2/6 IsoC.IntegerType.promoted, IsoC.Machine.convert, IsoC.Translate.promoted
+6.3.2.1.p2/7 IsoC.IntegerType.promoted, IsoC.Machine.convert, IsoC.Translate.promoted, IsoC.promotedType
+6.3.2.1.p4/1 IsoC.Machine.convert
+6.3.2.1.p4/2 IsoC.Machine.convert
+6.3.2.2.p1/1 IsoC.Machine.convert, IsoC.Translate.convertedKnown, IsoC.convertArithmetic, IsoC.convertInteger, IsoC.isTrue
+6.3.2.3.p1/1 IsoC.Machine.convert, IsoC.convertArithmetic, IsoC.convertInteger
+6.3.2.3.p2/1 IsoC.Machine.convert, IsoC.convertArithmetic, IsoC.convertInteger
+6.3.2.3.p3/1 IsoC.IntegerProfile.overflowed, IsoC.Machine.convert, IsoC.convertArithmetic, IsoC.convertInteger
+6.3.2.4.p1/1 IsoC.Machine.convert, IsoC.Translate.convertedKnown, IsoC.convertArithmetic, IsoC.floatingToInteger
+6.3.2.4.p1/2 IsoC.Machine.convert, IsoC.Translate.convertedKnown, IsoC.convertArithmetic, IsoC.floatingToInteger
+6.3.2.4.p2/1 IsoC.Machine.convert, IsoC.convertArithmetic, IsoC.floatingToInteger
+6.3.2.4.p2/2 IsoC.Machine.convert, IsoC.convertArithmetic, IsoC.floatingToInteger
+6.3.2.4.p3/1 IsoC.Floating.ofInteger, IsoC.Machine.convert, IsoC.convertArithmetic
+6.3.2.4.p3/2 IsoC.Floating.ofInteger, IsoC.FloatingProfile.isCorrectlyRounded, IsoC.Machine.convert, IsoC.convertArithmetic
+6.3.2.4.p3/3 IsoC.Floating.ofInteger, IsoC.Machine.convert, IsoC.convertArithmetic
+6.3.2.4.p3/4 IsoC.Floating.ofInteger, IsoC.Machine.convert, IsoC.convertArithmetic
+6.3.2.4.p4/1 IsoC.Floating.ofInteger, IsoC.Machine.convert, IsoC.convertArithmetic
+6.3.2.4.p4/2 IsoC.Floating.ofInteger, IsoC.Machine.convert, IsoC.convertArithmetic
+6.3.2.5.p1/1 IsoC.Floating.convert, IsoC.Machine.convert, IsoC.convertArithmetic
+6.3.2.5.p2/1 IsoC.Floating.convert, IsoC.FloatingProfile.isCorrectlyRounded, IsoC.Machine.convert, IsoC.convertArithmetic
+6.3.2.5.p2/2 IsoC.Floating.convert, IsoC.Machine.convert, IsoC.convertArithmetic
+6.3.2.5.p3/1 IsoC.Floating.convert, IsoC.Machine.convert, IsoC.convertArithmetic
+6.3.2.5.p4/1 IsoC.Floating.convert, IsoC.Machine.convert, IsoC.convertArithmetic
+6.3.2.6.p1/1 IsoC.Machine.convert, IsoC.convertArithmetic
+6.3.2.7.p1/1 IsoC.Machine.convert, IsoC.convertArithmetic
+6.3.2.7.p2/1 IsoC.Machine.convert, IsoC.convertArithmetic
+6.3.2.8.p1/1 IsoC.Machine.convert, IsoC.Translate.usualConversions, IsoC.usual
+6.3.2.8.p1/2 IsoC.Machine.convert, IsoC.Translate.usualConversions, IsoC.usual
+6.3.2.8.p1/3 IsoC.Machine.convert, IsoC.Translate.usualConversions, IsoC.usual
+6.3.2.8.p1/4 IsoC.Machine.convert, IsoC.Translate.usualConversions, IsoC.usual
+6.3.2.8.p1/5 IsoC.Machine.convert, IsoC.Translate.usualConversions, IsoC.usual
+6.3.2.8.p1/6 IsoC.Machine.convert, IsoC.Translate.usualConversions, IsoC.usual
+6.3.2.8.p1/7 IsoC.FloatingType.common, IsoC.Machine.convert, IsoC.Translate.usualConversions, IsoC.usual
+6.3.2.8.p1/8 IsoC.FloatingType.common, IsoC.Machine.convert, IsoC.Translate.usualConversions, IsoC.usual
+6.3.2.8.p1/9 IsoC.FloatingType.common, IsoC.Machine.convert, IsoC.Translate.usualConversions, IsoC.usual
+6.3.2.8.p1/10 IsoC.FloatingType.common, IsoC.Machine.convert, IsoC.Translate.usualConversions, IsoC.usual
+6.3.2.8.p1/11 IsoC.FloatingType.common, IsoC.Machine.convert, IsoC.Translate.usualConversions, IsoC.usual
+6.3.2.8.p1/12 IsoC.FloatingType.common, IsoC.Machine.convert, IsoC.Translate.usualConversions, IsoC.usual
+6.3.2.8.p1/13 IsoC.Machine.convert, IsoC.Translate.usualConversions, IsoC.usual
+6.3.2.8.p1/14 IsoC.IntegerType.common, IsoC.Machine.convert, IsoC.Translate.usualConversions, IsoC.usual
+6.3.2.8.p1/15 IsoC.IntegerType.common, IsoC.Machine.convert, IsoC.Translate.usualConversions, IsoC.usual
+6.3.2.8.p1/16 IsoC.IntegerType.common, IsoC.Machine.convert, IsoC.Translate.usualConversions, IsoC.usual
+6.3.2.8.p1/17 IsoC.IntegerType.common, IsoC.Machine.convert, IsoC.Translate.usualConversions, IsoC.usual
+6.3.2.8.p1/18 IsoC.IntegerType.common, IsoC.Machine.convert, IsoC.Translate.usualConversions, IsoC.usual
+6.3.2.8.p1/19 IsoC.IntegerType.common, IsoC.Machine.convert, IsoC.Translate.usualConversions, IsoC.usual
+6.3.2.8.p1/20 IsoC.IntegerType.common, IsoC.Machine.convert, IsoC.Translate.usualConversions, IsoC.usual
+6.3.2.8.p2/1 IsoC.Machine.convert
+6.3.2.8.p2/2 IsoC.Machine.convert
+6.3.3.1.p1/1 IsoC.Machine.convert, IsoC.Memory.locate, IsoC.Place.isCritical, IsoC.Translate.valueOf, IsoC.Typed.isPlace
+6.3.3.1.p1/2 IsoC.Machine.convert, IsoC.Memory.locate, IsoC.Place.isCritical, IsoC.Translate.valueOf
+6.3.3.1.p1/3 IsoC.Machine.convert, IsoC.Memory.locate, IsoC.Place.isCritical, IsoC.Translate.isModifiable, IsoC.Translate.valueOf
+6.3.3.1.p2/1 IsoC.Machine.convert, IsoC.Machine.load, IsoC.Memory.checkAlignment, IsoC.Memory.load, IsoC.Memory.valueOf, IsoC.Operator.load, IsoC.Translate.valueOf
+6.3.3.1.p2/2 IsoC.Machine.convert, IsoC.Machine.load, IsoC.Memory.checkAlignment, IsoC.Memory.load, IsoC.Memory.valueOf, IsoC.Operator.load, IsoC.Translate.valueOf
+6.3.3.1.p2/3 IsoC.Machine.convert, IsoC.Machine.load, IsoC.Memory.checkAlignment, IsoC.Memory.load, IsoC.Memory.valueOf, IsoC.Operator.load, IsoC.Translate.valueOf
+6.3.3.1.p2/4 IsoC.AutomaticObject.isUntouched, IsoC.Machine.convert, IsoC.Machine.load, IsoC.Memory.checkAlignment, IsoC.Memory.load, IsoC.Memory.valueOf, IsoC.Operator.load, IsoC.Storage.isUntouched, IsoC.Translate.touch, IsoC.Translate.valueOf
+6.3.3.1.p3/1 IsoC.Machine.convert, IsoC.Operator.decay, IsoC.Translate.valueOf
+6.3.3.1.p3/2 IsoC.Machine.convert, IsoC.Operator.decay, IsoC.Translate.valueOf
+6.3.3.1.p4/1 IsoC.Machine.convert, IsoC.Operator.address, IsoC.Translate.valueOf
+6.3.3.1.p4/2 IsoC.Machine.convert, IsoC.Operator.address, IsoC.Translate.valueOf
+6.3.3.2.p1/1 IsoC.Machine.convert, IsoC.Translate.discarded
+6.3.3.2.p1/2 IsoC.Machine.convert, IsoC.Translate.discarded
+6.3.3.2.p1/3 IsoC.Machine.convert, IsoC.Translate.discarded
+6.3.3.3.p1/1 IsoC.Machine.convert
+6.3.3.3.p1/2 IsoC.Machine.convert
+6.3.3.3.p2/1 IsoC.Machine.convert
+6.3.3.3.p3/1 IsoC.Known.isNull, IsoC.Machine.convert, IsoC.Translate.convertedKnown, IsoC.Typed.isNullConstant, IsoC.nullPointer
+6.3.3.3.p3/2 IsoC.Known.isNull, IsoC.Machine.convert, IsoC.Translate.convertedKnown, IsoC.Typed.isNullConstant, IsoC.nullPointer
+6.3.3.3.p4/1 IsoC.Machine.convert
+6.3.3.3.p4/2 IsoC.Machine.convert
+6.3.3.3.p5/1 IsoC.Machine.convert
+6.3.3.3.p5/2 IsoC.Machine.convert, IsoC.StorageProfile.ofAddress
+6.3.3.3.p6/1 IsoC.Machine.convert
+6.3.3.3.p6/2 IsoC.Machine.convert, IsoC.StorageProfile.ofAddress
+6.3.3.3.p6/3 IsoC.Machine.convert
+6.3.3.3.p6/4 IsoC.Machine.convert
+6.3.3.3.p7/1 IsoC.Machine.convert
+6.3.3.3.p7/2 IsoC.Machine.convert
+6.3.3.3.p7/3 IsoC.Machine.convert
+6.3.3.3.p7/4 IsoC.Machine.convert
+6.3.3.3.p7/5 IsoC.Machine.convert
+6.3.3.3.p8/1 IsoC.Machine.convert, IsoC.Place.isCritical
+6.3.3.3.p8/2 IsoC.Machine.convert, IsoC.Place.isCritical
+6.3.3.4.p1/1 IsoC.Machine.convert
+6.3.3.4.p2/1 IsoC.Machine.convert
 6.4.1.p1/1 IsoC.elementsOf, IsoC.lexicalProse, IsoC.tokensOf
 6.4.1.p1/2 IsoC.elementsOf, IsoC.lexicalProse, IsoC.tokensOf
 6.4.1.p2/1 IsoC.conditionOf, IsoC.lexemeOf
@@ -966,8 +1055,8 @@
 6.4.6.p6/6 IsoC.Encoding.type, IsoC.Translate.literal, IsoC.stringLiteral, IsoC.unitsOf
 6.4.6.p6/7 IsoC.Encoding.type, IsoC.Translate.literal, IsoC.stringLiteral, IsoC.unitsOf
 6.4.6.p6/8 IsoC.Encoding.type, IsoC.Translate.literal, IsoC.stringLiteral, IsoC.unitsOf
-6.4.6.p7/1 IsoC.Place.isCritical, IsoC.StaticObject.isLiteral
-6.4.6.p7/2 IsoC.Place.isCritical, IsoC.StaticObject.isLiteral
+6.4.6.p7/1 IsoC.Memory.checkAccess, IsoC.Place.isCritical, IsoC.StaticObject.isLiteral
+6.4.6.p7/2 IsoC.Memory.checkAccess, IsoC.Place.isCritical, IsoC.StaticObject.isLiteral, IsoC.Storage.isLiteral
 6.4.7.p2/1 reader
 6.4.7.p2/2 reader
 6.4.7.p2/3 reader
@@ -984,338 +1073,338 @@
 6.4.10.p1/2 IsoC.commentAt
 6.4.10.p2/1 IsoC.commentAt
 6.4.10.p2/2 IsoC.commentAt
-6.5.1.p1/1 IsoC.Parts.expression, IsoC.Translate.expressionOf
-6.5.1.p1/2 IsoC.Parts.expression, IsoC.Trace.settled, IsoC.Translate.expressionOf
-6.5.1.p2/1 IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.isUnsequenced
-6.5.1.p2/2 IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.isUnsequenced
-6.5.1.p3/1 IsoC.Parts.expression, IsoC.Translate.expressionOf
-6.5.1.p3/2 IsoC.Order.free, IsoC.Parts.expression, IsoC.Translate.expressionOf
-6.5.1.p4/1 IsoC.Parts.expression, IsoC.Translate.expressionOf
-6.5.1.p4/2 IsoC.Parts.expression, IsoC.Translate.expressionOf
-6.5.1.p5/1 IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.floatingBinary, IsoC.integerResult
-6.5.1.p6/1 IsoC.Parts.expression, IsoC.Translate.expressionOf
-6.5.1.p6/2 IsoC.Parts.expression, IsoC.Translate.expressionOf
-6.5.1.p6/3 IsoC.Parts.expression, IsoC.Translate.expressionOf
-6.5.1.p6/4 IsoC.Parts.expression, IsoC.Translate.expressionOf
-6.5.1.p7/1 IsoC.Parts.expression, IsoC.Translate.expressionOf
-6.5.1.p7/2 IsoC.Parts.expression, IsoC.Translate.expressionOf
-6.5.1.p7/3 IsoC.Parts.expression, IsoC.Translate.expressionOf
-6.5.1.p7/4 IsoC.Parts.expression, IsoC.Translate.expressionOf
-6.5.1.p7/5 IsoC.Parts.expression, IsoC.Translate.expressionOf
-6.5.1.p7/6 IsoC.Parts.expression, IsoC.Translate.expressionOf
-6.5.1.p7/7 IsoC.Parts.expression, IsoC.Translate.expressionOf
-6.5.1.p8/1 IsoC.FloatingProfile.contracts, IsoC.Parts.expression, IsoC.Translate.expressionOf
-6.5.1.p8/2 IsoC.FloatingProfile.contracts, IsoC.Parts.expression, IsoC.Translate.expressionOf
-6.5.1.p8/3 IsoC.FloatingProfile.contracts, IsoC.Parts.expression, IsoC.Translate.expressionOf
-6.5.1.p9/1 IsoC.Parts.expression, IsoC.Translate.expressionOf
-6.5.2.p1/1 IsoC.Parts.expression, IsoC.Translate.expressionOf
-6.5.2.p2/1 IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.Translate.identifier
-6.5.2.p3/1 IsoC.Operator.object, IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.Translate.identifier
-6.5.2.p3/2 IsoC.Operator.function, IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.Translate.identifier
-6.5.2.p4/1 IsoC.Parts.expression, IsoC.Translate.constant, IsoC.Translate.expressionOf
-6.5.2.p4/2 IsoC.Parts.expression, IsoC.Translate.constant, IsoC.Translate.expressionOf
-6.5.2.p5/1 IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.Translate.literal
-6.5.2.p5/2 IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.Translate.literal
-6.5.2.p6/1 IsoC.Parts.expression, IsoC.Translate.expressionOf
-6.5.2.p6/2 IsoC.Parts.expression, IsoC.Translate.expressionOf
-6.5.2.p7/1 IsoC.Parts.expression, IsoC.Translate.expressionOf
-6.5.2.p7/2 IsoC.Parts.expression, IsoC.Translate.expressionOf
-6.5.2.1.p1/1 IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.Translate.genericSelection
-6.5.2.1.p1/2 IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.Translate.genericSelection
-6.5.2.1.p1/3 IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.Translate.genericSelection
-6.5.2.1.p2/1 IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.Translate.genericSelection
-6.5.2.1.p2/2 IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.Translate.genericSelection
-6.5.2.1.p2/3 IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.Translate.genericSelection
-6.5.2.1.p2/4 IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.Translate.genericSelection
-6.5.2.1.p2/5 IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.Translate.genericSelection
-6.5.2.1.p2/6 IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.Translate.genericSelection
-6.5.2.1.p3/1 IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.Translate.genericSelection
-6.5.2.1.p3/2 IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.Translate.genericSelection
-6.5.2.1.p3/3 IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.Translate.genericSelection
-6.5.2.1.p3/4 IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.Translate.genericSelection
-6.5.2.1.p4/1 IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.Translate.genericSelection
-6.5.2.1.p4/2 IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.Translate.genericSelection
-6.5.3.1.p1/1 IsoC.Parts.expression, IsoC.Translate.expressionOf
-6.5.3.1.p1/2 IsoC.Parts.expression, IsoC.Translate.expressionOf
-6.5.3.2.p1/1 IsoC.Parts.expression, IsoC.Translate.expressionOf
-6.5.3.2.p2/1 IsoC.Parts.expression, IsoC.Translate.expressionOf
-6.5.3.2.p2/2 IsoC.Parts.expression, IsoC.Translate.expressionOf
-6.5.3.2.p2/3 IsoC.Parts.expression, IsoC.Translate.expressionOf
-6.5.3.2.p3/1 IsoC.Parts.expression, IsoC.Translate.expressionOf
-6.5.3.2.p3/2 IsoC.Parts.expression, IsoC.Translate.expressionOf
-6.5.3.2.p3/3 IsoC.Parts.expression, IsoC.Translate.expressionOf
-6.5.3.3.p1/1 IsoC.Operator.call, IsoC.Parts.expression, IsoC.Translate.call, IsoC.Translate.expressionOf
-6.5.3.3.p2/1 IsoC.Operator.call, IsoC.Parts.expression, IsoC.Translate.call, IsoC.Translate.expressionOf
-6.5.3.3.p2/2 IsoC.Operator.call, IsoC.Parts.expression, IsoC.Translate.call, IsoC.Translate.expressionOf
-6.5.3.3.p3/1 IsoC.Operator.call, IsoC.Parts.expression, IsoC.Translate.call, IsoC.Translate.expressionOf
-6.5.3.3.p3/2 IsoC.Operator.call, IsoC.Parts.expression, IsoC.Translate.call, IsoC.Translate.expressionOf
-6.5.3.3.p3/3 IsoC.Operator.call, IsoC.Parts.expression, IsoC.Translate.call, IsoC.Translate.expressionOf
-6.5.3.3.p4/1 IsoC.Operator.call, IsoC.Parts.expression, IsoC.Translate.call, IsoC.Translate.expressionOf
-6.5.3.3.p4/2 IsoC.Operator.call, IsoC.Parts.expression, IsoC.Translate.call, IsoC.Translate.expressionOf
-6.5.3.3.p5/1 IsoC.Operator.call, IsoC.Parts.expression, IsoC.Translate.call, IsoC.Translate.expressionOf
-6.5.3.3.p5/2 IsoC.Operator.call, IsoC.Parts.expression, IsoC.Translate.call, IsoC.Translate.expressionOf
-6.5.3.3.p6/1 IsoC.Operator.call, IsoC.Parts.expression, IsoC.Translate.call, IsoC.Translate.expressionOf
-6.5.3.3.p6/2 IsoC.Operator.call, IsoC.Parts.expression, IsoC.Translate.call, IsoC.Translate.expressionOf
-6.5.3.3.p6/3 IsoC.Operator.call, IsoC.Parts.expression, IsoC.Translate.call, IsoC.Translate.expressionOf
-6.5.3.3.p6/4 IsoC.Operator.call, IsoC.Parts.expression, IsoC.Translate.call, IsoC.Translate.expressionOf
-6.5.3.3.p6/5 IsoC.Operator.call, IsoC.Parts.expression, IsoC.Translate.call, IsoC.Translate.expressionOf
-6.5.3.3.p7/1 IsoC.Operator.call, IsoC.Parts.expression, IsoC.Place.isCritical, IsoC.Translate.call, IsoC.Translate.expressionOf
-6.5.3.3.p8/1 IsoC.Expression.resume, IsoC.Operator.call, IsoC.Operators.isSequencePoint, IsoC.Parts.expression, IsoC.Translate.call, IsoC.Translate.expressionOf
-6.5.3.3.p8/2 IsoC.Expression.resume, IsoC.Expression.waiting, IsoC.Operator.call, IsoC.Parts.expression, IsoC.Translate.call, IsoC.Translate.expressionOf
-6.5.3.3.p9/1 IsoC.Operator.call, IsoC.Parts.expression, IsoC.Translate.call, IsoC.Translate.expressionOf
-6.5.3.4.p1/1 IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.Translate.member
-6.5.3.4.p2/1 IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.Translate.member
-6.5.3.4.p3/1 IsoC.Operator.member, IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.Translate.member
-6.5.3.4.p3/2 IsoC.Operator.member, IsoC.Operator.part, IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.Translate.member
-6.5.3.4.p3/3 IsoC.Operator.member, IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.Translate.member
-6.5.3.4.p4/1 IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.Translate.member
-6.5.3.4.p4/2 IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.Translate.member
-6.5.3.4.p4/3 IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.Translate.member
-6.5.3.4.p5/1 IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.Translate.member
-6.5.3.4.p6/1 IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.Translate.member
-6.5.3.4.p6/2 IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.Translate.member
-6.5.3.5.p1/1 IsoC.Operation, IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.Translate.increment
-6.5.3.5.p2/1 IsoC.Operation, IsoC.Operator.update, IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.Translate.increment
-6.5.3.5.p2/2 IsoC.Operation, IsoC.Operator.update, IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.Translate.increment
-6.5.3.5.p2/3 IsoC.Operation, IsoC.Operator.update, IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.Translate.increment
-6.5.3.5.p2/4 IsoC.Operation, IsoC.Operator.update, IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.Translate.increment
-6.5.3.5.p2/5 IsoC.Operation, IsoC.Operator.update, IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.Translate.increment
-6.5.3.5.p2/6 IsoC.Operation, IsoC.Operator.update, IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.Translate.increment
-6.5.3.5.p3/1 IsoC.Operation, IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.Translate.increment
-6.5.3.6.p1/1 IsoC.Parts.expression, IsoC.Translate.compoundLiteral, IsoC.Translate.expressionOf
-6.5.3.6.p1/2 IsoC.Parts.expression, IsoC.Translate.compoundLiteral, IsoC.Translate.expressionOf
-6.5.3.6.p2/1 IsoC.Parts.expression, IsoC.Translate.compoundLiteral, IsoC.Translate.expressionOf
-6.5.3.6.p3/1 IsoC.Parts.expression, IsoC.Translate.compoundLiteral, IsoC.Translate.expressionOf
-6.5.3.6.p4/1 IsoC.Parts.expression, IsoC.Translate.compoundLiteral, IsoC.Translate.expressionOf
-6.5.3.6.p4/2 IsoC.Parts.expression, IsoC.Translate.compoundLiteral, IsoC.Translate.expressionOf
-6.5.3.6.p4/3 IsoC.Parts.expression, IsoC.Translate.compoundLiteral, IsoC.Translate.expressionOf
-6.5.3.6.p4/4 IsoC.Parts.expression, IsoC.Translate.compoundLiteral, IsoC.Translate.expressionOf
-6.5.3.6.p4/5 IsoC.Parts.expression, IsoC.Translate.compoundLiteral, IsoC.Translate.expressionOf
-6.5.3.6.p5/1 IsoC.Parts.expression, IsoC.Translate.compoundLiteral, IsoC.Translate.expressionOf
-6.5.3.6.p5/2 IsoC.Parts.expression, IsoC.Translate.compoundLiteral, IsoC.Translate.expressionOf
-6.5.3.6.p5/3 IsoC.Parts.expression, IsoC.Translate.compoundLiteral, IsoC.Translate.expressionOf
-6.5.3.6.p5/4 IsoC.Parts.expression, IsoC.Translate.compoundLiteral, IsoC.Translate.expressionOf
-6.5.3.6.p5/5 IsoC.Parts.expression, IsoC.Translate.compoundLiteral, IsoC.Translate.expressionOf
-6.5.3.6.p6/1 IsoC.Parts.expression, IsoC.Translate.compoundLiteral, IsoC.Translate.expressionOf
-6.5.3.6.p7/1 IsoC.Parts.expression, IsoC.Translate.compoundLiteral, IsoC.Translate.expressionOf
-6.5.3.6.p7/2 IsoC.Parts.expression, IsoC.Translate.compoundLiteral, IsoC.Translate.expressionOf
-6.5.3.6.p7/3 IsoC.Parts.expression, IsoC.Translate.compoundLiteral, IsoC.Translate.expressionOf
-6.5.3.6.p8/1 IsoC.Parts.expression, IsoC.Translate.compoundLiteral, IsoC.Translate.expressionOf
-6.5.3.6.p9/1 IsoC.Parts.expression, IsoC.Translate.compoundLiteral, IsoC.Translate.expressionOf
-6.5.3.6.p10/1 IsoC.Parts.expression, IsoC.Translate.compoundLiteral, IsoC.Translate.expressionOf
-6.5.4.1.p1/1 IsoC.Parts.expression, IsoC.Translate.expressionOf
-6.5.4.1.p1/2 IsoC.Parts.expression, IsoC.Translate.expressionOf
-6.5.4.2.p1/1 IsoC.Operation, IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.Translate.increment
-6.5.4.2.p2/1 IsoC.Operation, IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.Translate.increment
-6.5.4.2.p2/2 IsoC.Operation, IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.Translate.increment
-6.5.4.2.p2/3 IsoC.Operation, IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.Translate.increment
-6.5.4.2.p2/4 IsoC.Operation, IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.Translate.increment
-6.5.4.2.p3/1 IsoC.Operation, IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.Translate.increment
-6.5.4.3.p1/1 IsoC.Parts.expression, IsoC.Translate.addressOf, IsoC.Translate.expressionOf
-6.5.4.3.p2/1 IsoC.Parts.expression, IsoC.Translate.addressOf, IsoC.Translate.expressionOf
-6.5.4.3.p3/1 IsoC.Parts.expression, IsoC.Translate.addressOf, IsoC.Translate.expressionOf
-6.5.4.3.p3/2 IsoC.Parts.expression, IsoC.Translate.addressOf, IsoC.Translate.expressionOf
-6.5.4.3.p3/3 IsoC.Parts.expression, IsoC.Translate.addressOf, IsoC.Translate.expressionOf
-6.5.4.3.p3/4 IsoC.Parts.expression, IsoC.Translate.addressOf, IsoC.Translate.expressionOf
-6.5.4.3.p3/5 IsoC.Operator.address, IsoC.Parts.expression, IsoC.Translate.addressOf, IsoC.Translate.expressionOf
-6.5.4.3.p4/1 IsoC.Operator.indirect, IsoC.Parts.expression, IsoC.Place.isCritical, IsoC.Translate.addressOf, IsoC.Translate.expressionOf, IsoC.Translate.indirection
-6.5.4.3.p4/2 IsoC.Operator.indirect, IsoC.Parts.expression, IsoC.Place.isCritical, IsoC.Translate.addressOf, IsoC.Translate.expressionOf, IsoC.Translate.indirection
-6.5.4.3.p4/3 IsoC.Operator.indirect, IsoC.Parts.expression, IsoC.Place.isCritical, IsoC.Translate.addressOf, IsoC.Translate.expressionOf, IsoC.Translate.indirection
-6.5.4.3.p4/4 IsoC.Operator.indirect, IsoC.Parts.expression, IsoC.Place.isCritical, IsoC.Translate.addressOf, IsoC.Translate.expressionOf, IsoC.Translate.indirection
-6.5.4.4.p1/1 IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.unaryValue
-6.5.4.4.p2/1 IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.unaryValue
-6.5.4.4.p2/2 IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.unaryValue
-6.5.4.4.p3/1 IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.unaryValue
-6.5.4.4.p3/2 IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.unaryValue
-6.5.4.4.p4/1 IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.unaryValue
-6.5.4.4.p4/2 IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.unaryValue
-6.5.4.4.p4/3 IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.unaryValue
-6.5.4.4.p5/1 IsoC.Parts.expression, IsoC.Translate.condition, IsoC.Translate.expressionOf, IsoC.isTrue, IsoC.unaryValue
-6.5.4.4.p5/2 IsoC.Parts.expression, IsoC.Translate.condition, IsoC.Translate.expressionOf, IsoC.isTrue, IsoC.unaryValue
-6.5.4.4.p5/3 IsoC.Parts.expression, IsoC.Translate.condition, IsoC.Translate.expressionOf, IsoC.isTrue, IsoC.unaryValue
-6.5.4.5.p1/1 IsoC.Parts.expression, IsoC.Translate.alignmentOf, IsoC.Translate.expressionOf, IsoC.Translate.sizeOfType
-6.5.4.5.p1/2 IsoC.Parts.expression, IsoC.Translate.alignmentOf, IsoC.Translate.expressionOf, IsoC.Translate.sizeOfType
-6.5.4.5.p2/1 IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.Translate.sizeOfType, IsoC.extentOf
-6.5.4.5.p2/2 IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.Translate.sizeOfType, IsoC.extentOf
-6.5.4.5.p2/3 IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.Translate.sizeOfType, IsoC.extentOf
-6.5.4.5.p2/4 IsoC.Operator.sizeOf, IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.Translate.sizeOfType, IsoC.Translate.unevaluated, IsoC.extentOf
-6.5.4.5.p3/1 IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.extentOf
-6.5.4.5.p3/2 IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.extentOf
-6.5.4.5.p3/3 IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.extentOf
-6.5.4.5.p4/1 IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.integerExtent
-6.5.4.5.p4/2 IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.extentOf
-6.5.4.5.p4/3 IsoC.Parts.expression, IsoC.Translate.expressionOf
-6.5.4.5.p5/1 IsoC.Parts.expression, IsoC.StorageProfile.integers, IsoC.Translate.expressionOf
-6.5.5.p1/1 IsoC.Parts.expression, IsoC.Translate.cast, IsoC.Translate.expressionOf
-6.5.5.p2/1 IsoC.Parts.expression, IsoC.Translate.cast, IsoC.Translate.expressionOf
-6.5.5.p3/1 IsoC.Parts.expression, IsoC.Translate.cast, IsoC.Translate.expressionOf
-6.5.5.p4/1 IsoC.Parts.expression, IsoC.Translate.cast, IsoC.Translate.expressionOf
-6.5.5.p4/2 IsoC.Parts.expression, IsoC.Translate.cast, IsoC.Translate.expressionOf
-6.5.5.p4/3 IsoC.Parts.expression, IsoC.Translate.cast, IsoC.Translate.expressionOf
-6.5.5.p4/4 IsoC.Parts.expression, IsoC.Translate.cast, IsoC.Translate.expressionOf
-6.5.5.p5/1 IsoC.Parts.expression, IsoC.Translate.cast, IsoC.Translate.expressionOf
-6.5.5.p6/1 IsoC.Parts.expression, IsoC.Translate.cast, IsoC.Translate.expressionOf
-6.5.5.p6/2 IsoC.Parts.expression, IsoC.Translate.cast, IsoC.Translate.expressionOf
-6.5.5.p6/3 IsoC.Parts.expression, IsoC.Translate.cast, IsoC.Translate.expressionOf
-6.5.5.p7/1 IsoC.Parts.expression, IsoC.Translate.cast, IsoC.Translate.converted, IsoC.Translate.expressionOf
-6.5.6.p1/1 IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.Translate.multiplicative, IsoC.complexBinary, IsoC.floatingBinary, IsoC.integerBinary
-6.5.6.p2/1 IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.Translate.multiplicative, IsoC.complexBinary, IsoC.floatingBinary, IsoC.integerBinary
-6.5.6.p2/2 IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.Translate.multiplicative, IsoC.complexBinary, IsoC.floatingBinary, IsoC.integerBinary
-6.5.6.p3/1 IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.Translate.multiplicative, IsoC.complexBinary, IsoC.floatingBinary, IsoC.integerBinary
-6.5.6.p4/1 IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.Translate.multiplicative, IsoC.complexBinary, IsoC.floatingBinary, IsoC.integerBinary
-6.5.6.p5/1 IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.Translate.multiplicative, IsoC.complexBinary, IsoC.floatingBinary, IsoC.integerBinary
-6.5.6.p6/1 IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.Translate.multiplicative, IsoC.complexBinary, IsoC.floatingBinary, IsoC.integerBinary
-6.5.6.p6/2 IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.Translate.multiplicative, IsoC.complexBinary, IsoC.floatingBinary, IsoC.integerBinary
-6.5.6.p7/1 IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.Translate.multiplicative, IsoC.complexBinary, IsoC.floatingBinary, IsoC.integerBinary
-6.5.6.p7/2 IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.Translate.multiplicative, IsoC.complexBinary, IsoC.floatingBinary, IsoC.integerBinary
-6.5.7.p1/1 IsoC.Parts.expression, IsoC.Translate.additive, IsoC.Translate.expressionOf, IsoC.complexBinary, IsoC.floatingBinary, IsoC.integerBinary
-6.5.7.p2/1 IsoC.Parts.expression, IsoC.Translate.additive, IsoC.Translate.expressionOf, IsoC.complexBinary, IsoC.floatingBinary, IsoC.integerBinary
-6.5.7.p2/2 IsoC.Parts.expression, IsoC.Translate.additive, IsoC.Translate.expressionOf, IsoC.complexBinary, IsoC.floatingBinary, IsoC.integerBinary
-6.5.7.p3/1 IsoC.Parts.expression, IsoC.Translate.additive, IsoC.Translate.expressionOf, IsoC.complexBinary, IsoC.floatingBinary, IsoC.integerBinary
-6.5.7.p3/2 IsoC.Parts.expression, IsoC.Translate.additive, IsoC.Translate.expressionOf, IsoC.complexBinary, IsoC.floatingBinary, IsoC.integerBinary
-6.5.7.p3/3 IsoC.Parts.expression, IsoC.Translate.additive, IsoC.Translate.expressionOf, IsoC.complexBinary, IsoC.floatingBinary, IsoC.integerBinary
-6.5.7.p3/4 IsoC.Parts.expression, IsoC.Translate.additive, IsoC.Translate.expressionOf, IsoC.complexBinary, IsoC.floatingBinary, IsoC.integerBinary
-6.5.7.p3/5 IsoC.Parts.expression, IsoC.Translate.additive, IsoC.Translate.expressionOf, IsoC.complexBinary, IsoC.floatingBinary, IsoC.integerBinary
-6.5.7.p4/1 IsoC.Parts.expression, IsoC.Translate.additive, IsoC.Translate.expressionOf, IsoC.complexBinary, IsoC.floatingBinary, IsoC.integerBinary
-6.5.7.p5/1 IsoC.Parts.expression, IsoC.Translate.additive, IsoC.Translate.expressionOf, IsoC.complexBinary, IsoC.floatingBinary, IsoC.integerBinary
-6.5.7.p6/1 IsoC.Parts.expression, IsoC.Translate.additive, IsoC.Translate.expressionOf, IsoC.complexBinary, IsoC.floatingBinary, IsoC.integerBinary
-6.5.7.p7/1 IsoC.Parts.expression, IsoC.Translate.additive, IsoC.Translate.expressionOf, IsoC.complexBinary, IsoC.floatingBinary, IsoC.integerBinary
-6.5.7.p8/1 IsoC.Parts.expression, IsoC.Translate.additive, IsoC.Translate.expressionOf, IsoC.complexBinary, IsoC.floatingBinary, IsoC.integerBinary
-6.5.7.p9/1 IsoC.Operator.advance, IsoC.Parts.expression, IsoC.Place.isCritical, IsoC.Translate.additive, IsoC.Translate.expressionOf, IsoC.complexBinary, IsoC.floatingBinary, IsoC.integerBinary
-6.5.7.p9/2 IsoC.Operator.advance, IsoC.Parts.expression, IsoC.Place.isCritical, IsoC.Translate.additive, IsoC.Translate.expressionOf, IsoC.complexBinary, IsoC.floatingBinary, IsoC.integerBinary
-6.5.7.p9/3 IsoC.Operator.advance, IsoC.Parts.expression, IsoC.Place.isCritical, IsoC.Translate.additive, IsoC.Translate.expressionOf, IsoC.complexBinary, IsoC.floatingBinary, IsoC.integerBinary
-6.5.7.p9/4 IsoC.Operator.advance, IsoC.Parts.expression, IsoC.Place.isCritical, IsoC.Translate.additive, IsoC.Translate.expressionOf, IsoC.complexBinary, IsoC.floatingBinary, IsoC.integerBinary
-6.5.7.p9/5 IsoC.Operator.advance, IsoC.Parts.expression, IsoC.Place.isCritical, IsoC.Pointer.range, IsoC.Translate.additive, IsoC.Translate.expressionOf, IsoC.complexBinary, IsoC.floatingBinary, IsoC.integerBinary
-6.5.7.p9/6 IsoC.Operator.advance, IsoC.Parts.expression, IsoC.Place.isCritical, IsoC.Translate.additive, IsoC.Translate.expressionOf, IsoC.complexBinary, IsoC.floatingBinary, IsoC.integerBinary
-6.5.7.p9/7 IsoC.Operator.advance, IsoC.Parts.expression, IsoC.Place.isCritical, IsoC.Translate.additive, IsoC.Translate.expressionOf, IsoC.complexBinary, IsoC.floatingBinary, IsoC.integerBinary
-6.5.7.p10/1 IsoC.Operator.distance, IsoC.Parts.expression, IsoC.Place, IsoC.Translate.additive, IsoC.Translate.expressionOf, IsoC.complexBinary, IsoC.floatingBinary, IsoC.integerBinary
-6.5.7.p10/2 IsoC.Operator.distance, IsoC.Parts.expression, IsoC.Place, IsoC.Translate.additive, IsoC.Translate.expressionOf, IsoC.complexBinary, IsoC.floatingBinary, IsoC.integerBinary
-6.5.7.p10/3 IsoC.Operator.distance, IsoC.Parts.expression, IsoC.Place, IsoC.Translate.additive, IsoC.Translate.expressionOf, IsoC.complexBinary, IsoC.floatingBinary, IsoC.integerBinary
-6.5.7.p10/4 IsoC.Operator.distance, IsoC.Parts.expression, IsoC.Place, IsoC.Translate.additive, IsoC.Translate.expressionOf, IsoC.complexBinary, IsoC.floatingBinary, IsoC.integerBinary
-6.5.7.p10/5 IsoC.Operator.distance, IsoC.Parts.expression, IsoC.Place, IsoC.Translate.additive, IsoC.Translate.expressionOf, IsoC.complexBinary, IsoC.floatingBinary, IsoC.integerBinary
-6.5.8.p1/1 IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.Translate.shift, IsoC.integerBinary
-6.5.8.p2/1 IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.Translate.shift, IsoC.integerBinary
-6.5.8.p3/1 IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.Translate.shift, IsoC.conditionValue, IsoC.integerBinary
-6.5.8.p3/2 IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.Translate.shift, IsoC.binaryValue, IsoC.conditionValue, IsoC.integerBinary
-6.5.8.p3/3 IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.Translate.shift, IsoC.conditionValue, IsoC.integerBinary
-6.5.8.p4/1 IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.Translate.shift, IsoC.conditionValue, IsoC.integerBinary
-6.5.8.p4/2 IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.Translate.shift, IsoC.conditionValue, IsoC.integerBinary
-6.5.8.p4/3 IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.Translate.shift, IsoC.conditionValue, IsoC.integerBinary
-6.5.8.p5/1 IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.Translate.shift, IsoC.integerBinary
-6.5.8.p5/2 IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.Translate.shift, IsoC.integerBinary
-6.5.8.p5/3 IsoC.IntegerProfile.shiftedRight, IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.Translate.shift, IsoC.integerBinary
-6.5.9.p1/1 IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.Translate.relational, IsoC.floatingBinary, IsoC.integerBinary
-6.5.9.p2/1 IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.Translate.relational, IsoC.floatingBinary, IsoC.integerBinary
-6.5.9.p2/2 IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.Translate.relational, IsoC.floatingBinary, IsoC.integerBinary
-6.5.9.p2/3 IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.Translate.relational, IsoC.floatingBinary, IsoC.integerBinary
-6.5.9.p3/1 IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.Translate.relational, IsoC.floatingBinary, IsoC.integerBinary
-6.5.9.p4/1 IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.Translate.relational, IsoC.floatingBinary, IsoC.integerBinary
-6.5.9.p4/2 IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.Translate.relational, IsoC.floatingBinary, IsoC.integerBinary
-6.5.9.p5/1 IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.Translate.relational, IsoC.floatingBinary, IsoC.integerBinary
-6.5.9.p6/1 IsoC.Operator.compare, IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.Translate.relational, IsoC.floatingBinary, IsoC.integerBinary
-6.5.9.p6/2 IsoC.Operator.compare, IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.Translate.relational, IsoC.floatingBinary, IsoC.integerBinary
-6.5.9.p6/3 IsoC.Operator.compare, IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.Translate.relational, IsoC.floatingBinary, IsoC.integerBinary
-6.5.9.p6/4 IsoC.Operator.compare, IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.Translate.relational, IsoC.floatingBinary, IsoC.integerBinary
-6.5.9.p6/5 IsoC.Operator.compare, IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.Translate.relational, IsoC.floatingBinary, IsoC.integerBinary
-6.5.9.p7/1 IsoC.Binary.isComparison, IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.Translate.relational, IsoC.floatingBinary, IsoC.integerBinary
-6.5.9.p7/2 IsoC.Binary.isComparison, IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.Translate.relational, IsoC.floatingBinary, IsoC.integerBinary
-6.5.10.p1/1 IsoC.Parts.expression, IsoC.Translate.equality, IsoC.Translate.expressionOf, IsoC.complexBinary, IsoC.floatingBinary, IsoC.integerBinary
-6.5.10.p2/1 IsoC.Parts.expression, IsoC.Translate.equality, IsoC.Translate.expressionOf, IsoC.complexBinary, IsoC.floatingBinary, IsoC.integerBinary
-6.5.10.p2/2 IsoC.Parts.expression, IsoC.Translate.equality, IsoC.Translate.expressionOf, IsoC.complexBinary, IsoC.floatingBinary, IsoC.integerBinary
-6.5.10.p2/3 IsoC.Parts.expression, IsoC.Translate.equality, IsoC.Translate.expressionOf, IsoC.complexBinary, IsoC.floatingBinary, IsoC.integerBinary
-6.5.10.p2/4 IsoC.Parts.expression, IsoC.Translate.equality, IsoC.Translate.expressionOf, IsoC.complexBinary, IsoC.floatingBinary, IsoC.integerBinary
-6.5.10.p2/5 IsoC.Parts.expression, IsoC.Translate.equality, IsoC.Translate.expressionOf, IsoC.complexBinary, IsoC.floatingBinary, IsoC.integerBinary
-6.5.10.p2/6 IsoC.Parts.expression, IsoC.Translate.equality, IsoC.Translate.expressionOf, IsoC.complexBinary, IsoC.floatingBinary, IsoC.integerBinary
-6.5.10.p2/7 IsoC.Parts.expression, IsoC.Translate.equality, IsoC.Translate.expressionOf, IsoC.complexBinary, IsoC.floatingBinary, IsoC.integerBinary
-6.5.10.p3/1 IsoC.Parts.expression, IsoC.Translate.equality, IsoC.Translate.expressionOf, IsoC.complexBinary, IsoC.floatingBinary, IsoC.integerBinary
-6.5.10.p4/1 IsoC.Binary.isComparison, IsoC.Parts.expression, IsoC.Translate.equality, IsoC.Translate.expressionOf, IsoC.complexBinary, IsoC.floatingBinary, IsoC.integerBinary
-6.5.10.p4/2 IsoC.Binary.isComparison, IsoC.Parts.expression, IsoC.Translate.equality, IsoC.Translate.expressionOf, IsoC.complexBinary, IsoC.floatingBinary, IsoC.integerBinary
-6.5.10.p4/3 IsoC.Binary.isComparison, IsoC.Parts.expression, IsoC.Translate.equality, IsoC.Translate.expressionOf, IsoC.complexBinary, IsoC.floatingBinary, IsoC.integerBinary
-6.5.10.p4/4 IsoC.Binary.isComparison, IsoC.Parts.expression, IsoC.Translate.equality, IsoC.Translate.expressionOf, IsoC.complexBinary, IsoC.floatingBinary, IsoC.integerBinary
-6.5.10.p5/1 IsoC.Parts.expression, IsoC.Translate.equality, IsoC.Translate.expressionOf, IsoC.complexBinary, IsoC.floatingBinary, IsoC.integerBinary
-6.5.10.p5/2 IsoC.Parts.expression, IsoC.Translate.equality, IsoC.Translate.expressionOf, IsoC.complexBinary, IsoC.floatingBinary, IsoC.integerBinary
-6.5.10.p5/3 IsoC.Parts.expression, IsoC.Translate.equality, IsoC.Translate.expressionOf, IsoC.complexBinary, IsoC.floatingBinary, IsoC.integerBinary
-6.5.10.p5/4 IsoC.Parts.expression, IsoC.Translate.equality, IsoC.Translate.expressionOf, IsoC.complexBinary, IsoC.floatingBinary, IsoC.integerBinary, IsoC.mixedBinary
-6.5.10.p5/5 IsoC.Parts.expression, IsoC.Translate.equality, IsoC.Translate.expressionOf, IsoC.complexBinary, IsoC.floatingBinary, IsoC.integerBinary
-6.5.10.p6/1 IsoC.Parts.expression, IsoC.Translate.equality, IsoC.Translate.expressionOf, IsoC.complexBinary, IsoC.floatingBinary, IsoC.integerBinary
-6.5.10.p6/2 IsoC.Parts.expression, IsoC.Translate.equality, IsoC.Translate.expressionOf, IsoC.complexBinary, IsoC.floatingBinary, IsoC.integerBinary
-6.5.10.p6/3 IsoC.Parts.expression, IsoC.Translate.equality, IsoC.Translate.expressionOf, IsoC.complexBinary, IsoC.floatingBinary, IsoC.integerBinary
-6.5.10.p7/1 IsoC.Operator.compare, IsoC.Parts.expression, IsoC.Translate.equality, IsoC.Translate.expressionOf, IsoC.complexBinary, IsoC.floatingBinary, IsoC.integerBinary
-6.5.10.p8/1 IsoC.Parts.expression, IsoC.Translate.equality, IsoC.Translate.expressionOf, IsoC.complexBinary, IsoC.floatingBinary, IsoC.integerBinary
-6.5.11.p1/1 IsoC.Parts.expression, IsoC.Translate.bitwiseOperator, IsoC.Translate.expressionOf, IsoC.integerBinary
-6.5.11.p2/1 IsoC.Parts.expression, IsoC.Translate.bitwiseOperator, IsoC.Translate.expressionOf, IsoC.integerBinary
-6.5.11.p3/1 IsoC.Parts.expression, IsoC.Translate.bitwiseOperator, IsoC.Translate.expressionOf, IsoC.integerBinary
-6.5.11.p4/1 IsoC.Parts.expression, IsoC.Translate.bitwiseOperator, IsoC.Translate.expressionOf, IsoC.integerBinary
-6.5.12.p1/1 IsoC.Parts.expression, IsoC.Translate.bitwiseOperator, IsoC.Translate.expressionOf, IsoC.integerBinary
-6.5.12.p2/1 IsoC.Parts.expression, IsoC.Translate.bitwiseOperator, IsoC.Translate.expressionOf, IsoC.integerBinary
-6.5.12.p3/1 IsoC.Parts.expression, IsoC.Translate.bitwiseOperator, IsoC.Translate.expressionOf, IsoC.integerBinary
-6.5.12.p4/1 IsoC.Parts.expression, IsoC.Translate.bitwiseOperator, IsoC.Translate.expressionOf, IsoC.integerBinary
-6.5.13.p1/1 IsoC.Parts.expression, IsoC.Translate.bitwiseOperator, IsoC.Translate.expressionOf, IsoC.integerBinary
-6.5.13.p2/1 IsoC.Parts.expression, IsoC.Translate.bitwiseOperator, IsoC.Translate.expressionOf, IsoC.integerBinary
-6.5.13.p3/1 IsoC.Parts.expression, IsoC.Translate.bitwiseOperator, IsoC.Translate.expressionOf, IsoC.integerBinary
-6.5.13.p4/1 IsoC.Parts.expression, IsoC.Translate.bitwiseOperator, IsoC.Translate.expressionOf, IsoC.integerBinary
-6.5.14.p1/1 IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.Translate.logical
-6.5.14.p2/1 IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.Translate.logical
-6.5.14.p3/1 IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.Translate.logical
-6.5.14.p3/2 IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.Translate.logical
-6.5.14.p4/1 IsoC.Expression.branch, IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.Translate.logical
-6.5.14.p4/2 IsoC.Expression.branch, IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.Translate.logical
-6.5.15.p1/1 IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.Translate.logical
-6.5.15.p2/1 IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.Translate.logical
-6.5.15.p3/1 IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.Translate.logical
-6.5.15.p3/2 IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.Translate.logical
-6.5.15.p4/1 IsoC.Expression.branch, IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.Translate.logical
-6.5.15.p4/2 IsoC.Expression.branch, IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.Translate.logical
-6.5.16.p1/1 IsoC.Parts.expression, IsoC.Translate.conditional, IsoC.Translate.expressionOf
-6.5.16.p2/1 IsoC.Parts.expression, IsoC.Translate.conditional, IsoC.Translate.expressionOf
-6.5.16.p3/1 IsoC.Parts.expression, IsoC.Translate.conditional, IsoC.Translate.expressionOf
-6.5.16.p3/2 IsoC.Parts.expression, IsoC.Translate.conditional, IsoC.Translate.expressionOf
-6.5.16.p3/3 IsoC.Parts.expression, IsoC.Translate.conditional, IsoC.Translate.expressionOf
-6.5.16.p3/4 IsoC.Parts.expression, IsoC.Translate.conditional, IsoC.Translate.expressionOf
-6.5.16.p3/5 IsoC.Parts.expression, IsoC.Translate.conditional, IsoC.Translate.expressionOf
-6.5.16.p3/6 IsoC.Parts.expression, IsoC.Translate.conditional, IsoC.Translate.expressionOf
-6.5.16.p3/7 IsoC.Parts.expression, IsoC.Translate.conditional, IsoC.Translate.expressionOf
-6.5.16.p3/8 IsoC.Parts.expression, IsoC.Translate.conditional, IsoC.Translate.expressionOf
-6.5.16.p4/1 IsoC.Parts.expression, IsoC.Translate.conditional, IsoC.Translate.expressionOf
-6.5.16.p5/1 IsoC.Expression.branch, IsoC.Parts.expression, IsoC.Translate.conditional, IsoC.Translate.expressionOf
-6.5.16.p5/2 IsoC.Expression.branch, IsoC.Parts.expression, IsoC.Translate.conditional, IsoC.Translate.expressionOf
-6.5.16.p6/1 IsoC.Parts.expression, IsoC.Translate.conditional, IsoC.Translate.expressionOf
-6.5.16.p6/2 IsoC.Parts.expression, IsoC.Translate.conditional, IsoC.Translate.expressionOf
-6.5.16.p6/3 IsoC.Parts.expression, IsoC.Translate.conditional, IsoC.Translate.expressionOf
-6.5.16.p7/1 IsoC.Parts.expression, IsoC.Translate.commonPointer, IsoC.Translate.conditional, IsoC.Translate.expressionOf
-6.5.16.p7/2 IsoC.Parts.expression, IsoC.Translate.commonPointer, IsoC.Translate.conditional, IsoC.Translate.expressionOf
-6.5.16.p8/1 IsoC.Parts.expression, IsoC.Translate.conditional, IsoC.Translate.expressionOf
-6.5.16.p10/1 IsoC.Parts.expression, IsoC.Translate.conditional, IsoC.Translate.expressionOf
-6.5.16.p10/2 IsoC.Parts.expression, IsoC.Translate.conditional, IsoC.Translate.expressionOf
-6.5.16.p10/3 IsoC.Parts.expression, IsoC.Translate.conditional, IsoC.Translate.expressionOf
-6.5.16.p10/4 IsoC.Parts.expression, IsoC.Translate.conditional, IsoC.Translate.expressionOf
-6.5.16.p10/5 IsoC.Parts.expression, IsoC.Translate.conditional, IsoC.Translate.expressionOf
-6.5.17.1.p1/1 IsoC.Parts.expression, IsoC.Translate.assignmentOperators, IsoC.Translate.expressionOf
-6.5.17.1.p1/2 IsoC.Parts.expression, IsoC.Translate.assignmentOperators, IsoC.Translate.expressionOf
-6.5.17.1.p2/1 IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.Translate.simpleAssignment
-6.5.17.1.p3/1 IsoC.Parts.expression, IsoC.Translate.expressionOf
-6.5.17.1.p3/2 IsoC.Parts.expression, IsoC.Translate.expressionOf
-6.5.17.1.p3/3 IsoC.Parts.expression, IsoC.Translate.expressionOf
-6.5.17.1.p3/4 IsoC.Parts.expression, IsoC.Translate.expressionOf
-6.5.17.1.p3/5 IsoC.Parts.expression, IsoC.Translate.expressionOf
-6.5.17.2.p1/1 IsoC.Parts.expression, IsoC.Translate.assigned, IsoC.Translate.expressionOf, IsoC.Translate.simpleAssignment, IsoC.Translate.statementOf
-6.5.17.2.p1/2 IsoC.Parts.expression, IsoC.Translate.assigned, IsoC.Translate.expressionOf, IsoC.Translate.simpleAssignment, IsoC.Translate.statementOf
-6.5.17.2.p1/3 IsoC.Parts.expression, IsoC.Translate.assigned, IsoC.Translate.expressionOf, IsoC.Translate.simpleAssignment, IsoC.Translate.statementOf
-6.5.17.2.p1/4 IsoC.Parts.expression, IsoC.Translate.assigned, IsoC.Translate.expressionOf, IsoC.Translate.pointsAlike, IsoC.Translate.simpleAssignment, IsoC.Translate.statementOf
-6.5.17.2.p1/5 IsoC.Parts.expression, IsoC.Translate.assigned, IsoC.Translate.expressionOf, IsoC.Translate.pointsAlike, IsoC.Translate.simpleAssignment, IsoC.Translate.statementOf
-6.5.17.2.p1/6 IsoC.Parts.expression, IsoC.Translate.assigned, IsoC.Translate.expressionOf, IsoC.Translate.simpleAssignment, IsoC.Translate.statementOf
-6.5.17.2.p1/7 IsoC.Parts.expression, IsoC.Translate.assigned, IsoC.Translate.expressionOf, IsoC.Translate.simpleAssignment, IsoC.Translate.statementOf
-6.5.17.2.p1/8 IsoC.Parts.expression, IsoC.Translate.assigned, IsoC.Translate.expressionOf, IsoC.Translate.simpleAssignment, IsoC.Translate.statementOf
-6.5.17.2.p2/1 IsoC.Operator.assign, IsoC.Parts.expression, IsoC.Translate.assigned, IsoC.Translate.expressionOf, IsoC.Translate.simpleAssignment
-6.5.17.2.p3/1 IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.Translate.simpleAssignment
-6.5.17.3.p1/1 IsoC.Operation, IsoC.Parts.expression, IsoC.Translate.compoundAssignment, IsoC.Translate.expressionOf
-6.5.17.3.p2/1 IsoC.Operation, IsoC.Parts.expression, IsoC.Translate.compoundAssignment, IsoC.Translate.expressionOf
-6.5.17.3.p3/1 IsoC.Operation, IsoC.Parts.expression, IsoC.Translate.compoundAssignment, IsoC.Translate.expressionOf
-6.5.17.3.p4/1 IsoC.Operation, IsoC.Parts.expression, IsoC.Translate.compoundAssignment, IsoC.Translate.expressionOf
-6.5.17.3.p4/2 IsoC.Operation, IsoC.Parts.expression, IsoC.Translate.compoundAssignment, IsoC.Translate.expressionOf
-6.5.18.p1/1 IsoC.Parts.expression, IsoC.Translate.expressionOf
-6.5.18.p2/1 IsoC.Expression.comma, IsoC.Parts.expression, IsoC.Translate.expressionOf
-6.5.18.p2/2 IsoC.Expression.comma, IsoC.Parts.expression, IsoC.Translate.expressionOf
+6.5.1.p1/1 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.expressionOf
+6.5.1.p1/2 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Trace.settled, IsoC.Translate.expressionOf
+6.5.1.p2/1 IsoC.Machine.compute, IsoC.Machine.touch, IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.isUnsequenced
+6.5.1.p2/2 IsoC.Machine.compute, IsoC.Machine.touch, IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.isUnsequenced
+6.5.1.p3/1 IsoC.Machine.compute, IsoC.Machine.stepActivation, IsoC.Parts.expression, IsoC.Translate.expressionOf
+6.5.1.p3/2 IsoC.Machine.compute, IsoC.Machine.stepActivation, IsoC.Order.free, IsoC.Parts.expression, IsoC.Translate.expressionOf
+6.5.1.p4/1 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.expressionOf
+6.5.1.p4/2 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.expressionOf
+6.5.1.p5/1 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.floatingBinary, IsoC.integerResult
+6.5.1.p6/1 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Storage.declared, IsoC.Translate.expressionOf
+6.5.1.p6/2 IsoC.Machine.compute, IsoC.Memory.setEffective, IsoC.Parts.expression, IsoC.Storage.effective, IsoC.Translate.expressionOf
+6.5.1.p6/3 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.expressionOf
+6.5.1.p6/4 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.expressionOf
+6.5.1.p7/1 IsoC.Machine.compute, IsoC.Memory.checkAccess, IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.canAccess
+6.5.1.p7/2 IsoC.Machine.compute, IsoC.Memory.checkAccess, IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.canAccess
+6.5.1.p7/3 IsoC.Machine.compute, IsoC.Memory.checkAccess, IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.canAccess
+6.5.1.p7/4 IsoC.Machine.compute, IsoC.Memory.checkAccess, IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.canAccess
+6.5.1.p7/5 IsoC.Machine.compute, IsoC.Memory.checkAccess, IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.canAccess
+6.5.1.p7/6 IsoC.Machine.compute, IsoC.Memory.checkAccess, IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.canAccess
+6.5.1.p7/7 IsoC.Machine.compute, IsoC.Memory.checkAccess, IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.canAccess
+6.5.1.p8/1 IsoC.FloatingProfile.contracts, IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.expressionOf
+6.5.1.p8/2 IsoC.FloatingProfile.contracts, IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.expressionOf
+6.5.1.p8/3 IsoC.FloatingProfile.contracts, IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.expressionOf
+6.5.1.p9/1 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.expressionOf
+6.5.2.p1/1 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.expressionOf
+6.5.2.p2/1 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.Translate.identifier
+6.5.2.p3/1 IsoC.Machine.compute, IsoC.Operator.object, IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.Translate.identifier
+6.5.2.p3/2 IsoC.Machine.compute, IsoC.Operator.function, IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.Translate.identifier
+6.5.2.p4/1 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.constant, IsoC.Translate.expressionOf
+6.5.2.p4/2 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.constant, IsoC.Translate.expressionOf
+6.5.2.p5/1 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.Translate.literal
+6.5.2.p5/2 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.Translate.literal
+6.5.2.p6/1 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.expressionOf
+6.5.2.p6/2 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.expressionOf
+6.5.2.p7/1 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.expressionOf
+6.5.2.p7/2 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.expressionOf
+6.5.2.1.p1/1 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.Translate.genericSelection
+6.5.2.1.p1/2 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.Translate.genericSelection
+6.5.2.1.p1/3 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.Translate.genericSelection
+6.5.2.1.p2/1 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.Translate.genericSelection
+6.5.2.1.p2/2 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.Translate.genericSelection
+6.5.2.1.p2/3 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.Translate.genericSelection
+6.5.2.1.p2/4 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.Translate.genericSelection
+6.5.2.1.p2/5 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.Translate.genericSelection
+6.5.2.1.p2/6 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.Translate.genericSelection
+6.5.2.1.p3/1 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.Translate.genericSelection
+6.5.2.1.p3/2 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.Translate.genericSelection
+6.5.2.1.p3/3 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.Translate.genericSelection
+6.5.2.1.p3/4 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.Translate.genericSelection
+6.5.2.1.p4/1 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.Translate.genericSelection
+6.5.2.1.p4/2 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.Translate.genericSelection
+6.5.3.1.p1/1 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.expressionOf
+6.5.3.1.p1/2 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.expressionOf
+6.5.3.2.p1/1 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.expressionOf
+6.5.3.2.p2/1 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.expressionOf
+6.5.3.2.p2/2 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.expressionOf
+6.5.3.2.p2/3 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.expressionOf
+6.5.3.2.p3/1 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.expressionOf
+6.5.3.2.p3/2 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.expressionOf
+6.5.3.2.p3/3 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.expressionOf
+6.5.3.3.p1/1 IsoC.Machine.compute, IsoC.Operator.call, IsoC.Parts.expression, IsoC.Translate.call, IsoC.Translate.expressionOf
+6.5.3.3.p2/1 IsoC.Machine.compute, IsoC.Operator.call, IsoC.Parts.expression, IsoC.Translate.call, IsoC.Translate.expressionOf
+6.5.3.3.p2/2 IsoC.Machine.compute, IsoC.Operator.call, IsoC.Parts.expression, IsoC.Translate.call, IsoC.Translate.expressionOf
+6.5.3.3.p3/1 IsoC.Machine.compute, IsoC.Operator.call, IsoC.Parts.expression, IsoC.Translate.call, IsoC.Translate.expressionOf
+6.5.3.3.p3/2 IsoC.Machine.compute, IsoC.Operator.call, IsoC.Parts.expression, IsoC.Translate.call, IsoC.Translate.expressionOf
+6.5.3.3.p3/3 IsoC.Machine.compute, IsoC.Operator.call, IsoC.Parts.expression, IsoC.Translate.call, IsoC.Translate.expressionOf
+6.5.3.3.p4/1 IsoC.Machine.compute, IsoC.Operator.call, IsoC.Parts.expression, IsoC.Translate.call, IsoC.Translate.expressionOf
+6.5.3.3.p4/2 IsoC.Machine.compute, IsoC.Machine.enter, IsoC.Operator.call, IsoC.Parts.expression, IsoC.Translate.call, IsoC.Translate.expressionOf
+6.5.3.3.p5/1 IsoC.Machine.compute, IsoC.Operator.call, IsoC.Parts.expression, IsoC.Translate.call, IsoC.Translate.expressionOf
+6.5.3.3.p5/2 IsoC.Machine.compute, IsoC.Operator.call, IsoC.Parts.expression, IsoC.Translate.call, IsoC.Translate.expressionOf
+6.5.3.3.p6/1 IsoC.Machine.compute, IsoC.Operator.call, IsoC.Parts.expression, IsoC.Translate.call, IsoC.Translate.expressionOf
+6.5.3.3.p6/2 IsoC.Machine.compute, IsoC.Operator.call, IsoC.Parts.expression, IsoC.Translate.call, IsoC.Translate.expressionOf
+6.5.3.3.p6/3 IsoC.Machine.compute, IsoC.Operator.call, IsoC.Parts.expression, IsoC.Translate.call, IsoC.Translate.expressionOf
+6.5.3.3.p6/4 IsoC.Machine.compute, IsoC.Operator.call, IsoC.Parts.expression, IsoC.Translate.call, IsoC.Translate.expressionOf
+6.5.3.3.p6/5 IsoC.Machine.compute, IsoC.Operator.call, IsoC.Parts.expression, IsoC.Translate.call, IsoC.Translate.expressionOf
+6.5.3.3.p7/1 IsoC.Machine.callFunction, IsoC.Machine.compute, IsoC.Operator.call, IsoC.Parts.expression, IsoC.Place.isCritical, IsoC.Translate.call, IsoC.Translate.expressionOf
+6.5.3.3.p8/1 IsoC.Expression.resume, IsoC.Machine.compute, IsoC.Machine.perform, IsoC.Operator.call, IsoC.Operators.isSequencePoint, IsoC.Parts.expression, IsoC.Translate.call, IsoC.Translate.expressionOf
+6.5.3.3.p8/2 IsoC.Expression.resume, IsoC.Expression.waiting, IsoC.Machine.compute, IsoC.Machine.perform, IsoC.Operator.call, IsoC.Parts.expression, IsoC.Translate.call, IsoC.Translate.expressionOf
+6.5.3.3.p9/1 IsoC.Machine.compute, IsoC.Operator.call, IsoC.Parts.expression, IsoC.Translate.call, IsoC.Translate.expressionOf
+6.5.3.4.p1/1 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.Translate.member
+6.5.3.4.p2/1 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.Translate.member
+6.5.3.4.p3/1 IsoC.Machine.compute, IsoC.Operator.member, IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.Translate.member
+6.5.3.4.p3/2 IsoC.Machine.compute, IsoC.Operator.member, IsoC.Operator.part, IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.Translate.member
+6.5.3.4.p3/3 IsoC.Machine.compute, IsoC.Operator.member, IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.Translate.member
+6.5.3.4.p4/1 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.Translate.member
+6.5.3.4.p4/2 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.Translate.member
+6.5.3.4.p4/3 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.Translate.member
+6.5.3.4.p5/1 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.Translate.member
+6.5.3.4.p6/1 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.Translate.member
+6.5.3.4.p6/2 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.Translate.member
+6.5.3.5.p1/1 IsoC.Machine.compute, IsoC.Operation, IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.Translate.increment
+6.5.3.5.p2/1 IsoC.Machine.compute, IsoC.Operation, IsoC.Operator.update, IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.Translate.increment
+6.5.3.5.p2/2 IsoC.Machine.compute, IsoC.Operation, IsoC.Operator.update, IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.Translate.increment
+6.5.3.5.p2/3 IsoC.Machine.compute, IsoC.Operation, IsoC.Operator.update, IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.Translate.increment
+6.5.3.5.p2/4 IsoC.Machine.compute, IsoC.Operation, IsoC.Operator.update, IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.Translate.increment
+6.5.3.5.p2/5 IsoC.Machine.compute, IsoC.Machine.perform, IsoC.Operation, IsoC.Operator.update, IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.Translate.increment
+6.5.3.5.p2/6 IsoC.Machine.compute, IsoC.Machine.perform, IsoC.Operation, IsoC.Operator.update, IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.Translate.increment
+6.5.3.5.p3/1 IsoC.Machine.compute, IsoC.Operation, IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.Translate.increment
+6.5.3.6.p1/1 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.compoundLiteral, IsoC.Translate.expressionOf
+6.5.3.6.p1/2 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.compoundLiteral, IsoC.Translate.expressionOf
+6.5.3.6.p2/1 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.compoundLiteral, IsoC.Translate.expressionOf
+6.5.3.6.p3/1 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.compoundLiteral, IsoC.Translate.expressionOf
+6.5.3.6.p4/1 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.compoundLiteral, IsoC.Translate.expressionOf
+6.5.3.6.p4/2 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.compoundLiteral, IsoC.Translate.expressionOf
+6.5.3.6.p4/3 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.compoundLiteral, IsoC.Translate.expressionOf
+6.5.3.6.p4/4 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.compoundLiteral, IsoC.Translate.expressionOf
+6.5.3.6.p4/5 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.compoundLiteral, IsoC.Translate.expressionOf
+6.5.3.6.p5/1 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.compoundLiteral, IsoC.Translate.expressionOf
+6.5.3.6.p5/2 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.compoundLiteral, IsoC.Translate.expressionOf
+6.5.3.6.p5/3 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.compoundLiteral, IsoC.Translate.expressionOf
+6.5.3.6.p5/4 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.compoundLiteral, IsoC.Translate.expressionOf
+6.5.3.6.p5/5 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.compoundLiteral, IsoC.Translate.expressionOf
+6.5.3.6.p6/1 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.compoundLiteral, IsoC.Translate.expressionOf
+6.5.3.6.p7/1 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.compoundLiteral, IsoC.Translate.expressionOf
+6.5.3.6.p7/2 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.compoundLiteral, IsoC.Translate.expressionOf
+6.5.3.6.p7/3 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.compoundLiteral, IsoC.Translate.expressionOf
+6.5.3.6.p8/1 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.compoundLiteral, IsoC.Translate.expressionOf
+6.5.3.6.p9/1 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.compoundLiteral, IsoC.Translate.expressionOf
+6.5.3.6.p10/1 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.compoundLiteral, IsoC.Translate.expressionOf
+6.5.4.1.p1/1 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.expressionOf
+6.5.4.1.p1/2 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.expressionOf
+6.5.4.2.p1/1 IsoC.Machine.compute, IsoC.Operation, IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.Translate.increment
+6.5.4.2.p2/1 IsoC.Machine.compute, IsoC.Operation, IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.Translate.increment
+6.5.4.2.p2/2 IsoC.Machine.compute, IsoC.Operation, IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.Translate.increment
+6.5.4.2.p2/3 IsoC.Machine.compute, IsoC.Operation, IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.Translate.increment
+6.5.4.2.p2/4 IsoC.Machine.compute, IsoC.Operation, IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.Translate.increment
+6.5.4.2.p3/1 IsoC.Machine.compute, IsoC.Operation, IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.Translate.increment
+6.5.4.3.p1/1 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.addressOf, IsoC.Translate.expressionOf
+6.5.4.3.p2/1 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.addressOf, IsoC.Translate.expressionOf
+6.5.4.3.p3/1 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.addressOf, IsoC.Translate.expressionOf
+6.5.4.3.p3/2 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.addressOf, IsoC.Translate.expressionOf
+6.5.4.3.p3/3 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.addressOf, IsoC.Translate.expressionOf
+6.5.4.3.p3/4 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.addressOf, IsoC.Translate.expressionOf
+6.5.4.3.p3/5 IsoC.Machine.compute, IsoC.Operator.address, IsoC.Parts.expression, IsoC.Translate.addressOf, IsoC.Translate.expressionOf
+6.5.4.3.p4/1 IsoC.Machine.callFunction, IsoC.Machine.compute, IsoC.Memory.checkAlignment, IsoC.Memory.locate, IsoC.Operator.indirect, IsoC.Parts.expression, IsoC.Place.isCritical, IsoC.Translate.addressOf, IsoC.Translate.expressionOf, IsoC.Translate.indirection
+6.5.4.3.p4/2 IsoC.Machine.callFunction, IsoC.Machine.compute, IsoC.Memory.checkAlignment, IsoC.Memory.locate, IsoC.Operator.indirect, IsoC.Parts.expression, IsoC.Place.isCritical, IsoC.Translate.addressOf, IsoC.Translate.expressionOf, IsoC.Translate.indirection
+6.5.4.3.p4/3 IsoC.Machine.callFunction, IsoC.Machine.compute, IsoC.Memory.checkAlignment, IsoC.Memory.locate, IsoC.Operator.indirect, IsoC.Parts.expression, IsoC.Place.isCritical, IsoC.Translate.addressOf, IsoC.Translate.expressionOf, IsoC.Translate.indirection
+6.5.4.3.p4/4 IsoC.Machine.callFunction, IsoC.Machine.compute, IsoC.Memory.checkAlignment, IsoC.Memory.locate, IsoC.Operator.indirect, IsoC.Parts.expression, IsoC.Place.isCritical, IsoC.Translate.addressOf, IsoC.Translate.expressionOf, IsoC.Translate.indirection
+6.5.4.4.p1/1 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.unaryValue
+6.5.4.4.p2/1 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.unaryValue
+6.5.4.4.p2/2 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.unaryValue
+6.5.4.4.p3/1 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.unaryValue
+6.5.4.4.p3/2 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.unaryValue
+6.5.4.4.p4/1 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.unaryValue
+6.5.4.4.p4/2 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.unaryValue
+6.5.4.4.p4/3 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.unaryValue
+6.5.4.4.p5/1 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.condition, IsoC.Translate.expressionOf, IsoC.isTrue, IsoC.unaryValue
+6.5.4.4.p5/2 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.condition, IsoC.Translate.expressionOf, IsoC.isTrue, IsoC.unaryValue
+6.5.4.4.p5/3 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.condition, IsoC.Translate.expressionOf, IsoC.isTrue, IsoC.unaryValue
+6.5.4.5.p1/1 IsoC.Machine.compute, IsoC.Machine.sizeOf, IsoC.Parts.expression, IsoC.Translate.alignmentOf, IsoC.Translate.expressionOf, IsoC.Translate.sizeOfType
+6.5.4.5.p1/2 IsoC.Machine.compute, IsoC.Machine.sizeOf, IsoC.Parts.expression, IsoC.Translate.alignmentOf, IsoC.Translate.expressionOf, IsoC.Translate.sizeOfType
+6.5.4.5.p2/1 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.Translate.sizeOfType, IsoC.extentOf
+6.5.4.5.p2/2 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.Translate.sizeOfType, IsoC.extentOf
+6.5.4.5.p2/3 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.Translate.sizeOfType, IsoC.extentOf
+6.5.4.5.p2/4 IsoC.Machine.compute, IsoC.Operator.sizeOf, IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.Translate.sizeOfType, IsoC.Translate.unevaluated, IsoC.extentOf
+6.5.4.5.p3/1 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.extentOf
+6.5.4.5.p3/2 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.extentOf
+6.5.4.5.p3/3 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.extentOf
+6.5.4.5.p4/1 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.integerExtent
+6.5.4.5.p4/2 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.extentOf
+6.5.4.5.p4/3 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.expressionOf
+6.5.4.5.p5/1 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.StorageProfile.integers, IsoC.Translate.expressionOf
+6.5.5.p1/1 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.cast, IsoC.Translate.expressionOf
+6.5.5.p2/1 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.cast, IsoC.Translate.expressionOf
+6.5.5.p3/1 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.cast, IsoC.Translate.expressionOf
+6.5.5.p4/1 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.cast, IsoC.Translate.expressionOf
+6.5.5.p4/2 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.cast, IsoC.Translate.expressionOf
+6.5.5.p4/3 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.cast, IsoC.Translate.expressionOf
+6.5.5.p4/4 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.cast, IsoC.Translate.expressionOf
+6.5.5.p5/1 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.cast, IsoC.Translate.expressionOf
+6.5.5.p6/1 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.cast, IsoC.Translate.expressionOf
+6.5.5.p6/2 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.cast, IsoC.Translate.expressionOf
+6.5.5.p6/3 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.cast, IsoC.Translate.expressionOf
+6.5.5.p7/1 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.cast, IsoC.Translate.converted, IsoC.Translate.expressionOf
+6.5.6.p1/1 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.Translate.multiplicative, IsoC.complexBinary, IsoC.floatingBinary, IsoC.integerBinary
+6.5.6.p2/1 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.Translate.multiplicative, IsoC.complexBinary, IsoC.floatingBinary, IsoC.integerBinary
+6.5.6.p2/2 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.Translate.multiplicative, IsoC.complexBinary, IsoC.floatingBinary, IsoC.integerBinary
+6.5.6.p3/1 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.Translate.multiplicative, IsoC.complexBinary, IsoC.floatingBinary, IsoC.integerBinary
+6.5.6.p4/1 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.Translate.multiplicative, IsoC.complexBinary, IsoC.floatingBinary, IsoC.integerBinary
+6.5.6.p5/1 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.Translate.multiplicative, IsoC.complexBinary, IsoC.floatingBinary, IsoC.integerBinary
+6.5.6.p6/1 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.Translate.multiplicative, IsoC.complexBinary, IsoC.floatingBinary, IsoC.integerBinary
+6.5.6.p6/2 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.Translate.multiplicative, IsoC.complexBinary, IsoC.floatingBinary, IsoC.integerBinary
+6.5.6.p7/1 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.Translate.multiplicative, IsoC.complexBinary, IsoC.floatingBinary, IsoC.integerBinary
+6.5.6.p7/2 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.Translate.multiplicative, IsoC.complexBinary, IsoC.floatingBinary, IsoC.integerBinary
+6.5.7.p1/1 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.additive, IsoC.Translate.expressionOf, IsoC.complexBinary, IsoC.floatingBinary, IsoC.integerBinary
+6.5.7.p2/1 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.additive, IsoC.Translate.expressionOf, IsoC.complexBinary, IsoC.floatingBinary, IsoC.integerBinary
+6.5.7.p2/2 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.additive, IsoC.Translate.expressionOf, IsoC.complexBinary, IsoC.floatingBinary, IsoC.integerBinary
+6.5.7.p3/1 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.additive, IsoC.Translate.expressionOf, IsoC.complexBinary, IsoC.floatingBinary, IsoC.integerBinary
+6.5.7.p3/2 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.additive, IsoC.Translate.expressionOf, IsoC.complexBinary, IsoC.floatingBinary, IsoC.integerBinary
+6.5.7.p3/3 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.additive, IsoC.Translate.expressionOf, IsoC.complexBinary, IsoC.floatingBinary, IsoC.integerBinary
+6.5.7.p3/4 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.additive, IsoC.Translate.expressionOf, IsoC.complexBinary, IsoC.floatingBinary, IsoC.integerBinary
+6.5.7.p3/5 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.additive, IsoC.Translate.expressionOf, IsoC.complexBinary, IsoC.floatingBinary, IsoC.integerBinary
+6.5.7.p4/1 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.additive, IsoC.Translate.expressionOf, IsoC.complexBinary, IsoC.floatingBinary, IsoC.integerBinary
+6.5.7.p5/1 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.additive, IsoC.Translate.expressionOf, IsoC.complexBinary, IsoC.floatingBinary, IsoC.integerBinary
+6.5.7.p6/1 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.additive, IsoC.Translate.expressionOf, IsoC.complexBinary, IsoC.floatingBinary, IsoC.integerBinary
+6.5.7.p7/1 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.additive, IsoC.Translate.expressionOf, IsoC.complexBinary, IsoC.floatingBinary, IsoC.integerBinary
+6.5.7.p8/1 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.additive, IsoC.Translate.expressionOf, IsoC.complexBinary, IsoC.floatingBinary, IsoC.integerBinary
+6.5.7.p9/1 IsoC.Machine.compute, IsoC.Memory.locate, IsoC.Memory.move, IsoC.Operator.advance, IsoC.Parts.expression, IsoC.Place.isCritical, IsoC.Translate.additive, IsoC.Translate.expressionOf, IsoC.complexBinary, IsoC.floatingBinary, IsoC.integerBinary
+6.5.7.p9/2 IsoC.Machine.compute, IsoC.Memory.locate, IsoC.Memory.move, IsoC.Operator.advance, IsoC.Parts.expression, IsoC.Place.isCritical, IsoC.Translate.additive, IsoC.Translate.expressionOf, IsoC.complexBinary, IsoC.floatingBinary, IsoC.integerBinary
+6.5.7.p9/3 IsoC.Machine.compute, IsoC.Memory.locate, IsoC.Memory.move, IsoC.Operator.advance, IsoC.Parts.expression, IsoC.Place.isCritical, IsoC.Translate.additive, IsoC.Translate.expressionOf, IsoC.complexBinary, IsoC.floatingBinary, IsoC.integerBinary
+6.5.7.p9/4 IsoC.Machine.compute, IsoC.Memory.locate, IsoC.Memory.move, IsoC.Operator.advance, IsoC.Parts.expression, IsoC.Place.isCritical, IsoC.Translate.additive, IsoC.Translate.expressionOf, IsoC.complexBinary, IsoC.floatingBinary, IsoC.integerBinary
+6.5.7.p9/5 IsoC.Machine.compute, IsoC.Memory.locate, IsoC.Memory.move, IsoC.Operator.advance, IsoC.Parts.expression, IsoC.Place.isCritical, IsoC.Pointer.range, IsoC.Translate.additive, IsoC.Translate.expressionOf, IsoC.complexBinary, IsoC.floatingBinary, IsoC.integerBinary
+6.5.7.p9/6 IsoC.Machine.compute, IsoC.Memory.locate, IsoC.Memory.move, IsoC.Operator.advance, IsoC.Parts.expression, IsoC.Place.isCritical, IsoC.Translate.additive, IsoC.Translate.expressionOf, IsoC.complexBinary, IsoC.floatingBinary, IsoC.integerBinary
+6.5.7.p9/7 IsoC.Machine.compute, IsoC.Memory.locate, IsoC.Memory.move, IsoC.Operator.advance, IsoC.Parts.expression, IsoC.Place.isCritical, IsoC.Translate.additive, IsoC.Translate.expressionOf, IsoC.complexBinary, IsoC.floatingBinary, IsoC.integerBinary
+6.5.7.p10/1 IsoC.Machine.compute, IsoC.Memory.difference, IsoC.Operator.distance, IsoC.Parts.expression, IsoC.Place, IsoC.Translate.additive, IsoC.Translate.expressionOf, IsoC.complexBinary, IsoC.floatingBinary, IsoC.integerBinary
+6.5.7.p10/2 IsoC.Machine.compute, IsoC.Memory.difference, IsoC.Operator.distance, IsoC.Parts.expression, IsoC.Place, IsoC.Translate.additive, IsoC.Translate.expressionOf, IsoC.complexBinary, IsoC.floatingBinary, IsoC.integerBinary
+6.5.7.p10/3 IsoC.Machine.compute, IsoC.Memory.difference, IsoC.Operator.distance, IsoC.Parts.expression, IsoC.Place, IsoC.Translate.additive, IsoC.Translate.expressionOf, IsoC.complexBinary, IsoC.floatingBinary, IsoC.integerBinary
+6.5.7.p10/4 IsoC.Machine.compute, IsoC.Memory.difference, IsoC.Operator.distance, IsoC.Parts.expression, IsoC.Place, IsoC.Translate.additive, IsoC.Translate.expressionOf, IsoC.complexBinary, IsoC.floatingBinary, IsoC.integerBinary
+6.5.7.p10/5 IsoC.Machine.compute, IsoC.Memory.difference, IsoC.Operator.distance, IsoC.Parts.expression, IsoC.Place, IsoC.Translate.additive, IsoC.Translate.expressionOf, IsoC.complexBinary, IsoC.floatingBinary, IsoC.integerBinary
+6.5.8.p1/1 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.Translate.shift, IsoC.integerBinary
+6.5.8.p2/1 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.Translate.shift, IsoC.integerBinary
+6.5.8.p3/1 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.Translate.shift, IsoC.conditionValue, IsoC.integerBinary
+6.5.8.p3/2 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.Translate.shift, IsoC.binaryValue, IsoC.conditionValue, IsoC.integerBinary
+6.5.8.p3/3 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.Translate.shift, IsoC.conditionValue, IsoC.integerBinary
+6.5.8.p4/1 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.Translate.shift, IsoC.conditionValue, IsoC.integerBinary
+6.5.8.p4/2 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.Translate.shift, IsoC.conditionValue, IsoC.integerBinary
+6.5.8.p4/3 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.Translate.shift, IsoC.conditionValue, IsoC.integerBinary
+6.5.8.p5/1 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.Translate.shift, IsoC.integerBinary
+6.5.8.p5/2 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.Translate.shift, IsoC.integerBinary
+6.5.8.p5/3 IsoC.IntegerProfile.shiftedRight, IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.Translate.shift, IsoC.integerBinary
+6.5.9.p1/1 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.Translate.relational, IsoC.floatingBinary, IsoC.integerBinary
+6.5.9.p2/1 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.Translate.relational, IsoC.floatingBinary, IsoC.integerBinary
+6.5.9.p2/2 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.Translate.relational, IsoC.floatingBinary, IsoC.integerBinary
+6.5.9.p2/3 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.Translate.relational, IsoC.floatingBinary, IsoC.integerBinary
+6.5.9.p3/1 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.Translate.relational, IsoC.floatingBinary, IsoC.integerBinary
+6.5.9.p4/1 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.Translate.relational, IsoC.floatingBinary, IsoC.integerBinary
+6.5.9.p4/2 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.Translate.relational, IsoC.floatingBinary, IsoC.integerBinary
+6.5.9.p5/1 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.Translate.relational, IsoC.floatingBinary, IsoC.integerBinary
+6.5.9.p6/1 IsoC.Machine.compute, IsoC.Memory.order, IsoC.Operator.compare, IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.Translate.relational, IsoC.floatingBinary, IsoC.integerBinary
+6.5.9.p6/2 IsoC.Machine.compute, IsoC.Memory.order, IsoC.Operator.compare, IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.Translate.relational, IsoC.floatingBinary, IsoC.integerBinary
+6.5.9.p6/3 IsoC.Machine.compute, IsoC.Memory.order, IsoC.Operator.compare, IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.Translate.relational, IsoC.floatingBinary, IsoC.integerBinary
+6.5.9.p6/4 IsoC.Machine.compute, IsoC.Memory.order, IsoC.Operator.compare, IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.Translate.relational, IsoC.floatingBinary, IsoC.integerBinary
+6.5.9.p6/5 IsoC.Machine.compute, IsoC.Memory.order, IsoC.Operator.compare, IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.Translate.relational, IsoC.floatingBinary, IsoC.integerBinary
+6.5.9.p7/1 IsoC.Binary.isComparison, IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.Translate.relational, IsoC.floatingBinary, IsoC.integerBinary
+6.5.9.p7/2 IsoC.Binary.isComparison, IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.Translate.relational, IsoC.floatingBinary, IsoC.integerBinary
+6.5.10.p1/1 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.equality, IsoC.Translate.expressionOf, IsoC.complexBinary, IsoC.floatingBinary, IsoC.integerBinary
+6.5.10.p2/1 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.equality, IsoC.Translate.expressionOf, IsoC.complexBinary, IsoC.floatingBinary, IsoC.integerBinary
+6.5.10.p2/2 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.equality, IsoC.Translate.expressionOf, IsoC.complexBinary, IsoC.floatingBinary, IsoC.integerBinary
+6.5.10.p2/3 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.equality, IsoC.Translate.expressionOf, IsoC.complexBinary, IsoC.floatingBinary, IsoC.integerBinary
+6.5.10.p2/4 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.equality, IsoC.Translate.expressionOf, IsoC.complexBinary, IsoC.floatingBinary, IsoC.integerBinary
+6.5.10.p2/5 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.equality, IsoC.Translate.expressionOf, IsoC.complexBinary, IsoC.floatingBinary, IsoC.integerBinary
+6.5.10.p2/6 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.equality, IsoC.Translate.expressionOf, IsoC.complexBinary, IsoC.floatingBinary, IsoC.integerBinary
+6.5.10.p2/7 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.equality, IsoC.Translate.expressionOf, IsoC.complexBinary, IsoC.floatingBinary, IsoC.integerBinary
+6.5.10.p3/1 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.equality, IsoC.Translate.expressionOf, IsoC.complexBinary, IsoC.floatingBinary, IsoC.integerBinary
+6.5.10.p4/1 IsoC.Binary.isComparison, IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.equality, IsoC.Translate.expressionOf, IsoC.complexBinary, IsoC.floatingBinary, IsoC.integerBinary
+6.5.10.p4/2 IsoC.Binary.isComparison, IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.equality, IsoC.Translate.expressionOf, IsoC.complexBinary, IsoC.floatingBinary, IsoC.integerBinary
+6.5.10.p4/3 IsoC.Binary.isComparison, IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.equality, IsoC.Translate.expressionOf, IsoC.complexBinary, IsoC.floatingBinary, IsoC.integerBinary
+6.5.10.p4/4 IsoC.Binary.isComparison, IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.equality, IsoC.Translate.expressionOf, IsoC.complexBinary, IsoC.floatingBinary, IsoC.integerBinary
+6.5.10.p5/1 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.equality, IsoC.Translate.expressionOf, IsoC.complexBinary, IsoC.floatingBinary, IsoC.integerBinary
+6.5.10.p5/2 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.equality, IsoC.Translate.expressionOf, IsoC.complexBinary, IsoC.floatingBinary, IsoC.integerBinary
+6.5.10.p5/3 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.equality, IsoC.Translate.expressionOf, IsoC.complexBinary, IsoC.floatingBinary, IsoC.integerBinary
+6.5.10.p5/4 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.equality, IsoC.Translate.expressionOf, IsoC.complexBinary, IsoC.floatingBinary, IsoC.integerBinary, IsoC.mixedBinary
+6.5.10.p5/5 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.equality, IsoC.Translate.expressionOf, IsoC.complexBinary, IsoC.floatingBinary, IsoC.integerBinary
+6.5.10.p6/1 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.equality, IsoC.Translate.expressionOf, IsoC.complexBinary, IsoC.floatingBinary, IsoC.integerBinary
+6.5.10.p6/2 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.equality, IsoC.Translate.expressionOf, IsoC.complexBinary, IsoC.floatingBinary, IsoC.integerBinary
+6.5.10.p6/3 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.equality, IsoC.Translate.expressionOf, IsoC.complexBinary, IsoC.floatingBinary, IsoC.integerBinary
+6.5.10.p7/1 IsoC.Machine.compute, IsoC.Memory.isEqual, IsoC.Operator.compare, IsoC.Parts.expression, IsoC.Translate.equality, IsoC.Translate.expressionOf, IsoC.complexBinary, IsoC.floatingBinary, IsoC.integerBinary
+6.5.10.p8/1 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.equality, IsoC.Translate.expressionOf, IsoC.complexBinary, IsoC.floatingBinary, IsoC.integerBinary
+6.5.11.p1/1 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.bitwiseOperator, IsoC.Translate.expressionOf, IsoC.integerBinary
+6.5.11.p2/1 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.bitwiseOperator, IsoC.Translate.expressionOf, IsoC.integerBinary
+6.5.11.p3/1 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.bitwiseOperator, IsoC.Translate.expressionOf, IsoC.integerBinary
+6.5.11.p4/1 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.bitwiseOperator, IsoC.Translate.expressionOf, IsoC.integerBinary
+6.5.12.p1/1 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.bitwiseOperator, IsoC.Translate.expressionOf, IsoC.integerBinary
+6.5.12.p2/1 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.bitwiseOperator, IsoC.Translate.expressionOf, IsoC.integerBinary
+6.5.12.p3/1 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.bitwiseOperator, IsoC.Translate.expressionOf, IsoC.integerBinary
+6.5.12.p4/1 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.bitwiseOperator, IsoC.Translate.expressionOf, IsoC.integerBinary
+6.5.13.p1/1 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.bitwiseOperator, IsoC.Translate.expressionOf, IsoC.integerBinary
+6.5.13.p2/1 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.bitwiseOperator, IsoC.Translate.expressionOf, IsoC.integerBinary
+6.5.13.p3/1 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.bitwiseOperator, IsoC.Translate.expressionOf, IsoC.integerBinary
+6.5.13.p4/1 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.bitwiseOperator, IsoC.Translate.expressionOf, IsoC.integerBinary
+6.5.14.p1/1 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.Translate.logical
+6.5.14.p2/1 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.Translate.logical
+6.5.14.p3/1 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.Translate.logical
+6.5.14.p3/2 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.Translate.logical
+6.5.14.p4/1 IsoC.Expression.branch, IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.Translate.logical
+6.5.14.p4/2 IsoC.Expression.branch, IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.Translate.logical
+6.5.15.p1/1 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.Translate.logical
+6.5.15.p2/1 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.Translate.logical
+6.5.15.p3/1 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.Translate.logical
+6.5.15.p3/2 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.Translate.logical
+6.5.15.p4/1 IsoC.Expression.branch, IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.Translate.logical
+6.5.15.p4/2 IsoC.Expression.branch, IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.Translate.logical
+6.5.16.p1/1 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.conditional, IsoC.Translate.expressionOf
+6.5.16.p2/1 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.conditional, IsoC.Translate.expressionOf
+6.5.16.p3/1 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.conditional, IsoC.Translate.expressionOf
+6.5.16.p3/2 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.conditional, IsoC.Translate.expressionOf
+6.5.16.p3/3 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.conditional, IsoC.Translate.expressionOf
+6.5.16.p3/4 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.conditional, IsoC.Translate.expressionOf
+6.5.16.p3/5 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.conditional, IsoC.Translate.expressionOf
+6.5.16.p3/6 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.conditional, IsoC.Translate.expressionOf
+6.5.16.p3/7 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.conditional, IsoC.Translate.expressionOf
+6.5.16.p3/8 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.conditional, IsoC.Translate.expressionOf
+6.5.16.p4/1 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.conditional, IsoC.Translate.expressionOf
+6.5.16.p5/1 IsoC.Expression.branch, IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.conditional, IsoC.Translate.expressionOf
+6.5.16.p5/2 IsoC.Expression.branch, IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.conditional, IsoC.Translate.expressionOf
+6.5.16.p6/1 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.conditional, IsoC.Translate.expressionOf
+6.5.16.p6/2 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.conditional, IsoC.Translate.expressionOf
+6.5.16.p6/3 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.conditional, IsoC.Translate.expressionOf
+6.5.16.p7/1 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.commonPointer, IsoC.Translate.conditional, IsoC.Translate.expressionOf
+6.5.16.p7/2 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.commonPointer, IsoC.Translate.conditional, IsoC.Translate.expressionOf
+6.5.16.p8/1 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.conditional, IsoC.Translate.expressionOf
+6.5.16.p10/1 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.conditional, IsoC.Translate.expressionOf
+6.5.16.p10/2 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.conditional, IsoC.Translate.expressionOf
+6.5.16.p10/3 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.conditional, IsoC.Translate.expressionOf
+6.5.16.p10/4 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.conditional, IsoC.Translate.expressionOf
+6.5.16.p10/5 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.conditional, IsoC.Translate.expressionOf
+6.5.17.1.p1/1 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.assignmentOperators, IsoC.Translate.expressionOf
+6.5.17.1.p1/2 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.assignmentOperators, IsoC.Translate.expressionOf
+6.5.17.1.p2/1 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.Translate.simpleAssignment
+6.5.17.1.p3/1 IsoC.Machine.compute, IsoC.Machine.perform, IsoC.Parts.expression, IsoC.Translate.expressionOf
+6.5.17.1.p3/2 IsoC.Machine.compute, IsoC.Machine.fitted, IsoC.Machine.perform, IsoC.Parts.expression, IsoC.Translate.expressionOf
+6.5.17.1.p3/3 IsoC.Machine.compute, IsoC.Machine.perform, IsoC.Parts.expression, IsoC.Translate.expressionOf
+6.5.17.1.p3/4 IsoC.Machine.compute, IsoC.Machine.perform, IsoC.Parts.expression, IsoC.Pending, IsoC.Translate.expressionOf
+6.5.17.1.p3/5 IsoC.Machine.compute, IsoC.Machine.perform, IsoC.Parts.expression, IsoC.Translate.expressionOf
+6.5.17.2.p1/1 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.assigned, IsoC.Translate.expressionOf, IsoC.Translate.simpleAssignment, IsoC.Translate.statementOf
+6.5.17.2.p1/2 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.assigned, IsoC.Translate.expressionOf, IsoC.Translate.simpleAssignment, IsoC.Translate.statementOf
+6.5.17.2.p1/3 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.assigned, IsoC.Translate.expressionOf, IsoC.Translate.simpleAssignment, IsoC.Translate.statementOf
+6.5.17.2.p1/4 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.assigned, IsoC.Translate.expressionOf, IsoC.Translate.pointsAlike, IsoC.Translate.simpleAssignment, IsoC.Translate.statementOf
+6.5.17.2.p1/5 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.assigned, IsoC.Translate.expressionOf, IsoC.Translate.pointsAlike, IsoC.Translate.simpleAssignment, IsoC.Translate.statementOf
+6.5.17.2.p1/6 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.assigned, IsoC.Translate.expressionOf, IsoC.Translate.simpleAssignment, IsoC.Translate.statementOf
+6.5.17.2.p1/7 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.assigned, IsoC.Translate.expressionOf, IsoC.Translate.simpleAssignment, IsoC.Translate.statementOf
+6.5.17.2.p1/8 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.assigned, IsoC.Translate.expressionOf, IsoC.Translate.simpleAssignment, IsoC.Translate.statementOf
+6.5.17.2.p2/1 IsoC.Machine.compute, IsoC.Operator.assign, IsoC.Parts.expression, IsoC.Translate.assigned, IsoC.Translate.expressionOf, IsoC.Translate.simpleAssignment
+6.5.17.2.p3/1 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.expressionOf, IsoC.Translate.simpleAssignment
+6.5.17.3.p1/1 IsoC.Machine.compute, IsoC.Operation, IsoC.Parts.expression, IsoC.Translate.compoundAssignment, IsoC.Translate.expressionOf
+6.5.17.3.p2/1 IsoC.Machine.compute, IsoC.Operation, IsoC.Parts.expression, IsoC.Translate.compoundAssignment, IsoC.Translate.expressionOf
+6.5.17.3.p3/1 IsoC.Machine.compute, IsoC.Operation, IsoC.Parts.expression, IsoC.Translate.compoundAssignment, IsoC.Translate.expressionOf
+6.5.17.3.p4/1 IsoC.Machine.compute, IsoC.Machine.operate, IsoC.Machine.perform, IsoC.Operation, IsoC.Parts.expression, IsoC.Translate.compoundAssignment, IsoC.Translate.expressionOf
+6.5.17.3.p4/2 IsoC.Machine.compute, IsoC.Machine.operate, IsoC.Machine.perform, IsoC.Operation, IsoC.Parts.expression, IsoC.Translate.compoundAssignment, IsoC.Translate.expressionOf
+6.5.18.p1/1 IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.expressionOf
+6.5.18.p2/1 IsoC.Expression.comma, IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.expressionOf
+6.5.18.p2/2 IsoC.Expression.comma, IsoC.Machine.compute, IsoC.Parts.expression, IsoC.Translate.expressionOf
 6.6.p1/1 IsoC.Known
 6.6.p2/1 IsoC.Known
 6.6.p3/1 IsoC.Known, IsoC.Translate.logical, IsoC.TranslationProfile.acceptsUnevaluated, IsoC.conditionValue
@@ -1374,8 +1463,8 @@
 6.7.1.p7/3 IsoC.Specifiers, IsoC.Translate.declarationOf, IsoC.Translate.declareOne
 6.7.1.p7/4 IsoC.Specifiers, IsoC.Translate.declarationOf, IsoC.Translate.declareOne
 6.7.1.p7/5 IsoC.Specifiers, IsoC.Translate.declarationOf, IsoC.Translate.declareOne
-6.7.1.p8/1 IsoC.Translate.declarationOf, IsoC.Translate.declareOne
-6.7.1.p8/2 IsoC.Translate.declarationOf, IsoC.Translate.declareOne
+6.7.1.p8/1 IsoC.Machine.newObject, IsoC.Translate.declarationOf, IsoC.Translate.declareOne
+6.7.1.p8/2 IsoC.Machine.newObject, IsoC.Translate.declarationOf, IsoC.Translate.declareOne
 6.7.1.p9/1 IsoC.Translate.declarationOf, IsoC.Translate.specifiersOf
 6.7.1.p9/2 IsoC.Translate.declarationOf, IsoC.Translate.specifiersOf
 6.7.1.p10/1 IsoC.Translate.declarationOf
@@ -1478,8 +1567,8 @@
 6.7.3.2.p11/1 IsoC.Translate.recordSpecifier
 6.7.3.2.p11/2 IsoC.Translate.recordSpecifier
 6.7.3.2.p11/3 IsoC.Translate.recordSpecifier
-6.7.3.2.p12/1 IsoC.Translate.recordSpecifier, IsoC.bitFieldValue
-6.7.3.2.p12/2 IsoC.Translate.recordSpecifier, IsoC.bitFieldValue
+6.7.3.2.p12/1 IsoC.Machine.fitted, IsoC.Translate.recordSpecifier, IsoC.bitFieldValue
+6.7.3.2.p12/2 IsoC.Machine.fitted, IsoC.Translate.recordSpecifier, IsoC.bitFieldValue
 6.7.3.2.p13/1 IsoC.Laid.put, IsoC.StorageProfile.isLowFirst, IsoC.StorageProfile.straddles, IsoC.Translate.recordSpecifier
 6.7.3.2.p13/2 IsoC.Laid.put, IsoC.StorageProfile.isLowFirst, IsoC.StorageProfile.straddles, IsoC.Translate.recordSpecifier
 6.7.3.2.p13/3 IsoC.Laid.put, IsoC.StorageProfile.isLowFirst, IsoC.StorageProfile.straddles, IsoC.Translate.recordSpecifier
@@ -1616,8 +1705,8 @@
 6.7.4.1.p5/1 IsoC.Translate.qualifiedType
 6.7.4.1.p6/1 IsoC.Qualifiers.union, IsoC.Translate.qualifiedType
 6.7.4.1.p6/2 IsoC.Qualifiers.union, IsoC.Translate.qualifiedType
-6.7.4.1.p7/1 IsoC.Place.isCritical, IsoC.Translate.qualifiedType
-6.7.4.1.p7/2 IsoC.Place.isCritical, IsoC.Translate.qualifiedType
+6.7.4.1.p7/1 IsoC.Memory.checkAccess, IsoC.Place.isCritical, IsoC.Translate.qualifiedType, IsoC.isQualifiedAt
+6.7.4.1.p7/2 IsoC.Memory.checkAccess, IsoC.Place.isCritical, IsoC.Translate.qualifiedType, IsoC.isQualifiedAt
 6.7.4.1.p8/1 IsoC.Translate.qualifiedType
 6.7.4.1.p8/2 IsoC.Translate.qualifiedType
 6.7.4.1.p8/3 IsoC.Translate.qualifiedType
@@ -1628,24 +1717,31 @@
 6.7.4.1.p10/1 IsoC.Translate.qualifiedType, IsoC.Ty.qualify
 6.7.4.1.p10/2 IsoC.Translate.qualifiedType, IsoC.Ty.qualify
 6.7.4.1.p11/1 IsoC.Translate.qualifiedType, IsoC.compatible
-6.7.4.2.p1/1 IsoC.Pointer.root
+6.7.4.2.p1/1 IsoC.Memory.restrictedAt, IsoC.Pointer.root, IsoC.Program.hasRestricted
 6.7.4.2.p2/1 IsoC.Pointer.root
 6.7.4.2.p2/2 IsoC.Pointer.root
 6.7.4.2.p2/3 IsoC.Pointer.root
 6.7.4.2.p3/1 IsoC.Pointer.based
 6.7.4.2.p3/2 IsoC.Pointer.based
+6.7.4.2.p4/1 IsoC.Memory.assignRestricted, IsoC.Memory.checkRestrict
+6.7.4.2.p4/2 IsoC.Accessed.modified, IsoC.Memory.assignRestricted, IsoC.Memory.checkRestrict, IsoC.Memory.modifyRestricted
+6.7.4.2.p4/3 IsoC.Memory.assignRestricted, IsoC.Memory.checkRestrict
+6.7.4.2.p4/4 IsoC.Memory.assignRestricted, IsoC.Memory.checkRestrict
 6.7.4.2.p6/1 reader
 6.7.5.p2/1 IsoC.Translate.declarationOf, IsoC.Translate.declareOne, IsoC.Translate.declareTypedef, IsoC.Translate.parameterOf
 6.7.5.p3/1 IsoC.Body.hasStatic, IsoC.Translate.checkUses, IsoC.Translation.inlineBreaks
 6.7.5.p4/1 IsoC.Translate.functionDefinition
 6.7.5.p6/2 reader
 6.7.5.p6/3 reader
-6.7.5.p7/1 IsoC.Function.isInline, IsoC.Translate.checkUses, IsoC.Translate.declareFunction
-6.7.5.p7/2 IsoC.Function.isInline, IsoC.Translate.checkUses, IsoC.Translate.declareFunction
-6.7.5.p7/3 IsoC.Function.isInline, IsoC.Translate.checkUses, IsoC.Translate.declareFunction, IsoC.Translation.external
-6.7.5.p7/4 IsoC.Function.isInline, IsoC.Program.join, IsoC.Translate.checkUses, IsoC.Translate.declareFunction
-6.7.5.p7/5 IsoC.Function.inlines, IsoC.Function.isInline, IsoC.Translate.checkUses, IsoC.Translate.declareFunction
-6.7.5.p7/6 IsoC.Function.isInline, IsoC.Translate.checkUses, IsoC.Translate.declareFunction
+6.7.5.p7/1 IsoC.Function.isInline, IsoC.Machine.callFunction, IsoC.Translate.checkUses, IsoC.Translate.declareFunction
+6.7.5.p7/2 IsoC.Function.isInline, IsoC.Machine.callFunction, IsoC.Translate.checkUses, IsoC.Translate.declareFunction
+6.7.5.p7/3 IsoC.Function.isInline, IsoC.Machine.callFunction, IsoC.Translate.checkUses, IsoC.Translate.declareFunction, IsoC.Translation.external
+6.7.5.p7/4 IsoC.Function.isInline, IsoC.Machine.callFunction, IsoC.Program.join, IsoC.Translate.checkUses, IsoC.Translate.declareFunction
+6.7.5.p7/5 IsoC.Function.inlines, IsoC.Function.isInline, IsoC.Machine.callFunction, IsoC.Translate.checkUses, IsoC.Translate.declareFunction
+6.7.5.p7/6 IsoC.Function.isInline, IsoC.Machine.callFunction, IsoC.Translate.checkUses, IsoC.Translate.declareFunction
+6.7.5.p8/1 IsoC.Machine.leave
+6.7.5.p8/2 IsoC.Machine.leave
+6.7.5.p8/3 IsoC.Machine.leave
 6.7.5.p9/1 out it says what others may consider
 6.7.6.p2/1 IsoC.Translate.declarationOf, IsoC.Translate.declareOne, IsoC.Translate.declareTypedef, IsoC.Translate.functionDefinition, IsoC.Translate.membersOf, IsoC.Translate.parameterOf, IsoC.Translate.typeNameOf
 6.7.6.p2/2 IsoC.Translate.declarationOf, IsoC.Translate.declareOne, IsoC.Translate.declareTypedef, IsoC.Translate.functionDefinition, IsoC.Translate.membersOf, IsoC.Translate.parameterOf
@@ -1709,10 +1805,10 @@
 6.7.7.3.p4/2 IsoC.Headers.Spelled.write, IsoC.Length.unsaid, IsoC.Translate.declaratorOf, IsoC.Translate.lengthOf
 6.7.7.3.p4/3 IsoC.Headers.Spelled.write, IsoC.Length.unsaid, IsoC.Translate.declaratorOf, IsoC.Translate.lengthOf
 6.7.7.3.p4/4 IsoC.Headers.Spelled.write, IsoC.Length.unsaid, IsoC.Translate.declaratorOf, IsoC.Translate.lengthOf
-6.7.7.3.p5/1 IsoC.Headers.Spelled.write, IsoC.Length, IsoC.Length.computed, IsoC.Operator.lengths, IsoC.Translate.declaratorOf, IsoC.Translate.lengthOf, IsoC.Translate.newLength, IsoC.Translate.perhaps, IsoC.Ty.isVariableLength
-6.7.7.3.p5/2 IsoC.Headers.Spelled.write, IsoC.Length, IsoC.Length.computed, IsoC.Operator.lengths, IsoC.Translate.declaratorOf, IsoC.Translate.lengthOf, IsoC.Translate.newLength, IsoC.Translate.perhaps, IsoC.Ty.isVariableLength
-6.7.7.3.p5/3 IsoC.Headers.Spelled.write, IsoC.Length, IsoC.Length.computed, IsoC.Operator.lengths, IsoC.Translate.declaratorOf, IsoC.Translate.lengthOf, IsoC.Translate.newLength, IsoC.Translate.perhaps, IsoC.Ty.isVariableLength
-6.7.7.3.p5/4 IsoC.Headers.Spelled.write, IsoC.Length, IsoC.Length.computed, IsoC.Operator.lengths, IsoC.Translate.declaratorOf, IsoC.Translate.lengthOf, IsoC.Translate.newLength, IsoC.Translate.perhaps, IsoC.Ty.isVariableLength
+6.7.7.3.p5/1 IsoC.Headers.Spelled.write, IsoC.Length, IsoC.Length.computed, IsoC.Machine.perform, IsoC.Machine.resolved, IsoC.Operator.lengths, IsoC.Translate.declaratorOf, IsoC.Translate.lengthOf, IsoC.Translate.newLength, IsoC.Translate.perhaps, IsoC.Ty.isVariableLength
+6.7.7.3.p5/2 IsoC.Headers.Spelled.write, IsoC.Length, IsoC.Length.computed, IsoC.Machine.perform, IsoC.Machine.resolved, IsoC.Operator.lengths, IsoC.Translate.declaratorOf, IsoC.Translate.lengthOf, IsoC.Translate.newLength, IsoC.Translate.perhaps, IsoC.Ty.isVariableLength
+6.7.7.3.p5/3 IsoC.Headers.Spelled.write, IsoC.Length, IsoC.Length.computed, IsoC.Machine.perform, IsoC.Machine.resolved, IsoC.Operator.lengths, IsoC.Translate.declaratorOf, IsoC.Translate.lengthOf, IsoC.Translate.newLength, IsoC.Translate.perhaps, IsoC.Ty.isVariableLength
+6.7.7.3.p5/4 IsoC.Headers.Spelled.write, IsoC.Length, IsoC.Length.computed, IsoC.Machine.perform, IsoC.Machine.resolved, IsoC.Operator.lengths, IsoC.Translate.declaratorOf, IsoC.Translate.lengthOf, IsoC.Translate.newLength, IsoC.Translate.perhaps, IsoC.Ty.isVariableLength
 6.7.7.3.p6/1 IsoC.Headers.Spelled.write, IsoC.Translate.declaratorOf, IsoC.Translate.lengthOf, IsoC.compatible
 6.7.7.3.p6/2 IsoC.Headers.Spelled.write, IsoC.Translate.declaratorOf, IsoC.Translate.lengthOf, IsoC.compatible
 6.7.7.4.p1/1 IsoC.Headers.Spelled.write, IsoC.Translate.declaratorOf
@@ -1723,8 +1819,8 @@
 6.7.7.4.p4/3 IsoC.Headers.Spelled.write, IsoC.Translate.declaratorOf
 6.7.7.4.p4/4 IsoC.Headers.Spelled.write, IsoC.Translate.declaratorOf
 6.7.7.4.p5/1 IsoC.Headers.Spelled.write, IsoC.Parameter, IsoC.Translate.parameterOf, IsoC.Translate.parametersOf'
-6.7.7.4.p6/1 IsoC.Headers.Spelled.write, IsoC.Parameter.type, IsoC.Translate.parameterOf
-6.7.7.4.p6/2 IsoC.Headers.Spelled.write, IsoC.Parameter.atLeast, IsoC.Parameter.type, IsoC.Statement.atLeast
+6.7.7.4.p6/1 IsoC.Headers.Spelled.write, IsoC.Machine.conclude, IsoC.Parameter.type, IsoC.Translate.parameterOf
+6.7.7.4.p6/2 IsoC.Headers.Spelled.write, IsoC.Machine.conclude, IsoC.Parameter.atLeast, IsoC.Parameter.type, IsoC.Purpose.atLeast, IsoC.Statement.atLeast
 6.7.7.4.p7/1 IsoC.Headers.Spelled.write, IsoC.Parameter.type, IsoC.Translate.parameterOf
 6.7.7.4.p8/1 IsoC.Headers.Spelled.write, IsoC.Translate.parametersOf'
 6.7.7.4.p9/1 IsoC.Headers.Spelled.write, IsoC.Translate.parametersOf'
@@ -1810,7 +1906,7 @@
 6.7.11.p19/1 IsoC.Initial, IsoC.Operator.initialize, IsoC.Parts.initializer, IsoC.Translate.fill, IsoC.Translate.initializerOf
 6.7.11.p19/2 IsoC.Initial, IsoC.Operator.initialize, IsoC.Parts.initializer, IsoC.Translate.fill, IsoC.Translate.initializerOf
 6.7.11.p19/3 IsoC.Initial, IsoC.Operator.initialize, IsoC.Parts.initializer, IsoC.Translate.fill, IsoC.Translate.initializerOf
-6.7.11.p20/1 IsoC.Initial, IsoC.Operator.initialize, IsoC.Parts.initializer, IsoC.Translate.fill, IsoC.Translate.initializerOf, IsoC.Translate.overridden
+6.7.11.p20/1 IsoC.Initial, IsoC.Machine.perform, IsoC.Operator.initialize, IsoC.Parts.initializer, IsoC.Translate.fill, IsoC.Translate.initializerOf, IsoC.Translate.overridden
 6.7.11.p21/1 IsoC.Initial, IsoC.Operator.initialize, IsoC.Parts.initializer, IsoC.Translate.initializerOf
 6.7.11.p21/2 IsoC.Initial, IsoC.Operator.initialize, IsoC.Parts.initializer, IsoC.Translate.fill, IsoC.Translate.initializerOf
 6.7.11.p21/3 IsoC.Initial, IsoC.Operator.initialize, IsoC.Parts.initializer, IsoC.Translate.Current, IsoC.Translate.fill, IsoC.Translate.initializerOf
@@ -1877,128 +1973,129 @@
 6.7.13.7.p2/2 IsoC.Translate.checkAttributes
 6.7.13.7.p3/1 IsoC.Translate.declareFunction
 6.7.13.7.p3/2 IsoC.Translate.declareFunction
+6.7.13.7.p4/1 IsoC.Machine.leave
 6.7.13.7.p6/1 out it says what others may consider
-6.7.13.8.1.p1/1 IsoC.Program.hasProperties
-6.7.13.8.1.p1/2 IsoC.Program.hasProperties
-6.7.13.8.1.p2/1 IsoC.Program.hasProperties, IsoC.Translate.checkAttributes
-6.7.13.8.1.p2/2 IsoC.Program.hasProperties, IsoC.Translate.checkAttributes, IsoC.Translate.withProperty
-6.7.13.8.1.p2/3 IsoC.Program.hasProperties, IsoC.Translate.checkAttributes
-6.7.13.8.1.p3/1 IsoC.Program.hasProperties
-6.7.13.8.1.p3/2 IsoC.Program.hasProperties, IsoC.Ty.function
-6.7.13.8.1.p3/3 IsoC.Program.hasProperties
-6.7.13.8.1.p4/1 IsoC.Program.hasProperties
-6.7.13.8.1.p4/2 IsoC.Program.hasProperties
-6.7.13.8.1.p4/3 IsoC.Program.hasProperties
-6.7.13.8.1.p4/4 IsoC.Program.hasProperties
-6.7.13.8.1.p4/5 IsoC.Program.hasProperties
-6.7.13.8.1.p4/6 IsoC.Program.hasProperties
-6.7.13.8.1.p5/1 IsoC.Body.isStateful, IsoC.Function.isStateful, IsoC.Program.hasProperties
-6.7.13.8.1.p6/1 IsoC.Program.hasProperties
-6.7.13.8.1.p6/2 IsoC.Program.hasProperties
-6.7.13.8.1.p7/1 IsoC.Program.hasProperties
-6.7.13.8.1.p7/2 IsoC.Program.hasProperties
-6.7.13.8.1.p7/3 IsoC.Program.hasProperties
-6.7.13.8.1.p8/1 IsoC.Program.hasProperties
-6.7.13.8.1.p8/2 IsoC.Program.hasProperties
-6.7.13.8.1.p8/3 IsoC.Program.hasProperties
-6.7.13.8.1.p9/1 IsoC.Program.hasProperties
-6.7.13.8.1.p12/1 IsoC.Program.hasProperties
-6.7.13.8.1.p12/2 IsoC.Program.hasProperties
+6.7.13.8.1.p1/1 IsoC.Activation.property, IsoC.Program.hasProperties
+6.7.13.8.1.p1/2 IsoC.Activation.property, IsoC.Program.hasProperties
+6.7.13.8.1.p2/1 IsoC.Activation.property, IsoC.Program.hasProperties, IsoC.Translate.checkAttributes
+6.7.13.8.1.p2/2 IsoC.Activation.property, IsoC.Program.hasProperties, IsoC.Translate.checkAttributes, IsoC.Translate.withProperty
+6.7.13.8.1.p2/3 IsoC.Activation.property, IsoC.Program.hasProperties, IsoC.Translate.checkAttributes
+6.7.13.8.1.p3/1 IsoC.Activation.property, IsoC.Machine.checkState, IsoC.Machine.enter, IsoC.Machine.evaluateAgain, IsoC.Machine.watchedCall, IsoC.Memory.breaksWord, IsoC.Memory.checkEffects, IsoC.Memory.watch, IsoC.Program.hasProperties
+6.7.13.8.1.p3/2 IsoC.Activation.property, IsoC.Machine.checkState, IsoC.Machine.enter, IsoC.Machine.evaluateAgain, IsoC.Machine.watchedCall, IsoC.Memory.breaksWord, IsoC.Memory.checkEffects, IsoC.Memory.watch, IsoC.Program.hasProperties, IsoC.Ty.function
+6.7.13.8.1.p3/3 IsoC.Activation.property, IsoC.Machine.checkState, IsoC.Machine.enter, IsoC.Machine.evaluateAgain, IsoC.Machine.watchedCall, IsoC.Memory.breaksWord, IsoC.Memory.checkEffects, IsoC.Memory.watch, IsoC.Program.hasProperties
+6.7.13.8.1.p4/1 IsoC.Activation.property, IsoC.Program.hasProperties
+6.7.13.8.1.p4/2 IsoC.Activation.property, IsoC.Program.hasProperties
+6.7.13.8.1.p4/3 IsoC.Activation.property, IsoC.Memory.watch, IsoC.Program.hasProperties, IsoC.Watching.pending
+6.7.13.8.1.p4/4 IsoC.Activation.property, IsoC.Program.hasProperties, IsoC.Watch.first
+6.7.13.8.1.p4/5 IsoC.Activation.property, IsoC.Memory.watch, IsoC.Program.hasProperties, IsoC.Watching.calledBy
+6.7.13.8.1.p4/6 IsoC.Activation.property, IsoC.Library.isChanged, IsoC.Machine.checkState, IsoC.Program.hasProperties
+6.7.13.8.1.p5/1 IsoC.Activation.property, IsoC.Body.isStateful, IsoC.Function.isStateful, IsoC.Machine.enter, IsoC.Program.hasProperties
+6.7.13.8.1.p6/1 IsoC.Activation.property, IsoC.Program.hasProperties
+6.7.13.8.1.p6/2 IsoC.Activation.property, IsoC.Constant, IsoC.Memory.watch, IsoC.Program.hasProperties
+6.7.13.8.1.p7/1 IsoC.Activation.property, IsoC.Machine.checkState, IsoC.Memory.checkEffects, IsoC.Program.hasProperties
+6.7.13.8.1.p7/2 IsoC.Activation.property, IsoC.Machine.checkState, IsoC.Memory.checkEffects, IsoC.Program.hasProperties
+6.7.13.8.1.p7/3 IsoC.Activation.property, IsoC.Machine.checkState, IsoC.Memory.checkEffects, IsoC.Program.hasProperties
+6.7.13.8.1.p8/1 IsoC.Activation.property, IsoC.Machine.evaluateAgain, IsoC.Machine.watchedCall, IsoC.Program.hasProperties, IsoC.Repeated
+6.7.13.8.1.p8/2 IsoC.Activation.property, IsoC.Machine.evaluateAgain, IsoC.Machine.watchedCall, IsoC.Program.hasProperties, IsoC.Repeated
+6.7.13.8.1.p8/3 IsoC.Activation.property, IsoC.Machine.evaluateAgain, IsoC.Machine.watchedCall, IsoC.Program.hasProperties, IsoC.Repeated
+6.7.13.8.1.p9/1 IsoC.Activation.property, IsoC.Program.hasProperties
+6.7.13.8.1.p12/1 IsoC.Activation.property, IsoC.Program.hasProperties
+6.7.13.8.1.p12/2 IsoC.Activation.property, IsoC.Program.hasProperties
 6.7.13.8.2.p1/1 IsoC.Property
 6.7.13.8.2.p2/1 IsoC.Property
 6.7.13.8.3.p1/1 IsoC.Property
 6.7.13.8.3.p2/1 IsoC.Property
-6.8.1.p1/1 IsoC.Statement, IsoC.Translate.statementOf
-6.8.1.p1/2 IsoC.Statement, IsoC.Translate.statementOf
-6.8.1.p1/3 IsoC.Statement, IsoC.Translate.statementOf
-6.8.1.p1/4 IsoC.Statement, IsoC.Translate.statementOf
-6.8.1.p2/1 IsoC.Statement, IsoC.Translate.statementOf
-6.8.1.p2/2 IsoC.Statement, IsoC.Translate.statementOf
-6.8.1.p2/3 IsoC.Statement, IsoC.Translate.statementOf
-6.8.1.p3/1 IsoC.Statement, IsoC.Statement.block, IsoC.Translate.inBlock, IsoC.Translate.statementOf, IsoC.phrases
-6.8.1.p3/2 IsoC.Statement, IsoC.Statement.block, IsoC.Translate.inBlock, IsoC.Translate.statementOf, IsoC.phrases
-6.8.1.p4/1 IsoC.Statement, IsoC.Translate.statementOf
-6.8.1.p4/2 IsoC.Statement, IsoC.Translate.lengthsOf, IsoC.Translate.statementOf
-6.8.1.p4/3 IsoC.Statement, IsoC.Translate.statementOf
-6.8.2.p1/1 IsoC.Statement, IsoC.Translate.labelOf, IsoC.Translate.statementOf
-6.8.2.p1/2 IsoC.Statement, IsoC.Translate.labelOf, IsoC.Translate.statementOf
-6.8.2.p2/1 IsoC.Statement, IsoC.Translate.labelOf, IsoC.Translate.statementOf
-6.8.2.p2/2 IsoC.Statement, IsoC.Translate.labelOf, IsoC.Translate.statementOf
-6.8.2.p3/1 IsoC.Statement, IsoC.Translate.labelOf, IsoC.Translate.statementOf
-6.8.2.p4/1 IsoC.Statement, IsoC.Translate.labelOf, IsoC.Translate.statementOf
-6.8.2.p4/2 IsoC.Statement, IsoC.Translate.labelOf, IsoC.Translate.statementOf
-6.8.2.p4/3 IsoC.Statement, IsoC.Translate.labelOf, IsoC.Translate.statementOf
-6.8.3.p1/1 IsoC.Statement, IsoC.Translate.itemsOf, IsoC.Translate.statementOf
-6.8.3.p1/2 IsoC.Statement, IsoC.Translate.itemsOf, IsoC.Translate.statementOf
-6.8.3.p1/3 IsoC.Statement, IsoC.Translate.itemsOf, IsoC.Translate.statementOf
-6.8.3.p2/1 IsoC.Statement, IsoC.Translate.itemsOf, IsoC.Translate.statementOf
-6.8.3.p2/2 IsoC.Statement, IsoC.Translate.itemsOf, IsoC.Translate.statementOf
-6.8.3.p2/3 IsoC.Statement, IsoC.Translate.itemsOf, IsoC.Translate.statementOf
-6.8.4.p1/1 IsoC.Statement, IsoC.Translate.statementOf
-6.8.4.p2/1 IsoC.Statement, IsoC.Translate.statementOf
-6.8.4.p2/2 IsoC.Statement, IsoC.Statement.expression, IsoC.Translate.statementOf
-6.8.4.p3/1 IsoC.Statement, IsoC.Statement.empty, IsoC.Translate.statementOf
-6.8.5.1.p1/1 IsoC.Statement, IsoC.Translate.statementOf
-6.8.5.1.p2/1 IsoC.Statement, IsoC.Translate.statementOf
-6.8.5.2.p1/1 IsoC.Statement, IsoC.Translate.controlling, IsoC.Translate.statementOf
-6.8.5.2.p2/1 IsoC.Statement, IsoC.Translate.condition, IsoC.Translate.statementOf
-6.8.5.2.p2/2 IsoC.Statement, IsoC.Translate.condition, IsoC.Translate.statementOf
-6.8.5.2.p2/3 IsoC.Statement, IsoC.Translate.condition, IsoC.Translate.statementOf
-6.8.5.2.p3/1 IsoC.Statement, IsoC.Translate.statementOf
-6.8.5.3.p1/1 IsoC.Statement, IsoC.Switch, IsoC.Translate.labelOf, IsoC.Translate.statementOf
-6.8.5.3.p2/1 IsoC.Statement, IsoC.Switch, IsoC.Translate.labelOf, IsoC.Translate.statementOf
-6.8.5.3.p3/1 IsoC.Statement, IsoC.Switch, IsoC.Translate.labelOf, IsoC.Translate.statementOf
-6.8.5.3.p3/2 IsoC.Statement, IsoC.Switch, IsoC.Translate.labelOf, IsoC.Translate.statementOf
-6.8.5.3.p3/3 IsoC.Statement, IsoC.Switch, IsoC.Translate.labelOf, IsoC.Translate.statementOf
-6.8.5.3.p4/1 IsoC.Statement, IsoC.Statement.switch, IsoC.Switch, IsoC.Translate.labelOf, IsoC.Translate.statementOf
-6.8.5.3.p4/2 IsoC.Statement, IsoC.Statement.switch, IsoC.Switch, IsoC.Translate.labelOf, IsoC.Translate.statementOf
-6.8.5.3.p5/1 IsoC.Statement, IsoC.Switch, IsoC.Translate.labelOf, IsoC.Translate.statementOf
-6.8.5.3.p5/2 IsoC.Statement, IsoC.Switch, IsoC.Translate.labelOf, IsoC.Translate.statementOf
-6.8.5.3.p5/3 IsoC.Statement, IsoC.Switch, IsoC.Translate.labelOf, IsoC.Translate.statementOf
-6.8.5.3.p5/4 IsoC.Statement, IsoC.Switch, IsoC.Translate.labelOf, IsoC.Translate.statementOf
-6.8.5.3.p5/5 IsoC.Statement, IsoC.Switch, IsoC.Translate.labelOf, IsoC.Translate.statementOf
-6.8.5.3.p6/1 IsoC.Statement, IsoC.Switch, IsoC.Translate.labelOf, IsoC.Translate.statementOf
-6.8.6.1.p1/1 IsoC.Statement, IsoC.Statement.loop, IsoC.Translate.statementOf
-6.8.6.1.p2/1 IsoC.Statement, IsoC.Statement.loop, IsoC.Translate.controlling, IsoC.Translate.statementOf
-6.8.6.1.p3/1 IsoC.Statement, IsoC.Statement.loop, IsoC.Translate.statementOf
-6.8.6.1.p3/2 IsoC.Statement, IsoC.Statement.loop, IsoC.Translate.statementOf
-6.8.6.1.p4/1 IsoC.Statement, IsoC.Statement.loop, IsoC.Translate.statementOf
-6.8.6.1.p4/2 IsoC.Statement, IsoC.Statement.loop, IsoC.Translate.statementOf
-6.8.6.1.p4/3 IsoC.Statement, IsoC.Statement.loop, IsoC.Translate.statementOf
-6.8.6.1.p4/4 IsoC.Statement, IsoC.Statement.loop, IsoC.Translate.statementOf
-6.8.6.2.p1/1 IsoC.Statement, IsoC.Statement.loop, IsoC.Translate.statementOf
-6.8.6.3.p1/1 IsoC.Statement, IsoC.Statement.loop, IsoC.Translate.statementOf
-6.8.6.4.p1/1 IsoC.Statement, IsoC.Statement.loop, IsoC.Translate.statementOf
-6.8.6.4.p1/2 IsoC.Statement, IsoC.Statement.loop, IsoC.Translate.statementOf
-6.8.6.4.p1/3 IsoC.Statement, IsoC.Statement.loop, IsoC.Translate.statementOf
-6.8.6.4.p1/4 IsoC.Statement, IsoC.Statement.loop, IsoC.Translate.statementOf
-6.8.6.4.p1/5 IsoC.Statement, IsoC.Statement.loop, IsoC.Translate.statementOf
-6.8.6.4.p1/6 IsoC.Statement, IsoC.Statement.loop, IsoC.Translate.statementOf
-6.8.6.4.p2/1 IsoC.Statement, IsoC.Statement.loop, IsoC.Translate.statementOf
-6.8.6.4.p2/2 IsoC.Statement, IsoC.Statement.loop, IsoC.Translate.statementOf
-6.8.7.1.p1/1 IsoC.Statement, IsoC.Translate.statementOf
-6.8.7.1.p2/1 IsoC.Statement, IsoC.Translate.statementOf
-6.8.7.2.p1/1 IsoC.Statement, IsoC.Translate.checkJumps, IsoC.Translate.statementOf
-6.8.7.2.p1/2 IsoC.Mark.modified, IsoC.Statement, IsoC.Translate.checkJumps, IsoC.Translate.rememberModified, IsoC.Translate.statementOf
-6.8.7.2.p2/1 IsoC.Statement, IsoC.Translate.statementOf
-6.8.7.3.p1/1 IsoC.Statement, IsoC.Translate.statementOf
-6.8.7.3.p2/1 IsoC.Statement, IsoC.Translate.statementOf
-6.8.7.3.p2/2 IsoC.Statement, IsoC.Translate.statementOf
-6.8.7.3.p2/3 IsoC.Statement, IsoC.Translate.statementOf
-6.8.7.3.p2/4 IsoC.Statement, IsoC.Translate.statementOf
-6.8.7.3.p2/5 IsoC.Statement, IsoC.Translate.statementOf
-6.8.7.3.p2/6 IsoC.Statement, IsoC.Translate.statementOf
-6.8.7.3.p2/7 IsoC.Statement, IsoC.Translate.statementOf
-6.8.7.3.p2/8 IsoC.Statement, IsoC.Translate.statementOf
-6.8.7.3.p2/9 IsoC.Statement, IsoC.Translate.statementOf
-6.8.7.4.p1/1 IsoC.Statement, IsoC.Translate.statementOf
-6.8.7.4.p2/1 IsoC.Statement, IsoC.Translate.statementOf
-6.8.7.5.p1/1 IsoC.Statement, IsoC.Translate.statementOf
-6.8.7.5.p1/2 IsoC.Statement, IsoC.Translate.statementOf
-6.8.7.5.p2/1 IsoC.Statement, IsoC.Translate.statementOf
-6.8.7.5.p2/2 IsoC.Statement, IsoC.Translate.statementOf
-6.8.7.5.p3/1 IsoC.Statement, IsoC.Translate.statementOf
-6.8.7.5.p3/2 IsoC.Statement, IsoC.Translate.statementOf
+6.8.1.p1/1 IsoC.Machine.execute, IsoC.Statement, IsoC.Translate.statementOf
+6.8.1.p1/2 IsoC.Machine.execute, IsoC.Statement, IsoC.Translate.statementOf
+6.8.1.p1/3 IsoC.Machine.execute, IsoC.Statement, IsoC.Translate.statementOf
+6.8.1.p1/4 IsoC.Machine.execute, IsoC.Statement, IsoC.Translate.statementOf
+6.8.1.p2/1 IsoC.Machine.execute, IsoC.Statement, IsoC.Translate.statementOf
+6.8.1.p2/2 IsoC.Machine.execute, IsoC.Statement, IsoC.Translate.statementOf
+6.8.1.p2/3 IsoC.Machine.execute, IsoC.Statement, IsoC.Translate.statementOf
+6.8.1.p3/1 IsoC.Machine.execute, IsoC.Statement, IsoC.Statement.block, IsoC.Translate.inBlock, IsoC.Translate.statementOf, IsoC.phrases
+6.8.1.p3/2 IsoC.Machine.execute, IsoC.Statement, IsoC.Statement.block, IsoC.Translate.inBlock, IsoC.Translate.statementOf, IsoC.phrases
+6.8.1.p4/1 IsoC.Evaluation, IsoC.Machine.execute, IsoC.Statement, IsoC.Translate.statementOf
+6.8.1.p4/2 IsoC.Evaluation, IsoC.Machine.execute, IsoC.Statement, IsoC.Translate.lengthsOf, IsoC.Translate.statementOf
+6.8.1.p4/3 IsoC.Evaluation, IsoC.Machine.conclude, IsoC.Machine.execute, IsoC.Statement, IsoC.Translate.statementOf
+6.8.2.p1/1 IsoC.Machine.execute, IsoC.Statement, IsoC.Translate.labelOf, IsoC.Translate.statementOf
+6.8.2.p1/2 IsoC.Machine.execute, IsoC.Statement, IsoC.Translate.labelOf, IsoC.Translate.statementOf
+6.8.2.p2/1 IsoC.Machine.execute, IsoC.Statement, IsoC.Translate.labelOf, IsoC.Translate.statementOf
+6.8.2.p2/2 IsoC.Machine.execute, IsoC.Statement, IsoC.Translate.labelOf, IsoC.Translate.statementOf
+6.8.2.p3/1 IsoC.Machine.execute, IsoC.Statement, IsoC.Translate.labelOf, IsoC.Translate.statementOf
+6.8.2.p4/1 IsoC.Machine.execute, IsoC.Statement, IsoC.Translate.labelOf, IsoC.Translate.statementOf
+6.8.2.p4/2 IsoC.Machine.execute, IsoC.Statement, IsoC.Translate.labelOf, IsoC.Translate.statementOf
+6.8.2.p4/3 IsoC.Machine.execute, IsoC.Statement, IsoC.Translate.labelOf, IsoC.Translate.statementOf
+6.8.3.p1/1 IsoC.Machine.execute, IsoC.Statement, IsoC.Translate.itemsOf, IsoC.Translate.statementOf
+6.8.3.p1/2 IsoC.Machine.execute, IsoC.Statement, IsoC.Translate.itemsOf, IsoC.Translate.statementOf
+6.8.3.p1/3 IsoC.Machine.execute, IsoC.Statement, IsoC.Translate.itemsOf, IsoC.Translate.statementOf
+6.8.3.p2/1 IsoC.Machine.execute, IsoC.Statement, IsoC.Translate.itemsOf, IsoC.Translate.statementOf
+6.8.3.p2/2 IsoC.Machine.execute, IsoC.Statement, IsoC.Translate.itemsOf, IsoC.Translate.statementOf
+6.8.3.p2/3 IsoC.Machine.execute, IsoC.Statement, IsoC.Translate.itemsOf, IsoC.Translate.statementOf
+6.8.4.p1/1 IsoC.Machine.execute, IsoC.Statement, IsoC.Translate.statementOf
+6.8.4.p2/1 IsoC.Machine.execute, IsoC.Statement, IsoC.Translate.statementOf
+6.8.4.p2/2 IsoC.Machine.execute, IsoC.Statement, IsoC.Statement.expression, IsoC.Translate.statementOf
+6.8.4.p3/1 IsoC.Machine.execute, IsoC.Statement, IsoC.Statement.empty, IsoC.Translate.statementOf
+6.8.5.1.p1/1 IsoC.Machine.execute, IsoC.Statement, IsoC.Translate.statementOf
+6.8.5.1.p2/1 IsoC.Machine.execute, IsoC.Statement, IsoC.Translate.statementOf
+6.8.5.2.p1/1 IsoC.Machine.execute, IsoC.Statement, IsoC.Translate.controlling, IsoC.Translate.statementOf
+6.8.5.2.p2/1 IsoC.Machine.execute, IsoC.Statement, IsoC.Translate.condition, IsoC.Translate.statementOf
+6.8.5.2.p2/2 IsoC.Machine.execute, IsoC.Statement, IsoC.Translate.condition, IsoC.Translate.statementOf
+6.8.5.2.p2/3 IsoC.Machine.execute, IsoC.Statement, IsoC.Translate.condition, IsoC.Translate.statementOf
+6.8.5.2.p3/1 IsoC.Machine.execute, IsoC.Statement, IsoC.Translate.statementOf
+6.8.5.3.p1/1 IsoC.Machine.execute, IsoC.Statement, IsoC.Switch, IsoC.Translate.labelOf, IsoC.Translate.statementOf
+6.8.5.3.p2/1 IsoC.Machine.execute, IsoC.Statement, IsoC.Switch, IsoC.Translate.labelOf, IsoC.Translate.statementOf
+6.8.5.3.p3/1 IsoC.Machine.execute, IsoC.Statement, IsoC.Switch, IsoC.Translate.labelOf, IsoC.Translate.statementOf
+6.8.5.3.p3/2 IsoC.Machine.execute, IsoC.Statement, IsoC.Switch, IsoC.Translate.labelOf, IsoC.Translate.statementOf
+6.8.5.3.p3/3 IsoC.Machine.execute, IsoC.Statement, IsoC.Switch, IsoC.Translate.labelOf, IsoC.Translate.statementOf
+6.8.5.3.p4/1 IsoC.Machine.execute, IsoC.Statement, IsoC.Statement.switch, IsoC.Switch, IsoC.Translate.labelOf, IsoC.Translate.statementOf
+6.8.5.3.p4/2 IsoC.Machine.execute, IsoC.Statement, IsoC.Statement.switch, IsoC.Switch, IsoC.Translate.labelOf, IsoC.Translate.statementOf
+6.8.5.3.p5/1 IsoC.Machine.conclude, IsoC.Machine.execute, IsoC.Statement, IsoC.Switch, IsoC.Translate.labelOf, IsoC.Translate.statementOf
+6.8.5.3.p5/2 IsoC.Machine.conclude, IsoC.Machine.execute, IsoC.Statement, IsoC.Switch, IsoC.Translate.labelOf, IsoC.Translate.statementOf
+6.8.5.3.p5/3 IsoC.Machine.conclude, IsoC.Machine.execute, IsoC.Statement, IsoC.Switch, IsoC.Translate.labelOf, IsoC.Translate.statementOf
+6.8.5.3.p5/4 IsoC.Machine.conclude, IsoC.Machine.execute, IsoC.Statement, IsoC.Switch, IsoC.Translate.labelOf, IsoC.Translate.statementOf
+6.8.5.3.p5/5 IsoC.Machine.conclude, IsoC.Machine.execute, IsoC.Statement, IsoC.Switch, IsoC.Translate.labelOf, IsoC.Translate.statementOf
+6.8.5.3.p6/1 IsoC.Machine.execute, IsoC.Statement, IsoC.Switch, IsoC.Translate.labelOf, IsoC.Translate.statementOf
+6.8.6.1.p1/1 IsoC.Machine.execute, IsoC.Statement, IsoC.Statement.loop, IsoC.Translate.statementOf
+6.8.6.1.p2/1 IsoC.Machine.execute, IsoC.Statement, IsoC.Statement.loop, IsoC.Translate.controlling, IsoC.Translate.statementOf
+6.8.6.1.p3/1 IsoC.Machine.execute, IsoC.Next.loop, IsoC.Statement, IsoC.Statement.loop, IsoC.Translate.statementOf
+6.8.6.1.p3/2 IsoC.Machine.execute, IsoC.Next.loop, IsoC.Statement, IsoC.Statement.loop, IsoC.Translate.statementOf
+6.8.6.1.p4/1 IsoC.Machine.execute, IsoC.Statement, IsoC.Statement.loop, IsoC.Translate.statementOf
+6.8.6.1.p4/2 IsoC.Machine.execute, IsoC.Statement, IsoC.Statement.loop, IsoC.Translate.statementOf
+6.8.6.1.p4/3 IsoC.Machine.execute, IsoC.Statement, IsoC.Statement.loop, IsoC.Translate.statementOf
+6.8.6.1.p4/4 IsoC.Machine.execute, IsoC.Statement, IsoC.Statement.loop, IsoC.Translate.statementOf
+6.8.6.2.p1/1 IsoC.Machine.execute, IsoC.Statement, IsoC.Statement.loop, IsoC.Translate.statementOf
+6.8.6.3.p1/1 IsoC.Machine.execute, IsoC.Statement, IsoC.Statement.loop, IsoC.Translate.statementOf
+6.8.6.4.p1/1 IsoC.Machine.execute, IsoC.Statement, IsoC.Statement.loop, IsoC.Translate.statementOf
+6.8.6.4.p1/2 IsoC.Machine.execute, IsoC.Statement, IsoC.Statement.loop, IsoC.Translate.statementOf
+6.8.6.4.p1/3 IsoC.Machine.execute, IsoC.Statement, IsoC.Statement.loop, IsoC.Translate.statementOf
+6.8.6.4.p1/4 IsoC.Machine.execute, IsoC.Statement, IsoC.Statement.loop, IsoC.Translate.statementOf
+6.8.6.4.p1/5 IsoC.Machine.execute, IsoC.Statement, IsoC.Statement.loop, IsoC.Translate.statementOf
+6.8.6.4.p1/6 IsoC.Machine.execute, IsoC.Statement, IsoC.Statement.loop, IsoC.Translate.statementOf
+6.8.6.4.p2/1 IsoC.Machine.execute, IsoC.Statement, IsoC.Statement.loop, IsoC.Translate.statementOf
+6.8.6.4.p2/2 IsoC.Machine.execute, IsoC.Machine.stepActivation, IsoC.Statement, IsoC.Statement.loop, IsoC.Translate.statementOf
+6.8.7.1.p1/1 IsoC.Machine.execute, IsoC.Statement, IsoC.Translate.statementOf
+6.8.7.1.p2/1 IsoC.Machine.execute, IsoC.Statement, IsoC.Translate.statementOf
+6.8.7.2.p1/1 IsoC.Machine.execute, IsoC.Statement, IsoC.Translate.checkJumps, IsoC.Translate.statementOf
+6.8.7.2.p1/2 IsoC.Machine.execute, IsoC.Mark.modified, IsoC.Statement, IsoC.Translate.checkJumps, IsoC.Translate.rememberModified, IsoC.Translate.statementOf
+6.8.7.2.p2/1 IsoC.Machine.execute, IsoC.Machine.jump, IsoC.Statement, IsoC.Translate.statementOf
+6.8.7.3.p1/1 IsoC.Machine.execute, IsoC.Statement, IsoC.Translate.statementOf
+6.8.7.3.p2/1 IsoC.Machine.execute, IsoC.Machine.unwind, IsoC.Statement, IsoC.Translate.statementOf
+6.8.7.3.p2/2 IsoC.Machine.execute, IsoC.Machine.unwind, IsoC.Statement, IsoC.Translate.statementOf
+6.8.7.3.p2/3 IsoC.Machine.execute, IsoC.Machine.unwind, IsoC.Statement, IsoC.Translate.statementOf
+6.8.7.3.p2/4 IsoC.Machine.execute, IsoC.Machine.unwind, IsoC.Statement, IsoC.Translate.statementOf
+6.8.7.3.p2/5 IsoC.Machine.execute, IsoC.Machine.unwind, IsoC.Statement, IsoC.Translate.statementOf
+6.8.7.3.p2/6 IsoC.Machine.execute, IsoC.Machine.unwind, IsoC.Statement, IsoC.Translate.statementOf
+6.8.7.3.p2/7 IsoC.Machine.execute, IsoC.Machine.unwind, IsoC.Statement, IsoC.Translate.statementOf
+6.8.7.3.p2/8 IsoC.Machine.execute, IsoC.Machine.unwind, IsoC.Statement, IsoC.Translate.statementOf
+6.8.7.3.p2/9 IsoC.Machine.execute, IsoC.Machine.unwind, IsoC.Statement, IsoC.Translate.statementOf
+6.8.7.4.p1/1 IsoC.Machine.execute, IsoC.Statement, IsoC.Translate.statementOf
+6.8.7.4.p2/1 IsoC.Machine.execute, IsoC.Machine.unwind, IsoC.Statement, IsoC.Translate.statementOf
+6.8.7.5.p1/1 IsoC.Machine.execute, IsoC.Statement, IsoC.Translate.statementOf
+6.8.7.5.p1/2 IsoC.Machine.execute, IsoC.Statement, IsoC.Translate.statementOf
+6.8.7.5.p2/1 IsoC.Machine.execute, IsoC.Machine.leave, IsoC.Statement, IsoC.Translate.statementOf
+6.8.7.5.p2/2 IsoC.Machine.execute, IsoC.Machine.leave, IsoC.Statement, IsoC.Translate.statementOf
+6.8.7.5.p3/1 IsoC.Machine.execute, IsoC.Statement, IsoC.Translate.statementOf
+6.8.7.5.p3/2 IsoC.Machine.execute, IsoC.Statement, IsoC.Translate.statementOf
 6.9.1.p1/1 IsoC.Translate.unitOf, IsoC.translateTokens
 6.9.1.p1/2 IsoC.Translate.unitOf, IsoC.translateTokens
 6.9.1.p2/1 IsoC.Translate.checkStorage, IsoC.Translate.declareOne, IsoC.Translate.unitOf
@@ -2013,8 +2110,8 @@
 6.9.1.p4/1 IsoC.Translate.unitOf
 6.9.1.p4/2 IsoC.Translate.unitOf
 6.9.1.p4/3 IsoC.Translate.unitOf
-6.9.1.p5/1 IsoC.Program.join, IsoC.Translate.declareOne, IsoC.Translate.functionDefinition, IsoC.Translate.unitOf, IsoC.Translation.usedObjects
-6.9.1.p5/2 IsoC.Program.join, IsoC.Translate.declareOne, IsoC.Translate.functionDefinition, IsoC.Translate.unitOf, IsoC.Translate.use, IsoC.Translation.usedObjects
+6.9.1.p5/1 IsoC.Machine.callFunction, IsoC.Machine.compute, IsoC.Machine.newStatic, IsoC.Program.join, IsoC.Translate.declareOne, IsoC.Translate.functionDefinition, IsoC.Translate.unitOf, IsoC.Translation.usedObjects
+6.9.1.p5/2 IsoC.Machine.callFunction, IsoC.Machine.compute, IsoC.Machine.initializeAll, IsoC.Machine.newStatic, IsoC.Program.join, IsoC.Translate.declareOne, IsoC.Translate.functionDefinition, IsoC.Translate.unitOf, IsoC.Translate.use, IsoC.Translation.usedObjects
 6.9.2.p1/1 IsoC.Function, IsoC.Translate.functionDefinition
 6.9.2.p1/2 IsoC.Function, IsoC.Translate.functionDefinition
 6.9.2.p2/1 IsoC.Function, IsoC.Translate.functionDefinition
@@ -2029,10 +2126,10 @@
 6.9.2.p10/1 IsoC.Function, IsoC.Translate.functionDefinition
 6.9.2.p10/2 IsoC.Function, IsoC.Translate.functionDefinition, IsoC.Translate.parametersOf'
 6.9.2.p10/3 IsoC.Function, IsoC.Translate.functionDefinition
-6.9.2.p11/1 IsoC.Function, IsoC.Function.sizes, IsoC.Translate.functionDefinition
-6.9.2.p11/2 IsoC.Function, IsoC.Translate.functionDefinition
-6.9.2.p12/1 IsoC.Function, IsoC.Translate.functionDefinition
-6.9.2.p13/1 IsoC.Function, IsoC.Translate.functionDefinition
+6.9.2.p11/1 IsoC.Function, IsoC.Function.sizes, IsoC.Machine.enter, IsoC.Translate.functionDefinition
+6.9.2.p11/2 IsoC.Function, IsoC.Machine.enter, IsoC.Translate.functionDefinition
+6.9.2.p12/1 IsoC.Function, IsoC.Machine.enter, IsoC.Translate.functionDefinition
+6.9.2.p13/1 IsoC.Function, IsoC.Machine.stepActivation, IsoC.Machine.valueOf, IsoC.Translate.functionDefinition
 6.9.3.p2/1 IsoC.StaticObject.isTentative, IsoC.Translate.completeTentative, IsoC.Translate.declareOne
 6.9.3.p2/2 IsoC.StaticObject.isTentative, IsoC.Translate.completeTentative, IsoC.Translate.declareOne
 6.9.3.p2/3 IsoC.StaticObject.isTentative, IsoC.Translate.completeTentative, IsoC.Translate.declareOne
@@ -2377,16 +2474,16 @@
 7.1.3.p1/6 IsoC.Preprocessed.reserved
 7.1.3.p1/7 IsoC.Headers.functionNamed, IsoC.Translate.declareObject, IsoC.Translate.functionDefinition
 7.1.3.p1/8 IsoC.Preprocessed.reserved, IsoC.namesOfHeader
-7.1.4.p1/1 IsoC.Place.isCritical
-7.1.4.p1/2 IsoC.Place.isCritical
-7.1.4.p1/3 IsoC.Place.isCritical
-7.1.4.p1/4 IsoC.Place.isCritical
-7.1.4.p1/5 IsoC.Place.isCritical
-7.1.4.p1/6 IsoC.Place.isCritical
-7.1.4.p1/7 IsoC.Place.isCritical
-7.1.4.p1/8 IsoC.Place.isCritical
-7.1.4.p1/9 IsoC.Place.isCritical
-7.1.4.p1/10 IsoC.Place.isCritical
+7.1.4.p1/1 IsoC.Machine.performAtomic, IsoC.Place.isCritical
+7.1.4.p1/2 IsoC.Machine.performAtomic, IsoC.Place.isCritical
+7.1.4.p1/3 IsoC.Machine.performAtomic, IsoC.Place.isCritical
+7.1.4.p1/4 IsoC.Machine.performAtomic, IsoC.Place.isCritical
+7.1.4.p1/5 IsoC.Machine.performAtomic, IsoC.Place.isCritical
+7.1.4.p1/6 IsoC.Machine.performAtomic, IsoC.Place.isCritical
+7.1.4.p1/7 IsoC.Machine.performAtomic, IsoC.Place.isCritical
+7.1.4.p1/8 IsoC.Machine.performAtomic, IsoC.Place.isCritical
+7.1.4.p1/9 IsoC.Machine.performAtomic, IsoC.Place.isCritical
+7.1.4.p1/10 IsoC.Machine.performAtomic, IsoC.Place.isCritical
 7.1.4.p2/1 IsoC.Headers.basicType, IsoC.Translate.declareFunction
 7.2.1.p1/1 IsoC.Headers.assertH
 7.2.1.p1/2 IsoC.Headers.assertH
@@ -2495,13 +2592,13 @@
 7.5.p3/2 IsoC.Headers.errnoH
 7.5.p4/1 IsoC.Headers.errnoH
 7.6.1.p1/1 IsoC.Headers.fenvH
-7.6.1.p1/2 IsoC.Headers.fenvH
+7.6.1.p1/2 IsoC.Environment, IsoC.Headers.fenvH
 7.6.1.p1/3 IsoC.Headers.fenvH
 7.6.1.p1/4 IsoC.Headers.fenvH
 7.6.1.p2/1 IsoC.Headers.fenvH
 7.6.1.p2/2 IsoC.Headers.fenvH
-7.6.1.p3/1 IsoC.Headers.fenvH
-7.6.1.p3/2 IsoC.Headers.fenvH
+7.6.1.p3/1 IsoC.Environment, IsoC.Headers.fenvH
+7.6.1.p3/2 IsoC.Headers.fenvH, IsoC.Machine.startThread
 7.6.1.p3/3 IsoC.Headers.fenvH
 7.6.1.p4/1 IsoC.Headers.fenvH
 7.6.1.p4/2 IsoC.Headers.fenvH
@@ -2552,15 +2649,15 @@
 7.6.1.p18/1 IsoC.Headers.fenvH
 7.6.2.p1/1 IsoC.Pragmas
 7.6.2.p1/2 IsoC.Pragmas
-7.6.2.p2/1 IsoC.FloatingProfile.isAccessOn, IsoC.Pragmas, IsoC.Translate.applyPragmas, IsoC.Translate.checkPragmas
-7.6.2.p2/2 IsoC.FloatingProfile.isAccessOn, IsoC.Pragmas, IsoC.Translate.applyPragmas, IsoC.Translate.checkPragmas
-7.6.2.p2/3 IsoC.FloatingProfile.isAccessOn, IsoC.Pragmas, IsoC.Translate.applyPragmas, IsoC.Translate.checkPragmas
-7.6.2.p2/4 IsoC.FloatingProfile.isAccessOn, IsoC.Pragmas, IsoC.Translate.applyPragmas, IsoC.Translate.checkPragmas
-7.6.2.p2/5 IsoC.FloatingProfile.isAccessOn, IsoC.Pragmas, IsoC.Translate.applyPragmas, IsoC.Translate.checkPragmas, IsoC.Translate.inBlock
-7.6.2.p2/6 IsoC.FloatingProfile.isAccessOn, IsoC.Pragmas, IsoC.Translate.applyPragmas, IsoC.Translate.checkPragmas
-7.6.2.p2/7 IsoC.FloatingProfile.isAccessOn, IsoC.Pragmas, IsoC.Translate.applyPragmas, IsoC.Translate.checkPragmas
-7.6.2.p2/8 IsoC.FloatingProfile.isAccessOn, IsoC.Pragmas, IsoC.Translate.applyPragmas, IsoC.Translate.checkPragmas
-7.6.2.p2/9 IsoC.FloatingProfile.isAccessOn, IsoC.Pragmas, IsoC.Translate.applyPragmas, IsoC.Translate.checkPragmas
+7.6.2.p2/1 IsoC.FloatingProfile.isAccessOn, IsoC.Machine.checkState, IsoC.Machine.operators, IsoC.Pragmas, IsoC.Translate.applyPragmas, IsoC.Translate.checkPragmas
+7.6.2.p2/2 IsoC.FloatingProfile.isAccessOn, IsoC.Machine.checkState, IsoC.Machine.operators, IsoC.Pragmas, IsoC.Translate.applyPragmas, IsoC.Translate.checkPragmas
+7.6.2.p2/3 IsoC.FloatingProfile.isAccessOn, IsoC.Machine.checkState, IsoC.Machine.operators, IsoC.Pragmas, IsoC.Translate.applyPragmas, IsoC.Translate.checkPragmas
+7.6.2.p2/4 IsoC.FloatingProfile.isAccessOn, IsoC.Machine.checkState, IsoC.Machine.operators, IsoC.Pragmas, IsoC.Translate.applyPragmas, IsoC.Translate.checkPragmas
+7.6.2.p2/5 IsoC.FloatingProfile.isAccessOn, IsoC.Machine.checkState, IsoC.Machine.operators, IsoC.Pragmas, IsoC.Translate.applyPragmas, IsoC.Translate.checkPragmas, IsoC.Translate.inBlock
+7.6.2.p2/6 IsoC.FloatingProfile.isAccessOn, IsoC.Machine.checkState, IsoC.Machine.operators, IsoC.Pragmas, IsoC.Translate.applyPragmas, IsoC.Translate.checkPragmas
+7.6.2.p2/7 IsoC.FloatingProfile.isAccessOn, IsoC.Machine.checkState, IsoC.Machine.operators, IsoC.Pragmas, IsoC.Translate.applyPragmas, IsoC.Translate.checkPragmas
+7.6.2.p2/8 IsoC.FloatingProfile.isAccessOn, IsoC.Machine.checkState, IsoC.Machine.operators, IsoC.Pragmas, IsoC.Translate.applyPragmas, IsoC.Translate.checkPragmas
+7.6.2.p2/9 IsoC.FloatingProfile.isAccessOn, IsoC.Machine.checkState, IsoC.Machine.operators, IsoC.Pragmas, IsoC.Translate.applyPragmas, IsoC.Translate.checkPragmas
 7.6.3.p1/1 IsoC.Pragmas
 7.6.3.p1/2 IsoC.Pragmas
 7.6.3.p1/3 IsoC.Pragmas
@@ -2571,7 +2668,7 @@
 7.6.3.p2/5 IsoC.Pragmas, IsoC.Translate.applyPragmas, IsoC.Translate.checkPragmas
 7.6.3.p3/1 IsoC.Pragmas
 7.6.3.p3/2 IsoC.Pragmas
-7.6.3.p3/3 IsoC.Pragmas
+7.6.3.p3/3 IsoC.Machine.direction, IsoC.Pragmas
 7.6.3.p3/4 IsoC.Pragmas
 7.6.3.p4/1 IsoC.Operator.call, IsoC.Pragmas
 7.6.3.p4/2 IsoC.Operator.call, IsoC.Pragmas
@@ -2605,7 +2702,7 @@
 7.6.4.p2/2 IsoC.Pragmas, IsoC.Translate.applyPragmas, IsoC.Translate.checkPragmas
 7.6.4.p2/3 IsoC.Pragmas, IsoC.Translate.applyPragmas, IsoC.Translate.checkPragmas
 7.6.4.p2/4 IsoC.Pragmas, IsoC.Translate.applyPragmas, IsoC.Translate.checkPragmas
-7.6.4.p2/5 IsoC.Pragmas, IsoC.Translate.applyPragmas, IsoC.Translate.checkPragmas
+7.6.4.p2/5 IsoC.Machine.direction, IsoC.Pragmas, IsoC.Translate.applyPragmas, IsoC.Translate.checkPragmas
 7.6.4.p2/6 IsoC.Pragmas, IsoC.Translate.applyPragmas, IsoC.Translate.checkPragmas
 7.6.4.p2/7 IsoC.Pragmas, IsoC.Translate.applyPragmas, IsoC.Translate.checkPragmas
 7.6.4.p2/8 IsoC.Pragmas, IsoC.Translate.applyPragmas, IsoC.Translate.checkPragmas
@@ -3049,6 +3146,7 @@
 7.13.1.p3/5 IsoC.Headers.setjmpH
 7.13.1.p4/1 IsoC.Headers.setjmpH
 7.13.1.p4/2 IsoC.Headers.setjmpH
+7.13.2.1.p2/1 IsoC.Activation.id
 7.13.2.1.p4/1 IsoC.Contexts.isAllowed
 7.13.2.1.p4/2 IsoC.Contexts.isAllowed
 7.13.2.1.p4/3 IsoC.Contexts.isAllowed
@@ -3069,21 +3167,33 @@
 7.14.1.p4/1 IsoC.LibraryProfile.signals
 7.14.1.p4/2 IsoC.LibraryProfile.signals
 7.14.1.p4/3 IsoC.LibraryProfile.resetsHandler, IsoC.LibraryProfile.signals
-7.14.2.1.p3/1 IsoC.LibraryProfile.resetsHandler, IsoC.LibraryProfile.signals
-7.14.2.1.p3/2 IsoC.LibraryProfile.signals
-7.14.2.1.p3/3 IsoC.LibraryProfile.signals
+7.14.2.1.p3/1 IsoC.Library.receive, IsoC.LibraryProfile.resetsHandler, IsoC.LibraryProfile.signals
+7.14.2.1.p3/2 IsoC.Library.receive, IsoC.LibraryProfile.signals
+7.14.2.1.p3/3 IsoC.Library.receive, IsoC.LibraryProfile.signals
+7.14.2.1.p5/1 IsoC.Memory.checkInterrupted
+7.14.2.1.p5/2 IsoC.Memory.checkInterrupted
+7.14.2.1.p5/3 IsoC.Memory.checkInterrupted
+7.14.2.1.p5/4 IsoC.Memory.checkInterrupted
+7.14.2.1.p5/5 IsoC.Memory.checkInterrupted
+7.14.2.1.p5/6 IsoC.Memory.checkInterrupted
+7.14.2.1.p5/7 IsoC.Memory.checkInterrupted
+7.14.2.1.p5/8 IsoC.Memory.checkInterrupted
 7.14.2.1.p8/2 IsoC.LibraryProfile.fixed
 7.15.p1/1 IsoC.Headers.own
 7.16.1.p1/1 IsoC.Headers.stdargH
 7.16.1.p2/1 IsoC.Headers.stdargH
 7.16.1.p2/2 IsoC.Headers.stdargH
 7.16.1.p2/3 IsoC.Headers.stdargH
-7.16.1.p3/1 IsoC.Headers.stdargH
+7.16.1.p3/1 IsoC.Activation.more, IsoC.Headers.stdargH
 7.16.1.p4/1 IsoC.Headers.stdargH
 7.16.1.p4/2 IsoC.Headers.stdargH
 7.16.1.p4/3 IsoC.Headers.stdargH
 7.16.1.p4/4 IsoC.Headers.stdargH
 7.16.1.p4/5 IsoC.Headers.stdargH
+7.16.2.1.p1/4 IsoC.Activation.lists
+7.16.2.4.p2/1 IsoC.Machine.leave
+7.16.2.4.p2/2 IsoC.Machine.leave
+7.16.2.4.p2/3 IsoC.Machine.leave
 7.17.1.p1/1 IsoC.Headers.stdatomicH
 7.17.1.p2/1 IsoC.Headers.stdatomicH
 7.17.1.p3/1 IsoC.Headers.stdatomicH
@@ -3107,15 +3217,44 @@
 7.17.1.p6/6 IsoC.Headers.stdatomicH, IsoC.Translate.atomicCall
 7.17.1.p7/1 IsoC.Headers.stdatomicH
 7.17.1.p7/2 IsoC.Headers.stdatomicH
+7.17.2.1.p1/1 IsoC.Memory.begin_, IsoC.Memory.spoil
 7.17.2.2.p1/1 IsoC.AtomicOperation.init
 7.17.2.2.p1/2 IsoC.AtomicOperation.init
-7.17.2.2.p2/1 IsoC.AtomicOperation.init
-7.17.2.2.p2/2 IsoC.AtomicOperation.init
-7.17.2.2.p3/1 IsoC.AtomicOperation.init
+7.17.2.2.p2/1 IsoC.AtomicOperation.init, IsoC.Machine.performAtomic
+7.17.2.2.p2/2 IsoC.AtomicOperation.init, IsoC.Machine.performAtomic
+7.17.2.2.p3/1 IsoC.AtomicOperation.init, IsoC.Machine.performAtomic
 7.17.2.2.p4/1 IsoC.AtomicOperation.init
 7.17.2.2.p5/1 IsoC.AtomicOperation.init
+7.17.3.1.p1/1 Atomics.Order, IsoC.Machine.orderOf
+7.17.3.1.p1/2 Atomics.Order, IsoC.Machine.orderOf
+7.17.3.1.p1/3 Atomics.Order, IsoC.Machine.orderOf
+7.17.3.1.p3/1 Atomics.Order.releases
+7.17.3.1.p4/1 Atomics.Order.acquires
+7.17.3.1.p6/1 Atomics.State.arrowsOfC, IsoC.Memory.finish
+7.17.3.1.p6/2 Atomics.State.arrowsOfC, IsoC.Memory.finish
+7.17.3.1.p6/3 Atomics.State.arrowsOfC, IsoC.Memory.finish
+7.17.3.1.p6/4 Atomics.State.arrowsOfC, IsoC.Memory.finish
+7.17.3.1.p9/1 Atomics.State.arrowsOfC
+7.17.3.1.p10/1 Atomics.State.arrowsOfC, Atomics.State.arrowsOfCFence
+7.17.3.1.p11/2 Atomics.State.arrowsOfC, Atomics.State.arrowsOfCFence
+7.17.3.1.p11/3 Atomics.State.arrowsOfC
+7.17.3.1.p11/4 Atomics.State.arrowsOfC
+7.17.3.1.p12/1 Atomics.State.isUpdateAt, IsoC.Memory.begin_
+7.17.3.1.p13/1 IsoC.Machine.run, IsoC.Memory.begin_, IsoC.Memory.looksAhead, IsoC.Memory.serveAhead, IsoC.Memory.valueAhead
+7.17.3.1.p13/2 IsoC.Machine.run, IsoC.Memory.begin_, IsoC.Memory.looksAhead, IsoC.Memory.serveAhead, IsoC.Memory.valueAhead
+7.17.3.1.p13/3 IsoC.Machine.run, IsoC.Memory.begin_, IsoC.Memory.looksAhead, IsoC.Memory.serveAhead, IsoC.Memory.valueAhead
+7.17.3.1.p13/4 IsoC.Machine.run, IsoC.Memory.begin_, IsoC.Memory.looksAhead, IsoC.Memory.serveAhead, IsoC.Memory.valueAhead
 7.17.3.2.p2/1 IsoC.Operator.kill
 7.17.3.2.p3/1 IsoC.Translate.generic
+7.17.4.1.p2/1 Atomics.Event.gives, Atomics.Knowledge.loaded
+7.17.4.1.p3/1 Atomics.Event.gives
+7.17.4.1.p4/1 Atomics.Knowledge.loaded
+7.17.4.2.p2/1 Atomics.State.fence
+7.17.4.2.p2/2 Atomics.State.fence
+7.17.4.2.p2/3 Atomics.State.fence
+7.17.4.2.p2/4 Atomics.State.fence
+7.17.4.2.p2/5 Atomics.State.fence
+7.17.4.2.p2/6 Atomics.State.fence
 7.17.5.1.p1/2 IsoC.StorageProfile.lockFree
 7.17.6.p1/1 IsoC.Headers.atomicTypes
 7.17.6.p1/2 IsoC.Headers.atomicTypes
@@ -3125,15 +3264,15 @@
 7.17.7.2.p1/1 IsoC.AtomicOperation.store, IsoC.Operator.atomic, IsoC.Translate.atomicCall
 7.17.7.2.p1/2 IsoC.AtomicOperation.store, IsoC.Operator.atomic, IsoC.Translate.atomicCall
 7.17.7.2.p1/3 IsoC.AtomicOperation.store, IsoC.Operator.atomic, IsoC.Translate.atomicCall
-7.17.7.2.p2/1 IsoC.AtomicOperation.store, IsoC.Operator.atomic, IsoC.Translate.atomicCall
-7.17.7.2.p2/2 IsoC.AtomicOperation.store, IsoC.Operator.atomic, IsoC.Translate.atomicCall
-7.17.7.2.p2/3 IsoC.AtomicOperation.store, IsoC.Operator.atomic, IsoC.Translate.atomicCall
+7.17.7.2.p2/1 IsoC.AtomicOperation.store, IsoC.Machine.performAtomic, IsoC.Operator.atomic, IsoC.Translate.atomicCall
+7.17.7.2.p2/2 IsoC.AtomicOperation.store, IsoC.Machine.performAtomic, IsoC.Operator.atomic, IsoC.Translate.atomicCall
+7.17.7.2.p2/3 IsoC.AtomicOperation.store, IsoC.Machine.performAtomic, IsoC.Operator.atomic, IsoC.Translate.atomicCall
 7.17.7.2.p3/1 IsoC.AtomicOperation.store, IsoC.Operator.atomic, IsoC.Translate.atomicCall
 7.17.7.3.p1/1 IsoC.AtomicOperation.store, IsoC.Operator.atomic, IsoC.Translate.atomicCall
 7.17.7.3.p1/2 IsoC.AtomicOperation.store, IsoC.Operator.atomic, IsoC.Translate.atomicCall
 7.17.7.3.p1/3 IsoC.AtomicOperation.store, IsoC.Operator.atomic, IsoC.Translate.atomicCall
-7.17.7.3.p2/1 IsoC.AtomicOperation.store, IsoC.Operator.atomic, IsoC.Translate.atomicCall
-7.17.7.3.p2/2 IsoC.AtomicOperation.store, IsoC.Operator.atomic, IsoC.Translate.atomicCall
+7.17.7.3.p2/1 IsoC.AtomicOperation.store, IsoC.Machine.performAtomic, IsoC.Operator.atomic, IsoC.Translate.atomicCall
+7.17.7.3.p2/2 IsoC.AtomicOperation.store, IsoC.Machine.performAtomic, IsoC.Operator.atomic, IsoC.Translate.atomicCall
 7.17.7.3.p3/1 IsoC.AtomicOperation.store, IsoC.Operator.atomic, IsoC.Translate.atomicCall
 7.17.7.4.p1/1 IsoC.AtomicOperation.store, IsoC.Operator.atomic, IsoC.Translate.atomicCall
 7.17.7.4.p1/2 IsoC.AtomicOperation.store, IsoC.Operator.atomic, IsoC.Translate.atomicCall
@@ -3147,13 +3286,13 @@
 7.17.7.5.p1/3 IsoC.AtomicOperation.compareExchange, IsoC.Operator.atomic, IsoC.Translate.atomicCall
 7.17.7.5.p1/4 IsoC.AtomicOperation.compareExchange, IsoC.Operator.atomic, IsoC.Translate.atomicCall
 7.17.7.5.p1/5 IsoC.AtomicOperation.compareExchange, IsoC.Operator.atomic, IsoC.Translate.atomicCall
-7.17.7.5.p2/1 IsoC.AtomicOperation.compareExchange, IsoC.Operator.atomic, IsoC.Translate.atomicCall
-7.17.7.5.p2/2 IsoC.AtomicOperation.compareExchange, IsoC.Operator.atomic, IsoC.Translate.atomicCall
-7.17.7.5.p3/1 IsoC.AtomicOperation.compareExchange, IsoC.Operator.atomic, IsoC.Translate.atomicCall
-7.17.7.5.p3/2 IsoC.AtomicOperation.compareExchange, IsoC.Operator.atomic, IsoC.Translate.atomicCall
-7.17.7.5.p3/3 IsoC.AtomicOperation.compareExchange, IsoC.Operator.atomic, IsoC.Translate.atomicCall
-7.17.7.5.p5/1 IsoC.AtomicOperation.compareExchange, IsoC.Operator.atomic, IsoC.Translate.atomicCall
-7.17.7.5.p5/2 IsoC.AtomicOperation.compareExchange, IsoC.Operator.atomic, IsoC.Translate.atomicCall
+7.17.7.5.p2/1 IsoC.AtomicOperation.compareExchange, IsoC.Machine.performAtomic, IsoC.Operator.atomic, IsoC.Translate.atomicCall
+7.17.7.5.p2/2 IsoC.AtomicOperation.compareExchange, IsoC.Machine.performAtomic, IsoC.Operator.atomic, IsoC.Translate.atomicCall
+7.17.7.5.p3/1 IsoC.AtomicOperation.compareExchange, IsoC.Machine.isSameContent, IsoC.Operator.atomic, IsoC.Translate.atomicCall
+7.17.7.5.p3/2 IsoC.AtomicOperation.compareExchange, IsoC.Machine.isSameContent, IsoC.Operator.atomic, IsoC.Translate.atomicCall
+7.17.7.5.p3/3 IsoC.AtomicOperation.compareExchange, IsoC.Machine.isSameContent, IsoC.Operator.atomic, IsoC.Translate.atomicCall
+7.17.7.5.p5/1 IsoC.AtomicOperation.compareExchange, IsoC.Machine.performAtomic, IsoC.Operator.atomic, IsoC.Translate.atomicCall
+7.17.7.5.p5/2 IsoC.AtomicOperation.compareExchange, IsoC.Machine.performAtomic, IsoC.Operator.atomic, IsoC.Translate.atomicCall
 7.17.7.5.p8/1 IsoC.AtomicOperation.compareExchange, IsoC.Operator.atomic, IsoC.Translate.atomicCall
 7.17.7.6.p1/1 IsoC.AtomicOperation.fetch, IsoC.Operator.atomic, IsoC.Translate.atomicCall
 7.17.7.6.p1/2 IsoC.AtomicOperation.fetch, IsoC.Operator.atomic, IsoC.Translate.atomicCall
@@ -3165,9 +3304,10 @@
 7.17.7.6.p3/1 IsoC.AtomicOperation.fetch, IsoC.Operator.atomic, IsoC.Translate.atomicCall
 7.17.7.6.p3/2 IsoC.AtomicOperation.fetch, IsoC.Operator.atomic, IsoC.Translate.atomicCall
 7.17.7.6.p3/3 IsoC.AtomicOperation.fetch, IsoC.Operator.atomic, IsoC.Translate.atomicCall
-7.17.7.6.p3/4 IsoC.AtomicOperation.fetch, IsoC.Operator.atomic, IsoC.Translate.atomicCall
-7.17.7.6.p3/5 IsoC.AtomicOperation.fetch, IsoC.Operator.atomic, IsoC.Translate.atomicCall
+7.17.7.6.p3/4 IsoC.AtomicOperation.fetch, IsoC.Machine.performAtomic, IsoC.Operator.atomic, IsoC.Translate.atomicCall
+7.17.7.6.p3/5 IsoC.AtomicOperation.fetch, IsoC.Machine.performAtomic, IsoC.Operator.atomic, IsoC.Translate.atomicCall
 7.17.7.6.p4/1 IsoC.AtomicOperation.fetch, IsoC.Operator.atomic, IsoC.Translate.atomicCall
+7.17.8.1.p4/2 IsoC.Machine.initialBytes
 7.18.1.p1/1 IsoC.Headers.ofBits, IsoC.Headers.stdbitH
 7.18.1.p1/2 IsoC.Headers.ofBits, IsoC.Headers.stdbitH
 7.18.1.p2/1 IsoC.Headers.ofBits, IsoC.Headers.stdbitH
@@ -3607,11 +3747,16 @@
 7.24.4.1.p1/6 IsoC.LibraryProfile.zeroIsNull
 7.24.4.1.p1/7 IsoC.LibraryProfile.mostStorage, IsoC.LibraryProfile.zeroIsNull
 7.24.4.1.p1/8 IsoC.LibraryProfile.zeroIsNull
+7.24.4.1.p2/1 IsoC.Memory.giveBack
+7.24.4.1.p2/2 IsoC.Memory.giveBack
+7.24.4.1.p2/3 IsoC.Memory.giveBack, IsoC.Shared.free
+7.24.4.4.p2/3 IsoC.Storage.isFreeable
+7.24.4.6.p2/1 IsoC.Storage.asked
 7.24.5.1.p2/3 IsoC.LibraryProfile.status
-7.24.5.4.p5/1 IsoC.LibraryProfile.status
-7.24.5.4.p5/2 IsoC.LibraryProfile.status
-7.24.5.4.p5/3 IsoC.LibraryProfile.status
-7.24.5.4.p5/4 IsoC.LibraryProfile.status
+7.24.5.4.p5/1 IsoC.LibraryProfile.status, IsoC.State.ended
+7.24.5.4.p5/2 IsoC.LibraryProfile.status, IsoC.State.ended
+7.24.5.4.p5/3 IsoC.LibraryProfile.status, IsoC.State.ended
+7.24.5.4.p5/4 IsoC.LibraryProfile.status, IsoC.State.ended
 7.24.5.8.p3/1 IsoC.LibraryProfile.hasCommands
 7.24.6.2.p5/1 IsoC.Headers.stdlibH
 7.24.6.2.p5/2 IsoC.Headers.stdlibH
@@ -3794,6 +3939,7 @@
 7.28.1.p5/15 IsoC.Headers.threadsH
 7.28.1.p5/16 IsoC.Headers.threadsH
 7.28.1.p5/17 IsoC.Headers.threadsH
+7.28.5.1.p2/4 IsoC.Memory.fork
 7.29.1.p1/1 IsoC.Headers.timeH
 7.29.1.p1/2 IsoC.Headers.timeH
 7.29.1.p1/3 IsoC.Headers.timeH
@@ -3959,10 +4105,10 @@ F.3.p1/36 IsoC.floatingBinary
 F.3.p11/1 IsoC.unaryValue
 F.3.p18/1 IsoC.Floating.convert
 F.3.p18/2 IsoC.Floating.convert
-F.4.p1/1 IsoC.floatingToInteger
-F.4.p1/2 IsoC.floatingToInteger
-F.4.p1/3 IsoC.floatingToInteger
-F.4.p1/4 IsoC.floatingToInteger
+F.4.p1/1 IsoC.Machine.anyInteger, IsoC.Machine.convert, IsoC.floatingToInteger
+F.4.p1/2 IsoC.Machine.anyInteger, IsoC.Machine.convert, IsoC.floatingToInteger
+F.4.p1/3 IsoC.Machine.anyInteger, IsoC.Machine.convert, IsoC.floatingToInteger
+F.4.p1/4 IsoC.Machine.anyInteger, IsoC.Machine.convert, IsoC.floatingToInteger
 F.8.1.p2/2 IsoC.Floating.Exceptions
 F.8.4.p1/1 IsoC.Translate.direction, IsoC.Translate.operated
 F.8.4.p1/2 IsoC.Translate.direction, IsoC.Translate.operated

@@ -1,0 +1,126 @@
+# <name> | <options> | <how it ends> | <the program>
+# What C23 leaves undefined, one program at least for each entry of Annex J.2 that a small one can show. The end has the paragraph that says so.
+file-ends-in-a-backslash | - | undefined: 5.2.1.2p1 | int main(void) { } \
+file-ends-in-a-comment | - | undefined: 5.2.1.2p1 | int main(void) { } /* a
+pasted-character-name | - | undefined: 5.2.1.2p1 | #define C(a, b) a ## b⏎int C(\, u00e9); int main(void) { }
+no-main | - | undefined: 5.2.2.3.2p1 | int f(void) { return 0; }
+main-with-one-parameter | - | undefined: 5.2.2.3.2p1 | int main(int n) { return 0; }
+race | - | undefined: 5.2.2.5p35 | #include <threads.h>⏎int x; int f(void *p) { x = 1; return 0; } int main(void) { thrd_t t; thrd_create(&t, f, 0); x = 2; thrd_join(t, 0); }
+both-linkages | - | undefined: 6.2.2p7 | static int x; int main(void) { int x; { extern int x; } }
+after-its-lifetime | - | undefined: 6.2.4p2 | int *p; int main(void) { { int x = 1; p = &x; } return *p; }
+pointer-after-the-lifetime | - | undefined: 6.2.4p2 | int *p; int main(void) { { int x; p = &x; } int *q = p; }
+uninitialized | - | undefined: 6.3.3.1p2 | int main(void) { int x; return x; }
+no-value | - | undefined: 6.2.6.1p5 | int main(void) { bool b; *(unsigned char *)&b = 2; return b; }
+types-in-other-scopes | - | undefined: 6.2.7p2 | void f(void) { extern int g(void); } void h(void) { extern double g(void); } int main(void) { }
+null-pointer | - | undefined: 6.5.4.3p4 | int *p; int main(void) { return *p; }
+register-array | - | undefined: 6.3.3.1p3 | int main(void) { register int a[2] = {}; return a[0]; }
+pointer-in-a-small-integer | - | undefined: 6.3.3.3p6 | int main(void) { int x; return (char)&x; }
+misaligned-pointer | - | undefined: 6.3.3.3p7 | int main(void) { alignas(4) char a[8]; int *p = (int *)(a + 1); }
+call-by-another-type | - | undefined: 6.5.3.3p7 | int f(int x) { return x; } int main(void) { return ((int (*)(void))f)(); }
+quote-alone | - | undefined: 6.4.1p3 | int main(void) { } '
+reserved-name | - | undefined: 6.4.3.1p8 | int __x; int main(void) { }
+reserved-at-file-scope | - | undefined: 6.4.3.1p8 | int _x; int main(void) { }
+reserved-macro | - | undefined: 6.4.3.1p9 | #undef __x⏎int main(void) { }
+string-literal | - | undefined: 6.4.6p7 | int main(void) { char *s = "a"; s[0] = 'b'; }
+header-name | - | undefined: 6.4.8p3 | #include <a//b>⏎int main(void) { }
+assigned-twice | - | undefined: 6.5.1p2 | int main(void) { int i = 0; i = i++; return i; }
+read-and-changed | - | undefined: 6.5.1p2 | int main(void) { int i = 0; return i + i++; }
+changed-by-two-arguments | - | undefined: 6.5.1p2 | int f(int a, int b) { return 0; } int main(void) { int i = 0; f(i++, i++); }
+overflow | - | undefined: 6.5.1p5 | int main(void) { int x = 2147483647; x + 1; }
+overflow-of-a-negation | - | undefined: 6.5.1p5 | int main(void) { int x = -2147483647 - 1; -x; }
+aliasing | - | undefined: 6.5.1p7 | int main(void) { int x = 1; return *(short *)&x; }
+aliasing-of-allocated | runs=12 | undefined: 6.5.1p7 or exits 1 | #include <stdlib.h>⏎int main(void) { void *p = malloc(4); if (!p) return 1; *(int *)p = 1; return *(float *)p; }
+member-of-an-atomic | - | undefined: 6.5.3.4p5 | struct S { int a; }; _Atomic struct S s; int main(void) { return s.a; }
+division-by-zero | - | undefined: 6.5.6p6 | int main(void) { int x = 0; return 1 / x; }
+remainder-by-zero | - | undefined: 6.5.6p6 | int main(void) { int x = 0; return 1 % x; }
+quotient-too-large | - | undefined: 6.5.6p7 | int main(void) { int x = -2147483647 - 1, y = -1; return x % y; }
+pointer-past-the-end | - | undefined: 6.5.7p9 | int main(void) { int a[2]; int *p = a + 3; }
+pointer-before-the-beginning | - | undefined: 6.5.7p9 | int main(void) { int a[2]; int *p = a - 1; }
+element-past-the-end | - | undefined: 6.5.7p9 | int main(void) { int a[2] = {}; return a[2]; }
+element-of-the-next-row | - | undefined: 6.5.7p9 | int main(void) { int a[4][5] = {}; return a[1][7]; }
+difference-of-two-arrays | - | undefined: 6.5.7p10 | int main(void) { int a[2], b[2]; return a - b; }
+shift-by-a-negative-number | - | undefined: 6.5.8p3 | int main(void) { int n = -1; 1 << n; }
+shift-by-the-width | - | undefined: 6.5.8p3 | int main(void) { int n = 32; 1 >> n; }
+shift-of-a-negative-number | - | undefined: 6.5.8p4 | int main(void) { int x = -1; x << 1; }
+shift-too-far | - | undefined: 6.5.8p4 | int main(void) { int x = 3; x << 30; }
+order-of-two-objects | - | undefined: 6.5.9p6 | int main(void) { int a, b; return &a < &b; }
+incomplete-object | - | undefined: 6.7.1p8 | int main(void) { struct S s; }
+static-function-in-a-block | - | undefined: 6.7.2p13 | int main(void) { static int f(void); }
+structure-without-names | - | undefined: 6.7.3.2p10 | struct S { int : 3; }; int main(void) { }
+constant-object | - | undefined: 6.7.4.1p7 | const int x = 1; int main(void) { *(int *)&x = 2; }
+volatile-object | - | undefined: 6.7.4.1p7 | volatile int x; int main(void) { return *(int *)&x; }
+qualified-function | - | undefined: 6.7.4.1p10 | typedef int F(void); const F f; int main(void) { }
+restricted-pointers | - | undefined: 6.7.4.2p4 | void move(int *restrict to, int *restrict from, int count) { for (; count; count--) *to++ = *from++; } int row[9]; int main(void) { move(row + 1, row, 8); }
+restricted-from-restricted | - | undefined: 6.7.4.2p4 | int a[2], b[2]; int main(void) { int *restrict p = a; int *restrict q = b; p = q; }
+inline-alone | - | undefined: 6.7.5p7 | inline int f(void); int main(void) { }
+noreturn-returns | - | undefined: 6.7.13.7p4 | _Noreturn void f(void) { } int main(void) { f(); }
+attribute-noreturn-returns | - | undefined: 6.7.13.7p4 | [[noreturn]] void f(void) { } int main(void) { f(); }
+two-alignments | - | undefined: 6.7.6p8 | extern alignas(16) int x; alignas(8) int x; int main(void) { }
+length-zero | - | undefined: 6.7.7.3p5 | int main(void) { int n = 0; int a[n]; }
+fewer-elements-than-static | - | undefined: 6.7.7.4p6 | int f(int a[static 3]) { return 0; } int main(void) { int a[2]; return f(a); }
+property-that-does-not-hold | - | undefined: 6.7.13.8.1p3 | int f(void) [[reproducible]] { static int n; return ++n; } int main(void) { return f(); }
+nothing-defines-it | - | undefined: 6.9.1p5 | int f(void); int main(void) { return f(); }
+value-without-return | - | undefined: 6.9.2p13 | int f(void) { } int main(void) { return f(); }
+non-directive | - | undefined: 6.10.1p13 | # foo⏎int main(void) { }
+defined-by-a-macro | - | undefined: 6.10.2p13 | #define D defined⏎#if D A⏎#endif⏎int main(void) { }
+include-without-a-form | - | undefined: 6.10.3p4 | #include foo⏎int main(void) { }
+directive-in-an-argument | - | undefined: 6.10.5.1p11 | #define F(x) x⏎int x = F(⏎#define A⏎1); int main(void) { }
+string-of-a-backslash | - | undefined: 6.10.5.3p4 | #define S(x) #x⏎const char *s = S(\); int main(void) { }
+pasted-no-token | - | undefined: 6.10.5.4p3 | #define C(a, b) a ## b⏎int x = C(+, 1); int main(void) { }
+line-zero | - | undefined: 6.10.6p4 | #line 0⏎int main(void) { }
+line-without-a-form | - | undefined: 6.10.6p6 | #line foo⏎int main(void) { }
+unknown-pragma | - | undefined: 6.10.8p2 | #pragma STDC FOO ON⏎int main(void) { }
+predefined-macro | - | undefined: 6.10.10.1p2 | #define __LINE__ 1⏎int main(void) { }
+header-in-a-function | - | undefined: 7.1.2p5 | int main(void) {⏎#include <stddef.h>⏎}
+header-with-a-keyword-macro | - | undefined: 7.1.2p5 | #define int long⏎#include <stddef.h>⏎signed main(void) { }
+null-for-a-string | - | undefined: 7.1.4p1 | #include <string.h>⏎int main(void) { return strlen(0); }
+pragma-behind-a-declaration | - | undefined: 7.12.3p2 | int main(void) { int x;⏎#pragma STDC FP_CONTRACT OFF⏎}
+no-character | - | undefined: 7.4.1p1 | #include <ctype.h>⏎int main(void) { isalpha(1000); }
+flags-without-access | - | undefined: 7.6.2p2 | #include <fenv.h>⏎int main(void) { fetestexcept(FE_INEXACT); }
+no-exception | - | undefined: 7.6.5.1p1 | #include <fenv.h>⏎#pragma STDC FENV_ACCESS ON⏎int main(void) { feclearexcept(1 << 10); }
+greatest-absolute-value | - | undefined: 7.24.7.1p2 | #include <stdlib.h>⏎#include <limits.h>⏎int main(void) { abs(INT_MIN); }
+greatest-absolute-value-of-all | - | undefined: 7.8.3.1p2 | #include <inttypes.h>⏎int main(void) { imaxabs(INTMAX_MIN); }
+locale-string-changed | - | undefined: 7.11.2p8 | #include <locale.h>⏎int main(void) { setlocale(LC_ALL, 0)[0] = 'a'; }
+conventions-changed | - | undefined: 7.11.3.1p8 | #include <locale.h>⏎int main(void) { localeconv()->frac_digits = 1; }
+setjmp-in-an-initializer | - | undefined: 7.13.2.1p5 | #include <setjmp.h>⏎jmp_buf b; int main(void) { int x = setjmp(b); }
+longjmp-into-what-is-over | - | undefined: 7.13.3.1p2 | #include <setjmp.h>⏎jmp_buf b; void f(void) { setjmp(b); } int main(void) { f(); longjmp(b, 1); }
+handler-of-an-exception-returns | - | undefined: 7.14.2.1p3 | #include <signal.h>⏎void h(int s) { } int main(void) { signal(SIGFPE, h); raise(SIGFPE); }
+handler-raises | - | undefined: 7.14.2.1p4 | #include <signal.h>⏎void h(int s) { raise(SIGINT); } int main(void) { signal(SIGTERM, h); raise(SIGTERM); }
+handler-from-outside-calls | signal=2@200 | undefined: 7.14.2.1p5 | #include <signal.h>⏎#include <stdio.h>⏎void h(int s) { puts("x"); } int main(void) { signal(SIGINT, h); for (int i = 0; i < 1000; i++) ; }
+signal-with-threads | - | undefined: 7.14.2.1p7 | #include <signal.h>⏎#include <threads.h>⏎int f(void *p) { return 0; } int main(void) { thrd_t t; thrd_create(&t, f, 0); signal(SIGINT, SIG_DFL); thrd_join(t, 0); }
+no-next-argument | - | undefined: 7.16.2.2p2 | #include <stdarg.h>⏎int f(int n, ...) { va_list a; va_start(a); int x = va_arg(a, int); va_end(a); return x; } int main(void) { return f(0); }
+argument-of-another-type | - | undefined: 7.16.2.2p2 | #include <stdarg.h>⏎int f(int n, ...) { va_list a; va_start(a); int x = va_arg(a, int); va_end(a); return x; } int main(void) { return f(0, 1.5); }
+arguments-without-an-end | - | undefined: 7.16.2.4p2 | #include <stdarg.h>⏎void f(int n, ...) { va_list a; va_start(a); } int main(void) { f(0); }
+unreachable | - | undefined: 7.21.2p3 | #include <stddef.h>⏎int main(void) { unreachable(); }
+offset-of-a-field | - | undefined: 7.21.1p4 | #include <stddef.h>⏎struct S { int a : 3; }; int main(void) { return offsetof(struct S, a); }
+bytes-to-a-wide-stream | - | undefined: 7.23.2p5 | #include <wchar.h>⏎#include <stdio.h>⏎int main(void) { putwchar(L'a'); fflush(stdout); putchar('a'); }
+stream-after-its-end | - | undefined: 7.23.3p4 | #include <stdio.h>⏎int main(void) { fclose(stdout); putchar('a'); }
+flush-of-an-input | - | undefined: 7.23.5.2p2 | #include <stdio.h>⏎int main(void) { getchar(); fflush(stdin); }
+no-mode | - | undefined: 7.23.5.3p3 | #include <stdio.h>⏎int main(void) { fopen("a", "x"); }
+read-behind-a-write | - | undefined: 7.23.5.3p7 | #include <stdio.h>⏎int main(void) { FILE *f = fopen("a", "w+"); if (!f) return 0; fputc('a', f); fgetc(f); }
+too-few-arguments | - | undefined: 7.23.6.2p2 | #include <stdio.h>⏎int main(void) { printf("%d"); }
+argument-of-no-such-type | - | undefined: 7.16.2.2p2 | #include <stdio.h>⏎int main(void) { printf("%d", 1.5); }
+precision-of-a-character | - | undefined: 7.23.6.2p4 | #include <stdio.h>⏎int main(void) { printf("%.3c", 'a'); }
+flag-of-a-decimal | - | undefined: 7.23.6.2p6 | #include <stdio.h>⏎int main(void) { printf("%#d", 1); }
+modifier-of-a-string | - | undefined: 7.23.6.2p7 | #include <stdio.h>⏎int main(void) { printf("%hs", "a"); }
+percent-with-a-width | - | undefined: 7.23.6.2p8 | #include <stdio.h>⏎int main(void) { printf("%5%"); }
+no-conversion | - | undefined: 7.23.6.2p9 | #include <stdio.h>⏎int main(void) { printf("%y"); }
+line-of-no-length | - | undefined: 7.23.7.2p2 | #include <stdio.h>⏎int main(void) { char a[1]; fgets(a, 0, stdin); }
+freed-twice | runs=12 | undefined: 6.2.4p2 or exits 0 | #include <stdlib.h>⏎int main(void) { void *p = malloc(1); free(p); free(p); }
+freed-and-not-allocated | - | undefined: 7.24.4.4p2 | #include <stdlib.h>⏎int main(void) { int x; free(&x); }
+used-after-free | runs=12 | undefined: 6.2.4p2 or exits 1 | #include <stdlib.h>⏎int main(void) { int *p = calloc(1, sizeof *p); if (!p) return 1; free(p); return *p; }
+exit-twice | - | undefined: 7.24.5.4p2 | #include <stdlib.h>⏎void f(void) { exit(0); } int main(void) { atexit(f); exit(0); }
+longjmp-out-of-the-end | - | undefined: 7.24.5.4p3 | #include <stdlib.h>⏎#include <setjmp.h>⏎jmp_buf b; void f(void) { longjmp(b, 1); } int main(void) { if (setjmp(b)) return 0; atexit(f); exit(0); }
+no-order | runs=12 | undefined: 7.24.6.1p4 or exits 0 | #include <stdlib.h>⏎int n, r[] = {1, 0, -1}; int c(const void *a, const void *b) { return r[n++]; } int main(void) { int a[] = {1, 2, 3}; qsort(a, 3, sizeof *a, c); }
+string-without-an-end | - | undefined: 7.1.4p1 | #include <string.h>⏎int main(void) { char a[2] = {'a', 'b'}; return strlen(a); }
+copy-into-itself | - | undefined: 7.26.2.4p2 | #include <string.h>⏎int main(void) { char a[8] = "abc"; strcpy(a + 1, a); }
+message-after-the-next | - | undefined: 6.2.4p2 | #include <string.h>⏎int main(void) { char *s = strerror(1); strerror(2); return s[0]; }
+no-complex-function | - | undefined: 7.27p9 | #include <tgmath.h>⏎int main(void) { double complex z = 1; cbrt(z); }
+decimal-and-binary | - | undefined: 7.27p6 | #include <tgmath.h>⏎int main(void) { pow(1.0DD, 1.0); }
+locked-twice | - | undefined: 7.28.4.4p2 | #include <threads.h>⏎int main(void) { mtx_t m; mtx_init(&m, mtx_plain); mtx_lock(&m); mtx_lock(&m); }
+unlocked-and-not-locked | - | undefined: 7.28.4.7p2 | #include <threads.h>⏎int main(void) { mtx_t m; mtx_init(&m, mtx_plain); mtx_unlock(&m); }
+joined-twice | - | undefined: 7.28.5.6p2 | #include <threads.h>⏎int f(void *p) { return 0; } int main(void) { thrd_t t; thrd_create(&t, f, 0); thrd_join(t, 0); thrd_join(t, 0); }
+month-thirteen | - | undefined: 7.29.3.2p4 | #include <time.h>⏎int main(void) { struct tm t = {.tm_mon = 13, .tm_mday = 1, .tm_year = 100}; asctime(&t); }
+no-wide-character | - | undefined: 7.32.2.3.2p2 | #include <wctype.h>⏎int main(void) { iswctype(L'a', 1000); }
+bounded | whole | undefined: 6.5.1p5, bounded | int main(void) { int i = 2147483647; i++; }
+critical | whole | undefined: 6.5.4.3p4, critical | int main(void) { int *p = 0; *p = 1; }

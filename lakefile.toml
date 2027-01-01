@@ -9,7 +9,7 @@ defaultTargets = [
   "Protocol", "Ecma", "EcmaEngine", "EcmaParse", "Host", "Intl", "Web", "Node", "Compiled", "Fast", "Closure",
   "Models", "Check", "Logic", "Effects", "React", "Run",
   "Unicode", "Compression", "Crypto", "Fonts", "Raster", "Images", "Heif", "JpegXl", "Shaders", "Codecs", "Mp4", "Net",
-  "Wasm", "Pdf", "IsoC", "IsoCpp", "Rust",
+  "Wasm", "Pdf", "Atomics", "IsoC", "IsoCpp", "Rust",
 ]
 
 [leanOptions]
@@ -196,6 +196,11 @@ srcDir = "subprojects/images/lean"
 globs = ["Heif.+"]
 
 # C and C++, both languages with both libraries (spec 072), from ISO/IEC 9899:2024 and 14882:2024.
+[[lean_lib]]
+name = "Atomics"
+srcDir = "subprojects/c-cpp/lean"
+globs = ["Atomics.+"]
+
 [[lean_lib]]
 name = "IsoC"
 srcDir = "subprojects/c-cpp/lean"
