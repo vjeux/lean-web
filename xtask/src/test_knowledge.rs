@@ -34,7 +34,8 @@ use crate::modules::{self, Module};
 use crate::programs::Programs;
 use crate::repo::Repo;
 use crate::tree::{self, Finding, Tree};
-use crate::{deps, differential, fetch, generate, processes, reach, remembered};
+use crate::{deps, differential, fetch, generate, processes, reach, remembered, words};
+use processors::in_parallel;
 
 /// Where the exceptions are, each with its origin.
 const LIST: &str = "xtask/literals.toml";
@@ -329,10 +330,13 @@ fn without_lines(literal: Literal) -> Literal {
 
 /// The modules but for those of the libraries whose text is not here, and the names of these. Git has what is made from a text that it does not have, and there nobody can say where something comes from
 /// that a test has too.
-fn whose_texts_are_here(modules: &[Module], without_text: &BTreeSet<String>) -> (Vec<Module>, Vec<String>) {
-    let (without, there): (Vec<Module>, Vec<Module>) =
-        modules.iter().cloned().partition(|module| without_text.contains(module.library()));
-    let libraries: BTreeSet<String> = without.iter().map(|module| module.library().to_string()).collect();
+fn whose_texts_are_here<'a, 'b>(
+    modules: &'b [Says<'a>],
+    without_text: &BTreeSet<String>,
+) -> (Vec<&'b Says<'a>>, Vec<String>) {
+    let (without, there): (Vec<&Says<'_>>, Vec<&Says<'_>>) =
+        modules.iter().partition(|own| without_text.contains(own.module.library()));
+    let libraries: BTreeSet<String> = without.iter().map(|own| own.module.library().to_string()).collect();
     (there, libraries.into_iter().collect())
 }
 
@@ -352,7 +356,8 @@ fn check(repo: &Repo, set: &str, modules: &[Module], base: Option<&str>, lands: 
     }
     let tree = Tree::load(repo)?;
     let (generators, mut findings) = of_generators(&tree)?;
-    let (known, without) = whose_texts_are_here(modules, &lacking.without_text);
+    let says = Says::of_all(modules);
+    let (known, without) = whose_texts_are_here(&says, &lacking.without_text);
     let said = said(&known, &generators);
     let programs = Programs::build(repo)?;
     let write = |place: &Repo, packages: &[&str]| generate::write_in(&programs, place, packages);
@@ -361,7 +366,7 @@ fn check(repo: &Repo, set: &str, modules: &[Module], base: Option<&str>, lands: 
     if let Some(base) = base.filter(|_| !corpus.gone.is_empty()) {
         found.0 = of_this_change(found.0, &|path| reach::at(repo, base, path));
     }
-    let (names, unneeded) = names_of_suites(modules, &corpus.suites, &listed);
+    let (names, unneeded) = names_of_suites(&says, &corpus.suites, &listed);
     let unneeded = found.1.into_iter().chain(unneeded);
     findings.extend(found.0.into_iter().map(|(_, finding)| finding).chain(names));
     findings.extend(judged_by_the_cycle(unneeded, lands));
@@ -374,7 +379,7 @@ fn check(repo: &Repo, set: &str, modules: &[Module], base: Option<&str>, lands: 
         "test-knowledge: {} strings, numbers and lists of {} modules against {} files of {} suites and of our tests, and \
          {} of the texts",
         said.len(),
-        known.iter().filter(|module| !deps::is_test(&module.name)).count(),
+        known.len(),
         corpus.tests.len(),
         corpus.suites.len(),
         corpus.texts.len()
@@ -389,19 +394,35 @@ pub fn judged_by_the_cycle(unneeded: impl Iterator<Item = Finding>, lands: bool)
     wrong
 }
 
-/// What the modules say, and where each first says it, in a runner only if no library does. A module of test cases has them by its nature.
+/// A module with what it says. Each is read once for all that is asked of it, side by side: one after the other that took 8 s, and it was done twice (Jan 1 2027).
+struct Says<'a> {
+    module: &'a Module,
+    literals: Vec<(usize, Literal)>,
+}
+
+impl<'a> Says<'a> {
+    /// Those of the modules that are none of test cases, which have them by their nature.
+    fn of_all(modules: &'a [Module]) -> Vec<Says<'a>> {
+        let modules: Vec<&Module> = modules.iter().filter(|module| !deps::is_test(&module.name)).collect();
+        in_parallel(&modules, |module| Says { module, literals: literals(&module.text) })
+    }
+}
+
+/// What the modules say, and where each first says it, in a runner only if no library does.
 /// Of a module that a generator writes, only the strings are here. Its numbers and lists are what the generator says itself, which is here in
 /// their place, or what it reads, and that is no test (`write_without_tests`).
-fn said(modules: &[Module], generators: &[Said]) -> BTreeMap<Literal, (String, usize)> {
+fn said(modules: &[&Says<'_>], generators: &[Said]) -> BTreeMap<Literal, (String, usize)> {
     let mut said = BTreeMap::new();
-    let mut modules: Vec<&Module> = modules.iter().filter(|module| !deps::is_test(&module.name)).collect();
+    let mut modules: Vec<&Says<'_>> = modules.to_vec();
     // What a library says too is not only a runner's.
-    modules.sort_by_key(|module| (generate::is_generated(&module.path), deps::is_of_a_program(&module.name)));
-    for module in modules {
+    modules.sort_by_key(|own| {
+        (generate::is_generated(&own.module.path), deps::is_of_a_program(&own.module.name))
+    });
+    for Says { module, literals } in modules {
         let is_generated = generate::is_generated(&module.path);
-        for (line, literal) in literals(&module.text) {
+        for (line, literal) in literals {
             if !is_generated || matches!(literal, Literal::Text(_)) {
-                said.entry(literal).or_insert_with(|| (module.path.clone(), line));
+                said.entry(literal.clone()).or_insert_with(|| (module.path.clone(), *line));
             }
         }
     }
@@ -787,24 +808,24 @@ fn link(from: &Path, to: &Path, passes: &dyn Fn(&str) -> bool) -> Result<()> {
 /// The names of suites that modules say, but for those that may, each in its own modules; and what is listed and not needed. In
 /// each module, for another one that may say a name lets no other say it.
 fn names_of_suites(
-    modules: &[Module],
+    modules: &[Says<'_>],
     suites: &BTreeSet<String>,
     listed: &Listed,
 ) -> (Vec<Finding>, Vec<Finding>) {
     let Listed { suites: listed, is_whole, .. } = listed;
     let mut findings = Vec::new();
     let mut needed: BTreeSet<(&str, &str)> = BTreeSet::new();
-    for module in modules.iter().filter(|module| !deps::is_test(&module.name)) {
-        for (line, literal) in literals(&module.text) {
+    for Says { module, literals } in modules {
+        for (line, literal) in literals {
             let Literal::Text(text) = literal else { continue };
-            let Some(suite) = suites.get(&text) else { continue };
+            let Some(suite) = suites.get(text) else { continue };
             let may =
                 listed.get(suite).and_then(|name| name.modules.iter().find(|path| means(path, &module.path)));
             match may {
                 Some(path) => drop(needed.insert((suite, path))),
                 None => findings.push(Finding::new(
                     &module.path,
-                    line,
+                    *line,
                     format!(
                         "{text:?} is the name of a suite: a library knows none (spec 002 FR17). If it is the name of \
                          something else here, [suites.{suite}] in {LIST} says of what"
@@ -1038,21 +1059,24 @@ impl Corpus {
         if !corpus.own_copies.is_empty() {
             corpus.made_from_them = generate::made_from_copies_here(repo)?;
         }
-        let mut tests_apart = Vec::new();
-        for folder in layout::folders() {
-            let crates = format!("{folder}crates/");
+        let mut programs = Vec::new();
+        for crates in layout::folders().map(|folder| format!("{folder}crates/")) {
             if repo.path(&crates).is_dir() {
-                for (path, place) in files(&crates, &repo.path(&crates))? {
-                    if path.ends_with(".rs") {
-                        let text =
-                            std::fs::read_to_string(&place).with_context(|| format!("reading {path}"))?;
-                        // Its own tests may have a string of a suite, there or in a file of their own.
-                        let program = text.split_once("#[cfg(test)]").map_or(&*text, |(program, _)| program);
-                        tests_apart.extend(self::tests_apart(&path, &text));
-                        corpus.programs.push((path, strings_of_rust(program)));
-                    }
-                }
+                programs.extend(files(&crates, &repo.path(&crates))?);
             }
+        }
+        programs.retain(|(path, _)| path.ends_with(".rs"));
+        let read = |(path, place): &Source| -> Result<(Option<String>, BTreeSet<String>)> {
+            let text = std::fs::read_to_string(place).with_context(|| format!("reading {path}"))?;
+            // Its own tests may have a string of a suite, there or in a file of their own.
+            let program = text.split_once("#[cfg(test)]").map_or(&*text, |(program, _)| program);
+            Ok((self::tests_apart(path, &text), strings_of_rust(program)))
+        };
+        let mut tests_apart = Vec::new();
+        for ((path, _), read) in programs.iter().zip(in_parallel(&programs, read)) {
+            let (apart, strings) = read?;
+            tests_apart.extend(apart);
+            corpus.programs.push((path.clone(), strings));
         }
         corpus.programs.retain(|(path, _)| !tests_apart.iter().any(|tests| is_part_of(path, tests)));
         let (tests, said) = OWN;
@@ -1072,8 +1096,11 @@ impl Corpus {
         }
         // What a text says as a PDF is compressed. A PDF of a test is looked at as it is.
         let texts = corpus.texts.iter_mut().chain(&mut corpus.own_copies);
-        for (name, place) in texts.filter(|(name, _)| name.ends_with(".pdf")) {
-            *place = crate::words::plain(repo, place).with_context(|| format!("the text of {name}"))?;
+        let pages: Vec<&mut Source> = texts.filter(|(name, _)| name.ends_with(".pdf")).collect();
+        let places: Vec<&Path> = pages.iter().map(|(_, place)| place.as_path()).collect();
+        let plain = words::plain(repo, &places)?;
+        for ((name, place), plain) in pages.into_iter().zip(plain) {
+            *place = plain.with_context(|| format!("the text of {name}"))?;
         }
         Ok(corpus)
     }
@@ -1615,8 +1642,9 @@ mod tests {
             Module::new("subprojects/pdf/lean/Pdf/B.lean", "def b := \"DCTDecode\"\n"),
             Module::new("subprojects/crypto/lean/Crypto/A.lean", "def c := \"an odd input\"\n"),
         ];
+        let modules = Says::of_all(&modules);
         let names =
-            |modules: Vec<Module>| -> Vec<String> { modules.into_iter().map(|own| own.name).collect() };
+            |all: Vec<&Says<'_>>| -> Vec<String> { all.iter().map(|own| own.module.name.clone()).collect() };
         let (there, without) = whose_texts_are_here(&modules, &["Pdf".to_string()].into());
         assert_eq!((names(there), without), (vec!["Crypto.A".to_string()], vec!["Pdf".to_string()]));
         let (there, without) = whose_texts_are_here(&modules, &BTreeSet::new());
@@ -1678,9 +1706,14 @@ mod tests {
         std::fs::remove_dir_all(&repo.root).unwrap();
     }
 
+    /// The same of modules that nobody has read yet.
+    fn said(modules: &[Module], generators: &[Said]) -> BTreeMap<Literal, (String, usize)> {
+        super::said(&Says::of_all(modules).iter().collect::<Vec<_>>(), generators)
+    }
+
     /// Both that a module says a name and that a line is not needed.
     fn named(modules: &[Module], suites: &BTreeSet<String>, listed: &Listed) -> Vec<Finding> {
-        let (said, unneeded) = names_of_suites(modules, suites, listed);
+        let (said, unneeded) = names_of_suites(&Says::of_all(modules), suites, listed);
         said.into_iter().chain(unneeded).collect()
     }
 
@@ -2130,7 +2163,7 @@ mod tests {
             let listed = Listed::read(list).unwrap();
             let modules = [Module::new("lean/A/B.lean", module)];
             let (refused, unneeded) = compare(&said(&modules, &[]), &demo.corpus, &listed).unwrap();
-            let (names, others) = names_of_suites(&modules, &demo.corpus.suites, &listed);
+            let (names, others) = names_of_suites(&Says::of_all(&modules), &demo.corpus.suites, &listed);
             let unneeded = unneeded.into_iter().chain(others);
             refused.len() + names.len() + judged_by_the_cycle(unneeded, lands).len()
         };

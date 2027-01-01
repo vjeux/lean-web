@@ -21,6 +21,7 @@ use crate::repo::Repo;
 use crate::test_knowledge::judged_by_the_cycle;
 use crate::tree::{self, Finding, Tree};
 use crate::{commits, coverage, fetch, gates, layout, processes};
+use processors::in_parallel;
 
 /// Whose words may be here, and what may be said all the same.
 const LIST: &str = "xtask/words.toml";
@@ -476,27 +477,34 @@ fn keep(repo: &Repo, program: &Path, texts: &Texts, says: &str) -> Result<PathBu
 /// Where the plain text of PDFs is kept.
 const PLAIN: &str = "target/plain";
 
-/// A file with what a PDF says, for whoever looks for a string in it: in the PDF itself it is compressed.
-pub fn plain(repo: &Repo, pdf: &Path) -> Result<PathBuf> {
+/// A file for each of these with what that PDF says, for whoever looks for a string in it: in the PDF itself it is compressed.
+pub fn plain(repo: &Repo, all: &[&Path]) -> Result<Vec<Result<PathBuf>>> {
+    if all.is_empty() {
+        return Ok(Vec::new());
+    }
     let program = built(repo)?;
     let hash = |path: &Path| -> Result<String> {
         let bytes = fs::read(path).with_context(|| format!("reading {}", path.display()))?;
         Ok(fetch::sha256(&bytes))
     };
-    let name = fetch::sha256(format!("{}\n{}", hash(&program)?, hash(pdf)?).as_bytes());
     let place = repo.path(PLAIN);
-    let kept = place.join(&name[..32]);
-    if !kept.is_file() {
-        let versions = Versions::load(&repo.root)?;
-        let set = versions.set(DEFAULT_SET)?;
-        let names = NAMES.map(|name| Ok((name, set.directory(name)?)));
-        let names: BTreeMap<&str, PathBuf> = names.into_iter().collect::<Result<_>>()?;
-        fs::create_dir_all(&place).with_context(|| format!("creating {}", place.display()))?;
-        let mut text = Command::new(program);
-        processes::answer(text.arg("text").arg(pdf).arg(&kept), &serde_json::to_string(&names)?)
-            .with_context(|| format!("reading {}", pdf.display()))?;
-    }
-    Ok(kept)
+    fs::create_dir_all(&place).with_context(|| format!("creating {}", place.display()))?;
+    let of_program = hash(&program)?;
+    let versions = Versions::load(&repo.root)?;
+    let of = |pdf: &&Path| -> Result<PathBuf> {
+        let name = fetch::sha256(format!("{of_program}\n{}", hash(pdf)?).as_bytes());
+        let kept = place.join(&name[..32]);
+        if !kept.is_file() {
+            let set = versions.set(DEFAULT_SET)?;
+            let names = NAMES.map(|name| Ok((name, set.directory(name)?)));
+            let names: BTreeMap<&str, PathBuf> = names.into_iter().collect::<Result<_>>()?;
+            let mut text = Command::new(&program);
+            processes::answer(text.arg("text").arg(pdf).arg(&kept), &serde_json::to_string(&names)?)
+                .with_context(|| format!("reading {}", pdf.display()))?;
+        }
+        Ok(kept)
+    };
+    Ok(in_parallel(all, of))
 }
 
 /// The program that compares, built now.
