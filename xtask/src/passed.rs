@@ -122,7 +122,9 @@ impl Opens {
                 );
             }
         }
-        parts.add("cargo xtask", reach::number_of(tree, reach::TOOLS)?);
+        // What runs it of `cargo xtask`, and the packages from outside that that is built with; a change of another module runs it as before.
+        parts.add("cargo xtask", reach::number_of_modules(tree, &["own_suites", "passed"]));
+        parts.add("its packages", reach::number_of_packages(tree, reach::TOOLS)?);
         parts.add("the machine", of_the_machine());
         Ok(Some(parts.number()))
     }
@@ -323,6 +325,37 @@ fn of_a_file(path: &Path) -> Result<String> {
 mod tests {
     use super::*;
     use crate::repo::Scratch;
+
+    /// spec 004 FR10: what runs a suite of `cargo xtask` is the modules that run it and what they use: a change of another one, as `stock`, runs it as before, and one of those runs it again.
+    #[test]
+    fn a_suite_is_run_by_what_runs_it() {
+        let modules = [
+            ("xtask/src/own_suites.rs", "use crate::{passed, suites};"),
+            ("xtask/src/passed.rs", "use crate::repo;"),
+            ("xtask/src/suites.rs", ""),
+            ("xtask/src/repo.rs", ""),
+            ("xtask/src/stock.rs", "use crate::repo;"),
+            ("xtask/src/main.rs", "use crate::stock;"),
+        ];
+        let number = |changed: &str| {
+            let files: Vec<(&str, String)> = modules
+                .iter()
+                .map(|(path, text)| {
+                    (*path, if *path == changed { format!("{text} // another") } else { text.to_string() })
+                })
+                .collect();
+            let files: Vec<(&str, &str)> = files.iter().map(|(path, text)| (*path, text.as_str())).collect();
+            reach::number_of_modules(&Tree::of(&files), &["own_suites", "passed"])
+        };
+        let before = number("");
+        assert_eq!(number("xtask/src/stock.rs"), before);
+        assert_eq!(number("xtask/src/main.rs"), before);
+        for path in
+            ["xtask/src/own_suites.rs", "xtask/src/passed.rs", "xtask/src/suites.rs", "xtask/src/repo.rs"]
+        {
+            assert_ne!(number(path), before, "{path}");
+        }
+    }
 
     /// spec 004 FR10: a step that passed is known by its number, and by that of no other step.
     #[test]
