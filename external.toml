@@ -5522,7 +5522,7 @@ license = "MPL-2.0 or the public domain, as their files say"
 
 [chromium-images]
 title = "The images of Blink's tests"
-used-by = ["conformance images/avif", "conformance images/jxl"]
+used-by = ["conformance images/png", "conformance images/avif", "conformance images/jxl"]
 latest = { fixed = "the version of the Chromium above" }
 
 [chromium-images.versions."159.0.8154.112"]
@@ -5558,7 +5558,7 @@ license = "Apache-2.0 or MIT (LICENSE)"
 
 [image-rs-tests]
 title = "The images of the crate `image`, with the picture that each decodes to"
-used-by = ["conformance images/bmp", "conformance images/jpeg", "conformance images/gif", "conformance images/webp"]
+used-by = ["conformance images/png", "conformance images/bmp", "conformance images/jpeg", "conformance images/gif", "conformance images/webp"]
 latest = { head = "https://github.com/image-rs/image" }
 
 [image-rs-tests.versions.2026-12-28]

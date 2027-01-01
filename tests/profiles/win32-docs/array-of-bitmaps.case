@@ -1,0 +1,9 @@
+# A bitmap in an array of them, which begins with `BA` and is from OS/2. On Microsoft's pages a file begins with `BM`. BMP Suite has a picture for its
+# file `ba-bm`, and no browser shows one.
+
+bmp 42410e0000000000000000000000424d3a0000000000000044000000280000000100000001000000010018000000000004000000130b0000130b000000000000000000000a141e00
+
+standard, chromium, firefox, webkit, wuffs:
+nothing
+bmpsuite:
+1e140aff

@@ -4,7 +4,7 @@ use flate2::Crc;
 
 use crate::picture::Picture;
 
-/// The CRC-32 of a picture, or of frames with when each one ends, in Wuffs' form NIA with 8 bits for a sample (its `doc/spec/nie-spec.md`), as eight digits. How often it is shown is 0 for a still one.
+/// The CRC-32 of a picture, or of frames with when each one ends, in Wuffs' form NIA with 8 bits for a sample (its `doc/spec/nie-spec.md`), as eight digits. How often it is shown, 0 for without an end, is 0 for a still one, too.
 pub fn nia(frames: &[(u64, Picture)], width: usize, height: usize, loops: u32) -> String {
     let mut sum = Crc::new();
     let head = |kind: u8| {

@@ -15,15 +15,20 @@
 run bmpsuite
 run firefox
 run image
+run rows
 run wuffs
 
-fail (subprojects/images/tests/bitmaps-that-show-something-else.md): BMP Suite: it ends with `refused`
-  bmpsuite/q/pal1huffmsb.bmp
-  bmpsuite/q/rgba64.bmp
+fail (docs/disagreements.md, win32-docs/array-of-bitmaps): BMP Suite: it ends with `refused`
   bmpsuite/x/ba-bm.bmp
 
-fail (subprojects/images/tests/bitmaps-that-show-something-else.md): BMP Suite: pixels are off by up to 1
+fail (docs/disagreements.md, win32-docs/more-bits-than-eight): BMP Suite: pixels are off by up to 1
   bmpsuite/q/rgb32-111110.bmp
+
+fail (docs/disagreements.md, win32-docs/pixels-of-64-bits): BMP Suite: it ends with `refused`
+  bmpsuite/q/rgba64.bmp
+
+fail (docs/disagreements.md, win32-docs/rows-of-a-fax): BMP Suite: it ends with `refused`
+  bmpsuite/q/pal1huffmsb.bmp
 
 fail: BMP Suite: pixels are off by up to 255; Firefox: pixels are off by up to 255
   bmpsuite/q/rgb24prof2.bmp

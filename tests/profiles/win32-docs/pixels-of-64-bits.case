@@ -1,0 +1,9 @@
+# A white pixel with 16 bits for each color and for alpha, in units of 1/8,192, as GDI+ writes them. Microsoft's pages have 0, 1, 4, 8, 16, 24 and
+# 32 bits for a pixel. BMP Suite has a picture for its file `rgba64`, and no browser shows one.
+
+bmp 424d3e0000000000000036000000280000000100000001000000010040000000000008000000130b0000130b000000000000000000000020000000200020
+
+standard, chromium, firefox, webkit, wuffs:
+nothing
+bmpsuite:
+ffffffff

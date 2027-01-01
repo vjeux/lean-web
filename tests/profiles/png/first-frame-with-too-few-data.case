@@ -1,0 +1,14 @@
+# An animation whose only frame has fewer data than its size needs, behind a static image that is whole. "A decoder which detects an error before
+# the animation has started should display the static image" (PNG 3 §13.1). The browsers and Wuffs show what there is of the frame, and that is
+# nothing. In Chromium the frame fails when it is played.
+
+png 89504e470d0a1a0a0000000d49484452000000020000000108040000005e2bb701000000086163544c0000000100000000b42de9a000000010494441547801010500faff000aff14ff0451021df74d6b370000001a6663544c0000000000000002000000010000000000000000000100020000f73ae7c10000001266644154000000017801010300fcff00faff02f601fac6afd4270000000049454e44ae426082
+
+standard:
+0a0a0aff141414ff
+chromium:
+0000000000000000
+500 ms nothing
+firefox, webkit, wuffs:
+0000000000000000
+500 ms 0000000000000000

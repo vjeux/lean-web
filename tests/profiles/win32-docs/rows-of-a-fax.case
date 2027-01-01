@@ -1,0 +1,9 @@
+# A white pixel in the code of fax machines (Huffman 1D), which bitmaps of OS/2 can have. Microsoft's pages have no such header and no such
+# compression. BMP Suite has a picture for its file `pal1huffmsb`, and no browser shows one.
+
+bmp 424d5a0000000000000056000000400000000100000001000000010001000300000004000000130b0000130b0000020000000000000000000000000000000000000000000000000000000000000000000000ffffff000011c004
+
+standard, chromium, firefox, webkit, wuffs:
+nothing
+bmpsuite:
+ffffffff

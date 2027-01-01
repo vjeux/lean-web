@@ -14,6 +14,13 @@ inputs = ["bmpsuite", "firefox-images", "image-rs-tests", "wuffs-images"]
 seconds = 60
 megabytes = 4096
 
+# PNG files and animations.
+[package.metadata.suites.png]
+runner = "lean-web-images"
+inputs = ["chromium-images", "firefox-images", "image-rs-tests", "libpng-tests", "pngsuite", "wuffs-images"]
+seconds = 120
+megabytes = 8192
+
 [dependencies]
 anyhow.workspace = true
 conformance.workspace = true

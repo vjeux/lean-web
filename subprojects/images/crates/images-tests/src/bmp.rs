@@ -1,5 +1,5 @@
 //! `images/bmp`: bitmaps, icons and cursors (spec 066 FR6, FR10): BMP Suite, whose page has a picture for each file that is no broken one, Firefox's reference tests, the tests of the crate
-//! `image`, and the sums of Wuffs, which has some of BMP Suite as well.
+//! `image`, and the sums of Wuffs, which has some of BMP Suite as well. Beside them stand the cases of `tests/profiles/win32-docs/`.
 
 use std::path::{Path, PathBuf};
 
@@ -8,7 +8,8 @@ use conformance::{Asked, Case, Cause, Inputs, NO_TEST, Over, Suite, Verdict};
 use serde_json::Value;
 
 use crate::answers::{self, Files, Profile, Said, What};
-use crate::lists;
+use crate::folders::{self, ending};
+use crate::{lists, rows};
 
 pub struct Bmp;
 
@@ -17,23 +18,6 @@ const ENDINGS: [&str; 3] = ["bmp", "ico", "cur"];
 
 fn format(path: &Path) -> &'static str {
     if ending(path) == "bmp" { "bmp" } else { "ico" }
-}
-
-fn ending(path: &Path) -> String {
-    path.extension().unwrap_or_default().to_string_lossy().to_lowercase()
-}
-
-/// The files below a folder, sorted.
-fn below(folder: &Path) -> Result<Vec<PathBuf>> {
-    let (mut found, mut open) = (Vec::new(), vec![folder.to_path_buf()]);
-    while let Some(folder) = open.pop() {
-        for entry in std::fs::read_dir(&folder).with_context(|| format!("reading {}", folder.display()))? {
-            let path = entry?.path();
-            if path.is_dir() { open.push(path) } else { found.push(path) }
-        }
-    }
-    found.sort();
-    Ok(found)
 }
 
 fn said(who: &str, profile: Profile, what: What) -> Option<Said> {
@@ -80,11 +64,17 @@ impl Suite for Bmp {
     }
 
     fn cases(&self, inputs: &Inputs) -> Result<Vec<Case>> {
-        Ok(files(inputs)?.cases(format).0)
+        let mut all = files(inputs)?.cases(format).0;
+        all.extend(rows::cases(inputs.own(), "win32-docs")?);
+        Ok(all)
     }
 
     fn converse(&self, case: &Case, program: &mut Asked<'_>) -> Result<Verdict, Over> {
-        answers::converse(case, program)
+        if case.id.starts_with(rows::START) {
+            rows::converse(case, program)
+        } else {
+            answers::converse(case, program)
+        }
     }
 
     fn judge(&self, _: &Case, _: &Value) -> Verdict {
@@ -115,7 +105,7 @@ fn files(inputs: &Inputs) -> Result<Files> {
             .filter(|name| name.ends_with(".png"))
             .map(|name| suite.join("html").join(name))
             .collect();
-        let what = What::Picture { files: pictures.clone(), most: 0, pixels: 0 };
+        let what = What::Picture { files: pictures.clone(), most: 0, pixels: 0, ground: None };
         files.say(
             &format!("bmpsuite/{name}"),
             &suite.join(name),
@@ -128,17 +118,19 @@ fn files(inputs: &Inputs) -> Result<Files> {
             let name = line.file.strip_prefix(&firefox)?.display().to_string();
             let what = match line.picture {
                 Some(other) if ENDINGS.contains(&ending(&other).as_str()) => What::Like(other),
-                Some(picture) => What::Picture { files: vec![picture], most: line.most, pixels: line.pixels },
+                Some(picture) => {
+                    What::Picture { files: vec![picture], most: line.most, pixels: line.pixels, ground: None }
+                }
                 None => What::Blank,
             };
             files.say(&format!("firefox/{name}"), &line.file, said("Firefox", Profile::Firefox, what))?;
         }
     }
-    for path in below(&firefox)?.iter().filter(|path| ENDINGS.contains(&ending(path).as_str())) {
+    for path in &folders::of(&firefox, &ENDINGS)? {
         files.say(&format!("firefox/{}", path.strip_prefix(&firefox)?.display()), path, None)?;
     }
     let image = inputs.directory("image-rs-tests")?.join("tests");
-    for path in below(&image)?.iter().filter(|path| ENDINGS.contains(&ending(path).as_str())) {
+    for path in &folders::of(&image, &ENDINGS)? {
         let own = path.strip_prefix(&image)?;
         let picture = own
             .strip_prefix("images")
@@ -148,7 +140,8 @@ fn files(inputs: &Inputs) -> Result<Files> {
         let profile = if format(path) == "bmp" { Profile::Chromium } else { Profile::Text };
         let what = match picture.filter(|picture| picture.is_file()) {
             Some(picture) => {
-                said("image", profile, What::Picture { files: vec![picture], most: 0, pixels: 0 })
+                let what = What::Picture { files: vec![picture], most: 0, pixels: 0, ground: None };
+                said("image", profile, what)
             }
             None if own.starts_with("bad") => said("image", Profile::Text, What::Broken),
             None => None,
@@ -156,9 +149,7 @@ fn files(inputs: &Inputs) -> Result<Files> {
         files.say(&format!("image/{}", own.display()), path, what)?;
     }
     let wuffs = inputs.directory("wuffs-images")?;
-    for path in
-        below(&wuffs.join("test/data"))?.iter().filter(|path| ENDINGS.contains(&ending(path).as_str()))
-    {
+    for path in &folders::of(&wuffs.join("test/data"), &ENDINGS)? {
         files.say(&format!("wuffs/{}", path.strip_prefix(wuffs.join("test/data"))?.display()), path, None)?;
     }
     for (list, folder) in [

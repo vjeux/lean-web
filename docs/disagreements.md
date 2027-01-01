@@ -758,10 +758,13 @@ What browsers make of an image whose codes GIF89a does not describe (its appendi
 
 ## PNG 3, the third edition
 
-What browsers do otherwise than the text (June 24 2025). Seen in Chromium 159.0.8154.112, Firefox 162.0.2 and WebKit 2413 from Dec 30 2026 to Jan 1 2027 with 616 files of five projects, the small ones of `Images.PngBrowserTest` and `Images.PngColorTest`, and 2,234 that were made with the profiles of skcms, with all numbers of `cICP` and with curves for bright lights, and read in their sources. `Images.Png.Browser` has the rules of the three.
+What browsers do otherwise than the text (June 24 2025). Seen in Chromium 159.0.8154.112, Firefox 162.0.2 and WebKit 2413 from Dec 30 2026 to Jan 1 2027 with 616 files of five projects, the small ones of `Images.PngBrowserTest` and `Images.PngColorTest`, and 2,234 that were made with the profiles of skcms, with all numbers of `cICP` and with curves for bright lights, and read in their sources. `Images.Png.Browser` has the rules of the three. PngSuite and the program Wuffs say of a file what it shows, too, and where the text says something else the suite `images/png` holds our answer to the text.
 
 | Case | What the text says | What they do | Not yet here |
 |---|---|---|---|
+| `png/header-with-a-wrong-sum` | A chunk with a wrong check value “may be regarded as a fatal error” (§13.1), and a header is one that a picture can't be without | PngSuite calls its file `xhdn0g08` broken for this, and has the numbers of a picture for it all the same. The three browsers and Wuffs show nothing | |
+| `png/frame-over-what-lets-through` | A frame is laid over what is there by “a simple OVER operation” (§11.3.6.2), and here each number is the nearest one | Wuffs computes with 16 bits and cuts what is left over, so it has other sums for `apng24.png` and `apng26.png` of Chromium's tests. Each browser has an arithmetic of its own, which is among the [open points](open-points.md#image-formats) | |
+| `png/first-frame-with-too-few-data` | “A decoder which detects an error before the animation has started should display the static image” (§13.1) | The three browsers show what there is of that frame, where nothing else is wrong with it. Wuffs does so as well, as with `empty-frame.png` of Chromium's tests | |
 | – | An index that the palette has no color for is a pixel in opaque black, which is “now required by this specification” (§13.1) | Chromium shows the last color of the palette, in an image and in a frame of an animation. Firefox and WebKit do as the text says | |
 | – | The chunk of the first frame has the size of the image (§11.3.6.2) | Firefox passes over one that says another size, and begins with the next frame. WebKit takes the whole image whatever the chunk says. Chromium shows nothing of the file | |
 | – | An animation with an error stops, and the static image is shown again (§13.1, as a recommendation) | only WebKit does so. Firefox ends with the last frame that is right, and in Chromium a frame whose data are wrong fails, as do those that need it, while the others are shown | |
@@ -776,10 +779,14 @@ What browsers do otherwise than the text (June 24 2025). Seen in Chromium 159.0.
 
 ## Microsoft's pages on bitmaps, icons and cursors
 
-What browsers do otherwise than the pages on `wingdi.h` and on resource files. Seen in Chromium 159.0.8154.112, Firefox 162.0.2 and WebKit 2413 on Dec 31 2026 with the 398 files of the suite `images/bmp`, and read in their sources; `Images.Bmp.Browser` has all rules of the three. What the pages leave open is in [open points](open-points.md#image-formats).
+What browsers do otherwise than the pages on `wingdi.h` and on resource files. Seen in Chromium 159.0.8154.112, Firefox 162.0.2 and WebKit 2413 on Dec 31 2026 with the 398 files of the suite `images/bmp`, and read in their sources; `Images.Bmp.Browser` has all rules of the three. What the pages leave open is in [open points](open-points.md#image-formats). BMP Suite 2.8 has a picture for each of its files, and where that is none of Microsoft's pages and of no browser the suite holds our answer to the pages.
 
 | Case | What the text says | What they do | Not yet here |
 |---|---|---|---|
+| `win32-docs/more-bits-than-eight` | masks say which bits each color has (*BITMAPV4HEADER*), and here it is the nearest of the 256 numbers of a screen | BMP Suite shows the picture from which it made its file `rgb32-111110`. In 128 of 8,128 pixels that isn't the nearest number to what is in the file. Firefox's own list allows 1,408 of them to be off by one | |
+| `win32-docs/rows-of-a-fax` | there are six numbers for a compression, and two of them are for runs (*BITMAPINFOHEADER*) | BMP Suite has a picture for a file with the rows of a fax machine, `pal1huffmsb`, which OS/2 had. No browser shows it | |
+| `win32-docs/pixels-of-64-bits` | a pixel has 0, 1, 4, 8, 16, 24 or 32 bits (*BITMAPINFOHEADER*) | BMP Suite has a picture for a file with 64, `rgba64`, which GDI+ writes. No browser shows it | |
+| `win32-docs/array-of-bitmaps` | a file begins with `BM` (*BITMAPFILEHEADER*) | BMP Suite has a picture for an array of bitmaps, `ba-bm`, which begins with `BA` and is from OS/2. No browser shows it | |
 | – | the pixels can be a JPEG or a PNG file (*BITMAPINFOHEADER*, `BI_JPEG` and `BI_PNG`) | none of the three shows such a bitmap. With 24 bits Chromium and WebKit take the number of `BI_JPEG` for runs of whole colors, which OS/2 had; Chromium only with a header of OS/2 | |
 | – | a bitmap whose first row is the topmost one can't be compressed (*BITMAPINFOHEADER*) | Chromium and Firefox show it, and WebKit does not | |
 | – | a pixel has 0, 1, 4, 8, 16, 24 or 32 bits (*BITMAPINFOHEADER*) | Chromium also shows bitmaps with 2 | |

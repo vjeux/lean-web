@@ -49,6 +49,40 @@ impl Picture {
         Picture { samples: self.bytes().iter().map(|byte| u16::from(*byte) * 257).collect(), ..*self }
     }
 
+    /// The same picture in the corner of a larger one, which lets everything through elsewhere.
+    pub fn within(&self, width: usize, height: usize) -> Picture {
+        let at = |x: usize, y: usize| {
+            let is_there = x < self.width && y < self.height;
+            if is_there { self.samples[4 * (y * self.width + x)..][..4].to_vec() } else { vec![0; 4] }
+        };
+        let samples = (0..height).flat_map(|y| (0..width).flat_map(move |x| at(x, y))).collect();
+        Picture { width, height, samples }
+    }
+
+    /// The same picture with the higher byte of each sample.
+    pub fn cut(&self) -> Picture {
+        Picture { samples: self.samples.iter().map(|v| v / 256 * 257).collect(), ..*self }
+    }
+
+    /// The same, in which what lets everything through has no color.
+    pub fn emptied(&self) -> Picture {
+        let of = |pixel: &[u16; 4]| if pixel[3] / 256 == 0 { [0; 4] } else { *pixel };
+        Picture { samples: self.cut().pixels().flat_map(of).collect(), ..*self }
+    }
+
+    /// What is seen of it on an opaque ground, with the nearest of 8 bits.
+    pub fn on(&self, ground: [u8; 3]) -> Picture {
+        let on = |pixel: &[u16; 4]| {
+            let alpha = u64::from(pixel[3]);
+            let of = |i: usize| {
+                let all = u64::from(pixel[i]) * alpha + u64::from(ground[i]) * 257 * (65535 - alpha);
+                (all + 65535 * 257 / 2) / (65535 * 257) * 257
+            };
+            [of(0) as u16, of(1) as u16, of(2) as u16, u16::MAX]
+        };
+        Picture { samples: self.pixels().flat_map(on).collect(), ..*self }
+    }
+
     /// What is seen of it on an opaque black ground, as Wuffs draws: each color is cut to what 16 bits have for it.
     pub fn on_black(&self) -> Picture {
         let on = |pixel: &[u16; 4]| {
@@ -104,5 +138,10 @@ mod tests {
         let drawn =
             Picture::of_bytes(3, 1, 8, &[9, 8, 7, 255, 9, 8, 7, 0, 255, 128, 1, 128]).unwrap().on_black();
         assert_eq!(drawn.bytes(), [9, 8, 7, 255, 0, 0, 0, 255, 128, 64, 0, 255]);
+        let half = Picture::of_bytes(2, 1, 8, &[200, 0, 0, 128, 9, 8, 7, 0]).unwrap();
+        assert_eq!(half.on([10, 100, 250]).bytes(), [105, 50, 125, 255, 10, 100, 250, 255]);
+        assert_eq!(half.emptied().bytes(), [200, 0, 0, 128, 0, 0, 0, 0]);
+        assert_eq!(two.cut().samples, [257, 257, 0, 65535]);
+        assert_eq!(half.within(1, 2).bytes(), [200, 0, 0, 128, 0, 0, 0, 0]);
     }
 }

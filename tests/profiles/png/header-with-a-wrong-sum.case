@@ -1,0 +1,9 @@
+# A gray pixel in a file whose header has a wrong check value. Such a chunk "may be regarded as a fatal error" (PNG 3 §13.1). PngSuite calls its
+# file `xhdn0g08` broken for this, and has the numbers of a picture for it all the same.
+
+png 89504e470d0a1a0a0000000d49484452000000010000000108000000003a7e9b540000000d494441547801010200fdff004d004f004e4047d3b80000000049454e44ae426082
+
+standard, chromium, firefox, webkit, wuffs:
+nothing
+pngsuite:
+4d4d4dff

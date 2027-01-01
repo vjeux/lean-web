@@ -1,0 +1,9 @@
+# A pixel with 11 bits for red, 11 for green and 10 for blue: 66, 357 and 33. 357 of 2,047 is 44.47 of 255, and 44 is the nearest number. BMP Suite
+# has the picture beside its file `rgb32-111110` from which it was made, where such a pixel has 45.
+
+bmp 424d460000000000000042000000280000000100000001000000010020000300000004000000130b0000130b000000000000000000000000e0ff00fc1f00ff03000021944508
+
+standard, chromium, firefox, webkit, wuffs:
+082c08ff
+bmpsuite:
+082d08ff

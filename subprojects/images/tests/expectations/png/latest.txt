@@ -1,0 +1,31 @@
+# images/png with the version set `latest`: the slices that run, and every run in them that does not
+# pass, or not while a landing waits (spec 004 FR4, FR5, FR10), under what it says.
+# `cargo xtask conformance images/png --update` writes this file from a run with the cycle's budget;
+# a commit that adds runs says why in its message.
+#
+# <status>: <why>
+# <status> (<what explains it>): <why>
+#   <test> [<modes>], or only the name of a case that has none
+#   <directory>/ (<all its runs> runs)
+#
+# What explains a run is a page of this repository, a requirement, or `after <version>` for a test
+# of what came after that version (spec 004 FR16). It is written by hand, and stays as long as the
+# run says the same.
+
+run chromium
+run firefox
+run image
+run libpng
+run pngsuite
+run rows
+run wuffs
+
+fail (docs/disagreements.md, png/first-frame-with-too-few-data): Wuffs: another sum
+  chromium/empty-frame.png
+
+fail (docs/disagreements.md, png/frame-over-what-lets-through): Wuffs: another sum
+  chromium/apng24.png
+  chromium/apng26.png
+
+fail (docs/disagreements.md, png/header-with-a-wrong-sum): PngSuite: it ends with `fatal`
+  pngsuite/xhdn0g08

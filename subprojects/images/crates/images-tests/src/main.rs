@@ -3,13 +3,19 @@
 
 mod answers;
 mod bmp;
+mod folders;
 mod lists;
+mod makepng;
+mod numbers;
 mod picture;
 mod png;
+mod png_files;
+mod rows;
 mod sums;
+mod tables;
 
 use std::process::ExitCode;
 
 fn main() -> ExitCode {
-    conformance::main(&[&bmp::Bmp])
+    conformance::main(&[&bmp::Bmp, &png_files::Png])
 }

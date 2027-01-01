@@ -3,14 +3,14 @@
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 
-use anyhow::{Context as _, Result};
+use anyhow::{Context as _, Result, anyhow, ensure};
 use conformance::{Asked, Case, Over, Verdict};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use sha2::{Digest as _, Sha256};
 
 use crate::picture::Picture;
-use crate::{png, sums};
+use crate::{makepng, numbers, png, sums, tables};
 
 /// What somebody says of a file, and whose rules our program is asked for it by.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -34,17 +34,35 @@ pub enum Profile {
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
 pub enum What {
-    /// It shows one of these pictures, of which so many pixels may be off by so much.
-    Picture { files: Vec<PathBuf>, most: u16, pixels: usize },
+    /// It shows one of these pictures, of which so many pixels may be off by so much, each with 8 bits for a sample. Where a ground is said both are seen on that.
+    Picture { files: Vec<PathBuf>, most: u16, pixels: usize, ground: Option<[u8; 3]> },
+    /// Each of its frames shows one of these pictures, in their order.
+    Frames(Vec<PathBuf>),
+    /// Its last frame shows this picture, which can be smaller: beyond it nothing is seen.
+    Last(PathBuf),
+    /// It shows every pixel as somebody else says it, with as many bits as it has.
+    Exact(Source),
     /// It shows what this file of the same format shows.
     Like(PathBuf),
     /// It is broken: nothing of it can be shown, or our program says which rule of the text it breaks.
     Broken,
+    /// It is shown, and breaks no rule.
+    Right,
     /// A page with it looks empty: it shows nothing, or only pixels that are white or clear.
     Blank,
-    /// The CRC-32 of its picture in the form of Wuffs, which draws it on opaque black. That program is none of our profiles: it repeats bits as Firefox does, knows the forms that Chromium does,
+    /// The CRC-32 of its picture, or of its frames with their times, in the form of Wuffs, which draws it on opaque black, or on nothing where the format has transparency of its own. That program is none of our profiles: it repeats bits as Firefox does, knows the forms that Chromium does,
     /// and stops at broken runs in its own way. So one of them has to give its sum, whichever it is, and `profile` is the first one that is asked.
     Sum(String),
+}
+
+/// Where the right pixels come from.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum Source {
+    /// A list of numbers, as PngSuite has them.
+    Numbers(PathBuf),
+    /// How libpng's `makepng` fills a picture with this name.
+    Makepng(String),
 }
 
 /// The files of a suite, each once by its bytes.
@@ -88,6 +106,35 @@ struct Answer {
     entries: Vec<Answer>,
     /// The rules that the file breaks, where the request asks for them.
     problems: Vec<String>,
+    /// How many bits a sample has in what is written: 8 where nothing is said.
+    bits: usize,
+    /// Of an animation how long each frame is shown, and how often all of them are, which is nothing for without an end.
+    frames: Vec<Shown>,
+    plays: Option<u32>,
+}
+
+/// How many of Wuffs' units of time a millisecond has.
+const FLICKS: u64 = 705_600;
+
+/// A frame, with its time as a part of a second, by the text, or in milliseconds.
+#[derive(Clone, Copy, Debug, Default, Deserialize)]
+#[serde(default)]
+struct Shown {
+    num: u64,
+    den: u64,
+    milliseconds: Option<f64>,
+    /// Nothing of it can be shown.
+    fails: bool,
+}
+
+impl Shown {
+    /// In the unit of Wuffs.
+    fn flicks(self) -> u64 {
+        match self.milliseconds {
+            Some(time) => (time * FLICKS as f64) as u64,
+            None => 1000 * FLICKS * self.num / self.den.max(1),
+        }
+    }
 }
 
 impl Answer {
@@ -100,16 +147,22 @@ impl Answer {
         if self.ended != "done" {
             return Ok(Vec::new());
         }
-        let own = bytes.split_off(..4 * self.width * self.height).context("fewer pixels than it says")?;
-        Ok(vec![Picture::of_bytes(self.width, self.height, 8, own)?])
+        Ok(vec![self.picture(bytes)?])
+    }
+
+    fn picture(&self, bytes: &mut &[u8]) -> Result<Picture> {
+        let bits = self.bits.max(8);
+        let size = 4 * self.width * self.height * (bits / 8);
+        let own = bytes.split_off(..size).context("fewer pixels than it says")?;
+        Picture::of_bytes(self.width, self.height, bits, own)
     }
 }
 
 /// A file for the pixels of an answer, which is gone when the case is over.
-struct Pixels(PathBuf);
+pub struct Pixels(pub PathBuf);
 
 impl Pixels {
-    fn of(case: &Case) -> Pixels {
+    pub fn of(case: &Case) -> Pixels {
         let name = format!("images-tests-{}-{}", std::process::id(), case.id.replace('/', "-"));
         Pixels(std::env::temp_dir().join(name))
     }
@@ -122,11 +175,18 @@ impl Drop for Pixels {
     }
 }
 
-/// What our program says of a file by one profile: its last word, and the pictures.
-struct Ours {
+/// What our program says of a file by one profile: its last word, the pictures, and the frames of an animation, each with when it ends.
+#[derive(Default)]
+pub struct Ours {
+    /// Why nobody can make sense of its answer, if that is so.
+    senseless: Option<String>,
     ended: String,
-    pictures: Vec<Picture>,
+    pub pictures: Vec<Picture>,
     problems: Vec<String>,
+    frames: Vec<(u64, Picture)>,
+    /// The same with how many milliseconds each is shown, and with those of which nothing can be.
+    pub shown: Vec<(f64, Option<Picture>)>,
+    plays: u32,
 }
 
 /// Our program, asked about a case and only once by each profile.
@@ -149,8 +209,12 @@ impl Conversation<'_, '_> {
             request["to"] = json!(to.0);
             request["rules"] = json!(self.asks_rules);
             let answer = self.program.ask(&request)?;
-            let bytes = std::fs::read(&to.0).with_context(|| format!("reading {}", to.0.display()))?;
-            self.known.insert(key.clone(), Ours::of(&answer, &bytes)?);
+            // An answer that makes no sense is wrong for everybody who says something of this file, and has nothing to do with the other ones.
+            let ours = std::fs::read(&to.0).map_err(|_| anyhow!("it has written no pixels"));
+            let ours = ours.and_then(|bytes| Ours::of(&answer, &bytes));
+            let ours =
+                ours.unwrap_or_else(|why| Ours { senseless: Some(format!("{why:#}")), ..Ours::default() });
+            self.known.insert(key.clone(), ours);
         }
         Ok(&self.known[&key])
     }
@@ -168,20 +232,21 @@ pub fn converse(case: &Case, program: &mut Asked<'_>) -> Result<Verdict, Over> {
             What::Like(other) => {
                 let theirs = own.ask(*profile, other)?.pictures.clone();
                 let ours = own.ask(*profile, &file)?;
-                (ours.pictures != theirs).then(|| format!("it isn't like {}", other.display()))
+                let name = other.file_name().unwrap_or_default().display();
+                (ours.pictures != theirs || theirs.is_empty()).then(|| format!("it isn't like {name}"))
             }
             What::Sum(_) => {
                 let all = [*profile, Profile::Text, Profile::Chromium, Profile::Firefox, Profile::Webkit];
                 let mut fault = None;
                 for profile in all {
-                    fault = own.ask(profile, &file)?.fault(what)?;
+                    fault = own.ask(profile, &file)?.fault(what, &file)?;
                     if fault.is_none() {
                         break;
                     }
                 }
                 fault
             }
-            _ => own.ask(*profile, &file)?.fault(what)?,
+            _ => own.ask(*profile, &file)?.fault(what, &file)?,
         };
         faults.extend(fault.map(|fault| format!("{who}: {fault}")));
     }
@@ -189,42 +254,138 @@ pub fn converse(case: &Case, program: &mut Asked<'_>) -> Result<Verdict, Over> {
 }
 
 impl Ours {
-    fn of(answer: &Value, mut bytes: &[u8]) -> Result<Ours> {
+    pub fn of(answer: &Value, mut bytes: &[u8]) -> Result<Ours> {
         let answer = Answer::deserialize(answer).context("no answer about a file")?;
+        // First the picture that an element gives a canvas, or by the text the still image, and behind it the frames.
         let pictures = answer.pictures(&mut bytes)?;
-        Ok(Ours { pictures, ended: answer.ended, problems: answer.problems })
+        let (mut frames, mut shown, mut end) = (Vec::new(), Vec::new(), 0);
+        for one in &answer.frames {
+            let own = if one.fails { None } else { Some(answer.picture(&mut bytes)?) };
+            shown.push((one.flicks() as f64 / FLICKS as f64, own.clone()));
+            if let Some(own) = own {
+                end += one.flicks();
+                frames.push((end, own));
+            }
+        }
+        ensure!(bytes.is_empty(), "{} bytes more than it says", bytes.len());
+        Ok(Ours {
+            senseless: None,
+            pictures,
+            ended: answer.ended,
+            problems: answer.problems,
+            frames,
+            shown,
+            plays: answer.plays.unwrap_or(0),
+        })
     }
 
-    /// What is wrong with it by what somebody says, if anything is.
-    fn fault(&self, what: &What) -> Result<Option<String>> {
+    /// Every sum that Wuffs could have of it: of the frames where it has some, else of its pictures; on black, or with what they let through, whose color is kept or is none. Of 16 bits it
+    /// takes the higher byte.
+    fn sums(&self) -> impl Iterator<Item = String> {
+        let all: Vec<(Vec<(u64, Picture)>, u32)> = match &self.frames[..] {
+            [] => self.pictures.iter().map(|own| (vec![(0, own.clone())], 0)).collect(),
+            frames => vec![(frames.to_vec(), self.plays)],
+        };
+        let grounds: [fn(&Picture) -> Picture; 3] = [Picture::on_black, Picture::cut, Picture::emptied];
+        all.into_iter().flat_map(move |(frames, plays)| {
+            grounds.map(|ground| {
+                let own: Vec<(u64, Picture)> = frames.iter().map(|(end, own)| (*end, ground(own))).collect();
+                sums::nia(&own, own[0].1.width, own[0].1.height, plays)
+            })
+        })
+    }
+
+    /// What is wrong with it by what somebody says of this file, if anything is.
+    fn fault(&self, what: &What, file: &Path) -> Result<Option<String>> {
         let ours = &self.pictures;
         Ok(match what {
+            _ if self.senseless.is_some() => {
+                self.senseless.as_ref().map(|why| format!("the answer makes no sense: {why}"))
+            }
             What::Broken | What::Blank if ours.is_empty() => None,
             What::Broken if !self.problems.is_empty() => None,
             What::Broken => Some("it is broken, and no rule is".to_string()),
             What::Blank if ours.iter().all(Picture::is_blank) => None,
             What::Blank => Some("nothing is to be shown".to_string()),
             _ if ours.is_empty() => Some(format!("it ends with `{}`", self.ended)),
-            What::Picture { files, most, pixels } => apart(ours, files, *most, *pixels)?,
-            What::Sum(crc) => {
-                let sum = |own: &Picture| sums::nia(&[(0, own.on_black())], own.width, own.height, 0);
-                (!ours.iter().any(|own| sum(own) == *crc)).then(|| "another sum".to_string())
+            What::Right => (!self.problems.is_empty())
+                .then(|| format!("it is right, and not {}", self.problems.join(", "))),
+            What::Picture { files, most, pixels, ground } => apart(ours, files, *most, *pixels, *ground)?,
+            What::Last(file) => {
+                let own = &self.frames.last().map_or(&ours[0], |(_, own)| own);
+                let theirs = reference(file)?.within(own.width, own.height);
+                own.narrow()
+                    .difference(&theirs)
+                    .filter(|own| own.pixels > 0)
+                    .map(|own| format!("pixels are off by up to {}", own.most))
             }
+            What::Frames(files) if files.len() != self.frames.len() => {
+                Some(format!("it has {} frames, and not {}", self.frames.len(), files.len()))
+            }
+            What::Frames(files) => {
+                let mut wrong = Vec::new();
+                for (i, ((_, own), file)) in self.frames.iter().zip(files).enumerate() {
+                    let fault = apart(std::slice::from_ref(own), std::slice::from_ref(file), 0, 0, None)?;
+                    wrong.extend(fault.map(|fault| format!("in frame {i} {fault}")));
+                }
+                (!wrong.is_empty()).then(|| wrong.join(", "))
+            }
+            What::Exact(source) => exactly(&ours[0], &source.picture(file)?),
+            What::Sum(crc) => (!self.sums().any(|sum| sum == *crc)).then(|| "another sum".to_string()),
             What::Like(_) => unreachable!("two files are asked for that"),
         })
     }
 }
 
+impl Source {
+    fn picture(&self, file: &Path) -> Result<Picture> {
+        match self {
+            Source::Numbers(list) => {
+                let list =
+                    std::fs::read_to_string(list).with_context(|| format!("reading {}", list.display()))?;
+                numbers::read(&list, &std::fs::read(file)?)
+            }
+            Source::Makepng(name) => {
+                let has_clear = std::fs::read(file)?.windows(4).any(|own| own == b"tRNS");
+                makepng::picture(name, has_clear)
+            }
+        }
+    }
+}
+
+/// What differs between two pictures that have to be the same to the last bit, also in the color of what lets everything through.
+fn exactly(ours: &Picture, theirs: &Picture) -> Option<String> {
+    if (ours.width, ours.height) != (theirs.width, theirs.height) {
+        return Some(format!("another size than {} by {}", theirs.width, theirs.height));
+    }
+    let wrong = ours.pixels().zip(theirs.pixels()).filter(|(a, b)| a != b).count();
+    (wrong > 0).then(|| "its numbers are others".to_string())
+}
+
+/// The picture in a file that somebody gives as the right one: a PNG file, or a page with a cell for each pixel.
+fn reference(file: &Path) -> Result<Picture> {
+    let bytes = std::fs::read(file)?;
+    match file.extension().is_some_and(|end| end == "html") {
+        true => tables::read(std::str::from_utf8(&bytes)?),
+        false => Ok(png::read(&bytes)?.narrow()),
+    }
+}
+
 /// How far the nearest of our pictures is from the nearest of these; none when that is near enough.
-fn apart(ours: &[Picture], files: &[PathBuf], most: u16, pixels: usize) -> Result<Option<String>> {
+fn apart(
+    ours: &[Picture],
+    files: &[PathBuf],
+    most: u16,
+    pixels: usize,
+    ground: Option<[u8; 3]>,
+) -> Result<Option<String>> {
+    let seen = |own: &Picture| ground.map_or_else(|| own.narrow(), |ground| own.on(ground));
     let mut nearest = None;
     let mut sizes = Vec::new();
     for file in files {
-        // Ours have 8 bits for a sample, and some of these have 16.
-        let theirs =
-            png::read(&std::fs::read(file)?).with_context(|| format!("reading {}", file.display()))?.narrow();
+        let theirs = seen(&reference(file).with_context(|| format!("reading {}", file.display()))?);
         sizes.push(format!("{} by {}", theirs.width, theirs.height));
-        for own in ours.iter().filter_map(|own| own.difference(&theirs)) {
+        for own in ours.iter().filter_map(|own| seen(own).difference(&theirs)) {
             if own.most <= most && own.pixels <= pixels || own.pixels == 0 {
                 return Ok(None);
             }
@@ -253,7 +414,7 @@ mod tests {
         let icon = json!({ "ended": "done", "entries": [{ "ended": "planes" }, right, right] });
         let stopped = json!({ "ended": "size" });
         let fault = |what: &What, answer: &Value, bytes: &[u8]| {
-            Ours::of(answer, bytes).unwrap().fault(what).unwrap().unwrap_or_default()
+            Ours::of(answer, bytes).unwrap().fault(what, Path::new("")).unwrap().unwrap_or_default()
         };
         assert_eq!(fault(&sum, &right, &pixel), "");
         assert_eq!(fault(&sum, &icon, &[9, 9, 9, 9, 1, 2, 3, 255]), "");
@@ -269,7 +430,35 @@ mod tests {
         assert_eq!(fault(&What::Blank, &right, &[255; 4]), "");
         assert_eq!(fault(&What::Blank, &right, &[1, 2, 3, 0]), "");
         assert_eq!(fault(&What::Blank, &right, &pixel), "nothing is to be shown");
+        let senseless = Ours { senseless: Some("no pixels".into()), ..Ours::default() };
+        for what in [What::Broken, What::Blank, sum] {
+            let fault = senseless.fault(&what, Path::new("")).unwrap();
+            assert_eq!(fault.as_deref(), Some("the answer makes no sense: no pixels"));
+        }
         assert!(Ours::of(&right, &[1, 2, 3]).is_err());
+        assert!(Ours::of(&right, &[1, 2, 3, 4, 5]).is_err());
+    }
+
+    /// spec 066 FR10: an animation has its frames behind the still image, each with its time; and samples of 16 bits are two bytes.
+    #[test]
+    fn answers_have_frames() {
+        let by_text = json!({ "ended": "done", "width": 1, "height": 1, "bits": 16, "plays": 3, "frames": [{ "num": 1, "den": 10 }, { "num": 1, "den": 5 }] });
+        let pixels = |v: u8| [[v, 1], [v, 1], [v, 1], [255, 255]].concat();
+        let own = Ours::of(&by_text, &[pixels(9), pixels(7), pixels(8)].concat()).unwrap();
+        assert_eq!((own.pictures.len(), own.pictures[0].samples[0], own.plays), (1, 0x0901, 3));
+        assert_eq!(
+            own.frames.iter().map(|one| (one.0, one.1.samples[0])).collect::<Vec<_>>(),
+            [(70_560_000, 0x0701), (211_680_000, 0x0801)]
+        );
+        let of = |v: u8| Picture::of_bytes(1, 1, 8, &[v, v, v, 255]).unwrap();
+        assert!(
+            own.sums().any(|sum| sum == sums::nia(&[(70_560_000, of(7)), (211_680_000, of(8))], 1, 1, 3))
+        );
+        let in_a_page = json!({ "ended": "done", "width": 1, "height": 1, "frames": [{ "milliseconds": 20 }, { "milliseconds": 30, "fails": true }] });
+        let own = Ours::of(&in_a_page, &[9, 9, 9, 255, 7, 7, 7, 255]).unwrap();
+        assert_eq!((own.pictures[0].samples[0], own.frames.len(), own.frames[0].0), (0x0909, 1, 14_112_000));
+        let times: Vec<(f64, bool)> = own.shown.iter().map(|(time, own)| (*time, own.is_some())).collect();
+        assert_eq!(times, [(20.0, true), (30.0, false)]);
     }
 
     /// spec 066 FR10: a file that two have is one case, with what both say.

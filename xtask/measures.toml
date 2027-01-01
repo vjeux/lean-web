@@ -524,7 +524,7 @@ lean = ["Images.Jpeg", "Images.Gen.Jpeg"]
 lean = ["Images.Png", "Images.Gen.Png"]
 
 [png.suites]
-"images/png" = "423 files: the 176 of PngSuite, of which Firefox 162.0.2 has 133 pixel by pixel, 201 of libpng's `contrib/testpngs` and `contrib/pngsuite`, and 46 of Wuffs with their sums"
+"images/png" = "711 files, each once by its bytes: the 169 of PngSuite, 201 of Firefox 162.0.2, which shows most of PngSuite again pixel by pixel, 173 of libpng's `contrib/testpngs` and `contrib/pngsuite`, 106 of Chromium 159 and 48 of Wuffs, with Wuffs' sums, and 14 of `image` with each of their frames"
 "wpt/png" = "73 test files of WPT"
 "wpt/apng" = "2 test files of WPT"
 
