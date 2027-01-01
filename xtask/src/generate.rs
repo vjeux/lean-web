@@ -1338,6 +1338,7 @@ mod tests {
                 "ecma402",
                 "ecma404",
                 "encoding",
+                "iso-4217",
                 "khronos-data-format",
                 "node-source",
                 "public-suffix-list",

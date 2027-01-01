@@ -1,4 +1,5 @@
 import Intl.Answers.Values
+import Intl.Data.Gen.Currencies
 import Intl.Implementation
 import Intl.Numbers.Layout
 
@@ -92,10 +93,14 @@ def numberFormatField (I : Implementation) (locale name : String) (path : List S
 
 /-! ## Formatting (§16.5) -/
 
+/-- How many digits an amount has in a currency (`FractionDigitsOf`): by the locale data, or by ISO 4217's list. -/
+def digitsOfMoney (I : Implementation) (code : String) : Nat := match I.choices.moneyDigits with
+  | .ofLocaleData => fractionDigits I.data code
+  | .ofList also => (also.lookup code <|> Data.Gen.Currencies.digits.lookup code).getD 2
+
 /-- `FractionDigitsOf ( _currency_ )` -/
 def fractionDigitsOf (I : Implementation) : Operation O
-  | [code] => orMissing n%"FractionDigitsOf" ((textOf code).map fun code =>
-    .pure (.math (.int (fractionDigits I.data (code.map Char.toUpper)))))
+  | [code] => orMissing n%"FractionDigitsOf" ((textOf code).map fun code => .pure (.math (.int (digitsOfMoney I (code.map Char.toUpper)))))
   | _ => .missing n%"FractionDigitsOf"
 
 /-- The symbol of the data that a mark of §16.5.5 is. -/

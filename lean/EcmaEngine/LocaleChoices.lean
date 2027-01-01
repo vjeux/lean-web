@@ -77,6 +77,14 @@ inductive ScriptNames where
   | beside
 deriving DecidableEq, Repr
 
+/-- How many digits an amount of money has behind its point (§16.5.1, CurrencyDigits). -/
+inductive MoneyDigits where
+  /-- As the locale data have it: none for the forint. -/
+  | ofLocaleData
+  /-- As ISO 4217's list of currencies in use has it, with what its editions of some years ago have had for these currencies besides; every other one has 2, also an old one. -/
+  | ofList (also : List (String × Nat))
+deriving DecidableEq, Repr
+
 /-- What an engine chooses where ECMA-402 leaves the texts of a locale to it. ECMA-262 alone reads nothing of it. What a field has by default is what the texts say. -/
 structure LocaleChoices where
   /-- Whether Intl.DisplayNames gives names as they stand alone, with a capital where the language has one then (`names-that-stand-alone`). Those of currencies have none in any engine. -/
@@ -103,6 +111,7 @@ structure LocaleChoices where
   regionsAsData : Bool := false
   /-- Whether a sign in the pattern of a number has its type from the number, which is not negative or is, and not from the pattern (`signs-inside-of-names`). -/
   signsByNumber : Bool := false
+  moneyDigits : MoneyDigits := .ofLocaleData
 deriving DecidableEq, Repr
 
 end EcmaEngine

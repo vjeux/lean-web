@@ -97,8 +97,8 @@ open Ecma Ecma.Notation
 - `Answers/`: what it answers to each operation that ECMA-402 leaves to it, by the parts of the text, as functions of the arguments and the store of a run; `Model.lean` is the model of ECMA-262 with these.
 - `RealmTest.lean`: the 23 objects of a new realm are what the text says of them.
 - `TextTest.lean`: the constructors, prototypes, slots and Records of the generated program are as the sentences of the text say.
-- `Zones/`: the lines of the time zone database (`Source`), when a zone changes its clocks (`Transitions`), its names (`Database`), what an implementation answers to the operations of ECMA-262 and Temporal with them (`Answers`), and which version and names each engine has (`Profiles`). `Zones/Gen/` has the lines of each version; `cargo run -p tzdb -- gen` writes them.
-- `ZonesTest.lean`: the examples of the manual of `zic`, and that every line of the database is read.
+- `Zones/`: the lines of the time zone database (`Source`), when a zone changes its clocks (`Transitions`), its names (`Database`), what an implementation answers to the operations of ECMA-262 and Temporal with them (`Answers`), and which version and names each engine has (`Profiles`). `Zones/Gen/` has the lines of each version; `cargo run -p tzdb -- gen` writes them. `Compiled` reads the files that `zic` makes of these lines (RFC 9636) and the rules of `TZ`, and says what a clock of a machine shows: Node has it for the time in a report.
+- `ZonesTest.lean`: the examples of the manual of `zic`, and that every line of the database is read. `CompiledTest.lean`: the five files of RFC 9636, files that break one of its rules each, and the examples of the manual `tzset`.
 - `RoundingTest.lean`: the steps of rounding give the text's own table of examples.
 
 UTS #35 says how Unicode's locale data (CLDR) are read and what they mean. It is Lean here, too, and the data are an argument: `cargo run -p cldr -- data 49-1 <file>` writes those of a version as one file, and `Data.Release.read` reads it.

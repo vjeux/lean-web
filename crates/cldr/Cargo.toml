@@ -7,13 +7,13 @@ license.workspace = true
 repository.workspace = true
 publish.workspace = true
 
-# The grammars of UTS #35, with the characters that they leave to the Character Database.
+# The grammars of UTS #35, with the characters that they leave to the Character Database, and ISO 4217's list of currencies.
 [package.metadata.gen]
 writes = "lean/Intl/Data/Gen/"
-reads = ["unicode", "uts35"]
+reads = ["iso-4217", "unicode", "uts35"]
 
 [package.metadata.coverage]
-inputs = ["zic"]
+inputs = ["iso-4217", "zic"]
 words = { "*" = ["show", "<text>", "<units>", "<inputs>"] }
 
 [dependencies]

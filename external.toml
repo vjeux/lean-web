@@ -10041,7 +10041,7 @@ license = "W3C Software and Document License"
 
 [iso-4217]
 title = "ISO 4217, codes for currencies: list one of its maintenance agency, SIX"
-used-by = ["coverage"]
+used-by = ["coverage", "gen"]
 latest = { fixed = "the list as SIX publishes it, dated by its attribute Pblshd" }
 
 [iso-4217.versions.2026-09-17]

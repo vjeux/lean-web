@@ -102,6 +102,14 @@ def chosen (choices : EcmaEngine.LocaleChoices) (asIcu : Bool := true) : Impleme
   ("supplemental/supplementalMetadata", ["0|supplementalData", "1|metadata", "2|alias", "3|territoryAlias|@type=CS|%replacement=RS ME", "3|territoryAlias|@type=276|%replacement=DE"])])
   (Zones.Database.of { version := "", main := [], backzone := "", zoneTab := "" } { countryOf := fun _ => none }) "nn" id choices asIcu
 
+/-- spec 017 FR5 (§16.5.1, CurrencyDigits): the digits of an amount by the locale data, which say nothing here but what each currency has by default, and by ISO 4217's list, as each engine has it. An old currency is not in the list. -/
+def digitsOfMoney : Bool :=
+  let of (choices : EcmaEngine.LocaleChoices) : List Nat := ["JPY", "KWD", "CLF", "HUF", "UYW", "BYR", "ITL", "XAU", "AAA"].map (Answers.digitsOfMoney (chosen choices))
+  [({} : EcmaEngine.LocaleChoices), EcmaEngine.Profile.v8.locales, EcmaEngine.Profile.spidermonkey.locales, EcmaEngine.Profile.javascriptcore.locales].map of ==
+    [[2, 2, 2, 2, 2, 2, 2, 2, 2], [2, 2, 2, 2, 2, 2, 2, 2, 2], [0, 3, 4, 2, 4, 2, 2, 2, 2], [0, 3, 4, 2, 2, 0, 2, 2, 2]]
+
+#guard digitsOfMoney
+
 /-- spec 017 FR5, FR13 (§12.2.3): what Intl.DisplayNames gives for a currency and for an old region, by the engine. V8 has the whole name for every style; the two others have the code of a currency that the data know without what is
 asked for, SpiderMonkey only where the locale or a parent has it, and JavaScriptCore where `root` has it. `CS` is Serbia in all of them, and `276` Germany in SpiderMonkey. -/
 def choices : Bool :=

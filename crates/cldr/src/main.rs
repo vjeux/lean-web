@@ -1,6 +1,7 @@
 #![forbid(unsafe_code)]
-//! Unicode's locale data, for Intl (spec 017 FR3): `cldr gen [--check]` writes the grammars of UTS #35 as Lean, `cldr data <version> <file>` the locale data of a version as a file that a run of
-//! Lean reads, and `cldr coverage --input zic=<directory>` counts the sentences of the manual of the time zone database's compiler (`units::run`), whose lines the crate `tzdb` writes.
+//! Unicode's locale data, for Intl (spec 017 FR3): `cldr gen [--check]` writes the grammars of UTS #35 and ISO 4217's list of currencies as Lean, `cldr data <version> <file>` the locale data of a version as
+//! a file that a run of Lean reads, and `cldr coverage --input zic=<directory> --input iso-4217=<directory>` counts the sentences of two manuals of the time zone database's code and that list (`units::run`). The
+//! crate `tzdb` writes the lines of that database.
 
 mod ebnf;
 mod grammar;
@@ -11,7 +12,7 @@ use std::path::Path;
 use std::process::ExitCode;
 
 use anyhow::{Context as _, Result, bail};
-use cldr::data;
+use cldr::{currencies, data};
 use versions::Versions;
 
 fn main() -> ExitCode {
@@ -36,7 +37,15 @@ fn run(arguments: &[String]) -> Result<bool> {
         ["gen", "--check"] => true,
         ["data", version, to] => return write_data(version, Path::new(to)),
         ["coverage" | "rules" | "sentences" | "left-out" | "list" | "marks" | "sign" | "show", ..] => {
-            units::run("cldr", arguments, |inputs, tree| manual::coverage(inputs, tree))?;
+            units::run("cldr", arguments, |inputs, tree| {
+                let (lists, manuals): (Vec<_>, Vec<_>) =
+                    inputs.iter().cloned().partition(|(name, _)| name == currencies::INPUT);
+                let mut counted = manual::coverage(&manuals, tree)?;
+                for (_, directory) in lists {
+                    counted.extend(currencies::coverage(&directory)?);
+                }
+                Ok(counted)
+            })?;
             return Ok(true);
         }
         _ => bail!(
@@ -56,11 +65,14 @@ fn run(arguments: &[String]) -> Result<bool> {
         let name = format!("Syntax/{}.lean", grammar::namespace(text));
         modules.push((name, grammar::module(text, &parts, &properties)?));
     }
+    let published = latest.version(currencies::INPUT)?;
+    let digits = currencies::read(&latest.directory(currencies::INPUT)?, published)?;
+    modules.push(("Currencies.lean".to_string(), currencies::module(published, &digits)));
     let (files, directory) = (generated::files(modules)?, Path::new(DIRECTORY));
     if is_check {
         return generated::is_right(directory, &files);
     }
-    println!("Intl's grammars: {}", generated::write(directory, &files)?);
+    println!("Intl's grammars and currencies: {}", generated::write(directory, &files)?);
     Ok(true)
 }
 

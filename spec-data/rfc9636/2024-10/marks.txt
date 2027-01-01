@@ -2,3 +2,553 @@
 # (`units::marks`), and under it how its words begin where they may be here. `cargo xtask coverage --mark <text> <file>` writes it.
 1/1 reader
   Time zone data typically consists of offsets from universal time (UT),
+2/1 reader
+  The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT",
+2/2 reader
+  The following terms are used in this document (see "Time zone and
+2/3 reader
+  Coordinated Universal Time (UTC): The basis for civil time since 1960.
+2/4 reader
+  It is approximately equal to mean solar time at the prime meridian (0
+2/5 reader
+  Daylight Saving Time (DST): The time according to a location's law or
+2/6 reader
+  The adjustment may be positive or negative, and the amount of adjustment
+2/7 reader
+  International Atomic Time (TAI): The time standard based on atomic clocks
+2/8 reader
+  It is equal to UTC but without leap-second adjustments.
+2/9 reader
+  Leap Second: A one-second adjustment to keep UTC close to mean solar time
+2/10 Intl.Zones.Compiled.beginsMonth; Intl.Zones.Compiled.areLeaps
+  Each inserted or deleted leap second occurs at the end of a UTC month,
+2/11 Intl.Zones.Compiled.before
+  Leap-Second Correction (LEAPCORR): The value of "TAI - UTC - 10" for
+2/12 Intl.Zones.Compiled.before
+  The expression "TAI - UTC - 10" comes from the fact that TAI - UTC was
+2/13 reader
+  Local Time: Civil time for a particular location.
+2/14 reader
+  Its offset from universal time can depend on the date and time of day.
+2/15 reader
+  POSIX Epoch: 1970-01-01 00:00:00 UTC, the basis for absolute timestamps
+2/16 reader
+  Standard Time: The time according to a location's law or practice,
+2/17 reader
+  Time Change: A change to civil timekeeping practice.
+2/18 reader
+  It occurs when one or more of the following happen simultaneously:
+2/19 reader
+  1. a change in UT offset
+2/20 reader
+  2. a change in whether daylight saving time is in effect
+2/21 reader
+  3. a change in time zone abbreviation
+2/22 reader
+  4. a leap second (i.e., a change in LEAPCORR)
+2/23 reader
+  Time Zone Data: The Time Zone Data Distribution Service (TZDIST)
+2/24 reader
+  The interchange format defined in this document is one such form of time
+2/25 reader
+  Transition Time: The moment of occurrence of a time change that is not a
+2/26 Intl.Zones.Compiled.Block
+  It is identified with a signed integer count of UNIX leap time seconds
+2/27 reader
+  Universal Time (UT): The basis of civil time.
+2/28 reader
+  This is the principal form of the mean solar time at the prime meridian
+2/29 reader
+  Although UT is sometimes called "UTC" or "GMT" in other sources, this
+2/30 reader
+  UNIX Time: The time as returned by the time() function provided by the C
+2/31 reader
+  This is an integer number of seconds since the POSIX epoch, not counting
+2/32 reader
+  As an extension to POSIX, negative values represent times before the
+2/33 Intl.Zones.Compiled.Block.leapTime
+  UNIX Leap Time: UNIX time plus all preceding leap-second corrections.
+2/34 Intl.Zones.Compiled.Block.leapTime
+  For example, if the first leap-second record in a TZif file occurs at
+2/35 Intl.Zones.Compiled.Block.leapTime
+  Similarly, if the second leap-second record occurs at 1972-12-31 23:59:60
+2/36 Intl.Zones.Compiled.Block.leapTime
+  If a TZif file specifies no leap-second records, UNIX leap time is equal
+2/37 reader
+  Wall Time: Another name for local time; short for "wall-clock time".
+3/1 Intl.Zones.Compiled.File.read
+  The Time Zone Information Format begins with a fixed 44-octet version 1
+3/2 reader
+  Readers designed for version N can read version N+1 files without too
+3/3 Intl.Zones.Compiled.File.read
+  The version 1 header is followed by a variable-length version 1 data
+3/4 reader
+  These 32-bit values are limited to representing time changes from
+3/5 Intl.Zones.Compiled.File.read
+  Version 1 files terminate after the version 1 data block.
+3/6 Intl.Zones.Compiled.File.read
+  Files from versions 2 and higher extend the format by appending a second
+3/7 reader
+  These 64-bit values can represent times approximately 292 billion years
+3/8 Intl.Zones.Compiled.number
+  NOTE: All multi-octet integer values MUST be stored in network octet
+3/9 Intl.Zones.Compiled.signed
+  Signed integer values MUST be represented using two's complement.
+3/10 Intl.Zones.Compiled.File.read
+  A TZif file is structured as follows:
+3/11 Intl.Zones.Compiled.File.read
+  Version 1 Versions 2+ +-------------+ +-------------+ | Version 1 | |
+3/12 reader
+  Figure 1: General Format of TZif Files
+3.1/1 head
+  A TZif header is structured as follows (the lengths of multi-octet fields
+3.1/2 Intl.Zones.Compiled.header
+  +---------------+---+ | magic (4) |ver|
+3.1/3 reader
+  Figure 2: TZif Header
+3.1/4 head
+  The fields of the header are defined as follows:
+3.1/5 Intl.Zones.Compiled.header
+  magic: The four-octet ASCII [RFC20] sequence "TZif" (0x54 0x5A 0x69
+3.1/6 Intl.Zones.Compiled.File.read
+  ver(sion): An octet identifying the version of the file's format.
+3.1/7 Intl.Zones.Compiled.File.read
+  The value MUST be one of the following:
+3.1/8 Intl.Zones.Compiled.File.read
+  * NUL (0x00) Version 1 - The file contains only the version 1 header and
+3.1/9 Intl.Zones.Compiled.File.read
+  Version 1 files MUST NOT contain a version 2+ header, data block, or
+3.1/10 Intl.Zones.Compiled.File.read
+  * '2' (0x32) Version 2 - The file MUST contain the version 1 header and
+3.1/11 Intl.Zones.Compiled.Rule.read; Intl.Zones.Compiled.ruleDay
+  The TZ string in the footer (Section 3.3), if non- empty, MUST strictly
+3.1/12 Intl.Zones.Compiled.areLeaps
+  The leap-second records MUST NOT be truncated at the start (Section 6.1)
+3.1/13 Intl.Zones.Compiled.Rule.read; Intl.Zones.Compiled.ruleDay
+  * '3' (0x33) Version 3 - The file MUST conform to all version 2
+3.1/14 Intl.Zones.Compiled.areLeaps
+  * '4' (0x34) Version 4 - The file MUST conform to all version 3
+3.1/15 Intl.Zones.Compiled.header
+  isutcnt: A four-octet unsigned integer specifying the number of UT/ local
+3.1/16 Intl.Zones.Compiled.header
+  isstdcnt: A four-octet unsigned integer specifying the number of
+3.1/17 Intl.Zones.Compiled.header
+  leapcnt: A four-octet unsigned integer specifying the number of
+3.1/18 Intl.Zones.Compiled.header
+  timecnt: A four-octet unsigned integer specifying the number of
+3.1/19 Intl.Zones.Compiled.header
+  typecnt: A four-octet unsigned integer specifying the number of local
+3.1/20 reader
+  (Although local time type records convey no useful information in files
+3.1/21 Intl.Zones.Compiled.header
+  charcnt: A four-octet unsigned integer specifying the total number of
+3.1/22 Intl.Zones.Compiled.nameAt
+  The count includes the trailing NUL (0x00) octet at the end of the last
+3.1/23 reader
+  Although the version 1 and 2+ headers have the same format, magic number,
+3.2/1 Intl.Zones.Compiled.dataBlock
+  A TZif data block consists of seven variable-length elements, each of
+3.2/2 Intl.Zones.Compiled.dataBlock
+  The number of items in each series is determined by the corresponding
+3.2/3 Intl.Zones.Compiled.Counts.length
+  The total length of each element is calculated by multiplying the number
+3.2/4 Intl.Zones.Compiled.Counts.length
+  Therefore, implementations that do not wish to parse or use the version 1
+3.2/5 Intl.Zones.Compiled.dataBlock
+  In the version 1 data block, time values are 32 bits (TIME_SIZE = 4
+3.2/6 Intl.Zones.Compiled.dataBlock
+  In the version 2+ data block, present only in version 2 and higher files,
+3.2/7 head
+  The data block is structured as follows (the lengths of multi-octet
+3.2/8 Intl.Zones.Compiled.dataBlock
+  +---------------------------------------------------------+ | transition
+3.2/9 head
+  Figure 3: TZif Data Block
+3.2/10 head
+  The elements of the data block are defined as follows:
+3.2/11 Intl.Zones.Compiled.dataBlock
+  transition times: A series of four- or eight-octet UNIX leap time values
+3.2/12 Intl.Zones.Compiled.File.at?
+  Each value is used as a transition time at which the rules for computing
+3.2/13 Intl.Zones.Compiled.dataBlock
+  The number of time values is specified by the "timecnt" field in the
+3.2/14 out it is for whoever writes a file, and a reader takes any
+  Each time value SHOULD be at least -2^59.
+3.2/15 reader
+  (-2^59 is the greatest negated power of 2 that predates the Big Bang, and
+3.2/16 Intl.Zones.Compiled.dataBlock
+  transition types: A series of one-octet unsigned integers specifying the
+3.2/17 Intl.Zones.Compiled.File.at?
+  These values serve as zero-based indices into the array of local time
+3.2/18 Intl.Zones.Compiled.dataBlock
+  The number of type indices is specified by the "timecnt" field in the
+3.2/19 Intl.Zones.Compiled.dataBlock
+  Each type index MUST be in the range [0, "typecnt" - 1].
+3.2/20 Intl.Zones.Compiled.localType
+  local time type records: A series of six-octet records specifying a local
+3.2/21 Intl.Zones.Compiled.dataBlock
+  The number of records is specified by the "typecnt" field in the header.
+3.2/22 head
+  Each record has the following format (the lengths of multi-octet fields
+3.2/23 Intl.Zones.Compiled.localType
+  +---------------+---+---+ | utoff (4) |dst|idx| +---------------+---+---+
+3.2/24 Intl.Zones.Compiled.localType
+  utoff: A four-octet signed integer specifying the number of seconds to be
+3.2/25 Intl.Zones.Compiled.localType
+  The value MUST NOT be -2^31 and SHOULD be in the range [-89999, 93599]
+3.2/26 reader
+  Avoiding -2^31 allows 32-bit clients to negate the value without
+3.2/27 reader
+  Restricting it to [-89999, 93599] allows easy support by implementations
+3.2/28 Intl.Zones.Compiled.localType
+  (is)dst: A one-octet value indicating whether local time should be
+3.2/29 Intl.Zones.Compiled.localType
+  The value MUST be 0 or 1.
+3.2/30 Intl.Zones.Compiled.localType
+  A value of one (1) indicates that this type of time is DST.
+3.2/31 Intl.Zones.Compiled.localType
+  A value of zero (0) indicates that this time type is standard time.
+3.2/32 Intl.Zones.Compiled.nameAt
+  (desig)idx: A one-octet unsigned integer specifying a zero-based index
+3.2/33 Intl.Zones.Compiled.nameAt
+  Each index MUST be in the range [0, "charcnt" - 1]; it designates the
+3.2/34 Intl.Zones.Compiled.nameAt
+  (This string MAY be empty.)
+3.2/35 Intl.Zones.Compiled.nameAt
+  A NUL octet MUST exist in the time zone designations at or after position
+3.2/36 Intl.Zones.Compiled.File.at?
+  If the designation string is "-00", the time type is a placeholder
+3.2/37 Intl.Zones.Compiled.nameAt
+  time zone designations: A series of octets constituting an array of
+3.2/38 Intl.Zones.Compiled.dataBlock
+  The total number of octets is specified by the "charcnt" field in the
+3.2/39 Intl.Zones.Compiled.nameAt
+  Two designations MAY overlap if one is a suffix of the other.
+3.2/40 reader
+  The character encoding of time zone designation strings is not specified;
+3.2/41 Intl.Zones.Compiled.dataBlock
+  leap-second records: A series of eight- or twelve-octet records
+3.2/42 Intl.Zones.Compiled.areLeaps
+  The records are sorted by the occurrence time in strictly ascending
+3.2/43 Intl.Zones.Compiled.dataBlock
+  The number of records is specified by the "leapcnt" field in the header.
+3.2/44 head
+  Each record has one of the following structures (the lengths of
+3.2/45 Intl.Zones.Compiled.dataBlock
+  Version 1 Data Block: +---------------+---------------+ | occur (4) |
+3.2/46 Intl.Zones.Compiled.dataBlock
+  version 2+ Data Block: +---------------+---------------+---------------+
+3.2/47 Intl.Zones.Compiled.dataBlock
+  occur(rence): A four- or eight-octet UNIX leap time value specifying the
+3.2/48 Intl.Zones.Compiled.areLeaps
+  The first value, if present, MUST be non-negative, and each leap second
+3.2/49 Intl.Zones.Compiled.dataBlock
+  corr(ection): A four-octet signed integer specifying the value of
+3.2/50 Intl.Zones.Compiled.before
+  If "leapcnt" is zero, LEAPCORR is zero for all timestamps.
+3.2/51 Intl.Zones.Compiled.before
+  If "leapcnt" is nonzero, for timestamps before the first occurrence time,
+3.2/52 Intl.Zones.Compiled.before
+  The first leap second is a positive leap second if and only if its
+3.2/53 Intl.Zones.Compiled.areLeaps
+  Each correction after the first MUST differ from the previous correction
+3.2/54 reader
+  The leap-second table expiration time is the time at which the table no
+3.2/55 reader
+  For example, a leap-second table published in January, which predicts the
+3.2/56 out it is for whoever writes a file, and a reader takes any
+  If leap seconds become permanently discontinued, as requested by the
+3.2/57 reader
+  standard/wall indicators: A series of one-octet values indicating whether
+3.2/58 Intl.Zones.Compiled.dataBlock
+  Each value MUST be 0 or 1.
+3.2/59 reader
+  A value of one (1) indicates standard time.
+3.2/60 Intl.Zones.Compiled.dataBlock
+  The value MUST be set to one (1) if the corresponding UT/local indicator
+3.2/61 reader
+  A value of zero (0) indicates wall time.
+3.2/62 Intl.Zones.Compiled.dataBlock
+  The number of values is specified by the "isstdcnt" field in the header.
+3.2/63 reader
+  If "isstdcnt" is zero (0), all transition times associated with local
+3.2/64 reader
+  UT/local indicators: A series of one-octet values indicating whether the
+3.2/65 Intl.Zones.Compiled.dataBlock
+  Each value MUST be 0 or 1.
+3.2/66 Intl.Zones.Compiled.dataBlock
+  A value of one (1) indicates UT, and the corresponding standard/wall
+3.2/67 reader
+  A value of zero (0) indicates local time.
+3.2/68 Intl.Zones.Compiled.dataBlock
+  The number of values is specified by the "isutcnt" field in the header.
+3.2/69 reader
+  If "isutcnt" is zero (0), all transition times associated with local time
+3.2/70 Intl.Zones.Compiled.File.at?
+  The type corresponding to a transition time specifies local time for
+3.2/71 Intl.Zones.Compiled.File.at?
+  Local time for timestamps before the first transition is specified by the
+3.2/72 Intl.Zones.Compiled.File.at?
+  Local time for timestamps on or after the last transition is specified by
+3.2/73 Intl.Zones.Compiled.File.at?
+  If there are no transitions, local time for all timestamps is specified
+3.2/74 Intl.Zones.Compiled.File.at?
+  A time type with a designation string of "-00" represents an unspecified
+3.2/75 reader
+  A given pair of standard/wall and UT/local indicators is used to
+3.2/76 Intl.Zones.Compiled.dataBlock
+  There are only three combinations of the two indicators, given that the
+3.2/77 reader
+  This information can be useful if the transition times in a TZif file
+3.2/78 out it is for whoever writes a file, and a reader takes any
+  In order to eliminate unused space in a TZif file, every nonzero local
+3.2/79 out it is for whoever writes a file, and a reader takes any
+  Likewise, every octet in the time zone designations array SHOULD be used
+3.3/1 head
+  The TZif footer is structured as follows (the lengths of multi-octet
+3.3/2 Intl.Zones.Compiled.File.read
+  +---+--------------------+---+ | NL| TZ string (0...) |NL |
+3.3/3 reader
+  Figure 4: TZif Footer
+3.3/4 head
+  The elements of the footer are defined as follows:
+3.3/5 Intl.Zones.Compiled.File.read
+  NL: An ASCII new line character (0x0A).
+3.3/6 Intl.Zones.Compiled.Rule.at_
+  TZ string: A rule for computing local time changes after the last
+3.3/7 Intl.Zones.Compiled.Rule.read
+  The string is either empty or uses the expanded format of the "TZ"
+3.3/8 Intl.Zones.Compiled.File.at?
+  If the string is empty, the corresponding information is not available.
+3.3/9 Intl.Zones.Compiled.File.isConsistent
+  If the string is non-empty and one or more transitions appear in the
+3.3/10 Intl.Zones.Compiled.File.isConsistent
+  In other words, evaluating the TZ string at the time of the last
+3.3/11 Intl.Zones.Compiled.ruleName
+  The string MUST NOT contain NUL octets or be NUL-terminated, and it
+3.3/12 Intl.Zones.Compiled.File.read
+  The TZif footer is present only in version 2 and higher files, as the
+3.3.1/1 Intl.Zones.Compiled.Rule.at_
+  DST is considered to be in effect all year if its UT offset is less than
+3.3.1/2 reader
+  [POSIX] implies but does not explicitly state this, so it is spelled out
+3.3.1/3 Intl.Zones.Compiled.Rule.at_
+  Example: XXX3EDT4,0/0,J365/23 This represents a time zone that is
+3.3.1/4 Intl.Zones.Compiled.Rule.at_
+  The "XXX" is ignored.
+3.3.2/1 Intl.Zones.Compiled.Rule.read
+  The TZ string in a version 3 or higher TZif file MAY use the following
+3.3.2/2 Intl.Zones.Compiled.Rule.read
+  This extension is described using the terminology of Section 8.3 of the
+3.3.2/3 Intl.Zones.Compiled.ruleDay
+  The hours part of the transition times may be signed and range from -167
+3.3.2/4 Intl.Zones.Compiled.Rule.at_
+  Example: <-03>3<-02>,M3.5.0/-2,M10.5.0/-1 This represents a time zone
+3.3.2/5 Intl.Zones.Compiled.Rule.at_
+  Standard time is 3 hours west of UT and is abbreviated "-03"; daylight
+3.3.2/6 Intl.Zones.Compiled.Rule.read
+  A TZif file that uses the above extension MUST be designated as version 3
+4/1 head
+  The following practices help ensure the interoperability of TZif
+4/2 out it is for whoever writes a file, and a reader takes any
+  * Version 1 files are considered a legacy format and SHOULD NOT be
+4/3 out nothing that a browser or Node does reaches it
+  * Readers that understand only version 1 MUST ignore any data that
+4/4 out it is for whoever writes a file, and a reader takes any
+  * Other than version 1, writers SHOULD generate the lowest version number
+4/5 reader
+  This helps interoperability with older readers.
+4/6 out it is for whoever writes a file, and a reader takes any
+  For example, a writer SHOULD generate a version 4 file only if its
+4/7 out it is for whoever writes a file, and a reader takes any
+  Likewise, a writer not generating a version 4 file SHOULD generate a
+4/8 out it is for whoever writes a file, and a reader takes any
+  * To save space, writers of version 2+ files MAY output a placeholder
+4/9 out nothing that a browser or Node does reaches it
+  If this is done, obsolescent version-1-only readers MUST interpret these
+4/10 out it is for whoever writes a file, and a reader takes any
+  * Unless the version 1 data block is a placeholder, the sequence of
+4/11 reader
+  This guideline helps obsolescent version 1 readers agree with current
+4/12 Intl.Zones.Compiled.File.at?
+  * When a TZif file contains a leap-second table expiration time, TZif
+4/13 reader
+  This lessens disagreement among implementations when processing
+4/14 out it is for whoever writes a file, and a reader takes any
+  * Time zone designations MUST consist of at least three (3) and no more
+4/15 reader
+  This is compatible with POSIX requirements for time zone abbreviations.
+4/16 Intl.Zones.Compiled.LocalType.shownName
+  * A reader that encounters a time zone designation containing bytes other
+4/17 Intl.Zones.Compiled.File.read
+  * When reading a version 2 or higher file, readers SHOULD ignore the
+4/18 reader
+  This improves compatibility among readers of non- conforming files where
+4/19 Intl.Zones.Compiled.next
+  * Readers SHOULD calculate the total lengths of the headers and data
+4/20 out it is for whoever writes a file, and a reader takes any
+  * When a TZif file is used in a MIME message entity, it SHOULD be
+4/21 out it is for whoever writes a file, and a reader takes any
+  - "application/tzif-leap" (Section 9.2) to indicate that leap- second
+4/22 out it is for whoever writes a file, and a reader takes any
+  - "application/tzif" (Section 9.1) to indicate that leap-second records
+4/23 reader
+  * Common interoperability issues and possible workarounds are described
+5/1 reader
+  TZif time zone designations contain only ASCII alphanumerics, "-", and
+5/2 reader
+  Commonly used designations include numeric strings like "-10" and "+0530"
+5/3 out it says what others may consider
+  It is the TZif reader's responsibility to substitute different
+5/4 reader
+  This substitution can be problematic, as abbreviations can be ambiguous;
+5/5 out it says what others may consider
+  One approach for addressing this issue can be found in the time zone
+5/6 reader
+  Although the original TZif design allowed for any nonzero octets in time
+6.1/1 out what a server does is a choice
+  As described in Section 3.9 of [RFC7808], a TZDIST service MAY truncate
+6.1/2 Intl.Zones.Compiled.File.at?
+  A truncated TZif file is valid from its first and up to, but not
+6.1/3 out it is for whoever writes a file, and a reader takes any
+  When truncating the start of a TZif file, the service MUST supply in the
+6.1/4 Intl.Zones.Compiled.File.at?
+  As with untruncated TZif files, time type 0 indicates local time
+6.1/5 out it is for whoever writes a file, and a reader takes any
+  Time type 0 MUST be a placeholder indicating that local time is
+6.1/6 out it is for whoever writes a file, and a reader takes any
+  When truncating the start of a TZif file containing leap-second records,
+6.1/7 Intl.Zones.Compiled.before
+  If the truncated leap-second table is non-empty, its first record MUST
+6.1/8 out it is for whoever writes a file, and a reader takes any
+  When truncating the end of a TZif file, the service MUST supply in the
+6.1/9 Intl.Zones.Compiled.File.at?
+  As with untruncated TZif files with empty TZ strings, a truncated TZif
+6.1/10 out it is for whoever writes a file, and a reader takes any
+  To this end, the time type of the last transition MUST be a placeholder
+6.1/11 out it is for whoever writes a file, and a reader takes any
+  All represented information that falls inside the truncation range MUST
+6.1/12 Intl.Zones.Compiled.File.at?
+  TZDIST clients SHOULD NOT use a truncated TZif file (as described above)
+7/1 reader
+  The Time Zone Information Format contains no executable code, and it does
+7/2 reader
+  TZif contains counted arrays of data elements.
+7/3 Intl.Zones.Compiled.next
+  All counts should be checked when processing TZif objects, to guard
+7/4 reader
+  TZif provides no confidentiality or integrity protection.
+7/5 reader
+  Time zone information is normally public and does not call for
+7/6 reader
+  Since time zone information is used in many critical applications,
+7/7 out what a server does is a choice
+  As discussed in Section 8 of [RFC7808], transmission of time zone data
+7/8 out what a server does is a choice
+  As such, TZif data transmitted over a public communications channel MUST
+A/1 reader
+  This section documents common problems in implementing this
+A/2 reader
+  Most of these are problems in generating TZif files for use by readers
+A/3 reader
+  The goals of this section are to help:
+A/5 reader
+  TZif writers output files that avoid common pitfalls in older or buggy
+A/7 reader
+  TZif readers avoid common pitfalls when reading files generated by future
+A/8 reader
+  3. any future specification authors see what sort of problems arise when
+A/9 reader
+  When new versions of the TZif format have been defined, a design goal has
+A/10 reader
+  When complete compatibility was not achieved, an attempt was made to
+A/11 reader
+  This section attempts to document these compatibility issues and
+A/12 reader
+  Interoperability problems with TZif include the following:
+A/13 reader
+  * Some readers examine only version 1 data.
+A/14 reader
+  As a partial workaround, a writer can output as much version 1 data as
+A/15 reader
+  However, a reader should ignore version 1 data and use version 2+ data,
+A/16 reader
+  * Some readers designed for version 2 might mishandle timestamps after a
+A/17 reader
+  As a partial workaround, a writer can output more transitions than
+A/18 reader
+  * Some readers designed for version 2 do not support permanent daylight
+A/19 reader
+  As a workaround, a writer can substitute standard time for two time zones
+A/20 reader
+  Alternatively, as a partial workaround, a writer can substitute standard
+A/21 reader
+  * Some readers designed for version 2 or 3 and that require strict
+A/22 reader
+  * Some readers ignore the footer and instead predict future timestamps
+A/23 reader
+  As a partial workaround, a writer can output more transitions than
+A/24 reader
+  * Some readers do not use time type 0 for timestamps before the first
+A/25 reader
+  As a partial workaround, a writer can output a placeholder (no-op) first
+A/26 reader
+  * Some readers mishandle timestamps before the first transition that has
+A/27 reader
+  Readers that support only 32-bit timestamps are likely to be more prone
+A/28 reader
+  As a partial workaround, a writer can output a placeholder transition at
+A/29 reader
+  * Some readers mishandle a transition if its timestamp has the minimum
+A/30 reader
+  Timestamps less than -2^59 are not recommended.
+A/31 reader
+  * Some readers mishandle POSIX-style TZ strings that contain "<" or ">".
+A/32 reader
+  As a partial workaround, a writer can avoid using "<" or ">" for time
+A/33 reader
+  * Many readers mishandle time zone abbreviations that contain non- ASCII
+A/34 reader
+  These characters are not recommended.
+A/35 reader
+  * Some readers may mishandle time zone abbreviations that contain fewer
+A/36 reader
+  These abbreviations are not recommended.
+A/37 reader
+  * This specification does not dictate how readers should deal with
+A/38 reader
+  Common practice is for readers to report UT with designation string
+A/39 reader
+  A reader could return an error indication instead.
+A/40 reader
+  * Some readers mishandle TZif files that specify daylight saving time UT
+A/41 reader
+  These readers do not support locations like Ireland, which uses the
+A/42 reader
+  As a partial workaround, a writer can output data for the equivalent of
+A/43 reader
+  Although this workaround misidentifies which part of the year uses
+A/44 reader
+  * Some readers generate ambiguous timestamps for positive leap seconds
+A/45 reader
+  For example, with UTC offset +01:23:45 and a positive leap second
+A/46 reader
+  This has not yet been a practical problem, since no civil authority has
+A/47 reader
+  Some interoperability problems are reader bugs that are listed here
+A/48 reader
+  * Some readers do not support negative timestamps.
+A/49 reader
+  Developers of distributed applications should keep this in mind if they
+A/50 reader
+  * Some readers mishandle timestamps before the first transition that has
+A/51 reader
+  Readers that do not support negative timestamps are likely to be more
+A/52 reader
+  * Some readers mishandle time zone abbreviations like "-08" that contain
+A/53 reader
+  * Some readers mishandle UT offsets that are out of the conventional
+A/54 reader
+  * Some readers mishandle UT offsets in the range [-3599, -1] seconds from
+A/55 reader
+  * Some readers mishandle UT offsets that are not a multiple of one hour,

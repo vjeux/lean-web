@@ -1,5 +1,5 @@
-//! The manual of `zic`, which says how the lines of the time zone database are read (spec 017 FR3): a page as `man` shows it, with its headings in the first column. Its sentences are
-//! units like those of any text (spec 004 FR25).
+//! The manuals of the time zone database's code that say how its lines are read: that of `zic`, its compiler (spec 017 FR3), and that of `tzset`, which says what a rule in `TZ` and in the footer of a compiled file
+//! means. Each is a page as `man` shows it, with its headings in the first column. Its sentences are units like those of any text (spec 004 FR25).
 
 use std::path::PathBuf;
 
@@ -7,29 +7,32 @@ use anyhow::{Context as _, Result, ensure};
 use units::sentences::{Form, Passage};
 use units::{Counted, Said, Tree, Unit};
 
-/// The name of the input, and the file of it that is read.
+/// The name of the input, and the files of it that are read, each with what stands in front of the names of its sections.
 pub const INPUT: &str = "zic";
-const FILE: &str = "tzcode/zic.8.txt";
+const FILES: [(&str, &str); 2] = [("tzcode/zic.8.txt", ""), ("tzcode/newtzset.3.txt", "tzset-")];
 
-/// The units of the manual, if it is one of the inputs.
+/// The units of the manuals, if they are one of the inputs.
 pub fn coverage(inputs: &[(String, PathBuf)], _: &Tree) -> Result<Vec<Counted>> {
     let mut found = Vec::new();
     for (name, directory) in inputs {
         ensure!(name == INPUT, "{name} is no text that this program reads");
-        let path = directory.join(FILE);
-        let page = std::fs::read_to_string(&path).with_context(|| format!("reading {}", path.display()))?;
-        let units = sections(&page).into_iter().map(|(name, passage)| Said {
-            unit: Unit { text: INPUT.to_string(), unit: name.clone(), ..Unit::default() },
-            section: name,
-            passage,
-            ..Said::default()
-        });
-        found.push(Counted {
-            text: INPUT.to_string(),
-            cited: INPUT.to_string(),
-            file: FILE.to_string(),
-            units: units.collect(),
-        });
+        for (file, start) in FILES {
+            let path = directory.join(file);
+            let page =
+                std::fs::read_to_string(&path).with_context(|| format!("reading {}", path.display()))?;
+            let units = sections(&page).into_iter().map(|(name, passage)| Said {
+                unit: Unit { text: INPUT.to_string(), unit: format!("{start}{name}"), ..Unit::default() },
+                section: format!("{start}{name}"),
+                passage,
+                ..Said::default()
+            });
+            found.push(Counted {
+                text: INPUT.to_string(),
+                cited: INPUT.to_string(),
+                file: file.to_string(),
+                units: units.collect(),
+            });
+        }
     }
     Ok(found)
 }

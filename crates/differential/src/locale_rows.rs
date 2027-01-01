@@ -27,11 +27,7 @@ pub fn known(text: &Text<'_>) -> Option<&'static str> {
         "region" => (is(&["javascriptcore"]) && label == "direction" && (ours, theirs) == ("rtl", "ltr"))
             .then_some("preferences-of-a-region"),
         "currencies" if last == "name" => {
-            if has_a_symbol_in_front(ours, theirs) {
-                return Some("euros-in-european-english");
-            }
-            (is(&["spidermonkey", "javascriptcore"]) && has_more_forms(ours, theirs))
-                .then_some("digits-of-a-currency")
+            has_a_symbol_in_front(ours, theirs).then_some("euros-in-european-english")
         }
         "hours" => {
             if same_but_for_zeros(ours, theirs)
@@ -358,12 +354,6 @@ fn has_names_more(ours: &str, theirs: &str, most: usize, has_hours: bool) -> boo
         })
 }
 
-/// The forms of a name beside numbers are the same, and there is one more of them there: that beside a number with a fraction.
-fn has_more_forms(ours: &str, theirs: &str) -> bool {
-    let (a, b): (Vec<&str>, Vec<&str>) = (ours.split(" / ").collect(), theirs.split(" / ").collect());
-    b.len() > a.len() && a.iter().all(|form| b.contains(form))
-}
-
 /// Each form has the symbol of the currency in front of it.
 fn has_a_symbol_in_front(ours: &str, theirs: &str) -> bool {
     let (a, b): (Vec<&str>, Vec<&str>) = (ours.split(" / ").collect(), theirs.split(" / ").collect());
@@ -402,7 +392,7 @@ mod tests {
             "AFN name",
             "афганскіх афгані / афганскія афгані",
             "афганскіх афгані / афганскія афгані / афганскага афгані",
-            Some("digits-of-a-currency"),
+            None,
         ),
         (
             "spidermonkey",

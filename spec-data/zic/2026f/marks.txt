@@ -426,3 +426,173 @@ NOTES/3 out it is for whoever writes a file, and a reader takes any
   To get separate transitions use multiple zone continuation lines
 SEE-ALSO/1 reader
   tzfile(5), zdump(8)
+tzset-NAME/1 reader
+  tzset - initialize time conversion information
+tzset-SYNOPSIS/1 out nothing that a browser or Node does reaches it
+  #include <time.h>
+tzset-SYNOPSIS/2 out nothing that a browser or Node does reaches it
+  timezone_t tzalloc(char const *TZ);
+tzset-SYNOPSIS/3 out nothing that a browser or Node does reaches it
+  void tzfree(timezone_t tz);
+tzset-SYNOPSIS/4 out nothing that a browser or Node does reaches it
+  void tzset(void);
+tzset-SYNOPSIS/5 out nothing that a browser or Node does reaches it
+  /* Optional and obsolescent: */ extern char *tzname[]; extern long
+tzset-SYNOPSIS/6 out nothing that a browser or Node does reaches it
+  cc ...
+tzset-SYNOPSIS/7 out nothing that a browser or Node does reaches it
+  -ltz
+tzset-DESCRIPTION/1 Intl.Zones.Compiled.onMachine
+  The tzalloc function allocates and returns a timezone object described by
+tzset-DESCRIPTION/2 Intl.Zones.Compiled.asked
+  If TZ is a null pointer, tzalloc uses the best available approximation to
+tzset-DESCRIPTION/3 Intl.Zones.Compiled.onMachine
+  If TZ is the empty string, tzalloc uses Universal Time (UT), with the
+tzset-DESCRIPTION/4 head
+  If TZ is nonnull and nonempty:
+tzset-DESCRIPTION/5 Intl.Zones.Compiled.asked
+  if the value begins with a colon, it is used as a pathname of a file from
+tzset-DESCRIPTION/6 Intl.Zones.Compiled.asked; Intl.Zones.Compiled.onMachine
+  if the value does not begin with a colon, it is first used as the
+tzset-DESCRIPTION/7 Intl.Zones.Compiled.asked
+  When TZ contents are used as a pathname, a pathname beginning with
+tzset-DESCRIPTION/8 out nothing that a browser or Node does reaches it
+  In a privileged program the pathname must be relative.
+tzset-DESCRIPTION/9 Intl.Zones.Compiled.onMachine
+  Relative pathnames must not contain “..” components.
+tzset-DESCRIPTION/10 Intl.Zones.Compiled.onMachine
+  For the purpose of these checks, a file name beginning with “/” is
+tzset-DESCRIPTION/11 Intl.Zones.Compiled.onMachine
+  The file must be a regular file in the format specified in tzfile(5).
+tzset-DESCRIPTION/12 head
+  When TZ is used directly as a specification of the time conversion
+tzset-DESCRIPTION/13 Intl.Zones.Compiled.Rule.read
+  stdoffset[dst[offset][,rule]]
+tzset-DESCRIPTION/14 head
+  Where:
+tzset-DESCRIPTION/15 Intl.Zones.Compiled.ruleName
+  std and dst Three or more bytes that are the designation for the standard
+tzset-DESCRIPTION/16 Intl.Zones.Compiled.Rule.read
+  Only std is required; if dst is missing, then daylight saving time does
+tzset-DESCRIPTION/17 Intl.Zones.Compiled.ruleName
+  Upper- and lowercase letters are explicitly allowed.
+tzset-DESCRIPTION/18 Intl.Zones.Compiled.ruleName
+  Any characters except a leading colon (:), digits, comma (,), ASCII minus
+tzset-DESCRIPTION/19 Intl.Zones.Compiled.ruleName
+  Alternatively, a designation can be surrounded by angle brackets < and >;
+tzset-DESCRIPTION/20 Intl.Zones.Compiled.Rule.read
+  offset Indicates the value one must add to the local time to arrive at
+tzset-DESCRIPTION/21 head
+  The offset has the form:
+tzset-DESCRIPTION/22 Intl.Zones.Compiled.ruleTime
+  hh[:mm[:ss]]
+tzset-DESCRIPTION/23 Intl.Zones.Compiled.ruleTime
+  The minutes (mm) and seconds (ss) are optional.
+tzset-DESCRIPTION/24 Intl.Zones.Compiled.ruleTime
+  The hour (hh) is required and may be a single digit.
+tzset-DESCRIPTION/25 Intl.Zones.Compiled.Rule.read
+  The offset following std is required.
+tzset-DESCRIPTION/26 Intl.Zones.Compiled.Rule.read
+  If no offset follows dst, daylight saving time is assumed to be one hour
+tzset-DESCRIPTION/27 Intl.Zones.Compiled.ruleTime
+  One or more digits may be used; the value is always interpreted as a
+tzset-DESCRIPTION/28 Intl.Zones.Compiled.ruleTime
+  The hour must be between zero and 24, and the minutes (and seconds) –
+tzset-DESCRIPTION/29 Intl.Zones.Compiled.ruleTime
+  If preceded by a “-”, the time zone shall be east of the Prime
+tzset-DESCRIPTION/30 Intl.Zones.Compiled.Rule.at_
+  rule Indicates when to change to and back from daylight saving time.
+tzset-DESCRIPTION/31 head
+  The rule has the form:
+tzset-DESCRIPTION/32 Intl.Zones.Compiled.Rule.read
+  date/time,date/time
+tzset-DESCRIPTION/33 Intl.Zones.Compiled.Rule.at_
+  where the first date describes when the change from standard to daylight
+tzset-DESCRIPTION/34 Intl.Zones.Compiled.Rule.at_
+  Each time field describes when, in current local time, the change to the
+tzset-DESCRIPTION/35 Intl.Zones.Compiled.Rule.at_
+  Daylight saving is assumed to be in effect all year if it begins January
+tzset-DESCRIPTION/36 head
+  The format of date is one of the following:
+tzset-DESCRIPTION/37 Intl.Zones.Compiled.ruleDay; Intl.Zones.Compiled.YearDay.days
+  Jn The Julian day n (1 ≤ n ≤ 365).
+tzset-DESCRIPTION/38 Intl.Zones.Compiled.YearDay.days
+  Leap days are not counted; that is, in all years – including leap years
+tzset-DESCRIPTION/39 reader
+  It is impossible to explicitly refer to the occasional February 29.
+tzset-DESCRIPTION/40 Intl.Zones.Compiled.ruleDay
+  n The zero-based Julian day (0 ≤ n ≤ 365).
+tzset-DESCRIPTION/41 Intl.Zones.Compiled.YearDay.days
+  Leap days are counted, and it is possible to refer to February 29.
+tzset-DESCRIPTION/42 Intl.Zones.Compiled.ruleDay; Intl.Zones.Compiled.YearDay.days
+  Mm.n.d The d'th day (0 ≤ d ≤ 6) of week n of month m of the year (1
+tzset-DESCRIPTION/43 Intl.Zones.Compiled.YearDay.days
+  Week 1 is the first week in which the d'th day occurs.
+tzset-DESCRIPTION/44 Intl.Zones.Compiled.YearDay.days
+  Day zero is Sunday.
+tzset-DESCRIPTION/45 Intl.Zones.Compiled.ruleDay
+  The time has the same format as offset except that the hours part of time
+tzset-DESCRIPTION/46 Intl.Zones.Compiled.ruleDay
+  The default, if time is not given, is 02:00:00.
+tzset-DESCRIPTION/47 head
+  Here are some examples of TZ values that directly specify the timezone.
+tzset-DESCRIPTION/48 Intl.Zones.Compiled.Rule.at_
+  EST5: stands for US Eastern Standard Time (EST), 5 hours behind UT,
+tzset-DESCRIPTION/49 Intl.Zones.Compiled.Rule.at_
+  <+12>-12<+13>,M11.1.0,M1.2.1/147: stands for Fiji time, 12 hours ahead of
+tzset-DESCRIPTION/50 Intl.Zones.Compiled.Rule.at_
+  The abbreviations for standard and daylight saving time are “+12” and
+tzset-DESCRIPTION/51 Intl.Zones.Compiled.Rule.at_
+  IST-2IDT,M3.4.4/26,M10.5.0: stands for Israel Standard Time (IST) and
+tzset-DESCRIPTION/52 Intl.Zones.Compiled.Rule.at_
+  <-04>4<-03>,J1/0,J365/25: stands for permanent daylight saving time, 3
+tzset-DESCRIPTION/53 Intl.Zones.Compiled.Rule.at_
+  There is a dummy fall-back transition on December 31 at 25:00 daylight
+tzset-DESCRIPTION/54 Intl.Zones.Compiled.Rule.at_
+  <-03>3<-02>,M3.5.0/-2,M10.5.0/-1: stands for time in western Greenland, 3
+tzset-DESCRIPTION/55 Intl.Zones.Compiled.Rule.at_
+  The abbreviations for standard and daylight saving time are “-03” and
+tzset-DESCRIPTION/56 Intl.Zones.Compiled.Rule.read
+  If TZ specifies daylight saving time but does not specify a rule, the
+tzset-DESCRIPTION/57 out it asks something of authors, and nothing of who reads what they make
+  Therefore, if a TZ string directly specifies a timezone with daylight
+tzset-DESCRIPTION/58 Intl.Zones.Compiled.Rule.read
+  For compatibility with System V Release 3.1, a semicolon (;) may be used
+tzset-DESCRIPTION/59 out nothing that a browser or Node does reaches it
+  The tzfree function frees a timezone object tz, which should have been
+tzset-DESCRIPTION/60 out nothing that a browser or Node does reaches it
+  This invalidates any tm_zone pointers that tz was used to set.
+tzset-DESCRIPTION/61 out nothing that a browser or Node does reaches it
+  The tzset function acts like tzalloc(getenv("TZ")), except it saves any
+tzset-DESCRIPTION/62 out nothing that a browser or Node does reaches it
+  The anonymous shared timezone object is freed by the next call to tzset.
+tzset-DESCRIPTION/63 out nothing that a browser or Node does reaches it
+  If the implied call to getenv fails, tzset acts like tzalloc(nullptr); if
+tzset-DESCRIPTION/64 out nothing that a browser or Node does reaches it
+  As a side effect, the tzset function sets some external variables if the
+tzset-DESCRIPTION/65 out nothing that a browser or Node does reaches it
+  It sets tzname[0] and tzname[1] to pointers to strings that are time zone
+tzset-DESCRIPTION/66 out nothing that a browser or Node does reaches it
+  It also sets timezone to be the number of seconds that standard time is
+tzset-RETURN-VALUE/1 out nothing that a browser or Node does reaches it
+  If successful, the tzalloc function returns a nonnull pointer to the
+tzset-RETURN-VALUE/2 out nothing that a browser or Node does reaches it
+  Otherwise, it returns a null pointer and sets errno.
+tzset-RETURN-VALUE/3 out nothing that a browser or Node does reaches it
+  The tzfree function does not modify errno.
+tzset-ERRORS/1 out nothing that a browser or Node does reaches it
+  EOVERFLOW: TZ directly specifies time conversion information, and
+tzset-ERRORS/2 out nothing that a browser or Node does reaches it
+  The tzalloc function may also fail and set errno for any of the errors
+tzset-FILES/1 Intl.Zones.Compiled.directory; Intl.Zones.Compiled.ownZone
+  /etc/localtime local timezone file /usr/share/zoneinfo timezone directory
+tzset-FILES/2 out nothing that a browser or Node does reaches it
+  If /usr/share/zoneinfo/GMT is absent, UTC leap seconds are loaded from
+tzset-SEE-ALSO/1 reader
+  getenv(3), newctime(3), newstrftime(3), time(2), tzfile(5).
+tzset-NOTES/1 out nothing that a browser or Node does reaches it
+  Portable code should not rely on the contents of the external variables
+tzset-NOTES/2 out nothing that a browser or Node does reaches it
+  In multithreaded applications behavior is undefined if one thread
+tzset-NOTES/3 out nothing that a browser or Node does reaches it
+  A future version of POSIX is planned to remove these variables; callers

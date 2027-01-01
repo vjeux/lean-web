@@ -2,3 +2,6 @@
 
 # `:lang()` filters by RFC 4647 §3.3.2, with ranges that can have `*`.
 Intl.Matching.*: a caller: selectors-4#the-lang-pseudo/requirement-1
+
+# The C library reads a file of a time zone (RFC 9636) for the local time in the name and the head of a report of Node.
+Intl.Zones.Compiled.*: a caller: node-source#src/util.cc:236 LocalTime
