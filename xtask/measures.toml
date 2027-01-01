@@ -137,6 +137,21 @@ lean = ["Compression"]
 [compression.comparisons]
 "compression/node" = "random and damaged streams of all six formats in Node's zlib, Brotli and Zstandard"
 
+[browsers-compression]
+# The encoders and decoders of the three browsers' `CompressionStream` and `DecompressionStream`, their sources, and the functions of Zstandard's decoder that they
+# follow, with those of the zlib that WebKit calls on Ubuntu. Nobody publishes tests of what a browser's encoder writes: web-platform-tests decode what it wrote, and
+# compare nothing with another browser.
+texts = ["chromium-compression", "chromium-zstd", "firefox-compression", "webkit-compression", "ubuntu-zlib"]
+lean = ["Compression.Encoders", "Compression.Decoders", "Compression.Zstd.Loose", "Compression.Zstd.Wrapped"]
+
+[browsers-compression.suites]
+"compression/encoders" = "11,470 streams that Node's encoders write, at each of their settings, which are also those of the browsers' zlib and Brotli"
+
+[browsers-compression.comparisons]
+"compression/chromium" = "10,000 cases at least, as a minute with Chromium has them: texts that a page writes to `CompressionStream` in chunks, the streams of `DecompressionStream` piece by piece, names of formats and chunks of each kind, right and damaged"
+"compression/firefox" = "10,000 cases at least, the same in Firefox, with `brotli` both ways"
+"compression/webkit" = "10,000 cases at least, the same in WebKit, which calls Ubuntu's zlib"
+
 [rfc7692]
 # Section 7. Its six examples are in `compression/vectors`; its frames and the header of its handshake are measured with WebSocket.
 texts = ["Compression: rfc7692"]

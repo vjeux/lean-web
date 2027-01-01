@@ -1,13 +1,13 @@
 # Written by `cargo xtask measure rfc9842` (spec 006 FR16), and by nobody else.
-lean = "a87651a9b8212c1f9bec0a855c6e8cad"
-seed = "1798730638095"
+lean = "6dd718891b09a6a93916fd1b445ec791"
+seed = "1798783073160"
 seconds = 600
-cases = 955184
+cases = 2711755
 differ = 0
 known = 0
 kinds = 0
-time = 1798731240
+time = 1798783675
 
 [inputs]
 chromium = "159.0.8154.112 sha256:030b6920141bad181d4f7909220246a34c70465cac5ac4479a58ea043c17ebc8"
-node = "26.15.1 sha256:36138a209ce00d206d2b38891781e137638a9fb41fda8fd546fccdd876eaa8f1"
+node = "26.15.1 sha256:c08b73ed949ffec918cf7e0748d1f93121af1e7d6fdc7471506739c64c6a586d"

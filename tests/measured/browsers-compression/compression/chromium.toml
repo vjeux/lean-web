@@ -1,0 +1,13 @@
+# Written by `cargo xtask measure browsers-compression` (spec 006 FR16), and by nobody else.
+lean = "5796e5f6f856708c4def5f4f9a882236"
+seed = "1798781232881"
+seconds = 600
+cases = 2931142
+differ = 0
+known = 0
+kinds = 0
+time = 1798781860
+
+[inputs]
+chromium = "159.0.8154.112 sha256:030b6920141bad181d4f7909220246a34c70465cac5ac4479a58ea043c17ebc8"
+node = "26.15.1 sha256:c08b73ed949ffec918cf7e0748d1f93121af1e7d6fdc7471506739c64c6a586d"
