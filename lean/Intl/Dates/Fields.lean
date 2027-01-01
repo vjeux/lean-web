@@ -198,23 +198,6 @@ def Writer.write (w : Writer) (f : Fields) (items : List Item) : String :=
       (if wasField && isDigit last && isDigit own.toList.head? then space else "") ++ own ++ go (own.toList.getLast? <|> last) true items
   go none false items
 
-/-! ## Symbols of a request that no pattern has (`j`, `J`, `C`) -/
-
-/-- A request with the hours of a locale in the place of `j`, `J` and `C`: how many letters there are says whether the hour has two digits, and how wide the period of the day is. `C` takes the first of the
-region's hours that a pattern is there for, with its own kind of period. -/
-def withHours (preferred : String) (allowed : List String) (has : String → Bool) (s : Skeleton) : Skeleton :=
-  s.flatMap fun f =>
-    if f.letter == 'j' || f.letter == 'C' then
-      let own := if f.letter == 'j' then preferred else (allowed.find? has).getD preferred
-      let hour := (own.toList.head?).getD 'H'
-      let isTwelve := hour == 'h' || hour == 'K'
-      let period := (own.toList.drop 1).head?.getD 'a'
-      let width := if f.length ≤ 2 then 1 else if f.length ≤ 4 then 4 else 5
-      { letter := hour, length := if f.length % 2 == 0 then 2 else 1 } :: if isTwelve then [{ letter := period, length := width }] else []
-    -- Hours without a period of the day.
-    else if f.letter == 'J' then [{ letter := (preferred.toList.head?).getD 'H', length := f.length }]
-    else [f]
-
 /-! ## Eras (`#Calendar_Data`) -/
 
 /-- An era of a calendar: its number, its code with other names, and the day on which it begins, if it has one. -/

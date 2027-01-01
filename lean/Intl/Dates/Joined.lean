@@ -12,36 +12,6 @@ namespace Intl.Dates
 
 open Data (Path Step Element)
 
-/-! ## A date with a time -/
-
-/-- What a date and a time are joined for: a certain time of a day, a time of a day that is named relative to today, or anything else, such as an interval. -/
-inductive Joined where
-  | atTime
-  | relative
-  | standard
-deriving DecidableEq, Repr, Inhabited
-
-/-- The pattern that joins a date of a length with a time. Without one of its own for a certain time or a relative day, the standard one is taken. -/
-def View.joining (v : View) (length : String) (joined : Joined) : String :=
-  let get (type : String) : Option String := v.text? ["dateTimeFormats", .of "dateTimeFormatLength" [("type", length)], .of "dateTimeFormat" [("type", type)], pattern]
-  let own := match joined with
-    | .atTime => get "atTime"
-    | .relative => get "relative"
-    | .standard => none
-  (own <|> get "standard").getD "{1} {0}"
-
-/-- How the patterns for a date and for a time are joined in the answer to a request (`#Missing_Skeleton_Fields`, step 3): a time zone alone and a day of the week alone have patterns of their own in `appendItems`, where a
-version has them, and all else is joined by the length of the date. -/
-def View.join (v : View) (date time : Skeleton) (datePattern timePattern : List Item) (joined : Joined) : List Item :=
-  let append (request : String) : Option String := v.text? ["dateTimeFormats", "appendItems", .of "appendItem" [("request", request)]]
-  let isOnly (s : Skeleton) (k : Kind) : Bool := !s.isEmpty && s.all (·.isKind k)
-  let ofZone := if isOnly time .zone then append "Date-Timezone" else none
-  let ofDay := if isOnly date .weekday then append "Time-Day-Of-Week" else none
-  match ofZone, ofDay with
-  | some pattern, _ => fillPlaces pattern [('0', datePattern), ('1', timePattern)]
-  | none, some pattern => fillPlaces pattern [('0', timePattern), ('1', datePattern)]
-  | none, none => fillPlaces (v.joining (glueLength date) joined) [('0', timePattern), ('1', datePattern)]
-
 /-! ## The numbering systems of a pattern -/
 
 /-- The systems that the attribute `numbers` of a pattern has: one for all of its numbers, `hebr`, or one for certain fields, `d=hanidays;y=hanidec`. -/

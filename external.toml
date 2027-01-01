@@ -1025,7 +1025,7 @@ license = "Unicode's Terms of Use: copies are for one's own use and not to be pu
 # The locale data that UTS #35 says how to read (spec 017 FR3).
 [cldr]
 title = "Unicode's Common Locale Data, as it is released"
-used-by = ["gen", "conformance locales", "conformance tailorings", "conformance unicode/collation"]
+used-by = ["gen", "conformance cldr", "conformance locales", "conformance tailorings", "conformance unicode/collation"]
 latest = { tags = "https://github.com/unicode-org/cldr", pattern = "refs/tags/release-{version}\n" }
 
 # What Node 26.15.1 has, by ICU 78.3. Its `process.versions.cldr` says 48.0, which is the version of the format.

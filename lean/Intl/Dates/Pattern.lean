@@ -107,10 +107,7 @@ def writePattern (items : List Item) : String := String.join (items.map fun
   | .field f => f.toString
   | .literal t => if t.toList.any fun c => c.isAlpha || c == '\'' then "'" ++ replaceAll t "'" "''" ++ "'" else t)
 
-/-! ## How far two fields are from each other
-
-UTS #35 says which differences are small and which are large (`#Matching_Skeletons`): the width of two words or of two numbers is a small one, another letter a larger one, and a number in
-the place of a word the largest. The numbers for them are those of ICU, so that the same pattern is the closest here and in the engines. -/
+/-! ## How far two fields are from each other -/
 
 /-- How wide a word is, from the narrowest. -/
 def widthOfWord (length : Nat) : Nat :=
@@ -120,7 +117,21 @@ def widthOfWord (length : Nat) : Nat :=
   | 4 => 4
   | _ => 3
 
-/-- The letters of one kind by how much they differ from the first. Hours up to 12 and up to 24 differ the most. -/
+/-- How far two fields of one kind are from each other, as UTS #35 has it (`#Matching_Skeletons`): another width and another letter are small differences, a number in the place of a word is a larger one, and
+what means something else, such as the day of a year for that of a month, the largest. The text has no numbers for them. Here a step of a word's width is more than all of a number's, as CLDR's own tests have it, and
+`b` and `B` are each nearer to `a` than to each other (`#availableFormats_appendItems`). -/
+def distance (a b : Field) : Nat :=
+  -- All names of a year in a cycle have one width.
+  let hasLetters (f : Field) : Bool := f.isNumber || f.isKind .year
+  let width (f : Field) : Nat := if hasLetters f then f.length else widthOfWord f.length
+  let steps := max (width a) (width b) - min (width a) (width b)
+  let isOfItsOwn (c : Char) : Bool := "DFgWA".toList.contains c
+  let other :=
+    if a.letter == b.letter then 0 else if isOfItsOwn a.letter || isOfItsOwn b.letter then 4096
+    else if a.letter != 'a' && b.letter != 'a' && a.isKind .period then 2 else 1
+  other + (if hasLetters a && hasLetters b then steps else 16 * steps) + if a.isNumber == b.isNumber then 0 else 256
+
+/-- The letters of one kind by how much they differ from the first in ICU. Hours up to 12 and up to 24 differ the most. -/
 def variant (letter : Char) : Nat :=
   if "YqLebKgZOVXx".toList.contains letter then 1
   else if "ucv".toList.contains letter then 2
@@ -129,10 +140,11 @@ def variant (letter : Char) : Nat :=
   else if letter == 'k' then 11
   else 0
 
-/-- The place of a field on a scale on which close ones can take each other's place: numbers above 0 and words below. -/
+/-- The place of a field on ICU's scale, on which close ones can take each other's place: numbers above 0 and words below. -/
 def Field.scale (f : Field) : Int :=
   if f.isNumber then 256 + f.length + 16 * variant f.letter else -(256 + widthOfWord f.length + 16 * variant f.letter : Int)
 
-def distance (a b : Field) : Nat := (a.scale - b.scale).natAbs
+/-- How far two fields are from each other in ICU, and so in every engine: letter and width are one number there, so that `zzzz` is nearer to `v` than to `vvvv` (`docs/spec-issues/uts35-as-icu-finds-it.md`). -/
+def distanceByIcu (a b : Field) : Nat := (a.scale - b.scale).natAbs
 
 end Intl.Dates

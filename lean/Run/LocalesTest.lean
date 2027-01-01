@@ -11,9 +11,10 @@ namespace Run.LocalesTest
 open Intl
 
 /-- spec 017 FR4, spec 005 FR13: a locale without formats breaks the laws about dates, as those about the other services notice what it lacks (`Intl.BehaviourTest.noticed`). -/
-def noticed_in_dates : Bool := BehaviourTest.I.behaviour.wrongIn isDecimal "DateTimeFormat" "he" == ["locale_data", "formats", "date_time_styles"]
+def noticed_in_dates (_ : Unit) : Bool := BehaviourTest.I.behaviour.wrongIn isDecimal "DateTimeFormat" "he" == ["locale_data", "formats", "date_time_styles"]
 
-/-- What has to be so, each by its name. No `#guard` asks here: Lean would have to interpret every format of 18 calendars with its ranges, which takes stock Lean two minutes and the program less than a second. -/
-def held : List (String × (Unit → Bool)) := [("noticed_in_dates", fun _ => noticed_in_dates)]
+/-- What has to be so, each by its name. No `#guard` asks here: Lean would have to interpret every format of 18 calendars with its ranges, which takes stock Lean two minutes and the program some seconds. Each is a function, for
+a program computes every definition without arguments when it starts, whatever it is asked then. -/
+def held : List (String × (Unit → Bool)) := [("noticed_in_dates", noticed_in_dates)]
 
 end Run.LocalesTest

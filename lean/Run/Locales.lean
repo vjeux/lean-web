@@ -1,6 +1,7 @@
 import Intl.Behaviour
 import Intl.Collation.Tailored
 import Protocol.Batch
+import Run.LocaleData
 import Run.LocalesTest
 import Run.Profiles
 
@@ -21,9 +22,9 @@ JSON for each line of JSON. A request has the `"file"` with the data (`cldr data
   `{"relations": […]}` says how each string but the first one stands to the one before it: `=`, or `<` or `>` with the level that makes the difference, where `c` is the one for cases and `i` that of the strings themselves. Rules that are none give
   `{"refused": "<why>"}`.
 
-A request `{"held"}` needs no file: it names something of `Run.LocalesTest`, and the answer is whether it `holds`.
+A request `{"held"}` needs no file: it names something of `Run.LocalesTest`, and the answer is whether it `holds`. What else can be asked, for the tests of the locale data themselves, is in `Run.LocaleData`.
 
-The profile is that of test262, with the time zones that it has.
+The profile is that of test262, with the time zones that it has. With `"by": "the text"` the same data are read as UTS #35 says, and not as ICU and every engine does (`DIFFERENCES.md`).
 -/
 
 namespace Run.Locales
@@ -134,8 +135,8 @@ def answer (I : Intl.Implementation) (request : Json) : Except String Json := do
     | .ok c => return .obj [("relations", texts ((strings.zip (strings.drop 1)).map fun (a, b) => relation c a b))]
   | other => return Protocol.unsupported other
 
-/-- The implementation of the file that was asked about last. -/
-abbrev State := Option (String × Intl.Implementation)
+/-- The implementation of the file that was asked about last, and whether it goes by the text. -/
+abbrev State := Option ((String × Bool) × Intl.Implementation)
 
 /-- The answer to a request, with the data of its file. -/
 def respond (state : State) (request : Json) : Except String (IO (Json × State)) := do
@@ -144,16 +145,22 @@ def respond (state : State) (request : Json) : Except String (IO (Json × State)
     let some holds := Run.LocalesTest.held.lookup name | .error s!"nothing is held under the name `{name}`"
     return pure (.obj [("holds", .bool (holds ()))], state)
   let file ← request.get "file" Json.str?
+  let isByText := (request.field? "by").bind (·.str?) == some "the text"
   return do
     let I ← match state with
-      | some (known, I) => if known == file then pure I else load file
-      | none => load file
-    match answer I request with
-    | .ok answer => return (answer, some (file, I))
+      | some (known, I) => if known == (file, isByText) then pure I else load file isByText
+      | none => load file isByText
+    let own : Except String Json := match Run.LocaleData.answer? I (Intl.Syntax.textsOf? I.data.version) request with
+      | .ok (some answer) => .ok answer
+      | .ok none => answer I request
+      | .error why => .error why
+    match own with
+    | .ok answer => return (answer, some ((file, isByText), I))
     | .error why => throw (.userError why)
 where
-  load (file : String) : IO Intl.Implementation := do
-    IO.ofExcept (Run.implementation .test262 (← IO.ofExcept (← Run.readLocales file)))
+  load (file : String) (isByText : Bool) : IO Intl.Implementation := do
+    let data ← IO.ofExcept (← Run.readLocales file)
+    IO.ofExcept (if isByText then Run.byTheText data else Run.implementation .test262 data)
 
 end Run.Locales
 

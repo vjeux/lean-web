@@ -69,7 +69,8 @@ lean-web/
                                  is given and gives (spec 021 FR26)
     cldr/                        Lean from the grammars of UTS #35, and the locale
                                  data of CLDR as one file (spec 017 FR3)
-    locales-tests/               the suite `locales`: the data of every locale, held to ECMA-402 (spec 017 FR4)
+    locales-tests/               the suites `locales`, `cldr` and `tailorings`: the data of every locale, held to
+                                 ECMA-402, CLDR's own tests, and ICU's of collation (spec 017 FR4, FR25; spec 061)
     conformance/                 what every suite shares, and the runner of each: test262, then WPT, Node,
                                  TypeScript's emit, React and npm packages (spec 004)
     differential/                programs that a grammar writes, their comparison with the engines, and what

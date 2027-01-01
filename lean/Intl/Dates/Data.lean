@@ -79,13 +79,43 @@ def View.glue (v : View) (length : String) (isInterval : Bool := false) : String
 /-- An element without the attributes that make it another form of one. -/
 def isPlain (e : Element) (element : String) : Bool := e.name == element && e.key.length == 1
 
+/-! ## A date with a time -/
+
+/-- What a date and a time are joined for: a certain time of a day, a time of a day that is named relative to today, or anything else, such as an interval. -/
+inductive Joined where
+  | atTime
+  | relative
+  | standard
+deriving DecidableEq, Repr, Inhabited
+
+/-- The pattern that joins a date of a length with a time. Without one of its own for a certain time or a relative day, the standard one is taken. -/
+def View.joining (v : View) (length : String) (joined : Joined) : String :=
+  let get (type : String) : Option String := v.text? (stylePath "dateTime" length type)
+  let own := match joined with
+    | .atTime => get "atTime"
+    | .relative => get "relative"
+    | .standard => none
+  (own <|> get "standard").getD "{1} {0}"
+
+/-- How the patterns for a date and for a time are joined in the answer to a request (`#Missing_Skeleton_Fields`, step 3): a time zone alone and a day of the week alone have patterns of their own in `appendItems`, where a
+version has them, and all else is joined by the length of the date. -/
+def View.join (v : View) (joined : Joined) (date time : Skeleton) (ofDate ofTime : List Item) : List Item :=
+  let append (request : String) : Option String := v.text? ["dateTimeFormats", "appendItems", .of "appendItem" [("request", request)]]
+  let isOnly (s : Skeleton) (k : Kind) : Bool := !s.isEmpty && s.all (·.isKind k)
+  let ofZone := if isOnly time .zone then append "Date-Timezone" else none
+  let ofDay := if isOnly date .weekday then append "Time-Day-Of-Week" else none
+  match ofZone, ofDay with
+  | some pattern, _ => fillPlaces pattern [('0', ofDate), ('1', ofTime)]
+  | none, some pattern => fillPlaces pattern [('0', ofTime), ('1', ofDate)]
+  | none, none => fillPlaces (v.joining (glueLength date) joined) [('0', ofTime), ('1', ofDate)]
+
 /-- The patterns by which a request is answered: `availableFormats`, and the times and dates of each length. -/
-def View.available (v : View) : List Available :=
+def View.available (v : View) (hasStyles : Bool := true) : List Available :=
   let named := (v.children ["dateTimeFormats", "availableFormats"]).filterMap fun e =>
     if isPlain e "dateFormatItem" && e.text != Data.noValue then
       (e.attribute? "id").map fun id => { skeleton := readSkeleton id, items := readPattern e.text, isNamed := true : Available }
     else none
-  let styles := ["time", "date"].flatMap fun sort => ["full", "long", "medium", "short"].filterMap fun length =>
+  let styles := if !hasStyles then [] else ["time", "date"].flatMap fun sort => ["full", "long", "medium", "short"].filterMap fun length =>
     (v.style? sort length).map fun p => let items := readPattern p; { skeleton := fieldsOf items, items : Available }
   inOrder styles named
 
@@ -104,11 +134,12 @@ def fieldType : Kind → String
   | .second | .fraction => "second"
   | .zone => "zone"
 
-def View.generator (v : View) : Generator := {
-  available := v.available
+def View.generator (v : View) (hasStyles : Bool := true) (joined : Joined := .atTime) : Generator := {
+  asIcu := v.I.asIcu
+  available := v.available hasStyles
   append := fun request => v.text? ["dateTimeFormats", "appendItems", .of "appendItem" [("request", request)]]
   nameOf := fun k => (v.I.text? v.name ["dates", "fields", .of "field" [("type", fieldType k)], "displayName"]).getD ""
-  glue := v.glue
+  join := if v.I.asIcu then fun date _ ofDate ofTime => fillPlaces (v.glue (glueLength date)) [('0', ofTime), ('1', ofDate)] else v.join joined
   decimal := (v.I.text? v.name ["numbers", .of "symbols" [("numberSystem", (v.I.text? v.name ["numbers", "defaultNumberingSystem"]).getD "latn")],
     "decimal"]).getD "." }
 

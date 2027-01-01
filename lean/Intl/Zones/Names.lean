@@ -101,8 +101,6 @@ structure Choices where
   /-- Whether names are found as ICU finds them, whose class for them the engines use: a name for daylight saving time stands for no other, the name of a metazone has a place behind it only where the
   clocks of the zone show something else than those of the zone that stands for it, the standard name is taken where a zone has no daylight saving time, and countries have their full names. -/
   asIcu : Bool := false
-  /-- Whether an offset of 0 is written by the format that the data has for it: CLDR has none since version 49, and ICU does not ask for it since version 78. -/
-  asksForZeroFormat : Bool := true
 deriving DecidableEq, Repr, Inhabited
 
 /-- What the name of a zone depends on in its locale. -/
@@ -166,11 +164,12 @@ def View.country (v : View) (region : String) : String :=
   let named (key : List (String × String)) : Option String := v.I.text? v.name ["localeDisplayNames", "territories", .of "territory" key]
   ((if v.choices.asIcu then none else named [("alt", "short"), ("type", region)]) <|> named [("type", region)]).getD region
 
-/-- The city that stands for a zone. A zone in a region has the last part of its name if there is no other. -/
-def View.city (v : View) (zone : String) : String :=
-  let named (zone : String) : Option String := v.text? [.of "zone" [("type", zone)], "exemplarCity"]
-  let last : Option String := if v.directory.region.contains zone then (zone.splitOn "/").getLast?.map (·.replace "_" " ") else none
-  ((named zone <|> last) <|> named "Etc/Unknown").getD zone
+/-- The city that stands for a zone. A zone in a region has the last part of its name if there is no other, and one that is nowhere has none. -/
+def View.city? (v : View) (zone : String) : Option String :=
+  v.text? [.of "zone" [("type", zone)], "exemplarCity"] <|> if v.directory.region.contains zone then (zone.splitOn "/").getLast?.map (·.replace "_" " ") else none
+
+/-- The same where a city has to be named: that of the unknown zone for one that is nowhere. -/
+def View.city (v : View) (zone : String) : String := ((v.city? zone) <|> v.city? "Etc/Unknown").getD zone
 
 /-- The country of a zone that is the only one there or the primary one. -/
 def View.countryAlone? (v : View) (zone : String) : Option String := do
@@ -183,37 +182,37 @@ def View.location? (v : View) (zone : String) (form : Form) : Option String := d
   let format := v.text? [.of "regionFormat" (if form == .generic then [] else [("type", form.name)])]
   some ((format.getD "{0}").replace "{0}" ((v.countryAlone? zone).getD (v.city zone)))
 
-/-- What a zone is called when nothing but its offset can be said (`#Time_Zone_Format_Terminology`, the localized GMT format). -/
+/-- What a zone is called when nothing but its offset can be said (`#Time_Zone_Format_Terminology`, the localized GMT format). CLDR 48 still has a format for an offset of 0, `gmtZeroFormat`, which its own tests and the engines
+do not use (`docs/spec-issues/cldr-test-data.md`). -/
 def View.offset (v : View) (isLong : Bool) (seconds : Int) : String :=
   let format := (v.text? ["gmtFormat"]).getD "GMT{0}"
-  match if seconds == 0 && v.choices.asksForZeroFormat then v.text? ["gmtZeroFormat"] else none with
-  | some zero => zero
-  | none =>
-    let hours := ((v.text? ["hourFormat"]).getD "+HH:mm;-HH:mm").splitOn ";"
-    let n := seconds.natAbs
-    let (h, m, s) := (n / 3600, n / 60 % 60, n % 60)
-    let items := Dates.readPattern (if seconds < 0 then hours[1]?.getD "-HH:mm" else hours.headD "+HH:mm")
-    -- What stands between the hours and the minutes stands before the seconds too.
-    let separator := match items.dropWhile fun i => !(match i with | .field f => f.isKind .hour | _ => false) with
-      | _ :: .literal t :: _ => t
-      | _ => ""
-    let hours := items.takeWhile fun i => !(match i with | .field f => f.isKind .hour | _ => false)
-    let before := String.join (hours.map fun | .literal t => t | .field _ => "")
-    let behind := String.join ((items.drop (hours.length + 1)).map fun | .literal t => t | .field _ => twoDigits m ++ if s == 0 then "" else separator ++ twoDigits s)
-    -- Without minutes there is nothing behind the hours, and no mark that stands behind the minutes either.
-    let text := before ++ (if isLong then twoDigits h else toString h) ++ if isLong || m != 0 || s != 0 then behind else ""
-    format.replace "{0}" (v.withDigits text)
+  let hours := ((v.text? ["hourFormat"]).getD "+HH:mm;-HH:mm").splitOn ";"
+  let n := seconds.natAbs
+  let (h, m, s) := (n / 3600, n / 60 % 60, n % 60)
+  let items := Dates.readPattern (if seconds < 0 then hours[1]?.getD "-HH:mm" else hours.headD "+HH:mm")
+  -- What stands between the hours and the minutes stands before the seconds too.
+  let separator := match items.dropWhile fun i => !(match i with | .field f => f.isKind .hour | _ => false) with
+    | _ :: .literal t :: _ => t
+    | _ => ""
+  let hours := items.takeWhile fun i => !(match i with | .field f => f.isKind .hour | _ => false)
+  let before := String.join (hours.map fun | .literal t => t | .field _ => "")
+  let behind := String.join ((items.drop (hours.length + 1)).map fun | .literal t => t | .field _ => twoDigits m ++ if s == 0 then "" else separator ++ twoDigits s)
+  -- Without minutes there is nothing behind the hours, and no mark that stands behind the minutes either.
+  let text := before ++ (if isLong then twoDigits h else toString h) ++ if isLong || m != 0 || s != 0 then behind else ""
+  format.replace "{0}" (v.withDigits text)
 
 /-- The zone that stands for a metazone in the region of the locale. -/
 def View.reference? (v : View) (metazone : String) : Option String :=
   v.directory.preferred[(metazone, v.region)]? <|> v.directory.preferred[(metazone, "001")]?
 
-/-- The name of a metazone with the country or the city of a zone behind it. -/
+/-- The name of a metazone with the country or the city of a zone behind it, and alone for a zone that is nowhere, such as `Etc/GMT`. -/
 def View.withPlace (v : View) (zone metazone name : String) : String :=
   let country := (v.directory.region[zone]?).bind fun region =>
     if v.directory.preferred[(metazone, region)]? == some zone then some (v.country region) else none
   let format := (v.text? ["fallbackFormat"]).getD "{1} ({0})"
-  filled format [country.getD (v.city zone), name]
+  match country <|> v.city? zone with
+  | some place => filled format [place, name]
+  | none => name
 
 /-- The name of a zone at an instant, in a form and long or short (`#Using_Time_Zone_Names`). Only a generic name has a place behind it: the clocks of a metazone
 show the same where it is standard time, or daylight saving time. -/

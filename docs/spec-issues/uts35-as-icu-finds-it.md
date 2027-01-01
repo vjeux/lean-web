@@ -26,6 +26,9 @@
 | Part 4, `#Element_dateTimeFormat` | Each length of a calendar inherits its pattern for a certain time by itself | The lengths are one entry, by the first locale that has such a pattern for one of them, and the others have its standard patterns |
 | Part 1, `#Lateral_Inheritance`, and the aliases of `root` for `timeFormats` | The times of a calendar that a locale has nothing of are those of the locale's Gregorian calendar | Dates, times and what joins them are one entry of a calendar, so the times are those of `root` too, where `root` has the dates |
 | Part 4, `#Calendar_Data`, the calendars of China and Korea | A day has the era that began last; the data have one, with the number 0 and without a name | Each cycle of sixty years is an era by its number, counted from the one that began in the Gregorian year -2636, and a range over two of them has two eras |
+| Part 4, `#Matching_Skeletons` | Two letters of a kind are a small distance from each other, and so are two widths of a word; the text has no numbers for them, and CLDR's own tests take the pattern for `vvvv` where `zzzz` is asked for | Letter and width are one number for each field, by which `zzzz` is nearer to `v` than to `vvvv` |
+| Part 4, `#availableFormats_appendItems` | A pattern keeps its period of a day, `a` or `B`, unless the request has `b` or `B` | It gets the one of the request, and that is `a` where the request has none |
+| Part 2, `#locale_display_name_algorithm` | Brackets inside of the name of any part become others where the pattern for the whole name has some | Those in the name of the language itself stay |
 
 **A program.**
 
@@ -38,10 +41,12 @@ print(zone("America/Phoenix"), "|", zone("America/Vancouver"));
 print(new Intl.DateTimeFormat("en", { timeStyle: "short", timeZone: "UTC" }).format(0).charCodeAt(5));
 print(new Intl.DisplayNames("en", { type: "language" }).of("zh-Hant-HK"), "|", new Intl.NumberFormat("tr", { style: "unit", unit: "percent" }).format(-3), "|", new Intl.DurationFormat("af", { style: "digital" }).format({ hours: 5, minutes: 6 }));
 print(["ak", "be"].map((locale) => new Intl.DateTimeFormat(locale, { calendar: locale === "ak" ? "indian" : "chinese", dateStyle: "medium", timeStyle: "full", timeZone: "UTC" }).format(1e12)).join(" | "));
+const time = (locale, options) => new Intl.DateTimeFormat(locale, { hour: "numeric", hour12: true, timeZone: "UTC", ...options }).format(1e12);
+print(time("es", { minute: "numeric", second: "numeric", timeZoneName: "long" }), "|", time("zh-Hant"), "|", new Intl.DisplayNames("en", { type: "language" }).of("hi-Latn"));
 ```
 
 **What the transcription does.** `Intl.Locales`, `Intl.Lists`, `Intl.Names`, `Intl.Numbers`, `Intl.Dates` and `Intl.Zones` have both: the rules of the text, which are what they do by themselves, and those of ICU behind the switch `asIcu`, which every profile sets (`Run.implementation`). The space is a function of its own there. [DIFFERENCES.md](../../DIFFERENCES.md) lists all of it, with the numbers of each run, and with what the text gives for five of these inputs.
 
-**What engines do.** All three print `1 7`, `10 o 11.000 | a ו׳`, `Mountain Standard Time | Pacific Time`, `32`, `Chinese (Traditional, Hong Kong SAR China) | -%3 | 5:06:00` and `Śaka 1923 Bhadra 18, 1:46:40 AN Amansan Kɔdinatɛde Berɛ | 2001 7 22, 01:46:40 Універсальны каардынаваны час`: Node 26.15.1 (V8 14.6), SpiderMonkey 162.0.2 and JavaScriptCore 331672@main were run on Dec 31 2026.
+**What engines do.** All three print `1 7`, `10 o 11.000 | a ו׳`, `Mountain Standard Time | Pacific Time`, `32`, `Chinese (Traditional, Hong Kong SAR China) | -%3 | 5:06:00` `Śaka 1923 Bhadra 18, 1:46:40 AN Amansan Kɔdinatɛde Berɛ | 2001 7 22, 01:46:40 Універсальны каардынаваны час` and `1:46:40 a. m. tiempo universal coordinado | 上午1時 | Hindi (Latin)`: Node 26.15.1 (V8 14.6), SpiderMonkey 162.0.2 and JavaScriptCore 331672@main were run on Dec 31 2026, and for the last line on Jan 1 2027.
 
 **Known elsewhere.** No report was looked for.

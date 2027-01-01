@@ -294,7 +294,7 @@ def CalendarData.interval (d : CalendarData) (request : Skeleton) (difference : 
   let time : Skeleton := (request.filter fun f => f.kind.any (!·.isOfDate)).filter fun f => !"OXx".toList.contains f.letter
   let date' := asked.filter fun f => f.kind.any (·.isOfDate)
   let time' := asked.filter fun f => f.kind.any (!·.isOfDate)
-  let whole (request : Skeleton) : Sides := wholeSides d.fallback (d.generator.best request false)
+  let whole (request : Skeleton) : Sides := wholeSides d.fallback (d.generator.best request { hours := false })
   let letter (c : Char) : Field := { letter := c, length := 1 }
   let isOfDate := difference.size ≤ Difference.day.size
   let ofTimes : Option Sides := (d.closest time').bind fun (i, found) =>
@@ -313,12 +313,12 @@ def CalendarData.interval (d : CalendarData) (request : Skeleton) (difference : 
       let more := (["d", "M", "y", "G"].zip [Difference.day, .month, .year, .era]).filter fun (c, k) => difference.size ≤ k.size && date.lengthOf c.front == 0
       if date.lengthOf (difference.letters.headD 'd') != 0 then none
       else some (whole ((more.map fun (c, _) => letter c.front) ++ request))
-    else ofTimes.map fun times => around readPattern d.glue times [(.shared, d.generator.best date false)]
+    else ofTimes.map fun times => around readPattern d.glue times [(.shared, d.generator.best date { hours := false })]
   match own with
   | some sides => some sides
   | none =>
-    if isUnseen (fieldsOf (d.generator.best request false)) difference then none
+    if isUnseen (fieldsOf (d.generator.best request { hours := false })) difference then none
     else if isOfDate || date'.isEmpty || time'.isEmpty then some (whole request)
-    else some (around readPattern d.glue (wholeSides d.fallback (d.generator.best time' false)) [(.shared, d.generator.best date' false)])
+    else some (around readPattern d.glue (wholeSides d.fallback (d.generator.best time' { hours := false })) [(.shared, d.generator.best date' { hours := false })])
 
 end Intl.Dates

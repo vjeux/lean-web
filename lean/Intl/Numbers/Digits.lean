@@ -66,20 +66,26 @@ def Digits.write (d : Digits) (signs : DigitSigns) (least : Nat) (digits scale :
 
 /-! ## Scientific notation (`#sci`) -/
 
-/-- What a scientific pattern says: its mantissa, how many digits the exponent has at least, and whether a positive one has a sign. -/
+/-- What a scientific pattern says: its mantissa, how many digits the exponent has at least, whether a positive one has a sign, and what stands around the number, as in `0.###E0 m/s`. -/
 structure Scientific where
+  before : List Piece := []
   mantissa : List Char
   leastExponent : Nat
   hasPlus : Bool
+  after : List Piece := []
 deriving DecidableEq, Repr, Inhabited
 
 /-- `#0.###E+00` -/
 def Scientific.read (s : String) : Option Scientific :=
-  match s.splitOn "E" with
-  | [mantissa, exponent] =>
-    let digits := exponent.toList.dropWhile (· == '+')
-    if digits.isEmpty || !digits.all (· == '0') || mantissa.contains ',' then none
-    else some { mantissa := mantissa.toList, leastExponent := digits.length, hasPlus := exponent.startsWith "+" }
+  let all := readQuotes false s.toList
+  let mantissa := (all.dropWhile fun c => !isOfNumber c).takeWhile isOfNumber
+  match (all.dropWhile fun c => !isOfNumber c).dropWhile isOfNumber with
+  | ('E', false) :: exponent =>
+    let hasPlus := exponent.head? == some ('+', false)
+    let exponent := if hasPlus then exponent.drop 1 else exponent
+    let digits := exponent.takeWhile (· == ('0', false))
+    if mantissa.isEmpty || digits.isEmpty || mantissa.any (·.1 == ',') then none
+    else some { before := readPieces (all.takeWhile fun c => !isOfNumber c), mantissa := mantissa.map (·.1), leastExponent := digits.length, hasPlus, after := readPieces (exponent.drop digits.length) }
   | _ => none
 
 /-- The most significant digits that a mantissa has; `none` where there is no limit. -/

@@ -24,13 +24,15 @@ deriving Repr, Inhabited
 
 /-- What a locale has for a calendar, as `Generator.best` needs it. -/
 structure Generator where
+  /-- Whether the closest pattern is found and adjusted as ICU does it, where the text has another rule. -/
+  asIcu : Bool := false
   available : List Available
   /-- What puts a missing field behind a pattern, by the name of its request. -/
   append : String → Option String
   /-- The name of a field, as `append` takes it for `{2}`. -/
   nameOf : Kind → String
-  /-- The pattern that joins a date and a time, by the length of the date: `full`, `long`, `medium` or `short`. -/
-  glue : String → String
+  /-- What joins the patterns that were found for the fields of a date and for those of a time. -/
+  join : (date time : Skeleton) → (ofDate ofTime : List Item) → List Item
   /-- What stands between the seconds and their fraction. -/
   decimal : String
 
@@ -71,7 +73,7 @@ structure Match where
 deriving Inhabited
 
 /-- How an available pattern fits a request; `none` when it has a field that nobody asked for. -/
-def matchOf (request : Skeleton) (a : Available) : Option Match :=
+def matchOf (distance : Field → Field → Nat) (request : Skeleton) (a : Available) : Option Match :=
   let kinds := a.skeleton.filterMap (·.kind)
   if kinds.any fun k => (request.find k).isNone then none
   else
@@ -87,26 +89,50 @@ def Match.isBetter (a b : Match) : Bool :=
   else if a.distance != b.distance then a.distance < b.distance
   else weightOf b.missing < weightOf a.missing
 
-def bestMatch (request : Skeleton) (all : List Available) : Option Match :=
-  all.foldl (init := none) fun best a => match matchOf request a, best with
+/-- How far the fields of a request are from those of a pattern, each by itself, from the smallest unit. -/
+def Available.byUnits (request : Skeleton) (a : Available) : List Nat :=
+  Kind.all.reverse.map fun k => ((request.find k).bind fun r => (a.skeleton.find k).map (distance r)).getD 0
+
+/-- The closest pattern for a request. Of two that are as close the text takes none: here it is the one that is closer in the smallest unit in which they are not as close, as CLDR's own tests have it, and in ICU the first
+one in the order of the data. -/
+def Generator.closest (g : Generator) (request : Skeleton) : Option Match :=
+  g.available.foldl (init := none) fun best a => match matchOf (if g.asIcu then distanceByIcu else distance) request a, best with
     | none, best => best
     | some m, none => some m
-    | some m, some best => if m.isBetter best then some m else some best
+    | some m, some best =>
+      let isFirst := m.isBetter best || !g.asIcu && !best.isBetter m && decide (m.found.byUnits request < best.found.byUnits request)
+      if isFirst then some m else some best
 
 /-! ## Adjusting it -/
 
+/-- Which numbers of a time are as wide as a request has them, and not as the locale writes them, which the text leaves to whoever asks (`#Matching_Skeletons`). In ICU, as the engines ask it, these are the hours alone. -/
+structure Widths where
+  hours : Bool := true
+  minutes : Bool := false
+  seconds : Bool := false
+deriving DecidableEq, Repr, Inhabited
+
+/-- Whether a field is as wide as a request has it. -/
+def Widths.has (w : Widths) : Kind → Bool
+  | .hour => w.hours
+  | .minute => w.minutes
+  | .second => w.seconds
+  | _ => true
+
 /-- A pattern whose fields are as wide as the request asks for (`#Matching_Skeletons`). A field keeps its width where the data has the skeleton of the pattern and this field has the width there that
-is asked for, or where a number would become a word or a word a number. Minutes and seconds keep theirs, and so do hours unless `hours` says that somebody asked for their width. -/
-def adjust (hours : Bool) (request : Skeleton) (a : Available) : List Item :=
+is asked for, or is a number there and a word in the pattern or the other way, and where a number would become a word or a word a number. A period of the day is the one that the pattern has, unless the request has
+`b` or `B` (`#availableFormats_appendItems`); in ICU it is always that of the request. -/
+def adjust (asIcu : Bool) (widths : Widths) (request : Skeleton) (a : Available) : List Item :=
   a.items.map fun
     | .literal t => .literal t
     | .field f => match f.kind.bind fun k => (request.find k).map (k, ·) with
       | none => .field f
       | some (k, r) =>
         let wanted := if r.letter == 'E' && r.length < 3 then 3 else r.length
-        let keeps := k == .minute || k == .second || (k == .hour && !hours) || a.isNamed && ((a.skeleton.find k).any (·.length == r.length) || f.isNumber != r.isNumber)
-        let letter := if [.hour, .month, .weekday].contains k || k == .year && r.letter != 'Y' then f.letter else r.letter
-        .field { letter, length := if keeps then f.length else wanted }
+        let ofData := (a.skeleton.find k).filter fun _ => a.isNamed
+        let keeps := !widths.has k || ofData.any fun s => s.length == r.length || !asIcu && s.isNumber != f.isNumber || f.isNumber != r.isNumber
+        let isOwn := [.hour, .month, .weekday].contains k || k == .year && r.letter != 'Y' || k == .period && r.letter == 'a' && !asIcu
+        .field { letter := if isOwn then f.letter else r.letter, length := if keeps then f.length else wanted }
 
 /-- A pattern with a fraction behind its seconds. -/
 def withFraction (decimal : String) (fraction : Field) (items : List Item) : List Item :=
@@ -126,31 +152,31 @@ def fillIn (places : List (Char × List Item)) : List (Char × Bool) → List It
 def fillPlaces (pattern : String) (places : List (Char × List Item)) : List Item := fillIn places (Numbers.readQuotes false pattern.toList)
 
 /-- Put the fields that a pattern does not have behind it: the closest pattern for all of them, then the one for those that this one does not have, and so on. -/
-def Generator.appendMissing (g : Generator) (hours : Bool) (request : Skeleton) : (fuel : Nat) → (items : List Item) → (missing : List Kind) → List Item
+def Generator.appendMissing (g : Generator) (widths : Widths) (request : Skeleton) : (fuel : Nat) → (items : List Item) → (missing : List Kind) → List Item
   | 0, items, _ => items
   | fuel + 1, items, missing =>
     if missing.isEmpty then items
     else if missing == [.fraction] && (request.find .second).isSome then match request.find .fraction with
       | some f => withFraction g.decimal f items
       | none => items
-    else match bestMatch (request.filter fun f => f.kind.any missing.contains) g.available with
+    else match g.closest (request.filter fun f => f.kind.any missing.contains) with
       | none => items
       | some m =>
         let found := missing.filter (!m.missing.contains ·)
         match found.foldl (fun last k => if last.all (·.index < k.index) then some k else last) none with
         | none => items
         | some last =>
-          let own := adjust hours request m.found
+          let own := adjust g.asIcu widths request m.found
           let items := match g.append (requestName last) with
             | some pattern => fillPlaces pattern [('0', items), ('1', own), ('2', [.literal (g.nameOf last)])]
             | none => items
-          g.appendMissing hours request fuel items m.missing
+          g.appendMissing widths request fuel items m.missing
 
 /-- The pattern for some fields of a date alone or of a time alone. -/
-def Generator.part (g : Generator) (request : Skeleton) (hours : Bool := true) : List Item :=
-  match bestMatch request g.available with
+def Generator.part (g : Generator) (request : Skeleton) (widths : Widths := {}) : List Item :=
+  match g.closest request with
   | none => []
-  | some m => g.appendMissing hours request 13 (adjust hours request m.found) m.missing
+  | some m => g.appendMissing widths request 13 (adjust g.asIcu widths request m.found) m.missing
 
 /-- Which of the patterns that join a date and a time is taken for a date (`#Missing_Skeleton_Fields`, step 3). -/
 def glueLength (date : Skeleton) : String :=
@@ -160,16 +186,42 @@ def glueLength (date : Skeleton) : String :=
   | none => "short"
 
 /-- The pattern for a request. -/
-def Generator.best (g : Generator) (request : Skeleton) (hours : Bool := true) : List Item :=
+def Generator.best (g : Generator) (request : Skeleton) (widths : Widths := {}) : List Item :=
   let request := request.whole
-  match bestMatch request g.available with
-  | some { found, missing := [], .. } => adjust hours request found
+  match g.closest request with
+  | some { found, missing := [], .. } => adjust g.asIcu widths request found
   | _ =>
     let date := request.filter fun f => f.kind.any (·.isOfDate)
     let time := request.filter fun f => f.kind.any (!·.isOfDate)
-    if time.isEmpty then g.part date hours
-    else if date.isEmpty then g.part time hours
-    else fillPlaces (g.glue (glueLength date)) [('0', g.part time hours), ('1', g.part date hours)]
+    if time.isEmpty then g.part date widths
+    else if date.isEmpty then g.part time widths
+    else g.join date time (g.part date widths) (g.part time widths)
+
+/-! ## Symbols of a request that no pattern has (`j`, `J`, `C`) -/
+
+/-- A request with the hours of a locale in the place of `j`, `J` and `C`: how many letters there are says whether the hour has two digits, and how wide the period of the day is. `C` takes the first of the
+region's hours, with its own kind of period (`#Time_Data`): all kinds are there. `J` has no period, so a pattern for hours up to 24 is looked for, whose letter `Generator.bestInRegion` puts right. -/
+def withHours (preferred : String) (allowed : List String) (s : Skeleton) : Skeleton :=
+  s.flatMap fun f =>
+    if f.letter == 'j' || f.letter == 'C' then
+      let own := if f.letter == 'j' then preferred else (allowed.head?).getD preferred
+      let hour := (own.toList.head?).getD 'H'
+      let isTwelve := hour == 'h' || hour == 'K'
+      let period := (own.toList.drop 1).head?.getD 'a'
+      let width := if f.length ≤ 2 then 1 else if f.length ≤ 4 then 4 else 5
+      { letter := hour, length := if f.length % 2 == 0 then 2 else 1 } :: if isTwelve then [{ letter := period, length := width }] else []
+    else if f.letter == 'J' then [{ letter := 'H', length := f.length }]
+    else [f]
+
+/-- The pattern for a request that can have `j`, `J` and `C`, by the hours of a region: the one that is preferred, and those that are allowed, `hB` or `H`. Hours that are asked for so are as wide as the locale has them. -/
+def Generator.bestInRegion (g : Generator) (preferred : String) (allowed : List String) (request : Skeleton) (widths : Widths := {}) : List Item :=
+  let isOpen := request.any fun f => "jJC".toList.contains f.letter
+  let items := g.best (withHours preferred allowed request) (if isOpen then { widths with hours := false } else widths)
+  if request.any fun f => f.letter == 'J' then
+    items.map fun
+      | .field f => .field (if f.isKind .hour then { f with letter := (preferred.toList.head?).getD 'H' } else f)
+      | literal => literal
+  else items
 
 /-! ## The patterns of a locale in their order -/
 

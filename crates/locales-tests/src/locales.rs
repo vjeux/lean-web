@@ -126,7 +126,7 @@ impl Suite for Locales {
 }
 
 /// What the names of the cases for each version begin with: nothing for that of the version set, `profiles/` for the first one that the engines bring, and `profiles-2/` for the next, where they bring different ones.
-fn below(version: usize) -> String {
+pub fn below(version: usize) -> String {
     match version {
         0 => String::new(),
         1 => "profiles/".to_string(),

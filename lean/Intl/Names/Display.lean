@@ -68,20 +68,25 @@ def View.withInnerBrackets (v : View) (s : String) : String :=
     let square := if pattern.contains '（' then [('（', '［'), ('）', '］')] else [('(', '['), (')', ']')]
     String.ofList (s.toList.map fun c => (square.lookup c).getD c)
   else if pattern.any isBracket then
+    -- Versions without these data have square brackets for round ones of the same width (revision 76).
+    let square := [('(', '['), (')', ']'), ('（', '［'), ('）', '］')]
     String.join (s.toList.map fun c =>
-      if isBracket c then (v.I.text? v.name ["characters", .of "nestedBracketReplacement" [("bracket", c.toString)]]).getD c.toString else c.toString)
+      if isBracket c then (v.I.text? v.name ["characters", .of "nestedBracketReplacement" [("bracket", c.toString)]]).getD ((square.lookup c).getD c).toString else c.toString)
   else s
 
 /-- Fill a pattern with two places. -/
 def fill (pattern a b : String) : String := filled pattern [a, b]
 
-/-- The name of a language identifier; `none` where a part of it has none. -/
-def View.language? (v : View) (combined : Bool) (id : LanguageId) : Option String := do
-  let (own, covered) ← v.longest? combined id
+/-- The name of a language identifier; `none` where a part of it has none, for ECMA-402 has the code of the whole then, or nothing (§12.5.2). With `byCodes` such a part has its code, as the text says. Brackets in the name of the language are as those
+in the others, but ICU and the engines leave these. -/
+def View.language? (v : View) (combined : Bool) (id : LanguageId) (byCodes : Bool := false) : Option String := do
+  let or (code : String) (name : Option String) : Option String := name <|> if byCodes then some code else none
+  let (own, covered) ← v.longest? combined id <|> if byCodes then some (id.language.getD "und", []) else none
+  let own := if v.I.asIcu then own else v.withInnerBrackets own
   let isLeft (subtag : String) : Bool := !covered.contains subtag
-  let scripts ← ((id.script.map Locale.titleCase).toList.filter isLeft).mapM v.script?
-  let regions ← ((id.region.map (·.map Char.toUpper)).toList.filter isLeft).mapM v.region?
-  let variants ← ((id.variants.map (·.map Char.toUpper)).filter isLeft).mapM v.variant?
+  let scripts ← ((id.script.map Locale.titleCase).toList.filter isLeft).mapM fun code => or code (v.script? code)
+  let regions ← ((id.region.map (·.map Char.toUpper)).toList.filter isLeft).mapM fun code => or code (v.region? code)
+  let variants ← ((id.variants.map (·.map Char.toUpper)).filter isLeft).mapM fun code => or code.toLower (v.variant? code)
   let qualifying := (scripts ++ regions ++ variants).map v.withInnerBrackets
   let pattern (which : String) : Option String := v.I.text? v.name ["localeDisplayNames", "localeDisplayPattern", (which : String)]
   match qualifying with

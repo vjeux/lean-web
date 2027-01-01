@@ -1,0 +1,249 @@
+# cldr with the version set `latest`: the slices that run, and every run in them that does not
+# pass, or not while a landing waits (spec 004 FR4, FR5, FR10), under what it says.
+# `cargo xtask conformance cldr --update` writes this file from a run with the cycle's budget;
+# a commit that adds runs says why in its message.
+#
+# <status>: <why>
+# <status> (<what explains it>): <why>
+#   <test> [<modes>], or only the name of a case that has none
+#   <directory>/ (<all its runs> runs)
+#
+# What explains a run is a page of this repository, a requirement, or `after <version>` for a test
+# of what came after that version (spec 004 FR16). It is written by hand, and stays as long as the
+# run says the same.
+
+run datetime
+run decimal
+run localeIdentifiers
+run profiles
+run profiles-2
+run rbnf
+run samples
+run segmentation
+
+fail (docs/spec-issues/cldr-test-data.md): 1 of 1 are others, such as C: `B h`, and the file has `h a`
+  datetime/patterns-with-allowed-hours/mr/roc
+  datetime/patterns-with-allowed-hours/pa/islamic-civil
+  datetime/patterns-with-allowed-hours/pa/roc
+  datetime/patterns-with-allowed-hours/pa_Guru/islamic-rgsa
+  datetime/patterns-with-allowed-hours/pa_Guru/islamic-tbla
+
+fail (docs/spec-issues/cldr-test-data.md): 1 of 1 are others, such as C: `h B`, and the file has `h a`
+  datetime/patterns-with-allowed-hours/gu/indian
+  datetime/patterns-with-allowed-hours/gu/islamic-umalqura
+  datetime/patterns-with-allowed-hours/kn/islamic
+
+fail (docs/spec-issues/cldr-test-data.md): 1 of 1 are others, such as CC: `B h`, and the file has `h a`
+  datetime/patterns-with-allowed-hours/pa_Guru/islamic-umalqura
+
+fail (docs/spec-issues/cldr-test-data.md): 1 of 1 are others, such as CC: `h B`, and the file has `h a`
+  datetime/patterns-with-allowed-hours/kn/dangi
+
+fail (docs/spec-issues/cldr-test-data.md): 1 of 1 are others, such as CC: `h B`, and the file has `h a`
+  datetime/patterns-with-allowed-hours/gu/islamic
+  datetime/patterns-with-allowed-hours/kn/ethiopic
+
+fail (docs/spec-issues/cldr-test-data.md): 1 of 1 are others, such as CCCC: `BBBB h`, and the file has `h aaaa`
+  datetime/patterns-with-allowed-hours/ml/ethiopic
+  datetime/patterns-with-allowed-hours/pa_Guru/indian
+
+fail (docs/spec-issues/cldr-test-data.md): 1 of 1 are others, such as CCCC: `h BBBB`, and the file has `h aaaa`
+  datetime/patterns-with-allowed-hours/gu/coptic
+
+fail (docs/spec-issues/cldr-test-data.md): 1 of 1 are others, such as CCCCC: `BBBBB h`, and the file has `h aaaaa`
+  datetime/patterns-with-allowed-hours/ml/islamic-tbla
+  datetime/patterns-with-allowed-hours/mr/coptic
+  datetime/patterns-with-allowed-hours/mr/islamic-civil
+  datetime/patterns-with-allowed-hours/pa_Guru/persian
+  datetime/patterns-with-allowed-hours/ta/islamic-civil
+
+fail (docs/spec-issues/cldr-test-data.md): 1 of 1 are others, such as CCCCCC: `h BBBBB`, and the file has `h aaaaa`
+  datetime/patterns-with-allowed-hours/kn/hebrew
+
+fail (docs/spec-issues/cldr-test-data.md): 1 of 1 are others, such as CCCCCCm: `BBBBB h:mm`, and the file has `h:mm aaaaa`
+  datetime/patterns-with-allowed-hours/ta/persian
+  datetime/patterns-with-allowed-hours/te/islamic-rgsa
+
+fail (docs/spec-issues/cldr-test-data.md): 1 of 1 are others, such as CCCCCCm: `h:mm BBBBB`, and the file has `h:mm aaaaa`
+  datetime/patterns-with-allowed-hours/kn/coptic
+  datetime/patterns-with-allowed-hours/kn/roc
+
+fail (docs/spec-issues/cldr-test-data.md): 1 of 1 are others, such as CCCCCm: `BBBBB h:mm`, and the file has `h:mm aaaaa`
+  datetime/patterns-with-allowed-hours/hi/hebrew
+  datetime/patterns-with-allowed-hours/hi/indian
+  datetime/patterns-with-allowed-hours/te/islamic-umalqura
+
+fail (docs/spec-issues/cldr-test-data.md): 1 of 1 are others, such as CCCCCm: `h:mm BBBBB`, and the file has `h:mm aaaaa`
+  datetime/patterns-with-allowed-hours/pa/dangi
+
+fail (docs/spec-issues/cldr-test-data.md): 1 of 1 are others, such as CCCCm: `BBBB h:mm`, and the file has `h:mm aaaa`
+  datetime/patterns-with-allowed-hours/pa/islamic-tbla
+  datetime/patterns-with-allowed-hours/pa_Guru/roc
+
+fail (docs/spec-issues/cldr-test-data.md): 1 of 1 are others, such as CCCm: `BBBB h:mm`, and the file has `h:mm aaaa`
+  datetime/patterns-with-allowed-hours/hi/ethiopic
+  datetime/patterns-with-allowed-hours/pa/indian
+  datetime/patterns-with-allowed-hours/te/hebrew
+
+fail (docs/spec-issues/cldr-test-data.md): 1 of 1 are others, such as CCm: `B h:mm`, and the file has `h:mm a`
+  datetime/patterns-with-allowed-hours/hi/persian
+  datetime/patterns-with-allowed-hours/pa/islamic
+  datetime/patterns-with-allowed-hours/ta/islamic
+  datetime/patterns-with-allowed-hours/ta/islamic-rgsa
+
+fail (docs/spec-issues/cldr-test-data.md): 1 of 1 are others, such as CCm: `h:mm B`, and the file has `h:mm a`
+  datetime/patterns-with-allowed-hours/gu/dangi
+
+fail (docs/spec-issues/cldr-test-data.md): 1 of 1 are others, such as Cm: `B h:mm`, and the file has `h:mm a`
+  datetime/patterns-with-allowed-hours/mr/indian
+  datetime/patterns-with-allowed-hours/pa/islamic-umalqura
+  datetime/patterns-with-allowed-hours/ta/hebrew
+  datetime/patterns-with-allowed-hours/te/ethiopic
+
+fail (docs/spec-issues/cldr-test-data.md): 1 of 1 are others, such as Cms: `B h:mm:ss`, and the file has `h:mm:ss a`
+  datetime/patterns-with-allowed-hours/hi/gregorian
+  datetime/patterns-with-allowed-hours/hi/islamic-rgsa
+  datetime/patterns-with-allowed-hours/hi/japanese
+  datetime/patterns-with-allowed-hours/ml/buddhist
+  datetime/patterns-with-allowed-hours/ml/gregorian
+  datetime/patterns-with-allowed-hours/mr/islamic-tbla
+  datetime/patterns-with-allowed-hours/mr/japanese
+  datetime/patterns-with-allowed-hours/pa/buddhist
+  datetime/patterns-with-allowed-hours/pa_Guru/gregorian
+  datetime/patterns-with-allowed-hours/pa_Guru/japanese
+  datetime/patterns-with-allowed-hours/ta/buddhist
+  datetime/patterns-with-allowed-hours/te/islamic
+  datetime/patterns-with-allowed-hours/te/japanese
+
+fail (docs/spec-issues/cldr-test-data.md): 1 of 1 are others, such as Cms: `h:mm:ss B`, and the file has `h:mm:ss a`
+  datetime/patterns-with-allowed-hours/gu/chinese
+  datetime/patterns-with-allowed-hours/gu/gregorian
+  datetime/patterns-with-allowed-hours/kn/buddhist
+  datetime/patterns-with-allowed-hours/kn/gregorian
+  datetime/patterns-with-allowed-hours/kn/islamic-civil
+  datetime/patterns-with-allowed-hours/kn/japanese
+  datetime/patterns-with-allowed-hours/pa/chinese
+  datetime/patterns-with-allowed-hours/pa_Guru/chinese
+
+fail (docs/spec-issues/cldr-test-data.md): 1 of 1 are others, such as Cms: `h:mm:ss B`, and the file has `hh:mm:ss a`
+  datetime/patterns-with-allowed-hours/gu/buddhist
+  datetime/patterns-with-allowed-hours/gu/japanese
+
+fail (docs/spec-issues/cldr-test-data.md): 2 of 2 are others, such as C: `B h`, and the file has `h a`
+  datetime/patterns-with-allowed-hours/hi/roc
+  datetime/patterns-with-allowed-hours/ml/islamic
+  datetime/patterns-with-allowed-hours/pa/coptic
+
+fail (docs/spec-issues/cldr-test-data.md): 2 of 2 are others, such as CCCCCCm: `BBBBB h:mm`, and the file has `h:mm aaaaa`
+  datetime/patterns-with-allowed-hours/ml/islamic-civil
+  datetime/patterns-with-allowed-hours/te/islamic-tbla
+
+fail (docs/spec-issues/cldr-test-data.md): 2 of 2 are others, such as CCCCCm: `BBBBB h:mm`, and the file has `h:mm aaaaa`
+  datetime/patterns-with-allowed-hours/ta/islamic-umalqura
+
+fail (docs/spec-issues/cldr-test-data.md): 2 of 2 are others, such as CCCCCm: `h:mm BBBBB`, and the file has `h:mm aaaaa`
+  datetime/patterns-with-allowed-hours/te/dangi
+
+fail (docs/spec-issues/cldr-test-data.md): 2 of 2 are others, such as CCCCm: `BBBB h:mm`, and the file has `h:mm aaaa`
+  datetime/patterns-with-allowed-hours/pa_Guru/coptic
+
+fail (docs/spec-issues/cldr-test-data.md): 2 of 2 are others, such as CCCm: `h:mm BBBB`, and the file has `h:mm aaaa`
+  datetime/patterns-with-allowed-hours/mr/dangi
+
+fail (docs/spec-issues/cldr-test-data.md): 2 of 2 are others, such as Cms: `B h:mm:ss`, and the file has `h:mm:ss a`
+  datetime/patterns-with-allowed-hours/hi/buddhist
+  datetime/patterns-with-allowed-hours/mr/buddhist
+  datetime/patterns-with-allowed-hours/mr/gregorian
+  datetime/patterns-with-allowed-hours/pa/gregorian
+  datetime/patterns-with-allowed-hours/pa_Guru/buddhist
+  datetime/patterns-with-allowed-hours/ta/japanese
+  datetime/patterns-with-allowed-hours/te/buddhist
+
+fail (docs/spec-issues/cldr-test-data.md): 2 of 2 are others, such as Cms: `h:mm:ss B`, and the file has `h:mm:ss a`
+  datetime/patterns-with-allowed-hours/hi/chinese
+  datetime/patterns-with-allowed-hours/kn/chinese
+  datetime/patterns-with-allowed-hours/ml/chinese
+  datetime/patterns-with-allowed-hours/mr/chinese
+  datetime/patterns-with-allowed-hours/ta/chinese
+  datetime/patterns-with-allowed-hours/te/chinese
+  datetime/patterns-with-allowed-hours/te/gregorian
+
+fail (docs/spec-issues/cldr-test-data.md): 3 of 3 are others, such as Cms: `B h:mm:ss`, and the file has `h:mm:ss a`
+  datetime/patterns-with-allowed-hours/ml/japanese
+  datetime/patterns-with-allowed-hours/pa/japanese
+  datetime/patterns-with-allowed-hours/ta/gregorian
+
+fail (docs/spec-issues/cldr-test-data.md): 5 of 5 are others, such as 0.0: `[0E0]`, and the file has `0E0`
+  decimal/gu/scientific
+  decimal/hi/scientific
+  decimal/hi_Latn/scientific
+  decimal/pa/scientific
+
+fail (docs/spec-issues/cldr-test-data.md): 5 of 5 are others, such as 0.0: `[०E०]`, and the file has `०E०`
+  decimal/mr/scientific
+
+fail (docs/spec-issues/cldr-test-data.md): 5 of 5 are others, such as 0.0: `nothing`, and the file has `0E0`
+  decimal/lo/scientific
+  decimal/si/scientific
+
+fail (docs/spec-issues/cldr-test-data.md): most: `qaa-Cyrl-CH`, and the file has `nothing`
+  localeIdentifiers/likely/qaa-Cyrl-CH
+  profiles-2/localeIdentifiers/likely/qaa-Cyrl-CH
+  profiles/localeIdentifiers/likely/qaa-Cyrl-CH
+
+fail (docs/spec-issues/cldr-test-data.md): text: `12:00:00 AM`, and the file has `12:00:00 ก่อนเที่ยง`
+  datetime/dates/th_TH/222
+  datetime/dates/th_TH/225
+  datetime/dates/th_TH/228
+  profiles-2/datetime/dates/th_TH/222
+  profiles-2/datetime/dates/th_TH/225
+  profiles-2/datetime/dates/th_TH/228
+  profiles/datetime/dates/th_TH/222
+  profiles/datetime/dates/th_TH/225
+  profiles/datetime/dates/th_TH/228
+
+fail (docs/spec-issues/cldr-test-data.md): text: `12:00:00 PM`, and the file has `12:00:00 หลังเที่ยง`
+  datetime/dates/th_TH/224
+  datetime/dates/th_TH/227
+  datetime/dates/th_TH/230
+  profiles-2/datetime/dates/th_TH/224
+  profiles-2/datetime/dates/th_TH/227
+  profiles-2/datetime/dates/th_TH/230
+  profiles/datetime/dates/th_TH/224
+  profiles/datetime/dates/th_TH/227
+  profiles/datetime/dates/th_TH/230
+
+fail (docs/spec-issues/cldr-test-data.md): text: `8:50:07 AM`, and the file has `8:50:07 ก่อนเที่ยง`
+  datetime/dates/th_TH/223
+  datetime/dates/th_TH/226
+  datetime/dates/th_TH/229
+  profiles-2/datetime/dates/th_TH/223
+  profiles-2/datetime/dates/th_TH/226
+  profiles-2/datetime/dates/th_TH/229
+  profiles/datetime/dates/th_TH/223
+  profiles/datetime/dates/th_TH/226
+  profiles/datetime/dates/th_TH/229
+
+fail (docs/spec-issues/cldr-test-data.md): text: `٢٤‏/٩, ١٢:٠٠:٠٠ ص توقيت أديليد`, and the file has `٢٤‏/٩، ١٢:٠٠:٠٠ ص توقيت أديليد`
+  profiles-2/datetime/dates/ar_SA/127
+  profiles-2/datetime/dates/ar_SA/131
+  profiles/datetime/dates/ar_SA/127
+  profiles/datetime/dates/ar_SA/131
+
+fail (docs/spec-issues/cldr-test-data.md): text: `٢٤‏/٩, ١٢:٠٠:٠٠ ص غرينتش+٠`, and the file has `٢٤‏/٩، ١٢:٠٠:٠٠ ص غرينتش+٠`
+  profiles-2/datetime/dates/ar_SA/122
+  profiles-2/datetime/dates/ar_SA/130
+  profiles-2/datetime/dates/ar_SA/134
+  profiles/datetime/dates/ar_SA/122
+  profiles/datetime/dates/ar_SA/130
+  profiles/datetime/dates/ar_SA/134
+
+fail (docs/spec-issues/cldr-test-data.md): text: `٢٤‏/٩, ١٢:٠٠:٠٠ ص غرينتش+٠٠:٠٠`, and the file has `٢٤‏/٩، ١٢:٠٠:٠٠ ص غرينتش+٠٠:٠٠`
+  profiles-2/datetime/dates/ar_SA/126
+  profiles/datetime/dates/ar_SA/126
+
+fail (docs/spec-issues/cldr-test-data.md): text: `٢٤‏/٩, ١٢:٠٠:٠٠ ص غرينتش+١٠:٣٠`, and the file has `٢٤‏/٩، ١٢:٠٠:٠٠ ص غرينتش+١٠:٣٠`
+  profiles-2/datetime/dates/ar_SA/123
+  profiles-2/datetime/dates/ar_SA/135
+  profiles/datetime/dates/ar_SA/123
+  profiles/datetime/dates/ar_SA/135

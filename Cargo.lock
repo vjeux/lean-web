@@ -500,6 +500,7 @@ dependencies = [
  "anyhow",
  "cldr",
  "conformance",
+ "serde",
  "serde_json",
 ]
 
