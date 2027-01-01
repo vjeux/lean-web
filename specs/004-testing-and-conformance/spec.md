@@ -196,6 +196,7 @@ The proofs are checked by Lean's kernel; what they are *about* is the semantics,
 | FR10 | `what_takes_longest_starts_first` | integration, unit |
 | FR10 | `what_works_before_it_reads_is_found` | integration, unit |
 | FR10 | `who_gives_way_loses_least` | integration, unit |
+| FR10 | `xtask axioms` (what is made again with each call, in every library; `axioms_refuses_each_fault`) | integration, unit |
 | FR10 | `xtask full-check --cycle` | integration, unit |
 | FR10 | `xtask full-check --landing` (prints its wall time, and says when it is past 5 minutes) | integration, unit |
 | FR11 | `xtask spec-check --coverage` (every requirement of an Active spec has a resolving entry) | integration |

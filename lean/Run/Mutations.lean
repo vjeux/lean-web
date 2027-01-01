@@ -94,18 +94,27 @@ def editionOf (before p : Notation.Program) (module : Prods) : Except String Edi
   let first := CG.firsts lexer.C (PatternParser.size lexer) 16
   return { source, roles := ← roles G, module := ofModules, moduleRoles := ← roles module, texts, patterns := { lexer, asked := (PatternParser.findAsked lexer first masks).1, groups := PatternParser.groupsOf ordered } }
 
-open EcmaParse Es2026.AnnexB.Next.Later in
 /-- The goal symbols whose texts a parser can read otherwise when it has a change in this part. A text that is no source text goes by what its goal symbol leads to. Source text goes by all that it's made of: its tokens, what
 stands between them, and what a cover grammar is parsed again as. -/
-def goalsOf (G : Prods) (part : Mutation.Part) : Name → Bool :=
+structure Goals where
+  /-- Of each goal symbol of a text that is no source text, whether the change is of what it leads to. -/
+  ofTexts : List (Name × Bool)
+  /-- Whether it is of source text. -/
+  ofSource : Bool
+
+open EcmaParse Es2026.AnnexB.Next.Later in
+/-- What is asked of a part once, and not with each text: it goes through what all goal symbols lead to. -/
+def goalsOf (G : Prods) (part : Mutation.Part) : Goals :=
   let leads (goals : List Name) : Bool := match part with
     | .production q => (reached G (2 ^ 16) goals []).any (Nat.beq q.nt)
     | _ => false
   let ofSource := match part with
     | .production _ => leads (n%"HTMLCloseComment" :: (Es2026.lexicalGoals ++ Es2026.laterSourceGoals).map (·.1))
     | _ => part.isOfParser
-  let ofTexts := (n%"Pattern" :: n%"JSONText" :: allTextGoals.map (·.1)).eraseDups.map fun goal => (goal, leads [goal])
-  fun goal => (ofTexts.lookup goal).getD ofSource
+  { ofTexts := (n%"Pattern" :: n%"JSONText" :: allTextGoals.map (·.1)).eraseDups.map fun goal => (goal, leads [goal]), ofSource }
+
+/-- Whether a text of this goal symbol can be read otherwise. -/
+def Goals.concerns (goals : Goals) (goal : Name) : Bool := (goals.ofTexts.lookup goal).getD goals.ofSource
 
 /-- Say of the texts of a directory that somebody names whether a changed parser reads them otherwise, as long as there are names. Only those are parsed that it can read otherwise: with one of these goal symbols, and with all
 of these words in them. -/
@@ -208,7 +217,7 @@ def main (args : List String) : IO UInt32 := do
       | false, _, "--tells" :: _ => refuse s!"the parser is the same with change number {n}"
       | false, _, _ => answer (fun _ => p) fun _ => return pure ()
       | true, .ok edition, ["--tells", directory] => do
-        sayWhichTell edition.ops (goalsOf standard.productions part) x.words directory (← IO.getStdin) (← IO.getStdout)
+        sayWhichTell edition.ops (goalsOf standard.productions part).concerns x.words directory (← IO.getStdin) (← IO.getStdout)
         return 0
       | true, .ok edition, _ => answer (fun _ => p) (fun _ => return pure ()) edition.ops
       | true, .error why, _ => refuse why

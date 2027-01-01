@@ -17,7 +17,8 @@ It prints one line per fact, with tabs between the fields:
 * `theorem  <module>  <name>  <axioms, separated by commas>` for every theorem written in a source file;
 * `wrong  <module>  <name>  <what is wrong with it>` for everything the specs forbid;
 * `silent  <module>  <name>  <function>` for every definition that uses a function which goes on silently outside of the bounds;
-* `late  <module>  <name>  <function>  <theorem>` for every definition whose compiled code calls a function that a `@[csimp]` theorem replaces.
+* `late  <module>  <name>  <function>  <theorem>` for every definition whose compiled code calls a function that a `@[csimp]` theorem replaces;
+* `made  <module>  <name>` for every definition that makes something with `let` or `match` before it is the function that its type says, and so again with each call.
 
 It follows every constant that a statement or a proof uses, in the declarations the kernel checked;
 it does not use what Lean records about them on the side.
@@ -151,6 +152,46 @@ def late (replaced : NameMap Compiler.CSimp.Entry) : IR.Decl → List (Name × N
 
 def fact (fields : List String) : IO Unit := IO.println ("\t".intercalate fields)
 
+/-! ## What makes something before it is a function
+
+The same as `nothing_before_a_function` of `lean/Ecma/Meta/Before.lean`, which this program cannot import: it is compiled by itself. A definition that makes something with `let` or `match` and is only then the
+function that its type says has it made again with each call; a table of the genders of CLDR's locales was made 134,559 times so. -/
+
+/-- What a `match` is about, and its branches without the names that they give to parts. -/
+def branches? (env : Environment) (e : Expr) : Option (Array Expr × Array Expr) := do
+  let .const name _ := e.getAppFn | none
+  let info ← Meta.Match.Extension.getMatcherInfo? env name
+  let arguments := e.getAppArgs
+  let strip (count : Nat) (branch : Expr) : Expr := count.fold (init := branch) fun _ _ e => match e with | .lam _ _ body _ => body | e => e
+  let branches := (Array.range info.altNumParams.size).filterMap fun i => arguments[info.getFirstAltPos + i]?.map (strip (info.altNumParams[i]?.getD 0))
+  return (arguments.extract info.getFirstDiscrPos (info.getFirstDiscrPos + info.numDiscrs), branches)
+
+/-- Whether something is computed for a value: a pair of names costs nothing, and one with a call in it does. -/
+def isMade (env : Environment) : Nat → Expr → Bool
+  | 0, _ => false
+  | fuel + 1, e => match e.consumeMData with
+    | .app .. => match e.consumeMData.getAppFn with
+      | .const name _ => !(env.isConstructor name || env.isProjectionFn name) || e.consumeMData.getAppArgs.any fun a => !a.consumeMData.isLambda && isMade env fuel a
+      | _ => true
+    | _ => false
+
+/-- Whether a body makes something before it is a function. -/
+def makesBefore (env : Environment) : (fuel : Nat) → Expr → Bool
+  | 0, _ => false
+  | fuel + 1, e => match e with
+    | .lam _ _ body _ => makesBefore env fuel body
+    | .mdata _ body => makesBefore env fuel body
+    | .letE _ _ value body _ => (value.consumeMData.isApp && isFunction fuel body) || makesBefore env fuel body
+    | e => (branches? env e).any fun (values, branches) => branches.any fun branch => (values.any (isMade env 20) && isFunction fuel branch) || makesBefore env fuel branch
+where
+  isFunction : Nat → Expr → Bool
+    | 0, _ => false
+    | fuel + 1, e => match e with
+      | .letE _ _ _ body _ => isFunction fuel body
+      | .mdata _ body => isFunction fuel body
+      | .lam .. => true
+      | e => (branches? env e).any fun (_, branches) => branches.any (isFunction fuel)
+
 /-- Print the facts about `modules`. -/
 def judge (modules : Array Name) (listed : NameSet) : IO Unit := do
   let env ← importModules (modules.map ({ module := · })) {}
@@ -181,6 +222,11 @@ def judge (modules : Array Name) (listed : NameSet) : IO Unit := do
       let its := axioms.filterMap fun (ax, next) => if next.contains name then some ax.toString else none
       fact ["theorem", module.toString, name.toString, ",".intercalate (its.qsort (· < ·)).toList]
   -- A theorem is not run, and may say something about them. Private definitions of two modules can have one name.
+  -- What is made again with each call: the programs of the suites import modules of tests too.
+  for (module, name, info) in mine do
+    if let .defnInfo d := info then
+      if !name.isInternalDetail && makesBefore env 1000 d.value then
+        fact ["made", module.toString, name.toString]
   let mut said : Std.HashSet (Name × Name × Name) := {}
   for (module, name, info) in mine.filter (·.2.2 matches .defnInfo _ | .opaqueInfo _) do
     for other in silent.filter (uses info).contains do

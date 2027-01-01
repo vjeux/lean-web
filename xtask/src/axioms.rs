@@ -57,6 +57,7 @@ pub fn check_libraries(repo: &Repo, libraries: &[&str], summary: bool, by_stock:
             Fact::Late { module, name, function, theorem } => {
                 findings.push(is_late(module, &paths, name, function, theorem))
             }
+            Fact::Made { module, name } => findings.extend(is_made_again(module, &paths, name)),
         }
     }
     let verdict = tree::report("axioms", &mut findings);
@@ -130,6 +131,11 @@ pub enum Fact {
         function: String,
         theorem: String,
     },
+    /// A definition that makes something before it is the function that its type says, and so again with each call.
+    Made {
+        module: String,
+        name: String,
+    },
 }
 
 impl Fact {
@@ -165,6 +171,16 @@ fn is_late(module: &str, paths: &BTreeMap<&str, &str>, name: &str, function: &st
     Finding::new(paths.get(module).copied().unwrap_or(module), 0, message)
 }
 
+/// What is wrong with a definition that makes something with `let` or `match` before it is a function: the compiler gives it all of its arguments at once, so that is made again with each call, also where
+/// somebody keeps it with the first ones to ask it often. No result is wrong by that (Jan 1 2027: a table of the genders of CLDR's locales was made 134,559 times for the dates of one locale).
+/// A module of tests is left out: what it makes is asked for once, and `Run.OnceTest` has such definitions to show what the command refuses.
+fn is_made_again(module: &str, paths: &BTreeMap<&str, &str>, name: &str) -> Option<Finding> {
+    let message = format!(
+        "`{name}` makes something before it is the function that its type says, so the compiled code makes it again with each call: have a structure with what is made, and a function of it (spec 004 FR10)"
+    );
+    (!deps::is_test(module)).then(|| Finding::new(paths.get(module).copied().unwrap_or(module), 0, message))
+}
+
 /// Run the program on modules that can be imported together.
 fn facts_of(program: &mut Command, modules: &[&str]) -> Result<Vec<Fact>> {
     let text = processes::answer(program, &modules.join("\n")).context(PROGRAM)?;
@@ -177,6 +193,7 @@ fn facts_of(program: &mut Command, modules: &[&str]) -> Result<Vec<Fact>> {
             ["silent", module, name, function] => {
                 Ok(Fact::Silent { module: module.into(), name: name.into(), function: function.into() })
             }
+            ["made", module, name] => Ok(Fact::Made { module: module.into(), name: name.into() }),
             ["late", module, name, function, theorem] => Ok(Fact::Late {
                 module: module.into(),
                 name: name.into(),
@@ -267,6 +284,12 @@ theorem saysOfIt (b : ByteArray) : b.get! 0 = b.get! 0 := rfl
 def sliced (b : ByteArray) (a : Array Nat) : UInt8 × Nat := (b.toByteSlice.get! 9, (a.toSubarray 0 2).get! 9)
 partial def rounds (b : ByteArray) (n : Nat) : UInt8 := if n = 0 then b.get! 0 else rounds b (n - 1)
 def matched (b : ByteArray) : Nat → UInt8 | 0 => 0 | n + 1 => b.get! n + matched b n
+def square (n : Nat) : Nat → Option Nat :=
+  let table := (List.range n).map fun k => (k, k * k)
+  fun k => table.lookup k
+def fromTable (table : List (Nat × Nat)) : Nat → Option Nat :=
+  let own := table
+  fun k => own.lookup k
 ";
 
     /// The facts about modules of a test, which stock Lean builds from their sources, each by itself.
@@ -302,6 +325,9 @@ def matched (b : ByteArray) : Nat → UInt8 | 0 => 0 | n + 1 => b.get! n + match
                 Fact::Late { name, function, .. } => {
                     wrong.push(format!("{name} is before what is for {function}"))
                 }
+                Fact::Made { name, .. } => {
+                    wrong.push(format!("{name} makes something before it is a function"))
+                }
             }
         }
         wrong.sort();
@@ -312,7 +338,7 @@ def matched (b : ByteArray) : Nat → UInt8 | 0 => 0 | n + 1 => b.get! n + match
     /// `partial` definition or an override, is refused with the way it got there; so is an override
     /// that is not listed. The others are accepted. What a listed override runs, and nothing else, may rest on the axioms that
     /// Lean has for its compiler; `counting` and its `helper` do, and `stray`, which no override runs, may not. A definition that reads on
-    /// outside of the bounds is found, and a theorem that says something of such a read is not.
+    /// outside of the bounds is found, and a theorem that says something of such a read is not. So is a definition that makes a table before it is a function (spec 004 FR10), and not one that only names an argument.
     #[test]
     fn axioms_refuses_each_fault() {
         let list = "| `tested` | a test |\n| `counted` | another one |\n| `ran` | a third |\n";
@@ -335,6 +361,7 @@ def matched (b : ByteArray) : Nat → UInt8 | 0 => 0 | n + 1 => b.get! n + match
             "sliced uses Subarray.get!",
             "slow is `implemented_by fast`, reached by `usesImplementedBy` → `slow`",
             "sorryAx is an axiom, reached by `usesSorry` → `sorryAx`",
+            "square makes something before it is a function",
             "usesNative._native.native_decide.ax_1_1 is an axiom, reached by `usesNative` → `usesNative._native.native_decide.ax_1_1`",
         ];
         assert_eq!(wrong, expected);
@@ -343,6 +370,15 @@ def matched (b : ByteArray) : Nat → UInt8 | 0 => 0 | n + 1 => b.get! n + match
         assert_eq!(rests["classical"], "Classical.choice,Quot.sound,propext");
         assert_eq!(rests["usesCounted"], "");
         assert_eq!(rests.len(), 12);
+    }
+
+    /// spec 004 FR10: what is made again with each call is refused in every library, and not in a module of tests.
+    #[test]
+    fn what_is_made_again_is_refused_outside_of_tests() {
+        let paths = [("Run.Mutations", "lean/Run/Mutations.lean")].into();
+        let of = |module: &str| is_made_again(module, &paths, "goalsOf").map(|finding| finding.to_string());
+        assert!(of("Run.Mutations").is_some_and(|said| said.starts_with("lean/Run/Mutations.lean") && said.contains("`goalsOf`")));
+        assert_eq!(of("Run.OnceTest"), None);
     }
 
     /// spec 005 FR15: what goes on silently outside of the bounds is refused in every library and every runner, with what to write in its
