@@ -12,6 +12,7 @@ use crate::{gates, generate};
 
 /// The folders of `subprojects/`, and the Lean libraries of each.
 pub const SUB_PROJECTS: &[(&str, &[&str])] = &[
+    ("c-cpp", &["IsoC", "IsoCpp"]),
     ("codecs", &["Codecs", "Mp4"]),
     ("compression", &["Compression"]),
     ("crypto", &["Crypto"]),
@@ -171,12 +172,27 @@ fn search() -> u64 {
     30
 }
 
+/// A string, or a list of some.
+fn one_or_more<'de, D: serde::Deserializer<'de>>(given: D) -> std::result::Result<Vec<String>, D::Error> {
+    #[derive(Deserialize)]
+    #[serde(untagged)]
+    enum Given {
+        One(String),
+        More(Vec<String>),
+    }
+    Ok(match Given::deserialize(given)? {
+        Given::One(one) => vec![one],
+        Given::More(all) => all,
+    })
+}
+
 /// `[package.metadata.gen]`: its program is a generator, as `generate.rs` says.
 #[derive(Clone, Debug, PartialEq, Eq, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Generates {
-    /// The directory that it writes, from the folder of the sub-project.
-    pub writes: String,
+    /// The directory that it writes, from the folder of the sub-project, or a list of several: one for each library that it makes something of.
+    #[serde(deserialize_with = "one_or_more")]
+    pub writes: Vec<String>,
     /// Whether it lists the clauses of a standard, and which are transcribed.
     #[serde(default)]
     pub transcribes: bool,
@@ -437,9 +453,12 @@ mod tests {
         let generates = found[0].metadata.generates.as_ref().unwrap();
         assert_eq!(
             (&generates.writes[..], &generates.checks[..]),
-            ("lean/Fonts/Gen/", &["lean/**.lean".to_string()][..])
+            (&["lean/Fonts/Gen/".to_string()][..], &["lean/**.lean".to_string()][..])
         );
         assert_eq!(found[1].metadata, Metadata::default());
+        let two = hinting.replace("\"lean/Fonts/Gen/\"", "[\"lean/Fonts/Gen/\", \"lean/Hints/Gen/\"]");
+        let of_two = crates(&tree(&two)).unwrap()[0].metadata.generates.clone().unwrap();
+        assert_eq!(of_two.writes, ["lean/Fonts/Gen/", "lean/Hints/Gen/"]);
         assert!(crates(&tree(&hinting.replace("writes", "write"))).is_err());
         assert!(crates(&tree(&hinting.replace("metadata.gen", "metadata.generator"))).is_err());
     }

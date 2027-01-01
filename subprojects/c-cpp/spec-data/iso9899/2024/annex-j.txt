@@ -1,0 +1,54 @@
+# Which paragraphs an entry of C23's Annex J is about, where the one that has the most of its words in the clauses that it names is another one (spec 072 FR5): the list, the
+# number of the entry in it, and its paragraphs.
+J.1/16 6.5.3.3p8
+# The clause refers to initialization, which says it.
+J.1/17 6.7.11p24
+J.1/24 6.10.5.5p2
+J.1/37 7.12.18.1p1
+# It's a footnote of these two.
+J.1/44 7.24.2.6p4 7.31.4.2.2p5
+J.1/59 F.10.1p10
+J.1/60 F.10.1p11
+J.2/4 5.2.2.3.2p1
+J.2/11 6.2.4p6 6.2.4p7 6.7.11p11 6.8.1p3
+J.2/14 6.2.7p2
+J.2/16 6.3.2.4p1 6.3.2.4p3
+J.2/27 6.4.2p2
+J.2/46 6.5.7p9
+J.2/60 6.7.3.4p5
+J.2/75 6.7.7.4p9
+J.2/96 6.10.8p1
+J.2/99 7.23.6.6p2 7.23.6.7p2 7.23.6.13p2 7.23.6.14p2 7.24.9.2p3 7.26.2.1p2 7.26.2.2p2 7.26.2.4p2 7.26.2.5p2 7.26.3.1p2 7.26.3.2p2 7.26.4.6p2 7.29.3.6p2
+J.2/104 7.1.2p8
+# 7.1.3 says which identifiers are reserved, and 6.4.3.1 what happens to a program that has one of them.
+J.2/105 6.4.3.1p8
+J.2/106 6.4.3.1p9
+# `strtoimax` and `wcstoimax`, whose clauses the entry names, return a value that the text gives.
+J.2/118 7.8.3.1p2 7.8.3.2p3 7.24.7.1p2 7.24.7.2p3 7.24.2.1p1
+J.2/123 7.12.4.1p2 7.12.18.1p1
+# The entry names the clause of `longjmp`.
+J.2/125 7.13.2.1p5
+J.2/128 7.14.2.1p2
+J.2/155 7.23.5.3p3
+J.2/158 7.23.6.2p2 7.23.6.2p9 7.23.6.3p2 7.23.6.3p10 7.31.2.2p2 7.31.2.2p9 7.31.2.3p2 7.31.2.3p10
+# The formats of the wide functions are wide strings, which have no shift state.
+J.2/159 7.23.6.2p3 7.23.6.3p3 7.29.3.6p2
+J.2/161 7.23.6.2p5 7.31.2.2p5
+J.2/162 7.23.6.2p6 7.31.2.2p6
+J.2/163 7.23.6.2p7 7.23.6.3p11 7.31.2.2p7 7.31.2.3p11
+J.2/167 7.23.6.2p9 7.23.6.3p13 7.29.3.6p6 7.31.2.2p9 7.31.2.3p13 7.31.5.1p2
+J.2/168 7.23.6.2p15 7.31.2.2p15
+J.2/175 7.23.7.2p3 7.31.3.2p3
+J.2/185 7.24.4.7p2
+J.2/193 7.24.6.1p3 7.24.6.1p4
+J.2/198 7.26.4.6p3 7.29.3.6p8 7.31.4.5.5p3 7.31.5.1p3
+J.2/200 7.26.5.9p2 7.31.4.6.8p3
+J.2/202 7.27p3
+J.2/206 7.27p10
+# The entry names the clause of `wprintf`.
+J.2/216 7.31.2.2p8
+J.2/217 7.31.4.6.8p3
+J.3.6/1 6.2.5p6
+J.3.7/6 6.2.5p13
+J.3.11/1 6.7.3.1p7
+J.3.15/9 7.12.2p2 7.12.2p3

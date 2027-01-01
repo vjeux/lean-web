@@ -1,0 +1,6 @@
+# Which sections of the texts of C and C++ only explain (spec 072 FR3). `<text> without <sections>: <reason>`. A section stands for all below it. What an informative annex lists of
+# what the clauses leave open is read all the same, and joined to what does it (spec 072 FR5).
+iso9899 without 1, 2: it only introduces, compares or registers: its scope, and the texts that it refers to
+iso9899 without A, B, C, D, E, I, J, M: it only introduces, compares or registers: its annexes that the text itself calls informative
+iso14882 without intro.scope, intro.refs: it only introduces, compares or registers: its scope, and the texts that it refers to
+iso14882 without gram, implimits, diff, uaxid: it only introduces, compares or registers: its annexes that the text itself calls informative

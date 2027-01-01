@@ -1,0 +1,38 @@
+# The commands and environments of LaTeX that the source of C++'s draft uses, each behind the number of its arguments in brackets and in braces. Behind `defined` stand those that are read as the draft's own definition says.
+
+defined effects returns expects remarks constraints ensures complexity throws mandates result recommended required default sync errors returntype ctype templalias replaceable implimits
+defined requires change rationale effect howwide difficulty effectafteritemize replaceabledesc xref xrefc unspecbool unspecuniqtype unspecalloctype notdef
+
+command 0 1 Fundesc diffdef diffhead
+command 0 0 pnum br rowsep capsep topline bottomline hline endhead endfirsthead continuedcaption columnbreak raggedright obeyspaces clearpage newpage
+
+command 0 0 nodiffref
+command 0 0 expos seebelow seebelownc unspec unspecnc impdef impdefnc Cpp CppIII CppXI CppXIV CppXVII CppXX cv ntbs ntmbs commentellip
+command 0 0 quad qquad brk textbackslash dotsc dotsb cdots ldots vdots caret newline bitand bitor xor rightshift leq geq le ge nu cdot log right left pi bmod rho mu to times land lor lnot wedge vee
+command 0 0 rightarrow mapsto sum min max theta phi Gamma gamma bigr bigl big Big bigg sin cos exp ln int infty alpha beta sigma lambda zeta Pi delta rfloor lfloor rceil lceil neq equiv lim ell prime mathrel
+command 0 0 cppver hsize baselineskip parskip normalbaselineskip itshape normalfont displaystyle par relax noindent nobreak tableofcontents makeatletter makeatother atsign textregistered copyright textmu textasciitilde textunderscore backslash space firstlibchapter lastlibchapter
+command 0 0 S partial in nabla sim approx pm cup cap setminus forall exists unun hfill kill BnfNontermshape bnfindent FlushAndPrintGrammar impldefrootname small
+command 0 1 tcode exposid grammarterm libconcept keyword placeholder placeholdernc terminal oldconcept newoldconcept exposconcept exposconceptnc opt libheader nontermdef renontermdef defn libglobal exposidnc term
+command 0 1 defnlibxname cvqual textit deflibconcept defexposconcept defexposconceptnc fmtgrammarterm fmtnontermdef locnontermdef locgrammarterm uname ntsc defnxname mname cname ecname doccite UAX
+command 0 1 textnormal text mathsf mathtt mathrm mathit mathbf mathbin mathscr mathop ensuremath texttt textrm textsf textbf textsc textup emph mbox logop UNSP UNSPnc numconst regrammarterm fakegrammarterm gterm
+command 0 1 libheaderdef libheaderref libdeprheaderref libnoheader impldef impldefplain defnoldconcept defnnewoldconcept oldconceptname xname ucode caption sqrt bar operatorname descr phantom rlap hphantom
+command 0 1 iref ref tref fref diffref label chdr lhdr rhdr ohdr hdstyle rowhdr colhdr rb stage bigoh leftshift Fundescx defncontext url listing EXPO
+command 0 1 indextext indexlibraryglobal indexlibraryctor indexlibrarydtor indexlibraryzombie indexlibrary indexdefn indexheader indexunordmem indexordmem indexcont indexhdr indexconcept indexgram indexgrammar indeximpldef
+command 0 1 idxcode idxconcept idxexposconcept idxhdr idxgram idxterm idxxname idxoldconcept idxnewoldconcept addxref vspace hspace enlargethispage microtypesetup emergencystretch cline input
+command 0 1 impdefx grammartermnc
+command 0 2 libmember defnx defnadj indexlibrarymember indexlibrarymemberexpos indexlibrarymemberx indexlibrarymisc range crange brange orange countedrange state frac binom libheaderrefx unicode libconceptx exposconceptx
+command 0 2 definition chdrx lhdrx rhdrx ohdrx infannex normannex annex textcolor raisebox hypertarget
+command 0 3 defnadjx Head multicolumn
+command 1 0 linebreak item pagebreak nolinebreak itcorr
+command 1 1 index gramSec
+
+environment 0 0 itemdecl itemdescr codeblock note itemize example bnf footnote ncbnf ncsimplebnf simplebnf defnote tailnote outputblock ncrebnf enumerate description center tabbing tailexample codeblockdigitsep flushright bnfbase
+environment 1 0 indented
+environment 1 1 minipage
+environment 0 1 codeblocktu array tabular
+environment 0 2 libreqtab2 libreqtab2a libreqtab3 libreqtab3a libreqtab3b libreqtab3e libreqtab3f libreqtab4a libreqtab4c libreqtab4d libreqtab5 libefftab longlibefftab libefftabmean libefftabvalue longlibefftabvalue liberrtab longliberrtab
+environment 1 2 libsumtab libreqtab4b
+environment 0 3 floattable LongTable multicolfloattable concepttable simpletypetable importgraphic
+environment 0 4 oldconcepttable LibEffTab longLibEffTab lib2dtab2 tokentable floattablebase
+environment 0 5 libtab2 longlibtab2
+environment 0 0 eqnarray*

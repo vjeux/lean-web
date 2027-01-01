@@ -337,7 +337,7 @@ fn is_crate_root(path: &str) -> bool {
 /// What is made from a text whose words may not be here, and has none of them, so that no license goes with it (`crates/units`, `conformance::examples`). A text whose words may
 /// be here has no such rules, and how its sentences begin stands under its marks.
 const WITHOUT_WORDS: &str = "rules.txt";
-const WITH_THESE: [&str; 2] = ["examples.txt", "marks.txt"];
+const WITH_THESE: [&str; 4] = ["annex-j.txt", "differences.txt", "examples.txt", "marks.txt"];
 
 /// `cargo xtask spec-data --check`: every version of a standard has its license beside it, because
 /// the text there is the standard's (spec 003 FR14).

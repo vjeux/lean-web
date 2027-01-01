@@ -5142,6 +5142,52 @@ files = { "iso21496-1.pdf" = "sha256:636e44e700ffa5cc84fcbbb7b57cf7d9f5094bd6362
 hash = "sha256:0a16ea4bddbf73e0aa44bda120e69ad388eef806dc2e5dc4be2ce9b15097d95b"
 license = "ISO's, all rights reserved (\"COPYRIGHT PROTECTED DOCUMENT\")"
 
+# C and C++ (spec 072). Only the two final editions count. The drafts next to them are read beside them: C++'s source says of every paragraph what it is, and C's shows the
+# numbers of its paragraphs.
+[iso9899]
+title = "ISO/IEC 9899:2024, Information technology — Programming languages — C"
+used-by = ["gen", "coverage"]
+latest = { fixed = "ISO sells each edition by itself" }
+
+[iso9899.versions.2024]
+by-hand = "https://www.iso.org/store.html"
+files = { "iso9899.pdf" = "sha256:d8a4df4d98b90093193f399fbefb54e96eeb1f2ce12af838c252d04d5d197af1" }
+hash = "sha256:1549da43d668314fa0fe0df76f49c207d6d5c768e36aefb3b5439f931343192c"
+license = "ISO's, all rights reserved (\"COPYRIGHT PROTECTED DOCUMENT\")"
+
+[iso14882]
+title = "ISO/IEC 14882:2024, Programming languages — C++"
+used-by = ["gen", "coverage"]
+latest = { fixed = "ISO sells each edition by itself" }
+
+[iso14882.versions.2024]
+by-hand = "https://www.iso.org/store.html"
+files = { "iso14882.pdf" = "sha256:6d5d2a4498785eab00d94b18da1af0de1a25365d31bbbd34cd0df33cb90dbcb9" }
+hash = "sha256:2d98e53c1069c5d53afc5a6d2e487284138132158bb9c7a7b2ad6858582c6112"
+license = "ISO's, all rights reserved (\"COPYRIGHT PROTECTED DOCUMENT\")"
+
+[n3220]
+title = "WG 14 N3220, the draft of C next to ISO/IEC 9899:2024"
+used-by = ["gen", "coverage"]
+latest = { fixed = "the draft next to the edition that counts; the later ones are of the next edition" }
+
+[n3220.versions.2024-02]
+files = { "n3220.pdf" = "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n3220.pdf" }
+hash = "sha256:95a3a9fd3361521f0b7f5281b5fa3313ecf2fba605d2de43ab17dce0c363a343"
+license = "none that it names"
+
+[n4950]
+title = "WG 21 N4950, the draft of C++ next to ISO/IEC 14882:2024, by its source"
+used-by = ["gen", "coverage"]
+latest = { fixed = "the draft next to the edition that counts; the later ones are of the next edition" }
+
+[n4950.versions.2023-05]
+git = "https://github.com/cplusplus/draft"
+commit = "4e4de1df8ee941255b653b61d0a62050b34cf8c9"
+paths = ["source"]
+hash = "sha256:e5ecf7fb66727fab0026a348f240bdfca0580d4382cfb15f39486a0655ee3f82"
+license = "none that the repository names"
+
 # The files of decoders' suites (spec 066 FR10). Where a project has releases and its tests have grown since the last one, a version is the newest commit of the day it is named for.
 [bmpsuite]
 title = "BMP Suite, 91 bitmaps: good ones, questionable ones and bad ones, with a picture of what most of them show"

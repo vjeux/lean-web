@@ -72,6 +72,7 @@ specs/
 - [068 media codecs and containers](../subprojects/codecs/specs/068-media-codecs/spec.md): AV1, VP9, VP8, Opus, FLAC and the others.
 - [069 network protocols](../subprojects/net/specs/069-network-protocols/spec.md): HTTP/1.1, 2 and 3, QUIC, TLS, DNS, WebSocket, WebRTC's transports, cookies.
 - [070 PDF](../subprojects/pdf/specs/070-pdf/spec.md): PDF as browsers' viewers read and draw it, with the decoders PDF adds.
+- [072 C and C++](../subprojects/c-cpp/specs/072-c-and-cpp/spec.md): both languages with both libraries, and what their texts leave open.
 - [073 Rust](../subprojects/rust/specs/073-rust/spec.md): the language whole, from the Rust Reference and the FLS, and its library from its source.
 
 ## A spec

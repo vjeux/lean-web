@@ -142,7 +142,7 @@ fn generators(tree: &Tree) -> Result<Vec<Generator>> {
             own.metadata.generates?;
         // The main project's own folder is the root.
         let folder = layout::folder(own.sub_project);
-        let writes = vec![format!("{folder}{writes}")];
+        let writes = writes.iter().map(|directory| format!("{folder}{directory}")).collect();
         let checks = checks.iter().map(|pattern| from_the_root(&folder, pattern)).collect();
         let needs = takes.unwrap_or_default();
         let sees = sees.iter().map(|path| format!("{folder}{path}")).collect();

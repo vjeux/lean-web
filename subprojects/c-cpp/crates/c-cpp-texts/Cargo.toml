@@ -1,0 +1,30 @@
+[package]
+name = "c-cpp-texts"
+description = "The texts of C and C++, read whole and printed back: their units, and with them both grammars and the lists of what they leave open, as Lean (spec 072 FR2, FR3)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[package.metadata.gen]
+writes = ["lean/IsoC/Gen/", "lean/IsoCpp/Gen/"]
+reads = ["adobe-core14-metrics", "adobe-glyph-list", "encoding", "iso14882", "iso9899", "n3220", "n4950"]
+takes = { megabytes = 2_560 }
+
+[package.metadata.coverage]
+inputs = ["iso14882", "iso9899"]
+reads = ["adobe-core14-metrics", "adobe-glyph-list", "encoding", "n3220", "n4950"]
+takes = { megabytes = 2_560 }
+words = { "*" = ["show", "<text>", "<units>", "<inputs>"] }
+
+[dependencies]
+anyhow.workspace = true
+generated.workspace = true
+pdf-text = { path = "../../../../crates/pdf-text" }
+processors.workspace = true
+units.workspace = true
+versions.workspace = true
+
+[lints]
+workspace = true

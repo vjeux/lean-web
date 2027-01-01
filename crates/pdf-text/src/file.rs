@@ -2,6 +2,7 @@
 
 use std::cell::RefCell;
 use std::collections::{BTreeMap, BTreeSet};
+use std::io::Read as _;
 use std::rc::Rc;
 
 use anyhow::{Context as _, Result, bail, ensure};
@@ -46,7 +47,9 @@ const DEEPEST: usize = 64;
 
 impl File {
     pub fn read(bytes: Vec<u8>) -> Result<File> {
-        let start = position(&bytes, b"startxref", true).context("no `startxref`: is it a PDF?")?;
+        let Some(start) = position(&bytes, b"startxref", true) else {
+            return File::cut_off(bytes).context("no `startxref`: is it a PDF?");
+        };
         let at = Reader::new(&bytes, start + 9).next()?.and_then(|n| n.integer());
         let mut file = File {
             places: BTreeMap::new(),
@@ -72,12 +75,79 @@ impl File {
                 file.trailer.entry(key).or_insert(value);
             }
         }
-        // Its own dictionary is the only one whose strings are open.
-        if let Some(encrypt) = file.trailer.get("Encrypt") {
-            let own = file.resolve(encrypt)?;
-            file.key = Some(Key::of(own.dictionary().context("no dictionary behind `Encrypt`")?)?);
+        file.open()?;
+        Ok(file)
+    }
+
+    /// A file whose end is missing, and with it the word that leads to its cross references (7.5.5), as in a copy that is cut off: its objects
+    /// stand one behind the other from its beginning on. Its trailer is the last dictionary of a stream of cross references, which can be
+    /// there though that stream has no end, and what there is of the stream has to say the same of where the objects are. A page behind the
+    /// cut would be an error.
+    fn cut_off(bytes: Vec<u8>) -> Result<File> {
+        let mut file = File {
+            places: BTreeMap::new(),
+            trailer: Dictionary::new(),
+            streams: RefCell::default(),
+            bytes,
+            key: None,
+        };
+        let mut places = BTreeMap::new();
+        let (mut of_objects, mut of_places) = (Vec::new(), None);
+        let mut at = 0;
+        loop {
+            let mut reader = Reader::new(&file.bytes, at);
+            reader.space();
+            at = reader.at;
+            let Ok((number, object)) = file.object_at(at) else { break };
+            places.insert(number, Some(Place::At(at)));
+            if let Object::Stream(stream) = object {
+                let end = file.end_of(&stream);
+                match stream.dictionary.get("Type").and_then(Object::name) {
+                    Some("XRef") => of_places = Some(stream),
+                    Some("ObjStm") => of_objects.push(number),
+                    _ => {}
+                }
+                let Ok(end) = end else { break };
+                at = end;
+            }
+            let Some(end) = position(&file.bytes[at..], b"endobj", false) else { break };
+            at += end + 6;
+        }
+        ensure!(!places.is_empty(), "it has no objects");
+        let stream = of_places.context("its end is missing, and so are its cross references")?;
+        file.places = places;
+        file.trailer = stream.dictionary.clone();
+        file.open()?;
+        for number in of_objects {
+            for (index, own) in file.in_stream(number)?.into_iter().map(|(own, _)| own).enumerate() {
+                file.places.insert(own, Some(Place::In(number, index)));
+            }
+        }
+        let is_plain = stream.dictionary.get("Filter").and_then(Object::name) == Some("FlateDecode")
+            && !stream.dictionary.contains_key("DecodeParms");
+        ensure!(is_plain, "its cross references are cut off, and packed in a way that is not read then");
+        let mut packed = flate2::read::ZlibDecoder::new(&file.bytes[stream.at..]);
+        let (mut data, mut some) = (Vec::new(), [0; 4096]);
+        while let Ok(count @ 1..) = packed.read(&mut some) {
+            data.extend(&some[..count]);
+        }
+        for (number, place) in places_in(&stream.dictionary, &data)? {
+            let own = file.places.get(&number).copied().flatten();
+            ensure!(
+                own == place,
+                "the object {number} is at {own:?}, and its cross references say {place:?}"
+            );
         }
         Ok(file)
+    }
+
+    /// Get the key of a file that is encrypted. Its own dictionary is the only one whose strings are open.
+    fn open(&mut self) -> Result<()> {
+        if let Some(encrypt) = self.trailer.get("Encrypt") {
+            let own = self.resolve(encrypt)?;
+            self.key = Some(Key::of(own.dictionary().context("no dictionary behind `Encrypt`")?)?);
+        }
+        Ok(())
     }
 
     /// Read a table of cross references, or a stream of them, and give its trailer.
@@ -120,34 +190,13 @@ impl File {
         let (_, object) = self.object_at(at)?;
         let Object::Stream(stream) = object else { bail!("neither a table nor a stream") };
         let data = self.contents(&stream)?;
-        let entries = &stream.dictionary;
-        let numbers = |key: &str| -> Option<Vec<usize>> {
-            let all = entries.get(key)?.array()?.iter();
-            all.map(|n| n.integer().and_then(|n| usize::try_from(n).ok())).collect()
-        };
-        let widths = numbers("W").filter(|widths| widths.len() == 3).context("no widths of the fields")?;
-        let size = entries.get("Size").and_then(Object::integer).context("no size")?;
-        let index = numbers("Index").unwrap_or_else(|| vec![0, usize::try_from(size).unwrap_or(0)]);
-        let mut rows = data.chunks_exact(widths.iter().sum::<usize>().max(1));
-        for [first, count] in index.as_chunks().0 {
-            for n in *first..first + count {
-                let row = rows.next().with_context(|| format!("no entry for the object {n}"))?;
-                let field = |i: usize| {
-                    let from: usize = widths[..i].iter().sum();
-                    row[from..from + widths[i]].iter().fold(0_usize, |value, b| value << 8 | usize::from(*b))
-                };
-                // With no width for its kind, an entry has none, and is of the kind 1 (7.5.8.2, table 17).
-                let kind = if widths[0] == 0 { 1 } else { field(0) };
-                let place = match kind {
-                    0 => None,
-                    1 => Some(Place::At(field(1))),
-                    2 => Some(Place::In(u32::try_from(field(1))?, field(2))),
-                    // A kind that is not known yet is as if there were nothing (7.5.8.3).
-                    _ => None,
-                };
-                self.places.entry(u32::try_from(n)?).or_insert(place);
-            }
+        let found = places_in(&stream.dictionary, &data)?;
+        let count = found.len();
+        for (number, place) in found {
+            self.places.entry(number).or_insert(place);
         }
+        let all = numbers_of(&stream.dictionary)?.count();
+        ensure!(count == all, "{count} entries for {all} objects");
         Ok(stream.dictionary)
     }
 
@@ -198,6 +247,13 @@ impl File {
         if let Some(all) = self.streams.borrow().get(&number) {
             return Ok(all.clone());
         }
+        let all = Rc::new(self.in_stream(number)?.into_iter().map(|(_, object)| object).collect::<Vec<_>>());
+        self.streams.borrow_mut().insert(number, all.clone());
+        Ok(all)
+    }
+
+    /// The same, each with its number.
+    fn in_stream(&self, number: u32) -> Result<Vec<(u32, Object)>> {
         ensure!(
             matches!(self.places.get(&number), Some(Some(Place::At(_)))),
             "a stream of objects in another one"
@@ -212,13 +268,11 @@ impl File {
         let mut head = Reader::new(&data, 0);
         let mut all = Vec::with_capacity(count);
         for _ in 0..count {
-            head.next()?;
+            let own = head.next()?.and_then(|n| n.integer()).context("no number of an object")?;
             let at = head.next()?.and_then(|n| n.integer()).context("no place of an object")?;
             let object = Reader::new(&data, first + usize::try_from(at)?).next()?;
-            all.push(object.unwrap_or(Object::Null));
+            all.push((u32::try_from(own)?, object.unwrap_or(Object::Null)));
         }
-        let all = Rc::new(all);
-        self.streams.borrow_mut().insert(number, all.clone());
         Ok(all)
     }
 
@@ -243,6 +297,22 @@ impl File {
         Ok(self.get(of, key)?.and_then(|value| value.dictionary().cloned()).unwrap_or_default())
     }
 
+    /// Where the bytes of a stream end.
+    fn end_of(&self, stream: &Stream) -> Result<usize> {
+        let length = self.get(&stream.dictionary, "Length")?.and_then(|n| n.integer());
+        let end = length.and_then(|n| stream.at.checked_add(usize::try_from(n).ok()?));
+        let is_end =
+            |end: &usize| *end <= self.bytes.len() && Reader::new(&self.bytes, *end).eat("endstream");
+        // A length can be wrong, and then the stream goes up to the word that ends it.
+        Ok(match end.filter(is_end) {
+            Some(end) => end,
+            None => {
+                let rest = position(&self.bytes[stream.at..], b"endstream", false);
+                stream.at + rest.context("a stream without an end")?
+            }
+        })
+    }
+
     /// The bytes of a stream, without its filters.
     pub fn contents(&self, stream: &Stream) -> Result<Vec<u8>> {
         let (data, left) = self.unpacked(stream)?;
@@ -252,18 +322,7 @@ impl File {
 
     /// The bytes of a stream as they are in front of the first filter of pictures, and the names of that one and of those behind it.
     pub fn unpacked(&self, stream: &Stream) -> Result<(Vec<u8>, Vec<String>)> {
-        let length = self.get(&stream.dictionary, "Length")?.and_then(|n| n.integer());
-        let end = length.and_then(|n| stream.at.checked_add(usize::try_from(n).ok()?));
-        let is_end =
-            |end: &usize| *end <= self.bytes.len() && Reader::new(&self.bytes, *end).eat("endstream");
-        // A length can be wrong, and then the stream goes up to the word that ends it.
-        let end = match end.filter(is_end) {
-            Some(end) => end,
-            None => {
-                let rest = position(&self.bytes[stream.at..], b"endstream", false);
-                stream.at + rest.context("a stream without an end")?
-            }
-        };
+        let end = self.end_of(stream)?;
         let list = |object: Option<Object>| -> Result<Vec<Object>> {
             match object {
                 None => Ok(vec![]),
@@ -357,9 +416,117 @@ impl File {
     }
 }
 
+/// The numbers, each not negative, that an entry of a dictionary lists.
+fn list_of(entries: &Dictionary, key: &str) -> Option<Vec<usize>> {
+    let all = entries.get(key)?.array()?.iter();
+    all.map(|n| n.integer().and_then(|n| usize::try_from(n).ok())).collect()
+}
+
+/// The numbers of the objects that a stream of cross references is about, in their order (7.5.8.2).
+fn numbers_of(entries: &Dictionary) -> Result<impl Iterator<Item = usize>> {
+    let size = entries.get("Size").and_then(Object::integer).context("no size")?;
+    let index = list_of(entries, "Index").unwrap_or_else(|| vec![0, usize::try_from(size).unwrap_or(0)]);
+    Ok(index.as_chunks().0.to_vec().into_iter().flat_map(|[first, count]| first..first + count))
+}
+
+/// What the rows of such a stream say, as far as there are some: where each object is, or that it is free.
+fn places_in(entries: &Dictionary, data: &[u8]) -> Result<Vec<(u32, Option<Place>)>> {
+    let widths = list_of(entries, "W").filter(|widths| widths.len() == 3);
+    let widths = widths.context("no widths of the fields")?;
+    let rows = data.chunks_exact(widths.iter().sum::<usize>().max(1));
+    let place = |(number, row): (usize, &[u8])| -> Result<(u32, Option<Place>)> {
+        let field = |i: usize| {
+            let from: usize = widths[..i].iter().sum();
+            row[from..from + widths[i]].iter().fold(0_usize, |value, b| value << 8 | usize::from(*b))
+        };
+        // With no width for its kind, an entry has none, and is of the kind 1 (7.5.8.2, table 17).
+        let kind = if widths[0] == 0 { 1 } else { field(0) };
+        let place = match kind {
+            0 => None,
+            1 => Some(Place::At(field(1))),
+            2 => Some(Place::In(u32::try_from(field(1))?, field(2))),
+            // A kind that is not known yet is as if there were nothing (7.5.8.3).
+            _ => None,
+        };
+        Ok((u32::try_from(number)?, place))
+    };
+    numbers_of(entries)?.zip(rows).map(place).collect()
+}
+
 /// Where `word` is: the first place, or the last.
 fn position(bytes: &[u8], word: &[u8], is_last: bool) -> Option<usize> {
     let mut places = 0..bytes.len().checked_sub(word.len())? + 1;
     let is_here = |at: &usize| bytes[*at..].starts_with(word);
     if is_last { places.rev().find(is_here) } else { places.find(is_here) }
+}
+
+#[cfg(test)]
+mod tests {
+    use std::io::Write as _;
+
+    use super::*;
+
+    fn packed(data: &[u8]) -> Vec<u8> {
+        let mut packed = flate2::write::ZlibEncoder::new(Vec::new(), flate2::Compression::default());
+        packed.write_all(data).unwrap();
+        packed.finish().unwrap()
+    }
+
+    /// A file of three objects, one of them in a stream of objects, with a stream of cross references; and how long it is up to the bytes of that.
+    fn file() -> (Vec<u8>, usize) {
+        let mut file = b"%PDF-1.5\n".to_vec();
+        let mut places = Vec::new();
+        let mut add = |file: &mut Vec<u8>, number: u32, dictionary: &str, data: Option<&[u8]>| {
+            places.push((number, file.len()));
+            file.extend(format!("{number} 0 obj\n{dictionary}\n").bytes());
+            if let Some(data) = data {
+                file.extend(b"stream\n");
+                file.extend(data);
+                file.extend(b"\nendstream\n");
+            }
+            file.extend(b"endobj\n");
+        };
+        add(&mut file, 1, "<< /Type /Catalog /Lid 3 0 R >>", None);
+        let own = packed(b"3 0 (blue)");
+        let dictionary =
+            format!("<< /Type /ObjStm /N 1 /First 4 /Filter /FlateDecode /Length {} >>", own.len());
+        add(&mut file, 2, &dictionary, Some(&own));
+        let at = file.len();
+        let mut entries = vec![0, 0, 0, 0];
+        for (_, place) in &places {
+            entries.extend([1, (place >> 8) as u8, *place as u8, 0]);
+        }
+        entries.extend([2, 0, 2, 0, 1, (at >> 8) as u8, at as u8, 0]);
+        let own = packed(&entries);
+        let dictionary = format!(
+            "<< /Type /XRef /Size 5 /W [1 2 1] /Root 1 0 R /Filter /FlateDecode /Length {} >>",
+            own.len()
+        );
+        file.extend(format!("4 0 obj\n{dictionary}\nstream\n").bytes());
+        let start = file.len();
+        file.extend(own);
+        file.extend(format!("\nendstream\nendobj\nstartxref\n{at}\n%%EOF").bytes());
+        (file, start)
+    }
+
+    /// spec 072 FR2: a copy whose end is missing, in the middle of its cross references, has the objects that are there, and one without any is refused.
+    #[test]
+    fn a_file_that_is_cut_off_is_read() {
+        let (whole, start) = file();
+        let lid = |bytes: &[u8]| -> Result<Object> {
+            let file = File::read(bytes.to_vec())?;
+            let root = file.dictionary(&file.trailer, "Root")?;
+            file.get(&root, "Lid")?.context("no lid")
+        };
+        let expected = lid(&whole).unwrap();
+        assert_eq!(expected, Object::String(b"blue".to_vec()));
+        for end in [start + 3, start + 20] {
+            assert_eq!(lid(&whole[..end]).unwrap(), expected, "up to {end}");
+        }
+        assert!(lid(&whole[..start - 60]).is_err() && lid(b"%PDF-1.5\n").is_err());
+        // What is left of the cross references has to say where the objects are.
+        let mut other = whole[..start + 20].to_vec();
+        other.splice(9..9, *b"% one more\n");
+        assert!(lid(&other).is_err());
+    }
 }
