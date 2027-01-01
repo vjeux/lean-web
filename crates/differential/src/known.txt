@@ -234,8 +234,10 @@ still v8 .apply(~, short(~))
 
 length-of-a-frozen-array
 lifted object 3 Object.freeze(listable($object))
-never v8 Object.freeze(listable(
-still v8 Object.freeze(extensible(
+lifted builtin 3 Object.isFrozen(listable($object))
+never v8 Object.‹freeze isFrozen›(listable(
+still v8 Object.‹freeze isFrozen›(extensible(
+still javascriptcore Object.isFrozen(listable(
 
 literal-duplicate-after-spread
 lifted object 4 ({ ...$object, a: $expression, b: $expression, a: $expression })

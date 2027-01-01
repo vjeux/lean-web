@@ -89,7 +89,7 @@ function short(value) {
   return object === null && !(Reflect.get(Object(value), 'length') > 1000) ? value : typeof value === 'object' && value !== null ? [value] : value;
 }
 
-// What V8 can freeze whole: no array that has nothing and can not be extended already (known: length-of-a-frozen-array).
+// What V8 can freeze whole, and takes for frozen only when it is: no array that has nothing and can not be extended already (known: length-of-a-frozen-array).
 function extensible(value) {
   return Array.isArray(value) && !Object.isExtensible(value) && Reflect.ownKeys(value).length < 2 ? {} : listable(value);
 }

@@ -993,7 +993,9 @@ builtin 1 ((string) => [string.length, Object.keys(string), (string[$small] = $e
 builtin 1 Object.getOwnPropertySymbols(listable($object))
 builtin 1 Object.getPrototypeOf($expression)
 builtin 1 Object.is($expression, $expression)
-builtin 1 Object.isFrozen(listable($object))
+# known: length-of-a-frozen-array
+builtin@!v8 1 Object.isFrozen(listable($object))
+builtin@v8 1 Object.isFrozen(extensible($object))
 # known: typed-array-that-is-sealed
 builtin@!v8 1 Object.isSealed(listable($object))
 builtin@v8 1 Object.isSealed(untyped($object))
