@@ -11,7 +11,7 @@ use std::io::{Read, Write};
 use std::os::fd::AsFd as _;
 use std::process::{Command, Stdio};
 use std::sync::mpsc;
-use std::time::{Duration, SystemTime, UNIX_EPOCH};
+use std::time::{Duration, UNIX_EPOCH};
 
 use anyhow::{Context as _, Result, bail, ensure};
 use conformance::grouped;
@@ -20,7 +20,7 @@ use crate::cli::{Args, Verdict};
 use crate::lanes::{self, Lanes};
 use crate::progress::{HUB, ago};
 use crate::repo::{self, Repo};
-use crate::{commits, counts, fetch};
+use crate::{clock, commits, counts, fetch};
 
 /// The message of the commit that has what is in no other, before the lines that say whose it is.
 const SNAPSHOT: &str = "wip: what is in no commit yet";
@@ -83,7 +83,7 @@ impl Only {
         };
         since = files.iter().filter_map(written).fold(since, u64::min);
         let all = changed.union(&files).count();
-        Ok(Only { commits, files, all, since: if since == u64::MAX { now()? } else { since } })
+        Ok(Only { commits, files, all, since: if since == u64::MAX { clock::seconds()? } else { since } })
     }
 
     fn is_nothing(&self) -> bool {
@@ -100,10 +100,6 @@ impl Only {
         };
         format!("{what}, the oldest of it for {}", ago(now, self.since))
     }
-}
-
-fn now() -> Result<u64> {
-    Ok(SystemTime::now().duration_since(UNIX_EPOCH).context("reading the clock")?.as_secs())
 }
 
 /// The files that are another one here than in the commit that is checked out, new ones with them.
@@ -187,7 +183,7 @@ fn judged(repo: &Repo, lands: bool) -> Result<Option<(String, bool)>> {
     if only.is_nothing() {
         return Ok(None);
     }
-    let shown = only.show(now()?);
+    let shown = only.show(clock::seconds()?);
     Ok(Some(match place(repo)? {
         Some(place) if !lands => (
             format!(
@@ -204,7 +200,7 @@ fn judged(repo: &Repo, lands: bool) -> Result<Option<(String, bool)>> {
 pub fn said(repo: &Repo) -> Result<Option<String>> {
     let (only, place) = (Only::of(repo)?, place(repo)?);
     let Some(place) = place.filter(|_| !only.is_nothing()) else { return Ok(None) };
-    let (shown, how) = (only.show(now()?), how_to_push(repo, &place)?);
+    let (shown, how) = (only.show(clock::seconds()?), how_to_push(repo, &place)?);
     Ok(Some(format!("Only this machine has {shown}. {how}")))
 }
 

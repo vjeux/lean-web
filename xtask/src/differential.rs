@@ -3,14 +3,13 @@
 //! `crates/numbers` does. `differential <sub-project>/<name>` is a comparison of a sub-project (`own_comparisons`).
 
 use std::path::{Path, PathBuf};
-use std::time::{SystemTime, UNIX_EPOCH};
 
 use anyhow::{Context as _, Result, bail, ensure};
 use versions::Versions;
 
 use crate::cli::{Args, Verdict};
 use crate::repo::{self, Repo};
-use crate::{lake, own_comparisons, processes, programs, suites};
+use crate::{clock, lake, own_comparisons, processes, programs, suites};
 
 /// The engines there are, and the profile that has to do as each does.
 const PROFILES: [(&str, &str); 3] =
@@ -187,8 +186,7 @@ fn whole_paths(named: &[String]) -> Result<Vec<String>> {
 
 /// A seed that was not there before, so that every run looks at something new. It is printed.
 pub fn now() -> Result<String> {
-    let time = SystemTime::now().duration_since(UNIX_EPOCH).context("reading the clock")?;
-    Ok(time.as_millis().to_string())
+    Ok(clock::milliseconds()?.to_string())
 }
 
 /// Compare for so many seconds, by a name of `OWN`; whether nothing differs.

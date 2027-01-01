@@ -9,8 +9,8 @@ use anyhow::{Context as _, Result, ensure};
 use serde::Deserialize;
 
 use crate::cli::{Args, Verdict};
-use crate::processes;
 use crate::repo::{self, Repo};
+use crate::{clock, processes};
 
 /// Where the programs write while they run.
 const LOGS: &str = "target/tests";
@@ -46,6 +46,8 @@ struct Profile {
 }
 
 pub fn tests(repo: &Repo, args: &Args) -> Result<Verdict> {
+    let days: Vec<(String, u64)> =
+        args.values("on").iter().map(|day| Ok((day.clone(), clock::of_day(day)?))).collect::<Result<_>>()?;
     let crates = args.positional.iter().flat_map(|name| ["--package", name.as_str()]);
     let crates: Vec<&str> = if args.positional.is_empty() { vec!["--workspace"] } else { crates.collect() };
     let mut build = repo::cargo(repo);
@@ -66,12 +68,29 @@ pub fn tests(repo: &Repo, args: &Args) -> Result<Verdict> {
     };
     let has_comments = args.positional.is_empty()
         || args.positional.iter().any(|name| has_library(&name.replace('-', "_")) || has_library(name));
-    let jobs: Vec<(String, Command)> = has_comments
-        .then(|| ("what is in comments".to_string(), comments))
-        .into_iter()
-        .chain(programs.iter().map(|program| (program.name.clone(), command(program))))
-        .collect();
-    run(repo, jobs, processors::share())
+    if days.is_empty() {
+        let jobs = programs.iter().map(|program| (program.name.clone(), command(program)));
+        let comments = has_comments.then(|| ("what is in comments".to_string(), comments));
+        return run(repo, comments.into_iter().chain(jobs).collect(), processors::share());
+    }
+    run(repo, on_days(&programs, &days, command), processors::share())
+}
+
+/// The same programs once for each of these days, each told its own: what a test says does not depend on it (spec 004 FR10).
+fn on_days(
+    programs: &[Program],
+    days: &[(String, u64)],
+    command: impl Fn(&Program) -> Command,
+) -> Vec<(String, Command)> {
+    let of = |(day, seconds): &(String, u64)| -> Vec<(String, Command)> {
+        let on = |program: &Program| {
+            let mut command = command(program);
+            command.env(clock::ON, seconds.to_string());
+            (format!("{} on {day}", program.name), command)
+        };
+        programs.iter().map(on).collect()
+    };
+    days.iter().flat_map(of).collect()
 }
 
 /// The threads of a program with tests: most of its tests need one processor, and some start programs of their own.
@@ -200,6 +219,33 @@ mod tests {
                 "running 2 tests\n..\ntest result: ok. 17 passed; 0 failed\n\ntest result: ok. 1 passed; 0"
             ),
             18
+        );
+    }
+
+    /// spec 004 FR10: on other days the same programs run, each once for each day, which it is told.
+    #[test]
+    fn a_program_runs_as_on_another_day() {
+        let program = |name: &str| Program { name: name.into(), path: name.into(), directory: "/w".into() };
+        let days = [("2028-02-29".to_string(), 7), ("2028-03-01".to_string(), 8)];
+        let all = on_days(&[program("one"), program("two")], &days, |program| Command::new(&program.path));
+        let all: Vec<String> = all
+            .iter()
+            .map(|(name, command)| {
+                let told = command.get_envs().map(|(name, value)| (name, value.unwrap()));
+                format!("{name}: {:?} {:?}", command.get_program(), told.collect::<Vec<_>>())
+            })
+            .collect();
+        let line = |name: &str, day: &str, seconds: u64| {
+            format!("{name} on {day}: \"{name}\" [(\"LEAN_WEB_TESTS_ON\", \"{seconds}\")]")
+        };
+        assert_eq!(
+            all,
+            [
+                line("one", "2028-02-29", 7),
+                line("two", "2028-02-29", 7),
+                line("one", "2028-03-01", 8),
+                line("two", "2028-03-01", 8)
+            ]
         );
     }
 

@@ -52,6 +52,10 @@ impl Repo {
     pub fn command(&self, program: &str) -> Command {
         let mut command = Command::new(program);
         command.current_dir(&self.root);
+        #[cfg(test)]
+        if program == "git" {
+            crate::clock::tell_git(&mut command);
+        }
         command
     }
 }

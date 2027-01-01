@@ -11,6 +11,7 @@ mod branches;
 mod callers;
 mod citations;
 mod cli;
+mod clock;
 mod commits;
 mod compare_builds;
 mod counts;
@@ -823,13 +824,20 @@ pub const COMMANDS: &[Command] = &[
         name: "tests",
         summary: "Run the tests of the crates, the programs of all of them at the same time.",
         serves: &[Req(3, 5), Req(2, 10)],
-        args: &[Arg::Positional {
-            name: "crate",
-            help: "crates of the workspace; all without one",
-            min: 0,
-            max: usize::MAX,
-            one_of: &[],
-        }],
+        args: &[
+            Arg::Value {
+                name: "on",
+                value: "day",
+                help: "as on another day, `2028-02-29`: a test says the same on each; it can be there more than once",
+            },
+            Arg::Positional {
+                name: "crate",
+                help: "crates of the workspace; all without one",
+                min: 0,
+                max: usize::MAX,
+                one_of: &[],
+            },
+        ],
         run: rust_tests::tests,
     },
     Command {

@@ -5,13 +5,12 @@
 //! not fit together either version is taken, and after the last hand-off the generators write once more. What they then write otherwise than the hand-offs have it is a commit of its own.
 
 use std::collections::{BTreeMap, BTreeSet};
-use std::time::{SystemTime, UNIX_EPOCH};
 
 use anyhow::{Context as _, Result, bail, ensure};
 
 use crate::cli::{Args, Verdict};
 use crate::repo::{self, Repo};
-use crate::{commits, generate};
+use crate::{clock, commits, generate};
 
 /// Where the branches of all lanes are.
 pub const REFS: &str = "refs/remotes/hub/";
@@ -169,7 +168,7 @@ fn waiting(repo: &Repo, refs: &str) -> Result<Vec<HandOff>> {
 
 pub fn queue(repo: &Repo, args: &Args) -> Result<Verdict> {
     let waiting = waiting(repo, args.value("refs").unwrap_or(REFS))?;
-    let now = SystemTime::now().duration_since(UNIX_EPOCH).context("the clock is wrong")?.as_secs();
+    let now = clock::seconds()?;
     let main = repo::output(repo.command("git").args(["rev-parse", "--short", MAIN]))?;
     println!("queue: {} hand-offs can land and are not on {MAIN} ({}):", waiting.len(), main.trim());
     let mut is_late = false;

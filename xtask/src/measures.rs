@@ -6,7 +6,6 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
 use std::path::Path;
 use std::thread::ScopedJoinHandle;
-use std::time::{SystemTime, UNIX_EPOCH};
 
 use anyhow::{Context as _, Result, bail, ensure};
 use conformance::{Cause, Compared, DEPTH, NO_EDITION, NO_TEST, Status, Whole, grouped, is_in};
@@ -21,7 +20,7 @@ use crate::modules::{self, Module};
 use crate::own_suites::OwnSuite;
 use crate::repo::{self, Repo};
 use crate::tree::{Finding, Tree};
-use crate::{differential, generate, layout, own_comparisons, own_suites, suites};
+use crate::{clock, differential, generate, layout, own_comparisons, own_suites, suites};
 
 pub const FILE: &str = "xtask/measures.toml";
 
@@ -672,8 +671,7 @@ pub fn inputs_that_are_read(tree: &Tree, measure: &Measure) -> Result<BTreeMap<S
 }
 
 pub fn now() -> Result<i64> {
-    let now = SystemTime::now().duration_since(UNIX_EPOCH).context("reading the clock")?;
-    Ok(i64::try_from(now.as_secs())?)
+    Ok(i64::try_from(clock::seconds()?)?)
 }
 
 /// Write the record of an entry's mutations, and say where that is.

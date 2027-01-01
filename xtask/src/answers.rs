@@ -20,7 +20,6 @@ use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::sync::OnceLock;
 use std::sync::atomic::{AtomicUsize, Ordering};
-use std::time::SystemTime;
 
 use anyhow::{Context as _, Result, ensure};
 use serde::de::DeserializeOwned;
@@ -32,7 +31,7 @@ use versions::Versions;
 use crate::repo::Repo;
 use crate::room::{self, Needs};
 use crate::tree::Tree;
-use crate::{counts, fetch};
+use crate::{clock, counts, fetch};
 
 /// Where the answers are, for each reader, below the root of the checkout, and how many of each stay.
 const KEPT: &str = "target/coverage/answers";
@@ -417,7 +416,7 @@ pub fn number_of_parts(parts: &[(String, String)]) -> String {
 fn is_used(path: &Path) -> Result<()> {
     let file = fs::File::options().write(true).open(path);
     let file = file.with_context(|| format!("opening {}", path.display()))?;
-    file.set_modified(SystemTime::now()).with_context(|| format!("using {}", path.display()))
+    file.set_modified(clock::of_files()).with_context(|| format!("using {}", path.display()))
 }
 
 /// The same command in another directory.

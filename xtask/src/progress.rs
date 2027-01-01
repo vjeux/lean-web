@@ -8,7 +8,6 @@
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
 use std::fmt::Write as _;
 use std::sync::Mutex;
-use std::time::{SystemTime, UNIX_EPOCH};
 
 use anyhow::{Context as _, Result, ensure};
 use conformance::grouped;
@@ -26,7 +25,7 @@ use crate::lanes::{self, Lanes, Part, Step};
 use crate::repo::{self, Repo};
 use crate::tree::Tree;
 use crate::written::{self, Cites, FIRST_ENTRY, Homes, Moved, by_name};
-use crate::{counts, going, map, room};
+use crate::{clock, counts, going, map, room};
 
 /// Where the branches of all lanes are, unless somebody says another place.
 const REFS: &str = "refs/remotes/hub/";
@@ -369,10 +368,6 @@ struct Uncounted {
     why: String,
     /// The commit before it that was counted instead, and when that was made.
     instead: Option<(String, u64)>,
-}
-
-fn clock() -> Result<u64> {
-    Ok(SystemTime::now().duration_since(UNIX_EPOCH).context("the clock is wrong")?.as_secs())
 }
 
 fn git(repo: &Repo, args: &[&str]) -> Result<String> {
@@ -1348,7 +1343,7 @@ fn outside(
 
 /// `cargo xtask progress`: how far everything is, and with `--since` what has been done since. Who works outside of their part comes first.
 pub fn progress(repo: &Repo, args: &Args) -> Result<Verdict> {
-    let (clock, lanes) = (clock()?, Lanes::of(repo)?);
+    let (clock, lanes) = (clock::seconds()?, Lanes::of(repo)?);
     let all = kept(repo)?;
     let since = args.value("since").map(|when| time_of(repo, when, clock)).transpose()?;
     let last = all.last_key_value().map(|(_, hash)| read_kept(repo, hash)).transpose()?;
@@ -1892,7 +1887,7 @@ mod tests {
         for day in 1..=31 {
             assert_eq!(last_before(repo, day, &head, &main).unwrap(), None, "{day}");
         }
-        let later = clock().unwrap() + 60;
+        let later = clock::seconds().unwrap() + 60;
         assert_eq!(last_before(repo, later, &head, &main).unwrap(), Some(head));
     }
 
@@ -2039,7 +2034,7 @@ mod tests {
         scratch.git(&["update-ref", "refs/remotes/hub/counted", HERE]);
         scratch.git(&["update-ref", "-d", HERE]);
         assert_eq!(times(), [1000, 1600, 1750]);
-        let time = |when: &str| time_of(repo, when, clock().unwrap());
+        let time = |when: &str| time_of(repo, when, clock::seconds().unwrap());
         assert_eq!(time("@1700000000").unwrap(), 1_700_000_000);
         // Git takes what is no time for now.
         assert!(time("nothing").is_err());

@@ -3,7 +3,7 @@
 //! runner and the limits.
 
 use std::path::PathBuf;
-use std::time::{Duration, SystemTime, UNIX_EPOCH};
+use std::time::Duration;
 
 use anyhow::{Context as _, Result, bail, ensure};
 use conformance::long_runs::{self, LongRuns};
@@ -12,7 +12,7 @@ use versions::{VersionSet, Versions};
 
 use crate::cli::{Args, Verdict};
 use crate::repo::{self, Repo};
-use crate::{lake, own_suites, processes};
+use crate::{clock, lake, own_suites, processes};
 
 /// The suites there are.
 pub const SUITES: &[&str] = &["test262"];
@@ -249,8 +249,7 @@ pub fn log(repo: &Repo, suite: &str, set: &str, ours: bool, occasion: Occasion) 
 
 /// The day, as `tests/long-runs.toml` writes it: `Dec 31 2026`.
 fn today() -> Result<String> {
-    let now = SystemTime::now().duration_since(UNIX_EPOCH).context("the clock is wrong")?.as_secs();
-    Ok(day_of(now))
+    Ok(day_of(clock::seconds()?))
 }
 
 /// The day of a time in seconds since 1970, in UTC.
