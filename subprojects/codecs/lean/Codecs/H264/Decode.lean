@@ -84,7 +84,6 @@ def missing (l : Linked) (type : Nat) (s : Notation.State) : Option String :=
   if 2 ≤ type && type ≤ 4 then some "7.3.2.9"
   -- A frame here has one depth for all of its planes.
   else if is "ChromaArrayType" && l.number "BitDepth_Y" s != l.number "BitDepth_C" s then some "7.4.2.1.1"
-  else if is "entropy_coding_mode_flag" then some "9.3"
   -- Two fields that make one frame.
   else if is "field_pic_flag" then some "C.4.5.1"
   -- Pairs of macroblocks, each of a frame or of its two fields.

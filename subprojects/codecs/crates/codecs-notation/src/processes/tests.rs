@@ -777,3 +777,20 @@ fn one_of_several_processes_waits_for_its_table() {
         assert!(!does(&all, "process_7_1").contains("invoke"), "{words}");
     }
 }
+
+/// spec 068 FR9, FR21: a list of what goes into a process does nothing. One with a formula in it says what is done, also where its head is only that (H.264 §9.3.3.2.1).
+#[test]
+fn lists_with_formulas_are_no_inputs() {
+    let of = |source: &str| {
+        let all = counted(
+            &[("7.1", "Mill process", source)],
+            "takes 7.1 hay ->\nreads the barn is found as => as\n",
+        );
+        let open = all.states.values().filter(|own| matches!(own, State::Open(_))).count();
+        (does(&all, "process_7_1"), open)
+    };
+    let list = "Input to this process is as follows:\n\n  * hay, the food.\n\nBarn is set equal to 1.\n";
+    assert_eq!(of(list), ("Barn = 1".into(), 0));
+    let steps = "The barn is found as follows:\n\n  * Given hay, Goats is derived by\n\n    ~~~~~ c\n    Goats = hay >> 6\n    ~~~~~\n\n  * Barn is set equal to 1.\n";
+    assert_eq!(of(steps).0, "Goats = hay >> 6\nBarn = 1");
+}

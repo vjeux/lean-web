@@ -92,7 +92,7 @@ def key : ByteArray := ⟨#[
 
 `Vp9.check` holds a stream to what the text asks of it, and `Vp9.Levels` says what of it is beyond a level (`import Codecs.Vp9.Check`). It gives libvpx's samples for the small streams that we made with libvpx's encoder; libvpx's own test vectors, with frames that change their size, 4:4:4 and more than 8 bits, have not run yet.
 
-**H.264: headers and intra pictures.** `Codecs.H264` cuts a byte stream into NAL units and reads the parameter sets and the headers of slices, with every value that the specification infers for what is not there. `H264.decode` gives the pictures of I slices in frames with codes of variable length (CAVLC), behind the deblocking filter and in the order in which they are shown. CABAC, P and B slices, fields and slice groups stop as `unsupported` with the section that is missing.
+**H.264: pictures in frames.** `Codecs.H264` cuts a byte stream into NAL units and reads the parameter sets and the headers of slices, with every value that the specification infers for what is not there. `H264.decode` gives the pictures of a stream in frames, in the order in which they are shown: slices of every type (I, P, B, SP and SI), with codes of variable length (CAVLC) or arithmetic ones (CABAC), groups of slices, and the deblocking filter. Fields, pairs of macroblocks of which each can be a field (MBAFF), separate color planes and slices in three parts stop as `unsupported` with the section that is missing.
 
 ```lean
 import Codecs.H264.Check

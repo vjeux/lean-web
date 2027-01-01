@@ -343,3 +343,11 @@ note 7.4.3 11 begin_picture last
 check 7.4.3 11 slice_data first
   Has_One_Kind = Has_One_Kind || slice_type >= 5
   require( !Has_One_Kind || slice_type % 5 == First_Kind )
+
+# CABAC. What 9.3.3.2.2, unit 8, and 9.3.3.2.3, unit 9, ask of the offset holds wherever this does: below its range it stays below it in every step, for both are doubled and the bit that comes in is 1 at most.
+check 9.3.1.2 5 process_9_3_1_2 last
+  require( codIOffset < 510 )
+check 7.4.4 1 slice_data behind cabac_alignment_one_bit
+  require( cabac_alignment_one_bit == 1 )
+check 7.4.5 73 macroblock_layer behind pcm_alignment_zero_bit
+  require( pcm_alignment_zero_bit == 0 )

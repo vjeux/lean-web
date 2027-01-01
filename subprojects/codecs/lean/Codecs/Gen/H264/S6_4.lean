@@ -271,9 +271,9 @@ def process_6_4_11_2 : Function where
 def process_6_4_11_3 : Function where
   name := "process_6_4_11_3"
   «section» := "6.4.11.3"
-  parameters := []
+  parameters := ["luma8x8BlkIdx"]
   body := [
-    .step (.call "section 6.4.11.3, 2" [])]
+    .invoke "process_6_4_11_2" [.name "luma8x8BlkIdx"] [{ name := some "mbAddrN", to := .name "mbAddrN", merged := false }, { name := some "luma8x8BlkIdxN", to := .name "luma8x8BlkIdxN", merged := false }]]
 
 /-- H264 6.4.11.4, from its words. -/
 def process_6_4_11_4 : Function where

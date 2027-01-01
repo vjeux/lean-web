@@ -2240,14 +2240,23 @@ The reference is VP9's specification, version 0.7 of 22 February 2017. It may no
 
 The reference is ITU-T H.264, edition of June 2026. It may not be quoted here, so an entry says in our words what is there, with its section. A slip of the text is a correction in `subprojects/codecs/crates/codecs-notation/src/h264/corrections.txt`, by its place and with the name of its page, as for AV1. What programs do otherwise than a clear text is in [docs/disagreements.md](docs/disagreements.md#itu-t-h264).
 
-### Signs too many or too few, and wrong names (H.264 §7.3.5.3, §7.4.2.1.1, §8.3.5, §8.4.2.2, §8.5.11, §8.5.11.2, §8.5.13.1, §8.5.14, §8.6.1.2)
+### Signs too many or too few, and wrong names (H.264 §7.3.5.3, §7.4.2.1.1, §8.3.5, §8.4.2.2, §8.5.11, §8.5.11.2, §8.5.13.1, §8.5.14, §8.6.1.2, §9.3.3.1.1.7, §9.3.3.1.1.9)
 
-- **The reference**: twelve places of its notation with a brace or a parenthesis too much or too few, with another name than the one that is meant, or with two names exchanged.
-- **Here** ([h264-slips](docs/spec-issues/h264-slips.md)): the signs and names that are meant, each by its place in `corrections.txt`.
+- **The reference**: sixteen places of its notation with a brace or a parenthesis too much or too few, with another name or section than the one that is meant, or with two names exchanged.
+- **Here** ([h264-slips](docs/spec-issues/h264-slips.md)): the signs and names that are meant, each by its place in `corrections.txt` or `readings.txt`.
 - **Why**: as they are written, those with signs too many or too few give no program at all, five of the names have no value, and the others a wrong one.
 - **Who does so**: the JM reference software 19.1 and FFmpeg 9.1's own decoder, run on Dec 31 2026 and Jan 1 2027, on four streams of ITU-T H.264.1 that come to six of these places, and on small pictures of our own that come to the others. Both give the same bytes.
 - **Approval**: vjeux, Dec 28 2026, 08:49 Paris: "Thanks! Let's build what is live for these cases instead of the literal spec. Keep it in differences.md".
 - **Tests**: `corrections_of_h264_have_a_page_and_an_entry`; `cargo xtask gen --check` (every piece that is read prints back); the suites `codecs/notation` and `codecs/examples`.
+
+### The number of a context, and the block that a flag is asked of (H.264 §9.3.1.1, §9.3.3.1.1.9)
+
+- **The reference**: in Table 9-26 the line between the contexts 540 and 542 has the number 641. And in 4:4:4 the process that finds the context of a block's flag asks the macroblock beside whether the block with the number of the current one is coded, where it then takes the flag of the block beside.
+- **Here** ([h264-context-numbers](docs/spec-issues/h264-context-numbers.md), [h264-flags-beside](docs/spec-issues/h264-flags-beside.md)): 541, and the number of the block beside, as for blocks of 4×4 samples.
+- **Why**: as it is written, 541 has no values and 641 has two; and 71 of 1,000 random pictures come to a flag that was never there.
+- **Who does so**: the JM reference software 19.1 and FFmpeg 9.1's own decoder, run on Jan 1 2027 on these pictures. Both give for each the samples that it has without CABAC.
+- **Approval**: vjeux, Dec 28 2026, 08:49 Paris: "Thanks! Let's build what is live for these cases instead of the literal spec. Keep it in differences.md".
+- **Tests**: `corrections_of_h264_have_a_page_and_an_entry`; the suite `codecs/examples` with `h264/9.3.3.1.1.9/50`, `h264/9.3.3.1.1.9/65` and `h264/9.3.3.1.1.9/80`.
 
 ### The chroma of SP and SI slices: an index, a sign and a scale (H.264 §8.6.1.2, §8.6.2.2)
 

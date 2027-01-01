@@ -218,6 +218,7 @@ def begin_macroblock : Function where
       (.assign (.name "mb_field_decoding_flag") .is (.name "field_pic_flag")) .skip,
     .assign (.at (.name "MbIsField") (.name "CurrMbAddr")) .is (.name "mb_field_decoding_flag"),
     .assign (.at (.name "Has8x8Of") (.name "CurrMbAddr")) .is (.num 0),
+    .step (.call "begin_for_contexts" []),
     .forLoop (.assign (.name "i") .is (.num 0)) (.between .lt (.name "i") (.num 3)) (.step (.after (.name "i") true))
       (.forLoop (.assign (.name "j") .is (.num 0)) (.between .lt (.name "j") (.num 16)) (.step (.after (.name "j") true))
         (.assign (.at (.at (.at (.name "CountOf") (.name "i")) (.name "CurrMbAddr")) (.name "j")) .is (.choice (.between .eq (.name "mb_type") (.name "I_PCM")) (.num 16) (.num 0))))]
@@ -347,7 +348,9 @@ def residual_block : Function where
   body := [
     .assign (.name "BlockSize") .is (.name "maxNumCoeff"),
     .branch (.name "entropy_coding_mode_flag")
-      (.step (.call "residual_block_cabac" [.name "coeffLevel", .name "startIdx", .name "endIdx", .name "maxNumCoeff"]))
+      (.block [
+        .step (.call "residual_block_cabac" [.name "coeffLevel", .name "startIdx", .name "endIdx", .name "maxNumCoeff"]),
+        .step (.call "keep_coded" [])])
       (.block [
         .step (.call "residual_block_cavlc" [.name "coeffLevel", .name "startIdx", .name "endIdx", .name "maxNumCoeff"]),
         .branch (.between .and (.between .ne (.name "BlockKind") (.num 0)) (.between .ne (.name "BlockKind") (.num 3)))

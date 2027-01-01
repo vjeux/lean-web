@@ -484,9 +484,10 @@ def Cmd.run (call : Nat → State → State) : (@& Cmd) → State → State
   | .readBit x, s => s.readBit x
   | .advance a site, s =>
     let v := a.eval s
-    if v = nothing || v < 0 then s.missing site
-    else if s.position + v.toNat > 8 * s.input.size then s.stop .input
-    else { s with position := s.position + v.toNat }
+    -- A number below 0 goes back, for a decoder that reads ahead (H.264 §9.3.3.2.4).
+    if v = nothing || s.position + v < 0 then s.missing site
+    else if (s.position + v).toNat > 8 * s.input.size then s.stop .input
+    else { s with position := (s.position + v).toNat }
   | .show numbers arrays, s =>
     let numbers := evalAll s numbers
     let arrays := refsAll s arrays

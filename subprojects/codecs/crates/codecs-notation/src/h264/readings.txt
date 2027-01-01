@@ -420,6 +420,7 @@ defines 7.4.5 28
       mb_field_decoding_flag = field_pic_flag
     MbIsField[ CurrMbAddr ] = mb_field_decoding_flag
     Has8x8Of[ CurrMbAddr ] = 0
+    begin_for_contexts( )
     for ( i = 0; i < 3; i++ )
       for ( j = 0; j < 16; j++ )
         CountOf[ i ][ CurrMbAddr ][ j ] = mb_type == I_PCM ? 16 : 0
@@ -534,8 +535,10 @@ defines 7.4.5.3.2 15
   residual_block( coeffLevel, startIdx, endIdx, maxNumCoeff ) {
     BlockSize = maxNumCoeff
     if ( entropy_coding_mode_flag )
+    {
       residual_block_cabac( coeffLevel, startIdx, endIdx, maxNumCoeff )
-    else {
+      keep_coded( )
+    } else {
       residual_block_cavlc( coeffLevel, startIdx, endIdx, maxNumCoeff )
       if ( BlockKind != 0 && BlockKind != 3 )
         CountOf[ BlockPlane ][ CurrMbAddr ][ BlockIdx ] = TotalCoeff( coeff_token )
@@ -2752,3 +2755,558 @@ means 8.6.2.2 27
   transform_twice( c_p[ 0 ][ 0 ][ 0 ], c_p[ 1 ][ 0 ][ 0 ], c_p[ 2 ][ 0 ][ 0 ], c_p[ 3 ][ 0 ][ 0 ], dc_p )
 means 8.6.2.2 33
   transform_twice( dc_r[ 0 ][ 0 ], dc_r[ 0 ][ 1 ], dc_r[ 1 ][ 0 ], dc_r[ 1 ][ 1 ], f )
+
+# CABAC (9.3). A slice begins with the state of each context and of the engine; each bin comes from the engine, with a context or without one. The codes of the elements are trees as in 9.2, and
+# what a bin's context is stands in Table 9-39, in Table 9-41, and with the macroblocks beside.
+everywhere codIRange codIOffset pStateIdx valMPS pStateIdxOf valMPSOf binVal ctxIdxInc ctxIdxOffset binIdx Prior prevMbAddr ctxBlockCat numDecodAbsLevelEq1 numDecodAbsLevelGt1
+cell 9.3.1.1 31 22 10 641 541 h264-context-numbers
+rows contexts 9.3.1.1 12,17-38 FirstOfContext
+rows increments 9.3.3.1 15 Increments
+rows priors 9.3.3.1.2 5 ByPrior
+rows halves 9.3.3.2.1.1 6 rangeTabLPS 1 2-5 5
+rows lines 9.3.3.2.1.1 7 NextOfLps transIdxLPS pStateIdx
+rows lines 9.3.3.2.1.1 7 NextOfMps transIdxMPS pStateIdx
+rows halves 9.3.3.1.3 14 AddedInFrames 1 2 4
+rows halves 9.3.3.1.3 14 AddedInFields 1 3 4
+rows halves 9.3.3.1.3 14 AddedForLast 1 4 4
+rows bins 9.3.2.5 9 BinsOfI 1 2
+rows bins 9.3.2.5 14 BinsOfP 2 3 P, SP slice
+rows bins 9.3.2.5 14 BinsOfB 2 3 B slice
+rows bins 9.3.2.5 16 BinsOfSubP 2 3 P, SP slice
+rows bins 9.3.2.5 16 BinsOfSubB 2 3 B slice
+# For each of these elements its offset and its last bin with a context of its own, of its prefix and of its suffix: 0 and 1 are `mb_type` in SI and I slices, 2 to 4 are for P and 5 to 7 for B the
+# flag of a skipped macroblock, `mb_type` and `sub_mb_type`, 8 and 9 the two parts of `mvd`, then `ref_idx`, `mb_qp_delta`, the chroma's mode, the two of an intra block, the flag of a field,
+# `coded_block_pattern`, the end of a slice and the flag of the 8x8 transform.
+rows offsets 9.3.2 22 OffsetsOf 4 7-23,29,32
+rows offsets 9.3.2 22 LastBinsOf 3 7-23,29,32
+# And of those of a block by the kind of it (`kind_of_category`).
+rows offsets 9.3.2 22 OffsetsOfCoded 4 24,40,38,40,39,40
+rows offsets 9.3.2 22 OffsetsOfMap 4 25,33,41,51,42,52
+rows offsets 9.3.2 22 OffsetsOfMapInFields 4 30,36,47,57,48,58
+rows offsets 9.3.2 22 OffsetsOfLast 4 26,34,43,53,44,54
+rows offsets 9.3.2 22 OffsetsOfLastInFields 4 31,37,49,59,50,60
+rows offsets 9.3.2 22 OffsetsOfLevels 4 27,35,45,55,46,56
+rows row 9.3.3.1 18 AddedToCoded 3
+rows row 9.3.3.1 18 AddedToMap 4
+rows row 9.3.3.1 18 AddedToLast 5
+rows row 9.3.3.1 18 AddedToLevels 6
+
+# What is kept of a macroblock for the contexts of those behind it.
+defines 9.3 2
+  begin_for_contexts( ) {
+    LumaPatternOf[ CurrMbAddr ] = 0
+    ChromaPatternOf[ CurrMbAddr ] = 0
+    ChromaModeOf[ CurrMbAddr ] = 0
+    DeltaOf[ CurrMbAddr ] = 0
+    for ( i = 0; i < 2; i++ )
+      for ( j = 0; j < 4; j++ )
+        IndexReadOf[ CurrMbAddr ][ i ][ j ] = 0
+  }
+  keep_patterns( ) {
+    LumaPatternOf[ CurrMbAddr ] = CodedBlockPatternLuma
+    ChromaPatternOf[ CurrMbAddr ] = CodedBlockPatternChroma
+  }
+  LumaBitOf( address, block ) {
+    return ( LumaPatternOf[ address ] >> block ) & 1
+  }
+  HasLumaBeside( address, block ) {
+    return address != CurrMbAddr && !HasNoLevels( address ) && LumaBitOf( address, block ) != 0
+  }
+  HasNoBlocks( address ) {
+    return MbModeOf( address ) != Intra_16x16 && LumaPatternOf[ address ] == 0 && ChromaPatternOf[ address ] == 0
+  }
+  IsDirect16x16( address ) {
+    return TypeOf[ address ] == B_Direct_16x16 || TypeOf[ address ] == B_Skip
+  }
+  sub_type_of( part ) {
+    return HasSubTypes( mb_type ) ? sub_mb_type[ part ] : na
+  }
+  IsModeOf( mode, X ) {
+    return mode == Pred_L0 + X || mode == BiPred
+  }
+before 9.3.3.1.1.4 32 macroblock_layer mb_qp_delta
+  keep_patterns( )
+
+# The engine (9.3.1, 9.3.3.2). It begins with a slice, and again behind the samples of a macroblock that has them raw.
+process 9.3.1.1
+takes 9.3.1.1 m n ->
+defines 9.3.1.1 10
+  begin_contexts( ) {
+    way = slice_type % 5 == 2 || slice_type % 5 == 4 ? 0 : 1 + cabac_init_idc
+    for ( ctxIdx = 0; ctxIdx < 1024; ctxIdx++ )
+      if ( FirstOfContext_m[ 4 * ctxIdx + way ] != 32767 ) {
+        process_9_3_1_1( FirstOfContext_m[ 4 * ctxIdx + way ], FirstOfContext_n[ 4 * ctxIdx + way ] )
+        pStateIdxOf[ ctxIdx ] = pStateIdx
+        valMPSOf[ ctxIdx ] = valMPS
+      }
+  }
+elsewhere 9.3.1.1 3,8
+first 9.3.1 2 slice_data
+  forget( prevMbAddr )
+after 9.3.1 2 slice_data prevMbSkipped#1
+  if ( entropy_coding_mode_flag ) {
+    begin_contexts( )
+    process_9_3_1_2( )
+  }
+elsewhere 9.3.1 3
+after 9.3 12 slice_data macroblock_layer
+  if ( entropy_coding_mode_flag && mb_type == I_PCM )
+    process_9_3_1_2( )
+  DeltaOf[ CurrMbAddr ] = mb_qp_delta
+# A skipped macroblock is done where its flag is read (7.4.4).
+after 7.4.4 4 slice_data mb_skip_flag
+  if ( mb_skip_flag ) {
+    transform_size_8x8_flag = 0
+    require( !is_written( SliceOf[ CurrMbAddr ] ) )
+    skip_macroblock( )
+    prevMbAddr = CurrMbAddr
+  }
+process 9.3.1.2
+takes 9.3.1.2 ->
+means 9.3.1.2 3
+  codIRange = 510
+  codIOffset = read_bits( 9 )
+process 9.3.3.2
+takes 9.3.3.2 ctxIdx bypassFlag ->
+process 9.3.3.2.1
+takes 9.3.3.2.1 ->
+process 9.3.3.2.1.1
+takes 9.3.3.2.1.1 ->
+process 9.3.3.2.2
+takes 9.3.3.2.2 ->
+process 9.3.3.2.3
+takes 9.3.3.2.3 ->
+process 9.3.3.2.4
+takes 9.3.3.2.4 ->
+reads $a is decremented by $b => $a is set equal to $a - $b
+defines 9.3.3.2.1 1
+  decide( ctxIdx ) {
+    pStateIdx = pStateIdxOf[ ctxIdx ]
+    valMPS = valMPSOf[ ctxIdx ]
+    process_9_3_3_2_1( )
+    pStateIdxOf[ ctxIdx ] = pStateIdx
+    valMPSOf[ ctxIdx ] = valMPS
+  }
+reads-at 9.3.3.2 7 26 #17-25 => the function decide( ctxIdx ) is invoked
+reads-at 9.3.3.2.1 14 32 #1-14 @s #16-30 @t #32 => The process in @s is invoked . The process in @t is invoked .
+means 9.3.3.2.4 7
+  if ( codIOffset >= codIRange )
+    binVal = 1
+means 9.3.3.2.4 10
+  if ( codIOffset < codIRange ) {
+    binVal = 0
+    process_9_3_3_2_2( )
+  }
+defines 9.3.3.2.1.1 5
+  transIdxMPS( state ) {
+    return NextOfMps[ state ]
+  }
+  transIdxLPS( state ) {
+    return NextOfLps[ state ]
+  }
+means 9.3.3.2.2 5
+  while ( codIRange < 256 ) {
+    codIRange = 2 * codIRange
+    codIOffset = 2 * codIOffset + read_bit( )
+  }
+elsewhere 9.3.3.2.2 6
+requires 9.3.3.2.2 8
+means 9.3.3.2.3 5
+  codIOffset = 2 * codIOffset + read_bit( )
+  items( )
+requires 9.3.3.2.3 9
+means 9.3.3.2.4 5
+  codIRange = codIRange - 2
+  items( )
+requires 9.3.1.2 5
+
+# A bin with its context (9.3.3, 9.3.3.1). `X`, and the parts of the macroblock, are those of the element that is read.
+everywhere PartRead SubPartRead ListRead
+defines 9.3.3 7
+  read_bin( element, part ) {
+    ctxIdxOffset = OffsetsOf[ 2 * element + part ]
+    process_9_3_3_2( ctxIdxOffset + increment( Min( binIdx, LastBinsOf[ 2 * element + part ] ) ), 0 )
+    Prior[ binIdx ] = binVal
+    binIdx++
+    return binVal
+  }
+  read_bypass( ) {
+    process_9_3_3_2( 0, 1 )
+    return binVal
+  }
+defines 9.3.3 5
+  read_bins( own, element, part ) {
+    binIdx = 0
+    at = 0
+    while ( at >= 0 ) {
+      at = own[ 2 * at + read_bin( element, part ) ]
+      require( at != 0 )
+    }
+    return -1 - at
+  }
+defines 9.3.3.1 11
+  increment( bin ) {
+    added = Increments[ 7 * ctxIdxOffset + bin ]
+    if ( added >= 0 )
+      return added
+    if ( added == -2 )
+      return increment_by_prior( bin )
+    if ( added == -11 )
+      process_9_3_3_1_1_1( )
+    else if ( added == -12 )
+      process_9_3_3_1_1_2( )
+    else if ( added == -13 )
+      process_9_3_3_1_1_3( )
+    else if ( added == -14 )
+      process_9_3_3_1_1_4( )
+    else if ( added == -15 )
+      process_9_3_3_1_1_5( )
+    else if ( added == -16 )
+      process_9_3_3_1_1_6( PartRead, sub_type_of( PartRead ), 0, ListRead )
+    else if ( added == -17 )
+      process_9_3_3_1_1_7( PartRead, sub_type_of( PartRead ), SubPartRead, ListRead )
+    else if ( added == -18 )
+      process_9_3_3_1_1_8( )
+    else {
+      require( added == -110 )
+      process_9_3_3_1_1_10( )
+    }
+    return ctxIdxInc
+  }
+defines 9.3.3.1.2 4
+  increment_by_prior( bin ) {
+    row = 0
+    while ( ByPrior[ row ] != ctxIdxOffset || ByPrior[ row + 1 ] != bin )
+      row = row + 6
+    return Prior[ ByPrior[ row + 2 ] ] != ByPrior[ row + 3 ] ? ByPrior[ row + 4 ] : ByPrior[ row + 5 ]
+  }
+
+# The codes that are no tables (9.3.2.1 to 9.3.2.4, 9.3.2.6, 9.3.2.7).
+defines 9.3.2.1 3
+  read_unary( element, most ) {
+    binIdx = 0
+    value = 0
+    while ( value < most && read_bin( element, 0 ) )
+      value++
+    return value
+  }
+defines 9.3.2.3 13
+  read_rest( k ) {
+    value = 0
+    while ( read_bypass( ) ) {
+      value = value + ( 1 << k )
+      k++
+      require( k < 32 )
+    }
+    while ( k > 0 ) {
+      k--
+      value = value + ( read_bypass( ) << k )
+    }
+    return value
+  }
+defines 9.3.2.4 3
+  read_fixed( element, count ) {
+    binIdx = 0
+    value = 0
+    for ( n = 0; n < count; n++ )
+      value = value + ( read_bin( element, 0 ) << n )
+    return value
+  }
+defines 9.3 11
+  ae_mb_skip_flag( ) {
+    return read_fixed( slice_type % 5 == 1 ? 5 : 2, 1 )
+  }
+  ae_mb_field_decoding_flag( ) {
+    return read_fixed( 15, 1 )
+  }
+  ae_end_of_slice_flag( ) {
+    flag = read_fixed( 17, 1 )
+    if ( flag )
+      advance( -1 )
+    return flag
+  }
+  ae_transform_size_8x8_flag( ) {
+    return read_fixed( 18, 1 )
+  }
+  ae_intra_chroma_pred_mode( ) {
+    ChromaModeOf[ CurrMbAddr ] = read_unary( 12, 3 )
+    return ChromaModeOf[ CurrMbAddr ]
+  }
+  ae_prev_intra4x4_pred_mode_flag( block ) {
+    return read_fixed( 13, 1 )
+  }
+  ae_prev_intra8x8_pred_mode_flag( block ) {
+    return read_fixed( 13, 1 )
+  }
+  ae_rem_intra4x4_pred_mode( block ) {
+    return read_fixed( 14, 3 )
+  }
+  ae_rem_intra8x8_pred_mode( block ) {
+    return read_fixed( 14, 3 )
+  }
+  ae_ref_idx_l( X, mbPartIdx ) {
+    keep_sub_types( )
+    PartRead = mbPartIdx
+    ListRead = X
+    IndexReadOf[ CurrMbAddr ][ X ][ mbPartIdx ] = read_unary( 10, 32 )
+    return IndexReadOf[ CurrMbAddr ][ X ][ mbPartIdx ]
+  }
+  keep_sub_types( ) {
+    if ( HasSubTypes( mb_type ) )
+      SubTypesOf[ CurrMbAddr ] = sub_mb_type
+  }
+defines 9.3.2.7 3
+  ae_mb_qp_delta( ) {
+    return signed_code( read_unary( 11, 1000 ) )
+  }
+defines 9.3.2.3 16-17
+  ae_mvd_l( X, mbPartIdx, subMbPartIdx, compIdx ) {
+    at = 8 * mbPartIdx + 2 * subMbPartIdx + compIdx
+    keep_sub_types( )
+    PartRead = mbPartIdx
+    SubPartRead = subMbPartIdx
+    ListRead = X
+    size = read_unary( 8 + compIdx, 9 )
+    if ( size == 9 )
+      size = size + read_rest( 3 )
+    if ( size > 0 )
+      size = read_bypass( ) ? -size : size
+    MvdOf[ CurrMbAddr ][ X ][ at ] = size
+    return size
+  }
+defines 9.3.2.6 3
+  ae_coded_block_pattern( ) {
+    pattern = read_fixed( 16, 4 )
+    if ( ChromaArrayType == 1 || ChromaArrayType == 2 ) {
+      binIdx = 0
+      if ( read_bin( 16, 1 ) )
+        pattern = pattern + ( read_bin( 16, 1 ) ? 32 : 16 )
+    }
+    return pattern
+  }
+defines 9.3.2.5 4,11,13
+  ae_mb_type( ) {
+    if ( slice_type % 5 == 2 )
+      return read_bins( BinsOfI, 1, 0 )
+    if ( slice_type % 5 == 4 )
+      return read_fixed( 0, 1 ) ? 1 + read_bins( BinsOfI, 0, 1 ) : 0
+    if ( slice_type % 5 == 1 ) {
+      type = read_bins( BinsOfB, 6, 0 )
+      return type == 23 ? type + read_bins( BinsOfI, 6, 1 ) : type
+    }
+    type = read_bins( BinsOfP, 3, 0 )
+    return type == 5 ? type + read_bins( BinsOfI, 3, 1 ) : type
+  }
+defines 9.3.2.5 5
+  ae_sub_mb_type( mbPartIdx ) {
+    return slice_type % 5 == 1 ? read_bins( BinsOfSubB, 7, 0 ) : read_bins( BinsOfSubP, 4, 0 )
+  }
+
+# The levels of a block (9.3.3.1.3). What kind of block it is says from where on its contexts are.
+before 9.3.3.1.3 3 residual_luma residual_block:level8x8
+  BlockKind = 5
+  BlockIdx = i8x8 * 4
+defines 9.3.3.1.3 5
+  kind_of_category( ) {
+    return ctxBlockCat < 5 ? 0 : ctxBlockCat == 5 ? 1 : ctxBlockCat < 9 ? 2 : ctxBlockCat == 9 ? 3 : ctxBlockCat < 13 ? 4 : 5
+  }
+  begin_levels( ) {
+    ctxBlockCat = BlockKind == 3 || BlockKind == 4 ? BlockKind : BlockKind == 5 ? 5 + 4 * BlockPlane : BlockPlane == 0 ? BlockKind : 2 + 4 * BlockPlane + BlockKind
+    kind = 2 * kind_of_category( )
+    CodedFrom = OffsetsOfCoded[ kind ] + AddedToCoded[ ctxBlockCat ]
+    MapFrom = ( MbIsField[ CurrMbAddr ] ? OffsetsOfMapInFields[ kind ] : OffsetsOfMap[ kind ] ) + AddedToMap[ ctxBlockCat ]
+    LastFrom = ( MbIsField[ CurrMbAddr ] ? OffsetsOfLastInFields[ kind ] : OffsetsOfLast[ kind ] ) + AddedToLast[ ctxBlockCat ]
+    LevelsFrom = OffsetsOfLevels[ kind ] + AddedToLevels[ ctxBlockCat ]
+    numDecodAbsLevelEq1 = 0
+    numDecodAbsLevelGt1 = 0
+  }
+first 9.3.3.1 8 residual_block_cabac
+  begin_levels( )
+defines 9.3.3.1 9
+  ae_coded_block_flag( ) {
+    process_9_3_3_1_1_9( BlockIdx, BlockIdx, BlockIdx / 4, BlockIdx, BlockIdx / 4, BlockIdx, BlockIdx / 4 )
+    process_9_3_3_2( CodedFrom + ctxIdxInc, 0 )
+    return binVal
+  }
+  ae_significant_coeff_flag( i ) {
+    process_9_3_3_1_3( 1, 0, i )
+    process_9_3_3_2( MapFrom + ctxIdxInc, 0 )
+    return binVal
+  }
+  ae_last_significant_coeff_flag( i ) {
+    process_9_3_3_1_3( 1, 1, i )
+    process_9_3_3_2( LastFrom + ctxIdxInc, 0 )
+    return binVal
+  }
+  ae_coeff_abs_level_minus1( i ) {
+    binIdx = 0
+    process_9_3_3_1_3( 0, 0, i )
+    process_9_3_3_2( LevelsFrom + ctxIdxInc, 0 )
+    size = binVal
+    if ( size ) {
+      binIdx = 1
+      process_9_3_3_1_3( 0, 0, i )
+      context = LevelsFrom + ctxIdxInc
+      while ( size < 14 && binVal ) {
+        process_9_3_3_2( context, 0 )
+        size = size + binVal
+      }
+      if ( size == 14 )
+        size = size + read_rest( 0 )
+      numDecodAbsLevelGt1++
+    } else
+      numDecodAbsLevelEq1++
+    return size
+  }
+  ae_coeff_sign_flag( i ) {
+    return read_bypass( )
+  }
+  keep_coded( ) {
+    for ( n = 0; n < ( BlockKind == 5 ? 4 : 1 ); n++ ) {
+      CodedOf[ BlockPlane ][ CurrMbAddr ][ BlockKind == 0 || BlockKind == 3 ? 16 : BlockIdx + n ] = coded_block_flag
+      if ( BlockKind != 0 && BlockKind != 3 )
+        CountOf[ BlockPlane ][ CurrMbAddr ][ BlockIdx + n ] = coded_block_flag ? numDecodAbsLevelEq1 + numDecodAbsLevelGt1 : 0
+    }
+  }
+process 9.3.3.1.3
+takes 9.3.3.1.3 IsOfMap IsLast levelListIdx ->
+reads-at 9.3.3.1.3 7 29 #1-24 => When IsOfMap == 1 && ctxBlockCat != 3 && ( ctxBlockCat % 4 != 1 || ctxBlockCat == 1 ) ,
+reads-at 9.3.3.1.3 10 20 #1-15 => When IsOfMap == 1 && ctxBlockCat == 3 ,
+means 9.3.3.1.3 13
+  if ( IsOfMap && ctxBlockCat % 4 == 1 && ctxBlockCat != 1 )
+    ctxIdxInc = IsLast ? AddedForLast[ levelListIdx ] : MbIsField[ CurrMbAddr ] ? AddedInFields[ levelListIdx ] : AddedInFrames[ levelListIdx ]
+elsewhere 9.3.3.1.3 6
+case 9.3.3.1.3 15-21 IsOfMap == 0
+remarks 9.3.3.1.3 9,12
+
+# The contexts that ask the macroblocks beside (9.3.3.1.1). `HasNoLevels` is true for those that were skipped.
+process 9.3.3.1.1.1
+takes 9.3.3.1.1.1 ->
+process 9.3.3.1.1.2
+takes 9.3.3.1.1.2 ->
+process 9.3.3.1.1.3
+takes 9.3.3.1.1.3 ->
+process 9.3.3.1.1.4
+takes 9.3.3.1.1.4 ->
+process 9.3.3.1.1.5
+takes 9.3.3.1.1.5 ->
+process 9.3.3.1.1.6
+takes 9.3.3.1.1.6 mbPartIdx currSubMbType subMbPartIdx X ->
+process 9.3.3.1.1.7
+takes 9.3.3.1.1.7 mbPartIdx currSubMbType subMbPartIdx X ->
+process 9.3.3.1.1.8
+takes 9.3.3.1.1.8 ->
+process 9.3.3.1.1.9
+takes 9.3.3.1.1.9 luma4x4BlkIdx chroma4x4BlkIdx luma8x8BlkIdx cb4x4BlkIdx cb8x8BlkIdx cr4x4BlkIdx cr8x8BlkIdx ->
+process 9.3.3.1.1.10
+takes 9.3.3.1.1.10 ->
+takes 6.4.11.3 luma8x8BlkIdx -> mbAddrN luma8x8BlkIdxN
+reads-at 6.4.11.3 2 68 #1-22 @s ...a #68 => The process in @s is invoked with luma8x8BlkIdx give mbAddrN and luma8x8BlkIdxN .
+means 9.3.3.1.1.1 2
+  if ( MbaffFrameFlag )
+    field_for_macroblock( )
+reads-at 9.3.3.1.1.4 12 60 #1-60 => HasLumaBeside( mbAddrN[ N ] , luma8x8BlkIdxN[ N ] ) is equal to 1 ,
+reads-at 9.3.3.1.1.4 13 33 #1-33 => mbAddrN[ N ] is equal to CurrMbAddr and Prior[ luma8x8BlkIdxN[ N ] ] is not equal to 0 .
+after 9.3.3.1.1.5 2 slice_data macroblock_layer
+  prevMbAddr = CurrMbAddr
+reads-at 9.3.3.1.1.5 8 25 #1-25 => HasNoBlocks( prevMbAddr ) is equal to 1 ,
+remarks 9.3.3.1.1.6 4-5
+remarks 9.3.3.1.1.7 4-5
+reads-at 9.3.3.1.1.6 6 55 #1-55 => run [6.4.11.7] on mbPartIdx , currSubMbType , subMbPartIdx give mbAddrN , mbPartIdxN , subMbPartIdxN .
+reads-at 9.3.3.1.1.7 6 63 #1-63 => run [6.4.11.7] on mbPartIdx , currSubMbType , subMbPartIdx give mbAddrN , mbPartIdxN , subMbPartIdxN .
+# What is asked of a macroblock that is not there makes no difference, and is not asked.
+reads-at 9.3.3.1.1.6 8 27 #1-27 => If MbaffFrameFlag == 1 && is_written( mbAddrN[ N ] ) && MbIsField[ CurrMbAddr ] == 0 && MbIsField[ mbAddrN[ N ] ] == 1 ,
+means 9.3.3.1.1.6 9
+  refIdxZeroFlagN[ N ] = IndexReadOf[ mbAddrN[ N ] ][ X ][ mbPartIdxN[ N ] ] > 1 ? 0 : 1
+means 9.3.3.1.1.6 11
+  refIdxZeroFlagN[ N ] = 1
+  if ( is_written( mbAddrN[ N ] ) )
+    refIdxZeroFlagN[ N ] = IndexReadOf[ mbAddrN[ N ] ][ X ][ mbPartIdxN[ N ] ] > 0 ? 0 : 1
+reads-at 9.3.3.1.1.6 13 26 #1-26 => If mbAddrN[ N ] is not available or IsDirect16x16( mbAddrN[ N ] ) is equal to 1 , predModeEqualFlagN[ N ] is set equal to 0 .
+reads-at 9.3.3.1.1.7 11 26 #1-26 => If mbAddrN[ N ] is not available or IsDirect16x16( mbAddrN[ N ] ) is equal to 1 , predModeEqualFlagN[ N ] is set equal to 0 .
+reads-at 9.3.3.1.1.6 14 21 #4-16 => HasSubTypes( MbTypeOf( mbAddrN[ N ] ) ) is equal to 1
+reads-at 9.3.3.1.1.7 12 21 #4-16 => HasSubTypes( MbTypeOf( mbAddrN[ N ] ) ) is equal to 1
+reads-at 9.3.3.1.1.6 15 47 #1-21 ...a #32-46 => If IsModeOf( SubMbPredMode( SubTypesOf[ mbAddrN[ N ] ] [ mbPartIdxN[ N ] ] ) , X ) is equal to 0 ...a
+reads-at 9.3.3.1.1.6 18 45 #1-20 ...a #31-44 => If IsModeOf( MbPartPredMode( MbTypeOf( mbAddrN[ N ] ) , mbPartIdxN[ N ] ) , X ) is equal to 0 ...a
+reads-at 9.3.3.1.1.6 24 15 #1-15 => MbIsInter( mbAddrN[ N ] ) is equal to 0 ,
+reads-at 9.3.3.1.1.7 22 15 #1-15 => MbIsInter( mbAddrN[ N ] ) is equal to 0 ,
+reads-at 9.3.3.1.1.8 6 15 #1-15 => MbIsInter( mbAddrN[ N ] ) is equal to 1 ,
+means 9.3.3.1.1.7 26
+  absMvdCompN[ N ] = Abs( MvdOf[ mbAddrN[ N ] ][ X ][ 8 * mbPartIdxN[ N ] + 2 * subMbPartIdxN[ N ] + compIdx ] ) * 2
+means 9.3.3.1.1.7 28
+  absMvdCompN[ N ] = Abs( MvdOf[ mbAddrN[ N ] ][ X ][ 8 * mbPartIdxN[ N ] + 2 * subMbPartIdxN[ N ] + compIdx ] ) / 2
+means 9.3.3.1.1.7 30
+  absMvdCompN[ N ] = Abs( MvdOf[ mbAddrN[ N ] ][ X ][ 8 * mbPartIdxN[ N ] + 2 * subMbPartIdxN[ N ] + compIdx ] )
+slip 9.3.3.1.1.7 32 13 0 1 h264-slips
+
+# The flag of a block (9.3.3.1.1.9): of the blocks beside it each has its number among the 16 of its plane, and 16 is the one of the DC levels. What is asked of a block of 8x8 samples beside
+# is asked by its own number, and the blocks of Cb and Cr in 4:4:4 have a process of their own: the text has others there (docs/spec-issues/h264-flags-beside.md, h264-slips.md).
+slip 9.3.3.1.1.9 50 32 luma8x8BlkIdx luma8x8BlkIdxN [ N ] h264-flags-beside
+slip 9.3.3.1.1.9 65 32 cb8x8BlkIdx cb8x8BlkIdxN [ N ] h264-flags-beside
+slip 9.3.3.1.1.9 80 33 cr8x8BlkIdx cr8x8BlkIdxN [ N ] h264-flags-beside
+slip 9.3.3.1.1.9 52 7 to7 to 7 h264-slips
+slip 9.3.3.1.1.9 53 11 [6.4.11.5] [6.4.11.6] h264-slips
+slip 9.3.3.1.1.9 68 11 [6.4.11.5] [6.4.11.6] h264-slips
+defines 9.3.3.1.1.9 11
+  HasBlocksOf( address, block ) {
+    return !HasNoLevels( address ) && MbTypeOf( address ) != I_PCM && LumaBitOf( address, block ) != 0
+  }
+  HasChromaOf( address, least ) {
+    return !HasNoLevels( address ) && MbTypeOf( address ) != I_PCM && ChromaPatternOf[ address ] >= least
+  }
+remarks 9.3.3.1.1.9 1-10
+reads-at 9.3.3.1.1.9 14 30 #1-30 => run [6.4.11.1] on give mbAddrN .
+reads-at 9.3.3.1.1.9 32 30 #1-30 => run [6.4.11.1] on give mbAddrN .
+reads-at 9.3.3.1.1.9 24 41 #1-10 @s #12-14 $i #16-41 => run @s on $i give mbAddrN , luma4x4BlkIdxN .
+reads-at 9.3.3.1.1.9 39 41 #1-10 @s #12-14 $i #16-41 => run @s on $i give mbAddrN , chroma4x4BlkIdxN .
+reads-at 9.3.3.1.1.9 46 41 #1-10 @s #12-14 $i #16-41 => run @s on $i give mbAddrN , luma8x8BlkIdxN .
+reads-at 9.3.3.1.1.9 53 41 #1-10 @s #12-14 $i #16-41 => run @s on $i give mbAddrN , cb4x4BlkIdxN .
+reads-at 9.3.3.1.1.9 61 41 #1-10 @s #12-14 $i #16-41 => run @s on $i give mbAddrN , cb8x8BlkIdxN .
+reads-at 9.3.3.1.1.9 68 41 #1-10 @s #12-14 $i #16-41 => run @s on $i give mbAddrN , cr4x4BlkIdxN .
+reads-at 9.3.3.1.1.9 76 41 #1-10 @s #12-14 $i #16-41 => run @s on $i give mbAddrN , cr8x8BlkIdxN .
+reads-at 9.3.3.1.1.9 18 26 #9-21 => MbModeOf( mbAddrN[ N ] ) is equal to Intra_16x16
+reads-at 9.3.3.1.1.9 19 25 #8-25 => transBlockN[ N ] is set equal to 16 .
+reads-at 9.3.3.1.1.9 20 27 #10-27 => transBlockN[ N ] is set equal to 16 .
+reads-at 9.3.3.1.1.9 21 27 #10-27 => transBlockN[ N ] is set equal to 16 .
+reads-at 9.3.3.1.1.9 28 94 #1-31 $b #40-94 => If mbAddrN[ N ] is available and HasBlocksOf( mbAddrN[ N ] , $b ) && Has8x8Of[ mbAddrN[ N ] ] == 0 , transBlockN[ N ] is set equal to luma4x4BlkIdxN[ N ] .
+reads-at 9.3.3.1.1.9 57 94 #1-31 $b #40-94 => If mbAddrN[ N ] is available and HasBlocksOf( mbAddrN[ N ] , $b ) && Has8x8Of[ mbAddrN[ N ] ] == 0 , transBlockN[ N ] is set equal to cb4x4BlkIdxN[ N ] .
+reads-at 9.3.3.1.1.9 72 94 #1-31 $b #40-94 => If mbAddrN[ N ] is available and HasBlocksOf( mbAddrN[ N ] , $b ) && Has8x8Of[ mbAddrN[ N ] ] == 0 , transBlockN[ N ] is set equal to cr4x4BlkIdxN[ N ] .
+reads-at 9.3.3.1.1.9 29 97 #1-30 $b #39-97 => Otherwise , if mbAddrN[ N ] is available and HasBlocksOf( mbAddrN[ N ] , $b ) && Has8x8Of[ mbAddrN[ N ] ] == 1 , transBlockN[ N ] is set equal to ( luma4x4BlkIdxN[ N ] >> 2 ) * 4 .
+reads-at 9.3.3.1.1.9 58 97 #1-30 $b #39-97 => Otherwise , if mbAddrN[ N ] is available and HasBlocksOf( mbAddrN[ N ] , $b ) && Has8x8Of[ mbAddrN[ N ] ] == 1 , transBlockN[ N ] is set equal to ( cb4x4BlkIdxN[ N ] >> 2 ) * 4 .
+reads-at 9.3.3.1.1.9 73 97 #1-30 $b #39-97 => Otherwise , if mbAddrN[ N ] is available and HasBlocksOf( mbAddrN[ N ] , $b ) && Has8x8Of[ mbAddrN[ N ] ] == 1 , transBlockN[ N ] is set equal to ( cr4x4BlkIdxN[ N ] >> 2 ) * 4 .
+reads-at 9.3.3.1.1.9 36 64 #1-64 => If mbAddrN[ N ] is available and HasChromaOf( mbAddrN[ N ] , 1 ) is equal to 1 , transBlockN[ N ] is set equal to 16 .
+reads-at 9.3.3.1.1.9 43 69 #1-69 => If mbAddrN[ N ] is available and HasChromaOf( mbAddrN[ N ] , 2 ) is equal to 1 , transBlockN[ N ] is set equal to chroma4x4BlkIdxN[ N ] .
+reads-at 9.3.3.1.1.9 50 87 #1-31 $b #33-87 => If mbAddrN[ N ] is available and HasBlocksOf( mbAddrN[ N ] , $b ) && Has8x8Of[ mbAddrN[ N ] ] == 1 , transBlockN[ N ] is set equal to luma8x8BlkIdxN[ N ] * 4 .
+reads-at 9.3.3.1.1.9 65 87 #1-31 $b #33-87 => If mbAddrN[ N ] is available and HasBlocksOf( mbAddrN[ N ] , $b ) && Has8x8Of[ mbAddrN[ N ] ] == 1 , transBlockN[ N ] is set equal to cb8x8BlkIdxN[ N ] * 4 .
+reads-at 9.3.3.1.1.9 80 88 #1-32 $b #34-88 => If mbAddrN[ N ] is available and HasBlocksOf( mbAddrN[ N ] , $b ) && Has8x8Of[ mbAddrN[ N ] ] == 1 , transBlockN[ N ] is set equal to cr8x8BlkIdxN[ N ] * 4 .
+reads-at 9.3.3.1.1.9 84 20 #9-19 => MbIsInter( CurrMbAddr ) is equal to 1
+reads-at 9.3.3.1.1.9 88 20 #9-19 => MbIsInter( CurrMbAddr ) is equal to 0
+reads-at 9.3.3.1.1.9 86 56 #1-18 ...a #35-56 => mbAddrN[ N ] is available and IsKeptApart( mbAddrN[ N ] ) is equal to 1 .
+reads-at 9.3.3.1.1.9 90 34 #1-34 => Otherwise , condTermFlagN[ N ] is set equal to CodedOf[ BlockPlane ] [ mbAddrN[ N ] ] [ transBlockN[ N ] ] .
+means 9.3.3.1.1.9 92
+  ctxIdxInc = condTermFlagN[ 0 ] + 2 * condTermFlagN[ 1 ]
+reads mb_type for|of the macroblock $a is equal to SI => MbTypeOf( $a ) is equal to SiMacroblock
+reads mb_type for|of the macroblock $a => MbTypeOf( $a )
+reads mb_skip_flag for the macroblock $a => HasNoLevels( $a )
+reads the macroblock $a has mb_type equal to P_Skip or B_Skip => HasNoLevels( $a ) is equal to 1
+reads transform_size_8x8_flag for the macroblock $a => Has8x8Of[ $a ]
+reads CodedBlockPatternChroma for the macroblock $a => ChromaPatternOf[ $a ]
+reads intra_chroma_pred_mode for the macroblock $a => ChromaModeOf[ $a ]
+reads mb_qp_delta for the macroblock $a => DeltaOf[ $a ]
+
+# The process is done by the functions above, each element by its own.
+elsewhere 9.3 1,4,6,8-10
+elsewhere 9.3.2 6,10,13,15,18
+remarks 9.3.2 16
+elsewhere 9.3.2.1 7
+elsewhere 9.3.2.2 3
+elsewhere 9.3.2.3 3,10
+elsewhere 9.3.2.5 12
+elsewhere 9.3.3 6,8,12-14,16
+elsewhere 9.3.3.1 4,13
+
+# For both of the macroblocks beside, which the text says of the variables before and behind these alone.
+each 9.3.3.1.1.6 12-19 N 0 1
+each 9.3.3.1.1.7 10-17 N 0 1
+# The process that finds the blocks beside goes through the same letter.
+own 9.3.3.1.1.9 N

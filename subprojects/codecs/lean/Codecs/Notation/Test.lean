@@ -139,7 +139,10 @@ def bits_are_read_from_the_highest : Bool :=
   let body := [.step (.call "advance" [.num 7]), A ≔ .call "read_bit" [], B ≔ .call "read_bit" []]
   let passes (bits : Nat) := run [.step (.call "advance" [.num bits]), A ≔ .num 1] (input := ⟨#[1]⟩)
   gives (run body (input := ⟨#[1, 0x80]⟩)) 1 1 [] && gives (run body (input := ⟨#[1]⟩)) 1 nothing [] "input" &&
-  gives (passes 8) 1 nothing [] && gives (passes 9) nothing nothing [] "input"
+  gives (passes 8) 1 nothing [] && gives (passes 9) nothing nothing [] "input" &&
+  -- One that reads ahead goes back, but not to before the first one.
+  gives (run [B ≔ .call "read_bit" [], .step (.call "advance" [.before .minus (.num 1)]), A ≔ .call "read_bit" []] (input := ⟨#[0x80]⟩)) 1 1 [] &&
+  gives (run [.step (.call "advance" [.before .minus (.num 1)]), A ≔ .num 1] (input := ⟨#[1]⟩)) nothing nothing [] "nothing in f"
 #guard bits_are_read_from_the_highest
 
 /-! ## What is not there -/

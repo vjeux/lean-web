@@ -1,7 +1,7 @@
 //! H.264's tables: which names its values have, arrays that stand in rows, and variables that a table gives for the values of others. What kind each is says the text's
 //! `Spec`, by section and table, for their heads have words.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 use anyhow::{Context as _, Result, bail, ensure};
 
@@ -324,6 +324,248 @@ pub fn made(own: &Rows, blocks: &[&Block]) -> Result<Vec<(String, Vec<Expr>)>> {
             ensure!(!all.is_empty(), "no numbers");
             Ok(vec![(name.clone(), list(&all))])
         }
+        // `contexts 1.2 3,4 Name`: with which values each context begins. The numbers of the contexts stand in the head of a table or in its first column, and the values `m` and `n` for intra slices
+        // and for each way to begin. `Name_m` and `Name_n` have four places for each context, and 32767 where the tables have no value. One table among them can list which contexts the slices of each
+        // type need, `11..13`: each of them has values, and one with values is listed for some type.
+        "contexts" => {
+            const NONE: i64 = 32767;
+            let mut all: BTreeMap<(i64, i64), [i64; 2]> = BTreeMap::new();
+            let mut put = |context: i64, way: i64, at: usize, value: i64| -> Result<()> {
+                let own = all.entry((context, way)).or_insert([NONE; 2]);
+                ensure!(own[at] == NONE || own[at] == value, "{context} begins with two values");
+                own[at] = value;
+                Ok(())
+            };
+            let mut needed: BTreeSet<(i64, i64)> = BTreeSet::new();
+            for block in blocks {
+                let all: Vec<Vec<String>> = self::rows(block);
+                if let Some(heads) = all.iter().position(|row| row.iter().any(|own| own == "P, SP")) {
+                    for (at, head) in all[heads].iter().enumerate() {
+                        let ways = match &**head {
+                            "SI" | "I" => 0..1,
+                            "P, SP" | "B" => 1..4,
+                            _ => continue,
+                        };
+                        let cells = all[heads + 1..].iter().filter_map(|row| row.get(at));
+                        for own in cells
+                            .flat_map(|own| own.split_whitespace())
+                            .filter(|own| own.starts_with(|own: char| own.is_ascii_digit()))
+                        {
+                            let (from, to) = own.split_once("..").unwrap_or((own, own));
+                            for context in from.parse::<i64>()?..=to.parse()? {
+                                needed.extend(ways.clone().map(|way| (context, way)));
+                            }
+                        }
+                    }
+                    continue;
+                }
+                // A table whose lines are the contexts: two halves of nine columns, and the last line can have one.
+                let names = |own: &String| matches!(&**own, "m" | "n");
+                if !all.iter().any(|row| row.iter().take(2).any(names)) {
+                    let is_line = |row: &&Vec<String>| matches!(cell(&row[0]), Ok(Some(_)));
+                    for half in all.iter().filter(is_line).flat_map(|row| row.chunks(9)) {
+                        if half.iter().all(String::is_empty) {
+                            continue;
+                        }
+                        let number = |own: &String| cell(own)?.context("no number");
+                        let numbers: Vec<i64> = half
+                            .iter()
+                            .map(number)
+                            .collect::<Result<_>>()
+                            .with_context(|| half.join(" | "))?;
+                        ensure!(numbers.len() == 9, "{}: half a line", half.join(" | "));
+                        for (way, pair) in numbers[1..].chunks(2).enumerate() {
+                            put(numbers[0], way as i64, 0, pair[0])?;
+                            put(numbers[0], way as i64, 1, pair[1])?;
+                        }
+                    }
+                    continue;
+                }
+                // Or one whose columns are they, with a line for `m` and one for `n`. Behind a number that has no way to begin all are the same.
+                let first =
+                    all.iter().position(|row| row.iter().any(names)).context("no values of contexts")?;
+                let heads = &all[first.checked_sub(1).context("no contexts")?];
+                let mut way = None;
+                for row in &all[first..] {
+                    let at = row.iter().position(names).context("a line without a name")?;
+                    if let Some(own) = row[..at].first().filter(|own| !own.is_empty()) {
+                        way = Some(if own == "I slices" {
+                            0
+                        } else {
+                            1 + cell(own)?.context("no way to begin")?
+                        });
+                    }
+                    ensure!(
+                        row.len() == heads.len(),
+                        "a line with {} cells under {}",
+                        row.len(),
+                        heads.len()
+                    );
+                    for (head, own) in heads[at + 1..].iter().zip(&row[at + 1..]) {
+                        let context = cell(head)?.context("no context")?;
+                        if let Some(value) = cell(own)? {
+                            let ways = way.map_or(0..4, |own| own..own + 1);
+                            ways.into_iter()
+                                .try_for_each(|way| put(context, way, usize::from(row[at] == "n"), value))?;
+                        }
+                    }
+                }
+            }
+            let count = all.keys().next_back().context("no contexts")?.0 + 1;
+            let of = |at: usize| -> Vec<i64> {
+                let one = |own: i64| all.get(&(own / 4, own % 4)).map_or(NONE, |own| own[at]);
+                (0..4 * count).map(one).collect()
+            };
+            ensure!(all.values().all(|own| !own.contains(&NONE)), "a context with one value");
+            // Some have one value for all types, also where only one type needs them.
+            let odd = needed.iter().find(|own| !all.contains_key(own));
+            ensure!(odd.is_none(), "{odd:?} is listed and has no values");
+            let listed: BTreeSet<i64> = needed.iter().map(|own| own.0).collect();
+            let odd = all.keys().find(|own| !listed.contains(&own.0));
+            ensure!(listed.is_empty() || odd.is_none(), "{odd:?} has values and is not listed");
+            Ok(vec![(format!("{name}_m"), list(&of(0))), (format!("{name}_n"), list(&of(1)))])
+        }
+        // `bins 1.2 3 Name 1 2 P, SP slice`: each line has a value and the bits of its code, a cell for each, and the code begins at the node 0 of a tree as with `codes`. An end is `-1 - value`. Behind
+        // the columns of the value and of the first bit stands which part of the table is meant, by the first cell of its first line. `5 to 30` is the end of 5.
+        "bins" => {
+            let (value, first) = (column(0)?, column(1)?);
+            let part = own.rest[2..].join(" ");
+            let mut nodes: Vec<[i64; 2]> = vec![[0; 2]];
+            let mut is_inside = part.is_empty();
+            for row in &rows {
+                if !part.is_empty() && row.first().is_some_and(|own| !own.is_empty()) {
+                    is_inside = row[0] == part;
+                }
+                let number =
+                    row.get(value).and_then(|own| own.split_whitespace().next()?.parse::<i64>().ok());
+                let (Some(number), true) = (number, is_inside) else { continue };
+                let code: Vec<&String> = row.iter().skip(first).take_while(|own| !own.is_empty()).collect();
+                // A value that no code stands for.
+                if code.iter().any(|own| *own == "na") {
+                    continue;
+                }
+                let mut at = 0;
+                for (place, bit) in code.iter().enumerate() {
+                    let bit: usize = bit.parse().ok().filter(|own| *own < 2).context("no bit")?;
+                    if place + 1 == code.len() {
+                        ensure!(
+                            nodes[at][bit] == 0,
+                            "the code of {number} begins another one, or is there twice"
+                        );
+                        nodes[at][bit] = -1 - number;
+                    } else {
+                        if nodes[at][bit] == 0 {
+                            nodes.push([0; 2]);
+                            nodes[at][bit] = nodes.len() as i64 - 1;
+                        }
+                        at = usize::try_from(nodes[at][bit])
+                            .with_context(|| format!("another code begins that of {number}"))?;
+                    }
+                }
+                ensure!(!code.is_empty(), "{number} has no code");
+            }
+            ensure!(nodes.len() > 1, "no codes");
+            Ok(vec![(name.clone(), list(&nodes.concat()))])
+        }
+        // `increments 1.2 3 Name`: what is added to the offset in the first column for each bin, `Name[ 7 * offset + bin ]`. A context that is said whole is less its offset. Where a clause says it, its
+        // number behind the section stands there below 0: -17 is 1.2.1.7 and -2 is 1.2.2. And -1 is no bin.
+        "increments" => {
+            let own_section = &own.section;
+            let behind = |own: &str| -> Result<i64> {
+                let number = own.split_whitespace().last().and_then(|own| own.strip_suffix(')'));
+                let number = number.and_then(|own| own.strip_prefix(&format!("{own_section}.")));
+                let digits: String =
+                    number.context("a clause elsewhere")?.chars().filter(|own| *own != '.').collect();
+                Ok(-digits.parse::<i64>()?)
+            };
+            let mut all: BTreeMap<i64, Vec<i64>> = BTreeMap::new();
+            for row in &rows {
+                let Some(offset) = row.first().and_then(|own| cell(own).ok().flatten()) else { continue };
+                ensure!(row.len() == 8, "{offset} has {} bins", row.len() - 1);
+                let of = |own: &String| match own.strip_prefix("ctxIdx=") {
+                    Some(whole) => Ok(whole.parse::<i64>()? - offset),
+                    None if own.contains("(clause") => behind(own),
+                    None => Ok(cell(own)?.unwrap_or(-1)),
+                };
+                let bins: Vec<i64> = row[1..].iter().map(of).collect::<Result<_>>()?;
+                ensure!(all.insert(offset, bins).is_none(), "{offset} is there twice");
+            }
+            let last = *all.keys().next_back().context("no offsets")?;
+            let own = (0..=last).flat_map(|own| all.get(&own).cloned().unwrap_or_else(|| vec![-1; 7]));
+            Ok(vec![(name.clone(), list(&own.collect::<Vec<_>>()))])
+        }
+        // `priors 1.2 3 Name`: a table with what each bin is given by one that came before it, `(b3 != 0) ? 5: 6`: six numbers for each line, and the offset goes on from the line above.
+        "priors" => {
+            let (mut all, mut offset) = (Vec::new(), None);
+            for row in &rows {
+                let [first, bin, says] = &row[..] else { bail!("a line with {} cells", row.len()) };
+                offset = cell(first).unwrap_or(None).or(offset);
+                let Ok(Some(bin)) = cell(bin) else { continue };
+                let numbers = says.split(|own: char| !own.is_ascii_digit()).filter(|own| !own.is_empty());
+                let numbers: Vec<i64> = numbers.map(str::parse).collect::<Result<_, _>>()?;
+                let is_read = numbers.len() == 4 && says.contains("!=");
+                ensure!(is_read, "`{says}` is no choice by a bin");
+                all.extend([offset.context("no offset")?, bin]);
+                all.extend(numbers);
+            }
+            ensure!(!all.is_empty(), "no choices");
+            Ok(vec![(name.clone(), list(&all))])
+        }
+        // `halves 1.2 3 Name 1 2 5`: an `array` in a table that stands in halves of so many columns, beside each other. With `2-5` each place has the numbers of these columns, and its array two indices.
+        "halves" => {
+            let at = column(0)?;
+            let values = numbers(own.rest.get(1).context("which columns")?)?;
+            let wide: usize = own.rest.get(2).context("how wide a half is")?.parse()?;
+            let mut all: BTreeMap<i64, Vec<i64>> = BTreeMap::new();
+            let is_line = |row: &&Vec<String>| matches!(cell(&row[0]), Ok(Some(_)));
+            for half in rows.iter().filter(is_line).flat_map(|row| row.chunks(wide)) {
+                let Some(Ok(Some(place))) = half.get(at).map(|own| cell(own)) else { continue };
+                let of = |column: &usize| {
+                    cell(half.get(column - 1).context("a short half")?)?.context("no number")
+                };
+                let own: Vec<i64> = values.iter().map(of).collect::<Result<_>>()?;
+                ensure!(all.insert(place, own).is_none(), "{place} is there twice");
+            }
+            ensure!(
+                !all.is_empty() && all.keys().copied().eq(0..all.len() as i64),
+                "a place without a value"
+            );
+            let one = |own: Vec<i64>| {
+                if own.len() == 1 { list(&own).remove(0) } else { Expr::List(list(&own), false) }
+            };
+            Ok(vec![(name.clone(), all.into_values().map(one).collect())])
+        }
+        // `lines 1.2 3 Name label places`: the numbers behind each cell with the first label, one line after the other. The next one above with the second label has their places.
+        "lines" => {
+            let [label, head] = &own.rest[..] else { bail!("which lines, and which have the places") };
+            let mut all: Vec<i64> = Vec::new();
+            for (at, row) in rows.iter().enumerate().filter(|(_, row)| row.first() == Some(label)) {
+                let places = rows[..at].iter().rev().find(|own| own.first() == Some(head));
+                let places = places.with_context(|| format!("no line of {head} before"))?;
+                ensure!(places.len() == row.len(), "{} numbers in {} places", row.len(), places.len());
+                for (place, own) in places.iter().zip(row).skip(1) {
+                    ensure!(cell(place)? == Some(all.len() as i64), "{place} is not the next place");
+                    all.push(cell(own)?.context("no number")?);
+                }
+            }
+            ensure!(!all.is_empty(), "no lines of {label}");
+            Ok(vec![(name.clone(), list(&all))])
+        }
+        // `offsets 1.2 3 Name 1 4 2-3,5`: what stands in a column for each of these lines, for the first number in it and then for the one behind `suffix:`, -1 where that is none.
+        "offsets" => {
+            let value = column(0)?;
+            let lines = numbers(own.rest.get(1).context("which lines")?)?;
+            let mut all = Vec::new();
+            for line in lines {
+                let own = rows.get(line - 1).and_then(|row| row.get(value)).context("no such line")?;
+                let (prefix, suffix) = own.split_once("suffix:").unwrap_or((own, "na"));
+                let of = |own: &str| {
+                    own.split_whitespace().find_map(|own| own.trim_end_matches(',').parse::<i64>().ok())
+                };
+                all.extend([of(prefix).unwrap_or(-1), of(suffix).unwrap_or(-1)]);
+            }
+            Ok(vec![(name.clone(), list(&all))])
+        }
         kind => bail!("`{kind}` is nothing that a table can be"),
     }
 }
@@ -600,15 +842,13 @@ mod tests {
         assert!(section("| i | 3 |\n| Wool[ i ] | 7 |\n").is_err());
     }
 
+    fn rows_of(rest: &str) -> Rows {
+        let rest = rest.split_whitespace().map(str::to_string).collect();
+        Rows { section: "7.1".into(), tables: vec![1], name: "Wool".into(), kind: "".into(), rest, line: 1 }
+    }
+
     fn all_of(kind: &str, rest: &str, source: &str) -> Result<Vec<(String, Vec<i64>)>> {
-        let own = Rows {
-            section: "7.1".into(),
-            tables: vec![1],
-            name: "Wool".into(),
-            kind: kind.into(),
-            rest: rest.split_whitespace().map(str::to_string).collect(),
-            line: 1,
-        };
+        let own = Rows { kind: kind.into(), ..rows_of(rest) };
         let number = |own: &Expr| {
             let mut signs = Vec::new();
             own.signs(&mut signs);
@@ -616,6 +856,79 @@ mod tests {
         };
         let all = made(&own, &[&block(source)])?;
         Ok(all.into_iter().map(|(name, own)| (name, own.iter().map(number).collect())).collect())
+    }
+
+    /// spec 068 FR9, FR21: the contexts of CABAC begin with the values of their tables, which have them by lines and by columns (H.264 §9.3.1.1). One that has two values, or one of two, is refused.
+    #[test]
+    fn contexts_begin_as_their_tables_say() {
+        let by_lines = "| ctxIdx | I | x |\n| 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | -8 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 9 |\n";
+        let own = all_of("contexts", "", by_lines).unwrap();
+        assert_eq!((&*own[0].0, &*own[1].0), ("Wool_m", "Wool_n"));
+        assert_eq!(own[0].1, [1, 3, 5, 7, 0, 0, 0, 0]);
+        assert_eq!(own[1].1, [2, 4, 6, -8, 0, 0, 0, 9]);
+        let odd = format!("{by_lines}| 2 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | | | | | | | | | |\n");
+        assert_eq!(
+            all_of("contexts", "", &odd).unwrap()[0].1[8..],
+            [1, 3, 5, 7],
+            "the last line has one half"
+        );
+        assert!(all_of("contexts", "", &by_lines.replace("| -8 |", "| |")).is_err(), "a context without one");
+        let by_columns = "| | | 0 | 1 |\n| I slices | m | na | 3 |\n| | n | na | 4 |\n| 0 | m | 5 | 6 |\n| | n | 7 | 8 |\n";
+        let own = all_of("contexts", "", by_columns).unwrap();
+        assert_eq!(own[0].1, [32767, 5, 32767, 32767, 3, 6, 32767, 32767]);
+        let alike = "| x | c |\n| | 0 | 1 |\n| m | 1 | -2 |\n| n | 3 | 4 |\n";
+        assert_eq!(all_of("contexts", "", alike).unwrap()[0].1, [1, 1, 1, 1, -2, -2, -2, -2]);
+        assert!(all_of("contexts", "", &by_columns.replace("| | n | 7 | 8 |", "| | n | na | 8 |")).is_err());
+        let twice = format!("{by_lines}| 1 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |\n");
+        assert!(all_of("contexts", "", &twice).unwrap_err().to_string().contains("two values"));
+    }
+
+    /// spec 068 FR9, FR21: the contexts that slices need are listed (H.264 §9.3.1.1, unit 12), and each of them has values, and no other one.
+    #[test]
+    fn contexts_that_are_listed_have_values() {
+        let values = "| | | 0 | 1 |\n| I slices | m | 1 | 2 |\n| | n | 3 | 4 |\n| 0 | m | na | 2 |\n| | n | na | 4 |\n";
+        let of = |list: &str| {
+            let list = format!("| | SI | I | P, SP | B |\n| wool | {list} |\n");
+            let blocks = [&*list, values].map(block);
+            let own = made(&Rows { kind: "contexts".into(), ..rows_of("") }, &[&blocks[0], &blocks[1]]);
+            own.map(|own| own[0].1.len()).map_err(|why| why.to_string())
+        };
+        assert_eq!(of("0 | 1 | | "), Ok(8), "1 has more than it needs");
+        assert_eq!(of("0..1 | na | | "), Ok(8));
+        assert!(of("1 | 1 | | ").unwrap_err().starts_with("Some((0, 0)) has values"));
+        assert!(of("0..2 | 1 | | ").unwrap_err().starts_with("Some((2, 0)) is listed"));
+        assert!(of("0 | 1 | 1 | ").unwrap_err().starts_with("Some((1, 2)) is listed"), "for P, each way");
+    }
+
+    /// spec 068 FR9, FR21: the bins of a value stand in cells, and its part of the table is named (H.264 §9.3.2.5); what is added for each bin is a number, a context, or what a clause says (§9.3.3.1).
+    #[test]
+    fn bins_and_their_contexts_come_from_cells() {
+        let table = "| Slice | Value | Bin |\n| P | 0 (a) | 0 | 1 | |\n| | 1 (b) | na |\n| | 5 to 30 (c) | 1 | | |\n| B | 0 | 0 | | |\n| | 7 | 1 | 0 | |\n| | 8 | 1 | 1 | |\n";
+        let of = |rest: &str| all_of("bins", rest, table).unwrap()[0].1.clone();
+        assert_eq!(of("2 3 P"), [1, -6, 0, -1], "0 begins the code of 0, and 1 is that of 5");
+        assert_eq!(of("2 3 B"), [-1, 1, -8, -9]);
+        let twice = "| V | B |\n| 1 | 0 | |\n| 2 | 0 | 1 |\n";
+        assert!(all_of("bins", "1 2", twice).is_err(), "one code begins another");
+        let table = "| o | b |\n| 1 | 0,1 (clause   7.1.2.10) | ctxIdx=276 | 3 | na | 4 | 4 | 4 |\n";
+        let own = all_of("increments", "", table).unwrap();
+        assert_eq!(own[0].1[7..], [-210, 275, 3, -1, 4, 4, 4]);
+        let halves = "| p | a | p | a |\n| 0 | 5 | 2 | 7 |\n| 1 | 6 | | |\n";
+        assert_eq!(all_of("halves", "1 2 2", halves).unwrap()[0].1, [5, 6, 7]);
+        assert!(all_of("halves", "1 2 2", "| 0 | 5 | 2 | 7 |\n").is_err(), "no place 1");
+        // With several columns each place has a list, and the array two indices.
+        let halves = "| p | a | b | p | a | b |\n| 0 | 5 | 6 | 2 | 7 | 8 |\n| 1 | 3 | 4 | | | |\n";
+        let own = Rows { kind: "halves".into(), ..rows_of("1 2-3 3") };
+        let pair = |a: i64, b: i64| Expr::List(list(&[a, b]), false);
+        assert_eq!(made(&own, &[&block(halves)]).unwrap()[0].1, [pair(5, 6), pair(3, 4), pair(7, 8)]);
+        let priors = "| o | b | i |\n| 3 | 4 | (b3 !=  0) ? 5: 6 |\n| | 5 | (b1 !=  1) ? 6: 7 |\n";
+        let own = all_of("priors", "", priors).unwrap();
+        assert_eq!(own[0].1[6..], [3, 5, 1, 1, 6, 7], "the offset is that of the line above");
+        let lines = "| p | 0 | 1 |\n| a | 3 | 4 |\n| b | 9 | 9 |\n| p | 2 | 3 |\n| a | 5 | 6 |\n";
+        assert_eq!(all_of("lines", "a p", lines).unwrap()[0].1, [3, 4, 5, 6]);
+        assert!(all_of("lines", "a b", lines).is_err(), "9 is no place");
+        let offsets =
+            "| e | o |\n| x | prefix: 4 suffix: na, (uses it) |\n| y | prefix: 73 suffix: 77 |\n| z | 11 |\n";
+        assert_eq!(all_of("offsets", "2 2-4", offsets).unwrap()[0].1, [4, -1, 73, 77, 11, -1]);
     }
 
     /// spec 068 FR9, FR21: a row of numbers goes on in the same row of the next table (H.264's Tables 8-16 and 8-17), from the place where it ended.

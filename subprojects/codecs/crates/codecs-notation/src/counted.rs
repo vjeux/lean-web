@@ -212,13 +212,17 @@ fn tables_by_rows<'a>(text: &'a Text, used: &Used) -> Result<BTreeSet<(&'a str, 
     type Lines<'a> = (BTreeSet<usize>, BTreeSet<&'a str>);
     let mut read: BTreeMap<(&str, usize), Lines> = BTreeMap::new();
     let mut all: BTreeSet<(&str, usize)> = text.spec.modes.iter().copied().collect();
-    for own in text.readings.arrays().iter().filter(|own| used.has(&own.name)) {
+    // Those of contexts are two, for `m` and for `n`.
+    let is_used = |own: &&crate::readings::Rows| {
+        used.has(&own.name) || own.kind == "contexts" && used.has(&format!("{}_m", own.name))
+    };
+    for own in text.readings.arrays().iter().filter(is_used) {
         for &table in &own.tables {
-            // All digits of the picture are numbers of the array.
-            if own.kind == "drawn" {
+            // All digits of the picture are numbers of the array; and each cell of these is read, or is an error.
+            if ["drawn", "contexts", "increments", "priors"].contains(&&*own.kind) {
                 all.insert((&*own.section, table));
             }
-            if ["drawn", "signs"].contains(&&*own.kind) {
+            if ["drawn", "signs", "contexts", "increments", "priors"].contains(&&*own.kind) {
                 continue;
             }
             let (columns, rows) = read.entry((&*own.section, table)).or_default();
@@ -231,6 +235,13 @@ fn tables_by_rows<'a>(text: &'a Text, used: &Used) -> Result<BTreeSet<(&'a str, 
                     columns.extend(own.rest.iter().take(2).flat_map(|own| own.parse::<usize>()))
                 }
                 "column" => columns.extend([1].into_iter().chain(own.rest[0].parse())),
+                // Each half has the same columns.
+                "halves" => {
+                    let wide: usize = own.rest[2].parse()?;
+                    let all = numbers(&own.rest[1])?.into_iter().chain(own.rest[0].parse());
+                    columns.extend(all.flat_map(|own| (0..4).map(move |half| own + half * wide)));
+                }
+                "lines" => rows.extend(own.rest.iter().map(|own| &**own)),
                 "places" => rows.extend(["idx", &*own.rest[0]]),
                 _ => {}
             }

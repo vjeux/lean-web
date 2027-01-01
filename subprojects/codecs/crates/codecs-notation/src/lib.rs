@@ -13,6 +13,7 @@ pub mod coverage;
 pub mod families;
 pub mod laid;
 pub mod lean;
+pub mod loops;
 pub mod markdown;
 pub mod marks;
 pub mod parse;

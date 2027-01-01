@@ -7,7 +7,7 @@
 
 use anyhow::{Result, ensure};
 use codecs_notation::spec::Spec;
-use codecs_notation::text::Text;
+use codecs_notation::text::{Text, sizes_of};
 use codecs_notation::tree::{Expr, Item};
 use codecs_notation::{laid, markdown, parse, placed};
 use conformance::{Case, Inputs, Suite, Verdict};
@@ -67,9 +67,8 @@ fn of_text(text: &Text) -> Result<Vec<Case>> {
     }
     // Arrays that stand in the rows of tables.
     for (section, name, all) in &text.rows {
-        let sizes = vec![Expr::Number(all.len().to_string())];
         let mut signs = Vec::new();
-        Item::Table(name.clone(), sizes, Expr::List(all.clone(), false)).signs(&mut signs);
+        Item::Table(name.clone(), sizes_of(all), Expr::List(all.clone(), false)).signs(&mut signs);
         names.push(name.clone());
         cases.push(Case {
             id: format!("{own}/{section}/{name}"),

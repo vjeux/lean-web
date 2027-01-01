@@ -6,8 +6,9 @@ use std::collections::{BTreeMap, BTreeSet};
 use anyhow::{Context as _, Result, bail, ensure};
 
 use crate::checks;
+use crate::columns;
 use crate::constants::Constant;
-use crate::markdown::Section;
+use crate::markdown::{Block, Kind, Section};
 use crate::parse;
 use crate::processes::Sets;
 use crate::scopes;
@@ -151,6 +152,8 @@ pub struct Readings {
     remarks: BTreeMap<(String, usize), Vec<usize>>,
     /// Signs of a paragraph that are others than they should be.
     slips: BTreeMap<(String, usize), Vec<Slip>>,
+    /// Cells of tables that have something else than they should.
+    cells: Vec<Cell>,
     /// Phrases that the reader looks for, by their names and their places in the text.
     phrases: Vec<(String, Place)>,
     /// Wordings that mean others.
@@ -182,6 +185,26 @@ pub struct Readings {
     arrays: Vec<Rows>,
     /// Sections whose variables follow from the elements of a syntax table: they are calculated in the table, before what its own semantics say.
     behind: Vec<(String, String)>,
+}
+
+/// `[1.2]` is the section with this number, one sign of a sentence.
+fn linked(own: &str) -> String {
+    match own.strip_prefix('[') {
+        Some(number) if number.starts_with(|own: char| own.is_ascii_digit()) => format!("[section {number}"),
+        _ => own.to_string(),
+    }
+}
+
+/// A cell of a table with a slip.
+#[derive(Debug)]
+struct Cell {
+    section: String,
+    table: usize,
+    line: usize,
+    column: usize,
+    is: String,
+    should: String,
+    page: String,
 }
 
 /// A slip in a sentence.
@@ -343,7 +366,8 @@ impl Readings {
                 [
                     "rows",
                     kind @ ("array" | "names" | "codes" | "places" | "line" | "drawn" | "signs" | "column"
-                    | "levels" | "row"),
+                    | "levels" | "row" | "contexts" | "bins" | "increments" | "priors" | "halves"
+                    | "lines" | "offsets"),
                     section,
                     tables,
                     name,
@@ -403,12 +427,22 @@ impl Readings {
                 ["other", section] => {
                     own.others.insert(section.into());
                 }
+                // `cell 1.2 3 4 5 6 7 page`: in line 4 of the table, and there in column 5, stands 6, and 7 is meant.
+                ["cell", section, table, line, column, is, should, page] => own.cells.push(Cell {
+                    section: section.into(),
+                    table: table.parse().with_context(what)?,
+                    line: line.parse().with_context(what)?,
+                    column: column.parse().with_context(what)?,
+                    is: is.into(),
+                    should: should.into(),
+                    page: page.into(),
+                }),
                 ["slip", section, paragraph, sign, is, .., page] => {
                     let key = (section.to_string(), paragraph.parse().with_context(what)?);
                     own.slips.entry(key).or_default().push(Slip {
                         at: sign.parse().with_context(what)?,
-                        is: is.into(),
-                        should: words[5..words.len() - 1].iter().map(|own| own.to_string()).collect(),
+                        is: linked(is),
+                        should: words[5..words.len() - 1].iter().map(|own| linked(own)).collect(),
                         page: page.into(),
                     });
                 }
@@ -620,10 +654,13 @@ impl Readings {
                     None => *name == own.name,
                 },
                 Stmt::Read(to, _) | Stmt::Set(to, ..) if own.name.contains('[') => is_place(to),
-                other => checks::gives(other, &own.name),
+                other => checks::gives(other, own.name.trim_end_matches("#1")),
             };
             let steps = Stmt::Block(own.steps.clone());
-            let count = checks::put(&mut function.body, &steps, &is_it, own.is_before);
+            // `a#1`: only where the variable gets its first value.
+            let is_open = std::cell::Cell::new(true);
+            let first = |step: &Stmt| is_it(step) && (!own.name.ends_with("#1") || is_open.replace(false));
+            let count = checks::put(&mut function.body, &steps, &first, own.is_before);
             ensure!(count > 0, "line {}: {} has no such place", own.line, own.function);
         }
         Ok(())
@@ -679,6 +716,34 @@ impl Readings {
         Ok(())
     }
 
+    /// Put the cells of tables right.
+    pub fn correct_cells(&self, sections: &mut [Section]) -> Result<()> {
+        for own in &self.cells {
+            let place = || format!("{} {}, line {}", own.section, own.table, own.line);
+            let found = columns::block(sections, &own.section, own.table).with_context(place)?;
+            let mut rows = columns::rows(found);
+            let cell = rows
+                .get_mut(own.line.wrapping_sub(1))
+                .and_then(|row| row.get_mut(own.column.wrapping_sub(1)))
+                .filter(|cell| **cell == own.is);
+            *cell.with_context(|| format!("{}: no `{}` in column {}", place(), own.is, own.column))? =
+                own.should.clone();
+            ensure!(rows.iter().flatten().all(|own| !own.contains('|')), "{}: a cell with a bar", place());
+            let at = (found.line, found.units.clone(), found.source.clone());
+            let line = |row: &Vec<String>| format!("| {} |\n", row.join(" | "));
+            let blocks =
+                sections.iter_mut().filter(|one| one.number == own.section).flat_map(|one| &mut one.blocks);
+            // Several blocks can begin on one line of a page.
+            let is_it = |one: &&mut Block| {
+                one.kind == Kind::Table && (one.line, &one.units, &one.source) == (at.0, &at.1, &at.2)
+            };
+            let all: Vec<&mut Block> = blocks.filter(is_it).collect();
+            ensure!(all.len() == 1, "{}: it is there {} times", place(), all.len());
+            all.into_iter().for_each(|one| one.source = rows.iter().map(line).collect());
+        }
+        Ok(())
+    }
+
     /// Every place of which something is said, to see that each is there.
     pub fn places(&self) -> impl Iterator<Item = &(String, usize)> {
         self.all.keys().chain(self.remarks.keys()).chain(self.slips.keys())
@@ -686,13 +751,15 @@ impl Readings {
 
     /// The pages that say why a slip is one.
     pub fn pages(&self) -> BTreeSet<&str> {
-        self.slips.values().flatten().map(|own| &*own.page).collect()
+        let cells = self.cells.iter().map(|own| &*own.page);
+        self.slips.values().flatten().map(|own| &*own.page).chain(cells).collect()
     }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::markdown::Units;
 
     /// spec 068 FR9, FR21: steps stand behind each place where a table gives something a value, or before it; a function gives back what it writes to a number of its caller, who puts
     /// it there; and a line whose place is not there is an error.
@@ -723,6 +790,9 @@ mod tests {
         assert!(own.find("wool = 1").unwrap() < own.find("dry = wool").unwrap(), "{own}");
         let own = made("before 7.1 3 shear hay\n  dry = 1\n").unwrap();
         assert!(own.find("dry = 1").unwrap() < own.find("hay = 3").unwrap(), "{own}");
+        // `#1` is the first of these places alone.
+        let own = made("after 7.1 3 shear wool#1\n  dry = wool\n").unwrap();
+        assert!(own.starts_with("wool = 1\n{ dry = wool }\n") && own.matches("dry").count() == 1, "{own}");
         assert!(made("after 7.1 3 shear goat\n  dry = 1\n").is_err());
         let own = Readings::parse("gives wash foam\n").unwrap();
         let parameters = BTreeMap::from([("wash".to_string(), vec!["coat".to_string(), "foam".to_string()])]);
@@ -733,5 +803,35 @@ mod tests {
         own.give(&mut dry, &parameters).unwrap();
         assert_eq!(says(&dry), "Foam [ 1 ] = wash ( 5 , Foam [ 1 ] )");
         assert!(own.give(&mut dry, &BTreeMap::from([("wash".to_string(), vec![])])).is_err());
+    }
+
+    /// spec 068 FR9, FR21: a cell of a table is put right by its place, and only where it has what is said to stand there; of two tables that begin on one line, only the one that is meant (H.264 §9.3.1.1).
+    #[test]
+    fn cells_are_put_right() {
+        let table = |source: &str, unit: usize| Block {
+            kind: Kind::Table,
+            line: 1,
+            depth: 0,
+            source: source.into(),
+            units: Some(Units::of(unit, vec![source.to_string()])),
+        };
+        let sections = || {
+            let blocks = vec![table("| a | b |\n| 1 | 9 |\n", 3), table("| a | b |\n| 1 | 9 |\n", 4)];
+            vec![Section { number: "7.1".into(), title: String::new(), file: "own.md", blocks }]
+        };
+        let made = |line: &str| {
+            let mut own = sections();
+            Readings::parse(line)?.correct_cells(&mut own)?;
+            Ok::<_, anyhow::Error>(own[0].blocks.iter().map(|own| own.source.clone()).collect::<Vec<_>>())
+        };
+        let own = made("cell 7.1 4 2 2 9 2 wool-slips\n").unwrap();
+        assert_eq!(own, ["| a | b |\n| 1 | 9 |\n", "| a | b |\n| 1 | 2 |\n"]);
+        for wrong in ["4 2 2 8 2", "4 3 2 9 2", "4 2 3 9 2", "5 2 2 9 2", "4 0 2 9 2"] {
+            assert!(made(&format!("cell 7.1 {wrong} wool-slips\n")).is_err(), "{wrong}");
+        }
+        let pages = Readings::parse("cell 7.1 4 2 2 9 2 wool-slips\n").unwrap();
+        assert!(pages.pages().contains("wool-slips"));
+        // `[7.2]` is one sign, the section with this number.
+        assert_eq!((&*linked("[7.2]"), &*linked("[")), ("[section 7.2]", "["));
     }
 }

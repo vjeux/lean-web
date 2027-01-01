@@ -34,12 +34,11 @@ def pictures_come_out : Bool :=
     && shown "0000012742000ada7d6d00000128ce3c80000001258884affffc3d14fc" == ([[(14, 12), (7, 6), (7, 6)]], some .done)
 #guard pictures_come_out
 
-/-- spec 068 FR9: what is not decoded yet is said by its section, and gives no picture: CABAC, fields, pairs of macroblocks, separate
-planes, a slice in three parts, and planes with other depths. -/
+/-- spec 068 FR9: what is not decoded yet is said by its section, and gives no picture: fields, pairs of macroblocks, separate planes, a
+slice in three parts, and planes with other depths. -/
 def what_is_missing_is_said : Bool :=
   let is (hex «section» : String) := shown hex == ([], some (.unsupported «section»))
-  is "0000012742000ada7900000128ee3c80000001258884affffc3d14fc" "9.3"
-    && is "0000012742000ada648000000128ce3c800000012588852bffff0f453f" "C.4.5.1"
+  is "0000012742000ada648000000128ce3c800000012588852bffff0f453f" "C.4.5.1"
     && is "0000012742000ada6c8000000128ce3c8000000125888257fffe1e8a7e" "6.4.10"
     && is "00000127f4000a93969e4000000128ce3c800000012588812bfffe2e29f8" "8"
     && is "0000012742000ada7900000128ce3c80000001228882bffff0f453f0" "7.3.2.9"
@@ -272,5 +271,16 @@ def pictures_that_switch_give_the_same_samples : Bool :=
     && primary == samples "0000012758000ada2e4000000128ce3c80000001258884afffff03cc12fe203fc1e1ff14c233080d2189fff14fffff1bc1e3ff14fc1d0b840e8a1183d8af11fc000001218a8a0c17fffe1bafdd6cff5ffffc15493bf4fc"
     && primary != samples "0000012758000ada2e4000000128ce3c80000001258884afffff03cc12fe203fc1e1ff14c233080d2189fff14fffff1bc1e3ff14fc1d0b840e8a1183d8af11fc000001219a22b09040290b9550a4a2aa97ed7cbb107b7a0758b12180de9e019793e27f"
 #guard pictures_that_switch_give_the_same_samples
+
+/-- spec 068 FR9: the same macroblocks with codes of variable length and with CABAC give the same samples, in an I, a P and a B picture with raw levels, both transforms, references, differences of
+vectors, skipped macroblocks and direct prediction (H.264 §9.2, §9.3). -/
+def both_codes_give_the_same_samples : Bool :=
+  let samples (hex : String) : Option (List (List (Array UInt16))) := match checkedLinked with
+    | .error _ => none
+    | .ok l => let (all, e) := decode l (bytes hex); if e matches .done then some (all.map (·.planes.toList.map (·.samples))) else none
+  let short := samples "0000012764001eacb47c8000000128ce3cb0000001258884abfffe08a0c425f519bfc1845358b8a0fafc5f0860e97f93fff0000001219a22a4a644434532112298462863a422050331229f000001019e5150bd321124722543450ad11b880001007f80"
+  (short.map (·.length)) == some 3
+    && short == samples "0000012764001eacb47c8000000128ee3cb0000001258884afde08e358c155e81be3a3d06ebf909591da1ffec4c348000001219a235fdd7c87e4c9af509f936e39dbd3772a3d84e72e8f000001019e51aff7761407fbbfdb3efe60cfd1cca93ff8d7ff"
+#guard both_codes_give_the_same_samples
 
 end Codecs.H264.DecodeTest

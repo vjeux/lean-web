@@ -8,6 +8,7 @@ use crate::checks::Checks;
 use crate::columns::{self, Names};
 use crate::constants::{self, Constant};
 use crate::lean;
+use crate::loops;
 use crate::markdown::{self, Kind, Section};
 use crate::marks::Marks;
 use crate::processes::{self, Made, Processes, State};
@@ -64,8 +65,17 @@ fn used(pieces: &[Read]) -> BTreeSet<String> {
     all
 }
 
+/// The sizes of an array from the rows of a table, one for each index: two when its rows have several numbers.
+pub fn sizes_of(own: &[Expr]) -> Vec<Expr> {
+    let more = match own.first() {
+        Some(Expr::List(row, _)) => Some(row.len()),
+        _ => None,
+    };
+    [own.len()].into_iter().chain(more).map(|own| Expr::Number(own.to_string())).collect()
+}
+
 /// Read a text from its sections.
-pub fn read(spec: &'static Spec, sections: Vec<Section>) -> Result<Text> {
+pub fn read(spec: &'static Spec, mut sections: Vec<Section>) -> Result<Text> {
     let (mut pieces, mut open) = read::pieces(spec, &sections)?;
     // They give the text back, and only then a descriptor gets the name of what it does.
     pieces.iter().try_for_each(Read::check)?;
@@ -76,6 +86,7 @@ pub fn read(spec: &'static Spec, sections: Vec<Section>) -> Result<Text> {
     let mut constants = if spec.has_name_tables { constants::constants(&sections)? } else { vec![] };
     let mut readings = Readings::parse(spec.readings)?;
     readings.take_wordings(&sections)?;
+    readings.correct_cells(&mut sections)?;
     for (is, other) in readings.names() {
         let own = constants.iter().find(|one| one.name == *is);
         let own = own.with_context(|| format!("no table has {is}"))?.clone();
@@ -436,6 +447,8 @@ impl Text {
         let routines = self.checked()?.0;
         all.extend(self.uncalled(&routines));
         let scopes = self.scopes(&routines)?;
+        let calls = self.processes.calls.iter().map(|(own, process)| (&**own, &**process)).collect();
+        all.extend(loops::changed(&routines, &scopes, &calls));
         all.extend(scopes.problems);
         // What nobody writes a decoder has to have from the start.
         let given = || self.readings.given().iter().chain(self.checks.given());
@@ -495,7 +508,10 @@ impl Text {
         });
         let made = self.processes.tables.iter().map(|own| (&*own.name, 1));
         let names = scopes::Names {
-            tables: tables.chain(made).chain(self.rows.iter().map(|(_, name, _)| (&**name, 1))).collect(),
+            tables: tables
+                .chain(made)
+                .chain(self.rows.iter().map(|(_, name, own)| (&**name, sizes_of(own).len())))
+                .collect(),
             constants: self.constants.iter().map(|own| &*own.name).collect(),
             calls: self.processes.calls.iter().map(|(own, process)| (&**own, &**process)).collect(),
             everywhere: self.readings.everywhere().clone(),
@@ -636,11 +652,10 @@ pub fn modules(text: &Text) -> Result<Vec<(String, String)>> {
     for (section, name, own) in &text.rows {
         ensure!(seen.insert(name.clone()), "{section}: {name} is defined twice");
         tables.push(name.clone());
-        let size = Expr::Number(own.len().to_string());
         let values = Expr::List(own.clone(), false);
         modules.entry(module_of(section)).or_default().push(format!(
             "/-- {cited} {section}, from the rows of its tables. -/\n{}",
-            lean::table(name, section, &[size], &values)?
+            lean::table(name, section, &sizes_of(own), &values)?
         ));
     }
     modules.retain(|_, own| !own.is_empty());

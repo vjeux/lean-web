@@ -335,6 +335,17 @@ fn run(root: &Path, arguments: &[&str]) -> Result<bool> {
             );
             Ok(open.is_empty())
         }
+        // The cells of a table, a line for each row: what a line `rows` of `readings.txt` counts its columns in.
+        ["table", section, unit] => {
+            let text = whole()?;
+            let block = codecs_notation::columns::block(&text.sections, section, unit.parse()?)?;
+            for (at, row) in codecs_notation::columns::rows(block).iter().enumerate() {
+                let cells: Vec<String> =
+                    row.iter().enumerate().map(|(at, own)| format!("{}`{own}`", at + 1)).collect();
+                println!("{}: {}", at + 1, cells.join(" "));
+            }
+            Ok(true)
+        }
         ["signs", section, piece] => {
             println!("{}", read::numbered(&whole()?.sections, section, piece.parse()?)?);
             Ok(true)

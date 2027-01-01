@@ -351,7 +351,10 @@ impl Reader<'_> {
             let is_a_list = |own: &Node| {
                 let is_kind =
                     |sign: &Sign| ["Input", "Inputs", "Output", "Outputs", "as"].contains(&&*sign.text);
-                own.signs().first().is_some_and(is_kind)
+                // One with a formula in it says what is done (H.264 §9.3.3.2.1).
+                let mut has_formula = false;
+                Node::walk(&own.children, &mut |one| has_formula |= !one.is_words());
+                own.signs().first().is_some_and(is_kind) && !has_formula
             };
             for node in nodes.iter().filter(|own| !own.signs().is_empty()) {
                 let is_of =
