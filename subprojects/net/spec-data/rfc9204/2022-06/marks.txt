@@ -450,6 +450,8 @@ A/2 reader
   Due to this methodology, some of the entries may be inconsistent or
 A/3 reader
   The order of the entries is optimized to encode the most common header
+A/4 Net.Qpack.staticTable
+  +=======+==================================+=======================+ |
 A/5 head
   Table 4: Static Table
 A/6 reader

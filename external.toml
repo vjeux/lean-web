@@ -9160,7 +9160,7 @@ license = """IETF Trust's Legal Provisions, with Revised BSD for code (its secti
 
 [rfc9204]
 title = "RFC 9204, QPACK: Field Compression for HTTP/3"
-used-by = ["coverage"]
+used-by = ["gen", "coverage"]
 latest = { fixed = "an RFC does not change" }
 
 [rfc9204.versions.2022-06]

@@ -19,9 +19,15 @@ namespace Net.Sctp
 ```
 -/
 structure CommonHeader where
+  /-- "Source Port Number: 16 bits (unsigned integer) This is the SCTP sender's port number." (RFC 9260, 3.1) -/
   source_port_number : Nat
+  /-- "Destination Port Number: 16 bits (unsigned integer) This is the SCTP port number to which this packet is destined." (RFC
+  9260, 3.1) -/
   destination_port_number : Nat
+  /-- "Verification Tag: 32 bits (unsigned integer) The receiver of an SCTP packet uses the Verification Tag to validate the
+  sender of this packet." (RFC 9260, 3.1) -/
   verification_tag : Nat
+  /-- "Checksum: 32 bits (unsigned integer) This field contains the checksum of the SCTP packet." (RFC 9260, 3.1) -/
   checksum : Nat
 deriving DecidableEq, Repr
 
@@ -156,6 +162,7 @@ def DataChunk.codec : Codec DataChunk :=
 Parameter Length: "The Parameter Length field contains the size of the parameter in bytes, including the Parameter Type,
 Parameter Length, and Parameter Value fields." (see RFC 9260, 3.2.1) -/
 structure IPv4AddressParameter where
+  /-- "IPv4 Address: 32 bits (unsigned integer) Contains an IPv4 address of the sending endpoint." (RFC 9260, 3.3.2.1.1) -/
   ipv4_address : Nat
 deriving DecidableEq, Repr
 
@@ -183,6 +190,8 @@ def IPv4AddressParameter.codec : Codec IPv4AddressParameter :=
 Parameter Length: "The Parameter Length field contains the size of the parameter in bytes, including the Parameter Type,
 Parameter Length, and Parameter Value fields." (see RFC 9260, 3.2.1) -/
 structure IPv6AddressParameter where
+  /-- "IPv6 Address: 128 bits (unsigned integer) Contains an IPv6 [RFC8200] address of the sending endpoint." (RFC 9260,
+  3.3.2.1.2) -/
   ipv6_address : Bytes
 deriving DecidableEq, Repr
 
@@ -207,7 +216,9 @@ def IPv6AddressParameter.codec : Codec IPv6AddressParameter :=
 Parameter Length: "The Parameter Length field contains the size of the parameter in bytes, including the Parameter Type,
 Parameter Length, and Parameter Value fields." (see RFC 9260, 3.2.1) -/
 structure CookiePreservativeParameter where
-  /-- (msec.) -/
+  /-- "Suggested Cookie Life-Span Increment: 32 bits (unsigned integer) This parameter indicates to the receiver how much
+  increment in milliseconds the sender wishes the receiver to add to its default cookie life span." (RFC 9260, 3.3.2.1.3)
+  (msec.) -/
   suggested_cookie_life_span_increment : Nat
 deriving DecidableEq, Repr
 
@@ -233,6 +244,8 @@ def CookiePreservativeParameter.codec : Codec CookiePreservativeParameter :=
 Parameter Length: "The Parameter Length field contains the size of the parameter in bytes, including the Parameter Type,
 Parameter Length, and Parameter Value fields." (see RFC 9260, 3.2.1) -/
 structure HostNameAddressParameter where
+  /-- "Host Name: variable length This field contains a host name in "host name syntax" per Section 2.1 of [RFC1123]." (RFC
+  9260, 3.3.2.1.4) -/
   host_name : Bytes
 deriving DecidableEq, Repr
 
@@ -258,6 +271,8 @@ def HostNameAddressParameter.codec : Codec HostNameAddressParameter :=
 Parameter Length: "The Parameter Length field contains the size of the parameter in bytes, including the Parameter Type,
 Parameter Length, and Parameter Value fields." (see RFC 9260, 3.2.1) -/
 structure SupportedAddressTypesParameter where
+  /-- "Address Type: 16 bits (unsigned integer) This is filled with the type value of the corresponding address TLV (e.g., 5 for
+  indicating IPv4, and 6 for indicating IPv6)." (RFC 9260, 3.3.2.1.5) -/
   address_type : List Nat
 deriving DecidableEq, Repr
 
@@ -306,6 +321,8 @@ def StateCookieParameter.codec : Codec StateCookieParameter :=
 Parameter Length: "The Parameter Length field contains the size of the parameter in bytes, including the Parameter Type,
 Parameter Length, and Parameter Value fields." (see RFC 9260, 3.2.1) -/
 structure UnrecognizedParameter where
+  /-- "Unrecognized Parameter: variable length The Parameter Value field will contain an unrecognized parameter copied from the
+  INIT chunk complete with Parameter Type, Length, and Value fields." (RFC 9260, 3.3.3.1.2) -/
   unrecognized_parameter : Bytes
 deriving DecidableEq, Repr
 
@@ -427,8 +444,11 @@ def HeartbeatInfoParameter.codec : Codec HeartbeatInfoParameter :=
 Chunk Length: "This value represents the size of the chunk in bytes, including the Chunk Type, Chunk Flags, Chunk Length,
 and Chunk Value fields." (see RFC 9260, 3.2) -/
 structure ShutdownChunk where
-  /-- "Unless otherwise specified, they are set to 0 on transmit and are ignored on receipt." (see RFC 9260, 3.2) -/
+  /-- "Chunk Flags: 8 bits Set to 0 on transmit and ignored on receipt." (RFC 9260, 3.3.8) "Unless otherwise specified, they are
+  set to 0 on transmit and are ignored on receipt." (see RFC 9260, 3.2) -/
   chunk_flags : Nat := 0x00
+  /-- "Cumulative TSN Ack: 32 bits (unsigned integer) The largest TSN, such that all TSNs smaller than or equal to it have been
+  received and the next one has not been received." (RFC 9260, 3.3.8) -/
   cumulative_tsn_ack : Nat
 deriving DecidableEq, Repr
 
@@ -452,7 +472,8 @@ def ShutdownChunk.codec : Codec ShutdownChunk :=
 Chunk Length: "This value represents the size of the chunk in bytes, including the Chunk Type, Chunk Flags, Chunk Length,
 and Chunk Value fields." (see RFC 9260, 3.2) -/
 structure ShutdownAckChunk where
-  /-- "Unless otherwise specified, they are set to 0 on transmit and are ignored on receipt." (see RFC 9260, 3.2) -/
+  /-- "Chunk Flags: 8 bits Set to 0 on transmit and ignored on receipt." (RFC 9260, 3.3.9) "Unless otherwise specified, they are
+  set to 0 on transmit and are ignored on receipt." (see RFC 9260, 3.2) -/
   chunk_flags : Nat := 0x00
 deriving DecidableEq, Repr
 
@@ -504,8 +525,11 @@ Cause Code: "Cause Code: 16 bits (unsigned integer)" (see RFC 9260, 3.3.10) Caus
 integer)" (see RFC 9260, 3.3.10) "Set to the size of the parameter in bytes, including the Cause Code, Cause Length, and
 Cause-Specific Information fields." (see RFC 9260, 3.3.10) -/
 structure InvalidStreamIdentifierCause where
+  /-- "Stream Identifier: 16 bits (unsigned integer) Contains the Stream Identifier of the DATA chunk received in error." (RFC
+  9260, 3.3.10.1) -/
   stream_identifier : Nat
-  /-- "It is set to all 0's on transmit and ignored on receipt." -/
+  /-- "Reserved: 16 bits This field is reserved." (RFC 9260, 3.3.10.1) "It is set to all 0's on transmit and ignored on
+  receipt." -/
   reserved : Nat := 0x00
 deriving DecidableEq, Repr
 
@@ -537,7 +561,8 @@ integer)" (see RFC 9260, 3.3.10) "Set to the size of the parameter in bytes, inc
 Cause-Specific Information fields." (see RFC 9260, 3.3.10) Number of missing params: "This field contains the number of
 parameters contained in the Cause-Specific Information field." -/
 structure MissingMandatoryParameterCause where
-  /-- (1 to N) -/
+  /-- "Missing Param Type: 16 bits (unsigned integer) Each field will contain the missing mandatory parameter number." (RFC
+  9260, 3.3.10.2) (1 to N) -/
   missing_param_type : List Nat
 deriving DecidableEq, Repr
 
@@ -566,7 +591,8 @@ Cause Code: "Cause Code: 16 bits (unsigned integer)" (see RFC 9260, 3.3.10) Caus
 integer)" (see RFC 9260, 3.3.10) "Set to the size of the parameter in bytes, including the Cause Code, Cause Length, and
 Cause-Specific Information fields." (see RFC 9260, 3.3.10) -/
 structure StaleCookieCause where
-  /-- (usec.) -/
+  /-- "Measure of Staleness: 32 bits (unsigned integer) This field contains the difference, rounded up in microseconds, between
+  the current time and the time the State Cookie expired." (RFC 9260, 3.3.10.3) (usec.) -/
   measure_of_staleness : Nat
 deriving DecidableEq, Repr
 
@@ -614,6 +640,8 @@ Cause Code: "Cause Code: 16 bits (unsigned integer)" (see RFC 9260, 3.3.10) Caus
 integer)" (see RFC 9260, 3.3.10) "Set to the size of the parameter in bytes, including the Cause Code, Cause Length, and
 Cause-Specific Information fields." (see RFC 9260, 3.3.10) -/
 structure UnresolvableAddressCause where
+  /-- "Unresolvable Address: variable length The Unresolvable Address field contains the complete Type, Length, and Value of the
+  address parameter (or Host Name parameter) that contains the unresolvable address or host name." (RFC 9260, 3.3.10.5) -/
   unresolvable_address : Bytes
 deriving DecidableEq, Repr
 
@@ -639,6 +667,8 @@ Cause Code: "Cause Code: 16 bits (unsigned integer)" (see RFC 9260, 3.3.10) Caus
 integer)" (see RFC 9260, 3.3.10) "Set to the size of the parameter in bytes, including the Cause Code, Cause Length, and
 Cause-Specific Information fields." (see RFC 9260, 3.3.10) -/
 structure UnrecognizedChunkTypeCause where
+  /-- "Unrecognized Chunk: variable length The Unrecognized Chunk field contains the unrecognized chunk from the SCTP packet
+  complete with Chunk Type, Chunk Flags, and Chunk Length." (RFC 9260, 3.3.10.6) -/
   unrecognized_chunk : Bytes
 deriving DecidableEq, Repr
 
@@ -685,6 +715,8 @@ Cause Code: "Cause Code: 16 bits (unsigned integer)" (see RFC 9260, 3.3.10) Caus
 integer)" (see RFC 9260, 3.3.10) "Set to the size of the parameter in bytes, including the Cause Code, Cause Length, and
 Cause-Specific Information fields." (see RFC 9260, 3.3.10) -/
 structure UnrecognizedParametersCause where
+  /-- "Unrecognized Parameters: variable length The Unrecognized Parameters field contains the unrecognized parameters copied
+  from the INIT ACK chunk complete with TLV." (RFC 9260, 3.3.10.8) -/
   unrecognized_parameters : Bytes
 deriving DecidableEq, Repr
 
@@ -709,6 +741,8 @@ Cause Code: "Cause Code: 16 bits (unsigned integer)" (see RFC 9260, 3.3.10) Caus
 integer)" (see RFC 9260, 3.3.10) "Set to the size of the parameter in bytes, including the Cause Code, Cause Length, and
 Cause-Specific Information fields." (see RFC 9260, 3.3.10) -/
 structure NoUserDataCause where
+  /-- "TSN: 32 bits (unsigned integer) This parameter contains the TSN of the DATA chunk received with no User Data field." (RFC
+  9260, 3.3.10.9) -/
   tsn : Nat
 deriving DecidableEq, Repr
 
@@ -805,7 +839,8 @@ def ProtocolViolationCause.codec : Codec ProtocolViolationCause :=
 Chunk Length: "This value represents the size of the chunk in bytes, including the Chunk Type, Chunk Flags, Chunk Length,
 and Chunk Value fields." (see RFC 9260, 3.2) -/
 structure CookieEchoChunk where
-  /-- "Unless otherwise specified, they are set to 0 on transmit and are ignored on receipt." (see RFC 9260, 3.2) -/
+  /-- "Chunk Flags: 8 bits Set to 0 on transmit and ignored on receipt." (RFC 9260, 3.3.11) "Unless otherwise specified, they
+  are set to 0 on transmit and are ignored on receipt." (see RFC 9260, 3.2) -/
   chunk_flags : Nat := 0x00
   cookie : Bytes
 deriving DecidableEq, Repr
@@ -829,7 +864,8 @@ def CookieEchoChunk.codec : Codec CookieEchoChunk :=
 Chunk Length: "This value represents the size of the chunk in bytes, including the Chunk Type, Chunk Flags, Chunk Length,
 and Chunk Value fields." (see RFC 9260, 3.2) -/
 structure CookieAckChunk where
-  /-- "Unless otherwise specified, they are set to 0 on transmit and are ignored on receipt." (see RFC 9260, 3.2) -/
+  /-- "Chunk Flags: 8 bits Set to 0 on transmit and ignored on receipt." (RFC 9260, 3.3.12) "Unless otherwise specified, they
+  are set to 0 on transmit and are ignored on receipt." (see RFC 9260, 3.2) -/
   chunk_flags : Nat := 0x00
 deriving DecidableEq, Repr
 
@@ -854,7 +890,8 @@ and Chunk Value fields." (see RFC 9260, 3.2) -/
 structure ShutdownCompleteChunk where
   /-- "Set to 0 on transmit and ignored on receipt." (see RFC 9260, 3.3.7) -/
   reserved : Nat := 0x00
-  /-- "The T bit is set to 0 if the sender filled in the Verification Tag expected by the peer." (see RFC 9260, 3.3.7) -/
+  /-- "T bit: 1 bit The T bit is set to 0 if the sender filled in the Verification Tag expected by the peer." (RFC 9260, 3.3.13)
+  "The T bit is set to 0 if the sender filled in the Verification Tag expected by the peer." (see RFC 9260, 3.3.7) -/
   t_bit : Bool
 deriving DecidableEq, Repr
 
@@ -1153,11 +1190,19 @@ def RequestRefusedNoAuthorizationCause.codec : Codec RequestRefusedNoAuthorizati
 | Stream Number N-1 (optional)  |  Stream Number N (optional)   |
 +-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 ```
-Parameter Length: "The Parameter Length field contains the size of the parameter in bytes, including the Parameter Type,
-Parameter Length, and Parameter Value fields." (see RFC 9260, 3.2.1) -/
+"Parameter Type: 2 bytes (unsigned integer) This field holds the IANA-defined parameter type for the Outgoing SSN Reset
+Request Parameter." (RFC 6525, 4.1) Parameter Length: "The Parameter Length field contains the size of the parameter in bytes,
+including the Parameter Type, Parameter Length, and Parameter Value fields." (see RFC 9260, 3.2.1) -/
 structure OutgoingSsnResetRequestParameter where
+  /-- "Re-configuration Request Sequence Number: 4 bytes (unsigned integer) This field is used to identify the request." (RFC
+  6525, 4.1) -/
   re_configuration_request_sequence_number : Nat
+  /-- "Re-configuration Response Sequence Number: 4 bytes (unsigned integer) When this Outgoing SSN Reset Request Parameter is
+  sent in response to an Incoming SSN Reset Request Parameter, this parameter is also an implicit response to the incoming
+  request." (RFC 6525, 4.1) -/
   re_configuration_response_sequence_number : Nat
+  /-- "Sender's Last Assigned TSN: 4 bytes (unsigned integer) This value holds the next TSN minus 1 -- in other words, the last
+  TSN that this sender assigned." (RFC 6525, 4.1) -/
   senders_last_assigned_tsn : Nat
   /-- "If no streams are listed, then all streams are to be reset." (1 to N) -/
   stream_number : List Nat
@@ -1190,9 +1235,12 @@ def OutgoingSsnResetRequestParameter.codec : Codec OutgoingSsnResetRequestParame
 | Stream Number N-1 (optional)  |  Stream Number N (optional)   |
 +-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 ```
-Parameter Length: "The Parameter Length field contains the size of the parameter in bytes, including the Parameter Type,
-Parameter Length, and Parameter Value fields." (see RFC 9260, 3.2.1) -/
+"Parameter Type: 2 bytes (unsigned integer) This field holds the IANA-defined parameter type for the Incoming SSN Reset
+Request Parameter." (RFC 6525, 4.2) Parameter Length: "The Parameter Length field contains the size of the parameter in bytes,
+including the Parameter Type, Parameter Length, and Parameter Value fields." (see RFC 9260, 3.2.1) -/
 structure IncomingSsnResetRequestParameter where
+  /-- "Re-configuration Request Sequence Number: 4 bytes (unsigned integer) This field is used to identify the request." (RFC
+  6525, 4.2) -/
   re_configuration_request_sequence_number : Nat
   /-- "If no streams are listed, then all streams are to be reset." (1 to N) -/
   stream_number : List Nat
@@ -1217,9 +1265,12 @@ def IncomingSsnResetRequestParameter.codec : Codec IncomingSsnResetRequestParame
 |           Re-configuration Request Sequence Number            |
 +-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 ```
-Parameter Length: "The Parameter Length field contains the size of the parameter in bytes, including the Parameter Type,
-Parameter Length, and Parameter Value fields." (see RFC 9260, 3.2.1) -/
+"Parameter Type: 2 bytes (unsigned integer) This field holds the IANA-defined parameter type for the SSN/TSN Reset Request
+Parameter." (RFC 6525, 4.3) Parameter Length: "The Parameter Length field contains the size of the parameter in bytes, including
+the Parameter Type, Parameter Length, and Parameter Value fields." (see RFC 9260, 3.2.1) -/
 structure SsnTsnResetRequestParameter where
+  /-- "Re-configuration Request Sequence Number: 4 bytes (unsigned integer) This field is used to identify the request." (RFC
+  6525, 4.3) -/
   re_configuration_request_sequence_number : Nat
 deriving DecidableEq, Repr
 
@@ -1291,12 +1342,18 @@ def ReConfigurationResponseParameter.codec : Codec ReConfigurationResponseParame
 |     Number of new streams     |           Reserved            |
 +-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 ```
-Parameter Length: "The Parameter Length field contains the size of the parameter in bytes, including the Parameter Type,
-Parameter Length, and Parameter Value fields." (see RFC 9260, 3.2.1) -/
+"Parameter Type: 2 bytes (unsigned integer) This field holds the IANA-defined parameter type for the Add Outgoing Streams
+Request Parameter." (RFC 6525, 4.5) Parameter Length: "The Parameter Length field contains the size of the parameter in bytes,
+including the Parameter Type, Parameter Length, and Parameter Value fields." (see RFC 9260, 3.2.1) -/
 structure AddOutgoingStreamsRequestParameter where
+  /-- "Re-configuration Request Sequence Number: 4 bytes (unsigned integer) This field is used to identify the request." (RFC
+  6525, 4.5) -/
   re_configuration_request_sequence_number : Nat
+  /-- "Number of new streams: 2 bytes (unsigned integer) This value holds the number of additional outgoing streams that the
+  sender requests be added to the association." (RFC 6525, 4.5) -/
   number_of_new_streams : Nat
-  /-- "It SHOULD be set to 0 by the sender and ignored by the receiver." -/
+  /-- "Reserved: 2 bytes (unsigned integer) This field is reserved." (RFC 6525, 4.5) "It SHOULD be set to 0 by the sender and
+  ignored by the receiver." -/
   reserved : Nat := 0x00
 deriving DecidableEq, Repr
 
@@ -1322,12 +1379,18 @@ def AddOutgoingStreamsRequestParameter.codec : Codec AddOutgoingStreamsRequestPa
 |     Number of new streams     |           Reserved            |
 +-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 ```
-Parameter Length: "The Parameter Length field contains the size of the parameter in bytes, including the Parameter Type,
-Parameter Length, and Parameter Value fields." (see RFC 9260, 3.2.1) -/
+"Parameter Type: 2 bytes (unsigned integer) This field holds the IANA-defined parameter type for the Add Incoming Streams
+Request Parameter." (RFC 6525, 4.6) Parameter Length: "The Parameter Length field contains the size of the parameter in bytes,
+including the Parameter Type, Parameter Length, and Parameter Value fields." (see RFC 9260, 3.2.1) -/
 structure AddIncomingStreamsRequestParameter where
+  /-- "Re-configuration Request Sequence Number: 4 bytes (unsigned integer) This field is used to identify the request." (RFC
+  6525, 4.6) -/
   re_configuration_request_sequence_number : Nat
+  /-- "Number of new streams: 2 bytes (unsigned integer) This value holds the number of additional incoming streams that the
+  sender requests be added to the association." (RFC 6525, 4.6) -/
   number_of_new_streams : Nat
-  /-- "It SHOULD be set to 0 by the sender and ignored by the receiver." -/
+  /-- "Reserved: 2 bytes (unsigned integer) This field is reserved." (RFC 6525, 4.6) "It SHOULD be set to 0 by the sender and
+  ignored by the receiver." -/
   reserved : Nat := 0x00
 deriving DecidableEq, Repr
 
@@ -1364,20 +1427,24 @@ def AddIncomingStreamsRequestParameter.codec : Codec AddIncomingStreamsRequestPa
 Chunk Length: "This value represents the size of the chunk in bytes, including the Chunk Type, Chunk Flags, Chunk Length,
 and Chunk Value fields." (see RFC 9260, 3.2) -/
 structure IDataChunk where
-  /-- "They MUST be set to 0 by the sender and MUST be ignored by the receiver." -/
+  /-- "Res: 4 bits These bits are reserved." (RFC 8260, 2.1) "They MUST be set to 0 by the sender and MUST be ignored by the
+  receiver." -/
   res : Nat := 0x00
   /-- "The (I)mmediate Bit, if set, indicates that the receiver SHOULD NOT delay the sending of the corresponding SACK chunk."
   -/
   i_bit : Bool
-  /-- "The (U)nordered bit, if set, indicates the user message is unordered." -/
+  /-- "U bit: 1 bit The (U)nordered bit, if set, indicates the user message is unordered." (RFC 8260, 2.1) -/
   u_bit : Bool
-  /-- "The (B)eginning fragment bit, if set, indicates the first fragment of a user message." -/
+  /-- "B bit: 1 bit The (B)eginning fragment bit, if set, indicates the first fragment of a user message." (RFC 8260, 2.1) -/
   b_bit : Bool
-  /-- "The (E)nding fragment bit, if set, indicates the last fragment of a user message." -/
+  /-- "E bit: 1 bit The (E)nding fragment bit, if set, indicates the last fragment of a user message." (RFC 8260, 2.1) -/
   e_bit : Bool
+  /-- "TSN: 32 bits (unsigned integer) This value represents the TSN for this I-DATA chunk." (RFC 8260, 2.1) -/
   tsn : Nat
+  /-- "Stream Identifier: 16 bits (unsigned integer) Identifies the stream to which the user data belongs." (RFC 8260, 2.1) -/
   stream_identifier : Nat
-  /-- "It MUST be set to 0 by the sender and MUST be ignored by the receiver." -/
+  /-- "Reserved: 16 bits (unsigned integer) This field is reserved." (RFC 8260, 2.1) "It MUST be set to 0 by the sender and MUST
+  be ignored by the receiver." -/
   reserved : Nat := 0x00
   message_identifier : Nat
   /-- "If the B bit is set, this field contains the PPID of the user message." -/
@@ -1402,10 +1469,11 @@ def IDataChunk.codec : Codec IDataChunk :=
 /-- Skipped Message (see RFC 8260, 2.3.1). -/
 structure SkippedMessage where
   stream_identifier : Nat
-  /-- "It MUST be set to 0 by the sender and MUST be ignored by the receiver." -/
+  /-- "Reserved: 15 bits This field is reserved." (RFC 8260, 2.3.1) "It MUST be set to 0 by the sender and MUST be ignored by
+  the receiver." -/
   reserved : Nat := 0x00
-  /-- "The U bit specifies if the Message Identifier of this entry refers to unordered messages (U bit is set) or ordered
-  messages (U bit is not set)." -/
+  /-- "U bit: 1 bit The U bit specifies if the Message Identifier of this entry refers to unordered messages (U bit is set) or
+  ordered messages (U bit is not set)." (RFC 8260, 2.3.1) -/
   u_bit : Bool
   message_identifier : Nat
 deriving DecidableEq, Repr
@@ -1444,6 +1512,8 @@ and Chunk Value fields." (see RFC 9260, 3.2) -/
 structure IForwardTsnChunk where
   /-- "Unless otherwise specified, they are set to 0 on transmit and are ignored on receipt." (see RFC 9260, 3.2) -/
   chunk_flags : Nat := 0x00
+  /-- "New Cumulative TSN: 32 bits (unsigned integer) This indicates the New Cumulative TSN to the data receiver." (RFC 8260,
+  2.3.1) -/
   new_cumulative_tsn : Nat
   skipped_message : List SkippedMessage
 deriving DecidableEq, Repr
@@ -1712,7 +1782,8 @@ and Chunk Value fields." (see RFC 9260, 3.2) -/
 structure AbortChunk where
   /-- "Set to 0 on transmit and ignored on receipt." -/
   reserved : Nat := 0x00
-  /-- "The T bit is set to 0 if the sender filled in the Verification Tag expected by the peer." -/
+  /-- "T bit: 1 bit The T bit is set to 0 if the sender filled in the Verification Tag expected by the peer." (RFC 9260, 3.3.7)
+  -/
   t_bit : Bool
   /-- "If the length of the parameter is not a multiple of 4 bytes, the sender pads the parameter at the end (i.e., after the
   Parameter Value field) with all zero bytes." (see RFC 9260, 3.2.1) "Error causes are defined as variable-length parameters

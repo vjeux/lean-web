@@ -97,6 +97,9 @@ import Net.Gen.Registries.Http2
 import Net.Gen.Registries.Hpack
 import Net.Gen.Registries.Tls
 import Net.Gen.Registries.Tls12
+import Net.Gen.Registries.Quic
+import Net.Gen.Registries.Http3
+import Net.Gen.Registries.Qpack
 import Net.Gen.Examples.Shown9110
 import Net.Gen.Examples.Shown9111
 import Net.Gen.Examples.Shown9112
@@ -1739,6 +1742,71 @@ private def tables3 : List (String × (Unit → String)) := [
   ("Tls12.Registry.suites", fun _ => toString (repr Net.Tls12.Registry.suites)),
   ("Tls12.Registry.ciphersOfSuites", fun _ => toString (repr Net.Tls12.Registry.ciphersOfSuites)),
   ("Tls12.Registry.macsOfSuites", fun _ => toString (repr Net.Tls12.Registry.macsOfSuites)),
+  ("Quic.ErrorCode.NO_ERROR", fun _ => toString (repr Net.Quic.ErrorCode.NO_ERROR)),
+  ("Quic.ErrorCode.INTERNAL_ERROR", fun _ => toString (repr Net.Quic.ErrorCode.INTERNAL_ERROR)),
+  ("Quic.ErrorCode.CONNECTION_REFUSED", fun _ => toString (repr Net.Quic.ErrorCode.CONNECTION_REFUSED)),
+  ("Quic.ErrorCode.FLOW_CONTROL_ERROR", fun _ => toString (repr Net.Quic.ErrorCode.FLOW_CONTROL_ERROR)),
+  ("Quic.ErrorCode.STREAM_LIMIT_ERROR", fun _ => toString (repr Net.Quic.ErrorCode.STREAM_LIMIT_ERROR)),
+  ("Quic.ErrorCode.STREAM_STATE_ERROR", fun _ => toString (repr Net.Quic.ErrorCode.STREAM_STATE_ERROR)),
+  ("Quic.ErrorCode.FINAL_SIZE_ERROR", fun _ => toString (repr Net.Quic.ErrorCode.FINAL_SIZE_ERROR)),
+  ("Quic.ErrorCode.FRAME_ENCODING_ERROR", fun _ => toString (repr Net.Quic.ErrorCode.FRAME_ENCODING_ERROR)),
+  ("Quic.ErrorCode.TRANSPORT_PARAMETER_ERROR", fun _ => toString (repr Net.Quic.ErrorCode.TRANSPORT_PARAMETER_ERROR)),
+  ("Quic.ErrorCode.CONNECTION_ID_LIMIT_ERROR", fun _ => toString (repr Net.Quic.ErrorCode.CONNECTION_ID_LIMIT_ERROR)),
+  ("Quic.ErrorCode.PROTOCOL_VIOLATION", fun _ => toString (repr Net.Quic.ErrorCode.PROTOCOL_VIOLATION)),
+  ("Quic.ErrorCode.INVALID_TOKEN", fun _ => toString (repr Net.Quic.ErrorCode.INVALID_TOKEN)),
+  ("Quic.ErrorCode.APPLICATION_ERROR", fun _ => toString (repr Net.Quic.ErrorCode.APPLICATION_ERROR)),
+  ("Quic.ErrorCode.CRYPTO_BUFFER_EXCEEDED", fun _ => toString (repr Net.Quic.ErrorCode.CRYPTO_BUFFER_EXCEEDED)),
+  ("Quic.ErrorCode.KEY_UPDATE_ERROR", fun _ => toString (repr Net.Quic.ErrorCode.KEY_UPDATE_ERROR)),
+  ("Quic.ErrorCode.AEAD_LIMIT_REACHED", fun _ => toString (repr Net.Quic.ErrorCode.AEAD_LIMIT_REACHED)),
+  ("Quic.ErrorCode.NO_VIABLE_PATH", fun _ => toString (repr Net.Quic.ErrorCode.NO_VIABLE_PATH)),
+  ("Quic.streamTypes", fun _ => toString (repr Net.Quic.streamTypes)),
+  ("Quic.compositeStates", fun _ => toString (repr Net.Quic.compositeStates)),
+  ("Quic.frameTypes", fun _ => toString (repr Net.Quic.frameTypes)),
+  ("Quic.packetTypes", fun _ => toString (repr Net.Quic.packetTypes)),
+  ("Quic.ParameterId.original_destination_connection_id", fun _ => toString (repr Net.Quic.ParameterId.original_destination_connection_id)),
+  ("Quic.ParameterId.max_idle_timeout", fun _ => toString (repr Net.Quic.ParameterId.max_idle_timeout)),
+  ("Quic.ParameterId.stateless_reset_token", fun _ => toString (repr Net.Quic.ParameterId.stateless_reset_token)),
+  ("Quic.ParameterId.max_udp_payload_size", fun _ => toString (repr Net.Quic.ParameterId.max_udp_payload_size)),
+  ("Quic.ParameterId.initial_max_data", fun _ => toString (repr Net.Quic.ParameterId.initial_max_data)),
+  ("Quic.ParameterId.initial_max_stream_data_bidi_local", fun _ => toString (repr Net.Quic.ParameterId.initial_max_stream_data_bidi_local)),
+  ("Quic.ParameterId.initial_max_stream_data_bidi_remote", fun _ => toString (repr Net.Quic.ParameterId.initial_max_stream_data_bidi_remote)),
+  ("Quic.ParameterId.initial_max_stream_data_uni", fun _ => toString (repr Net.Quic.ParameterId.initial_max_stream_data_uni)),
+  ("Quic.ParameterId.initial_max_streams_bidi", fun _ => toString (repr Net.Quic.ParameterId.initial_max_streams_bidi)),
+  ("Quic.ParameterId.initial_max_streams_uni", fun _ => toString (repr Net.Quic.ParameterId.initial_max_streams_uni)),
+  ("Quic.ParameterId.ack_delay_exponent", fun _ => toString (repr Net.Quic.ParameterId.ack_delay_exponent)),
+  ("Quic.ParameterId.max_ack_delay", fun _ => toString (repr Net.Quic.ParameterId.max_ack_delay)),
+  ("Quic.ParameterId.disable_active_migration", fun _ => toString (repr Net.Quic.ParameterId.disable_active_migration)),
+  ("Quic.ParameterId.preferred_address", fun _ => toString (repr Net.Quic.ParameterId.preferred_address)),
+  ("Quic.ParameterId.active_connection_id_limit", fun _ => toString (repr Net.Quic.ParameterId.active_connection_id_limit)),
+  ("Quic.ParameterId.initial_source_connection_id", fun _ => toString (repr Net.Quic.ParameterId.initial_source_connection_id)),
+  ("Quic.ParameterId.retry_source_connection_id", fun _ => toString (repr Net.Quic.ParameterId.retry_source_connection_id)),
+  ("Http3.ErrorCode.H3_NO_ERROR", fun _ => toString (repr Net.Http3.ErrorCode.H3_NO_ERROR)),
+  ("Http3.ErrorCode.H3_GENERAL_PROTOCOL_ERROR", fun _ => toString (repr Net.Http3.ErrorCode.H3_GENERAL_PROTOCOL_ERROR)),
+  ("Http3.ErrorCode.H3_INTERNAL_ERROR", fun _ => toString (repr Net.Http3.ErrorCode.H3_INTERNAL_ERROR)),
+  ("Http3.ErrorCode.H3_STREAM_CREATION_ERROR", fun _ => toString (repr Net.Http3.ErrorCode.H3_STREAM_CREATION_ERROR)),
+  ("Http3.ErrorCode.H3_CLOSED_CRITICAL_STREAM", fun _ => toString (repr Net.Http3.ErrorCode.H3_CLOSED_CRITICAL_STREAM)),
+  ("Http3.ErrorCode.H3_FRAME_UNEXPECTED", fun _ => toString (repr Net.Http3.ErrorCode.H3_FRAME_UNEXPECTED)),
+  ("Http3.ErrorCode.H3_FRAME_ERROR", fun _ => toString (repr Net.Http3.ErrorCode.H3_FRAME_ERROR)),
+  ("Http3.ErrorCode.H3_EXCESSIVE_LOAD", fun _ => toString (repr Net.Http3.ErrorCode.H3_EXCESSIVE_LOAD))]
+
+private def tables4 : List (String × (Unit → String)) := [
+  ("Http3.ErrorCode.H3_ID_ERROR", fun _ => toString (repr Net.Http3.ErrorCode.H3_ID_ERROR)),
+  ("Http3.ErrorCode.H3_SETTINGS_ERROR", fun _ => toString (repr Net.Http3.ErrorCode.H3_SETTINGS_ERROR)),
+  ("Http3.ErrorCode.H3_MISSING_SETTINGS", fun _ => toString (repr Net.Http3.ErrorCode.H3_MISSING_SETTINGS)),
+  ("Http3.ErrorCode.H3_REQUEST_REJECTED", fun _ => toString (repr Net.Http3.ErrorCode.H3_REQUEST_REJECTED)),
+  ("Http3.ErrorCode.H3_REQUEST_CANCELLED", fun _ => toString (repr Net.Http3.ErrorCode.H3_REQUEST_CANCELLED)),
+  ("Http3.ErrorCode.H3_REQUEST_INCOMPLETE", fun _ => toString (repr Net.Http3.ErrorCode.H3_REQUEST_INCOMPLETE)),
+  ("Http3.ErrorCode.H3_MESSAGE_ERROR", fun _ => toString (repr Net.Http3.ErrorCode.H3_MESSAGE_ERROR)),
+  ("Http3.ErrorCode.H3_CONNECT_ERROR", fun _ => toString (repr Net.Http3.ErrorCode.H3_CONNECT_ERROR)),
+  ("Http3.ErrorCode.H3_VERSION_FALLBACK", fun _ => toString (repr Net.Http3.ErrorCode.H3_VERSION_FALLBACK)),
+  ("Http3.SettingId.MAX_FIELD_SECTION_SIZE", fun _ => toString (repr Net.Http3.SettingId.MAX_FIELD_SECTION_SIZE)),
+  ("Http3.framePlaces", fun _ => toString (repr Net.Http3.framePlaces)),
+  ("Qpack.SettingId.QPACK_MAX_TABLE_CAPACITY", fun _ => toString (repr Net.Qpack.SettingId.QPACK_MAX_TABLE_CAPACITY)),
+  ("Qpack.SettingId.QPACK_BLOCKED_STREAMS", fun _ => toString (repr Net.Qpack.SettingId.QPACK_BLOCKED_STREAMS)),
+  ("Qpack.ErrorCode.QPACK_DECOMPRESSION_FAILED", fun _ => toString (repr Net.Qpack.ErrorCode.QPACK_DECOMPRESSION_FAILED)),
+  ("Qpack.ErrorCode.QPACK_ENCODER_STREAM_ERROR", fun _ => toString (repr Net.Qpack.ErrorCode.QPACK_ENCODER_STREAM_ERROR)),
+  ("Qpack.ErrorCode.QPACK_DECODER_STREAM_ERROR", fun _ => toString (repr Net.Qpack.ErrorCode.QPACK_DECODER_STREAM_ERROR)),
+  ("Qpack.staticTable", fun _ => toString (repr Net.Qpack.staticTable)),
   ("Examples.Shown9110.fields", fun _ => toString (repr Net.Examples.Shown9110.fields)),
   ("Examples.Shown9110.messages", fun _ => toString (repr Net.Examples.Shown9110.messages)),
   ("Examples.Shown9111.fields", fun _ => toString (repr Net.Examples.Shown9111.fields)),
@@ -1771,7 +1839,9 @@ private def tables3 : List (String × (Unit → String)) := [
   ("Examples.Rfc8448.simple3", fun _ => toString (repr Net.Examples.Rfc8448.simple3)),
   ("Examples.Rfc8448.simple4", fun _ => toString (repr Net.Examples.Rfc8448.simple4)),
   ("Examples.Rfc8448.simple5", fun _ => toString (repr Net.Examples.Rfc8448.simple5)),
-  ("Examples.Rfc8448.simple6", fun _ => toString (repr Net.Examples.Rfc8448.simple6)),
+  ("Examples.Rfc8448.simple6", fun _ => toString (repr Net.Examples.Rfc8448.simple6))]
+
+private def tables5 : List (String × (Unit → String)) := [
   ("Examples.Rfc8448.simple7", fun _ => toString (repr Net.Examples.Rfc8448.simple7)),
   ("Examples.Rfc8448.simple8", fun _ => toString (repr Net.Examples.Rfc8448.simple8)),
   ("Examples.Rfc8448.simple9", fun _ => toString (repr Net.Examples.Rfc8448.simple9)),
@@ -1784,9 +1854,7 @@ private def tables3 : List (String × (Unit → String)) := [
   ("Examples.Rfc8448.simple16", fun _ => toString (repr Net.Examples.Rfc8448.simple16)),
   ("Examples.Rfc8448.simple17", fun _ => toString (repr Net.Examples.Rfc8448.simple17)),
   ("Examples.Rfc8448.simple18", fun _ => toString (repr Net.Examples.Rfc8448.simple18)),
-  ("Examples.Rfc8448.simple19", fun _ => toString (repr Net.Examples.Rfc8448.simple19))]
-
-private def tables4 : List (String × (Unit → String)) := [
+  ("Examples.Rfc8448.simple19", fun _ => toString (repr Net.Examples.Rfc8448.simple19)),
   ("Examples.Rfc8448.simple20", fun _ => toString (repr Net.Examples.Rfc8448.simple20)),
   ("Examples.Rfc8448.simple21", fun _ => toString (repr Net.Examples.Rfc8448.simple21)),
   ("Examples.Rfc8448.simple22", fun _ => toString (repr Net.Examples.Rfc8448.simple22)),
@@ -1823,7 +1891,9 @@ private def tables4 : List (String × (Unit → String)) := [
   ("Examples.Rfc8448.simple53", fun _ => toString (repr Net.Examples.Rfc8448.simple53)),
   ("Examples.Rfc8448.simple54", fun _ => toString (repr Net.Examples.Rfc8448.simple54)),
   ("Examples.Rfc8448.simple", fun _ => toString (repr Net.Examples.Rfc8448.simple)),
-  ("Examples.Rfc8448.resumed0", fun _ => toString (repr Net.Examples.Rfc8448.resumed0)),
+  ("Examples.Rfc8448.resumed0", fun _ => toString (repr Net.Examples.Rfc8448.resumed0))]
+
+private def tables6 : List (String × (Unit → String)) := [
   ("Examples.Rfc8448.resumed1", fun _ => toString (repr Net.Examples.Rfc8448.resumed1)),
   ("Examples.Rfc8448.resumed2", fun _ => toString (repr Net.Examples.Rfc8448.resumed2)),
   ("Examples.Rfc8448.resumed3", fun _ => toString (repr Net.Examples.Rfc8448.resumed3)),
@@ -1836,9 +1906,7 @@ private def tables4 : List (String × (Unit → String)) := [
   ("Examples.Rfc8448.resumed10", fun _ => toString (repr Net.Examples.Rfc8448.resumed10)),
   ("Examples.Rfc8448.resumed11", fun _ => toString (repr Net.Examples.Rfc8448.resumed11)),
   ("Examples.Rfc8448.resumed12", fun _ => toString (repr Net.Examples.Rfc8448.resumed12)),
-  ("Examples.Rfc8448.resumed13", fun _ => toString (repr Net.Examples.Rfc8448.resumed13))]
-
-private def tables5 : List (String × (Unit → String)) := [
+  ("Examples.Rfc8448.resumed13", fun _ => toString (repr Net.Examples.Rfc8448.resumed13)),
   ("Examples.Rfc8448.resumed14", fun _ => toString (repr Net.Examples.Rfc8448.resumed14)),
   ("Examples.Rfc8448.resumed15", fun _ => toString (repr Net.Examples.Rfc8448.resumed15)),
   ("Examples.Rfc8448.resumed16", fun _ => toString (repr Net.Examples.Rfc8448.resumed16)),
@@ -1875,7 +1943,9 @@ private def tables5 : List (String × (Unit → String)) := [
   ("Examples.Rfc8448.resumed47", fun _ => toString (repr Net.Examples.Rfc8448.resumed47)),
   ("Examples.Rfc8448.resumed48", fun _ => toString (repr Net.Examples.Rfc8448.resumed48)),
   ("Examples.Rfc8448.resumed49", fun _ => toString (repr Net.Examples.Rfc8448.resumed49)),
-  ("Examples.Rfc8448.resumed50", fun _ => toString (repr Net.Examples.Rfc8448.resumed50)),
+  ("Examples.Rfc8448.resumed50", fun _ => toString (repr Net.Examples.Rfc8448.resumed50))]
+
+private def tables7 : List (String × (Unit → String)) := [
   ("Examples.Rfc8448.resumed51", fun _ => toString (repr Net.Examples.Rfc8448.resumed51)),
   ("Examples.Rfc8448.resumed52", fun _ => toString (repr Net.Examples.Rfc8448.resumed52)),
   ("Examples.Rfc8448.resumed53", fun _ => toString (repr Net.Examples.Rfc8448.resumed53)),
@@ -1888,9 +1958,7 @@ private def tables5 : List (String × (Unit → String)) := [
   ("Examples.Rfc8448.resumed", fun _ => toString (repr Net.Examples.Rfc8448.resumed)),
   ("Examples.Rfc8448.retried0", fun _ => toString (repr Net.Examples.Rfc8448.retried0)),
   ("Examples.Rfc8448.retried1", fun _ => toString (repr Net.Examples.Rfc8448.retried1)),
-  ("Examples.Rfc8448.retried2", fun _ => toString (repr Net.Examples.Rfc8448.retried2))]
-
-private def tables6 : List (String × (Unit → String)) := [
+  ("Examples.Rfc8448.retried2", fun _ => toString (repr Net.Examples.Rfc8448.retried2)),
   ("Examples.Rfc8448.retried3", fun _ => toString (repr Net.Examples.Rfc8448.retried3)),
   ("Examples.Rfc8448.retried4", fun _ => toString (repr Net.Examples.Rfc8448.retried4)),
   ("Examples.Rfc8448.retried5", fun _ => toString (repr Net.Examples.Rfc8448.retried5)),
@@ -1927,7 +1995,9 @@ private def tables6 : List (String × (Unit → String)) := [
   ("Examples.Rfc8448.retried36", fun _ => toString (repr Net.Examples.Rfc8448.retried36)),
   ("Examples.Rfc8448.retried37", fun _ => toString (repr Net.Examples.Rfc8448.retried37)),
   ("Examples.Rfc8448.retried38", fun _ => toString (repr Net.Examples.Rfc8448.retried38)),
-  ("Examples.Rfc8448.retried39", fun _ => toString (repr Net.Examples.Rfc8448.retried39)),
+  ("Examples.Rfc8448.retried39", fun _ => toString (repr Net.Examples.Rfc8448.retried39))]
+
+private def tables8 : List (String × (Unit → String)) := [
   ("Examples.Rfc8448.retried40", fun _ => toString (repr Net.Examples.Rfc8448.retried40)),
   ("Examples.Rfc8448.retried41", fun _ => toString (repr Net.Examples.Rfc8448.retried41)),
   ("Examples.Rfc8448.retried42", fun _ => toString (repr Net.Examples.Rfc8448.retried42)),
@@ -1940,9 +2010,7 @@ private def tables6 : List (String × (Unit → String)) := [
   ("Examples.Rfc8448.retried49", fun _ => toString (repr Net.Examples.Rfc8448.retried49)),
   ("Examples.Rfc8448.retried50", fun _ => toString (repr Net.Examples.Rfc8448.retried50)),
   ("Examples.Rfc8448.retried51", fun _ => toString (repr Net.Examples.Rfc8448.retried51)),
-  ("Examples.Rfc8448.retried52", fun _ => toString (repr Net.Examples.Rfc8448.retried52))]
-
-private def tables7 : List (String × (Unit → String)) := [
+  ("Examples.Rfc8448.retried52", fun _ => toString (repr Net.Examples.Rfc8448.retried52)),
   ("Examples.Rfc8448.retried53", fun _ => toString (repr Net.Examples.Rfc8448.retried53)),
   ("Examples.Rfc8448.retried", fun _ => toString (repr Net.Examples.Rfc8448.retried)),
   ("Examples.Rfc8448.authenticated0", fun _ => toString (repr Net.Examples.Rfc8448.authenticated0)),
@@ -1979,7 +2047,9 @@ private def tables7 : List (String × (Unit → String)) := [
   ("Examples.Rfc8448.authenticated31", fun _ => toString (repr Net.Examples.Rfc8448.authenticated31)),
   ("Examples.Rfc8448.authenticated32", fun _ => toString (repr Net.Examples.Rfc8448.authenticated32)),
   ("Examples.Rfc8448.authenticated33", fun _ => toString (repr Net.Examples.Rfc8448.authenticated33)),
-  ("Examples.Rfc8448.authenticated34", fun _ => toString (repr Net.Examples.Rfc8448.authenticated34)),
+  ("Examples.Rfc8448.authenticated34", fun _ => toString (repr Net.Examples.Rfc8448.authenticated34))]
+
+private def tables9 : List (String × (Unit → String)) := [
   ("Examples.Rfc8448.authenticated35", fun _ => toString (repr Net.Examples.Rfc8448.authenticated35)),
   ("Examples.Rfc8448.authenticated36", fun _ => toString (repr Net.Examples.Rfc8448.authenticated36)),
   ("Examples.Rfc8448.authenticated37", fun _ => toString (repr Net.Examples.Rfc8448.authenticated37)),
@@ -1992,9 +2062,7 @@ private def tables7 : List (String × (Unit → String)) := [
   ("Examples.Rfc8448.authenticated44", fun _ => toString (repr Net.Examples.Rfc8448.authenticated44)),
   ("Examples.Rfc8448.authenticated45", fun _ => toString (repr Net.Examples.Rfc8448.authenticated45)),
   ("Examples.Rfc8448.authenticated46", fun _ => toString (repr Net.Examples.Rfc8448.authenticated46)),
-  ("Examples.Rfc8448.authenticated47", fun _ => toString (repr Net.Examples.Rfc8448.authenticated47))]
-
-private def tables8 : List (String × (Unit → String)) := [
+  ("Examples.Rfc8448.authenticated47", fun _ => toString (repr Net.Examples.Rfc8448.authenticated47)),
   ("Examples.Rfc8448.authenticated48", fun _ => toString (repr Net.Examples.Rfc8448.authenticated48)),
   ("Examples.Rfc8448.authenticated49", fun _ => toString (repr Net.Examples.Rfc8448.authenticated49)),
   ("Examples.Rfc8448.authenticated50", fun _ => toString (repr Net.Examples.Rfc8448.authenticated50)),
@@ -2031,7 +2099,9 @@ private def tables8 : List (String × (Unit → String)) := [
   ("Examples.Rfc8448.compatible28", fun _ => toString (repr Net.Examples.Rfc8448.compatible28)),
   ("Examples.Rfc8448.compatible29", fun _ => toString (repr Net.Examples.Rfc8448.compatible29)),
   ("Examples.Rfc8448.compatible30", fun _ => toString (repr Net.Examples.Rfc8448.compatible30)),
-  ("Examples.Rfc8448.compatible31", fun _ => toString (repr Net.Examples.Rfc8448.compatible31)),
+  ("Examples.Rfc8448.compatible31", fun _ => toString (repr Net.Examples.Rfc8448.compatible31))]
+
+private def tables10 : List (String × (Unit → String)) := [
   ("Examples.Rfc8448.compatible32", fun _ => toString (repr Net.Examples.Rfc8448.compatible32)),
   ("Examples.Rfc8448.compatible33", fun _ => toString (repr Net.Examples.Rfc8448.compatible33)),
   ("Examples.Rfc8448.compatible34", fun _ => toString (repr Net.Examples.Rfc8448.compatible34)),
@@ -2044,9 +2114,7 @@ private def tables8 : List (String × (Unit → String)) := [
   ("Examples.Rfc8448.compatible41", fun _ => toString (repr Net.Examples.Rfc8448.compatible41)),
   ("Examples.Rfc8448.compatible42", fun _ => toString (repr Net.Examples.Rfc8448.compatible42)),
   ("Examples.Rfc8448.compatible43", fun _ => toString (repr Net.Examples.Rfc8448.compatible43)),
-  ("Examples.Rfc8448.compatible44", fun _ => toString (repr Net.Examples.Rfc8448.compatible44))]
-
-private def tables9 : List (String × (Unit → String)) := [
+  ("Examples.Rfc8448.compatible44", fun _ => toString (repr Net.Examples.Rfc8448.compatible44)),
   ("Examples.Rfc8448.compatible45", fun _ => toString (repr Net.Examples.Rfc8448.compatible45)),
   ("Examples.Rfc8448.compatible46", fun _ => toString (repr Net.Examples.Rfc8448.compatible46)),
   ("Examples.Rfc8448.compatible47", fun _ => toString (repr Net.Examples.Rfc8448.compatible47)),
@@ -2057,7 +2125,7 @@ private def tables9 : List (String × (Unit → String)) := [
 
 /-- The tables, codes and examples, as Lean shows them. -/
 def tables : List (String × (Unit → String)) :=
-  tables0 ++ tables1 ++ tables2 ++ tables3 ++ tables4 ++ tables5 ++ tables6 ++ tables7 ++ tables8 ++ tables9
+  tables0 ++ tables1 ++ tables2 ++ tables3 ++ tables4 ++ tables5 ++ tables6 ++ tables7 ++ tables8 ++ tables9 ++ tables10
 
 private def ranges0 : List (String × (Nat → Bool)) := [
   ("Tls.SignatureScheme.obsolete_RESERVED", fun code => Net.Tls.SignatureScheme.obsolete_RESERVED ⟨code⟩),

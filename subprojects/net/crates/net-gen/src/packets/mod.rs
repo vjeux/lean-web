@@ -5,6 +5,7 @@
 
 mod drawn;
 mod frames;
+pub mod items;
 mod packet;
 mod sentences;
 
@@ -16,6 +17,7 @@ use rfc_text::layouts::{Field, Structure};
 use rfc_text::phrases::number;
 use rfc_text::reading::Reading;
 
+use self::items::Item;
 use self::packet::{Filled, Other, Others, Packet};
 use self::sentences::{Says, Sentence};
 use crate::layout::Shape;
@@ -122,13 +124,21 @@ const IN_PARTS: &str = "Protected Payload";
 /// A field with the name of a structure that is not read as one: the frames of a packet are encrypted in it.
 const ENCRYPTED: &str = "Packet Payload";
 
+/// Sections whose tables somebody else reads (`crate::registries`).
+const READ_BY_OTHERS: [(&str, &str); 1] = [("rfc9000", "17.2")];
+
+/// Texts whose items stand beside no field: HTTP/2's, where marks say which Lean does what each of them asks, and the one of addresses that
+/// change, which is left out but for the numbers of its parameters.
+const WITHOUT_ITEMS: [&str; 3] = ["rfc9113", "rfc9218", "rfc5061"];
+
 /// What a frame ends with that says nothing, and that is not there when nobody gives it.
 const PADDING: &str = "Padding";
 
-/// What a text says: its structures by section, and what stands in the holes of the sentences.
+/// What a text says: its structures by section, what stands in the holes of the sentences, and its items about fields.
 pub struct Said {
     structures: Vec<(String, Vec<Structure>)>,
     values: Vec<Vec<String>>,
+    items: Vec<Item>,
 }
 
 pub fn read(name: &str, text: &mut Reading) -> Result<Said> {
@@ -152,16 +162,25 @@ pub fn read(name: &str, text: &mut Reading) -> Result<Said> {
     }
     let of_sentences = of_text().map(|own| &own.place.section);
     whole::check(name, text, structures.iter().map(|(section, _)| section).chain(of_sentences))?;
+    // Who quotes from a section cites it, and so says that its tables, formulas and steps are done too.
+    let mut items = Vec::new();
+    let all = items::of(name, text.sections(), &structures);
+    for own in all.into_iter().filter(|_| !WITHOUT_ITEMS.contains(&name)) {
+        let is_read = READ_BY_OTHERS.contains(&(name, &own.section))
+            || text.unread_constructs(&format!("§{}", own.section))?.is_empty();
+        items.extend(is_read.then_some(own));
+    }
     text.ask_for_no_more();
-    Ok(Said { structures, values })
+    Ok(Said { structures, values, items })
 }
 
 /// What was read, in words.
 pub fn count(all: &[Said]) -> String {
     let structures: usize = all.iter().flat_map(|said| &said.structures).map(|(_, own)| own.len()).sum();
     let sentences: usize = all.iter().map(|said| said.values.len()).sum();
+    let items: usize = all.iter().map(|said| said.items.len()).sum();
     format!(
-        "QUIC's notation, and fields below a ruler of bits: {structures} structures in {} texts, with {sentences} sentences about their fields",
+        "QUIC's notation, and fields below a ruler of bits: {structures} structures in {} texts, with {sentences} sentences and {items} items about their fields",
         all.len()
     )
 }
@@ -229,7 +248,8 @@ fn packets<'a, T: Borrow<Said>>(
                 }
                 ensure!(elsewhere.is_none(), "{space} has no {own}");
                 let of_text = said.borrow().structures.iter().flat_map(|(_, own)| own);
-                let packet = Packet::new((text, section, drawn), own, &filled, &of_text.collect::<Vec<_>>())?;
+                let of_text = (&of_text.collect::<Vec<_>>()[..], &said.borrow().items[..]);
+                let packet = Packet::new((text, section, drawn), own, &filled, of_text)?;
                 found.entry(space).or_default().push(packet);
             }
         }
@@ -338,7 +358,7 @@ mod tests {
         let all = structures.iter().flat_map(|(section, all)| all.iter().map(move |own| (section, own)));
         let of_text: Vec<&Structure> = structures.iter().flat_map(|(_, all)| all).collect();
         let packets: Vec<Packet> = all
-            .map(|(section, own)| Packet::new((text, section, own), &own.name, &filled, &of_text))
+            .map(|(section, own)| Packet::new((text, section, own), &own.name, &filled, (&of_text, &[])))
             .collect::<Result<_>>()?;
         body(space, &packets, &[], false)
     }
@@ -501,7 +521,11 @@ def OwnPacket.codec : Codec OwnPacket :=
                 let own = texts.iter().filter(|(text, _)| text == name).flat_map(|(_, own)| own.lines());
                 let lines: String = own.map(|line| format!("   {line}\n")).collect();
                 let text = format!("\n1.  A\n\n{lines}");
-                Ok(Said { structures: Reading::new(&text).structures()?, values: Vec::new() })
+                Ok(Said {
+                    structures: Reading::new(&text).structures()?,
+                    values: Vec::new(),
+                    items: Vec::new(),
+                })
             })
             .collect::<Result<_>>()?;
         let found = packets(&all, &[], &[])?;

@@ -2,6 +2,7 @@ import Net.Gen.Examples.Rfc9001
 import Net.Gen.Packets.Quic
 import Net.Gen.Packets.QuicInvariants
 import Net.Gen.Packets.QuicProtected
+import Net.Gen.Registries.Quic
 import Net.Gen.Tls.Tls13
 import Net.Test.Tls
 
@@ -132,6 +133,30 @@ theorem last_frames_can_be_open :
     let written (frame : List Frame) := PacketPayload.codec.write { frame }
     (written [.ping {}, ends]).toOption = some (hex "0108 0461") ∧
     fault? (written [ends, .ping {}]) = some ⟨.excess, ["Frame"], none⟩ := by
+  decide +kernel
+
+/-- spec 069 FR9: the table of frames has the numbers that the drawings of the frames have (RFC 9000, 12.4 and 19), and that of packets
+those with which each packet is written (RFC 9000, 17.2). -/
+theorem types_of_frames_and_packets :
+    (List.range 0x30).all (fun type =>
+      (frameTypes.find? fun row => row.1 ≤ type && type ≤ row.2.1).map (·.1) == Frame.firstType type) = true ∧
+    let number := hex "00"
+    let initial : InitialPacket := {
+      version := 1, destination_connection_id := .empty, source_connection_id := .empty, token := .empty
+      packet_number := number, packet_payload := number }
+    let early : ZeroRttPacket := {
+      version := 1, destination_connection_id := .empty, source_connection_id := .empty
+      packet_number := number, packet_payload := number }
+    let handshake : HandshakePacket := {
+      version := 1, destination_connection_id := .empty, source_connection_id := .empty
+      packet_number := number, packet_payload := number }
+    let retry : RetryPacket := {
+      unused := 0, version := 1, destination_connection_id := .empty, source_connection_id := .empty
+      retry_token := number, retry_integrity_tag := Crypto.zeros 16 }
+    let written := [InitialPacket.codec.write initial, ZeroRttPacket.codec.write early, HandshakePacket.codec.write handshake,
+      RetryPacket.codec.write retry]
+    written.map (fun packet => (packet.toOption.bind (all? LongHeaderPacket.codec)).map (·.long_packet_type)) =
+      packetTypes.map fun row => some row.1 := by
   decide +kernel
 
 /-- spec 069 FR1: what is wrong in frames has a name, and says in which frame and field, and where. "[A] frame type MUST use the shortest possible encoding"

@@ -45,24 +45,29 @@ Long Header Packet {
   Type-Specific Payload (..),
 }
 ```
-Destination Connection ID Length: "The byte following the version contains the length in bytes of the Destination Connection
-ID field that follows it." Source Connection ID Length: "The byte following the Destination Connection ID contains the length in
-bytes of the Source Connection ID field that follows it." -/
+"Header Form: The most significant bit (0x80) of byte 0 (the first byte) is set to 1 for long headers." (RFC 9000, 17.2)
+"Destination Connection ID Length: The byte following the version contains the length in bytes of the Destination Connection ID
+field that follows it." (RFC 9000, 17.2) "Source Connection ID Length: The byte following the Destination Connection ID contains
+the length in bytes of the Source Connection ID field that follows it." (RFC 9000, 17.2) -/
 structure LongHeaderPacket where
-  /-- `Fixed Bit (1) = 1`: "An endpoint that advertises the grease_quic_bit transport parameter MUST accept packets with the
-  QUIC Bit set to a value of 0." (see RFC 9287, 3) -/
+  /-- "Fixed Bit: The next bit (0x40) of byte 0 is set to 1, unless the packet is a Version Negotiation packet." (RFC 9000,
+  17.2) "An endpoint that advertises the grease_quic_bit transport parameter MUST accept packets with the QUIC Bit set to a
+  value of 0." (see RFC 9287, 3) -/
   fixed_bit : Bool := true
-  /-- `Long Packet Type (2)` -/
+  /-- "Long Packet Type: The next two bits (those with a mask of 0x30) of byte 0 contain a packet type." (RFC 9000, 17.2) -/
   long_packet_type : Nat
-  /-- `Type-Specific Bits (4)` -/
+  /-- "Type-Specific Bits: The semantics of the lower four bits (those with a mask of 0x0f) of byte 0 are determined by the
+  packet type." (RFC 9000, 17.2) -/
   type_specific_bits : Nat
-  /-- `Version (32)` -/
+  /-- "Version: The QUIC Version is a 32-bit field that follows the first byte." (RFC 9000, 17.2) -/
   version : Nat
-  /-- `Destination Connection ID (0..160)` -/
+  /-- "Destination Connection ID: The Destination Connection ID field follows the Destination Connection ID Length field, which
+  indicates the length of this field." (RFC 9000, 17.2) -/
   destination_connection_id : Bytes
-  /-- `Source Connection ID (0..160)` -/
+  /-- "Source Connection ID: The Source Connection ID field follows the Source Connection ID Length field, which indicates the
+  length of this field." (RFC 9000, 17.2) -/
   source_connection_id : Bytes
-  /-- `Type-Specific Payload (..)` -/
+  /-- "Type-Specific Payload: The remainder of the packet, if any, is type specific." (RFC 9000, 17.2) -/
   type_specific_payload : Bytes
 deriving DecidableEq, Repr
 
@@ -141,15 +146,19 @@ Initial Packet {
   Packet Payload (8..),
 }
 ```
-Packet Number Length: "the length of the Packet Number field is the value of this field plus one." (see RFC 9000, 17.2)
-Destination Connection ID Length: "The byte following the version contains the length in bytes of the Destination Connection ID
-field that follows it." (see RFC 9000, 17.2) Source Connection ID Length: "The byte following the Destination Connection ID
-contains the length in bytes of the Source Connection ID field that follows it." (see RFC 9000, 17.2) -/
+"Packet Number Length: In packet types that contain a Packet Number field, the least significant two bits (those with a mask
+of 0x03) of byte 0 contain the length of the Packet Number field, encoded as an unsigned two-bit integer that is one less than
+the length of the Packet Number field in bytes." (RFC 9000, 17.2) "the length of the Packet Number field is the value of this
+field plus one." (see RFC 9000, 17.2) Destination Connection ID Length: "The byte following the version contains the length in
+bytes of the Destination Connection ID field that follows it." (see RFC 9000, 17.2) Source Connection ID Length: "The byte
+following the Destination Connection ID contains the length in bytes of the Source Connection ID field that follows it." (see
+RFC 9000, 17.2) -/
 structure InitialPacket where
   /-- `Fixed Bit (1) = 1`: "An endpoint that advertises the grease_quic_bit transport parameter MUST accept packets with the
   QUIC Bit set to a value of 0." (see RFC 9287, 3) -/
   fixed_bit : Bool := true
-  /-- `Reserved Bits (2)`: "The value included prior to protection MUST be set to 0." (see RFC 9000, 17.2) -/
+  /-- "Reserved Bits: Two bits (those with a mask of 0x0c) of byte 0 are reserved across multiple packet types." (RFC 9000,
+  17.2) "The value included prior to protection MUST be set to 0." (see RFC 9000, 17.2) -/
   reserved_bits : Nat := 0x00
   /-- `Version (32)` -/
   version : Nat
@@ -157,16 +166,18 @@ structure InitialPacket where
   destination_connection_id : Bytes
   /-- `Source Connection ID (0..160)` -/
   source_connection_id : Bytes
-  /-- `Token (..)` -/
+  /-- "Token: The value of the token that was previously provided in a Retry packet or NEW_TOKEN frame; see Section 8.1." (RFC
+  9000, 17.2.2) -/
   token : Bytes
-  /-- `Token Length (i)`: "A variable-length integer specifying the length of the Token field, in bytes." -/
+  /-- "Token Length: A variable-length integer specifying the length of the Token field, in bytes." (RFC 9000, 17.2.2) -/
   token_length : VarInt := .of token.size
-  /-- `Packet Number (8..32)` -/
+  /-- "Packet Number: This field is 1 to 4 bytes long." (RFC 9000, 17.2) -/
   packet_number : Bytes
-  /-- `Packet Payload (8..)` -/
+  /-- "Packet Payload: This is the payload of the packet -- containing a sequence of frames -- that is protected using packet
+  protection." (RFC 9000, 17.2) -/
   packet_payload : Bytes
-  /-- `Length (i)`: "This is the length of the remainder of the packet (that is, the Packet Number and Payload fields) in bytes,
-  encoded as a variable-length integer (Section 16)." (see RFC 9000, 17.2) -/
+  /-- "Length: This is the length of the remainder of the packet (that is, the Packet Number and Payload fields) in bytes,
+  encoded as a variable-length integer (Section 16)." (RFC 9000, 17.2) -/
   length : VarInt := .of (packet_number.size + packet_payload.size)
 deriving DecidableEq, Repr
 
@@ -207,15 +218,19 @@ def InitialPacket.codec : Codec InitialPacket :=
   Packet Payload (8..),
 }
 ```
-Packet Number Length: "the length of the Packet Number field is the value of this field plus one." (see RFC 9000, 17.2)
-Destination Connection ID Length: "The byte following the version contains the length in bytes of the Destination Connection ID
-field that follows it." (see RFC 9000, 17.2) Source Connection ID Length: "The byte following the Destination Connection ID
-contains the length in bytes of the Source Connection ID field that follows it." (see RFC 9000, 17.2) -/
+"Packet Number Length: In packet types that contain a Packet Number field, the least significant two bits (those with a mask
+of 0x03) of byte 0 contain the length of the Packet Number field, encoded as an unsigned two-bit integer that is one less than
+the length of the Packet Number field in bytes." (RFC 9000, 17.2) "the length of the Packet Number field is the value of this
+field plus one." (see RFC 9000, 17.2) Destination Connection ID Length: "The byte following the version contains the length in
+bytes of the Destination Connection ID field that follows it." (see RFC 9000, 17.2) Source Connection ID Length: "The byte
+following the Destination Connection ID contains the length in bytes of the Source Connection ID field that follows it." (see
+RFC 9000, 17.2) -/
 structure ZeroRttPacket where
   /-- `Fixed Bit (1) = 1`: "An endpoint that advertises the grease_quic_bit transport parameter MUST accept packets with the
   QUIC Bit set to a value of 0." (see RFC 9287, 3) -/
   fixed_bit : Bool := true
-  /-- `Reserved Bits (2)`: "The value included prior to protection MUST be set to 0." (see RFC 9000, 17.2) -/
+  /-- "Reserved Bits: Two bits (those with a mask of 0x0c) of byte 0 are reserved across multiple packet types." (RFC 9000,
+  17.2) "The value included prior to protection MUST be set to 0." (see RFC 9000, 17.2) -/
   reserved_bits : Nat := 0x00
   /-- `Version (32)` -/
   version : Nat
@@ -223,12 +238,13 @@ structure ZeroRttPacket where
   destination_connection_id : Bytes
   /-- `Source Connection ID (0..160)` -/
   source_connection_id : Bytes
-  /-- `Packet Number (8..32)` -/
+  /-- "Packet Number: This field is 1 to 4 bytes long." (RFC 9000, 17.2) -/
   packet_number : Bytes
-  /-- `Packet Payload (8..)` -/
+  /-- "Packet Payload: This is the payload of the packet -- containing a sequence of frames -- that is protected using packet
+  protection." (RFC 9000, 17.2) -/
   packet_payload : Bytes
-  /-- `Length (i)`: "This is the length of the remainder of the packet (that is, the Packet Number and Payload fields) in bytes,
-  encoded as a variable-length integer (Section 16)." (see RFC 9000, 17.2) -/
+  /-- "Length: This is the length of the remainder of the packet (that is, the Packet Number and Payload fields) in bytes,
+  encoded as a variable-length integer (Section 16)." (RFC 9000, 17.2) -/
   length : VarInt := .of (packet_number.size + packet_payload.size)
 deriving DecidableEq, Repr
 
@@ -267,15 +283,19 @@ Handshake Packet {
   Packet Payload (8..),
 }
 ```
-Packet Number Length: "the length of the Packet Number field is the value of this field plus one." (see RFC 9000, 17.2)
-Destination Connection ID Length: "The byte following the version contains the length in bytes of the Destination Connection ID
-field that follows it." (see RFC 9000, 17.2) Source Connection ID Length: "The byte following the Destination Connection ID
-contains the length in bytes of the Source Connection ID field that follows it." (see RFC 9000, 17.2) -/
+"Packet Number Length: In packet types that contain a Packet Number field, the least significant two bits (those with a mask
+of 0x03) of byte 0 contain the length of the Packet Number field, encoded as an unsigned two-bit integer that is one less than
+the length of the Packet Number field in bytes." (RFC 9000, 17.2) "the length of the Packet Number field is the value of this
+field plus one." (see RFC 9000, 17.2) Destination Connection ID Length: "The byte following the version contains the length in
+bytes of the Destination Connection ID field that follows it." (see RFC 9000, 17.2) Source Connection ID Length: "The byte
+following the Destination Connection ID contains the length in bytes of the Source Connection ID field that follows it." (see
+RFC 9000, 17.2) -/
 structure HandshakePacket where
   /-- `Fixed Bit (1) = 1`: "An endpoint that advertises the grease_quic_bit transport parameter MUST accept packets with the
   QUIC Bit set to a value of 0." (see RFC 9287, 3) -/
   fixed_bit : Bool := true
-  /-- `Reserved Bits (2)`: "The value included prior to protection MUST be set to 0." (see RFC 9000, 17.2) -/
+  /-- "Reserved Bits: Two bits (those with a mask of 0x0c) of byte 0 are reserved across multiple packet types." (RFC 9000,
+  17.2) "The value included prior to protection MUST be set to 0." (see RFC 9000, 17.2) -/
   reserved_bits : Nat := 0x00
   /-- `Version (32)` -/
   version : Nat
@@ -283,12 +303,13 @@ structure HandshakePacket where
   destination_connection_id : Bytes
   /-- `Source Connection ID (0..160)` -/
   source_connection_id : Bytes
-  /-- `Packet Number (8..32)` -/
+  /-- "Packet Number: This field is 1 to 4 bytes long." (RFC 9000, 17.2) -/
   packet_number : Bytes
-  /-- `Packet Payload (8..)` -/
+  /-- "Packet Payload: This is the payload of the packet -- containing a sequence of frames -- that is protected using packet
+  protection." (RFC 9000, 17.2) -/
   packet_payload : Bytes
-  /-- `Length (i)`: "This is the length of the remainder of the packet (that is, the Packet Number and Payload fields) in bytes,
-  encoded as a variable-length integer (Section 16)." (see RFC 9000, 17.2) -/
+  /-- "Length: This is the length of the remainder of the packet (that is, the Packet Number and Payload fields) in bytes,
+  encoded as a variable-length integer (Section 16)." (RFC 9000, 17.2) -/
   length : VarInt := .of (packet_number.size + packet_payload.size)
 deriving DecidableEq, Repr
 
@@ -340,9 +361,9 @@ structure RetryPacket where
   destination_connection_id : Bytes
   /-- `Source Connection ID (0..160)` -/
   source_connection_id : Bytes
-  /-- `Retry Token (..)` -/
+  /-- "Retry Token: An opaque token that the server can use to validate the client's address." (RFC 9000, 17.2.5) -/
   retry_token : Bytes
-  /-- `Retry Integrity Tag (128)` -/
+  /-- "Retry Integrity Tag: Defined in Section 5.8 ("Retry Packet Integrity") of [QUIC-TLS]." (RFC 9000, 17.2.5) -/
   retry_integrity_tag : Bytes
 deriving DecidableEq, Repr
 
@@ -374,23 +395,30 @@ def RetryPacket.codec : Whole RetryPacket :=
   Packet Payload (8..),
 }
 ```
-Packet Number Length: "the length of the Packet Number field is the value of this field plus one." -/
+"Header Form: The most significant bit (0x80) of byte 0 is set to 0 for the short header." (RFC 9000, 17.3.1) "Packet Number
+Length: The least significant two bits (those with a mask of 0x03) of byte 0 contain the length of the Packet Number field,
+encoded as an unsigned two-bit integer that is one less than the length of the Packet Number field in bytes." (RFC 9000, 17.3.1)
+"the length of the Packet Number field is the value of this field plus one." -/
 structure OneRttPacket where
-  /-- `Fixed Bit (1) = 1`: "An endpoint that advertises the grease_quic_bit transport parameter MUST accept packets with the
-  QUIC Bit set to a value of 0." (see RFC 9287, 3) -/
+  /-- "Fixed Bit: The next bit (0x40) of byte 0 is set to 1." (RFC 9000, 17.3.1) "An endpoint that advertises the
+  grease_quic_bit transport parameter MUST accept packets with the QUIC Bit set to a value of 0." (see RFC 9287, 3) -/
   fixed_bit : Bool := true
-  /-- `Spin Bit (1)` -/
+  /-- "Spin Bit: The third most significant bit (0x20) of byte 0 is the latency spin bit, set as described in Section 17.4."
+  (RFC 9000, 17.3.1) -/
   spin_bit : Bool
-  /-- `Reserved Bits (2)`: "The value included prior to protection MUST be set to 0." -/
+  /-- "Reserved Bits: The next two bits (those with a mask of 0x18) of byte 0 are reserved." (RFC 9000, 17.3.1) "The value
+  included prior to protection MUST be set to 0." -/
   reserved_bits : Nat := 0x00
-  /-- `Key Phase (1)` -/
+  /-- "Key Phase: The next bit (0x04) of byte 0 indicates the key phase, which allows a recipient of a packet to identify the
+  packet protection keys that are used to protect the packet." (RFC 9000, 17.3.1) -/
   key_phase : Bool
-  /-- `Destination Connection ID (0..160)`: "Packets with short headers (Section 17.3) only include the Destination Connection
-  ID and omit the explicit length." (see RFC 9000, 5.1) -/
+  /-- "Destination Connection ID: The Destination Connection ID is a connection ID that is chosen by the intended recipient of
+  the packet." (RFC 9000, 17.3.1) "Packets with short headers (Section 17.3) only include the Destination Connection ID and omit
+  the explicit length." (see RFC 9000, 5.1) -/
   destination_connection_id : Bytes
-  /-- `Packet Number (8..32)` -/
+  /-- "Packet Number: The Packet Number field is 1 to 4 bytes long." (RFC 9000, 17.3.1) -/
   packet_number : Bytes
-  /-- `Packet Payload (8..)` -/
+  /-- "Packet Payload: 1-RTT packets always include a 1-RTT protected payload." (RFC 9000, 17.3.1) -/
   packet_payload : Bytes
 deriving DecidableEq, Repr
 
@@ -561,11 +589,14 @@ ECN Counts {
 ```
 -/
 structure EcnCounts where
-  /-- `ECT0 Count (i)` -/
+  /-- "ECT0 Count: A variable-length integer representing the total number of packets received with the ECT(0) codepoint in the
+  packet number space of the ACK frame." (RFC 9000, 19.3.2) -/
   ect0_count : VarInt
-  /-- `ECT1 Count (i)` -/
+  /-- "ECT1 Count: A variable-length integer representing the total number of packets received with the ECT(1) codepoint in the
+  packet number space of the ACK frame." (RFC 9000, 19.3.2) -/
   ect1_count : VarInt
-  /-- `ECN-CE Count (i)` -/
+  /-- "ECN-CE Count: A variable-length integer representing the total number of packets received with the ECN-CE codepoint in
+  the packet number space of the ACK frame." (RFC 9000, 19.3.2) -/
   ecn_ce_count : VarInt
 deriving DecidableEq, Repr
 
@@ -592,18 +623,22 @@ ACK Frame {
 Type: "To ensure simple and efficient implementations of frame parsing, a frame type MUST use the shortest possible
 encoding." (see RFC 9000, 12.4) -/
 structure AckFrame where
-  /-- `Largest Acknowledged (i)` -/
+  /-- "Largest Acknowledged: A variable-length integer representing the largest packet number the peer is acknowledging; this is
+  usually the largest packet number that the peer has received prior to generating the ACK frame." (RFC 9000, 19.3) -/
   largest_acknowledged : VarInt
-  /-- `ACK Delay (i)` -/
+  /-- "ACK Delay: A variable-length integer encoding the acknowledgment delay in microseconds; see Section 13.2.5." (RFC 9000,
+  19.3) -/
   ack_delay : VarInt
-  /-- `First ACK Range (i)` -/
+  /-- "First ACK Range: A variable-length integer indicating the number of contiguous packets preceding the Largest Acknowledged
+  that are being acknowledged." (RFC 9000, 19.3) -/
   first_ack_range : VarInt
-  /-- `ACK Range (..) ...` -/
+  /-- "ACK Ranges: Contains additional ranges of packets that are alternately not acknowledged (Gap) and acknowledged (ACK
+  Range); see Section 19.3.1." (RFC 9000, 19.3) -/
   ack_range : List AckRange
-  /-- `ACK Range Count (i)`: "A variable-length integer specifying the number of ACK Range fields in the frame." -/
+  /-- "ACK Range Count: A variable-length integer specifying the number of ACK Range fields in the frame." (RFC 9000, 19.3) -/
   ack_range_count : VarInt := .of ack_range.length
-  /-- `[ECN Counts (..)]`: "If the frame type is 0x03, ACK frames also contain the cumulative count of QUIC packets with
-  associated ECN marks received on the connection up until this point." -/
+  /-- "ECN Counts: The three ECN counts; see Section 19.3.2." (RFC 9000, 19.3) "If the frame type is 0x03, ACK frames also
+  contain the cumulative count of QUIC packets with associated ECN marks received on the connection up until this point." -/
   ecn_counts : Option EcnCounts := none
 deriving DecidableEq, Repr
 
@@ -633,11 +668,13 @@ RESET_STREAM Frame {
 Type: "To ensure simple and efficient implementations of frame parsing, a frame type MUST use the shortest possible
 encoding." (see RFC 9000, 12.4) -/
 structure ResetStreamFrame where
-  /-- `Stream ID (i)` -/
+  /-- "Stream ID: A variable-length integer encoding of the stream ID of the stream being terminated." (RFC 9000, 19.4) -/
   stream_id : VarInt
-  /-- `Application Protocol Error Code (i)` -/
+  /-- "Application Protocol Error Code: A variable-length integer containing the application protocol error code (see Section
+  20.2) that indicates why the stream is being closed." (RFC 9000, 19.4) -/
   application_protocol_error_code : VarInt
-  /-- `Final Size (i)` -/
+  /-- "Final Size: A variable-length integer indicating the final size of the stream by the RESET_STREAM sender, in units of
+  bytes; see Section 4.5." (RFC 9000, 19.4) -/
   final_size : VarInt
 deriving DecidableEq, Repr
 
@@ -661,9 +698,10 @@ STOP_SENDING Frame {
 Type: "To ensure simple and efficient implementations of frame parsing, a frame type MUST use the shortest possible
 encoding." (see RFC 9000, 12.4) -/
 structure StopSendingFrame where
-  /-- `Stream ID (i)` -/
+  /-- "Stream ID: A variable-length integer carrying the stream ID of the stream being ignored." (RFC 9000, 19.5) -/
   stream_id : VarInt
-  /-- `Application Protocol Error Code (i)` -/
+  /-- "Application Protocol Error Code: A variable-length integer containing the application-specified reason the sender is
+  ignoring the stream; see Section 20.2." (RFC 9000, 19.5) -/
   application_protocol_error_code : VarInt
 deriving DecidableEq, Repr
 
@@ -687,11 +725,13 @@ CRYPTO Frame {
 Type: "To ensure simple and efficient implementations of frame parsing, a frame type MUST use the shortest possible
 encoding." (see RFC 9000, 12.4) -/
 structure CryptoFrame where
-  /-- `Offset (i)` -/
+  /-- "Offset: A variable-length integer specifying the byte offset in the stream for the data in this CRYPTO frame." (RFC 9000,
+  19.6) -/
   offset : VarInt
-  /-- `Crypto Data (..)` -/
+  /-- "Crypto Data: The cryptographic message data." (RFC 9000, 19.6) -/
   crypto_data : Bytes
-  /-- `Length (i)`: "A variable-length integer specifying the length of the Crypto Data field in this CRYPTO frame." -/
+  /-- "Length: A variable-length integer specifying the length of the Crypto Data field in this CRYPTO frame." (RFC 9000, 19.6)
+  -/
   length : VarInt := .of crypto_data.size
 deriving DecidableEq, Repr
 
@@ -715,9 +755,9 @@ NEW_TOKEN Frame {
 Type: "To ensure simple and efficient implementations of frame parsing, a frame type MUST use the shortest possible
 encoding." (see RFC 9000, 12.4) -/
 structure NewTokenFrame where
-  /-- `Token (..)` -/
+  /-- "Token: An opaque blob that the client can use with a future Initial packet." (RFC 9000, 19.7) -/
   token : Bytes
-  /-- `Token Length (i)`: "A variable-length integer specifying the length of the token in bytes." -/
+  /-- "Token Length: A variable-length integer specifying the length of the token in bytes." (RFC 9000, 19.7) -/
   token_length : VarInt := .of token.size
 deriving DecidableEq, Repr
 
@@ -745,14 +785,16 @@ encoding." (see RFC 9000, 12.4) "The OFF bit (0x04) in the frame type is set to 
 structure StreamFrame where
   /-- A bit of `Type (i) = 0x08..0x0f`. "The FIN bit (0x01) indicates that the frame marks the end of the stream." -/
   fin : Bool := false
-  /-- `Stream ID (i)` -/
+  /-- "Stream ID: A variable-length integer indicating the stream ID of the stream; see Section 2.1." (RFC 9000, 19.8) -/
   stream_id : VarInt
-  /-- `[Offset (i)]` -/
+  /-- "Offset: A variable-length integer specifying the byte offset in the stream for the data in this STREAM frame." (RFC 9000,
+  19.8) -/
   offset : Option VarInt := none
-  /-- `Stream Data (..)`: "When the LEN bit is set to 0, the Stream Data field consumes all the remaining bytes in the packet."
-  -/
+  /-- "Stream Data: The bytes from the designated stream to be delivered." (RFC 9000, 19.8) "When the LEN bit is set to 0, the
+  Stream Data field consumes all the remaining bytes in the packet." -/
   stream_data : Bytes
-  /-- `[Length (i)]`: "A variable-length integer specifying the length of the Stream Data field in this STREAM frame." -/
+  /-- "Length: A variable-length integer specifying the length of the Stream Data field in this STREAM frame." (RFC 9000, 19.8)
+  -/
   length : Option VarInt := some (.of stream_data.size)
 deriving DecidableEq, Repr
 
@@ -778,7 +820,8 @@ MAX_DATA Frame {
 Type: "To ensure simple and efficient implementations of frame parsing, a frame type MUST use the shortest possible
 encoding." (see RFC 9000, 12.4) -/
 structure MaxDataFrame where
-  /-- `Maximum Data (i)` -/
+  /-- "Maximum Data: A variable-length integer indicating the maximum amount of data that can be sent on the entire connection,
+  in units of bytes." (RFC 9000, 19.9) -/
   maximum_data : VarInt
 deriving DecidableEq, Repr
 
@@ -800,9 +843,10 @@ MAX_STREAM_DATA Frame {
 Type: "To ensure simple and efficient implementations of frame parsing, a frame type MUST use the shortest possible
 encoding." (see RFC 9000, 12.4) -/
 structure MaxStreamDataFrame where
-  /-- `Stream ID (i)` -/
+  /-- "Stream ID: The stream ID of the affected stream, encoded as a variable-length integer." (RFC 9000, 19.10) -/
   stream_id : VarInt
-  /-- `Maximum Stream Data (i)` -/
+  /-- "Maximum Stream Data: A variable-length integer indicating the maximum amount of data that can be sent on the identified
+  stream, in units of bytes." (RFC 9000, 19.10) -/
   maximum_stream_data : VarInt
 deriving DecidableEq, Repr
 
@@ -827,7 +871,8 @@ structure MaxStreamsFrame where
   shortest possible encoding." (see RFC 9000, 12.4) "A MAX_STREAMS frame with a type of 0x12 applies to bidirectional streams,
   and a MAX_STREAMS frame with a type of 0x13 applies to unidirectional streams." -/
   type : Nat
-  /-- `Maximum Streams (i)` -/
+  /-- "Maximum Streams: A count of the cumulative number of streams of the corresponding type that can be opened over the
+  lifetime of the connection." (RFC 9000, 19.11) -/
   maximum_streams : VarInt
 deriving DecidableEq, Repr
 
@@ -848,7 +893,8 @@ DATA_BLOCKED Frame {
 Type: "To ensure simple and efficient implementations of frame parsing, a frame type MUST use the shortest possible
 encoding." (see RFC 9000, 12.4) -/
 structure DataBlockedFrame where
-  /-- `Maximum Data (i)` -/
+  /-- "Maximum Data: A variable-length integer indicating the connection-level limit at which blocking occurred." (RFC 9000,
+  19.12) -/
   maximum_data : VarInt
 deriving DecidableEq, Repr
 
@@ -870,9 +916,10 @@ STREAM_DATA_BLOCKED Frame {
 Type: "To ensure simple and efficient implementations of frame parsing, a frame type MUST use the shortest possible
 encoding." (see RFC 9000, 12.4) -/
 structure StreamDataBlockedFrame where
-  /-- `Stream ID (i)` -/
+  /-- "Stream ID: A variable-length integer indicating the stream that is blocked due to flow control." (RFC 9000, 19.13) -/
   stream_id : VarInt
-  /-- `Maximum Stream Data (i)` -/
+  /-- "Maximum Stream Data: A variable-length integer indicating the offset of the stream at which the blocking occurred." (RFC
+  9000, 19.13) -/
   maximum_stream_data : VarInt
 deriving DecidableEq, Repr
 
@@ -898,7 +945,8 @@ structure StreamsBlockedFrame where
   bidirectional stream limit, and a STREAMS_BLOCKED frame of type 0x17 is used to indicate reaching the unidirectional stream
   limit." -/
   type : Nat
-  /-- `Maximum Streams (i)` -/
+  /-- "Maximum Streams: A variable-length integer indicating the maximum number of streams allowed at the time the frame was
+  sent." (RFC 9000, 19.14) -/
   maximum_streams : VarInt
 deriving DecidableEq, Repr
 
@@ -921,15 +969,18 @@ NEW_CONNECTION_ID Frame {
 }
 ```
 Type: "To ensure simple and efficient implementations of frame parsing, a frame type MUST use the shortest possible
-encoding." (see RFC 9000, 12.4) Length: "An 8-bit unsigned integer containing the length of the connection ID." -/
+encoding." (see RFC 9000, 12.4) "Length: An 8-bit unsigned integer containing the length of the connection ID." (RFC 9000,
+19.15) -/
 structure NewConnectionIdFrame where
-  /-- `Sequence Number (i)` -/
+  /-- "Sequence Number: The sequence number assigned to the connection ID by the sender, encoded as a variable-length integer;
+  see Section 5.1.1." (RFC 9000, 19.15) -/
   sequence_number : VarInt
   /-- `Retire Prior To (i)` -/
   retire_prior_to : VarInt
-  /-- `Connection ID (8..160)` -/
+  /-- "Connection ID: A connection ID of the specified length." (RFC 9000, 19.15) -/
   connection_id : Bytes
-  /-- `Stateless Reset Token (128)` -/
+  /-- "Stateless Reset Token: A 128-bit value that will be used for a stateless reset when the associated connection ID is used;
+  see Section 10.3." (RFC 9000, 19.15) -/
   stateless_reset_token : Bytes
 deriving DecidableEq, Repr
 
@@ -956,7 +1007,7 @@ RETIRE_CONNECTION_ID Frame {
 Type: "To ensure simple and efficient implementations of frame parsing, a frame type MUST use the shortest possible
 encoding." (see RFC 9000, 12.4) -/
 structure RetireConnectionIdFrame where
-  /-- `Sequence Number (i)` -/
+  /-- "Sequence Number: The sequence number of the connection ID being retired; see Section 5.1.2." (RFC 9000, 19.16) -/
   sequence_number : VarInt
 deriving DecidableEq, Repr
 
@@ -977,7 +1028,7 @@ PATH_CHALLENGE Frame {
 Type: "To ensure simple and efficient implementations of frame parsing, a frame type MUST use the shortest possible
 encoding." (see RFC 9000, 12.4) -/
 structure PathChallengeFrame where
-  /-- `Data (64)` -/
+  /-- "Data: This 8-byte field contains arbitrary data." (RFC 9000, 19.17) -/
   data : Bytes
 deriving DecidableEq, Repr
 
@@ -1022,13 +1073,15 @@ CONNECTION_CLOSE Frame {
 Type: "To ensure simple and efficient implementations of frame parsing, a frame type MUST use the shortest possible
 encoding." (see RFC 9000, 12.4) -/
 structure ConnectionCloseFrame where
-  /-- `Error Code (i)` -/
+  /-- "Error Code: A variable-length integer that indicates the reason for closing this connection." (RFC 9000, 19.19) -/
   error_code : VarInt
-  /-- `[Frame Type (i)]`: "The application-specific variant of CONNECTION_CLOSE (type 0x1d) does not include this field." -/
+  /-- "Frame Type: A variable-length integer encoding the type of frame that triggered the error." (RFC 9000, 19.19) "The
+  application-specific variant of CONNECTION_CLOSE (type 0x1d) does not include this field." -/
   frame_type : Option VarInt := none
-  /-- `Reason Phrase (..)` -/
+  /-- "Reason Phrase: Additional diagnostic information for the closure." (RFC 9000, 19.19) -/
   reason_phrase : Bytes
-  /-- `Reason Phrase Length (i)`: "A variable-length integer specifying the length of the reason phrase in bytes." -/
+  /-- "Reason Phrase Length: A variable-length integer specifying the length of the reason phrase in bytes." (RFC 9000, 19.19)
+  -/
   reason_phrase_length : VarInt := .of reason_phrase.size
 deriving DecidableEq, Repr
 
@@ -1073,9 +1126,10 @@ Type: "To ensure simple and efficient implementations of frame parsing, a frame 
 encoding." (see RFC 9000, 12.4) "The least significant bit of the Type field in the DATAGRAM frame is the LEN bit (0x01), which
 indicates whether there is a Length field present" -/
 structure DatagramFrame where
-  /-- `Datagram Data (..)`: "When the LEN bit is set to 0, the Datagram Data field extends to the end of the QUIC packet." -/
+  /-- "Datagram Data: The bytes of the datagram to be delivered." (RFC 9221, 4) "When the LEN bit is set to 0, the Datagram Data
+  field extends to the end of the QUIC packet." -/
   datagram_data : Bytes
-  /-- `[Length (i)]`: "A variable-length integer specifying the length of the Datagram Data field in bytes." -/
+  /-- "Length: A variable-length integer specifying the length of the Datagram Data field in bytes." (RFC 9221, 4) -/
   length : Option VarInt := some (.of datagram_data.size)
 deriving DecidableEq, Repr
 
@@ -1098,9 +1152,10 @@ Version Information {
 ```
 -/
 structure VersionInformation where
-  /-- `Chosen Version (32)` -/
+  /-- "Chosen Version: The version that the sender has chosen to use for this connection." (RFC 9368, 3) -/
   chosen_version : Nat
-  /-- `Available Versions (32) ...` -/
+  /-- "Client-Sent Available Versions: When sent by a client, the Available Versions field lists all the versions that this
+  first flight is compatible with, ordered by descending preference." (RFC 9368, 3) -/
   available_versions : List Nat
 deriving DecidableEq, Repr
 

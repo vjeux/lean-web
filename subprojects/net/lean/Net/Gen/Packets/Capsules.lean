@@ -15,12 +15,12 @@ Capsule {
 ```
 -/
 structure Capsule where
-  /-- `Capsule Type (i)` -/
+  /-- "Capsule Type: A variable-length integer indicating the type of the capsule." (RFC 9297, 3.2) -/
   capsule_type : VarInt
-  /-- `Capsule Value (..)` -/
+  /-- "Capsule Value: The payload of this Capsule." (RFC 9297, 3.2) -/
   capsule_value : Bytes
-  /-- `Capsule Length (i)`: "The length, in bytes, of the Capsule Value field, which follows this field, encoded as a
-  variable-length integer." -/
+  /-- "Capsule Length: The length, in bytes, of the Capsule Value field, which follows this field, encoded as a variable-length
+  integer." (RFC 9297, 3.2) -/
   capsule_length : VarInt := .of capsule_value.size
 deriving DecidableEq, Repr
 
@@ -62,7 +62,8 @@ Datagram Capsule {
 structure DatagramCapsule where
   /-- `Type (i) = 0x00` -/
   type : VarInt := 0x00
-  /-- `HTTP Datagram Payload (..)` -/
+  /-- "HTTP Datagram Payload: The payload of the datagram, whose semantics are defined by the extension that is using HTTP
+  Datagrams." (RFC 9297, 3.5) -/
   http_datagram_payload : Bytes
   /-- `Length (i)`: "The length, in bytes, of the Capsule Value field, which follows this field, encoded as a variable-length
   integer." (see RFC 9297, 3.2) -/

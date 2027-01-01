@@ -58,7 +58,8 @@ def DataChannelOpenMessage.codec : Codec DataChannelOpenMessage :=
 | Message Type  |
 +-+-+-+-+-+-+-+-+
 ```
-Message Type: "The value of this field is 0x02, as specified in Section 8.2.1." -/
+"Message Type: 1 byte (unsigned integer) This field holds the IANA-defined message type for the DATA_CHANNEL_ACK message."
+(RFC 8832, 5.2) "The value of this field is 0x02, as specified in Section 8.2.1." -/
 structure DataChannelAckMessage where
 deriving DecidableEq, Repr
 

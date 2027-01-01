@@ -155,12 +155,14 @@ Retry Pseudo-Packet {
   Retry Token (..),
 }
 ```
-ODCID Length: "The ODCID Length field contains the length in bytes of the Original Destination Connection ID field that
-follows it, encoded as an 8-bit unsigned integer." DCID Len: "The byte following the version contains the length in bytes of the
-Destination Connection ID field that follows it." (see RFC 9000, 17.2) SCID Len: "The byte following the Destination Connection
-ID contains the length in bytes of the Source Connection ID field that follows it." (see RFC 9000, 17.2) -/
+"ODCID Length: The ODCID Length field contains the length in bytes of the Original Destination Connection ID field that
+follows it, encoded as an 8-bit unsigned integer." (RFC 9001, 5.8) DCID Len: "The byte following the version contains the length
+in bytes of the Destination Connection ID field that follows it." (see RFC 9000, 17.2) SCID Len: "The byte following the
+Destination Connection ID contains the length in bytes of the Source Connection ID field that follows it." (see RFC 9000, 17.2)
+-/
 structure RetryPseudoPacket where
-  /-- `Original Destination Connection ID (0..160)` -/
+  /-- "Original Destination Connection ID: The Original Destination Connection ID contains the value of the Destination
+  Connection ID from the Initial packet that this Retry is in response to." (RFC 9001, 5.8) -/
   original_destination_connection_id : Bytes
   /-- `Fixed Bit (1) = 1`: "An endpoint that advertises the grease_quic_bit transport parameter MUST accept packets with the
   QUIC Bit set to a value of 0." (see RFC 9287, 3) -/

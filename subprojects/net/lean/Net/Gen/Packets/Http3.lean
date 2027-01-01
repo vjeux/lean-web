@@ -55,11 +55,11 @@ HTTP/3 Frame Format {
 ```
 -/
 structure FrameFormat where
-  /-- `Type (i)` -/
+  /-- "Type: A variable-length integer that identifies the frame type." (RFC 9114, 7.1) -/
   type : VarInt
-  /-- `Frame Payload (..)` -/
+  /-- "Frame Payload: A payload, the semantics of which are determined by the Type field." (RFC 9114, 7.1) -/
   frame_payload : Bytes
-  /-- `Length (i)`: "A variable-length integer that describes the length in bytes of the Frame Payload." -/
+  /-- "Length: A variable-length integer that describes the length in bytes of the Frame Payload." (RFC 9114, 7.1) -/
   length : VarInt := .of frame_payload.size
 deriving DecidableEq, Repr
 
@@ -214,9 +214,9 @@ PUSH_PROMISE Frame {
 structure PushPromiseFrame where
   /-- `Type (i) = 0x05` -/
   type : VarInt := 0x05
-  /-- `Push ID (i)` -/
+  /-- "Push ID: A variable-length integer that identifies the server push operation." (RFC 9114, 7.2.5) -/
   push_id : VarInt
-  /-- `Encoded Field Section (..)` -/
+  /-- "Encoded Field Section: QPACK-encoded request header fields for the promised response." (RFC 9114, 7.2.5) -/
   encoded_field_section : Bytes
   /-- `Length (i)`: "A variable-length integer that describes the length in bytes of the Frame Payload." (see RFC 9114, 7.1) -/
   length : VarInt := .of (push_id.bytes + encoded_field_section.size)
@@ -323,7 +323,7 @@ HTTP/3 Origin-Entry {
   ASCII-Origin (..),
 }
 ```
-Origin-Len: "An unsigned, 16-bit integer indicating the length, in octets, of the ASCII-Origin field." -/
+"Origin-Len: An unsigned, 16-bit integer indicating the length, in octets, of the ASCII-Origin field." (RFC 9412, 2.1) -/
 structure OriginEntry where
   /-- `ASCII-Origin (..)` -/
   ascii_origin : Bytes
@@ -377,9 +377,12 @@ HTTP/3 Datagram {
 ```
 -/
 structure Datagram where
-  /-- `Quarter Stream ID (i)` -/
+  /-- "Quarter Stream ID: A variable-length integer that contains the value of the client-initiated bidirectional stream that
+  this datagram is associated with divided by four (the division by four stems from the fact that HTTP requests are sent on
+  client-initiated bidirectional streams, which have stream IDs that are divisible by four)." (RFC 9297, 2.1) -/
   quarter_stream_id : VarInt
-  /-- `HTTP Datagram Payload (..)` -/
+  /-- "HTTP Datagram Payload: The payload of the datagram, whose semantics are defined by the extension that is using HTTP
+  Datagrams." (RFC 9297, 2.1) -/
   http_datagram_payload : Bytes
 deriving DecidableEq, Repr
 

@@ -8,8 +8,9 @@ use anyhow::{Context as _, Result, bail, ensure};
 use rfc_text::layouts::{Extent, Field as Drawn, Structure, Value};
 use rfc_text::phrases::number;
 
+use super::items::Item;
 use super::sentences::{Padding, Says, Sentence};
-use super::{ANY_FRAME, CALLED, ENCRYPTED, IN_PARTS, LENGTHS_BY_NAME, PADDING, at, camel};
+use super::{ANY_FRAME, CALLED, ENCRYPTED, IN_PARTS, LENGTHS_BY_NAME, PADDING, at, camel, cited};
 use crate::layout::{self, Expression, Field, Kind, Layout, Node, On, Role, Shape, Size};
 use crate::lean::bracketed;
 
@@ -45,6 +46,8 @@ struct Named<'a> {
     /// What the sentences call it, and its name in Lean.
     called: String,
     name: String,
+    /// What the text says of it in an item with its name, quoted, with the place.
+    item: Option<String>,
     said: Vec<Said<'a>>,
 }
 
@@ -112,12 +115,12 @@ impl Named<'_> {
 }
 
 impl<'a> Packet<'a> {
-    /// `of_text` are all structures of its text.
+    /// `of_text` are all structures of its text, and its items about fields.
     pub fn new(
         (text, section, drawn): (&'static str, &'a str, &'a Structure),
         called: &'a str,
         filled: &Filled<'a>,
-        of_text: &[&'a Structure],
+        (of_text, items): (&[&'a Structure], &[Item]),
     ) -> Result<Packet<'a>> {
         for name in drawn.fields.iter().filter_map(|field| field.value.as_ref()?.name.as_ref()) {
             let is_it = |own: &Sentence| own.place.text == text && own.says == Says::Name(name.clone());
@@ -140,6 +143,10 @@ impl<'a> Packet<'a> {
             let is_about = |sentence: &Sentence| {
                 sentence.field == called && sentence.of.iter().any(|place| place.has(text, section))
             };
+            let items: Vec<&Item> =
+                items.iter().filter(|own| own.is_about(section, [&field.name, &called])).collect();
+            let quoted = |own: &&Item| format!("\"{}\" ({}, {})", own.words, cited(text), own.section);
+            let item = items.iter().map(quoted).collect::<Vec<_>>().join(" ");
             let mut said = Vec::new();
             for (sentence, values) in filled.iter().filter(|(sentence, _)| is_about(sentence)) {
                 let words =
@@ -149,12 +156,17 @@ impl<'a> Packet<'a> {
                 let place =
                     if is_here { String::new() } else { format!(" ({})", at(&place.text, &place.section)) };
                 let number = values.first().map(|value| number(value)).transpose()?;
-                said.push(Said { says: &sentence.says, number, quoted: format!(" \"{words}\"{place}") });
+                // What the item has stands there.
+                let has = |own: &&Item| own.section == sentence.place.section && own.words.contains(&words);
+                let is_said = sentence.place.text == text && items.iter().any(has);
+                let quoted = if is_said { String::new() } else { format!(" \"{words}\"{place}") };
+                said.push(Said { says: &sentence.says, number, quoted });
             }
             let like =
                 said.iter().find_map(|own| if let Says::Like(of) = own.says { Some(of) } else { None });
             let own = like.map(|of| as_in(field, of, of_text)).transpose()?.unwrap_or(field);
-            fields.push(Named { drawn: with_sentences(own, &said)?, called, name, said });
+            let item = Some(item).filter(|own| !own.is_empty());
+            fields.push(Named { drawn: with_sentences(own, &said)?, called, name, item, said });
         }
         // Of two packets in one section, one can say the length of a field that who reads the other one has to know.
         let counts = |own: &Said| if let Says::Bytes(of, _) = own.says { Some(of.clone()) } else { None };
@@ -473,9 +485,10 @@ impl<'a> Packet<'a> {
             let doc = own.quoted() + &comment;
             // What is drawn below bits stands above all fields.
             let is_shown = is_shown && self.drawn.picture.is_none();
-            let doc = match (is_shown, doc.is_empty()) {
-                (true, true) => format!("`{}`", own.drawn.said()),
-                (true, false) => format!("`{}`:{doc}", own.drawn.said()),
+            let doc = match (&own.item, is_shown, doc.is_empty()) {
+                (Some(item), ..) => format!("{item}{doc}"),
+                (None, true, true) => format!("`{}`", own.drawn.said()),
+                (None, true, false) => format!("`{}`:{doc}", own.drawn.said()),
                 _ => doc,
             };
             let (said, name, when) = (own.drawn.name.clone(), own.name.clone(), self.when(own)?);
@@ -606,7 +619,9 @@ impl<'a> Packet<'a> {
             let said: String = said.map(|said| said.quoted.as_str()).collect();
             let comment = own.drawn.comment.as_ref().filter(|_| self.drawn.picture.is_none());
             let comment = comment.map_or(String::new(), |(_, said)| format!(" {said}."));
-            if !said.is_empty() || !comment.is_empty() {
+            if let Some(item) = &own.item {
+                let _ = write!(more, " {item}{said}{comment}");
+            } else if !said.is_empty() || !comment.is_empty() {
                 let _ = write!(more, " {}:{said}{comment}", own.drawn.name);
             }
         }

@@ -127,7 +127,7 @@ structure WtMaxStreamsCapsule where
   /-- `Type (i) = 0x190B4D3F..0x190B4D40`: "A WT_MAX_STREAMS capsule with a type of 0x190B4D3F applies to bidirectional streams,
   and a WT_MAX_STREAMS capsule with a type of 0x190B4D40 applies to unidirectional streams." -/
   type : VarInt
-  /-- `Maximum Streams (i)` -/
+  /-- "Maximum Streams: A count of the cumulative number of streams of the" (draft-ietf-webtrans-http3, 5.6.2) -/
   maximum_streams : VarInt
   /-- `Length (i)`: "The length, in bytes, of the Capsule Value field, which follows this field, encoded as a variable-length
   integer." (see RFC 9297, 3.2) -/
@@ -156,7 +156,8 @@ structure WtStreamsBlockedCapsule where
   bidirectional stream limit, and a WT_STREAMS_BLOCKED capsule of type 0x190B4D44 is used to indicate reaching the
   unidirectional stream limit." -/
   type : VarInt
-  /-- `Maximum Streams (i)` -/
+  /-- "Maximum Streams: A variable-length integer indicating the maximum number of streams allowed at the time the capsule was
+  sent." (draft-ietf-webtrans-http3, 5.6.3) -/
   maximum_streams : VarInt
   /-- `Length (i)`: "The length, in bytes, of the Capsule Value field, which follows this field, encoded as a variable-length
   integer." (see RFC 9297, 3.2) -/
@@ -183,7 +184,8 @@ WT_MAX_DATA Capsule {
 structure WtMaxDataCapsule where
   /-- `Type (i) = 0x190B4D3D` -/
   type : VarInt := 0x190b4d3d
-  /-- `Maximum Data (i)` -/
+  /-- "Maximum Data: A variable-length integer indicating the maximum amount of data that can be sent on the entire session, in
+  units of bytes." (draft-ietf-webtrans-http3, 5.6.4) -/
   maximum_data : VarInt
   /-- `Length (i)`: "The length, in bytes, of the Capsule Value field, which follows this field, encoded as a variable-length
   integer." (see RFC 9297, 3.2) -/
@@ -210,7 +212,8 @@ WT_DATA_BLOCKED Capsule {
 structure WtDataBlockedCapsule where
   /-- `Type (i) = 0x190B4D41` -/
   type : VarInt := 0x190b4d41
-  /-- `Maximum Data (i)` -/
+  /-- "Maximum Data: A variable-length integer indicating the session-level limit at which blocking occurred."
+  (draft-ietf-webtrans-http3, 5.6.5) -/
   maximum_data : VarInt
   /-- `Length (i)`: "The length, in bytes, of the Capsule Value field, which follows this field, encoded as a variable-length
   integer." (see RFC 9297, 3.2) -/
@@ -239,9 +242,11 @@ structure WtCloseSessionCapsule where
   /-- `Type (i) = WT_CLOSE_SESSION`: "To terminate a session with a detailed error message, an application MAY provide such a
   message for the WebTransport endpoint to send in an HTTP capsule [HTTP-DATAGRAM] of type WT_CLOSE_SESSION (0x2843)." -/
   type : VarInt := 0x2843
-  /-- `Application Error Code (32)` -/
+  /-- "Application Error Code: A 32-bit error code provided by the application closing the session." (draft-ietf-webtrans-http3,
+  6) -/
   application_error_code : Nat
-  /-- `Application Error Message (..8192)` -/
+  /-- "Application Error Message: A UTF-8 encoded error message string provided by the application closing the session."
+  (draft-ietf-webtrans-http3, 6) -/
   application_error_message : Bytes
   /-- `Length (i)`: "The length, in bytes, of the Capsule Value field, which follows this field, encoded as a variable-length
   integer." (see RFC 9297, 3.2) -/
@@ -299,11 +304,14 @@ WT_RESET_STREAM Capsule {
 structure WtResetStreamCapsule where
   /-- `Type (i) = 0x190B4D39` -/
   type : VarInt := 0x190b4d39
-  /-- `Stream ID (i)` -/
+  /-- "Stream ID: A variable-length integer encoding of the WebTransport stream ID of the stream being terminated."
+  (draft-ietf-webtrans-http2, 6.2) -/
   stream_id : VarInt
-  /-- `Application Protocol Error Code (i)` -/
+  /-- "Application Protocol Error Code: A variable-length integer containing the application protocol error code that indicates
+  why the stream is being closed." (draft-ietf-webtrans-http2, 6.2) -/
   application_protocol_error_code : VarInt
-  /-- `Reliable Size (i)` -/
+  /-- "Reliable Size: A variable-length integer indicating the amount of data delivered on the stream before the reset event."
+  (draft-ietf-webtrans-http2, 6.2) -/
   reliable_size : VarInt
   /-- `Length (i)`: "The length, in bytes, of the Capsule Value field, which follows this field, encoded as a variable-length
   integer." (see RFC 9297, 3.2) -/
@@ -334,9 +342,11 @@ WT_STOP_SENDING Capsule {
 structure WtStopSendingCapsule where
   /-- `Type (i) = 0x190B4D3A` -/
   type : VarInt := 0x190b4d3a
-  /-- `Stream ID (i)` -/
+  /-- "Stream ID: A variable-length integer carrying the WebTransport stream ID of the stream being ignored."
+  (draft-ietf-webtrans-http2, 6.3) -/
   stream_id : VarInt
-  /-- `Application Protocol Error Code (i)` -/
+  /-- "Application Protocol Error Code: A variable-length integer containing the application-specified reason the sender is
+  ignoring the stream." (draft-ietf-webtrans-http2, 6.3) -/
   application_protocol_error_code : VarInt
   /-- `Length (i)`: "The length, in bytes, of the Capsule Value field, which follows this field, encoded as a variable-length
   integer." (see RFC 9297, 3.2) -/
@@ -367,9 +377,9 @@ structure WtStreamCapsule where
   /-- `Type (i) = 0x190B4D3B..0x190B4D3C`: "Stream data consists of any number of 0x190B4D3C capsules followed by a terminal
   0x190B4D3B capsule." -/
   type : VarInt
-  /-- `Stream ID (i)` -/
+  /-- "Stream ID: The stream ID for the stream." (draft-ietf-webtrans-http2, 6.4) -/
   stream_id : VarInt
-  /-- `Stream Data (..)` -/
+  /-- "Stream Data: Zero or more bytes of data for the stream." (draft-ietf-webtrans-http2, 6.4) -/
   stream_data : Bytes
   /-- `Length (i)`: "The length, in bytes, of the Capsule Value field, which follows this field, encoded as a variable-length
   integer." (see RFC 9297, 3.2) -/
@@ -399,9 +409,11 @@ WT_MAX_STREAM_DATA Capsule {
 structure WtMaxStreamDataCapsule where
   /-- `Type (i) = 0x190B4D3E` -/
   type : VarInt := 0x190b4d3e
-  /-- `Stream ID (i)` -/
+  /-- "Stream ID: The stream ID of the affected WebTransport stream, encoded as a variable-length integer."
+  (draft-ietf-webtrans-http2, 6.6) -/
   stream_id : VarInt
-  /-- `Maximum Stream Data (i)` -/
+  /-- "Maximum Stream Data: A variable-length integer indicating the maximum amount of data that can be sent on the identified
+  stream, in units of bytes." (draft-ietf-webtrans-http2, 6.6) -/
   maximum_stream_data : VarInt
   /-- `Length (i)`: "The length, in bytes, of the Capsule Value field, which follows this field, encoded as a variable-length
   integer." (see RFC 9297, 3.2) -/
@@ -431,9 +443,11 @@ WT_STREAM_DATA_BLOCKED Capsule {
 structure WtStreamDataBlockedCapsule where
   /-- `Type (i) = 0x190B4D42` -/
   type : VarInt := 0x190b4d42
-  /-- `Stream ID (i)` -/
+  /-- "Stream ID: A variable-length integer indicating the WebTransport stream that is blocked due to flow control."
+  (draft-ietf-webtrans-http2, 6.9) -/
   stream_id : VarInt
-  /-- `Maximum Stream Data (i)` -/
+  /-- "Maximum Stream Data: A variable-length integer indicating the offset of the stream at which the blocking occurred."
+  (draft-ietf-webtrans-http2, 6.9) -/
   maximum_stream_data : VarInt
   /-- `Length (i)`: "The length, in bytes, of the Capsule Value field, which follows this field, encoded as a variable-length
   integer." (see RFC 9297, 3.2) -/

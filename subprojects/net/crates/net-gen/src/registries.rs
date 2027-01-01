@@ -1,26 +1,32 @@
-//! What the texts of HTTP have in tables and lists, and what they show (spec 069 FR1, FR2, FR5 to FR8): the registries of methods, status codes,
-//! fields, codings and directives, HTTP/2's codes, HPACK's two tables, and the fields, messages and header blocks that are examples. Every word
-//! of a table is in what is generated, so that a change of it is seen.
+//! What the texts of HTTP and QUIC have in tables and lists, and what they show (spec 069 FR1, FR2, FR5 to FR9): the registries of methods,
+//! status codes, fields, codings and directives, the codes of HTTP/2, HTTP/3 and QUIC, HPACK's two tables and QPACK's, and the fields, messages
+//! and header blocks that are examples. Every word of a table is in what is generated, so that a change of it is seen.
 
 use anyhow::{Context as _, Result, bail, ensure};
 use rfc_text::pages::Paragraph;
+use rfc_text::phrases::in_one_line;
 use rfc_text::reading::Reading;
 use rfc_text::tables::{Boxed, Lined};
 
 use crate::lean::{Files, comment, module};
+use crate::packets::items;
 
 /// What a column of a table has.
 #[derive(Clone, Copy)]
 enum Of {
     Text,
     Number,
+    /// `0x0a`.
+    Code,
+    /// `0x0a`, or `0x02-0x03`: the first number and the last one.
+    Codes,
     /// `yes` or `no`.
     Bool,
     /// `[Welch]` or `15.2.1`: where the text says more.
     Place,
 }
 
-use Of::{Bool, Number, Place, Text};
+use Of::{Bool, Code, Codes, Number, Place, Text};
 
 /// A table in a box: where it stands, its first row, what is in its columns, and the list that it becomes.
 struct Table {
@@ -38,9 +44,12 @@ const HTTP2: &str = "Registries/Http2";
 const HPACK: &str = "Registries/Hpack";
 const TLS: &str = "Registries/Tls";
 const TLS12: &str = "Registries/Tls12";
+const QUIC: &str = "Registries/Quic";
+const HTTP3: &str = "Registries/Http3";
+const QPACK: &str = "Registries/Qpack";
 
 /// The modules, each with its namespace and what it has.
-const MODULES: [(&str, &str, &str); 5] = [
+const MODULES: [(&str, &str, &str); 8] = [
     (
         HTTP,
         "Net.Http.Registry",
@@ -62,12 +71,23 @@ const MODULES: [(&str, &str, &str); 5] = [
         "Net.Tls12.Registry",
         "The cipher suites of TLS 1.2, with their ciphers and their MACs (RFC 5246, C).",
     ),
+    (
+        QUIC,
+        "Net.Quic",
+        "The codes of QUIC version 1: its errors and transport parameters, and its types of streams, packets and frames (RFC 9000).",
+    ),
+    (
+        HTTP3,
+        "Net.Http3",
+        "The codes of HTTP/3: errors and settings, and the streams on which each frame can be (RFC 9114).",
+    ),
+    (QPACK, "Net.Qpack", "QPACK's static table, its settings and its errors (RFC 9204)."),
 ];
 
 const FIELDS: &[&str] = &["Field Name", "Status", "Section", "Comments"];
 const NAMED: &[&str] = &["Name", "Description", "Section"];
 
-const TABLES: [Table; 15] = [
+const TABLES: [Table; 20] = [
     Table {
         text: "rfc9846",
         section: "4.3",
@@ -203,24 +223,75 @@ const TABLES: [Table; 15] = [
         name: "structuredTypes",
         about: "The fields that are structured, with their types.",
     },
+    Table {
+        text: "rfc9000",
+        section: "2.1",
+        head: &["Bits", "Stream Type"],
+        of: &[Code, Text],
+        module: QUIC,
+        name: "streamTypes",
+        about: "The types of streams, by the two least significant bits of an ID.",
+    },
+    Table {
+        text: "rfc9000",
+        section: "3.4",
+        head: &["Sending Part", "Receiving Part", "Composite State"],
+        of: &[Text, Text, Text],
+        module: QUIC,
+        name: "compositeStates",
+        about: "What HTTP/2 would call the state of a bidirectional stream, by the states of its two parts.",
+    },
+    Table {
+        text: "rfc9000",
+        section: "12.4",
+        head: &["Type Value", "Frame Type Name", "Definition", "Pkts", "Spec"],
+        of: &[Codes, Text, Place, Text, Text],
+        module: QUIC,
+        name: "frameTypes",
+        about: "The types of frames: the first and the last number, the name, where the frame is defined, the packets that it can be in, and the \
+                rules about it.",
+    },
+    Table {
+        text: "rfc9000",
+        section: "17.2",
+        head: &["Type", "Name", "Section"],
+        of: &[Code, Text, Place],
+        module: QUIC,
+        name: "packetTypes",
+        about: "The types of packets with a long header.",
+    },
+    Table {
+        text: "rfc9114",
+        section: "7",
+        head: &["Frame", "Control Stream", "Request Stream", "Push Stream", "Section"],
+        of: &[Text, Text, Text, Text, Place],
+        module: HTTP3,
+        name: "framePlaces",
+        about: "The frames, and the streams on which each can be.",
+    },
 ];
 
-/// The codes of HTTP/2, by the text and the section, each with the namespace that they go to. They stand in lists, `NAME (0x00):`, or as an entry
-/// of a registry.
-const CODES: [(&str, &str, &str, &str); 4] = [
-    ("rfc9113", "7", "ErrorCode", "The code of an error."),
-    ("rfc9113", "6.5.2", "SettingId", "The identifier of a setting."),
-    ("rfc9218", "16", "SettingId", "The identifier of a setting."),
-    ("rfc8441", "9.1", "SettingId", "The identifier of a setting."),
+/// The codes of HTTP/2, HTTP/3 and QUIC, by the text and the section, each with the module and the namespace that they go to. They stand in
+/// lists, `NAME (0x00):`, or as an entry of a registry.
+const CODES: [(&str, &str, &str, &str, &str); 9] = [
+    ("rfc9113", "7", HTTP2, "ErrorCode", "The code of an error."),
+    ("rfc9113", "6.5.2", HTTP2, "SettingId", "The identifier of a setting."),
+    ("rfc9218", "16", HTTP2, "SettingId", "The identifier of a setting."),
+    ("rfc8441", "9.1", HTTP2, "SettingId", "The identifier of a setting."),
+    ("rfc9000", "20.1", QUIC, "ErrorCode", "The code of an error."),
+    ("rfc9114", "8.1", HTTP3, "ErrorCode", "The code of an error."),
+    ("rfc9114", "7.2.4.1", HTTP3, "SettingId", "The identifier of a setting."),
+    ("rfc9204", "5", QPACK, "SettingId", "The identifier of a setting."),
+    ("rfc9204", "6", QPACK, "ErrorCode", "The code of an error."),
 ];
 
 /// The texts whose examples are fields and messages.
 const SHOWS: [&str; 7] = ["rfc9110", "rfc9111", "rfc9112", "rfc5861", "rfc8246", "rfc9213", "rfc9218"];
 
 /// Every text that is read here.
-pub const SOURCES: [&str; 14] = [
+pub const SOURCES: [&str; 17] = [
     "rfc9110", "rfc9111", "rfc9112", "rfc5861", "rfc8246", "rfc9213", "rfc9218", "rfc9651", "rfc7541",
-    "rfc9113", "rfc8441", "rfc9846", "rfc7919", "rfc5246",
+    "rfc9113", "rfc8441", "rfc9846", "rfc7919", "rfc5246", "rfc9000", "rfc9114", "rfc9204",
 ];
 
 /// The names that begin the examples of fields.
@@ -314,6 +385,11 @@ impl Table {
             Ok(match of {
                 Text | Place => quoted(cell),
                 Number => cell.parse::<u64>().with_context(|| format!("`{cell}` is no number"))?.to_string(),
+                Code => format!("{:#04x}", hexadecimal(cell)?),
+                Codes => {
+                    let (first, last) = range(cell)?;
+                    format!("{first:#04x}, {last:#04x}")
+                }
                 Bool => match cell.as_str() {
                     "yes" => "true".to_string(),
                     "no" => "false".to_string(),
@@ -328,7 +404,8 @@ impl Table {
         let rows: Vec<String> = rows.collect::<Result<_>>()?;
         let types = self.of.iter().map(|of| match of {
             Text | Place => "String",
-            Number => "Nat",
+            Number | Code => "Nat",
+            Codes => "Nat × Nat",
             Bool => "Bool",
         });
         let types: Vec<&str> = types.collect();
@@ -346,11 +423,11 @@ fn places(text: &Reading, name: &str, is_it: impl Fn(&Paragraph) -> bool) -> Res
 }
 
 /// The rows of the table in a box that has this first row. One has a line between its rows, or none; then every line is a row, unless one
-/// has nothing in its first cell and goes on with the line before it.
+/// has nothing in its first cell, or nothing but that, and goes on with the line before it.
 fn rows(text: &mut Reading, name: &str, head: &[&str]) -> Result<Vec<Vec<String>>> {
     let read = |paragraph: &Paragraph| {
-        let lined =
-            Lined::read(paragraph).ok().filter(|table| table.rows.iter().all(|row| !row[0].is_empty()));
+        let is_whole = |row: &Vec<String>| !row[0].is_empty() && row[1..].iter().any(|cell| !cell.is_empty());
+        let lined = Lined::read(paragraph).ok().filter(|table| table.rows.iter().all(is_whole));
         let lined = lined.map(|table| (table.head, table.rows));
         lined.or_else(|| Boxed::read(paragraph).ok().map(|table| (table.head, table.rows)))
     };
@@ -364,6 +441,12 @@ fn rows(text: &mut Reading, name: &str, head: &[&str]) -> Result<Vec<Vec<String>
 fn hexadecimal(own: &str) -> Result<u64> {
     let digits = own.strip_prefix("0x").with_context(|| format!("`{own}` is no number of sixteen digits"))?;
     u64::from_str_radix(digits, 16).with_context(|| format!("`{own}` is no number"))
+}
+
+/// `0x0a`, and `0x02-0x03` with its last number.
+fn range(own: &str) -> Result<(u64, u64)> {
+    let (first, last) = own.split_once('-').unwrap_or((own, own));
+    Ok((hexadecimal(first)?, hexadecimal(last)?))
 }
 
 /// What a text registers: a code, what it is the code of, `Name` or `Frame Type`, and the lines behind these.
@@ -422,7 +505,7 @@ fn codes(
     text: &mut Reading,
     name: &'static str,
     section: &str,
-    of: &str,
+    (module, of): (&'static str, &str),
     about: &str,
 ) -> Result<Vec<Definition>> {
     let is_entry =
@@ -438,7 +521,7 @@ fn codes(
             let paragraph = text.example_at(&format!("§{section}"), i)?.text();
             let says = paragraph.split_whitespace().collect::<Vec<_>>().join(" ");
             let says = says.split_once("): ").context("a code says what it means")?.1.to_string();
-            (code.to_string(), hexadecimal(&format!("0x{value}"))?, says)
+            (code.to_string(), range(&format!("0x{value}"))?, says)
         } else if own.paragraphs[i].lines.iter().any(is_entry) {
             let lines = text.example_at(&format!("§{section}"), i)?.lines;
             if HTTP3_FRAMES.iter().any(|(of, all)| *of == name && in_words(&lines) == all) {
@@ -452,16 +535,55 @@ fn codes(
                 );
                 continue;
             }
-            (entry.name, entry.code, entry.others.join("; "))
+            (entry.name, (entry.code, entry.code), entry.others.join("; "))
         } else {
             continue;
         };
         let short = code.strip_prefix("SETTINGS_").filter(|_| of == "SettingId").unwrap_or(&code);
-        let about = comment(&format!("{about} `{code}`: \"{says}\" (see {})", place(name, section)), 0);
-        let lean = format!("\n{about}def {of}.{short} : Nat := 0x{value:02x}\n");
-        found.push(Definition { module: HTTP2, lean });
+        // What a list says of a code is all there, with its name.
+        let is_listed = module != HTTP2;
+        let about = match is_listed {
+            true => format!(
+                "{about} \"{} {says}\" ({})",
+                &first[..=first.find("):").unwrap_or(0) + 1],
+                place(name, section)
+            ),
+            false => format!("{about} `{code}`: \"{says}\" (see {})", place(name, section)),
+        };
+        let about = comment(&about, 0);
+        let lean = match value {
+            (value, last) if value == last => format!("\n{about}def {of}.{short} : Nat := 0x{value:02x}\n"),
+            (from, last) => {
+                format!("\n{about}def {of}.{short} : Nat × Nat := (0x{from:02x}, 0x{last:02x})\n")
+            }
+        };
+        found.push(Definition { module, lean });
     }
     ensure!(!found.is_empty(), "§{section} has no codes");
+    Ok(found)
+}
+
+/// The transport parameters of QUIC, each with its number and the first sentence about it: what an endpoint does with one is not here.
+fn parameters(text: &Reading) -> Result<Vec<Definition>> {
+    let own = text.sections().iter().find(|one| one.name == "18.2").context("no §18.2")?;
+    let mut found = Vec::new();
+    for paragraph in &own.paragraphs {
+        let (line, _) = in_one_line(std::slice::from_ref(paragraph));
+        let Some((head, words)) = items::read(line.trim()) else { continue };
+        let Some((name, number)) =
+            head.split_once(" (").and_then(|(name, own)| Some((name, own.strip_suffix(')')?)))
+        else {
+            continue;
+        };
+        let value = hexadecimal(number)?;
+        let about =
+            comment(&format!("The identifier of a transport parameter. \"{words}\" (RFC 9000, 18.2)"), 0);
+        found.push(Definition {
+            module: QUIC,
+            lean: format!("\n{about}def ParameterId.{name} : Nat := {value:#04x}\n"),
+        });
+    }
+    ensure!(found.len() == 17, "§18.2 has {} parameters", found.len());
     Ok(found)
 }
 
@@ -627,17 +749,22 @@ fn huffman(text: &mut Reading) -> Result<Definition> {
     Ok(Definition { module: HPACK, lean })
 }
 
-fn static_table(text: &mut Reading) -> Result<Definition> {
-    let table = self::rows(text, "A", &["Index", "Header Name", "Header Value"])?;
+/// A static table, with the first index that it has.
+fn static_table(
+    text: &mut Reading,
+    head: &[&str],
+    first: usize,
+    (module, about): (&'static str, &str),
+) -> Result<Definition> {
+    let table = self::rows(text, "A", head)?;
     let mut rows = Vec::new();
     for (i, row) in table.iter().enumerate() {
-        ensure!(row[0] == (i + 1).to_string(), "the entry {} stands at {}", row[0], i + 1);
+        ensure!(row[0] == (i + first).to_string(), "the entry {} stands at {}", row[0], i + first);
         rows.push(format!("({}, {})", quoted(&row[1]), quoted(&row[2])));
     }
-    let about = "The static table: the fields that both sides know, from index 1 on (RFC 7541, A).";
     let lean =
         format!("\n{}def staticTable : List (String × String) := {}\n", comment(about, 0), listed(&rows));
-    Ok(Definition { module: HPACK, lean })
+    Ok(Definition { module, lean })
 }
 
 /// `:method: GET`, also when it begins with a colon.
@@ -855,20 +982,27 @@ pub fn read(name: &'static str, text: &mut Reading) -> Result<Said> {
     if SHOWS.contains(&name) {
         shown(text, &mut said)?;
     }
-    for (_, section, of, about) in CODES.iter().filter(|(text, ..)| *text == name) {
+    for (_, section, module, of, about) in CODES.iter().filter(|(text, ..)| *text == name) {
         said.definitions
-            .extend(codes(text, name, section, of, about).with_context(|| format!("§{section}"))?);
+            .extend(codes(text, name, section, (module, of), about).with_context(|| format!("§{section}"))?);
     }
     for table in TABLES.iter().filter(|table| table.text == name) {
         said.definitions.push(table.read(text)?);
     }
     match name {
         "rfc7541" => {
-            said.definitions.push(static_table(text)?);
+            let about = "The static table: the fields that both sides know, from index 1 on (RFC 7541, A).";
+            let head = ["Index", "Header Name", "Header Value"];
+            said.definitions.push(static_table(text, &head, 1, (HPACK, about))?);
             said.definitions.push(huffman(text)?);
             said.blocks = blocks(text)?;
         }
         "rfc9113" => said.definitions.push(suites(text)?),
+        "rfc9000" => said.definitions.extend(parameters(text)?),
+        "rfc9204" => {
+            let about = "The static table: the fields that both sides know, from index 0 on (RFC 9204, A).";
+            said.definitions.push(static_table(text, &["Index", "Name", "Value"], 0, (QPACK, about))?);
+        }
         "rfc7919" => said.definitions.push(finite_fields(text)?),
         "rfc5246" => said.definitions.extend(older_suites(text)?),
         _ => {}
@@ -950,16 +1084,33 @@ mod tests {
         text.lines().map(str::to_string).collect()
     }
 
+    /// spec 069 FR9: a code of QUIC is there with all that its list says of it, its name too, and one can stand for a range of numbers.
+    #[test]
+    fn codes_can_be_ranges() {
+        let text = "\n1.  Codes\n\n   NO_ERROR (0x00):  All is\n      well.\n\n   CRYPTO_ERROR (0x0100-0x01ff):  Not so.  No.\n";
+        let found = codes(&mut Reading::new(text), "rfc9000", "1", (QUIC, "ErrorCode"), "A code.").unwrap();
+        let lean: String = found.iter().map(|own| own.lean.as_str()).collect();
+        let expected = "
+/-- A code. \"NO_ERROR (0x00): All is well.\" (RFC 9000, 1) -/
+def ErrorCode.NO_ERROR : Nat := 0x00
+
+/-- A code. \"CRYPTO_ERROR (0x0100-0x01ff): Not so. No.\" (RFC 9000, 1) -/
+def ErrorCode.CRYPTO_ERROR : Nat × Nat := (0x100, 0x1ff)
+";
+        assert_eq!(lean, expected);
+    }
+
     /// spec 069 FR2, FR8: a code is one in a list, `NAME (0x01):`, or an entry of a registry, whose lines stand there once and in their order.
     #[test]
     fn codes_are_read_from_lists_and_registries() {
         let text = "\n1.  Codes\n\n   Words (0x5) are none.\n\n   NO_ERROR (0x00):  All is\n      well.\n\n   A_B1 (0x1f):  Not so.\n";
-        let found = codes(&mut Reading::new(text), "rfc9113", "1", "ErrorCode", "A code.").unwrap();
+        let as_errors = (HTTP2, "ErrorCode");
+        let found = codes(&mut Reading::new(text), "rfc9113", "1", as_errors, "A code.").unwrap();
         let of: Vec<&str> = found.iter().map(|own| own.lean.trim().lines().last().unwrap()).collect();
         assert_eq!(of, ["def ErrorCode.NO_ERROR : Nat := 0x00", "def ErrorCode.A_B1 : Nat := 0x1f"]);
         assert!(found[0].lean.contains("\"All is well.\" (see RFC 9113, 1)"));
         assert!(
-            codes(&mut Reading::new("\n1.  Codes\n\n   None.\n"), "rfc9113", "1", "ErrorCode", "").is_err()
+            codes(&mut Reading::new("\n1.  Codes\n\n   None.\n"), "rfc9113", "1", as_errors, "").is_err()
         );
         let entry = "   Code:  0x8\n   Name:  SETTINGS_X\n   Initial Value:  0\n   Reference:  This document";
         let own = registered(&lines(entry)).unwrap();
