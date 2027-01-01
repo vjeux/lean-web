@@ -64,6 +64,7 @@ version = "0.0.0"
 dependencies = [
  "anyhow",
  "conformance",
+ "processors",
  "serde",
  "serde_json",
  "sha2",

@@ -47,6 +47,37 @@ pub fn in_parallel<T: Sync, R: Send>(items: &[T], f: impl Fn(&T) -> R + Sync) ->
     out.into_iter().map(|(_, one)| one).collect()
 }
 
+/// Whether a process has begun the program that it was started for. Until then it has the memory of whoever started it, and the system shows that as its own. `spawn` gives a process back at the moment in which this ends, and on a machine that is full it can stay like that for longer than
+/// somebody waits who looks at its memory: runners that had 186 MB were ended at their limit of 400, for the program that started them had 507 (Jan 1 2027). Where the system says nothing, it has begun.
+pub fn has_begun(process: u32) -> bool {
+    stat(process).is_none_or(|(_, flags)| flags & NO_PROGRAM_YET == 0)
+}
+
+/// Whether the memory that the system shows for a process is that of whoever started it: until its program begins, and for one that goes on in the same program as long as it has taken next to nothing for itself. (Chromium's processes for pages do that, and soon have much.)
+pub fn shares_its_memory(process: u32) -> bool {
+    let Some((parent, _)) = stat(process).filter(|(_, flags)| flags & NO_PROGRAM_YET != 0) else {
+        return false;
+    };
+    let (Some(own), Some(of_parent)) = (size(process), size(parent)) else { return true };
+    own.abs_diff(of_parent) <= of_parent / 16
+}
+
+/// The system's mark for a process that was made from another one and has begun no program since; `ps` shows it as 1 in its column `F`.
+const NO_PROGRAM_YET: u64 = 0x40;
+
+/// Who started a process, and the system's marks of it.
+fn stat(process: u32) -> Option<(u32, u64)> {
+    let stat = fs::read_to_string(format!("/proc/{process}/stat")).ok()?;
+    // `<pid> (<name>) <state> <parent> <group> <session> <terminal> <its group> <marks> …`: the name can have spaces and brackets.
+    let mut fields = stat.rsplit_once(')')?.1.split_whitespace().skip(1);
+    Some((fields.next()?.parse().ok()?, fields.nth(4)?.parse().ok()?))
+}
+
+/// The addresses that a process uses, in pages.
+fn size(process: u32) -> Option<u64> {
+    fs::read_to_string(format!("/proc/{process}/statm")).ok()?.split_whitespace().next()?.parse().ok()
+}
+
 /// How long a process could run: the time by the clock, without what it has waited for a processor. One that sleeps, waits for something else or hangs
 /// could run all the time.
 pub struct Had {
@@ -236,7 +267,7 @@ pub enum Received<T> {
 
 #[cfg(test)]
 mod tests {
-    use std::io::Read as _;
+    use std::io::{BufRead as _, BufReader, Read as _};
     use std::process::{Child, Command, Stdio};
     use std::sync::atomic::{AtomicBool, Ordering};
 
@@ -250,6 +281,28 @@ mod tests {
             assert_eq!(said(nothing), None);
         }
         assert!(all() >= 1);
+    }
+
+    /// spec 004 FR4, FR10: a process that has not begun its program has the memory of whoever started it, which is none of its own.
+    #[test]
+    fn one_that_has_not_begun_has_no_memory_of_its_own() {
+        // A shell in brackets is such a process, and stays one until its input ends.
+        let script = "exec 3<&0; (read line <&3; true) & echo $!; wait";
+        let mut shell = Command::new("sh")
+            .args(["-c", script])
+            .stdin(Stdio::piped())
+            .stdout(Stdio::piped())
+            .spawn()
+            .unwrap();
+        let mut said = String::new();
+        BufReader::new(shell.stdout.take().unwrap()).read_line(&mut said).unwrap();
+        let inner = said.trim().parse().unwrap();
+        assert!(has_begun(shell.id()) && !shares_its_memory(shell.id()));
+        assert!(!has_begun(inner) && shares_its_memory(inner));
+        drop(shell.stdin.take());
+        shell.wait().unwrap();
+        // Of one that is gone nobody knows anything.
+        assert!(has_begun(inner) && !shares_its_memory(inner));
     }
 
     /// spec 004 FR10, FR4: how long a process has waited, from what the system says at each look: what it had waited when a wait was over, and while one goes

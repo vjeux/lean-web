@@ -79,8 +79,11 @@ fn members(group: u32) -> Vec<u32> {
     found
 }
 
-/// The resident memory of a process that no file has, in KiB.
+/// The resident memory of a process that no file has, in KiB, as long as it is its own.
 fn own_memory(pid: u32) -> Option<u64> {
+    if processors::shares_its_memory(pid) {
+        return None;
+    }
     let status = std::fs::read_to_string(format!("/proc/{pid}/status")).ok()?;
     let line = status.lines().find_map(|line| line.strip_prefix("RssAnon:"))?;
     line.trim().strip_suffix(" kB")?.trim().parse().ok()

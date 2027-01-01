@@ -518,8 +518,11 @@ pub fn as_they_come(source: &mut dyn Source, logs: &Path) -> Result<Vec<Ended>> 
     }
 }
 
-/// The memory that a process has now for itself, in MiB.
+/// The memory that a process has now for itself, in MiB. Where one process has 21 GB, as slean's Lake, each that it starts would be counted with as much until its program begins.
 fn own_memory(pid: u32) -> Option<u64> {
+    if processors::shares_its_memory(pid) {
+        return Some(0);
+    }
     own_memory_in(&fs::read_to_string(format!("/proc/{pid}/status")).ok()?)
 }
 

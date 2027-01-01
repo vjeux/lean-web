@@ -394,6 +394,10 @@ fn memory(pid: u32) -> Option<u64> {
 
 /// What the system says of the memory of a process, in MiB: `VmRSS:` for what it has, `VmHWM:` for the most that it ever had, and `RssAnon:` for what it has without the files that all runners share.
 fn says(pid: u32, name: &str) -> Option<u64> {
+    // Asked for first: behind this, what the system says is its own.
+    if !processors::has_begun(pid) {
+        return None;
+    }
     let status = std::fs::read_to_string(format!("/proc/{pid}/status")).ok()?;
     let line = status.lines().find_map(|l| l.strip_prefix(name))?;
     Some(line.trim().strip_suffix(" kB")?.trim().parse::<u64>().ok()? / 1024)
@@ -462,6 +466,34 @@ mod tests {
     }
 
     const ANSWER: &str = r#"{"completion":"throw","in":null,"error":{"name":"TypeError","message":"m"},"printed":["a"],"async":"done","steps":3,"recomputed":0}"#;
+
+    /// spec 004 FR4, FR10: a runner that has not begun its program has the memory of whoever started it, and is not ended for that; what it has itself is known as soon as it begins.
+    #[test]
+    fn a_runner_has_no_memory_before_its_program_begins() {
+        // A shell in brackets has begun no program of its own; behind `exec` it has.
+        let script = "exec 3<&0; (read line <&3; exec cat <&3) & echo $!; wait";
+        let mut shell = Command::new("sh")
+            .args(["-c", script])
+            .stdin(Stdio::piped())
+            .stdout(Stdio::piped())
+            .spawn()
+            .unwrap();
+        let mut said = String::new();
+        BufReader::new(shell.stdout.take().unwrap()).read_line(&mut said).unwrap();
+        let inner = said.trim().parse().unwrap();
+        assert_eq!((memory(inner), says(inner, "VmHWM:")), (None, None));
+        let mut input = shell.stdin.take().unwrap();
+        input.write_all(b"now\n").unwrap();
+        for _ in 0..2_000 {
+            if memory(inner).is_some() {
+                break;
+            }
+            std::thread::sleep(Duration::from_millis(5));
+        }
+        assert!(memory(inner).is_some());
+        drop(input);
+        shell.wait().unwrap();
+    }
 
     /// spec 015 FR17, spec 004 FR18: a runner is started with the stack that a deep text needs, however it is started. Without
     /// it a text of millions of nested nodes ends the runner with a stack overflow.
