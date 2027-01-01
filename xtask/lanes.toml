@@ -65,8 +65,8 @@ steps = [
 ]
 
 [images]
-# PNG, JPEG, WebP, AVIF and JPEG XL carry ICC profiles, and none of their comparisons with browsers ends without them, so the two texts of ICC are here and not with what raster-images draws (Jan 1 2027).
-steps = [["t81", "t871", "t872"], "png", "gif89a", "rfc9649", "Images: *", ["icc", "icc-v2"]]
+# The two texts of ICC.1 are among `Images: *`, for PNG, JPEG, WebP, AVIF and JPEG XL carry profiles, and none of their comparisons with browsers ends without them (spec 006 DEC-20).
+steps = [["t81", "t871", "t872"], "png", "gif89a", "rfc9649", "Images: *"]
 
 [media]
 # H.265 is the last text of Codecs, since no browser plays it on Linux (spec 068 DEC-8).
