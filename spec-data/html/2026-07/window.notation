@@ -1,0 +1,172 @@
+# The `Window` object (§7.2.2): what a program asks it for itself, for its document, and for the windows around it. The browsing contexts and the navigables that the answers come from are those of §7.3.
+
+prose window-bc: A `Window`'s browsing context is its associated `Document`'s browsing context.
+
+  operation BrowsingContextOfAWindow(window)
+    return window.[[associated Document]].[[browsing context]]
+
+prose window-navigable: A `Window`'s navigable is the navigable whose active document is the `Window`'s associated `Document`'s, or null if there is no such navigable.
+
+  operation NavigableOfAWindow(window)
+    return NodeNavigable(window.[[associated Document]])
+
+prose dom-window: The `window`, `frames`, and `self` getter steps are to return this's relevant realm.[[GlobalEnv]].[[GlobalThisValue]].
+
+  operation get Window.window(thisObject)
+    return thisObject.[[Realm]].[[GlobalEnv]].[[GlobalThisValue]]
+
+prose dom-frames: The `window`, `frames`, and `self` getter steps are to return this's relevant realm.[[GlobalEnv]].[[GlobalThisValue]].
+
+  operation get Window.frames(thisObject)
+    return thisObject.[[Realm]].[[GlobalEnv]].[[GlobalThisValue]]
+
+prose dom-self: The `window`, `frames`, and `self` getter steps are to return this's relevant realm.[[GlobalEnv]].[[GlobalThisValue]].
+
+  operation get Window.self(thisObject)
+    return thisObject.[[Realm]].[[GlobalEnv]].[[GlobalThisValue]]
+
+prose dom-document-2: The `document` getter steps are to return this's associated `Document`.
+
+  operation get Window.document(thisObject)
+    return thisObject.[[associated Document]]
+
+clause dom-document-defaultview: The `defaultView` getter steps are:
+
+  operation get Document.defaultView(thisObject)
+    if thisObject.[[browsing context]] is null then return null
+    return thisObject.[[browsing context]].[[WindowProxy]]
+
+# The windows around it (§7.2.2.1, §7.2.2.2, §7.2.2.4).
+
+prose dom-window-closed: The `closed` getter steps are to return true if this's browsing context is null or its is closing is true; otherwise false.
+
+  operation get Window.closed(thisObject)
+    if BrowsingContextOfAWindow(thisObject) is null or BrowsingContextOfAWindow(thisObject).[[is closing]] is true then return true else return false
+
+prose dom-length: The `length` getter steps are to return this's associated `Document`'s document-tree child navigables's size.
+
+  operation get Window.length(thisObject)
+    return #listLength(DocumentTreeChildNavigables(thisObject.[[associated Document]]))
+
+clause dom-name: The `name` getter steps are:
+
+  operation get Window.name(thisObject)
+    if NavigableOfAWindow(thisObject) is null then return ""
+    return TargetNameOfANavigable(NavigableOfAWindow(thisObject))
+
+clause apis-for-creating-and-navigating-browsing-contexts-by-name:dom-name: The `name` setter steps are:
+
+  operation set Window.name(thisObject, givenValue)
+    if NavigableOfAWindow(thisObject) is null then return ~unused~
+    set NavigableOfAWindow(thisObject).[[active session history entry]].[[document state]].[[navigable target name]] = givenValue
+
+clause dom-top: The `top` getter steps are:
+
+  operation get Window.top(thisObject)
+    if NavigableOfAWindow(thisObject) is null then return null
+    return ActiveWindowProxy(TopLevelTraversableOfANavigable(NavigableOfAWindow(thisObject)))
+
+clause dom-opener: The `opener` getter steps are:
+
+  operation get Window.opener(thisObject)
+    let current = BrowsingContextOfAWindow(thisObject)
+    if current is null then return null
+    if current.[[opener browsing context]] is null then return null
+    return current.[[opener browsing context]].[[WindowProxy]]
+
+clause navigating-nested-browsing-contexts-in-the-dom:dom-opener: The `opener` setter steps are:
+
+  operation set Window.opener(thisObject, givenValue): normal(anything) | throw
+    if givenValue is null and BrowsingContextOfAWindow(thisObject) is not null then set BrowsingContextOfAWindow(thisObject).[[opener browsing context]] = null
+    if givenValue is not null then perform ? DefinePropertyOrThrow(thisObject, "opener", Property Descriptor { [[Value]]: givenValue, [[Writable]]: true, [[Enumerable]]: true, [[Configurable]]: true })
+
+clause dom-parent: The `parent` getter steps are:
+
+  operation get Window.parent(thisObject)
+    let navigable = NavigableOfAWindow(thisObject)
+    if navigable is null then return null
+    if navigable.[[parent]] is not null then set navigable = navigable.[[parent]]
+    return ActiveWindowProxy(navigable)
+
+clause dom-frameelement: The `frameElement` getter steps are:
+
+  operation get Window.frameElement(thisObject)
+    let current = NodeNavigable(thisObject)
+    if current is null then return null
+    let container = ContainerOf(current)
+    if container is null then return null
+    if SameOriginDomain(container.[[node document]].[[origin]], TheCurrentSettingsObject().[[origin]].()) is false then return null
+    return container
+
+# What the bars of a browser say (§7.2.2.5): only a `status` that a program sets and reads.
+
+prose dom-window-status: For historical reasons, the `status` attribute on the `Window` object must, on getting, return the last string it was set to, and on setting, must set itself to the new value.
+
+  fields Window
+    [[status]]: String default ""
+
+prose dom-window-status: For historical reasons, the `status` attribute on the `Window` object must, on getting, return the last string it was set to, and on setting, must set itself to the new value.
+
+  operation get Window.status(thisObject)
+    return thisObject.[[status]]
+
+prose dom-window-status: For historical reasons, the `status` attribute on the `Window` object must, on getting, return the last string it was set to, and on setting, must set itself to the new value.
+
+  operation set Window.status(thisObject, givenValue)
+    set thisObject.[[status]] = givenValue
+
+# Navigables and browsing contexts (§7.3.1, §7.3.2), as far as a window asks for them.
+
+prose nav-bc: A navigable's active browsing context is its active document's browsing context.
+
+  operation ActiveBrowsingContext(navigable)
+    return ActiveDocument(navigable).[[browsing context]]
+
+prose is-closing: An is closing boolean, initially false.
+
+  fields navigable
+    [[is closing]]: Boolean default false
+
+prose windowproxy: Each browsing context has an associated `WindowProxy` object.
+
+  fields browsing context
+    [[WindowProxy]]: Object
+
+prose opener-browsing-context: An opener browsing context, a browsing context or null, initially null.
+
+  fields browsing context
+    [[opener browsing context]]: (null | browsing context) default null
+
+prose document-state-nav-target-name: A navigable target name string, initially the empty string.
+
+  fields document state
+    [[navigable target name]]: String default ""
+
+prose nav-target: A navigable's target name is its active session history entry's document state's navigable target name.
+
+  operation TargetNameOfANavigable(navigable)
+    return navigable.[[active session history entry]].[[document state]].[[navigable target name]]
+
+clause nav-top: To get the top-level traversable of a navigable _inputNavigable_:
+
+  operation TopLevelTraversableOfANavigable(inputNavigable)
+    let navigable = inputNavigable
+    while navigable.[[parent]] is not null do set navigable = navigable.[[parent]]
+    return navigable
+
+clause document-tree-child-navigables: The document-tree child navigables of a `Document` _document_ are given by these steps:
+
+  operation DocumentTreeChildNavigables(document)
+    if NodeNavigable(document) is null then return « »
+    let navigables = « »
+    let navigableContainers = all node in Descendants(document) satisfying (IsANavigableContainer(node) is true)
+    for each navigableContainer in navigableContainers
+      if navigableContainer.[[content navigable]] is null then continue
+      #append(navigableContainer.[[content navigable]], navigables)
+    return navigables
+
+helper navigable-container: “Certain elements (for example, `iframe` elements) can present a navigable to the user. These elements are called navigable containers.” Any element of HTML has the slot here, and it stays null where there is none
+
+  operation IsANavigableContainer(node)
+    if node has slot [[content navigable]] then return true
+    return false

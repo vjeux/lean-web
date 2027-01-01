@@ -464,6 +464,15 @@ What it says of canvases and pictures stands under [Pictures and geometry](#pict
 - **Approval**: vjeux's rule above, Dec 28 2026; the decisions inbox applied it to the web the same day.
 - **Tests**: `corrections_of_the_web_standards_have_a_page_and_fit`; `a_handler_gives_a_promise` in `lean/Run/StreamsTest.lean`.
 
+### A window's navigable says where it is and whether it is closing (HTML §7.2.2.1, the `closed` getter steps; §7.2.2.4, the `frameElement` getter steps, step 1)
+
+- **The reference**: `frameElement` asks for “this's node navigable”, which only a node has, and `closed` for the “is closing” of a browsing context, which has none.
+- **Here** ([navigable-of-a-window](docs/spec-issues/navigable-of-a-window.md)): both ask the window's navigable, as `name`, `top` and `parent` beside them do. The corrections are in `spec-data/html/2026-07/corrections.txt`, and hold in every profile.
+- **Why**: read as written, a run has nothing to ask there.
+- **Browsers**: Chromium 159.0.8154.112, Firefox 162.0.2 and Playwright's build 2413 of WebKit, run on Jan 1 2027, give the `iframe` for the window in it and *null* for the page's own. No window that is closing was tried.
+- **Approval**: vjeux's rule above, Dec 28 2026; the decisions inbox applied it to the web the same day.
+- **Tests**: `corrections_of_the_web_standards_have_a_page_and_fit`; `a_window_has_itself` in `lean/Run/WindowTest.lean`.
+
 ### A handler cancels only what can be canceled (HTML §8.1.8.1, the event handler processing algorithm, steps 6.1.1.1, 6.2.1 and 6.3.1)
 
 - **The reference**: a handler that gives *false* sets the event's canceled flag, whether the event can be canceled or not.

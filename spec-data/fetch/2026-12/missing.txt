@@ -45,7 +45,6 @@ KnownHSTSHostDomainNameMatching: MainFetch
 MarkResourceTiming: FetchResponseHandover
 MinimizeASupportedMIMEType: FetchResponseHandover
 MultipartFormDataEncodingAlgorithm: ExtractABodyWithTypeFrom
-Navigable: PopulateRequestFromClient, SchemeFetch
 NewObjectWith: TheFormDataOf
 ObtainABlobObject: SchemeFetch
 ObtainASite: DetermineTheNetworkPartitionKey

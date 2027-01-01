@@ -459,7 +459,7 @@ IsomorphicEncode(SerializedInteger($a))
   $a, ⟦serialized⟧(#serialize-an-integer) and ⟦isomorphic encoded⟧(infra#isomorphic-encode)
 MinimizeASupportedMIMEType($a)
   the result of ⟦minimizing a supported MIME type⟧(mimesniff#minimize-a-supported-mime-type) given $a
-Navigable($a)
+NavigableOfAWindow($a)
   $a's ⟦navigable⟧(html#window-navigable)
 NewDOMException("AbortError")
   an ⟦*"AbortError"*⟧(webidl#aborterror) ⟦`DOMException`⟧(webidl#idl-DOMException)
@@ -1177,7 +1177,7 @@ if $a is a response then
   If $a is a ⟦response⟧(#concept-response):
 if $a is an Object with slot [[Blob]] then
   ↪ ⟦`Blob`⟧(file-api#dfn-Blob) {$a is not named}
-if $a is an Object with slot [[Window]] and Navigable($a) is not null and Navigable($a).[[parent]] is null and EqualsURL($b.[[creation URL]], CurrentURL($c)) is true then set $d = true
+if $a is an Object with slot [[Window]] and NavigableOfAWindow($a) is not null and NavigableOfAWindow($a).[[parent]] is null and EqualsURL($b.[[creation URL]], CurrentURL($c)) is true then set $d = true
   If all of the following conditions are true: • $a is a ⟦`Window`⟧(html#window) object; • $a's ⟦navigable⟧(html#window-navigable) is not null; • $a's ⟦navigable⟧(html#window-navigable)'s ⟦parent⟧(html#nav-parent) is null; and • $b's ⟦creation URL⟧(html#concept-environment-creation-url) ⟦equals⟧(url#concept-url-equals) $c's ⟦current URL⟧(#concept-request-current-url), then set $d to true.
 if $a is not "" then let $b = IntegerRepresentedBy($a, 10) else let $b = null
   Let _$b_ be $a, interpreted as decimal number, if $a is not the empty string; otherwise null.

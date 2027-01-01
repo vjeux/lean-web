@@ -13,7 +13,7 @@ clause concept-scheme-fetch: To scheme fetch, given _fetchParams_ (a fetch param
         let isTopLevelSelfFetch = false
         if request.[[client]] is not null then
           let global = GlobalObjectOf(request.[[client]])
-          if global is an Object with slot [[Window]] and Navigable(global) is not null and Navigable(global).[[parent]] is null and EqualsURL(requestEnvironment.[[creation URL]], CurrentURL(request)) is true then set isTopLevelSelfFetch = true
+          if global is an Object with slot [[Window]] and NavigableOfAWindow(global) is not null and NavigableOfAWindow(global).[[parent]] is null and EqualsURL(requestEnvironment.[[creation URL]], CurrentURL(request)) is true then set isTopLevelSelfFetch = true
         let stringOrEnvironment = ? RunSteps(closure())
           if request.[[destination]] is "document" then return "top-level-navigation"
           if isTopLevelSelfFetch is true then return "top-level-self-fetch"

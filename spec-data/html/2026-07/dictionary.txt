@@ -350,6 +350,8 @@ $a.[[node document]]
   $a's ⟦node document⟧(dom#concept-node-document)
 $a.[[observed attributes]]
   $a's ⟦observed attributes⟧(#concept-custom-element-definition-observed-attributes)
+$a.[[opener browsing context]]
+  $a's ⟦opener browsing context⟧(#opener-browsing-context)
 $a.[[origin]]
   $a's ⟦origin⟧(dom#concept-document-origin)
 $a.[[outstanding rejected promises weak set]]
@@ -358,6 +360,7 @@ $a.[[owner set]]
   $a's ⟦owner set⟧(#concept-WorkerGlobalScope-owner-set)
 $a.[[parent]]
   $a's ⟦parent⟧(#dom-parent)
+  $a's ⟦parent⟧(#nav-parent)
   $a's ⟦parent⟧(dom#concept-tree-parent)
   the node in which $a finds itself
 $a.[[parse error]]
@@ -607,6 +610,8 @@ $a[3]
   the result of running the ⟦`ImageBitmapRenderingContext` creation algorithm⟧(#imagebitmaprenderingcontext-creation-algorithm) given $a and $b
 ? TheOffscreen2DContextCreationAlgorithm($a, $b)
   the result of running the ⟦offscreen 2D context creation algorithm⟧(#offscreen-2d-context-creation-algorithm) given $a and $b
+ActiveWindowProxy($a)
+  $a's ⟦active `WindowProxy`⟧(#nav-wp)
 AdjustedCurrentNode()
   the ⟦adjusted current node⟧(#adjusted-current-node)
   ⟦adjusted current node⟧(#adjusted-current-node)
@@ -1286,6 +1291,7 @@ undefined
   an empty ⟦list⟧(infra#list)
   an empty ⟦ordered set⟧(infra#ordered-set)
   an empty ⟦set⟧(infra#ordered-set)
+  the empty list
   « »
 « » of "strings"
   an empty list of strings
@@ -1942,6 +1948,8 @@ throw RangeError
   Push $a onto the ⟦stack of open elements⟧(#stack-of-open-elements) so that it is the new ⟦current node⟧(#current-node).
 #append($a.[[Value]], $b.[[speculation rule sets]])
   ⟦Append⟧(infra#list-append) $a to $b's ⟦speculation rule sets⟧(#document-sr-sets).
+#append($a.[[content navigable]], $b)
+  ⟦Append⟧(infra#list-append) $a's ⟦content navigable⟧(#content-navigable) to $b.
 #append(TheParser().[[head element pointer]], TheParser().[[stack of open elements]])
   Push the node pointed to by the ⟦`head` element pointer⟧(#head-element-pointer) onto the ⟦stack of open elements⟧(#stack-of-open-elements).
 #append(TheParser().[[token]], TheParser().[[pending table character tokens]])
@@ -2848,6 +2856,8 @@ if $a.[[bitmap]].[[origin-clean]] is false then return true else return false
   $a's bitmap's ⟦origin-clean⟧(#concept-canvas-origin-clean) flag is false.
 if $a.[[clonable]] is true then set s = ConcatenationOf(« s, $b, <U+0022 (")>, <U+0022 (")> »)
   If $a's ⟦clonable⟧(dom#shadowroot-clonable) is set, then append $b*""*.
+if $a.[[content navigable]] is null then continue
+  If $a's ⟦content navigable⟧(#content-navigable) is null, then ⟦continue⟧(infra#iteration-continue).
 if $a.[[delegates focus]] is true then set s = ConcatenationOf(« s, $b, <U+0022 (")>, <U+0022 (")> »)
   If $a's ⟦delegates focus⟧(dom#shadowroot-delegates-focus) is set, then append $b*""*.
 if $a.[[direction]] is "ltr" then
@@ -3415,12 +3425,20 @@ if MatchesAboutBlank($a.[[URL]]) is false then perform NavigateANavigable(elemen
   If $a's ⟦URL⟧(fetch#concept-response-url) does not ⟦match `about:blank`⟧(#matches-about:blank), then ⟦navigate⟧(#navigate) the element's ⟦content navigable⟧(#content-navigable) to $a's ⟦URL⟧(fetch#concept-response-url) using the element's ⟦node document⟧(dom#concept-node-document), with ⟦historyHandling⟧(#navigation-hh) set to ⟦*"replace"*⟧(#navigationhistorybehavior-replace).
 if MatchesTheEnvironment(AttributeValue($a, "media")) is true and IsPotentiallyRenderBlocking($a) is true then perform BlockRendering($a)
   If $a's ⟦`media`⟧(#attr-style-media) attribute's value ⟦matches the environment⟧(#matches-the-environment) and $a is ⟦potentially render-blocking⟧(#potentially-render-blocking), then ⟦block rendering⟧(#block-rendering) on $a.
+if NavigableOfAWindow(thisObject) is null then return ""
+  If ⟦this⟧(webidl#this)'s ⟦navigable⟧(#window-navigable) is null, then return the empty string.
+if NavigableOfAWindow(thisObject) is null then return null
+  If ⟦this⟧(webidl#this)'s ⟦navigable⟧(#window-navigable) is null, then return null.
+if NavigableOfAWindow(thisObject) is null then return ~unused~
+  If ⟦this⟧(webidl#this)'s ⟦navigable⟧(#window-navigable) is null, then return.
 if Root($a) is not an Object with slot [[ShadowRoot]] then set $b.[[currentScript]] = $a
   If $a's ⟦root⟧(dom#concept-tree-root) is not a ⟦shadow root⟧(dom#concept-shadow-root), then set $b's ⟦`currentScript`⟧(#dom-document-currentscript) attribute to $a.
 if Root($a).[[browsing context]] is null then return ~unused~
   If $a's ⟦root⟧(dom#concept-tree-root)'s ⟦browsing context⟧(#concept-document-bc) is null, then return.
 if SameOrigin($a.[[origin]], $b.[[origin]]) is true and IsUTF16BEOrLE($a.[[encoding]]) is false then return Record { [[encoding]]: $a.[[encoding]], [[confidence]]: ~tentative~ }
   If $a's ⟦origin⟧(dom#concept-document-origin) is ⟦same origin⟧(#same-origin) with $b's ⟦origin⟧(dom#concept-document-origin) and $a's ⟦character encoding⟧(dom#concept-document-encoding) is not ⟦UTF-16BE/LE⟧(encoding#utf-16be-le), then return $a's ⟦character encoding⟧(dom#concept-document-encoding), with the ⟦confidence⟧(#concept-encoding-confidence) tentative.
+if SameOriginDomain($a.[[node document]].[[origin]], TheCurrentSettingsObject().[[origin]].()) is false then return null
+  If $a's ⟦node document⟧(dom#concept-node-document)'s ⟦origin⟧(dom#concept-document-origin) is not ⟦same origin-domain⟧(#same-origin-domain) with the ⟦current settings object⟧(#current-settings-object)'s ⟦origin⟧(#concept-settings-object-origin), then return null.
 if ShouldElementsInlineBehaviorBeBlocked($b, $c, $d) is $a then return ~unused~
   If the ⟦Should element's inline behavior be blocked by Content Security Policy?⟧(csp#should-block-inline) algorithm returns $a when executed upon $b, $c, and $d, then return.
 if ShouldElementsInlineBehaviorBeBlocked(element, $b, ChildTextContent(element)) is $a then return ~unused~
@@ -3601,6 +3619,10 @@ if givenValue is an Object with slot [[CanvasPattern]] and givenValue.[[not orig
   If the given value is a ⟦`CanvasPattern`⟧(#canvaspattern) object that is marked as ⟦not origin-clean⟧(#concept-canvas-pattern-not-origin-clean), then set ⟦this⟧(webidl#this)'s ⟦origin-clean⟧(#concept-canvas-origin-clean) flag to false.
 if givenValue is false then perform DeleteTheContentAttribute(thisObject, attribute.[[reflected content attribute name]])
   If the given value is false, then run ⟦this⟧(webidl#this)'s ⟦delete the content attribute⟧(#delete-the-content-attribute).
+if givenValue is not null then perform ? DefinePropertyOrThrow(thisObject, $a, Property Descriptor { [[$b]]: givenValue, [[$c]]: true, [[$d]]: true, [[$e]]: true })
+  If the given value is non-null, then perform ? ⟦DefinePropertyOrThrow⟧(ecma262#sec-definepropertyorthrow)(⟦this⟧(webidl#this), $a, { [[$b]]: the given value, [[$c]]: true, [[$d]]: true, [[$e]]: true }).
+if givenValue is null and BrowsingContextOfAWindow(thisObject) is not null then set BrowsingContextOfAWindow(thisObject).[[opener browsing context]] = null
+  If the given value is null and ⟦this⟧(webidl#this)'s ⟦browsing context⟧(#window-bc) is non-null, then set ⟦this⟧(webidl#this)'s ⟦browsing context⟧(#window-bc)'s ⟦opener browsing context⟧(#opener-browsing-context) to null.
 if givenValue is null or IsAnHTMLElementNamedOneOf(givenValue, « "body", "frameset" ») is false then return ThrowCompletion(NewDOMException("HierarchyRequestError"))
   If the new value is not a ⟦`body`⟧(#the-body-element) or ⟦`frameset`⟧(#frameset) element, then throw a ⟦*"HierarchyRequestError"*⟧(webidl#hierarchyrequesterror) ⟦`DOMException`⟧(webidl#dfn-DOMException).
 if givenValue is null then
@@ -3889,6 +3911,8 @@ let $a = ~off~
   Let _$a_ be off (the other states being on and zero-on).
 let $a = ~unknown~
   Let the _$a_ be unknown.
+let $a = « »
+  Let _$a_ be new ⟦list⟧(infra#list).
 let $a = « »; set document.[[candidates for what the user does]] = « »
   Let _$a_ be an empty ⟦list⟧(infra#list).
 let $b = #first($a); #removeFirst($a)
@@ -4062,6 +4086,8 @@ let $b = URLParser($a)
   Let _$b_ be the result of ⟦URL parsing⟧(url#concept-url-parser) $a (with no base URL).
 let $b = URLSerializer($a.[[URL]])
   Let _$b_ be $a's ⟦URL⟧(fetch#concept-request-url).
+let $b = all node in Descendants($a) satisfying (IsANavigableContainer(node) is true)
+  Let _$b_ be a ⟦list⟧(infra#list) of all ⟦descendants⟧(dom#concept-tree-descendant) of $a that are ⟦navigable containers⟧(#navigable-container), in ⟦tree order⟧(dom#concept-tree-order).
 let $b = event listener { [[type]]: TheEventHandlerEventTypeOf(eventTarget, name), [[callback]]: $a, [[capture]]: false, [[passive]]: null, [[once]]: false, [[signal]]: null, [[removed]]: false }
   Let _$b_ be a new ⟦event listener⟧(dom#concept-event-listener) whose ⟦type⟧(dom#event-listener-type) is the ⟦event handler event type⟧(=event-handler-event-type) corresponding to _eventHandler_ and ⟦callback⟧(dom#event-listener-callback) is $a.
 let $c = ! AnEventListenerThatRunsTheEventHandler($a, $b)
@@ -4171,6 +4197,10 @@ let created = CreateAnElementForAToken(TheTokenFor($a), "http://www.w3.org/1999/
   ⟦Create an element for the token⟧(#create-an-element-for-the-token) for which $a was created, in the ⟦HTML namespace⟧(infra#html-namespace), with $b as the intended parent.
 let created = CreateAnElementForAToken(TheTokenFor($a), "http://www.w3.org/1999/xhtml", $b); perform ReplaceTheEntriesFor($a, created); set $a = created
   ⟦Create an element for the token⟧(#create-an-element-for-the-token) for which the element $a was created, in the ⟦HTML namespace⟧(infra#html-namespace), with $b as the intended parent; replace the entry for $a in the ⟦list of active formatting elements⟧(#list-of-active-formatting-elements) with an entry for the new element, replace the entry for $a in the ⟦stack of open elements⟧(#stack-of-open-elements) with an entry for the new element, and let $a be the new element.
+let current = BrowsingContextOfAWindow(thisObject)
+  Let _current_ be ⟦this⟧(webidl#this)'s ⟦browsing context⟧(#window-bc).
+let current = NodeNavigable(thisObject)
+  Let _current_ be ⟦this⟧(webidl#this)'s ⟦node navigable⟧(#node-navigable).
 let document = parser.[[document]]; perform ThrowAwayTheInput(parser)
   Throw away any pending content in the ⟦input stream⟧(#input-stream), and discard any future content that would have been added to it.
 let element = CreateAnElementForAToken(TheParser().[[token]], "http://www.w3.org/1999/xhtml", $a.[[parent]])
@@ -4257,6 +4287,8 @@ let it = TheParser(); set it.[[temporary buffer]] = AppendTo(it.[[temporary buff
   Append the ⟦current input character⟧(#current-input-character) to the _temporaryBuffer_.
 let linked = Completion($a.Link()); if linked is a throw then set $b.[[error to rethrow]] = linked.[[Value]]
   Perform $a.⟦Link⟧(ecma262#sec-moduledeclarationlinking)(). If this throws an exception, catch it, and set $b's ⟦error to rethrow⟧(#concept-script-error-to-rethrow) to that exception.
+let navigable = NavigableOfAWindow(thisObject)
+  Let _navigable_ be ⟦this⟧(webidl#this)'s ⟦navigable⟧(#window-navigable).
 let outputHeight = $a["resizeHeight"]
   the value of the ⟦`resizeHeight`⟧(#dom-imagebitmapoptions-resizeheight) member of $a
 let outputHeight = 0 - #floor(0 - TheHeightOfTheRectangle($a) * $b["resizeWidth"] / TheWidthOfTheRectangle($a))
@@ -5132,6 +5164,8 @@ return $a.[[Realm]].[[HostDefined]]
   Return $a's Realm component's ⟦settings object⟧(#concept-realm-settings-object).
 return $a.[[integrity]][URLSerializer($b)]
   Return $a's ⟦integrity⟧(#concept-import-map-integrity)[$b].
+return $a.[[opener browsing context]].[[WindowProxy]]
+  Return $a's ⟦opener browsing context⟧(#opener-browsing-context)'s ⟦`WindowProxy`⟧(#windowproxy) object.
 return $a.[[target element]].[[internal content attribute map]][name]
   Return $a's ⟦target element⟧(#internals-target)'s ⟦internal content attribute map⟧(#internal-content-attribute-map)[the ⟦reflected content attribute name⟧(#reflected-content-attribute-name)].
 return %Function.prototype%
@@ -5140,6 +5174,8 @@ return ? FragmentSerializingAlgorithmSteps($a, true)
   Return the result of running ⟦fragment serializing algorithm steps⟧(#fragment-serializing-algorithm-steps) with $a and true.
 return ? TheXMLSerializationOf($a, $b)
   Return the ⟦XML serialization⟧(dom-parsing#dfn-xml-serialization) of $a given $b.
+return ActiveWindowProxy(TopLevelTraversableOfANavigable(NavigableOfAWindow(thisObject)))
+  Return ⟦this⟧(webidl#this)'s ⟦navigable⟧(#window-navigable)'s ⟦top-level traversable⟧(#nav-top)'s ⟦active `WindowProxy`⟧(#nav-wp).
 return Appended($a, attribute.[[local name]])
   The attribute's serialized name is $a followed by the attribute's local name.
 return AttributeWith(node, LangNamespaceOf(node), "lang").[[value]]
@@ -5178,6 +5214,8 @@ return SameOriginDomain(TheCurrentSettingsObject().[[origin]].(), $a.[[Realm]].[
   Return true if the ⟦current settings object⟧(#current-settings-object)'s ⟦origin⟧(#concept-settings-object-origin) is ⟦same origin-domain⟧(#same-origin-domain) with $a's ⟦relevant settings object⟧(#relevant-settings-object)'s ⟦origin⟧(#concept-settings-object-origin), and false otherwise.
 return StateOfTheAttribute($a, "referrerpolicy")
   Return the current state of $a's ⟦`referrerpolicy`⟧(#attr-hyperlink-referrerpolicy) content attribute.
+return TargetNameOfANavigable(NavigableOfAWindow(thisObject))
+  Return ⟦this⟧(webidl#this)'s ⟦navigable⟧(#window-navigable)'s ⟦target name⟧(#nav-target).
 return TemplateContentsOf(thisObject)
   Return ⟦this⟧(webidl#this)'s ⟦template contents⟧(#template-contents).
 return TheCanonicalKeywordThatIsGivenForTheAttribute(attribute, state)
@@ -5219,6 +5257,8 @@ return null
   Return no state.
 return stroke
   Return the newly created path.
+return thisObject.[[browsing context]].[[WindowProxy]]
+  Return ⟦this⟧(webidl#this)'s ⟦browsing context⟧(#concept-document-bc)'s ⟦`WindowProxy`⟧(#windowproxy) object.
 return ~non-lexical-this~
   non-lexical-this
 return ~unused~
@@ -5449,6 +5489,8 @@ set $c = $c + TheValueOfABaseTenDigit(CodePointAtPosition($a)) / $b
   Add the value of the character indicated by $a, interpreted as a base-ten digit (0..9) and divided by $b, to $c.
 set $c = TheSourceWidth($c, $g, thisObject); set $d = TheSourceHeight($d, $g, thisObject); let (sourceRectangle, destinationRectangle) = TheSourceAndDestinationRectangles(thisObject, $g, $e, $f, $c, $d, $h, $i, $a, $b)
   Establish the source and destination rectangles as follows: If not specified, the $a and $b arguments must default to the values of $c and $d, interpreted such that one ⟦CSS pixel⟧(css-values-4#px) in the image is treated as one unit in the ⟦output bitmap⟧(#output-bitmap)'s coordinate space. If the $e, $f, $c, and $d arguments are omitted, then they must default to 0, 0, the image's ⟦natural width⟧(css-images#natural-width) in image pixels, and the image's ⟦natural height⟧(css-images#natural-height) in image pixels, respectively. If the image has no ⟦natural dimensions⟧(css-images#natural-dimensions), then the concrete object size must be used instead, as determined using the CSS ⟦*"Concrete Object Size Resolution"*⟧(css-images#default-sizing) algorithm, with the specified size having neither a definite width nor height, nor any additional constraints, the object's natural properties being those of the $g argument, and the ⟦default object size⟧(css-images#default-object-size) being the size of the ⟦output bitmap⟧(#output-bitmap). The source rectangle is the rectangle whose corners are the four points ($e, $f), ($e+$c, $f), ($e+$c, $f+$d), ($e, $f+$d). The destination rectangle is the rectangle whose corners are the four points ($h, $i), ($h+$a, $i), ($h+$a, $i+$b), ($h, $i+$b). When the source rectangle is outside the source image, the source rectangle must be clipped to the source image and the destination rectangle must be clipped in the same proportion.
+set NavigableOfAWindow(thisObject).[[active session history entry]].[[document state]].[[navigable target name]] = givenValue
+  Set ⟦this⟧(webidl#this)'s ⟦navigable⟧(#window-navigable)'s ⟦active session history entry⟧(#nav-active-history-entry)'s ⟦document state⟧(#she-document-state)'s ⟦navigable target name⟧(#document-state-nav-target-name) to the given value.
 set TheParser().[[blocked]] = false
   Unblock the ⟦tokenizer⟧(#tokenization) for this instance of the ⟦HTML parser⟧(#html-parser), such that ⟦tasks⟧(#concept-task) that invoke the ⟦tokenizer⟧(#tokenization) can again be run.
 set TheParser().[[blocked]] = true
@@ -5664,6 +5706,8 @@ while $a < 0 do set $a = $a + $b
   While $a is less than zero, increment it by $b.
 while $a > $b do set $a = $a - $b
   While $a is greater than $b, decrement it by $b.
+while $a.[[parent]] is not null do set $a = $a.[[parent]]
+  While $a's ⟦parent⟧(#nav-parent) is not null, set $a to $a's ⟦parent⟧(#nav-parent).
 while ? ByteAt($a) is one of (0x09, 0x0A, 0x0C, 0x0D, 0x20) do perform ? Advance($a)
   Spaces: If the byte at $a is one of 0x09 (HT), 0x0A (LF), 0x0C (FF), 0x0D (CR), or 0x20 (SP), then advance $a to the next byte, then, repeat this step.
   Value: If the byte at $a is one of 0x09 (HT), 0x0A (LF), 0x0C (FF), 0x0D (CR), or 0x20 (SP), then advance $a to the next byte, then, repeat this step.

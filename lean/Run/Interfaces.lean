@@ -94,12 +94,15 @@ def giveADocument : Alg := operation n%"Idl.GiveADocument" [n%"global"] [
   .perform 6 (.call n%"Idl.GiveANavigable" [var n%"document"]),
   .return_ 7 unused]
 
-/-- What HTML says of that document: it is the active one of a top-level traversable (§7.3.1), so scripts run in it. Without HTML's fields of a document nobody asks. -/
+/-- What HTML says of that document: it is the active one of a top-level traversable (§7.3.1), so scripts run in it. Its browsing context has the global object itself for the `WindowProxy`, as `this` is that object here
+(`requiresGlobalThis`), and nobody has opened it. Without HTML's fields of a document nobody asks. -/
 def giveANavigable : Alg := operation n%"Idl.GiveANavigable" [n%"document"] [
   .if_ 1 (.hasField Host.Test.agentRecord n%"navigables") [
-    .set 0x0101 (.field (var n%"document") n%"browsing context") (.record n%"browsing context" [] []),
-    .act 0x0102 .append [.record n%"navigable" [n%"parent", n%"container", n%"is delaying load events", n%"active session history entry"] [.lit .null, .lit .null, .lit (.bool false),
-      .record n%"session history entry" [n%"document state"] [.record n%"document state" [n%"document"] [var n%"document"]]], .field Host.Test.agentRecord n%"navigables"]] [],
+    .set 0x0101 (.field (var n%"document") n%"browsing context")
+      (.record n%"browsing context" [n%"WindowProxy", n%"opener browsing context"] [.field (.field (var n%"document") n%"Realm") n%"GlobalObject", .lit .null]),
+    .act 0x0102 .append [.record n%"navigable" [n%"parent", n%"container", n%"is closing", n%"is delaying load events", n%"active session history entry"]
+      [.lit .null, .lit .null, .lit (.bool false), .lit (.bool false), .record n%"session history entry" [n%"document state"]
+        [.record n%"document state" [n%"document", n%"navigable target name"] [var n%"document", text u%""]]], .field Host.Test.agentRecord n%"navigables"]] [],
   .return_ 2 unused]
 
 /-- `newRealm()`: a new realm of the same kind, and its global object, as a page has that of a frame. -/
@@ -247,9 +250,7 @@ def ofHTMLForDOM : List Alg := [
   -- MIME Sniffing §4.6: one of the 16 names of JavaScript, in any case.
   operation n%"IsAJavaScriptMIMETypeEssenceMatch" [n%"string"] [
     .if_ 1 (.contains (.list (javaScriptTypes.map text)) (.call n%"AsciiLowercase" [var n%"string"])) [.return_ 0x0101 (.lit (.bool true))] [],
-    .return_ 2 (.lit (.bool false))],
-  -- “The `document` getter steps are to return this's associated `Document`” (§7.2.2).
-  operation n%"get Window.document" [n%"thisObject"] (completion := true) [.return_ 1 (.call n%"NormalCompletion" [.field (var n%"thisObject") n%"associated Document"])]]
+    .return_ 2 (.lit (.bool false))]]
 
 /-- The slots that the shell's own global object has, which no text declares: what “a global object has” for the promises that are rejected and that nobody handles (HTML §8.1.4.7), as a worklet's has it there. -/
 def slotsOfTheShell : NameMap (List Member) := .ofEntries [

@@ -16,6 +16,22 @@ correction canvas-text-source-object
   becomes
     let sourceObject = TheFontStyleSourceObjectOf(target)
 
+# “Is closing” is an item of a navigable (§7.3.1), and no browsing context has one. “Node navigable” is asked of a node, and a `Window` is none: its own is its “navigable” (§7.2.2).
+correction navigable-of-a-window
+  in dom-window-closed get Window.closed
+  step 1
+    if BrowsingContextOfAWindow(thisObject) is null or BrowsingContextOfAWindow(thisObject).[[is closing]] is true then return true else return false
+  becomes
+    let navigable = NavigableOfAWindow(thisObject)
+    if BrowsingContextOfAWindow(thisObject) is null or navigable is not null and navigable.[[is closing]] is true then return true else return false
+
+correction navigable-of-a-window
+  in dom-frameelement get Window.frameElement
+  step 1
+    let current = NodeNavigable(thisObject)
+  becomes
+    let current = NavigableOfAWindow(thisObject)
+
 correction canvas-create-image-data
   in dom-context-2d-createimagedata-imagedata CanvasImageData.createImageDataOfDomContext2dCreateimagedataImagedata
   step 2

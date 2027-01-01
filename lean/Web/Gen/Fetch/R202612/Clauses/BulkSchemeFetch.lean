@@ -107,8 +107,8 @@ def «SchemeFetch» : Alg :=
                       (.and
                         [
                           .isA (.var n%"global") (.withSlot n%"Window"),
-                          .not (.is (.call n%"Navigable" [.var n%"global"]) (.lit .null)),
-                          .is (.field (.call n%"Navigable" [.var n%"global"]) n%"parent")
+                          .not (.is (.call n%"NavigableOfAWindow" [.var n%"global"]) (.lit .null)),
+                          .is (.field (.call n%"NavigableOfAWindow" [.var n%"global"]) n%"parent")
                             (.lit .null),
                           .is
                             (.call n%"EqualsURL"

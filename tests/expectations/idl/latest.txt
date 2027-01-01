@@ -206,8 +206,6 @@ skip: no text here declares it yet
   window/CSSKeyframeRule
   window/CSSKeyframesRule
   window/CSSKeywordValue
-  window/CSSLayerBlockRule
-  window/CSSLayerStatementRule
   window/CSSMarginRule
   window/CSSMathClamp
   window/CSSMathInvert
@@ -237,7 +235,6 @@ skip: no text here declares it yet
   window/CSSRule
   window/CSSRuleList
   window/CSSScale
-  window/CSSScopeRule
   window/CSSSkew
   window/CSSSkewX
   window/CSSSkewY
@@ -956,6 +953,13 @@ skip: no text here declares it yet
   worker/XMLHttpRequestEventTarget
   worker/XMLHttpRequestUpload
   worker/console
+
+skip: unsupported: CSSGroupingRule, which it inherits from
+  window/CSSLayerBlockRule
+  window/CSSScopeRule
+
+skip: unsupported: CSSRule, which it inherits from
+  window/CSSLayerStatementRule
 
 skip: unsupported: InParallel
   expressions/streams/81

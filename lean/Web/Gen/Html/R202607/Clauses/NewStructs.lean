@@ -31,6 +31,17 @@ def «a new agent of html» : Alg :=
               (.call n%"a new event loop" [.record n%"event loop" [] []])] [],
         .return_ 0x02 (.var n%"given")] }
 
+def «a new browsing context» : Alg :=
+  { id := n%"a new browsing context",
+    clause := n%"windowproxy",
+    params := [{ name := n%"given" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01 (.not (.hasField (.var n%"given") n%"opener browsing context"))
+          [.set 0x0100 (.field (.var n%"given") n%"opener browsing context") (.lit .null)] [],
+        .return_ 0x02 (.var n%"given")] }
+
 def «a new classic script» : Alg :=
   { id := n%"a new classic script",
     clause := n%"settings-object",
@@ -145,6 +156,17 @@ def «a new document rule selector predicate» : Alg :=
     quantities := true,
     body := .steps [.return_ 0x01 (.var n%"given")] }
 
+def «a new document state» : Alg :=
+  { id := n%"a new document state",
+    clause := n%"document-state-nav-target-name",
+    params := [{ name := n%"given" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01 (.not (.hasField (.var n%"given") n%"navigable target name"))
+          [.set 0x0100 (.field (.var n%"given") n%"navigable target name") (.lit (.string u%""))] [],
+        .return_ 0x02 (.var n%"given")] }
+
 def «a new enumerated attribute» : Alg :=
   { id := n%"a new enumerated attribute",
     clause := n%"enumerated-attribute",
@@ -226,6 +248,17 @@ def «a new module script» : Alg :=
         .if_ 0x03 (.not (.hasField (.var n%"given") n%"error to rethrow"))
           [.set 0x0300 (.field (.var n%"given") n%"error to rethrow") (.lit .null)] [],
         .return_ 0x04 (.var n%"given")] }
+
+def «a new navigable» : Alg :=
+  { id := n%"a new navigable",
+    clause := n%"is-closing",
+    params := [{ name := n%"given" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01 (.not (.hasField (.var n%"given") n%"is closing"))
+          [.set 0x0100 (.field (.var n%"given") n%"is closing") (.lit (.bool false))] [],
+        .return_ 0x02 (.var n%"given")] }
 
 def «a new prefetch candidate» : Alg :=
   { id := n%"a new prefetch candidate",

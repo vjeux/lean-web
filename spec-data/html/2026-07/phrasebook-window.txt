@@ -1,0 +1,46 @@
+# The words of the `Window` object (§7.2.2) and of the navigables around it (§7.3.1, §7.3.2).
+
+[slots]
+opener browsing context
+navigable target name
+is closing
+
+[line]
+if NavigableOfAWindow(thisObject) is null then return ""
+  If this's navigable is null, then return the empty string. {by name}
+return TargetNameOfANavigable(NavigableOfAWindow(thisObject))
+  Return this's navigable's target name. {by name}
+if NavigableOfAWindow(thisObject) is null then return ~unused~
+  If this's navigable is null, then return. {by name}
+set NavigableOfAWindow(thisObject).[[active session history entry]].[[document state]].[[navigable target name]] = givenValue
+  Set this's navigable's active session history entry's document state's navigable target name to the given value. {by name}
+if NavigableOfAWindow(thisObject) is null then return null
+  If this's navigable is null, then return null. {by name}
+return ActiveWindowProxy(TopLevelTraversableOfANavigable(NavigableOfAWindow(thisObject)))
+  Return this's navigable's top-level traversable's active `WindowProxy`. {by name}
+let current = BrowsingContextOfAWindow(thisObject)
+  Let _current_ be this's browsing context. {by name}
+return current.[[opener browsing context]].[[WindowProxy]]
+  Return _current_'s opener browsing context's `WindowProxy` object.
+return thisObject.[[browsing context]].[[WindowProxy]]
+  Return this's browsing context's `WindowProxy` object.
+if givenValue is null and BrowsingContextOfAWindow(thisObject) is not null then set BrowsingContextOfAWindow(thisObject).[[opener browsing context]] = null
+  If the given value is null and this's browsing context is non-null, then set this's browsing context's opener browsing context to null. {by name}
+if givenValue is not null then perform ? DefinePropertyOrThrow(thisObject, "opener", Property Descriptor { [[Value]]: givenValue, [[Writable]]: true, [[Enumerable]]: true, [[Configurable]]: true })
+  If the given value is non-null, then perform ? DefinePropertyOrThrow(this, *"opener"*, { [[Value]]: the given value, [[Writable]]: true, [[Enumerable]]: true, [[Configurable]]: true }).
+let navigable = NavigableOfAWindow(thisObject)
+  Let _navigable_ be this's navigable. {by name}
+let current = NodeNavigable(thisObject)
+  Let _current_ be this's node navigable. {by name}
+if SameOriginDomain(container.[[node document]].[[origin]], TheCurrentSettingsObject().[[origin]].()) is false then return null
+  If _container_'s node document's origin is not same origin-domain with the current settings object's origin, then return null.
+while navigable.[[parent]] is not null do set navigable = navigable.[[parent]]
+  While _navigable_'s parent is not null, set _navigable_ to _navigable_'s parent.
+let navigables = « »
+  Let _navigables_ be new list.
+let navigableContainers = all node in Descendants(document) satisfying (IsANavigableContainer(node) is true)
+  Let _navigableContainers_ be a list of all descendants of _document_ that are navigable containers, in tree order.
+if navigableContainer.[[content navigable]] is null then continue
+  If _navigableContainer_'s content navigable is null, then continue.
+#append(navigableContainer.[[content navigable]], navigables)
+  Append _navigableContainer_'s content navigable to _navigables_.

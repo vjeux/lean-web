@@ -470,11 +470,11 @@ def «PopulateRequestFromClient» : Alg :=
                   (.and
                     [
                       .isA (.var n%"global") (.withSlot n%"Window"),
-                      .not (.is (.call n%"Navigable" [.var n%"global"]) (.lit .null))])
+                      .not (.is (.call n%"NavigableOfAWindow" [.var n%"global"]) (.lit .null))])
                   [
                     .set 0x01020200 (.field (.var n%"request") n%"traversable for user prompts")
-                      (.call n%"TraversableNavigable" [.call n%"Navigable" [.var n%"global"]])] []]
-              []] [],
+                      (.call n%"TraversableNavigable"
+                        [.call n%"NavigableOfAWindow" [.var n%"global"]])] []] []] [],
         .if_ 0x02 (.is (.field (.var n%"request") n%"origin") (.lit (.string u%"client")))
           [
             .assert 0x0201 (.not (.is (.field (.var n%"request") n%"client") (.lit .null))),

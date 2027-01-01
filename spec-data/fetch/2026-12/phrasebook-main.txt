@@ -201,7 +201,7 @@ set response = ? HTTPFetch(fetchParams, makeCORSPreflight)
   Set _response_ be the result of running HTTP fetch given _fetchParams_ and _makeCORSPreflight_.
 if CurrentURL(request).[[path]] is "blank" then return new response { [[status message]]: `OK`, [[header list]]: « « `Content-Type`, `text/html;charset=utf-8` » », [[body]]: ByteSequenceAsABody(ByteSequenceOf(« »)) }
   If _request_'s current URL's path is the string *"blank"*, then return a new response whose status message is ``OK``, header list is « (``Content-Type``, ``text/html;charset=utf-8``) », and body is the empty byte sequence as a body.
-if global is an Object with slot [[Window]] and Navigable(global) is not null and Navigable(global).[[parent]] is null and EqualsURL(requestEnvironment.[[creation URL]], CurrentURL(request)) is true then set isTopLevelSelfFetch = true
+if global is an Object with slot [[Window]] and NavigableOfAWindow(global) is not null and NavigableOfAWindow(global).[[parent]] is null and EqualsURL(requestEnvironment.[[creation URL]], CurrentURL(request)) is true then set isTopLevelSelfFetch = true
   If all of the following conditions are true: • _global_ is a `Window` object; • _global_'s navigable is not null; • _global_'s navigable's parent is null; and • _requestEnvironment_'s creation URL equals _request_'s current URL, then set _isTopLevelSelfFetch_ to true.
 let stringOrEnvironment = ? RunSteps(closure())
   Let _stringOrEnvironment_ be the result of these steps:

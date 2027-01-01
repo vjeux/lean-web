@@ -1,0 +1,10 @@
+# not yet: chromium
+# Setting `opener` to *null* forgets who opened the window, and the attribute stays (HTML §7.2.2.4, the `opener` setter steps, step 1). Chromium defines a property of the window's own with the value *null* instead, as
+# the steps do for every other value (step 2). Chromium 159.0.8154.112, Firefox 162.0.2 and WebKit 27.2, Jan 1 2027.
+
+(() => { window.opener = null; return 'value' in Object.getOwnPropertyDescriptor(window, 'opener'); })()
+
+standard, firefox, webkit:
+false
+chromium:
+true

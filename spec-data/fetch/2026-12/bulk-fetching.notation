@@ -53,7 +53,7 @@ clause populate-request-from-client: To populate request from client given _requ
       set request.[[traversable for user prompts]] = "no-traversable"
       if request.[[client]] is not null then
         let global = GlobalObjectOf(request.[[client]])
-        if global is an Object with slot [[Window]] and Navigable(global) is not null then set request.[[traversable for user prompts]] = TraversableNavigable(Navigable(global))
+        if global is an Object with slot [[Window]] and NavigableOfAWindow(global) is not null then set request.[[traversable for user prompts]] = TraversableNavigable(NavigableOfAWindow(global))
     if request.[[origin]] is "client" then
       assert request.[[client]] is not null
       set request.[[origin]] = request.[[client]].[[origin]].()
