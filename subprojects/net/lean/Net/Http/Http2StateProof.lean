@@ -1,3 +1,4 @@
+import Net.Http.HpackProof
 import Net.Http.Http2Connection
 
 /-!
@@ -816,8 +817,8 @@ theorem Connection.takeReset_respects_state (c : Connection) (id code : Nat) :
       simpa [s', hsid, hcl, hby] using hself
 
 /-- `Connection.takeGoaway` never reopens any closed stream and leaves `lastOwn`/`lastPromised` unchanged. -/
-theorem Connection.takeGoaway_closedMono (c : Connection) (last code : Nat) :
-    c.ClosedMono (c.takeGoaway last code).1 := by
+theorem Connection.takeGoaway_closedMono (c : Connection) (last code : Nat) (debug : Bytes) :
+    c.ClosedMono (c.takeGoaway last code debug).1 := by
   unfold Connection.takeGoaway
   exact closedMono_of_map_state c _ _ rfl rfl rfl
     (fun s => by dsimp only; split <;> rfl)
@@ -1039,7 +1040,7 @@ theorem Connection.takePromise_closedMono (isAuthoritative : Head → Bool) (c :
             rw [ite_eq_right hle']
   unfold Connection.takePromise
   dsimp only
-  cases hend : cP.ending.isSome with
+  cases hend : cP.ending.any (· < promised) with
   | true =>
     simp only [↓reduceIte]
     exact hcP_mono
@@ -1080,40 +1081,62 @@ theorem Connection.takePromise_closedMono (isAuthoritative : Head → Bool) (c :
                 rw [find?_append_none _ hnone]; simp [st]
               rw [hf] at ht; cases ht; cases htcl
 
-private theorem Connection.decode_meta {c c' : Connection} {block : Bytes} {fields : Fields}
-    (h : c.decode block = some (c', fields)) :
+/-- spec 069 FR8: what an encoder picks for the next block always goes out, when the last size that the peer has allowed is that of its settings:
+`Connection.encode` finds in it just the fields that it was given. -/
+theorem Connection.encode_pick (own : Connection) (encoder : Hpack.Encoder) (fields : Fields)
+    (h : ∀ last, own.encoderSizes.getLast? = some last → last ≤ own.peer.headerTableSize) :
+    (own.encode fields (own.pick encoder fields)).isSome = true := by
+  obtain ⟨after, hrun⟩ := encoder.run_updates own.peer.headerTableSize own.encoder own.encoderSizes fields h
+  simp [Connection.encode, Connection.pick, hrun, guard]
+
+private theorem Connection.decode_meta {c c' : Connection} {block : Bytes} {fields sensitive : Fields}
+    (h : c.decode block = some (c', fields, sensitive)) :
     c'.streams = c.streams ∧ c'.lastOwn = c.lastOwn ∧ c'.lastPromised = c.lastPromised ∧
     c'.block = c.block ∧ c'.choices = c.choices := by
   unfold Connection.decode at h
-  cases hns : c.needsSize with
-  | none =>
-    simp only [hns] at h
-    cases hd : Hpack.decode c.choices.hpack c.ours.headerTableSize c.decoder block with
-    | error _ => simp [hd] at h
+  cases ha : Hpack.readAll c.choices.hpack (block.size + 1) block.toList with
+  | error _ => simp [ha] at h
+  | ok all =>
+    simp only [ha] at h
+    cases hr : Hpack.run c.ours.headerTableSize false c.decoder all with
+    | error _ =>
+      cases hns : c.needsSize with
+      | none => simp [hns, hr] at h
+      | some size =>
+        simp only [hns] at h
+        cases all with
+        | nil => simp at h
+        | cons first rest =>
+          cases first with
+          | resize maximum => by_cases hle : maximum ≤ size <;> simp [hle, hr, guard] at h
+          | _ => simp at h
     | ok p =>
-      simp only [hd, Option.pure_def, Option.some.injEq, Prod.mk.injEq] at h
-      obtain ⟨rfl, _⟩ := h
-      exact ⟨rfl, rfl, rfl, rfl, rfl⟩
-  | some size =>
-    simp only [hns] at h
-    cases hr : Hpack.Representation.read c.choices.hpack block.toList with
-    | error _ => simp [hr] at h
-    | ok rp =>
-      obtain ⟨repr, rest⟩ := rp
-      cases repr with
-      | resize maximum =>
-        simp only [hr] at h
-        by_cases hle : maximum ≤ size
-        · simp only [hle, guard, ↓reduceIte, Bind.bind, Option.bind] at h
-          cases hd : Hpack.decode c.choices.hpack c.ours.headerTableSize c.decoder block with
-          | error _ => simp only [hd] at h; cases h
-          | ok p =>
-            simp only [hd, Option.pure_def, Option.some.injEq, Prod.mk.injEq] at h
-            obtain ⟨rfl, _⟩ := h
-            exact ⟨rfl, rfl, rfl, rfl, rfl⟩
-        · simp only [hle, guard, ↓reduceIte, Bind.bind, Option.bind] at h
-          cases h
-      | _ => simp [hr] at h
+      have hdone : ∀ {x : Connection × Fields × Fields}, some x = some (c', fields, sensitive) →
+          x.1 = { c with decoder := p.1, needsSize := none } →
+          c'.streams = c.streams ∧ c'.lastOwn = c.lastOwn ∧ c'.lastPromised = c.lastPromised ∧
+            c'.block = c.block ∧ c'.choices = c.choices := by
+        intro x hx h1
+        cases hx
+        simp only at h1
+        subst h1
+        exact ⟨rfl, rfl, rfl, rfl, rfl⟩
+      cases hns : c.needsSize with
+      | none =>
+        simp only [hns, hr, Option.pure_def] at h
+        exact hdone h rfl
+      | some size =>
+        simp only [hns] at h
+        cases all with
+        | nil => simp at h
+        | cons first rest =>
+          cases first with
+          | resize maximum =>
+            by_cases hle : maximum ≤ size
+            · simp only [hle, guard, ↓reduceIte, hr, Option.pure_def, Bind.bind, Option.bind] at h
+              exact hdone h rfl
+            · simp only [hle, guard, ↓reduceIte, Bind.bind, Option.bind] at h
+              cases h
+          | _ => simp at h
 
 private theorem Connection.takeBlock_closedMono (isAuthoritative : Head → Bool)
     (c : Connection) (block : Block) (hwf : c.WF)
@@ -1123,7 +1146,7 @@ private theorem Connection.takeBlock_closedMono (isAuthoritative : Head → Bool
   cases hd : c.decode block.bytes with
   | none => exact Connection.fail_closedMono c ErrorCode.COMPRESSION_ERROR
   | some p =>
-    obtain ⟨dec, fields⟩ := p
+    obtain ⟨dec, fields, sensitive⟩ := p
     dsimp only
     obtain ⟨hstreams, hlo, hlp, _, _⟩ := Connection.decode_meta hd
     let dec' : Connection := { dec with block := none }
@@ -1212,9 +1235,9 @@ private theorem Connection.act_closedMono (isAuthoritative : Head → Bool)
     unfold Connection.act
     dsimp only
     by_cases hack : sf.ack_flag
-    · simp only [hack, ↓reduceIte]
+    · simp only [hack, ↓reduceIte, Outcome.telling]
       exact Connection.takeAcknowledgment_closedMono c
-    · simp only [hack, Bool.false_eq_true, ↓reduceIte]
+    · simp only [hack, Bool.false_eq_true, ↓reduceIte, Outcome.telling]
       exact Connection.takeSettings_closedMono c sf.setting
   | ping pf =>
     unfold Connection.act
@@ -1222,7 +1245,7 @@ private theorem Connection.act_closedMono (isAuthoritative : Head → Bool)
     by_cases hack : pf.ack_flag
     · simp only [hack, ↓reduceIte]; exact Connection.ClosedMono.refl c
     · simp only [hack, Bool.false_eq_true, ↓reduceIte]; exact Connection.ClosedMono.refl c
-  | goaway gf => exact Connection.takeGoaway_closedMono c gf.last_stream_id gf.error_code
+  | goaway gf => exact Connection.takeGoaway_closedMono c gf.last_stream_id gf.error_code gf.additional_debug_data
   | window_update wf =>
     unfold Connection.act
     dsimp only

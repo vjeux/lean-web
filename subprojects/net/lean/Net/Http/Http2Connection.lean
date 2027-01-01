@@ -154,15 +154,27 @@ inductive Event where
   | promised (id on : Nat) (request : Head)
   /-- The connection ended with an error of ours or of the peer. -/
   | failed (code : Nat)
-  /-- The peer ends the connection; what is left of its streams goes on (RFC 9113, 6.8). -/
-  | leaving (code : Nat)
+  /-- The peer ends the connection; what is left of its streams goes on up to the stream `last` (RFC 9113, 6.8). It can say more, which is
+  "intended for diagnostic purposes only and carries no semantic value. Debug information could contain security- or privacy-sensitive data". -/
+  | leaving (code last : Nat) (debug : Bytes)
   /-- The client wants the response on this stream sooner or later than it said before (RFC 9218, 7.1). -/
   | prioritized (id : Nat) (priority : Priority)
   /-- An answer to a `PING` of ours: "The PING frame allows a client to safely test whether a connection is still active without
   sending a request" (RFC 9113, 8.7). -/
   | pong (data : Bytes)
+  /-- The peer wants to know whether the connection is alive, and has its answer (RFC 9113, 6.7). -/
+  | ping (data : Bytes)
+  /-- The names of the fields that nobody may put into a table, in the head, the trailers or the promised request that comes next, one for
+  each such field: "when a peer sends a header field that it received represented as a literal header field never indexed, it MUST use the same
+  representation to forward this header field" (RFC 7541, 6.2.3), for which an encoder has `Hpack.Encoder.sensitive`. -/
+  | sensitive (id : Nat) (names : List Bytes)
   /-- The peer says how much more can be sent. -/
   | room
+  /-- The peer has said settings, which count now (`Connection.peer`). -/
+  | settings
+  /-- The peer goes by the oldest settings of ours that it had not acknowledged yet (`Connection.ours`): "the sender of the altered settings can
+  rely on the values from the oldest unacknowledged SETTINGS frame having been applied" (RFC 9113, 6.5.3). -/
+  | acknowledged
   /-- Bytes that count for the windows and that nobody reads: the padding of a stream, or a frame that was dropped, which counts
   for the connection only. They can be given back at once (`giveRoom`). -/
   | unread (id : Option Nat) (size : Nat)
@@ -172,6 +184,10 @@ deriving DecidableEq, Repr
 
 /-- What a step gives: the connection behind it, the frames to send, and the events. -/
 abbrev Outcome := Connection × List Frame × List Event
+
+/-- With one event more, when the connection goes on. -/
+def Outcome.telling (own : Outcome) (event : Event) : Outcome :=
+  (own.1, own.2.1, if own.1.isClosed then own.2.2 else own.2.2 ++ [event])
 
 /-- The settings that the peer goes by, or those from before it said something: "Prior to receiving a SETTINGS frame that sets a
 value for SETTINGS_INITIAL_WINDOW_SIZE, an endpoint can only use the default initial window size when sending flow-controlled
@@ -263,16 +279,18 @@ def Connection.endInbound (own : Connection) (id : Nat) : Outcome :=
 
 /-! ## Field blocks -/
 
-/-- The fields of a whole block, with the new table: "A decoding error in a field block MUST be treated as a connection error
-(Section 5.4.1) of type COMPRESSION_ERROR" (RFC 9113, 4.3). After we made the table smaller, "[a]n endpoint MUST treat a field
-block that follows an acknowledgment of the reduction to the maximum dynamic table size as a connection error […] of type
+/-- The fields of a whole block, those of them that are never to be indexed, and the new table: "A decoding error in a field block MUST
+be treated as a connection error (Section 5.4.1) of type COMPRESSION_ERROR" (RFC 9113, 4.3). After we made the table smaller, "[a]n endpoint
+MUST treat a field block that follows an acknowledgment of the reduction to the maximum dynamic table size as a connection error […] of type
 COMPRESSION_ERROR if it does not start with a conformant Dynamic Table Size Update instruction" (RFC 9113, 4.3.1). -/
-def Connection.decode (own : Connection) (block : Bytes) : Option (Connection × Fields) := do
+def Connection.decode (own : Connection) (block : Bytes) : Option (Connection × Fields × Fields) := do
+  let .ok all := Hpack.readAll own.choices.hpack (block.size + 1) block.toList | none
   if let some size := own.needsSize then
-    let .ok (.resize maximum, _) := Hpack.Representation.read own.choices.hpack block.toList | none
+    let .resize maximum :: _ := all | none
     guard (maximum ≤ size)
-  let .ok (decoder, fields) := Hpack.decode own.choices.hpack own.ours.headerTableSize own.decoder block | none
-  return ({ own with decoder, needsSize := none }, fields)
+  let .ok (decoder, fields) := Hpack.run own.ours.headerTableSize false own.decoder all | none
+  let sensitive := ((Hpack.neverIndexed all).zip fields).filterMap fun (isSensitive, one) => if isSensitive then some one else none
+  return ({ own with decoder, needsSize := none }, fields, sensitive)
 
 /-- How large a list of fields is for `MAX_HEADER_LIST_SIZE`: "the uncompressed size of field lines, including the length of the
 name and value in units of octets plus an overhead of 32 octets for each field line" (RFC 9113, 6.5.2), as an entry of HPACK's
@@ -313,7 +331,7 @@ def Connection.takePromise (isAuthoritative : Head → Bool) (own : Connection) 
   let own := { own with lastPromised := promised }
   -- "After sending a GOAWAY frame, the sender can discard frames for streams initiated by the receiver with identifiers higher
   -- than the identified last stream" (RFC 9113, 6.8).
-  if own.ending.isSome then (own, [], []) else
+  if own.ending.any (· < promised) then (own, [], []) else
   let own := { own with streams := own.streams ++ [stream] }
   if isRefused then own.reset promised ErrorCode.CANCEL else
   match Head.parse own.choices.isStrict fields with
@@ -325,17 +343,27 @@ def Connection.takePromise (isAuthoritative : Head → Bool) (own : Connection) 
     else (own.update { stream with inbound := { method := request.method }, promised := some request }, [],
       [.promised promised on request])
 
+/-- With the names of the fields that are never to be indexed, in front of the message that has them (`Event.sensitive`). -/
+def tellSensitive (sensitive : Fields) (events : List Event) : List Event :=
+  let names := sensitive.map (·.name)
+  if names.isEmpty then events
+  else events.flatMap fun
+    | .part id part => [.sensitive id names, .part id part]
+    | .promised id on request => [.sensitive id names, .promised id on request]
+    | event => [event]
+
 /-- A block that is whole: "A receiving endpoint reassembles the field block by concatenating its fragments and then
 decompresses the block to reconstruct the field section", and does so "even if the frames are to be discarded" (RFC 9113,
 4.3). -/
 def Connection.takeBlock (isAuthoritative : Head → Bool) (own : Connection) (block : Block) : Outcome :=
   match own.decode block.bytes with
   | none => own.fail ErrorCode.COMPRESSION_ERROR
-  | some (own, fields) =>
+  | some (own, fields, sensitive) =>
     let own := { own with block := none }
-    match block.promised with
-    | some promised => own.takePromise isAuthoritative block.id promised fields block.isDropped
-    | none => if block.isDropped then (own, [], []) else own.takeFields block.id fields block.isEnd
+    let taken : Outcome := match block.promised with
+      | some promised => own.takePromise isAuthoritative block.id promised fields block.isDropped
+      | none => if block.isDropped then (own, [], []) else own.takeFields block.id fields block.isEnd
+    (taken.1, taken.2.1, tellSensitive sensitive taken.2.2)
 
 /-- With a piece of a block, the first one or a later one. -/
 def Connection.addToBlock (isAuthoritative : Head → Bool) (own : Connection) (block : Block) (isWhole : Bool) : Outcome :=
@@ -437,13 +465,13 @@ def Connection.takeData (own : Connection) (frame : DataFrame) (isDropped : Bool
 the GOAWAY frame can treat the streams as though they had never been created at all, thereby allowing those streams to be
 retried later on a new connection", those above it. With several such frames the last one counts, and its number does not grow.
 No new stream is opened behind it. -/
-def Connection.takeGoaway (own : Connection) (last code : Nat) : Outcome :=
+def Connection.takeGoaway (own : Connection) (last code : Nat) (debug : Bytes) : Outcome :=
   let last := min last (own.goaway.getD last)
   let isLost (stream : Stream) := stream.id % 2 = 1 && last < stream.id && stream.state != .closed
   let events := (own.streams.filter isLost).map fun stream => Event.reset stream.id ErrorCode.REFUSED_STREAM true
   let streams := own.streams.map fun stream => if isLost stream then { stream with state := .closed, closed := .byUs }
     else stream
-  ({ own with goaway := some last, streams }, [], events ++ [.leaving (knownCode code)])
+  ({ own with goaway := some last, streams }, [], events ++ [.leaving (knownCode code) last debug])
 
 /-- The peer ended a stream: "The REFUSED_STREAM error code can be included in a RST_STREAM frame to indicate that the stream is
 being closed prior to any processing having occurred. Any request that was sent on the reset stream can be safely retried" (RFC
@@ -531,12 +559,13 @@ def Connection.act (isAuthoritative : Head → Bool) (own : Connection) (isDropp
                                                     isDropped || isOnTunnel } frame.end_headers_flag
       if isOnTunnel then andThen taken (·.failed (.stream id ErrorCode.PROTOCOL_ERROR)) else taken
   | .rst_stream frame => own.takeReset frame.stream_identifier frame.error_code
-  | .settings frame => if frame.ack_flag then own.takeAcknowledgment else own.takeSettings frame.setting
+  | .settings frame => if frame.ack_flag then own.takeAcknowledgment.telling .acknowledged
+      else (own.takeSettings frame.setting).telling .settings
   -- "Receivers of a PING frame that does not include an ACK flag MUST send a PING frame with the ACK flag set in response, with
   -- an identical frame payload" (RFC 9113, 6.7), before anything else.
   | .ping frame => if frame.ack_flag then (own, [], [.pong frame.opaque_data])
-      else (own, [.ping { ack_flag := true, opaque_data := frame.opaque_data }], [])
-  | .goaway frame => own.takeGoaway frame.last_stream_id frame.error_code
+      else (own, [.ping { ack_flag := true, opaque_data := frame.opaque_data }], [.ping frame.opaque_data])
+  | .goaway frame => own.takeGoaway frame.last_stream_id frame.error_code frame.additional_debug_data
   -- One that comes late says nothing any more: "A receiver MUST NOT treat this as an error" (RFC 9113, 6.9).
   | .window_update frame => if isDropped then (own, [], [])
       else own.takeWindow frame.stream_identifier frame.window_size_increment
@@ -690,16 +719,23 @@ identifiers", and higher than all before (RFC 9113, 5.1.1). -/
 def Connection.next (own : Connection) : Nat :=
   if own.lastOwn = 0 then 1 else own.lastOwn + 2
 
+/-- With this number for the next stream of ours, or `none` for one that is not ours or not higher than all before: "an endpoint may skip a
+stream identifier, with the effect being that the skipped stream is immediately closed" (RFC 9113, 5.1.1). -/
+def Connection.skipTo (own : Connection) (id : Nat) : Option Connection := do
+  guard (!own.isClosed && id % 2 = 1 && own.next ≤ id && id < 2 ^ 31)
+  return { own with lastOwn := id - 2 }
+
 /-- The signals of priority that go out now. What we say of the old ones ourselves counts from when it is sent (RFC 9218,
 2.1). -/
 def Connection.signals (own : Connection) : Signals :=
   Signals.of (own.sent.getLast?.getD own.ours) own.theirs
 
-/-- Whether another request can be sent: not behind a `GOAWAY` (RFC 9113, 6.8), not when the numbers are used up, for "[s]tream
+/-- Whether another request can be sent: not when the peer has said that it ends, for "[r]eceivers of a GOAWAY frame MUST NOT open additional
+streams on the connection" (RFC 9113, 6.8), which says nothing of who has sent one; not when the numbers are used up, for "[s]tream
 identifiers cannot be reused" (RFC 9113, 5.1.1), and not more than the peer takes: "Endpoints MUST NOT exceed the limit set by
 their peer" (RFC 9113, 5.1.2). An extended `CONNECT` needs the peer's setting (RFC 8441, 3). -/
 def Connection.canOpen (own : Connection) (head : Head) : Bool :=
-  !own.isClosed && own.goaway.isNone && own.ending.isNone && own.lastOwn + 2 < 2 ^ 31 &&
+  !own.isClosed && own.goaway.isNone && own.lastOwn + 2 < 2 ^ 31 &&
     own.peer.maxConcurrentStreams.all (own.active true < ·) &&
     (head.protocol.isNone || own.peer.enableConnectProtocol)
 
@@ -730,6 +766,21 @@ where
     | [last] => [.continuation { stream_identifier := id, field_block_fragment := last, end_headers_flag := true }]
     | piece :: more => .continuation { stream_identifier := id, field_block_fragment := piece } :: go more
 
+/-- The frames of a field block with padding in the first one, a `HEADERS` or a `PUSH_PROMISE`: "Padding can be used to obscure the exact size
+of frame content" (RFC 9113, 10.7). It is zeros, and it counts for no window. `none` for more than 255 bytes, whose number has no room in the one
+byte that says it, and when the frame gets larger than `most`. -/
+def padHead (most padding : Nat) (frames : List Frame) : Option (List Frame) := do
+  let zeros : Bytes := ⟨Array.replicate padding 0⟩
+  guard (padding < 256)
+  match frames with
+  | .headers head :: more =>
+    guard (1 + (if head.weight.isSome then 5 else 0) + head.field_block_fragment.size + padding ≤ most)
+    return .headers { head with padding := zeros, pad_length := some padding } :: more
+  | .push_promise promise :: more =>
+    guard (1 + 4 + promise.field_block_fragment.size + padding ≤ most)
+    return .push_promise { promise with padding := zeros, pad_length := some padding } :: more
+  | _ => none
+
 /-- A block of fields, by the representations that an encoder has picked for them, which have to give just these fields. The
 sizes that the peer has allowed since the last block come first: "its HPACK encoder MUST start the next field block with a
 Dynamic Table Size Update instruction that sets the dynamic table to a size that is less than or equal to the reduced maximum"
@@ -740,6 +791,11 @@ def Connection.encode (own : Connection) (fields : Fields) (picked : List Hpack.
   let .ok (encoder, given) := Hpack.run own.peer.headerTableSize false own.encoder all | none
   guard (given == fields)
   return ({ own with encoder, encoderSizes := [] }, Hpack.encode all)
+
+/-- How an encoder writes the fields of the next block, in whose table the sizes count that come first. `encode` takes them
+(`Connection.encode_pick`). -/
+def Connection.pick (own : Connection) (encoder : Hpack.Encoder) (fields : Fields) : List Hpack.Representation :=
+  encoder.pickAll (own.encoder.resizeAll own.encoderSizes) fields
 
 /-- A request on a new stream: "A client sends an HTTP request on a new stream, using a previously unused stream identifier"
 (RFC 9113, 8.1), `next`. It is one that the peer would not call malformed (`Head.isValid`). `hasContent` says that data or
@@ -851,6 +907,22 @@ def Connection.leave (own : Connection) : Connection × List Frame :=
   let last := own.lastTaken
   ({ own with ending := some last },
     [.goaway { last_stream_id := last, error_code := ErrorCode.NO_ERROR, additional_debug_data := .empty }])
+
+/-- The end of the connection as a program says it itself: with a code, with more for who looks for a fault, for "[e]ndpoints MAY append opaque
+data to the frame payload of any GOAWAY frame" (RFC 9113, 6.8), and with the last stream of the peer that it still takes, `lastTaken` when it says
+none. A lower one counts as that, for "a GOAWAY frame MUST include a stream identifier that is greater than or equal to the given stream
+identifier" (RFC 9113, 8.7) when somebody has got something of a stream, and a higher one than before as the one before (RFC 9113, 6.8). With an
+error nothing comes behind it: "After sending the GOAWAY frame for an error condition, the endpoint MUST close the TCP connection" (RFC 9113,
+5.4.1). `none` for a stream that is not the peer's, and for what has no room in a frame. -/
+def Connection.tellEnd (own : Connection) (code : Nat) (debug : Bytes := .empty) (last : Option Nat := none) :
+    Option (Connection × List Frame) := do
+  let asked := last.getD own.lastTaken
+  guard (!own.isClosed && (asked = 0 || (asked % 2 = 1) = own.isServer) && asked < 2 ^ 31)
+  guard (code < 2 ^ 32 && 8 + debug.size ≤ own.peer.maxFrameSize)
+  let last := max own.lastTaken (min asked (own.ending.getD asked))
+  let own := { own with ending := some last }
+  let own := if code = ErrorCode.NO_ERROR then own else { own with isClosed := true, block := none }
+  return (own, [.goaway { last_stream_id := last, error_code := code, additional_debug_data := debug }])
 
 /-- Time has passed, and so many frames without use are forgotten: `Choices.mostIdle` is a limit for a while, and not for all
 the days that a connection may last. How many are forgotten in a second is for whoever has a clock. -/

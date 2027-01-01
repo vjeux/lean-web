@@ -1,0 +1,11 @@
+# As long as the connection is there, who gets a PING "MUST send a PING frame with the ACK flag set in response" (RFC 9113 §6.7).
+
+SETTINGS; goaway 0; PING 0 "12345678"
+
+standard:
+the client leaves with streams up to 0
+a ping of 12345678
+the connection goes on
+node:
+the client leaves with streams up to 0
+the connection goes on

@@ -22,6 +22,7 @@ versions.workspace = true
 workspace = true
 
 [package.metadata.coverage]
+takes = { megabytes = 1_536 }
 every = ["rfc*.txt", "draft*.txt"]
 reads = ["rfc-errata"]
 words = { "*" = ["show", "<text>", "<units>", "<inputs>"] }

@@ -72,6 +72,7 @@ def leeway2 : Http2.Leeway := {
 def departures2 : Http2.Departures := {
   leeway2 with
   ignoresPriorities := true, takesEmptyData := true, takesResetForEnd := true, dropsBadFields := true
-  takesAnyPromise := true, takesAnyPath := true, takesTe := true, endsForAltSvc := true, swapsOriginFlags := true }
+  takesAnyPromise := true, takesAnyPath := true, takesTe := true, endsForAltSvc := true, swapsOriginFlags := true
+  dropsPromises := true, stopsWhenDone := true }
 
 end Net.Node

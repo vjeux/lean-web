@@ -291,43 +291,27 @@ def hpack (r : Json) : Answer := do
     (({ maximum := (sizes[0]?).getD 4096 } : Hpack.Table), false, [])
   return .arr out
 
-/-- A field as an encoder can write it: by its place where a table has it, by the place of its name where a table has that, and
-else plainly. `Authorization` and `Cookie` are never put into a table: "An encoder might also choose not to index values for
-header fields that are considered to be highly valuable or sensitive to recovery" (RFC 7541, 7.1.3). -/
-def pick (table : Hpack.Table) (indexing : Hpack.Indexing) (isHuffman : Bool) (own : Field) : Hpack.Representation :=
-  let places := List.range (Hpack.staticTable.length + table.entries.length)
-  let isSensitive := ["authorization", "cookie"].any (sameName own.name ·.toUTF8)
-  let at_ (is : Field → Bool) : Option Nat := (places.find? fun i => (table.at? (i + 1)).any is).map (· + 1)
-  match if isSensitive then none else at_ (· == own) with
-  | some place => .indexed place
-  | none =>
-    let name : Hpack.Name := match at_ (·.name == own.name) with
-      | some place => .index place
-      | none => .literal { bytes := own.name, isHuffman }
-    .literal (if isSensitive then .never else indexing) name { bytes := own.value, isHuffman }
-
-/-- All fields of a block one after the other, each with the table behind those before it. -/
-def pickAll (table : Hpack.Table) (indexing : Hpack.Indexing) (isHuffman : Bool) (own : Fields) : List Hpack.Representation :=
-  (own.foldl (fun (table, out) one =>
-    let next := pick table indexing isHuffman one
-    let table := match Hpack.step table.maximum table next with
-      | .ok (table, _) => table
-      | .error _ => table
-    (table, out ++ [next])) (table, [])).2
-
 def indexings : List (String × Hpack.Indexing) := [("incremental", .incremental), ("without", .without), ("never", .never)]
 
-def hpackEncode (r : Json) : Answer := do
+/-- How fields are written: what a literal does to the table (`indexing`), whether strings are in HPACK's code (`huffman`), and the names of the
+fields that are kept out of the tables (`sensitive`), which are those of an encoder that chooses nothing when nobody names any. -/
+def encoder (r : Json) : Except String Hpack.Encoder := do
+  let own : Hpack.Encoder := {}
   let indexing ← match r.field? "indexing" with
-    | none => pure Hpack.Indexing.incremental
+    | none => pure own.indexing
     | some _ => oneOf indexings r "indexing"
-  let isHuffman ← flag r "huffman" true
+  let sensitive ← if (r.field? "sensitive").isNone then pure own.sensitive
+    else pure ((← strings r "sensitive").map fun name => lower name.toUTF8)
+  return { indexing, isHuffman := ← flag r "huffman" own.isHuffman, sensitive }
+
+def hpackEncode (r : Json) : Answer := do
+  let encoder ← encoder r
   let some blocks := (← r.get "blocks" Json.arr?).mapM (fun own =>
     (fields (.obj [("fields", own)])).toOption) | throw "no fields"
   let some sizes := (← r.getD "sizes" Json.arr? []).mapM Json.nat? | throw "a size is a number"
   let begun : Hpack.Table := { maximum := (sizes[0]?).getD 4096 }
   let (_, out) := blocks.foldl (fun (table, out) (fields : Fields) =>
-    let all := pickAll table indexing isHuffman fields
+    let all := encoder.pickAll table fields
     match Hpack.run table.maximum false table all with
     | .ok (next, _) => (next, out ++ [Json.ofHex (Hpack.encode all)])
     | .error why => (table, out ++ [named why])) (begun, [])

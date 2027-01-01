@@ -1,6 +1,6 @@
 // HTTP/2 as Node has it from nghttp2, its client and its server (spec 069 FR21).
 //
-// `begin` begins with a client, `request` sends a request with it, and `receive` has bytes that whoever asks has made up for the server's. `serve` begins with a server that has
+// `begin` begins with a client, `request` sends a request with it, `goaway` says that the connection ends, and `receive` has bytes that whoever asks has made up for the server's. `serve` begins with a server that has
 // its answers in the order of the requests, and `feed` gives it bytes of a client.
 const http2 = require("http2");
 
@@ -15,7 +15,11 @@ function watch(id, stream, own) {
   streams[id] = own;
   // On a pushed stream Node calls an interim response `push`, too.
   const isInterim = (head) => head[":status"] >= 100 && head[":status"] < 200;
-  const parts = (kind) => (head, flags, raw) => { steps++; own.parts.push([isInterim(head) ? "interim" : kind, pairs(raw)]); };
+  const parts = (kind) => (head, flags, raw) => {
+    steps++;
+    own.parts.push([isInterim(head) ? "interim" : kind, pairs(raw)]);
+    own.sensitive.push(...head[http2.sensitiveHeaders]);
+  };
   stream.on("headers", parts("interim"));
   stream.on("response", parts("final"));
   stream.on("push", parts("final"));
@@ -47,11 +51,15 @@ async function begin({ settings }) {
   own.isSecured = true;
   session = http2.connect("http://a.test", { createConnection: () => own, settings });
   const [now, all, mine] = [session, streams, others];
-  now.on("stream", (stream, _, flags, raw) => {
+  now.on("stream", (stream, head, flags, raw) => {
     steps++;
-    if (mine === others) watch(stream.id, stream, { request: pairs(raw), parts: [], content: "", isEnded: false, code: null });
+    const sensitive = [...head[http2.sensitiveHeaders]];
+    if (mine === others) watch(stream.id, stream, { request: pairs(raw), sensitive, parts: [], content: "", isEnded: false, code: null });
   });
-  now.on("goaway", (code, last) => { steps++; mine.push(["leaving", code, last]); });
+  now.on("goaway", (code, last, data) => { steps++; mine.push(["leaving", code, last, data?.toString("hex") ?? ""]); });
+  now.on("ping", (data) => { steps++; mine.push(["ping", data.toString("hex")]); });
+  now.on("remoteSettings", () => { steps++; mine.push(["settings"]); });
+  now.on("localSettings", () => { steps++; mine.push(["acknowledged"]); });
   now.on("altsvc", (value, origin, stream) => { steps++; mine.push(["alternatives", stream, hex(origin), hex(value)]); });
   now.on("origin", (origins) => { steps++; mine.push(["origins", origins.map(hex)]); });
   now.on("error", (error) => { steps++; mine.push(["error", error.code, error.errno ?? null]); });
@@ -69,7 +77,7 @@ async function request({ fields, isEnd, content }) {
   if (!isEnd) {
     if (content) stream.write(Buffer.from(content, "hex"));
   }
-  const own = { request: null, parts: [], content: "", isEnded: false, code: null };
+  const own = { request: null, sensitive: [], parts: [], content: "", isEnded: false, code: null };
   // It has its number when it goes out.
   const place = `new ${Object.keys(streams).length}`;
   watch(place, stream, own);
@@ -87,6 +95,11 @@ async function receive({ pieces }) {
     end.push(Buffer.from(piece, "hex"));
     await new Promise(setImmediate);
   }
+  return said();
+}
+
+async function goaway({ code, last, data }) {
+  if (!session.destroyed) session.goaway(code, last, Buffer.from(data, "hex"));
   return said();
 }
 
@@ -141,4 +154,4 @@ async function feed({ bytes }) {
   return { out, requests: asked, isOver: server.session.destroyed };
 }
 
-const ASKED = { versions: () => ({ node: process.versions.node, nghttp2: process.versions.nghttp2 }), begin, request, receive, serve, feed };
+const ASKED = { versions: () => ({ node: process.versions.node, nghttp2: process.versions.nghttp2 }), begin, request, goaway, receive, serve, feed };

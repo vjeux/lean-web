@@ -15,10 +15,13 @@ use serde_json::{Value, json};
 use crate::compare::{Comparison, Options};
 use crate::random::Random;
 use crate::sides::{Ask, END, Side, Stop, hex, show_hex, unhex};
-pub use case::{ALTSVC, Case, Frame, GOAWAY, HEADERS, ORIGIN, RST_STREAM, Request, Step};
+pub use case::{ALTSVC, Case, Frame, GOAWAY, Goaway, HEADERS, ORIGIN, RST_STREAM, Request, Step};
 
 /// A field with the bytes of its name and of its value.
 type Field = (Vec<u8>, Vec<u8>);
+
+/// What an end of a connection says: the last stream that it takes, and the bytes for who looks for a fault.
+type Gone = (u32, Vec<u8>);
 
 /// What a client begins with (RFC 9113, 3.4).
 pub const PREFACE: &[u8] = b"PRI * HTTP/2.0\r\n\r\nSM\r\n\r\n";
@@ -30,6 +33,8 @@ pub struct Stream {
     request: Vec<Field>,
     /// The heads, interim or not, and the trailers, each with its fields; the status is one of them.
     parts: Vec<(String, Vec<Field>)>,
+    /// The names of the fields that are never to be indexed, those of each head, of the trailers and of the request that the server has made.
+    sensitive: Vec<Vec<u8>>,
     content: Vec<u8>,
     is_done: bool,
     /// The code with which it ended.
@@ -54,8 +59,14 @@ pub struct Seen {
     failed: Option<u64>,
     /// The codes of the streams that this side has reset, the first one of each.
     refused: BTreeMap<u64, u64>,
-    /// The codes with which the server has said that it ends the connection.
-    left: Vec<u64>,
+    /// What this side has said of the end when its program asked for it.
+    gone: Vec<Gone>,
+    /// With what the server has said that it ends the connection: a code, and more for who looks for a fault.
+    left: Vec<(u64, Vec<u8>)>,
+    /// What its PINGs had in them.
+    pings: Vec<Vec<u8>>,
+    /// How often it has said settings, and how often it has acknowledged ours.
+    settings: (usize, usize),
     /// What Node calls the error of its session, and the codes that it can stand for.
     error: Option<(String, Vec<u64>)>,
     is_over: bool,
@@ -103,6 +114,10 @@ impl Stream {
             out.push(format!("pushed [{}]", show_fields(&self.request)));
         }
         out.extend(self.parts.iter().map(|(what, fields)| format!("{what} [{}]", show_fields(fields))));
+        if !self.sensitive.is_empty() {
+            let names: Vec<String> = self.sensitive.iter().map(|name| text(name)).collect();
+            out.push(format!("never indexed: {}", names.join(", ")));
+        }
         if !self.content.is_empty() {
             out.push(format!("\"{}\"", text(&self.content)));
         }
@@ -117,6 +132,12 @@ impl Stream {
 }
 
 impl Seen {
+    /// What a program has said with `goaway`, in the frames that went out for it.
+    fn leave(&mut self, frames: &[Frame]) {
+        let all = frames.iter().filter(|frame| frame.kind == GOAWAY && frame.payload.len() >= 8);
+        self.gone.extend(all.map(|frame| (frame.number(0), frame.payload[8..].to_vec())));
+    }
+
     /// The code of an error that this side has told the other one.
     fn look(&mut self, frames: &[Frame]) {
         let mut codes =
@@ -144,6 +165,15 @@ impl Seen {
             Said::Alternatives(of, value) => format!("alternatives of {of}: {}", text(value)),
             Said::Origins(all) => format!("origins {}", all.join(", ")).trim_end().to_string(),
         }));
+        out.extend(self.gone.iter().map(|(last, data)| {
+            let data = if data.is_empty() { String::new() } else { format!(": {}", text(data)) };
+            format!("the client leaves with streams up to {last}{data}")
+        }));
+        out.extend(self.pings.iter().map(|data| format!("a ping of {}", text(data))));
+        let told = self.left.iter().filter(|(_, data)| !data.is_empty());
+        out.extend(
+            told.map(|(code, data)| format!("the server leaves with {}: {}", name_of(*code), text(data))),
+        );
         out.push(match (self.failed, self.is_over) {
             (Some(code), _) => format!("the connection fails with {}", name_of(code)),
             (None, true) => "the connection is over".to_string(),
@@ -242,7 +272,15 @@ impl Ours {
                 }
                 "leaving" => {
                     self.leaves |= own["code"] == 0;
-                    self.seen.left.extend(own["code"].as_u64());
+                    let data = unhex(own["bytes"].as_str().unwrap_or(""))?;
+                    self.seen.left.extend(own["code"].as_u64().map(|code| (code, data)));
+                }
+                "ping" => self.seen.pings.push(unhex(own["bytes"].as_str().unwrap_or(""))?),
+                "settings" => self.seen.settings.0 += 1,
+                "acknowledged" => self.seen.settings.1 += 1,
+                "sensitive" => {
+                    let names = own["names"].as_array().into_iter().flatten().map(bytes_of);
+                    self.seen.streams.entry(id.unwrap_or(0)).or_default().sensitive.extend(names);
                 }
                 "unread" => self.unread.push((id, own["size"].as_u64().unwrap_or(0))),
                 "alternatives" => {
@@ -272,8 +310,9 @@ impl Ours {
                 other => bail!("no event `{other}`"),
             }
         }
-        // Behind a `GOAWAY` and all streams the connection is over, and Node closes it then.
-        self.seen.is_over |= said["isClosed"] == true || said["isDone"] == true;
+        // Behind a `GOAWAY` of the server and all streams the connection is over, and Node closes it then, but not behind one that a program has asked for.
+        let is_left = !self.seen.left.is_empty();
+        self.seen.is_over |= said["isClosed"] == true || is_left && said["isDone"] == true;
         Ok(())
     }
 }
@@ -356,6 +395,15 @@ fn seen_here<E: From<anyhow::Error>>(
                     return Ok((ours.seen, i));
                 }
             }
+            Step::Goaway(own) => {
+                let mut asked = json!({ "ask": "leave", "code": own.code, "bytes": show_hex(&own.data) });
+                if own.last != 0 {
+                    asked["last"] = json!(own.last);
+                }
+                let at = ours.frames.len();
+                ours.add(&ask(&asked)?)?;
+                ours.seen.leave(&ours.frames[at..]);
+            }
             Step::Frames(frames) => {
                 for piece in pieces(frames, case.piece) {
                     if ours.seen.is_over {
@@ -393,6 +441,7 @@ fn seen_in_node(theirs: &mut Side, case: &Case, steps: usize) -> Result<Seen> {
     }
     let mut said: Value = theirs.ask(&json!({ "ask": "begin", "settings": settings }))?;
     let mut refused = BTreeMap::new();
+    let mut left = Seen::default();
     for step in &case.steps[..steps] {
         if said["isOver"] == true {
             break;
@@ -402,6 +451,12 @@ fn seen_in_node(theirs: &mut Side, case: &Case, steps: usize) -> Result<Seen> {
                 said = theirs.ask(&json!({
                     "ask": "request", "fields": sent_fields(request), "isEnd": request.content.is_none(),
                 }))?;
+            }
+            Step::Goaway(own) => {
+                let data = show_hex(&own.data);
+                let asked = json!({ "ask": "goaway", "code": own.code, "last": own.last, "data": data });
+                said = theirs.ask(&asked)?;
+                left.leave(&Frame::read(&unhex(said["out"].as_str().unwrap_or(""))?));
             }
             Step::Frames(frames) => {
                 let pieces: Vec<String> =
@@ -417,7 +472,7 @@ fn seen_in_node(theirs: &mut Side, case: &Case, steps: usize) -> Result<Seen> {
         }
     }
     let mut seen = seen_there(&said)?;
-    seen.refused = refused;
+    (seen.refused, seen.gone) = (refused, left.gone);
     Ok(seen)
 }
 
@@ -613,7 +668,13 @@ fn seen_there(said: &Value) -> Result<Seen> {
     seen.look(&Frame::read(&unhex(said["out"].as_str().unwrap_or(""))?));
     for own in said["others"].as_array().into_iter().flatten() {
         match own[0].as_str().unwrap_or("") {
-            "leaving" => seen.left.extend(own[1].as_u64()),
+            "leaving" => {
+                let data = unhex(own[3].as_str().unwrap_or(""))?;
+                seen.left.extend(own[1].as_u64().map(|code| (code, data)));
+            }
+            "ping" => seen.pings.push(unhex(own[1].as_str().unwrap_or(""))?),
+            "settings" => seen.settings.0 += 1,
+            "acknowledged" => seen.settings.1 += 1,
             "alternatives" => {
                 let origin = unhex(own[2].as_str().unwrap_or(""))?;
                 let of = if own[1] == 0 { text(&origin) } else { own[1].to_string() };
@@ -653,6 +714,12 @@ fn seen_there(said: &Value) -> Result<Seen> {
         }
         let stream = Stream {
             request: hex_fields(&own["request"])?,
+            sensitive: own["sensitive"]
+                .as_array()
+                .into_iter()
+                .flatten()
+                .map(|own| own.as_str().unwrap_or("").into())
+                .collect(),
             parts,
             content: unhex(own["content"].as_str().unwrap_or(""))?,
             is_done: own["isEnded"] == true,
@@ -738,9 +805,9 @@ impl crate::compare::Ran for Ran {
         };
         // When a block comes in pieces, nghttp2 refuses its stream before the rest is there, and a connection that the server has left is over then. The client here reads the whole block, and
         // may find that it can't be decoded.
-        let is_left = self.case.piece > 0
+        let is_left = self.case.has_pieces()
             && ours.failed == Some(9)
-            && theirs.left.contains(&0)
+            && theirs.left.iter().any(|(code, _)| *code == 0)
             && !theirs.refused.is_empty();
         if ours.failed.is_some() && told.is_empty() && !is_left {
             return Some(format!("the connection fails only here, with {:?}", ours.failed));
@@ -750,6 +817,16 @@ impl crate::compare::Ran for Ran {
         }
         if ours.said != theirs.said {
             return Some("the server has said something else of origins".to_string());
+        }
+        // The last stream that Node says is one of which it has told its program something. The one here can be one that was refused, too.
+        let is_same = |(a, b): (&Gone, &Gone)| {
+            a.1 == b.1 && (a.0 == b.0 || b.0 < a.0 && ours.refused.contains_key(&u64::from(a.0)))
+        };
+        if ours.gone.len() != theirs.gone.len() || !ours.gone.iter().zip(&theirs.gone).all(is_same) {
+            return Some("the clients have said another last stream".to_string());
+        }
+        if ours.pings != theirs.pings {
+            return Some("the server has sent other pings".to_string());
         }
         // And in a block that something else interrupts, one of the two may have found another error before that.
         let is_earlier = told == [9] && self.case.is_interrupted() || self.case.is_twice_wrong();
@@ -770,6 +847,8 @@ impl crate::compare::Ran for Ran {
                 "request"
             } else if a.parts != b.parts {
                 "head"
+            } else if a.sensitive != b.sensitive {
+                "field that is never to be indexed"
             } else if a.content != b.content
                 && !(is_failed && a.content.starts_with(&b.content) | b.content.starts_with(&a.content))
             {
@@ -788,6 +867,12 @@ impl crate::compare::Ran for Ran {
         }
         if theirs.streams.keys().any(|id| !ours.streams.contains_key(id)) {
             return Some("a stream is only in Node".to_string());
+        }
+        // Node tells a program of settings a turn later, and not at all when the session is over by then.
+        if !is_failed && !ours.is_over && ours.settings != theirs.settings {
+            return Some(
+                "the server has said settings or acknowledged some another number of times".to_string(),
+            );
         }
         // Which streams each has reset, and with what: nobody hears of it behind the end of the connection.
         (!is_failed && ours.refused != theirs.refused)
@@ -812,6 +897,9 @@ impl crate::compare::Ran for Ran {
             match step {
                 Step::Request(own) => {
                     out += &format!("  request {} {} {:?}\n", own.method, own.path, own.fields)
+                }
+                Step::Goaway(own) => {
+                    out += &format!("  goaway {} {} {} bytes\n", own.code, own.last, own.data.len());
                 }
                 Step::Frames(all) => {
                     for own in all {

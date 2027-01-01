@@ -44,7 +44,7 @@ def Connection.takeClientSettings (own : Connection) (all : List Setting) : Outc
   | .error code => own.fail code
   | .ok now =>
     let (after, frames, events) := own.takeSettings (all.filter (·.identifier != SettingId.ENABLE_PUSH))
-    (if after.isClosed then after else { after with theirs := some now }, frames, events)
+    (if after.isClosed then after else { after with theirs := some now }, frames, if after.isClosed then events else events ++ [.settings])
 
 /-- The client ended a stream: whoever answers it can stop. What it has got already it keeps. -/
 def Connection.takeCancel (own : Connection) (id code : Nat) : Outcome :=
@@ -57,12 +57,12 @@ def Connection.takeCancel (own : Connection) (id code : Nat) : Outcome :=
 
 /-- The client says that it ends the connection, and which of the pushed streams it has looked at (RFC 9113, 6.8): those above it are as if
 nobody had promised them. Requests that it has sent are answered, and nothing more is promised. -/
-def Connection.takeClientGoaway (own : Connection) (last code : Nat) : Outcome :=
+def Connection.takeClientGoaway (own : Connection) (last code : Nat) (debug : Bytes) : Outcome :=
   let last := min last (own.goaway.getD last)
   let isLost (stream : Stream) := stream.id % 2 = 0 && last < stream.id && stream.state != .closed
   let events := (own.streams.filter isLost).map fun stream => Event.reset stream.id ErrorCode.REFUSED_STREAM true
   let streams := own.streams.map fun stream => if isLost stream then { stream with state := .closed, closed := .byUs } else stream
-  ({ own with goaway := some last, streams }, [], events ++ [.leaving (knownCode code)])
+  ({ own with goaway := some last, streams }, [], events ++ [.leaving (knownCode code) last debug])
 
 /-- Another priority for a response (RFC 9218, 7.1). It is kept until the stream is there: "Servers SHOULD buffer the most recently received
 PRIORITY_UPDATE frame and apply it once the referenced stream is opened" (RFC 9218, 7). On a stream on which nothing more is sent it says
@@ -161,7 +161,7 @@ def Connection.serveFrame (serving : Serving) (own : Connection) (frame : Receiv
       | .data _ | .window_update _ => if id != 0 && id % 2 = 0 then own.servePushed one else asUsual
       | .push_promise _ => own.fail ErrorCode.PROTOCOL_ERROR
       | .rst_stream reset => if (own.stateOf id).1 = .idle then asUsual else own.countIdle.takeCancel id reset.error_code
-      | .goaway goaway => own.takeClientGoaway goaway.last_stream_id goaway.error_code
+      | .goaway goaway => own.takeClientGoaway goaway.last_stream_id goaway.error_code goaway.additional_debug_data
       | .priority_update update =>
         if own.choices.mostIdle ≤ own.idle then own.fail ErrorCode.ENHANCE_YOUR_CALM
         else own.countIdle.takePriority serving update.prioritized_stream_id update.priority_field_value
@@ -374,6 +374,11 @@ def promise (isAuthoritative : Head → Bool) (server : Server) (on : Nat) (requ
   return ({ server with own := { own with streams := own.streams ++ [promised], lastPromised := id } }, id,
     promiseFrames on id own.peer.maxFrameSize block)
 
+/-- With this number for the next stream that the server promises, as `Connection.skipTo` has it for a client. -/
+def skipTo (server : Server) (id : Nat) : Option Server := do
+  guard (!server.own.isClosed && id % 2 = 0 && server.own.lastPromised + 2 ≤ id && id < 2 ^ 31)
+  return { server with own := { server.own with lastPromised := id - 2 } }
+
 /-- Where else the resources of an origin are (RFC 7838, 4): of the origin of a stream that the client has opened, or of any origin. "When
 using HTTP/2 ([RFC7540]), servers SHOULD instead send an ALTSVC frame" and not the field (RFC 7838, 3). `none` when the client could not use
 it: on a stream that is over, for a value that is none of `Alt-Svc`, and for a frame that is larger than the client takes. -/
@@ -410,6 +415,11 @@ stream identifier that is greater than or equal to the given stream identifier",
 def leave (server : Server) : Server × List Frame :=
   let (own, frames) := server.own.leave
   ({ server with own }, frames)
+
+/-- The end of the connection with a code, with more for who looks for a fault, and with the last stream that the server still takes
+(`Connection.tellEnd`). -/
+def tellEnd (server : Server) (code : Nat) (debug : Bytes := .empty) (last : Option Nat := none) : Option (Server × List Frame) :=
+  server.after (server.own.tellEnd code debug last)
 
 /-- Whether everything is done on a connection that ends (`Connection.isDone`). -/
 def isDone (server : Server) : Bool :=

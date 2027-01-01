@@ -2,6 +2,8 @@ import Net.Http.Hpack
 
 namespace Net.Hpack
 
+open Net.Http (Field Fields)
+
 /-! ## Numbers -/
 
 private theorem readRest_writeRest (limits : Limits) :
@@ -638,5 +640,121 @@ theorem Representation.read_write (limits : Limits) (some_ : 0 < limits.octets) 
           show ¬ 0x80 ≤ first.toNat by omega, show ¬ 0x40 ≤ first.toNat by omega,
           show ¬ 0x20 ≤ first.toNat by omega, hge, hread, hname_rw, hval_rw,
           bind, Except.bind, Except.map, pure, Except.pure]
+
+/-! ## An encoder -/
+
+private theorem Table.at?_place? {table : Table} {is : Field → Bool} {index : Nat} (h : table.place? is = some index) :
+    ∃ own, table.at? index = some own ∧ is own = true := by
+  have hany := List.find?_some h
+  cases hat : table.at? index with
+  | none => simp [hat] at hany
+  | some own => exact ⟨own, rfl, by simpa [hat] using hany⟩
+
+/-- What a literal does whose name is that of a field and whose value is too. -/
+private theorem step_literal (limit : Nat) (table : Table) (indexing : Indexing) (name : Name) (value : Literal) (own : Field)
+    (hname : match name with
+      | .literal given => given.bytes = own.name
+      | .index index => ∃ there, table.at? index = some there ∧ there.name = own.name)
+    (hvalue : value.bytes = own.value) :
+    step limit table (.literal indexing name value) =
+      .ok (if indexing = .incremental then table.insert own else table, some own) := by
+  cases name with
+  | literal given =>
+    simp only at hname
+    simp [step, hname, hvalue, bind, Except.bind, pure, Except.pure]
+  | index index =>
+    obtain ⟨there, hat, hthere⟩ := hname
+    simp [step, hat, hthere, hvalue, bind, Except.bind, pure, Except.pure]
+
+/-- What an encoder picks for a field: its place, or a literal that says it. -/
+private theorem Encoder.pick_cases (encoder : Encoder) (table : Table) (own : Field) :
+    (∃ index, encoder.pick table own = .indexed index ∧ table.at? index = some own ∧ encoder.sensitive.contains own.name = false) ∨
+      ∃ name, encoder.pick table own = .literal (if encoder.sensitive.contains own.name then .never else encoder.indexing) name
+          { bytes := own.value, isHuffman := encoder.isHuffman } ∧
+        match name with
+        | .literal given => given.bytes = own.name
+        | .index index => ∃ there, table.at? index = some there ∧ there.name = own.name := by
+  unfold Encoder.pick
+  dsimp only
+  split
+  · rename_i index h
+    split at h
+    · cases h
+    · rename_i hs
+      obtain ⟨there, hat, his⟩ := Table.at?_place? h
+      have : there = own := by simpa using his
+      subst this
+      exact .inl ⟨index, rfl, hat, by simpa using hs⟩
+  · refine .inr ⟨_, rfl, ?_⟩
+    cases h : table.place? (·.name == own.name) with
+    | some index =>
+      obtain ⟨there, hat, his⟩ := Table.at?_place? h
+      exact ⟨there, hat, by simpa using his⟩
+    | none => rfl
+
+/-- And what that does to the table, whatever its limit is: that is for an update of its size alone. -/
+private theorem Encoder.step_pick (encoder : Encoder) (table : Table) (own : Field) :
+    ∃ after, ∀ limit, step limit table (encoder.pick table own) = .ok (after, some own) := by
+  rcases encoder.pick_cases table own with ⟨index, hpick, hat, _⟩ | ⟨name, hpick, hname⟩
+  · exact ⟨table, fun _ => by rw [hpick]; simp [step, hat]⟩
+  · exact ⟨_, fun limit => by rw [hpick]; exact step_literal limit table _ name _ own hname rfl⟩
+
+/-- spec 069 FR8, FR23: what an encoder writes says just the fields that it was given, in their order, whatever the table has, whatever the encoder
+chooses, and wherever in its block it stands. -/
+theorem Encoder.run_pickAll (encoder : Encoder) (limit : Nat) (isBehind : Bool) (table : Table) (all : Fields) :
+    ∃ after, run limit isBehind table (encoder.pickAll table all) = .ok (after, all) := by
+  induction all generalizing isBehind table with
+  | nil => exact ⟨table, rfl⟩
+  | cons own more ih =>
+    obtain ⟨after, hstep⟩ := encoder.step_pick table own
+    obtain ⟨last, hrun⟩ := ih true after
+    refine ⟨last, ?_⟩
+    simp only [Encoder.pickAll, hstep 0]
+    rcases encoder.pick_cases table own with ⟨index, hpick, _, _⟩ | ⟨name, hpick, _⟩ <;>
+    · have hnow := hstep limit
+      rw [hpick] at hnow ⊢
+      simp only [run, hnow, bind, Except.bind, Option.isSome_some, Bool.or_true, hrun, pure, Except.pure, Option.toList_some,
+        List.cons_append, List.nil_append]
+
+private theorem Table.fitting_fitting (room : Nat) (all : List Field) : Table.fitting room (Table.fitting room all) = Table.fitting room all := by
+  induction all generalizing room with
+  | nil => rfl
+  | cons own more ih =>
+    by_cases h : sizeOf own ≤ room <;> simp [Table.fitting, h, ih]
+
+/-- spec 069 FR8: what an encoder writes behind the updates that it owes says just its fields too, when the last size is one that the decoder lets
+it have: each update is taken, and the table is the one that the encoder went by. -/
+theorem Encoder.run_updates (encoder : Encoder) (limit : Nat) (table : Table) (sizes : List Nat) (all : Fields)
+    (h : ∀ last, sizes.getLast? = some last → last ≤ limit) :
+    ∃ after, run limit false table (updates sizes ++ encoder.pickAll (table.resizeAll sizes) all) = .ok (after, all) := by
+  unfold updates Table.resizeAll
+  cases hl : sizes.getLast? with
+  | none => exact encoder.run_pickAll limit false table all
+  | some last =>
+    have hlast : last ≤ limit := h last hl
+    obtain ⟨after, hrun⟩ := encoder.run_pickAll limit false ((table.resize (sizes.foldl min last)).resize last) all
+    refine ⟨after, ?_⟩
+    by_cases hless : sizes.foldl min last < last
+    · have hleast : sizes.foldl min last ≤ limit := Nat.le_trans (Nat.le_of_lt hless) hlast
+      simp [hless, run, step, hleast, hlast, hrun, bind, Except.bind, pure, Except.pure]
+    · have hle : ∀ (all : List Nat) (most : Nat), all.foldl min most ≤ most := by
+        intro all
+        induction all with
+        | nil => exact fun _ => Nat.le_refl _
+        | cons one more ih => exact fun most => Nat.le_trans (ih _) (Nat.min_le_left _ _)
+      have hsame : sizes.foldl min last = last := Nat.le_antisymm (hle sizes last) (Nat.le_of_not_lt hless)
+      have htwice : (table.resize last).resize last = table.resize last := by simp [Table.resize, Table.fitting_fitting]
+      rw [hsame, htwice] at hrun
+      simp [hsame, htwice, run, step, hlast, hrun, bind, Except.bind, pure, Except.pure]
+
+/-- spec 069 FR8: a field whose name an encoder keeps out of the tables is a literal that is never indexed, whatever the tables have, and it leaves
+them as they are. -/
+theorem Encoder.pick_sensitive (encoder : Encoder) (limit : Nat) (table : Table) (own : Field) (h : encoder.sensitive.contains own.name = true) :
+    neverIndexed [encoder.pick table own] = [true] ∧ step limit table (encoder.pick table own) = .ok (table, some own) := by
+  rcases encoder.pick_cases table own with ⟨_, _, _, hs⟩ | ⟨name, hpick, hname⟩
+  · rw [h] at hs; cases hs
+  · simp only [h, ↓reduceIte] at hpick
+    rw [hpick]
+    exact ⟨rfl, by rw [step_literal limit table _ name _ own hname rfl]; rfl⟩
 
 end Net.Hpack

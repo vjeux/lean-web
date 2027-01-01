@@ -1,0 +1,13 @@
+# A client that says with a GOAWAY that it ends "can discard frames for streams initiated by the receiver with identifiers higher than the identified last stream" (RFC 9113 §6.8), and this promise is not above it.
+
+SETTINGS; GET /; goaway 0 2; PUSH_PROMISE+END_HEADERS 1 2 {:method: GET, :scheme: http, :authority: a.test, :path: /b}
+
+standard:
+1: open
+2: pushed [:method: GET; :scheme: http; :authority: a.test; :path: /b], open
+the client leaves with streams up to 2
+the connection goes on
+node:
+1: open
+the client leaves with streams up to 2
+the connection goes on

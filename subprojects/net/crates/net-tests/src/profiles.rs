@@ -6,6 +6,7 @@
 //! request's own content, which goes out in chunks. What a server reads stands behind `requests`, `requests "GET / HTTP/1.1\r\n\r\n"`, and behind `answers` where the case is about the status codes
 //! with which it answers: a server that has the methods of RFC 9110, and Node's own. For HTTP/2 a case has requests and the frames of the server, by their names in RFC 9113 with
 //! their flags, their stream and what is in them: a number, some numbers, bytes in quotes or in digits behind `0x`, each with `*` behind it for how often it comes, or fields: `SETTINGS; GET /; HEADERS+END_HEADERS 1 {:status: 200}`.
+//! `goaway 2 0 "why"` is the program itself, which ends the connection with a code, the last stream that it takes, or 0 for the one that came last, and bytes for who looks for a fault.
 //!
 //! A profile gives a line for each request of HTTP/1.1, or for each message that a server reads, and for HTTP/2 one for each stream and one for the connection. A case of TLS is an offer, `1.0 c013 ECDHE-RSA-AES128-SHA`, and says
 //! what becomes of it; with `1024` behind it, the server's group for Diffie-Hellman has so few bits.
@@ -26,7 +27,7 @@ const STANDARD: &str = "standard";
 const NODE: &str = "node";
 
 /// What Node does against a text and its profile here has nothing for, since that is for the comparison alone and these would be Lean for nobody (spec 069 DEC-15): only Node itself is held to them.
-const ONLY_IN_NODE: [&str; 9] = [
+const ONLY_IN_NODE: [&str; 11] = [
     "rfc8336/a-set-of-129-origins",
     "rfc8336/an-origin-that-is-none",
     "rfc8996/tls-1-0",
@@ -34,6 +35,8 @@ const ONLY_IN_NODE: [&str; 9] = [
     "rfc9112/a-method-that-nobody-has",
     "rfc9112/a-target-of-70-kib",
     "rfc9112/the-beginning-of-another-response",
+    "rfc9113/our-goaway-below-a-stream-that-was-taken",
+    "rfc9113/our-goaway-with-an-error",
     "rfc9325/a-prime-of-1024-bits",
     "rfc9325/a-suite-that-encrypts-nothing",
 ];
@@ -271,6 +274,13 @@ impl Input {
         let mut steps = Vec::new();
         for words in &statements {
             let name = words[0].split('+').next().unwrap_or("");
+            if name == "goaway" {
+                let [_, code, rest @ ..] = &words[..] else { bail!("`goaway` has a code") };
+                let last = rest.first().map_or(Ok(0), |last| last.parse())?;
+                let data = rest.get(1).map_or(Ok(Vec::new()), |data| string(data))?;
+                steps.push(http2::Step::Goaway(http2::Goaway { code: code.parse()?, last, data }));
+                continue;
+            }
             // `frame` refuses a type that is none.
             if kind_of(name).is_some() || name.starts_with("TYPE_") {
                 steps.push(http2::Step::Frames(vec![frame(words)?]));
@@ -484,7 +494,7 @@ mod tests {
             .iter()
             .filter_map(|step| match step {
                 http2::Step::Frames(all) => Some(&all[0]),
-                http2::Step::Request(_) => None,
+                _ => None,
             })
             .collect();
         assert_eq!((own.steps.len(), frames.len()), (5, 4));
@@ -503,10 +513,17 @@ mod tests {
         };
         let kinds = own.steps.iter().filter_map(|step| match step {
             http2::Step::Frames(all) => Some((all[0].kind, all[0].flags)),
-            http2::Step::Request(_) => None,
+            _ => None,
         });
         assert_eq!(kinds.collect::<Vec<_>>(), [(12, 16), (10, 0), (11, 9)]);
-        for wrong in ["TYPE_X 1", "DATA+MORE 1", "DATA+0x100 1", "DATA 1 x", "GET"] {
+        let Input::Http2(own) = Input::read("rfc9113", r#"SETTINGS; goaway 2; goaway 0 4 "a""#).unwrap()
+        else {
+            panic!()
+        };
+        let goaway =
+            |code, last, data: &[u8]| http2::Step::Goaway(http2::Goaway { code, last, data: data.to_vec() });
+        assert_eq!(own.steps[1..], [goaway(2, 0, b""), goaway(0, 4, b"a")]);
+        for wrong in ["TYPE_X 1", "DATA+MORE 1", "DATA+0x100 1", "DATA 1 x", "GET", "goaway", "goaway x"] {
             assert!(Input::read("rfc9113", wrong).is_err(), "{wrong}");
         }
     }

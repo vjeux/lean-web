@@ -2773,6 +2773,31 @@ Those about the network were seen with Node 26.15.1 (llhttp 9.5.0, nghttp2 1.71.
 - **Node** takes every byte in a path but control characters and a space, and in a host every byte that stands in some host.
 - **Tests**: `tests/profiles/rfc9113/a-promise-with-a-wrong-path.case`.
 
+### A client that ends a connection takes the pushes up to the last stream that it has said (RFC 9113 §6.8)
+
+- **The standard**: “After sending a GOAWAY frame, the sender can discard frames for streams initiated by the receiver with identifiers higher than the identified last stream.” Nothing lets it discard the others.
+- **Node** passes over every `PUSH_PROMISE` behind its own `GOAWAY`, and the server is not told. That shows in a program that says with `session.goaway(0, 100)` that it still takes the next ones.
+- **Tests**: `tests/profiles/rfc9113/a-promise-up-to-our-last-stream.case`.
+
+### A `PING` gets an answer as long as the connection is there (RFC 9113 §6.7)
+
+- **The standard**: “Receivers of a PING frame that does not include an ACK flag MUST send a PING frame with the ACK flag set in response, with an identical frame payload.”
+- **Node** reads nothing more once its session has sent or got a `GOAWAY` and has no open stream, so that a `PING` gets no answer. The connection stays open until the program closes it.
+- **Tests**: `tests/profiles/rfc9113/a-ping-behind-our-goaway.case`.
+
+### A `GOAWAY` with an error is the end of the connection (RFC 9113 §5.4.1)
+
+- **The standard**: “After sending the GOAWAY frame for an error condition, the endpoint MUST close the TCP connection.”
+- **Node** goes on with its streams when a program says `session.goaway(2)`, and its documentation says so.
+- **Tests**: `tests/profiles/rfc9113/our-goaway-with-an-error.case`.
+
+### A `GOAWAY` names no lower stream than one that a program has got (RFC 9113 §8.7)
+
+- **The standard**: “If frames that are on a stream are passed to the application layer for any stream, then REFUSED_STREAM MUST NOT be used for that stream, and a GOAWAY frame MUST include a stream identifier that is greater than or equal to the given stream identifier.”
+- **Here** a lower one that a program gives to `session.goaway` counts as the last stream that it has got.
+- **Node** sends what the program gives, and the streams above it end with REFUSED_STREAM, also those with which the program has begun something.
+- **Tests**: `tests/profiles/rfc9113/our-goaway-below-a-stream-that-was-taken.case`.
+
 ### An `ALTSVC` frame in a wrong place is ignored (RFC 7838 §4)
 
 - **The standard**: “An ALTSVC frame on stream 0 with empty (length 0) "Origin" information is invalid and MUST be ignored. An ALTSVC frame on a stream other than stream 0 containing non-empty "Origin" information is invalid and MUST be ignored.”

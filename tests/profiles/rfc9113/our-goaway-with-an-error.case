@@ -1,0 +1,12 @@
+# "After sending the GOAWAY frame for an error condition, the endpoint MUST close the TCP connection" (RFC 9113 §5.4.1), also when a program asks for it.
+
+SETTINGS; GET /; goaway 2; HEADERS+END_HEADERS+END_STREAM 1 {:status: 200}
+
+standard:
+1: not done
+the client leaves with streams up to 0
+the connection fails with INTERNAL_ERROR
+node:
+1: final [:status: 200], done
+the client leaves with streams up to 0
+the connection goes on

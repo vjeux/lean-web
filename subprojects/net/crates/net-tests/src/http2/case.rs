@@ -159,6 +159,19 @@ pub enum Step {
     Request(Request),
     /// Frames of the server.
     Frames(Vec<Frame>),
+    /// The program itself says that the connection ends.
+    Goaway(Goaway),
+}
+
+/// What `goaway` of a session of Node takes.
+#[derive(Clone, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[serde(deny_unknown_fields, rename_all = "camelCase")]
+pub struct Goaway {
+    pub code: u32,
+    /// The last stream that is still taken, and the one that was taken last when it is 0.
+    pub last: u32,
+    #[serde(with = "hex")]
+    pub data: Vec<u8>,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
@@ -576,10 +589,17 @@ impl Case {
     pub fn is_whole(&self) -> bool {
         let frames = self.steps.iter().filter_map(|step| match step {
             Step::Frames(all) => Some(all),
-            Step::Request(_) => None,
+            Step::Request(_) | Step::Goaway(_) => None,
         });
         let is_of_block = |own: &&Frame| [HEADERS, PUSH_PROMISE, CONTINUATION].contains(&own.kind);
         frames.flatten().rfind(is_of_block).is_none_or(|own| own.flags & END_HEADERS != 0)
+    }
+
+    /// Whether a head can come in pieces, in bytes or in frames. nghttp2 finds what is wrong with such a one before all of it is there.
+    pub fn has_pieces(&self) -> bool {
+        let is_cut = |own: &Frame| own.kind == HEADERS && own.flags & END_HEADERS == 0;
+        self.piece > 0
+            || self.steps.iter().any(|step| matches!(step, Step::Frames(all) if all.iter().any(is_cut)))
     }
 
     /// Whether a frame is wrong in two ways: too short for its priority, and too long in its padding. Which one a client names is its own choice.
@@ -600,7 +620,7 @@ impl Case {
             .iter()
             .filter_map(|step| match step {
                 Step::Frames(all) => Some(all),
-                Step::Request(_) => None,
+                Step::Request(_) | Step::Goaway(_) => None,
             })
             .flatten()
             .collect();
@@ -647,6 +667,12 @@ impl Case {
             let request = Request { trailers: Vec::new(), ..Request::random(random) };
             left.push(answer(random, last, &request.method));
             steps.push(Step::Request(request));
+            if piece == 0 && random.percent(2) {
+                // What Node does against the text with other values is in `tests/profiles/rfc9113/`.
+                let size = random.pick(&[0, 3, 16_376, 16_377]);
+                let last = random.pick(&[0, 10, 3]);
+                steps.push(Step::Goaway(Goaway { code: 0, last, data: random.bytes(size) }));
+            }
             // Some of the frames, those of several streams between each other.
             let mut out = Vec::new();
             for _ in 0..random.below(12) {
@@ -679,7 +705,12 @@ impl Case {
                 _ => drop(all[place].payload.pop()),
             }
         }
-        Case { settings, steps, answers: Vec::new(), piece }
+        let mut own = Case { settings, steps, answers: Vec::new(), piece };
+        // Where nothing is left to do behind such an end nghttp2 stops, in the middle of a head too.
+        if own.has_pieces() {
+            own.steps.retain(|step| !matches!(step, Step::Goaway(_)));
+        }
+        own
     }
 
     pub fn smaller(&self) -> Vec<Case> {
@@ -696,6 +727,7 @@ impl Case {
         for i in (0..self.steps.len()).rev() {
             with(&|own| drop(own.steps.remove(i)));
             match &self.steps[i] {
+                Step::Goaway(_) => {}
                 Step::Request(request) => {
                     let change = |change: &dyn Fn(&mut Request)| {
                         let mut request = request.clone();

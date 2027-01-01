@@ -338,6 +338,14 @@ def run (limit : Nat) : (isBehind : Bool) → Table → List Representation → 
 def decode (limits : Limits) (limit : Nat) (table : Table) (block : Bytes) : Except Error (Table × Fields) := do
   run limit false table (← readAll limits (block.size + 1) block.toList)
 
+/-- Which fields of representations nobody may ever put into a table, an answer for each: "when a peer sends a header field that it received
+represented as a literal header field never indexed, it MUST use the same representation to forward this header field" (RFC 7541, 6.2.3). -/
+def neverIndexed (all : List Representation) : List Bool :=
+  all.filterMap fun
+    | .resize _ => none
+    | .literal .never _ _ => some true
+    | _ => some false
+
 /-- The bytes of representations. -/
 def encode (all : List Representation) : Bytes :=
   ⟨(all.flatMap Representation.write).toArray⟩
@@ -352,5 +360,54 @@ def updates (sizes : List Nat) : List Representation :=
   | some last =>
     let least := sizes.foldl min last
     if least < last then [.resize least, .resize last] else [.resize last]
+
+/-- The table of an encoder behind these updates. -/
+def Table.resizeAll (table : Table) (sizes : List Nat) : Table :=
+  match sizes.getLast? with
+  | none => table
+  | some last => (table.resize (sizes.foldl min last)).resize last
+
+/-! ## An encoder -/
+
+/-- An encoder that writes a field by its place wherever a table has it, and what else it chooses. It is one of many: the text lets them
+"produce any encoding that this definition permits" (RFC 7541, 2), so whoever sends fields can also pick the representations himself. -/
+structure Encoder where
+  /-- What a literal does to the table, when its field is not `sensitive`. -/
+  indexing : Indexing := .incremental
+  /-- Strings are in HPACK's code. -/
+  isHuffman : Bool := true
+  /-- The names of the fields that never get into a table: "An encoder might also choose not to index values for header fields that are
+  considered to be highly valuable or sensitive to recovery, such as the Cookie or Authorization header fields" (RFC 7541, 7.1.3), and who sends
+  on what came as `Event.sensitive` adds its names. -/
+  sensitive : List Bytes := ["authorization", "cookie"].map String.toUTF8
+deriving DecidableEq, Repr, Inhabited
+
+/-- The first place of both tables whose field is such a one. -/
+def Table.place? (table : Table) (is : Field → Bool) : Option Nat :=
+  (List.range' 1 (staticTable.length + table.entries.length)).find? fun index => (table.at? index).any is
+
+/-- A field by its place where a table has it, by the place of its name where a table has that, and else plainly. One that is sensitive is a
+literal that is never indexed, whatever the tables have: "Implementations can also choose to protect sensitive header fields by not compressing
+them and instead encoding their value as literals" (RFC 7541, 7.1.3). -/
+def Encoder.pick (encoder : Encoder) (table : Table) (own : Field) : Representation :=
+  let isSensitive := encoder.sensitive.contains own.name
+  match if isSensitive then none else table.place? (· == own) with
+  | some index => .indexed index
+  | none =>
+    let name : Name := match table.place? (·.name == own.name) with
+      | some index => .index index
+      | none => .literal { bytes := own.name, isHuffman := encoder.isHuffman }
+    .literal (if isSensitive then .never else encoder.indexing) name { bytes := own.value, isHuffman := encoder.isHuffman }
+
+/-- All fields of a block one after the other, each with the table as those before it have left it. They say just these fields to a decoder
+(`Encoder.run_pickAll`). -/
+def Encoder.pickAll (encoder : Encoder) (table : Table) : Fields → List Representation
+  | [] => []
+  | own :: more =>
+    let next := encoder.pick table own
+    let after := match step 0 table next with
+      | .ok (table, _) => table
+      | .error _ => table
+    next :: encoder.pickAll after more
 
 end Net.Hpack

@@ -36,6 +36,22 @@ def answered (own : Server) (frames : List Frame) : List (Nat × Nat) := codes (
 def get (id : Nat := 1) (isEnd : Bool := true) (more : List (String × String) := []) (method : String := "GET") : Frame :=
   head ([(":method", method), (":scheme", "https"), (":authority", "example.org"), (":path", "/a")] ++ more) isEnd id
 
+/-- spec 069 FR8: what a server says when it ends a connection (RFC 9113, 6.8), with a last stream of the client that it still takes; and how it
+skips streams of its own (RFC 9113, 5.1.1). -/
+def ends_that_a_server_says : Bool :=
+  let own := (got served [get 1, get 3]).1
+  let said (step : Option (Server × List Frame)) : Option (Nat × Nat × Nat × Bool) := step.bind fun (own, frames) => match frames with
+    | [.goaway frame] => some (frame.last_stream_id, frame.error_code, frame.additional_debug_data.size, own.own.isClosed)
+    | _ => none
+  said (own.tellEnd 0) == some (3, 0, 0, false) && said (own.tellEnd 11 "why".toUTF8 (some (2 ^ 31 - 1))) == some (2 ^ 31 - 1, 11, 3, true) &&
+    said (own.tellEnd 0 .empty (some 1)) == some (3, 0, 0, false) && (own.tellEnd 0 .empty (some 4)).isNone &&
+  said (own.announceEnd.bind fun (own, _) => own.tellEnd 0 .empty (some 5)) == some (5, 0, 0, false) &&
+  ((own.tellEnd 0 .empty (some 5)).map fun (own, _) => (got own [get 5, get 7]).2.2) == some ["GET /a", "done"] &&
+  (own.skipTo 3).isNone && (own.skipTo 0).isNone && ((own.skipTo 8).map (·.own.lastPromised)) == some 6 &&
+    ((own.skipTo 8).bind (·.skipTo 6)).isNone
+
+#guard ends_that_a_server_says
+
 /-- spec 069 FR8: a server can choose too that an error of a stream ends the connection (RFC 9113, 5.4.1): a request too many, of which nobody has
 heard, and one that is wrong. -/
 def errors_of_streams_can_end_a_server : Bool :=
@@ -68,8 +84,8 @@ def client_and_server : Bool :=
     let (server, _) := server.leave
     return (events.map short, seen.map short, rest.isEmpty && server.isDone && !client.isClosed &&
       client.streams.all (·.state = .closed))
-  run == some (["room", "POST /resource", "content 123", "done"],
-    ["100 1", "200 content-type, trailer", "content 123", "trailers foo", "done"], true)
+  run == some (["room", "settings", "acknowledged", "POST /resource", "content 123", "done"],
+    ["acknowledged", "100 1", "200 content-type, trailer", "content 123", "trailers foo", "done"], true)
 
 #guard client_and_server
 
@@ -85,7 +101,7 @@ def beginning_of_a_server : Bool :=
   let wrong (text : String) : List (Nat × Nat) := codes (own.received text.toUTF8).1.2.1
   (Server.start {} []).map (·.2) == some ⟨#[0, 0, 0, 4, 0, 0, 0, 0, 0]⟩ &&
     (Server.start {} (push 1)).isNone && (Server.start {} (push 0)).isSome &&
-  slowly.2.1.map short == ["room", "GET /a", "done"] && slowly.1.own.peer.enablePush &&
+  slowly.2.1.map short == ["room", "settings", "GET /a", "done"] && slowly.1.own.peer.enablePush &&
     slowly.1 == (own.received all).1.1 &&
   wrong "GET / HTTP/1.1\r\n\r\n" == [(1001, 0)] && wrong "PRI *" == [] && wrong "PRX" == [(1001, 0)] &&
   codes (own.received (preface ++ bytes [get])).1.2.1 == [(1001, 0)] &&

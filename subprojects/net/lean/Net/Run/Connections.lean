@@ -30,15 +30,17 @@ bytes in hexadecimal digits:
   `origins` the connection is; and `announce` says that the end comes, which `leave` is.
 - `request` sends one: `method`, `uri` and `fields`; then its `content`, or `parts` of it with `trailers`, in HTTP/1.1, whose
   `habit` says how it wants its connections, and `isProxied` that it goes to a proxy. In HTTP/2 `hasContent` says that more
-  comes, `protocol` is that of an extended CONNECT, `isWebSocket` that this is one, `indexing` and `huffman` say how its fields
-  are written, and `priority` is that of RFC 7540, `[<exclusive>, <stream>, <weight>]`. `isServer` says that the request is for
+  comes, `protocol` is that of an extended CONNECT, `isWebSocket` that this is one, `indexing`, `huffman` and the names in `sensitive`
+  say how its fields are written (`Net.Hpack.Encoder`), and `priority` is that of RFC 7540, `[<exclusive>, <stream>, <weight>]`. `isServer` says that the request is for
   the server and not for one of its resources.
 - `receive` has `bytes` of the server, `end` says that its side is over, and `isBroken` that it broke off.
 - `wait` says how many milliseconds, `time`, have gone by since a request of HTTP/1.1 whose content waits for `100 Continue`,
   which its `waits` said; a client waits for `most` of them.
-- In HTTP/2 there are `data` for a `stream` with `isEnd` and `padding`, `trailers`, `room` for a stream or for the whole
+- In HTTP/2 there are `data` for a `stream` with `isEnd` and `padding`, which a head can have too, `trailers`, `skip` with the number that
+  the next `stream` gets, `room` for a stream or for the whole
   connection, `cancel` with a `code`, `closeTunnel` and `breakTunnel`, `prioritize` with a `value`, `ping`, `settings`, `leave`,
-  `calm` and `timeout`.
+  which can say a `code`, `bytes` for who looks for a fault, and the `last` stream that is taken, `calm` and `timeout`. The names of the
+  fields that are never to be indexed come as `sensitive` in front of the head that has them.
 
 The answer has the bytes for the server, `out`, the `events`, and what can go on: `canSend` or `canOpen`. For responses of
 HTTP/1.1 `left` has the transfer codings that are still to be taken off, and a request comes back as the `message` that it is.
@@ -319,10 +321,15 @@ def eventOf2 : Http2.Event → Json
   | .reset id code canRetry => event "reset" [("stream", ofNat id), ("code", ofNat code), ("canRetry", .bool canRetry)]
   | .promised id on request => event "promised" [("stream", ofNat id), ("on", ofNat on), ("request", headOf2 request)]
   | .failed code => event "failed" [("code", ofNat code)]
-  | .leaving code => event "leaving" [("code", ofNat code)]
+  | .leaving code last debug => event "leaving" ([("code", ofNat code), ("last", ofNat last)] ++
+      if debug.size = 0 then [] else [("bytes", .ofHex debug)])
   | .prioritized id priority => event "prioritized" [("stream", ofNat id), ("priority", .ofBytes priority.write)]
   | .pong data => event "pong" [("bytes", .ofHex data)]
+  | .ping data => event "ping" [("bytes", .ofHex data)]
+  | .sensitive id names => event "sensitive" [("stream", ofNat id), ("names", .arr (names.map .ofBytes))]
   | .room => event "room"
+  | .settings => event "settings"
+  | .acknowledged => event "acknowledged"
   | .unread id size => event "unread" [("stream", ofOption ofNat id), ("size", ofNat size)]
   | .extension (.alternatives about value) =>
     let (id, origin) : Option Nat × Option Origin := match about with
@@ -349,14 +356,22 @@ def priority? (r : Json) : Except String (Option (Bool × Nat × Nat)) :=
     | .arr [.bool isExclusive, .num (.ofNat on), .num (.ofNat weight)] => some (some (isExclusive, on, weight))
     | _ => none) none
 
-/-- How the fields of a block are written: by an encoder of `Net.Run.pick`. -/
+/-- How the fields of a block are written: by the encoder that is asked for. -/
 def picked (r : Json) (own : Http2.Connection) (fields : Fields) : Except String (List Hpack.Representation) := do
-  let indexing ← match r.field? "indexing" with
-    | none => pure Hpack.Indexing.incremental
-    | some _ => oneOf indexings r "indexing"
-  -- The sizes that are owed come in front, and count for the table.
-  let table := own.encoderSizes.foldl (·.resize ·) own.encoder
-  return pickAll table indexing (← flag r "huffman" true) fields
+  return own.pick (← encoder r) fields
+
+/-- The frames of a head, with the `padding` that it is to have. -/
+def padded (r : Json) (own : Http2.Connection) (frames : List Http2.Frame) : Except String (Option (List Http2.Frame)) := do
+  return match ← nat? r "padding" with
+    | none => some frames
+    | some padding => Http2.padHead own.peer.maxFrameSize padding frames
+
+/-- And what a step gives with them. -/
+def padsHead {own : Type} (r : Json) (before : Http2.Connection) (step : Option (own × List Http2.Frame)) :
+    Except String (Option (own × List Http2.Frame)) := do
+  match step with
+  | none => return none
+  | some (after, frames) => return (← padded r before frames).map fun frames => (after, frames)
 
 def request2 (r : Json) (stack : Http2.Stack) (rest : Bytes) : Except String (Json × Option Http) := do
   let own := stack.own
@@ -377,9 +392,14 @@ def request2 (r : Json) (stack : Http2.Stack) (rest : Bytes) : Except String (Js
     match own.request head hasContent picked (priority := ← priority? r) (known := known) with
     | none => return (refused "isRefused", some (.two stack rest))
     | some (after, id, frames) =>
+      let some frames ← padded r own frames | return (refused "notNow", some (.two stack rest))
       let more := [("stream", ofNat id), ("mayBeEarly", .bool (Http2.mayBeEarly head hasContent)),
         ("promised", ofOption ofNat (own.promisedFor? head))]
       return answer2 { stack with own := after } rest frames [] (more := more)
+
+/-- What a program says itself when it ends a connection: the code, more for who looks for a fault, and the last stream that it takes. -/
+def ending (r : Json) : Except String (Nat × Bytes × Option Nat) := do
+  return ((← nat? r "code").getD 0, ← r.getD "bytes" Json.hex? .empty, ← nat? r "last")
 
 /-- What a server may answer for: any address, or only those whose authority is one of `hosts`. -/
 def authority (r : Json) : Except String (Http2.Head → Bool) := do
@@ -408,7 +428,8 @@ def ask2 (r : Json) (stack : Http2.Stack) (rest : Bytes) (ask : String) : Except
     let known ← knowledge r
     let fields ← fields r
     let written := ((own.stream? (← id)).bind fun stream => Http2.trailers? known stream.said fields).getD []
-    return sent (own.sendTrailers (← id) known fields (← picked r own written))
+    return sent (← padsHead r own (own.sendTrailers (← id) known fields (← picked r own written)))
+  | "skip" => return sent ((own.skipTo (← nat r "stream")).map fun after => (after, []))
   | "room" => return sent (own.giveRoom (← nat? r "stream") (← nat r "size"))
   | "cancel" =>
     let code ← nat? r "code"
@@ -422,7 +443,9 @@ def ask2 (r : Json) (stack : Http2.Stack) (rest : Bytes) (ask : String) : Except
     | some frame => return answer2 stack.pinged rest [frame] []
     | none => return sent none
   | "settings" => return sent (own.changeSettings (← settings r))
-  | "leave" => return sent (some own.leave)
+  | "leave" =>
+    let isSaid := ["code", "bytes", "last"].any fun name => (r.field? name).isSome
+    return sent (← if isSaid then do let (code, debug, last) ← ending r; pure (own.tellEnd code debug last) else pure (some own.leave))
   | "calm" => return sent (some (own.calm (← nat r "size"), []))
   | "timeout" => return outcome own.settingsTimeout
   | "end" => let (after, events) := own.ended; return answer2 { stack with own := after } .empty [] events
@@ -459,13 +482,14 @@ def askServer (r : Json) (server : Http2.Server) (rest : Bytes) (ask : String) :
     let known ← knowledge r
     let method := ((server.own.stream? (← id)).map (·.inbound.method)).getD .empty
     let written := (Http2.responseFields? known method status headers).getD []
-    return sent (server.respond (← id) status headers (← flag r "isEnd") (← picked r server.own written) known)
+    return sent (← padsHead r server.own (server.respond (← id) status headers (← flag r "isEnd") (← picked r server.own written) known))
+  | "skip" => return sent ((server.skipTo (← nat r "stream")).map fun after => (after, []))
   | "data" => return sent (server.sendData (← id) ((← bytes? r "content").getD .empty) (← flag r "isEnd") (← nat? r "padding"))
   | "trailers" =>
     let known ← knowledge r
     let fields ← fields r
     let written := ((server.own.stream? (← id)).bind fun stream => Http2.trailers? known stream.said fields).getD []
-    return sent (server.sendTrailers (← id) known fields (← picked r server.own written))
+    return sent (← padsHead r server.own (server.sendTrailers (← id) known fields (← picked r server.own written)))
   | "promise" =>
     let known ← knowledge r
     let request := Http2.Head.of (← bytes r "method") (← uri r "uri") false (← fields r)
@@ -473,7 +497,7 @@ def askServer (r : Json) (server : Http2.Server) (rest : Bytes) (ask : String) :
     let on ← nat r "on"
     let isAuthoritative ← authority r
     let made := request.bind fun request => server.promise isAuthoritative on request picked known
-    return sent (made.map fun (after, _, frames) => (after, frames)) [("stream", ofOption ofNat (made.map (·.2.1)))]
+    return sent (← padsHead r server.own (made.map fun (after, _, frames) => (after, frames))) [("stream", ofOption ofNat (made.map (·.2.1)))]
   | "room" => return sent (server.giveRoom (← nat? r "stream") (← nat r "size"))
   | "cancel" => return sent (server.abort (← id) ((← nat? r "code").getD Http2.ErrorCode.CANCEL))
   | "closeTunnel" => return sent (server.closeTunnel (← id))
@@ -492,7 +516,9 @@ def askServer (r : Json) (server : Http2.Server) (rest : Bytes) (ask : String) :
     let all := (← strings r "origins").mapM fun own => Origin.parse? own.toUTF8
     return sent ((all.bind server.tellOrigins).map fun frames => (server, frames))
   | "announce" => return sent server.announceEnd
-  | "leave" => return sent (some server.leave)
+  | "leave" =>
+    let isSaid := ["code", "bytes", "last"].any fun name => (r.field? name).isSome
+    return sent (← if isSaid then do let (code, debug, last) ← ending r; pure (server.tellEnd code debug last) else pure (some server.leave))
   | "calm" => return sent (some (server.calm (← nat r "size"), []))
   | "timeout" => let (after, frames, events) := server.settingsTimeout; return answer after rest frames events
   | "end" => let (after, events) := server.ended; return answer after .empty [] events

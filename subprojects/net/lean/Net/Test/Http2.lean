@@ -86,10 +86,15 @@ def short : Event → String
   | .reset id code canRetry => s!"reset {id} {code} {canRetry}"
   | .promised id on head => s!"promised {id} on {on} {String.fromUTF8! (head.path.getD .empty)}"
   | .failed code => s!"failed {code}"
-  | .leaving code => s!"leaving {code}"
+  | .leaving code last debug => s!"leaving {code}" ++ (if last = 2 ^ 31 - 1 || last = 0 then "" else s!" up to {last}") ++
+      if debug.size = 0 then "" else s!": {String.fromUTF8! debug}"
   | .prioritized id priority => s!"prioritized {id} {String.fromUTF8! priority.write}"
   | .pong _ => "pong"
+  | .ping data => s!"ping {String.fromUTF8! data}"
+  | .sensitive id names => s!"sensitive on {id}: {", ".intercalate (names.map String.fromUTF8!)}"
   | .room => "room"
+  | .settings => "settings"
+  | .acknowledged => "acknowledged"
   | .unread _ size => s!"unread {size}"
   | .extension (.alternatives (.stream id) value) => s!"alternatives of {id}: {String.fromUTF8! value}"
   | .extension (.alternatives (.origin own) value) => s!"alternatives of {String.fromUTF8! own.ascii}: {String.fromUTF8! value}"
@@ -279,6 +284,82 @@ def promise (on id : Nat) : Frame :=
                   block [(":method", "GET"), (":scheme", "https"), (":authority", "example.org"), (":path", "/a")],
                     end_headers_flag := true }
 
+/-- spec 069 FR8: fields that a peer never puts into a table are told in front of the message that has them (RFC 7541, 6.2.3), and an encoder
+with the same names writes them so, whatever its table has; `authorization` and `cookie` are two of them when nobody says any. -/
+def fields_that_are_never_indexed : Bool :=
+  let never (name value : String) : Hpack.Representation := .literal .never (.literal { bytes := name.toUTF8 }) { bytes := value.toUTF8 }
+  let told (own : Connection) (frames : List Frame) : List String := (own.received (fun _ => true) (bytes frames)).1.2.2.map short
+  let all (id : Nat) (fields : List Hpack.Representation) (isEnd : Bool := false) : Frame :=
+    .headers { stream_identifier := id, field_block_fragment := Hpack.encode fields, end_stream_flag := isEnd, end_headers_flag := true }
+  let own := ((asked (begun [] { takesPushes := true }) "GET" "https://example.org/" []).map (·.1)).getD {}
+  let get := plain [(":method", "GET"), (":scheme", "https"), (":authority", "example.org"), (":path", "/a")]
+  let promise : Frame := .push_promise { stream_identifier := 1, promised_stream_id := 2, end_headers_flag := true
+                                         field_block_fragment := Hpack.encode (get ++ [never "x" "5"]) }
+  told own [promise, all 1 ([.indexed 8, never "a" "1"] ++ plain [("b", "2")] ++ [never "a" "3"]), all 1 [never "t" "4"] true] ==
+    ["sensitive on 2: x", "promised 2 on 1 /a", "sensitive on 1: a, a", "200 a, b, a", "sensitive on 1: t", "trailers t", "done"] &&
+  -- Nobody hears of a message that is dropped, or that is wrong.
+  told (own.cancel 1).1 [all 1 [.indexed 8, never "a" "1"]] == [] && told own [all 1 [never "a" "1"]] == ["reset 1 1 false"] &&
+  (let text (own : String) : Hpack.Literal := { bytes := own.toUTF8, isHuffman := true }
+   let table : Hpack.Table := { entries := [field "b" "2", field "cookie" "c"] }
+   ({ sensitive := ["b".toUTF8] } : Hpack.Encoder).pickAll table [field "b" "2", field "cookie" "c", field ":method" "GET", field "d" "e"] ==
+     [.literal .never (.index 62) (text "2"), .indexed 63, .indexed 2, .literal .incremental (.literal (text "d")) (text "e")] &&
+   ({ indexing := .without, isHuffman := false } : Hpack.Encoder).pickAll table [field "b" "3", field "cookie" "c"] ==
+     [.literal .without (.index 62) { bytes := "3".toUTF8 }, .literal .never (.index 32) { bytes := "c".toUTF8 }]) &&
+  -- What an encoder picks goes out, behind the sizes that it owes too.
+  (let small := begun [{ identifier := SettingId.HEADER_TABLE_SIZE, value := 40 }]
+   ((Head.of "GET".toUTF8 (Uri.parse "https://example.org/a".toUTF8) false [field "authorization" "x", field "x" "y"]).bind fun head =>
+     small.request head false (small.pick {} (splitCookies head.fields))).isSome)
+
+#guard fields_that_are_never_indexed
+
+/-- spec 069 FR8: what a program says when it ends a connection (RFC 9113, 6.8): a code, data for who looks for a fault, and a last stream of the
+peer, which goes out no lower than one that was taken and never grows; and how it skips streams of its own (RFC 9113, 5.1.1). -/
+def ends_that_a_program_says : Bool :=
+  let said (step : Option (Connection × List Frame)) : Option (Nat × Nat × Nat × Bool) := step.bind fun (own, frames) => match frames with
+    | [.goaway frame] => some (frame.last_stream_id, frame.error_code, frame.additional_debug_data.size, own.isClosed)
+    | _ => none
+  let own := begun [] { takesPushes := true }
+  let pushed := behind (open_ own) [promise 1 2, promise 1 4]
+  let zeros (size : Nat) : Bytes := ⟨Array.replicate size 0⟩
+  said (own.tellEnd 0) == some (0, 0, 0, false) && said (own.tellEnd 2 "why".toUTF8) == some (0, 2, 3, true) &&
+    said (own.tellEnd 0 (zeros 16376)) == some (0, 0, 16376, false) && (own.tellEnd 0 (zeros 16377)).isNone && (own.tellEnd (2 ^ 32)).isNone &&
+  said (pushed.tellEnd 0) == some (4, 0, 0, false) && said (pushed.tellEnd 0 .empty (some 6)) == some (6, 0, 0, false) &&
+    said (pushed.tellEnd 0 .empty (some 2)) == some (4, 0, 0, false) &&
+    (pushed.tellEnd 0 .empty (some 5)).isNone && (pushed.tellEnd 0 .empty (some (2 ^ 31))).isNone &&
+  said ((pushed.tellEnd 0 .empty (some (2 ^ 31 - 2))).bind fun (own, _) => own.tellEnd 0) == some (4, 0, 0, false) &&
+    said ((pushed.tellEnd 0).bind fun (own, _) => own.tellEnd 2 .empty (some 8)) == some (4, 2, 0, true) &&
+  ((own.tellEnd 2).bind fun (own, _) => own.tellEnd 0).isNone &&
+  -- Who has said so can still send requests, and takes the promises up to its last stream; those above it nobody hears of.
+  ((own.tellEnd 0).bind fun (own, _) => asked own "GET" "https://example.org/" []).isSome &&
+  (((open_ own).tellEnd 0 .empty (some 2)).map fun (own, _) =>
+    (own.received (fun _ => true) (bytes [promise 1 2, promise 1 4, head [(":status", "200")] true 4, head [(":status", "204")] true 2])).1.2.2.map short) ==
+      some ["promised 2 on 1 /a", "204 ", "done"] &&
+  -- What comes of it at the other end, and a `PING` with its answer.
+  (seen own "GET" [.goaway { last_stream_id := 1, error_code := 0, additional_debug_data := "why".toUTF8 }]).1 == ["leaving 0 up to 1: why"] &&
+    (seen own "GET" [.ping { opaque_data := "12345678".toUTF8 }]) ==
+      (["ping 12345678"], [.ping { ack_flag := true, opaque_data := "12345678".toUTF8 }]) &&
+  (let next (id : Nat) : Option (Nat × State) := do
+     let skipped ← own.skipTo id
+     let (own, id, _) ← asked skipped "GET" "https://example.org/" []
+     return (id, (own.stateOf 3).1)
+   next 7 == some (7, .closed) && next 1 == some (1, .idle) && next 6 == none && next (2 ^ 31 + 1) == none &&
+     ((open_ own).skipTo 1).isNone && ((open_ own).skipTo 3).isSome)
+
+#guard ends_that_a_program_says
+
+/-- spec 069 FR8: whoever asked hears of the settings of the peer, and of those of its own that count now (RFC 9113, 6.5.3). -/
+def settings_that_are_told : Bool :=
+  let own := ((Connection.start {} []).map (·.1)).getD {}
+  let setting : Frame := .settings { setting := [{ identifier := SettingId.MAX_FRAME_SIZE, value := 20000 }] }
+  let told (frames : List Frame) : List String := (own.received (fun _ => true) (bytes frames)).1.2.2.map short
+  told [setting, .settings { ack_flag := true, setting := [] }] == ["room", "settings", "acknowledged"] &&
+    -- None are told that are wrong, and no acknowledgment of nothing.
+    told [.settings { setting := [{ identifier := SettingId.MAX_FRAME_SIZE, value := 1 }] }] == ["failed 1"] &&
+    told [setting, .settings { ack_flag := true, setting := [] }, .settings { ack_flag := true, setting := [] }] ==
+      ["room", "settings", "acknowledged", "failed 1"]
+
+#guard settings_that_are_told
+
 /-- spec 069 FR8: who chooses so ends the connection for an error of a stream, whichever it is (RFC 9113, 5.4.1): a head that is none, a message
 that ends too early, with a head or with data, content that is too long, an increment of 0, a window that gets too large, more data than there is
 room for, a promise that is wrong, one too many, and a pushed response too many. What a client does not want is no error and ends its stream. -/
@@ -299,6 +380,23 @@ def errors_of_streams_can_end_the_connection : Bool :=
   answered (open_ (begun [] { endsForStreams := true })) (bytes [promise 1 2]) == [(2, 8)]
 
 #guard errors_of_streams_can_end_the_connection
+
+/-- spec 069 FR8: a head with padding (RFC 9113, 6.2 and 6.6): at most 255 bytes, in a frame that the peer takes, and read as the same head. -/
+def heads_with_padding : Bool :=
+  let size (frames : List Frame) : Nat := (bytes frames).size
+  let whole (padding : Nat) : Bool := match asked begun "GET" "https://example.org/" [("a", "b")] with
+    | some (_, _, frames) => match padHead 16384 padding frames with
+      | some padded => size padded = size frames + 1 + padding && shown padded == shown frames &&
+          ((readFrame 16384 (bytes padded)).map fun (frame, _) => match frame with
+            | .ok (.headers head) => head.padding.size
+            | _ => 0) == some padding
+      | none => false
+    | none => false
+  let frame : Frame := .push_promise { stream_identifier := 1, promised_stream_id := 2, field_block_fragment := ⟨Array.replicate 100 0⟩ }
+  [0, 1, 255].all whole && !whole 256 && (padHead 105 0 [frame]).isSome && (padHead 105 1 [frame]).isNone && (padHead 106 1 [frame]).isSome &&
+    (padHead 16384 1 [data 1]).isNone
+
+#guard heads_with_padding
 
 /-- spec 069 FR1, FR8: frames that are wrong by their first nine bytes (RFC 9113, 4.2 and 6): the place comes before the size, a
 fixed size before the largest one, and neither a RST_STREAM nor an idle stream gets a RST_STREAM. -/

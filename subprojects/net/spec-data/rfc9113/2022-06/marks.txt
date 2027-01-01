@@ -572,7 +572,7 @@
   A PUSH_PROMISE frame will transition the server-initiated stream
 5.1.1/9 Net.Http2.Connection.stateOf, Net.Http2.State.receive
   When a stream transitions out of the "idle" state, all streams in the
-5.1.1/10 Net.Http2.Connection.stateOf, Net.Http2.State.receive
+5.1.1/10 Net.Http2.Connection.stateOf, Net.Http2.State.receive, Net.Http2.Connection.skipTo, Net.Http2.Server.skipTo
   That is, an endpoint may skip a stream identifier, with the effect being
 5.1.1/11 Net.Http2.Connection.request, Net.Http2.Connection.act
   Stream identifiers cannot be reused.
@@ -970,7 +970,7 @@
   Field Block Fragment: A field block fragment (Section 4.3).
 6.2/21 Net.Http2.HeadersFrame, Net.Http2.HeadersFrame.codec
   Padding: Padding octets that contain no application semantic value.
-6.2/22 Net.Http2.HeadersFrame, Net.Http2.HeadersFrame.codec
+6.2/22 Net.Http2.padHead, Net.Http2.HeadersFrame, Net.Http2.HeadersFrame.codec
   Padding octets MUST be set to zero when sending.
 6.2/23 Net.Http2.Choices, Net.Http2.Connection.receive
   A receiver is not obligated to verify padding but MAY treat non-zero
@@ -1272,7 +1272,7 @@
   Field Block Fragment: A field block fragment (Section 4.3) containing the
 6.6/16 Net.Http2.PushPromiseFrame, Net.Http2.PushPromiseFrame.codec
   Padding: Padding octets that contain no application semantic value.
-6.6/17 Net.Http2.PushPromiseFrame, Net.Http2.PushPromiseFrame.codec
+6.6/17 Net.Http2.padHead, Net.Http2.PushPromiseFrame, Net.Http2.PushPromiseFrame.codec
   Padding octets MUST be set to zero when sending.
 6.6/18 Net.Http2.Choices, Net.Http2.Connection.receive
   A receiver is not obligated to verify padding but MAY treat non-zero
@@ -1428,7 +1428,7 @@
   Activity on streams numbered lower than or equal to the last stream
 6.8/32 Net.Http2.Connection.leave
   The sender of a GOAWAY frame might gracefully shut down a connection by
-6.8/33 Net.Http2.Connection.leave
+6.8/33 Net.Http2.Connection.leave, Net.Http2.Connection.tellEnd
   An endpoint MAY send multiple GOAWAY frames if circumstances change.
 6.8/34 reader
   For instance, an endpoint that sends GOAWAY with NO_ERROR during graceful
@@ -1458,9 +1458,9 @@
   Failure to process these frames can cause flow control or field section
 6.8/47 Net.Http2.GoawayFrame, Net.Http2.Connection.fail
   The GOAWAY frame also contains a 32-bit error code (Section 7) that
-6.8/48 Net.Http2.GoawayFrame, Net.Http2.Connection.fail
+6.8/48 Net.Http2.GoawayFrame, Net.Http2.Connection.tellEnd
   Endpoints MAY append opaque data to the frame payload of any GOAWAY
-6.8/49 Net.Http2.GoawayFrame, Net.Http2.Connection.fail
+6.8/49 Net.Http2.GoawayFrame, Net.Http2.Event
   Additional debug data is intended for diagnostic purposes only and
 6.8/50 reader
   Debug information could contain security- or privacy-sensitive data.

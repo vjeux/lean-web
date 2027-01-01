@@ -18,7 +18,7 @@ structure Leeway where
   /-- What comes on a stream that is closed is dropped, however it was closed: "An endpoint can perform this minimal processing
   for all streams that are in the "closed" state" (RFC 9113, 5.1). It can also take a head or a promise there for an error of the
   connection, and by another sentence data there are one of the stream (RFC 9113, 6.1). The stream of such a promise is refused
-  (RFC 9113, 6.6), and behind a `GOAWAY` of ours no promise counts: nghttp2. -/
+  (RFC 9113, 6.6): nghttp2. -/
   dropsBehindEnd : Bool := false
   /-- What the path and the host of a promised request look like is asked with every scheme, where the text says it for `http` and
   `https` only (RFC 9113, 8.3.1): nghttp2. -/
@@ -99,6 +99,12 @@ structure Departures extends Leeway where
   /-- An `ALTSVC` frame on stream 0 without an origin, or on another stream with one, ends the connection with INTERNAL_ERROR, where it "MUST be
   ignored" (RFC 7838, 4): Node. -/
   endsForAltSvc : Bool := false
+  /-- Behind a `GOAWAY` of ours no promise counts, also one whose stream is not above the last one that the `GOAWAY` says, where "the sender can
+  discard frames for streams initiated by the receiver with identifiers higher than the identified last stream" (RFC 9113, 6.8): nghttp2. -/
+  dropsPromises : Bool := false
+  /-- Nothing that comes is read any more once one of the two has said that the connection ends and no stream is left, though the connection is
+  still there: a `PING` "MUST" get an answer then too (RFC 9113, 6.7): nghttp2. -/
+  stopsWhenDone : Bool := false
   /-- An `ORIGIN` frame is passed over with one of the last four flags and not with one of the first four, where RFC 8336, 2.2 says just the
   opposite: nghttp2. -/
   swapsOriginFlags : Bool := false
@@ -186,7 +192,7 @@ the table, which has moved already. -/
 def Stack.takeBlock (isAuthoritative : Head → Bool) (stack : Stack) (block : Block) : Outcome :=
   match stack.own.decode block.bytes with
   | none => stack.own.fail ErrorCode.COMPRESSION_ERROR
-  | some (own, fields) =>
+  | some (own, fields, sensitive) =>
     let own := { own with block := none }
     let trailing := if block.promised.isSome then none else (own.stream? block.id).bind fun stream =>
       stream.inbound.status.map fun status =>
@@ -230,7 +236,7 @@ def Stack.takeBlock (isAuthoritative : Head → Bool) (stack : Stack) (block : B
               field_block_fragment := bytes }
       let (own, frames, events) := own.receive isAuthoritative (.ok frame)
       let headers := told.filter (!isPseudo ·)
-      (own, frames, events.map fun
+      (own, frames, (tellSensitive (sensitive.filter told.contains) events).map fun
         | .part id (.interim status _) => .part id (.interim status headers)
         | .part id (.final status _) => .part id (.final status headers)
         | .part id (.trailers _) => .part id (.trailers headers)
@@ -261,8 +267,8 @@ def Stack.look (isAuthoritative : Head → Bool) (stack : Stack) (frame : Frame)
   | .headers head => isTooLate head.stream_identifier
   | .push_promise promise =>
     let promised := promise.promised_stream_id
-    if own.ending.isSome && departs.dropsBehindEnd && promise.end_headers_flag && own.ours.enablePush then
-      -- Behind a `GOAWAY` of ours no promise counts, whatever is wrong with it, but for what it does to the table.
+    if own.ending.isSome && departs.dropsPromises && promise.end_headers_flag && own.ours.enablePush then
+      -- No such promise counts, whatever is wrong with it, but for what it does to the table.
       match own.decode promise.field_block_fragment with
       | some (own, _) => some (own, [], [])
       | none => some (own.fail ErrorCode.COMPRESSION_ERROR)
@@ -294,7 +300,7 @@ def Stack.look (isAuthoritative : Head → Bool) (stack : Stack) (frame : Frame)
     if departs.checksLast && (last != 0 && last % 2 = 0 || own.goaway.any (· < last)) then
       some (own.fail ErrorCode.PROTOCOL_ERROR)
     else if departs.endsWithPeer && code != ErrorCode.NO_ERROR then
-      some (own.finish [.leaving (if departs.keepsCodes then code else knownCode code)])
+      some (own.finish [.leaving (if departs.keepsCodes then code else knownCode code) last goaway.additional_debug_data])
     else none
   | .unknown frame =>
     let id := frame.stream_identifier
@@ -351,12 +357,14 @@ def Departures.tell (departs : Departures) (frame : Received) (event : Event) : 
   | .ok (.rst_stream frame), .reset id code canRetry =>
     if departs.takesResetForEnd && frame.error_code = ErrorCode.NO_ERROR then .done id
     else .reset id (if departs.keepsCodes then frame.error_code else code) canRetry
-  | .ok (.goaway frame), .leaving code => .leaving (if departs.keepsCodes then frame.error_code else code)
+  | .ok (.goaway frame), .leaving code last debug => .leaving (if departs.keepsCodes then frame.error_code else code) last debug
   | _, event => event
 
 /-- A step of the machine with the stack in front of it. -/
 def Stack.receive (isAuthoritative : Head → Bool) (stack : Stack) (frame : Received) : Stack × List Frame × List Event :=
   let own := stack.own
+  if stack.departs.stopsWhenDone && own.block.isNone && (own.goaway.isSome || own.ending.isSome) && own.streams.all (·.state = .closed) then
+    (stack, [], []) else
   let asUsual := own.receive isAuthoritative frame
   let isReady (id : Nat) : Bool := (own.stateOf id).1 matches .open | .halfClosedLocal | .reservedRemote
   let continuations := match own.block, frame with

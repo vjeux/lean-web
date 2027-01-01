@@ -1,0 +1,16 @@
+# When a program has got something of a stream, "a GOAWAY frame MUST include a stream identifier that is greater than or equal to the given stream identifier" (RFC 9113 §8.7).
+
+SETTINGS; GET /; PUSH_PROMISE+END_HEADERS 1 2 {:method: GET, :scheme: http, :authority: a.test, :path: /b}; PUSH_PROMISE+END_HEADERS 1 4 {:method: GET, :scheme: http, :authority: a.test, :path: /c}; goaway 0 2
+
+standard:
+1: open
+2: pushed [:method: GET; :scheme: http; :authority: a.test; :path: /b], open
+4: pushed [:method: GET; :scheme: http; :authority: a.test; :path: /c], open
+the client leaves with streams up to 4
+the connection goes on
+node:
+1: open
+2: pushed [:method: GET; :scheme: http; :authority: a.test; :path: /b], open
+4: pushed [:method: GET; :scheme: http; :authority: a.test; :path: /c], reset with REFUSED_STREAM
+the client leaves with streams up to 2
+the connection goes on
