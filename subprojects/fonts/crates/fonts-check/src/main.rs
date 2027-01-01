@@ -13,6 +13,7 @@
 //! `units` prints what units say for people, with what ties them to the library, and `mark` puts marks into `marks.txt` (`marks.rs`). `shape` prints tests of `fonts/shaping` with what the library makes of them.
 
 mod bitmaps;
+mod charstrings;
 mod colors;
 mod corpus;
 mod coverage;

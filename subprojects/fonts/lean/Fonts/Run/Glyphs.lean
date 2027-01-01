@@ -111,16 +111,16 @@ private def advance? (f : Font) (outlines : Outlines) (instance_ : Coordinates) 
   | none, _ => return some stored
 
 /-- What a font says of one glyph. -/
-private def glyphJson (f : Font) (outlines : Outlines) (name? : Nat → Option String) (instance_ : Coordinates) (size? : Option Rat) (rounding : Rounding) (glyph : Nat) : Read Json := do
-  let outline ← f.outline instance_ glyph { size? := size?.map fun size => (size, size), rounding }
+private def glyphJson (f : Font) (outlines : Outlines) (name? : Nat → Option String) (instance_ : Coordinates) (size? : Option Rat) (options : OutlineOptions) (glyph : Nat) : Read Json := do
+  let outline ← f.outline instance_ glyph { options with size? := size?.map fun size => (size, size) }
   let painting ← outlines.painting glyph
   let path ← match size?, painting with
     | some size, .filled => do
-      let path ← f.path instance_ glyph size { rounding }
+      let path ← f.path instance_ glyph size options
       pure (.arr (path.map fun c => .arr (pointJson c.start :: c.segments.map segmentJson)))
     | _, _ => pure .null
   return .obj [
-    ("glyph", .num (glyph : Int)), ("name", ((name? glyph).map .str).getD .null), ("advance", ((← advance? f outlines instance_ rounding glyph).map fraction).getD .null),
+    ("glyph", .num (glyph : Int)), ("name", ((name? glyph).map .str).getD .null), ("advance", ((← advance? f outlines instance_ options.rounding glyph).map fraction).getD .null),
     ("painting", paintingJson painting),
     ("points", .arr (outline.points.toList.map fun p => .arr [fraction p.x, fraction p.y, .str (kindName p.kind)])), ("ends", numbers outline.ends.toList), ("path", path)]
 
@@ -138,11 +138,12 @@ def glyphsOf (f : Font) (request : Json) : Except String Json := do
     | some (.str "FreeType") => pure .freeType
     | some (.str "skrifa") => pure .skrifa
     | some _ => throw "numbers are rounded as in FreeType or skrifa"
+  let isCurved := request.field? "curved" matches some (.bool true)
   let answer : Read Json := do
     let instance_ ← f.instance (user.map fun (tag, value) => (.of tag, ofDouble value))
     let outlines ← f.outlines instance_ (rounding := rounding)
     let names ← f.names
-    return .obj [("place", .arr (instance_.toList.map .num)), ("glyphs", .arr (all.map fun glyph => match glyphJson f outlines names instance_ size? rounding glyph with
+    return .obj [("place", .arr (instance_.toList.map .num)), ("glyphs", .arr (all.map fun glyph => match glyphJson f outlines names instance_ size? { rounding, isCurved } glyph with
       | .ok own => own
       | .error fault => .obj [("glyph", .num (glyph : Int)), ("fault", .str (words fault))]))]
   match answer with

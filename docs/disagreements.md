@@ -566,6 +566,7 @@ What the same three do otherwise than Adobe's Technical Notes #5176 and #5177 sa
 | – | A flex that is less deep than fd/100 pixels is a line (#5177 §4.1) | always two curves | always two curves | always two curves |
 | – | A charstring can compute, with 20 operators from `and` to `roll`, and one of them, `random`, gives it a number (#5177 §4.4 to §4.6) | as the text says | knows none of them, and leaves them out with the numbers before them | does not know `random` |
 | – | A FontMatrix leads from the units of charstrings to the em, so it can slant a glyph (#5176 Table 9) | as the text says | reads no FontMatrix, and draws no slant | as the text says |
+| – | In `CFF2` a format 4 of FontDICTSelect has ranges of 32 bits (`cff2#fontdictselect`) | opens no font that has it | as the text says | as the text says |
 
 ## ECMA-404, JSON
 

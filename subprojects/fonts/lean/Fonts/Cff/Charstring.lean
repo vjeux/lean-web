@@ -1,4 +1,4 @@
-import Fonts.Cff.Table
+import Fonts.Cff.Scaled
 import Fonts.Outline
 
 /-!
@@ -65,6 +65,19 @@ def root (a : Rat) : Rat :=
   if n * n = a.num.toNat ∧ d * d = a.den then mkRat n d
   else mkRat (Nat.sqrt (a.num.toNat * 0x100000000 / a.den)) 0x10000
 
+/-- The root as an engine has it: FreeType the nearest number. skrifa has what FreeType did before: from half of the number on (from all of it below 10/65536) the middle between a number and the quotient by it, rounded
+up, until that is the number itself, which is the nearest one or the next above it. -/
+def rootOf (r : Rounding) (a : Rat) : Rat :=
+  let square := a.num.toNat * 0x100000000 / a.den
+  match r with
+  | .exact => root a
+  | .freeType => let k := square.sqrt; mkRat (if square > k * k + k then k + 1 else k) 0x10000
+  | .skrifa => if square = 0 then 0 else mkRat (go square 100 (let n := square / 0x10000; if n < 10 then n else n / 2)) 0x10000
+where
+  go (square : Nat) : (fuel k : Nat) → Nat
+    | 0, k => k
+    | fuel + 1, k => let next := (k + (square + k / 2) / k + 1) / 2; if next = k then k else go square fuel next
+
 /-! ## The interpreter -/
 
 /-- What a charstring needs from outside. -/
@@ -76,6 +89,8 @@ structure Env where
   random : Nat → Fraction := pseudoRandom 0
   /-- CFF2: the scalar of each region that `vsindex` picks, for the instance that is drawn. -/
   scalars : Nat → Read (Array Rat)
+  /-- Whose numbers it counts with. -/
+  rounding : Rounding := .exact
   /-- How long a number can get, and how many bytes all masks can have. -/
   mostBits : Nat := mostBits
   mostMasks : Nat := 1000000
@@ -311,10 +326,10 @@ def compute (env : Env) (s : State) (operator : Nat) : Read State := do
   | CharString.or => two fun a b => return truth (a ≠ 0 ∨ b ≠ 0)
   | CharString.not => one fun a => return truth (a = 0)
   | CharString.abs => one fun a => return a.abs
-  | CharString.add => two fun a b => return a + b
-  | CharString.sub => two fun a b => return a - b
+  | CharString.add => two fun a b => return env.rounding.fixed (a + b)
+  | CharString.sub => two fun a b => return env.rounding.fixed (a - b)
   -- a quotient that is too large is not defined (§4.4), and there is none here
-  | CharString.div => two fun a b => if b = 0 then throw "a division by zero" else return a / b
+  | CharString.div => two fun a b => if b = 0 then throw "a division by zero" else return env.rounding.fixed (a / b)
   | CharString.neg => one fun a => return -a
   | CharString.eq => two fun a b => return truth (a = b)
   | CharString.drop => return (← s.pop).2
@@ -333,9 +348,9 @@ def compute (env : Env) (s : State) (operator : Nat) : Read State := do
   | CharString.random => do
     let s ← s.push env (env.random s.drawn).val
     return { s with drawn := s.drawn + 1 }
-  | CharString.mul => two fun a b => return a * b
+  | CharString.mul => two fun a b => return env.rounding.fixed (a * b)
   | CharString.sqrt => one fun a =>  -- the root of a number below 0 is not defined (§4.4)
-    if a < 0 then throw "the root of a negative number" else return root a
+    if a < 0 then throw "the root of a negative number" else return rootOf env.rounding a
   | CharString.dup => do let (a, _) ← s.pop; s.push env a
   | CharString.exch => do let (b, s) ← s.pop; let (a, s) ← s.pop; (← s.push env b).push env a
   | CharString.index =>  -- below 0 it is the uppermost one, and beyond the last one it is not defined (§4.4)
@@ -433,7 +448,7 @@ def step (env : Env) (b : Bytes) (offset : Nat) (s : State) : Read Next := do
         -- the state lets go of the stack first, which changes in place then
         let stack := s.stack
         let s := { s with stack := #[], canPick := false, scalars? := some scalars }
-        return .go 0 { s with stack := ← blendWithin env.mostBits scalars stack }
+        return .go 0 { s with stack := ← blendWithin env.mostBits scalars stack env.rounding }
       | _ => return .go 0 { s with stack := #[] }
     else match b0 with
       | CharString.return => return .back s
@@ -488,7 +503,7 @@ def glyphSteps (t : Table) (glyph : Nat) (mostOperators : Nat) (random? : Option
       | some #[seed] => pure seed.floor
       | some _ => throw "an initialRandomSeed that is not one number"
     let env : Env := {
-      cff2 := t.cff2, globalSubrs := t.globalSubrs, localSubrs := f.subrs, random := random?.getD (pseudoRandom seed), scalars
+      cff2 := t.cff2, globalSubrs := t.globalSubrs, localSubrs := f.subrs, random := random?.getD (pseudoRandom seed), scalars, rounding := t.rounding
       mostBits, mostMasks := mostOperators }
     let b ← t.charStrings.get glyph
     if b.size > Limit.length then throw "a charstring that is too long"
@@ -601,7 +616,11 @@ def exactOutline (t : Table) (unitsPerEm glyph mostOperators : Nat) (size? : Opt
       let toPixels : FontMatrix := ⟨width / unitsPerEm, 0, 0, height / unitsPerEm, 0, 0⟩
       pure (some (toPixels.after (matrix?.getD ⟨1, 0, 0, 1, 0, 0⟩)))
   let o := g.parts.foldl (fun o steps => o.append (outlineOf device? steps)) {}
-  let o := if t.rounding = .exact then o else o.map fun x y => (t.rounding.coordinate x, t.rounding.coordinate y)
+  if t.rounding ≠ .exact then
+    let whole := o.map fun x y => (t.rounding.coordinate x, t.rounding.coordinate y)
+    return match ← t.scaledMatrix? unitsPerEm glyph with
+      | none => whole
+      | some (m, scale) => whole.map (m.apply scale)
   return match matrix? with
     | none => o
     | some m => o.map m.apply

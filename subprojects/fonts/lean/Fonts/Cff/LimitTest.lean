@@ -40,6 +40,30 @@ theorem whole_points_of_charstrings :
     Rounding.freeType.coordinate (-2049 / 2048) = -2 ∧ Rounding.freeType.coordinate (-4097 / 4096) = -1 ∧ Rounding.freeType.coordinate (-1) = -1 ∧ Rounding.freeType.coordinate (2047 / 2048) = 1 := by
   decide +kernel
 
+/-- spec 064 FR2: what a charstring counts, in engines: a product and a quotient are the nearest number of 16 bits behind the point, halves away from 0, and a sum has 32 bits. The root of 30 is 358,955.45/65536: FreeType
+has the nearest number, and skrifa one more, for its steps end above it. -/
+theorem counted_numbers_of_engines :
+    (Rounding.freeType.fixed (1 / 131072), Rounding.skrifa.fixed (-1 / 131072), Rounding.exact.fixed (1 / 3)) = ((1 : Rat) / 65536, (-1 : Rat) / 65536, (1 : Rat) / 3) ∧
+    Rounding.freeType.fixed 40000 = -25536 ∧ Rounding.freeType.fixed (-32768) = -32768 ∧
+    (rootOf .freeType 30 * 65536, rootOf .skrifa 30 * 65536, rootOf .exact 30 * 65536) = (358955, 358956, 358955) ∧
+    (rootOf .freeType (3 / 65536) * 65536, rootOf .skrifa (3 / 65536) * 65536) = (443, 444) ∧
+    (rootOf .freeType 4, rootOf .skrifa 4, rootOf .freeType 0, rootOf .skrifa 0) = (2, 2, 0, 0) := by
+  decide +kernel
+
+/-- spec 064 FR2: so a line by `1 3 div 300 mul` is 100 units long, and 99 in an engine, which has 99.9985 and cuts that. -/
+theorem lines_of_counted_numbers :
+    let along (rounding : Rounding) :=
+      (exactOutline { alone false [n 0, n 0, 21, n 1, n 3, 12, 12, 28, 1, 44, 12, 24, n 1, 5, 14] with rounding } 1000 0 100).toOption.bind fun o => (o.points[1]?).map fun p => (p.x, p.y)
+    along .exact = some (100, 1) ∧ along .freeType = some (99, 1) ∧ along .skrifa = some (99, 1) := by
+  decide +kernel
+
+/-- spec 064 FR3: each delta that `blend` adds is the nearest number of 16 bits behind the point in an engine, halves away from 0. -/
+theorem blended_numbers_of_engines :
+    let third : Rat := 21845 / 65536
+    let of (rounding : Rounding) := ((blendWithin 200 #[third, third] #[3, 1 / 2, 1 / 2, 1] rounding).toOption, (blendWithin 200 #[third] #[0, -1 / 2, 1] rounding).toOption)
+    of .exact = (some #[3 + 21845 / 65536], some #[-21845 / 131072]) ∧ of .freeType = (some #[3 + 21846 / 65536], some #[-10923 / 65536]) ∧ of .skrifa = of .freeType := by
+  decide +kernel
+
 /-- spec 064 FR10: how many digits a decimal number has, its exponent and its value have the same limit: `1E1000000000` has 7 bytes. -/
 theorem lengths_of_decimals :
     let limit := some (Fault.limit "digits of a number")

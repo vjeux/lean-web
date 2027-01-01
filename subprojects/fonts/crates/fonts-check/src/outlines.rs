@@ -18,7 +18,7 @@ use conformance::Worker;
 use serde_json::{Value, json};
 
 use crate::engines::{Options, Random, answer, freetype, harfbuzz, skrifa, worker};
-use crate::made;
+use crate::{charstrings, made};
 
 /// How far a coordinate of an engine can be from the exact one, in units of the font; in a font that nobody made eight times as far, where components are in each other with a matrix for each.
 const FREETYPE: f64 = 2.0 / 64.0;
@@ -50,8 +50,8 @@ pub struct Font {
     pub axes: Vec<(String, [i64; 3])>,
     /// Whether its outlines are charstrings.
     pub is_cff: bool,
-    /// Whether it is one that nobody made.
-    pub is_made: bool,
+    /// What it is, if it is one that nobody made.
+    pub made: Option<charstrings::Made>,
 }
 
 impl Font {
@@ -96,7 +96,7 @@ impl Font {
             units: u16_at(head + 18).context("cut")?,
             axes,
             is_cff,
-            is_made: false,
+            made: None,
         })
     }
 
@@ -160,6 +160,27 @@ impl Points {
             }
         }
         out
+    }
+}
+
+impl Points {
+    /// The path of a glyph of charstrings: each contour begins on the curve, and two points beside it make a curve with the next one, or with the first.
+    fn path(&self) -> Vec<Vec<Vec<f64>>> {
+        let mut first = 0;
+        let contour = |&end: &usize| {
+            let own = &self.points[first..=end];
+            first = end + 1;
+            let mut all = vec![vec![own[0].0.0, own[0].0.1]];
+            let mut before = Vec::new();
+            for (p, kind) in own[1..].iter().chain([&own[0]]) {
+                before.extend([p.0, p.1]);
+                if *kind == ON {
+                    all.push(std::mem::take(&mut before));
+                }
+            }
+            all
+        };
+        self.ends.iter().map(contour).collect()
     }
 }
 
@@ -372,9 +393,15 @@ impl Sides {
 
     /// A font that nobody made, at some places. It stays where it is if something is not the same.
     fn made(&mut self, path: &Path, seed: u64, seen: &mut Seen) -> Result<()> {
-        std::fs::write(path, made::font(seed))?;
+        // every other one has charstrings
+        let new = if seed % 2 == 0 {
+            charstrings::Made { data: made::font(seed), ..charstrings::Made::default() }
+        } else {
+            charstrings::font(seed)
+        };
+        std::fs::write(path, &new.data)?;
         let (font, before, mut r) =
-            (Font { is_made: true, ..Font::read(path)? }, seen.different.len(), Random::new(seed));
+            (Font { made: Some(new), ..Font::read(path)? }, seen.different.len(), Random::new(seed));
         for k in 0..4 {
             let place = if k == 0 {
                 font.axes.iter().map(|(_, values)| values[1]).collect()
@@ -396,13 +423,14 @@ impl Sides {
         let glyphs: Vec<usize> = (q.first..q.first + q.count).collect();
         // where a font has whole numbers and nothing varies, nobody rounds but for an offset that is scaled, which no font of the corpus has
         let is_plain = !font.is_cff
-            && !font.is_made
+            && !font.made.is_some()
             && font.axes.iter().zip(&q.place).all(|((_, values), value)| values[1] == *value);
         let mut ours = Vec::new();
         for rounding in
             [None, Some("FreeType"), Some("skrifa")].into_iter().take(if is_plain { 1 } else { 3 })
         {
-            let mut request = json!({ "glyphs": glyphs, "of": file, "axes": axes, "size": [font.units, 1] });
+            // no engine draws a flex as a line, a row of docs/disagreements.md
+            let mut request = json!({ "glyphs": glyphs, "of": file, "axes": axes, "size": [font.units, 1], "curved": true });
             if let Some(rounding) = rounding {
                 request["rounding"] = rounding.into();
             }
@@ -426,16 +454,19 @@ impl Sides {
         ];
         for (e, (with, answer)) in ["HarfBuzz", "FreeType", "skrifa"].into_iter().zip(&theirs).enumerate() {
             let (place, mine) = &ours[if is_plain { 0 } else { e }];
+            let is = |known: fn(&charstrings::Made) -> bool| font.made.as_ref().is_some_and(known);
             let steps = steps(place, &answer["place"])?;
             let key = match steps {
                 0 => "the same place",
                 // it has single precision, and a map that nobody made can be steep
                 1 if with == "HarfBuzz" => "a place one step away, a row of docs/disagreements.md",
-                2..=100 if with == "HarfBuzz" && font.is_made => {
+                2..=100 if with == "HarfBuzz" && font.made.is_some() => {
                     "a place some steps away, a row of docs/disagreements.md"
                 }
                 _ => "ANOTHER PLACE",
             };
+            // FreeType does not open the font then
+            let key = if with == "FreeType" && is(|made| made.has_long_ranges) { "no font" } else { key };
             *seen.counts.entry(format!("{with}: {key}")).or_default() += 1;
             if key == "ANOTHER PLACE" {
                 seen.different.push(format!(
@@ -450,6 +481,15 @@ impl Sides {
                         let far = seen.far.entry(with).or_default();
                         *far = [far[0].max(a), far[1].max(b)];
                         "alike"
+                    }
+                    Err(_) if with == "HarfBuzz" && is(|made| made.counts) => {
+                        "different in a font whose charstrings count, a row of docs/disagreements.md"
+                    }
+                    Err(_) if with == "HarfBuzz" && is(|made| made.can_turn) => {
+                        "different in a font with a FontMatrix, a row of docs/disagreements.md"
+                    }
+                    Err(_) if with == "FreeType" && is(|made| made.has_long_ranges) => {
+                        "different in a font with ranges of 32 bits in FDSelect, a row of docs/disagreements.md"
                     }
                     Err(why) => {
                         let why = format!("{file}: glyph {glyph} at {:?}, {with}: {why}", q.place);
@@ -487,8 +527,10 @@ fn verdict(with: &str, font: &Font, ours: Option<&Ours>, theirs: &Value) -> Resu
     // rounding grows with the matrices of components in each other, and with the numbers
     let largest =
         ours.points.points.iter().fold(4000.0, |largest: f64, (p, _)| largest.max(p.0.abs()).max(p.1.abs()));
-    let most = if font.is_made { most * 8.0 * largest / 4000.0 } else { most };
-    let far = if with == "FreeType" {
+    let most = if font.made.is_some() { most * 8.0 * largest / 4000.0 } else { most };
+    // a glyph can be so small by its matrix that two points are in one place only once they are in 64ths, so that one side has a line more
+    let is_small = with == "FreeType" && font.made.as_ref().is_some_and(|made| made.has_matrices);
+    let far = if with == "FreeType" && !is_small {
         let of = |points: Points| if font.is_cff { points.closed() } else { points };
         let (ours, theirs) = (of(ours.points.clone()), of(of_freetype(theirs)?));
         let kinds = |p: &Points| p.points.iter().map(|p| p.1).collect::<Vec<_>>();
@@ -514,27 +556,51 @@ fn verdict(with: &str, font: &Font, ours: Option<&Ours>, theirs: &Value) -> Resu
         }
         far
     } else {
-        let short = if font.is_made { 8.0 * SHORT } else { SHORT };
-        let (ours, theirs) = (contours(&ours.path), contours(&of_path(theirs)?));
+        let short = if font.made.is_some() { 8.0 * SHORT } else { SHORT };
+        let (mut ours, mut theirs) = if is_small {
+            (contours(&ours.points.path()), contours(&of_freetype(theirs)?.path()))
+        } else {
+            (contours(&ours.path), contours(&of_path(theirs)?))
+        };
+        // skrifa has 16 bits before the point, for as many pixels as the font has units
+        if with == "skrifa" && font.is_cff {
+            let bits = |x: f64| (x + 32768.0).rem_euclid(65536.0) - 32768.0;
+            ours.iter_mut().flatten().flatten().for_each(|p| *p = (bits(p.0), bits(p.1)));
+        }
         // a contour that is as good as a point can be one on the other side, which is none
         let is_point = |contour: &Contour| {
             contour.iter().all(|points| points.len() == 2 && distance(points[1], contour[0][0]) < 2.0 * short)
         };
-        let (mut i, mut j, mut far) = (0, 0, 0.0_f64);
-        while i < ours.len() || j < theirs.len() {
-            let (a, b) = (ours.get(i), theirs.get(j));
-            if let Some(one) = a.zip(b).and_then(|(a, b)| apart(a, b, most, short)) {
-                (i, j, far) = (i + 1, j + 1, far.max(one));
-            } else if a.is_some_and(is_point) {
-                i += 1;
-            } else if b.is_some_and(is_point) {
-                j += 1;
-            } else {
-                let counts = format!("{} contours, and {} there", ours.len(), theirs.len());
-                return Ok(Err(a.zip(b).map_or(counts, |(a, b)| differing(a, b))));
+        let walk = |theirs: &[Contour]| {
+            let (mut i, mut j, mut far) = (0, 0, 0.0_f64);
+            while i < ours.len() || j < theirs.len() {
+                let (a, b) = (ours.get(i), theirs.get(j));
+                if let Some(one) = a.zip(b).and_then(|(a, b)| apart(a, b, most, short)) {
+                    (i, j, far) = (i + 1, j + 1, far.max(one));
+                } else if a.is_some_and(is_point) {
+                    i += 1;
+                } else if b.is_some_and(is_point) {
+                    j += 1;
+                } else {
+                    let counts = format!("{} contours, and {} there", ours.len(), theirs.len());
+                    return Err(a.zip(b).map_or(counts, |(a, b)| differing(a, b)));
+                }
             }
+            Ok(far)
+        };
+        let mut far = walk(&theirs);
+        // HarfBuzz draws the first of two glyphs that `endchar` puts together before the second one, a row of docs/open-points.md
+        for _ in 1..if with == "HarfBuzz" && font.made.is_some() && font.is_cff { theirs.len() } else { 0 } {
+            if far.is_ok() {
+                break;
+            }
+            theirs.rotate_left(1);
+            far = walk(&theirs).or(far);
         }
-        far
+        match far {
+            Ok(far) => far,
+            Err(why) => return Ok(Err(why)),
+        }
     };
     // every engine has whole units, HarfBuzz none below 0 and from what its floats have, and for the two others we are asked for their numbers
     let advance = match (ours.advance, theirs["advance"].as_f64()) {
@@ -616,6 +682,7 @@ fn run(options: &Options) -> Result<bool> {
     })?;
     let seen = seen.into_inner().unwrap_or_else(std::sync::PoisonError::into_inner);
     let asked = next.into_inner().min(questions.len());
+    std::fs::write(options.found.join("different.txt"), seen.different.join("\n"))?;
     for with in ["FreeType", "skrifa", "HarfBuzz"] {
         let own = seen.different.iter().filter(|why| why.contains(&format!(", {with}: ")));
         own.take(15).for_each(|why| println!("{why}"));

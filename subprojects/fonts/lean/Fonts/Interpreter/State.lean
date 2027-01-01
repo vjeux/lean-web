@@ -14,16 +14,6 @@ namespace Fonts.TrueType
 
 /-! ## Numbers -/
 
-/-- The integer nearest to a fraction with a denominator above 0; one in the middle goes away from 0. -/
-def nearest (n : Int) (d : Nat) : Int := if n ≥ 0 then (2 * n + d) / (2 * d) else -((-2 * n + d) / (2 * d))
-
-/-- The same for a number that is a fraction itself. -/
-def nearestOf (x : Rat) : Int := nearest x.num x.den
-
-/-- What 32 bits hold of a number, with its sign (`tt_instructions#the-stack:1`), or as many as an engine has. -/
-def wrap (x : Int) (bits : Nat := 32) : Int :=
-  if -0x80000000 ≤ x ∧ x ≤ 0x7FFFFFFF ∨ bits = 64 ∧ -0x4000000000000000 ≤ x ∧ x ≤ 0x4000000000000000 then x else (x + 2 ^ (bits - 1)) % 2 ^ bits - 2 ^ (bits - 1)
-
 /-- A vector or a point. -/
 abbrev Vector := Int × Int
 

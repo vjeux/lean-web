@@ -11,13 +11,13 @@ use crate::programs::{FREE, Kind, Programs, program};
 const GLYPHS: usize = 18;
 const SIMPLE: usize = 9;
 
-fn words(numbers: &[i64]) -> Vec<u8> {
+pub fn words(numbers: &[i64]) -> Vec<u8> {
     let mut out = Vec::new();
     u16s(&mut out, numbers);
     out
 }
 
-fn longs(numbers: &[i64]) -> Vec<u8> {
+pub fn longs(numbers: &[i64]) -> Vec<u8> {
     let mut out = Vec::new();
     u32s(&mut out, numbers);
     out
@@ -240,7 +240,7 @@ fn packed_deltas(r: &mut Random, deltas: &[i64]) -> Vec<u8> {
 }
 
 /// A peak on each axis that isn't 0 on all of them.
-fn peak(r: &mut Random, axes: usize) -> Vec<i64> {
+pub fn peak(r: &mut Random, axes: usize) -> Vec<i64> {
     loop {
         let all: Vec<i64> = (0..axes).map(|_| [0, 0x4000, -0x4000, r.signed(0x4000)][r.below(4)]).collect();
         if all.iter().any(|n| *n != 0) {
@@ -362,7 +362,7 @@ fn gvar(r: &mut Random, axes: usize, glyphs: &[Made]) -> Vec<u8> {
 }
 
 /// What `HVAR` adds to the advance of each glyph, in regions of its own.
-fn hvar(r: &mut Random, axes: usize, glyphs: usize) -> Vec<u8> {
+pub fn hvar(r: &mut Random, axes: usize, glyphs: usize) -> Vec<u8> {
     let regions = 1 + r.below(3);
     let mut list = words(&[axes as i64, regions as i64]);
     for _ in 0..regions {
@@ -382,7 +382,7 @@ fn hvar(r: &mut Random, axes: usize, glyphs: usize) -> Vec<u8> {
 }
 
 /// Maps of the normalized places: from -1 to 1, through 0, with some places between.
-fn avar(r: &mut Random, axes: usize) -> Vec<u8> {
+pub fn avar(r: &mut Random, axes: usize) -> Vec<u8> {
     let mut out = words(&[1, 0, 0, axes as i64]);
     for _ in 0..axes {
         let mut all = vec![(-0x4000, -0x4000), (0, 0), (0x4000, 0x4000)];
@@ -400,6 +400,22 @@ fn avar(r: &mut Random, axes: usize) -> Vec<u8> {
         all.iter().zip(to).for_each(|(pair, to)| u16s(&mut out, &[pair.0, to]));
     }
     out
+}
+
+/// Axes with their ends, in `fvar`.
+pub fn axes_of(r: &mut Random, axes: usize) -> Vec<u8> {
+    let mut fvar = words(&[1, 0, 16, 2, axes as i64, 20, 0, 4 + 4 * axes as i64]);
+    for tag in [b"wght", b"wdth", b"slnt"].iter().take(axes) {
+        fvar.extend(*tag);
+        let usual = r.signed(300);
+        fvar.extend(longs(&[
+            (usual - 1 - r.below(900) as i64) << 16,
+            usual << 16,
+            (usual + 1 + r.below(900) as i64) << 16,
+        ]));
+        u16s(&mut fvar, &[0, 256]);
+    }
+    fvar
 }
 
 /// A font without programs.
@@ -444,17 +460,7 @@ fn font_of(r: &mut Random, programs: Option<Programs>) -> Vec<u8> {
         glyf.extend(data);
     }
     u32s(&mut loca, &[glyf.len() as i64]);
-    let mut fvar = words(&[1, 0, 16, 2, axes as i64, 20, 0, 4 + 4 * axes as i64]);
-    for tag in [b"wght", b"wdth", b"slnt"].iter().take(axes) {
-        fvar.extend(*tag);
-        let usual = r.signed(300);
-        fvar.extend(longs(&[
-            (usual - 1 - r.below(900) as i64) << 16,
-            usual << 16,
-            (usual + 1 + r.below(900) as i64) << 16,
-        ]));
-        u16s(&mut fvar, &[0, 256]);
-    }
+    let fvar = axes_of(r, axes);
     // a glyph whose left side is not where its points begin, and fewer advances than glyphs
     let advances = if all.iter().all(|made| made.metrics.is_none()) { 1 + r.below(GLYPHS) } else { GLYPHS };
     let widths: Vec<i64> = (0..GLYPHS).map(|_| r.below(1500) as i64).collect();

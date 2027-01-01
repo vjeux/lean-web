@@ -91,6 +91,8 @@ structure OutlineOptions where
   /-- The size, in pixels per em across and up. A flex of a charstring is a line where it is less deep than a part of a pixel
   that the font says; without a size every flex is two curves. -/
   size? : Option (Rat × Rat) := none
+  /-- Whether a flex is two curves at every size, as it is in every engine (`docs/disagreements.md`). -/
+  isCurved : Bool := false
   /-- The numbers that the operator `random` of charstrings gives, one after the other: the font leaves them to whoever draws
   it. Without them they are pseudo-random, and the same each time. -/
   random? : Option (Nat → Cff.Fraction) := none
@@ -113,7 +115,7 @@ def Outlines.get (o : Outlines) (glyph : Nat) (options : OutlineOptions := {}) :
     let (g, _) ← s.glyph options.mostNesting [] glyph options.mostWork
     let origin := g.phantoms[0]!.1
     return g.outline.map fun x y => (x - origin, y)
-  | .cff t unitsPerEm => Cff.exactOutline t unitsPerEm glyph options.mostOperators options.size? options.random? options.mostBits
+  | .cff t unitsPerEm => Cff.exactOutline t unitsPerEm glyph options.mostOperators (if options.isCurved ∨ t.rounding ≠ .exact then Option.none else options.size?) options.random? options.mostBits
   | .none numGlyphs => if glyph < numGlyphs then return {} else throw "no glyph with this number"
 
 /-- The outline of a glyph at an instance. -/

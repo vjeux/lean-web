@@ -1,3 +1,5 @@
+import Fonts.Fixed
+
 /-!
 # Outlines
 
@@ -22,12 +24,15 @@ def Rounding.place (r : Rounding) (p : Rat × Rat) : Rat × Rat := match r with
   | .exact => p
   | .freeType | .skrifa => ((p.1 + 1 / 2).floor, (p.2 + 1 / 2).floor)
 
+/-- A number that a charstring has counted: it has 32 bits, 16 of them behind the point. So each product and each quotient is the nearest one, halves away from 0, and a sum that is too large loses its highest bits. -/
+def Rounding.fixed (r : Rounding) (x : Rat) : Rat := match r with
+  | .exact => x
+  | .freeType | .skrifa => mkRat (wrap (nearestOf (x * 0x10000))) 0x10000
+
 /-- A number of a point of a charstring: a 64th of it is rounded to a number of 16 bits behind the point, halves away from 0, and then cut. -/
 def Rounding.coordinate (r : Rounding) (x : Rat) : Rat := match r with
   | .exact => x
-  | .freeType | .skrifa =>
-    let near : Int := if x < 0 then -(-x * 1024 + 1 / 2).floor else (x * 1024 + 1 / 2).floor
-    ((near / 1024 : Int) : Rat)
+  | .freeType | .skrifa => ((nearestOf (r.fixed x * 1024) / 1024 : Int) : Rat)
 
 /-- What a point is to the curve. -/
 inductive PointKind where

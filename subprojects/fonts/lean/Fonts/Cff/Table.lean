@@ -417,7 +417,7 @@ theorem scalars_default : CountNothingAtDefault fun v? c k most => scalars v? c 
 
 /-- What `blend` does with the numbers before it (`cff2#variation-operators`): they are `n` values, for each value its delta in each of
 the `k` regions, and `n`. To each value come its deltas, each by the scalar of its region. -/
-def blend (scalars : Array Rat) (stack : Array Rat) : Read (Array Rat) := do
+def blend (scalars : Array Rat) (stack : Array Rat) (rounding : Rounding := .exact) : Read (Array Rat) := do
   let some last := stack.back? | throw "blend without a number"
   let k := scalars.size
   unless last.den = 1 ∧ last.num ≥ 0 ∧ last.num.toNat * (k + 1) < stack.size do throw "blend without enough numbers"
@@ -426,13 +426,13 @@ def blend (scalars : Array Rat) (stack : Array Rat) : Read (Array Rat) := do
   let n := last.num.toNat
   let base := stack.size - 1 - n * (k + 1)
   let blended := (Array.range n).map fun i =>
-    (List.range k).foldl (init := stack[base + i]!) fun v j => v + stack[base + n + i * k + j]! * scalars[j]!
+    (List.range k).foldl (init := stack[base + i]!) fun v j => v + rounding.fixed (stack[base + n + i * k + j]! * scalars[j]!)
   return stack.shrink base ++ blended
 
 /-- `blend`, whose results are not too long. What is below them on the stack is as it was, and without regions they are, too. -/
-def blendWithin (most : Nat) (scalars stack : Array Rat) : Read (Array Rat) := do
+def blendWithin (most : Nat) (scalars stack : Array Rat) (rounding : Rounding := .exact) : Read (Array Rat) := do
   let n := if scalars.isEmpty then 0 else (stack.back?.map (·.num.toNat)).getD 0
-  let result ← blend scalars stack
+  let result ← blend scalars stack rounding
   for k in [result.size - n:result.size] do let _ ← bounded most result[k]!
   return result
 
@@ -442,9 +442,11 @@ def IsPlainWithoutScalars (blend : Array Rat → Array Rat → Read (Array Rat))
     ∃ base n, base + n * (scalars.size + 1) + 1 = stack.size ∧ stack.back? = some (n : Rat) ∧
       result = stack.extract 0 base ++ (Array.range n).map fun i => stack[base + i]!
 
-/-- spec 064 FR3: at the default instance, where every scalar is 0, `blend` leaves the default values. -/
-theorem blend_default : IsPlainWithoutScalars blend := by
+/-- spec 064 FR3: at the default instance, where every scalar is 0, `blend` leaves the default values, whosever numbers it has. -/
+theorem blend_default (rounding : Rounding) : IsPlainWithoutScalars (blend · · rounding) := by
+  have zero : rounding.fixed 0 = 0 := by cases rounding <;> decide +kernel
   intro scalars stack result h hb
+  change blend scalars stack rounding = .ok result at hb
   unfold blend at hb
   cases hl : stack.back? with
   | none => rw [hl] at hb; cases hb
@@ -482,14 +484,14 @@ theorem blend_default : IsPlainWithoutScalars blend := by
         congr 1
         refine Array.map_congr_left fun i _ => ?_
         have go : ∀ (l : List Nat) (v : Rat) (f : Nat → Rat), (∀ j ∈ l, j < scalars.size) →
-            l.foldl (init := v) (fun v j => v + f j * scalars[j]!) = v := by
+            l.foldl (init := v) (fun v j => v + rounding.fixed (f j * scalars[j]!)) = v := by
           intro l
           induction l with
           | nil => intro v f _; rfl
           | cons j l ih =>
             intro v f hj
             have hj' := hj j List.mem_cons_self
-            rw [List.foldl_cons, getElem!_pos scalars j hj', h _ (Array.getElem_mem hj'), Rat.mul_zero, Rat.add_zero]
+            rw [List.foldl_cons, getElem!_pos scalars j hj', h _ (Array.getElem_mem hj'), Rat.mul_zero, zero, Rat.add_zero]
             exact ih v f fun k hk => hj k (List.mem_cons_of_mem _ hk)
         exact go _ _ _ fun j hj => List.mem_range.mp hj
     next => cases hb

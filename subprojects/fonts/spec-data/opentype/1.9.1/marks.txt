@@ -3002,7 +3002,7 @@ tt_instructions/For example dfcb3c0b Fonts.TrueType.Scan.isDropoutOn
 tt_instructions# f43a06c9 head
 tt_instructions#anatomy-of-a-truetype-instruction 16e79d88 Fonts.TrueType.Instruction.of?
 tt_instructions#the-instruction-stream fed8b335 Fonts.TrueType.nextByte, Fonts.TrueType.nextWord
-tt_instructions#the-stack 8eecf641 Fonts.TrueType.push, Fonts.TrueType.pop, Fonts.TrueType.wrap
+tt_instructions#the-stack 8eecf641 Fonts.TrueType.push, Fonts.TrueType.pop, Fonts.wrap
 tt_instructions#pushing-data-onto-the-interpreter-stack 3679a90a Fonts.TrueType.pushFromStream
 tt_instructions#push-n-bytes 7c304e79 Fonts.TrueType.Instruction.NPUSHB, Fonts.TrueType.Instruction.run, Fonts.TrueType.pushFromStream
 tt_instructions#push-n-words b5271ead Fonts.TrueType.Instruction.NPUSHW, Fonts.TrueType.Instruction.run, Fonts.TrueType.pushFromStream
@@ -3177,7 +3177,7 @@ ttch01#funits-and-the-grid:2 f8df2d14 reader
 ttch01#funits-and-the-grid:3 ab216e56 out it asks something of authors, and nothing of who reads what they make
 ttch01#funits-and-the-grid:4 0acebedf out it asks something of authors, and nothing of who reads what they make
 ttch01#scaling-a-glyph 3047641c head
-ttch01#device-space c224e41e Fonts.TrueType.nearestOf, Fonts.TrueType.Hinting.scale
+ttch01#device-space c224e41e Fonts.nearestOf, Fonts.TrueType.Hinting.scale
 ttch01#device-space:1 b166abe4 Fonts.TrueType.Hinting.scale
 ttch01#device-space:2 5b7c4f45 Fonts.TrueType.Hinting.scale
 ttch01#converting-funits-to-pixels 79986bbd Fonts.Font.path
