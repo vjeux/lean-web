@@ -159,23 +159,28 @@ fn waited(time: Duration, threads: &mut BTreeMap<u32, Thread>, now: BTreeMap<u32
     let ran = now.iter().map(ran).max().unwrap_or_default().min(time);
     let idle = time - ran;
     let mut most = Duration::ZERO;
+    // Of that, what lies between these two looks: a wait that ends now can have begun before the last one, whose `before` said so much of it.
+    let mut of_now = Duration::ZERO;
     let mut next = BTreeMap::new();
     for (id, now) in now {
         let old = threads.get(&id);
         let is_waiting = |old: &&Thread| now.wants_to_run && now == old.now;
         if let Some(old) = old.filter(is_waiting) {
             most = most.max(idle);
+            of_now = of_now.max(idle);
             next.insert(id, Thread { counted: old.counted + time, ..*old });
             continue;
         }
         let known = old.map_or(Duration::ZERO, |old| old.now.waited + old.counted);
         let before = old.map_or(Duration::ZERO, |old| old.before);
-        most = most.max(now.waited.saturating_sub(known).min(idle + before));
+        let ended = now.waited.saturating_sub(known).min(idle + before);
+        most = most.max(ended);
+        of_now = of_now.max(ended.saturating_sub(before));
         next.insert(id, Thread { now, counted: Duration::ZERO, before: Duration::ZERO });
     }
-    // One that has run and wants to again may have waited in all the rest. Of one that is new nobody knows even that: a program could have others all the
+    // One that has run and wants to again may have waited in all the rest of this time. Of one that is new nobody knows even that: a program could have others all the
     // time, and would never have had its time.
-    let rest = idle.saturating_sub(most);
+    let rest = idle.saturating_sub(of_now);
     for (id, thread) in &mut next {
         if thread.now.wants_to_run && thread.counted.is_zero() && threads.contains_key(id) {
             thread.before = rest;
@@ -229,7 +234,8 @@ pub fn receive_and_count<T, E>(
         Err(RecvTimeoutError::Disconnected) => Ok(Received::Nobody),
         Err(RecvTimeoutError::Timeout) => match look() {
             Ok(()) => {
-                let (before, mut had) = (start.elapsed(), Had::of(process));
+                // What it asked the clock for, and not what the clock says when this thread has its turn again: in a crowd that was twice as long, and all of it counted as the program's.
+                let (before, mut had) = (start.elapsed().min(most.min(LOOK)), Had::of(process));
                 let received = receive_while(from, &mut had, most.saturating_sub(before), look);
                 return (received, before + had.until_now());
             }
@@ -470,6 +476,29 @@ mod tests {
             let (time, ran) = until("exec sleep 60", limit / 3);
             assert!(ran < Some(limit / 6), "it ran for {ran:?} of {time:?}");
         });
+    }
+
+    /// spec 004 FR4: what a wait that ends in a look had counted before that look is no part of the rest of this one, in which another thread may have waited. Two threads, one of which runs a
+    /// little all the time; the other wakes up and waits for 150 ms, 90 of them before the second look, which the first had as what it may have waited. Of the second look's 90 ms that the first did
+    /// not run, the wait has 60, and the first may have waited in the 30 that are left (Jan 1 2027: a program that was given 500 ms had 177 ms in a crowd).
+    #[test]
+    fn a_wait_counts_once() {
+        let millis = Duration::from_millis;
+        let says = |state: char, ran, waited| Says {
+            wants_to_run: state == 'R',
+            ran: millis(ran),
+            waited: millis(waited),
+        };
+        let mut threads: BTreeMap<u32, Thread> = [(1, says('R', 5, 0)), (2, says('S', 5, 0))]
+            .into_iter()
+            .map(|(id, now)| (id, thread_of(now)))
+            .collect();
+        let mut look = |now: &[(u32, Says)]| {
+            let found = waited(millis(100), &mut threads, now.iter().copied().collect()).waited;
+            (found, threads.values().map(|thread| thread.before).max().unwrap_or_default())
+        };
+        assert_eq!(look(&[(1, says('R', 15, 0)), (2, says('R', 5, 0))]), (millis(0), millis(90)));
+        assert_eq!(look(&[(1, says('R', 25, 0)), (2, says('R', 6, 150))]), (millis(150), millis(30)));
     }
 
     /// spec 004 FR4: a program that keeps more threads busy than there are processors is stopped too: some of them always run.
