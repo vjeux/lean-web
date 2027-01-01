@@ -5,13 +5,14 @@ import Run.InterfacesTest
 import Run.ReflectingTest
 import Run.StreamsTest
 import Run.StructuredTest
+import Run.TimersTest
 import Run.WindowTest
 
 /-!
 # `lean-web-idl`
 
 `lean-web-idl <global> <script>…` runs scripts in a realm with the interfaces of the web, whose global object is a `Window`, a `DedicatedWorkerGlobalScope`, or, for `shell`, of an interface of our own.
-What a script prints goes to the output, and so does the error that ends it.
+What a script prints goes to the output, and so does the error that ends it. Behind each script the event loop turns until nothing waits any more, so what its timers print is there before the next script runs.
 
 Without arguments it answers the suite `idl`, a line of JSON for a line of JSON (spec 004 FR18). A request is `{"global", "script", "expression", "name"}`: the expression is evaluated in a realm where the script
 of that file has run, in its first state each time. The answer has what it `gives`, and with a name also what the texts declare under it, `declares`: a list of names, or null when they declare nothing.
@@ -63,12 +64,12 @@ def answer (R : Ready) (request : Request) (kept : Kept) : IO (Json × Kept) := 
   | .error over => return (over.json, kept)
   | .ok gives => return (.obj (("gives", .str gives) :: declares), kept)
 
-/-- A request `{"held"}` names something of `Run.InterfacesTest`, `Run.FetchTest`, `Run.ReflectingTest`, `Run.StreamsTest`, `Run.StructuredTest`, `Run.HandlersTest` or `Run.WindowTest`, and the answer is whether it `holds`. -/
+/-- A request `{"held"}` names something of `Run.InterfacesTest`, `Run.FetchTest`, `Run.ReflectingTest`, `Run.StreamsTest`, `Run.StructuredTest`, `Run.HandlersTest`, `Run.WindowTest` or `Run.TimersTest`, and the answer is whether it `holds`. -/
 def held? (R : Ready) (j : Json) : Except String (Option Json) := do
   if (j.field? "held").isNone then return none
   j.only ["held"]
   let name ← j.get "held" Json.str?
-  let some holds := (InterfacesTest.all ++ FetchTest.all ++ ReflectingTest.all ++ StreamsTest.all ++ StructuredTest.all ++ HandlersTest.all ++ WindowTest.all).lookup name | throw s!"nothing is held under the name `{name}`"
+  let some holds := (InterfacesTest.all ++ FetchTest.all ++ ReflectingTest.all ++ StreamsTest.all ++ StructuredTest.all ++ HandlersTest.all ++ WindowTest.all ++ TimersTest.all).lookup name | throw s!"nothing is held under the name `{name}`"
   return some (.obj [("holds", .bool (holds R))])
 
 def main (args : List String) : IO UInt32 := do

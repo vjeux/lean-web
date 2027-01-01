@@ -72,6 +72,7 @@
 #agentRecord().[[event loop]]
   the ⟦event loop⟧(#event-loop)
   the ⟦implied event loop⟧(#implied-event-loop)
+  this ⟦event loop⟧(#event-loop)
 #copy($a)
   a copy of $a
   a ⟦clone⟧(infra#list-clone) of $a
@@ -98,6 +99,7 @@ $a
   the string $a
 $a + $b
   $a + $b
+  $a plus $b
   $a+$b
 $a - $b
   $a minus $b
@@ -316,6 +318,8 @@ $a.[[is modal]]
   ⟦is modal⟧(#is-modal) of $a
 $a.[[is value]]
   $a's ⟦`is` value⟧(dom#concept-element-is-value)
+$a.[[last idle period start time]]
+  $a's ⟦last idle period start time⟧(#last-idle-period-start-time)
 $a.[[letter spacing]]
   $a's ⟦letter spacing⟧(#concept-canvastextdrawingstyles-letter-spacing)
 $a.[[lineno]]
@@ -331,6 +335,8 @@ $a.[[local name]]
   $a's ⟦local name⟧(dom#concept-element-local-name)
 $a.[[m11 element]]
   $a's ⟦m11 element⟧(geometry#matrix-m11-element)
+$a.[[map of active timers]]
+  $a's ⟦map of active timers⟧(#map-of-active-timers)
 $a.[[message]]
   $a's ⟦`message`⟧(#dom-errorevent-message)
 $a.[[mode]]
@@ -610,6 +616,10 @@ $a[3]
   the result of running the ⟦`ImageBitmapRenderingContext` creation algorithm⟧(#imagebitmaprenderingcontext-creation-algorithm) given $a and $b
 ? TheOffscreen2DContextCreationAlgorithm($a, $b)
   the result of running the ⟦offscreen 2D context creation algorithm⟧(#offscreen-2d-context-creation-algorithm) given $a and $b
+ActiveBrowsingContext($a)
+  $a's ⟦active browsing context⟧(#nav-bc)
+ActiveDocumentOfABrowsingContext($a)
+  $a's ⟦active document⟧(#active-document)
 ActiveWindowProxy($a)
   $a's ⟦active `WindowProxy`⟧(#nav-wp)
 AdjustedCurrentNode()
@@ -770,6 +780,8 @@ LookUpACustomElementRegistry($a)
 MapOf()
   an empty ⟦map⟧(infra#ordered-map)
   an empty ⟦ordered map⟧(infra#ordered-map)
+MapValues($a)
+  the result of ⟦getting the values⟧(infra#map-getting-the-values) of $a
 MergeModuleSpecifierMaps($a, $b)
   the result of ⟦merge module specifier maps⟧(#merge-module-specifier-maps), given $a and $b
 ModuleTypeAllowed($a, $b)
@@ -802,6 +814,8 @@ NewToken(~end tag~)
   a new end tag token
 NewToken(~start tag~)
   a new start tag token
+NewUniqueInternalValue()
+  a new ⟦unique internal value⟧(#unique-internal-value)
 NodeNavigable($a)
   $a's ⟦node navigable⟧(#node-navigable)
 NormalCompletion($a)
@@ -851,6 +865,8 @@ ResolveAModuleIntegrityMetadata($a, $b)
 ResolveAURLLikeModuleSpecifier($a, $b)
   the result of ⟦resolving a URL-like module specifier⟧(#resolving-a-url-like-module-specifier) given $a and $b
   the result of ⟦resolving a URL-like module specifier⟧(#resolving-a-url-like-module-specifier), given $a and $b
+SameLoopWindows($a)
+  the ⟦same-loop windows⟧(#same-loop-windows) for $a
 SameValue($a, $b)
   ⟦SameValue⟧(ecma262#sec-samevalue)($a, $b)
 SortAndNormalizeAModuleSpecifierMap($a, $b)
@@ -867,6 +883,8 @@ TheActiveScript()
   the ⟦active script⟧(#active-script)
 TheAgentClusterOf(#currentRealm())
   the ⟦surrounding agent⟧(ecma262#surrounding-agent)'s ⟦agent cluster⟧(ecma262#sec-agent-clusters)
+TheChosenTaskQueue()
+  one such ⟦task queue⟧(#task-queue), chosen in an ⟦implementation-defined⟧(infra#implementation-defined) manner
 TheCurrentSettingsObject()
   the ⟦current settings object⟧(#current-settings-object)
 TheFontStyleSourceObjectOf($a)
@@ -941,6 +959,8 @@ UTF8Decode($a)
   the result of ⟦UTF-8 decoding⟧(encoding#utf-8-decode) $a
 UnsafeResponse($a)
   $a's ⟦unsafe response⟧(#unsafe-response)
+UnsafeSharedCurrentTime()
+  the ⟦unsafe shared current time⟧(hr-time#dfn-unsafe-shared-current-time)
 [[$a]]
   [[$a]]
 closure($a)
@@ -1404,6 +1424,7 @@ $a is not an Object with slot [[Text]]
   $a is not a ⟦`Text`⟧(dom#interface-text) node
 $a is not an Object with slot [[Window]]
   $a does not implement ⟦`Window`⟧(#window)
+  $a is not a ⟦`Window`⟧(#window) object
 $a is not null
   $a is non-null
   $a is not null
@@ -1630,6 +1651,8 @@ IsAnHTMLElementNamedOneOf($a, « "td", "th" ») is true
   $a is a ⟦`td`⟧(#the-td-element) or ⟦`th`⟧(#the-th-element) element
 IsAnHTTPSScheme($a) is false
   $a is not an ⟦HTTP(S) scheme⟧(fetch#http-scheme)
+IsAnyTaskRunnable() is true
+  the ⟦event loop⟧(#event-loop) has a ⟦task queue⟧(#task-queue) with at least one ⟦runnable⟧(#concept-task-runnable) ⟦task⟧(#concept-task)
 IsCORSCrossOrigin($a) is true
   $a was ⟦CORS-cross-origin⟧(#cors-cross-origin)
 IsCodeUnitPrefix($a, $b) is true
@@ -1825,6 +1848,10 @@ perform QueueAGlobalTask($a, $b, closure())
   ⟦queue a global task⟧(#queue-a-global-task) on $a given $b to perform the following step
 perform QueueAnElementTask($a, $b, steps($c))
   ⟦queue an element task⟧(#queue-an-element-task) on $a given $b to $c
+perform RecordTaskEndTime($a, $b)
+  ⟦record task end time⟧(long-animation-frames#record-task-end-time) given $a and $b
+perform RecordTaskStartTime($a, $b)
+  ⟦record task start time⟧(long-animation-frames#record-task-start-time) given $a and $b
 perform Reject($a, $b)
   reject $a with $b
 perform RemoveAnEventListener($a, $b)
@@ -2004,6 +2031,8 @@ assert $a
   ⟦Assert⟧(infra#assert): $a.
 assert $a is an Object with slot [[Location]] or $a is an Object with slot [[Window]]
   ⟦Assert⟧(infra#assert): $a is a ⟦`Location`⟧(#location) or ⟦`Window`⟧(#window) object.
+assert $a is not null
+  ⟦Assert⟧(infra#assert): $a is a ⟦unique internal value⟧(#unique-internal-value), not null.
 assert $a.[[base URL]] is not null
   ⟦Assert⟧(infra#assert): $a's ⟦base URL⟧(#concept-script-base-url) is not null, as $a is a ⟦JavaScript module script⟧(#javascript-module-script).
 assert $a.[[realm execution context]].() is #runningContext()
@@ -2391,6 +2420,8 @@ else perform FillTheBitmap(context.[[output bitmap]], « 0, 0, 0, 1 »)
   Otherwise, initialize the pixels to ⟦opaque black⟧(css-color#opaque-black).
 else perform InsertACharacter(ConcatenationOf(TheParser().[[pending table character tokens]]))
   Otherwise, ⟦insert the characters⟧(#insert-a-character) given by the _pendingTableCharacterTokens_ list.
+else perform MapRemove($a.[[map of setTimeout and setInterval IDs]], $b)
+  Otherwise, ⟦remove⟧(infra#map-remove) $a's ⟦map of setTimeout and setInterval IDs⟧(#map-of-settimeout-and-setinterval-ids)[$b].
 else perform PopTheCurrentNode()
   Otherwise, pop the ⟦current node⟧(#current-node) from the ⟦stack of open elements⟧(#stack-of-open-elements).
 else perform QueueADetailsToggleEventTask(element, $a, $b)
@@ -2425,6 +2456,8 @@ else set $a = AppendTo($a, ? ByteAt($b))
   Otherwise, append a code point to $a whose value is the same as the value of the byte at $b.
 else set $a = Completion(ScriptEvaluation($b.[[record]]))
   Otherwise, set $a to ⟦ScriptEvaluation⟧(ecma262#sec-runtime-semantics-scriptevaluation)($b's ⟦record⟧(#concept-script-record)). If ⟦ScriptEvaluation⟧(ecma262#sec-runtime-semantics-scriptevaluation) does not complete because the user agent has ⟦aborted the running script⟧(#abort-a-running-script), leave $a as null.
+for each $a in SameLoopWindows(#agentRecord().[[event loop]])
+  For each _$a_ of the ⟦same-loop windows⟧(#same-loop-windows) for this ⟦event loop⟧(#event-loop), perform the ⟦start an idle period algorithm⟧(requestidlecallback#start-an-idle-period-algorithm) for _$a_ with the following step:
 for each $a in TheItemsOfAFrozenArray(givenValue)
   ⟦For each⟧(infra#list-iterate) _$a_ in the given value:
 for each $b in $a
@@ -2441,6 +2474,8 @@ for each $b in $a.[[assigned nodes]]
   ⟦For each⟧(infra#list-iterate) node _$b_ of $a's ⟦assigned nodes⟧(dom#slot-assigned-nodes):
 for each $b in $a.[[prefetch records]]
   ⟦For each⟧(infra#list-iterate) _$b_ of $a's ⟦prefetch records⟧(prefetch#document-prefetch-records):
+for each $b in $a.[[script evaluation environment settings object set]]
+  For each ⟦environment settings object⟧(#environment-settings-object) _$b_ of $a's ⟦script evaluation environment settings object set⟧(#script-evaluation-environment-settings-object-set):
 for each $b in Descendants($a)
   ⟦For each⟧(infra#list-iterate) node _$b_ of $a's ⟦descendants⟧(dom#concept-tree-descendant), in ⟦tree order⟧(dom#concept-tree-order):
 for each $b in InclusiveAncestors($a)
@@ -2465,6 +2500,8 @@ for each $c in ExplicitlySetAttrElements($a, $b)
   ⟦For each⟧(infra#list-iterate) _$c_ in $a's ⟦explicitly set ${b}-elements⟧(#explicitly-set-attr-elements):
 for each $c in TheExpectLinksOf($b) do perform ProcessInternalResourceLink($a)
   ⟦For each⟧(infra#list-iterate) ⟦`expect`⟧(#link-type-expect) ⟦`link`⟧(#the-link-element) element $a in $b's ⟦render-blocking element set⟧(#render-blocking-element-set), ⟦process⟧(#process-internal-resource-link) _$c_.
+for each $d in $a do if $b then $c
+  For each _$d_ of $a, if $b, $c.
 for each $d in $b.[[attribute list]] do perform EnqueueACustomElementCallbackReaction($b, $c, « $a.[[local name]], null, $a.[[value]], $a.[[namespace]] »)
   For each $a in $b's ⟦attribute list⟧(dom#concept-element-attribute), in order, ⟦enqueue a custom element callback reaction⟧(#enqueue-a-custom-element-callback-reaction) with $b, callback name $c, and « _$d_'s local name, null, _$d_'s value, _$d_'s namespace ».
 for each $e in $a.[[$d]] satisfying ($b.[[$f]] is $c)
@@ -2604,6 +2641,8 @@ if $a is a Cyclic Module Record and ModuleRequestsEqual($b, $a.[[$c]][0]) is tru
   If $a is a ⟦Cyclic Module Record⟧(ecma262#sec-cyclic-module-records) and $b is equal to the first element of $a.[[$c]]:
 if $a is a List then
   If $a is a ⟦list⟧(infra#list) of errors:
+if $a is a Record then perform ! InvokeACallbackFunction($a, $b, $c, $d)
+  If $a is a ⟦`Function`⟧(webidl#common-Function), then ⟦invoke⟧(webidl#invoke-a-callback-function) $a given $b and $c, and with ⟦callback this value⟧(webidl#dfn-callback-this-value) set to $d.
 if $a is a document rule conjunction then
   A ⟦document rule predicate⟧(#document-rule-predicate) $a ⟦matches⟧(=dr-predicate-matches) an ⟦`a`⟧(#the-a-element) or ⟦`area`⟧(#the-area-element) element _el_ if the following steps return true, switching on $a's type: ↪ ⟦document rule conjunction⟧(#document-rule-conjunction)
 if $a is a normal then return $a
@@ -2636,6 +2675,8 @@ if $a is an Object with slot [[HTMLMediaElement]] and HasContentAttribute($a, "s
   If $a is a ⟦media element⟧(#media-element) that has no ⟦`src`⟧(#attr-media-src) attribute and whose ⟦`networkState`⟧(#dom-media-networkstate) has the value ⟦`NETWORK_EMPTY`⟧(#dom-media-network_empty), then invoke that ⟦media element⟧(#media-element)'s ⟦resource selection algorithm⟧(#concept-media-load-algorithm).
 if $a is an Object with slot [[Path2D]] then perform AddTheSubpaths($b, $a); return $b
   If $a is a ⟦`Path2D`⟧(#path2d) object, then add all subpaths of $a to $b and return $b. (In other words, it returns a copy of the argument.)
+if $a is an Object with slot [[WorkerGlobalScope]] then let $b = $a else let $b = $a.[[Realm]].[[GlobalEnv]].[[GlobalThisValue]]
+  Let _$b_ be $a if that is a ⟦`WorkerGlobalScope`⟧(#workerglobalscope) object; otherwise let _$b_ be the ⟦`WindowProxy`⟧(#windowproxy) that corresponds to $a.
 if $a is an abrupt then
   If $a is an ⟦abrupt completion⟧(ecma262#sec-completion-record-specification-type):
 if $a is false then perform ? UponRejection($b, steps(given $e: perform ReportAnException($c, GlobalObjectOf($d.[[settings object]]))))
@@ -2703,6 +2744,7 @@ if $a is not one of ($b, $c, $d, $e) then return ThrowCompletion(NewDOMException
 if $a is not one of (0x22, 0x27) then return ~failure~
   If $a is not either 0x22 (") or 0x27 ('), then return failure.
 if $a is not present then
+  If $a was not given:
   If a $a argument was not provided:
 if $a is not present then set $a = undefined
   If the algorithm was passed some arguments, let $a be the first such argument. Otherwise, let $a be undefined.
@@ -2781,6 +2823,8 @@ if $a is present and TheWidthOf(inlineBox) > $a then set inlineBox = TheInlineBo
   If $a was provided and the hypothetical width of the ⟦inline box⟧(css2#inline-box) in the hypothetical ⟦line box⟧(css2#line-box) is greater than $a ⟦CSS pixels⟧(css-values-4#px), then change $b to have a more condensed font (if one is available or if a reasonably readable one can be synthesized by applying a horizontal scale factor to the font) or a smaller font, and return to the previous step.
 if $a is present then
   If a $a argument was provided:
+if $a is present then let $c = $a else let $c = ANewTimerID($b)
+  If $a was given, let _$c_ be $a; otherwise, let _$c_ be an ⟦implementation-defined⟧(infra#implementation-defined) integer that is greater than zero and does not already ⟦exist⟧(infra#map-exists) in $b's ⟦map of setTimeout and setInterval IDs⟧(#map-of-settimeout-and-setinterval-ids).
 if $a is true and $b is false then jump to "next byte"
   If $a is true but $b is false, then jump to the step below labeled next byte.
 if $a is true and IsAnHTMLElementNamed($b, "picture") is true then perform CountAsARelevantMutation($c)
@@ -2789,6 +2833,8 @@ if $a is true then perform ReportAnException($b, $c.[[Realm]].[[GlobalObject]], 
   If $a is true, then ⟦report⟧(#report-an-exception) $b for $c's ⟦relevant global object⟧(#concept-relevant-global) with ⟦_omitError_⟧(#report-exception-omiterror) set to true.
 if $a is true then perform ReportToADeveloperConsole(~rejection~, $b.[[$c]])
   If $a is true, then the user agent may report $b.[[$c]] to a developer console.
+if $a is true then perform TimerInitializationSteps($b, $c, $d, $e, true, $f)
+  If $a is true, then perform the ⟦timer initialization steps⟧(#timer-initialisation-steps) again, given $b, $c, $d, $e, true, and $f.
 if $a is true then set $b = URLParser("about:blank")
   If $a is true, then set $b to ⟦`about:blank`⟧(#about:blank).
 if $a is true then set s = ConcatenationOf(« s, $b, <U+0022 (")>, <U+0022 (")> »)
@@ -2824,6 +2870,8 @@ if $a then $b
   Processing: If $a, then $b.
 if $a then $b else $c
   If $a, then $b. Otherwise, $c.
+if $a then perform AddToSet($c, $b)
+  If $a, then ⟦append⟧(infra#set-append) it to $b. {$c is not named}
 if $a then perform HTMLParseError()
   If $a, then this is a ⟦parse error⟧(#parse-errors); ignore the token.
   If $a, this is a ⟦parse error⟧(#parse-errors); ignore the token.
@@ -2921,8 +2969,12 @@ if $b is $a then
   ↪ $a {$b is not named}
 if $b is 0 or $a modulo $b is not 0 then return ThrowCompletion(NewDOMException("IndexSizeError"))
   If $a is not an integral multiple of $b, then throw an ⟦*"IndexSizeError"*⟧(webidl#indexsizeerror) ⟦`DOMException`⟧(webidl#dfn-DOMException).
+if $b is an Object with slot [[Window]] then let $d = $a else let $d = $c
+  Let _$d_ be $a if $b is a ⟦`Window`⟧(#window) object; $c otherwise.
 if $b is not present then set $b = $a
   If $b was not supplied, let $b be $a.
+if $b is true then let $d = $a else let $d = $c
+  Let _$d_ be $a if $b is true; $c otherwise.
 if $b is ~No CORS~ then let $d = $a else let $d = $c
   Let _$d_ be $a if $b is ⟦No CORS⟧(#attr-crossorigin-none), and $c otherwise.
 if $b is ~failure~ then set $b = $a.[[node document]].[[encoding]]
@@ -3014,6 +3066,8 @@ if AttributeValue(element, "type") is not one of (null, "application/octet-strea
   If there is a ⟦`type`⟧(#attr-object-type) attribute present on the ⟦`object`⟧(#the-object-element) element, and its value is not ⟦`application/octet-stream`⟧(https://www.rfc-editor.org/rfc/rfc2046#section-4.5.1), then run the following steps:
 if AutodetectTheEncoding(stream) is not null then return Record { [[encoding]]: AutodetectTheEncoding(stream), [[confidence]]: ~tentative~ }
   The user agent may attempt to autodetect the character encoding from applying frequency analysis or other algorithms to the data stream. Such algorithms may use information about the resource other than the resource's contents, including the address of the resource. If autodetection succeeds in determining a character encoding, and that encoding is a supported encoding, then return that encoding, with the ⟦confidence⟧(#concept-encoding-confidence) tentative.
+if BrowsingContextOfAWindow(global) is null then continue
+  If _global_'s ⟦browsing context⟧(#window-bc) is null, then ⟦continue⟧(infra#iteration-continue).
 if ByteOrTheEnd($a) is not 0x3D then return ~failure~
   If the byte at $a is not 0x3D (=), then return failure.
 if CanTheConverterBeChangedOnTheFly(TheParser(), encoding) is true then set TheParser().[[document]].[[encoding]] = encoding; set TheParser().[[encoding]] = encoding; set TheParser().[[confidence]] = ~certain~; return ~unused~
@@ -3241,6 +3295,10 @@ if IsAValueOfTheIDLType($a, TheIDLType("HTMLOrSVGImageElement")) is true then
   ↪ ⟦`HTMLOrSVGImageElement`⟧(#htmlorsvgimageelement) {$a is not named}
 if IsAValueOfTheIDLType(image, TheIDLType("HTMLOrSVGImageElement")) is true then
   ↪ ⟦`img`⟧(#the-img-element) ↪ ⟦SVG `image`⟧(svg2#elementdef-image)
+if IsAWindowEventLoop(#agentRecord().[[event loop]]) is true and IsAnyTaskRunnable() is false then
+  If this is a ⟦window event loop⟧(#window-event-loop) that has no ⟦runnable⟧(#concept-task-runnable) ⟦task⟧(#concept-task) in this ⟦event loop⟧(#event-loop)'s ⟦task queues⟧(#task-queue):
+if IsAWorkerEventLoop(#agentRecord().[[event loop]]) is true then
+  If this is a ⟦worker event loop⟧(#worker-event-loop-2):
 if IsAnASCIIAlpha($a) is true then
   ↪ ⟦ASCII alpha⟧(infra#ascii-alpha) {$a is not named}
 if IsAnASCIIAlpha(TheParser().[[current input character]]) is true or TheParser().[[current input character]] is <U+005F LOW LINE> then
@@ -3413,8 +3471,12 @@ if IsUTF16BEOrLE(encoding) is true then set encoding = ~UTF-8~
   If the new encoding is ⟦UTF-16BE/LE⟧(encoding#utf-16be-le), then change it to ⟦UTF-8⟧(encoding#utf-8).
 if IsUrlPotentiallyTrustworthy($a.[[top-level creation URL]]) is $b then return true
   If the result of ⟦Is url potentially trustworthy?⟧(secure-contexts#potentially-trustworthy-url) given $a's ⟦top-level creation URL⟧(#concept-environment-top-level-creation-url) is $b, then return true.
+if MapGet($a.[[map of setTimeout and setInterval IDs]], $b) is not $c then return ~unused~
+  If $a's ⟦map of setTimeout and setInterval IDs⟧(#map-of-settimeout-and-setinterval-ids)[$b] does not equal $c, then abort these steps.
 if MapHas($a.[[target element]].[[internal content attribute map]], name) is false then return null
   If $a's ⟦target element⟧(#internals-target)'s ⟦internal content attribute map⟧(#internal-content-attribute-map)[the ⟦reflected content attribute name⟧(#reflected-content-attribute-name)] ⟦does not exist⟧(infra#map-exists), then return null.
+if MapHas($b.[[map of setTimeout and setInterval IDs]], $a) is false then return ~unused~
+  If $a does not ⟦exist⟧(infra#map-exists) in $b's ⟦map of setTimeout and setInterval IDs⟧(#map-of-settimeout-and-setinterval-ids), then abort these steps.
 if MappingOfTheKeyword(attribute, value) is not null then return MappingOfTheKeyword(attribute, value).[[state]]
   If the attribute's value is an ⟦ASCII case-insensitive⟧(infra#ascii-case-insensitive) match for one of the keywords defined for the attribute, then return the state represented by that keyword.
 if MatchASelectorAgainstAnElement($a, $b, Root($b)) is ~success~ then return true
@@ -3425,6 +3487,8 @@ if MatchesAboutBlank($a.[[URL]]) is false then perform NavigateANavigable(elemen
   If $a's ⟦URL⟧(fetch#concept-response-url) does not ⟦match `about:blank`⟧(#matches-about:blank), then ⟦navigate⟧(#navigate) the element's ⟦content navigable⟧(#content-navigable) to $a's ⟦URL⟧(fetch#concept-response-url) using the element's ⟦node document⟧(dom#concept-node-document), with ⟦historyHandling⟧(#navigation-hh) set to ⟦*"replace"*⟧(#navigationhistorybehavior-replace).
 if MatchesTheEnvironment(AttributeValue($a, "media")) is true and IsPotentiallyRenderBlocking($a) is true then perform BlockRendering($a)
   If $a's ⟦`media`⟧(#attr-style-media) attribute's value ⟦matches the environment⟧(#matches-the-environment) and $a is ⟦potentially render-blocking⟧(#potentially-render-blocking), then ⟦block rendering⟧(#block-rendering) on $a.
+if MightHavePendingRenderingUpdates($a) is true then set $b = true
+  If $a's ⟦map of animation frame callbacks⟧(#list-of-animation-frame-callbacks) is not ⟦empty⟧(infra#map-is-empty), or if the user agent believes that the $a might have pending rendering updates, set $b to true.
 if NavigableOfAWindow(thisObject) is null then return ""
   If ⟦this⟧(webidl#this)'s ⟦navigable⟧(#window-navigable) is null, then return the empty string.
 if NavigableOfAWindow(thisObject) is null then return null
@@ -3778,6 +3842,8 @@ let $a = "ltr"
   Let _$a_ be '⟦ltr⟧(#concept-ltr)'.
 let $a = "rtl"
   Let _$a_ be '⟦rtl⟧(#concept-rtl)'.
+let $a = #agentRecord().[[event loop]].[[last render opportunity time]] + 1000 / 60
+  Let _$a_ be this ⟦event loop⟧(#event-loop)'s ⟦last render opportunity time⟧(#last-render-opportunity-time) plus (1000 divided by the current refresh rate). The refresh rate can be hardware- or implementation-specific. For a refresh rate of 60Hz, the _$a_ would be about 16.67ms after the ⟦last render opportunity time⟧(#last-render-opportunity-time).
 let $a = #last(TheParser().[[list of active formatting elements]])
   Let _$a_ be the last (most recently added) entry in the ⟦list of active formatting elements⟧(#list-of-active-formatting-elements).
 let $a = #last(TheParser().[[stack of open elements]])
@@ -3849,6 +3915,8 @@ let $a = TheLastElementOnTheStack("table")
   Let _$a_ be the last ⟦`table`⟧(#the-table-element) element in the ⟦stack of open elements⟧(#stack-of-open-elements), if any.
 let $a = TheLastElementOnTheStack("template")
   Let _$a_ be the last ⟦`template`⟧(#the-template-element) element in the ⟦stack of open elements⟧(#stack-of-open-elements), if any.
+let $a = TheNestingLevelOfTheTimerThatRuns()
+  If the ⟦surrounding agent⟧(ecma262#surrounding-agent)'s ⟦event loop⟧(#concept-agent-event-loop)'s ⟦currently running task⟧(#currently-running-task) is a task that was created by this algorithm, then let _$a_ be the ⟦task⟧(#concept-task)'s ⟦timer nesting level⟧(#timer-nesting-level). Otherwise, let _$a_ be 0.
 let $a = TheParser().[[document]].[[pending parsing-blocking script]]
   Let _$a_ be the ⟦pending parsing-blocking script⟧(#pending-parsing-blocking-script).
 let $a = TheParser().[[form element pointer]]
@@ -3880,6 +3948,9 @@ let $a = child
   Let _$a_ be the child node being processed.
 let $a = closure($b)
   Let _$a_ given _$b_ be the following steps:
+let $a = closure()
+  Let _$a_ be a ⟦task⟧(#concept-task) that runs the following substeps:
+  Let _$a_ be the following steps:
 let $a = context.[[canvas]]
   Let _$a_ be the ⟦`canvas`⟧(#canvas) element to which the rendering context's ⟦`canvas`⟧(#dom-context-2d-canvas) attribute was initialized.
 let $a = descendant.[[result]]
@@ -3899,6 +3970,8 @@ let $a = new speculation rules parse result { [[speculation rule set]]: null, [[
 let $a = null
   Let _$a_ be a ⟦URL-or-null⟧(url#concept-url), initially null.
   Let _$a_ be the null value (which, for the purposes of this algorithm, is distinct from an unrecognized encoding or the empty string).
+let $a = null; let $b = null
+  Let _$a_ and _$b_ be null.
 let $a = string
   Let _$a_ be the string being parsed.
 let $a = styleElement
@@ -4090,8 +4163,12 @@ let $b = all node in Descendants($a) satisfying (IsANavigableContainer(node) is 
   Let _$b_ be a ⟦list⟧(infra#list) of all ⟦descendants⟧(dom#concept-tree-descendant) of $a that are ⟦navigable containers⟧(#navigable-container), in ⟦tree order⟧(dom#concept-tree-order).
 let $b = event listener { [[type]]: TheEventHandlerEventTypeOf(eventTarget, name), [[callback]]: $a, [[capture]]: false, [[passive]]: null, [[once]]: false, [[signal]]: null, [[removed]]: false }
   Let _$b_ be a new ⟦event listener⟧(dom#concept-event-listener) whose ⟦type⟧(dom#event-listener-type) is the ⟦event handler event type⟧(=event-handler-event-type) corresponding to _eventHandler_ and ⟦callback⟧(dom#event-listener-callback) is $a.
+let $b = steps(perform QueueAGlobalTask(~timer task source~, $a, taskWithItsLevel))
+  Let _$b_ be an algorithm step which ⟦queues a global task⟧(#queue-a-global-task) on the ⟦timer task source⟧(=timer-task-source) given $a to run _task_.
 let $c = ! AnEventListenerThatRunsTheEventHandler($a, $b)
   Let _$c_ be the result of creating a Web IDL ⟦`EventListener`⟧(dom#callbackdef-eventlistener) instance representing a reference to a function of one argument that executes the steps of ⟦the event handler processing algorithm⟧(#the-event-handler-processing-algorithm), given $a, $b, and its argument. The ⟦`EventListener`⟧(dom#callbackdef-eventlistener)'s ⟦callback context⟧(webidl#dfn-callback-context) can be arbitrary; it does not impact the steps of ⟦the event handler processing algorithm⟧(#the-event-handler-processing-algorithm).
+let $c = #stringConcat($a, " ", $b)
+  Let _$c_ be a concatenation of $a, U+0020 SPACE, and $b.
 let $c = $a.LoadRequestedModules($b)
   Let _$c_ be $a.⟦LoadRequestedModules⟧(ecma262#sec-LoadRequestedModules)($b).
 let $c = $a.[[dash list]][$b]
@@ -4157,6 +4234,7 @@ let $d = new script fetch options { [[cryptographic nonce]]: "", [[integrity met
 let $d = new specifier resolution record { [[serialized base URL]]: $a, [[specifier]]: $b, [[specifier as a URL]]: $c }
   Let _$d_ be a new ⟦specifier resolution record⟧(#specifier-resolution-record), with ⟦serialized base URL⟧(#specifier-resolution-record-serialized-base-url) set to $a, ⟦specifier⟧(#specifier-resolution-record-specifier) set to $b, and ⟦specifier as a URL⟧(#specifier-resolution-record-as-url) set to $c.
 let $e = CreateAClassicScript($a, $b, $c, $d)
+  Let _$e_ be the result of ⟦creating a classic script⟧(#creating-a-classic-script) given $a, $b, $c, and $d.
   Let _$e_ be the result of ⟦creating a classic script⟧(#creating-a-classic-script) using $a, $b, $c, and $d.
 let $e = CreateAClassicScript($a, $b, URLOfAResponse($c), TheDefaultScriptFetchOptions(), $d)
   Let _$e_ be the result of ⟦creating a classic script⟧(#creating-a-classic-script) given $a, $b, $c's ⟦URL⟧(fetch#concept-response-url), the ⟦default script fetch options⟧(#default-script-fetch-options), and $d.
@@ -4179,6 +4257,8 @@ let ($b, $c) = TheLastPointOf($a)
   Let (_$b_, _$c_) be the last point in the last subpath of $a.
 let ($c, physicalAlignment, inlineBox) = TheTextPreparationAlgorithm($a, thisObject, $b)
   Run the ⟦text preparation algorithm⟧(#text-preparation-algorithm), passing it $a, the object implementing the ⟦`CanvasText`⟧(#canvastext) interface, and, if the $b argument was provided, that argument. Let _$c_ be the result.
+let allowed = Completion(EnsureCSPDoesNotBlockStringCompilation($a, « », $b, $b, ~timer~, « », $b)); if allowed is a throw then perform ReportAnException(allowed.[[Value]], $c); return ~unused~
+  Perform ⟦EnsureCSPDoesNotBlockStringCompilation⟧(csp#can-compile-strings)($a, « », $b, $b, timer, « », $b). If this throws an exception, catch it, ⟦report⟧(#report-an-exception) it for $c, and abort these steps.
 let attribute = ? GetAnAttribute(position)
   Attributes: ⟦Get an attribute⟧(#concept-get-attributes-when-sniffing) and its value.
 let bitmap = InfiniteTransparentBlackBitmap()
@@ -4189,6 +4269,8 @@ let bookmark = IndexOfTheFormattingElement($a)
   Let a bookmark note the position of $a in the ⟦list of active formatting elements⟧(#list-of-active-formatting-elements) relative to the elements on either side of it in the list.
 let color = TheColorAlong(gradient, bitmap.[[color space]])
   Let the color at _ω_ be the color at that position on the gradient (with the colors coming from the ⟦interpolation and extrapolation⟧(#interpolation) described above).
+let compliant = Completion(GetTrustedTypeCompliantString("TrustedScript", $b, $a, $c, $d)); if compliant is a throw then perform ReportAnException(compliant.[[Value]], $b); return ~unused~ else set $a = compliant.[[Value]]
+  Set $a to the result of invoking the ⟦get trusted type compliant string⟧(trusted-types#get-trusted-type-compliant-string) algorithm with ⟦`TrustedScript`⟧(trusted-types#trustedscript), $b, $a, $c, and $d.
 let created = CreateAnElement(TheParser().[[document]], "html", "http://www.w3.org/1999/xhtml")
   Create an ⟦`html`⟧(#the-html-element) element whose ⟦node document⟧(dom#concept-node-document) is the ⟦`Document`⟧(#document) object.
 let created = CreateAnElementForAToken(TheParser().[[token]], "http://www.w3.org/1999/xhtml", TheParser().[[document]])
@@ -4343,10 +4425,14 @@ let sourceText = closure()
   ↪ sourceText
 let stroke = TheEdgeOfTheAreaThatALineSweeps($b, $a)
   Convert: This is the step that converts the path to a new path that represents its stroke. Create a new ⟦path⟧(#concept-path) that describes the edge of the areas that would be covered if a straight line of length equal to $a's ⟦`lineWidth`⟧(#dom-context-2d-linewidth) was swept along each subpath in $b while being kept at an angle such that the line is orthogonal to the path being swept, replacing each point with the end cap necessary to satisfy $a's ⟦`lineCap`⟧(#dom-context-2d-linecap) attribute as described previously and elaborated below, and replacing each join with the join necessary to satisfy $a's ⟦`lineJoin`⟧(#dom-context-2d-linejoin) type, as defined below. Caps: Each point has a flat edge perpendicular to the direction of the line coming out of it. This is then augmented according to the value of $a's ⟦`lineCap`⟧(#dom-context-2d-linecap). The *"butt"* value means that no additional line cap is added. The *"round"* value means that a semi-circle with the diameter equal to $a's ⟦`lineWidth`⟧(#dom-context-2d-linewidth) width must additionally be placed on to the line coming out of each point. The *"square"* value means that a rectangle with the length of $a's ⟦`lineWidth`⟧(#dom-context-2d-linewidth) width and the width of half $a's ⟦`lineWidth`⟧(#dom-context-2d-linewidth) width, placed flat against the edge perpendicular to the direction of the line coming out of the point, must be added at each point. Points with no lines coming out of them must have two caps placed back-to-back as if it was really two points connected to each other by an infinitesimally short straight line in the direction of the point's directionality (as defined above). Joins: In addition to the point where a join occurs, two additional points are relevant to each join, one for each line: the two corners found half the line width away from the join point, one perpendicular to each line, each on the side furthest from the other line. A triangle connecting these two opposite corners with a straight line, with the third point of the triangle being the join point, must be added at all joins. The ⟦`lineJoin`⟧(#dom-context-2d-linejoin) attribute controls whether anything else is rendered. The three aforementioned values have the following meanings: The *"bevel"* value means that this is all that is rendered at joins. The *"round"* value means that an arc connecting the two aforementioned corners of the join, abutting (and not overlapping) the aforementioned triangle, with the diameter equal to the line width and the origin at the point of the join, must be added at joins. The *"miter"* value means that a second triangle must (if it can given the miter length) be added at the join, with one line being the line between the two aforementioned corners, abutting the first triangle, and the other two being continuations of the outside edges of the two joining lines, as long as required to intersect without going over the miter length. The miter length is the distance from the point where the join occurs to the intersection of the line edges on the outside of the join. The miter limit ratio is the maximum allowed ratio of the miter length to half the line width. If the miter length would cause the miter limit ratio (as set by $a's ⟦`miterLimit`⟧(#dom-context-2d-miterlimit) attribute) to be exceeded, then this second triangle must not be added. The subpaths in the newly created path must be oriented such that for any point, the number of times a half-infinite straight line drawn from that point crosses a subpath is even if and only if the number of times a half-infinite straight line drawn from that same point crosses a subpath going in one direction is equal to the number of times it crosses a subpath going in the other direction.
+let taskWithItsLevel = WithATimerNestingLevel($a, $b)
+  Set $a's ⟦timer nesting level⟧(=timer-nesting-level) to $b.
 let theScope = closure()
   ↪ scope
 let thisMode = closure()
   ↪ thisMode
+let tlbc = TopLevelBrowsingContextOf(BrowsingContextOfAWindow(global))
+  Let _tlbc_ be _global_'s ⟦browsing context⟧(#window-bc)'s ⟦top-level browsing context⟧(#bc-tlbc).
 let x = LinearFunction($b, $a)
   Let x(_ω_) = ($a-$b)_ω_ + $b.
 let xmlDeclarationEnd = ThePositionOfTheBytes(stream, « 0x3E », 0); if $a is -1 then return ~failure~
@@ -4392,7 +4478,10 @@ perform $a.($b)
   run $a given $b.
 perform $a.($b, $c)
   Run $a with $b and $c.
+perform $a.()
+  Perform $a.
 perform $a.[[steps]].()
+  Perform $a's ⟦steps⟧(#concept-task-steps).
   Run $a.
 perform ? Advance($a)
   Advance $a past the 0x3D (=) byte.
@@ -4517,6 +4606,8 @@ perform CloseTheClosedSubpathsByLines($a)
   Add a straight closing line to each closed subpath in $a connecting the last point and the first point of that subpath; change the last point to a join (from the previously last line to the newly added closing line), and change the first point to a join (from the newly added closing line to the first line).
 perform CompletelyFinishLoading(document)
   ⟦Completely finish loading⟧(#completely-finish-loading) the ⟦`Document`⟧(#document).
+perform Completion(RunAClassicScript($a))
+  ⟦Run the classic script⟧(#run-a-classic-script) $a.
 perform Completion(RunAClassicScript($a.[[result]]))
   ⟦Run the classic script⟧(#run-a-classic-script) given by $a's ⟦result⟧(#concept-script-result).
 perform Completion(RunAModuleScript($a.[[result]]))
@@ -4764,8 +4855,14 @@ perform MapRemove($a, $b)
   Remove $a[$b].
 perform MapRemove($a, TheKeyInAModuleMap($b, $c))
   ⟦Remove⟧(infra#map-remove) $a[($b, $c)].
+perform MapRemove($a.[[map of active timers]], $b)
+  ⟦Remove⟧(infra#map-remove) $a's ⟦map of active timers⟧(#map-of-active-timers)[$b].
 perform MapRemove($a.[[target element]].[[internal content attribute map]], name)
   ⟦Remove⟧(infra#map-remove) $a's ⟦target element⟧(#internals-target)'s ⟦internal content attribute map⟧(#internal-content-attribute-map)[the ⟦reflected content attribute name⟧(#reflected-content-attribute-name)].
+perform MapSet($a.[[map of active timers]], $b, $c + $d)
+  ⟦Set⟧(infra#map-set) $a's ⟦map of active timers⟧(#map-of-active-timers)[$b] to $c plus $d.
+perform MapSet($a.[[map of setTimeout and setInterval IDs]], $b, $c)
+  ⟦Set⟧(infra#map-set) $a's ⟦map of setTimeout and setInterval IDs⟧(#map-of-settimeout-and-setinterval-ids)[$b] to $c.
 perform MarkAsReady($a, $b)
   ⟦Mark as ready⟧(#mark-as-ready) $a given $b.
 perform MarkTheSubpathAsClosed(thisObject)
@@ -4792,6 +4889,8 @@ perform ParseHTMLFromAString($a, $b)
   ⟦Parse HTML from a string⟧(#parse-html-from-a-string) given $a and $b.
 perform PauseUntil(steps(if $a is not null then return true else return false))
   ⟦Pause⟧(#pause) until $a is not null.
+perform PerformAMicrotaskCheckpoint()
+  ⟦Perform a microtask checkpoint⟧(#perform-a-microtask-checkpoint).
 perform PerformAutomaticTextTrackSelection(element, « "descriptions" »)
   ⟦Perform automatic text track selection⟧(#perform-automatic-text-track-selection) for ⟦`descriptions`⟧(#dom-texttrack-kind-descriptions).
 perform PerformAutomaticTextTrackSelection(element, « "subtitles", "captions" »)
@@ -4909,6 +5008,8 @@ perform RecordModuleScriptExecutionStartTime($a)
   ⟦Record module script execution start time⟧(long-animation-frames#record-module-script-execution-start-time) given $a.
 perform RecordTimingInfoForMicrotaskCheckpoint()
   ⟦Record timing info for microtask checkpoint⟧(long-animation-frames#record-timing-info-for-microtask-checkpoint).
+perform RecordTimingInfoForTimerHandler($a, $b, $c)
+  ⟦Record timing info for timer handler⟧(long-animation-frames#record-timing-info-for-timer-handler) given $a, $b, and $c.
 perform RegisterAnImportMap($a, $b)
   ⟦Register an import map⟧(#register-an-import-map) given $a and $b.
 perform RegisterSpeculationRules($a, $b)
@@ -4996,6 +5097,8 @@ perform ReportAnException($a, $b)
   ⟦Report an exception⟧(#report-an-exception) with $a for $b.
 perform ReportAnException($a.[[error to rethrow]], $b)
   ⟦Report an exception⟧(#report-an-exception) given by $a's ⟦error to rethrow⟧(#srpr-error-to-rethrow) for $b.
+perform ReportLongTasks($a, $b, $c, $d)
+  ⟦Report long tasks⟧(https://w3c.github.io/longtasks/#report-long-tasks), passing in $a, $b, $c, and $d.
 perform ReprocessTheToken()
   Reprocess the current token.
   Reprocess the token.
@@ -5060,6 +5163,10 @@ perform StartANewAttribute()
   Start a new attribute in the current tag token.
 perform StartAReferrerInitiatedNavigationalPrefetch($a, $b)
   ⟦Start a referrer-initiated navigational prefetch⟧(prefetch#start-a-referrer-initiated-navigational-prefetch) given $a and $b.
+perform StartATimer(timerKey, orderingIdentifier, milliseconds, closure())
+  Run the following steps ⟦in parallel⟧(#in-parallel):
+perform StartAnIdlePeriod($b, steps(return CoarsenTime($a.(), $b.[[Realm]].[[HostDefined]].[[cross-origin isolated capability]].())))
+  return the result of calling $a, ⟦coarsened⟧(hr-time#dfn-coarsen-time) given $b's ⟦relevant settings object⟧(#relevant-settings-object)'s ⟦cross-origin isolated capability⟧(#concept-settings-object-cross-origin-isolated-capability).
 perform StartTheSpeculativeHTMLParser($a)
   ⟦Start the speculative HTML parser⟧(#start-the-speculative-html-parser) for $a.
 perform StopParsing(TheParser().[[document]])
@@ -5142,8 +5249,14 @@ perform UpdateThePseudoClassesOfLinks(document)
   Ensure that the CSS ⟦`:link`⟧(#selector-link)/⟦`:visited`⟧(#selector-visited)/etc. ⟦pseudo-classes⟧(selectors-4#pseudo-class) are updated appropriately.
 perform UpdateUserInterfaceElementsWithAffectedURLs(document)
   The user agent should update any user interface elements which are displaying affected URLs, or data derived from such URLs, to the user. Examples of such user interface elements would be a status bar that displays a ⟦hyperlink⟧(#hyperlink)'s ⟦url⟧(#concept-hyperlink-url), or some user interface which displays the URL specified by a ⟦`q`⟧(#the-q-element), ⟦`blockquote`⟧(#the-blockquote-element), ⟦`ins`⟧(#the-ins-element), or ⟦`del`⟧(#the-del-element) element's `cite` attribute.
+perform WaitAWhile()
+  Optionally, wait a further ⟦implementation-defined⟧(infra#implementation-defined) length of time.
 perform WaitBeforeTheSpeculationRules()
   Optionally, wait for an ⟦implementation-defined⟧(infra#implementation-defined) amount of time.
+perform WaitForTheEarlierOnes($a, $b, $c)
+  Wait until any invocations of this algorithm that had the same $a and $b, that started before this one, and whose $c is less than or equal to this one's, have completed.
+perform WaitUntilItHasBeenActiveFor($a, $b)
+  If $a is a ⟦`Window`⟧(#window) object, wait until $a's ⟦associated `Document`⟧(#concept-document-window) has been ⟦fully active⟧(#fully-active) for a further $b milliseconds (not necessarily consecutively). Otherwise, $a is a ⟦`WorkerGlobalScope`⟧(#workerglobalscope) object; wait until $b milliseconds have passed with the worker not suspended (not necessarily consecutively).
 repeat
   While true:
 return "ltr"
@@ -5267,6 +5380,8 @@ return « $a, $b, inlineBox »
   Return $a, $b, and the inline box.
 set #agentRecord().[[event loop]].[[currently running task]] = null
   Set the ⟦event loop⟧(#event-loop)'s ⟦currently running task⟧(#currently-running-task) back to null.
+set #agentRecord().[[event loop]].[[last idle period start time]] = $a
+  Set this ⟦event loop⟧(#event-loop)'s ⟦last idle period start time⟧(#last-idle-period-start-time) to $a.
 set #agentRecord().[[event loop]].[[performing a microtask checkpoint]] = false
   Set the ⟦event loop⟧(#event-loop)'s ⟦performing a microtask checkpoint⟧(#performing-a-microtask-checkpoint) to false.
 set #agentRecord().[[event loop]].[[performing a microtask checkpoint]] = true
@@ -5343,6 +5458,8 @@ set $a = ParseASpeculationRule($a, $b, $c, $d)
   Let $a be the result of ⟦parsing a speculation rule⟧(#parse-a-speculation-rule) given $a, $b, $c, and $d.
 set $a = ParseAURLSearchVariance($b[$c])
   Set $a to the result of ⟦parsing a URL search variance⟧(https://httpwg.org/http-extensions/draft-ietf-httpbis-no-vary-search.html#parse-a-url-search-variance) given $b[$c].
+set $a = RunStepsAfterATimeout($b, $c, $d, $e)
+  Set $a to the result of ⟦running steps after a timeout⟧(#run-steps-after-a-timeout) given $b, $c, $d, and $e.
 set $a = ScaledToTheSize($a, $b, $c, options["resizeQuality"])
   Scale $a to the size specified by $b and $c. The user agent should use the value of the ⟦`resizeQuality`⟧(=dom-imagebitmapoptions-resizequality) option to guide the choice of scaling algorithm.
 set $a = SortInAscendingOrder($a, steps(given $d, $e: return IsTheTagLessThan($b, $c)))
@@ -5353,6 +5470,8 @@ set $a = StripLeadingAndTrailingASCIIWhitespace($a); set $b = StripLeadingAndTra
   ⟦Strip leading and trailing ASCII whitespace⟧(infra#strip-leading-and-trailing-ascii-whitespace) from $a and $b.
 set $a = TheElementAbove($a)
   Let $a be the element immediately above $a in the ⟦stack of open elements⟧(#stack-of-open-elements), or if $a is no longer in the ⟦stack of open elements⟧(#stack-of-open-elements) (e.g. because it got removed by this algorithm), the element that was immediately above $a in the ⟦stack of open elements⟧(#stack-of-open-elements) before $a was removed.
+set $a = TheFetchOptionsOfAScriptInATimer($b)
+  Set $a to a ⟦script fetch options⟧(#script-fetch-options) whose ⟦cryptographic nonce⟧(#concept-script-fetch-options-nonce) is $b's ⟦fetch options⟧(#concept-script-script-fetch-options)'s ⟦cryptographic nonce⟧(#concept-script-fetch-options-nonce), ⟦integrity metadata⟧(#concept-script-fetch-options-integrity) is the empty string, ⟦parser metadata⟧(#concept-script-fetch-options-parser) is *"not-parser-inserted"*, ⟦credentials mode⟧(#concept-script-fetch-options-credentials) is $b's ⟦fetch options⟧(#concept-script-script-fetch-options)'s ⟦credentials mode⟧(#concept-script-fetch-options-credentials), ⟦referrer policy⟧(#concept-script-fetch-options-referrer-policy) is $b's ⟦fetch options⟧(#concept-script-script-fetch-options)'s ⟦referrer policy⟧(#concept-script-fetch-options-referrer-policy), and ⟦fetch priority⟧(#concept-script-fetch-options-fetch-priority) is *"auto"*.
 set $a = ThePromiseOf($b.Evaluate())
   Set $a to $b.⟦Evaluate⟧(ecma262#sec-moduleevaluation)(). If ⟦Evaluate⟧(ecma262#sec-moduleevaluation) fails to complete as a result of the user agent ⟦aborting the running script⟧(#abort-a-running-script), then set $a to ⟦a promise rejected with⟧(webidl#a-promise-rejected-with) a new ⟦`QuotaExceededError`⟧(webidl#quotaexceedederror).
 set $a = WithSpacesForASCIIWhitespace($a)
@@ -5485,6 +5604,8 @@ set $a[URLSerializer($b)] = $c
 set $b = AppendTo($b, ? ByteAt($a))
   Append a code point with the same value as the byte at $a to $b.
   Append the code point with the same value as the byte at $a to $b. (It doesn't actually matter how bytes outside the ASCII range are handled here, since only ASCII bytes can contribute to the detection of a character encoding.)
+set $b = TakeTheFirstRunnableTask($a)
+  Set $b to the first ⟦runnable⟧(#concept-task-runnable) ⟦task⟧(#concept-task) in $a, and ⟦remove⟧(infra#list-remove) it from $a.
 set $c = $c + TheValueOfABaseTenDigit(CodePointAtPosition($a)) / $b
   Add the value of the character indicated by $a, interpreted as a base-ten digit (0..9) and divided by $b, to $c.
 set $c = TheSourceWidth($c, $g, thisObject); set $d = TheSourceHeight($d, $g, thisObject); let (sourceRectangle, destinationRectangle) = TheSourceAndDestinationRectangles(thisObject, $g, $e, $f, $c, $d, $h, $i, $a, $b)

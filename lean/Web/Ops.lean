@@ -275,6 +275,12 @@ def startATimer (key : Nat) (ordering : M.Str) (milliseconds : Nat) (steps : Val
   | none, _, _ => .stop (.unsupported n%"a timeout of another standard")
   | _, _, _ => .stop (.stuck n%"StartATimer" 0 n%"the key is not a new unique value")
 
+/-- `WaitUntilItHasBeenActiveFor ( global, milliseconds )`, `WaitForTheEarlierOnes ( global, orderingIdentifier, milliseconds )` and `WaitAWhile ( )`: the three waits with which the steps after a timeout begin (HTML §8.7,
+run steps after a timeout, steps 4.1 to 4.3). `State.offers` lets a timer fire only when they are over (`State.timer_is_due`), so nothing is left to wait for in its steps. Anywhere else there is nothing that could wait. -/
+def waited (op : Name) : Op M (State M) := fun _ σ s => match s.turn with
+  | .steps _ => .value Host.unused σ s
+  | _ => .stop (.stuck op 0 n%"no timer has fired")
+
 /-- `InParallel ( source, steps )`: steps that wait for nothing a run could see, and queue a task on this source: “In parallel:
 Wait until the condition goal is met.” (HTML §8.1.7.3, spin the event loop, step 6), when it is met already. -/
 def inParallel (source : Name) (steps : Value M) : Op M (State M) :=
@@ -535,7 +541,8 @@ def noArgs : List (Name × Op M (State M)) :=
    (n%"HasAMicrotask", hasAMicrotask), (n%"DequeueAMicrotask", dequeueAMicrotask), (n%"LeaveTheCause", leaveTheCause),
    (n%"UnsafeSharedCurrentTime", unsafeSharedCurrentTime), (n%"NewUniqueInternalValue", newUniqueInternalValue),
    (n%"ThePageToOpen", thePageToOpen), (n%"#registersForCleanup", registersForCleanup), (n%"#currentTime", currentTime),
-   (n%"#currentTimeInNanoseconds", currentTimeInNanoseconds), (n%"#random", random), (n%"CollectGarbageBetweenTasks", collectGarbageBetweenTasks)]
+   (n%"#currentTimeInNanoseconds", currentTimeInNanoseconds), (n%"#random", random), (n%"CollectGarbageBetweenTasks", collectGarbageBetweenTasks),
+   (n%"WaitAWhile", waited n%"WaitAWhile")]
 
 /-- `WaitUntilSomebodyMakesItTrue ( condition )`: “wait until” a condition that steps in parallel make true, when it does not hold yet (Encoding §3, read: “wait until its size is at least 1”; Fetch §2.2.6). That
 needs steps that run beside the ones that wait, which a page here does not have yet (spec 014 FR12): the run stops and says so. -/
@@ -566,6 +573,8 @@ def own (alg : AlgId) (args : List (Value M)) : Option (Op M (State M)) :=
   | [.enum source, a] => named alg [(n%"AppendToTaskQueue", appendToTaskQueue source a), (n%"InParallel", inParallel source a)]
   | [.str destination, .str initiator, method, .str url] =>
     named alg [(n%"LogARequest", logARequest destination initiator method url)]
+  | [.obj _, .math _] => named alg [(n%"WaitUntilItHasBeenActiveFor", waited n%"WaitUntilItHasBeenActiveFor")]
+  | [.obj _, .str _, .math _] => named alg [(n%"WaitForTheEarlierOnes", waited n%"WaitForTheEarlierOnes")]
   | [.enum kind, thrown, .str string] => named alg [(n%"LogAnError", logAnError kind thrown string)]
   | [method, .str url, steps] => named alg [(n%"WaitForAnAnswer", waitForAnAnswer method url steps)]
   | [.math (.int (.ofNat key)), .str ordering, .math (.int (.ofNat n)), steps] =>

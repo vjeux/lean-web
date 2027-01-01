@@ -1,0 +1,227 @@
+# One turn of the event loop (§8.1.7.3), and the timers and the microtasks that a program asks for (§8.7, §8.8).
+#
+# The queues, and which one goes next, are the host's (`lean/Web/State.lean`): `NextWork` takes that choice, and the steps below begin with a task that is chosen, if one is.
+
+clause step1: An event loop must continually run through the following steps for as long as it exists:
+
+  operation RunTheEventLoopOnce()
+    let oldestTask = null; let taskStartTime = null
+    if IsAnyTaskRunnable() is true then
+      let taskQueue = TheChosenTaskQueue()
+      set taskStartTime = UnsafeSharedCurrentTime()
+      set oldestTask = TakeTheFirstRunnableTask(taskQueue)
+      if oldestTask.[[document]] is not null then perform RecordTaskStartTime(taskStartTime, oldestTask.[[document]])
+      set #agentRecord().[[event loop]].[[currently running task]] = oldestTask
+      perform oldestTask.[[steps]].()
+      set #agentRecord().[[event loop]].[[currently running task]] = null
+      perform PerformAMicrotaskCheckpoint()
+    let taskEndTime = UnsafeSharedCurrentTime()
+    if oldestTask is not null then
+      let topLevelBrowsingContexts = « »
+      for each settings in oldestTask.[[script evaluation environment settings object set]]
+        let global = GlobalObjectOf(settings)
+        if global is not an Object with slot [[Window]] then continue
+        if BrowsingContextOfAWindow(global) is null then continue
+        let tlbc = TopLevelBrowsingContextOf(BrowsingContextOfAWindow(global))
+        if tlbc is not null then perform AddToSet(tlbc, topLevelBrowsingContexts)
+      perform ReportLongTasks(taskStartTime, taskEndTime, topLevelBrowsingContexts, oldestTask)
+      if oldestTask.[[document]] is not null then perform RecordTaskEndTime(taskEndTime, oldestTask.[[document]])
+    if IsAWindowEventLoop(#agentRecord().[[event loop]]) is true and IsAnyTaskRunnable() is false then
+      set #agentRecord().[[event loop]].[[last idle period start time]] = UnsafeSharedCurrentTime()
+      let computeDeadline = closure()
+        let deadline = #agentRecord().[[event loop]].[[last idle period start time]] + 50
+        let hasPendingRenders = false
+        for each windowInSameLoop in SameLoopWindows(#agentRecord().[[event loop]])
+          if MightHavePendingRenderingUpdates(windowInSameLoop) is true then set hasPendingRenders = true
+          let timerCallbackEstimates = MapValues(windowInSameLoop.[[map of active timers]])
+          for each timeoutDeadline in timerCallbackEstimates do if timeoutDeadline < deadline then set deadline = timeoutDeadline
+        if hasPendingRenders is true then
+          let nextRenderDeadline = #agentRecord().[[event loop]].[[last render opportunity time]] + 1000 / 60
+          if nextRenderDeadline < deadline then return nextRenderDeadline
+        return deadline
+      for each win in SameLoopWindows(#agentRecord().[[event loop]])
+        perform StartAnIdlePeriod(win, steps(return CoarsenTime(computeDeadline.(), win.[[Realm]].[[HostDefined]].[[cross-origin isolated capability]].())))
+    if IsAWorkerEventLoop(#agentRecord().[[event loop]]) is true then
+      untranscribed
+      untranscribed
+
+prose window-event-loop: The event loop of a similar-origin window agent is known as a window event loop.
+
+  operation IsAWindowEventLoop(eventLoop)
+    if eventLoop is #agentRecord().[[event loop]] and #agentRecord() has field [[navigables]] then return true
+    return false
+
+prose worker-event-loop-2: The event loop of a dedicated worker agent, shared worker agent, or service worker agent is known as a worker event loop.
+
+  operation IsAWorkerEventLoop(eventLoop)
+    if IsAWindowEventLoop(eventLoop) is true then return false
+    if some settingsObject in TheSettingsObjectsOf(eventLoop) satisfies (GlobalObjectOf(settingsObject) is an Object with slot [[WorkerGlobalScope]]) then return true
+    return false
+
+prose same-loop-windows: To get the same-loop windows for a window event loop _loop_, return all `Window` objects whose relevant agent's event loop is _loop_.
+
+  operation SameLoopWindows(loop)
+    let windows = « »
+    for each settingsObject in TheSettingsObjectsOf(loop)
+      if GlobalObjectOf(settingsObject) is an Object with slot [[Window]] then #append(GlobalObjectOf(settingsObject), windows)
+    return windows
+
+prose last-render-opportunity-time: Each window event loop has a `DOMHighResTimeStamp` last render opportunity time, initially set to zero.
+
+  fields event loop
+    [[last render opportunity time]]: Number default 0
+
+prose last-idle-period-start-time: Each window event loop has a `DOMHighResTimeStamp` last idle period start time, initially set to zero.
+
+  fields event loop
+    [[last idle period start time]]: Number default 0
+
+open step1#5.2.3.1: if the user agent believes that the _windowInSameLoop_ might have pending rendering updates
+  chosen: it does when the document has functions that wait for its next frame, which the same step names
+
+  operation MightHavePendingRenderingUpdates(window)
+    if #isEmpty(window.[[associated Document]].[[map of animation frame callbacks]].[[entries]]) then return false
+    return true
+
+clause bc-tlbc: The top-level browsing context of a browsing context _start_ is the result of the following algorithm:
+
+  operation TopLevelBrowsingContextOf(start)
+    if IsFullyActive(ActiveDocumentOfABrowsingContext(start)) is false then return null
+    let navigable = NodeNavigable(ActiveDocumentOfABrowsingContext(start))
+    while navigable.[[parent]] is not null do set navigable = navigable.[[parent]]
+    return ActiveBrowsingContext(navigable)
+
+# Timers (§8.7). What steps in parallel wait for is the host's: it lets a timer fire only when its time has come and no older one of its kind goes first.
+
+prose map-of-settimeout-and-setinterval-ids: Objects that implement the `WindowOrWorkerGlobalScope` mixin have a map of setTimeout and setInterval IDs, which is an ordered map, initially empty.
+
+  fields WindowOrWorkerGlobalScope
+    [[map of setTimeout and setInterval IDs]]: ordered map default MapOf()
+
+prose map-of-active-timers: Objects that implement the `WindowOrWorkerGlobalScope` mixin have a map of active timers, which is an ordered map, initially empty.
+
+  fields WindowOrWorkerGlobalScope
+    [[map of active timers]]: ordered map default MapOf()
+
+prose dom-settimeout: The `setTimeout(_handler_, _timeout_,..._arguments_)` method steps are to return the result of running the timer initialization steps given this, _handler_, _timeout_, _arguments_, and false.
+
+  operation WindowOrWorkerGlobalScope.setTimeout(thisObject, handler, timeout, arguments)
+    return TimerInitializationSteps(thisObject, handler, timeout, arguments, false)
+
+prose dom-setinterval: The `setInterval(_handler_, _timeout_,..._arguments_)` method steps are to return the result of running the timer initialization steps given this, _handler_, _timeout_, _arguments_, and true.
+
+  operation WindowOrWorkerGlobalScope.setInterval(thisObject, handler, timeout, arguments)
+    return TimerInitializationSteps(thisObject, handler, timeout, arguments, true)
+
+prose dom-cleartimeout: The `clearTimeout`(_id_) and `clearInterval`(_id_) method steps are to remove this's map of setTimeout and setInterval IDs[_id_].
+
+  operation WindowOrWorkerGlobalScope.clearTimeout(thisObject, id)
+    perform MapRemove(thisObject.[[map of setTimeout and setInterval IDs]], id)
+
+prose dom-clearinterval: The `clearTimeout`(_id_) and `clearInterval`(_id_) method steps are to remove this's map of setTimeout and setInterval IDs[_id_].
+
+  operation WindowOrWorkerGlobalScope.clearInterval(thisObject, id)
+    perform MapRemove(thisObject.[[map of setTimeout and setInterval IDs]], id)
+
+clause timer-initialisation-steps: To perform the timer initialization steps, given a `WindowOrWorkerGlobalScope` _global_, a string or `Function` or `TrustedScript` _handler_, a number _timeout_, a list _arguments_, a boolean _repeat_, and optionally (and only if _repeat_ is true) a number _previousId_, perform the following steps. They return a number.
+
+  operation TimerInitializationSteps(global, handler, timeout, arguments, repeat, optional previousId)
+    if global is an Object with slot [[WorkerGlobalScope]] then let thisArg = global else let thisArg = global.[[Realm]].[[GlobalEnv]].[[GlobalThisValue]]
+    if previousId is present then let id = previousId else let id = ANewTimerID(global)
+    let nestingLevel = TheNestingLevelOfTheTimerThatRuns()
+    if timeout < 0 then set timeout = 0
+    if nestingLevel > 5 and timeout < 4 then set timeout = 4
+    let realm = global.[[Realm]]
+    let initiatingScript = TheActiveScript()
+    let uniqueHandle = null
+    let task = closure()
+      assert uniqueHandle is not null
+      if MapHas(global.[[map of setTimeout and setInterval IDs]], id) is false then return ~unused~
+      if MapGet(global.[[map of setTimeout and setInterval IDs]], id) is not uniqueHandle then return ~unused~
+      let settingsObject = global.[[Realm]].[[HostDefined]]
+      if IsScriptingDisabled(settingsObject) is true then return ~unused~
+      perform RecordTimingInfoForTimerHandler(handler, settingsObject, repeat)
+      if handler is a Record then perform ! InvokeACallbackFunction(handler, arguments, "report", thisArg)
+      else
+        if previousId is not present then
+          if global is an Object with slot [[Window]] then let globalName = "Window" else let globalName = "WorkerGlobalScope"
+          if repeat is true then let methodName = "setInterval" else let methodName = "setTimeout"
+          let sink = #stringConcat(globalName, " ", methodName)
+          let compliant = Completion(GetTrustedTypeCompliantString("TrustedScript", global, handler, sink, "script")); if compliant is a throw then perform ReportAnException(compliant.[[Value]], global); return ~unused~ else set handler = compliant.[[Value]]
+        assert handler is a String
+        let allowed = Completion(EnsureCSPDoesNotBlockStringCompilation(realm, « », handler, handler, ~timer~, « », handler)); if allowed is a throw then perform ReportAnException(allowed.[[Value]], global); return ~unused~
+        let fetchOptions = TheDefaultScriptFetchOptions()
+        let baseURL = settingsObject.[[API base URL]].()
+        if initiatingScript is not null then
+          set fetchOptions = TheFetchOptionsOfAScriptInATimer(initiatingScript)
+          set baseURL = initiatingScript.[[base URL]]
+        let script = CreateAClassicScript(handler, settingsObject, baseURL, fetchOptions)
+        perform Completion(RunAClassicScript(script))
+      if MapHas(global.[[map of setTimeout and setInterval IDs]], id) is false then return ~unused~
+      if MapGet(global.[[map of setTimeout and setInterval IDs]], id) is not uniqueHandle then return ~unused~
+      if repeat is true then perform TimerInitializationSteps(global, handler, timeout, arguments, true, id)
+      else perform MapRemove(global.[[map of setTimeout and setInterval IDs]], id)
+    set nestingLevel = nestingLevel + 1
+    let taskWithItsLevel = WithATimerNestingLevel(task, nestingLevel)
+    let completionStep = steps(perform QueueAGlobalTask(~timer task source~, global, taskWithItsLevel))
+    set uniqueHandle = RunStepsAfterATimeout(global, "setTimeout/setInterval", timeout, completionStep)
+    perform MapSet(global.[[map of setTimeout and setInterval IDs]], id, uniqueHandle)
+    return id
+
+open timer-initialisation-steps#2: an implementation-defined integer that is greater than zero and does not already exist in _global_'s map of setTimeout and setInterval IDs
+  chosen: the number behind the last one that this window gave, from 1 on, as Chromium 159, Firefox 162 and WebKit's build 2413 count
+
+  operation ANewTimerID(global)
+    repeat
+      set global.[[last timer ID]] = global.[[last timer ID]] + 1
+      if MapHas(global.[[map of setTimeout and setInterval IDs]], global.[[last timer ID]]) is false then return global.[[last timer ID]]
+
+helper timer-initialisation-steps#2: the last of these numbers
+
+  fields WindowOrWorkerGlobalScope
+    [[last timer ID]]: Number default 0
+
+helper timer-initialisation-steps#3: “If the surrounding agent's event loop's currently running task is a task that was created by this algorithm, then let _nestingLevel_ be the task's timer nesting level. Otherwise, let _nestingLevel_ be 0.”
+
+  operation TheNestingLevelOfTheTimerThatRuns()
+    let task = #agentRecord().[[event loop]].[[currently running task]]
+    if task is not null and task has field [[timer nesting level]] then return task.[[timer nesting level]]
+    return 0
+
+helper timer-initialisation-steps#11: “Set _task_'s timer nesting level to _nestingLevel_”: the task is made when it is queued, so its steps say it of the task that runs them
+
+  operation WithATimerNestingLevel(steps, nestingLevel)
+    return closure()
+      set #agentRecord().[[event loop]].[[currently running task]].[[timer nesting level]] = nestingLevel
+      perform steps.()
+
+helper timer-initialisation-steps#9.8.5: “a script fetch options whose cryptographic nonce is _initiatingScript_'s fetch options's cryptographic nonce, integrity metadata is the empty string, parser metadata is *"not-parser-inserted"*, credentials mode is _initiatingScript_'s fetch options's credentials mode, referrer policy is _initiatingScript_'s fetch options's referrer policy, and fetch priority is *"auto"*”
+
+  operation TheFetchOptionsOfAScriptInATimer(initiatingScript)
+    let options = #copy(TheDefaultScriptFetchOptions())
+    set options.[[cryptographic nonce]] = initiatingScript.[[fetch options]].[[cryptographic nonce]]
+    set options.[[credentials mode]] = initiatingScript.[[fetch options]].[[credentials mode]]
+    set options.[[referrer policy]] = initiatingScript.[[fetch options]].[[referrer policy]]
+    return options
+
+clause run-steps-after-a-timeout: To run steps after a timeout, given a `WindowOrWorkerGlobalScope` _global_, a string _orderingIdentifier_, a number _milliseconds_, and a set of steps _completionSteps_, perform the following steps. They return a unique internal value.
+
+  operation RunStepsAfterATimeout(global, orderingIdentifier, milliseconds, completionSteps)
+    let timerKey = NewUniqueInternalValue()
+    let startTime = CurrentHighResolutionTime(global)
+    perform MapSet(global.[[map of active timers]], timerKey, startTime + milliseconds)
+    perform StartATimer(timerKey, orderingIdentifier, milliseconds, closure())
+      perform WaitUntilItHasBeenActiveFor(global, milliseconds)
+      perform WaitForTheEarlierOnes(global, orderingIdentifier, milliseconds)
+      perform WaitAWhile()
+      perform completionSteps.()
+      perform MapRemove(global.[[map of active timers]], timerKey)
+    return timerKey
+
+# Microtasks (§8.8).
+
+prose dom-queuemicrotask: The `queueMicrotask`(_callback_) method must queue a microtask to invoke _callback_ with « » and *"report"*.
+  ignores thisObject: the microtask queue is that of the event loop, whichever window is asked
+
+  operation WindowOrWorkerGlobalScope.queueMicrotask(thisObject, callback)
+    perform QueueAMicrotask(steps(perform ! InvokeACallbackFunction(callback, « », "report")))

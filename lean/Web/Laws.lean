@@ -416,6 +416,12 @@ theorem not_isInUse {id : Nat} : ∀ {ps : List (Parallel M)}, State.isInUse id 
     rw [Nat.beq_refl] at h
     cases h.1
 
+theorem good_waited (op : Name) : Good (M := M) (waited op) := .same fun _ _ _ => by
+  unfold waited
+  split
+  · exact .inr ⟨_, _, rfl⟩
+  · exact .inl ⟨_, rfl⟩
+
 theorem good_startATimer (key : Nat) (ordering : M.Str) (milliseconds : Nat) (steps : Value M) :
     Good (startATimer key ordering milliseconds steps) := .value fun step σ s => by
   unfold startATimer
@@ -645,7 +651,7 @@ theorem good_own {alg : AlgId} {args : List (Value M)} {f : Op M (State M)} (h :
   split at h
   · refine good_named ?_ h
     simp only [noArgs, List.mem_cons, List.not_mem_nil, or_false]
-    rintro p (rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl)
+    rintro p (rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl)
     · exact good_nextWork
     · exact .same fun _ _ _ => .inr ⟨_, _, rfl⟩
     · exact good_theChosenTaskQueue
@@ -660,6 +666,7 @@ theorem good_own {alg : AlgId} {args : List (Value M)} {f : Op M (State M)} (h :
     · exact good_drawn (fun _ _ _ => rfl) (fun _ => rfl)
     · exact good_drawn (fun _ _ _ => rfl) (fun _ => rfl)
     · exact good_collectGarbageBetweenTasks
+    · exact good_waited _
   · refine good_named ?_ h
     simp only [oneArg, List.mem_cons, List.not_mem_nil, or_false]
     rintro p (rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl)
@@ -699,6 +706,14 @@ theorem good_own {alg : AlgId} {args : List (Value M)} {f : Op M (State M)} (h :
     simp only [List.mem_cons, List.not_mem_nil, or_false]
     rintro p rfl
     exact good_logARequest _ _ _ _
+  · refine good_named ?_ h
+    simp only [List.mem_cons, List.not_mem_nil, or_false]
+    rintro p rfl
+    exact good_waited _
+  · refine good_named ?_ h
+    simp only [List.mem_cons, List.not_mem_nil, or_false]
+    rintro p rfl
+    exact good_waited _
   · refine good_named ?_ h
     simp only [List.mem_cons, List.not_mem_nil, or_false]
     rintro p rfl

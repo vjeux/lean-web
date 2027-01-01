@@ -1,0 +1,4 @@
+# The words of animation frames (§8.12).
+
+[slots]
+map of animation frame callbacks

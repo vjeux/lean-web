@@ -1,0 +1,21 @@
+# The event of a promise that is rejected and that nobody handles (§8.1.4.7).
+
+prose dom-promiserejectionevent-promise: The `promise` attribute must return the value it was initialized to. It represents the promise which this notification is about.
+
+  fields PromiseRejectionEvent
+    [[promise]]: Object
+
+helper dom-promiserejectionevent-promise: “must return the value it was initialized to”
+
+  operation get PromiseRejectionEvent.promise(thisObject)
+    return thisObject.[[promise]]
+
+prose dom-promiserejectionevent-reason: The `reason` attribute must return the value it was initialized to. It represents the rejection reason for the promise.
+
+  fields PromiseRejectionEvent
+    [[reason]]: anything default undefined
+
+helper dom-promiserejectionevent-reason: “must return the value it was initialized to”
+
+  operation get PromiseRejectionEvent.reason(thisObject)
+    return thisObject.[[reason]]

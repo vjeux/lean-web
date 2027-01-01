@@ -54,7 +54,7 @@ def operations : List (Name × List (Value M)) :=
    (n%"UnicodeToASCII", [s, b, b, b, b, b, b, b]), (n%"UnicodeToUnicode", [s, b, b, b, b, b, b]), (n%"#currentTime", []), (n%"#currentTimeInNanoseconds", []),
    (n%"#random", []), (n%"#registersForCleanup", []), (n%"CollectGarbageBetweenTasks", []), (n%"BytesOf", [.text (M.strOfUnits [0x61])]),
    (n%"ByteSequenceOf", [.list 0]), (n%"WaitUntilSomebodyMakesItTrue", [.undefined]), (n%"PublicSuffixByTheList", [s]), (n%"RegistrableDomainByTheList", [s]), (n%"TheBidirectionalCharacterType", [n]),
-   (n%"#hostReferences", [b]), (n%"#garbageToTake", [.list 0])]
+   (n%"#hostReferences", [b]), (n%"#garbageToTake", [.list 0]), (n%"WaitUntilItHasBeenActiveFor", [.obj 0, n]), (n%"WaitForTheEarlierOnes", [.obj 0, s, n]), (n%"WaitAWhile", [])]
 
 /-- Each is there by its name, and with another number of arguments it is not. -/
 theorem operations_by_name :
@@ -172,6 +172,12 @@ def keyStops (key : Nat) : Bool :=
 /-- spec 020 FR6: “Let timerKey be a new unique internal value.” (HTML §8.7) A timer with a number that was never made, or that
 another one has, stops the run. -/
 theorem timer_keys_are_new : (keyStops 0, keyStops 1, keyStops 2, keyStops 3) = (false, true, false, true) := by decide +kernel
+
+/-- spec 020 FR6, spec 014 FR12: the three waits of a timer (HTML §8.7, run steps after a timeout, steps 4.1 to 4.3) are over in the steps that run when it has fired, and nothing waits anywhere else: a run that asks for one there
+stops. -/
+theorem waits_are_over_when_a_timer_has_fired :
+    let over (turn : Turn) := [n%"WaitUntilItHasBeenActiveFor", n%"WaitForTheEarlierOnes", n%"WaitAWhile"].map fun op => (stopOf (waited op) M.empty ({ turn } : State M)).isNone
+    (over (.steps n%"timer task source"), over .nothing, over (.task n%"timer task source")) = ([true, true, true], [false, false, false], [false, false, false]) := by decide +kernel
 
 /-! ## Requests -/
 

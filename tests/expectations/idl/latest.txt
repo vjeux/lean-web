@@ -1046,22 +1046,6 @@ skip: unsupported: PerformanceEntry, which it inherits from
 skip: unsupported: SerializationOfAnOrigin
   expressions/attributes/10
 
-skip: unsupported: WindowOrWorkerGlobalScope.clearTimeout
-  expressions/windows/15
-  expressions/windows/16
-
-skip: unsupported: WindowOrWorkerGlobalScope.queueMicrotask
-  expressions/windows/18
-
-skip: unsupported: WindowOrWorkerGlobalScope.setInterval
-  expressions/windows/17
-
-skip: unsupported: WindowOrWorkerGlobalScope.setTimeout
-  expressions/windows/11
-  expressions/windows/12
-  expressions/windows/13
-  expressions/windows/14
-
 skip: unsupported: get HTMLFormElement.elements
   expressions/controls/20
 

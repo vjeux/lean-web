@@ -61,4 +61,48 @@ def «PerformTheStepsGiven» : Alg :=
     quantities := true,
     body := .hostDefined }
 
+def «IsAnyTaskRunnable» : Alg :=
+  { id := n%"IsAnyTaskRunnable", clause := n%"step1", quantities := true, body := .hostDefined }
+
+def «TheChosenTaskQueue» : Alg :=
+  { id := n%"TheChosenTaskQueue", clause := n%"step1", quantities := true, body := .hostDefined }
+
+def «TakeTheFirstRunnableTask» : Alg :=
+  { id := n%"TakeTheFirstRunnableTask",
+    clause := n%"step1",
+    params := [{ name := n%"queue" }],
+    quantities := true,
+    body := .hostDefined }
+
+def «StartATimer» : Alg :=
+  { id := n%"StartATimer",
+    clause := n%"run-steps-after-a-timeout",
+    params := [
+      { name := n%"timerKey" },
+      { name := n%"orderingIdentifier" },
+      { name := n%"milliseconds" },
+      { name := n%"steps" }],
+    quantities := true,
+    body := .hostDefined }
+
+def «WaitUntilItHasBeenActiveFor» : Alg :=
+  { id := n%"WaitUntilItHasBeenActiveFor",
+    clause := n%"run-steps-after-a-timeout",
+    params := [{ name := n%"global" }, { name := n%"milliseconds" }],
+    quantities := true,
+    body := .hostDefined }
+
+def «WaitForTheEarlierOnes» : Alg :=
+  { id := n%"WaitForTheEarlierOnes",
+    clause := n%"run-steps-after-a-timeout",
+    params := [{ name := n%"global" }, { name := n%"orderingIdentifier" }, { name := n%"milliseconds" }],
+    quantities := true,
+    body := .hostDefined }
+
+def «WaitAWhile» : Alg :=
+  { id := n%"WaitAWhile",
+    clause := n%"run-steps-after-a-timeout",
+    quantities := true,
+    body := .hostDefined }
+
 end Web.Gen.Html.R202607

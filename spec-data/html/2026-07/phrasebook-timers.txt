@@ -1,0 +1,140 @@
+# The words of one turn of the event loop (§8.1.7.3), of timers (§8.7) and of `queueMicrotask` (§8.8).
+#
+# What a page waits for is the host's (`lean/Web/State.lean`): which queue goes next, when a timer's time has come, and what older timers go first.
+
+[host]
+step1: host operation IsAnyTaskRunnable()
+step1: host operation TheChosenTaskQueue()
+step1: host operation TakeTheFirstRunnableTask(queue)
+run-steps-after-a-timeout: host operation StartATimer(timerKey, orderingIdentifier, milliseconds, steps)
+run-steps-after-a-timeout: host operation WaitUntilItHasBeenActiveFor(global, milliseconds)
+run-steps-after-a-timeout: host operation WaitForTheEarlierOnes(global, orderingIdentifier, milliseconds)
+run-steps-after-a-timeout: host operation WaitAWhile()
+
+[slots]
+map of setTimeout and setInterval IDs
+map of active timers
+timer nesting level
+
+[atom]
+~timer task source~
+  the timer task source
+UnsafeSharedCurrentTime()
+  the unsafe shared current time
+NewUniqueInternalValue()
+  a new unique internal value
+TheChosenTaskQueue()
+  one such task queue, chosen in an implementation-defined manner
+
+[test]
+IsAnyTaskRunnable() is true
+  the event loop has a task queue with at least one runnable task
+
+[step]
+perform RecordTaskStartTime($t, $d)
+  record task start time given $t and $d
+perform RecordTaskEndTime($t, $d)
+  record task end time given $t and $d
+perform $t.[[steps]].()
+  perform $t:single's steps {of-a-task}
+set #agentRecord().[[event loop]].[[last idle period start time]] = $t
+  set this event loop's last idle period start time to $t {idle}
+perform RecordTimingInfoForTimerHandler($h, $s, $r)
+  record timing info for timer handler given $h, $s, and $r
+perform ReportLongTasks($s, $e, $c, $t)
+  report long tasks, passing in $s, $e, $c, and $t
+
+[definitions]
+active-document: operation ActiveDocumentOfABrowsingContext(browsingContext)
+
+[line]
+let oldestTask = null; let taskStartTime = null
+  Let _oldestTask_ and _taskStartTime_ be null.
+for each settings in oldestTask.[[script evaluation environment settings object set]]
+  For each environment settings object _settings_ of _oldestTask_'s script evaluation environment settings object set:
+set oldestTask = TakeTheFirstRunnableTask($q)
+  Set _oldestTask_ to the first runnable task in $q, and remove it from $q.
+if BrowsingContextOfAWindow(global) is null then continue
+  If _global_'s browsing context is null, then continue. {by name}
+let tlbc = TopLevelBrowsingContextOf(BrowsingContextOfAWindow(global))
+  Let _tlbc_ be _global_'s browsing context's top-level browsing context. {by name}
+if IsAWindowEventLoop(#agentRecord().[[event loop]]) is true and IsAnyTaskRunnable() is false then
+  If this is a window event loop that has no runnable task in this event loop's task queues:
+if MightHavePendingRenderingUpdates(windowInSameLoop) is true then set hasPendingRenders = true
+  If _windowInSameLoop_'s map of animation frame callbacks is not empty, or if the user agent believes that the _windowInSameLoop_ might have pending rendering updates, set _hasPendingRenders_ to true.
+let nextRenderDeadline = #agentRecord().[[event loop]].[[last render opportunity time]] + 1000 / 60
+  Let _nextRenderDeadline_ be this event loop's last render opportunity time plus (1000 divided by the current refresh rate). The refresh rate can be hardware- or implementation-specific. For a refresh rate of 60Hz, the _nextRenderDeadline_ would be about 16.67ms after the last render opportunity time.
+for each win in SameLoopWindows(#agentRecord().[[event loop]])
+  For each _win_ of the same-loop windows for this event loop, perform the start an idle period algorithm for _win_ with the following step:
+perform StartAnIdlePeriod(win, steps(return CoarsenTime(computeDeadline.(), win.[[Realm]].[[HostDefined]].[[cross-origin isolated capability]].())))
+  Return the result of calling _computeDeadline_, coarsened given _win_'s relevant settings object's cross-origin isolated capability.
+if IsAWorkerEventLoop(#agentRecord().[[event loop]]) is true then
+  If this is a worker event loop:
+if global is an Object with slot [[WorkerGlobalScope]] then let thisArg = global else let thisArg = global.[[Realm]].[[GlobalEnv]].[[GlobalThisValue]]
+  Let _thisArg_ be _global_ if that is a `WorkerGlobalScope` object; otherwise let _thisArg_ be the `WindowProxy` that corresponds to _global_.
+if previousId is present then let id = previousId else let id = ANewTimerID(global)
+  If _previousId_ was given, let _id_ be _previousId_; otherwise, let _id_ be an implementation-defined integer that is greater than zero and does not already exist in _global_'s map of setTimeout and setInterval IDs.
+let nestingLevel = TheNestingLevelOfTheTimerThatRuns()
+  If the surrounding agent's event loop's currently running task is a task that was created by this algorithm, then let _nestingLevel_ be the task's timer nesting level. Otherwise, let _nestingLevel_ be 0.
+let task = closure()
+  Let _task_ be a task that runs the following substeps:
+assert uniqueHandle is not null
+  Assert: _uniqueHandle_ is a unique internal value, not null.
+if MapHas(global.[[map of setTimeout and setInterval IDs]], id) is false then return ~unused~
+  If _id_ does not exist in _global_'s map of setTimeout and setInterval IDs, then abort these steps.
+if MapGet(global.[[map of setTimeout and setInterval IDs]], id) is not uniqueHandle then return ~unused~
+  If _global_'s map of setTimeout and setInterval IDs[_id_] does not equal _uniqueHandle_, then abort these steps.
+if handler is a Record then perform ! InvokeACallbackFunction(handler, arguments, "report", thisArg)
+  If _handler_ is a `Function`, then invoke _handler_ given _arguments_ and *"report"*, and with callback this value set to _thisArg_.
+if previousId is not present then
+  If _previousId_ was not given:
+if global is an Object with slot [[Window]] then let globalName = "Window" else let globalName = "WorkerGlobalScope"
+  Let _globalName_ be *"Window"* if _global_ is a `Window` object; *"WorkerGlobalScope"* otherwise.
+if repeat is true then let methodName = "setInterval" else let methodName = "setTimeout"
+  Let _methodName_ be *"setInterval"* if _repeat_ is true; *"setTimeout"* otherwise.
+let sink = #stringConcat(globalName, " ", methodName)
+  Let _sink_ be a concatenation of _globalName_, U+0020 SPACE, and _methodName_.
+let compliant = Completion(GetTrustedTypeCompliantString("TrustedScript", global, handler, sink, "script")); if compliant is a throw then perform ReportAnException(compliant.[[Value]], global); return ~unused~ else set handler = compliant.[[Value]]
+  Set _handler_ to the result of invoking the get trusted type compliant string algorithm with `TrustedScript`, _global_, _handler_, _sink_, and *"script"*.
+let allowed = Completion(EnsureCSPDoesNotBlockStringCompilation(realm, « », handler, handler, ~timer~, « », handler)); if allowed is a throw then perform ReportAnException(allowed.[[Value]], global); return ~unused~
+  Perform EnsureCSPDoesNotBlockStringCompilation(_realm_, « », _handler_, _handler_, timer, « », _handler_). If this throws an exception, catch it, report it for _global_, and abort these steps.
+let fetchOptions = TheDefaultScriptFetchOptions()
+  Let _fetchOptions_ be the default script fetch options.
+set fetchOptions = TheFetchOptionsOfAScriptInATimer(initiatingScript)
+  Set _fetchOptions_ to a script fetch options whose cryptographic nonce is _initiatingScript_'s fetch options's cryptographic nonce, integrity metadata is the empty string, parser metadata is *"not-parser-inserted"*, credentials mode is _initiatingScript_'s fetch options's credentials mode, referrer policy is _initiatingScript_'s fetch options's referrer policy, and fetch priority is *"auto"*.
+let script = CreateAClassicScript(handler, settingsObject, baseURL, fetchOptions)
+  Let _script_ be the result of creating a classic script given _handler_, _settingsObject_, _baseURL_, and _fetchOptions_.
+perform Completion(RunAClassicScript(script))
+  Run the classic script _script_.
+if repeat is true then perform TimerInitializationSteps(global, handler, timeout, arguments, true, id) else perform MapRemove(global.[[map of setTimeout and setInterval IDs]], id)
+  If _repeat_ is true, then perform the timer initialization steps again, given _global_, _handler_, _timeout_, _arguments_, true, and _id_. Otherwise, remove _global_'s map of setTimeout and setInterval IDs[_id_].
+if repeat is true then perform TimerInitializationSteps(global, handler, timeout, arguments, true, id)
+  If _repeat_ is true, then perform the timer initialization steps again, given _global_, _handler_, _timeout_, _arguments_, true, and _id_.
+else perform MapRemove(global.[[map of setTimeout and setInterval IDs]], id)
+  Otherwise, remove _global_'s map of setTimeout and setInterval IDs[_id_].
+set nestingLevel = nestingLevel + 1
+  Increment _nestingLevel_ by one.
+let taskWithItsLevel = WithATimerNestingLevel(task, nestingLevel)
+  Set _task_'s timer nesting level to _nestingLevel_.
+let completionStep = steps(perform QueueAGlobalTask(~timer task source~, global, taskWithItsLevel))
+  Let _completionStep_ be an algorithm step which queues a global task on the timer task source given _global_ to run _task_.
+set uniqueHandle = RunStepsAfterATimeout(global, "setTimeout/setInterval", timeout, completionStep)
+  Set _uniqueHandle_ to the result of running steps after a timeout given _global_, *"setTimeout/setInterval"*, _timeout_, and _completionStep_.
+perform MapSet(global.[[map of setTimeout and setInterval IDs]], id, uniqueHandle)
+  Set _global_'s map of setTimeout and setInterval IDs[_id_] to _uniqueHandle_.
+perform MapSet(global.[[map of active timers]], timerKey, startTime + milliseconds)
+  Set _global_'s map of active timers[_timerKey_] to _startTime_ plus _milliseconds_.
+perform StartATimer(timerKey, orderingIdentifier, milliseconds, closure())
+  Run the following steps in parallel:
+perform WaitUntilItHasBeenActiveFor(global, milliseconds)
+  If _global_ is a `Window` object, wait until _global_'s associated `Document` has been fully active for a further _milliseconds_ milliseconds (not necessarily consecutively). Otherwise, _global_ is a `WorkerGlobalScope` object; wait until _milliseconds_ milliseconds have passed with the worker not suspended (not necessarily consecutively).
+perform WaitForTheEarlierOnes(global, orderingIdentifier, milliseconds)
+  Wait until any invocations of this algorithm that had the same _global_ and _orderingIdentifier_, that started before this one, and whose _milliseconds_ is less than or equal to this one's, have completed.
+perform WaitAWhile()
+  Optionally, wait a further implementation-defined length of time.
+perform completionSteps.()
+  Perform _completionSteps_.
+perform MapRemove(global.[[map of active timers]], timerKey)
+  Remove _global_'s map of active timers[_timerKey_].
+perform MapRemove(thisObject.[[map of setTimeout and setInterval IDs]], id)
+  Remove this's map of setTimeout and setInterval IDs[_id_].

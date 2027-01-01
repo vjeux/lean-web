@@ -14,9 +14,9 @@ import Web.Indexes
 # A realm with the interfaces of the web, and nothing else of a page
 
 Scripts run here in a realm whose global object is of an interface that the IDL declares, `Window` or `DedicatedWorkerGlobalScope`, or of one of our own that has the global name of no other, as a shell has it.
-There is no network, of the event loop there is one task at a time, in which a script runs, with the microtasks behind it, and of HTML's page there is nothing: what the interfaces are, and what the members do that
-need none of these. A window has a document that is as empty as one that nobody has navigated yet, once the DOM Standard is there to make it. The programs are in `InterfacesMain.lean`, and `tests/idl/README.md` says
-what is compared with browsers.
+There is no network. Each script runs in a task of its own, and the event loop turns until nothing waits any more: timers, and the tasks that the texts queue. Of HTML's page there is nothing else: what the interfaces
+are, and what the members do that need none of these. A window has a document that is as empty as one that nobody has navigated yet, once the DOM Standard is there to make it. The programs are in `InterfacesMain.lean`,
+and `tests/idl/README.md` says what is compared with browsers.
 
 It is no host of the web: that is HTML's, whose algorithms make a realm for a document or a worker (`spec-data/html/`). Those are not all written yet, and then this shell is theirs too.
 -/
@@ -136,11 +136,11 @@ def runningTask : Expr := .field (.field Host.Test.agentRecord n%"event loop") n
 /-- A new task, in which a script runs. HTML's “prepare to run script” adds the settings object of whatever runs to its set. -/
 def newTask : Expr := .record n%"task" [n%"script evaluation environment settings object set"] [.list []]
 
-/-- A new classic script (HTML §8.1.4.1) of the realm that runs, with the fields that ECMA-262's hooks ask of the script that runs. Its source text comes from a file of the shell, so its errors are told. -/
+/-- A new classic script (HTML §8.1.4.1) of the realm that runs, with the fields that ECMA-262's hooks ask of the script that runs, and the default script fetch options. Its source text comes from a file of the shell, so its errors are told. -/
 def newScript : Expr :=
   .record n%"classic script"
     [n%"settings object", n%"record", n%"parse error", n%"error to rethrow", n%"fetch options", n%"base URL", n%"muted errors"]
-    [.field realm n%"HostDefined", .lit .null, .lit .null, .lit .null, .lit .null, address, .lit (.bool false)]
+    [.field realm n%"HostDefined", .lit .null, .lit .null, .lit .null, .call n%"TheDefaultScriptFetchOptions" [], address, .lit (.bool false)]
 
 /-- Runs a script in the realm of an execution context, in a task of its own. HTML's “clean up after running script” does the microtasks behind it, since nothing else is on the stack. The value is its completion, or the
 List of the errors in its text. -/
@@ -170,6 +170,15 @@ def callFunction : Alg := operation n%"Idl.CallFunction" [n%"context", n%"functi
 
 def nothing (id : Name) (params : List Name) : Alg := operation id params [.return_ 1 unused]
 
+/-- One thing happens to the page, and the event loop turns once. `NextWork` takes the choice of what it is: it gives the steps that queue a task where something arrives from outside, such as a timer whose time has
+come, ~empty~ where a task that waits goes next, and ~unused~ where only the clock has moved. -/
+def goOnOnce : Alg := operation n%"Idl.GoOnOnce" [] [
+  .let_ 1 n%"work" (.call n%"NextWork" []),
+  .if_ 2 (.is (var n%"work") unused) [.return_ 0x0201 unused] [],
+  .if_ 3 (.is (var n%"work") (.lit (.enum n%"empty"))) [] [.perform 0x0301 (.apply (var n%"work") [])],
+  .perform 4 (.call n%"RunTheEventLoopOnce" []),
+  .return_ 5 unused]
+
 /-! What DOM's steps ask of HTML, for a window whose document nobody has navigated. There are no custom elements, since nobody declares their registry, and no policy that asks for trusted types. An element in HTML's
 namespace has an interface of HTML's, which nobody has written yet, so a run stops where one is created; elements of other namespaces are `Element`s (DOM §4.9). -/
 
@@ -186,7 +195,7 @@ def isAnHTMLElement (e : Expr) (name : Utf16) : Cond :=
 /-- What the end of a microtask checkpoint asks for (HTML §8.1.7.3, steps 4 to 7): the settings objects whose responsible event loop is the agent's, which are those of all realms of the shell. There are no databases, and
 nobody asks for its times. -/
 def ofACheckpoint : List Alg := [
-  operation n%"TheSettingsObjectsOf" [n%"eventLoop"] [.return_ 1 settingsObjects], nothing n%"NotifyAboutRejectedPromises" [n%"global"],
+  operation n%"TheSettingsObjectsOf" [n%"eventLoop"] [.return_ 1 settingsObjects],
   nothing n%"CleanupIndexedDatabaseTransactions" [], nothing n%"RecordTimingInfoForMicrotaskCheckpoint" []]
 
 /-- What Long Animation Frames (§3.2.2) is told when a script is made and when one begins to run. Nobody asks for its times here either. -/
@@ -264,16 +273,22 @@ WebDriver, which nobody drives the shell by: they only differ from each other. -
 def ofLater : List Alg := [
   newPolicyContainer,
   operation n%"GenerateARandomUUID" [] [.return_ 1 (.call n%"SerializedInteger" [.call n%"NewUniqueInternalValue" []])],
-  -- “Report an exception” (HTML §8.1.4.6) for a global object without an `error` event, whose class nobody has written yet: of what is behind that, “the user agent may report _exception_ to a developer console”, and here there is none.
-  nothing n%"ReportAnException" [n%"exception", n%"global"],
   Host.Test.atomic n%"NewUniqueInternalValue" [], Host.Test.atomic n%"UnsafeSharedCurrentTime" [], Host.Test.atomic n%"KeepTheDocument" [n%"document"],
   Host.Test.atomic n%"EnqueueAMicrotask" [n%"microtask"], Host.Test.atomic n%"HasAMicrotask" [], Host.Test.atomic n%"DequeueAMicrotask" [],
+  -- Long Tasks (§4), Event Timing and Long Animation Frames (§3.2) are told how long a task took, and `requestIdleCallback` when the page is idle. Nobody asks for either here.
+  nothing n%"RecordTaskStartTime" [n%"time", n%"document"], nothing n%"RecordTaskEndTime" [n%"time", n%"document"], nothing n%"RecordTimingInfoForTimerHandler" [n%"handler", n%"settings", n%"repeat"],
+  nothing n%"ReportLongTasks" [n%"start", n%"end", n%"contexts", n%"task"], nothing n%"StartAnIdlePeriod" [n%"window", n%"getDeadline"],
+  -- “A browsing context's active document is its active window's associated `Document`” (HTML §7.3.2), and its `WindowProxy` is the window itself here (`giveANavigable`).
+  operation n%"ActiveDocumentOfABrowsingContext" [n%"browsingContext"] [.return_ 1 (.field (.field (var n%"browsingContext") n%"WindowProxy") n%"associated Document")],
+  -- Content Security Policy §4.5.1: a page without a policy may make code of a String.
+  { operation n%"EnsureCSPDoesNotBlockStringCompilation" [n%"realm", n%"parameterStrings", n%"bodyString", n%"codeString", n%"compilationType", n%"parameterArgs", n%"bodyArg"]
+      [.return_ 1 (.call n%"NormalCompletion" [unused])] with completion := true },
   operation n%"RelativeHighResolutionCoarseTime" [n%"time", n%"global"] [.return_ 1 (.prim .toNumber [var n%"time"])],
   operation n%"CurrentHighResolutionTime" [n%"global"] [.return_ 1 (.lit (.number (.rational 0 1)))],
   operation n%"IsUrlPotentiallyTrustworthy" [n%"url"] [.return_ 1 (text u%"Potentially Trustworthy")]]
 
 /-- The operations that the shell itself does. -/
-def atoms : List Alg := [Host.Test.atomic n%"HostPrint" [n%"text"], Host.Test.atomic n%"Idl.TheGlobal" [], Host.Test.atomic n%"KeepTheDocument" [n%"document"]]
+def atoms : List Alg := [Host.Test.atomic n%"HostPrint" [n%"text"], Host.Test.atomic n%"Idl.TheGlobal" [], Host.Test.atomic n%"KeepTheDocument" [n%"document"], Host.Test.atomic n%"NextWork" []]
 
 /-- The programs of the web's texts, for a program of the language; what they leave to others is `ofACheckpoint`, `ofHTMLForDOM` and `ofLater` where they have nothing. ES2026 without the texts that came after it does not declare what
 Source Phase Imports ask a host for, and what WebAssembly's modules define for them is left out there. -/
@@ -287,7 +302,7 @@ def webs : List Program := websFor Ecma.Gen.Es2026.AnnexB.program
 def haveDocuments : Bool := webs.any (·.algs.contains n%"CreateADocument")
 
 def shell : Program where
-  algs := .ofEntries (([isNotIsolated, newRealm, newRealmFunction, runScript, callFunction, Host.Test.print] ++
+  algs := .ofEntries (([isNotIsolated, newRealm, newRealmFunction, runScript, callFunction, goOnOnce, Host.Test.print] ++
     (if haveDocuments then [beginWindow, giveADocument, giveANavigable] else [nothing n%"Idl.GiveADocument" [n%"global"]]) ++ atoms ++
     (ofACheckpoint ++ ofAScript ++ ofHTMLForDOM ++ ofLater).filter fun a => !webs.any (·.algs.contains a.id)).map fun a => (a.id, a))
   fills := [requiresGlobalObject, requiresGlobalThis, createGlobalObject, defineGlobalProperties]
@@ -408,11 +423,13 @@ structure Over where
   stop : Option Stop := none
   printed : List String := []
 
-/-- Run an algorithm of the shell to its end. -/
-def call (R : Ready) (agent : Ref) (alg : AlgId) (args : List (Value M)) (σ : M.Store) (s : State) : Except Over (Value M × M.Store × State) :=
+/-- Run an algorithm of the shell to its end. A run that needs a choice takes the one that is given. The machine takes none that the page doesn't offer then (`Web.need_exact`), so the run is one that the texts allow;
+without one it is over there. -/
+def call (R : Ready) (agent : Ref) (alg : AlgId) (args : List (Value M)) (σ : M.Store) (s : State) (choice : Option Host.Choice := none) :
+    Except Over (Value M × M.Store × State) :=
   match activate R.program alg args σ with
   | .error why => .error { why := shown why, stop := some why, printed := s.printed.reverse }
-  | .ok (frame, σ) => match Machine.run budget R.program (host R.source agent) ⟨[frame], [], agent, σ, s, 0⟩ [] with
+  | .ok (frame, σ) => match Machine.run budget R.program (host R.source agent) ⟨[frame], [], agent, σ, s, 0⟩ choice.toList with
     | .done v c _ => .ok (v, c.store, c.host)
     | .stop why c _ => .error { why := shown why ++ whereItWas c.frames, stop := some why, printed := c.host.printed.reverse }
     | .outOfSteps c _ => .error { why := "out of steps" ++ whereItWas c.frames, stop := some (.limit n%"steps"), printed := c.host.printed.reverse }
@@ -449,7 +466,32 @@ def Live.new (R : Ready) (global : String) : Except Over Live := do
   | (.completion t context _, store, state) => if Nat.beq t n%"normal" then .ok { agent, context, store, state } else .error { why := "no realm: an error" }
   | (context, store, state) => .ok { agent, context, store, state }
 
-/-- Run scripts in one new realm, one after the other: what they print, and why the last one ended, if it did not end normally. -/
+/-- What a page does next when nobody says otherwise: of the tasks that wait and of what runs in parallel and may go on, the one that was begun first, whatever its queue. When there is none, the clock moves to the next timer's
+time. Which queue goes next is “chosen in an implementation-defined manner” (HTML §8.1.7.3), and this is one of the orders that are allowed (`Web.State.offers`). -/
+def theNext (s : Web.State M) : Option Host.Choice :=
+  let begun : Host.Choice → Option Nat
+    | .nextTask i => Web.State.sources[i]?.bind fun source => (s.tasks.find? fun t => Nat.beq t.source source).map (·.made)
+    | .timerFires id | .goesOn id | .response id _ => some id
+    | _ => none
+  let offered := s.offers
+  let oldest := (offered.filterMap fun one => (begun one).map (·, one)).foldl (init := none) fun best one => match best with
+    | none => some one
+    | some best => if one.1 < best.1 then some one else some best
+  oldest.map (·.2) <|> offered.head?
+
+/-- How many turns of the event loop a program may take: one with an interval that nobody clears would go on for ever. -/
+def turns : Nat := 10000
+
+/-- The page goes on, one turn of the event loop after the other, until nothing waits any more. -/
+def Live.goOn (R : Ready) (r : Live) (take : Web.State M → Option Host.Choice := theNext) : Nat → Except Over Live
+  | 0 => .error { why := "out of turns", stop := some (.limit n%"turns"), printed := r.state.printed.reverse }
+  | n + 1 => match take r.state.page with
+    | none => .ok r
+    | some choice => do
+      let (_, store, state) ← call R r.agent n%"Idl.GoOnOnce" [] r.store r.state (some choice)
+      goOn R { r with store, state } take n
+
+/-- Run scripts in one new realm, one after the other, each with the tasks that come of it: what they print, and why the last one ended, if it did not end normally. -/
 def runScripts (R : Ready) (global : String) (sources : List String) : List String × Option String := match Live.new R global with
   | .error over => (over.printed, some s!"no realm: {over.why}")
   | .ok r => go R r sources
@@ -459,7 +501,9 @@ where
     | source :: more => match r.run R source with
       | .error over => (over.printed, some over.why)
       | .ok (t, v, r) => match Nat.beq t n%"normal" with
-        | true => go R r more
+        | true => match r.goOn R (take := theNext) turns with
+          | .ok r => go R r more
+          | .error over => (over.printed, some over.why)
         | false => (r.state.printed.reverse, some s!"throws {(Host.Test.describe r.store v).1}: {(Host.Test.describe r.store v).2}")
 
 /-- What an expression gives, as the function `shown` of `tests/idl/objects.js` says it, or the name of what it throws. It runs as a script of its own, in the realm as it is: `(0, eval)`, which a page has for

@@ -40,6 +40,8 @@ DequeueFrom: the microtask queue is the host's (`lean/Web/State.lean`), and so i
   DequeueAMicrotask()
 EnqueueIn: the microtask queue is the host's, and so is what puts something there
   perform EnqueueAMicrotask($a)
+RemoveItemsThat: the task queues are the host's (`lean/Web/State.lean`), and so is what takes from one
+  set $b = TakeTheFirstRunnableTask($a)
 HasNoItems: the microtask queue is the host's, and so is the question whether it has something
   HasAMicrotask() is true
 AbortAParser: `AbortAParser` is the algorithm, and this asks whether it has run for this parser

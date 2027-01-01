@@ -13,4 +13,3 @@ ParseASelector: Element.closest, Element.matches, Element.webkitMatchesSelector,
 RecordTimingInfoForEventListener: InnerInvoke
 RelativeHighResolutionCoarseTime: InnerEventCreationSteps
 ReportAWarningToTheConsole: AddAnEventListener, RemoveAnEventListener
-RunStepsAfterATimeout: static AbortSignal.timeout

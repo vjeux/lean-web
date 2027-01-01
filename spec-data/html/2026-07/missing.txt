@@ -8,9 +8,11 @@ SpinTheEventLoop: 3, 4, 5, 6, 6.1, 6.2, 6.2.1, 6.2.2, 7
 SanitizeAValueWithASyntax: 2
 PerformAutomaticTextTrackSelection: 4
 DestroyAChildNavigable: 4, 5, 6, 7, 8, 9, 9.1, 10
+RunTheEventLoopOnce: 6.1, 6.1.1, 6.1.2, 6.1.3, 6.2
 
 [operations]
 ASCIILowercase: TheFormatForTheType
+ActiveDocumentOfABrowsingContext: TopLevelBrowsingContextOf
 AlgorithmForExtractingACharacterEncodingFromAMetaElement: InHeadInsertionMode, PrescanAByteStreamToDetermineItsEncoding
 AnIsomorphicMockDocument: StartTheSpeculativeHTMLParser
 AreEquivalentModuloSearchVariance: IsRedundantWith
@@ -26,7 +28,7 @@ CreateACSSStyleSheet: UpdateAStyleBlock
 CreateAConstructedCSSStyleSheet: CreateACSSModuleScript
 CreateANewChildNavigable: DetermineWhatTheObjectElementRepresents, InsertionStepsOfAFrameElement, PostConnectionStepsOfAnIframeElement
 CreateTextModule: CreateATextModuleScript
-CurrentHighResolutionTime: StopParsing, UpdateTheCurrentDocumentReadiness
+CurrentHighResolutionTime: RunStepsAfterATimeout, StopParsing, UpdateTheCurrentDocumentReadiness
 DataURLRepresenting: HTMLCanvasElement.toDataURL
 DelayTheLoadEventUntilItIsFetched: DetermineWhatTheObjectElementRepresents
 DescribeTheParsingError: DOMParser.parseFromString
@@ -40,12 +42,13 @@ DoesTheUserAgentSupportTheType: DetermineWhatTheObjectElementRepresents
 DrawAFocusRing: DrawFocusIfNeeded
 EnableTheClientMessageQueueOf: StopParsing
 EncodedAsAFile: AnImageFileOf
+EnsureCSPDoesNotBlockStringCompilation: TimerInitializationSteps
 EnsureDetailsExclusivityByClosingOtherElementsIfNeeded: AttributeChangeStepsForDetailsElements
 Essence: HasTheEssence, TheEssenceOf
 FollowTheContextCreationOfWebGL: HTMLCanvasElement.getContext, OffscreenCanvas.getContext
 FollowTheResizingOfWebGL: WhenTheSizeOfACanvasIsSet, WhenTheSizeOfAnOffscreenCanvasIsSet
 FollowTheResizingOfWebGPU: WhenTheSizeOfACanvasIsSet, WhenTheSizeOfAnOffscreenCanvasIsSet
-GetTrustedTypeCompliantString: DOMParser.parseFromString, Element.insertAdjacentHTML, Range.createContextualFragment, set Element.innerHTML, set Element.outerHTML, set ShadowRoot.innerHTML
+GetTrustedTypeCompliantString: DOMParser.parseFromString, Element.insertAdjacentHTML, Range.createContextualFragment, TimerInitializationSteps, set Element.innerHTML, set Element.outerHTML, set ShadowRoot.innerHTML
 HasATrackElementWithTheDefaultAttribute: HonorUserPreferencesForAutomaticTextTrackSelection
 HasDecodingErrors: IsFullyDecodable
 HasNoImageDimensions: CreateAnImageBitmap
@@ -105,18 +108,22 @@ QueueTheNavigationTimingEntry: StopParsing
 RecordClassicScriptCreationTime: CreateAClassicScript
 RecordClassicScriptExecutionStartTime: RunAClassicScript
 RecordModuleScriptExecutionStartTime: RunAModuleScript
+RecordTaskEndTime: RunTheEventLoopOnce
+RecordTaskStartTime: RunTheEventLoopOnce
 RecordTimingInfoForMicrotaskCheckpoint: PerformAMicrotaskCheckpoint
+RecordTimingInfoForTimerHandler: TimerInitializationSteps
 RemoveACSSStyleSheet: UpdateAStyleBlock
 RenderedToABitmapOfTheSize: CreateAnImageBitmap
 ReportAWarningToTheConsole: MergeExistingAndNewImportMaps, MergeModuleSpecifierMaps, NormalizeAModuleIntegrityMap, NormalizeASpecifierKey, ParseADocumentRulePredicate, ParseASpeculationRule, ParseASpeculationRuleSetString, ParseAnImportMapString, SortAndNormalizeAModuleSpecifierMap, SortAndNormalizeScopes
+ReportLongTasks: RunTheEventLoopOnce
 ResourceSelectionAlgorithm: InsertionStepsOfASourceElement
 RestartTheNavigateAlgorithmWithTheEncoding: ChangeTheEncoding
 RulesForDistinguishingIfAResourceIsTextOrBinary: DetermineWhatTheObjectElementRepresents
 RulesForSniffingImagesSpecifically: DetermineWhatTheObjectElementRepresents
-RunStepsAfterATimeout: HostEnqueueTimeoutJob
 ShortestNonNegativeInteger: SetBitmapDimensions
 ShouldElementsInlineBehaviorBeBlocked: AttributeChangeStepsForEventHandlers, PrepareTheScriptElement, UpdateAStyleBlock
 StartAReferrerInitiatedNavigationalPrefetch: InnerConsiderSpeculativeLoadsSteps
+StartAnIdlePeriod: RunTheEventLoopOnce
 SynchronouslyReplaceTheRulesOfACSSStyleSheet: CreateACSSModuleScript
 TheAgentWithTheSignifier: RelevantAgent
 TheDefaultEncoding: EncodingSniffingAlgorithm
@@ -137,7 +144,7 @@ ThePixelDataOfAVideoFrame: CreateAnImageBitmap, TheSourceImageOf
 TheResponseFor: DetermineWhatTheObjectElementRepresents
 TheResultOfReading: CreateAnImageBitmap
 TheSerializedFormOf: get CanvasTextDrawingStyles.letterSpacing, get CanvasTextDrawingStyles.wordSpacing
-TheSettingsObjectsOf: PerformAMicrotaskCheckpoint
+TheSettingsObjectsOf: IsAWorkerEventLoop, PerformAMicrotaskCheckpoint, SameLoopWindows
 TheTaskQueueOfAnotherAgent: TaskQueueOf
 TheTypeOfAPluginForThePath: DetermineWhatTheObjectElementRepresents
 TheWorkerOf: ReportAnException
