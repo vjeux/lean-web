@@ -197,7 +197,7 @@ def wrongOnes (program : Machine.Program) : Nat := (cases.filter (!isAsWritten p
 def intervals_are_those_of_the_text (_ : Unit) : Bool := cases.length == 990 && wrongOnes (program ()) == 0
 
 /-- In how many cases it shows that a begin is looked for only behind a time and not at it, that a begin doesn't end the interval that plays, and that nobody is told of a changed end. -/
-def wrongCounts : List Nat :=
+def wrongCounts (_ : Unit) : List Nat :=
   let later := DrawingTest.alg n%"TheFirstTimeFrom" [n%"times", n%"from"] [
     .forEach 1 n%"time" (x n%"times") [.if_ 2 (.and [.isA (x n%"time") (.kind .mathematicalValue), .or [.is (x n%"from") (.lit (.enum n%"the start")), .compare .gt (x n%"time") (x n%"from")]]) [.return_ 3 (x n%"time")] []],
     .return_ 4 none_]
@@ -206,7 +206,7 @@ def wrongCounts : List Nat :=
   [later, uncut, untold].map (fun wrong => wrongOnes (programWithout wrong))
 
 /-- spec 023 FR11, spec 005 FR13: each of the three is noticed. -/
-def wrong_intervals_are_noticed (_ : Unit) : Bool := wrongCounts == [174, 130, 38]
+def wrong_intervals_are_noticed (_ : Unit) : Bool := wrongCounts () == [174, 130, 38]
 
 /-- What the program answers for by its name, as those of `Run.DrawingTest`. -/
 def all : List (String × (Unit → Bool)) := [("intervals_are_those_of_the_text", intervals_are_those_of_the_text), ("wrong_intervals_are_noticed", wrong_intervals_are_noticed)]
