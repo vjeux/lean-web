@@ -586,4 +586,15 @@ def stems_of_a_glyph : Bool :=
   of (1 / 20) == some [(some (-6, 0), some (54, 54), some 60), (some (480, 480), some (512, 514), some 30), (none, some (707, 700), none), (some (100, 100), some (180, 180), some 84), (some (500, 500), some (705, 705), some 205)]
 
 #guard stems_of_a_glyph
+/-! ## Scripts -/
+
+/-- spec 064 FR6, FR18: every script tag of the registry is that of a code of ISO 15924, as IANA has them too, so that a text in the script has its features: also `math`, by `Zmth`. The two for notes of
+music have no code of their own, `DFLT` is for any script, and `orya` is never used, as the page of Odia says (`script-oriya#appendix-a-writing-system-tags`). -/
+def tags_of_scripts : Bool :=
+  let codes := Subtags.scripts.splitOn " " |>.flatMap (·.splitOn "\n") |>.filter (· ≠ "")
+  let tags := codes.flatMap scriptTagsOf
+  (Registry.scripts.filter fun (tag, _, _) => !tags.contains (.of tag)).map (·.1) = ["byzm", "DFLT", "musc", "orya"] && scriptTagsOf "Zmth" = [.of "math"]
+
+#guard tags_of_scripts
+
 end Fonts.SaidTest

@@ -1,5 +1,6 @@
 import Fonts.Cff.Zones
 import Fonts.Color.Svg
+import Fonts.Run.Formula
 import Fonts.Run.Metrics
 import Fonts.Said
 
@@ -8,7 +9,9 @@ import Fonts.Said
 
 `{"said": "all", "of": "<path>", "axes": [["wght", 700, 1]], "size": 12, "glyph": 5, "ppi": 72, "down": true}`: the name of its style at a place on its axes, with the texts that the font has for it, its languages, the boxes of its ideographs, how high its glyphs reach at a size and
 what it wants done there, the picture and the bitmaps of a glyph, for text that goes down or across, its colors of `COLR` with a palette at the points of the design grid that `points`
-has, the document of `SVG ` that has it with the properties that it is drawn with on a light or a `dark` background, where its stems go by the zones of `CFF ` and `CFF2`, and what its signatures are about. What cannot be read says why in its own place, and nothing of the others. Of a collection the signature is
+has, the document of `SVG ` that has it with the properties that it is drawn with on a light or a `dark` background, what `MATH` says of it and of formulas
+(`Fonts.Run.Formula`), where its stems go by the zones of `CFF ` and `CFF2`, and what its signatures are about. `"said": "mathematics"` asks for one of these alone, by its
+name in the answer. What cannot be read says why in its own place, and nothing of the others. Of a collection the signature is
 that of the whole file.
 -/
 
@@ -43,12 +46,13 @@ private def painted? (f : Font) (place : Coordinates) (palette glyph : Nat) (poi
 /-- The document of `SVG ` that has a glyph, as text, and the element that is the glyph (`svg#glyph-identifiers`); the properties that it is drawn with, for black text and the palette that is for
 the background (`svg#color-palettes`); what is ignored in it; and which of some colors it can have (`svg#colors`). -/
 private def document? (f : Font) (glyph : Nat) (isDark? : Option Bool) (colors : List String) : Read (Option Json) := do
-  let some (_, h) ← f.known? (.of "SVG ") Svg.Header.read | return none
-  let some b ← (← h.svgDocumentListOffset.get).find glyph | return none
+  let some d ← Svg.drawing? f glyph | return none
   let entries ← match ← f.known? (.of "CPAL") Cpal.Header.read with
     | some (_, c) => c.palette? (Svg.defaultPalette (← c.types) isDark?)
     | none => pure none
-  return some (.obj [("text", .str (← Svg.text b)), ("element", .str (Svg.idOf glyph)),
+  let t := d.toDesign
+  return some (.obj [("text", .str d.document), ("element", .str d.element), ("viewport", .arr [fraction d.viewport.1, fraction d.viewport.2]), ("ignoredOfRoot", .arr (d.ignoredOfRoot.map .str)),
+    ("toDesign", .arr ([t.a, t.b, t.c, t.d, t.e, t.f].map fraction)),
     ("properties", .arr ((Svg.properties ((0, 0, 0), 1) (entries.getD #[])).map fun (name, (red, green, blue), alpha) => .arr [.str name, numbers [red, green, blue], fraction alpha])),
     ("ignored", .arr (Svg.ignoredElements.map .str)), ("colors", .arr (colors.map fun c => .bool (Svg.isSupportedColor c)))])
 
@@ -56,25 +60,27 @@ private def said? {α : Type} (x : Read (Option α)) (json : α → Json) : Json
   | .ok x? => optional x? json
   | .error why => .obj [("fault", .str (words why))]
 
-def saidBy (f : Font) (ofFile? : Read (Option Signatures)) (user : List (Tag × Int)) (size ppi glyph : Nat) (isVertical : Bool) (palette : Nat := 0) (points : List (Rat × Rat) := []) (isDark? : Option Bool := none) (colors : List String := []) : Json :=
+def saidBy (which : String) (f : Font) (ofFile? : Read (Option Signatures)) (user : List (Tag × Int)) (size ppi glyph : Nat) (isVertical : Bool) (palette : Nat := 0) (points : List (Rat × Rat) := []) (isDark? : Option Bool := none) (colors : List String := [])
+    (ppem? : Option Nat := none) (heights : List Rat := []) (parts? : Option Parts := none) : Json :=
   let languages (all? : Option (List Meta.ScriptLangTag)) : Json := optional all? fun all => .arr (all.map languageJson)
   let at_ {α : Type} (ask : Coordinates → Read (Option α)) : Read (Option α) := do ask (← f.instance user)
   let signatures : Read (Option Signatures) := do match ← ofFile? with | some s => return some s | none => f.signatures?
-  .obj [
-    ("style", said? (f.styleName? user) fun s => .obj [("names", numbers s.names), ("family", numbers s.family), ("style", numbers s.style), ("familyOfFour", numbers s.familyOfFour), ("styleOfFour", numbers s.styleOfFour),
+  let all : List (String × (Unit → Json)) := [
+    ("style", fun _ => said? (f.styleName? user) fun s => .obj [("names", numbers s.names), ("family", numbers s.family), ("style", numbers s.style), ("familyOfFour", numbers s.familyOfFour), ("styleOfFour", numbers s.styleOfFour),
       ("linked", .arr (s.linked.map fun (tag, value) => .arr [.str tag.toString, .num value])),
       ("texts", said? (some <$> s.names.mapM f.texts) fun all => .arr (all.map fun own => .arr (own.map fun t => .arr ([.num t.platform, .num t.language, .str t.text] ++ (t.tag?.map Json.str).toList))))]),
-    ("languages", said? (some <$> f.languages) fun (made, supported) => .obj [("madeFor", languages made), ("supports", languages supported)]),
-    ("ideographs", said? (at_ fun place => f.ideographs? place) fun i => .obj [("box", boxJson i.em), ("middle", .arr [.num i.center.1, .num i.center.2]), ("ink", optional i.face? boxJson), ("hasWrongEdge", .bool i.hasWrongEdge)]),
-    ("heights", said? (f.heightsAt? 1 1 size) fun (top, bottom) => .arr [.num top, .num bottom]),
-    ("wanted", said? (at_ fun place => f.wantedAt? size place) fun w => .arr ([w.isFitted, w.isSmoothed, w.isFittedForClearType, w.isSmoothedForClearType].map .bool)),
-    ("picture", said? (at_ fun place => f.pictureOf? glyph size ppi place) fun p =>
+    ("languages", fun _ => said? (some <$> f.languages) fun (made, supported) => .obj [("madeFor", languages made), ("supports", languages supported)]),
+    ("ideographs", fun _ => said? (at_ fun place => f.ideographs? place) fun i => .obj [("box", boxJson i.em), ("middle", .arr [.num i.center.1, .num i.center.2]), ("ink", optional i.face? boxJson), ("hasWrongEdge", .bool i.hasWrongEdge)]),
+    ("heights", fun _ => said? (f.heightsAt? 1 1 size) fun (top, bottom) => .arr [.num top, .num bottom]),
+    ("wanted", fun _ => said? (at_ fun place => f.wantedAt? size place) fun w => .arr ([w.isFitted, w.isSmoothed, w.isFittedForClearType, w.isSmoothedForClearType].map .bool)),
+    ("picture", fun _ => said? (at_ fun place => f.pictureOf? glyph size ppi place) fun p =>
       .obj [("form", .str p.form.toString), ("ppem", .num (p.ppem : Nat)), ("place", .arr [fraction p.place.1, fraction p.place.2]), ("hasOutline", .bool p.hasOutline), ("data", Json.ofHex p.data.toByteArray)]),
-    ("bitmap", said? (f.bitmapOf? false glyph size size isVertical) pixelsJson), ("colors", said? (f.bitmapOf? true glyph size size isVertical) pixelsJson),
-    ("painted", said? (at_ fun place => painted? f place palette glyph points) id),
-    ("svg", said? (document? f glyph isDark? colors) id),
-    ("stems", said? (at_ fun place => do (← f.cff? place).mapM fun t => do t.stemsAt glyph (mkRat size (← f.head).unitsPerEm)) fun all => .arr (all.map stemJson)),
-    ("signatures", said? signatures fun s => .obj [("canBeSigned", .bool s.canBeSigned), ("signatures", .arr (s.signatures.map numbers)), ("content", Json.ofHex s.content)])]
+    ("bitmap", fun _ => said? (f.bitmapOf? false glyph size size isVertical) pixelsJson), ("colors", fun _ => said? (f.bitmapOf? true glyph size size isVertical) pixelsJson),
+    ("painted", fun _ => said? (at_ fun place => painted? f place palette glyph points) id),
+    ("svg", fun _ => said? (document? f glyph isDark? colors) id), ("mathematics", fun _ => said? (at_ fun place => mathematics? f place ppem? glyph heights parts?) id),
+    ("stems", fun _ => said? (at_ fun place => do (← f.cff? place).mapM fun t => do t.stemsAt glyph (mkRat size (← f.head).unitsPerEm)) fun all => .arr (all.map stemJson)),
+    ("signatures", fun _ => said? signatures fun s => .obj [("canBeSigned", .bool s.canBeSigned), ("signatures", .arr (s.signatures.map numbers)), ("content", Json.ofHex s.content)])]
+  .obj (all.filterMap fun (name, json) => if which = "all" || which = name then some (name, json ()) else none)
 
 def said (data : ByteArray) (f : Font) (request : Json) : Except String Json := do
   let number (name : String) (default : Nat) : Except String Nat := match request.field? name with
@@ -84,8 +90,9 @@ def said (data : ByteArray) (f : Font) (request : Json) : Except String Json := 
   let points := ((request.field? "points").bind Json.arr?).getD [] |>.filterMap fun p => match p.arr? with
     | some [x, y] => do some ((← x.int?), (← y.int?))
     | _ => none
-  return saidBy f (signaturesOfCollection? data) user (← number "size" 12) (← number "ppi" 72) (← number "glyph" 0) (request.field? "down" == some (.bool true)) (← number "palette" 0)
+  return saidBy (((request.field? "said").bind Json.str?).getD "all") f (signaturesOfCollection? data) user (← number "size" 12) (← number "ppi" 72) (← number "glyph" 0) (request.field? "down" == some (.bool true)) (← number "palette" 0)
     (points.map fun (x, y) => ((x : Rat), (y : Rat))) (match request.field? "dark" with | some (.bool isDark) => some isDark | _ => none)
-    ((((request.field? "names").bind Json.arr?).getD []).filterMap Json.str?)
+    ((((request.field? "names").bind Json.arr?).getD []).filterMap Json.str?) ((request.field? "ppem").bind Json.nat?)
+    ((((request.field? "heights").bind Json.arr?).getD []).filterMap fun h => h.int?.map fun n => (n : Rat)) (partsOf request)
 
 end Fonts.Run

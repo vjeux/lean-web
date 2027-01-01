@@ -576,11 +576,8 @@ def svg (records : List (Nat × Nat × Nat)) (documents : List (List UInt8)) : L
   words [0] ++ long 10 ++ long 0 ++ words [records.length] ++ (records.flatMap fun (first, last, k) => words [first, last] ++ long (place k) ++ long ((documents.getD k []).length)) ++ documents.flatten
 
 /-- The document of a glyph, as text. -/
-def documentOf (table : List UInt8) (glyph : Nat) : Option (Option String) := (do
-    let f ← Font.ofFile (file (plain ++ [("SVG ", table)]))
-    let some (_, h) ← f.known? (.of "SVG ") Svg.Header.read | return none
-    let some b ← (← h.svgDocumentListOffset.get).find glyph | return none
-    return some (← Svg.text b) : Read _).toOption
+def documentOf (table : List UInt8) (glyph : Nat) : Option (Option String) :=
+  (do return (← Svg.drawing? (← Font.ofFile (file (plain ++ [("SVG ", table)]))) glyph).map (·.document) : Read _).toOption
 
 /-- spec 064 FR5: the documents of the page's own first example (`svg#svg-table-formats`, `svg#glyph-identifiers`): five records, of which two have one document, for glyphs 1 to 19.
 A document can be in gzip with deflate, and is text in UTF-8 (`svg#document-encoding-and-format`). -/
@@ -610,11 +607,11 @@ def palettes_for_backgrounds : Bool :=
 
 /-- spec 064 FR5: a glyph with a document is drawn from it, and any other one as without the table (`svg#glyph-semantics-and-text-layout-processing`, `svg#svg-table-formats`). -/
 def glyphs_with_documents : Bool :=
-  let used (glyph : Nat) := (do
-    let f ← Font.ofFile (file (plain ++ [("SVG ", svg [(1, 2, 0)] [utf8 "<svg/>"])]))
-    let some (_, h) ← f.known? (.of "SVG ") Svg.Header.read | return none
-    return some (← Svg.isUsed (← h.svgDocumentListOffset.get) glyph) : Read (Option Bool)).toOption
-  [0, 1, 2, 3].map used = [some (some false), some (some true), some (some true), some (some false)]
+  let drawn (glyph : Nat) := (do Svg.drawing? (← Font.ofFile (file (plain ++ [("SVG ", svg [(1, 2, 0)] [utf8 "<svg/>"])]))) glyph : Read _).toOption
+  [0, 1, 2, 3].map (fun glyph => (drawn glyph).map (·.map (·.element))) = [some none, some (some "glyph1"), some (some "glyph2"), some none] &&
+  -- the em square as the viewport, and y upwards on the design grid
+  (drawn 1).any (fun d => d.any fun d => d.viewport = (1000, 1000) && d.toDesign.apply ⟨100, 430⟩ = ⟨100, -430⟩ && d.ignoredOfRoot = ["clip", "overflow"]) &&
+  ((do Svg.drawing? (← Font.ofFile (file plain)) 1 : Read _).toOption.any Option.isNone)
 
 #guard glyphs_with_documents
 
@@ -626,8 +623,7 @@ def names_of_documents : Bool :=
   Svg.defaultPalette [0, 6] (some true) = 1 && Svg.defaultPalette [0, 5] (some false) = 1 &&
   Svg.customProperties #[(255, 187, 0, 128)] = [("--color0", (255, 187, 0), 128 / 255)] &&
   Svg.properties ((0, 0, 0), 1) #[(255, 187, 0, 255), (1, 2, 3, 0)] = [("color", (0, 0, 0), 1), ("--color0", (255, 187, 0), 1), ("--color1", (1, 2, 3), 0)] &&
-  ["#ffbb00", "rgb(255,187,0)", "darkblue", "currentColor"].all Svg.isSupportedColor && !["ButtonFace", "windowtext", "rgba(255,187,0,0.5)"].any Svg.isSupportedColor &&
-  Svg.toDesign.apply ⟨100, 430⟩ = ⟨100, -430⟩ && Svg.viewport 1000 = (1000, 1000)
+  ["#ffbb00", "rgb(255,187,0)", "darkblue", "currentColor"].all Svg.isSupportedColor && !["ButtonFace", "windowtext", "rgba(255,187,0,0.5)"].any Svg.isSupportedColor
 
 #guard names_of_documents
 

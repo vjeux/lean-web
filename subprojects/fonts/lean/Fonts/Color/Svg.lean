@@ -1,4 +1,5 @@
 import Fonts.Color.Paint
+import Fonts.Table.Head
 import Compression.Gzip
 
 /-!
@@ -36,9 +37,7 @@ def text (b : Bytes) (most : Nat := 100000000) : Read String := do
   | some s => return s
   | none => throw "a document that is not in UTF-8"
 
-/-- The ID of the element that is a glyph (`svg#glyph-identifiers`): its number is written without zeros before it. Who has the document as a tree draws that element alone, as `use` does: as if it
-stood in the `defs` of the document, with everything else that is defined there, and a `use` of it were all that is drawn. What is around it in the document, such as a transform of a group, has no
-say then, and the root of the document keeps its `viewBox` (`svg#coordinate-systems-and-glyph-metrics`). -/
+/-- The ID of the element that is a glyph (`svg#glyph-identifiers`): its number is written without zeros before it. -/
 def idOf (glyph : Nat) : String := s!"glyph{glyph}"
 
 /-- What the colors of a palette are called in a document (`svg#color-palettes`): as many as the palette has. -/
@@ -84,11 +83,26 @@ def isSupportedColor (value : String) : Bool := let own := value.toLower; !syste
 units, but y goes down in the document. -/
 def toDesign : Transform := { d := -1 }
 
-/-- The viewport is the em square, and nothing is cut by it (`svg#coordinate-systems-and-glyph-metrics:1`). -/
-def viewport (unitsPerEm : Nat) : Rat × Rat := (unitsPerEm, unitsPerEm)
+/-- What the part that draws SVG needs to draw a glyph: a font has the document, and says this much around it. Its place in the text and its advance are those of the glyph, as `hmtx` and `vmtx` have
+them, whatever the document shows and whether it moves or not (`svg#coordinate-systems-and-glyph-metrics:4`). -/
+structure Drawing where
+  /-- The document as text, and the ID of the element that is the glyph. That element alone is drawn, as `use` draws it: as if it stood in the `defs` of the document, and a `use` of it were all
+  that there is to draw (`svg#glyph-identifiers:2,3`). -/
+  document : String
+  element : String
+  /-- The viewport: the em square, to the right and down from the origin. -/
+  viewport : Rat × Rat
+  /-- The properties of the root of the document that say nothing, whatever their values are: nothing is cut by the viewport (`svg#coordinate-systems-and-glyph-metrics:3`). -/
+  ignoredOfRoot : List String := ["clip", "overflow"]
+  /-- Where what is drawn is on the design grid (`svg#coordinate-systems-and-glyph-metrics:6`). -/
+  toDesign : Transform := Svg.toDesign
+deriving Repr
 
-/-- What draws a glyph that a font has in several ways (`svg#glyph-semantics-and-text-layout-processing`): its document if there is one, and
-its outline otherwise. Its place and its advance are the same for both. -/
-def isUsed (l : SVGDocumentList) (glyph : Nat) : Read Bool := return (← l.find glyph).isSome
+/-- The drawing of a glyph that has a document. Any other glyph is drawn from its outline, as in a font without the table (`svg#glyph-semantics-and-text-layout-processing`). -/
+def drawing? (f : Font) (glyph : Nat) : Read (Option Drawing) := do
+  let some (_, h) ← f.known? (.of "SVG ") Header.read | return none
+  let some b ← (← h.svgDocumentListOffset.get).find glyph | return none
+  let side : Rat := (← f.head).unitsPerEm
+  return some { document := ← text b, element := idOf glyph, viewport := (side, side) }
 
 end Fonts.Svg

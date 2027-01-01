@@ -25,6 +25,13 @@ inputs = ["freetype", "skrifa"]
 seconds = 60
 refuses = "wrong_bitmaps_are_refused"
 
+# What HarfBuzz reads of `MATH`, in real fonts and in some that nobody made.
+[package.metadata.comparisons.mathematics]
+runner = "lean-web-fonts"
+inputs = ["harfbuzz", "font-corpus"]
+seconds = 60
+refuses = "wrong_mathematics_are_refused"
+
 [dependencies]
 anyhow.workspace = true
 conformance.workspace = true

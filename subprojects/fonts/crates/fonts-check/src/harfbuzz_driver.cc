@@ -1,0 +1,211 @@
+/* What HarfBuzz makes of a font's `MATH` and of its color glyphs (spec 064 FR18, FR5), for `fonts-check compare mathematics` and `compare colors`: compiled by `harfbuzz.rs` with the pinned sources of
+ * HarfBuzz, whose file `harfbuzz.cc` has all others. Each line that it reads is a string of JSON:
+ *
+ * `"math|<path>|<pixels per em, or 0>|<glyph>|<heights, with commas>"`: a line with the constants in the order of the table, and for the glyph its corrections, its kerning at the heights in the order of
+ * the corners, and for both directions its variants and parts; or null for a font without the table.
+ *
+ * `"paint|<path>|<glyph>|<places on the axes in 1/16384, with commas>"`: what the glyph's paints are, one behind the other, with the transform that each is under put together from all around it; or null
+ * for a glyph without colors. */
+
+#include "hb-ot.h"
+#include "hb.h"
+
+#include <cmath>
+#include <cstdio>
+#include <cstdlib>
+#include <cstring>
+#include <string>
+#include <vector>
+
+static std::vector<std::string> split(const std::string &s, char at) {
+  std::vector<std::string> all(1);
+  for (char c : s)
+    if (c == at) all.emplace_back();
+    else all.back() += c;
+  return all;
+}
+
+struct Font {
+  hb_blob_t *blob;
+  hb_face_t *face;
+  hb_font_t *font;
+  explicit Font(const std::string &path) : blob(hb_blob_create_from_file(path.c_str())), face(hb_face_create(blob, 0)), font(hb_font_create(face)) {}
+  ~Font() {
+    hb_font_destroy(font);
+    hb_face_destroy(face);
+    hb_blob_destroy(blob);
+  }
+};
+
+static std::string numbers(const std::vector<long> &all) {
+  std::string out = "[";
+  for (size_t i = 0; i < all.size(); i++) out += (i ? "," : "") + std::to_string(all[i]);
+  return out + "]";
+}
+
+/* What a glyph has for growing in a direction. */
+static std::string growing(hb_font_t *font, hb_codepoint_t glyph, hb_direction_t direction) {
+  std::string out = "{\"variants\":[";
+  unsigned total = hb_ot_math_get_glyph_variants(font, glyph, direction, 0, nullptr, nullptr);
+  for (unsigned i = 0; i < total; i++) {
+    unsigned one = 1;
+    hb_ot_math_glyph_variant_t v;
+    hb_ot_math_get_glyph_variants(font, glyph, direction, i, &one, &v);
+    out += (i ? "," : "") + numbers({(long)v.glyph, v.advance});
+  }
+  out += "],\"parts\":[";
+  hb_position_t correction = 0;
+  total = hb_ot_math_get_glyph_assembly(font, glyph, direction, 0, nullptr, nullptr, &correction);
+  for (unsigned i = 0; i < total; i++) {
+    unsigned one = 1;
+    hb_ot_math_glyph_part_t p;
+    hb_ot_math_get_glyph_assembly(font, glyph, direction, i, &one, &p, nullptr);
+    out += (i ? "," : "") + numbers({(long)p.glyph, p.start_connector_length, p.end_connector_length, p.full_advance, (long)p.flags});
+  }
+  return out + "],\"correction\":" + std::to_string(correction) + ",\"least\":" + std::to_string(hb_ot_math_get_min_connector_overlap(font, direction)) + "}";
+}
+
+static std::string math(const std::vector<std::string> &asked) {
+  Font f(asked[1]);
+  if (!hb_ot_math_has_data(f.face)) return "null";
+  unsigned ppem = (unsigned)atoi(asked[2].c_str());
+  hb_font_set_ppem(f.font, ppem, ppem);
+  hb_codepoint_t glyph = (hb_codepoint_t)atoi(asked[3].c_str());
+  std::vector<long> constants;
+  for (int c = HB_OT_MATH_CONSTANT_SCRIPT_PERCENT_SCALE_DOWN; c <= HB_OT_MATH_CONSTANT_RADICAL_DEGREE_BOTTOM_RAISE_PERCENT; c++)
+    constants.push_back(hb_ot_math_get_constant(f.font, (hb_ot_math_constant_t)c));
+  std::string out = "{\"constants\":" + numbers(constants) + ",\"italics\":" + std::to_string(hb_ot_math_get_glyph_italics_correction(f.font, glyph)) +
+                    ",\"accent\":" + std::to_string(hb_ot_math_get_glyph_top_accent_attachment(f.font, glyph)) +
+                    ",\"extended\":" + (hb_ot_math_is_glyph_extended_shape(f.face, glyph) ? "true" : "false") + ",\"kerns\":[";
+  for (int corner = 0; corner < 4; corner++) {
+    std::vector<long> kerns;
+    for (const std::string &h : split(asked[4], ',')) kerns.push_back(hb_ot_math_get_glyph_kerning(f.font, glyph, (hb_ot_math_kern_t)corner, atoi(h.c_str())));
+    out += (corner ? "," : "") + numbers(kerns);
+  }
+  return out + "],\"up\":" + growing(f.font, glyph, HB_DIRECTION_TTB) + ",\"along\":" + growing(f.font, glyph, HB_DIRECTION_LTR) + "}";
+}
+
+/* Transforms: where (x, y) goes is (xx x + xy y + dx, yx x + yy y + dy). */
+struct Matrix {
+  double xx = 1, yx = 0, xy = 0, yy = 1, dx = 0, dy = 0;
+};
+
+struct Painting {
+  std::vector<Matrix> transforms = {Matrix()};
+  std::string out;
+  void add(const std::string &kind, const std::string &rest) {
+    const Matrix &m = transforms.back();
+    char buffer[400];
+    snprintf(buffer, sizeof buffer, "%s[\"%s\",[%.9g,%.9g,%.9g,%.9g,%.9g,%.9g]", out.empty() ? "" : ",", kind.c_str(), m.xx, m.yx, m.xy, m.yy, m.dx, m.dy);
+    out += buffer + rest + "]";
+  }
+};
+
+static std::string floats(const std::vector<double> &all) {
+  std::string out = ",[";
+  char buffer[64];
+  for (size_t i = 0; i < all.size(); i++) {
+    snprintf(buffer, sizeof buffer, "%s%.9g", i ? "," : "", all[i]);
+    out += buffer;
+  }
+  return out + "]";
+}
+
+static std::string color(bool is_foreground, hb_color_t c) {
+  return floats({is_foreground ? 1.0 : 0.0, (double)hb_color_get_red(c), (double)hb_color_get_green(c), (double)hb_color_get_blue(c), (double)hb_color_get_alpha(c)});
+}
+
+static std::string line(hb_color_line_t *l) {
+  unsigned count = hb_color_line_get_color_stops(l, 0, nullptr, nullptr);
+  std::vector<hb_color_stop_t> stops(count);
+  hb_color_line_get_color_stops(l, 0, &count, stops.data());
+  std::string out = "," + std::to_string((int)hb_color_line_get_extend(l)) + ",[";
+  for (unsigned i = 0; i < count; i++) {
+    std::string stop = floats({(double)stops[i].offset}) + color(stops[i].is_foreground, stops[i].color);
+    out += (i ? ",[" : "[") + stop.substr(1) + "]";
+  }
+  return out + "]";
+}
+
+static Painting *of(void *data) { return static_cast<Painting *>(data); }
+
+static hb_paint_funcs_t *paint_funcs() {
+  hb_paint_funcs_t *f = hb_paint_funcs_create();
+  hb_paint_funcs_set_push_transform_func(
+      f,
+      [](hb_paint_funcs_t *, void *data, float xx, float yx, float xy, float yy, float dx, float dy, void *) {
+        const Matrix m = of(data)->transforms.back();
+        Matrix n;
+        n.xx = m.xx * xx + m.xy * yx;
+        n.yx = m.yx * xx + m.yy * yx;
+        n.xy = m.xx * xy + m.xy * yy;
+        n.yy = m.yx * xy + m.yy * yy;
+        n.dx = m.xx * dx + m.xy * dy + m.dx;
+        n.dy = m.yx * dx + m.yy * dy + m.dy;
+        of(data)->transforms.push_back(n);
+      },
+      nullptr, nullptr);
+  hb_paint_funcs_set_pop_transform_func(f, [](hb_paint_funcs_t *, void *data, void *) { of(data)->transforms.pop_back(); }, nullptr, nullptr);
+  hb_paint_funcs_set_push_clip_glyph_func(
+      f, [](hb_paint_funcs_t *, void *data, hb_codepoint_t glyph, hb_font_t *, void *) { of(data)->add("glyph", "," + std::to_string(glyph)); }, nullptr, nullptr);
+  hb_paint_funcs_set_push_clip_rectangle_func(
+      f, [](hb_paint_funcs_t *, void *data, float xmin, float ymin, float xmax, float ymax, void *) { of(data)->add("box", floats({xmin, ymin, xmax, ymax})); }, nullptr, nullptr);
+  hb_paint_funcs_set_pop_clip_func(f, [](hb_paint_funcs_t *, void *data, void *) { of(data)->add("end", ""); }, nullptr, nullptr);
+  hb_paint_funcs_set_color_func(f, [](hb_paint_funcs_t *, void *data, hb_bool_t is_foreground, hb_color_t c, void *) { of(data)->add("solid", color(is_foreground, c)); }, nullptr, nullptr);
+  hb_paint_funcs_set_linear_gradient_func(
+      f,
+      [](hb_paint_funcs_t *, void *data, hb_color_line_t *l, float x0, float y0, float x1, float y1, float x2, float y2, void *) {
+        of(data)->add("linear", floats({x0, y0, x1, y1, x2, y2}) + line(l));
+      },
+      nullptr, nullptr);
+  hb_paint_funcs_set_radial_gradient_func(
+      f,
+      [](hb_paint_funcs_t *, void *data, hb_color_line_t *l, float x0, float y0, float r0, float x1, float y1, float r1, void *) {
+        of(data)->add("radial", floats({x0, y0, r0, x1, y1, r1}) + line(l));
+      },
+      nullptr, nullptr);
+  /* angles in half turns, as the font has them */
+  hb_paint_funcs_set_sweep_gradient_func(
+      f,
+      [](hb_paint_funcs_t *, void *data, hb_color_line_t *l, float x0, float y0, float start, float end, void *) {
+        of(data)->add("sweep", floats({x0, y0, start / M_PI, end / M_PI}) + line(l));
+      },
+      nullptr, nullptr);
+  hb_paint_funcs_set_push_group_func(f, [](hb_paint_funcs_t *, void *data, void *) { of(data)->add("group", ""); }, nullptr, nullptr);
+  hb_paint_funcs_set_pop_group_func(
+      f, [](hb_paint_funcs_t *, void *data, hb_paint_composite_mode_t mode, void *) { of(data)->add("mode", "," + std::to_string((int)mode)); }, nullptr, nullptr);
+  return f;
+}
+
+static std::string paint(const std::vector<std::string> &asked, hb_paint_funcs_t *funcs) {
+  Font f(asked[1]);
+  std::vector<int> places;
+  if (!asked[3].empty())
+    for (const std::string &p : split(asked[3], ',')) places.push_back(atoi(p.c_str()));
+  if (!places.empty()) hb_font_set_var_coords_normalized(f.font, places.data(), (unsigned)places.size());
+  hb_codepoint_t glyph = (hb_codepoint_t)atoi(asked[2].c_str());
+  Painting painting;
+  /* a color that no palette of a test has, for the color of the text */
+  if (!hb_font_paint_glyph_or_fail(f.font, glyph, funcs, &painting, 0, HB_COLOR(0, 0, 0, 255))) return "null";
+  return "[" + painting.out + "]";
+}
+
+int main() {
+  hb_paint_funcs_t *funcs = paint_funcs();
+  std::string line;
+  for (int c; (c = getchar()) != EOF;) {
+    if (c != '\n') {
+      if (c != '"') line += (char)c;
+      continue;
+    }
+    std::vector<std::string> asked = split(line, '|');
+    line.clear();
+    std::string answer;
+    if (asked[0] == "math" && asked.size() == 5) answer = math(asked);
+    else if (asked[0] == "paint" && asked.size() == 4) answer = paint(asked, funcs);
+    else return 2;
+    puts(answer.c_str());
+    fflush(stdout);
+  }
+  return 0;
+}

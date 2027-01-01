@@ -9574,7 +9574,7 @@ license = "W3C Software and Document License"
 # one for each script that shaping has a model for. Another choice is another version.
 [font-corpus]
 title = "Fonts to compare engines on"
-used-by = ["conformance fonts/tables", "readmes fonts"]
+used-by = ["conformance fonts/tables", "differential fonts/mathematics", "readmes fonts"]
 latest = { fixed = "a choice of fonts, each as it was published on the day of the version's name" }
 
 [font-corpus.versions.2026-12-28]
@@ -9601,7 +9601,7 @@ source-sans-variable = "https://github.com/adobe-fonts/source-sans/releases/down
 
 [harfbuzz]
 title = "HarfBuzz, the shaping engine of browsers: its sources, and its tests with their fonts"
-used-by = ["conformance fonts/shaping", "conformance fonts/tables", "readmes fonts"]
+used-by = ["conformance fonts/shaping", "conformance fonts/tables", "differential fonts/mathematics", "readmes fonts"]
 latest = { tags = "https://github.com/harfbuzz/harfbuzz", pattern = "refs/tags/{version}\n" }
 
 [harfbuzz.versions."15.2.0"]

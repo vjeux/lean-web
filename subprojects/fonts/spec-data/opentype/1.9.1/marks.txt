@@ -869,6 +869,7 @@ features_pt#tag-ss01---ss20:1 4fbfaeb0 out it asks something of authors, and not
 features_pt#tag-ss01---ss20:2 03e5ce03 out it asks something of authors, and nothing of who reads what they make
 features_pt#tag-ss01---ss20:3 ae05e4b6 Fonts.Registry.features, Fonts.Layout.Occasion.isDefault, Fonts.Layout.Occasion.value
 features_pt#tag-ss01---ss20:4 2a4bf690 Fonts.Registry.features, Fonts.Layout.Occasion.excludes, Fonts.Layout.Occasion.value
+features_pt#tag-ssty 75f7f894 Fonts.MathTable.formFeatures
 features_pt#tag-ssty:1 37603892 out it asks something of authors, and nothing of who reads what they make
 features_pt#tag-ssty:2 a639bd99 out it asks something of authors, and nothing of who reads what they make
 features_pt#tag-ssty:3 415cb847 reader
@@ -1287,18 +1288,34 @@ ltsh# cf96bcd0 Fonts.Rules.ofSizes, Fonts.Rules.broken
 ltsh#:1 7fd45757 Fonts.Rules.ofSizes, Fonts.Rules.broken
 ltsh#:2 3353f406 out it asks something of authors, and nothing of who reads what they make
 ltsh#:3 09e8f3b5 out it asks something of authors, and nothing of who reads what they make
+math#overview 8a3e0e1f Fonts.MathTable.source?
 math#overview:1 fd480922 out it asks something of authors, and nothing of who reads what they make
+math#mathvaluerecord 5237f46a Fonts.MathTable.MathValueRecord.at
 math#mathvaluerecord:1 4cadd987 out it asks something of authors, and nothing of who reads what they make
 math#mathvaluerecord:2 469702ba out it asks something of authors, and nothing of who reads what they make
 math#coverage-table 70ea9acb Fonts.MathTable.MathGlyphInfo, Fonts.Common.Coverage
 math#math-header 7158b9c4 Fonts.MathTable.Header
+math#mathconstants-table 94ada564 Fonts.MathTable.Constant, Fonts.MathTable.MathConstants.value, Fonts.MathTable.Source.values?
+math#mathconstants-table:1 b79437d7 Fonts.MathTable.superscriptShift, Fonts.MathTable.subscriptShift, Fonts.MathTable.upperLimitShift, Fonts.MathTable.lowerLimitShift
 math#mathconstants-table:2 187dfd8d out it asks something of authors, and nothing of who reads what they make
 math#mathconstants-table:3 8cd2bf2b out it asks something of authors, and nothing of who reads what they make
 math#mathglyphinfo-table f03b8acf Fonts.MathTable.MathGlyphInfo
+math#mathitalicscorrectioninfo-table 5048353f Fonts.MathTable.Source.italicsCorrection, Fonts.MathTable.runWidth, Fonts.MathTable.limitMoves, Fonts.MathTable.scriptPlaces
+math#mathtopaccentattachment-table 9f3f1af7 Fonts.MathTable.Source.topAccent, Fonts.MathTable.accentMove
+math#extendedshapecoverage-table af5f5500 Fonts.MathTable.Source.isExtended, Fonts.MathTable.superscriptShift, Fonts.MathTable.subscriptShift
+math#mathkerninfo-table 85d42dc6 Fonts.MathTable.MathKern.at, Fonts.MathTable.Source.kernAt, Fonts.MathTable.Source.superscriptKern, Fonts.MathTable.Source.subscriptKern
+math#mathvariants-table 782e4aee Fonts.MathTable.MathVariants.construction?, Fonts.MathTable.jointOf
+math#mathvariants-table:1 a38f7c92 out it asks something of authors, and nothing of who reads what they make
+math#mathglyphconstruction-table 945a5922 Fonts.MathTable.MathVariants.grow
+math#glyphassembly-table 0f36c457 Fonts.MathTable.assemble, Fonts.MathTable.joined, Fonts.MathTable.sizeOf
+math#glyphassembly-table:1 2801907d Fonts.MathTable.place
 math#glyphassembly-table:2 3e42b564 out it asks something of authors, and nothing of who reads what they make
 math#glyphassembly-table:4 2328b720 out it asks something of authors, and nothing of who reads what they make
+math#opentype-layout-tags-used-with-the-math-table 13ac2109 Fonts.MathTable.formFeatures, Fonts.Script.scriptTags
+math#opentype-layout-tags-used-with-the-math-table:1 e32c10b6 Fonts.MathTable.formFeatures, Fonts.MathTable.scriptScale
 math#opentype-layout-tags-used-with-the-math-table:2 28c34f39 out it asks something of authors, and nothing of who reads what they make
 math#opentype-layout-tags-used-with-the-math-table:3 42b9132b out it asks something of authors, and nothing of who reads what they make
+math#opentype-layout-tags-used-with-the-math-table:4 66d801f5 out it asks something of authors, and nothing of who reads what they make
 maxp# 0f26dc8b Fonts.Rules.ofHead, Fonts.Rules.broken
 maxp#:1 2d1dbc34 Fonts.Rules.ofHead, Fonts.Rules.broken
 maxp#:2 26bfa3c9 Fonts.Rules.ofHead, Fonts.Rules.broken
@@ -2926,12 +2943,20 @@ svg#color-palettes:11 7f67dca2 Fonts.Svg.colorNames
 svg#color-palettes:12 2107f4a8 text css-variables#using-variables
 svg#color-palettes:13 418e4484 out it asks something of authors, and nothing of who reads what they make
 svg#color-palettes:14 a0a14233 Fonts.Svg.customProperties
-svg#glyph-identifiers bbee8ec6 Fonts.Svg.idOf
+svg#glyph-identifiers bbee8ec6 Fonts.Svg.idOf, Fonts.Svg.drawing?
 svg#glyph-identifiers:1 f91b01c3 out it asks something of authors, and nothing of who reads what they make
-svg#glyph-semantics-and-text-layout-processing 0acc12c5 Fonts.Svg.isUsed
+svg#glyph-identifiers:2 3a0a65b1 Fonts.Svg.Drawing, Fonts.Svg.drawing?
+svg#glyph-identifiers:3 3c8c0c96 Fonts.Svg.Drawing
+svg#glyph-semantics-and-text-layout-processing 0acc12c5 Fonts.Svg.drawing?
 svg#glyph-semantics-and-text-layout-processing:1 1df2e23e out it asks something of authors, and nothing of who reads what they make
-svg#coordinate-systems-and-glyph-metrics da251c4c Fonts.Svg.toDesign, Fonts.Svg.viewport
+svg#glyph-semantics-and-text-layout-processing:2 9d6ccb87 reader
+svg#coordinate-systems-and-glyph-metrics da251c4c Fonts.Svg.drawing?, Fonts.Svg.toDesign
+svg#coordinate-systems-and-glyph-metrics:1 35ef4470 Fonts.Svg.Drawing
 svg#coordinate-systems-and-glyph-metrics:2 34676012 out it asks something of authors, and nothing of who reads what they make
+svg#coordinate-systems-and-glyph-metrics:3 6e458842 Fonts.Svg.Drawing
+svg#coordinate-systems-and-glyph-metrics:4 97eab884 Fonts.Svg.Drawing
+svg#coordinate-systems-and-glyph-metrics:5 648b5a71 out it says what others may consider
+svg#coordinate-systems-and-glyph-metrics:6 801b30f8 Fonts.Svg.toDesign
 svg#animations bb7b4213 reader
 svg#animations:1 9be5f071 out it asks something of authors, and nothing of who reads what they make
 svg#animations:2 1875106e out it asks something of authors, and nothing of who reads what they make

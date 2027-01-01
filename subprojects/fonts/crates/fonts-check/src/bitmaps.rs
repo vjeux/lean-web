@@ -3,44 +3,23 @@
 //! with, and by `lean-web-fonts`. A font has nothing that a row of `docs/disagreements.md` is about, so that each of them has to give what the text says; where they do something else that such
 //! a row names, that is counted as the row, and not as a difference. A font that shows a difference is kept in `--found`, and `--case` runs such fonts again.
 
-use std::collections::{BTreeMap, BTreeSet, HashMap};
-use std::hash::{DefaultHasher, Hasher as _};
-use std::path::{Path, PathBuf};
-use std::process::{Command, ExitCode};
-use std::sync::atomic::{AtomicUsize, Ordering};
+use std::collections::{BTreeMap, BTreeSet};
+use std::path::Path;
+use std::process::ExitCode;
 use std::time::{Duration, Instant};
 
-use anyhow::{Context as _, Result, bail, ensure};
-use conformance::{Limits, Outcome, Program, Worker};
+use anyhow::{Context as _, Result, ensure};
+use conformance::Worker;
 use serde::Deserialize;
 use serde_json::{Value, json};
 
-const FREETYPE_DRIVER: &str = include_str!("freetype_driver.c");
-const SKRIFA_DRIVER: &str = include_str!("skrifa_driver.rs");
-
-/// The modules of FreeType that the driver needs: TrueType's, and the tables of an sfnt with the names of glyphs.
-const MODULES: &str = "FT_USE_MODULE( FT_Driver_ClassRec, tt_driver_class )\nFT_USE_MODULE( FT_Module_Class, sfnt_module_class )\nFT_USE_MODULE( FT_Module_Class, psnames_module_class )\n";
-
-/// Its files in C, of which each includes the others of its module.
-const FREETYPE_SOURCES: &[&str] = &[
-    "src/base/ftbase.c",
-    "src/base/ftinit.c",
-    "src/base/ftsystem.c",
-    "src/base/ftdebug.c",
-    "src/base/ftbitmap.c",
-    "src/base/ftglyph.c",
-    "src/base/ftmm.c",
-    "src/sfnt/sfnt.c",
-    "src/truetype/truetype.c",
-    "src/psnames/psnames.c",
-    "src/gzip/ftgzip.c",
-];
+use crate::engines::{Options, Random, answer, freetype, sfnt, skrifa, u16s, u32s, worker};
 
 /// How many glyphs a font has.
 const GLYPHS: usize = 12;
 
 pub fn main(arguments: &[String]) -> ExitCode {
-    match options(arguments).and_then(|options| run(&options)) {
+    match Options::of(arguments).and_then(|options| run(&options)) {
         Ok(true) => ExitCode::SUCCESS,
         Ok(false) => ExitCode::from(1),
         Err(why) => {
@@ -48,201 +27,6 @@ pub fn main(arguments: &[String]) -> ExitCode {
             ExitCode::from(2)
         }
     }
-}
-
-struct Options {
-    runner: PathBuf,
-    freetype: PathBuf,
-    skrifa: PathBuf,
-    found: PathBuf,
-    seed: u64,
-    seconds: u64,
-    cases: Vec<PathBuf>,
-}
-
-fn options(arguments: &[String]) -> Result<Options> {
-    let mut paths: HashMap<String, PathBuf> = HashMap::new();
-    let (mut seed, mut seconds, mut cases) = (0, 60, Vec::new());
-    let mut all = arguments.iter();
-    while let Some(argument) = all.next() {
-        let value = all.next().with_context(|| format!("{argument} needs a value"))?;
-        let number = || value.parse::<u64>().with_context(|| format!("{argument} is a number"));
-        match argument.as_str() {
-            "--input" => {
-                let (name, directory) = value.split_once('=').context("--input is <name>=<directory>")?;
-                paths.insert(name.to_string(), directory.into());
-            }
-            "--runner" | "--found" => drop(paths.insert(argument.clone(), value.into())),
-            "--seed" => seed = number()?,
-            "--seconds" => seconds = number()?,
-            "--case" => cases.push(value.into()),
-            _ => bail!("no option {argument}"),
-        }
-    }
-    let mut path = |name: &str| paths.remove(name).with_context(|| format!("no {name}"));
-    Ok(Options {
-        runner: path("--runner")?,
-        found: path("--found")?,
-        freetype: path("freetype")?,
-        skrifa: path("skrifa")?,
-        seed,
-        seconds,
-        cases,
-    })
-}
-
-/// A directory beside this program for something that is compiled once, by what it is made of.
-fn beside(what: &str, made_of: &impl std::hash::Hash) -> Result<PathBuf> {
-    let mut key = DefaultHasher::new();
-    made_of.hash(&mut key);
-    let here = std::env::current_exe().context("where this program is")?;
-    Ok(here.parent().context("a program is in a directory")?.join(format!("{what}-{:016x}", key.finish())))
-}
-
-fn ran(command: &mut Command) -> Result<()> {
-    let output = command.output().with_context(|| format!("starting {command:?}"))?;
-    ensure!(output.status.success(), "{command:?}: {}", String::from_utf8_lossy(&output.stderr));
-    Ok(())
-}
-
-/// FreeType with its driver, compiled once beside this program, each file on a processor of its own.
-fn freetype(source: &Path) -> Result<Program> {
-    let source = source.canonicalize().with_context(|| format!("no sources in {}", source.display()))?;
-    let compiler = std::env::var("CC").unwrap_or_else(|_| "cc".to_string());
-    let directory = beside("freetype", &(&compiler, &source, FREETYPE_DRIVER, MODULES, FREETYPE_SOURCES))?;
-    let program = directory.join("driver");
-    if !program.is_file() {
-        eprintln!("compiling FreeType in {}", directory.display());
-        let own = directory.with_extension(std::process::id().to_string());
-        std::fs::create_dir_all(&own).with_context(|| format!("creating {}", own.display()))?;
-        std::fs::write(own.join("driver.c"), FREETYPE_DRIVER)?;
-        std::fs::write(own.join("modules.h"), MODULES)?;
-        let mut files: Vec<PathBuf> = FREETYPE_SOURCES.iter().map(|file| source.join(file)).collect();
-        files.push(own.join("driver.c"));
-        let next = AtomicUsize::new(0);
-        let object = |i: usize| own.join(format!("{i}.o"));
-        let one = || -> Result<()> {
-            loop {
-                let i = next.fetch_add(1, Ordering::Relaxed);
-                let Some(file) = files.get(i) else { return Ok(()) };
-                let mut command = Command::new(&compiler);
-                command.args([
-                    "-O2",
-                    "-w",
-                    "-c",
-                    "-DFT2_BUILD_LIBRARY",
-                    "-DFT_CONFIG_MODULES_H=\"modules.h\"",
-                ]);
-                command
-                    .arg(format!("-I{}", source.join("include").display()))
-                    .arg(format!("-I{}", own.display()));
-                ran(command.arg(file).arg("-o").arg(object(i)))?;
-            }
-        };
-        std::thread::scope(|scope| {
-            let threads: Vec<_> = (0..processors::share()).map(|_| scope.spawn(one)).collect();
-            threads.into_iter().try_for_each(|thread| thread.join().expect("compiling does not panic"))
-        })?;
-        let linked = own.join("driver");
-        ran(Command::new(&compiler).args((0..files.len()).map(object)).args(["-lm", "-o"]).arg(&linked))?;
-        std::fs::create_dir_all(&directory)?;
-        std::fs::rename(&linked, &program).with_context(|| format!("creating {}", program.display()))?;
-        std::fs::remove_dir_all(&own).with_context(|| format!("removing {}", own.display()))?;
-    }
-    Ok(Program { path: program, args: Vec::new() })
-}
-
-/// skrifa with its driver, compiled once beside this program from the crates of its input, each in a directory of its name with what its archive has, so that nothing is fetched.
-fn skrifa(source: &Path) -> Result<Program> {
-    let source = source.canonicalize().with_context(|| format!("no crates in {}", source.display()))?;
-    let (mut own, mut others) = (String::new(), String::new());
-    let mut archives: Vec<PathBuf> =
-        std::fs::read_dir(&source)?.map(|entry| Ok(entry?.path())).collect::<Result<_>>()?;
-    archives.sort();
-    for archive in archives {
-        let name =
-            archive.file_name().and_then(|name| name.to_str()).context("a name is not UTF-8")?.to_string();
-        let mut inside: Vec<PathBuf> =
-            std::fs::read_dir(&archive)?.map(|entry| Ok(entry?.path())).collect::<Result<_>>()?;
-        inside.retain(|path| path.is_dir());
-        let [path] = &inside[..] else { bail!("{} has not one crate", archive.display()) };
-        let path = format!("{:?}", path.to_str().context("a path is not UTF-8")?);
-        if name == "skrifa" {
-            own += &format!("skrifa = {{ path = {path} }}\n");
-        }
-        others += &format!("{name} = {{ path = {path} }}\n");
-    }
-    ensure!(!own.is_empty(), "{} has no skrifa", source.display());
-    let manifest = format!(
-        "[package]\nname = \"driver\"\nversion = \"0.0.0\"\nedition = \"2024\"\n\n[workspace]\n\n[dependencies]\n{own}\n[patch.crates-io]\n{others}"
-    );
-    let directory = beside("skrifa", &(&manifest, SKRIFA_DRIVER))?;
-    let program = directory.join("driver");
-    if !program.is_file() {
-        eprintln!("compiling skrifa in {}", directory.display());
-        let own = directory.with_extension(std::process::id().to_string());
-        std::fs::create_dir_all(own.join("src")).with_context(|| format!("creating {}", own.display()))?;
-        std::fs::write(own.join("Cargo.toml"), &manifest)?;
-        std::fs::write(own.join("src/main.rs"), SKRIFA_DRIVER)?;
-        let cargo = std::env::var("CARGO").unwrap_or_else(|_| "cargo".to_string());
-        let mut command = Command::new(cargo);
-        command.args(["build", "--release", "--offline", "--quiet"]).current_dir(&own);
-        ran(command.env("CARGO_TARGET_DIR", own.join("target")).env("RUSTFLAGS", "--cap-lints allow"))?;
-        std::fs::create_dir_all(&directory)?;
-        std::fs::rename(own.join("target/release/driver"), &program)
-            .with_context(|| format!("creating {}", program.display()))?;
-        std::fs::remove_dir_all(&own).with_context(|| format!("removing {}", own.display()))?;
-    }
-    Ok(Program { path: program, args: Vec::new() })
-}
-
-/// Numbers by xorshift, the same for a seed everywhere.
-struct Random(u64);
-
-impl Random {
-    fn new(seed: u64) -> Random {
-        let mut random = Random(seed.wrapping_mul(0x9E37_79B9_7F4A_7C15) | 1);
-        for _ in 0..8 {
-            random.below(2);
-        }
-        random
-    }
-
-    fn below(&mut self, n: usize) -> usize {
-        self.0 ^= self.0 << 13;
-        self.0 ^= self.0 >> 7;
-        self.0 ^= self.0 << 17;
-        (self.0 >> 11) as usize % n
-    }
-
-    fn signed(&mut self, n: i64) -> i64 {
-        self.below(2 * n as usize + 1) as i64 - n
-    }
-}
-
-fn u16s(out: &mut Vec<u8>, numbers: &[i64]) {
-    numbers.iter().for_each(|n| out.extend(((n & 0xFFFF) as u16).to_be_bytes()));
-}
-
-fn u32s(out: &mut Vec<u8>, numbers: &[i64]) {
-    numbers.iter().for_each(|n| out.extend(((n & 0xFFFF_FFFF) as u32).to_be_bytes()));
-}
-
-/// The file of an sfnt with these tables, in the order of their tags.
-fn sfnt(tables: &mut [(&str, Vec<u8>)]) -> Vec<u8> {
-    tables.sort_by(|a, b| a.0.cmp(b.0));
-    let mut out = Vec::new();
-    u32s(&mut out, &[0x10000]);
-    u16s(&mut out, &[tables.len() as i64, 0, 0, 0]);
-    let (start, mut data) = (12 + 16 * tables.len(), Vec::new());
-    for (tag, bytes) in tables.iter() {
-        out.extend(tag.as_bytes());
-        u32s(&mut out, &[0, (start + data.len()) as i64, bytes.len() as i64]);
-        data.extend(bytes);
-        data.resize(data.len().div_ceil(4) * 4, 0);
-    }
-    out.extend(data);
-    out
 }
 
 /// A strike as the font has it: its size, its bits for a pixel, and the glyphs whose images are made of others.
@@ -625,15 +409,6 @@ enum Verdict {
     Differs(String),
 }
 
-fn answer<A>(outcome: Outcome<A>) -> Result<A> {
-    match outcome {
-        Outcome::Answer(answer) => Ok(answer),
-        Outcome::OutOfTime => bail!("no answer in time"),
-        Outcome::OutOfMemory(size) => bail!("no answer: {size} MB of memory"),
-        Outcome::Broken(why) => bail!("no answer: {why}"),
-    }
-}
-
 /// The three programs.
 struct Sides {
     ours: Worker,
@@ -654,7 +429,7 @@ impl Sides {
             for glyph in 0..GLYPHS {
                 let g = Glyph { strike, strikes, glyph, color };
                 for down in [false, true] {
-                    let request = json!({ "said": "all", "of": file, "size": strike.ppem, "glyph": glyph, "down": down });
+                    let request = json!({ "said": if color { "colors" } else { "bitmap" }, "of": file, "size": strike.ppem, "glyph": glyph, "down": down });
                     let own = Ours::of(&answer(self.ours.ask(&request)?)?, color)?;
                     let side = if down { "down" } else { "across" };
                     all.push((format!("FreeType, {side}"), with_freetype(&g, &own, &theirs[glyph], down)));
@@ -669,14 +444,12 @@ impl Sides {
 }
 
 fn run(options: &Options) -> Result<bool> {
-    let limits = Limits { steps: 0, time: Duration::from_secs(60), memory: 4096 };
     let mut sides = Sides {
-        ours: Worker::new(Program { path: options.runner.clone(), args: Vec::new() }, limits),
-        freetype: Worker::new(freetype(&options.freetype)?, limits),
-        skrifa: Worker::new(skrifa(&options.skrifa)?, limits),
+        ours: options.ours(),
+        freetype: worker(freetype(options.input("freetype")?)?),
+        skrifa: worker(skrifa(options.input("skrifa")?)?),
     };
-    let version = |path: &Path| path.file_name().and_then(|name| name.to_str()).unwrap_or("?").to_string();
-    println!("with FreeType {} and skrifa {}", version(&options.freetype), version(&options.skrifa));
+    println!("with FreeType {} and skrifa {}", options.version("freetype")?, options.version("skrifa")?);
     std::fs::create_dir_all(&options.found)
         .with_context(|| format!("creating {}", options.found.display()))?;
     let mut counts: BTreeMap<String, usize> = BTreeMap::new();

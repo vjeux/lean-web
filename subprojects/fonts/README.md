@@ -283,6 +283,31 @@ def colorsAt (data : ByteArray) (glyph : Nat) (points : List (Rat × Rat)) : Rea
 
 A color glyph is drawn as the glyph itself: it has its advance. Bold or italic that a client makes of a font are for glyphs of one color (`colr#overview:1`). `Fonts.Color.Svg` has what the page `SVG ` says around a document, which the web's SVG draws.
 
+**Set a formula.** `MathTable.source?` has what `MATH` says: `values?` its constants by their names, with functions for where the parts of a formula stand (`superscriptShift`, `numeratorShift`, `radicalDegree` and the others of `Fonts.Math.Constants`, each with what the page asks of it as a theorem), the corrections and the kerning of a glyph, and how a glyph grows. An assembly is as long as what is asked for, which is a theorem too; `stretch` does it as web pages do, by MathML Core:
+
+```lean
+import Fonts.Math.Constants
+import Fonts.Math.Grow
+
+open Fonts MathTable
+
+/-- How far the numerator of a fraction goes up in a line of text, whose ink reaches 200 units below its baseline; and the glyphs of a parenthesis of a height, with the place of each. -/
+def formula (data : ByteArray) (parenthesis : Nat) (height : Rat) : Read (Option Rat × List (Nat × Rat)) := do
+  let font ← Font.ofFile data
+  let some table ← source? font | return (none, [])
+  let up := (← table.values?).map fun constants => numeratorShift constants {} ⟨500, 200⟩
+  let some growing := table.variants? | return (up, [])
+  match ← growing.grow table.setting true parenthesis height with
+  | .glyph id => return (up, [(id, 0)])
+  | .parts all _ => return (up, all.map fun part => (part.glyph, part.offset))
+
+-- 1,000 units to an em: a parenthesis of 1,500 is one glyph, and one of 4,000 has an upper and a lower part with two pieces between them
+#eval return formula (← IO.FS.readBinFile "STIXTwoMath.ttf") 1064 1500
+-- Except.ok (some 585, [(1303, 0)])
+#eval return formula (← IO.FS.readBinFile "STIXTwoMath.ttf") 1064 4000
+-- Except.ok (some 585, [(4862, 0), (4861, 1173), (4861, 1575), (4860, 2727)])
+```
+
 **Not there yet:** the instructions as FreeType and skrifa run them, and the pixels that a browser draws, which has its own way to compute them.
 
 ## What is in this folder
@@ -310,10 +335,9 @@ A color glyph is drawn as the glyph itself: it has its advance. Bold or italic t
 | What a font says of its lines, its strokes, its classes and where it can be used | `Fonts.Metrics` |
 | What it says of its styles, its languages, its ideographs, its sizes and its signatures, and its glyphs as pictures and bitmaps: `STAT`, `name`, `meta`, `BASE`, `VDMX`, `gasp`, `DSIG`, `sbix`, `EBDT`, `CBDT` and `EBSC` | `Fonts.Said`, `Fonts.Style`, `Fonts.Table.Bitmap` |
 | Where the edges and stems of a `CFF ` glyph go at a size, by the zones of its font | `Fonts.Cff.Zones` |
+| Mathematics: the constants of `MATH` and where the parts of a formula stand, corrections and kerning of glyphs, and glyphs that grow to any size, by the steps of OpenType and by those of MathML Core | `Fonts.Math.*` |
 | Color glyphs: the layers of `COLR` version 0 and its graph of paints of version 1, with gradients, transforms, compositing and variations, the palettes of `CPAL`, and what the page `SVG ` says around a document | `Fonts.Color.*` |
 | What the pages ask of whoever makes a font, by their sentences | `Fonts.Rules.*` |
-
-What the table of mathematics means is still to come, step by step in [the plan](specs/064-fonts/plan.md): so far it is read, and nothing is done with it.
 
 An outline is what the standard says, on rational numbers, and no engine's roundings are in it. What an engine makes of the same font will be a second answer in a namespace of its own, compared bit for bit with the engine; neither falls back on the other.
 

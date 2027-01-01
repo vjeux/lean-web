@@ -42,13 +42,14 @@ def Shaper.name : Shaper → String
   | .myanmar => "myanmar" | .sinhala => "sinhala" | .tibetan => "tibetan" | .buginese => "buginese" | .javanese => "javanese" | .indic _ => "indic" | .universal => "universal"
 
 /-- The scripts whose pages have other tags than those of ISO 15924 in small letters, the newest one first. The pages are about the first
-ones; the others are for fonts with older rules, which no page describes, and the same model is used for them.
+ones; the others are for fonts with older rules, which no page describes, and the same model is used for them. The notation of mathematics has the tag that `MATH` names
+(`math#opentype-layout-tags-used-with-the-math-table`).
 `script-myanmar#appendix-writing-system-and-language-tags:1` asks for the first one. Odia has only one: "the script tag “orya” is never used"
 (`script-oriya#appendix-a-writing-system-tags`). -/
 def Script.scriptTags : List (String × List String) := [
   ("deva", ["dev2", "deva"]), ("beng", ["bng2", "beng"]), ("guru", ["gur2", "guru"]), ("gujr", ["gjr2", "gujr"]), ("orya", ["ory2"]),
   ("taml", ["tml2", "taml"]), ("telu", ["tel2", "telu"]), ("knda", ["knd2", "knda"]), ("mlym", ["mlm2", "mlym"]), ("mymr", ["mym2", "mymr"]),
-  ("hira", ["kana"]), ("hrkt", ["kana"]), ("laoo", ["lao "]), ("yiii", ["yi  "]), ("nkoo", ["nko "]), ("vaii", ["vai "])]
+  ("hira", ["kana"]), ("hrkt", ["kana"]), ("laoo", ["lao "]), ("yiii", ["yi  "]), ("nkoo", ["nko "]), ("vaii", ["vai "]), ("zmth", ["math"])]
 
 /-- The tags under which a font can have a script, by its name in ISO 15924. -/
 def scriptTagsOf (script : String) : List Tag :=

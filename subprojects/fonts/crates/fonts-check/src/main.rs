@@ -15,9 +15,11 @@
 mod bitmaps;
 mod corpus;
 mod coverage;
+mod engines;
 mod examples;
 mod ift;
 mod marks;
+mod mathematics;
 mod shaping;
 mod structures;
 mod tables;
@@ -50,9 +52,10 @@ fn compare(arguments: &[String]) -> ExitCode {
     match arguments.split_first().map(|(name, rest)| (name.as_str(), rest)) {
         Some(("ift", rest)) => ift::main(rest.iter().cloned()),
         Some(("bitmaps", rest)) => bitmaps::main(rest),
+        Some(("mathematics", rest)) => mathematics::main(rest),
         other => {
             eprintln!(
-                "no comparison `{}`: there are `ift` and `bitmaps`",
+                "no comparison `{}`: there are `ift`, `bitmaps` and `mathematics`",
                 other.map_or("", |(name, _)| name)
             );
             ExitCode::from(2)
