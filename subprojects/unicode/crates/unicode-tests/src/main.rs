@@ -8,6 +8,7 @@ mod collation;
 mod database;
 mod files;
 mod idna;
+mod kinds;
 mod normalization;
 mod xml;
 

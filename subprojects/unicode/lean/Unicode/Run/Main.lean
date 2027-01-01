@@ -4,6 +4,7 @@ import Unicode.Collation.Tailored
 import Unicode.Gen.Roots
 import Unicode.Idna.Derivation
 import Unicode.Idna.Idna2008
+import Unicode.Run.Kinds
 
 /-!
 # The program for the suites (spec 061 FR17)
@@ -28,6 +29,10 @@ says what is asked. Values are written as the files of the Character Database wr
   the one before it;
 * `rootKeys`, with the `"release"` of the locale data, `"texts"` and `"variables"`: the same by the root collation of this release, and `"tailored"`, the orders once more by the collator that a locale without rules gets;
 * `convert`, with `"texts"` and `"to"` that is `upper` or `lower`, and a `"language"`: `{"texts": […]}` in that case;
+* `kinds`: `{"runs": …, "derived": …}`, the kinds of each code point that chapter 3 and UAX #15 define, by letters (`Unicode.Run.kindsOf`), and whether
+  the core properties of each follow from the others (UAX #44, 5.5);
+* `texts`, with `"texts"`: `{"texts": […]}`, what each text is by the definitions of chapter 3 and UAX #15 (`Unicode.Run.ofText`);
+* `offsets`, with `"pairs"`, each `[x, p, y, q]`: whether x and y are canonically equivalent at those places;
 * `domainNames`, with `"domains"`, `"to"` that is `ascii` or `text`, and `"transitional"`: `{"results": [{"domain", "errors"}, …]}`, each domain with all other flags of UTS #46 as
   `IdnaTestV2.txt` has them, and what is wrong with it by the names of that file.
 -/
@@ -54,19 +59,6 @@ def shown (p : Property) : PropertyValue → String
   | .points (some text) => spaced (text.map hex)
 where
   nameAt (place : Nat) : String := (p.values[place]?.bind List.head?).getD s!"value {place}"
-
-/-- From which code point on a function has which value, `left` code points from `c` on after those in `found`. -/
-def runsFrom {α : Type} [DecidableEq α] (f : Nat → α) : (left c : Nat) → (found : Array (Nat × α)) → Array (Nat × α)
-  | 0, _, found => found
-  | left + 1, c, found =>
-    let value := f c
-    match found.back? with
-    | some (_, last) => if last = value then runsFrom f left (c + 1) found else runsFrom f left (c + 1) (found.push (c, value))
-    | none => runsFrom f left (c + 1) (found.push (c, value))
-
-/-- A value for each code point. -/
-def runs {α : Type} [DecidableEq α] (f : Nat → α) (show' : α → String) : Json :=
-  .obj [("runs", .arr ((runsFrom f codePoints 0 #[]).toList.map fun (c, value) => .arr [.num c, .str (show' value)]))]
 
 /-- A property of all code points. Nothing stands for the code point itself. -/
 def ofProperty (db : Database) (p : Property) : Json :=
@@ -141,7 +133,10 @@ def ofLists (db : Database) : Json :=
 
 def ofNames : Json :=
   let line (names : List String) : Json := .str ("; ".intercalate names)
-  .obj [("of", .arr (properties.map fun p => .arr [line p.names, .arr ((p.values.filter (!·.isEmpty)).map line)]))]
+  -- And for each name of a value, whether the place that `Property.place?` finds for it is that value's, of the values that have names.
+  let isFound (p : Property) : Bool := (List.range p.values.length).all fun i => p.values[i]!.all fun name => p.place? name = some i
+  .obj [("of", .arr (properties.map fun p => .arr [line p.names, .arr ((p.values.filter (!·.isEmpty)).map line)])),
+    ("found", .arr (properties.filter (!isFound ·) |>.map fun p => line p.names))]
 
 /-- The forms in the order of the columns of `NormalizationTest.txt`. -/
 def forms : List Form := [.nfc, .nfd, .nfkc, .nfkd]
@@ -222,6 +217,14 @@ def respond (request : Json) : Except String (IO Json) := do
       | _ => none
     return pure (ofStrings own db.variations.toList.length (← strings))
   | "lists" => pure (pure (ofLists db))
+  | "kinds" => pure (pure (ofKinds db))
+  | "texts" => return pure (.obj [("texts", .arr ((← strings "texts").map (ofText db)))])
+  | "offsets" =>
+    let pair (j : Json) : Option (List Nat × Nat × List Nat × Nat) := do
+      let [x, p, y, q] ← j.arr? | none
+      return (← x.arr? >>= (·.mapM Json.nat?), ← p.nat?, ← y.arr? >>= (·.mapM Json.nat?), ← q.nat?)
+    let some pairs := (← request.get "pairs" Json.arr?).mapM pair | .error "a pair is [text, place, text, place]"
+    return pure (ofOffsets db pairs)
   | "normalize" => return pure (ofTexts db (← strings "texts"))
   | "changed" => pure (pure (.obj [("changed", .arr (changedBelow db codePoints []))]))
   | "cases" => pure (pure (ofCases db ((request.field? "language").bind Json.str?)))

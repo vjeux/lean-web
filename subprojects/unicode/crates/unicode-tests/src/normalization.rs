@@ -7,7 +7,7 @@ use anyhow::{Context as _, Result, ensure};
 use conformance::{Case, Inputs, Suite, Verdict, excerpt};
 use serde_json::{Value, json};
 
-use crate::files::{Files, Points, points};
+use crate::files::{Files, Points, points, range};
 
 pub struct Normalization;
 
@@ -72,6 +72,7 @@ impl Suite for Normalization {
             let files = Files { directory };
             let lines = read(&files.text(FILE)?)?;
             let listed = listed(&lines)?;
+            let old = old_enough(&files)?;
             ensure!(!listed.is_empty(), "{FILE} of {version} has no part 1");
             for Line { part, number, columns } in &lines {
                 let of = |text: usize| FORMS.map(|(_, gives)| &columns[gives[text]]);
@@ -79,6 +80,14 @@ impl Suite for Normalization {
                     id: format!("part{part}/{version}/{number}"),
                     request: json!({ "version": version, "ask": "normalize", "texts": columns }),
                     expected: json!([of(0), of(1), of(2), of(3), of(4)]),
+                });
+                // spec 061 FR2, FR20: what UAX #15 says of the same texts, §9 to §13, held to the forms of the line.
+                // Which of the columns older versions gave today's NFC as well: those of code points that 3.1 had, and that no corrigendum changed (§11.3).
+                let is_old = |text: &Points| text.iter().all(|c| old.contains(c));
+                cases.push(Case {
+                    id: format!("texts{part}/{version}/{number}"),
+                    request: json!({ "version": version, "ask": "texts", "texts": columns }),
+                    expected: json!({ "columns": columns, "old": columns.iter().map(is_old).collect::<Vec<_>>() }),
                 });
             }
             // No form changes an assigned code point that part 1 does not list. Those that are not assigned have no mapping, and no form
@@ -93,6 +102,9 @@ impl Suite for Normalization {
     }
 
     fn judge(&self, case: &Case, answer: &Value) -> Verdict {
+        if case.id.starts_with("texts") {
+            return held(case, answer);
+        }
         if case.id.starts_with("others/") {
             let own = answer["changed"].as_array().map_or(&[][..], Vec::as_slice);
             let expected = case.expected.as_array().map_or(&[][..], Vec::as_slice);
@@ -119,6 +131,98 @@ impl Suite for Normalization {
             _ => Verdict::fail(format!("no answer for five texts: {}", excerpt(&answer.to_string()))),
         }
     }
+}
+
+/// What UAX #15 asks of the texts of a line, each of which is its own NFC, NFD, NFKC or NFKD or not, by the file's columns:
+///
+/// * §9: a quick check that says `Y` of a text that is not in that form is wrong, and so is one that says `N` of a text that is;
+/// * §13: the stream-safe text of each has no more than 30 non-starters in a row (the program's own test of the same answers that), and the same normal forms;
+/// * §11: a text that is stable is its own NFC, when it has no code point that is not assigned.
+fn held(case: &Case, answer: &Value) -> Verdict {
+    let Some(columns) = case.expected["columns"].as_array() else { return Verdict::fail("no columns") };
+    let old = case.expected["old"].as_array().map_or(&[][..], Vec::as_slice);
+    let Some(texts) = answer["texts"].as_array() else {
+        return Verdict::fail(format!("no texts: {}", excerpt(&answer.to_string())));
+    };
+    if texts.len() != columns.len() {
+        return Verdict::fail("not an answer for each text");
+    }
+    // The form of each column, in the order in which the program gives its quick checks: NFC, NFD, NFKC, NFKD.
+    let formed = |text: usize| FORMS.map(|(_, gives)| gives[text]);
+    for (i, own) in texts.iter().enumerate() {
+        let quick: Vec<char> = own["quick"].as_str().unwrap_or_default().chars().collect();
+        if quick.len() != 4 {
+            return Verdict::fail(format!("the quick check of column {i} is `{}`", own["quick"]));
+        }
+        for (form, gives) in formed(i).iter().enumerate() {
+            let is_in_form = columns[*gives] == columns[i];
+            match (quick[form], is_in_form) {
+                ('Y', false) => {
+                    return Verdict::fail(format!(
+                        "the quick check says that column {i} is in {}, and it is not",
+                        FORMS[form].0
+                    ));
+                }
+                ('N', true) => {
+                    return Verdict::fail(format!(
+                        "the quick check says that column {i} is not in {}, and it is",
+                        FORMS[form].0
+                    ));
+                }
+                _ => {}
+            }
+        }
+        // §11.3: what an older version makes of a text is today's NFC when it has only code points that were there and that no corrigendum changed; those of
+        // `NormalizationCorrections.txt` are the ones that the file's lines have, and none of them is in part 1's texts of more than one code point but U+F951 and its kin.
+        if let Some(older) = own["older"].as_array() {
+            if older.len() != 4 {
+                return Verdict::fail(format!("not four older forms of column {i}"));
+            }
+            // Of a text of old code points, 3.1, 3.2 and 4.0 gave the NFC of today: the column that is its NFC.
+            if old.get(i).and_then(Value::as_bool) == Some(true)
+                && older[..3].iter().any(|own| *own != columns[FORMS[0].1[i]])
+            {
+                return Verdict::fail(format!("an older version makes another NFC of column {i}"));
+            }
+        } else {
+            return Verdict::fail(format!("no older forms of column {i}"));
+        }
+        if own["streamSafe"].as_array().is_none() {
+            return Verdict::fail(format!("no stream-safe text of column {i}"));
+        }
+        // A text that is its own NFC is stable as it is, or has a code point that isn't assigned.
+        if columns[1] == columns[i] && !own["stable"].is_null() && own["stable"] != columns[i] {
+            return Verdict::fail(format!("column {i} is its own NFC, and its stable text is another one"));
+        }
+    }
+    Verdict::pass()
+}
+
+/// The code points that were there before the first corrigendum of `NormalizationCorrections.txt`, by `DerivedAge.txt`, but those that it corrects: their NFC was
+/// the same in every version since (UAX #15 §11.3). Versions are compared as the files write them, by their numbers, and none is named here.
+fn old_enough(files: &Files) -> Result<BTreeSet<u32>> {
+    // The first two numbers: `3.2.0` and `3.2` are the same version of the properties.
+    let numbers =
+        |version: &str| -> Vec<u32> { version.split('.').filter_map(|n| n.parse().ok()).take(2).collect() };
+    let corrections = files.lines("NormalizationCorrections.txt")?;
+    let first = corrections
+        .iter()
+        .filter_map(|fields| fields.get(3))
+        .map(|v| numbers(v))
+        .min()
+        .context("no corrigendum")?;
+    let mut found = BTreeSet::new();
+    for fields in files.lines("DerivedAge.txt")? {
+        let age = numbers(fields.get(1).map(String::as_str).unwrap_or_default());
+        if !age.is_empty() && age < first {
+            let (first, last) = range(&fields[0])?;
+            found.extend(first..=last);
+        }
+    }
+    for fields in &corrections {
+        found.remove(&u32::from_str_radix(&fields[0], 16)?);
+    }
+    Ok(found)
 }
 
 fn hex(c: &Value) -> String {

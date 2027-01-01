@@ -15,6 +15,7 @@
 run collation
 run domains
 run emoji
+run kinds
 run lists
 run names
 run property

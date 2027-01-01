@@ -244,6 +244,12 @@ impl Suite for Database {
             cases.push(of_strings("collation", version, &keys, |string| string.len() > 1));
             cases.push(of_strings("emoji", version, &emoji(&files)?, |_| true));
             cases.push(of_strings("variations", version, &variations(&ucd)?, |_| true));
+            // spec 061 FR1: the kinds of characters of chapter 3 and UAX #15, each from the XML's own properties.
+            cases.push(Case {
+                id: format!("kinds/{version}"),
+                request: json!({ "version": version, "ask": "kinds" }),
+                expected: json!({ "runs": crate::kinds::expected(&ucd)?, "derived": true }),
+            });
         }
         Ok(cases)
     }
@@ -295,6 +301,10 @@ fn names_are_right(expected: &Value, answer: &Value) -> Verdict {
     let (Some(own), Some(all), Some(given)) = (read(&expected["own"]), read(&expected["all"]), given) else {
         return Verdict::fail("the answer has another form");
     };
+    // spec 061 FR1: each name of a value leads to that value (UAX #44, 5.8.2).
+    if let Some(lost) = answer["found"].as_array().and_then(|all| all.first()) {
+        return Verdict::fail(format!("a name of a value of {lost} does not lead to it"));
+    }
     if let Some(other) = own.keys().find(|name| !given.contains_key(*name)) {
         return Verdict::fail(format!("no property {other}"));
     }

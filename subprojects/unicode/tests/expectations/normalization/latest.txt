@@ -19,3 +19,9 @@ run part2
 run part3
 run part4
 run part5
+run texts0
+run texts1
+run texts2
+run texts3
+run texts4
+run texts5
