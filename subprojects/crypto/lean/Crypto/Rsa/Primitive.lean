@@ -16,6 +16,10 @@ structure PublicKey where
   (n e : Nat)
 deriving DecidableEq
 
+/-- What can be told of a public key without its primes: n is odd, for it "is a product of u distinct odd primes", and "the RSA public exponent e is an integer between 3 and n - 1 satisfying GCD(e,\lambda(n)) = 1", which makes
+it odd as well, since \lambda(n) is even (RFC 8017, 3.1). -/
+def PublicKey.canBeValid (key : PublicKey) : Bool := key.n % 2 = 1 && key.e % 2 = 1 && 3 ≤ key.e && key.e < key.n
+
 /-- A private key (3.2), in the first form, (n, d), or in the second: the two first primes with their exponents and coefficient,
 and a triplet (r, d, t) for each prime after them. -/
 inductive PrivateKey where
@@ -27,6 +31,20 @@ deriving DecidableEq
 def PrivateKey.modulus : PrivateKey → Nat
   | .exponent n _ => n
   | .crt p q _ _ _ others => others.foldl (fun n (r, _, _) => n * r) (p * q)
+
+/-- What can be told of a private key without knowing that its factors are primes, with e and d beside it (3.2): n and e can be those of a public key, d and the exponents of the factors undo e, each below what it is an exponent or a coefficient for, and the
+coefficients are the inverses that the text says. -/
+def PrivateKey.isConsistent (e d : Nat) (key : PrivateKey) : Bool := PublicKey.canBeValid ⟨key.modulus, e⟩ && 0 < d && d < key.modulus && match key with
+  | .exponent _ own => own = d
+  | .crt p q dP dQ qInv others =>
+    isExponent p d && isExponent q d && dP < p && isExponent p dP && dQ < q && isExponent q dQ && qInv < p && q * qInv % p = 1 && go (p * q) others
+where
+  /-- An odd factor r, and a number that undoes e modulo r - 1. -/
+  isExponent (r own : Nat) : Bool := 3 ≤ r && r % 2 = 1 && 0 < own && e * own % (r - 1) = 1
+  /-- The factors behind the first two, with the product R of those before. -/
+  go : (R : Nat) → List (Nat × Nat × Nat) → Bool
+    | _, [] => true
+    | R, (r, d', t) :: more => isExponent r d && d' < r && isExponent r d' && t < r && R * t % r = 1 && go (R * r) more
 
 /-- k: how many bytes the modulus has. -/
 def byteLength (n : Nat) : Nat := (n.log2 + 8) / 8

@@ -43,6 +43,11 @@ const READ: &[(&str, Reader)] = &[
     ("x25519_test", x25519),
     ("x448_test", x25519),
     ("pbes2_", with_password),
+    ("json_web_key", json_web_signature),
+    ("json_web_signature", json_web_signature),
+    ("json_web_crypto", json_web_signature),
+    ("x25519_jwk", x25519_in_format),
+    ("x448_jwk", x25519_in_format),
     ("x25519_asn", x25519_in_format),
     ("x25519_pem", x25519_in_format),
     ("x448_asn", x25519_in_format),
@@ -70,9 +75,6 @@ const READ: &[(&str, Reader)] = &[
 const NOT_YET: &[(&str, &str)] = &[
     ("primality", "Node's tests of primality are not there yet (spec 063 FR19)"),
     ("hpke_", "HPKE is not there yet"),
-    ("json_web_", "JSON Web Keys are not there yet"),
-    ("x25519_jwk", "JSON Web Keys are not there yet"),
-    ("x448_jwk", "JSON Web Keys are not there yet"),
     ("kmac", "KMAC is not there yet"),
     ("aria_", "ARIA is not there yet (spec 063 FR19)"),
     ("camellia_", "Camellia is not there yet (spec 063 FR19)"),
@@ -91,6 +93,7 @@ const NOT_YET: &[(&str, &str)] = &[
 
 /// The files whose algorithms nothing in scope reaches (spec 063 DEC-3).
 const LEFT_OUT: &[&str] = &[
+    "json_web_encryption",
     "ed25519_to_x25519",
     "a128cbc_hs256",
     "a192cbc_hs384",
@@ -118,13 +121,8 @@ fn what(name: &str) -> Option<Use<Reader>> {
     if let Some((_, reader)) = READ.iter().find(|(start, _)| file.starts_with(start)) {
         return Some(Use::Read(*reader));
     }
-    // ECDH with the keys of Web Crypto has them as JSON Web Keys.
     if file.starts_with("ecdh_") {
-        return Some(if file.ends_with("_webcrypto_test.json") {
-            Use::LeftOut("JSON Web Keys are not there yet", None)
-        } else {
-            Use::Read(ecdh_in_format)
-        });
+        return Some(Use::Read(ecdh_in_format));
     }
     // Signatures of ECDSA as r and s one after the other, which IEEE 1363 writes.
     if file.starts_with("ecdsa_") && file.ends_with("_p1363_test.json") {
@@ -189,6 +187,10 @@ fn formats(path: &Path, name: &str) -> Result<Vec<Case>> {
     let mut cases = Vec::new();
     for (i, group) in json::list(&whole, "testGroups")?.iter().enumerate() {
         for (field, own) in group.as_object().into_iter().flatten() {
+            if field.ends_with("Jwk") && own.is_object() {
+                cases.push(web_key(&format!("{name}/keys/{}/{field}", i + 1), own)?);
+                continue;
+            }
             let Some(own) = own.as_str().filter(|own| !own.is_empty()) else { continue };
             // A group of ML-DSA can have a key of a wrong length, with which nothing is valid.
             let is_short_or_long =
@@ -214,6 +216,24 @@ fn formats(path: &Path, name: &str) -> Result<Vec<Case>> {
         }
     }
     Ok(cases)
+}
+
+/// A JSON Web Key read and written back: the members that say what the key is, without those that say what it is for (RFC 7517, 4.2 to 4.5), which `key members` has.
+fn web_key(id: &str, own: &Value) -> Result<Case> {
+    let own = registered(own);
+    let mut members = own.as_object().context("a key that is no object")?.clone();
+    for name in ["use", "key_ops", "kid", "ext"] {
+        members.remove(name);
+    }
+    // Only a key of the type AKP has its algorithm as a part of what it is (RFC 9964, 3).
+    if members.get("kty") != Some(&json!("AKP")) {
+        members.remove("alg");
+    }
+    Ok(Case {
+        id: id.into(),
+        request: json!({ "op": "key formats", "key": { "jwk": own } }),
+        expected: json!({ "jwk": members }),
+    })
 }
 
 /// The hash function in the name of a file.
@@ -390,7 +410,16 @@ fn signature_hash(group: &Value) -> Result<&'static str> {
     }
 }
 
-/// ECDH with keys in a format: SubjectPublicKeyInfo with a private number (`ecdh_<curve>`), or PEM. What Wycheproof calls acceptable, a text decides:
+/// A JSON Web Key with the registered name of its curve: `P-256K` was one of a draft, and RFC 8812, 3.1 has `secp256k1`.
+fn registered(key: &Value) -> Value {
+    let mut own = key.clone();
+    if own["crv"] == "P-256K" {
+        own["crv"] = json!("secp256k1");
+    }
+    own
+}
+
+/// ECDH with keys in a format: SubjectPublicKeyInfo with a private number (`ecdh_<curve>`), PEM, or JSON Web Keys. What Wycheproof calls acceptable, a text decides:
 /// - compressed points are read by SEC 1, 2.3.4;
 /// - an encoding that is no DER is refused, for a key in a certificate is in DER (RFC 5280, 4.1; `InvalidAsn`, and `InvalidPem` for the same in PEM);
 /// - a point of low order is no valid public key, by the full check of SEC 1, 3.2.2.1 (`LowOrderPublic`);
@@ -400,6 +429,9 @@ fn ecdh_in_format(_: &File, group: &Value, test: &Value) -> Result<Asked> {
     let (public, private) = match group["type"].as_str() {
         Some("EcdhTest") => {
             (json!({ "spki": test["public"] }), json!({ "d": test["private"], "curve": group["curve"] }))
+        }
+        Some("EcdhWebcryptoTest") => {
+            (json!({ "jwk": registered(&test["public"]) }), json!({ "jwk": registered(&test["private"]) }))
         }
         Some("EcdhPemTest") => (json!({ "pem": test["public"] }), json!({ "pem": test["private"] })),
         other => bail!("a group of the type {other:?}"),
@@ -420,10 +452,11 @@ fn ecdh_in_format(_: &File, group: &Value, test: &Value) -> Result<Asked> {
     Ok(vec![("", request, expected)])
 }
 
-/// X25519 and X448 with keys in SubjectPublicKeyInfo and PKCS #8 (RFC 8410), as DER or as PEM. A secret of zeros is the secret that RFC 7748, 5 defines, asked for with `takes zeros`, and none without that (6.1).
+/// X25519 and X448 with keys in SubjectPublicKeyInfo and PKCS #8 (RFC 8410), as DER, as PEM or as JSON Web Keys (RFC 8037, 2). A secret of zeros is the secret that RFC 7748, 5 defines, asked for with `takes zeros`, and none without that (6.1).
 fn x25519_in_format(_: &File, group: &Value, test: &Value) -> Result<Asked> {
     let (public, private) = match group["type"].as_str() {
         Some("XdhAsnComp") => (json!({ "spki": test["public"] }), json!({ "pkcs8": test["private"] })),
+        Some("XdhJwkComp") => (json!({ "jwk": test["public"] }), json!({ "jwk": test["private"] })),
         Some("XdhPemComp") => (json!({ "pem": test["public"] }), json!({ "pem": test["private"] })),
         other => bail!("a group of the type {other:?}"),
     };
@@ -438,6 +471,58 @@ fn x25519_in_format(_: &File, group: &Value, test: &Value) -> Result<Asked> {
         Some("invalid") => Ok(vec![("", request(true), no_result())]),
         other => bail!("a result {other:?}"),
     }
+}
+
+/// JSON Web Signature (RFC 7515) in the compact serialization, with a key or a set of keys. What the file has as invalid by a rule of its own is right here:
+/// - "best practice" for a set with keys of several kinds, or with two of one name (`MixedKeySet`, `DuplicateKid`; the file calls them ambiguous, and `json_web_crypto` only names the group
+///   `jws_mixedSymmetryKeyset`);
+/// - a key that others can factor, which nothing in it shows (`rejectsKeyWithRocaVulnerability`): no text asks to look for that;
+/// - a signature in the JSON serialization (`JsonSerialization`): it is no compact one, and is right as what it is (RFC 7515, 7.2.1).
+///
+/// And where the file itself is mistaken, the text decides:
+/// - `invalidBase64Padding` and `invalidBase64PaddingInPayload` lost their pads, and are letter by letter the signature that `ValidMac` has as valid;
+/// - `InvalidCharacterInsertedInHeader` and `…InPayload` have a `?` and are called valid, but "no line breaks, whitespace, or other additional characters" may be there (RFC 7515, 5.2, step 2);
+/// - the keys of RFC 7520 (3.3 and 3.4 there) got an "alg" that they do not have in that text: PS256 for a signature by PS384, and ES521, which is no algorithm. They are refused with it, for there has to be
+///   "a key for use with that algorithm" (RFC 7515, 4.1.1), and are right without it.
+///
+/// The third file has encrypted messages as well, which are out of scope (spec 063 DEC-3): they are no case.
+fn json_web_signature(_: &File, group: &Value, test: &Value) -> Result<Asked> {
+    let Some(jws) = test.get("jws") else {
+        ensure!(test.get("jwe").is_some(), "neither a signature nor an encrypted message");
+        return Ok(Vec::new());
+    };
+    let own = group.get("public").filter(|own| !own.is_null()).unwrap_or(&group["private"]);
+    let keys = own.get("keys").cloned().unwrap_or_else(|| json!([own]));
+    let request = |keys: &Value, text: &str, is_json: bool| json!({ "op": "jws check", "keys": keys, "jws": text, "json": is_json });
+    let right = json!({ "signatures": [true] });
+    let comment = test["comment"].as_str().context("no comment")?;
+    let Some(text) = jws.as_str() else {
+        ensure!(
+            has_flag(test, "JsonSerialization") && test["result"] == "invalid",
+            "a signature that is no text"
+        );
+        let text = jws.to_string();
+        return Ok(vec![
+            ("", request(&keys, &text, false), no_result()),
+            ("json", request(&keys, &text, true), right),
+        ]);
+    };
+    let is_right = match comment {
+        "rejectsKeyWithRocaVulnerability" | "invalidBase64Padding" | "invalidBase64PaddingInPayload" => true,
+        "InvalidCharacterInsertedInHeader" | "InvalidCharacterInsertedInPayload" => false,
+        _ => has_flag(test, "Ambiguous") || group["comment"] == "jws_mixedSymmetryKeyset" || is_valid(test)?,
+    };
+    if is_right && ["Figure20", "Figure27"].contains(&comment) {
+        let mut own = keys.clone();
+        for key in own.as_array_mut().context("no list of keys")? {
+            key.as_object_mut().context("a key that is no object")?.remove("alg");
+        }
+        return Ok(vec![
+            ("", request(&keys, text, false), no_result()),
+            ("without-alg", request(&own, text, false), right),
+        ]);
+    }
+    Ok(vec![("", request(&keys, text, false), if is_right { right } else { no_result() })])
 }
 
 /// Octets under a password by PBES2 (RFC 8018, 6.2), both ways. The key is as long as the name of the algorithm says, `PbeWithHmacSha256AndAes_128`.

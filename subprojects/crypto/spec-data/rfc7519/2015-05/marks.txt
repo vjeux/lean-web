@@ -48,6 +48,12 @@
   Examples of collision-resistant namespaces include: Domain Names, Object
 2/18 reader
   When using an administratively delegated namespace, the definer of a name
+2/20 Crypto.Jose.Claims.wrong?
+  StringOrURI values are compared as case-sensitive strings with no
+2/21 Crypto.Jose.claimsOf, Crypto.Encoding.Json.compareNat
+  NumericDate A JSON numeric value representing the number of seconds from
+2/22 Crypto.Jose.claimsOf, Crypto.Encoding.Json.compareNat
+  This is equivalent to the IEEE Std 1003.1, 2013 Edition [POSIX.1]
 2/23 reader
   See RFC 3339 [RFC3339] for details regarding date/times in general and
 3/1 reader
@@ -58,6 +64,8 @@
   As per Section 4 of RFC 7159 [RFC7159], the JSON object consists of zero
 3/4 reader
   These members are the claims represented by the JWT.
+3/5 Crypto.Encoding.Json.skip
+  This JSON object MAY contain whitespace and/or line breaks before or
 3/6 reader
   The member names within the JWT Claims Set are referred to as Claim
 3/7 reader
@@ -70,8 +78,56 @@
   If the JOSE Header is for a JWE, the JWT is represented as a JWE and the
 3/11 reader
   A JWT may be enclosed in another JWE or JWS structure to create a Nested
+3/12 Crypto.Jose.Jws.readCompact, Crypto.Jose.Token.read
+  A JWT is represented as a sequence of URL-safe parts separated by period
+3/13 Crypto.Jose.Jws.readCompact, Crypto.Jose.Token.read
+  Each part contains a base64url-encoded value.
+3/14 Crypto.Jose.Jws.readCompact, Crypto.Jose.Token.read
+  The number of parts in the JWT is dependent upon the representation of
+3.1/1 Crypto.Jose.headerOf
+  The following example JOSE Header declares that the encoded object is a
+3.1/2 Crypto.Jose.headerOf
+  {"typ":"JWT", "alg":"HS256"}
+3.1/3 reader
+  To remove potential ambiguities in the representation of the JSON object
+3.1/4 reader
+  (Note that ambiguities can arise due to differing platform
+3.1/5 reader
+  In the representation used in this example, the first line has no leading
+3.1/6 Crypto.Jose.headerOf
+  The octets representing the UTF-8 representation of the JOSE Header in
+3.1/7 Crypto.Jose.headerOf
+  [123, 34, 116, 121, 112, 34, 58, 34, 74, 87, 84, 34, 44, 13, 10, 32, 34,
+3.1/8 Crypto.Jose.headerOf
+  Base64url encoding the octets of the UTF-8 representation of the JOSE
+3.1/9 Crypto.Jose.headerOf
+  eyJ0eXAiOiJKV1QiLA0KICJhbGciOiJIUzI1NiJ9
+3.1/10 Crypto.Jose.claimsOf
+  The following is an example of a JWT Claims Set:
+3.1/11 Crypto.Jose.claimsOf
+  {"iss":"joe", "exp":1300819380, "http://example.com/is_root":true}
+3.1/12 Crypto.Jose.Token.write
+  The following octet sequence, which is the UTF-8 representation used in
+3.1/13 Crypto.Jose.Token.write
+  [123, 34, 105, 115, 115, 34, 58, 34, 106, 111, 101, 34, 44, 13, 10, 32,
+3.1/14 Crypto.Jose.Token.write
+  eyJpc3MiOiJqb2UiLA0KICJleHAiOjEzMDA4MTkzODAsDQogImh0dHA6Ly
+3.1/15 Crypto.Jose.Token.write
+  Computing the MAC of the encoded JOSE Header and encoded JWS Payload with
+3.1/16 Crypto.Jose.Token.write
+  dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk
+3.1/17 Crypto.Jose.Token.write
+  Concatenating these encoded parts in this order with period ('.')
+3.1/18 Crypto.Jose.Token.write
+  eyJ0eXAiOiJKV1QiLA0KICJhbGciOiJIUzI1NiJ9 .
+3.1/19 reader
+  This computation is illustrated in more detail in Appendix A.1 of [JWS].
+3.1/20 reader
+  See Appendix A.1 for an example of an encrypted JWT.
 4/1 reader
   The JWT Claims Set represents a JSON object whose members are the claims
+4/2 Crypto.Jose.claimsOf
+  The Claim Names within a JWT Claims Set MUST be unique; JWT parsers MUST
 4/3 reader
   The set of claims that a JWT must contain to be considered valid is
 4/4 reader
@@ -90,6 +146,8 @@
   The "iss" (issuer) claim identifies the principal that issued the JWT.
 4.1.1/2 reader
   The processing of this claim is generally application specific.
+4.1.1/3 Crypto.Jose.claimsOf
+  The "iss" value is a case-sensitive string containing a StringOrURI
 4.1.1/4 out it asks something of authors, and nothing of who reads what they make
   Use of this claim is OPTIONAL.
 4.1.2/1 reader
@@ -100,24 +158,48 @@
   The subject value MUST either be scoped to be locally unique in the
 4.1.2/4 reader
   The processing of this claim is generally application specific.
+4.1.2/5 Crypto.Jose.claimsOf
+  The "sub" value is a case-sensitive string containing a StringOrURI
 4.1.2/6 out it asks something of authors, and nothing of who reads what they make
   Use of this claim is OPTIONAL.
+4.1.3/1 Crypto.Jose.Claims.wrong?
+  The "aud" (audience) claim identifies the recipients that the JWT is
+4.1.3/2 Crypto.Jose.Claims.wrong?
+  Each principal intended to process the JWT MUST identify itself with a
+4.1.3/4 Crypto.Jose.claimsOf
+  In the general case, the "aud" value is an array of case- sensitive
 4.1.3/6 reader
   The interpretation of audience values is generally application specific.
 4.1.3/7 out it asks something of authors, and nothing of who reads what they make
   Use of this claim is OPTIONAL.
+4.1.4/1 Crypto.Jose.Claims.wrong?
+  The "exp" (expiration time) claim identifies the expiration time on or
+4.1.4/4 Crypto.Jose.claimsOf
+  Its value MUST be a number containing a NumericDate value.
 4.1.4/5 out it asks something of authors, and nothing of who reads what they make
   Use of this claim is OPTIONAL.
+4.1.5/1 Crypto.Jose.Claims.wrong?
+  The "nbf" (not before) claim identifies the time before which the JWT
+4.1.5/4 Crypto.Jose.claimsOf
+  Its value MUST be a number containing a NumericDate value.
 4.1.5/5 out it asks something of authors, and nothing of who reads what they make
   Use of this claim is OPTIONAL.
+4.1.6/1 Crypto.Jose.claimsOf
+  The "iat" (issued at) claim identifies the time at which the JWT was
 4.1.6/2 reader
   This claim can be used to determine the age of the JWT.
+4.1.6/3 Crypto.Jose.claimsOf
+  Its value MUST be a number containing a NumericDate value.
 4.1.6/4 out it asks something of authors, and nothing of who reads what they make
   Use of this claim is OPTIONAL.
+4.1.7/1 Crypto.Jose.claimsOf
+  The "jti" (JWT ID) claim provides a unique identifier for the JWT.
 4.1.7/2 out it asks something of authors, and nothing of who reads what they make
   The identifier value MUST be assigned in a manner that ensures that there
 4.1.7/3 reader
   The "jti" claim can be used to prevent the JWT from being replayed.
+4.1.7/4 Crypto.Jose.claimsOf
+  The "jti" value is a case- sensitive string.
 4.1.7/5 out it asks something of authors, and nothing of who reads what they make
   Use of this claim is OPTIONAL.
 4.2/1 reader
@@ -150,6 +232,8 @@
   While media type names are not case sensitive, it is RECOMMENDED that
 5.1/7 out it asks something of authors, and nothing of who reads what they make
   Use of this Header Parameter is OPTIONAL.
+5.2/1 Crypto.Jose.Token.read
+  The "cty" (content type) Header Parameter defined by [JWS] and [JWE] is
 5.2/2 out it asks something of authors, and nothing of who reads what they make
   In the normal case in which nested signing or encryption operations are
 5.2/3 out it asks something of authors, and nothing of who reads what they make
@@ -174,26 +258,92 @@
   Other specifications MAY similarly register other names that are
 6/1 reader
   To support use cases in which the JWT content is secured by a means other
+6/2 Crypto.Jose.Signed.check, Crypto.Jose.Token.read
+  An Unsecured JWT is a JWS using the "alg" Header Parameter value "none"
+6.1/1 Crypto.Jose.headerOf
+  The following example JOSE Header declares that the encoded object is an
+6.1/2 Crypto.Jose.headerOf
+  {"alg":"none"}
+6.1/3 Crypto.Jose.headerOf
+  Base64url encoding the octets of the UTF-8 representation of the JOSE
+6.1/4 Crypto.Jose.headerOf
+  eyJhbGciOiJub25lIn0
+6.1/5 Crypto.Jose.claimsOf
+  The following is an example of a JWT Claims Set:
+6.1/6 Crypto.Jose.claimsOf
+  {"iss":"joe", "exp":1300819380, "http://example.com/is_root":true}
+6.1/7 Crypto.Jose.Token.write
+  Base64url encoding the octets of the UTF-8 representation of the JWT
+6.1/8 Crypto.Jose.Token.write
+  eyJpc3MiOiJqb2UiLA0KICJleHAiOjEzMDA4MTkzODAsDQogImh0dHA6Ly9leGFt
+6.1/9 Crypto.Jose.Token.write
+  The encoded JWS Signature is the empty string.
+6.1/10 Crypto.Jose.Token.write
+  Concatenating these encoded parts in this order with period ('.')
+6.1/11 Crypto.Jose.Token.write
+  eyJhbGciOiJub25lIn0 .
 7.1/1 head
   To create a JWT, the following steps are performed.
 7.1/2 head
   The order of the steps is not significant in cases where there are no
+7.1/4 Crypto.Jose.Token.write
+  Create a JWT Claims Set containing the desired claims.
 7.1/5 reader
   Note that whitespace is explicitly allowed in the representation and no
+7.1/9 Crypto.Jose.Token.write
+  Create a JOSE Header containing the desired set of Header Parameters.
+7.1/10 Crypto.Jose.signMessage
+  The JWT MUST conform to either the [JWS] or [JWE] specification.
 7.1/11 reader
   Note that whitespace is explicitly allowed in the representation and no
+7.1/13 head
+  Depending upon whether the JWT is a JWS or JWE, there are two cases:
+7.1/14 Crypto.Jose.signMessage
+  * If the JWT is a JWS, create a JWS using the Message as the JWS Payload;
 7.1/15 out nothing that a browser or Node does reaches it
   * Else, if the JWT is a JWE, create a JWE using the Message as the
+7.1/17 Crypto.Jose.Token.writeAround
+  If a nested signing or encryption operation will be performed, let the
+7.1/19 Crypto.Jose.Token.write
+  Otherwise, let the resulting JWT be the JWS or JWE.
 7.2/1 head
   When validating a JWT, the following steps are performed.
 7.2/2 head
   The order of the steps is not significant in cases where there are no
+7.2/3 Crypto.Jose.Token.read
+  If any of the listed steps fail, then the JWT MUST be rejected -- that
+7.2/5 Crypto.Jose.Token.read
+  Verify that the JWT contains at least one period ('.') character.
+7.2/7 Crypto.Jose.Jws.readCompact
+  Let the Encoded JOSE Header be the portion of the JWT before the first
+7.2/9 Crypto.Jose.headerOf
+  Base64url decode the Encoded JOSE Header following the restriction that
+7.2/11 Crypto.Jose.headerOf
+  Verify that the resulting octet sequence is a UTF-8-encoded
+7.2/13 Crypto.Jose.Token.read
+  Verify that the resulting JOSE Header includes only parameters and values
+7.2/15 Crypto.Jose.Token.read
+  Determine whether the JWT is a JWS or a JWE using any of the methods
+7.2/17 head
+  Depending upon whether the JWT is a JWS or JWE, there are two cases:
+7.2/18 Crypto.Jose.Token.read
+  * If the JWT is a JWS, follow the steps specified in [JWS] for validating
+7.2/19 Crypto.Jose.Token.read
+  Let the Message be the result of base64url decoding the JWS Payload.
 7.2/20 out nothing that a browser or Node does reaches it
   * Else, if the JWT is a JWE, follow the steps specified in [JWE] for
 7.2/21 out nothing that a browser or Node does reaches it
   Let the Message be the resulting plaintext.
+7.2/24 Crypto.Jose.Token.read
+  In this case, return to Step 1, using the Message as the JWT.
+7.2/26 Crypto.Jose.Jws.readCompact
+  Otherwise, base64url decode the Message following the restriction that no
+7.2/28 Crypto.Jose.Token.read, Crypto.Encoding.Json.readOctets
+  Verify that the resulting octet sequence is a UTF-8-encoded
 7.2/29 reader
   Finally, note that it is an application decision which algorithms may be
+7.2/30 Crypto.Jose.SignatureChecks, Crypto.Jose.Signed.check
+  Even if a JWT can be successfully validated, unless the algorithms used
 7.3/1 reader
   Processing a JWT inevitably requires comparing known strings to members
 7.3/2 reader
@@ -202,6 +352,10 @@
   The JSON rules for doing member name comparison are described in Section
 7.3/4 reader
   Since the only string comparison operations that are performed are
+7.3/5 Crypto.Encoding.Json.get?
+  These comparison rules MUST be used for all JSON string comparisons
+7.3/6 Crypto.Jose.mediaTypeOf
+  In this specification, only the "typ" and "cty" member values do not use
 7.3/7 reader
   Some applications may include case-insensitive information in a case-
 7.3/8 reader
@@ -214,6 +368,8 @@
   Applications using this specification can impose additional requirements
 8/3 reader
   For instance, one application might require support for encrypted JWTs
+8/4 Crypto.Jose.algorithms
+  Of the signature and MAC algorithms specified in JSON Web Algorithms
 8/5 out it says what others may consider
   It is RECOMMENDED that implementations also support RSASSA-PKCS1-v1_5
 8/6 out it says what others may consider
@@ -446,6 +602,10 @@
   Another way is to ensure that JWTs containing unencrypted
 12/5 reader
   Omitting privacy-sensitive information from a JWT is the simplest way of
+A/1 reader
+  This section contains examples of JWTs.
+A/2 reader
+  For other example JWTs, see Section 6.1 of this document and Appendices
 A.1/1 out nothing that a browser or Node does reaches it
   This example encrypts the same claims as used in Section 3.1 to the
 A.1/2 out nothing that a browser or Node does reaches it
@@ -544,3 +704,4 @@ C/3 reader
   For JWTs, while claim names are strings, claim values can be any JSON
 C/4 reader
   Both token types offer cryptographic protection of their content: SWTs
+erratum_8060 Crypto.Jose.Token.read

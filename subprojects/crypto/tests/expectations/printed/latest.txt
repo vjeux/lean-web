@@ -13,8 +13,17 @@
 # run says the same.
 
 run rfc7468
+run rfc7515
+run rfc7517
+run rfc7519
+run rfc7638
+run rfc8037
 run rfc8410
+run rfc8949
+run rfc9052
 run rfc9879
 run rfc9881
 run rfc9909
 run rfc9935
+run rfc9964
+run webauthn-3

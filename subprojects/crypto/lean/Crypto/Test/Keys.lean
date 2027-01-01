@@ -45,6 +45,22 @@ def private_key_info_cases (_ : Unit) : Bool :=
   -- Octets behind the key, and an algorithm that nobody has.
   refuses (privateKeyOfInfo (info 0 ++ ⟨#[0]⟩)) && refuses (privateKeyOfInfo (info 0 (algorithm := sequence [element 6 ⟨#[43, 101, 99]⟩])))
 
+/-- RSAPrivateKey with these numbers, and with more primes where some are there, each with its exponent and its coefficient. -/
+def rsa (version : Nat) (numbers : List Nat) (others : List (List Nat) := []) : ByteArray :=
+  let number (n : Nat) : ByteArray := element 2 (ofNatBE (Nat.log2 n / 8 + 1 + if n.log2 % 8 = 7 then 1 else 0) n)
+  sequence ((version :: numbers).map number ++ if others.isEmpty then [] else [sequence (others.map fun one => sequence (one.map number))])
+
+/-- spec 063 FR9, FR15: the numbers of a private RSA key in DER, each of which has to be the one of the others (RFC 8017, 3.2 and A.1.2). They are n, e, d, p, q, dP, dQ and qInv. -/
+def rsa_private_key_cases (_ : Unit) : Bool :=
+  let takes (own : ByteArray) : Bool := (rsaPrivateKeyOf .any own).toBool
+  let right := [187, 7, 23, 11, 17, 3, 7, 2]
+  let other := [5, 3, 3]
+  takes (rsa 0 right) && (List.range 8).all (fun i => !takes (rsa 0 (right.modify i (· + 2)))) && (List.range 8).all (fun i => !takes (rsa 0 (right.modify i fun _ => 0))) &&
+    -- With e = 1 each exponent undoes it, and still no key has that; and d has to be below the modulus.
+    !takes (rsa 0 [187, 1, 1, 11, 17, 1, 1, 2]) && !takes (rsa 0 [187, 7, 23 + 80 * 3, 11, 17, 3, 7, 2]) && takes (rsa 0 [187, 7, 23 + 80, 11, 17, 3, 7, 2]) &&
+    -- A third prime comes with version 1, and only then.
+    takes (rsa 1 (right.set 0 935) [other]) && !takes (rsa 0 (right.set 0 935) [other]) && !takes (rsa 1 right) && (List.range 3).all (fun i => !takes (rsa 1 (right.set 0 935) [other.modify i (· + 2)]))
+
 /-- A private number on P-256 with its curve. -/
 def number (d : Nat) (size : Nat := 32) : EcPrivateKey := { octets := ofNatBE size d }
 def p256 : EcParameters := .named [1, 2, 840, 10045, 3, 1, 7]

@@ -14,26 +14,70 @@
   This specification uses the same terminology as the "JSON Web Key (JWK)"
 2/2 reader
   This term is defined by this specification:
+2/3 Crypto.Jose.Material.thumbprint
+  JWK Thumbprint The digest value for a JWK.
 3/1 head
   The thumbprint of a JSON Web Key (JWK) is computed as follows:
+3/3 Crypto.Jose.Material.thumbprintInput
+  Construct a JSON object [RFC7159] containing only the required members of
+3/4 reader
+  (This JSON object is itself a legal JWK representation of the key.)
+3/6 Crypto.Jose.Material.thumbprint
+  Hash the octets of the UTF-8 representation of this JSON object with a
+3/7 Crypto.Jose.Material.thumbprint
+  The resulting value is the JWK Thumbprint with H of the JWK.
 3/8 reader
   The details of this computation are further described in subsequent
 3.1/1 reader
   This section demonstrates the JWK Thumbprint computation for the JWK
+3.1/2 Crypto.Jose.Material.thumbprintInput
+  { "kty": "RSA", "n":
 3.1/3 reader
   As defined in "JSON Web Key (JWK)" [JWK] and "JSON Web Algorithms (JWA)"
+3.1/4 Crypto.Jose.Material.thumbprintInput
+  o "kty"
+3.1/5 Crypto.Jose.Material.thumbprintInput
+  o "n"
+3.1/6 Crypto.Jose.Material.thumbprintInput
+  o "e"
 3.1/7 reader
   Therefore, these are the members used in the thumbprint computation.
 3.1/8 reader
   Their lexicographic order, per Section 3.3, is:
+3.1/9 Crypto.Jose.Material.thumbprintInput
+  o "e"
+3.1/10 Crypto.Jose.Material.thumbprintInput
+  o "kty"
+3.1/11 Crypto.Jose.Material.thumbprintInput
+  o "n"
 3.1/12 reader
   Therefore, the JSON object constructed as an intermediate step in the
+3.1/13 Crypto.Jose.Material.thumbprintInput
+  {"e":"AQAB","kty":"RSA","n":"0vx7agoebGcQSuuPiLJXZptN9nndrQmbXEps2
 3.1/14 reader
   The octets of the UTF-8 representation of this JSON object are:
+3.1/15 Crypto.Jose.Material.thumbprintInput
+  [123, 34, 101, 34, 58, 34, 65, 81, 65, 66, 34, 44, 34, 107, 116, 121, 34,
 3.1/16 reader
   Using SHA-256 [SHS] as the hash function H, the JWK SHA-256 Thumbprint
+3.1/17 Crypto.Jose.Material.thumbprint
+  [55, 54, 203, 177, 120, 124, 184, 48, 156, 119, 238, 140, 55, 5, 197,
 3.1/18 reader
   The base64url encoding [JWS] of this JWK SHA-256 Thumbprint value (which
+3.1/19 Crypto.Jose.Material.thumbprint
+  NzbLsXh8uDCcd-6MNwXF4W_7noWXFZAfHkxZsRGC9Xs
+3.2/1 Crypto.Jose.Material.thumbprintInput
+  Only the required members of a key's representation are used when
+3.2/2 Crypto.Jose.Material.thumbprintInput
+  As defined in "JSON Web Key (JWK)" [JWK] and "JSON Web Algorithms (JWA)"
+3.2/7 Crypto.Jose.Material.thumbprintInput
+  The required members for an RSA public key, in lexicographic order, are:
+3.2/11 Crypto.Jose.Material.thumbprintInput
+  The required members for a symmetric key, in lexicographic order, are:
+3.2/14 Crypto.Jose.Material.thumbprintInput
+  As other "kty" (key type) values are defined, the specifications defining
+3.2.1/1 Crypto.Jose.Material.thumbprintInput
+  The JWK Thumbprint of a JWK representing a private key is computed as the
 3.2.1/2 reader
   This has the intentional benefit that the same JWK Thumbprint value can
 3.2.1/3 reader
@@ -42,6 +86,8 @@
   Application context can be used to determine if the public or private key
 3.2.1/5 reader
   This specification defines the method of computing JWK Thumbprints of
+3.2.2/1 Crypto.Jose.Material.thumbprintInput
+  Optional members of JWKs are intentionally not included in the JWK
 3.2.2/2 reader
   The JWK Thumbprint value is a digest of the members required to represent
 3.2.2/3 reader
@@ -56,16 +102,28 @@
   Different kinds of thumbprints could be defined by other specifications
 3.2.2/8 reader
   See Section 9.1 of RFC 7517 [JWK] for notes on some ways to
+3.3/1 Crypto.Jose.Material.thumbprintInput
+  The required members in the input to the hash function are ordered
+3.3/2 Crypto.Jose.Material.thumbprintInput
+  Characters in member names and member values MUST be represented without
 3.3/3 reader
   This means that thumbprints of JWKs that require such characters are not
 3.3/4 reader
   (This is not expected to limit the applicability of this specification,
 3.3/5 reader
   The characters specified as requiring escaping by Section 7 of [RFC7159]
+3.3/6 Crypto.Encoding.Json.sorted
+  If the JWK key type uses members whose values are themselves JSON
 3.3/7 reader
   (As of the time of this writing, none are defined that do.)
+3.3/8 Crypto.Encoding.Json.shortest, Crypto.Encoding.Json.sorted
+  If the JWK key type uses members whose values are JSON numbers, and if
+3.3/9 Crypto.Encoding.Json.shortest, Crypto.Encoding.Json.sorted
+  For instance, the value "1.024e3" MUST be represented as "1024".
 3.3/10 reader
   This means that thumbprints of JWKs using numbers that are not integers
+3.3/11 reader
+  Also, as noted in "The I-JSON Message Format" [RFC7493], implementations
 3.3/12 reader
   (As of the time of this writing, none are defined that use JSON numbers.)
 3.3/13 reader
@@ -84,6 +142,8 @@
   However, in some cases, multiple parties will be reproducing the JWK
 3.4/8 reader
   In these cases, the parties will need to know which hash function was
+3.5/1 Crypto.Jose.Material.thumbprintInput
+  Note that a key need not be in JWK format to create a JWK Thumbprint of
 3.5/2 reader
   The only prerequisites are that the JWK representation of the key be
 3.5/3 reader
@@ -136,6 +196,12 @@
   IANA has added a link to this specification in the Reference sections of
 6/6 out it says how standards are to be written
   For these registries, because of the practical JSON and Unicode
+6/7 out it says how standards are to be written
+  (a) require that JWK member names and values being registered use only
+6/8 out it says how standards are to be written
+  (b) if new JWK members or values are defined that use other code points,
+6/9 out it says how standards are to be written
+  Furthermore, proposed registrations that use Unicode code points that can
 7/1 reader
   The JSON Security Considerations and Unicode Comparison Security
 7/2 reader

@@ -36,6 +36,8 @@
   The terms "Ciphertext", "Digital Signature", "Initialization Vector",
 2/5 head
   This term is defined by this specification:
+2/6 Crypto.Jose.numberOfOctets, Crypto.Jose.numberMember
+  Base64urlUInt The representation of a positive or zero integer value as
 3/1 reader
   JWS uses cryptographic algorithms to digitally sign or create a MAC of
 3.1/1 head
@@ -44,22 +46,46 @@
   The use of "+" in the Implementation Requirements column indicates that
 3.1/4 reader
   See Appendix A.1 for a table cross-referencing the JWS digital signature
+3.2/1 Crypto.Jose.Algorithm.verifies, Crypto.Jose.Algorithm.sign
+  Hash-based Message Authentication Codes (HMACs) enable one to use a
 3.2/2 reader
   This can be used to demonstrate that whoever generated the MAC was in
+3.2/3 Crypto.Jose.Algorithm.verifies, Crypto.Jose.Algorithm.sign
+  The algorithm for implementing and validating HMACs is provided in RFC
 3.2/5 reader
   (This requirement is based on Section 5.3.4 (Security Effect of the HMAC
+3.2/6 Crypto.Jose.Algorithm.verifies, Crypto.Jose.Algorithm.sign
+  The HMAC SHA-256 MAC is generated per RFC 2104, using SHA-256 as the hash
+3.2/7 Crypto.Jose.Algorithm.verifies, Crypto.Jose.Algorithm.sign
+  The HMAC output value is the JWS Signature.
 3.2/8 head
   The following "alg" (algorithm) Header Parameter values are used to
+3.2/10 Crypto.Jose.Algorithm.verifies
+  The HMAC SHA-256 MAC for a JWS is validated by computing an HMAC value
+3.2/11 Crypto.Jose.Algorithm.verifies
+  This computed HMAC value is then compared to the result of base64url
 3.2/12 out how long something takes is not part of what a program does
   The comparison of the computed HMAC value to the JWS Signature value MUST
 3.2/13 reader
   Alternatively, the computed HMAC value can be base64url encoded and
+3.2/14 Crypto.Jose.Algorithm.verifies
+  In either case, if the values match, the HMAC has been validated.
+3.2/15 Crypto.Jose.Algorithm.verifies, Crypto.Jose.Algorithm.sign
+  Securing content and validation with the HMAC SHA-384 and HMAC SHA-512
 3.2/16 reader
   An example using this algorithm is shown in Appendix A.1 of [JWS].
 3.3/1 reader
   This section defines the use of the RSASSA-PKCS1-v1_5 digital signature
+3.3/3 Crypto.Jose.Algorithm.sign
+  The RSASSA-PKCS1-v1_5 SHA-256 digital signature is generated as follows:
+3.3/4 Crypto.Jose.Algorithm.sign
+  This is the JWS Signature value.
 3.3/5 head
   The following "alg" (algorithm) Header Parameter values are used to
+3.3/7 Crypto.Jose.Algorithm.verifies
+  The RSASSA-PKCS1-v1_5 SHA-256 digital signature for a JWS is validated as
+3.3/8 Crypto.Jose.Algorithm.verifies
+  Signing and validation with the RSASSA-PKCS1-v1_5 SHA-384 and RSASSA-
 3.3/9 reader
   An example using this algorithm is shown in Appendix A.2 of [JWS].
 3.4/1 reader
@@ -72,24 +98,64 @@
   The P-256, P-384, and P-521 curves are defined in [DSS].
 3.4/5 head
   The ECDSA P-256 SHA-256 digital signature is generated as follows:
+3.4/7 Crypto.Jose.Algorithm.sign
+  Generate a digital signature of the JWS Signing Input using ECDSA P-256
+3.4/8 Crypto.Jose.Algorithm.sign
+  The output will be the pair (R, S), where R and S are 256-bit unsigned
+3.4/10 Crypto.Jose.pairOctets
+  Turn R and S into octet sequences in big-endian order, with each array
+3.4/11 Crypto.Jose.pairOctets
+  The octet sequence representations MUST NOT be shortened to omit any
+3.4/13 Crypto.Jose.pairOctets
+  Concatenate the two octet sequences in the order R and then S.
 3.4/14 reader
   (Note that many ECDSA implementations will directly produce this
+3.4/16 Crypto.Jose.pairOctets
+  The resulting 64-octet sequence is the JWS Signature value.
 3.4/17 head
   The following "alg" (algorithm) Header Parameter values are used to
 3.4/19 head
   The ECDSA P-256 SHA-256 digital signature for a JWS is validated as
+3.4/24 Crypto.Jose.pairOf
+  Split the 64-octet sequence into two 32-octet sequences.
+3.4/25 Crypto.Jose.pairOf
+  The first octet sequence represents R and the second S. The values R and
+3.4/27 Crypto.Jose.Algorithm.verifies
+  Submit the JWS Signing Input, R, S, and the public key (x, y) to the
+3.4/28 Crypto.Jose.Algorithm.verifies, Crypto.Jose.Algorithm.sign
+  Signing and validation with the ECDSA P-384 SHA-384 and ECDSA P-521
+3.4/29 Crypto.Jose.pairOf, Crypto.Jose.pairOctets
+  For ECDSA P-384 SHA-384, R and S will be 384 bits each, resulting in a
+3.4/30 Crypto.Jose.pairOf, Crypto.Jose.pairOctets
+  For ECDSA P-521 SHA-512, R and S will be 521 bits each, resulting in a
+3.4/31 Crypto.Jose.pairOf, Crypto.Jose.pairOctets
+  (Note that the Integer-to-OctetString Conversion defined in Section 2.3.7
 3.4/32 reader
   Examples using these algorithms are shown in Appendices A.3 and A.4 of
 3.5/1 reader
   This section defines the use of the RSASSA-PSS digital signature
+3.5/2 Crypto.Jose.Algorithm.verifies, Crypto.Jose.Algorithm.sign
+  The size of the salt value is the same size as the hash function output.
+3.5/3 Crypto.Jose.Algorithm.verifies, Crypto.Jose.Algorithm.sign
+  All other algorithm parameters use the defaults specified in Appendix
+3.5/5 Crypto.Jose.Algorithm.sign
+  The RSASSA-PSS SHA-256 digital signature is generated as follows:
 3.5/6 reader
   This is the JWS Signature value.
 3.5/7 head
   The following "alg" (algorithm) Header Parameter values are used to
+3.5/9 Crypto.Jose.Algorithm.verifies
+  The RSASSA-PSS SHA-256 digital signature for a JWS is validated as
+3.5/10 Crypto.Jose.Algorithm.verifies
+  Signing and validation with the RSASSA-PSS SHA-384 and RSASSA-PSS SHA-512
 3.6/1 out it says what others may consider
   JWSs MAY also be created that do not provide integrity protection.
 3.6/2 reader
   Such a JWS is called an Unsecured JWS.
+3.6/3 Crypto.Jose.signWritten
+  An Unsecured JWS uses the "alg" value "none" and is formatted identically
+3.6/5 Crypto.Jose.SignatureChecks, Crypto.Jose.Signed.check
+  Implementations that support Unsecured JWSs MUST NOT accept such objects
 3.6/7 out it asks something of authors, and nothing of who reads what they make
   In order to mitigate downgrade attacks, applications MUST NOT signal
 3.6/8 reader
@@ -104,22 +170,138 @@
   This section defines the parameters for keys using the algorithms
 6.1/1 reader
   The table below is the set of "kty" (key type) parameter values that are
+6.1/2 Crypto.Jose.materialOf
+  +-------------+--------------------------------+--------------------+ |
 6.1/3 reader
   The use of "+" in the Implementation Requirements column indicates that
+6.2/1 Crypto.Jose.materialOf
+  JWKs can represent Elliptic Curve [DSS] keys.
+6.2/2 Crypto.Jose.materialOf
+  In this case, the "kty" member value is "EC".
+6.2.1/1 Crypto.Jose.ecMaterial
+  An Elliptic Curve public key is represented by a pair of coordinates
+6.2.1/2 Crypto.Jose.ecMaterial
+  The following members MUST be present for all Elliptic Curve public keys:
+6.2.1/3 Crypto.Jose.ecMaterial
+  o "crv"
+6.2.1/4 Crypto.Jose.ecMaterial
+  o "x"
+6.2.1/5 Crypto.Jose.ecMaterial
+  The following member MUST also be present for Elliptic Curve public keys
+6.2.1/6 Crypto.Jose.ecMaterial
+  o "y"
+6.2.1.1/1 Crypto.Jose.ecMaterial
+  The "crv" (curve) parameter identifies the cryptographic curve used with
 6.2.1.1/2 head
   Curve values from [DSS] used by this specification are:
+6.2.1.1/5 Crypto.Jose.curves
+  o "P-521" These values are registered in the IANA "JSON Web Key Elliptic
 6.2.1.1/6 reader
   Additional "crv" values can be registered by other specifications.
 6.2.1.1/7 out it says how standards are to be written
   Specifications registering additional curves must define what parameters
+6.2.1.1/8 Crypto.Jose.ecMaterial
+  The "crv" value is a case-sensitive string.
+6.2.1.1/9 Crypto.Jose.ecMaterial
+  SEC1 [SEC1] point compression is not supported for any of these three
+6.2.1.2/1 Crypto.Jose.ecMaterial
+  The "x" (x coordinate) parameter contains the x coordinate for the
+6.2.1.2/2 Crypto.Jose.ecMaterial
+  It is represented as the base64url encoding of the octet string
+6.2.1.2/4 Crypto.Jose.ecMaterial
+  For example, if the value of "crv" is "P-521", the octet string must be
+6.2.1.3/1 Crypto.Jose.ecMaterial
+  The "y" (y coordinate) parameter contains the y coordinate for the
+6.2.1.3/2 Crypto.Jose.ecMaterial
+  It is represented as the base64url encoding of the octet string
+6.2.1.3/3 Crypto.Jose.ecMaterial
+  The length of this octet string MUST be the full size of a coordinate for
+6.2.1.3/4 Crypto.Jose.ecMaterial
+  For example, if the value of "crv" is "P-521", the octet string must be
+6.2.2/1 Crypto.Jose.ecMaterial
+  In addition to the members used to represent Elliptic Curve public keys,
+6.2.2.1/1 Crypto.Jose.ecMaterial, Crypto.Pkix.EcPrivateKey.number?
+  The "d" (ECC private key) parameter contains the Elliptic Curve private
+6.2.2.1/2 Crypto.Jose.ecMaterial, Crypto.Pkix.EcPrivateKey.number?
+  It is represented as the base64url encoding of the octet string
 6.3/1 reader
   JWKs can represent RSA [RFC3447] keys.
+6.3/2 Crypto.Jose.materialOf
+  In this case, the "kty" member value is "RSA".
+6.3/3 Crypto.Jose.rsaMaterial, Crypto.Rsa.PrivateKey.isConsistent
+  The semantics of the parameters defined below are the same as those
+6.3.1/1 Crypto.Jose.rsaMaterial
+  The following members MUST be present for RSA public keys.
+6.3.1.1/1 Crypto.Jose.rsaMaterial
+  The "n" (modulus) parameter contains the modulus value for the RSA public
+6.3.1.1/2 Crypto.Jose.numberAt
+  It is represented as a Base64urlUInt-encoded value.
 6.3.1.1/3 reader
   Note that implementers have found that some cryptographic libraries
+6.3.1.1/4 Crypto.Jose.numberMember
+  Implementations using such libraries will need to take care to omit the
+6.3.1.2/1 Crypto.Jose.rsaMaterial
+  The "e" (exponent) parameter contains the exponent value for the RSA
+6.3.1.2/2 Crypto.Jose.numberAt
+  It is represented as a Base64urlUInt-encoded value.
+6.3.1.2/3 Crypto.Jose.numberOfOctets
+  For instance, when representing the value 65537, the octet sequence to be
+6.3.2/1 Crypto.Jose.rsaMaterial
+  In addition to the members used to represent RSA public keys, the
+6.3.2.1/1 Crypto.Jose.rsaMaterial
+  The "d" (private exponent) parameter contains the private exponent value
+6.3.2.1/2 Crypto.Jose.rsaMaterial
+  It is represented as a Base64urlUInt- encoded value.
+6.3.2.2/1 Crypto.Jose.rsaMaterial
+  The "p" (first prime factor) parameter contains the first prime factor.
+6.3.2.2/2 Crypto.Jose.numberAt
+  It is represented as a Base64urlUInt-encoded value.
+6.3.2.3/1 Crypto.Jose.rsaMaterial
+  The "q" (second prime factor) parameter contains the second prime factor.
+6.3.2.3/2 Crypto.Jose.numberAt
+  It is represented as a Base64urlUInt-encoded value.
+6.3.2.4/1 Crypto.Jose.rsaMaterial, Crypto.Rsa.PrivateKey.isConsistent
+  The "dp" (first factor CRT exponent) parameter contains the Chinese
+6.3.2.4/2 Crypto.Jose.numberAt
+  It is represented as a Base64urlUInt-encoded value.
+6.3.2.5/1 Crypto.Jose.rsaMaterial, Crypto.Rsa.PrivateKey.isConsistent
+  The "dq" (second factor CRT exponent) parameter contains the CRT exponent
+6.3.2.5/2 Crypto.Jose.numberAt
+  It is represented as a Base64urlUInt- encoded value.
+6.3.2.6/1 Crypto.Jose.rsaMaterial, Crypto.Rsa.PrivateKey.isConsistent
+  The "qi" (first CRT coefficient) parameter contains the CRT coefficient
+6.3.2.6/2 Crypto.Jose.numberAt
+  It is represented as a Base64urlUInt-encoded value.
+6.3.2.7/1 Crypto.Jose.rsaMaterial
+  The "oth" (other primes info) parameter contains an array of information
+6.3.2.7/2 Crypto.Jose.rsaMaterial
+  When only two primes have been used (the normal case), this parameter
+6.3.2.7/3 Crypto.Jose.rsaMaterial
+  When three or more primes have been used, the number of array elements
 6.3.2.7/4 reader
   For more information on this case, see the description of the
+6.3.2.7/6 Crypto.Jose.rsaMaterial
+  Each array element MUST be an object with the following members.
+6.3.2.7.1/1 Crypto.Jose.rsaMaterial
+  The "r" (prime factor) parameter within an "oth" array member represents
+6.3.2.7.1/2 Crypto.Jose.numberAt
+  It is represented as a Base64urlUInt-encoded value.
+6.3.2.7.2/1 Crypto.Jose.rsaMaterial, Crypto.Rsa.PrivateKey.isConsistent
+  The "d" (factor CRT exponent) parameter within an "oth" array member
+6.3.2.7.2/2 Crypto.Jose.numberAt
+  It is represented as a Base64urlUInt-encoded value.
+6.3.2.7.3/1 Crypto.Jose.rsaMaterial, Crypto.Rsa.PrivateKey.isConsistent
+  The "t" (factor CRT coefficient) parameter within an "oth" array member
+6.3.2.7.3/2 Crypto.Jose.numberAt
+  It is represented as a Base64urlUInt-encoded value.
+6.4/1 Crypto.Jose.materialOf
+  When the JWK "kty" member value is "oct" (octet sequence), the member "k"
 6.4/2 out it asks something of authors, and nothing of who reads what they make
   An "alg" member SHOULD also be present to identify the algorithm intended
+6.4.1/1 Crypto.Jose.materialOf
+  The "k" (key value) parameter contains the value of the symmetric (or
+6.4.1/2 Crypto.Jose.materialOf
+  It is represented as the base64url encoding of the octet sequence
 7/1 reader
   The following registration procedure is used for all the registries
 7/2 reader
@@ -1084,6 +1266,8 @@
   Specification Document(s): Reference to the document or documents that
 7.6.1/14 reader
   An indication of the relevant sections may also be included but is not
+7.6.2/1 Crypto.Jose.curves
+  o Curve Name: "P-256"
 7.6.2/2 reader
   o Curve Description: P-256 Curve
 7.6.2/3 reader
@@ -1092,6 +1276,8 @@
   o Change Controller: IESG
 7.6.2/5 reader
   o Specification Document(s): Section 6.2.1.1 of RFC 7518
+7.6.2/6 Crypto.Jose.curves
+  o Curve Name: "P-384"
 7.6.2/7 reader
   o Curve Description: P-384 Curve
 7.6.2/8 reader
@@ -1100,6 +1286,8 @@
   o Change Controller: IESG
 7.6.2/10 reader
   o Specification Document(s): Section 6.2.1.1 of RFC 7518
+7.6.2/11 Crypto.Jose.curves
+  o Curve Name: "P-521"
 7.6.2/12 reader
   o Curve Description: P-521 Curve
 7.6.2/13 reader

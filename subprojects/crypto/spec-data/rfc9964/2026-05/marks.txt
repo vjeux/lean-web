@@ -20,6 +20,8 @@
   The parameters for public and private information classes contain byte
 3/8 reader
   Some algorithms may require or recommend additional structure or length
+3/9 Crypto.Jose.algorithmMaterial, Crypto.Jose.publicMembers
+  When AKP keys are expressed as JWKs, the key parameters are base64url
 3/10 reader
   When AKP keys are expressed as COSE keys, no encoding is needed.
 3/11 head
@@ -52,6 +54,8 @@
   This document has registered the ML-DSA-44, ML-DSA-65, and ML-DSA-87
 5/4 head
   In accordance with Section 3 of this document, ML-DSA key parameters have
+5/5 Crypto.Jose.ParameterSet.publicKey?
+  * The pub parameter is the ML-DSA public key as described in Section 5.3
 5/6 head
   * The size of pub and the associated signature for each of these
 5/8 head
@@ -60,6 +64,12 @@
   Note that priv size is always 32 bytes and that KeyGen_internal is called
 5/10 reader
   See Section 4 for further details.
+5/11 Crypto.Jose.Algorithm.verifies, Crypto.Jose.Algorithm.sign
+  * These algorithms are used to produce signatures as described in
+5/13 Crypto.Jose.Algorithm.verifies, Crypto.Jose.Algorithm.sign
+  * Signatures are encoded as byte strings using the algorithms defined in
+5/14 Crypto.Jose.signWritten
+  When producing JSON Web Signatures, the signature byte strings are
 5/15 reader
   When producing COSE signatures, no encoding is needed; see Section 4 of
 5/16 reader
@@ -84,6 +94,8 @@
   When computing the JWK Thumbprint as described in [RFC7638], the required
 6/11 head
   Their lexicographic order, per Section 3.3 of [RFC7638], is:
+6/15 Crypto.Jose.Material.thumbprintInput
+  The JWK Thumbprint is produced according to the process described in
 6/16 reader
   See the kid values in the JWK and COSE Key examples in Appendix A for
 7/1 reader
@@ -108,6 +120,8 @@
   Section 7.2 of [FIPS-204] describes the encoding of ML-DSA keys and
 7.3/3 Crypto.Lattice.pack, Crypto.Lattice.unpack
   For Algorithms 22 and 23 (pkEncode and pkDecode), the inputs need to be
+7.3/4 Crypto.Jose.algorithmMaterial, Crypto.Jose.ParameterSet.privateKey?
+  For the ML-DSA algorithms registered in this document, the priv key
 7.3/5 reader
   The length of the seed is 256 bits, which is 32 bytes.
 7.3/6 Crypto.MlDsa.keyGen
@@ -122,6 +136,10 @@
   IANA has registered the following entries in the "COSE Algorithms"
 8.1.1/2 reader
   The following completed registration actions are provided as described in
+8.1.1.1/1 Crypto.Jose.algorithms
+  Name: ML-DSA-44
+8.1.1.1/2 Crypto.Jose.algorithms
+  Value: -48
 8.1.1.1/3 reader
   Description: CBOR Object Signing Algorithm for ML-DSA-44
 8.1.1.1/4 reader
@@ -132,60 +150,122 @@
   Reference: RFC 9964
 8.1.1.1/7 reader
   Recommended: Yes
+8.1.1.2/1 Crypto.Jose.algorithms
+  Name: ML-DSA-65
+8.1.1.2/2 Crypto.Jose.algorithms
+  Value: -49
 8.1.1.2/3 reader
   Description: CBOR Object Signing Algorithm for ML-DSA-65
+8.1.1.2/4 reader
+  Capabilities: [kty]
 8.1.1.2/5 reader
   Change Controller: IETF
 8.1.1.2/6 reader
   Reference: RFC 9964
 8.1.1.2/7 reader
   Recommended: Yes
+8.1.1.3/1 Crypto.Jose.algorithms
+  Name: ML-DSA-87
+8.1.1.3/2 Crypto.Jose.algorithms
+  Value: -50
 8.1.1.3/3 reader
   Description: CBOR Object Signing Algorithm for ML-DSA-87
+8.1.1.3/4 reader
+  Capabilities: [kty]
+8.1.1.3/5 reader
+  Change Controller: IETF
+8.1.1.3/6 reader
+  Reference: RFC 9964
+8.1.1.3/7 reader
+  Recommended: Yes
 8.1.2/1 reader
   IANA registered the following entry in the "COSE Key Types" registry.
 8.1.2/2 reader
   The following completed registration template is provided as described in
+8.1.2.1/1 Crypto.Jose.CoseKey.of
+  Name: AKP
+8.1.2.1/2 Crypto.Jose.CoseKey.of
+  Value: 7
 8.1.2.1/3 reader
   Description: COSE Key Type for Algorithm Key Pairs
+8.1.2.1/4 reader
+  Capabilities: [kty(7)]
+8.1.2.1/5 reader
+  Change Controller: IETF
+8.1.2.1/6 reader
+  Reference: RFC 9964
 8.1.3/1 reader
   IANA has registered the following entries in the "COSE Key Type
 8.1.3/2 reader
   The following completed registration templates are provided as described
+8.1.3.1/1 Crypto.Jose.CoseKey.of
+  Key Type: 7
+8.1.3.1/2 Crypto.Jose.CoseKey.of
+  Name: pub
+8.1.3.1/3 Crypto.Jose.CoseKey.of
+  Label: -1
+8.1.3.1/4 Crypto.Jose.CoseKey.of
+  CBOR Type: bstr
 8.1.3.1/5 reader
   Description: Public key
+8.1.3.1/6 reader
+  Reference: RFC 9964
+8.1.3.2/1 Crypto.Jose.algorithmMaterial
+  Key Type: 7
+8.1.3.2/2 Crypto.Jose.CoseKey.of
+  Name: priv
+8.1.3.2/3 Crypto.Jose.CoseKey.of
+  Label: -2
+8.1.3.2/4 Crypto.Jose.algorithmMaterial
+  CBOR Type: bstr
 8.1.3.2/5 reader
   Description: Private key
+8.1.3.2/6 reader
+  Reference: RFC 9964
 8.1.4/1 reader
   IANA has registered the following entries in the "JSON Web Signature and
 8.1.4/2 reader
   The following completed registrations are provided as described in
+8.1.4.1/1 Crypto.Jose.algorithms
+  Algorithm Name: ML-DSA-44
 8.1.4.1/2 reader
   Algorithm Description: ML-DSA-44 as described in US NIST FIPS 204
 8.1.4.1/3 reader
   Algorithm Usage Location(s): alg
 8.1.4.1/4 reader
   JOSE Implementation Requirements: Optional
+8.1.4.1/5 reader
+  Change Controller: IETF
 8.1.4.1/6 reader
   Specification Document(s): RFC 9964
 8.1.4.1/7 reader
   Algorithm Analysis Documents(s): [FIPS-204]
+8.1.4.2/1 Crypto.Jose.algorithms
+  Algorithm Name: ML-DSA-65
 8.1.4.2/2 reader
   Algorithm Description: ML-DSA-65 as described in US NIST FIPS 204
 8.1.4.2/3 reader
   Algorithm Usage Location(s): alg
 8.1.4.2/4 reader
   JOSE Implementation Requirements: Optional
+8.1.4.2/5 reader
+  Change Controller: IETF
 8.1.4.2/6 reader
   Specification Document(s): RFC 9964
 8.1.4.2/7 reader
   Algorithm Analysis Documents(s): [FIPS-204]
+8.1.4.3/1 Crypto.Jose.algorithms
+  Algorithm Name: ML-DSA-87
 8.1.4.3/2 reader
   Algorithm Description: ML-DSA-87 as described in US NIST FIPS 204
 8.1.4.3/3 reader
   Algorithm Usage Location(s): alg
 8.1.4.3/4 reader
   JOSE Implementation Requirements: Optional
+8.1.4.3/5 reader
+  Change Controller: IETF
+8.1.4.3/6 reader
+  Specification Document(s): RFC 9964
 8.1.4.3/7 reader
   Algorithm Analysis Documents(s): [FIPS-204]
 8.1.5/1 reader
@@ -198,19 +278,59 @@
   Key Type Description: Algorithm Key Pair
 8.1.5.1/3 reader
   JOSE Implementation Requirements: Optional
+8.1.5.1/4 reader
+  Change Controller: IETF
+8.1.5.1/5 reader
+  Specification Document(s): RFC 9964
 8.1.6/1 reader
   IANA has registered the following entry in the "JSON Web Key Parameters"
 8.1.6/2 reader
   The following completed registrations are provided as described in
+8.1.6.1/1 Crypto.Jose.algorithmMaterial
+  Parameter Name: pub
 8.1.6.1/2 reader
   Parameter Description: Public key
 8.1.6.1/3 reader
   Used with "kty" Value(s): AKP
 8.1.6.1/4 reader
   Parameter Information Class: Public
+8.1.6.1/5 reader
+  Change Controller: IETF
+8.1.6.1/6 reader
+  Specification Document(s): RFC 9964
+8.1.6.2/1 Crypto.Jose.algorithmMaterial
+  Parameter Name: priv
 8.1.6.2/2 reader
   Parameter Description: Private key
 8.1.6.2/3 reader
   Used with "kty" Value(s): AKP
 8.1.6.2/4 reader
   Parameter Information Class: Private
+8.1.6.2/5 reader
+  Change Controller: IETF
+8.1.6.2/6 reader
+  Specification Document(s): RFC 9964
+A.1/1 Crypto.Jose.algorithmMaterial, Crypto.Jose.Signed.check
+  { "priv": "0000000000000000000000000000000000000000000000000000000000000
+A.1/2 reader
+  Figure 3: ML_DSA_44
+A.1/3 Crypto.Jose.algorithmMaterial, Crypto.Jose.Signed.check
+  { "priv": "0000000000000000000000000000000000000000000000000000000000000
+A.1/4 reader
+  Figure 4: ML_DSA_65
+A.1/5 Crypto.Jose.algorithmMaterial, Crypto.Jose.Signed.check
+  { "priv": "0000000000000000000000000000000000000000000000000000000000000
+A.1/6 reader
+  Figure 5: ML_DSA_87
+A.2/1 Crypto.Jose.CoseKey.of, Crypto.Jose.CoseKey.verifies
+  { "priv": "0000000000000000000000000000000000000000000000000000000000000
+A.2/2 reader
+  Figure 6: ML_DSA_44
+A.2/3 Crypto.Jose.CoseKey.of, Crypto.Jose.CoseKey.verifies
+  { "priv": "0000000000000000000000000000000000000000000000000000000000000
+A.2/4 reader
+  Figure 7: ML_DSA_65
+A.2/5 Crypto.Jose.CoseKey.of, Crypto.Jose.CoseKey.verifies
+  { "priv": "0000000000000000000000000000000000000000000000000000000000000
+A.2/6 reader
+  Figure 8: ML_DSA_87

@@ -7,9 +7,11 @@
 mod acvp;
 mod ascii_der;
 mod cavp;
+mod diagnostic;
 mod examples;
 mod files;
 mod held;
+mod jose;
 mod json;
 mod judge;
 mod limbo;

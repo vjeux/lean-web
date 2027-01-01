@@ -3146,7 +3146,7 @@ license = "IETF Trust's Legal Provisions, with Simplified BSD for code (its sect
 
 [rfc7515]
 title = "RFC 7515, JSON Web Signature (JWS)"
-used-by = ["coverage"]
+used-by = ["coverage", "conformance crypto/printed"]
 latest = { fixed = "an RFC does not change" }
 
 [rfc7515.versions.2015-05]
@@ -3156,7 +3156,7 @@ license = "IETF Trust's Legal Provisions, with Simplified BSD for code (its sect
 
 [rfc7517]
 title = "RFC 7517, JSON Web Key (JWK)"
-used-by = ["coverage"]
+used-by = ["coverage", "conformance crypto/printed"]
 latest = { fixed = "an RFC does not change" }
 
 [rfc7517.versions.2015-05]
@@ -3176,7 +3176,7 @@ license = "IETF Trust's Legal Provisions, with Simplified BSD for code (its sect
 
 [rfc7519]
 title = "RFC 7519, JSON Web Token (JWT)"
-used-by = ["coverage"]
+used-by = ["coverage", "conformance crypto/printed"]
 latest = { fixed = "an RFC does not change" }
 
 [rfc7519.versions.2015-05]
@@ -3196,7 +3196,7 @@ license = "IETF Trust's Legal Provisions, with Simplified BSD for code (its sect
 
 [rfc7638]
 title = "RFC 7638, JSON Web Key (JWK) Thumbprint"
-used-by = ["coverage"]
+used-by = ["coverage", "conformance crypto/printed"]
 latest = { fixed = "an RFC does not change" }
 
 [rfc7638.versions.2015-09]
@@ -3276,7 +3276,7 @@ license = "IETF Trust's Legal Provisions (its section \"Copyright Notice\")"
 
 [rfc8037]
 title = "RFC 8037, CFRG Elliptic Curve Diffie-Hellman (ECDH) and Signatures in JSON Object Signing and Encryption (JOSE)"
-used-by = ["coverage"]
+used-by = ["coverage", "conformance crypto/printed"]
 latest = { fixed = "an RFC does not change" }
 
 [rfc8037.versions.2017-01]
@@ -3396,7 +3396,7 @@ license = "IETF Trust's Legal Provisions, with Simplified BSD for code (its sect
 
 [rfc8949]
 title = "RFC 8949, Concise Binary Object Representation (CBOR)"
-used-by = ["coverage"]
+used-by = ["coverage", "conformance crypto/printed"]
 latest = { fixed = "an RFC does not change" }
 
 [rfc8949.versions.2020-12]
@@ -3416,7 +3416,7 @@ license = "IETF Trust's Legal Provisions (its section \"Copyright Notice\")"
 
 [rfc9052]
 title = "RFC 9052, CBOR Object Signing and Encryption (COSE): Structures and Process"
-used-by = ["coverage"]
+used-by = ["coverage", "conformance crypto/printed"]
 latest = { fixed = "an RFC does not change" }
 
 [rfc9052.versions.2022-08]
@@ -3656,7 +3656,7 @@ license = "IETF Trust's Legal Provisions, with Revised BSD for code (its section
 
 [rfc9964]
 title = "RFC 9964, ML-DSA for JSON Object Signing and Encryption (JOSE) and CBOR Object Signing and Encryption (COSE)"
-used-by = ["coverage"]
+used-by = ["coverage", "conformance crypto/printed"]
 latest = { fixed = "an RFC does not change" }
 
 [rfc9964.versions.2026-05]
@@ -7528,7 +7528,7 @@ license = "W3C Software and Document License"
 
 [webauthn-3]
 title = "Web Authentication: An API for accessing Public Key Credentials - Level 3"
-used-by = ["coverage"]
+used-by = ["coverage", "conformance crypto/printed"]
 latest = { page = "https://www.w3.org/standards/history/webauthn-3/", pattern = "-webauthn-3-{version}/" }
 
 [webauthn-3.versions.20260825]

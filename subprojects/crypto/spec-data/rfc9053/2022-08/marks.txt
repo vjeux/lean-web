@@ -102,16 +102,32 @@
   Table 1: ECDSA Algorithm Values
 2.1/13 reader
   This document requires that the curves be encoded using the "EC2" (two
+2.1/14 Crypto.Jose.Algorithm.verifies, Crypto.Jose.Algorithm.sign
+  Implementations need to check that the key type and curve are correct
 2.1/15 reader
   Future documents may define it to work with other curves and key types in
 2.1/16 reader
   In order to promote interoperability, it is suggested that SHA-256 be
 2.1/17 reader
   This is aligned with the recommendation in Section 4 of [RFC5480].
+2.1/18 Crypto.Jose.pairOctets
+  The signature algorithm results in a pair of integers (R, S).
+2.1/19 Crypto.Jose.pairOctets
+  These integers will be the same length as the length of the key used for
+2.1/20 Crypto.Jose.pairOctets
+  The signature is encoded by converting the integers into byte strings of
+2.1/21 Crypto.Jose.pairOctets
+  The length is rounded up to the nearest byte and is left padded with zero
+2.1/22 Crypto.Jose.pairOctets
+  The two integers are then concatenated together to form a byte string
 2.1/23 head
   Using the function defined in [RFC8017], the signature is:
 2.1/26 head
   When using a COSE key for this algorithm, the following checks are made:
+2.1/27 Crypto.Jose.Algorithm.verifies
+  * The "kty" field MUST be present, and it MUST be "EC2".
+2.1/28 Crypto.Jose.CoseKey.allows
+  * If the "alg" field is present, it MUST match the ECDSA signature
 2.1.1/1 reader
   The security strength of the signature is no greater than the minimum of
 2.1.1/2 reader
@@ -166,6 +182,12 @@
   [RFC8032] describes the method of encoding the signature value.
 2.2/14 head
   When using a COSE key for this algorithm, the following checks are made:
+2.2/15 Crypto.Jose.Algorithm.verifies
+  * The "kty" field MUST be present, and it MUST be "OKP" (Octet Key Pair).
+2.2/16 Crypto.Jose.Algorithm.verifies
+  * The "crv" field MUST be present, and it MUST be a curve defined for
+2.2/17 Crypto.Jose.CoseKey.allows
+  * If the "alg" field is present, it MUST match "EdDSA".
 2.2.1/1 out it says what others may consider
   Public values are computed differently in EdDSA and Elliptic Curve
 2.2.1/2 out it says what others may consider
@@ -188,6 +210,8 @@
   However, there are some circumstances in which private keys may be
 7/8 reader
   Examples include: entities that have poor random number generation,
+7/9 Crypto.Jose.CoseKey.of
+  Key types are identified by the "kty" member of the COSE_Key object.
 7/10 reader
   In this document, we define four values for the member:
 7/12 head
@@ -206,14 +230,38 @@
   The latter encoding has not been recommended by the IETF due to potential
 7.1.1/3 reader
   However, for operations in constrained environments, the ability to
+7.1.1/4 Crypto.Jose.CoseKey.of
+  For EC keys with both coordinates, the "kty" member is set to 2 (EC2).
 7.1.1/5 reader
   The key parameters defined in this section are summarized in Table 19.
 7.1.1/6 head
   The members that are defined for this key type are:
+7.1.1/7 Crypto.Jose.ec2Material
+  crv: This contains an identifier of the curve to be used with the key.
 7.1.1/8 reader
   The curves defined in this document for this key type can be found in
 7.1.1/9 reader
   Other curves may be registered in the future, and private curves can be
+7.1.1/10 Crypto.Jose.ec2Material
+  x: This contains the x-coordinate for the EC point.
+7.1.1/11 Crypto.Jose.ec2Material
+  The integer is converted to a byte string as defined in [SEC1].
+7.1.1/12 Crypto.Jose.ec2Material
+  Leading- zero octets MUST be preserved.
+7.1.1/13 Crypto.Jose.ec2Material
+  y: This contains either the sign bit or the value of the y-coordinate for
+7.1.1/14 Crypto.Jose.ec2Material
+  When encoding the value y, the integer is converted to a byte string (as
+7.1.1/15 Crypto.Jose.ec2Material
+  Leading-zero octets MUST be preserved.
+7.1.1/17 Crypto.Jose.ec2Material
+  Compute the sign bit as laid out in the Elliptic-Curve-Point-
+7.1.1/19 Crypto.Jose.ec2Material
+  The encoding of the infinity point is not supported.
+7.1.1/20 Crypto.Jose.ec2Material
+  d: This contains the private key.
+7.1.1/23 Crypto.Jose.ec2Material
+  For private keys, it is RECOMMENDED that "x" and "y" also be present, but
 7.1.1/25 head
   Table 19: EC Key Parameters
 7.2/1 reader
@@ -226,46 +274,162 @@
   The key parameters defined in this section are summarized in Table 20.
 7.2/5 head
   The members that are defined for this key type are:
+7.2/6 Crypto.Jose.okpMaterial
+  crv: This contains an identifier of the curve to be used with the key.
 7.2/7 reader
   The curves defined in this document for this key type can be found in
 7.2/8 reader
   Other curves may be registered in the future, and private curves can be
+7.2/9 Crypto.Jose.okpMaterial
+  x: This contains the public key.
+7.2/10 Crypto.Jose.okpMaterial
+  The byte string contains the public key as defined by the algorithm.
 7.2/11 reader
   (For X25519, internally it is a little-endian integer.)
+7.2/12 Crypto.Jose.okpMaterial
+  d: This contains the private key.
+7.2/15 Crypto.Jose.okpMaterial
+  For private keys, it is RECOMMENDED that "x" also be present, but it can
 7.2/17 head
   Table 20: Octet Key Pair Parameters
 7.3/1 reader
   Occasionally, it is required that a symmetric key be transported between
 7.3/2 reader
   This key structure allows for that to happen.
+7.3/3 Crypto.Jose.CoseKey.of
+  For symmetric keys, the "kty" member is set to 4 ("Symmetric").
 7.3/4 head
   The member that is defined for this key type is:
+7.3/5 Crypto.Jose.CoseKey.of
+  k: This contains the value of the key.
 7.3/6 reader
   This key structure does not have a form that contains only public
 7.3/7 out it says what others may consider
   As it is expected that this key structure is going to be transmitted,
 7.3/10 head
   Table 21: Symmetric Key Parameters
+8/1 out nothing that a browser or Node does reaches it
+  The capabilities of an algorithm or key type need to be specified in some
 8/2 reader
   This has a counterpart in the S/MIME specifications, where
 8/3 reader
   This document defines the same concept for COSE.
+8/4 out nothing that a browser or Node does reaches it
+  The algorithm identifier is not included in the capabilities data, as it
+8/5 out nothing that a browser or Node does reaches it
+  The key type identifier is included in the capabilities data, as it is
+8/6 out nothing that a browser or Node does reaches it
+  Two different types of capabilities are defined: capabilities for
+8/7 out nothing that a browser or Node does reaches it
+  Once defined by registration with IANA, the list of capabilities for an
+8/8 out nothing that a browser or Node does reaches it
+  If it is later found that a new capability is needed for a key type or
+8/9 out nothing that a browser or Node does reaches it
+  As a general rule, the capabilities are going to map to
 8/10 reader
   An example of this is the HSS-LMS key type capabilities defined below,
+8/11 out nothing that a browser or Node does reaches it
+  The capability structure is an array of values; the values included in
+8/12 out nothing that a browser or Node does reaches it
+  For algorithm capabilities, the first element should always be a key type
+8/13 out nothing that a browser or Node does reaches it
+  This means that if one wishes to enumerate all of the capabilities for a
+8/14 out nothing that a browser or Node does reaches it
+  The last example of Section 8.3 provides a case where this is done by
+8/15 out nothing that a browser or Node does reaches it
+  For a key, the first element should be the key type value.
+8/16 out nothing that a browser or Node does reaches it
+  While this means that the key type value will be duplicated if both an
+8.1/1 out nothing that a browser or Node does reaches it
+  For the current set of algorithms in the registry other than IV-
 8.1/2 reader
   It is expected that future registered algorithms could have zero, one, or
 8.2/1 head
   There are a number of pre-existing key types; the following deals with
 8.2/2 head
   * OKP, EC2: The list of capabilities is:
+8.2/3 out nothing that a browser or Node does reaches it
+  - The key type value.
+8.2/4 out nothing that a browser or Node does reaches it
+  (1 for OKP or 2 for EC2.)
+8.2/5 out nothing that a browser or Node does reaches it
+  - One curve for that key type from the "COSE Elliptic Curves" registry.
 8.2/6 head
   * RSA: The list of capabilities is:
+8.2/7 out nothing that a browser or Node does reaches it
+  - The key type value (3).
 8.2/8 head
   * Symmetric: The list of capabilities is:
+8.2/9 out nothing that a browser or Node does reaches it
+  - The key type value (4).
 8.2/10 head
   * HSS-LMS: The list of capabilities is:
+8.2/11 out nothing that a browser or Node does reaches it
+  - The key type value (5).
+8.2/12 out nothing that a browser or Node does reaches it
+  - Algorithm identifier for the underlying hash function from the "COSE
 8.2/13 head
   * WalnutDSA: The list of capabilities is:
+8.2/14 out nothing that a browser or Node does reaches it
+  - The key type value (6).
+8.2/15 out nothing that a browser or Node does reaches it
+  - The N value (group and matrix size) for the key, a uint.
+8.2/16 out nothing that a browser or Node does reaches it
+  - The q value (finite field order) for the key, a uint.
+8.3/1 out nothing that a browser or Node does reaches it
+  Capabilities can be used in a key derivation process to make sure that
+8.3/2 out nothing that a browser or Node does reaches it
+  The three examples below show different ways that one might utilize
+8.3/3 out nothing that a browser or Node does reaches it
+  * Only an algorithm capability: This is useful if the protocol wants to
+8.3/4 out nothing that a browser or Node does reaches it
+  This requires that the algorithm identifier be specified in the protocol.
+8.3/5 out nothing that a browser or Node does reaches it
+  See the first example.
+8.3/6 out nothing that a browser or Node does reaches it
+  * Only a key type capability: This is useful if the protocol wants to
+8.3/7 out nothing that a browser or Node does reaches it
+  See the second example.
+8.3/8 out nothing that a browser or Node does reaches it
+  * Both algorithm and key type capabilities: This is used if the protocol
+8.3/9 out nothing that a browser or Node does reaches it
+  As with the first example, the algorithm identifier needs to be specified
+8.3/10 out nothing that a browser or Node does reaches it
+  See the third example, which just concatenates the two capabilities
+8.3/11 out nothing that a browser or Node does reaches it
+  Algorithm ES256
+8.3/12 out nothing that a browser or Node does reaches it
+  0x8102 / [2 \ EC2 \ ] /
+8.3/13 out nothing that a browser or Node does reaches it
+  Key type EC2 with P-256 curve:
+8.3/14 out nothing that a browser or Node does reaches it
+  0x820201 / [2 \ EC2 \, 1 \ P-256 \] /
+8.3/15 out nothing that a browser or Node does reaches it
+  ECDH-ES + A256KW with an X25519 curve:
+8.3/16 out nothing that a browser or Node does reaches it
+  0x8101820104 / [1 \ OKP \],[1 \ OKP \, 4 \ X25519 \] /
+8.3/17 out nothing that a browser or Node does reaches it
+  The capabilities can also be used by an entity to advertise what it is
+8.3/18 out nothing that a browser or Node does reaches it
+  The decoded example below is one of many encodings that could be used for
+8.3/19 out nothing that a browser or Node does reaches it
+  Each array element includes three fields: the algorithm identifier, one
+8.3/20 out nothing that a browser or Node does reaches it
+  [ [-8 / EdDSA /, [1 / OKP key type /], [ [1 / OKP /, 6 / Ed25519 / ], [1
+8.3/21 out nothing that a browser or Node does reaches it
+  Examining the above:
+8.3/22 out nothing that a browser or Node does reaches it
+  * The first element indicates that the entity supports EdDSA with curves
+8.3/23 out nothing that a browser or Node does reaches it
+  * The second element indicates that the entity supports ECDSA with
+8.3/24 out nothing that a browser or Node does reaches it
+  * The third element indicates that the entity supports Ephemeral- Static
+8.3/25 out nothing that a browser or Node does reaches it
+  The entity can support the P-256 curve with an EC2 key type and the
+8.3/26 out nothing that a browser or Node does reaches it
+  * The last element indicates that the entity supports AES-GCM of 128 bits
+8.3/27 out nothing that a browser or Node does reaches it
+  The entity does not advertise that it supports any MAC algorithms.
 9/1 reader
   This document limits the restrictions it imposes on how the CBOR Encoder
 9/2 reader
@@ -274,8 +438,14 @@
   It has been narrowed down to the following restrictions:
 9/4 reader
   * The restriction applies to the encoding of the COSE_KDF_Context.
+9/5 Crypto.Encoding.Cbor.writeHead, Crypto.Encoding.Cbor.written
+  * Encoding MUST be done using definite lengths, and the length of the
 9/6 reader
   This means that the integer 1 is encoded as "0x01" and not "0x1801".
+9/7 Crypto.Jose.writeCoseKey
+  * Applications MUST NOT generate messages with the same label used twice
+9/8 Crypto.Jose.CoseKey.of, Crypto.Encoding.Cbor.Item.isValid
+  Applications MUST NOT parse and process messages with the same label used
 9/9 reader
   Applications can enforce the parse-and-process requirement by using
 10/1 reader
@@ -284,6 +454,8 @@
   IANA has added a new column in the "COSE Key Types" registry.
 10.1/2 reader
   The new column is labeled "Capabilities" and has been populated according
+10.1/3 Crypto.Jose.CoseKey.of
+  +=======+===========+============================+ | Value | Name |
 10.1/4 head
   Table 22: Key Type Capabilities
 10.2/1 reader
@@ -374,6 +546,8 @@
   Binding a key to a single algorithm prevents these problems.
 11/18 reader
   Key creators and key consumers are strongly encouraged to not only create
+11/19 Crypto.Jose.CoseKey.allows
+  In addition to checking that algorithms are correct, the key form needs
 11/20 reader
   Do not use an "EC2" key where an "OKP" key is expected.
 11/21 out it says what others may consider

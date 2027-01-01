@@ -22,16 +22,26 @@
   A new key type (kty) value "OKP" (Octet Key Pair) is defined for public
 2/2 head
   It has the following parameters:
+2/3 Crypto.Jose.materialOf
+  o The parameter "kty" MUST be "OKP".
+2/7 Crypto.Jose.publicMembers
+  This parameter MUST NOT be present for public keys.
 2/8 reader
   Note: Do not assume that there is an underlying elliptic curve, despite
 2/9 reader
   (For instance, this key type could be extended to represent
+2/10 Crypto.Jose.Material.thumbprintInput
+  When calculating JWK Thumbprints [RFC7638], the three public key fields
 3.1/1 reader
   For the purpose of using the Edwards-curve Digital Signature Algorithm
 3.1/2 head
   The following key subtypes are defined here for use with EdDSA:
+3.1/4 Crypto.Jose.Algorithm.verifies, Crypto.Jose.algorithms
+  The key type used with these keys is "OKP" and the algorithm used for
 3.1/5 out it asks something of authors, and nothing of who reads what they make
   These subtypes MUST NOT be used for Elliptic Curve Diffie-Hellman
+3.1/6 Crypto.Jose.Algorithm.verifies, Crypto.Jose.algorithms
+  The EdDSA variant used is determined by the subtype of the key (Ed25519
 3.1.1/1 Crypto.Ed25519.sign
   Signing for these is performed by applying the signing algorithm defined
 3.1.1/2 Crypto.Ed25519.sign
@@ -138,6 +148,8 @@
   o Algorithm Analysis Documents(s): [RFC8032]
 5/33 head
   The following has been added to the "JSON Web Key Elliptic Curve"
+5/34 Crypto.Jose.octetCurves
+  o Curve Name: "Ed25519"
 5/35 reader
   o Curve Description: Ed25519 signature algorithm key pairs
 5/36 reader
@@ -146,6 +158,8 @@
   o Change Controller: IESG
 5/38 reader
   o Specification Document(s): Section 3.1 of RFC 8037
+5/39 Crypto.Jose.octetCurves
+  o Curve Name: "Ed448"
 5/40 reader
   o Curve Description: Ed448 signature algorithm key pairs
 5/41 reader
@@ -154,6 +168,8 @@
   o Change Controller: IESG
 5/43 reader
   o Specification Document(s): Section 3.1 of RFC 8037
+5/44 Crypto.Jose.octetCurves
+  o Curve name: "X25519"
 5/45 reader
   o Curve Description: X25519 function key pairs
 5/46 reader
@@ -164,6 +180,8 @@
   o Specification Document(s): Section 3.2 of RFC 8037
 5/49 reader
   o Analysis Documents(s): [RFC7748]
+5/50 Crypto.Jose.octetCurves
+  o Curve Name: "X448"
 5/51 reader
   o Curve Description: X448 function key pairs
 5/52 reader
@@ -174,3 +192,83 @@
   o Specification Document(s): Section 3.2 of RFC 8037
 5/55 reader
   o Analysis Documents(s): [RFC7748]
+A/1 reader
+  To the extent possible, these examples use material taken from test
+A.1/1 Crypto.Jose.octetMaterial
+  {"kty":"OKP","crv":"Ed25519",
+A.1/2 Crypto.Jose.octetMaterial
+  The hexadecimal dump of private key is:
+A.1/3 Crypto.Jose.octetMaterial
+  9d 61 b1 9d ef fd 5a 60 ba 84 4a f4 92 ec 2c c4 44 49 c5 69 7b 32 69 19
+A.1/4 Crypto.Jose.octetMaterial
+  And of the public key is:
+A.1/5 Crypto.Jose.octetMaterial
+  d7 5a 98 01 82 b1 0a b7 d5 4b fe d3 c9 64 07 3a 0e e1 72 f3 da a6 23 25
+A.2/1 Crypto.Jose.octetMaterial
+  This is the public part of the previous private key (which just omits
+A.2/2 Crypto.Jose.octetMaterial
+  {"kty":"OKP","crv":"Ed25519",
+A.3/1 Crypto.Jose.Material.thumbprintInput
+  The JWK Thumbprint canonicalization of the two examples above (with a
+A.3/2 Crypto.Jose.Material.thumbprintInput
+  {"crv":"Ed25519","kty":"OKP","x":"11qYAYKxCrfVS_7TyWQHOg7hcvPapiMlrwI
+A.3/3 Crypto.Jose.Material.thumbprint
+  Which has the SHA-256 hash (in hexadecimal) of
+A.4/1 Crypto.Jose.signWritten
+  The JWS protected header is:
+A.4/2 Crypto.Jose.signWritten
+  {"alg":"EdDSA"}
+A.4/3 Crypto.Jose.signWritten
+  This has the base64url encoding of:
+A.4/4 Crypto.Jose.signWritten
+  eyJhbGciOiJFZERTQSJ9
+A.4/5 Crypto.Jose.Jws.of
+  The payload is (text):
+A.4/6 Crypto.Jose.Jws.of
+  Example of Ed25519 signing
+A.4/7 Crypto.Jose.Jws.of
+  This has the base64url encoding of:
+A.4/8 Crypto.Jose.Jws.of
+  RXhhbXBsZSBvZiBFZDI1NTE5IHNpZ25pbmc
+A.4/9 Crypto.Jose.signingInput
+  The JWS signing input is (a concatenation of base64url encoding of the
+A.4/10 Crypto.Jose.signingInput
+  eyJhbGciOiJFZERTQSJ9.RXhhbXBsZSBvZiBFZDI1NTE5IHNpZ25pbmc
+A.4/11 Crypto.Jose.Algorithm.sign
+  Applying the Ed25519 signing algorithm using the private key, public key,
+A.4/12 Crypto.Jose.Algorithm.sign
+  86 0c 98 d2 29 7f 30 60 a3 3f 42 73 96 72 d6 1b 53 cf 3a de fe d3 d3 c6
+A.4/13 Crypto.Jose.Algorithm.sign
+  Converting this to base64url yields:
+A.4/14 Crypto.Jose.Algorithm.sign
+  hgyY0il_MGCjP0JzlnLWG1PPOt7-09PGcvMg3AIbQR6dWbhijcNR4ki4iylGjg5BhVsPt
+A.4/15 Crypto.Jose.Jws.writeCompact
+  So the compact serialization of the JWS is (a concatenation of signing
+A.4/16 Crypto.Jose.Jws.writeCompact
+  eyJhbGciOiJFZERTQSJ9.RXhhbXBsZSBvZiBFZDI1NTE5IHNpZ25pbmc.hgyY0il_MGCj
+A.5/1 Crypto.Jose.Jws.readCompact
+  The JWS from the example above is:
+A.5/2 Crypto.Jose.Jws.readCompact
+  eyJhbGciOiJFZERTQSJ9.RXhhbXBsZSBvZiBFZDI1NTE5IHNpZ25pbmc.hgyY0il_MGCj
+A.5/3 Crypto.Jose.Jws.readCompact
+  This has 2 dots in it, so it might be valid a JWS.
+A.5/4 Crypto.Jose.headerOf
+  Base64url decoding the protected header yields:
+A.5/5 Crypto.Jose.headerOf
+  {"alg":"EdDSA"}
+A.5/6 Crypto.Jose.Algorithm.verifies
+  So this is an EdDSA signature.
+A.5/7 Crypto.Jose.Algorithm.verifies
+  Now the key has: "kty":"OKP" and "crv":"Ed25519", so the signature is
+A.5/8 Crypto.Jose.signingInput
+  The signing input is the part before the second dot:
+A.5/9 Crypto.Jose.signingInput
+  eyJhbGciOiJFZERTQSJ9.RXhhbXBsZSBvZiBFZDI1NTE5IHNpZ25pbmc
+A.5/10 Crypto.Jose.Algorithm.verifies
+  Applying the Ed25519 verification algorithm to the public key, JWS
+A.5/11 Crypto.Jose.Algorithm.verifies
+  So the signature is valid.
+A.5/12 Crypto.Jose.Jws.readCompact
+  The message is the base64url decoding of the part between the dots:
+A.5/13 Crypto.Jose.Jws.readCompact; issue jose-examples
+  Example of Ed25519 Signing

@@ -273,6 +273,39 @@ def b : PrivateKey := .x25519 (ofNatLE 32 7654321)
 
 There are keys of RSA, DSA, Diffie-Hellman, all curves, Ed25519, Ed448, X25519, X448, ML-DSA, SLH-DSA and ML-KEM. `Crypto.Pkix.Passwords` has private keys under a password (PBES2 with AES), and `Crypto.Encoding.Base` the bases 64, 32 and 16.
 
+**JSON Web Keys, signatures and tokens.** `WebKey.read` and `WebKey.write` are for keys, `Jws.readCompact`, `Jws.readJson` and `Jws.check` for signatures, and `Token.read` and `Token.write` for tokens. Who checks one says what is acceptable: nothing is taken that nothing secures, and no parameter that the header calls critical, unless an argument says so. This key signs a text, and its public half checks that:
+
+```lean
+import Crypto.Jose.Tokens
+
+open Crypto Crypto.Jose
+
+/-- The first key that RFC 8037 prints, in its appendix A.1. -/
+def printed : String := "{\"kty\":\"OKP\",\"crv\":\"Ed25519\",\"d\":\"nWGxne_9WmC6hEr0kuwsxERJxWl7MmkZcDusAxyuf2A\",\"x\":\"11qYAYKxCrfVS_7TyWQHOg7hcvPapiMlrwIaaPcHURo\"}"
+
+def own : Option WebKey := (WebKey.read printed).toOption
+def half : Option WebKey := own.bind fun own => own.material.public?.map fun key => { material := .publicKey key }
+
+-- What the key's name is made of (RFC 7638), which is the same for both halves:
+#eval half.bind (·.material.thumbprintInput)
+-- some "{\"crv\":\"Ed25519\",\"kty\":\"OKP\",\"x\":\"11qYAYKxCrfVS_7TyWQHOg7hcvPapiMlrwIaaPcHURo\"}"
+
+/-- A token that ends at second 100. -/
+def token : Option String := Token.write "{\"iss\":\"me\",\"exp\":100}" "{\"alg\":\"EdDSA\"}" own
+
+/-- Who wrote a token, for somebody who has the public key, at some time. -/
+def issuer (now : Nat) : Option String := do
+  let claims := (← (Token.read (← token) half.toList).toOption).claims
+  if (claims.wrong? now).isNone then claims.issuer else none
+
+#eval issuer 99
+-- some "me"
+#eval issuer 100
+-- none
+```
+
+`Crypto.Jose.CoseKeys` reads and writes keys of COSE, which is what an authenticator of Web Authentication gives, and `Crypto.Encoding.Cbor` and `Crypto.Encoding.Json` have what they are written in.
+
 **Prove something about it:**
 
 ```lean
@@ -288,7 +321,7 @@ example (key nonce text aad sealed : ByteArray) (h : ChaCha20Poly1305.encrypt ke
 
 There are also CBC, CTR and key wrap (`Crypto.Cipher.Cbc`, `Crypto.Cipher.Ctr`, `Crypto.Cipher.KeyWrap`), RC4 for old files (`Crypto.Cipher.Rc4`), HKDF (`Crypto.Kdf.Hkdf`), ECDH on P-256, P-384 and P-521 (`Crypto.Curve.Ecdh`), X448 (`Crypto.Curve.X448`), RSA (`Crypto.Rsa.Schemes`), DSA (`Crypto.Dsa.Dsa`), ML-DSA (`Crypto.Lattice.MlDsa`) and SLH-DSA (`Crypto.HashBased.SlhDsa`).
 
-**Not there yet:** JSON Web Keys and COSE's keys, PKCS #12, OCSP, timestamps of certificates, TLS, SM2 to SM4, Argon2, OCB, and most of what only Node has; the [plan](specs/063-cryptography/plan.md) has the whole list. This library says what the right answers are, to compare with and to prove things about. It isn't made to keep secrets from somebody who measures how long it takes.
+**Not there yet:** PKCS #12, OCSP, timestamps of certificates, TLS, SM2 to SM4, Argon2, OCB, and most of what only Node has; the [plan](specs/063-cryptography/plan.md) has the whole list. This library says what the right answers are, to compare with and to prove things about. It isn't made to keep secrets from somebody who measures how long it takes.
 
 - [Spec 063](specs/063-cryptography/spec.md) says what it has to do, and which tests hold it to that.
 - `lean/Crypto/` is its library, `Crypto`. It imports nothing but Lean's own library.
@@ -318,7 +351,7 @@ To look for paths among the certificates of C2SP's x509-limbo and NIST's PKITS:
 cargo xtask conformance crypto/x509
 ```
 
-To read the keys and the certificates that the RFCs themselves print:
+To read the keys, certificates, signatures, tokens and items of CBOR that the texts themselves print:
 
 ```
 cargo xtask conformance crypto/printed

@@ -36,15 +36,19 @@ run ecdh_secp224r1
 run ecdh_secp224r1_ecpoint
 run ecdh_secp224r1_pem
 run ecdh_secp256k1
+run ecdh_secp256k1_webcrypto
 run ecdh_secp256r1
 run ecdh_secp256r1_ecpoint
 run ecdh_secp256r1_pem
+run ecdh_secp256r1_webcrypto
 run ecdh_secp384r1
 run ecdh_secp384r1_ecpoint
 run ecdh_secp384r1_pem
+run ecdh_secp384r1_webcrypto
 run ecdh_secp521r1
 run ecdh_secp521r1_ecpoint
 run ecdh_secp521r1_pem
+run ecdh_secp521r1_webcrypto
 run ecdh_sect283k1
 run ecdh_sect283r1
 run ecdh_sect409k1
@@ -141,6 +145,9 @@ run hmac_sha3_512
 run hmac_sha512
 run hmac_sha512_224
 run hmac_sha512_256
+run json_web_crypto
+run json_web_key
+run json_web_signature
 run mldsa_44_sign_noseed
 run mldsa_44_sign_seed
 run mldsa_44_verify
@@ -267,9 +274,11 @@ run rsa_three_primes_oaep_3072_sha224_mgf1sha224
 run rsa_three_primes_oaep_4096_sha256_mgf1sha256
 run x25519
 run x25519_asn
+run x25519_jwk
 run x25519_pem
 run x448
 run x448_asn
+run x448_jwk
 run x448_pem
 
 timeout: out of time

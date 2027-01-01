@@ -76,7 +76,10 @@ megabytes = 400
 # The keys and certificates that the texts print in PEM (spec 063 FR9, FR10).
 [package.metadata.suites.printed]
 runner = "lean-web-crypto"
-inputs = ["rfc7468", "rfc8410", "rfc9879", "rfc9881", "rfc9909", "rfc9935"]
+inputs = [
+  "rfc7468", "rfc7515", "rfc7517", "rfc7519", "rfc7638", "rfc8037", "rfc8410", "rfc8949", "rfc9052", "rfc9879", "rfc9881", "rfc9909", "rfc9935",
+  "rfc9964", "webauthn-3",
+]
 seconds = 60
 megabytes = 400
 

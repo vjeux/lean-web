@@ -44,14 +44,28 @@
   JWS Payload The sequence of octets to be secured -- a.k.a. the message.
 2/6 reader
   The payload can contain an arbitrary sequence of octets.
+2/7 Crypto.Jose.Signed
+  JWS Signature Digital signature or MAC over the JWS Protected Header and
 2/8 reader
   Header Parameter A name/value pair that is member of the JOSE Header.
+2/9 Crypto.Jose.Signed
+  JWS Protected Header JSON object that contains the Header Parameters that
+2/10 Crypto.Jose.Signed
+  For the JWS Compact Serialization, this comprises the entire JOSE Header.
+2/11 Crypto.Jose.Signed
+  For the JWS JSON Serialization, this is one component of the JOSE Header.
+2/12 Crypto.Jose.Signed
+  JWS Unprotected Header JSON object that contains the Header Parameters
 2/13 reader
   This can only be present when using the JWS JSON Serialization.
+2/14 Crypto.Jose.base64urlOf, Crypto.Jose.octetsOf
+  Base64url Encoding Base64 encoding using the URL- and filename-safe
 2/15 reader
   Note that the base64url encoding of the empty octet sequence is the empty
 2/16 reader
   (See Appendix C for notes on implementing base64url encoding without
+2/17 Crypto.Jose.signingInput
+  JWS Signing Input The input to the digital signature or MAC computation.
 2/20 reader
   JWS Compact Serialization A representation of the JWS as a compact,
 2/21 reader
@@ -60,20 +74,36 @@
   Unlike the JWS Compact Serialization, the JWS JSON Serialization enables
 2/23 reader
   This representation is neither optimized for compactness nor URL- safe.
+2/24 Crypto.Jose.Signed.check
+  Unsecured JWS A JWS that provides no integrity protection.
+2/25 Crypto.Jose.Signed.check
+  Unsecured JWSs use the "alg" value "none".
 2/26 reader
   Collision-Resistant Name A name in a namespace that enables names to be
 2/27 reader
   Examples of collision-resistant namespaces include: Domain Names, Object
 2/28 reader
   When using an administratively delegated namespace, the definer of a name
+2/29 Crypto.Jose.isStringOrUri
+  StringOrURI A JSON string value, with the additional requirement that
+2/30 Crypto.Jose.isStringOrUri
+  StringOrURI values are compared as case-sensitive strings with no
 2/31 reader
   The terms "JSON Web Encryption (JWE)", "JWE Compact Serialization", and
 2/32 reader
   The terms "Digital Signature" and "Message Authentication Code (MAC)" are
 3/1 reader
   JWS represents digitally signed or MACed content using JSON data
+3/2 Crypto.Encoding.Json.skip
+  These JSON data structures MAY contain whitespace and/or line breaks
 3/3 head
   A JWS represents these logical values (each of which is defined in
+3/4 Crypto.Jose.Jws
+  o JOSE Header
+3/5 Crypto.Jose.Jws
+  o JWS Payload
+3/6 Crypto.Jose.Jws
+  o JWS Signature
 3/7 head
   For a JWS, the JOSE Header members are the union of the members of these
 3/8 reader
@@ -82,12 +112,32 @@
   o JWS Unprotected Header
 3/10 reader
   This document defines two serializations for JWSs: a compact, URL- safe
+3/11 Crypto.Jose.base64urlOf, Crypto.Jose.signedOf
+  In both serializations, the JWS Protected Header, JWS Payload, and JWS
+3.1/1 Crypto.Jose.Jws.writeCompact, Crypto.Jose.Jws.readCompact
+  In the JWS Compact Serialization, no JWS Unprotected Header is used.
+3.1/2 Crypto.Jose.Jws.writeCompact, Crypto.Jose.Jws.readCompact
+  In this case, the JOSE Header and the JWS Protected Header are the same.
 3.1/3 head
   In the JWS Compact Serialization, a JWS is represented as the
+3.1/4 Crypto.Jose.Jws.writeCompact, Crypto.Jose.Jws.readCompact
+  BASE64URL(UTF8(JWS Protected Header)) || '.' || BASE64URL(JWS Payload) ||
 3.1/5 reader
   See Section 7.1 for more information about the JWS Compact Serialization.
+3.2/1 Crypto.Jose.signedOf
+  In the JWS JSON Serialization, one or both of the JWS Protected Header
+3.2/2 Crypto.Jose.Signed.header
+  In this case, the members of the JOSE Header are the union of the members
 3.2/3 head
   In the JWS JSON Serialization, a JWS is represented as a JSON object
+3.2/4 Crypto.Jose.signedOf, Crypto.Jose.Jws.writeJson
+  o "protected", with the value BASE64URL(UTF8(JWS Protected Header))
+3.2/5 Crypto.Jose.signedOf, Crypto.Jose.Jws.writeJson
+  o "header", with the value JWS Unprotected Header
+3.2/6 Crypto.Jose.signedOf, Crypto.Jose.Jws.writeJson
+  o "payload", with the value BASE64URL(JWS Payload)
+3.2/7 Crypto.Jose.signedOf, Crypto.Jose.Jws.writeJson
+  o "signature", with the value BASE64URL(JWS Signature)
 3.2/8 reader
   The three base64url-encoded result strings and the JWS Unprotected Header
 3.2/9 reader
@@ -96,20 +146,70 @@
   The JWS JSON Serialization can also represent multiple signature and/or
 3.2/11 reader
   See Section 7.2 for more information about the JWS JSON Serialization.
+3.3/1 reader
+  This section provides an example of a JWS.
+3.3/2 reader
+  Its computation is described in more detail in Appendix A.1, including
+3.3/3 Crypto.Jose.headerOf, Crypto.Jose.signWritten
+  The following example JWS Protected Header declares that the encoded
+3.3/4 Crypto.Jose.headerOf, Crypto.Jose.signWritten
+  {"typ":"JWT", "alg":"HS256"}
+3.3/5 Crypto.Jose.headerOf, Crypto.Jose.signWritten
+  Encoding this JWS Protected Header as BASE64URL(UTF8(JWS Protected
+3.3/6 Crypto.Jose.headerOf, Crypto.Jose.signWritten
+  eyJ0eXAiOiJKV1QiLA0KICJhbGciOiJIUzI1NiJ9
+3.3/7 Crypto.Jose.Jws.of
+  The UTF-8 representation of the following JSON object is used as the JWS
+3.3/8 reader
+  (Note that the payload can be any content and need not be a
+3.3/9 Crypto.Jose.Jws.of
+  {"iss":"joe", "exp":1300819380, "http://example.com/is_root":true}
+3.3/10 Crypto.Jose.Jws.of
+  Encoding this JWS Payload as BASE64URL(JWS Payload) gives this value
+3.3/11 Crypto.Jose.Jws.of
+  eyJpc3MiOiJqb2UiLA0KICJleHAiOjEzMDA4MTkzODAsDQogImh0dHA6Ly9leGFt
+3.3/12 Crypto.Jose.Algorithm.sign, Crypto.Jose.signingInput
+  Computing the HMAC of the JWS Signing Input ASCII(BASE64URL(UTF8(JWS
+3.3/13 Crypto.Jose.Algorithm.sign, Crypto.Jose.signingInput
+  || BASE64URL(JWS Payload)) with the HMAC SHA-256 algorithm using the key
+3.3/14 Crypto.Jose.Algorithm.sign, Crypto.Jose.signingInput
+  dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk
+3.3/15 Crypto.Jose.Jws.writeCompact
+  Concatenating these values in the order Header.Payload.Signature with
+3.3/16 Crypto.Jose.Jws.writeCompact
+  eyJ0eXAiOiJKV1QiLA0KICJhbGciOiJIUzI1NiJ9 .
+3.3/17 reader
+  See Appendix A for additional examples, including examples using the JWS
 4/1 reader
   For a JWS, the members of the JSON object(s) representing the JOSE Header
+4/2 Crypto.Jose.Signed.wrong?
+  The Header Parameter names within the JOSE Header MUST be unique; JWS
+4/3 Crypto.Jose.wrongCritical?, Crypto.Jose.Signed.wrong?
+  Implementations are required to understand the specific Header Parameters
 4/4 reader
   All other Header Parameters defined by this specification that are not so
+4/5 Crypto.Jose.wrongCritical?
+  Unless listed as a critical Header Parameter, per Section 4.1.11, all
 4/6 reader
   There are three classes of Header Parameter names: Registered Header
 4.1/1 reader
   The following Header Parameter names for use in JWSs are registered in
 4.1/2 out it says how standards are to be written
   As indicated by the common registry, JWSs and JWEs share a common Header
+4.1.1/1 Crypto.Jose.Signed.check
+  The "alg" (algorithm) Header Parameter identifies the cryptographic
+4.1.1/2 Crypto.Jose.Signed.check
+  The JWS Signature value is not valid if the "alg" value does not
 4.1.1/3 out it says how standards are to be written
   "alg" values should either be registered in the IANA "JSON Web Signature
+4.1.1/4 Crypto.Jose.ofName
+  The "alg" value is a case- sensitive ASCII string containing a
+4.1.1/5 Crypto.Jose.Signed.wrong?, Crypto.Jose.Signed.check
+  This Header Parameter MUST be present and MUST be understood and
 4.1.1/6 reader
   A list of defined "alg" values for this use can be found in the IANA
+4.1.2/1 Crypto.Jose.Signed.keySource
+  The "jku" (JWK Set URL) Header Parameter is a URI [RFC3986] that refers
 4.1.2/2 out it asks something of authors, and nothing of who reads what they make
   The keys MUST be encoded as a JWK Set [JWK].
 4.1.2/3 out it asks something of authors, and nothing of who reads what they make
@@ -118,14 +218,22 @@
   Also, see Section 8 on TLS requirements.
 4.1.2/5 out it asks something of authors, and nothing of who reads what they make
   Use of this Header Parameter is OPTIONAL.
+4.1.3/2 Crypto.Jose.Signed.keySource
+  This key is represented as a JSON Web Key [JWK].
 4.1.3/3 out it asks something of authors, and nothing of who reads what they make
   Use of this Header Parameter is OPTIONAL.
+4.1.4/1 Crypto.Jose.isFor
+  The "kid" (key ID) Header Parameter is a hint indicating which key was
 4.1.4/2 reader
   This parameter allows originators to explicitly signal a change of key to
 4.1.4/3 reader
   The structure of the "kid" value is unspecified.
+4.1.4/4 Crypto.Jose.isFor
+  Its value MUST be a case-sensitive string.
 4.1.4/5 out it asks something of authors, and nothing of who reads what they make
   Use of this Header Parameter is OPTIONAL.
+4.1.5/1 Crypto.Jose.Signed.keySource
+  The "x5u" (X.509 URL) Header Parameter is a URI [RFC3986] that refers to
 4.1.5/2 out it asks something of authors, and nothing of who reads what they make
   The identified resource MUST provide a representation of the certificate
 4.1.5/3 out it asks something of authors, and nothing of who reads what they make
@@ -138,20 +246,36 @@
   Also, see Section 8 on TLS requirements.
 4.1.5/7 out it asks something of authors, and nothing of who reads what they make
   Use of this Header Parameter is OPTIONAL.
+4.1.6/1 Crypto.Jose.certificatesOf, Crypto.Jose.Signed.keySource
+  The "x5c" (X.509 certificate chain) Header Parameter contains the X.509
+4.1.6/2 Crypto.Jose.certificatesOf, Crypto.Jose.Signed.keySource
+  The certificate or certificate chain is represented as a JSON array of
+4.1.6/3 Crypto.Jose.certificatesOf, Crypto.Jose.Signed.keySource
+  Each string in the array is a base64-encoded (Section 4 of [RFC4648] --
+4.1.6/4 Crypto.Jose.certificatesOf, Crypto.Jose.Signed.keySource
+  The certificate containing the public key corresponding to the key used
 4.1.6/5 out it says what others may consider
   This MAY be followed by additional certificates, with each subsequent
+4.1.6/6 Crypto.Jose.KeySource.validated
+  The recipient MUST validate the certificate chain according to RFC 5280
 4.1.6/7 out it asks something of authors, and nothing of who reads what they make
   Use of this Header Parameter is OPTIONAL.
 4.1.6/8 reader
   See Appendix B for an example "x5c" value.
+4.1.7/1 Crypto.Jose.isFor
+  The "x5t" (X.509 certificate SHA-1 thumbprint) Header Parameter is a
 4.1.7/2 reader
   Note that certificate thumbprints are also sometimes known as certificate
 4.1.7/3 out it asks something of authors, and nothing of who reads what they make
   Use of this Header Parameter is OPTIONAL.
+4.1.8/2 Crypto.Jose.isFor
+  The "x5t#S256" (X.509 certificate SHA-256 thumbprint) Header Parameter is
 4.1.8/3 reader
   Note that certificate thumbprints are also sometimes known as certificate
 4.1.8/4 out it asks something of authors, and nothing of who reads what they make
   Use of this Header Parameter is OPTIONAL.
+4.1.9/1 Crypto.Jose.mediaTypeOf
+  The "typ" (type) Header Parameter is used by JWS applications to declare
 4.1.9/2 reader
   This is intended for use by the application when more than one kind of
 4.1.9/3 reader
@@ -160,28 +284,48 @@
   This parameter is ignored by JWS implementations; any processing of this
 4.1.9/5 out it asks something of authors, and nothing of who reads what they make
   Use of this Header Parameter is OPTIONAL.
+4.1.9/6 Crypto.Jose.lowered
+  Per RFC 2045 [RFC2045], all media type values, subtype values, and
 4.1.9/7 reader
   However, parameter values are case sensitive unless otherwise specified
 4.1.9/8 out it asks something of authors, and nothing of who reads what they make
   To keep messages compact in common situations, it is RECOMMENDED that
+4.1.9/10 Crypto.Jose.mediaTypeOf
+  For instance, a "typ" value of "example" SHOULD be used to represent the
 4.1.9/11 reader
   The "typ" value "JOSE" can be used by applications to indicate that this
 4.1.9/12 reader
   The "typ" value "JOSE+JSON" can be used by applications to indicate that
 4.1.9/13 reader
   Other type values can also be used by applications.
+4.1.10/1 Crypto.Jose.mediaTypeOf
+  The "cty" (content type) Header Parameter is used by JWS applications to
 4.1.10/2 reader
   This is intended for use by the application when more than one kind of
 4.1.10/3 reader
   It will typically not be used by applications when the kind of object is
+4.1.10/4 Crypto.Jose.Signed.check
+  This parameter is ignored by JWS implementations; any processing of this
 4.1.10/5 out it asks something of authors, and nothing of who reads what they make
   Use of this Header Parameter is OPTIONAL.
+4.1.10/6 Crypto.Jose.lowered
+  Per RFC 2045 [RFC2045], all media type values, subtype values, and
 4.1.10/7 reader
   However, parameter values are case sensitive unless otherwise specified
 4.1.10/8 out it asks something of authors, and nothing of who reads what they make
   To keep messages compact in common situations, it is RECOMMENDED that
+4.1.10/10 Crypto.Jose.mediaTypeOf
+  For instance, a "cty" value of "example" SHOULD be used to represent the
+4.1.11/1 Crypto.Jose.wrongCritical?
+  The "crit" (critical) Header Parameter indicates that extensions to this
+4.1.11/2 Crypto.Jose.wrongCritical?
+  Its value is an array listing the Header Parameter names present in the
+4.1.11/7 Crypto.Jose.Signed.wrong?
+  When used, this Header Parameter MUST be integrity protected; therefore,
 4.1.11/8 out it asks something of authors, and nothing of who reads what they make
   Use of this Header Parameter is OPTIONAL.
+4.1.11/9 Crypto.Jose.wrongCritical?
+  This Header Parameter MUST be understood and processed by
 4.1.11/10 reader
   An example use, along with a hypothetical "exp" (expiration time) field
 4.2/1 reader
@@ -200,14 +344,96 @@
   To create a JWS, the following steps are performed.
 5.1/2 reader
   The order of the steps is not significant in cases where there are no
+5.1/4 Crypto.Jose.Jws.of
+  Create the content to be used as the JWS Payload.
+5.1/6 Crypto.Jose.Jws.of
+  Compute the encoded payload value BASE64URL(JWS Payload).
+5.1/8 Crypto.Jose.signWritten
+  Create the JSON object(s) containing the desired set of Header
+5.1/10 Crypto.Jose.signWritten
+  Compute the encoded header value BASE64URL(UTF8(JWS Protected Header)).
+5.1/11 Crypto.Jose.signWritten
+  If the JWS Protected Header is not present (which can only happen when
+5.1/13 Crypto.Jose.signWritten, Crypto.Jose.signingInput
+  Compute the JWS Signature in the manner defined for the particular
+5.1/14 Crypto.Jose.signWritten, Crypto.Jose.signingInput
+  || BASE64URL(JWS Payload)).
+5.1/15 Crypto.Jose.Signed.wrong?, Crypto.Jose.signWritten
+  The "alg" (algorithm) Header Parameter MUST be present in the JOSE
+5.1/17 Crypto.Jose.Jws.writeCompact, Crypto.Jose.Jws.writeJson
+  Compute the encoded signature value BASE64URL(JWS Signature).
+5.1/19 Crypto.Jose.Jws.of
+  If the JWS JSON Serialization is being used, repeat this process (steps
+5.1/21 Crypto.Jose.Jws.writeCompact, Crypto.Jose.Jws.writeJson
+  Create the desired serialized output.
+5.1/22 Crypto.Jose.Jws.writeCompact
+  The JWS Compact Serialization of this result is BASE64URL(UTF8(JWS
+5.1/23 Crypto.Jose.Jws.writeCompact
+  || BASE64URL(JWS Payload) || '.'
+5.1/24 Crypto.Jose.Jws.writeCompact
+  || BASE64URL(JWS Signature).
+5.1/25 Crypto.Jose.Jws.writeJson
+  The JWS JSON Serialization is described in Section 7.2.
 5.2/1 reader
   When validating a JWS, the following steps are performed.
 5.2/2 reader
   The order of the steps is not significant in cases where there are no
+5.2/3 Crypto.Jose.Signed.check
+  If any of the listed steps fails, then the signature or MAC cannot be
+5.2/5 Crypto.Jose.Jws.check
+  In some cases, all must successfully validate, or the JWS will be
+5.2/6 Crypto.Jose.Jws.check
+  In other cases, only a specific JWS Signature value needs to be
+5.2/9 Crypto.Jose.Jws.readCompact, Crypto.Jose.Jws.readJson
+  Parse the JWS representation to extract the serialized values for the
+5.2/10 Crypto.Jose.Jws.readCompact, Crypto.Jose.Jws.readJson
+  When using the JWS Compact Serialization, these components are the
+5.2/11 Crypto.Jose.Jws.readCompact
+  When using the JWS Compact Serialization, the JWS Protected Header, the
+5.2/12 Crypto.Jose.Jws.readJson
+  The JWS JSON Serialization is described in Section 7.2.
+5.2/16 Crypto.Jose.headerOf
+  Verify that the resulting octet sequence is a UTF-8-encoded
+5.2/18 Crypto.Jose.Signed.header
+  If using the JWS Compact Serialization, let the JOSE Header be the JWS
+5.2/19 Crypto.Jose.Signed.header
+  Otherwise, when using the JWS JSON Serialization, let the JOSE Header be
+5.2/23 Crypto.Jose.wrongCritical?, Crypto.Encoding.Json.hasWrongType
+  Verify that the implementation understands and can process all fields
+5.2/25 Crypto.Jose.Jws.readCompact, Crypto.Jose.signedOf, Crypto.Jose.Jws.readJson
+  Base64url-decode the encoded representation of the JWS Payload, following
+5.2/27 Crypto.Jose.Jws.readCompact, Crypto.Jose.signedOf, Crypto.Jose.Jws.readJson
+  Base64url-decode the encoded representation of the JWS Signature,
+5.2/29 Crypto.Jose.Signed.check, Crypto.Jose.signingInput
+  Validate the JWS Signature against the JWS Signing Input
+5.2/30 Crypto.Jose.Signed.check, Crypto.Jose.signingInput
+  || BASE64URL(JWS Payload)) in the manner defined for the algorithm being
+5.2/31 reader
+  See Section 10.6 for security considerations on algorithm validation.
+5.2/32 Crypto.Jose.Jws.check
+  Record whether the validation succeeded or not.
+5.2/34 Crypto.Jose.Jws.check
+  If the JWS JSON Serialization is being used, repeat this process (steps
+5.2/36 Crypto.Jose.Jws.check
+  If none of the validations in step 9 succeeded, then the JWS MUST be
+5.2/37 Crypto.Jose.Jws.check
+  Otherwise, in the JWS JSON Serialization case, return a result to the
+5.2/38 Crypto.Jose.Jws.check
+  In the JWS Compact Serialization case, the result can simply indicate
+5.2/39 Crypto.Jose.SignatureChecks, Crypto.Jose.Signed.check
+  Finally, note that it is an application decision which algorithms may be
+5.3/1 Crypto.Encoding.Json.get?
+  Processing a JWS inevitably requires comparing known strings to members
 5.3/2 reader
   For example, in checking what the algorithm is, the Unicode string "alg"
+5.3/3 Crypto.Encoding.Json.get?
+  The same process is then used to determine if the value of the "alg"
 5.3/4 reader
   The JSON rules for doing member name comparison are described in Section
+5.3/5 Crypto.Encoding.Json.get?
+  Since the only string comparison operations that are performed are
+5.3/6 Crypto.Encoding.Json.get?
+  These comparison rules MUST be used for all JSON string comparisons
 5.3/7 reader
   Only the "typ" and "cty" member values defined in this specification do
 5.3/8 reader
@@ -218,10 +444,16 @@
   (However, if all other parties consume whatever value the producing party
 5.3/11 reader
   Also, see the JSON security considerations in Section 10.12 and the
+6/1 Crypto.Jose.Signed.checkWith
+  It is necessary for the recipient of a JWS to be able to determine the
 6/2 reader
   The key employed can be identified using the Header Parameter methods
+6/3 Crypto.Jose.isFor, Crypto.Jose.Signed.keySource
+  Specifically, the Header Parameters "jku", "jwk", "kid", "x5u", "x5c",
 6/5 out it says what others may consider
   The producer SHOULD include sufficient information in the Header
+6/6 Crypto.Jose.Signed.checkWith
+  Validation of the signature or MAC fails when the algorithm used requires
 6/7 reader
   The means of exchanging any shared symmetric keys used is outside the
 6/8 reader
@@ -238,6 +470,8 @@
   The JWS Compact Serialization represents digitally signed or MACed
 7.1/2 head
   This string is:
+7.1/4 Crypto.Jose.Jws.writeCompact
+  Only one signature/MAC is supported by the JWS Compact Serialization and
 7.2/1 reader
   The JWS JSON Serialization represents digitally signed or MACed content
 7.2/2 reader
@@ -246,12 +480,44 @@
   Two closely related syntaxes are defined for the JWS JSON Serialization:
 7.2.1/1 head
   The following members are defined for use in top-level JSON objects used
+7.2.1/2 Crypto.Jose.Jws.readJson
+  payload The "payload" member MUST be present and contain the value
+7.2.1/3 Crypto.Jose.Jws.readJson
+  signatures The "signatures" member value MUST be an array of JSON
+7.2.1/4 Crypto.Jose.signedOf, Crypto.Jose.Jws.writeJson
+  Each object represents a signature or MAC over the JWS Payload and the
 7.2.1/5 head
   The following members are defined for use in the JSON objects that are
+7.2.1/7 Crypto.Jose.signedOf, Crypto.Jose.Jws.writeJson
+  These Header Parameter values are integrity protected.
+7.2.1/8 Crypto.Jose.signedOf, Crypto.Jose.Jws.writeJson
+  header The "header" member MUST be present and contain the value JWS
+7.2.1/9 Crypto.Jose.signedOf, Crypto.Jose.Jws.writeJson
+  This value is represented as an unencoded JSON object, rather than as a
+7.2.1/10 Crypto.Jose.signedOf, Crypto.Jose.Jws.writeJson
+  These Header Parameter values are not integrity protected.
+7.2.1/11 Crypto.Jose.signedOf, Crypto.Jose.Jws.writeJson
+  signature The "signature" member MUST be present and contain the value
+7.2.1/14 Crypto.Jose.Signed.header
+  The Header Parameter values used when creating or validating individual
+7.2.1/15 Crypto.Jose.Signed.header
+  The union of these sets of Header Parameters comprises the JOSE Header.
+7.2.1/16 Crypto.Jose.Signed.wrong?
+  The Header Parameter names in the two locations MUST be disjoint.
+7.2.1/17 Crypto.Jose.Signed.check, Crypto.Jose.signingInput
+  Each JWS Signature value is computed using the parameters of the
+7.2.1/18 Crypto.Jose.Signed.check, Crypto.Jose.signingInput
+  This has the desirable property that each JWS Signature value represented
 7.2.1/19 head
   In summary, the syntax of a JWS using the general JWS JSON Serialization
 7.2.1/21 reader
   See Appendix A.6 for an example JWS using the general JWS JSON
+7.2.2/1 Crypto.Jose.Jws.writeJson
+  The flattened JWS JSON Serialization syntax is based upon the general
+7.2.2/2 Crypto.Jose.Jws.writeJson
+  It flattens it by removing the "signatures" member and instead placing
+7.2.2/4 Crypto.Jose.Jws.readJson
+  Other than this syntax difference, JWS JSON Serialization objects using
 7.2.2/5 head
   In summary, the syntax of a JWS using the flattened JWS JSON
 7.2.2/7 reader
@@ -626,6 +892,12 @@
   If malformed JSON is received, then the intent of the producer is
 10.12/3 reader
   Ambiguous and potentially exploitable situations could arise if the JSON
+10.12/5 Crypto.Jose.Signed.wrong?
+  Section 4 of "The JavaScript Object Notation (JSON) Data Interchange
+10.12/6 Crypto.Jose.Signed.wrong?
+  The Header Parameter names within the JOSE Header MUST be unique; JWS
+10.12/7 Crypto.Jose.Signed.wrong?
+  Thus, this specification requires that the "SHOULD" in Section 4 of
 10.12/8 reader
   Ambiguous and potentially exploitable situations could arise if the JSON
 10.12/9 reader
@@ -634,12 +906,350 @@
   For instance, the input "{"tag":"value"}ABCD" contains a valid JSON-text
 10.13/1 reader
   Header Parameter names and algorithm names are Unicode strings.
+10.13/2 Crypto.Encoding.Json.string?, Crypto.Encoding.Json.get?
+  For security reasons, the representations of these names must be compared
+10.13/3 Crypto.Encoding.Json.string?, Crypto.Encoding.Json.get?
+  This means, for instance, that these JSON strings must compare as being
 10.13/4 reader
   JSON strings can contain characters outside the Unicode Basic
 10.13/5 reader
   For instance, the G clef character (U+1D11E) may be represented in a JSON
 10.13/6 out it says what others may consider
   Ideally, JWS implementations SHOULD ensure that characters outside the
+A/1 reader
+  This section provides several examples of JWSs.
+A/2 reader
+  While the first three examples all represent JSON Web Tokens (JWTs)
+A.1.1/1 Crypto.Jose.headerOf, Crypto.Jose.signWritten
+  The following example JWS Protected Header declares that the data
+A.1.1/2 Crypto.Jose.headerOf, Crypto.Jose.signWritten
+  {"typ":"JWT", "alg":"HS256"}
+A.1.1/3 reader
+  To remove potential ambiguities in the representation of the JSON object
+A.1.1/4 reader
+  (Note that ambiguities can arise due to differing platform
+A.1.1/5 reader
+  In the representation used in this example, the first line has no leading
+A.1.1/6 Crypto.Jose.headerOf, Crypto.Jose.signWritten
+  The octets representing UTF8(JWS Protected Header) in this example (using
+A.1.1/7 Crypto.Jose.headerOf, Crypto.Jose.signWritten
+  [123, 34, 116, 121, 112, 34, 58, 34, 74, 87, 84, 34, 44, 13, 10, 32, 34,
+A.1.1/8 Crypto.Jose.headerOf, Crypto.Jose.signWritten
+  Encoding this JWS Protected Header as BASE64URL(UTF8(JWS Protected
+A.1.1/9 Crypto.Jose.headerOf, Crypto.Jose.signWritten
+  eyJ0eXAiOiJKV1QiLA0KICJhbGciOiJIUzI1NiJ9
+A.1.1/10 Crypto.Jose.Jws.of
+  The JWS Payload used in this example is the octets of the UTF-8
+A.1.1/11 reader
+  (Note that the payload can be any base64url-encoded octet sequence and
+A.1.1/12 Crypto.Jose.Jws.of
+  {"iss":"joe", "exp":1300819380, "http://example.com/is_root":true}
+A.1.1/13 Crypto.Jose.Jws.of
+  The following octet sequence, which is the UTF-8 representation used in
+A.1.1/14 Crypto.Jose.Jws.of
+  [123, 34, 105, 115, 115, 34, 58, 34, 106, 111, 101, 34, 44, 13, 10, 32,
+A.1.1/15 Crypto.Jose.Jws.of
+  Encoding this JWS Payload as BASE64URL(UTF8(JWS Payload)) gives this
+A.1.1/16 Crypto.Jose.Jws.of
+  eyJpc3MiOiJqb2UiLA0KICJleHAiOjEzMDA4MTkzODAsDQogImh0dHA6Ly9leGFt
+A.1.1/17 Crypto.Jose.signingInput
+  Combining these as BASE64URL(UTF8(JWS Protected Header)) || '.'
+A.1.1/18 Crypto.Jose.signingInput
+  || BASE64URL(JWS Payload) gives this string (with line breaks for display
+A.1.1/19 Crypto.Jose.signingInput
+  eyJ0eXAiOiJKV1QiLA0KICJhbGciOiJIUzI1NiJ9 .
+A.1.1/20 Crypto.Jose.signingInput
+  The resulting JWS Signing Input value, which is the ASCII representation
+A.1.1/21 Crypto.Jose.signingInput
+  [101, 121, 74, 48, 101, 88, 65, 105, 79, 105, 74, 75, 86, 49, 81, 105,
+A.1.1/22 reader
+  HMACs are generated using keys.
+A.1.1/23 Crypto.Jose.WebKey.of
+  This example uses the symmetric key represented in JSON Web Key [JWK]
+A.1.1/24 Crypto.Jose.WebKey.of
+  {"kty":"oct", "k":"AyM1SysPpbyDfgZld3umj1qzKObwVMkoqQ-EstJQLr_T-1qS0gZH75
+A.1.1/25 Crypto.Jose.Algorithm.sign
+  Running the HMAC SHA-256 algorithm on the JWS Signing Input with this key
+A.1.1/26 Crypto.Jose.Algorithm.sign
+  [116, 24, 223, 180, 151, 153, 224, 37, 79, 250, 96, 125, 216, 173, 187,
+A.1.1/27 Crypto.Jose.Algorithm.sign
+  Encoding this JWS Signature as BASE64URL(JWS Signature) gives this value:
+A.1.1/28 Crypto.Jose.Algorithm.sign
+  dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk
+A.1.1/29 Crypto.Jose.Jws.writeCompact
+  Concatenating these values in the order Header.Payload.Signature with
+A.1.1/30 Crypto.Jose.Jws.writeCompact
+  eyJ0eXAiOiJKV1QiLA0KICJhbGciOiJIUzI1NiJ9 .
+A.1.2/1 Crypto.Jose.Algorithm.verifies, Crypto.Jose.Signed.check
+  Since the "alg" Header Parameter is "HS256", we validate the HMAC SHA-256
+A.1.2/2 Crypto.Jose.Algorithm.verifies, Crypto.Jose.Signed.check
+  To validate the HMAC value, we repeat the previous process of using the
+A.1.2/3 Crypto.Jose.Algorithm.verifies, Crypto.Jose.Signed.check
+  If it matches exactly, the HMAC has been validated.
+A.2.1/1 reader
+  The JWS Protected Header in this example is different from the previous
+A.2.1/2 reader
+  First, because a different algorithm is being used, the "alg" value is
+A.2.1/3 reader
+  Second, for illustration purposes only, the optional "typ" (type) Header
+A.2.1/4 reader
+  (This difference is not related to the algorithm employed.)
+A.2.1/5 Crypto.Jose.headerOf, Crypto.Jose.signWritten
+  The JWS Protected Header used is:
+A.2.1/6 Crypto.Jose.headerOf, Crypto.Jose.signWritten
+  {"alg":"RS256"}
+A.2.1/7 Crypto.Jose.headerOf, Crypto.Jose.signWritten
+  The octets representing UTF8(JWS Protected Header) in this example (using
+A.2.1/8 Crypto.Jose.headerOf, Crypto.Jose.signWritten
+  [123, 34, 97, 108, 103, 34, 58, 34, 82, 83, 50, 53, 54, 34, 125]
+A.2.1/9 Crypto.Jose.headerOf, Crypto.Jose.signWritten
+  Encoding this JWS Protected Header as BASE64URL(UTF8(JWS Protected
+A.2.1/10 Crypto.Jose.headerOf, Crypto.Jose.signWritten
+  eyJhbGciOiJSUzI1NiJ9
+A.2.1/11 reader
+  The JWS Payload used in this example, which follows, is the same as in
+A.2.1/12 reader
+  Since the BASE64URL(JWS Payload) value will therefore be the same, its
+A.2.1/13 Crypto.Jose.Jws.of
+  {"iss":"joe", "exp":1300819380, "http://example.com/is_root":true}
+A.2.1/14 Crypto.Jose.signingInput
+  Combining these as BASE64URL(UTF8(JWS Protected Header)) || '.'
+A.2.1/15 Crypto.Jose.signingInput
+  || BASE64URL(JWS Payload) gives this string (with line breaks for display
+A.2.1/16 Crypto.Jose.signingInput
+  eyJhbGciOiJSUzI1NiJ9 .
+A.2.1/17 Crypto.Jose.signingInput
+  The resulting JWS Signing Input value, which is the ASCII representation
+A.2.1/18 Crypto.Jose.signingInput
+  [101, 121, 74, 104, 98, 71, 99, 105, 79, 105, 74, 83, 85, 122, 73, 49,
+A.2.1/19 Crypto.Jose.WebKey.of
+  {"kty":"RSA",
+A.2.1/20 Crypto.Jose.Algorithm.sign
+  The RSA private key is then passed to the RSA signing function, which
+A.2.1/21 reader
+  The result of the digital signature is an octet sequence, which
+A.2.1/22 Crypto.Jose.Algorithm.sign
+  In this example, it is:
+A.2.1/23 Crypto.Jose.Algorithm.sign
+  [112, 46, 33, 137, 67, 232, 143, 209, 30, 181, 216, 45, 191, 120, 69,
+A.2.1/24 Crypto.Jose.Algorithm.sign
+  Encoding the signature as BASE64URL(JWS Signature) produces this value
+A.2.1/25 Crypto.Jose.Algorithm.sign
+  cC4hiUPoj9Eetdgtv3hF80EGrhuB__dzERat0XF9g2VtQgr9PJbu3XOiZj5RZmh7
+A.2.1/26 Crypto.Jose.Jws.writeCompact
+  Concatenating these values in the order Header.Payload.Signature with
+A.2.1/27 Crypto.Jose.Jws.writeCompact
+  eyJhbGciOiJSUzI1NiJ9 .
+A.2.2/1 Crypto.Jose.Algorithm.verifies, Crypto.Jose.Signed.check
+  Since the "alg" Header Parameter is "RS256", we validate the RSASSA-
+A.2.2/2 reader
+  Validating the JWS Signature is a bit different from the previous
+A.2.2/3 Crypto.Jose.Algorithm.verifies, Crypto.Jose.Signed.check
+  We pass the public key (n, e), the JWS Signature (which is base64url
+A.3.1/1 reader
+  The JWS Protected Header for this example differs from the previous
+A.3.1/2 Crypto.Jose.headerOf, Crypto.Jose.signWritten
+  The JWS Protected Header used is:
+A.3.1/3 Crypto.Jose.headerOf, Crypto.Jose.signWritten
+  {"alg":"ES256"}
+A.3.1/4 Crypto.Jose.headerOf, Crypto.Jose.signWritten
+  The octets representing UTF8(JWS Protected Header) in this example (using
+A.3.1/5 Crypto.Jose.headerOf, Crypto.Jose.signWritten
+  [123, 34, 97, 108, 103, 34, 58, 34, 69, 83, 50, 53, 54, 34, 125] Encoding
+A.3.1/6 Crypto.Jose.headerOf, Crypto.Jose.signWritten
+  eyJhbGciOiJFUzI1NiJ9
+A.3.1/7 reader
+  The JWS Payload used in this example, which follows, is the same as in
+A.3.1/8 reader
+  Since the BASE64URL(JWS Payload) value will therefore be the same, its
+A.3.1/9 Crypto.Jose.Jws.of
+  {"iss":"joe", "exp":1300819380, "http://example.com/is_root":true}
+A.3.1/10 Crypto.Jose.signingInput
+  Combining these as BASE64URL(UTF8(JWS Protected Header)) || '.'
+A.3.1/11 Crypto.Jose.signingInput
+  || BASE64URL(JWS Payload) gives this string (with line breaks for display
+A.3.1/12 Crypto.Jose.signingInput
+  eyJhbGciOiJFUzI1NiJ9 .
+A.3.1/13 Crypto.Jose.signingInput
+  The resulting JWS Signing Input value, which is the ASCII representation
+A.3.1/14 Crypto.Jose.signingInput
+  [101, 121, 74, 104, 98, 71, 99, 105, 79, 105, 74, 70, 85, 122, 73, 49,
+A.3.1/15 Crypto.Jose.WebKey.of
+  This example uses the Elliptic Curve key represented in JSON Web Key
+A.3.1/16 Crypto.Jose.WebKey.of
+  {"kty":"EC", "crv":"P-256",
+A.3.1/17 Crypto.Jose.Algorithm.sign
+  The Elliptic Curve Digital Signature Algorithm (ECDSA) private part d is
+A.3.1/18 Crypto.Jose.Algorithm.sign, Crypto.Jose.pairOctets
+  The result of the digital signature is the Elliptic Curve (EC) point (R,
+A.3.1/19 Crypto.Jose.Algorithm.sign, Crypto.Jose.pairOctets
+  In this example, the R and S values, given as octet sequences
+A.3.1/20 Crypto.Jose.Algorithm.sign, Crypto.Jose.pairOctets
+  +--------+----------------------------------------------------------+ |
+A.3.1/21 Crypto.Jose.Algorithm.sign, Crypto.Jose.pairOctets
+  The JWS Signature is the value R || S. Encoding the signature as
+A.3.1/22 Crypto.Jose.Algorithm.sign, Crypto.Jose.pairOctets
+  DtEhU3ljbEg8L38VWAfUAqOyKAM6-Xx-F4GawxaepmXFCgfTjDxw5djxLa8ISlSA
+A.3.1/23 Crypto.Jose.Jws.writeCompact
+  Concatenating these values in the order Header.Payload.Signature with
+A.3.1/24 Crypto.Jose.Jws.writeCompact
+  eyJhbGciOiJFUzI1NiJ9 .
+A.3.1/25 Crypto.Jose.Jws.writeCompact
+  DtEhU3ljbEg8L38VWAfUAqOyKAM6-Xx-F4GawxaepmXFCgfTjDxw5djxLa8ISlSA
+A.3.2/1 Crypto.Jose.Algorithm.verifies, Crypto.Jose.pairOf
+  Since the "alg" Header Parameter is "ES256", we validate the ECDSA P-256
+A.3.2/2 reader
+  Validating the JWS Signature is a bit different from the previous
+A.3.2/3 Crypto.Jose.Algorithm.verifies, Crypto.Jose.pairOf
+  We need to split the 64 member octet sequence of the JWS Signature (which
+A.4.1/1 reader
+  The JWS Protected Header for this example differs from the previous
+A.4.1/2 Crypto.Jose.headerOf, Crypto.Jose.signWritten
+  The JWS Protected Header used is:
+A.4.1/3 Crypto.Jose.headerOf, Crypto.Jose.signWritten
+  {"alg":"ES512"}
+A.4.1/4 Crypto.Jose.headerOf, Crypto.Jose.signWritten
+  The octets representing UTF8(JWS Protected Header) in this example (using
+A.4.1/5 Crypto.Jose.headerOf, Crypto.Jose.signWritten
+  [123, 34, 97, 108, 103, 34, 58, 34, 69, 83, 53, 49, 50, 34, 125]
+A.4.1/6 Crypto.Jose.headerOf, Crypto.Jose.signWritten
+  Encoding this JWS Protected Header as BASE64URL(UTF8(JWS Protected
+A.4.1/7 Crypto.Jose.headerOf, Crypto.Jose.signWritten
+  eyJhbGciOiJFUzUxMiJ9
+A.4.1/8 Crypto.Jose.Jws.of
+  The JWS Payload used in this example is the ASCII string "Payload".
+A.4.1/9 Crypto.Jose.Jws.of
+  The representation of this string is the following octet sequence:
+A.4.1/10 Crypto.Jose.Jws.of
+  [80, 97, 121, 108, 111, 97, 100]
+A.4.1/11 Crypto.Jose.Jws.of
+  Encoding this JWS Payload as BASE64URL(JWS Payload) gives this value:
+A.4.1/12 Crypto.Jose.Jws.of
+  UGF5bG9hZA
+A.4.1/13 Crypto.Jose.signingInput
+  Combining these as BASE64URL(UTF8(JWS Protected Header)) || '.'
+A.4.1/14 Crypto.Jose.signingInput
+  || BASE64URL(JWS Payload) gives this string:
+A.4.1/15 Crypto.Jose.signingInput
+  eyJhbGciOiJFUzUxMiJ9.UGF5bG9hZA
+A.4.1/16 Crypto.Jose.signingInput
+  The resulting JWS Signing Input value, which is the ASCII representation
+A.4.1/17 Crypto.Jose.signingInput
+  [101, 121, 74, 104, 98, 71, 99, 105, 79, 105, 74, 70, 85, 122, 85, 120,
+A.4.1/18 Crypto.Jose.WebKey.of
+  {"kty":"EC", "crv":"P-521",
+A.4.1/19 Crypto.Jose.Algorithm.sign
+  The ECDSA private part d is then passed to an ECDSA signing function,
+A.4.1/20 Crypto.Jose.Algorithm.sign, Crypto.Jose.pairOctets
+  The result of the digital signature is the EC point (R, S), where R and S
+A.4.1/21 Crypto.Jose.Algorithm.sign, Crypto.Jose.pairOctets
+  In this example, the R and S values, given as octet sequences
+A.4.1/22 Crypto.Jose.Algorithm.sign, Crypto.Jose.pairOctets
+  +--------+----------------------------------------------------------+ |
+A.4.1/23 Crypto.Jose.Algorithm.sign, Crypto.Jose.pairOctets
+  The JWS Signature is the value R || S. Encoding the signature as
+A.4.1/24 Crypto.Jose.Algorithm.sign, Crypto.Jose.pairOctets
+  AdwMgeerwtHoh-l192l60hp9wAHZFVJbLfD_UxMi70cwnZOYaRI1bKPWROc-mZZq
+A.4.1/25 Crypto.Jose.Jws.writeCompact
+  Concatenating these values in the order Header.Payload.Signature with
+A.4.1/26 Crypto.Jose.Jws.writeCompact
+  eyJhbGciOiJFUzUxMiJ9 .
+A.4.1/27 Crypto.Jose.Jws.writeCompact
+  UGF5bG9hZA .
+A.4.1/28 Crypto.Jose.Jws.writeCompact
+  AdwMgeerwtHoh-l192l60hp9wAHZFVJbLfD_UxMi70cwnZOYaRI1bKPWROc-mZZq
+A.4.2/1 Crypto.Jose.Algorithm.verifies, Crypto.Jose.pairOf
+  Since the "alg" Header Parameter is "ES512", we validate the ECDSA P-521
+A.4.2/2 reader
+  Validating this JWS Signature is very similar to the previous example.
+A.4.2/3 Crypto.Jose.Algorithm.verifies, Crypto.Jose.pairOf
+  We need to split the 132-member octet sequence of the JWS Signature into
+A.5/1 Crypto.Jose.headerOf, Crypto.Jose.signWritten
+  The following example JWS Protected Header declares that the encoded
+A.5/2 Crypto.Jose.headerOf, Crypto.Jose.signWritten
+  {"alg":"none"}
+A.5/3 Crypto.Jose.headerOf, Crypto.Jose.signWritten
+  Encoding this JWS Protected Header as BASE64URL(UTF8(JWS Protected
+A.5/4 Crypto.Jose.headerOf, Crypto.Jose.signWritten
+  eyJhbGciOiJub25lIn0
+A.5/5 reader
+  The JWS Payload used in this example, which follows, is the same as in
+A.5/6 reader
+  Since the BASE64URL(JWS Payload) value will therefore be the same, its
+A.5/7 Crypto.Jose.Jws.of
+  {"iss":"joe", "exp":1300819380, "http://example.com/is_root":true}
+A.5/8 Crypto.Jose.Jws.writeCompact
+  The JWS Signature is the empty octet string and BASE64URL(JWS Signature)
+A.5/9 Crypto.Jose.Jws.writeCompact
+  Concatenating these values in the order Header.Payload.Signature with
+A.5/10 Crypto.Jose.Jws.writeCompact
+  eyJhbGciOiJub25lIn0 .
+A.6/1 reader
+  This section contains an example using the general JWS JSON Serialization
+A.6/2 reader
+  This example demonstrates the capability for conveying multiple digital
+A.6/3 Crypto.Jose.Jws.readJson
+  The JWS Payload used in this example is the same as that used in the
+A.6/4 Crypto.Jose.Jws.readJson
+  eyJpc3MiOiJqb2UiLA0KICJleHAiOjEzMDA4MTkzODAsDQogImh0dHA6Ly9leGFt
+A.6/5 Crypto.Jose.Jws.readJson
+  Two digital signatures are used in this example: the first using
+A.6/6 reader
+  For the first, the JWS Protected Header and key are the same as in
+A.6/7 reader
+  For the second, the JWS Protected Header and key are the same as in
+A.6.1/1 Crypto.Jose.headerOf
+  The JWS Protected Header value used for the first signature is:
+A.6.1/2 Crypto.Jose.headerOf
+  {"alg":"RS256"}
+A.6.1/3 Crypto.Jose.headerOf
+  Encoding this JWS Protected Header as BASE64URL(UTF8(JWS Protected
+A.6.1/4 Crypto.Jose.headerOf
+  eyJhbGciOiJSUzI1NiJ9
+A.6.1/5 Crypto.Jose.headerOf
+  The JWS Protected Header value used for the second signature is:
+A.6.1/6 Crypto.Jose.headerOf
+  {"alg":"ES256"}
+A.6.1/7 Crypto.Jose.headerOf
+  Encoding this JWS Protected Header as BASE64URL(UTF8(JWS Protected
+A.6.1/8 Crypto.Jose.headerOf
+  eyJhbGciOiJFUzI1NiJ9
+A.6.2/1 Crypto.Jose.signedOf
+  Key ID values are supplied for both keys using per-signature Header
+A.6.2/2 Crypto.Jose.signedOf
+  The two JWS Unprotected Header values used to represent these key IDs
+A.6.2/3 Crypto.Jose.signedOf
+  {"kid":"2010-12-29"}
+A.6.2/4 Crypto.Jose.signedOf
+  and
+A.6.2/5 Crypto.Jose.signedOf
+  {"kid":"e9bc097a-ce51-4036-9562-d2ade882db0d"}
+A.6.3/1 Crypto.Jose.Signed.header
+  Combining the JWS Protected Header and JWS Unprotected Header values
+A.6.3/2 Crypto.Jose.Signed.header
+  {"alg":"RS256", "kid":"2010-12-29"}
+A.6.3/3 Crypto.Jose.Signed.header
+  and
+A.6.3/4 Crypto.Jose.Signed.header
+  {"alg":"ES256", "kid":"e9bc097a-ce51-4036-9562-d2ade882db0d"}
+A.6.4/1 Crypto.Jose.Jws.readJson, Crypto.Jose.Jws.check
+  The complete JWS JSON Serialization for these values is as follows (with
+A.6.4/2 Crypto.Jose.Jws.readJson, Crypto.Jose.Jws.check
+  { "payload":
+A.7/1 reader
+  This section contains an example using the flattened JWS JSON
+A.7/2 reader
+  This example demonstrates the capability for conveying a single digital
+A.7/3 reader
+  The values in this example are the same as those in the second signature
+A.7/4 Crypto.Jose.Jws.readJson, Crypto.Jose.Jws.check
+  The complete JWS JSON Serialization for these values is as follows (with
+A.7/5 Crypto.Jose.Jws.readJson, Crypto.Jose.Jws.check
+  { "payload":
+B/1 Crypto.Jose.certificatesOf, Crypto.Jose.isChain
+  The JSON array below is an example of a certificate chain that could be
+B/2 Crypto.Jose.certificatesOf, Crypto.Jose.isChain
+  ["MIIE3jCCA8agAwIBAgICAwEwDQYJKoZIhvcNAQEFBQAwYzELMAkGA1UEBhMCVVM
 C/1 reader
   This appendix describes how to implement base64url encoding and decoding
 C/2 reader
@@ -728,6 +1338,22 @@ D/38 reader
   This process will normally terminate following a successful validation or
 D/39 reader
   Note that it is reasonable for some applications to perform signature or
+E/1 Crypto.Jose.wrongCritical?
+  Conforming implementations must reject input containing critical
+E/2 Crypto.Jose.wrongCritical?
+  The following JWS must be rejected by all implementations, because it
+E/3 Crypto.Jose.wrongCritical?
+  Any other similar input, in which the use of the value
+E/4 Crypto.Jose.wrongCritical?
+  The JWS Protected Header value for this JWS is:
+E/5 Crypto.Jose.wrongCritical?
+  {"alg":"none", "crit":["http://example.invalid/UNDEFINED"],
+E/6 Crypto.Jose.wrongCritical?
+  The complete JWS that must be rejected is as follows (with line breaks
+E/7 Crypto.Jose.headerOf; issue jose-examples
+  eyJhbGciOiJub25lIiwNCiAiY3JpdCI6WyJodHRwOi8vZXhhbXBsZS5jb20vVU5ERU
+E/8 Crypto.Jose.wrongCritical?
+  RkFJTA.
 F/1 reader
   In some contexts, it is useful to integrity-protect content that is not
 F/2 reader
@@ -736,5 +1362,7 @@ F/3 reader
   When using the JWS Compact Serialization, the deletion is accomplished by
 F/4 reader
   This method assumes that the recipient can reconstruct the exact payload
+F/5 reader
+  To use the modified object, the recipient reconstructs the JWS by
 F/6 reader
   Note that this method needs no support from JWS libraries, as

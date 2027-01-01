@@ -12,6 +12,8 @@
   The RSASSA-PKCS1-v1_5 signature algorithm is defined in [RFC8017].
 2/2 reader
   The RSASSA-PKCS1-v1_5 signature algorithm is parameterized with a hash
+2/4 Crypto.Jose.Algorithm.verifies, Crypto.Jose.Algorithm.sign
+  Implementations need to check that the key type is 'RSA' when creating or
 2/5 reader
   The RSASSA-PKCS1-v1_5 algorithms specified in this document are in the
 2/7 reader
@@ -26,12 +28,56 @@
   This section defines algorithm encodings and representations enabling the
 3.1/1 head
   The SECG elliptic curve secp256k1 [SEC2] is represented in a JSON Web Key
+3.1/2 Crypto.Jose.ecMaterial
+  * "kty": "EC"
+3.1/3 Crypto.Jose.ecMaterial
+  * "crv": "secp256k1"
+3.1/4 Crypto.Jose.ecMaterial
+  plus the values needed to represent the curve point, as defined in
+3.1/5 Crypto.Jose.ecMaterial
+  As a compressed point encoding representation is not defined for JWK
+3.1/6 Crypto.Jose.ecMaterial
+  The "x" and "y" values represented MUST both be exactly 256 bits, with
+3.1/7 Crypto.Jose.WebKey.of
+  Other optional values such as "alg" MAY also be present.
 3.1/8 head
   It is represented in a COSE_Key [RFC8152] using these values:
+3.1/9 Crypto.Jose.CoseKey.of, Crypto.Jose.ec2Material
+  * "kty" (1): "EC2" (2)
+3.1/10 Crypto.Jose.CoseKey.of, Crypto.Jose.ec2Material
+  * "crv" (-1): "secp256k1" (8)
+3.1/11 Crypto.Jose.CoseKey.of, Crypto.Jose.ec2Material
+  plus the values needed to represent the curve point, as defined in
+3.1/12 Crypto.Jose.ec2Material
+  Either the uncompressed or compressed point encoding representations
+3.1/13 Crypto.Jose.ec2Material
+  The "x" value represented MUST be exactly 256 bits, with any leading
+3.1/14 Crypto.Jose.ec2Material
+  If the uncompressed representation is used, the "y" value represented
+3.1/15 Crypto.Jose.CoseKey.of
+  Other optional values such as "alg" (3) MAY also be present.
 3.2/1 reader
   The ECDSA signature algorithm is defined in [DSS].
+3.2/2 Crypto.Jose.algorithms
+  This specification defines the "ES256K" algorithm identifier, which is
+3.2/3 Crypto.Jose.Algorithm.verifies, Crypto.Jose.Algorithm.sign, Crypto.Jose.CoseKey.verifies, Crypto.Jose.CoseKey.sign
+  Implementations need to check that the key type is "EC" for JOSE or "EC2"
 3.2/4 head
   The ECDSA secp256k1 SHA-256 digital signature is generated as follows:
+3.2/6 Crypto.Jose.Algorithm.sign
+  Generate a digital signature of the JWS Signing Input or the COSE
+3.2/7 Crypto.Jose.Algorithm.sign
+  The output will be the pair (R, S), where R and S are 256-bit unsigned
+3.2/9 Crypto.Jose.pairOctets
+  Turn R and S into octet sequences in big-endian order, with each array
+3.2/10 Crypto.Jose.pairOctets
+  The octet sequence representations MUST NOT be shortened to omit any
+3.2/12 Crypto.Jose.pairOctets
+  Concatenate the two octet sequences in the order R and then S.
+3.2/13 reader
+  (Note that many ECDSA implementations will directly produce this
+3.2/15 Crypto.Jose.pairOctets
+  The resulting 64-octet sequence is the JWS Signature or COSE signature
 3.2/16 out it asks something of authors, and nothing of who reads what they make
   Implementations SHOULD use a deterministic algorithm to generate the
 3.2/17 reader
@@ -46,22 +92,54 @@
   Table 2: ECDSA Algorithm Values
 3.2/23 head
   When using a JWK or COSE_Key for this algorithm, the following checks are
+3.2/24 Crypto.Jose.Algorithm.verifies, Crypto.Jose.Algorithm.sign
+  * The "kty" field MUST be present, and it MUST be "EC" for JOSE or "EC2"
+3.2/25 Crypto.Jose.Algorithm.verifies, Crypto.Jose.Algorithm.sign
+  * The "crv" field MUST be present, and it MUST represent the "secp256k1"
+3.2/26 Crypto.Jose.WebKey.canVerify, Crypto.Jose.WebKey.canSign, Crypto.Jose.CoseKey.allows
+  * If the "alg" field is present, it MUST represent the "ES256K"
+3.2/27 Crypto.Jose.WebKey.canSign, Crypto.Jose.CoseKey.sign
+  * If the "key_ops" field is present, it MUST include "sign" when creating
+3.2/28 Crypto.Jose.WebKey.canVerify, Crypto.Jose.CoseKey.verifies
+  * If the "key_ops" field is present, it MUST include "verify" when
+3.2/29 Crypto.Jose.WebKey.allows
+  * If the JWK "use" field is present, its value MUST be "sig".
 3.3/1 reader
   This specification defines how to use the secp256k1 curve for ECDSA
 3.3/2 reader
   While in theory the curve could also be used for ECDH-ES key agreement,
 3.3/3 reader
   Thus, whether or not to recommend its use with ECDH-ES is left for
+3.3/4 Crypto.Jose.algorithms, Crypto.Jose.Algorithm.verifies
+  When used for ECDSA, the secp256k1 curve MUST be used only with the
 3.3/5 reader
   Note that the "ES256K" algorithm identifier needed to be introduced for
+3.3/6 Crypto.Jose.algorithms, Crypto.Jose.Algorithm.verifies
+  The COSE treatment of how to sign with secp256k1 is intentionally
 4.1/1 reader
   IANA has registered the following values in the "COSE Algorithms"
+4.1/2 Crypto.Jose.algorithms
+  Name: RS256 Value: -257 Description: RSASSA-PKCS1-v1_5 using SHA-256
+4.1/3 Crypto.Jose.algorithms
+  Name: RS384 Value: -258 Description: RSASSA-PKCS1-v1_5 using SHA-384
+4.1/4 Crypto.Jose.algorithms
+  Name: RS512 Value: -259 Description: RSASSA-PKCS1-v1_5 using SHA-512
+4.1/5 Crypto.Jose.algorithms
+  Name: RS1 Value: -65535 Description: RSASSA-PKCS1-v1_5 using SHA-1 Change
+4.1/6 Crypto.Jose.algorithms
+  Name: ES256K Value: -47 Description: ECDSA using secp256k1 curve and
 4.2/1 reader
   IANA has registered the following value in the "COSE Elliptic Curves"
+4.2/2 Crypto.Jose.curves
+  Name: secp256k1 Value: 8 Key Type: EC2 Description: SECG secp256k1 curve
 4.3/1 reader
   IANA has registered the following value in the "JSON Web Signature and
+4.3/2 Crypto.Jose.algorithms
+  Algorithm Name: ES256K Algorithm Description: ECDSA using secp256k1 curve
 4.4/1 reader
   IANA has registered the following value in the "JSON Web Key Elliptic
+4.4/2 Crypto.Jose.curves
+  Curve Name: secp256k1 Curve Description: SECG secp256k1 curve JOSE
 5.1/1 text rfc8230#6.1
   The security considerations on key sizes for RSA algorithms from Section
 5.2/1 reader

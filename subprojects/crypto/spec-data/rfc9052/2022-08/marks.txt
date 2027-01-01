@@ -216,12 +216,20 @@
   Context should generally be included in the cryptographic construction;
 1.6/15 reader
   The term "byte string" is used for sequences of bytes, while the term
+7/1 Crypto.Jose.CoseKey.of
+  A COSE Key structure is built on a CBOR map.
 7/2 reader
   The set of common parameters that can appear in a COSE Key can be found
 7/3 reader
   Additional parameters defined for specific key types can be found in the
+7/4 Crypto.Jose.coseKeySet
+  A COSE Key Set uses a CBOR array object as its underlying type.
+7/5 Crypto.Jose.coseKeySet
+  The values of the array elements are COSE Keys.
 7/7 reader
   Examples of COSE Key Sets can be found in Appendix C.7.
+7/8 Crypto.Jose.coseKeySet
+  Each element in a COSE Key Set MUST be processed independently.
 7/9 reader
   If one element in a COSE Key Set is either malformed or uses a key that
 7/11 head
@@ -240,10 +248,16 @@
   kty: This parameter is used to identify the family of keys for this
 7.1/8 reader
   The set of values defined in this document can be found in
+7.1/9 Crypto.Jose.CoseKey.of
+  This parameter MUST be present in a key object.
+7.1/10 Crypto.Jose.CoseKey.verifies
+  Implementations MUST verify that the key type is appropriate for the
 7.1/11 out it says what others may consider
   The key type MUST be included as part of the trust-decision process.
 7.1/12 reader
   alg: This parameter is used to restrict the algorithm that is used with
+7.1/14 Crypto.Jose.CoseKey.allows
+  If the algorithms do not match, then this key object MUST NOT be used to
 7.1/15 reader
   Note that the same key can be in a different key structure with a
 7.1/16 reader
@@ -254,6 +268,8 @@
   This field is intended for matching against a "kid" parameter in a
 7.1/19 reader
   The value of the identifier is not a unique value and can occur in other
+7.1/20 Crypto.Jose.CoseKey.allows
+  key_ops: This parameter is defined to restrict the set of operations that
 7.1/21 reader
   The value of the field is an array of values from Table 5.
 7.1/22 reader
@@ -286,8 +302,12 @@
   It has been narrowed down to the following restrictions:
 9/4 reader
   * The restriction applies to the encoding of the Sig_structure, the
+9/5 Crypto.Encoding.Cbor.writeHead, Crypto.Encoding.Cbor.written
+  * Encoding MUST be done using definite lengths, and the length of the
 9/6 reader
   This means that the integer 1 is encoded as "0x01" and not "0x1801".
+9/7 Crypto.Jose.writeCoseKey
+  * Applications MUST NOT generate messages with the same label used twice
 9/9 reader
   Applications can enforce the parse-and-process requirement by using
 11/1 reader
@@ -316,6 +336,8 @@
   IANA has registered the "application/cose" media type in the "Media
 11.3.1/2 reader
   This media type is used to indicate that the content is a COSE message.
+11.3.1/3 reader
+  Type name: application
 11.3.1/4 reader
   Subtype name: cose
 11.3.1/5 reader
@@ -362,6 +384,8 @@
   These media types are used to indicate, respectively, that the content is
 11.3.2/3 head
   The template for "application/cose-key" is as follows:
+11.3.2/4 reader
+  Type name: application
 11.3.2/5 reader
   Subtype name: cose-key
 11.3.2/6 reader
@@ -408,20 +432,44 @@
   Type name: application
 11.3.2/27 reader
   Subtype name: cose-key-set
+11.3.2/28 reader
+  Required parameters: N/A
+11.3.2/29 reader
+  Optional parameters: N/A
+11.3.2/30 reader
+  Encoding considerations: binary
 11.3.2/31 reader
   Security considerations: See the Security Considerations section of RFC
+11.3.2/32 reader
+  Interoperability considerations: N/A
+11.3.2/33 reader
+  Published specification: RFC 9052
 11.3.2/34 reader
   Applications that use this media type: Distribution of COSE-based keys
 11.3.2/35 reader
   Fragment identifier considerations: N/A
+11.3.2/36 reader
+  Additional information:
 11.3.2/37 reader
   * Deprecated alias names for this type: N/A
+11.3.2/38 reader
+  * Magic number(s): N/A
+11.3.2/39 reader
+  * File extension(s): cbor
 11.3.2/40 reader
   * Macintosh file type code(s): N/A
 11.3.2/41 reader
   Person & email address to contact for further information: iesg@ietf .org
+11.3.2/42 reader
+  Intended usage: COMMON
 11.3.2/43 reader
   Restrictions on usage: N/A
+11.3.2/44 reader
+  Author: Jim Schaad
+11.3.2/45 reader
+  Change Controller: IESG
+11.3.2/46 reader
+  Provisional registration? No
 11.4/1 reader
   IANA added entries to the "CoAP Content-Formats" registry as indicated in
 11.4/2 reader
@@ -464,3 +512,45 @@
   Another thing that should be considered is requesting an opinion on the
 11.6/17 reader
   Algorithms are expected to meet the security requirements of the
+C.7.1/1 reader
+  This is an example of a COSE Key Set.
+C.7.1/2 reader
+  This example includes the public keys for all of the previous examples.
+C.7.1/3 reader
+  In order, the keys are:
+C.7.1/4 Crypto.Jose.coseKeySet
+  * An EC key with a kid of "meriadoc.brandybuck@buckland.example"
+C.7.1/5 Crypto.Jose.coseKeySet
+  * An EC key with a kid of "11"
+C.7.1/6 Crypto.Jose.coseKeySet
+  * An EC key with a kid of "bilbo.baggins@hobbiton.example"
+C.7.1/7 Crypto.Jose.coseKeySet
+  * An EC key with a kid of "peregrin.took@tuckborough.example"
+C.7.1/8 reader
+  Size of binary file is 481 bytes
+C.7.1/9 Crypto.Jose.coseKeySet
+  [ { -1:1,
+C.7.2/1 reader
+  This is an example of a COSE Key Set.
+C.7.2/2 reader
+  This example includes the private keys for all of the previous examples.
+C.7.2/3 reader
+  In order the keys are:
+C.7.2/4 Crypto.Jose.coseKeySet
+  * An EC key with a kid of "meriadoc.brandybuck@buckland.example"
+C.7.2/5 Crypto.Jose.coseKeySet
+  * An EC key with a kid of "11"
+C.7.2/6 Crypto.Jose.coseKeySet
+  * An EC key with a kid of "bilbo.baggins@hobbiton.example"
+C.7.2/7 Crypto.Jose.coseKeySet
+  * A shared-secret key with a kid of "our-secret"
+C.7.2/8 Crypto.Jose.coseKeySet
+  * An EC key with a kid of "peregrin.took@tuckborough.example"
+C.7.2/9 Crypto.Jose.coseKeySet
+  * A shared-secret key with kid "our-secret2"
+C.7.2/10 Crypto.Jose.coseKeySet
+  * A shared-secret key with a kid of "018c0ae5-4d9b-471b-
+C.7.2/11 reader
+  Size of binary file is 816 bytes
+C.7.2/12 Crypto.Jose.coseKeySet
+  [ { 1:2, 2:'meriadoc.brandybuck@buckland.example', -1:1,

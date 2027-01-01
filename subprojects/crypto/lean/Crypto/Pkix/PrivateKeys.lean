@@ -70,7 +70,10 @@ def rsaPrivateKeyOf (use : RsaUse) (own : ByteArray) (rules : Rules := .distingu
   if version != (if others.isSome then 1 else 0) then throw ⟨"RFC 8017, A.1.2", "the version is not the one for these primes"⟩
   let key : Rsa.PrivateKey := .crt (← number "prime1") (← number "prime2") (← number "exponent1") (← number "exponent2") (← number "coefficient") (others.getD [])
   if key.modulus != (← number "modulus") then throw ⟨"RFC 8017, A.1.2", "the modulus is not the product of the primes"⟩
-  return .rsa use (← number "publicExponent") (← number "privateExponent") key
+  let (e, d) := (← number "publicExponent", ← number "privateExponent")
+  -- "exponent1 is d mod (p - 1)", and so each of the others.
+  if !key.isConsistent e d then throw ⟨"RFC 8017, 3.2", "an exponent or a coefficient is not the one of its prime"⟩
+  return .rsa use e d key
 
 /-- ECPrivateKey (RFC 5915, 3; SEC 1, C.4): "version specifies the syntax version number of the elliptic curve private key structure. For this version of the document, it SHALL be set to ecPrivkeyVer1, […] whose value is one
 (1)", which the type of the module has as a constraint. -/

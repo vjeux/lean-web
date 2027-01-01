@@ -2,7 +2,7 @@
 
 **Case**: `rsa/KeyGen_186-3/462` of `crypto/cavp`, in the file `KeyGen_186-3.rsp` of NIST's `186-3rsatestvectors.zip`, lines 3793 to 3798: `[PrimeMethod = ProvRP]`, `[mod = 3072]`, `[hash = SHA384]`, `e = 5a789f`.
 
-**What the text says.** The modulus of a valid public key is a product of distinct odd primes, and e has no common divisor with λ(n) (RFC 8017, 3.1); d is an inverse of e modulo λ(n) (3.2; FIPS 186-5, A.1.1).
+**What the text says.** The modulus of a valid public key is a product of distinct odd primes, and e has no common divisor with λ(n) (RFC 8017, section 3.1); d is an inverse of e modulo λ(n) (3.2; FIPS 186-5, A.1.1).
 
 **What the file has.** Its q, `e732e202969cfaa1…7a949ec838e44569`, is no prime: it is 3 · 5² · 31 · 79 times a number of 1,519 bits. e and q - 1 have the common divisor 7, so e has no inverse modulo the least common multiple of p - 1 and q - 1, and the file's d has e d ≡ 7 there. The key does not work: 2, encrypted with e and decrypted with d, does not come back. n is p q, and p is a prime.
 

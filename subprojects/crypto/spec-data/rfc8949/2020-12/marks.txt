@@ -128,6 +128,8 @@
   Words may be _italicized_ for emphasis; in the plain text form of this
 1.2/30 reader
   Verbatim text (e.g., names from a programming language) may be set in
+2/1 Crypto.Encoding.Cbor.Item
+  CBOR is explicit about its generic data model, which defines the set of
 2/2 reader
   Its basic generic data model is extensible by the registration of "simple
 2/3 reader
@@ -138,6 +140,20 @@
   The ability to provide generic encoders and decoders is an explicit
 2/6 head
   In the basic (unextended) generic data model defined in Section 3, a data
+2/8 Crypto.Encoding.Cbor.Item
+  * a simple value, identified by a number between 0 and 255, but distinct
+2/9 Crypto.Encoding.Cbor.Item
+  * a floating-point value, distinct from an integer, out of the set
+2/10 Crypto.Encoding.Cbor.Item
+  * a sequence of zero or more bytes ("byte string")
+2/11 Crypto.Encoding.Cbor.Item
+  * a sequence of zero or more Unicode code points ("text string")
+2/12 Crypto.Encoding.Cbor.Item
+  * a sequence of zero or more data items ("array")
+2/13 Crypto.Encoding.Cbor.Item
+  * a mapping (mathematical function) from zero or more data items ("keys")
+2/14 Crypto.Encoding.Cbor.Item
+  * a tagged data item ("tag"), comprising a tag number (an integer in the
 2/15 reader
   Note that integer and floating-point values are distinct in this model,
 2/16 reader
@@ -148,6 +164,8 @@
   It also includes the choice of encoding for an "argument" (see Section 3)
 2.1/1 head
   This basic generic data model has been extended in this document by the
+2.1/2 Crypto.Encoding.Cbor.meaning?
+  * "false", "true", "null", and "undefined" (simple values identified by
 2.1/3 reader
   * integer and floating-point values with a larger range and precision
 2.1/4 reader
@@ -166,50 +184,114 @@
   When documenting such specific data models and specifying the types of
 2.2/3 reader
   Specific data models can also specify value equivalency (including values
+2.2/4 Crypto.Encoding.Cbor.written, Crypto.Encoding.Cbor.Item.isValid
+  For example, in the generic data model, a valid map MAY have both "0" and
 2.2/5 reader
   However, if a specific data model declares that floating-point and
 3/1 reader
   A CBOR data item (Section 2) is encoded to or decoded from a byte string
 3/2 reader
   The encoding is summarized in Table 7 in Appendix B, indexed by the
+3/3 Crypto.Encoding.Cbor.Item.hasEncoding, Crypto.Encoding.Cbor.encode
+  An encoder MUST produce only well- formed encoded data items.
+3/5 Crypto.Encoding.Cbor.head
+  The initial byte of each encoded data item contains both information
 3/6 head
   With a few exceptions, the additional information's value describes how
+3/7 Crypto.Encoding.Cbor.head
+  Less than 24: The argument's value is the value of the additional
+3/8 Crypto.Encoding.Cbor.head
+  24, 25, 26, or 27: The argument's value is held in the following 1, 2, 4,
+3/9 Crypto.Encoding.Cbor.item
+  For major type 7 and additional information value 25, 26, 27, these bytes
+3/10 Crypto.Encoding.Cbor.head
+  28, 29, 30: These values are reserved for future additions to the CBOR
+3/12 Crypto.Encoding.Cbor.head
+  31: No argument value is derived.
+3/13 Crypto.Encoding.Cbor.head
+  If the major type is 0, 1, or 6, the encoded item is not well-formed.
 3/14 reader
   For major types 2 to 5, the item's length is indefinite, and for major
+3/15 Crypto.Encoding.Cbor.head
+  The initial byte and any additional bytes consumed to construct the
+3/16 Crypto.Encoding.Cbor.item
+  The meaning of this argument depends on the major type.
 3/17 reader
   For example, in major type 0, the argument is the value of the data item
+3/18 Crypto.Encoding.Cbor.head, Crypto.Encoding.Cbor.item
+  If the encoded sequence of bytes ends before the end of a data item, that
+3/20 Crypto.Encoding.Cbor.decode
+  Depending on the application, the decoder may either treat the encoding
 3/21 reader
   A CBOR decoder implementation can be based on a jump table with all 256
 3/22 reader
   A decoder in a constrained implementation can instead use the structure
 3.1/1 reader
   The following lists the major types and the additional information and
+3.1/2 Crypto.Encoding.Cbor.item
+  Major type 0: An unsigned integer in the range 0..2^(64)-1 inclusive.
 3.1/4 reader
   For example, the integer 10 is denoted as the one byte 0b000_01010 (major
 3.1/5 reader
   The integer 500 would be 0b000_11001 (major type 0, additional
+3.1/6 Crypto.Encoding.Cbor.item
+  Major type 1: A negative integer in the range -2^(64)..-1 inclusive.
+3.1/7 Crypto.Encoding.Cbor.item
+  The value of the item is -1 minus the argument.
 3.1/8 reader
   For example, the integer -500 would be 0b001_11001 (major type 1,
+3.1/9 Crypto.Encoding.Cbor.item
+  Major type 2: A byte string.
+3.1/10 Crypto.Encoding.Cbor.item
+  The number of bytes in the string is equal to the argument.
 3.1/11 reader
   For example, a byte string whose length is 5 would have an initial byte
 3.1/12 reader
   A byte string whose length is 500 would have 3 initial bytes of
+3.1/13 Crypto.Encoding.Cbor.item
+  Major type 3: A text string (Section 2) encoded as UTF-8 [RFC3629].
+3.1/14 Crypto.Encoding.Cbor.item
+  The number of bytes in the string is equal to the argument.
+3.1/15 Crypto.Encoding.Cbor.item
+  A string containing an invalid UTF-8 sequence is well-formed but invalid
 3.1/16 reader
   This type is provided for systems that need to interpret or display
 3.1/17 reader
   In contrast to formats such as JSON, the Unicode characters in this type
 3.1/18 reader
   Thus, a newline character (U+000A) is always represented in a string as
+3.1/19 Crypto.Encoding.Cbor.items
+  Major type 4: An array of data items.
 3.1/20 reader
   In other formats, arrays are also called lists, sequences, or tuples (a
+3.1/21 Crypto.Encoding.Cbor.items
+  The argument is the number of data items in the array.
+3.1/22 Crypto.Encoding.Cbor.items
+  Items in an array do not need to all be of the same type.
 3.1/23 reader
   For example, an array that contains 10 items of any type would have an
+3.1/24 Crypto.Encoding.Cbor.pairs
+  Major type 5: A map of pairs of data items.
 3.1/25 reader
   Maps are also called tables, dictionaries, hashes, or objects (in JSON).
+3.1/26 Crypto.Encoding.Cbor.pairs
+  A map is comprised of pairs of data items, each pair consisting of a key
+3.1/27 Crypto.Encoding.Cbor.pairs
+  The argument is the number of _pairs_ of data items in the map.
 3.1/28 reader
   For example, a map that contains 9 pairs would have an initial byte of
+3.1/29 Crypto.Encoding.Cbor.pairs
+  The first item is the first key, the second item is the first value, the
+3.1/30 Crypto.Encoding.Cbor.pairs
+  Because items in a map come in pairs, their total number is always even:
+3.1/31 Crypto.Encoding.Cbor.Item.isValid
+  A map that has duplicate keys may be well-formed, but it is not valid,
+3.1/32 Crypto.Encoding.Cbor.item
+  Major type 6: A tagged data item ("tag") whose tag number, an integer in
 3.1/33 reader
   See Section 3.4.
+3.1/34 Crypto.Encoding.Cbor.item
+  Major type 7: Floating-point numbers and simple values, as well as the
 3.1/35 reader
   See Section 3.3.
 3.1/36 reader
@@ -232,10 +314,20 @@
   (The ability to start sending a data item before all of it is known is
 3.2/4 reader
   Indefinite-length arrays and maps are dealt with differently than
+3.2.1/1 Crypto.Encoding.Cbor.stop
+  The "break" stop code is encoded with major type 7 and additional
 3.2.1/2 reader
   It is not itself a data item: it is just a syntactic feature to close an
+3.2.1/3 Crypto.Encoding.Cbor.item
+  If the "break" stop code appears where a data item is expected, other
+3.2.2/1 Crypto.Encoding.Cbor.items, Crypto.Encoding.Cbor.pairs
+  Indefinite-length arrays and maps are represented using their major type
 3.2.2/2 reader
   In other words, indefinite-length arrays and maps look identical to other
+3.2.2/3 Crypto.Encoding.Cbor.pairs
+  If the "break" stop code appears after a key in a map, in place of that
+3.2.2/4 Crypto.Encoding.Cbor.items, Crypto.Encoding.Cbor.pairs
+  There is no restriction against nesting indefinite-length array or map
 3.2.2/5 reader
   A "break" only terminates a single item, so nested indefinite-length
 3.2.2/6 reader
@@ -246,12 +338,24 @@
   Indefinite-length encoding could be applied independently to each of the
 3.2.2/14 reader
   An example of an indefinite-length map (that happens to have two key/
+3.2.3/1 Crypto.Encoding.Cbor.chunks
+  Indefinite-length strings are represented by a byte containing the major
+3.2.3/2 Crypto.Encoding.Cbor.chunks
+  The data item represented by the indefinite-length string is the
+3.2.3/3 Crypto.Encoding.Cbor.chunks
+  If no chunks are present, the data item is an empty string of the
+3.2.3/4 Crypto.Encoding.Cbor.chunks
+  Zero-length chunks, while not particularly useful, are permitted.
+3.2.3/5 Crypto.Encoding.Cbor.chunks
+  If any item between the indefinite-length string indicator (0b010_11111
 3.2.3/6 reader
   The design does not allow nesting indefinite-length strings as chunks
 3.2.3/7 reader
   If it were allowed, it would require decoder implementations to keep a
 3.2.3/8 reader
   It is unnecessary on the encoder side because the inner indefinite-length
+3.2.3/10 Crypto.Encoding.Cbor.chunks
+  Note that this implies that the UTF-8 bytes of a single Unicode code
 3.2.3/11 reader
   For example, assume an encoded data item consisting of the bytes:
 3.2.3/13 reader
@@ -262,14 +366,36 @@
   +============+===================+==================================+ |
 3.2.4/3 reader
   Table 2: Overview of the Indefinite-Length Use of CBOR Major Types
+3.3/1 Crypto.Encoding.Cbor.item
+  Major type 7 is for two types of data: floating-point numbers and "simple
+3.3/2 Crypto.Encoding.Cbor.item
+  Each value of the 5-bit additional information in the initial byte has
+3.3/3 Crypto.Encoding.Cbor.item
+  Like the major types for integers, items of this major type do not carry
 3.3/5 head
   Table 3: Values for Additional Information in Major Type 7
+3.3/6 Crypto.Encoding.Cbor.item
+  As with all other major types, the 5-bit value 24 signifies a single-
+3.3/7 Crypto.Encoding.Cbor.item
+  (To minimize confusion, only the values 32 to 255 are used.)
 3.3/8 reader
   This maintains the structure of the initial bytes: as for the other major
 3.3/9 reader
   Table 4 lists the numeric values assigned and available for simple
+3.3/14 Crypto.Encoding.Cbor.item, Crypto.Encoding.Cbor.Item.hasEncoding
+  (This implies that an encoder cannot encode "false", "true", "null", or
+3.3/15 Crypto.Encoding.Cbor.item
+  The 5-bit values of 25, 26, and 27 are for 16-bit, 32-bit, and 64-bit
+3.3/16 Crypto.Encoding.Cbor.item
+  These floating- point values are encoded in the additional bytes of the
 3.3/17 reader
   (See Appendix D for some information about 16-bit floating- point
+3.4/1 Crypto.Encoding.Cbor.Item
+  In CBOR, a data item can be enclosed by a tag to give it some additional
+3.4/2 Crypto.Encoding.Cbor.Item
+  The tag is major type 6, its argument (Section 3) indicates the tag
+3.4/3 Crypto.Encoding.Cbor.Item
+  (If a tag requires further structure to its content, this structure is
 3.4/4 reader
   We use the term _tag_ for the entire data item consisting of both a tag
 3.4/5 reader
@@ -292,12 +418,16 @@
   An example for the latter is how tags 40 and 1040 accept multiple ways to
 3.4/14 reader
   As a matter of convention, many tags do not accept "null" or "undefined"
+3.4/15 Crypto.Encoding.Cbor.item
+  Decoders do not need to understand tags of every tag number, and tags may
 3.4/16 reader
   The primary purpose of tags in this specification is to define common
 3.4/17 reader
   A secondary purpose is to provide conversion hints when it is foreseen
 3.4/18 reader
   Understanding the semantics of tags is optional for a decoder; it can
+3.4/19 Crypto.Encoding.Cbor.Item
+  A tag applies semantics to the data item it encloses.
 3.4/20 reader
   Tags can nest: if tag A encloses tag B, which encloses data item C, tag A
 3.4/21 reader
@@ -542,18 +672,48 @@
   A decoder that does not rely on receiving only preferred serializations
 4.1/9 reader
   Full implementations of CBOR decoders are by definition variation
+4.1/10 Crypto.Encoding.Cbor.written
+  The preferred serialization always uses the shortest form of representing
+4.1/11 Crypto.Encoding.Cbor.written
+  The preferred serialization for a floating-point value is the shortest
+4.1/12 Crypto.Encoding.Cbor.written
+  For NaN values, a shorter encoding is preferred if zero-padding the
+4.1/13 Crypto.Encoding.Cbor.written
+  Definite-length encoding is preferred whenever the length is known at the
+4.2/1 Crypto.Encoding.Cbor.isDeterministic
+  Some protocols may want encoders to only emit CBOR in a particular
+4.2/2 Crypto.Encoding.Cbor.isDeterministic
+  Those protocols are free to define what they mean by a "deterministic
 4.2/3 reader
   This section defines a set of restrictions that can serve as the base of
 4.2.1/1 head
   A CBOR encoding satisfies the "core deterministic encoding requirements"
+4.2.1/2 Crypto.Encoding.Cbor.written, Crypto.Encoding.Cbor.isDeterministic
+  * Preferred serialization MUST be used.
+4.2.1/3 Crypto.Encoding.Cbor.written, Crypto.Encoding.Cbor.isDeterministic
+  In particular, this means that arguments (see Section 3) for integers,
+4.2.1/5 Crypto.Encoding.Cbor.written, Crypto.Encoding.Cbor.isDeterministic
+  - 24 to 255 and -25 to -256 MUST be expressed only with an additional
+4.2.1/6 Crypto.Encoding.Cbor.written, Crypto.Encoding.Cbor.isDeterministic
+  - 256 to 65535 and -257 to -65536 MUST be expressed only with an
+4.2.1/7 Crypto.Encoding.Cbor.written, Crypto.Encoding.Cbor.isDeterministic
+  - 65536 to 4294967295 and -65537 to -4294967296 MUST be expressed only
+4.2.1/8 Crypto.Encoding.Cbor.written, Crypto.Encoding.Cbor.isDeterministic
+  Floating-point values also MUST use the shortest form that preserves the
 4.2.1/9 reader
   (One implementation of this is to have all floats start as a 64-bit
 4.2.1/10 reader
   This also works to select 16-bit float for positive and negative Infinity
+4.2.1/11 Crypto.Encoding.Cbor.written, Crypto.Encoding.Cbor.isDeterministic
+  * Indefinite-length items MUST NOT appear.
 4.2.1/12 reader
   They can be encoded as definite-length items instead.
+4.2.1/13 Crypto.Encoding.Cbor.Order.isSorted
+  * The keys in every map MUST be sorted in the bytewise lexicographic
 4.2.1/14 reader
   For example, the following keys are sorted correctly:
+4.2.1/22 Crypto.Encoding.Cbor.Order.isSorted
+  8. false, encoded as 0xf4.
 4.2.1/23 reader
   | Implementation note: the self-delimiting nature of the CBOR | encoding
 4.2.1/24 reader
@@ -610,8 +770,14 @@
   The core deterministic encoding requirements (Section 4.2.1) sort map
 4.2.3/2 head
   Protocols that need to be compatible with the order specified in
+4.2.3/3 Crypto.Encoding.Cbor.Order
+  A CBOR encoding satisfies the "length-first core deterministic encoding
+4.2.3/7 Crypto.Encoding.Cbor.Order.isSorted
+  If two keys have the same length, the one with the lower value in
 4.2.3/8 reader
   For example, under the length-first core deterministic encoding
+4.2.3/11 Crypto.Encoding.Cbor.Order.isSorted
+  3. false, encoded as 0xf4.
 4.2.3/17 reader
   | Although [RFC7049] used the term "Canonical CBOR" for its form | of
 4.2.3/18 reader
@@ -690,6 +856,8 @@
   Such problems might occur at the basic validity level of CBOR or in the
 5.3.1/1 head
   Two kinds of validity errors can occur in the basic generic data model:
+5.3.1/2 Crypto.Encoding.Cbor.Item.isValid
+  Duplicate keys in a map: Generic decoders (Section 5.2) make data
 5.3.1/3 reader
   That data model includes maps (key-value mappings with unique keys), not
 5.3.1/4 reader
@@ -702,14 +870,20 @@
   Invalid UTF-8 string: A decoder might or might not want to verify that
 5.3.2/1 head
   Two additional kinds of validity errors are introduced by adding tags to
+5.3.2/2 out nothing that a browser or Node does reaches it
+  Inadmissible type for tag content: Tag numbers (Section 3.4) specify what
 5.3.2/3 reader
   A decoder that decodes the tagged data item into a native representation
 5.3.2/4 reader
   Even decoders that don't have such native representations available in
+5.3.2/5 out nothing that a browser or Node does reaches it
+  Inadmissible value for tag content: The type of data item may be
 5.3.2/6 reader
   A decoder that normally ingests such tags into equivalent platform types
 5.4/1 reader
   A decoder with validity checking will expend the effort to reliably
+5.4/2 Crypto.Encoding.Cbor.Item.isValid
+  For example, such a decoder needs to have an API that reports an error
 5.4/3 reader
   The set of tags defined in the "Concise Binary Object Representation
 5.4/4 reader
@@ -750,6 +924,10 @@
   A CBOR-based protocol designed for compactness may want to exclude
 5.5/8 reader
   There is an expectation that encoders will use the most compact integer
+5.5/9 Crypto.Encoding.Cbor.item
+  However, a compact application that does not require deterministic
+5.5/10 Crypto.Encoding.Cbor.item
+  Similar considerations apply to floating-point values; decoding both
 5.5/11 reader
   CBOR-based protocols for constrained applications that provide a choice
 5.6/1 reader
@@ -804,8 +982,28 @@
   Applications for constrained devices should consider using small integers
 5.6/26 reader
   Less frequently occurring keys can then use integers with longer
+5.6.1/1 Crypto.Encoding.Cbor.Item.isValid
+  The specific data model that applies to a CBOR data item is used to
+5.6.1/2 Crypto.Encoding.Cbor.Item.isValid
+  At the generic data model level, numerically equivalent integer and
+5.6.1/3 Crypto.Encoding.Cbor.Item.isValid
+  Similarly, text strings are distinct from byte strings, even if composed
+5.6.1/4 Crypto.Encoding.Cbor.Item.isValid
+  A tagged value is distinct from an untagged value or from a value tagged
+5.6.1/5 Crypto.Encoding.Cbor.Item.unsigned, Crypto.Encoding.Cbor.Item.isValid
+  Within each of these groups, numeric values are distinct unless they are
+5.6.1/6 Crypto.Encoding.Cbor.Item.isValid
+  Both byte strings and text strings are compared byte by byte, arrays are
+5.6.1/7 Crypto.Encoding.Cbor.Item.isValid
+  Two maps are equal if they have the same set of pairs regardless of their
+5.6.1/8 Crypto.Encoding.Cbor.Item.isValid
+  Tagged values are equal if both the tag number and the tag content are
 5.6.1/9 reader
   (Note that a generic decoder that provides processing for a specific tag
+5.6.1/10 Crypto.Encoding.Cbor.Item.isValid
+  Simple values are equal if they simply have the same value.
+5.6.1/11 Crypto.Encoding.Cbor.Item.isValid
+  Nothing else is equal in the generic data model; a simple value 2 is not
 5.6.1/12 reader
   As discussed in Section 2.2, specific data models can make values
 5.6.1/13 reader
@@ -1080,6 +1278,8 @@
   Applicants exercising the First Come First Served range and making a
 9.3/1 head
   The Internet media type [RFC6838] ("MIME type") for a single encoded CBOR
+9.3/2 reader
+  Type name: application
 9.3/3 reader
   Subtype name: cbor
 9.3/4 reader
@@ -1096,10 +1296,14 @@
   Published specification: RFC 8949
 9.3/10 reader
   Applications that use this media type: Many
+9.3/11 reader
+  Additional information:
 9.3/12 reader
   Magic number(s): n/a File extension(s): .cbor Macintosh file type
 9.3/13 reader
   Person & email address to contact for further information: IETF CBOR
+9.3/14 reader
+  Intended usage: COMMON
 9.3/15 reader
   Restrictions on usage: none
 9.3/16 reader
@@ -1152,6 +1356,10 @@
   Complex parsers are well known as a likely source of such
 10/3 reader
   CBOR attempts to narrow the opportunities for introducing such
+10/4 Crypto.Encoding.Cbor.item
+  Because CBOR decoders are often used as a first step in processing
+10/5 Crypto.Encoding.Cbor.item
+  A CBOR decoder needs to assume that all input may be hostile even if it
 10/6 reader
   Section 4.1 gives examples of limitations in interoperability when using
 10/7 reader
@@ -1238,6 +1446,20 @@
   Section 6.2 describes a possibly common usage scenario of converting
 10/48 reader
   Security considerations for the use of base16 and base64 from [RFC4648],
+A/1 reader
+  The following table provides some CBOR-encoded values in hexadecimal
+A/2 reader
+  Note that the string "\u00fc" is one form of diagnostic notation for a
+A/3 reader
+  Similarly, "\u6c34" is a UTF-8 string in diagnostic notation with a
+A/4 reader
+  (Note that all these single-character strings could also be represented
+A/5 reader
+  In the diagnostic notation provided for bignums, their intended numeric
+A/6 Crypto.Encoding.Cbor.decode, Crypto.Encoding.Cbor.written
+  +==============================+====================================+
+A/7 reader
+  Table 6: Examples of Encoded CBOR Data Items
 B/1 reader
   For brevity, this jump table does not show initial bytes that are
 B/2 reader
@@ -1394,6 +1616,80 @@ E.5/3 reader
   +=============+============================+================+ | Format |
 E.5/4 reader
   Table 8: Examples for Different Levels of Conciseness
+F/1 reader
+  There are three basic kinds of well-formedness errors that can occur in
+F/2 Crypto.Encoding.Cbor.decode
+  Too much data: There are input bytes left that were not consumed.
+F/3 reader
+  This is only an error if the application assumed that the input bytes
+F/4 reader
+  Where the application uses the self-delimiting nature of CBOR encoding to
+F/5 Crypto.Encoding.Cbor.item
+  Too little data: The input data available would need additional bytes
+F/6 reader
+  This may indicate the input is truncated; it is also a common error when
+F/7 reader
+  For some applications, however, this may not actually be an error, as the
+F/8 reader
+  Some of these applications may have an upper limit for how much
+F/9 Crypto.Encoding.Cbor.item
+  Syntax error: The input data are not consistent with the requirements of
+F/10 reader
+  In Appendix C, errors of the first kind are addressed in the first
+F/11 reader
+  Errors of the third kind are identified in the pseudocode by specific
+F/12 Crypto.Encoding.Cbor.head
+  * a reserved value is used for additional information (28, 29, 30)
+F/13 Crypto.Encoding.Cbor.item
+  * major type 7, additional information 24, value < 32 (incorrect)
+F/14 Crypto.Encoding.Cbor.chunks
+  * incorrect substructure of indefinite-length byte string or text string
+F/15 Crypto.Encoding.Cbor.item
+  * "break" stop code (major type 7, additional information 31) occurs in a
+F/16 Crypto.Encoding.Cbor.item
+  * additional information 31 used with major type 0, 1, or 6
+F.1/1 reader
+  This subsection shows a few examples for CBOR data items that are not
+F.1/2 reader
+  Each example is a sequence of bytes, each shown in hexadecimal; multiple
+F.1/3 reader
+  Examples for well-formedness error kind 1 (too much data) can easily be
+F.1/4 reader
+  Similarly, examples for well-formedness error kind 2 (too little data)
+F.1/5 reader
+  In test suites, it may be beneficial to specifically test with incomplete
+F.1/6 reader
+  A premature end of the input can occur in a head or within the enclosed
+F.1/7 Crypto.Encoding.Cbor.head
+  End of input in a head: 18, 19, 1a, 1b, 19 01, 1a 01 02, 1b 01 02 03 04
+F.1/8 Crypto.Encoding.Cbor.item
+  Definite-length strings with short data: 41, 61, 5a ff ff ff ff 00, 5b ff
+F.1/9 Crypto.Encoding.Cbor.items, Crypto.Encoding.Cbor.pairs
+  Definite-length maps and arrays not closed with enough items: 81, 81 81
+F.1/10 Crypto.Encoding.Cbor.item
+  Tag number not followed by tag content: c0
+F.1/11 Crypto.Encoding.Cbor.chunks
+  Indefinite-length strings not closed by a "break" stop code: 5f 41 00, 7f
+F.1/12 Crypto.Encoding.Cbor.items, Crypto.Encoding.Cbor.pairs
+  Indefinite-length maps and arrays not closed by a "break" stop code: 9f,
+F.1/13 head
+  A few examples for the five subkinds of well-formedness error kind 3
+F.1/14 Crypto.Encoding.Cbor.head
+  Subkind 1: Reserved additional information values: 1c, 1d, 1e, 3c, 3d,
+F.1/15 Crypto.Encoding.Cbor.item
+  Subkind 2: Reserved two-byte encodings of simple values: f8 00, f8 01, f8
+F.1/16 Crypto.Encoding.Cbor.chunks
+  Subkind 3: Indefinite-length string chunks not of the correct type: 5f 00
+F.1/17 Crypto.Encoding.Cbor.chunks
+  Indefinite-length string chunks not definite length: 5f 5f 41 00 ff ff,
+F.1/18 Crypto.Encoding.Cbor.item
+  Subkind 4: Break occurring on its own outside of an indefinite-length
+F.1/19 Crypto.Encoding.Cbor.items, Crypto.Encoding.Cbor.pairs
+  Break occurring in a definite-length array or map or a tag: 81 ff, 82 00
+F.1/20 Crypto.Encoding.Cbor.pairs
+  Break in an indefinite-length map that would lead to an odd number of
+F.1/21 Crypto.Encoding.Cbor.item
+  Subkind 5: Major type 0, 1, 6 with additional information 31: 1f, 3f, df
 G/1 reader
   As discussed in the introduction, this document formally obsoletes RFC
 G/2 reader
@@ -1488,3 +1784,4 @@ G.3/27 reader
   Terminology was introduced in Section 3 for "argument" and "head",
 G.3/28 reader
   The security considerations (Section 10) were mostly rewritten and
+erratum_8589 Crypto.Encoding.Cbor.Item.isValid

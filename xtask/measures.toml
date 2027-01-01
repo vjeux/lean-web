@@ -119,7 +119,7 @@ lean = ["Crypto"]
 lean = ["Crypto"]
 
 [x690.suites]
-"crypto/wycheproof" = "99,722 cases of C2SP's Wycheproof, `testvectors_v1`: its signatures in broken DER are what is about this text"
+"crypto/wycheproof" = "106,028 cases of C2SP's Wycheproof, `testvectors_v1`: its signatures in broken DER are what is about this text"
 "crypto/x509" = "10,057 cases: 9,810 of C2SP's x509-limbo, and the 247 of NIST's PKITS"
 
 [x690.comparisons]

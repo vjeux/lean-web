@@ -41,19 +41,26 @@ def isHost (own : String) : Bool :=
   let isV4 := parts.length = 4 && parts.all fun part => (decimal? part).any (· < 256)
   isV4 || own.startsWith "[" && own.endsWith "]" || parts.length > 1 && isPreferredName own
 
+/-- The scheme of a URI: "Scheme names consist of a sequence of characters beginning with a letter and followed by any combination of letters, digits, plus ("+"), period ("."), or hyphen ("-")" (see RFC 3986, 3.1). -/
+def uriScheme? (own : String) : Option String :=
+  let scheme := own.toList.takeWhile (· != ':')
+  if scheme.length < own.length && scheme.head?.any (·.isAlpha) && scheme.all (fun c => c.isAlpha || c.isDigit || ['+', '-', '.'].contains c) then some (String.ofList scheme) else none
+
+/-- Whether a text has only the characters that a URI can have (see RFC 3986, 2.2 and 2.3), and `%` only with two hexadecimal digits behind it (see RFC 3986, 2.1). -/
+def hasUriCharacters (own : String) : Bool := go own.toList
+where
+  go : List Char → Bool
+    | '%' :: a :: b :: more => [a, b].all (fun c => (c.isDigit || "abcdefABCDEF".toList.contains c)) && go more
+    | '%' :: _ => false
+    | c :: more => (c.isAlpha || c.isDigit || "-._~:/?#[]@!$&'()*+,;=".toList.contains c) && go more
+    | [] => true
+
 /-- What is wrong with a URI: "The name MUST NOT be a relative URI, and it MUST follow the URI syntax and encoding rules specified in [RFC3986]. The name MUST include both a scheme (e.g., "http" or "ftp") and a
 scheme-specific-part. URIs that include an authority ([RFC3986], Section 3.2) MUST include a fully qualified domain name or IP address as the host" (RFC 5280, 4.2.1.6). -/
 def wrongUri (own : String) : List Departure :=
   let chars := own.toList
-  let scheme := chars.takeWhile (· != ':')
-  let rest := chars.drop (scheme.length + 1)
-  let hasScheme := scheme.length < chars.length && scheme.head?.any (·.isAlpha) && scheme.all fun c => c.isAlpha || c.isDigit || ['+', '-', '.'].contains c
-  -- The characters that a URI can have (RFC 3986, 2.2 and 2.3), and `%` with two hexadecimal digits behind it (2.1).
-  let rec isWritten : List Char → Bool
-    | '%' :: a :: b :: more => [a, b].all (fun c => (c.isDigit || "abcdefABCDEF".toList.contains c)) && isWritten more
-    | '%' :: _ => false
-    | c :: more => (c.isAlpha || c.isDigit || "-._~:/?#[]@!$&'()*+,;=".toList.contains c) && isWritten more
-    | [] => true
+  let rest := chars.drop ((chars.takeWhile (· != ':')).length + 1)
+  let hasScheme := (uriScheme? own).isSome
   let authority := match rest with
     | '/' :: '/' :: more => some (more.takeWhile fun c => !['/', '?', '#'].contains c)
     | _ => none
@@ -62,7 +69,7 @@ def wrongUri (own : String) : List Departure :=
     let own := (own.reverse.takeWhile (· != '@')).reverse
     String.ofList (if own.head? = some '[' then own.takeWhile (· != ']') ++ [']'] else own.takeWhile (· != ':'))
   when (!hasScheme) "4.2.1.6" "a URI has no scheme" ++ when (hasScheme && rest.isEmpty) "4.2.1.6" "a URI is a scheme alone"
-    ++ when (!isWritten chars) "4.2.1.6" "a URI has characters that it can't have" ++ when (host.any (!isHost ·)) "4.2.1.6" "the host of a URI is no full name and no address"
+    ++ when (!hasUriCharacters own) "4.2.1.6" "a URI has characters that it can't have" ++ when (host.any (!isHost ·)) "4.2.1.6" "the host of a URI is no full name and no address"
 
 /-- What is wrong with where something is to be had: "CAs SHOULD NOT include URIs that specify https, ldaps, or similar schemes in extensions", for who checks the certificate of that server would need another list, and so on (RFC 5280, 8). -/
 def wrongLocation (own : String) : List Departure :=

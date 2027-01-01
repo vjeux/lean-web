@@ -564,6 +564,19 @@ What verifiers of RSASSA-PKCS1-v1_5 do with a DigestInfo that the texts allow an
 |---|---|---|---|
 | – | “implementations MUST accept both without parameters and with NULL parameters” (RFC 5246 §4.7; RFC 8017 §B.1 and RFC 4055 §2.1 say the same of the SHA functions). The steps of RFC 8017 §8.2.2, which Web Crypto refers to, compare with the encoding that has NULL | all refuse a signature whose DigestInfo has no parameters, as those steps do. Here `Crypto.Rsa.pkcs1Verify` has both rules, `takesAbsent` | |
 
+## RFC 7517 and RFC 7518, JSON Web Keys
+
+What `crypto.createPublicKey`, `createPrivateKey` and `createSecretKey` of Node 26.15.1 (OpenSSL 3.5.10) do with keys of the format `jwk`. Seen on Jan 1 2027, in 1,057 keys: one of each of 33 kinds as Node writes it, the same changed in one place, and some on other curves. On 553 both answer the same; the keys are random, so that another run has some more or less. Nobody has looked at Web Crypto yet, which asks for more than these functions.
+
+| Case | What the text says | What they do | Not yet here |
+|---|---|---|---|
+| – | base64url is “without the inclusion of any line breaks, whitespace, or other additional characters”, and without pads (RFC 7515 §2); bits behind the last octet “MUST be set to zero by conforming encoders” (RFC 4648 §3.5) | Node skips every character that is not of base 64, takes `+` and `/` as well as `-` and `_`, stops at a pad, and drops bits that are left over. Here `KeyRule.base64` has the last one and pads, and not the other two | |
+| – | a coordinate and a private key have the full size (RFC 7518 §6.2.1.2, §6.2.1.3, §6.2.2.1), and a number has “the minimum number of octets” (§2) | Node reads a number of any size, with zeros in front or without. Here `KeyRule.takesLeadingZeros` is for RSA alone | |
+| – | the numbers of a private key of RSA are those of RFC 8017 §3 (RFC 7518 §6.3): d and the exponents undo e, and the coefficients are inverses | Node asks only whether the modulus is the product of the primes. With one of d, dP, dQ and qInv changed its signatures are right all the same, and with e, or with d and dP, they are wrong. In PKCS #1 it doesn't ask that of the modulus either. It takes a public key with any n and e, with 0 too | |
+| – | a private key of RSA need not have its primes (RFC 7518 §6.3.2: they “SHOULD be included”) | Node refuses one without them. Here `KeyRule.takesNoPrimes` says which | |
+| – | `use`, `key_ops`, `x5c` and the other members have a type, no operation is there twice, and `use` and `key_ops` say the same (RFC 7517 §4.2, §4.3, §4.7) | Node looks at none of them | |
+| – | `crv` has the name of a curve that is registered (RFC 7518 §6.2.1.1; RFC 8812 §4.4) | Node also takes names that OpenSSL has for curves, such as `prime256v1`, `secp224r1`, `P-224`, `brainpoolP256r1` and `sect233k1` | |
+
 ## RFC 7932, Brotli
 
 The reference decoder does not look whether what a header announces is there, and Node and all three browsers have it.

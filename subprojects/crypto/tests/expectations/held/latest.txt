@@ -16,7 +16,9 @@ run all
 run certificate_departures_cases
 run certificate_extensions_cases
 run certificate_paths_cases
+run cose_key_cases
 run curves_hold
+run curve_signature_cases
 run curves_written_out
 run dsa_1024_examples
 run dsa_2048_examples
@@ -37,6 +39,7 @@ run path_search_cases
 run private_key_info_cases
 run revocation_cases
 run revocation_list
+run rsa_private_key_cases
 run self_signed_ca
 run server_names_cases
 run slh_limits
@@ -44,4 +47,5 @@ run slh_round_trip
 run slh_sizes
 run smtp_utf8_mailbox
 run tables_of_every_field
+run web_key_numbers
 run x25519_certificate

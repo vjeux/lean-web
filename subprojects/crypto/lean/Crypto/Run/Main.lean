@@ -4,6 +4,7 @@ import Crypto.Run.Ciphers
 import Crypto.Run.Curves
 import Crypto.Run.Digests
 import Crypto.Run.HashBased
+import Crypto.Run.Jose
 import Crypto.Run.Keys
 import Crypto.Run.Lattice
 import Crypto.Run.Modules
@@ -43,7 +44,7 @@ def operations : List (String × (Json → Answer)) := [
   ("rsa pss sign", rsaPssSign), ("rsa pss verify", rsaPssVerify), ("rsa key", rsaKey), ("ml-kem key pair", kemKeyPair),
   ("ml-kem encapsulate", kemEncapsulate), ("ml-kem decapsulate", kemDecapsulate), ("ml-kem check", kemCheck),
   ("ml-dsa key pair", dsaKeyPair), ("ml-dsa sign", dsaSign), ("ml-dsa verify", dsaVerify), ("ml-dsa representative", dsaMu), ("bits of bytes", latticeBits), ("montgomery", montgomery), ("held", heldOf),
-  ("certificate path", certificatePath), ("certificate departures", certificateDepartures), ("certificates in octets", certificatesFrom), ("key verify", keyVerify), ("key encrypt", keyEncrypt), ("signature by dsa", dsaSignature), ("list departures", listDepartures)] ++ ofKeys ++ ofSlhDsa ++ ofAllCurves ++ Notation.operations ++ Notation.ofModules
+  ("certificate path", certificatePath), ("certificate departures", certificateDepartures), ("certificates in octets", certificatesFrom), ("key verify", keyVerify), ("key encrypt", keyEncrypt), ("signature by dsa", dsaSignature), ("list departures", listDepartures)] ++ ofJose ++ ofKeys ++ ofSlhDsa ++ ofAllCurves ++ Notation.operations ++ Notation.ofModules
 
 /-- The answer to a request: an operation that is not there is `unsupported` by its name (spec 063 FR18). -/
 def answer (request : Json) : Answer := do

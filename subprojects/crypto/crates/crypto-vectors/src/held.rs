@@ -6,7 +6,7 @@ use serde_json::{Value, json};
 
 /// spec 063 FR8: which types of ASN.1 have a value; spec 063 FR19: the parameters of curves; spec 063 FR7: signatures of SLH-DSA; spec 063 FR19: DSA; spec 063 FR4, FR10, FR11 and FR12:
 /// certificates, paths and lists, those of the texts and some that are made for one rule each; spec 063 FR9 and FR19: keys in their formats, agreement, and encryption with passwords.
-const HELD: [&str; 32] = [
+const HELD: &[&str] = &[
     "empty_types_have_no_value",
     "tables_of_every_field",
     "empty_tables_have_no_value",
@@ -39,6 +39,10 @@ const HELD: [&str; 32] = [
     "curves_written_out",
     "groups_cases",
     "password_cases",
+    "rsa_private_key_cases",
+    "web_key_numbers",
+    "cose_key_cases",
+    "curve_signature_cases",
 ];
 
 pub struct Held;

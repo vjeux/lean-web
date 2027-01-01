@@ -1,3 +1,5 @@
+import Crypto.Jose.CoseKeys
+import Crypto.Jose.Keys
 import Crypto.Pkix.Agreement
 import Crypto.Pkix.Formats
 import Crypto.Pkix.Passwords
@@ -8,66 +10,114 @@ import Crypto.Run.Curves
 # Keys in every format, asked by a request
 
 A key is named by its format: `{"spki": "<hex>"}`, `{"pkcs8": …}`, `{"pkcs1": …}`, `{"pkcs1 public": …}`, `{"sec1": …}`, `{"pem": "<text>"}`, a point with its curve, `{"raw": …, "curve": …}`, or a private number with one,
-`{"d": …, "curve": …}`. An answer has the key in each format that it has one in.
+`{"d": …, "curve": …}`, as a JSON Web Key, its text or its object, `{"jwk": …}`, or as COSE's, `{"cose": …}`. An answer has the key in each format that it has one in.
 -/
 
 namespace Crypto.Run
 
 open Protocol (Json)
 open Request
-open Crypto.Pkix
+open Crypto.Jose Crypto.Pkix
 open Crypto.Encoding (Base base16 base32 base32hex base64 base64url)
 
-/-- The identifier of a curve by one of its names: OpenSSL's, and SEC 2's for the two that ANSI X9.62 named first. -/
+/-- The identifier of a curve by one of its names: OpenSSL's, SEC 2's for the two that ANSI X9.62 named first, and those of JSON Web Keys. -/
 def curveId? (name : String) : Option (List Nat) :=
-  (Ec.OpenSsl.identifiers ++ [("secp192r1", [1, 2, 840, 10045, 3, 1, 1]), ("secp256r1", [1, 2, 840, 10045, 3, 1, 7])] : List (String × List Nat)).lookup name
+  (Ec.OpenSsl.identifiers ++ [("secp192r1", [1, 2, 840, 10045, 3, 1, 1]), ("secp256r1", [1, 2, 840, 10045, 3, 1, 7])] ++ Jose.curves.map fun (own, _, id) => (own, id) : List (String × List Nat)).lookup name
 
 def grammarOf (r : Json) : Encoding.Pem.Grammar := if flag r "strict" then .strict else if flag r "lax" then .lax else if flag r "loose" then .loose else .standard
 def rulesOf (r : Json) : Ber.Rules := if flag r "basic" then .basic else .distinguished
 
-/-- A key that a request names: the public one, and the private one where it is there. -/
-structure NamedKey where
-  half : PublicKey
-  own : Option PrivateKey := none
+/-- The JSON of the runner as the library's, and back. -/
+def toLibrary : Protocol.Json → Encoding.Json
+  | .null => .null
+  | .bool own => .bool own
+  | .num own => .number own 0
+  | .str own => .string own
+  | .arr own => .array (all own)
+  | .obj own => .object (members own)
+where
+  all : List Protocol.Json → List Encoding.Json
+    | [] => []
+    | own :: more => toLibrary own :: all more
+  members : List (String × Protocol.Json) → List (String × Encoding.Json)
+    | [] => []
+    | (name, own) :: more => (name, toLibrary own) :: members more
 
-def keyOfRequest (r : Json) (name : String) : Except String (Asn1.Result NamedKey) := do
+def ofLibrary : Encoding.Json → Protocol.Json
+  | .null => .null
+  | .bool own => .bool own
+  | .number mantissa exponent => if 0 ≤ exponent then .num (mantissa * 10 ^ exponent.toNat) else .str s!"{mantissa}e{exponent}"
+  | .string own => .str own
+  | .array own => .arr (all own)
+  | .object own => .obj (members own)
+where
+  all : List Encoding.Json → List Protocol.Json
+    | [] => []
+    | own :: more => ofLibrary own :: all more
+  members : List (String × Encoding.Json) → List (String × Protocol.Json)
+    | [] => []
+    | (name, own) :: more => (name, ofLibrary own) :: members more
+
+/-- What a reader of a request's keys lets through. -/
+def keyRule (r : Json) : KeyRule :=
+  { takesLeadingZeros := flag r "takes leading zeros", takesNoPrimes := !flag r "wants primes", takesMorePrimes := !flag r "refuses more primes"
+    base64 := { takesBits := flag r "takes bits", ignores := fun c => flag r "takes pads" && c = '=' } }
+
+/-- The JSON text of a key: its own, or that of an object. -/
+def webKeyOf (own : Json) (rule : KeyRule) : Asn1.Result WebKey := match own with
+  | .str text => WebKey.read text rule
+  | other => WebKey.of (toLibrary other) rule
+
+/-- A key that a request names, with the public half beside a private one. -/
+def keyOfRequest (r : Json) (name : String) : Except String (Asn1.Result Material) := do
   let own ← r.get name some
   let octets (format : String) : Option ByteArray := (own.field? format).bind Json.hex?
-  let withHalf (key : Asn1.Result PrivateKey) : Asn1.Result NamedKey := do
+  let withHalf (key : Asn1.Result PrivateKey) : Asn1.Result Material := do
     let key ← key
     match key.publicKey? with
-    | some half => return { half, own := some key }
+    | some half => return .privateKey key half
     | none => throw ⟨"spec 063 FR9", "the public key can't be computed from this one"⟩
   let domain? (curve : String) : Option (List Nat × Ec.Domain) := (curveId? curve).bind fun id => (EcParameters.named id).domain?.map (id, ·)
-  if let some own := octets "spki" then return (NamedKey.mk · none) <$> publicKeyOfInfo own (rulesOf r)
+  if let some own := octets "spki" then return .publicKey <$> publicKeyOfInfo own (rulesOf r)
   if let some own := octets "pkcs8" then return withHalf (privateKeyOfInfo own (rulesOf r))
   if let (some own, some password) := (octets "encrypted pkcs8", octets "password") then return withHalf (privateKeyOfEncrypted own password (rulesOf r))
   if let some own := octets "pkcs1" then return withHalf (rsaPrivateKeyOf .any own (rulesOf r))
-  if let some own := octets "pkcs1 public" then return (NamedKey.mk · none) <$> rsaPublicKeyOf own (rulesOf r)
+  if let some own := octets "pkcs1 public" then return .publicKey <$> rsaPublicKeyOf own (rulesOf r)
   if let some own := octets "sec1" then return withHalf (ecPrivateKeyAlone own (rulesOf r))
   if let some own := (own.field? "pem").bind Json.str? then
     return match publicKeyOfPem own (grammarOf r) (rulesOf r) with
-      | .ok key => .ok { half := key }
+      | .ok key => .ok (.publicKey key)
       -- A text that has a block with a public key, which is none, says why.
       | .error why => if (Encoding.Pem.find? own publicLabels (grammarOf r)).isSome then .error why else withHalf (privateKeyOfPem own (grammarOf r) (rulesOf r))
+  if let some own := octets "cose" then return (·.material) <$> CoseKey.read own
+  if let some own := own.field? "jwk" then return (·.material) <$> webKeyOf own (keyRule r)
   let some curve := (own.field? "curve").bind Json.str? | throw s!"`{name}` has no format that is here"
+  if let some key := (octets "raw").bind (octetKey curve ·) then return .ok (.publicKey key)
+  if let some key := (octets "d").bind (octetPrivateKey curve ·) then return withHalf (.ok key)
   let some (id, domain) := domain? curve | return .error ⟨"spec 063 FR18", s!"unsupported: the curve {curve}"⟩
   if let some d := octets "d" then return withHalf (.ok (.ec .any (.named id) { octets := ofNatBE (Number.ceilDiv (Number.len domain.n) 8) (toNatBE d) }))
   if let some own := octets "raw" then return match domain.decode own with
-    | some _ => .ok { half := .ec .any (.named id) own }
+    | some _ => .ok (.publicKey (.ec .any (.named id) own))
     | none => .error ⟨"SEC 1, 2.3.4", "this is no point of the curve"⟩
   throw s!"`{name}` has no format that is here"
 
-/-- A key read in one format and written in all. -/
-def keyFormats (r : Json) : Answer := do
+/-- A key in each of its formats. -/
+def formatsOf (own : Material) : List (String × Json) :=
   let shown (name : String) (own : Asn1.Result ByteArray) : List (String × Json) := (own.toOption.map fun own => (name, Json.ofHex own)).toList
   let text (own : Asn1.Result String) : List (String × Json) := (own.toOption.map fun own => ("pem", Json.str own)).toList
+  let web : List (String × Json) := (own.members.map fun members => ("jwk", ofLibrary (.object members))).toList
+  let cose (own : PublicKey) : List (String × Json) := ((writeCoseKey own).map fun own => ("cose", Json.ofHex own)).toList
+  match own with
+  | .privateKey key half => ("type", .str "private") :: shown "pkcs8" key.toDer ++ shown "pkcs8 with the public key" (key.toDer true) ++ shown "spki" half.toDer ++ text key.toPem ++ web ++
+      (key.toOwnFormat.toOption.map fun block => [("own format", Json.ofHex block.octets), ("own pem", .str (Encoding.Pem.write block))]).getD []
+  | .publicKey own => ("type", .str "public") :: shown "spki" own.toDer ++ shown "pkcs1 public" own.toPkcs1 ++ text own.toPem ++ web ++ cose own
+  | .symmetric own => ("type", .str "secret") :: ("raw", .ofHex own) :: web
+
+/-- A key read in one format and written in all. -/
+def keyFormats (r : Json) : Answer := do
   match ← keyOfRequest r "key" with
   | .error why => return fault why
-  | .ok own => return .obj (match own.own with
-    | some key => ("type", .str "private") :: shown "pkcs8" key.toDer ++ shown "pkcs8 with the public key" (key.toDer true) ++ shown "spki" own.half.toDer ++ text key.toPem ++
-      (key.toOwnFormat.toOption.map fun block => [("own format", Json.ofHex block.octets), ("own pem", .str (Encoding.Pem.write block))]).getD []
-    | none => ("type", .str "public") :: shown "spki" own.half.toDer ++ shown "pkcs1 public" own.half.toPkcs1 ++ text own.half.toPem)
+  | .ok own => return .obj (formatsOf own)
 
 /-- A PrivateKeyInfo with all that stands in it, its version, its attributes and its public key, read and written again in DER. -/
 def keyInfo (r : Json) : Answer := do
@@ -81,7 +131,9 @@ def keyInfo (r : Json) : Answer := do
 def keyAgreement (r : Json) : Answer := do
   match ← keyOfRequest r "private", ← keyOfRequest r "public" with
   | .error why, _ | _, .error why => return fault why
-  | .ok { own := some own, .. }, .ok { half, .. } => return value? "secret" (agree? own half (flag r "takes zeros")) "no agreement"
+  | .ok (.privateKey own _), .ok other => match other.public? with
+    | some other => return value? "secret" (agree? own other (flag r "takes zeros")) "no agreement"
+    | none => return failed "no public key"
   | _, _ => return failed "no private key"
 
 /-- The identifier of HMAC with a hash function (RFC 8018, B.1). -/
@@ -100,7 +152,7 @@ def keyEncryption (r : Json) : Answer := do
   let password ← bytes r "password"
   match ← keyOfRequest r "key" with
   | .error why => return fault why
-  | .ok { own := some own, .. } => return match own.encrypted parameters password with
+  | .ok (.privateKey own _) => return match own.encrypted parameters password with
     | .ok again => .obj [("encrypted pkcs8", .ofHex again), ("pem", .str (Encoding.Pem.write ⟨"ENCRYPTED PRIVATE KEY", again⟩))]
     | .error why => fault why
   | _ => return failed "no private key"

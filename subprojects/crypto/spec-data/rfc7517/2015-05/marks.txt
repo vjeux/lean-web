@@ -40,10 +40,22 @@
   JWK Set A JSON object that represents a set of JWKs.
 2/8 reader
   The JSON object MUST have a "keys" member, which is an array of JWKs.
+3/1 reader
+  This section provides an example of a JWK.
+3/2 Crypto.Jose.WebKey.of, Crypto.Jose.WebKey.write
+  The following example JWK declares that the key is an Elliptic Curve
+3/3 Crypto.Jose.WebKey.of, Crypto.Jose.WebKey.write
+  A key identifier is also provided for the key.
+3/4 Crypto.Jose.WebKey.of, Crypto.Jose.WebKey.write
+  {"kty":"EC", "crv":"P-256",
+3/5 reader
+  Additional example JWK values can be found in Appendix A.
 4/1 reader
   A JWK is a JSON object that represents a cryptographic key.
 4/2 reader
   The members of the object represent properties of the key, including its
+4/3 Crypto.Encoding.Json.skip
+  This JSON object MAY contain whitespace and/or line breaks before or
 4/4 reader
   This document defines the key parameters that are not algorithm specific
 4/5 reader
@@ -56,16 +68,26 @@
   Member names used for representing key parameters for different keys
 4/11 out it says how standards are to be written
   Any new member name should either be registered in the IANA "JSON Web Key
+4.1/1 Crypto.Jose.materialOf
+  The "kty" (key type) parameter identifies the cryptographic algorithm
 4.1/2 out it says how standards are to be written
   "kty" values should either be registered in the IANA "JSON Web Key Types"
+4.1/3 Crypto.Jose.materialOf
+  The "kty" value is a case-sensitive string.
 4.1/5 reader
   A list of defined "kty" values can be found in the IANA "JSON Web Key
 4.1/6 reader
   The key type definitions include specification of the members to be used
 4.1/7 reader
   Members used with specific "kty" values can be found in the IANA "JSON
+4.2/1 Crypto.Jose.WebKey
+  The "use" (public key use) parameter identifies the intended use of the
+4.2/2 Crypto.Jose.WebKey
+  The "use" parameter is employed to indicate whether a public key is used
 4.2/3 head
   Values defined by this specification are:
+4.2/7 Crypto.Jose.WebKey
+  The "use" value is a case-sensitive string.
 4.2/8 out it asks something of authors, and nothing of who reads what they make
   Use of the "use" member is OPTIONAL, unless the application requires its
 4.2/9 reader
@@ -78,10 +100,30 @@
   Registering any extension values used is highly recommended when this
 4.2/13 reader
   However, unregistered extension values can be used in closed
+4.3/1 Crypto.Jose.WebKey.allows
+  The "key_ops" (key operations) parameter identifies the operation(s) for
 4.3/2 reader
   The "key_ops" parameter is intended for use cases in which public,
+4.3/3 Crypto.Jose.WebKey.of
+  Its value is an array of key operation values.
 4.3/4 head
   Values defined by this specification are:
+4.3/5 Crypto.Jose.keyOperations
+  o "sign" (compute digital signature or MAC)
+4.3/6 Crypto.Jose.keyOperations
+  o "verify" (verify digital signature or MAC)
+4.3/7 Crypto.Jose.keyOperations
+  o "encrypt" (encrypt content)
+4.3/8 Crypto.Jose.keyOperations
+  o "decrypt" (decrypt content and validate decryption, if applicable)
+4.3/9 Crypto.Jose.keyOperations
+  o "wrapKey" (encrypt key)
+4.3/10 Crypto.Jose.keyOperations
+  o "unwrapKey" (decrypt key and validate decryption, if applicable)
+4.3/11 Crypto.Jose.keyOperations
+  o "deriveKey" (derive key)
+4.3/12 Crypto.Jose.keyOperations
+  o "deriveBits" (derive bits not to be used as a key)
 4.3/13 reader
   (Note that the "key_ops" values intentionally match the "KeyUsage" values
 4.3/17 out it asks something of authors, and nothing of who reads what they make
@@ -94,12 +136,20 @@
   Additional "key_ops" (key operations) values can be registered in the
 4.3/21 reader
   The same considerations about registering extension values apply to the
+4.3/22 Crypto.Jose.isConsistent, Crypto.Jose.WebKey.of
+  The "use" and "key_ops" JWK members SHOULD NOT be used together; however,
 4.3/23 out it says how standards are to be written
   Applications should specify which of these members they use, if either is
+4.4/1 Crypto.Jose.WebKey.canVerify, Crypto.Jose.WebKey.canSign
+  The "alg" (algorithm) parameter identifies the algorithm intended for use
 4.4/2 out it says how standards are to be written
   The values used should either be registered in the IANA "JSON Web
+4.4/3 Crypto.Jose.WebKey
+  The "alg" value is a case-sensitive ASCII string.
 4.4/4 out it asks something of authors, and nothing of who reads what they make
   Use of this member is OPTIONAL.
+4.5/1 Crypto.Jose.isFor
+  The "kid" (key ID) parameter is used to match a specific key.
 4.5/2 reader
   This is used, for instance, to choose among a set of keys within a JWK
 4.5/3 reader
@@ -108,8 +158,14 @@
   When "kid" values are used within a JWK Set, different keys within the
 4.5/5 reader
   (One example in which different keys might use the same "kid" value is if
+4.5/6 Crypto.Jose.isFor
+  The "kid" value is a case-sensitive string.
 4.5/7 out it asks something of authors, and nothing of who reads what they make
   Use of this member is OPTIONAL.
+4.5/8 Crypto.Jose.isFor
+  When used with JWS or JWE, the "kid" value is used to match a JWS or JWE
+4.6/1 Crypto.Jose.uriAt, Crypto.Jose.WebKey
+  The "x5u" (X.509 URL) parameter is a URI [RFC3986] that refers to a
 4.6/2 out it asks something of authors, and nothing of who reads what they make
   The identified resource MUST provide a representation of the certificate
 4.6/4 out it asks something of authors, and nothing of who reads what they make
@@ -120,32 +176,62 @@
   While there is no requirement that optional JWK members providing key
 4.6/7 out it asks something of authors, and nothing of who reads what they make
   If other members are present, the contents of those members MUST be
+4.7/1 Crypto.Jose.certificatesOf
+  The "x5c" (X.509 certificate chain) parameter contains a chain of one or
+4.7/2 Crypto.Jose.certificatesOf
+  The certificate chain is represented as a JSON array of certificate value
+4.7/4 Crypto.Jose.certificatesOf
+  The PKIX certificate containing the key value MUST be the first
+4.7/5 Crypto.Jose.certificatesOf, Crypto.Jose.isChain
+  This MAY be followed by additional certificates, with each subsequent
 4.7/7 out it asks something of authors, and nothing of who reads what they make
   Use of this member is OPTIONAL.
 4.7/8 out it asks something of authors, and nothing of who reads what they make
   As with the "x5u" member, optional JWK members providing key usage,
+4.7/9 Crypto.Jose.wrongCertificate?
+  If other members are present, the contents of those members MUST be
 4.7/10 reader
   See the last paragraph of Section 4.6 for additional guidance on this.
+4.8/1 Crypto.Jose.thumbprintOf
+  The "x5t" (X.509 certificate SHA-1 thumbprint) parameter is a
 4.8/2 reader
   Note that certificate thumbprints are also sometimes known as certificate
+4.8/3 Crypto.Jose.wrongCertificate?, Crypto.Jose.WebKey.of
+  The key in the certificate MUST match the public key represented by other
 4.8/4 out it asks something of authors, and nothing of who reads what they make
   Use of this member is OPTIONAL.
 4.8/5 out it asks something of authors, and nothing of who reads what they make
   As with the "x5u" member, optional JWK members providing key usage,
+4.8/6 Crypto.Jose.wrongCertificate?, Crypto.Jose.WebKey.of
+  If other members are present, the contents of those members MUST be
 4.8/7 reader
   See the last paragraph of Section 4.6 for additional guidance on this.
+4.9/1 Crypto.Jose.thumbprintOf
+  The "x5t#S256" (X.509 certificate SHA-256 thumbprint) parameter is a
 4.9/2 reader
   Note that certificate thumbprints are also sometimes known as certificate
+4.9/3 Crypto.Jose.wrongCertificate?
+  The key in the certificate MUST match the public key represented by other
 4.9/4 out it asks something of authors, and nothing of who reads what they make
   Use of this member is OPTIONAL.
 4.9/5 out it asks something of authors, and nothing of who reads what they make
   As with the "x5u" member, optional JWK members providing key usage,
+4.9/6 Crypto.Jose.wrongCertificate?, Crypto.Jose.WebKey.of
+  If other members are present, the contents of those members MUST be
 4.9/7 reader
   See the last paragraph of Section 4.6 for additional guidance on this.
 5/1 reader
   A JWK Set is a JSON object that represents a set of JWKs.
+5/3 Crypto.Jose.webKeySet
+  This JSON object MAY contain whitespace and/or line breaks.
+5/4 Crypto.Jose.webKeySet
+  The member names within a JWK Set MUST be unique; JWK Set parsers MUST
+5/5 Crypto.Jose.webKeySet
+  Additional members can be present in the JWK Set; if not understood by
 5/6 out it says how standards are to be written
   Parameters for representing additional properties of JWK Sets should
+5.1/1 Crypto.Jose.webKeySet
+  The value of the "keys" parameter is an array of JWK values.
 5.1/2 reader
   By default, the order of the JWK values within the array does not imply
 6/1 text rfc7515#5.3
@@ -308,6 +394,8 @@
   o Change Controller: IESG
 8.1.2/48 reader
   o Specification Document(s): Section 4.8 of RFC 7517
+8.1.2/49 Crypto.Jose.WebKey
+  o Parameter Name: "x5t#S256"
 8.1.2/50 reader
   o Parameter Description: X.509 Certificate SHA-256 Thumbprint
 8.1.2/51 reader
@@ -614,3 +702,41 @@
   Section 8.2.2(i) of the "Handbook of Applied Cryptography" [HAC]
 9.4/1 reader
   See Section 10.1 of [JWS] for security considerations on key entropy and
+A.1/1 Crypto.Jose.webKeySet
+  The following example JWK Set contains two public keys represented as
+A.1/2 Crypto.Jose.webKeySet
+  The first specifies that the key is to be used for encryption.
+A.1/3 Crypto.Jose.webKeySet
+  The second specifies that the key is to be used with the "RS256"
+A.1/4 Crypto.Jose.webKeySet
+  Both provide a key ID for key matching purposes.
+A.1/5 Crypto.Jose.webKeySet
+  In both cases, integers are represented using the base64url encoding of
+A.1/6 reader
+  (Line breaks within values are for display purposes only.)
+A.1/7 Crypto.Jose.webKeySet
+  {"keys": [ {"kty":"EC", "crv":"P-256",
+A.1/8 Crypto.Jose.webKeySet
+  {"kty":"RSA", "n": "0vx7agoebGcQSuuPiLJXZptN9nndrQmbXEps2aiAFbWhM78LhWx
+A.2/1 Crypto.Jose.webKeySet
+  The following example JWK Set contains two keys represented as JWKs
+A.2/2 Crypto.Jose.webKeySet
+  This example extends the example in the previous section, adding private
+A.2/3 reader
+  (Line breaks within values are for display purposes only.)
+A.2/4 Crypto.Jose.webKeySet
+  {"keys": [ {"kty":"EC", "crv":"P-256",
+A.2/5 Crypto.Jose.webKeySet
+  {"kty":"RSA", "n":"0vx7agoebGcQSuuPiLJXZptN9nndrQmbXEps2aiAFbWhM78LhWx4
+A.3/1 Crypto.Jose.webKeySet
+  The following example JWK Set contains two symmetric keys represented as
+A.3/2 reader
+  (Line breaks within values are for display purposes only.)
+A.3/3 Crypto.Jose.webKeySet
+  {"keys": [ {"kty":"oct", "alg":"A128KW", "k":"GawgguFyGrWKav7AX4VKUg"},
+A.3/4 Crypto.Jose.webKeySet
+  {"kty":"oct", "k":"AyM1SysPpbyDfgZld3umj1qzKObwVMkoqQ-EstJQLr_T-1qS0gZH75
+B/1 Crypto.Jose.WebKey.of, Crypto.Jose.wrongCertificate?
+  The following is an example of a JWK with a RSA signing key represented
+B/2 Crypto.Jose.WebKey.of, Crypto.Jose.wrongCertificate?
+  {"kty":"RSA", "use":"sig", "kid":"1b94c",

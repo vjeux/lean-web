@@ -16,6 +16,8 @@
   This matters because many protocols negotiate supported operations using
 1/8 reader
   For instance, OAuth Authorization Server Metadata [RFC8414] uses
+1/9 reader
+  "token_endpoint_auth_signing_alg_values_supported": ["RS256", "ES256"]
 1/10 reader
   OpenID Connect Discovery [OpenID.Discovery] likewise negotiates supported
 1/11 reader
@@ -28,6 +30,8 @@
   This causes real problems in practice.
 1/15 head
   WebAuthn contains this de facto algorithm definition to work around this
+1/16 reader
+  -8 (EdDSA), where crv is 6 (Ed25519)
 1/17 reader
   This redefines the COSE EdDSA algorithm identifier for the purposes of
 1/18 reader
