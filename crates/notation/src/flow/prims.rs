@@ -23,7 +23,7 @@ pub enum Of {
 }
 
 /// The kinds that each takes at each place. One that isn't here takes anything.
-#[derive(Default)]
+#[derive(Default, Debug)]
 pub struct Taken(BTreeMap<(Of, Name), Vec<u32>>);
 
 /// The kind of a letter of the table.

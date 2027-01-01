@@ -49,7 +49,7 @@ pub type Map<K, V> = HashMap<K, V, BuildHasherDefault<Quick>>;
 pub type Set<K> = HashSet<K, BuildHasherDefault<Quick>>;
 
 /// What is known of the texts.
-#[derive(Default)]
+#[derive(Default, Debug)]
 pub struct World {
     pub algorithms: BTreeMap<Name, Algorithm>,
     /// What the operations give whose steps are not here: those of ECMA-262, and of the host where a text says it.
@@ -74,6 +74,7 @@ pub struct World {
     pub taken: super::prims::Taken,
 }
 
+#[derive(Debug)]
 pub struct Algorithm {
     pub text: Name,
     pub params: Vec<(Name, Mode)>,

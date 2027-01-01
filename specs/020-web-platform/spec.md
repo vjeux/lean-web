@@ -173,6 +173,7 @@ Each text at the version a version set pins (spec 003 FR7, FR12): for a WHATWG s
 | FR1 | `what_is_said_ends_with_its_sentence` | integration, unit, review |
 | FR1 | `what_is_taken_is_what_the_machine_says` | integration, unit, review |
 | FR1 | `what_nothing_gives_is_not_written` | integration, unit, review |
+| FR1 | `what_stops_is_kept_as_it_was_followed` | integration, unit, review |
 | FR1 | `what_the_rules_see_of_the_mistakes_of_svg_2` | integration, unit, review |
 | FR1 | `words_that_nothing_has_are_found` | integration, unit, review |
 | FR1 | `xtask gen --check` (round trip of each standard, both ways) | integration, unit, review |

@@ -408,6 +408,58 @@ impl Who {
     }
 }
 
+/// Where what stops is kept, by a number of all that the steps are followed through and of this program: that takes 90 s of one thread, and a text of which only the lists are another one is the same world.
+const KEPT: &str = "target/notation/stops";
+
+/// What stops in every text, as the last time where the world and this program are the same, and followed again where they are not.
+fn kept_lines(world: &World) -> Result<Lines> {
+    // What it is follows from what it is made of and the program that follows it; all of it is in maps by their keys, so it is shown in one order.
+    let own = std::env::current_exe().ok().and_then(|path| std::fs::read(path).ok()).unwrap_or_default();
+    let own: String = own.iter().map(|byte| format!("{byte:02x}")).collect();
+    let number = format!("{:016x}", asked::number_of([format!("{world:?}").as_str(), &own]));
+    let path = Path::new(KEPT).join(format!("{number}.json"));
+    if let Some(lines) =
+        asked::is_file(&path).then(|| asked::read(&path).ok()).flatten().and_then(|text| of_json(&text))
+    {
+        return Ok(lines);
+    }
+    let lines = lines_of(world, &flow::found(world));
+    std::fs::create_dir_all(KEPT).with_context(|| format!("creating {KEPT}"))?;
+    let part = path.with_extension(std::process::id().to_string());
+    std::fs::write(&part, as_json(&lines)).with_context(|| format!("writing {}", part.display()))?;
+    std::fs::rename(&part, &path).with_context(|| format!("writing {}", path.display()))?;
+    Ok(lines)
+}
+
+/// The lines as JSON: a text, its algorithm and rule, who comes there (nobody for every run), and what to say.
+fn as_json(lines: &Lines) -> String {
+    let all: Vec<serde_json::Value> = lines
+        .iter()
+        .flat_map(|(text, own)| own.iter().map(move |(about, (who, says))| (text, about, who, says)))
+        .map(|(text, (algorithm, what), who, says)| {
+            let who = match who {
+                Who::Every => serde_json::Value::Null,
+                Who::Only(all) => serde_json::json!(all),
+            };
+            serde_json::json!([text.to_string(), algorithm, what, who, says])
+        })
+        .collect();
+    serde_json::Value::Array(all).to_string()
+}
+
+/// A line as JSON has it: the text, the algorithm and the rule, who comes there (none for every run), and what is said.
+type AsKept = (String, String, String, Option<BTreeSet<String>>, String);
+
+fn of_json(text: &str) -> Option<Lines> {
+    let all: Vec<AsKept> = serde_json::from_str(text).ok()?;
+    let mut lines = Lines::new();
+    for (text, algorithm, what, who, says) in all {
+        let who = who.map_or(Who::Every, Who::Only);
+        lines.entry(head(&text)).or_default().insert((algorithm, what), (who, says));
+    }
+    Some(lines)
+}
+
 /// What stops in an algorithm: its name, and the rule with what the run can't get past.
 type About = (String, String);
 
@@ -486,7 +538,7 @@ fn shortened(list: &str, now: &BTreeMap<About, (Who, String)>) -> Result<Option<
 /// say, and how much of that is to be repaired.
 pub fn hold(library: &Library, texts: &[&Web], writes: bool) -> Result<(String, usize)> {
     let world = world(library)?;
-    let lines = lines_of(&world, &flow::found(&world));
+    let lines = kept_lines(&world)?;
     let (mut out, mut wrong) = (String::new(), 0);
     for web in texts {
         let path = web.data.join(LIST);
@@ -978,6 +1030,35 @@ mod tests {
         {
             assert_eq!(of(&(asks(condition) + infra)), [""; 0], "{condition}");
         }
+    }
+
+    /// spec 020 FR1, spec 004 FR10: what stops in every text is kept as it was followed, with who comes there and what is said, and nothing that cannot be read is taken for it.
+    #[test]
+    fn what_stops_is_kept_as_it_was_followed() {
+        let only = |names: &[&str]| Who::Only(names.iter().map(ToString::to_string).collect());
+        let mut lines = Lines::new();
+        let own = lines.entry(head("fetch")).or_default();
+        own.insert(
+            ("A".to_string(), "nothing gives: [[x]]".to_string()),
+            (Who::Every, "A at 1: nothing gives: [[x]]".to_string()),
+        );
+        own.insert(
+            ("B".to_string(), "another kind: #add".to_string()),
+            (only(&["C", "D"]), "B at 2.1: another kind: #add".to_string()),
+        );
+        lines.entry(head("webidl")).or_default();
+        let back = of_json(&as_json(&lines)).unwrap();
+        let shown = |lines: &Lines| -> Vec<String> {
+            lines
+                .iter()
+                .flat_map(|(text, own)| {
+                    own.iter()
+                        .map(move |(about, (who, says))| format!("{text} {about:?} {} {says}", who.names()))
+                })
+                .collect()
+        };
+        assert_eq!(shown(&back), shown(&lines));
+        assert!(of_json("[1, 2").is_none() && of_json("{}").is_none());
     }
 
     /// spec 020 FR1: a list has no line about what does not stop any more, and none about more runs than stop; its first line stays, and with nothing left there is no list.
