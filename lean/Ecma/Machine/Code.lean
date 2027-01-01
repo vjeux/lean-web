@@ -170,6 +170,10 @@ inductive Callee where
   | builtin
 deriving DecidableEq, Repr, Inhabited
 
+/-- Operations that rely on what their callers have looked up, or that leave something for their callers to do: each step of the text that performs one names it. So no value, no slot of an object
+and no closure stands for one. -/
+def isOnlyNamed (a : AlgId) : Bool := Nat.beq a n%"ValidateAndApplyPropertyDescriptor" || Nat.beq a n%"MakeBasicObject" || Nat.beq a n%"CompletePropertyDescriptor"
+
 /-- What a search through a List asks. -/
 inductive Search where
   /-- "`xs` contains an element `x` such that `c`": whether it does. -/

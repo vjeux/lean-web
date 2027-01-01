@@ -1,0 +1,249 @@
+import EcmaEngine.Answers
+import EcmaEngine.Kept
+import EcmaEngine.KeptLines
+import EcmaEngine.ShortcutCorrect
+
+/-!
+# No run of ES2026 changes what the invariants of the essential internal methods rest on (§6.1.7.3)
+
+`EcmaEngine.Invariants.Setting.kept` for the standard itself: the kernel has looked at every one of its algorithms (`KeptLines`).
+-/
+
+namespace EcmaEngine.Invariants
+
+open Ecma Ecma.Machine EcmaEngine.ShortcutCorrect EcmaEngine.Additions KernelTest EcmaEngine.Everywhere
+
+/-- No rule of a syntax-directed operation is an algorithm that is only named. -/
+def namesItself (o : Notation.Sdo) : Bool := all (fun cases => cases.all fun c => !isOnlyNamed c.alg.id) o.rules && match o.otherwise with
+  | some a => !isOnlyNamed a.id
+  | none => true
+
+theorem flows_plain {q : Proc} {es : List Entry} : flows { q with shortcut := none } es = flows q es := rfl
+
+/-- Without its shortcuts, an algorithm of the standard is as the check asks for it. -/
+theorem plain_checked {a : AlgId} {q : Proc} (h : es2026.plain.def? a = some (.proc q)) : isChecked a q = true := by
+  rw [def?_plain] at h
+  cases hd : es2026.def? a with
+  | none => rw [hd] at h; cases h
+  | some d =>
+    rw [hd] at h
+    cases d with
+    | host => cases h
+    | proc q' =>
+      cases h
+      exact KeptLines.algorithms_keep (d := .proc q') hd
+
+/-- What a node finds in a table is a rule of it. -/
+def IsRule (t : SdoTable) (r : Rule) : Prop := (∃ alt rs, t.rules.find? alt = some rs ∧ r ∈ rs) ∨ t.otherwise = some r
+
+theorem ruleFor_mem {ks : List ParseNode} {r : Rule} : ∀ {rs : List Rule}, ruleFor ks rs = some r → r ∈ rs
+  | [], h => by cases h
+  | r' :: rs, h => by
+    unfold ruleFor at h
+    split at h
+    · cases h; exact .head _
+    · exact .tail _ (ruleFor_mem h)
+
+mutual
+theorem findRule_isRule {t : SdoTable} {r : Rule} {n' : ParseNode} : ∀ {n : ParseNode}, findRule t n = some (r, n') → IsRule t r
+  | .node i a p s x y ks cs, h => by
+    unfold findRule at h
+    split at h
+    · next hr =>
+      cases h
+      unfold ruleOf at hr
+      split at hr
+      · next rs hrs => exact .inl ⟨a, rs, hrs, ruleFor_mem hr⟩
+      · cases hr
+    · split at h
+      · next ho => cases h; exact .inr ho
+      · split at h
+        · exact findOnly_isRule h
+        · cases h
+  | .term .., h | .absent, h => by unfold findRule at h; cases h
+theorem findOnly_isRule {t : SdoTable} {r : Rule} {n' : ParseNode} : ∀ {ks : List ParseNode}, findOnly t ks = some (r, n') → IsRule t r
+  | [], h => by unfold findOnly at h; cases h
+  | k :: ks, h => by
+    unfold findOnly at h
+    split at h
+    · next hk => cases h; exact findRule_isRule hk
+    · exact findOnly_isRule h
+end
+
+set_option maxRecDepth 100000 in
+theorem sdos_named : all namesItself Gen.Es2026.program.sdos = true := by decide +kernel
+
+theorem rules_named : NamesItsRules es2026.plain := by
+  intro op table n r n' ht hr
+  have ht : (Gen.Es2026.program.sdos.mapWith fun _ o => Lower.lowerSdo Gen.Es2026.program.productions o).find? op = some table := ht
+  rw [find?_mapWith] at ht
+  obtain ⟨o, ho, rfl⟩ := Option.map_eq_some_iff.1 ht
+  have hn := Lines.find?_all sdos_named ho
+  unfold namesItself at hn
+  rw [Bool.and_eq_true] at hn
+  rcases findRule_isRule hr with ⟨alt, rs, hrs, hm⟩ | ho'
+  · have hrs : (o.rules.mapWith (Lower.rulesFor Gen.Es2026.program.productions)).find? alt = some rs := hrs
+    rw [find?_mapWith] at hrs
+    obtain ⟨cs, hcs, rfl⟩ := Option.map_eq_some_iff.1 hrs
+    obtain ⟨c, hc, rfl⟩ := List.mem_map.1 hm
+    have := List.all_eq_true.1 (Lines.find?_all (p := fun cases => cases.all fun c => !isOnlyNamed c.alg.id) hn.1 hcs) c hc
+    simpa using this
+  · have ho' : o.otherwise.map (fun a => ({ optionals := [], proc := a.id, kids := [] } : Rule)) = some r := ho'
+    obtain ⟨a, ha, rfl⟩ := Option.map_eq_some_iff.1 ho'
+    have := hn.2
+    rw [ha] at this
+    simpa using this
+
+/-- The standard has its own steps. -/
+theorem the_standard_has_keeping : HasKeeping es2026.plain where
+  steps a _ := by rw [def?_plain, show es2026 = Es2026 from Es2026.eq_lower]
+  objects := congrArg (·.objects.find? n%"ordinary object") (show es2026 = Es2026 from Es2026.eq_lower)
+
+theorem the_standard_has_no_shortcuts : HasNoShortcuts es2026.plain := by
+  intro a q h
+  rw [def?_plain] at h
+  cases hd : es2026.def? a with
+  | none => rw [hd] at h; cases h
+  | some d => rw [hd] at h; cases d <;> cases h; rfl
+
+theorem the_standard_is_checked : Checked es2026.plain where
+  ids a q h := by
+    have := plain_checked h
+    unfold isChecked at this
+    rw [Bool.and_eq_true] at this
+    exact Nat.eq_of_beq_eq_true this.1
+  flows a q h hb := by
+    have := plain_checked h
+    unfold isChecked at this
+    rw [Bool.and_eq_true, hb, Bool.false_or] at this
+    exact this.2
+  rules := rules_named
+  named g hg := by
+    have has := the_standard_has_keeping
+    simp only [List.mem_cons, List.not_mem_nil, or_false] at hg
+    rcases hg with rfl | rfl | rfl | rfl
+    · exact ⟨_, _, has.def? (by decide) rfl, rfl⟩
+    · exact ⟨_, _, has.def? (by decide) rfl, rfl⟩
+    · exact ⟨_, _, has.def? (by decide) rfl, rfl⟩
+    · exact ⟨_, _, has.def? (by decide) rfl, rfl⟩
+  quick := by
+    have hq := the_standard_has_keeping.def? (a := n%"MakeBasicObject") (by decide) rfl
+    have throws : ¬Throws es2026.plain n%"MakeBasicObject" := by
+      rintro ⟨q, h, ht⟩
+      rw [hq] at h; cases h; cases ht
+    exact ⟨throws, fun pc p i h => everyLine_at (t := fun _ i => isOwn i) (n := 0) (by rfl) (fetch_line hq h)⟩
+
+/-- ES2026 is a program of which everything holds that the proof asks for, for every model of its values and every host that does nothing to objects that the invariants forbid. -/
+theorem the_standard {M : Ecma.Model} {H : HostOps M} (ha : Additions.Answers M) (hh : HostKeeps H) : Setting M es2026.plain H where
+  answers := ha
+  host := hh
+  checked := the_standard_is_checked
+  plain := the_standard_has_no_shortcuts
+  has := the_standard_has_keeping
+
+/-! ## Nothing of that is assumed in vain -/
+
+section
+variable {p : Profile} {answers : EcmaEngine.Answers} {σ : Store}
+
+/-- An answer, if there is one, changes nothing that is there. -/
+def OnlyAdds (p : Profile) (answers : EcmaEngine.Answers) (σ : Store) (x : Option (Except Name (Val sorts × Store))) : Prop := ∀ v τ, x = some (.ok (v, τ)) → Grows (M := withAnswers p answers) σ τ
+
+theorem isoDate_adds (day : Int) : OnlyAdds p answers σ (some (.ok (Calendars.isoDate σ day))) := by
+  unfold Calendars.isoDate
+  split
+  rintro v τ e
+  cases e
+  exact alloc_keeps (M := withAnswers p answers) rfl
+
+theorem calendarDate_adds (calendar : List Nat) (C : Calendars.Rule) (day : Int) : OnlyAdds p answers σ (some (.ok (Calendars.calendarDate calendar C day σ))) := by
+  rintro v τ e
+  cases e
+  exact (alloc_keeps (M := withAnswers p answers) (k := n%"Year-Week Record") rfl).trans (alloc_keeps (M := withAnswers p answers) rfl)
+
+/-- What the exact model answers about calendars changes nothing that is there. -/
+theorem calendars_add (what : Name) (args : List (Val sorts)) : OnlyAdds p answers σ (Calendars.answer what args σ) := by
+  have same {v : Val sorts} : OnlyAdds p answers σ (some (.ok (v, σ))) := fun _ _ e => by cases e; exact .refl _
+  have no : OnlyAdds p answers σ none := fun _ _ e => by cases e
+  unfold Calendars.answer
+  split
+  · split
+    · exact no
+    · (repeat' split) <;> first
+        | exact no
+        | exact isoDate_adds _
+        | exact calendarDate_adds _ _ _
+        | exact same
+  · exact no
+
+/-- spec 010 FR12: the exact model with its answers about calendars, and with others that change nothing that is there. -/
+theorem exact_answers (h : ∀ what args σ, OnlyAdds p answers σ (answers what args σ)) : Additions.Answers (withAnswers p answers) := by
+  intro what args σ v τ e
+  have h₁ := h what args σ
+  change (match answers what args σ with | some answer => some answer | none => Calendars.answer what args σ) = some (.ok (v, τ)) at e
+  revert e h₁
+  cases answers what args σ with
+  | some x => exact fun h₁ e => h₁ v τ e
+  | none => exact fun _ e => calendars_add what args v τ e
+
+end
+
+/-- A host that answers with values, and leaves the store alone. -/
+theorem keeps_of_same {M : Ecma.Model} {H : HostOps M} (value : ∀ {a args k σ h v σ' h'}, H.op a args k σ h = .value v σ' h' → σ' = σ) (call : ∀ {a args k σ h b bs σ' h'}, H.op a args k σ h ≠ .call b bs σ' h')
+    (choice : ∀ {a args k σ h answer}, H.op a args k σ h ≠ .choose answer) : HostKeeps H where
+  value h := by obtain rfl := value h; exact ⟨.refl _, .refl _⟩
+  call h := absurd h call
+  choice h _ := absurd h choice
+
+/-- The host of these tests does. -/
+theorem host_keeps : HostKeeps host := by
+  refine keeps_of_same (fun {a args k σ h v σ' h'} e => ?_) (fun {a args k σ h b bs σ' h'} e => ?_) fun {a args k σ h answer} e => ?_
+  all_goals
+    change (match Nat.beq a n%"HostRequiresGlobalObject" || Nat.beq a n%"HostRequiresGlobalThis" with
+      | true => HostAnswer.value (.bool false) σ h
+      | false => match Nat.beq a n%"HostDefineGlobalProperties" with
+        | true => .value (.enum n%"unused") σ h
+        | false => .stop (.unsupported a)) = _ at e
+    split at e
+    · cases e <;> rfl
+    · split at e
+      · cases e <;> rfl
+      · cases e
+
+/-- spec 010 FR12 (§6.1.7.3): **whatever a program of ES2026 does, no object changes in what the invariants of the essential internal methods rest on** (`Stays`), from any time that control passes on to any
+later one. That is so for the exact model, for every host that changes nothing of that itself, and for what an implementation answers, when it changes nothing that is there. -/
+theorem objects_stay {p : Profile} {answers : EcmaEngine.Answers} {H : HostOps (withAnswers p answers)} (ha : ∀ what args σ, OnlyAdds p answers σ (answers what args σ)) (hh : HostKeeps H) {main : AlgId}
+    {args : List (Value (withAnswers p answers))} {h : H.State} {c₀ c c' d d' : Config (withAnswers p answers) H} {cs ds : List H.Choice} {x y : Option H.Choice}
+    (hs : start es2026.plain H main args h = .ok c₀) (hn : isOnlyNamed main = false) (hc : Reaches es2026.plain H c₀ cs c) (hx : Step es2026.plain H c x c') (hh₁ : Hands c c')
+    (hd : Reaches es2026.plain H c' ds d) (hy : Step es2026.plain H d y d') (hh₂ : Hands d d') : Stays c'.store d'.store :=
+  (the_standard (exact_answers ha) hh).keeps_objects hs hn hc hx hh₁ hd hy hh₂
+
+/-! ## What is refused -/
+
+/-- An algorithm with these steps. -/
+def withSteps (id : AlgId) (size : Nat) (code : List Instr) : Proc := { id, params := [.required], size, code := ⟨code.map fun i => ⟨0, i⟩⟩ }
+
+/-- spec 005 FR13: an algorithm that makes an object extensible again, one that gives an object that it gets another prototype, and one that puts a property on it. The check accepts none of them, but accepts
+the same writes to an object that the algorithm has just made, and that an object is made one that can't be extended. -/
+theorem refuses_other_writes :
+    flows (withSteps n%"Opens" 1 [.setField (.var 0) n%"Extensible" (.lit (.bool true))]) [] = false ∧
+    flows (withSteps n%"Moves" 1 [.setField (.var 0) n%"Prototype" (.lit .null)]) [] = false ∧
+    flows (withSteps n%"Adds" 1 [.act .createDataProperty [.lit (.string u%"a"), .var 0, .var 0]]) [] = false ∧
+    flows (withSteps n%"Removes" 1 [.act .removeOwnProperty [.lit (.string u%"a"), .var 0]]) [] = false ∧
+    flows (withSteps n%"Renames" 1 [.act .setFieldNamed [.var 0, .lit (.enum n%"Extensible"), .lit (.bool true)]]) [] = false ∧
+    flows (withSteps n%"Makes" 2 [.call 1 (.alg n%"MakeBasicObject") [.var 0], .setField (.var 1) n%"Prototype" (.lit .null), .ret (.var 1)]) [⟨1, 2, 1, .new⟩] = true ∧
+    flows (withSteps n%"Closes" 1 [.setField (.var 0) n%"Extensible" (.lit (.bool false))]) [] = true := by decide +kernel
+
+/-- spec 005 FR13: an object that an algorithm has made is its own only until another one runs, for that can have been given it. -/
+theorem refuses_writes_after_a_call :
+    flows (withSteps n%"Makes" 3 [.call 1 (.alg n%"MakeBasicObject") [.var 0], .call 2 (.alg n%"Call") [.var 0, .var 1], .setField (.var 1) n%"Prototype" (.lit .null)]) [⟨1, 2, 1, .new⟩] = false ∧
+    flows (withSteps n%"Makes" 3 [.call 1 (.alg n%"MakeBasicObject") [.var 0], .call 2 (.alg n%"Call") [.var 0, .var 1], .setField (.var 1) n%"Prototype" (.lit .null)]) [⟨1, 1, 1, .new⟩] = false := by
+  decide +kernel
+
+/-- spec 005 FR13: an operation that relies on its callers can't be called with anything. -/
+theorem refuses_what_an_operation_does_not_allow :
+    flows (withSteps n%"Asks" 1 [.call 0 (.alg n%"ValidateAndApplyPropertyDescriptor") [.var 0, .var 0, .var 0, .var 0, .var 0]]) [] = false ∧
+    flows (withSteps n%"Asks" 1 [.call 0 (.alg n%"ValidateAndApplyPropertyDescriptor") [.lit .undefined, .var 0, .var 0, .var 0, .var 0]]) [] = true ∧
+    flows (withSteps n%"Fills" 1 [.call 0 (.alg n%"CompletePropertyDescriptor") [.var 0]]) [] = false := by decide +kernel
+
+end EcmaEngine.Invariants

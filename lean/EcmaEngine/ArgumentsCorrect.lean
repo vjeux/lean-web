@@ -43,10 +43,10 @@ include has
 
 /-- DefinePropertyOrThrow (§7.3.8), when [[DefineOwnProperty]] defines the property. -/
 theorem define_or_throw {o : Ref} {k : Key M.toSorts} {d : Ref} {a : AlgId} {Q : M.Store → Prop} (hm : ∀ E : Env M, E.prog = P → internalMethodOf E σ o n%"DefineOwnProperty" = .alg a)
-    (h : EndsIn P H cx ag σ a [.obj o, k.val, .record d] fun x σ' => x = .normal (.bool true) ∧ Q σ') :
+    (h : EndsIn P H cx ag σ a [.obj o, k.val, .record d] fun x σ' => x = .normal (.bool true) ∧ Q σ') (hn : isOnlyNamed a = false := by decide) :
     EndsIn P H cx ag σ n%"DefinePropertyOrThrow" [.obj o, k.val, .record d] fun x σ' => x = .normal (.enum n%"unused") ∧ Q σ' := by
   have at_ := has.fetch (a := n%"DefinePropertyOrThrow") (by decide)
-  refine ⟨_, has.steps n%"DefinePropertyOrThrow" (by decide), rfl, rfl, .internal (at_ 0) (vs := [k.val, .record d]) (fun E _ => rfl) rfl hm h fun x σ₁ ⟨e, q⟩ => ?_⟩
+  refine ⟨_, has.steps n%"DefinePropertyOrThrow" (by decide), rfl, rfl, .internal (at_ 0) (vs := [k.val, .record d]) (fun E _ => rfl) rfl hm h (fun x σ₁ ⟨e, q⟩ => ?_) hn⟩
   subst e
   exact .unwrap (at_ 1) rfl (.no (at_ 2) (fun E _ => rfl) (.ret (at_ 4) (fun E _ => rfl) ⟨rfl, q⟩))
 

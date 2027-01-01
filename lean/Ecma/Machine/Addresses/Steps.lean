@@ -263,20 +263,20 @@ theorem resolve_in {f : Callee} {args : List (Value M)} {t : Target M} (hf : cal
   · cases h; exact ha
   · split at h
     · split at h
-      · cases h; exact ha
+      · obtain rfl := (notNamed_ok h).1; exact ha
       · cases h
     · cases h
   · next m _ _ =>
     rw [in_cons, in_obj] at ha
     have hm := internalMethodOf_in (E := ⟨P, fs, cx, ag⟩) (m := m) hσ ha.1 (ne_of_beq hf)
     split at h
-    · cases h; rw [in_cons, in_obj]; exact ha
-    · next hc => cases h; rw [hc, in_closure] at hm; rw [in_append, in_cons, in_obj]; exact ⟨hm, ha⟩
+    · obtain rfl := (notNamed_ok h).1; rw [in_cons, in_obj]; exact ha
+    · next hc => obtain rfl := (notNamed_ok h).1; rw [hc, in_closure] at hm; rw [in_append, in_cons, in_obj]; exact ⟨hm, ha⟩
     · cases h
   · split at h
     · cases h
-    · cases h; rw [in_cons, in_closure] at ha; rw [in_append]; exact ha
-  · cases h; rw [in_cons] at ha; exact ha.2
+    · obtain rfl := (notNamed_ok h).1; rw [in_cons, in_closure] at ha; rw [in_append]; exact ha
+  · obtain rfl := (notNamed_ok h).1; rw [in_cons] at ha; exact ha.2
   · next op t n args =>
     rw [in_cons, in_node] at ha
     split at h
@@ -289,7 +289,7 @@ theorem resolve_in {f : Callee} {args : List (Value M)} {t : Target M} (hf : cal
         simp only
         split
         · split
-          · next hc => rw [hc, in_closure] at hf; exact hf
+          · next hc => rw [hc, in_closure] at hf; split <;> first | exact target | exact hf
           · exact target
         · exact target
       · cases h
@@ -298,9 +298,9 @@ theorem resolve_in {f : Callee} {args : List (Value M)} {t : Target M} (hf : cal
     have hb := field_in (f := n%"Behaviour") hσ ha.1 (by decide)
     have hl := elems_in hσ ha.2.2.1
     split at h
-    · cases h; rw [in_cons, in_cons]; exact ⟨ha.2.1, ha.2.2.2.1, hl⟩
+    · obtain rfl := (notNamed_ok h).1; rw [in_cons, in_cons]; exact ⟨ha.2.1, ha.2.2.2.1, hl⟩
     · next hc =>
-      cases h
+      obtain rfl := (notNamed_ok h).1
       rw [hc, in_closure] at hb
       rw [in_append]
       refine ⟨hb, ?_⟩

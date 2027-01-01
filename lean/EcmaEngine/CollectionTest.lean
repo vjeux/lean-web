@@ -237,7 +237,7 @@ theorem gone_in_a_run : ∃ c, first asks notes = some c ∧ chosen c ≠ [] ∧
 
 /-- spec 005 FR13, spec 013 FR5: a program that reads the token gets the object again that was taken. `Keeps` refuses it, and holds of the program without that step. -/
 theorem refuses_a_program_that_reads_the_token : (first readsToken notes).map (givesChosen readsToken) = some true ∧
-    Everywhere.all (inAlg (text readsToken) Instr.isFine) (text readsToken).algs = false ∧ Everywhere.all (inAlg (text asks) Instr.isFine) (text asks).algs = true := by decide +kernel
+    Everywhere.all (inAlg (text readsToken) (eachLine Instr.isFine)) (text readsToken).algs = false ∧ Everywhere.all (inAlg (text asks) (eachLine Instr.isFine)) (text asks).algs = true := by decide +kernel
 
 /-- spec 005 FR13, spec 013 FR5: a host that cleans up at once, as §9.9.3 and §9.9.4.1 do not allow it. y is garbage then, and the next collection begins at the activation of the first one, which still has
 x. So it finds the registry that only x leads to, and asks for a job for it, though it was out of reach. The host gives away only what it was given (`cleansAtOnce_keeps`), and the configuration is as it

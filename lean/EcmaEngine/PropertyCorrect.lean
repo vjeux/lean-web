@@ -635,15 +635,15 @@ theorem array_index {o : Ref} {s : M.Str} {d : Ref} {b : Bool} {p : Property M.t
 /-- The [[DefineOwnProperty]] of an ordinary object, and of an array, writes the property and the length that `lengthSet` says. -/
 theorem defines_own {o : Ref} {k : Key M.toSorts} {d : Ref} {b : Bool} {p : Property M.toSorts} {length : Option (Property M.toSorts)} (plain : IsPlain σ o b) (h : Makes σ o k d b p)
     (hl : lengthSet P σ o k = some length) : ∃ a, (∀ E : Env M, E.prog = P → internalMethodOf E σ o n%"DefineOwnProperty" = .alg a) ∧
-      EndsIn P H cx ag σ a [.obj o, k.val, .record d] (Left σ o k p length) := by
+      EndsIn P H cx ag σ a [.obj o, k.val, .record d] (Left σ o k p length) ∧ isOnlyNamed a = false := by
   unfold lengthSet at hl
   split at hl
   case h_3 => cases hl
   · next hm =>
     cases hl
     have at_ := has.fetch (a := n%"ordinary object.[[DefineOwnProperty]]") (by decide)
-    refine ⟨n%"ordinary object.[[DefineOwnProperty]]", ordinary_method has (by unfold hasOrdinary; rw [hm]) rfl, _, has.steps n%"ordinary object.[[DefineOwnProperty]]" (by decide), rfl, rfl,
-      .gives (at_ 0) (vs := [.obj o, k.val, .record d]) (fun E _ => rfl) (defined has plain h) fun x σ₁ ⟨e, hk⟩ => ?_⟩
+    refine ⟨n%"ordinary object.[[DefineOwnProperty]]", ordinary_method has (by unfold hasOrdinary; rw [hm]) rfl, ⟨_, has.steps n%"ordinary object.[[DefineOwnProperty]]" (by decide), rfl, rfl,
+      .gives (at_ 0) (vs := [.obj o, k.val, .record d]) (fun E _ => rfl) (defined has plain h) fun x σ₁ ⟨e, hk⟩ => ?_⟩, by decide⟩
     subst e
     exact .unwrap (at_ 1) rfl (.ret (at_ 2) (fun E _ => rfl) ⟨rfl, hk⟩)
   next a hm =>
@@ -656,7 +656,7 @@ theorem defines_own {o : Ref} {k : Key M.toSorts} {d : Ref} {b : Bool} {p : Prop
     unfold lengthAt at hl
     split at hl
     · cases hl
-    · next h₁ hi => cases hl; exact ⟨_, method, array_other has plain h h₁ fun _ => by show (Prim.arrayIndex? s).isSome = _; rw [hi]; rfl⟩
+    · next h₁ hi => cases hl; exact ⟨_, method, array_other has plain h h₁ fun _ => by show (Prim.arrayIndex? s).isSome = _; rw [hi]; rfl, by decide⟩
     · next i h₁ hi =>
       split at hl
       case h_2 => cases hl
@@ -670,10 +670,10 @@ theorem defines_own {o : Ref} {k : Key M.toSorts} {d : Ref} {b : Bool} {p : Prop
       next m hm' =>
       unfold grown at hl
       split at hl
-      · next hr => cases hl; exact ⟨_, method, array_index has plain h h₁ hi hp hlen hm' (fun _ => rfl) fun ht => by rw [hr] at ht; cases ht⟩
-      · next hr => cases hl; exact ⟨_, method, array_index has plain h h₁ hi hp hlen hm' (fun ht => by rw [hr] at ht; cases ht) fun _ => ⟨rfl, rfl⟩⟩
+      · next hr => cases hl; exact ⟨_, method, array_index has plain h h₁ hi hp hlen hm' (fun _ => rfl) (fun ht => by rw [hr] at ht; cases ht), by decide⟩
+      · next hr => cases hl; exact ⟨_, method, array_index has plain h h₁ hi hp hlen hm' (fun ht => by rw [hr] at ht; cases ht) fun _ => ⟨rfl, rfl⟩, by decide⟩
       · cases hl
-  · next r ha => cases hl; exact ⟨_, method (Nat.eq_of_beq_eq_true ha), array_other has plain h rfl fun _ => rfl⟩
+  · next r ha => cases hl; exact ⟨_, method (Nat.eq_of_beq_eq_true ha), array_other has plain h rfl fun _ => rfl, by decide⟩
 end
 
 /-! ## [[Set]] (§10.1.9) -/
@@ -793,9 +793,9 @@ theorem creates {o : Ref} {k : Key M.toSorts} {v : LanguageValue M.toSorts} {len
   have at_ := has.fetch (a := n%"CreateDataProperty") (by decide)
   have full := made_full σ v true true true
   have hk : Keeps σ (M.alloc σ n%"Property Descriptor" [(n%"Value", v.val), (n%"Writable", .bool true), (n%"Enumerable", .bool true), (n%"Configurable", .bool true)]).2 := Keeps.alloc _ _ _
-  obtain ⟨a, method, inner⟩ := defines_own (H := H) (cx := cx) has (plain.keeps hk) (.new rfl ((kept_prop hk plain.there k).trans h) full) ((lengthSet_alike (alike_of_keeps hk) plain.there k).trans hl)
+  obtain ⟨a, method, inner, named⟩ := defines_own (H := H) (cx := cx) has (plain.keeps hk) (.new rfl ((kept_prop hk plain.there k).trans h) full) ((lengthSet_alike (alike_of_keeps hk) plain.there k).trans hl)
   refine ⟨_, has.steps n%"CreateDataProperty" (by decide), rfl, rfl, .eval (at_ 0) (fun E _ => eval_record (vs := [v.val, .bool true, .bool true, .bool true]) rfl
-    (evalAll_cons (eval_var rfl (value_there v)) rfl)) (.internal (at_ 1) (vs := [k.val, _]) (fun E _ => rfl) rfl method inner fun x σ₁ left => ?_)⟩
+    (evalAll_cons (eval_var rfl (value_there v)) rfl)) (.internal (at_ 1) (vs := [k.val, _]) (fun E _ => rfl) rfl method inner (fun x σ₁ left => ?_) named)⟩
   obtain ⟨e, kept⟩ := left.keeps hk plain.kind
   subst e
   exact .unwrap (at_ 2) rfl (.ret (at_ 3) (fun E _ => rfl) ⟨rfl, kept⟩)
@@ -830,11 +830,11 @@ theorem sets_own {o : Ref} {k : Key M.toSorts} {v v₄ : LanguageValue M.toSorts
     subst e'; subst k'
     have hk₄ : Keeps σ₃ (M.alloc σ₃ n%"Property Descriptor" [(n%"Value", v.val)]).2 := Keeps.alloc _ _ _
     have hk := hk₂.trans hk₄
-    obtain ⟨a, method, inner⟩ := defines_own (H := H) (cx := cx) has (plain.keeps hk) (.old ((kept_prop hk plain.there k).trans h) (made_change σ₃ v e c))
+    obtain ⟨a, method, inner, named⟩ := defines_own (H := H) (cx := cx) has (plain.keeps hk) (.old ((kept_prop hk plain.there k).trans h) (made_change σ₃ v e c))
       ((lengthSet_alike (alike_of_keeps hk) plain.there k).trans hl)
     refine .no (at_ 22) (fun E _ => Dates.test_bool (b := false) (by locals)) (.no (at_ 24) (fun E _ => test_flag (b := true) (c := false) (by locals) h₆.writable) (.eval (at_ 26)
       (fun E _ => eval_record (vs := [v.val]) rfl (evalAll_cons (eval_var (by locals) (value_there v)) rfl)) (.internal (at_ 27) (vs := [k.val, _]) (fun E _ => args_var (by locals) (args_var (by locals)
-        (args_var (by locals) rfl))) rfl method inner fun x σ₅ left => ?_)))
+        (args_var (by locals) rfl))) rfl method inner (fun x σ₅ left => ?_) named)))
     obtain ⟨e', kept⟩ := left.keeps hk plain.kind
     subst e'
     exact .unwrap (v := .bool true) (at_ 28) (by locals) (.ret (at_ 29) (fun E _ => eval_completion (by locals)) ⟨rfl, kept⟩)

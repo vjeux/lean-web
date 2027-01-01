@@ -88,9 +88,16 @@ def mapping : List AlgId := [n%"CreateMappedArgumentsObject", n%"MakeArgGetter",
 /-- What finds the value in a part of a JSON text (`EcmaEngine.JsonCorrect`), and what Contains does for a node without a rule of its own. -/
 def reviving : List AlgId := [n%"ShallowestContainedJSONValue", n%"Contains@otherwise"]
 
+/-- What the proof of the invariants of the essential internal methods looks at step by step (`EcmaEngine.Invariants`), but for what is in `writing`: the internal methods of ordinary objects, arrays and
+immutable prototype exotic objects, and what they are made of. The shortcuts don't need them, so the texts after ES2026 may have other steps in them. -/
+def keeping : List AlgId := [n%"ordinary object.[[SetPrototypeOf]]", n%"OrdinarySetPrototypeOf", n%"ordinary object.[[PreventExtensions]]", n%"OrdinaryPreventExtensions", n%"ordinary object.[[HasProperty]]",
+  n%"OrdinaryHasProperty", n%"ordinary object.[[Get]]", n%"OrdinaryGet", n%"ordinary object.[[Delete]]", n%"OrdinaryDelete", n%"ordinary object.[[OwnPropertyKeys]]", n%"OrdinaryOwnPropertyKeys",
+  n%"ArraySetLength", n%"SetImmutablePrototype", n%"immutable prototype exotic object.[[SetPrototypeOf]]", n%"CreateIntrinsics", n%"MakeBasicObject", n%"ToPropertyDescriptor",
+  n%"CompletePropertyDescriptor"]
+
 /-- The algorithms that proofs speak of. -/
 def named : List AlgId := comparing ++ naming ++ tailing ++ referring ++ pointing ++ keying ++ writing ++ calculating ++ turning ++ mapping ++ reviving
 
-literal_program Es2026 := lower Ecma.Gen.Es2026.program parser for (n%"NewDeclarativeEnvironment" :: named ++ used.filter fun a => !(n%"NewDeclarativeEnvironment" :: named).contains a)
+literal_program Es2026 := lower Ecma.Gen.Es2026.program parser for (n%"NewDeclarativeEnvironment" :: named ++ keeping ++ used.filter fun a => !(n%"NewDeclarativeEnvironment" :: named ++ keeping).contains a)
 
 end EcmaEngine.KernelTest

@@ -151,6 +151,20 @@ theorem changed_of_cell {f : Cell → Cell} {σ : Store} {r : Ref} {c' : Content
     | some c => exact h c hc
   · rfl
 
+/-- There is no cell to change where nothing was created. -/
+theorem same_of_none {f : Cell → Cell} {σ : Store} {r : Ref} (h : (ops p).kind σ r = none) : (ops p).Same σ (σ.change f r) := by
+  intro r'
+  rw [contents_eq, contents_eq, Store.cell?_change]
+  split
+  · next hr =>
+    subst hr
+    cases hc : σ.cell? r' with
+    | none => rfl
+    | some c =>
+      have h : (match σ.cell? r' with | some c => some c.kind | none => none) = none := h
+      rw [hc] at h; cases h
+  · rfl
+
 theorem keyIs_eq : (ops p).keyIs = keySame := by
   funext a b
   cases a <;> cases b <;> rfl
@@ -300,6 +314,8 @@ theorem laws : Laws (ops p) where
   bindings_spec σ r n b h := exists_of_lookup (((σ.bindings r).get?_eq n).symm.trans h)
   setSuspended_eq σ r fs hk := changed_of_cell p hk fun c hc => by
     rw [contents_eq, hc]; rfl
+  written_nowhere _ _ h := ⟨fun _ _ => same_of_none p h, fun _ => same_of_none p h, fun _ _ => same_of_none p h, fun _ _ => same_of_none p h, fun _ => same_of_none p h, same_of_none p h,
+    fun _ _ => same_of_none p h, fun _ => same_of_none p h, fun _ _ => same_of_none p h, fun _ => same_of_none p h, fun _ => same_of_none p h⟩
   forget_eq _ _ _ _ roots h := Store.forget_eq h roots
   mem_foldSources := Unicode.mem_foldSources
   mem_upperSources _ _ := Unicode.mem_upperSources

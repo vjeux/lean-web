@@ -65,13 +65,29 @@ def behaviourArgs (P : Program) (a : AlgId) (this newTarget : Value M) (args : L
   | true => this :: newTarget :: args
   | false => args
 
+/-- The target of a call that doesn't name it. -/
+def notNamed (t : Target M) : Except Fault (Target M) :=
+  match isOnlyNamed t.alg with
+  | true => .error (.stuck t.alg)
+  | false => .ok t
+
+theorem notNamed_eq {t : Target M} (h : isOnlyNamed t.alg = false) : notNamed t = .ok t := by unfold notNamed; rw [h]
+
+theorem notNamed_ok {t t' : Target M} (h : notNamed t = .ok t') : t' = t ∧ isOnlyNamed t.alg = false := by
+  unfold notNamed at h
+  split at h
+  · cases h
+  · next hn => cases h; exact ⟨rfl, hn⟩
+
 /-- What a rule of a syntax-directed operation runs for a node. The evaluation of a function in a block can be
 replaced (Annex B.3.2). -/
 def ruleTarget (σ : M.Store) (op : Name) (t : Ref) (args : List (Value M)) (r : Rule) (n : ParseNode) : Target M :=
   let target : Target M := ⟨r.proc, .node t n :: kidArgs t n.kids r.kids ++ args, false⟩
   match Nat.beq op n%"Evaluation" with
   | true => match M.field σ t (evaluationOf n) with
-    | .closure a captured => ⟨a, captured, false⟩
+    | .closure a captured => match isOnlyNamed a with
+      | true => target
+      | false => ⟨a, captured, false⟩
     | _ => target
   | false => target
 
@@ -80,26 +96,26 @@ def resolve (E : Env M) (σ : M.Store) : Callee → List (Value M) → Except Fa
   | .alg a, args => .ok ⟨a, args, false⟩
   | .method m, .record r :: args => match M.kind σ r with
     | some k => match schemaMethod E.prog m 8 k with
-      | some a => .ok ⟨a, .record r :: args, false⟩
+      | some a => notNamed ⟨a, .record r :: args, false⟩
       | none => .error (.unsupported m)
     | none => .error (.stuck m)
   | .internalMethod m, .obj r :: args => match internalMethodOf E σ r m with
-    | .alg a => .ok ⟨a, .obj r :: args, false⟩
-    | .closure a caps => .ok ⟨a, caps ++ .obj r :: args, false⟩
+    | .alg a => notNamed ⟨a, .obj r :: args, false⟩
+    | .closure a caps => notNamed ⟨a, caps ++ .obj r :: args, false⟩
     | _ => .error (.stuck m)
   | .value, .closure a caps :: args => match isBehaviour E.prog a with
     -- The *this* value and NewTarget come from [[Call]] and [[Construct]] (§10.3).
     | true => .error (.stuck a)
-    | false => .ok ⟨a, caps ++ args, false⟩
-  | .value, .alg a :: args => .ok ⟨a, args, false⟩
+    | false => notNamed ⟨a, caps ++ args, false⟩
+  | .value, .alg a :: args => notNamed ⟨a, args, false⟩
   | .sdo op, .node t n :: args => match E.prog.sdos.find? op with
     | some table => match findRule table n with
       | some (r, n) => .ok (ruleTarget σ op t args r n)
       | none => .error (.unsupported op)
     | none => .error (.unsupported op)
   | .builtin, [.obj f, this, .list l, newTarget] => match M.field σ f n%"Behaviour" with
-    | .alg a => .ok ⟨a, this :: newTarget :: M.elems σ l, true⟩
-    | .closure a caps => .ok ⟨a, caps ++ behaviourArgs E.prog a this newTarget (M.elems σ l), true⟩
+    | .alg a => notNamed ⟨a, this :: newTarget :: M.elems σ l, true⟩
+    | .closure a caps => notNamed ⟨a, caps ++ behaviourArgs E.prog a this newTarget (M.elems σ l), true⟩
     | _ => .error (.stuck n%"Behaviour")
   | _, _ => .error (.stuck n%"callee")
 

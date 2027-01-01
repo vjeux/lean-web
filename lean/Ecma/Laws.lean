@@ -262,6 +262,9 @@ def Contents.none (S : Sorts) : Contents S where
 def Ops.Changed (O : Ops) (σ σ' : O.Store) (r : Ref) (c : Contents O.toSorts) : Prop :=
   ∀ r', O.contents σ' r' = if r' = r then c else O.contents σ r'
 
+/-- The store `σ'` has what `σ` has. -/
+def Ops.Same (O : Ops) (σ σ' : O.Store) : Prop := ∀ r, O.contents σ' r = O.contents σ r
+
 /-! ## The laws -/
 
 /-- What the operations of a model must satisfy (spec 011 FR3). -/
@@ -419,6 +422,12 @@ structure Laws (O : Ops) : Prop where
 
   setSuspended_eq : ∀ σ r fs, O.kind σ r ≠ none → O.Changed σ (O.setSuspended σ r fs) r
     { O.contents σ r with suspended := fs }
+
+  /-- A write to an address where nothing was created changes nothing. No step of the standard does that, but nothing in a value says that its address is one of the store. -/
+  written_nowhere : ∀ σ r, O.kind σ r = none → (∀ f v, O.Same σ (O.setField σ r f v)) ∧ (∀ vs, O.Same σ (O.setElems σ r vs)) ∧
+    (∀ other vs, O.Same σ (O.extend σ r other vs)) ∧ (∀ i v, O.Same σ (O.setElem σ r i v)) ∧ (∀ v, O.Same σ (O.push σ r v)) ∧ O.Same σ (O.removeFirst σ r) ∧
+    (∀ p a, O.Same σ (O.setProp σ r p a)) ∧ (∀ p, O.Same σ (O.removeProp σ r p)) ∧ (∀ n b, O.Same σ (O.setBinding σ r n b)) ∧
+    (∀ n, O.Same σ (O.removeBinding σ r n)) ∧ ∀ fs, O.Same σ (O.setSuspended σ r fs)
 
   /-- Letting go of values changes nothing: the store is the same one. -/
   forget_eq : ∀ {β : Type} (look : β → Val O.toSorts → List Ref → β × List Ref) been σ again roots, again.get = σ →

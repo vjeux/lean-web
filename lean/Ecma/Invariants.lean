@@ -3,10 +3,10 @@
 
 They are about what one sees of an object over time: "all future calls", "has previously been observed". So each is a rule here about a call of an internal method of
 one object, the target, and the calls that came before it. A rule says nothing about a call that throws. That the objects of ECMA-262 keep these rules is no theorem yet,
-so the sentences that say it are open: the marks name the steps that would have to keep them. A proof needs
-- of the store, that no step of any algorithm makes a non-extensible object extensible, or changes what is fixed of a property that is not configurable
-  (`EcmaEngine.UsesTest` lists the algorithms that write properties and slots);
-- of each essential internal method of ordinary objects (§10.1), that what it answers is what the store has;
+so the sentences that say it are open: the marks name the steps that would have to keep them. Such a proof has three parts:
+- of the store, that no step of any algorithm makes a non-extensible object extensible, or changes what is fixed of a property that is not configurable. That is proved, for every run of ES2026
+  (`EcmaEngine.Invariants.objects_stay`), of objects whose [[GetOwnProperty]] and [[IsExtensible]] are those of ordinary objects;
+- of each essential internal method of ordinary objects (§10.1), that what it answers is what the store has. `EcmaEngine.Invariants.posts` has the ones that are proved;
 - the same of each kind of exotic object (§10.4), and of a Proxy (§10.5) through its target, whatever its handler does.
 -/
 

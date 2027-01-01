@@ -15,20 +15,20 @@ open Ecma Ecma.Machine Ecma.Machine.Addresses EcmaEngine.Everywhere EcmaEngine.L
 
 set_option maxRecDepth 100000
 
-theorem algs1 : all (inAlg Gen.Es2026.program Instr.isFine) (left (left (left Gen.Es2026.program.algs))) = true := by decide +kernel
-theorem algs2 : all (inAlg Gen.Es2026.program Instr.isFine) (right (left (left Gen.Es2026.program.algs))) = true := by decide +kernel
-theorem algs3 : all (inAlg Gen.Es2026.program Instr.isFine) (left (right (left Gen.Es2026.program.algs))) = true := by decide +kernel
-theorem algs4 : all (inAlg Gen.Es2026.program Instr.isFine) (right (right (left Gen.Es2026.program.algs))) = true := by decide +kernel
-theorem algs5 : all (inAlg Gen.Es2026.program Instr.isFine) (left (left (right Gen.Es2026.program.algs))) = true := by decide +kernel
-theorem algs6 : all (inAlg Gen.Es2026.program Instr.isFine) (right (left (right Gen.Es2026.program.algs))) = true := by decide +kernel
-theorem algs7 : all (inAlg Gen.Es2026.program Instr.isFine) (left (right (right Gen.Es2026.program.algs))) = true := by decide +kernel
-theorem algs8 : all (inAlg Gen.Es2026.program Instr.isFine) (right (right (right Gen.Es2026.program.algs))) = true := by decide +kernel
-theorem sdos1 : all (inSdo Gen.Es2026.program Instr.isFine) (left (left Gen.Es2026.program.sdos)) = true := by decide +kernel
-theorem sdos2 : all (inSdo Gen.Es2026.program Instr.isFine) (right (left Gen.Es2026.program.sdos)) = true := by decide +kernel
-theorem sdos3 : all (inSdo Gen.Es2026.program Instr.isFine) (left (right Gen.Es2026.program.sdos)) = true := by decide +kernel
-theorem sdos4 : all (inSdo Gen.Es2026.program Instr.isFine) (right (right Gen.Es2026.program.sdos)) = true := by decide +kernel
-theorem errors : inErrors Gen.Es2026.program Instr.isFine Gen.Es2026.program.earlyErrors = true := by decide +kernel
-theorem own : inOwn Gen.Es2026.program Instr.isFine = true := by decide +kernel
+theorem algs1 : all (inAlg Gen.Es2026.program (eachLine Instr.isFine)) (left (left (left Gen.Es2026.program.algs))) = true := by decide +kernel
+theorem algs2 : all (inAlg Gen.Es2026.program (eachLine Instr.isFine)) (right (left (left Gen.Es2026.program.algs))) = true := by decide +kernel
+theorem algs3 : all (inAlg Gen.Es2026.program (eachLine Instr.isFine)) (left (right (left Gen.Es2026.program.algs))) = true := by decide +kernel
+theorem algs4 : all (inAlg Gen.Es2026.program (eachLine Instr.isFine)) (right (right (left Gen.Es2026.program.algs))) = true := by decide +kernel
+theorem algs5 : all (inAlg Gen.Es2026.program (eachLine Instr.isFine)) (left (left (right Gen.Es2026.program.algs))) = true := by decide +kernel
+theorem algs6 : all (inAlg Gen.Es2026.program (eachLine Instr.isFine)) (right (left (right Gen.Es2026.program.algs))) = true := by decide +kernel
+theorem algs7 : all (inAlg Gen.Es2026.program (eachLine Instr.isFine)) (left (right (right Gen.Es2026.program.algs))) = true := by decide +kernel
+theorem algs8 : all (inAlg Gen.Es2026.program (eachLine Instr.isFine)) (right (right (right Gen.Es2026.program.algs))) = true := by decide +kernel
+theorem sdos1 : all (inSdo Gen.Es2026.program (eachLine Instr.isFine)) (left (left Gen.Es2026.program.sdos)) = true := by decide +kernel
+theorem sdos2 : all (inSdo Gen.Es2026.program (eachLine Instr.isFine)) (right (left Gen.Es2026.program.sdos)) = true := by decide +kernel
+theorem sdos3 : all (inSdo Gen.Es2026.program (eachLine Instr.isFine)) (left (right Gen.Es2026.program.sdos)) = true := by decide +kernel
+theorem sdos4 : all (inSdo Gen.Es2026.program (eachLine Instr.isFine)) (right (right Gen.Es2026.program.sdos)) = true := by decide +kernel
+theorem errors : inErrors Gen.Es2026.program (eachLine Instr.isFine) Gen.Es2026.program.earlyErrors = true := by decide +kernel
+theorem own : inOwn Gen.Es2026.program (eachLine Instr.isFine) = true := by decide +kernel
 
 /-- spec 013 FR5: every instruction of ES2026 is one that gets no further than what its activation has, or looks for garbage. -/
 theorem lines_are_fine {parser : ParserOps} {a : AlgId} {pc : Nat} {l : Line} (h : fetch (lower Gen.Es2026.program parser) a pc = some l) : l.instr.isFine = true :=
