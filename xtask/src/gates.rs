@@ -435,10 +435,13 @@ impl Jobs<'_> {
             // They look at files of every kind.
             jobs.push(job("rust: tests of the tools", self.xtask(TESTS_OF_TOOLS)?, &[], 24, takes::TESTS));
         }
-        jobs.push(job("words", self.xtask(&["words", "--base", base])?, &[], 12, takes::LITTLE));
+        // A lane has the inputs of its own texts, and a landing has all.
+        let here = if is_landing { &[][..] } else { &["--here"] };
+        let words = self.xtask(&[&["words", "--base", base], here].concat())?;
+        jobs.push(job("words", words, &[], 12, takes::LITTLE));
         if has(Check::TestKnowledge) {
-            let here = if is_landing { &[][..] } else { &["--here"] };
-            let knowledge = self.xtask(&[&["test-knowledge", "--versions", set], here].concat())?;
+            let knowledge = ["test-knowledge", "--versions", set, "--base", base];
+            let knowledge = self.xtask(&[&knowledge, here].concat())?;
             jobs.push(job("test-knowledge", knowledge, &[], 8, takes::KNOWLEDGE));
         }
         jobs.push(job("deps --external", self.xtask(&["deps", "--external"])?, &[], 1, takes::LITTLE));
@@ -1143,7 +1146,7 @@ mod tests {
                 let more: Vec<&String> = here.iter().filter(|word| !there.contains(word)).collect();
                 let expected = match name.as_str() {
                     "lean: axioms" => vec!["--no-stock"],
-                    "test-knowledge" => vec!["--here"],
+                    "test-knowledge" | "words" => vec!["--here"],
                     _ => vec![],
                 };
                 assert_eq!(more, expected, "{name}");

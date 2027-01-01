@@ -19,7 +19,7 @@ use crate::cli::{Args, Verdict};
 use crate::programs::Programs;
 use crate::repo::Repo;
 use crate::tree::{self, Finding, Tree};
-use crate::{commits, coverage, fetch, layout, processes};
+use crate::{commits, coverage, fetch, gates, layout, processes};
 
 /// Whose words may be here, and what may be said all the same.
 const LIST: &str = "xtask/words.toml";
@@ -155,29 +155,46 @@ struct Found {
 
 pub fn words(repo: &Repo, args: &Args) -> Result<Verdict> {
     let base = args.value("base").map_or_else(|| repo.merge_base(), |rev| Ok(rev.to_string()))?;
-    let (verdict, without) = check(repo, &base)?;
+    let (verdict, without) = check(repo, &base, args.flag("here"))?;
     if let Some(without) = without {
         println!("{without}");
     }
     Ok(verdict)
 }
 
-/// The files that git has, and the messages of the commits since this one. With what it went without: a server need not keep every text.
-pub fn check(repo: &Repo, base: &str) -> Result<(Verdict, Option<String>)> {
-    check_with(repo, &built(repo)?, base)
+/// The files that git has, and the messages of the commits since this one. With what it went without: a server need not keep every text, and a machine with the texts of one lane (`is_of_what_is_here`) goes without the others.
+/// It judges the files that the change touches then: every other one was judged where the change starts, with every text, and here one that is missing can be where its words come from.
+fn check(repo: &Repo, base: &str, is_of_what_is_here: bool) -> Result<(Verdict, Option<String>)> {
+    check_with(repo, &built(repo)?, base, is_of_what_is_here)
 }
 
-fn check_with(repo: &Repo, program: &Path, base: &str) -> Result<(Verdict, Option<String>)> {
+fn check_with(
+    repo: &Repo,
+    program: &Path,
+    base: &str,
+    is_of_what_is_here: bool,
+) -> Result<(Verdict, Option<String>)> {
     let list = list(repo)?;
     let versions = Versions::load(&repo.root)?;
     let mut findings = unused(&list, &versions);
-    let Read { texts, says, without, nowhere } = texts(repo, &versions, &list)?;
+    let Read { texts, says, without, needed, nowhere } = texts(repo, &versions, &list)?;
+    // Without one whose words may not be here, nobody would find them. Without one of the others, what is quoted from it can look like another's.
+    ensure!(
+        needed.is_empty() || is_of_what_is_here,
+        "not here, and it takes every text: `cargo xtask fetch {}`, or `--here` for what these say that are here",
+        needed.iter().cloned().collect::<Vec<_>>().join(" ")
+    );
+    let changed: Option<BTreeSet<String>> = match needed.is_empty() {
+        true => None,
+        false => Some(gates::changed(repo, base)?.into_iter().collect()),
+    };
     findings.extend(nowhere);
     let kept = keep(repo, program, &texts, &says)?;
     let tree = Tree::load(repo)?;
     findings.extend(rules(&tree, &versions, &list)?);
     let known: BTreeSet<&str> = versions.inputs().map(|(name, _)| name).collect();
-    let files = tree.files.iter().filter(|(path, _)| is_asked(path, &known));
+    let is_judged = |path: &String| changed.as_ref().is_none_or(|changed| changed.contains(path));
+    let files = tree.files.iter().filter(|(path, _)| is_asked(path, &known) && is_judged(path));
     let mut files: Vec<(String, String)> = files.map(|(path, text)| (path.clone(), text.clone())).collect();
     let of_the_files = files.len();
     let commits = commits::since(repo, base)?.into_iter();
@@ -185,21 +202,22 @@ fn check_with(repo: &Repo, program: &Path, base: &str) -> Result<(Verdict, Optio
     let messages = files.len() - of_the_files;
     let titles: BTreeSet<String> = versions.inputs().map(|(_, input)| input.title.clone()).collect();
     let turns: Vec<String> = list.turns.keys().cloned().collect();
-    let (values, wrong) = values(&versions, &list)?;
+    let (values, wrong) = values(&versions, &list, &needed)?;
     findings.extend(wrong);
     let asked = Files { files, names: titles.into_iter().collect(), turns: turns.clone(), values };
     let mut find = Command::new(program);
     let said = processes::answer(find.arg("find").arg(&kept), &serde_json::to_string(&asked)?);
-    let mut needed = BTreeSet::new();
+    let mut said_turns = BTreeSet::new();
     for line in said.context("looking for words")?.lines() {
         let found: Found = serde_json::from_str(line).with_context(|| format!("`{line}`"))?;
         match found.turn {
-            Some(turn) => drop(needed.insert(turn)),
+            Some(turn) => drop(said_turns.insert(turn)),
             None => findings.push(Finding::new(&found.path, found.line, message(&found))),
         }
     }
-    // The text that has a turn can be one of those that are not here.
-    let unneeded = turns.iter().enumerate().filter(|(i, _)| without.is_empty() && !needed.contains(i));
+    // The text that has a turn can be one of those that are not here, and the file that says it one that nobody looks at now.
+    let is_whole = without.is_empty() && changed.is_none();
+    let unneeded = turns.iter().enumerate().filter(|(i, _)| is_whole && !said_turns.contains(i));
     findings.extend(unneeded.map(|(_, turn)| {
         Finding::new(LIST, 0, format!("`[turns]`: nothing says `{turn}`, or no such text has it"))
     }));
@@ -218,16 +236,20 @@ fn check_with(repo: &Repo, program: &Path, base: &str) -> Result<(Verdict, Optio
     println!(
         "words: {of_the_files} files and {messages} messages against {count} texts whose words may not be here"
     );
-    let without = without.into_iter().collect::<Vec<_>>().join(", ");
-    Ok((
-        verdict,
-        (!without.is_empty()).then(|| format!("without the words of these, which are not here: {without}")),
-    ))
+    let what = match needed.is_empty() {
+        true => "without the words of these, which are not here",
+        false => {
+            "without the words of these, which are not here, and only in what the change touches, so that a landing can still find some"
+        }
+    };
+    let without = without.into_iter().chain(needed).collect::<Vec<_>>().join(", ");
+    Ok((verdict, (!without.is_empty()).then(|| format!("{what}: {without}"))))
 }
 
 /// The names of values in the files of `[values]`: every field of a line but the first, which is the property or the code points, without what follows `#`.
 /// A file that is not of a text whose words may be here, or that is not there, is refused.
-fn values(versions: &Versions, list: &List) -> Result<(Vec<String>, Vec<Finding>)> {
+/// `gone` are the inputs that nobody has here: their names are not known then.
+fn values(versions: &Versions, list: &List, gone: &BTreeSet<String>) -> Result<(Vec<String>, Vec<Finding>)> {
     let (mut names, mut wrong) = (BTreeSet::new(), Vec::new());
     let set = versions.set(DEFAULT_SET)?;
     for file in list.values.keys() {
@@ -247,7 +269,9 @@ fn values(versions: &Versions, list: &List) -> Result<(Vec<String>, Vec<Finding>
             continue;
         }
         let Some(directory) = versions.if_there(input, version)? else {
-            wrong.push(Finding::new(LIST, 0, format!("`[values]`: {input} {version} is not here")));
+            if !gone.contains(input) {
+                wrong.push(Finding::new(LIST, 0, format!("`[values]`: {input} {version} is not here")));
+            }
             continue;
         };
         let text = fs::read_to_string(directory.join(path)).with_context(|| format!("reading {file}"))?;
@@ -343,12 +367,15 @@ pub fn inputs(repo: &Repo, versions: &Versions) -> Result<BTreeSet<String>> {
 }
 
 /// The texts that are here.
+#[derive(Default)]
 struct Read {
     texts: Texts,
     /// Which these are, and whether their words may be here. With others, or another answer for one, there is something else to look for.
     says: String,
     /// The texts that are not here and may be gone, as their server does not keep them: nobody has looked for the words of these.
     without: BTreeSet<String>,
+    /// The others that are not here, which everybody can fetch.
+    needed: BTreeSet<String>,
     /// Lines of the list about a directory in which nothing is that is looked at.
     nowhere: Vec<Finding>,
 }
@@ -356,15 +383,14 @@ struct Read {
 fn texts(repo: &Repo, versions: &Versions, list: &List) -> Result<Read> {
     let no_text = coverage::no_text_of_inputs(repo)?;
     let read_ones = inputs(repo, versions)?;
-    let mut read =
-        Read { texts: Texts::default(), says: String::new(), without: BTreeSet::new(), nowhere: Vec::new() };
-    let (mut needed, mut there) = (BTreeSet::new(), BTreeSet::new());
+    let mut read = Read::default();
+    let mut there = BTreeSet::new();
     for (name, input) in versions.inputs().filter(|(name, _)| read_ones.contains(*name)) {
         for (version, pin) in &input.versions {
             let may = list.may_be_here(name, &pin.license, is_draft(pin))?;
             let Some(directory) = versions.if_there(name, version)? else {
                 let may_be_gone = input.kept_for.is_some() || pin.by_hand.is_some();
-                let missing = if may_be_gone { &mut read.without } else { &mut needed };
+                let missing = if may_be_gone { &mut read.without } else { &mut read.needed };
                 missing.insert(name.to_string());
                 continue;
             };
@@ -397,14 +423,12 @@ fn texts(repo: &Repo, versions: &Versions, list: &List) -> Result<Read> {
     let known: BTreeSet<&str> = versions.inputs().map(|(name, _)| name).collect();
     let nowhere = list.texts.keys().filter(|name| {
         let input = name.split_once('/').map(|(input, _)| input).filter(|input| known.contains(input));
-        input.is_some_and(|input| !there.contains(*name) && !read.without.contains(input))
+        let is_gone = |input: &str| read.without.contains(input) || read.needed.contains(input);
+        input.is_some_and(|input| !there.contains(*name) && !is_gone(input))
     });
     let nowhere =
         nowhere.map(|name| format!("`{name}`: nothing that is looked at stands in such a directory"));
     read.nowhere = nowhere.map(|message| Finding::new(LIST, 0, message)).collect();
-    // Without one whose words may not be here, nobody would find them. Without one of the others, what is quoted from it can look like another's.
-    let needed: Vec<String> = needed.into_iter().collect();
-    ensure!(needed.is_empty(), "not here, and it takes every text: `cargo xtask fetch {}`", needed.join(" "));
     let has_pdf =
         |files: &Vec<PathBuf>| files.iter().any(|path| path.extension().is_some_and(|end| end == "pdf"));
     if read.texts.texts.values().any(has_pdf) || has_pdf(&read.texts.others) {
@@ -517,8 +541,16 @@ mod tests {
 
     /// Whether everything passes, and what it went without.
     fn passes(scratch: &Scratch, base: &str) -> Result<(bool, Option<String>)> {
+        passes_with(scratch, base, false)
+    }
+
+    fn passes_with(
+        scratch: &Scratch,
+        base: &str,
+        is_of_what_is_here: bool,
+    ) -> Result<(bool, Option<String>)> {
         let program = built(&Repo::find()?)?;
-        let (verdict, without) = check_with(&scratch.0, &program, base)?;
+        let (verdict, without) = check_with(&scratch.0, &program, base, is_of_what_is_here)?;
         Ok((verdict == Verdict::Pass, without))
     }
 
@@ -725,12 +757,36 @@ mod tests {
             let external = format!("{}kept-for = \"a week\"\n{}", &external[..at], &external[at..]);
             fs::write(scratch.0.path(PINS), external).unwrap();
             let (passes, without) = passes(&scratch, &base).unwrap();
-            assert!(passes && without.unwrap().ends_with(&format!(": {name}")));
+            assert!(passes && without.unwrap().ends_with(&format!("not here: {name}")));
         }
         let repo = Repo::find().unwrap();
         let all = inputs(&repo, &Versions::load(&repo.root).unwrap()).unwrap();
         assert!(["ecma262", "h264", "gif89a", "rfc1951"].iter().all(|name| all.contains(*name)));
         assert!(!all.contains("chromium"));
+    }
+
+    /// spec 003 FR14, FR6: whoever has the texts of one lane is told of the words of these in what a change touches, and what the others say is named as what nobody has looked for. What was there where the change starts is no finding, for the text that
+    /// may be quoted there can be one of those that are missing.
+    #[test]
+    fn with_few_texts_the_change_is_judged() {
+        let quoted = "its keeper writes the hour into the green book";
+        let (scratch, base) = with_texts("words-here", &[("old.md", quoted)]);
+        let repo = &scratch.0;
+        // With every text, the old file is refused, whatever a change touches.
+        assert!(!passes_with(&scratch, &base, true).unwrap().0);
+        fs::remove_dir_all(repo.path("external/boats")).unwrap();
+        let (is_good, without) = passes_with(&scratch, &base, true).unwrap();
+        assert!(is_good && without.as_ref().unwrap().ends_with(": boats"), "{without:?}");
+        assert!(without.unwrap().contains("a landing can still find some"));
+        scratch.commit(&[("new.md", Some("nothing"))], "Write one");
+        assert!(passes_with(&scratch, &base, true).unwrap().0);
+        scratch.commit(&[("new.md", Some(quoted))], "Write another");
+        assert!(!passes_with(&scratch, &base, true).unwrap().0);
+        assert!(passes(&scratch, &base).is_err());
+        // And in a message.
+        let after = scratch.commit(&[("new.md", Some("nothing"))], "Take it out");
+        scratch.commit(&[], &format!("Say something\n\nThere, {quoted}."));
+        assert!(!passes_with(&scratch, &after, true).unwrap().0);
     }
 
     /// spec 003 FR14: every pinned text has a license that the committed list knows, and an Internet-Draft has a line of its own.

@@ -34,7 +34,7 @@ use crate::modules::{self, Module};
 use crate::programs::Programs;
 use crate::repo::Repo;
 use crate::tree::{self, Finding, Tree};
-use crate::{deps, differential, fetch, generate, processes, remembered};
+use crate::{deps, differential, fetch, generate, processes, reach, remembered};
 
 /// Where the exceptions are, each with its origin.
 const LIST: &str = "xtask/literals.toml";
@@ -251,7 +251,46 @@ struct Corpus {
 
 pub fn test_knowledge(repo: &Repo, args: &Args) -> Result<Verdict> {
     let modules = modules::after(repo, generate::write)?;
-    check(repo, args.value("versions").unwrap_or(versions::DEFAULT_SET), &modules, args.flag("here"))
+    // What the change starts from was judged where every text is.
+    let base = args
+        .flag("here")
+        .then(|| args.value("base").map_or_else(|| repo.merge_base(), |rev| Ok(rev.to_string())));
+    check(
+        repo,
+        args.value("versions").unwrap_or(versions::DEFAULT_SET),
+        &modules,
+        base.transpose()?.as_deref(),
+    )
+}
+
+/// What is left of what was found where some suites and texts are not here. A literal that the file says at the base too stands there since a landing has judged it with every text: here the one that it comes from can be missing, and no line of
+/// the list is needed for it. What is new may come from a missing one as well, and then whoever wrote it knows from which.
+fn of_this_change(
+    found: Vec<(Literal, Finding)>,
+    at_base: &dyn Fn(&str) -> String,
+) -> Vec<(Literal, Finding)> {
+    let mut known: BTreeMap<String, BTreeSet<Literal>> = BTreeMap::new();
+    let is_new = |(literal, finding): &(Literal, Finding)| {
+        let own = known.entry(finding.path.clone()).or_insert_with(|| {
+            let text = at_base(&finding.path);
+            let all = match finding.path.rsplit_once('.') {
+                Some((_, "lean")) => literals(&text),
+                Some((_, "rs")) => literals_of_rust(&text),
+                _ => literals_of_data(&text),
+            };
+            all.into_iter().map(|(_, literal)| without_lines(literal)).collect()
+        });
+        !own.contains(&without_lines(literal.clone()))
+    };
+    found.into_iter().filter(is_new).collect()
+}
+
+/// A line that is further down now is no other number.
+fn without_lines(literal: Literal) -> Literal {
+    match literal {
+        Literal::Row(row) => Literal::Row(row.into_iter().map(|(number, _)| (number, 0)).collect()),
+        other => other,
+    }
 }
 
 /// The modules but for those of the libraries whose text is not here, and the names of these. Git has what is made from a text that it does not have, and there nobody can say where something comes from
@@ -263,17 +302,18 @@ fn whose_texts_are_here(modules: &[Module], without_text: &BTreeSet<String>) -> 
     (there, libraries.into_iter().collect())
 }
 
-fn check(repo: &Repo, set: &str, modules: &[Module], is_of_what_is_here: bool) -> Result<Verdict> {
+/// `base` is where a change starts, for whoever has not every suite and text: these are gone without then, and only what the change brings is judged.
+fn check(repo: &Repo, set: &str, modules: &[Module], base: Option<&str>) -> Result<Verdict> {
     let text = std::fs::read_to_string(repo.path(LIST)).with_context(|| format!("reading {LIST}"))?;
     let mut listed = Listed::read(&text).with_context(|| format!("reading {LIST}"))?;
     let lacking = generate::lacking(repo)?;
-    let corpus = Corpus::load(repo, set, is_of_what_is_here)?;
+    let corpus = Corpus::load(repo, set, base.is_some())?;
     // Without a suite, what it has is seen nowhere else, and what the list says of it cannot be held to it.
     listed.is_whole = lacking.says().is_none() && corpus.gone.is_empty();
     if !corpus.gone.is_empty() {
         let gone = corpus.gone.iter().cloned().collect::<Vec<_>>().join(", ");
         println!(
-            "without these, which are not here, so that a landing can still find something of them: {gone}"
+            "without these, which are not here, so that only what the change brings is judged, and a landing can still find something of them: {gone}"
         );
     }
     let tree = Tree::load(repo)?;
@@ -283,7 +323,11 @@ fn check(repo: &Repo, set: &str, modules: &[Module], is_of_what_is_here: bool) -
     let programs = Programs::build(repo)?;
     let write = |place: &Repo, packages: &[&str]| generate::write_in(&programs, place, packages);
     findings.extend(write_without_tests(repo, &programs, &tree, modules, write)?);
-    findings.extend(compare(&said, &corpus, &listed)?);
+    let mut found = compare(&said, &corpus, &listed)?;
+    if let Some(base) = base.filter(|_| !corpus.gone.is_empty()) {
+        found.0 = of_this_change(found.0, &|path| reach::at(repo, base, path));
+    }
+    findings.extend(found.0.into_iter().map(|(_, finding)| finding).chain(found.1));
     findings.extend(names_of_suites(modules, &corpus.suites, &listed));
     let verdict = tree::report("test-knowledge", &mut findings);
     if let Some(why) = lacking.says().filter(|_| !without.is_empty()) {
@@ -735,11 +779,10 @@ fn names_of_suites(modules: &[Module], suites: &BTreeSet<String>, listed: &Liste
 }
 
 /// What is in the tests and in no text, and is not listed; and what is listed and not needed.
-fn compare(
-    said: &BTreeMap<Literal, (String, usize)>,
-    corpus: &Corpus,
-    listed: &Listed,
-) -> Result<Vec<Finding>> {
+/// What is refused, each with what was said, and the lines of the list that nothing needs.
+type Refused = (Vec<(Literal, Finding)>, Vec<Finding>);
+
+fn compare(said: &BTreeMap<Literal, (String, usize)>, corpus: &Corpus, listed: &Listed) -> Result<Refused> {
     let lines = listed.lines();
     let mut needed: HashSet<usize> = HashSet::new();
     let mut findings = Vec::new();
@@ -750,7 +793,7 @@ fn compare(
             Literal::Row(row) => row.get(at).map_or(*first, |(_, line)| *line),
             _ => *first,
         };
-        findings.push(Finding::new(path, line, what));
+        findings.push((literal.clone(), Finding::new(path, line, what)));
     };
     let mut wanted = Wanted::default();
     for literal in said.keys() {
@@ -837,12 +880,12 @@ fn compare(
         );
     }
     let unneeded = (0..lines.len()).filter(|i| listed.is_whole && !needed.contains(i));
-    for Line { table, key, .. } in unneeded.map(|i| &lines[i]) {
+    let unneeded = unneeded.map(|i| &lines[i]).map(|Line { table, key, .. }| {
         let message =
             format!("`{key}` in [{table}] is not needed: no library says it, or no test, or a text does too");
-        findings.push(Finding::new(LIST, 0, message));
-    }
-    Ok(findings)
+        Finding::new(LIST, 0, message)
+    });
+    Ok((findings, unneeded.collect()))
 }
 
 /// A word of a name: as a text has it, or put together from several of its words, `currentState` from “current state”.
@@ -1590,6 +1633,30 @@ mod tests {
         std::fs::remove_dir_all(&repo.root).unwrap();
     }
 
+    fn all_of((refused, unneeded): Refused) -> Vec<Finding> {
+        refused.into_iter().map(|(_, finding)| finding).chain(unneeded).collect()
+    }
+
+    /// spec 002 FR17, spec 003 FR6: where a text is missing that says where something comes from, what a module says at the base too is judged by a landing, and what a change brings is refused as ever, also beside that.
+    #[test]
+    fn without_a_text_only_what_is_new_is_judged() {
+        let demo = Demo::new("here");
+        let old = "def a := \"an odd input\"\ndef b := [16, 17, 18, 0, 8, 7, 9, 6]";
+        let of = |path: &str, now: &str| -> Vec<(usize, String)> {
+            let modules = [Module::new(path, now)];
+            let (found, _) = compare(&said(&modules, &[]), &demo.corpus, &Listed::default()).unwrap();
+            let at_base =
+                |path: &str| if path == "lean/Ecma/A.lean" { old.to_string() } else { String::new() };
+            let found = of_this_change(found, &at_base);
+            found.into_iter().map(|(_, finding)| (finding.line, finding.message)).collect()
+        };
+        assert!(of("lean/Ecma/A.lean", old).is_empty());
+        assert!(of("lean/Ecma/A.lean", &format!("-- a line\n\n{old}")).is_empty());
+        assert_eq!(of("lean/Ecma/New.lean", old).len(), 2);
+        let found = of("lean/Ecma/A.lean", &format!("{old}\ndef c := \"téléphone\""));
+        assert!(found.len() == 1 && found[0].0 == 3 && found[0].1.contains("téléphone"), "{found:?}");
+    }
+
     /// A directory of its own with the files of a suite and a text, removed at the end.
     struct Demo {
         root: PathBuf,
@@ -1619,7 +1686,7 @@ mod tests {
         fn refused(&self, module: &str, listed: &str) -> Vec<String> {
             let modules = [Module::new("lean/Ecma/A.lean", module)];
             let listed = Listed::read(listed).unwrap();
-            let mut found = compare(&said(&modules, &[]), &self.corpus, &listed).unwrap();
+            let mut found = all_of(compare(&said(&modules, &[]), &self.corpus, &listed).unwrap());
             found.extend(names_of_suites(&modules, &self.corpus.suites, &listed));
             found.iter().map(|finding| format!("{}: {}", finding.line, finding.message)).collect()
         }
@@ -1949,7 +2016,7 @@ mod tests {
         let demo = Demo::new("names");
         let refused = |path: &str, text: &str| {
             let modules = [Module::new(path, &format!("def a := \"{text}\""))];
-            compare(&said(&modules, &[]), &demo.corpus, &Listed::default()).unwrap().len()
+            all_of(compare(&said(&modules, &[]), &demo.corpus, &Listed::default()).unwrap()).len()
         };
         let (generated, written) = ("lean/Ecma/Gen/Es2026/A.lean", "lean/Ecma/A.lean");
         assert_eq!((refused(generated, "get dotAll"), refused(written, "get dotAll")), (0, 1));
@@ -1995,7 +2062,7 @@ mod tests {
         .unwrap();
         let modules = [Module::new("lean/A/C.lean", "def a := 1")];
         let unneeded = |listed: &Listed| {
-            compare(&said(&modules, &[]), &demo.corpus, listed).unwrap().len()
+            all_of(compare(&said(&modules, &[]), &demo.corpus, listed).unwrap()).len()
                 + names_of_suites(&modules, &demo.corpus.suites, listed).len()
         };
         assert_eq!(unneeded(&listed), 4);
@@ -2012,7 +2079,7 @@ mod tests {
         let demo = Demo::new("runners");
         let count = |path: &str, text: &str| {
             let modules = [Module::new(path, &format!("def a := {text}"))];
-            compare(&said(&modules, &[]), &demo.corpus, &Listed::default()).unwrap().len()
+            all_of(compare(&said(&modules, &[]), &demo.corpus, &Listed::default()).unwrap()).len()
                 + names_of_suites(&modules, &demo.corpus.suites, &Listed::read("").unwrap()).len()
         };
         let (runner, main) = ("subprojects/crypto/lean/Crypto/Run/Main.lean", "lean/Run/Test262.lean");
@@ -2158,7 +2225,8 @@ mod tests {
         let demo = Demo::new("generators");
         let found = |module: &str, generators: &[Said]| {
             let modules = [Module::new("subprojects/net/lean/Net/Gen/A.lean", module)];
-            let found = compare(&said(&modules, generators), &demo.corpus, &Listed::default()).unwrap();
+            let found =
+                all_of(compare(&said(&modules, generators), &demo.corpus, &Listed::default()).unwrap());
             found.into_iter().map(|finding| format!("{}:{}", finding.path, finding.line)).collect::<Vec<_>>()
         };
         let table = "def a := (0x3fd62e42, [195, 228, 246, 7, 24, 41, 58, 75])\ndef b := \"an odd input\"";

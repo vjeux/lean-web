@@ -326,9 +326,10 @@ pub const COMMANDS: &[Command] = &[
         serves: &[Req(2, 17)],
         args: &[
             VERSIONS,
+            BASE,
             Arg::Flag {
                 name: "here",
-                help: "go without the suites and texts that are not here, and name them: for a machine that has those of one lane",
+                help: "go without the suites and texts that are not here, and name them, and refuse only what the change brings: for a machine that has those of one lane",
             },
         ],
         run: test_knowledge::test_knowledge,
@@ -337,7 +338,13 @@ pub const COMMANDS: &[Command] = &[
         name: "words",
         summary: "Refuse words of a text that is cited by its numbers only, in the files of the repository and in the branch's messages.",
         serves: &[Req(3, 14)],
-        args: &[BASE],
+        args: &[
+            BASE,
+            Arg::Flag {
+                name: "here",
+                help: "go without the texts that are not here, and name them, and look only at what the change touches: for a machine that has those of one lane",
+            },
+        ],
         run: words::words,
     },
     Command {

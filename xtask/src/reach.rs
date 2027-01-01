@@ -56,7 +56,7 @@ pub fn generators_since(repo: &Repo, tree: &Tree, base: &str, files: Vec<String>
 }
 
 /// A file of a commit; one that it has not, had nothing.
-fn at(repo: &Repo, commit: &str, path: &str) -> String {
+pub fn at(repo: &Repo, commit: &str, path: &str) -> String {
     repo::output(repo.command("git").args(["show", &format!("{commit}:{path}")])).unwrap_or_default()
 }
 
