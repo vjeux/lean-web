@@ -1,6 +1,7 @@
 import Wasm.Binary.Modules
 import Wasm.Limits.Modules
 import Wasm.Machine.Instance
+import Wasm.Text.Parser
 import Wasm.Validation.Modules
 
 /-!
@@ -21,9 +22,14 @@ open Machine (Profile Outcome)
 abbrev Store := Machine.Store
 abbrev Config := Machine.Config
 
+def store_init : Store := {}
+
 /-! ## Modules -/
 
 def module_decode (bytes : ByteArray) (f : Features := {}) : Option Module := (Binary.decode bytes {} f).toOption
+
+/-- The module that a text is, if it is one. -/
+def module_parse (source : String) (f : Features := {}) : Option Module := (Text.parse source f).toOption
 
 /-- The type of a valid module. -/
 def module_validate (m : Module) (f : Features := {}) : Option ModuleType := (validate m f).toOption
@@ -74,27 +80,28 @@ inductive Paused where
   | stuck (what : String)
   | tooLong
 
+/-- The memory that grows by the next instruction, if it is one for that. -/
+def growing (c : Config) : Option MemIdx := match c.frame.code with
+  | .MEMORY_GROW x :: _ => some x
+  | _ => none
+
 /-- On to the next place where a run stands still, in so many steps at most. Of several results that the document allows it is the first one. -/
 def run (P : Profile) : (steps : Nat) → Config → Paused
   | 0, _ => .tooLong
   | n + 1, c =>
-    let grows : Option MemIdx := match c.frame.code with
-      | .MEMORY_GROW x :: _ => some x
-      | _ => none
-    let next : Machine.Next := match Machine.next P c with
-      | .ask cs => match cs.get 0 with
-        | some c => .step c
-        | none => .stuck "a choice"
-      | other => other
-    match next, grows with
-    | .step c, none => run P n c
-    | .step c, some x => .grown x c
-    | .ask _, _ => .stuck "a choice"
-    | .host name arguments c, _ => .calls name arguments c
-    | .wait a place width expected time c, _ => .waits a place width expected time c
-    | .notify a place most c, _ => .notifies a place most c
-    | .done s o, _ => .ends s o
-    | .stuck what, _ => .stuck what
+    let on (d : Config) : Paused := match growing c with
+      | some x => .grown x d
+      | none => run P n d
+    match Machine.next P c with
+    | .step d => on d
+    | .ask cs => match if 0 < cs.count then cs.get 0 else none with
+      | some d => on d
+      | none => .stuck "a choice"
+    | .host name arguments d => .calls name arguments d
+    | .wait a place width expected time d => .waits a place width expected time d
+    | .notify a place most d => .notifies a place most d
+    | .done s o => .ends s o
+    | .stuck what => .stuck what
 
 /-- The instance that a module gets, and the configuration that runs its segments and its start function. -/
 def module_instantiate (P : Profile) (s : Store) (m : Module) (imports : List ExternAddr) : Except Reason (Nat × Config) := (Machine.instantiate P s m imports).mapError .link
@@ -162,12 +169,18 @@ def mem_alloc (P : Profile) (s : Store) (mt : MemType) : Option (Store × MemAdd
 def mem_type (s : Store) (a : MemAddr) : Option MemType := s.mems[a]?.map (·.type)
 def mem_size (s : Store) (a : MemAddr) : Option Nat := s.mems[a]?.map (·.bytes.size / pageSize)
 
+/-- Every memory has whole pages. One without is not in the store of a program, and the document's operation has no answer for it. -/
 def mem_grow (P : Profile) (s : Store) (a : MemAddr) (n : Nat) : Option Store := do
   let ⟨⟨at_, lim, share?⟩, bytes⟩ ← s.mems[a]?
   let new := bytes.size / pageSize + n
-  if new ≤ 2 ^ (Spec.size at_.toNumType - 16) ∧ ¬Machine.exceeds new (lim.u64?.map (·.toNat)) ∧ ¬Machine.exceeds new P.pages then
+  if bytes.size % pageSize = 0 ∧ new ≤ 2 ^ (Spec.size at_.toNumType - 16) ∧ ¬Machine.exceeds new (lim.u64?.map (·.toNat)) ∧ ¬Machine.exceeds new P.pages then
     some { s with mems := s.mems.modify a fun m => ⟨.PAGE at_ ⟨BitVec.ofNat 64 new, lim.u64?⟩ share?, m.bytes ++ Machine.zeros (n * pageSize)⟩ }
   else none
+
+def mem_read (s : Store) (a : MemAddr) (i : Nat) : Option UInt8 := do (← s.mems[a]?).bytes.data[i]?
+
+def mem_write (s : Store) (a : MemAddr) (i : Nat) (b : UInt8) : Option Store := do
+  if i < (← s.mems[a]?).bytes.size then some { s with mems := s.mems.modify a fun m => { m with bytes := ⟨m.bytes.data.setIfInBounds i b⟩ } } else none
 
 /-- All bytes of a memory at once: a buffer of JavaScript is the memory itself. -/
 def mem_bytes (s : Store) (a : MemAddr) : Option ByteArray := s.mems[a]?.map (·.bytes)

@@ -618,6 +618,27 @@ Then go on.
         assert_eq!(quoted, page);
     }
 
+    /// spec 016 FR15: each operation of the appendix on embedding is there under its name, as the document says it and as it runs.
+    #[test]
+    fn the_embedding_interface_is_complete() {
+        let page = sections(&read("external/wasm/20261211/document/core/appendix/embedding.rst")).unwrap();
+        let named =
+            |title: &str| title.split_once("\\F{")?.1.split_once('}').map(|(name, _)| name.replace('\\', ""));
+        let operations: Vec<String> = page.iter().filter_map(|section| named(&section.title)).collect();
+        assert_eq!(operations.len(), 36, "{operations:?}");
+        for module in ["Embed", "Embedding"] {
+            let text = read(&format!("subprojects/wasm/lean/Wasm/{module}.lean"));
+            let has = |name: &str| {
+                text.lines().any(|line| {
+                    let words: Vec<&str> = line.split(' ').collect();
+                    matches!(words.as_slice(), ["def" | "inductive", own, ..] if *own == name)
+                })
+            };
+            let missing: Vec<&String> = operations.iter().filter(|name| !has(name)).collect();
+            assert_eq!(missing, Vec::<&String>::new(), "{module}");
+        }
+    }
+
     /// spec 016 FR17, spec 060 FR12: what is quoted of the productions for custom sections, annotations and code metadata is what the pages say, and none of
     /// them is left out.
     #[test]

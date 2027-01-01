@@ -124,8 +124,7 @@ theorem inside_of_any (t : TypesIn s) {r : Ref} {rt : RefType} (h : typeOfRef s 
     exact absurd (below (closed_abstract rfl) sub) (by decide)
 
 /-- And every type that the rules give it is above this one. -/
-theorem typeOf_least (t : TypesIn s) {r : Ref} {rt : RefType} (h : Spec.Ref_ok s.spec r rt) : ∃ rt', typeOfRef s r = some rt' ∧ Spec.Reftype_ok Embed.empty rt' ∧ Spec.Reftype_sub Embed.empty rt' rt := by
-  suffices all : Spec.Reftype_ok Embed.empty rt ∧ ∃ rt', typeOfRef s r = some rt' ∧ Spec.Reftype_ok Embed.empty rt' ∧ Spec.Reftype_sub Embed.empty rt' rt from all.2
+theorem typeOf_all (t : TypesIn s) {r : Ref} {rt : RefType} (h : Spec.Ref_ok s.spec r rt) : Spec.Reftype_ok Embed.empty rt ∧ ∃ rt', typeOfRef s r = some rt' ∧ Spec.Reftype_ok Embed.empty rt' ∧ Spec.Reftype_sub Embed.empty rt' rt := by
   induction h with
   | null => exact ⟨.mk (abstract_ok rfl), _, rfl, .mk (abstract_ok rfl), reftype_refl _⟩
   | i31 => exact ⟨.mk (abstract_ok rfl), _, rfl, .mk (abstract_ok rfl), reftype_refl _⟩
@@ -156,6 +155,8 @@ theorem typeOf_least (t : TypesIn s) {r : Ref} {rt : RefType} (h : Spec.Ref_ok s
   | sub h ok k ih =>
     obtain ⟨ok', rt', e', ok'', sub⟩ := ih
     exact ⟨ok, rt', e', ok'', reftype_trans ok' sub k⟩
+
+theorem typeOf_least (t : TypesIn s) {r : Ref} {rt : RefType} (h : Spec.Ref_ok s.spec r rt) : ∃ rt', typeOfRef s r = some rt' ∧ Spec.Reftype_ok Embed.empty rt' ∧ Spec.Reftype_sub Embed.empty rt' rt := (typeOf_all t h).2
 
 /-- spec 016 FR16: **whether a reference is of a closed type** is decided as the rules say. -/
 theorem hasRefType_iff (t : TypesIn s) {r : Ref} {rt : RefType} (c : ClosedHeap rt.heaptype) : hasRefType s r rt = true ↔ Spec.Ref_ok s.spec r rt := by

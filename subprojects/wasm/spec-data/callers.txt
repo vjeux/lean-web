@@ -160,8 +160,8 @@ Wasm.Threads.*: a theorem: spec 016 FR7
 Wasm.Spec.Step_shared.*: a theorem: spec 016 FR7
 Wasm.Spec.tearing: a theorem: spec 016 FR7
 
-# The embedding interface: what runs, `Wasm.Embedding`, does what the appendix says of each operation (`Wasm.Embedding.is_the_documents`).
-Wasm.Embed.*: a theorem: spec 016 FR15
+# The embedding interface: that the parser of the text format reads what the document says (`Wasm.Embedding.module_parse_is`), and that what the operations leave is valid (`Wasm.Embed.returned_is_valid`).
+Wasm.Embed.module_parse: a theorem: spec 016 FR15
 Wasm.Spec.Extend_arrayinst: a theorem: spec 016 FR15
 Wasm.Spec.Extend_datainst: a theorem: spec 016 FR15
 Wasm.Spec.Extend_eleminst: a theorem: spec 016 FR15

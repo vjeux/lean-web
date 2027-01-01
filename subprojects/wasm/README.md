@@ -169,7 +169,7 @@ def tenth : Option (fN 32) := Spec.float_ 32 (1 / 10)
 
 A name in `Spec` is the standard's own: `$iadd_` is `Spec.iadd_`, and `N` comes first, so `Spec.iadd_ 64` is `i64.add`. A number of N bits is Lean's own `BitVec N`; 0xfffffffd is -3. The outer `some` says that the standard has an answer, and the inner `none` is the trap. Where it allows several answers, such as the NaN of 0/0, you get all of them in a list.
 
-**Use a store as an embedder does.** `Wasm.Embed` has the operations of the standard's embedding interface, each under its name there. What needs a run, such as `func_invoke`, is a relation: you can state and prove what it gives. To run it, use the machine above, which has a store of its own.
+**Use a store as an embedder does.** `Wasm.Embed` has the operations of the standard's embedding interface, each under its name there. What needs a run, such as `func_invoke`, is a relation: you can state and prove what it gives. To run it, use the machine above, which has a store of its own, or the interface below.
 
 ```lean
 import Wasm.Embed
@@ -189,6 +189,38 @@ def written : Option (Store × MemAddr) := do
 -- What is written is read, whatever the store and the address
 example {s s' : Store} {a : MemAddr} {i : U64} {b : Byte} (h : Embed.mem_write s a i b = some s') : Embed.mem_read s' a i = some b := by
   simpa using Embed.mem_read_write (a' := a) (j := i) h
+```
+
+**Embed it in a program.** `Wasm.Embedding` has the same operations as functions, on the machine's store, and `Embedding.is_the_documents` proves that each of them does what the standard says. A run goes on until your program has to do something, and here it answers a call:
+
+```lean
+import Wasm.Embedding
+
+open Wasm Embedding
+
+/-- It imports a function, and `f` calls it. -/
+def caller := "(import \"host\" \"double\" (func $double (param i32) (result i32)))
+  (func (export \"f\") (param i32) (result i32) (i32.add (call $double (local.get 0)) (i32.const 1)))"
+
+/-- A run to its end, in at most so many parts. The host has one function, which doubles a number. -/
+def finish : (parts : Nat) → Paused → Option (Embedding.Store × Machine.Outcome)
+  | n + 1, .calls "double" [.CONST .I32 k] c => finish n (run .deterministic 1000 (answered c [.CONST .I32 (k + k)]))
+  | _, .ends s outcome => some (s, outcome)
+  | _, _ => none
+
+/-- What `f` gives for 20. -/
+def twenty : Option Machine.Outcome := do
+  let m ← module_parse caller
+  let _ ← module_validate m
+  let (s, double) ← func_alloc store_init (defined (.FUNC [.I32] [.I32])) "double"
+  let (i, c) ← (module_instantiate .deterministic s m [.FUNC double]).toOption
+  let (s, _) ← finish 1 (run .deterministic 1000 c)
+  let .FUNC f ← instance_export s i "f".toList | none
+  let (_, outcome) ← finish 2 (run .deterministic 1000 (← func_invoke s f [.CONST .I32 20]))
+  return outcome
+
+#eval twenty.map toString
+-- some "[i32 41]"
 ```
 
 **Prove something about it.** `Wasm.Integers` has what each operation on integers is in Lean's own terms, so everything that Lean knows about bits can be used:
