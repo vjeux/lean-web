@@ -3703,7 +3703,7 @@ license = "IETF Trust's Legal Provisions, with Revised BSD for code (its section
 
 [rfc9654]
 title = "RFC 9654, Online Certificate Status Protocol (OCSP) Nonce Extension"
-used-by = ["gen", "coverage", "conformance crypto/modules"]
+used-by = ["gen", "coverage", "conformance crypto/modules", "conformance crypto/printed"]
 latest = { fixed = "an RFC does not change" }
 
 [rfc9654.versions.2024-08]
@@ -3773,7 +3773,7 @@ license = "IETF Trust's Legal Provisions, with Revised BSD for code (its section
 
 [rfc9919]
 title = "RFC 9919, The Lightweight Online Certificate Status Protocol (OCSP) Profile for High-Volume Environments"
-used-by = ["gen", "coverage", "conformance crypto/modules"]
+used-by = ["gen", "coverage", "conformance crypto/modules", "conformance crypto/printed"]
 latest = { fixed = "an RFC does not change" }
 
 [rfc9919.versions.2026-07]

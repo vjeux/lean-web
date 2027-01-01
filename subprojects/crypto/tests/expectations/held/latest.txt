@@ -53,6 +53,9 @@ run maps_of_rfc7748
 run multiples_agree
 run named_groups
 run oakley_groups
+run ocsp_http
+run ocsp_messages
+run ocsp_responders
 run openssl_agrees
 run openssl_agrees_on_binary_ones
 run openssl_agrees_on_long_ones
@@ -76,6 +79,7 @@ run slh_limits
 run slh_round_trip
 run slh_sizes
 run smtp_utf8_mailbox
+run status_responses_cases
 run tables_of_every_field
 run weak_curves_are_refused
 run web_key_numbers

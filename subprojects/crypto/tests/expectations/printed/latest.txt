@@ -48,10 +48,12 @@ run rfc8998
 run rfc9052
 run rfc9106
 run rfc9180
+run rfc9654
 run rfc9861
 run rfc9879
 run rfc9881
 run rfc9909
+run rfc9919
 run rfc9935
 run rfc9964
 run rsa-guidance

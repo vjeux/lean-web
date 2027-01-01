@@ -95,7 +95,7 @@ runner = "lean-web-crypto"
 inputs = [
   "adobe-core14-metrics", "adobe-glyph-list", "arcfour-draft", "concrete-hybrid-kems", "encoding", "fips197", "hpke-hpke", "hpke-pq", "nist-corrections", "rfc-errata", "rfc2268", "rfc2631", "rfc3211", "rfc3217", "rfc3565", "rfc3713", "rfc4134", "rfc5297",
   "rfc5649", "rfc5794", "rfc6070", "rfc7253", "rfc7468", "rfc7515", "rfc7517", "rfc7519", "rfc7638", "rfc7693", "rfc7748", "rfc7914", "rfc8037", "rfc8188", "rfc8291",
-  "rfc8410", "rfc8439", "rfc8452", "rfc8949", "rfc8998", "rfc9052", "rfc9106", "rfc9180", "rfc9861", "rfc9879", "rfc9881", "rfc9909", "rfc9935", "rfc9964", "rsa-guidance", "siphash", "sm2", "sm3",
+  "rfc8410", "rfc8439", "rfc8452", "rfc8949", "rfc8998", "rfc9052", "rfc9106", "rfc9180", "rfc9654", "rfc9861", "rfc9879", "rfc9881", "rfc9909", "rfc9919", "rfc9935", "rfc9964", "rsa-guidance", "siphash", "sm2", "sm3",
   "sm4", "sp800-38a", "sp800-38c", "webauthn-3",
 ]
 # RFC 6070 has an example with 16,777,216 iterations, which takes about one minute.
@@ -111,6 +111,6 @@ megabytes = 400
 # Paths of certificates (spec 063 FR4, FR10 to FR12): x509-limbo, with the registries of the Public Suffix List for its wildcards, and PKITS, whose tests stand in a PDF.
 [package.metadata.suites.x509]
 runner = "lean-web-crypto"
-inputs = ["x509-limbo", "pkits", "public-suffix-list", "adobe-core14-metrics", "adobe-glyph-list", "encoding"]
+inputs = ["x509-limbo", "pkits", "boringssl", "public-suffix-list", "adobe-core14-metrics", "adobe-glyph-list", "encoding"]
 seconds = 60
 megabytes = 400

@@ -1,3 +1,4 @@
+import Crypto.Ocsp.Accept
 import Crypto.Pkix.Bundle
 import Crypto.Pkix.Profile
 import Crypto.Pkix.Search
@@ -42,9 +43,14 @@ def certificatePath (r : Json) : Answer := do
     let lists := read.filterMap fun octets => (RevocationList.read octets).toOption
     -- Whoever asks for the profile wants lists that keep to it, too.
     let lists := if flag r "strict" then lists.filter fun list => !list.departures.any (·.isDemanded) else lists
+    let responses := ((← r.getD "responses" Json.arr? []).filterMap Json.hex?).filterMap fun octets => match Ocsp.Response.read octets with
+      | .ok (.basic own) => some own
+      | _ => none
     let others ← certificatesOf r "others"
     let inputs (anchor : Anchored) : PathInputs :=
-      let status := if read.isEmpty then fun _ _ => .notRevoked else statusBy { now, useDeltas := flag r "deltas" } lists others anchor mostListIssuers []
+      let ofLists := if read.isEmpty then fun _ _ => if responses.isEmpty then .notRevoked else .undetermined else statusBy { now, useDeltas := flag r "deltas" } lists others anchor mostListIssuers []
+      -- Responses of OCSP are asked first, and then the lists (RFC 9919, 4.1).
+      let status := if responses.isEmpty then ofLists else fun issuer one => Ocsp.orElse (Ocsp.statusFrom responses now (others ++ anchor.certificate.toList) {} issuer one) fun _ => ofLists issuer one
       { now, anchor := anchor.anchor, policies, mostPairs := nat? r "pairs", inhibitsMapping := flag r "inhibits mapping", needsPolicy := flag r "needs a policy", inhibitsAnyPolicy := flag r "inhibits any policy", processesPolicies := !flag r "without policies", status, mostBetween := nat? r "between" }
     let wanted : Option Reference := (((r.field? "name").bind Json.str?).map .dns).orElse fun _ => (((r.field? "address").bind Json.hex?).map .ip).orElse fun _ => ((r.field? "mail").bind Json.str?).map .mail
     let registries := (← r.getD "registries" Json.arr? []).filterMap Json.str?

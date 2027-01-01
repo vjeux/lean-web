@@ -26,18 +26,38 @@
   This document extends the maximum allowed nonce length to 128 octets and
 2.1/1 reader
   The Nonce cryptographically binds a request and a response to prevent
+2.1/2 Crypto.Ocsp.nonceOf
+  The Nonce is included as one of the requestExtensions in requests; in
+2.1/3 Crypto.Ocsp.nonceOf
+  In both the request and the response, the Nonce is identified by the
+2.1/4 Crypto.Ocsp.nonceOf
+  If the Nonce extension is present, then the length of the Nonce MUST be
 2.1/5 reader
   Implementations compliant with [RFC8954] will not be able to process
+2.1/6 Crypto.Ocsp.Request.make
+  An OCSP requester that implements the extension in this document MUST use
+2.1/7 Crypto.Ocsp.Responder.answer
+  An OCSP responder that supports the Nonce extension MUST accept Nonce
+2.1/8 Crypto.Ocsp.Responder.answer
+  A responder MAY choose to respond without the Nonce extension for
+2.1/9 Crypto.Ocsp.Responder.answer
+  Responders that implement the extension in this document MUST reject any
+2.1/10 Crypto.Ocsp.Request.make
+  The value of the Nonce MUST be generated using a cryptographically strong
 2.1/11 reader
   The minimum Nonce length of 1 octet is defined to provide backward
 2.1/12 Crypto.Pieces.Rfc9654.section_2_1
   id-pkix-ocsp OBJECT IDENTIFIER ::= { id-ad-ocsp } id-pkix-ocsp-nonce
 2.1/13 reader
   The following is an example of an encoded OCSP Nonce extension with a
+2.1/14 Crypto.Ocsp.nonceOf
+  30 2f 06 09 2b 06 01 05 05 07 30 01 02 04 22 04 20 dd 49 d4 07 2c 44 9d
 2.1/15 reader
   Here is the decoded version of the above example.
 2.1/16 reader
   Offset, Length, and Object Identifier are in decimal.
+2.1/17 Crypto.Ocsp.nonceOf
+  Offset Length 0 47 : SEQUENCE { 2 9 : OBJECT IDENTIFIER ocspNonce : (1 3
 3/1 reader
   The security considerations of OCSP, in general, are described in
 3/2 reader
@@ -52,6 +72,10 @@
   This can be mitigated by configuring the server to use a short time
 4/1 head
   For the ASN.1 modules in Appendixes A.1 and A.2, IANA has assigned the
+4/2 reader
+  +=======+=====================+ | Value | Description |
+4/3 reader
+  Table 1
 A/1 reader
   This section includes the ASN.1 modules for OCSP and replaces the
 A/2 reader

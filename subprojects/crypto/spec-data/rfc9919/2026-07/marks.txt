@@ -26,6 +26,12 @@
   As such, it is important that OCSP is used in such a way that ensures the
 1/13 head
   This document addresses the scalability issues inherent when using OCSP
+1/15 reader
+  OCSP response pre-production and distribution.
+1/17 reader
+  Reduced OCSP message size to lower bandwidth usage.
+1/19 reader
+  Response message caching both in the network and on the client.
 1/20 reader
   It is intended that the normative requirements defined in this profile
 1/21 reader
@@ -40,40 +46,160 @@
   This section defines a subset of OCSPRequest and OCSPResponse
 3.1.1/1 head
   A partial extract of the ASN.1 structure corresponding to the OCSPRequest
+3.1.1/6 Crypto.Ocsp.Request.wrongForLightweight
+  OCSPRequests that conform to the profile in this document MUST include
+3.1.1/7 Crypto.Ocsp.CertId.of
+  The CertID.issuerNameHash and CertID.issuerKeyHash fields contain hashes
+3.1.1/8 Crypto.Ocsp.Request.wrongForLightweight
+  OCSP clients that conform with this profile MUST use SHA-256, as defined
 3.1.1/9 reader
   Older OCSP clients that provide backward compatibility with [RFC5019] use
+3.1.1/10 Crypto.Ocsp.Request.make
+  However, these OCSP clients MUST transition from SHA-1 to SHA-256 as soon
+3.1.1/11 Crypto.Ocsp.Request.wrongForLightweight
+  Clients MUST NOT include the singleRequestExtensions structure.
+3.1.1/12 Crypto.Ocsp.Request.wrongForLightweight
+  Clients SHOULD NOT include the requestExtensions structure.
+3.1.1/13 Crypto.Ocsp.Request.wrongForLightweight
+  If a requestExtensions structure is included, it is RECOMMENDED by this
 3.1.1/14 reader
   See Section 5 for issues concerning the use of a nonce in high-volume
+3.1.2/1 Crypto.Ocsp.Request.wrongForLightweight
+  Clients SHOULD NOT send signed OCSPRequests.
+3.1.2/2 Crypto.Ocsp.Responder.answer
+  Responders MAY ignore the signature on OCSPRequests.
+3.1.2/3 Crypto.Ocsp.Request.wrongForLightweight
+  If the OCSPRequest is signed, the client SHALL specify its name in the
+3.1.2/4 Crypto.Ocsp.Responder.answer
+  OCSP responders MUST handle unsigned OCSP requests that contain the
 3.2.1/1 head
   A partial extract of the ASN.1 structure corresponding to the
+3.2.1/4 Crypto.Ocsp.Response.read, Crypto.Ocsp.Response.write
+  The value for response SHALL be the DER encoding of BasicOCSPResponse.
+3.2.1/8 Crypto.Ocsp.Responder.sign, Crypto.Ocsp.Response.write
+  Responders MUST generate a BasicOCSPResponse as identified by the
+3.2.1/9 Crypto.Ocsp.Response.read
+  Clients MUST be able to parse and accept a BasicOCSPResponse.
+3.2.1/10 Crypto.Ocsp.Responder.answer
+  OCSPResponses that conform to this profile SHOULD include only one
+3.2.1/11 Crypto.Ocsp.CertId.isOf, Crypto.Ocsp.BasicResponse.status
+  For instance, to provide support to OCSP clients that do not yet support
+3.2.1/12 Crypto.Ocsp.CertId.isOf, Crypto.Ocsp.BasicResponse.status
+  In that BasicOCSPResponse, the CertID of one of the SingleResponse
+3.2.1/13 out what a server does is a choice
+  OCSP responders SHOULD NOT distribute OCSP responses that contain CertIDs
 3.2.1/14 reader
   Operators of OCSP responders may consider logging the hash algorithm used
 3.2.1/15 reader
   See Section 8.7 for more information on the security considerations for
+3.2.1/16 Crypto.Ocsp.Responder.sign
+  The responder SHOULD NOT include responseExtensions.
+3.2.1/17 Crypto.Ocsp.wrongExtensionsOf?
+  As specified in [RFC6960], clients MUST ignore unrecognized non-critical
+3.2.1/18 out what a server does is a choice
+  In the case where a responder does not have the ability to respond to an
+3.2.1/19 out what a server does is a choice
+  For example, in the case where a responder only supports pre-produced
+3.2.1/20 Crypto.Ocsp.checkNonce
+  Clients SHOULD attempt to process a response even if the response does
 3.2.1/21 reader
   See Section 5 for details on validating responses that do not contain a
 3.2.1/22 reader
   See also Section 8 for relevant security considerations.
+3.2.1/23 out what a server does is a choice
+  Responders that do not have the ability to respond to OCSP requests that
+3.2.1/24 Crypto.Ocsp.SingleResponse
+  The responder MAY include the SingleResponse.singleExtensions extensions
+3.2.2/1 Crypto.Ocsp.checkSignature
+  Clients MUST validate the signature on the OCSPResponse.
+3.2.2/2 Crypto.Ocsp.Responder.sign
+  If the response is signed by a delegate of the issuing certification
+3.2.2/3 out it is for whoever writes a file, and a reader takes any
+  It is RECOMMENDED that the OCSP responder's certificate contain the
+3.2.2/4 out it is for whoever writes a file, and a reader takes any
+  In addition, it is RECOMMENDED that neither an OCSP Authority Information
+3.2.2/5 out it is for whoever writes a file, and a reader takes any
+  Accordingly, the responder's signing certificate SHOULD be relatively
+3.2.2/6 Crypto.Ocsp.ResponderId.isOf
+  Clients MUST be able to identify OCSP responder certificates using the
+3.2.2/7 Crypto.Ocsp.Responder.sign
+  Older responders that provide backward compatibility with the protocol
+3.2.2/8 Crypto.Ocsp.Responder.sign
+  Newer responders that conform to this profile MUST use the byKey field to
 3.2.3/1 reader
   As long as the OCSP infrastructure has authoritative records for a
+3.2.3/2 Crypto.Ocsp.Responder.answer
+  When access to authoritative records for a particular certificate is not
 3.2.3/3 reader
   For example, OCSP responders that do not have access to authoritative
+3.2.3/4 Crypto.Ocsp.Responder
+  Also, in order to ensure the database of revocation information does not
 3.2.3/5 out what a server does is a choice
   Requests from clients for certificates whose record has been removed will
 3.2.3/6 reader
   Security considerations regarding the use of unsigned responses are
+3.2.4/1 Crypto.Ocsp.Responder, Crypto.Ocsp.Responder.answer
+  When pre-producing OCSPResponse messages, the responder MUST set the
+3.2.4/2 Crypto.Ocsp.Responder, Crypto.Ocsp.Responder.answer
+  thisUpdate: The time at which the status being indicated is known to be
+3.2.4/3 Crypto.Ocsp.Responder, Crypto.Ocsp.Responder.answer
+  nextUpdate: The time at or before which newer information will be
 3.2.4/4 reader
   As described in Section 2.4 of [RFC6960], this field is optional.
+3.2.4/5 Crypto.Ocsp.Responder, Crypto.Ocsp.Responder.answer
+  However, this field MUST be included in the profile specified in this
 3.2.4/6 reader
   See Section 7 for additional information on caching.
+3.2.4/7 Crypto.Ocsp.Responder, Crypto.Ocsp.Responder.answer
+  producedAt: The time at which the OCSP response was signed.
 3.2.4/8 reader
   | Note: The values of thisUpdate, nextUpdate, and producedAt are | set as
+3.2.4/9 Crypto.Ocsp.timeValue
+  For the purposes of this profile, ASN.1-encoded GeneralizedTime values,
+3.2.4/10 Crypto.Ocsp.timeValue
+  GeneralizedTime values MUST NOT include fractional seconds.
+4.1/1 Crypto.Ocsp.respondersOf
+  Clients MUST support the AIA extension as defined in [RFC5280] and MUST
 4.1/2 reader
   This enables CAs to inform clients how they can contact the OCSP service.
+4.1/3 Crypto.Ocsp.orElse
+  In the case where a client is checking the status of a certificate that
+4.1/4 Crypto.Ocsp.orElse
+  Clients MAY attempt to retrieve the CRL if no OCSPResponse is received
+4.2/1 Crypto.Ocsp.mayAsk
+  To avoid needless network traffic, applications MUST verify the signature
+4.2/2 Crypto.Ocsp.mayAsk
+  If the signature is invalid or the application is not able to verify it,
+4.2/3 Crypto.Ocsp.mayAsk
+  Similarly, an application MUST validate the signature on certificates in
+4.2/4 Crypto.Ocsp.mayAsk
+  If the certificate signature is invalid or the application is not able to
+4.2/5 Crypto.Ocsp.mayAsk
+  Clients SHOULD NOT make a request to check the status of expired
+5/1 Crypto.Ocsp.SingleResponse.isFresh, Crypto.Ocsp.BasicResponse.status
+  In order to ensure that a client does not accept an out-of-date response
 5/2 reader
   In general, two mechanisms are available to clients to ensure a response
 5/3 reader
   The first uses nonces, and the second is based on time.
+5/4 Crypto.Ocsp.SingleResponse.isFresh, Crypto.Ocsp.BasicResponse.status
+  In order for time-based mechanisms to work, both clients and responders
+5/5 Crypto.Ocsp.SingleResponse.isFresh, Crypto.Ocsp.BasicResponse.status
+  Because this profile specifies that clients SHOULD NOT include a
+5/6 Crypto.Ocsp.checkNonce
+  Clients that opt to include a nonce in the request SHOULD NOT reject a
+5/7 Crypto.Ocsp.checkNonce
+  Clients that do not include a nonce in the request MUST ignore any nonce
+5/8 Crypto.Ocsp.SingleResponse.isFresh
+  Clients MUST check for the existence of the nextUpdate field and MUST
+5/9 Crypto.Ocsp.SingleResponse.isFresh
+  If the nextUpdate field is absent, the client MUST reject the response.
+5/10 Crypto.Ocsp.SingleResponse.isFresh
+  If the nextUpdate field is present, the client MUST ensure that it is not
+5/11 Crypto.Ocsp.SingleResponse.isFresh
+  If the current time on the client is later than the time specified in the
+5/12 Crypto.Ocsp.SingleResponse.isFresh
+  Clients MAY allow configuration of a small tolerance period for
 5/13 out it says what others may consider
   This tolerance period should be chosen based on the accuracy and
 5/14 reader
@@ -82,8 +208,26 @@
   See the security considerations in Section 8 for additional details on
 6/1 reader
   OCSP clients can send HTTP-based OCSP requests using either the GET or
+6/2 Crypto.Ocsp.httpRequest
+  The OCSP responder MUST support requests and responses over HTTP.
+6/3 Crypto.Ocsp.httpRequest
+  When sending requests that are less than or equal to 255 bytes in total
+6/4 Crypto.Ocsp.httpRequest
+  OCSP requests larger than 255 bytes SHOULD be submitted using the POST
+6/5 Crypto.Ocsp.httpRequest
+  In all cases, clients MUST follow the descriptions in Appendix A.1 of
+6/6 Crypto.Ocsp.addressOf
+  When constructing a GET message, OCSP clients MUST base64-encode the
+6/7 Crypto.Ocsp.addressOf
+  Clients MUST NOT include whitespace or any other characters that are not
+6/8 Crypto.Ocsp.addressOf
+  Clients MUST properly URL-encode the base64-encoded OCSPRequest according
+6/9 Crypto.Ocsp.addressOf
+  OCSP clients MUST append the base64-encoded OCSPRequest to the URI
 6/10 reader
   For example:
+6/11 Crypto.Ocsp.addressOf
+  http://ocsp.example.com/MEowSDBGMEQwQjAKBggqhkiG9w0CBQQQ7sp6GTKpL2dA
 6/12 reader
   In response to properly formatted OCSPRequests that are cachable (i.e.,
 6/13 reader
@@ -96,18 +240,42 @@
   This section discusses the recommended caching behavior of OCSP clients
 7/3 reader
   In addition, the concept of including OCSP responses in protocol
+7.1/1 Crypto.Ocsp.keep
+  To minimize bandwidth usage, clients MUST locally cache authoritative
 7.1/2 reader
   Most OCSP clients will send OCSPRequests at or near the nextUpdate time
+7.1/3 Crypto.Ocsp.keep, Crypto.Ocsp.kept
+  To avoid large spikes in responder load that might occur when many
+7.1/4 Crypto.Ocsp.keep, Crypto.Ocsp.kept
+  Clients SHOULD fetch the updated OCSP response on or after the max-age
+7.1/5 out what a server does is a choice
+  To ensure that clients receive an updated OCSP response, OCSP responders
+7.2/1 Crypto.Ocsp.httpFields
+  The responder SHOULD set the HTTP header fields of the OCSP response in
 7.2/2 reader
   See [RFC9110] and [RFC9111] for the full definition of these HTTP header
+7.2/3 Crypto.Ocsp.httpFields
+  +===============+===================================================+ |
 7.2/4 reader
   Table 1: HTTP Header Fields
+7.2/5 Crypto.Ocsp.httpFields
+  OCSP responders MUST NOT include the "Pragma: no-cache", "Cache- Control:
+7.2/6 Crypto.Ocsp.httpFields
+  OCSP responders SHOULD include one or more of these HTTP header fields in
 7.2/7 reader
   For example, assume that an OCSP response has the following timestamp
+7.2/8 Crypto.Ocsp.httpFields
+  thisUpdate = March 19, 2023 01:00:00 GMT nextUpdate = March 21, 2023
 7.2/9 reader
   and that an OCSP client requests the response on March 20, 2023 01:00:00
 7.2/10 head
   In this scenario, the HTTP response may look like this:
+7.2/11 Crypto.Ocsp.httpFields
+  Content-Type: application/ocsp-response Content-Length: 1000 Date: Mon,
+7.2/12 Crypto.Ocsp.httpRequest
+  OCSP clients MUST NOT include a no-cache HTTP header field in OCSP
+7.2/13 Crypto.Ocsp.httpRequest
+  In this situation, clients SHOULD resend the request specifying that
 7.3/1 reader
   In some scenarios, it is advantageous to include OCSP response
 7.3/2 reader
@@ -122,12 +290,16 @@
   Fourth, it simplifies the client-side OCSP implementation by enabling a
 7.3/7 reader
   This functionality has been specified as an extension to the TLS protocol
+7.3/8 text rfc9846#4.4.2
+  It is RECOMMENDED by this profile that both TLS clients and servers
 7.3/9 reader
   Further information regarding caching issues can be obtained from
 8/1 reader
   The following considerations apply in addition to the security
 8.1/1 reader
   Because the use of nonces in this profile is optional, there is a
+8.1/2 Crypto.Ocsp.SingleResponse.isFresh
+  In order to mitigate this attack, clients MUST have access to an accurate
 8.1/3 reader
   Clients that do not have an accurate source of date and time are
 8.1/4 reader
@@ -136,16 +308,32 @@
   Similarly, a client with a sufficiently slow clock may incorrectly accept
 8.1/6 reader
   Future versions of OCSP may provide a way for the client to know whether
+8.1/7 Crypto.Ocsp.checkNonce
+  If a client can determine that the responder supports nonces, it MUST
+8.1/8 Crypto.Ocsp.checkNonce
+  Otherwise, clients that opt to include a nonce in the request SHOULD NOT
+8.2/1 Crypto.Ocsp.checkSignature
+  To mitigate risk associated with this class of attack, the client MUST
 8.2/2 reader
   The use of signed responses in OCSP serves to authenticate the identity
+8.2/3 Crypto.Ocsp.signerKeys
+  Clients MUST ensure that they are communicating with an authorized
 8.3/1 reader
   The use of signed responses in OCSP serves to authenticate the identity
+8.3/2 Crypto.Ocsp.checkSignature, Crypto.Ocsp.isDelegate
+  As detailed in [RFC6960], clients must properly validate the signature of
+8.4/1 out what a server does is a choice
+  OCSP responders SHOULD take measures to prevent or mitigate denial-
 8.4/2 reader
   As this profile specifies the use of unsigned OCSPRequests, access to the
 8.4/3 reader
   For example, a responder could limit the rate of incoming requests from a
 8.5/1 reader
   Values included in HTTP header fields, as described in Sections 6 and 7,
+8.5/2 Crypto.Ocsp.kept
+  Clients SHOULD use these values for caching guidance only and ultimately
+8.5/3 Crypto.Ocsp.kept
+  Clients SHOULD NOT rely on cached responses beyond the nextUpdate time.
 8.6/1 reader
   The suggested use of unsigned requests in this environment removes an
 8.6/2 reader
@@ -180,3 +368,41 @@ A/9 reader
   * Section 3.1.1 requires new OCSP clients to use SHA-256 to support
 A/10 reader
   * Section 3.2.2 requires new OCSP responders to use the byKey field and
+A/11 Crypto.Ocsp.addressOf
+  * Section 6 clarifies that OCSP clients MUST NOT include whitespace or
+B.1/1 head
+  This is a self-signed certificate for the CA that issued the end- entity
+B.1/2 head
+  The key pair for the CA is the "testECCP521" key from Section 2.3 of
+B.1/3 Crypto.Pkix.Certificate.read
+  -----BEGIN CERTIFICATE-----
+B.1/4 Crypto.Pkix.Certificate.read
+  0 552: SEQUENCE { 4 394: SEQUENCE { 8 3: [0] { 10 1: INTEGER 2 : } 13 1:
+B.2/1 head
+  This is an end-entity certificate whose status is requested and returned
+B.2/2 head
+  The key pair for the end-entity certificate is the "testECCP256" key from
+B.2/3 Crypto.Pkix.Certificate.read
+  -----BEGIN CERTIFICATE-----
+B.2/4 Crypto.Pkix.Certificate.read
+  0 475: SEQUENCE { 4 316: SEQUENCE { 8 3: [0] { 10 1: INTEGER 2 : } 13 4:
+B.3/1 head
+  This is a certificate for the OCSP-delegated response that signed the
+B.3/2 head
+  The key pair for the OCSP responder certificate is the "testECCP384" key
+B.3/3 Crypto.Pkix.Certificate.read
+  -----BEGIN CERTIFICATE-----
+B.3/4 Crypto.Pkix.Certificate.read
+  0 587: SEQUENCE { 4 430: SEQUENCE { 8 3: [0] { 10 1: INTEGER 2 : } 13 1:
+B.4/1 head
+  This is a base64-encoded OCSP request for the end-entity certificate
+B.4/2 Crypto.Ocsp.Request.read
+  MGEwXzBdMFswWTANBglghkgBZQMEAgEFAAQgOplGd1aAc6cHv95QGGNF5M1hNNsI
+B.4/3 Crypto.Ocsp.Request.read
+  0 97: SEQUENCE { 2 95: SEQUENCE { 4 93: SEQUENCE { 6 91: SEQUENCE { 8 89:
+B.5/1 head
+  This is a base64-encoded OCSP response for the end-entity certificate
+B.5/2 Crypto.Ocsp.Response.read
+  MIIDnwoBAKCCA5gwggOUBgkrBgEFBQcwAQEEggOFMIIDgTCBsKIWBBQK46D+ndQl
+B.5/3 Crypto.Ocsp.Response.read
+  0 927: SEQUENCE { 4 1: ENUMERATED 0 7 920: [0] { 11 916: SEQUENCE { 15 9:

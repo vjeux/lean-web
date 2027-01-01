@@ -492,6 +492,37 @@ def opened (password : String) : Option String := do
 
 `openEnvelope` says which of three things holds: here is the content, nothing in the message is for this reader, or something in it can't be read, with the name of an algorithm that this library doesn't have. A reader has certificates with their private keys, keys with names, and passwords.
 
+**Ask whether a certificate was revoked** with OCSP (RFC 6960, RFC 9919). Somebody asks about a certificate that the issuer with the key 1 has signed, a responder answers, and the answer is checked at a time. Nobody here has a network: `Crypto.Ocsp.Http` says what goes over HTTP.
+
+```lean
+import Crypto.Ocsp.Http
+import Crypto.Pkix.Certificate
+
+open Crypto
+open Crypto.Ocsp
+open Crypto.Pkix (PrivateKey idEd25519 publicKeyOf momentAt)
+
+def now := momentAt 2027 1 15 12 0 0
+
+/-- What a client gets to know of a certificate from the responder of its issuer, for which a serial number may be revoked. -/
+def ask (certificate issuer : Pkix.Certificate) (key : PrivateKey) (revoked : List Int) : Option String := do
+  let request ← (Request.make [(certificate, issuer)] >>= (·.write)).toOption
+  let responder : Responder :=
+    { issuer, signer := issuer, key, algorithms := [{ algorithm := idEd25519 }], revoked := revoked.map (·, now - 3600, none), thisUpdate := now - 60, nextUpdate := some (now + 86400) }
+  let .basic response := responder.answer request now | none
+  let some (.ok issuerKey) := publicKeyOf issuer.key | none
+  let .ok answer := response.status certificate issuer issuerKey now | none
+  return match answer.status with
+    | .good => "good"
+    | .revoked .. => "revoked"
+    | .unknown => "unknown"
+
+#eval (httpRequest "http://ocsp.example.com" "a request".toUTF8).address
+-- "http://ocsp.example.com/YSByZXF1ZXN0"
+#eval httpDate now
+-- "Fri, 15 Jan 2027 12:00:00 GMT"
+```
+
 **Prove something about it:**
 
 ```lean
@@ -507,7 +538,7 @@ example (key nonce text aad sealed : ByteArray) (h : ChaCha20Poly1305.encrypt ke
 
 There are also the message encryption of Web Push (`Crypto.Http.WebPush`) and the content coding it is made of (`Crypto.Http.Aes128Gcm`), RC4 for old files (`Crypto.Cipher.Rc4`), HKDF (`Crypto.Kdf.Hkdf`), ECDH on P-256, P-384 and P-521 (`Crypto.Curve.Ecdh`), X448 (`Crypto.Curve.X448`), the points of curve25519, edwards448 and their like by themselves, with RFC 7748's maps between them (`Crypto.Curve.Shapes`), RSA (`Crypto.Rsa.Schemes`, and in `Crypto.Rsa.More` decryption that gives another message for a wrong padding, X9.31's signatures and SP 800-56B's RSASVE), DSA (`Crypto.Dsa.Dsa`), ML-DSA (`Crypto.Lattice.MlDsa`) and SLH-DSA (`Crypto.HashBased.SlhDsa`).
 
-**Not there yet:** PKCS #12, OCSP, timestamps of certificates and TLS; the [plan](specs/063-cryptography/plan.md) has the whole list. This library says what the right answers are, to compare with and to prove things about. It isn't made to keep secrets from somebody who measures how long it takes.
+**Not there yet:** PKCS #12, timestamps of certificates and TLS; the [plan](specs/063-cryptography/plan.md) has the whole list. This library says what the right answers are, to compare with and to prove things about. It isn't made to keep secrets from somebody who measures how long it takes.
 
 - [Spec 063](specs/063-cryptography/spec.md) says what it has to do, and which tests hold it to that.
 - `lean/Crypto/` is its library, `Crypto`. It imports nothing but Lean's own library.

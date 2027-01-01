@@ -6,7 +6,7 @@ use serde_json::Value;
 
 use crate::judge::{judge, no_result};
 use crate::landing;
-use crate::{limbo, pkits};
+use crate::{limbo, ocsp, pkits};
 
 pub struct X509;
 
@@ -19,6 +19,7 @@ impl Suite for X509 {
         let mut cases = limbo::cases(inputs)?;
         cases.extend(pkits::cases(inputs)?);
         cases.extend(pkits::messages(inputs)?);
+        cases.extend(ocsp::cases(inputs)?);
         Ok(cases)
     }
 
@@ -27,7 +28,7 @@ impl Suite for X509 {
     }
 
     fn judge(&self, case: &Case, answer: &Value) -> Verdict {
-        if case.request["op"] == "cms verify" {
+        if case.request["op"] != "certificate path" {
             return judge(&case.expected, answer);
         }
         match (case.expected == no_result(), answer.get("error").and_then(Value::as_str)) {
@@ -42,6 +43,7 @@ impl Suite for X509 {
     fn left_out(&self, inputs: &Inputs) -> Result<Vec<(String, Cause)>> {
         let mut all = limbo::left_out(inputs)?;
         all.extend(pkits::left_out(inputs)?);
+        all.extend(ocsp::left_out(inputs)?);
         Ok(all)
     }
 }

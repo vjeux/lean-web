@@ -13,6 +13,7 @@
 # run says the same.
 
 run limbo
+run ocsp
 run pkits
 
 fail (subprojects/crypto/tests/certificates-for-the-web.md): there is a path, and there should be none

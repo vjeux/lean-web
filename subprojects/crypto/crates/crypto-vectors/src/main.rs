@@ -20,6 +20,7 @@ mod judge;
 mod landing;
 mod limbo;
 mod modules;
+mod ocsp;
 mod pkits;
 mod printed;
 mod response;
