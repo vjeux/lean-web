@@ -477,6 +477,38 @@ lean = ["Web"]
 [css-masking.by-lane]
 "wpt/css/css-masking" = "check"
 
+[opentype]
+# What only engines do is measured with it, too: `Fonts.Interpreter.Engine` and `Fonts.Layout.HarfBuzz` are their profiles, and the comparisons ask for these.
+lean = [
+    "Fonts.Characters", "Fonts.Color", "Fonts.Directory", "Fonts.Gen", "Fonts.Glyph", "Fonts.Interpreter", "Fonts.Layout", "Fonts.Math", "Fonts.Metrics", "Fonts.Names",
+    "Fonts.Rules", "Fonts.Said", "Fonts.Script", "Fonts.Sfnt", "Fonts.Style", "Fonts.Table", "Fonts.TrueType", "Fonts.Variations",
+]
+
+[opentype.suites]
+"fonts/examples" = "60 examples of the pages that have their bytes: the 59 tables, and the CFF font"
+"fonts/ots" = "429 fonts of the tests of OTS, with which Chromium and Firefox look at a font before they take it: 116 good ones, 114 bad ones and 199 that were changed"
+"fonts/shaping" = "6,863 lines of the tests that HarfBuzz has: 276 of Adobe's `aots`, 5,834 of its own `in-house` and 753 of Unicode's `text-rendering-tests`"
+"fonts/structures" = "351 structures of the pages, each row of them"
+"fonts/tables" = "14,040 tables of 1,055 fonts, all those of HarfBuzz's tests and of the corpus, each byte of which a structure reads"
+"fonts/values" = "68 tables of the pages with masks and other numbers that mean something"
+
+[opentype.comparisons]
+"fonts/bitmaps" = "fonts that a program writes with every format of an index and of an image of `EBLC` and `CBLC`, in FreeType 2.15.0 and in skrifa 0.49.0: each pixel"
+"fonts/colors" = "graphs of `COLR` that a program writes with all 32 formats, at random places on an axis, in HarfBuzz 15.2.0 and in skrifa 0.49.0: each paint with its numbers"
+"fonts/hinting" = "the glyphs of the corpus, of fonts with random programs and of fonts whose programs were changed, at random sizes and places on the axes, in 14 ways to draw of FreeType 2.15.0 and skrifa 0.49.0: each point in 64ths of a pixel"
+"fonts/mathematics" = "the glyphs of fonts with `MATH`, and tables `MATH` that a program writes, in HarfBuzz 15.2.0: each constant, correction, kerning, variant and part"
+"fonts/outlines" = "the glyphs of the corpus at random places on the axes, and outlines of `glyf` with variations that a program writes, in FreeType 2.15.0, skrifa 0.49.0 and HarfBuzz 15.2.0: each point, and the advance"
+"fonts/texts" = "random text of every script with random features, languages and places on the axes, over the fonts of the corpus and of its tests, in HarfBuzz 15.2.0: glyphs, clusters and places"
+
+[cff]
+# With the parts of PostScript's manual that a CFF font uses.
+texts = ["cff", "postscript"]
+lean = ["Fonts.Cff"]
+suites = "none: Adobe has published no tests of the two notes; its `aots` are of the lookups of OpenType"
+
+[cff.comparisons]
+"fonts/outlines" = "charstrings that a program writes with all operators of #5177 and of CFF2, in fonts with one list of subroutines or several, and the glyphs of the corpus that have charstrings, in FreeType 2.15.0, skrifa 0.49.0 and HarfBuzz 15.2.0: each point, and the advance"
+
 [woff]
 lean = ["Fonts.Woff.One", "Fonts.Woff.Wire", "Fonts.Woff.Metadata", "Fonts.Woff.Xml"]
 

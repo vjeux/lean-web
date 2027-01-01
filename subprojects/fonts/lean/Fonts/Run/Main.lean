@@ -19,6 +19,12 @@ namespace Fonts.Run
 
 open Protocol
 
+/-- The file that a request is about: its bytes in hexadecimal digits under a name, or the path that `of` has. -/
+def file? (request : Json) (name : String := "font") : Option (IO ByteArray) := match (request.field? name).bind Json.hex?, request.field? "of" with
+  | some data, _ => some (pure data)
+  | none, some (.str path) => some (IO.FS.readBinFile path)
+  | none, _ => none
+
 def answer (request : Json) : Except String (IO Json) := do
   let pair (j : Json) : Except String (String × String) := match j with
     | .arr [.str page, .str caption] => .ok (page, caption)
@@ -47,10 +53,7 @@ def answer (request : Json) : Except String (IO Json) := do
   if let some (.str tag) := request.field? "whole" then return ← ofFont tag wholeTable
   if let some (.str tag) := request.field? "table" then return ← ofFont tag tableLines
   if (request.field? "shape").isSome || (request.field? "described").isSome then
-    let file : IO ByteArray ← match (request.field? "font").bind Json.hex?, request.field? "of" with
-      | some file, _ => pure (pure file)
-      | none, some (.str path) => pure (IO.FS.readBinFile path)
-      | _, _ => throw "a text has a font"
+    let some file := file? request | throw "a text has a font"
     return do
       match Font.ofFile (← file) (((request.field? "index").bind Json.nat?).getD 0) with
       | .error fault => return .obj [("fault", .str (words fault))]
@@ -59,16 +62,9 @@ def answer (request : Json) : Except String (IO Json) := do
         | .error why => throw (.userError why)
   let asks (name : String) : Bool := (request.field? name).isSome
   if asks "set" then
-    let own? := (request.field? "font").bind Json.hex?
-    let path? := match request.field? "of" with
-      | some (.str path) => some path
-      | _ => none
-    if own?.isNone && path?.isNone then throw "the request is about a font"
+    let some file := file? request | throw "the request is about a font"
     return do
-      let data ← match own?, path? with
-        | some data, _ => pure data
-        | none, path? => IO.FS.readBinFile (path?.getD "")
-      match bareOf (.ofFile data) request with
+      match bareOf (.ofFile (← file)) request with
       | .ok answer => return answer
       | .error why => throw (.userError why)
   let client : Incremental.Client := match request.field? "client" with
@@ -79,25 +75,18 @@ def answer (request : Json) : Except String (IO Json) := do
     let some (.str path) := request.field? "of" | throw "the request is about a file"
     return do extendedOf path (← IO.FS.readBinFile path) client request
   if asks "unpacked" || asks "packed" then
-    let own? := (request.field? "file").bind Json.hex?
-    let path? := match request.field? "of" with
-      | some (.str path) => some path
-      | _ => none
-    if own?.isNone && path?.isNone then throw "the request is about a file"
+    let some file := file? request "file" | throw "the request is about a file"
     return do
-      let file ← match own?, path? with
-        | some file, _ => pure file
-        | none, path? => IO.FS.readBinFile (path?.getD "")
-      match packedOf file request with
+      match packedOf (← file) request with
       | .ok answer => return answer
       | .error why => throw (.userError why)
   if ["rules", "metrics", "said", "characters", "merged", "glyphs", "fit"].any asks then
-    let some (.str path) := request.field? "of" | throw "the request is about a font"
+    let some file := file? request | throw "the request is about a font"
     return do
       let other? : Option Font ← match request.field? "like" with
         | some (.str path) => (fun data => (Font.ofFile data).toOption) <$> IO.FS.readBinFile path
         | _ => pure none
-      let (data, index) := (← IO.FS.readBinFile path, ((request.field? "index").bind Json.nat?).getD 0)
+      let (data, index) := (← file, ((request.field? "index").bind Json.nat?).getD 0)
       match Font.ofFile data index with
       | .error fault => return .obj [("fault", .str (words fault))]
       | .ok font =>

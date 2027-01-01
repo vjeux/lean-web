@@ -14,7 +14,7 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 use std::time::{Duration, Instant};
 
 use anyhow::{Context as _, Result, ensure};
-use conformance::{Outcome, Worker};
+use conformance::{Compared, Outcome, Worker};
 use serde_json::{Value, json};
 
 use crate::engines::{Options, Random, answer, freetype, skrifa, worker};
@@ -170,6 +170,8 @@ struct Sides {
 #[derive(Default)]
 struct Seen {
     counts: BTreeMap<String, usize>,
+    /// How many glyphs both sides have answered about.
+    glyphs: usize,
     different: Vec<String>,
     /// How many instructions were held against those of the pages, and what these have otherwise, by the engine, the instruction and the part of the machine: the largest distance, how often, and where first.
     steps: usize,
@@ -386,6 +388,7 @@ impl Sides {
             };
             *seen.counts.entry(format!("{name}: {key}")).or_default() += 1;
         }
+        seen.glyphs += q.count;
         Ok(())
     }
 }
@@ -481,6 +484,7 @@ fn run(options: &Options) -> Result<bool> {
         let mut seen = seen.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
         own.counts.into_iter().for_each(|(what, count)| *seen.counts.entry(what).or_default() += count);
         seen.different.extend(own.different);
+        seen.glyphs += own.glyphs;
         seen.steps += own.steps;
         for (what, (most, count, example)) in own.notes {
             let all = seen.notes.entry(what).or_default();
@@ -502,13 +506,13 @@ fn run(options: &Options) -> Result<bool> {
     seen.different.iter().step_by(step).for_each(|why| println!("{why}"));
     seen.counts.iter().for_each(|(what, count)| println!("{count:>9}  {what}"));
     println!("{:>9}  instructions beside those of the pages", seen.steps);
-    let (mut is_all, mut kinds) = (seen.different.is_empty(), BTreeMap::<String, BTreeMap<&str, i64>>::new());
+    let (mut without, mut kinds) = (0, BTreeMap::<String, BTreeMap<&str, i64>>::new());
     for ([engine, instruction, part], (most, count, example)) in &seen.notes {
         if is_known(instruction, part) {
             let name = instruction.split(' ').next().unwrap_or_default();
             *kinds.entry(format!("{engine}, {part}")).or_default().entry(name).or_default() += count;
         } else {
-            is_all = false;
+            without += usize::try_from(*count)?;
             println!("{count:>9}  without a row: {engine}, {instruction}: {part}, at most {most}: {example}");
         }
     }
@@ -516,8 +520,13 @@ fn run(options: &Options) -> Result<bool> {
         let all: Vec<String> = all.iter().map(|(name, count)| format!("{name} {count}")).collect();
         println!("  {kind}: {}", all.join(", "));
     }
-    ensure!(!seen.counts.is_empty(), "nothing was compared");
-    Ok(is_all)
+    // an instruction that an engine does otherwise than the pages, and that no row has, is as much a difference as a glyph
+    let (glyphs, differ) = (seen.glyphs, seen.different.len() + without);
+    ensure!(glyphs > 0, "nothing was compared");
+    let compared = Compared::of(Path::new("."), (glyphs, differ), [])?;
+    compared.say()?;
+    println!("{glyphs} glyphs: {}", compared.shown());
+    Ok(differ == 0)
 }
 
 #[cfg(test)]

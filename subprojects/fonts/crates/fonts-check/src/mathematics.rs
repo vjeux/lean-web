@@ -9,7 +9,7 @@ use std::process::ExitCode;
 use std::time::{Duration, Instant};
 
 use anyhow::{Context as _, Result, ensure};
-use conformance::Worker;
+use conformance::{Compared, Worker};
 use serde_json::{Value, json};
 
 use crate::engines::{Options, Random, answer, harfbuzz, sfnt, u16s, worker};
@@ -426,7 +426,9 @@ fn run(options: &Options) -> Result<bool> {
     counts.iter().for_each(|(what, count)| println!("{count:>9}  {what}"));
     let asked: usize = counts.values().sum();
     ensure!(asked > 0, "nothing was compared");
-    println!("{asked} glyphs, {different} different");
+    let compared = Compared::of(Path::new("."), (asked, different), [])?;
+    compared.say()?;
+    println!("{asked} glyphs: {}", compared.shown());
     Ok(different == 0)
 }
 
