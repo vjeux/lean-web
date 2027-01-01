@@ -328,7 +328,7 @@ theorem does_table_fill {x : Idx} : Does H P.choices (c.taking (.TABLE_FILL x)) 
                 · next ok => cases all; exact ⟨at_, k, j, p.2, by rw [e, ref?_some h''], rfl, pj, pk, ok⟩
                 · cases all
       · cases all
-    show Must H P.choices _ _
+    refine does_all rfl ?_ ⟨rfl, rfl, rfl, rfl⟩
     rw [taking_eq e, ← address_place k, ← address_place j]
     refine table_fill_loop (place k) c (place j) t g fits far _ ⟨?_, rfl, rfl, rfl, rfl, rfl⟩
     rw [state_refs g, refs_fold _ _ _ _ fits]
@@ -676,7 +676,7 @@ theorem does_table_copy {x_1 x_2 : Idx} : Does H P.choices (c.taking (.TABLE_COP
       · cases all
     show Does H P.choices _ ((c.store.tables[a_2]?).bind _)
     rw [(entries?_some g₂).2]
-    show Must H P.choices _ _
+    refine does_all rfl ?_ ⟨rfl, rfl, rfl, rfl⟩
     rw [taking_eq e, ← address_place k, ← address_place j_1, ← address_place j_2]
     have th : Through c (withRefs c.state a_1 t_1.type (splice t_1.refs.toList (place j_1) (entries t_2.refs (place j_2) (place k)))) vs c.frame.code
         ((c.put vs).withTable a_1 (putEach · (place j_1) (t_2.refs.extract (place j_2) (place j_2 + place k)))) :=
@@ -975,7 +975,7 @@ theorem does_table_init {x y : Idx} : Does H P.choices (c.taking (.TABLE_INIT x 
       · cases all
     show Does H P.choices _ ((c.store.elems[b]?).bind _)
     rw [(elements?_some s).2]
-    show Must H P.choices _ _
+    refine does_all rfl ?_ ⟨rfl, rfl, rfl, rfl⟩
     rw [taking_eq e, ← i32_nat k, ← i32_nat j', ← address_place i']
     exact table_init_loop (nat32 k) c (place i') (nat32 j') t (b, d) g s fits₁ fits₂ far₁ far₂ _
       ⟨by rw [state_refs g, putEach_eq (by rw [size_entries fits₂]; exact fits₁), entries_extract], rfl, rfl, rfl, rfl, rfl⟩

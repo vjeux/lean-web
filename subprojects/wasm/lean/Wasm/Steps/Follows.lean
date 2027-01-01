@@ -100,7 +100,7 @@ def Config.before (c : Config) (s : Wasm.Store) (l : List Instr) : Wasm.Config :
 /-- The relation does from `C` what the machine says. -/
 def Follows (H : Host) (P : Choices) (C : Wasm.Config) : Next → Prop
   | .step c => Must H P C c.spec
-  | .ask cs => ∀ D, Spec.Step H P C D ↔ ∃ c, cs.Has c ∧ D = c.spec
+  | .ask cs => (∀ D, Spec.Step H P C D ↔ ∃ c, cs.Has c ∧ D = c.spec) ∧ ¬ IsResult C.instrs
   /- The call of a function of the host, which goes on with what that gives, or does not come back. -/
   | .host name arguments c => ∃ a yy, let call := valueCode arguments ++ [.REF_FUNC_ADDR a, .CALL_REF yy]
       Must H P C (c.before c.store.spec call) ∧ ∀ D, Spec.Step H P (c.before c.store.spec call) D ↔
@@ -137,12 +137,84 @@ theorem Ends.after {C D : Wasm.Config} (g : Goes H P C D) (h : Ends H P D) : End
 theorem follows_trap (c : Config) (why : Trap) : Follows H P (c.at_ [.TRAP]) (.done c.store (.trap why)) := by
   obtain ⟨f, g⟩ := config_traps (H := H) (P := P) c; exact ⟨f, g.must⟩
 
+/-! ## Different configurations
+
+A step of the machine is at least one of the rules, where the configuration after it isn't the one before it. -/
+
+theorem inBlocks_append : ∀ (as bs : List Block) (m : List Instr), inBlocks (as ++ bs) m = inBlocks bs (inBlocks as m)
+  | [], _, _ => rfl
+  | a :: as, bs, m => inBlocks_append as bs (a.within m)
+
+theorem wraps_inj : ∀ (as : List Around) {l l' : List Instr}, wraps as l = wraps as l' → l = l'
+  | [], _, _, h => h
+  | _ :: as, _, _, h => (wrap_inj (List.cons.inj (wraps_inj as h)).1).2
+
+theorem within_inj {b : Block} {l l' : List Instr} (h : b.within l = b.within l') : l = l' := wraps_inj _ (List.append_cancel_right (List.append_cancel_left h))
+
+theorem inBlocks_inj : ∀ (bs : List Block) {l l' : List Instr}, inBlocks bs l = inBlocks bs l' → l = l'
+  | [], _, _, h => h
+  | _ :: bs, _, _, h => within_inj (inBlocks_inj bs h)
+
+theorem inCallers_inj {s s' : Wasm.Store} : ∀ (gs : List Frame) {n : Nat} {f f' : Wasm.Frame} {l l' : List Instr}, inCallers s n f gs l = inCallers s' n f' gs l' → l = l'
+  | [], _, _, _, _, _, h => (Wasm.Config.mk.inj h).2
+  | g :: gs, n, f, f', l, l', h => by
+    have h := List.append_cancel_right (List.append_cancel_left (inBlocks_inj g.blocks (inCallers_inj gs h)))
+    simp only [List.cons.injEq, Instr.FRAME.injEq, Instr.LABEL.injEq, and_true, true_and] at h
+    exact h.2
+
+/-- What is in a block: values, something around instructions, and what is behind it. -/
+theorem within_wrap (b : Block) (l : List Instr) : ∃ (a : Around) (m : List Instr), b.within l = valueCode b.below.reverse ++ a.wrap m :: b.rest := by
+  unfold Block.within
+  rcases around_cases b with ⟨a, e⟩ | ⟨a, a', e⟩ <;> rw [e]
+  · exact ⟨a, l, rfl⟩
+  · exact ⟨a', [a.wrap l], rfl⟩
+
+/-- Behind these values there is an instruction more, which is no value. -/
+theorem code_ne {us vs : List Val} {i : Instr} {is : List Instr} (none_ : value? i = none) : valueCode us ++ i :: is ≠ valueCode vs ++ is := by
+  intro h
+  have shorter : ∀ l : List Instr, (front l).2.length ≤ l.length := fun l => by
+    have := congrArg List.length (front_eq l)
+    simp at this; omega
+  have h := congrArg front h
+  rw [front_at none_, front_append] at h
+  have := congrArg List.length (Prod.mk.inj h).2
+  have := shorter is
+  simp at *; omega
+
+/-- An instruction was taken from the code, whatever came on the stack. -/
+theorem taken_ne {s s' : Wasm.Store} {n : Nat} {f f' : Wasm.Frame} {gs : List Frame} {bs : List Block} {us vs : List Val} {i : Instr} {is : List Instr} (none_ : value? i = none) :
+    inCallers s n f gs (inBlocks bs (valueCode us ++ i :: is)) ≠ inCallers s' n f' gs (inBlocks bs (valueCode vs ++ is)) := fun h => code_ne none_ (inBlocks_inj bs (inCallers_inj gs h))
+
+/-- In fewer blocks there is an exception alone. -/
+theorem fewer_ne {blocks bs : List Block} {l : List Instr} {a : ExnAddr} (fewer : ∃ left b, blocks = left ++ b :: bs) : inBlocks blocks l ≠ inBlocks bs (thrown a) := by
+  obtain ⟨left, b, rfl⟩ := fewer
+  rw [inBlocks_append]
+  intro h
+  obtain ⟨o, m, e⟩ := within_wrap b (inBlocks left l)
+  have h : b.within (inBlocks left l) = thrown a := inBlocks_inj bs h
+  rw [e] at h
+  have := (first_unique (vs := [.REF_EXN_ADDR a]) (js := []) (j := .THROW_REF) (o.no_value m) rfl h).2.1
+  cases o <;> cases this
+
 /-! ## What the machine's functions answer -/
 
-/-- The relation does from `C` what this answer says; without one, every run stands still at a place that is no result. -/
+/-- The relation does from `C` what this answer says, and a next configuration is at least one step on. Without an answer, every run stands still at a place that is no result. -/
 def Does (H : Host) (P : Choices) (C : Wasm.Config) : Option Next → Prop
+  | some (.step c) => Gets H P C c.spec
   | some n => Follows H P C n
   | none => Ends H P C
+
+/-- The same, where the next configuration can be the one at hand. -/
+def Reaches (H : Host) (P : Choices) (C : Wasm.Config) : Option Next → Prop
+  | some n => Follows H P C n
+  | none => Ends H P C
+
+theorem Does.reaches {C : Wasm.Config} {o : Option Next} (h : Does H P C o) : Reaches H P C o := by
+  cases o with
+  | none => exact h
+  | some n => cases n with
+    | step c => exact Gets.must h
+    | _ => exact h
 
 /-- Whether an answer is one that what comes before it does not change. -/
 def Later : Option Next → Prop
@@ -152,11 +224,29 @@ def Later : Option Next → Prop
 theorem Does.behind {C D : Wasm.Config} {o : Option Next} (g : Must H P C D) (h : Does H P D o) (later : Later o) : Does H P C o := by
   cases o with
   | none => exact Ends.behind g h
-  | some n => exact Follows.after g h (fun cs e => by subst e; exact later) fun s vs e => by subst e; exact later
+  | some n =>
+    have other (e : ∀ c, n ≠ .step c) : Does H P C (some n) := by
+      have h' : Follows H P D n := by cases n with | step c => exact (e c rfl).elim | _ => exact h
+      have := Follows.after g h' (fun cs e => by subst e; exact later) fun s vs e => by subst e; exact later
+      cases n with | step c => exact (e c rfl).elim | _ => exact this
+    cases n with
+    | step c => exact Must.then g h
+    | _ => exact other (by simp)
+
+/-- After a first step, the machine's next configuration can be the one that it gave. -/
+theorem Reaches.behind {C D : Wasm.Config} {o : Option Next} (g : Gets H P C D) (h : Reaches H P D o) (later : Later o) : Does H P C o := by
+  cases o with
+  | none => exact Ends.behind g.must h
+  | some n =>
+    have h : Follows H P D n := h
+    have this : Follows H P C n := Follows.after g.must h (fun cs e => by subst e; exact later) fun s vs e => by subst e; exact later
+    cases n with
+    | step c => exact g.trans h
+    | _ => exact this
 
 theorem Does.after {C D : Wasm.Config} {o : Option Next} (g : Goes H P C D) (h : Does H P D o) (later : Later o) : Does H P C o := h.behind g.must later
 
-theorem does_step {C : Wasm.Config} {c : Config} (g : Goes H P C c.spec) : Does H P C (some (.step c)) := g.must
+theorem does_step {C : Wasm.Config} {c : Config} (g : Goes H P C c.spec) (other : C ≠ c.spec) : Does H P C (some (.step c)) := g.must.gets other
 
 theorem within_eq (g : Frame) (i : Instr) : g.within [i] = inBlocks g.blocks (valueCode g.vals.reverse ++ i :: g.code) := rfl
 
@@ -174,7 +264,7 @@ theorem does_end {c : Config} (some_ : c.callers ≠ []) (no_blocks : c.frame.bl
   | nil => exact (some_ e).elim
   | cons g gs =>
     simp only [leave, e]
-    refine does_step (in_caller e ?_)
+    refine does_step (in_caller e ?_) (by unfold Config.at_; rw [e]; exact taken_ne rfl)
     rw [no_blocks]
     have := end_of_function (H := H) (P := P) (s := c.store.spec) (f := c.frame) (g := g.spec) h g.vals.reverse g.code
     rw [List.reverse_append]
@@ -238,7 +328,7 @@ theorem branch_out {z : State} (bs : List Block) {vals : List Val} {l : LabelIdx
 theorem goes_leave {c : Config} {g : Frame} {gs : List Frame} (e : c.callers = g :: gs) {l m : List Instr} {vals : List Val} (body : Goes H P ⟨⟨c.store.spec, c.frame.spec⟩, [.LABEL c.frame.arity [] (inBlocks c.frame.blocks l)]⟩ ⟨⟨c.store.spec, c.frame.spec⟩, m⟩)
     (o : Out H P m) (h : Leave c.store.spec c.frame.arity m (valueCode vals.reverse)) : Does H P (c.at_ l) (leave c vals) := by
   simp only [leave, e]
-  refine does_step (in_caller e ?_)
+  refine does_step (in_caller e ?_) (by unfold Config.at_; rw [e]; exact taken_ne rfl)
   refine .trans (goes_called body g.vals.reverse g.code) ?_
   have := back (H := H) (P := P) (f := c.frame.spec) (g := g.spec) o h g.vals.reverse g.code
   rw [List.reverse_append]
@@ -271,7 +361,23 @@ theorem does_branch {c : Config} (good : ∀ b ∈ c.frame.blocks, b.Good) {l : 
     cases t : taking b.arity c.frame.vals (c.frame.blocks.take l.toNat) with
     | some p =>
       obtain ⟨taken, below⟩ := p
-      refine does_step ?_
+      refine does_step ?_ fun h => ?_
+      rotate_left
+      · have h := inCallers_inj c.callers h
+        rw [whole, inBlocks_append] at h
+        have h := inBlocks_inj bs h
+        obtain ⟨o, m, e⟩ := within_wrap b (inBlocks (c.frame.blocks.take l.toNat) (valueCode c.frame.vals.reverse ++ .BR l :: is))
+        have h : b.within _ = valueCode (taken ++ b.below).reverse ++ (b.again ++ b.rest) := h
+        rw [e, List.reverse_append, show valueCode (b.below.reverse ++ taken.reverse) = valueCode b.below.reverse ++ valueCode taken.reverse from List.map_append, List.append_assoc] at h
+        have h := List.append_cancel_left h
+        rw [← List.append_assoc] at h
+        have h : [o.wrap m] = valueCode taken.reverse ++ b.again := List.append_cancel_right (show [o.wrap m] ++ b.rest = _ from h)
+        cases r : taken.reverse with
+        | nil => rw [r] at h; exact good_b.closed o m h.symm
+        | cons v vs =>
+          rw [r] at h
+          have := congrArg value? (List.cons.inj h).1
+          rw [o.no_value, value?_toInstr] at this; cases this
       unfold Config.at_ Config.spec Config.at_
       refine goes_inCallers ?_
       have := branch_to (H := H) (P := P) (z := ⟨c.store.spec, c.frame.spec⟩) (bs := bs) good_b (vals := c.frame.vals) (is := is) size t
@@ -412,11 +518,13 @@ theorem spec_step (c : Config) (f : Frame) (e : f.arity = c.frame.arity) (h : f.
   simp [Config.spec, Config.at_, e, this]
 
 /-- On its way in fewer blocks. -/
-theorem does_on {c : Config} {a : ExnAddr} {blocks : List Block} {l : List Instr} (g : Goes H P ⟨⟨c.store.spec, c.frame.spec⟩, inBlocks c.frame.blocks l⟩ ⟨⟨c.store.spec, c.frame.spec⟩, inBlocks blocks (thrown a)⟩) :
+theorem does_on {c : Config} {a : ExnAddr} {blocks : List Block} {l : List Instr} (fewer : ∃ left b, c.frame.blocks = left ++ b :: blocks) (g : Goes H P ⟨⟨c.store.spec, c.frame.spec⟩, inBlocks c.frame.blocks l⟩ ⟨⟨c.store.spec, c.frame.spec⟩, inBlocks blocks (thrown a)⟩) :
     Does H P (c.at_ l) (throwing.on c a blocks) := by
   let f : Frame := { c.frame with blocks := blocks, vals := [], code := thrown a }
   have : Goes H P (c.at_ l) (Config.spec { c with frame := f }) := by rw [spec_step c f rfl rfl rfl]; exact goes_inCallers g
-  exact does_step this
+  refine does_step this fun h => ?_
+  rw [spec_step c f rfl rfl rfl] at h
+  exact fewer_ne fewer (inCallers_inj c.callers h)
 
 theorem later_leave (c : Config) (vs : List Val) : Later (leave c vs) := by unfold leave; cases c.callers <;> trivial
 
@@ -432,9 +540,10 @@ theorem later_branch (c : Config) (l : Nat) : Later (branch c l) := by
     · trivial
 
 /-- At the clauses of a `try_table`, which are outside of its label. -/
-theorem does_caught {c : Config} (good : ∀ b ∈ c.frame.blocks, b.Good) {a : ExnAddr} {cs : List Catch} {b : Block} {blocks : List Block} (sub : ∀ b ∈ blocks, b ∈ c.frame.blocks) {l : List Instr}
+theorem does_caught {c : Config} (good : ∀ b ∈ c.frame.blocks, b.Good) {a : ExnAddr} {cs : List Catch} {b : Block} {blocks : List Block} (fewer : ∃ left b, c.frame.blocks = left ++ b :: blocks) {l : List Instr}
     (g : Goes H P ⟨⟨c.store.spec, c.frame.spec⟩, inBlocks c.frame.blocks l⟩ ⟨⟨c.store.spec, c.frame.spec⟩, inBlocks blocks (valueCode b.below.reverse ++ ([.HANDLER b.arity cs (thrown a)] ++ b.rest))⟩) :
     Does H P (c.at_ l) (throwing.caughtBy c a cs b blocks) := by
+  have sub : ∀ b ∈ blocks, b ∈ c.frame.blocks := fun x m => by obtain ⟨left, b', e⟩ := fewer; rw [e]; simp [m]
   unfold throwing.caughtBy
   have inside := clauses (H := H) (P := P) (a := a) (s := c.store) (f := c.frame) (n := b.arity) (us := b.below.reverse) (is := b.rest) cs
   split at inside
@@ -448,7 +557,7 @@ theorem does_caught {c : Config} (good : ∀ b ∈ c.frame.blocks, b.Good) {a : 
     exact goes_inCallers (g.trans (goes_inBlocks (bs := blocks) h))
   · next e =>
     rw [e]
-    exact does_on (g.trans (goes_inBlocks (bs := blocks) (.trans inside (leaves_rest (.inr (.inl ⟨a, rfl⟩)) _ _))))
+    exact does_on fewer (g.trans (goes_inBlocks (bs := blocks) (.trans inside (leaves_rest (.inr (.inl ⟨a, rfl⟩)) _ _))))
 
 /-- Out of the function, where no block is left. -/
 theorem does_out {c : Config} {a : ExnAddr} {l : List Instr} (called : c.callers ≠ [])
@@ -458,7 +567,12 @@ theorem does_out {c : Config} {a : ExnAddr} {l : List Instr} (called : c.callers
   | nil => exact (called e).elim
   | cons f fs =>
     simp only
-    refine does_step (in_caller (vals := []) (code := thrown a) e ?_)
+    refine does_step (in_caller (vals := []) (code := thrown a) e ?_) fun h => ?_
+    rotate_left
+    · unfold Config.at_ at h
+      rw [e] at h
+      have h : valueCode f.vals.reverse ++ c.frame.called (inBlocks c.frame.blocks l) :: f.code = thrown a := inBlocks_inj f.blocks (inCallers_inj fs h)
+      cases (first_unique (vs := [.REF_EXN_ADDR a]) (js := []) (j := .THROW_REF) rfl rfl h).2.1
     refine .trans (goes_called g f.vals.reverse f.code) ?_
     exact .trans (back (out_thrown a) .exception _ _) (leaves_rest (.inr (.inl ⟨a, rfl⟩)) _ _)
 
@@ -508,14 +622,15 @@ theorem does_throw {c : Config} (good : ∀ b ∈ c.frame.blocks, b.Good) {a : E
         Goes H P ⟨⟨c.store.spec, c.frame.spec⟩, inBlocks c.frame.blocks (valueCode us ++ (thrown a ++ is))⟩ ⟨⟨c.store.spec, c.frame.spec⟩, inBlocks blocks m⟩ := by
       rw [bs]
       exact goes_inBlocks (bs := blocks) (.trans (goes_within (leaves_rest (.inr (.inl ⟨a, rfl⟩)) us is)) g)
-    have past (h : ∀ o ∈ b.around, exitOf ⟨c.store.spec, c.frame.spec⟩ o (thrown a) = some (thrown a)) := does_on (c := c) (inner (thrown_past h))
+    have one : ∃ left b', c.frame.blocks = left ++ b' :: blocks := ⟨[], b, bs⟩
+    have past (h : ∀ o ∈ b.around, exitOf ⟨c.store.spec, c.frame.spec⟩ o (thrown a) = some (thrown a)) := does_on (c := c) one (inner (thrown_past h))
     have label {n : Nat} {again : List Instr} : exitOf ⟨c.store.spec, c.frame.spec⟩ (.label n again) (thrown a) = some (thrown a) := exit_thrown _
     simp only
     cases h : b.handler with
     | none => exact past fun o m => by simp [Block.around, h] at m; subst m; exact label
     | caught x => exact past fun o m => by simp [Block.around, h] at m; rcases m with rfl | rfl <;> exact exit_thrown _
     | table cs =>
-      refine does_caught good sub (inner ?_)
+      refine does_caught good one (inner ?_)
       have e : b.around = [.label b.arity b.again, .handler b.arity cs] := by simp [Block.around, h]
       exact goes_inner e (out_of (.label b.arity b.again) (out_thrown (H := H) (P := P) a) label)
     | legacy cs =>
@@ -529,10 +644,19 @@ theorem does_throw {c : Config} (good : ∀ b ∈ c.frame.blocks, b.Good) {a : E
         have : Goes H P (c.at_ (valueCode us ++ (thrown a ++ is))) (Config.spec { c with frame := f' }) := by
           rw [spec_step c f' rfl rfl rfl]
           exact goes_inCallers (inner (goes_inner (o := .legacy b.arity cs) e inside))
-        exact does_step this
+        refine does_step this fun h => ?_
+        rw [spec_step c f' rfl rfl rfl] at h
+        unfold Config.at_ at h
+        have h := inCallers_inj c.callers h
+        rw [bs] at h
+        have h : b.within _ = Block.within { b with handler := .caught a } _ := inBlocks_inj blocks h
+        unfold Block.within at h
+        rw [e] at h
+        have h := List.append_cancel_right (List.append_cancel_left h)
+        simp [wraps, Block.around, Around.wrap] at h
       · next f =>
         rw [f]
-        refine does_on (inner ?_)
+        refine does_on one (inner ?_)
         refine .trans (goes_inner (o := .legacy b.arity cs) e inside) ?_
         exact .trans (goes_out (.label b.arity b.again) ((out_thrown a).halts _) (out_thrown (H := H) (P := P) a).quiet label b.below.reverse b.rest) (leaves_rest (.inr (.inl ⟨a, rfl⟩)) _ _)
     | delegate l =>
@@ -545,7 +669,7 @@ theorem does_throw {c : Config} (good : ∀ b ∈ c.frame.blocks, b.Good) {a : E
       simp only
       by_cases zero : l.toNat = 0
       · rw [ite_eq_left zero]
-        refine does_on (inner (.trans first (.trans second ?_)))
+        refine does_on one (inner (.trans first (.trans second ?_)))
         rw [ite_eq_left zero]
         exact leaves_rest (.inr (.inl ⟨a, rfl⟩)) _ _
       · rw [ite_eq_right zero]
@@ -560,7 +684,7 @@ theorem does_throw {c : Config} (good : ∀ b ∈ c.frame.blocks, b.Good) {a : E
             rw [List.drop_eq_nil_of_le le] at d; cases d
           have whole : blocks = blocks.take (l.toNat - 1) ++ b' :: blocks' := by rw [← d, List.take_append_drop]
           have size : (blocks.take (l.toNat - 1)).length = l.toNat - 1 := by simp; omega
-          have sub' : ∀ x ∈ blocks', x ∈ c.frame.blocks := fun x m => sub x (by rw [whole]; simp [m])
+          have more : ∃ left b, c.frame.blocks = left ++ b :: blocks' := ⟨b :: blocks.take (l.toNat - 1), b', by rw [bs, List.cons_append, ← whole]⟩
           have there := delegating_through (H := H) (P := P) (z := ⟨c.store.spec, c.frame.spec⟩) (a := a) (blocks.take (l.toNat - 1)) (bs := b' :: blocks') 0
           rw [← whole, size, Nat.add_zero] at there
           have before := here.trans there
@@ -573,14 +697,14 @@ theorem does_throw {c : Config} (good : ∀ b ∈ c.frame.blocks, b.Good) {a : E
           cases h' : b'.handler with
           | table cs =>
             have e' : b'.around = [.label b'.arity b'.again, .handler b'.arity cs] := by simp [Block.around, h']
-            refine does_caught good sub' (before.trans (goes_inBlocks (bs := blocks') ?_))
+            refine does_caught good more (before.trans (goes_inBlocks (bs := blocks') ?_))
             exact goes_inner e' (out_of (.label b'.arity b'.again) (out_delegating (H := H) (P := P) a 0) (zero' _ _))
           | none =>
             have e' : b'.around = [.label b'.arity b'.again] := by simp [Block.around, h']
-            exact does_on (before.trans (goes_inBlocks (bs := blocks') (.trans (out_one e' (out_delegating a 0) (zero' _ _)) (leaves_rest (.inr (.inl ⟨a, rfl⟩)) _ _))))
-          | legacy cs => exact does_on (before.trans (goes_inBlocks (bs := blocks') (plain (.legacy b'.arity cs) (by simp) (by simp [Block.around, h']))))
-          | delegate l' => exact does_on (before.trans (goes_inBlocks (bs := blocks') (plain (.delegate b'.arity l') (by simp) (by simp [Block.around, h']))))
-          | caught x => exact does_on (before.trans (goes_inBlocks (bs := blocks') (plain (.caught b'.arity x) (by simp) (by simp [Block.around, h']))))
+            exact does_on more (before.trans (goes_inBlocks (bs := blocks') (.trans (out_one e' (out_delegating a 0) (zero' _ _)) (leaves_rest (.inr (.inl ⟨a, rfl⟩)) _ _))))
+          | legacy cs => exact does_on more (before.trans (goes_inBlocks (bs := blocks') (plain (.legacy b'.arity cs) (by simp) (by simp [Block.around, h']))))
+          | delegate l' => exact does_on more (before.trans (goes_inBlocks (bs := blocks') (plain (.delegate b'.arity l') (by simp) (by simp [Block.around, h']))))
+          | caught x => exact does_on more (before.trans (goes_inBlocks (bs := blocks') (plain (.caught b'.arity x) (by simp) (by simp [Block.around, h']))))
         | nil =>
           have le : blocks.length ≤ l.toNat - 1 := List.drop_eq_nil_iff.mp d
           have there := delegating_through (H := H) (P := P) (z := ⟨c.store.spec, c.frame.spec⟩) (a := a) blocks (bs := []) (l.toNat - 1 - blocks.length)

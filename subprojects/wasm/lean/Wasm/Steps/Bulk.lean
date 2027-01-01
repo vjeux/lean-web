@@ -345,7 +345,7 @@ theorem does_memory_fill (alone : Alone c.store) {x : Idx} : Does H P.choices (c
               · next ok => cases all; exact ⟨at_, k, b', j, m, e, rfl, rfl, pj, pk, ok⟩
               · cases all
       · cases all
-    show Must H P.choices _ _
+    refine does_all rfl ?_ ⟨rfl, rfl, rfl, rfl⟩
     rw [taking_eq e, ← address_place k, ← address_place j]
     refine fill_loop (place k) c (place j) m alone g fits far (place_lt k) _ ⟨?_, rfl, rfl, rfl, rfl, rfl⟩
     rw [state_bytes g, bytes_fold _ _ _ _ fits]
@@ -764,7 +764,7 @@ theorem does_memory_copy (alone : Alone c.store) {x_1 x_2 : Idx} : Does H P.choi
       · cases all
     show Does H P.choices _ ((c.store.mems[a_2]?).bind _)
     rw [(memory?_some g₂).2]
-    show Must H P.choices _ _
+    refine does_all rfl ?_ ⟨rfl, rfl, rfl, rfl⟩
     rw [taking_eq e, ← address_place k, ← address_place j_1, ← address_place j_2]
     have th : Through c (withBytes c.state a_1 m_1.type (splice (bytesIn m_1.bytes) (place j_1) (part m_2.bytes (place j_2) (place k)))) vs c.frame.code
         ((c.put vs).withMem a_1 fun bytes => (m_2.bytes.extract (place j_2) (place j_2 + place k)).copySlice 0 bytes (place j_1) (place k)) :=
@@ -1086,7 +1086,7 @@ theorem does_memory_init (alone : Alone c.store) {x y : Idx} : Does H P.choices 
       · cases all
     show Does H P.choices _ ((c.store.datas[b]?).bind _)
     rw [(segment?_some s).2]
-    show Must H P.choices _ _
+    refine does_all rfl ?_ ⟨rfl, rfl, rfl, rfl⟩
     rw [taking_eq e, ← i32_nat k, ← i32_nat j', ← address_place i']
     exact init_loop (nat32 k) c (place i') (nat32 j') m (b, d) alone g s fits₁ fits₂ far₁ far₂ (nat32_lt k) _
       ⟨by rw [state_bytes g, bytes_copySlice _ _ (size_extract fits₂), bytes_extract], rfl, rfl, rfl, rfl, rfl⟩

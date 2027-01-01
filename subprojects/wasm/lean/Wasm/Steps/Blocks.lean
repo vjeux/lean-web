@@ -15,9 +15,9 @@ variable {H : Host} {P : Profile} {c : Config}
 /-- **One rule, and then something else**: where the only rule for the instruction leaves the values `ws` and gives `o`, the machine's answer is the one that it has there. -/
 theorem does_one {P : Choices} {i : Instr} (p : Plain i) {ws vs : List Val} {z' : State} {o : List Instr} (e : c.frame.vals = vs.reverse ++ ws) (r : Redex H P c.state vs i z' o)
     (only : ∀ ws' vs' z'' o', c.frame.vals = vs'.reverse ++ ws' → Redex H P c.state vs' i z'' o' → ws' = ws ∧ z'' = z' ∧ o' = o) {answer : Option Next}
-    (h : Does H P (inCallers z'.store c.frame.arity z'.frame c.callers (inBlocks c.frame.blocks (valueCode ws.reverse ++ (o ++ c.frame.code)))) answer) (later : Later answer) : Does H P (c.taking i) answer := by
+    (h : Reaches H P (inCallers z'.store c.frame.arity z'.frame c.callers (inBlocks c.frame.blocks (valueCode ws.reverse ++ (o ++ c.frame.code)))) answer) (later : Later answer) : Does H P (c.taking i) answer := by
   have some_ : ∃ ws vs z' o, c.frame.vals = vs.reverse ++ ws ∧ Redex H P c.state vs i z' o := ⟨ws, vs, z', o, e, r⟩
-  refine h.behind (.on ⟨_, (taking_step p some_ _).mpr ⟨ws, vs, z', o, e, r, rfl⟩⟩ fun D s => ?_) later
+  refine h.behind ⟨⟨_, (taking_step p some_ _).mpr ⟨ws, vs, z', o, e, r, rfl⟩⟩, fun D s => ?_⟩ later
   obtain ⟨ws', vs', z'', o', e', r', rfl⟩ := (taking_step p some_ _).mp s
   obtain ⟨rfl, rfl, rfl⟩ := only _ _ _ _ e' r'
   exact .here
@@ -180,7 +180,7 @@ theorem later_enter (c : Config) (m n : Nat) (again body : List Instr) (handler 
 theorem does_ask {i : Instr} (p : Plain i) (o : Num_ .I32 → Option (List Instr))
     (only : ∀ vs z' o', Redex H P.choices c.state vs i z' o' → ∃ n : Num_ .I32, vs = [.CONST .I32 n] ∧ z' = c.state ∧ o n = some o') (has : ∀ n o', o n = some o' → Redex H P.choices c.state [.CONST .I32 n] i c.state o')
     {answer : List Val → Option Next} (nothing : ∀ vals, (∀ n vs, vals ≠ .CONST .I32 n :: vs) → answer vals = none) (none_ : ∀ n vs, o n = none → answer (.CONST .I32 n :: vs) = none) (later : ∀ vs, Later (answer vs))
-    (h : ∀ n vs o', o n = some o' → Does H P.choices ((c.put vs).at_ (valueCode vs.reverse ++ (o' ++ c.frame.code))) (answer (.CONST .I32 n :: vs))) : Does H P.choices (c.taking i) (answer c.frame.vals) := by
+    (h : ∀ n vs o', o n = some o' → Reaches H P.choices ((c.put vs).at_ (valueCode vs.reverse ++ (o' ++ c.frame.code))) (answer (.CONST .I32 n :: vs))) : Does H P.choices (c.taking i) (answer c.frame.vals) := by
   generalize e : c.frame.vals = vals
   cases top32 vals with
   | nat n vs =>
@@ -246,7 +246,7 @@ theorem does_if (t : TypesOf c.frame.home) {bt : BlockType} {one two : List Inst
     have same : exec P (.BLOCK bt (if n.toNat ≠ 0 then one else two)) (c.put vs) = answer (.CONST .I32 n :: vs) := by
       obtain ⟨s, ⟨ar, lo, ho, bl, va, co⟩, ca, de⟩ := c
       cases vs <;> cases h : blockShape ho bt <;> (show (blockShape ho bt).bind _ = (blockShape ho bt).bind _; rw [h])
-    rw [same] at this; exact this
+    rw [same] at this; exact this.reaches
 
 /-! ## Branches that ask something -/
 
@@ -261,7 +261,7 @@ theorem plain_br_on_cast {l : LabelIdx} {rt rt' : RefType} : Plain (.BR_ON_CAST 
 theorem plain_br_on_cast_fail {l : LabelIdx} {rt rt' : RefType} : Plain (.BR_ON_CAST_FAIL l rt rt') := ⟨rfl, by simp, fun b m => by cases b <;> simp [Around.wrap]⟩
 
 /-- The configuration itself, when nothing stands in front of what comes next. -/
-theorem does_here {P : Choices} (c : Config) : Does H P (c.at_ (valueCode c.frame.vals.reverse ++ c.frame.code)) (some (.step c)) := .here
+theorem does_here {P : Choices} (c : Config) : Reaches H P (c.at_ (valueCode c.frame.vals.reverse ++ c.frame.code)) (some (.step c)) := .here
 
 /-- spec 016 FR16: `br_if`. -/
 theorem does_br_if (good : GoodBlocks c) {l : LabelIdx} : Does H P.choices (c.taking (.BR_IF l)) (exec P (.BR_IF l) c) := by
@@ -297,9 +297,9 @@ theorem does_br_if (good : GoodBlocks c) {l : LabelIdx} : Does H P.choices (c.ta
       · trivial
     · trivial
   · cases e
-    show Does H P.choices _ (if n.toNat ≠ 0 then branch (c.put vs) l.toNat else some (.step (c.put vs)))
+    show Reaches H P.choices _ (if n.toNat ≠ 0 then branch (c.put vs) l.toNat else some (.step (c.put vs)))
     split
-    · exact does_branch (c := c.put vs) good
+    · exact (does_branch (c := c.put vs) good).reaches
     · exact does_here (c.put vs)
 
 /-- spec 016 FR16: `br_table`. -/
@@ -333,13 +333,13 @@ theorem does_br_table (good : GoodBlocks c) {ls : List LabelIdx} {l : LabelIdx} 
     split
     · exact later_branch _ _
     · trivial
-  · cases e; exact does_branch (c := c.put vs) good
+  · cases e; exact (does_branch (c := c.put vs) good).reaches
 
 /-- The same for an instruction that asks for a value, whatever it is. -/
 theorem does_ask_value {i : Instr} (p : Plain i) (o : Val → Option (List Instr))
     (only : ∀ vs z' o', Redex H P.choices c.state vs i z' o' → ∃ v, vs = [v] ∧ z' = c.state ∧ o v = some o') (has : ∀ v o', o v = some o' → Redex H P.choices c.state [v] i c.state o')
     {answer : Val → List Val → Option Next} (none_ : ∀ v vs, o v = none → answer v vs = none) (later : ∀ v vs, Later (answer v vs))
-    (h : ∀ v vs o', c.frame.vals = v :: vs → o v = some o' → Does H P.choices (c.at_ (valueCode vs.reverse ++ (o' ++ c.frame.code))) (answer v vs)) : Does H P.choices (c.taking i) (match c.frame.vals with | v :: vs => answer v vs | [] => none) := by
+    (h : ∀ v vs o', c.frame.vals = v :: vs → o v = some o' → Reaches H P.choices (c.at_ (valueCode vs.reverse ++ (o' ++ c.frame.code))) (answer v vs)) : Does H P.choices (c.taking i) (match c.frame.vals with | v :: vs => answer v vs | [] => none) := by
   cases e : c.frame.vals with
   | nil =>
     refine does_nothing p fun ws vs' z' o' e' r' => ?_
@@ -389,8 +389,8 @@ theorem does_br_on_null (good : GoodBlocks c) {l : LabelIdx} : Does H P.choices 
     · trivial
   · cases h
     split
-    · exact does_branch (c := c.put vs) good
-    · show Does H P.choices (c.at_ (valueCode vs.reverse ++ (v.toInstr :: c.frame.code))) _
+    · exact (does_branch (c := c.put vs) good).reaches
+    · show Reaches H P.choices (c.at_ (valueCode vs.reverse ++ (v.toInstr :: c.frame.code))) _
       rw [put_back e]; exact does_here c
 
 /-- spec 016 FR16: `br_on_non_null`, which takes the reference along. -/
@@ -412,8 +412,8 @@ theorem does_br_on_non_null (good : GoodBlocks c) {l : LabelIdx} : Does H P.choi
   · cases h
     split
     · exact does_here (c.put vs)
-    · show Does H P.choices (c.at_ (valueCode vs.reverse ++ (v.toInstr :: .BR l :: c.frame.code))) _
-      rw [put_back e]; exact does_branch good
+    · show Reaches H P.choices (c.at_ (valueCode vs.reverse ++ (v.toInstr :: .BR l :: c.frame.code))) _
+      rw [put_back e]; exact (does_branch good).reaches
 
 theorem before_on_cast {s : Wasm.Store} {f : Wasm.Frame} {r : Ref} {l : LabelIdx} {rt rt' : RefType} : Spec.Step_read.before_br_on_cast_fail ⟨⟨s, f⟩, [r.toInstr, .BR_ON_CAST l rt rt']⟩ ↔ ∃ t, Spec.inst_reftype f.MODULE rt' = some t ∧ Spec.Ref_ok s r t := by
   refine ⟨fun h => ?_, fun ⟨t, e, h⟩ => .br_on_cast_succeed e h⟩
@@ -455,9 +455,9 @@ theorem does_br_on_cast (good : GoodBlocks c) (s : TypesIn c.store) (t : TypesOf
     rw [ref?_some e₁] at e
     simp only [e₁, Option.bind_some]
     split
-    · show Does H P.choices (c.at_ (valueCode vs.reverse ++ (r.toInstr :: .BR l :: c.frame.code))) _
-      rw [← code_one_ref, put_back e]; exact does_branch good
-    · show Does H P.choices (c.at_ (valueCode vs.reverse ++ (r.toInstr :: c.frame.code))) _
+    · show Reaches H P.choices (c.at_ (valueCode vs.reverse ++ (r.toInstr :: .BR l :: c.frame.code))) _
+      rw [← code_one_ref, put_back e]; exact (does_branch good).reaches
+    · show Reaches H P.choices (c.at_ (valueCode vs.reverse ++ (r.toInstr :: c.frame.code))) _
       rw [← code_one_ref, put_back e]; exact does_here c
 
 /-- spec 016 FR16: `br_on_cast_fail`. -/
@@ -486,9 +486,9 @@ theorem does_br_on_cast_fail (good : GoodBlocks c) (s : TypesIn c.store) (t : Ty
     rw [ref?_some e₁] at e
     simp only [e₁, Option.bind_some]
     split
-    · show Does H P.choices (c.at_ (valueCode vs.reverse ++ (r.toInstr :: c.frame.code))) _
+    · show Reaches H P.choices (c.at_ (valueCode vs.reverse ++ (r.toInstr :: c.frame.code))) _
       rw [← code_one_ref, put_back e]; exact does_here c
-    · show Does H P.choices (c.at_ (valueCode vs.reverse ++ (r.toInstr :: .BR l :: c.frame.code))) _
-      rw [← code_one_ref, put_back e]; exact does_branch good
+    · show Reaches H P.choices (c.at_ (valueCode vs.reverse ++ (r.toInstr :: .BR l :: c.frame.code))) _
+      rw [← code_one_ref, put_back e]; exact (does_branch good).reaches
 
 end Wasm.Machine

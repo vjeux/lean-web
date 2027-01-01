@@ -416,14 +416,17 @@ theorem reverse_last (vals : List Val) (n : Nat) (le : n ≤ vals.length) : vals
   rw [List.length_reverse, List.drop_reverse, Nat.sub_sub_self le]
 
 /-- Only a loop is begun again, and it has no clauses: what a branch to a `try_table` goes on with is behind it. -/
-def Block.Good (b : Block) : Prop := ∀ cs, b.handler = .table cs → b.again = []
+structure Block.Good (b : Block) : Prop where
+  table : ∀ cs, b.handler = .table cs → b.again = []
+  /-- What a loop is begun again with is the loop, and no block that is open. -/
+  closed : ∀ (a : Around) (m : List Instr), b.again ≠ [a.wrap m]
 
 theorem around_label_good {b : Block} (good : b.Good) : b.around = [.label b.arity b.again] ∨
     (∃ a, (∀ n again, a ≠ .label n again) ∧ b.around = [.label b.arity b.again, a] ∧ b.again = []) ∨ ∃ a, (∀ n again, a ≠ .label n again) ∧ b.around = [a, .label b.arity b.again] := by
   unfold Block.around
   cases e : b.handler with
   | none => exact .inl rfl
-  | table cs => exact .inr (.inl ⟨_, by simp, rfl, good cs e⟩)
+  | table cs => exact .inr (.inl ⟨_, by simp, rfl, good.table cs e⟩)
   | _ => exact .inr (.inr ⟨_, by simp, rfl⟩)
 
 /-- A branch to the label of a block. -/

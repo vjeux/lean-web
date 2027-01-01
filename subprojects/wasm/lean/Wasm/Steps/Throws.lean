@@ -114,7 +114,7 @@ theorem does_throw_tag (good : GoodBlocks c) {x : Idx} : Does H P.choices (c.tak
         have := split_iff.mpr ⟨e', show vs'.reverse.length = n by rw [List.length_reverse, l']⟩
         cases s.symm.trans this
         rw [List.reverse_reverse]; exact ⟨rfl, rfl, rfl⟩
-      · exact does_throw (c := c.withExn ⟨a, taken.reverse⟩) good (us := below.reverse) (is := c.frame.code)
+      · exact (does_throw (c := c.withExn ⟨a, taken.reverse⟩) good (us := below.reverse) (is := c.frame.code)).reaches
 
 /-! ## An exception that is on the stack -/
 
@@ -249,10 +249,6 @@ theorem rethrow_blocks {a : ExnAddr} : ∀ (bs : List Block) {m out : List Instr
     obtain ⟨m₁, h₁, rfl⟩ := rethrow_blocks bs (m := b.within m) h
     obtain ⟨m', h₂, rfl⟩ := rethrow_within h₁
     exact ⟨m', h₂, rfl⟩
-
-theorem inBlocks_append : ∀ (as bs : List Block) (m : List Instr), inBlocks (as ++ bs) m = inBlocks bs (inBlocks as m)
-  | [], _, _ => rfl
-  | a :: as, bs, m => inBlocks_append as bs (a.within m)
 
 /-- Instructions that go nowhere by themselves. -/
 def Firm (l : List Instr) : Prop := ∃ (us : List Val) (i : Instr) (is : List Instr), l = valueCode us ++ i :: is ∧ Solid i

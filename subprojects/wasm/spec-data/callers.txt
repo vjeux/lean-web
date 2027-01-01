@@ -118,9 +118,7 @@ Wasm.Principal.*: a theorem: spec 016 FR16
 # Execution: from a valid configuration the machine takes exactly the steps of the relation (`Wasm.Machine.step_spec`).
 Wasm.Host.Valid: a theorem: spec 016 FR16
 Wasm.HostFunc_ok: a theorem: spec 016 FR16
-Wasm.Num: a theorem: spec 016 FR16
 Wasm.Result_ok: a theorem: spec 016 FR16
-Wasm.Vec: a theorem: spec 016 FR16
 Wasm.Spec.Arrayinst_ok: a theorem: spec 016 FR16
 Wasm.Spec.Config_ok: a theorem: spec 016 FR16
 Wasm.Spec.Datainst_ok: a theorem: spec 016 FR16
@@ -145,12 +143,10 @@ Wasm.Spec.Moduleinst_ok: a theorem: spec 016 FR16
 Wasm.Spec.NotImmutReachable: a theorem: spec 016 FR16
 Wasm.Spec.Packval_ok: a theorem: spec 016 FR16
 Wasm.Spec.State_ok: a theorem: spec 016 FR16
-Wasm.Spec.Steps: a theorem: spec 016 FR16
 Wasm.Spec.Store_ok: a theorem: spec 016 FR16
 Wasm.Spec.Structinst_ok: a theorem: spec 016 FR16
 Wasm.Spec.Tableinst_ok: a theorem: spec 016 FR16
 Wasm.Spec.Taginst_ok: a theorem: spec 016 FR16
-Wasm.Spec.Val_ok: a theorem: spec 016 FR16
 Wasm.Spec.allocdata: a theorem: spec 016 FR16
 Wasm.Spec.allocdatas: a theorem: spec 016 FR16
 Wasm.Spec.allocelem: a theorem: spec 016 FR16
@@ -174,7 +170,6 @@ Wasm.Spec.evalglobals: a theorem: spec 016 FR16
 Wasm.Spec.funcsxa: a theorem: spec 016 FR16
 Wasm.Spec.globalsxa: a theorem: spec 016 FR16
 Wasm.Spec.instantiate: a theorem: spec 016 FR16
-Wasm.Spec.invoke: a theorem: spec 016 FR16
 Wasm.Spec.memsxa: a theorem: spec 016 FR16
 Wasm.Spec.tablesxa: a theorem: spec 016 FR16
 Wasm.Spec.tagsxa: a theorem: spec 016 FR16

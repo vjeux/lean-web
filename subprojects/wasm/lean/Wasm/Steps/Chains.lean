@@ -49,7 +49,15 @@ theorem spec_eq {c d : Config} (s : c.state = d.state) (v : c.frame.vals = d.fra
 
 /-- A step of the machine for an instruction that comes next, and the rest of the way. -/
 theorem Right.on {P : Choices} {i : Instr} {answer : Option Next} {c' : Config} (r : Right H P c i answer) (p : Plain i) (e : answer = some (.step c')) {D : Wasm.Config} (h : Must H P c'.spec D) : Must H P (c.taking i) D := by
-  subst e; exact (r.does p).trans h
+  subst e; exact ((r.does p).trans h).must
+
+/-- An operation that is done at once: the instruction is gone, and the code behind it is as it was. -/
+theorem does_all {P : Choices} {i : Instr} {c' : Config} (none_ : value? i = none) (h : Must H P (c.taking i) c'.spec) (rest : c'.frame.code = c.frame.code ∧ c'.frame.arity = c.frame.arity ∧ c'.frame.blocks = c.frame.blocks ∧ c'.callers = c.callers) : Does H P (c.taking i) (some (.step c')) := by
+  refine h.gets ?_
+  obtain ⟨co, ar, bl, ca⟩ := rest
+  unfold Config.taking Config.spec Config.at_ Frame.here
+  rw [co, ar, bl, ca]
+  exact taken_ne none_
 
 /-! ## A part of a list -/
 

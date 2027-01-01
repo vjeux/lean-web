@@ -87,6 +87,14 @@ theorem no_rule_stays {c : Config} {i : Instr} (p : Plain i) (no : ∀ ws vs z' 
   obtain ⟨ws, vs, o, e, r, -⟩ := (plain_step p).mp s
   exact no ws.reverse vs z' o (by rw [← List.reverse_reverse c.frame.vals, e]; simp) r
 
+/-- Nothing goes on where a run has come to its end. -/
+theorem result_halts {C : Wasm.Config} (h : IsResult C.instrs) : ∀ D, ¬ Spec.Step H P C D := by
+  obtain ⟨z, l⟩ := C
+  rcases h with ⟨vs, rfl⟩ | rfl | ⟨a, rfl⟩
+  · exact halts_values vs z
+  · exact halts_trap z
+  · exact halts_throw (.inl rfl) z
+
 /-- **What the machine answers is what the relation does**, where it is right about the rules. -/
 theorem Right.does {c : Config} {i : Instr} {answer : Option Next} (p : Plain i) (h : Right H P c i answer) : Does H P (c.taking i) answer := by
   cases answer with
@@ -94,7 +102,12 @@ theorem Right.does {c : Config} {i : Instr} {answer : Option Next} (p : Plain i)
   | some n =>
     cases n with
     | ask cs =>
-      intro D
+      refine ⟨fun D => ?_, fun result => ?_⟩
+      rotate_left
+      · by_cases some_ : ∃ ws vs z' o, c.frame.vals = vs.reverse ++ ws ∧ Redex H P c.state vs i z' o
+        · obtain ⟨ws, vs, z', o, e, r⟩ := some_
+          exact result_halts result _ ((taking_step p ⟨ws, vs, z', o, e, r⟩ _).mpr ⟨ws, vs, z', o, e, r, rfl⟩)
+        · exact (no_rule_stays p fun ws vs z' o e r => some_ ⟨ws, vs, z', o, e, r⟩).2 result
       by_cases some_ : ∃ ws vs z' o, c.frame.vals = vs.reverse ++ ws ∧ Redex H P c.state vs i z' o
       · rw [taking_step p some_]
         constructor
@@ -115,7 +128,7 @@ theorem Right.does {c : Config} {i : Instr} {answer : Option Next} (p : Plain i)
     | step c' =>
       have some_ := h.some_ _ rfl (by simp)
       have next : ∃ D, Spec.Step H P (c.taking i) D := by obtain ⟨ws, vs, z', o, e, r⟩ := some_; exact ⟨_, (taking_step p ⟨ws, vs, z', o, e, r⟩ _).mpr ⟨ws, vs, z', o, e, r, rfl⟩⟩
-      refine .on next fun D s => ?_
+      refine ⟨next, fun D s => ?_⟩
       obtain ⟨ws, vs, z', o, e, r, rfl⟩ := (taking_step p some_ _).mp s
       obtain ⟨n, e', same⟩ := h.sound ws vs z' o e r
       cases e'

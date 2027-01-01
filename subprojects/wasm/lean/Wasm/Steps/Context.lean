@@ -50,6 +50,23 @@ theorem Must.trans {a b c : Config} (h : Must H P a b) (k : Must H P b c) : Must
   | here => exact k
   | on some_ _ ih => exact .on some_ fun e s => ih e s k
 
+/-- Every run goes from the first to the second, and that is at least one step. -/
+def Gets (H : Host) (P : Choices) (c d : Config) : Prop := (∃ e, Spec.Step H P c e) ∧ ∀ e, Spec.Step H P c e → Must H P e d
+
+theorem Gets.must {c d : Config} (h : Gets H P c d) : Must H P c d := .on h.1 h.2
+
+theorem Gets.trans {a b c : Config} (h : Gets H P a b) (k : Must H P b c) : Gets H P a c := ⟨h.1, fun e s => (h.2 e s).trans k⟩
+
+theorem Must.gets {c d : Config} (h : Must H P c d) (other : c ≠ d) : Gets H P c d := by
+  cases h with
+  | here => exact (other rfl).elim
+  | on some_ each => exact ⟨some_, each⟩
+
+theorem Must.then {a b c : Config} (h : Must H P a b) (k : Gets H P b c) : Gets H P a c := by
+  cases h with
+  | here => exact k
+  | on some_ each => exact ⟨some_, fun e s => (each e s).trans k.must⟩
+
 /-- The only step. -/
 theorem Must.one {c d : Config} (h : Spec.Step H P c d) (only : ∀ e, Spec.Step H P c e → e = d) : Must H P c d :=
   .on ⟨d, h⟩ fun e s => only e s ▸ .here

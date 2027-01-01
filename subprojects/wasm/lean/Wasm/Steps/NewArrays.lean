@@ -14,7 +14,7 @@ variable {H : Host} {P : Profile} {c : Config}
 
 /-- An instruction that puts values on the stack for another one: what the machine answers for both is what it answers for the second one. -/
 theorem Right.second {P : Choices} {i i' : Instr} {vals : List Val} {answer : Option Next} (r : Right H P c i (some (.step (c.go vals [i'])))) (p : Plain i) (h : Does H P ((c.with_ vals c.frame.code).taking i') answer) (later : Later answer) : Does H P (c.taking i) answer :=
-  h.behind (r.does p) later
+  h.behind (r.does p).must later
 
 theorem plain_new_fixed {x : Idx} {n : uN 32} : Plain (.ARRAY_NEW_FIXED x n) := ⟨rfl, by simp, fun b m => by cases b <;> simp [Around.wrap]⟩
 theorem plain_array_new {x : Idx} : Plain (.ARRAY_NEW x) := ⟨rfl, by simp, fun b m => by cases b <;> simp [Around.wrap]⟩

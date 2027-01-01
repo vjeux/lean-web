@@ -349,7 +349,7 @@ theorem does_call (fs : FunctionsIn c.store) {x : Idx} : Does H P.choices (c.tak
       · have := does_call_at (H := H) (P := P) (c := c.with_ (.REF_FUNC_ADDR a :: c.frame.vals) c.frame.code) (vals := c.frame.vals) (yy := f.type.toTypeUse) fs rfl
         have same : call P (c.with_ (.REF_FUNC_ADDR a :: c.frame.vals) c.frame.code) a c.frame.vals false = call P c a c.frame.vals false := rfl
         rw [same] at this
-        exact (congrArg (fun C => Does H P.choices C (call P c a c.frame.vals false)) (next_instr (c := c) (vals := .REF_FUNC_ADDR a :: c.frame.vals) (rs := [.REF_FUNC_ADDR a]) (below := c.frame.vals) (is := []) (code := c.frame.code) rfl)).mp this
+        exact Does.reaches <| (congrArg (fun C => Does H P.choices C (call P c a c.frame.vals false)) (next_instr (c := c) (vals := .REF_FUNC_ADDR a :: c.frame.vals) (rs := [.REF_FUNC_ADDR a]) (below := c.frame.vals) (is := []) (code := c.frame.code) rfl)).mp this
 
 /-! ## A call in the place of the function that makes it -/
 
@@ -604,7 +604,7 @@ theorem does_return_call (fs : FunctionsIn c.store) (deep : c.depth = c.callers.
         cases addr.symm.trans h; cases g.symm.trans g'; exact ⟨e.symm, rfl, rfl⟩
       · have := does_tail (H := H) (P := P.choices) (c := c.with_ (.REF_FUNC_ADDR a :: c.frame.vals) c.frame.code) fs (yy := f.type.toTypeUse) (is := c.frame.code)
         have same : tailing (c.with_ (.REF_FUNC_ADDR a :: c.frame.vals) c.frame.code) (along (.REF_FUNC_ADDR a :: c.frame.vals) c.frame.blocks) = tailing c (along (.REF_FUNC_ADDR a :: c.frame.vals) c.frame.blocks) := rfl
-        exact (congrArg (fun C => Does H P.choices C (tailing c (along (.REF_FUNC_ADDR a :: c.frame.vals) c.frame.blocks)))
+        exact Does.reaches <| (congrArg (fun C => Does H P.choices C (tailing c (along (.REF_FUNC_ADDR a :: c.frame.vals) c.frame.blocks)))
           (next_instr (c := c) (vals := .REF_FUNC_ADDR a :: c.frame.vals) (rs := [.REF_FUNC_ADDR a]) (below := c.frame.vals) (is := []) (code := c.frame.code) rfl)).mp this
 
 /-! ## Calls through a table -/
@@ -669,7 +669,7 @@ theorem does_entry (s : TypesIn c.store) (t : TypesOf c.frame.home) {i next : In
       | some ref =>
         rw [r] at got
         obtain ⟨no, yes⟩ := entry at_ k vs a tb ref rfl g r
-        refine Does.behind got ?_ later
+        refine Does.behind (Gets.must got) ?_ later
         let c₂ := c.with_ (ref.toVal :: vs) (next :: c.frame.code)
         have cast_ := (right_ref_cast (H := H) (P := P) (c := c₂) (rt := .REF (some .NULL) tu.toHeapType) s t w).does plain_ref_cast
         have step : exec P (.REF_CAST (.REF (some .NULL) tu.toHeapType)) c₂ = if c.isOf ref (.REF (some .NULL) tu.toHeapType) then some (.step c₂) else c₂.trap .cast := by
@@ -683,7 +683,7 @@ theorem does_entry (s : TypesIn c.store) (t : TypesOf c.frame.home) {i next : In
           rw [is] at cast_; exact cast_
         | true =>
           rw [is] at cast_
-          exact Does.behind cast_ (yes is) later
+          exact Does.behind (Gets.must cast_) (yes is) later
 
 /-- What the entry of a table says of a call. -/
 theorem callee_eq {x : Idx} {tu : TypeUse} {at_ : AddrType} (k : Num_ at_.toNumType) {a : Nat} {tb : Table} (g : c.entries? x = some (a, tb)) : callee c x tu (.CONST at_.toNumType k) = match tb.refs[place k]? with

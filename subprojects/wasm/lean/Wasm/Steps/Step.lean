@@ -34,11 +34,11 @@ structure Sound (c : Config) : Prop where
 /-- For an instruction that is none of those that go somewhere, and no block that is open. -/
 macro "by_rules " r:term : tactic => `(tactic| exact Right.does (by exact ⟨rfl, by simp, fun b m => by cases b <;> simp [Around.wrap]⟩) $r)
 
-/-- spec 016 FR16: **one step of the machine** is what the rules for the instruction say, over all choices: with every instruction that a module can have. -/
-theorem exec_spec (s : Sound c) (room : P.pages = none ∧ P.entries = none) {i : Instr} (w : InCode i) (f : i ≠ .ATOMIC_FENCE) : Does H P.choices (c.taking i) (exec P i c) := by
+/-- spec 016 FR16: **one step of the machine** is what the rules for the instruction say, over all choices, and it is at least one of theirs: with every instruction that a module can have. A value in the code is none of them. -/
+theorem exec_goes (s : Sound c) (room : P.pages = none ∧ P.entries = none) {i : Instr} (w : InCode i) (f : i ≠ .ATOMIC_FENCE) (none_ : value? i = none) : Does H P.choices (c.taking i) (exec P i c) := by
   obtain ⟨functions, types, alone, home, blocks, deep⟩ := s
   cases w with
-  | value v => cases v <;> exact does_value (H := H) (P := P.choices) (c := c) _
+  | value v => rw [value?_toInstr] at none_; cases none_
   | written w =>
     cases i with
     | NOP => by_rules right_nop
@@ -127,7 +127,7 @@ theorem exec_spec (s : Sound c) (room : P.pages = none ∧ P.entries = none) {i 
     | ARRAY_INIT_ELEM => exact does_array_init_elem home
     | EXTERN_CONVERT_ANY => by_rules right_extern_convert_any
     | ANY_CONVERT_EXTERN => by_rules right_any_convert_extern
-    | CONST nt n => exact does_value (.CONST nt n)
+    | CONST nt n => cases none_
     | UNOP => by_rules right_unop
     | BINOP => by_rules right_binop
     | TESTOP => by_rules right_testop
@@ -135,7 +135,7 @@ theorem exec_spec (s : Sound c) (room : P.pages = none ∧ P.entries = none) {i 
     | CVTOP => by_rules right_cvtop
     | WIDEOP => by_rules right_wideop
     | EXTWIDEOP => by_rules right_extwideop
-    | VCONST vt n => exact does_value (.VCONST vt n)
+    | VCONST vt n => cases none_
     | VVUNOP => by_rules right_vvunop
     | VVBINOP => by_rules right_vvbinop
     | VVTERNOP => by_rules right_vvternop
@@ -160,29 +160,44 @@ theorem exec_spec (s : Sound c) (room : P.pages = none ∧ P.entries = none) {i 
     | REF_I31_NUM | REF_NULL_ADDR | REF_STRUCT_ADDR | REF_ARRAY_ADDR | REF_FUNC_ADDR | REF_EXN_ADDR | REF_HOST_ADDR | REF_EXTERN => exact w.elim
     | LABEL | FRAME | HANDLER | LEGACY | DELEGATE | CAUGHT | DELEGATING | WAITX | PERFORM | HOSTE | TRAP => exact w.elim
 
+/-- A value of the code is put on the stack. -/
+theorem exec_value (v : Val) : exec P v.toInstr c = some (.step (c.put (v :: c.frame.vals))) := by cases v <;> rfl
+
+theorem value?_some {i : Instr} {v : Val} (h : value? i = some v) : i = v.toInstr := by cases i <;> cases h <;> rfl
+
+/-- And so each instruction does what the rules say. -/
+theorem exec_spec (s : Sound c) (room : P.pages = none ∧ P.entries = none) {i : Instr} (w : InCode i) (f : i ≠ .ATOMIC_FENCE) : Reaches H P.choices (c.taking i) (exec P i c) := by
+  cases h : value? i with
+  | none => exact (exec_goes s room w f h).reaches
+  | some v => rw [value?_some h, exec_value]; exact does_value v
+
 /-! ## What comes next -/
 
 /-- The values of a block that is done stand below it. -/
-theorem follows_block {P : Choices} {b : Block} {bs : List Block} (e : c.frame.blocks = b :: bs) (done : c.frame.code = []) :
-    Follows H P c.spec (.step { c with frame := { c.frame with blocks := bs, vals := c.frame.vals ++ b.below, code := b.rest } }) := by
-  show Must H P _ _
+theorem goes_block {P : Choices} {b : Block} {bs : List Block} (e : c.frame.blocks = b :: bs) (done : c.frame.code = []) :
+    Does H P c.spec (some (.step { c with frame := { c.frame with blocks := bs, vals := c.frame.vals ++ b.below, code := b.rest } })) := by
+  show Gets H P _ _
   have here : c.spec = inCallers c.store.spec c.frame.arity c.frame.spec c.callers (inBlocks bs (b.within (valueCode c.frame.vals.reverse))) := by
     unfold Config.spec Config.at_ Frame.here; rw [e, done, List.append_nil]; rfl
   let f : Frame := { c.frame with blocks := bs, vals := c.frame.vals ++ b.below, code := b.rest }
   have there : Config.spec { c with frame := f } = _ := spec_step c f rfl rfl rfl
   rw [here, there]
-  exact (goes_inCallers (goes_inBlocks (bs := bs) (values_leave c.frame.vals))).must
+  refine (goes_inCallers (goes_inBlocks (bs := bs) (values_leave c.frame.vals))).must.gets fun h => ?_
+  obtain ⟨a, m, e'⟩ := within_wrap b (valueCode c.frame.vals.reverse)
+  have h : b.within _ = f.here := inBlocks_inj bs (inCallers_inj c.callers h)
+  rw [e'] at h
+  exact code_ne (a.no_value m) h
 
-/-- spec 016 FR16: **what the machine says comes next** is what the relation does, over all choices. -/
-theorem step_spec (s : Sound c) (room : P.pages = none ∧ P.entries = none) (w : ∀ i is, c.frame.code = i :: is → InCode i ∧ i ≠ .ATOMIC_FENCE) : Follows H P.choices c.spec (next P c) := by
+/-- spec 016 FR16: **a step of the machine is at least one of the rules**, but where a value of the code is put on the stack, which changes nothing for the source. So the machine gets on. -/
+theorem step_goes (s : Sound c) (room : P.pages = none ∧ P.entries = none) (w : ∀ i is, c.frame.code = i :: is → (InCode i ∧ i ≠ .ATOMIC_FENCE) ∧ value? i = none) : Does H P.choices c.spec (some (next P c)) := by
   unfold next
   simp only
   cases code : c.frame.code with
   | cons i is =>
-    obtain ⟨inside, no⟩ := w i is code
+    obtain ⟨⟨inside, no⟩, none_⟩ := w i is code
     let c' : Config := { c with frame := { c.frame with code := is } }
     have taken : c.spec = c'.taking i := by unfold Config.spec Config.taking Frame.here; rw [code]; rfl
-    have := exec_spec (H := H) (P := P) (c := c') (i := i) ⟨s.functions, s.types, s.alone, s.home, s.blocks, s.deep⟩ room inside no
+    have := exec_goes (H := H) (P := P) (c := c') (i := i) ⟨s.functions, s.types, s.alone, s.home, s.blocks, s.deep⟩ room inside no none_
     simp only
     rw [taken]
     cases e : exec P i c' with
@@ -191,7 +206,7 @@ theorem step_spec (s : Sound c) (room : P.pages = none ∧ P.entries = none) (w 
   | nil =>
     simp only
     cases bs : c.frame.blocks with
-    | cons b bs => exact follows_block bs code
+    | cons b bs => exact goes_block bs code
     | nil =>
       simp only
       have here : c.spec = c.at_ (valueCode c.frame.vals.reverse) := by unfold Config.spec Frame.here; rw [code, List.append_nil]
@@ -209,5 +224,28 @@ theorem step_spec (s : Sound c) (room : P.pages = none ∧ P.entries = none) (w 
           have some_ : leave c c.frame.vals = some (.step { c with frame := { g with vals := c.frame.vals ++ g.vals }, callers := gs, depth := c.depth - 1 }) := by unfold leave; rw [cs]
           rw [some_] at this ⊢; exact this
         · next l => exact ends_end (by rw [cs]; simp) bs l
+
+/-- spec 016 FR16: **what the machine says comes next** is what the relation does, over all choices. -/
+theorem step_spec (s : Sound c) (room : P.pages = none ∧ P.entries = none) (w : ∀ i is, c.frame.code = i :: is → InCode i ∧ i ≠ .ATOMIC_FENCE) : Follows H P.choices c.spec (next P c) := by
+  by_cases h : ∀ i is, c.frame.code = i :: is → value? i = none
+  · exact (step_goes s room fun i is e => ⟨w i is e, h i is e⟩).reaches
+  · obtain ⟨i, v, is, code, e⟩ : ∃ i v is, c.frame.code = i :: is ∧ value? i = some v := by
+      cases code : c.frame.code with
+      | nil => exact (h fun _ _ e => by rw [code] at e; cases e).elim
+      | cons i is =>
+        cases e : value? i with
+        | some v => exact ⟨i, v, is, rfl, e⟩
+        | none => exact (h fun j js e' => by rw [code] at e'; cases e'; exact e).elim
+    obtain rfl := value?_some e
+    let c' : Config := { c with frame := { c.frame with code := is } }
+    have taken : c.spec = c'.taking v.toInstr := by unfold Config.spec Config.taking Frame.here; rw [code]; rfl
+    have : next P c = .step (c'.put (v :: c'.frame.vals)) := by
+      unfold next
+      simp only
+      rw [code]
+      simp only
+      rw [exec_value]
+    rw [taken, this]
+    exact does_value (H := H) (P := P.choices) (c := c') v
 
 end Wasm.Machine

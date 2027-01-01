@@ -170,9 +170,10 @@ def run (P : Profile) (pick : (count : Nat) → Nat) : (steps : Nat) → Config 
   | 0, c => .step c
   | n + 1, c => match next P c with
     | .step c => run P pick n c
-    | .ask cs => match cs.get (pick cs.count) with
-      | some c => run P pick n c
-      | none => .stuck "a choice"
+    | .ask cs => if pick cs.count < cs.count then match cs.get (pick cs.count) with
+        | some c => run P pick n c
+        | none => .stuck "a choice"
+      else .stuck "a choice"
     | other => other
 
 /-- The configuration that goes on with the results of the host. -/

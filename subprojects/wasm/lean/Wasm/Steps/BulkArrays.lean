@@ -314,7 +314,7 @@ theorem does_array_fill (t : TypesOf c.frame.home) {x : Idx} : Does H P.choices 
         · next ok => cases all; exact ⟨k, w, j, s, _, e, g, h₄, h₅, rfl, rfl, ok.1, ok.2⟩
         · cases all
       · cases all
-    show Must H P.choices _ _
+    refine does_all rfl ?_ ⟨rfl, rfl, rfl, rfl⟩
     rw [taking_eq e, ← i32_nat k, ← i32_nat j]
     refine array_fill_loop pack (nat32 k) c (nat32 j) s t elem g fits far _ ?_
     have := through_fields g vs (nat32 j) (Array.replicate (nat32 k) f) (by simpa using fits)
@@ -597,7 +597,7 @@ theorem does_array_init_elem (t : TypesOf c.frame.home) {x y : Idx} : Does H P.c
         · next ok => cases all; exact ⟨k, j', i', s, _, (b, d), e, g, h₅, by unfold Config.elements?; rw [h₆, Option.bind_some, h₇]; rfl, by simpa using ok.2.2, rfl, rfl, ok.1.1, ok.1.2, ok.2.1.1, ok.2.1.2⟩
         · cases all
       · cases all
-    show Must H P.choices _ _
+    refine does_all rfl ?_ ⟨rfl, rfl, rfl, rfl⟩
     rw [taking_eq e, ← i32_nat k, ← i32_nat j', ← i32_nat i']
     refine array_init_elem_loop whole (nat32 k) c (nat32 i') (nat32 j') s p t elem g seg fits₁ fits₂ far₁ far₂ _ ?_
     have := through_fields g vs (nat32 i') ((p.2.refs.extract (nat32 j') (nat32 j' + nat32 k)).map Ref.toFieldVal) (by rw [Array.size_map, size_entries fits₂]; exact fits₁)
@@ -978,7 +978,7 @@ theorem does_array_init_data (t : TypesOf c.frame.home) {x y : Idx} : Does H P.c
           cases all; exact ⟨k, j', i', s, zt, w, (b, d), e, g, h₅, h₆, by unfold Config.segment?; rw [h₇, Option.bind_some, h₈]; rfl, h₉, rfl, ok.1.1, ok.1.2, ok.2.1, ok.2.2⟩
         · cases all
       · cases all
-    show Must H P.choices _ _
+    refine does_all rfl ?_ ⟨rfl, rfl, rfl, rfl⟩
     rw [taking_eq e, ← i32_nat k, ← i32_nat j', ← i32_nat i']
     rw [fields_eq, ← fieldList_eq] at read
     obtain ⟨fs, found, rfl⟩ := Option.map_eq_some_iff.mp read
@@ -1448,7 +1448,7 @@ theorem does_array_copy (t : TypesOf c.frame.home) {x_1 x_2 : Idx} : Does H P.ch
           exact Array.all_eq_true'.mp ok.2.2 f (Array.mem_toList_iff.mp m)
         · cases all
       · cases all
-    show Must H P.choices _ _
+    refine does_all rfl ?_ ⟨rfl, rfl, rfl, rfl⟩
     rw [taking_eq e, ← i32_nat k, ← i32_nat j_1, ← i32_nat j_2]
     have th := through_fields g₁ vs (nat32 j_1) (s_2.fields.extract (nat32 j_2) (nat32 j_2 + nat32 k)) (by rw [size_entries fits₂]; exact fits₁)
     rw [entries_extract] at th

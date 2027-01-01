@@ -16,7 +16,7 @@ variable {H : Host} {P : Profile} {c : Config}
 /-! ## Values in the code -/
 
 /-- A value in the code is on the stack already, and no step is between both. -/
-theorem does_value {P : Choices} (v : Val) : Does H P (c.taking v.toInstr) (some (.step (c.put (v :: c.frame.vals)))) := by
+theorem does_value {P : Choices} (v : Val) : Reaches H P (c.taking v.toInstr) (some (.step (c.put (v :: c.frame.vals)))) := by
   show Must H P _ _
   exact (congrArg (fun D => Must H P D (c.put (v :: c.frame.vals)).spec) (value_next (c := c) c.frame.vals v c.frame.code)).mpr .here
 
@@ -45,7 +45,7 @@ theorem does_local_tee {x : Idx} : Does H P.choices (c.taking (.LOCAL_TEE x)) (e
       cases r
       cases e'; exact ⟨rfl, rfl, rfl⟩
     · rw [step] at second
-      exact (congrArg (fun C => Does H P.choices C (exec P (.LOCAL_TEE x) c)) (next_instr (c := c) (vals := v :: v :: vs) (rs := [v, v]) (below := vs) (is := []) (code := c.frame.code) rfl)).mp second
+      exact Does.reaches <| (congrArg (fun C => Does H P.choices C (exec P (.LOCAL_TEE x) c)) (next_instr (c := c) (vals := v :: v :: vs) (rs := [v, v]) (below := vs) (is := []) (code := c.frame.code) rfl)).mp second
 
 /-! ## Two numbers as one -/
 
