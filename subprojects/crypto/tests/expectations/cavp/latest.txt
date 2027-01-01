@@ -35,5 +35,8 @@ run tdes-mct
 run tdes-mmt
 run xts
 
+fail (subprojects/crypto/tests/nist-keygen-186-3.md): it gives no result: FAILURE
+  rsa/KeyGen_186-3/462/primes
+
 fail (subprojects/crypto/tests/nist-keygen-186-3.md): it gives no result: no key
   rsa/KeyGen_186-3/462

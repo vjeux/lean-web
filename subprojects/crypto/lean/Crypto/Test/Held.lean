@@ -6,6 +6,7 @@ import Crypto.Test.Examples.Dsa
 import Crypto.Test.Groups
 import Crypto.Test.Jose
 import Crypto.Test.Keys
+import Crypto.Test.Parameters
 import Crypto.Test.SlhDsa
 
 /-!
@@ -30,6 +31,9 @@ def held : List (String × (Unit → Bool)) := [
   ("dsa_2048_examples", Examples.Dsa.dsa_2048_examples), ("private_key_info_cases", Keys.private_key_info_cases), ("ec_private_key_cases", Keys.ec_private_key_cases), ("curves_written_out", Keys.curves_written_out),
   ("groups_cases", Keys.groups_cases), ("password_cases", Keys.password_cases), ("rsa_private_key_cases", Keys.rsa_private_key_cases),
   ("web_key_numbers", Jose.web_key_numbers), ("cose_key_cases", Jose.cose_key_cases), ("curve_signature_cases", Jose.curve_signature_cases),
-  ("named_groups", Groups.named_groups), ("pkcs3_keys", Groups.pkcs3_keys), ("ephemeral_pairs", Groups.ephemeral_pairs)]
+  ("named_groups", Groups.named_groups), ("pkcs3_keys", Groups.pkcs3_keys), ("ephemeral_pairs", Groups.ephemeral_pairs),
+  ("points_are_a_group", Parameters.points_are_a_group), ("curves_are_valid", Parameters.curves_are_valid), ("each_parameter_is_checked", Parameters.each_parameter_is_checked), ("weak_curves_are_refused", Parameters.weak_curves_are_refused), ("seeds_fit", Parameters.seeds_fit),
+  ("base_points_of_seeds", Parameters.base_points_of_seeds), ("other_shapes_hold", Parameters.other_shapes_hold), ("multiples_agree", Parameters.multiples_agree), ("maps_of_rfc7748", Parameters.maps_of_rfc7748),
+  ("key_pairs", Parameters.key_pairs), ("primes_of_old_editions", Parameters.primes_of_old_editions)]
 
 end Crypto.Test

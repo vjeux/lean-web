@@ -21,25 +21,24 @@ workspace = true
 
 [package.metadata.suites.acvp]
 runner = "lean-web-crypto"
-inputs = ["acvp", "acvp-slh-dsa", "acvp-groups", "acvp-ciphers"]
+inputs = ["acvp", "acvp-slh-dsa", "acvp-groups", "acvp-ciphers", "acvp-signatures"]
 # All but the signatures of SLH-DSA with other parameter sets than the quickest two: 161 minutes of a processor, and 69 seconds of 174 of them.
 landing = [
   "ACVP-AES-CBC-1.0", "ACVP-AES-CBC-CS1-1.0", "ACVP-AES-CBC-CS2-1.0", "ACVP-AES-CBC-CS3-1.0", "ACVP-AES-CCM-1.0", "ACVP-AES-CFB1-1.0",
   "ACVP-AES-CFB128-1.0", "ACVP-AES-CFB8-1.0", "ACVP-AES-CTR-1.0", "ACVP-AES-ECB-1.0", "ACVP-AES-GCM-1.0", "ACVP-AES-GCM-SIV-1.0", "ACVP-AES-GMAC-1.0",
   "ACVP-AES-KW-1.0", "ACVP-AES-KWP-1.0", "ACVP-AES-OFB-1.0", "ACVP-AES-XTS-1.0", "ACVP-AES-XTS-2.0", "ACVP-TDES-CBC-1.0", "ACVP-TDES-CFB1-1.0",
-  "ACVP-TDES-CFB64-1.0", "ACVP-TDES-CFB8-1.0", "ACVP-TDES-ECB-1.0", "ACVP-TDES-OFB-1.0", "CMAC-AES-1.0", "CMAC-TDES-1.0", "KMAC-128-1.0",
-  "KMAC-256-1.0", "cSHAKE-128-1.0", "cSHAKE-256-1.0", "DSA-KeyGen-1.0", "DSA-SigGen-1.0", "DSA-SigVer-1.0",
-  "DetECDSA-SigGen-FIPS186-5", "ECDSA-KeyGen-FIPS186-5",
-  "ECDSA-KeyVer-FIPS186-5", "ECDSA-SigGen-FIPS186-5", "ECDSA-SigVer-FIPS186-5", "EDDSA-KeyGen-1.0",
-  "EDDSA-KeyVer-1.0", "EDDSA-SigGen-1.0", "EDDSA-SigVer-1.0", "KAS-ECC-CDH-Component-1.0",
-  "KAS-ECC-CDH-Component-Sp800-56Ar3", "KAS-ECC-SSC-Sp800-56Ar3", "KAS-FFC-SSC-Sp800-56Ar3", "KDA-HKDF-Sp800-56Cr1", "KDA-HKDF-Sp800-56Cr2", "ML-DSA-keyGen-FIPS204",
-  "ML-DSA-sigGen-FIPS204", "ML-DSA-sigGen-FIPS204-tr1", "ML-DSA-sigVer-FIPS204", "ML-KEM-encapDecap-FIPS203",
-  "ML-KEM-encapDecap-FIPS203-tr1", "ML-KEM-keyGen-FIPS203", "PBKDF-1.0", "RSA-KeyGen-FIPS186-5",
-  "RSA-SigGen-FIPS186-5", "RSA-SigVer-FIPS186-5", "SLH-DSA-keyGen-FIPS205",
-  "SLH-DSA-sigGen-FIPS205-tr1/SLH-DSA-SHA2-128f", "SLH-DSA-sigGen-FIPS205-tr1/SLH-DSA-SHAKE-128f",
-  "SLH-DSA-sigGen-FIPS205/SLH-DSA-SHA2-128f", "SLH-DSA-sigGen-FIPS205/SLH-DSA-SHAKE-128f", "SLH-DSA-sigVer-FIPS205",
-  "SLH-DSA-sigVer-FIPS205-tr1", "XECDH-SSC-RFC7748", "XECDH-keyGen-RFC7748", "XECDH-keyVer-RFC7748", "safePrimes-keyGen-1.0",
-  "safePrimes-keyVer-1.0",
+  "ACVP-TDES-CFB64-1.0", "ACVP-TDES-CFB8-1.0", "ACVP-TDES-ECB-1.0", "ACVP-TDES-OFB-1.0", "CMAC-AES-1.0", "CMAC-TDES-1.0", "DSA-KeyGen-1.0",
+  "DSA-PQGGen-1.0", "DSA-PQGVer-1.0", "DSA-SigGen-1.0", "DSA-SigVer-1.0", "DetECDSA-SigGen-FIPS186-5", "ECDSA-KeyGen-1.0", "ECDSA-KeyGen-FIPS186-5",
+  "ECDSA-KeyVer-1.0", "ECDSA-KeyVer-FIPS186-5", "ECDSA-SigGen-1.0", "ECDSA-SigGen-FIPS186-5", "ECDSA-SigVer-1.0", "ECDSA-SigVer-FIPS186-5",
+  "EDDSA-KeyGen-1.0", "EDDSA-KeyVer-1.0", "EDDSA-SigGen-1.0", "EDDSA-SigVer-1.0", "KAS-ECC-CDH-Component-1.0", "KAS-ECC-CDH-Component-Sp800-56Ar3",
+  "KAS-ECC-SSC-Sp800-56Ar3", "KAS-FFC-SSC-Sp800-56Ar3", "KAS-IFC-SSC-Sp800-56Br2", "KDA-HKDF-Sp800-56Cr1", "KDA-HKDF-Sp800-56Cr2", "KMAC-128-1.0",
+  "KMAC-256-1.0", "KTS-IFC-Sp800-56Br2", "ML-DSA-keyGen-FIPS204", "ML-DSA-sigGen-FIPS204", "ML-DSA-sigGen-FIPS204-tr1", "ML-DSA-sigVer-FIPS204",
+  "ML-KEM-encapDecap-FIPS203", "ML-KEM-encapDecap-FIPS203-tr1", "ML-KEM-keyGen-FIPS203", "PBKDF-1.0", "RSA-DecryptionPrimitive-Sp800-56Br2",
+  "RSA-KeyGen-FIPS186-4", "RSA-KeyGen-FIPS186-5", "RSA-SigGen-FIPS186-4", "RSA-SigGen-FIPS186-5", "RSA-SigVer-FIPS186-2", "RSA-SigVer-FIPS186-4",
+  "RSA-SigVer-FIPS186-5", "RSA-SignaturePrimitive-2.0", "RSA-decryptionPrimitive-1.0", "RSA-signaturePrimitive-1.0", "SLH-DSA-keyGen-FIPS205",
+  "SLH-DSA-sigGen-FIPS205-tr1/SLH-DSA-SHA2-128f", "SLH-DSA-sigGen-FIPS205-tr1/SLH-DSA-SHAKE-128f", "SLH-DSA-sigGen-FIPS205/SLH-DSA-SHA2-128f",
+  "SLH-DSA-sigGen-FIPS205/SLH-DSA-SHAKE-128f", "SLH-DSA-sigVer-FIPS205", "SLH-DSA-sigVer-FIPS205-tr1", "XECDH-SSC-RFC7748", "XECDH-keyGen-RFC7748",
+  "XECDH-keyVer-RFC7748", "cSHAKE-128-1.0", "cSHAKE-256-1.0", "safePrimes-keyGen-1.0", "safePrimes-keyVer-1.0",
 ]
 seconds = 60
 megabytes = 400
@@ -93,8 +92,8 @@ megabytes = 400
 runner = "lean-web-crypto"
 inputs = [
   "adobe-core14-metrics", "adobe-glyph-list", "arcfour-draft", "encoding", "fips197", "nist-corrections", "rfc-errata", "rfc3217", "rfc3713", "rfc5297",
-  "rfc5649", "rfc5794", "rfc6070", "rfc7253", "rfc7468", "rfc7515", "rfc7517", "rfc7519", "rfc7638", "rfc7693", "rfc7914", "rfc8037", "rfc8188", "rfc8291",
-  "rfc8410", "rfc8439", "rfc8452", "rfc8949", "rfc8998", "rfc9052", "rfc9106", "rfc9861", "rfc9879", "rfc9881", "rfc9909", "rfc9935", "rfc9964", "siphash", "sm3",
+  "rfc5649", "rfc5794", "rfc6070", "rfc7253", "rfc7468", "rfc7515", "rfc7517", "rfc7519", "rfc7638", "rfc7693", "rfc7748", "rfc7914", "rfc8037", "rfc8188", "rfc8291",
+  "rfc8410", "rfc8439", "rfc8452", "rfc8949", "rfc8998", "rfc9052", "rfc9106", "rfc9861", "rfc9879", "rfc9881", "rfc9909", "rfc9935", "rfc9964", "rsa-guidance", "siphash", "sm2", "sm3",
   "sm4", "sp800-38a", "sp800-38c", "webauthn-3",
 ]
 # RFC 6070 has an example with 16,777,216 iterations, which takes about one minute.

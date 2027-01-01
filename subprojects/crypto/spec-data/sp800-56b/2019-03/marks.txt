@@ -30,6 +30,20 @@
   A recipient of a public key shall have assurance of the owner’s
 6.1/23 out it says what others may consider
   This assurance may be provided, for example, through the use of a public
+6.2.1/1 Crypto.Rsa.ofPrimes, Crypto.Number.areForAKey
+  A valid RSA key pair, in its basic form, shall consist of an RSA public
+6.2.1/2 Crypto.Number.areForAKey
+  1. n, the public modulus, shall be the product of exactly two distinct,
+6.2.1/3 Crypto.Number.areForAKey
+  Let len(n) = nBits, the bit length of n; len(n) is required to be even.
+6.2.1/5 Crypto.Number.isExponent
+  The public exponent e shall be an odd integer that is selected prior to
+6.2.1/8 Crypto.Number.provablePrimes, Crypto.Number.probablePrimes
+  The prime factors p and q shall be generated using one of the methods
+6.2.1/12 Crypto.Number.areForAKey
+  d. The exponent e must be mutually prime with both p − 1 and q − 1:
+6.2.1/15 Crypto.Number.areForAKey
+  The primes p and q, and the private exponent d shall be selected such
 6.2.1/18 reader
   Regarding step 4a: One can be certain that the inequality 2^{nBits/2} < d
 6.2.1/19 reader
@@ -42,6 +56,14 @@
   The basic format of the RSA private key consists of the modulus n and a
 6.2.2/3 reader
   The other two formats may be used in implementations, but may require
+6.2.2/4 Crypto.Rsa.PrivateKey
+  To facilitate implementation testing, the format for the private key
+6.2.2/5 Crypto.Rsa.PrivateKey
+  1. The basic format: (n, d).
+6.2.2/7 Crypto.Rsa.PrivateKey
+  The prime-factor format: (p, q, d).
+6.2.2/9 Crypto.Rsa.PrivateKey
+  The Chinese Remainder Theorem (CRT) format: (n, e, d, p, q, dP, dQ,
 6.2.2/10 reader
   Key-pair generators and key-pair validation methods are given for each of
 7.1/1 reader
@@ -58,16 +80,22 @@
   Input:
 7.1.1/5 Crypto.Rsa.ep
   (n, e): the RSA public key.
+7.1.1/6 Crypto.Rsa.strictEp
+  2. m: the plaintext; an integer such that 1 < m < (n – 1).
 7.1.1/7 Crypto.Rsa.ep
   Assumption: The RSA public key is valid (see Section 6.4).
 7.1.1/8 Crypto.Rsa.ep
   Process:
+7.1.1/10 Crypto.Rsa.strictEp
+  If m does not satisfy 1 < m < (n – 1), output an indication that m is
 7.1.1/11 Crypto.Rsa.ep
   2. Let c = m^e mod n.
 7.1.1/12 Crypto.Rsa.ep
   3. Output c.
 7.1.1/13 Crypto.Rsa.ep
   Output:
+7.1.1/14 Crypto.Rsa.strictEp
+  c: the ciphertext, an integer such that 1 < c < (n – 1), or an error
 7.1.1/15 Crypto.Rsa.ep; choice
   A routine that implements this primitive shall destroy any local copies
 7.1.1/16 Crypto.Rsa.ep; choice
@@ -94,22 +122,32 @@
   Input:
 7.1.2.1/4 Crypto.Rsa.dp
   (n, d): the RSA private key.
+7.1.2.1/5 Crypto.Rsa.strictDp
+  2. c: the ciphertext; an integer such that 1 < c < (n – 1).
 7.1.2.1/6 Crypto.Rsa.dp
   Process:
+7.1.2.1/8 Crypto.Rsa.strictDp
+  If the ciphertext c does not satisfy 1 < c < (n – 1), output an
 7.1.2.1/9 Crypto.Rsa.dp
   2. Let m = c^d mod n.
 7.1.2.1/10 Crypto.Rsa.dp
   3. Output m.
 7.1.2.1/11 Crypto.Rsa.dp
   Output:
+7.1.2.1/12 Crypto.Rsa.strictDp
+  m: the plaintext; an integer such that 1 < m < (n – 1), or an error
 7.1.2.2/1 Crypto.Rsa.dp
   Function call: RSADP((p, q, d), c)
 7.1.2.2/2 Crypto.Rsa.dp
   Input:
 7.1.2.2/4 Crypto.Rsa.dp
   (p, q, d): the RSA private key.
+7.1.2.2/5 Crypto.Rsa.strictDp
+  2. c: the ciphertext; an integer such that 1 < c < (n – 1).
 7.1.2.2/6 Crypto.Rsa.dp
   Process:
+7.1.2.2/8 Crypto.Rsa.strictDp
+  If the ciphertext c does not satisfy 1 < c <( n – 1), output an
 7.1.2.2/10 Crypto.Rsa.dp
   Let n = p × q, the product of p and q.
 7.1.2.2/11 Crypto.Rsa.dp
@@ -118,12 +156,18 @@
   4. Output m.
 7.1.2.2/13 Crypto.Rsa.dp
   Output:
+7.1.2.2/14 Crypto.Rsa.strictDp
+  m: the plaintext; an integer such that 1 < m < (n – 1), or an error
 7.1.2.3/1 Crypto.Rsa.dp
   Function call: RSADP(n, e, d, p, q, dP, dQ, qInv, c)
 7.1.2.3/2 Crypto.Rsa.dp
   1. (n, e, d, p, q, dP, dQ, qInv): the RSA private key, where dP = d mod
+7.1.2.3/3 Crypto.Rsa.strictDp
+  2. c: the ciphertext; an integer such that 1 < c < (n – 1).
 7.1.2.3/4 Crypto.Rsa.dp
   Process:
+7.1.2.3/6 Crypto.Rsa.strictDp
+  If the ciphertext c does not satisfy 1 < c < (n – 1), output an
 7.1.2.3/7 Crypto.Rsa.dp
   2. m_p = c^{dP} mod p.
 7.1.2.3/8 Crypto.Rsa.dp
@@ -146,18 +190,68 @@
   These operations are used by the KAS1 and KAS2 key-agreement families
 7.2.1.1/1 head
   RSASVE uses the following components:
+7.2.1.1/3 Crypto.Draws.bits
+  RBG: An approved random bit generator (see Section 5.3).
+7.2.1.1/5 Crypto.Rsa.strictEp
+  RSAEP: RSA Encryption Primitive (see Section 7.1.1).
+7.2.1.1/7 Crypto.Rsa.strictDp
+  RSADP: RSA Decryption Primitive (see Section 7.1.2).
 7.2.1.2/1 reader
   RSASVE.GENERATE generates a secret value and corresponding ciphertext
+7.2.1.2/2 Crypto.Rsa.secretValue
+  Function call: RSASVE.GENERATE((n, e))
+7.2.1.2/4 Crypto.Rsa.secretValue
+  (n, e): an RSA public key.
+7.2.1.2/5 Crypto.Number.areForAKey
+  Assumptions: The RSA public key is valid.
+7.2.1.2/8 Crypto.Rsa.secretValue
+  Compute the value of nLen = ⌈len(n)/8⌉ , the byte length of the
+7.2.1.2/10 Crypto.Rsa.secretValue
+  a. Using the RBG (see Section 5.3), generate Z, a byte string of nLen
+7.2.1.2/11 Crypto.Rsa.secretValue
+  b. Convert Z to an integer z (See Appendix B.2):
+7.2.1.2/13 Crypto.Rsa.secretValue
+  c. If z does not satisfy 1 < z < (n – 1), then go to step 2a.
+7.2.1.2/15 Crypto.Rsa.secretValue
+  a. Apply the RSAEP encryption primitive (see Section 7.1.1) to the
 7.2.1.2/17 head
   b. Convert the ciphertext c to a ciphertext byte string C of nLen bytes
+7.2.1.2/20 Crypto.Rsa.secretValue
+  Output the string Z as the secret value, and the ciphertext C.
+7.2.1.2/22 Crypto.Rsa.secretValue
+  Z: the secret value to be shared (a byte string of nLen bytes), and C:
+7.2.1.2/23 Crypto.Rsa.secretValue; choice
+  A routine that implements this operation shall destroy any locally stored
+7.2.1.2/24 Crypto.Rsa.secretValue; choice
+  The destruction of these values shall occur prior to or during any exit
 7.2.1.2/25 reader
   Note that the requirement for destruction includes any locally stored
 7.2.1.3/1 reader
   RSASVE.RECOVER recovers a secret value from ciphertext using an RSA
 7.2.1.3/2 reader
   Once recovered, the secret value is considered to be a shared secret.
+7.2.1.3/7 Crypto.Rsa.recoverValue
+  (n, d): an RSA private key.
+7.2.1.3/9 Crypto.Rsa.recoverValue
+  C: the ciphertext; a byte string of nLen bytes.
+7.2.1.3/10 Crypto.Number.areForAKey
+  Assumptions: The RSA private key is part of a valid key pair.
+7.2.1.3/12 Crypto.Rsa.recoverValue
+  1. nLen = ⌈len(n)/8⌉, the byte length of n.
+7.2.1.3/14 Crypto.Rsa.recoverValue
+  If the length of the ciphertext C is not nLen bytes in length, output an
+7.2.1.3/16 Crypto.Rsa.recoverValue
+  a. Convert the ciphertext C to an integer ciphertext c (see Appendix
 7.2.1.3/18 head
   b. Apply the RSADP decryption primitive (see Section 7.1.2) to the
+7.2.1.3/20 Crypto.Rsa.recoverValue
+  c. If RSADP indicates that the ciphertext is out of range, output an
+7.2.1.3/21 Crypto.Rsa.recoverValue
+  d. Convert the integer z to a byte string Z of nLen bytes (see Appendix
+7.2.1.3/24 Crypto.Rsa.recoverValue
+  Output the string Z as the secret value (i.e., the shared secret), or an
+7.2.1.3/26 Crypto.Rsa.recoverValue
+  Z: the secret value/shared secret (a byte string of nLen bytes), or an
 7.2.1.3/28 out it says what others may consider
   Care should be taken to ensure that an implementation does not reveal
 7.2.1.3/29 out it says what others may consider
@@ -166,6 +260,10 @@
   ^{23} When the private key is represented in the prime-factor or CRT
 7.2.1.3/31 out it says what others may consider
   information about the byte string Z. An opponent who can reliably obtain
+7.2.1.3/32 Crypto.Rsa.recoverValue; choice
+  A routine that implements this operation shall destroy any local copies
+7.2.1.3/33 Crypto.Rsa.recoverValue; choice
+  The destruction of these locally stored values shall occur prior to or
 7.2.1.3/34 reader
   Note that the requirement for destruction includes any locally stored
 B.1/1 Crypto.ofNatBE

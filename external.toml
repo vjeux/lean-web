@@ -3316,7 +3316,7 @@ license = "IETF Trust's Legal Provisions (its section \"Copyright Notice\")"
 
 [rfc7748]
 title = "RFC 7748, Elliptic Curves for Security"
-used-by = ["coverage"]
+used-by = ["coverage", "conformance crypto/printed"]
 latest = { fixed = "an RFC does not change" }
 
 [rfc7748.versions.2016-01]
@@ -4205,7 +4205,7 @@ license = "the WAP Forum's, for internal and educational use (its page 2)"
 
 [sm2]
 title = "SM2, public key cryptographic algorithm based on elliptic curves, parts 1 to 5"
-used-by = ["gen", "coverage", "conformance pdf/pages"]
+used-by = ["gen", "coverage", "conformance crypto/printed", "conformance pdf/pages"]
 latest = { fixed = "the server that had it no longer answers" }
 
 [sm2.versions.2018-07-24.files]
@@ -4451,7 +4451,7 @@ license = "IETF Trust's Legal Provisions, with Revised BSD for code (its section
 
 [rsa-guidance]
 title = "draft-irtf-cfrg-rsa-guidance, Implementation Guidance for the PKCS #1 RSA Cryptography Specification, for the implicit rejection of a wrong padding"
-used-by = ["coverage"]
+used-by = ["coverage", "conformance crypto/printed"]
 latest = { page = "https://datatracker.ietf.org/doc/draft-irtf-cfrg-rsa-guidance/", pattern = "draft-irtf-cfrg-rsa-guidance-{version}" }
 
 [rsa-guidance.versions."10"]
@@ -4582,6 +4582,37 @@ paths = [
   "gen-val/json-files/safePrimes-keyVer-1.0/internalProjection.json",
 ]
 hash = "sha256:085fb6cced58f1c8367bea82ca3c6568e176a1179acf362df3d01bacce0833e9"
+license = "NIST Software License, and public domain in the United States (README.md)"
+
+# Signatures and keys by the editions before FIPS 186-5, DSA's parameters, and RSA's primitives and the schemes of SP 800-56B: out of `acvp-unread`.
+[acvp-signatures]
+title = "NIST's Automated Cryptographic Validation Protocol: the vectors of FIPS 186-4, of RSA's primitives and of SP 800-56B"
+used-by = ["conformance crypto/acvp"]
+latest = { head = "https://github.com/usnistgov/ACVP-Server" }
+
+[acvp-signatures.versions.2026-12-28]
+git = "https://github.com/usnistgov/ACVP-Server"
+commit = "3adf0837732eab0f801b387692b2db2166687208"
+paths = [
+  "README.md",
+  "gen-val/json-files/DSA-PQGGen-1.0/internalProjection.json",
+  "gen-val/json-files/DSA-PQGVer-1.0/internalProjection.json",
+  "gen-val/json-files/ECDSA-KeyGen-1.0/internalProjection.json",
+  "gen-val/json-files/ECDSA-KeyVer-1.0/internalProjection.json",
+  "gen-val/json-files/ECDSA-SigGen-1.0/internalProjection.json",
+  "gen-val/json-files/ECDSA-SigVer-1.0/internalProjection.json",
+  "gen-val/json-files/KAS-IFC-SSC-Sp800-56Br2/internalProjection.json",
+  "gen-val/json-files/KTS-IFC-Sp800-56Br2/internalProjection.json",
+  "gen-val/json-files/RSA-DecryptionPrimitive-Sp800-56Br2/internalProjection.json",
+  "gen-val/json-files/RSA-KeyGen-FIPS186-4/internalProjection.json",
+  "gen-val/json-files/RSA-SigGen-FIPS186-4/internalProjection.json",
+  "gen-val/json-files/RSA-SigVer-FIPS186-2/internalProjection.json",
+  "gen-val/json-files/RSA-SigVer-FIPS186-4/internalProjection.json",
+  "gen-val/json-files/RSA-SignaturePrimitive-2.0/internalProjection.json",
+  "gen-val/json-files/RSA-decryptionPrimitive-1.0/internalProjection.json",
+  "gen-val/json-files/RSA-signaturePrimitive-1.0/internalProjection.json",
+]
+hash = "sha256:cdbc170a13af6588600c49361d62ce3cf5399a8c63c2e06f3c15c013bdc9c7d0"
 license = "NIST Software License, and public domain in the United States (README.md)"
 
 # The modes of AES and Triple DES that Node reaches: out of `acvp-unread` and `cavp-unread`.
@@ -4741,7 +4772,7 @@ hash = "sha256:e149cfaad527f0c4d68dde52661fda742097cbac75348a10f99631fb106351ed"
 license = "MPL-2.0 (in the files)"
 
 # What the two suites of NIST above have besides, about algorithms of spec 063 (FR6, FR19), and no reader takes yet. A
-# file moves to `acvp` or `cavp` with its reader, or to an input of its own, as `acvp-slh-dsa`, `acvp-groups`, `acvp-ciphers` and `cavp-ciphers` are: those
+# file moves to `acvp` or `cavp` with its reader, or to an input of its own, as `acvp-slh-dsa`, `acvp-groups`, `acvp-ciphers`, `acvp-signatures` and `cavp-ciphers` are: those
 # are among these still, for what a version has stays as it is. Until then `fetch` brings it only by name, for ACVP's here
 # are 244 MB.
 

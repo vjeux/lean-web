@@ -24,7 +24,6 @@ fips205 without 10.2.2, Algorithm 23, Algorithm 25: spec 063 DEC-3: HashSLH-DSA
 
 # Curves, RSA, DSA, Diffie-Hellman
 fips186-4 without 5.1, 5.2, 5.3, 5.5, 6, B.3, B.4, B.5, C.7, C.8, C.9, C.10, D.1.1, D.1.2.2, D.1.2.3, D.1.2.4, D.1.2.5, D.1.3.2, D.1.3.3, D.1.3.4, D.1.3.5, D.2, D.3, D.4, D.5, D.6, D.7, D.8, D.9, D.10: in fips186-5, sp800-186, sec2: they have it; this edition is here for DSA, X9.31, and the three curves that SP 800-186 leaves to it
-fips186-5 without 7.8: spec 063 DEC-3: HashEdDSA
 sp800-186 without 3.2.1.6, 3.2.1.7: spec 063 DEC-3: W-25519 and W-448
 sp800-186 without 3.2.3.3, B, C, G.3: nothing that a browser or Node does reaches it: E448, how curves were found, and normal bases
 sec1 without 3.4, 3.6, 3.7, 3.8, 3.9, 5, 6.2, B.2.4, B.2.6, B.2.7, B.2.8, B.2.9, B.4, B.5.2, C.6: spec 063 DEC-3: ECIES, ECMQV and what they are built on

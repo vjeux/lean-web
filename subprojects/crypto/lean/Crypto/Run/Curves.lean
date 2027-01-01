@@ -115,7 +115,7 @@ def ed25519PublicKey (r : Json) : Answer := do
 
 /-- A signature of Ed25519 or Ed25519ctx (RFC 8032, 5.1.6). -/
 def ed25519Sign (r : Json) : Answer := do
-  return value? "signature" (Ed25519.sign (← bytes r "private") (← bytes r "message") (← contextOf r)) "a key or context of another length"
+  return value? "signature" (Ed25519.sign (← bytes r "private") (← bytes r "message") (← contextOf r) (flag r "hashed")) "a key or context of another length"
 
 /-- The rule of a request: RFC 8032's own, but for the choices that its `rule` names (spec 063 FR16). -/
 def ed25519RuleOf (r : Json) : Ed25519.Rule :=
@@ -127,7 +127,7 @@ def ed25519RuleOf (r : Json) : Ed25519.Rule :=
 /-- Whether a signature is one (RFC 8032, 5.1.7), by the rule of the request. -/
 def ed25519Verify (r : Json) : Answer := do
   return .obj [("valid", .bool (Ed25519.verify (ed25519RuleOf r) (← bytes r "public") (← bytes r "message") (← bytes r "signature")
-    (← contextOf r)))]
+    (← contextOf r) (flag r "hashed")))]
 
 /-- Whether bytes are a public key of Ed25519: a point that decodes (RFC 8032, 5.1.3). -/
 def ed25519Check (r : Json) : Answer := do

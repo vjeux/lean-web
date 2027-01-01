@@ -64,5 +64,5 @@ The suites (task 3) grow with each piece.
 ## Not yet
 
 - **Merkle Tree Certificates**, until a version set has them on (DEC-6).
-- **Generating primes.** The standards leave to an implementation how it finds the primes of an RSA key. Which pairs are allowed is defined here; how each browser finds them is not (FR14).
+- **Generating primes.** Which pairs are allowed for an RSA key is defined here, and so are the five ways to them of FIPS 186-5, A.1, each with its seed or its random numbers as arguments. How each browser finds its primes is not (FR14).
 - **What the spec leaves out** (DEC-3). The suites list these files with the reason.

@@ -75,9 +75,11 @@ fn of_text(text: &Text) -> Result<String> {
         let own = one(text, curve).with_context(|| format!("{} of {}", curve.name, text.cited))?;
         out.push_str(&own);
     }
-    for (shape, list, kind) in
-        [(Shape::Weierstrass, "curves", "Printed"), (Shape::Edwards, "edwards", "PrintedEdwards")]
-    {
+    for (shape, list, kind) in [
+        (Shape::Weierstrass, "curves", "Printed"),
+        (Shape::Montgomery, "montgomery", "PrintedMontgomery"),
+        (Shape::Edwards, "edwards", "PrintedEdwards"),
+    ] {
         let names: Vec<String> =
             text.curves.iter().filter(|own| own.shape == shape).map(|own| name(&own.name)).collect();
         if !names.is_empty() {
@@ -101,6 +103,7 @@ fn one(text: &Text, curve: &Curve) -> Result<String> {
     let name = name(&curve.name);
     let kind = match curve.shape {
         Shape::Weierstrass => "Printed",
+        Shape::Montgomery => "PrintedMontgomery",
         Shape::Edwards => "PrintedEdwards",
     };
     let _ = write!(
@@ -115,6 +118,7 @@ fn one(text: &Text, curve: &Curve) -> Result<String> {
         Err(_) => format!("{} {}", value("p")?, curve.values["a"][0].above.replace('-', "- ")),
     };
     let last = if curve.shape == Shape::Edwards { "d" } else { "b" };
+    let [first, second] = if curve.shape == Shape::Montgomery { ["gu", "gv"] } else { ["gx", "gy"] };
     let field = match (&curve.polynomial, curve.shape) {
         (Some(exponents), _) => {
             let powers: Vec<String> = exponents.iter().map(|own| own.to_string()).collect();
@@ -129,7 +133,7 @@ fn one(text: &Text, curve: &Curve) -> Result<String> {
     };
     let _ = write!(
         out,
-        "  domain := {{\n    {field}\n    a := {a}\n    {last} := {}\n    gx := {}\n    gy := {}\n    n := {}\n    h := {}",
+        "  domain := {{\n    {field}\n    a := {a}\n    {last} := {}\n    {first} := {}\n    {second} := {}\n    n := {}\n    h := {}",
         value("b")?,
         value("gx")?,
         value("gy")?,

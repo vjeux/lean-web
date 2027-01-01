@@ -132,8 +132,12 @@ announcement_18/2 reader
   Inquiries and comments: Inquiries and comments about this FIPS may be
 announcement_18/3 reader
   Federal Information Processing Standards Publication 186-5
+announcement_18/4 reader
+  Specifications for the
 announcement_18/5 reader
   DIGITAL SIGNATURE STANDARD (DSS)
+announcement_18/6 reader
+  Table of Contents
 1/1 reader
   This standard defines methods for digital signature generation that can
 1/2 reader
@@ -688,6 +692,8 @@ announcement_18/5 reader
   An RSA digital signature key pair shall not be used for other purposes
 5.1/3 reader
   An RSA public key consists of a modulus n, which is the product of two
+5.1/4 Crypto.Rsa.ofPrimes
+  The size of an RSA key pair is commonly considered to be the length of
 5.1/5 reader
   The corresponding RSA private key consists of the same modulus n and a
 5.1/6 reader
@@ -766,14 +772,46 @@ announcement_18/5 reader
   In particular, it specifies two digital signature processes and
 5.4/3 reader
   Both of these signature schemes are approved for use, but additional
+5.4/4 Crypto.Number.provablePrimes, Crypto.Number.probablePrimes
+  (a) Implementations that generate RSA key pairs shall use the criteria
+5.4/5 Crypto.Rsa.pssVerify, Crypto.Hash.shake128_256, Crypto.Hash.shake256_512
+  (b) For RSASSA-PSS, either an approved hash function or XOF
 5.4/6 reader
   Approved XOFs are SHAKE128 and SHAKE256, which are specified in FIPS 202.
+5.4/7 Crypto.Rsa.pssVerify, Crypto.Hash.shake128_256, Crypto.Hash.shake256_512
+  When SHAKE128 or SHAKE256 is used as the function “Hash,” the output
+5.4/8 Crypto.Rsa.pkcs1Verify
+  (c) For RSASSA-PKCS-v1.5, only approved hash functions shall be used.
+5.4/9 Crypto.Rsa.ofPrimes
+  (d) Only two prime factors p and q shall be used to form the modulus n =
+5.4/10 Crypto.Number.isExponent
+  (e) The exponent e shall be an odd, positive integer such that 2^{16} < e
 5.4/11 out it says what others may consider
   (f) Random numbers shall be generated using an approved random bit
+5.4/12 Crypto.Rsa.pssVerify
+  (g) For RSASSA-PSS, the length (in bytes) of the salt (sLen) shall
+5.4/13 Crypto.Rsa.pssVerify
+  This inequality shall also be checked during the signature verification
+5.4/14 Crypto.Rsa.pkcs1Verify
+  (h) For RSASSA-PKCS-v1.5, when the hash value is recovered from the
 5.4/15 reader
   ^7 PKCS #1, v2.2 (Section 8.2.2), provides two methods for comparing the
+5.4/16 Crypto.Rsa.pkcs1Verify
+  • Selecting the appropriate number of rightmost (least significant)
 5.4/17 reader
   Or (if the DigestInfo is selected by its location with respect to the
+5.4/18 Crypto.Rsa.pkcs1Verify
+  • Checking that a byte string of the length expected for the ASN.1 DER
+5.4/19 Crypto.Rsa.pkcs1Verify
+  Only if the extracted DigestInfo has the appropriate form shall the
+5.4/20 Crypto.Rsa.pkcs1Verify
+  Assuming that this is the case, the following two checks shall be
+5.4/22 Crypto.Rsa.pkcs1Verify
+  The algorithm identifier extracted from DigestInfo shall be examined to
+5.4/24 Crypto.Rsa.pkcs1Verify
+  The length of the digest value that is extracted from DigestInfo shall be
+5.4/25 Crypto.Rsa.pkcs1Verify
+  Only upon successful verification of both the algorithm identifier and
 5.4/26 reader
   Note that PKCS #1 was initially developed by RSA Laboratories in 1991 and
 5.4/27 reader
@@ -782,10 +820,18 @@ announcement_18/5 reader
   The mask generation function MGF1, to be used with RSASSA-PSS, is
 5.4.1/2 reader
   This standard allows the use of SHAKE128 or SHAKE256 as alternative mask
+5.4.1/3 Crypto.Rsa.Mgf
+  The output length in bits of the alternative mask generation function is
 5.4.1/4 reader
   See RFC 8017 for the definitions of “emLen” and “hLen”.
+5.4.1/5 Crypto.Rsa.Mgf
+  Concretely, in step 9 of Section 9.1.1 of RFC 8017, instead of dbMask =
+5.4.1/6 Crypto.Rsa.Mgf
+  Similarly, for step 7 of Section 9.1.2, instead of dbMask = MGF1(H, emLen
 5.4.1/7 reader
   encoded messages EM and EM′ or 2) applying (a not specified) decoding
+5.4.1/8 Crypto.Rsa.Mgf
+  Step (h) above applies to the latter case.
 6/1 reader
   This standard (FIPS 186-5) specifies (in Section 6.4) methods for digital
 6/2 reader
@@ -928,6 +974,10 @@ announcement_18/5 reader
   A private key that is generated as specified in Section 6.2.1,
 6.4/7 reader
   A per-message secret number that is generated as specified in Section
+6.4/9 Crypto.Ecdsa.sign
+  An approved hash function or XOF (extendable-output function) as
+6.4/11 out it says what others may consider
+  An approved random bit generator (not needed for deterministic ECDSA).
 6.4/12 Crypto.Ecdsa.sign, Crypto.Ecdsa.verify
   A digital signature shall be verified as specified in Section 6.4.2 using
 6.4/13 out it says what others may consider
@@ -986,6 +1036,8 @@ announcement_18/5 reader
   10. Securely destroy k and k^{−1}.
 6.4.1/30 Crypto.Ecdsa.signDeterministic
   If r = 0 or if s = 0, and k was generated deterministically (using the
+6.4.1/31 Crypto.Ecdsa.signNumber
+  Otherwise, if r = 0 or if s = 0, then go to Step 3.
 6.4.1/33 Crypto.Ecdsa.sign, Crypto.Ecdsa.signDeterministic
   A value k shall be generated at each invocation of the signature
 6.4.1/34 out it says what others may consider
@@ -1074,16 +1126,68 @@ announcement_18/5 reader
   Note that secret scalars for EdDSA are multiples of 2^c.
 7.1/12 reader
   Additionally, H is a cryptographic hash function or XOF
+7.1/13 Crypto.Ed25519.sha512
+  H shall be one of the following, depending on which curve is used (per
+7.1/14 Crypto.Ed25519.sha512
+  • For Ed25519, SHA-512 shall be used.
+7.1/15 Crypto.Ed448.shake
+  • For Ed448, SHAKE256 (as specified in FIPS 202) shall be used.
 7.1/16 reader
   It is noted that Ed25519 is intended to provide approximately 128-bits of
 7.1/17 reader
   Future Special Publications may allow other parameter sets or specify a
+7.2/1 Crypto.Ed25519.encode, Crypto.Ed448.encode
+  Parameter values used in EdDSA are coded as octet strings, and integers
 7.2/2 reader
   ^8 In this document, some of the notation has been changed from RFC 8032
+7.2/3 Crypto.Ed25519.encode, Crypto.Ed448.encode
+  endian convention (i.e., a 32-octet string h=h[0],...h[31] represents the
+7.2/4 Crypto.Ed25519.encode, Crypto.Ed448.encode
+  + 2^{248} × h[31]).
+7.2/5 Crypto.Ed25519.encode, Crypto.Ed448.encode
+  The most significant byte is h[31], and the least significant byte h[0].
+7.2/6 Crypto.Ed25519.encode, Crypto.Ed448.encode
+  For a curve point (x,y) with coordinates in the range 0 ≤ x, y < p,
+7.2/7 Crypto.Ed25519.encode, Crypto.Ed448.encode
+  For Ed25519, the most significant bit of the final octet is always zero,
+7.2/8 Crypto.Ed25519.encode, Crypto.Ed448.encode
+  To form the encoding of the point, copy the least significant bit of the
 7.3/1 reader
   For point decoding or “decompression,” square roots modulo p are
 7.3/2 head
   To decompress an encoded point for EdDSA:
+7.3/4 Crypto.Ed25519.decode
+  Interpret the octet string as an integer in little-endian representation.
+7.3/5 Crypto.Ed25519.decode
+  The most significant bit of this integer is the least significant bit of
+7.3/6 Crypto.Ed25519.decode
+  The y-coordinate is recovered simply by clearing this bit.
+7.3/7 Crypto.Ed25519.decode
+  If the resulting value is ≥ p, decoding fails.
+7.3/9 Crypto.Ed25519.root?
+  To recover the x-coordinate, the curve equation requires x^2 = (y^2 –
+7.3/10 Crypto.Ed25519.root?
+  The following routines describe simplified cases to compute square roots
+7.3/11 Crypto.Ed448.decode
+  Let u = y^2 – 1 and v = d y^2 – a.
+7.3/12 Crypto.Ed448.decode
+  a) To find a square root of (u/v) if p ≡ 3 mod 4 (as in Ed448), first
+7.3/13 Crypto.Ed25519.decode
+  b) To find a square root of (u/v) if p ≡ 5 mod 8 (as in Ed25519), first
+7.3/14 Crypto.Ed25519.decode
+  • If v w^2 = u mod p, the square root is x = w.
+7.3/15 Crypto.Ed25519.decode
+  • If v w^2 = –-u mod p, the square root is x = w × 2^{((p-1)/4)}.
+7.3/16 Crypto.Ed25519.decode
+  • Otherwise, no square root exists for modulo p, and decoding fails.
+7.3/17 Crypto.Ed25519.decode
+  For both cases, if x = 0 and x_0 = 1, point decoding fails.
+7.3/18 Crypto.Ed25519.decode
+  If x mod 2 = x_0, then the x-coordinate is x. Otherwise, the x-coordinate
+7.3/20 Crypto.Ed25519.decode
+  Return the decoded point (x,y).
+7.4/1 Crypto.Ed25519.publicKey, Crypto.Ed448.publicKey
+  EdDSA public keys have exactly b bits, and EdDSA signatures have exactly
 7.4/2 reader
   The value b is a multiple of 8, therefore, public key and signature
 7.4/3 reader
@@ -1100,12 +1204,232 @@ announcement_18/5 reader
   Key pair management requirements for EdDSA are the same as for ECDSA,
 7.6/1 reader
   EdDSA signatures are deterministic.
+7.6/2 Crypto.Ed25519.sign, Crypto.Ed448.sign
+  The signature is generated using the hash of the private key and the
+7.6/3 head
+  Inputs:
+7.6/5 Crypto.Ed25519.sign, Crypto.Ed448.sign
+  Bit string M to be signed
+7.6/7 Crypto.Ed25519.sign, Crypto.Ed448.sign
+  Valid public-private key pair (d, Q) for domain parameters D
+7.6/8 Crypto.Ed25519.sha512, Crypto.Ed448.shake
+  3. H: SHA-512 for Ed25519 or SHAKE256 for Ed448
+7.6/10 Crypto.Ed448.sign
+  For Ed448, a string context set by the signer and verifier with a maximum
+7.6/11 Crypto.Ed25519.sign, Crypto.Ed448.sign
+  Output: The signature R || S, where R is an encoding of a point and S is
+7.6/12 head
+  Process:
 7.6/13 head
   As specified in IETF RFC 8032, the EdDSA signature of a message M under a
+7.6/15 Crypto.Ed25519.sign, Crypto.Ed448.sign
+  Compute the hash of the private key d, H(d) = (h_0, h_1, ..., h_{2b-1})
 7.6/16 reader
   H(d) may be pre-computed.
+7.6/18 Crypto.Ed25519.sign, Crypto.Ed448.sign
+  Using the second half of the digest hdigest2 = h_b || ...
+7.6/19 Crypto.Ed25519.sign, Crypto.Ed448.sign
+  || h_{2b-1}, define:
+7.6/20 Crypto.Ed25519.sign, Crypto.Ed448.sign
+  2.1 For Ed25519, r = SHA-512(hdigest2 || M); Interpret r as a 64-octet
+7.6/21 Crypto.Ed448.sign
+  2.2 For Ed448, r = SHAKE256(dom4(0, context) || hdigest2 || M, 912).
+7.6/22 Crypto.Ed448.dom4
+  In IETF RFC 8032, dom4(f, c) is defined to be (“SigEd448” || octet(f)
+7.6/23 Crypto.Ed448.dom4
+  The string “SigEd448” is in ASCII (8 octets).
+7.6/24 Crypto.Ed448.dom4
+  The value octet(f) is the octet with value f, and octetlength(c) is the
+7.6/26 Crypto.Ed25519.sign, Crypto.Ed448.sign
+  Compute the point [r]G.
+7.6/27 Crypto.Ed25519.sign, Crypto.Ed448.sign
+  The octet string R is the encoding of the point [r]G.
+7.6/29 Crypto.Ed25519.sign, Crypto.Ed448.sign
+  Derive s from H(d) as in the key pair generation algorithm.
+7.6/30 Crypto.Ed25519.sign, Crypto.Ed448.sign
+  Use octet strings R, Q, and M to define:
+7.6/31 Crypto.Ed25519.sign
+  4.1 For Ed25519, digest = SHA-512(R || Q || M).
+7.6/32 Crypto.Ed448.sign
+  4.2 For Ed448, digest = SHAKE256(dom4(0, context) || R || Q || M, 912).
+7.6/33 Crypto.Ed25519.sign, Crypto.Ed448.sign
+  Interpret digest as a little-endian integer.
+7.6/35 Crypto.Ed25519.sign, Crypto.Ed448.sign
+  Compute S = (r + digest × s) mod n. The octet string S is the encoding
+7.6/37 Crypto.Ed25519.sign, Crypto.Ed448.sign
+  Form the signature as the concatenation of the octet strings R and S.
+7.7/1 head
+  Inputs:
+7.7/2 Crypto.Ed25519.verify, Crypto.Ed448.verify
+  1. Message M
+7.7/4 Crypto.Ed25519.verify, Crypto.Ed448.verify
+  Signature R || S where R and S are octet strings
+7.7/6 Crypto.Ed25519.verify, Crypto.Ed448.verify
+  Purported signature verification key Q that is valid for domain
+7.7/8 Crypto.Ed448.verify
+  For Ed448, a string context set by the signer and verifier with a maximum
+7.7/9 Crypto.Ed25519.verify, Crypto.Ed448.verify
+  Output: Accept or reject the signature over M as originating from the
+7.7/10 head
+  Process:
+7.7/12 Crypto.Ed25519.verify, Crypto.Ed448.verify
+  Decode the first half of the signature as a point R and the second half
+7.7/13 Crypto.Ed25519.verify, Crypto.Ed448.verify
+  If any of the decodings fail, output “reject”.
+7.7/15 Crypto.Ed25519.verify, Crypto.Ed448.verify
+  Using the established hash function or XOF,
+7.7/16 Crypto.Ed25519.verify, Crypto.Ed448.verify
+  2.1 For Ed25519, compute digest = SHA-512(R || Q || M). 2.2 For Ed448,
+7.7/17 Crypto.Ed25519.verify, Crypto.Ed448.verify
+  Interpret digest as a little-endian integer u.
+7.7/19 Crypto.Ed25519.verify, Crypto.Ed448.verify
+  Check that the verification equation [2^ct]G = [2^c]R + [2^cu]Q’ holds.
 7.7/20 reader
   It’s sufficient, but not required, to instead check [t]G = R + [u]Q’.
+7.7/21 Crypto.Ed25519.verify, Crypto.Ed448.verify
+  Output “reject” if verification fails; output “accept” otherwise.
+7.8/1 reader
+  The Prehash Edwards-Curve Digital Signature Algorithm (HashEdDSA) is a
+7.8/2 reader
+  The main difference is that HashEdDSA generates a signature on the hash
+7.8/3 reader
+  The domain parameters and key generation for HashEdDSA are exactly the
+7.8/4 reader
+  Below are the signature generation and verification processes for
+7.8/5 reader
+  Section 7.8.3 explains potential reasons for choosing between HashEdDSA
+7.8.1/1 head
+  Inputs:
+7.8.1/2 Crypto.Ed25519.sign, Crypto.Ed448.sign
+  1.
+7.8.1/3 Crypto.Ed25519.sign, Crypto.Ed448.sign
+  Bit string M to be signed
+7.8.1/4 Crypto.Ed25519.sign, Crypto.Ed448.sign
+  2.
+7.8.1/5 Crypto.Ed25519.sign, Crypto.Ed448.sign
+  Valid public-private key pair (d, Q) for domain parameters D
+7.8.1/6 Crypto.Ed25519.preHash, Crypto.Ed448.preHash
+  3. H: SHA-512 for Ed25519ph or SHAKE256 for Ed448ph
+7.8.1/7 Crypto.Ed25519.sign, Crypto.Ed448.sign
+  4.
+7.8.1/8 Crypto.Ed25519.sign, Crypto.Ed448.sign
+  A string context set by the signer and verifier with a maximum length of
+7.8.1/9 Crypto.Ed25519.sign, Crypto.Ed448.sign
+  Output: The signature R || S, where R is an encoding of a point, and S is
+7.8.1/10 head
+  Process:
+7.8.1/11 Crypto.Ed25519.sign, Crypto.Ed448.sign
+  As specified in IETF RFC 8032, the HashEdDSA signature of a message M
+7.8.1/12 Crypto.Ed25519.preHash, Crypto.Ed448.preHash
+  1. Compute h(M) = SHA-512(M) for Ed25519ph or h(M) = SHAKE256(M, 512) for
+7.8.1/13 Crypto.Ed25519.sign, Crypto.Ed448.sign
+  2.
+7.8.1/14 Crypto.Ed25519.sign, Crypto.Ed448.sign
+  Compute the hash of the private key d, H(d) = (h_0, h_1, ..., h_{2b-1})
+7.8.1/15 Crypto.Ed25519.sign, Crypto.Ed448.sign
+  H(d) may be pre-computed.
+7.8.1/16 Crypto.Ed25519.sign, Crypto.Ed448.sign
+  3.
+7.8.1/17 Crypto.Ed25519.sign, Crypto.Ed448.sign
+  Using the second half of the digest hdigest2 = h_b || ...
+7.8.1/18 Crypto.Ed25519.sign, Crypto.Ed448.sign
+  || h_{2b-1}, define:
+7.8.1/19 Crypto.Ed25519.dom2, Crypto.Ed25519.sign
+  3.1 For Ed25519ph, r = SHA-512(dom2(1, context ) || hdigest2 || h(M)); r
+7.8.1/20 Crypto.Ed25519.dom2, Crypto.Ed25519.sign
+  In IETF RFC 8032, dom2(f, c) is defined to be the octet string
+7.8.1/21 Crypto.Ed25519.dom2, Crypto.Ed25519.sign
+  The string “SigEd25519 no Ed25519 collisions” is in ASCII (32
+7.8.1/22 Crypto.Ed25519.dom2, Crypto.Ed25519.sign
+  The value octet(f) is the octet with value f, and octetlength(c) is the
+7.8.1/23 Crypto.Ed448.dom4, Crypto.Ed448.sign
+  3.2 For Ed448ph, r = SHAKE256(dom4(1, context) || hdigest2 || h(M), 912),
+7.8.1/24 Crypto.Ed448.dom4, Crypto.Ed448.sign
+  Recall dom4(f,c) is defined in Section 7.6.
+7.8.1/25 Crypto.Ed25519.sign, Crypto.Ed448.sign
+  In either instance, interpret r as a little-endian integer.
+7.8.1/26 Crypto.Ed25519.sign, Crypto.Ed448.sign
+  4.
+7.8.1/27 Crypto.Ed25519.sign, Crypto.Ed448.sign
+  Compute the point [r]G.
+7.8.1/28 Crypto.Ed25519.sign, Crypto.Ed448.sign
+  The octet string R is the encoding of the point [r]G.
+7.8.1/29 Crypto.Ed25519.sign, Crypto.Ed448.sign
+  5.
+7.8.1/30 Crypto.Ed25519.sign, Crypto.Ed448.sign
+  Use octet strings R, Q, and h(M) to define:
+7.8.1/31 Crypto.Ed25519.dom2, Crypto.Ed25519.sign
+  5.1 For Ed25519ph, digest = SHA-512(dom2(1, context ) || R || Q || h(M)).
+7.8.1/32 Crypto.Ed448.dom4, Crypto.Ed448.sign
+  5.2 For Ed448ph, digest = SHAKE256(dom4(1, context ) || R || Q || h(M),
+7.8.1/33 Crypto.Ed25519.sign, Crypto.Ed448.sign
+  Interpret digest as a little-endian integer.
+7.8.1/34 Crypto.Ed25519.sign, Crypto.Ed448.sign
+  6.
+7.8.1/35 Crypto.Ed25519.sign, Crypto.Ed448.sign
+  Compute S = (r + digest × s) mod n. The octet string S is the encoding
+7.8.1/36 Crypto.Ed25519.sign, Crypto.Ed448.sign
+  7.
+7.8.1/37 Crypto.Ed25519.sign, Crypto.Ed448.sign
+  Form the signature as the concatenation of the octet strings R and S.
+7.8.2/1 head
+  Inputs:
+7.8.2/2 Crypto.Ed25519.verify, Crypto.Ed448.verify
+  1. Message M
+7.8.2/3 Crypto.Ed25519.verify, Crypto.Ed448.verify
+  2.
+7.8.2/4 Crypto.Ed25519.verify, Crypto.Ed448.verify
+  Signature R || S where R and S are octet strings
+7.8.2/5 Crypto.Ed25519.verify, Crypto.Ed448.verify
+  3.
+7.8.2/6 Crypto.Ed25519.verify, Crypto.Ed448.verify
+  Purported signature verification key Q that is valid for domain
+7.8.2/7 Crypto.Ed25519.verify, Crypto.Ed448.verify
+  4.
+7.8.2/8 Crypto.Ed25519.verify, Crypto.Ed448.verify
+  A string context set by the signer and verifier with a maximum length of
+7.8.2/9 Crypto.Ed25519.verify, Crypto.Ed448.verify
+  Output: Accept or reject the signature over M as originating from the
+7.8.2/10 head
+  Process:
+7.8.2/11 Crypto.Ed25519.verify, Crypto.Ed448.verify
+  1.
+7.8.2/12 Crypto.Ed25519.verify, Crypto.Ed448.verify
+  Decode the first half of the signature as a point R and the second half
+7.8.2/13 Crypto.Ed25519.verify, Crypto.Ed448.verify
+  If any of the decodings fail, output “reject”.
+7.8.2/14 Crypto.Ed25519.verify, Crypto.Ed448.verify
+  2.
+7.8.2/15 Crypto.Ed25519.preHash, Crypto.Ed448.preHash
+  Form the bit string HashData as the concatenation of the octet strings R,
+7.8.2/16 Crypto.Ed25519.verify, Crypto.Ed448.verify
+  3. Using SHA-512 or SHAKE256,
+7.8.2/17 Crypto.Ed25519.verify, Crypto.Ed448.verify
+  3.1 For Ed25519ph, compute digest = SHA-512(dom2(1, context ) ||
+7.8.2/18 Crypto.Ed25519.verify, Crypto.Ed448.verify
+  3.2 For Ed448ph, compute digest = SHAKE256(dom4(1, context ) || HashData,
+7.8.2/19 Crypto.Ed25519.verify, Crypto.Ed448.verify
+  Interpret digest as a little-endian integer t.
+7.8.2/20 Crypto.Ed25519.verify, Crypto.Ed448.verify
+  4.
+7.8.2/21 Crypto.Ed25519.verify, Crypto.Ed448.verify
+  Check that the verification equation [2^c s]G = [2^c]R + [2^ct]Q’
+7.8.2/22 Crypto.Ed25519.verify, Crypto.Ed448.verify
+  It is sufficient, but not required, to instead check [s]G = R + [t]Q’.
+7.8.2/23 Crypto.Ed25519.verify, Crypto.Ed448.verify
+  Output “reject” if verification fails; output “accept” otherwise.
+7.8.3/1 reader
+  A difference between EdDSA and its prehash version is that HashEdDSA
+7.8.3/2 reader
+  As a result, EdDSA must hash the message twice while HashEdDSA only needs
+7.8.3/3 reader
+  Another difference is that with EdDSA the whole message M must be either
+7.8.3/4 reader
+  Thus, for long messages, it is expected that HashEdDSA will have better
+7.8.3/5 reader
+  It should be noted that even if it is feasible to compute collisions on
+7.8.3/6 reader
+  This property is not true for HashEdDSA since collisions can result in
 A/1 reader
   Discrete logarithm cryptography (DLC) is divided into finite field
 A/2 reader
@@ -1126,14 +1450,56 @@ A/9 reader
   See SP 800-57, Part 1, for guidance on security strengths and key sizes.
 A/10 reader
   This appendix does not indicate the required conversions between bit
+A/11 Crypto.Draws.bits
+  When required by a process in this appendix, the conversion shall be
+A.1.1/1 Crypto.Number.provablePrimes, Crypto.Number.probablePrimes
+  Key pairs for IFC consist of a public key (n, e) and a private key (n, d)
+A.1.1/2 reader
+  A. Both p and q are randomly generated prime numbers (random primes),
+A.1.1/4 Crypto.Number.provablePrimes
+  Provable primes (see Appendix A.1.2) or
+A.1.1/6 Crypto.Number.probablePrimes
+  Probable primes (see Appendix A.1.3).
+A.1.1/7 Crypto.Number.provablePrimes, Crypto.Number.probablePrimes
+  Using methods 1 and 2, p and q with lengths equal to one half the length
 A.1.1/8 head
   B. Both p and q are randomly generated prime numbers that satisfy the
+A.1.1/9 Crypto.Number.provablePrimes, Crypto.Number.primesWithProvedDivisors, Crypto.Number.primesWithProbableDivisors
+  • (p–1) has a prime factor p_1
+A.1.1/10 Crypto.Number.provablePrimes, Crypto.Number.primesWithProvedDivisors, Crypto.Number.primesWithProbableDivisors
+  • (p+1) has a prime factor p_2
+A.1.1/11 Crypto.Number.provablePrimes, Crypto.Number.primesWithProvedDivisors, Crypto.Number.primesWithProbableDivisors
+  • (q–1) has a prime factor q_1
+A.1.1/12 Crypto.Number.provablePrimes, Crypto.Number.primesWithProvedDivisors, Crypto.Number.primesWithProbableDivisors
+  • (q+1) has a prime factor q_2
+A.1.1/13 Crypto.Number.provablePrimes, Crypto.Number.primesWithProvedDivisors, Crypto.Number.primesWithProbableDivisors
+  where p_1, p_2, q_1 and q_2 are called auxiliary primes of p and q.
+A.1.1/14 Crypto.Number.provablePrimes, Crypto.Number.primesWithProvedDivisors, Crypto.Number.primesWithProbableDivisors
+  Using this method, one of the following cases shall apply:
+A.1.1/17 Crypto.Number.primesWithProvedDivisors
+  The primes p_1, p_2, q_1, and q_2 shall be provable primes, and the
+A.1.1/18 Crypto.Number.primesWithProbableDivisors
+  3 The primes p_1, p_2, q_1, q_2, p, and q shall all be probable primes
+A.1.1/19 Crypto.Number.areAuxiliaryLengths
+  The minimum lengths for each of the auxiliary primes p_1, p_2, q_1, and
 A.1.1/20 reader
   Note that nlen is also called the key size.
 A.1.1/21 reader
   The lengths of the auxiliary primes may be fixed or randomly chosen,
+A.1.1/22 Crypto.Number.areAuxiliaryLengths
+  The maximum length is determined by nlen (the sum of the length of each
+A.1.1/23 Crypto.Number.areAuxiliaryLengths
+  Table A.1.
+A.1.1/24 Crypto.Number.areAuxiliaryLengths
+  Minimum and maximum lengths of p_1, p_2, q_1, and q_2
 A.1.1/29 reader
   For different values of nlen (i.e., different key sizes), random primes
+A.1.1/30 Crypto.Number.areForAKey
+  In addition, all IFC keys shall meet the following criteria in order to
+A.1.1/32 Crypto.Number.isExponent
+  The public exponent e shall be selected with the following constraints:
+A.1.1/33 reader
+  (a) The public verification exponent e shall be selected prior to
 A.1.1/34 reader
   ^9 For the probable primes p and q, len(p_1) + len(p_2) < len(p) –
 A.1.1/35 reader
@@ -1146,22 +1512,296 @@ A.1.1/38 reader
   The corresponding entries of this column become 1004 bits, 1515 bits, and
 A.1.1/39 reader
   See Appendix B.9.
+A.1.1/40 Crypto.Number.isExponent
+  (b) The exponent e shall be an odd positive integer such that:
 A.1.1/42 reader
   Note that the value of e may be any value that meets constraint 1(b)
+A.1.1/44 Crypto.Number.areForAKey
+  The primes p and q shall be selected with the following constraints:
+A.1.1/45 Crypto.Number.areForAKey
+  (a) (p – 1) and (q – 1) shall be relatively prime to the public
+A.1.1/46 Crypto.Number.areForAKey
+  (b) The private prime factor p shall be selected randomly and shall
+A.1.1/47 Crypto.Number.areForAKey
+  (c) The private prime factor q shall be selected randomly and shall
+A.1.1/50 Crypto.Number.areForAKey
+  The private signature exponent d shall be selected with the following
+A.1.1/51 Crypto.Number.areForAKey
+  (a) The exponent d shall be a positive integer value such that 2^{nlen/
 A.1.1/53 reader
   That is, the inequality in (a) holds, and 1 ≡ (ed) mod LCM(p – 1, q
+A.1.1/54 Crypto.Number.areForAKey
+  In the extremely rare event that d ≤ 2^{nlen / 2}, then new values for
+A.1.1/55 reader
+  A different value of e may be used, although this is not required.
+A.1.1/56 out it says what others may consider
+  Any hash function used during the generation of the key pair shall be
+A.1.2/1 Crypto.Number.provablePrimes
+  An approved method that satisfies the constraints of Appendix A.1.1 shall
+A.1.2/2 Crypto.Number.provablePrimes
+  One such method is provided in Appendices A.1.2.1 and A.1.2.2.
 A.1.2/3 reader
   For this method, a random seed is initially required (see Appendix
+A.1.2.1/1 Crypto.Number.seedFor
+  The following process or its equivalent shall be used to generate the
+A.1.2.1/3 Crypto.Number.seedFor
+  nlen The intended bit length of the modulus n.
+A.1.2.1/8 Crypto.Number.seedFor
+  If nlen is not valid (see Section 5.1), then Return (FAILURE, 0).
+A.1.2.1/10 Crypto.Number.seedFor
+  Let security_strength be the security strength associated with nlen as
+A.1.2.1/12 Crypto.Number.seedFor
+  Obtain a string seed of at least (2 × security_strength) bits from a
+A.1.2.1/14 Crypto.Number.seedFor
+  Return (SUCCESS, seed).
+A.1.2.2/1 Crypto.Number.provablePrimes
+  The following process or its equivalent shall be used to construct the
+A.1.2.2/3 Crypto.Number.provablePrimes
+  nlen The intended bit length of the modulus n.
+A.1.2.2/4 Crypto.Number.provablePrimes
+  e The public verification exponent.
+A.1.2.2/5 Crypto.Number.provablePrimes
+  seed The seed obtained using the method in Appendix A.1.2.1.
+A.1.2.2/7 Crypto.Number.provablePrimes
+  status The status of the generation process, where status is either
+A.1.2.2/8 Crypto.Number.provablePrimes
+  When FAILURE is returned, zero values shall be returned as the other
+A.1.2.2/9 Crypto.Number.provablePrimes
+  p and q The private prime factors of n.
+A.1.2.2/13 Crypto.Number.provablePrimes
+  If ((e ≤ 2^{16}) OR (e ≥ 2^{256}) OR (e is not odd)), then return
+A.1.2.2/15 Crypto.Number.provablePrimes
+  Set the value of security_strength in accordance with the value of nlen
+A.1.2.2/17 Crypto.Number.provablePrimes
+  If (len(seed) < 2 × security_strength), then return (FAILURE, 0, 0).
+A.1.2.2/20 Crypto.Number.provablePrimes
+  6.1 Using L = nlen/2, N_1 = 1, N_2 = 1, first_seed = working_seed and e,
+A.1.2.2/21 Crypto.Number.provablePrimes
+  If FAILURE is returned, then return (FAILURE, 0, 0).
+A.1.2.2/24 Crypto.Number.provablePrimes
+  7.1 Using L = nlen/2, N_1 = 1, N_2 = 1, first_seed = working_seed and e,
+A.1.2.2/25 Crypto.Number.provablePrimes
+  prime construction method in Appendix B.10 to obtain q and qseed.
+A.1.2.2/26 Crypto.Number.provablePrimes
+  If FAILURE is returned, then return (FAILURE, 0, 0).
+A.1.2.2/29 Crypto.Number.provablePrimes
+  If ( |p – q| ≤ 2^{nlen/2 – 100}), then go to step 7.
+A.1.2.2/31 Crypto.Number.provablePrimes
+  Zeroize the internally generated seeds:
+A.1.3/1 Crypto.Number.probablePrimes
+  An approved method that satisfies the constraints of Appendix A.1.1 shall
+A.1.3/2 out it says what others may consider
+  In addition, the security strength of the instance of the DRBG mechanism
+A.1.3/3 out it says what others may consider
+  1 [16]) used in the algorithm below shall be equal to or greater than the
+A.1.3/4 Crypto.Number.probablePrimes
+  The following process or its equivalent shall be used to construct the
+A.1.3/6 Crypto.Number.probablePrimes
+  nlen The intended bit length of the modulus n.
+A.1.3/7 Crypto.Number.probablePrimes
+  e The public verification exponent.
+A.1.3/8 Crypto.Number.candidate
+  a, b (Optional parameters) Numbers from the set {1, 3, 5, 7} that may be
+A.1.3/10 Crypto.Number.probablePrimes
+  status The status of the generation process, where status is either
+A.1.3/11 Crypto.Number.probablePrimes
+  p and q The private prime factors of n. When FAILURE is returned, zero
+A.1.3/15 Crypto.Number.probablePrimes
+  If ((e ≤ 2^{16}) OR (e ≥ 2^{256}) OR (e is not odd)), then return
+A.1.3/17 Crypto.Number.rsaRounds
+  Set the value of security_strength in accordance with the value of nlen
+A.1.3/20 Crypto.Number.probablePrime
+  4.2 Obtain a string p of (nlen/2) bits from a DRBG that supports the
+A.1.3/21 Crypto.Number.candidate
+  4.2.1 (Optional) The two most significant bits in p may be set
+A.1.3/22 Crypto.Number.candidate
+  4.3 If p is generated with the p ≡ a mod 8 restriction, then p = p +
+A.1.3/23 Crypto.Number.candidate
+  Else if (p is not odd), then p = p + 1.
+A.1.3/24 Crypto.Number.probablePrimes
+  4.4 If ((p < (√2 )(2^{(nlen / 2) – 1})), then go to step 4.2.
+A.1.3/26 Crypto.Number.probablePrime, Crypto.Number.rsaRounds
+  4.5.1 Test p for primality as specified in Appendix B.3 using an
+A.1.3/27 Crypto.Number.probablePrime
+  4.5.2 If p is PROBABLY PRIME, then go to step 5.
+A.1.3/30 Crypto.Number.probablePrime
+  Else go to step 4.2.
+A.1.3/33 Crypto.Number.probablePrime
+  5.2 Obtain a string q of (nlen/2) bits from a DRBG that supports the
+A.1.3/34 Crypto.Number.candidate
+  5.2.1 The two most significant bits in q may be set arbitrarily.
+A.1.3/35 Crypto.Number.candidate
+  5.3 If q is generated with the q ≡ b mod 8 restriction, then q = q +
+A.1.3/36 Crypto.Number.candidate
+  Else if (q is not odd), then q = q + 1.
+A.1.3/37 Crypto.Number.probablePrimes
+  5.4 If ((q < (√2 )(2^{(nlen / 2) – 1})), then go to step 5.2.
+A.1.3/38 Crypto.Number.probablePrimes
+  5.5 If (|p – q| ≤ 2^{nlen/2 – 100}), then go to step 5.2.
+A.1.3/40 Crypto.Number.probablePrime, Crypto.Number.rsaRounds
+  5.6.1 Test q for primality as specified in Appendix B.3 using an
+A.1.3/41 Crypto.Number.probablePrimes
+  5.6.2 If q is PROBABLY PRIME, then return (SUCCESS, p, q).
+A.1.3/44 Crypto.Number.probablePrimes
+  Else go to step 5.2.
 A.1.4/1 reader
   This section specifies an approved method for the generation of the IFC
 A.1.4/2 reader
   For this method, a random seed is initially required (see Appendix
+A.1.4/3 Crypto.Number.areAuxiliaryLengths
+  Let bitlen_1, bitlen_2, bitlen_3, and bitlen_4 be the bit lengths for
+A.1.4/4 Crypto.Number.provablePrimes
+  The following process or its equivalent shall be used to generate the
+A.1.4/6 Crypto.Number.provablePrimes
+  nlen The intended bit length of the modulus n.
+A.1.4/7 Crypto.Number.provablePrimes
+  e The public verification exponent.
+A.1.4/8 Crypto.Number.provablePrimes
+  seed The seed obtained using the method in Appendix A.1.2.1.
+A.1.4/10 Crypto.Number.provablePrimes
+  status The status of the generation process, where status is either
+A.1.4/11 Crypto.Number.provablePrimes
+  If FAILURE is returned, then zeros shall be returned as the values for p
+A.1.4/12 Crypto.Number.provablePrimes
+  p and q The private prime factors of n.
+A.1.4/16 Crypto.Number.provablePrimes
+  If ((e ≤ 2^{16}) OR (e ≥ 2^{256}) OR (e is not odd)), then return
+A.1.4/18 Crypto.Number.provablePrimes
+  Set the value of security_strength in accordance with the value of nlen
+A.1.4/20 Crypto.Number.provablePrimes
+  If (len(seed) < 2 × security_strength), then return (FAILURE, 0, 0).
+A.1.4/23 Crypto.Number.provablePrimes
+  6.1 Using L = nlen/2, N_1 = bitlen_1, N_2 = bitlen_2, firstseed =
+A.1.4/24 Crypto.Number.provablePrimes
+  If FAILURE is returned, return (FAILURE, 0, 0).
+A.1.4/27 Crypto.Number.provablePrimes
+  7.1 Using L = nlen/2, N_1 = bitlen_3, N_2 = bitlen_4 and firstseed =
+A.1.4/28 Crypto.Number.provablePrimes
+  If FAILURE is returned, return (FAILURE, 0, 0).
+A.1.4/31 Crypto.Number.provablePrimes
+  If ( |p – q| ≤ 2^{nlen/2 – 100}), then go to step 7.
+A.1.4/33 Crypto.Number.provablePrimes
+  Zeroize the internally generated seeds:
 A.1.5/1 reader
   This section specifies an approved method for the generation of the IFC
 A.1.5/2 reader
   For this method, a random seed is initially required (see Appendix
+A.1.5/3 Crypto.Number.areAuxiliaryLengths
+  Let bitlen_1, bitlen_2, bitlen_3, and bitlen_4 be the bit lengths for
+A.1.5/4 Crypto.Number.primesWithProvedDivisors
+  The following process or its equivalent shall be used to construct p and
+A.1.5/6 Crypto.Number.primesWithProvedDivisors
+  nlen The intended bit length of the modulus n.
+A.1.5/7 Crypto.Number.primesWithProvedDivisors
+  e The public verification exponent.
+A.1.5/8 Crypto.Number.primesWithProvedDivisors
+  seed The seed obtained using the method in Appendix A.1.2.1.
+A.1.5/9 Crypto.Number.primesWithProvedDivisors
+  a, b (Optional parameters) Numbers from the set {1, 3, 5, 7} that may be
+A.1.5/11 Crypto.Number.primesWithProvedDivisors
+  status The status of the generation process, where status is either
+A.1.5/12 Crypto.Number.primesWithProvedDivisors
+  If FAILURE is returned, then zeros shall be returned as the values for p
+A.1.5/13 Crypto.Number.primesWithProvedDivisors
+  p and q The private prime factors of n.
+A.1.5/17 Crypto.Number.primesWithProvedDivisors
+  If ((e ≤ 2^{16}) OR (e ≥ 2^{256}) OR (e is not odd)), then return
+A.1.5/19 Crypto.Number.primesWithProvedDivisors
+  Set the value of security_strength in accordance with the value of nlen
+A.1.5/21 Crypto.Number.primesWithProvedDivisors
+  If (len(seed) < 2 × security_strength), then return (FAILURE, 0, 0).
+A.1.5/22 Crypto.Number.primesWithProvedDivisors
+  Comment: Generate four primes p_1, p_2, q_1, and q_2 that are provably
+A.1.5/24 Crypto.Number.primesWithProvedDivisors
+  5.1 Using bitlen_1 as the length and seed as the input_seed, use the
+A.1.5/25 Crypto.Number.primesWithProvedDivisors
+  If FAILURE is returned, then return (FAILURE, 0, 0) and zeroize all
+A.1.5/26 Crypto.Number.primesWithProvedDivisors
+  5.2 Using bitlen_2 as the length and prime_seed as the input_seed, use
+A.1.5/27 Crypto.Number.primesWithProvedDivisors
+  If FAILURE is returned, then return (FAILURE, 0, 0) and zeroize all
+A.1.5/28 Crypto.Number.primesWithProvedDivisors
+  5.3 Generate a prime p using the routine in Appendix B.9 with inputs of
+A.1.5/29 Crypto.Number.primesWithProvedDivisors
+  If FAILURE is returned, then return (FAILURE, 0, 0) and zeroize all
+A.1.5/32 Crypto.Number.primesWithProvedDivisors
+  Using bitlen_3 as the length and prime_seed as the input_seed, use the
+A.1.5/33 Crypto.Number.primesWithProvedDivisors
+  If FAILURE is returned, then return (FAILURE, 0, 0) and zeroize all
+A.1.5/34 Crypto.Number.primesWithProvedDivisors
+  6.2 Using bitlen_4 as the length and prime_seed as the input_seed, use
+A.1.5/35 Crypto.Number.primesWithProvedDivisors
+  If FAILURE is returned, then return (FAILURE, 0, 0) and zeroize all
+A.1.5/36 Crypto.Number.primesWithProvedDivisors
+  6.3 Generate a prime q using the routine in Appendix B.9 with inputs of
+A.1.5/37 Crypto.Number.primesWithProvedDivisors
+  If FAILURE is returned, then return (FAILURE, 0, 0) and zeroize all
+A.1.5/39 Crypto.Number.primesWithProvedDivisors
+  If ((|p – q| ≤ 2^{nlen/2 –100}) OR (|X_p – X_q| ≤ 2^{nlen/2 –
+A.1.5/41 Crypto.Number.primesWithProvedDivisors
+  Zeroize the internally generated variables that are not returned:
+A.1.5/48 Crypto.Number.areAuxiliaryLengths
+  ^{11} If using the optional parameter a, the upper bounds on the value of
+A.1.5/49 Crypto.Number.areAuxiliaryLengths
+  ^{12} If using the optional parameter b, the upper bounds on the value of
+A.1.6/1 Crypto.Number.primesWithProbableDivisors
+  An approved method that satisfies the constraints of Appendix A.1.1 shall
 A.1.6/2 reader
   For this case, the prime factors p_1, p_2, q_1, and q_2 are also probably
+A.1.6/3 Crypto.Number.areAuxiliaryLengths, Crypto.Number.probableDivisors
+  Four random numbers X_{p1}, X_{p2}, X_{q1}, and X_{q2} are generated,
+A.1.6/4 Crypto.Number.primesWithProbableDivisors
+  The following process or its equivalent shall be used to generate p and
+A.1.6/6 Crypto.Number.primesWithProbableDivisors
+  nlen The intended bit length of the modulus n.
+A.1.6/7 Crypto.Number.primesWithProbableDivisors
+  e The public verification exponent.
+A.1.6/8 Crypto.Number.primesWithProbableDivisors
+  a, b (Optional parameters) Numbers from the set {1, 3, 5, 7} that may be
+A.1.6/10 Crypto.Number.primesWithProbableDivisors
+  status The status of the generation process, where status is either
+A.1.6/11 Crypto.Number.primesWithProbableDivisors
+  If FAILURE is returned, then zeros shall be returned as the values for p
+A.1.6/12 Crypto.Number.primesWithProbableDivisors
+  p and q The private prime factors of n.
+A.1.6/16 Crypto.Number.primesWithProbableDivisors
+  If ((e ≤ 2^{16}) OR (e ≥ 2^{256}) OR (e is not odd)), then return
+A.1.6/18 Crypto.Number.primesWithProbableDivisors
+  Set the value of security_strength in accordance with the value of nlen
+A.1.6/20 Crypto.Number.probableDivisors; choice
+  4.1 Generate an odd integer X_{p1} of length bitlen_1 bits and a second
+A.1.6/21 Crypto.Number.probableDivisors
+  4.2 Sequentially search successive odd integers, starting at X_{p1} until
+A.1.6/22 Crypto.Number.probableDivisors
+  Candidate integers shall be tested for primality as specified in Appendix
+A.1.6/23 Crypto.Number.probableDivisors
+  Repeat the process to find p_2, starting at X_{p2}.
+A.1.6/24 Crypto.Number.probableDivisors
+  The probable primes p_1 and p_2 shall be the first integers that pass the
+A.1.6/25 Crypto.Number.primesWithProbableDivisors
+  4.3 Generate a prime p using the routine in Appendix B.9 with inputs of
+A.1.6/26 Crypto.Number.primesWithProbableDivisors
+  If FAILURE is returned, return (FAILURE, 0, 0) and zeroize all internal
+A.1.6/28 Crypto.Number.probableDivisors; choice
+  5.1 Generate an odd integer X_{q1} of length bitlen_3 bits and a second
+A.1.6/29 Crypto.Number.probableDivisors
+  5.2 Sequentially search successive odd integers, starting at X_{q1} until
+A.1.6/30 Crypto.Number.probableDivisors
+  Candidate integers shall be tested for primality as specified in Appendix
+A.1.6/31 Crypto.Number.probableDivisors
+  Repeat the process to find q_2, starting at X_{q2}.
+A.1.6/32 Crypto.Number.probableDivisors
+  The probable primes q_1 and q_2 shall be the first integers that pass the
+A.1.6/33 Crypto.Number.primesWithProbableDivisors
+  5.3 Generate a prime q using the routine in Appendix B.9 with inputs of
+A.1.6/34 Crypto.Number.primesWithProbableDivisors
+  If FAILURE is returned, return (FAILURE, 0, 0) and zeroize all internal
+A.1.6/36 Crypto.Number.primesWithProbableDivisors
+  If ((|X_p – X_q| ≤ 2^{nlen/2 –100}) OR (|p – q| ≤ 2^{nlen/2 –
+A.1.6/38 Crypto.Number.primesWithProbableDivisors
+  Zeroize the internally generated values that are not returned:
+A.2/1 Crypto.Ec.Domain
+  An ECDSA key pair d and Q is generated for a set of domain parameters (q,
 A.2/2 reader
   Two methods are provided for the generation of the private
 A.2/3 reader
@@ -1170,10 +1810,48 @@ A.2/4 reader
   ^{14} If using the optional parameter b, the upper bounds on the value of
 A.2/5 reader
   key d and public key Q in sections A.2.1 and A.2.2.
+A.2/6 Crypto.Number.byExtraBits, Crypto.Number.byTesting
+  One of these two methods shall be used to generate d and Q for both ECDSA
 A.2/7 out it says what others may consider
   Prior to generating ECDSA key pairs, assurance of the validity of the
+A.2/8 Crypto.Number.forEcdsa
+  For both ECDSA and deterministic ECDSA, the valid bit-lengths of n are
+A.2/9 Crypto.Ed25519.publicKey, Crypto.Ed448.publicKey
+  Generation of the public-private key pair (d, Q) for EdDSA shall be done
 A.2.1/1 reader
   In this method, more bits are requested from the DRBG than are needed for
+A.2.1/2 Crypto.Number.keyPair
+  The following process or its equivalent may be used to generate an ECDSA
+A.2.1/5 Crypto.Number.keyPair
+  The domain parameters that are used for this process. n is a prime
+A.2.1/7 Crypto.Number.keyPair
+  1. status The status returned from the key pair generation procedure.
+A.2.1/8 Crypto.Number.keyPair
+  The status will indicate SUCCESS or an ERROR.
+A.2.1/10 Crypto.Number.keyPair
+  (d, Q) The generated private and public keys.
+A.2.1/11 Crypto.Number.keyPair
+  If an error is encountered during the generation process, invalid values
+A.2.1/12 Crypto.Number.keyPair
+  The generated private key d is in the interval [1, n–1].
+A.2.1/16 Crypto.Number.keyPair
+  If N is invalid, then return an ERROR indication, Invalid_d, and
+A.2.1/18 Crypto.Number.keyPair
+  Obtain a string returned_bits of size l from a DRBG with a security
+A.2.1/19 Crypto.Number.outputSizes
+  The output size l should be set to a value that is not less than the
+A.2.1/20 Crypto.Number.outputSizes
+  The output size shall be set to a value that is not less than the
+A.2.1/21 Crypto.Number.outputSizes
+  Extra bits from the DRBG are specified to remove the bias produced by the
+A.2.1/22 Crypto.Number.keyPair
+  If an ERROR indication is returned, then return an ERROR indication,
+A.2.1/24 Crypto.Number.fromLongString
+  Convert returned_bits to the (non-negative) integer d using the procedure
+A.2.1/25 Crypto.Number.keyPair
+  If the procedure outputs INVALID, return an ERROR indication, Invalid_d,
+A.2.1/28 Crypto.Number.keyPair
+  Return SUCCESS, d, and Q.
 A.2.1/29 head
   Table A.2: Minimum recommended and required output length l of the DRBG
 A.2.2/1 reader
@@ -1182,16 +1860,90 @@ A.2.2/2 reader
   If d is out of range, an ERROR is returned.
 A.2.2/3 head
   The following process or its equivalent may be used to generate an ECDSA
+A.2.2/6 Crypto.Number.keyPair
+  The domain parameters that are used for this process. n is a prime
+A.2.2/8 Crypto.Number.keyPair
+  1. status The status returned from the key pair generation procedure.
+A.2.2/9 Crypto.Number.keyPair
+  The status will indicate SUCCESS or an ERROR.
+A.2.2/11 Crypto.Number.keyPair
+  (d, Q) The generated private and public keys.
+A.2.2/12 Crypto.Number.keyPair
+  If an error is encountered during the generation process, invalid values
+A.2.2/13 Crypto.Number.keyPair
+  ^{15} The primes in this column correspond to the size of the prime
+A.2.2/14 Crypto.Number.keyPair
+  an integer, and Q is an elliptic curve point.
+A.2.2/15 Crypto.Number.keyPair
+  The generated private key d is in the interval [1, n–1].
+A.2.2/20 Crypto.Number.keyPair
+  If N is invalid, then return an ERROR indication, Invalid_d, and
+A.2.2/22 Crypto.Number.keyPair
+  Obtain a string of N returned_bits from a DRBG with a security strength
+A.2.2/23 Crypto.Number.keyPair
+  If an ERROR indication is returned, then return an ERROR indication,
+A.2.2/25 Crypto.Number.fromString
+  Convert returned_bits to the (non-negative) integer d using the procedure
+A.2.2/26 Crypto.Number.keyPair
+  If the procedure outputs INVALID, return an ERROR indication, Invalid_d,
+A.2.2/29 Crypto.Number.keyPair
+  Return SUCCESS, d, and Q.
+A.2.3/1 Crypto.Ed25519.publicKey, Crypto.Ed448.publicKey
+  EdDSA public keys have exactly b bits, and EdDSA signatures have exactly
 A.2.3/2 reader
   The value b is a multiple of 8.
 A.2.3/3 reader
   Therefore, public key and signature lengths are an integral number of
+A.2.3/4 Crypto.Ed25519.publicKey
+  For Ed25519, b is 256, so the private key is 32 octets.
+A.2.3/5 Crypto.Ed448.publicKey
+  For Ed448, b is 456, and the private key is 57 octets.
 A.2.3/6 reader
   See IETF RFC 8032.
+A.2.3/7 Crypto.Ed25519.publicKey, Crypto.Ed448.publicKey
+  The following process or its equivalent may be used to generate an EdDSA
+A.2.3/8 head
+  Inputs:
+A.2.3/9 Crypto.Ed25519.publicKey, Crypto.Ed448.publicKey
+  1. b: for Ed25519 b = 256, while for Ed448 b = 456.
+A.2.3/10 Crypto.Ed25519.publicKey, Crypto.Ed448.publicKey
+  2. requested_security_strength: 128 bits of security strength for Ed25519
+A.2.3/11 Crypto.Ed25519.publicKey, Crypto.Ed448.publicKey
+  3. H: SHA-512 for Ed25519 or SHAKE256 for Ed448.
+A.2.3/12 Crypto.Ed25519.publicKey, Crypto.Ed448.publicKey
+  Output: Valid public-private key pair (d, Q) for domain parameters D. The
+A.2.3/13 head
+  Process:
+A.2.3/15 Crypto.Ed25519.publicKey, Crypto.Ed448.publicKey
+  Obtain a string of b bits from an approved DRBG (as specified in SP
+A.2.3/16 Crypto.Ed25519.publicKey, Crypto.Ed448.publicKey
+  The private key d is this string of b bits.
+A.2.3/18 Crypto.Ed25519.publicKey, Crypto.Ed448.publicKey
+  Compute the hash of the private key d, H(d) = (h_0, h_1, ..., h_{2b-1})
+A.2.3/19 Crypto.Ed25519.publicKey, Crypto.Ed448.publicKey
+  H(d) may be pre-computed.
+A.2.3/20 Crypto.Ed25519.publicKey, Crypto.Ed448.publicKey
+  Note H(d) is also used in the EdDSA signature generation; see Section
+A.2.3/22 Crypto.Ed25519.publicKey, Crypto.Ed448.publicKey
+  The first half of H(d), (i.e. hdigest1 = (ℎ_0, ℎ_1, … ,
+A.2.3/23 Crypto.Ed25519.publicKey, Crypto.Ed448.publicKey
+  Modify hdigest1 as follows:
+A.2.3/24 Crypto.Ed25519.secretScalar
+  3.1 For Ed25519, the first three bits of the first octet are set to zero;
 A.2.3/25 reader
   That is, ℎ_0 = ℎ_1 = ℎ_2 = 0, ℎ_{b−2} = 1, and ℎ_{b−1} = 0.
+A.2.3/26 Crypto.Ed448.secretScalar
+  3.2 For Ed448, the first two bits of the first octet are set to zero, all
 A.2.3/27 reader
   That is, ℎ_0 = ℎ_1 = 0, ℎ_{b−9} = 1, and ℎ_i = 0 for b − 8
+A.2.3/29 Crypto.Ed25519.publicKey, Crypto.Ed448.publicKey
+  Determine an integer s from hdigest1 using little-endian convention (see
+A.2.3/31 Crypto.Ed25519.publicKey, Crypto.Ed448.publicKey
+  Compute the point [s]G.
+A.2.3/32 Crypto.Ed25519.publicKey, Crypto.Ed448.publicKey
+  The corresponding EdDSA public key Q is the encoding (See Section 7.2) of
+A.3/1 Crypto.Number.byExtraBits, Crypto.Number.byTesting
+  ECDSA requires the generation of a new secret number k for each message
 A.3/2 reader
   This section provides two methods for the generation of a pseudorandom
 A.3/3 reader
@@ -1202,12 +1954,40 @@ A.3/5 reader
   Two methods are provided for the random generation of k; one of these two
 A.3/6 out it says what others may consider
   The cryptographic routine in which these values are used shall know which
+A.3/7 Crypto.Number.forEcdsa
+  The valid values of n are provided in Section 6.1.1.
+A.3/8 Crypto.Number.inverse
+  Let inverse(k, n) be a function that computes the inverse of a
 A.3.1/1 reader
   This method uses a cryptographically strong DRBG to produce a random bit
 A.3.1/2 reader
   More bits are requested from the DRBG than are needed for k so that
 A.3.1/3 reader
   The following procedure or its equivalent may be used to generate a
+A.3.1/5 Crypto.Number.byExtraBits
+  1. n is a positive integer and a prime number
+A.3.1/8 Crypto.Number.byExtraBits
+  1. status The status returned from the secret number generation
+A.3.1/9 Crypto.Number.byExtraBits
+  The status will indicate SUCCESS or FAILURE or an ERROR;
+A.3.1/10 Crypto.Number.byExtraBits
+  2. k Integer in the interval [1, n–1].
+A.3.1/11 Crypto.Number.byExtraBits
+  A value for k shall only be returned if the status indicates SUCCESS.
+A.3.1/14 Crypto.Number.forEcdsa
+  Set N to the bit-length of n. Check that N ≥ 224; see Table 1 (Section
+A.3.1/16 Crypto.Number.byExtraBits
+  If t < 64, return a FAILURE indication.
+A.3.1/18 Crypto.Number.byExtraBits
+  Obtain a bit string of N+t returned_bits from the established DRBG with
+A.3.1/19 Crypto.Number.byExtraBits
+  If this procedure returns an ERROR indication, return a FAILURE
+A.3.1/21 Crypto.Number.fromLongString
+  Convert returned_bits to the (non-negative) integer k using the procedure
+A.3.1/22 Crypto.Number.byExtraBits
+  If the procedure outputs INVALID, return an ERROR indication.
+A.3.1/24 Crypto.Number.byExtraBits
+  Return a SUCCESS indication and k.
 A.3.2/1 reader
   This method uses a cryptographically strong DRBG to produce a random bit
 A.3.2/2 reader
@@ -1220,6 +2000,26 @@ A.3.2/5 reader
   If k is out of range, an ERROR is returned.
 A.3.2/6 reader
   The following procedure or its equivalent may be used to generate a
+A.3.2/8 Crypto.Number.byTesting
+  1. n is a positive integer and a prime number
+A.3.2/10 Crypto.Number.byTesting
+  1. status SUCCESS or FAILURE
+A.3.2/11 Crypto.Number.byTesting
+  2. k Integer in the interval [1, n–1].
+A.3.2/12 Crypto.Number.byTesting
+  A value for k shall only be returned if the status indicates SUCCESS.
+A.3.2/15 Crypto.Number.forEcdsa
+  Set N to the bit-length of n. Check that N ≥ 224; see Table 1 (Section
+A.3.2/17 Crypto.Number.byTesting
+  Obtain a bit string of N returned_bits from the established DRBG of at
+A.3.2/18 Crypto.Number.byTesting
+  If this procedure returns an ERROR indication, return a FAILURE
+A.3.2/20 Crypto.Number.fromString
+  Convert returned_bits to the (non-negative) integer k using the procedure
+A.3.2/21 Crypto.Number.byTesting
+  If the procedure outputs INVALID, return an ERROR indication.
+A.3.2/23 Crypto.Number.byTesting
+  Return a SUCCESS indication and k.
 A.3.3/1 reader
   The deterministic ECDSA signature is generated using the value k,
 A.3.3/2 Crypto.Ecdsa.deterministicNonce
@@ -1316,12 +2116,42 @@ A.4.1/3 reader
   The same is true if N is close to a multiple of n (e.g., if n is close to
 A.4.1/4 reader
   The method ensures that outputs are in the interval [1, n−1].
+A.4.1/7 Crypto.Number.fromLongString
+  Bit string X, of length l.
+A.4.1/9 Crypto.Number.fromLongString
+  Positive integer n, where 2 ≤ n < 2^l.
+A.4.1/11 Crypto.Number.fromLongString
+  Threshold value 0 ≤ ε ≤ 2^{−64} (the upper bound on bias)
+A.4.1/12 Crypto.Number.fromLongString
+  Output: Integer x in the interval [1, n−1], or INVALID.
+A.4.1/15 Crypto.Number.fromLongString
+  Let l be the length of the bit string X. Set N = 2^l, r = N mod (n −
+A.4.1/16 Crypto.Number.fromLongString
+  If N <
+A.4.1/17 Crypto.Number.fromLongString
+  n then return INVALID.
+A.4.1/20 Crypto.Number.fromLongString
+  Convert the bit string X to the integer x using the procedure of Appendix
 A.4.2/1 reader
   This method for converting a probability distribution on [0, N−1] into
 A.4.2/2 reader
   If n is an integer in the interval [N/2, N], this results in a
 A.4.2/3 reader
   In contrast to the method in Appendix A.4.1, this method is
+A.4.2/6 Crypto.Number.fromString
+  Bit string X, of length l.
+A.4.2/8 Crypto.Number.fromString
+  Positive integer n, where 2 ≤ n < 2^l.
+A.4.2/9 Crypto.Number.fromString
+  Output: Integer x in the interval [1, n−1], or INVALID.
+A.4.2/12 Crypto.Number.fromString
+  Set N = 2^l, where l is the length of the bit string X.
+A.4.2/14 Crypto.Number.fromString
+  If n ≤ 1, or n ≥ N, then output INVALID.
+A.4.2/16 Crypto.Number.fromString
+  Convert the bit string X to the integer x using the procedure of Appendix
+A.4.2/18 Crypto.Number.fromString
+  If x is not an integer in the interval [0, n − 2], output INVALID.
 B/1 reader
   This appendix contains routines for the supplementary processes required
 B/2 reader
@@ -1378,58 +2208,130 @@ B.1/19 Crypto.Number.inverse
   If (i ≠ 1), then return an ERROR indication.
 B.1/20 Crypto.Number.inverse
   9. Return SUCCESS and z^{-1} = y_2 mod a.
+B.2.1/1 Crypto.Number.ofBits
+  An n-long sequence of bits { x_1, …, x_n } is converted to an integer
+B.2.1/2 Crypto.Number.ofBits
+  { x_1, … , x_n } → (x_1 × 2^{n–1}) + (x_2 × 2^{n–2}) + …+
 B.2.1/3 reader
   Note that the first bit of a sequence corresponds to the most significant
+B.2.1/4 head
+  Input:
+B.2.1/5 Crypto.Number.ofBits
+  1. b1, b2, … , bn The bit string to be converted.
+B.2.1/6 head
+  Output:
+B.2.1/8 Crypto.Number.ofBits
+  C The requested integer representation of the bit string.
+B.2.1/9 head
+  Process:
+B.2.1/11 Crypto.Number.ofBits
+  Let (b1, b2, … , bn) be the bits of b from leftmost to rightmost.
+B.2.1/12 Crypto.Number.ofBits
+  2. C = ∑_{i=1}^n 2^{(n−i)}b_i
+B.2.1/13 Crypto.Number.ofBits
+  3. Return C.
 B.2.1/14 reader
   In this standard, the binary length of an integer C is defined as the
 B.2.2/1 head
   An integer x in the range 0 ≤ x < 2^n may be converted to an n-long
 B.2.2/3 reader
   Note that the first bit of a sequence corresponds to the most significant
+B.2.2/6 Crypto.Number.toBits
+  C The non-negative integer to be converted.
+B.2.2/8 Crypto.Number.toBits
+  1. b1, b2, …, b_n The bit string representation of the integer C.
+B.2.2/11 Crypto.Number.toBits
+  Let (b1, b2, …, b_n) represent the bit string, where bi = 0 or 1, and
+B.2.2/12 Crypto.Number.toBits
+  significant bit, while b_n is the least significant bit.
+B.2.2/14 Crypto.Number.toBits
+  For any integer n that satisfies C < 2^n, the bits b_i shall satisfy:
 B.2.2/17 reader
   In this standard, the binary length of the integer C is defined as the
 B.2.3/1 head
   An integer may be converted to octet strings according to the following
 B.2.3/2 Crypto.ofNatBE
   Inputs:
+B.2.3/4 Crypto.ofNatBE
+  Non-negative integers C and L, where C<256^L.
 B.2.3/5 Crypto.ofNatBE
   Output:
+B.2.3/7 Crypto.ofNatBE
+  Octet-string X of length L.
 B.2.3/8 Crypto.ofNatBE
   Process:
+B.2.3/10 Crypto.ofNatBE
+  The integer C can be uniquely written as C=C_{L−1} 256^{L−1} +
+B.2.3/12 Crypto.ofNatBE
+  Set X to the octet string (C_{L−1}, C_{L-2}, …, C_1, C_0);
 B.2.3/13 Crypto.ofNatBE
   3. Output X.
+B.2.4/1 Crypto.Ecdsa.leftmostBits, Crypto.Ecdsa.deterministicNumber
+  An n-long sequence of bits { x_1, …, x_n} may be converted to an octet
 B.2.4/2 Crypto.Ecdsa.deterministicNonce, Crypto.Ecdsa.digestNumber, Crypto.ofNatBE
   following procedure:
 B.2.4/3 Crypto.Ecdsa.deterministicNonce, Crypto.Ecdsa.digestNumber, Crypto.ofNatBE
   Input:
+B.2.4/4 Crypto.Ecdsa.leftmostBits, Crypto.Ecdsa.deterministicNumber
+  1. b1, b2, … , bn , the bit string to be converted.
+B.2.4/6 Crypto.Ecdsa.leftmostBits, Crypto.Ecdsa.deterministicNumber
+  N, an integer modulus.
 B.2.4/7 Crypto.Ecdsa.deterministicNonce, Crypto.Ecdsa.digestNumber, Crypto.ofNatBE
   Output:
+B.2.4/9 Crypto.Ecdsa.leftmostBits, Crypto.Ecdsa.deterministicNumber
+  Octet-string X of length L.
 B.2.4/10 Crypto.Ecdsa.deterministicNonce, Crypto.Ecdsa.digestNumber, Crypto.ofNatBE
   Process:
+B.2.4/12 Crypto.Ecdsa.leftmostBits, Crypto.Ecdsa.deterministicNumber
+  Truncate or expand the input bit string to the desired length len(N)
+B.2.4/13 Crypto.Ecdsa.leftmostBits, Crypto.Ecdsa.deterministicNumber
+  a. If n < len(N) then add (len(N)-n) bits (of value zero) to the left of
+B.2.4/14 Crypto.Ecdsa.leftmostBits, Crypto.Ecdsa.deterministicNumber
+  b. If n ≥ len(N) then the len(N) leftmost bits are kept, and subsequent
+B.2.4/16 Crypto.Ecdsa.leftmostBits, Crypto.Ecdsa.deterministicNumber
+  Convert the resulting sequence of bits (b1, b2, … , bk) into an integer
+B.2.4/17 Crypto.Ecdsa.leftmostBits, Crypto.Ecdsa.deterministicNumber
+  bit string to integer conversion routine C = ∑ 2^{(k-i)}b_i in Appendix
+B.2.4/19 Crypto.Ecdsa.leftmostBits, Crypto.Ecdsa.deterministicNumber
+  If C > N, then set C = C mod N.
+B.2.4/21 Crypto.Ecdsa.leftmostBits, Crypto.Ecdsa.deterministicNumber
+  Convert the integer C to a sequence of octets using the routine in
+B.2.4/23 Crypto.Ecdsa.leftmostBits, Crypto.Ecdsa.deterministicNumber
+  Set X to be the octet string (C_{L−1}, C_{L-2}, …, C_1, C_0).
 B.2.4/24 Crypto.Ecdsa.deterministicNonce, Crypto.Ecdsa.digestNumber, Crypto.ofNatBE
   6. Output X.
+B.3/1 Crypto.Number.Test.run
+  A probabilistic primality test may be required during the generation and
+B.3/2 Crypto.Number.Test.run
+  An approved robust probabilistic primality test shall be selected and
 B.3/3 reader
   There are several probabilistic algorithms available.
 B.3/4 reader
   The Miller-Rabin probabilistic primality tests described in Appendices
+B.3/5 Crypto.Number.Test.run
+  Rabin, based in part on ideas from Gary L. Miller; one of these versions
 B.3/6 reader
   For more information, see [24, p.
 B.3/8 reader
   For these tests, let the DRBG be an approved deterministic random bit
-B.3/10 reader
+B.3/9 Crypto.Number.lucas
+  There are several Lucas probabilistic primality tests available; the
+B.3/10 Crypto.Number.behindDivision
   Before applying the probabilistic methods for testing primality, an
-B.3/11 reader
+B.3/11 Crypto.Number.primesUpTo, Crypto.Number.hasNoneOf
   Choose a trial division limit L between 10^3 and 10^5 and check if any of
-B.3/12 reader
+B.3/12 Crypto.Number.behindDivision
   This integer may be either p or q, or one of the auxiliary primes p_1,
-B.3/13 reader
+B.3/13 Crypto.Number.behindDivision
   If this trial division demonstrates that w is a multiple of another
-B.3/14 reader
+B.3/14 Crypto.Number.behindDivision
   If the trial division was either not performed or it did not find a
 B.3/15 reader
   This standard allows two alternatives for testing primality: either using
 B.3/16 reader
   The value of iterations (as used in Appendices B.3.1 and B.3.2) depends
+B.3/17 Crypto.Number.rsaRounds
+  Table B.1 lists the minimum number of iterations of the Miller-Rabin
 B.3/18 reader
   If a prime is used that is not shown in the table, the minimum number of
 B.3/19 reader
@@ -1440,14 +2342,118 @@ B.3/21 reader
   However, the Lucas test is not required when testing the p_1, p_2, q_1,
 B.3/22 reader
   See Appendix C for further information.
+B.3/23 Crypto.Number.rsaRounds
+  Table B.1.
+B.3/24 Crypto.Number.rsaRounds
+  Minimum number of rounds of M-R testing when generating primes for use in
+B.3/28 Crypto.Number.rsaRounds
+  For p and q: 4 For p and q: 5
+B.3/31 Crypto.Number.rsaRounds
+  For p and q: 3 For p and q: 4
+B.3/34 Crypto.Number.rsaRounds
+  For p and q: 2 For p and q: 4
+B.3.1/1 Crypto.Draws.bits
+  Let DRBG be an approved deterministic random bit generator.
+B.3.1/3 Crypto.Number.millerRabin
+  1. w The odd integer to be tested for primality.
+B.3.1/4 Crypto.Number.millerRabin
+  This will be either p or q, or one of the auxiliary primes p_1, p_2, q_1,
+B.3.1/5 Crypto.Number.rsaRounds
+  2. iterations The number of iterations of the test to be performed; the
+B.3.1/7 Crypto.Number.millerRabin
+  1. status The status returned from the validation procedure where status
+B.3.1/10 Crypto.Number.split
+  Let a be the largest integer such that 2^a divides w−1.
+B.3.1/14 Crypto.Number.millerRabin
+  For i = 1 to iterations do
+B.3.1/15 Crypto.Number.millerRabin
+  4.1 Obtain a string b of wlen bits from a DRBG.
+B.3.1/16 Crypto.Number.millerRabin
+  Convert b to an integer using the algorithm in B.2.1.
+B.3.1/17 Crypto.Number.millerRabin
+  4.2 If ((b ≤ 1) or (b ≥ w − 1)), then go to step 4.1.
+B.3.1/19 Crypto.Number.isWitness, Crypto.Number.isWitnessBySquares
+  4.4 If ((z = 1) or (z = w − 1)), then go to step 4.7.
+B.3.1/22 Crypto.Number.isWitness, Crypto.Number.isWitnessBySquares
+  4.5.2 If (z = w − 1), then go to step 4.7.
+B.3.1/23 Crypto.Number.isWitness, Crypto.Number.isWitnessBySquares
+  4.5.3 If (z = 1), then go to step 4.6.
+B.3.1/27 Crypto.Number.millerRabin
+  Return PROBABLY PRIME.
 B.3.2/1 reader
   This method provides additional information when an error is encountered
+B.3.2/2 Crypto.Draws.bits
+  Let DRBG be an approved deterministic random bit generator.
+B.3.2/4 Crypto.Number.millerRabinEnhanced
+  1. w The odd integer to be tested for primality.
+B.3.2/5 Crypto.Number.millerRabinEnhanced
+  This will be either p or q, or one of the auxiliary primes p_1, p_2, q_1,
+B.3.2/6 Crypto.Number.rsaRounds
+  2. iterations The number of iterations of the test to be performed; the
+B.3.2/8 Crypto.Number.Verdict
+  1. status The status returned from the validation procedure where status
+B.3.2/9 Crypto.Number.Verdict
+  WITH FACTOR (returned with the factor), or PROVABLY COMPOSITE AND NOT A
+B.3.2/12 Crypto.Number.split
+  Let a be the largest integer such that 2^a divides w–1.
+B.3.2/16 Crypto.Number.millerRabinEnhanced
+  For i = 1 to iterations do
+B.3.2/17 Crypto.Number.millerRabinEnhanced
+  4.1 Obtain a string b of wlen bits from a DRBG.
+B.3.2/18 Crypto.Number.millerRabinEnhanced
+  Convert b to an integer using the algorithm in B.2.1.
+B.3.2/19 Crypto.Number.millerRabinEnhanced
+  4.2 If ((b ≤ 1) or (b ≥ w – 1)), then go to step 4.1.
+B.3.2/21 Crypto.Number.verdictOf
+  4.4 If (g > 1), then return PROVABLY COMPOSITE WITH FACTOR and the value
+B.3.2/23 Crypto.Number.verdictOf
+  4.6 If ((z = 1) or (z = w – 1)), then go to step 4.15.
+B.3.2/27 Crypto.Number.lastRoot
+  4.7.3 If (z = w – 1), then go to step 4.15.
+B.3.2/28 Crypto.Number.lastRoot
+  4.7.4 If (z = 1), then go to step 4.12.
+B.3.2/31 Crypto.Number.lastRoot
+  4.10 If (z = 1), then go to step 4.12.
+B.3.2/34 Crypto.Number.verdictOf
+  4.13 If (g > 1), then return PROVABLY COMPOSITE WITH FACTOR and the value
+B.3.2/35 Crypto.Number.verdictOf
+  4.14 Return PROVABLY COMPOSITE AND NOT A POWER OF A PRIME.
+B.3.2/38 Crypto.Number.millerRabinEnhanced
+  Return PROBABLY PRIME.
+B.3.3/1 Crypto.Number.lucas
+  The following process or its equivalent shall be used as the Lucas test.
+B.3.3/3 Crypto.Number.lucas
+  C The candidate odd integer to be tested for primality.
+B.3.3/5 Crypto.Number.lucas
+  status Where status is either PROBABLY PRIME or COMPOSITE.
+B.3.3/8 Crypto.Number.lucas
+  Test whether C is a perfect square (see Appendix B.4).
+B.3.3/9 Crypto.Number.lucas
+  If so, return (COMPOSITE).
+B.3.3/12 Crypto.Number.jacobi
+  to compute the Jacobi Symbol.
+B.3.3/13 Crypto.Number.lucasParameter
+  If (D/C) = 0 for any D in the sequence, return
+B.3.3/17 Crypto.Number.lucasRounds
+  Let Kr Kr – 1 … K0 be the binary expansion of K, with Kr = 1.
+B.3.3/29 Crypto.Number.lucas
+  If (U_0 = 0), then return (PROBABLY PRIME).
+B.3.3/30 Crypto.Number.lucas
+  Otherwise, return (COMPOSITE).
+B.3.3/31 Crypto.Number.half
+  Steps 6.2, 6.3.1, and 6.3.2 contain expressions of the form A/2 mod C,
+B.3.3/32 Crypto.Number.half
+  If A/2 is not an integer (i.e., A is odd), then A/2 mod C may be
 B.4/1 reader
   The following algorithm may be used to determine whether an n-bit
 B.4/2 reader
   The algorithm is given for reference purposes.
 B.4/3 reader
   Other algorithms that produce an equivalent result may be used.
+B.4/5 Crypto.Number.isSquare
+  C The integer to be checked.
+B.4/7 Crypto.Number.isSquare
+  status Where status is either PERFECT SQUARE or NOT A PERFECT SQUARE.
 B.4/24 reader
   By starting with X_0 > (1/2) Sqrt(C), ⎪X_0 − Sqrt(C)⎪is guaranteed
 B.4/25 reader
@@ -1552,24 +2558,94 @@ B.5/45 Crypto.Test.Examples.Numbers.jacobi_example
   Thus, Jacobi (0, 1) = 1, so Jacobi (2, 5) = –1×(1) = –1, and Jacobi
 B.6/1 reader
   This routine is recursive and may be used to construct a provable prime
+B.6/2 Crypto.Number.randomPrime
+  Let Hash( ) be the selected hash function and let hashlen be the length
+B.6/3 Crypto.Number.randomPrime
+  The following process or its equivalent shall be used to generate a prime
+B.6/6 Crypto.Number.randomPrime
+  1. length The length of the prime to be generated.
+B.6/7 Crypto.Number.randomPrime
+  2. input_seed The seed to be used for the generation of the requested
+B.6/9 Crypto.Number.randomPrime
+  1. status The status returned from the generation routine where status is
+B.6/10 Crypto.Number.randomPrime
+  If FAILURE is returned, then zeros are returned as the other output
+B.6/11 Crypto.Number.randomPrime
+  2. prime The requested prime.
+B.6/12 Crypto.Number.randomPrime
+  3 prime_seed A seed determined during generation.
+B.6/13 Crypto.Number.randomPrime
+  4. prime_gen_counter (Optional) A counter determined during the
+B.6/17 Crypto.Number.randomPrime, Crypto.Number.shortPrime
+  If (length ≥ 33), then go to step 14.
+B.6/20 Crypto.Number.randomPrime, Crypto.Number.shortPrime
+  Comment: Steps 5 through 7 generate a pseudorandom integer c of length
+B.6/24 Crypto.Number.randomPrime, Crypto.Number.shortPrime
+  Comment: The next steps set prime to the least odd integer greater than
+B.6/28 Crypto.Number.randomPrime, Crypto.Number.shortPrime
+  Perform a deterministic primality test on c. For example, since c is
+B.6/29 Crypto.Number.randomPrime, Crypto.Number.shortPrime
+  See Appendix B.7.
+B.6/31 Crypto.Number.randomPrime, Crypto.Number.shortPrime
+  If (c is a prime number), then
+B.6/33 Crypto.Number.randomPrime, Crypto.Number.shortPrime
+  11.2 Return (SUCCESS, prime, prime_seed {, prime_gen_counter}).
+B.6/40 Crypto.Number.randomPrime, Crypto.Number.hashesFrom
+  Comment: Steps 18 through 21 generate a pseudorandom integer x in the
+B.6/43 Crypto.Number.randomPrime, Crypto.Number.hashesFrom
+  For i = 0 to iterations do
+B.6/45 Crypto.Number.randomPrime, Crypto.Number.hashesFrom
+  20. prime_seed = prime_seed + iterations + 1.
+B.6/47 Crypto.Number.longPrime
+  Comment: Steps 22 through 25 generate a candidate prime c in the interval
+B.6/52 Crypto.Number.longPrime
+  Comment: The remaining steps test the candidate prime c for primality.
+B.6/55 Crypto.Number.longPrime
+  For i = 0 to iterations do
+B.6/57 Crypto.Number.longPrime
+  28. prime_seed = prime_seed + iterations + 1.
+B.6/62 Crypto.Number.longPrime
+  31.2 Return (SUCCESS, prime, prime_seed {, prime_gen_counter}).
 B.7/1 reader
   An integer is proven to be prime by showing that it has no prime factors
 B.7/2 out it says what others may consider
   This procedure is not recommended for testing any integers longer than 10
 B.7/3 head
   To prove that c is prime:
+B.7/5 Crypto.Number.isPrimeByDivision, Crypto.Number.hasDivisorFrom
+  Prepare a table of primes less than or equal to √c.
+B.7/6 Crypto.Number.isPrimeByDivision, Crypto.Number.hasDivisorFrom
+  This can be done by applying the sieve procedure in Appendix B.8.
+B.7/8 Crypto.Number.isPrimeByDivision, Crypto.Number.hasDivisorFrom
+  Divide c by every prime in the table.
+B.7/9 Crypto.Number.isPrimeByDivision
+  If c is divisible by one of the primes, then declare that c is composite
 B.7/10 reader
   If convenient, c may be divided by composite numbers.
 B.7/11 reader
   For example, rather than preparing a table of primes, it might be more
 B.7/12 reader
   Alternatively, rather than checking if an integer n divides c, computing
+B.7/14 Crypto.Number.isPrimeByDivision
+  Otherwise, declare that c is prime and exit.
 B.8/1 reader
   A sieve procedure is described as follows: given a sequence of integers
 B.8/2 reader
   sieve will identify the integers in the sequence that are divisible by
 B.8/3 reader
   Note that the definitions of the mathematical symbols in this process
+B.8/4 Crypto.Number.sieve
+  Start by selecting a factor base of all the primes p_j from 2 up to some
+B.8/5 reader
+  A good, typical value of L would be anywhere from 10^3 to 10^5.
+B.8/7 Crypto.Number.sieve
+  Compute S_j =Y_0 mod p_j for all p_j in the factor base.
+B.8/9 Crypto.Number.sieve
+  Initialize an array of length J + 1 to zero.
+B.8/11 Crypto.Number.sieve
+  Starting at Y_0 – S_j + p_j , let every p_j^{th} element of the array
+B.8/12 Crypto.Number.sieve
+  Do this for the entire length of the array and for every j.
 B.8/14 reader
   When finished, if the index i of the array is set to 1, then Y_0 + i −
 B.8/15 reader
@@ -1588,6 +2664,16 @@ B.8/21 reader
   If L = 10^5, the sieve will remove about 96 % of all composites.
 B.8/22 reader
   In some cases, rather than having a set of consecutive integers to sieve,
+B.8/24 Crypto.Number.sieveProgression
+  Select a factor base and initialize an array of length J + 1 to 0.
+B.8/26 Crypto.Number.sieveProgression
+  Compute S_j =Y_0 mod p_j for all p_j in the factor base.
+B.8/29 Crypto.Number.sieveProgression
+  Starting at Y_0 + r, let every p_j^{th} element of the array be set to 1
+B.8/30 Crypto.Number.sieveProgression
+  Do this for the entire length of the array and for every j. Note that the
+B.8/32 Crypto.Number.sieveProgression
+  When finished, if the index i of the array is set to 1, then Y_0 + (i −
 B.8/33 reader
   Note: The prime “2” takes the longest amount of time (M/2) to sieve
 B.8/34 reader
@@ -1596,12 +2682,128 @@ B.8/35 reader
   It is also possible to sieve the prime “3” during initialization.
 B.8/36 reader
   These optimizations can save about 1/3 of the total sieve time.
+B.9/1 Crypto.Number.withDivisors
+  This routine constructs a probable prime (a candidate for p or q) using
+B.9/4 Crypto.Number.withDivisors
+  If the constructed probable prime must satisfy the additional c mod 8
+B.9/5 Crypto.Number.withDivisors
+  nlen The desired length of n, the RSA modulus.
+B.9/6 Crypto.Number.withDivisors
+  e The public verification exponent.
 B.9/7 reader
   security_strength The minimum security strength required for random
+B.9/8 Crypto.Number.withDivisors
+  c (An optional parameter) A number from the set {1, 3, 5, 7} that may be
+B.9/10 Crypto.Number.withDivisors
+  status The status returned from the generation procedure, where status is
+B.9/11 Crypto.Number.withDivisors
+  If FAILURE is returned, then zeros are returned as the other output
+B.9/12 Crypto.Number.withDivisors
+  private_prime_factor The prime factor of n.
+B.9/13 Crypto.Number.withDivisors
+  X The random number used during the generation of the
+B.9/17 Crypto.Number.withDivisors
+  Comment: Apply the CRT so that R ≡ 1 mod 2r_1 and R ≡ –1 mod r_2.
+B.9/19 Crypto.Number.withDivisors
+  Generate a random number X using an approved random bit generator that
+B.9/21 Crypto.Number.withDivisors
+  Y = X + ((R – X) mod 2r_1r_2).
+B.9/22 Crypto.Number.withDivisors
+  Comment: Y is the first odd integer ≥ X, such that r_1 is a prime
+B.9/23 Crypto.Number.withDivisors
+  4.1 If there is an additional requirement that the computed prime is
+B.9/24 reader
+  Comment: The next steps determine the requested prime number by
+B.9/27 Crypto.Number.withDivisorsFrom
+  If (Y ≥ 2^{nlen/2}), then go to step 3.
+B.9/29 Crypto.Number.withDivisorsFrom
+  7.1 Check the primality of Y as specified in Appendix B.3.
+B.9/30 Crypto.Number.withDivisorsFrom
+  If PROBABLY PRIME is not returned, go to step 8.
+B.9/32 Crypto.Number.withDivisorsFrom
+  7.3 Return (SUCCESS, private_prime_factor, X).
+B.9/36 Crypto.Number.withDivisorsFrom
+  If the Y ≡ c mod 8 condition is required then Y = Y + (8r_1r_2),
+B.10/1 Crypto.Number.provablePrime, Crypto.Number.provableCandidates
+  The following process (or its equivalent) shall be used to generate an
 B.10/2 reader
   Note that the use of p in this specification is used generically; both
+B.10/3 Crypto.Number.provablePrime, Crypto.Number.provableCandidates
+  If a so-called “strong prime” is required, this process can generate
+B.10/4 Crypto.Number.provablePrime, Crypto.Number.provableCandidates
+  The resulting prime p will satisfy the conditions traditionally required
+B.10/5 Crypto.Number.provablePrime, Crypto.Number.provableCandidates
+  Regardless of the bit-lengths selected for p_1 and p_2, the quantity p
+B.10/6 Crypto.Number.provablePrime, Crypto.Number.provableCandidates
+  This algorithm requires that N_1 + N_2 ≤ L – ⌈L/2⌉ – 4.
+B.10/7 Crypto.Number.provablePrime, Crypto.Number.provableCandidates
+  Values for N_1 and N_2 should be chosen such that N_1 + N_2 ≤ (L/2) –
+B.10/8 Crypto.Number.provablePrime, Crypto.Number.provableCandidates
+  Let Hash be the selected hash function to be used, and let hashlen be the
+B.10/12 Crypto.Number.provablePrime, Crypto.Number.provablePrimes
+  L A positive integer equal to the requested bit-length for p. Note that
+B.10/14 Crypto.Number.provablePrime, Crypto.Number.provableCandidates
+  N_1 A positive integer equal to the requested bit-length for p_1.
+B.10/15 Crypto.Number.provablePrime, Crypto.Number.provableCandidates
+  If N_1 ≥ 2, then p_1 is an odd prime of N_1 bits; otherwise, p_1 = 1.
+B.10/16 Crypto.Number.provablePrime, Crypto.Number.provableCandidates
+  Acceptable values for N_1 ≥ 2 are provided in Table A.1
+B.10/18 Crypto.Number.provablePrime, Crypto.Number.provableCandidates
+  N_2 A positive integer equal to the requested bit-length for p_2.
+B.10/19 Crypto.Number.provablePrime, Crypto.Number.provableCandidates
+  If N_2 ≥ 2, then p_2 is an odd prime of N_2 bits; otherwise, p_2 = 1.
+B.10/20 Crypto.Number.provablePrime, Crypto.Number.provableCandidates
+  Acceptable values for N_2 ≥ 2 are provided in Table A.1
+B.10/21 Crypto.Number.provablePrime, Crypto.Number.provableCandidates
+  4. firstseed A bit string equal to the first seed to be used.
+B.10/22 Crypto.Number.provablePrime, Crypto.Number.provableCandidates
+  5. e The public verification exponent.
+B.10/24 Crypto.Number.provablePrime, Crypto.Number.provableCandidates
+  1. status The status returned from the generation procedure, where status
+B.10/25 Crypto.Number.provablePrime, Crypto.Number.provableCandidates
+  If FAILURE is returned, then zeros are returned as the other output
+B.10/26 Crypto.Number.provablePrime, Crypto.Number.provableCandidates
+  2. p, p_1, p_2 The required prime p, along with p_1 and p_2 having the
+B.10/27 Crypto.Number.provablePrime, Crypto.Number.provableCandidates
+  3. pseed A seed determined during generation.
+B.10/30 Crypto.Number.provablePrime, Crypto.Number.provablePrimes
+  If L, N_1, and N_2 are not acceptable, then return (FAILURE, 0, 0, 0, 0).
+B.10/31 Crypto.Number.provablePrime, Crypto.Number.provableCandidates
+  Comment: Generate p_1 and p_2, as well as the prime p_0.
+B.10/36 Crypto.Number.provablePrime, Crypto.Number.provableCandidates
+  3.1 Using N_1 as the length and firstseed as the input_seed, use the
+B.10/37 Crypto.Number.provablePrime, Crypto.Number.provableCandidates
+  3.2 If FAILURE is returned, then return (FAILURE, 0, 0, 0, 0).
+B.10/42 Crypto.Number.provablePrime, Crypto.Number.provableCandidates
+  5.1 Using N_2 as the length and p_2seed as the input_seed, use the random
+B.10/43 Crypto.Number.provablePrime, Crypto.Number.provableCandidates
+  5.2 If FAILURE is returned, then return (FAILURE, 0, 0, 0, 0).
+B.10/45 Crypto.Number.provablePrime, Crypto.Number.provableCandidates
+  Using ⌈L / 2⌉ + 1 as the length and p_0seed as the input_seed, use
+B.10/46 Crypto.Number.provablePrime, Crypto.Number.provableCandidates
+  If FAILURE is returned, then return (FAILURE, 0, 0, 0, 0).
+B.10/47 Crypto.Number.provablePrime, Crypto.Number.provableCandidates
+  Comment: Generate a (strong) prime p in the interval [(√2 )(2^{L−1}),
+B.10/54 Crypto.Number.provablePrime, Crypto.Number.provableCandidates
+  For i = 0 to iterations do
+B.10/56 Crypto.Number.provablePrime, Crypto.Number.provableCandidates
+  12. pseed = pseed + iterations + 1.
+B.10/58 Crypto.Number.provablePrime, Crypto.Number.provableCandidates
+  Comment: Generate a candidate for the prime p.
+B.10/60 Crypto.Number.provablePrime, Crypto.Number.provableCandidates
+  Compute y in the interval [1, p_2] such that ( y p_0 p_1 – 1) = 0 mod
+B.10/64 Crypto.Number.provablePrime, Crypto.Number.provableCandidates
+  Comment: p satisfies 0 = ( p–1) mod (2p_0 p_1) and 0 = ( p+1) mod p_2.
+B.10/68 Crypto.Number.provablePrime, Crypto.Number.provableCandidates
+  Comment: Choose an integer a in the interval [2, p – 2].
+B.10/70 Crypto.Number.provablePrime, Crypto.Number.provableCandidates
+  19.2 For i = 0 to iterations do
 B.10/74 head
   Comment: Test p for primality:
+B.10/76 Crypto.Number.provablePrime, Crypto.Number.provableCandidates
+  19.6 If 1 = GCD(z – 1, p) and 1 = z^{p_0} mod p, then return (SUCCESS,
+C/1 reader
+  (Informative)
 C.1/1 reader
   The ideas of [26] were applied to estimate p_{k,t} , the probability that
 C.1/2 reader
@@ -1610,23 +2812,23 @@ C.1/3 reader
   Following Pomerance et al., p_{k,t} can be (over) estimated by the ratio
 C.1/4 reader
   Using [26], it is possible to compute an upper bound for p_{k,t} as a
-C.1/5 reader
+C.1/5 Crypto.Number.roundsFor
   The following is an algorithm for computing t:
-C.1/6 reader
+C.1/6 Crypto.Number.roundsFor
   1. For t = 1, 2 … ⌈–log_2(p_{target})/2⌉
-C.1/7 reader
+C.1/7 Crypto.Number.roundsFor
   1.1 For M = 3, 4 …⌊2√(k − 1) − 1⌋ (1)
-C.1/8 reader
+C.1/8 Crypto.Number.roundsFor
   1.1.1 Compute p_{k,t} as in (2).
-C.1/9 reader
+C.1/9 Crypto.Number.roundsFor
   1.1.2 If p_{k,t} ≤ p_{target}
-C.1/10 reader
+C.1/10 Crypto.Number.roundsFor
   1.1.2.1 Accept t.
-C.1/11 reader
+C.1/11 Crypto.Number.roundsFor
   1.1.2.2 Stop.
-C.1/12 reader
+C.1/12 Crypto.Number.roundsFor
   In (1), k is the bit length of the candidate primes, and (2) is as
-C.1/13 reader
+C.1/13 Crypto.Number.roundsFor
   p_{k,t} = 2.00743 ∙ ln (2) ∙ k ∙ 2^{−k} [2^{k−2−Mt} +
 C.1/14 reader
   Using this expression for t, the following methodologies are used for
@@ -1636,9 +2838,9 @@ C.1/16 reader
   The probability that a composite number survives t rounds of Miller-Rabin
 C.1/17 reader
   Ordinarily, the latter probability is the one that should be of most
-C.1/18 reader
+C.1/18 Crypto.Number.roundsForAny
   However, for sufficiently large k (e.g., k ≥ 51), it can be shown that
-C.1/19 reader
+C.1/19 Crypto.Number.roundsForAny
   In such cases, t = ⌈–log_2(p_{target})/2⌉ rounds of Miller-Rabin
 C.2/1 reader
   When generating primes for the RSA signature algorithm, it is still very
@@ -1710,3 +2912,7 @@ E/19 reader
   • The option to generate elliptic curves (besides those specified in SP
 E/20 reader
   Similarly, users are not given the option to generate their own base
+correction_1 Crypto.Ecdsa.deterministicNumber
+correction_2 Crypto.Ecdsa.deterministicNumber
+correction_3 reader
+correction_4 Crypto.Number.leastPrime, Crypto.Number.provablePrime

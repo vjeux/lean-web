@@ -13,16 +13,19 @@
 # run says the same.
 
 run all
+run base_points_of_seeds
 run certificate_departures_cases
 run certificate_extensions_cases
 run certificate_paths_cases
 run cose_key_cases
 run curve_signature_cases
+run curves_are_valid
 run curves_hold
 run curves_written_out
 run dsa_1024_examples
 run dsa_2048_examples
 run dsa_end_entity
+run each_parameter_is_checked
 run ec_private_key_cases
 run ed25519_key
 run edwards448_holds
@@ -32,17 +35,24 @@ run end_entity
 run ephemeral_pairs
 run groups_cases
 run key_cases
+run key_pairs
+run maps_of_rfc7748
+run multiples_agree
 run named_groups
 run oakley_groups
 run openssl_agrees
 run openssl_identifiers
+run other_shapes_hold
 run password_cases
 run path_search_cases
 run pkcs3_keys
+run points_are_a_group
+run primes_of_old_editions
 run private_key_info_cases
 run revocation_cases
 run revocation_list
 run rsa_private_key_cases
+run seeds_fit
 run self_signed_ca
 run server_names_cases
 run slh_limits
@@ -50,5 +60,6 @@ run slh_round_trip
 run slh_sizes
 run smtp_utf8_mailbox
 run tables_of_every_field
+run weak_curves_are_refused
 run web_key_numbers
 run x25519_certificate

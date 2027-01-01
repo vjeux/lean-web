@@ -114,6 +114,8 @@
   Multiplicative inverses can be calculated using the extended Euclidean
 2.1.1/16 Crypto.Field
   Division and subtraction are defined in terms of additive and
+2.1.1/17 Crypto.Ec.levels, Crypto.Ec.BaseField.isFor
+  Here the prime finite fields F_p used should have:
 2.1.1/19 reader
   This restriction is designed to facilitate interoperability, while
 2.1.1/20 reader
@@ -152,6 +154,12 @@
   Multiplicative inverses can be calculated using the polynomial version of
 2.1.2/17 Crypto.Ec.BaseField.sub, Crypto.Ec.BaseField.div
   Division and subtraction are defined in terms of additive and
+2.1.2/18 Crypto.Ec.binaryFields, Crypto.Ec.BaseField.isFor
+  Here the characteristic 2 finite fields F_{2^m} used should have:
+2.1.2/19 Crypto.Ec.binaryFields
+  m ∈ {163, 233, 239, 283, 409, 571}
+2.1.2/20 Crypto.Ec.binaryFields
+  and addition and multiplication in F_{2^m} should be performed using one
 2.1.2/21 reader
   As before this restriction is designed to facilitate interoperability
 2.1.2/22 head
@@ -264,6 +272,8 @@
   The result of this scalar multiplication is denoted kP.
 2.2.1/35 reader
   Scalar multiplication of elliptic curve points can be computed
+2.2.2/1 Crypto.Ec.Domain.isSmooth
+  Let F_{2^m} be a characteristic 2 finite field, and let a, b ∈ F_{2^m}
 2.2.2/2 head
   Then a (non-supersingular) elliptic curve E(F_{2^m}) over F_{2^m} defined
 2.2.2/3 Crypto.Ec.Domain.right, Crypto.Ec.Domain.isOn
@@ -308,6 +318,8 @@
   Then (x_1, y_1) + (x_1, y_1) = (x_3, y_3), where:
 2.2.2/28 Crypto.Ec.Domain.add
   x_3 = λ^2 + λ + a in F_{2^m}, y_3 = x_1^2 + (λ + 1)x_3 in F_{2^m}, and
+2.2.2/29 Crypto.Ec.Domain.add
+  The set of points on E(F_{2^m}) forms an abelian group under this
 2.2.2/30 reader
   Notice that the addition rule can always be computed efficiently using
 2.2.2/31 reader
@@ -344,16 +356,48 @@
   2.3.9
 2.3/14 reader
   Figure 1: Converting between Data Types
+2.3.1/1 Crypto.Bits.ofList
+  Bit strings should be converted to octet strings as described in this
 2.3.1/2 reader
   Informally the idea is to pad the bit string with 0’s on the left to
 2.3.1/3 head
   Formally the conversion routine is specified as follows:
+2.3.1/4 Crypto.Bits.ofList
+  Input: A bit string B of length blen bits.
+2.3.1/5 Crypto.Bits.ofList
+  Output: An octet string M of length mlen = ⌈blen/8⌉ octets.
+2.3.1/6 Crypto.Bits.ofList
+  Actions: Convert the bit string B = B_0B_1 . . . B_{blen−1} to an octet
+2.3.1/7 Crypto.Bits.ofList
+  1. For 0 < i ≤ mlen − 1, let:
+2.3.1/8 Crypto.Bits.ofList
+  M_i = B_{blen−8−8(mlen−1−i)}B_{blen−7−8(mlen−1−i)} . . .
+2.3.1/10 Crypto.Bits.ofList
+  Let M_0 have its leftmost 8(mlen) − blen bits set to 0, and its
+2.3.1/13 Crypto.Bits.ofList
+  B_{8−8(mlen)+blen−1}.
+2.3.1/14 Crypto.Bits.ofList
+  3. Output M.
+2.3.2/1 Crypto.Bits.toList
+  Octet strings should be converted to bit strings as described in this
 2.3.2/2 reader
   Informally the idea is simply to view the octet string as a bit string
 2.3.2/3 head
   Formally the conversion routine is specified as follows:
+2.3.2/4 Crypto.Bits.toList
+  Input: An octet string M of length mlen octets.
+2.3.2/5 Crypto.Bits.toList
+  Output: A bit string B of length blen = 8(mlen) bits.
+2.3.2/6 Crypto.Bits.toList
+  Actions: Convert the octet string M = M_0M_1 .
+2.3.2/9 Crypto.Bits.toList
+  M_{mlen−1} to a bit string B = B_0B_1 .
 2.3.2/12 head
   B_{blen−1} as follows:
+2.3.2/13 Crypto.Bits.toList
+  1. For 0 ≤ i ≤ mlen − 1, set: B_{8i}B_{8i+1} . . . B_{8i+7} = M_i.
+2.3.2/14 Crypto.Bits.toList
+  2. Output B.
 2.3.3/1 Crypto.Point.encode
   Elliptic curve points should be converted to octet strings as described
 2.3.3/2 Crypto.Point.encode
@@ -560,10 +604,30 @@
   x = ∑_{i=0}^{mlen−1} 2^{8(mlen−1−i)}M_i.
 2.3.8/13 Crypto.toNatBE
   2. Output x.
+2.3.9/1 Crypto.Ec.BaseField.integer
+  Field elements should be converted to integers as described in this
+2.3.9/2 Crypto.Ec.BaseField.integer
+  Informally the idea is that, if the field is F_p no conversion is
 2.3.9/3 head
   Formally the conversion routine is specified as follows:
+2.3.9/4 Crypto.Ec.BaseField.integer
+  Input: An element a of the field F_q.
+2.3.9/5 Crypto.Ec.BaseField.integer
+  Output: An integer x.
 2.3.9/6 head
   Actions: Convert the field element a to an integer x as follows:
+2.3.9/8 Crypto.Ec.BaseField.integer
+  If q = p is an odd prime, then a must be an integer in the interval [0, p
+2.3.9/9 Crypto.Ec.BaseField.integer
+  Output x = a.
+2.3.9/11 Crypto.Ec.BaseField.integer
+  If q = 2^m, then a must be a binary polynomial of degree at most m−1
+2.3.9/12 Crypto.Ec.BaseField.integer
+  Set:
+2.3.9/13 Crypto.Ec.BaseField.integer
+  x = ∑_{i=0}^{m−1} 2^ia_i.
+2.3.9/14 Crypto.Ec.BaseField.integer
+  Output x.
 3/1 reader
   This section describes the various cryptographic components that are used
 3/2 reader
@@ -572,10 +636,14 @@
   The operation of each of the public-key cryptographic schemes described
 3.1/2 reader
   This section addresses the provision of elliptic curve domain parameters.
+3.1/3 head
+  It describes what elliptic curve domain parameters are, how they should
 3.1/4 reader
   Two types of elliptic curve domain parameters may be used: elliptic curve
 3.1/5 reader
   Section 3.1.1 describes elliptic curve domain parameters over F_p, and
+3.1/6 Crypto.Ec.coefficients, Crypto.Ec.Domain.baseOfSeed
+  Elliptic curve domain parameters can be verifiably random, which means
 3.1.1/1 Crypto.Curve
   Elliptic curve domain parameters over F_p are a sextuple:
 3.1.1/2 Crypto.Curve
@@ -590,28 +658,100 @@
   Elliptic curve domain parameters over F_p precisely specify an elliptic
 3.1.1/7 reader
   This is necessary to precisely define public-key cryptographic schemes
+3.1.1/8 Crypto.Ec.Domain
+  If the elliptic curve domain parameters T are verifiably random, as
 3.1.1/9 reader
   Section 3.1.1.1 describes how to generate elliptic curve domain
+3.1.1.1/1 out nothing that a browser or Node does reaches it
+  Elliptic curve domain parameters over F_p should be generated as follows:
+3.1.1.1/2 out nothing that a browser or Node does reaches it
+  Input: The approximate security level in bits required from the elliptic
+3.1.1.1/3 out nothing that a browser or Node does reaches it
+  Optionally, a seed value S.
 3.1.1.1/4 head
   Output: Elliptic curve domain parameters over F_p:
+3.1.1.1/5 out nothing that a browser or Node does reaches it
+  T = (p, a, b, G, n, h)
+3.1.1.1/6 out nothing that a browser or Node does reaches it
+  such that taking logarithms on the associated elliptic curve requires
 3.1.1.1/7 head
   Actions: Generate elliptic curve domain parameters over F_p as follows:
+3.1.1.1/9 Crypto.Ec.levels, Crypto.Ec.BaseField.isFor
+  Select a prime p such that ⌈log_2 p⌉ = 2t if 80 < t < 256, such that
+3.1.1.1/11 Crypto.Ec.Domain
+  Select elements a, b ∈ F_p to determine the elliptic curve E(F_p)
+3.1.1.1/12 Crypto.Ec.Domain
+  E : y^2 ≡ x^3 + ax + b (mod p),
 3.1.1.1/13 head
   a base point G = (x_G, y_G) on E(F_p), a prime n which is the order of G,
+3.1.1.1/14 Crypto.Ec.Domain.isSmooth
+  • 4a^3 + 27b^2 ≢ 0(mod p).
+3.1.1.1/15 Crypto.Ec.Domain.isValid
+  • #E(F_p) ≠ p.
+3.1.1.1/16 Crypto.Ec.Domain.isValid
+  • p^B ≢ 1(mod n) for all 1 ≤ B < 100.
+3.1.1.1/17 Crypto.Ec.Domain.isValid
+  • h ≤ 2^{t/8}.
+3.1.1.1/18 out nothing that a browser or Node does reaches it
+  • n − 1 and n + 1 should each have a large prime factor r, which is
+3.1.1.1/19 Crypto.Ec.coefficients, Crypto.Ec.Domain.baseOfSeed
+  If seed S is provided, then the coefficient pair (a, b), or the point G,
+3.1.1.1/20 out nothing that a browser or Node does reaches it
+  3. Output T = (p, a, b, G, n, h).
 3.1.1.1/21 reader
   This primitive allows any of the known curve selection methods to be used
+3.1.1.1/22 out it says what others may consider
+  However to foster interoperability it is strongly recommended that
 3.1.1.1/23 reader
   See Appendix B for further discussion.
 3.1.1.2/1 reader
   Frequently, it is either necessary or desirable for an entity using
+3.1.1.2/2 reader
+  There are four acceptable methods for an entity U to receive an assurance
+3.1.1.2/3 reader
+  At least one of the methods must be supplied, although in many cases
 3.1.1.2/4 head
   The four acceptable methods are:
+3.1.1.2/6 Crypto.Ec.Domain.isValid
+  Entity U performs validation of the elliptic curve domain parameters over
+3.1.1.2/8 out it says what others may consider
+  Entity U generates the elliptic curve domain parameters over F_p itself
+3.1.1.2/10 out it says what others may consider
+  Entity U receives assurance in an authentic manner that a party trusted
+3.1.1.2/12 out it says what others may consider
+  Entity U receives assurance in an authentic manner that a party trusted
 3.1.1.2/13 reader
   Usually when entity U accepts another party’s assurance that elliptic
+3.1.1.2.1/1 Crypto.Ec.Domain.isValid
+  The elliptic curve domain parameters over F_p validation primitive should
 3.1.1.2.1/2 head
   Input: Elliptic curve domain parameters over F_p:
+3.1.1.2.1/4 Crypto.Ec.levels, Crypto.Ec.Domain.isValid
+  along with an integer t ∈ {80, 112, 128, 192, 256} which is the
+3.1.1.2.1/5 Crypto.Ec.Domain.isOfSeed
+  Optionally, a seed value S.
+3.1.1.2.1/6 Crypto.Ec.Domain.isValid
+  Output: An indication of whether the elliptic curve domain parameters are
 3.1.1.2.1/7 head
   Actions: Validate the elliptic curve domain parameters over F_p as
+3.1.1.2.1/9 Crypto.Ec.BaseField.isFor, Crypto.Ec.levels
+  Check that p is an odd prime such that ⌈log_2 p⌉ = 2t if 80 < t <
+3.1.1.2.1/11 Crypto.Ec.Domain.isValid
+  Check that a, b, x_G, and y_G are integers in the interval [0, p − 1].
+3.1.1.2.1/15 Crypto.Ec.Domain.isValid
+  Check that n is prime.
+3.1.1.2.1/18 Crypto.Ec.Domain.isValid
+  Check that nG = O.
+3.1.1.2.1/20 Crypto.Ec.Domain.isValid
+  Check that p^B ≢ 1(mod n) for all 1 ≤ B < 100, and that n ≠ p.
+3.1.1.2.1/22 Crypto.Ec.Domain.isValid
+  If any of the checks fail, output “invalid”, otherwise output
+3.1.1.2.1/23 reader
+  Step 8 above excludes the known weak classes of curves which are
+3.1.1.2.1/24 reader
+  See Appendix B for further discussion.
+3.1.1.2.1/25 Crypto.Ec.Domain.isOfSeed, Crypto.Ec.Domain.baseOfSeed
+  If the elliptic curve domain parameters have been generated verifiably at
 3.1.2/1 head
   Elliptic curve domain parameters over F_{2^m} are a septuple:
 3.1.2/2 Crypto.Ec.Domain
@@ -630,28 +770,104 @@
   If the elliptic curve domain parameters T are verifiably random, as
 3.1.2/9 reader
   Section 3.1.2.1 describes how to generate elliptic curve domain
+3.1.2.1/1 out nothing that a browser or Node does reaches it
+  Elliptic curve domain parameters over F_{2^m} should be generated as
+3.1.2.1/2 out nothing that a browser or Node does reaches it
+  Input: The approximate security level in bits required from the elliptic
+3.1.2.1/3 out nothing that a browser or Node does reaches it
+  Optionally, a seed value S.
 3.1.2.1/4 head
   Output: Elliptic curve domain parameters over F_{2^m}:
+3.1.2.1/5 out nothing that a browser or Node does reaches it
+  T = (m, f(x), a, b, G, n, h)
+3.1.2.1/6 out nothing that a browser or Node does reaches it
+  such that taking logarithms on the associated elliptic curve requires
 3.1.2.1/7 head
   Actions: Generate elliptic curve domain parameters over F_{2^m} as
+3.1.2.1/9 Crypto.Ec.levels
+  Let t^′ denote the smallest integer greater than t in the set {112,
+3.1.2.1/10 Crypto.Ec.BaseField.isFor, Crypto.Ec.binaryFields
+  Select m ∈ {163, 233, 239, 283, 409, 571} such that 2t < m < 2t^′ to
+3.1.2.1/12 Crypto.Ec.binaryFields
+  Select a binary irreducible polynomial f(x) of degree m from Table 1 in
+3.1.2.1/14 Crypto.Ec.Domain
+  Select elements a, b ∈ F_{2^m} to determine the elliptic curve
+3.1.2.1/15 Crypto.Ec.Domain
+  E : y^2 + xy = x^3 + ax^2 + b in F_{2^m},
 3.1.2.1/16 head
   a base point G = (x_G, y_G) on E(F_{2^m}), a prime n which is the order
+3.1.2.1/17 Crypto.Ec.Domain.isSmooth
+  • b ≠ 0 in F_{2^m}.
+3.1.2.1/18 Crypto.Ec.Domain.isValid
+  • #E(F_{2^m}) ≠ 2^m.
+3.1.2.1/19 Crypto.Ec.Domain.isValid
+  • 2^B ≢ 1(mod n) for all 1 ≤ B < 100m.
+3.1.2.1/20 Crypto.Ec.Domain.isValid
+  • h ≤ 2^{t/8}.
+3.1.2.1/21 out nothing that a browser or Node does reaches it
+  • n − 1 and n + 1 should each have a large prime factor r, which is
+3.1.2.1/22 Crypto.Ec.coefficients, Crypto.Ec.Domain.baseOfSeed
+  If seed value S is provided, then coefficient pair (a, b), or point G, or
 3.1.2.1/23 reader
   See Section 3.1.3.
+3.1.2.1/24 out nothing that a browser or Node does reaches it
+  4. Output T = (m, f(x), a, b, G, n, h).
 3.1.2.1/25 reader
   This primitive also allows any of the known curve selection methods to be
+3.1.2.1/26 out it says what others may consider
+  However to foster interoperability it is strongly recommended that
 3.1.2.1/27 reader
   See Appendix B for further discussion.
 3.1.2.2/1 reader
   Frequently, it is either necessary or desirable for an entity using
+3.1.2.2/2 reader
+  There are four acceptable methods for an entity U to receive an assurance
+3.1.2.2/3 reader
+  At least one of the methods must be supplied, although in many cases
 3.1.2.2/4 head
   The four acceptable methods are:
+3.1.2.2/6 Crypto.Ec.Domain.isValid
+  Entity U performs validation of the elliptic curve domain parameters over
+3.1.2.2/8 out it says what others may consider
+  Entity U generates the elliptic curve domain parameters over F_{2^m}
+3.1.2.2/10 out it says what others may consider
+  Entity U receives assurance in an authentic manner that a party trusted
+3.1.2.2/12 out it says what others may consider
+  Entity U receives assurance in an authentic manner that a party trusted
 3.1.2.2/13 reader
   Usually when entity U accepts another party’s assurance that elliptic
+3.1.2.2.1/1 Crypto.Ec.Domain.isValid
+  The elliptic curve domain parameters over F_{2^m} validation primitive
 3.1.2.2.1/2 head
   Input: Elliptic curve domain parameters over F_{2^m}:
+3.1.2.2.1/4 Crypto.Ec.levels, Crypto.Ec.Domain.isValid
+  along with an integer t ∈ {80, 112, 128, 192, 256} which is the
+3.1.2.2.1/5 Crypto.Ec.Domain.isValid
+  Output: An indication of whether the elliptic curve domain parameters are
 3.1.2.2.1/6 head
   Actions: Validate the elliptic curve domain parameters over F_{2^m} as
+3.1.2.2.1/8 Crypto.Ec.levels
+  Let t^′ denote the smallest integer greater than t in the set {112,
+3.1.2.2.1/9 Crypto.Ec.BaseField.isFor, Crypto.Ec.binaryFields
+  Check that m is an integer in the set {163, 233, 239, 283, 409, 571} such
+3.1.2.2.1/11 Crypto.Ec.BaseField.isFor, Crypto.Ec.binaryFields
+  Check that f(x) is a binary irreducible polynomial of degree m which is
+3.1.2.2.1/13 Crypto.Ec.Domain.isValid
+  Check that a, b, x_G, and y_G are binary polynomials of degree m − 1 or
+3.1.2.2.1/17 Crypto.Ec.Domain.isValid
+  Check that n is prime.
+3.1.2.2.1/20 Crypto.Ec.Domain.isValid
+  Check that nG = O.
+3.1.2.2.1/22 Crypto.Ec.Domain.isValid
+  Check that 2^B ≢ 1(mod n) for all 1 ≤ B < 100m, and that nh ≠ 2^m.
+3.1.2.2.1/24 Crypto.Ec.Domain.isValid
+  If any of the checks fail, output “invalid”, otherwise output
+3.1.2.2.1/25 reader
+  Step 9 above excludes the known weak classes of curves which are
+3.1.2.2.1/26 reader
+  See Appendix B for further discussion.
+3.1.2.2.1/27 Crypto.Ec.Domain.isOfSeed, Crypto.Ec.Domain.baseOfSeed
+  If the elliptic curve domain parameters have been generated verifiably at
 3.1.3/1 reader
   The section specifies how to derive from a seed S the elliptic curve
 3.1.3/2 reader
@@ -662,14 +878,62 @@
   In the second routine, the user is given the seed from another user who
 3.1.3/5 reader
   The user then re-runs the routine either to recover the elliptic curve or
+3.1.3.1/1 Crypto.Ec.coefficients
+  Input: A “seed” octet string S of length g/8 octets, field size q,
+3.1.3.1/2 Crypto.Ec.coefficients
+  Output: A field element b ∈ F_q or “failure”.
 3.1.3.1/3 head
   Actions: Generate the element b as follows:
+3.1.3.1/8 Crypto.Ec.numberOfSeed
+  Let k = m − st if q is even, and let k = m − st − 1 if q is odd.
+3.1.3.1/10 Crypto.Ec.numberOfSeed
+  Convert S to an integer s_0.
+3.1.3.1/12 Crypto.Ec.numberOfSeed
+  For j from 0 to s, do the following:
+3.1.3.1/15 Crypto.Ec.numberOfSeed
+  Let S_j be the integer s_j converted to a octet string of length g/8
+3.1.3.1/18 Crypto.Ec.numberOfSeed
+  Convert H_j to an integer e_j.
+3.1.3.1/21 Crypto.Ec.numberOfSeed
+  Convert e to a field element as follows:
+3.1.3.1/23 Crypto.Ec.numberOfSeed
+  Convert e to an octet string E of length mlen = ⌈(log_2 q)/8⌉ octets.
+3.1.3.1/25 Crypto.Ec.numberOfSeed
+  Convert E to a field element r ∈ F_q.
 3.1.3.1/27 head
   If q is even, then do as follows:
+3.1.3.1/29 Crypto.Ec.coefficients
+  If r = 0, then output “failure” and stop.
+3.1.3.1/31 Crypto.Ec.coefficients
+  If r ≠ 0, then output b = r ∈ F_q and stop.
 3.1.3.1/33 head
   If q is odd, then do as follows:
+3.1.3.1/35 Crypto.Ec.coefficients
+  If a = 0, then output “failure” and stop.
+3.1.3.1/37 Crypto.Ec.coefficients
+  If 4r + 27 = 0 in F_q, then output “failure” and stop.
+3.1.3.1/39 Crypto.Ec.coefficients
+  If a^3/r does not have a square root in F_q, then output “failure”
+3.1.3.2/1 Crypto.Ec.Domain.baseOfSeed
+  Input: A “seed” octet string S of length g/8 octets, field size q,
+3.1.3.2/2 Crypto.Ec.Domain.baseOfSeed
+  Output: An elliptic curve point G or “failure”.
 3.1.3.2/3 head
   Actions: Generate an elliptic curve point G as follows:
+3.1.3.2/5 Crypto.Ec.Domain.baseOfSeed
+  Let A = 4261736520706F696E74_{16}, which is the octet string associated
+3.1.3.2/7 Crypto.Ec.Domain.baseOfSeed
+  Let B = 01_{16}, an octet string of length 1.
+3.1.3.2/10 Crypto.Ec.Domain.baseOfSeed
+  Convert integer c to an octet string C of length 1 + ⌊log_{256}(c)⌋.
+3.1.3.2/13 Crypto.Ec.Domain.baseOfSeed
+  Convert H to an integer e.
+3.1.3.2/17 Crypto.Ec.Domain.baseOfSeed
+  Convert integer u to a field element x ∈ F_q.
+3.1.3.2/19 Crypto.Ec.Domain.baseOfSeed
+  Recover a y-coordinate from the compressed point information (x, z), as
+3.1.3.2/21 Crypto.Ec.Domain.baseOfSeed
+  If there is no valid y, then increment c and go back to Step 4.
 3.2/1 reader
   All the public-key cryptographic schemes described in this document use
 3.2/2 Crypto.Curve.publicKey
@@ -926,10 +1190,42 @@
   To promote interoperability, the choice of hash function for message
 3.5/29 reader
   Exceptions may be made, primarily for efficiency or backwards
+3.5/30 reader
+  For clarity in the remainder of this section, the generic operation of
+3.5/31 Crypto.Hash.sha1, Crypto.Hash.sha224, Crypto.Hash.sha256, Crypto.Hash.sha384, Crypto.Hash.sha512
+  The values of hashlen, used below, for the hash functions SHA-1, SHA-224,
+3.5/32 Crypto.Hash
+  The value of hashmaxlen, used below, for the hash functions SHA-1,
+3.5/33 head
+  Hash values should be calculated as follows:
+3.5/34 Crypto.Hash, Crypto.Hash.digest
+  Setup: Select one of the approved hash functions.
+3.5/35 Crypto.Hash, Crypto.Hash.digest
+  Let Hash denote the hash function chosen, hashlen denote the length in
+3.5/36 Crypto.Hash, Crypto.Hash.digest
+  Input: The input to the hash function is an octet string M.
+3.5/37 Crypto.Hash, Crypto.Hash.digest
+  Output: The hash value H = Hash(M) which is an octet string of length
 3.5/38 head
   Actions: Calculate the hash value H as follows:
 3.5/40 head
   Check that M is less than hashmaxlen octets long — i.e. check that:
+3.5/41 Crypto.Hash
+  |M| < hashmaxlen.
+3.5/42 Crypto.Hash
+  If |M| ≥ hashmaxlen, output “invalid” and stop.
+3.5/44 Crypto.Bits.toList
+  Convert M to a bit string M̄ using the conversion routine specified in
+3.5/46 Crypto.Hash, Crypto.Hash.digest
+  Calculate the hash value H̄ corresponding to M̄ using the selected hash
+3.5/47 Crypto.Hash, Crypto.Hash.digest
+  H̄ = H̅a̅s̅h̅(M̄).
+3.5/48 Crypto.Hash, Crypto.Hash.digest
+  where H̅a̅s̅h̅ is the hash function algorithm as defined with bit
+3.5/50 Crypto.Bits.ofList
+  Convert H̄ to an octet string H using the conversion routine specified
+3.5/51 Crypto.Hash, Crypto.Hash.digest
+  5. Output H.
 3.10/1 out it says what others may consider
   Cryptographic keys must be generated in a way that prevents an adversary
 3.10/2 out it says what others may consider
@@ -1006,6 +1302,26 @@
   Initialization and reseeding are not specified here at this time.
 3.10.2.1/9 reader
   For these operations, see the other specifications of the “Dual EC
+3.10.2.1/10 out nothing that a browser or Node does reaches it
+  Elliptic points over binary fields in the Dual EC RNG are represented
+3.10.2.1.1/1 out nothing that a browser or Node does reaches it
+  3.10.2.1.1 Output Block This is an internal operation of the Dual EC RNG.
+3.10.2.1.1/2 out nothing that a browser or Node does reaches it
+  Compute (x_1, y_1) = sP and (x_2, y_2) = sQ.
+3.10.2.1.1/3 out nothing that a browser or Node does reaches it
+  Convert x_1 to an integer s^′, which becomes the new state.
+3.10.2.1.1/4 out nothing that a browser or Node does reaches it
+  Convert x_2 to a bit string b. Take the rightmost outlen bits of b to
+3.10.2.1.1/5 out nothing that a browser or Node does reaches it
+  If the elliptic curve is defined over the finite field F_{2^m} with m =
+3.10.2.1.2/1 out nothing that a browser or Node does reaches it
+  3.10.2.1.2 Output Bit String This is the main external operation of the
+3.10.2.1.2/2 out nothing that a browser or Node does reaches it
+  To generate a bit string of k bits, obtain successive output blocks r_0,
+3.10.2.1.2/5 out nothing that a browser or Node does reaches it
+  , r_j until their combined length exceeds k. Concatenate the blocks and
+3.10.3/2 Crypto.Number.byWholeRounds
+  For full security, these integers should have a probability distribution
 3.10.3/3 reader
   (Otherwise, a variety of attacks may become possible.)
 3.10.3/4 reader
@@ -1016,6 +1332,18 @@
   One of the following process may be used to convert a random bit string
 3.10.3/7 reader
   One of the methods [800-90, §B.5.1] from NIST Special Publication 800-90
+3.10.3/8 Crypto.Number.fromWholeRounds, Crypto.Number.byWholeRounds
+  The following alternative method may also be used.
+3.10.3/9 Crypto.Number.fromWholeRounds, Crypto.Number.byWholeRounds
+  To generate a random integer k in the interval [1, n − 1], choose a
+3.10.3/10 Crypto.Number.fromWholeRounds, Crypto.Number.byWholeRounds
+  Convert B to an integer b, which will be in the interval [0, 2^m − 1].
+3.10.3/11 Crypto.Number.fromWholeRounds, Crypto.Number.byWholeRounds
+  Let q = ⌊2^m/(n − 1)⌋.
+3.10.3/12 Crypto.Number.fromWholeRounds, Crypto.Number.byWholeRounds
+  If b < q(n − 1), then let k = 1 + (b mod n − 1).
+3.10.3/13 Crypto.Number.fromWholeRounds, Crypto.Number.byWholeRounds
+  If b ≥ q(n − 1), then select another B.
 3.11/1 reader
   Data protected with cryptography today may continue to need protection in
 3.11/2 reader
@@ -1066,6 +1394,32 @@
   It is designed to be existentially unforgeable, even in the presence of
 4.1/3 reader
   The setup procedure for ECDSA is specified in Section 4.1.1, the key
+4.1.1/1 head
+  Entities U and V must perform the following setup procedure to prepare to
+4.1.1/3 Crypto.Ec.Ecdsa.sign
+  Entity U should establish which of the hash functions supported in
+4.1.1/4 Crypto.Ec.Ecdsa.sign
+  Let Hash denote the hash function chosen, and hashlen denote the length
+4.1.1/6 Crypto.Ec.Domain
+  Entity U should establish elliptic curve domain parameters T = (p, a, b,
+4.1.1/7 out it says what others may consider
+  The elliptic curve domain parameters T should be generated using the
+4.1.1/8 Crypto.Ec.Domain.isValid
+  Entity U should receive an assurance that the elliptic curve domain
+4.1.1/10 Crypto.Ec.Ecdsa.verify
+  Entity V should obtain in an authentic manner the hash function Hash and
+4.1.1/11 Crypto.Ec.Domain.isValid
+  Entity V must receive an assurance that the elliptic curve domain
+4.1.2/1 head
+  Entities U and V must perform the following key deployment procedure to
+4.1.2/3 Crypto.Ec.Domain.publicKey, Crypto.Number.keyPair
+  Entity U should establish an elliptic curve key pair (d_U, Q_U)
+4.1.2/4 Crypto.Ec.Domain.publicKey, Crypto.Number.keyPair
+  The key pair should be generated using the primitive specified in Section
+4.1.2/6 Crypto.Ec.Ecdsa.verify
+  Entity V should obtain in an authentic manner the elliptic curve public
+4.1.2/7 Crypto.Ec.Domain.isPublicKey
+  Entity V must receive an assurance that the elliptic curve public key Q_U
 4.1.3/1 Crypto.Ecdsa.sign
   Entity U must sign messages using ECDSA using the keys and parameters
 4.1.3/2 Crypto.Ecdsa.sign
@@ -1180,6 +1534,10 @@
   A signer U may verify U’s own signatures more efficiently with the
 4.1.5/2 reader
   A situation where this could be useful is when a CA verifies its own
+4.1.5/3 out nothing that a browser or Node does reaches it
+  All verification steps are the same, except that in Step 5, the verifier
+4.1.5/4 out nothing that a browser or Node does reaches it
+  R = (x_R, y_R) = (u_1 + u_2d)G
 4.1.5/5 reader
   The benefits of this are that the verifier needs just a single scalar
 6/1 reader
@@ -1218,14 +1576,68 @@
   See Appendix B for a further discussion.
 6.1/4 reader
   The setup procedure for the elliptic curve Diffie-Hellman scheme is
+6.1.1/1 head
+  Entities U and V should perform the following setup procedure to prepare
+6.1.1/3 Crypto.Ec.Domain.ephemeralUnified
+  Entities U and V should establish which of the key derivation functions
+6.1.1/4 Crypto.Ec.Domain.ephemeralUnified
+  Let KDF denote the key derivation function chosen.
+6.1.1/6 Crypto.Ec.Domain.agree
+  Entities U and V should establish whether to use the “standard”
+6.1.1/8 Crypto.Ec.Domain
+  Entities U and V should establish at the desired security level elliptic
+6.1.1/9 out it says what others may consider
+  The elliptic curve domain parameters T should be generated using the
+6.1.1/10 Crypto.Ec.Domain.isValid
+  Both U and V should receive an assurance that the elliptic curve domain
+6.1.2/1 head
+  Entities U and V should perform the following key deployment procedure to
+6.1.2/3 Crypto.Ec.Domain.publicKey, Crypto.Number.keyPair
+  Entity U should establish an elliptic curve key pair (d_U, Q_U)
+6.1.2/4 Crypto.Ec.Domain.publicKey, Crypto.Number.keyPair
+  The key pair should be generated using the primitive specified in Section
+6.1.2/6 Crypto.Ec.Domain.publicKey, Crypto.Number.keyPair
+  Entity V should establish an elliptic curve key pair (d_V , Q_V )
+6.1.2/7 Crypto.Ec.Domain.publicKey, Crypto.Number.keyPair
+  The key pair should be generated using the primitive specified in Section
+6.1.2/9 Crypto.Ec.Domain.ephemeralUnified
+  Entities U and V should exchange their public keys Q_U and Q_V .
+6.1.2/11 Crypto.Ec.Domain.isPublicKey, Crypto.Ec.Domain.isPublicKeyInPart
+  If the “standard” elliptic curve Diffie-Hellman primitive is being
+6.1.2/13 Crypto.Ec.Domain.isPublicKey, Crypto.Ec.Domain.isPublicKeyInPart
+  If the “standard” elliptic curve Diffie-Hellman primitive is being
+6.1.3/1 Crypto.Ec.Domain.ephemeralUnified
+  Entities U and V should perform the key agreement operation described in
 6.1.3/2 reader
   For clarity, only U’s use of the operation is described.
 6.1.3/3 reader
   Entity V ’s use of the operation is analogous, but with the roles of U
+6.1.3/4 Crypto.Ec.Domain.ephemeralUnified
+  Entity U should establish keying data with V using the keys and
 6.1.3/5 head
   Input: The input to the key agreement operation is:
+6.1.3/7 Crypto.Ec.Domain.ephemeralUnified
+  An integer keydatalen which is the number of octets of keying data
+6.1.3/9 Crypto.Ec.Domain.ephemeralUnified
+  (Optional) An octet string SharedInfo which consists of some data shared
+6.1.3/10 Crypto.Ec.Domain.ephemeralUnified
+  Output: An octet string K which is the keying data of length keydatalen
 6.1.3/11 head
   Actions: Establish keying data as follows:
+6.1.3/13 Crypto.Ec.Domain.agree
+  Use one of the Diffie-Hellman primitives specified in Section 3.3 to
+6.1.3/14 Crypto.Ec.Domain.agree
+  If the Diffie-Hellman primitive outputs “invalid”, output
+6.1.3/15 Crypto.Ec.Domain.agree
+  Decide whether to use the “standard” elliptic curve Diffie-Hellman
+6.1.3/17 Crypto.Ec.BaseField.encode
+  Convert z ∈ F_q to an octet string Z using the conversion routine
+6.1.3/19 Crypto.Ec.Domain.ephemeralUnified
+  Use the key derivation function KDF established during the setup
+6.1.3/20 Crypto.Ec.Domain.ephemeralUnified
+  If the key derivation function outputs “invalid”, output
+6.1.3/21 Crypto.Ec.Domain.ephemeralUnified
+  4. Output K.
 A/1 reader
   This section supplies a glossary to the terms and notation used in this
 A/2 reader
@@ -2840,90 +3252,248 @@ C.1/2 reader
   The identity of a finite field and a specific field element therein may
 C.1/3 reader
   The syntax follows ANS X9.62 [X9.62b].
+C.1/4 Crypto.Ec.BaseField
+  The finite fields of interest in this document are prime fields and
 C.1/5 head
   A finite field is identified by a value of type FieldID:
 C.1/8 reader
   The governor FIELD-ID of the parameter FIELD-ID:IOSet is defined as the
+C.1/10 Crypto.Pieces.Sec1.section_C_1
+  (and hence the dummy argument IOSet must be of said type).
 C.1/11 reader
   The term “open type” means that a “hole” is left in both
 C.1/12 reader
   The component relation constraint {IOSet}{@fieldType} binds the argument
 C.1/13 reader
   Only two field types are permitted, namely, prime fields and
+C.1/16 Crypto.Pkix.fieldOf, Crypto.Pieces.Sec1.section_C_1'3
+  A prime field is specified by the identifier prime-field of type Prime-p
+C.1/18 Crypto.Pieces.Sec1.section_C_1'4
+  The object identifier id-fieldType (above) is the root of a tree
+C.1/19 Crypto.Pieces.Sec1.section_C_1'5
+  It is defined as the following arc from ANSI.
 C.1/21 reader
   where
+C.1/24 Crypto.Pkix.fieldOf, Crypto.Pieces.Sec1.section_C_1'6
+  A characteristic-two finite field is specified by the identifier
+C.1/27 Crypto.Pieces.Sec1.section_C_1'7
+  The type CHARACTERISTIC-TWO (above) is defined by the following.
 C.1/29 reader
   The basis types of interest are normal bases (that are not used here),
 C.1/30 reader
   (See Section 2.1.2 for further information.)
+C.1/33 Crypto.Pkix.fieldOf, Crypto.Pieces.Sec1.section_C_1'9
+  Normal bases are specified by the object identifier gnBasis (below) with
+C.1/34 Crypto.Pkix.fieldOf, Crypto.Pieces.Sec1.section_C_1'9
+  Trinomial bases are specified by the object identifier tpBasis (below)
+C.1/35 Crypto.Pkix.fieldOf, Crypto.Pieces.Sec1.section_C_1'9
+  Pentanomial bases are specified by the object identifier ppBasis (below)
+C.1/37 Crypto.Pieces.Sec1.section_C_1'10
+  The identifier id-characteristic-two-basis (above) is defined as the
+C.1/40 Crypto.Pieces.Sec1.section_C_1'11
+  The degrees of the polynomials that define the finite fields are
+C.1/43 Crypto.Pieces.Sec1.section_C_1'12
+  Finally, a specific field element is represented by the following type
+C.1/45 Crypto.Pkix.writtenDomain, Crypto.Ec.BaseField.decode
+  whose value is the octet string obtained from the conversion routines
 C.2/1 reader
   Elliptic curve domain parameters may need to be specified, for example,
 C.2/2 reader
   There are a number of ways of specifying elliptic curve domain
+C.2/3 Crypto.Pieces.Sec1.section_C_2
+  Here the following syntax, as a choice of three parameters, is
 C.2/6 head
   The choice of three parameters representation methods (above) allows
+C.2/7 Crypto.Pkix.EcParameters
+  • The choice specified which explicitly identifies all the parameters,
+C.2/8 Crypto.Pkix.EcParameters
+  • The choice named as an object identifier identifying a particular set
+C.2/9 Crypto.Pkix.EcParameters
+  • The choice implicitCA which indicates that the parameters are the
+C.2/10 Crypto.Pkix.namedCurves, Crypto.Pieces.Sec1.section_C_2'6
+  The valid values for the namedCurve choice are constrained to those
 C.2/11 reader
   The following syntax is used to describe explicit representations of
 C.2/12 out it asks something of authors, and nothing of who reads what they make
   The inclusion of the cofactor is strongly recommended.
 C.2/15 reader
   The components of type SpecifiedECDomain have the following meanings.
+C.2/16 Crypto.Pkix.writtenDomain
+  • The component version is the version number of the ASN.1 type with a
 C.2/17 reader
   The notation above is used to constrain version to a set of values.
+C.2/18 Crypto.Pkix.writtenDomain
+  The meaning of these three values are as follows.
+C.2/20 Crypto.Pkix.writtenDomain
+  If version is ecdpVer3, then the curve is not generated verifiably at
+C.2/21 Crypto.Pkix.fieldOf
+  • The component fieldID identifies the finite field over which the
+C.2/22 Crypto.Pkix.writtenDomain
+  • The component curve of type Curve (defined below) specifies the
+C.2/23 Crypto.Pkix.writtenDomain
+  • The component base of type ECPoint (defined below) specifies the base
+C.2/24 Crypto.Pkix.writtenDomain
+  • The component order is the order of the base point base.
+C.2/25 Crypto.Pkix.writtenDomain, Crypto.Ec.Domain.cofactorOf
+  • The component cofactor is the order of the curve divided by the order
 C.2/26 reader
   Inclusion of the cofactor is optional – however, it is recommended that
+C.2/27 Crypto.Pieces.Sec1.section_C_2'1, Crypto.Ec.Domain.isOfSeed
+  • The component hash is the hash function used to generate the domain
+C.2/28 Crypto.Pieces.Sec1.section_C_2'2
+  The type SpecifiedECDomainVersion is a subtype of INTEGER and is used to
+C.2/31 Crypto.Pieces.Sec1.section_C_2'3
+  The type Curve is defined as follows, by specifying the coefficients of
+C.2/32 Crypto.Pkix.writtenDomain, Crypto.Ec.Domain.isOfSeed
+  (If the curve was generated verifiably at random using a seed value with
+C.2/33 Crypto.Pieces.Sec1.section_C_2'3, Crypto.Pkix.writtenDomain
+  Curve ::= SEQUENCE { a FieldElement, b FieldElement, seed BIT STRING
+C.2/35 Crypto.Pieces.Sec1.section_C_2'4
+  An elliptic curve point itself is represented by the following type
+C.2/37 Crypto.Pkix.writtenDomain, Crypto.Ec.Domain.decode
+  whose value is the octet string obtained from the conversion routines
+C.2/38 Crypto.Pieces.Sec1.section_C_2'5
+  The class ECDOMAIN, defined as follows, is used to specify a named curve.
 C.2/42 reader
   For example, the curve sect163k1, defined in SEC 2 [SEC 2], is denoted by
 C.2/43 reader
   The following syntax, included here for completeness, may be extended by
 C.2/44 reader
   One such extension may be found in SEC 2 [SEC 2] ; another such extension
+C.2/47 Crypto.Pieces.Sec1.section_C_2'7
+  The following type HashAlgorithm is used to specify a hash function.
 C.2/49 head
   The information object set HashFunctions specifies the allowed hash
 C.2/51 out it asks something of authors, and nothing of who reads what they make
   When the parameters field of HashAlgorithm is constrained to the type
+C.2/52 Crypto.Pieces.Sec1.section_C_2'9
+  The following object identifiers are used above to identify specific hash
 C.3/1 reader
   Elliptic curve public keys may need to be specified, for example, during
+C.3/2 head
+  An elliptic curve public key is a point on an elliptic curve and may be
 C.3/3 reader
   Here the following syntax is recommended (following [3279, Int06b, 5480])
+C.3/6 Crypto.Pieces.Sec1.section_C_3, Crypto.Pkix.SubjectPublicKeyInfo
+  The component algorithm specifies the type of public key and associated
+C.3/7 Crypto.Pieces.Sec1.section_C_3'1
+  The parameter type AlgorithmIdentifier above tightly binds together a set
+C.3/8 Crypto.Pieces.Sec1.section_C_3'1
+  The type AlgorithmIdentifier is defined as follows.
+C.3/11 Crypto.Pieces.Sec1.section_C_3'2
+  The governing type ALGORITHM (above) is defined to be the following
+C.3/19 Crypto.Pkix.idEcPublicKey, Crypto.Pieces.Sec1.section_C_3'3
+  The object identifier id-ecPublicKey designates an elliptic curve public
+C.3/20 Crypto.Pkix.idEcPublicKey, Crypto.Pieces.Sec1.section_C_3'3
+  It is defined by the following (after ANS X9.62 [X9.62b]) to be used
+C.3/21 Crypto.Pkix.idEcPublicKey, Crypto.Pieces.Sec1.section_C_3'3
+  (Note that this syntax applies to all elliptic curve public keys
 C.3/23 reader
   where
+C.3/25 Crypto.Pieces.Sec1.section_C_3'5
+  The following information object of class ALGORITHM indicates the type of
+C.3/28 Crypto.Pieces.Sec1.section_C_3'6
+  The OID id-ecPublicKeyTypeRestricted is used to identify a public key
+C.3/30 Crypto.Pieces.Sec1.section_C_3'7
+  The type ECPKRestrictions identifies the restrictions on the algorithms
+C.3/33 Crypto.Pieces.Sec1.section_C_3'8
+  The type ECCAlgorithms is used to identify one or more ECC algorithms,
+C.3/35 Crypto.Pieces.Sec1.section_C_3'9
+  The type ECCAlgorithm is a constrained instance of the parameterized type
+C.3/37 Crypto.Pkix.noParameters
+  When the optional parameters field of ECCAlgorithm is constrained to the
+C.3/38 Crypto.Pkix.noParameters
+  When the optional parameters field is constrained to a type other than
+C.3/39 Crypto.Pkix.ecParametersOf
+  The component ECDomainParameters was defined in Section C.2 and may
 C.3/40 reader
   (Thus the component algorithm indicates that SubjectPublicKeyInfo not
+C.3/41 Crypto.Pkix.publicKeyOf
+  Finally, SubjectPublicKeyInfo specifies the public key itself when
+C.3/42 Crypto.Pkix.publicKeyOf
+  The elliptic curve public key (a value of type ECPoint that is an OCTET
+C.3/43 Crypto.Pieces.Sec1.section_C_3'10
+  The following information object of class ALGORITHM indicates the type of
 C.3/46 reader
   The OID id-ecPublicKeyTypeSupplemented is used to identify a public key
+C.3/48 Crypto.Pieces.Sec1.section_C_3'12
+  The type ECPKSupplements identifies the supplements (and restrictions) on
 C.3/50 reader
   The type ECCSupplements serves to provide a list of multiples of the
 C.3/51 reader
   These multiples can be used to accelerate the public key operations
 C.4/1 reader
   An elliptic curve private key may need to be conveyed, for example,
+C.4/2 Crypto.Pkix.EcPrivateKey.number?
+  An elliptic curve private key is an unsigned integer.
+C.4/3 Crypto.Pieces.Sec1.section_C_4
+  The following ASN.1 syntax may be used.
 C.4/6 reader
   where
+C.4/7 Crypto.Pkix.ecPrivateKeyOf
+  • The component version specifies the version number of the elliptic
+C.4/8 Crypto.Pkix.ecPrivateKeyOf
+  The syntax above creates the element ecPrivkeyVer1 of type INTEGER whose
+C.4/9 Crypto.Pkix.EcPrivateKey.number?, Crypto.Pkix.writeEcPrivateKey
+  • The component privateKey is the private key defined to be the octet
+C.4/10 Crypto.Pkix.ecPrivateKeyOf, Crypto.Pkix.ecParametersOf
+  • The optional component parameters specifies the elliptic curve domain
+C.4/11 Crypto.Pkix.ecPrivateKeyOf, Crypto.Pkix.ecParametersOf
+  The type Parameters was discussed in Section C.2.
+C.4/12 Crypto.Pkix.ecPrivateKeyOf
+  If the parameters are known by other means then this component may be
+C.4/13 Crypto.Pkix.EcPrivateKey, Crypto.Pkix.ecPrivateKeyOf
+  • The optional component publicKey contains the elliptic curve public
 C.4/14 reader
   Public keys were discussed in Section C.3.
 C.4/15 reader
   It may be useful to send the public key along with the private key,
 C.4/16 reader
   The syntax for ECPrivateKey may be used, for example, to convey elliptic
+C.4/17 Crypto.Pkix.PrivateKeyInfo.key?
+  In such a case, the value of the component privateKeyAlgorithm within
 C.5/1 reader
   Signatures may need to be conveyed from one party to another whenever
 C.5/2 reader
   The following syntax is recommended to represent actual signatures for
 C.5/3 reader
   The signature is conveyed using the parameterized type SIGNED.
+C.5/4 Crypto.Pkix.signatureAlgorithmOf, Crypto.Pkix.ecdsaAlgorithms
+  It comprises the specification of an algorithm of type
+C.5/5 Crypto.Pkix.signatureAlgorithmOf, Crypto.Pkix.ecdsaAlgorithms
+  When the signature is generated using ECDSA with SHA-1, the algorithm
+C.5/6 Crypto.Pkix.signatureAlgorithmOf, Crypto.Pkix.ecdsaAlgorithms
+  The parameters component should be omitted.
+C.5/8 Crypto.Pieces.Sec1.section_C_5'1
+  The information object set ECDSAAlgorithmSet specifies how the object
+C.5/11 Crypto.Pieces.Sec1.section_C_5'2
+  The information object set ECCAlgorithmSet specifies the ECC algorithms
+C.5/14 Crypto.Pieces.Sec1.section_C_5'3
+  The information object set ECDHAlgorithmSet used above is defined below.
+C.5/17 Crypto.Pieces.Sec1.section_C_5'4
+  The information object set ECMQVHAlgorithmSet used above is defined
+C.5/20 Crypto.Pieces.Sec1.section_C_5'5
+  The object identifiers used in the two information object sets above are
 C.5/22 reader
   The object identifiers above that end in recommendedKDF indicated that
 C.5/23 reader
   The object identifiers ecdh and ecmqv are meant for very general
+C.5/24 Crypto.Pieces.Sec1.section_C_5'6
+  The type KeyDerivationFunction is given below.
+C.5/28 Crypto.Pieces.Sec1.section_C_5'7
+  The information object set ECIESAlgorithmSet specifies how one identifies
 C.5/31 head
   The object identifiers given above are:
+C.5/33 Crypto.Pieces.Sec1.section_C_5'9
+  The type ECIESParameters is defined below.
 C.5/41 reader
   The information object set ECWKTAlgorithmSet specifies how one identifies
 C.5/42 reader
   Typically, one may identify a wrapped key transport scheme separately as
 C.5/45 head
   The object identifiers given above are:
+C.5/47 Crypto.Pieces.Sec1.section_C_5'12
+  The type ECWKTParameters are defined below.
 C.5/53 reader
   The actual value of an ECDSA signature, that is, a signature identified
 C.5/56 reader
@@ -2936,6 +3506,12 @@ C.5/59 reader
   The first choice is not tagged so that old signature will appear to
 C.5/60 reader
   The original syntax ECDSA-Sig-Value has been extended to allow for
+C.5/63 Crypto.Pieces.Sec1.section_C_5'15
+  The alternative syntax for identifying an ECDSA signature value explicit
+C.5/66 Crypto.Pkix.pairOf
+  X.509 certificates and CRLs represent a signature as a bit string; in
+C.5/67 Crypto.Pieces.Sec1.section_C_5'16
+  The actual value of an ECIES ciphertext may be encoded in ASN.1 with the
 C.7/1 reader
   The highest level types in an ASN.1 module, that is, those types not used
 C.7/2 reader
@@ -2958,3 +3534,5 @@ C.7/10 reader
   It is emphasized that the expected use of the ASN.1 in this standard
 C.8/1 reader
   The following comprises the ASN.1 module for all the items specified in
+C.8/24 Crypto.Modules.Sec1.SEC1_v1_9.part23
+  Curve ::= SEQUENCE { a FieldElement, b FieldElement, seed BIT STRING

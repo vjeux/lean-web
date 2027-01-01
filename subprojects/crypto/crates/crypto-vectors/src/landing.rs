@@ -8,9 +8,14 @@ use crate::judge::no_result;
 /// How many cases of a kind a landing runs.
 const MOST: usize = 3;
 
+/// The operations that make primes, and take seconds for each case: a landing has one of each kind, the shortest.
+const LONG: [&str; 3] = ["dsa primes", "dsa primes check", "rsa primes"];
+
 /// A few cases of each kind, from the shortest to the longest.
 pub fn some(cases: Vec<&Case>) -> Vec<&Case> {
-    some_of_each(cases, MOST, kind)
+    let is_long = |case: &&Case| case.request["op"].as_str().is_some_and(|op| LONG.contains(&op));
+    let (long, others): (Vec<_>, Vec<_>) = cases.into_iter().partition(is_long);
+    [some_of_each(others, MOST, kind), some_of_each(long, 1, kind)].concat()
 }
 
 /// Cases are of a kind when their names are the same but for the numbers at the ends of their parts, and they ask the same operation with the same choices: the names of algorithms, modes and curves, whether a field is there, and how long a key is. What
@@ -90,5 +95,21 @@ mod tests {
         ];
         let kinds: std::collections::BTreeSet<String> = others.iter().chain([&one]).map(kind).collect();
         assert_eq!(kinds.len(), 7, "{kinds:?}");
+    }
+
+    /// spec 063 FR6, spec 002 FR10: a landing runs three cases of a kind, and one of a kind that takes long.
+    #[test]
+    fn a_kind_that_takes_long_has_one_case() {
+        let cases = |op: &str| -> Vec<Case> {
+            let of = |i: usize| Case {
+                id: format!("{}/{i}", op.replace(' ', "-")),
+                request: json!({ "op": op, "seed": "00".repeat(i) }),
+                expected: json!({}),
+            };
+            (1..=5).map(of).collect()
+        };
+        let all = [cases("rsa primes"), cases("gcm")].concat();
+        let some: Vec<&str> = some(all.iter().collect()).iter().map(|case| case.id.as_str()).collect();
+        assert_eq!(some, ["gcm/1", "gcm/3", "gcm/5", "rsa-primes/1"]);
     }
 }

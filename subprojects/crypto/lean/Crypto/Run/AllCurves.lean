@@ -149,11 +149,11 @@ def contextOfEd448 (r : Json) : Except String ByteArray := do
   if (r.field? "context").isSome then bytes r "context" else return .empty
 
 def ed448Sign (r : Json) : Answer := do
-  return value? "signature" (Ed448.sign (← bytes r "private") (← bytes r "message") (← contextOfEd448 r)) "a key or context of another length"
+  return value? "signature" (Ed448.sign (← bytes r "private") (← bytes r "message") (← contextOfEd448 r) (flag r "hashed")) "a key or context of another length"
 
 /-- Whether a signature is one, by the equation with the cofactor, or without it for `strict` (see RFC 8032, 5.2.7, step 3). -/
 def ed448Verify (r : Json) : Answer := do
-  return .obj [("valid", .bool (Ed448.verify (← bytes r "public") (← bytes r "message") (← bytes r "signature") (← contextOfEd448 r) (!flag r "strict")))]
+  return .obj [("valid", .bool (Ed448.verify (← bytes r "public") (← bytes r "message") (← bytes r "signature") (← contextOfEd448 r) (!flag r "strict") (flag r "hashed")))]
 
 /-- Whether bytes are a public key of Ed448: a point that decodes (see RFC 8032, 5.2.3). -/
 def ed448Check (r : Json) : Answer := do

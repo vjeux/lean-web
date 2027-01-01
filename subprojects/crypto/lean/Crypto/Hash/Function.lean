@@ -30,6 +30,9 @@ attribute [simp] Hash.size_digest
 
 namespace Hash
 
+/-- How many bits a digest has. -/
+def bits (hash : Hash) : Nat := 8 * hash.outputSize
+
 def md4 : Hash := ⟨64, 16, fun m => Md4.digest ⟨m, 0⟩, by simp⟩
 def md5 : Hash := ⟨64, 16, fun m => Md5.digest ⟨m, 0⟩, by simp⟩
 def sha1 : Hash := ⟨64, 20, fun m => Sha1.digest ⟨m, 0⟩, by simp⟩

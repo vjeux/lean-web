@@ -24,6 +24,8 @@ pub struct Text {
 pub enum Shape {
     /// y² = x³ + a x + b, or y² + x y = x³ + a x² + b.
     Weierstrass,
+    /// B v² = u³ + A u² + u.
+    Montgomery,
     /// a x² + y² = 1 + d x² y².
     Edwards,
 }
@@ -36,7 +38,7 @@ pub struct Curve {
     pub shape: Shape,
     /// The exponents of the polynomial of a binary field.
     pub polynomial: Option<Vec<u32>>,
-    /// The numbers by their names in Lean, each with all forms that the text has of it: `p`, `a`, `b` (d of Edwards'), `gx`, `gy`, `n`, `h`, `trace`, `c`, `z`.
+    /// The numbers by their names in Lean, each with all forms that the text has of it: `p`, `a`, `b` (B of Montgomery's, d of Edwards'), `gx`, `gy`, `n`, `h`, `trace`, `c`, `z`.
     pub values: BTreeMap<&'static str, Vec<Number>>,
     pub seed: Option<String>,
     /// The base point as strings of bytes, in digits.
@@ -73,8 +75,8 @@ impl Curve {
     }
 }
 
-/// The curves that Node has by name, each from the newest text that prints it. SP 800-186's other shapes and forms are in no list of OpenSSL's: W-25519, W-448 and E448 (spec 063
-/// DEC-3), and Curve25519, Curve448 and Edwards25519, whose numbers `Crypto.X25519`, `Crypto.X448` and `Crypto.Ed25519` have.
+/// The curves that Node has by name, each from the newest text that prints it, and those of SP 800-186 in Montgomery's and in Edwards' shape. W-25519, W-448 and E448 are in no list of OpenSSL's (spec 063
+/// DEC-3).
 pub fn read(set: &VersionSet) -> Result<Vec<Text>> {
     let sec2 = of_sec2(&document(set, "sec2", "sec2")?)?;
     let mut old = of_sec2(&document(set, "sec2", "sec2-1.0")?)?;
@@ -258,7 +260,8 @@ fn of_nist(document: &Document) -> Result<Vec<Curve>> {
             {
                 Shape::Weierstrass
             }
-            "3.2.3.2" => Shape::Edwards,
+            "3.2.2.1" | "3.2.2.2" => Shape::Montgomery,
+            "3.2.3.1" | "3.2.3.2" => Shape::Edwards,
             _ => continue,
         };
         if ["3.2.1.6", "3.2.1.7"].contains(&section.name.as_str()) {
@@ -273,13 +276,23 @@ fn of_nist(document: &Document) -> Result<Vec<Curve>> {
         let own = one_of_nist(&lines, &section.name, name, shape);
         found.push(own.with_context(|| format!("in {}", section.name))?);
     }
-    ensure!(found.len() == 13, "SP 800-186 has {} curves in place of 13", found.len());
+    ensure!(found.len() == 16, "SP 800-186 has {} curves in place of 16", found.len());
     Ok(found)
 }
 
+/// What NIST says that these values have to be, each by its curve and its label, and how the one begins that stands in the text: v of Curve25519's base point has to be the negative of what it is (SP 800-186, correction 1).
+const CORRECTED: [(&str, &str, &str, &str); 1] = [(
+    "Curve25519",
+    "G_v",
+    "43114425171068552920764898935933967039",
+    "14781619447589544791020593568409986887264606134616475288964881837755586237401 (=0x20ae19a1 b8a086b4 e01edd2c 7748d14c 923d4d7e 6d7c61b2 29e9c5a2 7eced3d9)",
+)];
+
 fn one_of_nist(lines: &[String], section: &str, name: &str, shape: Shape) -> Result<Curve> {
-    const LABELS: [&str; 13] =
-        ["p", "h", "n", "tr", "a", "b", "c", "d", "G_x", "G_y", "Seed", "f(z)", "basis"];
+    const LABELS: [&str; 17] = [
+        "p", "h", "n", "tr", "a", "b", "c", "d", "A", "B", "G_x", "G_y", "G_u", "G_v", "Seed", "f(z)",
+        "basis",
+    ];
     let label = |line: &str| {
         let line = match line {
             "Polynomial basis:" => "basis: polynomial",
@@ -295,7 +308,12 @@ fn one_of_nist(lines: &[String], section: &str, name: &str, shape: Shape) -> Res
     };
     let mut curve = Curve::new(name, section, shape);
     let mut is_normal = false;
-    for (label, value) in labelled(lines.iter().map(String::as_str), label, goes_on) {
+    for (label, mut value) in labelled(lines.iter().map(String::as_str), label, goes_on) {
+        if let Some((.., was, is)) = CORRECTED.iter().find(|(curve, own, ..)| *curve == name && *own == label)
+        {
+            ensure!(value.contains(was), "`{label}` has another value than the one that NIST corrects");
+            value = is.to_string();
+        }
         let name = match label.as_str() {
             "basis" => {
                 is_normal = value == "normal";
@@ -318,11 +336,11 @@ fn one_of_nist(lines: &[String], section: &str, name: &str, shape: Shape) -> Res
             "h" => "h",
             "n" => "n",
             "tr" => "trace",
-            "a" => "a",
-            "b" | "d" => "b",
+            "a" | "A" => "a",
+            "b" | "B" | "d" => "b",
             "c" => "c",
-            "G_x" => "gx",
-            "G_y" => "gy",
+            "G_x" | "G_u" => "gx",
+            "G_y" | "G_v" => "gy",
             _ => bail!("nobody knows `{label}`"),
         };
         ensure!(!curve.values.contains_key(name), "`{label}` stands twice");

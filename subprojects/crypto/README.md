@@ -197,7 +197,48 @@ def signature : Option (Nat × Nat) := do
 -- true
 ```
 
-Ed448 is `Crypto.Curve.Ed448`, with `publicKey`, `sign` and `verify`, each with a context where you want one.
+Ed448 is `Crypto.Curve.Ed448`, with `publicKey`, `sign` and `verify`, each with a context where you want one. Both curves also sign a digest of the message, as Ed25519ph and Ed448ph, with `isHashed`.
+
+**SM2, and whether a curve can be trusted.** A signer of SM2 has an identifier, which is hashed with the message; where nobody has agreed on one it is the text below. `isValid` asks what SEC 1 says of a curve's parameters for a level of security: a prime order, the base point's, and none of the curves whose logarithms are easy. What needs random numbers takes them from a list, here the bases of a test for primes:
+
+```lean
+import Crypto.Curve.Gen.Sec2
+import Crypto.Curve.Gen.Sm2
+import Crypto.Curve.Parameters
+import Crypto.Curve.Sm2
+
+open Crypto Ec
+
+def T : Domain := Sm2.sm2p256v1.domain
+def signer : ByteArray := "1234567812345678".toUTF8
+
+/-- The signature with a private key and a number that is used once. -/
+def signature : Option (Nat × Nat) := Sm2.sign T .sm3 signer 0x1234567890 42 "message".toUTF8
+
+#eval signature.bind fun (r, s) => (T.publicKey 0x1234567890).map (Sm2.verify T .sm3 signer · "message".toUTF8 r s)
+-- some true
+
+def isPrime : Nat → Draws Bool := Number.Test.run ⟨2, false⟩
+
+#eval (Sec2.secp256k1.domain.isValid 128 isPrime).from? [2, 3, 5, 7]
+-- some true
+#eval ({ Sec2.secp256k1.domain with b := 8 }.isValid 128 isPrime).from? [2, 3, 5, 7]
+-- some false
+```
+
+**Primes.** `Crypto.Number.PrimeGeneration` has the five ways of FIPS 186-5 to the primes of an RSA key, and `Crypto.Dsa.Parameters` those of FIPS 186-4 to DSA's parameters. Two of the five prove their primes, from a seed alone:
+
+```lean
+import Crypto.Number.PrimeGeneration
+
+open Crypto Number
+
+/-- Primes for a modulus of 2,048 bits and the exponent 65537, from a seed of 224 bits. -/
+def primes : Option (Nat × Nat) := provablePrimes .sha256 2048 65537 224 0x1234567890
+
+#eval primes.map fun (p, q) => (len p, len q, len (p * q))
+-- some (1024, 1024, 2048)
+```
 
 ML-KEM: one side makes a pair of keys, the other one a secret and a ciphertext, from which the first gets the same secret. From a ciphertext that was changed it gets another secret, not `none`. Nothing here draws random bytes: you pass them in, here zeros.
 
@@ -396,9 +437,9 @@ example (key nonce text aad sealed : ByteArray) (h : ChaCha20Poly1305.encrypt ke
   ChaCha20Poly1305.decrypt_encrypt h
 ```
 
-There are also the message encryption of Web Push (`Crypto.Http.WebPush`) and the content coding it is made of (`Crypto.Http.Aes128Gcm`), RC4 for old files (`Crypto.Cipher.Rc4`), HKDF (`Crypto.Kdf.Hkdf`), ECDH on P-256, P-384 and P-521 (`Crypto.Curve.Ecdh`), X448 (`Crypto.Curve.X448`), RSA (`Crypto.Rsa.Schemes`), DSA (`Crypto.Dsa.Dsa`), ML-DSA (`Crypto.Lattice.MlDsa`) and SLH-DSA (`Crypto.HashBased.SlhDsa`).
+There are also the message encryption of Web Push (`Crypto.Http.WebPush`) and the content coding it is made of (`Crypto.Http.Aes128Gcm`), RC4 for old files (`Crypto.Cipher.Rc4`), HKDF (`Crypto.Kdf.Hkdf`), ECDH on P-256, P-384 and P-521 (`Crypto.Curve.Ecdh`), X448 (`Crypto.Curve.X448`), the points of curve25519, edwards448 and their like by themselves, with RFC 7748's maps between them (`Crypto.Curve.Shapes`), RSA (`Crypto.Rsa.Schemes`, and in `Crypto.Rsa.More` decryption that gives another message for a wrong padding, X9.31's signatures and SP 800-56B's RSASVE), DSA (`Crypto.Dsa.Dsa`), ML-DSA (`Crypto.Lattice.MlDsa`) and SLH-DSA (`Crypto.HashBased.SlhDsa`).
 
-**Not there yet:** PKCS #12, CMS, OCSP, timestamps of certificates, TLS, HPKE, SM2's signatures, and what makes primes and checks the parameters of curves; the [plan](specs/063-cryptography/plan.md) has the whole list. This library says what the right answers are, to compare with and to prove things about. It isn't made to keep secrets from somebody who measures how long it takes.
+**Not there yet:** PKCS #12, CMS, OCSP, timestamps of certificates, TLS and HPKE; the [plan](specs/063-cryptography/plan.md) has the whole list. This library says what the right answers are, to compare with and to prove things about. It isn't made to keep secrets from somebody who measures how long it takes.
 
 - [Spec 063](specs/063-cryptography/spec.md) says what it has to do, and which tests hold it to that.
 - `lean/Crypto/` is its library, `Crypto`. It imports nothing but Lean's own library.

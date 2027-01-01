@@ -4,7 +4,7 @@ use anyhow::Result;
 use conformance::{Case, Inputs, Suite, Verdict};
 use serde_json::{Value, json};
 
-/// spec 063 FR8: which types of ASN.1 have a value; spec 063 FR19: the parameters of curves; spec 063 FR7: signatures of SLH-DSA; spec 063 FR19: DSA; spec 063 FR4, FR10, FR11 and FR12:
+/// spec 063 FR8: which types of ASN.1 have a value; spec 063 FR19: the parameters of curves, other shapes of them, and key pairs; spec 063 FR7: signatures of SLH-DSA; spec 063 FR19: DSA; spec 063 FR4, FR10, FR11 and FR12:
 /// certificates, paths and lists, those of the texts and some that are made for one rule each; spec 063 FR9 and FR19: keys in their formats, agreement, and encryption with passwords.
 const HELD: &[&str] = &[
     "empty_types_have_no_value",
@@ -46,6 +46,17 @@ const HELD: &[&str] = &[
     "named_groups",
     "pkcs3_keys",
     "ephemeral_pairs",
+    "points_are_a_group",
+    "curves_are_valid",
+    "each_parameter_is_checked",
+    "weak_curves_are_refused",
+    "seeds_fit",
+    "base_points_of_seeds",
+    "other_shapes_hold",
+    "multiples_agree",
+    "maps_of_rfc7748",
+    "key_pairs",
+    "primes_of_old_editions",
 ];
 
 pub struct Held;

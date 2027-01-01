@@ -27,6 +27,7 @@ run rfc7517
 run rfc7519
 run rfc7638
 run rfc7693
+run rfc7748
 run rfc7914
 run rfc8037
 run rfc8188
@@ -44,7 +45,9 @@ run rfc9881
 run rfc9909
 run rfc9935
 run rfc9964
+run rsa-guidance
 run siphash
+run sm2
 run sm3
 run sm4
 run sp800-38a

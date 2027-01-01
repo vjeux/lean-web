@@ -209,6 +209,7 @@ run pbkdf2_hmacsha224
 run pbkdf2_hmacsha256
 run pbkdf2_hmacsha384
 run pbkdf2_hmacsha512
+run primality
 run rsa_oaep_2048_sha1_mgf1sha1
 run rsa_oaep_2048_sha224_mgf1sha1
 run rsa_oaep_2048_sha224_mgf1sha224

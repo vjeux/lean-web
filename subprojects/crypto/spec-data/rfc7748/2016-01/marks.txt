@@ -202,8 +202,12 @@
   For each iteration, set k to be the result of calling the function and u
 5.2/14 Crypto.Test.Examples.X25519.x25519_iterated
   X25519:
+5.2/15 Crypto.X25519.derive, Crypto.Test.Examples.X25519.x25519_iterated
+  After one iteration:
 5.2/16 Crypto.Test.Examples.X25519.x448_iterated
   X448:
+5.2/17 Crypto.X448.derive, Crypto.Test.Examples.X25519.x448_iterated
+  After one iteration:
 6.1/1 head
   The X25519 function can be used in an Elliptic Curve Diffie-Hellman
 6.1/2 reader
@@ -228,6 +232,10 @@
   If X448 is to be used, the only differences are that Alice and Bob
 6.2/3 Crypto.X448.derive
   As with X25519, both sides MAY check, without leaking extra information
+6.2/4 Crypto.X448.derive
+  Test vector:
+6.2/5 Crypto.X448.derive
+  Alice's private key, a:
 7/1 reader
   The security level (i.e., the number of "operations" needed for a
 7/2 reader
@@ -330,3 +338,5 @@ A.3/5 reader
   point = E(u, v) pointOrder = point.order() if pointOrder > 8 and
 A.3/6 reader
   Generating the base point
+erratum_7096 reader
+erratum_7625 Crypto.X25519.cswap

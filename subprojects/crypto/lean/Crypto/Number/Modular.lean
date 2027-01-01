@@ -12,6 +12,43 @@ def len (n : Nat) : Nat := if n = 0 then 0 else n.log2 + 1
 /-- The number of some bits { x_1, …, x_n }: "(x_1 ∗ 2^{n–1}) + (x_2 ∗ 2^{n–2}) + …" + x_n (SP 800-56A, C.4), so that the first one is the most significant. -/
 def ofBits (own : List Bool) : Nat := own.foldl (fun n bit => 2 * n + bit.toNat) 0
 
+/-- The other way: the n bits of a number below 2^n, "b_1 is the most significant bit, while b_n is the least significant bit" (FIPS 186-5, B.2.2; FIPS 186-4, C.2.2; SP 800-186, F.3). -/
+def toBits : (n : Nat) → (c : Nat) → List Bool
+  | 0, _ => []
+  | n + 1, c => c.testBit n :: toBits n c
+
+theorem ofBits_append (one two : List Bool) : ofBits (one ++ two) = ofBits one * 2 ^ two.length + ofBits two := by
+  have step : ∀ (own : List Bool) (n : Nat), own.foldl (fun n bit => 2 * n + bit.toNat) n = n * 2 ^ own.length + own.foldl (fun n bit => 2 * n + bit.toNat) 0 := by
+    intro own
+    induction own with
+    | nil => simp
+    | cons b rest ih =>
+      intro n
+      rw [List.foldl_cons, List.foldl_cons, ih, ih (2 * 0 + b.toNat), List.length_cons, Nat.pow_succ]
+      grind
+  rw [ofBits, List.foldl_append, step two]
+  rfl
+
+/-- Each number is that of its bits, and no others. -/
+theorem ofBits_toBits (n c : Nat) : ofBits (toBits n c) = c % 2 ^ n := by
+  have length : ∀ n c, (toBits n c).length = n := by
+    intro n c
+    induction n with
+    | zero => rfl
+    | succ n ih => simp [toBits, ih]
+  induction n with
+  | zero => simp [toBits, ofBits, Nat.mod_one]
+  | succ n ih =>
+    have split := ofBits_append [c.testBit n] (toBits n c)
+    rw [List.singleton_append] at split
+    rw [toBits, split, ih, length]
+    have bit : c.testBit n = decide (c / 2 ^ n % 2 = 1) := by rw [Nat.testBit_eq_decide_div_mod_eq]
+    have one : ofBits [c.testBit n] = c / 2 ^ n % 2 := by
+      rw [bit]
+      rcases Nat.mod_two_eq_zero_or_one (c / 2 ^ n) with h | h <;> simp [ofBits, h]
+    rw [one, Nat.pow_succ, Nat.mod_mul]
+    grind
+
 /-- a / b, rounded up. -/
 def ceilDiv (a b : Nat) : Nat := (a + b - 1) / b
 

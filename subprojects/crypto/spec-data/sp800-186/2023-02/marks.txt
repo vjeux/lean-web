@@ -438,6 +438,8 @@ Executive_Summary/17 reader
   These curves can also provide a bridge between short-Weierstrass curves
 3.2.2.1/1 Crypto.Test.Examples.X25519.edwards25519_values
   The elliptic curve Curve25519 is the Montgomery curve M_{A,B} defined
+3.2.2.1/2 Crypto.Ec.Sp800186.curve25519
+  This curve has order h⋅n, where h = 8, and n is a prime number.
 3.2.2.1/3 reader
   For this curve, A^2−4 is not a square in GF(p), whereas A+2 is.
 3.2.2.1/4 reader
@@ -452,6 +454,8 @@ Executive_Summary/17 reader
   See Appendices B.1 and B.2 for more details.
 3.2.2.2/1 Crypto.Test.Examples.X25519.curve448_values
   The elliptic curve Curve448 is the Montgomery curve M_{A,B} defined over
+3.2.2.2/2 Crypto.Ec.Sp800186.curve448
+  This curve has order h⋅n, where h = 4, and n is a prime number.
 3.2.2.2/3 reader
   For this curve, A^2−4 is not a square in GF(p), whereas A-2 is.
 3.2.2.2/4 reader
@@ -474,6 +478,8 @@ Executive_Summary/17 reader
   The Edwards Curve Digital Signature Algorithm (EdDSA) is a digital
 3.2.3.1/1 Crypto.Test.Examples.X25519.edwards25519_values
   The elliptic curve Edwards25519 is the twisted Edwards curve E_{a,d}
+3.2.3.1/2 Crypto.Ec.Sp800186.edwards25519
+  This curve has order h⋅n, where h = 8, and n is a prime number.
 3.2.3.1/3 reader
   For this curve, a is a square in GF(p), whereas d is not.
 3.2.3.1/4 reader
@@ -734,6 +740,14 @@ A.1.1/6 Crypto.Point.add
   Then Q = (x_, y), where
 A.1.1/7 Crypto.Ec.Domain.add
   x = λ^2 − 2x_1 and y = λ(x_1 − x) − y_1, where λ = (3 x_1^2 +
+A.1.2/1 Crypto.Ec.Montgomery.add, Crypto.Ec.Montgomery.neg
+  For each point P on the Montgomery curve M_{A,B}, the point at infinity
+A.1.2/2 Crypto.Ec.Montgomery.add, Crypto.Ec.Montgomery.neg
+  For each point P = (u, v) on the Montgomery curve M_{A,B}, the point −P
+A.1.2/5 Crypto.Ec.Montgomery.add, Crypto.Ec.Montgomery.neg
+  Let P = (u_{1,} v_1) be a point on the Montgomery curve M_{A,B}, where P
+A.1.2/6 Crypto.Ec.Montgomery.add, Crypto.Ec.Montgomery.neg
+  Then Q = (u_, v), where
 A.1.3/1 Crypto.Ec.Edwards.add
   Let P_1 = (x_{1,} y_1) and P_2 = (x_{2,} y_2) be points on the twisted
 A.1.3/2 Crypto.Ec.Edwards.add
@@ -748,6 +762,8 @@ A.1.3/6 Crypto.Ec.Edwards.add
   (x, y) = (2x_1y_1/(1 + dx_1^2y_1^2) , (y_1^2 − a x_1^2)/(1 −
 A.1.3/7 reader
   Note that (0, 1) is the identity element since for each point P = (x, y)
+A.1.3/8 Crypto.Ec.Edwards.neg
+  For each point P = (x, y) on the twisted Edwards curve E_{A,B}, the
 A.1.3/9 reader
   The point (0, −1) has order 2.
 A.2.1/1 Crypto.Ec.Domain.add
@@ -805,6 +821,68 @@ D.1.1.2/11 Crypto.Point.isValid
 D.1.1.2/12 Crypto.Point.isValid
   Output REJECT if verification fails.
 D.1.1.2/14 Crypto.Point.isValid
+  Otherwise, output ACCEPT.
+D.1.2.1/3 Crypto.Ec.Montgomery.isPublicKeyInPart, Crypto.Ec.Montgomery.isOn
+  Montgomery curve M_{A,B} defined over the prime field GF(p)
+D.1.2.1/5 Crypto.Ec.Montgomery.isPublicKeyInPart
+  Output: ACCEPT or REJECT Q as an affine point on M_{A,B}.
+D.1.2.1/8 Crypto.Ec.Montgomery.isPublicKeyInPart, Crypto.Ec.Montgomery.isOn
+  If Q is the point at infinity ∅, output REJECT.
+D.1.2.1/10 Crypto.Ec.Montgomery.isPublicKeyInPart, Crypto.Ec.Montgomery.isOn
+  Let Q = (u, v).
+D.1.2.1/11 Crypto.Ec.Montgomery.isPublicKeyInPart, Crypto.Ec.Montgomery.isOn
+  Verify that both u and v are integers in the interval [0, p−1].
+D.1.2.1/12 Crypto.Ec.Montgomery.isPublicKeyInPart, Crypto.Ec.Montgomery.isOn
+  Output REJECT if verification fails.
+D.1.2.1/14 Crypto.Ec.Montgomery.isPublicKeyInPart, Crypto.Ec.Montgomery.isOn
+  Verify that (u, v) is a point on M_{A,B} by checking that (u, v)
+D.1.2.1/15 Crypto.Ec.Montgomery.isPublicKeyInPart, Crypto.Ec.Montgomery.isOn
+  Output REJECT if verification fails.
+D.1.2.1/17 Crypto.Ec.Montgomery.isPublicKeyInPart, Crypto.Ec.Montgomery.isOn
+  Otherwise, output ACCEPT.
+D.1.2.2/3 Crypto.Ec.Montgomery.isPublicKey
+  Montgomery curve M_{A,B} defined over the prime field GF(p)
+D.1.2.2/5 Crypto.Ec.Montgomery.isPublicKey
+  Output: ACCEPT or REJECT Q as a point on M_{A,B} of order n.
+D.1.2.2/8 Crypto.Ec.Montgomery.isPublicKey
+  Perform partial public key validation on Q using the procedure of
+D.1.2.2/9 Crypto.Ec.Montgomery.isPublicKey
+  Output REJECT if this procedure outputs REJECT.
+D.1.2.2/11 Crypto.Ec.Montgomery.isPublicKey
+  Verify that n Q = ∅.
+D.1.2.2/12 Crypto.Ec.Montgomery.isPublicKey
+  Output REJECT if verification fails.
+D.1.2.2/14 Crypto.Ec.Montgomery.isPublicKey
+  Otherwise, output ACCEPT.
+D.1.3.1/3 Crypto.Ec.Edwards.isPublicKeyInPart, Crypto.Ec.Edwards.isOn
+  Edwards curve E_{a,d} defined over the prime field GF(p)
+D.1.3.1/5 Crypto.Ec.Edwards.isPublicKeyInPart, Crypto.Ec.Edwards.isOn
+  Output: ACCEPT or REJECT Q as an affine point on E_{a,d}.
+D.1.3.1/8 Crypto.Ec.Edwards.isPublicKeyInPart, Crypto.Ec.Edwards.isOn
+  Verify that both x and y are integers in the interval [0, p−1].
+D.1.3.1/9 Crypto.Ec.Edwards.isPublicKeyInPart, Crypto.Ec.Edwards.isOn
+  Output REJECT if verification fails.
+D.1.3.1/11 Crypto.Ec.Edwards.isPublicKeyInPart, Crypto.Ec.Edwards.isOn
+  Let Q = (x, y).
+D.1.3.1/12 Crypto.Ec.Edwards.isPublicKeyInPart, Crypto.Ec.Edwards.isOn
+  Verify that (x, y) is a point on E_{a,d} by checking that (x, y)
+D.1.3.1/13 Crypto.Ec.Edwards.isPublicKeyInPart, Crypto.Ec.Edwards.isOn
+  Output REJECT if verification fails.
+D.1.3.1/15 Crypto.Ec.Edwards.isPublicKeyInPart, Crypto.Ec.Edwards.isOn
+  Otherwise, output ACCEPT.
+D.1.3.2/3 Crypto.Ec.Edwards.isPublicKey
+  Edwards curve E_{a,d} defined over the prime field GF(p)
+D.1.3.2/5 Crypto.Ec.Edwards.isPublicKey
+  Output: ACCEPT or REJECT Q as a point on E_{a,d} of order n.
+D.1.3.2/8 Crypto.Ec.Edwards.isPublicKey
+  Perform partial public key validation on Q using the procedure of
+D.1.3.2/9 Crypto.Ec.Edwards.isPublicKey
+  Output REJECT if this procedure outputs REJECT.
+D.1.3.2/12 Crypto.Ec.Edwards.isPublicKey
+  Verify that n Q = (0,1).
+D.1.3.2/13 Crypto.Ec.Edwards.isPublicKey
+  Output REJECT if verification fails.
+D.1.3.2/15 Crypto.Ec.Edwards.isPublicKey
   Otherwise, output ACCEPT.
 D.1.4.1/1 head
   Inputs:
@@ -1092,6 +1170,14 @@ F.3/2 reader
   The algorithm is given for reference purposes.
 F.3/3 reader
   Other algorithms that produce an equivalent result may be used.
+F.3/4 Crypto.Number.toBits
+  Inputs: Non-negative integer x in the range 0 ≤ x < 2^l
+F.3/5 Crypto.Number.toBits
+  Output: Bit-string X of length l
+F.3/8 Crypto.Number.toBits
+  The integer x can be uniquely written as x = x_{l−1} 2^{l−1} +
+F.3/10 Crypto.Number.toBits
+  Set X to the bit string (x_{l−1}, x_{l-2}, …, x_1, x_0).
 F.4/1 reader
   The following algorithm is used to convert a bit string to an integer.
 F.4/2 reader
@@ -1330,6 +1416,24 @@ G.2/50 reader
   5. q_0 ← f_0 + h_0
 G.2/51 reader
   6. q_1 ← f_1 + h_1
+G.2/52 reader
+  7. r_0 ← n – (s_0 + µ s_1) q_0 – 2s_1 q_1
+G.2/53 reader
+  8. r_1 ← s_1 q_0 – s_0 q_1
+G.2/54 reader
+  9. Set Q ← O
+G.2/55 reader
+  10. P_0 ← P
+G.2/56 reader
+  11. While ((r_0 ≠ 0) or (r_1 ≠ 0)) 11.1 If (r_0 odd), then 11.1.1 Set
+G.2/57 reader
+  11.1.3 If (u = 1), then set Q ← Q + P_0. 11.1.4 If (u = –1), then set
+G.2/58 reader
+  11.2 Set P_0 ← τP_0. 11.3 Set (r_0 , r_1) ← (r_1 + µr_0 /2, – r_0
+G.2/59 reader
+  Endwhile
+G.2/60 reader
+  12. Output Q.
 H.1/1 reader
   This standard also allows the curves specified in Elliptic Curve
 H.1/2 reader
@@ -1484,3 +1588,5 @@ J/19 reader
   square
 J/20 reader
   The property that some element x of a finite field GF(q) can be written
+correction_1 Crypto.Ec.Sp800186.curve25519
+correction_2 reader

@@ -6,6 +6,7 @@ use anyhow::{Context as _, Result, bail, ensure};
 use conformance::{Case, Cause, Inputs, NO_TEST, Suite, Verdict};
 use serde_json::{Value, json};
 
+use crate::acvp::BASES;
 use crate::files::{self, Sorted, Use};
 use crate::json::{self, Asked, number, text};
 use crate::judge::{another, judge, no_result};
@@ -80,6 +81,7 @@ const READ: &[(&str, Reader)] = &[
     ("x448_pem", x25519_in_format),
     ("ed25519_test", ed25519),
     ("ed448_test", ed448),
+    ("primality", primality),
     ("rsa_oaep_", rsa_oaep),
     ("rsa_three_primes_oaep_", rsa_oaep),
     ("rsa_pkcs1_1024_sig_gen", rsa_pkcs1_sign),
@@ -98,10 +100,7 @@ const READ: &[(&str, Reader)] = &[
 ];
 
 /// The files whose algorithms spec 063 has, and the library not yet.
-const NOT_YET: &[(&str, &str)] = &[
-    ("primality", "Node's tests of primality are not there yet (spec 063 FR19)"),
-    ("hpke_", "HPKE is not there yet"),
-];
+const NOT_YET: &[(&str, &str)] = &[("hpke_", "HPKE is not there yet")];
 
 /// The files whose algorithms nothing in scope reaches (spec 063 DEC-3).
 const LEFT_OUT: &[&str] = &[
@@ -796,6 +795,21 @@ fn curve_parameters(_: &File, _: &Value, test: &Value) -> Result<Asked> {
     let expected = json!({ "field": number("p")?, "a": element("a")?, "b": element("b")?, "gx": element("gx")?,
                            "gy": element("gy")?, "n": number("n")?, "h": format!("{cofactor:x}") });
     Ok(vec![("", json!({ "op": "ec domain", "curve": test["oid"] }), expected)])
+}
+
+/// Whether a number is prime. The file has its numbers in two's complement, and takes either answer for one that is less than 0 and whose absolute value is a prime: here such a number is none. Lucas' test follows the bases, for some numbers
+/// of the file pass these.
+fn primality(_: &File, _: &Value, test: &Value) -> Result<Asked> {
+    let is_prime = match test["result"].as_str() {
+        Some("acceptable") => {
+            ensure!(has_flag(test, "NegativeOfPrime"), "either answer, and it says not why");
+            false
+        }
+        _ => is_valid(test)?,
+    };
+    let request =
+        json!({ "op": "prime check", "value": test["value"], "signed": true, "bases": BASES, "lucas": true });
+    Ok(vec![("", request, json!({ "prime": is_prime }))])
 }
 
 /// The fields of a private key of RSA, in the second form (RFC 8017, 3.2): the primes, their exponents and coefficients, and

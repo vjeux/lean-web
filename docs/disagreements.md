@@ -634,6 +634,23 @@ What `crypto.sign` and `verify` of Node 26.15.1 (OpenSSL 3.5.10) write into the 
 |---|---|---|---|
 | – | DigestInfo has the identifier of the hash function (RFC 8017 §9.2, step 2), which for SM3 is 1.2.156.10197.1.401 | it has that of the signature, 1.2.156.10197.1.504. Here `Crypto.Rsa.DigestAlgorithm.sm3` has Node's | |
 
+## RFC 8017 and draft-irtf-cfrg-rsa-guidance, decryption with PKCS #1's padding
+
+What `crypto.privateDecrypt` of Node 26.15.1 (OpenSSL 3.5.10) does with `RSA_PKCS1_PADDING`, where both give another message for a wrong padding and no error. Seen on Jan 1 2027, with the 48 ciphertexts of the draft, which come out as they are printed there, and 780 random ones.
+
+| Case | What the text says | What they do | Not yet here |
+|---|---|---|---|
+| – | the high bits of each candidate for the length of that other message are cleared, so that it has the same bit length as the greatest one, *k* − 11 (the draft's §7.2, step 3) | OpenSSL clears them by the bit length of *k* − 10. The two differ for a modulus of 2^*m* + 10 octets, as one of 2,128 or 4,176 bits: there its length is another one for about half of the ciphertexts. `Crypto.Rsa.pkcs1DecryptImplicitly` has the draft's | |
+| – | a ciphertext that has not *k* octets is a decryption error (RFC 8017 §7.2.2, step 1) | one from 1 octet on is taken, as the number that it is. Here `pkcs1DecryptImplicitly` does that with `takesShort` | |
+
+## RFC 8032, Ed25519
+
+What `crypto.verify` of Node 26.15.1 (OpenSSL 3.5.10) says of the twelve cases of erratum 7031, which are made so that verifiers differ. Seen on Jan 1 2027. The four choices are `Crypto.Ed25519.Rule`, and the test `edge_cases` (`Crypto.Test.Examples.EdDsa`) has what each of them makes of the twelve.
+
+| Case | What the text says | What they do | Not yet here |
+|---|---|---|---|
+| – | [8][S]B = [8]R + [8][k]A', or without the 8 (§5.1.7, step 3), and nothing of points of small order. By the first equation six of the twelve are signatures | Node takes one of them, the fourth: it checks the second equation with *k* modulo *L*, and refuses a key or an *R* of small order | |
+
 ## RFC 5246, TLS 1.2, with RFC 8017 and RFC 4055
 
 What verifiers of RSASSA-PKCS1-v1_5 do with a DigestInfo that the texts allow and nobody writes. Seen in Node 22.23.4 and 26.15.1 (OpenSSL 3.5), in `crypto.verify` and in Web Crypto, and by Web Crypto in Chromium 159.0.8154.112 (BoringSSL) and Firefox 162.0.2 (NSS), on Dec 31 2026. Nobody has looked at what their TLS does.

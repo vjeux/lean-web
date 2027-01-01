@@ -1,5 +1,5 @@
 import Crypto.Curve.Gen.Sp800186
-import Crypto.Curve.EdwardsAny
+import Crypto.Curve.Shapes
 import Crypto.Hash.Sha3
 
 /-!
@@ -19,12 +19,14 @@ def curve : Edwards := Sp800186.edwards448.domain
 def p : Nat := curve.p
 def L : Nat := curve.n
 
-/-- dom4(x, y) (see RFC 8032, 2): "The octet string "SigEd448" || octet(x) || octet(OLEN(y)) || y, where x is in range 0-255 and y is an octet string of at most 255 octets." The flag is 0. -/
-def dom4 (context : ByteArray) : ByteArray := (("SigEd448".toUTF8.push 0).push context.size.toUInt8) ++ context
+/-- dom4(x, y) (see RFC 8032, 2): "The octet string "SigEd448" || octet(x) || octet(OLEN(y)) || y, where x is in range 0-255 and y is an octet string of at most 255 octets." The flag is 0 for Ed448 and 1 for Ed448ph. -/
+def dom4 (context : ByteArray) (isHashed : Bool := false) : ByteArray := (("SigEd448".toUTF8.push (if isHashed then 1 else 0)).push context.size.toUInt8) ++ context
 
 /-- 114 octets of SHAKE256, which is H without its prefix (see RFC 8032, 5.2, table 2). -/
 def shake (own : ByteArray) : ByteArray := Sha3.shake256 own (8 * 114)
 
+/-- PH: 64 octets of SHAKE256 of the message for Ed448ph, and the message itself for Ed448 (see RFC 8032, 5.2, table 2). -/
+def preHash (isHashed : Bool) (message : ByteArray) : ByteArray := if isHashed then Sha3.shake256 message (8 * 64) else message
 
 /-- "First, encode the y-coordinate as a little-endian string of 57 octets. The final octet is always zero. To form the encoding of the point, copy the least significant bit of the x-coordinate to
 the most significant bit of the final octet." (see RFC 8032, 5.2.2) -/
@@ -58,27 +60,28 @@ def publicKey (secret : ByteArray) : Option ByteArray := if secret.size = 57 the
 
 /-- A signature (see RFC 8032, 5.2.6) with "context C of at most 255 octets"; "the default is empty string" (see RFC 8032, 5.2). Step 2 has r, 3 R, 4 k, and 5 "S = (r + k * s) mod L"; the signature is R and
 S behind each other. `none` when the key or the context has another length. -/
-def sign (secret message : ByteArray) (context : ByteArray := .empty) : Option ByteArray :=
+def sign (secret message : ByteArray) (context : ByteArray := .empty) (isHashed : Bool := false) : Option ByteArray :=
   if secret.size = 57 ∧ context.size ≤ 255 then
+    let (message, dom) := (preHash isHashed message, dom4 context isHashed)
     let h := shake secret
     let s := secretScalar h
     let A := encode (mulBase s)
-    let r := toNatLE (shake (dom4 context ++ h.extract 57 114 ++ message))
+    let r := toNatLE (shake (dom ++ h.extract 57 114 ++ message))
     let R := encode (mulBase (r % L))
-    let k := toNatLE (shake (dom4 context ++ R ++ A ++ message))
+    let k := toNatLE (shake (dom ++ R ++ A ++ message))
     some (R ++ ofNatLE 57 ((r + k * s) % L))
   else none
 
 /-- Whether a signature is one of a message by a public key (see RFC 8032, 5.2.7). Step 1: "first split the signature into two 57-octet halves. Decode the first half as a point R, and the second half as an
 integer S, in the range 0 <= s < L. Decode the public key A as point A'. If any of the decodings fail (including S being out of range), the signature is invalid." Step 3: "Check the group equation
 [4][S]B = [4]R + [4][k]A'. It's sufficient, but not required, to instead check [S]B = R + [k]A'", which `isCofactored := false` does. -/
-def verify (key message signature : ByteArray) (context : ByteArray := .empty) (isCofactored : Bool := true) : Bool :=
+def verify (key message signature : ByteArray) (context : ByteArray := .empty) (isCofactored : Bool := true) (isHashed : Bool := false) : Bool :=
   if signature.size = 114 ∧ context.size ≤ 255 then
     let half := signature.extract 0 57
     let S := toNatLE (signature.extract 57 114)
     match decode half, decode key with
     | some R, some A =>
-      let k := toNatLE (shake (dom4 context ++ half ++ key ++ message))
+      let k := toNatLE (shake (dom4 context isHashed ++ half ++ key ++ preHash isHashed message))
       let (left, right) := (mulBase S, curve.add R (curve.mul k A))
       decide (S < L) && if isCofactored then curve.mul 4 left == curve.mul 4 right else left == right
     | _, _ => false

@@ -54,6 +54,10 @@ const READ: &[(&str, Reader)] = &[
     ("KDA-HKDF-Sp800-56Cr1", hkdf),
     ("KDA-HKDF-Sp800-56Cr2", hkdf),
     ("PBKDF-1.0", pbkdf2),
+    ("ECDSA-KeyGen-1.0", ec_key_pair),
+    ("ECDSA-KeyVer-1.0", ec_public_key),
+    ("ECDSA-SigGen-1.0", ecdsa_sign),
+    ("ECDSA-SigVer-1.0", ecdsa_verify),
     ("ECDSA-KeyGen-FIPS186-5", ec_key_pair),
     ("ECDSA-KeyVer-FIPS186-5", ec_public_key),
     ("ECDSA-SigGen-FIPS186-5", ecdsa_sign),
@@ -65,6 +69,8 @@ const READ: &[(&str, Reader)] = &[
     ("KAS-FFC-SSC-Sp800-56Ar3", ffc_scheme),
     ("safePrimes-keyGen-1.0", safe_prime_key_pair),
     ("safePrimes-keyVer-1.0", safe_prime_check),
+    ("DSA-PQGGen-1.0", dsa_parameters),
+    ("DSA-PQGVer-1.0", dsa_parameters_checked),
     ("DSA-KeyGen-1.0", dsa_key_pair),
     ("DSA-SigGen-1.0", dsa_verify),
     ("DSA-SigVer-1.0", dsa_verify),
@@ -75,7 +81,17 @@ const READ: &[(&str, Reader)] = &[
     ("EDDSA-KeyVer-1.0", eddsa_public_key),
     ("EDDSA-SigGen-1.0", eddsa_sign),
     ("EDDSA-SigVer-1.0", eddsa_verify),
+    ("RSA-KeyGen-FIPS186-4", rsa_key),
     ("RSA-KeyGen-FIPS186-5", rsa_key),
+    ("RSA-SigGen-FIPS186-4", rsa_verify),
+    ("RSA-SigVer-FIPS186-4", rsa_verify),
+    ("RSA-SigVer-FIPS186-2", rsa_verify),
+    ("RSA-signaturePrimitive-1.0", rsa_primitive),
+    ("RSA-SignaturePrimitive-2.0", rsa_primitive),
+    ("RSA-decryptionPrimitive-1.0", rsa_primitives_together),
+    ("RSA-DecryptionPrimitive-Sp800-56Br2", rsa_primitive),
+    ("KAS-IFC-SSC-Sp800-56Br2", rsa_secret_values),
+    ("KTS-IFC-Sp800-56Br2", rsa_key_transport),
     ("RSA-SigGen-FIPS186-5", rsa_verify),
     ("RSA-SigVer-FIPS186-5", rsa_verify),
     ("ML-KEM-keyGen-FIPS203", ml_kem_key_pair),
@@ -94,7 +110,6 @@ const READ: &[(&str, Reader)] = &[
 
 /// The algorithms that spec 063 has, and the library not yet, by the beginnings of their names.
 const NOT_YET: &[(&str, &str)] = &[
-    ("ECDSA-", "ECDSA of FIPS 186-4 is not there yet (spec 063 FR19)"),
     ("X-WING-", "ML-KEM with X25519 is not there yet"),
     ("TLS-", "TLS's key derivation is not there yet"),
     ("kdf-components-srtp-", "SRTP's key derivation is not there yet"),
@@ -116,10 +131,10 @@ fn what(name: &str) -> Option<Use<Reader>> {
     NOT_YET.iter().find(|(start, _)| algorithm.starts_with(start)).map(|(_, why)| Use::LeftOut(why, None))
 }
 
-/// The files of the four inputs that there are of the server.
+/// The files of the five inputs that there are of the server.
 fn sorted(inputs: &Inputs) -> Result<Sorted<Reader>> {
     let mut all = files::sort(inputs.directory("acvp")?, what)?;
-    for name in ["acvp-slh-dsa", "acvp-groups", "acvp-ciphers"] {
+    for name in ["acvp-slh-dsa", "acvp-groups", "acvp-ciphers", "acvp-signatures"] {
         let more = files::sort(inputs.directory(name)?, what)?;
         all.read.extend(more.read);
         // All have the same README.
@@ -535,7 +550,7 @@ fn ecdsa_sign_deterministic(_: &str, group: &Value, test: &Value) -> Result<Aske
 }
 
 fn ecdsa_verify(_: &str, group: &Value, test: &Value) -> Result<Asked> {
-    let request = json!({ "op": "ecdsa verify", "curve": text(group, "curve")?, "hash": signature_hash(group)?,
+    let request = json!({ "op": randomized(group, "ecdsa verify")?, "curve": text(group, "curve")?, "hash": signature_hash(group)?,
                           "x": even_number(test, "qx")?, "y": even_number(test, "qy")?, "message": hex(test, "message")?,
                           "r": even_number(test, "r")?, "s": even_number(test, "s")? });
     Ok(vec![("".into(), request, json!({ "valid": is_right(test)? }))])
@@ -674,16 +689,14 @@ fn xecdh_public_key(_: &str, group: &Value, test: &Value) -> Result<Asked> {
     Ok(vec![("".into(), request, json!({ "valid": is_right(test)? }))])
 }
 
-/// The operation for a group of EdDSA. The variants that sign a digest of the message, Ed25519ph and Ed448ph, have names of
-/// their own, which the runner answers as unsupported: nothing in scope signs with them (spec 063 DEC-3).
+/// The operation for a group of EdDSA.
 fn eddsa_op(group: &Value, op: &str) -> Result<String> {
     let curve = match text(group, "curve")? {
         "ED-25519" => "ed25519",
         "ED-448" => "ed448",
         other => bail!("which curve is `{other}`?"),
     };
-    let ph = if group.get("preHash") == Some(&json!(true)) { "ph" } else { "" };
-    Ok(format!("{curve}{ph} {op}"))
+    Ok(format!("{curve} {op}"))
 }
 
 fn eddsa_key_pair(_: &str, group: &Value, test: &Value) -> Result<Asked> {
@@ -697,9 +710,17 @@ fn eddsa_public_key(_: &str, group: &Value, test: &Value) -> Result<Asked> {
     Ok(vec![("".into(), request, json!({ "valid": is_right(test)? }))])
 }
 
-/// Signing, which is deterministic: the signature is the file's. A context goes with Ed25519ctx and Ed448.
+/// Whether the group is of the variants that sign a digest of the message, Ed25519ph and Ed448ph.
+fn is_hashed(group: &Value) -> bool {
+    group.get("preHash") == Some(&json!(true))
+}
+
+/// Signing, which is deterministic: the signature is the file's. A context goes with Ed25519ctx, Ed25519ph, Ed448 and Ed448ph.
 fn eddsa_sign(_: &str, group: &Value, test: &Value) -> Result<Asked> {
     let mut request = json!({ "op": eddsa_op(group, "sign")?, "private": hex(group, "d")?, "message": hex(test, "message")? });
+    if is_hashed(group) {
+        request["hashed"] = json!(true);
+    }
     let context = hex(test, "context")?;
     if !context.is_empty() {
         request["context"] = json!(context);
@@ -708,18 +729,265 @@ fn eddsa_sign(_: &str, group: &Value, test: &Value) -> Result<Asked> {
 }
 
 fn eddsa_verify(_: &str, group: &Value, test: &Value) -> Result<Asked> {
-    let request = json!({ "op": eddsa_op(group, "verify")?, "public": hex(test, "q")?, "message": hex(test, "message")?,
-                          "signature": hex(test, "signature")? });
+    let mut request = json!({ "op": eddsa_op(group, "verify")?, "public": hex(test, "q")?, "message": hex(test, "message")?,
+                              "signature": hex(test, "signature")? });
+    if is_hashed(group) {
+        request["hashed"] = json!(true);
+    }
     Ok(vec![("".into(), request, json!({ "valid": is_right(test)? }))])
 }
 
 /// A key of RSA from its primes and e, with what its second form has besides them (RFC 8017, 3.2). How the primes came from the
 /// seed is FIPS 186-5's, A.1, which leaves an implementation the choice (spec 063 FR14).
-fn rsa_key(_: &str, _: &Value, test: &Value) -> Result<Asked> {
-    let request = json!({ "op": "rsa key", "p": even_number(test, "p")?, "q": even_number(test, "q")?,
-                          "e": even_number(test, "e")? });
-    let expected = json!({ "n": canonical(&hex(test, "n")?), "dp": canonical(&hex(test, "dmp1")?),
-                           "dq": canonical(&hex(test, "dmq1")?), "qi": canonical(&hex(test, "iqmp")?) });
+/// Bases for a test of primality. The server's files say nothing of theirs, and for the numbers in them these tell a composite number as well as any.
+pub const BASES: [&str; 8] = ["02", "03", "05", "07", "0b", "0d", "11", "13"];
+
+/// How the primes of a key were made, by FIPS 186-5's names and by those of the sections of FIPS 186-4.
+fn prime_method(group: &Value) -> Result<&'static str> {
+    Ok(match text(group, "randPQ")? {
+        "provable" | "B.3.2" => "provable",
+        "probable" | "B.3.3" => "probable",
+        "provableWithProvableAux" | "B.3.4" => "provable with provable divisors",
+        "probableWithProvableAux" | "B.3.5" => "probable with provable divisors",
+        "probableWithProbableAux" | "B.3.6" => "probable with probable divisors",
+        other => bail!("no method `{other}`"),
+    })
+}
+
+/// A key from its primes, and the primes from the seed and from the numbers of the generator (FIPS 186-5, A.1; FIPS 186-4, B.3). Where neither is there, the primes that somebody made are checked.
+fn rsa_key(_: &str, group: &Value, test: &Value) -> Result<Asked> {
+    let method = prime_method(group)?;
+    let known = text(test, "p").is_ok_and(|p| !p.is_empty());
+    let mut asked = Vec::new();
+    // The tests of known answers have two numbers that came from a generator, and whether primes come of them.
+    if group["testType"] == "KAT" {
+        let request = json!({ "op": "rsa primes", "bits": number(group, "modulo")?, "e": even_number(test, "e")?, "method": method,
+                              "bases": BASES, "trial division": 2_000, "draws": [even_number(test, "p")?, even_number(test, "q")?] });
+        let right = is_right(test)?;
+        let expected = if right {
+            json!({ "p": canonical(&hex(test, "p")?), "q": canonical(&hex(test, "q")?) })
+        } else {
+            no_result()
+        };
+        return Ok(vec![("".into(), request, expected)]);
+    }
+    ensure!(known, "no primes");
+    let request = json!({ "op": "rsa key", "p": even_number(test, "p")?, "q": even_number(test, "q")?, "e": even_number(test, "e")? });
+    let d = text(test, "d").ok().filter(|d| !d.is_empty());
+    let expected = if group["keyFormat"] == "crt" {
+        json!({ "n": canonical(&hex(test, "n")?), "dp": canonical(&hex(test, "dmp1")?), "dq": canonical(&hex(test, "dmq1")?), "qi": canonical(&hex(test, "iqmp")?) })
+    } else {
+        json!({ "n": canonical(&hex(test, "n")?), "d": canonical(&d.context("no private exponent")?.to_ascii_lowercase()) })
+    };
+    asked.push(("".into(), request, expected));
+    if method == "probable" {
+        return Ok(asked);
+    }
+    let mut request = json!({ "op": "rsa primes", "bits": number(group, "modulo")?, "e": even_number(test, "e")?, "method": method, "bases": BASES, "trial division": 2_000 });
+    if method.ends_with("divisors") {
+        request["lengths"] = test["bitlens"].clone();
+    }
+    if method != "probable with probable divisors" {
+        request["hash"] = json!(signature_hash(group)?);
+        request["seed"] = json!(hex(test, "seed")?);
+    }
+    request["draws"] = match method {
+        "probable with provable divisors" => json!([even_number(test, "xP")?, even_number(test, "xQ")?]),
+        "probable with probable divisors" => {
+            let names = ["xP1", "xP2", "xP", "xQ1", "xQ2", "xQ"];
+            json!(names.iter().map(|name| even_number(test, name)).collect::<Result<Vec<_>>>()?)
+        }
+        _ => json!([]),
+    };
+    for (own, name) in [("pMod8", "p mod 8"), ("qMod8", "q mod 8")] {
+        if let Some(n) = group.get(own).and_then(Value::as_u64).filter(|n| *n != 0) {
+            request[name] = json!(n);
+        }
+    }
+    let expected = json!({ "p": canonical(&hex(test, "p")?), "q": canonical(&hex(test, "q")?) });
+    asked.push(("primes".into(), request, expected));
+    Ok(asked)
+}
+
+/// A private key of a test, in the form that it has: the primes with their exponents, or n and d.
+fn rsa_private(test: &Value, name: impl Fn(&str) -> String) -> Result<Value> {
+    let has = |own: &str| text(test, &name(own)).is_ok_and(|text| !text.is_empty());
+    let mut key = json!({ "n": even_number(test, &name("n"))? });
+    let parts: &[(&str, &str)] = if has("dmp1") {
+        &[("p", "p"), ("q", "q"), ("dp", "dmp1"), ("dq", "dmq1"), ("qi", "iqmp")]
+    } else {
+        &[("d", "d")]
+    };
+    for (field, own) in parts {
+        key[*field] = json!(even_number(test, &name(own))?);
+    }
+    Ok(key)
+}
+
+/// The private operation on a number below the modulus (RFC 8017, 5.1.2 and 5.2.1; SP 800-56B, 7.1.2), and for a number that is not below it that there is no result.
+fn rsa_primitive(_: &str, _: &Value, test: &Value) -> Result<Asked> {
+    let [from, to] = if test.get("ct").is_some() { ["ct", "pt"] } else { ["message", "signature"] };
+    let mut request = rsa_private(test, str::to_string)?;
+    if from == "ct" {
+        // SP 800-56B has a smaller range than RFC 8017.
+        request["strict"] = json!(true);
+    }
+    request["op"] = json!("rsa raw");
+    request["decrypt"] = json!(true);
+    request["block"] = json!(hex(test, from)?);
+    let expected = if is_right(test)? { json!({ "block": hex(test, to)? }) } else { no_result() };
+    Ok(vec![("".into(), request, expected)])
+}
+
+/// The same the other way round: the file has no private key, so what it calls the plaintext is encrypted, and has to give the ciphertext. Those that fail have a ciphertext that is not below the modulus.
+fn rsa_primitives_together(_: &str, _: &Value, test: &Value) -> Result<Asked> {
+    let results = test["resultsArray"].as_array().context("no results")?;
+    let mut asked = Vec::new();
+    for (i, result) in results.iter().enumerate() {
+        let right = is_right(result)?;
+        let size = even_number(result, "n")?.len();
+        // A number with a zero in front of it has more digits than the modulus.
+        let block = |name: &str| -> Result<String> {
+            Ok(format!("{:0>size$}", hex(result, name)?.trim_start_matches('0')))
+        };
+        let given = block(if right { "plainText" } else { "cipherText" })?;
+        let request = json!({ "op": "rsa raw", "n": even_number(result, "n")?, "e": even_number(result, "e")?, "block": given });
+        let expected = if right { json!({ "block": block("cipherText")? }) } else { no_result() };
+        asked.push((i.to_string(), request, expected));
+    }
+    Ok(asked)
+}
+
+/// The secret values of RSASVE: each ciphertext gives its own by the private key of who gets it, and a new one is the public operation on a number of the generator (SP 800-56B, 7.2.1).
+fn rsa_secret_values(_: &str, _: &Value, test: &Value) -> Result<Asked> {
+    // In some tests the server has changed the secret values after it had made the ciphertexts, and wants to hear that they are others.
+    let is_changed = match text(test, "testCaseDisposition")? {
+        "failChangedZ" => true,
+        "pass" | "passLeadingZeroNibble" => false,
+        other => bail!("a test of the kind `{other}`"),
+    };
+    ensure!(is_changed != is_right(test)?, "a changed value that is right");
+    let said = |values: Value| if is_changed { another(values) } else { values };
+    let mut asked = Vec::new();
+    for (by, to) in [("iut", "server"), ("server", "iut")] {
+        let own = |name: &str| {
+            text(test, &format!("{by}{name}"))
+                .ok()
+                .filter(|text| !text.is_empty())
+                .map(str::to_ascii_lowercase)
+        };
+        let (Some(c), Some(z)) = (own("C"), own("Z")) else { continue };
+        // The other side's key opens it: of KAS1 there is one key alone.
+        let name = |part: &str| format!("{to}{}{}", part[..1].to_ascii_uppercase(), &part[1..]);
+        let mut request = rsa_private(test, name)?;
+        request["op"] = json!("rsa secret value");
+        request["ciphertext"] = json!(c);
+        asked.push((format!("{by}-recovers"), request, said(json!({ "secret": z }))));
+        let request = json!({ "op": "rsa secret value", "n": even_number(test, &format!("{to}N"))?, "e": even_number(test, &format!("{to}E"))?, "draws": [z] });
+        asked.push((format!("{by}-generates"), request, said(json!({ "secret": z, "ciphertext": c }))));
+    }
+    ensure!(!asked.is_empty(), "no secret value");
+    Ok(asked)
+}
+
+/// RSAES-OAEP's part of the transport of a key (SP 800-56B, 9.2.3): the ciphertext that either side sent, with the private key that the file has.
+fn rsa_key_transport(_: &str, group: &Value, test: &Value) -> Result<Asked> {
+    let own = &group["ktsConfiguration"];
+    let hash = signature_hash(own)?;
+    let mut asked = Vec::new();
+    for (by, to) in [("iut", "server"), ("server", "iut")] {
+        let (c, k) = (
+            text(test, &format!("{by}C")).unwrap_or_default(),
+            text(test, &format!("{by}K")).unwrap_or_default(),
+        );
+        if c.is_empty() || k.is_empty() {
+            continue;
+        }
+        let name = |part: &str| format!("{to}{}{}", part[..1].to_ascii_uppercase(), &part[1..]);
+        let mut request = rsa_private(test, name)?;
+        request["op"] = json!("rsa oaep decrypt");
+        (request["hash"], request["mgf"], request["mgf hash"]) = (json!(hash), json!("MGF1"), json!(hash));
+        // The label has the length of the key in bits, who sends it, who gets it, and what the test calls a label.
+        let label = match text(own, "associatedDataPattern")? {
+            "" => String::new(),
+            "l||uPartyInfo||vPartyInfo||label" => {
+                let id = |who: &str| hex(group, &format!("{who}Id"));
+                format!(
+                    "{:08x}{}{}{}",
+                    number(group, "l")?,
+                    id(by)?,
+                    id(to)?,
+                    hex(&test["ktsParameter"], "label")?
+                )
+            }
+            other => bail!("associated data `{other}`"),
+        };
+        (request["ciphertext"], request["label"]) = (json!(c.to_ascii_lowercase()), json!(label));
+        asked.push((by.to_string(), request, json!({ "message": k.to_ascii_lowercase() })));
+    }
+    ensure!(!asked.is_empty(), "no key that is transported");
+    Ok(asked)
+}
+
+/// DSA's p and q from a seed, or g from them (FIPS 186-4, A.1 and A.2). A g that came from a number that the file doesn't have is checked in part.
+fn dsa_parameters(_: &str, group: &Value, test: &Value) -> Result<Asked> {
+    let (hash, p, q) = (signature_hash(group)?, even_number(test, "p")?, even_number(test, "q")?);
+    let canon = |name: &str| -> Result<String> { Ok(canonical(&hex(test, name)?)) };
+    Ok(match (text(group, "pqMode")?, text(group, "gMode")?) {
+        (method @ ("probable" | "provable"), "none") => {
+            let request = json!({ "op": "dsa primes", "hash": hash, "l": number(group, "l")?, "n": number(group, "n")?, "method": method,
+                                  "seed": hex(test, "domainSeed")?, "bases": BASES, "trial division": 2_000 });
+            let expected = if method == "probable" {
+                json!({ "p": canon("p")?, "q": canon("q")?, "counter": number(test, "counter")? })
+            } else {
+                json!({ "p": canon("p")?, "q": canon("q")?, "p seed": canon("pSeed")?, "q seed": canon("qSeed")?,
+                        "p counter": number(test, "pCounter")?, "q counter": number(test, "qCounter")? })
+            };
+            vec![("".into(), request, expected)]
+        }
+        ("none", "canonical") => {
+            let request = json!({ "op": "dsa generator", "hash": hash, "p": p, "q": q, "seed": hex(test, "fullSeed")?, "index": index(test)? });
+            vec![("".into(), request, json!({ "g": canon("g")? }))]
+        }
+        ("none", "unverifiable") => {
+            vec![(
+                "".into(),
+                json!({ "op": "dsa generator", "p": p, "q": q, "g": even_number(test, "g")? }),
+                json!({ "valid": true }),
+            )]
+        }
+        (pq, g) => bail!("parameters by `{pq}` and `{g}`"),
+    })
+}
+
+/// The index of a generator, one byte.
+fn index(test: &Value) -> Result<u64> {
+    Ok(u64::from_str_radix(text(test, "index")?, 16)?)
+}
+
+/// Whether p and q, or g, came from a seed (FIPS 186-4, A.1.1.3, A.1.2.2, A.2.2 and A.2.4).
+fn dsa_parameters_checked(_: &str, group: &Value, test: &Value) -> Result<Asked> {
+    let (hash, p, q) = (signature_hash(group)?, even_number(test, "p")?, even_number(test, "q")?);
+    let expected = json!({ "valid": is_right(test)? });
+    let request = match (text(group, "pqMode")?, text(group, "gMode")?) {
+        ("probable", "none") => {
+            json!({ "op": "dsa primes check", "method": "probable", "hash": hash, "p": p, "q": q, "seed": hex(test, "domainSeed")?,
+                                        "counter": number(test, "counter")?, "bases": BASES, "trial division": 2_000 })
+        }
+        ("provable", "none") => {
+            json!({ "op": "dsa primes check", "method": "provable", "hash": hash, "p": p, "q": q, "seed": hex(test, "domainSeed")?,
+                                        "p seed": even_number(test, "pSeed")?, "q seed": even_number(test, "qSeed")?, "p counter": number(test, "pCounter")?,
+                                        "q counter": number(test, "qCounter")? })
+        }
+        ("none", "canonical") => {
+            json!({ "op": "dsa generator", "hash": hash, "p": p, "q": q, "g": even_number(test, "g")?, "seed": hex(test, "domainSeed")?,
+                                         "index": index(test)? })
+        }
+        ("none", "unverifiable") => {
+            json!({ "op": "dsa generator", "p": p, "q": q, "g": even_number(test, "g")? })
+        }
+        (pq, g) => bail!("parameters by `{pq}` and `{g}`"),
+    };
     Ok(vec![("".into(), request, expected)])
 }
 
@@ -729,7 +997,17 @@ fn rsa_verify(_: &str, group: &Value, test: &Value) -> Result<Asked> {
     let hash = signature_hash(group)?;
     let mut request = json!({ "n": even_number(group, "n")?, "e": even_number(group, "e")?, "hash": hash,
                               "message": hex(test, "message")?, "signature": hex(test, "signature")? });
-    let mgf = match (text(group, "sigType")?, text(group, "maskFunction")?) {
+    if text(group, "sigType")? == "ansx9.31" {
+        request["op"] = json!(randomized(group, "rsa x931 verify")?);
+        return Ok(vec![("".into(), request, json!({ "valid": is_right(test)? }))]);
+    }
+    // The files of FIPS 186-4 and 186-2 have MGF1 only, and don't say so.
+    let mask = group.get("maskFunction").and_then(Value::as_str).unwrap_or(if group["sigType"] == "pss" {
+        "mgf1"
+    } else {
+        "none"
+    });
+    let mgf = match (text(group, "sigType")?, mask) {
         ("pkcs1v1.5", "none") => None,
         ("pss", "mgf1") => Some("MGF1"),
         ("pss", "shake-128") => Some("SHAKE128"),

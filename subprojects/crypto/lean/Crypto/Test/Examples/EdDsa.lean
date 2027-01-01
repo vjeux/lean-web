@@ -3,9 +3,9 @@ import Crypto.Curve.Ed448
 import Crypto.Test.Examples.Octets
 
 /-!
-# The examples of Ed25519, Ed25519ctx and Ed448
+# The examples of Ed25519, Ed25519ctx, Ed25519ph, Ed448 and Ed448ph
 
-Each key, message, context and signature that RFC 8032 prints for the three (see RFC 8032, 7.1, 7.2 and 7.4): the public key comes of the private one, the signature of the message, and it
+Each key, message, context and signature that RFC 8032 prints for the five (see RFC 8032, 7.1 to 7.5): the public key comes of the private one, the signature of the message, and it
 verifies. The numbers were taken from the text by a program.
 -/
 
@@ -13,12 +13,13 @@ namespace Crypto.Test.Examples.EdDsa
 
 open Crypto
 
-def ed25519 (secret publicKey message : ByteArray) (context : Option ByteArray) (signature : ByteArray) : Bool :=
-  Ed25519.publicKey secret == some publicKey && Ed25519.sign secret message context == some signature && Ed25519.verify .rfc publicKey message signature context
+def ed25519 (secret publicKey message : ByteArray) (context : Option ByteArray) (signature : ByteArray) (isHashed : Bool := false) : Bool :=
+  Ed25519.publicKey secret == some publicKey && Ed25519.sign secret message context isHashed == some signature && Ed25519.verify .rfc publicKey message signature context isHashed &&
+    !Ed25519.verify .rfc publicKey message signature context !isHashed
 
-def ed448 (secret publicKey message context signature : ByteArray) : Bool :=
-  Ed448.publicKey secret == some publicKey && Ed448.sign secret message context == some signature && Ed448.verify publicKey message signature context &&
-    Ed448.verify publicKey message signature context (isCofactored := false)
+def ed448 (secret publicKey message context signature : ByteArray) (isHashed : Bool := false) : Bool :=
+  Ed448.publicKey secret == some publicKey && Ed448.sign secret message context isHashed == some signature && Ed448.verify publicKey message signature context (isHashed := isHashed) &&
+    Ed448.verify publicKey message signature context (isCofactored := false) isHashed && !Ed448.verify publicKey message signature context (isHashed := !isHashed)
 
 /-- spec 063 FR3: `TEST 1` (see RFC 8032, 7.1). -/
 def ed25519_test_1 : Bool := ed25519
@@ -246,5 +247,79 @@ def ed448_1023_octets : Bool := ed448
     0xe301345a41a39a4d72fff8df69c98075a0cc082b802fc9b2b6bc503f926b65bd, 0xdf7f4c8f1cb49f6396afc8a70abe6d8aef0db478d4c6b2970076c6a0484fe76d,
     0x76b3a97625d79f1ce240e7c576750d295528286f719b413de9ada3e8eb78ed57, 0x3603ce30d8bb761785dc30dbc320869e1a00])
 #guard ed448_1023_octets
+
+/-- spec 063 FR3: `TEST abc` of Ed25519ph (see RFC 8032, 7.3). -/
+def ed25519ph_abc : Bool := ed25519
+  (ofNatBE 32 0x833fe62409237b9d62ec77587520911e9a759cec1d19755b7da901b96dca3d42)
+  (ofNatBE 32 0xec172b93ad5e563bf4932c70e1245034c35467ef2efd4d64ebf819683467e2bf)
+  (ofNatBE 3 0x616263)
+  none
+  (octets 64 [
+    0x98a70222f0b8121aa9d30f813d683f809e462b469c7ff87639499bb94e6dae41, 0x31f85042463c2a355a2003d062adf5aaa10b8c61e636062aaad11c2a26083406])
+  (isHashed := true)
+#guard ed25519ph_abc
+
+/-- spec 063 FR3: the first `TEST abc` of Ed448ph (see RFC 8032, 7.5). -/
+def ed448ph_abc : Bool := ed448
+  (ofNatBE 57 0x833fe62409237b9d62ec77587520911e9a759cec1d19755b7da901b96dca3d42ef7822e0d5104127dc05d6dbefde69e3ab2cec7c867c6e2c49)
+  (ofNatBE 57 0x259b71c19f83ef77a7abd26524cbdb3161b590a48f7d17de3ee0ba9c52beb743c09428a131d6b1b57303d90d8132c276d5ed3d5d01c0f53880)
+  (ofNatBE 3 0x616263)
+  .empty
+  (octets 114 [
+    0x822f6901f7480f3d5f562c592994d9693602875614483256505600bbc281ae38, 0x1f54d6bce2ea911574932f52a4e6cadd78769375ec3ffd1b801a0d9b3f4030cd,
+    0x433964b6457ea39476511214f97469b57dd32dbc560a9a94d00bff07620464a3, 0xad203df7dc7ce360c3cd3696d9d9fab90f00])
+  (isHashed := true)
+#guard ed448ph_abc
+
+/-- spec 063 FR3: the second one, which has a context (see RFC 8032, 7.5). -/
+def ed448ph_abc_with_context : Bool := ed448
+  (ofNatBE 57 0x833fe62409237b9d62ec77587520911e9a759cec1d19755b7da901b96dca3d42ef7822e0d5104127dc05d6dbefde69e3ab2cec7c867c6e2c49)
+  (ofNatBE 57 0x259b71c19f83ef77a7abd26524cbdb3161b590a48f7d17de3ee0ba9c52beb743c09428a131d6b1b57303d90d8132c276d5ed3d5d01c0f53880)
+  (ofNatBE 3 0x616263)
+  (ofNatBE 3 0x666f6f)
+  (octets 114 [
+    0xc32299d46ec8ff02b54540982814dce9a05812f81962b649d528095916a2aa48, 0x1065b1580423ef927ecf0af5888f90da0f6a9a85ad5dc3f280d91224ba9911a3,
+    0x653d00e484e2ce232521481c8658df304bb7745a73514cdb9bf3e15784ab7128, 0x4f8d0704a608c54a6b62d97beb511d132100])
+  (isHashed := true)
+#guard ed448ph_abc_with_context
+
+/-- The twelve cases of erratum 7031 by which verifiers differ, each with its message, its public key and the two halves of its signature. -/
+def edgeCases : List (Nat × Nat × Nat × Nat) := [
+  (0x8c93255d71dcab10e8f379c26200f3c7bd5f09d9bc3068d3ef4edeb4853022b6, 0xc7176a703d4dd84fba3c0b760d10670f2a2053fa2c39ccc64ec7fd7792ac03fa,
+    0xc7176a703d4dd84fba3c0b760d10670f2a2053fa2c39ccc64ec7fd7792ac037a, 0x0000000000000000000000000000000000000000000000000000000000000000),
+  (0x9bd9f44f4dcc75bd531b56b2cd280b0bb38fc1cd6d1230e14861d861de092e79, 0xc7176a703d4dd84fba3c0b760d10670f2a2053fa2c39ccc64ec7fd7792ac03fa,
+    0xf7badec5b8abeaf699583992219b7b223f1df3fbbea919844e3f7c554a43dd43, 0xa5bb704786be79fc476f91d3f3f89b03984d8068dcf1bb7dfc6637b45450ac04),
+  (0xaebf3f2601a0c8c5d39cc7d8911642f740b78168218da8471772b35f9d35b9ab, 0xf7badec5b8abeaf699583992219b7b223f1df3fbbea919844e3f7c554a43dd43,
+    0xc7176a703d4dd84fba3c0b760d10670f2a2053fa2c39ccc64ec7fd7792ac03fa, 0x8c4bd45aecaca5b24fb97bc10ac27ac8751a7dfe1baff8b953ec9f5833ca260e),
+  (0x9bd9f44f4dcc75bd531b56b2cd280b0bb38fc1cd6d1230e14861d861de092e79, 0xcdb267ce40c5cd45306fa5d2f29731459387dbf9eb933b7bd5aed9a765b88d4d,
+    0x9046a64750444938de19f227bb80485e92b83fdb4b6506c160484c016cc1852f, 0x87909e14428a7a1d62e9f22f3d3ad7802db02eb2e688b6c52fcd6648a98bd009),
+  (0xe47d62c63f830dc7a6851a0b1f33ae4bb2f507fb6cffec4011eaccd55b53f56c, 0xcdb267ce40c5cd45306fa5d2f29731459387dbf9eb933b7bd5aed9a765b88d4d,
+    0x160a1cb0dc9c0258cd0a7d23e94d8fa878bcb1925f2c64246b2dee1796bed512, 0x5ec6bc982a269b723e0668e540911a9a6a58921d6925e434ab10aa7940551a09),
+  (0xe47d62c63f830dc7a6851a0b1f33ae4bb2f507fb6cffec4011eaccd55b53f56c, 0xcdb267ce40c5cd45306fa5d2f29731459387dbf9eb933b7bd5aed9a765b88d4d,
+    0x21122a84e0b5fca4052f5b1235c80a537878b38f3142356b2c2384ebad4668b7, 0xe40bc836dac0f71076f9abe3a53f9c03c1ceeeddb658d0030494ace586687405),
+  (0x85e241a07d148b41e47d62c63f830dc7a6851a0b1f33ae4bb2f507fb6cffec40, 0x442aad9f089ad9e14647b1ef9099a1ff4798d78589e66f28eca69c11f582a623,
+    0xe96f66be976d82e60150baecff9906684aebb1ef181f67a7189ac78ea23b6c0e, 0x547f7690a0e2ddcd04d87dbc3490dc19b3b3052f7ff0538cb68afb369ba3a514),
+  (0x85e241a07d148b41e47d62c63f830dc7a6851a0b1f33ae4bb2f507fb6cffec40, 0x442aad9f089ad9e14647b1ef9099a1ff4798d78589e66f28eca69c11f582a623,
+    0x8ce5b96c8f26d0ab6c47958c9e68b937104cd36e13c33566acd2fe8d38aa1942, 0x7e71f98a473474f2f13f06f97c20d58cc3f54b8bd0d272f42b695dd7e89a8c22),
+  (0x9bedc267423725d473888631ebf45988bad3db83851ee85c85e241a07d148b41, 0xf7badec5b8abeaf699583992219b7b223f1df3fbbea919844e3f7c554a43dd43,
+    0xecffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff, 0x03be9678ac102edcd92b0210bb34d7428d12ffc5df5f37e359941266a4e35f0f),
+  (0x9bedc267423725d473888631ebf45988bad3db83851ee85c85e241a07d148b41, 0xf7badec5b8abeaf699583992219b7b223f1df3fbbea919844e3f7c554a43dd43,
+    0xecffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff, 0xca8c5b64cd208982aa38d4936621a4775aa233aa0505711d8fdcfdaa943d4908),
+  (0xe96b7021eb39c1a163b6da4e3093dcd3f21387da4cc4572be588fafae23c155b, 0xecffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff,
+    0xa9d55260f765261eb9b84e106f665e00b867287a761990d7135963ee0a7d59dc, 0xa5bb704786be79fc476f91d3f3f89b03984d8068dcf1bb7dfc6637b45450ac04),
+  (0x39a591f5321bbe07fd5a23dc2f39d025d74526615746727ceefd6e82ae65c06f, 0xecffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff,
+    0xa9d55260f765261eb9b84e106f665e00b867287a761990d7135963ee0a7d59dc, 0xa5bb704786be79fc476f91d3f3f89b03984d8068dcf1bb7dfc6637b45450ac04)]
+
+/-- spec 063 FR16: erratum 7031's cases by each rule: RFC 8032's own with the cofactor takes the first six, whether k is reduced or not; without the cofactor the third alone is left, and with k modulo L the first four; a key that is read leniently makes the
+last one good; and where points of small order are refused, as in Node 26.15.1, only the fourth is. The erratum says itself that not all of them are expected to hold. -/
+def edge_cases : Bool :=
+  let held (rule : Ed25519.Rule) : List Nat := (edgeCases.zipIdx.filter fun ((message, key, one, two), _) =>
+    Ed25519.verify rule (ofNatBE 32 key) (ofNatBE 32 message) (ofNatBE 32 one ++ ofNatBE 32 two)).map (·.2)
+  let rfc := Ed25519.Rule.rfc
+  let bare := { rfc with cofactored := false }
+  held rfc == [0, 1, 2, 3, 4, 5] && held { rfc with reduceK := true } == [0, 1, 2, 3, 4, 5] && held { rfc with strictKey := false } == [0, 1, 2, 3, 4, 5, 10, 11] &&
+    held bare == [2] && held { bare with reduceK := true } == [0, 1, 2, 3] && held { bare with reduceK := true, strictKey := false } == [0, 1, 2, 3, 11] &&
+    held .webCrypto == [] && held { Ed25519.Rule.webCrypto with reduceK := true } == [3] && held { rfc with refuseSmallOrder := true } == [3, 4, 5]
+#guard edge_cases
 
 end Crypto.Test.Examples.EdDsa

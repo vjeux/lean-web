@@ -260,6 +260,10 @@
   To find a square root of a, first compute the candidate root x =
 5.1.1/7 head
   Then there are three cases:
+5.1.1/8 Crypto.Ed25519.root?
+  x^2 = a (mod p). Then x is a square root.
+5.1.1/9 Crypto.Ed25519.root?
+  x^2 = -a (mod p). Then 2^((p-1)/4) * x is a square root.
 5.1.1/10 reader
   a is not a square modulo p.
 5.1.2/1 reader
@@ -518,18 +522,78 @@
   The purpose is to illustrate the algorithm to help implementers with
 6/5 reader
   ## First, some preliminaries that will be needed.
+6/6 Crypto.Ed25519.sha512
+  import hashlib
+6/7 Crypto.Ed25519.sha512
+  def sha512(s): return hashlib.sha512(s).digest()
+6/8 Crypto.Ed25519.p
+  # Base field Z_p p = 2**255 - 19
+6/9 Crypto.Field.inv_inv
+  def modp_inv(x): return pow(x, p-2, p)
+6/10 Crypto.Ed25519.d
+  # Curve constant d = -121665 * modp_inv(121666) % p
+6/11 Crypto.Ed25519.L
+  # Group order q = 2**252 + 27742317777372353535851937790883648493
+6/12 Crypto.Ed25519.sha512, Crypto.Ed25519.L
+  def sha512_modq(s): return int.from_bytes(sha512(s), "little") % q
 6/13 reader
   ## Then follows functions to perform point operations.
 6/14 reader
   # Points are represented as tuples (X, Y, Z, T) of extended #
+6/15 Crypto.Ed25519.add
+  def point_add(P, Q): A, B = (P[1]-P[0]) * (Q[1]-Q[0]) % p, (P[1]+P[0]) *
+6/16 Crypto.Ed25519.mul
+  # Computes Q = s * Q def point_mul(s, P): Q = (0, 1, 1, 0) # Neutral
+6/17 Crypto.Ed25519.encode_eq_iff
+  def point_equal(P, Q): # x1 / z1 == x2 / z2 <==> x1 * z2 == x2 * z1 if
 6/18 reader
   ## Now follows functions for point compression.
+6/19 Crypto.Ed25519.sqrtM1
+  # Square root of -1 modp_sqrt_m1 = pow(2, (p-1) // 4, p)
+6/20 Crypto.Ed25519.ofY, Crypto.Ed25519.root?
+  # Compute corresponding x-coordinate, with low bit corresponding to #
+6/21 Crypto.Ed25519.ofY, Crypto.Ed25519.root?
+  # Compute square root of x2 x = pow(x2, (p+3) // 8, p) if (x*x - x2) % p
+6/22 Crypto.Ed25519.ofY, Crypto.Ed25519.root?
+  if (x & 1) != sign: x = p - x return x
+6/23 Crypto.Ed25519.B
+  # Base point g_y = 4 * modp_inv(5) % p g_x = recover_x(g_y, 0) G = (g_x,
+6/24 Crypto.Ed25519.encode
+  def point_compress(P): zinv = modp_inv(P[2]) x = P[0] * zinv % p y = P[1]
+6/25 Crypto.Ed25519.decode
+  def point_decompress(s): if len(s) != 32: raise Exception("Invalid input
+6/26 Crypto.Ed25519.decode
+  x = recover_x(y, sign) if x is None: return None else: return (x, y, 1,
 6/27 reader
   ## These are functions for manipulating the private key.
+6/28 Crypto.Ed25519.secretScalar
+  def secret_expand(secret): if len(secret) != 32: raise Exception("Bad
+6/29 Crypto.Ed25519.publicKey
+  def secret_to_public(secret): (a, dummy) = secret_expand(secret) return
 6/30 reader
   ## The signature function works as below.
+6/31 Crypto.Ed25519.sign
+  def sign(secret, msg): a, prefix = secret_expand(secret) A =
 6/32 reader
   ## And finally the verification function.
+6/33 Crypto.Ed25519.verify
+  def verify(public, msg, signature): if len(public) != 32: raise
+7/1 head
+  This section contains test vectors for Ed25519ph, Ed25519ctx, Ed448ph,
+7/2 head
+  Each section contains a sequence of test vectors.
+7/3 reader
+  The octets are hex encoded, and whitespace is inserted for readability.
+7/4 Crypto.Ed25519.publicKey, Crypto.Ed25519.sign, Crypto.Ed25519.verify
+  Ed25519, Ed25519ctx, and Ed25519ph private and public keys are 32 octets;
+7/5 Crypto.Ed448.publicKey, Crypto.Ed448.sign, Crypto.Ed448.verify
+  Ed448 and Ed448ph private and public keys are 57 octets; signatures are
+7/6 reader
+  Messages are of arbitrary length.
+7/7 reader
+  If the context is non-empty, it is given as 1-255 octets.
+7.1/1 reader
+  These test vectors are taken from [ED25519-TEST-VECTORS] (but we removed
 7.1/2 Crypto.Test.Examples.EdDsa.ed25519_test_1
   -----TEST 1
 7.1/3 Crypto.Test.Examples.EdDsa.ed25519_test_1
@@ -640,6 +704,18 @@
   CONTEXT: 666f6f
 7.2/26 Crypto.Test.Examples.EdDsa.ed25519ctx_foo3
   SIGNATURE: 21655b5f1aa965996b3f97b3c849eafb
+7.3/1 Crypto.Test.Examples.EdDsa.ed25519ph_abc
+  -----TEST abc
+7.3/2 Crypto.Test.Examples.EdDsa.ed25519ph_abc
+  ALGORITHM: Ed25519ph
+7.3/3 Crypto.Test.Examples.EdDsa.ed25519ph_abc
+  SECRET KEY: 833fe62409237b9d62ec77587520911e
+7.3/4 Crypto.Test.Examples.EdDsa.ed25519ph_abc
+  PUBLIC KEY: ec172b93ad5e563bf4932c70e1245034
+7.3/5 Crypto.Test.Examples.EdDsa.ed25519ph_abc
+  MESSAGE (length 3 bytes): 616263
+7.3/6 Crypto.Test.Examples.EdDsa.ed25519ph_abc
+  SIGNATURE: 98a70222f0b8121aa9d30f813d683f80
 7.4/1 Crypto.Test.Examples.EdDsa.ed448_blank
   -----Blank
 7.4/2 Crypto.Test.Examples.EdDsa.ed448_blank
@@ -738,6 +814,30 @@
   PUBLIC KEY: a81b2e8a70a5ac94ffdbcc9badfc3feb
 7.4/49 Crypto.Test.Examples.EdDsa.ed448_1023_octets
   MESSAGE (length 1023 bytes): 6ddf802e1aae4986935f7f981ba3f035
+7.5/1 Crypto.Test.Examples.EdDsa.ed448ph_abc
+  -----TEST abc
+7.5/2 Crypto.Test.Examples.EdDsa.ed448ph_abc
+  ALGORITHM: Ed448ph
+7.5/3 Crypto.Test.Examples.EdDsa.ed448ph_abc
+  SECRET KEY: 833fe62409237b9d62ec77587520911e
+7.5/4 Crypto.Test.Examples.EdDsa.ed448ph_abc
+  PUBLIC KEY: 259b71c19f83ef77a7abd26524cbdb31
+7.5/5 Crypto.Test.Examples.EdDsa.ed448ph_abc
+  MESSAGE (length 3 bytes): 616263
+7.5/6 Crypto.Test.Examples.EdDsa.ed448ph_abc
+  SIGNATURE: 822f6901f7480f3d5f562c592994d969
+7.5/7 Crypto.Test.Examples.EdDsa.ed448ph_abc_with_context
+  ALGORITHM: Ed448ph
+7.5/8 Crypto.Test.Examples.EdDsa.ed448ph_abc_with_context
+  SECRET KEY: 833fe62409237b9d62ec77587520911e
+7.5/9 Crypto.Test.Examples.EdDsa.ed448ph_abc_with_context
+  PUBLIC KEY: 259b71c19f83ef77a7abd26524cbdb31
+7.5/10 Crypto.Test.Examples.EdDsa.ed448ph_abc_with_context
+  MESSAGE (length 3 bytes): 616263
+7.5/11 Crypto.Test.Examples.EdDsa.ed448ph_abc_with_context
+  CONTEXT: 666f6f
+7.5/12 Crypto.Test.Examples.EdDsa.ed448ph_abc_with_context
+  SIGNATURE: c32299d46ec8ff02b54540982814dce9
 8.1/1 reader
   For implementations performing signatures, secrecy of the private key is
 8.1/2 reader
@@ -860,13 +960,81 @@ A/4 reader
   import hashlib; import os;
 A/5 reader
   #Compute candidate square root of x modulo p, with p = 3 (mod 4). def
+A/6 Crypto.Ed25519.root?
+  #Compute candidate square root of x modulo p, with p = 5 (mod 8). def
 A/7 reader
   #Decode a hexadecimal string representation of the integer. def hexi(s):
+A/8 Crypto.rotl64
+  #Rotate a word x by b places to the left. def rol(x,b): return ((x << b)
 A/9 reader
   #From little endian. def from_le(s): return int.from_bytes(s,
+A/10 Crypto.Sha3.permute
+  #Do the SHA-3 state transform on state s. def sha3_transform(s):
+A/11 Crypto.Sha3.permute
+  for rnd in range(0,24): #AddColumnParity (Theta) c = [0]*5; d = [0]*5;
+A/12 Crypto.Sha3.absorb
+  #Reinterpret octet array b to word array and XOR it to state s. def
+A/13 Crypto.Sha3.State.bytes
+  #Reinterpret word array w to octet array and return it. def
+A/14 Crypto.Sha3.keccak
+  #(semi-)generic SHA-3 implementation def sha3_raw(msg,r_w,o_p,e_b):
+A/15 Crypto.Sha3.shake256
+  #Implementation of SHAKE256 functions. def shake256(msg,olen): return
+A/16 Crypto.Ed25519.encode, Crypto.Ed25519.decode
+  #A point on (twisted) Edwards curve. class EdwardsPoint: #base_field =
+A/17 Crypto.Ed25519.mul, Crypto.Ec.Edwards.mul
+  def __mul__(self,x): r=self.zero_elem() s=self while x > 0: if (x%2)>0:
+A/18 Crypto.Ed25519.B, Crypto.Ed25519.decode
+  #A point on Edwards25519. class Edwards25519Point(EdwardsPoint): #Create
+A/19 Crypto.Ed25519.encode, Crypto.Ed25519.add
+  #Encode a point representation. def encode(self): return
+A/20 Crypto.Ed448.curve, Crypto.Ed448.decode
+  #A point on Edwards448. class Edwards448Point(EdwardsPoint): #Create a
+A/21 Crypto.Ec.Edwards.add
+  #Point addition. def __add__(self,y): #The formulas are from EFD.
+A/22 Crypto.Ec.Edwards.isPublicKey
+  #Simple self-check. def curve_self_check(point): p=point
+A/23 Crypto.Ec.Edwards.isPublicKey
+  #Simple self-check. def self_check_curves():
+A/24 Crypto.Ed25519.sign, Crypto.Ed25519.verify, Crypto.Ed448.sign, Crypto.Ed448.verify
+  #PureEdDSA scheme. #Limitation: only b mod 8 = 0 is handled. class
+A/25 Crypto.Ed25519.dom2
+  def Ed25519_inthash(data,ctx,hflag): if (ctx is not None and len(ctx) >
+A/26 Crypto.Ed25519.dom2
+  #The base PureEdDSA schemes. pEd25519=PureEdDSA({\
+A/27 Crypto.Ed25519.dom2
+  def Ed25519ctx_inthash(data,ctx,hflag): dompfx = b"" PREFIX=b"SigEd25519
+A/28 Crypto.Ed25519.dom2
+  pEd25519ctx=PureEdDSA({\ "B":Edwards25519Point.stdbase(),\
+A/29 Crypto.Ed448.dom4
+  def Ed448_inthash(data,ctx,hflag): dompfx = b"" if ctx is not None: if
+A/30 Crypto.Ed448.dom4
+  pEd448 = PureEdDSA({\ "B":Edwards448Point.stdbase(),\ "H":Ed448_inthash\
+A/31 Crypto.Ed25519.preHash, Crypto.Ed448.preHash
+  #EdDSA scheme. class EdDSA: #Create a new scheme object, with the
+A/32 Crypto.Ed448.preHash
+  def Ed448ph_prehash(data,ctx): return shake256(data,64)
+A/33 Crypto.Ed25519.preHash, Crypto.Ed448.preHash
+  #Our signature schemes. Ed25519 = EdDSA(pEd25519,None) Ed25519ctx =
+A/34 Crypto.Run.ed25519Sign, Crypto.Run.ed448Sign
+  def eddsa_obj(name): if name == "Ed25519": return Ed25519 if name ==
 B/1 reader
   Below is a command-line tool that uses the library above to perform
 B/2 reader
   import sys import binascii
 B/3 reader
   from eddsa2 import Ed25519
+B/4 Crypto.Test.Examples.EdDsa.ed25519
+  def munge_string(s, pos, change): return (s[:pos] + int.to_bytes(s[pos] ^
+B/5 Crypto.Test.Examples.EdDsa.ed25519
+  # Read a file in the format of #
+B/6 Crypto.Test.Examples.EdDsa.ed25519
+  privkey,pubkey = Ed25519.keygen(secret) assert public == pubkey assert
+erratum_5758 reader
+erratum_5759 reader
+erratum_5930 reader
+erratum_5968 Crypto.Ed25519.verify
+erratum_6306 reader
+erratum_6348 Crypto.Ed25519.verify
+erratum_7031 Crypto.Test.Examples.EdDsa.edge_cases
+erratum_8197 reader

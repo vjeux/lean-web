@@ -4,6 +4,7 @@ use anyhow::{Context as _, Result, bail, ensure};
 use conformance::{Case, Cause, Inputs, NO_TEST, Suite, Verdict};
 use serde_json::{Value, json};
 
+use crate::acvp::BASES;
 use crate::files::{self, Found, Sorted, Use};
 use crate::judge::{judge, no_result};
 use crate::landing;
@@ -49,6 +50,14 @@ const READ: &[(&str, &str, Reader)] = &[
     ("rsa/", "KeyGen_186-3_TruncatedSHAs.rsp", rsa_keys),
     ("rsa/", "KeyGen_RandomProbablyPrime3_3.rsp", rsa_keys),
     ("rsa-186-2/", "KeyGenRSA.rsp", rsa_keys),
+    ("rsa/", "KeyGen_186-3_RandomProbablyPrime3_3_KAT.txt", rsa_probable_primes),
+    ("rsa/SigGen931", ".txt", rsa_x931_signatures),
+    ("rsa-186-2/SigGenRSA", ".txt", rsa_x931_signatures),
+    ("rsa/SigGen931", ".rsp", rsa_x931_verify),
+    ("rsa-186-2/SigGenRSA", ".rsp", rsa_x931_verify),
+    ("rsa/SigVer931", ".rsp", rsa_x931_verify),
+    ("rsa-186-2/SigVer931", ".txt", rsa_x931_verify),
+    ("rsa-186-2/SigVerRSA", ".rsp", rsa_x931_verify),
     ("rsa/SigGen15", ".txt", rsa_pkcs1_signatures),
     ("rsa-186-2/SigGen15", ".txt", rsa_pkcs1_signatures),
     ("rsa/SigGen15", ".rsp", rsa_pkcs1_verify),
@@ -80,21 +89,9 @@ const LEFT_OUT: &[(&str, &str, &str, Option<&str>)] = &[
     ("tdes-", "TOFBI", INTERLEAVED, Some("spec 063 DEC-3")),
     ("tdes-", "TCFBP", INTERLEAVED, Some("spec 063 DEC-3")),
     ("kw/", "TKW_", "nothing in scope wraps keys with Triple DES as SP 800-38F does", Some("spec 063 DEC-3")),
-    ("rsa/", "931", X931, None),
-    ("rsa-186-2/", "931", X931, None),
-    // These two are of X9.31 too, as their second line says.
-    ("rsa-186-2/", "SigGenRSA", X931, None),
-    ("rsa-186-2/", "SigVerRSA", X931, None),
-    (
-        "rsa/",
-        "3_3_KAT",
-        "whether numbers are prime by Miller and Rabin's test is not there yet (spec 063 FR19)",
-        None,
-    ),
 ];
 
 const INTERLEAVED: &str = "nothing in scope has the interleaved and pipelined modes of Triple DES";
-const X931: &str = "RSA with the padding of X9.31 is not there yet (spec 063 FR19)";
 
 fn what(name: &str) -> Option<Use<Reader>> {
     let fits = |start: &str, part: &str| name.strip_prefix(start).is_some_and(|rest| rest.contains(part));
@@ -174,6 +171,8 @@ fn hash(name: &str) -> Result<&'static str> {
         ("SHA384", "SHA-384"),
         ("SHA512_224", "SHA-512/224"),
         ("SHA512_256", "SHA-512/256"),
+        ("SHA512224", "SHA-512/224"),
+        ("SHA512256", "SHA-512/256"),
         ("SHA512", "SHA-512"),
         ("SHA3_224", "SHA3-224"),
         ("SHA3_256", "SHA3-256"),
@@ -687,6 +686,9 @@ fn ecc_cdh(file: &File) -> Result<Vec<Case>> {
 fn rsa_keys(file: &File) -> Result<Vec<Case>> {
     let mut cases = Vec::new();
     for (i, group) in file.groups.iter().enumerate() {
+        if let Some(own) = rsa_primes(file, i, group)? {
+            cases.push(own);
+        }
         let request = json!({ "op": "rsa key", "p": even(group.get("p")?), "q": even(group.get("q")?),
                               "e": even(group.get("e")?) });
         cases.push(file.case(
@@ -694,6 +696,74 @@ fn rsa_keys(file: &File) -> Result<Vec<Case>> {
             request,
             json!({ "n": number(group.get("n")?), "d": number(group.get("d")?) }),
         ));
+    }
+    Ok(cases)
+}
+
+/// How the primes of a key were made, where the file has the seed or the numbers of the generator (FIPS 186-4, B.3.2 and B.3.4 to B.3.6). Each key is asked for twice: for what it is, and for where its primes come from.
+fn rsa_primes(file: &File, i: usize, group: &Group) -> Result<Option<Case>> {
+    let Ok(name) = group.section("PrimeMethod") else { return Ok(None) };
+    let (method, draws): (_, &[&str]) = match name {
+        "ProvRP" => ("provable", &[]),
+        "ProvPC" => ("provable with provable divisors", &[]),
+        "BothPC" => ("probable with provable divisors", &["Xp", "Xq"]),
+        "ProbPC" => ("probable with probable divisors", &["Xp1", "Xp2", "Xp", "Xq1", "Xq2", "Xq"]),
+        // These have the primes and not the numbers that they were drawn from.
+        "Probable Random Primes" => return Ok(None),
+        other => bail!("which method is `{other}`?"),
+    };
+    let mut request = json!({ "op": "rsa primes", "method": method, "bits": group.section("mod")?.parse::<u64>()?, "e": even(group.get("e")?), "bases": BASES, "trial division": 2_000 });
+    if let Ok(seed) = group.get("seed") {
+        request["seed"] = json!(seed);
+        request["hash"] = json!(hash(group.section("hash")?)?);
+    }
+    if method.ends_with("divisors") {
+        let lengths = ["bitlen1", "bitlen2", "bitlen3", "bitlen4"].map(|name| group.number(name));
+        request["lengths"] = json!(lengths.into_iter().collect::<Result<Vec<_>>>()?);
+        // Some are a bit beyond those of the table: 495 bits for two divisors where at most 494 are allowed, and 169 for one where more than 170 are (FIPS 186-4, B.3.1, table B.1).
+        request["any lengths"] = json!(true);
+    }
+    if name == "ProbPC" {
+        // The numbers that the auxiliary primes come from can begin with zeros here (docs/open-points.md).
+        request["any first bit"] = json!(true);
+    }
+    request["draws"] =
+        json!(draws.iter().map(|name| Ok(even(group.get(name)?))).collect::<Result<Vec<_>>>()?);
+    let mut case =
+        file.case(i, request, json!({ "p": number(group.get("p")?), "q": number(group.get("q")?) }));
+    case.id = format!("{}/primes", case.id);
+    Ok(Some(case))
+}
+
+/// Whether two numbers of the generator give the primes of a key at once (FIPS 186-4, B.3.3). Where the first is none, the file has 0 for the second, and for a wrong one what went wrong in `Result`.
+fn rsa_probable_primes(file: &File) -> Result<Vec<Case>> {
+    let mut cases = Vec::new();
+    for (i, group) in file.groups.iter().enumerate() {
+        let (p, q) = (group.get("prandom")?, group.get("qrandom")?);
+        let request = json!({ "op": "rsa primes", "method": "probable", "bits": group.section("mod")?.parse::<u64>()?, "e": even(group.get("e")?),
+                              "bases": BASES, "trial division": 2_000, "draws": [even(p), even(q)] });
+        let expected = if passes(group)? { json!({ "p": number(p), "q": number(q) }) } else { no_result() };
+        cases.push(file.case(i, request, expected));
+    }
+    Ok(cases)
+}
+
+/// Signatures with the padding of X9.31 (FIPS 186-4, 5.4), with the private exponent.
+fn rsa_x931_signatures(file: &File) -> Result<Vec<Case>> {
+    let mut cases = Vec::new();
+    for (i, s) in rsa_signatures(file)?.into_iter().enumerate() {
+        let request = json!({ "op": "rsa x931 sign", "n": even(s.n), "d": even(s.d.context("no private exponent")?), "hash": s.hash, "message": s.message()? });
+        cases.push(file.case(i, request, json!({ "signature": s.signature()? })));
+    }
+    Ok(cases)
+}
+
+/// Whether signatures with the padding of X9.31 are right.
+fn rsa_x931_verify(file: &File) -> Result<Vec<Case>> {
+    let mut cases = Vec::new();
+    for (i, s) in rsa_signatures(file)?.into_iter().enumerate() {
+        let request = json!({ "op": "rsa x931 verify", "n": even(s.n), "e": even(s.e), "hash": s.hash, "message": s.message()?, "signature": s.signature()? });
+        cases.push(rsa_verified(file, i, request, s.result)?);
     }
     Ok(cases)
 }

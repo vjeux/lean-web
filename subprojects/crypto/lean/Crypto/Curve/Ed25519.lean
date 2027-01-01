@@ -301,22 +301,29 @@ def secretScalar (h : ByteArray) : Nat :=
 def publicKey (seed : ByteArray) : Option ByteArray :=
   if seed.size = 32 then some (encode (mul (secretScalar (sha512 seed)) B)) else none
 
-/-- dom2(F, C) (2): empty for Ed25519, and for Ed25519ctx, whose F is 0, its prefix, F, the context's length and the context. -/
-def dom2 (context : Option ByteArray) : ByteArray :=
-  match context with
-  | none => .empty
-  | some c => ("SigEd25519 no Ed25519 collisions".toUTF8.push 0).push c.size.toUInt8 ++ c
+/-- dom2(F, C) (2): empty for Ed25519, and for the two others their prefix, F, the context's length and the context, which is empty where none is given. F is 0 for Ed25519ctx and 1 for Ed25519ph. -/
+def dom2 (context : Option ByteArray) (isHashed : Bool := false) : ByteArray :=
+  match context, isHashed with
+  | none, false => .empty
+  | context, _ =>
+    let c := context.getD .empty
+    ("SigEd25519 no Ed25519 collisions".toUTF8.push (if isHashed then 1 else 0)).push c.size.toUInt8 ++ c
 
-/-- A signature of a message (5.1.6) with a private key of 32 bytes: Ed25519, or Ed25519ctx with a context of at most 255 bytes.
+/-- PH: "For Ed25519ph, phflag=1 and PH is SHA512 instead. That is, the input is hashed using SHA-512 before signing with Ed25519" (5.1). For the two others it's the message itself. -/
+def preHash (isHashed : Bool) (message : ByteArray) : ByteArray := if isHashed then sha512 message else message
+
+/-- A signature of a message (5.1.6) with a private key of 32 bytes: Ed25519, Ed25519ctx with a context of at most 255 bytes, or Ed25519ph with `isHashed`.
 `none` when the key or the context has another length. -/
-def sign (seed message : ByteArray) (context : Option ByteArray := none) : Option ByteArray :=
+def sign (seed message : ByteArray) (context : Option ByteArray := none) (isHashed : Bool := false) : Option ByteArray :=
   if seed.size = 32 ∧ (context.map (·.size)).getD 0 ≤ 255 then
+    let message := preHash isHashed message
+    let dom := dom2 context isHashed
     let h := sha512 seed
     let s := secretScalar h
     let A := encode (mul s B)
-    let r := toNatLE (sha512 (dom2 context ++ h.extract 32 64 ++ message))
+    let r := toNatLE (sha512 (dom ++ h.extract 32 64 ++ message))
     let R := encode (mul (r % L) B)
-    let k := toNatLE (sha512 (dom2 context ++ R ++ A ++ message))
+    let k := toNatLE (sha512 (dom ++ R ++ A ++ message))
     some (R ++ ofNatLE 32 ((r + k * s) % L))
   else none
 
@@ -342,7 +349,7 @@ of small order is refused, and the equation is RFC 8032's without the cofactor, 
 def Rule.webCrypto : Rule := { cofactored := false, reduceK := false, strictKey := true, refuseSmallOrder := true }
 
 /-- Whether a signature of 64 bytes is one of a message by a public key of 32 (5.1.7), by a rule. -/
-def verify (rule : Rule) (key message signature : ByteArray) (context : Option ByteArray := none) : Bool :=
+def verify (rule : Rule) (key message signature : ByteArray) (context : Option ByteArray := none) (isHashed : Bool := false) : Bool :=
   if signature.size = 64 ∧ key.size = 32 ∧ (context.map (·.size)).getD 0 ≤ 255 then
     let Rb := signature.extract 0 32
     let S := toNatLE (signature.extract 32 64)
@@ -351,7 +358,7 @@ def verify (rule : Rule) (key message signature : ByteArray) (context : Option B
       if L ≤ S then false
       else if rule.refuseSmallOrder && (isSmallOrder A || isSmallOrder R) then false
       else
-        let k := toNatLE (sha512 (dom2 context ++ Rb ++ key ++ message))
+        let k := toNatLE (sha512 (dom2 context isHashed ++ Rb ++ key ++ preHash isHashed message))
         let k := if rule.reduceK then k % L else k
         if rule.cofactored then mul 8 (mul S B) == mul 8 R + mul 8 (mul k A) else mul S B == R + mul k A
     | _, _ => false

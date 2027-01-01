@@ -12,6 +12,13 @@ namespace Crypto.BinaryPolynomial
 /-- The degree of a polynomial that is not 0. -/
 def degree (a : Nat) : Nat := a.log2
 
+/-- The product of a and the lowest `i` coefficients of b, after what is there of the others. -/
+def mulRounds (a b : Nat) : (i : Nat) → (sum : Nat) → Nat
+  | 0, sum => sum
+  | i + 1, sum => mulRounds a b i ((sum <<< 1) ^^^ (if b.testBit i then a else 0))
+
+def mul (a b : Nat) : Nat := mulRounds a b (Number.len b) 0
+
 /-- a with multiples of f added, one for each of the coefficients from x^(d + i - 1) down to x^d, where d is the degree of f. -/
 def modRounds (f d : Nat) : (i : Nat) → (a : Nat) → Nat
   | 0, a => a
@@ -19,6 +26,21 @@ def modRounds (f d : Nat) : (i : Nat) → (a : Nat) → Nat
 
 /-- The remainder of a by f, for an f that is not 0. -/
 def mod (a f : Nat) : Nat := modRounds f (degree f) (Number.len a - degree f) a
+
+/-- The quotient of a by f, from the same steps. -/
+def divRounds (f d : Nat) : (i : Nat) → (a quotient : Nat) → Nat
+  | 0, _, quotient => quotient
+  | i + 1, a, quotient =>
+    if a.testBit (d + i) then divRounds f d i (a ^^^ (f <<< i)) (quotient ||| 1 <<< i) else divRounds f d i a quotient
+
+def div (a f : Nat) : Nat := divRounds f (degree f) (Number.len a - degree f) a 0
+
+/-- The greatest common divisor, in at most `fuel` steps: the degree falls in each (GB/T 32918.1, B.2.1, whose division by the first coefficient does nothing here). -/
+def gcdRounds : (fuel : Nat) → (a b : Nat) → Nat
+  | 0, a, _ => a
+  | fuel + 1, a, b => if b = 0 then a else gcdRounds fuel b (mod a b)
+
+def gcd (a b : Nat) : Nat := gcdRounds (Number.len a + Number.len b + 1) a b
 
 /-- a b modulo a polynomial f of degree m, reduced after each coefficient of b. -/
 def mulModRounds (m f a b : Nat) : (i : Nat) → (sum : Nat) → Nat
@@ -49,7 +71,23 @@ def inverseRounds : (fuel : Nat) → (u v g h : Nat) → Nat
 /-- The inverse in the field of the polynomials modulo f, for an a that is not 0. -/
 def inverse (m f a : Nat) : Nat := mod (inverseRounds (4 * m + 4) a f 1 0) f
 
+/-- Whether a polynomial over the two numbers has no divisor but 1 and itself: whether x^(2^i) - x and f have no common divisor for each i up to half its degree
+(GB/T 32918.1, B.2.4). -/
+def isIrreducible (f : Nat) : Bool :=
+  let m := degree f
+  let step := fun (u, isSo) _ => let u := mod (mul u u) f; (u, isSo && gcd (u ^^^ 2) f == 1)
+  decide (1 ≤ m) && ((List.range (m / 2)).foldl step (2, true)).2
+
 /-- The polynomial with these exponents. -/
 def ofExponents (exponents : List Nat) : Nat := exponents.foldl (fun f i => f ^^^ 1 <<< i) 0
+
+/-- How many terms a polynomial has. -/
+def terms (f : Nat) : Nat := (List.range (Number.len f)).countP f.testBit
+
+/-- Whether a polynomial of degree m can represent a field by a trinomial or a pentanomial basis: it's irreducible with three terms, or with five where no irreducible polynomial of this degree has three (GB/T 32918.1, 5.3.2, step a). One with
+three terms is as irreducible as the one read from its other end, so that half of them are enough. -/
+def isForBasis (m f : Nat) : Bool :=
+  let hasTrinomial := fun (_ : Unit) => ((List.range (m / 2 + 1)).drop 1).any fun k => isIrreducible (ofExponents [m, k, 0])
+  degree f == m && isIrreducible f && (terms f == 3 || terms f == 5 && !hasTrinomial ())
 
 end Crypto.BinaryPolynomial

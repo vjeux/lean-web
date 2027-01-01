@@ -25,6 +25,7 @@ const RFCS: &[(&str, &[&str], Reader)] = &[
     ("rfc6070", &["2"], pbkdf2),
     ("rfc7253", &["A"], ocb),
     ("rfc7693", &["A", "B"], blake2),
+    ("rfc7748", &["5.2"], ladders),
     ("rfc7914", &["8", "9", "10", "11", "12"], scrypt),
     ("rfc8188", &["3.1", "3.2"], content_coding),
     ("rfc8291", &["5", "A"], web_push),
@@ -33,11 +34,25 @@ const RFCS: &[(&str, &[&str], Reader)] = &[
     ("rfc8998", &["A.1", "A.2"], sm4_modes),
     ("rfc9106", &["5.1", "5.2", "5.3"], argon2),
     ("rfc9861", &["5"], sponges),
+    ("rsa-guidance", &["B."], implicit_rejection),
 ];
 
 const PDFS: &[(&str, &[&str], Reader)] = &[
     ("fips197", &["A.1", "A.2", "A.3"], key_schedule),
     ("siphash", &["A"], siphash),
+    (
+        "sm2",
+        &[
+            "Part 1, C.2",
+            "Part 1, C.3",
+            "Part 2, A.1",
+            "Part 2, A.2",
+            "Part 2, A.3",
+            "Part 5, A.1",
+            "Part 5, A.2",
+        ],
+        sm2,
+    ),
     ("sm3", &["A.1", "A.2"], sm3),
     ("sm4", &["A.1", "A.2"], sm4),
     ("sp800-38a", &["F.3.", "F.4."], chained),
@@ -113,6 +128,7 @@ pub fn cases(inputs: &Inputs) -> Result<Vec<Case>> {
             let asked = reader(&parts).with_context(|| format!("in the examples of {text}"))?;
             let mut count = BTreeMap::new();
             for (place, request, expected) in asked {
+                let place = place.replace(' ', "_");
                 let n: &mut usize = count.entry(place.clone()).or_default();
                 *n += 1;
                 let id = if *n == 1 { format!("{text}/{place}") } else { format!("{text}/{place}/{n}") };
@@ -1070,6 +1086,287 @@ fn sm3(parts: &Parts) -> Result<Vec<Asked>> {
         }
     }
     Ok(asked)
+}
+
+/// Where the iterations of RFC 7748 stand after so many of them, by our own runs: a line has the curve, the number, k and u. Each piece between two lines is a case by itself, and together they are the whole way to the number that the text prints.
+const ITERATIONS: &str = include_str!("ladders.txt");
+
+/// X25519 and X448 called again and again with what came out before (RFC 7748, 5.2): once, 1,000 times and 1,000,000 times.
+fn ladders(parts: &Parts) -> Result<Vec<Asked>> {
+    let mut asked = Vec::new();
+    for (place, curve, base, size) in [("5.2/15", "Curve25519", 9, 32), ("5.2/17", "Curve448", 5, 56)] {
+        let text = parts.get(place)?;
+        let printed = |name: &str| -> Result<String> {
+            let (_, rest) = text.split_once(name).with_context(|| format!("no `{name}` in {place}"))?;
+            let digits: String = rest.split_whitespace().take_while(|word| is_hex(word)).collect();
+            ensure!(digits.len() == 2 * size, "{} digits after `{name}`", digits.len());
+            Ok(digits)
+        };
+        let start = format!("{base:02x}{}", "00".repeat(size - 1));
+        let request = |count: u64, k: &str, u: &str| json!({ "op": "iterated ladder", "curve": curve, "count": count, "k": k, "u": u });
+        asked.push((
+            place.to_string(),
+            request(1, &start, &start),
+            json!({ "k": printed("one iteration:")? }),
+        ));
+        asked.push((
+            place.to_string(),
+            request(1_000, &start, &start),
+            json!({ "k": printed("1,000 iterations:")? }),
+        ));
+        let (mut from, mut k, mut u) = (0, start.clone(), start);
+        for line in ITERATIONS.lines().filter(|line| line.starts_with(curve)) {
+            let fields: Vec<&str> = line.split(' ').collect();
+            let [_, to, next, before] = fields[..] else { bail!("`{line}` has other fields") };
+            let to: u64 = to.parse()?;
+            asked.push((place.to_string(), request(to - from, &k, &u), json!({ "k": next, "u": before })));
+            (from, k, u) = (to, next.to_string(), before.to_string());
+        }
+        ensure!(
+            from == 1_000_000 && k == printed("1,000,000 iterations:")?,
+            "the pieces for {curve} end after {from} with {k}"
+        );
+    }
+    Ok(asked)
+}
+
+/// Decryption with PKCS #1's padding where a wrong one gives another message (rsa-guidance, B.1 to B.4): a private key for each part, and behind it a section for each ciphertext with the message in octets, in letters, or of no length.
+fn implicit_rejection(parts: &Parts) -> Result<Vec<Asked>> {
+    let mut asked = Vec::new();
+    let mut sections: Vec<&str> =
+        parts.all.iter().filter_map(|(place, ..)| Some(place.rsplit_once('/')?.0)).collect();
+    sections.dedup();
+    let mut key = None;
+    for section in sections.into_iter().filter(|section| section.matches('.').count() == 2) {
+        let own: Vec<_> = parts.of(section).collect();
+        let whole = own.iter().map(|(_, _, text)| text.as_str()).collect::<Vec<_>>().join(" ");
+        if let Some((_, rest)) = whole.split_once("-----BEGIN PRIVATE KEY-----") {
+            let (text, _) = rest.split_once("-----END PRIVATE KEY-----").context("a key without an end")?;
+            key = Some(base64url(&text.replace('+', "-").replace('/', "_").replace('=', ""))?);
+            continue;
+        }
+        let key = key.as_ref().with_context(|| format!("no key before {section}"))?;
+        let (_, rest) =
+            whole.split_once("encoded ciphertext:").with_context(|| format!("no ciphertext in {section}"))?;
+        let words: Vec<&str> =
+            rest.split_whitespace().take_while(|word| is_hex(word) && word.len() % 2 == 0).collect();
+        let behind = rest.split_whitespace().skip(words.len()).collect::<Vec<_>>().join(" ");
+        let message = if behind.contains("of length 0") {
+            String::new()
+        } else if let Some((_, text)) = behind
+            .split_once("ASCII encoded decrypted message:")
+            .or(behind.split_once("ASCII encoded message:"))
+        {
+            of_bytes(text.trim().as_bytes())
+        } else if let Some((_, text)) =
+            behind.split_once("Hex encoded decrypted message:").or(behind.split_once("Hex encoded message:"))
+        {
+            last(text)?
+        } else {
+            bail!("no message in {section}: `{behind}`")
+        };
+        let request = json!({ "op": "rsa pkcs1 decrypt implicitly", "pkcs8": key, "ciphertext": words.concat().to_lowercase() });
+        // The last unit of a section has the message.
+        let (place, ..) = own.last().context("an empty section")?;
+        asked.push((place.clone(), request, json!({ "message": message })));
+    }
+    ensure!(asked.len() == 48, "{} ciphertexts", asked.len());
+    Ok(asked)
+}
+
+/// Signatures with SM2 (GB/T 32918.2, A; GB/T 32918.5, A), each with every number on the way, and the curves of these examples (GB/T 32918.1, C.2 and C.3). A line of a page is a unit, and a number can go over two of them, so the names of the
+/// numbers say where each begins.
+fn sm2(parts: &Parts) -> Result<Vec<Asked>> {
+    let mut asked = Vec::new();
+    for (section, letters) in [("Part 1, C.2", false), ("Part 1, C.3", true)] {
+        // The curve of each example: the polynomial or the prime, a, b, x, y and n, each behind its name.
+        let figures: Vec<(&str, &str)> =
+            parts.of(section).map(|(place, _, text)| (place.as_str(), text.as_str())).collect();
+        let starts: Vec<usize> = figures
+            .iter()
+            .enumerate()
+            .filter(|(_, (_, text))| text.starts_with("Example"))
+            .map(|(i, _)| i)
+            .collect();
+        ensure!(starts.len() == 2, "{} curves in {section}", starts.len());
+        for (i, start) in starts.iter().enumerate() {
+            let own = &figures[*start..starts.get(i + 1).copied().unwrap_or(figures.len())];
+            let whole = own.iter().map(|(_, text)| *text).collect::<Vec<_>>().join(" ");
+            let names = if letters {
+                [
+                    "generating polynomial over base field:",
+                    " a:",
+                    " b:",
+                    "x-coordinate:",
+                    "y-coordinate:",
+                    "order n:",
+                ]
+            } else {
+                ["prime p:", " a:", " b:", "x-coordinate:", "y-coordinate:", "order n:"]
+            };
+            let values = fields(&whole, &names)?;
+            let number = |text: &str| even(&leading_digits(text));
+            let mut request = json!({ "op": "curve check", "sm2": true, "without cofactor": true, "bases": crate::acvp::BASES, "h": 1, "a": number(values[1]), "b": number(values[2]), "gx": number(values[3]), "gy": number(values[4]), "n": number(values[5]) });
+            if letters {
+                request["exponents"] = json!(exponents(values[0])?);
+            } else {
+                request["p"] = json!(number(values[0]));
+            }
+            asked.push((own.last().context("no curve")?.0.to_string(), request, json!({ "valid": true })));
+        }
+    }
+    for (section, identity) in
+        [("Part 2, A.2", "Part 2, A.1"), ("Part 2, A.3", "Part 2, A.1"), ("Part 5, A.2", "Part 5, A.1")]
+    {
+        // Each number by its name, and the unit in which it ends.
+        let mut named: Vec<(String, String, String)> = Vec::new();
+        for (place, _, text) in parts.of(section) {
+            for piece in pieces(text) {
+                match piece.split_once(':') {
+                    Some((name, value)) => {
+                        named.push((name.trim().to_string(), value.trim().to_string(), place.clone()))
+                    }
+                    None => {
+                        // The rest of a number that goes over the end of a line.
+                        if let Some((_, value, end)) =
+                            named.last_mut().filter(|_| piece.split_whitespace().all(is_hex))
+                        {
+                            value.push_str(&format!(" {}", piece.trim()));
+                            *end = place.clone();
+                        }
+                    }
+                }
+            }
+        }
+        let get = |name: &str, from: usize| {
+            named
+                .iter()
+                .skip(from)
+                .position(|(own, ..)| own.starts_with(name))
+                .map(|i| i + from)
+                .with_context(|| format!("no `{name}` in {section}"))
+        };
+        let value = |i: usize| even(&leading_digits(&named[i].1));
+        let whole = parts.of(identity).map(|(_, _, text)| text.as_str()).collect::<Vec<_>>().join(" ");
+        let id = if let Some((_, rest)) = whole.split_once("Its ASCII encoding ID_A is") {
+            leading_digits(rest)
+        } else {
+            leading_digits(whole.split_once("encoding of ID_A is").context("no identifier")?.1)
+        };
+        let mut curve = json!({ "h": 1, "id": id, "message": of_bytes(b"message digest") });
+        if section == "Part 2, A.3" {
+            let (_, _, polynomial) =
+                parts.of(section).find(|(_, _, text)| text.contains("x^{257}")).context("no polynomial")?;
+            curve["exponents"] = json!(exponents(polynomial)?);
+        } else {
+            curve["p"] = json!(value(get("prime p", 0)?));
+        }
+        for (name, field) in [
+            ("coefficient a", "a"),
+            ("coefficient b", "b"),
+            ("coordinate x_G", "gx"),
+            ("coordinate y_G", "gy"),
+            ("order n", "n"),
+        ] {
+            curve[field] = json!(value(get(name, 0)?));
+        }
+        let d = get("private key d_A", 0)?;
+        let k = get("generate random number k", 0)?;
+        let mut request = curve.clone();
+        (request["op"], request["d"], request["k"], request["steps"]) =
+            (json!("sm2 sign"), json!(value(d)), json!(value(k)), json!(true));
+        let check = get("compute t =", 0)?;
+        let steps = [
+            ("coordinate x_A", "public x", 0),
+            ("coordinate y_A", "public y", 0),
+            ("Z_A", "z", 0),
+            ("cryptographic hash value e =", "e", 0),
+            ("coordinate x_1", "kG x", 0),
+            ("coordinate y_1", "kG y", 0),
+            ("compute r =", "r", 0),
+            ("(1 + d_A)^{−1}", "inverse", 0),
+            ("ompute s =", "s", 0),
+            ("compute t =", "t", 0),
+            ("coordinate x_0^′", "sG x", check),
+            ("coordinate y_0^′", "sG y", check),
+            ("coordinate x_{00}^′", "tP x", check),
+            ("coordinate y_{00}^′", "tP y", check),
+            ("coordinate x_1^′", "sum x", check),
+            ("coordinate y_1^′", "sum y", check),
+        ];
+        for (name, step, from) in steps {
+            let at = named
+                .iter()
+                .skip(from)
+                .position(|(own, ..)| own.contains(name))
+                .map(|i| i + from)
+                .with_context(|| format!("no `{name}` in {section}"))?;
+            let digits = leading_digits(&named[at].1);
+            let expected = if step == "z" { digits } else { digits.trim_start_matches('0').to_string() };
+            asked.push((named[at].2.clone(), request.clone(), json!({ step: expected })));
+        }
+        let mut request = curve.clone();
+        let (r, s) = (
+            named.iter().position(|(own, ..)| own.contains("compute r =")).context("no r")?,
+            named.iter().position(|(own, ..)| own.contains("ompute s =")).context("no s")?,
+        );
+        (request["op"], request["r"], request["s"]) = (json!("sm2 verify"), json!(value(r)), json!(value(s)));
+        (request["x"], request["y"]) =
+            (json!(value(get("coordinate x_A", 0)?)), json!(value(get("coordinate y_A", 0)?)));
+        let end = parts.of(section).last().context("no end")?.0.clone();
+        asked.push((end, request, json!({ "valid": true })));
+    }
+    Ok(asked)
+}
+
+/// The parts of a line of a page on which two numbers stand: the name of the second one begins behind the digits of the first.
+fn pieces(text: &str) -> Vec<String> {
+    let mut out = vec![String::new()];
+    let words: Vec<&str> = text.split_whitespace().collect();
+    for (i, word) in words.iter().enumerate() {
+        let is_start = i > 0
+            && is_hex(words[i - 1])
+            && words[i - 1].len() == 8
+            && !is_hex(word)
+            && !word.starts_with(':');
+        // `A8639A59compute point …`: no space between them.
+        if let Some(at) = word.find("compute").filter(|at| *at > 0 && is_hex(&word[..*at])) {
+            out.last_mut().expect("there is one").push_str(&format!(" {}", &word[..at]));
+            out.push(word[at..].to_string());
+            continue;
+        }
+        if is_start {
+            out.push(String::new());
+        }
+        let own = out.last_mut().expect("there is one");
+        if !own.is_empty() {
+            own.push(' ');
+        }
+        own.push_str(word);
+    }
+    out
+}
+
+/// The digits at the start of a text, in words, of which the last one can end a sentence.
+fn leading_digits(text: &str) -> String {
+    let words = text.split_whitespace().map(|word| word.trim_end_matches('.'));
+    words.take_while(|word| is_hex(word)).collect::<String>().to_lowercase()
+}
+
+/// Digits that come in pairs.
+fn even(digits: &str) -> String {
+    format!("{}{digits}", if digits.len() % 2 == 0 { "" } else { "0" })
+}
+
+/// The exponents of a polynomial such as `x^{257} + x^{12} + 1`.
+fn exponents(text: &str) -> Result<Vec<u64>> {
+    let mut out = Vec::new();
+    for piece in text.split("x^{").skip(1) {
+        out.push(piece.split_once('}').context("no end of an exponent")?.0.parse()?);
+    }
+    ensure!(!out.is_empty() && text.contains("+ 1"), "no polynomial in `{text}`");
+    out.push(0);
+    Ok(out)
 }
 
 /// SipHash-2-4 of 15 bytes (A): a figure with the state at each place that the text speaks of, and a sentence with the code.

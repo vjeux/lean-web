@@ -391,10 +391,13 @@ impl Suite for Printed {
         Ok(cases)
     }
 
-    /// All but the one example with 16,777,216 iterations.
+    /// All but the one example with 16,777,216 iterations, and the pieces of RFC 7748's 1,000,000.
     fn of_a_landing<'a>(&self, cases: Vec<&'a Case>) -> Vec<&'a Case> {
         let is_long = |case: &&Case| {
-            case.request.get("iterations").and_then(Value::as_u64).is_some_and(|n| n > 1 << 20)
+            let most = |name: &str, most: u64| {
+                case.request.get(name).and_then(Value::as_u64).is_some_and(|n| n > most)
+            };
+            most("iterations", 1 << 20) || most("count", 1_000)
         };
         cases.into_iter().filter(|case| !is_long(case)).collect()
     }
