@@ -1,0 +1,323 @@
+# Each module of a library that follows a program's source, with the program, its version, the license that the headers of its files name, where its notice is, and the files that
+# each module follows (spec 003 FR14). `cargo xtask files` refuses a module that names such a file and is here in no entry, a license that FR14 does not allow, and a notice that is not there;
+# an entry that says `open` is said and fails nothing.
+
+[[port]]
+program = "brotli"
+version = "1.2.1"
+license = "MIT"
+notice = "subprojects/compression/spec-data/firefox-compression/162.0.2/LICENSE.md"
+[port.modules]
+"subprojects/compression/lean/Compression/Decoders/FirefoxBrotli.lean" = ["decode.h"]
+"subprojects/compression/lean/Compression/Encoders/Brotli/Command.lean" = ["command.h", "metablock.c", "prefix.h"]
+"subprojects/compression/lean/Compression/Encoders/Brotli/CommandLaws.lean" = ["command.h", "prefix.h"]
+"subprojects/compression/lean/Compression/Encoders/Brotli/Costs.lean" = ["bit_cost.c", "fast_log.h", "literal_cost.c", "utf8_util.c"]
+"subprojects/compression/lean/Compression/Encoders/Brotli/Search.lean" = ["find_match_length.h", "hash_to_binary_tree_inc.h", "ringbuffer.h", "static_dict.c", "static_dict_lut.c"]
+"subprojects/compression/lean/Compression/Encoders/Brotli/Split.lean" = ["block_splitter.c", "block_splitter_inc.h", "cluster_inc.h", "histogram.c", "histogram.h", "metablock.c"]
+"subprojects/compression/lean/Compression/Encoders/Brotli/Store.lean" = ["brotli_bit_stream.c", "entropy_encode.c"]
+"subprojects/compression/lean/Compression/Encoders/Brotli/Stream.lean" = ["encode.c"]
+"subprojects/compression/lean/Compression/Encoders/Brotli/WayLaws.lean" = ["backward_references_hq.c"]
+"subprojects/compression/lean/Compression/Encoders/Brotli/Zopfli.lean" = ["backward_references_hq.c", "ringbuffer.h"]
+
+[[port]]
+program = "chromium"
+version = "159.0.8154.112"
+license = "BSD-3-Clause"
+notice = "subprojects/raster/spec-data/chromium/159.0.8154.112/LICENSE.md"
+[port.modules]
+"subprojects/raster/lean/Raster/Blink/Canvas.lean" = ["third_party/blink/renderer/modules/canvas/canvas2d/canvas_2d_recorder_context.cc"]
+"subprojects/raster/lean/Raster/Blink/CanvasPath.lean" = ["third_party/blink/renderer/modules/canvas/canvas2d/canvas_path.cc"]
+"subprojects/raster/lean/Raster/Blink/Colors.lean" = ["cc/paint/paint_op.cc", "cc/tiles/software_image_decode_cache_utils.cc", "decoding_image_generator.cc", "skia/ext/cicp.cc", "skia/ext/color_profile.cc", "skia/ext/skcolorspace_ext.cc", "ui/gfx/color_space.cc", "ui/gfx/tone_map_util.cc"]
+"subprojects/raster/lean/Raster/Blink/Geometry.lean" = ["base/numerics/safe_conversions.h", "third_party/blink/renderer/platform/transforms/affine_transform.cc", "third_party/blink/renderer/platform/wtf/math_extras.h", "ui/gfx/geometry/rect_f.cc"]
+"subprojects/raster/lean/Raster/Blink/Playback.lean" = ["cc/paint/paint_op_buffer.cc", "cc/paint/scoped_raster_flags.cc", "third_party/blink/renderer/platform/graphics/compositing/paint_chunks_to_cc_layer.cc"]
+
+[[port]]
+program = "chromium-compression"
+version = "159.0.8154.112"
+license = "BSD-3-Clause"
+notice = "subprojects/compression/spec-data/chromium-compression/159.0.8154.112/LICENSE.md"
+[port.modules]
+"subprojects/compression/lean/Compression/Decoders/Chromium.lean" = ["decompression_stream.cc", "inflate_transformer.cc"]
+"subprojects/compression/lean/Compression/Encoders/Chromium.lean" = ["compression_stream.cc", "deflate_transformer.cc"]
+"subprojects/compression/lean/Compression/Encoders/Given.lean" = ["compression_format.cc"]
+
+[[port]]
+program = "chromium-images"
+version = "159.0.8154.112"
+license = "BSD-3-Clause"
+notice = "subprojects/images/spec-data/chromium-images/159.0.8154.112/LICENSE.md"
+open = "images writes its notice, asked Jan 1 2027"
+[port.modules]
+"subprojects/images/lean/Images/Bmp/Browser.lean" = ["SkBmpRustCodec.cpp", "bmp_image_reader.cc", "ico_image_decoder.cc"]
+"subprojects/images/lean/Images/Gif/Browser.lean" = ["SkCodec.cpp", "SkWuffsCodec.cpp", "skia_image_decoder_base.cc"]
+"subprojects/images/lean/Images/Png/Browser/Frames.lean" = ["SkCodec.cpp", "SkPngRustCodec.cpp", "skia_image_decoder_base.cc"]
+"subprojects/images/lean/Images/Png/Browser/Shown.lean" = ["SkPngCodecBase.cpp", "SkPngRustCodec.cpp", "skia_image_decoder_base.cc"]
+
+[[port]]
+program = "chromium-zstd"
+version = "159.0.8154.112"
+license = "BSD-3-Clause"
+notice = "subprojects/compression/spec-data/chromium-zstd/159.0.8154.112/LICENSE.md"
+[port.modules]
+"subprojects/compression/lean/Compression/Zstd/Loose.lean" = ["lib/common/bitstream.h", "lib/decompress/huf_decompress.c"]
+"subprojects/compression/lean/Compression/Zstd/Wrapped.lean" = ["lib/common/entropy_common.c"]
+
+[[port]]
+program = "fdlibm"
+version = "netbsd-b5abee9b"
+license = "BSD-2-Clause"
+notice = "subprojects/raster/spec-data/fdlibm/netbsd-b5abee9b/LICENSE.md"
+[port.modules]
+"subprojects/raster/lean/Raster/Libm.lean" = ["e_acosf.c", "s_cosf.c"]
+
+[[port]]
+program = "firefox-compression"
+version = "162.0.2"
+license = "MPL-2.0"
+notice = "subprojects/compression/spec-data/firefox-compression/162.0.2/LICENSE.md"
+open = "asked vjeux, Jan 1 2027"
+[port.modules]
+"subprojects/compression/lean/Compression/Decoders/Firefox.lean" = ["DecompressionStream.cpp", "FormatZlib.cpp"]
+"subprojects/compression/lean/Compression/Decoders/FirefoxBrotli.lean" = ["BaseAlgorithms.cpp", "FormatBrotli.cpp"]
+"subprojects/compression/lean/Compression/Encoders/Firefox.lean" = ["CompressionStream.cpp", "FormatBrotli.cpp", "FormatZlib.cpp"]
+
+[[port]]
+program = "firefox-images"
+version = "162.0.2"
+license = "MPL-2.0"
+notice = "subprojects/images/spec-data/firefox-images/162.0.2/LICENSE.md"
+open = "asked vjeux, Jan 1 2027"
+[port.modules]
+"subprojects/images/lean/Images/Bmp/Browser.lean" = ["nsBMPDecoder.cpp", "nsICODecoder.cpp"]
+"subprojects/images/lean/Images/Gif/Browser.lean" = ["Decoder.cpp", "SurfaceFilters.h", "nsGIFDecoder2.cpp"]
+"subprojects/images/lean/Images/Png/Browser/Color.lean" = ["Swizzle.cpp"]
+"subprojects/images/lean/Images/Png/Browser/Frames.lean" = ["Decoder.cpp", "PNGImageDecoder.cpp", "SurfaceFilters.h", "imgFrame.cpp", "nsPNGDecoder.cpp"]
+"subprojects/images/lean/Images/Png/Browser/Shown.lean" = ["PNGImageDecoder.cpp", "SurfaceFilters.h", "nsPNGDecoder.cpp"]
+
+[[port]]
+program = "fontations-ift"
+version = "0.49.0"
+license = "MIT"
+notice = "subprojects/fonts/spec-data/skrifa/0.49.0/LICENSE.md"
+open = "fonts writes its notice, asked Jan 1 2027"
+[port.modules]
+"subprojects/fonts/lean/Fonts/Incremental/Map.lean" = ["ift_patcher.rs"]
+
+[[port]]
+program = "freetype"
+version = "2-15-0"
+license = "FTL"
+notice = "subprojects/fonts/spec-data/freetype/2-15-0/LICENSE.md"
+open = "fonts writes its notice, asked Jan 1 2027"
+[port.modules]
+"subprojects/fonts/lean/Fonts/Cff/Scaled.lean" = ["cffgload.c", "cffobjs.c", "cffparse.c", "ftcalc.c"]
+
+[[port]]
+program = "harfbuzz"
+version = "15.2.0"
+license = "MIT"
+notice = "subprojects/fonts/spec-data/harfbuzz/15.2.0/LICENSE.md"
+open = "fonts writes its notice, asked Jan 1 2027"
+[port.modules]
+"subprojects/fonts/lean/Fonts/Cff/Table.lean" = ["hb-subset-cff2.cc"]
+
+[[port]]
+program = "image-rs"
+version = "0.25"
+license = "MIT"
+notice = "subprojects/images/spec-data/image-rs/0.25/LICENSE.md"
+open = "images writes its notice, asked Jan 1 2027"
+[port.modules]
+"subprojects/images/lean/Images/Bmp/Browser.lean" = ["codecs/bmp/decoder.rs"]
+
+[[port]]
+program = "lcms2"
+version = "2.16"
+license = "MIT"
+notice = "subprojects/raster/spec-data/lcms2/2.16/LICENSE.md"
+[port.modules]
+"subprojects/raster/lean/Raster/Color/Lcms/Curve.lean" = ["cmsgamma.c", "cmsintrp.c", "lcms2_internal.h"]
+"subprojects/raster/lean/Raster/Color/Lcms/Profile.lean" = ["cmsio0.c", "cmsio1.c", "cmstypes.c"]
+"subprojects/raster/lean/Raster/Color/Lcms/Stage.lean" = ["cmslut.c", "cmspcs.c"]
+"subprojects/raster/lean/Raster/Color/Lcms/Transform.lean" = ["cmsopt.c"]
+
+[[port]]
+program = "libpng"
+version = "1.6"
+license = "libpng-2.0"
+notice = "subprojects/images/spec-data/libpng/1.6/LICENSE.md"
+open = "images writes its notice; its license is libpng-2.0, a zlib-like one that spec 003 FR14 does not name, asked vjeux, Jan 1 2027"
+[port.modules]
+"subprojects/images/lean/Images/Png/Browser/Color.lean" = ["png.c"]
+"subprojects/images/lean/Images/Png/Browser/Embedded.lean" = ["png.c", "pngrutil.c"]
+"subprojects/images/lean/Images/Png/Browser/Frames.lean" = ["pngpread.c", "pngrutil.c"]
+"subprojects/images/lean/Images/Png/Browser/Shown.lean" = ["pngpread.c", "pngrtran.c", "pngrutil.c"]
+
+[[port]]
+program = "openssl"
+version = "3.5.10"
+license = "Apache-2.0"
+notice = "subprojects/net/spec-data/openssl/3.5.10/LICENSE.md"
+open = "net writes its notice, asked Jan 1 2027"
+[port.modules]
+"subprojects/net/lean/Net/Tls/Advice.lean" = ["ssl/t1_lib.c"]
+
+[[port]]
+program = "optimized-routines"
+version = "v26.07"
+license = "MIT"
+notice = "subprojects/raster/spec-data/optimized-routines/v26.07/LICENSE.md"
+[port.modules]
+"lean/EcmaEngine/V8/Libm.lean" = ["math/pow.c"]
+"subprojects/raster/lean/Raster/Libm.lean" = ["math/cosf.c", "math/powf.c", "math/sincosf.h", "math/sincosf_data.c", "math/sinf.c", "sysdeps/ieee754/flt-32/s_sinf.c", "sysdeps/x86_64/fpu/multiarch/s_sinf-fma.c"]
+"subprojects/raster/lean/Raster/LibmWide.lean" = ["math/exp_data.c", "math/pow.c", "math/pow_log_data.c"]
+
+[[port]]
+program = "png-rs"
+version = "0.18"
+license = "MIT"
+notice = "subprojects/images/spec-data/png-rs/0.18/LICENSE.md"
+open = "images writes its notice, asked Jan 1 2027"
+[port.modules]
+"subprojects/images/lean/Images/Png/Browser/Embedded.lean" = ["decoder/stream.rs"]
+"subprojects/images/lean/Images/Png/Browser/Shown.lean" = ["decoder/mod.rs", "decoder/stream.rs", "decoder/unfiltering_buffer.rs"]
+
+[[port]]
+program = "qcms"
+version = "162.0.2"
+license = "MIT"
+notice = "subprojects/raster/spec-data/qcms/162.0.2/LICENSE.md"
+[port.modules]
+"subprojects/raster/lean/Raster/Color/Qcms/Curve.lean" = ["iccread.rs", "transform_util.rs"]
+"subprojects/raster/lean/Raster/Color/Qcms/Profile.lean" = ["iccread.rs", "matrix.rs", "transform.rs"]
+"subprojects/raster/lean/Raster/Color/Qcms/Transform.lean" = ["chain.rs", "transform.rs"]
+
+[[port]]
+program = "skia"
+version = "m159"
+license = "BSD-3-Clause"
+notice = "subprojects/raster/spec-data/skia/m159/LICENSE.md"
+[port.modules]
+"subprojects/raster/lean/Raster/Color/Skcms/Fit.lean" = ["skcms.cc"]
+"subprojects/raster/lean/Raster/Color/Skcms/Profile.lean" = ["modules/skcms/skcms.cc", "rust/icc/icc_parse.rs"]
+"subprojects/raster/lean/Raster/Color/Skcms/Transfer.lean" = ["skcms.cc", "src/Transform_inl.h"]
+"subprojects/raster/lean/Raster/Color/Skcms/Transform.lean" = ["src/Transform_inl.h"]
+"subprojects/raster/lean/Raster/Color/Skia/Space.lean" = ["include/core/SkColorSpace.h", "src/core/SkColorSpace.cpp", "src/core/SkColorSpacePriv.h"]
+"subprojects/raster/lean/Raster/Color/Skia/Steps.lean" = ["src/core/SkColorSpaceXformSteps.cpp", "src/opts/SkRasterPipeline_opts.h"]
+"subprojects/raster/lean/Raster/Color/Skia/ToneMap.lean" = ["src/codec/SkHdrAgtm.cpp", "src/codec/SkHdrAgtmParse.cpp"]
+"subprojects/raster/lean/Raster/Run/Skcms.lean" = ["test_only.c"]
+"subprojects/raster/lean/Raster/Skia/Aliased.lean" = ["src/core/SkScan_Path.cpp"]
+"subprojects/raster/lean/Raster/Skia/Analytic.lean" = ["src/core/SkScan_AAAPath.cpp"]
+"subprojects/raster/lean/Raster/Skia/Blit.lean" = ["src/core/SkScan_AAAPath.cpp"]
+"subprojects/raster/lean/Raster/Skia/Builder.lean" = ["src/core/SkEdgeBuilder.cpp", "src/core/SkTSort.h"]
+"subprojects/raster/lean/Raster/Skia/Clip.lean" = ["src/core/SkEdgeClipper.cpp", "src/core/SkLineClipper.cpp"]
+"subprojects/raster/lean/Raster/Skia/Cubics.lean" = ["src/core/SkCubics.cpp", "src/core/SkQuads.cpp"]
+"subprojects/raster/lean/Raster/Skia/Curves.lean" = ["src/core/SkGeometry.cpp"]
+"subprojects/raster/lean/Raster/Skia/Dash.lean" = ["src/core/SkContourMeasure.cpp", "src/utils/SkDashPath.cpp"]
+"subprojects/raster/lean/Raster/Skia/Draw.lean" = ["src/core/SkBitmapDevice.cpp", "src/core/SkCanvas.cpp", "src/core/SkDraw.cpp"]
+"subprojects/raster/lean/Raster/Skia/Fixed.lean" = ["include/private/SkFixed.h", "src/core/SkAnalyticEdge.cpp", "src/core/SkFDot6.h"]
+"subprojects/raster/lean/Raster/Skia/Geometry.lean" = ["src/core/SkGeometry.cpp"]
+"subprojects/raster/lean/Raster/Skia/Hairline.lean" = ["src/core/SkScan_Antihair.cpp", "src/core/SkScan_Hairline.cpp"]
+"subprojects/raster/lean/Raster/Skia/Matrix.lean" = ["src/core/SkMatrix.cpp"]
+"subprojects/raster/lean/Raster/Skia/Path.lean" = ["src/core/SkPathPriv.cpp"]
+"subprojects/raster/lean/Raster/Skia/PathBuilder.lean" = ["src/core/SkGeometry.cpp", "src/core/SkPathBuilder.cpp"]
+"subprojects/raster/lean/Raster/Skia/Rectangle.lean" = ["src/core/SkScan.cpp", "src/core/SkScan_Antihair.cpp", "src/core/SkScan_Hairline.cpp"]
+"subprojects/raster/lean/Raster/Skia/RoundRect.lean" = ["src/core/SkRRect.cpp", "src/core/SkScaleToSides.h"]
+"subprojects/raster/lean/Raster/Skia/Scan.lean" = ["src/core/SkScan_AAAPath.cpp", "src/core/SkScan_AntiPath.cpp"]
+"subprojects/raster/lean/Raster/Skia/Side.lean" = ["src/core/SkStroke.cpp"]
+"subprojects/raster/lean/Raster/Skia/Stroker.lean" = ["src/core/SkStroke.cpp", "src/core/SkStrokerPriv.cpp"]
+
+[[port]]
+program = "skrifa"
+version = "0.49.0"
+license = "MIT"
+notice = "subprojects/fonts/spec-data/skrifa/0.49.0/LICENSE.md"
+open = "fonts writes its notice, asked Jan 1 2027"
+[port.modules]
+"subprojects/fonts/lean/Fonts/Cff/Scaled.lean" = ["num.rs", "transform.rs"]
+
+[[port]]
+program = "ubuntu-zlib"
+version = "1.3-3.1ubuntu2.3"
+license = "Zlib"
+notice = "subprojects/compression/spec-data/ubuntu-zlib/1.3-3.1ubuntu2.3/LICENSE.md"
+[port.modules]
+"subprojects/compression/lean/Compression/Encoders/Zlib/Deflate.lean" = ["deflate.c"]
+"subprojects/compression/lean/Compression/Encoders/Zlib/Tables.lean" = ["trees.c", "trees.h"]
+"subprojects/compression/lean/Compression/Encoders/Zlib/Trees.lean" = ["trees.c"]
+
+[[port]]
+program = "v8"
+version = "14.6.202.34"
+license = "BSD-3-Clause"
+notice = "spec-data/v8/14.6.202.34/LICENSE.md"
+[port.modules]
+"lean/EcmaEngine/BigIntRoom.lean" = ["src/objects/bigint.cc"]
+"lean/EcmaEngine/V8/Dates.lean" = ["src/date/dateparser.h"]
+"lean/EcmaEngine/V8/Fdlibm.lean" = ["src/base/ieee754.cc"]
+"lean/EcmaEngine/V8/Power.lean" = ["src/numbers/ieee754.cc"]
+
+[[port]]
+program = "webkit-compression"
+version = "2026-12-08"
+license = "BSD-2-Clause"
+notice = "subprojects/compression/spec-data/webkit-compression/2026-12-08/LICENSE.md"
+[port.modules]
+"subprojects/compression/lean/Compression/Decoders/WebKit.lean" = ["DecompressionStreamDecoder.cpp", "ZStream.cpp"]
+"subprojects/compression/lean/Compression/Encoders/WebKit.lean" = ["CompressionStreamEncoder.cpp", "ZStream.cpp"]
+
+[[port]]
+program = "webkit-images"
+version = "89ba57fa"
+license = "BSD-2-Clause"
+notice = "subprojects/images/spec-data/webkit-images/89ba57fa/LICENSE.md"
+open = "images writes its notice, asked Jan 1 2027"
+[port.modules]
+"subprojects/images/lean/Images/Bmp/Browser.lean" = ["BMPImageReader.cpp", "ICOImageDecoder.cpp"]
+"subprojects/images/lean/Images/Gif/Browser.lean" = ["GIFImageDecoder.cpp", "GIFImageReader.cpp"]
+
+[[port]]
+program = "wuffs"
+version = "0.3.6"
+license = "Apache-2.0"
+notice = "subprojects/images/spec-data/wuffs/0.3.6/LICENSE.md"
+open = "images writes its notice, asked Jan 1 2027"
+[port.modules]
+"subprojects/images/lean/Images/Gif/Browser.lean" = ["std/gif/decode_gif.wuffs", "std/lzw/decode_lzw.wuffs"]
+
+# Modules that name a source file of a program and follow nothing of it.
+[mentions."lean/NodeHost/Base64.lean"]
+files = ["simdutf.h"]
+why = "it quotes what the header says the decoder follows, Infra's forgiving-base64; the steps are Infra's"
+[mentions."lean/NodeHost/Hand/V8.lean"]
+files = ["api.cc", "v8-context.h", "v8-function-callback.h", "v8-internal.h", "v8-isolate.h", "v8-local-handle.h", "v8-persistent-handle.h", "v8-statistics.h"]
+why = "it names where V8 declares what Node's C++ calls, which the host interface gives by ECMA-262"
+[mentions."lean/NodeHost/Into.lean"]
+files = ["v8-function-callback.h"]
+why = "it names where V8 declares the callback that the module stands for"
+[mentions."lean/NodeHost/Json.lean"]
+files = ["simdjson.h"]
+why = "it names the interface that Node reads JSON with; what a JSON text is comes from ECMA-404"
+[mentions."lean/NodeHost/Main.lean"]
+files = ["tools/js2c.cc"]
+why = "it names the tool that puts Node's JavaScript into the program, which stays Node's data"
+[mentions."lean/NodeHost/Others.lean"]
+files = ["tools/js2c.cc"]
+why = "the same tool"
+[mentions."subprojects/codecs/lean/Codecs/Notation/Noted.lean"]
+files = ["carried.rs"]
+why = "a file of our own crate `codecs-notation`"
+[mentions."subprojects/rust/lean/Rust/Names/Expand.lean"]
+files = ["mod.rs"]
+why = "the name of a file that the Rust Reference's rules for modules are about"
+[mentions."subprojects/rust/lean/Rust/Names/Load.lean"]
+files = ["src/lib.rs"]
+why = "the first file of a crate, as the Rust Reference names it"
+[mentions."subprojects/wasm/lean/Wasm/Document.lean"]
+files = ["numerics.rs"]
+why = "a file of our own crate `wasm-gen`"
+
+# Inputs under a license that may not be followed and that a generator reads, each with what is asked of whom.
+[open_inputs]
+public-suffix-list = "a generator reads its list of names, under MPL-2.0: asked vjeux, Jan 1 2027"
+zig = "its headers of glibc are under LGPL-2.1-or-later, and the generator of C reads them: asked vjeux, Jan 1 2027"

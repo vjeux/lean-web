@@ -12,6 +12,7 @@ use crate::cli::{Args, Verdict};
 use crate::coverage;
 use crate::generate;
 use crate::layout;
+use crate::ports;
 use crate::repo::Repo;
 use crate::tree::{self, Finding, Tree};
 use crate::{fetch, own_comparisons, own_suites, readmes, seen, stock};
@@ -50,6 +51,22 @@ pub fn check_repo(repo: &Repo, tree: &Tree) -> Result<Vec<Finding>> {
     let sets = versions.sets().map(|set| (set.name, set.picks().map(|(_, version, _)| version).collect()));
     findings.extend(check_expectations(tree, &sets.collect()));
     findings.extend(check_long_runs(tree));
+    // What follows another program's source, with its license and its notice (spec 003 FR14).
+    let (ported, open) = ports::check(tree)?;
+    findings.extend(ported);
+    open.iter().for_each(|what| println!("open, and no failure: {what}"));
+    let of_generators: BTreeSet<String> = versions
+        .inputs()
+        .filter(|(_, input)| {
+            input.used_by.iter().any(|user| user.starts_with("gen") || user.ends_with("-gen"))
+        })
+        .map(|(name, _)| name.to_string())
+        .collect();
+    let open_inputs = ports::open_inputs(tree)?;
+    open_inputs.iter().for_each(|(input, asked)| {
+        println!("open, and no failure: {input}, which a generator reads: {asked}")
+    });
+    findings.extend(ports::check_inputs(tree, &of_generators, &open_inputs));
     Ok(findings)
 }
 
