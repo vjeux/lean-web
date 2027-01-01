@@ -1,12 +1,14 @@
+import Ecma.Meta.Decide
 import EcmaEngine.Answers
 import EcmaEngine.Kept
-import EcmaEngine.KeptLines
+import EcmaEngine.KeptLinesAnnexB
 import EcmaEngine.ShortcutCorrect
 
 /-!
 # No run of ES2026 changes what the invariants of the essential internal methods rest on (§6.1.7.3)
 
-`EcmaEngine.Invariants.Setting.kept` for the standard itself: the kernel has looked at every one of its algorithms (`KeptLines`).
+`EcmaEngine.Invariants.Setting.kept` for the standard itself: the kernel has looked at every one of its algorithms (`KeptLines`), and at every one of ES2026 with Annex B (`KeptLinesAnnexB`). Nothing is
+asked of the parser, so this is about runs of any text that it reads.
 -/
 
 namespace EcmaEngine.Invariants
@@ -20,10 +22,27 @@ def namesItself (o : Notation.Sdo) : Bool := all (fun cases => cases.all fun c =
 
 theorem flows_plain {q : Proc} {es : List Entry} : flows { q with shortcut := none } es = flows q es := rfl
 
-/-- Without its shortcuts, an algorithm of the standard is as the check asks for it. -/
-theorem plain_checked {a : AlgId} {q : Proc} (h : es2026.plain.def? a = some (.proc q)) : isChecked a q = true := by
+/-- ES2026 as the machine runs it, with its steps alone and the parser that reads the texts. -/
+abbrev es2026With (parser : ParserOps) : Machine.Program := (lower Gen.Es2026.program parser).plain
+
+/-- The same with Annex B, which a browser has. -/
+abbrev annexBWith (parser : ParserOps) : Machine.Program := (lower Gen.Es2026.AnnexB.program parser).plain
+
+/-- What the kernel finds of a text, whatever the parser. -/
+structure IsFit (p : Notation.Program) : Prop where
+  algorithms : ∀ {parser : ParserOps} {a : AlgId} {d : Def}, (lower p parser).def? a = some d → KeptLines.isKeeping (a, d) = true
+  sdos : all namesItself p.sdos = true
+  steps : ∀ parser : ParserOps, (writing ++ keeping).map (lower p parser).def? = (writing ++ keeping).map Es2026.def?
+  objects : ∀ parser : ParserOps, (lower p parser).objects.find? n%"ordinary object" = Es2026.objects.find? n%"ordinary object"
+
+section
+variable {p : Notation.Program} (fit : IsFit p) {parser : ParserOps}
+include fit
+
+/-- Without its shortcuts, an algorithm of the text is as the check asks for it. -/
+theorem IsFit.plain_checked {a : AlgId} {q : Proc} (h : (lower p parser).plain.def? a = some (.proc q)) : isChecked a q = true := by
   rw [def?_plain] at h
-  cases hd : es2026.def? a with
+  cases hd : (lower p parser).def? a with
   | none => rw [hd] at h; cases h
   | some d =>
     rw [hd] at h
@@ -31,7 +50,9 @@ theorem plain_checked {a : AlgId} {q : Proc} (h : es2026.plain.def? a = some (.p
     | host => cases h
     | proc q' =>
       cases h
-      exact KeptLines.algorithms_keep (d := .proc q') hd
+      exact fit.algorithms (d := .proc q') hd
+
+end
 
 /-- What a node finds in a table is a rule of it. -/
 def IsRule (t : SdoTable) (r : Rule) : Prop := (∃ alt rs, t.rules.find? alt = some rs ∧ r ∈ rs) ∨ t.otherwise = some r
@@ -70,19 +91,20 @@ theorem findOnly_isRule {t : SdoTable} {r : Rule} {n' : ParseNode} : ∀ {ks : L
     · exact findOnly_isRule h
 end
 
-set_option maxRecDepth 100000 in
-theorem sdos_named : all namesItself Gen.Es2026.program.sdos = true := by decide +kernel
+section
+variable {p : Notation.Program} (fit : IsFit p) {parser : ParserOps}
+include fit
 
-theorem rules_named : NamesItsRules es2026.plain := by
+theorem IsFit.rules_named : NamesItsRules (lower p parser).plain := by
   intro op table n r n' ht hr
-  have ht : (Gen.Es2026.program.sdos.mapWith fun _ o => Lower.lowerSdo Gen.Es2026.program.productions o).find? op = some table := ht
+  have ht : (p.sdos.mapWith fun _ o => Lower.lowerSdo p.productions o).find? op = some table := ht
   rw [find?_mapWith] at ht
   obtain ⟨o, ho, rfl⟩ := Option.map_eq_some_iff.1 ht
-  have hn := Lines.find?_all sdos_named ho
+  have hn := Lines.find?_all fit.sdos ho
   unfold namesItself at hn
   rw [Bool.and_eq_true] at hn
   rcases findRule_isRule hr with ⟨alt, rs, hrs, hm⟩ | ho'
-  · have hrs : (o.rules.mapWith (Lower.rulesFor Gen.Es2026.program.productions)).find? alt = some rs := hrs
+  · have hrs : (o.rules.mapWith (Lower.rulesFor p.productions)).find? alt = some rs := hrs
     rw [find?_mapWith] at hrs
     obtain ⟨cs, hcs, rfl⟩ := Option.map_eq_some_iff.1 hrs
     obtain ⟨c, hc, rfl⟩ := List.mem_map.1 hm
@@ -94,32 +116,33 @@ theorem rules_named : NamesItsRules es2026.plain := by
     rw [ha] at this
     simpa using this
 
-/-- The standard has its own steps. -/
-theorem the_standard_has_keeping : HasKeeping es2026.plain where
-  steps a _ := by rw [def?_plain, show es2026 = Es2026 from Es2026.eq_lower]
-  objects := congrArg (·.objects.find? n%"ordinary object") (show es2026 = Es2026 from Es2026.eq_lower)
+/-- It has the steps that are looked at one by one. -/
+theorem IsFit.has_keeping : HasKeeping (lower p parser).plain where
+  steps a ha := by rw [def?_plain, List.map_inj_left.1 (fit.steps parser) a ha]
+  objects := fit.objects parser
 
-theorem the_standard_has_no_shortcuts : HasNoShortcuts es2026.plain := by
+omit fit in
+theorem has_no_shortcuts : HasNoShortcuts (lower p parser).plain := by
   intro a q h
   rw [def?_plain] at h
-  cases hd : es2026.def? a with
+  cases hd : (lower p parser).def? a with
   | none => rw [hd] at h; cases h
   | some d => rw [hd] at h; cases d <;> cases h; rfl
 
-theorem the_standard_is_checked : Checked es2026.plain where
+theorem IsFit.checked : Checked (lower p parser).plain where
   ids a q h := by
-    have := plain_checked h
+    have := fit.plain_checked h
     unfold isChecked at this
     rw [Bool.and_eq_true] at this
     exact Nat.eq_of_beq_eq_true this.1
   flows a q h hb := by
-    have := plain_checked h
+    have := fit.plain_checked h
     unfold isChecked at this
     rw [Bool.and_eq_true, hb, Bool.false_or] at this
     exact this.2
-  rules := rules_named
+  rules := fit.rules_named
   named g hg := by
-    have has := the_standard_has_keeping
+    have has := fit.has_keeping (parser := parser)
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hg
     rcases hg with rfl | rfl | rfl | rfl
     · exact ⟨_, _, has.def? (by decide) rfl, rfl⟩
@@ -127,19 +150,42 @@ theorem the_standard_is_checked : Checked es2026.plain where
     · exact ⟨_, _, has.def? (by decide) rfl, rfl⟩
     · exact ⟨_, _, has.def? (by decide) rfl, rfl⟩
   quick := by
-    have hq := the_standard_has_keeping.def? (a := n%"MakeBasicObject") (by decide) rfl
-    have throws : ¬Throws es2026.plain n%"MakeBasicObject" := by
+    have hq := (fit.has_keeping (parser := parser)).def? (a := n%"MakeBasicObject") (by decide) rfl
+    have throws : ¬Throws (lower p parser).plain n%"MakeBasicObject" := by
       rintro ⟨q, h, ht⟩
       rw [hq] at h; cases h; cases ht
     exact ⟨throws, fun pc p i h => everyLine_at (t := fun _ i => isOwn i) (n := 0) (by rfl) (fetch_line hq h)⟩
 
-/-- ES2026 is a program of which everything holds that the proof asks for, for every model of its values and every host that does nothing to objects that the invariants forbid. -/
-theorem the_standard {M : Ecma.Model} {H : HostOps M} (ha : Additions.Answers M) (hh : HostKeeps H) : Setting M es2026.plain H where
+/-- A text that the kernel has looked at is a program of which everything holds that the proof asks for, for every parser, for every model of its values, and for every host that does nothing to objects that the
+invariants forbid. -/
+theorem IsFit.setting {M : Ecma.Model} {H : HostOps M} (ha : Additions.Answers M) (hh : HostKeeps H) : Setting M (lower p parser).plain H where
   answers := ha
   host := hh
-  checked := the_standard_is_checked
-  plain := the_standard_has_no_shortcuts
-  has := the_standard_has_keeping
+  checked := fit.checked
+  plain := has_no_shortcuts
+  has := fit.has_keeping
+
+end
+
+set_option maxRecDepth 100000 in
+/-- ES2026 is such a text. -/
+theorem the_standard_is_fit : IsFit Gen.Es2026.program where
+  algorithms := KeptLines.algorithms_keep
+  sdos := by decide +kernel
+  steps _ := by kernel_computes
+  objects _ := by kernel_computes
+
+set_option maxRecDepth 100000 in
+/-- And so is ES2026 with Annex B. -/
+theorem annexB_is_fit : IsFit Gen.Es2026.AnnexB.program where
+  algorithms := KeptLinesAnnexB.algorithms_keep
+  sdos := by decide +kernel
+  steps _ := by kernel_computes
+  objects _ := by kernel_computes
+
+theorem the_standard {M : Ecma.Model} {H : HostOps M} (ha : Additions.Answers M) (hh : HostKeeps H) (parser : ParserOps) : Setting M (es2026With parser) H := the_standard_is_fit.setting ha hh
+
+theorem with_annexB {M : Ecma.Model} {H : HostOps M} (ha : Additions.Answers M) (hh : HostKeeps H) (parser : ParserOps) : Setting M (annexBWith parser) H := annexB_is_fit.setting ha hh
 
 /-! ## Nothing of that is assumed in vain -/
 
@@ -210,13 +256,20 @@ theorem host_keeps : HostKeeps host := by
       · cases e <;> rfl
       · cases e
 
-/-- spec 010 FR12 (§6.1.7.3): **whatever a program of ES2026 does, no object changes in what the invariants of the essential internal methods rest on** (`Stays`), from any time that control passes on to any
-later one. That is so for the exact model, for every host that changes nothing of that itself, and for what an implementation answers, when it changes nothing that is there. -/
-theorem objects_stay {p : Profile} {answers : EcmaEngine.Answers} {H : HostOps (withAnswers p answers)} (ha : ∀ what args σ, OnlyAdds p answers σ (answers what args σ)) (hh : HostKeeps H) {main : AlgId}
+/-- spec 010 FR12 (§6.1.7.3): **whatever a program does, no object changes in what the invariants of the essential internal methods rest on** (`Stays`), from any time that control passes on to any later
+one. That is so for ES2026 (`the_standard_is_fit`) and for it with Annex B (`annexB_is_fit`), for every parser, for the exact model, for every host that changes nothing of that itself, and for what an
+implementation answers, when it changes nothing that is there. -/
+theorem objects_stay {text : Notation.Program} (fit : IsFit text) (parser : ParserOps) {p : Profile} {answers : EcmaEngine.Answers} {H : HostOps (withAnswers p answers)}
+    (ha : ∀ what args σ, OnlyAdds p answers σ (answers what args σ)) (hh : HostKeeps H) {main : AlgId}
     {args : List (Value (withAnswers p answers))} {h : H.State} {c₀ c c' d d' : Config (withAnswers p answers) H} {cs ds : List H.Choice} {x y : Option H.Choice}
-    (hs : start es2026.plain H main args h = .ok c₀) (hn : isOnlyNamed main = false) (hc : Reaches es2026.plain H c₀ cs c) (hx : Step es2026.plain H c x c') (hh₁ : Hands c c')
-    (hd : Reaches es2026.plain H c' ds d) (hy : Step es2026.plain H d y d') (hh₂ : Hands d d') : Stays c'.store d'.store :=
-  (the_standard (exact_answers ha) hh).keeps_objects hs hn hc hx hh₁ hd hy hh₂
+    (hs : start (lower text parser).plain H main args h = .ok c₀) (hn : isOnlyNamed main = false) (hc : Reaches (lower text parser).plain H c₀ cs c) (hx : Step (lower text parser).plain H c x c')
+    (hh₁ : Hands c c') (hd : Reaches (lower text parser).plain H c' ds d) (hy : Step (lower text parser).plain H d y d') (hh₂ : Hands d d') : Stays c'.store d'.store :=
+  (fit.setting (exact_answers ha) hh).keeps_objects hs hn hc hx hh₁ hd hy hh₂
+
+/-- spec 005 FR13: another text is not fit as it is: in the one with the texts after ES2026 the steps that are looked at one by one would have to be looked at again. A text without algorithms isn't either. -/
+theorem no_text_is_not_fit : ¬IsFit {} := fun h => by
+  have := List.map_inj_left.1 (h.steps KernelTest.parser) n%"OrdinaryGet" (by decide)
+  cases this
 
 /-! ## What is refused -/
 

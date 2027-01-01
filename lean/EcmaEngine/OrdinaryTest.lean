@@ -4,7 +4,7 @@ import EcmaEngine.Ordinary
 /-!
 # What the calls of an ordinary object return over time (§6.1.7.3, §10.1)
 
-`ordinary_objects_keep` is `Setting.program_keeps` for ES2026 itself. Then a program makes an object, gives it a constant and a property that can be written, calls each essential internal method of it,
+`ordinary_objects_keep` is `Setting.program_keeps` for ES2026 itself, without Annex B and with it. Then a program makes an object, gives it a constant and a property that can be written, calls each essential internal method of it,
 closes it, and calls them again. Many calls run inside of others: [[DefineOwnProperty]] asks for the property first, and [[Set]] defines it. Here the calls are found in the run, each with a proof that it
 is one (`seenIn`), so the theorem speaks of this history (`the_program_keeps`), and what it says is computed as well. `tests/profiles/internal-methods-of-an-ordinary-object.js` asks three engines the same.
 Last come texts with one wrong step: the same program breaks a rule in each (spec 005 FR13).
@@ -14,13 +14,14 @@ namespace EcmaEngine.OrdinaryTest
 
 open Ecma Ecma.Machine Ecma.Invariants EcmaEngine.Invariants EcmaEngine.ShortcutCorrect KernelTest
 
-/-- spec 010 FR12 (§6.1.7.3): **in every run of ES2026, the calls of an ordinary object keep the rules for the essential internal methods**, with the exact model and with every other one whose answers change
-nothing that is there, and with every host that does nothing to objects that the rules forbid. -/
-theorem ordinary_objects_keep {M : Ecma.Model} {H : HostOps M} (ha : Additions.Answers M) (hh : HostKeeps H) {at_ : Nat → Config M H} {last : Nat} {o : Ref} {main : AlgId} {args : List (Value M)} {h : H.State}
-    (hs : start es2026.plain H main args h = .ok (at_ 0)) (hn : isOnlyNamed main = false) (hr : IsRun es2026.plain H at_ last) (calls : List (Seen es2026.plain at_ o))
-    (order : (calls.map (·.ends)).Pairwise (· < ·)) (hlast : ∀ c ∈ calls, c.ends ≤ last) (ordinary : ∀ c ∈ calls, (∀ c' ∈ calls, c.begins ≤ c'.begins) → IsOrdinary (at_ c.begins).store o) :
+/-- spec 010 FR12 (§6.1.7.3): **in every run, the calls of an ordinary object keep the rules for the essential internal methods.** That is so for ES2026 (`the_standard_is_fit`) and for it with Annex B
+(`annexB_is_fit`), for every parser, with the exact model and with every other one whose answers change nothing that is there, and with every host that does nothing to objects that the rules forbid. -/
+theorem ordinary_objects_keep {text : Notation.Program} (fit : IsFit text) (parser : ParserOps) {M : Ecma.Model} {H : HostOps M} (ha : Additions.Answers M) (hh : HostKeeps H) {at_ : Nat → Config M H}
+    {last : Nat} {o : Ref} {main : AlgId} {args : List (Value M)} {h : H.State} (hs : start (lower text parser).plain H main args h = .ok (at_ 0)) (hn : isOnlyNamed main = false)
+    (hr : IsRun (lower text parser).plain H at_ last) (calls : List (Seen (lower text parser).plain at_ o)) (order : (calls.map (·.ends)).Pairwise (· < ·)) (hlast : ∀ c ∈ calls, c.ends ≤ last)
+    (ordinary : ∀ c ∈ calls, (∀ c' ∈ calls, c.begins ≤ c'.begins) → IsOrdinary (at_ c.begins).store o) :
     ∀ r ∈ rules .undefined (fun _ _ => false), keeps r (history calls) = true :=
-  (the_standard ha hh).program_keeps hs hn hr calls order hlast ordinary
+  (fit.setting ha hh).program_keeps hs hn hr calls order hlast ordinary
 
 /-! ## A program -/
 
@@ -249,7 +250,7 @@ theorem answers : Additions.Answers M := by
   intro what args σ v τ h
   exact calendars_add (p := .v8) (answers := fun _ _ _ => none) what args v τ h
 
-theorem setting : Setting M program host := (the_standard answers host_keeps).adding main_is_checked.1 rfl main_is_checked.2
+theorem setting : Setting M program host := (the_standard answers host_keeps KernelTest.parser).adding main_is_checked.1 rfl main_is_checked.2
 
 /-- Whether an object is an ordinary one (`IsOrdinary`), to be computed. -/
 def isOrdinary (σ : M.Store) (o : Ref) : Bool :=
