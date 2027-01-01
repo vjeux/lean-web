@@ -112,20 +112,15 @@ fn files(texts: &Texts, is_check: bool) -> Result<(Files, bool)> {
     let shown = traces::read(&mut trace).context(traces::SOURCE)?;
     println!("{}", traces::count(&shown));
     let shown = vec![traces::module(&shown)];
-    let mut is_all_noticed = true;
-    if is_check {
-        is_all_noticed &=
+    let try_all = || -> Result<bool> {
+        let mut is_all_noticed =
             is_noticed(traces::SOURCE, &trace, &shown, |text| Ok(vec![traces::module(&traces::read(text)?)]));
-    }
-    if is_check {
         for (i, (name, text)) in registries::SOURCES.iter().zip(&lists).enumerate() {
             is_all_noticed &= is_noticed(name, text, &registries, |text| {
                 let own = registries::read(name, text)?;
                 Ok(registries::files(&with(&listed, i, &own)))
             });
         }
-    }
-    if is_check {
         for (i, (source, (text, corrected))) in tls::SOURCES.iter().zip(&messages).enumerate() {
             is_all_noticed &= is_noticed(source.text, text, &files, |text| {
                 let own = tls::read(source, text, corrected)?;
@@ -139,8 +134,6 @@ fn files(texts: &Texts, is_check: bool) -> Result<(Files, bool)> {
                 packets::files(&with(&drawn, i, &own), false)
             });
         }
-    }
-    if is_check {
         let rules = grammar::files(&said, false)?;
         for (i, (source, text)) in grammar::SOURCES.iter().zip(&grammars).enumerate() {
             is_all_noticed &= is_noticed(source.text, text, &rules, |text| {
@@ -148,7 +141,9 @@ fn files(texts: &Texts, is_check: bool) -> Result<(Files, bool)> {
                 grammar::files(&with(&said, i, &own), false)
             });
         }
-    }
+        Ok(is_all_noticed)
+    };
+    let is_all_noticed = !is_check || generated::is_tried(try_all)?;
     files.extend(packets);
     files.extend(rules);
     files.extend(registries);

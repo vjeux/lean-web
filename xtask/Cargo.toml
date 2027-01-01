@@ -11,6 +11,7 @@ publish.workspace = true
 anyhow.workspace = true
 conformance.workspace = true
 processors.workspace = true
+generated.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 sha2.workspace = true

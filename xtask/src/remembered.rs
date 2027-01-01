@@ -7,7 +7,8 @@
 //! (`counts::is_own`) has each of them write that a change makes another one, so that nothing that lands rests on this.
 
 use std::collections::BTreeMap;
-use std::path::Path;
+use std::path::{Path, PathBuf};
+use std::process::Command;
 
 use anyhow::{Context as _, Result};
 use serde::{Deserialize, Serialize};
@@ -74,6 +75,23 @@ impl Remembered {
         std::fs::write(&part, serde_json::to_string_pretty(self)?)
             .with_context(|| format!("writing {}", part.display()))?;
         std::fs::rename(&part, &path).with_context(|| format!("writing {}", path.display()))
+    }
+}
+
+/// The generators whose changes were all tried, each with the number of what it was then: what it is built from and reads, and what stands where it writes. For `gen --check` some change each word of their texts, one after the other, and look
+/// whether they write something else then. That takes 30 to 40 s with all processors, and nothing else decides it: no page and no comment of the library, for which the check runs again (`checks`).
+const TRIED: &str = "target/gen/tried";
+
+/// Where it is kept that the changes were tried of what a generator is now; none when nobody can say what it is.
+pub fn tried(repo: &Repo, tree: &Tree, own: Own<'_>) -> Result<Option<PathBuf>> {
+    Ok(number(repo, tree, own)?.map(|number| repo.path(TRIED).join(format!("{}-{number}", own.package))))
+}
+
+/// Say to a generator's check that its changes were tried, or keep that they are tried now when it passes: it leaves the file itself (`generated::is_tried`), for it alone knows whether it has any.
+pub fn say_of_tried(command: &mut Command, tried: Option<&Path>) {
+    command.env_remove(generated::TRIED);
+    if let Some(tried) = tried {
+        command.env(generated::TRIED, tried);
     }
 }
 

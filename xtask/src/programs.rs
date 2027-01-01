@@ -33,6 +33,9 @@ const BUILT: &str = "target/debug";
 /// Says to `cargo xtask` of another tree which checkout has started it, and keeps the programs for both.
 const KEEPER: &str = "LEAN_WEB_KEEPER";
 
+/// Says to a step of a landing that the programs of the crates of this checkout are built, and that nothing changes them while it runs.
+const THERE: &str = "LEAN_WEB_BUILT_IN";
+
 /// The checkout that has started this program in another tree with the programs that it keeps; none for a program that somebody has started by cargo.
 fn keeper() -> Option<Repo> {
     std::env::var_os(KEEPER).map(|root| Repo { root: root.into() })
@@ -54,13 +57,41 @@ pub fn tools(repo: &Repo, other: &Repo) -> Result<Command> {
 
 /// The program of the crate of a suite, about this checkout: cargo builds it now and starts it, or it is taken from the checkout that has started this program.
 pub fn of_a_suite(repo: &Repo, package: &str) -> Result<Command> {
-    let Some(keeper) = keeper() else {
-        let mut command = repo::cargo(repo);
-        command.args(["run", "--quiet", "--package", package, "--"]);
-        return Ok(command);
-    };
+    let Some(keeper) = keeper() else { return Ok(not_for_speed(repo, package)) };
     let program = keep_one(&keeper, repo, &Tree::load(repo)?, package)?;
     Ok(second_tree::command(&beside_its_own(&keeper, &program, package)?, &repo.root))
+}
+
+/// The program of a crate that is not built for speed: what a suite runs, or a comparison. In a landing it is there already (`build_for`) and is started as it is. Cargo lets one process at a time look whether something is to be built, and
+/// each of 20 suites waited a minute for clippy and the tests, with a fifth of the machine kept for it (Jan 1 2027).
+pub fn not_for_speed(repo: &Repo, package: &str) -> Command {
+    started(repo, package, std::env::var_os(THERE).as_deref().map(Path::new))
+}
+
+/// `there` is the checkout whose programs are built, when somebody has said that.
+fn started(repo: &Repo, package: &str, there: Option<&Path>) -> Command {
+    let program = repo.path(BUILT).join(package);
+    if there == Some(&repo.root) && program.is_file() {
+        return second_tree::command(&program, &repo.root);
+    }
+    let mut command = repo::cargo(repo);
+    command.args(["run", "--quiet", "--package", package, "--"]);
+    command
+}
+
+/// Build the programs of these crates in one call, before several steps start them beside each other.
+pub fn build_for(repo: &Repo, packages: &BTreeSet<String>) -> Result<bool> {
+    if packages.is_empty() {
+        return Ok(true);
+    }
+    let mut build = repo::cargo(repo);
+    build.args(["build", "--quiet"]).args(packages.iter().flat_map(|package| ["--package", package]));
+    repo::run(&mut build)
+}
+
+/// Say to a command of this program that those are built.
+pub fn are_there<'a>(repo: &Repo, command: &'a mut Command) -> &'a mut Command {
+    command.env(THERE, &repo.root)
 }
 
 /// Such a program where those of the checkout are. The crates of some suites compile what they compare with from its sources, once, and keep that beside their program (mbrotli takes two minutes, FFmpeg one):
@@ -382,6 +413,34 @@ mod tests {
         // Another one is built, which nothing here can do.
         std::fs::write(repo.path("xtask/src/main.rs"), "fn main() { no }").unwrap();
         assert!(tools(repo, repo).unwrap_err().to_string().contains("xtask does not build"));
+    }
+
+    /// spec 004 FR10, spec 002 FR10: a step of a landing starts the program of a suite as it was built before the steps, for each that asks cargo waits for all others that do. Everybody else has cargo look whether it is to be built, and so has such a step
+    /// when it is not there, or when somebody has said it of another checkout.
+    #[test]
+    fn steps_start_what_was_built_for_them() {
+        let scratch = Scratch::new("for-steps");
+        let repo = &scratch.0;
+        let program = repo.path(BUILT).join("a-tests");
+        let of = |there: Option<&Path>| {
+            let command = started(repo, "a-tests", there);
+            (PathBuf::from(command.get_program()), command.get_args().count())
+        };
+        let other = repo.path("another");
+        let by_cargo = of(None);
+        assert_ne!(by_cargo.0, program);
+        assert_eq!(by_cargo.1, 5);
+        assert_eq!(of(Some(&repo.root)), by_cargo, "it is not there");
+        std::fs::create_dir_all(program.parent().unwrap()).unwrap();
+        std::fs::write(&program, "program").unwrap();
+        assert_eq!(of(Some(&repo.root)), (program, 0));
+        assert_eq!((of(None), of(Some(&other))), (by_cargo.clone(), by_cargo));
+        let mut command = Command::new("x");
+        let said = are_there(repo, &mut command)
+            .get_envs()
+            .next()
+            .map(|(name, value)| (name.to_owned(), value.map(ToOwned::to_owned)));
+        assert_eq!(said, Some((THERE.into(), Some(repo.root.clone().into()))));
     }
 
     /// spec 003 FR8: whoever starts one of these programs has had it built: nobody else says where they are.

@@ -238,7 +238,12 @@ fn run(arguments: &[String]) -> Result<bool> {
                 files.extend(own);
                 is_right &= is_good;
             }
-            Ok(generated::is_right(Path::new(DIRECTORY), &generated::files(files)?)? && is_right)
+            is_right &= generated::is_right(Path::new(DIRECTORY), &generated::files(files)?)?;
+            let is_noticed = generated::is_tried(|| {
+                let try_all = |text: &Text| text.is_noticed(&directory(text)?).with_context(|| text.name);
+                TEXTS.iter().try_fold(true, |all, text| Ok(try_all(text)? && all))
+            })?;
+            Ok(is_right && is_noticed)
         }
         // `words.txt` with the numbers of the words as the text has them. Whoever writes them down has read the words.
         ["words"] => {
@@ -497,9 +502,9 @@ impl Text {
         std::fs::read_to_string(&path).with_context(|| format!("reading {}", path.display()))
     }
 
-    /// Its files, and whether every change of what is read is noticed, and what is quoted is there.
-    fn check(&self, place: &(PathBuf, String)) -> Result<(Files, bool)> {
-        let (page, reading, files) = self.read(place)?;
+    /// Whether every change of what is read is noticed.
+    fn is_noticed(&self, place: &(PathBuf, String)) -> Result<bool> {
+        let (_, reading, files) = self.read(place)?;
         let name = self.name;
         // A word that stands only in a comment changes nothing that is computed.
         let code = |files: &Files| -> Vec<String> {
@@ -518,6 +523,13 @@ impl Text {
             count - missed.len(),
             in_comments.len() - missed.len()
         );
+        Ok(missed.is_empty())
+    }
+
+    /// Its files, and whether what is quoted is there.
+    fn check(&self, place: &(PathBuf, String)) -> Result<(Files, bool)> {
+        let (page, reading, files) = self.read(place)?;
+        let name = self.name;
         let tree = Tree::read(Path::new("."))?;
         let mut is_all_there = true;
         for (at, quotation, places) in &tree.placed {
@@ -537,7 +549,7 @@ impl Text {
         }
         // Those of an RFC are counted by `rfc-text`.
         if self.form == Form::Rfc {
-            return Ok((files, missed.is_empty() && is_all_there));
+            return Ok((files, is_all_there));
         }
         let units = self.units(&place.1, &page, &reading, &tree)?;
         let is_done = |unit: &&units::Unit| unit.excluded.is_none() && unit.waits.is_empty();
@@ -547,7 +559,7 @@ impl Text {
             units.len(),
             units.iter().filter(is_done).count()
         );
-        Ok((files, missed.is_empty() && is_all_there))
+        Ok((files, is_all_there))
     }
 }
 

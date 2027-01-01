@@ -137,6 +137,8 @@ pub struct Suite {
     /// The most memory for the executable, in MiB.
     #[serde(default = "megabytes")]
     pub megabytes: u64,
+    /// The most memory that all of it took together in a landing, in MiB, for one that takes more than most do.
+    pub together: Option<u64>,
 }
 
 fn seconds() -> u64 {

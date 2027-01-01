@@ -10,7 +10,7 @@ use versions::Versions;
 
 use crate::cli::{Args, Verdict};
 use crate::repo::{self, Repo};
-use crate::{lake, own_comparisons, processes, suites};
+use crate::{lake, own_comparisons, processes, programs, suites};
 
 /// The engines there are, and the profile that has to do as each does.
 const PROFILES: [(&str, &str); 3] =
@@ -204,8 +204,8 @@ fn programs(repo: &Repo, set: &str, what: What, options: Vec<&str>) -> Result<bo
     let runner = suites::built_runner(repo)?;
     let versions = Versions::load(&repo.root)?;
     let picked = versions.set(set)?;
-    let mut command = repo::cargo(repo);
-    command.args(["run", "--quiet", "--package", "differential", "--", what.argument()]);
+    let mut command = programs::not_for_speed(repo, "differential");
+    command.arg(what.argument());
     command.arg("--lean").arg(runner).arg("--node").arg(node(repo, set)?);
     // The engines bring their own locale data: one version for all, or one for each of them in their order.
     let data = picked.versions_of_profiles("cldr")?;

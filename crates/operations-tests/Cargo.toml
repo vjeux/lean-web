@@ -21,3 +21,4 @@ runner = "lean-web-operations"
 inputs = []
 seconds = 60
 megabytes = 4096
+together = 19000

@@ -45,6 +45,30 @@ pub fn is_right(directory: &Path, files: &Files) -> Result<bool> {
     Ok(wrong.is_empty())
 }
 
+/// Says to `gen --check` in which file it is kept that every change of what this generator reads was tried, with this program and these texts. Without it, nothing is kept.
+pub const TRIED: &str = "LEAN_WEB_TRIED";
+
+/// Whether every single change of what is read is noticed. `try_all` changes each and says whether; what it found is not asked again while the generator, its data and its texts are the same, for a page or a comment changes nothing of it.
+pub fn is_tried(try_all: impl FnOnce() -> Result<bool>) -> Result<bool> {
+    is_kept(std::env::var_os(TRIED).map(PathBuf::from).as_deref(), try_all)
+}
+
+fn is_kept(kept: Option<&Path>, try_all: impl FnOnce() -> Result<bool>) -> Result<bool> {
+    if let Some(kept) = kept.filter(|kept| kept.is_file()) {
+        println!(
+            "every change of what is read is noticed, as was tried with the same program and the same texts: {}",
+            kept.display()
+        );
+        return Ok(true);
+    }
+    let is_all_noticed = try_all()?;
+    if let Some(kept) = kept.filter(|_| is_all_noticed) {
+        std::fs::create_dir_all(kept.parent().context("a file is in a directory")?)?;
+        std::fs::write(kept, "").with_context(|| format!("writing {}", kept.display()))?;
+    }
+    Ok(is_all_noticed)
+}
+
 /// Have these files in the directory, and no others. One that is right already keeps its time, so that Lake does not build it again.
 pub fn write(directory: &Path, files: &Files) -> Result<Written> {
     let mut written = Written { files: files.len(), ..Written::default() };
@@ -139,6 +163,31 @@ fn remove_empty(directory: &Path) -> Result<()> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// spec 003 FR8, spec 004 FR10: the changes of what a generator reads are tried once for the same program and the same texts. That something was not noticed is never kept, and neither is an error; and without a file every check tries them.
+    #[test]
+    fn changes_are_tried_once() {
+        let place = std::env::temp_dir().join(format!("lean-web-tried-{}", std::process::id()));
+        let kept = place.join("net-gen-0123");
+        let count = std::cell::Cell::new(0);
+        let ask = |kept: Option<&Path>, is_noticed: Result<bool>| {
+            is_kept(kept, || {
+                count.set(count.get() + 1);
+                is_noticed
+            })
+        };
+        assert!(!ask(Some(&kept), Ok(false)).unwrap());
+        assert!(ask(Some(&kept), Err(anyhow::anyhow!("no text"))).is_err());
+        assert!(ask(Some(&kept), Ok(true)).unwrap());
+        assert!(ask(Some(&kept), Ok(false)).unwrap(), "what was tried is kept");
+        assert!(
+            !ask(Some(&place.join("net-gen-4567")), Ok(false)).unwrap(),
+            "another program or another text"
+        );
+        assert!(!ask(None, Ok(false)).unwrap());
+        std::fs::remove_dir_all(&place).unwrap();
+        assert_eq!(count.get(), 5);
+    }
 
     /// spec 003 FR8: after a generator has written, its directory has what it makes and nothing else, whatever was there before; the check names each
     /// file that is another one, is not there, or is there and made by nobody; and a file that is right is not written again.

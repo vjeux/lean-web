@@ -1026,6 +1026,7 @@ dependencies = [
  "anyhow",
  "asked",
  "conformance",
+ "generated",
  "processors",
  "serde",
  "serde_json",

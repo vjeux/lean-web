@@ -6,6 +6,7 @@
 //! so here before (`remembered`). A directory that `.gitignore` names, with why, is not committed yet, and its generator writes on every machine.
 
 use std::collections::{BTreeMap, BTreeSet};
+use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::time::{Duration, Instant};
 
@@ -15,7 +16,7 @@ use crate::cli::{Args, Verdict};
 use crate::modules::{self, Module};
 use crate::programs::Programs;
 use crate::reach::{self, Differences};
-use crate::remembered::{Own, Remembered};
+use crate::remembered::{self, Own, Remembered};
 use crate::repo::{self, Repo};
 use crate::room::{self, Needs};
 use crate::tree::{self, Finding, Tree};
@@ -806,7 +807,7 @@ fn write_these(
             }
         };
         let mut times = Vec::new();
-        for (own, ended) in writing.iter().zip(at_once(&programs, &writing, &["gen"])) {
+        for (own, ended) in writing.iter().zip(at_once(&programs, &writing, &["gen"], &|_| Ok(None))) {
             let Ended { verdict, said, time } = ended?;
             good &= verdict == Verdict::Pass;
             print!("{said}");
@@ -847,10 +848,16 @@ struct Ended {
 }
 
 /// What each of these generators finds and says, all running at the same time.
-fn at_once(programs: &Programs, generators: &[&Generator], args: &[&str]) -> Vec<Result<Ended>> {
+/// `tried` says for each in which file it is kept that every change of what it reads was tried.
+fn at_once(
+    programs: &Programs,
+    generators: &[&Generator],
+    args: &[&str],
+    tried: &(dyn Fn(&Generator) -> Result<Option<PathBuf>> + Sync),
+) -> Vec<Result<Ended>> {
     let ask = |generator: &&Generator| -> Result<Ended> {
         let started = Instant::now();
-        let (verdict, said) = said(programs, generator, args)?;
+        let (verdict, said) = said(programs, generator, args, tried(generator)?.as_deref())?;
         Ok(Ended { verdict, said, time: started.elapsed() })
     };
     std::thread::scope(|scope| {
@@ -886,7 +893,7 @@ fn write_unless(
         ToDo::of(repo, &tree, &generators, base.as_ref(), &Which::Changed, remembered)?;
     if !writing.is_empty() {
         let programs = programs(&writing.iter().map(|generator| generator.package.clone()).collect())?;
-        for ended in at_once(&programs, &writing, &["gen"]) {
+        for ended in at_once(&programs, &writing, &["gen"], &|_| Ok(None)) {
             let Ended { verdict, said, .. } = ended?;
             ensure!(verdict == Verdict::Pass, "a generator does not write:\n{said}");
         }
@@ -983,7 +990,13 @@ pub fn check(repo: &Repo, which: &Which) -> Result<Verdict> {
     let mut wrong = Vec::new();
     if !asked.is_empty() {
         let mut times = Vec::new();
-        let ended = at_once(&Programs::build(repo)?, &asked, &["gen", "--check"]);
+        // The cycle, which asks for all of them, has each change tried again.
+        let is_kept = !matches!(which, Which::All);
+        let tried = |generator: &Generator| match is_kept {
+            true => remembered::tried(repo, &tree, generator.own()),
+            false => Ok(None),
+        };
+        let ended = at_once(&Programs::build(repo)?, &asked, &["gen", "--check"], &tried);
         for (generator, ended) in asked.iter().zip(ended) {
             let Ended { verdict, said, time } = ended?;
             print!("{said}");
@@ -1012,13 +1025,15 @@ pub fn checks(
     let lacking = lacking(repo)?;
     let is_asked =
         |package: &String| these.is_none_or(|these| these.contains(package)) && !lacking.has(package);
-    let own = generators(&Tree::load(repo)?)?.into_iter().map(|generator| generator.package).filter(is_asked);
-    let command = |package: String| {
-        let mut command = programs.command(&package);
+    let tree = Tree::load(repo)?;
+    let own = generators(&tree)?.into_iter().filter(|generator| is_asked(&generator.package));
+    let command = |generator: Generator| {
+        let mut command = programs.command(&generator.package);
         command.args(["gen", "--check"]);
-        (package, command)
+        remembered::say_of_tried(&mut command, remembered::tried(repo, &tree, generator.own())?.as_deref());
+        Ok((generator.package, command))
     };
-    Ok(own.map(command).collect())
+    own.map(command).collect()
 }
 
 /// Whether a file is generated, by where it is.
@@ -1032,8 +1047,14 @@ fn is_left_over(path: &str, generators: &[Generator]) -> bool {
 }
 
 /// What a generator finds, and what it says.
-fn said(programs: &Programs, generator: &Generator, args: &[&str]) -> Result<(Verdict, String)> {
+fn said(
+    programs: &Programs,
+    generator: &Generator,
+    args: &[&str],
+    tried: Option<&Path>,
+) -> Result<(Verdict, String)> {
     let mut command = programs.command(&generator.package);
+    remembered::say_of_tried(&mut command, tried);
     let output = room::output(command.args(args), generator.needs).context("starting it")?;
     let text =
         [output.stdout, output.stderr].map(|text| String::from_utf8_lossy(&text).into_owned()).concat();

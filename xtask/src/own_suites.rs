@@ -197,6 +197,11 @@ impl OwnSuite {
         &self.entry.runner
     }
 
+    /// The memory that all of it takes in a landing, when its crate says so: it takes more than most.
+    pub fn together(&self) -> Option<u64> {
+        self.entry.together
+    }
+
     /// Whose it is, when its crate says so.
     pub fn subsystem(&self) -> Option<&str> {
         self.entry.subsystem.as_deref()

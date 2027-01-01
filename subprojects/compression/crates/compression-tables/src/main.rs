@@ -184,7 +184,7 @@ fn run(arguments: &[String]) -> Result<bool> {
     let texts = Texts::new(versions.set(DEFAULT_SET)?, Inputs::new())?;
     let mut files = Vec::new();
     let mut open = Vec::new();
-    let (mut is_all_noticed, mut is_same_without) = (true, true);
+    let mut is_same_without = true;
     for (name, read) in TEXTS {
         let Read { mut rfc, files: own, gone } = texts.read(name, *read)?;
         if is_check && !gone.is_empty() {
@@ -195,12 +195,6 @@ fn run(arguments: &[String]) -> Result<bool> {
         {
             println!("{name}: what is generated depends on errata whose pages may be gone");
             is_same_without = false;
-        }
-        if is_check {
-            let (unnoticed, count) = unnoticed(&rfc, &own, read);
-            unnoticed.iter().for_each(|change| println!("{name} {change}: nobody would notice"));
-            println!("{name}: {} of {count} changes of what is read are noticed", count - unnoticed.len());
-            is_all_noticed &= unnoticed.is_empty();
         }
         files.extend(own);
         texts.share(name, &mut rfc)?;
@@ -248,6 +242,20 @@ fn run(arguments: &[String]) -> Result<bool> {
                 }
             }
         }
+        let is_all_noticed = generated::is_tried(|| {
+            let mut is_all_noticed = true;
+            for (name, read) in TEXTS {
+                let Read { rfc, files, .. } = texts.read(name, *read)?;
+                let (unnoticed, count) = unnoticed(&rfc, &files, read);
+                unnoticed.iter().for_each(|change| println!("{name} {change}: nobody would notice"));
+                println!(
+                    "{name}: {} of {count} changes of what is read are noticed",
+                    count - unnoticed.len()
+                );
+                is_all_noticed &= unnoticed.is_empty();
+            }
+            Ok(is_all_noticed)
+        })?;
         return Ok(is_right && count == 0 && is_all_noticed && is_same_without && is_all_there);
     }
     println!("{DIRECTORY}: {}", generated::write(Path::new(DIRECTORY), &files)?);

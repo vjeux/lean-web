@@ -385,6 +385,7 @@ inputs = ["<input>", …]                # each says so in its used-by; none wit
 landing = ["<slice>", …]               # what a landing runs; everything without this, and nothing with []
 seconds = 60                           # the most time for a case, and the most memory of the program:
 megabytes = 2048                       #   these are the values without the two
+together = 18000                       # the most memory that all of it took at once in a landing, for one that takes more than 6,500 MB
 
 [package.metadata.comparisons.<name>]  # cargo xtask differential <sub-project>/<name>, or differential <name>
 runner = "<Lean executable>"

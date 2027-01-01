@@ -188,6 +188,15 @@ fn landing(repo: &Repo, args: &Args) -> Result<Verdict> {
     let programs = &Programs::build(repo)?;
     // The next landing starts from this commit, and counts it by them.
     programs.keep(repo)?;
+    // What the suites and the profiles run, too, in one call: beside clippy and the tests each of them would wait for cargo.
+    let of_steps = plan.crates(&own);
+    if !of_steps.is_empty()
+        && steps
+            .step("programs of the suites", || Ok(Verdict::pass_if(programs::build_for(repo, &of_steps)?)))
+            != Ended::Passed
+    {
+        return Ok(steps.finish("full-check --landing", Some(LANDING_LIMIT)));
+    }
     let all = Share { processors: processors::all(), megabytes: processes::free_memory() };
     let has_room = has_room(all);
     let jobs = Jobs { repo, programs, plan: &plan, tree: &tree, own: &own, base: &base, set, has_room };
@@ -263,6 +272,9 @@ fn ready(repo: &Repo) -> Result<Verdict> {
 /// Where the steps of a landing write while they run.
 const LOGS: &str = "target/landing/logs";
 
+/// Where clippy keeps what it has found of each crate.
+const OF_CLIPPY: &str = "target/clippy";
+
 /// The step that others wait for: what they run and look at is built in it.
 const BUILDS: &str = "lean: both Leans build";
 
@@ -294,7 +306,7 @@ mod takes {
     pub const CLIPPY: u64 = 6_000;
     pub const PROFILES: u64 = 9_000;
     /// Each example is a program of its own, with all of its system.
-    pub const EXAMPLES: u64 = 7_000;
+    pub const EXAMPLES: u64 = 8_000;
     /// All that is built here in one process, and a process for each program.
     pub const CALLERS: u64 = 18_000;
     /// Suites with an engine for each case.
@@ -378,7 +390,10 @@ impl Jobs<'_> {
         }
         if has(Check::Rust) {
             jobs.push(job("rust: tests", self.xtask(TESTS)?, &[], 24, takes::TESTS));
-            jobs.push(job("rust: clippy", self.cargo(CLIPPY), &[], 12, takes::CLIPPY));
+            // In a directory of its own: cargo lets one process at a time use one, and clippy has nothing of what the others build.
+            let mut clippy = self.cargo(CLIPPY);
+            clippy.env("CARGO_TARGET_DIR", self.repo.path(OF_CLIPPY));
+            jobs.push(job("rust: clippy", clippy, &[], 12, takes::CLIPPY));
             jobs.push(job("rust: format", self.cargo(FORMAT), &[], 1, takes::LITTLE));
         } else {
             // They look at files of every kind.
@@ -429,7 +444,7 @@ impl Jobs<'_> {
         }
         for own in own {
             let run = self.xtask(&[&suite[..], &[&own.name]].concat())?;
-            jobs.push(job(&own.name, run, &[BUILDS], 32, takes::ENGINES));
+            jobs.push(job(&own.name, run, &[BUILDS], 32, own.together().unwrap_or(takes::ENGINES)));
         }
         Ok(jobs)
     }
@@ -440,6 +455,7 @@ impl Jobs<'_> {
         // It finds the checkout by its package, as when cargo runs it.
         command.args(args).current_dir(&self.repo.root).env("CARGO_MANIFEST_DIR", self.repo.path("xtask"));
         generate::is_written(&mut command);
+        programs::are_there(self.repo, &mut command);
         Ok(command)
     }
 
@@ -633,6 +649,12 @@ impl Plan {
     fn programs<'a>(&self, own: &'a [OwnSuite]) -> BTreeSet<&'a str> {
         let is_asked = self.checks.contains(&Check::Profiles) || !self.test262.is_empty();
         own.iter().map(OwnSuite::runner).chain(is_asked.then_some(suites::RUNNER.0)).collect()
+    }
+
+    /// The crates whose programs these steps start: those of the suites, and what asks the engines for the profiles.
+    fn crates(&self, own: &[OwnSuite]) -> BTreeSet<String> {
+        let of_profiles = self.checks.contains(&Check::Profiles).then(|| "differential".to_string());
+        own.iter().map(|suite| suite.package.clone()).chain(of_profiles).collect()
     }
 
     /// The libraries to build and to check, for Lake: none stands for all of them.
