@@ -1,0 +1,7 @@
+# What a second agent has read, a mark (`marks.txt`) or the Lean beside the comments that account for a sentence: the unit or its part, the number of
+# the words, the mark and the Lean, and the lane of the reader. `cargo xtask coverage --sign <text> --by <lane> …` writes it. When a number changes, it
+# has to be read again.
+1/2 d9c9d2abc3492886 coordinator
+1/3 ce5ae923339092bc coordinator
+3/1 d6393715f15614ad coordinator
+4/2 413ceaa89c9a0e34 coordinator
