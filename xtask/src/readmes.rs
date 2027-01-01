@@ -317,19 +317,11 @@ pub fn of_plan(tree: &Tree, changed: &Differences, reaches: &dyn Fn(&str) -> boo
     with_examples(tree).into_iter().filter(is_other).collect()
 }
 
-/// The modules of ours that the examples of these files import, but for those that are made from a text that is not here.
-pub fn imported(repo: &Repo, tree: &Tree, readmes: &BTreeSet<String>) -> Result<BTreeSet<String>> {
-    if readmes.is_empty() {
-        return Ok(BTreeSet::new());
-    }
-    let lacking = generate::lacking(repo)?;
-    let known: BTreeSet<String> = modules::present(repo)?.into_iter().map(|module| module.name).collect();
+/// Those of these modules, which can be made here, that the examples of these files import.
+pub fn imported(modules: &BTreeSet<String>, tree: &Tree, readmes: &BTreeSet<String>) -> BTreeSet<String> {
     let examples = readmes.iter().flat_map(|path| examples(path, &tree.files[path]));
-    let modules = examples.flat_map(|example| imports(&example).collect::<Vec<_>>());
-    let is_there = |module: &String| {
-        known.contains(module) && !lacking.libraries.contains(module.split('.').next().unwrap_or_default())
-    };
-    Ok(modules.filter(is_there).collect())
+    let imported = examples.flat_map(|example| imports(&example).collect::<Vec<_>>());
+    imported.filter(|module| modules.contains(module)).collect()
 }
 
 /// The libraries that the examples of this file import.

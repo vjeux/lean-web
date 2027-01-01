@@ -1147,21 +1147,24 @@ pub fn check(repo: &Repo, which: &Which) -> Result<Verdict> {
 /// The check of each generator, or of each of these, as a command.
 pub fn checks(
     repo: &Repo,
+    tree: &Tree,
+    lacking: &Lacking,
     programs: &Programs,
     these: Option<&BTreeSet<String>>,
 ) -> Result<Vec<(String, u64, Command)>> {
-    let lacking = lacking(repo)?;
     let is_asked =
         |package: &String| these.is_none_or(|these| these.contains(package)) && !lacking.has(package);
-    let tree = Tree::load(repo)?;
-    let own = generators(&tree)?.into_iter().filter(|generator| is_asked(&generator.package));
-    let command = |generator: Generator| {
+    let mut own = generators(tree)?;
+    own.retain(|generator| is_asked(&generator.package));
+    // Each reads what it is built from and what it has written: beside each other, for a plan waits for all.
+    let tried = in_parallel(&own, |generator| remembered::tried(repo, tree, generator.own()));
+    let command = |(generator, tried): (Generator, Result<Option<PathBuf>>)| {
         let mut command = programs.command(&generator.package);
         command.args(["gen", "--check"]);
-        remembered::say_of_tried(&mut command, remembered::tried(repo, &tree, generator.own())?.as_deref());
+        remembered::say_of_tried(&mut command, tried?.as_deref());
         Ok((generator.package, generator.needs.megabytes, command))
     };
-    own.map(command).collect()
+    own.into_iter().zip(tried).map(command).collect()
 }
 
 /// Whether a file is generated, by where it is.

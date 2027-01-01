@@ -1,16 +1,18 @@
 //! `cargo xtask tests`: the tests of the crates, their programs at the same time. `cargo test` runs one program after the other, and one
 //! test that reads a long text keeps the programs of all other crates waiting (spec 002 FR10).
 
+use std::cmp::Reverse;
 use std::path::PathBuf;
 use std::process::{Command, ExitStatus, Stdio};
-use std::sync::{Mutex, PoisonError};
+use std::sync::{Condvar, Mutex, PoisonError};
+use std::time::Instant;
 
 use anyhow::{Context as _, Result, ensure};
 use serde::Deserialize;
 
 use crate::cli::{Args, Verdict};
 use crate::repo::{self, Repo};
-use crate::{clock, processes};
+use crate::{clock, processes, reach};
 
 /// Where the programs write while they run.
 const LOGS: &str = "target/tests";
@@ -68,25 +70,40 @@ pub fn tests(repo: &Repo, args: &Args) -> Result<Verdict> {
     };
     let has_comments = args.positional.is_empty()
         || args.positional.iter().any(|name| has_library(&name.replace('-', "_")) || has_library(name));
+    let processors = processors::share();
+    let threads = |name: &str| threads_of(name, programs.len() * days.len().max(1), processors);
     if days.is_empty() {
-        let jobs = programs.iter().map(|program| (program.name.clone(), command(program)));
-        let comments = has_comments.then(|| ("what is in comments".to_string(), comments));
-        return run(repo, comments.into_iter().chain(jobs).collect(), processors::share());
+        let jobs =
+            programs.iter().map(|program| (program.name.clone(), threads(&program.name), command(program)));
+        let comments = has_comments.then(|| ("what is in comments".to_string(), THREADS, comments));
+        return run(repo, comments.into_iter().chain(jobs).collect(), processors);
     }
-    run(repo, on_days(&programs, &days, command), processors::share())
+    let jobs = on_days(&programs, &days, command).into_iter();
+    let jobs = jobs.map(|(name, command)| (format!("{} on {}", name.0, name.1), threads(name.0), command));
+    run(repo, jobs.collect(), processors)
+}
+
+/// How many threads a program gets: a few, for most have only a few tests that take long, and that of `cargo xtask` half of all processors, for it has two fifths of the work (Jan 1 2027: 206 of 520 seconds of a processor, and with four
+/// threads it was alone for half a minute). One that is alone gets all.
+fn threads_of(name: &str, count: usize, processors: usize) -> usize {
+    match (count, name) {
+        (1, _) => processors.max(1),
+        (_, reach::TOOLS) => THREADS.max(processors / 2),
+        _ => THREADS,
+    }
 }
 
 /// The same programs once for each of these days, each told its own: what a test says does not depend on it (spec 004 FR10).
-fn on_days(
-    programs: &[Program],
-    days: &[(String, u64)],
+fn on_days<'a>(
+    programs: &'a [Program],
+    days: &'a [(String, u64)],
     command: impl Fn(&Program) -> Command,
-) -> Vec<(String, Command)> {
-    let of = |(day, seconds): &(String, u64)| -> Vec<(String, Command)> {
-        let on = |program: &Program| {
+) -> Vec<((&'a str, &'a str), Command)> {
+    let of = |(day, seconds): &'a (String, u64)| -> Vec<((&'a str, &'a str), Command)> {
+        let on = |program: &'a Program| {
             let mut command = command(program);
             command.env(clock::ON, seconds.to_string());
-            (format!("{} on {day}", program.name), command)
+            ((program.name.as_str(), day.as_str()), command)
         };
         programs.iter().map(on).collect()
     };
@@ -96,41 +113,62 @@ fn on_days(
 /// The threads of a program with tests: most of its tests need one processor, and some start programs of their own.
 const THREADS: usize = 4;
 
-/// Run all of them, as many at once as these processors are enough for, and say how each ended; of one that found something, all that it wrote.
-fn run(repo: &Repo, jobs: Vec<(String, Command)>, processors: usize) -> Result<Verdict> {
+/// So many of the longest programs are named.
+const LONGEST: usize = 6;
+
+/// How a program ended: what it wrote, and how many seconds it took.
+struct Ended {
+    said: String,
+    status: ExitStatus,
+    seconds: f64,
+}
+
+/// Run all of them, each with its name and its threads, as many at once as these processors are enough for, and say how each ended; of one that found something, all that it wrote. Those with the most threads come first, for they take longest.
+fn run(repo: &Repo, mut jobs: Vec<(String, usize, Command)>, processors: usize) -> Result<Verdict> {
     let logs = repo.path(LOGS);
     std::fs::create_dir_all(&logs).with_context(|| format!("creating {}", logs.display()))?;
-    let (count, threads) = (jobs.len(), THREADS.min(processors.max(1)));
-    let names: Vec<String> = jobs.iter().map(|(name, _)| name.clone()).collect();
-    let waiting = Mutex::new(jobs.into_iter().enumerate());
-    let one = |i: usize, mut command: Command| -> Result<(String, ExitStatus)> {
+    let (count, processors) = (jobs.len(), processors.max(1));
+    jobs.iter_mut().for_each(|(_, threads, _)| *threads = (*threads).clamp(1, processors));
+    jobs.sort_by_key(|(_, threads, _)| Reverse(*threads));
+    let names: Vec<String> = jobs.iter().map(|(name, ..)| name.clone()).collect();
+    let one = |i: usize, threads: usize, mut command: Command| -> Result<Ended> {
         let log = logs.join(format!("{i}.txt"));
         let output = std::fs::File::create(&log).with_context(|| format!("creating {}", log.display()))?;
         command.stdin(Stdio::null()).stdout(output.try_clone()?).stderr(output);
         for name in [processors::SHARE, "RUST_TEST_THREADS", "CARGO_BUILD_JOBS"] {
             command.env(name, threads.to_string());
         }
+        let started = Instant::now();
         let status = command.status().with_context(|| format!("starting the tests of {}", names[i]))?;
+        let seconds = started.elapsed().as_secs_f64();
         let said = std::fs::read(&log).with_context(|| format!("reading {}", log.display()))?;
-        Ok((String::from_utf8_lossy(&said).into_owned(), status))
+        Ok(Ended { said: String::from_utf8_lossy(&said).into_owned(), status, seconds })
     };
-    let work = || {
-        let mut done = Vec::new();
-        loop {
-            let next = waiting.lock().unwrap_or_else(PoisonError::into_inner).next();
-            let Some((i, (_, command))) = next else { return done };
-            done.push((i, one(i, command)));
+    // The processors that nobody has now. Each program waits for its own, one after the other.
+    let (free, given_back) = (Mutex::new(processors), Condvar::new());
+    let done: Vec<Result<Ended>> = std::thread::scope(|scope| {
+        let mut running = Vec::new();
+        for (i, (_, threads, command)) in jobs.into_iter().enumerate() {
+            let all = free.lock().unwrap_or_else(PoisonError::into_inner);
+            let mut left =
+                given_back.wait_while(all, |free| *free < threads).unwrap_or_else(PoisonError::into_inner);
+            *left -= threads;
+            let (one, free, given_back) = (&one, &free, &given_back);
+            running.push(scope.spawn(move || {
+                let ended = one(i, threads, command);
+                *free.lock().unwrap_or_else(PoisonError::into_inner) += threads;
+                given_back.notify_all();
+                ended
+            }));
         }
-    };
-    let mut done: Vec<(usize, Result<(String, ExitStatus)>)> = std::thread::scope(|scope| {
-        let workers: Vec<_> = (0..(processors / threads).max(1)).map(|_| scope.spawn(work)).collect();
-        workers.into_iter().flat_map(|worker| worker.join().expect("no thread panics here")).collect()
+        running.into_iter().map(|one| one.join().expect("no thread panics here")).collect()
     });
-    done.sort_by_key(|(i, _)| *i);
     let mut tests = 0;
     let mut wrong = Vec::new();
-    for (i, ended) in done {
-        let (said, status) = ended?;
+    let mut took: Vec<(f64, &str)> = Vec::new();
+    for (i, ended) in done.into_iter().enumerate() {
+        let Ended { said, status, seconds } = ended?;
+        took.push((seconds, names[i].as_str()));
         tests += passed(&said);
         // One that says of none how it ended has not run them.
         if !status.success() || !said.contains("test result: ") {
@@ -139,6 +177,11 @@ fn run(repo: &Repo, jobs: Vec<(String, Command)>, processors: usize) -> Result<V
         }
     }
     println!("tests: {tests} passed, of {count} programs");
+    // Whoever waits for them knows which ones to make quicker.
+    took.sort_by(|a, b| b.0.total_cmp(&a.0));
+    let longest: Vec<String> =
+        took.iter().take(LONGEST).map(|(seconds, name)| format!("{name} {seconds:.1} s")).collect();
+    println!("tests: the longest programs: {}", longest.join(", "));
     if !wrong.is_empty() {
         println!("tests: WRONG: {}", wrong.join(", "));
     }
@@ -222,17 +265,29 @@ mod tests {
         );
     }
 
+    /// spec 002 FR10: the program of `cargo xtask` has as many tests as all others together, so it gets half of the processors, and one that is alone gets all.
+    #[test]
+    fn a_program_gets_threads_for_its_tests() {
+        let of = |count: usize, processors: usize| {
+            ["notation", "xtask"].map(|name| threads_of(name, count, processors))
+        };
+        assert_eq!(of(80, 24), [4, 12]);
+        assert_eq!(of(80, 4), [4, 4]);
+        assert_eq!(of(1, 24), [24, 24]);
+    }
+
     /// spec 004 FR10: on other days the same programs run, each once for each day, which it is told.
     #[test]
     fn a_program_runs_as_on_another_day() {
         let program = |name: &str| Program { name: name.into(), path: name.into(), directory: "/w".into() };
         let days = [("2028-02-29".to_string(), 7), ("2028-03-01".to_string(), 8)];
-        let all = on_days(&[program("one"), program("two")], &days, |program| Command::new(&program.path));
+        let programs = [program("one"), program("two")];
+        let all = on_days(&programs, &days, |program| Command::new(&program.path));
         let all: Vec<String> = all
             .iter()
-            .map(|(name, command)| {
+            .map(|((name, day), command)| {
                 let told = command.get_envs().map(|(name, value)| (name, value.unwrap()));
-                format!("{name}: {:?} {:?}", command.get_program(), told.collect::<Vec<_>>())
+                format!("{name} on {day}: {:?} {:?}", command.get_program(), told.collect::<Vec<_>>())
             })
             .collect();
         let line = |name: &str, day: &str, seconds: u64| {
@@ -267,7 +322,7 @@ mod tests {
             )
         };
         let on = |processors: usize, scripts: &[&str]| {
-            let all = scripts.iter().map(|script| (script.to_string(), program(script))).collect();
+            let all = scripts.iter().map(|script| (script.to_string(), THREADS, program(script))).collect();
             run(&repo, all, processors).unwrap()
         };
         let of = |scripts: &[&str]| on(8, scripts);
@@ -275,6 +330,12 @@ mod tests {
         // With one processor one after the other, each with one thread.
         let alone = "[ $RUST_TEST_THREADS = 1 ] && mkdir alone && sleep 0.05 && rmdir alone && echo 'test result: ok. 1 passed; 0 failed'";
         assert_eq!(on(1, &[alone, alone, alone]), Verdict::Pass);
+        // One with many threads has them, and nobody else runs who would take one of these.
+        let with = |threads: usize| {
+            format!("[ $RUST_TEST_THREADS = {threads} ] && {}", alone.split_once("&& ").unwrap().1)
+        };
+        let all = [6, 2, 6].map(|threads| (threads.to_string(), threads, program(&with(threads))));
+        assert_eq!(run(&repo, all.into(), 7).unwrap(), Verdict::Pass);
         assert_eq!(
             of(&[
                 "echo 'test result: ok. 2 passed; 0 failed'",

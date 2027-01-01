@@ -517,9 +517,10 @@ mod tests {
         assert!(!room.stay(1).has(1));
         drop(alone);
 
-        // A runner that has to give way is stopped, and what it said is not taken for its end.
-        let (_other, own) = (room.enter(60).unwrap(), room.enter(10).unwrap());
-        _other.has(95);
+        // A runner that has to give way is stopped, and what it said is not taken for its end. The other one has no more than was expected of it, so that it is this one in whatever moment somebody looks: with 95 it was so only while the shell
+        // had the 155 MB that it takes for a moment to make its text of 80, and otherwise this waited for a minute (Jan 1 2027).
+        let (other, own) = (room.enter(60).unwrap(), room.enter(10).unwrap());
+        assert!(!other.has(60));
         let mut worker = stand_in("x=$(head -c 80000000 /dev/zero | tr '\\0' a); sleep 60");
         worker.seat = Some(own);
         assert!(matches!(worker.ask::<Answer>(&request()).unwrap(), Outcome::OutOfMemory(_)));

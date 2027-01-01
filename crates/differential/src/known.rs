@@ -191,20 +191,43 @@ mod tests {
         (engine, move |written| is_of_it(written) && is_in(&written.0, &wanted))
     }
 
-    /// How many programs of a grammar have each of these texts, for its engine, and no more than `ENOUGH`. The programs of an engine are written once for all of its texts: a rule with seven of them took 46 s before.
+    /// How many programs of a grammar have each of these texts, for its engine, and no more than `ENOUGH`. The programs of an engine are written once for all of its texts: a rule with seven of them took 46 s before. They are written in parts
+    /// beside each other, for as long as a text is open: the rule whose texts are rare took 25 s, and the others were done after 5.
     fn counts(grammar: &Grammar, texts: &[(&'static str, &'static str)]) -> Vec<usize> {
+        const PARTS: u64 = 16;
         let texts: Vec<_> = texts.iter().map(|(engine, text)| looks_for(engine, text)).collect();
         let mut found = vec![0; texts.len()];
         for engine in ENGINES {
             let mut open: Vec<usize> = (0..texts.len()).filter(|i| texts[*i].0 == engine).collect();
-            for written in programs(grammar, engine, 0..SEEDS) {
-                open.retain(|i| {
-                    found[*i] += usize::from(texts[*i].1(&written));
-                    found[*i] < ENOUGH
+            // So few at first that one whose texts are everywhere is done with them.
+            let (mut next, mut size) = (0, ENOUGH as u64 * 2);
+            while next < SEEDS && !open.is_empty() {
+                let end = (next + size * PARTS).min(SEEDS);
+                let parts: Vec<Range<u64>> = (0..PARTS)
+                    .map(|i| (next + i * size).min(end)..(next + (i + 1) * size).min(end))
+                    .collect();
+                let count = |seeds: Range<u64>| -> Vec<usize> {
+                    let mut own = vec![0; open.len()];
+                    for written in programs(grammar, engine, seeds) {
+                        for (own, i) in own.iter_mut().zip(&open) {
+                            *own += usize::from(texts[*i].1(&written));
+                        }
+                    }
+                    own
+                };
+                let count = &count;
+                let all: Vec<Vec<usize>> = std::thread::scope(|scope| {
+                    let threads: Vec<_> =
+                        parts.into_iter().map(|seeds| scope.spawn(move || count(seeds))).collect();
+                    threads.into_iter().map(|thread| thread.join().unwrap()).collect()
                 });
-                if open.is_empty() {
-                    break;
+                for own in all {
+                    for (own, i) in own.iter().zip(&open) {
+                        found[*i] = (found[*i] + own).min(ENOUGH);
+                    }
                 }
+                open.retain(|i| found[*i] < ENOUGH);
+                (next, size) = (end, size * 2);
             }
         }
         found

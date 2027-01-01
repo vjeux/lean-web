@@ -168,6 +168,8 @@ fn parts(name: &str, directory: &Path) -> Result<Vec<(Text, PathBuf)>> {
 
 #[cfg(test)]
 mod tests {
+    use std::collections::BTreeSet;
+
     use versions::{DEFAULT_SET, Versions};
 
     use super::*;
@@ -191,7 +193,7 @@ mod tests {
     /// in its own way: scripts, accents, fractions, sums, brackets drawn in pieces, letters without a map, or with a wrong one.
     #[test]
     fn lines_of_pinned_texts() {
-        for (name, file, section, lines) in [
+        let lines = [
             ("fips203", "fips203.pdf", "4.3", "5:   zeta ← ζ^{BitRev_7(i)} mod q"),
             (
                 "fips203",
@@ -290,14 +292,19 @@ mod tests {
                 "∑_{i←1}^n(i + 3)) will be used for simple summations instead of a “for” loop.",
             ),
             ("sp800-186", "sp800-186.pdf", "D.2.1", "Output: Compressed point P̲"),
-        ] {
-            let Some(document) = pinned(name, file) else { continue };
-            let text = text(&document, section);
-            assert!(
-                text.lines().any(|line| line.trim() == lines),
-                "{file}, {section} has no line `{lines}`:\n{text}"
-            );
-        }
+        ];
+        // Each document is read once, and beside the others.
+        let files: BTreeSet<(&str, &str)> = lines.iter().map(|(name, file, ..)| (*name, *file)).collect();
+        processors::in_parallel(&files.into_iter().collect::<Vec<_>>(), |(name, file)| {
+            let Some(document) = pinned(name, file) else { return };
+            for (_, _, section, line) in lines.iter().filter(|(_, own, ..)| own == file) {
+                let text = text(&document, section);
+                assert!(
+                    text.lines().any(|own| own.trim() == *line),
+                    "{file}, {section} has no line `{line}`:\n{text}"
+                );
+            }
+        });
     }
 
     /// spec 004 FR25: how many of each sign, and of each script, sections of SM3 and SM4 have on their pages. SM3 draws its signs as

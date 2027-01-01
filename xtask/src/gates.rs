@@ -11,6 +11,7 @@ use versions::Versions;
 
 use crate::cli::{Args, Verdict};
 use crate::commits::Commit;
+use crate::generate::Lacking;
 use crate::lanes::Lanes;
 use crate::modules::{self, Module};
 use crate::own_suites::{self, OwnSuite};
@@ -212,7 +213,19 @@ fn checks(repo: &Repo, base: &str, set: &str, what: For, mut steps: Steps) -> Re
             plan.test262.clear();
         }
     }
-    let jobs = Jobs { repo, plan: &plan, tree: &tree, own: &own, base, set, has_room, what };
+    let modules = modules::names(repo, &lacking)?;
+    let jobs = Jobs {
+        repo,
+        plan: &plan,
+        tree: &tree,
+        lacking: &lacking,
+        modules: &modules,
+        own: &own,
+        base,
+        set,
+        has_room,
+        what,
+    };
     let jobs = steps.between("the steps of the plan", || jobs.all(&changed))?;
     // Where each of them has the whole machine, one comes after the other.
     let crowd = if has_room { steps::CROWD } else { 1 };
@@ -410,6 +423,9 @@ struct Jobs<'a> {
     repo: &'a Repo,
     plan: &'a Plan,
     tree: &'a Tree,
+    /// What cannot be made here, and the modules that are there besides, read once for all steps: that takes a third of a second each time.
+    lacking: &'a Lacking,
+    modules: &'a BTreeSet<String>,
     own: &'a [OwnSuite],
     base: &'a str,
     set: &'a str,
@@ -421,7 +437,7 @@ impl Jobs<'_> {
     /// What others wait for comes first, and then what takes longest. The number of each says how many processors it can keep busy: with the double of
     /// them it is hardly quicker (measured on Dec 30 2026, with everything built).
     fn all(&self, changed: &Differences) -> Result<Vec<Job>> {
-        let Jobs { repo, plan, tree, own, base, set, has_room, what } = *self;
+        let Jobs { repo, plan, tree, lacking, modules, own, base, set, has_room, what } = *self;
         let is_landing = what == For::Landing;
         let has = |check: Check| plan.checks.contains(&check);
         let of_memory =
@@ -443,7 +459,9 @@ impl Jobs<'_> {
         let examples = readmes::of_plan(tree, changed, &|module| plan.reaches(module));
         // What slean builds besides: whatever a later step runs or imports, so that none of them builds while others read what is built.
         let mut also: BTreeSet<String> = plan.programs(own).into_iter().map(str::to_string).collect();
-        also.extend(readmes::imported(repo, tree, &examples)?.into_iter().map(|module| format!("+{module}")));
+        also.extend(
+            readmes::imported(modules, tree, &examples).into_iter().map(|module| format!("+{module}")),
+        );
         if plan.has_lean() || !also.is_empty() {
             // slean's build is what runs, and stock Lean's what the theorems are judged by (spec 005 FR11). When no module is another one, only
             // what is asked for by name is built.
@@ -493,7 +511,7 @@ impl Jobs<'_> {
         }
         for (package, needs, command) in plan
             .generators()
-            .map(|these| generate::checks(repo, &Programs::as_they_are(repo), these))
+            .map(|these| generate::checks(repo, tree, lacking, &Programs::as_they_are(repo), these))
             .transpose()?
             .into_iter()
             .flatten()
@@ -535,8 +553,7 @@ impl Jobs<'_> {
         }
         if plan.has_lean() && is_landing {
             let mut replay = self.xtask(&["replay"])?;
-            let modules = modules::present(repo)?.into_iter().map(|module| module.name);
-            let reached: Vec<String> = modules.filter(|module| plan.reaches(module)).collect();
+            let reached: Vec<&String> = modules.iter().filter(|module| plan.reaches(module)).collect();
             if reached.is_empty() {
                 println!("no module is replayed: the change reaches none that is there");
             } else {
@@ -1078,6 +1095,13 @@ mod tests {
         assert!(!plan.libraries().contains(&"Pdf") && plan.libraries().contains(&"NodeProgram"));
     }
 
+    /// What cannot be made here, and the modules that are there.
+    fn of_here(repo: &Repo) -> (Lacking, BTreeSet<String>) {
+        let lacking = generate::lacking(repo).unwrap();
+        let modules = modules::names(repo, &lacking).unwrap();
+        (lacking, modules)
+    }
+
     /// spec 004 FR10: each step of a landing is a command that is there, whatever a change reaches, and one that looks at what is built or runs it
     /// comes after the builds.
     #[test]
@@ -1086,11 +1110,11 @@ mod tests {
         let tree = Tree::load(&repo).unwrap();
         let own = own_suites::all(&tree).unwrap();
         let own: Vec<OwnSuite> = own.into_iter().filter(OwnSuite::is_in_landings).collect();
+        let (lacking, modules) = of_here(&repo);
         let with = |plan: &Plan, own: &[OwnSuite], changed: &Differences, has_room: bool| -> Vec<Job> {
-            let (repo, tree) = (&repo, &tree);
-            let what = For::Landing;
-            let jobs = Jobs { repo, plan, tree, own, base: "HEAD", set: "latest", has_room, what };
-            jobs.all(changed).unwrap()
+            let (repo, tree, lacking, modules) = (&repo, &tree, &lacking, &modules);
+            let (base, set, what) = ("HEAD", "latest", For::Landing);
+            Jobs { repo, plan, tree, lacking, modules, own, base, set, has_room, what }.all(changed).unwrap()
         };
         let words = |command: &Command| -> Vec<String> {
             command.get_args().map(|arg| arg.to_string_lossy().into_owned()).collect()
@@ -1217,20 +1241,15 @@ mod tests {
         let repo = Repo::find().unwrap();
         let tree = Tree::load(&repo).unwrap();
         let own = own_suites::all(&tree).unwrap();
-        let everything = committed_map().everything();
+        let (lacking, modules) = of_here(&repo);
+        // The generators and the readers say nothing of this.
+        let everything = Plan { generators: Some(BTreeSet::new()), ..committed_map().everything() };
         let behind = |what: For| -> Vec<String> {
-            let changed = Differences { files: vec!["README.md".to_string()], ..Differences::default() };
-            let jobs = Jobs {
-                repo: &repo,
-                plan: &everything,
-                tree: &tree,
-                own: &own,
-                base: "HEAD",
-                set: "latest",
-                has_room: true,
-                what,
-            };
-            let jobs = jobs.all(&changed).unwrap();
+            let (repo, plan, tree, lacking, modules, own) =
+                (&repo, &everything, &tree, &lacking, &modules, &own[..]);
+            let (base, set, has_room) = ("HEAD", "latest", true);
+            let jobs = Jobs { repo, plan, tree, lacking, modules, own, base, set, has_room, what };
+            let jobs = jobs.all(&Differences::default()).unwrap();
             jobs.into_iter().find(|job| job.name == "lean: axioms").unwrap().behind
         };
         assert_eq!(behind(For::HandOff), [CALLERS]);
@@ -1243,10 +1262,12 @@ mod tests {
         let repo = Repo::find().unwrap();
         let tree = Tree::load(&repo).unwrap();
         let own = own_suites::all(&tree).unwrap();
+        let (lacking, modules) = of_here(&repo);
         let steps = |plan: &Plan, what: For| -> Vec<(String, Vec<String>)> {
-            let (repo, tree, own) = (&repo, &tree, &own[..]);
+            let (repo, tree, lacking, modules, own) = (&repo, &tree, &lacking, &modules, &own[..]);
+            let (base, set, has_room) = ("HEAD", "latest", true);
             let changed = Differences { files: vec!["README.md".to_string()], ..Differences::default() };
-            let jobs = Jobs { repo, plan, tree, own, base: "HEAD", set: "latest", has_room: true, what };
+            let jobs = Jobs { repo, plan, tree, lacking, modules, own, base, set, has_room, what };
             let words = |command: &Command| {
                 command.get_args().map(|arg| arg.to_string_lossy().into_owned()).collect()
             };

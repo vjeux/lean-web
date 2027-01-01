@@ -7,6 +7,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use anyhow::{Context as _, Result, ensure};
 
 use crate::cli::Verdict;
+use crate::generate::Lacking;
 use crate::repo::Repo;
 use crate::{deps, generate, layout, lean};
 
@@ -53,6 +54,12 @@ pub fn present(repo: &Repo) -> Result<Vec<Module>> {
     let mut modules = load(repo)?;
     modules.retain(|module| !lacking.libraries.contains(module.library()));
     Ok(modules)
+}
+
+/// The names of those.
+pub fn names(repo: &Repo, lacking: &Lacking) -> Result<BTreeSet<String>> {
+    let all = load(repo)?.into_iter().filter(|module| !lacking.libraries.contains(module.library()));
+    Ok(all.map(|module| module.name).collect())
 }
 
 /// Every module there is now, sorted by path.
