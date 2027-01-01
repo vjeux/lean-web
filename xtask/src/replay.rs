@@ -768,7 +768,8 @@ mod tests {
         assert_eq!(replayed, of(&["Bad"]));
         let said = said.unwrap();
         assert!(
-            said.contains("3 of 4 modules are not replayed again") && said.contains("2026-12-29 12:00 UTC"),
+            said.contains("3 of 4 modules are not replayed again")
+                && said.contains(&clock::minute_of(clock::seconds().unwrap())),
             "{said}"
         );
         // Written again with the same bytes it is the same, as in another checkout.
