@@ -9,10 +9,8 @@ use super::tree::{Cond, Exp, Kind, Mode, Step, Ty};
 use super::value::*;
 use crate::term::head;
 
-/// An alias, or a field of one: `x`, `x.[[a]].[[b]]`.
-type Path = Vec<Name>;
-/// What each alias can be, and what conditions say of its fields.
-type Known = BTreeMap<Path, Value>;
+use known::{Known, Path};
+
 /// None where no run comes.
 type Way = Option<Known>;
 
@@ -44,22 +42,7 @@ pub struct Walk<'e, 'w> {
 fn join(a: Way, b: Way) -> Way {
     match (a, b) {
         (None, other) | (other, None) => other,
-        (Some(mut a), Some(b)) => {
-            // What only one of the ways says of a field is not known afterwards; an alias that only one has is absent on the other.
-            a.retain(|path, _| path.len() == 1 || b.contains_key(path));
-            for (path, value) in a.iter_mut() {
-                match b.get(path) {
-                    Some(other) => drop(value.join(other)),
-                    None => drop(value.join(&Value::of(ABSENT))),
-                }
-            }
-            for (path, value) in b {
-                if path.len() == 1 && !a.contains_key(&path) {
-                    a.insert(path, value.with(&Value::of(ABSENT)));
-                }
-            }
-            Some(a)
-        }
+        (Some(a), Some(b)) => Some(a.join(b)),
     }
 }
 
@@ -72,12 +55,13 @@ pub fn follow(engine: &mut Engine, context: u32) {
             let world = engine.world;
             let Some(algorithm) = world.algorithms.get(name) else { return };
             let known =
-                algorithm.params.iter().zip(args).map(|((name, _), arg)| (vec![*name], arg)).collect();
+                algorithm.params.iter().zip(args).map(|((name, _), arg)| (Path::of(&[*name]), arg)).collect();
             Walk::new(engine, context, None, algorithm.wraps).run(&algorithm.steps, known);
         }
         Body::Closure(place) => {
             let Some((closure, _, wraps)) = engine.places[place as usize].closure.clone() else { return };
-            let known = closure.params.iter().zip(args).map(|((name, _), arg)| (vec![*name], arg)).collect();
+            let known =
+                closure.params.iter().zip(args).map(|((name, _), arg)| (Path::of(&[*name]), arg)).collect();
             Walk::new(engine, context, Some(place), wraps).run(&closure.steps, known);
         }
     }
@@ -200,8 +184,8 @@ impl<'e, 'w> Walk<'e, 'w> {
     }
 
     fn assign(&self, known: &mut Known, name: Name, value: Value) {
-        known.retain(|path, _| path[0] != name && path.last() != Some(&CALLED));
-        known.insert(vec![name], value);
+        known.retain(|path| path[..] == [name] || path[0] != name && path.last() != Some(&CALLED));
+        known.insert(Path::of(&[name]), value);
     }
 
     fn step(&mut self, step: &Step, mut known: Known) -> Way {
@@ -239,7 +223,7 @@ impl<'e, 'w> Walk<'e, 'w> {
                         let object = self.exp(object, &mut known)?;
                         let value = self.exp(value, &mut known)?;
                         self.set_field(&object, field, &value)?;
-                        known.retain(|path, _| !path[1..].contains(field));
+                        known.retain(|path| !path[1..].contains(field));
                     }
                     Exp::Index(list, at) => {
                         let list = self.exp(list, &mut known)?;
@@ -252,7 +236,7 @@ impl<'e, 'w> Walk<'e, 'w> {
                         let field = self.exp(&args[1], &mut known)?;
                         let value = self.exp(value, &mut known)?;
                         self.set_named(&object, &field, &value)?;
-                        known.retain(|path, _| path.len() == 1);
+                        known.retain(|path| path.len() == 1);
                     }
                     _ => drop(self.exp(value, &mut known)?),
                 }
@@ -652,26 +636,29 @@ impl<'e, 'w> Walk<'e, 'w> {
         self.engine.world.names.contains(field)
     }
 
-    fn path(of: &Exp) -> Option<Path> {
-        match of {
-            Exp::Var(name) => Some(vec![*name]),
-            Exp::Field(of, field) => {
-                let mut path = Walk::path(of)?;
-                path.push(*field);
-                Some(path)
-            }
+    fn path(&mut self, of: &Exp) -> Option<Path> {
+        // An expression stays where it is, and the same ones are asked for in each context.
+        let here = std::ptr::from_ref(of) as usize;
+        if let Some(path) = self.engine.paths.get(&here) {
+            return path.clone();
+        }
+        let path = match of {
+            Exp::Var(name) => Some(Path::of(&[*name])),
+            Exp::Field(of, field) => self.path(of).map(|path| path.field(field)),
             // “If _x_'s document element is null, then return null. Return … _x_'s document element”: what a condition says of a call holds for the next one.
             Exp::Call(_, name, args) => {
                 let args: Option<Vec<String>> =
-                    args.iter().map(|arg| Some(Walk::path(arg)?.join("."))).collect();
-                Some(vec![head(&format!("{name}({})", args?.join(", "))), CALLED])
+                    args.iter().map(|arg| Some(self.path(arg)?.join("."))).collect();
+                args.map(|args| Path::of(&[head(&format!("{name}({})", args.join(", "))), CALLED]))
             }
             _ => None,
-        }
+        };
+        self.engine.paths.insert(here, path.clone());
+        path
     }
 
     fn alias(&mut self, name: Name, known: &Known) -> Value {
-        match (known.get(&vec![name]), self.closure) {
+        match (known.get(&[name]), self.closure) {
             (Some(value), _) => value.clone(),
             (None, Some(place)) => match self.engine.is_there(Key::Captured(place, name)) {
                 true => self.engine.read(Key::Captured(place, name)),
@@ -859,7 +846,7 @@ impl<'e, 'w> Walk<'e, 'w> {
                 Some(Value::one(Ref::Record(place)))
             }
             Exp::Field(object, field) => {
-                if let Some(value) = Walk::path(of).and_then(|path| known.get(&path).cloned()) {
+                if let Some(value) = self.path(of).and_then(|path| known.get(&path).cloned()) {
                     let there = value.without(ABSENT);
                     if there.is_none() && !value.is_none() {
                         let what = format!("[[{field}]], as a condition says");
@@ -896,19 +883,19 @@ impl<'e, 'w> Walk<'e, 'w> {
                 Some(self.item(&list, at))
             }
             Exp::Call(site, name, args) => {
-                if let Some(value) = Walk::path(of).and_then(|path| known.get(&path).cloned()) {
+                if let Some(value) = self.path(of).and_then(|path| known.get(&path).cloned()) {
                     return Some(value);
                 }
                 let args = self.passed(args, known)?;
                 let value = self.call(*site, name, args);
-                known.retain(|path, _| path.len() == 1);
+                known.retain(|path| path.len() == 1);
                 Some(value)
             }
             Exp::Apply(of, args) => {
                 let of = self.exp(of, known)?;
                 let args = self.passed(args, known)?;
                 let value = self.apply(&of, args);
-                known.retain(|path, _| path.len() == 1);
+                known.retain(|path| path.len() == 1);
                 value
             }
             Exp::Prim(site, name, args) => {
@@ -1024,7 +1011,7 @@ impl<'e, 'w> Walk<'e, 'w> {
         let mut within = known.clone();
         self.assign(&mut within, name, element);
         let (yes, _) = self.cond(cond, within);
-        let found = yes.as_ref().and_then(|yes| yes.get(&vec![name]).cloned());
+        let found = yes.as_ref().and_then(|yes| yes.get(&[name]).cloned());
         Some((yes, found))
     }
 }
@@ -1053,3 +1040,4 @@ const GIVEN: &[&str] = &[
 const UNSET: Value = Value { bits: UNDEFINED, refs: Vec::new(), inner: None };
 
 mod conditions;
+pub mod known;

@@ -9,6 +9,7 @@ use std::sync::Arc;
 
 use super::tree::{Closure, Mode, Step, Ty};
 use super::value::*;
+use super::walk::known::Path;
 
 /// A quick hash for small keys that nobody chooses to be slow: each word is folded in.
 #[derive(Clone, Copy, Default)]
@@ -194,6 +195,8 @@ pub struct Engine<'w> {
     pub applied: BTreeSet<u32>,
     /// The closures that no step runs, each by the context that made it, and the contexts in which somebody else does.
     pub let_go: BTreeMap<u32, BTreeSet<u32>>,
+    /// What a condition can say something of, for each expression that somebody has asked it of (`Walk::path`).
+    pub paths: Map<usize, Option<Path>>,
 }
 
 /// How many combinations of arguments an algorithm is followed for; those beyond are followed together.
@@ -225,6 +228,7 @@ impl<'w> Engine<'w> {
             running: 0,
             applied: BTreeSet::new(),
             let_go: BTreeMap::new(),
+            paths: Map::default(),
         }
     }
 

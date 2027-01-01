@@ -80,7 +80,7 @@ impl Walk<'_, '_> {
                 self.is_of_something_unknown |= one.is_any();
                 let Some(other) = self.exp(b, &mut known) else { return (None, None) };
                 let (is_said, is_also) = (matches!(b, Exp::Lit(_)), matches!(a, Exp::Lit(_)));
-                let (a, b) = (Walk::path(a), Walk::path(b));
+                let (a, b) = (self.path(a), self.path(b));
                 // “_referenceChild_ is _node_” says nothing of a _node_ of which nothing is known.
                 if let Some(constant) = other.constant().filter(|_| is_said || !one.is_any()) {
                     let (yes, no) = split(&one, &constant);
@@ -110,7 +110,7 @@ impl Walk<'_, '_> {
             Cond::OneOf(a, all) => {
                 let Some(one) = self.exp(a, &mut known) else { return (None, None) };
                 self.is_of_something_unknown |= one.is_any();
-                let path = Walk::path(a);
+                let path = self.path(a);
                 let (mut yes, mut no) = (Value::default(), one.clone());
                 for other in all {
                     let Some(other) = self.exp(other, &mut known) else { return (None, None) };
@@ -130,7 +130,7 @@ impl Walk<'_, '_> {
                 )
             }
             Cond::IsA(of, ty) => {
-                let path = Walk::path(of);
+                let path = self.path(of);
                 let value = match (of, &path) {
                     // “If _x_ is a T” of an alias without a value stops.
                     (Exp::Var(name), _) => self.alias(name, &known),
@@ -162,7 +162,7 @@ impl Walk<'_, '_> {
                 (Some(known.clone()), Some(known))
             }
             Cond::Present(of) => {
-                let path = Walk::path(of);
+                let path = self.path(of);
                 let value = match of {
                     Exp::Var(name) => self.alias(name, &known),
                     _ => match self.exp(of, &mut known) {
@@ -208,11 +208,10 @@ impl Walk<'_, '_> {
                         }
                     }
                 }
-                let path = Walk::path(of);
+                let path = self.path(of);
                 let mut no = Walk::say(Some(known.clone()), path.as_ref(), without);
-                if let (Some(no), Some(mut path)) = (&mut no, path.clone()) {
-                    path.push(*field);
-                    no.insert(path, Value::of(ABSENT));
+                if let (Some(no), Some(path)) = (&mut no, &path) {
+                    no.insert(path.field(field), Value::of(ABSENT));
                 }
                 (Walk::say(Some(known), path.as_ref(), with), no)
             }
@@ -228,7 +227,7 @@ impl Walk<'_, '_> {
                         known,
                     );
                 }
-                let path = Walk::path(of);
+                let path = self.path(of);
                 let yes = match self.engine.world.above.contains_key(slot) {
                     true => self.of_type(&value, &Ty::Object(slot)).0,
                     false => self.with_slot(&value, slot),
@@ -238,7 +237,7 @@ impl Walk<'_, '_> {
             Cond::Contains(all, one) => {
                 let Some(all) = self.exp(all, &mut known) else { return (None, None) };
                 self.is_of_something_unknown |= all.is_any();
-                let path = Walk::path(one);
+                let path = self.path(one);
                 let Some(one) = self.exp(one, &mut known) else { return (None, None) };
                 if !all.can_be(LIST | TEXT | STRING | OTHER) {
                     let what = format!("whether {} contains something", in_words(&all));
@@ -344,7 +343,7 @@ impl Walk<'_, '_> {
         if value.is_none() {
             return None;
         }
-        known.insert(of.to_vec(), value);
+        known.insert(Path::of(of), value);
         Some(known)
     }
 
