@@ -150,21 +150,21 @@
   For TLS 1.3, a more secure mechanism based on the use of a pre-shared key
 3.4/5 reader
   See [Springall16] for a quantitative study of the risks induced by TLS
-3.4/6 out what a server does is a choice
+3.4/6 Net.Tls12.TicketKeys.seal
   When it is used, the resumption information MUST be authenticated and
 3.4/7 reader
   Further recommendations apply to session tickets:
-3.4/8 out what a server does is a choice
+3.4/8 Net.Tls12.TicketKeys.seal
   * A strong cipher MUST be used when encrypting the ticket (at least as
-3.4/9 out what a server does is a choice
+3.4/9 Net.Tls12.TicketVault.needsKeys, Net.Tls12.TicketVault.change
   * Ticket-encryption keys MUST be changed regularly, e.g., once every
-3.4/10 out what a server does is a choice
+3.4/10 Net.Tls12.TicketVault.change, Net.Tls12.TicketVault.open?
   Old ticket- encryption keys MUST be destroyed at the end of the validity
-3.4/11 out what a server does is a choice
+3.4/11 Net.Tls12.Kept.isAlive
   * For similar reasons, session ticket validity MUST be limited to a
 3.4/12 reader
   * TLS 1.2 does not roll the session key forward within a single session.
-3.4/13 out what a server does is a choice
+3.4/13 Net.Tls12.Kept.isAlive
   Thus, to prevent an attack where the server's ticket- encryption key is
 3.4/14 reader
   Rationale: Session resumption is another kind of TLS handshake and
@@ -392,7 +392,7 @@
   For all TLS 1.3 cipher suites, readers are referred to Section 5.5 of
 4.4/15 reader
   For all DTLS 1.3 cipher suites, readers are referred to Section 4.5.3 of
-4.4/16 Net.Tls12.Suite.mostRecords, Net.Tls12.Connection.needsKeys
+4.4/16 Net.Tls12.Suite.mostRecords, Net.Tls12.Connection.needsKeys, Net.Tls12.ServerConnection.needsKeys
   For all AES-GCM cipher suites recommended for TLS 1.2 and DTLS 1.2 in
 4.4/18 Net.Dtls12.mostFailures
   For all AES-GCM cipher suites recommended for DTLS 1.2, IL (obtained from

@@ -1,0 +1,8 @@
+# A client that names finite fields gets one of these, or a suite without any (RFC 7919 §4).
+
+server 1.2 rsa DHE-RSA-AES128-GCM-SHA256:AES128-SHA ffdhe2048; hello 1.2 009e,002f; supported_groups 0102; signature_algorithms 0403,0804
+
+standard:
+TLS 1.2 with 002f
+node:
+TLS 1.2 with 009e and a prime of 2048 bits

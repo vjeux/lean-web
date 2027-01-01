@@ -231,6 +231,8 @@ structure Candidate where
   extensions : List (Bytes × Bytes) := []
   /-- What signs with its key, under each scheme. -/
   sign : Tls.SignatureScheme → Bytes → Option Bytes := fun _ _ => none
+  /-- What decrypts with it, for a server of TLS 1.2 (`Tls12.openedSecret`), and `none` for whatever is wrong with what is encrypted. -/
+  decrypt : Bytes → Option Bytes := fun _ => none
 
 /-- The links from the first certificate up, each certified by the one behind it. Those that lead nowhere are left out, and so
 is behind the first one what is signed with its own key: "a certificate that specifies a trust anchor MAY be omitted from the

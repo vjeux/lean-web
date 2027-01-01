@@ -1,0 +1,8 @@
+# A server takes a ClientHello without extensions (RFC 5246 §7.4.1.2). An exchange with RSA has no signature of the server.
+
+server 1.2 rsa AES128-SHA X25519; hello 1.2 002f
+
+standard:
+TLS 1.2 with 002f
+node:
+alert 40

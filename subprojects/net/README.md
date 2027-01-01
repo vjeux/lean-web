@@ -289,7 +289,7 @@ What comes from the server goes into `received`. It gives the client's answers a
 
 `Net.Tls.Connection.start` begins one for TLS 1.3 and 1.2, and goes on with what the server picks.
 
-**The server of TLS 1.3** works the same way. `received` gives away what the client has said, and waits until `answer` has what there is for it: certificates, protocols, and the keys that it knows:
+**The server** works the same way. `received` gives away what the client has said, and waits until `answer` has what there is for it: certificates, protocols, and the keys that it knows. This is the one of TLS 1.3:
 
 ```lean
 import Net.Tls.Connection
@@ -326,6 +326,35 @@ def talk : Option (List String × Nat × Nat) := do
 
 `Service` says what a server speaks and what it does where the text leaves it a choice. `Net.Tls.Tickets` keeps its tickets, and says whether early data have come before.
 
+`Net.Tls.ServerConnection.start` begins a server of both versions, and goes on as that of TLS 1.2 when a ClientHello asks for that one. There a suite goes with a certificate, a scheme and a group, and the server chooses all four together. Here the client has RSA for everything, so it gets the one suite for that, though the server would rather have the other:
+
+```lean
+import Net.Tls.ServerVersions
+open Net Net.Tls12
+
+/-- What a client wants: two suites, two schemes of signatures, and a curve. -/
+def greeting : Greeting :=
+  { suites := [.TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256, .TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256]
+    schemes := some [.rsa_pss_rsae_sha256, .rsa_pkcs1_sha256], groups := some [.x25519] }
+
+/-- A certificate of the server with its key; one to look at, which signs nothing. -/
+def certificate (name : String) (key : Tls.PeerKey) : Tls13.Candidate :=
+  { first := { entry := { variant := .X509 name.toUTF8, extensions := [] }, subject := name.toUTF8, issuer := .empty, signed := .scheme .rsa_pkcs1_sha256 }
+    subject := { key }, sign := fun _ _ => none }
+
+/-- The suite, the scheme and the group that the server takes, and the certificate. -/
+def chosen : Option (String × Nat × Nat × Nat) :=
+  match greeting.choose { suites := greeting.suites } {} [certificate "a curve" (.ecdsa .secp256r1 .empty), certificate "RSA" (.rsa { n := 2 ^ 2047 + 1, e := 3 })] with
+  | .ok own => own.ephemeral.map fun (scheme, group) =>
+    (String.fromUTF8! own.certificate.first.subject, own.number.value, scheme.value, group.value)
+  | .error _ => none
+
+#eval chosen
+-- some ("RSA", 49199, 2052, 29)
+```
+
+`Net.Tls12.Sessions` keeps the sessions of such a server by their IDs, `Net.Tls12.TicketVault` seals them as tickets, and `Net.Tls12.Choices.OfServer` has what it does where a text leaves that open.
+
 **Names of domains** are lists of labels, each of them bytes, and `Name.read?` and `Name.write` have them as text. Which servers a domain has for a service, its `SRV` records say, each with a priority and a weight. `Reply.locate?` puts them in the order in which a client asks them; what is random comes from you, as everywhere:
 
 ```lean
@@ -357,7 +386,7 @@ def servers : List (String × Nat) := match answer.locate? most () (name "_a._tc
 
 **The same by a program.** `lean-web-net` offers all of this, asked line by line with JSON; `Net.Run.Main` says where each part tells what there is to ask for. `cargo xtask differential net/openssl` holds its client of TLS to OpenSSL's server and its server to Node's client, `net/http1` its HTTP/1.1 to Node's client and server, `net/messages` what it reads of messages to Node's own parser, and `net/http2` its HTTP/2 to nghttp2 in Node. Our Node does what the texts say. Where the pinned one does not, [DIFFERENCES.md](../../DIFFERENCES.md#node) has an entry, and where they leave it open, [open-points.md](../../docs/open-points.md#network-protocols) has a row; `cargo xtask conformance net/profiles` runs a case for each, here and in Node. `Net.Node` has all of it as one profile, for the comparison alone.
 
-**Not there yet:** the rest: a server of TLS 1.2, DTLS, QUIC's connection, HTTP/3, the messages of the DNS, cookies, and the other protocols. The [plan](specs/069-network-protocols/plan.md) says in which order they come.
+**Not there yet:** the rest: DTLS, QUIC's connection, HTTP/3, the messages of the DNS, cookies, and the other protocols. The [plan](specs/069-network-protocols/plan.md) says in which order they come.
 
 ## What is where
 

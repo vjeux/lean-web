@@ -1,0 +1,8 @@
+# No group stands in a list twice (RFC 9846 §4.3.7), and a server may look at that.
+
+server 1.3 p256 TLS_AES_128_GCM_SHA256 X25519; hello 1.2 1301; signature_algorithms 0403; supported_groups 001d,001d; supported_versions 0304; key_share 001d
+
+standard:
+alert 47
+node:
+TLS 1.3 with 1301 and the group 001d

@@ -176,7 +176,7 @@
   Note that existing TLS servers can generally use the certificate
 3.3/17 out what a server does is a choice
   TLS servers should send SCTs from multiple logs in case one or more logs
-3.3.1/3 out what a server does is a choice
+3.3.1/3 Net.Tls12.Server.answer
   Servers MUST only send SCTs to clients who have indicated support for the
 5/1 reader
   There are various different functions clients of logs might perform.

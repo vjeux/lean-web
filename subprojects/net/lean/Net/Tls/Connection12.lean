@@ -1,11 +1,12 @@
+import Net.Tls.Channel12
 import Net.Tls.Client12
 import Net.Tls.Connection
 
 /-!
 # A client's connection of TLS 1.2
 
-The handshake (`Net.Tls.Client12`) in records (`Net.Tls.Records12`), with alerts (RFC 5246, 7.2), ChangeCipherSpec (RFC 5246,
-7.1), and other handshakes on the same connection (RFC 5246, 7.4.1.1; RFC 5746). It begins where the client of
+The handshake (`Net.Tls.Client12`) in records (`Net.Tls.Channel12`), with alerts (RFC 5246, 7.2), ChangeCipherSpec (RFC
+5246, 7.1), and other handshakes on the same connection (RFC 5246, 7.4.1.1; RFC 5746). It begins where the client of
 `Net.Tls.Connection` has found out that the server speaks TLS 1.2.
 -/
 
@@ -36,40 +37,20 @@ inductive Event where
   | failed (isOurs : Bool) (alert : Tls.AlertDescription)
 deriving DecidableEq
 
-/-- A connection. -/
-structure Connection where
+/-- A connection: its records in both directions, and the handshake. -/
+structure Connection extends Channel where
   client : Client
-  records : RecordChoices := {}
   /-- Whether a HelloRequest of the server is followed: "TLS implementations SHOULD provide a mechanism to disable and enable
   renegotiation" (RFC 5746, 5). -/
   renegotiates : Bool := false
   /-- The ClientHello of another handshake is out, and this one waits for its ServerHello, with the session that was offered. -/
   greeting : Option (Tls13.Client × Option Session × Chance) := none
-  writes : Option Direction := none
-  reads : Option Direction := none
-  /-- The initialization vector of each record that is written, by its number, "chosen at random" (RFC 5246, 6.2.3.2). -/
-  ivs : Nat → Bytes := fun _ => .empty
-  /-- Bytes of the transport that are no whole record. -/
-  buffer : Bytes := .empty
-  /-- The beginning of a handshake message that is not whole: "a single message MAY be fragmented across several records" (RFC
-  5246, 6.2.1). -/
-  pending : Bytes := .empty
-  /-- How many bytes of content a record has at most, for what we send and for what we get, and those of the handshake that goes
-  on: "Records are subject to the limits that were set in the handshake that produces the keys that are used to protect those
-  records" (RFC 8449, 4). -/
-  theirLimit : Nat := largestContent
-  ourLimit : Nat := largestContent
-  nextLimits : Nat × Nat := (largestContent, largestContent)
   /-- What binds the next handshake to the last one, once there was one. -/
   binding : Option Binding := none
   /-- Data may go out before the server's Finished (RFC 7918). -/
   isEarly : Bool := false
   /-- The sessions that this connection has used or given. -/
   sessions : List Session := []
-  isWriteClosed : Bool := false
-  /-- The server has said `close_notify`. -/
-  isEnded : Bool := false
-  isOver : Bool := false
 
 /-- What a step gives: the connection, the bytes for the transport, and the events. -/
 abbrev Outcome := Connection × Bytes × List Event
@@ -81,32 +62,9 @@ def andThen (first : Outcome) (next : Connection → Outcome) : Outcome :=
 
 /-! ## What goes out -/
 
-/-- Records of this type under the keys of now. "TLS_NULL_WITH_NULL_NULL is specified and is the initial state of a TLS
-connection during the first handshake on that channel" (RFC 5246, A.5). `none` when a direction is spent; then the connection
-has to have other keys (RFC 5246, 6.1). A stack can have more padding than a record needs (`Choices.moreBlocks`), as far as
-the limit of the other side lets it. -/
-def Connection.write (own : Connection) (type : Tls.ContentType) (bytes : Bytes) : Option (Connection × Bytes) := do
-  if own.isWriteClosed then return (own, .empty)
-  match own.writes with
-  | none => return (own, ← Tls13.plainRecords type bytes number)
-  | some direction =>
-    let pieces := if bytes.size = 0 then [bytes] else Tls13.fragments (min largestContent own.theirLimit) bytes
-    let (direction, out) ← pieces.foldlM (fun (direction, out) piece => do
-      let more := min own.client.choices.moreBlocks (direction.suite.mostMore own.theirLimit piece.size)
-      let (direction, record) ← direction.seal type piece (own.ivs direction.sequence) more
-      return (direction, out ++ record)) (direction, .empty)
-    return ({ own with writes := some direction }, out)
-
-/-- An alert at its level: `close_notify`, `user_canceled` and `no_renegotiation` are warnings; for the others "[i]f the
-implementation chooses to send an alert but intends to close the connection immediately afterwards, it MUST send that alert at
-the fatal alert level" (RFC 5246, 7.2.2), as all here do. The three that only older versions had "MUST NOT be sent by compliant
-implementations" (RFC 5246, 7.2.2). -/
-def Connection.alert (own : Connection) (description : Tls.AlertDescription) : Connection × Bytes :=
-  let isReserved := [.decryption_failed_RESERVED, .no_certificate_RESERVED, .export_restriction_RESERVED].contains description
-  let description := if isReserved then .internal_error else description
-  let level : Tls.AlertLevel :=
-    if [.close_notify, .user_canceled, .no_renegotiation].contains description then .warning else .fatal
-  ((Tls.Alert.codec.write { level, description }).toOption.bind (own.write .alert)).getD (own, .empty)
+/-- With what a step of its records gives. -/
+def Connection.on (own : Connection) (step : Channel × Bytes) : Connection × Bytes :=
+  ({ own with toChannel := step.1 }, step.2)
 
 /-- What a client does with the session that a ClientHello has offered, when the connection fails before its handshake is done:
 "Servers and clients MUST forget any session-identifiers, keys, and secrets associated with a failed connection" (RFC 5246,
@@ -124,7 +82,7 @@ def Connection.lost (own : Connection) (isOurs : Bool) (why : Failure) (bytes : 
 /-- The end with an error of ours: "Whenever an implementation encounters a condition which is defined as a fatal alert, it MUST
 send the appropriate alert prior to closing the connection" (RFC 5246, 7.2.2). -/
 def Connection.fail (own : Connection) (why : Failure) : Outcome :=
-  own.lost true why (own.alert why).2
+  own.lost true why (own.toChannel.alert why).2
 
 /-- Messages that go out one behind the other as one: they "MAY be coalesced into a single TLSPlaintext record" (RFC 5246,
 6.2.1). -/
@@ -143,17 +101,15 @@ def Connection.limits (own : Connection) : Nat × Nat :=
 /-- What the handshake asks for, one after the other. -/
 def Connection.perform (own : Connection) (outputs : List Output) : Outcome :=
   (if own.records.coalesces then coalesced outputs else outputs).foldl (fun now output => andThen now fun own =>
-    let direction (suite : Tls.CipherSuite) (keys : Keys) : Option Direction := (Suite.of suite).map ({ suite := ·, keys })
     match output with
     | .send message => match own.write .handshake message with
-      | some (own, bytes) => (own, bytes, [])
+      | some (channel, bytes) => ({ own with toChannel := channel }, bytes, [])
       | none => own.fail .internal_error
-    | .writeWith suite keys => match direction suite keys, own.write .change_cipher_spec ⟨#[1]⟩ with
-      | some direction, some (own, bytes) =>
-        ({ own with writes := some direction, theirLimit := own.limits.1 }, bytes, [])
-      | _, _ => own.fail .internal_error
-    | .readWith suite keys => match direction suite keys with
-      | some direction => ({ own with reads := some direction, ourLimit := own.limits.2 }, .empty, [])
+    | .writeWith suite keys => match own.writeWith suite keys own.limits.1 with
+      | some (channel, bytes) => ({ own with toChannel := channel }, bytes, [])
+      | none => own.fail .internal_error
+    | .readWith suite keys => match own.readWith suite keys own.limits.2 with
+      | some channel => ({ own with toChannel := channel }, .empty, [])
       | none => own.fail .internal_error
     | .accepted protocol extensions => match recordLimits own.client.offer.others extensions with
       | .ok nextLimits => ({ own with nextLimits }, .empty, [.handshake (.accepted protocol extensions)])
@@ -203,19 +159,16 @@ order to renegotiate the security parameters in an existing connection" (RFC 524
 TLS 1.2 (`helloFor`), for "[i]n all handshakes, a client implementing this document MUST send the "extended_master_secret"
 extension in its ClientHello" (RFC 7627, 5.2). The session that it offers is one of this connection from then on, so that it is
 forgotten with the others where the connection fails (`Connection.lost`). `none` where none may be done. -/
-def Connection.renegotiate (own : Connection) (offer : Offer) (first : Tls13.Chance) (chance : Chance) (ivs : Nat → Bytes)
+def Connection.renegotiate (own : Connection) (offer : Offer) (first : Tls13.Chance) (chance : Chance)
     (takesTickets : Bool := false) (session : Option Session := none) : Option Outcome := do
   guard (!own.isOver && !own.isWriteClosed && own.canRenegotiate)
   let (offer, id) ← helloFor { offer with isCompatible := false } takesTickets session first.session
   let (greeting, outputs) ← Tls13.Client.start (← renegotiationOffer offer (← own.binding)) { first with session := id }
   let hello ← outputs.findSome? fun | .send _ message => some message | _ => none
-  let (own, bytes) ← own.write .handshake hello
-  -- The vectors are for the keys of this handshake; those of now have others until then.
-  let old := own.ivs
-  let count := (own.writes.map (·.sequence)).getD 0
-  let ivs := fun n => if n < count + 2 ^ 32 then old n else ivs n
+  let (own, bytes) := own.on (← own.write .handshake hello)
+  
   let sessions := session.toList.filter (!own.sessions.contains ·) ++ own.sessions
-  return ({ own with greeting := some (greeting, session, chance), ivs, sessions }, bytes, [])
+  return ({ own with greeting := some (greeting, session, chance), sessions }, bytes, [])
 
 /-! ## What comes in -/
 
@@ -240,42 +193,25 @@ def Connection.takeMessage (own : Connection) (message : Bytes) : Outcome :=
     if isRequest && own.client.stage == .connected then
       if message.size != 4 then own.fail .decode_error
       else if own.renegotiates && own.canRenegotiate then (own, .empty, [.wantsHandshake])
-      else let (own, bytes) := own.alert .no_renegotiation; (own, bytes, [])
+      else let (own, bytes) := own.on (own.alert .no_renegotiation); (own, bytes, [])
     else own.follow (own.client.receive message)
 
-/-- Handshake messages of a record. "Implementations MUST NOT send zero-length fragments of Handshake, Alert, or
-ChangeCipherSpec content types" (RFC 5246, 6.2.1). -/
+/-- Handshake messages of a record (`Channel.messages`). -/
 def Connection.takeHandshake (own : Connection) (content : Bytes) : Outcome :=
-  if content.size = 0 then own.fail .unexpected_message
-  else
-    let whole := own.pending ++ content
-    let (messages, rest) := Tls13.messagesOf whole
-    let length := (rest.extract 1 4).foldl (fun all b => 256 * all + b.toNat) 0
-    if 4 ≤ rest.size && own.client.offer.mostMessage < length then own.fail .decode_error
-    else messages.foldl (fun now message => andThen now (·.takeMessage message)) ({ own with pending := rest }, .empty, [])
+  match own.messages content own.client.offer.mostMessage with
+  | .error why => own.fail why
+  | .ok (channel, messages) =>
+    messages.foldl (fun now message => andThen now (·.takeMessage message)) ({ own with toChannel := channel }, .empty, [])
 
-/-- The alerts that are "always fatal" whatever their level is (RFC 5246, 7.2.2; RFC 6066, 8). -/
-def alwaysFatal : List Tls.AlertDescription :=
-  [.unexpected_message, .bad_record_mac, .record_overflow, .decompression_failure, .handshake_failure, .illegal_parameter,
-    .unknown_ca, .access_denied, .decode_error, .decrypt_error, .protocol_version, .insufficient_security, .internal_error,
-    .unsupported_extension, .bad_certificate_status_response, .no_application_protocol]
-
-/-- An alert of the server. To `close_notify` "[t]he other party MUST respond with a close_notify alert of its own and close
-down the connection immediately, discarding any pending writes" (RFC 5246, 7.2.1). A `no_renegotiation` in the middle of another
-handshake is one that this client "is not willing to accept", so that "it SHOULD send a fatal alert to terminate the connection"
-(RFC 5246, 7.2.2). -/
+/-- An alert of the server (`alertOf`). A `no_renegotiation` in the middle of another handshake is one that this client "is not
+willing to accept", so that "it SHOULD send a fatal alert to terminate the connection" (RFC 5246, 7.2.2). -/
 def Connection.takeAlert (own : Connection) (content : Bytes) : Outcome :=
-  match Tls.Alert.codec.parse content with
-  | .error _ => own.fail (if content.size = 0 then .unexpected_message else .decode_error)
-  | .ok alert =>
-    if alert.level == .fatal || alert.level == .warning && alwaysFatal.contains alert.description then
-      own.lost false alert.description .empty
-    else if alert.level != .warning then own.fail .illegal_parameter
-    else if alert.description == .close_notify then
-      let (own, bytes) := own.alert .close_notify
-      ({ own with isWriteClosed := true, isEnded := true, isOver := true }, bytes, [.ended])
-    else if alert.description == .no_renegotiation && own.greeting.isSome then own.fail .handshake_failure
-    else (own, .empty, [.warned alert.description])
+  match alertOf content with
+  | .error why => own.fail why
+  | .ok (.failed why) => own.lost false why .empty
+  | .ok .ended => let (own, bytes) := own.on own.toChannel.end_; (own, bytes, [.ended])
+  | .ok (.warned what) =>
+    if what == .no_renegotiation && own.greeting.isSome then own.fail .handshake_failure else (own, .empty, [.warned what])
 
 /-- What a record has, by its type. "Data of different TLS record layer content types MAY be interleaved" (RFC 5246, 6.2.1), so
 an alert or data can come between the pieces of a handshake message, but no ChangeCipherSpec, which would put them under two
@@ -294,20 +230,11 @@ def Connection.takeContent (own : Connection) (type : Tls.ContentType) (content 
   -- "If a TLS implementation receives an unexpected record type, it MUST send an unexpected_message alert" (RFC 5246, 6).
   else own.fail .unexpected_message
 
-/-- One record. Where a lower limit was agreed, one that is longer than any record with so many bytes is not decrypted: "a TLS
-record-layer peer receiving a TLS record-layer message larger than 805 bytes MUST discard the message and send a
-"record_overflow" alert, without decrypting the message" (RFC 6066, 4). Those 805 leave out the initialization vector that TLS
-1.2 has in front of a record in CBC mode (RFC 5246, 6.2.3.2): with it there are 821, the 816 of `Suite.mostProtected` and the
-header. -/
+/-- One record (`Channel.unprotect`). -/
 def Connection.takeRecord (own : Connection) (record : RawRecord) : Outcome :=
-  match own.reads with
-  | none => own.takeContent record.type record.body
-  | some direction =>
-    if own.ourLimit < largestContent && direction.suite.mostProtected own.ourLimit < record.body.size then
-      own.fail .record_overflow
-    else match direction.unseal record own.ourLimit with
-    | .error why => own.fail why
-    | .ok (direction, content) => { own with reads := some direction }.takeContent record.type content
+  match own.unprotect record with
+  | .error why => own.fail why
+  | .ok (channel, content) => { own with toChannel := channel }.takeContent record.type content
 
 /-- With more bytes of the transport. While the client waits for what is said of the certificates, or for its own, what comes is
 kept. -/
@@ -346,17 +273,11 @@ def Connection.canSend (own : Connection) : Bool :=
 layer" (RFC 5246, 10). No bytes are a record too (RFC 5246, 6.2.1). `none` when nothing can be sent now. -/
 def Connection.send (own : Connection) (bytes : Bytes) : Option (Connection × Bytes) := do
   guard own.canSend
-  own.write .application_data bytes
+  return own.on (← own.write .application_data bytes)
 
-/-- The end of what we send: "Unless some other fatal alert has been transmitted, each party is required to send a close_notify
-alert before closing the write side of the connection" (RFC 5246, 7.2.1). In the middle of the first handshake `user_canceled`
-goes before it: it "should be followed by a close_notify" (RFC 5246, 7.2.2). -/
+/-- The end of what we send (`Channel.close`). -/
 def Connection.close (own : Connection) : Connection × Bytes :=
-  if own.isOver || own.isWriteClosed then (own, .empty)
-  else
-    let (own, first) := if own.binding.isSome then (own, .empty) else own.alert .user_canceled
-    let (own, last) := own.alert .close_notify
-    ({ own with isWriteClosed := true }, first ++ last)
+  own.on (own.toChannel.close own.binding.isNone)
 
 /-- The transport ended. Without a `close_notify` the data may be cut off: "The client and the server must share knowledge that
 the connection is ending in order to avoid a truncation attack" (RFC 5246, 7.2.1), so whoever asked gets no `ended`. -/
@@ -372,7 +293,8 @@ def Connection.of (own : Tls13.Connection) (message : Bytes) (choices : Choices)
     (session : Option Session := none) (renegotiates : Bool := false) : Outcome :=
   let first := own.client
   let sessions := session.elim [] ([·])
-  let from_ (client : Client) : Connection := { client, records := own.choices, renegotiates, ivs, sessions }
+  let from_ (client : Client) : Connection :=
+    { client, records := own.choices, moreBlocks := choices.moreBlocks, renegotiates, ivs, sessions }
   let started : Step := do
     Client.start first.offer choices chance (first.messages ++ [message]) (← Tls13.serverHelloOf message) first.chance.random
       first.chance.session session

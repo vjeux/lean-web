@@ -18,7 +18,7 @@ pub struct Offer {
 /// The number of TLS 1.0. The next version has the next one, and so on.
 const FIRST: u16 = 0x0301;
 
-fn name_of(version: u64) -> String {
+pub(super) fn name_of(version: u64) -> String {
     format!("TLS 1.{}", version.wrapping_sub(u64::from(FIRST)))
 }
 

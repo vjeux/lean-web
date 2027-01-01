@@ -20,7 +20,7 @@
   The "extension data" field of this extension contains a
 3.2/4 head
   The contents of this extension are specified as follows.
-3.2/5 Net.Tls12.helloFor, Net.Tls12.checkBinding
+3.2/5 Net.Tls12.helloFor, Net.Tls12.checkBinding, Net.Tls12.Greeting.isSecure, Net.Tls12.boundBy
   o If this is the initial handshake for a connection, then the
 3.2/6 Net.Tls12.helloFor, Net.Tls12.checkBinding
   Thus, the entire encoding of the extension is ff 01 00 01 00.
@@ -28,7 +28,7 @@
   The first two octets represent the extension type, the third and fourth
 3.2/8 Net.Tls12.renegotiationOffer
   o For ClientHellos that are renegotiating, this field contains the
-3.2/9 Net.Tls12.checkBinding
+3.2/9 Net.Tls12.checkBinding, Net.Tls12.boundBy
   o For ServerHellos that are renegotiating, this field contains the
 3.2/10 reader
   For current versions of TLS, this will be a 24-byte value (for SSLv3, it
@@ -84,6 +84,48 @@
   If they are not, the client MUST abort the handshake.
 3.5/7 Net.Tls12.Client.binding
   o When the handshake has completed, the client needs to save the new
+3.6/1 reader
+  Note that this section and Section 3.7 apply to both full handshakes and
+3.6/2 Net.Tls12.greetingOf, Net.Tls12.Greeting.isSecure
+  o When a ClientHello is received, the server MUST check if it includes
+3.6/3 Net.Tls12.Greeting.isSecure
+  If it does, set the secure_renegotiation flag to TRUE.
+3.6/4 Net.Tls12.greetingOf, Net.Tls12.Greeting.isSecure
+  o The server MUST check if the "renegotiation_info" extension is included
+3.6/5 Net.Tls12.Greeting.isSecure
+  If the extension is present, set secure_renegotiation flag to TRUE.
+3.6/6 Net.Tls12.Greeting.isSecure
+  The server MUST then verify that the length of the
+3.6/7 Net.Tls12.Greeting.isSecure
+  o If neither the TLS_EMPTY_RENEGOTIATION_INFO_SCSV SCSV nor the
+3.6/8 Net.Tls12.Greeting.isSecure
+  In this case, some servers may want to terminate the handshake instead of
+3.6/9 Net.Tls12.boundBy, Net.Tls12.Server.writeHello
+  o If the secure_renegotiation flag is set to TRUE, the server MUST
+3.6/10 Net.Tls12.Server.binding
+  o When the handshake has completed, the server needs to save the
+3.6/11 Net.Tls12.greetingOf, Net.Tls13.Service.version
+  TLS servers implementing this specification MUST ignore any unknown
+3.6/12 reader
+  These two requirements reiterate preexisting requirements in RFC 5246 and
+3.6/13 Net.Tls12.boundBy, Net.Tls12.Server.writeHello
+  Note that sending a "renegotiation_info" extension in response to a
+3.6/14 Net.Tls12.Server.writeHello
+  TLS implementations MUST continue to comply with Section 7.4.1.4 for all
+3.7/1 reader
+  This text applies if the connection's "secure_renegotiation" flag is set
+3.7/2 Net.Tls12.Greeting.isSecure
+  o When a ClientHello is received, the server MUST verify that it does not
+3.7/3 Net.Tls12.Greeting.isSecure
+  If the SCSV is present, the server MUST abort the handshake.
+3.7/4 Net.Tls12.Greeting.isSecure
+  o The server MUST verify that the "renegotiation_info" extension is
+3.7/5 Net.Tls12.Greeting.isSecure
+  o The server MUST verify that the value of the "renegotiated_connection"
+3.7/6 Net.Tls12.boundBy
+  o The server MUST include a "renegotiation_info" extension containing the
+3.7/7 Net.Tls12.Server.binding
+  o When the handshake has completed, the server needs to save the new
 4/1 reader
   Existing implementations that do not support this extension are widely
 4/2 reader
@@ -138,6 +180,24 @@
   If it does, the client MUST abort the handshake.
 4.2/17 Net.Tls12.checkBinding
   (Because the server has already indicated it does not support secure
+4.3/1 Net.Tls12.Greeting.isSecure
+  If the client does not offer the "renegotiation_info" extension or the
+4.3/2 reader
+  Although the attack described in Section 1 looks like two handshakes to
+4.3/4 Net.Tls12.ServerConnection.canRenegotiate
+  Servers that do choose to allow connections from unpatched clients can
+4.3/5 Net.Tls12.Greeting.isSecure, Net.Tls12.boundBy
+  In order to enable clients to probe, even servers that do not support
+4.4/1 reader
+  This text applies if the connection's "secure_renegotiation" flag is set
+4.4/3 Net.Tls12.Greeting.isSecure
+  If servers nevertheless do permit it, they MUST follow the requirements
+4.4/4 Net.Tls12.Greeting.isSecure
+  o When a ClientHello is received, the server MUST verify that it does not
+4.4/5 Net.Tls12.Greeting.isSecure
+  If the SCSV is present, the server MUST abort the handshake.
+4.4/6 Net.Tls12.Greeting.isSecure
+  o The server MUST verify that the "renegotiation_info" extension is not
 5/1 reader
   The extension described in this document prevents an attack on TLS.
 5/2 reader
@@ -156,9 +216,9 @@
   This may come as a surprise to application developers (who might have
 5/11 out it says what others may consider
   TLS implementers are encouraged to clearly document how renegotiation
-5/12 Net.Tls12.Client.takeCertificate, Net.Tls12.Choices
+5/12 Net.Tls12.Client.takeCertificate, Net.Tls12.Choices, Net.Tls12.Server.takeHello, Net.Tls12.Server.takeCertificate
   To make life simpler for applications that use renegotiation but do not
-5/13 Net.Tls12.Connection.canRenegotiate, Net.Tls12.Choices
+5/13 Net.Tls12.Connection.canRenegotiate, Net.Tls12.Choices, Net.Tls12.Choices.OfServer
   TLS implementations may alternatively offer the option to disable
 5/14 reader
   However, enabling these options by default for all applications could

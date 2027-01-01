@@ -40,6 +40,8 @@
   They MUST NOT be negotiated in older versions of TLS.
 4/3 Net.Tls13.Offer.isValid
   Clients MUST NOT offer these cipher suites if they do not offer TLS 1.2
+4/4 Net.Tls13.Service.version
+  Servers that select an earlier version of TLS MUST NOT select one of
 4/5 reader
   Because TLS has no way for the client to indicate that it supports TLS
 4/6 Net.Tls13.Client.older

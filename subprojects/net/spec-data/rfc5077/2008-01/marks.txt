@@ -30,7 +30,11 @@
   If the client is not prepared to receive a ticket in the NewSessionTicket
 3.2/7 Net.Tls12.Client.start
   The server uses a zero-length SessionTicket extension to indicate to the
-3.2/10 Net.Tls12.Client.start, Net.Tls12.Client.decided
+3.2/8 Net.Tls12.Server.answer
+  The server MUST send this extension in the ServerHello if it wishes to
+3.2/9 Net.Tls12.Server.answer
+  The server MUST NOT send this extension if it does not receive one in the
+3.2/10 Net.Tls12.Client.start, Net.Tls12.Client.decided, Net.Tls12.Server.answer
   If the server fails to verify the ticket, then it falls back to
 3.2/11 Net.Tls12.Connection.lost, Net.Tls12.Connection.of, Net.Tls.Connection.follow
   If the ticket is accepted by the server but the handshake fails, the
@@ -40,20 +44,24 @@
   The extension_data field of SessionTicket extension contains the ticket.
 3.3/1 Net.Tls12.Stage.expected, Net.Tls12.Client.receive
   This message is sent by the server during the TLS handshake before the
-3.3/3 Net.Tls12.Stage.expected, Net.Tls12.Client.receive
+3.3/3 Net.Tls12.Stage.expected, Net.Tls12.Client.receive, Net.Tls12.Server.sayFinished
   This message MUST NOT be sent if the server did not include a
-3.3/4 Net.Tls12.Client.receive
+3.3/4 Net.Tls12.Client.receive, Net.Tls12.Server.sayFinished
   This message is included in the hash used to create and verify the
+3.3/5 Net.Tls12.Server.finish
+  In the case of a full handshake, the server MUST verify the client's
 3.3/6 Net.Tls12.Client.takeFinished
   The client MUST NOT treat the ticket as valid until it has verified the
 3.3/7 Net.Tls12.Client.takeTicket
   If the server determines that it does not want to include a ticket after
-3.3/8 Net.Tls12.Client.receive
+3.3/8 Net.Tls12.Client.receive, Net.Tls12.Server.resume
   If the server successfully verifies the client's ticket, then it MAY
 3.3/9 Net.Tls12.Client.session?
   The client should start using the new ticket as soon as possible after it
 3.3/10 reader
   Note that since the updated ticket is issued before the handshake
+3.3/11 Net.Tls12.Server.issue
+  The server MUST NOT assume that the client actually received the updated
 3.3/12 Net.Tls.HandshakeType.codec
   The NewSessionTicket handshake message has been assigned the number 4 and
 3.3/13 Net.Tls12.Session.isAlive
@@ -66,6 +74,8 @@
   A client SHOULD delete the ticket and associated state when the time
 3.3/17 Net.Tls12.Session.isAlive
   It MAY delete the ticket earlier based on local policy.
+3.4/2 Net.Tls12.Server.answer
+  If the server rejects the ticket and falls back to the full handshake
 3.4/6 Net.Tls12.Client.start, Net.Tls12.Client.decided
   This allows the client to easily differentiate when the server is
 3.4/9 Net.Tls12.helloFor
@@ -80,3 +90,97 @@
   If implementations do diverge from this format, they must take security
 4/4 Net.Tls12.Session
   Clients MUST NOT examine the ticket under the assumption that it complies
+4/5 Net.Tls12.TicketKeys
+  The server uses two different keys: one 128-bit key for Advanced
+4/6 head
+  The ticket is structured as follows:
+4/8 Net.Tls12.TicketKeys
+  Here, key_name serves to identify a particular set of keys used to
+4/9 Net.Tls12.TicketKeys.open?
+  It enables the server to easily recognize tickets it has issued.
+4/10 Net.Tls12.TicketKeys.of
+  The key_name should be randomly generated to avoid collisions between
+4/19 Net.Tls12.identityOf
+  To cover the authentication and key exchange protocols provided by TLS,
+4/20 Net.Tls12.identityOf, Net.Tls12.Kept.chain
+  To offer the TLS server with the same capabilities for authentication and
+4/21 Net.Tls12.Kept.chain
+  The TLS server is therefore able to inspect a number of different
+4/22 reader
+  A specific implementation might choose to store a subset of this
+4/23 reader
+  Other authentication mechanisms, such as Kerberos [RFC2712], would
+4/24 Net.Tls12.Kept.codec
+  Other TLS extensions may require the inclusion of additional data in the
+5/1 reader
+  This section addresses security issues related to the usage of a ticket.
+5/3 reader
+  Several attacks described below will be possible if this is not carefully
+5/4 Net.Tls12.TicketKeys.open?
+  Implementations should take care to ensure that the processing of tickets
+5.1/1 Net.Tls12.ServerConnection.lost
+  The TLS specification requires that TLS sessions be invalidated when
+5.1/2 reader
+  [CSSC] discusses the security implications of this in detail.
+5.1/3 reader
+  In the analysis within this paper, failure to invalidate sessions does
+5.1/4 reader
+  This is because the TLS handshake uses a non-reversible function to
+5.2/1 reader
+  An eavesdropper or man-in-the-middle may obtain the ticket and attempt to
+5.2/2 Net.Tls12.TicketKeys.seal, Net.Tls12.TicketKeys.open?
+  A TLS server MUST use strong encryption and integrity protection for the
+5.3/1 reader
+  A malicious user could forge or alter a ticket in order to resume a
+5.3/2 Net.Tls12.TicketKeys.macOf, Net.Tls12.TicketKeys.open?
+  This attack is not possible if the ticket is protected using a strong
+5.4/1 Net.Tls12.TicketKeys.open?
+  The key_name field defined in the recommended ticket format helps the
+5.4/2 reader
+  However, an adversary could store or generate a large number of tickets
+5.4/3 Net.Tls12.TicketKeys.open?
+  To minimize the possibility of a denial of service, the verification of
+5.5/1 reader
+  A full description of the management of the keys used to protect the
+5.5/2 head
+  A list of RECOMMENDED practices is given below.
+5.5/3 Net.Tls12.TicketKeys.of
+  o The keys should be generated securely following the randomness
+5.5/4 Net.Tls12.TicketKeys.of
+  o The keys and cryptographic protection algorithms should be at least 128
+5.5/5 reader
+  Some ciphersuites and applications may require cryptographic protection
+5.5/6 Net.Tls12.TicketKeys
+  o The keys should not be used for any purpose other than generating and
+5.5/7 Net.Tls12.TicketVault.needsKeys, Net.Tls12.TicketVault.change
+  o The keys should be changed regularly.
+5.5/8 Net.Tls12.TicketKeys.of
+  o The keys should be changed if the ticket format or cryptographic
+5.6/1 Net.Tls12.Kept.isAlive
+  The TLS server controls the lifetime of the ticket.
+5.6/3 reader
+  The ticket lifetime may be longer than the 24-hour lifetime recommended
+5.6/4 Net.Tls12.Server.issue
+  TLS clients may be given a hint of the lifetime of the ticket.
+5.6/5 Net.Tls12.Session.isAlive
+  Since the lifetime of a ticket may be unspecified, a client has its own
+5.7/1 out it says what others may consider
+  If the ticket format or distribution scheme defined in this document is
+5.7/2 out it says what others may consider
+  In particular, if confidential information, such as a secret key, is
+5.7/3 Net.Tls12.TicketKeys.seal
+  Also, the ticket MUST have its integrity and confidentiality protected
+5.8/1 Net.Tls12.TicketKeys.seal
+  This document mandates that the content of the ticket is confidentiality
+5.8/2 reader
+  As such, it prevents disclosure of potentially sensitive information
+5.8/3 reader
+  The initial handshake exchange, which was used to obtain the ticket,
+5.8/4 reader
+  Another relevant security threat is the ability for an on-path adversary
+5.8/5 out it says what others may consider
+  Application designers that use the ticket mechanism described in this
+5.8/6 out it says what others may consider
+  While a full discussion of these topics is beyond the scope of this
+5.8/7 reader
+  This may help address some privacy and unlinkability issues in some

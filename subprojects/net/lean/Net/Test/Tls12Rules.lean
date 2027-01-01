@@ -968,7 +968,7 @@ def choices_about_a_server : Bool :=
     { extensions := [ext .renegotiation_info (⟨#[both.size.toUInt8]⟩ ++ both), ext .extended_master_secret] }
   let again (choices : Choices) (certificate : Bytes) : Option String := do
     let own ← connected {} choices
-    let (next, bytes, events) ← own.client.renegotiate offer first chance fun _ => body 16
+    let (next, bytes, events) ← own.client.renegotiate offer first chance
     let next := { own with client := next, events := own.events ++ events, got := [] }.take bytes
     let next := (next.sayMessage (bound own).message).sayMessage certificate
     (shown next.events).getLast?
@@ -993,7 +993,7 @@ has to say; with data between its messages, under the keys of before (RFC 5246, 
 def other_handshakes : Bool :=
   let again (own : Pair) : Option Pair := do
     let own := { own with server := { own.server with messages := [] }, got := [] }
-    let outcome ← own.client.renegotiate offer first chance fun _ => body 16
+    let outcome ← own.client.renegotiate offer first chance
     return own.with outcome
   let bound (data : Bytes) : Hello :=
     { extensions := [ext .renegotiation_info (⟨#[data.size.toUInt8]⟩ ++ data), ext .extended_master_secret]
@@ -1030,7 +1030,7 @@ def other_handshakes : Bool :=
     ((connected).bind again).any (fun own => (own.say .handshake (hex "0000 0000")).events.length == own.events.length) &&
   -- The session that another handshake offers goes with the connection when that fails, though no ServerHello has come.
   ((connected).bind fun own => do
-    let (after, _, _) ← own.client.renegotiate offer first chance (fun _ => body 16) false (some session)
+    let (after, _, _) ← own.client.renegotiate offer first chance false (some session)
     return shown (after.fail .internal_error).2.2) == some ["forget 1", "failed ours 80"] &&
   -- Old bytes are no part of another connection, and a session that goes on with the older secret has no other handshake.
   (do let own ← connected
@@ -1147,7 +1147,7 @@ def longest_records : Bool :=
   (let sizeOf (limit size : Nat) : Option Nat := do
      let own ← connected
      let client := { own.client with writes := some direction, theirLimit := limit, ivs := fun _ => body 16
-                                     client := { own.client.client with choices := { moreBlocks := 100 } } }
+                                     moreBlocks := 100 }
      let (_, bytes) ← client.write .application_data (body size)
      return bytes.size
    -- The longest record of 512 bytes that has no more padding than it needs has 33 blocks and the vector.

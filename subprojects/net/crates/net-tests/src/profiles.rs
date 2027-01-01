@@ -9,7 +9,8 @@
 //! `goaway 2 0 "why"` is the program itself, which ends the connection with a code, the last stream that it takes, or 0 for the one that came last, and bytes for who looks for a fault.
 //!
 //! A profile gives a line for each request of HTTP/1.1, or for each message that a server reads, and for HTTP/2 one for each stream and one for the connection. A case of TLS is an offer, `1.0 c013 ECDHE-RSA-AES128-SHA`, and says
-//! what becomes of it; with `1024` behind it, the server's group for Diffie-Hellman has so few bits.
+//! what becomes of it; with `1024` behind it, the server's group for Diffie-Hellman has so few bits. Or it is one ClientHello and the server that gets it (`openssl::Greeting`), and says what that
+//! answers: `server 1.2 rsa AES128-SHA X25519; hello 1.2 002f; signature_algorithms 0403`.
 
 use std::path::Path;
 use std::sync::{Mutex, PoisonError};
@@ -26,7 +27,8 @@ use crate::{http1, http2, messages, openssl};
 const STANDARD: &str = "standard";
 const NODE: &str = "node";
 
-/// What Node does against a text and its profile here has nothing for, since that is for the comparison alone and these would be Lean for nobody (spec 069 DEC-15): only Node itself is held to them.
+/// What Node does against a text and its profile here has nothing for, since that is for the comparison alone and these would be Lean for nobody (spec 069 DEC-15): only Node itself is held to them. So is
+/// what its server of TLS answers to a ClientHello.
 const ONLY_IN_NODE: [&str; 11] = [
     "rfc8336/a-set-of-129-origins",
     "rfc8336/an-origin-that-is-none",
@@ -42,7 +44,10 @@ const ONLY_IN_NODE: [&str; 11] = [
 ];
 
 /// The folders of `tests/profiles/` that these are in.
-const TEXTS: [&str; 6] = ["rfc7838", "rfc8336", "rfc8996", "rfc9112", "rfc9113", "rfc9325"];
+const TEXTS: [&str; 11] = [
+    "rfc5246", "rfc7838", "rfc7919", "rfc8336", "rfc8422", "rfc8449", "rfc8996", "rfc9112", "rfc9113",
+    "rfc9325", "rfc9846",
+];
 
 /// What a case is about.
 enum Input {
@@ -51,6 +56,7 @@ enum Input {
     Answers(messages::Case),
     Http2(http2::Case),
     Tls(openssl::Offer),
+    Hello(openssl::Greeting),
 }
 
 /// The words of a line: strings, blocks in braces, and what is between spaces.
@@ -256,6 +262,9 @@ fn frame(words: &[String]) -> Result<http2::Frame> {
 
 impl Input {
     fn read(text: &str, line: &str) -> Result<Input> {
+        if line.starts_with("server ") {
+            return Ok(Input::Hello(openssl::Greeting::read(&statements(line)?)?));
+        }
         if ["rfc8996", "rfc9325"].contains(&text) {
             return Ok(Input::Tls(openssl::Offer::read(line)?));
         }
@@ -324,6 +333,7 @@ impl Nodes {
             Input::Answers(case) => messages::answers_there(&mut self.messages, case),
             Input::Http2(case) => http2::lines_there(&mut self.http2, case),
             Input::Tls(offer) => openssl::lines_there(&mut self.tls, offer),
+            Input::Hello(own) => own.lines_there(&mut self.tls),
         }
     }
 }
@@ -373,7 +383,7 @@ impl Suite for Profiles {
                             theirs.join("\n"),
                             gives.join("\n")
                         );
-                        if ONLY_IN_NODE.contains(&id.as_str()) {
+                        if ONLY_IN_NODE.contains(&id.as_str()) || matches!(input, Input::Hello(_)) {
                             continue;
                         }
                     }
@@ -411,6 +421,10 @@ impl Suite for Profiles {
                 let mut server = self.server.lock().unwrap_or_else(PoisonError::into_inner);
                 openssl::lines(&mut ask, server.as_mut().context("Node was started")?, offer)?
             }
+            Input::Hello(own) => {
+                let mut server = self.server.lock().unwrap_or_else(PoisonError::into_inner);
+                own.lines(&mut ask, server.as_mut().context("Node was started")?)?
+            }
         };
         Ok(match (json!(ours) == case.expected["gives"], case.expected["notYet"] == true) {
             (true, false) | (false, true) => Verdict::pass(),
@@ -439,6 +453,7 @@ pub fn given(options: &Options, whom: &str, text: &str, line: &str) -> Result<()
         (_, Input::Answers(case)) => messages::answers(&mut ask, case)?,
         (_, Input::Http2(case)) => http2::lines(&mut ask, case, if whom == STANDARD { "" } else { NODE })?,
         (_, Input::Tls(offer)) => openssl::lines(&mut ask, &mut openssl::node(&options.node)?, offer)?,
+        (_, Input::Hello(own)) => own.lines(&mut ask, &mut openssl::node(&options.node)?)?,
     };
     lines.iter().for_each(|line| println!("{line}"));
     Ok(())

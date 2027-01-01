@@ -3062,6 +3062,48 @@ Those about the network were seen with Node 26.15.1 (llhttp 9.5.0, nghttp2 1.71.
 - **Node** takes a prime of 1,024 bits for a program that names suites with `@SECLEVEL=1`. At its own level, 2, it refuses that too, with the error `ERR_SSL_DH_KEY_TOO_SMALL` and the alert `handshake_failure`.
 - **Tests**: `tests/profiles/rfc9325/a-prime-of-1024-bits.case`.
 
+### A server's certificates are signed as the client takes it (RFC 5246 §7.4.2)
+
+- **The standard**: “If the client provided a "signature_algorithms" extension, then all certificates provided by the server MUST be signed by a hash/signature algorithm pair that appears in that extension.”
+- **Node**'s server of TLS 1.2 does not look at that, and sends the certificate that it has. That of TLS 1.3 sends it too where it has no other one, and there the text lets it (RFC 9846 §4.5.1.2).
+- **Tests**: `tests/profiles/rfc5246/a-certificate-signed-in-another-way.case`.
+
+### A server looks at the client's schemes before it chooses a suite (RFC 5246 §7.4.3)
+
+- **The standard**: “the server MUST check any candidate cipher suites against the "signature_algorithms" extension before selecting them”. An exchange with RSA has no signature of the server, so it needs none of these, and a ClientHello can have no extension at all: “A server MUST accept ClientHello messages both with and without the extensions field” (§7.4.1.2).
+- **Node** chooses a suite first, and ends the handshake with `handshake_failure` where the client has no scheme for it: also where another suite was good, and where the suite needs no signature.
+- **Tests**: `tests/profiles/rfc5246/a-suite-without-a-scheme.case`, `tests/profiles/rfc5246/a-client-without-extensions.case`.
+
+### A client that names finite fields gets one of these (RFC 7919 §4)
+
+- **The standard**: “A compatible TLS server that receives the Supported Groups extension with FFDHE codepoints in it and that selects an FFDHE cipher suite MUST select one of the client's offered groups.” Where the server has none of them it “MUST NOT select an FFDHE cipher suite”, and with no other suite it “MUST end the connection with a fatal TLS alert of type insufficient_security(71)”.
+- **Node**'s server of TLS 1.2 has the prime that a program gives it with `dhparam`, or one of its own for `dhparam: 'auto'`, which is none of RFC 7919, whatever the client names. Without a suite the alert is `handshake_failure`.
+- **Tests**: `tests/profiles/rfc7919/a-field-that-both-have.case`, `tests/profiles/rfc7919/a-field-that-the-server-does-not-have.case`, `tests/profiles/rfc7919/no-field-and-no-other-suite.case`.
+
+### A client that has curves reads uncompressed points (RFC 8422 §5.1.2)
+
+- **The standard**: “If the client sends the extension and the extension does not contain the uncompressed point format, and the client has used the Supported Groups extension to indicate support for any of the curves defined in this specification, then the server MUST abort the handshake and return an illegal_parameter alert.”
+- **Node**'s server of TLS 1.2 does not look at that, and sends an uncompressed point.
+- **Tests**: `tests/profiles/rfc8422/points-that-are-compressed-only.case`.
+
+### A server keeps its records as short as a client asks for (RFC 8449 §4)
+
+- **The standard**: “When the "record_size_limit" extension is negotiated, an endpoint MUST NOT generate a protected record with plaintext that is larger than the RecordSizeLimit value it receives from its peer.” Below 64 an endpoint “MUST treat receipt of a smaller value as a fatal error and generate an "illegal_parameter" alert”.
+- **Node** does not know this extension, so that it counts for nothing, and its records can be longer than the client has asked for.
+- **Tests**: `tests/profiles/rfc8449/a-limit-of-63-bytes.case`.
+
+### An extension stands in the messages that it is for (RFC 9846 §4.3)
+
+- **The standard**: “If an implementation receives an extension which it recognizes and which is not specified for the message in which it appears, it MUST abort the handshake with an "illegal_parameter" alert.”
+- **Node** does not know `oid_filters`, which is for a CertificateRequest, so that it counts for nothing in a ClientHello.
+- **Tests**: `tests/profiles/rfc9846/an-extension-in-another-message.case`.
+
+### Two names of a server are no error of the syntax (RFC 9846 §6)
+
+- **The standard**: “Peers which receive a message which is syntactically correct but semantically invalid (e.g., a DHE share of p - 1, or an invalid enum) MUST terminate the connection with an "illegal_parameter" alert.” A list of names must not have two of the same type (RFC 6066 §3), and its syntax lets it.
+- **Node** sends `decode_error`.
+- **Tests**: `tests/profiles/rfc9846/two-names-of-a-server.case`.
+
 Those about the compressed formats were seen with Node 26.15.1 (zlib 1.4, Brotli 1.2.1, Zstandard 1.6.0) on Dec 31 2026. The rules `standard` of `Compression` are the RFCs with their corrections ([compression formats](#compression-formats)), and they are what a library in Node goes by. Browsers have the same decoders, so where a browser does as Node, the case has its line in [disagreements.md](docs/disagreements.md#rfc-1951-deflate), and `Compression` has rules for the browsers that do it. By these rules Node's decoders are known as well: `cargo xtask differential compression/node` finds no stream in which they do something else, and `cargo xtask conformance compression/vectors` and `compression/shared` ask Node itself about each case each time.
 
 ### A header of DEFLATE has up to 32 distance codes (RFC 1951 §3.2.7, §3.3)

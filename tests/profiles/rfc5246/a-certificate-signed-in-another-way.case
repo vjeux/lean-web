@@ -1,0 +1,8 @@
+# The certificates of a server are signed as the client takes it (RFC 5246 §7.4.2). This one has a signature of ECDSA.
+
+server 1.2 rsa ECDHE-RSA-AES128-GCM-SHA256 X25519; hello 1.2 c02f; supported_groups 001d; signature_algorithms 0401,0804
+
+standard:
+alert 40
+node:
+TLS 1.2 with c02f and the group 001d

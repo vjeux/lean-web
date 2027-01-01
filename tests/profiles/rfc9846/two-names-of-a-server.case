@@ -1,0 +1,8 @@
+# A client has one name of a server at most (RFC 6066 §3). Two of them are written as the syntax has it, so that the alert is the one for what is no syntax error (RFC 9846 §6.2).
+
+server 1.3 p256 TLS_AES_128_GCM_SHA256 X25519; hello 1.2 1301; signature_algorithms 0403; supported_groups 001d; supported_versions 0304; key_share 001d; extension 0 0x00080000016100000162
+
+standard:
+alert 47
+node:
+alert 50

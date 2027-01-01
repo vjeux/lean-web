@@ -204,6 +204,9 @@ pub struct Served {
     /// How many zeros stand behind application data, and whether messages share their records.
     pub padding: usize,
     pub coalesces: bool,
+    /// In TLS 1.2 how many blocks stand behind a record that it does not need, and by which of the two ways of RFC 5246, 7.4.7.1 a wrong secret is another one.
+    pub more_blocks: usize,
+    pub hides_version: bool,
 }
 
 impl Served {
@@ -219,6 +222,8 @@ impl Served {
             is_ahead: random.percent(30),
             padding: random.pick(&[0, 0, 0, 1, 100, 20_000]),
             coalesces: random.percent(70),
+            more_blocks: random.pick(&[0, 0, 0, 1, 15]),
+            hides_version: random.percent(30),
         }
     }
 }
@@ -277,13 +282,14 @@ impl Case {
         let mut server = Server::random(random);
         let served = random.percent(50).then(|| Served::random(random));
         if served.is_some() {
-            // What only a client here does, and a server of TLS 1.3 only.
+            // What only a client here does.
             client.greases.clear();
             (client.limit, client.starts_early, client.starts_always) = (None, false, false);
             (client.hides_ticket, client.renegotiates, server.fragment) = (false, true, 0);
-            server.versions = vec![NEW];
-            if !server.ciphers.contains("TLS_") {
-                server.ciphers = format!("{}:{}", random.pick(&SUITES[..NEW_SUITES]).1, server.ciphers);
+            if !server.has_suites() {
+                let new = server.versions.contains(&NEW);
+                let all = if new { &SUITES[..NEW_SUITES] } else { &SUITES[NEW_SUITES..] };
+                server.ciphers = format!("{}:{}", random.pick(all).1, server.ciphers);
             }
         }
         let steps = (0..random.below(5)).map(|_| Step::random(random)).collect();
@@ -322,6 +328,8 @@ impl Case {
             with(&|own| own.served = change(&|own| own.is_ahead = false));
             with(&|own| own.served = change(&|own| own.padding = 0));
             with(&|own| own.served = change(&|own| own.coalesces = true));
+            with(&|own| own.served = change(&|own| own.more_blocks = 0));
+            with(&|own| own.served = change(&|own| own.hides_version = false));
         }
         with(&|own| own.connections = 1);
         with(&|own| own.connections = own.connections.min(2));
@@ -416,7 +424,7 @@ impl Case {
                 && !client.schemes.is_empty()
                 && !own.server.kinds.is_empty()
                 && !own.server.versions.is_empty()
-                && (own.served.is_none() || own.server.ciphers.contains("TLS_"))
+                && (own.served.is_none() || own.server.has_suites())
                 && client.versions.contains(&NEW) == client.suites.iter().any(is_new)
                 && client.versions.contains(&OLD) == client.suites.iter().any(|suite| !is_new(suite))
         });
@@ -483,6 +491,12 @@ impl Client {
 }
 
 impl Server {
+    /// Whether it has a suite for TLS 1.3, if it speaks that, and else one for TLS 1.2.
+    fn has_suites(&self) -> bool {
+        let is_new = self.versions.contains(&NEW);
+        self.ciphers.split(':').any(|name| name.starts_with("TLS_") == is_new)
+    }
+
     fn random(random: &mut Random) -> Server {
         let kinds = random.some(&KINDS).into_iter().map(|own| random.pick(own).to_string()).collect();
         let suites = if random.percent(50) { SUITES.to_vec() } else { random.some(&SUITES) };

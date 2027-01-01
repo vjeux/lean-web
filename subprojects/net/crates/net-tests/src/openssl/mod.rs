@@ -1,9 +1,10 @@
 //! Connections that nobody wrote (`case`), between the client of TLS here and a server of OpenSSL. Both ends have to come to the same: the version, the suite, the
 //! protocol, whether a session goes on, the value of an exporter, and all bytes that were sent. The server has to see the same of this client as of Node's own one
 //! with the same settings, also the alert when it fails. And where a bit of what the server sends is changed on its way, nothing wrong may be taken as right. Half of the cases have
-//! the two the other way round (`served`): the server of TLS 1.3 here, and Node's client.
+//! the two the other way round (`served`): the server here, and Node's client.
 
 mod case;
+mod hello;
 mod offer;
 mod served;
 mod sides;
@@ -13,6 +14,7 @@ use anyhow::Result;
 use crate::compare::{Comparison, Options};
 use crate::random::Random;
 use case::{Case, NEW, OLD};
+pub use hello::Greeting;
 pub use offer::{Offer, lines, lines_there, node};
 use sides::{Connection, Event, Ran, Reference, Sides, show};
 

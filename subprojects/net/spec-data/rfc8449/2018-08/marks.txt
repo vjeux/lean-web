@@ -6,7 +6,7 @@
   The ExtensionData of the "record_size_limit" extension is
 4/3 Net.Tls12.Direction.unseal
   The value of RecordSizeLimit is the maximum size of record in octets that
-4/4 Net.Tls12.Connection.write, Net.Tls13.Channel.write
+4/4 Net.Tls12.Channel.write, Net.Tls13.Channel.write
   This value is used to limit the size of records that are created when
 4/6 Net.Tls13.plainRecords
   Unprotected messages are not subject to this limit.
@@ -50,9 +50,9 @@
   An endpoint MUST treat receipt of a smaller value as a fatal error and
 4/27 Net.Tls13.Connection.perform, Net.Tls13.Server.encrypted
   In TLS 1.3, the server sends the "record_size_limit" extension in the
-4/28 Net.Tls12.Connection.perform
+4/28 Net.Tls12.Connection.limits, Net.Tls12.Server.limits
   During renegotiation or resumption, the record size limit is
-4/30 Net.Tls12.Connection.perform
+4/30 Net.Tls12.Connection.limits, Net.Tls12.Server.limits
   This admits the possibility that the extension might not be negotiated
 4/31 reader
   The Path Maximum Transmission Unit (PMTU) in DTLS also limits the size of
@@ -78,7 +78,7 @@
   In TLS 1.2, block ciphers allow from 1 to 256 octets of padding.
 4.1/5 Net.Tls12.Suite.mostMore
   When a limit lower than the protocol-defined limit is advertised, a
-4.1/6 Net.Tls12.Suite.mostMore, Net.Tls12.Connection.write
+4.1/6 Net.Tls12.Suite.mostMore, Net.Tls12.Channel.write
   An endpoint MUST NOT add padding to records that would cause the
 4.1/7 reader
   For example, TLS_RSA_WITH_AES_128_CBC_SHA has 16-octet blocks and a

@@ -86,9 +86,7 @@ structure Choices where
   /-- Whether there are other handshakes once the client has said who it is. They "may alternatively offer the option to disable
   renegotiation once the client certificate has been authenticated" (RFC 5746, 5). -/
   renegotiatesIdentified : Bool := true
-  /-- How many blocks of padding a record has beyond those that it needs, in CBC mode: "Lengths longer than necessary might be
-  desirable to frustrate attacks on a protocol that are based on analysis of the lengths of exchanged messages" (RFC 5246,
-  6.2.3.2). -/
+  /-- How many blocks of padding a record has beyond those that it needs (`Channel.moreBlocks`). -/
   moreBlocks : Nat := 0
   /-- Whether a signature of RSASSA-PKCS1-v1_5 can leave out the parameters of its hash (`checkSigned`), as RFC 5246, 4.7
   says. -/
@@ -205,10 +203,10 @@ def Client.transcript (own : Client) : Bytes :=
 def Suite.isEphemeral (own : Suite) : Bool :=
   own.exchange != .rsa
 
-/-- A handshake message of the client with its type and length (RFC 5246, 7.4). -/
-def writeMessage (type : Tls.HandshakeType) (body : Handshake.Body) (exchange : Tls.KeyExchangeAlgorithm := .rsa) :
-    Except Failure Bytes :=
-  sure ((Handshake.codec exchange .explicit .anonymous 12).write { msg_type := type, body }).toOption
+/-- A handshake message with its type and length (RFC 5246, 7.4). -/
+def writeMessage (type : Tls.HandshakeType) (body : Handshake.Body) (exchange : Tls.KeyExchangeAlgorithm := .rsa)
+    (signature : Tls.SignatureAlgorithm := .anonymous) : Except Failure Bytes :=
+  sure ((Handshake.codec exchange .explicit signature 12).write { msg_type := type, body }).toOption
 
 /-! ## The ServerHello -/
 

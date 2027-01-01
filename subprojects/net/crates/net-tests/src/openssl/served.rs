@@ -4,7 +4,7 @@
 use anyhow::{Result, ensure};
 use serde_json::{Value, json};
 
-use super::case::{Case, Change, GROUPS, NEW, SCHEMES, SUITES, Served, Step};
+use super::case::{Case, Change, GROUPS, NEW, OLD, SCHEMES, SUITES, Served, Step};
 use super::sides::{Connection, Event, LABEL, Ran, Reference, References, Said, Serves, Sides};
 use crate::random::Random;
 use crate::sides::show_hex;
@@ -12,9 +12,11 @@ use crate::sides::show_hex;
 /// The random value of a HelloRetryRequest (RFC 9846, 4.2.3), behind the head of its record and its message.
 const RETRY: [u8; 8] = [0xcf, 0x21, 0xad, 0x74, 0xe5, 0x9a, 0x61, 0x11];
 const RETRY_AT: usize = 11;
+/// The scheme that `node.js` signs its certificates with.
+const SIGNED: u16 = 0x0403;
 
 /// The numbers of a list of OpenSSL's names.
-fn numbers(list: &str, of: &[(u16, &str)]) -> Vec<u16> {
+pub(super) fn numbers(list: &str, of: &[(u16, &str)]) -> Vec<u16> {
     list.split(':')
         .filter_map(|name| of.iter().find(|(_, own)| *own == name))
         .map(|(number, _)| *number)
@@ -34,9 +36,19 @@ fn told(case: &Case, served: &Served, keys: &[Value], own: Option<&Value>, seed:
     let schemes: Vec<u16> = SCHEMES.iter().map(|(number, _)| *number).collect();
     let wish =
         json!({ "schemes": schemes, "authorities": [authority], "isNeeded": server.certificate == "needed" });
+    // A suite belongs to one version, and Node takes the older version out of a server that has no suite for it (`lib/internal/tls/secure-context.js`).
+    let all = numbers(&server.ciphers, &SUITES);
+    let has_old = all.iter().any(|suite| suite >> 8 != 0x13);
+    let versions: Vec<u16> = server
+        .versions
+        .iter()
+        .copied()
+        .filter(|own| *own != OLD || has_old || server.versions.len() == 1)
+        .collect();
+    let is_spoken = |suite: &u16| versions.contains(if suite >> 8 == 0x13 { &NEW } else { &OLD });
     let mut told = json!({
-        "ask": "serve", "seed": show_hex(seed), "now": 0, "versions": [NEW],
-        "suites": numbers(&server.ciphers, &SUITES).into_iter().filter(|own| own >> 8 == 0x13).collect::<Vec<_>>(),
+        "ask": "serve", "seed": show_hex(seed), "now": 0, "versions": versions,
+        "suites": all.into_iter().filter(is_spoken).collect::<Vec<_>>(),
         "groups": numbers(&server.groups, &GROUPS),
         "protocols": server.protocols, "keys": keys.collect::<Vec<_>>(), "known": own.into_iter().collect::<Vec<_>>(),
         "service": {
@@ -44,8 +56,12 @@ fn told(case: &Case, served: &Served, keys: &[Value], own: Option<&Value>, seed:
             "isStateless": served.forgets, "tickets": if server.has_tickets { served.tickets } else { 0 },
         },
         "records": { "padding": served.padding, "coalesces": served.coalesces },
-        // OpenSSL's server takes a ticket as often as it comes.
-        "tickets": { "isAhead": served.is_ahead, "once": false },
+        // What OpenSSL's server does where a text leaves it open.
+        "choices": {
+            "renegotiates": true, "signsWithSha1": false, "groupsFirst": false, "hidesVersion": served.hides_version, "moreBlocks": served.more_blocks,
+        },
+        // It takes a ticket as often as it comes, and without tickets it has sessions of its own.
+        "tickets": { "isAhead": served.is_ahead, "once": false, "isOlder": server.has_tickets, "isKept": !server.has_tickets },
         "cookies": served.cookies, "provesAddress": served.proves_address,
         "exports": { "label": LABEL, "size": 32 },
     });
@@ -183,7 +199,7 @@ impl<'a> Talk<'a> {
         self.own.crash.is_some() || is_over(&self.own.ours) || is_over(&self.own.theirs)
     }
 
-    fn step(&mut self, step: Step) -> Result<()> {
+    fn step(&mut self, step: Step, version: u16) -> Result<()> {
         match step {
             Step::Send(size) => {
                 self.is_waiting = false;
@@ -197,14 +213,25 @@ impl<'a> Talk<'a> {
                 self.own.from_server.0.extend(bytes);
             }
             // The client answers with new keys of its own when it sends the next time, and until then nobody may ask again.
-            Step::Update => {
+            Step::Update if version == NEW => {
                 let asks = !self.is_waiting;
                 self.is_waiting = true;
                 self.server(json!({ "ask": "update", "asks": asks }))?;
             }
             // Another ticket.
-            Step::Renew if self.case.server.has_tickets => self.server(json!({ "ask": "ticket" }))?,
-            Step::Renew | Step::Asked => {}
+            Step::Renew if version == NEW && self.case.server.has_tickets => {
+                self.server(json!({ "ask": "ticket" }))?
+            }
+            // Another handshake, which the client begins, or the server asks for.
+            Step::Renew if version == OLD => {
+                self.own.handshakes += 1;
+                self.client(&json!({ "ask": "renegotiate" }))?;
+            }
+            Step::Asked if version == OLD => {
+                self.own.handshakes += 1;
+                self.server(json!({ "ask": "renew" }))?;
+            }
+            Step::Update | Step::Renew | Step::Asked => {}
         }
         self.settle()
     }
@@ -214,10 +241,14 @@ impl<'a> Talk<'a> {
         self.client(&json!({ "ask": "connect", "client": client, "again": self.number > 0 }))?;
         self.settle()?;
         self.own.first = (self.own.ours.len(), self.own.theirs.len());
-        if self.own.ours.iter().any(Event::is_complete) {
+        let version = self.own.ours.iter().find_map(|event| match event {
+            Event::Complete { version, .. } => Some(*version),
+            _ => None,
+        });
+        if let Some(version) = version {
             for step in &self.case.steps {
                 if !self.is_over() {
-                    self.step(*step)?;
+                    self.step(*step, version)?;
                 }
             }
             if !self.is_over() {
@@ -237,9 +268,9 @@ pub fn wrong(case: &Case, served: &Served, ran: &Ran, i: usize, own: &Connection
     }
     let can_wait = case.change.is_some();
     let is_strange = |event: &Event| match event {
-        Event::NoService | Event::Endless | Event::Older => true,
+        Event::NoService | Event::Endless => true,
         // A client without a way to use keys gets no tickets, which none of OpenSSL's is.
-        Event::CannotSend | Event::NoTicket => !can_wait,
+        Event::CannotSend | Event::NoTicket | Event::NoRenewal | Event::Refused => !can_wait,
         _ => false,
     };
     if own.ours.iter().any(is_strange) {
@@ -279,6 +310,9 @@ pub fn wrong(case: &Case, served: &Served, ran: &Ran, i: usize, own: &Connection
         events.iter().filter(is_seen).map(Event::plain).collect::<Vec<_>>()
     };
     let (came, expected) = (plain(&own.theirs[..own.first.1]), plain(&reference.ours));
+    if came != expected && is_by_the_text(case, own, reference) {
+        return None;
+    }
     if came != expected {
         let is_signed = |events: &[Event]| {
             events.iter().any(|event| matches!(event, Event::Failed { is_ours: true, .. }))
@@ -302,6 +336,39 @@ pub fn wrong(case: &Case, served: &Served, ran: &Ran, i: usize, own: &Connection
         return Some(what);
     }
     (!own.is_well()).then_some("the connection did not go on to its end")
+}
+
+/// Where the two servers differ in TLS 1.2 and ours does what the text says (`DIFFERENCES.md`, "Node"):
+///
+/// - "all certificates provided by the server MUST be signed by a hash/signature algorithm pair that appears in that extension" (RFC 5246, 7.4.2), and OpenSSL's does not
+///   look at that. Every certificate here is signed with the one scheme.
+/// - A server "that selects an FFDHE cipher suite MUST select one of the client's offered groups" where the client names finite fields (RFC 7919, 4), and OpenSSL's has
+///   a prime of its own for everybody. Without a suite that is left the client gets `insufficient_security`, whatever else is wrong, and of OpenSSL's server the
+///   alert 40.
+/// - "[T]he server MUST check any candidate cipher suites against the "signature_algorithms" extension before selecting them" (RFC 5246, 7.4.3). OpenSSL's selects one
+///   and looks then, so that it has none where another suite was good, or where an exchange with RSA has no signature of the server.
+fn is_by_the_text(case: &Case, own: &Connection, reference: &Reference) -> bool {
+    if case.client.versions.contains(&NEW) && case.server.versions.contains(&NEW) {
+        return false;
+    }
+    let fails = |events: &[Event], ours: bool, number: u8| {
+        events.iter().any(|event| matches!(event, Event::Failed { is_ours, alert, .. } if *is_ours == ours && *alert == Some(number)))
+    };
+    let first = &own.ours[..own.first.0];
+    let fields: Vec<u16> =
+        case.client.groups.iter().copied().filter(|group| (256..512).contains(group)).collect();
+    let has_field = numbers(&case.server.groups, &GROUPS).iter().any(|group| fields.contains(group));
+    let is_signed = case.client.schemes.contains(&SIGNED);
+    let has_exchange = |events: &[Event], name: &str| {
+        events
+            .iter()
+            .any(|event| matches!(event.plain(), Event::Complete { name: own, .. } if own.starts_with(name)))
+    };
+    let is_other_prime = has_exchange(&reference.theirs, "DHE") && !has_exchange(first, "DHE");
+    let is_late = |event: &Event| matches!(event, Event::Failed { why, .. } if why == "ERR_SSL_NO_SUITABLE_SIGNATURE_ALGORITHM");
+    !is_signed && (fails(first, true, 40) || fails(first, true, 71))
+        || !fields.is_empty() && !has_field && (is_other_prime || fails(first, true, 71))
+        || reference.theirs.iter().any(is_late)
 }
 
 /// The alert that the server says is the one that the client got.

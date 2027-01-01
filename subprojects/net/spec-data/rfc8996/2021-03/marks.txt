@@ -8,18 +8,24 @@
   Any other version of TLS is more secure than TLS 1.0.
 4/4 reader
   While TLS 1.0 can be configured to prevent some types of interception,
+4/6 Net.Tls12.Server.writeHello, Net.Tls13.Service.version
+  Similarly, servers MUST NOT send a ServerHello with
 4/7 Net.Tls13.Client.older
   Any party receiving a Hello message with the protocol version set to
 4/8 reader
   Historically, TLS specifications were not clear on what the record layer
 4/9 reader
   Appendix E of [RFC5246] notes that TLSPlaintext.version could be selected
+4/10 Net.Tls13.RecordChoices.takesVersion, Net.Tls13.Service.version
+  That guidance is still applicable; therefore, TLS servers MUST accept any
 5/1 Net.Tls13.Client.older
   TLS 1.1 MUST NOT be used.
 5/2 Net.Tls13.Client.older
   Negotiation of TLS 1.1 from any version of TLS MUST NOT be permitted.
 5/3 Net.Tls13.Client.older
   Pragmatically, clients MUST NOT send a ClientHello with
+5/4 Net.Tls12.Server.writeHello, Net.Tls13.Service.version
+  Similarly, servers MUST NOT send a ServerHello with
 5/5 Net.Tls13.Client.older
   Any party receiving a Hello message with the protocol version set to
 5/6 reader
@@ -32,3 +38,5 @@
   Historically, TLS specifications were not clear on what the record layer
 5/10 reader
   Appendix E of [RFC5246] notes that TLSPlaintext.version could be selected
+5/11 Net.Tls13.RecordChoices.takesVersion, Net.Tls13.Service.version
+  That guidance is still applicable; therefore, TLS servers MUST accept any

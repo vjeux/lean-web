@@ -12,9 +12,14 @@
 # of what came after that version (spec 004 FR16). It is written by hand, and stays as long as the
 # run says the same.
 
+run rfc5246
 run rfc7838
+run rfc7919
 run rfc8336
+run rfc8422
+run rfc8449
 run rfc8996
 run rfc9112
 run rfc9113
 run rfc9325
+run rfc9846

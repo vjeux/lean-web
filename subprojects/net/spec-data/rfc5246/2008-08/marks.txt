@@ -344,7 +344,7 @@
   In order to allow extension of the TLS protocol, additional record
 6/7 reader
   New record content type values are assigned by IANA in the TLS Content
-6/8 Net.Tls12.Connection.write
+6/8 Net.Tls12.Channel.write
   Implementations MUST NOT send record types not defined in this document
 6/10 reader
   Any protocol designed for use over TLS must be carefully designed to deal
@@ -360,13 +360,13 @@
   It specifies a compression algorithm, an encryption algorithm, and a MAC
 6.1/3 Net.Tls12.Direction
   In addition, the parameters for these algorithms are known: the MAC key
-6.1/4 Net.Tls12.Connection.takeRecord, Net.Tls12.Connection.write
+6.1/4 Net.Tls12.Channel.unprotect, Net.Tls12.Channel.write
   Logically, there are always four connection states outstanding: the
-6.1/5 Net.Tls12.Connection.takeRecord, Net.Tls12.Connection.write
+6.1/5 Net.Tls12.Channel.unprotect, Net.Tls12.Channel.write
   All records are processed under the current read and write states.
-6.1/6 Net.Tls12.Connection.perform
+6.1/6 Net.Tls12.Channel.writeWith, Net.Tls12.Channel.readWith
   The security parameters for the pending states can be set by the TLS
-6.1/8 Net.Tls12.Connection.write, Net.Tls12.Connection.takeRecord
+6.1/8 Net.Tls12.Channel.write, Net.Tls12.Channel.unprotect
   The initial current state always specifies that no encryption,
 6.1/9 head
   The security parameters for a TLS Connection read and write state are set
@@ -388,9 +388,9 @@
   This specification must include all information the algorithm requires to
 6.1/18 Net.Tls12.masterSecret, Net.Tls12.extendedMasterSecret
   master secret A 48-byte secret shared between the two peers in the
-6.1/19 Net.Tls12.Client
+6.1/19 Net.Tls12.Client, Net.Tls12.Server
   client random A 32-byte value provided by the client.
-6.1/20 Net.Tls12.Client
+6.1/20 Net.Tls12.Client, Net.Tls12.Server
   server random A 32-byte value provided by the server.
 6.1/21 head
   These parameters are defined in the presentation language as:
@@ -402,7 +402,7 @@
   The client write parameters are used by the server when receiving and
 6.1/33 Net.Tls12.Suite.keys
   The algorithm used for generating these items from the security
-6.1/34 Net.Tls12.Connection.perform
+6.1/34 Net.Tls12.Channel.writeWith, Net.Tls12.Channel.readWith
   Once the security parameters have been set and the keys have been
 6.1/35 Net.Tls12.Direction
   These current states MUST be updated for each record processed.
@@ -426,7 +426,7 @@
   A sequence number is incremented after each record: specifically, the
 6.2/1 reader
   The TLS record layer receives uninterpreted data from higher layers in
-6.2.1/1 Net.Tls12.Connection.write
+6.2.1/1 Net.Tls12.Channel.write
   The record layer fragments information blocks into TLSPlaintext records
 6.2.1/6 Net.Tls12.TLSPlaintext.codec
   type The higher-level protocol used to process the enclosed fragment.
@@ -444,19 +444,19 @@
   See Appendix E for discussion about what record layer version number
 6.2.1/13 Net.Tls12.TLSPlaintext.codec
   length The length (in bytes) of the following TLSPlaintext.fragment.
-6.2.1/14 Net.Tls12.readRecord, Net.Tls12.Connection.write
+6.2.1/14 Net.Tls12.readRecord, Net.Tls12.Channel.write
   The length MUST NOT exceed 2^14.
 6.2.1/15 Net.Tls12.TLSPlaintext.codec
   fragment The application data.
 6.2.1/16 reader
   This data is transparent and treated as an independent block to be dealt
-6.2.1/18 Net.Tls12.Connection.send
+6.2.1/18 Net.Tls12.Connection.send, Net.Tls12.ServerConnection.send
   Zero-length fragments of Application data MAY be sent as they are
 6.2.1/20 reader
   Application data is generally of lower precedence for transmission than
-6.2.1/21 Net.Tls12.Connection.write
+6.2.1/21 Net.Tls12.Channel.write
   However, records MUST be delivered to the network in the same order as
-6.2.1/22 Net.Tls12.Connection.takeContent, Net.Tls12.Connection.takeMessage
+6.2.1/22 Net.Tls12.Connection.takeContent, Net.Tls12.ServerConnection.takeContent
   Recipients MUST receive and process interleaved application layer traffic
 6.2.2/1 Net.Tls12.Client.start
   All records are compressed using the compression algorithm defined in the
@@ -506,7 +506,7 @@
   MAC The MAC algorithm specified by SecurityParameters.mac_algorithm.
 6.2.3.1/8 Net.Tls12.GenericStreamCipher.Plain.codec
   Note that the MAC is computed before encryption.
-6.2.3.1/11 Net.Tls12.Connection.write, Net.Tls12.Connection.takeRecord
+6.2.3.1/11 Net.Tls12.Channel.write, Net.Tls12.Channel.unprotect
   If the cipher suite is TLS_NULL_WITH_NULL_NULL, encryption consists of
 6.2.3.1/12 Net.Tls12.GenericStreamCipher.Plain.codec
   For both null and stream ciphers, TLSCiphertext.length is
@@ -624,43 +624,43 @@
   TLS has three subprotocols that are used to allow peers to agree upon
 7/2 head
   The Handshake Protocol is responsible for negotiating a session, which
-7/3 Net.Tls12.Session
+7/3 Net.Tls12.Session, Net.Tls12.Kept
   session identifier An arbitrary byte sequence chosen by the server to
-7/4 Net.Tls12.Session
+7/4 Net.Tls12.Session, Net.Tls12.Kept.chain
   peer certificate X509v3 [PKIX] certificate of the peer.
 7/6 Net.Tls12.Client.start
   compression method The algorithm used to compress data prior to
-7/7 Net.Tls12.Session
+7/7 Net.Tls12.Session, Net.Tls12.Kept.suite
   cipher spec Specifies the pseudorandom function (PRF) used to generate
-7/8 Net.Tls12.Session
+7/8 Net.Tls12.Session, Net.Tls12.Kept.suite
   It also defines cryptographic attributes such as the mac_length.
 7/9 reader
   (See Appendix A.6 for formal definition.)
-7/10 Net.Tls12.Session
+7/10 Net.Tls12.Session, Net.Tls12.Kept.master
   master secret 48-byte secret shared between the client and server.
-7/11 Net.Tls12.Session
+7/11 Net.Tls12.Session, Net.Tls12.Kept.isAlive
   is resumable A flag indicating whether the session can be used to
-7/12 Net.Tls12.Client.finish, Net.Tls12.Client.takeFinished
+7/12 Net.Tls12.Client.finish, Net.Tls12.Client.takeFinished, Net.Tls12.Server.takeKeyExchange
   These items are then used to create security parameters for use by the
 7.1/1 reader
   The change cipher spec protocol exists to signal transitions in ciphering
 7.1/2 Net.Tls12.ChangeCipherSpec.codec
   The protocol consists of a single message, which is encrypted and
-7.1/5 Net.Tls12.Connection.perform
+7.1/5 Net.Tls12.Channel.writeWith
   The ChangeCipherSpec message is sent by both the client and the server to
-7.1/6 Net.Tls12.Client.takeChange
+7.1/6 Net.Tls12.Channel.readWith
   Reception of this message causes the receiver to instruct the record
 7.1/8 reader
   (See Section 6.1.)
-7.1/9 Net.Tls12.Connection.perform
+7.1/9 Net.Tls12.Client.finish, Net.Tls12.Server.sayFinished
   The ChangeCipherSpec message is sent during the handshake after the
-7.1/10 Net.Tls12.Connection.canSend
+7.1/10 Net.Tls12.Connection.canSend, Net.Tls12.ServerConnection.canSend
   Note: If a rehandshake occurs while data is flowing on a connection, the
-7.1/11 Net.Tls12.Connection.canSend
+7.1/11 Net.Tls12.Connection.canSend, Net.Tls12.ServerConnection.canSend
   However, once the ChangeCipherSpec has been sent, the new CipherSpec MUST
 7.1/12 reader
   The first side to send the ChangeCipherSpec does not know that the other
-7.1/13 Net.Tls12.Connection.received
+7.1/13 Net.Tls12.Connection.received, Net.Tls12.ServerConnection.received
   Thus, a small window of time, during which the recipient must buffer the
 7.1/14 reader
   In practice, with modern machines this interval is likely to be fairly
@@ -668,31 +668,31 @@
   One of the content types supported by the TLS record layer is the alert
 7.2/2 Net.Tls.Alert.codec
   Alert messages convey the severity of the message (warning or fatal) and
-7.2/3 Net.Tls12.Connection.lost
+7.2/3 Net.Tls12.Connection.lost, Net.Tls12.ServerConnection.lost
   Alert messages with a level of fatal result in the immediate termination
-7.2/4 Net.Tls12.Connection.lost
+7.2/4 Net.Tls12.Connection.lost, Net.Tls12.ServerConnection.lost, Net.Tls12.Sessions.forget
   In this case, other connections corresponding to the session may
-7.2/5 Net.Tls12.Connection.alert
+7.2/5 Net.Tls12.Channel.alert
   Like other messages, alert messages are encrypted and compressed, as
-7.2.1/2 Net.Tls12.Connection.close
+7.2.1/2 Net.Tls12.Channel.close
   Either party may initiate the exchange of closing messages.
-7.2.1/3 Net.Tls12.Connection.close
+7.2.1/3 Net.Tls12.Channel.close
   close_notify This message notifies the recipient that the sender will not
 7.2.1/4 reader
   Note that as of TLS 1.1, failure to properly close a connection no longer
 7.2.1/5 reader
   This is a change from TLS 1.0 to conform with widespread implementation
-7.2.1/6 Net.Tls12.Connection.close
+7.2.1/6 Net.Tls12.Channel.close
   Either party may initiate a close by sending a close_notify alert.
-7.2.1/7 Net.Tls12.Connection.takeAlert
+7.2.1/7 Net.Tls12.Channel.end_
   Any data received after a closure alert is ignored.
-7.2.1/9 Net.Tls12.Connection.takeAlert
+7.2.1/9 Net.Tls12.Channel.end_
   The other party MUST respond with a close_notify alert of its own and
-7.2.1/10 Net.Tls12.Connection.close
+7.2.1/10 Net.Tls12.Channel.close
   It is not required for the initiator of the close to wait for the
-7.2.1/11 Net.Tls12.Connection.takeAlert
+7.2.1/11 Net.Tls12.Connection.takeAlert, Net.Tls12.ServerConnection.takeAlert
   If the application protocol using TLS provides that any data may be
-7.2.1/12 Net.Tls12.Connection.close
+7.2.1/12 Net.Tls12.Channel.close
   If the application protocol will not transfer any additional data, but
 7.2.1/13 reader
   No part of this standard should be taken to dictate the manner in which a
@@ -700,15 +700,15 @@
   Note: It is assumed that closing a connection reliably delivers pending
 7.2.2/1 reader
   Error handling in the TLS Handshake protocol is very simple.
-7.2.2/2 Net.Tls12.Connection.fail, Net.Tls12.Connection.alert
+7.2.2/2 Net.Tls12.Connection.fail, Net.Tls12.ServerConnection.fail, Net.Tls12.Channel.alert
   When an error is detected, the detecting party sends a message to the
-7.2.2/3 Net.Tls12.Connection.lost
+7.2.2/3 Net.Tls12.Connection.lost, Net.Tls12.ServerConnection.lost
   Upon transmission or receipt of a fatal alert message, both parties
-7.2.2/7 Net.Tls12.Connection.fail, Net.Tls12.Connection.alert
+7.2.2/7 Net.Tls12.Connection.fail, Net.Tls12.ServerConnection.fail, Net.Tls12.Channel.alert
   For all errors where an alert level is not explicitly specified, the
-7.2.2/8 Net.Tls12.Connection.fail, Net.Tls12.Connection.alert
+7.2.2/8 Net.Tls12.Channel.alert
   If the implementation chooses to send an alert but intends to close the
-7.2.2/9 Net.Tls12.Connection.takeAlert
+7.2.2/9 Net.Tls12.alertOf
   If an alert with a level of warning is sent and received, generally the
 7.2.2/11 reader
   Given this, the sending party cannot, in general, know how the receiving
@@ -718,7 +718,7 @@
   For example, if a peer decides to accept an expired certificate (perhaps
 7.2.2/14 head
   The following error alerts are defined:
-7.2.2/15 Net.Tls12.Connection.takeContent, Net.Tls12.Client.receive
+7.2.2/15 Net.Tls12.Connection.takeContent, Net.Tls12.Client.receive, Net.Tls12.ServerConnection.takeContent, Net.Tls12.Server.receive
   unexpected_message An inappropriate message was received.
 7.2.2/17 Net.Tls12.Direction.unseal
   bad_record_mac This alert is returned if a record is received with an
@@ -726,7 +726,7 @@
   This alert also MUST be returned if an alert is sent because a
 7.2.2/20 reader
   decryption_failed_RESERVED This alert was used in some earlier versions
-7.2.2/21 Net.Tls12.Connection.alert
+7.2.2/21 Net.Tls12.Channel.alert
   It MUST NOT be sent by compliant implementations.
 7.2.2/22 Net.Tls12.readRecord, Net.Tls12.Direction.unseal
   record_overflow A TLSCiphertext record was received that had a length
@@ -738,7 +738,7 @@
   This is a fatal error.
 7.2.2/28 Net.Tls.AlertDescription.codec
   no_certificate_RESERVED This alert was used in SSLv3 but not any version
-7.2.2/29 Net.Tls12.Connection.alert
+7.2.2/29 Net.Tls12.Channel.alert
   It MUST NOT be sent by compliant implementations.
 7.2.2/30 Net.Tls13.Problem.alert
   bad_certificate A certificate was corrupt, contained signatures that did
@@ -764,13 +764,13 @@
   This message is always fatal.
 7.2.2/41 Net.Tls13.parseAs
   decode_error A message could not be decoded because some field was out of
-7.2.2/43 Net.Tls12.checkSigned, Net.Tls12.Client.takeFinished
+7.2.2/43 Net.Tls12.checkSigned, Net.Tls12.Client.takeFinished, Net.Tls12.Server.takeFinished
   decrypt_error A handshake cryptographic operation failed, including being
 7.2.2/44 Net.Tls12.alwaysFatal
   This message is always fatal.
 7.2.2/45 Net.Tls.AlertDescription.codec
   export_restriction_RESERVED This alert was used in some earlier versions
-7.2.2/46 Net.Tls12.Connection.alert
+7.2.2/46 Net.Tls12.Channel.alert
   It MUST NOT be sent by compliant implementations.
 7.2.2/47 Net.Tls13.Client.older
   protocol_version The protocol version the client has attempted to
@@ -786,21 +786,21 @@
   internal_error An internal error unrelated to the peer or the correctness
 7.2.2/53 Net.Tls12.alwaysFatal
   This message is always fatal.
-7.2.2/54 Net.Tls12.Connection.close
+7.2.2/54 Net.Tls12.Channel.close
   user_canceled This handshake is being canceled for some reason unrelated
-7.2.2/55 Net.Tls12.Connection.close
+7.2.2/55 Net.Tls12.Channel.close
   If the user cancels an operation after the handshake is complete, just
-7.2.2/57 Net.Tls12.Connection.close
+7.2.2/57 Net.Tls12.Channel.alert
   This message is generally a warning.
-7.2.2/58 Net.Tls12.Connection.takeMessage
+7.2.2/58 Net.Tls12.Connection.takeMessage, Net.Tls12.ServerConnection.takeMessage
   no_renegotiation Sent by the client in response to a hello request or by
-7.2.2/59 Net.Tls12.Connection.takeMessage
+7.2.2/59 Net.Tls12.Connection.takeMessage, Net.Tls12.ServerConnection.takeMessage
   Either of these would normally lead to renegotiation; when that is not
 7.2.2/60 reader
   At that point, the original requester can decide whether to proceed with
 7.2.2/61 reader
   One case where this would be appropriate is where a server has spawned a
-7.2.2/62 Net.Tls12.Connection.takeMessage
+7.2.2/62 Net.Tls12.Channel.alert
   This message is always a warning.
 7.2.2/63 Net.Tls12.checkExtensions
   unsupported_extension sent by clients that receive an extended server
@@ -814,17 +814,17 @@
   When a TLS client and server first start communicating, they agree on a
 7.3/3 head
   The TLS Handshake Protocol involves the following steps:
-7.3/4 Net.Tls12.Client.start
+7.3/4 Net.Tls12.Client.start, Net.Tls12.Server.answer
   - Exchange hello messages to agree on algorithms, exchange random values,
-7.3/5 Net.Tls12.Client.start
+7.3/5 Net.Tls12.Client.start, Net.Tls12.Server.answer
   - Exchange the necessary cryptographic parameters to allow the client and
-7.3/6 Net.Tls12.Client.certified
+7.3/6 Net.Tls12.Client.certified, Net.Tls12.Server.certified
   - Exchange certificates and cryptographic information to allow the client
-7.3/7 Net.Tls12.Client.finish
+7.3/7 Net.Tls12.Client.finish, Net.Tls12.Server.takeKeyExchange
   - Generate a master secret from the premaster secret and exchanged random
-7.3/8 Net.Tls12.Client.finish
+7.3/8 Net.Tls12.Client.finish, Net.Tls12.Server.takeKeyExchange
   - Provide security parameters to the record layer.
-7.3/9 Net.Tls12.Client.takeFinished
+7.3/9 Net.Tls12.Client.takeFinished, Net.Tls12.Server.takeFinished
   - Allow the client and server to verify that their peer has calculated
 7.3/10 reader
   Note that higher layers should not be overly reliant on whether TLS
@@ -836,26 +836,30 @@
   The fundamental rule is that higher levels must be cognizant of what
 7.3/14 reader
   The TLS protocol is secure in that any cipher suite offers its promised
-7.3/15 Net.Tls12.Client.start
+7.3/15 Net.Tls12.Client.start, Net.Tls12.Server.answer
   These goals are achieved by the handshake protocol, which can be
 7.3/16 reader
   The ClientHello and ServerHello are used to establish security
-7.3/17 Net.Tls12.Client.start
+7.3/17 Net.Tls12.Client.start, Net.Tls12.Server.writeHello
   The ClientHello and ServerHello establish the following attributes:
-7.3/18 Net.Tls12.Client.start
+7.3/18 Net.Tls12.Client.start, Net.Tls12.Server.writeHello
   Additionally, two random values are generated and exchanged:
-7.3/19 Net.Tls12.Client.receive
+7.3/19 Net.Tls12.Client.receive, Net.Tls12.Server.receive
   The actual key exchange uses up to four messages: the server Certificate,
 7.3/20 reader
   New key exchange methods can be created by specifying a format for these
 7.3/21 Net.Tls12.encryptSecret, Net.Tls12.agreeOnField, Net.Tls12.agreeOnCurve
   This secret MUST be quite long; currently defined key exchange methods
-7.3/22 Net.Tls12.Client.takeCertificate
+7.3/22 Net.Tls12.Client.takeCertificate, Net.Tls12.Server.answer
   Following the hello messages, the server will send its certificate in a
-7.3/23 Net.Tls12.Client.takeKeyExchange
+7.3/23 Net.Tls12.Client.takeKeyExchange, Net.Tls12.Server.answer
   Additionally, a ServerKeyExchange message may be sent, if it is required
-7.3/25 Net.Tls12.Client.takeDone
+7.3/24 Net.Tls12.Server.answer
+  If the server is authenticated, it may request a certificate from the
+7.3/25 Net.Tls12.Client.takeDone, Net.Tls12.Server.answer
   Next, the server will send the ServerHelloDone message, indicating that
+7.3/26 Net.Tls12.Stage.OfServer.expected
+  The server will then wait for a client response.
 7.3/28 Net.Tls12.Client.finish
   The ClientKeyExchange message is now sent, and the content of that
 7.3/29 Net.Tls12.Client.finish
@@ -864,7 +868,7 @@
   At this point, a ChangeCipherSpec message is sent by the client, and the
 7.3/31 Net.Tls12.Client.finish
   The client then immediately sends the Finished message under the new
-7.3/32 Net.Tls12.Client.takeFinished
+7.3/32 Net.Tls12.Client.takeFinished, Net.Tls12.Server.sayFinished
   In response, the server will send its own ChangeCipherSpec message,
 7.3/34 reader
   (See flow chart below.)
@@ -872,21 +876,25 @@
   Figure 1.
 7.3/39 head
   Message flow for a full handshake
-7.3/40 Net.Tls12.Stage.expected
+7.3/40 Net.Tls12.Stage.expected, Net.Tls12.Stage.OfServer.expected
   * Indicates optional or situation-dependent messages that are not always
-7.3/41 Net.Tls12.Connection.takeContent
+7.3/41 Net.Tls12.Connection.takeContent, Net.Tls12.ServerConnection.takeContent
   Note: To help avoid pipeline stalls, ChangeCipherSpec is an independent
 7.3/42 Net.Tls12.helloFor
   When the client and server decide to resume a previous session or
 7.3/43 Net.Tls12.helloFor
   The client sends a ClientHello using the Session ID of the session to be
-7.3/46 Net.Tls12.Client.resume, Net.Tls12.Client.takeFinished
+7.3/44 Net.Tls12.Greeting.session?
+  The server then checks its session cache for a match.
+7.3/45 Net.Tls12.Server.resume
+  If a match is found, and the server is willing to re-establish the
+7.3/46 Net.Tls12.Client.resume, Net.Tls12.Client.takeFinished, Net.Tls12.Server.resume
   At this point, both client and server MUST send ChangeCipherSpec messages
-7.3/47 Net.Tls12.Connection.canSend
+7.3/47 Net.Tls12.Connection.canSend, Net.Tls12.ServerConnection.canSend
   Once the re-establishment is complete, the client and server MAY begin to
 7.3/48 head
   (See flow chart below.)
-7.3/49 Net.Tls12.Client.start
+7.3/49 Net.Tls12.Client.start, Net.Tls12.Server.answer
   If a Session ID match is not found, the server generates a new session
 7.3/52 head
   Figure 2.
@@ -898,7 +906,7 @@
   The TLS Handshake Protocol is one of the defined higher-level clients of
 7.4/2 reader
   This protocol is used to negotiate the secure attributes of a session.
-7.4/3 Net.Tls12.Connection.write
+7.4/3 Net.Tls12.Channel.write
   Handshake messages are supplied to the TLS record layer, where they are
 7.4/8 reader
   Note one exception to the ordering: the Certificate message is used twice
@@ -906,15 +914,15 @@
   New handshake message types are assigned by IANA as described in Section
 7.4.1/1 reader
   The hello phase messages are used to exchange security enhancement
-7.4.1/2 Net.Tls12.Connection.write
+7.4.1/2 Net.Tls12.Channel.write
   When a new session begins, the record layer's connection state
-7.4.1/3 Net.Tls12.Connection.renegotiate
+7.4.1/3 Net.Tls12.Connection.renegotiate, Net.Tls12.ServerConnection.takeMessage
   The current connection state is used for renegotiation messages.
 7.4.1.1/1 head
   When this message will be sent:
 7.4.1.1/3 head
   Meaning of this message:
-7.4.1.1/4 Net.Tls12.Connection.takeMessage, Net.Tls12.Connection.renegotiate
+7.4.1.1/4 Net.Tls12.Connection.takeMessage, Net.Tls12.Connection.renegotiate, Net.Tls12.ServerConnection.askAgain
   HelloRequest is a simple notification that the client should begin the
 7.4.1.1/6 reader
   This message is not intended to establish which side is the client or
@@ -922,6 +930,8 @@
   It is the client's job to send a ClientHello at that time.
 7.4.1.1/9 Net.Tls12.Client.receive, Net.Tls13.Client.ignores
   This message will be ignored by the client if the client is currently
+7.4.1.1/11 reader
+  Since handshake messages are intended to have transmission precedence
 7.4.1.1/14 head
   Structure of this message:
 7.4.1.2/1 head
@@ -948,12 +958,16 @@
   The session identifier MAY be from an earlier connection, this
 7.4.1.2/14 reader
   The second option is useful if the client only wishes to update the
-7.4.1.2/15 Net.Tls12.Client.session?
+7.4.1.2/15 Net.Tls12.Client.session?, Net.Tls12.Server.finish
   These independent connections may occur sequentially or simultaneously; a
+7.4.1.2/16 Net.Tls12.Sessions.session?
+  The actual contents of the SessionID are defined by the server.
 7.4.1.2/19 reader
   (Note that the content of the handshake as a whole, including the
 7.4.1.2/20 Net.Tls13.Offer
   The cipher suite list, passed from the client to the server in the
+7.4.1.2/22 Net.Tls12.Greeting.choose
+  The server will select a cipher suite or, if no acceptable choices are
 7.4.1.2/25 Net.Tls13.Offer.hello
   The ClientHello includes a list of compression algorithms supported by
 7.4.1.2/28 Net.Tls12.ClientHello.codec
@@ -992,12 +1006,18 @@
   The actual "Extension" format is defined in Section 7.4.1.4.
 7.4.1.2/46 Net.Tls12.Client.start
   In the event that a client requests additional functionality using
+7.4.1.2/47 Net.Tls13.helloOf, Net.Tls12.greetingOf
+  A server MUST accept ClientHello messages both with and without the
 7.4.1.2/48 Net.Tls12.Connection.takeMessage
   After sending the ClientHello message, the client waits for a ServerHello
 7.4.1.2/49 Net.Tls12.Connection.takeMessage, Net.Tls13.Client.ignores
   Any handshake message returned by the server, except for a HelloRequest,
 7.4.1.3/1 head
   When this message will be sent:
+7.4.1.3/2 Net.Tls12.Server.answer
+  The server will send this message in response to a ClientHello message
+7.4.1.3/3 Net.Tls12.Greeting.choose
+  If it cannot find such a match, it will respond with a handshake failure
 7.4.1.3/4 head
   Structure of this message:
 7.4.1.3/7 Net.Tls13.Client.older
@@ -1006,31 +1026,33 @@
   For this version of the specification, the version is 3.3.
 7.4.1.3/9 reader
   (See Appendix E for details about backward compatibility.)
-7.4.1.3/10 Net.Tls12.Client.start
+7.4.1.3/10 Net.Tls12.Client.start, Net.Tls12.Server.writeHello
   random This structure is generated by the server and MUST be
-7.4.1.3/11 Net.Tls12.Client.start
+7.4.1.3/11 Net.Tls12.Client.start, Net.Tls12.Server.writeHello
   session_id This is the identity of the session corresponding to this
-7.4.1.3/13 Net.Tls12.Client.start, Net.Tls12.Client.resume
+7.4.1.3/12 Net.Tls12.Greeting.session?
+  If the ClientHello.session_id was non-empty, the server will look in its
+7.4.1.3/13 Net.Tls12.Client.start, Net.Tls12.Client.resume, Net.Tls12.Server.resume
   If a match is found and the server is willing to establish the new
-7.4.1.3/15 Net.Tls12.Client.start
+7.4.1.3/15 Net.Tls12.Client.start, Net.Tls12.Server.answer
   Otherwise, this field will contain a different value identifying the new
-7.4.1.3/16 Net.Tls12.Client.session?
+7.4.1.3/16 Net.Tls12.Client.session?, Net.Tls12.Server.answer
   The server may return an empty session_id to indicate that the session
 7.4.1.3/18 reader
   Note that there is no requirement that the server resume any session even
 7.4.1.3/19 Net.Tls12.Client.start
   Clients MUST be prepared to do a full negotiation -- including
-7.4.1.3/20 Net.Tls12.Client.start
+7.4.1.3/20 Net.Tls12.Client.start, Net.Tls12.Greeting.choose
   cipher_suite The single cipher suite selected by the server from the list
-7.4.1.3/21 Net.Tls12.Client.resume
+7.4.1.3/21 Net.Tls12.Client.resume, Net.Tls12.Server.resume
   For resumed sessions, this field is the value from the state of the
-7.4.1.3/22 Net.Tls12.Client.start
+7.4.1.3/22 Net.Tls12.Client.start, Net.Tls12.Server.writeHello
   compression_method The single compression algorithm selected by the
-7.4.1.3/23 Net.Tls12.Client.start, Net.Tls12.Client.resume
+7.4.1.3/23 Net.Tls12.Client.start, Net.Tls12.Client.resume, Net.Tls12.Server.writeHello
   For resumed sessions, this field is the value from the resumed session
 7.4.1.3/24 Net.Tls12.checkExtensions
   extensions A list of extensions.
-7.4.1.3/25 Net.Tls12.checkExtensions
+7.4.1.3/25 Net.Tls12.checkExtensions, Net.Tls12.Server.writeHello
   Note that only extensions offered by the client can appear in the
 7.4.1.4/1 head
   The extension format is:
@@ -1042,7 +1064,7 @@
   The initial set of extensions is defined in a companion document
 7.4.1.4/8 reader
   The list of extension types is maintained by IANA as described in Section
-7.4.1.4/9 Net.Tls12.checkExtensions
+7.4.1.4/9 Net.Tls12.checkExtensions, Net.Tls12.Server.writeHello
   An extension type MUST NOT appear in the ServerHello unless the same
 7.4.1.4/11 reader
   Nonetheless, "server-oriented" extensions may be provided in the future
@@ -1052,7 +1074,7 @@
   In this case, the client is offering the capability to understand the
 7.4.1.4/14 Net.Tls12.checkExtensions
   When multiple extensions of different types are present in the
-7.4.1.4/15 Net.Tls12.checkExtensions
+7.4.1.4/15 Net.Tls12.checkExtensions, Net.Tls12.greetingOf
   There MUST NOT be more than one extension of the same type.
 7.4.1.4/16 reader
   Finally, note that extensions can be sent both when starting a new
@@ -1060,7 +1082,7 @@
   Indeed, a client that requests session resumption does not in general
 7.4.1.4/18 out it says how standards are to be written
   In general, the specification of each extension type needs to describe
-7.4.1.4/19 Net.Tls12.Client.start
+7.4.1.4/19 Net.Tls12.Client.start, Net.Tls12.Server.resume
   Most current TLS extensions are relevant only when a session is
 7.4.1.4/20 reader
   However, some extensions may specify different behavior during session
@@ -1116,6 +1138,10 @@
   If the client supports only the default hash and signature algorithms
 7.4.1.4.1/20 Net.Tls13.Offer.isValid
   If the client does not support the default algorithms, or supports other
+7.4.1.4.1/22 Net.Tls12.Greeting.takenFor
+  - If the negotiated key exchange algorithm is one of (RSA, DHE_RSA,
+7.4.1.4.1/24 Net.Tls12.Greeting.takenFor
+  - If the negotiated key exchange algorithm is one of (ECDH_ECDSA,
 7.4.1.4.1/25 reader
   Note: this is a change from TLS 1.1 where there are no explicit rules,
 7.4.1.4.1/26 reader
@@ -1124,21 +1150,25 @@
   Clients MUST NOT offer it if they are offering prior versions.
 7.4.1.4.1/28 reader
   However, even if clients do offer it, the rules specified in [TLSEXT]
-7.4.1.4.1/31 Net.Tls12.checkExtensions
+7.4.1.4.1/30 Net.Tls12.greetingOf
+  TLS servers MUST support receiving this extension.
+7.4.1.4.1/31 Net.Tls12.checkExtensions, Net.Tls12.Server.resume
   When performing session resumption, this extension is not included in
 7.4.2/1 head
   When this message will be sent:
+7.4.2/2 Net.Tls12.Server.answer
+  The server MUST send a Certificate message whenever the agreed- upon key
 7.4.2/4 head
   Meaning of this message:
-7.4.2/5 Net.Tls12.Client.takeCertificate
+7.4.2/5 Net.Tls12.Client.takeCertificate, Net.Tls12.Server.answer
   This message conveys the server's certificate chain to the client.
-7.4.2/6 Net.Tls12.isForSuite
+7.4.2/6 Net.Tls12.isForSuite, Net.Tls12.Greeting.chosenFor
   The certificate MUST be appropriate for the negotiated cipher suite's key
 7.4.2/7 head
   Structure of this message:
 7.4.2/10 Net.Tls12.Client.takeCertificate
   certificate_list This is a sequence (chain) of certificates.
-7.4.2/11 Net.Tls12.Client.takeCertificate
+7.4.2/11 Net.Tls12.Client.takeCertificate, Net.Tls13.Candidate.links
   The sender's certificate MUST come first in the list.
 7.4.2/12 Net.Tls13.linksFrom
   Each following certificate MUST directly certify the one preceding it.
@@ -1156,7 +1186,7 @@
   The following rules apply to the certificates sent by the server:
 7.4.2/19 Net.Tls12.Certificate.codec
   - The certificate type MUST be X.509v3, unless explicitly negotiated
-7.4.2/20 Net.Tls12.isForSuite
+7.4.2/20 Net.Tls12.isForSuite, Net.Tls12.Greeting.chosenFor
   - The end entity certificate's public key (and associated restrictions)
 7.4.2/21 head
   Key Exchange Alg.
@@ -1172,8 +1202,10 @@
   Note: ECDHE_RSA is defined in [TLSECC].
 7.4.2/30 Net.Tls12.isForSuite
   ECDHE_ECDSA ECDSA-capable public key; the certificate MUST allow the key
-7.4.2/31 Net.Tls12.isForSuite, Net.Tls12.hasPlainPoint
+7.4.2/31 Net.Tls12.isForSuite, Net.Tls12.hasPlainPoint, Net.Tls12.Greeting.chosenFor
   The public key MUST use a curve and point format supported by the client,
+7.4.2/32 Net.Tls12.Stock
+  - The "server_name" and "trusted_ca_keys" extensions [TLSEXT] are used to
 7.4.2/33 Net.Tls13.pathProblem?
   If the client provided a "signature_algorithms" extension, then all
 7.4.2/34 reader
@@ -1184,6 +1216,10 @@
   Note that this also implies that the DH_DSS, DH_RSA, ECDH_ECDSA, and
 7.4.2/38 reader
   The names DH_DSS, DH_RSA, ECDH_ECDSA, and ECDH_RSA are historical.
+7.4.2/39 Net.Tls12.Greeting.choose
+  If the server has multiple certificates, it chooses one of them based on
+7.4.2/40 Net.Tls12.Greeting.chosenFor
+  If the server has a single certificate, it SHOULD attempt to validate
 7.4.2/41 reader
   Note that there are certificates that use algorithms and/or algorithm
 7.4.2/42 reader
@@ -1192,9 +1228,9 @@
   As cipher suites that specify new key exchange methods are specified for
 7.4.3/1 head
   When this message will be sent:
-7.4.3/2 Net.Tls12.Stage.expected
+7.4.3/2 Net.Tls12.Stage.expected, Net.Tls12.Server.answer
   This message will be sent immediately after the server Certificate
-7.4.3/3 Net.Tls12.Stage.expected
+7.4.3/3 Net.Tls12.Stage.expected, Net.Tls12.Server.answer
   The ServerKeyExchange message is sent by the server only when the server
 7.4.3/4 head
   This is true for the following key exchange methods:
@@ -1202,7 +1238,7 @@
   Other key exchange algorithms, such as those defined in [TLSECC], MUST
 7.4.3/9 head
   Meaning of this message:
-7.4.3/10 Net.Tls12.Client.takeKeyExchange
+7.4.3/10 Net.Tls12.Client.takeKeyExchange, Net.Tls12.Server.writeShare
   This message conveys cryptographic information to allow the client to
 7.4.3/11 head
   Structure of this message:
@@ -1214,7 +1250,7 @@
   dh_Ys The server's Diffie-Hellman public value (g^X mod p).
 7.4.3/18 Net.Tls12.ServerKeyExchange.codec
   params The server's key exchange parameters.
-7.4.3/19 Net.Tls12.Client.signedParams, Net.Tls12.Client.checkSubject
+7.4.3/19 Net.Tls12.Client.signedParams, Net.Tls12.Client.checkSubject, Net.Tls12.Server.writeShare
   signed_params For non-anonymous key exchanges, a signature over the
 7.4.3/21 reader
   Note that there is a possibility for inconsistencies here.
@@ -1234,15 +1270,15 @@
   As additional cipher suites are defined for TLS that include new key
 7.4.4/1 head
   When this message will be sent:
-7.4.4/3 Net.Tls12.Stage.expected
+7.4.4/3 Net.Tls12.Stage.expected, Net.Tls12.Server.answer
   This message, if sent, will immediately follow the ServerKeyExchange
 7.4.4/4 head
   Structure of this message:
-7.4.4/8 Net.Tls12.schemeFor, Net.Tls12.isOfType
+7.4.4/8 Net.Tls12.schemeFor, Net.Tls12.isOfType, Net.Tls12.Wish
   certificate_types A list of the types of certificate types that the
-7.4.4/10 Net.Tls12.schemeFor
+7.4.4/10 Net.Tls12.schemeFor, Net.Tls12.Wish
   supported_signature_algorithms A list of the hash/signature algorithm
-7.4.4/11 Net.Tls12.isWanted
+7.4.4/11 Net.Tls12.isWanted, Net.Tls12.Wish
   certificate_authorities A list of the distinguished names [X501] of
 7.4.4/12 reader
   These distinguished names may specify a desired distinguished name for a
@@ -1254,9 +1290,9 @@
   Much of its functionality is superseded by
 7.4.4/16 head
   The following rules apply:
-7.4.4/18 Net.Tls12.schemeFor, Net.Tls12.isOfType
+7.4.4/18 Net.Tls12.schemeFor, Net.Tls12.isOfType, Net.Tls12.Server.checkClient
   - The end-entity certificate provided by the client MUST contain a key
-7.4.4/19 Net.Tls12.schemeFor, Net.Tls12.isOfType
+7.4.4/19 Net.Tls12.schemeFor, Net.Tls12.isOfType, Net.Tls12.Server.checkClient
   If the key is a signature key, it MUST be usable with some hash/signature
 7.4.4/20 reader
   - For historical reasons, the names of some client certificate types
@@ -1272,8 +1308,10 @@
   They were used in SSLv3.
 7.4.5/1 head
   When this message will be sent:
-7.4.5/2 Net.Tls12.Client.takeDone
+7.4.5/2 Net.Tls12.Client.takeDone, Net.Tls12.Server.answer
   The ServerHelloDone message is sent by the server to indicate the end of
+7.4.5/3 Net.Tls12.Stage.OfServer.expected
+  After sending this message, the server will wait for a client response.
 7.4.5/4 head
   Meaning of this message:
 7.4.5/6 Net.Tls12.Client.takeDone
@@ -1292,7 +1330,7 @@
   Client certificates are sent using the Certificate structure defined in
 7.4.6/9 head
   Meaning of this message:
-7.4.6/10 Net.Tls12.Client.finish
+7.4.6/10 Net.Tls12.Client.finish, Net.Tls12.Server.takeCertificate
   This message conveys the client's certificate chain to the server; the
 7.4.6/11 Net.Tls12.isWanted
   The certificate MUST be appropriate for the negotiated cipher suite's key
@@ -1304,9 +1342,9 @@
   Client Cert.
 7.4.6/16 head
   Type Certificate Key Type
-7.4.6/17 Net.Tls12.isWanted
+7.4.6/17 Net.Tls12.isWanted, Net.Tls12.Server.checkClient
   rsa_sign RSA public key; the certificate MUST allow the key to be used
-7.4.6/19 Net.Tls12.schemeFor, Net.Tls12.hasPlainPoint
+7.4.6/19 Net.Tls12.schemeFor, Net.Tls12.hasPlainPoint, Net.Tls12.Server.checkClient
   ecdsa_sign ECDSA-capable public key; the certificate MUST allow the key
 7.4.6/22 Net.Tls12.isWanted
   - If the certificate_authorities list in the certificate request message
@@ -1326,7 +1364,7 @@
   Otherwise, it MUST be the first message sent by the client after it
 7.4.7/5 head
   Meaning of this message:
-7.4.7/6 Net.Tls12.Client.finish
+7.4.7/6 Net.Tls12.Client.finish, Net.Tls12.Server.agreed
   With this message, the premaster secret is set, either by direct
 7.4.7/7 Net.Tls12.Client.finish
   When the client is using an ephemeral Diffie-Hellman exponent, then this
@@ -1362,12 +1400,36 @@
   Unfortunately, some old implementations use the negotiated version
 7.4.7.1/14 Net.Tls12.encryptSecret
   Client implementations MUST always send the correct version number in
+7.4.7.1/15 Net.Tls12.openedSecret
+  If ClientHello.client_version is TLS 1.1 or higher, server
+7.4.7.1/16 out nothing that a browser or Node does reaches it
+  If the version number is TLS 1.0 or earlier, server implementations
+7.4.7.1/17 Net.Tls12.openedSecret
+  Note that if the check fails, the PreMasterSecret SHOULD be randomized as
 7.4.7.1/18 reader
   Note: Attacks discovered by Bleichenbacher [BLEI] and Klima et al.
+7.4.7.1/19 Net.Tls12.openedSecret
+  As described by Klima [KPR03], these vulnerabilities can be avoided by
 7.4.7.1/20 head
   In other words:
+7.4.7.1/22 Net.Tls12.openedSecret
+  Generate a string R of 46 random bytes
+7.4.7.1/24 Net.Tls12.Server.agreed
+  Decrypt the message to recover the plaintext M
+7.4.7.1/26 Net.Tls12.openedSecret
+  If the PKCS#1 padding is not correct, or the length of message M is not
 7.4.7.1/27 reader
   Note that explicitly constructing the pre_master_secret with the
+7.4.7.1/28 Net.Tls12.openedSecret
+  An alternative approach is to treat a version number mismatch as a PKCS-1
+7.4.7.1/30 Net.Tls12.openedSecret
+  Generate a string R of 48 random bytes
+7.4.7.1/32 Net.Tls12.Server.agreed
+  Decrypt the message to recover the plaintext M
+7.4.7.1/34 Net.Tls12.openedSecret
+  If the PKCS#1 padding is not correct, or the length of message M is not
+7.4.7.1/38 Net.Tls12.Server.agreed
+  It may be useful to log the real cause of failure for troubleshooting
 7.4.7.1/39 reader
   The RSAES-OAEP encryption scheme defined in [PKCS1] is more secure
 7.4.7.1/40 reader
@@ -1394,7 +1456,7 @@
   Implementation note: It is now known that remote timing-based attacks on
 7.4.7.2/1 head
   Meaning of this message:
-7.4.7.2/2 Net.Tls12.agreeOnField
+7.4.7.2/2 Net.Tls12.agreeOnField, Net.Tls12.Server.agreed
   This structure conveys the client's Diffie-Hellman public value (Yc) if
 7.4.7.2/3 Net.Tls12.ClientDiffieHellmanPublic.codec
   The encoding used for Yc is determined by the enumerated
@@ -1408,7 +1470,7 @@
   explicit Yc needs to be sent.
 7.4.7.2/10 Net.Tls12.ClientDiffieHellmanPublic.codec
   struct { select (PublicValueEncoding) { case implicit: struct { }; case
-7.4.7.2/11 Net.Tls12.agreeOnField
+7.4.7.2/11 Net.Tls12.agreeOnField, Net.Tls12.Server.agreed
   dh_Yc The client's Diffie-Hellman public value (Yc).
 7.4.8/1 head
   When this message will be sent:
@@ -1420,9 +1482,9 @@
   When sent, it MUST immediately follow the client key exchange message.
 7.4.8/5 head
   Structure of this message:
-7.4.8/7 Net.Tls12.Client.finish
+7.4.8/7 Net.Tls12.Client.finish, Net.Tls12.Server.receive
   Here handshake_messages refers to all handshake messages sent or
-7.4.8/8 Net.Tls12.Client.finish
+7.4.8/8 Net.Tls12.Client.finish, Net.Tls12.Server.receive
   This is the concatenation of all the Handshake structures (as defined in
 7.4.8/9 reader
   Note that this requires both sides to either buffer the messages or
@@ -1440,13 +1502,13 @@
   In addition, future revisions of [PKIX] may specify mechanisms for
 7.4.9/1 head
   When this message will be sent:
-7.4.9/2 Net.Tls12.Client.takeChange, Net.Tls12.Client.finish
+7.4.9/2 Net.Tls12.Client.takeChange, Net.Tls12.Client.finish, Net.Tls12.Server.takeChange, Net.Tls12.Server.sayFinished
   A Finished message is always sent immediately after a change cipher spec
-7.4.9/3 Net.Tls12.Client.takeChange, Net.Tls12.Client.finish
+7.4.9/3 Net.Tls12.Client.takeChange, Net.Tls12.Client.finish, Net.Tls12.Server.takeChange, Net.Tls12.Server.sayFinished
   It is essential that a change cipher spec message be received between the
 7.4.9/4 head
   Meaning of this message:
-7.4.9/5 Net.Tls12.Client.takeChange, Net.Tls12.Client.finish
+7.4.9/5 Net.Tls12.Client.takeChange, Net.Tls12.Client.finish, Net.Tls12.Server.takeChange, Net.Tls12.Server.sayFinished
   The Finished message is the first one protected with the just negotiated
 7.4.9/7 Net.Tls12.Connection.canSend
   Once a side has sent its Finished message and received and validated the
@@ -1470,25 +1532,25 @@
   Note that this representation has the same encoding as with previous
 7.4.9/21 out it says how standards are to be written
   Future cipher suites MAY specify other lengths but such length MUST be at
-7.4.9/22 Net.Tls12.Client.receive, Net.Tls12.Client.finish, Net.Tls12.Client.takeFinished
+7.4.9/22 Net.Tls12.Client.receive, Net.Tls12.Client.finish, Net.Tls12.Client.takeFinished, Net.Tls12.Server.transcript
   handshake_messages All of the data from all messages in this handshake
-7.4.9/23 Net.Tls12.Client.receive, Net.Tls12.Client.finish, Net.Tls12.Client.takeFinished
+7.4.9/23 Net.Tls12.Client.receive, Net.Tls12.Client.finish, Net.Tls12.Client.takeFinished, Net.Tls12.Server.transcript
   This is only data visible at the handshake layer and does not include
-7.4.9/24 Net.Tls12.Client.receive, Net.Tls12.Client.finish, Net.Tls12.Client.takeFinished
+7.4.9/24 Net.Tls12.Client.receive, Net.Tls12.Client.finish, Net.Tls12.Client.takeFinished, Net.Tls12.Server.transcript
   This is the concatenation of all the Handshake structures as defined in
-7.4.9/26 Net.Tls12.Client.receive, Net.Tls12.Client.finish, Net.Tls12.Client.takeFinished
+7.4.9/26 Net.Tls12.Client.receive, Net.Tls12.Client.finish, Net.Tls12.Client.takeFinished, Net.Tls12.Server.sayFinished, Net.Tls12.Server.takeFinished
   The value handshake_messages includes all handshake messages starting at
-7.4.9/27 Net.Tls12.Client.receive, Net.Tls12.Client.finish, Net.Tls12.Client.takeFinished
+7.4.9/27 Net.Tls12.Client.receive, Net.Tls12.Client.finish, Net.Tls12.Client.takeFinished, Net.Tls12.Server.sayFinished, Net.Tls12.Server.takeFinished
   This may be different from handshake_messages in Section 7.4.8 because it
-7.4.9/28 Net.Tls12.Client.receive, Net.Tls12.Client.finish, Net.Tls12.Client.takeFinished
+7.4.9/28 Net.Tls12.Client.receive, Net.Tls12.Client.finish, Net.Tls12.Client.takeFinished, Net.Tls12.Server.sayFinished, Net.Tls12.Server.takeFinished
   Also, the handshake_messages for the Finished message sent by the client
-7.4.9/29 Net.Tls12.Client.receive, Net.Tls12.Client.finish, Net.Tls12.Client.takeFinished
+7.4.9/29 Net.Tls12.Client.receive, Net.Tls12.Client.finish, Net.Tls12.Client.takeFinished, Net.Tls12.Server.transcript
   Note: ChangeCipherSpec messages, alerts, and any other record types are
-7.4.9/30 Net.Tls12.Client.receive, Net.Tls12.Client.finish, Net.Tls12.Client.takeFinished
+7.4.9/30 Net.Tls12.Client.receive, Net.Tls12.Client.finish, Net.Tls12.Client.takeFinished, Net.Tls12.ServerConnection.askAgain
   Also, HelloRequest messages are omitted from handshake hashes.
 8/1 reader
   In order to begin connection protection, the TLS Record Protocol requires
-8/2 Net.Tls12.Client.start, Net.Tls12.Suite.of
+8/2 Net.Tls12.Client.start, Net.Tls12.Suite.of, Net.Tls12.Greeting.choose
   The authentication, encryption, and MAC algorithms are determined by the
 8/3 reader
   The compression algorithm is negotiated in the hello messages, and the
@@ -1502,11 +1564,13 @@
   The length of the premaster secret will vary depending on key exchange
 8.1.1/1 Net.Tls12.encryptSecret
   When RSA is used for server authentication and key exchange, a 48- byte
-8.1.1/3 Net.Tls12.Client.finish
+8.1.1/2 Net.Tls12.Server.agreed
+  The server uses its private key to decrypt the pre_master_secret.
+8.1.1/3 Net.Tls12.Client.finish, Net.Tls12.Server.takeKeyExchange
   Both parties then convert the pre_master_secret into the master_secret,
-8.1.2/1 Net.Tls12.agreeOnField
+8.1.2/1 Net.Tls12.agreeOnField, Net.Tls12.Server.agreed
   A conventional Diffie-Hellman computation is performed.
-8.1.2/2 Net.Tls12.agreeOnField
+8.1.2/2 Net.Tls12.agreeOnField, Net.Tls12.Server.agreed
   The negotiated key (Z) is used as the pre_master_secret, and is converted
 8.1.2/4 reader
   Note: Diffie-Hellman parameters are specified by the server and may be
@@ -1580,7 +1644,7 @@ A.5/1 head
   The following values define the cipher suite codes used in the
 A.5/2 reader
   A cipher suite defines a cipher specification supported in TLS Version
-A.5/3 Net.Tls12.Connection.write, Net.Tls12.Suite.of
+A.5/3 Net.Tls12.Channel.write, Net.Tls12.Suite.of
   TLS_NULL_WITH_NULL_NULL is specified and is the initial state of a TLS
 A.5/5 Net.Tls12.exchanges
   The following CipherSuite definitions require that the server provide an
@@ -1822,7 +1886,7 @@ D.3/2 reader
   A proper implementation will probably not support many cipher suites.
 D.3/3 reader
   For instance, anonymous Diffie-Hellman is strongly discouraged because it
-D.3/4 Net.Tls12.Client.checkSubject
+D.3/4 Net.Tls12.Client.checkSubject, Net.Tls12.Server.certified
   Applications should also enforce minimum and maximum key sizes.
 D.3/5 reader
   For example, certificate chains containing 512- bit RSA keys or
@@ -1832,11 +1896,11 @@ D.4/2 reader
   Many of these areas have been clarified in this document, but this
 D.4/3 head
   TLS protocol issues:
-D.4/4 Net.Tls12.Connection.takeHandshake, Net.Tls12.Connection.write
+D.4/4 Net.Tls12.Channel.messages, Net.Tls12.Channel.write
   - Do you correctly handle handshake messages that are fragmented to
-D.4/5 Net.Tls12.Connection.takeHandshake, Net.Tls12.Connection.write
+D.4/5 Net.Tls12.Channel.messages, Net.Tls12.Channel.write
   Including corner cases like a ClientHello that is split to several small
-D.4/6 Net.Tls12.Connection.takeHandshake, Net.Tls12.Connection.write
+D.4/6 Net.Tls12.Channel.messages, Net.Tls12.Channel.write
   Do you fragment handshake messages that exceed the maximum fragment size?
 D.4/7 reader
   In particular, the certificate and certificate request handshake messages
@@ -1844,15 +1908,15 @@ D.4/8 Net.Tls13.RecordChoices
   - Do you ignore the TLS record layer version number in all TLS records
 D.4/9 Net.Tls12.ServerHello.codec
   - Do you handle TLS extensions in ClientHello correctly, including
-D.4/10 Net.Tls12.Connection.renegotiate, Net.Tls12.Connection.takeMessage
+D.4/10 Net.Tls12.Connection.renegotiate, Net.Tls12.Connection.takeMessage, Net.Tls12.ServerConnection.takeMessage
   - Do you support renegotiation, both client and server initiated?
-D.4/11 Net.Tls12.Connection.renegotiate, Net.Tls12.Connection.takeMessage
+D.4/11 Net.Tls12.Connection.renegotiate, Net.Tls12.Connection.takeMessage, Net.Tls12.ServerConnection.takeMessage
   While renegotiation is an optional feature, supporting it is highly
 D.4/12 Net.Tls12.Identity.of
   - When the server has requested a client certificate, but no suitable
 D.4/13 head
   Cryptographic details:
-D.4/14 Net.Tls12.encryptSecret
+D.4/14 Net.Tls12.encryptSecret, Net.Tls12.openedSecret
   - In the RSA-encrypted Premaster Secret, do you correctly send and verify
 D.4/15 reader
   When an error is encountered, do you continue the handshake to avoid the
@@ -1864,17 +1928,17 @@ D.4/18 Crypto.Rsa.pkcs1Verify
   Do you verify that the RSA padding doesn't have additional data after the
 D.4/19 reader
   [FI06]
-D.4/20 Net.Tls12.agreeOnField
+D.4/20 Net.Tls12.agreeOnField, Net.Tls12.Server.agreed
   - When using Diffie-Hellman key exchange, do you correctly strip leading
 D.4/21 Net.Tls12.agreeOnField
   - Does your TLS client check that the Diffie-Hellman parameters sent by
-D.4/22 Net.Tls12.Connection.ivs
+D.4/22 Net.Tls12.Channel
   - How do you generate unpredictable IVs for CBC mode ciphers (see Section
 D.4/23 Net.Tls12.Direction.unseal
   - Do you accept long CBC mode padding (up to 255 bytes; see Section
 D.4/24 reader
   - How do you address CBC mode timing attacks (Section 6.2.3.2)?
-D.4/25 Net.Tls12.Chance
+D.4/25 Net.Tls12.Chance, Net.Tls12.Chance.OfServer
   - Do you use a strong and, most importantly, properly seeded random
 E.1/1 reader
   Since there are various versions of TLS (1.0, 1.1, 1.2, and any future
@@ -1892,8 +1956,14 @@ E.1/7 Net.Tls13.Client.older
   If the client agrees to use this version, the negotiation will proceed as
 E.1/8 Net.Tls13.Client.older
   If the version chosen by the server is not supported by the client (or
+E.1/10 reader
+  A TLS server can also receive a ClientHello containing a version number
+E.1/11 Net.Tls13.Service.version
+  If the server wishes to negotiate with old clients, it will proceed as
 E.1/12 reader
   For example, if the server supports TLS 1.0, 1.1, and 1.2, and
+E.1/13 Net.Tls13.Service.version
+  If server supports (or is willing to use) only versions greater than
 E.1/14 Net.Tls13.Offer
   Whenever a client already knows the highest protocol version known to a
 E.1/15 reader
@@ -1918,6 +1988,10 @@ E.2/2 out it says what others may consider
   The message MUST contain the same version number as would be used for
 E.2/3 out it says what others may consider
   Warning: The ability to send version 2.0 CLIENT-HELLO messages will be
+E.2/4 Net.Tls13.Connection.start
+  TLS 1.2 clients SHOULD NOT support SSL 2.0.
+E.2/5 choice
+  However, even TLS servers that do not support SSL 2.0 MAY accept version
 E.2/6 reader
   The message is presented below in sufficient detail for TLS server
 E.2/7 reader
@@ -1984,13 +2058,13 @@ F.1.1/4 Net.Tls12.Client.certified
   If the server is authenticated, its certificate message must provide a
 F.1.1/5 reader
   Similarly, authenticated clients must supply an acceptable certificate to
-F.1.1/6 Net.Tls12.Client.certified
+F.1.1/6 Net.Tls12.Client.certified, Net.Tls12.Server.certified
   Each party is responsible for verifying that the other's certificate is
 F.1.1/7 reader
   The general goal of the key exchange process is to create a
 F.1.1/8 reader
   The pre_master_secret will be used to generate the master_secret (see
-F.1.1/9 Net.Tls12.Client.finish
+F.1.1/9 Net.Tls12.Client.finish, Net.Tls12.Server.takeKeyExchange
   The master_secret is required to generate the Finished messages,
 F.1.1/10 reader
   By sending a correct Finished message, parties thus prove that they know
@@ -2026,7 +2100,7 @@ F.1.1.2/10 reader
   These handshake messages include the server certificate, which binds the
 F.1.1.3/1 reader
   When Diffie-Hellman key exchange is used, the server can either supply a
-F.1.1.3/2 Net.Tls12.Client.signedParams, Net.Tls12.Client.checkSubject
+F.1.1.3/2 Net.Tls12.Client.signedParams, Net.Tls12.Client.checkSubject, Net.Tls12.Server.writeShare
   Temporary parameters are hashed with the hello.random values before
 F.1.1.3/3 Net.Tls12.Client.signedParams, Net.Tls12.Client.checkSubject
   In either case, the client can verify the certificate or signature to
@@ -2034,7 +2108,7 @@ F.1.1.3/4 reader
   If the client has a certificate containing fixed Diffie-Hellman
 F.1.1.3/5 reader
   Note that in this case the client and server will generate the same
-F.1.1.3/6 Net.Tls12.Client.finish
+F.1.1.3/6 Net.Tls12.Client.finish, Net.Tls12.Server.takeKeyExchange
   To prevent the pre_master_secret from staying in memory any longer than
 F.1.1.3/7 Net.Tls12.agreeOnField
   Client Diffie-Hellman parameters must be compatible with those supplied
@@ -2052,6 +2126,8 @@ F.1.1.3/13 reader
   Additionally, using a fresh key for each handshake provides Perfect
 F.1.1.3/17 reader
   [KEYSIZ] provides a useful guide to the strength of various group sizes.
+F.1.1.3/18 Net.Tls12.Greeting.field?
+  The server MAY choose to assist the client by providing a known group,
 F.1.1.3/19 reader
   These can be verified by simple comparison.
 F.1.2/1 reader
@@ -2068,13 +2144,13 @@ F.1.3/1 reader
   An attacker might try to influence the handshake exchange to make the
 F.1.3/2 reader
   For this attack, an attacker must actively change one or more handshake
-F.1.3/3 Net.Tls12.Client.takeFinished
+F.1.3/3 Net.Tls12.Client.takeFinished, Net.Tls12.Server.takeFinished
   If this occurs, the client and server will compute different values for
-F.1.3/4 Net.Tls12.Client.takeFinished
+F.1.3/4 Net.Tls12.Client.takeFinished, Net.Tls12.Server.takeFinished
   As a result, the parties will not accept each others' Finished messages.
 F.1.3/5 reader
   Without the master_secret, the attacker cannot repair the Finished
-F.1.4/1 Net.Tls12.Client.resume
+F.1.4/1 Net.Tls12.Client.resume, Net.Tls12.Server.resume
   When a connection is established by resuming a session, new
 F.1.4/2 reader
   Provided that the master_secret has not been compromised and that the
@@ -2082,7 +2158,7 @@ F.1.4/3 reader
   Attackers cannot use known encryption keys or MAC secrets to compromise
 F.1.4/4 reader
   Sessions cannot be resumed unless both the client and server agree.
-F.1.4/5 Net.Tls12.Session.isAlive
+F.1.4/5 Net.Tls12.Session.isAlive, Net.Tls12.Kept.isAlive
   If either party suspects that the session may have been compromised, or
 F.1.4/7 Net.Tls12.Client.session?
   Applications that may be run in relatively insecure environments should
@@ -2174,5 +2250,6 @@ F.6/4 reader
   Short public keys and anonymous servers should be used with great
 F.6/5 reader
   Implementations and users must be careful when deciding which
-erratum_4007 Net.Tls12.Connection.takeContent
+erratum_2643 out nothing that a browser or Node does reaches it
+erratum_4007 Net.Tls12.Connection.takeContent, Net.Tls12.ServerConnection.takeContent
 erratum_4507 Net.Tls12.Connection.takeMessage

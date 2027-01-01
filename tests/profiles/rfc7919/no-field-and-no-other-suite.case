@@ -1,0 +1,8 @@
+# Where no finite field and no other suite is left, the alert says that the client is not secure enough (RFC 7919 §4).
+
+server 1.2 rsa DHE-RSA-AES128-GCM-SHA256 ffdhe2048; hello 1.2 c02f; supported_groups 0102; signature_algorithms 0403,0804
+
+standard:
+alert 71
+node:
+alert 40

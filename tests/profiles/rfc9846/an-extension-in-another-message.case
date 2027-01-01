@@ -1,0 +1,8 @@
+# An extension that one knows stands in the messages that it is for (RFC 9846 §4.3). This one is for a CertificateRequest, and Node does not know it.
+
+server 1.3 p256 TLS_AES_128_GCM_SHA256 X25519; hello 1.2 1301; signature_algorithms 0403; supported_groups 001d; supported_versions 0304; key_share 001d; extension 48 0x0000
+
+standard:
+alert 47
+node:
+TLS 1.3 with 1301 and the group 001d

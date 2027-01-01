@@ -272,8 +272,8 @@ def aboutConnection (own : Connection) (label : String) (context : Bytes) (size 
 /-- Another handshake of a connection of TLS 1.2. -/
 def State.renew (own : State) (connection : Tls12.Connection) : State × Option Outcome :=
   let (own, bytes, _) := own.draw
-  let (own, first, chance, ivs) := own.chances (bytes "session" 32)
-  (own, (connection.renegotiate own.told.offer first chance ivs own.told.takesTickets).map Connection.old)
+  let (own, first, chance, _) := own.chances (bytes "session" 32)
+  (own, (connection.renegotiate own.told.offer first chance own.told.takesTickets).map Connection.old)
 
 /-! ## Events -/
 

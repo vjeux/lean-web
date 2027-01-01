@@ -76,8 +76,8 @@ pub enum Event {
     EarlyData {
         is_taken: bool,
     },
-    /// The client speaks an older version.
-    Older,
+    /// A client does not want another handshake.
+    Refused,
     Canceled,
     NoTicket,
 }
