@@ -456,6 +456,8 @@ shorthands/prose-7 reader
   The `??` (*"nullish coalescing"*) syntax, adopted from JavaScript.
 shorthands/prose-8 reader
   The phrasing *"x` ?? `y"* means *"x`, if `x` is not null or undefined,
+slot-backed-attribute head
+  #de3e7c2527b4bb86
 shorthands/requirement-2 reader
   A WebIDL attribute which is backed by an internal slot of the same name.
 webgpu-interface reader
@@ -464,18 +466,26 @@ internal-object reader
   The internal object tracks the state of the WebGPU object on the device
 webgpu-objects/prose-1 head
   The following special property types can be defined on WebGPU objects:
+immutable-property head
+  #98cf9d7c85bd8c10
 webgpu-objects/prose-2 reader
   A read-only slot set during initialization of the object. It can be
 webgpu-objects/prose-3 reader
   If named [[with brackets]], it is an internal slot. If named
+content-timeline-property head
+  #135a5d58a8c84f56
 webgpu-objects/prose-4 reader
   A property which is only accessible from the content timeline where the
 webgpu-objects/prose-5 reader
   If named [[with brackets]], it is an internal slot. If named
+device-timeline-property head
+  #b83ce5be9797a05b
 webgpu-objects/requirement-1 reader
   A property which tracks state of the internal object and is only
 webgpu-objects/prose-6 reader
   Device timeline properties are named [[with brackets]], and are internal
+queue-timeline-property head
+  #4f03e791572c217c
 webgpu-objects/requirement-2 reader
   A property which tracks state of the internal object and is only
 webgpu-objects/prose-7 reader
@@ -548,6 +558,8 @@ promise-ordering/requirement-3 out it says what others may consider
   Applications must not rely on any other promise settlement ordering.
 coordinate-systems/prose-1 head
   Rendering operations use the following coordinate systems:
+ndc Shaders.Render.Corner.place?
+  #b662d58e0ff4bbce
 coordinate-systems/prose-2 Shaders.Render.Corner.place?
   -1.0 ≤ x ≤ 1.0
 coordinate-systems/prose-3 Shaders.Render.Corner.place?
@@ -558,10 +570,14 @@ coordinate-systems/prose-5 Shaders.Render.Corner.place?
   The bottom-left corner is at (-1.0, -1.0, z).
 coordinate-systems/prose-6 reader
   Normalized device coordinates.
+clip-space-coordinates Shaders.Render.Corner
+  #bc24a335d1577734
 coordinate-systems/prose-7 Shaders.Render.Vertex, Shaders.Render.Vertex.corner?
   Clip space coordinates are used for the clip position of a vertex (i.e.
 coordinate-systems/prose-8 Shaders.Render.Corner.place?
   Normalized device coordinates and clip space coordinates are related as
+framebuffer-coordinates Shaders.Render.Corner.place?, Shaders.Render.Covered
+  #b45bb477005415bc
 coordinate-systems/prose-9 Shaders.Render.rasterize, Shaders.Render.samplePositions, Shaders.Render.Corner.place?
   They have two dimensions.
 coordinate-systems/prose-10 Shaders.Render.rasterize, Shaders.Render.samplePositions, Shaders.Render.Corner.place?
@@ -576,8 +592,14 @@ coordinate-systems/prose-14 reader
   See § 17 Render Passes and § 23.2.5 Rasterization.
 coordinate-systems/prose-15 reader
   Framebuffer coordinates.
+viewport-coordinates Shaders.Render.Corner.place?, Shaders.Render.Viewport.depthOf
+  #28dc9b0b871c8e63
 coordinate-systems/prose-16 Shaders.Render.Viewport, Shaders.Render.Viewport.depthOf; steps dom-gpurenderpassencoder-setviewport
   Normally 0.0 ≤ z ≤ 1.0, but this can be modified by setting
+fragment-coordinates Shaders.Render.fragmentInput
+  #d066a5f356748a32
+texture-coordinates Shaders.Wgsl.Sampling.coordinatesOf, Shaders.Wgsl.Sampling.select
+  #ccf4c352283193ce
 coordinate-systems/prose-17 Shaders.Wgsl.Sampling.rowOf
   0 ≤ u ≤ 1.0
 coordinate-systems/prose-18 Shaders.Wgsl.Sampling.rowOf
@@ -590,6 +612,10 @@ coordinate-systems/prose-21 Shaders.Wgsl.Sampling.rowOf
   (1.0, 1.0, 1.0) is in the last texel texture memory address order.
 coordinate-systems/prose-22 reader
   2D Texture coordinates.
+window-coordinates reader
+  #c25667b36417c8d8
+present-coordinates reader
+  #c25667b36417c8d8
 programming-model-timelines/prose-1 reader
   WebGPU's behavior is described in terms of *"timelines"*. Each operation
 content-timeline head
@@ -606,6 +632,8 @@ queue-timeline head
   Queue timeline
 programming-model-timelines/prose-5 reader
   Associated with the execution of operations on the compute units of the
+timeline-agnostic head
+  #0314e5b60a6ed77d
 programming-model-timelines/prose-6 reader
   Associated with any of the above timelines
 programming-model-timelines/requirement-1 reader
@@ -730,6 +758,8 @@ devices/prose-11 steps abstract-opdef-listen-for-timeline-event
   If _device_ is lost already, or when it becomes lost:
 devices/prose-12 steps abstract-opdef-listen-for-timeline-event
   Then issue _steps_ on _timeline_.
+capabilities steps a-new-device, dom-gpu-requestadapter
+  #cf66a4f0741ae18d
 optional-capabilities/requirement-1 choice privacy-machine-limits
   A user agent must not reveal more than 32 distinguishable configurations
 optional-capabilities/requirement-2 steps dom-gpu-requestadapter
@@ -940,6 +970,10 @@ adapter-capability-guarantees/requirement-5 steps dom-gpu-requestadapter
   All alignment-class limits must be powers of 2.
 adapter-capability-guarantees/requirement-6 steps dom-gpu-requestadapter
   `maxBindingsPerBindGroup` must be must be ≥ (max bindings per shader
+max-bindings-per-shader-stage steps dom-gpu-requestadapter
+  #7cbcecd8d277d92b
+max-shader-stages-per-pipeline steps dom-gpu-requestadapter
+  #bced22efdb1bd0bd
 adapter-capability-guarantees/requirement-7 steps dom-gpu-requestadapter
   `maxBindGroups` must be ≤ `maxBindGroupsPlusVertexBuffers`.
 adapter-capability-guarantees/requirement-8 steps dom-gpu-requestadapter
@@ -1982,10 +2016,14 @@ pipelines/prose-2 reader
   This combination state is created as a single object (a
 pipelines/prose-3 head
   There are two ways to create pipelines:
+immediate-pipeline-creation head
+  #bb69972dc0f28041
 pipelines/prose-4 steps dom-gpudevice-createcomputepipeline, dom-gpudevice-createrenderpipeline
   `createComputePipeline()` and `createRenderPipeline()` return a pipeline
 pipelines/prose-5 steps dom-gpudevice-createcomputepipeline, dom-gpudevice-createrenderpipeline
   When this fails, the pipeline object will be invalid and the call will
+async-pipeline-creation head
+  #7049e610dc1564b0
 pipelines/prose-6 steps dom-gpudevice-createcomputepipelineasync, dom-gpudevice-createrenderpipelineasync
   `createComputePipelineAsync()` and `createRenderPipelineAsync()` return a
 pipelines/prose-7 steps dom-gpudevice-createcomputepipelineasync, dom-gpudevice-createrenderpipelineasync
@@ -2498,6 +2536,8 @@ texel-copies/prose-6 steps dom-gpuqueue-writetexture
   `writeTexture()`, for `ArrayBuffer`-to-`GPUTexture` writes
 texel-copies/prose-7 steps dom-gpuqueue-copyexternalimagetotexture
   `copyExternalImageToTexture()`, for copies from Web Platform image
+equivalent-texel-representation steps dom-gpucommandencoder-copybuffertotexture, dom-gpucommandencoder-copytexturetobuffer, dom-gpucommandencoder-copytexturetotexture
+  #798241a0f13b32cd
 texel-copies/requirement-1 choice texel-copies
   Texel copies only guarantee that valid, finite, non-subnormal numeric
 texel-copies/requirement-2 choice texel-copies
@@ -3936,12 +3976,16 @@ primitive-assembly/prose-5 Shaders.Render.assemble, Shaders.Render.primitivesOf
   _desc_: The descriptor of type `GPUPrimitiveState`.
 primitive-assembly/prose-6 Shaders.Render.assemble, Shaders.Render.primitivesOf
   For each instance, the primitives get assembled from the vertices that
+clip-position Shaders.Render.Vertex, Shaders.Wgsl.Rejection.positionMissing
+  #4ad84ea267d57904
 clip-volume Shaders.Render.triangle
   Primitives are clipped to the clip volume, which, for any clip position
 primitive-clipping/prose-1 Shaders.Render.triangle, Shaders.Render.line, Shaders.Render.point
   −_p_.w ≤ _p_.x ≤ _p_.w
 primitive-clipping/prose-2 Shaders.Render.triangle, Shaders.Render.line, Shaders.Render.point
   −_p_.w ≤ _p_.y ≤ _p_.w
+depth-clipping Shaders.Render.triangle, Shaders.Render.line, Shaders.Render.point
+  #af4043cbfb9c7b74
 primitive-clipping/prose-3 Shaders.Render.triangle, Shaders.Render.line, Shaders.Render.point
   When the *"clip-distances"* feature is enabled, this clip volume can be
 primitive-clipping/prose-4 Shaders.Render.triangle, Shaders.Render.line, Shaders.Render.point
@@ -3980,22 +4024,34 @@ rasterization/requirement-1 Shaders.Render.samplePositions
   Implementations must use the standard sample pattern for the given
 rasterization/prose-2 Shaders.Render.Place, Shaders.Render.Covered
   the 2D pixel position using framebuffer coordinates
+fragmentdestination-sampleindex Shaders.Render.Place.sample
+  #8d73d1a8110db5ed
 rasterization/prose-3 Shaders.Render.Place, Shaders.Render.Covered
   an integer in case § 23.2.10 Per-Sample Shading is active, or `null`
 rasterization/prose-4 Shaders.Render.Corner.place?
   We'll also use a notion of normalized device coordinates, or NDC. In this
 rasterization/prose-5 Shaders.Render.Covered, Shaders.Render.Shape, Shaders.Render.Primitive
   refers to FragmentDestination
+rasterizationpoint-coveragemask Shaders.Render.Covered.samples
+  #e35b423cf920292f
 rasterization/prose-6 Shaders.Render.Covered, Shaders.Render.Shape, Shaders.Render.Primitive
   refers to multisample coverage mask (see § 23.2.11 Sample Masking)
+rasterizationpoint-frontfacing Shaders.Render.Shape.isFront
+  #99865c95f0d32eca
 rasterization/prose-7 Shaders.Render.Covered, Shaders.Render.Shape, Shaders.Render.Primitive
   is true if it's a point on the front face of a primitive
+rasterizationpoint-perspectivedivisor Shaders.Render.Shape.divisor
+  #2272eae9bda348ed
 rasterization/prose-8 Shaders.Render.Covered, Shaders.Render.Shape, Shaders.Render.Primitive
   refers to interpolated 1.0 ÷ W across the primitive
 rasterization/prose-9 Shaders.Render.Covered, Shaders.Render.Shape, Shaders.Render.Primitive
   refers to the depth in viewport coordinates, i.e. between the
+rasterizationpoint-primitivevertices Shaders.Render.Primitive.vertices
+  #a3143f75e056a3b5
 rasterization/prose-10 Shaders.Render.Covered, Shaders.Render.Shape, Shaders.Render.Primitive
   refers to the list of vertex outputs forming the primitive
+rasterizationpoint-barycentriccoordinates Shaders.Render.Shape.interpolate
+  #17a09b908046a426
 rasterization/prose-11 Shaders.Render.Covered, Shaders.Render.Shape, Shaders.Render.Primitive
   refers to § 23.2.5.3 Barycentric coordinates
 rasterization/prose-12 head
@@ -4056,6 +4112,14 @@ polygon-rasterization/prose-3 data
   Returns: list of RasterizationPoint.
 fragment-processing/prose-1 Shaders.Render.fragmentInput, Shaders.Render.fragmentOf
   The fragment processing stage is a programmable stage of the render
+fragment-frontfacing Shaders.Render.Primitive.isFront
+  #9dcf9b423869f37c
+fragment-coveragemask Shaders.Render.Fragment.samples
+  #5a5aff1e268e4a72
+fragment-depthpassed Shaders.Render.mergeSample, Shaders.Render.compareFragment
+  #3099574b829f99b8
+fragment-stencilpassed Shaders.Render.mergeSample
+  #6a4f57ed1995ce4c
 fragment-processing/prose-2 head
   process fragment(rp, descriptor, state)
 fragment-processing/prose-3 head
