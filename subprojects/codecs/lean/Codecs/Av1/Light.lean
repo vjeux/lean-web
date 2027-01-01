@@ -15,10 +15,10 @@ def light? (data : ByteArray) : Option (Nat × Nat) := do
   let rec go : (count : Nat) → Nat → Option (Nat × Nat) → Option (Nat × Nat)
     | 0, _, found => found
     | count + 1, i, found =>
-      -- Of an OBU only its header is read, and all of it where its type is 5 (§6.2.2).
+      -- Of an OBU only its header is read, and all of it where its type is 5 (§6.2.2). One without a size has all bytes that are left (§5.3.1), as the last one of a sample can be (`av1-isobmff`, 2.4).
       let s := l.call "obu_header" [] { l.start with input := data, position := 8 * i }
-      if s.signal != .on || l.number "obu_has_size_field" s != some 1 then found else
-        let (size?, s) := l.asked "leb128" [] s
+      if s.signal != .on then found else
+        let (size?, s) := if l.number "obu_has_size_field" s = some 1 then l.asked "leb128" [] s else (some (data.size - s.position / 8 : Nat), s)
         match size? with
         | none => found
         | some size =>

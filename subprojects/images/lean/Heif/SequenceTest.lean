@@ -182,6 +182,13 @@ def light_is_that_of_the_stream : Bool :=
   of three [av1C (cll 2000 500), clli] == .ok [some (2000, 500), some (2000, 500), some (2000, 500)] && of [first, with_ second 2 (cll 7 6), third] [av1C (cll 2000 500), clli] == .ok [some (2000, 500), some (7, 6), some (7, 6)] &&
   Codecs.Av1.light? (cll 1 2 ++ cll 3 4) == some (3, 4) && Codecs.Av1.light? .empty == none && Codecs.Av1.light? ((cll 3 4).extract 0 5) == none && Codecs.Av1.light? first == none
 
+/-- spec 066 FR5 (`av1-isobmff`, 2.4; AV1, 5.3.1): the last OBU of a sample can leave out its size. It has all bytes that are left then, also where it is a light level. -/
+def light_can_go_to_the_end : Bool :=
+  let last (most mean : Nat) : ByteArray := ⟨#[0x28, 1]⟩ ++ u16 most ++ u16 mean ++ u8 0x80
+  let of (samples : List ByteArray) := pictures (file [track samples fun own => { own with entries := [entry [av1C]] }]) [0, 1, 2] (·.light)
+  Codecs.Av1.light? (last 1000 400) == some (1000, 400) && Codecs.Av1.light? (⟨#[0x2a, 6, 1]⟩ ++ u16 1 ++ u16 2 ++ u8 0x80 ++ last 3 4) == some (3, 4) &&
+  Codecs.Av1.light? ((last 1000 400).extract 0 4) == none && of [first, second, third ++ last 9 8] == .ok [none, none, some (9, 8)]
+
 /-- spec 066 FR5 (ISO/IEC 23000-22, 7.2.2.3; ISO/IEC 23008-12, 10.3.1.2; `av1-isobmff`, 2.1; ISO/IEC 14496-12, 8.8): pictures that come in fragments of the movie. File 259. -/
 def fragments_have_pictures : Bool :=
   let none_ : List ByteArray × (Nat → Made) := ([], fun _ => { flags := 11, timescale := 10, handler := "pict", entries := [entry], tables := Mp4.TracksTest.noSamplesYet })
@@ -246,6 +253,7 @@ open Heif.SequenceTest
 #guard configurations_are_decoded
 #guard streams_begin_with_their_entry
 #guard light_is_that_of_the_stream
+#guard light_can_go_to_the_end
 #guard fragments_have_pictures
 #guard tracks_are_chosen
 #guard samples_say_what_is_wrong
