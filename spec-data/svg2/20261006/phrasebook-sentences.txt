@@ -1354,8 +1354,6 @@ UpdateAnSVGStyleElement: dom#concept-node-children-changed-ext
 WhenALinkIsActivated: dom#eventtarget-activation-behavior
 TheProcessingModeFor: html#navigate
 TheLonghandsOfMarker: css-cascade-5#shorthand
-DoesAnAnimationEventAttributeCount: html#event-handler-attributes
-TheTargetOfAnEventHandlerOfAnSVGElement: html#event-handler-attributes
 DispatchAPointerEvent: uievents#events-uievent-types
 TheSequentialFocusOrder: html#sequential-focus-navigation
 ContributesToAClippingPathOrMask: css-masking#ClipPathElement

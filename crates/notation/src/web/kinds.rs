@@ -282,6 +282,22 @@ fn add_interfaces(world: &mut World, idl: &Idl, others: &BTreeMap<String, String
                 names = ["get", "set"].map(|how| format!("{how} {which}{of}.{name}")).to_vec();
             }
             let arguments = arguments_of(idl, member);
+            // Those of event handlers are two algorithms for all of them, with the name of the attribute and then its object (HTML §8.1.8.1).
+            if let MemberKind::Attribute { ty, .. } = &member.kind
+                && declared::is_a_handler(ty)
+            {
+                for (name, value) in
+                    declared::HANDLERS.iter().zip([None, arguments.first().map(|(_, ty)| ty.clone())])
+                {
+                    let Some(algorithm) = world.algorithms.get_mut(name) else { continue };
+                    let own = [Some(Ty::All(kinds::STRING)), Some(Ty::Object(of)), value];
+                    for (at, ty) in own.into_iter().enumerate().take(algorithm.params.len()) {
+                        if let Some(ty) = ty {
+                            algorithm.given[at] = Some(flow::either(algorithm.given[at].take(), ty));
+                        }
+                    }
+                }
+            }
             for name in names {
                 let algorithm = head(others.get(&name).unwrap_or(&name));
                 let Some(algorithm) = world.algorithms.get_mut(algorithm) else { continue };

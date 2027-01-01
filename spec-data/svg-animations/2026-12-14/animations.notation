@@ -761,6 +761,15 @@ prose InterfaceSVGAnimationElement: Creates a end instance time for the current 
   operation SVGAnimationElement.endElementAt(thisObject, offset)
     for each timing in TheTimingsOfAllInstancesOf(thisObject) do perform AddAnEndTime(timing, offset)
 
+prose InterfaceSVGAnimationElement: The event handler for the beginEvent.
+
+  operation event handler event type of svg-animations(eventTarget, name)
+    if IsAnAnimationElement(eventTarget) is false then return null
+    if name is "onbegin" then return "beginEvent"
+    if name is "onend" then return "endEvent"
+    if name is "onrepeat" then return "repeatEvent"
+    return null
+
 helper InterfaceSVGAnimationElement: an animation element with its instances in the shadow trees of `use` elements (SVG 2, UseAnimations): “all animations that apply to an element in a referenced document subtree also apply to instances of that element”, so what a method begins for the one begins for the others
 
   operation TheTimingsOfAllInstancesOf(element)

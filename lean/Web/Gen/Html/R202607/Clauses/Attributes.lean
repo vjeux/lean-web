@@ -228,7 +228,7 @@ def «AttributeChangeStepsForEventHandlers» : Alg :=
                 (.lit (.string u%"Blocked"))) [.return_ 0x050100 (.lit (.enum n%"unused"))] [],
             .let_ 0x0502 n%"handlerMap" (.field (.var n%"eventTarget") n%"event handler map"),
             .let_ 0x0503 n%"eventHandler"
-              (.call n%"ItemAt" [.var n%"handlerMap", .var n%"localName"]),
+              (.call n%"TheEventHandlerIn" [.var n%"handlerMap", .var n%"localName"]),
             .let_ 0x0504 n%"location" (.call n%"TheScriptLocation" []),
             .set 0x0505 (.field (.var n%"eventHandler") n%"value")
               (.record n%"internal raw uncompiled handler" [n%"body", n%"location"]
@@ -236,19 +236,6 @@ def «AttributeChangeStepsForEventHandlers» : Alg :=
             .perform 0x0506
               (.call n%"ActivateAnEventHandler" [.var n%"eventTarget", .var n%"localName"])],
         .return_ 0x06 (.lit (.enum n%"unused"))] }
-
-def «IsTheNameOfAnEventHandlerContentAttribute» : Alg :=
-  { id := n%"IsTheNameOfAnEventHandlerContentAttribute",
-    clause := n%"event-handler-attributes:concept-element-attributes-change-ext",
-    params := [{ name := n%"element" }, { name := n%"localName" }],
-    quantities := true,
-    body := .steps
-      [
-        .if_ 0x01
-          (.is (.call n%"StartsWith" [.var n%"localName", .lit (.string u%"on")])
-            (.lit (.bool false))) [.return_ 0x0100 (.lit (.bool false))] [],
-        .perform 0x02 (.call n%"the steps of IsTheNameOfAnEventHandlerContentAttribute at 2" []),
-        /- not in the text -/ .return_ 0x03 (.lit (.bool true))] }
 
 def «AttributeChangeStepsForTheNonce» : Alg :=
   { id := n%"AttributeChangeStepsForTheNonce",

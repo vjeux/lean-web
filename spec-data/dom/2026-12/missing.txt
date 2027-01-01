@@ -15,5 +15,3 @@ RelativeHighResolutionCoarseTime: InnerEventCreationSteps
 ReportAWarningToTheConsole: AddAnEventListener, RemoveAnEventListener
 ReportAnException: CreateAnElement, InnerInvoke
 RunStepsAfterATimeout: static AbortSignal.timeout
-SetAnEventHandlerIDLAttribute: set AbortSignal.onabort, set ShadowRoot.onslotchange
-TheValueOfAnEventHandlerIDLAttribute: get AbortSignal.onabort, get ShadowRoot.onslotchange

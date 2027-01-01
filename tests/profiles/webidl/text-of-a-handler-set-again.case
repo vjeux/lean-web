@@ -1,0 +1,10 @@
+# not yet: firefox
+# A content attribute that is set to the value that it has gives its handler a new text all the same (HTML §8.1.8.1, the attribute change steps, step 5.5), so the next function is another one. Firefox keeps the one that
+# is there, also when a program has set the handler to *null* in between. Chromium 159.0.8154.112, Firefox 162.0.2 and WebKit 27.2, Jan 1 2027.
+
+(() => { const d = document.createElement('div'); d.setAttribute('onclick', '1'); const f = d.onclick; d.setAttribute('onclick', '1'); return d.onclick === f; })()
+
+standard, chromium, webkit:
+false
+firefox:
+true

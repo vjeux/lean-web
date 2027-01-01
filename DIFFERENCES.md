@@ -429,6 +429,24 @@ What it says of canvases and pictures stands under [Pictures and geometry](#pict
 - **Approval**: vjeux's rule above, Dec 28 2026; the decisions inbox applied it to the web the same day.
 - **Tests**: `corrections_of_the_web_standards_have_a_page_and_fit`; `a_handler_gives_a_promise` in `lean/Run/StreamsTest.lean`.
 
+### A handler cancels only what can be canceled (HTML §8.1.8.1, the event handler processing algorithm, steps 6.1.1.1, 6.2.1 and 6.3.1)
+
+- **The reference**: a handler that gives *false* sets the event's canceled flag, whether the event can be canceled or not.
+- **Here** ([canceled-flag-by-a-handler](docs/spec-issues/canceled-flag-by-a-handler.md)): by DOM's algorithm for the flag, which does nothing for an event that can't be canceled. The corrections are in `spec-data/html/2026-07/corrections.txt`, and hold in every profile.
+- **Why**: read as written, `onclick = () => false` cancels what `preventDefault()` can't.
+- **Browsers**: Chromium 159.0.8154.112, Firefox 162.0.2 and Playwright's build 2413 of WebKit, run on Jan 1 2027, leave such an event as it is.
+- **Approval**: vjeux's rule above, Dec 28 2026; the decisions inbox applied it to the web the same day.
+- **Tests**: `corrections_of_the_web_standards_have_a_page_and_fit`; `handlers_run_in_their_turn` and `handlers_of_a_window` in `lean/Run/HandlersTest.lean`.
+
+### The text of a content attribute makes a whole function (HTML §8.1.8.1, get the current value of the event handler, steps 3.7, 3.9, 3.11 and 3.12)
+
+- **The reference**: the function of `onclick="…"` has no name and no `prototype`, its body is asked for errors without its parameters, its argument is `event` for SVG's elements too, and it is an `EventHandler` also for `onbeforeunload`.
+- **Here** ([function-of-a-handler](docs/spec-issues/function-of-a-handler.md)): it gets its name and is a constructor, the whole function is asked for errors, the argument is `evt` for SVG's elements, and the callback function has the type of its attribute. The corrections are in `spec-data/html/2026-07/corrections.txt`, and hold in every profile.
+- **Why**: read as written, `let event = 1` is a handler's text, SVG's own examples find no `evt`, and `event.returnValue` is a number.
+- **Browsers**: Chromium 159.0.8154.112, Firefox 162.0.2 and Playwright's build 2413 of WebKit, run on Jan 1 2027, have all four so.
+- **Approval**: vjeux's rule above, Dec 28 2026; the decisions inbox applied it to the web the same day.
+- **Tests**: `corrections_of_the_web_standards_have_a_page_and_fit`; `texts_are_functions` and `handlers_of_a_window` in `lean/Run/HandlersTest.lean`.
+
 ### Eight slips in the steps of a structured clone (HTML §2.7.3, steps 12, 14.4, 17.4, 18.1 and 18.3; §2.7.6, steps 11, 14 and 15)
 
 - **The reference**: a clone of a RegExp has no [[RegExpRecord]]; the buffer of a view must have a [[Type]], which it has not yet when it is transferred; IsDataDescriptor is asked of *undefined*; an array's length is taken with a `?` from what returns no completion, and given to ArrayCreate as a Number; and two clones of one serialization share their bytes.

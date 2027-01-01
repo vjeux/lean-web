@@ -1,0 +1,299 @@
+# Event handlers (§8.1.8.1, §8.1.8.2). Every attribute of an event handler type has the getter and the setter that stand here, by its IDL (`lean/Web/Idl/Records.lean`), in whatever text it is declared.
+
+prose event-handler-value: a value, which is either null, a callback object, or an internal raw uncompiled handler. The `EventHandler` callback function type describes how this is exposed to scripts. Initially, an event handler's value must be set to null.
+
+  fields event handler
+    [[value]]: (null | Record | internal raw uncompiled handler) default null
+
+prose event-handler-listener: a listener, which is either null or an event listener responsible for running the event handler processing algorithm. Initially, an event handler's listener must be set to null.
+
+  fields event handler
+    [[listener]]: (null | event listener) default null
+
+prose event-handler-map: Each `EventTarget` object that has one or more event handlers specified has an associated event handler map, which is a map of strings representing names of event handlers to event handlers.
+
+  fields EventTarget
+    [[event handler map]]: ordered map default MapOf()
+
+# An element has about a hundred handlers, and nearly none is ever used: an entry is made when somebody asks for it, and nothing can see that it was not there before.
+
+prose event-handler-attributes: When an `EventTarget` object that has one or more event handlers specified is created, its event handler map must be initialized such that it contains an entry for each event handler that has that object as target, with items in those event handlers set to their initial values.
+
+  operation TheEventHandlerIn(handlerMap, name)
+    if MapHas(handlerMap, name) is false then set handlerMap[name] = event handler { [[value]]: null, [[listener]]: null }
+    return handlerMap[name]
+
+# The types of their events: what the texts say of each.
+
+helper activate-an-event-handler: “the event handler event type corresponding to _eventHandler_”: of the handlers of this text the tables say it, and another text has an algorithm for its own, `event handler event type of <text>`, which gives null for those of others
+
+  operation TheEventHandlerEventTypeOf(eventTarget, name)
+    for each steps in TheAlgorithmsOfAllTexts("event handler event type")
+      let type = steps.(eventTarget, name)
+      if type is not null then return type
+    return TheEventTypeInTheTablesFor(name)
+
+helper event-handlers-on-elements,-document-objects,-and-window-objects: “the event handlers (and their corresponding event handler event types)”, in all tables with these words. No two of them have two types for one name
+
+  operation TheEventTypeInTheTablesFor(name)
+    if #isInTable(~event-handlers-on-elements,-document-objects,-and-window-objects/table-1~, "Event handler", name) then return #tableValue(~event-handlers-on-elements,-document-objects,-and-window-objects/table-1~, "Event handler", name, "Event handler event type")
+    if #isInTable(~event-handlers-on-elements,-document-objects,-and-window-objects/table-2~, "Event handler", name) then return #tableValue(~event-handlers-on-elements,-document-objects,-and-window-objects/table-2~, "Event handler", name, "Event handler event type")
+    if #isInTable(~event-handlers-on-elements,-document-objects,-and-window-objects/table-3~, "Event handler", name) then return #tableValue(~event-handlers-on-elements,-document-objects,-and-window-objects/table-3~, "Event handler", name, "Event handler event type")
+    if #isInTable(~event-handlers-on-elements,-document-objects,-and-window-objects/table-4~, "Event handler", name) then return #tableValue(~event-handlers-on-elements,-document-objects,-and-window-objects/table-4~, "Event handler", name, "Event handler event type")
+    if #isInTable(~the-messageeventtarget-mixin/table-1~, "Event handler", name) then return #tableValue(~the-messageeventtarget-mixin/table-1~, "Event handler", name, "Event handler event type")
+    if #isInTable(~message-ports/table-1~, "Event handler", name) then return #tableValue(~message-ports/table-1~, "Event handler", name, "Event handler event type")
+    if #isInTable(~broadcasting-to-other-browsing-contexts/table-1~, "Event handler", name) then return #tableValue(~broadcasting-to-other-browsing-contexts/table-1~, "Event handler", name, "Event handler event type")
+    if #isInTable(~audiotracklist-and-videotracklist-objects/table-2~, "Event handler", name) then return #tableValue(~audiotracklist-and-videotracklist-objects/table-2~, "Event handler", name, "Event handler event type")
+    if #isInTable(~cue-events/table-1~, "Event handler", name) then return #tableValue(~cue-events/table-1~, "Event handler", name, "Event handler event type")
+    if #isInTable(~cue-events/table-2~, "Event handler", name) then return #tableValue(~cue-events/table-2~, "Event handler", name, "Event handler event type")
+    if #isInTable(~cue-events/table-3~, "Event handler", name) then return #tableValue(~cue-events/table-3~, "Event handler", name, "Event handler event type")
+    if #isInTable(~the-closewatcher-interface/table-1~, "Event handler", name) then return #tableValue(~the-closewatcher-interface/table-1~, "Event handler", name, "Event handler event type")
+    if #isInTable(~navigation-interface/table-1~, "Event handler", name) then return #tableValue(~navigation-interface/table-1~, "Event handler", name, "Event handler event type")
+    if #isInTable(~the-navigationhistoryentry-interface/table-1~, "Event handler", name) then return #tableValue(~the-navigationhistoryentry-interface/table-1~, "Event handler", name, "Event handler event type")
+    if #isInTable(~the-eventsource-interface/table-1~, "Event handler", name) then return #tableValue(~the-eventsource-interface/table-1~, "Event handler", name, "Event handler event type")
+    if #isInTable(~the-workerglobalscope-common-interface/table-1~, "Event handler", name) then return #tableValue(~the-workerglobalscope-common-interface/table-1~, "Event handler", name, "Event handler event type")
+    if #isInTable(~shared-workers-and-the-sharedworkerglobalscope-interface/table-1~, "Event handler", name) then return #tableValue(~shared-workers-and-the-sharedworkerglobalscope-interface/table-1~, "Event handler", name, "Event handler event type")
+    if #isInTable(~the-abstractworker-mixin/table-1~, "Event handler", name) then return #tableValue(~the-abstractworker-mixin/table-1~, "Event handler", name, "Event handler event type")
+    if TheEventTypeOfAnOffscreenCanvasHandler(name) is not ~none~ then return TheEventTypeOfAnOffscreenCanvasHandler(name)
+    return TheEventInTheNameOf(name)
+
+prose event-handler-name: For both of these two ways, the event handler is exposed through a name, which is a string that always starts with *"on"* and is followed by the name of the event for which the handler is intended.
+
+  operation TheEventInTheNameOf(name)
+    return CodeUnitSubstringToTheEnd(name, 2)
+
+# Whose handler it is, and which attributes have one.
+
+prose window-reflecting-body-element-event-handler-set: We call the set of the names of the event handlers listed in the first column of this table the `Window`-reflecting body element event handler set.
+
+  operation TheWindowReflectingBodyElementEventHandlerSet()
+    return #tableColumn(~event-handlers-on-elements,-document-objects,-and-window-objects/table-2~, "Event handler")
+
+helper determining-the-target-of-an-event-handler: “the name of an attribute member of the `WindowEventHandlers` interface mixin”: one that _interface_ has from it
+
+  operation IsAnAttributeFromTheMixin(mixin, interface, name)
+    if some attribute in TheInterface(interface).[[regular attributes]] satisfies (attribute.[[identifier]] is name and attribute.[[declared on]].[[identifier]] is mixin) then return true
+    return false
+
+helper determining-the-target-of-an-event-handler: “an active document”: one that is the active document of some navigable
+
+  operation IsAnActiveDocument(document)
+    if NodeNavigable(document) is null then return false
+    return true
+
+clause determining-the-target-of-an-event-handler: To determine the target of an event handler, given an `EventTarget` object _eventTarget_ on which the event handler is exposed, and an event handler name _name_, the following steps are taken:
+
+  operation DetermineTheTargetOfAnEventHandler(eventTarget, name)
+    if IsAnHTMLElementNamedOneOf(eventTarget, « "body", "frameset" ») is false then return eventTarget
+    if IsAnAttributeFromTheMixin("WindowEventHandlers", "HTMLBodyElement", name) is false and TheWindowReflectingBodyElementEventHandlerSet() does not contain name then return eventTarget
+    if IsAnActiveDocument(eventTarget.[[node document]]) is false then return null
+    return eventTarget.[[node document]].[[Realm]].[[GlobalObject]]
+
+prose event-handler-content-attributes: An event handler content attribute is a content attribute for a specific event handler. The name of the content attribute is the same as the name of the event handler.
+
+  operation IsTheNameOfAnEventHandlerContentAttribute(element, localName)
+    if StartsWith(localName, "on") is false then return false
+    if IsAnSVGElement(element) is true and localName is one of ("onbegin", "onend", "onrepeat") then return DoesAnAnimationEventAttributeCount(element, localName)
+    if IsAnSVGElement(element) is true then return IsAnEventAttribute(element, localName)
+    if element is an Object with slot [[MathMLElement]] then return IsAnAttributeFromTheMixin("GlobalEventHandlers", "MathMLElement", localName)
+    if element is not an Object with slot [[HTMLElement]] then return false
+    if IsAnHTMLElementNamedOneOf(element, « "body", "frameset" ») is true and IsAnAttributeFromTheMixin("WindowEventHandlers", "HTMLBodyElement", localName) is true then return true
+    return IsAnAttributeFromTheMixin("GlobalEventHandlers", "HTMLElement", localName)
+
+# The attributes of the IDL. The steps of one get its name in front of the object.
+
+clause event-handler-attributes:event-handler-idl-attributes-2: The getter of an event handler IDL attribute with name _name_, when called, must run these steps:
+
+  operation TheValueOfAnEventHandlerIDLAttribute(name, thisObject): normal(anything) | throw
+    let eventTarget = DetermineTheTargetOfAnEventHandler(thisObject, name)
+    if eventTarget is null then return null
+    return GetTheCurrentValueOfTheEventHandler(eventTarget, name)
+
+clause event-handler-attributes:event-handler-idl-attributes-3: The setter of an event handler IDL attribute with name _name_, when called, must run these steps:
+
+  operation SetAnEventHandlerIDLAttribute(name, thisObject, givenValue): normal(anything) | throw
+    let eventTarget = DetermineTheTargetOfAnEventHandler(thisObject, name)
+    if eventTarget is null then return ~unused~
+    if givenValue is null then perform DeactivateAnEventHandler(eventTarget, name)
+    else
+      let handlerMap = eventTarget.[[event handler map]]
+      let eventHandler = TheEventHandlerIn(handlerMap, name)
+      set eventHandler.[[value]] = givenValue
+      perform ActivateAnEventHandler(eventTarget, name)
+
+# A handler that runs, and one that doesn't any more.
+
+clause deactivate-an-event-handler: To deactivate an event handler given an `EventTarget` object _eventTarget_ and a string _name_ that is the name of an event handler, run these steps:
+
+  operation DeactivateAnEventHandler(eventTarget, name)
+    let handlerMap = eventTarget.[[event handler map]]
+    let eventHandler = TheEventHandlerIn(handlerMap, name)
+    set eventHandler.[[value]] = null
+    let listener = eventHandler.[[listener]]
+    if listener is not null then perform RemoveAnEventListener(eventTarget, listener)
+    set eventHandler.[[listener]] = null
+
+clause erase-all-event-listeners-and-handlers: To erase all event listeners and handlers given an `EventTarget` object _eventTarget_, run these steps:
+
+  operation EraseAllEventListenersAndHandlers(eventTarget)
+    if eventTarget has slot [[event handler map]] then
+      for each (name, eventHandler) in eventTarget.[[event handler map]]
+        perform DeactivateAnEventHandler(eventTarget, name)
+    perform RemoveAllEventListeners(eventTarget)
+
+clause activate-an-event-handler: To activate an event handler given an `EventTarget` object _eventTarget_ and a string _name_ that is the name of an event handler, run these steps:
+
+  operation ActivateAnEventHandler(eventTarget, name)
+    let handlerMap = eventTarget.[[event handler map]]
+    let eventHandler = TheEventHandlerIn(handlerMap, name)
+    if eventHandler.[[listener]] is not null then return ~unused~
+    let callback = ! AnEventListenerThatRunsTheEventHandler(eventTarget, name)
+    let listener = event listener { [[type]]: TheEventHandlerEventTypeOf(eventTarget, name), [[callback]]: callback, [[capture]]: false, [[passive]]: null, [[once]]: false, [[signal]]: null, [[removed]]: false }
+    perform AddAnEventListener(eventTarget, listener)
+    set eventHandler.[[listener]] = listener
+
+helper activate-an-event-handler#4: “a Web IDL `EventListener` instance representing a reference to a function of one argument …. The `EventListener`'s callback context can be arbitrary”: it is the settings object of _eventTarget_'s realm, and the function is of that realm, too, whose global object has the event as its current one while the handler runs (DOM §2.9, inner invoke, steps 8 and 9)
+
+  operation AnEventListenerThatRunsTheEventHandler(eventTarget, name): normal(anything) | throw
+    let run = closure(event)
+      perform ? TheEventHandlerProcessingAlgorithm(eventTarget, name, event)
+      return undefined
+    let function = CreateBuiltinFunction(run, 1, "", « », eventTarget.[[Realm]])
+    return Record { [[object]]: function, [[callback context]]: eventTarget.[[Realm]].[[HostDefined]], [[type]]: TheInterface("EventListener").[[type]] }
+
+clause the-event-handler-processing-algorithm: The event handler processing algorithm for an `EventTarget` object _eventTarget_, a string _name_ representing the name of an event handler, and an `Event` object _event_ is as follows:
+
+  operation TheEventHandlerProcessingAlgorithm(eventTarget, name, event): normal | throw
+    if IsScriptingDisabledFor(eventTarget) is true then return ~unused~
+    let callback = GetTheCurrentValueOfTheEventHandler(eventTarget, name)
+    if callback is null then return ~unused~
+    if event is an Object with slot [[ErrorEvent]] and event.[[type]] is "error" and event.[[currentTarget]] is an Object with slot [[WindowOrWorkerGlobalScope]] then let specialErrorEventHandling = true else let specialErrorEventHandling = false
+    in parts
+      if specialErrorEventHandling is true then
+        let returnValue = ? InvokeACallbackFunction(callback, « event.[[message]], event.[[filename]], event.[[lineno]], event.[[colno]], event.[[error]] », "rethrow", event.[[currentTarget]])
+      else
+        let returnValue = ? InvokeACallbackFunction(callback, « event », "rethrow", event.[[currentTarget]])
+    in parts
+      if event is an Object with slot [[BeforeUnloadEvent]] and event.[[type]] is "beforeunload" then
+        if returnValue is not null then
+          set event.[[canceled flag]] = true
+          if event.[[returnValue]] is "" then set event.[[returnValue]] = returnValue
+      else if specialErrorEventHandling is true then
+        if returnValue is true then set event.[[canceled flag]] = true
+      else
+        if returnValue is false then set event.[[canceled flag]] = true
+
+prose dom-beforeunloadevent-returnvalue: When the event is created, the attribute must be set to the empty string.
+
+  fields BeforeUnloadEvent
+    [[returnValue]]: String default ""
+
+prose dom-beforeunloadevent-returnvalue: On getting, it must return the last value it was set to.
+
+  operation get BeforeUnloadEvent.returnValue(thisObject)
+    return thisObject.[[returnValue]]
+
+prose dom-beforeunloadevent-returnvalue: On setting, the attribute must be set to the new value.
+
+  operation set BeforeUnloadEvent.returnValue(thisObject, givenValue)
+    set thisObject.[[returnValue]] = givenValue
+
+# The text of a content attribute as a function.
+
+clause getting-the-current-value-of-the-event-handler: When the user agent is to get the current value of the event handler given an `EventTarget` object _eventTarget_ and a string _name_ that is the name of an event handler, it must run these steps:
+
+  operation GetTheCurrentValueOfTheEventHandler(eventTarget, name)
+    let handlerMap = eventTarget.[[event handler map]]
+    let eventHandler = TheEventHandlerIn(handlerMap, name)
+    if eventHandler.[[value]] is an internal raw uncompiled handler then
+      if eventTarget is an Object with slot [[Element]] then let element = eventTarget; let document = element.[[node document]] else let element = null; let document = eventTarget.[[associated Document]]
+      if document.[[active sandboxing flag set]] contains ~sandboxed scripts browsing context flag~ then return null
+      let body = eventHandler.[[value]].[[body]]
+      let location = eventHandler.[[value]].[[location]]
+      if element is not null and element has slot [[form owner]] and element.[[form owner]] is not null then let formOwner = element.[[form owner]] else let formOwner = null
+      let settingsObject = document.[[Realm]].[[HostDefined]]
+      if TheFunctionBodyIn(body) is a List of SyntaxError object then
+        set eventHandler.[[value]] = null
+        let syntaxError = ASyntaxErrorAt(location, RealmOf(settingsObject))
+        perform ReportAnException(syntaxError, GlobalObjectOf(settingsObject))
+        return null
+      #pushContext(settingsObject.[[realm execution context]].())
+      let function = TheFunctionWith(stepsOf(3, 9, 1), stepsOf(3, 9, 2), stepsOf(3, 9, 3), stepsOf(3, 9, 4), stepsOf(3, 9, 5), stepsOf(3, 9, 6)) and then
+        let functionPrototype = closure()
+          return %Function.prototype%
+        let sourceText = closure()
+          in parts
+            if name is "onerror" and eventTarget is an Object with slot [[Window]] then
+              return #stringConcat("function ", name, "(event, source, lineno, colno, error) {", <0x000A LINE FEED>, body, <0x000A LINE FEED>, "}")
+            else
+              return #stringConcat("function ", name, "(event) {", <0x000A LINE FEED>, body, <0x000A LINE FEED>, "}")
+        let parameterList = closure()
+          in parts
+            if name is "onerror" and eventTarget is an Object with slot [[Window]] then
+              return ParseText("event, source, lineno, colno, error", symbol |FormalParameters[~Yield, ~Await]|)
+            else
+              return ParseText("event", symbol |FormalParameters[~Yield, ~Await]|)
+        let functionBody = closure()
+          return TheFunctionBodyIn(body)
+        let thisMode = closure()
+          return ~non-lexical-this~
+        let theScope = closure()
+          let realm = RealmOf(settingsObject)
+          let scope = realm.[[GlobalEnv]]
+          if element is not null then set scope = NewObjectEnvironment(document, true, scope)
+          if formOwner is not null then set scope = NewObjectEnvironment(formOwner, true, scope)
+          if element is not null then set scope = NewObjectEnvironment(element, true, scope)
+          return scope
+      #removeContext(settingsObject.[[realm execution context]].())
+      set function.[[ScriptOrModule]] = null
+      set eventHandler.[[value]] = ACallbackFunctionObject(TheIDLType("EventHandlerNonNull"), function, settingsObject)
+    return eventHandler.[[value]]
+
+helper getting-the-current-value-of-the-event-handler: “the result of parsing _body_”, or what is wrong with it
+
+  operation TheFunctionBodyIn(body)
+    return ParseText(body, symbol |FunctionBody[~Yield, ~Await]|)
+
+helper getting-the-current-value-of-the-event-handler: “_body_ is not parsable as FunctionBody or … parsing detects an early error”. What ECMA-262 says of the parameters and the body together, and of `super`, it says of a whole function (§15.2.1), and CreateDynamicFunction parses that for it (§20.2.1.1.1, steps 22 to 24)
+
+  operation HasTheFunctionAnError(body, parameters)
+    if TheFunctionBodyIn(body) is a List of SyntaxError object then return true
+    let whole = StringToCodePoints(#stringConcat("function anonymous(", parameters, ") {", <0x000A LINE FEED>, body, <0x000A LINE FEED>, "}"))
+    if ParseText(whole, symbol |FunctionExpression|) is a List of SyntaxError object then return true
+    return false
+
+helper getting-the-current-value-of-the-event-handler: “five arguments, named `event`, `source`, `lineno`, `colno`, and `error`”, or “a single argument called `event`”. The character data of an event attribute of SVG's “receives an Event object as a parameter, and the name of the Event object is evt” (SVG 2 §15.8)
+
+  operation TheParametersOfTheEventHandler(eventTarget, name)
+    if name is "onerror" and eventTarget is an Object with slot [[Window]] then return "event, source, lineno, colno, error"
+    if IsAnSVGElement(eventTarget) is true then return "evt"
+    return "event"
+
+helper getting-the-current-value-of-the-event-handler: “a new `SyntaxError` exception associated with _settingsObject_'s realm which describes the error while parsing”. No error here has a message
+  ignores location: “It should be based on _location_”, which is about the message
+
+  operation ASyntaxErrorAt(location, realm)
+    return ANewObjectWithSlots("SyntaxError", realm, Record { [[ErrorData]]: undefined })
+
+helper getting-the-current-value-of-the-event-handler: “the result of calling OrdinaryFunctionCreate, with arguments”, each of which the text says in steps under its name. ECMA-262 has one more, _privateEnv_, since ES2022: no private name is known there
+
+  operation TheFunctionWith(functionPrototype, sourceText, parameterList, body, thisMode, scope)
+    return OrdinaryFunctionCreate(functionPrototype.(), StringToCodePoints(sourceText.()), parameterList.(), body.(), thisMode.(), scope.(), null)
+
+helper getting-the-current-value-of-the-event-handler: “creating a Web IDL `EventHandler` callback function object whose object reference is _function_ and whose callback context is _settingsObject_”
+
+  operation ACallbackFunctionObject(type, function, settingsObject)
+    return Record { [[object]]: function, [[callback context]]: settingsObject, [[type]]: type }
+
+helper the-event-handler-processing-algorithm: “the event handler IDL attribute's type will be `OnBeforeUnloadEventHandler`, so _returnValue_ will have been coerced into either null or a `DOMString`”: the callback function type in the type of the attribute _name_ of _eventTarget_
+
+  operation TheCallbackFunctionTypeOf(eventTarget, name)
+    for each interface in InclusiveInheritedInterfaces(eventTarget.[[PrimaryInterface]])
+      for each attribute in interface.[[regular attributes]] satisfying (attribute.[[identifier]] is name)
+        return attribute.[[type]].[[inner type]]
+    return TheIDLType("EventHandlerNonNull")
+
+helper event-handler-attributes:concept-element-attributes-change-ext#5.4: “the script location that triggered the execution of these steps”: its script, for nothing here knows lines and columns
+
+  operation TheScriptLocation()
+    return TheActiveScript()

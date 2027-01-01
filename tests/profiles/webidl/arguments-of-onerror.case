@@ -1,0 +1,10 @@
+# not yet: webkit
+# The text of `onerror` at a window makes a function with five arguments (HTML §8.1.8.1, get the current value of the event handler, step 3.9). WebKit gives it one. Chromium 159.0.8154.112, Firefox 162.0.2 and WebKit 27.2,
+# Jan 1 2027.
+
+(() => { const body = document.createElement('body'); (document.documentElement ?? document.appendChild(document.createElement('html'))).append(body); body.setAttribute('onerror', '1'); const n = onerror.length; body.removeAttribute('onerror'); body.remove(); return n; })()
+
+standard, chromium, firefox:
+5
+webkit:
+1

@@ -40,17 +40,10 @@ clause event-handler-attributes:concept-element-attributes-change-ext: The follo
     else
       if ShouldElementsInlineBehaviorBeBlocked(element, "script attribute", value) is "Blocked" then return ~unused~
       let handlerMap = eventTarget.[[event handler map]]
-      let eventHandler = handlerMap[localName]
+      let eventHandler = TheEventHandlerIn(handlerMap, localName)
       let location = TheScriptLocation()
       set eventHandler.[[value]] = internal raw uncompiled handler { [[body]]: value, [[location]]: location }
       perform ActivateAnEventHandler(eventTarget, localName)
-
-helper event-handler-attributes:concept-element-attributes-change-ext: “the name of an event handler content attribute on _element_”. The handlers that elements have are not written yet, so a run stops at a name that begins like one
-  ignores element: every HTML element has those of `GlobalEventHandlers`
-
-  operation IsTheNameOfAnEventHandlerContentAttribute(element, localName)
-    if StartsWith(localName, "on") is false then return false
-    untranscribed
 
 clause nonce-attributes:concept-element-attributes-change-ext: The following attribute change steps are used for the `nonce` content attribute:
 

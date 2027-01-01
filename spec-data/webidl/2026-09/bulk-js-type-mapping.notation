@@ -269,7 +269,7 @@ clause es-to-nullable: A JavaScript value _V_ is converted to an IDL nullable ty
     if V is not an Object and treatsNonObjectAsNull is true then return null
     else if V is undefined and IncludesUndefined(T) is true then return undefined
     else if V is one of (null, undefined) then return null
-    else return ? ConvertToIDL(V, T)
+    else return ? ConvertToIDLFor(V, T, treatsNonObjectAsNull)
 
 clause nullable-to-es: The result of converting an IDL nullable type value to a JavaScript value is:
 

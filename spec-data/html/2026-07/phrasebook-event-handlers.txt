@@ -1,0 +1,116 @@
+# The words of event handlers (§8.1.8.1, §8.1.8.2).
+
+[slots]
+event handler map
+listener
+
+[tables]
+# The event handlers and their types.
+event-handlers-on-elements,-document-objects,-and-window-objects/table-1: 1 2
+event-handlers-on-elements,-document-objects,-and-window-objects/table-2: 1 2
+event-handlers-on-elements,-document-objects,-and-window-objects/table-3: 1 2
+event-handlers-on-elements,-document-objects,-and-window-objects/table-4: 1 2
+audiotracklist-and-videotracklist-objects/table-2: 1 2
+cue-events/table-1: 1 2
+cue-events/table-2: 1 2
+cue-events/table-3: 1 2
+the-closewatcher-interface/table-1: 1 2
+navigation-interface/table-1: 1 2
+the-navigationhistoryentry-interface/table-1: 1 2
+the-eventsource-interface/table-1: 1 2
+the-messageeventtarget-mixin/table-1: 1 2
+message-ports/table-1: 1 2
+broadcasting-to-other-browsing-contexts/table-1: 1 2
+the-workerglobalscope-common-interface/table-1: 1 2
+shared-workers-and-the-sharedworkerglobalscope-interface/table-1: 1 2
+the-abstractworker-mixin/table-1: 1 2
+
+[definitions]
+event-handler-listener: field listener
+event-handler-value: field value
+event-handler-map: field event handler map
+event-handler-idl-attributes: no steps
+window-reflecting-body-element-event-handler-set: operation TheWindowReflectingBodyElementEventHandlerSet()
+
+[callers]
+EraseAllEventListenersAndHandlers: html#document-open-steps
+
+[step]
+perform ReportAnException($v, $g)
+  report an exception with $v for $g {with-for}
+
+[line]
+let eventTarget = DetermineTheTargetOfAnEventHandler(thisObject, name)
+  Let _eventTarget_ be the result of determining the target of an event handler given this object and _name_.
+if IsAnHTMLElementNamedOneOf(eventTarget, « "body", "frameset" ») is false then return eventTarget
+  If _eventTarget_ is not a `body` element or a `frameset` element, then return _eventTarget_.
+if IsAnAttributeFromTheMixin("WindowEventHandlers", "HTMLBodyElement", name) is false and TheWindowReflectingBodyElementEventHandlerSet() does not contain name then return eventTarget
+  If _name_ is not the name of an attribute member of the `WindowEventHandlers` interface mixin and the `Window`-reflecting body element event handler set does not contain _name_, then return _eventTarget_.
+if IsAnActiveDocument(eventTarget.[[node document]]) is false then return null
+  If _eventTarget_'s node document is not an active document, then return null.
+let eventHandler = TheEventHandlerIn(handlerMap, name)
+  Let _eventHandler_ be _handlerMap_[_name_]. {by name}
+let eventHandler = TheEventHandlerIn(handlerMap, localName)
+  Let _eventHandler_ be _handlerMap_[_localName_]. {by name}
+if eventTarget has slot [[event handler map]] then
+  If _eventTarget_ has an associated event handler map:
+for each (name, eventHandler) in eventTarget.[[event handler map]]
+  For each _name_ → _eventHandler_ of _eventTarget_'s associated event handler map:
+let callback = ! AnEventListenerThatRunsTheEventHandler(eventTarget, name)
+  Let _callback_ be the result of creating a Web IDL `EventListener` instance representing a reference to a function of one argument that executes the steps of the event handler processing algorithm, given _eventTarget_, _name_, and its argument. The `EventListener`'s callback context can be arbitrary; it does not impact the steps of the event handler processing algorithm.
+let listener = event listener { [[type]]: TheEventHandlerEventTypeOf(eventTarget, name), [[callback]]: callback, [[capture]]: false, [[passive]]: null, [[once]]: false, [[signal]]: null, [[removed]]: false }
+  Let _listener_ be a new event listener whose type is the event handler event type corresponding to _eventHandler_ and callback is _callback_.
+if IsScriptingDisabledFor(eventTarget) is true then return ~unused~
+  If scripting is disabled for _eventTarget_, then return.
+if event is an Object with slot [[ErrorEvent]] and event.[[type]] is "error" and event.[[currentTarget]] is an Object with slot [[WindowOrWorkerGlobalScope]] then let specialErrorEventHandling = true else let specialErrorEventHandling = false
+  Let _specialErrorEventHandling_ be true if _event_ is an `ErrorEvent` object, _event_'s `type` is *"error"*, and _event_'s `currentTarget` implements the `WindowOrWorkerGlobalScope` mixin. Otherwise, let _specialErrorEventHandling_ be false.
+if event.[[returnValue]] is "" then set event.[[returnValue]] = returnValue
+  If _event_'s `returnValue` attribute's value is the empty string, then set _event_'s `returnValue` attribute's value to _returnValue_.
+if eventTarget is an Object with slot [[Element]] then let element = eventTarget; let document = element.[[node document]] else let element = null; let document = eventTarget.[[associated Document]]
+  If _eventTarget_ is an element, then let _element_ be _eventTarget_, and _document_ be _element_'s node document. Otherwise, _eventTarget_ is a `Window` object, let _element_ be null, and _document_ be _eventTarget_'s associated `Document`.
+if document.[[active sandboxing flag set]] contains ~sandboxed scripts browsing context flag~ then return null
+  If _document_'s active sandboxing flag set has its sandboxed scripts browsing context flag set, then return null.
+let body = eventHandler.[[value]].[[body]]
+  Let _body_ be the uncompiled script body in _eventHandler_'s value.
+let location = eventHandler.[[value]].[[location]]
+  Let _location_ be the location where the script body originated, as given by _eventHandler_'s value.
+if element is not null and element has slot [[form owner]] and element.[[form owner]] is not null then let formOwner = element.[[form owner]] else let formOwner = null
+  If _element_ is not null and _element_ has a form owner, let _formOwner_ be that form owner. Otherwise, let _formOwner_ be null.
+if TheFunctionBodyIn(body) is a List of SyntaxError object then
+  If _body_ is not parsable as FunctionBody or if parsing detects an early error:
+let syntaxError = ASyntaxErrorAt(location, RealmOf(settingsObject))
+  Let _syntaxError_ be a new `SyntaxError` exception associated with _settingsObject_'s realm which describes the error while parsing. It should be based on _location_, where the script body originated.
+let function = TheFunctionWith(stepsOf(3, 9, 1), stepsOf(3, 9, 2), stepsOf(3, 9, 3), stepsOf(3, 9, 4), stepsOf(3, 9, 5), stepsOf(3, 9, 6)) and then
+  Let _function_ be the result of calling OrdinaryFunctionCreate, with arguments: ↪
+let functionPrototype = closure()
+  _function_'s functionPrototype are these steps: {by name}
+return %Function.prototype%
+  %Function.prototype%
+let sourceText = closure()
+  _function_'s sourceText are these steps: {by name}
+if name is "onerror" and eventTarget is an Object with slot [[Window]] then
+  If _name_ is `onerror` and _eventTarget_ is a `Window` object:
+return #stringConcat("function ", name, "(event, source, lineno, colno, error) {", <0x000A LINE FEED>, body, <0x000A LINE FEED>, "}")
+  The string formed by concatenating *"function "*, _name_, *"(event, source, lineno, colno, error) {"*, U+000A LF, _body_, U+000A LF, and *"}"*.
+return #stringConcat("function ", name, "(event) {", <0x000A LINE FEED>, body, <0x000A LINE FEED>, "}")
+  The string formed by concatenating *"function "*, _name_, *"(event) {"*, U+000A LF, _body_, U+000A LF, and *"}"*.
+let parameterList = closure()
+  _function_'s ParameterList are these steps: {by name}
+return ParseText("event, source, lineno, colno, error", symbol |FormalParameters[~Yield, ~Await]|)
+  Let the function have five arguments, named `event`, `source`, `lineno`, `colno`, and `error`.
+return ParseText("event", symbol |FormalParameters[~Yield, ~Await]|)
+  Let the function have a single argument called `event`.
+let functionBody = closure()
+  _function_'s body are these steps: {by name}
+return TheFunctionBodyIn(body)
+  The result of parsing _body_ above.
+let thisMode = closure()
+  _function_'s thisMode are these steps: {by name}
+return ~non-lexical-this~
+  non-lexical-this
+let theScope = closure()
+  _function_'s scope are these steps: {by name}
+if element is not null then set scope = NewObjectEnvironment(document, true, scope)
+  If _eventHandler_ is an element's event handler, then set _scope_ to NewObjectEnvironment(_document_, true, _scope_). (Otherwise, _eventHandler_ is a `Window` object's event handler.)
+set eventHandler.[[value]] = ACallbackFunctionObject(TheIDLType("EventHandlerNonNull"), function, settingsObject)
+  Set _eventHandler_'s value to the result of creating a Web IDL `EventHandler` callback function object whose object reference is _function_ and whose callback context is _settingsObject_.

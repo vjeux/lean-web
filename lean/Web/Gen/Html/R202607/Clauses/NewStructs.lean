@@ -128,6 +128,19 @@ def «a new document rule selector predicate» : Alg :=
     quantities := true,
     body := .steps [.return_ 0x01 (.var n%"given")] }
 
+def «a new event handler» : Alg :=
+  { id := n%"a new event handler",
+    clause := n%"event-handler-value",
+    params := [{ name := n%"given" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01 (.not (.hasField (.var n%"given") n%"value"))
+          [.set 0x0100 (.field (.var n%"given") n%"value") (.lit .null)] [],
+        .if_ 0x02 (.not (.hasField (.var n%"given") n%"listener"))
+          [.set 0x0200 (.field (.var n%"given") n%"listener") (.lit .null)] [],
+        .return_ 0x03 (.var n%"given")] }
+
 def «a new event loop» : Alg :=
   { id := n%"a new event loop",
     clause := n%"currently-running-task",

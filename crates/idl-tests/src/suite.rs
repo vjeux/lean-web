@@ -28,10 +28,10 @@ const PROFILES: &str = "profiles/webidl";
 /// The profile that does as the texts say: the one that there is.
 const STANDARD: &str = "standard";
 
-/// What no browser is asked by the page of the suite, and has to be so of a realm: the names in `Run.InterfacesTest`, `Run.FetchTest`, `Run.StreamsTest` and `Run.StructuredTest`. The program refuses one that they don't have.
+/// What no browser is asked by the page of the suite, and has to be so of a realm: the names in `Run.InterfacesTest`, `Run.FetchTest`, `Run.StreamsTest`, `Run.StructuredTest` and `Run.HandlersTest`. The program refuses one that they don't have.
 /// spec 013 FR5, spec 016 FR5: the functions that only a table of WebAssembly refers to, and the task source that `WebAssembly.compile` does not provide; spec 020 FR1, spec 002 FR1: what DOM and Fetch were corrected for, and Fetch's own tables; spec 020 FR1: headers and
-/// responses that a script makes, and programs with streams and with clones of values; spec 020 FR2: what Web IDL was corrected for, and an extended attribute at a part of an interface.
-const HELD: [&str; 41] = [
+/// responses that a script makes, and programs with streams, with clones of values and with event handlers; spec 020 FR2: what Web IDL was corrected for, and an extended attribute at a part of an interface.
+const HELD: [&str; 44] = [
     "a_page_keeps_the_functions_of_a_table",
     "names_of_attributes_in_a_processing_instruction",
     "equal_nodes",
@@ -73,6 +73,9 @@ const HELD: [&str; 41] = [
     "buffers_are_cloned_and_transferred",
     "objects_of_the_platform_are_cloned",
     "clones_are_of_the_realm_of_this",
+    "handlers_run_in_their_turn",
+    "texts_are_functions",
+    "handlers_of_a_window",
 ];
 
 pub struct Idl;

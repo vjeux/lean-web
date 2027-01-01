@@ -88,38 +88,39 @@ def algs : NameMap Alg :=
             (.node n%"SVGSVGElement.getCurrentTime" «SVGSVGElement.getCurrentTime»
               (.node n%"ParseTheNumbersOfATransform" «ParseTheNumbersOfATransform» .leaf .leaf)
               .leaf))))
-      (.node n%"SVGAnimationElement.endElementAt" «SVGAnimationElement.endElementAt»
-        (.node n%"TheOffsetOfTheLocalTimeZoneAt" «TheOffsetOfTheLocalTimeZoneAt»
-          (.node n%"TheRotationOfAStraightMotion" «TheRotationOfAStraightMotion»
+      (.node n%"SVGAnimationElement.getStartTime" «SVGAnimationElement.getStartTime»
+        (.node n%"SVGAnimationElement.endElement" «SVGAnimationElement.endElement»
+          (.node n%"SVGSVGElement.pauseAnimations" «SVGSVGElement.pauseAnimations»
             (.node n%"TheDistancesAlongAMotionPath" «TheDistancesAlongAMotionPath»
               (.node n%"TheAttributeValueWithNumbers" «TheAttributeValueWithNumbers» .leaf .leaf)
-              .leaf)
-            (.node n%"TheNumbersOfTheTransformBelow" «TheNumbersOfTheTransformBelow»
-              (.node n%"SVGSVGElement.pauseAnimations" «SVGSVGElement.pauseAnimations» .leaf .leaf)
+              (.node n%"TheRotationOfAStraightMotion" «TheRotationOfAStraightMotion» .leaf .leaf))
+            (.node n%"TheOffsetOfTheLocalTimeZoneAt" «TheOffsetOfTheLocalTimeZoneAt»
+              (.node n%"TheNumbersOfTheTransformBelow" «TheNumbersOfTheTransformBelow» .leaf .leaf)
               .leaf))
-          (.node n%"SVGSVGElement.unpauseAnimations" «SVGSVGElement.unpauseAnimations»
-            (.node n%"SVGSVGElement.animationsPaused" «SVGSVGElement.animationsPaused»
-              (.node n%"SVGAnimationElement.endElement" «SVGAnimationElement.endElement» .leaf .leaf)
+          (.node n%"ShowEveryAnimatedAttributeAgain" «ShowEveryAnimatedAttributeAgain»
+            (.node n%"SVGSVGElement.unpauseAnimations" «SVGSVGElement.unpauseAnimations»
+              (.node n%"SVGSVGElement.animationsPaused" «SVGSVGElement.animationsPaused» .leaf .leaf)
               .leaf)
-            (.node n%"SVGAnimationElement.beginElement" «SVGAnimationElement.beginElement»
-              (.node n%"ShowEveryAnimatedAttributeAgain" «ShowEveryAnimatedAttributeAgain» .leaf
+            (.node n%"SVGAnimationElement.endElementAt" «SVGAnimationElement.endElementAt»
+              (.node n%"SVGAnimationElement.beginElement" «SVGAnimationElement.beginElement» .leaf
                 .leaf) .leaf)))
-        (.node n%"SVGAnimationElement.beginElementAt" «SVGAnimationElement.beginElementAt»
-          (.node n%"ReferToTheElementsThatAreThereNow" «ReferToTheElementsThatAreThereNow»
-            (.node n%"removing steps of svg-animations" «removing steps of svg-animations»
-              (.node n%"SVGAnimationElement.getStartTime" «SVGAnimationElement.getStartTime» .leaf
+        (.node n%"SVGAnimationElement.getCurrentTime" «SVGAnimationElement.getCurrentTime»
+          (.node n%"TheFunctionsOfATransformAttribute" «TheFunctionsOfATransformAttribute»
+            (.node n%"ReferToTheElementsThatAreThereNow" «ReferToTheElementsThatAreThereNow»
+              (.node n%"removing steps of svg-animations" «removing steps of svg-animations» .leaf
                 .leaf) .leaf)
-            (.node n%"insertion steps of svg-animations" «insertion steps of svg-animations»
-              (.node n%"TheFunctionsOfATransformAttribute" «TheFunctionsOfATransformAttribute» .leaf
+            (.node n%"SVGAnimationElement.beginElementAt" «SVGAnimationElement.beginElementAt»
+              (.node n%"insertion steps of svg-animations" «insertion steps of svg-animations» .leaf
                 .leaf) .leaf))
-          (.node n%"get SVGAnimationElement.targetElement" «get SVGAnimationElement.targetElement»
-            (.node n%"SVGAnimationElement.getSimpleDuration" «SVGAnimationElement.getSimpleDuration»
-              (.node n%"SVGAnimationElement.getCurrentTime" «SVGAnimationElement.getCurrentTime»
-                .leaf .leaf) .leaf)
-            (.node n%"children changed steps of svg-animations"
-              «children changed steps of svg-animations»
-              (.node n%"attribute change steps of svg-animations"
-                «attribute change steps of svg-animations» .leaf .leaf) .leaf)))))
+          (.node n%"attribute change steps of svg-animations"
+            «attribute change steps of svg-animations»
+            (.node n%"get SVGAnimationElement.targetElement" «get SVGAnimationElement.targetElement»
+              (.node n%"SVGAnimationElement.getSimpleDuration"
+                «SVGAnimationElement.getSimpleDuration» .leaf .leaf) .leaf)
+            (.node n%"event handler event type of svg-animations"
+              «event handler event type of svg-animations»
+              (.node n%"children changed steps of svg-animations"
+                «children changed steps of svg-animations» .leaf .leaf) .leaf)))))
 
 /-- The syntax-directed operations, by name. -/
 def sdos : NameMap Sdo :=

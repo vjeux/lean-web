@@ -5314,6 +5314,8 @@ audiotracklist-and-videotracklist-objects/prose-2 reader
   An `AudioTrackList` object represents a dynamic list of zero or more
 audiotracklist-and-videotracklist-objects/prose-3 reader
   A `VideoTrackList` object represents a dynamic list of zero or more video
+audiotracklist-and-videotracklist-objects/requirement-10 steps activate-an-event-handler
+  #4cd91512c0171bd6
 text-track-model/prose-4 head
   A text track is a `TextTrack` object and consists of:
 text-track-model/prose-6 reader
@@ -5366,6 +5368,12 @@ text-track-api/prose-1 reader
   A `TextTrackList` object represents a dynamically updating list of text
 text-track-api/prose-12 reader
   A `TextTrackCueList` object represents a dynamically updating list of
+cue-events/requirement-1 steps activate-an-event-handler
+  #d10ffc13ddc56f5a
+cue-events/requirement-2 steps activate-an-event-handler
+  #19e50cc877399396
+cue-events/requirement-3 steps activate-an-event-handler
+  #3840d91c2711777e
 identifying-a-track-kind-through-a-url/requirement-1 out it says how standards are to be written
   Other specifications or formats that need a URL to identify the return
 user-interface/requirement-1 out it is about a user interface, which no program can see
@@ -8986,6 +8994,8 @@ close-watcher-infrastructure/prose-6 reader
   Allowed: user interaction; user interaction; create a close watcher in
 close-watcher-infrastructure/prose-7 reader
   This protection is not important for upholding our desired invariant of
+the-closewatcher-interface/requirement-1 steps activate-an-event-handler
+  #c65456524ae349d3
 the-closewatcher-interface/prose-1 reader
   Combined, the above two examples show how `requestClose()` and `close()`
 dnd head
@@ -9172,6 +9182,8 @@ the-location-interface/prose-2 reader
   The `Location` exotic object is defined through a mishmash of IDL,
 the-location-interface/prose-3 reader
   `Location` objects provide a representation of the URL of their
+navigation-interface/requirement-1 steps activate-an-event-handler
+  #822d0c137ea4370d
 navigation-api-core/prose-1 head
   A key type used throughout the navigation API is the `NavigationType`
 navigation-api-core/prose-2 reader
@@ -9186,6 +9198,8 @@ navigation-api-core/prose-6 reader
   Corresponds to calls to traverse the history by a delta.
 navigation-api-entry-updates/prose-1 reader
   In implementations, same-document navigations can cause session history
+the-navigationhistoryentry-interface/requirement-1 steps activate-an-event-handler
+  #44dfa55e0f16351d
 ongoing-navigation-tracking/prose-1 reader
   During any given navigation (in the broad sense of the word), the
 ongoing-navigation-tracking/prose-2 reader
@@ -9760,12 +9774,20 @@ event-loop-for-spec-authors/prose-7 out it says how standards are to be written
   You can, however, manipulate specification-level data structures and
 event-loop-for-spec-authors/requirement-3 out it says how standards are to be written
   To affect the world of observable JavaScript objects, then, you must
+event-handlers steps activate-an-event-handler
+  #bd1d01d06bd98e6a
+event-handler-attributes/prose-1 head
+  #c22a87a81c4f5f82
 event-handler-attributes/prose-2 reader
   Event handlers are exposed in two ways.
 event-handler-attributes/prose-3 reader
   The first way, common to all event handlers, is as an event handler IDL
 event-handler-attributes/prose-4 reader
   The second way is as an event handler content attribute. Event handlers
+event-handler-target steps determining-the-target-of-an-event-handler
+  #babb562304a77312
+event-handler-idl-attributes steps event-handler-attributes:event-handler-idl-attributes-2, event-handler-attributes:event-handler-idl-attributes-3
+  #d3388c7332342b11
 event-handler-attributes/requirement-2 out it asks something of authors, and nothing of who reads what they make
   Event handler content attributes, when specified, must contain valid
 event-handler-attributes/prose-5 head
@@ -9774,6 +9796,20 @@ event-handler-attributes/prose-6 head
   For historical reasons, the `onerror` handler has different arguments:
 event-handler-attributes/prose-7 head
   Similarly, the `onbeforeunload` handler has a different return value:
+event-handler-attributes/prose-8 steps event-handler-attributes:concept-element-attributes-change-ext, getting-the-current-value-of-the-event-handler
+  #1aa66a65e3a15867
+event-handler-attributes/prose-9 steps event-handler-attributes:concept-element-attributes-change-ext, getting-the-current-value-of-the-event-handler
+  #3d7f12d8d73e6994
+event-handlers-on-elements,-document-objects,-and-window-objects/requirement-1 steps event-handler-content-attributes, activate-an-event-handler
+  #ae44fe2b742e8da1
+event-handlers-on-elements,-document-objects,-and-window-objects/requirement-2 steps event-handler-content-attributes, activate-an-event-handler
+  #2380d7d290e689ea
+event-handlers-on-elements,-document-objects,-and-window-objects/requirement-3 steps event-handler-content-attributes, activate-an-event-handler
+  #21fba50a5e5b8e6d
+event-handlers-on-elements,-document-objects,-and-window-objects/prose-1 steps determining-the-target-of-an-event-handler
+  #031c8e4e2cbee3fa
+event-handlers-on-elements,-document-objects,-and-window-objects/requirement-4 steps event-handler-content-attributes, activate-an-event-handler
+  #6265b0b33835506c
 event-firing/prose-1 reader
   Certain operations and methods are defined as firing events on elements.
 windoworworkerglobalscope-mixin/prose-1 reader
@@ -9882,6 +9918,8 @@ the-eventsource-interface/prose-1 head
   Each `EventSource` object has the following associated with it:
 the-eventsource-interface/prose-2 reader
   Apart from url these are not currently exposed on the `EventSource`
+the-eventsource-interface/requirement-2 steps activate-an-event-handler
+  #d3068d18837eed0a
 last-event-id reader
   The `Last-Event-ID`` HTTP request header reports an `EventSource`
 the-last-event-id-header/prose-1 reader
@@ -9932,28 +9970,40 @@ user-agents/prose-2 out it says what others may consider
   User agents are also encouraged to consider rate-limiting message traffic
 channel-messaging head
   9.4 Channel messaging
+the-messageeventtarget-mixin/requirement-1 steps activate-an-event-handler
+  #55a8937d6314df6a
 message-ports/prose-1 reader
   Each channel has two message ports. Data sent through one port is
+message-ports/requirement-3 steps activate-an-event-handler
+  #48ae8f987495b6d7
 broadcasting-to-other-browsing-contexts/prose-1 reader
   Pages on a single origin opened by the same user in the same user agent
 broadcasting-to-other-browsing-contexts/prose-2 reader
   For elaborate cases, e.g. to manage locking of shared state, to manage
 broadcasting-to-other-browsing-contexts/prose-3 reader
   For simple cases, though, where a shared worker would be an unreasonable
+broadcasting-to-other-browsing-contexts/requirement-2 steps activate-an-event-handler
+  #264ab1de5cc56905
 infrastructure-2/prose-1 reader
   This standard defines two kinds of workers: dedicated workers, and shared
 the-global-scope/prose-1 reader
   The global scope is the *"inside"* of a worker.
 the-workerglobalscope-common-interface/prose-1 reader
   `WorkerGlobalScope` serves as the base class for specific types of worker
+the-workerglobalscope-common-interface/requirement-1 steps activate-an-event-handler
+  #35f1a35cb79186af
 shared-workers-and-the-sharedworkerglobalscope-interface/prose-1 reader
   Shared workers receive message ports through `connect` events on their
+shared-workers-and-the-sharedworkerglobalscope-interface/requirement-1 steps activate-an-event-handler
+  #80b6e2f286e62254
 worker-event-loop/prose-1 reader
   A worker event loop's task queues only have events, callbacks, and
 the-worker's-lifetime/prose-1 reader
   Workers communicate with other workers and with `Window`s through message
 worker-processing-model/prose-1 reader
   This really ought to be set when the agent cluster is created, which
+the-abstractworker-mixin/requirement-1 steps activate-an-event-handler
+  #6c78a956006d2c46
 script-settings-for-workers/prose-1 reader
   See Client-Side Storage Partitioning for the latest on properly defining
 worklets-global/prose-1 reader

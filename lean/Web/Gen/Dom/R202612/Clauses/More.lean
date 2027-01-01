@@ -283,36 +283,20 @@ def «CallbackGlobal» : Alg :=
                 .field (.var n%"callback") n%"object",
                 .field (.var n%"callback") n%"callback context"]) n%"GlobalObject")] }
 
-def «get AbortSignal.onabort» : Alg :=
-  { id := n%"get AbortSignal.onabort",
+def «event handler event type of dom, onabort» : Alg :=
+  { id := n%"event handler event type of dom, onabort",
     clause := n%"abortsignal-onabort",
-    params := [{ name := n%"thisObject" }],
-    returns := .either [.completion .normal .any, .completion .throw_ .any],
-    completion := true,
+    params := [{ name := n%"eventTarget" }, { name := n%"name" }],
     quantities := true,
     body := .steps
       [
-        .return_ 0x01
-          (.call n%"TheValueOfAnEventHandlerIDLAttribute"
-            [.var n%"thisObject", .lit (.string u%"onabort")])] }
-
-def «set AbortSignal.onabort» : Alg :=
-  { id := n%"set AbortSignal.onabort",
-    clause := n%"abortsignal-onabort",
-    params := [{ name := n%"thisObject" }, { name := n%"givenValue" }],
-    returns := .either [.completion .normal .any, .completion .throw_ .any],
-    completion := true,
-    quantities := true,
-    body := .steps
-      [
-        .perform 0x01
-          (.call n%"SetAnEventHandlerIDLAttribute"
+        .if_ 0x01
+          (.and
             [
-              .var n%"thisObject",
-              .lit (.string u%"onabort"),
-              .lit (.string u%"abort"),
-              .var n%"givenValue"]),
-        .return_ 0x02 (.lit (.enum n%"unused"))] }
+              .isA (.var n%"eventTarget") (.withSlot n%"AbortSignal"),
+              .is (.var n%"name") (.lit (.string u%"onabort"))])
+          [.return_ 0x0100 (.lit (.string u%"abort"))] [],
+        .return_ 0x02 (.lit .null)] }
 
 def «SignalAbort» : Alg :=
   { id := n%"SignalAbort",
@@ -1343,36 +1327,20 @@ def «LegacyEventInterface» : Alg :=
           [.return_ 0x1100 (.call n%"TheInterface" [.lit (.string u%"TouchEvent")])] [],
         .return_ 0x12 (.lit .null)] }
 
-def «get ShadowRoot.onslotchange» : Alg :=
-  { id := n%"get ShadowRoot.onslotchange",
+def «event handler event type of dom, onslotchange» : Alg :=
+  { id := n%"event handler event type of dom, onslotchange",
     clause := n%"shadowroot-onslotchange",
-    params := [{ name := n%"thisObject" }],
-    returns := .either [.completion .normal .any, .completion .throw_ .any],
-    completion := true,
+    params := [{ name := n%"eventTarget" }, { name := n%"name" }],
     quantities := true,
     body := .steps
       [
-        .return_ 0x01
-          (.call n%"TheValueOfAnEventHandlerIDLAttribute"
-            [.var n%"thisObject", .lit (.string u%"onslotchange")])] }
-
-def «set ShadowRoot.onslotchange» : Alg :=
-  { id := n%"set ShadowRoot.onslotchange",
-    clause := n%"shadowroot-onslotchange",
-    params := [{ name := n%"thisObject" }, { name := n%"givenValue" }],
-    returns := .either [.completion .normal .any, .completion .throw_ .any],
-    completion := true,
-    quantities := true,
-    body := .steps
-      [
-        .perform 0x01
-          (.call n%"SetAnEventHandlerIDLAttribute"
+        .if_ 0x01
+          (.and
             [
-              .var n%"thisObject",
-              .lit (.string u%"onslotchange"),
-              .lit (.string u%"slotchange"),
-              .var n%"givenValue"]),
-        .return_ 0x02 (.lit (.enum n%"unused"))] }
+              .isA (.var n%"eventTarget") (.withSlot n%"ShadowRoot"),
+              .is (.var n%"name") (.lit (.string u%"onslotchange"))])
+          [.return_ 0x0100 (.lit (.string u%"slotchange"))] [],
+        .return_ 0x02 (.lit .null)] }
 
 def «TheHostOf» : Alg :=
   { id := n%"TheHostOf",

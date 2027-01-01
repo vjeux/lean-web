@@ -246,56 +246,11 @@ def ofHTMLForDOM : List Alg := [
   -- “The `document` getter steps are to return this's associated `Document`” (§7.2.2).
   operation n%"get Window.document" [n%"thisObject"] (completion := true) [.return_ 1 (.call n%"NormalCompletion" [.field (var n%"thisObject") n%"associated Document"])]]
 
-/-! ## Event handlers (HTML §8.1.8.1)
-
-“An event handler IDL attribute is an IDL attribute for a specific event handler.” A handler here is a function that a program has set, and never the text of a content attribute. -/
-
-/-- The slots that the shell's steps read of an object, and no text gives yet: “An `EventTarget` object that has one or more event handlers specified” has an event handler map. And the shell's own global object, which
-no text declares, has what “a global object has” for the promises that are rejected and that nobody handles (HTML §8.1.4.7), as a worklet's has it there. -/
+/-- The slots that the shell's own global object has, which no text declares: what “a global object has” for the promises that are rejected and that nobody handles (HTML §8.1.4.7), as a worklet's has it there. -/
 def slotsOfTheShell : NameMap (List Member) := .ofEntries [
-  (n%"EventTarget", [{ name := n%"event handler map", steps := some n%"MapOf" }]),
   (n%"ShellGlobalScope", [
     { name := n%"about-to-be-notified rejected promises list", steps := some n%"the first about-to-be-notified rejected promises list of WorkletGlobalScope" },
     { name := n%"outstanding rejected promises weak set", steps := some n%"the first outstanding rejected promises weak set of WorkletGlobalScope" }])]
-
-/-- The entry of an event handler in the map, which “starts out” with the value null and the listener null. -/
-def eventHandlerOf : Alg := operation n%"Idl.EventHandlerOf" [n%"eventTarget", n%"name"] [
-  .let_ 1 n%"handlerMap" (.field (var n%"eventTarget") n%"event handler map"),
-  .if_ 2 (.is (.call n%"MapHas" [var n%"handlerMap", var n%"name"]) (.lit (.bool false))) [
-    .perform 0x0201 (.call n%"MapSet" [var n%"handlerMap", var n%"name", .record n%"event handler" [n%"value", n%"listener"] [null, null]])] [],
-  .return_ 3 (.call n%"MapGet" [var n%"handlerMap", var n%"name"])]
-
-/-- The getter: “return the result of getting the current value of the event handler given _eventTarget_ and _name_”. -/
-def theValueOfAnEventHandler : Alg := operation n%"TheValueOfAnEventHandlerIDLAttribute" [n%"target", n%"name"] [
-  .return_ 1 (.field (.call n%"Idl.EventHandlerOf" [var n%"target", var n%"name"]) n%"value")]
-
-/-- What the listener of an event handler does: “the steps of the event handler processing algorithm”, which invoke the handler's value with the event, “"rethrow", and with callback this value set to _event_'s
-`currentTarget`. … If _returnValue_ is false, then set _event_'s canceled flag.” -/
-def processAnEvent : Expr := .closure false [{ name := n%"event" }] [n%"eventHandler"] [
-  .if_ 1 (.is (.field (var n%"eventHandler") n%"value") null) [.return_ 0x0101 (.call n%"NormalCompletion" [undef])] [],
-  .let_ 2 n%"returnValue" (.returnIfAbrupt (.call n%"InvokeACallbackFunction"
-    [.field (var n%"eventHandler") n%"value", .list [var n%"event"], text u%"rethrow", .field (var n%"event") n%"currentTarget"])),
-  .if_ 3 (.is (var n%"returnValue") (.lit (.bool false))) [.perform 0x0301 (.call n%"SetTheCanceledFlag" [var n%"event"])] [],
-  .return_ 4 (.call n%"NormalCompletion" [undef])]
-
-/-- The setter. Null deactivates the handler: “Set _eventHandler_'s value to null. … If _listener_ is not null, then remove an event listener with _eventTarget_ and _listener_.” Anything else activates it: “If
-_eventHandler_'s listener is not null, then return. Let _callback_ be the result of creating a Web IDL `EventListener` instance representing a reference to a function of one argument”. -/
-def setAnEventHandler : Alg := operation n%"SetAnEventHandlerIDLAttribute" [n%"target", n%"name", n%"type", n%"value"] [
-  .let_ 1 n%"eventHandler" (.call n%"Idl.EventHandlerOf" [var n%"target", var n%"name"]),
-  .set 2 (.field (var n%"eventHandler") n%"value") (var n%"value"),
-  .let_ 3 n%"listener" (.field (var n%"eventHandler") n%"listener"),
-  .if_ 4 (.is (var n%"value") null) [
-    .if_ 0x0401 (.is (var n%"listener") null) [] [.perform 0x040101 (.call n%"RemoveAnEventListener" [var n%"target", var n%"listener"])],
-    .set 0x0402 (.field (var n%"eventHandler") n%"listener") null,
-    .return_ 0x0403 unused] [],
-  .if_ 5 (.is (var n%"listener") null) [] [.return_ 0x0501 unused],
-  .let_ 6 n%"function" (.call n%"CreateBuiltinFunction" [processAnEvent, .lit (.math 1 1), text u%"", .list []]),
-  .set 7 (var n%"listener") (.record n%"event listener" [n%"type", n%"callback", n%"capture", n%"passive", n%"once", n%"signal", n%"removed"] [
-    var n%"type", .record n%"Record" [n%"object", n%"callback context", n%"type"] [var n%"function", .field realm n%"HostDefined", .field (.call n%"TheInterface" [text u%"EventListener"]) n%"type"],
-    .lit (.bool false), null, .lit (.bool false), null, .lit (.bool false)]),
-  .perform 8 (.call n%"AddAnEventListener" [var n%"target", var n%"listener"]),
-  .set 9 (.field (var n%"eventHandler") n%"listener") (var n%"listener"),
-  .return_ 10 unused]
 
 /-- What no program of a text declares yet, and the host of a page does: values that are unique, and the queue of microtasks. High Resolution Time (§4), which nobody has written yet: here everything happens at the
 time origin. Secure Contexts (§3.2): `localhost` is potentially trustworthy, and nothing else is asked about here. And Web Cryptography's random UUIDs (§10.1.2), of which Fetch gives one to each request for
@@ -324,7 +279,7 @@ def haveDocuments : Bool := webs.any (·.algs.contains n%"CreateADocument")
 def shell : Program where
   algs := .ofEntries (([isNotIsolated, newRealm, newRealmFunction, runScript, callFunction, Host.Test.print] ++
     (if haveDocuments then [beginWindow, giveADocument, giveANavigable] else [nothing n%"Idl.GiveADocument" [n%"global"]]) ++ atoms ++
-    (ofACheckpoint ++ ofHTMLForDOM ++ [eventHandlerOf, theValueOfAnEventHandler, setAnEventHandler] ++ ofLater).filter fun a => !webs.any (·.algs.contains a.id)).map fun a => (a.id, a))
+    (ofACheckpoint ++ ofHTMLForDOM ++ ofLater).filter fun a => !webs.any (·.algs.contains a.id)).map fun a => (a.id, a))
   fills := [requiresGlobalObject, requiresGlobalThis, createGlobalObject, defineGlobalProperties]
 
 /-! ## What is declared -/

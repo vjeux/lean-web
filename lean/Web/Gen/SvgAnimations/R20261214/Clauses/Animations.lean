@@ -2258,6 +2258,23 @@ def «SVGAnimationElement.endElementAt» : Alg :=
           [.perform 0x0100 (.call n%"AddAnEndTime" [.var n%"timing", .var n%"offset"])],
         .return_ 0x02 (.lit (.enum n%"unused"))] }
 
+def «event handler event type of svg-animations» : Alg :=
+  { id := n%"event handler event type of svg-animations",
+    clause := n%"InterfaceSVGAnimationElement",
+    params := [{ name := n%"eventTarget" }, { name := n%"name" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01 (.is (.call n%"IsAnAnimationElement" [.var n%"eventTarget"]) (.lit (.bool false)))
+          [.return_ 0x0100 (.lit .null)] [],
+        .if_ 0x02 (.is (.var n%"name") (.lit (.string u%"onbegin")))
+          [.return_ 0x0200 (.lit (.string u%"beginEvent"))] [],
+        .if_ 0x03 (.is (.var n%"name") (.lit (.string u%"onend")))
+          [.return_ 0x0300 (.lit (.string u%"endEvent"))] [],
+        .if_ 0x04 (.is (.var n%"name") (.lit (.string u%"onrepeat")))
+          [.return_ 0x0400 (.lit (.string u%"repeatEvent"))] [],
+        .return_ 0x05 (.lit .null)] }
+
 def «TheTimingsOfAllInstancesOf» : Alg :=
   { id := n%"TheTimingsOfAllInstancesOf",
     clause := n%"InterfaceSVGAnimationElement",

@@ -692,7 +692,7 @@ else if $v is undefined and IncludesUndefined(T) is true then return undefined
   Otherwise, if $v is undefined, and _T_ includes undefined, return the unique `undefined` value.
 else if $v is one of (null, undefined) then return null
   Otherwise, if $v is null or undefined, then return the IDL nullable type `_T_?` value null.
-else return ? ConvertToIDL($v, T)
+else return ? ConvertToIDLFor($v, T, treatsNonObjectAsNull)
   Otherwise, return the result of converting $v using the rules for the inner IDL type `T`.
 if value is null then return null
   If the IDL nullable type `_T_?` value is null, then the JavaScript value is null.

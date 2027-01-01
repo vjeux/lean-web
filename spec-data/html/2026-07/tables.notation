@@ -1,6 +1,19 @@
 # The tables of this text, row by row: those of its properties, attributes and elements, and those that its phrasebook asks for (docs/notation.md, "Tables of a fixed form").
 # `notation web lists` writes them from the page, and `gen --check` compares them with it.
 
+data audiotracklist-and-videotracklist-objects/table-2: what the text says of each in its table
+
+  table audiotracklist-and-videotracklist-objects/table-2 ("Event handler", "Event handler event type")
+    "onchange" => "change"
+    "onaddtrack" => "addtrack"
+    "onremovetrack" => "removetrack"
+
+data broadcasting-to-other-browsing-contexts/table-1: what the text says of each in its table
+
+  table broadcasting-to-other-browsing-contexts/table-1 ("Event handler", "Event handler event type")
+    "onmessage" => "message"
+    "onmessageerror" => "messageerror"
+
 data creating-and-inserting-nodes/table-1: what the text says of each in its table
 
   table creating-and-inserting-nodes/table-1 ("Attribute name on token", "Attribute name on element")
@@ -78,12 +91,147 @@ data creating-and-inserting-nodes/table-2: what the text says of each in its tab
     "xmlns" => "(none)" => "xmlns" => "XMLNS namespace"
     "xmlns:xlink" => "xmlns" => "xlink" => "XMLNS namespace"
 
+data cue-events/table-1: what the text says of each in its table
+
+  table cue-events/table-1 ("Event handler", "Event handler event type")
+    "onchange" => "change"
+    "onaddtrack" => "addtrack"
+    "onremovetrack" => "removetrack"
+
+data cue-events/table-2: what the text says of each in its table
+
+  table cue-events/table-2 ("Event handler", "Event handler event type")
+    "oncuechange" => "cuechange"
+
+data cue-events/table-3: what the text says of each in its table
+
+  table cue-events/table-3 ("Event handler", "Event handler event type")
+    "onenter" => "enter"
+    "onexit" => "exit"
+
+data event-handlers-on-elements,-document-objects,-and-window-objects/table-1: what the text says of each in its table
+
+  table event-handlers-on-elements,-document-objects,-and-window-objects/table-1 ("Event handler", "Event handler event type")
+    "onabort" => "abort"
+    "onauxclick" => "auxclick"
+    "onbeforeinput" => "beforeinput"
+    "onbeforematch" => "beforematch"
+    "onbeforetoggle" => "beforetoggle"
+    "oncancel" => "cancel"
+    "oncanplay" => "canplay"
+    "oncanplaythrough" => "canplaythrough"
+    "onchange" => "change"
+    "onclick" => "click"
+    "onclose" => "close"
+    "oncommand" => "command"
+    "oncontextlost" => "contextlost"
+    "oncontextmenu" => "contextmenu"
+    "oncontextrestored" => "contextrestored"
+    "oncopy" => "copy"
+    "oncuechange" => "cuechange"
+    "oncut" => "cut"
+    "ondblclick" => "dblclick"
+    "ondrag" => "drag"
+    "ondragend" => "dragend"
+    "ondragenter" => "dragenter"
+    "ondragleave" => "dragleave"
+    "ondragover" => "dragover"
+    "ondragstart" => "dragstart"
+    "ondrop" => "drop"
+    "ondurationchange" => "durationchange"
+    "onemptied" => "emptied"
+    "onended" => "ended"
+    "onformdata" => "formdata"
+    "oninput" => "input"
+    "oninvalid" => "invalid"
+    "onkeydown" => "keydown"
+    "onkeypress" => "keypress"
+    "onkeyup" => "keyup"
+    "onloadeddata" => "loadeddata"
+    "onloadedmetadata" => "loadedmetadata"
+    "onloadstart" => "loadstart"
+    "onmousedown" => "mousedown"
+    "onmouseenter" => "mouseenter"
+    "onmouseleave" => "mouseleave"
+    "onmousemove" => "mousemove"
+    "onmouseout" => "mouseout"
+    "onmouseover" => "mouseover"
+    "onmouseup" => "mouseup"
+    "onpaste" => "paste"
+    "onpause" => "pause"
+    "onplay" => "play"
+    "onplaying" => "playing"
+    "onprogress" => "progress"
+    "onratechange" => "ratechange"
+    "onreset" => "reset"
+    "onscrollend" => "scrollend"
+    "onsecuritypolicyviolation" => "securitypolicyviolation"
+    "onseeked" => "seeked"
+    "onseeking" => "seeking"
+    "onselect" => "select"
+    "onslotchange" => "slotchange"
+    "onstalled" => "stalled"
+    "onsubmit" => "submit"
+    "onsuspend" => "suspend"
+    "ontimeupdate" => "timeupdate"
+    "ontoggle" => "toggle"
+    "onvolumechange" => "volumechange"
+    "onwaiting" => "waiting"
+    "onwebkitanimationend" => "webkitAnimationEnd"
+    "onwebkitanimationiteration" => "webkitAnimationIteration"
+    "onwebkitanimationstart" => "webkitAnimationStart"
+    "onwebkittransitionend" => "webkitTransitionEnd"
+    "onwheel" => "wheel"
+
+data event-handlers-on-elements,-document-objects,-and-window-objects/table-2: what the text says of each in its table
+
+  table event-handlers-on-elements,-document-objects,-and-window-objects/table-2 ("Event handler", "Event handler event type")
+    "onblur" => "blur"
+    "onerror" => "error"
+    "onfocus" => "focus"
+    "onload" => "load"
+    "onresize" => "resize"
+    "onscroll" => "scroll"
+
+data event-handlers-on-elements,-document-objects,-and-window-objects/table-3: what the text says of each in its table
+
+  table event-handlers-on-elements,-document-objects,-and-window-objects/table-3 ("Event handler", "Event handler event type")
+    "onafterprint" => "afterprint"
+    "onbeforeprint" => "beforeprint"
+    "onbeforeunload" => "beforeunload"
+    "onhashchange" => "hashchange"
+    "onlanguagechange" => "languagechange"
+    "onmessage" => "message"
+    "onmessageerror" => "messageerror"
+    "onoffline" => "offline"
+    "ononline" => "online"
+    "onpageswap" => "pageswap"
+    "onpagehide" => "pagehide"
+    "onpagereveal" => "pagereveal"
+    "onpageshow" => "pageshow"
+    "onpopstate" => "popstate"
+    "onrejectionhandled" => "rejectionhandled"
+    "onstorage" => "storage"
+    "onunhandledrejection" => "unhandledrejection"
+    "onunload" => "unload"
+
+data event-handlers-on-elements,-document-objects,-and-window-objects/table-4: what the text says of each in its table
+
+  table event-handlers-on-elements,-document-objects,-and-window-objects/table-4 ("Event handler", "Event handler event type")
+    "onreadystatechange" => "readystatechange"
+    "onvisibilitychange" => "visibilitychange"
+
 data html-productions: what the text says of each in its table
 
   table html-productions ("Id", "Name", "Definition")
     "source-size-list" => "<source-size-list>" => "<source-size>#? , <source-size-value>"
     "source-size" => "<source-size>" => "<media-condition> <source-size-value> | auto"
     "source-size-value" => "<source-size-value>" => "<length> | auto"
+
+data message-ports/table-1: what the text says of each in its table
+
+  table message-ports/table-1 ("Event handler", "Event handler event type")
+    "onclose" => "close"
 
 data named-character-references/table-1: what the text says of each in its table
 
@@ -2320,6 +2468,14 @@ data named-character-references/table-1: what the text says of each in its table
     "zwj;" => "U+0200D"
     "zwnj;" => "U+0200C"
 
+data navigation-interface/table-1: what the text says of each in its table
+
+  table navigation-interface/table-1 ("Event handler", "Event handler event type")
+    "onnavigate" => "navigate"
+    "onnavigatesuccess" => "navigatesuccess"
+    "onnavigateerror" => "navigateerror"
+    "oncurrententrychange" => "currententrychange"
+
 data numeric-character-reference-end-state/table-1: what the text says of each in its table
 
   table numeric-character-reference-end-state/table-1 ("Number", "Code point")
@@ -2350,3 +2506,47 @@ data numeric-character-reference-end-state/table-1: what the text says of each i
     "0x9C" => "0x0153"
     "0x9E" => "0x017E"
     "0x9F" => "0x0178"
+
+data shared-workers-and-the-sharedworkerglobalscope-interface/table-1: what the text says of each in its table
+
+  table shared-workers-and-the-sharedworkerglobalscope-interface/table-1 ("Event handler", "Event handler event type")
+    "onconnect" => "connect"
+
+data the-abstractworker-mixin/table-1: what the text says of each in its table
+
+  table the-abstractworker-mixin/table-1 ("Event handler", "Event handler event type")
+    "onerror" => "error"
+
+data the-closewatcher-interface/table-1: what the text says of each in its table
+
+  table the-closewatcher-interface/table-1 ("Event handler", "Event handler event type")
+    "oncancel" => "cancel"
+    "onclose" => "close"
+
+data the-eventsource-interface/table-1: what the text says of each in its table
+
+  table the-eventsource-interface/table-1 ("Event handler", "Event handler event type")
+    "onopen" => "open"
+    "onmessage" => "message"
+    "onerror" => "error"
+
+data the-messageeventtarget-mixin/table-1: what the text says of each in its table
+
+  table the-messageeventtarget-mixin/table-1 ("Event handler", "Event handler event type")
+    "onmessage" => "message"
+    "onmessageerror" => "messageerror"
+
+data the-navigationhistoryentry-interface/table-1: what the text says of each in its table
+
+  table the-navigationhistoryentry-interface/table-1 ("Event handler", "Event handler event type")
+    "ondispose" => "dispose"
+
+data the-workerglobalscope-common-interface/table-1: what the text says of each in its table
+
+  table the-workerglobalscope-common-interface/table-1 ("Event handler", "Event handler event type")
+    "onerror" => "error"
+    "onlanguagechange" => "languagechange"
+    "onoffline" => "offline"
+    "ononline" => "online"
+    "onrejectionhandled" => "rejectionhandled"
+    "onunhandledrejection" => "unhandledrejection"

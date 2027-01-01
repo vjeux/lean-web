@@ -764,7 +764,6 @@ WhatACanvasRepresents: html#embedded-content-rendering-rules
 AsShownOnTheOutputDevice: html#embedded-content-rendering-rules
 ThePaintSourceOfACanvas: css-images-4#paint-source
 PushTheBitmapToThePlaceholder: html#update-the-rendering
-TheEventTypeOfAnOffscreenCanvasHandler: html#activate-an-event-handler
 
 [definitions]
 current-default-path: field path

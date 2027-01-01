@@ -338,6 +338,66 @@ correction collections-of-a-document
   becomes
     else return AnEarlierOrANewList(document, "named elements", « name », steps(return TheNamedElementsAsACollection(document, name)))
 
+# An event that can't be canceled isn't, whatever its handler returns (DOM §2.2, set the canceled flag).
+correction canceled-flag-by-a-handler
+  in the-event-handler-processing-algorithm TheEventHandlerProcessingAlgorithm
+  step 6.1.1.1
+    set event.[[canceled flag]] = true
+  becomes
+    perform SetTheCanceledFlag(event)
+
+correction canceled-flag-by-a-handler
+  in the-event-handler-processing-algorithm TheEventHandlerProcessingAlgorithm
+  step 6.2.1
+    if returnValue is true then set event.[[canceled flag]] = true
+  becomes
+    if returnValue is true then perform SetTheCanceledFlag(event)
+
+correction canceled-flag-by-a-handler
+  in the-event-handler-processing-algorithm TheEventHandlerProcessingAlgorithm
+  step 6.3.1
+    if returnValue is false then set event.[[canceled flag]] = true
+  becomes
+    if returnValue is false then perform SetTheCanceledFlag(event)
+
+# The errors that ECMA-262 finds in the whole function, the name `evt` of SVG's handlers, and the type of `onbeforeunload` and `onerror`.
+correction function-of-a-handler
+  in getting-the-current-value-of-the-event-handler GetTheCurrentValueOfTheEventHandler
+  step 3.7
+    if TheFunctionBodyIn(body) is a List of SyntaxError object then …
+  becomes
+    if HasTheFunctionAnError(body, TheParametersOfTheEventHandler(eventTarget, name)) is true then …
+
+correction function-of-a-handler
+  in getting-the-current-value-of-the-event-handler GetTheCurrentValueOfTheEventHandler
+  step 3.9.2.1.2.1
+    return #stringConcat("function ", name, "(event) {", <0x000A LINE FEED>, body, <0x000A LINE FEED>, "}")
+  becomes
+    return #stringConcat("function ", name, "(", TheParametersOfTheEventHandler(eventTarget, name), ") {", <0x000A LINE FEED>, body, <0x000A LINE FEED>, "}")
+
+correction function-of-a-handler
+  in getting-the-current-value-of-the-event-handler GetTheCurrentValueOfTheEventHandler
+  step 3.9.3.1.2.1
+    return ParseText("event", symbol |FormalParameters[~Yield, ~Await]|)
+  becomes
+    return ParseText(TheParametersOfTheEventHandler(eventTarget, name), symbol |FormalParameters[~Yield, ~Await]|)
+
+correction function-of-a-handler
+  in getting-the-current-value-of-the-event-handler GetTheCurrentValueOfTheEventHandler
+  step 3.11
+    set function.[[ScriptOrModule]] = null
+  becomes
+    set function.[[ScriptOrModule]] = null
+    perform SetFunctionName(function, name)
+    perform MakeConstructor(function)
+
+correction function-of-a-handler
+  in getting-the-current-value-of-the-event-handler GetTheCurrentValueOfTheEventHandler
+  step 3.12
+    set eventHandler.[[value]] = ACallbackFunctionObject(TheIDLType("EventHandlerNonNull"), function, settingsObject)
+  becomes
+    set eventHandler.[[value]] = ACallbackFunctionObject(TheCallbackFunctionTypeOf(eventTarget, name), function, settingsObject)
+
 # A handler that gives a promise makes a job callback where no script runs and no callback (ECMA-262, CreateResolvingFunctions, the steps of resolving, HostMakeJobCallback). There is no incumbent settings object then, and
 # the assertion of its algorithm fails.
 correction no-incumbent-in-a-promise-job

@@ -26,6 +26,12 @@ enum Mode { \"open\", \"closed\" };
 typedef (Heir or DOMString) Any;
 callback Done = undefined (Any what);"
 
+idl_fragment ofHandlers := "[Exposed=Window] interface Bell { attribute EventHandler onring; attribute OnErrorEventHandler onerror; attribute OwnEventHandler other; };
+callback Handler = any (Bell bell);
+typedef Handler? EventHandler;
+typedef Handler? OnErrorEventHandler;
+typedef Handler? OwnEventHandler;"
+
 /-- spec 020 FR2: what a module has of a fragment is what the grammar of Web IDL reads of it, checked by the kernel for this one. -/
 theorem fragments_are_what_is_read :
     (match definitions (Web.Meta.textOf "[Exposed=*] interface A { attribute long? b; };") with
@@ -107,6 +113,21 @@ theorem steps_have_names :
     algorithmAt u%"Heir" [.field n%"static operations", .item 0, .field n%"method steps"] = n%"static Heir.of" ∧ algorithmAt u%"Base" [.field n%"constructor operations", .item 0, .field n%"method steps"] = n%"new Base" ∧
     algorithmAt u%"Heir" [.field n%"supported property indices"] [n%"supported property indices of Heir"] = n%"supported property indices of Heir" ∧ algorithmAt u%"Heir" [.field n%"supported property indices"] = 0 := by
   decide +kernel
+
+/-- spec 020 FR1, FR2 (HTML §8.1.8.1, “The getter of an event handler IDL attribute with name _name_, when called, must run these steps”): the steps of an attribute for an event handler are those that HTML has for all of them, with its
+name, whatever text declares it, and one that has steps of its own has those. Another attribute whose type only has such a name is none. -/
+theorem steps_of_event_handlers :
+    let D (algorithms : List Name) : Declared := declared ofHandlers { other := fun _ => none, isDefined := algorithms.contains }
+    let stepsOf (at_ : Nat) (which : Name) (algorithms : List Name := []) : Ecma.Value M :=
+      match M.alloc M.empty n%"Record" [] with
+      | (agent, σ) => match ask { source algorithms with declared := D algorithms } n%"TheInterface" [.str (M.strLit u%"Bell")] σ agent with
+        | some (v, σ) => follow σ v [.field n%"regular attributes", .item at_, .field which]
+        | none => .absent
+    (match stepsOf 0 n%"getter steps" with | .closure id [.str name] => Nat.beq id n%"TheValueOfAnEventHandlerIDLAttribute" && M.strUnits name == t%"onring" | _ => false) = true ∧
+    (match stepsOf 0 n%"setter steps" with | .closure id [.str name] => Nat.beq id n%"SetAnEventHandlerIDLAttribute" && M.strUnits name == t%"onring" | _ => false) = true ∧
+    (match stepsOf 1 n%"getter steps" with | .closure id [.str name] => Nat.beq id n%"TheValueOfAnEventHandlerIDLAttribute" && M.strUnits name == t%"onerror" | _ => false) = true ∧
+    (match stepsOf 2 n%"getter steps" with | .alg id => Nat.beq id n%"get Bell.other" | _ => false) = true ∧
+    (match stepsOf 0 n%"getter steps" [n%"get Bell.onring"] with | .alg id => Nat.beq id n%"get Bell.onring" | _ => false) = true := by decide +kernel
 
 /-- spec 020 FR2 (Web IDL §3.13.1): what another text says of the creation of a namespace object is there when the program has it, for a namespace and for nothing else. -/
 theorem steps_after_a_namespace_object :

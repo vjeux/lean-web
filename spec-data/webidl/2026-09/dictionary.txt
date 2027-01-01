@@ -742,7 +742,7 @@ else perform AddToSet($a, $b)
   Otherwise, $a is not a ⟦union type⟧(#dfn-union-type). Add $a to $b.
 else return #toNumber($a)
   Otherwise, the ⟦|decimal|⟧(#prod-decimal) token is being used as the value for a ⟦`double`⟧(#idl-double) or ⟦`unrestricted double`⟧(#idl-unrestricted-double), and the value of the ⟦|decimal|⟧(#prod-decimal) token is the IEEE 754 double-precision floating point number closest to $a.
-else return ? ConvertToIDL($a, T)
+else return ? ConvertToIDLFor($a, T, treatsNonObjectAsNull)
   Otherwise, return the result of ⟦converting⟧(#dfn-convert-ecmascript-to-idl-value) $a using the rules for the ⟦inner IDL type⟧(#dfn-inner-type) `T`.
 else return ? ConvertToJavaScript(value, $a)
   Otherwise, the JavaScript value is the result of ⟦converting⟧(#dfn-convert-idl-to-javascript-value) the IDL ⟦nullable type⟧(#dfn-nullable-type) value to the ⟦inner IDL type⟧(#dfn-inner-type) $a.

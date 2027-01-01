@@ -3,7 +3,6 @@
 # operation stops and names it. `notation web lists` writes this list, and `gen --check` compares it.
 
 [steps]
-IsTheNameOfAnEventHandlerContentAttribute: 2
 UpgradeAnElement: 8, 9, 10, 10.1, 10.2, 10.3, 10.4, 11, 11.1, 11.2, 11.3, 12, 12.1, 12.2, 12.3
 StateOfAValue: 7
 SpinTheEventLoop: 3, 4, 5, 6, 6.1, 6.2, 6.2.1, 6.2.2, 7
@@ -13,7 +12,6 @@ DestroyAChildNavigable: 4, 5, 6, 7, 8, 9, 9.1, 10
 
 [operations]
 ASCIILowercase: TheFormatForTheType
-ActivateAnEventHandler: AttributeChangeStepsForEventHandlers
 ActiveBrowsingContext: ActiveWindowProxy
 AlgorithmForExtractingACharacterEncodingFromAMetaElement: InHeadInsertionMode, PrescanAByteStreamToDetermineItsEncoding
 AnIsomorphicMockDocument: StartTheSpeculativeHTMLParser
@@ -33,10 +31,8 @@ CreateANewChildNavigable: DetermineWhatTheObjectElementRepresents, InsertionStep
 CreateAnImportMapParseResult: PrepareTheScriptElement
 CurrentHighResolutionTime: StopParsing, UpdateTheCurrentDocumentReadiness
 DataURLRepresenting: HTMLCanvasElement.toDataURL
-DeactivateAnEventHandler: AttributeChangeStepsForEventHandlers
 DelayTheLoadEventUntilItIsFetched: DetermineWhatTheObjectElementRepresents
 DescribeTheParsingError: DOMParser.parseFromString
-DetermineTheTargetOfAnEventHandler: AttributeChangeStepsForEventHandlers
 DialogCleanupSteps: AttributeChangeStepsForDialogElements, RemovingStepsOfADialogElement
 DialogSetupSteps: AttributeChangeStepsForDialogElements, InsertionStepsOfADialogElement
 DoesTheMediaQueryListMatch: MatchesTheEnvironment
@@ -115,7 +111,7 @@ RegisterAnImportMap: ExecuteTheScriptElement
 RemoveACSSStyleSheet: UpdateAStyleBlock
 RenderedToABitmapOfTheSize: CreateAnImageBitmap
 ReportAWarningToTheConsole: ParseADocumentRulePredicate, ParseASpeculationRule, ParseASpeculationRuleSetString
-ReportAnException: HostEnqueueFinalizationRegistryCleanupJob, HostEnqueuePromiseJob, InvokeCustomElementReactions, RegisterSpeculationRules
+ReportAnException: GetTheCurrentValueOfTheEventHandler, HostEnqueueFinalizationRegistryCleanupJob, HostEnqueuePromiseJob, InvokeCustomElementReactions, RegisterSpeculationRules
 ResolveAModuleIntegrityMetadata: PrepareTheScriptElement
 ResourceSelectionAlgorithm: InsertionStepsOfASourceElement
 RestartTheNavigateAlgorithmWithTheEncoding: ChangeTheEncoding
@@ -145,7 +141,6 @@ TheNaturalWidthOf: CheckTheUsabilityOfTheImageArgument, TheSourceDimensionsOf
 ThePixelDataOfAVideoFrame: CreateAnImageBitmap, TheSourceImageOf
 TheResponseFor: DetermineWhatTheObjectElementRepresents
 TheResultOfReading: CreateAnImageBitmap
-TheScriptLocation: AttributeChangeStepsForEventHandlers
 TheSerializedFormOf: get CanvasTextDrawingStyles.letterSpacing, get CanvasTextDrawingStyles.wordSpacing
 TheSettingsObjectsOf: PerformAMicrotaskCheckpoint
 TheTaskQueueOfAnotherAgent: TaskQueueOf

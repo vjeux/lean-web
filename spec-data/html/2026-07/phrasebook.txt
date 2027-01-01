@@ -151,8 +151,8 @@ making-entire-documents-editable:-the-designmode-idl-attribute:designMode-2: ope
 valid-custom-element-name: condition IsAValidCustomElementName(name)
 the-body-element-2: operation TheBodyElement(document)
 elements-in-the-dom:element-interface: operation ElementInterfaceForAnElementWithName(name)
-event-handler-attributes:event-handler-idl-attributes-2: operation TheValueOfAnEventHandlerIDLAttribute(target, name)
-event-handler-attributes:event-handler-idl-attributes-3: operation SetAnEventHandlerIDLAttribute(target, name, type, value)
+event-handler-attributes:event-handler-idl-attributes-2: operation TheValueOfAnEventHandlerIDLAttribute(name, thisObject): normal(anything) | throw
+event-handler-attributes:event-handler-idl-attributes-3: operation SetAnEventHandlerIDLAttribute(name, thisObject, givenValue): normal(anything) | throw
 
 [notes]
 (This can throw an exception.)

@@ -500,6 +500,13 @@ impl Writer<'_> {
     fn goal(&self, name_and_args: &str) -> Result<Code> {
         let (nt, args) = name_and_args.split_once('[').context("no parameters")?;
         let args = args.strip_suffix(']').context("no end of the parameters")?;
+        // The productions of ECMA-262 are not among those of a text of the web. Without any of its parameters a symbol is the same in whatever order they are.
+        if self.web
+            && self.alternatives.params(nt).is_err()
+            && args.split(", ").all(|arg| arg.starts_with('~'))
+        {
+            return Ok(apply(".goal", vec![name(nt), atom("0")]));
+        }
         let params = self.alternatives.params(nt)?;
         let mut bits = 0;
         let mut given = 0;

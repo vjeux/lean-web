@@ -308,7 +308,8 @@ def memberRecord (D : Declared) (all : Ref) (host on : Value M) (one : Placed) (
       let name := D.names.of (nameOf (stepsNamed (what.toList.map Char.toNat) one))
       when (D.names.isDefined name) (nameOf ((what.toList.map Char.toNat).dropLast.dropLast.dropLast.dropLast)) (.alg name)
     record (common ++ [(n%"type", ← typeOf D all type extended), (n%"read only", .bool readOnly), (n%"inherit", .bool inherits),
-      (n%"getter steps", steps ("get " ++ before)), (n%"setter steps", steps ("set " ++ before))] ++
+      (n%"getter steps", ofAHandler type n%"TheValueOfAnEventHandlerIDLAttribute" (steps ("get " ++ before))),
+      (n%"setter steps", ofAHandler type n%"SetAnEventHandlerIDLAttribute" (steps ("set " ++ before)))] ++
       when (has t%"LegacyLenientThis") n%"LegacyLenientThis" (.bool true) ++ when (has t%"LegacyLenientSetter") n%"LegacyLenientSetter" (.bool true) ++
       when (has t%"Replaceable") n%"Replaceable" (.bool true) ++ field n%"PutForwards" forwards ++ changes "set an indexed value of " ++ changes "delete an indexed value of ")
   | .operation returns arguments specials static =>
@@ -328,6 +329,14 @@ def memberRecord (D : Declared) (all : Ref) (host on : Value M) (one : Placed) (
   | .constructor arguments => record (common ++ [(n%"arguments", ← argumentsRecord D all arguments), (n%"method steps", .alg (constructorSteps part.identifier))])
   | .stringifier | .iterable .. | .asyncIterable .. | .maplike .. | .setlike .. => record common
 where
+  /-- “The getter of an event handler IDL attribute with name _name_, when called, must run these steps” (HTML §8.1.8.1): the steps of every attribute with one of the three types of event handlers are one
+  algorithm of HTML, with its name in front of the object. One that a text has steps of its own for has those. -/
+  ofAHandler (type : Ty) (shared : AlgId) (own : Value M) : Value M :=
+    let isOne := match type with
+      | .named name _ => name.among [t%"EventHandler", t%"OnErrorEventHandler", t%"OnBeforeUnloadEventHandler"]
+      | _ => false
+    let hasItsOwn := match own with | .alg id => D.names.isDefined id | _ => false
+    if isOne && !hasItsOwn then .closure shared [str one.member.identifier] else own
   /-- The steps of a constructor: those with its name. “When a constructor of the `Event` interface, or of an interface that inherits from the `Event` interface, is invoked, these steps must be run”
   (DOM §2.5), and an heir of `Event` has none of its own. -/
   constructorSteps (interface : Text) : AlgId :=

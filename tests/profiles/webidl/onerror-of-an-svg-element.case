@@ -1,0 +1,10 @@
+# not yet: chromium
+# The function of `onerror` at an `svg` element is there as at any other element (SVG 2 §15.8, HTML §8.1.8.1). Chromium has none, and none for `onresize` and `onscroll`: it gives them to the window when the element is the
+# outermost one of a document. Chromium 159.0.8154.112, Firefox 162.0.2 and WebKit 27.2, Jan 1 2027.
+
+(() => { const o = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); o.setAttribute('onerror', '1'); return typeof o.onerror; })()
+
+standard, firefox, webkit:
+"function"
+chromium:
+"object"

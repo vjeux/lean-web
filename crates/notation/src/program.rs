@@ -1088,12 +1088,12 @@ fn on_symbols<'a>(parts: &[&'a Transcribed]) -> BTreeSet<&'a str> {
         of.is("tname") && matches!(of.parts()[0].text(), "grammar symbol" | "nonterminal")
     };
     let items = parts.iter().flat_map(|part| &part.clauses).flat_map(|clause| &clause.items);
-    items
-        .filter_map(|item| match item {
-            Item::Algorithm(header, _) if header.params.iter().any(symbol) => Some(header.name.as_str()),
-            _ => None,
-        })
-        .collect()
+    let of_these = items.filter_map(|item| match item {
+        Item::Algorithm(header, _) if header.params.iter().any(symbol) => Some(header.name.as_str()),
+        _ => None,
+    });
+    // Also where ECMA-262 is another text (HTML §8.1.8.1: “_body_ is not parsable as FunctionBody”).
+    of_these.chain(["ParseText"]).collect()
 }
 
 /// The steps of an equation with each call that it has more than once in front of them: the functions that equations define are functions

@@ -7,6 +7,61 @@ namespace Web.Gen.Html.R202607
 
 open Ecma Ecma.Notation
 
+def «audiotracklist-and-videotracklist-objects/table-2» : List (Lit × Lit) :=
+  [
+    (.string u%"onchange", .string u%"change"),
+    (.string u%"onaddtrack", .string u%"addtrack"),
+    (.string u%"onremovetrack", .string u%"removetrack")]
+
+def «audiotracklist-and-videotracklist-objects/table-2:1» : List (Lit × Lit) :=
+  [
+    (.string u%"onchange", .string u%"change"),
+    (.string u%"onaddtrack", .string u%"addtrack"),
+    (.string u%"onremovetrack", .string u%"removetrack")]
+
+def «audiotracklist-and-videotracklist-objects/table-2:1:2» : List (Lit × Lit) :=
+  [
+    (.string u%"onchange", .string u%"change"),
+    (.string u%"onaddtrack", .string u%"addtrack"),
+    (.string u%"onremovetrack", .string u%"removetrack")]
+
+def «audiotracklist-and-videotracklist-objects/table-2:2» : List (Lit × Lit) :=
+  [
+    (.string u%"change", .string u%"onchange"),
+    (.string u%"addtrack", .string u%"onaddtrack"),
+    (.string u%"removetrack", .string u%"onremovetrack")]
+
+def «audiotracklist-and-videotracklist-objects/table-2:2:1» : List (Lit × Lit) :=
+  [
+    (.string u%"change", .string u%"onchange"),
+    (.string u%"addtrack", .string u%"onaddtrack"),
+    (.string u%"removetrack", .string u%"onremovetrack")]
+
+def «broadcasting-to-other-browsing-contexts/table-1» : List (Lit × Lit) :=
+  [
+    (.string u%"onmessage", .string u%"message"),
+    (.string u%"onmessageerror", .string u%"messageerror")]
+
+def «broadcasting-to-other-browsing-contexts/table-1:1» : List (Lit × Lit) :=
+  [
+    (.string u%"onmessage", .string u%"message"),
+    (.string u%"onmessageerror", .string u%"messageerror")]
+
+def «broadcasting-to-other-browsing-contexts/table-1:1:2» : List (Lit × Lit) :=
+  [
+    (.string u%"onmessage", .string u%"message"),
+    (.string u%"onmessageerror", .string u%"messageerror")]
+
+def «broadcasting-to-other-browsing-contexts/table-1:2» : List (Lit × Lit) :=
+  [
+    (.string u%"message", .string u%"onmessage"),
+    (.string u%"messageerror", .string u%"onmessageerror")]
+
+def «broadcasting-to-other-browsing-contexts/table-1:2:1» : List (Lit × Lit) :=
+  [
+    (.string u%"message", .string u%"onmessage"),
+    (.string u%"messageerror", .string u%"onmessageerror")]
+
 set_option exponentiation.threshold 16777216 in
 def «creating-and-inserting-nodes/table-1» : List (Lit × Lit) :=
   [
@@ -443,6 +498,621 @@ def «creating-and-inserting-nodes/table-2:3:4» : List (Lit × Lit) :=
     (.string u%"xmlns", .string u%"XMLNS namespace"),
     (.string u%"xlink", .string u%"XMLNS namespace")]
 
+def «cue-events/table-1» : List (Lit × Lit) :=
+  [
+    (.string u%"onchange", .string u%"change"),
+    (.string u%"onaddtrack", .string u%"addtrack"),
+    (.string u%"onremovetrack", .string u%"removetrack")]
+
+def «cue-events/table-1:1» : List (Lit × Lit) :=
+  [
+    (.string u%"onchange", .string u%"change"),
+    (.string u%"onaddtrack", .string u%"addtrack"),
+    (.string u%"onremovetrack", .string u%"removetrack")]
+
+def «cue-events/table-1:1:2» : List (Lit × Lit) :=
+  [
+    (.string u%"onchange", .string u%"change"),
+    (.string u%"onaddtrack", .string u%"addtrack"),
+    (.string u%"onremovetrack", .string u%"removetrack")]
+
+def «cue-events/table-1:2» : List (Lit × Lit) :=
+  [
+    (.string u%"change", .string u%"onchange"),
+    (.string u%"addtrack", .string u%"onaddtrack"),
+    (.string u%"removetrack", .string u%"onremovetrack")]
+
+def «cue-events/table-1:2:1» : List (Lit × Lit) :=
+  [
+    (.string u%"change", .string u%"onchange"),
+    (.string u%"addtrack", .string u%"onaddtrack"),
+    (.string u%"removetrack", .string u%"onremovetrack")]
+
+def «cue-events/table-2» : List (Lit × Lit) :=
+  [(.string u%"oncuechange", .string u%"cuechange")]
+
+def «cue-events/table-2:1» : List (Lit × Lit) :=
+  [(.string u%"oncuechange", .string u%"cuechange")]
+
+def «cue-events/table-2:1:2» : List (Lit × Lit) :=
+  [(.string u%"oncuechange", .string u%"cuechange")]
+
+def «cue-events/table-2:2» : List (Lit × Lit) :=
+  [(.string u%"cuechange", .string u%"oncuechange")]
+
+def «cue-events/table-2:2:1» : List (Lit × Lit) :=
+  [(.string u%"cuechange", .string u%"oncuechange")]
+
+def «cue-events/table-3» : List (Lit × Lit) :=
+  [(.string u%"onenter", .string u%"enter"), (.string u%"onexit", .string u%"exit")]
+
+def «cue-events/table-3:1» : List (Lit × Lit) :=
+  [(.string u%"onenter", .string u%"enter"), (.string u%"onexit", .string u%"exit")]
+
+def «cue-events/table-3:1:2» : List (Lit × Lit) :=
+  [(.string u%"onenter", .string u%"enter"), (.string u%"onexit", .string u%"exit")]
+
+def «cue-events/table-3:2» : List (Lit × Lit) :=
+  [(.string u%"enter", .string u%"onenter"), (.string u%"exit", .string u%"onexit")]
+
+def «cue-events/table-3:2:1» : List (Lit × Lit) :=
+  [(.string u%"enter", .string u%"onenter"), (.string u%"exit", .string u%"onexit")]
+
+set_option exponentiation.threshold 16777216 in
+def «event-handlers-on-elements,-document-objects,-and-window-objects/table-1» : List (Lit × Lit) :=
+  [
+    (.string u%"onabort", .string u%"abort"),
+    (.string u%"onauxclick", .string u%"auxclick"),
+    (.string u%"onbeforeinput", .string u%"beforeinput"),
+    (.string u%"onbeforematch", .string u%"beforematch"),
+    (.string u%"onbeforetoggle", .string u%"beforetoggle"),
+    (.string u%"oncancel", .string u%"cancel"),
+    (.string u%"oncanplay", .string u%"canplay"),
+    (.string u%"oncanplaythrough", .string u%"canplaythrough"),
+    (.string u%"onchange", .string u%"change"),
+    (.string u%"onclick", .string u%"click"),
+    (.string u%"onclose", .string u%"close"),
+    (.string u%"oncommand", .string u%"command"),
+    (.string u%"oncontextlost", .string u%"contextlost"),
+    (.string u%"oncontextmenu", .string u%"contextmenu"),
+    (.string u%"oncontextrestored", .string u%"contextrestored"),
+    (.string u%"oncopy", .string u%"copy"),
+    (.string u%"oncuechange", .string u%"cuechange"),
+    (.string u%"oncut", .string u%"cut"),
+    (.string u%"ondblclick", .string u%"dblclick"),
+    (.string u%"ondrag", .string u%"drag"),
+    (.string u%"ondragend", .string u%"dragend"),
+    (.string u%"ondragenter", .string u%"dragenter"),
+    (.string u%"ondragleave", .string u%"dragleave"),
+    (.string u%"ondragover", .string u%"dragover"),
+    (.string u%"ondragstart", .string u%"dragstart"),
+    (.string u%"ondrop", .string u%"drop"),
+    (.string u%"ondurationchange", .string u%"durationchange"),
+    (.string u%"onemptied", .string u%"emptied"),
+    (.string u%"onended", .string u%"ended"),
+    (.string u%"onformdata", .string u%"formdata"),
+    (.string u%"oninput", .string u%"input"),
+    (.string u%"oninvalid", .string u%"invalid"),
+    (.string u%"onkeydown", .string u%"keydown"),
+    (.string u%"onkeypress", .string u%"keypress"),
+    (.string u%"onkeyup", .string u%"keyup"),
+    (.string u%"onloadeddata", .string u%"loadeddata"),
+    (.string u%"onloadedmetadata", .string u%"loadedmetadata"),
+    (.string u%"onloadstart", .string u%"loadstart"),
+    (.string u%"onmousedown", .string u%"mousedown"),
+    (.string u%"onmouseenter", .string u%"mouseenter"),
+    (.string u%"onmouseleave", .string u%"mouseleave"),
+    (.string u%"onmousemove", .string u%"mousemove"),
+    (.string u%"onmouseout", .string u%"mouseout"),
+    (.string u%"onmouseover", .string u%"mouseover"),
+    (.string u%"onmouseup", .string u%"mouseup"),
+    (.string u%"onpaste", .string u%"paste"),
+    (.string u%"onpause", .string u%"pause"),
+    (.string u%"onplay", .string u%"play"),
+    (.string u%"onplaying", .string u%"playing"),
+    (.string u%"onprogress", .string u%"progress"),
+    (.string u%"onratechange", .string u%"ratechange"),
+    (.string u%"onreset", .string u%"reset"),
+    (.string u%"onscrollend", .string u%"scrollend"),
+    (.string u%"onsecuritypolicyviolation", .string u%"securitypolicyviolation"),
+    (.string u%"onseeked", .string u%"seeked"),
+    (.string u%"onseeking", .string u%"seeking"),
+    (.string u%"onselect", .string u%"select"),
+    (.string u%"onslotchange", .string u%"slotchange"),
+    (.string u%"onstalled", .string u%"stalled"),
+    (.string u%"onsubmit", .string u%"submit"),
+    (.string u%"onsuspend", .string u%"suspend"),
+    (.string u%"ontimeupdate", .string u%"timeupdate"),
+    (.string u%"ontoggle", .string u%"toggle"),
+    (.string u%"onvolumechange", .string u%"volumechange"),
+    (.string u%"onwaiting", .string u%"waiting"),
+    (.string u%"onwebkitanimationend", .string u%"webkitAnimationEnd"),
+    (.string u%"onwebkitanimationiteration", .string u%"webkitAnimationIteration"),
+    (.string u%"onwebkitanimationstart", .string u%"webkitAnimationStart"),
+    (.string u%"onwebkittransitionend", .string u%"webkitTransitionEnd"),
+    (.string u%"onwheel", .string u%"wheel")]
+
+set_option exponentiation.threshold 16777216 in
+def «event-handlers-on-elements,-document-objects,-and-window-objects/table-1:1» : List (Lit × Lit) :=
+  [
+    (.string u%"onabort", .string u%"abort"),
+    (.string u%"onauxclick", .string u%"auxclick"),
+    (.string u%"onbeforeinput", .string u%"beforeinput"),
+    (.string u%"onbeforematch", .string u%"beforematch"),
+    (.string u%"onbeforetoggle", .string u%"beforetoggle"),
+    (.string u%"oncancel", .string u%"cancel"),
+    (.string u%"oncanplay", .string u%"canplay"),
+    (.string u%"oncanplaythrough", .string u%"canplaythrough"),
+    (.string u%"onchange", .string u%"change"),
+    (.string u%"onclick", .string u%"click"),
+    (.string u%"onclose", .string u%"close"),
+    (.string u%"oncommand", .string u%"command"),
+    (.string u%"oncontextlost", .string u%"contextlost"),
+    (.string u%"oncontextmenu", .string u%"contextmenu"),
+    (.string u%"oncontextrestored", .string u%"contextrestored"),
+    (.string u%"oncopy", .string u%"copy"),
+    (.string u%"oncuechange", .string u%"cuechange"),
+    (.string u%"oncut", .string u%"cut"),
+    (.string u%"ondblclick", .string u%"dblclick"),
+    (.string u%"ondrag", .string u%"drag"),
+    (.string u%"ondragend", .string u%"dragend"),
+    (.string u%"ondragenter", .string u%"dragenter"),
+    (.string u%"ondragleave", .string u%"dragleave"),
+    (.string u%"ondragover", .string u%"dragover"),
+    (.string u%"ondragstart", .string u%"dragstart"),
+    (.string u%"ondrop", .string u%"drop"),
+    (.string u%"ondurationchange", .string u%"durationchange"),
+    (.string u%"onemptied", .string u%"emptied"),
+    (.string u%"onended", .string u%"ended"),
+    (.string u%"onformdata", .string u%"formdata"),
+    (.string u%"oninput", .string u%"input"),
+    (.string u%"oninvalid", .string u%"invalid"),
+    (.string u%"onkeydown", .string u%"keydown"),
+    (.string u%"onkeypress", .string u%"keypress"),
+    (.string u%"onkeyup", .string u%"keyup"),
+    (.string u%"onloadeddata", .string u%"loadeddata"),
+    (.string u%"onloadedmetadata", .string u%"loadedmetadata"),
+    (.string u%"onloadstart", .string u%"loadstart"),
+    (.string u%"onmousedown", .string u%"mousedown"),
+    (.string u%"onmouseenter", .string u%"mouseenter"),
+    (.string u%"onmouseleave", .string u%"mouseleave"),
+    (.string u%"onmousemove", .string u%"mousemove"),
+    (.string u%"onmouseout", .string u%"mouseout"),
+    (.string u%"onmouseover", .string u%"mouseover"),
+    (.string u%"onmouseup", .string u%"mouseup"),
+    (.string u%"onpaste", .string u%"paste"),
+    (.string u%"onpause", .string u%"pause"),
+    (.string u%"onplay", .string u%"play"),
+    (.string u%"onplaying", .string u%"playing"),
+    (.string u%"onprogress", .string u%"progress"),
+    (.string u%"onratechange", .string u%"ratechange"),
+    (.string u%"onreset", .string u%"reset"),
+    (.string u%"onscrollend", .string u%"scrollend"),
+    (.string u%"onsecuritypolicyviolation", .string u%"securitypolicyviolation"),
+    (.string u%"onseeked", .string u%"seeked"),
+    (.string u%"onseeking", .string u%"seeking"),
+    (.string u%"onselect", .string u%"select"),
+    (.string u%"onslotchange", .string u%"slotchange"),
+    (.string u%"onstalled", .string u%"stalled"),
+    (.string u%"onsubmit", .string u%"submit"),
+    (.string u%"onsuspend", .string u%"suspend"),
+    (.string u%"ontimeupdate", .string u%"timeupdate"),
+    (.string u%"ontoggle", .string u%"toggle"),
+    (.string u%"onvolumechange", .string u%"volumechange"),
+    (.string u%"onwaiting", .string u%"waiting"),
+    (.string u%"onwebkitanimationend", .string u%"webkitAnimationEnd"),
+    (.string u%"onwebkitanimationiteration", .string u%"webkitAnimationIteration"),
+    (.string u%"onwebkitanimationstart", .string u%"webkitAnimationStart"),
+    (.string u%"onwebkittransitionend", .string u%"webkitTransitionEnd"),
+    (.string u%"onwheel", .string u%"wheel")]
+
+set_option exponentiation.threshold 16777216 in
+def «event-handlers-on-elements,-document-objects,-and-window-objects/table-1:1:2» : List (Lit × Lit) :=
+  [
+    (.string u%"onabort", .string u%"abort"),
+    (.string u%"onauxclick", .string u%"auxclick"),
+    (.string u%"onbeforeinput", .string u%"beforeinput"),
+    (.string u%"onbeforematch", .string u%"beforematch"),
+    (.string u%"onbeforetoggle", .string u%"beforetoggle"),
+    (.string u%"oncancel", .string u%"cancel"),
+    (.string u%"oncanplay", .string u%"canplay"),
+    (.string u%"oncanplaythrough", .string u%"canplaythrough"),
+    (.string u%"onchange", .string u%"change"),
+    (.string u%"onclick", .string u%"click"),
+    (.string u%"onclose", .string u%"close"),
+    (.string u%"oncommand", .string u%"command"),
+    (.string u%"oncontextlost", .string u%"contextlost"),
+    (.string u%"oncontextmenu", .string u%"contextmenu"),
+    (.string u%"oncontextrestored", .string u%"contextrestored"),
+    (.string u%"oncopy", .string u%"copy"),
+    (.string u%"oncuechange", .string u%"cuechange"),
+    (.string u%"oncut", .string u%"cut"),
+    (.string u%"ondblclick", .string u%"dblclick"),
+    (.string u%"ondrag", .string u%"drag"),
+    (.string u%"ondragend", .string u%"dragend"),
+    (.string u%"ondragenter", .string u%"dragenter"),
+    (.string u%"ondragleave", .string u%"dragleave"),
+    (.string u%"ondragover", .string u%"dragover"),
+    (.string u%"ondragstart", .string u%"dragstart"),
+    (.string u%"ondrop", .string u%"drop"),
+    (.string u%"ondurationchange", .string u%"durationchange"),
+    (.string u%"onemptied", .string u%"emptied"),
+    (.string u%"onended", .string u%"ended"),
+    (.string u%"onformdata", .string u%"formdata"),
+    (.string u%"oninput", .string u%"input"),
+    (.string u%"oninvalid", .string u%"invalid"),
+    (.string u%"onkeydown", .string u%"keydown"),
+    (.string u%"onkeypress", .string u%"keypress"),
+    (.string u%"onkeyup", .string u%"keyup"),
+    (.string u%"onloadeddata", .string u%"loadeddata"),
+    (.string u%"onloadedmetadata", .string u%"loadedmetadata"),
+    (.string u%"onloadstart", .string u%"loadstart"),
+    (.string u%"onmousedown", .string u%"mousedown"),
+    (.string u%"onmouseenter", .string u%"mouseenter"),
+    (.string u%"onmouseleave", .string u%"mouseleave"),
+    (.string u%"onmousemove", .string u%"mousemove"),
+    (.string u%"onmouseout", .string u%"mouseout"),
+    (.string u%"onmouseover", .string u%"mouseover"),
+    (.string u%"onmouseup", .string u%"mouseup"),
+    (.string u%"onpaste", .string u%"paste"),
+    (.string u%"onpause", .string u%"pause"),
+    (.string u%"onplay", .string u%"play"),
+    (.string u%"onplaying", .string u%"playing"),
+    (.string u%"onprogress", .string u%"progress"),
+    (.string u%"onratechange", .string u%"ratechange"),
+    (.string u%"onreset", .string u%"reset"),
+    (.string u%"onscrollend", .string u%"scrollend"),
+    (.string u%"onsecuritypolicyviolation", .string u%"securitypolicyviolation"),
+    (.string u%"onseeked", .string u%"seeked"),
+    (.string u%"onseeking", .string u%"seeking"),
+    (.string u%"onselect", .string u%"select"),
+    (.string u%"onslotchange", .string u%"slotchange"),
+    (.string u%"onstalled", .string u%"stalled"),
+    (.string u%"onsubmit", .string u%"submit"),
+    (.string u%"onsuspend", .string u%"suspend"),
+    (.string u%"ontimeupdate", .string u%"timeupdate"),
+    (.string u%"ontoggle", .string u%"toggle"),
+    (.string u%"onvolumechange", .string u%"volumechange"),
+    (.string u%"onwaiting", .string u%"waiting"),
+    (.string u%"onwebkitanimationend", .string u%"webkitAnimationEnd"),
+    (.string u%"onwebkitanimationiteration", .string u%"webkitAnimationIteration"),
+    (.string u%"onwebkitanimationstart", .string u%"webkitAnimationStart"),
+    (.string u%"onwebkittransitionend", .string u%"webkitTransitionEnd"),
+    (.string u%"onwheel", .string u%"wheel")]
+
+set_option exponentiation.threshold 16777216 in
+def «event-handlers-on-elements,-document-objects,-and-window-objects/table-1:2» : List (Lit × Lit) :=
+  [
+    (.string u%"abort", .string u%"onabort"),
+    (.string u%"auxclick", .string u%"onauxclick"),
+    (.string u%"beforeinput", .string u%"onbeforeinput"),
+    (.string u%"beforematch", .string u%"onbeforematch"),
+    (.string u%"beforetoggle", .string u%"onbeforetoggle"),
+    (.string u%"cancel", .string u%"oncancel"),
+    (.string u%"canplay", .string u%"oncanplay"),
+    (.string u%"canplaythrough", .string u%"oncanplaythrough"),
+    (.string u%"change", .string u%"onchange"),
+    (.string u%"click", .string u%"onclick"),
+    (.string u%"close", .string u%"onclose"),
+    (.string u%"command", .string u%"oncommand"),
+    (.string u%"contextlost", .string u%"oncontextlost"),
+    (.string u%"contextmenu", .string u%"oncontextmenu"),
+    (.string u%"contextrestored", .string u%"oncontextrestored"),
+    (.string u%"copy", .string u%"oncopy"),
+    (.string u%"cuechange", .string u%"oncuechange"),
+    (.string u%"cut", .string u%"oncut"),
+    (.string u%"dblclick", .string u%"ondblclick"),
+    (.string u%"drag", .string u%"ondrag"),
+    (.string u%"dragend", .string u%"ondragend"),
+    (.string u%"dragenter", .string u%"ondragenter"),
+    (.string u%"dragleave", .string u%"ondragleave"),
+    (.string u%"dragover", .string u%"ondragover"),
+    (.string u%"dragstart", .string u%"ondragstart"),
+    (.string u%"drop", .string u%"ondrop"),
+    (.string u%"durationchange", .string u%"ondurationchange"),
+    (.string u%"emptied", .string u%"onemptied"),
+    (.string u%"ended", .string u%"onended"),
+    (.string u%"formdata", .string u%"onformdata"),
+    (.string u%"input", .string u%"oninput"),
+    (.string u%"invalid", .string u%"oninvalid"),
+    (.string u%"keydown", .string u%"onkeydown"),
+    (.string u%"keypress", .string u%"onkeypress"),
+    (.string u%"keyup", .string u%"onkeyup"),
+    (.string u%"loadeddata", .string u%"onloadeddata"),
+    (.string u%"loadedmetadata", .string u%"onloadedmetadata"),
+    (.string u%"loadstart", .string u%"onloadstart"),
+    (.string u%"mousedown", .string u%"onmousedown"),
+    (.string u%"mouseenter", .string u%"onmouseenter"),
+    (.string u%"mouseleave", .string u%"onmouseleave"),
+    (.string u%"mousemove", .string u%"onmousemove"),
+    (.string u%"mouseout", .string u%"onmouseout"),
+    (.string u%"mouseover", .string u%"onmouseover"),
+    (.string u%"mouseup", .string u%"onmouseup"),
+    (.string u%"paste", .string u%"onpaste"),
+    (.string u%"pause", .string u%"onpause"),
+    (.string u%"play", .string u%"onplay"),
+    (.string u%"playing", .string u%"onplaying"),
+    (.string u%"progress", .string u%"onprogress"),
+    (.string u%"ratechange", .string u%"onratechange"),
+    (.string u%"reset", .string u%"onreset"),
+    (.string u%"scrollend", .string u%"onscrollend"),
+    (.string u%"securitypolicyviolation", .string u%"onsecuritypolicyviolation"),
+    (.string u%"seeked", .string u%"onseeked"),
+    (.string u%"seeking", .string u%"onseeking"),
+    (.string u%"select", .string u%"onselect"),
+    (.string u%"slotchange", .string u%"onslotchange"),
+    (.string u%"stalled", .string u%"onstalled"),
+    (.string u%"submit", .string u%"onsubmit"),
+    (.string u%"suspend", .string u%"onsuspend"),
+    (.string u%"timeupdate", .string u%"ontimeupdate"),
+    (.string u%"toggle", .string u%"ontoggle"),
+    (.string u%"volumechange", .string u%"onvolumechange"),
+    (.string u%"waiting", .string u%"onwaiting"),
+    (.string u%"webkitAnimationEnd", .string u%"onwebkitanimationend"),
+    (.string u%"webkitAnimationIteration", .string u%"onwebkitanimationiteration"),
+    (.string u%"webkitAnimationStart", .string u%"onwebkitanimationstart"),
+    (.string u%"webkitTransitionEnd", .string u%"onwebkittransitionend"),
+    (.string u%"wheel", .string u%"onwheel")]
+
+set_option exponentiation.threshold 16777216 in
+def «event-handlers-on-elements,-document-objects,-and-window-objects/table-1:2:1» : List (Lit × Lit) :=
+  [
+    (.string u%"abort", .string u%"onabort"),
+    (.string u%"auxclick", .string u%"onauxclick"),
+    (.string u%"beforeinput", .string u%"onbeforeinput"),
+    (.string u%"beforematch", .string u%"onbeforematch"),
+    (.string u%"beforetoggle", .string u%"onbeforetoggle"),
+    (.string u%"cancel", .string u%"oncancel"),
+    (.string u%"canplay", .string u%"oncanplay"),
+    (.string u%"canplaythrough", .string u%"oncanplaythrough"),
+    (.string u%"change", .string u%"onchange"),
+    (.string u%"click", .string u%"onclick"),
+    (.string u%"close", .string u%"onclose"),
+    (.string u%"command", .string u%"oncommand"),
+    (.string u%"contextlost", .string u%"oncontextlost"),
+    (.string u%"contextmenu", .string u%"oncontextmenu"),
+    (.string u%"contextrestored", .string u%"oncontextrestored"),
+    (.string u%"copy", .string u%"oncopy"),
+    (.string u%"cuechange", .string u%"oncuechange"),
+    (.string u%"cut", .string u%"oncut"),
+    (.string u%"dblclick", .string u%"ondblclick"),
+    (.string u%"drag", .string u%"ondrag"),
+    (.string u%"dragend", .string u%"ondragend"),
+    (.string u%"dragenter", .string u%"ondragenter"),
+    (.string u%"dragleave", .string u%"ondragleave"),
+    (.string u%"dragover", .string u%"ondragover"),
+    (.string u%"dragstart", .string u%"ondragstart"),
+    (.string u%"drop", .string u%"ondrop"),
+    (.string u%"durationchange", .string u%"ondurationchange"),
+    (.string u%"emptied", .string u%"onemptied"),
+    (.string u%"ended", .string u%"onended"),
+    (.string u%"formdata", .string u%"onformdata"),
+    (.string u%"input", .string u%"oninput"),
+    (.string u%"invalid", .string u%"oninvalid"),
+    (.string u%"keydown", .string u%"onkeydown"),
+    (.string u%"keypress", .string u%"onkeypress"),
+    (.string u%"keyup", .string u%"onkeyup"),
+    (.string u%"loadeddata", .string u%"onloadeddata"),
+    (.string u%"loadedmetadata", .string u%"onloadedmetadata"),
+    (.string u%"loadstart", .string u%"onloadstart"),
+    (.string u%"mousedown", .string u%"onmousedown"),
+    (.string u%"mouseenter", .string u%"onmouseenter"),
+    (.string u%"mouseleave", .string u%"onmouseleave"),
+    (.string u%"mousemove", .string u%"onmousemove"),
+    (.string u%"mouseout", .string u%"onmouseout"),
+    (.string u%"mouseover", .string u%"onmouseover"),
+    (.string u%"mouseup", .string u%"onmouseup"),
+    (.string u%"paste", .string u%"onpaste"),
+    (.string u%"pause", .string u%"onpause"),
+    (.string u%"play", .string u%"onplay"),
+    (.string u%"playing", .string u%"onplaying"),
+    (.string u%"progress", .string u%"onprogress"),
+    (.string u%"ratechange", .string u%"onratechange"),
+    (.string u%"reset", .string u%"onreset"),
+    (.string u%"scrollend", .string u%"onscrollend"),
+    (.string u%"securitypolicyviolation", .string u%"onsecuritypolicyviolation"),
+    (.string u%"seeked", .string u%"onseeked"),
+    (.string u%"seeking", .string u%"onseeking"),
+    (.string u%"select", .string u%"onselect"),
+    (.string u%"slotchange", .string u%"onslotchange"),
+    (.string u%"stalled", .string u%"onstalled"),
+    (.string u%"submit", .string u%"onsubmit"),
+    (.string u%"suspend", .string u%"onsuspend"),
+    (.string u%"timeupdate", .string u%"ontimeupdate"),
+    (.string u%"toggle", .string u%"ontoggle"),
+    (.string u%"volumechange", .string u%"onvolumechange"),
+    (.string u%"waiting", .string u%"onwaiting"),
+    (.string u%"webkitAnimationEnd", .string u%"onwebkitanimationend"),
+    (.string u%"webkitAnimationIteration", .string u%"onwebkitanimationiteration"),
+    (.string u%"webkitAnimationStart", .string u%"onwebkitanimationstart"),
+    (.string u%"webkitTransitionEnd", .string u%"onwebkittransitionend"),
+    (.string u%"wheel", .string u%"onwheel")]
+
+def «event-handlers-on-elements,-document-objects,-and-window-objects/table-2» : List (Lit × Lit) :=
+  [
+    (.string u%"onblur", .string u%"blur"),
+    (.string u%"onerror", .string u%"error"),
+    (.string u%"onfocus", .string u%"focus"),
+    (.string u%"onload", .string u%"load"),
+    (.string u%"onresize", .string u%"resize"),
+    (.string u%"onscroll", .string u%"scroll")]
+
+def «event-handlers-on-elements,-document-objects,-and-window-objects/table-2:1» : List (Lit × Lit) :=
+  [
+    (.string u%"onblur", .string u%"blur"),
+    (.string u%"onerror", .string u%"error"),
+    (.string u%"onfocus", .string u%"focus"),
+    (.string u%"onload", .string u%"load"),
+    (.string u%"onresize", .string u%"resize"),
+    (.string u%"onscroll", .string u%"scroll")]
+
+def «event-handlers-on-elements,-document-objects,-and-window-objects/table-2:1:2» : List (Lit × Lit) :=
+  [
+    (.string u%"onblur", .string u%"blur"),
+    (.string u%"onerror", .string u%"error"),
+    (.string u%"onfocus", .string u%"focus"),
+    (.string u%"onload", .string u%"load"),
+    (.string u%"onresize", .string u%"resize"),
+    (.string u%"onscroll", .string u%"scroll")]
+
+def «event-handlers-on-elements,-document-objects,-and-window-objects/table-2:2» : List (Lit × Lit) :=
+  [
+    (.string u%"blur", .string u%"onblur"),
+    (.string u%"error", .string u%"onerror"),
+    (.string u%"focus", .string u%"onfocus"),
+    (.string u%"load", .string u%"onload"),
+    (.string u%"resize", .string u%"onresize"),
+    (.string u%"scroll", .string u%"onscroll")]
+
+def «event-handlers-on-elements,-document-objects,-and-window-objects/table-2:2:1» : List (Lit × Lit) :=
+  [
+    (.string u%"blur", .string u%"onblur"),
+    (.string u%"error", .string u%"onerror"),
+    (.string u%"focus", .string u%"onfocus"),
+    (.string u%"load", .string u%"onload"),
+    (.string u%"resize", .string u%"onresize"),
+    (.string u%"scroll", .string u%"onscroll")]
+
+set_option exponentiation.threshold 16777216 in
+def «event-handlers-on-elements,-document-objects,-and-window-objects/table-3» : List (Lit × Lit) :=
+  [
+    (.string u%"onafterprint", .string u%"afterprint"),
+    (.string u%"onbeforeprint", .string u%"beforeprint"),
+    (.string u%"onbeforeunload", .string u%"beforeunload"),
+    (.string u%"onhashchange", .string u%"hashchange"),
+    (.string u%"onlanguagechange", .string u%"languagechange"),
+    (.string u%"onmessage", .string u%"message"),
+    (.string u%"onmessageerror", .string u%"messageerror"),
+    (.string u%"onoffline", .string u%"offline"),
+    (.string u%"ononline", .string u%"online"),
+    (.string u%"onpageswap", .string u%"pageswap"),
+    (.string u%"onpagehide", .string u%"pagehide"),
+    (.string u%"onpagereveal", .string u%"pagereveal"),
+    (.string u%"onpageshow", .string u%"pageshow"),
+    (.string u%"onpopstate", .string u%"popstate"),
+    (.string u%"onrejectionhandled", .string u%"rejectionhandled"),
+    (.string u%"onstorage", .string u%"storage"),
+    (.string u%"onunhandledrejection", .string u%"unhandledrejection"),
+    (.string u%"onunload", .string u%"unload")]
+
+set_option exponentiation.threshold 16777216 in
+def «event-handlers-on-elements,-document-objects,-and-window-objects/table-3:1» : List (Lit × Lit) :=
+  [
+    (.string u%"onafterprint", .string u%"afterprint"),
+    (.string u%"onbeforeprint", .string u%"beforeprint"),
+    (.string u%"onbeforeunload", .string u%"beforeunload"),
+    (.string u%"onhashchange", .string u%"hashchange"),
+    (.string u%"onlanguagechange", .string u%"languagechange"),
+    (.string u%"onmessage", .string u%"message"),
+    (.string u%"onmessageerror", .string u%"messageerror"),
+    (.string u%"onoffline", .string u%"offline"),
+    (.string u%"ononline", .string u%"online"),
+    (.string u%"onpageswap", .string u%"pageswap"),
+    (.string u%"onpagehide", .string u%"pagehide"),
+    (.string u%"onpagereveal", .string u%"pagereveal"),
+    (.string u%"onpageshow", .string u%"pageshow"),
+    (.string u%"onpopstate", .string u%"popstate"),
+    (.string u%"onrejectionhandled", .string u%"rejectionhandled"),
+    (.string u%"onstorage", .string u%"storage"),
+    (.string u%"onunhandledrejection", .string u%"unhandledrejection"),
+    (.string u%"onunload", .string u%"unload")]
+
+set_option exponentiation.threshold 16777216 in
+def «event-handlers-on-elements,-document-objects,-and-window-objects/table-3:1:2» : List (Lit × Lit) :=
+  [
+    (.string u%"onafterprint", .string u%"afterprint"),
+    (.string u%"onbeforeprint", .string u%"beforeprint"),
+    (.string u%"onbeforeunload", .string u%"beforeunload"),
+    (.string u%"onhashchange", .string u%"hashchange"),
+    (.string u%"onlanguagechange", .string u%"languagechange"),
+    (.string u%"onmessage", .string u%"message"),
+    (.string u%"onmessageerror", .string u%"messageerror"),
+    (.string u%"onoffline", .string u%"offline"),
+    (.string u%"ononline", .string u%"online"),
+    (.string u%"onpageswap", .string u%"pageswap"),
+    (.string u%"onpagehide", .string u%"pagehide"),
+    (.string u%"onpagereveal", .string u%"pagereveal"),
+    (.string u%"onpageshow", .string u%"pageshow"),
+    (.string u%"onpopstate", .string u%"popstate"),
+    (.string u%"onrejectionhandled", .string u%"rejectionhandled"),
+    (.string u%"onstorage", .string u%"storage"),
+    (.string u%"onunhandledrejection", .string u%"unhandledrejection"),
+    (.string u%"onunload", .string u%"unload")]
+
+set_option exponentiation.threshold 16777216 in
+def «event-handlers-on-elements,-document-objects,-and-window-objects/table-3:2» : List (Lit × Lit) :=
+  [
+    (.string u%"afterprint", .string u%"onafterprint"),
+    (.string u%"beforeprint", .string u%"onbeforeprint"),
+    (.string u%"beforeunload", .string u%"onbeforeunload"),
+    (.string u%"hashchange", .string u%"onhashchange"),
+    (.string u%"languagechange", .string u%"onlanguagechange"),
+    (.string u%"message", .string u%"onmessage"),
+    (.string u%"messageerror", .string u%"onmessageerror"),
+    (.string u%"offline", .string u%"onoffline"),
+    (.string u%"online", .string u%"ononline"),
+    (.string u%"pageswap", .string u%"onpageswap"),
+    (.string u%"pagehide", .string u%"onpagehide"),
+    (.string u%"pagereveal", .string u%"onpagereveal"),
+    (.string u%"pageshow", .string u%"onpageshow"),
+    (.string u%"popstate", .string u%"onpopstate"),
+    (.string u%"rejectionhandled", .string u%"onrejectionhandled"),
+    (.string u%"storage", .string u%"onstorage"),
+    (.string u%"unhandledrejection", .string u%"onunhandledrejection"),
+    (.string u%"unload", .string u%"onunload")]
+
+set_option exponentiation.threshold 16777216 in
+def «event-handlers-on-elements,-document-objects,-and-window-objects/table-3:2:1» : List (Lit × Lit) :=
+  [
+    (.string u%"afterprint", .string u%"onafterprint"),
+    (.string u%"beforeprint", .string u%"onbeforeprint"),
+    (.string u%"beforeunload", .string u%"onbeforeunload"),
+    (.string u%"hashchange", .string u%"onhashchange"),
+    (.string u%"languagechange", .string u%"onlanguagechange"),
+    (.string u%"message", .string u%"onmessage"),
+    (.string u%"messageerror", .string u%"onmessageerror"),
+    (.string u%"offline", .string u%"onoffline"),
+    (.string u%"online", .string u%"ononline"),
+    (.string u%"pageswap", .string u%"onpageswap"),
+    (.string u%"pagehide", .string u%"onpagehide"),
+    (.string u%"pagereveal", .string u%"onpagereveal"),
+    (.string u%"pageshow", .string u%"onpageshow"),
+    (.string u%"popstate", .string u%"onpopstate"),
+    (.string u%"rejectionhandled", .string u%"onrejectionhandled"),
+    (.string u%"storage", .string u%"onstorage"),
+    (.string u%"unhandledrejection", .string u%"onunhandledrejection"),
+    (.string u%"unload", .string u%"onunload")]
+
+set_option exponentiation.threshold 16777216 in
+def «event-handlers-on-elements,-document-objects,-and-window-objects/table-4» : List (Lit × Lit) :=
+  [
+    (.string u%"onreadystatechange", .string u%"readystatechange"),
+    (.string u%"onvisibilitychange", .string u%"visibilitychange")]
+
+set_option exponentiation.threshold 16777216 in
+def «event-handlers-on-elements,-document-objects,-and-window-objects/table-4:1» : List (Lit × Lit) :=
+  [
+    (.string u%"onreadystatechange", .string u%"readystatechange"),
+    (.string u%"onvisibilitychange", .string u%"visibilitychange")]
+
+set_option exponentiation.threshold 16777216 in
+def «event-handlers-on-elements,-document-objects,-and-window-objects/table-4:1:2» : List (Lit × Lit) :=
+  [
+    (.string u%"onreadystatechange", .string u%"readystatechange"),
+    (.string u%"onvisibilitychange", .string u%"visibilitychange")]
+
+set_option exponentiation.threshold 16777216 in
+def «event-handlers-on-elements,-document-objects,-and-window-objects/table-4:2» : List (Lit × Lit) :=
+  [
+    (.string u%"readystatechange", .string u%"onreadystatechange"),
+    (.string u%"visibilitychange", .string u%"onvisibilitychange")]
+
+set_option exponentiation.threshold 16777216 in
+def «event-handlers-on-elements,-document-objects,-and-window-objects/table-4:2:1» : List (Lit × Lit) :=
+  [
+    (.string u%"readystatechange", .string u%"onreadystatechange"),
+    (.string u%"visibilitychange", .string u%"onvisibilitychange")]
+
 set_option exponentiation.threshold 16777216 in
 def «html-productions» : List (Lit × Lit) :=
   [
@@ -512,6 +1182,21 @@ def «html-productions:3:2» : List (Lit × Lit) :=
     (.string u%"<source-size>#? , <source-size-value>", .string u%"<source-size-list>"),
     (.string u%"<media-condition> <source-size-value> | auto", .string u%"<source-size>"),
     (.string u%"<length> | auto", .string u%"<source-size-value>")]
+
+def «message-ports/table-1» : List (Lit × Lit) :=
+  [(.string u%"onclose", .string u%"close")]
+
+def «message-ports/table-1:1» : List (Lit × Lit) :=
+  [(.string u%"onclose", .string u%"close")]
+
+def «message-ports/table-1:1:2» : List (Lit × Lit) :=
+  [(.string u%"onclose", .string u%"close")]
+
+def «message-ports/table-1:2» : List (Lit × Lit) :=
+  [(.string u%"close", .string u%"onclose")]
+
+def «message-ports/table-1:2:1» : List (Lit × Lit) :=
+  [(.string u%"close", .string u%"onclose")]
 
 set_option exponentiation.threshold 16777216 in
 set_option maxRecDepth 100000 in
@@ -7221,6 +7906,46 @@ def «named-character-references/table-1:1:2» : List (Lit × Lit) :=
     (.string u%"zwj;", .string u%"U+0200D"),
     (.string u%"zwnj;", .string u%"U+0200C")]
 
+set_option exponentiation.threshold 16777216 in
+def «navigation-interface/table-1» : List (Lit × Lit) :=
+  [
+    (.string u%"onnavigate", .string u%"navigate"),
+    (.string u%"onnavigatesuccess", .string u%"navigatesuccess"),
+    (.string u%"onnavigateerror", .string u%"navigateerror"),
+    (.string u%"oncurrententrychange", .string u%"currententrychange")]
+
+set_option exponentiation.threshold 16777216 in
+def «navigation-interface/table-1:1» : List (Lit × Lit) :=
+  [
+    (.string u%"onnavigate", .string u%"navigate"),
+    (.string u%"onnavigatesuccess", .string u%"navigatesuccess"),
+    (.string u%"onnavigateerror", .string u%"navigateerror"),
+    (.string u%"oncurrententrychange", .string u%"currententrychange")]
+
+set_option exponentiation.threshold 16777216 in
+def «navigation-interface/table-1:1:2» : List (Lit × Lit) :=
+  [
+    (.string u%"onnavigate", .string u%"navigate"),
+    (.string u%"onnavigatesuccess", .string u%"navigatesuccess"),
+    (.string u%"onnavigateerror", .string u%"navigateerror"),
+    (.string u%"oncurrententrychange", .string u%"currententrychange")]
+
+set_option exponentiation.threshold 16777216 in
+def «navigation-interface/table-1:2» : List (Lit × Lit) :=
+  [
+    (.string u%"navigate", .string u%"onnavigate"),
+    (.string u%"navigatesuccess", .string u%"onnavigatesuccess"),
+    (.string u%"navigateerror", .string u%"onnavigateerror"),
+    (.string u%"currententrychange", .string u%"oncurrententrychange")]
+
+set_option exponentiation.threshold 16777216 in
+def «navigation-interface/table-1:2:1» : List (Lit × Lit) :=
+  [
+    (.string u%"navigate", .string u%"onnavigate"),
+    (.string u%"navigatesuccess", .string u%"onnavigatesuccess"),
+    (.string u%"navigateerror", .string u%"onnavigateerror"),
+    (.string u%"currententrychange", .string u%"oncurrententrychange")]
+
 def «numeric-character-reference-end-state/table-1» : List (Lit × Lit) :=
   [
     (.string u%"0x80", .string u%"0x20AC"),
@@ -7370,5 +8095,170 @@ def «numeric-character-reference-end-state/table-1:2:1» : List (Lit × Lit) :=
     (.string u%"0x0153", .string u%"0x9C"),
     (.string u%"0x017E", .string u%"0x9E"),
     (.string u%"0x0178", .string u%"0x9F")]
+
+def «shared-workers-and-the-sharedworkerglobalscope-interface/table-1» : List (Lit × Lit) :=
+  [(.string u%"onconnect", .string u%"connect")]
+
+def «shared-workers-and-the-sharedworkerglobalscope-interface/table-1:1» : List (Lit × Lit) :=
+  [(.string u%"onconnect", .string u%"connect")]
+
+def «shared-workers-and-the-sharedworkerglobalscope-interface/table-1:1:2» : List (Lit × Lit) :=
+  [(.string u%"onconnect", .string u%"connect")]
+
+def «shared-workers-and-the-sharedworkerglobalscope-interface/table-1:2» : List (Lit × Lit) :=
+  [(.string u%"connect", .string u%"onconnect")]
+
+def «shared-workers-and-the-sharedworkerglobalscope-interface/table-1:2:1» : List (Lit × Lit) :=
+  [(.string u%"connect", .string u%"onconnect")]
+
+def «the-abstractworker-mixin/table-1» : List (Lit × Lit) :=
+  [(.string u%"onerror", .string u%"error")]
+
+def «the-abstractworker-mixin/table-1:1» : List (Lit × Lit) :=
+  [(.string u%"onerror", .string u%"error")]
+
+def «the-abstractworker-mixin/table-1:1:2» : List (Lit × Lit) :=
+  [(.string u%"onerror", .string u%"error")]
+
+def «the-abstractworker-mixin/table-1:2» : List (Lit × Lit) :=
+  [(.string u%"error", .string u%"onerror")]
+
+def «the-abstractworker-mixin/table-1:2:1» : List (Lit × Lit) :=
+  [(.string u%"error", .string u%"onerror")]
+
+def «the-closewatcher-interface/table-1» : List (Lit × Lit) :=
+  [(.string u%"oncancel", .string u%"cancel"), (.string u%"onclose", .string u%"close")]
+
+def «the-closewatcher-interface/table-1:1» : List (Lit × Lit) :=
+  [(.string u%"oncancel", .string u%"cancel"), (.string u%"onclose", .string u%"close")]
+
+def «the-closewatcher-interface/table-1:1:2» : List (Lit × Lit) :=
+  [(.string u%"oncancel", .string u%"cancel"), (.string u%"onclose", .string u%"close")]
+
+def «the-closewatcher-interface/table-1:2» : List (Lit × Lit) :=
+  [(.string u%"cancel", .string u%"oncancel"), (.string u%"close", .string u%"onclose")]
+
+def «the-closewatcher-interface/table-1:2:1» : List (Lit × Lit) :=
+  [(.string u%"cancel", .string u%"oncancel"), (.string u%"close", .string u%"onclose")]
+
+def «the-eventsource-interface/table-1» : List (Lit × Lit) :=
+  [
+    (.string u%"onopen", .string u%"open"),
+    (.string u%"onmessage", .string u%"message"),
+    (.string u%"onerror", .string u%"error")]
+
+def «the-eventsource-interface/table-1:1» : List (Lit × Lit) :=
+  [
+    (.string u%"onopen", .string u%"open"),
+    (.string u%"onmessage", .string u%"message"),
+    (.string u%"onerror", .string u%"error")]
+
+def «the-eventsource-interface/table-1:1:2» : List (Lit × Lit) :=
+  [
+    (.string u%"onopen", .string u%"open"),
+    (.string u%"onmessage", .string u%"message"),
+    (.string u%"onerror", .string u%"error")]
+
+def «the-eventsource-interface/table-1:2» : List (Lit × Lit) :=
+  [
+    (.string u%"open", .string u%"onopen"),
+    (.string u%"message", .string u%"onmessage"),
+    (.string u%"error", .string u%"onerror")]
+
+def «the-eventsource-interface/table-1:2:1» : List (Lit × Lit) :=
+  [
+    (.string u%"open", .string u%"onopen"),
+    (.string u%"message", .string u%"onmessage"),
+    (.string u%"error", .string u%"onerror")]
+
+def «the-messageeventtarget-mixin/table-1» : List (Lit × Lit) :=
+  [
+    (.string u%"onmessage", .string u%"message"),
+    (.string u%"onmessageerror", .string u%"messageerror")]
+
+def «the-messageeventtarget-mixin/table-1:1» : List (Lit × Lit) :=
+  [
+    (.string u%"onmessage", .string u%"message"),
+    (.string u%"onmessageerror", .string u%"messageerror")]
+
+def «the-messageeventtarget-mixin/table-1:1:2» : List (Lit × Lit) :=
+  [
+    (.string u%"onmessage", .string u%"message"),
+    (.string u%"onmessageerror", .string u%"messageerror")]
+
+def «the-messageeventtarget-mixin/table-1:2» : List (Lit × Lit) :=
+  [
+    (.string u%"message", .string u%"onmessage"),
+    (.string u%"messageerror", .string u%"onmessageerror")]
+
+def «the-messageeventtarget-mixin/table-1:2:1» : List (Lit × Lit) :=
+  [
+    (.string u%"message", .string u%"onmessage"),
+    (.string u%"messageerror", .string u%"onmessageerror")]
+
+def «the-navigationhistoryentry-interface/table-1» : List (Lit × Lit) :=
+  [(.string u%"ondispose", .string u%"dispose")]
+
+def «the-navigationhistoryentry-interface/table-1:1» : List (Lit × Lit) :=
+  [(.string u%"ondispose", .string u%"dispose")]
+
+def «the-navigationhistoryentry-interface/table-1:1:2» : List (Lit × Lit) :=
+  [(.string u%"ondispose", .string u%"dispose")]
+
+def «the-navigationhistoryentry-interface/table-1:2» : List (Lit × Lit) :=
+  [(.string u%"dispose", .string u%"ondispose")]
+
+def «the-navigationhistoryentry-interface/table-1:2:1» : List (Lit × Lit) :=
+  [(.string u%"dispose", .string u%"ondispose")]
+
+set_option exponentiation.threshold 16777216 in
+def «the-workerglobalscope-common-interface/table-1» : List (Lit × Lit) :=
+  [
+    (.string u%"onerror", .string u%"error"),
+    (.string u%"onlanguagechange", .string u%"languagechange"),
+    (.string u%"onoffline", .string u%"offline"),
+    (.string u%"ononline", .string u%"online"),
+    (.string u%"onrejectionhandled", .string u%"rejectionhandled"),
+    (.string u%"onunhandledrejection", .string u%"unhandledrejection")]
+
+set_option exponentiation.threshold 16777216 in
+def «the-workerglobalscope-common-interface/table-1:1» : List (Lit × Lit) :=
+  [
+    (.string u%"onerror", .string u%"error"),
+    (.string u%"onlanguagechange", .string u%"languagechange"),
+    (.string u%"onoffline", .string u%"offline"),
+    (.string u%"ononline", .string u%"online"),
+    (.string u%"onrejectionhandled", .string u%"rejectionhandled"),
+    (.string u%"onunhandledrejection", .string u%"unhandledrejection")]
+
+set_option exponentiation.threshold 16777216 in
+def «the-workerglobalscope-common-interface/table-1:1:2» : List (Lit × Lit) :=
+  [
+    (.string u%"onerror", .string u%"error"),
+    (.string u%"onlanguagechange", .string u%"languagechange"),
+    (.string u%"onoffline", .string u%"offline"),
+    (.string u%"ononline", .string u%"online"),
+    (.string u%"onrejectionhandled", .string u%"rejectionhandled"),
+    (.string u%"onunhandledrejection", .string u%"unhandledrejection")]
+
+set_option exponentiation.threshold 16777216 in
+def «the-workerglobalscope-common-interface/table-1:2» : List (Lit × Lit) :=
+  [
+    (.string u%"error", .string u%"onerror"),
+    (.string u%"languagechange", .string u%"onlanguagechange"),
+    (.string u%"offline", .string u%"onoffline"),
+    (.string u%"online", .string u%"ononline"),
+    (.string u%"rejectionhandled", .string u%"onrejectionhandled"),
+    (.string u%"unhandledrejection", .string u%"onunhandledrejection")]
+
+set_option exponentiation.threshold 16777216 in
+def «the-workerglobalscope-common-interface/table-1:2:1» : List (Lit × Lit) :=
+  [
+    (.string u%"error", .string u%"onerror"),
+    (.string u%"languagechange", .string u%"onlanguagechange"),
+    (.string u%"offline", .string u%"onoffline"),
+    (.string u%"online", .string u%"ononline"),
+    (.string u%"rejectionhandled", .string u%"onrejectionhandled"),
+    (.string u%"unhandledrejection", .string u%"onunhandledrejection")]
 
 end Web.Gen.Html.R202607

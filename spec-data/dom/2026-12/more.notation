@@ -135,13 +135,9 @@ prose concept-event-listener-inner-invoke#2.13.1: _listener_'s callback's corres
 
 prose abortsignal-onabort: The `onabort` attribute is an event handler IDL attribute for the `onabort` event handler, whose event handler event type is `abort`.
 
-  operation get AbortSignal.onabort(thisObject)
-    return TheValueOfAnEventHandlerIDLAttribute(thisObject, "onabort")
-
-prose abortsignal-onabort: The `onabort` attribute is an event handler IDL attribute for the `onabort` event handler, whose event handler event type is `abort`.
-
-  operation set AbortSignal.onabort(thisObject, givenValue)
-    perform SetAnEventHandlerIDLAttribute(thisObject, "onabort", "abort", givenValue)
+  operation event handler event type of dom, onabort(eventTarget, name)
+    if eventTarget is an Object with slot [[AbortSignal]] and name is "onabort" then return "abort"
+    return null
 
 prose abortcontroller-signal-abort: To signal abort on _controller_ (an `AbortController`) given an optional _reason_, signal abort on _controller_'s signal with _reason_ if it is given.
 
@@ -610,13 +606,9 @@ helper dom-document-createevent: the interface in the second column of the table
 
 prose shadowroot-onslotchange: The `onslotchange` attribute is an event handler IDL attribute for the `onslotchange` event handler, whose event handler event type is `slotchange`.
 
-  operation get ShadowRoot.onslotchange(thisObject)
-    return TheValueOfAnEventHandlerIDLAttribute(thisObject, "onslotchange")
-
-prose shadowroot-onslotchange: The `onslotchange` attribute is an event handler IDL attribute for the `onslotchange` event handler, whose event handler event type is `slotchange`.
-
-  operation set ShadowRoot.onslotchange(thisObject, givenValue)
-    perform SetAnEventHandlerIDLAttribute(thisObject, "onslotchange", "slotchange", givenValue)
+  operation event handler event type of dom, onslotchange(eventTarget, name)
+    if eventTarget is an Object with slot [[ShadowRoot]] and name is "onslotchange" then return "slotchange"
+    return null
 
 prose interface-shadowroot: Shadow roots's associated host is never null.
 

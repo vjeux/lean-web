@@ -403,16 +403,24 @@ pub fn without_steps(library: &Library, root: &Path) -> Result<BTreeMap<String, 
 }
 
 /// What HTML says once for many attributes, each with the section that does: the getter and the setter of one with `[Reflect]`, or with another extended attribute that begins so, and of one whose
-/// type is that of an event handler.
+/// type is that of an event handler. The latter are there by the name of the getter's algorithm, whose setter stands behind it (`lean/Web/Idl/Records.lean`).
 pub const OF_ALL: [(&str, &str); 2] = [
     ("get and set of a reflected IDL attribute", "html#reflecting-content-attributes-in-idl-attributes"),
-    ("get and set of an event handler IDL attribute", "html#event-handler-idl-attributes"),
+    (HANDLERS[0], "html#event-handler-idl-attributes"),
 ];
+
+/// The getter and the setter of every attribute for an event handler (HTML §8.1.8.1), which get its name in front of the object.
+pub const HANDLERS: [&str; 2] = ["TheValueOfAnEventHandlerIDLAttribute", "SetAnEventHandlerIDLAttribute"];
+
+/// Whether an attribute is for an event handler.
+pub fn is_a_handler(ty: &idl::Type) -> bool {
+    let named = ["EventHandler", "OnErrorEventHandler", "OnBeforeUnloadEventHandler"];
+    matches!(&ty.kind, idl::Kind::Named(name) if named.contains(&name.as_str()))
+}
 
 /// Which of the two is for an attribute.
 fn of_all(ty: &idl::Type, extended: &[idl::Extended]) -> Option<&'static str> {
-    let is_a_handler = matches!(&ty.kind, idl::Kind::Named(name) if name.ends_with("EventHandler"));
-    let which = [extended.iter().any(|one| one.name.starts_with("Reflect")), is_a_handler];
+    let which = [extended.iter().any(|one| one.name.starts_with("Reflect")), is_a_handler(ty)];
     OF_ALL.iter().zip(which).find(|(_, is_so)| *is_so).map(|((name, _), _)| *name)
 }
 

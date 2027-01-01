@@ -12617,37 +12617,20 @@ def «get GPUDevice.adapterInfo» : Alg :=
         .return_ 0x02 (.field (.var n%"thisObject") n%"adapterInfo")] }
 
 set_option exponentiation.threshold 16777216 in
-def «get GPUDevice.onuncapturederror» : Alg :=
-  { id := n%"get GPUDevice.onuncapturederror",
+def «event handler event type of webgpu» : Alg :=
+  { id := n%"event handler event type of webgpu",
     clause := n%"dom-gpudevice-onuncapturederror",
-    params := [{ name := n%"thisObject" }],
-    returns := .either [.completion .normal .any, .completion .throw_ .any],
-    completion := true,
+    params := [{ name := n%"eventTarget" }, { name := n%"name" }],
     quantities := true,
     body := .steps
       [
-        .return_ 0x01
-          (.call n%"TheValueOfAnEventHandlerIDLAttribute"
-            [.var n%"thisObject", .lit (.string u%"onuncapturederror")])] }
-
-set_option exponentiation.threshold 16777216 in
-def «set GPUDevice.onuncapturederror» : Alg :=
-  { id := n%"set GPUDevice.onuncapturederror",
-    clause := n%"dom-gpudevice-onuncapturederror",
-    params := [{ name := n%"thisObject" }, { name := n%"givenValue" }],
-    returns := .either [.completion .normal .any, .completion .throw_ .any],
-    completion := true,
-    quantities := true,
-    body := .steps
-      [
-        .perform 0x01
-          (.call n%"SetAnEventHandlerIDLAttribute"
+        .if_ 0x01
+          (.and
             [
-              .var n%"thisObject",
-              .lit (.string u%"onuncapturederror"),
-              .lit (.string u%"uncapturederror"),
-              .var n%"givenValue"]),
-        .return_ 0x02 (.lit (.enum n%"unused"))] }
+              .isA (.var n%"eventTarget") (.withSlot n%"GPUDevice"),
+              .is (.var n%"name") (.lit (.string u%"onuncapturederror"))])
+          [.return_ 0x0100 (.lit (.string u%"uncapturederror"))] [],
+        .return_ 0x02 (.lit .null)] }
 
 def «set GPUObjectBase.label» : Alg :=
   { id := n%"set GPUObjectBase.label",

@@ -697,13 +697,9 @@ prose dom-gpudevice-adapterinfo: The same object is returned each time.
 
 prose dom-gpudevice-onuncapturederror: An event handler IDL attribute for the `uncapturederror` event type.
 
-  operation get GPUDevice.onuncapturederror(thisObject)
-    return TheValueOfAnEventHandlerIDLAttribute(thisObject, "onuncapturederror")
-
-prose dom-gpudevice-onuncapturederror: An event handler IDL attribute for the `uncapturederror` event type.
-
-  operation set GPUDevice.onuncapturederror(thisObject, givenValue)
-    perform SetAnEventHandlerIDLAttribute(thisObject, "onuncapturederror", "uncapturederror", givenValue)
+  operation event handler event type of webgpu(eventTarget, name)
+    if eventTarget is an Object with slot [[GPUDevice]] and name is "onuncapturederror" then return "uncapturederror"
+    return null
 
 prose dom-gpuobjectbase-label: A developer-provided label which is used in an implementation-defined way.
 

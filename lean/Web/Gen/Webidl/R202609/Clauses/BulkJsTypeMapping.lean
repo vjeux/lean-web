@@ -681,7 +681,9 @@ def «ConvertToNullable» : Alg :=
                   [.return_ 0x0300 (.lit .null)]
                   [
                     .return_ 0x0400
-                      (.returnIfAbrupt (.call n%"ConvertToIDL" [.var n%"V", .var n%"T"]))]]],
+                      (.returnIfAbrupt
+                        (.call n%"ConvertToIDLFor"
+                          [.var n%"V", .var n%"T", .var n%"treatsNonObjectAsNull"]))]]],
         .return_ 0x05 (.lit (.enum n%"unused"))] }
 
 def «ConvertNullableToJavaScript» : Alg :=

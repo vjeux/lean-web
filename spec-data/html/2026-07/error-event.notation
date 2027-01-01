@@ -1,0 +1,51 @@
+# The event (§8.1.4.6).
+
+prose dom-errorevent-message: The `message` attribute must return the value it was initialized to. It represents the error message.
+
+  fields ErrorEvent
+    [[message]]: String default ""
+
+helper dom-errorevent-message: “must return the value it was initialized to”
+
+  operation get ErrorEvent.message(thisObject)
+    return thisObject.[[message]]
+
+prose dom-errorevent-filename: The `filename` attribute must return the value it was initialized to. It represents the URL of the script in which the error originally occurred.
+
+  fields ErrorEvent
+    [[filename]]: String default ""
+
+helper dom-errorevent-filename: “must return the value it was initialized to”
+
+  operation get ErrorEvent.filename(thisObject)
+    return thisObject.[[filename]]
+
+prose dom-errorevent-lineno: The `lineno` attribute must return the value it was initialized to. It represents the line number where the error occurred in the script.
+
+  fields ErrorEvent
+    [[lineno]]: integer default 0
+
+helper dom-errorevent-lineno: “must return the value it was initialized to”
+
+  operation get ErrorEvent.lineno(thisObject)
+    return thisObject.[[lineno]]
+
+prose dom-errorevent-colno: The `colno` attribute must return the value it was initialized to. It represents the column number where the error occurred in the script.
+
+  fields ErrorEvent
+    [[colno]]: integer default 0
+
+helper dom-errorevent-colno: “must return the value it was initialized to”
+
+  operation get ErrorEvent.colno(thisObject)
+    return thisObject.[[colno]]
+
+prose dom-errorevent-error: The `error` attribute must return the value it was initialized to. It must initially be initialized to undefined. Where appropriate, it is set to the object representing the error (e.g., the exception object in the case of an uncaught exception).
+
+  fields ErrorEvent
+    [[error]]: language value default undefined
+
+helper dom-errorevent-error: “must return the value it was initialized to”
+
+  operation get ErrorEvent.error(thisObject)
+    return thisObject.[[error]]
