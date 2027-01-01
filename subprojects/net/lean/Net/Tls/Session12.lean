@@ -185,13 +185,19 @@ def agreeOnCurve (groups : List Tls.NamedGroup) (chance : Chance) (params : Serv
 /-- Over a finite field with the server's parameters: "the client should verify that the DH group is of suitable size as defined
 by local policy. The client SHOULD also verify that the DH public exponent appears to be of adequate size" (RFC 5246, F.1.1.3),
 which are at least `least` bits here and `1 < dh_Ys < dh_p - 1`: "If dh_Ys is not in this range, the client MUST terminate the
-connection with a fatal handshake_failure(40) alert" (RFC 7919, 3). "Leading bytes of Z that contain all zero bits are stripped
+connection with a fatal handshake_failure(40) alert" (RFC 7919, 3). A group that the client has offered is good as it is, and
+of another one it "MAY decide to continue the connection if the selected group is acceptable under local policy, or it MAY
+decide to terminate the connection with a fatal insufficient_security(71) alert" (RFC 7919, 3); "compatible clients that accept
+some custom groups from the server MUST do at least cursory checks on group size", and "MUST reject any group with |dh_p| < 768
+bits" (RFC 7919, 3.1), whatever `least` says. "Leading bytes of Z that contain all zero bits are stripped
 before it is used as the pre_master_secret" (RFC 5246, 8.1.2). The exponent of the client is for this handshake only (`Chance`),
 so that a small subgroup says nothing of another one: "If the same DH keypair is to be used for multiple handshakes […] care
 must be taken to prevent small subgroup attacks" (RFC 5246, F.1.1.3). -/
-def agreeOnField (least : Nat) (chance : Chance) (params : ServerDHParams) : Except Failure Agreed := do
+def agreeOnField (least : Nat) (offered : List Tls.NamedGroup) (chance : Chance) (params : ServerDHParams) :
+    Except Failure Agreed := do
   let (p, g, theirs) := (toNatBE params.dh_p, toNatBE params.dh_g, toNatBE params.dh_Ys)
-  if p = 0 || p.log2 + 1 < least || p % 2 = 0 then throw .insufficient_security
+  let isOffered := offered.any fun group => Tls13.finiteFields.any fun (_, number, base, prime) => group.value = number && p = prime && g = base
+  if p = 0 || p % 2 = 0 || !isOffered && p.log2 + 1 < max least 768 then throw .insufficient_security
   if !(1 < theirs && theirs < p - 1) || !(1 < g && g < p - 1) then throw .handshake_failure
   let x := toNatBE (chance.exponent ((p.log2 + 8) / 8))
   let own := Nat.powMod g x p

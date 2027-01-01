@@ -1,6 +1,6 @@
 [package]
 name = "curve-gen"
-description = "The parameters of elliptic curves, from the texts that print them: SEC 2, FIPS 186-4, SP 800-186, RFC 5639, WTLS and SM2, and OpenSSL's list for those that no free text prints whole (spec 063 FR19)"
+description = "The parameters of elliptic curves, from the texts that print them: SEC 2, FIPS 186-4, SP 800-186, RFC 5639, WTLS and SM2, and OpenSSL's list for those that no free text prints whole; and the groups modulo a prime of RFC 2409, 3526 and 7919 (spec 063 FR19)"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
@@ -10,7 +10,8 @@ publish.workspace = true
 [package.metadata.gen]
 writes = "lean/Crypto/Curve/Gen/"
 reads = [
-  "sec2", "fips186-4", "sp800-186", "rfc5639", "wtls", "sm2", "openssl", "adobe-core14-metrics", "adobe-glyph-list", "encoding",
+  "sec2", "fips186-4", "sp800-186", "rfc5639", "wtls", "sm2", "openssl", "rfc2409", "rfc3526", "rfc7919", "adobe-core14-metrics", "adobe-glyph-list",
+  "encoding",
 ]
 
 [dependencies]

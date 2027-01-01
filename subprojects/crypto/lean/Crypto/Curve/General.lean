@@ -32,6 +32,10 @@ def bits : BaseField → Nat
 /-- How many bytes an element has, ⌈log₂ q / 8⌉ (see SEC 1, 2.3.5). -/
 def bytes (F : BaseField) : Nat := Number.ceilDiv F.bits 8
 
+/-- An element as an integer (see SEC 1, 2.3.9): "If q is an odd prime, then x = α (no conversion is required)" (SP 800-56A, C.3), and of 2^m elements each has the bits of its integer as its coefficients, the one of the highest power first,
+x = Σ2^{(m−i)}s_i. So it is the number that an element is here. -/
+def integer (_ : BaseField) (a : Nat) : Nat := a
+
 def add : BaseField → Nat → Nat → Nat
   | .prime p, a, b => (a + b) % p
   | .binary _ _, a, b => a ^^^ b
@@ -286,6 +290,16 @@ def agree (T : Domain) (d : Nat) (q : Point) (cofactor : Bool := false) : Option
   | .infinity => none
   | .affine x _ => some (T.field.encode x)
 
+/-- What party U of the (Cofactor) Ephemeral Unified Model does (SP 800-56A, 6.1.2.2): it "shall execute the following actions to a) establish a shared secret value Z with party V, and b) derive secret keying material from Z". "Generate an ephemeral
+key pair (d_{e,U,} Q_{e,U}) from the domain parameters D", of which d is given; "Send the public key Q_{e,U} to party V. Receive an ephemeral public key Q_{e,V} (purportedly) from party V", which is `exchange`; "Verify that Q_{e,V} is a valid
+ephemeral public key for the parameters D as specified in Section 5.6.2.3"; "Use the ECC CDH primitive in Section 5.7.1.2 to derive a shared secret Z from the set of domain parameters D, party U’s ephemeral private key d_{e,U}, and party V’s
+ephemeral public key Q_{e,V}"; and "Use the agreed-upon key-derivation method to derive secret keying material with the specified length from the shared secret value Z and other input", which is `method`. `none` is the error indicator, wherever it
+comes from. Party V does the same. -/
+def ephemeralUnified (T : Domain) (d : Nat) (exchange : Point → Option Point) (method : ByteArray → Option ByteArray) : Option ByteArray := do
+  let theirs ← exchange (← T.publicKey d)
+  guard (T.isPublicKey theirs)
+  method (← T.agree d theirs (cofactor := true))
+
 end Domain
 
 /-! ## ECDSA -/
@@ -299,7 +313,7 @@ def signNumber (T : Domain) (e d k : Nat) : Option (Nat × Nat) :=
   if T.n % 2 = 1 ∧ 0 < d ∧ d < T.n ∧ 0 < k ∧ k < T.n then
     match T.mul k T.base, Number.inverse k T.n with
     | .affine x _, some inverse =>
-      let r := x % T.n
+      let r := T.field.integer x % T.n
       let s := inverse * (e + r * d) % T.n
       if r = 0 ∨ s = 0 then none else some (r, s)
     | _, _ => none
@@ -312,7 +326,7 @@ def verifyNumber (T : Domain) (e : Nat) (q : Point) (r s : Nat) : Bool :=
     | none => false
     | some w => match T.add (T.mul (e * w % T.n) T.base) (T.mul (r * w % T.n) q) with
       | .infinity => false
-      | .affine x _ => x % T.n == r
+      | .affine x _ => T.field.integer x % T.n == r
   else false
 
 def sign (T : Domain) (hash : Hash) (d k : Nat) (message : ByteArray) : Option (Nat × Nat) := signNumber T (Crypto.Ecdsa.leftmostBits T.n (hash.digest message)) d k

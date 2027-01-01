@@ -41,6 +41,7 @@ inductive PrivateKey where
   | rsa (use : RsaUse) (e d : Nat) (key : Rsa.PrivateKey)
   | dsa (domain : Option Dsa.Domain) (x : Nat)
   | dh (own : DhParameters) (x : Nat)
+  | dhKeyAgreement (own : Group.Pkcs3) (x : Nat)
   | ec (use : EcUse) (curve : EcParameters) (key : EcPrivateKey)
   | x25519 (own : ByteArray)
   | x448 (own : ByteArray)
@@ -155,6 +156,8 @@ def PrivateKeyInfo.key? (own : PrivateKeyInfo) (rules : Rules := .distinguished)
     return .dsa (← own.algorithm.parameters.mapM fun parameters => do
       let value ← readIn "PKIX1Algorithms88" "Dss-Parms" parameters rules
       return ⟨← natural (← part value "p"), ← natural (← part value "q"), ← natural (← part value "g")⟩) x
+  -- An INTEGER as of DSA, for PKCS #3 says nothing of it.
+  else if id = idDhKeyAgreement then some do return .dhKeyAgreement (← pkcs3Of own.algorithm rules) (← natural (← readIn "PKIX1Algorithms88" "DHPublicKey" own.key rules))
   else if id = idEcPublicKey then some (ec .any)
   else if id = idEcDh then some (ec .dh)
   else if id = idEcMqv then some (ec .mqv)
@@ -210,6 +213,7 @@ def PrivateKey.publicKey? : PrivateKey → Option PublicKey
   | .rsa use e _ key => some (.rsa use ⟨key.modulus, e⟩)
   | .dsa domain x => do return .dsa domain (← Dsa.publicKey (← domain) x)
   | .dh own x => some (.dh own (Group.Domain.publicKey ⟨own.p, own.q, own.g⟩ x))
+  | .dhKeyAgreement own x => if own.canBeValid then some (.dhKeyAgreement own (Group.Domain.publicKey ⟨own.p, 0, own.g⟩ x)) else none
   | .ec use curve key => do
     let domain ← curve.domain?
     return .ec use curve (domain.encode .uncompressed (← domain.publicKey (← key.number? domain)))

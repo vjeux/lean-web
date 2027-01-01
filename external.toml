@@ -2656,7 +2656,7 @@ license = "the Internet Society's, which permits copying it and implementing it 
 
 [rfc2409]
 title = "RFC 2409, The Internet Key Exchange (IKE)"
-used-by = ["coverage"]
+used-by = ["gen", "coverage"]
 latest = { fixed = "an RFC does not change; RFC 4306 came after it" }
 
 [rfc2409.versions.1998-11]
@@ -2756,7 +2756,7 @@ license = "the Internet Society's, which permits copying it and implementing it 
 
 [rfc3526]
 title = "RFC 3526, More Modular Exponential (MODP) Diffie-Hellman groups for Internet Key Exchange (IKE)"
-used-by = ["coverage"]
+used-by = ["gen", "coverage"]
 latest = { fixed = "an RFC does not change" }
 
 [rfc3526.versions.2003-05]
@@ -4462,6 +4462,28 @@ paths = [
 hash = "sha256:d86ffbff6ca30522af1993784e9d3f4bb448b84705e76a7981b67badff3ced0e"
 license = "NIST Software License, and public domain in the United States (README.md)"
 
+# What NIST asks about groups modulo a prime, DSA, and the schemes of SP 800-56A: out of `acvp-unread`.
+[acvp-groups]
+title = "NIST's Automated Cryptographic Validation Protocol: the vectors of DSA and of key agreement"
+used-by = ["conformance crypto/acvp"]
+latest = { head = "https://github.com/usnistgov/ACVP-Server" }
+
+[acvp-groups.versions.2026-12-28]
+git = "https://github.com/usnistgov/ACVP-Server"
+commit = "3adf0837732eab0f801b387692b2db2166687208"
+paths = [
+  "README.md",
+  "gen-val/json-files/DSA-KeyGen-1.0/internalProjection.json",
+  "gen-val/json-files/DSA-SigGen-1.0/internalProjection.json",
+  "gen-val/json-files/DSA-SigVer-1.0/internalProjection.json",
+  "gen-val/json-files/KAS-ECC-SSC-Sp800-56Ar3/internalProjection.json",
+  "gen-val/json-files/KAS-FFC-SSC-Sp800-56Ar3/internalProjection.json",
+  "gen-val/json-files/safePrimes-keyGen-1.0/internalProjection.json",
+  "gen-val/json-files/safePrimes-keyVer-1.0/internalProjection.json",
+]
+hash = "sha256:085fb6cced58f1c8367bea82ca3c6568e176a1179acf362df3d01bacce0833e9"
+license = "NIST Software License, and public domain in the United States (README.md)"
+
 [wycheproof]
 title = "Project Wycheproof: test vectors for cryptography"
 used-by = ["conformance crypto/wycheproof"]
@@ -4564,8 +4586,9 @@ hash = "sha256:e149cfaad527f0c4d68dde52661fda742097cbac75348a10f99631fb106351ed"
 license = "MPL-2.0 (in the files)"
 
 # What the two suites of NIST above have besides, about algorithms of spec 063 (FR6, FR19), and no reader takes yet. A
-# file moves to `acvp` or `cavp` with its reader. Until then `fetch` brings it only by name, for ACVP's here are 244
-# MB.
+# file moves to `acvp` or `cavp` with its reader, or to an input of its own, as `acvp-slh-dsa` and `acvp-groups` are: those
+# are among these still, for what a version has stays as it is. Until then `fetch` brings it only by name, for ACVP's here
+# are 244 MB.
 
 [acvp-unread]
 title = "NIST's Automated Cryptographic Validation Protocol: the vectors that no command reads yet"

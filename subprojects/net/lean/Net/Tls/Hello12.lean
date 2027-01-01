@@ -77,7 +77,9 @@ structure Choices where
   /-- Whether application data go out before the server's Finished, where the rules of RFC 7918 let them. -/
   startsEarly : Bool := false
   early : EarlyRules := {}
-  /-- How many bits the prime of an exchange over a finite field has at least. -/
+  /-- How many bits the prime of an exchange over a finite field has at least, where the server has chosen a group that the client
+  has not offered. One of less than 768 is never taken, and one "SHOULD reject any group with |dh_p| < 1024 bits" (RFC 7919,
+  3.1). -/
   leastField : Nat := 2048
   /-- Whether the server may have other certificates in another handshake of the same connection. Stacks "may also wish to offer
   the applications the option to abort the renegotiation if the peer tries to authenticate with a different certificate" (RFC

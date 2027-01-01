@@ -30,20 +30,44 @@
   Implementations have been using group 5 to designate this group, we
 2/4 head
   Its hexadecimal value is:
+2/6 Crypto.Group.modp5
+  The generator is: 2.
+3/1 Crypto.Group.modp14
+  This group is assigned id 14.
 3/3 head
   Its hexadecimal value is:
+3/5 Crypto.Group.modp14
+  The generator is: 2.
+4/1 Crypto.Group.modp15
+  This group is assigned id 15.
 4/3 head
   Its hexadecimal value is:
+4/5 Crypto.Group.modp15
+  The generator is: 2.
+5/1 Crypto.Group.modp16
+  This group is assigned id 16.
 5/3 head
   Its hexadecimal value is:
+5/5 Crypto.Group.modp16
+  The generator is: 2.
+6/1 Crypto.Group.modp17
+  This group is assigned id 17.
 6/3 head
   Its hexadecimal value is:
+6/5 Crypto.Group.modp17
+  The generator is: 2.
+7/1 Crypto.Group.modp18
+  This group is assigned id 18.
+7/4 Crypto.Group.modp18
+  The generator is: 2.
 8/1 reader
   This document describes new stronger groups to be used in IKE.
 8/2 reader
   The strengths of the groups defined here are always estimates and there
 8/3 reader
   For the strength estimates below we took the both ends of the scale so
+8/4 reader
+  +--------+----------+---------------------+---------------------+ | Group
 9/1 reader
   IKE [RFC-2409] defines 4 Diffie-Hellman Groups, numbered 1 through 4.
 9/2 reader

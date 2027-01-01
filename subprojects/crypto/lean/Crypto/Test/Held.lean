@@ -3,6 +3,7 @@ import Crypto.Test.Certificates
 import Crypto.Test.Curves
 import Crypto.Test.Examples.Certificates
 import Crypto.Test.Examples.Dsa
+import Crypto.Test.Groups
 import Crypto.Test.Jose
 import Crypto.Test.Keys
 import Crypto.Test.SlhDsa
@@ -28,6 +29,7 @@ def held : List (String × (Unit → Bool)) := [
   ("smtp_utf8_mailbox", Examples.Certificates.smtp_utf8_mailbox), ("key_cases", Certificates.key_cases), ("dsa_1024_examples", Examples.Dsa.dsa_1024_examples),
   ("dsa_2048_examples", Examples.Dsa.dsa_2048_examples), ("private_key_info_cases", Keys.private_key_info_cases), ("ec_private_key_cases", Keys.ec_private_key_cases), ("curves_written_out", Keys.curves_written_out),
   ("groups_cases", Keys.groups_cases), ("password_cases", Keys.password_cases), ("rsa_private_key_cases", Keys.rsa_private_key_cases),
-  ("web_key_numbers", Jose.web_key_numbers), ("cose_key_cases", Jose.cose_key_cases), ("curve_signature_cases", Jose.curve_signature_cases)]
+  ("web_key_numbers", Jose.web_key_numbers), ("cose_key_cases", Jose.cose_key_cases), ("curve_signature_cases", Jose.curve_signature_cases),
+  ("named_groups", Groups.named_groups), ("pkcs3_keys", Groups.pkcs3_keys), ("ephemeral_pairs", Groups.ephemeral_pairs)]
 
 end Crypto.Test

@@ -105,7 +105,7 @@ def usesOf (isCa : Bool) : PublicKey → Option (String × List KeyUse × List K
   | .rsa (.oaep _) _ => some ("RFC 4055, 1.2", [.keyEncipherment, .dataEncipherment], [.keyEncipherment, .dataEncipherment])
   | .dsa .. => some ("RFC 3279, 2.3.2", if isCa then [.digitalSignature, .nonRepudiation, .keyCertSign, .cRLSign] else [.digitalSignature, .nonRepudiation], [])
   -- "If present, the keyUsage extension MUST assert keyAgreement and MAY assert either encipherOnly and decipherOnly" (RFC 3279, 2.3.3).
-  | .dh .. => some ("RFC 3279, 2.3.3", [.keyAgreement, .encipherOnly, .decipherOnly], [.keyAgreement])
+  | .dh .. | .dhKeyAgreement .. => some ("RFC 3279, 2.3.3", [.keyAgreement, .encipherOnly, .decipherOnly], [.keyAgreement])
   -- "If the keyUsage extension is present in a certificate that indicates id-ecPublicKey in SubjectPublicKeyInfo, then the following values MUST NOT be present: keyEncipherment; and dataEncipherment"
   -- (RFC 8813, 3), in RFC 5480, 3, which says for a CA and for an end entity what may be there.
   | .ec .any .. => some ("RFC 5480, 3", if isCa then [.digitalSignature, .nonRepudiation, .keyAgreement, .keyCertSign, .cRLSign, .encipherOnly, .decipherOnly]

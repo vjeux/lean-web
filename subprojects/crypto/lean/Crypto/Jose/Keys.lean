@@ -311,7 +311,7 @@ def samePublicKey (a b : PublicKey) : Bool := match a, b with
     | some domain => (domain.decode p).isSome && domain.decode p == domain.decode q
     | none => p == q)
   | .dsa _ a, .dsa _ b => a = b
-  | .dh _ a, .dh _ b => a = b
+  | .dh _ a, .dh _ b | .dhKeyAgreement _ a, .dhKeyAgreement _ b => a = b
   | a, b => (octetsOfPublic a).isSome && octetsOfPublic a == octetsOfPublic b || (setOfPublic a).isSome && setOfPublic a == setOfPublic b
 
 /-- What is wrong between a key and the certificate beside it: "The key in the first certificate MUST match the public key represented by other members of the JWK"; "If other members are present, the contents of those members

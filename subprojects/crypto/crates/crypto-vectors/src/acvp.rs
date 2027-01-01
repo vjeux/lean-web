@@ -29,6 +29,13 @@ const READ: &[(&str, Reader)] = &[
     ("DetECDSA-SigGen-FIPS186-5", ecdsa_sign_deterministic),
     ("KAS-ECC-CDH-Component-1.0", ecc_cdh),
     ("KAS-ECC-CDH-Component-Sp800-56Ar3", ecc_cdh),
+    ("KAS-ECC-SSC-Sp800-56Ar3", ecc_scheme),
+    ("KAS-FFC-SSC-Sp800-56Ar3", ffc_scheme),
+    ("safePrimes-keyGen-1.0", safe_prime_key_pair),
+    ("safePrimes-keyVer-1.0", safe_prime_check),
+    ("DSA-KeyGen-1.0", dsa_key_pair),
+    ("DSA-SigGen-1.0", dsa_verify),
+    ("DSA-SigVer-1.0", dsa_verify),
     ("XECDH-SSC-RFC7748", xecdh),
     ("XECDH-keyGen-RFC7748", xecdh_key_pair),
     ("XECDH-keyVer-RFC7748", xecdh_public_key),
@@ -79,13 +86,15 @@ fn what(name: &str) -> Option<Use<Reader>> {
     NOT_YET.iter().find(|(start, _)| algorithm.starts_with(start)).map(|(_, why)| Use::LeftOut(why, None))
 }
 
-/// The files of the two inputs that there are of the server.
+/// The files of the three inputs that there are of the server.
 fn sorted(inputs: &Inputs) -> Result<Sorted<Reader>> {
     let mut all = files::sort(inputs.directory("acvp")?, what)?;
-    let more = files::sort(inputs.directory("acvp-slh-dsa")?, what)?;
-    all.read.extend(more.read);
-    // Both have the same README.
-    all.left_out.extend(more.left_out.into_iter().filter(|(name, _)| name != "README.md"));
+    for name in ["acvp-slh-dsa", "acvp-groups"] {
+        let more = files::sort(inputs.directory(name)?, what)?;
+        all.read.extend(more.read);
+        // All have the same README.
+        all.left_out.extend(more.left_out.into_iter().filter(|(name, _)| name != "README.md"));
+    }
     Ok(all)
 }
 
@@ -318,6 +327,100 @@ fn ecc_cdh(group: &Value, test: &Value) -> Result<Asked> {
                           "x": even_number(test, "publicServerX")?, "y": even_number(test, "publicServerY")? });
     let expected = if is_right(test)? { json!({ "secret": hex(test, "z")? }) } else { no_result() };
     Ok(vec![("", request, expected)])
+}
+
+/// A scheme that the runner answers as unsupported, by its name: MQV, which nothing in scope has (spec 063 DEC-3).
+fn of_mqv(scheme: &str) -> Result<Asked> {
+    ensure!(scheme.to_ascii_lowercase().contains("mqv"), "the scheme {scheme}");
+    Ok(vec![("", json!({ "op": format!("the scheme {scheme} of SP 800-56A") }), json!({}))])
+}
+
+/// What a test of a shared secret expects. One that is not passed has another secret than the two keys make.
+fn shared(test: &Value) -> Result<Value> {
+    let secret = json!({ "secret": hex(test, "z")? });
+    Ok(if is_right(test)? { secret } else { another(secret) })
+}
+
+/// A scheme over elliptic curves (SP 800-56A, 6). Where a side has one pair of keys, new or not, the secret is that of the primitive alone.
+fn ecc_scheme(group: &Value, test: &Value) -> Result<Asked> {
+    let scheme = text(group, "scheme")?;
+    let (keys, op) = match scheme {
+        "ephemeralUnified" => ("ephemeral", "ecdh ephemeral"),
+        "staticUnified" => ("static", "ecdh"),
+        _ => return of_mqv(scheme),
+    };
+    let request = json!({ "op": op, "curve": text(group, "domainParameterGenerationMode")?, "d": even_number(test, &format!("{keys}PrivateIut"))?,
+                          "x": even_number(test, &format!("{keys}PublicServerX"))?, "y": even_number(test, &format!("{keys}PublicServerY"))? });
+    Ok(vec![("", request, shared(test)?)])
+}
+
+/// A scheme over finite fields, in the same way.
+fn ffc_scheme(group: &Value, test: &Value) -> Result<Asked> {
+    let scheme = text(group, "scheme")?;
+    let keys = match scheme {
+        "dhEphem" => "ephemeral",
+        "dhStatic" => "static",
+        _ => return of_mqv(scheme),
+    };
+    let request = json!({ "op": "group agreement", "p": even_number(group, "p")?, "q": even_number(group, "q")?, "g": even_number(group, "g")?,
+                          "x": even_number(test, &format!("{keys}PrivateIut"))?, "y": even_number(test, &format!("{keys}PublicServer"))? });
+    Ok(vec![("", request, shared(test)?)])
+}
+
+/// The name that the texts give a group: `MODP-2048` is group 14 of RFC 3526.
+fn safe_prime_group(group: &Value) -> Result<&str> {
+    Ok(match text(group, "safePrimeGroup")? {
+        "MODP-2048" => "modp14",
+        "MODP-3072" => "modp15",
+        "MODP-4096" => "modp16",
+        "MODP-6144" => "modp17",
+        "MODP-8192" => "modp18",
+        name if name.starts_with("ffdhe") => name,
+        other => bail!("which group is `{other}`?"),
+    })
+}
+
+fn safe_prime_key_pair(group: &Value, test: &Value) -> Result<Asked> {
+    let request =
+        json!({ "op": "group public key", "group": safe_prime_group(group)?, "x": even_number(test, "x")? });
+    Ok(vec![("", request, json!({ "y": canonical(&hex(test, "y")?) }))])
+}
+
+/// Whether two keys are a pair, in a group whose numbers the file has too: they have to be those of its name.
+fn safe_prime_check(group: &Value, test: &Value) -> Result<Asked> {
+    let name = safe_prime_group(group)?;
+    let own = &group["domainParameters"];
+    let numbers = json!({ "p": canonical(&hex(own, "p")?), "q": canonical(&hex(own, "q")?), "g": canonical(&hex(own, "g")?) });
+    let request = json!({ "op": "group check", "group": name, "x": even_number(test, "x")?, "y": even_number(test, "y")? });
+    Ok(vec![
+        ("group", json!({ "op": "group", "group": name }), numbers),
+        ("", request, json!({ "valid": is_right(test)? })),
+    ])
+}
+
+/// A request about DSA with the parameters of a group.
+fn dsa(group: &Value, op: &str) -> Result<Value> {
+    Ok(
+        json!({ "op": op, "p": even_number(group, "p")?, "q": even_number(group, "q")?, "g": even_number(group, "g")? }),
+    )
+}
+
+fn dsa_key_pair(group: &Value, test: &Value) -> Result<Asked> {
+    let mut request = dsa(group, "dsa public key")?;
+    request["x"] = json!(even_number(test, "x")?);
+    Ok(vec![("", request, json!({ "y": canonical(&hex(test, "y")?) }))])
+}
+
+/// Whether a signature is right (FIPS 186-4, 4.7). The file of signing has signatures that are, without the numbers that they were made with.
+fn dsa_verify(group: &Value, test: &Value) -> Result<Asked> {
+    let mut request = dsa(group, &randomized(group, "dsa verify")?)?;
+    let y = if group.get("y").is_some() { group } else { test };
+    request["y"] = json!(even_number(y, "y")?);
+    request["hash"] = json!(signature_hash(group)?);
+    request["message"] = json!(hex(test, "message")?);
+    request["r"] = json!(even_number(test, "r")?);
+    request["s"] = json!(even_number(test, "s")?);
+    Ok(vec![("", request, json!({ "valid": is_right(test)? }))])
 }
 
 /// The curve of a group of XECDH.

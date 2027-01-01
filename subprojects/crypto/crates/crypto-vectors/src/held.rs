@@ -43,6 +43,9 @@ const HELD: &[&str] = &[
     "web_key_numbers",
     "cose_key_cases",
     "curve_signature_cases",
+    "named_groups",
+    "pkcs3_keys",
+    "ephemeral_pairs",
 ];
 
 pub struct Held;

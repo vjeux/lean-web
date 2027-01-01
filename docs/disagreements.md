@@ -561,6 +561,16 @@ What Node does otherwise than SEC 1, version 2.0, on the examples of `subproject
 |---|---|---|---|
 | – | nothing but 04 comes before two coordinates (§2.3.4, step 3.2; `sec1/2.3.4/33/4`), and RFC 5480 §2.2 says so of keys | `ECDH` reads X9.62's hybrid form too, 06 or 07 by the bit of y, and writes it when asked. Here `Crypto.Ec.Domain.decode` does with `allowHybrid` | |
 
+## PKCS #3, Diffie-Hellman key agreement
+
+What Node's `DiffieHellman` does otherwise than PKCS #3, on the examples of `subprojects/crypto/spec-data/pkcs3/1993-11/examples.txt`, whose names stand here; the suite `crypto/examples` has them, with the text's answer. Seen in Node 26.15.1 (OpenSSL 3.5.10) on Jan 1 2027.
+
+| Case | What the text says | What they do | Not yet here |
+|---|---|---|---|
+| – | a base is from 1 to *p* − 1 (§6; `pkcs3/6/2/4`) | a base of 1 is refused, `ERR_OSSL_DH_BAD_GENERATOR`. Every public value is 1 with it, so that no secret comes of it here either | |
+| – | a private value is from 1 to *p* − 2 (§7.1; `pkcs3/7.1/2/1`, `pkcs3/7.1/2/6`, `pkcs3/7.1/2/7`) | `setPrivateKey` takes any number, and `generateKeys` raises the base to it. So do keys in DER, and a secret is made with them unless it is 1 or *p* − 1: nor does `Crypto.Group.Pkcs3.secretKey` ask what a private value is | |
+| – | a public value has as many octets as the prime (§7.3 and §8.1; `pkcs3/8.1/1/10`, `pkcs3/8.1/1/11`) | `computeSecret` takes any number of octets that are a number of the range | |
+
 ## RFC 5246, TLS 1.2, with RFC 8017 and RFC 4055
 
 What verifiers of RSASSA-PKCS1-v1_5 do with a DigestInfo that the texts allow and nobody writes. Seen in Node 22.23.4 and 26.15.1 (OpenSSL 3.5), in `crypto.verify` and in Web Crypto, and by Web Crypto in Chromium 159.0.8154.112 (BoringSSL) and Firefox 162.0.2 (NSS), on Dec 31 2026. Nobody has looked at what their TLS does.

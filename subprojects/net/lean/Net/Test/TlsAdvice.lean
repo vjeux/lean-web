@@ -86,6 +86,23 @@ def advice_on_keys : Bool :=
   (changed .supported_groups (some "0006 001d 0017 0013")).departures == [.shortCurve] &&
   -- 224 bits are enough.
   (changed .supported_groups (some "0006 001d 0017 0015")).departures == [] &&
+  -- Finite fields: all of them from the smallest one on, with a suite for them or TLS 1.3, and in the order of the suites.
+  (changed .supported_groups (some "000e 001d 0017 0100 0101 0102 0103 0104")).departures == [] &&
+  (changed .supported_groups (some "000a 001d 0017 0102 0103 0104")).departures == [] &&
+  (changed .supported_groups (some "0008 001d 0017 0100 0101")).departures == [.largerFields] &&
+  (changed .supported_groups (some "000a 001d 0017 0100 0103 0104")).departures == [.largerFields] &&
+  (let fields := some "0006 001d 0017 0104"
+   let old (own : Offered) : Offered := { own with extensions := own.extensions.map fun one =>
+     if one.extension_type == .supported_versions then extension .supported_versions "02 0303" else one }
+   let withSuite (isFirst : Bool) (groups : String) : List Advice :=
+     let own := old (changed .supported_groups (some groups))
+     let suite : CipherSuite := .TLS_DHE_RSA_WITH_AES_128_GCM_SHA256
+     { own with suites := if isFirst then suite :: own.suites else own.suites ++ [suite] }.departures
+   (old (changed .supported_groups fields)).departures == [.withoutNew, .fieldWithoutSuite] &&
+   withSuite false "0006 001d 0017 0104" == [.withoutNew, .finiteField] &&
+   withSuite false "0006 0104 001d 0017" == [.withoutNew, .finiteField, .contradiction] &&
+   withSuite true "0006 001d 0017 0104" == [.withoutNew, .finiteField, .firstSuite, .contradiction] &&
+   withSuite true "0006 0104 001d 0017" == [.withoutNew, .finiteField, .firstSuite]) &&
   (changed .ec_point_formats none).departures == [] && (changed .ec_point_formats (some "02 00 01")).departures == [.pointFormats] &&
   (changed .ec_point_formats (some "01 01")).departures == [.pointFormats] &&
   (changed .signature_algorithms (some "0002 0503")).departures == [.signatureCurve, .sha256] &&
@@ -114,7 +131,8 @@ def ofBrowser (own : Browsers.Browser) : Option (List Advice) := do
 
 /-- spec 069 FR10: what the ClientHello of each browser does against the advice, by its first messages over TCP. Both still offer
 suites with fixed RSA keys and with CBC, and ECDSA in front of RSA, which one only "SHOULD NOT" do. Firefox also accepts signatures
-with SHA-1, which "MUST NOT be used" (RFC 9325, 4.5): so for a page what a browser does counts, and not the advice. -/
+with SHA-1, which "MUST NOT be used" (RFC 9325, 4.5): so for a page what a browser does counts, and not the advice. Neither offers a
+finite field, so that all of RFC 7919 is for Node. -/
 def advice_and_browsers : Bool :=
   let common : List Advice := [.fixedKeys, .blockChaining, .firstSuite]
   let said := Browsers.browsers.filterMap fun own => (ofBrowser own).map fun said => (own.name, said)

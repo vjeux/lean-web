@@ -1,0 +1,12 @@
+asked openssl 3.5.10
+# The numbers of both groups as OpenSSL has them, and a public value in each, whose exponent has 400 bits.
+6.1/4
+  {"op":"group","group":"modp1"}
+    openssl {"g":"2","p":"ffffffffffffffffc90fdaa22168c234c4c6628b80dc1cd129024e088a67cc74020bbea63b139b22514a08798e3404ddef9519b3cd3a431b302b0a6df25f14374fe1356d6d51c245e485b576625e7ec6f44c42e9a63a3620ffffffffffffffff"}
+  {"op":"pkcs3 public value","group":"modp1","x":"a5*50"}
+    openssl {"public":"4227d017d61e99b5e0bcf6178c42d154838b07cc9b8fc650acb6d4b96641bc040e94768b1b8e5cf13cbf3506dc4a144faf6b192761588a8a75f18940c3cdd813af6e54489956f8a22c240d4ae6bb2aa809121be6706712a394989a73f0b35da4"}
+6.2/4
+  {"op":"group","group":"modp2"}
+    openssl {"g":"2","p":"ffffffffffffffffc90fdaa22168c234c4c6628b80dc1cd129024e088a67cc74020bbea63b139b22514a08798e3404ddef9519b3cd3a431b302b0a6df25f14374fe1356d6d51c245e485b576625e7ec6f44c42e9a637ed6b0bff5cb6f406b7edee386bfb5a899fa5ae9f24117c4b1fe649286651ece65381ffffffffffffffff"}
+  {"op":"pkcs3 public value","group":"modp2","x":"a5*50"}
+    openssl {"public":"8ca34d934f352f9d23317129c1647095d8d6f01a2fd7a5e8d457149e39bed80b227b043ca26b3b7001d420abc60168535a91ea9a0c5ff6eb07a980006cf4525f1d98f6b4b9c9704d84e3c920fc4caceea893cd698133dff4921f86a321cb3352e292c3316294a627ea9a3eab5ee85ce75211d109ddeb6c49e1a3ade5bb19c621"}

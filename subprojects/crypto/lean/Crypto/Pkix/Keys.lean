@@ -5,6 +5,7 @@ import Crypto.Dsa.Dsa
 import Crypto.HashBased.SlhDsa
 import Crypto.Lattice.MlDsa
 import Crypto.Lattice.MlKem
+import Crypto.Number.Groups
 import Crypto.Pkix.Certificate
 import Crypto.Rsa.Schemes
 
@@ -211,6 +212,8 @@ inductive PublicKey where
   /-- Without parameters "the certificate issuer's DSA parameters apply to the subject's DSA key" (RFC 3279, 2.3.2). -/
   | dsa (domain : Option Dsa.Domain) (y : Nat)
   | dh (own : DhParameters) (y : Nat)
+  /-- For Diffie-Hellman as PKCS #3 has it, whose parameters do not say the order of the group. -/
+  | dhKeyAgreement (own : Group.Pkcs3) (y : Nat)
   /-- A point by its octets, for only who has the curve knows whether they are one. -/
   | ec (use : EcUse) (curve : EcParameters) (point : ByteArray)
   | x25519 (own : ByteArray)
@@ -226,6 +229,9 @@ def idRsaesOaep : List Nat := [1, 2, 840, 113549, 1, 1, 7]
 def idRsassaPss : List Nat := [1, 2, 840, 113549, 1, 1, 10]
 def idDsa : List Nat := [1, 2, 840, 10040, 4, 1]
 def dhPublicNumber : List Nat := [1, 2, 840, 10046, 2, 1]
+
+/-- "The object identifier dhKeyAgreement identifies the Diffie-Hellman key agreement method defined in Sections 7 and 8" (PKCS #3, 9), behind that of pkcs-3, which "identifies this standard" (PKCS #3, 9). -/
+def idDhKeyAgreement : List Nat := [1, 2, 840, 113549, 1, 3, 1]
 def idEcPublicKey : List Nat := [1, 2, 840, 10045, 2, 1]
 def idEcDh : List Nat := [1, 3, 132, 1, 12]
 def idEcMqv : List Nat := [1, 3, 132, 1, 13]
@@ -255,6 +261,15 @@ def octetsOfKey (own : List Bool) (length : Nat) (rule : String) : Result ByteAr
 /-- A key that is an INTEGER or a sequence of them, in the string of bits. -/
 def insideOfKey (own : List Bool) (type : String) (rule : String) : Result Val :=
   if own.length % 8 = 0 then readIn "PKIX1Algorithms88" type (bytesOfBits own) else .error ⟨rule, "the key is not made of whole octets"⟩
+
+/-- The type DHParameter, which PKCS #3 prints without a module. -/
+def pkcs3Module : Thunk Spec := .mk fun _ => Spec.of (ofPieces "pkcs3").toList
+
+/-- The parameters in an AlgorithmIdentifier of PKCS #3: "The parameters field of that type, which has the algorithm-specific syntax ANY DEFINED BY algorithm, would have ASN.1 type DHParameter for this algorithm" (PKCS #3, 9). -/
+def pkcs3Of (own : AlgorithmIdentifier) (rules : Rules := .distinguished) : Result Group.Pkcs3 := do
+  let some own := own.parameters | throw ⟨"PKCS #3, 9", "the key has no parameters"⟩
+  let value ← read? pkcs3Module.get rules (← pkcs3Module.get.type? "Pieces" "DHParameter") own
+  return { p := ← natural (← part value "prime"), g := ← natural (← part value "base"), l := ← optional value "privateValueLength" natural }
 
 /-- What a SubjectPublicKeyInfo says: `none` for an algorithm that is not here, and an error for one whose parameters or key are not what its text asks for. -/
 def publicKeyOf (own : SubjectPublicKeyInfo) : Option (Result PublicKey) :=
@@ -295,6 +310,9 @@ def publicKeyOf (own : SubjectPublicKeyInfo) : Option (Result PublicKey) :=
     let validation ← optional value "validationParms" fun own => do return (← bits (← part own "seed"), ← natural (← part own "pgenCounter"))
     return .dh { p := ← natural (← part value "p"), g := ← natural (← part value "g"), q := ← natural (← part value "q"), j := ← optional value "j" natural, validation }
       (← natural (← insideOfKey own.key "DHPublicKey" "RFC 3279, 2.3.3"))
+  else if id = idDhKeyAgreement then some do
+    -- PKCS #3 says nothing of a SubjectPublicKeyInfo. The public value is an INTEGER, as RFC 3279, 2.3.3 has it, and so does every program.
+    return .dhKeyAgreement (← pkcs3Of own.algorithm) (← natural (← insideOfKey own.key "DHPublicKey" "RFC 3279, 2.3.3"))
   else if id = idEcPublicKey then some (ec .any)
   else if id = idEcDh then some (ec .dh)
   else if id = idEcMqv then some (ec .mqv)

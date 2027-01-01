@@ -1,5 +1,5 @@
 #![forbid(unsafe_code)]
-//! `curve-gen`: the parameters of elliptic curves as Lean, from the texts that print them (spec 063 FR19; spec 003 FR8). Hundreds of numbers of up to 175 digits are nothing
+//! `curve-gen`: the parameters of elliptic curves, and of groups modulo a prime, as Lean, from the texts that print them (spec 063 FR19; spec 003 FR8). Hundreds of numbers of up to 175 digits are nothing
 //! to copy by hand, and some of these texts may not be in the repository (spec 003 FR14).
 //!
 //! - `gen` writes the modules, and `gen --check` compares them.
@@ -7,6 +7,7 @@
 //!
 //! Many numbers stand twice in a text, in decimal digits and in hexadecimal ones or as a sum of powers of 2. Both go to Lean, where a test holds them to each other.
 
+mod groups;
 mod lean;
 mod openssl;
 mod texts;
@@ -40,12 +41,12 @@ fn run(arguments: &[&str]) -> Result<bool> {
     let set = versions.set(DEFAULT_SET)?;
     match arguments {
         ["gen"] => {
-            let files = generated::files(lean::files(&texts::read(&set)?, &openssl::curves(&set)?)?)?;
+            let files = files(&set)?;
             println!("{OUT}: {}", generated::write(Path::new(OUT), &files)?);
             Ok(true)
         }
         ["gen", "--check"] => {
-            let files = generated::files(lean::files(&texts::read(&set)?, &openssl::curves(&set)?)?)?;
+            let files = files(&set)?;
             generated::is_right(Path::new(OUT), &files)
         }
         ["list"] => {
@@ -57,10 +58,20 @@ fn run(arguments: &[&str]) -> Result<bool> {
             for own in openssl::curves(&set)? {
                 println!("OpenSSL: {}", own.name);
             }
+            for own in groups::read(&set)? {
+                println!("{}, {}: {}", own.cited, own.section, own.name);
+            }
             Ok(true)
         }
         _ => bail!("the commands are `curve-gen gen [--check]` and `curve-gen list`"),
     }
+}
+
+/// Every module.
+fn files(set: &VersionSet) -> Result<generated::Files> {
+    let mut files = lean::files(&texts::read(set)?, &openssl::curves(set)?)?;
+    files.push(("Groups.lean".to_string(), groups::lean(&groups::read(set)?)));
+    generated::files(files)
 }
 
 /// A file of a text.

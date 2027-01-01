@@ -3,8 +3,8 @@ import Crypto.Pkix.PrivateKeys
 /-!
 # Two keys, one secret
 
-The agreement of a private key with a public one, by the algorithm that both are for: ECDH on every curve that is here (SEC 1, 3.3.1; SP 800-56A, 5.7.1.2), X25519 and X448 (RFC 7748, 6), and Diffie-Hellman (SP 800-56A, 5.7.1.1). What a
-protocol makes of the secret is that protocol's.
+The agreement of a private key with a public one, by the algorithm that both are for: ECDH on every curve that is here (SEC 1, 3.3.1; SP 800-56A, 5.7.1.2), X25519 and X448 (RFC 7748, 6), and Diffie-Hellman (SP 800-56A, 5.7.1.1;
+PKCS #3, 8). What a protocol makes of the secret is that protocol's.
 -/
 
 namespace Crypto.Pkix
@@ -31,6 +31,10 @@ def agree? (own : PrivateKey) (other : PublicKey) (takesZeros : Bool := false) :
     let group : Group.Domain := ⟨parameters.p, parameters.q, parameters.g⟩
     -- The other key has to be one of the group, "[i]n order to resist small subgroup attacks" (RFC 2631, 2.3).
     if parameters == of && group.isPublicKey y then group.agree x y else none
+  | .dhKeyAgreement parameters x, .dhKeyAgreement of y => do
+    -- Both have the same prime and base. A length is only for who makes a private value, and a number that is too large for its octets is none of the range.
+    guard (parameters.p = of.p ∧ parameters.g = of.g ∧ Group.isInRange of.p y)
+    parameters.secretKey x (ofNatBE parameters.size y)
   | _, _ => none
 
 end Crypto.Pkix

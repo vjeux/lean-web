@@ -115,13 +115,18 @@ def Identity.of (request : CertificateRequest) (own : Option Tls13.Candidate) : 
 AEAD with keys of 128 bits or more, for "none of the ciphers specified in [RFC4492] and [RFC5246] can be recommended"; TLS 1.2
 is the latest version that has it; and the exchange, its parameters and the client's certificate are on the lists of the stack
 (`EarlyRules`): a curve of at least 256 bits, which all curves here have, or one of the "well-known DH groups" of as many bits
-as it wants, and no signature of the client (RFC 7918, 5.3). -/
+as it wants, and no signature of the client (RFC 7918, 5.3). Over a finite field the client also has to have offered one that is
+that strong, as it "SHOULD offer at least one of these in the initial handshake if they contemplate using the False Start protocol
+modification with an FFDHE cipher suite", and it "MUST NOT use the False Start protocol modification if the server […] sends a
+group that is not cryptographically strong from the client's perspective" (RFC 7919, 8.9). -/
 def Client.canStartEarly (own : Client) : Bool :=
   let rules := own.choices.early
   let isStrong := match own.suite.protection with | .aead .. => 16 ≤ own.suite.keySize | .block .. => false
   let isListed := rules.exchanges.contains own.suite.exchange && match own.params with
-    | some (.dhe_rsa params _, _) => Tls13.finiteFields.any fun (_, _, g, p) =>
-      toNatBE params.dh_p = p && toNatBE params.dh_g = g && rules.leastField ≤ p.log2 + 1
+    | some (.dhe_rsa params _, _) =>
+      let strong := Tls13.finiteFields.filter fun (_, _, _, p) => rules.leastField ≤ p.log2 + 1
+      strong.any (fun (_, _, g, p) => toNatBE params.dh_p = p && toNatBE params.dh_g = g) &&
+        strong.any fun (_, number, _) => own.offer.groups.contains ⟨number⟩
     | some _ => true
     | none => !own.suite.isEphemeral
   own.choices.startsEarly && isStrong && isListed && (rules.withCertificate || (own.identity.map (·.chain)).getD [] = []) &&
@@ -138,7 +143,7 @@ def Client.finish (own : Client) : Step := do
   if own.stage != .answer || own.request.isSome && own.identity.isNone then return (own, [])
   let (exchange, secret) ← match own.params, subject.key with
     | some (.ec_diffie_hellman params _, _), _ => agreeOnCurve own.offer.groups own.chance params
-    | some (.dhe_rsa params _, _), _ => agreeOnField own.choices.leastField own.chance params
+    | some (.dhe_rsa params _, _), _ => agreeOnField own.choices.leastField own.offer.groups own.chance params
     | none, .rsa key => encryptSecret own.chance key
     | _, _ => throw .illegal_parameter
   let certificate ← match own.request, own.identity with

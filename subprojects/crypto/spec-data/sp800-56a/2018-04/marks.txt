@@ -38,8 +38,16 @@
   FFC partial public-key validation refers to the process of performing
 5.6.2.3.2/2 out it says what others may consider
   This routine shall only be used with ephemeral FFC public keys generated
+5.6.2.3.2/5 Crypto.Group.Printed.domain, Crypto.Group.isInRange
+  (p, q = (p –1)/2, g = 2) A valid set of "safe" FFC domain parameters
+5.6.2.3.2/6 Crypto.Group.isInRange
+  2. y: A candidate FFC public key.
 5.6.2.3.2/9 reader
   Success at this stage ensures that y has the expected representation for
+5.6.2.3.2/10 Crypto.Group.isInRange
+  Output: If the above verification fails, output an error indicator.
+5.6.2.3.2/11 Crypto.Group.isInRange
+  Otherwise, output an indication of successful validation.
 5.6.2.3.3/1 reader
   ECC full public-key validation refers to the process of checking all the
 5.6.2.3.3/2 out it says what others may consider
@@ -180,6 +188,24 @@
   Note, however, that parties U and V must use identical orderings of the
 6.1.2.2/6 head
   Actions: Party U generates a shared secret and derives secret keying
+6.1.2.2/8 Crypto.Ec.Domain.ephemeralUnified
+  Generate an ephemeral key pair (d_{e,U,} Q_{e,U}) from the domain
+6.1.2.2/9 Crypto.Ec.Domain.ephemeralUnified
+  Send the public key Q_{e,U} to party V. Receive an ephemeral public key
+6.1.2.2/12 Crypto.Ec.Domain.ephemeralUnified
+  If assurance of public key validity cannot be obtained, destroy the
+6.1.2.2/15 Crypto.Ec.Domain.ephemeralUnified; choice
+  Then destroy the ephemeral private key d_{e,U}.
+6.1.2.2/16 Crypto.Ec.Domain.ephemeralUnified
+  If the call to the ECC CDH primitive outputs an error indicator, destroy
+6.1.2.2/18 Crypto.Ec.Domain.ephemeralUnified
+  Use the agreed-upon key-derivation method to derive secret keying
+6.1.2.2/19 Crypto.Ec.Domain.ephemeralUnified
+  If the key-derivation method outputs an error indicator, destroy all
+6.1.2.2/21 Crypto.Ec.Domain.ephemeralUnified; choice
+  Destroy all copies of the shared secret Z and output the derived keying
+6.1.2.2/22 Crypto.Ec.Domain.ephemeralUnified
+  Output: The derived keying material or an error indicator.
 6.1.2.2/23 reader
   The Ephemeral Unified Model is summarized in Table 14.
 6.1.2.2/24 reader
@@ -248,8 +274,26 @@ C.2/9 Crypto.Ec.BaseField.encode
   The rightmost bit s_m shall become the rightmost bit of the last byte
 C.2/10 Crypto.Ec.BaseField.encode
   The leftmost (8n − m) bits of the first byte S_1 shall be zero.
+C.3/1 Crypto.Ec.BaseField.integer
+  Input: An element α in the field F_q.
+C.3/2 Crypto.Ec.BaseField.integer
+  Output: An integer x.
+C.3/6 Crypto.Ec.BaseField.integer
+  If q = 2^m, then α must be a bit string of length m bits.
+C.3/7 Crypto.Ec.BaseField.integer
+  Let s_1, s_2, …, s_m be the bits of
+C.3/8 Crypto.Ec.BaseField.integer
+  α from leftmost to rightmost. α shall be converted to an integer x
+C.4/1 Crypto.Number.ofBits
+  An n-long sequence of bits { x_1, …, x_n } is converted to an integer
 C.4/2 reader
   Note that the first bit of a sequence corresponds to the most significant
+C.4/4 Crypto.Number.ofBits
+  1. b1, b2, … , bn The bit string to be converted.
+C.4/7 Crypto.Number.ofBits
+  C The requested integer representation of the bit string.
+C.4/10 Crypto.Number.ofBits
+  Let (b1, b2, … , bn) be the bits of b from leftmost to rightmost.
 D/1 reader
   This appendix contains lists of approved elliptic curves and safe-prime
 D/2 reader

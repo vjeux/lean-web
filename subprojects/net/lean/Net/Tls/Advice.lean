@@ -1,9 +1,10 @@
+import Net.Gen.Registries.Tls
 import Net.Gen.Tls.Tls12
 import Net.Gen.Tls.Tls13
 import Net.Tls.Grease
 
 /-!
-# What BCP 195 asks of a client
+# What BCP 195 asks of a client, and RFC 7919 of one that offers finite fields
 
 BCP 195 is the general advice on TLS that other texts point to, as RFC 9113, 9.2 does for HTTP/2. It is two RFCs: RFC 8996 takes
 versions 1.0 and 1.1 out of use, and RFC 9325 says which versions, cipher suites, groups, signatures and extensions to use. All of
@@ -70,6 +71,16 @@ inductive Advice where
   | signatureCurve
   /-- "Curves of less than 224 bits MUST NOT be used" (RFC 9325, 4.5). -/
   | shortCurve
+  /-- "A client that offers a Supported Groups extension containing an FFDHE group SHOULD also include at least one FFDHE cipher
+  suite in the ClientHello" (RFC 7919, 3). The suites of TLS 1.3 go with every group. -/
+  | fieldWithoutSuite
+  /-- "Clients SHOULD NOT present such a contradiction" (RFC 7919, 6.1), which is there when of finite fields and curves the one
+  comes first among the suites and the other among the groups. Behind the first one "clients MAY interleave preferences between ECDHE and
+  FFDHE groups" (RFC 7919, 6.1). -/
+  | contradiction
+  /-- "To minimize this sort of fingerprinting, clients SHOULD support all named groups at or above their minimum security
+  threshold" (RFC 7919, 9.1): whoever offers a finite field offers the larger ones too. -/
+  | largerFields
   /-- "[I]f the client sends an ec_point_formats extension, the ECPointFormatList MUST contain a single element, "uncompressed""
   (RFC 9325, 4.2.1). -/
   | pointFormats
@@ -87,7 +98,7 @@ deriving DecidableEq, Repr
 /-- Whether the text says "MUST" of it; of the others it says "SHOULD". -/
 def Advice.isRequired : Advice → Bool
   | .withoutNew | .compression | .shortKey | .fixedKeys | .finiteField | .recommended | .blockChaining | .firstSuite | .groups
-  | .signatureCurve | .unknownSuite _ => false
+  | .signatureCurve | .fieldWithoutSuite | .contradiction | .largerFields | .unknownSuite _ => false
   | _ => true
 
 /-- The versions 1.3 and 1.2 of a protocol by their numbers. "New transport protocols that integrate the TLS/DTLS handshake
@@ -145,6 +156,12 @@ def Offered.departures (own : Offered) (all : Versions := {}) : List Advice :=
     ["TLS", "ECDHE", "ECDSA", "WITH", "AES", "128", "GCM", "SHA256"],
     ["TLS", "ECDHE", "ECDSA", "WITH", "AES", "256", "GCM", "SHA384"]]
   let groups := ((own.read? .supported_groups Tls13.NamedGroupList.codec).map (·.named_group_list)).getD []
+  -- The groups of finite fields have the numbers 256 to 511 (RFC 7919, 2), and those of curves the ones below.
+  let isField (group : NamedGroup) : Bool := 256 ≤ group.value && group.value < 512
+  let fields := Tls13.finiteFields.map (·.2.1)
+  let least := (groups.filter isField).foldl (fun least group => min least group.value) 512
+  let isCurveFirst (all : List Bool) : Option Bool := if all.contains true && all.contains false then all.head? else none
+  let order := (isCurveFirst ((olds.filter isSecret).map (isOneOf ["ECDHE"])), isCurveFirst ((groups.filter (·.value < 512)).map (!isField ·)))
   let schemesIn (type : ExtensionType) := ((own.read? type Tls13.SignatureSchemeList.codec).map
     (·.supported_signature_algorithms)).getD []
   let schemes := schemesIn .signature_algorithms
@@ -170,6 +187,9 @@ def Offered.departures (own : Offered) (all : Versions := {}) : List Advice :=
     (.signatureCurve, schemes.contains .ecdsa_secp256r1_sha256 || !schemes.any fun scheme =>
       scheme.value < 0x0700 && scheme.value % 256 == SignatureAlgorithm.ecdsa.value),
     (.shortCurve, !groups.any shortCurves.contains),
+    (.fieldWithoutSuite, !groups.any isField || olds.any (isOneOf ["DHE"]) || versions.contains all.new),
+    (.contradiction, match order with | (some one, some other) => one == other | _ => true),
+    (.largerFields, fields.all fun number => number < least || groups.contains ⟨number⟩),
     (.pointFormats, !has .ec_point_formats ||
       (own.read? .ec_point_formats Tls12.ECPointFormatList.codec).any (·.ec_point_format_list == [.uncompressed])),
     (.sha256, schemes.any [.ecdsa_secp256r1_sha256, .rsa_pss_rsae_sha256, .rsa_pss_pss_sha256, .rsa_pkcs1_sha256].contains),

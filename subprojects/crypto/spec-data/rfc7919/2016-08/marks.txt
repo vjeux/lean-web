@@ -50,6 +50,8 @@
   No codepoints outside of this range will be allocated to FFDHE groups.
 2/9 head
   The new codepoints for the "Supported Groups Registry" are:
+2/10 Crypto.Group.ffdhe2048, Crypto.Group.ffdhe3072, Crypto.Group.ffdhe4096, Crypto.Group.ffdhe6144, Crypto.Group.ffdhe8192
+  enum { // other already defined elliptic curves (see RFC 4492)
 2/11 reader
   These additions to the "Supported Groups Registry" are described in
 2/12 reader
@@ -64,6 +66,16 @@
   A TLS client that is capable of using strong finite field Diffie- Hellman
 3/2 reader
   The compatible client that wants to be able to negotiate strong FFDHE
+3/3 Net.Tls13.Offer.extensions
+  If the client also supports and wants to offer ECDHE key exchange, it
+3/4 Net.Tls13.Offer.extensions
+  The ordering SHOULD be based on client preference, but see Section 6.1
+3/5 Net.Tls.Offered.departures
+  A client that offers a Supported Groups extension containing an FFDHE
+3/6 Net.Tls13.Offer.isValid
+  A client that offers a group MUST be able and willing to perform a DH key
+3/7 Net.Tls12.Client.takeKeyExchange
+  A client that offers one or more FFDHE groups in the Supported Groups
 3/8 reader
   o For non-anonymous cipher suites where the offered certificate is valid
 3/9 reader
@@ -72,12 +84,24 @@
   o If the signature over ServerDHParams is valid, compare the selected
 3/11 reader
   If none of the offered groups match, the server is not compatible with
+3/12 Net.Tls12.agreeOnField
+  The client MAY decide to continue the connection if the selected group is
+3/13 Net.Tls12.agreeOnField
+  o If the client continues (either because the server offered a matching
+3/15 Net.Tls12.agreeOnField
+  o If dh_Ys is in range, then the client SHOULD continue with the
 3.1/1 reader
   Compatible clients that are willing to accept FFDHE cipher suites from
 3.1/2 reader
   This local policy presents a risk to clients, who may accept weakly
+3.1/3 Net.Tls12.agreeOnField
+  This document cannot enumerate all possible safe local policy (the safest
+3.1/4 Net.Tls12.agreeOnField, Net.Tls12.Choices
+  A compatible client that accepts FFDHE cipher suites using custom groups
 3.1/5 reader
   A compatible client that rejects a non-compatible server's custom group
+3.1/6 out nothing that a browser or Node does reaches it
+  A client SHOULD only use this approach if it successfully verified the
 4/1 Net.Tls12.Greeting.fields, Net.Tls12.Greeting.field?
   If a compatible TLS server receives a Supported Groups extension from a
 4/2 Net.Tls12.Greeting.choose
@@ -108,6 +132,8 @@
   In a key exchange with a successfully negotiated known FFDHE group, both
 5/2 reader
   This allows at least three optimizations that can be used to improve
+5.1/1 Crypto.Group.isInRange
+  Peers MUST validate each other's public key Y (dh_Ys offered by the
 5.1/2 reader
   This simple check ensures that the remote peer is properly behaved and
 5.1/3 reader
@@ -132,14 +158,20 @@
   The variable-base exponentiation (using the peer's public exponent as a
 6.1/1 reader
   The ordering of named groups in the Supported Groups extension may
+6.1/2 Net.Tls13.Offer.extensions
+  These SHOULD be ranked in the order preferred by the client.
 6.1/3 reader
   However, the ClientHello also contains a list of desired cipher suites,
 6.1/4 reader
   This presents the possibility of conflicted preferences.
 6.1/5 reader
   For example, if the ClientHello contains a cipher_suite field with two
+6.1/6 Net.Tls.Offered.departures
+  Clients SHOULD NOT present such a contradiction since it does not
 6.1/7 Net.Tls12.Greeting.byGroups, Net.Tls12.Greeting.choose
   A server that encounters such a contradiction when selecting between an
+6.1/8 Net.Tls.Offered.departures
+  More subtly, clients MAY interleave preferences between ECDHE and FFDHE
 6.1/9 Net.Tls12.Greeting.byGroups, Net.Tls12.Greeting.choose
   In this example, with the same cipher_suite field offered as the previous
 6.1/10 Net.Tls12.Greeting.byGroups, Net.Tls12.Greeting.choose
@@ -158,6 +190,8 @@
   In addition, the four highest codepoints in the range 508-511, inclusive,
 7/7 head
   The updated registry section is as follows:
+7/8 Crypto.Group.ffdhe2048, Crypto.Group.ffdhe3072, Crypto.Group.ffdhe4096, Crypto.Group.ffdhe6144, Crypto.Group.ffdhe8192, Net.Tls.NamedGroup.ffdhe_private_use
+  +---------+-------------+---------+-----------+ | Value | Description |
 7/9 reader
   IANA has also renamed the "elliptic_curves" extension as
 7/10 reader
@@ -250,6 +284,8 @@
   One of the main reasons to prefer FFDHE ciphersuites is forward secrecy,
 8.8/2 reader
   This property depends on both sides of the connection discarding their
+8.8/3 Crypto.Group.Domain.agree; choice
+  Implementations should wipe their FFDHE secret key material from memory
 8.8/4 reader
   Forward secrecy also depends on the strength of the Diffie-Hellman group;
 8.8/5 reader
@@ -260,10 +296,18 @@
   In particular, the attacker can modify the ClientHello to strip the
 8.9/3 reader
   This could cause a client using the False Start protocol modification to
+8.9/4 Net.Tls12.Client.canStartEarly
+  Clients should have their own classification of FFDHE groups that are
+8.9/5 Net.Tls12.Client.canStartEarly
+  Compatible clients performing a full handshake MUST NOT use the False
 9.1/1 reader
   This extension provides a few additional bits of information to
+9.1/2 Net.Tls.Offered.departures
+  To minimize this sort of fingerprinting, clients SHOULD support all named
 9.1/3 out it says what others may consider
   New groups SHOULD NOT be added to the "Supported Groups Registry" without
+A/1 head
+  Registry")
 A/2 reader
   Each description below indicates the group itself, its derivation, its
 A/3 out it says what others may consider
@@ -272,6 +316,8 @@ A/4 reader
   The primes in these finite field groups are all safe primes; that is, a
 A/5 head
   Where e is the base of the natural logarithm and square brackets denote
+A/6 Crypto.Group.Printed.formula?
+  p = 2^b - 2^{b-64} + {[2^{b-130} e] + X } * 2^64 - 1
 A/7 out it says what others may consider
   New additions of FFDHE groups to this registry may use this same
 A/8 out it says what others may consider
@@ -280,6 +326,8 @@ A.1/1 head
   The 2048-bit group has registry value 256 and is calculated from the
 A.1/2 head
   The modulus is:
+A.1/5 Crypto.Group.ffdhe2048
+  The generator is: g = 2
 A.1/7 head
   The hexadecimal representation of q is:
 A.1/9 reader
@@ -290,6 +338,8 @@ A.2/1 head
   The 3072-bit prime has registry value 257 and is calculated from the
 A.2/2 head
   The modulus is:
+A.2/5 Crypto.Group.ffdhe3072
+  The generator is: g = 2
 A.2/7 head
   The hexadecimal representation of q is:
 A.2/9 reader
@@ -302,6 +352,8 @@ A.3/2 head
   The modulus is:
 A.3/4 head
   The hexadecimal representation of p is:
+A.3/6 Crypto.Group.ffdhe4096
+  The generator is: g = 2
 A.3/7 head
   The group size is: q = (p-1)/2 The hexadecimal representation of q is:
 A.3/9 reader
@@ -312,6 +364,8 @@ A.4/1 head
   The 6144-bit group has registry value 259 and is calculated from the
 A.4/2 head
   The modulus is:
+A.4/5 Crypto.Group.ffdhe6144
+  The generator is: g = 2
 A.4/6 head
   The group size is: q = (p-1)/2 The hexadecimal representation of q is:
 A.4/8 reader
@@ -322,9 +376,13 @@ A.5/1 head
   The 8192-bit group has registry value 260 and is calculated from the
 A.5/2 head
   The modulus is:
+A.5/5 Crypto.Group.ffdhe8192
+  The generator is: g = 2 The group size is: q = (p-1)/2
 A.5/6 head
   The hexadecimal representation of q is:
 A.5/8 reader
   The estimated symmetric-equivalent strength of this group is 192 bits.
 A.5/9 reader
   Peers using ffdhe8192 that want to optimize their key exchange with a
+erratum_4908 Net.Tls12.Greeting.choose
+erratum_7579 Crypto.Group.Printed.formula?

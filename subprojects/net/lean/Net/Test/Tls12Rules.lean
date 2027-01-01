@@ -1,3 +1,4 @@
+import Crypto.Curve.Gen.Groups
 import Compression.Bytes
 import Net.Gen.Registries.Tls12
 import Net.Gen.Tls.Examples12
@@ -473,27 +474,39 @@ def keys_for_suites : Bool :=
 which numbers of the server are none, and a secret without its leading zeros. -/
 def exchanges_over_fields : Bool :=
   let prime := (Tls13.finiteFields.lookup "ffdhe2048").elim 0 (·.2.2)
-  let of (p g ys : Nat) (least : Nat := 2048) (chance : Chance := chance) : Option (Bytes × Bytes) × Nat :=
-    match agreeOnField least chance { dh_p := ofNatBE 256 p, dh_g := numberBytes g, dh_Ys := numberBytes ys } with
+  let of (p g ys : Nat) (least : Nat := 2048) (chance : Chance := chance) (offered : List Tls.NamedGroup := []) :
+      Option (Bytes × Bytes) × Nat :=
+    match agreeOnField least offered chance { dh_p := ofNatBE 256 p, dh_g := numberBytes g, dh_Ys := numberBytes ys } with
     | .ok (.dhe_rsa (.explicit own), secret) => (some (own, secret), 0)
     | .ok _ => (none, 1)
     | .error why => (none, why.value)
   let x := toNatBE (chance.exponent 256)
   of prime 2 5 == (some (numberBytes (Nat.powMod 2 x prime), numberBytes (Nat.powMod 5 x prime)), 0) &&
-    of prime 2 5 2049 == (none, 71) && of (prime - 1) 2 5 == (none, 71) && of 0 2 5 == (none, 71) &&
+    of prime 2 5 2049 == (none, 71) &&
+    -- A group that the client has offered is taken, whatever its policy is for others, and no other one with its prime.
+    (of prime 2 5 2049 chance [.x25519, .ffdhe2048]).2 == 0 && of prime 3 5 2049 chance [.ffdhe2048] == (none, 71) &&
+    of prime 2 5 2049 chance [.ffdhe3072] == (none, 71) &&
+    -- Nobody can ask for less than 768 bits.
+    (of (2 ^ 767 + 1) 2 5 8).2 == 0 && of (2 ^ 767 - 1) 2 5 8 == (none, 71) && of (prime - 1) 2 5 == (none, 71) && of 0 2 5 == (none, 71) &&
     [0, 1, prime - 1, prime].all (fun ys => of prime 2 ys == (none, 40)) && (of prime 2 2).2 == 0 &&
     (of prime 2 (prime - 2)).2 == 0 &&
     [0, 1, prime - 1].all (fun g => of prime g 5 == (none, 40)) &&
     -- An exponent of nothing gives no key.
     of prime 2 5 2048 { chance with exponent := fun n => ⟨Array.replicate n 0⟩ } == (none, 80) &&
   numberBytes 0 == hex "00" && numberBytes 255 == hex "ff" && numberBytes 256 == hex "0100" &&
-  -- A small field in which the secret begins with zeros: 2^12 is 4096 mod 65537.
-  (match agreeOnField 8 { chance with exponent := fun _ => hex "03" }
-      { dh_p := hex "010001", dh_g := hex "03", dh_Ys := hex "10" } with
+  -- A secret that begins with zeros: 16^3 is 4096.
+  (match agreeOnField 2048 [] { chance with exponent := fun _ => hex "03" }
+      { dh_p := ofNatBE 256 prime, dh_g := hex "03", dh_Ys := hex "10" } with
     | .ok (_, secret) => secret == hex "1000"
     | .error _ => false)
 
 #guard exchanges_over_fields
+
+/-- spec 069 FR10: the groups of TLS are those that `Crypto` has from the same appendix (RFC 7919, A). -/
+def fields_are_the_same : Bool :=
+  Tls13.finiteFields == (Crypto.Group.printed.filter (256 ≤ ·.number)).map fun own => (own.name, own.number, own.g, own.p)
+
+#guard fields_are_the_same
 
 /-- spec 069 FR10: the premaster secret under the server's RSA key (RFC 5246, 7.4.7.1): the version of the ClientHello, 46
 random bytes, and the padding of RSAES-PKCS1-v1_5 without a zero. -/
@@ -893,7 +906,7 @@ def names_of_servers : Bool :=
 #guard names_of_servers
 
 /-- spec 069 FR10: data before the server's Finished (RFC 7918, 4 and 5): only where a stack wants it, with an AEAD and a new
-key for each connection, a prime of 3,072 bits that is one of RFC 7919's, and without a certificate of the client; and none is
+key for each connection, a prime of 3,072 bits that is one of RFC 7919's, of which the client has offered one, and without a certificate of the client; and none is
 given out before the handshake is complete. -/
 def false_starts : Bool :=
   let agreed (choices : Choices) (suite : Tls.CipherSuite := .TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256) :
@@ -903,7 +916,7 @@ def false_starts : Bool :=
     return ((shown own.events).contains "early", own.client.canSend)
   agreed { startsEarly := true } == some (true, true) && agreed {} == some (false, false) &&
     agreed { startsEarly := true } .TLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA == some (false, false) &&
-  (do let own ← pairOf {} offer { startsEarly := true }
+  (do let own ← pairOf {} { offer with groups := offer.groups ++ [.ffdhe3072] } { startsEarly := true }
       let client := own.client.client
       let field (name : String) (g : Nat) : Client :=
         let p := (Tls13.finiteFields.lookup name).elim 0 (·.2.2)
@@ -938,7 +951,7 @@ def lists_for_early_data : Bool :=
     let (g, p) := ((Tls13.finiteFields.lookup "ffdhe2048").map (·.2)).getD (0, 0)
     .dhe_rsa { dh_p := numberBytes p, dh_g := numberBytes g, dh_Ys := hex "05" }
       { algorithm := Tls12.pairOf .rsa_pkcs1_sha256, signature := .empty }
-  let withField : Offer := { offer with suites := [.TLS_DHE_RSA_WITH_AES_128_GCM_SHA256] }
+  let withField : Offer := { offer with suites := [.TLS_DHE_RSA_WITH_AES_128_GCM_SHA256], groups := offer.groups ++ [.ffdhe2048] }
   let ofField : Hello := { suite := .TLS_DHE_RSA_WITH_AES_128_GCM_SHA256 }
   let mine : Identity := { chain := ["mine".toUTF8] }
   let h2 : Hello := { extensions := usual ++ [ext .application_layer_protocol_negotiation (hex "0003 02 6832")] }
@@ -947,6 +960,8 @@ def lists_for_early_data : Bool :=
   starts {} ofField withField (some field) == some false &&
     starts { leastField := 2048 } ofField withField (some field) == some true &&
     starts { leastField := 2049 } ofField withField (some field) == some false &&
+    -- Who has offered no strong group starts early with none (RFC 7919, 8.9).
+    starts { leastField := 2048 } ofField { withField with groups := offer.groups } (some field) == some false &&
   starts {} (identity := some mine) == some false && starts { withCertificate := true } (identity := some mine) == some true &&
   starts { needsProtocol := true } == some false && starts { needsProtocol := true } h2 == some true
 

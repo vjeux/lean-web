@@ -271,7 +271,28 @@ def b : PrivateKey := .x25519 (ofNatLE 32 7654321)
 -- true
 ```
 
-There are keys of RSA, DSA, Diffie-Hellman, all curves, Ed25519, Ed448, X25519, X448, ML-DSA, SLH-DSA and ML-KEM. `Crypto.Pkix.Passwords` has private keys under a password (PBES2 with AES), and `Crypto.Encoding.Base` the bases 64, 32 and 16.
+**Diffie-Hellman modulo a prime.** `Crypto.Curve.Gen.Groups` has the 13 groups that RFC 2409, RFC 3526 and RFC 7919 name, and `Crypto.Group.Pkcs3` the two phases of PKCS #3, which is what Node's `DiffieHellman` does:
+
+```lean
+import Crypto.Curve.Gen.Groups
+
+open Crypto Crypto.Group
+
+-- The group that Node calls modp14, and one of TLS.
+#eval [modp14, ffdhe2048].map fun own => (own.number, own.bits, own.g, own.isRight)
+-- [(14, 2048, 2, true), (256, 2048, 2, true)]
+
+def group : Pkcs3 := modp14.pkcs3
+
+-- Each side sends its public value, and raises the other one to its own private value.
+#eval do
+  let (a, b) := (2 ^ 224 + 1234567, 2 ^ 224 + 7654321)
+  let (one, other) := (← group.secretKey a (← group.publicValue b), ← group.secretKey b (← group.publicValue a))
+  return (one == other, one.size)
+-- some (true, 256)
+```
+
+There are keys of RSA, DSA, Diffie-Hellman with both kinds of parameters, all curves, Ed25519, Ed448, X25519, X448, ML-DSA, SLH-DSA and ML-KEM. `Crypto.Pkix.Passwords` has private keys under a password (PBES2 with AES), and `Crypto.Encoding.Base` the bases 64, 32 and 16.
 
 **JSON Web Keys, signatures and tokens.** `WebKey.read` and `WebKey.write` are for keys, `Jws.readCompact`, `Jws.readJson` and `Jws.check` for signatures, and `Token.read` and `Token.write` for tokens. Who checks one says what is acceptable: nothing is taken that nothing secures, and no parameter that the header calls critical, unless an argument says so. This key signs a text, and its public half checks that:
 

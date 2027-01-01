@@ -1,3 +1,4 @@
+import Crypto.Kdf.Hkdf
 import Crypto.Curve.Ed448
 import Crypto.Curve.Gen.Brainpool
 import Crypto.Curve.Gen.Fips186
@@ -105,6 +106,15 @@ def signatureHash (r : Json) : Except String Hash := do
   | "SHAKE256" => return .shake256_512
   | _ => return (← hash r).1
 
+/-- The Ephemeral Unified Model with the other side's public key in the request, if that is there (SP 800-56A, 6.1.2.2): the secret itself, or with a `hash` what HKDF makes of it in `length` octets with `info`. -/
+def domainEphemeral (r : Json) : Answer := withDomain r fun T => do
+  let theirs ← if (r.field? "public").isSome || (r.field? "x").isSome then pointOf T r else pure none
+  let method : ByteArray → Option ByteArray ← if (r.field? "hash").isSome then do
+      let (own, info, length) := (← signatureHash r, ← bytes r "info", ← nat r "length")
+      pure fun z => Hkdf.derive own z .empty info length
+    else pure some
+  return value? "secret" (T.ephemeralUnified (← number r "d") (fun _ => theirs) method) "no secret"
+
 /-- The number of the digest of a request: of `message` with its hash function, or the digest that `digest` is. -/
 def digestIn (n : Nat) (r : Json) : Except String Nat := do
   if (r.field? "digest").isSome then return Crypto.Ecdsa.leftmostBits n (← bytes r "digest")
@@ -151,6 +161,6 @@ def ed448Check (r : Json) : Answer := do
 
 /-- What there is to ask of all curves and not of the three alone, and of Ed448. -/
 def ofAllCurves : List (String × (Json → Answer)) :=
-  [("ec domain", domainOf), ("ec encode", domainEncode), ("ed448 public key", ed448PublicKey), ("ed448 sign", ed448Sign), ("ed448 verify", ed448Verify), ("ed448 check", ed448Check)]
+  [("ecdh ephemeral", domainEphemeral), ("ec domain", domainOf), ("ec encode", domainEncode), ("ed448 public key", ed448PublicKey), ("ed448 sign", ed448Sign), ("ed448 verify", ed448Verify), ("ed448 check", ed448Check)]
 
 end Crypto.Run

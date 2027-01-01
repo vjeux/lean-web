@@ -104,6 +104,11 @@ def writeDh (own : DhParameters) : Result ByteArray :=
   writeAs algorithmModules.get "PKIX1Algorithms88" "DomainParameters" (.components ([("p", number own.p), ("g", number own.g), ("q", number own.q)] ++ (own.j.map fun j => ("j", number j)).toList ++
     (own.validation.map fun (seed, counter) => ("validationParms", Val.components [("seed", .bits seed), ("pgenCounter", number counter)])).toList))
 
+/-- DHParameter: "The dhKeyAgreement object identifier is intended to be used in the algorithm field of a value of type AlgorithmIdentifier" (PKCS #3, 9), with these parameters. -/
+def writePkcs3 (own : Group.Pkcs3) : Result AlgorithmIdentifier := do
+  let parameters ← writeAs pkcs3Module.get "Pieces" "DHParameter" (.components ([("prime", number own.p), ("base", number own.g)] ++ (own.l.map fun l => ("privateValueLength", number l)).toList))
+  return { algorithm := idDhKeyAgreement, parameters := some parameters }
+
 /-- The SubjectPublicKeyInfo of a key: its algorithm and its string of bits. -/
 def PublicKey.info (own : PublicKey) : Result SubjectPublicKeyInfo := do
   let bare (algorithm : List Nat) (key : ByteArray) : SubjectPublicKeyInfo := { algorithm := { algorithm }, key := bitsOfOctets key }
@@ -114,6 +119,7 @@ def PublicKey.info (own : PublicKey) : Result SubjectPublicKeyInfo := do
     return { algorithm := ← use.algorithm, key := bitsOfOctets key }
   | .dsa domain y => return { algorithm := { algorithm := idDsa, parameters := ← domain.mapM writeDss }, key := ← integer y }
   | .dh parameters y => return { algorithm := { algorithm := dhPublicNumber, parameters := some (← writeDh parameters) }, key := ← integer y }
+  | .dhKeyAgreement parameters y => return { algorithm := ← writePkcs3 parameters, key := ← integer y }
   | .ec use curve point => return { algorithm := { algorithm := use.identifier, parameters := some (← writeEcParameters curve) }, key := bitsOfOctets point }
   | .x25519 own => return bare idX25519 own
   | .x448 own => return bare idX448 own
@@ -168,6 +174,7 @@ def PrivateKey.parts (own : PrivateKey) : Result (AlgorithmIdentifier × ByteArr
   | .rsa use e d key => return (← use.algorithm, ← writeRsaPrivateKey e d key)
   | .dsa domain x => return ({ algorithm := idDsa, parameters := ← domain.mapM writeDss }, ← integer x)
   | .dh parameters x => return ({ algorithm := dhPublicNumber, parameters := some (← writeDh parameters) }, ← integer x)
+  | .dhKeyAgreement parameters x => return (← writePkcs3 parameters, ← integer x)
   | .ec use parameters key => return ({ algorithm := use.identifier, parameters := some (← writeEcParameters parameters) }, ← writeEcPrivateKey key)
   | .x25519 own => curve idX25519 own
   | .x448 own => curve idX448 own

@@ -6,8 +6,11 @@ What curves need of numbers: how long one is, the inverse of one modulo another,
 
 namespace Crypto.Number
 
-/-- How many bits a number has, len(n): the least count with n < 2^count. -/
+/-- How many bits a number has, len(n): the least count with n < 2^count. "The binary length of an integer C is defined as the smallest integer n satisfying C < 2^n" (SP 800-56A, C.4). -/
 def len (n : Nat) : Nat := if n = 0 then 0 else n.log2 + 1
+
+/-- The number of some bits { x_1, …, x_n }: "(x_1 ∗ 2^{n–1}) + (x_2 ∗ 2^{n–2}) + …" + x_n (SP 800-56A, C.4), so that the first one is the most significant. -/
+def ofBits (own : List Bool) : Nat := own.foldl (fun n bit => 2 * n + bit.toNat) 0
 
 /-- a / b, rounded up. -/
 def ceilDiv (a b : Nat) : Nat := (a + b - 1) / b

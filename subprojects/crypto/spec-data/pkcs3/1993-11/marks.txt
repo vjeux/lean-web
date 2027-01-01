@@ -46,6 +46,12 @@
   The mathematics of Diffie-Hellman key agreement ensure that the outputs
 6/1 reader
   This section describes Diffie-Hellman parameter generation.
+6/2 Crypto.Group.Pkcs3.canBeValid
+  A central authority shall select an odd prime p. The central authority
+6/3 Crypto.Group.Pkcs3.size
+  The length of the prime p in octets is the integer k satisfying
+6/4 Crypto.Group.Pkcs3.size
+  2^{8(k−1)} ≤ p < 2^{8k} .
 Notes./2 reader
   The cost of some methods for computing discrete logarithms depends on the
 Notes./3 reader
@@ -60,32 +66,92 @@ Notes./7 reader
   This section describes the first phase of Diffie-Hellman key agreement.
 7/2 reader
   The first phase consists of three steps: private-value generation,
+7/3 Crypto.Group.Pkcs3.publicValue
+  The input to the first phase shall be the Diffie-Hellman parameters.
+7/4 Crypto.Group.Pkcs3.publicValue
+  The output from the first phase shall be an octet string PV, the public
 7/5 reader
   This phase is performed independently by the two parties intending to
+7.1/1 Crypto.Group.Pkcs3.publicValue
+  An integer x, the private value, shall be generated privately and
+7.1/2 Crypto.Group.Pkcs3.isPrivateValue
+  This integer shall satisfy 0 < x < p−1, unless the central authority
+7.2/1 Crypto.Group.Pkcs3.publicValue
+  The base g shall be raised to the private value x modulo p to give an
+7.2/2 Crypto.Group.Pkcs3.publicValue
+  y = g^x mod p, 0 < y < p .
 7.2/3 reader
   This is the classic discrete-exponentiation computation.
+7.3/1 Crypto.Group.Pkcs3.publicValue
+  The integer public value y shall be converted to an octet string PV of
+7.3/2 Crypto.Group.Pkcs3.publicValue
+  The public value PV shall satisfy
+7.3/3 Crypto.Group.Pkcs3.publicValue
+  y = Error! , (1)
+7.3/4 Crypto.Group.Pkcs3.publicValue
+  where PV_1, …, PV_k are the octets of PV from first to last.
 7.3/5 reader
   In other words, the first octet of PV has the most significance in the
 8/1 reader
   This section describes the second phase of Diffie-Hellman key agreement.
 8/2 reader
   The second phase consists of three steps: octet-string-to-integer
+8/3 Crypto.Group.Pkcs3.secretKey
+  The input to the second phase shall be the Diffie-Hellman parameters; an
 8/4 reader
   This phase is performed independently by the two parties intending to
+8.1/1 Crypto.Group.Pkcs3.secretKey
+  The other entity's public value PV' shall be converted to an integer y',
+8.1/2 Crypto.Group.Pkcs3.secretKey
+  Let PV'_1, …, PV'_k be the octets of PV' from first to last.
+8.1/3 Crypto.Group.Pkcs3.secretKey
+  Then the other entity's integer public value y' shall satisfy
+8.1/4 Crypto.Group.Pkcs3.secretKey
+  y' = Error! .
 8.1/5 reader
   In other words, the first octet of PV' has the most significance in the
+8.2/1 Crypto.Group.Pkcs3.secretKey
+  The other entity's integer public value y' shall be raised to the private
+8.2/2 Crypto.Group.Pkcs3.secretKey
+  z = (y')^x mod p, 0 < z < p .
 8.2/3 reader
   This is the classic discrete-exponentiation computation.
 8.2/4 reader
   Note.
+8.2/5 Crypto.Group.Domain.agree_publicKey
+  The integer secret key z satisfies
+8.2/6 Crypto.Group.Domain.agree_publicKey
+  z = (y')^x = (g^{x'})^x = (g^x)^{x'} = y^{x'} mod p ,
+8.2/7 Crypto.Group.Domain.agree_publicKey
+  where x' is the other entity's private value.
 8.2/8 reader
   This mathematical relationship is the reason the two entities arrive at
+8.3/1 Crypto.Group.Pkcs3.secretKey
+  The integer secret key z shall be converted to an octet string SK, the
+8.3/2 Crypto.Group.Pkcs3.secretKey
+  z = Error! ,
+8.3/3 Crypto.Group.Pkcs3.secretKey
+  where SK_1, …, SK_k are the octets of SK from first to last.
 8.3/4 reader
   In other words, the first octet of SK has the most significance in the
 9/1 reader
   This standard defines two object identifiers: pkcs-3 and dhKeyAgreement.
+9/2 Crypto.Pkix.idDhKeyAgreement
+  The object identifier pkcs-3 identifies this standard.
+9/4 Crypto.Pkix.idDhKeyAgreement
+  The object identifier dhKeyAgreement identifies the Diffie-Hellman key
+9/6 Crypto.Pkix.writePkcs3, Crypto.Pkix.pkcs3Of
+  The dhKeyAgreement object identifier is intended to be used in the
+9/7 Crypto.Pkix.pkcs3Of
+  The parameters field of that type, which has the algorithm-specific
 9/9 head
   The fields of type DHParameter have the following meanings:
+9/10 Crypto.Group.Pkcs3
+  • prime is the prime p.
+9/11 Crypto.Group.Pkcs3
+  • base is the base g.
+9/12 Crypto.Group.Pkcs3
+  • privateValueLength is the optional private-value length l.
 Versions_1.0–1.2/1 reader
   Versions 1.0–1.2 were distributed to participants in RSA Data Security,
 Version_1.3/1 reader

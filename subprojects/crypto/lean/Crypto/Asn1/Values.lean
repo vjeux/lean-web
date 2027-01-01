@@ -2,6 +2,7 @@ import Crypto.Asn1.Types
 import Crypto.Asn1.Time
 import Crypto.Asn1.Xml
 import Crypto.Gen.Asn1.Pieces
+import Crypto.Number.Modular
 
 /-!
 # Values
@@ -217,9 +218,12 @@ def bitsOf (count n : Nat) : List Bool :=
   (List.range count).map fun i => n.testBit (count - 1 - i)
 
 /-- Octets from bits, with zeros behind the last one up to a whole octet (X.680, 23.6). -/
-def octetsOfBits (own : List Bool) : ByteArray :=
-  ⟨((List.range ((own.length + 7) / 8)).map fun i =>
-    ((List.range 8).foldl (fun n j => 2 * n + ((own[8 * i + j]?.getD false).toNat)) 0).toUInt8).toArray⟩
+def octetsOfBits (own : List Bool) : ByteArray := ⟨(go (own.length + 7) own).toArray⟩
+where
+  /-- The octets of bits, as long as there are some. -/
+  go : (fuel : Nat) → List Bool → List UInt8
+    | 0, _ | _, [] => []
+    | fuel + 1, own => let next := own.take 8; (Number.ofBits (next ++ List.replicate (8 - next.length) false)).toUInt8 :: go fuel (own.drop 8)
 
 /-- The bits of a string of half octets, the most significant one of each first (X.680, 22.17 and 23.7). -/
 def bitsOfHex (text : String) : List Bool :=

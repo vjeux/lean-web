@@ -17,8 +17,8 @@ run certificate_departures_cases
 run certificate_extensions_cases
 run certificate_paths_cases
 run cose_key_cases
-run curves_hold
 run curve_signature_cases
+run curves_hold
 run curves_written_out
 run dsa_1024_examples
 run dsa_2048_examples
@@ -29,13 +29,16 @@ run edwards448_holds
 run empty_tables_have_no_value
 run empty_types_have_no_value
 run end_entity
+run ephemeral_pairs
 run groups_cases
 run key_cases
+run named_groups
 run oakley_groups
 run openssl_agrees
 run openssl_identifiers
 run password_cases
 run path_search_cases
+run pkcs3_keys
 run private_key_info_cases
 run revocation_cases
 run revocation_list

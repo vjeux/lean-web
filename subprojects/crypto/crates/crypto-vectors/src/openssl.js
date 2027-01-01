@@ -47,11 +47,42 @@ const integer = (bytes) => {
   return der(2, hex(parseInt(even.slice(0, 2), 16) > 127 ? `00${even}` : even));
 };
 
+// The parameters of PKCS #3: those of a group that Node names, or numbers.
+function diffieHellman(r) {
+  if (r.group === undefined) return crypto.createDiffieHellman(hex(r.p), hex(r.g));
+  const own = crypto.getDiffieHellman(r.group);
+  return crypto.createDiffieHellman(own.getPrime(), own.getGenerator());
+}
+
 const OPERATIONS = {
+  // Node writes a public value without the zeros in front.
+  "pkcs3 public value": (r) => {
+    if (r.l !== undefined) return null;
+    const own = diffieHellman(r);
+    own.setPrivateKey(hex(r.x));
+    const value = own.generateKeys();
+    return out("public", Buffer.concat([Buffer.alloc(own.getPrime().length - value.length), value]));
+  },
+  "pkcs3 secret key": (r) => {
+    const own = diffieHellman(r);
+    own.setPrivateKey(hex(r.x));
+    return out("secret", own.computeSecret(hex(r.public)));
+  },
   "aes-gcm": (r) => authenticated(aes(hex(r.key), "gcm"), r, r["tag size"]),
   "chacha20-poly1305": (r) => authenticated("chacha20-poly1305", r, 16),
   "ec decode": (r) => (r.hybrid === undefined ? point(crypto.ECDH.convertKey(hex(r.public), r.curve, undefined, undefined, "uncompressed")) : null),
   "ec public key": (r) => point(withKey(r).getPublicKey()),
+  // Of a group that it names.
+  group: (r) => {
+    const own = crypto.getDiffieHellman(r.group);
+    return { p: number(own.getPrime()), g: number(own.getGenerator()) };
+  },
+  // A cofactor of 1 changes nothing, and the curves over primes that Node calls so have it.
+  "ecdh ephemeral": (r) => {
+    if (!r.curve.startsWith("prime") || r.public === undefined) return null;
+    const secret = withKey(r).computeSecret(hex(r.public));
+    return out("secret", r.hash === undefined ? secret : Buffer.from(crypto.hkdfSync(hashOf(r.hash), secret, "", hex(r.info), r.length)));
+  },
   // Its ECDH is the one without the cofactor.
   ecdh: (r) => (r.plain === true && r.public !== undefined ? out("secret", withKey(r).computeSecret(hex(r.public))) : null),
   "ecdsa verify": (r) => {
