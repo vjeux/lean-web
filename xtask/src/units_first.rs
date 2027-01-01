@@ -544,7 +544,7 @@ impl<'a> Measuring<'a> {
         Measuring { name, lane, steps, old, new }
     }
 
-    fn by_name(lacks: &[Lacks]) -> BTreeMap<(&str, &str), Progress> {
+    fn by_name(lacks: &[Lacks]) -> BTreeMap<(&str, &str), Vec<Progress>> {
         lacks.iter().flat_map(Lacks::by_name).collect()
     }
 
@@ -700,7 +700,7 @@ impl Judge<'_> {
             [] => "nothing that measures it has come further".to_string(),
             _ => format!("measured further: {}", further.join(", ")),
         };
-        let left = Measuring::by_name(&measuring.new).len();
+        let left: usize = Measuring::by_name(&measuring.new).values().map(Vec::len).sum();
         judged.says.push(format!("{name}: {measuring} is written, and {how}; {left} things are left"));
         let units: Vec<&Listed> = measuring.steps.iter().flat_map(|step| step.units(&before.units)).collect();
         for (commit, ways) in commits.iter().zip(ways) {
@@ -868,12 +868,19 @@ impl Judge<'_> {
     }
 }
 
-/// What has come further of what a step lacks, by the entry and what it is about: what is done, and what has come to more than it was.
-fn further(old: &BTreeMap<(&str, &str), Progress>, new: &BTreeMap<(&str, &str), Progress>) -> Vec<String> {
+/// What has come further of what a step lacks, by the entry and what it is about: what is done, and what has come to more than it was. Of a suite and a comparison with one name either can have: then
+/// fewer are left, or one of them is further in their order.
+fn further(
+    old: &BTreeMap<(&str, &str), Vec<Progress>>,
+    new: &BTreeMap<(&str, &str), Vec<Progress>>,
+) -> Vec<String> {
     let name = |(entry, name): &(&str, &str)| {
         if name.is_empty() { entry.to_string() } else { format!("{name} for {entry}") }
     };
-    let is_further = |(of, was): &(&(&str, &str), &Progress)| new.get(*of).is_none_or(|now| now > *was);
+    let is_further = |(of, was): &(&(&str, &str), &Vec<Progress>)| {
+        let now = new.get(*of).map_or(&[][..], Vec::as_slice);
+        now.len() < was.len() || was.iter().zip(now).any(|(was, now)| now > was)
+    };
     old.iter().filter(is_further).map(|(of, _)| name(of)).collect()
 }
 
@@ -1237,6 +1244,22 @@ mod tests {
         };
         let repaired = commit("1", "Repair one run", &[]);
         assert_eq!(judge.judge(&[&repaired], &|_, _| Ok(None)).unwrap().findings, []);
+        // Of a suite and a comparison with one name either counts: here one of two that are not there is there, or goes, and the other one stays as it was, or goes back.
+        let of = |all: &[Progress]| BTreeMap::from([(("png", "images/png"), all.to_vec())]);
+        let (none, some, more) = ((1, 0, 0), (4, 7, 0), (4, 9, 0));
+        for (was, now) in [
+            (&[none, none][..], &[none, some][..]),
+            (&[none, none], &[none]),
+            (&[none, some], &[none, more]),
+            (&[some], &[]),
+            (&[none, more], &[some, some]),
+        ] {
+            assert_eq!(further(&of(was), &of(now)), ["images/png for png"]);
+            assert_eq!(
+                further(&of(now), &of(was)).len(),
+                usize::from(now.len() == 2 && now[1] < was[was.len() - 1])
+            );
+        }
         // What builds it says so, once until it has come further.
         let builds = ["Build a runner\n\nUnlocks: av1: codecs/av1"];
         assert_eq!(judged(&written, (&two, &two), &builds, None).0, [""; 0]);

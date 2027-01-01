@@ -417,11 +417,11 @@ impl Lacks {
     }
 
     /// Everything that the lane has to do, by the entry and what it is about, with how far that is.
-    pub fn by_name(&self) -> BTreeMap<(&str, &str), Progress> {
+    pub fn by_name(&self) -> BTreeMap<(&str, &str), Vec<Progress>> {
         let of_measures = self.of.iter().flat_map(|(text, own)| {
             own.by_name().into_iter().map(move |(name, how)| ((text.as_str(), name), how))
         });
-        let less = |units: usize| (0, -i64::try_from(units).unwrap_or(i64::MAX), 0);
+        let less = |units: usize| vec![(0, -i64::try_from(units).unwrap_or(i64::MAX), 0)];
         of_measures
             .chain(self.unused.iter().map(|(text, units)| ((text.as_str(), USED), less(*units))))
             .collect()
@@ -429,7 +429,7 @@ impl Lacks {
 
     /// How many suites, comparisons and mutations are lacking.
     fn things(&self) -> usize {
-        self.of.values().map(|own| own.by_name().len()).sum()
+        self.of.values().map(|own| own.by_name().values().map(Vec::len).sum::<usize>()).sum()
     }
 
     /// What is lacking, and beside it what waits for others and what nothing measures.
@@ -1176,7 +1176,7 @@ mod tests {
             "{}",
             lacks.show()
         );
-        assert_eq!(lacks.by_name(), BTreeMap::from([(("av1", USED), (0, -1, 0))]));
+        assert_eq!(lacks.by_name(), BTreeMap::from([(("av1", USED), vec![(0, -1, 0)])]));
         // What `next` says of them: how many, and nothing of those for which others come.
         let several = [
             unused("a caller"),

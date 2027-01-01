@@ -496,10 +496,15 @@ pub struct Measured {
 }
 
 impl Measured {
-    /// How far everything is that is lacking, by its name, the mutations too: they hold no lane, and who builds what tries them says so like the one who builds a suite.
-    pub fn by_name(&self) -> BTreeMap<&str, Progress> {
-        let lacks = self.lacks.iter().map(|lack| (lack.name().unwrap_or_default(), lack.progress()));
-        lacks.chain(self.mutations.iter().map(|lack| (MUTATIONS, lack.progress()))).collect()
+    /// How far everything is that is lacking, by its name, the mutations too: they hold no lane, and who builds what tries them says so like the one who builds a suite. A suite and a
+    /// comparison can have the same name, as `images/png` has both: each of them counts, and the one that is less far stands first.
+    pub fn by_name(&self) -> BTreeMap<&str, Vec<Progress>> {
+        let mut found: BTreeMap<&str, Vec<Progress>> = BTreeMap::new();
+        for lack in self.lacks.iter().chain(&self.mutations) {
+            found.entry(lack.name().unwrap_or_default()).or_default().push(lack.progress());
+        }
+        found.values_mut().for_each(|own| own.sort_unstable());
+        found
     }
 
     /// What a lane has to do of it, and what it lacks that others do, each with these. Runs of a suite that end at the limit of their steps are one lane's; the others of
@@ -1539,6 +1544,19 @@ pub mod tests {
         // No lane waits for it, and it can come further.
         let measured = gate(&[]).measured(("av1", "Codecs"), &|_| true);
         assert_eq!((measured.by_name().len(), measured.of_lane("media").0.len()), (1, 0));
+    }
+
+    /// spec 006 FR16: a suite and a comparison with the same name are two things that are lacking.
+    #[test]
+    fn two_things_can_have_one_name() {
+        let built = |name: &str| Lack::NotBuilt { name: name.into(), what: "files".into() };
+        let runs =
+            Lack::Runs { name: "a/b".into(), open: Open { all: 9, open: 2, asked: 2, ..Open::default() } };
+        let own = Measured { lacks: vec![runs, built("a/b"), built("a/c")], ..Measured::default() };
+        assert_eq!(
+            own.by_name(),
+            BTreeMap::from([("a/b", vec![(1, 0, 0), (4, 7, 2)]), ("a/c", vec![(1, 0, 0)])])
+        );
     }
 
     /// spec 006 FR16: a suite has run when all that is published of it has: what no slice of the expectations has is open, and so are tests that the suite does not know.
