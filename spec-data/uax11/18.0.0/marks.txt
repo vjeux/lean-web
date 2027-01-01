@@ -1,0 +1,116 @@
+# What makes true what this text says outside of its lists of steps: a unit with its mark, and under it how its words begin
+# (docs/notation.md, "Sentences outside the lists"). `notation web mark` writes the words, and `gen --check` compares them.
+1/prose-1 reader
+  #ca90dd13e92b0db0
+1/prose-2 reader
+  #e1cef1ea8a8c2147
+1/prose-3 reader
+  #23e9a417c5e50a36
+1/prose-4 reader
+  #286165074877bd54
+1/prose-5 reader
+  #f97b3dfc1e7c5138
+1/prose-6 reader
+  #fee4d255ee0b2529
+2/prose-1 reader
+  #d433b04f910c130a
+2/prose-2 reader
+  #cd5a5c547a0bf5ec
+2/prose-3 reader
+  #477a9cc27b728369
+2/prose-4 reader
+  #2566ea5b69a87951
+2/requirement-1 reader
+  #6744e13ae05d854a
+2/prose-5 reader
+  #4d61336476761950
+3/prose-1 reader
+  #a8fb57198ff77a8a
+4/requirement-1 out it says how standards are to be written
+  #3d2ffbf39ffc25b3
+4/requirement-2 reader
+  #d8b5ec071fb91535
+4/prose-2 reader
+  #03398168a5c189d2
+4/prose-4 reader
+  #450768fc8137fbb8
+4/prose-6 reader
+  #7f76792847d71f73
+4/prose-9 reader
+  #50a9032b7c60ed34
+4/prose-10 Unicode.property?
+  #8f63bd695b6e1e8c
+4/prose-11 reader
+  #e9822eb63760eaf4
+4/prose-12 reader
+  #70d348cfb431d550
+4/requirement-4 reader
+  #e3be1ac37b281320
+4/prose-15 reader
+  #45aaa44f39929ff9
+4.1/prose-1 reader
+  #b1f6a2c616b78e76
+4.1/prose-2 reader
+  #4b26410ffb92011b
+4.1/prose-3 reader
+  #28f1f4921a489c37
+4.1/prose-4 reader
+  #b0e27a4d8ec16c20
+4.1/prose-5 reader
+  #54baed43f1694717
+4.1/prose-6 reader
+  #5d62399a952cd600
+4.2/prose-2 reader
+  #2adf61ec2e15847d
+4.2/prose-3 out it says what others may consider
+  #f5d094e59a028c69
+4.2/prose-4 reader
+  #c3312cfbc1520b3f
+4.2/requirement-2 reader
+  #1f35b07770353ad0
+5/prose-1 reader
+  #b3783fd95abc84bc
+5/prose-2 out it says what others may consider
+  #e40558c40d473f16
+5/prose-3 out it says what others may consider
+  #bb869e46f97c2431
+5/prose-4 out it says what others may consider
+  #3be7b4beface5624
+5/prose-5 out it says what others may consider
+  #d999f2b9574a33fd
+5/prose-6 reader
+  #5c8b7beef9ef9d22
+5/prose-7 out it says what others may consider
+  #8b3950488336a6ef
+5/prose-8 out it says what others may consider
+  #d5e03d0ae39aa774
+5/prose-9 out it says what others may consider
+  #79de17df4bd08891
+5/prose-10 out it says what others may consider
+  #25a26c77b195864c
+5/prose-11 reader
+  #7b2c89e5da42007b
+5/prose-12 out it says what others may consider
+  #50a1c779806e26c4
+5/prose-13 out it says what others may consider
+  #5572248e2f3a5f44
+5/prose-14 out it says what others may consider
+  #afd26fc2223f2e3e
+5/requirement-2 reader
+  #3e95a875dff14da9
+6/prose-1 reader
+  #86ec1c93cabdcc91
+6.1/prose-2 Unicode.DatabaseTest.values_that_no_line_has
+  #32934cf6a52c5a00
+6.1/prose-4 Unicode.DatabaseTest.values_that_no_line_has
+  #705e052faa6cfb48
+6.1/prose-6 Unicode.DatabaseTest.values_that_no_line_has
+  #c03932a6b2d11763
+6.1/prose-7 reader
+  #4096ead5a3d68440
+6.2/prose-1 reader
+  #b80a31bb2c5538f8
+6.2/requirement-1 reader
+  #fa98fbc88fba6376
+6.3/prose-1 reader
+  #1ee779018ba4f4d0

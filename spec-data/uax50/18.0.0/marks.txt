@@ -1,0 +1,68 @@
+# What makes true what this text says outside of its lists of steps: a unit with its mark, and under it how its words begin
+# (docs/notation.md, "Sentences outside the lists"). `notation web mark` writes the words, and `gen --check` compares them.
+1/prose-1 reader
+  #e5cf3593bf22f178
+1/prose-2 reader
+  #26732b3ad8349a0a
+1/prose-3 reader
+  #d70ea0219f2093b8
+1/prose-4 reader
+  #1580722b4f968b6c
+1/requirement-1 reader
+  #d399361f8a8442e3
+1/requirement-2 reader
+  #d5f7b4245f61d1ff
+1/prose-5 reader
+  #da7f933fcc0a6513
+1/prose-6 reader
+  #7511c728b1982d01
+1/requirement-3 out it says how standards are to be written
+  #eecaa8fd3e924d2b
+1/prose-7 reader
+  #f2eb925171507a9e
+1/requirement-4 reader
+  #7b79b4357c01dbaa
+1/prose-8 reader
+  #95f5b55c67e2ba52
+2/prose-1 reader
+  #f0dbd696846df3b2
+2/prose-2 reader
+  #dbfe76a55916b402
+3.1/prose-1 reader
+  #7359e98521143d46
+3.1/prose-2 reader
+  #95bfe7cd210ab673
+3.1/prose-3 reader
+  #3f7c44f39b15b0fc
+3.2.1/prose-1 reader
+  #03f39b35ed504a82
+3.2.2/prose-1 reader
+  #14b57d109f0697f3
+3.2.2/requirement-1 out it says what others may consider
+  #07edf7e6ec1d77aa
+3.2.2/prose-2 reader
+  #53ff765b4749b99b
+3.2.2/prose-3 reader
+  #f4d71bee8094c15a
+3.2.3/prose-1 reader
+  #2a3228d181e7fb61
+3.2.4/requirement-1 reader
+  #bd5442a98ccdb51b
+3.2.4/prose-1 reader
+  #588557c794c10263
+3.2.4/table-1 reader
+  #5168b0b01e7a7767
+3.2.4/prose-2 reader
+  #7bd109f2b1122b7d
+4/prose-1 reader
+  #44afcd935d2daf35
+4/requirement-1 out it says what others may consider
+  #ad3309816f1fd0cf
+4/requirement-2 out it says what others may consider
+  #6991051685ee9f99
+4/prose-2 reader
+  #412e2ffb34767cf4
+4/table-1 reader
+  #788b4293f0bcb55b
+5/prose-1 reader
+  #0b3704efa9c16dbf

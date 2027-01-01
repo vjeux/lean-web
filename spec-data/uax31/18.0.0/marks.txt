@@ -1,0 +1,262 @@
+# What makes true what this text says outside of its lists of steps: a unit with its mark, and under it how its words begin
+# (docs/notation.md, "Sentences outside the lists"). `notation web mark` writes the words, and `gen --check` compares them.
+1/prose-1 reader
+  #36d818b90bde1315
+1/prose-2 reader
+  #7a35f8f8c5e92d1e
+1/requirement-1 reader
+  #aa063a45c132448f
+1/prose-3 reader
+  #5c318e92ab4cad17
+1/prose-4 reader
+  #2c8c821ba79b069f
+1/prose-5 reader
+  #8b6297195861721d
+1/prose-6 reader
+  #e7f3b2603e831432
+1/prose-7 reader
+  #96dabc9b1799ab87
+1/prose-8 reader
+  #796d20123a76e74e
+1/prose-9 reader
+  #7b29b48343fb2e83
+1/prose-10 reader
+  #2699bc45a5b10eb5
+1/table-1 reader
+  #6322d7cfa7d4793e
+1/prose-11 reader
+  #0d7831e37fd22253
+1.1/prose-1 reader
+  #4f54ff15b0535b1d
+1.1/prose-4 reader
+  #38f4fc942d46d11a
+1.1/requirement-1 reader
+  #44b5e2c9d9678745
+1.1/prose-5 reader
+  #0d0c4b710e72f424
+1.1/prose-6 reader
+  #61b1bae296e4f6c2
+1.1/table-1 reader
+  #9019fa4b127b4c78
+1.1/prose-7 reader
+  #f216b7a1ff532eba
+1.2/requirement-1 out it says what others may consider
+  #7195ea1db43228ed
+1.2/prose-1 reader
+  #ccdb562ad607be22
+1.2/prose-2 reader
+  #ab57533c0685f3aa
+1.2/requirement-2 out it says what others may consider
+  #bee12755c62fe5f1
+1.2/requirement-3 out it says what others may consider
+  #06ba18da9305352a
+1.2/requirement-4 out it says what others may consider
+  #e6376e00d93f8fee
+1.3/requirement-1 out it says what others may consider
+  #cfddf6fa439a2c3f
+1.3/requirement-2 out it says what others may consider
+  #a339d6abf076eb05
+1.3/requirement-3 out it says what others may consider
+  #89dd6c354b6ec492
+1.3/prose-1 reader
+  #b02a55ac4a3707e9
+1.4/prose-1 reader
+  #1cf5e92c23cc515c
+1.4/requirement-1 out it says how standards are to be written
+  #0f2476a676139043
+1.4/requirement-2 out it says how standards are to be written
+  #f6a3298e374e873f
+1.4/requirement-3 out it says how standards are to be written
+  #897fd2c8e2145a82
+1.4/prose-2 reader
+  #c49be38387f95c6f
+1.4/prose-3 reader
+  #16403d94cc7c24df
+1.4/prose-4 reader
+  #1c1b4bfc5777908d
+1.4/prose-5 reader
+  #aaf1665b9df2de34
+1.4/prose-6 reader
+  #b9cf193ea99bde34
+1.4/prose-7 reader
+  #5385f5a656f3a902
+1.4/prose-8 reader
+  #a336c7807004cf9d
+1.4/prose-9 reader
+  #d1bcbdfbb5f22e4a
+1.4/prose-10 reader
+  #51b786109b370a9e
+1.4/prose-11 reader
+  #95147f2e086b612d
+1.4/prose-12 reader
+  #3ab5fe7b56496e15
+1.4/prose-13 reader
+  #5548d3e61346c4ab
+1.4/requirement-4 reader
+  #1fbf0597491dbbcf
+1.4/prose-14 reader
+  #deef7c17a16d944c
+1.5/prose-1 reader
+  #46ac71da3d79a16d
+2/prose-1 reader
+  #5877e80d688c065b
+2/prose-2 reader
+  #d14acfcb1f4a6052
+2/requirement-1 out it says what others may consider
+  #9c7c667b27f2ce0b
+2/prose-5 reader
+  #8d00566d8c0dfa4c
+2/prose-6 reader
+  #46f6af4c2b8859b6
+2/prose-7 reader
+  #294a23ae0e4a1f40
+2/prose-8 reader
+  #e9e897009c69e085
+2/prose-9 reader
+  #615cac54df0fa567
+2/requirement-2 out it says what others may consider
+  #5859255be48694bc
+2/requirement-3 out it says what others may consider
+  #3052dc9bd5949075
+2/requirement-5 out it says what others may consider
+  #dd45f5ab96c690be
+2/requirement-6 out it says what others may consider
+  #60998cc114b20100
+2/requirement-7 out it says what others may consider
+  #5d6f1f353abff0ca
+2/prose-12 out it says what others may consider
+  #3edef2ceddd50aa5
+2/prose-13 out it says what others may consider
+  #f08e918e1f0d0216
+2/prose-14 out it says what others may consider
+  #dddd1f6942d43578
+2/requirement-8 out it says what others may consider
+  #131b98d1c18d6fb3
+2/requirement-9 out it says what others may consider
+  #43514b5cdbb1d249
+2/requirement-10 out it says what others may consider
+  #20e3aa1386890bbe
+2/prose-15 reader
+  #5f4194e476770e54
+2/table-2 reader
+  #9c2419a779464ea2
+2/requirement-11 out it says what others may consider
+  #b8fd9a3199a3d607
+2/prose-16 reader
+  #dc139842d2fcd15d
+2/prose-17 reader
+  #b9f2bce8974aa1f8
+2/prose-18 reader
+  #67ad0bc19f59e6d8
+2/prose-19 reader
+  #9a9727ffe7d5984c
+2/prose-20 reader
+  #e209e3fd22357f3e
+2/prose-21 reader
+  #5cf93cc1674f536f
+2/requirement-12 out it says what others may consider
+  #2a9d41b7dc9eef53
+2/requirement-13 out it says what others may consider
+  #affc55eab6337294
+2/requirement-14 out it says what others may consider
+  #f6bf21c36710ce9d
+2/prose-22 reader
+  #dae9a9e5197ef4bd
+2/requirement-15 reader
+  #98534c9b0a4f248e
+2/requirement-17 out it says what others may consider
+  #31fa7f51a90dfdfd
+2.2/requirement-1 out it says what others may consider
+  #076d0e854cc51942
+2.3/requirement-1 reader
+  #e919e0193a3afb16
+2.3/prose-1 reader
+  #9c3cf1274ad50067
+2.3/requirement-3 out it says what others may consider
+  #82e4c86b96f37c90
+2.3/prose-2 reader
+  #f9aca851d1517b90
+2.3/prose-4 reader
+  #40286d825fe9e934
+2.3/prose-5 reader
+  #ed92987f8405b4c8
+2.3/prose-6 reader
+  #1800c71f56da476c
+2.5/prose-1 reader
+  #68120a59799bfa6f
+2.5/prose-2 reader
+  #af0e90be6d0071b6
+2.5/prose-4 reader
+  #42b461f306a91449
+2.5/prose-5 reader
+  #d5affb5f91256789
+2.5/prose-7 reader
+  #4efaf900e77d4d62
+2.5/prose-8 reader
+  #2aabe49378314619
+2.5/prose-9 out it says what others may consider
+  #df3487d64cb6158f
+4/requirement-1 reader
+  #ddb7325453a322fd
+4/prose-1 reader
+  #23d071ea52349571
+4/requirement-2 Unicode.property?
+  #bbe1bba1fef8fa1b
+4/requirement-4 out it says what others may consider
+  #afc68c42a867c051
+4/prose-2 reader
+  #a353c10d22f8b71b
+4.1/prose-1 reader
+  #1e9586097cb19ad1
+4.1/requirement-1 out it says what others may consider
+  #ddce4308ac5af405
+4.1/requirement-2 out it says what others may consider
+  #573532c43dcaffc5
+4.1/requirement-3 out it says what others may consider
+  #8a96f0265e7f24ba
+4.1/requirement-4 out it says what others may consider
+  #eb0a296255326770
+4.1/prose-10 out it says what others may consider
+  #9cf375e7b16fe83e
+4.1/prose-12 reader
+  #8b71741424461556
+4.1/prose-13 reader
+  #b924efe3970c28d0
+5/requirement-1 out it says what others may consider
+  #c7e68e3e9ba2df04
+5/prose-1 out it says what others may consider
+  #1d964971be3ac7c5
+5/requirement-2 out it says what others may consider
+  #a5eba329bf8c3ada
+5/requirement-3 out it says what others may consider
+  #f1bc34c290f8bb62
+5/requirement-4 out it says what others may consider
+  #9d496a769bbe2217
+5/requirement-5 out it says what others may consider
+  #4f9cf3928e516a78
+5/requirement-6 Unicode.Database.caselessKey
+  #ce834ef39a096adb
+5/requirement-7 out it says what others may consider
+  #dd0eb96db4058620
+5.1/prose-1 Unicode.property?
+  #0c0b6868a6bfc071
+5.1.3/prose-2 reader
+  #e5236ca4c2adcbe8
+5.1.3/prose-4 reader
+  #c7068614ac986fd0
+5.1.3/prose-7 reader
+  #3d4ed08a7b912c90
+5.1.3/prose-9 reader
+  #9d52e74edc0fb5b2
+5.1.3/prose-10 out it says what others may consider
+  #c6b97a2f2b35e8d4
+5.1.3/requirement-1 reader
+  #3e4f1f247f93dec2
+5.1.3/prose-12 reader
+  #bad6d8ea29cb96ea
+5.1.3/requirement-2 out it says what others may consider
+  #4bf3cac6119daf9b
+5.1.3/requirement-3 out it says what others may consider
+  #1c93eec2c1b45acf
+5.1.3/prose-13 Unicode.Database.toNFKCCasefold
+  #93cbe897e9735936

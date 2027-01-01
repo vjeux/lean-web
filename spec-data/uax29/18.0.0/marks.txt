@@ -1,0 +1,294 @@
+# What makes true what this text says outside of its lists of steps: a unit with its mark, and under it how its words begin
+# (docs/notation.md, "Sentences outside the lists"). `notation web mark` writes the words, and `gen --check` compares them.
+1/prose-1 reader
+  #7b7b8b0edae89fd0
+1/requirement-1 reader
+  #a3856857ff2a5452
+1/prose-2 reader
+  #309018484ce9a0aa
+1/prose-3 reader
+  #b82f7c2cb5792d75
+1/requirement-2 reader
+  #cef087df7478949e
+1/prose-4 reader
+  #13215d53d8803359
+1/requirement-3 reader
+  #eddeb6176adc040b
+1.1/prose-1 reader
+  #7aaf8d02dbd51492
+1.1/prose-2 reader
+  #6fe7c9de7511aa64
+1.1/prose-3 reader
+  #e7cfdce413d0be8b
+1.1/prose-4 reader
+  #9992f6751e574bc3
+1.1/prose-5 reader
+  #0266383f058fbd93
+1.1/prose-6 reader
+  #89c0d399c6ff484f
+1.1/prose-7 reader
+  #52114bf92826fb75
+1.1/prose-8 reader
+  #aa117660fc69e3d8
+1.1/prose-10 reader
+  #f44875f8dac85938
+1.1/prose-11 reader
+  #cd93785edffbc107
+1.1/prose-14 head
+  #f6966086b3038662
+1.1/prose-15 reader
+  #5ad7a7bd4eb50365
+1.1/prose-16 reader
+  #e4e1f9e7d1a96391
+2/prose-1 reader
+  #ef544af31a0f6564
+2/prose-3 reader
+  #3069f41cb22c10d6
+2/requirement-4 out it says what others may consider
+  #89af9e4e48ef43df
+2/prose-10 reader
+  #f9aca851d1517b90
+2/prose-12 out it says what others may consider
+  #8b68f82b76e0eaf7
+3/prose-1 reader
+  #932c7d862ab27a3a
+3/requirement-1 reader
+  #058a78b3735ce551
+3/requirement-2 reader
+  #25b3619ec1857764
+3/requirement-3 reader
+  #6eb780885c765c49
+3/prose-2 out it is about a user interface, which no program can see
+  #ff8e002f17f4256f
+3/requirement-5 out it says what others may consider
+  #4adcd798784afd87
+3/requirement-6 reader
+  #3637b7d3cc9ccd40
+3/requirement-7 out it is about a user interface, which no program can see
+  #eaf6dafd94797cf8
+3/requirement-8 out it is about a user interface, which no program can see
+  #945d5d0c039d2880
+3/prose-3 reader
+  #de172abd3505d5db
+3/prose-4 reader
+  #b87639e8f29a6400
+3/prose-5 reader
+  #24ef8248d1e6ba63
+3/prose-6 reader
+  #25de0af73b355ff4
+3/prose-9 reader
+  #6882f55999e31885
+3/requirement-11 out it says what others may consider
+  #c22a7302aa41e263
+3/requirement-12 reader
+  #a6b3596d0a94ac08
+3/requirement-13 out it is about a user interface, which no program can see
+  #7584356f80118801
+3/requirement-14 out it says what others may consider
+  #9b1f7f76fe116d18
+3/prose-12 reader
+  #9b70d19f714d82af
+3/requirement-15 reader
+  #21d04d9a7979f10d
+3/prose-13 reader
+  #981d9897f65494b9
+3/prose-14 reader
+  #1f17ea57d2412806
+3/prose-15 reader
+  #87edee89582107ea
+3/prose-16 reader
+  #b6880a7becbb55f1
+3/prose-17 reader
+  #faa0f80a3b84f804
+3.1/prose-1 Unicode.property?
+  #5de131555a21040c
+3.1/prose-2 reader
+  #6273c4fa8d19c787
+3.1/prose-3 reader
+  #8d57c475f10123f6
+3.1.1/requirement-2 out it says how standards are to be written
+  #9483836d1a98e727
+3.1.1/prose-1 reader
+  #f9aca851d1517b90
+3.1.1/prose-2 reader
+  #ea4640a1c8defdd3
+3.1.1/prose-3 reader
+  #ec599c2cb272b5cf
+4/requirement-1 out it is about a user interface, which no program can see
+  #803c048dc9892d08
+4/prose-1 reader
+  #b72caee1b4745880
+4/prose-2 reader
+  #6af3f96a9155f25e
+4/prose-3 reader
+  #0d20bfb2aab6c085
+4/prose-9 reader
+  #6293a75a20334bd1
+4/requirement-2 out it is about a user interface, which no program can see
+  #646cdccbaa3de36f
+4/requirement-3 out it is about a user interface, which no program can see
+  #bd7005d6fba2839a
+4/prose-10 reader
+  #9d66d7bc2c7351fa
+4/requirement-4 out it says what others may consider
+  #b11faaba0b7c82cd
+4/prose-11 reader
+  #889555f67d812e5e
+4/requirement-5 reader
+  #b65af7d9f1d47f8f
+4/prose-12 reader
+  #ebea2817b73a5578
+4/requirement-7 reader
+  #075e5ff3bb07aa46
+4.1/prose-1 Unicode.property?
+  #4c601c8ece14eefc
+4.1/prose-2 reader
+  #6e3365b7cff91906
+4.1/prose-3 reader
+  #cd23527eacc01045
+4.1.1/prose-2 reader
+  #9672f47b702059f0
+4.2/prose-1 reader
+  #cdac98f73a575f2f
+4.2.1/prose-1 reader
+  #07e070b315e6a6fc
+4.2.1/requirement-1 out it says what others may consider
+  #c2e2dc73caff6ab3
+4.2.2/requirement-1 out it says what others may consider
+  #4135dadbae6a51b6
+4.2.2/table-1 out it says what others may consider
+  #acd69524bba10d73
+4.2.2/prose-1 out it says what others may consider
+  #bd72509322674e70
+4.2.4/requirement-1 out it says what others may consider
+  #feb41836cb46f330
+4.2.4/requirement-2 out it says what others may consider
+  #7abaa1d405f8734c
+4.2.5/requirement-1 out it says what others may consider
+  #d8a024ba8a447fc4
+4.2.5/requirement-2 out it says what others may consider
+  #5c6a550a62828415
+4.2.5/prose-1 out it says what others may consider
+  #461d2ae7499ca798
+4.2.5/prose-2 out it says what others may consider
+  #245788fd4017b403
+4.2.5/prose-3 out it says what others may consider
+  #72a65d69c829e63b
+4.2.5/prose-4 out it says what others may consider
+  #a3cc889c2529b3e9
+4.2.6/requirement-2 out it says what others may consider
+  #c56ee058f335b10c
+4.2.6/prose-2 out it says what others may consider
+  #2e59cf72b99b00bd
+4.2.6/prose-3 out it says what others may consider
+  #dcc0412e37bff9d4
+4.2.6/requirement-3 out it says what others may consider
+  #fcc4d2046fd07644
+4.2.6/requirement-4 out it says what others may consider
+  #0491ca13bd4c24e4
+4.2.6/prose-4 out it says what others may consider
+  #2d7fd962e70d6388
+4.2.6/prose-5 out it says what others may consider
+  #76a9e48d75bb60f8
+5/prose-1 reader
+  #210d40abdd135d2c
+5/prose-2 reader
+  #66a712bed9d67cf2
+5/table-1 reader
+  #c1b984c2c6b55ce3
+5/table-2 reader
+  #cb32078c325361df
+5/prose-3 reader
+  #2bdabafdac2af0c1
+5.1/prose-1 Unicode.property?
+  #d56bae0a3e8a8e5f
+5.1/prose-2 reader
+  #4f1955fa81439ca5
+5.1/prose-3 reader
+  #8806cc17612c8235
+5.1.1/prose-2 reader
+  #a5940423cd3dd546
+5.1.1/prose-3 reader
+  #f9aca851d1517b90
+5.1.1/requirement-2 reader
+  #7d5f472220463a0c
+5.1.1/prose-6 reader
+  #2ca917013d1022a7
+5.1.1/prose-7 reader
+  #9aec13c85035d8db
+5.1.1/prose-8 reader
+  #359645ad646c6b4d
+6.2/prose-3 reader
+  #f4ee378362a2a15f
+6.3/requirement-1 out it says what others may consider
+  #0ef1945055dc6469
+6.3/prose-1 out it says what others may consider
+  #991152c77fdab0ea
+6.3/prose-2 out it says what others may consider
+  #af5f505b3fd16492
+6.4/prose-1 out it says what others may consider
+  #ba8113f24556e58b
+6.4/prose-2 out it says what others may consider
+  #ce53bd94685390f8
+6.4/requirement-1 out it says what others may consider
+  #5515d76da614428a
+6.4/prose-3 out it says what others may consider
+  #65238ef0dbb4edef
+6.4/requirement-2 out it says what others may consider
+  #7d0f247873fe2a21
+6.5/prose-1 out it says what others may consider
+  #f9ca4b91c18ab8ed
+6.5/prose-2 out it says what others may consider
+  #e6a8618594be1061
+6.5/prose-3 out it says what others may consider
+  #c629fb71c9cc1722
+7/prose-1 reader
+  #67f39f9457780b74
+7/prose-3 reader
+  #9fcb075211ba0fb0
+7/prose-4 reader
+  #addab1285dce295c
+7/requirement-1 reader
+  #52c1be9b5696bf25
+7/prose-5 reader
+  #cc7b00833def5995
+7/prose-6 reader
+  #ce2ad87490410051
+7/prose-7 reader
+  #5295d83c63621bd0
+7/prose-8 reader
+  #e2d369e0fcc28dd2
+7/prose-9 reader
+  #b213b7b2c0ed8edf
+7/prose-10 reader
+  #c61b0bba4dc9db4c
+7/prose-11 reader
+  #424ea34b4953e33c
+7/prose-12 reader
+  #67dfadd4764d51f9
+7/requirement-2 reader
+  #7c83957d5c016a24
+8/prose-1 reader
+  #97024f45e1cb1f3a
+8/prose-5 reader
+  #de9f0fdc8538469c
+8.1/prose-1 Unicode.Database.isSyllableBlock
+  #663937a1bed2eb2c
+8.1/prose-2 Unicode.Database.isSyllableBlock
+  #abe152f067eb731b
+8.1/requirement-1 Unicode.NormalizationTest.syllable_blocks_are_as_defined
+  #7c895b1e17a5a436
+8.1/requirement-2 Unicode.NormalizationTest.syllable_blocks_are_as_defined
+  #8144fed81ce63470
+8.1/prose-3 Unicode.Database.isSyllableBlock
+  #32d0f44ba1ba2893
+8.1/prose-4 Unicode.Database.isSyllableBlock
+  #dec89045adc2328f
+8.1/prose-5 Unicode.Database.isSyllableBlock
+  #aa76d6b9c8cbb488
+8.1/prose-8 out it says what others may consider
+  #f68e7fe68ea259f4
+8.2/prose-2 reader
+  #be07363275e4e967
+8.2/prose-5 reader
+  #6efce2838bd324ca
