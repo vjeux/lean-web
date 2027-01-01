@@ -1503,10 +1503,10 @@ theorem collect_takes {roots : List Ref} {chosen : List (Value M)} {registries :
 
 /-- §9.9.2: everything in `S` is out of reach. "In practice, engines use conservative approximations such as reachability" for the second condition of liveness, "There exists a valid
 future hypothetical WeakRef-oblivious execution with respect to _S_ that observes the identity of any value in _S_." `taken_is_out_of_reach` says that a collection takes such values only.
-That no execution (`Liveness.ObliviousReaches`) gets to one of them again is not proved, so the sentences about liveness are open. A proof needs
-- what it is to observe the identity of a value: that an activation of the execution has it in a local;
-- for every kind of step (`Step`) and every primitive (`Prim.run`), that whatever is alive after it was alive before, or is new;
-- of the host, that it gives nothing which was out of reach;
+That no run gets to one of them after the collection is `Ecma.Machine.Addresses.never_again`. That no execution which is oblivious to them observes one before it (`Liveness.ObliviousReaches`) is not
+proved, so the sentences about liveness are open. A proof needs
+- what it is to observe the identity of a value: to compare it, and not to have it in a local, for the loops of `has`, `add` and `delete` of a WeakSet have each member in one;
+- a walk as that of `never_again`, from the configuration before the collection, in which what is held weakly is still there;
 - `alive_of_keptAlive` for every agent. It speaks of the one that collects, and the sentence of any agent's [[KeptAlive]] List. -/
 def IsOutOfReach (home : Name) (σ : M.Store) (roots : List Ref) (S : Value M → Prop) : Prop := ∀ v, S v → ∀ o ∈ v.refs, ¬Alive home σ roots o
 
