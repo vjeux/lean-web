@@ -118,25 +118,29 @@ theorem states_are_those_of_the_table : Gen.annotationStates.all (fun one => one
 /-! ## Windows and icons -/
 
 /-- What a window for an annotation shows (12.5.6.2, 0x051b906e; 12.5.6.4, 0x9d20f369; 12.5.6.7 to 12.5.6.13: 0xafaf029e, 0xac6d43bc): its
-place, its title, its text, its color, and whether it is open at first (tables 175 and 186: 0xd6446055, 0xbdc9522f). -/
+place, its title, its text, when it was changed last, its color, and whether it is open at first (tables 175 and 186: 0xd6446055, 0xbdc9522f). -/
 structure Window where
   area : Option Rectangle
   title : String
   text : String
+  /-- `RC`, as it is in the file (`richText?`). -/
+  rich : Option String
+  /-- `M`, a date where it is written like one, and otherwise any text (table 166). -/
+  changed : Option String
   color : Option Color
   isOpen : Bool
 
 /-- The window of an annotation: that of its `Popup`, whose parent says what is in it (12.5.6.14, 0x92ca65b0; table 186: 0xe3296eb9,
 0x2c27ce88) and what stands above it (table 172, 0x9a32a00b). A free text and a watermark have none (12.5.6.6, 0x3833824f; 12.5.6.22,
 0x35e51124), nor have links, fields and what plays. -/
-def window? (annotation : Annotation) (place : Place) (all : List Annotation) : Option Window :=
+def window? (annotation : Annotation) (place : Place) (all : List Annotation) (limits : Limits := {}) : Option Window :=
   if !annotation.isMarkup || ["FreeText", "Sound", "Projection"].contains annotation.type then none
   else
     let popup := (((place.find? annotation.entries "Popup").map place.follow).map Object.entries).getD []
     let of (key : String) := ofGroup? place all annotation key
     some {
       area := (place.find? popup "Rect").bind place.rectangle?, title := (textOf? (of "T")).getD ""
-      text := (textOf? (of "Contents")).getD ""
+      text := (textOf? (of "Contents")).getD "", rich := (Action.longText? place (of "RC") limits).toOption.join, changed := textOf? (of "M")
       color := color? place (of "C"), isOpen := flagOf ((place.find? popup "Open").map place.follow)
           || flagOf (annotation.value? place "Open") }
 
@@ -236,7 +240,8 @@ def title? (annotation : Annotation) (place : Place) : Option String :=
   textOf? (Gen.ScreenAnnotation.get place annotation.entries Gen.ScreenAnnotation.T)
 
 /-- A text with a style of its own, as XHTML (table 172, `RC`, 0x76b71fda), and the style that holds where it says nothing (table 177,
-0x51495324). What they mean is in the specification of XFA 3.3, and nobody reads that here: a viewer shows the plain text beside it. -/
+0x51495324). What they mean is in the specification of XFA 3.3, and nobody reads that here: whoever shows a window has both texts
+(`Window.rich`), and can show the plain one (`docs/open-points.md`). -/
 def richText? (annotation : Annotation) (place : Place) (limits : Limits := {}) : Except Stop (Option (String × String)) := do
   let some text ← Action.longText? place (place.find? annotation.entries "RC") limits | return none
   return some (text, (textOf? (Gen.FreeTextAnnotation.get place annotation.entries Gen.FreeTextAnnotation.DS)).getD "")

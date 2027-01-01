@@ -44,10 +44,10 @@ def overflows (session : Session) (viewer : Viewer) (form : Form) (field : Field
   let place := session.file.place
   let some page := (← session.file.pages)[session.page]? | return false
   let context := page.context session.file viewer.reading {} ⟨0, 0, 0, 0⟩
-  let some appearance ← field.textAppearance? place annotation.entries context.limits | return false
+  let appearance ← field.textAppearance place annotation.entries context.limits
   let isMultiline := field.has place "Multiline"
   if appearance.size = 0 && !isMultiline then return false
-  let fonts := (((place.find? (form.resources place) "Font").map place.follow).map Object.entries).getD []
+  let fonts := (((place.find? (withFont place (form.resources place) appearance.font) "Font").map place.follow).map Object.entries).getD []
   let some object := place.find? fonts appearance.font | throw (.wrong ⟨0, .font⟩)
   let font ← Font.read place context.predefined object context.limits
   let program ← context.program font
@@ -86,7 +86,8 @@ def types (session : Session) (viewer : Viewer) (widget : Nat × Nat) (text : St
   return (some { widget, value := [("V", Write.text text)] }, after, effects)
 
 /-- The value of a field that a user has finished with (tables 199 and 224: 0xeea8163b, 0x3657baef, 0x7dd1690c, 0x5ac81e6b): `V` of the field
-is asked about it, then it is the field's, then the fields that are computed from others are, and then `F` says how it is to look. -/
+is asked about it, then it is the field's, then the fields that are computed from others are, and then `F` says how it is to look: whoever runs that
+script gives its text to `shows`, and until then the field shows its value as it is. -/
 def commits (session : Session) (viewer : Viewer) (draft : Draft) : Except Stop (Session × List Effect) := do
   let some (form, field, _) ← session.filled? viewer draft.widget | return (session, [])
   let (session, asked) ← session.triggered viewer field.entries [.validate]
@@ -95,6 +96,16 @@ def commits (session : Session) (viewer : Viewer) (draft : Draft) : Except Stop 
     fields := form.fields.map fun one => if one.isSame field then next else one }
   let (session, formatted) ← session.triggered viewer field.entries [.format]
   return (session, asked ++ computed ++ formatted)
+
+/-- The document after the script `F` has said how the value of a field is to look (table 199: 0x3657baef, 0xf3d1c5f0): all widgets of the field are made
+anew with this text, and its value stays. -/
+def shows (session : Session) (viewer : Viewer) (widget : Nat × Nat) (text : String) : Except Stop Session := do
+  let file := session.file
+  let some page := (← file.pages)[session.page]? | return session
+  let some annotation := (page.annotations file).find? (·.identifier = some widget) | return session
+  let some (form, field, _) ← session.fieldOf? viewer annotation | return session
+  let context := page.context file { viewer.reading with occasion := .view } {} ⟨0, 0, 0, 0⟩
+  return { session with file := ← file.withLooks context form (·.isSame field) (some text) }
 
 /-- Options of a choice field that a user chooses, by their places (`Field.chosen`). The value is the field's at once where the field says so
 (table 233, `CommitOnSelChange`: 0x5c90a19a, 0x11b7850f), and otherwise when the user leaves it (0x2d0b760e): then it comes out as a draft. -/
@@ -194,11 +205,13 @@ structure Used where
   seen : List Nat := []
 
 /-- What a user does: a click, a text typed into a widget or options chosen there, leaving the one that has the focus, changing another annotation,
-switching a group of optional content or choosing another configuration of it, scrolling to other pages, and something with the whole document. -/
+switching a group of optional content or choosing another configuration of it, scrolling to other pages, and something with the whole document. What a
+script says of the look of a field comes between them. -/
 inductive Event where
   | click (p : Point)
   | type (widget : Nat × Nat) (text : String)
   | choose (widget : Nat × Nat) (which : List Nat)
+  | look (widget : Nat × Nat) (text : String)
   | leave
   | edit (annotation : Nat × Nat) (edit : Edit)
   | switch (group : Group) (isOn : Bool)
@@ -228,6 +241,7 @@ def Used.after (used : Used) (viewer : Viewer) (event : Event) : Except Stop (Us
     return ({ used with session }, first ++ effects)
   | .type widget text => filling widget (·.types viewer widget text)
   | .choose widget which => filling widget (·.chooses viewer widget which)
+  | .look widget text => return ({ used with session := ← used.session.shows viewer widget text }, [])
   | .leave => used.withFocus viewer none
   | .edit annotation edit => return ({ used with session := ← used.session.edits viewer annotation edit }, [])
   | .switch group isOn => return ({ used with session := used.session.switchesGroup viewer group isOn }, [])

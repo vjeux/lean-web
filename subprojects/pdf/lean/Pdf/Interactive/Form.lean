@@ -144,15 +144,18 @@ def field? (form : Form) (name : String) : Option Field := form.fields.find? (·
 
 /-- The fields that a list means (12.7.6.2: 0x6cb05666, 0xc72272ec, 0x1f7df55d): by an object or by a name, each with all that are below it;
 all where there is no list, and with the flag all others. Tables 239 to 242: 0x73e509e2, 0x081263cd, 0x465a063c, 0x4dab390d, 0xe97026f0,
-0xeceac3db. -/
-def chosen (form : Form) (place : Place) (list : Option Object) (isExcluding : Bool) : List Field :=
+0xeceac3db. In Chromium's viewer a name means only the first field at or below it, and an object none; a list in which nothing is a field is none. -/
+def chosen (form : Form) (place : Place) (list : Option Object) (isExcluding : Bool) (profile : Profile := .standard) : List Field :=
   match list with
   | some (.array items) =>
-    let isListed (field : Field) : Bool := items.any fun item => match place.follow item with
+    let isMeant (item : Object) (field : Field) : Bool := match place.follow item with
       | .string name => let name := textOf name; field.name == name || field.name.startsWith (name ++ ".")
-      | .dictionary entries => (field.identifier.isSome && place.identifier? item = field.identifier) || field.above.contains entries
+      | .dictionary entries => profile != .chromium && ((field.identifier.isSome && place.identifier? item = field.identifier) || field.above.contains entries)
       | _ => false
-    form.fields.filter fun field => isListed field != isExcluding
+    if profile = .chromium then
+      let listed := items.filterMap fun item => form.fields.find? (isMeant item)
+      if listed.isEmpty then form.fields else form.fields.filter fun field => listed.any (·.isSame field) != isExcluding
+    else form.fields.filter fun field => items.any (isMeant · field) != isExcluding
   | _ => form.fields
 
 end Form
@@ -284,8 +287,8 @@ end Field
 
 /-! ## The appearance of text (12.7.4.3) -/
 
-/-- What the string `DA` sets: its operators, the font by its name, and the size, where 0 asks for one that fits (0x6360ded9,
-0x82c0cee4). -/
+/-- What the string `DA` sets: its operators, the font by its name, and the size, where 0 asks for one that fits
+(0x82c0cee4). -/
 structure TextAppearance where
   operators : ByteArray
   font : String
@@ -311,7 +314,8 @@ def read (bytes : ByteArray) (quadding : Nat) (limits : Limits := {}) : Except S
   let fontOf : List Object × String → Option (String × Rat)
     | ([.name font, size], "Tf") => size.number?.map (font, ·)
     | _ => none
-  let some (font, size) := all.reverse.findSome? fontOf | throw (.wrong ⟨0, .operands "Tf"⟩)
+  -- A string without `Tf` has Helvetica in a size that fits, as in both viewers (`docs/spec-issues/pdf-font-of-a-field.md`).
+  let (font, size) := (all.reverse.findSome? fontOf).getD ("Helvetica", 0)
   let matrix := all.findSome? fun (operands, operator) => if operator == "Tm" then match operands.mapM Object.number? with
     | some [a, b, c, d, e, f] => some ⟨a, b, c, d, e, f⟩
     | _ => none else none
@@ -325,9 +329,9 @@ def decimal (x : Rat) : String :=
   let digits := toString (n.natAbs % 10000)
   (if n < 0 then "-" else "") ++ toString (n.natAbs / 10000) ++ "." ++ String.ofList (List.replicate (4 - digits.length) '0') ++ digits
 
-/-- One line of text: the code of each of its characters, and how wide it is at size 1. -/
+/-- One line of text: the code of each of its characters with its width, and how wide it is together, at size 1. -/
 structure TextLine where
-  codes : List ByteArray
+  codes : List (ByteArray × Rat)
   width : Rat
   /-- It is one of the options that are chosen. -/
   isChosen : Bool := false
@@ -352,7 +356,7 @@ resources those of the form (0x07eeab95). `leading` is the height of a line and 
 an option looks that is chosen is a choice of ours. -/
 def FieldText.content (text : FieldText) (appearance : TextAppearance) (width height leading descent padding : Rat) : ByteArray :=
   let size := if appearance.size = 0 then text.autoSize (width - 2 * padding) (height - 2 * padding) leading else appearance.size
-  let hex (codes : List ByteArray) : String := "<" ++ String.join ((codes.flatMap ByteArray.toList).map fun c =>
+  let hex (codes : List (ByteArray × Rat)) : String := "<" ++ String.join ((codes.flatMap (·.1.toList)).map fun c =>
     String.ofList [Nat.digitChar (c.toNat / 16), Nat.digitChar (c.toNat % 16)]) ++ ">"
   let at' (line : TextLine) : Rat := match appearance.quadding with
     | 1 => (width - line.width * size) / 2
@@ -366,9 +370,12 @@ def FieldText.content (text : FieldText) (appearance : TextAppearance) (width he
   let chosen := String.join (text.lines.mapIdx fun i line => if !line.isChosen then ""
     else s!"0.6 0.75 0.85 rg 0 {decimal (first - i * leading * size - descent * size)} {decimal width} {decimal (leading * size)} re f\n")
   let shown := match text.cells, text.lines with
-    | some cells, line :: _ => String.join (line.codes.mapIdx fun i code =>
-        let cell := width / max 1 (cells : Rat)
-        s!"{matrix (cell * i + cell / 4) first} {hex [code]} Tj\n")
+    -- Each character is in the middle of its cell, and `Q` is for whole cells (`docs/open-points.md`).
+    | some cells, line :: _ =>
+      let cell := width / max 1 (cells : Rat)
+      let free := cells - line.codes.length
+      let before := match appearance.quadding with | 1 => free / 2 | 2 => free | _ => 0
+      String.join (line.codes.mapIdx fun i (code, width) => s!"{matrix (cell * (before + i) + (cell - width * size) / 2) first} {hex [(code, width)]} Tj\n")
     | _, lines => String.join (lines.mapIdx fun i line => s!"{matrix (at' line) (first - i * leading * size)} {hex line.codes} Tj\n")
   let font : ByteArray := ⟨((Write.object? (.name appearance.font)).getD []).toArray⟩
   s!"/Tx BMC\nq\n{chosen}BT\n".toUTF8 ++ appearance.operators ++ "\n".toUTF8 ++ font
@@ -569,25 +576,47 @@ def Submission.contentType? (submission : Submission) : Except Stop (Option Stri
 /-- A bit of a flag word, by its number from 1 on (12.7.6.2: 0x429bd472, 0x60a1ae62; 12.7.6.3, 0x07830c17). -/
 def flagBit (object : Option Object) (bit : Nat) : Bool := (object.bind Object.flags?).any (·.testBit (bit - 1))
 
+/-- Whether a field has a value for Chromium's viewer when a form is sent: a text or a name of its own that isn't empty. -/
+def Field.hasOwnText (field : Field) (place : Place) : Bool := match (place.find? field.entries "V").map place.follow with
+  | some (.string bytes) => bytes.size != 0
+  | some (.name name) => name != ""
+  | none | some .null | some (.array _) | some (.dictionary _) | some (.stream ..) => false
+  | some _ => true
+
+/-- The fields that an action would send and that have to have a value then, but have none (table 227, `Required`, 0x1f2bc26d): while there are some
+nothing is sent. Buttons have one always, their state or none at all. In Chromium's viewer a list and a check box need none, and a text that is empty is
+none (`docs/disagreements.md`). -/
+def Form.withoutValues (form : Form) (place : Place) (action : Dictionary) (profile : Profile := .standard) : List Field :=
+  let get := Gen.SubmitFormAction.get place action
+  let isExcluding := ((get Gen.SubmitFormAction.Flags).bind Object.flags?).any (Flag.isSet Gen.submitFormFlags "Include/Exclude")
+  (form.chosen place (get Gen.SubmitFormAction.Fields) isExcluding profile).filter fun field =>
+    let type := field.type place
+    field.has place "Required" && !field.has place "NoExport" && if profile = .chromium
+      then !(type == "Btn" && !field.has place "Radio" || type == "Ch" && !field.has place "Combo") && !field.hasOwnText place
+      else type != "Btn" && (field.value? place).isNone
+
 /-- What a submit-form action sends (12.7.6.2; tables 239 and 240). A field that is not to leave the document does not (0x7d7d3ebb). A push
 button has no value, but in FDF the look of its widget, and only if the action says itself which fields it sends (0x906246b3). A field that
 names a file sends nothing in XFDF (0xe8da4486). With the flag for the whole document no other one counts but that for `GET`
-(0xc02a159b). -/
+(0xc02a159b). Chromium's viewer always sends FDF by `POST`, with the names of fields without a value and without push buttons, and looks at no flag
+but the first one (`docs/disagreements.md`). -/
 def Form.submission (form : Form) (place : Place) (action : Dictionary) (click : Option (Rectangle × Raster.Point))
-    (limits : Limits := {}) : Except Stop Submission := do
+    (limits : Limits := {}) (profile : Profile := .standard) : Except Stop Submission := do
   let get := Gen.SubmitFormAction.get place action
-  let has (name : String) : Bool := ((get Gen.SubmitFormAction.Flags).bind Object.flags?).any (Flag.isSet Gen.submitFormFlags name)
+  let has (name : String) : Bool := if profile = .chromium && name != "Include/Exclude" then name == "IncludeNoValueFields"
+    else ((get Gen.SubmitFormAction.Flags).bind Object.flags?).any (Flag.isSet Gen.submitFormFlags name)
   let format : SubmitFormat := if has "SubmitPDF" then .pdf (has "GetMethod") else if has "XFDF" then .xfdf
     else if has "ExportFormat" then .html (has "GetMethod") else .fdf
   let list := get Gen.SubmitFormAction.Fields
   let fields := if format matches .pdf _ then []
-    else (form.chosen place list (has "Include/Exclude")).filter fun field => !field.has place "NoExport"
+    else (form.chosen place list (has "Include/Exclude") profile).filter fun field => !field.has place "NoExport"
+      && (profile != .chromium || !(field.type place == "Btn" && field.has place "Pushbutton") && (!field.has place "Required" || field.hasOwnText place))
   let isFdf := format = .fdf
   let value (field : Field) : Except Stop (Option SubmittedValue) := match field.type place with
     | "Btn" => return if field.has place "Pushbutton" then (if !isFdf || list.isNone then none
         else (field.widgets.findSome? fun (_, widget) => (place.find? widget "AP").map place.follow).map fun own => .appearance own.entries)
       else match field.value? place with
-        | none => none
+        | none => if profile = .chromium then some (.state "Off") else none
         -- 12.7.5.2.3, 0xa5090bbf: with `Opt` it is one of its texts.
         | some value => if (place.find? field.entries "Opt").isSome then some (.text (field.exportValue place))
           else some (.state (nameIn (some value) "Off"))

@@ -4,7 +4,8 @@
 //! The input of a case is `page` with the objects of a file in one line, which begin with the catalog; the file around them is made here. What each profile
 //! gives are the pixels of its first page, one for a unit of its space, from above. `after` with a list in front of the objects has what somebody does first
 //! (`Pdf.Run.Events`), and then the pixels of the page that is shown; and `fields` with such a list gives each field with its value, `a = abc`, where a field
-//! without a name has the number of its object. `error` in place of a picture is for a page that is refused.
+//! without a name has the number of its object. `printed` has the pixels of a page on paper, and `submits` with such a list says what the last thing of it
+//! sends: `nothing`, or the format and the names of the fields, `fdf a b`. `error` in place of a picture is for a page that is refused.
 //!
 //! ```text
 //! page 1 0 obj <</Type/Catalog/Pages 2 0 R>> endobj 2 0 obj …
@@ -67,9 +68,10 @@ impl Suite for Viewers {
 
     fn judge(&self, case: &Case, answer: &Value) -> Verdict {
         let is_not_yet = case.expected["notYet"] == true;
-        let rows = match (answer.is_array(), answer.get("wrong")) {
-            (true, _) => values_of(answer),
-            (_, Some(_)) => Ok(vec![REFUSED.to_string()]),
+        let rows = match (answer.is_array(), answer.get("wrong"), answer.get("sends")) {
+            (true, _, _) => values_of(answer),
+            (_, Some(_), _) => Ok(vec![REFUSED.to_string()]),
+            (_, _, Some(sent)) => sent_of(sent),
             _ => rows_of(answer),
         };
         let found = rows.map_or_else(|why| format!("{why:#}"), |rows| rows.join("/"));
@@ -92,12 +94,12 @@ impl<'a> Asked<'a> {
     fn read(input: &'a str) -> Result<Asked<'a>> {
         let (kind, rest) = input.split_once(' ').with_context(|| format!("`{input}` has no objects"))?;
         let (events, objects) = match kind {
-            "page" => (json!([]), rest),
-            "after" | "fields" => {
+            "page" | "printed" => (json!([]), rest),
+            "after" | "fields" | "submits" => {
                 let at = rest.find("1 0 obj").with_context(|| format!("`{input}` has no objects"))?;
                 (serde_json::from_str(&rest[..at]).context("what somebody does is no list")?, &rest[at..])
             }
-            _ => bail!("`{kind}` is none of `page`, `after` and `fields`"),
+            _ => bail!("`{kind}` is none of `page`, `printed`, `after`, `fields` and `submits`"),
         };
         Ok(Asked { kind, events, objects })
     }
@@ -120,11 +122,16 @@ fn of_given(name: &str, given: &Given) -> Result<Vec<Case>> {
             row.len() == width && row.chars().all(|c| COLORS.iter().any(|(letter, _)| *letter == c))
         });
         let is_refused = *rows == [REFUSED];
-        ensure!(asked.kind == "fields" || is_picture || is_refused, "what `{profile}` gives is no picture");
-        let own = json!({ "data": hexadecimal(&file), "profile": profile, "events": asked.events });
+        let says = matches!(asked.kind, "fields" | "submits");
+        ensure!(says || is_picture || is_refused, "what `{profile}` gives is no picture");
+        let mut own = json!({ "data": hexadecimal(&file), "profile": profile, "events": asked.events });
+        let kind = if asked.kind == "printed" { "page" } else { asked.kind };
+        if asked.kind == "printed" {
+            own["occasion"] = json!("print");
+        }
         Ok(Case {
             id: format!("{CASES}/{name}/{profile}"),
-            request: json!({ asked.kind: own }),
+            request: json!({ kind: own }),
             expected: json!({ "rows": rows.join("/"), "notYet": given.not_yet.contains(profile) }),
         })
     };
@@ -168,6 +175,16 @@ fn values_of(answer: &Value) -> Result<Vec<String>> {
     let fields: Vec<(String, String)> =
         serde_json::from_value(answer.clone()).with_context(|| format!("no fields: {answer}"))?;
     Ok(fields.into_iter().map(|(name, value)| format!("{name} = {value}").trim_end().to_string()).collect())
+}
+
+/// What is sent, if anything is: the format, and then the names of the fields.
+fn sent_of(sent: &Value) -> Result<Vec<String>> {
+    if sent.is_null() {
+        return Ok(vec!["nothing".to_string()]);
+    }
+    let (format, names): (String, Vec<String>) =
+        serde_json::from_value(sent.clone()).with_context(|| format!("nothing that is sent: {sent}"))?;
+    Ok(vec![[vec![format], names].concat().join(" ")])
 }
 
 #[derive(Deserialize)]
@@ -236,6 +253,24 @@ mod tests {
         let values = values_of(&json!([["a", "On"], ["12", ""]])).unwrap();
         assert_eq!(values, ["a = On", "12 ="]);
         assert!(values_of(&json!([["a"]])).is_err());
+        let sends = Asked::read("submits [[500,1000]] 1 0 obj <<>> endobj").unwrap();
+        assert_eq!((sends.kind, sends.events), ("submits", json!([[500, 1000]])));
+        assert_eq!(sent_of(&json!(["fdf", ["a", "b"]])).unwrap(), ["fdf a b"]);
+        assert!(sent_of(&Value::Null).unwrap() == ["nothing"] && sent_of(&json!("fdf")).is_err());
+    }
+
+    /// spec 070 FR16, FR17: a case can ask for a page on paper, which is the same question with another occasion.
+    #[test]
+    fn a_case_can_be_printed() {
+        let of = |kind: &str| {
+            let text = format!(
+                "# Why.\n\n{}\n\nstandard, chromium, firefox:\n.r\n",
+                INPUT.replacen("page", kind, 1)
+            );
+            of_given("a", &Given::read(&text).unwrap()).unwrap().swap_remove(0).request
+        };
+        assert!(of("printed")["page"]["occasion"] == "print" && of("page")["page"]["occasion"].is_null());
+        assert_eq!(of("printed")["page"]["data"], of("page")["page"]["data"]);
     }
 
     /// spec 070 FR17: a case says what the text gives and what each viewer shows, and the picture has to be that one; where a profile isn't there yet, it has to

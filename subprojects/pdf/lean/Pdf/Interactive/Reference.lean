@@ -64,7 +64,7 @@ def elsewhere (find : PageReference → Option File) (reading : Page.Reading) : 
       let isOn ← Machine.isVisible context (context.place.find? annotation.entries "OC")
       match annotation.appearance? context.place .normal with
       | some form =>
-        if annotation.isShown context.place true true isOn && annotation.isShown context.place false true isOn then
+        if annotation.isShown context.place true true isOn context.profile && annotation.isShown context.place false true isOn context.profile then
           let (drawn, left) ← Annotation.marks context machine.state {} form annotation.area budget
           return (drawn :: acc, left)
         else pure (acc, budget)

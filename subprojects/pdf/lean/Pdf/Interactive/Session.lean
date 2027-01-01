@@ -121,6 +121,8 @@ inductive Effect where
   /-- An address to go to, with the base that the document says and with the place of a click (12.6.4.8). -/
   | uri (base : Option String) (uri : String)
   | submit (submission : Submission)
+  /-- A form isn't sent, since these of its fields have to have a value first (table 227, `Required`). Chromium's viewer says nothing of it. -/
+  | missing (fields : List String)
   /-- What is seen now comes with a transition, and nothing is drawn between two of them or before the end of the actions (12.6.4.15:
   0x6b99f6fe, 0x40f84e61, 0x58af47de). -/
   | transition (transition : Transition) (seen : Session)
@@ -228,7 +230,12 @@ def does (session : Session) (viewer : Viewer) (click : Option (Annotation × Po
     return ← session.withForm viewer (form.reset place entries)
   | .submitForm entries =>
     let some form ← session.form? viewer | return (session, [])
-    return (session, [.submit (← form.submission place entries (click.map fun (annotation, p) => (annotation.area, p)) limits)])
+    let profile := viewer.reading.profile
+    -- Firefox's viewer sends no form (`docs/disagreements.md`).
+    if profile = .firefox then return (session, [])
+    match form.withoutValues place entries profile with
+    | [] => return (session, [.submit (← form.submission place entries (click.map fun (annotation, p) => (annotation.area, p)) limits profile)])
+    | missing => return (session, [.missing (missing.map (·.name))])
   | .importData other =>
     let data ← match other.embedded, other.target with
       | some own, _ => (own.contents place limits).map fun bytes => some (bytes, false)
@@ -337,7 +344,7 @@ def hit? (session : Session) (viewer : Viewer) (p : Point) : Except Stop (Option
   let found ← (page.annotations file).reverse.findM? fun annotation => do
     let isOn ← Machine.isVisible context (context.place.find? annotation.entries "OC")
     return annotation.isHit context.place p viewer.reading.profile
-      && annotation.isShown context.place false (annotation.appearance? context.place .normal).isSome isOn
+      && annotation.isShown context.place false (annotation.appearance? context.place .normal).isSome isOn viewer.reading.profile
   let some annotation := found | return none
   let field := (← session.fieldOf? viewer annotation).map (·.2.1)
   return if field.all (·.canInteract context.place viewer.reading.profile) then some annotation else none

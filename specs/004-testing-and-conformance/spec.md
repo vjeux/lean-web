@@ -167,7 +167,7 @@ The proofs are checked by Lean's kernel; what they are *about* is the semantics,
 | FR10 | `programs_are_built_with_the_libraries` | integration, unit |
 | FR10 | `programs_are_those_of_the_lakefile` | integration, unit |
 | FR10 | `programs_share_the_memory` | integration, unit |
-| FR10 | in every build the command nothing_before_a_function, in Run.OnceTest: no program of ECMA-402, and none of images, colors and shaders, makes a table of its data again with each question, `Run.OnceTest.answersAlike` | integration, unit |
+| FR10 | in every build the command nothing_before_a_function, in Run.OnceTest and for PDF in Pdf.Run.OnceTest: no program of ECMA-402, and none of images, colors, fonts, shaders and PDF, makes a table of its data again with each question, `Run.OnceTest.answersAlike` | integration, unit |
 | FR10 | `runs_share_the_memory_by_what_they_had` | integration, unit |
 | FR10 | `some_of_a_kind_has_its_ends` | integration, unit |
 | FR10 | `steps_run_side_by_side` | integration, unit |

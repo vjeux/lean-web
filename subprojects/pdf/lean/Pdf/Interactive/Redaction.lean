@@ -774,6 +774,7 @@ def overlaid (context : Context) (resources : Dictionary) (annotation : Annotati
       | none => written
     let some (appearance, text, quadding, isRepeated) := text | return filled
     let own ← TextAppearance.read appearance quadding context.limits
+    let resources := withFont context.place resources own.font
     regions.foldlM (init := filled) fun written region => do
       let some box := Rectangle.around region | return written
       let setting : Setting := if isRepeated then .filled text else .lines text

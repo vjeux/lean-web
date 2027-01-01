@@ -86,8 +86,18 @@ inductive Setting where
   | options (all : List (String × Bool))
 deriving Repr, DecidableEq
 
+/-- The resources of a form with the font for a text (12.7.4.3, 0x6360ded9). Where they don't have it, Helvetica stands there by its name, as in both
+viewers: many files name a font that no resources have (`docs/spec-issues/pdf-font-of-a-field.md`). -/
+def withFont (place : Place) (resources : Dictionary) (name : String) : Dictionary :=
+  let fonts := (((place.find? resources "Font").map place.follow).map Object.entries).getD []
+  match (place.find? fonts name).map place.follow with
+  | some (.dictionary _) => resources
+  | _ =>
+    let helvetica : Object := .dictionary [("Type", .name "Font"), ("Subtype", .name "Type1"), ("BaseFont", .name "Helvetica"), ("Encoding", .name "WinAnsiEncoding")]
+    ("Font", .dictionary ((name, helvetica) :: fonts.filter (·.1 != name))) :: resources.filter (·.1 != "Font")
+
 /-- The operators for a text in a rectangle whose corner is the origin (0x4be06282): its font by its name in the resources of the form
-(0x6360ded9), and its size, which is as large as the text can be where the string says 0. -/
+(`withFont`), and its size, which is as large as the text can be where the string says 0. -/
 def Setting.content (setting : Setting) (context : Context) (resources : Dictionary) (appearance : TextAppearance)
     (width height padding : Rat) : Except Stop ByteArray := do
   let place := context.place
@@ -98,7 +108,7 @@ def Setting.content (setting : Setting) (context : Context) (resources : Diction
   let set := setText font (← font.codes program context.unicode)
   let (leading, descent) := font.lineMetrics program
   let lineOf (isChosen : Bool) (all : List SetCharacter) : TextLine :=
-    { codes := all.map (·.code), width := (all.map (·.width)).sum, isChosen }
+    { codes := all.map fun one => (one.code, one.width), width := (all.map (·.width)).sum, isChosen }
   let ended (text : String) : List String := ((text.replace "\r\n" "\n").replace "\r" "\n").splitOn "\n"
   let content (own : FieldText) (size : Rat) := own.content { appearance with size } width height leading descent padding
   match setting with
@@ -140,30 +150,33 @@ def madeForm (resources : Dictionary) (width height : Rat) (turns : Nat) (conten
 /-! ## Fields -/
 
 /-- The string `DA` and the place of its text (tables 224 and 228: 0x9b218f3e, 0x64502e29, 0x87e167d8, 0xfeb72d57): those of the widget, of
-the field, of one above it, or of the form. -/
-def Field.textAppearance? (field : Field) (place : Place) (widget : Dictionary) (limits : Limits) : Except Stop (Option TextAppearance) := do
+the field, of one above it, or of the form. Without any the text is black, in Helvetica and in a size that fits, as in both viewers
+(`docs/spec-issues/pdf-font-of-a-field.md`). -/
+def Field.textAppearance (field : Field) (place : Place) (widget : Dictionary) (limits : Limits) : Except Stop TextAppearance := do
   let get (key : String) (entry : Entry) : Option Object :=
     ((place.find? widget key).map place.follow) <|> field.get place Gen.VariableTextField entry
-  let some (.string own) := get "DA" Gen.VariableTextField.DA | return none
+  let own := match get "DA" Gen.VariableTextField.DA with | some (.string own) => own | _ => .empty
   let quadding := match get "Q" Gen.VariableTextField.Q with | some (.integer n) => n.toNat | _ => 0
-  return some (← TextAppearance.read own quadding limits)
+  TextAppearance.read own quadding limits
 
 /-- What a field is to say in its widget: its text (12.7.5.3, 0x416f6a4c), a sign for each character of a password (table 231: 0x8fafede7,
 0xc187ce82), the option that is chosen in a combo box, or all options of a list from the first that is seen on (table 234: 0xb53a8b3b,
-0xc2b87ebd; 12.7.5.4: 0x4a4f1610, 0x6919ab87, 0xd0a77178). -/
-def Field.setting? (field : Field) (place : Place) (limits : Limits) : Except Stop (Option Setting) := do
+0xc2b87ebd; 12.7.5.4: 0x4a4f1610, 0x6919ab87, 0xd0a77178). `shown` is what a script wants a text or the choice of a combo box to look like
+(`Session.shows`). -/
+def Field.setting? (field : Field) (place : Place) (limits : Limits) (shown : Option String := none) : Except Stop (Option Setting) := do
   match field.type place with
   | "Tx" =>
-    let text := (← field.text? place limits).getD ""
+    let text := (shown <|> (← field.text? place limits)).getD ""
     let text := if field.has place "Password" then String.ofList (text.toList.map fun _ => '*') else text
     return if text == "" then none else if field.has place "Multiline" then some (.lines text) else some (.line text (field.cells? place))
   | "Ch" =>
     let options := field.options place
     let selected := field.selected place
     if field.has place "Combo" then
-      let own ← match selected with
-        | i :: _ => pure ((options[i]?).map (·.1))
-        | [] => field.text? place limits
+      let own ← match shown, selected with
+        | some text, _ => pure (some text)
+        | none, i :: _ => pure ((options[i]?).map (·.1))
+        | none, [] => field.text? place limits
       return own.map (.line ·)
     else
       let first := match field.get place Gen.ChoiceField Gen.ChoiceField.TI with | some (.integer n) => n.toNat | _ => 0
@@ -206,21 +219,19 @@ def Annotation.screenLook? (annotation : Annotation) (place : Place) : Option (D
 its rectangle, or nothing where there is nothing to say. `touch` is what a user does with it. The text of a button stands in its middle, and
 that of a check box or a radio button is seen while it is on (`docs/open-points.md`). -/
 def Field.madeLook? (field : Field) (context : Context) (form : Form) (annotation : Annotation) (touch : Annotation.Touch := .normal)
-    : Except Stop (Option (Dictionary × ByteArray)) := do
+    (shown : Option String := none) : Except Stop (Option (Dictionary × ByteArray)) := do
   let place := context.place
   let limits := context.limits
   let widget := annotation.entries
-  let resources := form.resources place
+  let appearance ← field.textAppearance place widget limits
+  let resources := withFont place (form.resources place) appearance.font
   let (_, _, turns) := widgetFrame place widget
   let area := annotation.area
   let (width, height) := if turns % 2 = 1 then (area.height, area.width) else (area.width, area.height)
   let border := (annotation.border place).width
   let padding := 2 * border
-  let appearance ← field.textAppearance? place widget limits
   if field.type place != "Btn" then
-    let some setting ← field.setting? place limits | return none
-    -- Table 228, 0x9b218f3e: a field with such a text has to say how it is set.
-    let some appearance := appearance | throw (.wrong ⟨0, .operands "Tf"⟩)
+    let some setting ← field.setting? place limits shown | return none
     return some (madeForm resources width height turns (← setting.content context resources appearance width height padding))
   let look := field.buttonLook place widget touch
   let isPush := field.has place "Pushbutton"
@@ -232,7 +243,6 @@ def Field.madeLook? (field : Field) (context : Context) (form : Form) (annotatio
   let text ← match caption with
     | none => pure .empty
     | some caption =>
-      let some appearance := appearance | throw (.wrong ⟨0, .operands "Tf"⟩)
       let content ← (Setting.line caption).content context resources { appearance with quadding := 1 } own.width own.height
         (min padding (own.height / 4))
       pure (s!"q 1 0 0 1 {decimal own.left} {decimal own.bottom} cm\n".toUTF8 ++ content ++ "Q\n".toUTF8)
@@ -269,8 +279,9 @@ def markedText? (place : Place) (bytes : ByteArray) (limits : Limits) : (fuel po
 
 /-- The document with the looks of some fields of its form made anew after their values have changed (0x023a523b, 0x730fe2c8, 0x7fde5e8f,
 0xe8c24332): in the appearance that a widget has, the text and the resources that it needs, and for one without any the whole form. The
-buttons have their states already, and those of them that look as their values say keep their appearances. -/
-def File.withLooks (file : File) (context : Context) (form : Form) (isChanged : Field → Bool) : Except Stop File := do
+buttons have their states already, and those of them that look as their values say keep their appearances. `shown` is a text in place of their
+values (`Session.shows`). -/
+def File.withLooks (file : File) (context : Context) (form : Form) (isChanged : Field → Bool) (shown : Option String := none) : Except Stop File := do
   form.fields.foldlM (init := file) fun file field => do
     if !isChanged field || field.type file.place == "Btn" then return file
     field.widgets.foldlM (init := file) fun file (identifier, widget) => do
@@ -278,7 +289,8 @@ def File.withLooks (file : File) (context : Context) (form : Form) (isChanged : 
       let some identifier := identifier | return file
       let some area := (place.find? widget "Rect").bind place.rectangle? | return file
       let annotation : Annotation := { identifier, type := "Widget", entries := widget, area }
-      let made ← field.madeLook? { context with place, fonts := {} } form annotation
+      let made ← field.madeLook? { context with place, fonts := {} } form annotation .normal shown
+      let ofText := ((made.bind (·.1.lookup "Resources")).map Object.entries).getD (form.resources place)
       let own := (((place.find? widget "AP").map place.follow).map Object.entries).getD []
       let look : Option (Dictionary × ByteArray) ← match annotation.appearance? place .normal with
         | some (entries, data) => do
@@ -287,7 +299,7 @@ def File.withLooks (file : File) (context : Context) (form : Form) (isChanged : 
           let content := replaceText before (← markedText? place before context.limits (before.size + 1) 0 none) text
           let resources := (((place.find? entries "Resources").map place.follow).map Object.entries).getD []
           let entries := entries.filter fun (key, _) => !["Filter", "DecodeParms", "Length", "Resources", "F", "FFilter"].contains key
-          pure (some (entries ++ [("Resources", .dictionary (withResources place resources (form.resources place))),
+          pure (some (entries ++ [("Resources", .dictionary (withResources place resources ofText)),
             ("Length", .integer content.size)], content))
         | none => pure made
       match look with
@@ -325,7 +337,7 @@ def Annotation.allMarks (annotation : Annotation) (context : Context) (state : G
   let isAnew := isWidget && canvas.form.any (·.needsAppearances place)
   let appearance := annotation.appearance? place .normal
   let isOn ← Machine.isVisible context (place.find? annotation.entries "OC")
-  if !annotation.isShown place canvas.isPrinting appearance.isSome isOn then return ([], budget)
+  if !annotation.isShown place canvas.isPrinting appearance.isSome isOn context.profile then return ([], budget)
   -- 12.5.6.22: a watermark of a fixed size has its place on the medium, and not on the page.
   let fixed := if annotation.type == "Watermark" then
       annotation.fixedArea? place canvas.paper.width canvas.paper.height canvas.paper.toPaper else none
@@ -349,7 +361,7 @@ def Annotation.allMarks (annotation : Annotation) (context : Context) (state : G
   | form, _, "FreeText" =>
     let some (appearance, text, inner) ← annotation.freeText? place context.limits | return (frame, budget)
     if text == "" then return (frame, budget)
-    let resources := (form.map (·.resources place)).getD []
+    let resources := withFont place ((form.map (·.resources place)).getD []) appearance.font
     let padding := 2 * (annotation.border place).width
     let content ← (Setting.lines text).content context resources appearance inner.width inner.height padding
     let (own, left) ← Annotation.marks context state between (madeForm resources inner.width inner.height 0 content) inner budget

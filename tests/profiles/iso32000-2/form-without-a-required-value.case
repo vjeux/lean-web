@@ -1,0 +1,6 @@
+# The same where the field without a value has to have one before a form is sent (table 227, `Required`).
+
+submits [[5000,8000]] 1 0 obj <</Pages 2 0 R/Type/Catalog/AcroForm<</Fields[5 0 R 6 0 R 7 0 R]>>>> endobj 2 0 obj <</Count 1/Kids[3 0 R]/Type/Pages>> endobj 3 0 obj <</Contents 4 0 R/MediaBox[0 0 100 100]/Parent 2 0 R/Type/Page/Annots[5 0 R 6 0 R 7 0 R]>> endobj 4 0 obj <</Length 3>> stream q Q endstream endobj 5 0 obj <</Subtype/Widget/FT/Btn/T(b)/Ff 65536/Rect[10 70 90 90]/F 4/A<</S/SubmitForm/F<</FS/URL/F(http://127.0.0.1:8081/a)>>>>>> endobj 6 0 obj <</Subtype/Widget/FT/Tx/T(t)/Rect[10 40 90 60]/DA(/Helv 9 Tf 0 g)/F 4/Ff 2>> endobj 7 0 obj <</Subtype/Widget/FT/Tx/T(u)/Rect[10 10 90 30]/DA(/Helv 9 Tf 0 g)/F 4/V(x)>> endobj
+
+standard, chromium, firefox:
+nothing

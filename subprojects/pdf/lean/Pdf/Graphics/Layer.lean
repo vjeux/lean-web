@@ -22,22 +22,26 @@ structure LayerLook extends Look where
   /-- One for all components, or one for each. -/
   transferTones : Option (List Tone) := none
 
-/-- A function that a value of the graphics state is. A name is `Identity` (table 57, 0xa41b90b8). -/
-def Look.toneOf (place : Place) (limits : Limits) (object : Object) : Tone :=
+/-- A function that a value of the graphics state is, read once: none for a name, which is `Identity` (table 57, 0xa41b90b8). -/
+def Look.toneOf (place : Place) (limits : Limits) (object : Object) : Option (Except Stop Function) :=
   match place.follow object with
-  | .name _ => Except.ok
-  | own => match Function.read place own limits with
-    | .ok function => function.single
-    | .error stop => fun _ => .error (.wrong stop)
+  | .name _ => none
+  | own => some (Function.read place own limits)
+
+/-- What it makes of a tone. -/
+def Look.toneBy (read : Option (Except Stop Function)) (x : Rat) : Except FunctionFailure Rat := match read with
+  | none => .ok x
+  | some (.ok function) => function.single x
+  | some (.error stop) => .error (.wrong stop)
 
 /-- On a screen a place in the path of a clip leaves nothing (`Region.ofFillOn`). -/
 def Look.read (look : Look) (place : Place) (limits : Limits) (isForScreen : Bool := false) : LayerLook :=
   { toLook := look, regions := look.clip.map fun (rule, path) => if isForScreen then .ofClip rule path else .ofFill rule path
-    blackTone := look.blackGeneration.map (toneOf place limits)
-    undercolorTone := look.undercolorRemoval.map (toneOf place limits)
+    blackTone := look.blackGeneration.map fun own => toneBy (toneOf place limits own)
+    undercolorTone := look.undercolorRemoval.map fun own => toneBy (toneOf place limits own)
     transferTones := look.transfer.map fun object => match place.follow object with
-      | .array items => items.map (toneOf place limits)
-      | own => [toneOf place limits own] }
+      | .array items => items.map fun own => toneBy (toneOf place limits own)
+      | own => [toneBy (toneOf place limits own)] }
 
 mutual
 

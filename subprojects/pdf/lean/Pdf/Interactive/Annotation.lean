@@ -70,12 +70,14 @@ def isMarkup (annotation : Annotation) : Bool := Gen.annotationTypes.any fun one
 
 /-! ## Whether it is there -/
 
-/-- Whether an annotation is seen (table 167: 0x00211719, 0xa9c9cc09; table 166: 0xcf467923, 0xb2fb63d1; 12.5.6.14, 0xc33aa30b):
+/-- Whether an annotation is seen (table 167, 0xa9c9cc09; table 166: 0xcf467923, 0xb2fb63d1; 12.5.6.14, 0xc33aa30b):
 on a screen or on paper, by its flags, and by the optional content that it belongs to. One with the flag `ReadOnly` answers a user like any
-other, as in both viewers, though it should not (table 167: 0xbdbaadef, 0xe7406e3f; `docs/spec-issues/pdf-flags-that-lock-annotations.md`). -/
-def isShown (annotation : Annotation) (place : Place) (isPrinting : Bool) (hasAppearance : Bool) (isOn : Bool) : Bool :=
+other, as in both viewers, though it should not (table 167: 0xbdbaadef, 0xe7406e3f; `docs/spec-issues/pdf-flags-that-lock-annotations.md`).
+Only one with the flag `Print` is printed, as in both viewers, also one without any appearance, where the flag should say nothing
+(`docs/spec-issues/pdf-print-without-an-appearance.md`). Chromium's viewer doesn't ask for `Invisible`. -/
+def isShown (annotation : Annotation) (place : Place) (isPrinting : Bool) (hasAppearance : Bool) (isOn : Bool) (profile : Profile := .standard) : Bool :=
   let has := annotation.has place
-  !has .hidden && !(has .invisible && !annotation.isKnown && hasAppearance) && annotation.type != "Popup"
+  !has .hidden && !(has .invisible && !annotation.isKnown && hasAppearance && profile != .chromium) && annotation.type != "Popup"
     && (if isPrinting then has .print else !has .noView) && isOn
 
 /-- What a user changes of an annotation: whether it is there, where it is and how it looks, or what it says. -/

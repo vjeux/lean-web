@@ -18,7 +18,7 @@ computes, without a `let` or a `match`, is not looked at.
 `let (red, green) := (curve a, curve b)` is a `match` on a pair, and no `let`. Three curves of a color profile, which were taken so, were made again for each of 35,937 colors: 7.1 s where 0.16 s are enough.
 -/
 
-namespace Ecma.Meta
+namespace Protocol.Meta
 
 open Lean Elab Command Meta
 
@@ -79,4 +79,4 @@ elab "nothing_before_a_function " "within " libraries:ident* : command => do
   unless found.isEmpty do
     logError m!"these make something before they are functions, and so again with each call (have a structure with what is made, and a function of it): {found}"
 
-end Ecma.Meta
+end Protocol.Meta

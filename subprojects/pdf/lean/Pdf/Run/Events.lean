@@ -6,7 +6,7 @@ import Pdf.Run.Page
 
 `"events"` of a request has one thing after the other: a click as `[x, y]` in hundredths of a point of the page that is shown then;
 `{"in": <number>, "type": "<text>"}` for a text that is typed into the widget with this number, and with `"choose": [<places>]` options that are
-chosen there; `"leave"` for the end of that; `{"remove": <number>}`, `{"move": <number>, "by": [x, y]}` and `{"change": <number>, "to": "<text>"}` for
+chosen there; `{"in": <number>, "look": "<text>"}` for what a script wants its value to look like; `"leave"` for the end of that; `{"remove": <number>}`, `{"move": <number>, "by": [x, y]}` and `{"change": <number>, "to": "<text>"}` for
 another annotation; `{"switch": <number>, "on": <true or false>}` for a group of optional content and `{"configuration": <place>}` for another
 configuration of it; `{"see": [<pages>]}` for the pages that are seen; and `"save"`, `"print"` and `"close"`.
 -/
@@ -39,6 +39,7 @@ def eventOf (event : Json) : Except String Session.Event := do
   if let (some one, some (.str text)) := (event.field? "change", event.field? "to") then return .edit (← natOf one, 0) (.say text)
   if let (some one, some (.bool isOn)) := (event.field? "switch", event.field? "on") then return .switch (← natOf one, 0) isOn
   if let some one := event.field? "configuration" then return .configure (← natOf one)
+  if let (some one, some (.str text)) := (event.field? "in", event.field? "look") then return .look (← natOf one, 0) text
   match event.field? "see", event.field? "in", event.field? "type", event.field? "choose" with
     | some (.arr pages), _, _, _ => return .see (← pages.mapM natOf)
     | _, some widget, some (.str text), _ => return .type (← natOf widget, 0) text
@@ -50,11 +51,13 @@ def eventsOf (request : Json) : Except String (List Session.Event) := match requ
   | some (.arr events) => events.mapM eventOf
   | _ => .error "`events` is a list"
 
-/-- A document that is opened, after all these events. -/
-def after (file : File) (viewer : Viewer) (events : List Session.Event) : Except Stop Session := do
+/-- A document that is opened, after all these events, and what whoever shows it has to do after the last one. -/
+def afterAll (file : File) (viewer : Viewer) (events : List Session.Event) : Except Stop (Session × List Session.Effect) := do
   let (session, _) ← Session.opened file viewer
-  let used ← events.foldlM (init := ({ session } : Session.Used)) fun used event => return (← used.after viewer event).1
-  return used.session
+  let (used, effects) ← events.foldlM (init := (({ session } : Session.Used), ([] : List Session.Effect))) fun (used, _) event => used.after viewer event
+  return (used.session, effects)
+
+def after (file : File) (viewer : Viewer) (events : List Session.Event) : Except Stop Session := return (← afterAll file viewer events).1
 
 /-- The page that is shown then. -/
 def page (request : Json) : Except String (IO Json) := do
@@ -66,6 +69,26 @@ def page (request : Json) : Except String (IO Json) := do
     return orStop id do
     let session ← after (← file) (viewerOf reading) events
     Pages.answerFor session.file session.page request .view (session.reading (viewerOf reading))
+
+/-- The format of a form that is sent, by its name. -/
+def formatOf : SubmitFormat → String
+  | .html _ => "html"
+  | .fdf => "fdf"
+  | .xfdf => "xfdf"
+  | .pdf _ => "pdf"
+
+/-- What is sent when the last of some things happens: nothing, or the format and the names of the fields (12.7.6.2). -/
+def submits (request : Json) : Except String (IO Json) := do
+  let file ← fileOf request
+  let reading := { ← readingOf request with program := (Program.forText · (cutsMaps := true)) }
+  let events ← eventsOf request
+  return do
+    let file ← file
+    return orStop id do
+    let (_, effects) ← afterAll (← file) (viewerOf reading) events
+    return .obj [("sends", orNull id (effects.findSome? fun
+      | .submit own => some (.arr [.str (formatOf own.format), .arr (own.values.map (.str ·.1))])
+      | _ => none))]
 
 /-- What each field of the document has then, by its name, or by the number of its object where it has none. Nobody sees a glyph, so that no program
 of a font is needed. -/

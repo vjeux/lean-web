@@ -1,4 +1,3 @@
-import Ecma.Meta.Before
 import Fonts.Cff.Said
 import Fonts.Cff.Zones
 import Fonts.Color.Svg
@@ -16,6 +15,7 @@ import Images.Jpeg.Libjpeg.Shown
 import Images.Png.Browser.Frames
 import Images.Webp.Decode
 import Intl.Behaviour
+import Protocol.Meta.Before
 import Run.Later
 import Wasm.Embedding
 import Wasm.Names.Hints

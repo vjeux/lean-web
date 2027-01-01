@@ -50,9 +50,11 @@ def fields_are_drawn : Bool :=
   colors "Tx" [value, no] [(13, 18), (21, 27), (24, 18), (24, 25), (30, 18)] == some [blue, blue, blue, white, white]
     && colors "Tx" [value, no, ("Q", .integer 2)] [(60, 18), (74, 18), (87, 18)] == some [white, blue, blue]
     && colors "Tx" [value, no] [(13, 18), (44, 18), (55, 18)] [("Q", .integer 1)] == some [white, blue, blue]
-    -- Table 231, 25 with `MaxLen`: four cells of 20, in which a character begins after a quarter.
-    && colors "Tx" [value, no, flags (2 ^ 24), ("MaxLen", .integer 4)] [(13, 18), (16, 18), (24, 18), (36, 18), (41, 18)]
-      == some [white, blue, blue, blue, white]
+    -- Table 231, 25 with `MaxLen`: four cells of 20, each character in the middle of one, and `Q` for whole cells.
+    && colors "Tx" [value, no, flags (2 ^ 24), ("MaxLen", .integer 4)] [(14, 18), (16, 18), (24, 18), (36, 18), (41, 18), (43, 18)]
+      == some [white, blue, blue, white, blue, white]
+    && [1, 2].map (fun (q : Int) => colors "Tx" [value, no, flags (2 ^ 24), ("MaxLen", .integer 4), ("Q", .integer q)] [(16, 18), (40, 18), (60, 18), (80, 18)])
+      == [some [white, blue, blue, white], some [white, white, blue, blue]]
     && colors "Tx" [value, ("MK", .dictionary [("BG", integers [0, 1, 0]), ("BC", integers [1, 0, 0])])] [(50, 20), (15, 20), (21 / 2, 20), (5, 20)]
       == some [green, blue, red, white]
     && colors "Tx" [value, look] [(50, 20), (15, 20)] == some [red, red]
@@ -165,6 +167,7 @@ def acting? (action : Dictionary) (page : Dictionary := []) (catalog : Dictionar
 def short : Session.Effect → String
   | .uri _ uri => uri
   | .submit _ => "submit"
+  | .missing fields => "missing " ++ " ".intercalate fields
   | .transition _ session => s!"transition at {session.page}"
   | .status text => text
   | .openIn frame _ => frame

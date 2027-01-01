@@ -29,8 +29,8 @@ def ofModified : Date ⊕ String → Json
   | .inr text => .str text
 
 def ofWindow (window : Annotation.Window) : Json :=
-  .obj [("area", orNull ofRectangle window.area), ("title", .str window.title), ("text", .str window.text),
-    ("color", orNull ofColor window.color),
+  .obj [("area", orNull ofRectangle window.area), ("title", .str window.title), ("text", .str window.text), ("rich", orNull .str window.rich),
+    ("changed", orNull .str window.changed), ("color", orNull ofColor window.color),
     ("open", .bool window.isOpen)]
 
 def ofHighlight : Highlight → Json
@@ -104,7 +104,7 @@ def pointed (file : File) (page : Page) (events : List Json) : Except String Jso
   -- What is hidden is not there for the pointer either (table 167).
   let isThere (one : Annotation) (p : Point) : Bool :=
     let isOn := (Machine.isVisible context (place.find? one.entries "OC")).toOption.getD false
-    one.isHit place p reading.profile && one.isShown place false (one.appearance? place .normal).isSome isOn
+    one.isHit place p reading.profile && one.isShown place false (one.appearance? place .normal).isSome isOn reading.profile
   let topmost (p : Point) : Option Nat := (all.mapIdx fun i one => (i, one)).reverse.findSome? fun (i, one) =>
     if isThere one p then some i else none
   let (_, said) ← events.foldlM (init := (({} : Action.Pointer), ([] : List Json))) fun (pointer, said) event => do

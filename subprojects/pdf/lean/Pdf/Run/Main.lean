@@ -16,7 +16,7 @@ for the suites and the comparisons of these filters (`Pdf.Run.Streams`, `Pdf.Run
 Japanese and Korean (`Pdf.Run.Collections`). `{"print": …}` makes a page for a device that is no screen (`Pdf.Run.Print`), `{"bytes": …}` is
 about how a file lies in its bytes, `{"write": …}` writes it again, `{"send": …}` says what a form of it sends, and `{"data": …}` reads the
 data of a form (`Pdf.Run.Written`). `{"after": …}` shows the page that is seen when somebody has done something to the document, and
-`{"fields": …}` has the values of its fields then (`Pdf.Run.Events`).
+`{"fields": …}` has the values of its fields then, and `{"submits": …}` what of a form is sent by the last thing (`Pdf.Run.Events`).
 -/
 
 namespace Pdf.Run
@@ -156,6 +156,7 @@ def answer (request : Json) : Except String (IO Json) := do
   if let some own := request.field? "data" then return ← Documents.ofData own
   if let some own := request.field? "after" then return ← Events.page own
   if let some own := request.field? "fields" then return ← Events.fields own
+  if let some own := request.field? "submits" then return ← Events.submits own
   let (path, isWhole) ← match request.field? "file", request.field? "objects" with
     | some (.str path), _ => pure (path, false)
     | _, some (.str path) => pure (path, true)

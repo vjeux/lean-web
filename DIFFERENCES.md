@@ -3085,6 +3085,24 @@ The reference is RFC 6386, and in it the program of §20, which defines the form
 - **Approval**: the rule above for a text that contradicts itself, which the decisions inbox gave on Dec 31 2026. Three other statements hold with 11.7.2: a profile that stands for `DeviceCMYK` has all that this means, with the names of the inks (8.6.5.7), 11.7.3 itself leaves out groups that are converted to `DeviceCMYK`, and what it says of other profiles holds for those with one and three components.
 - **Tests**: `Pdf.PaintTest.profiles_for_four_inks_keep_their_meaning`.
 
+### Only an annotation with the flag `Print` is printed, also without an appearance (ISO 32000-2, table 167)
+
+- **The reference**: the flag `Print` is ignored for an annotation that has no appearance, so that one without the flag is printed.
+- **Here** ([pdf-print-without-an-appearance](docs/spec-issues/pdf-print-without-an-appearance.md)): it isn't printed.
+- **Why**: both viewers agree against the text.
+- **Browsers**: Chromium 159.0.8154.112 and Firefox 162.0.2, which printed the file of `tests/profiles/iso32000-2/printed-without-an-appearance.case` to a PDF on Jan 1 2027, once each. WebKit's builds for Linux show no PDF.
+- **Approval**: vjeux's rule above, Dec 28 2026; the decisions inbox applied it to the web the same day.
+- **Tests**: `suite pdf/viewers`, `Pdf.Clause12Test.flags_say_who_is_shown`.
+
+### Helvetica stands in for the font of a field that nobody has (ISO 32000-2, 12.7.4.3)
+
+- **The reference**: a field has a string `DA` with the operator `Tf`, whose font is a resource of the form.
+- **Here** ([pdf-font-of-a-field](docs/spec-issues/pdf-font-of-a-field.md)): where the resource, the operator or the string is missing the text is set in Helvetica, and the page is shown.
+- **Why**: both viewers agree against the text.
+- **Browsers**: Chromium 159.0.8154.112 and Firefox 162.0.2, shown the file of `tests/profiles/iso32000-2/font-of-a-field-that-is-not-there.case` and seven others on Jan 1 2027, once each. WebKit's builds for Linux show no PDF.
+- **Approval**: vjeux's rule above, Dec 28 2026; the decisions inbox applied it to the web the same day.
+- **Tests**: `suite pdf/viewers`, `Pdf.Clause12Test.fonts_that_are_missing_stand_there`.
+
 ### The second light of a `CalRGB` space has the other sign (ISO 32000-2, 8.6.5.3)
 
 - **The reference**: a formula for each of the three lights of such a space, by their chromaticities and those of its white. The one for the second light gives it with the wrong sign.

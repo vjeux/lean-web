@@ -185,6 +185,7 @@ def ofSubmission (submission : Submission) : Json :=
 def ofEffect : Session.Effect → Json
   | .uri base uri => .obj [("uri", .str uri), ("base", orNull .str base)]
   | .submit submission => .obj [("submit", ofSubmission submission)]
+  | .missing fields => .obj [("missing", words fields)]
   | .transition own _ => .obj [("transition", .str own.style), ("seconds", .str (near own.duration))]
   | .status text => .obj [("status", .str text)]
   | .openIn frame _ => .obj [("frame", .str frame)]

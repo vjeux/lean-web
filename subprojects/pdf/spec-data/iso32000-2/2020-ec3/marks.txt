@@ -2509,6 +2509,8 @@ Figure_84 Pdf.Annotation.quadrilaterals, Pdf.Annotation.drawnMarks
 12.7.4.3/14 0363dd9c head
 12.7.4.3/15 e52f206a reader
 12.7.4.3/16 e19db413 Pdf.TextAppearance.read
+12.7.4.3/18 857be407 issue pdf-font-of-a-field; Pdf.TextAppearance.read
+12.7.4.3/19 6360ded9 issue pdf-font-of-a-field; Pdf.withFont
 12.7.5.1 Pdf.Gen.Field
 12.7.5.2.1/1 956b57c8 reader
 12.7.5.2.1/2 c25a4639 reader
@@ -5311,6 +5313,7 @@ table_167/3 edd85404 Pdf.Annotation.isShown
 table_167/4 6d11bfc2 Pdf.Annotation.isShown
 table_167/5 2b4ed7a8 Pdf.Annotation.isShown
 table_167/6 35faac00 Pdf.Annotation.isShown
+table_167/7 00211719 issue pdf-print-without-an-appearance; Pdf.Annotation.isShown
 table_167/8 ac31037f Pdf.Annotation.unscaled
 table_167/10 29857c35 head
 table_167/11 a2d0154f Pdf.Annotation.unscaled
@@ -5360,6 +5363,7 @@ table_171/26 9d996741 Pdf.Annotation.isKnown
 table_171/27 a7120947 Pdf.Annotation.isKnown
 table_171/28 27d71851 Pdf.Annotation.isKnown
 table_172/3 0b661253 Pdf.Annotation.window?
+table_172/4 76b71fda choice
 table_172/5 14be6d7f Pdf.Annotation.ofGroup?
 table_172/9 01d8f928 Pdf.Annotation.ofGroup?
 table_172/14 7708877d Pdf.Annotation.intent
@@ -5394,10 +5398,10 @@ table_176/9 f3be13c9 reader
 table_176/11 1a968274 Pdf.Annotation.corners
 table_176/12 5adc9131 Pdf.Annotation.corners
 table_177/3 b444480c Pdf.Annotation.freeText?
-table_177/5 22b9aaaa Pdf.Annotation.freeText?, Pdf.Annotation.overlay, Pdf.Field.textAppearance?
-table_177/6 3a7939e3 Pdf.Annotation.freeText?, Pdf.Annotation.overlay, Pdf.Field.textAppearance?
-table_177/7 9d56587e Pdf.Annotation.freeText?, Pdf.Annotation.overlay, Pdf.Field.textAppearance?
-table_177/8 0c17df4d Pdf.Annotation.freeText?, Pdf.Annotation.overlay, Pdf.Field.textAppearance?
+table_177/5 22b9aaaa Pdf.Annotation.freeText?, Pdf.Annotation.overlay, Pdf.Field.textAppearance
+table_177/6 3a7939e3 Pdf.Annotation.freeText?, Pdf.Annotation.overlay, Pdf.Field.textAppearance
+table_177/7 9d56587e Pdf.Annotation.freeText?, Pdf.Annotation.overlay, Pdf.Field.textAppearance
+table_177/8 0c17df4d Pdf.Annotation.freeText?, Pdf.Annotation.overlay, Pdf.Field.textAppearance
 table_177/14 7c2585fa Pdf.Annotation.intent
 table_177/15 3be0aa34 Pdf.Annotation.intent
 table_177/16 53a71c01 Pdf.Annotation.intent
@@ -5502,15 +5506,16 @@ table_195/10 3801ad1e Pdf.Annotation.overlay
 table_195/12 c6a72d63 Pdf.Annotation.overlay
 table_195/14 c6a72d63 Pdf.Annotation.overlay
 table_195/16 c6a72d63 Pdf.Annotation.overlay
-table_195/18 22b9aaaa Pdf.Annotation.freeText?, Pdf.Annotation.overlay, Pdf.Field.textAppearance?
-table_195/19 3a7939e3 Pdf.Annotation.freeText?, Pdf.Annotation.overlay, Pdf.Field.textAppearance?
-table_195/20 9d56587e Pdf.Annotation.freeText?, Pdf.Annotation.overlay, Pdf.Field.textAppearance?
+table_195/18 22b9aaaa Pdf.Annotation.freeText?, Pdf.Annotation.overlay, Pdf.Field.textAppearance
+table_195/19 3a7939e3 Pdf.Annotation.freeText?, Pdf.Annotation.overlay, Pdf.Field.textAppearance
+table_195/20 9d56587e Pdf.Annotation.freeText?, Pdf.Annotation.overlay, Pdf.Field.textAppearance
 table_195/21 c6a72d63 Pdf.Annotation.overlay
-table_195/22 0c17df4d Pdf.Annotation.freeText?, Pdf.Annotation.overlay, Pdf.Field.textAppearance?
+table_195/22 0c17df4d Pdf.Annotation.freeText?, Pdf.Annotation.overlay, Pdf.Field.textAppearance
 table_196/1 5068523d Pdf.Action.read
 table_197/5 b7569e10 Pdf.Action.triggered?
 table_199/2 4f091d19 reader
-table_199/4 f3d1c5f0 reader
+table_199/3 3657baef Pdf.Session.shows
+table_199/4 f3d1c5f0 Pdf.Session.shows
 table_199/6 362b1070 reader
 table_199/7 f87909bf reader
 table_200/2 dba4ce7f reader
@@ -5657,10 +5662,11 @@ table_226/22 2effc305 Pdf.Field.reset
 table_226/23 8a4e397e Pdf.Action.triggered?
 table_226/24 13cdfba4 Pdf.Action.triggered?
 table_227 Pdf.Field.has
-table_228/3 22b9aaaa Pdf.Annotation.freeText?, Pdf.Annotation.overlay, Pdf.Field.textAppearance?
-table_228/4 3a7939e3 Pdf.Annotation.freeText?, Pdf.Annotation.overlay, Pdf.Field.textAppearance?
-table_228/5 9d56587e Pdf.Annotation.freeText?, Pdf.Annotation.overlay, Pdf.Field.textAppearance?
-table_228/6 0c17df4d Pdf.Annotation.freeText?, Pdf.Annotation.overlay, Pdf.Field.textAppearance?
+table_227/3 1f2bc26d Pdf.Form.withoutValues
+table_228/3 22b9aaaa Pdf.Annotation.freeText?, Pdf.Annotation.overlay, Pdf.Field.textAppearance
+table_228/4 3a7939e3 Pdf.Annotation.freeText?, Pdf.Annotation.overlay, Pdf.Field.textAppearance
+table_228/5 9d56587e Pdf.Annotation.freeText?, Pdf.Annotation.overlay, Pdf.Field.textAppearance
+table_228/6 0c17df4d Pdf.Annotation.freeText?, Pdf.Annotation.overlay, Pdf.Field.textAppearance
 table_229 Pdf.Field.has
 table_229/2 07516d90 Pdf.Field.clicked, Pdf.Field.has
 table_229/3 7d1f19fc Pdf.Field.clicked, Pdf.Field.has
