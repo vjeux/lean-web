@@ -19,10 +19,12 @@
 //! - `paragraphs <section>` shows the paragraphs with their numbers, `words <section> <paragraph>` the signs of one, and `steps <process>` what is
 //!   made of the words about a process: for what is said by hand (`readings.txt`). `open` has what is not read, and names that do not fit.
 
+use std::collections::BTreeSet;
 use std::path::Path;
 use std::process::ExitCode;
 
 use anyhow::{Context as _, Result, bail};
+use codecs_notation::checks::Checks;
 use codecs_notation::pdfs::How;
 use codecs_notation::text::Text;
 use codecs_notation::words::forms::Wording;
@@ -87,7 +89,7 @@ fn run(root: &Path, arguments: &[&str]) -> Result<bool> {
             for own in [&spec::AV1, &spec::VP9, &spec::H264] {
                 good &= show::is_whole(&read(own)?)?;
             }
-            Ok(good)
+            Ok(good && are_placed(root, &read(&spec::H264)?)?)
         }
         ["marks"] if spec.name == "H264" => {
             let from = root.join(spec.data).join("marks.txt");
@@ -96,6 +98,13 @@ fn run(root: &Path, arguments: &[&str]) -> Result<bool> {
             let to = root.join("subprojects/codecs/crates/codecs-notation/src/h264/passed-over.txt");
             std::fs::write(&to, laid::passed_over(&marks))
                 .with_context(|| format!("writing {}", to.display()))?;
+            are_placed(root, &whole()?)
+        }
+        // Where the sentences are asked that a stream has to keep to.
+        ["asked"] => {
+            for (place, functions) in Checks::parse(spec.checks)?.asked_in() {
+                println!("{place} {}", functions.into_iter().collect::<Vec<_>>().join(" "));
+            }
             Ok(true)
         }
         // Lines `reads <words> => <words>` of a file that is not here, by the places of their words in the text.
@@ -121,6 +130,13 @@ fn run(root: &Path, arguments: &[&str]) -> Result<bool> {
         }
         ["steps", name] => {
             print!("{}", show::steps(&whole()?, name));
+            Ok(true)
+        }
+        // All of them, for who reads many.
+        ["steps"] => {
+            let text = whole()?;
+            let names: BTreeSet<String> = text.routines()?.into_iter().map(|own| own.function.name).collect();
+            names.iter().for_each(|name| print!("== {name}\n{}", show::steps(&text, name)));
             Ok(true)
         }
         // The units of H.264 that the program accounts for.
@@ -357,4 +373,13 @@ fn run(root: &Path, arguments: &[&str]) -> Result<bool> {
             `steps <process>` and `open`"
         ),
     }
+}
+
+/// Whether the marks of a text name the Lean that runs; it says which of them do not.
+fn are_placed(root: &Path, text: &Text) -> Result<bool> {
+    let from = root.join(text.spec.data).join("marks.txt");
+    let marks = std::fs::read_to_string(&from).with_context(|| format!("reading {}", from.display()))?;
+    let wrong = text.misplaced(&marks)?;
+    wrong.iter().for_each(|own| eprintln!("{own}"));
+    Ok(wrong.is_empty())
 }

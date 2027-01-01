@@ -61,6 +61,19 @@ def macroblocks_are_there_once : Bool :=
     && shown "0000012742000ada2e4000000128ce3c800000012542212bffff0f4500021f000001258884affffc3d14fc" == ([two], some .done)
 #guard macroblocks_are_there_once
 
+/-- spec 068 FR9: a picture with CABAC that has more decisions than its bytes allow is refused where a stream is held to its text, and a decoder shows it (H.264 §7.4.2.10;
+docs/spec-issues/h264-more-decisions-than-bytes.md). -/
+def decoders_show_pictures_with_many_decisions : Bool :=
+  let many := "000001274d000ada7900000128ee01af20000001258884affed75f972c0b44a308ed789467e08306952a5cfac159faf1d1e4506416291c712bb27d118b78132a5ed971eb41b584218670c557cc162f5ac824" ++
+    "3403ce53cc82e85c6458a7248db6a6a2ce6b304abde3f8378d432d95b1565745e67560cedb43bf51447bc78b0c6cb0c6cb0c70fe5b368ced46c31b2c31b2c31b2c31c3d8e058af1e2c31b2c31b2c31b2c31c3d39d7d9" ++
+    "b2c31b2c31b2c31b2c31b2df9e608f31b2c31b2c31b2c31b2c31add45f58d9618d9618d9618d9618d95a42f9d8c6cb0c6cb0c6cb0c6cb0c6b2144a063658636586365863658635020a0fb0c6cb0c6cb0c6cb0c6cb0b4" ++
+    "00196e2c31b2c31b2c31b2c31b2a8007958636586365863658636585a002dbc586365863658636586365ef80"
+  shown many == ([], some (.error (.refused "7.4.2.10/4")))
+    && match decoderLinked with
+      | .ok l => let (frames, own) := decode l (bytes many); frames.length == 1 && own == .done
+      | .error _ => false
+#guard decoders_show_pictures_with_many_decisions
+
 /-- spec 068 FR9: a unit that stands before a picture ends the one before it (H.264 §7.4.1.2.3): here a delimiter, between two slices that are of one picture but for that. -/
 def units_end_pictures : Bool := shown "0000012742000ada2e4000000128ce3c80000001258884affffc3d14fc00000109300000012542212bffff0f4500021f" == ([], some (.error (.undefined "picture")))
 #guard units_end_pictures
@@ -119,14 +132,14 @@ def order (hex : String) : List Nat × Option (End Error) := match checkedLinked
 /-- spec 068 FR9: pictures come out by their counts and not as they stand in the stream, also where the low bits of a count go around (H.264 §8.2.1.1), and with counts of type 2 as they
 stand there (§8.2.1.3). -/
 def pictures_come_out_by_their_counts : Bool :=
-  -- The stream has 125, 135, 118 and 141, with the low bits 0, 7, 15 and 3 of 16: the third one is before the first by its count, but the first was shown when it began a sequence.
-  order "0000012742000af6f200000128ce3c800000012588840affffc3d7f000000121888babffff0f45fc000001018897d7fffe1e8a3f000001018891d7fffe1e8a1f80" == ([125, 141, 135, 118], some .done)
+  -- The stream has 125, 135, 118, 141 and 112, with the low bits 0, 8, 0, 12 and 4 of 16: these are 0, 8, 16, 12 and 20.
+  order "0000012742000af6f200000128ce3c800000012588840affffc3d7f000000121888c2bffff0f45fc0000012188902bffff0f451f8000000101889e57fffe1e8a1f8000000101889a57fffe1e8a03f0" == ([125, 135, 141, 118, 112], some .done)
     && order "0000012742000adb7900000128ce3c80000001258884affffc3d7f00000121888abffff0f45fc00000010188957fffe1e8a3f0000001218892bffff0f450fc" == ([125, 135, 118, 141], some .done)
 #guard pictures_come_out_by_their_counts
 
 /-- spec 068 FR9: behind a picture that takes all references away its own count is 0, and those behind it count from there (H.264 §8.2.1, §8.2.5.4.5). -/
 def counts_begin_anew_behind_operation_5 : Bool :=
-  order "0000012742000af6f200000128ce3c800000012588840affffc3d7f000000121888b2bffff0f45fc0000012188954daffffc3d147e00000101888a57fffe1e8a1f8000000101888957fffe1e8a03f0" == ([125, 135, 118, 112, 141], some .done)
+  order "0000012742000af6f200000128ce3c800000012588840affffc3d7f000000121888b2bffff0f45fc0000012188954daffffc3d147e00000101888957fffe1e8a1f8000000101888a57fffe1e8a03f0" == ([125, 135, 118, 141, 112], some .done)
 #guard counts_begin_anew_behind_operation_5
 
 /-- spec 068 FR9: a picture that begins a sequence can say that those before it, which nobody has seen yet, are not to be shown (H.264 §C.4.4). -/

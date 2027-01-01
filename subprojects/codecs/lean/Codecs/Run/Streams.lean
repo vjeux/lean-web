@@ -169,16 +169,23 @@ def nameOf : Error → String
   | .refused f => s!"refused.{f}"
   | .undefined f => s!"undefined.{f}"
 
-/-- The pictures of a byte stream: how many there are and MD5 of all their samples, or why there are none. A stream that is outside of what the text allows has none. -/
-def answer (stream : ByteArray) : Except String Json := do
-  let (frames, ended) := decode (← checkedLinked) stream
+/-- The NAL units of a request: those of `"stream"`, a byte stream, or the ones that `"units"` has one by one, as a file has them that says the length of each. -/
+def unitsOf (request : Json) : Except String (List ByteArray) := do
+  if (request.field? "units").isNone then return units (← request.get "stream" Json.hex?)
+  request.get "units" fun
+    | .arr all => all.mapM Json.hex?
+    | _ => none
+
+/-- The pictures of some NAL units: how many there are and MD5 of all their samples, or why there are none. A stream that is outside of what the text allows has none. -/
+def answer (all : List ByteArray) : Except String Json := do
+  let (frames, ended) := decodeUnits (← decoderLinked) all
   if ended != .done || frames.isEmpty then return .obj [("error", .str (if ended = .done then "no picture" else ending nameOf ended)), ("frames", .num frames.length)]
   return .obj [("frames", .num frames.length), ("md5", .str (sum (frames.foldl (fun out frame => out ++ frame.bytes) .empty)))]
 
 /-- The pictures of a byte stream by their sizes in bytes and their SHA-256, `"bytes"` and `"each"`, and how it ended. None of them is kept, so a long stream needs no more memory than a
 short one. -/
 def each (stream : ByteArray) : Except String Json := do
-  let (all, ended) := foldFrames (← checkedLinked) stream (start := []) fun all frame =>
+  let (all, ended) := foldFrames (← decoderLinked) stream (start := []) fun all frame =>
     let bytes := frame.bytes
     (bytes.size, sum bytes .sha256) :: all
   if let .unsupported what := ended then return unsupported s!"H.264, {what}"
@@ -187,10 +194,9 @@ def each (stream : ByteArray) : Except String Json := do
 
 end H264
 
-/-- The answer to `{"pictures": "h264", "stream": "<hexadecimal digits>"}`. -/
+/-- The answer to `{"pictures": "h264", "stream": "<hexadecimal digits>"}`, or with `"units": ["<hexadecimal digits>", …]` in the place of the stream. -/
 def ofPictures (name : String) (request : Json) : Except String Json := do
-  let stream ← request.get "stream" Json.hex?
-  if name == "h264" then H264.answer stream else return unsupported name
+  if name == "h264" then H264.answer (← H264.unitsOf request) else return unsupported name
 
 /-- The answer to `{"codec": …, "pieces": […], …}`. -/
 def ofCodec (name : String) (request : Json) : Except String Json := do

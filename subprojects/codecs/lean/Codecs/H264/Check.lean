@@ -15,15 +15,20 @@ open Notation
 /-- The program with what the text asks of streams, its names resolved. -/
 def checkedLinked : Except String Linked := checked.link
 
+/-- The conditions that a decoder takes no notice of: some flags of a sequence parameter set are reserved and have to be 0, and it ignores what they are (§7.4.2.1.1, 15, 20, 25 and 29).
+How many decisions the bytes of a picture allow is for whoever makes a stream, and one of the ITU's own has more (docs/spec-issues/h264-more-decisions-than-bytes.md). -/
+def ignored : List String := ["7.4.2.1.1/14", "7.4.2.1.1/19", "7.4.2.1.1/24", "7.4.2.1.1/27", "7.4.2.10/4"]
+
+/-- The program of a decoder: with what the text asks of streams, but for what a decoder ignores. -/
+def decoderLinked : Except String Linked := return (← checkedLinked).without ignored
+
 /-- A NAL unit with what is wrong in it. Where a question of the text fails, it is noted and the unit read again without it, so that everything that is wrong is found. -/
 def checkUnit (l : Linked) (data : ByteArray) (before : State) (problems : List String) : (count : Nat) → State × Notation.State × List String
   | 0 => let (s, left) := unit l data before; (s, left, problems)
   | count + 1 =>
     let (s, left) := unit l data before
     match left.signal, left.why with
-    | .stopped, .refused place _ =>
-      let quiet : Linked := { l with bodies := l.bodies.map fun b => { b with run := b.run.without place } }
-      checkUnit quiet data before (problems ++ [place]) count
+    | .stopped, .refused place _ => checkUnit (l.without [place]) data before (problems ++ [place]) count
     | _, _ => (s, left, problems)
 
 /-- How a run ended, by a name. -/

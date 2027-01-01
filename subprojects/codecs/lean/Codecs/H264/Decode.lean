@@ -110,6 +110,14 @@ structure Decoder where
   waiting : List (Int × Decoded) := []
   /-- A field that was shown before its frame was whole, with its number: it waits for the other one, which would be the next picture. -/
   half : Option (Int × Decoded) := none
+  /-- What came since the last slice. -/
+  standing : Standing := {}
+  /-- Whether a sequence parameter set came that has the number of the active one and says something else. -/
+  isChanged : Bool := false
+  /-- The same for a picture parameter set, since the last slice: one that changes back is a change, too. -/
+  isPictureChanged : Bool := false
+  /-- `redundant_pic_cnt` of the last slice of a redundant picture behind this one. -/
+  redundant : Int := 0
 
 /-- How a run ended. -/
 def ended (s : Notation.State) : End Error := match s.signal, s.why with
@@ -258,13 +266,42 @@ def passOver (l : Linked) (data : ByteArray) (s : State) (d : Decoder) : Decoder
     if d.besides.any (·.differs header) then (d, [], .error (.refused "6.3/11"))
     else ({ d with own := { s with before := 1 }, besides := some header }, [], .done)
 
-/-- One NAL unit, and the pictures that come out with it, each by its number: a slice of another picture ends the one before it, and so does a unit that stands behind a picture. The slices of
-a picture can come in any order (§7.4.3); each begins with the macroblock that it names, and one that was there already is refused (`macroblock_layer`). -/
-def decodeUnit (l : Linked) (data : ByteArray) (d : Decoder) : Decoder × List (Int × Frame) × End Error :=
+/-- Whether a picture parameter set is kept although it does not fit the sequence that is there: its own one can still come (§7.4.1.2.1), and whether they fit is asked when a slice refers to them.
+`s` is what is known behind it, and `left` what it leaves itself. -/
+def isForLater (l : Linked) (s : State) (left : Notation.State) (type : Nat) : Bool := type = 8 && s.pictures.head?.any (·.2 == payload l left)
+
+/-- Which condition on what came before it a slice does not keep to. In the slices of one picture the parameter sets stay what they are, and up to the next IDR picture the sequence does; no
+parameter set says something else under the number of an active one (§7.4.1.2.1); behind the end of a sequence a new one begins (§7.4.1.2.2); behind a slice of a redundant picture there is none
+of the first one; and what fills, and types of units without a meaning, do not stand before a picture (§7.4.1.2.3). -/
+def wrongBefore (d : Decoder) (before : Standing) (s : State) (isNew isIdr : Bool) : Option String :=
+  let sequence (s : State) := s.active.map (·.1)
+  if !isNew && (d.isPictureChanged || s.active != d.own.active) then some "7.4.1.2.1/10"
+  else if !isNew then if d.redundant > 0 then some "7.4.1.2.3/20" else none
+  else if before.isTooEarly then some "7.4.1.2.3/26"
+  else if isIdr then none
+  else if d.isChanged then some "7.4.1.2.1/22"
+  else if d.own.active.isSome && sequence s != sequence d.own then some "7.4.1.2.1/20"
+  else if before.hasEnded then some "7.4.1.2.2/7" else none
+
+/-- Whether a list of parameter sets has one in front with the number of the active one and other bytes: what the list was before it and is behind it. Its number is one of its bytes, so no two
+with other numbers have the same. -/
+def isOtherThan (active : ByteArray) (before : List (Int × ByteArray)) : List (Int × ByteArray) → Bool
+  | (number, own) :: _ => before.lookup number == some active && own != active
+  | [] => false
+
+/-- Whether a unit was a sequence parameter set that says something else than the active one under its number: what is known before it and behind it. -/
+def changes (before s : State) (type : Nat) : Bool := type = 7 && before.active.any fun active => isOtherThan active.1 before.sequences s.sequences
+
+/-- The same for a picture parameter set. -/
+def changesPicture (before s : State) (type : Nat) : Bool := type = 8 && before.active.any fun active => isOtherThan active.2 before.pictures s.pictures
+
+/-- One NAL unit whose place in the order of units is right, and the pictures that come out with it, each by its number: a slice of another picture ends the one before it, and so does a unit that
+stands behind a picture. The slices of a picture can come in any order (§7.4.3); each begins with the macroblock that it names, and one that was there already is refused (`macroblock_layer`). -/
+def decodeInOrder (l : Linked) (data : ByteArray) (before : Standing) (d : Decoder) : Decoder × List (Int × Frame) × End Error :=
   let isNone := passesOver d.own data
   let (s, left) := unit l data d.own
   let type := (byte data 0).elim 0 (·.toNat % 32)
-  if left.signal != .on then
+  if left.signal != .on && !isForLater l s left type then
     -- The picture before a unit that can't be read is given when it is whole: an error keeps what was there before it.
     let (closed, frames, end_) := close l d
     if end_ == .done then (closed, frames, ended left) else ({ d with last := none, held := [] }, [], ended left)
@@ -272,13 +309,16 @@ def decodeUnit (l : Linked) (data : ByteArray) (d : Decoder) : Decoder × List (
   else if endsPicture type then
     let (d, frames, end_) := close l d
     ({ d with own := (unit l data d.own).1 }, frames, end_)
-  else if type = 0 || type > 5 then ({ d with own := s }, [], .done)
+  else if type = 0 || type > 5 then
+    ({ d with own := s, isChanged := d.isChanged || changes d.own s type, isPictureChanged := d.isPictureChanged || changesPicture d.own s type }, [], .done)
   else if d.plane.any fun own => l.number "separate_colour_plane_flag" left == some 1 && l.number "colour_plane_id" left != some own then
     if type = 3 || type = 4 then ({ d with own.before := 1 }, [], .done) else passOver l data s d
   -- A slice of a redundant picture, which is there for the case that the first one is lost: it stands behind a slice of that, and a decoder may leave it out (§7.4.3). Then everything is
   -- as it was before.
   else if (l.number "redundant_pic_cnt" left).any (· > 0) then
-    ({ d with own.before := type }, [], if d.last.isNone then .error (.refused "7.4.3/91") else .done)
+    let own := (l.number "redundant_pic_cnt" left).getD 0
+    ({ d with own.before := type, redundant := own }, [],
+      if d.last.isNone then .error (.refused "7.4.3/91") else if own < d.redundant then .error (.refused "7.4.1.2.3/21") else .done)
   else if type = 3 || type = 4 then
     -- It is a part of a reference picture when its slice is (§7.4.1).
     let isOther := d.last.any fun own => (own.reference == some 0) != (l.number "nal_ref_idc" left == some 0)
@@ -289,11 +329,12 @@ def decodeUnit (l : Linked) (data : ByteArray) (d : Decoder) : Decoder × List (
     let isNew := d.last.all header.differs
     let isBehind := isNew && d.last.isSome
     if d.last.isNone && d.besides.any (·.differs header) then ({ d with own := s }, [], .error (.refused "6.3/11")) else
-    -- The parameter sets of a picture stay what they are in all of its slices (§7.4.1.2.1).
-    if !isNew && s.active != d.own.active then ({ d with own := s }, [], .error (.refused "7.4.1.2.1/10")) else
+    let wrong := wrongBefore d before s isNew (header.isIdr == some 1)
     -- What the last picture leaves is there before this unit, which is read again behind it.
     let (d, frames, end_) := if isBehind then close l d else (d, [], .done)
     if end_ != .done then (d, frames, end_) else
+    if let some place := wrong then ({ d with own := s, last := none }, frames, .error (.refused place)) else
+    let d := if isNew then { d with redundant := 0, isChanged := false, isPictureChanged := false } else d
     let (s, left) := if isBehind then unit l data d.own else (s, left)
     match missing l left with
     | some «section» => ({ d with own := s }, frames, .unsupported «section»)
@@ -312,6 +353,17 @@ def decodeUnit (l : Linked) (data : ByteArray) (d : Decoder) : Decoder × List (
       else
         let own := readSlice l none own
         ({ d with own.own := own }, frames ++ more, ended own)
+
+/-- One NAL unit: its bytes, its place among the others, and what it does there. -/
+def decodeUnit (l : Linked) (data : ByteArray) (d : Decoder) : Decoder × List (Int × Frame) × End Error :=
+  let wrong (place : String) : Decoder × List (Int × Frame) × End Error :=
+    -- The picture before it is given when it is whole.
+    let (closed, frames, end_) := close l d
+    if end_ == .done then (closed, frames, .error (.refused place)) else ({ d with last := none, held := [] }, [], .error (.refused place))
+  match wrongBytes data, d.standing.next ((byte data 0).elim 0 (·.toNat % 32)) with
+  | some place, _ => wrong place
+  | none, .error place => wrong place
+  | none, .ok standing => decodeInOrder l data d.standing { d with standing }
 
 /-- The end of a stream: the picture that is open, unless something was wrong before, and then all pictures that wait, in their order. -/
 def finish (l : Linked) (d : Decoder) (before : End Error) : Decoder × List (Int × Frame) × End Error :=
@@ -342,10 +394,9 @@ def together (run : Decoder → Decoder × List (Int × Frame) × End Error) (al
   let frames := ran.map (·.2.1)
   (ran.map (·.1), frames, end_)
 
-/-- Something made of the pictures of a byte stream, one after the other as they come out, up to the first unit that does not end well. With the program that has the text's conditions, a stream
+/-- Something made of the pictures of some NAL units, one after the other as they come out, up to the first unit that does not end well. With the program that has the text's conditions, a stream
 that does not keep to one of them ends there; the pictures before that come out all the same. -/
-def foldFrames {α : Type} (l : Linked) (stream : ByteArray) (give : α → Frame → α) (start : α) : α × End Error :=
-  let all := units stream
+def foldUnits {α : Type} (l : Linked) (all : List ByteArray) (give : α → Frame → α) (start : α) : α × End Error :=
   let first := decoders l all
   let (own, waiting, out, end_) := all.foldl (init := (first, first.map fun _ => [], start, (.done : End Error))) fun (own, waiting, out, end_) data =>
     if end_ matches .done then
@@ -357,9 +408,15 @@ def foldFrames {α : Type} (l : Linked) (stream : ByteArray) (give : α → Fram
   let (frames, left) := joined (waiting.zipWith (· ++ ·) more)
   (frames.foldl give out, if last == .done && left.any (!·.isEmpty) then .error (.undefined "picture") else last)
 
-/-- The pictures of a byte stream, and how it ended. -/
-def decode (l : Linked) (stream : ByteArray) : List Frame × End Error :=
-  let (frames, end_) := foldFrames l stream (fun all frame => frame :: all) []
+/-- The same of a byte stream (§B). -/
+def foldFrames {α : Type} (l : Linked) (stream : ByteArray) (give : α → Frame → α) (start : α) : α × End Error := foldUnits l (units stream) give start
+
+/-- The pictures of some NAL units, as a file has them that says the length of each, and how they ended. -/
+def decodeUnits (l : Linked) (all : List ByteArray) : List Frame × End Error :=
+  let (frames, end_) := foldUnits l all (fun all frame => frame :: all) []
   (frames.reverse, end_)
+
+/-- The pictures of a byte stream, and how it ended. -/
+def decode (l : Linked) (stream : ByteArray) : List Frame × End Error := decodeUnits l (units stream)
 
 end Codecs.H264

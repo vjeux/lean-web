@@ -285,6 +285,8 @@ def processes : List Function := [
   decide,
   transIdxMPS,
   transIdxLPS,
+  LevelOf,
+  MaxDpbFrames,
   dpb_size,
   begin_place,
   fullness,

@@ -198,6 +198,7 @@
 3/10 reader
 3/11 reader
 3/12 reader
+3/13 Codecs.H264.isPassedOver
 3/14 reader
 3/15 reader
 3/16 reader
@@ -242,6 +243,8 @@
 3/55 reader
 3/56 reader
 3/57 reader
+3/58 Codecs.H264.is_second_field
+3/59 Codecs.H264.is_second_field
 3/60 reader
 3/61 reader
 3/62 reader
@@ -385,6 +388,7 @@
 3/200 reader
 3/201 reader
 3/202 reader
+3/203 Codecs.H264.decodeUnit
 3/204 reader
 3/205 reader
 3/206 reader
@@ -408,6 +412,7 @@
 3/224 reader
 3/225 reader
 3/226 reader
+3/227 Codecs.H264.checked
 3/228 reader
 3/229 reader
 3/230 reader
@@ -502,16 +507,64 @@
 5/2 reader
 5/3 reader
 5.1/1 head
+5.1/2 Codecs.Notation.Two.op
+5.1/3 Codecs.Notation.Two.op, Codecs.Notation.One.op
+5.1/4 Codecs.Notation.Two.op
+5.1/5 Codecs.Notation.shiftLeft
+5.1/6 Codecs.Notation.shiftLeft
+5.1/7 Codecs.Notation.quotient
+5.1/8 Codecs.Notation.quotient
+5.1/9 Codecs.H264.bits_of_slice_group_change_cycle, Codecs.H264.signed_code
+5.1/10 Codecs.H264.bits_of_slice_group_change_cycle, Codecs.H264.signed_code
+5.1/11 Codecs.H264.bits_of_slice_group_change_cycle, Codecs.H264.signed_code
+5.1/12 Codecs.H264.sum_above, Codecs.H264.sum_left, Codecs.H264.process_8_5_15
+5.1/13 Codecs.H264.sum_above, Codecs.H264.sum_left, Codecs.H264.process_8_5_15
+5.1/14 Codecs.Notation.remainder
+5.1/15 Codecs.Notation.remainder
 5.2/1 head
+5.2/2 Codecs.Notation.Num.eval
+5.2/3 Codecs.Notation.Num.eval
+5.2/5 Codecs.Notation.One.op
+5.2/6 Codecs.Notation.Num.eval
 5.3/1 head
+5.3/2 Codecs.Notation.Two.op
+5.3/3 Codecs.Notation.Two.op
+5.3/4 Codecs.Notation.Two.op
+5.3/5 Codecs.Notation.Two.op
+5.3/6 Codecs.Notation.Two.op
+5.3/7 Codecs.Notation.Two.op
+5.3/8 Codecs.H264.constants, Codecs.H264.MbModeOf
+5.3/9 Codecs.H264.constants, Codecs.H264.MbModeOf
 5.4/1 head
+5.4/2 Codecs.Notation.andBits
+5.4/3 Codecs.Notation.andBits
+5.4/4 Codecs.Notation.andBits
+5.4/5 Codecs.Notation.orBits
+5.4/6 Codecs.Notation.orBits
+5.4/7 Codecs.Notation.orBits
+5.4/8 Codecs.Notation.xorBits
+5.4/9 Codecs.Notation.xorBits
+5.4/10 Codecs.Notation.xorBits
+5.4/11 Codecs.Notation.shiftRight
+5.4/12 Codecs.Notation.shiftRight
+5.4/13 Codecs.Notation.shiftLeft
+5.4/14 Codecs.Notation.shiftLeft
 5.5/1 head
+5.5/2 Codecs.Notation.Assign.op
+5.5/3 Codecs.Notation.Expr.code
+5.5/4 Codecs.Notation.Expr.code
+5.5/5 Codecs.Notation.Assign.op
+5.5/6 Codecs.Notation.Assign.op
 5.6/1 head
+5.6/2 Codecs.Notation.Stmt, Codecs.H264.process_8_5_12_1
 5.7/1 head
 5.7/2 Codecs.Notation.primitive
 5.7/3 Codecs.Notation.primitive
+5.7/4 out nothing that a browser or Node does reaches it
 5.7/5 reader
+5.7/6 out nothing that a browser or Node does reaches it
 5.7/7 reader
+5.7/8 out nothing that a browser or Node does reaches it
 5.7/9 Codecs.H264.bits_for
 5.7/10 reader
 5.7/13 Codecs.H264.Clip3
@@ -520,18 +573,32 @@
 5.7/18 reader
 5.7/19 Codecs.H264.InverseRasterScan
 5.7/20 Codecs.H264.InverseRasterScan
+5.7/22 Codecs.H264.bits_for
 5.7/25 Codecs.Notation.primitive
 5.7/26 Codecs.Notation.primitive
 5.7/27 Codecs.Notation.primitive
 5.7/28 Codecs.Notation.primitive
+5.7/30 Codecs.H264.Sign
+5.7/31 Codecs.H264.Sign
+5.7/32 out nothing that a browser or Node does reaches it
 5.7/33 reader
+5.7/35 out nothing that a browser or Node does reaches it
 5.7/36 reader
 5.8/1 head
+5.8/2 Codecs.Notation.Expr
+5.8/3 Codecs.Notation.Expr
+5.8/4 Codecs.Notation.Expr
 5.8/5 reader
+5.8/6 Codecs.Notation.Expr
 5.9/1 reader
 5.9/2 reader
 5.9/3 reader
 5.9/4 reader
+5.9/5 Codecs.Notation.Program, Codecs.Notation.Routine
+5.9/6 Codecs.Notation.Program, Codecs.Notation.Routine
+5.9/7 Codecs.Notation.Program, Codecs.Notation.Routine
+5.9/8 Codecs.Notation.Program, Codecs.Notation.Routine
+5.9/9 Codecs.Notation.Program, Codecs.Notation.Routine
 5.9/10 reader
 5.9/11 reader
 5.9/12 reader
@@ -542,8 +609,17 @@
 5.9/17 reader
 5.9/18 reader
 5.9/19 reader
+5.9/20 Codecs.Notation.Expr
+5.9/21 Codecs.H264.process_8_5_14
+5.9/22 Codecs.H264.process_8_5_14
+5.9/23 Codecs.H264.process_8_5_14
+5.9/24 Codecs.Notation.Expr
 5.9/25 reader
+5.9/26 Codecs.Notation.Expr
 5.9/27 reader
+5.9/28 Codecs.Notation.Expr
+5.9/29 Codecs.Notation.truth, Codecs.Notation.Cmd.run
+5.9/30 Codecs.Notation.truth, Codecs.Notation.Cmd.run
 5.10/1 reader
 5.10/2 reader
 5.10/3 reader
@@ -580,6 +656,13 @@
 5.10/35 reader
 5.11/1 reader
 5.11/2 reader
+5.11/3 Codecs.Notation.Function, Codecs.Notation.Program
+5.11/4 Codecs.Notation.Function, Codecs.Notation.Program
+5.11/5 Codecs.Notation.Routine, Codecs.Notation.Output
+5.11/6 Codecs.Notation.Routine, Codecs.Notation.Output
+5.11/7 Codecs.Notation.Routine, Codecs.Notation.Output
+5.11/8 Codecs.Notation.Routine, Codecs.Notation.Output
+5.11/9 Codecs.Notation.Routine, Codecs.Notation.Output
 5.11/10 reader
 6.1/1 reader
 6.1/2 reader
@@ -656,7 +739,7 @@
 6.3/6 reader
 6.3/7 reader
 6.3/8 Codecs.H264.passOver, Codecs.H264.close
-6.3/9 Codecs.H264.passOver
+6.3/9 Codecs.H264.passOver, Codecs.H264.Checked.begin_slice
 6.3/10 reader
 6.3/11 Codecs.H264.passOver, Codecs.H264.close
 6.3/12 reader
@@ -670,6 +753,9 @@
 6.4.2/2 reader
 6.4.2/3 reader
 6.4.2/4 reader
+6.4.2/5 Codecs.H264.MbPartWidth, Codecs.H264.MbPartHeight, Codecs.H264.SubMbPartWidth, Codecs.H264.SubMbPartHeight
+6.4.2/6 Codecs.H264.MbPartWidth, Codecs.H264.MbPartHeight
+6.4.2/7 Codecs.H264.SubMbPartWidth, Codecs.H264.SubMbPartHeight
 6.4.2/8 reader
 6.4.2.2/3 head
 6.4.3/3 reader
@@ -684,6 +770,7 @@
 6.4.8/3 reader
 6.4.8/4 Codecs.H264.process_6_4_8
 6.4.8/5 Codecs.H264.process_6_4_8
+6.4.8/6 Codecs.H264.process_6_4_8
 6.4.8/7 Codecs.H264.process_6_4_8, Codecs.H264.IsOfOther
 6.4.9/1 reader
 6.4.9/2 head
@@ -702,9 +789,12 @@
 6.4.10/8 reader
 6.4.10/9 reader
 6.4.10/10 Codecs.H264.process_6_4_10
+6.4.10/11 Codecs.H264.process_6_4_10
 6.4.10/12 Codecs.H264.process_6_4_10
 6.4.10/13 Codecs.H264.process_6_4_10
+6.4.10/14 Codecs.H264.process_6_4_10
 6.4.10/15 Codecs.H264.process_6_4_10
+6.4.10/16 Codecs.H264.process_6_4_10
 6.4.11/1 reader
 6.4.11/2 reader
 6.4.11/3 reader
@@ -725,6 +815,7 @@
 6.4.11.2/10 Codecs.H264.process_6_4_11_2
 6.4.11.2/16 Codecs.H264.process_6_4_11_2
 6.4.11.2/18 head
+6.4.11.3/1 Codecs.H264.process_9_3_3_1_1_9
 6.4.11.3/2 Codecs.H264.process_6_4_11_3
 6.4.11.4/2 head
 6.4.11.4/9 Codecs.H264.process_6_4_11_4
@@ -770,12 +861,18 @@
 6.4.12.1/4 Codecs.H264.process_6_4_12_1
 6.4.12.2/1 reader
 6.4.12.2/3 head
+6.4.12.2/4 Codecs.H264.process_6_4_12_2
+6.4.12.2/5 Codecs.H264.process_6_4_12_2
 6.4.12.2/6 head
+6.4.12.2/7 Codecs.H264.process_6_4_12_2
+6.4.12.2/8 Codecs.H264.process_6_4_12_2
 6.4.12.2/9 head
 6.4.12.2/11 head
 6.4.12.2/13 head
 6.4.12.2/14 Codecs.H264.process_6_4_12_2
 6.4.12.2/15 Codecs.H264.process_6_4_12_2
+6.4.12.2/16 Codecs.H264.process_6_4_12_2
+6.4.12.2/17 Codecs.H264.process_6_4_12_2
 6.4.12.2/18 reader
 6.4.13/1 reader
 6.4.13/2 reader
@@ -784,11 +881,13 @@
 6.4.13.2/1 reader
 6.4.13.4/1 head
 6.4.13.4/5 head
+6.4.13.4/9 Codecs.H264.process_6_4_13_4
 7.1/1 reader
 7.1/2 reader
 7.1/3 reader
 7.1/4 reader
 7.1/5 reader
+7.1/6 Codecs.Notation.Stmt
 7.1/7 reader
 7.2/1 reader
 7.2/2 reader
@@ -812,6 +911,10 @@
 7.2/20 Codecs.H264.next_bits
 7.2/21 Codecs.H264.read_bits
 7.2/22 Codecs.H264.read_bits
+7.2/23 Codecs.H264.take_partition
+7.2/24 Codecs.H264.Meant.slice_data_partition_a_layer_rbsp
+7.2/25 Codecs.H264.Meant.slice_data_partition_b_layer_rbsp, Codecs.H264.take_partition
+7.2/26 Codecs.H264.Meant.slice_data_partition_c_layer_rbsp, Codecs.H264.take_partition
 7.2/27 reader
 7.2/28 reader
 7.2/29 reader
@@ -820,19 +923,34 @@
 7.2/32 reader
 7.2/33 head
 7.2/34 reader
+7.2/35 Codecs.H264.Meant.macroblock_layer, Codecs.H264.Meant.mb_pred
+7.2/36 Codecs.H264.process_9_3
+7.2/37 Codecs.H264.process_9_3
 7.2/38 Codecs.H264.read_bits
 7.2/39 Codecs.H264.read_bits
 7.2/40 reader
+7.2/41 Codecs.H264.ce_coeff_token, Codecs.H264.ce_total_zeros, Codecs.H264.ce_run_before, Codecs.H264.ce_level_prefix
+7.2/42 Codecs.H264.ce_coeff_token, Codecs.H264.ce_total_zeros, Codecs.H264.ce_run_before, Codecs.H264.ce_level_prefix
 7.2/43 Codecs.H264.read_bits
 7.2/44 Codecs.H264.read_bits
+7.2/48 Codecs.H264.me
+7.2/49 Codecs.H264.me
 7.2/50 Codecs.H264.se
 7.2/51 Codecs.H264.se
+7.2/52 Codecs.H264.te
+7.2/53 Codecs.H264.te
 7.2/54 Codecs.H264.read_bits
 7.2/55 Codecs.H264.bits_of_frame_num, Codecs.H264.bits_of_pic_order_cnt_lsb, Codecs.H264.bits_of_slice_group_id, Codecs.H264.bits_of_slice_group_change_cycle
 7.2/56 Codecs.H264.read_bits
 7.2/57 Codecs.H264.ue
 7.2/58 Codecs.H264.ue
+7.3.2.1.2/1 out nothing that a browser or Node does reaches it
+7.3.2.8/1 Codecs.H264.Meant.slice_layer_without_partitioning_rbsp
+7.3.2.9.1/1 Codecs.H264.Meant.slice_data_partition_a_layer_rbsp
+7.3.2.9.2/1 Codecs.H264.Meant.slice_data_partition_b_layer_rbsp
+7.3.2.9.3/1 Codecs.H264.Meant.slice_data_partition_c_layer_rbsp
 7.4/1 reader
+7.4/2 Codecs.H264.Checked.slice_header, Codecs.H264.Checked.macroblock_layer
 7.4.1/1 reader
 7.4.1/2 reader
 7.4.1/3 reader
@@ -852,7 +970,9 @@
 7.4.1/18 Codecs.H264.rbsp
 7.4.1/19 reader
 7.4.1/20 reader
+7.4.1/22 Codecs.H264.isPassedOver
 7.4.1/27 Codecs.H264.goesWithPrefix, Codecs.H264.isPassedOver
+7.4.1/28 Codecs.H264.rbsp, Codecs.H264.isPassedOver
 7.4.1/29 Codecs.H264.isPassedOver
 7.4.1/30 Codecs.H264.isPassedOver
 7.4.1/31 Codecs.H264.isPassedOver
@@ -869,27 +989,43 @@
 7.4.1/43 Codecs.H264.Header.differs
 7.4.1/44 reader
 7.4.1/45 reader
+7.4.1/46 out nothing that a browser or Node does reaches it
+7.4.1/52 out nothing that a browser or Node does reaches it
 7.4.1/54 head
-7.4.1/57 Codecs.H264.payload, Codecs.H264.nal_unit
+7.4.1/55 out nothing that a browser or Node does reaches it
+7.4.1/57 Codecs.H264.payload, Codecs.H264.Meant.nal_unit
 7.4.1/58 head
 7.4.1/59 head
-7.4.1/60 Codecs.H264.more_rbsp_data, Codecs.H264.rbsp_trailing_bits
-7.4.1/61 Codecs.H264.more_rbsp_data, Codecs.H264.rbsp_trailing_bits
-7.4.1/62 Codecs.H264.more_rbsp_data, Codecs.H264.rbsp_trailing_bits
-7.4.1/63 Codecs.H264.more_rbsp_data, Codecs.H264.rbsp_trailing_bits
-7.4.1/64 Codecs.H264.more_rbsp_data, Codecs.H264.rbsp_trailing_bits
-7.4.1/65 Codecs.H264.more_rbsp_data, Codecs.H264.rbsp_trailing_bits
-7.4.1/66 Codecs.H264.more_rbsp_data, Codecs.H264.rbsp_trailing_bits
+7.4.1/60 Codecs.H264.more_rbsp_data, Codecs.H264.Meant.rbsp_trailing_bits
+7.4.1/61 Codecs.H264.more_rbsp_data, Codecs.H264.Meant.rbsp_trailing_bits
+7.4.1/62 Codecs.H264.more_rbsp_data, Codecs.H264.Meant.rbsp_trailing_bits
+7.4.1/63 Codecs.H264.more_rbsp_data, Codecs.H264.Meant.rbsp_trailing_bits
+7.4.1/64 Codecs.H264.more_rbsp_data, Codecs.H264.Meant.rbsp_trailing_bits
+7.4.1/65 Codecs.H264.more_rbsp_data, Codecs.H264.Meant.rbsp_trailing_bits
+7.4.1/66 Codecs.H264.more_rbsp_data, Codecs.H264.Meant.rbsp_trailing_bits
+7.4.1/67 Codecs.H264.Meant.rbsp_slice_trailing_bits
 7.4.1/68 reader
-7.4.1/69 Codecs.H264.payload, Codecs.H264.nal_unit
+7.4.1/69 Codecs.H264.payload, Codecs.H264.Meant.nal_unit
+7.4.1/70 Codecs.H264.rbsp, Codecs.H264.isPassedOver
 7.4.1/71 reader
 7.4.1/72 reader
-7.4.1/73 Codecs.H264.payload, Codecs.H264.nal_unit
-7.4.1/74 Codecs.H264.payload, Codecs.H264.nal_unit
+7.4.1/73 Codecs.H264.payload, Codecs.H264.Meant.nal_unit
+7.4.1/74 Codecs.H264.payload, Codecs.H264.Meant.nal_unit
+7.4.1/75 Codecs.H264.wrongBytes
+7.4.1/76 Codecs.H264.wrongBytes
+7.4.1/77 Codecs.H264.wrongBytes
+7.4.1/78 Codecs.H264.wrongBytes
+7.4.1/79 Codecs.H264.wrongBytes
+7.4.1/80 Codecs.H264.wrongBytes
+7.4.1/81 Codecs.H264.wrongBytes
+7.4.1/82 Codecs.H264.wrongBytes
+7.4.1/83 Codecs.H264.wrongBytes
+7.4.1/84 Codecs.H264.wrongBytes
 7.4.1/85 reader
 7.4.1.2/1 reader
 7.4.1.2/2 reader
 7.4.1.2/3 reader
+7.4.1.2/4 Codecs.H264.foldUnits
 7.4.1.2.1/1 reader
 7.4.1.2.1/2 reader
 7.4.1.2.1/3 reader
@@ -908,26 +1044,52 @@
 7.4.1.2.1/16 Codecs.H264.activate, Codecs.H264.sequence_of_picture, Codecs.H264.State
 7.4.1.2.1/18 Codecs.H264.activate, Codecs.H264.sequence_of_picture, Codecs.H264.State
 7.4.1.2.1/19 Codecs.H264.activate, Codecs.H264.sequence_of_picture, Codecs.H264.State
+7.4.1.2.1/20 Codecs.H264.wrongBefore, Codecs.H264.changes
 7.4.1.2.1/21 reader
+7.4.1.2.1/22 Codecs.H264.wrongBefore, Codecs.H264.changes
 7.4.1.2.1/23 reader
 7.4.1.2.1/24 reader
 7.4.1.2.1/25 Codecs.H264.unit, Codecs.H264.put
 7.4.1.2.1/26 reader
 7.4.1.2.1/27 reader
 7.4.1.2.1/28 reader
+7.4.1.2.1/29 out nothing that a browser or Node does reaches it
+7.4.1.2.1/30 out nothing that a browser or Node does reaches it
+7.4.1.2.1/31 out nothing that a browser or Node does reaches it
+7.4.1.2.1/32 out nothing that a browser or Node does reaches it
+7.4.1.2.1/33 out nothing that a browser or Node does reaches it
 7.4.1.2.1/34 Codecs.H264.unit, Codecs.H264.activate
 7.4.1.2.2/1 reader
 7.4.1.2.2/2 reader
+7.4.1.2.2/3 reader
+7.4.1.2.2/5 Codecs.H264.Header.differs
+7.4.1.2.2/7 Codecs.H264.wrongBefore
+7.4.1.2.2/9 Codecs.H264.Standing.next
 7.4.1.2.3/1 reader
 7.4.1.2.3/2 reader
 7.4.1.2.3/3 reader
+7.4.1.2.3/4 reader
 7.4.1.2.3/5 reader
+7.4.1.2.3/6 Codecs.H264.foldUnits
+7.4.1.2.3/7 head
 7.4.1.2.3/8 Codecs.H264.endsPicture, Codecs.H264.decodeUnit
 7.4.1.2.3/9 Codecs.H264.decodeUnit, Codecs.H264.Header.differs
 7.4.1.2.3/10 Codecs.H264.decodeUnit, Codecs.H264.Header.differs
 7.4.1.2.3/11 Codecs.H264.endsPicture, Codecs.H264.decodeUnit
+7.4.1.2.3/12 Codecs.H264.Standing.next
 7.4.1.2.3/13 Codecs.H264.endsPicture, Codecs.H264.decodeUnit
 7.4.1.2.3/14 reader
+7.4.1.2.3/15 reader
+7.4.1.2.3/16 Codecs.H264.Standing.next
+7.4.1.2.3/17 Codecs.H264.Standing.next
+7.4.1.2.3/18 Codecs.H264.endsPicture, Codecs.H264.decodeInOrder
+7.4.1.2.3/20 Codecs.H264.wrongBefore
+7.4.1.2.3/21 Codecs.H264.decodeInOrder
+7.4.1.2.3/22 out nothing that a browser or Node does reaches it
+7.4.1.2.3/23 out nothing that a browser or Node does reaches it
+7.4.1.2.3/24 Codecs.H264.Standing.next
+7.4.1.2.3/25 Codecs.H264.Standing.next
+7.4.1.2.3/26 Codecs.H264.Standing.next, Codecs.H264.wrongBefore
 7.4.1.2.3/27 reader
 7.4.1.2.3/28 reader
 7.4.1.2.3/29 reader
@@ -935,6 +1097,7 @@
 7.4.1.2.4/1 reader
 7.4.1.2.4/2 Codecs.H264.decodeUnit, Codecs.H264.Header.differs
 7.4.1.2.4/3 Codecs.H264.Header.differs, Codecs.H264.Header.of
+7.4.1.2.4/4 Codecs.H264.Header.of
 7.4.1.2.4/5 reader
 7.4.1.2.4/6 Codecs.H264.Header.differs, Codecs.H264.Header.of
 7.4.1.2.4/7 Codecs.H264.Header.differs, Codecs.H264.Header.of
@@ -946,6 +1109,8 @@
 7.4.1.2.4/13 Codecs.H264.Header.differs, Codecs.H264.Header.of
 7.4.1.2.4/14 reader
 7.4.1.2.5/1 reader
+7.4.1.2.5/2 reader
+7.4.1.2.5/3 head
 7.4.1.2.5/4 Codecs.H264.Checked.process_8_2_2
 7.4.1.2.5/5 Codecs.H264.Checked.process_8_2_2
 7.4.1.2.5/8 reader
@@ -962,10 +1127,22 @@
 7.4.1.2.5/21 Codecs.H264.attach
 7.4.1.2.5/22 Codecs.H264.attach
 7.4.1.2.5/23 reader
+7.4.1.2.5/24 Codecs.H264.Standing.next, Codecs.H264.wrongBefore
+7.4.1.2.5/25 Codecs.H264.Standing.next, Codecs.H264.wrongBefore
+7.4.1.2.5/26 Codecs.H264.Standing.next, Codecs.H264.wrongBefore
 7.4.2.1.1/5 reader
 7.4.2.1.1/6 reader
+7.4.2.1.1/7 head
+7.4.2.1.1/15 Codecs.H264.ignored, Codecs.H264.decoderLinked
+7.4.2.1.1/16 head
+7.4.2.1.1/20 Codecs.H264.ignored, Codecs.H264.decoderLinked
+7.4.2.1.1/21 head
+7.4.2.1.1/22 Codecs.H264.Checked.slice_header
+7.4.2.1.1/25 Codecs.H264.ignored, Codecs.H264.decoderLinked
 7.4.2.1.1/26 reader
 7.4.2.1.1/28 reader
+7.4.2.1.1/29 Codecs.H264.ignored, Codecs.H264.decoderLinked
+7.4.2.1.1/30 Codecs.H264.activate, Codecs.H264.sequence_of_picture
 7.4.2.1.1/32 reader
 7.4.2.1.1/33 Codecs.H264.Meant.seq_parameter_set_data
 7.4.2.1.1/38 Codecs.H264.decoders, Codecs.H264.picture
@@ -974,6 +1151,7 @@
 7.4.2.1.1/41 reader
 7.4.2.1.1/53 reader
 7.4.2.1.1/54 reader
+7.4.2.1.1/57 Codecs.H264.begin_quantization
 7.4.2.1.1/59 Codecs.H264.Meant.seq_parameter_set_data
 7.4.2.1.1/64 Codecs.H264.Meant.seq_parameter_set_data, Codecs.H264.use_default_list, Codecs.H264.use_list_before, Codecs.H264.is_first_list
 7.4.2.1.1/65 Codecs.H264.Meant.seq_parameter_set_data, Codecs.H264.use_default_list, Codecs.H264.use_list_before, Codecs.H264.is_first_list
@@ -982,62 +1160,110 @@
 7.4.2.1.1/70 reader
 7.4.2.1.1/72 reader
 7.4.2.1.1/74 reader
+7.4.2.1.1/79 Codecs.H264.process_8_2_1
+7.4.2.1.1/88 Codecs.H264.Meant.slice_header
+7.4.2.1.1/89 Codecs.H264.process_8_2_1_2
+7.4.2.1.1/91 Codecs.H264.process_8_2_1_2
+7.4.2.1.1/93 Codecs.H264.process_8_2_1_2
+7.4.2.1.1/95 Codecs.H264.process_8_2_1_2
+7.4.2.1.1/99 Codecs.H264.Checked.process_8_2_5_3, Codecs.H264.dpb_size
+7.4.2.1.1/101 Codecs.H264.Checked.process_8_2_5_2
 7.4.2.1.1/102 Codecs.H264.Meant.seq_parameter_set_data
 7.4.2.1.1/109 Codecs.H264.Meant.seq_parameter_set_data
+7.4.2.1.1/113 Codecs.H264.Meant.slice_header
 7.4.2.1.1/114 reader
+7.4.2.1.1/115 head
+7.4.2.1.1/116 Codecs.H264.Meant.seq_parameter_set_data
+7.4.2.1.1/117 Codecs.H264.Meant.seq_parameter_set_data
+7.4.2.1.1/122 Codecs.H264.process_8_4_1_2_1
 7.4.2.1.1/125 Codecs.H264.Meant.seq_parameter_set_data, Codecs.H264.picture
+7.4.2.1.1/133 Codecs.H264.picture
+7.4.2.1.1/136 Codecs.H264.picture
+7.4.2.1.1/137 Codecs.H264.picture
+7.4.2.1.1.1/1 Codecs.H264.Meant.scaling_list
 7.4.2.1.1.1/3 Codecs.H264.Meant.seq_parameter_set_data, Codecs.H264.Meant.pic_parameter_set_rbsp, Codecs.H264.use_default_list
-7.4.2.1.2/5 reader
-7.4.2.1.2/7 reader
-7.4.2.1.2/10 out it says what others may consider
-7.4.2.1.2/12 out it says what others may consider
-7.4.2.1.2/15 reader
-7.4.2.1.2/16 reader
-7.4.2.1.2/17 out it says what others may consider
-7.4.2.1.2/18 reader
-7.4.2.1.2/29 reader
-7.4.2.1.2/30 reader
-7.4.2.1.2/31 reader
-7.4.2.1.2/32 reader
-7.4.2.1.2/33 reader
-7.4.2.1.2/34 reader
-7.4.2.1.2/35 reader
-7.4.2.1.2/36 reader
-7.4.2.1.2/37 reader
-7.4.2.1.2/38 reader
-7.4.2.1.2/39 reader
-7.4.2.1.2/40 reader
-7.4.2.1.2/41 reader
-7.4.2.1.2/42 reader
-7.4.2.1.2/43 reader
-7.4.2.1.2/44 reader
-7.4.2.1.2/45 reader
-7.4.2.1.2/46 reader
-7.4.2.1.2/47 reader
-7.4.2.1.2/48 reader
-7.4.2.1.2/49 reader
-7.4.2.1.2/50 reader
-7.4.2.1.2/51 reader
-7.4.2.1.2/52 reader
-7.4.2.1.2/53 reader
-7.4.2.1.2/54 reader
-7.4.2.1.2/55 reader
-7.4.2.1.2/56 reader
-7.4.2.1.2/57 reader
-7.4.2.1.2/60 reader
+7.4.2.1.2/1 out nothing that a browser or Node does reaches it
+7.4.2.1.2/2 out nothing that a browser or Node does reaches it
+7.4.2.1.2/3 out nothing that a browser or Node does reaches it
+7.4.2.1.2/4 out nothing that a browser or Node does reaches it
+7.4.2.1.2/5 out nothing that a browser or Node does reaches it
+7.4.2.1.2/6 out nothing that a browser or Node does reaches it
+7.4.2.1.2/7 out nothing that a browser or Node does reaches it
+7.4.2.1.2/8 out nothing that a browser or Node does reaches it
+7.4.2.1.2/9 out nothing that a browser or Node does reaches it
+7.4.2.1.2/10 out nothing that a browser or Node does reaches it
+7.4.2.1.2/11 out nothing that a browser or Node does reaches it
+7.4.2.1.2/12 out nothing that a browser or Node does reaches it
+7.4.2.1.2/13 out nothing that a browser or Node does reaches it
+7.4.2.1.2/14 out nothing that a browser or Node does reaches it
+7.4.2.1.2/15 out nothing that a browser or Node does reaches it
+7.4.2.1.2/16 out nothing that a browser or Node does reaches it
+7.4.2.1.2/17 out nothing that a browser or Node does reaches it
+7.4.2.1.2/18 out nothing that a browser or Node does reaches it
+7.4.2.1.2/19 out nothing that a browser or Node does reaches it
+7.4.2.1.2/20 out nothing that a browser or Node does reaches it
+7.4.2.1.2/21 out nothing that a browser or Node does reaches it
+7.4.2.1.2/22 out nothing that a browser or Node does reaches it
+7.4.2.1.2/23 out nothing that a browser or Node does reaches it
+7.4.2.1.2/24 out nothing that a browser or Node does reaches it
+7.4.2.1.2/25 out nothing that a browser or Node does reaches it
+7.4.2.1.2/26 out nothing that a browser or Node does reaches it
+7.4.2.1.2/27 out nothing that a browser or Node does reaches it
+7.4.2.1.2/28 out nothing that a browser or Node does reaches it
+7.4.2.1.2/29 out nothing that a browser or Node does reaches it
+7.4.2.1.2/30 out nothing that a browser or Node does reaches it
+7.4.2.1.2/31 out nothing that a browser or Node does reaches it
+7.4.2.1.2/32 out nothing that a browser or Node does reaches it
+7.4.2.1.2/33 out nothing that a browser or Node does reaches it
+7.4.2.1.2/34 out nothing that a browser or Node does reaches it
+7.4.2.1.2/35 out nothing that a browser or Node does reaches it
+7.4.2.1.2/36 out nothing that a browser or Node does reaches it
+7.4.2.1.2/37 out nothing that a browser or Node does reaches it
+7.4.2.1.2/38 out nothing that a browser or Node does reaches it
+7.4.2.1.2/39 out nothing that a browser or Node does reaches it
+7.4.2.1.2/40 out nothing that a browser or Node does reaches it
+7.4.2.1.2/41 out nothing that a browser or Node does reaches it
+7.4.2.1.2/42 out nothing that a browser or Node does reaches it
+7.4.2.1.2/43 out nothing that a browser or Node does reaches it
+7.4.2.1.2/44 out nothing that a browser or Node does reaches it
+7.4.2.1.2/45 out nothing that a browser or Node does reaches it
+7.4.2.1.2/46 out nothing that a browser or Node does reaches it
+7.4.2.1.2/47 out nothing that a browser or Node does reaches it
+7.4.2.1.2/48 out nothing that a browser or Node does reaches it
+7.4.2.1.2/49 out nothing that a browser or Node does reaches it
+7.4.2.1.2/50 out nothing that a browser or Node does reaches it
+7.4.2.1.2/51 out nothing that a browser or Node does reaches it
+7.4.2.1.2/52 out nothing that a browser or Node does reaches it
+7.4.2.1.2/53 out nothing that a browser or Node does reaches it
+7.4.2.1.2/54 out nothing that a browser or Node does reaches it
+7.4.2.1.2/55 out nothing that a browser or Node does reaches it
+7.4.2.1.2/56 out nothing that a browser or Node does reaches it
+7.4.2.1.2/57 out nothing that a browser or Node does reaches it
+7.4.2.1.2/58 out nothing that a browser or Node does reaches it
+7.4.2.1.2/59 out nothing that a browser or Node does reaches it
+7.4.2.1.2/60 out nothing that a browser or Node does reaches it
+7.4.2.1.2/61 out nothing that a browser or Node does reaches it
 7.4.2.2/1 reader
 7.4.2.2/3 reader
+7.4.2.2/5 head
+7.4.2.2/6 Codecs.H264.Meant.macroblock_layer, Codecs.H264.Meant.residual
+7.4.2.2/7 Codecs.H264.Meant.macroblock_layer, Codecs.H264.Meant.residual
 7.4.2.2/8 Codecs.H264.Meant.slice_header
 7.4.2.2/9 Codecs.H264.process_8_2_2
 7.4.2.2/10 Codecs.H264.process_8_2_2
 7.4.2.2/11 reader
 7.4.2.2/12 Codecs.H264.process_8_2_2
 7.4.2.2/20 reader
+7.4.2.2/21 Codecs.H264.process_8_2_2_8
 7.4.2.2/22 Codecs.H264.process_8_2_2_8
+7.4.2.2/23 Codecs.H264.process_8_2_2_8
 7.4.2.2/24 Codecs.H264.process_8_2_2_1
 7.4.2.2/26 Codecs.H264.process_8_2_2_3
 7.4.2.2/27 Codecs.H264.process_8_2_2_3
 7.4.2.2/30 Codecs.H264.process_8_2_2_5
+7.4.2.2/31 reader
+7.4.2.2/32 Codecs.H264.process_8_2_2
+7.4.2.2/34 reader
 7.4.2.2/37 Codecs.H264.bits_of_slice_group_id
 7.4.2.2/38 Codecs.H264.bits_of_slice_group_id
 7.4.2.2/40 reader
@@ -1049,6 +1275,9 @@
 7.4.2.2/50 Codecs.H264.Meant.slice_header
 7.4.2.2/51 Codecs.H264.Meant.slice_header
 7.4.2.2/53 reader
+7.4.2.2/55 Codecs.H264.Meant.slice_header
+7.4.2.2/56 Codecs.H264.IsKeptApart
+7.4.2.2/58 Codecs.H264.Meant.macroblock_layer
 7.4.2.2/60 Codecs.H264.Meant.pic_parameter_set_rbsp, Codecs.H264.activate
 7.4.2.2/62 Codecs.H264.Meant.pic_parameter_set_rbsp, Codecs.H264.use_default_list, Codecs.H264.use_list_before, Codecs.H264.is_first_list
 7.4.2.2/63 Codecs.H264.Meant.pic_parameter_set_rbsp, Codecs.H264.use_default_list, Codecs.H264.use_list_before, Codecs.H264.is_first_list
@@ -1066,8 +1295,11 @@
 7.4.2.4/1 reader
 7.4.2.4/2 reader
 7.4.2.4/4 reader
+7.4.2.4/5 Codecs.H264.Checked.begin_slice, Codecs.H264.Checked.is_kind_of_delimiter
+7.4.2.5/1 Codecs.H264.wrongBefore
 7.4.2.5/2 reader
 7.4.2.5/3 reader
+7.4.2.6/1 Codecs.H264.Standing.next
 7.4.2.6/2 reader
 7.4.2.6/3 reader
 7.4.2.6/4 reader
@@ -1076,6 +1308,8 @@
 7.4.2.6/7 reader
 7.4.2.7/1 reader
 7.4.2.7/2 reader
+7.4.2.7/3 Codecs.H264.Meant.filler_data_rbsp
+7.4.2.7/4 Codecs.H264.Meant.filler_data_rbsp
 7.4.2.8/1 reader
 7.4.2.9.1/1 reader
 7.4.2.9.1/2 reader
@@ -1095,6 +1329,7 @@
 7.4.2.9.2/7 reader
 7.4.2.9.2/8 Codecs.H264.decodeUnit
 7.4.2.9.2/9 Codecs.H264.decodeUnit
+7.4.2.9.2/10 Codecs.H264.Meant.slice_data_partition_b_layer_rbsp, Codecs.H264.Meant.slice_data_partition_c_layer_rbsp
 7.4.2.9.2/12 head
 7.4.2.9.3/1 reader
 7.4.2.9.3/2 reader
@@ -1104,8 +1339,9 @@
 7.4.2.9.3/7 head
 7.4.2.10/5 reader
 7.4.2.10/6 reader
-7.4.3/3 Codecs.H264.Checked.slice_data
-7.4.3/4 Codecs.H264.Checked.slice_data
+7.4.3/2 Codecs.H264.Meant.slice_data
+7.4.3/3 Codecs.H264.Checked.begin_slice
+7.4.3/4 Codecs.H264.Checked.begin_slice
 7.4.3/6 head
 7.4.3/7 Codecs.H264.Checked.slice_header
 7.4.3/8 Codecs.H264.Checked.slice_header
@@ -1114,6 +1350,7 @@
 7.4.3/13 reader
 7.4.3/16 reader
 7.4.3/18 reader
+7.4.3/19 Codecs.H264.Checked.slice_header
 7.4.3/20 reader
 7.4.3/21 Codecs.H264.bits_of_frame_num
 7.4.3/22 head
@@ -1124,8 +1361,8 @@
 7.4.3/27 head
 7.4.3/28 Codecs.H264.Checked.slice_header
 7.4.3/29 Codecs.H264.Checked.begin_picture
-7.4.3/30 Codecs.H264.Checked.can_have_number_again
-7.4.3/31 Codecs.H264.Checked.can_have_number_again
+7.4.3/30 Codecs.H264.Checked.begin_picture, Codecs.H264.Checked.can_have_number_again
+7.4.3/31 Codecs.H264.Checked.begin_picture, Codecs.H264.Checked.can_have_number_again
 7.4.3/32 head
 7.4.3/35 reader
 7.4.3/38 Codecs.H264.Checked.begin_picture
@@ -1144,6 +1381,7 @@
 7.4.3/63 head
 7.4.3/65 head
 7.4.3/68 head
+7.4.3/73 Codecs.H264.Header.differs
 7.4.3/74 Codecs.H264.Header.differs
 7.4.3/77 reader
 7.4.3/78 Codecs.H264.process_8_2_1_1
@@ -1161,17 +1399,22 @@
 7.4.3/98 Codecs.H264.Checked.slice_header
 7.4.3/99 reader
 7.4.3/100 reader
+7.4.3/101 out nothing that a browser or Node does reaches it
 7.4.3/102 reader
 7.4.3/103 Codecs.H264.Checked.slice_header
 7.4.3/104 Codecs.H264.Checked.slice_header
 7.4.3/105 Codecs.H264.Checked.slice_header
 7.4.3/106 Codecs.H264.Checked.slice_header
+7.4.3/107 out nothing that a browser or Node does reaches it
 7.4.3/108 reader
 7.4.3/109 Codecs.H264.decodeUnit
+7.4.3/110 out nothing that a browser or Node does reaches it
 7.4.3/111 reader
 7.4.3/112 reader
 7.4.3/113 Codecs.H264.decodeUnit
 7.4.3/114 reader
+7.4.3/115 out nothing that a browser or Node does reaches it
+7.4.3/116 Codecs.H264.process_8_4_1_2
 7.4.3/117 reader
 7.4.3/118 reader
 7.4.3/122 reader
@@ -1179,7 +1422,8 @@
 7.4.3/124 head
 7.4.3/128 reader
 7.4.3/129 Codecs.H264.Meant.slice_header
-7.4.3/133 Codecs.H264.slice_data
+7.4.3/131 Codecs.H264.begin_contexts
+7.4.3/133 Codecs.H264.Meant.slice_data
 7.4.3/134 head
 7.4.3/136 Codecs.H264.Checked.slice_header
 7.4.3/137 Codecs.H264.process_8_5
@@ -1189,8 +1433,10 @@
 7.4.3/141 head
 7.4.3/144 Codecs.H264.process_8_5
 7.4.3/145 reader
-7.4.3/148 Codecs.H264.slice_data
-7.4.3/153 Codecs.H264.slice_data
+7.4.3/148 Codecs.H264.Meant.slice_data
+7.4.3/149 Codecs.H264.Meant.slice_header
+7.4.3/153 Codecs.H264.Meant.slice_data
+7.4.3/154 Codecs.H264.Meant.slice_header
 7.4.3/158 Codecs.H264.Meant.slice_header
 7.4.3/160 Codecs.H264.bits_of_slice_group_change_cycle
 7.4.3/161 Codecs.H264.bits_of_slice_group_change_cycle
@@ -1200,19 +1446,29 @@
 7.4.3.1/11 Codecs.H264.Meant.process_8_2_4_3
 7.4.3.1/13 reader
 7.4.3.1/14 Codecs.H264.Meant.process_8_2_4_3
+7.4.3.2/1 Codecs.H264.process_8_4_3
+7.4.3.2/3 Codecs.H264.process_8_4_3
+7.4.3.2/6 Codecs.H264.process_8_4_3
+7.4.3.2/9 Codecs.H264.process_8_4_3
+7.4.3.2/13 Codecs.H264.process_8_4_3
+7.4.3.2/16 Codecs.H264.process_8_4_3
 7.4.3.3/1 reader
 7.4.3.3/2 Codecs.H264.mark_frame
 7.4.3.3/3 Codecs.H264.IsReference
 7.4.3.3/4 reader
 7.4.3.3/5 reader
-7.4.3.3/6 Codecs.H264.Checked.slice_data
+7.4.3.3/6 Codecs.H264.Checked.begin_picture, Codecs.H264.Checked.begin_slice
+7.4.3.3/7 out nothing that a browser or Node does reaches it
 7.4.3.3/8 reader
 7.4.3.3/9 reader
+7.4.3.3/10 reader
+7.4.3.3/11 Codecs.H264.Meant.slice_header
+7.4.3.3/12 reader
 7.4.3.3/13 Codecs.H264.end_picture
 7.4.3.3/14 reader
 7.4.3.3/15 Codecs.H264.end_picture
 7.4.3.3/16 reader
-7.4.3.3/18 Codecs.H264.process_8_2_5_3
+7.4.3.3/18 Codecs.H264.Checked.process_8_2_5_3
 7.4.3.3/19 Codecs.H264.process_8_2_5_1
 7.4.3.3/20 Codecs.H264.process_8_2_5_4
 7.4.3.3/21 Codecs.H264.process_8_2_5_4
@@ -1277,8 +1533,10 @@
 7.4.5/6 reader
 7.4.5/7 reader
 7.4.5/8 reader
+7.4.5/9 Codecs.H264.type_of_slice
 7.4.5/10 Codecs.H264.Meant.macroblock_layer, Codecs.H264.process_8_5
 7.4.5/12 reader
+7.4.5/13 Codecs.H264.Meant.macroblock_layer
 7.4.5/14 reader
 7.4.5/15 reader
 7.4.5/16 Codecs.H264.type_of_slice
@@ -1296,6 +1554,8 @@
 7.4.5/28 Codecs.H264.MbIsInter
 7.4.5/29 Codecs.H264.type_of_slice
 7.4.5/30 Codecs.H264.type_of_slice
+7.4.5/31 Codecs.H264.type_of_slice
+7.4.5/32 Codecs.H264.MbPartPredMode, Codecs.H264.type_of_slice
 7.4.5/33 reader
 7.4.5/34 Codecs.H264.type_of_slice
 7.4.5/35 reader
@@ -1341,6 +1601,7 @@
 7.4.5/78 Codecs.H264.process_8_3_5, Codecs.H264.put_raw
 7.4.5/79 Codecs.H264.bits_of_pcm_sample_chroma
 7.4.5/80 Codecs.H264.Meant.residual, Codecs.H264.Meant.residual_luma
+7.4.5/81 reader
 7.4.5/83 head
 7.4.5/84 head
 7.4.5/85 head
@@ -1354,6 +1615,7 @@
 7.4.5/96 reader
 7.4.5/98 head
 7.4.5/99 reader
+7.4.5/101 Codecs.H264.Checked.residual
 7.4.5/102 reader
 7.4.5/103 Codecs.H264.Checked.macroblock_layer, Codecs.H264.begin_quantization
 7.4.5/104 head
@@ -1370,6 +1632,7 @@
 7.4.5.1/7 Codecs.H264.process_8_3_4
 7.4.5.1/9 reader
 7.4.5.1/10 Codecs.H264.take_picture
+7.4.5.1/11 Codecs.H264.entry_of
 7.4.5.1/14 Codecs.H264.Meant.mb_pred
 7.4.5.1/15 Codecs.H264.process_8_4_1
 7.4.5.1/16 Codecs.H264.process_8_4_1
@@ -1383,12 +1646,13 @@
 7.4.5.2/3 reader
 7.4.5.2/4 reader
 7.4.5.2/5 reader
-7.4.5.2/6 Codecs.H264.Meant.sub_mb_pred
+7.4.5.2/6 Codecs.H264.Checked.sub_mb_pred
 7.4.5.2/7 Codecs.H264.Meant.sub_mb_pred
 7.4.5.2/8 reader
 7.4.5.2/9 Codecs.H264.NumSubMbPart
 7.4.5.2/10 reader
 7.4.5.2/11 reader
+7.4.5.2/13 Codecs.H264.NumSubMbPart, Codecs.H264.SubMbPredMode, Codecs.H264.SubMbPartWidth, Codecs.H264.SubMbPartHeight
 7.4.5.2/14 reader
 7.4.5.2/15 Codecs.H264.IsDirect
 7.4.5.2/16 Codecs.H264.IsDirect
@@ -1403,7 +1667,7 @@
 7.4.5.2/25 reader
 7.4.5.2/26 reader
 7.4.5.2/27 reader
-7.4.5.2/28 Codecs.H264.Meant.sub_mb_pred
+7.4.5.2/28 Codecs.H264.Checked.sub_mb_pred
 7.4.5.2/30 Codecs.H264.process_8_4_1
 7.4.5.2/31 Codecs.H264.process_8_4_1
 7.4.5.2/32 Codecs.H264.process_8_4_1
@@ -1504,6 +1768,9 @@
 8/42 reader
 8/43 reader
 8/44 Codecs.H264.close
+8.1/1 Codecs.H264.unit, Codecs.H264.payload
+8.1/2 Codecs.H264.unit, Codecs.H264.payload
+8.1/3 Codecs.H264.unit, Codecs.H264.payload
 8.1/4 reader
 8.1/5 reader
 8.1/6 reader
@@ -1588,6 +1855,7 @@
 8.2.2/3 Codecs.H264.process_8_2_2
 8.2.2/4 reader
 8.2.2/5 Codecs.H264.process_8_2_2
+8.2.2/6 Codecs.H264.process_8_2_2_4, Codecs.H264.process_8_2_2_5, Codecs.H264.process_8_2_2_6
 8.2.2/7 Codecs.H264.process_8_2_2
 8.2.2/8 Codecs.H264.process_8_2_2
 8.2.2/10 head
@@ -1654,6 +1922,7 @@
 8.2.4/16 Codecs.H264.process_8_2_4
 8.2.4/17 reader
 8.2.4/18 reader
+8.2.4/19 Codecs.H264.process_8_2_4_2, Codecs.H264.move_entry
 8.2.4/20 reader
 8.2.4.1/1 reader
 8.2.4.1/2 reader
@@ -1678,7 +1947,7 @@
 8.2.4.2/3 Codecs.H264.process_8_2_4_2
 8.2.4.2/4 Codecs.H264.fill_list
 8.2.4.2.1/1 Codecs.H264.process_8_2_4_2
-8.2.4.2.1/2 Codecs.H264.HasReference
+8.2.4.2.1/2 Codecs.H264.Checked.process_8_2_4_2_1
 8.2.4.2.1/3 Codecs.H264.put_frames
 8.2.4.2.1/4 Codecs.H264.put_places
 8.2.4.2.1/5 Codecs.H264.put_places
@@ -1700,8 +1969,9 @@
 8.2.4.2.2/11 Codecs.H264.put_places, Codecs.H264.IsEntry, Codecs.H264.KeyOf
 8.2.4.2.2/12 Codecs.H264.put_places, Codecs.H264.IsEntry, Codecs.H264.KeyOf
 8.2.4.2.2/13 Codecs.H264.Checked.process_8_2_4_2_2
+8.2.4.2.3/1 Codecs.H264.process_8_2_4_2
 8.2.4.2.3/2 Codecs.H264.IsEntry
-8.2.4.2.3/3 Codecs.H264.HasReference
+8.2.4.2.3/3 Codecs.H264.Checked.process_8_2_4_2_3
 8.2.4.2.3/4 Codecs.H264.KeyOf
 8.2.4.2.3/5 Codecs.H264.IsEntry
 8.2.4.2.3/6 reader
@@ -1775,7 +2045,7 @@
 8.2.4.3.1/9 Codecs.H264.begin_change
 8.2.4.3.1/10 Codecs.H264.process_8_2_4_3_1
 8.2.4.3.1/11 head
-8.2.4.3.1/13 Codecs.H264.has_place
+8.2.4.3.1/13 Codecs.H264.Checked.process_8_2_4_3_1
 8.2.4.3.1/14 Codecs.H264.move_entry
 8.2.4.3.1/15 Codecs.H264.move_entry
 8.2.4.3.1/16 head
@@ -1830,8 +2100,8 @@
 8.2.5.2/14 reader
 8.2.5.2/15 head
 8.2.5.2/16 Codecs.H264.Checked.process_8_4_1_2_1
-8.2.5.2/17 Codecs.H264.take_picture
-8.2.5.2/18 Codecs.H264.process_8_2_4_3_1
+8.2.5.2/17 Codecs.H264.Checked.take_picture, Codecs.H264.Checked.field_of_picture
+8.2.5.2/18 Codecs.H264.Checked.process_8_2_4_3_1
 8.2.5.2/19 Codecs.H264.process_8_2_5_4_3
 8.2.5.2/20 reader
 8.2.5.2/21 Codecs.H264.store_missing
@@ -1843,7 +2113,7 @@
 8.2.5.3/3 Codecs.H264.Checked.process_8_2_5_3, Codecs.H264.IsSecondOfShort
 8.2.5.3/6 Codecs.H264.process_8_2_5_3
 8.2.5.3/7 Codecs.H264.process_8_2_5_3
-8.2.5.3/9 Codecs.H264.process_8_2_5_3
+8.2.5.3/9 Codecs.H264.Checked.process_8_2_5_3
 8.2.5.3/10 Codecs.H264.process_8_2_5_3
 8.2.5.4/1 reader
 8.2.5.4/2 Codecs.H264.process_8_2_5_4
@@ -1888,6 +2158,7 @@
 8.2.5.4.6/6 Codecs.H264.store_second, Codecs.H264.IsFrameMarked
 8.2.5.4.6/7 Codecs.H264.Checked.process_8_2_5_4_6
 8.2.5.4.6/8 reader
+8.3/1 Codecs.H264.decode_macroblock
 8.3/2 Codecs.H264.process_8_3
 8.3/3 head
 8.3/4 Codecs.H264.process_8_3
@@ -1898,6 +2169,7 @@
 8.3/14 Codecs.H264.process_8_3
 8.3/15 Codecs.H264.process_8_3
 8.3/17 Codecs.H264.process_8_3
+8.3/18 Codecs.H264.process_8_3, Codecs.H264.process_8_7
 8.3.1/1 reader
 8.3.1/2 Codecs.H264.process_8_3_1
 8.3.1/3 reader
@@ -1911,6 +2183,8 @@
 8.3.1.1/10 head
 8.3.1.1/12 Codecs.H264.process_8_3_1_1
 8.3.1.1/13 Codecs.H264.process_8_3_1_1
+8.3.1.1/14 Codecs.H264.process_8_3_1_1
+8.3.1.1/15 Codecs.H264.process_8_3_1_1
 8.3.1.1/19 Codecs.H264.process_8_3_1_1
 8.3.1.1/20 Codecs.H264.process_8_3_1_1
 8.3.1.1/21 Codecs.H264.process_8_3_1_1
@@ -1974,12 +2248,15 @@
 8.3.2.1/9 head
 8.3.2.1/11 Codecs.H264.process_8_3_2_1
 8.3.2.1/12 Codecs.H264.process_8_3_2_1
+8.3.2.1/13 Codecs.H264.process_8_3_2_1
+8.3.2.1/14 Codecs.H264.process_8_3_2_1
 8.3.2.1/18 Codecs.H264.process_8_3_2_1
 8.3.2.1/19 Codecs.H264.process_8_3_2_1
 8.3.2.1/20 Codecs.H264.process_8_3_2_1
 8.3.2.1/21 Codecs.H264.process_8_3_2_1
 8.3.2.1/22 Codecs.H264.process_8_3_2_1
 8.3.2.1/23 head
+8.3.2.1/25 Codecs.H264.process_8_3_2_1
 8.3.2.1/26 Codecs.H264.process_8_3_2_1
 8.3.2.1/29 Codecs.H264.process_8_3_2_1
 8.3.2.2/1 reader
@@ -1989,6 +2266,7 @@
 8.3.2.2/9 head
 8.3.2.2/13 Codecs.H264.process_8_3_2_2
 8.3.2.2/16 Codecs.H264.process_8_3_2_2
+8.3.2.2/18 Codecs.H264.process_8_3_2_2
 8.3.2.2/19 Codecs.H264.process_8_3_2_2
 8.3.2.2/21 head
 8.3.2.2/22 Codecs.H264.process_8_3_2_2
@@ -2001,6 +2279,12 @@
 8.3.2.2.1/8 Codecs.H264.process_8_3_2_2_1
 8.3.2.2.1/14 head
 8.3.2.2.1/16 Codecs.H264.process_8_3_2_2_1
+8.3.2.2.1/17 Codecs.H264.process_8_3_2_2_1
+8.3.2.2.1/18 Codecs.H264.process_8_3_2_2_1
+8.3.2.2.1/19 Codecs.H264.process_8_3_2_2_1
+8.3.2.2.1/20 Codecs.H264.process_8_3_2_2_1
+8.3.2.2.1/21 Codecs.H264.process_8_3_2_2_1
+8.3.2.2.1/22 Codecs.H264.process_8_3_2_2_1
 8.3.2.2.1/23 reader
 8.3.2.2.1/24 Codecs.H264.process_8_3_2_2_1
 8.3.2.2.1/26 Codecs.H264.process_8_3_2_2_1
@@ -2049,6 +2333,7 @@
 8.3.3/7 Codecs.H264.process_8_3_3
 8.3.3/10 Codecs.H264.process_8_3_3
 8.3.3/12 Codecs.H264.process_8_3_3
+8.3.3/13 Codecs.H264.process_8_3_3
 8.3.3/14 Codecs.H264.process_8_3_3
 8.3.3/16 head
 8.3.3/17 Codecs.H264.process_8_3_3
@@ -2077,6 +2362,7 @@
 8.3.3.4/9 Codecs.H264.process_8_3_3_4
 8.3.3.4/10 reader
 8.3.3.4/11 Codecs.H264.process_8_3_3_4
+8.3.3.4/12 reader
 8.3.4/1 reader
 8.3.4/2 reader
 8.3.4/3 Codecs.H264.process_8_3_4
@@ -2145,6 +2431,7 @@
 8.3.4.4/13 Codecs.H264.process_8_3_4_4
 8.3.4.4/14 reader
 8.3.4.4/15 Codecs.H264.process_8_3_4_4
+8.3.4.4/16 reader
 8.3.4.5/1 reader
 8.3.4.5/2 reader
 8.3.4.5/3 reader
@@ -2165,10 +2452,13 @@
 8.3.4.5/18 Codecs.H264.process_8_3_4_5
 8.3.5/1 reader
 8.3.5/2 head
+8.3.5/3 Codecs.H264.process_8_3_5
 8.3.5/4 Codecs.H264.process_8_3_5
 8.3.5/6 head
 8.3.5/8 Codecs.H264.process_8_3_5
 8.3.5/9 Codecs.H264.process_8_3_5
+8.4/1 Codecs.H264.decode_macroblock
+8.4/2 Codecs.H264.process_8_4
 8.4/3 reader
 8.4/4 reader
 8.4/5 reader
@@ -2187,10 +2477,28 @@
 8.4/26 head
 8.4/28 Codecs.H264.process_8_4
 8.4/29 head
+8.4/30 Codecs.H264.process_8_4, Codecs.H264.process_8_4_1
+8.4/31 Codecs.H264.process_8_4, Codecs.H264.process_8_4_1
 8.4/32 head
+8.4/33 Codecs.H264.process_8_4, Codecs.H264.process_8_4_1
+8.4/34 Codecs.H264.process_8_4, Codecs.H264.process_8_4_1
+8.4/35 Codecs.H264.process_8_4, Codecs.H264.process_8_4_1
+8.4/36 Codecs.H264.process_8_4, Codecs.H264.process_8_4_1
+8.4/40 Codecs.H264.process_8_4, Codecs.H264.Checked.process_8_4_3
 8.4/41 head
+8.4/42 Codecs.H264.process_8_4, Codecs.H264.Checked.process_8_4_3
+8.4/43 Codecs.H264.process_8_4, Codecs.H264.Checked.process_8_4_3
+8.4/44 Codecs.H264.process_8_4, Codecs.H264.Checked.process_8_4_3
 8.4/46 Codecs.H264.process_8_4
 8.4/47 head
+8.4/48 Codecs.H264.process_8_4, Codecs.H264.process_8_4_2
+8.4/49 Codecs.H264.process_8_4, Codecs.H264.process_8_4_2
+8.4/50 Codecs.H264.process_8_4, Codecs.H264.process_8_4_2
+8.4/51 Codecs.H264.process_8_4, Codecs.H264.process_8_4_2
+8.4/52 Codecs.H264.process_8_4, Codecs.H264.process_8_4_2
+8.4/53 Codecs.H264.process_8_4, Codecs.H264.process_8_4_2
+8.4/54 Codecs.H264.process_8_4, Codecs.H264.process_8_4_2
+8.4/55 Codecs.H264.process_8_4, Codecs.H264.process_8_4_2
 8.4/56 Codecs.H264.process_8_4
 8.4/63 Codecs.H264.process_8_4
 8.4/64 Codecs.H264.process_8_4
@@ -2250,6 +2558,8 @@
 8.4.1.2.1/18 Codecs.H264.Checked.process_8_4_1_2_1
 8.4.1.2.1/19 reader
 8.4.1.2.1/21 head
+8.4.1.2.1/22 Codecs.H264.process_8_4_1_2_1
+8.4.1.2.1/23 Codecs.H264.process_8_4_1_2_1
 8.4.1.2.1/24 reader
 8.4.1.2.1/25 Codecs.H264.Checked.process_8_4_1_2_1
 8.4.1.2.1/34 Codecs.H264.process_8_4_1_2_1
@@ -2422,6 +2732,7 @@
 8.4.2.1/18 Codecs.H264.entry_of, Codecs.H264.field_of_picture
 8.4.2.1/20 Codecs.H264.split_frame
 8.4.2.1/21 head
+8.4.2.1/22 Codecs.H264.take_picture, Codecs.H264.field_of_picture
 8.4.2.1/24 Codecs.H264.process_8_4_2_1
 8.4.2.1/25 Codecs.H264.process_8_4_2_1
 8.4.2.1/26 Codecs.H264.process_8_4_2_1
@@ -2571,6 +2882,7 @@
 8.5/5 reader
 8.5/6 reader
 8.5/7 reader
+8.5/8 Codecs.H264.no_levels, Codecs.H264.decode_macroblock
 8.5.1/1 Codecs.H264.process_8_5
 8.5.1/2 Codecs.H264.Meant.residual
 8.5.1/3 Codecs.H264.process_8_5_1
@@ -2668,6 +2980,7 @@
 8.5.9/2 Codecs.H264.process_8_5_9
 8.5.9/3 Codecs.H264.process_8_5_9
 8.5.9/4 head
+8.5.9/5 Codecs.H264.process_8_5_9
 8.5.9/10 Codecs.H264.process_8_5_9
 8.5.9/11 Codecs.H264.process_8_5_9
 8.5.9/12 Codecs.H264.process_8_5_9
@@ -2692,7 +3005,9 @@
 8.5.10/9 head
 8.5.10/10 Codecs.H264.process_8_5_10
 8.5.10/11 Codecs.H264.process_8_5_10
+8.5.10/12 Codecs.H264.Checked.process_8_5_10
 8.5.10/13 head
+8.5.10/18 Codecs.H264.Checked.process_8_5_10
 8.5.10/19 reader
 8.5.10/20 reader
 8.5.11/1 reader
@@ -2702,30 +3017,43 @@
 8.5.11.1/5 Codecs.H264.process_8_5_11_1
 8.5.11.1/6 reader
 8.5.11.1/8 Codecs.H264.process_8_5_11_1
+8.5.11.1/9 reader
+8.5.11.2/5 Codecs.H264.Checked.process_8_5_11_2
 8.5.11.2/6 head
 8.5.11.2/11 head
 8.5.11.2/14 head
+8.5.11.2/19 Codecs.H264.Checked.process_8_5_11_2
 8.5.11.2/20 reader
 8.5.11.2/21 reader
 8.5.12/3 head
 8.5.12/4 Codecs.H264.process_8_5_12
 8.5.12/5 Codecs.H264.process_8_5_12
 8.5.12/6 head
+8.5.12/7 Codecs.H264.process_8_5_12
 8.5.12/8 Codecs.H264.process_8_5_12
 8.5.12/9 head
 8.5.12/10 Codecs.H264.process_8_5_12
+8.5.12/12 Codecs.H264.process_8_5_12
 8.5.12/14 Codecs.H264.process_8_5_12
+8.5.12/16 Codecs.H264.process_8_5_12
 8.5.12/18 head
+8.5.12.1/5 Codecs.H264.Checked.process_8_5_12_1
 8.5.12.1/6 head
 8.5.12.1/10 Codecs.H264.HasOwnDc
 8.5.12.1/11 head
+8.5.12.1/18 Codecs.H264.Checked.process_8_5_12_1
+8.5.12.2/5 Codecs.H264.Checked.process_8_5_12_1
 8.5.12.2/6 head
 8.5.12.2/7 Codecs.H264.process_8_5_12_2
 8.5.12.2/8 head
+8.5.12.2/13 Codecs.H264.Checked.process_8_5_12_2
 8.5.12.2/14 head
+8.5.12.2/19 Codecs.H264.Checked.process_8_5_12_2
 8.5.12.2/20 Codecs.H264.process_8_5_12_2
 8.5.12.2/21 head
+8.5.12.2/26 Codecs.H264.Checked.process_8_5_12_2
 8.5.12.2/27 head
+8.5.12.2/32 Codecs.H264.Checked.process_8_5_12_2
 8.5.12.2/33 head
 8.5.13/2 reader
 8.5.13/4 head
@@ -2733,7 +3061,10 @@
 8.5.13/6 Codecs.H264.process_8_5_13
 8.5.13/7 reader
 8.5.13/8 head
+8.5.13.1/5 Codecs.H264.Checked.process_8_5_13_1
 8.5.13.1/6 head
+8.5.13.1/11 Codecs.H264.Checked.process_8_5_13_1
+8.5.13.2/5 Codecs.H264.Checked.process_8_5_13_1
 8.5.13.2/6 head
 8.5.13.2/8 head
 8.5.13.2/17 head
@@ -2741,6 +3072,8 @@
 8.5.13.2/36 head
 8.5.13.2/45 head
 8.5.13.2/54 head
+8.5.13.2/63 Codecs.H264.Checked.process_8_5_13_2
+8.5.13.2/64 Codecs.H264.Checked.process_8_5_13_2
 8.5.13.2/65 head
 8.5.14/1 head
 8.5.14/3 Codecs.H264.process_8_5_14
@@ -2757,6 +3090,7 @@
 8.5.14/21 head
 8.5.14/22 Codecs.H264.process_8_5_14
 8.5.14/23 Codecs.H264.process_8_5_14
+8.5.14/24 Codecs.H264.process_8_5_14
 8.5.14/25 Codecs.H264.process_8_5_14
 8.5.14/26 Codecs.H264.process_8_5_14
 8.5.14/28 head
@@ -2795,13 +3129,17 @@
 8.6.1.1/5 head
 8.6.1.1/6 Codecs.H264.transform_block
 8.6.1.1/7 Codecs.H264.process_8_6_1_1
+8.6.1.1/8 Codecs.H264.process_8_6_1_1
 8.6.1.1/11 head
+8.6.1.1/12 Codecs.H264.A_ij
 8.6.1.1/13 Codecs.H264.process_8_6_1_1
 8.6.1.1/14 head
+8.6.1.1/15 Codecs.H264.LevelScale2
 8.6.1.1/16 Codecs.H264.process_8_6_1_1
 8.6.1.1/17 Codecs.H264.process_8_6_1_1
 8.6.1.1/19 Codecs.H264.process_8_6_1_1
 8.6.1.1/23 head
+8.6.1.1/25 Codecs.H264.process_8_6_1_1
 8.6.1.2/1 Codecs.H264.process_8_6_1_2
 8.6.1.2/2 Codecs.H264.process_8_6_1_2
 8.6.1.2/3 Codecs.H264.process_8_6_1_2
@@ -2810,6 +3148,8 @@
 8.6.1.2/7 Codecs.H264.process_8_6_1_2
 8.6.1.2/9 head
 8.6.1.2/12 Codecs.H264.process_8_6_1_2
+8.6.1.2/14 Codecs.H264.process_8_6_1_2
+8.6.1.2/17 Codecs.H264.process_8_6_1_2
 8.6.1.2/19 Codecs.H264.process_8_6_1_2
 8.6.1.2/22 Codecs.H264.process_8_6_1_2
 8.6.1.2/23 reader
@@ -2826,8 +3166,10 @@
 8.6.2/2 Codecs.H264.IsSwitching
 8.6.2.1/1 Codecs.H264.process_8_6_2_1
 8.6.2.1/2 Codecs.H264.process_8_6_2_1
+8.6.2.1/5 Codecs.H264.process_8_6_2_1
 8.6.2.1/6 head
 8.6.2.1/9 head
+8.6.2.1/11 Codecs.H264.process_8_6_2_1
 8.6.2.2/1 Codecs.H264.process_8_6_2_2
 8.6.2.2/2 Codecs.H264.process_8_6_2_2
 8.6.2.2/3 Codecs.H264.process_8_6_2_2
@@ -2836,6 +3178,8 @@
 8.6.2.2/7 Codecs.H264.process_8_6_2_2
 8.6.2.2/8 Codecs.H264.process_8_6_2_2
 8.6.2.2/9 reader
+8.6.2.2/12 Codecs.H264.process_8_6_2_2
+8.6.2.2/15 Codecs.H264.process_8_6_2_2
 8.6.2.2/17 Codecs.H264.process_8_6_2_2
 8.6.2.2/18 reader
 8.6.2.2/23 head
@@ -2974,8 +3318,11 @@
 8.7.2.2/25 Codecs.H264.AlphaOf, Codecs.H264.BetaOf
 8.7.2.2/26 reader
 8.7.2.2/27 Codecs.H264.AlphaOf, Codecs.H264.BetaOf
+8.7.2.3/3 Codecs.H264.process_8_7_2_3
 8.7.2.3/4 head
+8.7.2.3/9 Codecs.H264.ThresholdOf1, Codecs.H264.ThresholdOf2, Codecs.H264.ThresholdOf3
 8.7.2.3/10 reader
+8.7.2.3/11 Codecs.H264.ThresholdOf1, Codecs.H264.ThresholdOf2, Codecs.H264.ThresholdOf3
 8.7.2.3/12 head
 8.7.2.3/14 head
 8.7.2.3/19 Codecs.H264.Clip1
@@ -2986,6 +3333,11 @@
 8.7.2.4/3 Codecs.H264.process_8_7_2_4
 8.7.2.4/7 head
 8.7.2.4/18 head
+9/1 Codecs.H264.ue, Codecs.H264.me, Codecs.H264.se, Codecs.H264.te, Codecs.H264.ce_coeff_token, Codecs.H264.read_bin
+9/2 Codecs.H264.ue, Codecs.H264.me, Codecs.H264.se, Codecs.H264.te, Codecs.H264.ce_coeff_token, Codecs.H264.read_bin
+9/3 Codecs.H264.ue, Codecs.H264.me, Codecs.H264.se, Codecs.H264.te, Codecs.H264.ce_coeff_token, Codecs.H264.read_bin
+9.1/1 Codecs.H264.ue, Codecs.H264.me, Codecs.H264.se, Codecs.H264.te
+9.1/2 Codecs.H264.Checked.macroblock_layer, Codecs.H264.Checked.mb_pred
 9.1/3 Codecs.H264.code_num
 9.1/4 Codecs.H264.code_num
 9.1/5 reader
@@ -3053,6 +3405,7 @@
 9.2.1/26 Codecs.H264.process_9_2_1
 9.2.1/27 Codecs.H264.process_9_2_1
 9.2.1/32 Codecs.H264.IsKeptApart
+9.2.1/37 Codecs.H264.HasNoLevels
 9.2.1/38 Codecs.H264.HasOnlyZeros
 9.2.1/39 Codecs.H264.process_9_2_1
 9.2.1/40 Codecs.H264.process_9_2_1
@@ -3061,6 +3414,7 @@
 9.2.1/43 Codecs.H264.residual_block
 9.2.1/44 reader
 9.2.1/46 head
+9.2.1/51 Codecs.H264.Checked.residual_block_cavlc
 9.2.2/1 Codecs.H264.Meant.residual_block_cavlc
 9.2.2/2 Codecs.H264.Meant.residual_block_cavlc
 9.2.2/3 Codecs.H264.Meant.residual_block_cavlc
@@ -3137,7 +3491,7 @@
 9.3/8 Codecs.H264.read_bin
 9.3/9 Codecs.H264.read_bin
 9.3/10 Codecs.H264.read_bins
-9.3/11 Codecs.H264.Meant.slice_data
+9.3/11 Codecs.H264.read_bins, Codecs.H264.read_unary, Codecs.H264.read_fixed
 9.3/12 Codecs.H264.Meant.slice_data
 9.3/13 reader
 9.3.1/1 Codecs.H264.begin_contexts, Codecs.H264.process_9_3_1_2
@@ -3416,6 +3770,7 @@
 9.3.3.1.1.9/80 Codecs.H264.process_9_3_3_1_1_9
 9.3.3.1.1.9/84 Codecs.H264.process_9_3_3_1_1_9
 9.3.3.1.1.9/85 Codecs.H264.process_9_3_3_1_1_9
+9.3.3.1.1.9/86 Codecs.H264.IsKeptApart, Codecs.H264.process_9_3_3_1_1_9
 9.3.3.1.1.9/88 Codecs.H264.process_9_3_3_1_1_9
 9.3.3.1.1.9/89 Codecs.H264.process_9_3_3_1_1_9
 9.3.3.1.1.9/90 Codecs.H264.process_9_3_3_1_1_9
@@ -3645,11 +4000,11 @@ C.2.2/8 reader
 C.2.2/14 reader
 C.4/1 head
 C.4/3 reader
-C.4/5 Codecs.H264.decode
+C.4/5 Codecs.H264.foldUnits
 C.4/13 reader
 C.4/15 Codecs.H264.decodeUnit
 C.4/16 reader
-C.4/17 Codecs.H264.decode
+C.4/17 Codecs.H264.foldUnits
 C.4/18 Codecs.H264.dpb_size
 C.4/19 reader
 C.4/20 reader

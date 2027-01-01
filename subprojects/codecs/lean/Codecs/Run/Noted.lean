@@ -1,6 +1,7 @@
 import Codecs.H264.Check
 import Codecs.H264.Decode
 import Codecs.Notation.Noted
+import Codecs.Run.Streams
 import Protocol.Batch
 
 /-!
@@ -27,9 +28,9 @@ def withNotes (l : Linked) (own : Arr) (s : Notation.State) : Notation.State := 
 
 /-- What a stream notes behind what was noted before it. A unit that does not end well is the last one. -/
 def notesOf (l : Linked) (before : Arr) (request : Json) : Except String Arr := do
-  let stream ← request.get "stream" Json.hex?
-  let all := units stream
+  let all ← unitsOf request
   let isOfPictures := (request.field? "pictures").isSome
+  let l := if isOfPictures then l.without ignored else l
   -- One decoder goes on with the notes of the one before it.
   let after (run : Decoder → Decoder × Bool) (own : List Decoder) (notes : Arr) : List Decoder × Arr × Bool :=
     own.foldl (init := ([], notes, true)) fun (out, notes, isGood) d =>

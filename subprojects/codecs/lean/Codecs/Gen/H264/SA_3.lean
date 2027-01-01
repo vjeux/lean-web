@@ -8,15 +8,28 @@ namespace Codecs.H264
 open Codecs.Notation
 
 /-- H264 A.3.1, from its words. -/
+def LevelOf : Function where
+  name := "LevelOf"
+  «section» := "A.3.1"
+  parameters := []
+  body := [
+    .give (some (.choice (.between .and (.between .and (.between .eq (.name "level_idc") (.num 11)) (.name "constraint_set3_flag")) (.paren (.between .or (.between .or (.between .eq (.name "profile_idc") (.num 66)) (.between .eq (.name "profile_idc") (.num 77))) (.between .eq (.name "profile_idc") (.num 88))))) (.num 9) (.name "level_idc")))]
+
+/-- H264 A.3.1, from its words. -/
+def MaxDpbFrames : Function where
+  name := "MaxDpbFrames"
+  «section» := "A.3.1"
+  parameters := []
+  body := [
+    .give (some (.choice (.between .and (.between .le (.call "LevelOf" []) (.num 62)) (.between .gt (.at (.name "MaxDpbMbsOf") (.call "LevelOf" [])) (.num 0))) (.call "Min" [.between .over (.at (.name "MaxDpbMbsOf") (.call "LevelOf" [])) (.paren (.between .times (.name "PicWidthInMbs") (.name "FrameHeightInMbs"))), .num 16]) (.num 16)))]
+
+/-- H264 A.3.1, from its words. -/
 def dpb_size : Function where
   name := "dpb_size"
   «section» := "A.3.1"
   parameters := []
   body := [
-    .assign (.name "is1b") .is (.between .and (.between .and (.between .eq (.name "level_idc") (.num 11)) (.name "constraint_set3_flag")) (.paren (.between .or (.between .or (.between .eq (.name "profile_idc") (.num 66)) (.between .eq (.name "profile_idc") (.num 77))) (.between .eq (.name "profile_idc") (.num 88))))),
-    .assign (.name "level") .is (.choice (.name "is1b") (.num 9) (.name "level_idc")),
-    .assign (.name "most") .is (.choice (.between .and (.between .le (.name "level") (.num 62)) (.between .gt (.at (.name "MaxDpbMbsOf") (.name "level")) (.num 0))) (.call "Min" [.between .over (.at (.name "MaxDpbMbsOf") (.name "level")) (.paren (.between .times (.name "PicWidthInMbs") (.name "FrameHeightInMbs"))), .num 16]) (.num 16)),
-    .give (some (.call "Max" [.call "Max" [.name "most", .name "max_num_ref_frames"], .num 1]))]
+    .give (some (.call "Max" [.call "Max" [.call "MaxDpbFrames" [], .name "max_num_ref_frames"], .num 1]))]
 
 /-- H264 A.3.1, from the rows of its tables. -/
 def MaxDpbMbsOf : Table where

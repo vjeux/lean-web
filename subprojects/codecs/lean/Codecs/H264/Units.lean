@@ -44,13 +44,19 @@ theorem le_endOf (data : ByteArray) (i : Nat) (h : i ≤ data.size) : i ≤ endO
   | case2 i hi mark ih => rw [endOf, dite_eq_left hi, ite_eq_right mark]; have := ih (by omega); omega
   | case3 i hi => rw [endOf, dite_eq_right hi]; exact h
 
+/-- Where a unit ends that has no zero as its last byte: zeros there are those that can stand behind a unit (§B.1.1). Only behind the last unit of a stream there are fewer than three of them
+without a start code, which the steps of §B.2 would give to the unit (docs/spec-issues/h264-zeros-at-the-end.md). -/
+def withoutZeros (data : @& ByteArray) (first : Nat) : (last : Nat) → Nat
+  | 0 => 0
+  | last + 1 => if first ≤ last && byte data last == some 0 then withoutZeros data first last else last + 1
+
 /-- The NAL units from `i` on (§B.1.1, §B.2). What stands before the first one, and zeros between two, belong to none. -/
 def places (data : @& ByteArray) (i : Nat := 0) : List Place :=
   match _h : startOf data i with
   | none => []
   | some first =>
     let last := endOf data first
-    { first, size := last - first } :: places data (max first last)
+    { first, size := withoutZeros data first last - first } :: places data (max first last)
 termination_by data.size - i
 decreasing_by
   have := lt_startOf _h

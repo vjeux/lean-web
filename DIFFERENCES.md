@@ -2528,8 +2528,26 @@ The reference is ITU-T H.264, edition of June 2026. It may not be quoted here, s
 - **Here** ([h264-groups-in-444](docs/spec-issues/h264-groups-in-444.md)): in the profiles 44 and 244 that is not asked of a picture that has groups of slices.
 - **Why**: three streams of ITU's conformance suite in these profiles have three groups, one behind the other. With the condition as it stands each stops in its first picture.
 - **Who does so**: the JM reference software 19.1, run on Jan 1 2027: it decodes the 100 pictures of each. FFmpeg 9.1 decodes no stream of that kind.
-- **Approval**: asked with the hand-over of Jan 1 2027. For the other stream of the suite that the text refuses, `MR5_TANDBERG_C`, the coordinator decided on that day that it has to decode.
+- **Approval**: vjeux's rule of Jan 1 2027, 23:24 Paris: "we should follow what all the browsers agree on if they do and the spec is wrong". For streams the decoders take the place of the browsers, as the coordinator said with it, and the only one of the two that has groups of slices shows these.
 - **Tests**: `groups_in_444_come_one_behind_another`; the suite `codecs/h264` with the three streams.
+
+### A unit of a byte stream can begin and end with fewer zeros than the text wants (H.264 §B.1.2, §B.2)
+
+- **The reference**: one more zero stands before the start code of a parameter set and of the first unit of a picture (§B.1.2, units 6 to 8). A unit goes up to the next three bytes `00 00 00` or `00 00 01`, or to the end of the stream (§B.2, units 11 to 14), and its last byte is not zero (§7.4.1, unit 75).
+- **Here** ([h264-zero-byte](docs/spec-issues/h264-zero-byte.md), [h264-zeros-at-the-end](docs/spec-issues/h264-zeros-at-the-end.md)): a unit begins behind three bytes, with or without the fourth, and zeros at the end of a stream are none of its last unit.
+- **Why**: three streams of ITU's conformance suite lack the fourth byte twice each, and end with two zeros. Without this they have no pictures.
+- **Who does so**: FFmpeg 9.1 and the JM reference software 19.1, run on Jan 1 2027.
+- **Approval**: vjeux's rule of Jan 1 2027, 23:24 Paris, for what all agree on against the text; for streams the decoders take the place of the browsers, as the coordinator said with it.
+- **Tests**: `zeros_behind_the_last_unit_are_none_of_it`; the suite `codecs/h264` with the three streams.
+
+### A decoder does not ask how many decisions the bytes of a picture allow (H.264 §7.4.2.10)
+
+- **The reference**: a picture with CABAC has at most so many decisions as its bytes allow (§7.4.2.10, unit 4). A stream that has more does not conform, and nothing says what a decoder does with it.
+- **Here** ([h264-more-decisions-than-bytes](docs/spec-issues/h264-more-decisions-than-bytes.md)): it shows the pictures. Who holds a stream to its text is told of it.
+- **Why**: a stream of ITU's conformance suite has more in 8 of its 10 pictures, and the ITU says what these look like.
+- **Who does so**: FFmpeg 9.1 and the JM reference software 19.1, run on Jan 1 2027.
+- **Approval**: vjeux's rule of Jan 1 2027, 23:24 Paris, for what all agree on against the text; for streams the decoders take the place of the browsers, as the coordinator said with it.
+- **Tests**: `decoders_show_pictures_with_many_decisions`; the suite `codecs/h264` with the stream `HCAFR4_HHI_A`.
 
 ### A field without the other one of its frame is shown in the size of a frame (H.264 §C.4.5.3)
 
@@ -2537,7 +2555,7 @@ The reference is ITU-T H.264, edition of June 2026. It may not be quoted here, s
 - **Here** ([h264-field-alone](docs/spec-issues/h264-field-alone.md)): the same field, each of its lines twice.
 - **Why**: what shows a video needs one size for all of its pictures, and the text doesn't say how a field is shown between frames.
 - **Who does so**: FFmpeg 9.1's own decoder, run on Jan 1 2027, where it shows such a field at all: it leaves out the first two in a row. The JM reference software 19.1 shows each of them, with gray lines between its own.
-- **Approval**: vjeux's rule of Dec 28 2026 for the literal text against what is live. Nobody has decided yet that it covers this case, in which the two programs differ.
+- **Approval**: vjeux's rule of Jan 1 2027, 23:24 Paris. What both programs agree on goes before the text: a picture of a frame's size, with the lines of the field at their places. Where they differ the text stays: every field is shown. It says nothing about the lines between, which are FFmpeg's here.
 - **Tests**: `two_fields_make_a_frame`; the suite `codecs/examples` with `h264/C.4.5.3/33/1` and `h264/C.4.5.3/36/3`.
 
 ## VP8

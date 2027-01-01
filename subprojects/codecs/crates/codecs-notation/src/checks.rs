@@ -127,6 +127,37 @@ impl Checks {
         all.flat_map(|(section, places)| places.iter().map(move |own| format!("{section}/{own}"))).collect()
     }
 
+    /// The functions of the text in which each place is asked.
+    pub fn asked_in(&self) -> BTreeMap<String, BTreeSet<String>> {
+        let mut all: BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
+        for own in &self.all {
+            for place in &own.places {
+                all.entry(format!("{}/{place}", own.section)).or_default().insert(own.function.clone());
+            }
+        }
+        all
+    }
+
+    /// What the marks of a text, `7.4.3/148 Codecs.H264.Checked.slice_data`, say of a place that is asked and do not say where: each with the functions in which it is.
+    pub fn misplaced(&self, marks: &str) -> Vec<String> {
+        let functions = self.asked_in();
+        let mut all = Vec::new();
+        for line in marks.lines().filter(|line| line.contains("Codecs.")) {
+            let Some((place, names)) = line.split_once(' ') else { continue };
+            let Some(own) = functions.get(place) else { continue };
+            let is_it = |name: &str| {
+                name.rsplit_once(".Checked.").is_some_and(|(_, function)| own.contains(function))
+            };
+            if !names.split(", ").any(is_it) {
+                all.push(format!(
+                    "{line}: it is asked in {}",
+                    own.iter().cloned().collect::<Vec<_>>().join(", ")
+                ));
+            }
+        }
+        all
+    }
+
     /// The places of each check with its lines, as they are written, and for steps that the text has itself what they are with its slips corrected.
     pub fn said(&self) -> Vec<(Vec<String>, String)> {
         let below = |line: usize| {

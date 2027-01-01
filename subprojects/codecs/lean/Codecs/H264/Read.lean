@@ -16,6 +16,10 @@ open Notation
 /-- H.264 with its names resolved. That none is missing is seen when it is built (suite `codecs/notation`). -/
 def linked : Except String Linked := program.link
 
+/-- A program that does not ask what these places do. -/
+def _root_.Codecs.Notation.Linked.without (l : Linked) (places : List String) : Linked :=
+  places.foldl (init := l) fun l place => { l with bodies := l.bodies.map fun b => { b with run := b.run.without place } }
+
 /-- What is known of a stream from one NAL unit to the next. -/
 structure State where
   own : Notation.State
@@ -69,6 +73,46 @@ def passesOver (s : State) (data : ByteArray) : Bool :=
 /-- What stops a run, with the function that it is in. -/
 def stopped (s : Notation.State) (function : String) : Notation.State := s.stop (.nothing function .skip)
 
+/-- The place in the text whose condition the bytes of a unit do not keep to, from the byte `i` on: they have no start code among them, and nothing that could become one but a byte 3 behind two zeros,
+which has a byte of at most 3 behind it, or none; and the last one is not zero (§7.4.1). -/
+def wrongBytes (data : @& ByteArray) (i : Nat := 0) : Option String :=
+  if h : i + 2 < data.size then
+    if data[i] == 0 && data[i + 1] == 0 && data[i + 2] ≤ 3 then
+      if data[i + 2] < 3 then some s!"7.4.1/{77 + data[i + 2].toNat}"
+      else if (byte data (i + 3)).any (· > 3) then some "7.4.1/80"
+      else wrongBytes data (i + 1)
+    else wrongBytes data (i + 1)
+  else if data.size > 0 && byte data (data.size - 1) == some 0 then some "7.4.1/75" else none
+termination_by data.size - i
+
+/-- What came since the last slice, as far as the order of units goes by it (§7.4.1.2.3). Before the first unit of a stream nothing did, and no picture is there yet. -/
+structure Standing where
+  /-- Whether a picture came. -/
+  hasPicture : Bool := false
+  /-- Whether the next access unit has begun: by a delimiter, a parameter set, a message, or a unit of the types 14 to 18. -/
+  hasBegun : Bool := false
+  /-- Whether a unit came that does not stand before the first slice of a picture: that it does is known only when the next slice comes, for a parameter set can stand between two slices of one. -/
+  isTooEarly : Bool := false
+  /-- Whether the sequence has ended, and whether the stream has. -/
+  hasEnded : Bool := false
+  hasStopped : Bool := false
+deriving Repr, DecidableEq, Inhabited
+
+/-- One unit more, or the place whose condition it does not keep to. A delimiter is the first unit of its access unit; what ends a sequence stands behind a picture, with nothing of the next access
+unit between; and behind the end of the stream there is nothing (§7.4.1.2.2, §7.4.1.2.3). -/
+def Standing.next (s : Standing) (type : Nat) : Except String Standing :=
+  let isBehind := s.hasPicture && !s.hasBegun
+  if s.hasStopped then .error "7.4.1.2.2/9" else
+  match type with
+  | 1 | 2 | 3 | 4 | 5 => .ok { hasPicture := true }
+  | 9 => if s.hasBegun then .error "7.4.1.2.3/16" else .ok { s with hasBegun := true }
+  | 6 | 7 | 8 | 14 | 15 | 16 | 17 | 18 => .ok { s with hasBegun := true }
+  | 10 => if isBehind then .ok { s with hasEnded := true } else .error "7.4.1.2.3/24"
+  | 11 => if isBehind then .ok { s with hasStopped := true } else .error "7.4.1.2.3/25"
+  -- An auxiliary picture, and what a sequence says of those, are passed over.
+  | 13 | 19 => .ok s
+  | _ => .ok { s with isTooEarly := s.isTooEarly || !isBehind }
+
 /-- Put the parameter sets into effect to which a slice refers, or a picture parameter set alone: first the sequence, for the other one is read by it (§7.4.1.2.1). What
 is shown of the sequence is of its own unit, and of no other. -/
 def activate (l : Linked) (picture : ByteArray) (s : State) : State :=
@@ -114,7 +158,8 @@ def unit (l : Linked) (data : ByteArray) (s : State) : State × Notation.State :
             ({ s with own }, own)
       -- The parts with its levels go by the parameter sets of the slice before them (§7.3.2.9.2, §7.3.2.9.3).
       | 3 | 4 => let own := run l "rbsp" [] bytes own; ({ s with own }, own)
-      | 9 | 10 | 11 | 12 => let own := run l "rbsp" [] bytes own; (s, own)
+      -- What a delimiter says is asked of the slices behind it (§7.4.2.4).
+      | 9 | 10 | 11 | 12 => let own := run l "rbsp" [] bytes own; ({ s with own }, own)
       | _ => (s, own)
 
 end Codecs.H264

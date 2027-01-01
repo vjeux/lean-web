@@ -684,6 +684,7 @@ fn read_by(how: &Expr, element: &str, indices: &[Expr]) -> Expr {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::checks::Checks;
 
     /// spec 068 FR9, FR21: a sentence that a page ends in its middle goes on with the next paragraph, whose units it has then, and no other one does.
     #[test]
@@ -776,5 +777,21 @@ mod tests {
             passed_over(&marks) == PASSED_OVER,
             "`codecs-notation h264 marks` has to write `h264/passed-over.txt` again, and `cargo xtask gen` the Lean"
         );
+    }
+
+    /// spec 068 FR21, spec 006 FR15: a sentence that is asked of a stream has a mark that names the function in which the question stands, and not another one or the one without it.
+    #[test]
+    fn what_is_asked_is_marked_where_it_stands() {
+        let own = Checks::parse(
+            "check 1.2 3,4 comb first\n  require( wool )\ncheck 1.2 3 spin last\n  require( yarn )\n",
+        );
+        let own = own.unwrap();
+        let good = "1.2/3 Codecs.H264.Checked.spin\n1.2/4 Codecs.H264.dye, Codecs.H264.Checked.comb\n1.2/5 Codecs.H264.comb\n";
+        assert_eq!(own.misplaced(good), Vec::<String>::new());
+        let bad = "1.2/3 Codecs.H264.comb\n1.2/4 Codecs.H264.Checked.spin\n";
+        assert_eq!(own.misplaced(bad).len(), 2);
+        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../..");
+        let marks = std::fs::read_to_string(root.join(spec::H264.data).join("marks.txt")).unwrap();
+        assert_eq!(Checks::parse(spec::H264.checks).unwrap().misplaced(&marks), Vec::<String>::new());
     }
 }

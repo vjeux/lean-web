@@ -306,7 +306,7 @@ pub fn mark(line: &str) -> Option<(&str, &str)> {
     is_mark.then(|| (mark, rest.trim_start()))
 }
 
-/// Whether a unit is there: `6.8.2/38`, `6.8.2/note-1`, `A.3/table-2`, `4.7/picture-1`, `E.4.1/steps-2`.
+/// Whether a unit is there: `6.8.2/38`, `6.8.2/note-1`, `A.3/table-2`, `4.7/picture-1`, `E.4.1/steps-2`. In a text whose units are numbered through, a number alone can be that of a table, too.
 pub fn has(all: &[Section], unit: &str) -> bool {
     let Some((section, own)) = unit.split_once('/') else { return false };
     let (kinds, number): (&[Kind], &str) = match own.split_once('-') {
@@ -317,7 +317,13 @@ pub fn has(all: &[Section], unit: &str) -> bool {
         _ => (&[Kind::Prose], own),
     };
     let section = all.iter().find(|one| one.number == section);
-    let is_there = |section: &Section| number.parse().is_ok_and(|at| section.with(kinds, at).is_some());
+    let is_table = |section: &Section, at: usize| {
+        let of_all = |block: &Block| block.units.as_ref().is_some_and(|own| own.has(at));
+        kinds == [Kind::Prose] && section.blocks.iter().any(|own| own.kind == Kind::Table && of_all(own))
+    };
+    let is_there = |section: &Section| {
+        number.parse().is_ok_and(|at| section.with(kinds, at).is_some() || is_table(section, at))
+    };
     section.is_some_and(is_there)
 }
 

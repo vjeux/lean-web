@@ -24,6 +24,16 @@ def units_are_cut : Bool :=
     && of [0, 0, 1] == [(3, 0)] && of [0, 0, 2] == [] && of [] == []
 #guard units_are_cut
 
+/-- spec 068 FR9: one zero or two at the end of a stream stand behind its last unit, and a unit whose length is said by something else may not end with a zero (H.264 §B.1.1, §B.2,
+§7.4.1, unit 75). -/
+def zeros_behind_the_last_unit_are_none_of_it : Bool :=
+  let of (all : List Nat) := (places (bytes all)).map fun p => (p.first, p.size)
+  of [0, 0, 1, 9, 16, 0] == [(3, 2)] && of [0, 0, 1, 9, 16, 0, 0] == [(3, 2)] && of [0, 0, 1, 9, 16, 0, 0, 1, 10, 0, 0] == [(3, 2), (8, 1)]
+    && wrongBytes (bytes [9, 16]) == none && wrongBytes (bytes [9, 16, 0]) == some "7.4.1/75"
+    && wrongBytes (bytes [9, 0, 0, 3]) == none && wrongBytes (bytes [9, 0, 0, 3, 4]) == some "7.4.1/80"
+    && wrongBytes (bytes [9, 0, 0, 0, 4]) == some "7.4.1/77" && wrongBytes (bytes [9, 0, 0, 2]) == some "7.4.1/79"
+#guard zeros_behind_the_last_unit_are_none_of_it
+
 /-- A sequence of one macroblock with this level, and its number. -/
 def sequence (level : Nat) : List Nat := [0, 0, 1, 0x27, 0x42, 0x00, level, 0xda, 0x79]
 /-- A picture parameter set that refers to it. -/

@@ -353,6 +353,35 @@ impl Text {
         }
     }
 
+    /// The functions that do more than the text writes, for its words say so: the one that runs is another one, by the name `Meant.…`.
+    pub fn meant<'a>(&self, routines: &'a [Routine]) -> BTreeSet<&'a str> {
+        let words_say = self.processes.routines.iter().map(|own| &own.function);
+        let written: BTreeMap<&str, &Function> =
+            self.functions().chain(words_say).map(|own| (&*own.name, own)).collect();
+        let is_whole = |own: &Routine| {
+            written.get(&*own.function.name).is_none_or(|one| one.body == own.function.body[own.first..])
+        };
+        routines.iter().filter(|own| !is_whole(own)).map(|own| &*own.function.name).collect()
+    }
+
+    /// The marks of a text, `7.4.3/148 Codecs.H264.Meant.slice_data`, that do not name the Lean that runs: a place that is asked of a stream names the function in which the question stands, and
+    /// one of a function that does more than its table names that one. Each with what is wrong.
+    pub fn misplaced(&self, marks: &str) -> Result<Vec<String>> {
+        let routines = self.routines()?;
+        let meant = self.meant(&routines);
+        let mut all = self.checks.misplaced(marks);
+        for line in marks.lines() {
+            let Some((_, names)) = line.split_once(' ') else { continue };
+            for name in names.split(", ").filter(|name| name.matches('.').count() == 2) {
+                let own = name.rsplit('.').next().unwrap_or_default();
+                if name.starts_with("Codecs.") && meant.contains(own) {
+                    all.push(format!("{line}: what runs is `Meant.{own}`"));
+                }
+            }
+        }
+        Ok(all)
+    }
+
     /// The same with what the text asks of a stream in its places, and the names of the functions that are others then.
     pub fn checked(&self) -> Result<(Vec<Routine>, BTreeSet<String>)> {
         self.checked_with(false)
@@ -691,15 +720,7 @@ pub fn modules(text: &Text) -> Result<Vec<(String, String)>> {
     ];
     all.push((format!("{cited}/Index.lean"), module(&imports, "all that it defines", &own.join("\n"))));
     let routines = text.routines()?;
-    let words_say = text.processes.routines.iter().map(|own| &own.function);
-    let written: BTreeMap<&str, &Function> =
-        text.functions().chain(words_say).map(|own| (&*own.name, own)).collect();
-    let is_whole = |own: &Routine| {
-        written.get(&*own.function.name).is_none_or(|one| one.body == own.function.body[own.first..])
-    };
-    // Functions that do more than the text writes, for its words say so.
-    let more: BTreeSet<&str> =
-        routines.iter().filter(|own| !is_whole(own)).map(|own| &*own.function.name).collect();
+    let more = text.meant(&routines);
     let program = |routines: &[Routine], changed: &BTreeSet<String>| -> Result<(Vec<String>, String)> {
         let scopes = text.scopes(routines)?;
         // A function that has checks is another one, with the same name.

@@ -20,6 +20,93 @@ check 8.5.3 15 process_8_5_3 behind u
 check 8.5.4 37 process_8_5_4 behind u
   require( !TransformBypassModeFlag || u[ i ][ j ] == pred_C[ C ][ j ][ i ] + rMb[ j ][ i ] )
 
+# What goes through a transform has 16 bits with samples of 8, and one more with each bit more of these (8.5.10 to 8.5.13). Nothing on the way through the small transform is larger than all of
+# its coefficients together, and through the large one no larger than two and a quarter times that and some tens from rounding. And a level is at most 3.6 times its coefficient, where a list
+# scales it by 1. So where the coefficients are together far below the limit, as in nearly all blocks, nothing has to be looked at by itself.
+defines 8.5.12.1 5
+  In_Range( value, bitDepth ) {
+    return value >= -( 128 << bitDepth ) && value < 128 << bitDepth
+  }
+given Of_Coefficients 0
+check 8.5.10 12 process_8_5_10 last
+  if ( !TransformBypassModeFlag )
+    for ( i = 0; i < 4; i++ )
+      for ( j = 0; j < 4; j++ )
+        require( In_Range( f[ i ][ j ], bitDepth ) )
+check 8.5.10 18 process_8_5_10 last
+  if ( !TransformBypassModeFlag )
+    for ( i = 0; i < 4; i++ )
+      for ( j = 0; j < 4; j++ )
+        require( In_Range( dcY[ i ][ j ], bitDepth ) )
+check 8.5.11.2 5 process_8_5_11_2 first
+  for ( i = 0; i < MbHeightC / 4; i++ )
+    for ( j = 0; j < 2; j++ )
+      require( In_Range( f[ i ][ j ], bitDepth ) )
+check 8.5.11.2 19 process_8_5_11_2 last
+  for ( i = 0; i < MbHeightC / 4; i++ )
+    for ( j = 0; j < 2; j++ )
+      require( In_Range( dcC[ i ][ j ], bitDepth ) )
+note 8.5.12.1 18 process_8_5_12_1 first
+  Of_Coefficients = 0
+note 8.5.12.1 18 process_8_5_12_1 behind d
+  Of_Coefficients += Abs( d[ i ][ j ] )
+check 8.5.12.1 5 process_8_5_12_1 last
+  if ( Of_Coefficients >= 32 << bitDepth )
+    for ( i = 0; i < 4; i++ )
+      for ( j = 0; j < 4; j++ )
+        require( In_Range( c[ i ][ j ], bitDepth ) )
+check 8.5.12.1 18 process_8_5_12_1 last
+  if ( Of_Coefficients >= 32 << bitDepth )
+    for ( i = 0; i < 4; i++ )
+      for ( j = 0; j < 4; j++ )
+        require( In_Range( d[ i ][ j ], bitDepth ) )
+check 8.5.12.2 13 process_8_5_12_2 last
+  if ( Of_Coefficients >= 32 << bitDepth )
+    for ( i = 0; i < 4; i++ )
+      for ( j = 0; j < 4; j++ )
+        require( In_Range( e[ i ][ j ], bitDepth ) )
+check 8.5.12.2 19 process_8_5_12_2 last
+  if ( Of_Coefficients >= 32 << bitDepth )
+    for ( i = 0; i < 4; i++ )
+      for ( j = 0; j < 4; j++ )
+        require( In_Range( f[ i ][ j ], bitDepth ) )
+check 8.5.12.2 26 process_8_5_12_2 last
+  if ( Of_Coefficients >= 32 << bitDepth )
+    for ( i = 0; i < 4; i++ )
+      for ( j = 0; j < 4; j++ )
+        require( In_Range( g[ i ][ j ], bitDepth ) )
+check 8.5.12.2 32 process_8_5_12_2 last
+  if ( Of_Coefficients >= 32 << bitDepth )
+    for ( i = 0; i < 4; i++ )
+      for ( j = 0; j < 4; j++ )
+        require( In_Range( h[ i ][ j ], bitDepth ) && In_Range( h[ i ][ j ] + 32, bitDepth ) )
+note 8.5.13.1 11 process_8_5_13_1 first
+  Of_Coefficients = 0
+note 8.5.13.1 11 process_8_5_13_1 behind d
+  Of_Coefficients += Abs( d[ i ][ j ] )
+check 8.5.13.1 5 process_8_5_13_1 last
+  if ( Of_Coefficients >= 32 << bitDepth )
+    for ( i = 0; i < 8; i++ )
+      for ( j = 0; j < 8; j++ )
+        require( In_Range( c[ i ][ j ], bitDepth ) )
+check 8.5.13.1 11 process_8_5_13_1 last
+  if ( Of_Coefficients >= 32 << bitDepth )
+    for ( i = 0; i < 8; i++ )
+      for ( j = 0; j < 8; j++ )
+        require( In_Range( d[ i ][ j ], bitDepth ) )
+check 8.5.13.2 63 process_8_5_13_2 last
+  if ( Of_Coefficients >= 32 << bitDepth )
+    for ( i = 0; i < 8; i++ )
+      for ( j = 0; j < 8; j++ ) {
+        require( In_Range( e[ i ][ j ], bitDepth ) && In_Range( f[ i ][ j ], bitDepth ) && In_Range( g[ i ][ j ], bitDepth ) )
+        require( In_Range( h[ i ][ j ], bitDepth ) && In_Range( k[ i ][ j ], bitDepth ) )
+      }
+check 8.5.13.2 64 process_8_5_13_2 last
+  if ( Of_Coefficients >= 32 << bitDepth )
+    for ( i = 0; i < 8; i++ )
+      for ( j = 0; j < 8; j++ )
+        require( In_Range( m[ i ][ j ], bitDepth ) && In_Range( m[ i ][ j ] + 32, bitDepth ) )
+
 # How many frames are references (8.2.5): never more than the sequence says, behind an operation that makes the picture itself a long-term one, and behind all of them.
 defines 8.2.5.1 16
   references( ) {
@@ -95,8 +182,9 @@ check 7.4.3.3 34 dec_ref_pic_marking last
   require( Count_Of_5 == 0 || Count_To_3 == 0 )
 check 7.4.3.3 35 dec_ref_pic_marking behind memory_management_control_operation
   require( memory_management_control_operation != 5 || Count_Of_6 == 0 )
-check 7.4.3.3 36 process_8_2_5_4_3 first
-  require( !IsReference( CurrPic ) || LongTermFrameIdxOf[ CurrPic ] != long_term_frame_idx )
+# An operation 3 takes its index away from every other picture, but not from the second field of the pair whose first field gets it (8.2.5.4.3, 4).
+check 7.4.3.3 36 process_8_2_5_4_3 behind at
+  require( !IsReference( CurrPic ) || LongTermFrameIdxOf[ CurrPic ] != long_term_frame_idx || at / 2 == PairOf )
 check 7.4.3.3 36 process_8_2_5_4_4 first
   require( !IsReference( CurrPic ) || LongTermFrameIdxOf[ CurrPic ] < max_long_term_frame_idx_plus1 )
 
@@ -121,6 +209,9 @@ note 7.4.3.3 41,44-46,48 process_8_2_5_4 first
   for ( s = 0; s < 16; s++ )
     Awaits[ s ] = 0
   IsFirstBy3 = 0
+# The other field gets the same index, also when the first one is no reference any more by then.
+check 7.4.3.3 41 process_8_2_5_4_3 behind at
+  require( !field_pic_flag || Awaits[ at / 2 ] == 0 || Awaits[ at / 2 ] == long_term_frame_idx + 1 )
 # An operation 3 on one field of two that are both short-term ones: the other one comes too, by an operation 3, or by an operation 6 when it is the one that is decoded.
 note 7.4.3.3 41,44-46,48 process_8_2_5_4_3 behind at
   s = at / 2
@@ -418,15 +509,141 @@ check 7.4.1.2.5 6-7,15,19 process_8_2_2 last
     Group_Is_Over[ Last_Group ] = 1
   Last_Group = group
 
-# A type of slices from 5 on says that all slices of its picture are of one kind (7.4.3).
+# A type of slices from 5 on says that all slices of its picture are of one kind (7.4.3), also those that came before it.
 given First_Kind 0
 given Has_One_Kind 0
+given Is_Of_One_Kind 0
 note 7.4.3 11 begin_picture last
   First_Kind = slice_type % 5
   Has_One_Kind = 0
+  Is_Of_One_Kind = 1
 check 7.4.3 11 begin_slice first
   Has_One_Kind = Has_One_Kind || slice_type >= 5
-  require( !Has_One_Kind || slice_type % 5 == First_Kind )
+  Is_Of_One_Kind = Is_Of_One_Kind && slice_type % 5 == First_Kind
+  require( !Has_One_Kind || Is_Of_One_Kind )
+# Two more elements are the same in all slices of a picture; where another one of these differs, there is another picture (7.4.1.2.4).
+given First_Switch -1
+given First_Cycle -1
+note 7.4.3 1 begin_picture last
+  First_Switch = -1
+  First_Cycle = -1
+check 7.4.3 1 begin_slice first
+  if ( slice_type % 5 == 3 ) {
+    require( First_Switch < 0 || sp_for_switch_flag == First_Switch )
+    First_Switch = sp_for_switch_flag
+  }
+  if ( num_slice_groups_minus1 > 0 && slice_group_map_type >= 3 && slice_group_map_type <= 5 ) {
+    require( First_Cycle < 0 || slice_group_change_cycle == First_Cycle )
+    First_Cycle = slice_group_change_cycle
+  }
+
+# The order of pictures (7.4.1.2.2, 7.4.2.1.1, 7.4.3). A stream begins with an IDR picture, two of these behind each other have two numbers, and pictures that are no references come in their order.
+given Last_Id -1
+given Last_Unreferenced 0
+given Last_Most 0
+check 7.4.1.2.2 4 begin_picture first
+  require( IdrPicFlag || PictureCount > 0 )
+check 7.4.3 75 begin_picture last
+  require( !IdrPicFlag || Last_Id < 0 || idr_pic_id != Last_Id )
+  Last_Id = IdrPicFlag ? idr_pic_id : -1
+check 7.4.2.1.1 81-84 begin_picture last
+  require( pic_order_cnt_type != 2 || nal_ref_idc > 0 || !Last_Unreferenced || IsSecond )
+check 7.4.1.2.2 6 begin_picture last
+  require( nal_ref_idc > 0 || !Last_Unreferenced || Min( TopOf[ CurrPic ], BottomOf[ CurrPic ] ) >= Last_Most )
+  Last_Unreferenced = nal_ref_idc == 0
+  Last_Most = Max( TopOf[ CurrPic ], BottomOf[ CurrPic ] )
+
+# An access unit delimiter says which types the slices of the next picture can have (7.4.2.4).
+given Delimited 7
+given Allowed 7
+note 7.4.2.4 3 access_unit_delimiter_rbsp behind primary_pic_type
+  Delimited = primary_pic_type
+note 7.4.2.4 3 begin_picture last
+  Allowed = Delimited
+  Delimited = 7
+defines 7.4.2.4 3
+  is_kind_of_delimiter( primary, kind ) {
+    if ( kind == 2 )
+      return primary != 3 && primary != 4
+    if ( kind == 0 )
+      return primary == 1 || primary == 2 || primary == 6 || primary == 7
+    if ( kind == 1 )
+      return primary == 2 || primary == 7
+    return kind == 4 ? primary >= 3 : primary == 4 || primary >= 6
+  }
+check 7.4.2.4 3 begin_slice first
+  require( is_kind_of_delimiter( Allowed, slice_type % 5 ) )
+
+# What a sequence parameter set says of itself (7.4.2.1.1). That some flags are 0 is asked where a stream is held to its text; a decoder ignores them (`Codecs.H264.decoderLinked`).
+check 7.4.2.1.1 11-12 seq_parameter_set_data behind level_idc
+  require( profile_idc != 44 || constraint_set3_flag )
+check 7.4.2.1.1 14 seq_parameter_set_data behind level_idc
+  require( !constraint_set3_flag || ( profile_idc == 66 || profile_idc == 77 || profile_idc == 88 ) && level_idc == 11 || profile_idc == 100 || profile_idc == 110 || profile_idc == 122 || profile_idc == 244 || profile_idc == 44 )
+check 7.4.2.1.1 19 seq_parameter_set_data behind level_idc
+  require( !constraint_set4_flag || profile_idc == 77 || profile_idc == 88 || profile_idc == 100 || profile_idc == 110 || profile_idc == 118 || profile_idc == 128 || profile_idc == 134 )
+check 7.4.2.1.1 24 seq_parameter_set_data behind level_idc
+  require( !constraint_set5_flag || profile_idc == 77 || profile_idc == 88 || profile_idc == 100 || profile_idc == 118 )
+check 7.4.2.1.1 17 seq_parameter_set_data behind frame_mbs_only_flag
+  require( !constraint_set4_flag || frame_mbs_only_flag || profile_idc != 77 && profile_idc != 88 && profile_idc != 100 && profile_idc != 110 )
+check 7.4.2.1.1 22 slice_header behind slice_type
+  require( slice_type % 5 != 1 || !constraint_set5_flag || profile_idc != 77 && profile_idc != 88 && profile_idc != 100 )
+check 7.4.2.1.1 100 seq_parameter_set_data behind FrameHeightInMbs
+  require( max_num_ref_frames <= MaxDpbFrames( ) )
+check 7.4.2.2 36 process_8_2_2 first
+  require( num_slice_groups_minus1 == 0 || slice_group_map_type != 6 || pic_size_in_map_units_minus1 == PicSizeInMapUnits - 1 )
+check 7.4.2.9.2 11 slice_data_partition_b_layer_rbsp behind redundant_pic_cnt
+  require( redundant_pic_cnt <= 127 )
+check 7.4.2.9.2 11 slice_data_partition_c_layer_rbsp behind redundant_pic_cnt
+  require( redundant_pic_cnt <= 127 )
+check 7.4.2.1.1 134 seq_parameter_set_data behind CroppedWidth
+  require( frame_crop_left_offset + frame_crop_right_offset < PicWidthInSamples_L / CropUnitX && frame_crop_top_offset + frame_crop_bottom_offset < 16 * FrameHeightInMbs / CropUnitY )
+
+check 7.4.2.10 1 rbsp_slice_trailing_bits behind cabac_zero_word
+  require( cabac_zero_word == 0 )
+# How many decisions the arithmetic code of a picture has for its bytes (7.4.2.10). Where its planes are coded apart, each decoder sees one of them, and it isn't asked.
+given Unit_Bytes 0
+given Vcl_Bytes 0
+given Bin_Count 0
+note 7.4.2.10 2 nal_unit first
+  Unit_Bytes = NumBytesInNALunit
+note 7.4.2.10 2 begin_picture last
+  Vcl_Bytes = 0
+  Bin_Count = 0
+note 7.4.2.10 2 begin_slice first
+  Vcl_Bytes += Unit_Bytes
+note 7.4.2.10 3 process_9_3_3_2 first
+  Bin_Count++
+check 7.4.2.10 4 process_8_7 first
+  require( !entropy_coding_mode_flag || separate_colour_plane_flag || 96 * Bin_Count <= 1024 * Vcl_Bytes + 3 * RawMbBits * PicSizeInMbs )
+
+# A macroblock says for which of its blocks levels are coded, and then there are some that are not 0 (7.4.5).
+defines 7.4.5 94
+  has_levels( plane, first, count ) {
+    for ( n = first; n < first + count; n++ )
+      if ( CountOf[ plane ][ CurrMbAddr ][ n ] > 0 )
+        return 1
+    return 0
+  }
+  has_levels_of( first, count ) {
+    return has_levels( 0, first, count ) || ChromaArrayType == 3 && ( has_levels( 1, first, count ) || has_levels( 2, first, count ) )
+  }
+  has_first_levels( ) {
+    for ( n = 0; n < 4 * NumC8x8; n++ )
+      if ( ChromaDCLevel[ 0 ][ n ] != 0 || ChromaDCLevel[ 1 ][ n ] != 0 )
+        return 1
+    return 0
+  }
+check 7.4.5 87,90 residual last
+  require( CodedBlockPatternLuma == 0 || MbPartPredMode( mb_type, 0 ) != Intra_16x16 || has_levels_of( 0, 16 ) )
+check 7.4.5 94,97 residual last
+  if ( MbPartPredMode( mb_type, 0 ) != Intra_16x16 )
+    for ( i8x8 = 0; i8x8 < 4; i8x8++ )
+      require( !( CodedBlockPatternLuma & ( 1 << i8x8 ) ) || has_levels_of( 4 * i8x8, 4 ) )
+check 7.4.5 100 residual first
+  require( CodedBlockPatternChroma == 0 || ChromaArrayType == 1 || ChromaArrayType == 2 )
+check 7.4.5 101 residual last
+  require( CodedBlockPatternChroma != 1 || has_first_levels( ) )
+  require( CodedBlockPatternChroma != 2 || has_levels( 1, 0, 4 * NumC8x8 ) || has_levels( 2, 0, 4 * NumC8x8 ) )
 
 # CABAC. What 9.3.3.2.2, unit 8, and 9.3.3.2.3, unit 9, ask of the offset holds wherever this does: below its range it stays below it in every step, for both are doubled and the bit that comes in is 1 at most.
 check 9.3.1.2 5 process_9_3_1_2 last
@@ -462,3 +679,9 @@ check 7.4.2.9.2 14 close_partitions first
   require( !is_written( PartBegin[ 3 ] ) || is_written( Is_Taken[ 3 ] ) )
 check 7.4.2.9.3 9 close_partitions first
   require( !is_written( PartBegin[ 4 ] ) || is_written( Is_Taken[ 4 ] ) )
+
+# What the codes of levels can say, and a block has no room for (9.2.1, 9.2.3).
+check 9.2.1 51 residual_block_cavlc behind coeff_token
+  require( maxNumCoeff != 15 || TotalCoeff( coeff_token ) != 16 )
+check 9.2.3 19 residual_block_cavlc behind run_before
+  require( run_before <= zerosLeft )
