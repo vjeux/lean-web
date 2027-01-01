@@ -200,7 +200,7 @@ theorem loop_ends (ok : P.Ok G) (ht : T.For P) (hA : P.X.instId nt mask = some A
         split
         · rename_i hany
           have semi := semiTerms_gives (A := A) (src := src) (g₀ := start nt) ok ts
-            (!(nl || decide ((Token.source s m.st.i).text = [0x7D]))) w.lastStop s
+            (!(nl && !P.divides w s || decide ((Token.source s m.st.i).text = [0x7D]))) w.lastStop s
           have ends := push_ends ok h semi (show s.length < 2 ^ 63 by omega) (by omega)
           obtain ⟨q₁, _⟩ := push_fits ok h semi
           split
@@ -220,7 +220,8 @@ theorem loop_ends (ok : P.Ok G) (ht : T.For P) (hA : P.X.instId nt mask = some A
                   · cases hsp
                 rw [last, Bool.or_false, Bool.or_eq_true] at hany
                 rcases hany with hnl | hbr
-                · rw [hnl] at hb
+                · have hnl : nl = true := by simp only [Bool.and_eq_true] at hnl; exact hnl.1
+                  rw [hnl] at hb
                   rw [Bool.false_or] at hb; subst hb
                   have := hs.length_lt hne; omega
                 · exact absurd (brace_fits ok ht hc h hsp fits (of_decide_eq_true hbr)) (p₂ hw)

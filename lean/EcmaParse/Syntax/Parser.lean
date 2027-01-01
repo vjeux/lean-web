@@ -339,6 +339,16 @@ def nextToken (start : Bool) (w : Work) : Res Next :=
     | false, true => read P.goals.tail
     | false, false => .ok w.ahead
 
+/-- Does the grammar permit the text `text` next? -/
+def permitsWord (w : Work) (text : List Nat) : Bool :=
+  (P.words.list (textKey text)).any fun e => decide (e.2 = .word text) && w.st.permits P.C e.1
+
+/-- Does the source go on with `/` at `src`, where division or an assignment with `/=` may follow? No semicolon is inserted there
+(`Divides`). -/
+def divides (w : Work) : List Ch → Bool
+  | [] => false
+  | x :: _ => Nat.beq x.cp 0x2F && (P.permitsWord w [0x2F] || P.permitsWord w [0x2F, 0x3D])
+
 /-- Read the rest of the source, as an instance of `A`. -/
 def loop (A : Nat) (start : Bool) : Nat → Work → Outcome
   | 0, _ => .limit
@@ -367,7 +377,7 @@ def loop (A : Nat) (start : Bool) : Nat → Work → Outcome
       | some .ambiguous => .ambiguous
       | some .limit => .limit
       | none =>
-        let anywhere := nl || decide (k.text = [0x7D])
+        let anywhere := nl && !P.divides w src || decide (k.text = [0x7D])
         if anywhere || decide (w.ts.head?.map Token.text = some [0x29]) then
           let pos := w.lastStop
           match P.push w (.semicolon (!anywhere) pos src) (P.semiTerms (!anywhere) pos) with

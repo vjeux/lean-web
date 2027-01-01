@@ -77,6 +77,17 @@ theorem asi_more_cases :
     inserted u%"do x; while(y) z" = some [14, 16] := by
   decide +kernel
 
+/-- spec 015 FR4 (§12, its note): no semicolon is inserted in front of `/` where a division can follow. After `a in b` the token `/=` is not allowed, and it is an error:
+the rest is not read as a regular expression behind a semicolon. After the body of a function no division can follow. -/
+theorem no_semicolon_before_a_division :
+    refusedAt u%"a in b\n/=/" = some 7 ∧
+    refusedAt u%"a + b\n/=/.c" = some 6 ∧
+    refusedAt u%"a++\n/b/" = some 7 ∧
+    inserted u%"a = b\n/c/d" = some [10] ∧
+    inserted u%"a => {}\n/=/" = some [7, 11] ∧
+    inserted u%"do {} while (a) /=/" = some [15, 19] := by
+  decide +kernel
+
 /-- The nonterminals of the syntactic grammar that are right-recursive, so that calls between them are tail calls (`Thread.isTail`), among
 those that these texts are parsed with. -/
 def tailCalls (nts : List Name) : Option (List Name) :=

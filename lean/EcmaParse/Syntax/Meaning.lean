@@ -205,6 +205,14 @@ def GoalAfter (ts : List Token) (g : Name) : Prop :=
 def Allowed (ts : List Token) (k : Token) : Prop :=
   ∃ e r, k.Is G U e r ∧ PermitsAfter G U nt mask src ts e
 
+/-- The source goes on with `/` at `s`, where division or an assignment with `/=` may follow the tokens `ts`: “where the first
+non-whitespace, non-comment code point after a |LineTerminator| is U+002F (SOLIDUS) and the syntactic context allows division or
+division-assignment, no semicolon is inserted at the |LineTerminator|” (§12, its note). The rule of §12.10.1 asks whether the token is
+allowed, and `/=` is not where only `/` is, after `a in b`: docs/spec-issues/semicolon-before-division-assignment.md. -/
+def Divides (ts : List Token) (s : List Ch) : Prop :=
+  s.head?.map Ch.cp = some 0x2F ∧
+    (PermitsAfter G U nt mask src ts (.word [0x2F]) ∨ PermitsAfter G U nt mask src ts (.word [0x2F, 0x3D]))
+
 /-- Where the last of the tokens ends. -/
 def lastStop (ts : List Token) : Nat := (ts.getLast?.map Token.stop).getD 0
 
@@ -217,14 +225,15 @@ inductive Follows (ts : List Token) : Token → Prop where
   /-- “When … a token (called the offending token) is encountered that is not allowed by any
   production of the grammar, then a semicolon is automatically inserted before the offending token if
   … The offending token is separated from the previous token by at least one |LineTerminator|. The
-  offending token is `}`.” (§12.10.1)
+  offending token is `}`.” (§12.10.1) At a |LineTerminator| in front of `/` it is not where the source can
+  go on with a division (`Divides`).
 
   A production with `[no LineTerminator here]` “may not be used if a |LineTerminator| occurs”
   there, so this rule also inserts the semicolon before a restricted token. -/
   | semicolon {g nl s n} : GoalAfter G U nt mask src ts g →
       NextToken G U g (firstGoal nt ts.length g) (restAt src ts ts.length) nl s n →
       ¬ Allowed G U nt mask src ts (.source s n) →
-      (nl = true ∨ (Token.source s n).text = [0x7D]) →
+      (nl = true ∧ ¬ Divides G U nt mask src ts s ∨ (Token.source s n).text = [0x7D]) →
       Allowed G U nt mask src ts (.semicolon false (lastStop ts) s) →
       Follows ts (.semicolon false (lastStop ts) s)
   /-- “The previous token is `)` and the inserted semicolon would then be parsed as the terminating
@@ -232,7 +241,7 @@ inductive Follows (ts : List Token) : Token → Prop where
   | doWhile {g nl s n} : GoalAfter G U nt mask src ts g →
       NextToken G U g (firstGoal nt ts.length g) (restAt src ts ts.length) nl s n →
       ¬ Allowed G U nt mask src ts (.source s n) →
-      ¬ (nl = true ∨ (Token.source s n).text = [0x7D]) →
+      ¬ (nl = true ∧ ¬ Divides G U nt mask src ts s ∨ (Token.source s n).text = [0x7D]) →
       ts.getLast?.map Token.text = some [0x29] →
       Allowed G U nt mask src ts (.semicolon true (lastStop ts) s) →
       Follows ts (.semicolon true (lastStop ts) s)

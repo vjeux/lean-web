@@ -57,6 +57,14 @@ theorem Ok.fields (ok : P.Ok G) : P.words = .file Elem.word? (number 0 P.X.elems
     exact ⟨h₁.symm, h₂.symm, by rw [htoks, h₃], h₄.symm, h₅.symm⟩
   · cases h
 
+/-- The keys of texts are indices that the tables hold. -/
+theorem word_fits : ∀ a ∈ number 0 P.X.elems, ∀ n, Elem.word? a = some n → Tab.fits n = true := by
+  intro a _ n h
+  obtain ⟨_, e⟩ := a
+  cases e <;> cases h
+  simp only [Tab.fits, Nat.blt_eq]
+  exact Nat.lt_trans (Nat.mod_lt _ (by decide)) (by decide)
+
 theorem mem_elems {X : Tables} {a : Nat} {e : Elem} :
     (a, e) ∈ number 0 X.elems ↔ X.elems[a]? = some e := by
   rw [mem_number]
@@ -284,12 +292,6 @@ theorem tokenTerms_gives (ok : P.Ok G) {I : Input} {goals : List Nat} {j : Nat} 
     Engine.Gives P.C I goals j (P.tokenTerms toks s st) := by
   obtain ⟨hw, hs, ht, _, _⟩ := ok.fields
   obtain ⟨t₁, t₂⟩ := mem_tokElems ht
-  have fits : ∀ a ∈ number 0 P.X.elems, ∀ n, Elem.word? a = some n → Tab.fits n = true := by
-    intro a _ n h
-    obtain ⟨_, e⟩ := a
-    cases e <;> cases h
-    simp only [Tab.fits, Nat.blt_eq]
-    exact Nat.lt_trans (Nat.mod_lt _ (by decide)) (by decide)
   constructor
   · intro a t hm'
     rw [term]
@@ -297,7 +299,7 @@ theorem tokenTerms_gives (ok : P.Ok G) {I : Input} {goals : List Nat} {j : Nat} 
       List.mem_filterMap] at hm'
     rcases hm' with ⟨⟨a', e⟩, ⟨hw', he⟩, h⟩ | h | ⟨e, he, h⟩
     · cases h
-      rw [hw, Tab.mem_file _ _ fits] at hw'
+      rw [hw, Tab.mem_file _ _ word_fits] at hw'
       simp only at he; subst he
       exact ⟨_, mem_elems.mp hw'.1, rfl, rfl⟩
     · split at h
@@ -327,7 +329,7 @@ theorem tokenTerms_gives (ok : P.Ok G) {I : Input} {goals : List Nat} {j : Nat} 
     | word w' =>
       obtain ⟨rfl, rfl⟩ := hk
       refine .inl ⟨(a, _), ⟨?_, rfl⟩, rfl⟩
-      rw [hw, Tab.mem_file _ _ fits]
+      rw [hw, Tab.mem_file _ _ word_fits]
       exact ⟨mem_elems.mpr he, rfl⟩
     | semi s' =>
       obtain ⟨htext, rfl⟩ := hk
@@ -414,6 +416,31 @@ theorem Right.any (ok : P.Ok G) (hA : P.X.instId nt mask = some A) {ts : List To
   constructor
   · rintro ⟨a, ha, hp⟩; exact ⟨a, mem_elemsOf.mp ha, hp⟩
   · rintro ⟨a, ha, hp⟩; exact ⟨a, mem_elemsOf.mpr ha, hp⟩
+
+/-- The parser's test for a text is the grammar's. -/
+theorem Right.permitsWord (ok : P.Ok G) (hA : P.X.instId nt mask = some A) {ts : List Token} {w : Work}
+    (h : Right G P (start nt) A src ts w) (text : List Nat) :
+    P.permitsWord w text = true ↔ PermitsAfter G P.L.U nt mask src ts (.word text) := by
+  rw [h.permits ok hA]
+  simp only [Parser.permitsWord, List.any_eq_true, Bool.and_eq_true, decide_eq_true_eq]
+  rw [ok.fields.1]
+  constructor
+  · rintro ⟨⟨a, e⟩, hm, he, hp⟩
+    rw [Tab.mem_file _ _ word_fits] at hm
+    simp only at he hp; subst he
+    exact ⟨a, mem_elems.mp hm.1, hp⟩
+  · rintro ⟨a, ha, hp⟩
+    exact ⟨(a, .word text), (Tab.mem_file _ _ word_fits _ _).mpr ⟨mem_elems.mpr ha, rfl⟩, rfl, hp⟩
+
+/-- And so is its test whether the source goes on with a division. -/
+theorem Right.divides (ok : P.Ok G) (hA : P.X.instId nt mask = some A) {ts : List Token} {w : Work}
+    (h : Right G P (start nt) A src ts w) (s : List Ch) :
+    P.divides w s = true ↔ Divides G P.L.U nt mask src ts s := by
+  cases s with
+  | nil => simp [Parser.divides, Divides]
+  | cons x s =>
+    simp only [Parser.divides, Divides, Bool.and_eq_true, Bool.or_eq_true, h.permitsWord ok hA, Nat.beq_eq, List.head?_cons,
+      Option.map_some, Option.some.injEq]
 
 /-- The grammar asks for one of the goal symbols. -/
 theorem GoalAfter.exists (G : Prods) (U : Unicode) (nt : Name) (mask : Nat) (src : List Ch) (ts : List Token) :
@@ -794,18 +821,19 @@ theorem loop_spec (ok : P.Ok G) (hA : P.X.instId nt mask = some A) :
       · -- it is an offending token
         rename_i hw
         have na := p₂ hw
-        have any : (nl || decide ((Token.source s m.st.i).text = [0x7D])) = true ↔
-            (nl = true ∨ (Token.source s m.st.i).text = [0x7D]) := by simp
+        have any : (nl && !P.divides w s || decide ((Token.source s m.st.i).text = [0x7D])) = true ↔
+            (nl = true ∧ ¬ Divides G P.L.U nt mask src ts s ∨ (Token.source s m.st.i).text = [0x7D]) := by
+          rw [← h.divides ok hA]; simp
         have paren : decide (w.ts.head?.map Token.text = some [0x29]) = true ↔
             ts.getLast?.map Token.text = some [0x29] := by rw [h.head]; simp
         split
         · rename_i hc
           rw [h.lastStop]
           obtain ⟨q₁, q₂⟩ := push_spec ok hA h (semiTerms_gives ok ts
-            (!(nl || decide ((Token.source s m.st.i).text = [0x7D]))) (EcmaParse.lastStop ts) s)
+            (!(nl && !P.divides w s || decide ((Token.source s m.st.i).text = [0x7D]))) (EcmaParse.lastStop ts) s)
           -- the only token that can follow is this semicolon
           have only : ∀ k', Follows G P.L.U nt mask src ts k' → k' =
-              .semicolon (!(nl || decide ((Token.source s m.st.i).text = [0x7D])))
+              .semicolon (!(nl && !P.divides w s || decide ((Token.source s m.st.i).text = [0x7D])))
                 (EcmaParse.lastStop ts) s := by
             intro k' hk
             cases hk with
@@ -821,8 +849,8 @@ theorem loop_spec (ok : P.Ok G) (hA : P.X.instId nt mask = some A) :
               rw [← GoalAfter.unique hg hg'] at h'
               obtain ⟨e₁, e₂, e₃⟩ := (n₁ _ _ _).mp h'
               rw [e₁, e₂, e₃] at hc'
-              have : (nl || decide ((Token.source s m.st.i).text = [0x7D])) = false := by
-                cases hb : (nl || decide ((Token.source s m.st.i).text = [0x7D])) with
+              have : (nl && !P.divides w s || decide ((Token.source s m.st.i).text = [0x7D])) = false := by
+                cases hb : (nl && !P.divides w s || decide ((Token.source s m.st.i).text = [0x7D])) with
                 | false => rfl
                 | true => exact absurd (any.mp hb) hc'
               rw [this, e₂]; rfl
@@ -830,7 +858,7 @@ theorem loop_spec (ok : P.Ok G) (hA : P.X.instId nt mask = some A) :
           · rename_i w' hw'
             obtain ⟨h', al⟩ := q₁ w' hw'
             refine (ih h' (.snoc hr ?_)).step only more
-            cases hb : (nl || decide ((Token.source s m.st.i).text = [0x7D])) with
+            cases hb : (nl && !P.divides w s || decide ((Token.source s m.st.i).text = [0x7D])) with
             | true =>
               rw [hb] at al
               exact .semicolon hg next na (any.mp hb) al

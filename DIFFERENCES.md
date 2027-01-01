@@ -307,6 +307,15 @@ Each difference here is a correction in `spec-data/ecma262/es2026/corrections.tx
 - **Approval**: vjeux, Dec 28 2026, 08:49 Paris: "Thanks! Let's build what is live for these cases instead of the literal spec. Keep it in differences.md".
 - **Tests**: `corrections_have_a_page_and_fit`; test262: of the 8,458 runs of the async tests in `language/`, 1,356 stop at the assertion without the correction and pass with it.
 
+### No semicolon in front of a slash that divides (ES2026 §12.10.1, the first rule)
+
+- **The reference**: a semicolon is inserted in front of a token that no production allows, behind a line terminator. After `a in b` that is so for `/=`, and what follows the semicolon is read as a regular expression: `a in b⏎/=/` is two statements. The note of §12 says that where the grammar allows division or division-assignment no semicolon is inserted in front of a slash.
+- **Here** ([semicolon-before-division-assignment](docs/spec-issues/semicolon-before-division-assignment.md)): none is inserted there (`Divides` in `lean/EcmaParse/Syntax/Meaning.lean`), so the program is a syntax error. It is no step of an algorithm, so `corrections.txt` has nothing of it.
+- **Why**: the rule and the note contradict each other, and the note says what is meant.
+- **All three engines** refuse such a program.
+- **Approval**: vjeux, Dec 28 2026, 08:49 Paris: "Thanks! Let's build what is live for these cases instead of the literal spec. Keep it in differences.md".
+- **Tests**: `EcmaParse.Es2026.Test.no_semicolon_before_a_division`.
+
 ### A duplicate parameter is refused in every list that is not simple (ES2026 §15.1.1)
 
 - **The reference**: the rule “It is a Syntax Error if IsSimpleParameterList of |FormalParameterList| is *false* and the BoundNames of |FormalParameterList| contains any duplicate elements” is given for `FormalParameters : FormalParameterList` only. Read as written, `function f(a, ...a) {}` and `function f(a = 0, a,) {}` are allowed outside strict mode code.
