@@ -42,6 +42,8 @@ structure Image where
   levels : Array Level
   /-- Whether the format can be used with filtering (WebGPU §26.1). -/
   isFilterable : Bool := true
+  /-- Whether it only stands for a texture that is not complete (OpenGL ES 3.0, §3.8.13), with the one color that such a texture has. -/
+  isIncomplete : Bool := false
   swizzle : List ViewChannel := [.component 0, .component 1, .component 2, .component 3]
 deriving Repr
 

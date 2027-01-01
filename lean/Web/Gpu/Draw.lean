@@ -242,7 +242,7 @@ def depthStencilOf (σ : M.Store) (d : Ref) : Except String DepthStencilState :=
     depthWrites := ← memberOr σ d "depthWriteEnabled" flagOf false, depthCompare := ← memberOr σ d "depthCompare" (nameIn comparisons) .always
     front := ← stencilFaceOf σ (← optional σ d "stencilFront" recordOf), back := ← stencilFaceOf σ (← optional σ d "stencilBack" recordOf)
     readMask := ← memberOr σ d "stencilReadMask" naturalOf 0xFFFFFFFF, writeMask := ← memberOr σ d "stencilWriteMask" naturalOf 0xFFFFFFFF
-    bias := ← memberOr σ d "depthBias" Web.Gpu.integerOf 0, biasSlopeScale := ← memberOr σ d "depthBiasSlopeScale" numberOf 0, biasClamp := ← memberOr σ d "depthBiasClamp" numberOf 0 }
+    bias := ((← memberOr σ d "depthBias" Web.Gpu.integerOf 0 : Int) : Dyadic), biasSlopeScale := ← memberOr σ d "depthBiasSlopeScale" numberOf 0, biasClamp := ← memberOr σ d "depthBiasClamp" numberOf 0 }
 
 /-- `GPURenderPipelineDescriptor`, with the stages that are made already. A member that isn't there has the value that the interface gives it. -/
 def pipelineOf (σ : M.Store) (d : Ref) (vertex : ShaderStage) (fragment : Option ShaderStage) : Except String RenderPipeline := do

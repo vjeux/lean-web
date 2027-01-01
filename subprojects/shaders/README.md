@@ -4,7 +4,7 @@ What a GPU computes for WebGL and WebGPU: GLSL ES and WGSL, and the pipelines of
 
 This is a sub-project of lean-web: it uses nothing of JavaScript, and everything of it is in this folder ([spec 060](../../specs/060-sub-projects/spec.md)).
 
-**What is there:** the parser of WGSL with the module that its tree says, its operators and numeric functions with bounds for every result that the standard allows, its types with their layouts, the checks of a whole module with every error that the standard names, running its entry points with buffers, textures and samplers, WebGPU's render pipeline from vertices to blended pixels, its tables as data, and the texels of every compressed format that WebGPU and WebGL have (BC1 to BC7, ETC1, ETC2, EAC, ASTC and PVRTC1) after the Khronos Data Format Specification. **What is not there yet:** GLSL ES with OpenGL ES's pipeline, and the APIs of WebGPU and WebGL.
+**What is there:** the parser of WGSL with the module that its tree says, its operators and numeric functions with bounds for every result that the standard allows, its types with their layouts, the checks of a whole module with every error that the standard names, running its entry points with buffers, textures and samplers, WebGPU's render pipeline from vertices to blended pixels, its tables as data, and the texels of every compressed format that WebGPU and WebGL have (BC1 to BC7, ETC1, ETC2, EAC, ASTC and PVRTC1) after the Khronos Data Format Specification. GLSL ES 1.00 and 3.00 are there with their preprocessor, every check of a shader and of a pair that is linked, and the draw of OpenGL ES that runs them. **What is not there yet:** the state of OpenGL ES, what most extensions of WebGL add to the language, and the APIs of WebGPU and WebGL.
 
 ## Use it from Lean
 
@@ -188,6 +188,40 @@ def picture : Option (List Nat) := do
 
 Every texel of an attachment has the bounds of what is allowed. Whether a pixel is covered whose middle is on an edge, or near one, is left open by the standard, so both are, and `RenderOutcome.check` says of the pixels of a GPU whether they can be right.
 
+**`compile` and `link` take the shaders of WebGL**, in GLSL ES 1.00 or 3.00. What is wrong has the line and the number that the standard gives it (§10 of 3.00, §11 of 1.00), and a program its attributes, uniforms and blocks as the API names them. `Shaders.Glsl.vertexStage` and `fragmentStage` make stages of it that `Shaders.Render.Gl.draw` runs:
+
+```lean
+import Shaders.Glsl.Link
+open Shaders.Glsl
+
+def vertex := "#version 300 es
+in vec2 corner;
+uniform Turn { mat2 by; float scale; };
+out vec2 at;
+void main() { at = corner; gl_Position = vec4(by * corner * scale, 0.0, 1.0); }"
+
+def fragment := "#version 300 es
+precision mediump float;
+in vec2 at;
+uniform sampler2D image;
+out vec4 color;
+void main() { color = texture(image, at); }"
+
+def program : Except Why Executable := do
+  let compiled (kind : ShaderKind) (source : String) := (compile { kind, isNew := true } source).mapError (·.why)
+  link { isNew := true } (← compiled .vertex vertex) (← compiled .fragment fragment)
+
+-- the uniforms with the name and the place that the API knows them by; a block has the layout of std140
+#eval program.toOption.map fun p => p.uniforms.toList.map fun u => (u.name, u.block, u.offset)
+-- some [("image", none, 0), ("by", some 0, 0), ("scale", some 0, 32)]
+
+-- an integer is no floating point number here: the first of the semantic errors in §10.3
+#eval match compile { kind := .fragment } "void main() { mediump float a = 1; }" with
+  | .error p => toString p.line ++ " " ++ reprStr p.why
+  | .ok _ => "none"
+-- "1 Shaders.Glsl.Why.error \"S0001\" \"int for float\""
+```
+
 **`Types` says how values lie in memory** (§14.4), which a program has to know that writes the buffers of a shader:
 
 ```lean
@@ -242,15 +276,16 @@ open Shaders.Wgsl
 ## What is in this folder
 
 - [Spec 067](specs/067-shaders-and-gpu/spec.md) says what it has to do and which tests hold it to that, and its [plan](specs/067-shaders-and-gpu/plan.md) what comes when.
-- `lean/Shaders/` is its library, `Shaders`: `Syntax/` for what the grammar of any language needs, and `Wgsl/`. It may import `Raster`, and Lean's own library.
+- `lean/Shaders/` is its library, `Shaders`: `Syntax/` for what the grammar of any language needs, `Wgsl/`, `Glsl/`, `DataFormat/` for compressed texels, and `Render/`. It may import `Raster`, and Lean's own library.
 - `crates/wgsl-gen` reads the text of WGSL and writes `lean/Shaders/Wgsl/Gen/`. `spec-data/wgsl/` has the words that it knows, with their license.
-- `crates/shaders-tests` runs WebGPU's conformance suite, as it is, on a GPU whose shaders the library checks and runs. `tests/expectations/cts/` has the cases that do not pass, each with what explains it. Its suite `profiles` holds the profiles of browsers to the modules of the project's `tests/profiles/wgsl/`.
+- `crates/shaders-tests` runs WebGPU's conformance suite, as it is, on a GPU whose shaders the library checks and runs. `tests/expectations/cts/` has the cases that do not pass, each with what explains it. Its suite `profiles` holds the profiles of browsers to the modules of the project's `tests/profiles/wgsl/`. Its suite `glsl` has the shaders that Khronos's tests of WebGL keep in files.
 
 To build it and to check it alone, from the root of the repository:
 
 ```
 lake build Shaders
 cargo xtask conformance shaders/cts shader/validation
+cargo xtask conformance shaders/glsl
 cargo xtask full-check --cycle --sub-project shaders
 ```
 

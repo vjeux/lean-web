@@ -273,7 +273,7 @@ def readView (j : Json) : Except String View := do
   return {
     texture := ← j.get "texture" Json.nat?, format := ← j.get "format" Json.str?, dimension := ← j.get "dimension" (oneOf Names.dimensions), aspect := ← j.get "aspect" Json.str?
     firstLevel := ← j.get "baseMipLevel" Json.nat?, levels := ← j.get "mipLevelCount" Json.nat?, firstLayer := ← j.get "baseArrayLayer" Json.nat?, layers := ← j.get "arrayLayerCount" Json.nat?
-    swizzle, isFilterable := ← j.get "isFilterable" Json.bool? }
+    swizzle, isFilterable := ← j.get "can be filtered" Json.bool? }
 
 /-- `GPUSamplerDescriptor` (§7.1.1), whose members are all there. -/
 def readSampler (j : Json) : Except String SamplerState := do
@@ -314,7 +314,7 @@ def readDepthStencil (j : Json) : Except String DepthStencilState := do
     depthWrites := ← j.getD "depthWriteEnabled" Json.bool? false, depthCompare := ← j.getD "depthCompare" (oneOf Names.comparisons) .always
     front := ← readFace j "stencilFront", back := ← readFace j "stencilBack"
     readMask := ← j.getD "stencilReadMask" Json.nat? 0xFFFFFFFF, writeMask := ← j.getD "stencilWriteMask" Json.nat? 0xFFFFFFFF
-    bias := ← j.getD "depthBias" Json.int? 0, biasSlopeScale := ← j.getD "depthBiasSlopeScale" double? 0, biasClamp := ← j.getD "depthBiasClamp" double? 0 }
+    bias := ((← j.getD "depthBias" Json.int? 0 : Int) : Dyadic), biasSlopeScale := ← j.getD "depthBiasSlopeScale" double? 0, biasClamp := ← j.getD "depthBiasClamp" double? 0 }
 
 /-- `GPUVertexBufferLayout` (§10.3.7), without what is bound to its slot. -/
 def readVertexBuffer (j : Json) : Except String (Option VertexBuffer) := do match j with

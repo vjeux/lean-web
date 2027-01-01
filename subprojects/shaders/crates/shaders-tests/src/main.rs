@@ -10,6 +10,7 @@ mod blocks;
 mod browser;
 mod cts;
 mod decoder;
+mod glsl;
 mod profiles;
 mod programs;
 mod reduce;
@@ -33,5 +34,5 @@ fn main() -> ExitCode {
             false => decoder::main(arguments),
         };
     }
-    conformance::main(&[&cts::Cts::default(), &profiles::Profiles])
+    conformance::main(&[&cts::Cts::default(), &glsl::Glsl, &profiles::Profiles])
 }

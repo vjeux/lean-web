@@ -20,6 +20,8 @@ structure Primitive where
   fragments of the primitive.” -/
   index : Nat
   isFront : Decision
+  /-- The vertex whose values an input has that is not interpolated. It is the first one in WebGPU, and the last one in OpenGL ES (its 3.0, §2.17). -/
+  provoking : Nat := 0
 
 /-! ## Interpolation (WGSL §13.3.1.4) -/
 
@@ -36,7 +38,7 @@ def Primitive.at_ (p : Primitive) (isLinear : Bool) (values : List Approx) (x y 
 /-- What a fragment has of a user-defined output of the vertices, by the attributes of the input. `samples` says which samples the primitive covers, and `sample` which one the invocation is for, if it is for one. -/
 def Primitive.input (p : Primitive) (io : IoAttributes) (values : List Value) (pixel : Int × Int) (samples : List Decision) (sample : Option Nat) : Value :=
   let (type, sampling) := io.interpolates
-  let first := values.headD (.array [])
+  let first := (values[p.provoking]?).getD (values.headD (.array []))
   let places := samplePositions samples.length
   let place (at_ : Dyadic × Dyadic) : Dyadic × Dyadic := ((pixel.1 : Dyadic) + at_.1, (pixel.2 : Dyadic) + at_.2)
   let center := place (twoTo (-1), twoTo (-1))

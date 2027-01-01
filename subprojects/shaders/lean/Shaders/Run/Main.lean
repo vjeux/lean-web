@@ -1,4 +1,5 @@
 import Shaders.DataFormat.Pvrtc
+import Shaders.Run.Glsl
 import Shaders.Run.Textures
 
 /-!
@@ -27,6 +28,7 @@ import Shaders.Run.Textures
   `{"outside": n}` for the first byte that is none that the text allows, `"exact"` when there is no other, and else `"bounds"` (FR13).
 - `{"ask": "draw", "pipeline", "call", "colors", "depthStencil", "viewport", "scissor", "constant for blending", "reference for the stencil", "buffers of vertices", "buffer of indices", "bindings", "immediates"}`: a draw into some views. The answer has
   how many samples passed all tests, too.
+- `{"ask": "glsl", …}` and `{"ask": "glsl program", …}` are about shaders of WebGL (`Glsl.lean`).
 -/
 
 namespace Shaders.Run
@@ -327,6 +329,8 @@ def respond (d : Gpu) (request : Json) : Except String (IO (Json × Gpu)) := do
   let of (name : String) := request.get name Json.nat?
   match ask with
   | "reset" => return pure (done, {})
+  | "glsl" => return pure (← Glsl.compileOne request, d)
+  | "glsl program" => return pure (← Glsl.runProgram request, d)
   | "module" =>
     let name ← request.getD "profile" Json.str? "standard"
     let some support := profile? name | .error s!"no profile {name}"

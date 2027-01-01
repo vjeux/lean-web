@@ -61,7 +61,7 @@ To try a file without a project, clone this repository, run `lake build Compress
 | [WebAssembly](subprojects/wasm/README.md) | `Wasm` | modules are read from text or bytes, checked and run, with the standard's definitions and arithmetic; what runs is not proved yet but for reading bytes and the arithmetic |
 | [Media codecs](subprojects/codecs/README.md) | `Codecs` | decodes AV1, VP9 and VP8, each by a program made of its own specification; no other format yet |
 | [PDF](subprojects/pdf/README.md) | `Pdf` | reads and writes PDF files, encrypted ones too; says the color of a page at any point, with its images, transparency and forms, and the text of a document in its order. It draws no whole page yet, and brings no fonts |
-| [Shaders](subprojects/shaders/README.md) | `Shaders` | parses and checks WGSL modules, runs compute shaders and render pipelines, and decodes compressed textures; GLSL has nothing yet |
+| [Shaders](subprojects/shaders/README.md) | `Shaders` | parses and checks WGSL modules and GLSL ES programs, runs compute shaders and render pipelines, and decodes compressed textures |
 
 Media elements have no code yet.
 

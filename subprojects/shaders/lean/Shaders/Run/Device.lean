@@ -111,7 +111,7 @@ value to WGSL type T must not throw a TypeError.” -/
 def constantsOf (p : Program) (all : List (String × Dyadic)) : Except String (List (String × Value)) := all.mapM fun (key, x) => do
   let some o := p.overrides.find? fun o => key = (match o.id with | some id => toString id | none => o.name) | throw s!"no override is called {key}"
   let .scalar s := o.type | throw s!"the type of {key}"
-  let some v := toWgslType s x | throw s!"{key} is no number of its type"
+  let some v := toWgslType s x | throw s!"{key} isn't in its type"
   return (key, v)
 
 /-- “get the entry point”: that with the name, or the only one of the stage. -/

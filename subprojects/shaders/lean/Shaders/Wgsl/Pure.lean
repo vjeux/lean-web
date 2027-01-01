@@ -54,6 +54,12 @@ def callBuiltin (c : Context) (name : String) (result : Ty) (arguments : List Va
     if name.startsWith "pack" ∨ name.startsWith "unpack" ∨ name.startsWith "dot4" then packing c.isEarly name arguments (c.profile.roundsHalvesDown && !c.isEarly)
     else evaluate c name arguments
 
+/-- The functions that another language has beside those of WGSL, where one is run here: what a name that WGSL does not have gives for some values, for the type of the result. -/
+structure Language where
+  call : String → Ty → List Value → Option (Evaluated Value) := fun _ _ _ => none
+
+instance : Inhabited Language := ⟨{}⟩
+
 /-! ## Parts of values (§8.5) -/
 
 /-- “Select the i’th component of vector. The first component is at index i=0.” “The result is the i’th column vector of e.” “The result is the value of

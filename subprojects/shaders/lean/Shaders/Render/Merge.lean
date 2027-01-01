@@ -51,7 +51,8 @@ structure DepthStencilState where
   back : StencilFace := {}
   readMask : Nat := 0xFFFFFFFF
   writeMask : Nat := 0xFFFFFFFF
-  bias : Int := 0
+  /-- A whole number in WebGPU, and any in OpenGL ES. -/
+  bias : Dyadic := 0
   biasSlopeScale : Dyadic := 0
   biasClamp : Dyadic := 0
 deriving Repr, Inhabited
@@ -112,7 +113,7 @@ def biasedDepth (s : DepthStencilState) (depth : TexelFormatLayout) (p : Primiti
         ⟨of most.value, ⟨of (least most.range.low z.range.low), of most.range.high⟩⟩
       else let r := quotient 64 1 (2 ^ bits - 1 : Nat); ⟨r.middle, r⟩
     let slope := p.shape.slope.times (vp.maxDepth - vp.minDepth)
-    let bias := (unit.times (s.bias : Dyadic)).add (slope.times s.biasSlopeScale)
+    let bias := (unit.times s.bias).add (slope.times s.biasSlopeScale)
     -- “If state.depthBiasClamp > 0: Set bias to min(state.depthBiasClamp, bias). Otherwise, if state.depthBiasClamp < 0: Set bias to max(state.depthBiasClamp, bias).”
     let held (x : Dyadic) : Dyadic := if s.biasClamp > 0 then least s.biasClamp x else if s.biasClamp < 0 then greatest s.biasClamp x else x
     let error := bias.range.abs.high * twoTo (-20)
@@ -250,6 +251,10 @@ structure MergeState where
   stencilReference : Nat := 0
   viewport : Viewport
   latitude : Latitude := {}
+  /-- The depths that a fragment is held between, if they are not those of the viewport. OpenGL ES has 0 and 1 (its 3.0, §3.6.2 and §3.9.2.3). -/
+  depths : Option (Dyadic × Dyadic) := none
+  /-- `SAMPLE_COVERAGE_VALUE` and `SAMPLE_COVERAGE_INVERT` of OpenGL ES (its 3.0, §4.1.3): a share of the samples that are written. -/
+  coverage : Option (Dyadic × Bool) := none
 deriving Repr, Inhabited
 
 /-- “render attachments”, with what is counted. -/
@@ -290,7 +295,10 @@ def mergeSample (m : MergeState) (primitives : Array Primitive) (f : Fragment) (
       | some (.int n low high) => { holds := n.toNat.testBit sample, isSure := low = high }
       | some _ => { holds := true, isSure := false }
       | none => if m.alphaToCoverage then alphaMask (color.getD 3 (.any .f32)) count sample else { holds := true }
-    let is := (is.and { holds := m.sampleMask.testBit sample }).and shader
+    let share : Decision := match m.coverage with
+      | some (value, isInverted) => let d := alphaMask (.ofFloat value) count sample; if isInverted then { d with holds := !d.holds } else d
+      | none => { holds := true }
+    let is := ((is.and { holds := m.sampleMask.testBit sample }).and shader).and share
     if !is.isPossible then all
     else
       let (x, y) := (samplePositions count).getD sample (twoTo (-1), twoTo (-1))
@@ -314,9 +322,10 @@ def mergeSample (m : MergeState) (primitives : Array Primitive) (f : Fragment) (
       -- “Set fragment.depth to clamp(value, vp.minDepth, vp.maxDepth).” “The depth input to this stage, if any, is clamped to the current [[viewport]] depth range (regardless of whether the fragment shader stage writes the frag_depth builtin).”
       let z : Approx := match z with
         | .float v range _ =>
-          let held (x : Dyadic) : Dyadic := greatest m.viewport.minDepth (least m.viewport.maxDepth x)
-          let v := match v with | .finite x => .finite (held x) | _ => .finite m.viewport.minDepth
-          .float v (some (range.elim ⟨m.viewport.minDepth, m.viewport.maxDepth⟩ fun i => i.rising held)) none
+          let (low, high) := m.depths.getD (m.viewport.minDepth, m.viewport.maxDepth)
+          let held (x : Dyadic) : Dyadic := greatest low (least high x)
+          let v := match v with | .finite x => .finite (held x) | _ => .finite low
+          .float v (some (range.elim ⟨low, high⟩ fun i => i.rising held)) none
         | x => x
       let stored (a : Attachment) : Approx := ((a.image.read? (a.address f.pixel sample)).bind (·.head?)).getD (.any .f32)
       -- What is compared is the depth as the attachment would have it.

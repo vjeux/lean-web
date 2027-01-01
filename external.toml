@@ -4859,7 +4859,7 @@ license = "W3C Document License (its 2015 rules: \"W3C liability, trademark and 
 
 [khronos-gles]
 title = "Khronos: OpenGL ES 2.0 and 3.0, and the OpenGL ES Shading Language 1.00 and 3.00"
-read-by = "people"
+used-by = ["coverage"]
 latest = { head = "https://github.com/KhronosGroup/OpenGL-Registry" }
 
 [khronos-gles.versions.2026-10-06]
@@ -12036,7 +12036,7 @@ license = "W3C Document License"
 # Khronos's tests of WebGL. The WebGL pages at the same commit are the inputs `webgl1`, `webgl2` and `webgl-extensions`.
 [webgl-cts]
 title = "WebGL conformance tests"
-used-by = ["conformance webgl-cts"]
+used-by = ["conformance shaders/glsl", "conformance webgl-cts"]
 latest = { head = "https://github.com/KhronosGroup/WebGL" }
 
 [webgl-cts.versions.2026-12-23]

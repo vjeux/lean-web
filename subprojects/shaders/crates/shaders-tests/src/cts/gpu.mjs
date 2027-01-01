@@ -402,7 +402,7 @@ export class GPUTextureView {
     this.said = {
       texture: texture.id, format, dimension, aspect, baseMipLevel, baseArrayLayer, swizzle,
       mipLevelCount: descriptor.mipLevelCount ?? mipLevelCount, arrayLayerCount: descriptor.arrayLayerCount ?? arrayLayerCount,
-      isFilterable: isFilterable(format, texture.device.features),
+      "can be filtered": isFilterable(format, texture.device.features),
     };
   }
 }

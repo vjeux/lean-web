@@ -92,6 +92,10 @@ def load (t : Image) (isDepth : Bool) (addresses : Address × List Address) : Li
   let read (a : Address) : List Approx := (t.read? a).getD (invalidTexel t isDepth)
   (addresses.2.filter (· ≠ addresses.1)).foldl (fun sum a => (sum.zip (read a)).map fun (x, y) => x.join t.layout.value.1 y) (read addresses.1)
 
+/-- The texel at an address, and zeros where there is none. A texture that is not complete in the sense of OpenGL ES has one texel, which is at every address. -/
+def fetch (t : Image) (address : Address) : List Approx :=
+  (t.read? (if t.isIncomplete then {} else address)).getD (List.replicate 4 (.zero t.layout.value.1))
+
 /-- The arguments of `textureLoad` and `textureStore` behind the texture: “coords: The 0-based texel coordinate. array_index: The 0-based texture array index. level: The mip level, with level 0 containing
 a full size version of the texture. sample_index: The 0-based sample index of the multisampled texture.” `value` is the last one of `textureStore`. -/
 def loadArguments (t : Image) (types : List (Option Ty)) (all : List Value) : Address × List Address :=
@@ -177,11 +181,15 @@ def sizesOf (t : Image) : List Nat :=
 sampling locations.” “ddy: The y direction derivative vector used to compute the sampling locations.” -/
 def sample (name : String) (t : Image) (s : SamplerState) (types : List (Option Ty)) (coordinates : Value) (all : List Value) (gradients : Option (List Dyadic × List Dyadic)) : Value :=
   let a := sampledOf t types all
+  -- OpenGL ES 3.0, §3.9.2.1: of a texture that is not complete.
+  if t.isIncomplete then
+    let type := t.layout.value.1
+    if name.startsWith "textureSampleCompare" ∨ isDepth types then .scalar .f32 (.ofFloat 0) else .vec type [.zero type, .zero type, .zero type, if type.isInteger then .ofInt 1 else .ofFloat 1] else
   let coordinates := Sampling.coordinatesOf coordinates
   -- Where nothing is known of a coordinate, the bounds are those of any texel, on whatever layer.
   let layers := if Sampling.isUnknown coordinates then a.layers.take 1 else a.layers
   let depth := isDepth types
-  let isCompared := name = "textureSampleCompare" ∨ name = "textureSampleCompareLevel" ∨ name = "textureGatherCompare"
+  let isCompared := name.startsWith "textureSampleCompare" ∨ name = "textureGatherCompare"
   -- “Each sampled texel is compared against the reference value using the comparison operator defined by the sampler_comparison, resulting in either a 0 or 1 value for each texel.”
   let reference : Approx := match a.rest.head? with
     | some (.scalar _ x) => x
@@ -202,24 +210,28 @@ def sample (name : String) (t : Image) (s : SamplerState) (types : List (Option 
   else
     let ofDerivatives (dx dy : List Dyadic) (bias : Dyadic) : Sampling.Detail × Sampling.Footprint :=
       Sampling.Footprint.ofDerivatives (sizesOf t) dx dy (if t.dimension = .cube then 1 else max s.mostAnisotropy 1) bias
+    -- GLSL ES compares with a level, with a bias and with gradients too (its §8.8), which WGSL has no functions for.
+    let rest := if isCompared then a.rest.drop 1 else a.rest
     let (detail, footprint) : Option Sampling.Detail × Sampling.Footprint := match name with
-      | "textureSampleLevel" => (a.rest.head?.map (explicitDetail t), {})
+      | "textureSampleLevel" | "textureSampleCompareLod" => (rest.head?.map (explicitDetail t), {})
       -- “textureSampleCompareLevel always samples texels from mip level 0.”
       | "textureSampleCompareLevel" => (none, {})
-      | "textureSampleGrad" => match a.rest with
+      | "textureSampleGrad" | "textureSampleCompareGrad" => match rest with
         | [dx, dy] =>
           let (d, f) := ofDerivatives ((Sampling.coordinatesOf dx).map (·.1)) ((Sampling.coordinatesOf dy).map (·.1)) 0
           (some d, f)
         | _ => (none, {})
       | _ => match gradients with
         | some (dx, dy) =>
-          let (d, f) := ofDerivatives dx dy (biasOf (if name = "textureSampleBias" then a.rest.head? else none))
+          let (d, f) := ofDerivatives dx dy (biasOf (if name = "textureSampleBias" ∨ name = "textureSampleCompareBias" then rest.head? else none))
           (some d, f)
         | none => (none, {})
     let count := if isCompared ∨ depth then 1 else 4
-    let result := overLayers .f32 layers fun layer => Sampling.run t s coordinates layer a.offset detail count read anywhere footprint
+    -- Only GLSL ES samples a texture of integers, which has no filter but the nearest texel.
+    let type := if isCompared ∨ depth then Scalar.f32 else t.layout.value.1
+    let result := overLayers type layers fun layer => Sampling.run t s coordinates layer a.offset detail count read anywhere footprint
     -- “Filtering should behave as usual, however it may be computed with lower precision or not mix results at all.” (WebGPU §7.1.1) What texels give 0 or 1 have a blend between them.
-    ofResult .f32 (isCompared || depth) result
+    ofResult type (isCompared || depth) result
 
 /-- “Samples a texture view at its base level, with texture coordinates clamped to the edge as described below.” “Before sampling, the given coordinates will be clamped to the rectangle [ half_texel, 1 -
 half_texel ] where half_texel = vec2(0.5) / vec2<f32>(textureDimensions(t))”, so that “independent of the sampler’s addressing and filter modes, wrapping will not occur.” For an external texture the sampler can be used before or after the conversion of its colors (WebGPU §6.5): the bounds have
@@ -235,7 +247,7 @@ def sampleBaseClampToEdge (t : Image) (s : SamplerState) (coordinates : Value) :
 /-- Which functions need the coordinates of the other invocations of a quad: “Partial derivatives of the fragment coordinate are computed implicitly as part of operation of the following built-in functions:
 textureSample, textureSampleBias, and textureSampleCompare.” (§15.6.2) “For these, the derivatives help determine the mip levels of texels to be sampled, or in the case of textureSampleCompare, sampled and
 compared against a reference value.” -/
-def needsQuad (name : String) : Bool := name ∈ ["textureSample", "textureSampleBias", "textureSampleCompare"]
+def needsQuad (name : String) : Bool := name ∈ ["textureSample", "textureSampleBias", "textureSampleCompare", "textureSampleCompareBias"]
 
 /-- What a function gives that only reads. `gradients` are those of `needsQuad`. -/
 def read (name : String) (handles : String → Option Handle) (types : List (Option Ty)) (all : List Item) (gradients : Option (List Dyadic × List Dyadic) := none) : Evaluated Value :=
@@ -253,6 +265,8 @@ def read (name : String) (handles : String → Option Handle) (types : List (Opt
     if let some v := query name t values then .ok v
     else match name, values with
       | "textureLoad", all => .ok (ofResult t.layout.value.1 (isDepth types) (load t (isDepth types) (loadArguments t types all)))
+      -- `texelFetch` of GLSL ES, for which WebGL 2.0 (§6.12) has one answer where there is no texel.
+      | "textureFetch", all => .ok (.vec t.layout.value.1 (fetch t (loadArguments t types all).1))
       | "textureSampleBaseClampToEdge", [c] => .ok (sampleBaseClampToEdge t sampler c)
       | _, c :: rest => .ok (sample name t sampler types c rest gradients)
       | _, [] => .error (.unsupported s!"the function {name}")

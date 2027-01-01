@@ -30,6 +30,11 @@ landing = [
     "shader/validation/types",
 ]
 
+# Khronos's suite for WebGL: the shaders that it has in files.
+[package.metadata.suites.glsl]
+runner = "lean-web-shaders"
+inputs = ["webgl-cts"]
+
 [package.metadata.suites.profiles]
 runner = "lean-web-shaders"
 
