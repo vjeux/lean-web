@@ -195,16 +195,20 @@ def builtinOr (attributes : List Attribute) (name : String) (body : MacroBody) :
   | some _ => .builtin name
   | none => body
 
+/-- The path of an invocation, and the words between its brackets. -/
+def invocationOf (own : Node) : Path × List Word :=
+  let path := ((part? .SimplePath own).map pathOf).getD { names := [] }
+  match part? .DelimTokenTree own with
+  | some tokens => (path, insideBrackets tokens)
+  | none =>
+    /- `MacroInvocationSemi` has its brackets itself. -/
+    let inside := ((partsOf own).dropWhile fun part => !(wordOf? part).any fun word => ["(", "[", "{"].any word.hasText)
+    let inside := if (own.leaves.getLast?).any (·.hasText ";") then inside.dropLast else inside
+    (path, leaves ((inside.drop 1).dropLast))
+
 /-- Put an invocation aside until its macro can be found. What it expands to may define macros for what comes behind it, so the scope goes on through its slot. -/
 def invoke (module : ModId) (place : Place') (scope : ScopeId) (own : Node) : M ScopeId := do
-  let path := ((part? .SimplePath own).map pathOf).getD { names := [] }
-  let words := match part? .DelimTokenTree own with
-    | some tokens => insideBrackets tokens
-    | none =>
-      /- `MacroInvocationSemi` has its brackets itself. -/
-      let inside := ((partsOf own).dropWhile fun part => !(wordOf? part).any fun word => ["(", "[", "{"].any word.hasText)
-      let inside := if (own.leaves.getLast?).any (·.hasText ";") then inside.dropLast else inside
-      leaves ((inside.drop 1).dropLast)
+  let (path, words) := invocationOf own
   let slot ← newSlot
   modify fun world => { world with pending := world.pending.push { module, scope, slot, path, words, place, offset := offsetOf own, expansion := world.inside } }
   newScope (.expansion slot scope)
@@ -378,7 +382,7 @@ def collectUse (own : Found') : M Unit := do
         /- "Items can be imported without binding to a name by using an underscore". Each gets a name that nobody can write, so that many may stand in one module, and glob imports take them, too
         (items.use.as-underscore). -/
         let name := name.getD s!"_ {(← get).imports.size}"
-        newImport { module := own.module, path, name, vis := own.vis, isSelf, scope := own.scope, offset }
+        newImport { module := own.module, path, name, vis := own.vis, isSelf, mark := ((path.names.getLast?).map (·.mark)).getD 0, scope := own.scope, offset }
     | .glob path offset =>
       /- "In the 2015 edition, paths are relative to the crate root, so an import such as `use *;` is valid, and it means to import everything from the crate root." (items.use.glob.edition2018) -/
       if path.names.isEmpty && !isOld then problem "items.use.glob.edition2018" offset
@@ -434,8 +438,16 @@ def collectImplementation (go : Collect) (own : Found') : M Unit := do
 
 def collectExternBlock (go : Collect) (own : Found') : M Unit := do
   let some inner ← own.inner? own.tree | return
+  let crate := (← get).crateAt own.module
+  let isUnsafe := hasSign "unsafe" own.tree
+  if !crate.isLibrary then
+    /- "Starting with the 2024 Edition, the `unsafe` keyword is required semantically." (items.extern.unsafe-required) -/
+    if !isUnsafe && ((← get).editionOf ((own.tree.leaves.head?.map Word.mark).getD 0) own.module).isFrom .e2024 then problem "items.extern.unsafe-required" own.offset
+    if let some rule := ((part? .Abi own.tree).bind fun abi => (abi.leaves.head?).bind stringOf?).bind wrongAbi? then problem rule own.offset
+  /- What the items of the block have to know of it goes with their attributes. -/
   let abi := (part? .Abi own.tree).map fun abi => ({ path := [{ name := "abi" }], input := .list abi.leaves } : Attribute)
-  discard (go own.module (.foreign (abi.toList ++ own.attributes ++ inner)) own.scope (partsNamed .ExternalItem own.tree))
+  let safety : List Attribute := if isUnsafe then [{ path := [{ name := "unsafe block" }] }] else []
+  discard (go own.module (.foreign (abi.toList ++ safety ++ own.attributes ++ inner)) own.scope (partsNamed .ExternalItem own.tree))
 
 /-- An item that a module can have. -/
 def collectItem (go : Collect) (own : Found') : M ScopeId := do
@@ -477,6 +489,10 @@ def collectOne (go : Collect) (module : ModId) (place : Place') (scope : ScopeId
   match plain with
   | [.node .VisItem parts] =>
     let item := parts.getLastD tree
+    /- Both grammars read a visibility in front of these, which have no name that it could be about (`docs/spec-issues/rust-visibility-in-front-of-implementations.md`). -/
+    if !crate.isLibrary && isNonempty (part? .Visibility (.node .VisItem parts)) then
+      if isA .Implementation item then problem "items.impl.syntax" (offsetOf tree)
+      if isA .ExternBlock item then problem "items.extern.syntax" (offsetOf tree)
     let vis ← visOf module scope (part? .Visibility (.node .VisItem parts))
     collectItem go { module, scope, attributes, vis, name := (ident? item).getD { name := "_", offset := offsetOf item }, tree := item }
   | [.node .MacroItem [own]] => if isA .MacroRulesDefinition own then defineMacro module scope attributes own else invoke module place scope own
@@ -485,6 +501,13 @@ def collectOne (go : Collect) (module : ModId) (place : Place') (scope : ScopeId
     /- An `AssociatedItem` or an `ExternalItem`. -/
     let own := plain.getLastD tree
     let vis ← visOf module scope (part? .Visibility tree)
+    if let .associated owner := place then
+      let isOfTrait := match (← get).items[owner]! with
+        | { kind := .trait _, .. } => true
+        | { kind := .impl, tree := .node .TraitImpl _, .. } => true
+        | _ => false
+      /- "Trait items syntactically allow a Visibility annotation, but this is rejected when the trait is validated." (items.traits.associated-visibility) -/
+      if !crate.isLibrary && isOfTrait && isNonempty (part? .Visibility tree) then problem "items.traits.associated-visibility" (offsetOf tree)
     let isDefault := ((part? .Defaultness tree).map (hasSign "default")).getD false
     let attributes := if isDefault then { path := [{ name := "default" }] } :: attributes else attributes
     match place with

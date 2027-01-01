@@ -12,21 +12,84 @@
 # of what came after that version (spec 004 FR16). It is written by hand, and stays as long as the
 # run says the same.
 
+run bodies
 run cfg
+run items
 run macros
 run names
 
-fail: "ok" in place of "names.resolution.expansion.imports.ambiguity.glob-vs-outer"
-  names/glob-outer-extern-block
-  names/glob-outer-in-block
-  names/glob-outer-module-macro
-  names/glob-outer-prelude-macro-block
+fail: "ok" in place of "dynamic-sized.struct-field"
+  items/bounds-impl-only-relaxed
 
-fail: "ok" in place of "names.resolution.expansion.macros.ambiguity.more-expanded-vs-outer"
-  macros/expansion-mod-outer
+fail: "ok" in place of "expr.block.value-no-trailing-expr"
+  bodies/tail-semi
+
+fail: "ok" in place of "expr.struct.field.union-constraint"
+  bodies/union-expr-none
+  bodies/union-expr-two
+
+fail: "ok" in place of "expressions.fls_pivpdyr4seez"
+  bodies/struct-expr-missing
+  bodies/struct-expr-twice
+
+fail: "ok" in place of "expressions.fls_qed1pps827dv"
+  bodies/struct-expr-unknown
+
+fail: "ok" in place of "generics.fls_jzfk9fspzqja"
+  items/gen-unused-lifetime
+  items/gen-unused-type
+
+fail: "ok" in place of "generics.fls_x4s7p2v981r6"
+  items/gen-unused-enum
+
+fail: "ok" in place of "items.enum.constructor-namespace"
+  bodies/value-variant-struct
+
+fail: "ok" in place of "items.generics.const.allowed-types"
+  items/gen-const-alias-bad
+
+fail: "ok" in place of "items.generics.const.variance"
+  items/gen-unused-alias
+
+fail: "ok" in place of "items.impl.generics.constrain"
+  items/gen-impl-unconstrained
+
+fail: "ok" in place of "items.traits.supertraits.decl"
+  items/trait-own-super
+  items/trait-own-super-self
+  items/trait-own-super-where
 
 fail: "ok" in place of "names.scopes.associated-items.duplicate"
   names/impl-dup-two
+
+fail: "ok" in place of "names.scopes.associated-items.scope"
+  bodies/prim-module-missing
+  bodies/prim-struct-assoc
+  bodies/value-variant-missing
+
+fail: "ok" in place of "paths.expr.argument-order"
+  bodies/type-arg-order-const
+
+fail: "ok" in place of "patterns.fls_c09jf2vpcr58"
+  bodies/struct-pattern-twice
+
+fail: "ok" in place of "patterns.fls_qu3dvfdq6oy7"
+  bodies/struct-pattern-unknown
+
+fail: "ok" in place of "patterns.struct.constraint-struct"
+  bodies/struct-pattern-missing
+
+fail: "ok" in place of "patterns.struct.constraint-union"
+  bodies/union-pattern-none
+  bodies/union-pattern-rest
+  bodies/union-pattern-two
+
+fail: "ok" in place of "statement.expr.constraint-block"
+  bodies/nest-brace-mid
+  bodies/stmt-brace-value
+
+fail: "ok" in place of "statement.let.constraint"
+  bodies/pattern-const-let
 
 fail: "unsupported macro.invocation.intro: cfg" in place of "cfg.macro"
   names/use-attr-cfg

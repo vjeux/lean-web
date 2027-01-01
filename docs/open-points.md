@@ -1289,6 +1289,7 @@ What is *unspecified* is not here. Each of these has a name of `Rust.Unspecified
 | `macro_metavar_expr`, `macro_metavar_expr_concat` | the Unstable Book; rust-lang/rfcs 3086 | `${ignore($x)}`, `${index()}`, `${count($x)}` and `${concat($x, _small)}` in a transcriber | The RFC writes `${ignore(x)}` without the dollar |
 | `min_specialization` | the Unstable Book; rust-lang/rfcs 1210 | `default fn` in an implementation | The RFC has more than this "minimal, sound subset" |
 | `prelude_import`, `rustc_builtin_macro` | the Unstable Book, the first by its name alone | `#[prelude_import] use …::*;` says which module the prelude of a crate is, and a macro with the other attribute is one that the compiler has inside | |
+| `pattern_types`, `pattern_type_macro` | the Unstable Book, by their names alone; the documentation of `core::pattern_type` | `pattern_type!(u32 is 1..)` and `pattern_type!(*const T is !null)`, the types of the values that a pattern matches, by which `NonZero` and `NonNull` have a niche | What can stand behind `is`, and how large such a type is |
 | `super_let` | the Unstable Book, by its name alone | `super let x = …;`, once, in `pin!` | |
 | `trait_alias` | the Unstable Book; rust-lang/rfcs 1733 | `trait Thin = Pointee<Metadata = ()> + PointeeSized;` | |
-| `try_blocks` | the Unstable Book; rust-lang/rfcs 3721 | `try { … }` | |
+| `try_blocks` | the Unstable Book; rust-lang/rfcs 3721 | `try { … }`, which a `?` inside of it leaves, and whose value `Try::from_output` wraps | That the type comes from that of the residual says the documentation of `core::ops::residual_into_try_type` |

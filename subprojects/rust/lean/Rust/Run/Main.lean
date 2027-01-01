@@ -1,5 +1,6 @@
 import Protocol.Batch
 import Rust.Names.Load
+import Rust.Written.Crate
 
 /-!
 # Reading Rust (spec 073 FR22)
@@ -8,6 +9,8 @@ import Rust.Names.Load
   `--library` it takes what only the source of `core`, `alloc` and `std` has, too.
 * `lean-web-rust names <library> [<crate> …]` loads `core`, `alloc`, `std` and the crates that these need from the directory of the library's source, and says what each has and which imports lead
   nowhere.
+* `lean-web-rust bodies <library> [<crate> …]` reads every signature and every body of it, too, and `lean-web-rust check <library> <file> <edition> [<crate> …]` says all that is wrong with a
+  program beside it.
 * Without arguments it answers the suites of `subprojects/rust/crates/rust-tests`, a line of JSON for a line of JSON: `{"library": "<directory>", "edition": "2024", "check": "<program>"}` gives
   `{"verdict": "ok"}` or the rule that the program breaks first, and without a program it says what the library is made of.
 -/
@@ -109,17 +112,27 @@ def loadLibrary (library : String) (wanted : List String) (say : String → IO U
   /- The grammars are made once for all programs. -/
   return .ok ([Edition.e2015, .e2018, .e2021, .e2024].foldl (fun world edition => (grammarOf edition false world).2) world)
 
-/-- What becomes of a program: `ok`, or the first rule that it breaks. -/
-def verdictOf (world : World) (edition : Edition) (program : String) : String :=
+/-- What is wrong with a program, in the order in which it's found, and the world with it. -/
+def troublesOf (world : World) (edition : Edition) (program : String) : World × List Written.Trouble :=
   let world := { world with files := world.files.insert "x.rs" program.toUTF8 }
   let (result, after) := loadCrate { name := "x", file := "x.rs", edition } world
-  match result with
-  | .ok _ => match after.problems[0]? with
-    | some (rule, _) => rule
-    | none => "ok"
-  | .refused why => why.rule
-  | .undecided .. => "undecided"
-  | .unsupported rule _ => "unsupported " ++ rule
+  match Written.troubleOf result with
+  | some own => (after, [own])
+  | none =>
+    let ofProblems (world : World) : List Written.Trouble := world.problems.toList.map fun (rule, offset) => .refused rule offset
+    if !after.problems.isEmpty then (after, ofProblems after) else
+      let firsts := (after.imports.size, after.invocations.size, after.implementations.size)
+      let (after, troubles) := Written.readFrom after world.items.size #[] (2 ^ 40)
+      /- What blocks import and invoke is looked at again once all of them are read. -/
+      let after := after.complain (after.validated (after.crates.size - 1) firsts.1 firsts.2.1 firsts.2.2)
+      (after, ofProblems after ++ troubles.toList.map (·.2))
+
+/-- What becomes of a program: `ok`, or the first rule that it breaks. -/
+def verdictOf (world : World) (edition : Edition) (program : String) : String :=
+  match (troublesOf world edition program).2 with
+  | [] => "ok"
+  | .refused rule _ :: _ => rule
+  | .unsupported rule _ :: _ => "unsupported " ++ rule
 
 open Protocol in
 /-- The answer to a request of the suites: whether a program is taken, beside the library in a directory, or what that library is made of. It is kept for the next request. -/
@@ -139,8 +152,57 @@ def answer (kept : Option (String × World)) (request : Json) : Except String (I
     | .error why, _ => return (.obj [("wrong", .str why)], none)
     | .ok world, some (program, edition) => return (.obj [("verdict", .str (verdictOf world edition program))], some (library, world))
     | .ok world, none =>
+      /- Its signatures and bodies, too. -/
+      let (after, troubles) := Written.readFrom world 0 #[] (2 ^ 40)
+      let wrong := (troubles.toList.map fun (_, trouble) => match trouble with
+        | .refused rule offset => show' after rule offset
+        | .unsupported rule offset => "not written yet: " ++ show' after rule offset) ++ after.problems.toList.map fun (rule, offset) => show' after rule offset
+      if let first :: _ := wrong then return (.obj [("wrong", .str s!"{wrong.length} things, first {first}")], some (library, world))
       let crates := world.crates.toList.map fun crate => Json.str crate.name
-      return (.obj [("crates", .arr crates), ("files", .num world.sources.size), ("items", .num world.items.size), ("imports", .num world.imports.size)], some (library, world))
+      return (.obj [("crates", .arr crates), ("files", .num world.sources.size), ("items", .num after.items.size), ("imports", .num after.imports.size)], some (library, world))
+
+/-- Read every signature and every body of the library, and say how often each thing went wrong, with the first places. -/
+def readBodies (library : String) (wanted : List String) : IO UInt32 := do
+  match ← loadLibrary library wanted IO.println with
+  | .error why => IO.println why; return 1
+  | .ok world =>
+    let start ← IO.monoMsNow
+    let mut world := world
+    let mut found : Std.HashMap String (Nat × List Nat) := {}
+    let mut count := 0
+    let mut id := 0
+    while id < world.items.size do
+      let crate := (world.crateAt (world.items[id]!).parent).name
+      if wanted.isEmpty || wanted.contains crate then
+        let (next, troubles) := Written.readItem world id
+        world := next
+        count := count + 1
+        for trouble in troubles do
+          let (rule, offset) := match trouble with
+            | .refused rule offset => (rule, offset)
+            | .unsupported rule offset => ("unsupported " ++ rule, offset)
+          if offset == 0 then IO.println s!"{rule} in {" ".intercalate ((((world.items[id]!).tree.leaves.take 60).map shownWord))}"
+          found := found.alter rule fun old => let (n, places) := old.getD (0, []); some (n + 1, if places.length < 6 then offset :: places else places)
+      id := id + 1
+    for (rule, offset) in world.problems do
+      found := found.alter rule fun old => let (n, places) := old.getD (0, []); some (n + 1, if places.length < 6 then offset :: places else places)
+    for (rule, n, places) in found.toList do
+      IO.println s!"{n} × {rule}"
+      for offset in places do IO.println s!"    {show' world "" offset}"
+    IO.println s!"{count} items read, {(← IO.monoMsNow) - start} ms"
+    return if found.isEmpty then 0 else 1
+
+/-- Say what is wrong with one file, beside the library or those of its crates that are wanted. -/
+def checkFile (library path : String) (edition : Edition) (wanted : List String) : IO UInt32 := do
+  match ← loadLibrary library wanted fun _ => pure () with
+  | .error why => IO.println why; return 1
+  | .ok world =>
+    let (world, troubles) := troublesOf world edition (← IO.FS.readFile path)
+    for trouble in troubles do
+      match trouble with
+      | .refused rule offset => IO.println (show' world rule offset)
+      | .unsupported rule offset => IO.println ("not written yet: " ++ show' world rule offset)
+    return if troubles.isEmpty then 0 else 1
 
 def main : List String → IO UInt32
   | "read" :: "--edition" :: year :: paths => match editionOf year with
@@ -151,5 +213,7 @@ def main : List String → IO UInt32
   | "names" :: library :: wanted => do match ← loadLibrary library wanted IO.println with
     | .ok _ => return 0
     | .error why => IO.println why; return 1
+  | "bodies" :: library :: wanted => readBodies library wanted
+  | "check" :: library :: path :: year :: wanted => checkFile library path ((editionOf year).getD .e2024) wanted
   | [] => Protocol.serveFrom none answer
-  | _ => do IO.eprintln "lean-web-rust read [--edition <2015|2018|2021|2024>] <file> …, or names <library>"; return 2
+  | _ => do IO.eprintln "lean-web-rust read [--edition <2015|2018|2021|2024>] <file> …, names, bodies or check"; return 2

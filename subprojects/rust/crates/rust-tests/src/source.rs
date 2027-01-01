@@ -1,5 +1,5 @@
-//! The source of the library as the release has it: that `core`, `alloc`, `std` and the crates that these are made of are read, that every macro in them that stands for items is expanded, and
-//! that every import leads somewhere. The library is the largest program there is for that, and no test was written for it.
+//! The source of the library as the release has it: that `core`, `alloc`, `std` and the crates that these are made of are read, that every macro in them is expanded, and that every
+//! import and every name in a signature or a body leads somewhere. The library is the largest program there is for that, and no test was written for it.
 
 use anyhow::{Context as _, Result};
 use conformance::{Case, Inputs, Suite, Verdict};

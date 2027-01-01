@@ -4,7 +4,7 @@ The language Rust, whole: what a program means, what a compiler has to refuse, a
 
 This is a sub-project of lean-web: it uses nothing of JavaScript, and everything of it is in this folder ([spec 060](../../specs/060-sub-projects/spec.md)). The plan is in [spec 073](specs/073-rust/spec.md).
 
-**What is there:** the lexer and the parser of the language, which are the grammar of the [Rust Reference](https://doc.rust-lang.org/1.101.0/reference/) itself, run as it stands; macros by example, conditional compilation and the built-in derives; the modules of a crate with their imports, preludes and visibility; the grammar of the [FLS](https://rust-lang.github.io/fls/) as data; and a list of everything that these two texts leave open. Rust's own library goes through all of it: every macro of `core`, `alloc` and `std` that stands for items is expanded, and each of their 6,830 imports leads somewhere. **What is not there yet:** the names, macros and types in signatures and bodies, and everything that runs.
+**What is there:** the lexer and the parser of the language, which are the grammar of the [Rust Reference](https://doc.rust-lang.org/1.101.0/reference/) itself, run as it stands; macros by example, conditional compilation and the built-in derives; the modules of a crate with their imports, preludes and visibility; the grammar of the [FLS](https://rust-lang.github.io/fls/) as data; and a list of everything that these two texts leave open. Rust's own library goes through all of it: every macro of `core`, `alloc` and `std` is expanded, and each name in their 75,813 items, signatures and bodies, leads to what it refers to. **What is not there yet:** types, and everything that runs.
 
 ## Use it from Lean
 
@@ -68,6 +68,31 @@ def colors := load "macro_rules! colors { ($($c:ident),*) => { pub enum Color { 
 
 `lake exe lean-web-rust names <library>` does that with Rust's own library.
 
+**An item is read** when somebody asks for it: `readDeclared` gives what its signature says, and `readBody` its body. In both every name has what it refers to, macros are expanded, and `for`, `while`, `?` and their like are the Rust that the Reference explains them by. `readFrom` reads all items from one on, and says what is wrong in them.
+
+```lean
+import Rust.Written.Crate
+
+open Rust Rust.Names Rust.Written
+
+def load (program : String) : World :=
+  (loadCrate { name := "x", file := "x.rs" } { files := .ofList [("x.rs", program.toUTF8)] }).2
+
+def wrongIn (program : String) : List (String × Nat) :=
+  (readFrom (load program) 0 #[] 1000).2.toList.filterMap fun (_, trouble) => match trouble with
+    | .refused rule offset => some (rule, offset)
+    | .unsupported .. => none
+
+#eval wrongIn "fn f(x: i32) -> i32 { let y = { let x = 2; x }; x + y }"
+-- []
+#eval wrongIn "fn f() -> i32 { { let x = 1; } x }"
+-- [("names.scopes.intro", 32)]
+#eval wrongIn "fn f<T>() { fn g(x: T) {} } trait A { pub fn h(); }"
+-- [("names.scopes.generic-parameters.inner-items", 21)]
+```
+
+`lake exe lean-web-rust bodies <library>` does that with the library.
+
 **A grammar is a function** from the names of its productions to what they say. The terms are those of `Rust.Grammar.Expr`, which has every form of both notations: a choice takes the first way that matches, and behind a cut no other way is tried.
 
 ```lean
@@ -84,4 +109,4 @@ example : Fls.rule .SliceTypeSpecification = .seq [.text "[", .name .ElementType
 
 `crates/rust-texts` reads both texts whole, prints each page back to compare it with the pinned one, and writes `lean/Rust/Gen/` from what it has read. `cargo run -p rust-texts -- counts` says how much there is of each form, and `cargo run -p rust-texts -- gen` writes the Lean again. What the texts leave open is found by the words that they use for that: `spec-data/<text>/<version>/open.txt` has a line for each sentence with one of these words, and the generator stops at one that has none.
 
-`crates/rust-tests` has the suites. `tests/programs` has 488 small programs, each with what the pinned `rustc` says of it and the rule that it breaks; `cargo run -p rust-tests -- rustc` asks the compiler again.
+`crates/rust-tests` has the suites. `tests/programs` has 1,245 small programs, each with what the pinned `rustc` says of it and the rule that it breaks; `cargo run -p rust-tests -- rustc` asks the compiler again.

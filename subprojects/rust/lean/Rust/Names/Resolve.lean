@@ -91,6 +91,11 @@ def rootOf (module : ModId) : M ModId := do
 
 def World.crateAt (world : World) (module : ModId) : Crate := world.crates[(world.modules[module]!).crate]!
 
+/-- The edition that a word was written in: that of the crate whose macro has written it. "The edition used for this purpose is determined by the token" (expr.method.edition2021). -/
+def World.editionOf (world : World) (mark : Nat) (module : ModId) : Edition :=
+  if mark == 0 then (world.crateAt module).edition
+  else (world.crates[(world.macros[(world.marks[mark]!).source]!).crate]!).edition
+
 /-- What a module has under a name, if that is what is wanted. "Items and named imports are allowed to shadow names from glob imports" (items.use.glob.shadowing). -/
 def World.lookupIn (world : World) (module : ModId) (space : Space) (name : String) (wanted : Res → Bool := fun _ => true) : Found Binding :=
   match (world.modules[module]!).entries[name]? with
@@ -234,10 +239,16 @@ def World.moduleOf (world : World) (module : ModId) (scope : ScopeId) (path : Pa
 def World.hasFound (world : World) (use : Import) : World :=
   { world with modules := world.modules.modify use.module fun m => { m with entries := m.entries.alter use.name fun old => old.map fun own => { own with waiting := own.waiting - 1 } } }
 
+/-- Nobody gets a name by an import if nobody outside could use it: in one namespace at least it has to be visible as far as the import is, and a crate is for all who can name it. -/
+def World.givenOn (world : World) (use : Import) (all : List (Space × Binding)) : List (Space × Binding) :=
+  if all.any fun (_, own) => own.vis == use.vis || world.narrower use.vis own.vis == use.vis then all else []
+
 /-- The bindings that a module has under a name, for an import of it. -/
 def World.offered (world : World) (id : Nat) (use : Import) (target : ModId) (name : String) : List (Space × Binding) :=
   match (world.modules[target]!).entries[name]? with
-  | some own => [Space.type, .value, .macro].filterMap fun space => do return (space, ← world.taken? id use space (← own.in space))
+  | some own =>
+    let all := [Space.type, .value, .macro].filterMap fun space => do return (space, ← world.taken? id use space (← own.in space))
+    world.givenOn use all
   | none => []
 
 def World.complain (world : World) (wrong : List (String × Nat)) : World := if wrong.isEmpty then world else { world with problems := world.problems ++ wrong }
@@ -278,6 +289,7 @@ def World.tryImport (world : World) (id : Nat) : Bool × World :=
       match others.followPath use.module use.scope use.path space true with
       | .yes (own, [], _) => (world.taken? id use space own).map fun own => (space, own)
       | _ => none
+    let found := world.givenOn use found
     if found.isEmpty then (false, world) else (true, bind world [] found)
 
 /-- Try a glob import: once its module is found, it gets all that this has and will have. -/

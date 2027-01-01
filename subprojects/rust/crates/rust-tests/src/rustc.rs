@@ -14,8 +14,8 @@ fn asked(program: &Program, folder: &Path) -> Result<String> {
     fs::write(&file, &program.text)?;
     let output = Command::new("rustc")
         .args(["--crate-name", "x", "--crate-type", "lib", "--emit", "metadata", "--cap-lints", "allow"])
-        .args(["--edition", &program.edition, "--out-dir"])
-        .arg(folder)
+        .args(["--edition", &program.edition, "-o"])
+        .arg(file.with_extension("rmeta"))
         .arg(&file)
         .stdin(Stdio::null())
         .output()

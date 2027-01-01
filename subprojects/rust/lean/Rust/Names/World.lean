@@ -64,6 +64,8 @@ inductive Kind where
   | typeAlias
   | impl
   | globalAsm
+  /-- The length of an array or a generic argument that is an expression. -/
+  | anonymous
   deriving DecidableEq, Repr, Inhabited
 
 structure Item where
@@ -130,6 +132,8 @@ structure Import where
   vis : Vis
   /-- "`self` only creates a binding from the type namespace of the parent entity." (items.use.self.namespace) -/
   isSelf : Bool := false
+  /-- The expansion that the name is from. -/
+  mark : Nat := 0
   scope : ScopeId := 0
   expansion : Nat := 0
   offset : Nat := 0
@@ -155,6 +159,9 @@ structure Module where
   item : Option ItemId := none
   /-- Whether it's the anonymous scope of a block: what isn't found in it is looked for around it. -/
   isBlock : Bool := false
+  /-- The variables of the function around a block, and its generic parameters: its items can't name them. -/
+  hiddenVariables : List String := []
+  hiddenParameters : List String := []
   /-- Whether its names are the items of a trait, which no `use` can import (items.use.path.disallowed). -/
   isTrait : Bool := false
   entries : Std.HashMap String Names := {}
@@ -401,15 +408,15 @@ def World.merged (world : World) (old : Option Binding) (own : Binding) : Merged
       else if old.vis != own.vis && world.narrower old.vis own.vis == old.vis then .changed { old with vis := own.vis }
       else .same
 
-/-- What an import that names it takes of a binding: nothing, if it may not be used there, or if more could use it by the import than can use it now
+/-- What an import that names it takes of a binding: nothing, if it may not be used there. Who could not use it before can't use it by the import either
 (`docs/spec-issues/rust-reexports-of-private-items.md`). -/
 def World.taken? (world : World) (id : Nat) (use : Import) (space : Space) (found : Binding) : Option Binding :=
   /- A crate can be given on by all who can name it: `rustc` only warns of it. -/
   let isCrate := match found.res with
     | .module id => (world.modules[id]!).parent.isNone
     | _ => false
-  if world.isVisible found.vis use.module && (!use.isSelf || space == .type) && (isCrate || world.narrower use.vis found.vis == use.vis) then
-    some { res := found.res, vis := use.vis, isAmbiguous := found.isAmbiguous, use := some id, expansion := use.expansion, offset := use.offset }
+  if world.isVisible found.vis use.module && (!use.isSelf || space == .type) then
+    some { res := found.res, vis := if isCrate then use.vis else world.narrower use.vis found.vis, isAmbiguous := found.isAmbiguous, use := some id, expansion := use.expansion, offset := use.offset }
   else none
 
 /-- What a glob import takes of a binding, which nobody can use by it who couldn't before. -/

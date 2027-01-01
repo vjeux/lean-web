@@ -14,6 +14,8 @@ structure Profile where
   options : List Option'
   /-- Those that only the library's own source asks for, by features such as `cfg_target_thread_local` and `cfg_ub_checks`. -/
   libraryOptions : List Option'
+  /-- What the library's build script sets for the target. -/
+  environment : List (String × String)
   deriving Repr
 
 def linux : Profile where
@@ -29,5 +31,6 @@ def linux : Profile where
      ("target_has_atomic_load_store", some "16"), ("target_has_atomic_load_store", some "32"), ("target_has_atomic_load_store", some "64"), ("target_has_atomic_load_store", some "8"),
      ("target_has_atomic_load_store", some "ptr"), ("target_has_reliable_f128", none), ("target_has_reliable_f128_math", none), ("target_has_reliable_f16", none),
      ("target_has_reliable_f16_math", none), ("target_has_threads", none), ("target_object_format", some "elf"), ("target_thread_local", none), ("ub_checks", none)]
+  environment := [("STD_ENV_ARCH", "x86_64")]
 
 end Rust

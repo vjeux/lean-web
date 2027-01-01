@@ -730,6 +730,30 @@ expr.precedence/2 Rust.Grammar.Reference.precedence, Rust.Syntax.Form.allows
   Binary Operators at the same precedence level are grouped in the order
 expr.precedence/3 Rust.Grammar.Reference.precedence
   Operator/Expression | Associativity Paths | Method calls | Field
+expr.place-value.place-expr-kinds/1 Rust.Written.isPlace
+  These expressions are paths which refer to local variables, static
+expr.place-value.value-expr-kinds/1 Rust.Written.isPlace
+  All other expressions are value expressions.
+expr.place-value.assignee/1 Rust.Written.assignIn
+  An assignee expression is an expression that appears in the left operand
+expr.place-value.assignee/2 head
+  Explicitly, the assignee expressions are:
+expr.place-value.assignee/3 Rust.Written.assigneeIn
+  - Place expressions.
+expr.place-value.assignee/4 Rust.Written.assigneeIn
+  - Underscores.
+expr.place-value.assignee/5 Rust.Written.assigneeIn
+  - Tuples of assignee expressions.
+expr.place-value.assignee/6 Rust.Written.assigneeIn
+  - Slices of assignee expressions.
+expr.place-value.assignee/7 Rust.Written.assigneeIn
+  - Tuple structs of assignee expressions.
+expr.place-value.assignee/8 Rust.Written.assigneeIn
+  - Structs of assignee expressions (with optionally named fields).
+expr.place-value.assignee/9 Rust.Written.assigneeIn
+  - Unit structs
+expr.place-value.parenthesis/1 Rust.Written.unwrappedExpr
+  Arbitrary parenthesisation is permitted inside assignee expressions.
 expr.attr.never-before/1 Rust.Syntax.noAttributes
   They are never allowed before:
 expr.attr.never-before/2 Rust.Syntax.noAttributes
@@ -740,36 +764,140 @@ expr.array.syntax/1 Rust.Grammar.Reference.Name.ArrayExpression, Rust.Syntax.rea
   ArrayExpression -> `[` ArrayElements? `]`
 expr.array.syntax/2 Rust.Grammar.Reference.Name.ArrayElements, Rust.Syntax.read
   ArrayElements -> Expression ( `,` Expression )* `,`? | Expression `;`
+expr.array.constructor/2 Rust.Written.exprIn
+  Array expressions come in two forms.
+expr.array.repeat/1 Rust.Grammar.Reference.Name.ArrayElements
+  The syntax for the second form is two expressions separated by a
+expr.array.repeat-operand/1 head
+  The expression before the `;` is called the repeat operand.
+expr.array.length-operand/1 head
+  The expression after the `;` is called the length operand.
+expr.array.length-restriction/2 reader
+  const C: usize = 1; let _: [u8; C] = [0; 1]; // Literal. let _: [u8; C] =
+expr.array.length-restriction/3 reader
+  Note: In an array expression, an inferred const is parsed as an
 expr.array.index.syntax/1 Rust.Grammar.Reference.Name.IndexExpression, Rust.Syntax.read
   IndexExpression -> Expression `[` Expression `]`
 expr.await.syntax/1 Rust.Grammar.Reference.Name.AwaitExpression, Rust.Syntax.read
   AwaitExpression -> Expression `.` `await`
+expr.await.construct/1 Rust.Grammar.Reference.Name.AwaitExpression
+  The syntax for an await expression is an expression with a type that
+expr.await.allowed-positions/1 Rust.Written.Env.isInAsync
+  Await expressions are legal only within an async context, like an `async
 expr.block.syntax/1 Rust.Grammar.Reference.Name.BlockExpression, Rust.Syntax.read
   BlockExpression -> `{` InnerAttribute* Statements? `}`
 expr.block.syntax/2 Rust.Grammar.Reference.Name.BlockExpressionNoInnerAttributes, Rust.Syntax.read
   BlockExpressionNoInnerAttributes -> `{` Statements? `}`
 expr.block.syntax/3 Rust.Grammar.Reference.Name.Statements, Rust.Syntax.read
   Statements -> Statement+ | Statement+ ExpressionWithoutBlock |
+expr.block.intro/1 Rust.Written.blockOf
+  A block expression, or block, is a control flow expression and anonymous
+expr.block.namespace/1 Rust.Written.inBlocks, Rust.Written.statementsIn
+  As an anonymous namespace scope, item declarations are only in scope
+expr.block.namespace/2 reader
+  See the scopes chapter for more details.
+expr.block.inner-attributes/1 Rust.Grammar.Reference.Name.BlockExpression
+  The syntax for a block is `{`, then any inner attributes, then any number
+expr.block.statements/1 head
+  Statements are usually required to be followed by a semicolon, with two
+expr.block.statements/2 Rust.Grammar.Reference.Name.Statement, Rust.Grammar.Reference.Name.ExpressionStatement
+  1) Item declaration statements do not need to be followed by a semicolon.
+expr.block.statements/3 Rust.Grammar.Reference.Name.Statement, Rust.Grammar.Reference.Name.ExpressionStatement
+  2.
+expr.block.statements/4 Rust.Grammar.Reference.Name.Statement, Rust.Grammar.Reference.Name.ExpressionStatement
+  Expression statements usually require a following semicolon except if its
+expr.block.null-statement/1 Rust.Written.gather
+  Furthermore, extra semicolons between statements are allowed, but these
 expr.block.async.syntax/1 Rust.Grammar.Reference.Name.AsyncBlockExpression, Rust.Syntax.read
   AsyncBlockExpression -> `async` `move`? BlockExpression
+expr.block.async.context/1 Rust.Written.exprIn, Rust.Written.bodyOf
+  Because async blocks construct a future, they define an async context
+expr.block.async.context/2 Rust.Written.exprIn, Rust.Written.bodyOf
+  Async contexts are established by async blocks as well as the bodies of
+expr.block.async.function.intro/1 Rust.Written.exprIn
+  Async blocks act like a function boundary, much like closures.
+expr.block.async.function.return-try/1 Rust.Written.Env.canReturn, Rust.Written.attempt?
+  Therefore, the `?` operator and `return` expressions both affect the
+expr.block.async.function.control-flow/1 Rust.Written.loop?, Rust.Written.label?
+  Finally, the `break` and `continue` keywords cannot be used to branch out
+expr.block.async.function.control-flow/2 reader
+  Therefore the following is illegal:
+expr.block.async.function.control-flow/3 reader
+  loop { async move { break; // error[E0267]: `break` inside of an `async`
 expr.block.const.syntax/1 Rust.Grammar.Reference.Name.ConstBlockExpression, Rust.Syntax.read
   ConstBlockExpression -> `const` BlockExpression
+expr.block.const.generic-params/1 Rust.Written.exprIn
+  Const blocks have the ability to reference generic parameters in scope,
+expr.block.const.generic-params/3 reader
+  For example, this code:
+expr.block.const.generic-params/4 reader
+  fn foo<T>() -> usize { const { std::mem::size_of::<T>() + 1 } }
+expr.block.const.generic-params/5 reader
+  is equivalent to:
+expr.block.const.generic-params/6 reader
+  fn foo<T>() -> usize { { struct Const<T>(T); impl<T> Const<T> { const
 expr.block.unsafe.syntax/1 Rust.Grammar.Reference.Name.UnsafeBlockExpression, Rust.Syntax.read
   UnsafeBlockExpression -> `unsafe` BlockExpression
+expr.block.unsafe.intro/1 reader
+  See `unsafe` blocks for more information on when to use `unsafe`.
+expr.block.unsafe.intro/3 reader
+  Examples:
+expr.block.unsafe.intro/4 reader
+  unsafe { let b = [13u8, 17u8]; let a = &b[0] as *const u8; assert_eq!(*a,
+expr.block.label/1 reader
+  Labeled block expressions are documented in the Loops and other breakable
 expr.call.syntax/1 Rust.Grammar.Reference.Name.CallExpression, Rust.Syntax.read
   CallExpression -> Expression `(` CallParams? `)`
 expr.call.syntax/2 Rust.Grammar.Reference.Name.CallParams, Rust.Syntax.read
   CallParams -> Expression ( `,` Expression )* `,`?
+expr.call.intro/2 Rust.Grammar.Reference.Name.CallExpression
+  The syntax of a call expression is an expression, called the function
 expr.closure.syntax/1 Rust.Grammar.Reference.Name.ClosureExpression, Rust.Syntax.read
   ClosureExpression -> `async`?[^cl-async-edition] `move`? ( `||` | `|`
 expr.closure.syntax/2 Rust.Grammar.Reference.Name.ClosureParameters, Rust.Syntax.read
   ClosureParameters -> ClosureParam (`,` ClosureParam)* `,`?
 expr.closure.syntax/3 Rust.Grammar.Reference.Name.ClosureParam, Rust.Syntax.read
   ClosureParam -> OuterAttribute* PatternNoTopAlt ( `:` Type )?
+expr.closure.syntax/4 reader
+  Footnote: The `async` qualifier is not allowed in the 2015 edition.
+expr.closure.intro/2 Rust.Grammar.Reference.Name.ClosureExpression
+  The syntax for a closure expression is an optional `async` keyword, an
+expr.closure.param-type/1 Rust.Written.closureIn
+  The optional type after each pattern is a type annotation for the
+expr.closure.explicit-type-body/1 Rust.Grammar.Reference.Name.ClosureExpression
+  If there is a return type, the closure body must be a block.
 expr.field.syntax/1 Rust.Grammar.Reference.Name.FieldExpression, Rust.Syntax.read
   FieldExpression -> Expression `.` IDENTIFIER
+expr.field.form/1 Rust.Grammar.Reference.Name.FieldExpression
+  The syntax for a field expression is an expression, called the container
+expr.field.not-method-call/1 Rust.Grammar.Reference.Name.MethodCallExpression
+  Field expressions cannot be followed by a parenthetical comma-separated
+expr.field.not-method-call/2 reader
+  That is, they cannot be the function operand of a call expression.
+expr.field.not-method-call/3 reader
+  Note: Wrap the field expression in a parenthesized expression to use it
+expr.field.not-method-call/4 reader
+  # struct HoldsCallable<F: Fn()> { callable: F } let holds_callable =
+expr.field.not-method-call/5 reader
+  Examples:
+expr.field.not-method-call/6 reader
+  mystruct.myfield; foo().x; (Struct {a: 10, b: 20}).a;
 expr.paren.syntax/1 Rust.Grammar.Reference.Name.GroupedExpression, Rust.Syntax.read
   GroupedExpression -> `(` Expression `)`
+expr.paren.intro/1 Rust.Written.unwrappedExpr
+  A parenthesized expression wraps a single expression, evaluating to that
+expr.paren.intro/2 Rust.Grammar.Reference.Name.GroupedExpression
+  The syntax for a parenthesized expression is a `(`, then an expression,
+expr.paren.override-precedence/1 Rust.Grammar.Reference.Name.GroupedExpression
+  Parentheses can be used to explicitly modify the precedence order of
+expr.paren.override-precedence/2 reader
+  An example of a parenthesized expression:
+expr.paren.override-precedence/3 reader
+  let x: i32 = 2 + 3 * 4; // not parenthesized let y: i32 = (2 + 3) * 4; //
+expr.paren.override-precedence/4 reader
+  An example of a necessary use of parentheses is when calling a function
+expr.paren.override-precedence/5 reader
+  # struct A { # f: fn() -> &'static str # } # impl A { # fn f(&self) ->
 expr.if.syntax/1 Rust.Grammar.Reference.Name.IfExpression, Rust.Syntax.read
   IfExpression -> `if` Conditions BlockExpressionNoInnerAttributes (`else`
 expr.if.syntax/2 Rust.Grammar.Reference.Name.Conditions, Rust.Syntax.read
@@ -780,6 +908,42 @@ expr.if.syntax/4 Rust.Grammar.Reference.Name.LetChainCondition, Rust.Syntax.read
   LetChainCondition -> Expression _except [ExcludedConditions]_ |
 expr.if.syntax/5 Rust.Grammar.Reference.Name.ExcludedConditions, Rust.Syntax.read
   @root ExcludedConditions -> StructExpression | LazyBooleanExpression |
+expr.if.intro/1 Rust.Grammar.Reference.Name.IfExpression
+  The syntax of an `if` expression is a sequence of one or more condition
+expr.if.let.intro/2 reader
+  The following examples illustrate bindings using `let` patterns:
+expr.if.let.intro/3 reader
+  let dish = ("Ham", "Eggs"); // This body will be skipped because the
+expr.if.let.or-pattern/1 Rust.Grammar.Reference.Name.Conditions
+  Multiple patterns may be specified with the `|` operator.
+expr.if.let.or-pattern/2 reader
+  This has the same semantics as with `|` in `match` expressions:
+expr.if.let.or-pattern/3 reader
+  enum E { X(u8), Y(u8), Z(u8), } let v = E::Y(12); if let E::X(n) |
+expr.if.chains.intro/1 Rust.Grammar.Reference.Name.LetChain
+  Multiple condition operands can be separated with `&&`.
+expr.if.chains.bindings/1 Rust.Written.conditionsIn
+  The bindings of each pattern are put into scope to be available for the
+expr.if.chains.bindings/2 reader
+  The following is an example of chaining multiple expressions, mixing
+expr.if.chains.bindings/3 reader
+  fn single() { let outer_opt = Some(Some(1i32)); if let Some(inner_opt) =
+expr.if.chains.bindings/4 reader
+  The above is equivalent to the following without using chains of
+expr.if.chains.bindings/5 reader
+  fn nested() { let outer_opt = Some(Some(1i32)); if let Some(inner_opt) =
+expr.if.chains.or/1 Rust.Grammar.Reference.Name.ExcludedConditions
+  If any condition operand is a `let` pattern, then none of the condition
+expr.if.chains.or/2 reader
+  Example: If a `||` expression is needed, then parentheses can be used.
+expr.if.chains.or/3 reader
+  For example:
+expr.if.chains.or/4 reader
+  # let foo = Some(123); # let condition1 = true; # let condition2 = false;
+expr.if.edition2024/1 Rust.Written.conditionsIn
+  Edition 2024: Before the 2024 edition, let chains are not supported.
+expr.if.edition2024/2 Rust.Written.conditionsIn
+  That is, the LetChain grammar is not allowed in an `if` expression.
 expr.literal.syntax/1 Rust.Grammar.Reference.Name.LiteralExpression, Rust.Syntax.read
   LiteralExpression -> CHAR_LITERAL | STRING_LITERAL | RAW_STRING_LITERAL |
 expr.literal.intro/1 Rust.Syntax.literalOf
@@ -1056,20 +1220,130 @@ expr.literal.bool.result/3 Rust.Syntax.literalOf
   * false if the keyword is `false`
 expr.loop.syntax/1 Rust.Grammar.Reference.Name.LoopExpression, Rust.Syntax.read
   LoopExpression -> LoopLabel? ( InfiniteLoopExpression |
+expr.loop.intro/1 head
+  Rust supports four loop expressions:
+expr.loop.intro/2 reader
+  * A `loop` expression denotes an infinite loop.
+expr.loop.intro/3 reader
+  * A `while` expression loops until a predicate is false.
+expr.loop.intro/4 reader
+  * A `for` expression extracts values from an iterator, looping until the
+expr.loop.intro/5 reader
+  * A labeled block expression runs a loop exactly once, but allows exiting
+expr.loop.break-label/1 Rust.Written.label?
+  All four types of loop support `break` expressions, and labels.
+expr.loop.continue-label/1 Rust.Written.jumpIn
+  All except labeled block expressions support `continue` expressions.
+expr.loop.explicit-result/1 Rust.Written.jumpIn
+  Only `loop` and labeled block expressions support evaluation to
 expr.loop.infinite.syntax/1 Rust.Grammar.Reference.Name.InfiniteLoopExpression, Rust.Syntax.read
   InfiniteLoopExpression -> `loop` BlockExpression
 expr.loop.while.syntax/1 Rust.Grammar.Reference.Name.PredicateLoopExpression, Rust.Syntax.read
   PredicateLoopExpression -> `while` Conditions BlockExpression
+expr.loop.while.condition/1 Rust.Grammar.Reference.Name.LetChainCondition
+  Condition operands must be either an Expression with a boolean type or a
+expr.loop.while.eval/2 reader
+  An example:
+expr.loop.while.eval/3 reader
+  let mut i = 0; while i < 10 { println!("hello"); i = i + 1; }
+expr.loop.while.let.intro/2 reader
+  The following examples illustrate bindings using `let` patterns:
+expr.loop.while.let.intro/3 reader
+  let mut x = vec![1, 2, 3]; while let Some(y) = x.pop() { println!("y =
+expr.loop.while.let.desugar/1 Rust.Written.loopIn
+  A `while let` loop is equivalent to a `loop` expression containing a
+expr.loop.while.let.desugar/2 Rust.Written.loopIn
+  'label: while let PATS = EXPR { /* loop body */ }
+expr.loop.while.let.desugar/3 Rust.Written.loopIn
+  is equivalent to
+expr.loop.while.let.desugar/4 Rust.Written.loopIn
+  'label: loop { match EXPR { PATS => { /* loop body */ }, _ => break, } }
+expr.loop.while.let.or-pattern/1 Rust.Grammar.Reference.Name.Conditions
+  Multiple patterns may be specified with the `|` operator.
+expr.loop.while.let.or-pattern/2 reader
+  This has the same semantics as with `|` in `match` expressions:
+expr.loop.while.let.or-pattern/3 reader
+  let mut vals = vec![2, 3, 1, 2, 2]; while let Some(v @ 1) | Some(v @ 2) =
+expr.loop.while.chains.intro/1 Rust.Written.conditionsIn
+  Multiple condition operands can be separated with `&&`.
+expr.loop.while.chains.intro/2 Rust.Written.conditionsIn
+  These have the same semantics and restrictions as `if` condition chains.
+expr.loop.while.chains.intro/3 reader
+  The following is an example of chaining multiple expressions, mixing
+expr.loop.while.chains.intro/4 reader
+  fn main() { let outer_opt = Some(Some(1i32)); while let Some(inner_opt) =
 expr.loop.for.syntax/1 Rust.Grammar.Reference.Name.IteratorLoopExpression, Rust.Syntax.read
   IteratorLoopExpression -> `for` Pattern `in` Expression _except
+expr.loop.for.intro/1 Rust.Written.loopIn
+  A `for` expression is a syntactic construct for looping over elements
+expr.loop.for.condition/3 reader
+  An example of a `for` loop over the contents of an array:
+expr.loop.for.condition/4 reader
+  let v = &["apples", "cake", "coffee"]; for text in v { println!("I like
+expr.loop.for.condition/5 reader
+  An example of a for loop over a series of integers:
+expr.loop.for.condition/6 reader
+  let mut sum = 0; for n in 1..11 { sum += n; } assert_eq!(sum, 55);
+expr.loop.for.desugar/1 Rust.Written.loopIn
+  A `for` loop is equivalent to a `loop` expression containing a `match`
+expr.loop.for.desugar/2 Rust.Written.loopIn
+  'label: for PATTERN in iter_expr { /* loop body */ }
+expr.loop.for.desugar/3 Rust.Written.loopIn
+  is equivalent to
+expr.loop.for.desugar/4 Rust.Written.loopIn
+  { let result = match IntoIterator::into_iter(iter_expr) { mut iter =>
+expr.loop.for.lang-items/1 Rust.Written.libraryPath?
+  `IntoIterator`, `Iterator`, and `Option` are always the standard library
+expr.loop.for.lang-items/2 Rust.Written.unnamed
+  The variable names `next`, `iter`, and `val` are for exposition only,
+expr.loop.for.lang-items/3 reader
+  Note: The outer `match` is used to ensure that any temporary values in
+expr.loop.for.lang-items/4 reader
+  `next` is declared before being assigned because it results in types
 expr.loop.label.syntax/1 Rust.Grammar.Reference.Name.LoopLabel, Rust.Syntax.read
   LoopLabel -> LIFETIME_OR_LABEL `:`
+expr.loop.label.intro/1 Rust.Written.labelIn
+  A loop expression may optionally have a label.
+expr.loop.label.intro/2 Rust.Written.labelIn
+  The label is written as a lifetime preceding the loop expression, as in
+expr.loop.label.control-flow/1 Rust.Written.jumpIn
+  If a label is present, then labeled `break` and `continue` expressions
+expr.loop.label.control-flow/2 reader
+  See break expressions and continue expressions.
+expr.loop.label.ref/1 Rust.Written.label?
+  Labels follow the hygiene and shadowing rules of local variables.
+expr.loop.label.ref/2 reader
+  For example, this code will print "outer loop":
+expr.loop.label.ref/3 reader
+  'a: loop { 'a: loop { break 'a; } print!("outer loop"); break 'a; }
+expr.loop.label.ref/4 Rust.Grammar.Reference.Name.LIFETIME_OR_LABEL
+  `'_` is not a valid loop label.
 expr.loop.break.syntax/1 Rust.Grammar.Reference.Name.BreakExpression, Rust.Syntax.read
   BreakExpression -> `break` LIFETIME_OR_LABEL? Expression?
+expr.loop.break.label/1 Rust.Written.loop?, Rust.Written.label?
+  A `break` expression is normally associated with the innermost `loop`,
+expr.loop.break.label/2 reader
+  Example:
+expr.loop.break.label/3 reader
+  'outer: loop { while true { break 'outer; } }
+expr.loop.break.value/1 Rust.Written.loop?
+  A `break` expression is only permitted in the body of a loop, and has one
 expr.loop.block-labels.syntax/1 Rust.Grammar.Reference.Name.LabelBlockExpression, Rust.Syntax.read
   LabelBlockExpression -> BlockExpression
+expr.loop.block-labels.intro/1 Rust.Written.loopIn
+  Labeled block expressions are exactly like block expressions, except that
+expr.loop.block-labels.break/1 Rust.Written.loop?
+  Unlike loops, `break` expressions within a labeled block expression must
+expr.loop.block-labels.label-required/1 Rust.Grammar.Reference.Name.LoopExpression
+  Similarly, labeled block expressions must begin with a label.
+expr.loop.block-labels.label-required/2 reader
+  # fn do_thing() {} # fn condition_not_met() -> bool { true } # fn
 expr.loop.continue.syntax/1 Rust.Grammar.Reference.Name.ContinueExpression, Rust.Syntax.read
   ContinueExpression -> `continue` LIFETIME_OR_LABEL?
+expr.loop.continue.label/1 Rust.Written.loop?, Rust.Written.label?
+  Like `break`, `continue` is normally associated with the innermost
+expr.loop.continue.in-loop-only/1 Rust.Written.loop?
+  A `continue` expression is only permitted in the body of a loop.
 expr.match.syntax/1 Rust.Grammar.Reference.Name.MatchExpression, Rust.Syntax.read
   MatchExpression -> `match` Scrutinee `{` InnerAttribute* MatchArms? `}`
 expr.match.syntax/2 Rust.Grammar.Reference.Name.Scrutinee, Rust.Syntax.read
@@ -1090,16 +1364,76 @@ expr.match.syntax/9 Rust.Grammar.Reference.Name.MatchGuardScrutinee, Rust.Syntax
   MatchGuardScrutinee -> Expression _except [ExcludedMatchConditions]_
 expr.match.syntax/10 Rust.Grammar.Reference.Name.ExcludedMatchConditions, Rust.Syntax.read
   @root ExcludedMatchConditions -> LazyBooleanExpression | RangeExpr |
+expr.match.pattern-vars/1 Rust.Written.matchIn
+  Variables bound within the pattern are scoped to the match guard and the
+expr.match.or-pattern/4 reader
+  Note: The `2..=9` is a Range Pattern, not a Range Expression.
+expr.match.or-pattern/5 reader
+  Thus, only those types of ranges supported by range patterns can be used
+expr.match.or-patterns-restriction/1 Rust.Written.alternativesIn
+  Every binding in each `|` separated pattern must appear in all of the
+expr.match.guard.condition/1 Rust.Grammar.Reference.Name.MatchGuardCondition
+  Pattern guards appear after the pattern following the `if` keyword and
+expr.match.guard.bound-variables/1 Rust.Written.matchIn
+  A pattern guard may refer to the variables bound within the pattern they
+expr.match.guard.let/2 reader
+  Example: In this example, the guard condition `let Some(first_char) =
+expr.match.guard.let/3 reader
+  If the `let` pattern successfully matches (i.e. the string has at least
+expr.match.guard.let/4 reader
+  Otherwise, pattern matching continues to the next arm.
+expr.match.guard.let/5 reader
+  The `let` pattern creates a new binding (`first_char`), which can be used
+expr.match.guard.let/6 reader
+  # enum Command { # Run(String), # Stop, # } let cmd =
+expr.match.guard.chains.intro/1 Rust.Grammar.Reference.Name.MatchGuardChain
+  Multiple guard condition operands can be separated with `&&`.
+expr.match.guard.chains.intro/2 reader
+  # let foo = Some([123]); # let already_checked = false; match foo {
+expr.match.guard.chains.bindings/1 Rust.Written.conditionsIn
+  The bindings of each `let` pattern are put into scope to be available for
+expr.match.guard.chains.or/1 Rust.Grammar.Reference.Name.ExcludedMatchConditions
+  If any guard condition operand is a `let` pattern, then none of the
+expr.match.guard.chains.or/2 reader
+  Example: If a `||` expression is needed, then parentheses can be used.
+expr.match.guard.chains.or/3 reader
+  For example:
+expr.match.guard.chains.or/4 reader
+  # let foo = Some([123]); match foo { Some(xs) if let [x] = xs //
+expr.match.attributes.outer/1 Rust.Written.matchIn
+  Outer attributes are allowed on match arms.
 expr.method.syntax/1 Rust.Grammar.Reference.Name.MethodCallExpression, Rust.Syntax.read
   MethodCallExpression -> Expression `.` PathExprSegment `(`CallParams? `)`
+expr.method.intro/1 Rust.Grammar.Reference.Name.MethodCallExpression
+  A method call consists of an expression (the receiver) followed by a
 expr.operator.syntax/1 Rust.Grammar.Reference.Name.OperatorExpression, Rust.Syntax.read
   OperatorExpression -> BorrowExpression | DereferenceExpression |
+expr.operator.intro/1 reader
+  Operators are defined for built in types by the Rust language.
 expr.operator.borrow.syntax/1 Rust.Grammar.Reference.Name.BorrowExpression, Rust.Syntax.read
   BorrowExpression -> (`&`|`&&`) Expression | (`&`|`&&`) `mut` Expression |
+expr.operator.borrow.intro/1 Rust.Written.borrowIn
+  The `&` (shared borrow) and `&mut` (mutable borrow) operators are unary
+expr.borrow.and-and-syntax/1 Rust.Written.borrowIn
+  Even though `&&` is a single token (the lazy 'and' operator), when used
+expr.borrow.and-and-syntax/2 reader
+  // same meanings: let a = && 10; let a = & & 10; // same meanings: let a
+expr.borrow.raw.intro/1 Rust.Written.borrowIn
+  `&raw const` and `&raw mut` are the raw borrow operators.
 expr.deref.syntax/1 Rust.Grammar.Reference.Name.DereferenceExpression, Rust.Syntax.read
   DereferenceExpression -> `*` Expression
+expr.deref.intro/1 reader
+  The `*` (dereference) operator is also a unary prefix operator.
 expr.try.syntax/1 Rust.Grammar.Reference.Name.TryPropagationExpression, Rust.Syntax.read
   TryPropagationExpression -> Expression `?`
+expr.try.intro/5 reader
+  Note: The `Try` trait is currently unstable, and thus cannot be
+expr.try.intro/6 Rust.Written.tryOf
+  The try propagation expression is currently roughly equivalent to:
+expr.try.intro/7 Rust.Written.tryOf
+  # #![ feature(try_trait_v2) ] # fn example() -> Result<(), ()> { # let
+expr.try.intro/8 reader
+  Note: The try propagation operator is sometimes called the question mark
 expr.negate.syntax/1 Rust.Grammar.Reference.Name.NegationExpression, Rust.Syntax.read
   NegationExpression -> `-` Expression | `!` Expression
 expr.arith-logic.syntax/1 Rust.Grammar.Reference.Name.ArithmeticOrLogicalExpression, Rust.Syntax.read
@@ -1116,10 +1450,60 @@ expr.as.syntax/1 Rust.Grammar.Reference.Name.TypeCastExpression, Rust.Syntax.rea
   TypeCastExpression -> Expression `as` TypeNoBounds
 expr.assign.syntax/1 Rust.Grammar.Reference.Name.AssignmentExpression, Rust.Syntax.read
   AssignmentExpression -> Expression `=` Expression
+expr.assign.assignee/1 Rust.Written.assignIn
+  An assignment expression consists of a mutable assignee expression, the
+expr.assign.behavior-basic/1 Rust.Written.assignIn
+  In its most basic form, an assignee expression is a place expression, and
+expr.assign.behavior-destructuring/1 Rust.Written.assignIn
+  The more general case of destructuring assignment is discussed below, but
+expr.assign.destructuring-order/1 Rust.Written.assigneeIn
+  For destructuring assignment, subexpressions of the assignee expression
+expr.assign.destructuring-order/2 reader
+  Note: This is different than other expressions in that the right operand
+expr.assign.result/2 reader
+  Example:
+expr.assign.result/3 reader
+  let mut x = 0; let y = 0; x = y;
+expr.assign.destructure.intro/1 Rust.Written.assignIn
+  Destructuring assignment is a counterpart to destructuring pattern
+expr.assign.destructure.intro/2 reader
+  For instance, we may swap two mutable variables:
+expr.assign.destructure.intro/3 reader
+  let (mut a, mut b) = (0, 1); // Swap `a` and `b` using destructuring
+expr.assign.destructure.assignee/1 Rust.Written.assigneeIn
+  In contrast to destructuring declarations using `let`, patterns may not
+expr.assign.destructure.assignee/2 Rust.Written.assigneeIn
+  Instead, a group of expressions that correspond to patterns are
+expr.assign.destructure.assignee/3 Rust.Written.assignIn
+  Assignee expressions are then desugared to pattern matches followed by
+expr.assign.destructure.irrefutable/2 Rust.Written.assignIn
+  The desugaring method is straightforward, and is illustrated best by
+expr.assign.destructure.irrefutable/3 Rust.Written.assignIn
+  # struct Struct { x: u32, y: u32 } # let (mut a, mut b) = (0, 0); (a, b)
+expr.assign.destructure.repeat-ident/1 Rust.Written.assigneeIn
+  Identifiers are not forbidden from being used multiple times in a single
+expr.assign.destructure.discard-value/1 Rust.Written.assigneeIn
+  Underscore expressions and empty range expressions may be used to ignore
 expr.compound-assign.syntax/1 Rust.Grammar.Reference.Name.CompoundAssignmentExpression, Rust.Syntax.read
   CompoundAssignmentExpression -> Expression `+=` Expression | Expression
+expr.compound-assign.intro/1 reader
+  Compound assignment expressions combine arithmetic and logical binary
+expr.compound-assign.intro/2 reader
+  For example:
+expr.compound-assign.intro/3 reader
+  let mut x = 5; x += 1; assert!(x == 6);
+expr.compound-assign.intro/4 Rust.Grammar.Reference.Name.CompoundAssignmentExpression
+  The syntax of compound assignment is a mutable place expression, the
+expr.compound-assign.place/1 Rust.Written.exprIn
+  Unlike other place operands, the assigned place operand must be a place
+expr.compound-assign.no-value/1 Rust.Written.exprIn
+  Attempting to use a value expression is a compiler error rather than
 expr.path.syntax/1 Rust.Grammar.Reference.Name.PathExpression, Rust.Syntax.read
   PathExpression -> PathInExpression | QualifiedPathInExpression
+expr.path.intro/1 Rust.Written.pathIn
+  A path used as an expression context denotes either a local variable or
+expr.path.place/1 Rust.Written.isPlace
+  Path expressions that resolve to local or static variables are place
 expr.range.syntax/1 Rust.Grammar.Reference.Name.RangeExpression, Rust.Syntax.read
   RangeExpression -> RangeExpr | RangeFromExpr | RangeToExpr |
 expr.range.syntax/2 Rust.Grammar.Reference.Name.RangeExpr, Rust.Syntax.read
@@ -1134,8 +1518,26 @@ expr.range.syntax/6 Rust.Grammar.Reference.Name.RangeInclusiveExpr, Rust.Syntax.
   RangeInclusiveExpr -> Expression `..=` Expression
 expr.range.syntax/7 Rust.Grammar.Reference.Name.RangeToInclusiveExpr, Rust.Syntax.read
   RangeToInclusiveExpr -> `..=` Expression
+expr.range.behavior/1 Rust.Written.rangeOf
+  The `..` and `..=` operators will construct an object of one of the
+expr.range.behavior/2 Rust.Written.rangeOf
+  Production | Syntax | Type | Range RangeExpr | start`..`end |
+expr.range.behavior/3 reader
+  Examples:
+expr.range.behavior/4 reader
+  1..2; // std::ops::Range 3..; // std::ops::RangeFrom ..4; //
+expr.range.equivalence/1 Rust.Written.rangeOf
+  The following expressions are equivalent.
+expr.range.equivalence/2 reader
+  let x = std::ops::Range {start: 0, end: 10}; let y = 0..10; assert_eq!(x,
+expr.range.for/1 reader
+  Ranges can be used in `for` loops:
+expr.range.for/2 reader
+  for i in 1..11 { println!("{}", i); }
 expr.return.syntax/1 Rust.Grammar.Reference.Name.ReturnExpression, Rust.Syntax.read
   ReturnExpression -> `return` Expression?
+expr.return.intro/1 Rust.Grammar.Reference.Name.ReturnExpression
+  Return expressions are denoted with the keyword `return`.
 expr.struct.syntax/1 Rust.Grammar.Reference.Name.StructExpression, Rust.Syntax.read
   StructExpression -> PathInExpression `{` (StructExprFields | StructBase)?
 expr.struct.syntax/2 Rust.Grammar.Reference.Name.StructExprFields, Rust.Syntax.read
@@ -1144,18 +1546,56 @@ expr.struct.syntax/3 Rust.Grammar.Reference.Name.StructExprField, Rust.Syntax.re
   StructExprField -> OuterAttribute* ( IDENTIFIER | (IDENTIFIER |
 expr.struct.syntax/4 Rust.Grammar.Reference.Name.StructBase, Rust.Syntax.read
   StructBase -> `..` Expression
+expr.struct.intro/2 Rust.Grammar.Reference.Name.StructExpression
+  It consists of a path to a struct, enum variant, or union item followed
+expr.struct.intro/3 reader
+  The following are examples of struct expressions:
+expr.struct.intro/4 reader
+  # struct Point { x: f64, y: f64 } # struct NothingInMe { } # mod game {
+expr.struct.field.intro/2 Rust.Grammar.Reference.Name.StructExprField
+  The field name is separated from its value with a colon.
+expr.struct.update.intro/1 Rust.Grammar.Reference.Name.StructBase
+  A struct expression that constructs a value of a struct type can
 expr.struct.brace-restricted-positions/1 Rust.Syntax.Mode; issue rust-braces-in-heads
   Struct expressions can't be used directly in a loop or if expression's
 expr.struct.brace-restricted-positions/2 Rust.Syntax.Mode; issue rust-braces-in-heads
   However, struct expressions can be used in these situations if they are
+expr.struct.field.named/1 Rust.Written.fieldsIn, Rust.Written.shorthand
+  When initializing a data structure (struct, enum, union) with named (but
+expr.struct.field.named/2 reader
+  This allows a compact syntax with less duplication.
+expr.struct.field.named/3 reader
+  For example:
+expr.struct.field.named/4 reader
+  # struct Point3d { x: i32, y: i32, z: i32 } # let x = 0; # let y_value =
 expr.tuple.syntax/1 Rust.Grammar.Reference.Name.TupleExpression, Rust.Syntax.read
   TupleExpression -> `(` TupleElements? `)`
 expr.tuple.syntax/2 Rust.Grammar.Reference.Name.TupleElements, Rust.Syntax.read
   TupleElements -> ( Expression `,` )+ Expression?
+expr.tuple.intro/1 Rust.Grammar.Reference.Name.TupleExpression
+  The syntax for tuple expressions is a parenthesized, comma separated list
+expr.tuple.unary-tuple-restriction/1 Rust.Grammar.Reference.Name.TupleElements
+  1-ary tuple expressions require a comma after their tuple initializer
 expr.tuple-index.syntax/1 Rust.Grammar.Reference.Name.TupleIndexingExpression, Rust.Syntax.read
   TupleIndexingExpression -> Expression `.` TUPLE_INDEX
+expr.tuple-index.intro/2 Rust.Grammar.Reference.Name.TupleIndexingExpression
+  The syntax for a tuple index expression is an expression, called the
+expr.tuple-index.index-syntax/1 Rust.Grammar.Reference.Name.TUPLE_INDEX
+  The syntax for the tuple index is a decimal literal with no leading
+expr.tuple-index.index-syntax/2 reader
+  For example `0` and `2` are valid tuple indices but not `01`, `0_`, nor
 expr.placeholder.syntax/1 Rust.Grammar.Reference.Name.UnderscoreExpression, Rust.Syntax.read
   UnderscoreExpression -> `_`
+expr.placeholder.intro/1 Rust.Written.assigneeIn
+  Underscore expressions, denoted with the symbol `_`, are used to signify
+expr.placeholder.lhs-assignment-only/1 Rust.Written.exprIn
+  They may only appear in the left-hand side of an assignment.
+expr.placeholder.pattern/1 reader
+  Note that this is distinct from the wildcard pattern.
+expr.placeholder.pattern/2 reader
+  Examples of `_` expressions:
+expr.placeholder.pattern/3 reader
+  let p = (1, 2); let mut a = 0; (_, a) = p; struct Position { x: u32, y:
 ident.syntax/1 Rust.Grammar.Reference.Name.IDENTIFIER_OR_KEYWORD, Rust.Lexer.pieces
   IDENTIFIER_OR_KEYWORD -> ( XID_Start | `_` ) XID_Continue*
 ident.syntax/2 Rust.Grammar.Reference.Name.XID_Start, Rust.Lexer.pieces
@@ -1244,10 +1684,156 @@ items.syntax/2 Rust.Grammar.Reference.Name.VisItem, Rust.Syntax.read
   VisItem -> Visibility? ( Module | ExternCrate | UseDeclaration | Function
 items.syntax/3 Rust.Grammar.Reference.Name.MacroItem, Rust.Syntax.read
   MacroItem -> MacroInvocationSemi | MacroRulesDefinition
+items.intro/1 Rust.Names.Item
+  An item is a component of a crate.
+items.intro/2 Rust.Names.Module
+  Items are organized within a crate by a nested set of modules.
+items.intro/3 Rust.Names.Module
+  Every crate has a single "outermost" anonymous module; all further items
+items.static-def/1 reader
+  Items are entirely determined at compile-time, generally remain fixed
+items.kinds/1 head
+  There are several kinds of items:
+items.kinds/2 Rust.Names.collectModule
+  * modules
+items.kinds/3 Rust.Names.collectExternCrate
+  * `extern crate` declarations
+items.kinds/4 Rust.Names.collectUse
+  * `use` declarations
+items.kinds/5 Rust.Names.collectItem
+  * function definitions
+items.kinds/6 Rust.Names.collectItem
+  * type alias definitions
+items.kinds/7 Rust.Names.collectStruct
+  * struct definitions
+items.kinds/8 Rust.Names.collectEnum
+  * enumeration definitions
+items.kinds/9 Rust.Names.collectItem
+  * union definitions
+items.kinds/10 Rust.Names.collectItem
+  * constant items
+items.kinds/11 Rust.Names.collectItem
+  * static items
+items.kinds/12 Rust.Names.collectTrait
+  * trait definitions
+items.kinds/13 Rust.Names.collectImplementation
+  * implementations
+items.kinds/14 Rust.Names.collectExternBlock
+  * `extern` blocks
+items.locations/1 Rust.Names.collectAll, Rust.Written.gather
+  Items may be declared in the root of the crate, a module, or a block
+items.associated-locations/1 Rust.Names.associate
+  A subset of items, called associated items, may be declared in traits and
+items.extern-locations/1 Rust.Names.collectForeign
+  A subset of items, called external items, may be declared in `extern`
 items.associated.syntax/1 Rust.Grammar.Reference.Name.AssociatedItem, Rust.Syntax.read
   AssociatedItem -> OuterAttribute* ( MacroInvocationSemi | ( Visibility? (
+items.associated.intro/1 Rust.Names.associate
+  Associated Items are the items declared in traits or defined in
+items.associated.intro/2 reader
+  They are called this because they are defined on an associate type —
+items.associated.kinds/1 Rust.Names.associate
+  They are a subset of the kinds of items you can declare in a module.
+items.associated.kinds/2 Rust.Names.associate
+  Specifically, there are associated functions (including methods),
+items.associated.related/1 reader
+  Associated items are useful when the associated item is logically related
+items.associated.related/2 reader
+  For example, the `is_some` method on `Option` is intrinsically related to
+items.associated.decl-def/1 Rust.Written.wrongForm
+  Every associated item kind comes in two varieties: definitions that
+items.associated.trait-items/1 reader
+  It is the declarations that make up the contract of traits and what is
+items.associated.fn.intro/1 Rust.Names.associate
+  Associated functions are functions associated with a type.
+items.associated.fn.decl/1 reader
+  An associated function declaration declares a signature for an associated
+items.associated.fn.decl/2 Rust.Grammar.Reference.Name.Function
+  It is written as a function item, except the function body is replaced
+items.associated.name/1 Rust.Names.associate
+  The identifier is the name of the function.
+items.associated.fn.def/1 Rust.Names.associate
+  An associated function definition defines a function associated with
+items.associated.fn.def/2 Rust.Grammar.Reference.Name.AssociatedItem
+  It is written the same as a function item.
+items.associated.fn.def/3 reader
+  Note: A common example is an associated function named `new` that returns
+items.associated.fn.def/4 reader
+  struct Struct { field: i32 } impl Struct { fn new() -> Struct { Struct {
+items.associated.fn.qualified-self/3 reader
+  trait Num { fn from_i32(n: i32) -> Self; } impl Num for f64 { fn
+items.associated.fn.method.self-ty/5 reader
+  # use std::rc::Rc; # use std::sync::Arc; # use std::pin::Pin; // Examples
+items.associated.fn.params.edition2018/1 Rust.Syntax.ruleOf
+  Edition 2018: In the 2015 edition, it is possible to declare trait
+items.associated.fn.params.edition2018/2 Rust.Syntax.ruleOf
+  This is deprecated and an error as of the 2018 edition.
+items.associated.fn.params.edition2018/3 Rust.Syntax.ruleOf
+  All parameters must have an argument name.
+items.associated.type.intro/1 Rust.Names.associate
+  Associated types are type aliases associated with another type.
+items.associated.type.restrictions/1 Rust.Written.wrongForm
+  Associated types cannot be defined in inherent implementations nor can
+items.associated.type.decl/1 reader
+  An associated type declaration declares a signature for associated type
+items.associated.type.decl/2 Rust.Grammar.Reference.Name.TypeAlias
+  It is written in one of the following forms, where `Assoc` is the name of
+items.associated.type.decl/3 Rust.Grammar.Reference.Name.TypeAlias
+  type Assoc; type Assoc: Bounds; type Assoc<Params>; type Assoc<Params>:
+items.associated.type.name/1 Rust.Names.associate
+  The identifier is the name of the declared type alias.
+items.associated.type.def/1 Rust.Names.associate
+  An associated type definition defines a type alias for the implementation
+items.associated.type.def-restriction/1 Rust.Written.wrongForm
+  They are written similarly to an associated type declaration, but cannot
+items.associated.type.def-restriction/2 reader
+  type Assoc = Type; type Assoc<Params> = Type; // the type `Type` here may
+items.associated.type.generic/4 reader
+  trait AssociatedType { // Associated type declaration type Assoc; }
+items.associated.type.generic/5 reader
+  An example of associated types with generics and where clauses:
+items.associated.type.generic/6 reader
+  struct ArrayLender<'a, T>(&'a mut [T; 16]); trait Lend { // Generic
+items.associated.const.intro/1 Rust.Names.associate
+  Associated constants are constants associated with a type.
+items.associated.const.decl/1 reader
+  An associated constant declaration declares a signature for associated
+items.associated.const.decl/2 Rust.Grammar.Reference.Name.ConstantItem
+  It is written as `const`, then an identifier, then `:`, then a type,
+items.associated.const.name/1 Rust.Names.associate
+  The identifier is the name of the constant used in the path.
+items.associated.const.def/1 Rust.Names.associate
+  An associated constant definition defines a constant associated with a
+items.associated.const.def/2 Rust.Grammar.Reference.Name.AssociatedItem
+  It is written the same as a constant item.
+items.associated.const.eval/3 reader
+  struct Struct; struct GenericStruct<const ID: i32>; impl Struct { //
 items.const.syntax/1 Rust.Grammar.Reference.Name.ConstantItem, Rust.Syntax.read
   ConstantItem -> `const` ( IDENTIFIER | `_` ) `:` Type ( `=` Expression )?
+items.const.namespace/1 Rust.Names.collectItem
+  The constant declaration defines the constant value in the value
+items.const.static/1 Rust.Grammar.Reference.Name.ConstantItem
+  Constants must be explicitly typed.
+items.const.expr-omission/1 Rust.Written.wrongForm
+  The constant expression may only be omitted in a trait definition.
+items.const.destructor/3 reader
+  struct TypeWithDestructor(i32); impl Drop for TypeWithDestructor { fn
+items.const.unnamed.intro/1 Rust.Names.Found'.define, Rust.Written.wrongForm
+  Unlike an associated constant, a free constant may be unnamed by using an
+items.const.unnamed.intro/2 reader
+  For example:
+items.const.unnamed.intro/3 reader
+  const _: () = { struct _SameNameTwice; }; // OK although it is the same
+items.const.unnamed.repetition/1 Rust.Names.Found'.define
+  As with underscore imports, macros may safely emit the same unnamed
+items.const.unnamed.repetition/2 reader
+  For example, the following should not produce an error:
+items.const.unnamed.repetition/3 reader
+  macro_rules! m { ($item: item) => { $item $item } } m!(const _: () =
+items.const.eval/2 reader
+  This happens even within an unused function:
+items.const.eval/3 reader
+  // Compile-time panic const PANIC: () = std::unimplemented!(); fn
 items.enum.syntax/1 Rust.Grammar.Reference.Name.Enumeration, Rust.Syntax.read
   Enumeration -> `enum` IDENTIFIER GenericParams? WhereClause? `{`
 items.enum.syntax/2 Rust.Grammar.Reference.Name.EnumVariants, Rust.Syntax.read
@@ -1260,6 +1846,60 @@ items.enum.syntax/5 Rust.Grammar.Reference.Name.EnumVariantStruct, Rust.Syntax.r
   EnumVariantStruct -> `{` StructFields? `}`
 items.enum.syntax/6 Rust.Grammar.Reference.Name.EnumVariantDiscriminant, Rust.Syntax.read
   EnumVariantDiscriminant -> `=` Expression
+items.enum.decl/1 Rust.Grammar.Reference.Name.Enumeration
+  Enumerations are declared with the keyword `enum`.
+items.enum.namespace/1 Rust.Names.collectEnum
+  The `enum` declaration defines the enumeration type in the type namespace
+items.enum.namespace/2 reader
+  An example of an `enum` item and its use:
+items.enum.namespace/3 reader
+  enum Animal { Dog, Cat, } let mut a: Animal = Animal::Dog; a =
+items.enum.constructor/1 Rust.Grammar.Reference.Name.EnumVariant
+  Enum constructors can have either named or unnamed fields:
+items.enum.constructor/2 reader
+  enum Animal { Dog(String, f64), Cat { name: String, weight: f64 }, } let
+items.enum.constructor/3 reader
+  In this example, `Cat` is a struct-like enum variant, whereas `Dog` is
+items.enum.fieldless/2 reader
+  For example, this is a fieldless enum:
+items.enum.fieldless/3 reader
+  enum Fieldless { Tuple(), Struct{}, Unit, }
+items.enum.unit-only/1 Rust.Written.wrongForm
+  If a field-less enum only contains unit variants, the enum is called an
+items.enum.unit-only/2 reader
+  For example:
+items.enum.unit-only/3 reader
+  enum Enum { Foo = 3, Bar = 2, Baz = 1, }
+items.enum.constructor-names/1 Rust.Names.collectEnum
+  Variant constructors are similar to struct definitions, and can be
+items.enum.constructor-namespace/1 Rust.Names.collectEnum, Rust.Written.pathType
+  Each variant defines its type in the type namespace, though that type
+items.enum.constructor-namespace/2 Rust.Names.collectEnum
+  Tuple-like and unit-like variants also define a constructor in the value
+items.enum.path-expr/2 reader
+  For example:
+items.enum.path-expr/3 reader
+  enum Examples { UnitLike, TupleLike(i32), StructLike { value: i32 }, }
+items.enum.discriminant.explicit.intro/1 Rust.Written.wrongForm
+  In two circumstances, the discriminant of a variant may be explicitly set
+items.enum.discriminant.explicit.unit-only/1 Rust.Written.wrongForm
+  1) if the enumeration is "unit-only".
+items.enum.discriminant.explicit.primitive-repr/1 Rust.Written.wrongForm
+  2) if a primitive representation is used.
+items.enum.discriminant.explicit.primitive-repr/2 reader
+  For example:
+items.enum.discriminant.explicit.primitive-repr/3 reader
+  #[repr(u8)] enum Enum { Unit = 3, Tuple(u16), Struct { a: u8, b: u16, } =
+items.enum.discriminant.restrictions.generics/1 Rust.Written.envOf, Rust.Written.resolve?, Rust.Written.lifeOf
+  Explicit enum discriminant initializers may not use generic parameters
+items.enum.discriminant.restrictions.generics/2 reader
+  #[repr(u32)] enum E<'a, T, const N: u32> { Lifetime(&'a T) = { let a: &'a
+items.enum.variant-visibility/1 Rust.Written.wrongForm
+  Enum variants syntactically allow a Visibility annotation, but this is
+items.enum.variant-visibility/2 reader
+  This allows items to be parsed with a unified syntax across different
+items.enum.variant-visibility/3 reader
+  macro_rules! mac_variant { ($vis:vis $name:ident) => { enum $name { $vis
 items.extern-crate.syntax/1 Rust.Grammar.Reference.Name.ExternCrate, Rust.Syntax.read
   ExternCrate -> `extern` `crate` CrateRef AsClause? `;`
 items.extern-crate.syntax/2 Rust.Grammar.Reference.Name.CrateRef, Rust.Syntax.read
@@ -1274,6 +1914,12 @@ items.extern-crate.extern-prelude/1 Rust.Names.collectExternCrate
   Additionally, if the `extern crate` appears in the crate root, then the
 items.extern-crate.as/1 Rust.Names.collectExternCrate
   The `as` clause can be used to bind the imported crate to a different
+items.extern-crate.lookup/1 reader
+  The external crate is resolved to a specific `soname` at compile time,
+items.extern-crate.lookup/2 reader
+  The `soname` is resolved at compile time by scanning the compiler's
+items.extern-crate.lookup/3 reader
+  If no `crate_name` is provided, a default `name` attribute is assumed,
 items.extern-crate.self/1 Rust.Names.collectExternCrate
   The `self` crate may be imported which creates a binding to the current
 items.extern-crate.self/2 Rust.Syntax.wrongAt
@@ -1302,6 +1948,196 @@ items.extern.syntax/1 Rust.Grammar.Reference.Name.ExternBlock, Rust.Syntax.read
   ExternBlock -> `unsafe`?[^unsafe-2024] `extern` Abi? `{` InnerAttribute*
 items.extern.syntax/2 Rust.Grammar.Reference.Name.ExternalItem, Rust.Syntax.read
   ExternalItem -> OuterAttribute* ( MacroInvocationSemi | Visibility?
+items.extern.syntax/3 reader
+  Footnote: Starting with the 2024 Edition, the `unsafe` keyword is
+items.extern.intro/1 reader
+  External blocks provide declarations of items that are not defined in the
+items.extern.intro/2 reader
+  These are akin to unchecked imports.
+items.extern.allowed-kinds/1 Rust.Grammar.Reference.Name.ExternalItem
+  Two kinds of item declarations are allowed in external blocks: functions
+items.extern.namespace/1 Rust.Names.collectForeign
+  The external block defines its functions and statics in the value
+items.extern.unsafe-required/1 Rust.Names.collectExternBlock
+  The `unsafe` keyword is semantically required to appear before the
+items.extern.edition2024/1 Rust.Names.collectExternBlock
+  Edition 2024: Prior to the 2024 edition, the `unsafe` keyword is
+items.extern.edition2024/2 Rust.Written.wrongFunction, Rust.Written.wrongForm
+  The `safe` and `unsafe` item qualifiers are only allowed if the external
+items.extern.fn.body/1 Rust.Written.wrongFunction
+  Functions within external blocks are declared in the same way as other
+items.extern.fn.param-patterns/1 Rust.Written.wrongFunction
+  Patterns are not allowed in parameters, only IDENTIFIER or `_` may be
+items.extern.fn.qualifiers/1 Rust.Written.wrongFunction
+  The `safe` and `unsafe` function qualifiers are allowed, but other
+items.extern.fn.qualifiers/2 Rust.Written.wrongFunction
+  The `safe` qualifier is rejected in `extern "custom"` blocks.
+items.extern.static.intro/1 Rust.Written.wrongForm
+  Statics within external blocks are declared in the same way as statics
+items.extern.static.mut/1 Rust.Written.declared
+  Extern statics can be either immutable or mutable just like statics
+items.extern.abi.intro/1 Rust.Written.abiIn
+  The `extern` keyword can be followed by an optional ABI string.
+items.extern.abi.intro/2 reader
+  The ABI specifies the calling convention of the functions in the block.
+items.extern.abi.intro/3 reader
+  The calling convention defines a low-level interface for functions, such
+items.extern.abi.intro/4 reader
+  // Interface to the Windows API. unsafe extern "system" { /* ... */ }
+items.extern.abi.default/1 Rust.Written.declared, Rust.Written.abiIn
+  If the ABI string is not specified, it defaults to `"C"`.
+items.extern.abi.default/2 reader
+  Note: The `extern` syntax without an explicit ABI is being phased out, so
+items.extern.abi.default/3 reader
+  For more details, see Rust issue #134986.
+items.extern.abi.standard/1 head
+  The following ABI strings are supported on all platforms:
+items.extern.abi.rust/1 Rust.Syntax.abiStrings
+  * `unsafe extern "Rust"` — The native calling convention for Rust
+items.extern.abi.rust/2 Rust.Written.abiIn
+  This is the default when a function is declared without using `extern
+items.extern.abi.rust/3 reader
+  The Rust ABI offers no stability guarantees.
+items.extern.abi.c/1 Rust.Syntax.abiStrings
+  * `unsafe extern "C"` — The "C" ABI matches the default ABI chosen by
+items.extern.abi.system/2 reader
+  Note: As the correct underlying ABI on Windows is target-specific, it's
+items.extern.abi.custom/1 Rust.Syntax.abiStrings
+  * `unsafe extern "custom"` — A custom ABI that is not known to the
+items.extern.abi.platform/1 head
+  There are also some platform-specific ABI strings:
+items.extern.abi.cdecl/1 reader
+  * `unsafe extern "cdecl"` — The calling convention typically used with
+items.extern.abi.cdecl/2 Rust.Syntax.abiStrings
+  * Only available on x86_32 targets.
+items.extern.abi.cdecl/3 reader
+  * Corresponds to MSVC's `__cdecl` and GCC and clang's
+items.extern.abi.cdecl/4 reader
+  Note: For details, see:
+items.extern.abi.cdecl/5 reader
+  - https://learn.microsoft.com/en-us/cpp/cpp/cdecl
+items.extern.abi.cdecl/6 reader
+  - https://en.wikipedia.org/wiki/X86_calling_conventions#cdecl
+items.extern.abi.stdcall/1 reader
+  * `unsafe extern "stdcall"` — The calling convention typically used by
+items.extern.abi.stdcall/2 Rust.Syntax.otherAbis
+  * Only available on x86_32 targets.
+items.extern.abi.stdcall/3 reader
+  * Corresponds to MSVC's `__stdcall` and GCC and clang's
+items.extern.abi.stdcall/4 reader
+  Note: For details, see:
+items.extern.abi.stdcall/5 reader
+  - https://learn.microsoft.com/en-us/cpp/cpp/stdcall
+items.extern.abi.stdcall/6 reader
+  - https://en.wikipedia.org/wiki/X86_calling_conventions#stdcall
+items.extern.abi.win64/1 reader
+  * `unsafe extern "win64"` — The Windows x64 ABI.
+items.extern.abi.win64/2 Rust.Syntax.abiStrings
+  * Only available on x86_64 targets.
+items.extern.abi.win64/3 reader
+  * "win64" is the same as the "C" ABI on Windows x86_64 targets.
+items.extern.abi.win64/4 reader
+  * Corresponds to GCC and clang's `__attribute__((ms_abi))`.
+items.extern.abi.win64/5 reader
+  Note: For details, see:
+items.extern.abi.win64/6 reader
+  - https://learn.microsoft.com/en-us/cpp/build/x64-software-conventions
+items.extern.abi.win64/7 reader
+  -
+items.extern.abi.sysv64/1 reader
+  * `unsafe extern "sysv64"` — The System V ABI.
+items.extern.abi.sysv64/2 Rust.Syntax.abiStrings
+  * Only available on x86_64 targets.
+items.extern.abi.sysv64/3 reader
+  * "sysv64" is the same as the "C" ABI on non-Windows x86_64 targets.
+items.extern.abi.sysv64/4 reader
+  * Corresponds to GCC and clang's `__attribute__((sysv_abi))`.
+items.extern.abi.sysv64/5 reader
+  Note: For details, see:
+items.extern.abi.sysv64/6 reader
+  - https://wiki.osdev.org/System_V_ABI
+items.extern.abi.sysv64/7 reader
+  -
+items.extern.abi.aapcs/1 reader
+  * `unsafe extern "aapcs"` — The soft-float ABI for ARM.
+items.extern.abi.aapcs/2 Rust.Syntax.otherAbis
+  * Only available on ARM32 targets.
+items.extern.abi.aapcs/3 reader
+  * "aapcs" is the same as the "C" ABI on soft-float ARM32.
+items.extern.abi.aapcs/4 reader
+  * Corresponds to clang's `__attribute__((pcs("aapcs")))`.
+items.extern.abi.aapcs/5 reader
+  Note: For details, see:
+items.extern.abi.aapcs/6 reader
+  - Arm Procedure Call Standard
+items.extern.abi.fastcall/1 reader
+  * `unsafe extern "fastcall"` — A "fast" variant of stdcall that passes
+items.extern.abi.fastcall/2 Rust.Syntax.otherAbis
+  * Only available on x86_32 targets.
+items.extern.abi.fastcall/3 reader
+  * Corresponds to MSVC's `__fastcall` and GCC and clang's
+items.extern.abi.fastcall/4 reader
+  Note: For details, see:
+items.extern.abi.fastcall/5 reader
+  - https://learn.microsoft.com/en-us/cpp/cpp/fastcall
+items.extern.abi.fastcall/6 reader
+  -
+items.extern.abi.thiscall/1 reader
+  * `unsafe extern "thiscall"` — The calling convention typically used on
+items.extern.abi.thiscall/2 Rust.Syntax.otherAbis
+  * Only available on x86_32 targets.
+items.extern.abi.thiscall/3 reader
+  * Corresponds to MSVC's `__thiscall` and GCC and clang's
+items.extern.abi.thiscall/4 reader
+  Note: For details, see:
+items.extern.abi.thiscall/5 reader
+  - https://en.wikipedia.org/wiki/X86_calling_conventions#thiscall
+items.extern.abi.thiscall/6 reader
+  - https://learn.microsoft.com/en-us/cpp/cpp/thiscall
+items.extern.abi.efiapi/1 reader
+  * `unsafe extern "efiapi"` — The ABI used for UEFI functions.
+items.extern.abi.efiapi/2 Rust.Syntax.abiStrings
+  * Only available on x86 and ARM targets (32bit and 64bit).
+items.extern.abi.platform-unwind-variants/1 head
+  Like `"C"` and `"system"`, most platform-specific ABI strings also have a
+items.extern.abi.platform-unwind-variants/2 Rust.Syntax.otherAbis
+  * `"aapcs-unwind"`
+items.extern.abi.platform-unwind-variants/3 Rust.Syntax.abiStrings
+  * `"cdecl-unwind"`
+items.extern.abi.platform-unwind-variants/4 Rust.Syntax.otherAbis
+  * `"fastcall-unwind"`
+items.extern.abi.platform-unwind-variants/5 Rust.Syntax.otherAbis
+  * `"stdcall-unwind"`
+items.extern.abi.platform-unwind-variants/6 Rust.Syntax.abiStrings
+  * `"sysv64-unwind"`
+items.extern.abi.platform-unwind-variants/7 Rust.Syntax.otherAbis
+  * `"thiscall-unwind"`
+items.extern.abi.platform-unwind-variants/8 Rust.Syntax.abiStrings
+  * `"win64-unwind"`
+items.extern.variadic.syntax/1 Rust.Written.wrongFunction
+  Functions within external blocks may be made variadic by specifying `...`
+items.extern.variadic.syntax/2 Rust.Grammar.Reference.Name.FunctionParam
+  The variadic parameter may be specified with a pattern.
+items.extern.variadic.syntax/3 reader
+  unsafe extern "C" { unsafe fn foo(...); unsafe fn bar(x: i32, ...);
+items.extern.variadic.syntax/4 reader
+  Warning: The `safe` qualifier should not be used on a function in an
+items.extern.variadic.conventions/1 Rust.Syntax.variadicAbis
+  Variadic parameters can only be specified within `extern` blocks with the
+items.extern.variadic.conventions/2 Rust.Syntax.variadicAbis
+  - `"aapcs"`
+items.extern.variadic.conventions/3 Rust.Syntax.variadicAbis
+  - `"C"`
+items.extern.variadic.conventions/4 Rust.Syntax.variadicAbis
+  - `"cdecl"`
+items.extern.variadic.conventions/5 Rust.Syntax.variadicAbis
+  - `"efiapi"`
+items.extern.variadic.conventions/6 Rust.Syntax.variadicAbis
+  - `"system"`
+items.extern.variadic.conventions/7 Rust.Syntax.variadicAbis
+  - `"sysv64"`
+items.extern.variadic.conventions/8 Rust.Syntax.variadicAbis
+  - `"win64"`
 items.fn.syntax/1 Rust.Grammar.Reference.Name.Function, Rust.Syntax.read
   Function -> FunctionQualifiers `fn` IDENTIFIER GenericParams? `(`
 items.fn.syntax/2 Rust.Grammar.Reference.Name.FunctionQualifiers, Rust.Syntax.read
@@ -1324,6 +2160,190 @@ items.fn.syntax/10 Rust.Grammar.Reference.Name.FunctionParamPattern, Rust.Syntax
   FunctionParamPattern -> PatternNoTopAlt `:` ( Type | `...` )
 items.fn.syntax/11 Rust.Grammar.Reference.Name.FunctionReturnType, Rust.Syntax.read
   FunctionReturnType -> `->` Type
+items.fn.syntax/12 reader
+  Footnote: The `async` qualifier is not allowed in the 2015 edition.
+items.fn.syntax/13 reader
+  Footnote: The `safe` function qualifier is only allowed semantically
+items.fn.syntax/14 reader
+  Footnote: Relevant to editions earlier than Rust 2024: Within `extern`
+items.fn.syntax/15 reader
+  Footnote: Function parameters with only a type are only allowed in an
+items.fn.intro/1 Rust.Written.Signature, Rust.Written.Body
+  A function consists of a block (that's the body of the function), along
+items.fn.intro/2 Rust.Written.Signature, Rust.Written.Body
+  Other than a name, all these are optional.
+items.fn.namespace/1 Rust.Names.collectItem
+  Functions are declared with the keyword `fn` which defines the given name
+items.fn.signature/1 Rust.Written.signatureIn
+  Functions may declare a set of input variables as parameters, through
+items.fn.implicit-return/1 Rust.Written.signatureIn
+  If the output type is not explicitly stated, it is the unit type.
+items.fn.fn-item-type/2 reader
+  For example, this is a simple function:
+items.fn.fn-item-type/3 reader
+  fn answer_to_life_the_universe_and_everything() -> i32 { return 42; }
+items.fn.safety-qualifiers/1 Rust.Written.wrongFunction
+  The `safe` function is semantically only allowed when used in an `extern`
+items.fn.params.intro/2 reader
+  fn first((value, _): (i32, i32)) -> i32 { value }
+items.fn.params.self-pat/1 Rust.Written.selfParam?
+  If the first parameter is a SelfParam, this indicates that the function
+items.fn.params.self-restriction/1 Rust.Written.signatureIn
+  Functions with a self parameter may only appear as an associated function
+items.fn.params.varargs/1 Rust.Written.wrongFunction
+  A parameter with the `...` token indicates a C-variadic function and may
+items.fn.params.varargs/2 Rust.Written.wrongFunction
+  In a function declaration in an `extern` block, the C-variadic parameter
+items.fn.params.varargs/3 reader
+  unsafe extern "C" { unsafe fn f1(...); unsafe fn f2(ap: ...); } unsafe
+items.fn.params.varargs/4 reader
+  unsafe extern "C" fn f(...) {} // ERROR: Missing pattern.
+items.fn.params.varargs/5 reader
+  trait Tr { unsafe extern "C" fn f(...); // ERROR: Missing pattern. }
+items.fn.body.bodyless/1 Rust.Grammar.Reference.Name.Function
+  Functions without a body block are terminated with a semicolon.
+items.fn.body.bodyless/2 Rust.Written.wrongFunction
+  This form may only appear in a trait or external block.
+items.fn.generics.intro/1 Rust.Written.genericsIn
+  A generic function allows one or more parameterized types to appear in
+items.fn.generics.intro/2 Rust.Written.genericsIn
+  Each type parameter must be explicitly declared in an
+items.fn.generics.intro/3 reader
+  // foo is generic over A and B fn foo<A, B>(x: A, y: B) { # }
+items.fn.generics.param-names/1 Rust.Written.envOf
+  Inside the function signature and body, the name of the type parameter
+items.fn.generics.param-bounds/2 reader
+  This is specified using the `where` syntax:
+items.fn.generics.param-bounds/3 reader
+  # use std::fmt::Debug; fn foo<T>(x: T) where T: Debug { # }
+items.fn.generics.mono/2 reader
+  For example, calling the `foo` function here:
+items.fn.generics.mono/3 reader
+  use std::fmt::Debug; fn foo<T>(x: &[T]) where T: Debug { // details
+items.fn.generics.mono/4 reader
+  will instantiate type parameter `T` with `i32`.
+items.fn.generics.explicit-arguments/1 Rust.Written.argsOf
+  The type parameters can also be explicitly supplied in a trailing path
+items.fn.generics.explicit-arguments/2 reader
+  This might be necessary if there is not sufficient context to determine
+items.fn.generics.explicit-arguments/3 reader
+  For example, `mem::size_of::<u32>() == 4`.
+items.fn.extern.intro/1 Rust.Written.abiIn
+  The `extern` function qualifier allows providing function definitions
+items.fn.extern.intro/2 reader
+  extern "ABI" fn foo() { /* ... */ }
+items.fn.extern.def/1 reader
+  These are often used in combination with external block items which
+items.fn.extern.def/2 reader
+  unsafe extern "ABI" { unsafe fn foo(); /* no body */ safe fn bar(); /* no
+items.fn.extern.default-abi/1 Rust.Written.abiIn
+  When `"extern" Abi?*` is omitted from `FunctionQualifiers` in function
+items.fn.extern.default-abi/2 reader
+  For example:
+items.fn.extern.default-abi/3 reader
+  fn foo() {}
+items.fn.extern.default-abi/4 reader
+  is equivalent to:
+items.fn.extern.default-abi/5 reader
+  extern "Rust" fn foo() {}
+items.fn.extern.foreign-call/1 reader
+  Functions can be called by foreign code, and using an ABI that differs
+items.fn.extern.foreign-call/2 reader
+  // Declares a function with the "C" ABI extern "C" fn new_i32() -> i32 {
+items.fn.extern.default-extern/1 Rust.Written.abiIn
+  Just as with external block, when the `extern` keyword is used and the
+items.fn.extern.default-extern/2 reader
+  That is, this:
+items.fn.extern.default-extern/3 reader
+  extern fn new_i32() -> i32 { 0 } let fptr: extern fn() -> i32 = new_i32;
+items.fn.extern.default-extern/4 reader
+  is equivalent to:
+items.fn.extern.default-extern/5 reader
+  extern "C" fn new_i32() -> i32 { 0 } let fptr: extern "C" fn() -> i32 =
+items.fn.extern.unwind.intro/2 Rust.Syntax.abiStrings
+  The `Rust` ABI always permits unwinding, so there is no `Rust-unwind`
+items.fn.extern.custom.intro/1 reader
+  An `extern "custom"` function has an unknown, custom ABI.
+items.fn.extern.custom.intro/2 reader
+  The only way to call such a function is via inline assembly.
+items.fn.extern.custom.intro/3 reader
+  # #[cfg(target_arch = "x86_64")] { # use core::arch::{asm, naked_asm}; #
+items.fn.extern.custom.signature/1 head
+  An `extern "custom"` function must:
+items.fn.extern.custom.signature/2 Rust.Written.wrongFunction
+  - Be `unsafe`.
+items.fn.extern.custom.signature/3 Rust.Written.wrongFunction
+  - Not have any parameters.
+items.fn.extern.custom.signature/4 Rust.Written.wrongFunction
+  - Return the unit type, with the return type either omitted or written
+items.fn.extern.custom.signature/5 reader
+  Note: The rule is syntactic.
+items.fn.extern.custom.signature/6 reader
+  The return type may not be a type alias, even one defined to be the unit
+items.fn.extern.custom.signature/7 reader
+  type Unit = (); #[unsafe(naked)] unsafe extern "custom" fn f() -> Unit {
+items.fn.extern.custom.naked/1 Rust.Written.wrongFunction
+  An `extern "custom"` function definition must be a naked function.
+items.fn.const/1 reader
+  See const functions for the definition of const functions.
+items.fn.async.intro/1 Rust.Grammar.Reference.Name.FunctionQualifiers
+  Functions may be qualified as async, and this can also be combined with
+items.fn.async.intro/2 reader
+  async fn regular_example() { } async unsafe fn unsafe_example() { }
+items.fn.async.desugar-brief/2 reader
+  // Source async fn example(x: &str) -> usize { x.len() }
+items.fn.async.desugar-brief/3 reader
+  is roughly equivalent to:
+items.fn.async.desugar-brief/4 reader
+  # use std::future::Future; // Desugared fn example<'a>(x: &'a str) ->
+items.fn.async.edition2018/1 Rust.Written.wrongFunction
+  Edition 2018: Async functions are only available beginning with Rust
+items.fn.async.safety.intro/1 Rust.Grammar.Reference.Name.FunctionQualifiers
+  It is legal to declare a function that is both async and unsafe.
+items.fn.async.safety.intro/4 reader
+  // Returns a future that, when awaited, dereferences `x`. // // Soundness
+items.fn.async.safety.intro/5 reader
+  Note that this behavior is a consequence of the desugaring to a function
+items.fn.async.safety.intro/6 reader
+  Unsafe is used on an async function in precisely the same way that it is
+items.fn.async.safety.intro/7 reader
+  As in any other unsafe function, these conditions may extend beyond the
+items.fn.async.safety.intro/8 reader
+  This implies that `x` would have to be valid until the future is finished
+items.fn.c-variadic.abi/1 Rust.Written.wrongFunction
+  Except on naked functions, only `extern "C"` and `extern "C-unwind"`
+items.fn.c-variadic.abi/2 reader
+  unsafe fn f(ap: ...) {} // ERROR: Not supported.
+items.fn.c-variadic.abi/3 reader
+  unsafe extern "sysv64" fn f(ap: ...) {} // ERROR: Not supported.
+items.fn.c-variadic.abi/4 Rust.Written.wrongFunction
+  A naked function can accept a variable argument list only if its ABI
+items.fn.c-variadic.abi/5 reader
+  # #[cfg(target_arch = "x86_64")] { /// Computes the dot product of the
+items.fn.c-variadic.safety/1 head
+  When a variable argument list is used in the signature:
+items.fn.c-variadic.safety/2 Rust.Written.wrongFunction
+  - Function definitions must be `unsafe`.
+items.fn.c-variadic.safety/3 Rust.Written.wrongFunction
+  - Function declarations within trait definitions must be `unsafe`.
+items.fn.c-variadic.safety/4 Rust.Written.wrongFunction
+  - Function declarations in `extern` blocks may be `safe`.
+items.fn.c-variadic.safety/5 reader
+  extern "C" fn f(ap: ...) {} // ERROR: Must be `unsafe`.
+items.fn.c-variadic.safety/6 reader
+  trait Tr { extern "C" fn f(ap: ...); // ERROR: Must be `unsafe`. }
+items.fn.c-variadic.safety/7 reader
+  unsafe extern "C" { safe fn f(ap: ...); // OK. }
+items.fn.c-variadic.safety/8 reader
+  Note: For `safe` function declarations in an `extern` block, see the
+items.fn.c-variadic.async/1 Rust.Written.wrongFunction
+  A C-variadic function cannot be `async`.
+items.fn.c-variadic.async/2 reader
+  async unsafe extern "C" fn f(ap: ...) {} // ERROR: Cannot be `async`.
+items.fn.c-variadic.const/1 Rust.Written.wrongFunction
+  A C-variadic function cannot be `const`.
+items.fn.c-variadic.const/2 reader
+  const unsafe extern "C" fn f(ap: ...) {} // ERROR: Cannot be `const`.
 items.generics.syntax/1 Rust.Grammar.Reference.Name.GenericParams, Rust.Syntax.read
   GenericParams -> `<` ( GenericParam (`,` GenericParam)* `,`? )? `>`
 items.generics.syntax/2 Rust.Grammar.Reference.Name.GenericParam, Rust.Syntax.read
@@ -1334,6 +2354,12 @@ items.generics.syntax/4 Rust.Grammar.Reference.Name.TypeParam, Rust.Syntax.read
   TypeParam -> IDENTIFIER ( `:` Bounds? )? ( `=` Type )?
 items.generics.syntax/5 Rust.Grammar.Reference.Name.ConstParam, Rust.Syntax.read
   ConstParam -> `const` IDENTIFIER `:` Type ( `=` ( BlockExpression |
+items.generics.intro/1 Rust.Written.genericsIn
+  Functions, type aliases, structs, enumerations, unions, traits, and
+items.generics.intro/2 Rust.Grammar.Reference.Name.GenericParams
+  These parameters are listed in angle brackets (`<...>`), usually
+items.generics.intro/3 Rust.Grammar.Reference.Name.GenericParams
+  For implementations, which don't have a name, they come directly after
 items.generics.decl-order/1 Rust.Syntax.wrongInParams
   The order of generic parameters is restricted to lifetime parameters and
 items.generics.duplicate-params/1 Rust.Syntax.wrongInParams
@@ -1342,8 +2368,78 @@ items.generics.duplicate-params/2 reader
   Some examples of items with type, const, and lifetime parameters:
 items.generics.duplicate-params/3 reader
   fn foo<'a, T>() {} trait A<U> {} struct Ref<'a, T> where T: 'a { r: &'a T
+items.generics.scope/1 Rust.Written.envOf
+  Generic parameters are in scope within the item definition where they are
+items.generics.scope/2 Rust.Written.envOf
+  They are not in scope for items declared within the body of a function as
+items.generics.scope/3 reader
+  See generic parameter scopes for more details.
+items.generics.builtin-generic-types/1 reader
+  References, raw pointers, arrays, slices, tuples, and function pointers
 items.generics.invalid-lifetimes/1 Rust.Syntax.wrongInParams
   `'_` and `'static` are not valid lifetime parameter names.
+items.generics.const.intro/1 reader
+  Const generic parameters allow items to be generic over constant values.
+items.generics.const.use/1 Rust.Written.head?, Rust.Written.resolve?
+  Const parameters can be used anywhere a const item can be used, with the
+items.generics.const.use/2 head
+  That is, they are allowed in the following places:
+items.generics.const.use/3 Rust.Written.constOf
+  1) As an applied const to any type which forms a part of the signature of
+items.generics.const.use/4 reader
+  2.
+items.generics.const.use/5 Rust.Written.bodyOf, Rust.Written.constOf
+  As part of a const expression used to define an associated const, or as a
+items.generics.const.use/6 reader
+  3.
+items.generics.const.use/7 Rust.Written.pathIn
+  As a value in any runtime expression in the body of any functions in the
+items.generics.const.use/8 reader
+  4.
+items.generics.const.use/9 Rust.Written.constOf
+  As a parameter to any type used in the body of any functions in the item.
+items.generics.const.use/10 reader
+  5.
+items.generics.const.use/11 Rust.Written.fieldsOfData
+  As a part of the type of any fields in the item.
+items.generics.const.use/12 reader
+  // Examples where const generic parameters can be used. // Used in the
+items.generics.const.use/13 reader
+  // Examples where const generic parameters cannot be used. fn foo<const
+items.generics.const.standalone/1 Rust.Written.resolve?
+  As a further restriction, const parameters may only appear as a
+items.generics.const.standalone/2 Rust.Written.constOf
+  In those contexts, they may only be used as a single segment path
+items.generics.const.standalone/3 Rust.Written.resolve?
+  That is, they cannot be combined with other expressions.
+items.generics.const.standalone/4 reader
+  // Examples where const parameters may not be used. // Not allowed to
+items.generics.const.argument/1 Rust.Written.typeOrConst
+  A const argument in a path specifies the const value to use for that
+items.generics.const.argument-const-expr/2 Rust.Grammar.Reference.Name.GenericArgsConst
+  The const expression must be a block expression (surrounded with braces)
+items.generics.const.argument-const-expr/3 reader
+  Note: This syntactic restriction is necessary to avoid requiring infinite
+items.generics.const.argument-const-expr/4 reader
+  struct S<const N: i64>; const C: i64 = 1; fn f<const N: i64>() -> S<N> {
+items.generics.const.argument-const-expr/5 reader
+  Note: In a generic argument list, an inferred const is parsed as an
+items.generics.const.inferred/3 reader
+  fn make_buf<const N: usize>() -> [u8; N] { [0; _] // ^ Infers `N`. } let
+items.generics.const.inferred/4 Rust.Written.constOf
+  Note: An inferred const is not semantically an expression and so is not
+items.generics.const.inferred/5 reader
+  fn f<const N: usize>() -> [u8; N] { [0; _] } let _: [_; 1] = f::<{ _
+items.generics.const.inferred-constraint/1 Rust.Written.constOf
+  The inferred const cannot be used in item signatures.
+items.generics.const.inferred-constraint/2 reader
+  fn f<const N: usize>(x: [u8; N]) -> [u8; _] { x } // ^ ERROR not allowed
+items.generics.const.type-ambiguity/1 Rust.Written.typeOrConst
+  When there is ambiguity if a generic argument could be resolved as either
+items.generics.const.type-ambiguity/2 Rust.Written.argsOf
+  Placing the argument in a block expression can force it to be interpreted
+items.generics.const.type-ambiguity/3 reader
+  type N = u32; struct Foo<const N: usize>; // The following is an error,
 items.generics.where.syntax/1 Rust.Grammar.Reference.Name.WhereClause, Rust.Syntax.read
   WhereClause -> `where` ( WhereClauseItem `,` )* WhereClauseItem?
 items.generics.where.syntax/2 Rust.Grammar.Reference.Name.WhereClauseItem, Rust.Syntax.read
@@ -1352,12 +2448,74 @@ items.generics.where.syntax/3 Rust.Grammar.Reference.Name.LifetimeWhereClauseIte
   LifetimeWhereClauseItem -> Lifetime `:` LifetimeBounds?
 items.generics.where.syntax/4 Rust.Grammar.Reference.Name.TypeBoundWhereClauseItem, Rust.Syntax.read
   TypeBoundWhereClauseItem -> ForLifetimes? Type `:` Bounds?
+items.generics.where.intro/1 Rust.Written.genericsIn
+  Where clauses provide another way to specify bounds on type and lifetime
+items.generics.where.higher-ranked-lifetimes/1 Rust.Written.genericsIn
+  The `for` keyword can be used to introduce higher-ranked lifetimes.
+items.generics.where.higher-ranked-lifetimes/2 Rust.Written.bindersOf
+  It only allows LifetimeParam parameters.
+items.generics.where.higher-ranked-lifetimes/3 reader
+  struct A<T> where T: Iterator, // Could use A<T: Iterator> instead
+items.generics.attributes/1 Rust.Written.genericParams
+  Generic lifetime and type parameters allow attributes on them.
+items.generics.attributes/2 reader
+  There are no built-in attributes that do anything in this position,
+items.generics.attributes/3 reader
+  This example shows using a custom derive attribute to modify the meaning
+items.generics.attributes/4 reader
+  // Assume that the derive for MyFlexibleClone declared
 items.impl.syntax/1 Rust.Grammar.Reference.Name.Implementation, Rust.Syntax.read
   Implementation -> InherentImpl | TraitImpl
 items.impl.syntax/2 Rust.Grammar.Reference.Name.InherentImpl, Rust.Syntax.read
   InherentImpl -> `impl` GenericParams? Type WhereClause? `{`
 items.impl.syntax/3 Rust.Grammar.Reference.Name.TraitImpl, Rust.Syntax.read
   TraitImpl -> `unsafe`? `impl` GenericParams? `!`? TypePath `for` Type
+items.impl.intro/1 Rust.Names.collectImplementation
+  An implementation is an item that associates items with an implementing
+items.impl.intro/2 reader
+  Implementations are defined with the keyword `impl` and contain functions
+items.impl.kinds/1 head
+  There are two types of implementations:
+items.impl.kinds/2 Rust.Names.collectImplementation
+  - inherent implementations
+items.impl.kinds/3 Rust.Names.collectImplementation
+  - trait implementations
+items.impl.inherent.intro/1 Rust.Grammar.Reference.Name.InherentImpl
+  An inherent implementation is defined as the sequence of the `impl`
+items.impl.inherent.implementing-type/1 reader
+  The nominal type is called the implementing type and the associable items
+items.impl.inherent.allowed-items/1 Rust.Written.wrongForm
+  Inherent implementations can contain associated functions (including
+items.impl.inherent.type-alias/1 Rust.Written.wrongForm
+  They cannot contain associated type aliases.
+items.impl.inherent.coherence/3 reader
+  pub mod color { pub struct Color(pub u8, pub u8, pub u8); impl Color {
+items.impl.trait.intro/1 Rust.Grammar.Reference.Name.TraitImpl
+  A trait implementation is defined like an inherent implementation except
+items.impl.trait.implemented-trait/1 reader
+  The trait is known as the implemented trait.
+items.impl.trait.implemented-trait/2 reader
+  The implementing type implements the implemented trait.
+items.impl.trait.safety/1 Rust.Written.wrongImplementation
+  Unsafe traits require the trait implementation to begin with the `unsafe`
+items.impl.trait.safety/2 reader
+  # #[derive(Copy, Clone)] # struct Point {x: f64, y: f64}; # type Surface
+items.impl.trait.orphan-rule.intro/2 reader
+  It prevents conflicting trait implementations across different crates and
+items.impl.trait.orphan-rule.intro/3 reader
+  An orphan implementation is one that implements a foreign trait for a
+items.impl.trait.orphan-rule.intro/4 reader
+  If these were freely allowed, two crates could implement the same trait
+items.impl.trait.orphan-rule.intro/5 reader
+  The orphan rule enables library authors to add new implementations to
+items.impl.trait.orphan-rule.intro/6 reader
+  Without these restrictions, a library couldn't add an implementation like
+items.impl.generics.intro/1 Rust.Written.envOf
+  An implementation can take generic parameters, which can be used in the
+items.impl.generics.intro/2 Rust.Grammar.Reference.Name.Implementation
+  Implementation parameters are written directly after the `impl` keyword.
+items.impl.generics.intro/3 reader
+  # trait Seq<T> { fn dummy(&self, _: T) { } } impl<T> Seq<T> for Vec<T> {
 items.mod.syntax/1 Rust.Grammar.Reference.Name.Module, Rust.Syntax.read
   Module -> `unsafe`? `mod` IDENTIFIER `;` | `unsafe`? `mod` IDENTIFIER `{`
 items.mod.intro/1 reader
@@ -1438,6 +2596,46 @@ items.mod.attributes.intro/2 Rust.Names.collectModule
   They also accept inner attributes: either after `{` for a module with a
 items.static.syntax/1 Rust.Grammar.Reference.Name.StaticItem, Rust.Syntax.read
   StaticItem -> ItemSafety?[^extern-safety] `static` `mut`? IDENTIFIER `:`
+items.static.syntax/2 reader
+  Footnote: The `safe` and `unsafe` function qualifiers are only allowed
+items.static.namespace/1 Rust.Names.collectItem
+  The static declaration defines a static value in the value namespace of
+items.static.init-omission/1 Rust.Written.wrongForm
+  The initializer expression must be omitted in an external block, and must
+items.static.safety-qualifiers/1 Rust.Written.wrongForm
+  The `safe` and `unsafe` qualifiers are semantically only allowed when
+items.static.generics/1 Rust.Written.envOf
+  A static item defined in a generic scope (for example in a blanket or
+items.static.generics/2 Rust.Written.envOf
+  There will not be one item per monomorphization.
+items.static.generics/3 reader
+  This code:
+items.static.generics/4 reader
+  use std::sync::atomic::{AtomicUsize, Ordering}; trait Tr { fn
+items.static.generics/5 reader
+  prints
+items.static.generics/6 reader
+  default_impl: counter was 0 default_impl: counter was 1 blanket_impl:
+items.static.mut.intro/2 reader
+  One of Rust's goals is to make concurrency bugs hard to run into, and
+items.static.mut.safety/2 reader
+  Care should be taken to ensure that modifications to a mutable static are
+items.static.mut.extern/1 reader
+  Mutable statics are still very useful, however.
+items.static.mut.extern/2 reader
+  They can be used with C libraries and can also be bound from C libraries
+items.static.mut.extern/3 reader
+  # fn atomic_add(_: *mut u32, _: u32) -> u32 { 2 } static mut LEVELS: u32
+items.static.alternate/1 reader
+  It can be confusing whether or not you should use a constant item or a
+items.static.alternate/2 reader
+  Constants should, in general, be preferred over statics unless one of the
+items.static.alternate/3 reader
+  * Large amounts of data are being stored.
+items.static.alternate/4 reader
+  * The single-address property of statics is required.
+items.static.alternate/5 reader
+  * Interior mutability is required.
 items.struct.syntax/1 Rust.Grammar.Reference.Name.Struct, Rust.Syntax.read
   Struct -> StructStruct | TupleStruct
 items.struct.syntax/2 Rust.Grammar.Reference.Name.StructStruct, Rust.Syntax.read
@@ -1452,12 +2650,200 @@ items.struct.syntax/6 Rust.Grammar.Reference.Name.TupleFields, Rust.Syntax.read
   TupleFields -> TupleField (`,` TupleField)* `,`?
 items.struct.syntax/7 Rust.Grammar.Reference.Name.TupleField, Rust.Syntax.read
   TupleField -> OuterAttribute* Visibility? Type
+items.struct.intro/1 Rust.Names.collectStruct
+  A struct is a nominal struct type defined with the keyword `struct`.
+items.struct.namespace/1 Rust.Names.collectStruct
+  A struct declaration defines the given name in the type namespace of the
+items.struct.namespace/2 reader
+  An example of a `struct` item and its use:
+items.struct.namespace/3 reader
+  struct Point {x: i32, y: i32} let p = Point {x: 10, y: 11}; let px: i32 =
+items.struct.tuple/1 Rust.Names.collectStruct
+  A tuple struct is a nominal tuple type, and is also defined with the
+items.struct.tuple/2 Rust.Names.collectStruct
+  In addition to defining a type, it also defines a constructor of the same
+items.struct.tuple/4 reader
+  For example:
+items.struct.tuple/5 reader
+  struct Point(i32, i32); let p = Point(10, 11); let px: i32 = match p {
+items.struct.unit/1 Rust.Names.collectStruct
+  A unit-like struct is a struct without any fields, defined by leaving off
+items.struct.unit/2 Rust.Names.collectStruct
+  Such a struct implicitly defines a constant of its type with the same
+items.struct.unit/3 reader
+  For example:
+items.struct.unit/4 reader
+  struct Cookie; let c = [Cookie, Cookie {}, Cookie, Cookie {}];
+items.struct.unit/5 reader
+  is equivalent to
+items.struct.unit/6 reader
+  struct Cookie {} const Cookie: Cookie = Cookie {}; let c = [Cookie,
+items.struct.layout/2 reader
+  One can specify a particular layout using the `repr` attribute.
 items.traits.syntax/1 Rust.Grammar.Reference.Name.Trait, Rust.Syntax.read
   Trait -> `unsafe`? `trait` IDENTIFIER GenericParams? ( `:` Bounds? )?
+items.traits.intro/1 reader
+  A trait describes an abstract interface that types can implement.
+items.traits.intro/2 Rust.Names.collectTrait
+  This interface consists of associated items, which come in three
+items.traits.intro/3 Rust.Names.collectTrait
+  - functions
+items.traits.intro/4 Rust.Names.collectTrait
+  - types
+items.traits.intro/5 Rust.Names.collectTrait
+  - constants
+items.traits.namespace/1 Rust.Names.collectTrait
+  The trait declaration defines a trait in the type namespace of the module
+items.traits.associated-item-namespaces/1 Rust.Names.associate
+  Associated items are defined as members of the trait within their
+items.traits.associated-item-namespaces/2 Rust.Names.associate
+  Associated types are defined in the type namespace.
+items.traits.associated-item-namespaces/3 Rust.Names.associate
+  Associated constants and associated functions are defined in the value
+items.traits.self-param/1 Rust.Written.envOf
+  All traits define an implicit type parameter `Self` that refers to "the
+items.traits.self-param/2 Rust.Written.genericsIn
+  Traits may also contain additional type parameters.
+items.traits.self-param/3 Rust.Written.genericsIn
+  These type parameters, including `Self`, may be constrained by other
+items.traits.impls/1 reader
+  Traits are implemented for specific types through separate
+items.traits.associated-item-decls/1 Rust.Written.wrongFunction
+  Trait functions may omit the function body by replacing it with a
+items.traits.associated-item-decls/4 Rust.Written.wrongForm
+  Similarly, associated constants may omit the equal sign and expression to
+items.traits.associated-item-decls/5 Rust.Written.wrongForm
+  Associated types must never define the type, the type may only be
+items.traits.associated-item-decls/6 reader
+  // Examples of associated trait items with and without definitions. trait
+items.traits.const-fn/1 Rust.Written.wrongFunction
+  Trait functions are not allowed to be `const`.
+items.traits.bounds/1 Rust.Written.genericsIn
+  Generic items may use traits as bounds on their type parameters.
+items.traits.generic/1 Rust.Written.genericsIn
+  Type parameters can be specified for a trait to make it generic.
+items.traits.generic/2 Rust.Written.genericsIn
+  These appear after the trait name, using the same syntax used in generic
+items.traits.generic/3 reader
+  trait Seq<T> { fn len(&self) -> u32; fn elt_at(&self, n: u32) -> T; fn
+items.traits.safety.intro/1 reader
+  Traits items that begin with the `unsafe` keyword indicate that
+items.traits.safety.intro/2 reader
+  It is safe to use a correctly implemented unsafe trait.
+items.traits.safety.intro/3 Rust.Written.wrongImplementation
+  The trait implementation must also begin with the `unsafe` keyword.
+items.traits.safety.intro/4 reader
+  `Sync` and `Send` are examples of unsafe traits.
+items.traits.params.patterns-no-body/1 Rust.Written.isNameOnly
+  Parameters in associated functions without a body only allow IDENTIFIER
+items.traits.params.patterns-no-body/2 Rust.Written.isNameOnly
+  `mut` IDENTIFIER is currently allowed, but it is deprecated and will
+items.traits.params.patterns-no-body/3 reader
+  trait T { fn f1(&self); fn f2(x: Self, _: i32); }
+items.traits.params.patterns-no-body/4 reader
+  trait T { fn f2(&x: &i32); // ERROR: patterns aren't allowed in functions
+items.traits.params.patterns-with-body/2 reader
+  trait T { fn f1((a, b): (i32, i32)) {} // OK: is irrefutable }
+items.traits.params.patterns-with-body/3 reader
+  trait T { fn f1(123: i32) {} // ERROR: pattern is refutable fn
+items.traits.params.pattern-required.edition2018/1 Rust.Syntax.ruleOf
+  Edition 2018: Prior to the 2018 edition, the pattern for an associated
+items.traits.params.pattern-required.edition2018/2 Rust.Syntax.ruleOf
+  // 2015 Edition trait T { fn f(i32); // OK: parameter identifiers are not
+items.traits.params.pattern-required.edition2018/3 Rust.Syntax.ruleOf
+  Beginning in the 2018 edition, patterns are no longer optional.
+items.traits.params.restriction-patterns.edition2018/1 Rust.Written.wrongFunction
+  Edition 2018: Prior to the 2018 edition, parameters in associated
+items.traits.params.restriction-patterns.edition2018/2 Rust.Written.wrongFunction
+  * IDENTIFIER
+items.traits.params.restriction-patterns.edition2018/3 Rust.Written.wrongFunction
+  * `mut` IDENTIFIER
+items.traits.params.restriction-patterns.edition2018/4 Rust.Written.wrongFunction
+  * `_`
+items.traits.params.restriction-patterns.edition2018/5 Rust.Written.wrongFunction
+  * `&` IDENTIFIER
+items.traits.params.restriction-patterns.edition2018/6 Rust.Written.wrongFunction
+  * `&&` IDENTIFIER
+items.traits.params.restriction-patterns.edition2018/7 reader
+  // 2015 Edition trait T { fn f1((a, b): (i32, i32)) {} // ERROR: pattern
+items.traits.params.restriction-patterns.edition2018/8 reader
+  Beginning in 2018, all irrefutable patterns are allowed as described in
+items.traits.associated-visibility.intro/1 Rust.Names.collectOne
+  Trait items syntactically allow a Visibility annotation, but this is
+items.traits.associated-visibility.intro/2 reader
+  This allows items to be parsed with a unified syntax across different
+items.traits.associated-visibility.intro/3 Rust.Syntax.isNonempty
+  As an example, an empty `vis` macro fragment specifier can be used for
+items.traits.associated-visibility.intro/4 reader
+  macro_rules! create_method { ($vis:vis $name:ident) => { $vis fn
 items.type.syntax/1 Rust.Grammar.Reference.Name.TypeAlias, Rust.Syntax.read
   TypeAlias -> `type` IDENTIFIER GenericParams? ( `:` Bounds? )?
+items.type.intro/1 Rust.Names.collectItem
+  A type alias defines a new name for an existing type in the type
+items.type.intro/2 Rust.Grammar.Reference.Name.TypeAlias
+  Type aliases are declared with the keyword `type`.
+items.type.intro/3 reader
+  Every value has a single, specific type, but may implement several
+items.type.intro/4 reader
+  For example, the following defines the type `Point` as a synonym for the
+items.type.intro/5 reader
+  type Point = (u8, u8); let p: Point = (41, 68);
+items.type.constructor-alias/1 Rust.Names.collectItem
+  A type alias to a tuple-struct or unit-struct cannot be used to qualify
+items.type.constructor-alias/2 reader
+  struct MyStruct(u32); use MyStruct as UseAlias; type TypeAlias =
+items.type.associated-type/1 Rust.Written.wrongForm
+  A type alias, when not used as an associated type, must include a Type
+items.type.associated-trait/1 Rust.Written.wrongForm
+  A type alias, when used as an associated type in a trait, must not
+items.type.associated-impl/1 Rust.Written.wrongForm
+  A type alias, when used as an associated type in a trait impl, must
+items.type.deprecated/1 reader
+  Where clauses before the equals sign on a type alias in a trait impl
+items.type.deprecated/2 Rust.Written.wrongForm
+  Where clauses after the equals sign (like `type TypeAlias<T> = Bar<T>
 items.union.syntax/1 Rust.Grammar.Reference.Name.Union, Rust.Syntax.read
   Union -> `union` IDENTIFIER GenericParams? WhereClause? `{` StructFields?
+items.union.intro/1 Rust.Grammar.Reference.Name.Union
+  A union declaration uses the same syntax as a struct declaration, except
+items.union.namespace/1 Rust.Names.collectItem
+  A union declaration defines the given name in the type namespace of the
+items.union.namespace/2 reader
+  #[repr(C)] union MyUnion { f1: u32, f2: f32, }
+items.union.fieldless/1 Rust.Written.wrongForm
+  Unions without any fields are not accepted by the compiler, but can be
+items.union.init.intro/2 reader
+  # union MyUnion { f1: u32, f2: f32 } # let u = MyUnion { f1: 1 };
+items.union.init.result/3 reader
+  # union MyUnion { f1: u32, f2: f32 } # # let u = MyUnion { f1: 1 }; let f
+items.union.fields.read-safety/2 reader
+  # union MyUnion { f1: u32, f2: f32 } # let u = MyUnion { f1: 1 }; #
+items.union.fields.read-safety/3 reader
+  Commonly, code using unions will provide safe wrappers around unsafe
+items.union.pattern.safety/2 reader
+  # union MyUnion { f1: u32, f2: f32 } # fn f(u: MyUnion) { unsafe { match
+items.union.pattern.safety/3 reader
+  Warning: The order in which the subpatterns of a pattern are tested is
+items.union.pattern.safety/4 reader
+  A union field named in a pattern may be read even when the pattern as a
+items.union.pattern.safety/5 reader
+  Reading a union field is undefined behavior unless it holds a valid value
+items.union.pattern.safety/6 reader
+  Nothing else in the pattern can be relied on to prevent the read.
+items.union.pattern.safety/7 reader
+  In particular, when implementing a C-style tagged union, avoid matching
+items.union.pattern.safety/8 reader
+  To read a union field only when a condition holds, test the condition and
+items.union.pattern.safety/9 reader
+  For a C tagged union, match on the tag first and read the union field
+items.union.pattern.safety/10 reader
+  #[repr(u32)] enum Tag { I, F } #[repr(C)] union U { i: i32, f: f32, }
+items.union.ref.borrow/3 reader
+  # union MyUnion { f1: u32, f2: f32 } // ERROR: cannot borrow `u` (via
+items.union.ref.use/1 reader
+  As you could see, in many aspects (except for layouts, safety, and
+items.union.ref.use/2 reader
+  This is also true for many unmentioned aspects of Rust language (such as
 items.use.syntax/1 Rust.Grammar.Reference.Name.UseDeclaration, Rust.Syntax.read
   UseDeclaration -> `use` UseTree `;`
 items.use.syntax/2 Rust.Grammar.Reference.Name.UseTree, Rust.Syntax.read
@@ -2242,6 +3628,10 @@ macro.decl.scope.textual.shadow/1 Rust.Names.World.textual
   It is not an error to define a macro multiple times; the most recent
 macro.decl.scope.textual.shadow/2 reader
   macro_rules! m { (1) => {}; } m!(1); mod inner { m!(1); macro_rules! m {
+macro.decl.scope.textual.function-local/1 Rust.Written.gather
+  Macros can be declared and used locally inside functions as well, and
+macro.decl.scope.textual.function-local/2 reader
+  fn foo() { // m!(); // Error: m is not in scope. macro_rules! m { () =>
 macro.decl.scope.textual.shadow-path-based/1 Rust.Names.seek
   Textual scope name bindings for macros shadow path-based scope bindings
 macro.decl.scope.textual.shadow-path-based/2 reader
@@ -2364,6 +3754,18 @@ macro.decl.scope.macro_export.local_inner_macros/3 reader
   Its use is discouraged in new code.
 macro.decl.scope.macro_export.local_inner_macros/4 reader
   #[macro_export(local_inner_macros)] macro_rules! helped { () => {
+macro.decl.hygiene.intro/1 Rust.Written.atDefinition, Rust.Names.World.siteOf
+  Macros by example have mixed-site hygiene.
+macro.decl.hygiene.intro/2 Rust.Written.atDefinition, Rust.Names.World.siteOf
+  This means that loop labels, block labels, and local variables are looked
+macro.decl.hygiene.intro/3 reader
+  For example:
+macro.decl.hygiene.intro/4 reader
+  let x = 1; fn func() { unreachable!("this is never called") }
+macro.decl.hygiene.intro/5 Rust.Written.variable?, Rust.Written.label?
+  Labels and local variables defined in macro expansion are not shared
+macro.decl.hygiene.intro/6 reader
+  macro_rules! m { (define) => { let x = 1; }; (refer) => { dbg!(x); }; }
 macro.decl.hygiene.crate/1 reader
   A special case is the `$crate` metavariable.
 macro.decl.hygiene.crate/2 Rust.Names.World.crateOfMark
@@ -2452,6 +3854,12 @@ macro.invocation.intro/1 Rust.Names.expandOne
   A macro invocation expands a macro at compile time and replaces the
 macro.invocation.intro/2 head
   Macros may be invoked in the following situations:
+macro.invocation.expr/1 Rust.Written.macroIn, Rust.Written.advance
+  * Expressions and statements
+macro.invocation.pattern/1 Rust.Written.patternIn
+  * Patterns
+macro.invocation.type/1 Rust.Written.typeIn
+  * Types
 macro.invocation.item/1 Rust.Names.Place', Rust.Names.readAt
   * Items including associated items
 macro.invocation.nested/1 Rust.Names.expandAll
@@ -2504,6 +3912,8 @@ names.explicit.item-decl/3 Rust.Names.collectItem
   * External crate declarations
 names.explicit.item-decl/4 Rust.Names.collectUse
   * Use declarations
+names.explicit.item-decl/5 Rust.Names.collectItem, Rust.Written.bodyOf
+  * Function declarations and function parameters
 names.explicit.item-decl/6 Rust.Names.collectItem, Rust.Names.collectEnum
   * Type aliases
 names.explicit.item-decl/7 Rust.Names.collectItem, Rust.Names.collectEnum
@@ -2520,6 +3930,26 @@ names.explicit.item-decl/12 Rust.Names.defineMacro
   * `macro_rules` declarations and matcher metavariables
 names.explicit.item-decl/13 Rust.Names.collectImplementation, Rust.Names.associate
   * Implementation associated items
+names.explicit.expr/1 head
+  * Expressions:
+names.explicit.expr/2 Rust.Written.closureIn
+  * Closure parameters
+names.explicit.expr/3 Rust.Written.conditionsIn
+  * `while let` pattern bindings
+names.explicit.expr/4 Rust.Written.loopIn
+  * `for` pattern bindings
+names.explicit.expr/5 Rust.Written.conditionsIn
+  * `if let` pattern bindings
+names.explicit.expr/6 Rust.Written.matchIn
+  * `match` pattern bindings
+names.explicit.expr/7 Rust.Written.labelIn
+  * Loop labels
+names.explicit.generics/1 Rust.Written.envOf
+  * Generic parameters
+names.explicit.higher-ranked-bounds/1 Rust.Written.bindersOf
+  * Higher ranked trait bounds
+names.explicit.binding/1 Rust.Written.letIn
+  * `let` statement pattern bindings
 names.explicit.macro_use/1 Rust.Names.collectExternCrate
   * The `macro_use` attribute can introduce macro names from another crate
 names.explicit.macro_export/1 Rust.Names.defineMacro
@@ -2550,6 +3980,8 @@ names.implicit.extern-prelude/1 Rust.Names.loadCrate
   * External crates linked by the compiler
 names.implicit.tool-attributes/1 Rust.Names.tools
   * Tool attributes
+names.implicit.lifetime-static/1 Rust.Written.lifeOf
+  * The `'static` lifetime
 names.implicit.root/1 Rust.Names.World.followPath
   Additionally, the crate root module does not have a name, but can be
 names.resolution.intro/1 reader
@@ -2754,6 +4186,10 @@ names.namespaces.kinds/9 Rust.Names.associate
   * Associated type declarations
 names.namespaces.kinds/10 Rust.Names.World.ofLanguage?
   * Built-in types: boolean, numeric, `char`, and `str`
+names.namespaces.kinds/11 Rust.Written.envOf, Rust.Written.head?
+  * Generic type parameters
+names.namespaces.kinds/12 Rust.Written.head?
+  * `Self` type
 names.namespaces.kinds/13 Rust.Names.World.followHead
   * Tool attribute modules
 names.namespaces.kinds/14 head
@@ -2768,10 +4204,18 @@ names.namespaces.kinds/18 Rust.Names.collectStruct
   * Struct constructors
 names.namespaces.kinds/19 Rust.Names.collectEnum
   * Enum variant constructors
+names.namespaces.kinds/20 Rust.Written.head?
+  * `Self` constructors
+names.namespaces.kinds/21 Rust.Written.head?
+  * Generic const parameters
 names.namespaces.kinds/22 Rust.Names.associate
   * Associated const declarations
 names.namespaces.kinds/23 Rust.Names.associate
   * Associated function declarations
+names.namespaces.kinds/24 Rust.Written.variable?
+  * Local bindings — `let`, `if let`, `while let`, `for`, `match` arms,
+names.namespaces.kinds/25 Rust.Written.variable?
+  * Captured closure variables
 names.namespaces.kinds/26 head
   * Macro Namespace
 names.namespaces.kinds/27 Rust.Names.defineMacro
@@ -2780,6 +4224,16 @@ names.namespaces.kinds/28 Rust.Names.World.ofLanguage?
   * Built-in attributes
 names.namespaces.kinds/31 Rust.Names.World.isDerive
   * Derive macros
+names.namespaces.kinds/34 head
+  * Lifetime Namespace
+names.namespaces.kinds/35 Rust.Written.lifetime?
+  * Generic lifetime parameters
+names.namespaces.kinds/36 head
+  * Label Namespace
+names.namespaces.kinds/37 Rust.Written.label?
+  * Loop labels
+names.namespaces.kinds/38 Rust.Written.label?
+  * Block labels
 names.namespaces.kinds/39 reader
   An example of how overlapping names in different namespaces can be used
 names.namespaces.kinds/40 reader
@@ -2982,6 +4436,8 @@ names.scopes.items.module/1 Rust.Names.World.followHead
   The name of an item declared directly in a module has a scope that
 names.scopes.items.module/2 Rust.Names.World.goOn
   These items are also members of the module and can be referred to with a
+names.scopes.items.statement/1 Rust.Written.inBlocks, Rust.Written.gather
+  The name of an item declared as a statement has a scope that extends from
 names.scopes.items.duplicate/1 Rust.Names.World.merged, Rust.Names.World.define
   It is an error to introduce an item with a duplicate name of another item
 names.scopes.items.duplicate/2 reader
@@ -2994,8 +4450,98 @@ names.scopes.items.nested-modules/2 Rust.Names.World.followPath
   A path may be used to refer to an item in another module.
 names.scopes.associated-items.duplicate/1 Rust.Names.World.validated, Rust.Names.World.define
   Similar to items within a module or block, it is an error to introduce an
+names.scopes.pattern-bindings.intro/1 head
+  The scope of a local variable pattern binding depends on where it is
+names.scopes.pattern-bindings.let/1 Rust.Written.statementsIn
+  * `let` statement bindings range from just after the `let` statement
+names.scopes.pattern-bindings.parameter/1 Rust.Written.bodyOf
+  * Function parameter bindings are within the body of the function.
+names.scopes.pattern-bindings.closure/1 Rust.Written.closureIn
+  * Closure parameter bindings are within the closure body.
+names.scopes.pattern-bindings.loop/1 Rust.Written.loopIn
+  * `for` bindings are within the loop body.
+names.scopes.pattern-bindings.let-chains/1 Rust.Written.conditionsIn
+  * `if let` and `while let` bindings are valid in the following conditions
+names.scopes.pattern-bindings.match-arm/1 Rust.Written.matchIn
+  * `match` arms bindings are within the match guard and the match arm
+names.scopes.pattern-bindings.match-guard-let/1 Rust.Written.matchIn, Rust.Written.conditionsIn
+  * `match` guard `let` bindings are valid in the following guard
+names.scopes.pattern-bindings.items/1 Rust.Written.bodyOf, Rust.Written.missingRule
+  Local variable scopes do not extend into item declarations.
+names.scopes.pattern-bindings.shadow/1 Rust.Written.identifierIn
+  Pattern bindings are allowed to shadow any name in scope with the
+names.scopes.pattern-bindings.shadow/2 Rust.Written.nameIn
+  * Const generic parameters
+names.scopes.pattern-bindings.shadow/3 Rust.Written.nameIn
+  * Static items
+names.scopes.pattern-bindings.shadow/4 Rust.Written.nameIn
+  * Const items
+names.scopes.pattern-bindings.shadow/5 Rust.Written.nameIn
+  * Constructors for structs and enums
+names.scopes.pattern-bindings.shadow/6 reader
+  The following example illustrates how local bindings can shadow item
+names.scopes.pattern-bindings.shadow/7 reader
+  fn shadow_example() { // Since there are no local variables in scope yet,
+names.scopes.generic-parameters.param-list/1 Rust.Written.envOf
+  Generic parameters are declared in a GenericParams list.
+names.scopes.generic-parameters.param-list/2 Rust.Written.envOf
+  The scope of a generic parameter is within the item it is declared on.
+names.scopes.generic-parameters.order-independent/1 Rust.Written.envOf
+  All parameters are in scope within the generic parameter list regardless
+names.scopes.generic-parameters.order-independent/2 reader
+  The following shows some examples where a parameter may be referenced
+names.scopes.generic-parameters.order-independent/3 reader
+  // The 'b bound is referenced before it is declared. fn params_scope<'a:
+names.scopes.generic-parameters.bounds/1 Rust.Written.genericsIn
+  Generic parameters are also in scope for type bounds and where clauses,
+names.scopes.generic-parameters.bounds/2 reader
+  # trait SomeTrait<'a, T> {} // The <'a, U> for `SomeTrait` refer to the
+names.scopes.generic-parameters.inner-items/1 Rust.Written.envOf, Rust.Written.missingRule
+  It is an error for items declared inside a function to refer to a generic
+names.scopes.generic-parameters.inner-items/2 reader
+  fn example<T>() { fn inner(x: T) {} // ERROR: can't use generic
+names.scopes.generic-parameters.shadow/1 Rust.Written.wrongGenerics, Rust.Written.bindersOf
+  It is an error to shadow a generic parameter with the exception that
+names.scopes.generic-parameters.shadow/2 reader
+  fn example<'a, T, const N: usize>() { // Items within functions are
+names.scopes.generic-parameters.shadow/3 reader
+  trait SomeTrait<'a, T, const N: usize> { fn example_lifetime<'a>() {} //
+names.scopes.lifetimes.intro/1 Rust.Written.lifetime?, Rust.Written.lifeOf
+  Lifetime parameters are declared in a GenericParams list and
 names.scopes.lifetimes.special/1 Rust.Syntax.wrongInParams
   The `'static` lifetime and placeholder lifetime `'_` have a special
+names.scopes.lifetimes.generic/1 Rust.Written.envOf, Rust.Written.lifeOf
+  Constant and static items and const contexts only ever allow `'static`
+names.scopes.lifetimes.generic/2 Rust.Written.envOf
+  Associated consts do allow referring to lifetimes declared in their trait
+names.scopes.lifetimes.higher-ranked/1 head
+  The scope of a lifetime parameter declared as a higher-ranked trait bound
+names.scopes.lifetimes.higher-ranked/2 Rust.Written.genericsIn
+  * As a TypeBoundWhereClauseItem the declared lifetimes are in scope in
+names.scopes.lifetimes.higher-ranked/3 Rust.Written.traitOf
+  * As a TraitBound the declared lifetimes are in scope within the bound
+names.scopes.lifetimes.higher-ranked/4 Rust.Written.functionType
+  * As a BareFunctionType the declared lifetimes are in scope within the
+names.scopes.lifetimes.higher-ranked/5 reader
+  # trait Trait<'a>{} fn where_clause<T>() // 'a is in scope in both the
+names.scopes.lifetimes.impl-trait/1 Rust.Written.implType
+  Impl trait types can only reference lifetimes declared on a function or
+names.scopes.lifetimes.impl-trait/2 reader
+  # trait Trait1 { # type Item; # } # trait Trait2<'a> {} # # struct
+names.scopes.loop-label.scope/1 Rust.Written.labelIn
+  Loop labels may be declared by a loop expression.
+names.scopes.loop-label.scope/2 Rust.Written.loopIn
+  The scope of a loop label is from the point it is declared till the end
+names.scopes.loop-label.scope/3 Rust.Written.label?, Rust.Written.loopIn
+  The scope does not extend into items, closures, async blocks, const
+names.scopes.loop-label.scope/4 reader
+  'a: for n in 0..3 { if n % 2 == 0 { break 'a; } fn inner() { // Using 'a
+names.scopes.loop-label.shadow/1 Rust.Written.label?
+  Loop labels may shadow labels of the same name in outer scopes.
+names.scopes.loop-label.shadow/2 Rust.Written.label?
+  References to a label refer to the closest definition.
+names.scopes.loop-label.shadow/3 reader
+  // Loop label shadowing example. 'a: for outer in 0..5 { 'a: for inner in
 names.scopes.prelude.intro/1 Rust.Names.World.followHead
   Preludes bring entities into scope of every module.
 names.scopes.prelude.intro/2 Rust.Names.World.followHead
@@ -3020,6 +4566,14 @@ names.scopes.macro_rules/1 reader
   The scope of `macro_rules` macros is described in the Macros By Example
 names.scopes.macro_rules/2 reader
   The behavior depends on the use of the `macro_use` and `macro_export`
+names.scopes.self.intro/1 reader
+  Although `Self` is a keyword with special meaning, it interacts with name
+names.scopes.self.def-scope/1 Rust.Written.envOf
+  The implicit `Self` type in the definition of a struct, [enum], union,
+names.scopes.self.impl-scope/1 Rust.Written.head?
+  The implicit `Self` constructor in the value namespace of an
+names.scopes.self.impl-scope/2 reader
+  // Self type within struct definition. struct Recursive { f1:
 notation.grammar.syntax/1 head
   The following notations are used by the Lexer and Syntax grammar
 notation.grammar.syntax/2 Rust.Grammar.Expr, Rust.Syntax.Matches
@@ -3102,22 +4656,48 @@ paths.expr.syntax/9 Rust.Grammar.Reference.Name.GenericArgsBinding, Rust.Syntax.
   GenericArgsBinding -> TypePathSegment `=` Type
 paths.expr.syntax/10 Rust.Grammar.Reference.Name.GenericArgsBounds, Rust.Syntax.read
   GenericArgsBounds -> TypePathSegment `:` Bounds?
+paths.expr.intro/1 Rust.Written.argsOf
+  Paths in expressions allow for paths with generic arguments to be
+paths.expr.intro/2 reader
+  They are used in various places in expressions and patterns.
 paths.expr.turbofish/1 Rust.Grammar.Reference.Name.PathExprSegment
   The `::` token is required before the opening `<` for generic arguments
 paths.expr.turbofish/2 reader
   This is colloquially known as "turbofish" syntax.
 paths.expr.turbofish/3 reader
   (0..10).collect::<Vec<_>>(); Vec::<u8>::with_capacity(1024);
+paths.expr.complex-const-params/1 Rust.Grammar.Reference.Name.GenericArgsConst, Rust.Written.typeOrConst
+  Const arguments must be surrounded by braces unless they are a literal,
+paths.expr.complex-const-params/2 Rust.Written.constOf
+  An inferred const may not be surrounded by braces.
+paths.expr.complex-const-params/3 reader
+  mod m { pub const C: usize = 1; } const C: usize = m::C; fn f<const N:
+paths.expr.complex-const-params/4 reader
+  fn f<const N: usize>() -> [u8; N] { [0; _] } let _: [_; 1] = f::<{ _
+paths.expr.complex-const-params/5 reader
+  Note: In a generic argument list, an inferred const is parsed as an
 paths.qualified.syntax/1 Rust.Grammar.Reference.Name.QualifiedPathInExpression, Rust.Syntax.read
   QualifiedPathInExpression -> QualifiedPathType (`::` PathExprSegment)+
 paths.qualified.syntax/2 Rust.Grammar.Reference.Name.QualifiedPathType, Rust.Syntax.read
   QualifiedPathType -> `<` Type (`as` TypePath)? `>`
 paths.qualified.syntax/3 Rust.Grammar.Reference.Name.QualifiedPathInType, Rust.Syntax.read
   QualifiedPathInType -> QualifiedPathType (`::` TypePathSegment)+
+paths.qualified.intro/1 Rust.Written.qualified
+  Fully qualified paths allow for disambiguating the path for trait
+paths.qualified.intro/2 Rust.Written.qualified
+  When used in a type specification, it supports using the type syntax
+paths.qualified.intro/3 reader
+  struct S; impl S { fn f() { println!("S"); } } trait T1 { fn f() {
 paths.type.syntax/1 Rust.Grammar.Reference.Name.TypePath, Rust.Syntax.read
   TypePath -> `::`? TypePathSegment (`::` TypePathSegment)*
 paths.type.syntax/2 Rust.Grammar.Reference.Name.TypePathSegment, Rust.Syntax.read
   TypePathSegment -> PathIdentSegment (`::`? GenericArgs)?
+paths.type.intro/1 reader
+  Type paths are used within type definitions, trait bounds, and qualified
+paths.type.turbofish/1 Rust.Grammar.Reference.Name.TypePathSegment
+  Although the `::` token is allowed before the generics arguments, it is
+paths.type.turbofish/2 reader
+  # mod ops { # pub struct Range<T> {f1: T} # pub trait Index<T> {} # pub
 paths.qualifiers.intro/1 reader
   Paths can be denoted with various leading qualifiers to change the
 paths.qualifiers.intro/2 reader
@@ -3150,6 +4730,30 @@ paths.qualifiers.mod-self.trailing/4 reader
   struct S; type Ty = S::self; // ERROR: Structs cannot be parents of
 paths.qualifiers.mod-self.trailing/5 reader
   Note: See items.use.self for additional rules about `self` in `use`
+paths.qualifiers.self-pat/1 Rust.Written.bodyOf, Rust.Written.pathIn
+  In a method body, a path which consists of a single `self` segment
+paths.qualifiers.self-pat/2 reader
+  fn foo() {} fn bar() { self::foo(); } struct S(bool); impl S { fn
+paths.qualifiers.type-self.intro/1 Rust.Written.head?
+  `Self`, with a capital "S", is used to refer to the current type being
+paths.qualifiers.type-self.intro/2 head
+  It may be used in the following situations:
+paths.qualifiers.type-self.trait/1 Rust.Written.envOf
+  * In a trait definition, it refers to the type implementing the trait.
+paths.qualifiers.type-self.impl/1 Rust.Written.envOf
+  * In an implementation, it refers to the type being implemented.
+paths.qualifiers.type-self.impl/2 Rust.Written.head?
+  When implementing a tuple or unit struct, it also refers to the
+paths.qualifiers.type-self.type/1 Rust.Written.envOf
+  * In the definition of a struct, enumeration, or union, it refers to the
+paths.qualifiers.type-self.scope/1 reader
+  The scope of `Self` behaves similarly to a generic parameter; see the
+paths.qualifiers.type-self.allowed-positions/1 Rust.Written.resolve?
+  `Self` can only be used as the first segment, without a preceding `::`.
+paths.qualifiers.type-self.no-generics/1 Rust.Written.wrongArgs?
+  The `Self` path cannot include generic arguments (as in `Self::<i32>`).
+paths.qualifiers.type-self.no-generics/2 reader
+  trait T { type Item; const C: i32; // `Self` will be whatever type that
 paths.qualifiers.super.intro/1 Rust.Names.World.followPath
   `super` in a path resolves to the parent module.
 paths.qualifiers.super.allowed-positions/1 Rust.Names.misplaced?
@@ -3178,14 +4782,142 @@ patterns.syntax/2 Rust.Grammar.Reference.Name.PatternNoTopAlt, Rust.Syntax.read
   PatternNoTopAlt -> PatternWithoutModernRange | ModernRangePattern
 patterns.syntax/3 Rust.Grammar.Reference.Name.PatternWithoutModernRange, Rust.Syntax.read
   PatternWithoutModernRange -> LiteralPattern | IdentifierPattern |
+patterns.syntax/4 reader
+  Footnote: The ObsoleteRangePattern syntax is semantically invalid in the
+patterns.intro/1 Rust.Written.patternIn
+  Patterns are used to match values against structures and to, optionally,
+patterns.intro/2 reader
+  They are also used in variable declarations and parameters for functions
+patterns.intro/3 reader
+  The pattern in the following example does four things:
+patterns.intro/4 reader
+  * Tests if `person` has the `car` field filled with something.
+patterns.intro/5 reader
+  * Tests if the person's `age` field is between 13 and 19, and binds its
+patterns.intro/6 reader
+  * Binds a reference to the `name` field to the variable `person_name`.
+patterns.intro/7 reader
+  * Ignores the rest of the fields of `person`.
+patterns.intro/8 reader
+  The remaining fields can have any value and are not bound to any
+patterns.intro/9 reader
+  # struct Car; # struct Computer; # struct Person { # name: String, # car:
+patterns.use/1 head
+  Patterns are used in:
+patterns.let/1 Rust.Written.letIn
+  * `let` declarations
+patterns.param/1 Rust.Written.patternsIn
+  * Function and closure parameters
+patterns.match/1 Rust.Written.matchIn
+  * `match` expressions
+patterns.if-let/1 Rust.Written.conditionsIn
+  * `if let` expressions
+patterns.while-let/1 Rust.Written.conditionsIn
+  * `while let` expressions
+patterns.for/1 Rust.Written.loopIn
+  * `for` expressions
+patterns.destructure.intro/2 reader
+  Destructuring breaks up a value into its component pieces.
+patterns.destructure.intro/3 reader
+  The syntax used is almost the same as when creating such values.
+patterns.destructure.named-field-shorthand/1 Rust.Written.identifierIn
+  When destructuring a data structure with named (but not numbered) fields,
+patterns.destructure.named-field-shorthand/2 reader
+  # enum Message { # Quit, # WriteString(String), # Move { x: i32, y: i32
+patterns.refutable/3 reader
+  Examples:
+patterns.refutable/4 reader
+  let (x, y) = (1, 2); // "(x, y)" is an irrefutable pattern if let (a, 3)
 patterns.literal.syntax/1 Rust.Grammar.Reference.Name.LiteralPattern, Rust.Syntax.read
   LiteralPattern -> `-`? LiteralExpression
+patterns.literal.intro/2 Rust.Grammar.Reference.Name.LiteralPattern
+  Since negative numbers are not literals, literals in patterns may be
+patterns.literal.refutable/2 reader
+  Examples:
+patterns.literal.refutable/3 reader
+  for i in -2..5 { match i { -1 => println!("It's minus one"), 1 =>
 patterns.ident.syntax/1 Rust.Grammar.Reference.Name.IdentifierPattern, Rust.Syntax.read
   IdentifierPattern -> `ref`? `mut`? IDENTIFIER ( `@` PatternNoTopAlt )?
+patterns.ident.intro/1 Rust.Written.identifierIn
+  Identifier patterns bind the value they match to a variable in the value
+patterns.ident.unique/1 Rust.Written.bind
+  The identifier must be unique within the pattern.
+patterns.ident.scope/1 Rust.Written.variable?
+  The variable will shadow any variables of the same name in scope.
+patterns.ident.scope/2 reader
+  The scope of the new binding depends on the context of where the pattern
+patterns.ident.bare/1 Rust.Written.identifierIn
+  Patterns that consist of only an identifier, possibly with a `mut`, match
+patterns.ident.bare/2 reader
+  This is the most commonly used pattern in variable declarations and
+patterns.ident.bare/3 reader
+  let mut variable = 10; fn sum(x: i32, y: i32) -> i32 { # x + y # }
+patterns.ident.scrutinized/1 Rust.Written.identifierIn
+  To bind the matched value of a pattern to a variable, use the syntax
+patterns.ident.scrutinized/2 reader
+  For example, the following binds the value 2 to `e` (not the entire
+patterns.ident.scrutinized/3 reader
+  let x = 2; match x { e @ 1 ..= 5 => println!("got a range element {}",
+patterns.ident.ref/1 Rust.Written.identifierIn
+  This can be changed to bind to a reference by using the `ref` keyword, or
+patterns.ident.ref/2 reader
+  For example:
+patterns.ident.ref/3 reader
+  # let a = Some(10); match a { None => (), Some(value) => (), } match a {
+patterns.ident.ref/4 reader
+  In the first match expression, the value is copied (or moved).
+patterns.ident.ref/5 reader
+  In the second match, a reference to the same memory location is bound to
+patterns.ident.ref/6 reader
+  This syntax is needed because in destructuring subpatterns the `&`
+patterns.ident.ref/7 reader
+  For example, the following is not valid:
+patterns.ident.ref/8 reader
+  # struct Person { # name: String, # age: u8, # } # let value = Person {
+patterns.ident.ref/9 reader
+  To make it valid, write the following:
+patterns.ident.ref/10 reader
+  # struct Person { # name: String, # age: u8, # } # let value = Person {
+patterns.ident.ref-ignored/1 reader
+  Thus, `ref` is not something that is being matched against.
+patterns.ident.ref-ignored/2 reader
+  Its objective is exclusively to make the matched binding a reference,
+patterns.ident.precedent/1 Rust.Written.nameIn
+  Path patterns take precedence over identifier patterns.
+patterns.ident.precedent/2 reader
+  Note: When a pattern is a single-segment identifier, the grammar is
+patterns.ident.precedent/3 reader
+  This ambiguity can only be resolved after name resolution.
+patterns.ident.precedent/4 reader
+  const EXPECTED_VALUE: u8 = 42; // ^^^^^^^^^^^^^^ That this constant is in
+patterns.ident.constraint/1 Rust.Written.identifierIn
+  It is an error if `ref` or `ref mut` is specified and the identifier
+patterns.ident.binding.intro/3 reader
+  Example:
+patterns.ident.binding.intro/4 reader
+  let x: &Option<i32> = &Some(3); if let Some(y) = x { // y was converted
+patterns.ident.binding.mixed/6 reader
+  Example:
+patterns.ident.binding.mixed/7 reader
+  # struct Person { # name: String, # age: u8, # } # let person = Person{
 patterns.wildcard.syntax/1 Rust.Grammar.Reference.Name.WildcardPattern, Rust.Syntax.read
   WildcardPattern -> `_`
+patterns.wildcard.intro/2 reader
+  It is used to ignore values when they don't matter.
+patterns.wildcard.no-binding/2 reader
+  Examples:
+patterns.wildcard.no-binding/3 reader
+  # let x = 20; let (a, _) = (10, x); // the x is always matched by _ #
 patterns.rest.syntax/1 Rust.Grammar.Reference.Name.RestPattern, Rust.Syntax.read
   RestPattern -> `..`
+patterns.rest.allowed-patterns/1 Rust.Written.itemsIn
+  It may only be used in tuple, tuple struct, and slice patterns, and may
+patterns.rest.allowed-patterns/2 Rust.Written.itemsIn
+  It is also allowed in an identifier pattern for slice patterns only.
+patterns.rest.refutable/2 reader
+  Examples:
+patterns.rest.refutable/3 reader
+  # let words = vec!["a", "b", "c"]; # let slice = &words[..]; match slice
 patterns.range.syntax/1 Rust.Grammar.Reference.Name.ModernRangePattern, Rust.Syntax.read
   ModernRangePattern -> RangeExclusivePattern | RangeInclusivePattern |
 patterns.range.syntax/2 Rust.Grammar.Reference.Name.RangeExclusivePattern, Rust.Syntax.read
@@ -3202,10 +4934,62 @@ patterns.range.syntax/7 Rust.Grammar.Reference.Name.ObsoleteRangePattern, Rust.S
   ObsoleteRangePattern -> RangePatternBound `...` RangePatternBound
 patterns.range.syntax/8 Rust.Grammar.Reference.Name.RangePatternBound, Rust.Syntax.read
   RangePatternBound -> LiteralPattern | PathExpression
+patterns.range.intro/2 reader
+  They comprise a sigil (`..` or `..=`) and a bound on one or both sides.
+patterns.range.intro/3 reader
+  A bound on the left of the sigil is called a lower bound.
+patterns.range.intro/4 reader
+  A bound on the right is called an upper bound.
+patterns.range.exclusive/2 Rust.Grammar.Reference.Name.RangeExclusivePattern
+  It is written as its lower bound, followed by `..`, followed by the upper
+patterns.range.exclusive/3 reader
+  For example, a pattern `'m'..'p'` will match only `'m'`, `'n'` and `'o'`,
+patterns.range.inclusive/2 Rust.Grammar.Reference.Name.RangeInclusivePattern
+  It is written as its lower bound, followed by `..=`, followed by the
+patterns.range.inclusive/3 reader
+  For example, a pattern `'m'..='p'` will match only the values `'m'`,
+patterns.range.from/2 Rust.Grammar.Reference.Name.RangeFromPattern
+  It is written as its lower bound followed by `..`.
+patterns.range.from/3 reader
+  For example, `1..` will match any integer greater than or equal to 1,
+patterns.range.to-exclusive/2 Rust.Grammar.Reference.Name.RangeToExclusivePattern
+  It is written as `..` followed by the upper bound.
+patterns.range.to-exclusive/3 reader
+  For example, `..10` will match any integer less than 10, such as 9, 1, 0,
+patterns.range.to-inclusive/2 Rust.Grammar.Reference.Name.RangeToInclusivePattern
+  It is written as `..=` followed by the upper bound.
+patterns.range.to-inclusive/3 reader
+  For example, `..=10` will match any integer less than or equal to 10,
+patterns.range.bound/1 head
+  A bound is written as one of:
+patterns.range.bound/2 Rust.Written.boundIn
+  * A character, byte, integer, or float literal.
+patterns.range.bound/3 Rust.Written.boundIn
+  * A `-` followed by an integer or float literal.
+patterns.range.bound/4 Rust.Written.boundIn
+  * A path.
+patterns.range.bound/5 reader
+  Note: We syntactically accept more than this for a RangePatternBound.
+patterns.range.bound/6 reader
+  We later reject the other things semantically.
+patterns.range.float-restriction/2 reader
+  Examples:
+patterns.range.float-restriction/3 reader
+  # let c = 'f'; let valid_variable = match c { 'a'..='z' => true,
+patterns.range.constraint-slice/1 Rust.Written.itemsIn
+  RangeFromPattern cannot be used as a top-level pattern for subpatterns in
+patterns.range.constraint-slice/2 reader
+  For example, the pattern `[1.., _]` is not a valid pattern.
 patterns.range.edition2021/1 Rust.Syntax.ruleOf
   Edition 2021: Before the 2021 edition, range patterns with both a lower
 patterns.ref.syntax/1 Rust.Grammar.Reference.Name.ReferencePattern, Rust.Syntax.read
   ReferencePattern -> (`&`|`&&`) `mut`? PatternWithoutModernRange
+patterns.ref.intro/2 reader
+  For example, these two matches on `x: &i32` are equivalent:
+patterns.ref.intro/3 reader
+  let int_reference = &3; let a = match *int_reference { 0 => "zero", _ =>
+patterns.ref.ref-ref/1 Rust.Written.patternIn
+  The grammar production for reference patterns has to match the token `&&`
 patterns.struct.syntax/1 Rust.Grammar.Reference.Name.StructPattern, Rust.Syntax.read
   StructPattern -> PathInExpression `{` StructPatternElements? `}`
 patterns.struct.syntax/2 Rust.Grammar.Reference.Name.StructPatternElements, Rust.Syntax.read
@@ -3216,22 +5000,90 @@ patterns.struct.syntax/4 Rust.Grammar.Reference.Name.StructPatternField, Rust.Sy
   StructPatternField -> OuterAttribute* ( TUPLE_INDEX `:` Pattern |
 patterns.struct.syntax/5 Rust.Grammar.Reference.Name.StructPatternEtCetera, Rust.Syntax.read
   StructPatternEtCetera -> `..`
+patterns.struct.ignore-rest/1 Rust.Written.structIn
+  On a struct pattern, the fields are referenced by name, index (in the
+patterns.struct.ignore-rest/2 reader
+  # struct Point { # x: u32, # y: u32, # } # let s = Point {x: 1, y: 1}; #
+patterns.struct.binding-shorthand/1 Rust.Written.identifierIn
+  The IDENTIFIER syntax matches any value and binds it to a variable with
+patterns.struct.binding-shorthand/2 Rust.Written.identifierIn
+  It is a shorthand for `fieldname: fieldname`.
+patterns.struct.binding-shorthand/3 Rust.Written.identifierIn
+  The `ref` and `mut` qualifiers can be included with the behavior as
+patterns.struct.binding-shorthand/4 reader
+  # struct Struct { # a: i32, # b: char, # c: bool, # } # let struct_value
+patterns.struct.namespace/1 Rust.Written.structIn
+  A struct pattern matches against the struct, union, or enum variant whose
+patterns.struct.namespace/2 reader
+  See patterns.tuple-struct.namespace for more details.
 patterns.tuple-struct.syntax/1 Rust.Grammar.Reference.Name.TupleStructPattern, Rust.Syntax.read
   TupleStructPattern -> PathInExpression `(` TupleStructItems? `)`
 patterns.tuple-struct.syntax/2 Rust.Grammar.Reference.Name.TupleStructItems, Rust.Syntax.read
   TupleStructItems -> Pattern ( `,` Pattern )* `,`?
+patterns.tuple-struct.namespace/1 Rust.Written.patternIn
+  A tuple struct pattern matches against the tuple struct or tuple-like
+patterns.tuple-struct.namespace/2 reader
+  Note: Conversely, a struct pattern for a tuple struct or tuple-like enum
+patterns.tuple-struct.namespace/3 reader
+  enum E1 { V(u16) } enum E2 { V(u32) } // Import `E1::V` from the type
+patterns.tuple-struct.namespace/4 reader
+  The Lang team has made certain decisions, such as in PR #138458, that
+patterns.tuple-struct.namespace/5 reader
+  It might be prudent to not intentionally rely on this nuance in your
 patterns.tuple.syntax/1 Rust.Grammar.Reference.Name.TuplePattern, Rust.Syntax.read
   TuplePattern -> `(` TuplePatternItems? `)`
 patterns.tuple.syntax/2 Rust.Grammar.Reference.Name.TuplePatternItems, Rust.Syntax.read
   TuplePatternItems -> Pattern `,` | RestPattern | Pattern (`,` Pattern)+
+patterns.tuple.rest-syntax/1 Rust.Grammar.Reference.Name.TuplePatternItems
+  The form `(..)` with a single RestPattern is a special form that does not
+patterns.tuple.refutable/2 reader
+  An example of using tuple patterns:
+patterns.tuple.refutable/3 reader
+  let pair = (10, "ten"); let (a, b) = pair; assert_eq!(a, 10);
 patterns.paren.syntax/1 Rust.Grammar.Reference.Name.GroupedPattern, Rust.Syntax.read
   GroupedPattern -> `(` Pattern `)`
+patterns.paren.intro/1 Rust.Grammar.Reference.Name.GroupedPattern
+  Enclosing a pattern in parentheses can be used to explicitly control the
+patterns.paren.intro/2 reader
+  For example, a reference pattern next to a range pattern such as `&0..=5`
+patterns.paren.intro/3 reader
+  let int_reference = &3; match int_reference { &(0..=5) => (), _ => (), }
 patterns.slice.syntax/1 Rust.Grammar.Reference.Name.SlicePattern, Rust.Syntax.read
   SlicePattern -> `[` SlicePatternItems? `]`
 patterns.slice.syntax/2 Rust.Grammar.Reference.Name.SlicePatternItems, Rust.Syntax.read
   SlicePatternItems -> Pattern (`,` Pattern)* `,`?
+patterns.slice.intro/2 reader
+  // Fixed size let arr = [1, 2, 3]; match arr { [1, _, _] => "starts with
+patterns.slice.intro/3 reader
+  // Dynamic size let v = vec![1, 2, 3]; match v[..] { [a, b] => { /* this
+patterns.slice.restriction/1 Rust.Written.itemsIn
+  Within a slice, a range pattern without both lower and upper bound must
+patterns.slice.restriction/2 reader
+  A range pattern with both lower and upper bound, like `a..=b`, is not
 patterns.path.syntax/1 Rust.Grammar.Reference.Name.PathPattern, Rust.Syntax.read
   PathPattern -> PathExpression
+patterns.or/1 Rust.Written.alternativesIn
+  Or-patterns are patterns that match on one of two or more sub-patterns
+patterns.or/2 Rust.Grammar.Reference.Name.Pattern
+  They can nest arbitrarily.
+patterns.or/3 Rust.Grammar.Reference.Name.Pattern
+  Syntactically, or-patterns are allowed in any of the places where other
+patterns.constraints.pattern/1 head
+  1) Given a pattern `p | q` at some depth for some arbitrary patterns `p`
+patterns.constraints.pattern/3 Rust.Written.alternativesIn
+  + the same set of bindings are not introduced in `p` and `q`, or
+patterns.precedence/1 reader
+  As shown elsewhere in this chapter, there are several types of patterns
+patterns.precedence/2 reader
+  Or-patterns always have the lowest-precedence.
+patterns.precedence/3 reader
+  This allows us to reserve syntactic space for a possible future type
+patterns.precedence/4 reader
+  For example, `x @ A(..)
+patterns.precedence/5 reader
+  | B(..)` will result in an error that `x` is not bound in all patterns.
+patterns.precedence/6 reader
+  `&A(x) | B(x)` will result in a type mismatch between `x` in the
 shebang.intro/1 reader
   A shebang is an optional line that is typically used in Unix-like systems
 shebang.syntax/1 Rust.Grammar.Reference.Name.SHEBANG, Rust.Lexer.pieces
@@ -3260,14 +5112,44 @@ shebang.position/1 Rust.Lexer.charactersOf
   The shebang may appear immediately at the start of the file or after the
 statement.syntax/1 Rust.Grammar.Reference.Name.Statement, Rust.Syntax.read
   Statement -> `;` | Item | LetStatement | ExpressionStatement |
+statement.intro/1 Rust.Written.Block
+  A statement is a component of a block, which is in turn a component of an
+statement.kind/1 Rust.Written.Stmt
+  Rust has two kinds of statement: declaration statements and expression
+statement.decl/1 Rust.Written.gather, Rust.Written.letIn
+  A declaration statement is one that introduces one or more names into the
+statement.decl/2 Rust.Written.gather, Rust.Written.letIn
+  The declared names may denote new variables or new items.
+statement.decl/3 Rust.Written.gather
+  The two kinds of declaration statements are item declarations and `let`
+statement.item.intro/1 Rust.Written.gather
+  An item declaration statement has a syntactic form identical to an item
+statement.item.scope/1 Rust.Written.inBlocks, Rust.Written.blockOf
+  Declaring an item within a statement block restricts its scope to the
+statement.item.associated-scope/2 Rust.Written.gather
+  It is otherwise identical in meaning to declaring the item inside a
+statement.item.outer-generics/1 Rust.Written.envOf, Rust.Written.bodyOf
+  There is no implicit capture of the containing function's generic
+statement.item.outer-generics/2 reader
+  For example, `inner` may not access `outer_var`.
+statement.item.outer-generics/3 reader
+  fn outer() { let outer_var = true; fn inner() { /* outer_var is not in
 statement.let.syntax/1 Rust.Grammar.Reference.Name.LetStatement, Rust.Syntax.read
   LetStatement -> OuterAttribute* `let` PatternNoTopAlt ( `:` Type )? ( `=`
+statement.let.intro/1 Rust.Written.letIn
+  A `let` statement introduces a new set of variables, given by a pattern.
+statement.let.intro/2 Rust.Written.letIn
+  The pattern is followed optionally by a type annotation and then either
+statement.let.scope/1 Rust.Written.statementsIn
+  Any variables introduced by a variable declaration are visible from the
 statement.expr.syntax/1 Rust.Grammar.Reference.Name.ExpressionStatement, Rust.Syntax.read
   ExpressionStatement -> ExpressionWithoutBlock `;` | ExpressionWithBlock
 statement.expr.restriction-semicolon/1 Rust.Grammar.Reference.Name.ExpressionStatement
   An expression that consists of only a block expression or control flow
 statement.expr.restriction-semicolon/2 Rust.Syntax.beginsStatement, Rust.Syntax.grow; issue rust-blocks-that-end-statements
   This can cause an ambiguity between it being parsed as a standalone
+statement.attribute/1 Rust.Written.attributedStatement
+  Statements accept outer attributes.
 lex.token.syntax/1 Rust.Grammar.Reference.Name.Token, Rust.Lexer.pieces
   Token -> RESERVED_TOKEN | RAW_IDENTIFIER | CHAR_LITERAL | STRING_LITERAL
 lex.token.intro/1 Rust.Grammar.Reference.Name.Token
@@ -3704,12 +5586,134 @@ bound.syntax/7 Rust.Grammar.Reference.Name.UseBoundGenericArgs, Rust.Syntax.read
   UseBoundGenericArgs -> `<` `>` | `<` ( UseBoundGenericArg `,`)*
 bound.syntax/8 Rust.Grammar.Reference.Name.UseBoundGenericArg, Rust.Syntax.read
   UseBoundGenericArg -> Lifetime | IDENTIFIER | `Self`
+bound.intro/1 Rust.Written.boundOf
+  Trait and lifetime bounds provide a way for generic items to restrict
+bound.intro/2 Rust.Written.genericsIn
+  Bounds can be provided on any type in a where clause.
+bound.intro/3 head
+  There are also shorter forms for certain common cases:
+bound.satisfaction/3 reader
+  For example, given `Ty: Trait`
+bound.satisfaction/8 reader
+  # type Surface = i32; trait Shape { fn draw(&self, surface: Surface); fn
+bound.special/4 reader
+  struct A<'a, T> where i32: Default, // Allowed, but not useful i32:
+bound.trait-object/1 Rust.Written.typeIn
+  Trait and lifetime bounds are also used to name trait objects.
+bound.sized/1 Rust.Written.wrongBounds?
+  `?` is only used to relax the implicit `Sized` trait bound for type
+bound.sized/2 Rust.Written.wrongBounds?
+  `?Sized` may not be used as a bound for other types.
+bound.lifetime.intro/1 Rust.Written.genericsIn
+  Lifetime bounds can be applied to types or to other lifetimes.
+bound.lifetime.outlive-lifetime/3 reader
+  fn f<'a, 'b>(x: &'a i32, mut y: &'b i32) where 'a: 'b { y = x; // &'a i32
 bound.higher-ranked.syntax/1 Rust.Grammar.Reference.Name.ForLifetimes, Rust.Syntax.read
   ForLifetimes -> `for` GenericParams
+bound.higher-ranked.intro/1 Rust.Written.bindersOf
+  Trait bounds may be higher ranked over lifetimes.
+bound.higher-ranked.intro/3 reader
+  For example, a bound such as `for<'a> &'a T: PartialEq<i32>` would
+bound.higher-ranked.intro/4 reader
+  # struct T; impl<'a> PartialEq<i32> for &'a T { // ... # fn eq(&self,
+bound.higher-ranked.intro/5 reader
+  and could then be used to compare a `&'a T` with any lifetime to an
+bound.higher-ranked.intro/6 reader
+  Only a higher-ranked bound can be used here, because the lifetime of the
+bound.higher-ranked.intro/7 reader
+  fn call_on_ref_zero<F>(f: F) where for<'a> F: Fn(&'a i32) { let zero = 0;
+bound.higher-ranked.trait/1 Rust.Written.traitOf
+  Higher-ranked lifetimes may also be specified just before the trait: the
+bound.higher-ranked.trait/2 reader
+  This function is equivalent to the last one.
+bound.higher-ranked.trait/3 reader
+  fn call_on_ref_zero<F>(f: F) where F: for<'a> Fn(&'a i32) { let zero = 0;
+bound.use/1 Rust.Written.wrongBounds?
+  Certain bounds lists may include a `use<..>` bound to control which
+bound.use/2 reader
+  See precise capturing for more details.
+type.kinds/1 reader
+  The list of types is:
+type.kinds/2 reader
+  * Primitive types:
+type.kinds/3 reader
+  * Boolean — `bool`
+type.kinds/4 reader
+  * Numeric — integer and float
+type.kinds/5 reader
+  * `char`
+type.kinds/6 reader
+  * `str`
+type.kinds/7 reader
+  * Never — `!` — a type with no values
+type.kinds/8 reader
+  * Sequence types:
+type.kinds/9 reader
+  * Tuple
+type.kinds/10 reader
+  * Array
+type.kinds/11 reader
+  * Slice
+type.kinds/12 reader
+  * User-defined types:
+type.kinds/13 reader
+  * Struct
+type.kinds/14 reader
+  * Enum
+type.kinds/15 reader
+  * Union
+type.kinds/16 reader
+  * Function types:
+type.kinds/17 reader
+  * Functions
+type.kinds/18 reader
+  * Closures
+type.kinds/19 reader
+  * Pointer types:
+type.kinds/20 reader
+  * References
+type.kinds/21 reader
+  * Raw pointers
+type.kinds/22 reader
+  * Function pointers
+type.kinds/23 reader
+  * Trait types:
+type.kinds/24 reader
+  * Trait objects
+type.kinds/25 reader
+  * Impl trait
 type.name.syntax/1 Rust.Grammar.Reference.rule, Rust.Syntax.read
   Type -> TypeNoBounds | ImplTraitType | TraitObjectType
 type.name.syntax/2 Rust.Grammar.Reference.Name.TypeNoBounds, Rust.Syntax.read
   TypeNoBounds -> ParenthesizedType | ImplTraitTypeOneBound |
+type.name.intro/1 Rust.Written.typeIn
+  A type expression as defined in the Type grammar rule above is the syntax
+type.name.intro/2 head
+  It may refer to:
+type.name.sequence/1 Rust.Written.Ty.tuple, Rust.Written.Ty.array, Rust.Written.Ty.slice
+  * Sequence types (tuple, array, slice).
+type.name.path/1 head
+  * Type paths which can reference:
+type.name.path/2 Rust.Written.pathType
+  * Primitive types (boolean, numeric, `char`, `str`).
+type.name.path/3 Rust.Written.pathType
+  * Paths to an item (struct, enum, union, type alias, trait).
+type.name.path/4 Rust.Written.pathType
+  * `Self` path where `Self` is the implementing type.
+type.name.path/5 Rust.Written.pathType
+  * Generic type parameters.
+type.name.pointer/1 Rust.Written.Ty.reference, Rust.Written.Ty.pointer, Rust.Written.Ty.function
+  * Pointer types (reference, raw pointer, function pointer).
+type.name.inference/1 Rust.Written.Ty.inferred
+  * The inferred type which asks the compiler to determine the type.
+type.name.grouped/1 Rust.Written.typeIn
+  * Parentheses which are used for disambiguation.
+type.name.trait/1 Rust.Written.Ty.object, Rust.Written.implType
+  * Trait types: Trait objects and impl trait.
+type.name.never/1 Rust.Written.Ty.never
+  * The never type.
+type.name.macro-expansion/1 Rust.Written.typeIn
+  * Macros which expand to a type expression.
 type.name.parenthesized.syntax/1 Rust.Grammar.Reference.Name.ParenthesizedType, Rust.Syntax.read
   ParenthesizedType -> `(` Type `)`
 type.name.parenthesized.intro/1 reader
@@ -3720,8 +5724,28 @@ type.name.parenthesized.intro/3 Rust.Grammar.Reference.Name.ParenthesizedType
   For example, the `+` operator for type boundaries within a reference type
 type.name.parenthesized.intro/4 reader
   Grammar rules that require this disambiguation use the TypeNoBounds rule
+type.name.parenthesized.intro/5 reader
+  # use std::any::Any; type T<'a> = &'a (dyn Any + Send);
 type.array.syntax/1 Rust.Grammar.Reference.Name.ArrayType, Rust.Syntax.read
   ArrayType -> `[` Type `;` Expression `]`
+type.array.intro/2 Rust.Grammar.Reference.Name.ArrayType
+  The array type is written as `[T; N]`.
+type.array.constraint/2 reader
+  Examples:
+type.array.constraint/3 reader
+  // A stack-allocated array let array: [i32; 3] = [1, 2, 3]; // A
+type.enum.declaration/1 Rust.Names.collectEnum
+  An `enum` item declares both the type and a number of variants, each of
+type.enum.name/1 Rust.Written.pathType
+  Enum types cannot be denoted structurally as types, but must be denoted
+type.enum.name/2 reader
+  Footnote: The `enum` type is analogous to a `data` constructor
+type.fn-item.name/1 reader
+  There is no syntax that directly refers to a function item type, but the
+type.fn-item.name/3 reader
+  fn foo<T>() { } let x = &mut foo::<i32>; *x = foo::<u32>; //~ ERROR
+type.fn-item.coercion/2 reader
+  # let want_i32 = false; # fn foo<T>() { } // `foo_ptr_1` has function
 type.fn-pointer.syntax/1 Rust.Grammar.Reference.Name.BareFunctionType, Rust.Syntax.read
   BareFunctionType -> ForLifetimes? FunctionTypeQualifiers `fn` `(`
 type.fn-pointer.syntax/2 Rust.Grammar.Reference.Name.FunctionTypeQualifiers, Rust.Syntax.read
@@ -3736,30 +5760,318 @@ type.fn-pointer.syntax/6 Rust.Grammar.Reference.Name.MaybeNamedParam, Rust.Synta
   MaybeNamedParam -> OuterAttribute* ( ( IDENTIFIER | `_` ) `:` )? Type
 type.fn-pointer.syntax/7 Rust.Grammar.Reference.Name.MaybeNamedFunctionParametersVariadic, Rust.Syntax.read
   MaybeNamedFunctionParametersVariadic -> ( MaybeNamedParam `,` )*
+type.fn-pointer.intro/2 reader
+  An example where `Binop` is defined as a function pointer type:
+type.fn-pointer.intro/3 reader
+  fn add(x: i32, y: i32) -> i32 { x + y } let mut x = add(5,7); type Binop
+type.fn-pointer.constraint-variadic/1 Rust.Written.functionType
+  For the function to be variadic, its `extern` ABI must be one of those
+type.fn-pointer.extern-custom/1 Rust.Written.functionType
+  An `extern "custom"` function pointer must follow the rules in
 type.impl-trait.syntax/1 Rust.Grammar.Reference.Name.ImplTraitType, Rust.Syntax.read
   ImplTraitType -> `impl` Bounds?
 type.impl-trait.syntax/2 Rust.Grammar.Reference.Name.ImplTraitTypeOneBound, Rust.Syntax.read
   ImplTraitTypeOneBound -> `impl` TraitBound?
+type.impl-trait.intro/1 reader
+  `impl Trait` provides ways to specify unnamed but concrete types that
+type.impl-trait.intro/2 Rust.Written.implType
+  It can appear in two sorts of places: argument position (where it can act
+type.impl-trait.intro/3 reader
+  trait Trait {} # impl Trait for () {} // argument position: anonymous
+type.impl-trait.bounds/1 Rust.Written.wrongBounds?
+  There must be at least one trait bound, no more than one `use<..>` bound,
+type.impl-trait.param.intro/1 reader
+  Note: This is often called "impl Trait in argument position".
+type.impl-trait.param.intro/2 reader
+  (The term "parameter" is more correct here, but "impl Trait in argument
+type.impl-trait.param.intro/3 Rust.Written.implType
+  Functions can use `impl` followed by a set of trait bounds to declare a
+type.impl-trait.param.intro/5 reader
+  For example, these two forms are almost equivalent:
+type.impl-trait.param.intro/6 reader
+  trait Trait {} // generic type parameter fn with_generic_type<T:
+type.impl-trait.param.generic/1 Rust.Written.implType, Rust.Written.signatureIn
+  That is, `impl Trait` in argument position is syntactic sugar for a
+type.impl-trait.param.generic/2 reader
+  Note: For function parameters, generic type parameters and `impl Trait`
+type.impl-trait.param.generic/3 reader
+  With a generic parameter such as `<T: Trait>`, the caller has the option
+type.impl-trait.param.generic/4 reader
+  Changing a parameter from either one to the other can constitute a
+type.impl-trait.return.intro/1 reader
+  Note: This is often called "impl Trait in return position".
+type.impl-trait.return.constraint-body/2 reader
+  `impl Trait` in return position allows a function to return an unboxed
+type.impl-trait.return.constraint-body/3 reader
+  This is particularly useful with closures and iterators.
+type.impl-trait.return.constraint-body/4 reader
+  For example, closures have a unique, un-writable type.
+type.impl-trait.return.constraint-body/5 reader
+  Previously, the only way to return a closure from a function was to use a
+type.impl-trait.return.constraint-body/6 reader
+  fn returns_closure() -> Box<dyn Fn(i32) -> i32> { Box::new(|x| x + 1) }
+type.impl-trait.return.constraint-body/7 reader
+  This could incur performance penalties from heap allocation and dynamic
+type.impl-trait.return.constraint-body/8 reader
+  It wasn't possible to fully specify the type of the closure, only to use
+type.impl-trait.return.constraint-body/9 reader
+  That means that the trait object is necessary.
+type.impl-trait.return.constraint-body/10 reader
+  However, with `impl Trait`, it is possible to write this more simply:
+type.impl-trait.return.constraint-body/11 reader
+  fn returns_closure() -> impl Fn(i32) -> i32 { |x| x + 1 }
+type.impl-trait.return.constraint-body/12 reader
+  which also avoids the drawbacks of using a boxed trait object.
+type.impl-trait.return.constraint-body/13 reader
+  Similarly, the concrete types of iterators could become very complex,
+type.impl-trait.return.constraint-body/14 reader
+  Returning `impl Iterator` means that a function only exposes the
+type.impl-trait.generic-capture.precise.use/3 reader
+  E.g.:
+type.impl-trait.generic-capture.precise.use/4 reader
+  fn capture<'a, 'b, T>(x: &'a (), y: T) -> impl Sized + use<'a, T> { //
+type.impl-trait.generic-capture.precise.constraint-single/1 Rust.Written.wrongUse?, Rust.Written.wrongBounds?
+  Currently, only one `use<..>` bound may be present in a bounds list, all
+type.impl-trait.generic-capture.precise.constraint-lifetime/1 Rust.Written.wrongUse?
+  Within the `use<..>` bound, any lifetime parameters present must appear
+type.impl-trait.generic-capture.precise.constraint-param-impl-trait/1 Rust.Written.wrongUse?
+  Because all in-scope type parameters must be included by name, a
+type.impl-trait.generic-capture.precise.constraint-in-trait/1 Rust.Written.wrongUse?
+  Any `use<..>` bound that is present in an associated function in a trait
+types/impl-trait.differences-between-generics-and-impl-trait-in-return-position/1 reader
+  In argument position, `impl Trait` is very similar in semantics to a
+types/impl-trait.differences-between-generics-and-impl-trait-in-return-position/2 reader
+  However, there are significant differences between the two in return
+types/impl-trait.differences-between-generics-and-impl-trait-in-return-position/3 reader
+  With `impl Trait`, unlike with a generic type parameter, the function
+types/impl-trait.differences-between-generics-and-impl-trait-in-return-position/4 reader
+  The function:
+types/impl-trait.differences-between-generics-and-impl-trait-in-return-position/5 reader
+  # trait Trait {} fn foo<T: Trait>() -> T { // ... # panic!() }
+types/impl-trait.differences-between-generics-and-impl-trait-in-return-position/6 reader
+  allows the caller to determine the return type, `T`, and the function
+types/impl-trait.differences-between-generics-and-impl-trait-in-return-position/7 reader
+  The function:
+types/impl-trait.differences-between-generics-and-impl-trait-in-return-position/8 reader
+  # trait Trait {} # impl Trait for () {} fn foo() -> impl Trait { // ... }
+types/impl-trait.differences-between-generics-and-impl-trait-in-return-position/9 reader
+  doesn't allow the caller to determine the return type.
+types/impl-trait.differences-between-generics-and-impl-trait-in-return-position/10 reader
+  Instead, the function chooses the return type, but only promises that it
+type.impl-trait.constraint/1 Rust.Written.implType
+  `impl Trait` can only appear as a parameter or return type of a
+type.impl-trait.constraint/2 Rust.Written.implType
+  It cannot be the type of a `let` binding, field type, or appear inside a
 type.inferred.syntax/1 Rust.Grammar.Reference.Name.InferredType, Rust.Syntax.read
   InferredType -> `_`
+type.inferred.intro/2 reader
+  Example: The inferred type is often used in generic arguments:
+type.inferred.intro/3 reader
+  let x: Vec<_> = (0..10).collect();
+type.inferred.constraint/1 Rust.Written.typeIn
+  The inferred type cannot be used in item signatures.
 type.never.syntax/1 Rust.Grammar.Reference.Name.NeverType, Rust.Syntax.read
   NeverType -> `!`
+type.generic/1 Rust.Written.envOf
+  Within the body of an item that has type parameter declarations, the
+type.generic/2 reader
+  fn to_vec<A: Clone>(xs: &[A]) -> Vec<A> { if xs.is_empty() { return
+type.generic/3 reader
+  Here, `first` has type `A`, referring to `to_vec`'s `A` type parameter;
 type.pointer.reference.syntax/1 Rust.Grammar.Reference.Name.ReferenceType, Rust.Syntax.read
   ReferenceType -> `&` Lifetime? `mut`? TypeNoBounds
+type.pointer.reference.shared.constraint-mutation/3 Rust.Grammar.Reference.Name.ReferenceType
+  As the name suggests, any number of shared references to a value may
+type.pointer.reference.shared.constraint-mutation/4 Rust.Grammar.Reference.Name.ReferenceType
+  A shared reference type is written `&type`, or `&'a type` when you need
+type.pointer.reference.mut.intro/2 Rust.Grammar.Reference.Name.ReferenceType
+  A mutable reference type is written `&mut type` or `&'a mut type`.
 type.pointer.raw.syntax/1 Rust.Grammar.Reference.Name.RawPointerType, Rust.Syntax.read
   RawPointerType -> `*` ( `mut` | `const` ) TypeNoBounds
+type.pointer.raw.intro/2 Rust.Grammar.Reference.Name.RawPointerType
+  Raw pointers are written as `*const T` or `*mut T`.
+type.pointer.raw.intro/3 reader
+  For example `*const i32` means a raw pointer to a 32-bit integer.
+type.pointer.smart/1 reader
+  The standard library contains additional 'smart pointer' types beyond
 type.slice.syntax/1 Rust.Grammar.Reference.Name.SliceType, Rust.Syntax.read
   SliceType -> `[` Type `]`
+type.slice.intro/2 Rust.Grammar.Reference.Name.SliceType
+  The slice type is written as `[T]`.
+type.slice.unsized/2 reader
+  For example:
+type.slice.unsized/3 reader
+  * `&[T]`: a 'shared slice', often just called a 'slice'.
+type.slice.unsized/4 reader
+  It doesn't own the data it points to; it borrows it.
+type.slice.unsized/5 reader
+  * `&mut [T]`: a 'mutable slice'.
+type.slice.unsized/6 reader
+  It mutably borrows the data it points to.
+type.slice.unsized/7 reader
+  * `Box<[T]>`: a 'boxed slice'
+type.slice.unsized/8 reader
+  Examples:
+type.slice.unsized/9 reader
+  // A heap-allocated array, coerced to a slice let boxed_array: Box<[i32]>
+type.str.intro/2 reader
+  let greeting1: &str = "Hello, world!"; let greeting2: &str =
+type.str.intro/3 reader
+  Note: See the standard library docs for information on the impls of the
+type.struct.tuple/1 reader
+  A tuple struct type is just like a struct type, except that the fields
+type.struct.unit/3 reader
+  Footnote: `struct` types are analogous to `struct` types in C, the record
 type.trait-object.syntax/1 Rust.Grammar.Reference.Name.TraitObjectType, Rust.Syntax.read
   TraitObjectType -> Bounds[^bare-2021] | `dyn`[^dyn-2018] Bounds?
 type.trait-object.syntax/2 Rust.Grammar.Reference.Name.TraitObjectTypeOneBound, Rust.Syntax.read
   TraitObjectTypeOneBound -> TraitBound[^bare-2021] | `dyn`[^dyn-2018]
+type.trait-object.syntax/3 reader
+  Footnote: See type.trait-object.syntax-edition2021.
+type.trait-object.syntax/4 reader
+  Footnote: See type.trait-object.syntax-edition2018.
+type.trait-object.bounds/1 Rust.Written.wrongBounds?
+  There must be at least one trait bound, there may not be more than one
+type.trait-object.bounds/2 reader
+  For example, given a trait `Trait`, the following are all trait objects:
+type.trait-object.bounds/3 reader
+  * `dyn Trait`
+type.trait-object.bounds/4 reader
+  * `dyn Trait + Send`
+type.trait-object.bounds/5 reader
+  * `dyn Trait + Send + Sync`
+type.trait-object.bounds/6 reader
+  * `dyn Trait + 'static`
+type.trait-object.bounds/7 reader
+  * `dyn Trait + Send + 'static`
+type.trait-object.bounds/8 reader
+  * `dyn Trait +`
+type.trait-object.bounds/9 reader
+  * `dyn 'static + Trait`.
+type.trait-object.bounds/10 reader
+  * `dyn (Trait)`
 type.trait-object.syntax-edition2021/1 Rust.Syntax.ruleOf
   Edition 2021: Before the 2021 edition, the `dyn` keyword may be omitted.
 type.trait-object.syntax-edition2021/2 Rust.Syntax.ruleOf
   In the 2021 edition and beyond, the `dyn` keyword is required
+type.trait-object.unsized/9 reader
+  An example of a trait object:
+type.trait-object.unsized/10 reader
+  trait Printable { fn stringify(&self) -> String; } impl Printable for i32
+type.trait-object.unsized/11 reader
+  In this example, the trait `Printable` occurs as a trait object in both
 type.tuple.syntax/1 Rust.Grammar.Reference.Name.TupleType, Rust.Syntax.read
   TupleType -> `(` `)` | `(` ( Type `,` )+ Type? `)`
+type.tuple.intro/2 Rust.Grammar.Reference.Name.TupleType
+  The syntax for a tuple type is a parenthesized, comma-separated list of
+type.tuple.restriction/1 Rust.Grammar.Reference.Name.TupleType
+  1-ary tuples require a comma after their element type to be disambiguated
+type.tuple.field-number/3 reader
+  A tuple with `n` fields is called an n-ary tuple.
+type.tuple.field-number/4 reader
+  For example, a tuple with 2 fields is a 2-ary tuple.
+type.tuple.unit/1 reader
+  For convenience and historical reasons, the tuple type with no fields
+type.tuple.unit/2 reader
+  Its one value is also called unit or the unit value.
+type.tuple.unit/3 reader
+  Some examples of tuple types:
+type.tuple.unit/4 reader
+  * `()` (unit)
+type.tuple.unit/5 reader
+  * `(i32,)` (1-ary tuple)
+type.tuple.unit/6 reader
+  * `(f64, f64)`
+type.tuple.unit/7 reader
+  * `(String, i32)`
+type.tuple.unit/8 reader
+  * `(i32, String)` (different type from the previous example)
+type.tuple.unit/9 reader
+  * `(i32, f64, Vec<String>, Option<bool>)`
+type.tuple.access/3 reader
+  For a nominal version of tuples, see tuple structs.
+unsafe.intro/1 reader
+  The `unsafe` keyword is used to create or discharge the obligation to
+unsafe.intro/2 reader
+  Specifically:
+unsafe.intro/3 reader
+  - It is used to mark code that defines extra safety conditions that must
+unsafe.intro/4 reader
+  - This includes `unsafe fn`, `unsafe static`, and `unsafe trait`.
+unsafe.intro/5 reader
+  - It is used to mark code that the programmer asserts satisfies safety
+unsafe.intro/6 reader
+  - This includes `unsafe {}`, `unsafe impl`, `unsafe fn` without
+unsafe.intro/7 reader
+  The following discusses each of these cases.
+unsafe.intro/8 reader
+  See the keyword documentation for some illustrative examples.
+unsafe.positions/1 reader
+  The `unsafe` keyword can occur in several different contexts:
+unsafe.positions/2 reader
+  - unsafe functions (`unsafe fn`)
+unsafe.positions/3 reader
+  - unsafe blocks (`unsafe {}`)
+unsafe.positions/4 reader
+  - unsafe traits (`unsafe trait`)
+unsafe.positions/5 reader
+  - unsafe trait implementations (`unsafe impl`)
+unsafe.positions/6 reader
+  - unsafe external blocks (`unsafe extern`)
+unsafe.positions/7 reader
+  - unsafe external statics (`unsafe static`)
+unsafe.positions/8 reader
+  - unsafe attributes (`#[unsafe(attr)]`)
+unsafe.fn.intro/1 reader
+  Unsafe functions are functions that are not safe in all contexts and/or
+unsafe.fn.intro/2 reader
+  We say they have extra safety conditions, which are requirements that
+unsafe.fn.intro/3 reader
+  For example, `get_unchecked` has the extra safety condition that the
+unsafe.fn.intro/4 reader
+  The unsafe function should come with documentation explaining what those
+unsafe.block.fn-body/2 reader
+  By putting operations into an unsafe block, the programmer states that
+unsafe.block.fn-body/3 reader
+  Unsafe blocks are the logical dual to unsafe functions: where unsafe
+unsafe.block.fn-body/4 reader
+  There are many ways to discharge proof obligations; for example, there
+unsafe.block.fn-body/5 reader
+  Unsafe blocks are used to wrap foreign libraries, make direct use of
+unsafe.block.fn-body/6 reader
+  For example, Rust provides the language features necessary to implement
+unsafe.block.fn-body/7 reader
+  Rust's type system is a conservative approximation of the dynamic safety
+unsafe.block.fn-body/8 reader
+  For example, a doubly-linked list is not a tree structure and can only be
+unsafe.block.fn-body/9 reader
+  By using `unsafe` blocks to represent the reverse links as raw pointers,
+unsafe.block.fn-body/10 reader
+  (See "Learn Rust With Entirely Too Many Linked Lists" for a more in-depth
+unsafe.trait.intro/1 reader
+  An unsafe trait is a trait that comes with extra safety conditions that
+unsafe.trait.intro/2 reader
+  The unsafe trait should come with documentation explaining what those
+unsafe.trait.safety/1 Rust.Written.wrongImplementation
+  Such a trait must be prefixed with the keyword `unsafe` and can only be
+unsafe.impl/1 Rust.Written.wrongImplementation
+  When implementing an unsafe trait, the implementation needs to be
+unsafe.impl/2 reader
+  By writing `unsafe impl`, the programmer states that they have taken care
+unsafe.impl/3 reader
+  Unsafe trait implementations are the logical dual to unsafe traits: where
+unsafe.extern.intro/1 reader
+  The programmer who declares an external block must assure that the
+unsafe.extern.intro/2 reader
+  Failing to do so may lead to undefined behavior.
+unsafe.extern.intro/3 reader
+  That this obligation has been met is indicated by writing `unsafe
+unsafe.extern.edition2024/1 Rust.Names.collectExternBlock
+  Edition 2024: Prior to edition 2024, `extern` blocks were allowed without
+unsafe.attribute/1 reader
+  An unsafe attribute is one that has extra safety conditions that must be
+unsafe.attribute/2 reader
+  The compiler cannot check whether these conditions have been upheld.
 vis.syntax/1 Rust.Grammar.Reference.Name.Visibility, Rust.Syntax.read
   Visibility -> `pub` | `pub` `(` `crate` `)` | `pub` `(` `self` `)` |
 vis.intro/1 reader

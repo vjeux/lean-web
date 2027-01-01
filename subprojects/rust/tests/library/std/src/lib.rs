@@ -3,17 +3,31 @@
 
 extern crate alloc as alloc_crate;
 
-pub use alloc_crate::vec;
-pub use core::{cfg, cfg_select, clone, cmp, default, fmt, marker, ops, option, stringify};
+pub use alloc_crate::{boxed, format, string, vec};
+pub use core::{
+    assert, cfg, cfg_select, clone, cmp, column, compile_error, concat, default, file, fmt, format_args, iter, line, marker,
+    mem, module_path, ops, option, panic, result, stringify,
+};
+pub mod io {
+    pub fn print(text: core::fmt::Arguments<'_>) {}
+}
+#[macro_export]
+macro_rules! println {
+    ($($t:tt)*) => {
+        $crate::io::print($crate::format_args!($($t)*))
+    };
+}
 #[macro_export]
 macro_rules! thread_local {
     () => {};
 }
 pub mod prelude {
     pub mod v1 {
+        pub use crate::boxed::Box;
+        pub use crate::string::String;
         pub use crate::vec::Vec;
+        pub use crate::{format, println, thread_local, vec};
         pub use core::prelude::v1::*;
-        pub use crate::{thread_local, vec};
     }
     pub mod rust_2015 {
         pub use super::v1::*;

@@ -209,9 +209,15 @@
 
 # Of Rust (spec 073). The name of a statement of the FLS, which its file and its `:dp:` give together.
 "types-and-traits.fls_r885av95eivp" = "the FLS, src/types-and-traits.rst"
+"ffi.fls_m7tu4w4lk8v" = "the FLS, src/ffi.rst"
+"functions.fls_nwywh1vjt6rr" = "the FLS, src/functions.rst"
+"generics.fls_mg45zcguxxg5" = "the FLS, src/generics.rst"
 # What its library calls things, in `rust-src`, where it lies there, and the options that `rustc --print cfg` shows.
 "fn default() -> Self {" = "Rust's library, core/src/default.rs"
 "rustc_builtin_macro" = "Rust's library, core/src/macros/mod.rs"
+"core_panic" = "Rust's library, core/src/macros/mod.rs"
+"core::concat" = "the path of a macro in Rust's library, core/src/macros/mod.rs"
+"from_output" = "Rust's library, core/src/ops/try_trait.rs"
 "overflow_checks" = "rustc --print cfg"
 "/core/src/lib.rs" = "the archive of Rust's library"
 "/alloc/src/lib.rs" = "the archive of Rust's library"

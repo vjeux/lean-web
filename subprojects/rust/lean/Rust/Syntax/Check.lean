@@ -53,6 +53,30 @@ def wrongInParams (tree : Node) : List Wrong :=
   /- "The same parameter name may not be declared more than once in a GenericParams list." (items.generics.duplicate-params) -/
   ++ (repeatedNames lifetimes ++ repeatedNames others).map (("items.generics.duplicate-params", ·))
 
+/-- The ABI strings that the target has: "the following ABI strings are supported on all platforms", and those "only available on x86_64 targets", or on "x86 and ARM targets" (items.extern.abi).
+`rustc` takes `cdecl`, too, which the text has for other targets alone (`docs/spec-issues/rust-cdecl-on-other-targets.md`). -/
+def abiStrings : List String :=
+  ["Rust", "C", "system", "C-unwind", "system-unwind", "custom", "win64", "sysv64", "efiapi", "sysv64-unwind", "win64-unwind", "cdecl", "cdecl-unwind"]
+
+/-- Those for other targets, each with the rule that says so. -/
+def otherAbis : List (String × String) :=
+  [("stdcall", "items.extern.abi.stdcall"), ("aapcs", "items.extern.abi.aapcs"), ("fastcall", "items.extern.abi.fastcall"), ("thiscall", "items.extern.abi.thiscall"),
+   ("stdcall-unwind", "items.extern.abi.stdcall"), ("aapcs-unwind", "items.extern.abi.aapcs"), ("fastcall-unwind", "items.extern.abi.fastcall"),
+   ("thiscall-unwind", "items.extern.abi.thiscall")]
+
+/-- The rule by which an ABI string can't be used. -/
+def wrongAbi? (abi : String) : Option String :=
+  if abiStrings.contains abi then none else some ((otherAbis.lookup abi).getD "items.extern.abi.intro")
+
+/-- "Variadic parameters can only be specified within `extern` blocks with the following ABI strings or their corresponding `-unwind` variants" (items.extern.variadic.conventions). -/
+def variadicAbis : List String :=
+  ["aapcs", "C", "cdecl", "efiapi", "system", "sysv64", "win64", "aapcs-unwind", "C-unwind", "cdecl-unwind", "system-unwind", "sysv64-unwind", "win64-unwind"]
+
+/-- Whether the tree of an item has a `Visibility` with something in it: "an empty `vis` macro fragment specifier can be used" where none is allowed (items.traits.associated-visibility). -/
+def isNonempty (visibility : Option Node) : Bool := visibility.any fun own => own.leaves.any fun word => match word with
+  | .fragment _ inside => !inside.leaves.isEmpty
+  | _ => true
+
 /-- What is wrong with a tree by its form, as far as its own production says. `isThere` says which of its parts are compiled. -/
 def wrongAt (isThere : Node → Bool) (tree : Node) : List Wrong :=
   match tree with

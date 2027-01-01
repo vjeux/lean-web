@@ -30,6 +30,8 @@ def ruleOf (edition : Edition) (isLibrary : Bool) (n : Name) : Expr Name :=
   | .FunctionParam => if edition.isFrom .e2018 then .seq [.any (.name .OuterAttribute), .choice [.name .FunctionParamPattern, .text "..."]] else plain
   /- "Before the 2021 edition, range patterns with both a lower and upper bound may also be written using `...` in place of `..=`, with the same meaning." (patterns.range.edition2021) -/
   | .ObsoleteRangePattern => if edition.isFrom .e2021 then .choice [] else plain
+  /- "Structs of assignee expressions" can end with `..` alone, which this production doesn't have (`docs/spec-issues/rust-rest-in-a-struct-assignment.md`). -/
+  | .StructBase => .seq [.text "..", .optional (.name .Expression)]
   /- Behind the name of a type, `<` opens its generic arguments (`docs/spec-issues/rust-less-than-behind-a-cast.md`). -/
   | .TypePathSegment => .seq [.name .PathIdentSegment, .choice [.seq [.optional (.text "::"), .name .GenericArgs], .notNext (.choice [.text "<", .text "<<"])]]
   | _ => plain

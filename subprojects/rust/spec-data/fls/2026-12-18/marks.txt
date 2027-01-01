@@ -1,5 +1,125 @@
 # What makes true here what this text says, and what of it needs nothing: a unit, or a part of it by its place there (`5.3/2`), with its mark
 # (`units::marks`), and under it how its words begin where they may be here. `cargo xtask coverage --mark <text> <file>` writes it.
+associated-items.fls_wasocqdnuzd1/1 Rust.Written.wrongForm
+  An associated type with a `TypeBoundList` shall appear only as an
+associated-items.fls_4ftfefcotb4g/1 Rust.Written.wrongForm
+  An associated implementation constant shall have a constant initializer.
+associated-items.fls_1zlkeb6fz10j/1 Rust.Written.wrongFunction
+  An associated implementation function shall have a function body.
+associated-items.fls_bx7931x4155h/1 Rust.Written.wrongForm
+  An associated implementation type shall have an initialization type.
+associated-items.fls_2TRwCz38kuRz/1 Rust.Written.wrongFunction
+  An associated trait function shall not be subject to keyword `const`.
+associated-items.fls_kl9p3ycl5mzf/1 Rust.Written.wrongForm
+  An associated trait type shall not have an initialization type.
+associated-items.fls_oHxzyaiT7Qm6/1 Rust.Names.collectOne, Rust.Syntax.isNonempty
+  The visibility modifier of an associated trait item or associated trait
+entities-and-resolution.fls_u52mx4xw8zod/1 Rust.Written.closureIn
+  The binding of a closure parameter is in scope within the related closure
+entities-and-resolution.fls_t9mk8kasobea/1 Rust.Written.bodyOf
+  The binding of a function parameter is in scope within the related
+entities-and-resolution.fls_h9cvs854ae34/1 Rust.Written.loopIn
+  The binding of a for loop or a while let loop is in scope within the
+entities-and-resolution.fls_vl1qk0odouyb/1 Rust.Written.ifIn
+  The binding of an if let expression is in scope within the related block
+entities-and-resolution.fls_74nk389rk075/1 Rust.Written.statementsIn
+  The binding of a let statement is in scope after the related let
+entities-and-resolution.fls_xbnki64un70v/1 Rust.Written.matchIn
+  The binding of a match arm is in scope within its related expressions and
+entities-and-resolution.fls_Td7McP9rQxVn/1 Rust.Written.conditionsIn
+  Each let binding introduced by a match arm guard let pattern is in scope
+entities-and-resolution.fls_eBacCVlDaKYK/1 Rust.Written.variable?
+  A binding declared outside of a const block expression is not in scope
+entities-and-resolution.fls_6o38qhbna46z/1 Rust.Written.envOf
+  A generic parameter is in scope of a `GenericParameterList`.
+entities-and-resolution.fls_jqevvpndxzdz/1 Rust.Written.envOf
+  A generic parameter of an enum type is in scope within the related enum
+entities-and-resolution.fls_t9ztg017itkp/1 Rust.Written.functionType
+  A generic parameter of a function pointer type is in scope within the
+entities-and-resolution.fls_pmo939jw9m1m/1 Rust.Written.envOf
+  A generic parameter of an implementation is in scope within the related
+entities-and-resolution.fls_67dtv1z3arbl/1 Rust.Written.envOf
+  A generic parameter of a struct type is in scope within the related
+entities-and-resolution.fls_y8j4isk9libl/1 Rust.Written.envOf
+  A generic parameter of a trait is in scope within the related trait body
+entities-and-resolution.fls_ow5ih7q3xxfx/1 Rust.Written.traitOf
+  A generic parameter of a trait bound is in scope within the related
+entities-and-resolution.fls_h9rpwxpz72v0/1 Rust.Written.envOf
+  A generic parameter of a type alias is in scope within the related
+entities-and-resolution.fls_3qm3vh97bvpb/1 Rust.Written.genericsIn
+  A generic parameter of a type bound predicate is in scope within the
+entities-and-resolution.fls_xuxbpv5b2ym9/1 Rust.Written.envOf
+  A generic parameter of a union type is in scope within the related fields
+entities-and-resolution.fls_95z5mytvfjia/1 Rust.Written.envOf
+  A generic parameter is not in scope within nested items, except within
+entities-and-resolution.fls_huvo0mp2i6fb/1 Rust.Written.inBlocks
+  An item declared within the block expression of an expression-with-block
+entities-and-resolution.fls_x8r0oppuc1t6/1 Rust.Names.World.followHead
+  An item declared within a module is in scope within the related module.
+entities-and-resolution.fls_x8r0oppuc1t6/2 Rust.Names.World.followHead
+  Such an item is not in scope within nested modules.
+entities-and-resolution.fls_8sevg1sa82h4/1 Rust.Written.label?
+  A label is in scope within the block expression of the related loop
+entities-and-resolution.fls_ep5smja1rxdv/1 Rust.Written.label?
+  A label is not in scope within nested async blocks, closure expressions,
+entities-and-resolution.fls_kxdwq4b136tl/1 Rust.Written.envOf
+  `Self` of an enum type is in scope within the related enum variants,
+entities-and-resolution.fls_nf4g82gi12ij/1 Rust.Written.envOf
+  `Self` of an implementation is in scope within the related generic
+entities-and-resolution.fls_dy4gyepebe7b/1 Rust.Written.envOf
+  `Self` of a struct type is in scope within the related fields, generic
+entities-and-resolution.fls_cha4ddwfqwvj/1 Rust.Written.envOf
+  `Self` of a trait is in scope within the related generic parameters,
+entities-and-resolution.fls_ql4i021ut2n8/1 Rust.Written.envOf
+  `Self` of a union type is in scope within the related fields, generic
+entities-and-resolution.fls_xkh8cqubhxad/1 Rust.Names.TextScope
+  A textual macro scope is a scope for declarative macros.
+entities-and-resolution.fls_iec3otx863yp/1 Rust.Names.defineMacro
+  A declarative macro is in scope after the related macro declaration,
+entities-and-resolution.fls_cbfuh9y87y6i/1 Rust.Names.collectModule
+  If the textual macro scope is introduced by a module and the module is
+entities-and-resolution.fls_lyw4t098sxrj/1 Rust.Names.collectUse, Rust.Written.gather
+  A use import brings entities in scope within the block expression of an
+entities-and-resolution.fls_Mt6xKI08viYw/1 Rust.Written.resolve?
+  * If the candidate direct entity is a module, and the namespace context
+ffi.fls_m7tu4w4lk8v/1 Rust.Written.wrongFunction
+  An external block function shall not specify a `GenericParameterList`
+functions.fls_nwywh1vjt6rr/1 Rust.Written.wrongFunction
+  A function shall not be subject to both keyword `async` and keyword
+functions.fls_ijbt4tgnl95n/1 Rust.Written.signatureIn
+  A function shall not specify a self parameter unless it is an associated
+functions.fls_yfm0jh62oaxr/1 Rust.Written.wrongFunction
+  A function shall have a function body unless it is an associated trait
+functions.fls_nUADhgcfvvGC/1 Rust.Written.wrongFunction
+  A function shall only be subject to an `ItemSafety` with keyword `safe`
+functions.fls_hbn1l42xmr3h/1 Rust.Written.wrongFunction
+  A variadic parameter shall be the last function parameter.
+functions.fls_CcnCxJoQJGg1/1 Rust.Written.wrongFunction
+  A variadic function shall be either an external block function, an
+functions.fls_pquTAwmZENdh/1 Rust.Written.wrongFunction
+  A variadic function shall be an unsafe function when the variadic
+functions.fls_MoJFg4StLGwF/1 Rust.Written.wrongFunction
+  A variadic function shall not be subject to function qualifiers `async`
+functions.fls_cNcLhlgFbpcb/1 Rust.Written.wrongFunction
+  The variadic parameter of a variadic function shall appear with a
+generics.fls_4a2qshaf5se7/1 Rust.Written.envOf, Rust.Written.resolve?
+  It is a static error to use a generic parameter in the discriminant
+generics.fls_2grtygcj8o3/1 Rust.Written.lifeOf
+  A lifetime parameter shall not be used within a constant context, except
+generics.fls_Ft5rGeL7QwJM/1 Rust.Written.constOf
+  An inferred constant cannot be used in item signatures.
+generics.fls_7epZNsTYNmgE/1 Rust.Written.constOf
+  An inferred constant cannot be surrounded by `{}` (curly braces).
+generics.fls_ky39fb2vcom6/1 Rust.Written.argsOf
+  A `BindingArgument` shall follow `ConstantArguments`,
+generics.fls_9n1ejjili06h/1 Rust.Written.argsOf
+  A `LifetimeArgument` shall precede `BindingArguments`,
+generics.fls_al4dhmqodvwc/1 Rust.Written.constOf, Rust.Written.resolve?
+  A constant argument may only appear as a single segment path expression,
+implementations.fls_agitlryvyc16/1 Rust.Written.traitOf
+  The type path of a trait implementation shall resolve to a trait.
+implementations.fls_mx5xjcejwa6u/1 Rust.Written.wrongImplementation
+  A trait implementation shall be an unsafe trait implementation if and
 lexical-elements.fls_pqwpf87b84tr/1 Rust.Syntax.readFile
   The text of a Rust program consists of modules organized into source
 lexical-elements.fls_pqwpf87b84tr/2 Rust.Lexer.charactersOf, Rust.Lexer.pieces

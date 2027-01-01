@@ -73,8 +73,8 @@ def World.wrongInInvocation (world : World) (own : Invocation) : List Wrong :=
       | [] => []
   | _, _ => []
 
-/-- All that is wrong with the imports and the invocations of a crate once everything is expanded. -/
-def World.validated (world : World) (crate : Nat) : List Wrong :=
+/-- All that is wrong with the imports, the invocations and the implementations of a crate from these numbers on, once everything is expanded. -/
+def World.validated (world : World) (crate : Nat) (firstImport firstInvocation firstImplementation : Nat) : List Wrong :=
   let isOwn (module : ModId) : Bool := (world.modules[module]!).crate == crate
   let openOnes := world.openImports.toList.filterMap fun id =>
     let own := world.imports[id]!
@@ -82,11 +82,11 @@ def World.validated (world : World) (crate : Nat) : List Wrong :=
   let openGlobs := world.openGlobs.toList.filterMap fun id =>
     let own := world.globs[id]!
     if isOwn own.module then some ("names.resolution.expansion.imports.intro", own.offset) else none
-  let imports := (List.range world.imports.size).flatMap fun id =>
+  let imports := ((List.range (world.imports.size - firstImport)).map (· + firstImport)).flatMap fun id =>
     if isOwn (world.imports[id]!).module && !world.openImports.contains id then world.wrongInImport id else []
-  let invocations := world.invocations.toList.flatMap fun own => if isOwn own.module then world.wrongInInvocation own else []
+  let invocations := (world.invocations.toList.drop firstInvocation).flatMap fun own => if isOwn own.module then world.wrongInInvocation own else []
   /- "It is an error to introduce an item within a trait or implementation that is a duplicate of another item in the trait or impl in the same namespace." (names.scopes.associated-items.duplicate) -/
-  let implementations := world.implementations.toList.flatMap fun id =>
+  let implementations := (world.implementations.toList.drop firstImplementation).flatMap fun id =>
     let own := world.items[id]!
     if !isOwn own.parent then [] else
       let (types, values) := (own.children.toList.map fun child => world.items[child]!).partition (·.kind == .typeAlias)

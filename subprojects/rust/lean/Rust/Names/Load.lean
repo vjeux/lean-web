@@ -102,7 +102,7 @@ def readAt (grammar : Ready.Grammar) (place : Place') (words : List Word) (offse
 
 /-- "`cfg_select` expands to the payload of the first arm whose configuration predicate evaluates to true. If the entire payload is wrapped in curly braces, the braces are removed during expansion.
 The configuration predicate `_` always evaluates to true." (cfg.cfg_select) -/
-def select (grammar : Ready.Grammar) (options : List Option') (offset : Nat) : (most : Nat) → List Word → Checked (List Word)
+def select (grammar : Ready.Grammar) (options : List Option') (offset : Nat) (fragment : Macro.Fragment := .expr) : (most : Nat) → List Word → Checked (List Word)
   | 0, _ | _, [] =>
     /- "It is a compile error if none of the predicates evaluate to true." (cfg.cfg_select.fallthrough) -/
     .refuse "cfg.cfg_select.fallthrough" ⟨0, offset⟩
@@ -117,10 +117,12 @@ def select (grammar : Ready.Grammar) (options : List Option') (offset : Nat) : (
         let length := Macro.treeLength 0 behind
         ((behind.take (length - 1)).drop 1, behind.drop length)
       else
-        let length := upTo behind.length behind
-        (behind.take length, behind.drop length)
+        /- An expression, in which a comma can stand between generic arguments. -/
+        match (fragment.take grammar behind.toArray 0 { known := Array.replicate (behind.length + 1) [] }).1 with
+        | some (own, length) => (own, behind.drop length)
+        | none => ([], [])
     if holds then return payload
-    select grammar options offset most (if (rest.head?).any (·.hasText ",") then rest.drop 1 else rest)
+    select grammar options offset fragment most (if (rest.head?).any (·.hasText ",") then rest.drop 1 else rest)
 where
   test (predicate : List Word) : Checked Bool :=
     match read grammar .ConfigurationPredicate predicate.toArray with
@@ -128,14 +130,6 @@ where
       | [own] => .ok (own.holds options)
       | _ => .refuse "cfg.cfg_select.syntax" ⟨0, offset⟩
     | .error _ => .refuse "cfg.cfg_select.syntax" ⟨0, offset⟩
-  /-- How many words come before the next comma that stands in no brackets. -/
-  upTo : Nat → List Word → Nat
-    | 0, _ | _, [] => 0
-    | most + 1, word :: rest =>
-      if word.hasText "," then 0
-      else
-        let length := Macro.treeLength 0 (word :: rest)
-        length + upTo most (rest.drop (length - 1))
 
 /-- Expand an invocation whose macro was found, and collect what comes out. -/
 def expandOne (own : Pending) (id : MacroId) : M Unit := do
@@ -170,7 +164,7 @@ def expandOne (own : Pending) (id : MacroId) : M Unit := do
       let children := type.children.toList.map fun child => world.items[child]!
       ofChecked (derived name false mark type children (fieldsOf grammar here.options))
     | .builtin name, _ =>
-      if name == "cfg_select" then ofChecked (select grammar here.options own.offset (own.words.length + 1) own.words)
+      if name == "cfg_select" then ofChecked (select grammar here.options own.offset .expr (own.words.length + 1) own.words)
       else if name == "global_asm" then
         discard (newItem { kind := .globalAsm, name := { name := "", offset := own.offset }, parent := own.module, tree := .node .Item (own.words.map .leaf), vis := .everyone, scope := own.scope })
         pure []
@@ -228,7 +222,9 @@ structure Source where
 
 /-- Load a crate: its files, its modules, its items, with all macros that stand for items expanded. -/
 def loadCrate (source : Source) : M Nat := do
-  let number := (← get).crates.size
+  let before ← get
+  let (firstImport, firstInvocation, firstImplementation) := (before.imports.size, before.invocations.size, before.implementations.size)
+  let number := before.crates.size
   let options := source.options ++ if source.isLibrary then linux.libraryOptions else []
   let crate : Crate := { name := source.name, root := 0, edition := source.edition, isLibrary := source.isLibrary, options }
   let grammar ← grammarOf source.edition source.isLibrary
@@ -264,7 +260,7 @@ def loadCrate (source : Source) : M Nat := do
   expandAll (2 ^ 40) pending #[] false
   settleImports
   let world ← get
-  let wrong := world.validated number
+  let wrong := world.validated number firstImport firstInvocation firstImplementation
   modify fun world => world.complain wrong
   return number
 

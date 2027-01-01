@@ -13,9 +13,11 @@
 | `mod a { pub(crate) fn f() {} } pub use a::f;` | E0364: “only public within the crate” |
 | `mod a { pub mod b { pub(super) fn f() {} } pub use b::*; }` | taken: who imports `f` from `a` gets it with the visibility that it has |
 | `mod a { pub mod b { pub(super) fn f() {} pub struct f { x: u8 } } pub use b::f; }` | taken, and only the struct is given on |
+| `mod a { pub struct S(pub(crate) u8); } pub use a::S;` | taken: the struct is public, and its constructor stays one of the crate |
+| `mod a { pub(crate) fn g() {} pub(crate) mod g {} } pub use a::g;` | E0364: nothing that is called so is visible enough |
 | `macro_rules! m { () => {} } pub use m;` | E0364: without `macro_export` a macro is for its crate |
 | `extern crate core as c; pub mod a { pub use c; }` | a lint that refuses by default, E0365 |
 
-**What the transcription does.** The same (`World.taken?` and `World.takenByGlob?` in `Rust/Names/World.lean`), and it refuses by the name vis.reexports.private-item. What only a lint refuses is taken.
+**What the transcription does.** The same (`World.taken?` and `World.takenByGlob?` in `Rust/Names/World.lean`, `World.givenOn` in `Rust/Names/Resolve.lean`), and it refuses by the name vis.reexports.private-item. What only a lint refuses is taken.
 
 **Known elsewhere.** Not searched yet.
