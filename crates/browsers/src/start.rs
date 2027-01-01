@@ -4,6 +4,7 @@
 use std::ffi::OsString;
 use std::path::{Path, PathBuf};
 use std::process::Command;
+use std::time::{SystemTime, UNIX_EPOCH};
 
 use anyhow::{Context as _, Result, bail, ensure};
 
@@ -40,6 +41,9 @@ user_pref("network.proxy.type", 0);
 user_pref("services.settings.server", "data:,");
 user_pref("toolkit.telemetry.enabled", false);
 "#;
+
+/// When Firefox has looked for an update the last time, in seconds since 1970. One that is to come counts for nothing.
+const LOOKED_FOR_AN_UPDATE: &str = "app.update.lastUpdateTime.background-update-timer";
 
 const FIREFOX_WITH_WEBGPU: &str = r#"user_pref("dom.webgpu.enabled", true);
 user_pref("gfx.webgpu.ignore-blocklist", true);
@@ -145,7 +149,10 @@ impl Kind {
             Kind::Firefox => {
                 let settings = profile.join("user.js");
                 let more = if swiftshader.is_some() { FIREFOX_WITH_WEBGPU } else { "" };
-                std::fs::write(&settings, format!("{FIREFOX}{more}"))
+                let now = SystemTime::now().duration_since(UNIX_EPOCH).context("the clock is wrong")?;
+                // A profile in which nobody has ever looked for an update has Firefox look for one after half a minute, and for that it tries whether it can write beside itself: a lock stayed there, and the input was not as pinned any more.
+                let looked = format!("user_pref(\"{LOOKED_FOR_AN_UPDATE}\", {});\n", now.as_secs());
+                std::fs::write(&settings, format!("{FIREFOX}{looked}{more}"))
                     .with_context(|| format!("writing {}", settings.display()))?;
                 if let Some(own) = swiftshader {
                     // Where the system's `libvulkan.so.1` looks for a driver.

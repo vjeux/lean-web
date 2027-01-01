@@ -158,6 +158,21 @@ fn libraries_that_are_pinned_come_first() {
     assert_eq!(paths[..3], ["/pinned/zlib".into(), own.join("lib"), own.join("sys/lib")]);
 }
 
+/// spec 003 FR7: Firefox is told that it has just looked for an update, for otherwise it writes into the directory of its input to see whether it could.
+#[test]
+fn firefox_looks_for_no_update() {
+    let root = Profile::new().unwrap();
+    let program = root.0.join("firefox/firefox/firefox");
+    std::fs::create_dir_all(program.parent().unwrap()).unwrap();
+    std::fs::write(program, "").unwrap();
+    Kind::Firefox.command(&root.0, &root.0, "http://127.0.0.1:1/", &With::default()).unwrap();
+    let settings = std::fs::read_to_string(root.0.join("user.js")).unwrap();
+    let start = "user_pref(\"app.update.lastUpdateTime.background-update-timer\", ";
+    let told = settings.lines().find_map(|line| line.strip_prefix(start)?.strip_suffix(");")).unwrap();
+    let ago = std::time::UNIX_EPOCH + Duration::from_secs(told.parse().unwrap());
+    assert!(ago.elapsed().unwrap() < Duration::from_secs(600), "{told}");
+}
+
 /// spec 003 FR7: the browsers have the names of their inputs, and one that is not there is an error.
 #[test]
 fn browsers_have_the_names_of_their_inputs() {
