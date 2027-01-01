@@ -3651,6 +3651,25 @@ impl Explains {
     }
 }
 
+/// The subsystem of a suite: its crate says whose it is, or the spec of its sub-project does, `subprojects/crypto/specs/063-cryptography`.
+fn subsystem_of<'a>(suite: &own_suites::OwnSuite, tree: &Tree, rows: &'a [Row]) -> Result<&'a Row> {
+    let folder = format!("{}specs/", layout::folder(layout::uncalled(&suite.name).0));
+    let number = |path: &String| path.strip_prefix(&folder)?.split('-').next()?.parse::<u16>().ok();
+    let specs: BTreeSet<u16> = tree.files.keys().filter_map(number).collect();
+    let is_its = |row: &&Row| match suite.subsystem() {
+        Some(subsystem) => row.subsystem == subsystem,
+        None => row.specs.iter().any(|spec| specs.contains(spec)),
+    };
+    rows.iter().find(is_its).with_context(|| {
+        format!(
+            "the map has no subsystem {}for the suite {}: {} has them all",
+            suite.subsystem().map_or(String::new(), |said| format!("`{said}` ")),
+            suite.name,
+            map::SPEC
+        )
+    })
+}
+
 /// Every suite of the project; with names, those that say something about these subsystems.
 fn expected(repo: &Repo, known: &Known, set: VersionSet<'_>, named: &[String]) -> Result<Vec<Expected>> {
     let is_asked = |suite: &str, own: &str| {
@@ -3666,16 +3685,7 @@ fn expected(repo: &Repo, known: &Known, set: VersionSet<'_>, named: &[String]) -
     }
     let lacking = generate::lacking(repo)?;
     for suite in own_suites::all(&known.tree)? {
-        // Its crate says whose it is, or the spec of its sub-project: `subprojects/crypto/specs/063-cryptography`.
-        let folder = format!("{}specs/", layout::folder(layout::uncalled(&suite.name).0));
-        let number = |path: &String| path.strip_prefix(&folder)?.split('-').next()?.parse::<u16>().ok();
-        let specs: BTreeSet<u16> = known.tree.files.keys().filter_map(number).collect();
-        let is_its = |row: &&Row| match suite.subsystem() {
-            Some(subsystem) => row.subsystem == subsystem,
-            None => row.specs.iter().any(|spec| specs.contains(spec)),
-        };
-        let row = known.rows.iter().find(is_its);
-        let row = row.with_context(|| format!("the map has no subsystem for the suite {}", suite.name))?;
+        let row = subsystem_of(&suite, &known.tree, &known.rows)?;
         if !is_asked(&suite.name, &row.subsystem) {
             continue;
         }
@@ -5241,6 +5251,24 @@ mod tests {
             assert!(error.contains("`three` has no reason"), "{error}");
         }
         assert!(of(&format!("[texts]\n{empty}[more]\n")).is_err());
+    }
+
+    /// spec 004 FR25: every suite of a crate is one of a subsystem that the map has. Only a count with the suites asks for it, which no landing makes: the cycle found one on `main` whose subsystem had another name there (Jan 1 2027).
+    #[test]
+    fn every_suite_is_of_a_subsystem() {
+        let tree = Tree::load(&Repo::find().unwrap()).unwrap();
+        let rows = map::rows(&tree).unwrap();
+        let all = own_suites::all(&tree).unwrap();
+        assert!(all.len() > 50, "{} suites", all.len());
+        for suite in &all {
+            subsystem_of(suite, &tree, &rows).unwrap();
+        }
+        // One whose crate says another name is refused, and says which.
+        let manifest =
+            "[package]\nname = \"a\"\n[package.metadata.suites.a]\nrunner = \"r\"\nsubsystem = \"Styles\"\n";
+        let other = own_suites::all(&Tree::of(&[("crates/a/Cargo.toml", manifest)])).unwrap();
+        let why = subsystem_of(&other[0], &tree, &rows).unwrap_err().to_string();
+        assert!(why.contains("no subsystem `Styles` for the suite a"), "{why}");
     }
 
     /// spec 004 FR25: whoever pins a text says whose it is, where the specs do not.

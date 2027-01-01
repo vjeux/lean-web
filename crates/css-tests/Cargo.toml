@@ -16,7 +16,7 @@ serde_json.workspace = true
 workspace = true
 
 [package.metadata.suites.css]
-subsystem = "CSS: style and layout"
+subsystem = "CSS, layout and rendering"
 runner = "lean-web-css"
 inputs = []
 seconds = 60

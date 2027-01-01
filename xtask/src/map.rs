@@ -7,7 +7,7 @@ use anyhow::{Context as _, Result, ensure};
 use crate::tree::Tree;
 
 /// Where the map is.
-const SPEC: &str = "specs/006-milestones-and-lanes/spec.md";
+pub const SPEC: &str = "specs/006-milestones-and-lanes/spec.md";
 
 /// A row of the map.
 #[derive(Clone, Debug, PartialEq, Eq)]
