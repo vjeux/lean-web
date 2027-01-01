@@ -1,4 +1,4 @@
-import EcmaEngine.Leaves
+import EcmaEngine.Reads
 
 /-!
 # What no run changes (§6.1.7.3)
@@ -51,6 +51,62 @@ theorem createAgent_calm {signifier : Name} {σ : M.Store} : Calm σ (createAgen
   refine (allocLists_calm (kind := n%"candidate execution Record") (more := []) (lists := [n%"EventsRecords", n%"ChosenValues"]) rfl).trans ?_
   exact rest _ _ _ fun events => [(n%"LittleEndian", .bool true), (n%"CanBlock", .bool true), (n%"Signifier", .enum signifier), (n%"IsLockFree1", .bool true), (n%"IsLockFree2", .bool true),
     (n%"IsLockFree8", .bool true), (n%"CandidateExecution", .record _), (n%"EventsRecord", .record events), (n%"IsInEvent", .bool false), (n%"ModuleAsyncEvaluationCount", Prim.int 0)]
+
+/-- There is nothing in the store that a run starts from, so whatever is written is written elsewhere. -/
+theorem createSymbols_stays {agent : Ref} : ∀ {ns : List Name} {σ : M.Store}, Stays M.empty σ → Stays M.empty (createSymbols agent ns σ)
+  | [], _, h => h
+  | n :: ns, σ, h => by
+    unfold createSymbols
+    split
+    next r σ₁ ha =>
+    refine createSymbols_stays (setField_elsewhere (h.trans (.of_grows (alloc_keeps ha))) ?_)
+    rw [show M.kind M.empty agent = none from congrArg Contents.kind (M.laws.contents_empty agent)]; exact nofun
+
+theorem allocLists_stays {kind : Name} : ∀ {lists : List Name} {more : List (Name × Value M)} {σ : M.Store} {y : Ref × M.Store}, allocLists kind more lists σ = y → Stays σ y.2
+  | [], more, σ, y, h => by unfold allocLists at h; exact .of_grows (alloc_keeps h)
+  | f :: fs, more, σ, y, h => by
+    unfold allocLists at h
+    split at h
+    next r σ₁ h₁ => exact (Stays.of_grows (alloc_keeps h₁)).trans (allocLists_stays h)
+
+theorem createAgent_stays {signifier : Name} : Stays M.empty (createAgent P M signifier none M.empty).2 := by
+  have pushed (σ : M.Store) (v w : Value M) : Stays σ (match v with | .list r => M.push σ r w | _ => σ) := by
+    cases v <;> first | exact push_stays _ _ _ | exact .refl _
+  have rest (σ : M.Store) (hσ : Stays M.empty σ) (execution : Ref) (more : List (Name × Value M)) (fields : Ref → List (Name × Value M)) : Stays M.empty
+      (createSymbols (allocLists n%"Agent Record" (fields (allocLists n%"Agent Events Record" more [n%"EventList", n%"AgentSynchronizesWith"] σ).1) [n%"KeptAlive", n%"GlobalSymbolRegistry"]
+        (match M.field (allocLists n%"Agent Events Record" more [n%"EventList", n%"AgentSynchronizesWith"] σ).2 execution n%"EventsRecords" with
+          | .list r => M.push (allocLists n%"Agent Events Record" more [n%"EventList", n%"AgentSynchronizesWith"] σ).2 r (.record (allocLists n%"Agent Events Record" more [n%"EventList", n%"AgentSynchronizesWith"] σ).1)
+          | _ => (allocLists n%"Agent Events Record" more [n%"EventList", n%"AgentSynchronizesWith"] σ).2)).1 P.symbols
+        (allocLists n%"Agent Record" (fields (allocLists n%"Agent Events Record" more [n%"EventList", n%"AgentSynchronizesWith"] σ).1) [n%"KeptAlive", n%"GlobalSymbolRegistry"]
+          (match M.field (allocLists n%"Agent Events Record" more [n%"EventList", n%"AgentSynchronizesWith"] σ).2 execution n%"EventsRecords" with
+            | .list r => M.push (allocLists n%"Agent Events Record" more [n%"EventList", n%"AgentSynchronizesWith"] σ).2 r (.record (allocLists n%"Agent Events Record" more [n%"EventList", n%"AgentSynchronizesWith"] σ).1)
+            | _ => (allocLists n%"Agent Events Record" more [n%"EventList", n%"AgentSynchronizesWith"] σ).2)).2) :=
+    createSymbols_stays ((hσ.trans (allocLists_stays rfl)).trans ((pushed _ _ _).trans (allocLists_stays rfl)))
+  exact rest _ (allocLists_stays (kind := n%"candidate execution Record") (more := []) (lists := [n%"EventsRecords", n%"ChosenValues"]) rfl) _ _ fun events =>
+    [(n%"LittleEndian", .bool true), (n%"CanBlock", .bool true), (n%"Signifier", .enum signifier), (n%"IsLockFree1", .bool true), (n%"IsLockFree2", .bool true),
+    (n%"IsLockFree8", .bool true), (n%"CandidateExecution", .record _), (n%"EventsRecord", .record events), (n%"IsInEvent", .bool false), (n%"ModuleAsyncEvaluationCount", Prim.int 0)]
+
+/-- spec 010 FR12: where a run starts, no object has a key twice, for there is none. -/
+theorem start_keys {main : AlgId} {args : List (Value M)} {h : H.State} {c : Config M H} (hs : start P H main args h = .ok c) (r : Ref) : (M.propKeys c.store r).Nodup := by
+  have hst : Stays M.empty c.store := by
+    unfold start at hs
+    split at hs
+    next agent σ ha =>
+    split at hs
+    · next frame σ₁ hf =>
+      cases hs
+      unfold activate at hf
+      split at hf
+      · split at hf
+        · next vs σ₂ hb =>
+          cases hf
+          have ha : Stays M.empty σ := by have := createAgent_stays (P := P) (M := M) (signifier := 0); rw [ha] at this; exact this
+          exact ha.trans (.of_grows (grows_ok (bindArgs_adds _ _ _) hb))
+        · cases hf
+      · cases hf
+    · cases hs
+  refine hst.keys r ?_
+  rw [show M.propKeys M.empty r = [] from congrArg Contents.propKeys (M.laws.contents_empty r)]; exact .nil
 
 /-- spec 010 FR12: a run starts with one activation, and no execution context waits. -/
 theorem start_frames {main : AlgId} {args : List (Value M)} {h : H.State} {c : Config M H} (hs : start P H main args h = .ok c) :
@@ -125,7 +181,7 @@ theorem Setting.returnsWell (a : AlgId) : ReturnsWell P H (specs (M := M) P) a :
   · subst h₂; exact toPropertyDescriptor_returns s
   by_cases h : a ∈ posts.map (fun p : AlgId × Says M => p.1)
   · simp only [posts, List.map, List.mem_cons, List.not_mem_nil, or_false] at h
-    rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+    rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
     · exact isAccessorDescriptor_returns s (s.passes _)
     · exact isDataDescriptor_returns s (s.passes _)
     · exact isGenericDescriptor_returns s (s.passes _)
@@ -140,6 +196,21 @@ theorem Setting.returnsWell (a : AlgId) : ReturnsWell P H (specs (M := M) P) a :
     · exact deleteMethod_returns s (s.passes _)
     · exact (setPrototypeOf_sees s).2
     · exact setPrototypeMethod_returns s (s.passes _)
+    · exact ordinaryGetPrototypeOf_returns s (s.passes _)
+    · exact getPrototypeOfMethod_returns s (s.passes _)
+    · exact setImmutablePrototype_returns s (s.passes _)
+    · exact immutablePrototypeMethod_returns s (s.passes _)
+    · exact ordinaryPreventExtensions_returns s (s.passes _)
+    · exact preventExtensionsMethod_returns s (s.passes _)
+    · exact hasProperty_returns s (s.passes _)
+    · exact hasPropertyMethod_returns s (s.passes _)
+    · exact get_returns s (s.passes _)
+    · exact getMethod_returns s (s.passes _)
+    · exact setWithOwnDescriptor_returns s (s.passes _)
+    · exact set_returns s (s.passes _)
+    · exact setMethod_returns s (s.passes _)
+    · exact ownPropertyKeys_returns s (s.passes _)
+    · exact ownPropertyKeysMethod_returns s (s.passes _)
     · exact validate_returns s
   · exact Setting.returns_any (says_none h) h₁ h₂
 where
@@ -167,11 +238,11 @@ theorem Setting.runs {c c' : Config M H} {cs : List H.Choice} (h : Sound P H (sp
   induction hr generalizing b with
   | refl => exact ⟨b, h, .refl b⟩
   | step hs _ ih =>
-    rcases h.step s.answers s.plain s.host.calm s.verified hs with ⟨b', h', hl, _⟩ | ⟨_, ⟨_, _, _, hb, _⟩, _⟩ | ⟨_, _, _, hb, _⟩
+    rcases h.step s.answers s.plain s.host.calm s.verified hs with ⟨b', h', hl, _⟩ | ⟨_, ⟨_, _, _, hb, _, hd⟩, _⟩ | ⟨_, _, _, hb, hlt⟩
     · obtain ⟨b'', h'', hl'⟩ := ih h'
       exact ⟨b'', h'', Stays.trans hl hl'⟩
-    · exact hb.elim
-    · exact hb.elim
+    · obtain rfl := hb; cases hd
+    · obtain rfl := hb; cases hlt
 
 /-- Where the innermost activation is, the store is a later one than that in which it got control. -/
 theorem Setting.now {c : Config M H} (h : Sound P H (specs P) nobody b c) : Stays b c.store := by
@@ -185,7 +256,7 @@ theorem Setting.now {c : Config M H} (h : Sound P H (specs P) nobody b c) : Stay
 that the execution contexts that wait when it begins have got where they are by their own steps; at the beginning of a program there are none. -/
 theorem Setting.kept {c c' : Config M H} {cs : List H.Choice} {L₀ : Locals M} {dst : Nat} (hf : c.frames = [.alg a 0 L₀ dst]) (hpre : (specs P).pre a L₀ c.store) (hq : a ≠ n%"MakeBasicObject")
     (waits : ∀ r, Waits P H (specs P) c.store (M.suspended c.store r)) (hr : Reaches P H c cs c') : Stays c.store c'.store := by
-  have hs : Sound P H (specs P) nobody c.store c := ⟨by rw [hf]; exact .alg hq (.start hpre) .nil, waits⟩
+  have hs : Sound P H (specs P) nobody c.store c := ⟨by rw [hf]; exact .alg hq (.start hpre) (.known rfl), waits⟩
   obtain ⟨b', h', hl⟩ := s.runs hs hr
   exact hl.trans (s.now h')
 
@@ -194,7 +265,7 @@ is not complete yet. -/
 def Hands (c c' : Config M H) : Prop := c'.frames.length ≠ c.frames.length ∧ ∀ pc L dst fs, c.frames ≠ .alg n%"MakeBasicObject" pc L dst :: fs
 
 theorem Setting.hands {c c' : Config M H} {x : Option H.Choice} (h : Sound P H (specs P) nobody b c) (hs : Step P H c x c') (hh : Hands c c') : Sound P H (specs P) nobody c'.store c' ∧ Stays b c'.store := by
-  rcases h.step s.answers s.plain s.host.calm s.verified hs with ⟨b', h', hl, hw⟩ | ⟨_, ⟨_, _, _, hb, _⟩, _⟩ | ⟨_, _, _, hb, _⟩
+  rcases h.step s.answers s.plain s.host.calm s.verified hs with ⟨b', h', hl, hw⟩ | ⟨_, ⟨_, _, _, hb, _, hd⟩, _⟩ | ⟨_, _, _, hb, hlt⟩
   · have : b' = c'.store := by
       rcases hw with ⟨e, _⟩ | e | ⟨_, _, a, pc, L, dst, fs, hq, hf⟩
       · exact absurd e hh.1
@@ -202,8 +273,8 @@ theorem Setting.hands {c c' : Config M H} {x : Option H.Choice} (h : Sound P H (
       · obtain rfl : a = n%"MakeBasicObject" := hq
         exact absurd hf (hh.2 pc L dst fs)
     subst this; exact ⟨h', hl⟩
-  · exact hb.elim
-  · exact hb.elim
+  · obtain rfl := hb; cases hd
+  · obtain rfl := hb; cases hlt
 
 omit s in
 /-- A run starts as it has to be. -/
@@ -211,7 +282,7 @@ theorem Setting.start_sound {main : AlgId} {args : List (Value M)} {h : H.State}
   obtain ⟨⟨q, ws, hq, hl, hf⟩, hw⟩ := start_frames hs
   refine ⟨?_, fun r => by rw [hw]; exact .none⟩
   rw [hf]
-  refine .alg (by rintro (rfl : main = _); cases hn) (.start ⟨⟨q, ws, hq, hl, rfl⟩, ?_, ?_⟩) .nil
+  refine .alg (by rintro (rfl : main = _); cases hn) (.start ⟨⟨q, ws, hq, hl, rfl⟩, ?_, ?_⟩) (.known rfl)
   · rintro rfl; cases hn
   · rintro rfl; cases hn
 
@@ -224,5 +295,69 @@ theorem Setting.keeps_objects {main : AlgId} {args : List (Value M)} {h : H.Stat
   exact hl.trans (s.hands h₂ hy hh').2
 
 end
+
+/-! ## A program with algorithms of its own -/
+
+/-- A program with one algorithm more, such as one of a host. -/
+def adding (q : Proc) (P : Machine.Program) : Machine.Program :=
+  let defs : Notation.NameMap (List (AlgId × Def)) := .node q.id [(q.id, .proc q)] P.defs .leaf
+  { P with defs, index := noIndex defs }
+
+/-- What an id stands for there is the new algorithm, or what it stood for. -/
+theorem def?_adding {q : Proc} {a : AlgId} {d : Def} (h : (adding q P).def? a = some d) : a = q.id ∧ d = .proc q ∨ P.def? a = some d := by
+  unfold Program.def? defIn at h ⊢
+  change (match Notation.NameMap.find? (.node q.id [(q.id, .proc q)] P.defs .leaf) (ownerOf 8 a) with | some ds => find? a ds | none => none) = some d at h
+  unfold Notation.NameMap.find? at h
+  split at h
+  · next ds hds =>
+    split at hds
+    · cases hds
+      unfold find? at h
+      split at h
+      · next e => cases h; exact .inl ⟨Nat.eq_of_beq_eq_true e, rfl⟩
+      · cases h
+    · split at hds
+      · rw [hds]; exact .inr h
+      · cases hds
+  · cases h
+
+/-- An algorithm with a smaller name is still there. -/
+theorem def?_below {q : Proc} {a : AlgId} (h : ownerOf 8 a < q.id) : (adding q P).def? a = P.def? a := by
+  unfold Program.def? defIn
+  change (match Notation.NameMap.find? (.node q.id [(q.id, .proc q)] P.defs .leaf) (ownerOf 8 a) with | some ds => find? a ds | none => none) = _
+  have h₁ : Nat.beq (ownerOf 8 a) q.id = false := by rw [← Bool.not_eq_true]; intro e; exact Nat.ne_of_lt h (Nat.eq_of_beq_eq_true e)
+  have h₂ : Nat.ble (ownerOf 8 a) q.id = true := Nat.ble_eq_true_of_le (Nat.le_of_lt h)
+  conv => lhs; unfold Notation.NameMap.find?
+  rw [h₁, h₂]; rfl
+
+/-- spec 010 FR12: what is proved of a program holds of it with one more algorithm, when the check accepts that one: whatever it does, it writes to no object in a way that the invariants forbid. So it is for
+the steps of a host. -/
+theorem Setting.adding (s : Setting M P H) {q : Proc} (ok : flows q (entriesOf q.id) = true) (plain : q.shortcut = none) (above : ((writing ++ keeping).all fun a => Nat.blt (ownerOf 8 a) q.id) = true) :
+    Setting M (adding q P) H := by
+  have below {a : AlgId} (ha : a ∈ writing ++ keeping) : (Invariants.adding q P).def? a = P.def? a :=
+    def?_below (Nat.lt_of_succ_le (Nat.le_of_ble_eq_true (List.all_eq_true.1 above a ha)))
+  have has : HasKeeping (Invariants.adding q P) := ⟨fun a ha => by rw [below ha]; exact s.has.steps a ha, s.has.objects⟩
+  refine ⟨s.answers, s.host, ⟨?_, ?_, s.checked.rules, ?_, ?_⟩, ?_, has⟩
+  · intro g q' h
+    rcases def?_adding h with ⟨rfl, e⟩ | h
+    · cases e; rfl
+    · exact s.checked.ids g q' h
+  · intro g q' h hb
+    rcases def?_adding h with ⟨rfl, e⟩ | h
+    · cases e; exact ok
+    · exact s.checked.flows g q' h hb
+  · intro g hg
+    have hg' : g ∈ writing ++ keeping := by
+      simp only [List.mem_cons, List.not_mem_nil, or_false] at hg
+      rcases hg with rfl | rfl | rfl | rfl <;> decide
+    rw [below hg']; exact s.checked.named g hg
+  · have hb := below (a := n%"MakeBasicObject") (by decide)
+    refine ⟨fun ⟨q', h, ht⟩ => s.checked.quick.1 ⟨q', by rw [← hb]; exact h, ht⟩, fun pc p i h => s.checked.quick.2 pc p i ?_⟩
+    unfold Machine.fetch at h ⊢
+    rw [hb] at h; exact h
+  · intro a q' h
+    rcases def?_adding h with ⟨rfl, e⟩ | h
+    · cases e; exact plain
+    · exact s.plain a q' h
 
 end EcmaEngine.Invariants

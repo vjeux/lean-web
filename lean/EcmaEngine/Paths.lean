@@ -83,13 +83,12 @@ structure IsVerified (P : Machine.Program) (H : HostOps M) (S : Specs M) (a : Al
 /-- Activations whose innermost one waits for a value in this local, of which this is known. -/
 abbrev Followed (M : Model) : Type := (Value M → M.Store → Prop) → Nat → List (Frame M.toSorts) → Prop
 
-/-- No activations are followed. -/
-def nobody : Followed M := fun _ _ _ => False
+/-- No activations are followed: there is nothing at the bottom. -/
+def nobody : Followed M := fun _ _ fs => fs = []
 
 /-- What is known of the activations `fs` when a value comes to the local `d` of the innermost of them, of which `Q` is known. A mark passes the value to the activation behind it, and nothing is
-known of it there: it is what the resumed computation returns. `B` has the activations that wait for a call that is followed. -/
+known of it there: it is what the resumed computation returns. `B` has what is at the bottom: the activations that wait for a call that is followed, or nothing (`nobody`). -/
 inductive Stack (P : Machine.Program) (H : HostOps M) (S : Specs M) (B : Followed M) (σ : M.Store) : (Value M → M.Store → Prop) → Nat → List (Frame M.toSorts) → Prop where
-  | nil {Q d} : Stack P H S B σ Q d []
   | known {Q d fs} (h : B Q d fs) : Stack P H S B σ Q d fs
   | alg {Q d a pc L dst fs L₀ σ₀} (hn : ¬S.quick a) (h : ∀ v σ', S.later σ σ' → Q v σ' → From P H S a L₀ σ₀ σ' pc (setLocal L d v) σ')
       (below : Stack P H S B σ (Gives P S a L₀ σ₀) dst fs) : Stack P H S B σ Q d (.alg a pc L dst :: fs)
@@ -100,7 +99,6 @@ variable {b b' σ σ₁ σ₂ σ' : M.Store} {S : Specs M} {B : Followed M} {Q Q
 /-- A later store changes nothing in that. -/
 theorem Stack.later (h : Stack P H S B σ Q d fs) (hs : S.later σ σ') : Stack P H S B σ' Q d fs := by
   induction h with
-  | nil => exact .nil
   | known h => exact .known h
   | alg hn h _ ih => exact .alg hn (fun v σ'' hs' => h v σ'' (S.trans hs hs')) ih
   | resumed _ ih => exact .resumed ih
@@ -109,8 +107,7 @@ theorem Stack.later (h : Stack P H S B σ Q d fs) (hs : S.later σ σ') : Stack 
 theorem Stack.append {c : Ref} {d' : Nat} {fs' : List (Frame M.toSorts)} (h : Stack P H S nobody σ Q d fs) (h' : Stack P H S B σ (fun _ _ => True) d' fs') :
     Stack P H S B σ Q d (fs ++ .resumed c d' :: fs') := by
   induction h with
-  | nil => exact .resumed h'
-  | known h => exact h.elim
+  | known h => obtain rfl := h; exact .resumed h'
   | alg hn h _ ih => exact .alg hn h ih
   | resumed _ ih => exact .resumed ih
 
@@ -131,7 +128,6 @@ def Lost (B : Followed M) (fs' : List (Frame M.toSorts)) : Prop := ∃ Q d fs, B
 theorem Stack.deliver : ∀ {fs fs' : List (Frame M.toSorts)} {d : Nat} {Q : Value M → M.Store → Prop} {v : Value M}, Stack P H S B σ Q d fs → Q v σ → Machine.deliver fs d v = some fs' →
     Runs P H S B σ σ fs' ∨ Back B v σ fs'
   | _, _, _, _, _, .known hb, hv, h => .inr ⟨_, _, _, hb, hv, h⟩
-  | [], _, _, _, _, .nil, _, h => by cases h
   | .alg _ _ _ _ :: _, _, _, _, _, .alg hn hf below, hv, h => by cases h; exact .inl (.alg hn (hf _ _ (S.refl σ) hv) below)
   | .resumed _ _ :: _, _, _, _, _, .resumed below, _, h => below.deliver trivial h
 
@@ -155,12 +151,11 @@ theorem Stack.split {r : Ref} {d' : Nat} {below : List (Frame M.toSorts)} : ∀ 
     Machine.split fs acc = some (above, r, d', below) →
     (∃ own, above = acc.reverse ++ own ∧ Stack P H S nobody σ Q d own ∧ Stack P H S B σ (fun _ _ => True) d' below) ∨ Lost B below
   | _, _, _, _, _, .known hb, h => .inr ⟨_, _, _, hb, split_length h⟩
-  | [], _, _, _, _, .nil, h => by cases h
   | .alg _ _ _ _ :: _, _, _, _, _, .alg hn hf hs, h => by
     rcases hs.split h with ⟨own, he, ho, hb⟩ | hl
     · exact .inl ⟨_ :: own, by rw [he]; simp, .alg hn hf ho, hb⟩
     · exact .inr hl
-  | .resumed _ _ :: _, _, _, _, _, .resumed hb, h => by cases h; exact .inl ⟨[], by simp, .nil, hb⟩
+  | .resumed _ _ :: _, _, _, _, _, .resumed hb, h => by cases h; exact .inl ⟨[], by simp, .known rfl, hb⟩
 
 /-! ## Every step keeps it -/
 
@@ -232,7 +227,6 @@ theorem thrower_length {d : Nat} : ∀ {fs fs' : List (Frame M.toSorts)}, Machin
 theorem Stack.thrower {d : Nat} {fs' : List (Frame M.toSorts)} : ∀ {fs : List (Frame M.toSorts)} {Q : Value M → M.Store → Prop} {dst : Nat}, Stack P H S B σ Q dst fs → Machine.thrower P fs = some (fs', d) →
     (∃ Q : Value M → M.Store → Prop, (∀ v σ', IsLimit v → Q v σ') ∧ Stack P H S B σ Q d fs') ∨ Lost B fs'
   | _, _, _, .known hb, h => .inr ⟨_, _, _, hb, thrower_length h⟩
-  | [], _, _, .nil, h => by cases h
   | .resumed _ _ :: _, _, _, .resumed _, h => by cases h
   | .alg _ _ _ _ :: _, _, _, .alg _ _ below, h => by
     unfold Machine.thrower at h
@@ -716,9 +710,9 @@ theorem Sound.step (ha : Answers M) (hp : HasNoShortcuts P) (hh : HostIsCalm H) 
     cases hw with
     | value hw =>
       refine .inl ⟨_, ⟨?_, fun s => ?_⟩, hs, .inr (.inl rfl)⟩
-      · rcases (hw.later hs).deliver trivial hd with hr | ⟨_, _, _, hb, _⟩
+      · rcases (hw.later hs).deliver trivial hd with hr | ⟨_, _, _, hb, _, hd'⟩
         · exact hr.append (.alg hn (fun v σ' hs' _ => .next hfrom (.wait i.fetch (.inl ⟨_, _, rfl⟩) (S.trans hs hs'))) (below.later hs))
-        · exact hb.elim
+        · obtain rfl := hb; cases hd'
       · show Waits P H S (M.setSuspended σ₁ r []) (M.suspended (M.setSuspended σ₁ r []) s)
         rcases suspended_set (σ := σ₁) (r := r) (fs := []) s with hk | ⟨_, hk⟩
         · rw [hk, hc.waits s]; exact (h.waits s).later hs
@@ -732,7 +726,7 @@ theorem Sound.step (ha : Answers M) (hp : HasNoShortcuts P) (hh : HostIsCalm H) 
     cases hw with
     | new hq hw =>
       refine .inl ⟨_, ⟨?_, fun s => ?_⟩, hs, .inr (.inl rfl)⟩
-      · exact (Runs.alg hq (.start (hw _ hs)) .nil).append (.alg hn (fun v σ' hs' _ => .next hfrom (.wait i.fetch (.inl ⟨_, _, rfl⟩) (S.trans hs hs'))) (below.later hs))
+      · exact (Runs.alg hq (.start (hw _ hs)) (.known rfl)).append (.alg hn (fun v σ' hs' _ => .next hfrom (.wait i.fetch (.inl ⟨_, _, rfl⟩) (S.trans hs hs'))) (below.later hs))
       · show Waits P H S (M.setSuspended σ₁ r []) (M.suspended (M.setSuspended σ₁ r []) s)
         rcases suspended_set (σ := σ₁) (r := r) (fs := []) s with hk | ⟨_, hk⟩
         · rw [hk, hc.waits s]; exact (h.waits s).later hs

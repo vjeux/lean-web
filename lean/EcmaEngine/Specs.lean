@@ -74,6 +74,46 @@ def deletes : Says M := fun vs σ v _ => (∃ t, v = .bool t) ∧ ∀ o (k : Key
 /-- When [[SetPrototypeOf]] returns *true* for an object that can't be extended, it was asked for the prototype that it has. -/
 def setsPrototype : Says M := fun vs σ v _ => (∃ t, v = .bool t) ∧ ∀ o w, vs = [.obj o, w] → v = .bool true → IsClosed σ o → Same w (M.field σ o n%"Prototype")
 
+/-- The prototype of an object that has the slot. -/
+def tellsPrototype : Says M := fun vs σ v σ' => σ' = σ ∧ ∀ o, vs = [.obj o] → v = M.field σ o n%"Prototype"
+
+/-- What a step takes for the value of another one: that of a Completion Record. No program stores one in a slot, but the store has nothing that says so. -/
+def inner : Value M → Value M
+  | .completion _ v _ => v
+  | v => v
+
+/-- The same of the internal method, which returns a Completion Record. -/
+def showsPrototype : Says M := fun vs σ v σ' => σ' = σ ∧ ∀ o, vs = [.obj o] → v = inner (M.field σ o n%"Prototype")
+
+/-- When the [[SetPrototypeOf]] of an immutable prototype exotic object returns *true*, it was asked for the prototype that it has. -/
+def keepsPrototype : Says M := fun vs σ v _ => ∀ o w, vs = [.obj o, w] → M.field σ o n%"GetPrototypeOf" = .absent → (∃ t, v = .bool t) ∧ (v = .bool true → Same w (inner (M.field σ o n%"Prototype")))
+
+/-- When [[PreventExtensions]] returns *true*, the object can't be extended. -/
+def prevents : Says M := fun vs _ v σ' => (∃ t, v = .bool t) ∧ ∀ o, vs = [.obj o] → v = .bool true → IsClosed σ' o
+
+/-- What [[HasProperty]] returns when the object has the property. -/
+def finds : Says M := fun vs σ v _ => ∀ o (k : Key M.toSorts) p, vs = [.obj o, k.val] → M.field σ o n%"GetOwnProperty" = .absent → M.prop σ o k = some p → v = .bool true
+
+/-- What [[Get]] returns for a property of the object: its value, and *undefined* where it has no getter. What a getter returns is its own business. -/
+def gets (v : Value M) : Property M.toSorts → Prop
+  | .data w _ _ _ => v = w.val
+  | .accessor g _ _ _ => g.val = .undefined → v = .undefined
+
+def reads : Says M := fun vs σ v _ => ∀ o (k : Key M.toSorts) r p, vs = [.obj o, k.val, r] → M.field σ o n%"GetOwnProperty" = .absent → M.prop σ o k = some p → gets v p
+
+/-- What [[Set]] returns for a property of the object that can't be written, or that has no setter. -/
+def refuses (v : Value M) : Property M.toSorts → Prop
+  | .data _ w _ _ => w = false → v = .bool false
+  | .accessor _ s _ _ => s.val = .undefined → v = .bool false
+
+def writes : Says M := fun vs σ v _ => ∀ o (k : Key M.toSorts) w r p, vs = [.obj o, k.val, w, r] → M.field σ o n%"GetOwnProperty" = .absent → M.prop σ o k = some p → refuses v p
+
+/-- The same of the operation that gets a description of the property. -/
+def writesTo : Says M := fun vs σ v _ => ∀ o (k : Key M.toSorts) w r d p, vs = [o, k.val, w, r, .record d] → Describes σ d p → refuses v p
+
+/-- The keys of an object, in a List that is new. -/
+def lists : Says M := fun vs σ v σ' => ∀ o, vs = [.obj o] → There σ o → ∃ l, v = .list l ∧ (M.elems σ' l).Perm ((M.propKeys σ o).map Key.val) ∧ M.contents σ' o = M.contents σ o
+
 /-- What is known of the algorithms, by their names. -/
 def posts : List (AlgId × Says M) := [
   (n%"IsAccessorDescriptor", asks isAccessor),
@@ -90,6 +130,21 @@ def posts : List (AlgId × Says M) := [
   (n%"ordinary object.[[Delete]]", normally deletes),
   (n%"OrdinarySetPrototypeOf", setsPrototype),
   (n%"ordinary object.[[SetPrototypeOf]]", normally setsPrototype),
+  (n%"OrdinaryGetPrototypeOf", tellsPrototype),
+  (n%"ordinary object.[[GetPrototypeOf]]", normally showsPrototype),
+  (n%"SetImmutablePrototype", normally keepsPrototype),
+  (n%"immutable prototype exotic object.[[SetPrototypeOf]]", normally keepsPrototype),
+  (n%"OrdinaryPreventExtensions", prevents),
+  (n%"ordinary object.[[PreventExtensions]]", normally prevents),
+  (n%"OrdinaryHasProperty", normally finds),
+  (n%"ordinary object.[[HasProperty]]", normally finds),
+  (n%"OrdinaryGet", normally reads),
+  (n%"ordinary object.[[Get]]", normally reads),
+  (n%"OrdinarySetWithOwnDescriptor", normally writesTo),
+  (n%"OrdinarySet", normally writes),
+  (n%"ordinary object.[[Set]]", normally writes),
+  (n%"OrdinaryOwnPropertyKeys", lists),
+  (n%"ordinary object.[[OwnPropertyKeys]]", normally lists),
   (n%"ValidateAndApplyPropertyDescriptor", fun vs σ v _ => (∃ t, v = .bool t) ∧ ∀ o (k : Key M.toSorts) e d c, vs = [.obj o, k.val, e, .record d, c] → IsObject σ o → IsPlain σ o → v = .bool true → allowed σ o k d)]
 
 /-- What an algorithm is known to return, when it is one of them. -/

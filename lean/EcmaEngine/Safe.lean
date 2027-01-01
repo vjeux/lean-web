@@ -96,7 +96,7 @@ def NamesItsRules (P : Machine.Program) : Prop := ∀ op table n r n', P.sdos.fi
 
 /-- A step that begins an algorithm is a call of it. -/
 theorem step_begins (ha : Answers M) (hp : HasNoShortcuts P) {c c' : Config M H} {x dst fs b₁ L₁ d} (s : Step P H c x c') (hf : c.frames = .alg a pc L dst :: fs)
-    (hf' : c'.frames = .alg b₁ 0 L₁ d :: .alg a (pc + 1) L dst :: fs) : ∃ p f args E vs σ₁ q, Machine.fetch P a pc = some ⟨p, .call d f args⟩ ∧ E.prog = P ∧ evalArgs E L args c.store = .ok vs σ₁ ∧
+    (hf' : c'.frames = .alg b₁ 0 L₁ d :: .alg a (pc + 1) L dst :: fs) : ∃ p f args E vs σ₁ q, Machine.fetch P a pc = some ⟨p, .call d f args⟩ ∧ E = env P c fs ∧ evalArgs E L args c.store = .ok vs σ₁ ∧
       q.id = b₁ ∧ CanBegin P H E σ₁ f vs q L₁ c'.store := by
   have same {e : Instr} {p : Notation.StepPath} {alg pc₁ L₁ dst₁ fs₁} (i : Runs1 P c alg pc₁ L₁ dst₁ fs₁ p e) : alg = a ∧ pc₁ = pc ∧ L₁ = L ∧ dst₁ = dst ∧ fs₁ = fs := by
     have he := hf.symm.trans i.frames
@@ -218,11 +218,11 @@ theorem next_after (ha : Answers M) (hp : HasNoShortcuts P) {b' : M.Store} {pc' 
       · cases hl
     | suspend i _ _ hsp hd => obtain ⟨rfl, rfl, rfl, rfl, rfl⟩ := same i; exact (short i rfl (Nat.le_trans (deliver_length hd) (Nat.le_of_lt (split_length hsp)))).elim
   | call s hf hf' hn hs hv =>
-    obtain ⟨p, f, args, E, vs, σ₁, q, hi, hE, he, rfl, hb⟩ := step_begins ha hp s hf hf'
-    exact ⟨_, _, hi, .call rfl hE he hb hn hs hv⟩
+    obtain ⟨p, f, args, E, vs, σ₁, q, hi, rfl, he, rfl, hb⟩ := step_begins ha hp s hf hf'
+    exact ⟨_, _, hi, .call rfl rfl he hb hn hs hv⟩
   | part s hf hf' hq hv =>
-    obtain ⟨p, f, args, E, vs, σ₁, q, hi, hE, he, rfl, hb⟩ := step_begins ha hp s hf hf'
-    exact ⟨_, _, hi, .part rfl hE he hb hq hv⟩
+    obtain ⟨p, f, args, E, vs, σ₁, q, hi, rfl, he, rfl, hb⟩ := step_begins ha hp s hf hf'
+    exact ⟨_, _, hi, .part rfl rfl he hb hq hv⟩
 
 /-! ## What an algorithm sees to -/
 
@@ -255,7 +255,7 @@ theorem IsVerified.of (ha : Answers M) (hp : HasNoShortcuts P) (h : PassesOn P H
   starts hf _ hi he hd hn hb := (h.owes hf hi).starts rfl rfl he hd hn hb
   calls hf hfr hs hf' := by
     obtain ⟨p, f, args, E, vs, σ₁, q, hi, hE, he, rfl, hb⟩ := step_begins ha hp hs hfr hf'
-    exact ((h.owes hf hi).calls rfl hE he hb).2
+    exact ((h.owes hf hi).calls rfl (hE ▸ rfl) he hb).2
   later := by
     intro c c' x L₀ σ₀ b pc L dst fs hf hfr hs _
     have hb := (h.later hf).2
