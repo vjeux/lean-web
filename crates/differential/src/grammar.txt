@@ -94,7 +94,8 @@ statement 2 for (let $count = 0; $1 < 3; $1++) { $[loop]$statement*$] }
 statement 1 { $[block]const $let = []; for (let $[block]$let = 0, $count = 0; $3 < 3; $3++, $2++) { $[loop]$1.push(() => $2); $statement*$] }$] log(...$1.map((each) => each())); $] }
 statement 2 { let $count = 0; do { $[loop]$statement*$] } while ($1++ < 2 && $expression); }
 statement 2 { let $count = 0; for (const $[block]$let of $iterable) { $[loop]if ($1++ > 3) break; $statement*$] }$] }
-statement 1 { let $count = 0; for (const $[block]$binding of $iterable) { $[loop]if ($1++ > 3) break; $statement*$] }$] }
+# known: name-of-a-loop-in-its-next-round
+statement 1 { let $count = 0; for (const $[block round]$binding of $iterable) { $[loop]if ($1++ > 3) break; $statement*$] }$] }
 statement 2 { let $count = 0; for ($target of $iterable) { $[loop]if ($1++ > 3) break; $statement*$] } }
 # What the loop deletes before it is there is left out.
 statement 1 { $[block]let $count = 0; const $count = Object.preventExtensions(listed($object)); for (const $[block]$let in $2) { $[loop]if ($1++ > 5) break; log($3, delete $2[$plainkey]); $statement*$] }$] $] }
@@ -211,7 +212,10 @@ expression 6 $function($argument*)
 expression 1 $function?.($argument*)
 expression 2 $object[$key]($argument*)
 expression 2 new $constructor($argument*)
-expression 1 $function.call($expression, $argument*)
+# known: call-with-what-is-spread
+expression@!javascriptcore 1 $function.call($expression, $argument*)
+expression@javascriptcore 1 $function.call($expression, $expression)
+expression@javascriptcore 1 same($function).call($expression, $argument*)
 # known: length-before-the-arguments-are-read, arguments-read-before-the-function-is-looked-at
 expression@!javascriptcore 1 $function.apply($expression, short($array))
 expression@javascriptcore 1 callable($function).apply($expression, short($array))

@@ -1,6 +1,9 @@
 // What only programs that nobody wrote use, behind `prelude.js`: the grammar (`grammar.txt`) puts these around what an engine is known to do otherwise. The kept programs of `tests/profiles/` run without it, for they
 // show just that, and have names of their own.
 
+// JavaScriptCore has a tag on the prototype of what `Iterator.from` makes, which is read-only, so a program couldn't give such an iterator another one (known: prototype-of-a-wrapped-iterator).
+delete Reflect.getPrototypeOf(Iterator.from({ next() {} }))[Symbol.toStringTag];
+
 // The same with a `get` trap in any case, which answers SpiderMonkey when it asks for `toSource` to write a message (known: to-source-for-a-message).
 function proxyWithGet(object, handler) {
   const { get } = handler;

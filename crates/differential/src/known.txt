@@ -38,6 +38,12 @@ bound-function-of-one-with-a-computed-name
 unseen javascriptcore the name of a function that a key in brackets has given and that is bound: it is defined once more before
 still javascriptcore untraced(~).bind(
 
+call-with-what-is-spread
+lifted expression 9 $function.call($expression, $argument*)
+never javascriptcore ‹f g h k›.call(~, ...
+still javascriptcore ‹f g h k›.call(~, ~)
+still javascriptcore same(‥).call(‥, ...
+
 cause-of-an-aggregate-error
 unseen javascriptcore the property `cause` of an AggregateError, and one of another error that is undefined, for an error whose options are an AggregateError takes it over
 still javascriptcore Promise.any(
@@ -164,7 +170,7 @@ still javascriptcore JSON.stringify(~, ~, ‹0 1 2 3 0.5 1e21 1e-7 NaN›)
 index-found-below-another-one
 lifted expression 9 ($object[$key] = $expression)
 lifted stable 9 $object[$plainkey]
-lifted stable 9 $object[$number]
+lifted stable 14 $object[$number]
 lifted builtin 20 Reflect.set($object, $key, $expression, $object)
 never javascriptcore (‹o u v l m n›[0] = ~)
 never javascriptcore (‹o u v l m n›[1]++)
@@ -271,6 +277,10 @@ still javascriptcore:sloppy var [x,
 still v8 with (frozen({
 still javascriptcore with (plain(
 
+name-of-a-loop-in-its-next-round
+elsewhere javascriptcore a_loop_asks_for_no_name_of_its_head
+still javascriptcore for (const {‥= ~
+
 normalize-replaces-lone-surrogates
 lifted builtin 4 $string.normalize()
 never spidermonkey '.normalize()
@@ -294,7 +304,7 @@ still spidermonkey Object.preventExtensions(arguments)
 still javascriptcore [...arguments]
 
 prototype-of-a-wrapped-iterator
-unseen javascriptcore the properties of the prototype of what `Iterator.from` makes: it goes by its name
+unseen javascriptcore the tag of the prototype of what `Iterator.from` makes: `written.js` takes it away before a program begins
 still javascriptcore Iterator.from(
 
 right-side-before-a-symbol-is-refused

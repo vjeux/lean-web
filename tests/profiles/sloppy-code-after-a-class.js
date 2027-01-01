@@ -8,6 +8,15 @@
 // also: class A{}static
 // also: class A{}implements
 // also: a=class{}⏎08
+// also: a=class{}⏎010
+// also: class a{}003
+// also: class a{}⏎010
+// also: class a{}⏎003
+// also: class a{}⏎08
+// also: class a{}08.5
+// also: class a{}public
+// also: class a extends b{}010
+// also: class a extends b{}08
 // beside: class A{}⏎1
 // beside: function a(){}08
 // beside: class A{};08

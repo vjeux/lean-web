@@ -10,6 +10,20 @@
 // also in a module: (function aw\u0061it(){})
 // also in a module: (function*await(){})
 // also: a=function*yi\u0065ld(){}
+// also: !function*yi\u0065ld(){}
+// also: -function*yi\u0065ld(){}
+// also: +function*yi\u0065ld(){}
+// also: typeof function*yi\u0065ld(){}
+// also: void function*yi\u0065ld(){}
+// also: new function*yi\u0065ld(){}
+// also: a+function*yi\u0065ld(){}
+// also: a(function*yi\u0065ld(){})
+// also: [function*yi\u0065ld(){}]
+// also: !async function aw\u0061it(){}
+// also in strict code: !async function aw\u0061it(){}
+// also: !async function*aw\u0061it(){}
+// also in strict code: !async function*aw\u0061it(){}
+// also: !async function*yi\u0065ld(){}
 // also in a module: a=function await(){}
 // also in a module: a=function*await(){}
 // also in a module: +function await(){}

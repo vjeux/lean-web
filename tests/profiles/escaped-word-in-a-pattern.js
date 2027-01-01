@@ -10,6 +10,18 @@
 // also: ({l\u0065t}=a)
 // also: a={l\u0065t}=a
 // also: [{l\u0065t}]=a
+// also: [{yi\u0065ld}]=a
+// also: [{aw\u0061it}]=a
+// also in strict code: [{aw\u0061it}]=a
+// also in strict code: ({aw\u0061it}=a)
+// also in strict code: [{aw\u0061it=1}]=a
+// also in strict code: [{aw\u0061it},b]=a
+// also in strict code: [[{aw\u0061it}]]=a
+// also in strict code: [...{aw\u0061it}]=a
+// also in strict code: [{a,aw\u0061it}]=a
+// also in strict code: ({a:{aw\u0061it}}=a)
+// also in strict code: var[{aw\u0061it}]=a
+// also in strict code: for([{aw\u0061it}]of a);
 // also: [...{l\u0065t}]=a
 // also: ({a:{l\u0065t}}=a)
 // also in strict code: a={aw\u0061it}=a

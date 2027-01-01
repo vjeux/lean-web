@@ -221,7 +221,7 @@ struct Scope {
     written: BTreeSet<String>,
     /// Names of the places around it that something in here asks for. For SpiderMonkey a pattern among its parameters does not declare them any more (known: parameter-of-a-pattern-without-a-value).
     /// For JavaScriptCore a function of this scope is not called so afterwards: it would be there from the start, and run before the variables that it writes to have a value
-    /// (known: uninitialized-before-the-value, for-of-an-uninitialized-variable).
+    /// (known: uninitialized-before-the-value, for-of-an-uninitialized-variable). Nor does the pattern of a loop declare them for it (known: name-of-a-loop-in-its-next-round).
     asked: BTreeSet<String>,
     flags: BTreeSet<&'static str>,
     /// What it was entered as.
@@ -486,10 +486,12 @@ impl Writer<'_> {
         // known: name-found-again-for-the-write. Nor does what an `eval` declares in the value that a name gets, which would be another place for it.
         let is_again = has("assigned") && has("evaluated") && has("sloppy") && !has("spidermonkey");
         let is_new = (is_there || is_again) && ["var", "fun"].contains(&sort);
+        // known: name-of-a-loop-in-its-next-round. What the pattern has asked for in front of it is a name of the place around the loop.
+        let is_of_a_loop = self.scopes[place].what.contains("round");
         let is_taken = |name: &str| {
             self.scopes[from..].iter().any(|scope| scope.names.contains(name))
                 || self.scopes[place].written.contains(name)
-                || (of == "parambinding" || sort == "fun" && has("javascriptcore"))
+                || (of == "parambinding" || (sort == "fun" || is_of_a_loop) && has("javascriptcore"))
                     && self.scopes[place].asked.contains(name)
                 || self.soon.iter().any(|(at, soon)| *at == place && soon == name)
         };
@@ -531,6 +533,16 @@ impl Writer<'_> {
         // Now and then a declaration sees its own name, which has no value yet.
         if self.random.below(40) > 0 || is_written && is_javascriptcore {
             all.retain(|name| !self.soon.iter().any(|(_, soon)| soon == *name));
+        }
+        // known: name-of-a-loop-in-its-next-round. Nor does such a pattern ask for a name that it has itself, for only in any other one it has no value then.
+        if is_javascriptcore {
+            let is_of_a_loop = |name: &str| {
+                let mut soon = self.soon.iter().filter(|(_, soon)| soon == name);
+                soon.any(|(place, _)| {
+                    self.scopes.get(*place).is_some_and(|scope| scope.what.contains("round"))
+                })
+            };
+            all.retain(|name| !is_of_a_loop(name));
         }
         // known: parameter-of-a-pattern-without-a-value. What comes later in the function can be what makes it `undefined`.
         if is_for("spidermonkey") {
@@ -740,16 +752,37 @@ mod tests {
         }
     }
 
+    /// How many of the programs of 2,000 seeds are as wanted.
+    fn count(grammar: &'static str, engine: &'static str, wanted: impl Fn(&str) -> bool) -> usize {
+        let grammar = Grammar::read(grammar).unwrap();
+        let program = |seed| Writer::program(&grammar, engine, seed).0.to_string();
+        (0..2000).map(program).filter(|text| wanted(text)).count()
+    }
+
+    /// spec 004 FR6: for JavaScriptCore, in which the names in the head of a loop keep the value of the round before, a default in the pattern of a loop asks for no name that the pattern has itself.
+    #[test]
+    fn a_loop_asks_for_no_name_of_its_head() {
+        // name-of-a-loop-in-its-next-round. A default in the pattern of a declaration asks for one now and then, and so does one of a loop for the other engines.
+        let asks_for_its_own = |around: &'static str, engine| {
+            let text =
+                format!("program 1 let $let = 1; {around}\nbinding 1 {{ a: $let = $name, b: $let }}\n");
+            count(text.leak(), engine, |text| {
+                let pattern = text.split("{ a: ").nth(1).expect("a pattern");
+                let (first, rest) = pattern.split_once(" = ").expect("a default");
+                let (asked, rest) = rest.split_once(", b: ").expect("a second name");
+                [first, rest.split(' ').next().expect("a name")].contains(&asked)
+            })
+        };
+        let (of_a_loop, declared) =
+            ("for (const $[block round]$binding of []) {}$]", "{ $[block]const $binding = {};$] }");
+        assert!(asks_for_its_own(of_a_loop, "v8") > 0 && asks_for_its_own(declared, "javascriptcore") > 0);
+        assert_eq!(asks_for_its_own(of_a_loop, "javascriptcore"), 0);
+    }
+
     /// spec 004 FR6: a program leaves out what its engine is known to do otherwise. SpiderMonkey and JavaScriptCore look at a constant before the value that is to change
     /// it, and JavaScriptCore at a name that has no value yet; it refuses `arguments` in the parameters of a function in a field, but not in those of a method of the class.
     #[test]
     fn known_departures_are_not_written() {
-        /// How many of the programs of 2,000 seeds are as wanted.
-        fn count(grammar: &'static str, engine: &'static str, wanted: impl Fn(&str) -> bool) -> usize {
-            let grammar = Grammar::read(grammar).unwrap();
-            let program = |seed| Writer::program(&grammar, engine, seed).0.to_string();
-            (0..2000).map(program).filter(|text| wanted(text)).count()
-        }
         // constant-before-the-value, constant-that-is-not-assigned. A constant is read first: JavaScriptCore finds it before that in the function that has it, and SpiderMonkey where it looks for its name.
         let changes = |around: &'static str, engine| {
             let text = format!("program 1 {{ $[block]const $let = 1; {around}$] }}\n");
