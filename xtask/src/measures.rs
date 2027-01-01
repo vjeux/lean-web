@@ -180,6 +180,17 @@ impl Measures {
         own.flat_map(|(_, measure)| measure.after.values()).map(String::as_str).collect()
     }
 
+    /// The entries of which a lane does something, whoever writes their texts: what `by` and `by-lane` say, and for one lane every entry that test262 measures, for what ends at the limit of its
+    /// steps there is its work.
+    pub fn done_by(&self, lane: &str) -> BTreeSet<&str> {
+        let is_of_it = |measure: &Measure| {
+            let is_named =
+                measure.by.as_deref() == Some(lane) || measure.by_lane.values().any(|own| own == lane);
+            is_named || lane == OF_STEPS && measure.suites.named().any(|(name, _)| is_in(name, TEST262))
+        };
+        self.0.iter().filter(|(_, measure)| is_of_it(measure)).map(|(entry, _)| entry.as_str()).collect()
+    }
+
     /// Every suite that an entry names, with what it is.
     fn suites(&self) -> impl Iterator<Item = (&String, &String)> {
         self.0.values().flat_map(|measure| measure.suites.named())
@@ -1345,8 +1356,17 @@ pub mod tests {
         let one = gate("[av1.by-lane]\n\"codecs/av1\" = \"check\"\n");
         assert_eq!(of(&one, "media"), (names(&["codecs/dav1d"]), names(&["codecs/av1: check"])));
         assert_eq!(of(&one, "check"), (names(&["codecs/av1", "codecs/dav1d"]), vec![]));
+        // Whoever does something of an entry has it counted, whose texts it is about.
+        let done = |gate: &Gate, lane: &str| {
+            gate.measures.done_by(lane).into_iter().map(str::to_string).collect::<Vec<_>>()
+        };
+        assert_eq!(
+            [done(&one, "check"), done(&one, "media"), done(&plain, "check")],
+            [names(&["av1"]), vec![], vec![]]
+        );
         let by = MEASURES.replace("[av1]\n", "[av1]\nby = \"machine\"\n");
         let all = gate_of(&[(FILE, by.clone())], &suite(100, 20));
+        assert_eq!([done(&all, "machine"), done(&all, "check")], [names(&["av1"]), vec![]]);
         assert_eq!(of(&all, "notation").0, [""; 0]);
         assert_eq!(of(&all, "machine").0.len(), 2);
         // Of test262, runs that end at the limit of their steps, when nothing else is left.
@@ -1356,6 +1376,7 @@ pub mod tests {
             gate_of(&[(FILE, steps.to_string())], &whole("test262", 5, others))
         };
         let slow = runs(&[("built-ins", "timeout: out of steps", 5)]);
+        assert_eq!([done(&slow, "machine"), done(&slow, "parser")], [names(&["av1"]), vec![]]);
         assert_eq!(of(&slow, "parser"), (vec![], names(&["test262: machine"])));
         let wrong = runs(&[("built-ins", "timeout: out of steps", 4), ("built-ins", "fail: 3", 1)]);
         assert_eq!(of(&wrong, "parser"), (names(&["test262"]), vec![]));

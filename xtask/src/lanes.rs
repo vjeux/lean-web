@@ -366,12 +366,13 @@ impl Lacks {
         lacks
     }
 
-    /// What a lane measures of texts that others write (`by-lane` in `xtask/measures.toml`). It holds that lane nowhere, and what brings it further can land.
-    pub fn for_others(name: &str, lane: &Lane, measured: &All) -> Lacks {
+    /// What a lane measures of texts that others write (`by-lane` in `xtask/measures.toml`), as far as it is of these entries. It holds that lane nowhere, and what brings it further can land.
+    pub fn for_others(name: &str, lane: &Lane, measured: &All, entries: &BTreeSet<&str>) -> Lacks {
         let mut lacks = Lacks::default();
         for (text, subsystems) in measured {
             for (subsystem, measured) in subsystems {
-                if lane.steps.iter().any(|step| step.is_for(text, subsystem)) {
+                let is_own = lane.steps.iter().any(|step| step.is_for(text, subsystem));
+                if is_own || !entries.contains(measured.entry.as_str()) {
                     continue;
                 }
                 let is_own = |lack: &&Lack| {

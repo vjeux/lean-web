@@ -80,8 +80,10 @@ pub fn units_first(repo: &Repo, args: &Args) -> Result<Verdict> {
     let read = |way: Way| if let Way::SecondReading(text) = way { Some(text) } else { None };
     let read: BTreeSet<String> =
         commits.iter().flat_map(|commit| Way::of(&commit.message).0).filter_map(read).collect();
-    // What is said of an entry, or recorded of it, is about each of its texts.
-    let of_entries = entries_of(&commits);
+    // What is said of an entry, or recorded of it, is about each of its texts. And so is what a lane measures of a text that others write: a landing has counted everything, and sees what comes further there.
+    let mut of_entries = entries_of(&commits);
+    let done = of_texts.iter().flat_map(|(name, _)| entries.done_by(name));
+    of_entries.extend(done.map(str::to_string));
     let is_asked = |text: &str, subsystem: &str| {
         let entry = entries.entry_of(text, subsystem);
         read.contains(text)
@@ -533,7 +535,7 @@ impl<'a> Measuring<'a> {
         let of = |all: &Listing| -> Vec<Lacks> {
             let own = steps.iter().map(|step| Lacks::of(name, step, &all.units, &all.measured));
             let others = [
-                Lacks::for_others(name, lane, &all.measured),
+                Lacks::for_others(name, lane, &all.measured, &counted),
                 Lacks::of_mutations(name, lane, &steps, all, &counted),
             ];
             own.chain(others).collect()
@@ -1374,6 +1376,15 @@ mod tests {
         );
         assert_eq!(of("gpu", (&two, &two), "Run it again").0.len(), 1);
         assert_eq!(of("gpu", (&two, &two), "Build a runner\n\nUnlocks: av1: codecs/av1").0, [""; 0]);
+        // A text that is not counted now has come no further by that: on Jan 1 2027 a hand-off went through for the suites of thirteen texts that it did not touch, and the landing, which counts all, refused it.
+        let (before, mut now) = (all(&units, &two), all(&units, &two));
+        now.measured.remove("av1");
+        let lane = lanes.lane("gpu").unwrap();
+        let judge =
+            Judge { name: "gpu", lane, lanes: &lanes, before: &before, now: &now, subsystems: &subsystems };
+        let judged = judge.judge(&[&commit("1", "Run nothing", &[])], &|_, _| Ok(None)).unwrap();
+        assert_eq!(judged.findings.len(), 1);
+        assert!(!judged.says.concat().contains("further"), "{:?}", judged.says);
     }
 
     /// spec 006 FR16: nor is a later text begun while this one has units to be written, whatever a commit writes of this one or says that it is. What a changed reader
