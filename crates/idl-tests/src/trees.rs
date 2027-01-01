@@ -135,6 +135,11 @@ impl Suite for Trees {
         of_files(&inputs.directory("wpt")?.join(FILES), script.to_str().context("a path that is not UTF-8")?)
     }
 
+    /// The program keeps the realm of a window behind a script, which is the same for every tree.
+    fn begins_with(&self, case: &Case) -> Option<String> {
+        case.request["script"].as_str().map(str::to_string)
+    }
+
     fn judge(&self, case: &Case, answer: &Value) -> Verdict {
         if case.expected["waits"] == true {
             return Verdict { status: Status::Skip, why: "a document whose scripts run".to_string() };

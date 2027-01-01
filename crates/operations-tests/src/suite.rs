@@ -123,6 +123,11 @@ impl Suite for Operations {
         Ok(all)
     }
 
+    /// The program keeps the realm behind each script that it has read (`Run.OperationsMain`): one takes 1 to 35 s.
+    fn begins_with(&self, case: &Case) -> Option<String> {
+        case.request["script"].as_str().map(str::to_string)
+    }
+
     fn judge(&self, case: &Case, answer: &Value) -> Verdict {
         judge(&case.expected, answer)
     }

@@ -302,6 +302,12 @@ impl Suite for Idl {
         Ok(all)
     }
 
+    /// The program keeps the realm of a global object behind a script (`Run.InterfacesMain`): one takes 8 to 30 s.
+    fn begins_with(&self, case: &Case) -> Option<String> {
+        let of = |name: &str| case.request[name].as_str();
+        Some(format!("{} {}", of("global")?, of("script")?))
+    }
+
     fn judge(&self, case: &Case, answer: &Value) -> Verdict {
         judge(case, answer).unwrap_or_else(|why| why)
     }

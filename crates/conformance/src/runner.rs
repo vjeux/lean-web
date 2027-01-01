@@ -178,9 +178,19 @@ impl Room {
         if !seats.is_empty() && taken + expected > self.megabytes() {
             return None;
         }
+        Some(self.seated(&mut seats, expected))
+    }
+
+    /// The same for a runner that has run before and goes on with what it keeps: it has its memory already, whether there is a place or not.
+    pub fn stay(self: &Arc<Room>, expected: u64) -> Seated {
+        let mut seats = self.seats.lock().expect("no thread panicked");
+        self.seated(&mut seats, expected)
+    }
+
+    fn seated(self: &Arc<Room>, seats: &mut BTreeMap<usize, Seat>, expected: u64) -> Seated {
         let number = seats.keys().last().map_or(0, |last| last + 1);
         seats.insert(number, Seat { expected, has: 0, since: Instant::now() });
-        Some(Seated { room: self.clone(), number })
+        Seated { room: self.clone(), number }
     }
 }
 
@@ -258,6 +268,11 @@ impl Worker {
     /// Give it a place among others that share the memory, for what is asked from now on, or take it back.
     pub(crate) fn sit(&mut self, seat: Option<Seated>) {
         self.seat = seat;
+    }
+
+    /// Whether a runner is there that has answered what it was asked last, with whatever it keeps.
+    pub(crate) fn is_there(&self) -> bool {
+        self.process.is_some()
     }
 
     /// Have what is asked from now on stop at these limits.
@@ -497,6 +512,9 @@ mod tests {
         drop(two);
         let alone = room.enter(5_000).unwrap();
         assert!(!alone.has(9_000));
+        // Who goes on with what it keeps has its memory already.
+        assert!(room.enter(1).is_none());
+        assert!(!room.stay(1).has(1));
         drop(alone);
 
         // A runner that has to give way is stopped, and what it said is not taken for its end.

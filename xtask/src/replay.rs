@@ -9,6 +9,9 @@
 //! In a landing it goes on beside the build that it looks at (`--while`), since the last modules of a build can take minutes in which most processors have nothing to do. A module is replayed as soon as
 //! stock Lean has written it, and with it all that it imports; and those that the build will leave alone, by the times of their files, from the first second on. When the build is over, each one is replayed that was not
 //! yet, and once more each one of whose files any was written since its replay began: what is accepted is what is in the files at the end.
+//!
+//! And in a landing none is replayed again that an earlier landing on this machine has replayed from the same files (`Known`): half of the modules that a landing reaches are such, and `leanchecker` would read the
+//! same bytes and say the same. The landing says how many, and since when. The cycle replays every module, whatever is known.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::hash::{DefaultHasher, Hash as _, Hasher as _};
@@ -18,6 +21,7 @@ use std::process::Command;
 use std::time::SystemTime;
 
 use anyhow::{Context as _, Result, bail, ensure};
+use serde::{Deserialize, Serialize};
 
 use crate::cli::{Args, Verdict};
 use crate::large::Held;
@@ -25,7 +29,7 @@ use crate::modules::{self, Module};
 use crate::processes::{self, Ended, Room, Size, Source};
 use crate::repo::Repo;
 use crate::stock::{self, Built, Stock};
-use crate::{deps, large, lean, steps, text, tree};
+use crate::{answers, clock, deps, fetch, large, lean, steps, suites, text, tree};
 
 /// How many of the largest processes are named.
 const NAMED: usize = 5;
@@ -95,16 +99,59 @@ fn beside(repo: &Repo, named: &[String], word: &Path) -> Result<Vec<String>> {
     let stock = Stock::find(repo)?;
     let kernel: Kernel =
         Box::new(|module, gives_way| of_the_kernel(repo, &stock, &directory, module, gives_way));
-    let mut builds = Builds { kernel, ..begun };
+    let (checker, known) = (stock.identity.to_string(), Known::read(repo));
+    let mut builds = Builds { kernel, checker, known, ..begun };
     let done = processes::as_they_come(&mut builds, &repo.path(LOGS))?;
-    let (all, done) = (done.len(), last_of_each(done));
+    let (all, mut done) = (done.len(), last_of_each(done));
     println!(
         "replay: {} modules beside their build, {} of them once more after it",
         builds.beside,
         all - done.len()
     );
+    if let Some(taken) = builds.show_taken(asked.len()) {
+        println!("{taken}");
+    }
+    // What such a one said before its files were written again is of other files.
+    done.retain(|end| !builds.taken.contains_key(&end.job));
+    let replayed: Vec<String> = done.iter().map(|end| end.job.clone()).collect();
     // Whoever has started this has other things to do, and leaves the slow ones to the cycle, or to somebody who asks for them (`times`).
-    tell(repo, asked.len(), done, None)
+    let refused = tell(repo, asked.len() - builds.taken.len(), done, None)?;
+    let accepted = replayed.into_iter().filter(|module| !refused.contains(module)).collect();
+    builds.keep(repo, accepted, &sources)?;
+    Ok(refused)
+}
+
+/// The modules that landings on this machine have replayed, each by all that `leanchecker` read for it: that program itself, and the files of the module and of all that it imports, by their bytes.
+#[derive(Default, Serialize, Deserialize)]
+#[serde(transparent)]
+struct Known(BTreeMap<String, Before>);
+
+/// How a module was replayed: from what, at which commit, and when, in seconds since 1970.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Before {
+    number: String,
+    commit: String,
+    time: u64,
+}
+
+impl Known {
+    const PLACE: &str = "target/replay/known.json";
+
+    /// What is there. One that nobody can read says nothing.
+    fn read(repo: &Repo) -> Known {
+        let text = std::fs::read_to_string(repo.path(Known::PLACE)).unwrap_or_default();
+        serde_json::from_str(&text).unwrap_or_default()
+    }
+
+    fn write(&self, repo: &Repo) -> Result<()> {
+        let path = repo.path(Known::PLACE);
+        std::fs::create_dir_all(path.parent().context("a file is in a directory")?)?;
+        let part = path.with_extension(std::process::id().to_string());
+        std::fs::write(&part, serde_json::to_string(self)?)
+            .with_context(|| format!("writing {}", part.display()))?;
+        std::fs::rename(&part, &path).with_context(|| format!("writing {}", path.display()))
+    }
 }
 
 /// The modules that took too long beside a build and everything else, each with what it took, for whoever measures them by themselves later. What an earlier landing has kept is gone: each writes its own.
@@ -155,6 +202,13 @@ struct Builds<'a> {
     is_over: bool,
     room: Room,
     kernel: Kernel<'a>,
+    /// What `leanchecker` is, by its version and its bytes.
+    checker: String,
+    known: Known,
+    /// Those that are not replayed, for somebody has done that from the files that are there.
+    taken: BTreeMap<String, Before>,
+    /// A number for the bytes of each file that was read for that, as it was then.
+    bytes: BTreeMap<String, (Stamp, String)>,
 }
 
 impl<'a> Builds<'a> {
@@ -197,6 +251,10 @@ impl<'a> Builds<'a> {
             is_over: false,
             room,
             kernel: Box::new(|_, _| Command::new("false")),
+            checker: String::new(),
+            known: Known::default(),
+            taken: BTreeMap::new(),
+            bytes: BTreeMap::new(),
         };
         builds.traces = asked.iter().map(|module| (module.clone(), builds.stamp(module, "trace"))).collect();
         // When each was made, if that was after its source was written.
@@ -240,11 +298,85 @@ impl<'a> Builds<'a> {
         numbers
     }
 
-    /// Give these to be replayed. Their numbers are from before: what is written from now on is seen as another file.
-    fn give(&mut self, numbers: BTreeMap<String, u64>) -> Vec<String> {
-        let modules = numbers.keys().cloned().collect();
-        self.replayed.extend(numbers);
-        modules
+    /// Give these to be replayed, but for those that somebody has replayed from the same files. Their numbers are from before: what is written from now on is seen as another file, and the module is given again.
+    fn give(&mut self, numbers: BTreeMap<String, u64>) -> Result<Vec<String>> {
+        let contents = self.contents(numbers.keys().cloned().collect())?;
+        let mut new = Vec::new();
+        for (module, number) in numbers {
+            let before =
+                self.known.0.get(&module).filter(|before| contents.get(&module) == Some(&before.number));
+            match before {
+                Some(before) => drop(self.taken.insert(module.clone(), before.clone())),
+                None => {
+                    self.taken.remove(&module);
+                    new.push(module.clone());
+                }
+            }
+            self.replayed.insert(module, number);
+        }
+        Ok(new)
+    }
+
+    /// A number for each of these modules by all that `leanchecker` reads for it; none for one that has a file which is not there.
+    fn contents(&mut self, modules: Vec<String>) -> Result<BTreeMap<String, String>> {
+        let files: BTreeSet<&String> = modules.iter().flat_map(|module| &self.modules[module]).collect();
+        let is_new =
+            |file: &&String| self.bytes.get(*file).is_none_or(|(at, _)| *at != self.stamp(file, "olean"));
+        let new: Vec<&String> = files.into_iter().filter(is_new).collect();
+        let directory = self.directory.as_path();
+        let read = processors::in_parallel(&new, |file| -> Result<Option<(String, (Stamp, String))>> {
+            let path = directory.join(file.replace('.', "/")).with_extension("olean");
+            // The time first: what is written while it is read is another file then.
+            let at = stamp(&path);
+            match std::fs::read(&path) {
+                Ok(bytes) => Ok(Some((file.to_string(), (at, fetch::sha256(&bytes))))),
+                Err(why) if why.kind() == std::io::ErrorKind::NotFound => Ok(None),
+                Err(why) => Err(why).with_context(|| format!("reading {}", path.display())),
+            }
+        });
+        let read: Vec<_> = read.into_iter().filter_map(Result::transpose).collect::<Result<_>>()?;
+        self.bytes.extend(read);
+        let number = |module: String| {
+            let mut parts = vec![("leanchecker".to_string(), self.checker.clone())];
+            for file in &self.modules[&module] {
+                parts.push((file.clone(), self.bytes.get(file)?.1.clone()));
+            }
+            Some((module, answers::number_of_parts(&parts)))
+        };
+        Ok(modules.into_iter().filter_map(number).collect())
+    }
+
+    /// How many of so many are not replayed again, and at which commits they were.
+    fn show_taken(&self, count: usize) -> Option<String> {
+        let mut by_landing: BTreeMap<(u64, &str), usize> = BTreeMap::new();
+        for before in self.taken.values() {
+            *by_landing.entry((before.time, &before.commit)).or_default() += 1;
+        }
+        let landings: Vec<String> = by_landing
+            .iter()
+            .rev()
+            .map(|((time, commit), count)| format!("{count} at {commit} ({})", clock::minute_of(*time)))
+            .collect();
+        (!self.taken.is_empty()).then(|| {
+            format!(
+                "replay: {} of {count} modules are not replayed again, for landings on this machine have replayed them from the same files: {}",
+                self.taken.len(),
+                landings.join(", ")
+            )
+        })
+    }
+
+    /// Keep that these were accepted, when nobody has written any of their files since.
+    fn keep(&mut self, repo: &Repo, accepted: Vec<String>, sources: &[Module]) -> Result<()> {
+        let contents = self.contents(accepted)?;
+        if let Some(module) = self.outdated().keys().next() {
+            bail!("{module} was written again after it was replayed: something else builds here");
+        }
+        let (commit, time) = (suites::origin(repo), clock::seconds()?);
+        let new = |(module, number)| (module, Before { number, commit: commit.clone(), time });
+        self.known.0.extend(contents.into_iter().map(new));
+        self.known.0.retain(|module, _| sources.iter().any(|own| own.name == *module));
+        self.known.write(repo)
     }
 }
 
@@ -261,14 +393,15 @@ impl Source for Builds<'_> {
                 };
                 let written: Vec<&String> = self.modules.keys().filter(is_written).collect();
                 let numbers = self.numbers(&written);
-                self.beside += numbers.len();
-                Ok(Some(self.give(numbers)))
+                let new = self.give(numbers)?;
+                self.beside += new.len();
+                Ok(Some(new))
             }
             Some(false) => bail!("the build has failed, so nobody can say what its modules are"),
             Some(true) if !self.is_over => {
                 self.is_over = true;
                 let numbers = self.outdated();
-                Ok(Some(self.give(numbers)))
+                Ok(Some(self.give(numbers)?))
             }
             Some(true) if !are_over => Ok(Some(Vec::new())),
             Some(true) => match self.outdated().keys().next() {
@@ -583,6 +716,72 @@ mod tests {
         fn say_why(mut self, place: &Path) -> String {
             processes::as_they_come(&mut self, &place.join("logs")).unwrap_err().to_string()
         }
+    }
+
+    /// spec 005 FR3, spec 004 FR10: a landing replays no module again that one before it has replayed from the same files, and each other one: where its own file is another one, or that of a module that it imports, or
+    /// `leanchecker`. One that was refused, or whose files nobody can say, is replayed each time.
+    #[test]
+    fn what_was_replayed_from_the_same_files_is_known() {
+        let scratch = repo::Scratch::new("replayed");
+        let repo = &scratch.0;
+        let sources =
+            [("lean/A.lean", ""), ("lean/B.lean", "import A\n"), ("lean/C.lean", ""), ("lean/Bad.lean", "")];
+        let committed =
+            sources.map(|(path, text)| (path, Some(if text.is_empty() { "-- none" } else { text.trim() })));
+        scratch.commit(&committed, "One");
+        let sources = sources.map(|(path, text)| Module::new(path, text));
+        let place = repo.path("built");
+        std::fs::create_dir_all(&place).unwrap();
+        let write = |module: &str, text: &str| {
+            for ending in ["olean", "trace"] {
+                std::fs::write(place.join(module).with_extension(ending), text).unwrap();
+            }
+        };
+        for module in ["A", "B", "C"] {
+            write(module, "right");
+        }
+        write("Bad", "wrong");
+        let (asked, word) = (sources.each_ref().map(|module| module.name.clone()), place.join("ended"));
+        std::fs::write(&word, "passed\n").unwrap();
+        // What is replayed, and what the landing says of the others.
+        let run = |checker: &str| -> (BTreeSet<String>, Option<String>) {
+            let room = Room { processors: 4, memory: 900, unseen: 1 };
+            let mut own = Builds::of(&repo.root, &sources, &asked, &place, &word, room);
+            (own.checker, own.known) = (checker.to_string(), Known::read(repo));
+            let looks = "echo replaying $1; ! grep -q wrong $1.olean";
+            own.kernel = Box::new(|module, _| {
+                let mut command = Command::new("sh");
+                command.args(["-c", looks, "sh", module]).current_dir(&place);
+                command
+            });
+            let done = processes::as_they_come(&mut own, &place.join("logs")).unwrap();
+            let refused: Vec<&str> = refused(&done).into_iter().map(|(module, _)| module).collect();
+            assert_eq!(refused, ["Bad"]);
+            let replayed: BTreeSet<String> = done.iter().map(|end| end.job.clone()).collect();
+            let accepted = replayed.iter().filter(|module| *module != "Bad").cloned().collect();
+            own.keep(repo, accepted, &sources).unwrap();
+            (replayed, own.show_taken(asked.len()))
+        };
+        let of = |names: &[&str]| -> BTreeSet<String> { names.iter().map(ToString::to_string).collect() };
+        assert_eq!(run("one"), (of(&["A", "B", "Bad", "C"]), None));
+        let (replayed, said) = run("one");
+        assert_eq!(replayed, of(&["Bad"]));
+        let said = said.unwrap();
+        assert!(
+            said.contains("3 of 4 modules are not replayed again") && said.contains("2026-12-29 12:00 UTC"),
+            "{said}"
+        );
+        // Written again with the same bytes it is the same, as in another checkout.
+        write("B", "right");
+        assert_eq!(run("one").0, of(&["Bad"]));
+        write("C", "right too");
+        assert_eq!(run("one").0, of(&["Bad", "C"]));
+        write("A", "right as well");
+        assert_eq!(run("one").0, of(&["A", "B", "Bad"]), "`B` is read with what it imports");
+        assert_eq!(run("another").0, of(&["A", "B", "Bad", "C"]));
+        // A record that nobody can read is none.
+        std::fs::write(repo.path(Known::PLACE), "{").unwrap();
+        assert_eq!(run("another").0, of(&["A", "B", "Bad", "C"]));
     }
 
     /// spec 005 FR3: only a module whose process ended well and names it was replayed.

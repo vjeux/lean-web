@@ -67,6 +67,12 @@ pub trait Suite: Sync {
         cases
     }
 
+    /// What the program makes for the first of some cases and keeps for the others of them, when that takes long: the realm behind a script with which all of them begin. Few runners get these cases then, and
+    /// each has nothing else until they are over.
+    fn begins_with(&self, _: &Case) -> Option<String> {
+        None
+    }
+
     /// What is in the inputs and is no case, each with why (spec 002 FR13): `Cause::left_out`.
     fn left_out(&self, _inputs: &Inputs) -> Result<Vec<(String, Cause)>> {
         Ok(Vec::new())
@@ -262,6 +268,10 @@ impl Runs for Loaded<'_> {
     fn of_a_landing(&self, planned: &[(Key, usize)]) -> BTreeSet<Key> {
         let cases = planned.iter().map(|(_, at)| &self.cases[*at]).collect();
         self.suite.of_a_landing(cases).into_iter().map(|case| (case.id.clone(), Mode::Only)).collect()
+    }
+
+    fn begins_with(&self, run: &usize) -> Option<String> {
+        self.suite.begins_with(&self.cases[*run])
     }
 
     fn run(&self, worker: &mut Worker, run: &usize, _: &Limits) -> Result<Ended> {

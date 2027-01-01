@@ -39,6 +39,24 @@ pub fn of_tests() -> u64 {
 /// The variable that says it, in seconds since 1970: `cargo xtask tests --on <day>` tells it to the programs with the tests.
 pub const ON: &str = "LEAN_WEB_TESTS_ON";
 
+/// A time in seconds since 1970 as its minute in UTC, `2027-01-01 14:05 UTC`.
+pub fn minute_of(seconds: u64) -> String {
+    let (mut days, minutes) = (seconds / 86_400, seconds % 86_400 / 60);
+    let is_leap = |year: u64| year.is_multiple_of(4) && !year.is_multiple_of(100) || year.is_multiple_of(400);
+    let mut year = 1970;
+    while days >= 365 + u64::from(is_leap(year)) {
+        days -= 365 + u64::from(is_leap(year));
+        year += 1;
+    }
+    let lengths = [31, 28 + u64::from(is_leap(year)), 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+    let mut month = 0;
+    while days >= lengths[month] {
+        days -= lengths[month];
+        month += 1;
+    }
+    format!("{year}-{:02}-{:02} {:02}:{:02} UTC", month + 1, days + 1, minutes / 60, minutes % 60)
+}
+
 /// Noon in UTC of a day such as `2028-02-29`, in seconds since 1970.
 pub fn of_day(day: &str) -> Result<u64> {
     let parts: Vec<u64> = day.split('-').map_while(|part| part.parse().ok()).collect();

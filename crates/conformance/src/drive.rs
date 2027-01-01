@@ -56,6 +56,11 @@ pub trait Runs: Sync {
     fn clause<'a>(&self, _: &'a Self::Run) -> Option<&'a str> {
         None
     }
+
+    /// What a runner makes for the first of some runs and keeps for the others of them, when that takes long: the realm behind a script with which all of them begin.
+    fn begins_with(&self, _: &Self::Run) -> Option<String> {
+        None
+    }
 }
 
 /// What to run, in the order in which it is best run.
@@ -494,11 +499,54 @@ const EVERY: Duration = Duration::from_secs(30);
 struct Queue<'a, R> {
     /// Those that need more than the others, each with the memory that is expected of it.
     slow: VecDeque<(&'a (Key, R), u64)>,
-    others: VecDeque<&'a (Key, R)>,
+    /// The others, each with how long it took the last time.
+    others: VecDeque<(&'a (Key, R), f64)>,
+    /// And those of them that begin with something that a runner keeps, by what that is.
+    alike: BTreeMap<String, Alike<'a, R>>,
     /// What is known of the memory of the others, where they share it too.
     shares: Option<Shares>,
     /// How many go now: each can turn out to need more.
     going: usize,
+}
+
+/// Runs that begin with the same. Each runner that gets one of them makes it once more, so that as few get some as it is worth: of 2,410 s that the suite `operations` took on Jan 1 2027, 1,300 were such
+/// beginnings, one script of 42 s read by each of 14 runners and 28 others by nearly all of 160.
+struct Alike<'a, R> {
+    /// Each with how long it took the last time, where somebody knows that.
+    left: VecDeque<(&'a (Key, R), Option<f64>)>,
+    /// How long all of them took the last time, in seconds.
+    took: f64,
+    /// How many runners have begun with it and go on with it.
+    runners: usize,
+    /// How long the first run of a runner took here, in seconds, the shortest of these; and how many others there were, and how long all of those took.
+    first: Option<f64>,
+    others: (usize, f64),
+}
+
+impl<R> Default for Alike<'_, R> {
+    fn default() -> Self {
+        Alike { left: VecDeque::new(), took: 0.0, runners: 0, first: None, others: (0, 0.0) }
+    }
+}
+
+impl<R> Alike<'_, R> {
+    /// Whether one more runner begins with it: when nobody has, or when those that are left take each runner longer than the beginning, as far as somebody knows. Each of these takes as long as the last time;
+    /// one that took as long as a beginning was one then, and that and one that nobody knows take as long as the others here do on average.
+    fn is_worth(&self) -> bool {
+        let (count, seconds) = self.others;
+        let usual = if count > 0 { seconds / count as f64 } else { 0.0 };
+        let of_all = |first: f64| -> f64 {
+            self.left.iter().map(|(_, took)| took.filter(|took| *took < first).unwrap_or(usual)).sum()
+        };
+        let is_enough = |first: f64| of_all(first) / (self.runners + 1) as f64 > first;
+        !self.left.is_empty() && (self.runners == 0 || self.first.is_some_and(is_enough))
+    }
+}
+
+/// Where the next run is.
+enum Place {
+    Alike(String),
+    Other,
 }
 
 /// What the runs of a suite that share the memory are expected to have of it, in MiB.
@@ -528,8 +576,8 @@ const ENOUGH_TO_KNOW: usize = 10;
 
 /// What a thread does next.
 enum Next<'a, R> {
-    /// This run, as this.
-    Run(&'a (Key, R), As),
+    /// This run, as this. And whether its runner makes something for it that it keeps for those that begin with the same.
+    Run(&'a (Key, R), As, bool),
     /// Nothing now, but others go on.
     Wait,
     Over,
@@ -546,38 +594,103 @@ enum As {
 }
 
 impl<'a, R> Queue<'a, R> {
-    /// The next long run, if there is a place for it. The ones behind it wait as well then: they would take what is getting free, and it would never have its turn.
-    fn next(&mut self, room: &Arc<Room>) -> Next<'a, R> {
+    /// The next long run, if there is a place for it. The ones behind it wait as well then: they would take what is getting free, and it would never have its turn. `on` is what the runner of this thread has
+    /// begun with and keeps. A thread that waits keeps no runner.
+    fn next(&mut self, room: &Arc<Room>, on: &mut Option<String>) -> Next<'a, R> {
         let first = self.slow.front().and_then(|(run, expected)| Some((*run, room.enter(*expected)?)));
         let next = match (first, &self.shares) {
             (Some((run, seat)), shares) => {
                 self.slow.pop_front();
-                Next::Run(run, if shares.is_some() { As::One(seat) } else { As::Long(seat) })
+                Next::Run(run, if shares.is_some() { As::One(seat) } else { As::Long(seat) }, false)
             }
             // One that had to give way waits for more room than it had, and so do all others.
             (None, Some(_)) if !self.slow.is_empty() => Next::Wait,
-            (None, Some(shares)) => match self.others.front() {
-                Some(run) => match room.enter(shares.expected(&run.0)) {
-                    Some(seat) => {
-                        let run = *run;
-                        self.others.pop_front();
-                        Next::Run(run, As::One(seat))
+            (None, shares) => match self.place(on.as_deref()) {
+                Some((place, run)) => {
+                    let goes_on = matches!(&place, Place::Alike(what) if on.as_ref() == Some(what));
+                    let seat = shares.as_ref().map(|shares| match shares.expected(&run.0) {
+                        // Stopped here it would lose what it keeps, and make that again.
+                        expected if goes_on => Some(room.stay(expected)),
+                        expected => room.enter(expected),
+                    });
+                    match seat {
+                        Some(None) => Next::Wait,
+                        seat => {
+                            let begins = self.take(place, on);
+                            Next::Run(run, seat.flatten().map_or(As::Free, As::One), begins)
+                        }
                     }
-                    None => Next::Wait,
-                },
-                None => self.at_the_end(),
-            },
-            (None, None) => match self.others.pop_front() {
-                Some(run) => Next::Run(run, As::Free),
-                None => self.at_the_end(),
+                }
+                None if self.slow.is_empty() && self.is_empty() && self.going == 0 => Next::Over,
+                None => Next::Wait,
             },
         };
-        self.going += usize::from(matches!(next, Next::Run(..)));
+        match next {
+            Next::Run(..) => self.going += 1,
+            Next::Wait | Next::Over => self.leaves(on),
+        }
         next
     }
 
-    fn at_the_end(&self) -> Next<'a, R> {
-        if self.slow.is_empty() && self.going == 0 { Next::Over } else { Next::Wait }
+    fn is_empty(&self) -> bool {
+        self.others.is_empty() && self.alike.values().all(|own| own.left.is_empty())
+    }
+
+    /// Where the next one is that is no long run: among those that begin with what the runner keeps; or else where most time went the last time, with one of those that nobody has begun with or one that begins
+    /// with nothing; or where enough is left for one more runner, most of it for each.
+    fn place(&self, on: Option<&str>) -> Option<(Place, &'a (Key, R))> {
+        let of =
+            |(what, own): (&String, &Alike<'a, R>)| Some((Place::Alike(what.clone()), own.left.front()?.0));
+        if let Some(own) = on.and_then(|on| self.alike.get_key_value(on)).and_then(of) {
+            return Some(own);
+        }
+        let new = self.alike.iter().filter(|(_, own)| own.runners == 0 && !own.left.is_empty());
+        let new = new.max_by(|(_, a), (_, b)| {
+            (a.took, a.left.len()).partial_cmp(&(b.took, b.left.len())).unwrap_or(std::cmp::Ordering::Equal)
+        });
+        match (new, self.others.front()) {
+            (Some((what, own)), other) if other.is_none_or(|(_, took)| own.took >= *took) => of((what, own)),
+            (_, Some((run, _))) => Some((Place::Other, *run)),
+            (_, None) => {
+                let worth = self.alike.iter().filter(|(_, own)| own.is_worth());
+                worth.max_by_key(|(_, own)| own.left.len() / (own.runners + 1)).and_then(of)
+            }
+        }
+    }
+
+    /// Take the first one of a place. Whether its runner makes something for it.
+    fn take(&mut self, place: Place, on: &mut Option<String>) -> bool {
+        let Place::Alike(what) = place else {
+            self.others.pop_front();
+            return false;
+        };
+        let begins = on.as_ref() != Some(&what);
+        if begins {
+            self.leaves(on);
+        }
+        if let Some(own) = self.alike.get_mut(&what) {
+            own.left.pop_front();
+            own.runners += usize::from(begins);
+        }
+        *on = Some(what);
+        begins
+    }
+
+    /// The runner of a thread is gone, or begins with something else.
+    fn leaves(&mut self, on: &mut Option<String>) {
+        if let Some(own) = on.take().and_then(|what| self.alike.get_mut(&what)) {
+            own.runners = own.runners.saturating_sub(1);
+        }
+    }
+
+    /// One of those took so many seconds that begin with what its runner keeps.
+    fn took(&mut self, on: &Option<String>, begins: bool, seconds: f64) {
+        let Some(own) = on.as_ref().and_then(|what| self.alike.get_mut(what)) else { return };
+        if begins {
+            own.first = Some(own.first.map_or(seconds, |first| first.min(seconds)));
+        } else {
+            own.others = (own.others.0 + 1, own.others.1 + seconds);
+        }
     }
 }
 
@@ -655,15 +768,28 @@ fn execute<S: Runs>(
         Some(had) => had.min(expected),
         None => expected,
     };
+    let mut alike: BTreeMap<String, Alike<S::Run>> = BTreeMap::new();
+    let mut alone = VecDeque::new();
+    for run in first.into_iter().chain(others) {
+        match suite.begins_with(&run.1) {
+            None => alone.push_back((run, took(&run))),
+            Some(what) => {
+                let own = alike.entry(what).or_default();
+                own.left.push_back((run, last.get(&run.0).map(|last| last.seconds)));
+                own.took += took(&run);
+            }
+        }
+    }
     let queue = Mutex::new(Queue {
         slow: slow.iter().map(|run| (*run, expected_of(run))).collect(),
-        others: first.into_iter().chain(others).collect(),
+        others: alone,
+        alike,
         shares,
         going: 0,
     });
     let done = Mutex::new(Done { runs: before, log: going, said: started });
-    // One run, and what is expected of it when it has to go again.
-    let one = |worker: &mut Worker, (key, run): &Planned<S>, place: As| -> Result<Option<u64>> {
+    // One run, with how long it took, and what is expected of it when it has to go again.
+    let one = |worker: &mut Worker, (key, run): &Planned<S>, place: As| -> Result<Result<f64, u64>> {
         let mut own = None;
         let is_slow = matches!(place, As::Long(_));
         match place {
@@ -683,10 +809,10 @@ fn execute<S: Runs>(
         let took = worker.took();
         if took.gave_way {
             let had = took.megabytes.unwrap_or(expected);
-            return Ok(Some((had + had / 2).min(limits.memory)));
+            return Ok(Err((had + had / 2).min(limits.memory)));
         }
         if !is_slow && options.long.is_some() && is_cut_short {
-            return Ok(Some(expected));
+            return Ok(Err(expected));
         }
         // What it waited for a processor is no part of what it took. Where nothing was asked, there is only the clock.
         let time = if took.time.is_zero() { started_run.elapsed() } else { took.time };
@@ -706,20 +832,22 @@ fn execute<S: Runs>(
         }
         let mut done = done.lock().expect("no thread panicked");
         done.log.add(&logged)?;
+        let seconds = logged.seconds;
         done.runs.insert(key.clone(), logged);
         if done.said.elapsed() >= EVERY {
             done.said = Instant::now();
             println!("  {} of {total} runs after {} s", done.runs.len(), started.elapsed().as_secs());
         }
-        Ok(None)
+        Ok(Ok(seconds))
     };
     let work = || -> Result<()> {
         let mut worker = Worker::new(options.runner.clone(), options.limits);
+        let mut on = None;
         loop {
             // The lock is given back before anything runs.
-            let next = queue.lock().expect("no thread panicked").next(&room);
-            let (planned, place) = match next {
-                Next::Run(planned, place) => (planned, place),
+            let next = queue.lock().expect("no thread panicked").next(&room, &mut on);
+            let (planned, place, begins) = match next {
+                Next::Run(planned, place, begins) => (planned, place, begins),
                 Next::Wait => {
                     // What it keeps without having anything to do is for the others now: 174 such runners kept 66 GB, and the last long runs waited for memory (Jan 1 2027).
                     worker = Worker::new(options.runner.clone(), options.limits);
@@ -734,8 +862,17 @@ fn execute<S: Runs>(
                 Next::Over => return Ok(()),
             };
             let _busy = Busy(&queue);
-            if let Some(expected) = one(&mut worker, planned, place)? {
-                queue.lock().expect("no thread panicked").slow.push_back((planned, expected));
+            let is_one_of_them = suite.begins_with(&planned.1) == on;
+            let ended = one(&mut worker, planned, place)?;
+            let mut queue = queue.lock().expect("no thread panicked");
+            match ended {
+                Ok(seconds) if is_one_of_them => queue.took(&on, begins, seconds),
+                Ok(_) => {}
+                Err(expected) => queue.slow.push_back((planned, expected)),
+            }
+            // One that was stopped has lost what it kept.
+            if !worker.is_there() {
+                queue.leaves(&mut on);
             }
         }
     };
@@ -1161,6 +1298,83 @@ mod tests {
             let most = going.into_inner().unwrap().1;
             assert!((1..=3).contains(&most), "{most} long runs at once");
         }
+    }
+
+    /// spec 004 FR10: of runs that begin with the same each runner that gets one makes the beginning again. So one gets all of them as long as it is not known what that costs, and another one begins with them
+    /// when enough is left for each; whoever has begun goes on with them, and where nobody has, that begins first with which most time goes by.
+    #[test]
+    fn what_begins_alike_goes_to_few_runners() {
+        let names: Vec<(Key, ())> = (0..40).map(|i| ((format!("r{i:02}"), Mode::Only), ())).collect();
+        fn alike(runs: &[(Key, ())], took: f64) -> Alike<'_, ()> {
+            Alike { left: runs.iter().map(|run| (run, None)).collect(), took, ..Alike::default() }
+        }
+        let mut queue = Queue {
+            slow: VecDeque::new(),
+            others: names[30..].iter().map(|run| (run, 5.0)).collect(),
+            alike: [("long", alike(&names[..20], 50.0)), ("short", alike(&names[20..30], 2.0))]
+                .map(|(what, own)| (what.to_string(), own))
+                .into(),
+            shares: None,
+            going: 0,
+        };
+        let room = Room::new(u64::MAX);
+        let ask = |on: &mut Option<String>, queue: &mut Queue<'_, ()>| match queue.next(&room, on) {
+            Next::Run((key, ()), _, begins) => format!("{}{}", key.0, if begins { " begins" } else { "" }),
+            Next::Wait => "waits".to_string(),
+            Next::Over => "over".to_string(),
+        };
+        let (mut one, mut two) = (None, None);
+        assert_eq!(ask(&mut one, &mut queue), "r00 begins");
+        // Somebody is at it, so the next one has what begins with nothing, and then the other script.
+        assert_eq!((ask(&mut two, &mut queue), two.as_deref()), ("r30".to_string(), None));
+        queue.took(&one, true, 10.0);
+        assert_eq!(ask(&mut one, &mut queue), "r01");
+        for i in 31..40 {
+            assert_eq!(ask(&mut two, &mut queue), format!("r{i}"));
+        }
+        assert_eq!(ask(&mut two, &mut queue), "r20 begins");
+        // The beginning took 10 s, and each of the 18 that are left half a second: nobody else begins with them. With two seconds each of both would have 18.
+        let mut three = None;
+        queue.took(&one, false, 0.5);
+        assert_eq!(ask(&mut three, &mut queue), "waits");
+        queue.took(&one, false, 3.5);
+        assert_eq!((ask(&mut three, &mut queue), three.as_deref()), ("r02 begins".to_string(), Some("long")));
+        // A third one would have 11 s, and a fourth 8.
+        let (mut four, mut five) = (None, None);
+        assert_eq!(
+            (ask(&mut four, &mut queue), ask(&mut five, &mut queue)),
+            ("r03 begins".to_string(), "waits".to_string())
+        );
+        // Whoever is over with one script goes to another one that is worth it, and a runner that was stopped has nothing of what it had begun with.
+        for i in 21..30 {
+            assert_eq!(ask(&mut two, &mut queue), format!("r{i}"));
+        }
+        assert_eq!((ask(&mut two, &mut queue), two), ("waits".to_string(), None));
+        queue.leaves(&mut four);
+        assert_eq!(ask(&mut five, &mut queue), "r04 begins");
+        for i in 5..20 {
+            assert_eq!(ask(&mut one, &mut queue), format!("r{i:02}"));
+        }
+        assert_eq!(ask(&mut one, &mut queue), "waits");
+        queue.going = 0;
+        assert_eq!(ask(&mut one, &mut queue), "over");
+
+        // The longest come first, so that what each of the others took the last time says what is left, and not those that are over by now: of 433 cases most took half a second, and the first ones twelve.
+        let long = [12.0, 11.0, 9.0].map(Some);
+        let of = |runners: usize, left: usize| Alike {
+            left: names
+                .iter()
+                .cycle()
+                .zip(long.into_iter().chain([Some(0.5); 430]))
+                .skip(433 - left)
+                .collect(),
+            took: 0.0,
+            runners,
+            first: Some(10.0),
+            others: (2, 23.0),
+        };
+        assert!(of(5, 433).is_worth() && of(20, 433).is_worth() && !of(30, 433).is_worth());
+        assert!(!of(1, 30).is_worth() && of(0, 30).is_worth());
     }
 
     /// spec 004 FR10: the runs of a suite without long ones share the memory by what each had the last time, and not by what it may have, and those that took long the last time start first. So do long runs, and when the others are over they have more.
