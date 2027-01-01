@@ -3115,7 +3115,7 @@ license = "IETF Trust's Legal Provisions, with Simplified BSD for code (its sect
 
 [rfc7468]
 title = "RFC 7468, Textual Encodings of PKIX, PKCS, and CMS Structures"
-used-by = ["gen", "coverage", "conformance crypto/modules"]
+used-by = ["gen", "coverage", "conformance crypto/modules", "conformance crypto/printed"]
 latest = { fixed = "an RFC does not change" }
 
 [rfc7468.versions.2015-04]
@@ -3305,7 +3305,7 @@ license = "IETF Trust's Legal Provisions, with Simplified BSD for code (its sect
 
 [rfc8410]
 title = "RFC 8410, Algorithm Identifiers for Ed25519, Ed448, X25519, and X448 for Use in the Internet X.509 Public Key Infrastructure"
-used-by = ["gen", "coverage", "conformance crypto/modules"]
+used-by = ["gen", "coverage", "conformance crypto/modules", "conformance crypto/printed"]
 latest = { fixed = "an RFC does not change" }
 
 [rfc8410.versions.2018-08]
@@ -3575,7 +3575,7 @@ license = "IETF Trust's Legal Provisions, with Revised BSD for code (its section
 
 [rfc9879]
 title = "RFC 9879, Use of Password-Based Message Authentication Code 1 (PBMAC1) in PKCS #12 Syntax"
-used-by = ["gen", "coverage", "conformance crypto/modules"]
+used-by = ["gen", "coverage", "conformance crypto/modules", "conformance crypto/printed"]
 latest = { fixed = "an RFC does not change" }
 
 [rfc9879.versions.2025-09]
@@ -3585,7 +3585,7 @@ license = "IETF Trust's Legal Provisions, with Revised BSD for code (its section
 
 [rfc9881]
 title = "RFC 9881, Internet X.509 Public Key Infrastructure -- Algorithm Identifiers for the Module-Lattice-Based Digital Signature Algorithm (ML-DSA)"
-used-by = ["gen", "coverage", "conformance crypto/modules"]
+used-by = ["gen", "coverage", "conformance crypto/modules", "conformance crypto/printed"]
 latest = { fixed = "an RFC does not change" }
 
 [rfc9881.versions.2025-10]
@@ -3595,7 +3595,7 @@ license = "IETF Trust's Legal Provisions, with Revised BSD for code (its section
 
 [rfc9909]
 title = "RFC 9909, Internet X.509 Public Key Infrastructure -- Algorithm Identifiers for the Stateless Hash-Based Digital Signature Algorithm (SLH-DSA)"
-used-by = ["gen", "coverage", "conformance crypto/modules"]
+used-by = ["gen", "coverage", "conformance crypto/modules", "conformance crypto/printed"]
 latest = { fixed = "an RFC does not change" }
 
 [rfc9909.versions.2025-12]
@@ -3625,7 +3625,7 @@ license = "IETF Trust's Legal Provisions, with Revised BSD for code (its section
 
 [rfc9935]
 title = "RFC 9935, Internet X.509 Public Key Infrastructure - Algorithm Identifiers for the Module-Lattice-Based Key-Encapsulation Mechanism (ML-KEM)"
-used-by = ["gen", "coverage", "conformance crypto/modules"]
+used-by = ["gen", "coverage", "conformance crypto/modules", "conformance crypto/printed"]
 latest = { fixed = "an RFC does not change" }
 
 [rfc9935.versions.2026-03]

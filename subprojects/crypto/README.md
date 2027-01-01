@@ -245,6 +245,34 @@ def printed : Option Certificate := (Certificate.read Crypto.Test.Examples.Certi
 
 `Crypto.Pkix.validate` says whether certificates are a valid path from an anchor at some time, or which rule of RFC 5280, 6.1 stops it at which of them. `findPath` looks for a path among certificates, with what a browser asks besides (`PathRule`). Revocation lists are in `revocationStatus`, and `Certificate.departures` has what the profile of RFC 5280 asks of whoever makes a certificate. Time, the anchors and the lists are arguments. Strings of names with other characters than ASCII need a `Preparation` that knows Unicode, which is an argument too.
 
+**Keys.** `publicKeyOfPem` and `privateKeyOfPem` read keys from text, `publicKeyOfInfo` and `privateKeyOfInfo` from DER, `toPem` and `toDer` write them, and `agree?` makes the secret of two keys. This private key is the first one that RFC 8410 prints in its section 7:
+
+```lean
+import Crypto.Pkix.Agreement
+import Crypto.Pkix.Formats
+
+open Crypto Crypto.Pkix
+
+def text : String := "-----BEGIN PRIVATE KEY-----\nMC4CAQAwBQYDK2VwBCIEINTuctv5E1hK1bbY8fdp+K06/nwoy/HU++CXqI9EdVhC\n-----END PRIVATE KEY-----\n"
+
+/-- The public key of a private one, as text. -/
+def publicHalf (own : String) : Option String := do
+  let key ← (privateKeyOfPem own).toOption
+  (← key.publicKey?).toPem.toOption
+
+#eval (publicHalf text).map (·.splitOn "\n")
+-- some ["-----BEGIN PUBLIC KEY-----", "MCowBQYDK2VwAyEAGb9ECWmEzf6FQbrBZ9w7lshQhqowtrbLDFw4rXAxZuE=",
+--  "-----END PUBLIC KEY-----", ""]
+
+-- Two keys have the same secret from either side:
+def a : PrivateKey := .x25519 (ofNatLE 32 1234567)
+def b : PrivateKey := .x25519 (ofNatLE 32 7654321)
+#eval (b.publicKey?.bind (agree? a ·)) == (a.publicKey?.bind (agree? b ·))
+-- true
+```
+
+There are keys of RSA, DSA, Diffie-Hellman, all curves, Ed25519, Ed448, X25519, X448, ML-DSA, SLH-DSA and ML-KEM. `Crypto.Pkix.Passwords` has private keys under a password (PBES2 with AES), and `Crypto.Encoding.Base` the bases 64, 32 and 16.
+
 **Prove something about it:**
 
 ```lean
@@ -260,7 +288,7 @@ example (key nonce text aad sealed : ByteArray) (h : ChaCha20Poly1305.encrypt ke
 
 There are also CBC, CTR and key wrap (`Crypto.Cipher.Cbc`, `Crypto.Cipher.Ctr`, `Crypto.Cipher.KeyWrap`), RC4 for old files (`Crypto.Cipher.Rc4`), HKDF (`Crypto.Kdf.Hkdf`), ECDH on P-256, P-384 and P-521 (`Crypto.Curve.Ecdh`), X448 (`Crypto.Curve.X448`), RSA (`Crypto.Rsa.Schemes`), DSA (`Crypto.Dsa.Dsa`), ML-DSA (`Crypto.Lattice.MlDsa`) and SLH-DSA (`Crypto.HashBased.SlhDsa`).
 
-**Not there yet:** private keys and the formats of keys but that of certificates, OCSP, timestamps of certificates, TLS, SM2 to SM4, Argon2, OCB, and most of what only Node has; the [plan](specs/063-cryptography/plan.md) has the whole list. This library says what the right answers are, to compare with and to prove things about. It isn't made to keep secrets from somebody who measures how long it takes.
+**Not there yet:** JSON Web Keys and COSE's keys, PKCS #12, OCSP, timestamps of certificates, TLS, SM2 to SM4, Argon2, OCB, and most of what only Node has; the [plan](specs/063-cryptography/plan.md) has the whole list. This library says what the right answers are, to compare with and to prove things about. It isn't made to keep secrets from somebody who measures how long it takes.
 
 - [Spec 063](specs/063-cryptography/spec.md) says what it has to do, and which tests hold it to that.
 - `lean/Crypto/` is its library, `Crypto`. It imports nothing but Lean's own library.
@@ -288,6 +316,12 @@ To look for paths among the certificates of C2SP's x509-limbo and NIST's PKITS:
 
 ```
 cargo xtask conformance crypto/x509
+```
+
+To read the keys and the certificates that the RFCs themselves print:
+
+```
+cargo xtask conformance crypto/printed
 ```
 
 The library's own tests run while it builds, but for some that take Lean's interpreter too long. The compiled program answers those:

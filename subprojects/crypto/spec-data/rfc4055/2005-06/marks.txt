@@ -150,6 +150,8 @@
   It MUST be one of the algorithm identifiers listed in Section 2.1, and
 3.1/11 Crypto.Pkix.pssParametersOf, Crypto.Pkix.maskedDigests
   Implementations MUST support SHA-1 and MAY support any of the other
+3.1/12 Crypto.Pkix.writePss
+  Implementations that perform signature generation MUST omit the
 3.1/13 Crypto.Pkix.pssParametersOf
   Implementations that perform signature validation MUST recognize both the
 3.1/15 reader
@@ -166,6 +168,8 @@
   The MGF1 algorithm identifier is comprised of the id-mgf1 object
 3.1/22 reader
   The SHA-1 algorithm identifier is comprised of the id-sha1 object
+3.1/23 Crypto.Pkix.writePss
+  Implementations that perform signature generation MUST omit the
 3.1/26 reader
   The saltLength field is the octet length of the salt.
 3.1/27 out it says what others may consider
@@ -180,6 +184,8 @@
   The value MUST be 1, which represents the trailer field with hexadecimal
 3.1/33 reader
   Other trailer fields, including the trailer field composed of HashID
+3.1/34 Crypto.Pkix.writePss
+  Implementations that perform signature generation MUST omit the
 3.1/36 head
   If the default values of the hashAlgorithm, maskGenAlgorithm, and
 3.2/1 Crypto.Rsa.pssSign
@@ -220,12 +226,16 @@
   Entities that use a certificate with a publicKeyAlgorithm value of
 4.1/2 Crypto.Pkix.publicKeyOf
   The parameters may be either absent or present when used as subject
+4.1/3 Crypto.Pkix.RsaUse.algorithm, Crypto.Pkix.oaepParametersOf
+  The parameters MUST be present when used in the algorithm identifier
 4.1/8 head
   The fields of type RSAES-OAEP-params have the following meanings:
 4.1/10 reader
   The hashFunc field identifies the one-way hash function.
 4.1/12 Crypto.Pkix.oaepParametersOf, Crypto.Pkix.maskedDigests
   Implementations MUST support SHA-1 and MAY support other one-way hash
+4.1/13 Crypto.Pkix.writeOaep
+  Implementations that perform encryption MUST omit the hashFunc field when
 4.1/14 Crypto.Pkix.oaepParametersOf
   Implementations that perform decryption MUST recognize both the
 4.1/16 reader
@@ -242,6 +252,8 @@
   The MGF1 algorithm identifier is comprised of the id-mgf1 object
 4.1/23 reader
   The SHA-1 algorithm identifier is comprised of the id- sha1 object
+4.1/24 Crypto.Pkix.writeOaep
+  Implementations that perform encryption MUST omit the maskGenFunc field
 4.1/25 Crypto.Pkix.oaepParametersOf
   Although mfg1SHA1Identifier is defined as the default value for this
 4.1/27 Crypto.Pkix.oaepParametersOf
@@ -250,6 +262,8 @@
   In this case, pHash in EME-OAEP contains the hash of a zero length
 4.1/30 Crypto.Pkix.oaepParametersOf
   Implementations MUST support a zero length P value.
+4.1/31 Crypto.Pkix.writeOaep
+  Implementations that perform encryption MUST omit the pSourceFunc field
 4.1/32 Crypto.Pkix.oaepParametersOf
   Implementations that perform decryption MUST recognize both the
 4.1/33 Crypto.Pkix.oaepParametersOf

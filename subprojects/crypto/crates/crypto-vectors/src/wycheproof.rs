@@ -1,5 +1,7 @@
 //! Project Wycheproof's vectors.
 
+use std::path::Path;
+
 use anyhow::{Context as _, Result, bail, ensure};
 use conformance::{Case, Cause, Inputs, NO_TEST, Suite, Verdict};
 use serde_json::{Value, json};
@@ -16,6 +18,8 @@ struct File {
     hash: Option<&'static str>,
     /// The parameter set of ML-DSA.
     set: Option<&'static str>,
+    /// The bytes of AES's key behind a password.
+    key_size: Option<u64>,
 }
 
 /// Who reads the files whose names begin so. The first line that fits counts, here and below, before `NOT_YET` and `LEFT_OUT`.
@@ -38,6 +42,11 @@ const READ: &[(&str, Reader)] = &[
     ("ecdh_secp521r1_ecpoint", ecdh),
     ("x25519_test", x25519),
     ("x448_test", x25519),
+    ("pbes2_", with_password),
+    ("x25519_asn", x25519_in_format),
+    ("x25519_pem", x25519_in_format),
+    ("x448_asn", x25519_in_format),
+    ("x448_pem", x25519_in_format),
     ("ed25519_test", ed25519),
     ("ed448_test", ed448),
     ("rsa_oaep_", rsa_oaep),
@@ -59,14 +68,11 @@ const READ: &[(&str, Reader)] = &[
 
 /// The files whose algorithms spec 063 has, and the library not yet.
 const NOT_YET: &[(&str, &str)] = &[
-    ("ecdh_secp256r1", "the formats of keys are not there yet"),
-    ("ecdh_secp384r1", "the formats of keys are not there yet"),
-    ("ecdh_secp521r1", "the formats of keys are not there yet"),
-    ("x25519_", "the formats of keys are not there yet"),
-    ("x448_", "the formats of keys are not there yet"),
     ("primality", "Node's tests of primality are not there yet (spec 063 FR19)"),
     ("hpke_", "HPKE is not there yet"),
-    ("json_web_", "the formats of keys are not there yet"),
+    ("json_web_", "JSON Web Keys are not there yet"),
+    ("x25519_jwk", "JSON Web Keys are not there yet"),
+    ("x448_jwk", "JSON Web Keys are not there yet"),
     ("kmac", "KMAC is not there yet"),
     ("aria_", "ARIA is not there yet (spec 063 FR19)"),
     ("camellia_", "Camellia is not there yet (spec 063 FR19)"),
@@ -79,11 +85,6 @@ const NOT_YET: &[(&str, &str)] = &[
     ("aead_aes_siv_cmac", "AES-SIV is not there yet (spec 063 FR19)"),
     ("aes_cmac", "CMAC is not there yet (spec 063 FR19)"),
     ("aes_kwp", "key wrap with padding is not there yet (spec 063 FR19)"),
-    ("ecdh_brainpool", "the formats of keys are not there yet (spec 063 FR19)"),
-    ("ecdh_secp224r1", "the formats of keys are not there yet (spec 063 FR19)"),
-    ("ecdh_secp256k1", "the formats of keys are not there yet (spec 063 FR19)"),
-    ("ecdh_sect", "the formats of keys are not there yet (spec 063 FR19)"),
-    ("pbes2_", "encrypted private keys are not there yet (spec 063 FR19)"),
     ("siphash_2_4", "SipHash is not there yet (spec 063 FR19)"),
     ("siphashx_2_4", "SipHash is not there yet (spec 063 FR19)"),
 ];
@@ -116,6 +117,14 @@ fn what(name: &str) -> Option<Use<Reader>> {
     };
     if let Some((_, reader)) = READ.iter().find(|(start, _)| file.starts_with(start)) {
         return Some(Use::Read(*reader));
+    }
+    // ECDH with the keys of Web Crypto has them as JSON Web Keys.
+    if file.starts_with("ecdh_") {
+        return Some(if file.ends_with("_webcrypto_test.json") {
+            Use::LeftOut("JSON Web Keys are not there yet", None)
+        } else {
+            Use::Read(ecdh_in_format)
+        });
     }
     // Signatures of ECDSA as r and s one after the other, which IEEE 1363 writes.
     if file.starts_with("ecdsa_") && file.ends_with("_p1363_test.json") {
@@ -150,8 +159,11 @@ impl Suite for Wycheproof {
             let stem =
                 found.path.file_stem().and_then(|name| name.to_str()).context("a file without a name")?;
             let name = stem.strip_suffix("_test").unwrap_or(stem);
-            let file = File { hash: hash(name), set: parameter_set(name) };
+            let bits = name.rsplit_once("_aes_").and_then(|(_, bits)| bits.parse::<u64>().ok());
+            let file =
+                File { hash: hash(name), set: parameter_set(name), key_size: bits.map(|bits| bits / 8) };
             cases.extend(json::cases(&found.path, name, |group, test| (found.reader)(&file, group, test))?);
+            cases.extend(formats(&found.path, name)?);
         }
         Ok(cases)
     }
@@ -169,6 +181,39 @@ impl Suite for Wycheproof {
 fn parameter_set(name: &str) -> Option<&'static str> {
     let sets = [("mldsa_44_", "ML-DSA-44"), ("mldsa_65_", "ML-DSA-65"), ("mldsa_87_", "ML-DSA-87")];
     sets.iter().find(|(start, _)| name.starts_with(start)).map(|(_, set)| *set)
+}
+
+/// The keys of the groups in their formats, each read and written back to the same octets (spec 063 FR9): `<file>/keys/<group>/<field>`.
+fn formats(path: &Path, name: &str) -> Result<Vec<Case>> {
+    let whole: Value = serde_json::from_str(&std::fs::read_to_string(path)?)?;
+    let mut cases = Vec::new();
+    for (i, group) in json::list(&whole, "testGroups")?.iter().enumerate() {
+        for (field, own) in group.as_object().into_iter().flatten() {
+            let Some(own) = own.as_str().filter(|own| !own.is_empty()) else { continue };
+            // A group of ML-DSA can have a key of a wrong length, with which nothing is valid.
+            let is_short_or_long =
+                json::list(group, "tests")?.iter().all(|test| has_flag(test, "IncorrectPublicKeyLength"));
+            let (key, expected) = match field.as_str() {
+                "publicKeyDer" | "keyDer" => (json!({ "spki": own }), json!({ "spki": own })),
+                "publicKeyAsn" | "keyAsn" => (json!({ "pkcs1 public": own }), json!({ "pkcs1 public": own })),
+                "privateKeyPkcs8" => (json!({ "pkcs8": own }), json!({ "pkcs8": own })),
+                // What stands at the end of its last line is one more or less.
+                "publicKeyPem" | "keyPem" | "privateKeyPem" => {
+                    let written = format!("{}\n", own.trim_end());
+                    let is_pkcs1 = own.starts_with("-----BEGIN RSA PRIVATE KEY");
+                    let format = if is_pkcs1 { "own pem" } else { "pem" };
+                    (json!({ "pem": own }), json!({ format: written }))
+                }
+                _ => continue,
+            };
+            cases.push(Case {
+                id: format!("{name}/keys/{}/{field}", i + 1),
+                request: json!({ "op": "key formats", "key": key }),
+                expected: if is_short_or_long { no_result() } else { expected },
+            });
+        }
+    }
+    Ok(cases)
 }
 
 /// The hash function in the name of a file.
@@ -343,6 +388,70 @@ fn signature_hash(group: &Value) -> Result<&'static str> {
         Some("SHAKE256") => Ok("SHAKE256"),
         other => bail!("which hash function is {other:?}?"),
     }
+}
+
+/// ECDH with keys in a format: SubjectPublicKeyInfo with a private number (`ecdh_<curve>`), or PEM. What Wycheproof calls acceptable, a text decides:
+/// - compressed points are read by SEC 1, 2.3.4;
+/// - an encoding that is no DER is refused, for a key in a certificate is in DER (RFC 5280, 4.1; `InvalidAsn`, and `InvalidPem` for the same in PEM);
+/// - a point of low order is no valid public key, by the full check of SEC 1, 3.2.2.1 (`LowOrderPublic`);
+/// - the parameters of a curve that is written out are compared whole with those of the private key, for both are "associated with" the same (SEC 1, 3.3.1), so that another generator, order, cofactor or coefficient is another
+///   curve (`UnusedParam`). One without its cofactor, which stands there twice, as invalid and as acceptable, has none: "the cofactor MUST be included in ECDH public key parameters" (RFC 3279, 2.3.5).
+fn ecdh_in_format(_: &File, group: &Value, test: &Value) -> Result<Asked> {
+    let (public, private) = match group["type"].as_str() {
+        Some("EcdhTest") => {
+            (json!({ "spki": test["public"] }), json!({ "d": test["private"], "curve": group["curve"] }))
+        }
+        Some("EcdhPemTest") => (json!({ "pem": test["public"] }), json!({ "pem": test["private"] })),
+        other => bail!("a group of the type {other:?}"),
+    };
+    let request = json!({ "op": "key agreement", "public": public, "private": private });
+    let is_refused = |flag: &&str| has_flag(test, flag);
+    let expected = match test["result"].as_str() {
+        Some("valid") => json!({ "secret": test["shared"] }),
+        Some("invalid") => no_result(),
+        Some("acceptable") if has_flag(test, "CompressedPoint") => json!({ "secret": test["shared"] }),
+        Some("acceptable")
+            if ["InvalidAsn", "InvalidPem", "LowOrderPublic", "UnusedParam"].iter().any(is_refused) =>
+        {
+            no_result()
+        }
+        other => bail!("a result {other:?} with the flags {}", test["flags"]),
+    };
+    Ok(vec![("", request, expected)])
+}
+
+/// X25519 and X448 with keys in SubjectPublicKeyInfo and PKCS #8 (RFC 8410), as DER or as PEM. A secret of zeros is the secret that RFC 7748, 5 defines, asked for with `takes zeros`, and none without that (6.1).
+fn x25519_in_format(_: &File, group: &Value, test: &Value) -> Result<Asked> {
+    let (public, private) = match group["type"].as_str() {
+        Some("XdhAsnComp") => (json!({ "spki": test["public"] }), json!({ "pkcs8": test["private"] })),
+        Some("XdhPemComp") => (json!({ "pem": test["public"] }), json!({ "pem": test["private"] })),
+        other => bail!("a group of the type {other:?}"),
+    };
+    let request = |zeros: bool| json!({ "op": "key agreement", "public": public, "private": private, "takes zeros": zeros });
+    let shared = json!({ "secret": test["shared"] });
+    let zero = has_flag(test, "ZeroSharedSecret");
+    match test["result"].as_str() {
+        Some("valid" | "acceptable") => Ok(vec![
+            ("", request(true), shared.clone()),
+            ("checked", request(false), if zero { no_result() } else { shared }),
+        ]),
+        Some("invalid") => Ok(vec![("", request(true), no_result())]),
+        other => bail!("a result {other:?}"),
+    }
+}
+
+/// Octets under a password by PBES2 (RFC 8018, 6.2), both ways. The key is as long as the name of the algorithm says, `PbeWithHmacSha256AndAes_128`.
+fn with_password(file: &File, _: &Value, test: &Value) -> Result<Asked> {
+    let size = file.key_size.context("no length of the key")?;
+    let request = |decrypt: bool, text: &Value| {
+        json!({ "op": "password encryption", "hash": file.hash, "key length": size, "password": test["password"],
+                "salt": test["salt"], "iterations": test["iterationCount"], "iv": test["iv"], "text": text,
+                "decrypt": decrypt })
+    };
+    Ok(vec![
+        ("encrypt", request(false, &test["msg"]), right_or_error(test, json!({ "text": test["ct"] }))?),
+        ("decrypt", request(true, &test["ct"]), right_or_error(test, json!({ "text": test["msg"] }))?),
+    ])
 }
 
 /// Verification with the public key of the group in SubjectPublicKeyInfo: ECDSA and DSA with signatures in DER (RFC 3279, 2.2.2 and 2.2.3) or, in the files of P1363, as two numbers of one length each, and RSASSA-PSS whose key

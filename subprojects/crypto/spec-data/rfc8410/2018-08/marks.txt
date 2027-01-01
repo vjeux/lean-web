@@ -132,8 +132,20 @@
   PublicKey ::= BIT STRING
 7/7 reader
   For the keys defined in this document, the private key is always an
+7/8 Crypto.Pkix.curveOctetsOf, Crypto.Pkix.PrivateKey.parts
+  The ASN.1 type CurvePrivateKey is defined in this document to hold the
+7/9 Crypto.Pkix.curveOctetsOf, Crypto.Pkix.PrivateKey.parts
+  Thus, when encoding a OneAsymmetricKey object, the private key is wrapped
 7/10 Crypto.Pieces.Rfc8410.section_7'1
   CurvePrivateKey ::= OCTET STRING
+7/11 Crypto.Pkix.curveOctetsOf, Crypto.Pkix.PrivateKey.parts
+  To encode an EdDSA, X25519, or X448 private key, the "privateKey" field
+7/12 Crypto.Pkix.PrivateKeyInfo.key?, Crypto.Pkix.PrivateKey.parts
+  The "privateKeyAlgorithm" field uses the AlgorithmIdentifier structure.
+7/13 Crypto.Pkix.curveOctetsOf, Crypto.Pkix.PrivateKey.parts
+  The structure is encoded as defined above.
+7/14 Crypto.Pkix.PublicKey.info, Crypto.Pkix.privateKeyOfInfo
+  If present, the "publicKey" field will hold the encoded key as defined in
 7/15 reader
   The following is an example of a private key encoded using the textual
 7/17 reader
@@ -184,6 +196,24 @@
   0 300: SEQUENCE { 4 223: SEQUENCE { 7 3: [0] { 9 1: INTEGER 2 : } 12 8:
 10.2/3 Crypto.Test.Examples.Certificates.x25519_certificate
   -----BEGIN CERTIFICATE-----
+10.3/1 Crypto.Pkix.privateKeyOfPem, Crypto.Pkix.PrivateKey.toPem
+  An example of an Ed25519 private key without the public key:
+10.3/2 Crypto.Pkix.privateKeyOfPem, Crypto.Pkix.PrivateKey.toPem
+  -----BEGIN PRIVATE KEY-----
+10.3/3 Crypto.Pkix.privateKeyInfoOf, Crypto.Pkix.PrivateKeyInfo.write
+  The same item dumped as ASN.1 yields:
+10.3/4 Crypto.Pkix.privateKeyInfoOf, Crypto.Pkix.PrivateKeyInfo.write
+  0 30 46: SEQUENCE { 2 02 1: INTEGER 0 5 30 5: SEQUENCE { 7 06 3: OBJECT
+10.3/5 Crypto.Pkix.curveOctetsOf
+  Note that the value of the private key is:
+10.3/6 Crypto.Pkix.curveOctetsOf
+  D4 EE 72 DB F9 13 58 4A D5 B6 D8 F1 F7 69 F8 AD 3A FE 7C 28 CB F1 D4 FB
+10.3/7 Crypto.Pkix.privateKeyOfPem, Crypto.Pkix.PrivateKey.toPem
+  An example of the same Ed25519 private key encoded with an attribute and
+10.3/8 Crypto.Pkix.privateKeyOfPem, Crypto.Pkix.PrivateKey.toPem
+  -----BEGIN PRIVATE KEY-----
+10.3/9 Crypto.Pkix.privateKeyInfoOf, Crypto.Pkix.PrivateKeyInfo.write
+  0 114: SEQUENCE { 2 1: INTEGER 1 5 5: SEQUENCE { 7 3: OBJECT IDENTIFIER
 11/1 reader
   For the ASN.1 module in Section 9, IANA has registered value 93 for
 11/2 reader
@@ -206,24 +236,40 @@ A/5 reader
   The use of OCTET STRING was a copy error that existed in a previous draft
 A/6 reader
   However, any early implementation may have this wrong.
+A/7 Crypto.Pkix.privateKeyInfoOf
+  Second, the value of the version field is required to be 0 if the
 A/8 reader
   This is called out in [RFC5958], but was not duplicated above.
+A/9 Crypto.Pkix.curveOctetsOf
+  o Key encoding errors: Both [RFC7748] and [RFC8032] have formatting
 A/10 reader
   In some cases, the enforcement is done at the time of importing, for
 A/11 reader
   In other cases, the enforcement is done by rejecting the keys and having
+A/12 Crypto.Pkix.privateKeyOfInfo
+  o Key mismatch errors: If a public key is provided, it may not agree with
 A/13 reader
   Some systems are also going to be stricter on what they accept.
+A/14 Crypto.Pkix.privateKeyInfoOf
+  As stated in [RFC5958], BER decoding of OneAsymmetricKey objects is a
 A/15 reader
   Despite this requirement, some acceptors will only decode DER formats.
 A/16 reader
   The following is a BER encoding of a private key; it is valid, but it may
+A/17 Crypto.Pkix.privateKeyInfoOf
+  -----BEGIN PRIVATE KEY-----
 A/18 reader
   What follows here is a brief sampling of some incorrect keys.
 A/19 reader
   In the following example, the private key does not match the masking
 A/20 reader
   For this example, the top bits are set to zero and the bottom three bits
+A/21 Crypto.Pkix.privateKeyOfInfo
+  -----BEGIN PRIVATE KEY-----
+A/22 Crypto.Pkix.privateKeyOfInfo
+  -----BEGIN PRIVATE KEY-----
+A/23 Crypto.Pkix.privateKeyOfInfo
+  -----BEGIN PRIVATE KEY-----
 erratum_5696 text rfc9295#3
 erratum_6263 reader
 erratum_7848 reader

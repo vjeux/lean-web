@@ -1,3 +1,4 @@
+import Crypto.Lattice.Bits
 import Crypto.Lattice.Sample
 import Crypto.Lattice.Vectors
 
@@ -8,6 +9,9 @@ FIPS 204: the signatures of module lattices with q = 8380417 and n = 256, in its
 potential corrections (of Jul 31 2026) changes two things that an implementation can see: a context that is too long makes
 verification false, and not an error; and a bound on the rounds of signing, if there is one, is at least 821. What is random is an
 argument (spec 063 FR14): ξ for the keys, and rnd for a signature, where 32 zeros make the deterministic variant.
+
+The other corrections change words and not what is computed: names of variables in the text around the algorithms (FIPS 204, corrections 2, 5, 6, 7 and 8), links and
+fonts (FIPS 204, corrections 3 and 4), and the estimates of how many rounds signing takes, in Table 1 and Appendix C (FIPS 204, correction 12).
 -/
 
 namespace Crypto.MlDsa
@@ -202,7 +206,7 @@ def lowBits (gamma2 : Nat) (r : Field q) : Int := (decompose gamma2 r).2
 /-- MakeHint (Algorithm 39). -/
 def makeHint (gamma2 : Nat) (z r : Field q) : Bool := highBits gamma2 r != highBits gamma2 (r + z)
 
-/-- UseHint (Algorithm 40). -/
+/-- UseHint (Algorithm 40): a number below (q - 1) / (2 γ₂) (FIPS 204, correction 11). -/
 def useHint (gamma2 : Nat) (h : Bool) (r : Field q) : Nat :=
   let m := (q - 1) / (2 * gamma2)
   let (r1, r0) := decompose gamma2 r
@@ -213,12 +217,18 @@ def useHint (gamma2 : Nat) (h : Bool) (r : Field q) : Nat :=
 /-- BitRev_8 (Algorithm 43): the 8 bits of a number, in the other order. -/
 def bitRev8 (i : Nat) : Nat := (List.range 8).foldl (fun r j => 2 * r + (i >>> j) % 2) 0
 
+/-- It is the text's: the bits of a byte in the other order, as a number. -/
+theorem bitRev8_eq : ∀ m < 256, bitRev8 m = Lattice.bitsToInteger (Lattice.integerToBits m 8).reverse := by decide +kernel
+
+/-- 1753 is a 512th root of 1 modulo q (2.5, 7.5): its 256th power is -1. -/
+theorem root_of_unity : (1753 : Field q) ^ 256 = -1 := by decide +kernel
+
 /-- ζ^BitRev_8(i) modulo q, with ζ = 1753 (7.5; Appendix B). -/
 def zetas : Vector (Field q) 256 := Vector.ofFn fun i => (1753 : Field q) ^ bitRev8 i.val
 
 def zeta (i : Nat) : Field q := zetas.getD i 0
 
-/-- NTT (Algorithm 41). -/
+/-- NTT (Algorithm 41), whose value at each place is that of the polynomial at one power of ζ (FIPS 204, correction 1). -/
 def ntt (w : Poly) : Poly := Lattice.transform zeta [128, 64, 32, 16, 8, 4, 2, 1] w
 
 /-- NTT⁻¹ (Algorithm 42); 8347681 is the inverse of 256 (step 21). -/
@@ -247,6 +257,10 @@ def Params.secretSize (P : Params) : Nat := 32 * bitlen (2 * P.eta)
 def Params.privateKeySize (P : Params) : Nat := 128 + P.secretSize * (P.l + P.k) + 32 * d * P.k
 def Params.responseSize (P : Params) : Nat := 32 * (1 + bitlen (P.gamma1 - 1))
 def Params.signatureSize (P : Params) : Nat := P.lambda / 4 + P.responseSize * P.l + P.omega + P.k
+
+/-- They are those of Table 2: the private key, the public key and the signature. -/
+theorem sizes_eq : [mlDsa44, mlDsa65, mlDsa87].map (fun P => (P.privateKeySize, P.publicKeySize, P.signatureSize)) =
+    [(2560, 1312, 2420), (4032, 1952, 3309), (4896, 2592, 4627)] := by decide +kernel
 
 /-- What a private key has (Algorithm 25). -/
 structure Secret (P : Params) where
@@ -286,6 +300,16 @@ def keyGen (P : Params) (xi : ByteArray) : Option (ByteArray × ByteArray) := do
     let t0 := t.map fun f => f.map fun x => ((power2Round x).2 : Field q)
     return (pk, (Secret.mk (P := P) rho (seeds.extract 96 128) (H pk 64) s1 s2 t0).encode)
   else none
+
+/-- The public key of a private one: t = A s₁ + s₂ and its two parts, as key generation has them (Algorithm 6, lines 5 to 9). `none` where the key has another t₀ or another tr than these: then it is not one that key generation gives, which
+"would not be detected by implementations that do not regenerate the public key from the private key or, when they do, they neglect to check consistency of tr and t_0" (RFC 9881, C.4). -/
+def publicKeyOf? (P : Params) (sk : ByteArray) : Option ByteArray := do
+  let own ← Secret.decode P sk
+  let t := plus (product (← expandA P own.rho) (own.s1.map ntt)) own.s2
+  let pk := publicEncode own.rho (t.map fun f => f.map fun x => (power2Round x).1.toNat)
+  let t0 : Vector Poly P.k := t.map fun f => f.map fun x => ((power2Round x).2 : Field q)
+  guard (own.t0 == t0 && own.tr == H pk 64)
+  return pk
 
 /-! ## Signing (5.2, 6.2) -/
 
@@ -356,9 +380,27 @@ def verifyRepresentative (P : Params) (pk mu signature : ByteArray) : Bool :=
     let w1 : Vector (Vector Nat 256) P.k := Vector.ofFn fun i => Vector.ofFn fun j => useHint P.gamma2 h[i][j] w[i][j]
     return isBelow (P.gamma1 - P.beta) z && commitment == H (mu ++ w1Encode P.gamma2 w1) (P.lambda / 4) : Option Bool) = some true
 
-/-- ML-DSA.Verify (Algorithm 3) of a message of `length` bits. False for a context of more than 255 bytes. -/
+/-- ML-DSA.Verify (Algorithm 3) of a message of `length` bits. False for a context of more than 255 bytes (FIPS 204, correction 10). -/
 def verify (P : Params) (pk message context signature : ByteArray) (length : Nat := 8 * message.size) : Bool :=
   context.size ≤ 255 ∧ verifyRepresentative P pk
     (representative (H pk 64) (header context ++ message) (8 * (header context).size + length)) signature
+
+/-! ## Montgomery's reduction (Appendix A)
+
+A way to compute products modulo q without a division, which nothing here needs. -/
+
+/-- MontgomeryReduce (Algorithm 49). In step 2 it's the number from -2^31 to 2^31 - 1 that counts, as in the reference implementation (FIPS 204, correction 9). -/
+def montgomeryReduce (a : Int) : Int := (a - (a * 58728449).bmod (2 ^ 32) * q) / 2 ^ 32
+
+/-- spec 063 FR7: what it gives times 2^32 is the input modulo q, and it is smaller than q, for each input smaller than 2^31 q. -/
+theorem montgomeryReduce_eq {a : Int} (h : a.natAbs < 2 ^ 31 * q) :
+    (montgomeryReduce a * 2 ^ 32 - a) % q = 0 ∧ (montgomeryReduce a).natAbs < q := by
+  have low : -(2 : Int) ^ 31 ≤ (a * 58728449).bmod (2 ^ 32) := by have := Int.le_bmod (x := a * 58728449) (m := 2 ^ 32) (by decide); omega
+  have high : (a * 58728449).bmod (2 ^ 32) < 2 ^ 31 := by have := Int.bmod_lt (x := a * 58728449) (m := 2 ^ 32) (by decide); omega
+  have same : (a * 58728449).bmod (2 ^ 32) % 2 ^ 32 = (a * 58728449) % 2 ^ 32 := Int.bmod_emod
+  unfold montgomeryReduce
+  generalize (a * 58728449).bmod (2 ^ 32) = t at *
+  simp only [show q = 8380417 from rfl] at *
+  omega
 
 end Crypto.MlDsa

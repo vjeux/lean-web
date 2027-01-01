@@ -38,14 +38,24 @@
   All figures are real, functional examples, with key lengths and inner
 1/25 reader
   The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT",
+2/2 Crypto.Encoding.Pem.body?, Crypto.Encoding.base64
+  Between these lines, or "encapsulation boundaries", are base64-encoded
 2/3 reader
   (PEM [RFC1421] referred to this data as the "encapsulated text portion".)
+2/5 Crypto.Encoding.Pem.Grammar, Crypto.Encoding.Pem.lines, Crypto.Encoding.Pem.laxBlocks
+  Furthermore, parsers SHOULD ignore whitespace and other non- base64
 2/6 reader
   The type of data encoded is labeled depending on the type label in the
 2/7 reader
   For example, the line may be "-----BEGIN CERTIFICATE-----" to indicate
+2/8 Crypto.Encoding.Pem.write
+  Generators MUST put the same label on the "-----END " line
+2/9 Crypto.Encoding.Pem.isLabel
+  Labels are formally case-sensitive, uppercase, and comprised of zero or
 2/13 reader
   The label type implies that the encoded data follows the specified
+2/14 Crypto.Encoding.Pem.blocks
+  Parsers MUST handle non-conforming data gracefully.
 2/15 reader
   However, not all parsers or generators prior to this document behave
 2/16 out it says what others may consider
@@ -56,6 +66,8 @@
   These formats use the ASN.1 AlgorithmIdentifier structure as described in
 2/19 reader
   Unlike legacy PEM encoding [RFC1421], OpenPGP ASCII armor, and the
+2/20 Crypto.Encoding.Pem.write
+  Empty space can appear between the pre-encapsulation boundary and the
 2/21 reader
   (The provision for this empty area is a throwback to PEM, which defined
 2/22 reader
@@ -78,6 +90,8 @@
   The most lax parser implementations are not line-oriented at all and will
 2/31 reader
   Such lax parsing may run the risk of accepting text that was not intended
+2/33 Crypto.Encoding.Pem.body?
+  Parsers MAY handle other line sizes.
 2/34 reader
   These requirements are consistent with PEM [RFC1421].
 2/36 reader
@@ -86,6 +100,10 @@
   Whether the instances are ordered or unordered depends on the context.
 3/1 head
   The ABNF [RFC5234] of the textual encoding is:
+3/3 Crypto.Encoding.Pem.boundary?
+  preeb = "-----BEGIN " label "-----" ; unlike [RFC1421] (A)BNF, ; eol is
+3/22 Crypto.Encoding.Pem.write
+  New implementations SHOULD emit the strict format (Figure 3) specified
 3/23 reader
   The choice of parsing strategy depends on the context of use.
 4/1 head
@@ -102,10 +120,14 @@
   Figure 5: ASN.1 Module Object Identifier Value Assignments
 5.1/5 reader
   Historically, the label "X509 CERTIFICATE" and also less commonly "X.509
+5.1/6 Crypto.Encoding.Pem.older, Crypto.Encoding.Pem.write
+  Generators conforming to this document MUST generate "CERTIFICATE" labels
 5.2/1 reader
   Many tools are known to emit explanatory text before the BEGIN and after
 5.2/2 out it is for whoever writes a file, and a reader takes any
   If emitted, such text SHOULD be related to the certificate, such as
+5.2/3 Crypto.Pkix.contentsOf
+  Subject: CN=Atlantis Issuer: CN=Atlantis Validity: from 7/9/2012 3:10:38
 5.2/4 reader
   Figure 7: Certificate Example with Explanatory Text
 5.3/1 reader
@@ -116,12 +138,16 @@
   Implementations should be aware that in spite of this recommendation,
 5.3/4 reader
   This section does not disturb the official application/pkix-cert
+6/2 Crypto.Pkix.typesOfLabels, Crypto.Pkix.contentsOf
+  The encoded data MUST be a BER (DER strongly preferred; see Appendix B)
 6/5 reader
   Historically, the label "CRL" has rarely been used.
 6/6 reader
   Today, it is not common and many popular tools do not understand the
 6/7 reader
   Therefore, this document standardizes "X509 CRL" in order to promote
+6/8 Crypto.Encoding.Pem.older, Crypto.Encoding.Pem.write
+  Generators conforming to this document MUST generate "X509 CRL" labels
 7/2 out it asks something of authors, and nothing of who reads what they make
   The encoded data MUST be a BER (DER strongly preferred; see Appendix B)
 7/5 reader
@@ -130,6 +156,8 @@
   Generators conforming to this document MUST generate "CERTIFICATE
 7/7 out it says what others may consider
   Parsers MAY treat "NEW CERTIFICATE REQUEST" as equivalent to "CERTIFICATE
+8/2 Crypto.Pkix.typesOfLabels, Crypto.Pkix.contentsOf
+  The encoded data MUST be a BER-encoded ASN.1 ContentInfo structure as
 8/5 reader
   The label "CERTIFICATE CHAIN" has been in use to denote a degenerate PKCS
 8/6 reader
@@ -140,6 +168,8 @@
   PKCS #7 is an old specification that has long been superseded by CMS
 8/10 out it asks something of authors, and nothing of who reads what they make
   Implementations SHOULD NOT generate PKCS #7 when CMS is an alternative.
+9/2 Crypto.Pkix.typesOfLabels, Crypto.Pkix.contentsOf
+  The encoded data MUST be a BER-encoded ASN.1 ContentInfo structure as
 9/5 reader
   CMS is the IETF successor to PKCS #7.
 9/6 reader
@@ -148,16 +178,26 @@
   Implementations SHOULD generate CMS when it is an alternative, promoting
 10/2 reader
   Unencrypted PKCS #8 Private Key Information Syntax structures
+10/3 Crypto.Pkix.typesOfLabels, Crypto.Pkix.contentsOf
+  The encoded data MUST be a BER (DER preferred; see Appendix B) encoded
 10/4 reader
   The two are semantically identical and can be distinguished by version
 10/6 reader
   Figure 12: PKCS #8 PrivateKeyInfo (OneAsymmetricKey) Example
 11/1 reader
   Encrypted PKCS #8 Private Key Information Syntax structures
+11/2 Crypto.Pkix.typesOfLabels, Crypto.Pkix.contentsOf
+  The encoded data MUST be a BER (DER preferred; see Appendix B) encoded
+11/3 Crypto.Pkix.contentsOf
+  -----BEGIN ENCRYPTED PRIVATE KEY-----
 11/4 reader
   Figure 13: PKCS #8 EncryptedPrivateKeyInfo Example
+12/2 Crypto.Pkix.typesOfLabels, Crypto.Pkix.contentsOf
+  The encoded data MUST be a BER (DER strongly preferred; see Appendix B)
 12/4 reader
   Figure 14: Attribute Certificate Example
+13/2 Crypto.Pkix.typesOfLabels, Crypto.Pkix.contentsOf
+  The encoded data MUST be a BER (DER preferred; see Appendix B) encoded
 13/4 reader
   Figure 15: Subject Public Key Info Example
 14/2 reader
@@ -170,6 +210,28 @@
   Data encoding ambiguities also create opportunities for side channels.
 14/6 reader
   If canonical encodings are desired, the encoded structure must be decoded
+A/1 Crypto.Encoding.Pem.older, Crypto.Encoding.Pem.find?
+  This appendix contains examples for the non-recommended label variants
+A/2 Crypto.Encoding.Pem.older, Crypto.Encoding.Pem.find?
+  As discussed earlier, supporting these is not required and is sometimes
+A/3 Crypto.Encoding.Pem.older, Crypto.Encoding.Pem.find?
+  Still, they can be useful for interoperability testing and for easy
+A/4 Crypto.Encoding.Pem.older, Crypto.Encoding.Pem.find?
+  -----BEGIN X509 CERTIFICATE-----
+A/5 Crypto.Encoding.Pem.older, Crypto.Encoding.Pem.find?
+  Figure 16: Non-standard 'X509' Certificate Example
+A/6 Crypto.Encoding.Pem.older, Crypto.Encoding.Pem.find?
+  -----BEGIN X.509 CERTIFICATE-----
+A/7 Crypto.Encoding.Pem.older, Crypto.Encoding.Pem.find?
+  Figure 17: Non-standard 'X.509' Certificate Example
+A/8 Crypto.Encoding.Pem.older, Crypto.Encoding.Pem.find?
+  -----BEGIN NEW CERTIFICATE REQUEST-----
+A/9 Crypto.Encoding.Pem.older, Crypto.Encoding.Pem.find?
+  Figure 18: Non-standard 'NEW' PKCS #10 Example
+A/10 Crypto.Encoding.Pem.older, Crypto.Encoding.Pem.find?
+  -----BEGIN CERTIFICATE CHAIN-----
+A/11 Crypto.Encoding.Pem.older, Crypto.Encoding.Pem.find?
+  Figure 19: Non-standard 'CERTIFICATE CHAIN' Example
 B/1 reader
   This appendix is informative.
 B/2 reader
@@ -206,3 +268,4 @@ B/20 reader
   The parser ought to be informed of large things up front in any event;
 B/21 reader
   Figure 20: Guide for DER Encoding
+erratum_4508 Crypto.Encoding.Pem.boundary?

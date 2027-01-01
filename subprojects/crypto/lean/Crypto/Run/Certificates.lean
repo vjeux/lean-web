@@ -1,6 +1,7 @@
 import Crypto.Pkix.Bundle
 import Crypto.Pkix.Profile
 import Crypto.Pkix.Search
+import Crypto.Pkix.WriteKeys
 import Crypto.Run.AllCurves
 import Crypto.Run.Request
 
@@ -63,9 +64,6 @@ def certificatePath (r : Json) : Answer := do
       let statements := qualifiers.filterMap fun | .cps uri => some (.str uri) | _ => none
       return .obj [("path", .arr (path.map fun one => Json.ofHex one.encoded)), ("policies", .arr (output.policies.map fun (one, _) => .str (".".intercalate (one.map toString)))),
         ("notices", .arr notices), ("statements", .arr statements)]
-
-/-- The bits of some octets, the most significant one of each first. -/
-def bitsOfOctets (own : ByteArray) : List Bool := own.toList.flatMap fun one => (List.range 8).map fun bit => one.toNat.testBit (7 - bit)
 
 /-- Whether `signature` is one of `message` by a key, which is a SubjectPublicKeyInfo in DER, `spki`. The algorithm is the key's own, with the hash function of `hash` where it has none; the signature has the form that certificates have, or with `fixed`
 two numbers of one length each, as IEEE 1363 writes them. -/

@@ -396,6 +396,12 @@ announcement_17/47 reader
   key pair A set of two keys with the property that one key can be made
 2.1/35 Crypto.MlKem.keyGen, Crypto.MlKem.pkeKeyGen
   In this standard, this could refer to either the (encapsulation key,
+2.1/36 Crypto.toNatLE, Crypto.ofNatLE, Crypto.Lattice.bitsToBytes
+  little-endian The property of a byte string having its bytes positioned
+2.1/37 Crypto.toNatLE, Crypto.ofNatLE, Crypto.Lattice.bitsToBytes
+  In particular, the leftmost (first) byte is the least significant, and
+2.1/38 Crypto.toNatLE, Crypto.ofNatLE, Crypto.Lattice.bitsToBytes
+  The term “little-endian” may also be applied in the same manner to
 2.1/39 reader
   party An individual person, organization, device, or process.
 2.1/40 reader
@@ -464,6 +470,8 @@ announcement_17/47 reader
   n Denotes the integer 256 throughout this document.
 2.3/2 Crypto.MlKem.q
   q Denotes the prime integer 3329 = 2^8 ⋅13+1 throughout this document.
+2.3/3 Crypto.MlKem.root_of_unity, Crypto.MlKem.zetas
+  ζ Denotes the integer 17, which is a primitive n-th root of unity modulo
 2.3/4 reader
   B The set {0,1,…,255} of unsigned 8-bit integers (bytes).
 2.3/5 reader
@@ -1194,12 +1202,72 @@ Algorithm_1/12 Crypto.Lattice.Poly.add
   G(c) ∶= SHA3-512(c). (4.5)
 4.1/36 head
   eXtendable-Output Function (XOF).
+4.1/37 Crypto.Sha3.Xof, Crypto.Sha3.Xof.absorb, Crypto.Sha3.Xof.squeeze
+  This standard uses a XOF wrapper defined in terms of the incremental API
+4.1/38 Crypto.Sha3.Xof, Crypto.Sha3.Xof.absorb, Crypto.Sha3.Xof.squeeze
+  This SHAKE128 API consists of three functions:
+4.1/39 Crypto.Sha3.Xof, Crypto.Sha3.Xof.absorb, Crypto.Sha3.Xof.squeeze
+  • ctx ← SHAKE128.Init() Initializes a XOF “context” ctx.
+4.1/40 Crypto.Sha3.Xof, Crypto.Sha3.Xof.absorb, Crypto.Sha3.Xof.squeeze
+  • ctx ← SHAKE128.Absorb(ctx,str) Injects data to be used in the
+4.1/41 Crypto.Sha3.Xof, Crypto.Sha3.Xof.absorb, Crypto.Sha3.Xof.squeeze
+  • (ctx,B) ← SHAKE128.Squeeze(ctx,8 ⋅ z) Extracts z output bytes
+4.1/42 Crypto.Sha3.Xof.inPieces_eq
+  While the above functions are constructed using the Keccak-f permutation
+4.1/44 Crypto.Sha3.Xof.inPieces_eq
+  is equivalent to performing Algorithm 2.
+4.1/45 Crypto.Sha3.Xof.inPieces_eq
+  This equivalence holds whether or not |str_i| and b_j are multiples of
+4.1/46 Crypto.Sha3.Xof, Crypto.Lattice.sample
+  In this standard, the incremental API for SHAKE128 will only be invoked
+4.1/47 Crypto.Sha3.Xof, Crypto.Lattice.sample
+  Note that XOF.Squeeze requires the input length to be specified in bytes.
+4.1/48 Crypto.Sha3.Xof, Crypto.Lattice.sample
+  This is consistent with the convention that all wrapper functions treat
+Algorithm_2/1 Crypto.Sha3.Xof.inPieces, Crypto.Sha3.Xof.inPieces_eq
+  Algorithm 2 SHAKE128example(str_1,…,str_m,b_1,…,b_ℓ)
+Algorithm_2/2 Crypto.Sha3.Xof.inPieces, Crypto.Sha3.Xof.inPieces_eq
+  Performs a sequence of absorbing operations followed by a sequence of
+Algorithm_2/3 Crypto.Sha3.Xof.inPieces, Crypto.Sha3.Xof.inPieces_eq
+  Input: byte arrays str_1,…,str_m.
+Algorithm_2/4 Crypto.Sha3.Xof.inPieces, Crypto.Sha3.Xof.inPieces_eq
+  Input: positive integers b_1,…,b_ℓ.
+Algorithm_2/5 Crypto.Sha3.Xof.inPieces, Crypto.Sha3.Xof.inPieces_eq
+  Output: a byte array of length ∑_{j=1}^ℓ b_j.
+Algorithm_2/6 Crypto.Sha3.Xof.inPieces, Crypto.Sha3.Xof.inPieces_eq
+  1: ctx ← SHAKE128.Init() ▷ initialize context
+Algorithm_2/7 Crypto.Sha3.Xof.inPieces, Crypto.Sha3.Xof.inPieces_eq
+  2: for (i ← 1; i ≤ m; i++)
+Algorithm_2/8 Crypto.Sha3.Xof.inPieces, Crypto.Sha3.Xof.inPieces_eq
+  3: ctx ← SHAKE128.Absorb(ctx,str_i) ▷ absorb byte array str_i
+Algorithm_2/9 Crypto.Sha3.Xof.inPieces, Crypto.Sha3.Xof.inPieces_eq
+  4: end for
+Algorithm_2/10 Crypto.Sha3.Xof.inPieces, Crypto.Sha3.Xof.inPieces_eq
+  5: for (j ← 1; j ≤ ℓ; j++)
+Algorithm_2/11 Crypto.Sha3.Xof.inPieces, Crypto.Sha3.Xof.inPieces_eq
+  6: (ctx,out_j) ← SHAKE128.Squeeze(ctx,8⋅b_j) ▷ squeeze b_j-many
+Algorithm_2/12 Crypto.Sha3.Xof.inPieces, Crypto.Sha3.Xof.inPieces_eq
+  7: end for
+Algorithm_2/13 Crypto.Sha3.Xof.inPieces, Crypto.Sha3.Xof.inPieces_eq
+  8: output ← out_1‖…‖out_ℓ ▷ return the concatenation of all
+Algorithm_2/14 Crypto.Sha3.Xof, Crypto.Sha3.Xof.absorb, Crypto.Sha3.Xof.squeeze
+  1. XOF.Init() = SHAKE128.Init().
+Algorithm_2/15 Crypto.Sha3.Xof, Crypto.Sha3.Xof.absorb, Crypto.Sha3.Xof.squeeze
+  2. XOF.Absorb(ctx, str) = SHAKE128.Absorb(ctx,str).
+Algorithm_2/16 Crypto.Sha3.Xof, Crypto.Sha3.Xof.absorb, Crypto.Sha3.Xof.squeeze
+  3. XOF.Squeeze(ctx,ℓ) = SHAKE128.Squeeze(ctx,8 ⋅ ℓ).
 4.2/1 head
   This section specifies a number of algorithms that will be used as
 4.2.1/1 head
   This section specifies several algorithms for converting between bit
 4.2.1/2 head
   Converting between bits and bytes.
+4.2.1/3 Crypto.Lattice.bitsToBytes, Crypto.Lattice.bytesToBits
+  The algorithms BitsToBytes (Algorithm 3) and BytesToBits (Algorithm 4)
+4.2.1/4 Crypto.Lattice.bitsToBytes, Crypto.Lattice.bytesToBits
+  The inputs to BitsToBytes and the outputs of BytesToBits are bit arrays,
+4.2.1/5 Crypto.Lattice.bitsToBytes, Crypto.Lattice.bytesToBits
+  As an example, the 8-bit string 11010001 corresponds to the byte 2^0 +2^1
 4.2.1/6 head
   Compression and decompression.
 4.2.1/7 Crypto.MlKem.q
@@ -1228,8 +1296,42 @@ Algorithm_1/12 Crypto.Lattice.Poly.add
   The algorithm ByteEncode converts an array of n = 256 integers modulo m
 4.2.1/19 Crypto.Lattice.pack, Crypto.Lattice.unpack, Crypto.MlKem.encode12, Crypto.MlKem.decode12
   ByteDecode performs the inverse operation, converting an array of bytes
+4.2.1/20 Crypto.Lattice.pack_eq, Crypto.Lattice.unpack_eq
+  For the following description, it is convenient to view ByteDecode and
+4.2.1/21 Crypto.Lattice.pack_eq, Crypto.Lattice.unpack_eq
+  The conversion between bits and bytes is straightforward and done using
+4.2.1/22 Crypto.Lattice.pack_eq, Crypto.Lattice.unpack_eq
+  The valid range of values for the parameter d is 1 ≤ d ≤ 12.
+4.2.1/23 Crypto.Lattice.pack_eq, Crypto.Lattice.unpack_eq
+  Bit arrays are divided into d-bit segments.
 4.2.1/24 Crypto.Lattice.pack, Crypto.Lattice.unpack, Crypto.MlKem.encode12, Crypto.MlKem.decode12
   The operations are performed in two different ways, depending on the
+Algorithm_3/1 Crypto.Lattice.bitsToBytes
+  Algorithm 3 BitsToBytes(b)
+Algorithm_3/2 Crypto.Lattice.bitsToBytes
+  Converts a bit array (of a length that is a multiple of eight) into an
+Algorithm_3/3 Crypto.Lattice.bitsToBytes
+  Input: bit array b ∈ {0,1}^{8⋅ℓ} .
+Algorithm_3/4 Crypto.Lattice.bitsToBytes
+  Output: byte array B ∈ B^ℓ .
+Algorithm_3/5 Crypto.Lattice.bitsToBytes
+  1: B ← (0,…,0)
+Algorithm_3/6 Crypto.Lattice.bitsToBytes
+  2: for (i ← 0; i < 8ℓ; i++)
+Algorithm_3/7 Crypto.Lattice.bitsToBytes
+  3: B[⌊i/8⌋] ← B[⌊i/8⌋]+b[i]⋅2^{i mod 8}
+Algorithm_3/8 Crypto.Lattice.bitsToBytes
+  4: end for
+Algorithm_3/9 Crypto.Lattice.bitsToBytes
+  5: return B
+Algorithm_4/2 Crypto.Lattice.bytesToBits
+  Performs the inverse of BitsToBytes, converting a byte array into a bit
+Algorithm_4/3 Crypto.Lattice.bytesToBits
+  Input: byte array B ∈ B^ℓ .
+Algorithm_4/4 Crypto.Lattice.bytesToBits
+  Output: bit array b ∈ {0,1}^{8⋅ℓ} .
+Algorithm_4/5 Crypto.Lattice.bytesToBits
+  1: C ← B ▷ copy B into array C ∈ B^ℓ
 Algorithm_4/13 Crypto.MlKem.compress
   Compress_d ∶ ℤ_q ⟶ ℤ_{2^d} (4.7)
 Algorithm_4/14 Crypto.MlKem.compress
@@ -1252,6 +1354,18 @@ Algorithm_4/22 Crypto.MlKem.decode12_encode12
   However, this cannot occur for arrays produced by ByteEncode_{12}.
 Algorithm_4/23 Crypto.MlKem.isEncapsulationKey, Crypto.MlKem.isEncapsulationKey_iff
   These aspects of ByteDecode_{12} and ByteEncode_{12} will be important
+Algorithm_5/2 Crypto.Lattice.pack, Crypto.Lattice.pack_eq, Crypto.MlKem.encode12
+  Encodes an array of d-bit integers into a byte array for 1 ≤ d ≤ 12.
+Algorithm_5/3 Crypto.Lattice.pack, Crypto.Lattice.pack_eq, Crypto.MlKem.encode12
+  Input: integer array F ∈ ℤ_m^{256} , where m = 2^d if d < 12, and m =
+Algorithm_5/4 Crypto.Lattice.pack, Crypto.Lattice.pack_eq, Crypto.MlKem.encode12
+  Output: byte array B ∈ B^{32d} .
+Algorithm_6/2 Crypto.Lattice.unpack, Crypto.Lattice.unpack_eq, Crypto.MlKem.decode12
+  Decodes a byte array into an array of d-bit integers for 1 ≤ d ≤ 12.
+Algorithm_6/3 Crypto.Lattice.unpack, Crypto.Lattice.unpack_eq, Crypto.MlKem.decode12
+  Input: byte array B ∈ B^{32d} .
+Algorithm_6/4 Crypto.Lattice.unpack, Crypto.Lattice.unpack_eq, Crypto.MlKem.decode12
+  Output: integer array F ∈ ℤ_m^{256} , where m = 2^d if d < 12 and m =
 4.2.2/1 head
   The algorithms of ML-KEM require two sampling subroutines that are
 4.2.2/2 reader
@@ -1384,8 +1498,14 @@ Algorithm_8/11 Crypto.MlKem.samplePolyCbd, Crypto.MlKem.bit
   The mathematical structure of the NTT.
 4.3/18 Crypto.MlKem.q
   In ML-KEM, q is the prime 3329 = 2^8 ⋅ 13 + 1, and n = 256.
+4.3/19 Crypto.MlKem.root_of_unity, Crypto.MlKem.roots_of_unity
+  There are 128 primitive 256-th roots of unity and no primitive 512-th
+4.3/20 Crypto.MlKem.root_of_unity, Crypto.MlKem.roots_of_unity
+  Note that ζ = 17 ∈ ℤ_q is a primitive 256-th root of unity modulo q.
 4.3/21 Crypto.MlKem.bitRev7
   Define BitRev_7(i) to be the integer represented by bit-reversing the
+4.3/22 Crypto.MlKem.factors
+  The polynomial X^{256} +1 factors into 128 polynomials of degree 2 modulo
 4.3/24 Crypto.MlKem.ntt_nttInverse, Crypto.MlKem.nttInverse_ntt, Crypto.MlKem.ntt_mul, Crypto.MlKem.ntt_add
   Therefore, R_q ∶= ℤ_q[X]/(X^{256} +1) is isomorphic to a direct sum
 4.3/25 Crypto.MlKem.ntt_nttInverse, Crypto.MlKem.nttInverse_ntt, Crypto.MlKem.ntt_mul, Crypto.MlKem.ntt_add
@@ -1950,6 +2070,8 @@ Algorithm_18/17 Crypto.MlKem.decaps
   While these checks can detect certain corruptions, they do not guarantee
 7.1/8 head
   Key pair check.
+7.1/9 Crypto.MlKem.isKeyPair
+  To check a candidate key pair^1 (e̅k̅,d̅k̅), perform the following
 7.1/10 reader
   It is important to note that this checking process does not guarantee
 Algorithm_19/1 Crypto.MlKem.keyGen
@@ -1974,6 +2096,22 @@ Algorithm_19/10 Crypto.MlKem.keyGen
   6: (ek, dk) ← ML-KEM.KeyGen_internal(d,z) ▷ run internal key
 Algorithm_19/11 Crypto.MlKem.keyGen
   7: return (ek,dk)
+Algorithm_19/13 Crypto.MlKem.isKeyPair
+  (Seed consistency) If a seed (d,z) is available, run
+Algorithm_19/15 Crypto.MlKem.isKeyPair
+  (Encapsulation key check) Check e̅k̅ as specified in Section 7.2.
+Algorithm_19/17 Crypto.MlKem.isKeyPair
+  (Decapsulation key check) Check d̅k̅ as specified in Section 7.3.
+Algorithm_19/19 Crypto.MlKem.isKeyPair
+  (Pair-wise consistency) Perform the following steps:
+Algorithm_19/20 Crypto.MlKem.isKeyPair
+  i. Generate an array of 32 random bytes by performing m ←^$− B^{32} .
+Algorithm_19/22 Crypto.MlKem.isKeyPair
+  Perform (K,c) ← ML-KEM.Encaps_internal(e̅k̅,m).
+Algorithm_19/24 Crypto.MlKem.isKeyPair
+  Perform K^′ ← ML-KEM.Decaps_internal(d̅k̅,c).
+Algorithm_19/26 Crypto.MlKem.isKeyPair
+  Reject unless K == K^′ .
 7.2/1 Crypto.MlKem.encaps
   The encapsulation algorithm ML-KEM.Encaps of ML-KEM (Algorithm 20)
 7.2/2 Crypto.MlKem.encaps, Crypto.MlKem.isEncapsulationKey

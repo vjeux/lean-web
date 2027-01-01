@@ -1,3 +1,4 @@
+import Crypto.Lattice.Bits
 import Crypto.Lattice.MlDsa
 import Crypto.Lattice.MlKem
 import Crypto.Run.Request
@@ -88,5 +89,16 @@ def dsaVerify (r : Json) : Answer := withDsa r fun P => do
 /-- The message representative for a public key. -/
 def dsaMu (r : Json) : Answer := do
   return value? "mu" (← dsaRepresentative r (MlDsa.H (← bytes r "pk") 64)) "a context of more than 255 bytes"
+
+/-- The bits of a string of bytes and the bytes of these bits, and a number with so many bits and the number of these (FIPS 203, Algorithms 3 and 4; FIPS 204, Algorithms 9, 10, 12 and 13). -/
+def latticeBits (r : Json) : Answer := do
+  let own ← bytes r "bytes"
+  let (n, count) := (← nat r "number", ← nat r "bits")
+  let text (bits : List Bool) : Json := .str (String.ofList (bits.map fun bit => if bit then '1' else '0'))
+  let (ofBytes, ofNumber) := (Lattice.bytesToBits own, Lattice.integerToBits n count)
+  return .obj [("bits of the bytes", text ofBytes), ("bytes again", .ofHex (Lattice.bitsToBytes ofBytes)), ("bits of the number", text ofNumber), ("number again", .num (Lattice.bitsToInteger ofNumber))]
+
+/-- MontgomeryReduce (FIPS 204, Algorithm 49). -/
+def montgomery (r : Json) : Answer := do return .obj [("r", .num (MlDsa.montgomeryReduce (← r.get "a" Json.int?)))]
 
 end Crypto.Run

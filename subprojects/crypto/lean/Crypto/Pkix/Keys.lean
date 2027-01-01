@@ -27,6 +27,10 @@ def algorithmModules : Spec := specOf ["PKIX1Algorithms88", "PKIX1-PSS-OAEP-Algo
 def readIn (module type : String) (own : ByteArray) (rules : Rules := .distinguished) : Result Val := do
   read? algorithmModules rules (← algorithmModules.type? module type) own
 
+/-- An AlgorithmIdentifier from its octets (RFC 5280, 4.1.1.2). -/
+def AlgorithmIdentifier.read (own : ByteArray) (rules : Rules := .distinguished) : Result AlgorithmIdentifier := do
+  algorithmOf (← readIn "PKIX1Explicit88" "AlgorithmIdentifier" own rules)
+
 /-- Whether parameters are left out. -/
 def noParameters (own : AlgorithmIdentifier) (rule : String) : Result Unit :=
   if own.parameters.isNone then .ok () else .error ⟨rule, "the parameters have to be absent"⟩
@@ -67,7 +71,7 @@ def idPSpecified : List Nat := [1, 2, 840, 113549, 1, 1, 9]
 def maskHashOf (own : AlgorithmIdentifier) : Result Rsa.DigestAlgorithm := do
   if own.algorithm != idMgf1 then throw ⟨"RFC 4055, 3.1", "this is no mask generation function that is here"⟩
   let some parameters := own.parameters | throw ⟨"RFC 4055, 2.2", "MGF1 needs its hash function"⟩
-  digestOf (← algorithmOf (← readIn "PKIX1Explicit88" "AlgorithmIdentifier" parameters)) maskedDigests
+  digestOf (← AlgorithmIdentifier.read parameters) maskedDigests
 
 /-- An AlgorithmIdentifier inside of parameters. Those of a default are a value of their type, which has no octets yet. -/
 def nestedAlgorithm (own : Val) : Result AlgorithmIdentifier := do

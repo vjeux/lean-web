@@ -233,7 +233,16 @@ fn outputs(file: &File) -> Result<Vec<Case>> {
             if group.has("Len") { group.number("Len")? } else { group.section("Input Length")?.parse()? };
         let request =
             json!({ "op": "xof", "function": function, "message": message, "length": length, "bits": bits });
-        cases.push(file.case(i, request, json!({ "output": group.get("Output")? })));
+        let expected = json!({ "output": group.get("Output")? });
+        // Whole bytes are asked once more with the message and the output in pieces: of one byte, of a block and a byte beside it, of none.
+        if file.name.starts_with("SHAKE") && length % 8 == 0 && bits % 8 == 0 {
+            let mut cut = request.clone();
+            cut["pieces"] = [json!([1]), json!([136, 1, 0, 168]), json!([7, 0, 31])][i % 3].clone();
+            let mut case = file.case(i, cut, expected.clone());
+            case.id += "/pieces";
+            cases.push(case);
+        }
+        cases.push(file.case(i, request, expected));
     }
     Ok(cases)
 }

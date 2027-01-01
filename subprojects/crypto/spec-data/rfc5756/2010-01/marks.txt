@@ -90,6 +90,8 @@ Abstract/3 reader
   When id-RSAES-OAEP is used in an AlgorithmIdentifier, the parameters MUST
 4/10 Crypto.Pkix.wrongKey
   The parameters MUST be absent when used in the subjectPublicKeyInfo
+4/11 Crypto.Pkix.RsaUse.algorithm, Crypto.Pkix.oaepParametersOf
+  The parameters MUST be present when used in the algorithm identifier
 5/1 reader
   The security considerations from [RFC4055] apply.
 5/2 reader

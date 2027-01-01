@@ -1,3 +1,4 @@
+import Crypto.Hash.Xof
 import Crypto.Kdf.Hkdf
 import Crypto.Kdf.Pbkdf2
 import Crypto.Run.Request
@@ -16,6 +17,15 @@ def digest (r : Json) : Answer := do
   let length ← lengthOf r message
   return value "digest" (if (nat? r "length").isSome then onBits message length else h.digest message)
 
+/-- Lengths of pieces that are `whole` together: these, the last one over and over, and what is left at the end. -/
+def cutInto (whole : Nat) (lengths : List Nat) : List Nat := go (whole + 1) whole lengths
+where
+  go : (fuel : Nat) → (left : Nat) → List Nat → List Nat
+    | 0, _, _ => []
+    | _, 0, _ => []
+    | _, left, [] => [left]
+    | fuel + 1, left, n :: more => if n = 0 then 0 :: go fuel left more else min n left :: go fuel (left - n) (if more.isEmpty then [n] else more)
+
 /-- An extendable-output function by its name: of a message, how many bits of output, and how many bits of the message. -/
 def xofOf (r : Json) : Except String (ByteArray → Nat → Nat → ByteArray) := do
   match ← string r "function" with
@@ -23,8 +33,19 @@ def xofOf (r : Json) : Except String (ByteArray → Nat → Nat → ByteArray) :
   | "SHAKE256" => return fun m bits length => Sha3.shake256 m bits length
   | other => throw s!"no function `{other}`"
 
+/-- An output of SHAKE. With `pieces`, a list of lengths, the message is absorbed and the output squeezed in pieces as long as that, the last one over and over (FIPS 203, 4.1; FIPS 204, 3.7). -/
 def xof (r : Json) : Answer := do
   let message ← bytes r "message"
+  if let some lengths := (r.field? "pieces").bind Json.arr? then
+    let lengths := lengths.filterMap Json.nat?
+    let wanted := (← nat r "bits") / 8
+    -- An empty message has an octet in some files, for which the length says that it is none.
+    let message := message.extract 0 ((← lengthOf r message) / 8)
+    let start ← match ← string r "function" with
+      | "SHAKE128" => pure Sha3.Xof.init128
+      | "SHAKE256" => pure Sha3.Xof.init256
+      | other => throw s!"no function `{other}`"
+    return value "output" (start.inPieces ((cutInto message.size lengths).foldl (fun (at_, all) n => (at_ + n, all ++ [message.extract at_ (at_ + n)])) (0, [])).2 (cutInto wanted lengths))
   return value "output" ((← xofOf r) message (← nat r "bits") (← lengthOf r message))
 
 /-- The checkpoint after a seed in the tests of pseudorandomly generated messages (SHAVS, 6.4; SHA3VS, 6.2.3). -/

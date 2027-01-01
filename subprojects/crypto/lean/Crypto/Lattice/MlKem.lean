@@ -28,6 +28,12 @@ def mlKem512 : Params := ⟨2, 3, 2, 10, 4⟩
 def mlKem768 : Params := ⟨3, 2, 2, 10, 4⟩
 def mlKem1024 : Params := ⟨4, 2, 2, 11, 5⟩
 
+/-- The lengths of the encapsulation key, the decapsulation key, the ciphertext and the shared secret (see FIPS 203, Algorithms 16 and 17). -/
+def Params.sizes (P : Params) : Nat × Nat × Nat × Nat := (384 * P.k + 32, 768 * P.k + 96, 32 * (P.du * P.k + P.dv), 32)
+
+/-- They are those of Table 3. -/
+theorem sizes_eq : [mlKem512, mlKem768, mlKem1024].map Params.sizes = [(800, 1632, 768, 32), (1184, 2400, 1088, 32), (1568, 3168, 1568, 32)] := by decide
+
 /-! ## Bytes (4.2.1)
 
 ByteEncode_d and ByteDecode_d (Algorithms 5 and 6) for d below 12 are `pack` and `unpack`. -/
@@ -85,7 +91,22 @@ def samplePolyCbd (eta : Nat) (B : ByteArray) : Poly :=
 /-- BitRev_7 (2.3): the 7 bits of a number, in the other order. -/
 def bitRev7 (i : Nat) : Nat := (List.range 7).foldl (fun r j => 2 * r + (i >>> j) % 2) 0
 
-/-- ζ^BitRev_7(i) modulo q, with ζ = 17 (4.3; Appendix A). -/
+/-- 17 is a primitive 256th root of 1 modulo q (2.3, 4.3), for its 128th power is -1. -/
+theorem root_of_unity : (17 : Field q) ^ 128 = -1 := by decide +kernel
+
+/-- Of all numbers modulo q, 128 are primitive 256th roots of 1, which are those whose 128th power is -1, and none is a primitive 512th root (4.3). -/
+theorem roots_of_unity : ((List.range q).countP fun x => (Nat.cast x : Field q) ^ 128 == -1) = 128 ∧
+    ((List.range q).all fun x => (Nat.cast x : Field q) ^ 256 != -1) = true := by decide +kernel
+
+/-- (X² - γ) f, for the coefficients of f from that of X^0 on. -/
+def timesFactor (gamma : Field q) (f : List (Field q)) : List (Field q) :=
+  List.zipWith (fun a b => a - gamma * b) ([0, 0] ++ f) (f ++ [0, 0])
+
+/-- X^256 + 1 is the product of the 128 polynomials X² - ζ^(2 BitRev_7(i) + 1) (4.10). -/
+theorem factors : (List.range 128).foldl (fun f i => timesFactor ((17 : Field q) ^ (2 * bitRev7 i + 1)) f) [1] = 1 :: List.replicate 255 0 ++ [1] := by
+  decide +kernel
+
+/-- ζ^BitRev_7(i) modulo q, with ζ = 17 (4.3; Appendix A), whose first value is for i = 0 (FIPS 203, correction 1). -/
 def zetas : Vector (Field q) 128 := Vector.ofFn fun i => (17 : Field q) ^ bitRev7 i.val
 
 def zeta (i : Nat) : Field q := zetas.getD i 0
@@ -163,7 +184,7 @@ def pkeEncrypt (P : Params) (ek m r : ByteArray) : Option ByteArray := do
 /-- w = v' - NTT⁻¹(ŝᵀ ∘ NTT(u')) (Algorithm 15, step 6). -/
 def opened {k : Nat} (s u : Vector Poly k) (v : Poly) : Poly := v.sub (nttInverse (dot s (u.map ntt)))
 
-/-- K-PKE.Decrypt (Algorithm 15). -/
+/-- K-PKE.Decrypt (Algorithm 15), whose last step makes the message out of w (FIPS 203, correction 2). -/
 def pkeDecrypt (P : Params) (dk c : ByteArray) : ByteArray :=
   let u : Vector Poly P.k := Vector.ofFn fun i => lengthen P.du (part c (32 * P.du) i.val)
   let v := lengthen P.dv (c.extract (32 * P.du * P.k) (32 * (P.du * P.k + P.dv)))
@@ -186,12 +207,6 @@ def isEncapsulationKey (P : Params) (ek : ByteArray) : Bool :=
 /-- The checks of a decapsulation key (7.3): its length, and the digest of the encapsulation key in it. -/
 def isDecapsulationKey (P : Params) (dk : ByteArray) : Bool :=
   dk.size = 768 * P.k + 96 && H (dk.extract (384 * P.k) (768 * P.k + 32)) == dk.extract (768 * P.k + 32) (768 * P.k + 64)
-
-/-- The lengths of the encapsulation key, the decapsulation key, the ciphertext and the shared secret (see FIPS 203, Algorithms 16 and 17). -/
-def Params.sizes (P : Params) : Nat × Nat × Nat × Nat := (384 * P.k + 32, 768 * P.k + 96, 32 * (P.du * P.k + P.dv), 32)
-
-/-- They are those of Table 3. -/
-theorem sizes_eq : [mlKem512, mlKem768, mlKem1024].map Params.sizes = [(800, 1632, 768, 32), (1184, 2400, 1088, 32), (1568, 3168, 1568, 32)] := by decide
 
 /-- The length of a ciphertext: 32 (d_u k + d_v) bytes. -/
 def Params.ciphertextSize (P : Params) : Nat := 32 * (P.du * P.k + P.dv)
@@ -218,6 +233,14 @@ def decaps (P : Params) (dk c : ByteArray) : Option ByteArray := do
     let again ← pkeEncrypt P ekPke m r
     return if c = again then K else J (z ++ c)
   else none
+
+/-- The checks of a pair of keys that somebody else has made (7.1): the seed (d, z), where there is one, gives the same pair; each key passes its own checks; and
+what is encapsulated with a random m of 32 bytes is decapsulated to the same secret. -/
+def isKeyPair (P : Params) (ek dk : ByteArray) (seed : Option (ByteArray × ByteArray)) (m : ByteArray) : Bool :=
+  seed.all (fun (d, z) => keyGen P d z == some (ek, dk)) && isEncapsulationKey P ek && isDecapsulationKey P dk &&
+    match encaps P ek m with
+    | some (K, c) => decaps P dk c == some K
+    | none => false
 
 /-! ## Whether a result is one that some random value gives -/
 

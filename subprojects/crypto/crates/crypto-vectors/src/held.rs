@@ -5,8 +5,8 @@ use conformance::{Case, Inputs, Suite, Verdict};
 use serde_json::{Value, json};
 
 /// spec 063 FR8: which types of ASN.1 have a value; spec 063 FR19: the parameters of curves; spec 063 FR7: signatures of SLH-DSA; spec 063 FR19: DSA; spec 063 FR4, FR10, FR11 and FR12:
-/// certificates, paths and lists, those of the texts and some that are made for one rule each.
-const HELD: [&str; 27] = [
+/// certificates, paths and lists, those of the texts and some that are made for one rule each; spec 063 FR9 and FR19: keys in their formats, agreement, and encryption with passwords.
+const HELD: [&str; 32] = [
     "empty_types_have_no_value",
     "tables_of_every_field",
     "empty_tables_have_no_value",
@@ -34,6 +34,11 @@ const HELD: [&str; 27] = [
     "key_cases",
     "dsa_1024_examples",
     "dsa_2048_examples",
+    "private_key_info_cases",
+    "ec_private_key_cases",
+    "curves_written_out",
+    "groups_cases",
+    "password_cases",
 ];
 
 pub struct Held;

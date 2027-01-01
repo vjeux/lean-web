@@ -2,6 +2,12 @@
 # (`units::marks`), and under it how its words begin where they may be here. `cargo xtask coverage --mark <text> <file>` writes it.
 1/1 reader
   This document provides recommendations for the implementation of
+1/2 reader
+  - key derivation functions
+1/3 reader
+  - encryption schemes
+1/4 reader
+  - message authentication schemes
 1/5 reader
   - ASN.1 syntax identifying the techniques
 1/6 reader
@@ -280,32 +286,100 @@
   Two schemes are specified in this section: PBES1 and PBES2.
 6/6 reader
   PBES2 is recommended for new applications; PBES1 is included only for
+6.2/1 Crypto.Pkix.pbkdf2Of
+  PBES2 combines a password-based key derivation function, which shall be
 6.2/2 reader
   The key length and any other parameters for the underlying encryption
+6.2/3 out it says what others may consider
+  PBES2 is recommended for new applications.
 6.2.1/1 head
   The encryption operation for PBES2 consists of the following steps, which
+6.2.1/3 Crypto.Pkix.Pbes2Parameters.encrypt
+  Select a salt S and an iteration count c, as outlined in Section 4.
+6.2.1/5 Crypto.Pkix.Pbes2Parameters.encrypt
+  Select the length in octets, dkLen, for the derived key for the
+6.2.1/7 Crypto.Pkix.Pbkdf2Parameters.derive
+  Apply the selected key derivation function to the password P, the salt S,
+6.2.1/8 Crypto.Pkix.Pbkdf2Parameters.derive
+  DK = KDF (P, S, c, dkLen)
+6.2.1/10 Crypto.Pkix.Pbes2Parameters.encrypt
+  Encrypt the message M with the underlying encryption scheme under the
+6.2.1/11 Crypto.Pkix.Pbes2Parameters.encrypt
+  (This step may involve selection of parameters such as an initialization
+6.2.1/13 Crypto.Pkix.Pbes2Parameters.encrypt
+  Output the ciphertext C.
+6.2.1/14 Crypto.Pkix.Pbes2Parameters.identifier
+  The salt S, the iteration count c, the key length dkLen, and identifiers
 6.2.2/1 head
   The decryption operation for PBES2 consists of the following steps, which
+6.2.2/3 Crypto.Pkix.pbes2Of
+  Obtain the salt S for the operation.
+6.2.2/5 Crypto.Pkix.pbes2Of
+  Obtain the iteration count c for the key derivation function.
+6.2.2/7 Crypto.Pkix.pbes2Of
+  Obtain the key length in octets, dkLen, for the derived key for the
+6.2.2/9 Crypto.Pkix.Pbkdf2Parameters.derive
+  Apply the selected key derivation function to the password P, the salt S,
+6.2.2/10 Crypto.Pkix.Pbkdf2Parameters.derive
+  DK = KDF (P, S, c, dkLen)
+6.2.2/12 Crypto.Pkix.Pbes2Parameters.decrypt
+  Decrypt the ciphertext C with the underlying encryption scheme under the
+6.2.2/14 Crypto.Pkix.Pbes2Parameters.decrypt
+  Output the recovered message M.
 7/1 reader
   A message authentication scheme consists of a MAC (Message Authentication
 7/2 reader
   In a password-based message authentication scheme, the key is a password.
 7/3 reader
   One scheme is specified in this section: PBMAC1.
+7.1/1 Crypto.Pkix.pbmac1, Crypto.Pkix.pbkdf2Of
+  PBMAC1 combines a password-based key derivation function, which shall be
 7.1/2 reader
   The key length and any other parameters for the underlying message
 7.1.1/1 head
   The MAC generation operation for PBMAC1 consists of the following steps,
+7.1.1/3 Crypto.Pkix.pbmac1
+  Select a salt S and an iteration count c, as outlined in Section 4.
+7.1.1/5 Crypto.Pkix.pbmac1
+  Select a key length in octets, dkLen, for the derived key for the
+7.1.1/7 Crypto.Pkix.Pbkdf2Parameters.derive
+  Apply the selected key derivation function to the password P, the salt S,
+7.1.1/8 Crypto.Pkix.Pbkdf2Parameters.derive
+  DK = KDF (P, S, c, dkLen)
+7.1.1/10 Crypto.Pkix.pbmac1
+  Process the message M with the underlying message authentication scheme
+7.1.1/12 Crypto.Pkix.pbmac1
+  Output the message authentication code T.
+7.1.1/13 Crypto.Pkix.pbmac1Identifier
+  The salt S, the iteration count c, the key length dkLen, and identifiers
 7.1.2/1 head
   The MAC verification operation for PBMAC1 consists of the following
+7.1.2/3 Crypto.Pkix.pbmac1
+  Obtain the salt S and the iteration count c.
+7.1.2/5 Crypto.Pkix.pbmac1
+  Obtain the key length in octets, dkLen, for the derived key for the
+7.1.2/7 Crypto.Pkix.Pbkdf2Parameters.derive
+  Apply the selected key derivation function to the password P, the salt S,
+7.1.2/8 Crypto.Pkix.Pbkdf2Parameters.derive
+  DK = KDF (P, S, c, dkLen)
+7.1.2/10 Crypto.Pkix.pbmac1Verifies
+  Process the message M with the underlying message authentication scheme
+7.1.2/12 Crypto.Pkix.pbmac1Verifies
+  If the message authentication code verifies, output "correct"; else
 8/1 reader
   Password-based cryptography is generally limited in the security that it
+8/2 out it says what others may consider
+  While the use of salt and iteration count can increase the complexity of
 8/3 reader
   It is also important that passwords be protected well if stored.
+8/4 out it says what others may consider
+  In general, different keys should be derived from a password for
 8/5 reader
   For password-based encryption with a single algorithm, a random salt is
 8/6 reader
   In certain other situations, as outlined in Section 4, a structured salt
+8/7 out it says what others may consider
+  The recommendations in Section 4 should thus be taken into account when
 8/8 reader
   For information on security considerations for MD2 [RFC1319], see
 A/1 reader
@@ -316,8 +390,16 @@ A/3 reader
   (Various aspects of ASN.1 are specified in several ISO/IEC standards
 A/4 head
   The object identifier pkcs-5 identifies the arc of the OID tree from
+A.2/1 Crypto.Pkix.idPbkdf2, Crypto.Pkix.pbkdf2Of
+  The object identifier id-PBKDF2 identifies the PBKDF2 key derivation
+A.2/3 Crypto.Pkix.pbkdf2Of
+  The parameters field associated with this OID in an AlgorithmIdentifier
 A.2/5 head
   The fields of type PBKDF2-params have the following meanings:
+A.2/6 Crypto.Pkix.Pbkdf2Parameters
+  - salt specifies the salt value or the source of the salt value.
+A.2/7 Crypto.Pkix.pbkdf2Of
+  It shall either be an octet string or an algorithm ID with an OID in the
 A.2/8 reader
   The salt-source approach is intended to indicate how the salt value is to
 A.2/9 reader
@@ -328,32 +410,64 @@ A.2/11 reader
   However, such facilities are deferred to a future version of PKCS #5.
 A.2/12 reader
   In this version, an application may achieve the benefits mentioned in
+A.2/14 Crypto.Pkix.Pbkdf2Parameters
+  - iterationCount specifies the iteration count.
 A.2/15 reader
   The maximum iteration count allowed depends on the implementation.
 A.2/16 reader
   It is expected that implementation profiles may further constrain the
+A.2/17 Crypto.Pkix.Pbkdf2Parameters
+  - keyLength, an optional field, is the length in octets of the derived
 A.2/18 reader
   The maximum key length allowed depends on the implementation; it is
 A.2/19 reader
   The field is provided for convenience only; the key length is not
+A.2/20 out it says what others may consider
+  If there is concern about interaction between operations with different
+A.2/21 Crypto.Pkix.Pbkdf2Parameters
+  - prf identifies the underlying pseudorandom function.
+A.2/22 Crypto.Pkix.hmacOf
+  It shall be an algorithm ID with an OID in the set PBKDF2-PRFs, which for
 A.2/24 head
   The default pseudorandom function is HMAC-SHA-1:
+A.4/1 Crypto.Pkix.pbes2Of
+  The object identifier id-PBES2 identifies the PBES2 encryption scheme
+A.4/3 Crypto.Pkix.pbes2Of
+  The parameters field associated with this OID in an AlgorithmIdentifier
 A.4/5 head
   The fields of type PBES2-params have the following meanings:
+A.4/6 Crypto.Pkix.pbes2Of
+  - keyDerivationFunc identifies the underlying key derivation function.
+A.4/7 Crypto.Pkix.pbkdf2Of
+  It shall be an algorithm ID with an OID in the set PBES2-KDFs, which for
+A.4/9 Crypto.Pkix.passwordCiphers, Crypto.Pkix.pbes2Of
+  - encryptionScheme identifies the underlying encryption scheme.
+A.4/10 Crypto.Pkix.passwordCiphers, Crypto.Pkix.pbes2Of
+  It shall be an algorithm ID with an OID in the set PBES2-Encs, whose
 A.4/11 reader
   Examples of underlying encryption schemes are given in Appendix B.2.
+A.5/1 Crypto.Pkix.pbmac1, Crypto.Pkix.pbmac1Identifier
+  The object identifier id-PBMAC1 identifies the PBMAC1 message
 A.5/2 Crypto.Pieces.Rfc8018.section_A_5.part1
   id-PBMAC1 OBJECT IDENTIFIER ::= {pkcs-5 14} The parameters field
 A.5/3 Crypto.Pieces.Rfc8018.section_A_5.part2
   PBMAC1-params ::= SEQUENCE { keyDerivationFunc AlgorithmIdentifier
+A.5/4 Crypto.Pkix.pbmac1, Crypto.Pkix.pbmac1Identifier
+  The keyDerivationFunc field has the same meaning as the corresponding
 A.5/5 Crypto.Pieces.Rfc8018.section_A_5'1
   PBMAC1-KDFs ALGORITHM-IDENTIFIER ::= { {PBKDF2-params IDENTIFIED BY
+A.5/6 Crypto.Pkix.pbmac1, Crypto.Pkix.pbmac1Identifier
+  The messageAuthScheme field identifies the underlying message
+A.5/7 Crypto.Pkix.pbmac1, Crypto.Pkix.pbmac1Identifier
+  It shall be an algorithm ID with an OID in the set PBMAC1-MACs, whose
 A.5/8 reader
   Examples of underlying encryption schemes are given in Appendix B.3.
 A.5/9 Crypto.Pieces.Rfc8018.section_A_5'2
   PBMAC1-MACs ALGORITHM-IDENTIFIER ::= { ... }
 B/1 reader
   This section gives several examples of underlying functions and schemes
+B/2 reader
+  While these supporting techniques are appropriate for applications to
 B/3 reader
   It is expected, however, that profiles for PKCS #5 will be developed that
 B/4 reader
@@ -380,8 +494,16 @@ B.1.1/7 reader
   In particular, when the key is longer than 512 bits, HMAC-SHA-1 will
 B.1.1/8 reader
   Thus, even if a long derived key consisting of several pseudorandom
+B.1.1/9 out it says what others may consider
+  Although the specific limitation for other key sizes depends on details
+B.1.1/10 out it says what others may consider
+  (The 160-bit limitation should not generally pose a practical limitation
 B.1.1/11 head
   The object identifier id-hmacWithSHA1 identifies the HMAC-SHA-1
+B.1.1/13 Crypto.Pkix.hmacOf
+  The parameters field associated with this OID in an AlgorithmIdentifier
+B.1.1/14 Crypto.Pkix.hmacs
+  This object identifier is employed in the object set PBKDF2-PRFs
 B.1.1/15 reader
   Note: Although HMAC-SHA-1 was designed as a message authentication code,
 B.1.1/16 reader
@@ -392,6 +514,8 @@ B.1.1/18 reader
   HMAC-SHA-1 is preferable, however, because it treats "key" and "text" as
 B.1.1/19 reader
   During 2004 and 2005, there were a number of attacks on SHA-1 that
+B.1.1/20 out it says what others may consider
+  However, since these attacks centered on finding collisions between
 B.1.2/1 reader
   HMAC-SHA-2 refers to the set of pseudorandom functions corresponding to
 B.1.2/2 reader
@@ -424,6 +548,12 @@ B.2.3/9 head
   The following encodings are defined:
 B.2.3/12 reader
   (This is for backward compatibility with certain very old
+B.2.5/1 Crypto.Pkix.passwordCiphers, Crypto.Pkix.pbes2Of
+  AES-CBC-Pad is the AES encryption algorithm [NIST197] in CBC mode with
+B.2.5/2 Crypto.Pkix.passwordCiphers, Crypto.Pkix.pbes2Of
+  AES-CBC-Pad has a variable key length of 16, 24, or 32 octets and has a
+B.2.5/3 Crypto.Pkix.passwordCiphers, Crypto.Pkix.pbes2Of
+  It has a 16-octet initialization vector.
 B.2.5/4 reader
   Note: For AES, the padding string consists of 16-(||M|| mod 16) octets
 B.2.5/5 reader
@@ -432,12 +562,16 @@ B.2.5/6 reader
   For example, the 16-octet (128-bit) key AES encryption scheme in CBC mode
 B.2.5/8 reader
   The AES object identifier is defined in Appendix C.
+B.2.5/9 Crypto.Pkix.passwordCiphers, Crypto.Pkix.pbes2Of
+  The parameters field associated with this OID in an AlgorithmIdentifier
 B.3/1 reader
   An example message authentication scheme for PBMAC1 (Section 7.1) is
 B.3.1/1 Crypto.hmac
   HMAC-SHA-1 is the HMAC message authentication scheme [RFC2104] based on
 B.3.1/2 reader
   HMAC-SHA-1 has a variable key length and a 20-octet (160-bit) message
+B.3.1/3 Crypto.Pkix.hmacs
+  The object identifier id-hmacWithSHA1 (see Appendix B.1.1) identifies the
 B.3.1/4 reader
   (The object identifier is the same for both the pseudorandom function and
 B.3.1/5 reader
@@ -446,6 +580,8 @@ B.3.2/1 Crypto.hmac
   HMAC-SHA-2 refers to the set of HMAC message authentication schemes
 B.3.2/2 reader
   HMAC-SHA-2 has a variable key length and a message authentication code
+B.3.2/3 Crypto.Pkix.hmacs
+  The object identifiers id-hmacWithSHA224, id-hmacWithSHA256,
 B.3.2/4 reader
   The object identifiers are the same for both the pseudorandom functions
 B.3.2/5 reader
@@ -464,18 +600,28 @@ C/27 reader
   -- ====== -- PBMAC1 -- ======
 C/33 reader
   -- ===================== -- Supporting techniques --
+D/1 reader
+  Versions 1.0 - 1.3
 D/2 reader
   Versions 1.0 - 1.3 were distributed to participants in RSA Data Security
+D/3 reader
+  Version 1.4
 D/4 reader
   Version 1.4 was part of the June 3, 1991 initial public release of PKCS.
 D/5 reader
   Version 1.4 was published as NIST/OSI Implementors' Workshop document
+D/6 reader
+  Version 1.5
 D/7 reader
   Version 1.5 incorporated several editorial changes, including updates to
+D/8 reader
+  Version 2.0
 D/9 reader
   Version 2.0 incorporates major editorial changes in terms of the document
 D/10 reader
   This version continues to support the encryption process in version 1.5.
+D/11 reader
+  Version 2.1
 D/12 reader
   This document transfers PKCS #5 into the IETF and includes some minor
 D/13 reader

@@ -566,6 +566,8 @@ announcement_18/7 reader
   A length-L vector can also be treated as an L × 1 matrix.
 2.5/1 Crypto.MlDsa.ntt, Crypto.MlDsa.ntt_nttInverse, Crypto.MlDsa.nttInverse_ntt
   The Number Theoretic Transform (NTT) is a specific isomorphism between
+2.5/2 Crypto.MlDsa.zetas, Crypto.MlDsa.root_of_unity
+  Let ζ = 1753 ∈ ℤ_q, which is a 512^{th} root of unity.
 2.5/3 Crypto.MlDsa.ntt, Crypto.MlDsa.ntt_eq
   If w ∈ R_q, then
 2.5/4 Crypto.MlDsa.ntt, Crypto.MlDsa.ntt_eq
@@ -784,6 +786,8 @@ announcement_18/7 reader
   A cryptographic device may leak critical information through side
 3.6.4/1 Crypto.MlDsa.decompose, Crypto.MlDsa.power2Round
   Implementations of ML-DSA shall not use floating-point arithmetic, as
+3.6.4/2 Crypto.MlDsa.Params.signatureSize, Crypto.Lattice.bitsToBytes
+  Either ⌊x/y⌋ or ⌈x/y⌉ is used in all pseudocode in this standard
 3.7/1 Crypto.Sha3.shake256, Crypto.Sha3.shake128
   This standard makes use of the functions SHAKE256 and SHAKE128, as
 3.7/2 Crypto.Sha3.shake256, Crypto.Sha3.shake128
@@ -796,6 +800,30 @@ announcement_18/7 reader
   The following equivalence will hold for any byte string str and integer
 3.7/6 Crypto.Sha3.shake256, Crypto.MlDsa.representative
   SHAKE256(str, 8ℓ) = SHAKE256(BytesToBits(str), 8ℓ).
+3.7/7 Crypto.Sha3.Xof, Crypto.Sha3.Xof.absorb, Crypto.Sha3.Xof.squeeze
+  In addition to using a mostly byte-oriented variant of the API defined in
+3.7/8 Crypto.Sha3.Xof, Crypto.Sha3.Xof.absorb, Crypto.Sha3.Xof.squeeze
+  This API consists of three functions for each variant of SHAKE.
+3.7/9 Crypto.Sha3.Xof, Crypto.Sha3.Xof.absorb, Crypto.Sha3.Xof.squeeze
+  These functions can be used to absorb a sequence of arbitrary-length
+3.7/10 Crypto.Sha3.Xof, Crypto.Sha3.Xof.absorb, Crypto.Sha3.Xof.squeeze
+  These functions perform buffering to handle any incomplete data blocks
+3.7/11 Crypto.Sha3.Xof, Crypto.Sha3.Xof.absorb, Crypto.Sha3.Xof.squeeze
+  For example, for SHAKE256:
+3.7/12 Crypto.Sha3.Xof, Crypto.Sha3.Xof.absorb, Crypto.Sha3.Xof.squeeze
+  • ctx ← SHAKE256.Init() Initializes a hash function context.
+3.7/13 Crypto.Sha3.Xof, Crypto.Sha3.Xof.absorb, Crypto.Sha3.Xof.squeeze
+  • ctx ← SHAKE256.Absorb(ctx, str) Injects data to be used in the
+3.7/14 Crypto.Sha3.Xof, Crypto.Sha3.Xof.absorb, Crypto.Sha3.Xof.squeeze
+  • (ctx, out) ← SHAKE256.Squeeze(ctx, 8ℓ) Extracts ℓ output bytes
+3.7/15 Crypto.Sha3.Xof.inPieces, Crypto.Sha3.Xof.inPieces_eq
+  While the above functions are specified in terms of the Keccak-f
+3.7/20 Crypto.Sha3.Xof.inPieces, Crypto.Sha3.Xof.inPieces_eq
+  will yield the same output as a single SHAKE256 call:
+3.7/22 Crypto.Sha3.Xof.inPieces, Crypto.Sha3.Xof.inPieces_eq
+  This equivalence holds whether or not |str_i| and b_j are multiples of
+3.7/23 Crypto.MlDsa.H, Crypto.Sha3.Xof.init256, Crypto.Sha3.Xof.absorb, Crypto.Sha3.Xof.squeeze
+  Since all outputs of SHAKE128 and SHAKE256 in this document give a whole
 3.7/32 reader
   In addition to SHAKE128 and SHAKE256, HashML-DSA.Sign and
 3.7/33 reader
@@ -842,6 +870,8 @@ announcement_18/7 reader
   Concretely, the parameter set ML-DSA-44 is claimed to be in security
 4/20 reader
   For additional discussion of the security strength of MLWE-based
+4/21 Crypto.MlDsa.Params.publicKeySize, Crypto.MlDsa.Params.privateKeySize, Crypto.MlDsa.Params.signatureSize, Crypto.MlDsa.sizes_eq
+  The sizes of keys and signatures that correspond to each parameter set
 4/22 reader
   Certain optimizations are possible when storing ML-DSA public and private
 4/23 reader
@@ -850,6 +880,12 @@ announcement_18/7 reader
   Alternatively, if one wants to reduce the space needed for the private
 4/25 reader
   For additional details, see Section 3.1 in [6].
+4/26 Crypto.MlDsa.Params.publicKeySize, Crypto.MlDsa.Params.privateKeySize, Crypto.MlDsa.Params.signatureSize, Crypto.MlDsa.sizes_eq
+  Table 2.
+4/27 Crypto.MlDsa.Params.publicKeySize, Crypto.MlDsa.Params.privateKeySize, Crypto.MlDsa.Params.signatureSize, Crypto.MlDsa.sizes_eq
+  Sizes (in bytes) of keys and signatures of ML-DSA
+4/28 Crypto.MlDsa.Params.publicKeySize, Crypto.MlDsa.Params.privateKeySize, Crypto.MlDsa.Params.signatureSize, Crypto.MlDsa.sizes_eq
+  Private Key Public Key Signature Size ML-DSA-44 2560 1312 2420 ML-DSA-65
 5/1 reader
   The signing, verifying, and key generation functions can be split into
 5/2 reader
@@ -1316,6 +1352,40 @@ Algorithm_8/16 Crypto.MlDsa.verifyRepresentative, Crypto.MlDsa.sampleInBall, Cry
   HintBitPack (h) outputs a byte string y of length ω + k. The last k
 7.1/16 Crypto.MlDsa.hintUnpack
   HintBitUnpack reverses the procedure performed by HintBitPack and
+Algorithm_9/1 Crypto.Lattice.integerToBits
+  Algorithm 9 IntegerToBits(x, α)
+Algorithm_9/2 Crypto.Lattice.integerToBits
+  Computes a base-2 representation of x mod 2^α using little-endian order.
+Algorithm_9/3 Crypto.Lattice.integerToBits
+  Input: A nonnegative integer x and a positive integer α. Output: A bit
+Algorithm_9/4 Crypto.Lattice.integerToBits
+  1: x^′ ← x
+Algorithm_9/5 Crypto.Lattice.integerToBits
+  2: for i from 0 to α − 1 do
+Algorithm_9/6 Crypto.Lattice.integerToBits
+  3: y[i] ← x^′ mod 2
+Algorithm_9/7 Crypto.Lattice.integerToBits
+  4: x^′ ← ⌊x^′ /2⌋
+Algorithm_9/8 Crypto.Lattice.integerToBits
+  5: end for
+Algorithm_9/9 Crypto.Lattice.integerToBits
+  6: return y
+Algorithm_10/1 Crypto.Lattice.bitsToInteger
+  Algorithm 10 BitsToInteger(y, α)
+Algorithm_10/2 Crypto.Lattice.bitsToInteger
+  Computes the integer value expressed by a bit string using little-endian
+Algorithm_10/3 Crypto.Lattice.bitsToInteger
+  Input: A positive integer α and a bit string y of length α. Output: A
+Algorithm_10/4 Crypto.Lattice.bitsToInteger
+  1: x ← 0
+Algorithm_10/5 Crypto.Lattice.bitsToInteger
+  2: for i from 1 to α do
+Algorithm_10/6 Crypto.Lattice.bitsToInteger
+  3: x ← 2x + y[α − i]
+Algorithm_10/7 Crypto.Lattice.bitsToInteger
+  4: end for
+Algorithm_10/8 Crypto.Lattice.bitsToInteger
+  5: return x
 Algorithm_11/1 Crypto.ofNatLE
   Algorithm 11 IntegerToBytes(x, α)
 Algorithm_11/2 Crypto.ofNatLE
@@ -1334,6 +1404,44 @@ Algorithm_11/8 Crypto.ofNatLE
   5: end for
 Algorithm_11/9 Crypto.ofNatLE
   6: return y
+Algorithm_12/1 Crypto.Lattice.bitsToBytes
+  Algorithm 12 BitsToBytes(y)
+Algorithm_12/2 Crypto.Lattice.bitsToBytes
+  Converts a bit string into a byte string using little-endian order.
+Algorithm_12/3 Crypto.Lattice.bitsToBytes
+  Input: A bit string y of length α. Output: A byte string z of length
+Algorithm_12/4 Crypto.Lattice.bitsToBytes
+  1: z ∈ B^{⌈α/8⌉} ← 0^{⌈α/8⌉}
+Algorithm_12/5 Crypto.Lattice.bitsToBytes
+  2: for i from 0 to α − 1 do
+Algorithm_12/6 Crypto.Lattice.bitsToBytes
+  3: z [⌊i/8⌋] ← z [⌊i/8⌋] + y[i] ⋅ 2^{i mod 8}
+Algorithm_12/7 Crypto.Lattice.bitsToBytes
+  4: end for
+Algorithm_12/8 Crypto.Lattice.bitsToBytes
+  5: return z
+Algorithm_13/1 Crypto.Lattice.bytesToBits
+  Algorithm 13 BytesToBits(z)
+Algorithm_13/2 Crypto.Lattice.bytesToBits
+  Converts a byte string into a bit string using little-endian order.
+Algorithm_13/3 Crypto.Lattice.bytesToBits
+  Input: A byte string z of length α. Output: A bit string y of length
+Algorithm_13/4 Crypto.Lattice.bytesToBits
+  1: z^′ ← z
+Algorithm_13/5 Crypto.Lattice.bytesToBits
+  2: for i from 0 to α − 1 do
+Algorithm_13/6 Crypto.Lattice.bytesToBits
+  3: for j from 0 to 7 do ▷ convert the byte z[i] into 8 bits
+Algorithm_13/7 Crypto.Lattice.bytesToBits
+  4: y[8i + j] ← z^′ [i] mod 2
+Algorithm_13/8 Crypto.Lattice.bytesToBits
+  5: z^′ [i] ← ⌊z^′ [i]/2⌋
+Algorithm_13/9 Crypto.Lattice.bytesToBits
+  6: end for
+Algorithm_13/10 Crypto.Lattice.bytesToBits
+  7: end for
+Algorithm_13/11 Crypto.Lattice.bytesToBits
+  8: return y
 Algorithm_14/1 Crypto.MlDsa.takeThree
   Algorithm 14 CoeffFromThreeBytes(b_0, b_1, b_2)
 Algorithm_14/2 Crypto.MlDsa.takeThree
@@ -1378,6 +1486,40 @@ Algorithm_15/9 Crypto.MlDsa.fromHalfByte
   5: end if
 Algorithm_15/10 Crypto.MlDsa.fromHalfByte
   6: end if
+Algorithm_16/2 Crypto.Lattice.pack, Crypto.Lattice.pack_eq
+  Encodes a polynomial w into a byte string.
+Algorithm_16/3 Crypto.Lattice.pack, Crypto.Lattice.pack_eq
+  Input: b ∈ ℕ and w ∈ R such that the coefficients of w are all in
+Algorithm_16/4 Crypto.Lattice.pack, Crypto.Lattice.pack_eq
+  Output: A byte string of length 32 ⋅ bitlen b.
+Algorithm_16/5 Crypto.Lattice.pack, Crypto.Lattice.pack_eq
+  1: z ← () ▷ set z to the empty bit string
+Algorithm_16/7 Crypto.Lattice.pack, Crypto.Lattice.pack_eq
+  3: z ← z||IntegerToBits(w_i, bitlen b)
+Algorithm_17/1 Crypto.MlDsa.bitPack, Crypto.Lattice.pack_eq
+  Algorithm 17 BitPack(w, a, b)
+Algorithm_17/2 Crypto.MlDsa.bitPack, Crypto.Lattice.pack_eq
+  Encodes a polynomial w into a byte string.
+Algorithm_17/3 Crypto.MlDsa.bitPack, Crypto.Lattice.pack_eq
+  Input: a, b ∈ ℕ and w ∈ R such that the coefficients of w are all
+Algorithm_17/4 Crypto.MlDsa.bitPack, Crypto.Lattice.pack_eq
+  Output: A byte string of length 32 ⋅ bitlen (a + b).
+Algorithm_17/5 Crypto.MlDsa.bitPack, Crypto.Lattice.pack_eq
+  1: z ← () ▷ set z to the empty bit string
+Algorithm_18/2 Crypto.Lattice.unpack, Crypto.Lattice.unpack_eq
+  Reverses the procedure SimpleBitPack.
+Algorithm_18/3 Crypto.Lattice.unpack, Crypto.Lattice.unpack_eq
+  Input: b ∈ ℕ and a byte string v of length 32 ⋅ bitlen b. Output: A
+Algorithm_19/1 Crypto.MlDsa.bitUnpack, Crypto.Lattice.unpack_eq
+  Algorithm 19 BitUnpack(v, a, b)
+Algorithm_19/2 Crypto.MlDsa.bitUnpack, Crypto.Lattice.unpack_eq
+  Reverses the procedure BitPack.
+Algorithm_19/3 Crypto.MlDsa.bitUnpack, Crypto.Lattice.unpack_eq
+  Input: a, b ∈ ℕ and a byte string v of length 32 ⋅ bitlen (a + b).
+Algorithm_19/4 Crypto.MlDsa.bitUnpack, Crypto.Lattice.unpack_eq
+  Output: A polynomial w ∈ R with coefficients in [b − 2^c + 1, b],
+Algorithm_19/5 Crypto.MlDsa.bitUnpack, Crypto.Lattice.unpack_eq
+  When a + b + 1 is a power of 2, the coefficients are in [−a, b].
 Algorithm_20/1 Crypto.MlDsa.hintPack, Crypto.MlDsa.places, Crypto.MlDsa.ends
   Algorithm 20 HintBitPack(h)
 Algorithm_20/2 Crypto.MlDsa.hintPack, Crypto.MlDsa.places, Crypto.MlDsa.ends
@@ -1960,6 +2102,8 @@ Algorithm_39/6 Crypto.MlDsa.makeHint
   2: v_1 ← HighBits(r + z)
 Algorithm_39/7 Crypto.MlDsa.makeHint
   3: return [[r_1 ≠ v_1]]
+Algorithm_40/2 Crypto.MlDsa.useHint, Crypto.MlDsa.useHint_makeHint, Crypto.MlDsa.useHint_lt
+  Returns the high bits of r adjusted according to hint ℎ.
 7.5/1 reader
   The following algorithms implement the NTT and its inverse (NTT^{−1}),
 7.5/2 reader
@@ -1980,6 +2124,8 @@ Algorithm_39/7 Crypto.MlDsa.makeHint
   This would allow the NTT and NTT^{−1} algorithms to perform computation
 7.5/10 reader
   That optimization is not included in this document.
+7.5/11 Crypto.MlDsa.ntt, Crypto.MlDsa.ntt_eq, Crypto.MlDsa.root_of_unity
+  In Section 2.5, ζ = 1753 ∈ ℤ_q, which is a 512th root of unity
 7.5/12 Crypto.MlDsa.ntt_eq
   NTT(w) = (w(ζ_0), w(ζ_1), … , w(ζ_{255})) ∈ T_q, (7.1)
 7.5/13 Crypto.MlDsa.ntt_eq
@@ -2092,6 +2238,10 @@ Algorithm_42/27 Crypto.MlDsa.nttInverse, Crypto.Lattice.inverse, Crypto.Lattice.
   24: end for
 Algorithm_42/28 Crypto.MlDsa.nttInverse, Crypto.Lattice.inverse, Crypto.Lattice.inversePass
   25: return w
+Algorithm_43/2 Crypto.MlDsa.bitRev8, Crypto.MlDsa.bitRev8_eq
+  Transforms a byte by reversing the order of bits in its 8-bit binary
+Algorithm_43/6 Crypto.MlDsa.bitRev8, Crypto.MlDsa.bitRev8_eq
+  3: for i from 0 to 7 do
 7.6/1 Crypto.MlDsa.ntt, Crypto.MlDsa.multiply, Crypto.Lattice.Poly.add
   The NTT converts elements of the ring R_q (where addition and
 7.6/2 Crypto.MlDsa.ntt, Crypto.MlDsa.multiply, Crypto.Lattice.Poly.add
@@ -2228,6 +2378,20 @@ A/20 reader
   There are three such versions of “x = a modulo q”: i) x ∈ [0, q −
 A/21 reader
   The last version corresponds to the^‶ %^″ operator in most
+Algorithm_49/1 Crypto.MlDsa.montgomeryReduce, Crypto.MlDsa.montgomeryReduce_eq
+  Algorithm 49 MontgomeryReduce(a)
+Algorithm_49/2 Crypto.MlDsa.montgomeryReduce, Crypto.MlDsa.montgomeryReduce_eq
+  Computes a ⋅ 2^{−32} mod q.
+Algorithm_49/3 Crypto.MlDsa.montgomeryReduce, Crypto.MlDsa.montgomeryReduce_eq
+  Input: Integer a with −2^{31}q ≤ a ≤ 2^{31}q. Output: r ≡ a ⋅
+Algorithm_49/4 Crypto.MlDsa.montgomeryReduce, Crypto.MlDsa.montgomeryReduce_eq
+  1: QINV ← 58728449 ▷ the inverse of q modulo 2^{32}
+Algorithm_49/5 Crypto.MlDsa.montgomeryReduce, Crypto.MlDsa.montgomeryReduce_eq
+  2: t ← ((a mod 2^{32}) ⋅ QINV) mod 2^{32}
+Algorithm_49/6 Crypto.MlDsa.montgomeryReduce, Crypto.MlDsa.montgomeryReduce_eq
+  3: r ← (a − t ⋅ q)/2^{32}
+Algorithm_49/7 Crypto.MlDsa.montgomeryReduce, Crypto.MlDsa.montgomeryReduce_eq
+  4: return r
 B/1 Crypto.Test.MlDsa.dsa_zetas
   The values ζ^{BitRev_8(k)} mod q for k = 1, … , 255 used in the NTT
 B/2 Crypto.Test.MlDsa.dsa_zetas

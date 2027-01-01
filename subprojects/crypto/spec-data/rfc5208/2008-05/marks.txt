@@ -36,10 +36,14 @@
   This document exports two types: PrivateKeyInfo (Section 6) and
 5/1 reader
   This section gives the syntax for private-key information.
+5/2 Crypto.Pkix.privateKeyInfoOf, Crypto.Pkix.PrivateKeyInfo.write
+  Private-key information shall have ASN.1 type PrivateKeyInfo:
 5/8 head
   The fields of type PrivateKeyInfo have the following meanings:
 5/9 reader
   version is the syntax version number, for compatibility with future
+5/10 Crypto.Pkix.privateKeyInfoOf, Crypto.Pkix.PrivateKeyInfo.write
+  It shall be 0 for this version of the document.
 5/11 reader
   privateKeyAlgorithm identifies the private-key algorithm.
 5/12 reader
@@ -48,12 +52,16 @@
   privateKey is an octet string whose contents are the value of the private
 5/14 reader
   The interpretation of the contents is defined in the registration of the
+5/15 Crypto.Pkix.rsaPrivateKeyOf
+  For an RSA private key, for example, the contents are a BER encoding of a
 5/16 reader
   attributes is a set of attributes.
 5/17 reader
   These are the extended information that is encrypted along with the
 6/1 reader
   This section gives the syntax for encrypted private-key information.
+6/2 Crypto.Pkix.EncryptedPrivateKeyInfo.read, Crypto.Pkix.EncryptedPrivateKeyInfo.write
+  Encrypted private-key information shall have ASN.1 type
 6/6 head
   The fields of type EncryptedPrivateKeyInfo have the following meanings:
 6/7 reader
@@ -64,10 +72,16 @@
   encryptedData is the result of encrypting the private-key information.
 6/10 head
   The encryption process involves the following two steps:
+6/12 Crypto.Pkix.PrivateKey.encrypted, Crypto.Pkix.privateKeyOfEncrypted
+  The private-key information is BER encoded, yielding an octet string.
+6/14 Crypto.Pkix.PrivateKey.encrypted, Crypto.Pkix.privateKeyOfEncrypted
+  The result of step 1 is encrypted with the secret key to give an octet
 7/1 reader
   Protection of the private-key information is vital to public-key
 7/2 reader
   Disclosure of the private-key material to another entity can lead to
+7/3 out it says what others may consider
+  The encryption algorithm used in the encryption process must be as
 A/2 reader
   -- $Revision: 1.5 $
 A/3 reader

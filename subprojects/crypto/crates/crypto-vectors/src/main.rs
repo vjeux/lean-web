@@ -5,6 +5,7 @@
 //! (spec 006 FR17), and `held` what the library's own tests say that take too long for Lean's interpreter.
 
 mod acvp;
+mod ascii_der;
 mod cavp;
 mod examples;
 mod files;
@@ -14,6 +15,7 @@ mod judge;
 mod limbo;
 mod modules;
 mod pkits;
+mod printed;
 mod response;
 mod wycheproof;
 mod x509;
@@ -28,6 +30,7 @@ fn main() -> ExitCode {
             &examples::Examples,
             &held::Held,
             &modules::Modules,
+            &printed::Printed,
             &wycheproof::Wycheproof,
             &x509::X509,
         ],

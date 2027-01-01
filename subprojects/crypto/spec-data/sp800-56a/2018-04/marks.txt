@@ -12,10 +12,26 @@
   FFC full public-key validation refers to the process of checking the
 5.6.2.3.1/2 out it says what others may consider
   This routine shall be used when assurance of full public-key validity is
+5.6.2.3.1/3 Crypto.Group.Domain.isPublicKey
+  Input:
+5.6.2.3.1/5 Crypto.Group.Domain.isPublicKey
+  (p, q, g{, SEED, counter}): A valid set of FFC domain parameters, and
+5.6.2.3.1/6 Crypto.Group.Domain.isPublicKey
+  2. y: A candidate FFC public key.
+5.6.2.3.1/7 Crypto.Group.Domain.isPublicKey
+  Process:
+5.6.2.3.1/8 Crypto.Group.Domain.isPublicKey
+  1. Verify that 2 ≤ y ≤ p − 2.
 5.6.2.3.1/9 reader
   Success at this stage ensures that y has the expected representation for
+5.6.2.3.1/10 Crypto.Group.Domain.isPublicKey
+  2. Verify^{22} that 1 = y^q mod p.
 5.6.2.3.1/11 reader
   Success at this stage ensures that y has the correct order and thus, is a
+5.6.2.3.1/12 Crypto.Group.Domain.isPublicKey
+  Output: If any of the above verifications fail, immediately output an
+5.6.2.3.1/13 Crypto.Group.Domain.isPublicKey
+  Otherwise, output an indication of successful validation.
 5.6.2.3.1/14 reader
   ^{22} When the FFC domain parameters correspond to a safe-prime group, 1
 5.6.2.3.2/1 reader
@@ -112,6 +128,20 @@
   This primitive is used in Section 6 by the dhHybrid1, dhEphem,
 5.7.1.1/3 reader
   Assume that the party performing the computation is party A, and the
+5.7.1.1/6 Crypto.Group.Domain.agree
+  (p, q, g{, SEED, counter}): Domain parameters,
+5.7.1.1/7 Crypto.Group.Domain.agree
+  2. x_A : One’s own private key, and
+5.7.1.1/8 Crypto.Group.Domain.agree
+  3. y_B : The other party’s public key_.
+5.7.1.1/12 Crypto.Group.Domain.agree
+  If ((z ≤ 1) OR (z = p – 1)), destroy all intermediate values used in
+5.7.1.1/14 Crypto.Group.Domain.agree
+  Else, convert z to Z using the integer-to-byte-string conversion routine
+5.7.1.1/16 out it says what others may consider
+  Destroy the results of all intermediate calculations used in the
+5.7.1.1/18 Crypto.Group.Domain.agree
+  Output: The shared secret Z or an error indicator.
 5.7.1.2/1 reader
   A shared secret Z is computed using the domain parameters (q, FR, a, b{,
 5.7.1.2/2 reader

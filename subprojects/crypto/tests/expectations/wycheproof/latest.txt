@@ -27,10 +27,30 @@ run dsa_2048_256_sha256_p1363
 run dsa_3072_256_sha256
 run dsa_3072_256_sha256_p1363
 run ec_prime_order_curves
+run ecdh_brainpoolP224r1
+run ecdh_brainpoolP256r1
+run ecdh_brainpoolP320r1
+run ecdh_brainpoolP384r1
+run ecdh_brainpoolP512r1
+run ecdh_secp224r1
 run ecdh_secp224r1_ecpoint
+run ecdh_secp224r1_pem
+run ecdh_secp256k1
+run ecdh_secp256r1
 run ecdh_secp256r1_ecpoint
+run ecdh_secp256r1_pem
+run ecdh_secp384r1
 run ecdh_secp384r1_ecpoint
+run ecdh_secp384r1_pem
+run ecdh_secp521r1
 run ecdh_secp521r1_ecpoint
+run ecdh_secp521r1_pem
+run ecdh_sect283k1
+run ecdh_sect283r1
+run ecdh_sect409k1
+run ecdh_sect409r1
+run ecdh_sect571k1
+run ecdh_sect571r1
 run ecdsa_brainpoolP224r1_sha224
 run ecdsa_brainpoolP224r1_sha224_p1363
 run ecdsa_brainpoolP224r1_sha3_224
@@ -142,6 +162,21 @@ run mlkem_768
 run mlkem_768_encaps
 run mlkem_768_keygen_seed
 run mlkem_768_semi_expanded_decaps
+run pbes2_hmacsha1_aes_128
+run pbes2_hmacsha1_aes_192
+run pbes2_hmacsha1_aes_256
+run pbes2_hmacsha224_aes_128
+run pbes2_hmacsha224_aes_192
+run pbes2_hmacsha224_aes_256
+run pbes2_hmacsha256_aes_128
+run pbes2_hmacsha256_aes_192
+run pbes2_hmacsha256_aes_256
+run pbes2_hmacsha384_aes_128
+run pbes2_hmacsha384_aes_192
+run pbes2_hmacsha384_aes_256
+run pbes2_hmacsha512_aes_128
+run pbes2_hmacsha512_aes_192
+run pbes2_hmacsha512_aes_256
 run pbkdf2_hmacsha1
 run pbkdf2_hmacsha224
 run pbkdf2_hmacsha256
@@ -231,7 +266,11 @@ run rsa_three_primes_oaep_2048_sha1_mgf1sha1
 run rsa_three_primes_oaep_3072_sha224_mgf1sha224
 run rsa_three_primes_oaep_4096_sha256_mgf1sha256
 run x25519
+run x25519_asn
+run x25519_pem
 run x448
+run x448_asn
+run x448_pem
 
 timeout: out of time
   pbkdf2_hmacsha1/4

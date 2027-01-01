@@ -20,12 +20,18 @@ Abstract/2 reader
   This syntax is useful when distributing EC private keys using
 1/8 head
   Distributing an EC private key with PKCS#8 [RFC5208] involves including:
+1/9 Crypto.Pkix.PrivateKeyInfo.key?, Crypto.Pkix.PrivateKey.parts
+  a) id-ecPublicKey, id-ecDH, or id-ecMQV (from [RFC5480]) with the
+1/10 Crypto.Pkix.PrivateKeyInfo.key?, Crypto.Pkix.PrivateKey.parts
+  b) ECPrivateKey in the PrivateKey field, which is an OCTET STRING.
 1/11 reader
   When an EC public key is included in the distributed PrivateKeyInfo, the
 2/1 reader
   The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT",
 3/1 reader
   This section gives the syntax for an EC private key.
+3/2 Crypto.Pkix.ecPrivateKeyOf, Crypto.Pkix.writeEcPrivateKey
+  Computationally, an EC private key is an unsigned integer, but for
 3/3 Crypto.Pieces.Rfc5915.section_3
   ECPrivateKey ::= SEQUENCE { version INTEGER { ecPrivkeyVer1(1) }
 3/4 reader
@@ -40,14 +46,20 @@ Abstract/2 reader
   The type ECParameters is discussed in [RFC5480].
 3/10 reader
   As specified in [RFC5480], only the namedCurve CHOICE is permitted.
+3/11 Crypto.Pkix.PrivateKey.toOwnFormat
+  Though the ASN.1 indicates that the parameters field is OPTIONAL,
 3/12 reader
   o publicKey contains the elliptic curve public key associated with the
 3/13 reader
   The format of the public key is specified in Section 2.2 of [RFC5480].
+3/14 Crypto.Pkix.PrivateKey.toOwnFormat
+  Though the ASN.1 indicates publicKey is OPTIONAL, implementations that
 3/15 reader
   The publicKey field can be omitted when the public key has been
 3/16 reader
   Given the private key and the parameters, the public key can always be
+4/1 Crypto.Pkix.ecPrivateKeyOf, Crypto.Pkix.PrivateKey.toOwnFormat
+  When generating a transfer encoding, generators SHOULD use Distinguished
 4/2 reader
   Section 1 described a format for transporting EC private keys (i.e.,
 4/3 reader
@@ -62,6 +74,8 @@ Abstract/2 reader
   In this case, it is a DER [X.690] encoding of the ECPrivateKey object.
 4/9 reader
   Local storage of an encrypted ECPrivateKey object is out of scope of this
+4/10 Crypto.Pkix.PrivateKey.toOwnFormat
+  However, ECPrivateKey should be the format for the plaintext key being
 4/11 reader
   DER [X.690] encoding the ECPrivateKey will promote interoperability if
 4/12 reader

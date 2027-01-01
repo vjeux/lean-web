@@ -72,6 +72,21 @@ theorem highBits_add {g b : Nat} (hg : IsGamma2 g) {r : Field q} {n : Int} (hn :
     rcases one.2.2.2.2 with ⟨h, _⟩ | ⟨h, h'⟩ <;> rcases two.2.2.2.2 with ⟨k, _⟩ | ⟨k, k'⟩ <;> rcases near with near | near | near <;> omega
   · simp only [show q = 8380417 from rfl, show (2 : Int) * ((261888 : Nat) : Int) = 523776 from rfl] at *
     rcases one.2.2.2.2 with ⟨h, _⟩ | ⟨h, h'⟩ <;> rcases two.2.2.2.2 with ⟨k, _⟩ | ⟨k, k'⟩ <;> rcases near with near | near | near <;> omega
+
+/-- spec 063 FR7: what UseHint gives is below (q - 1) / (2 γ₂), so that w1Encode has room for it (Algorithms 28 and 40). -/
+theorem useHint_lt {g : Nat} (hg : IsGamma2 g) (h : Bool) (r : Field q) : useHint g h r < (q - 1) / (2 * g) := by
+  have one := decompose_spec hg r
+  unfold useHint
+  rcases hg with rfl | rfl
+  · simp only [show ((q - 1) / (2 * 95232) : Nat) = 44 from rfl, show ((q : Int) - 1) / (2 * ((95232 : Nat) : Int)) = 44 from rfl] at *
+    split
+    · omega
+    · split <;> omega
+  · simp only [show ((q - 1) / (2 * 261888) : Nat) = 16 from rfl, show ((q : Int) - 1) / (2 * ((261888 : Nat) : Int)) = 16 from rfl] at *
+    split
+    · omega
+    · split <;> omega
+
 /-- spec 063 FR7: **a hint gives back the high bits of the sum** (Algorithms 39 and 40): what UseHint makes of r and the hint for z
 and r is HighBits(r + z), for every r and every z of size up to γ₂. -/
 theorem useHint_makeHint {g : Nat} (hg : IsGamma2 g) {r : Field q} {n : Int} (hn : n.natAbs ≤ g) :

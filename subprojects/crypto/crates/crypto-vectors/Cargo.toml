@@ -73,6 +73,13 @@ inputs = [
 seconds = 60
 megabytes = 2048
 
+# The keys and certificates that the texts print in PEM (spec 063 FR9, FR10).
+[package.metadata.suites.printed]
+runner = "lean-web-crypto"
+inputs = ["rfc7468", "rfc8410", "rfc9879", "rfc9881", "rfc9909", "rfc9935"]
+seconds = 60
+megabytes = 2048
+
 [package.metadata.suites.wycheproof]
 runner = "lean-web-crypto"
 inputs = ["wycheproof"]

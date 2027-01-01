@@ -34,6 +34,8 @@
   In some circumstances, the use of padding ("=") in base-encoded data is
 3.2/2 reader
   In the general case, when assumptions about the size of transported data
+3.2/3 Crypto.Encoding.Base.encode
+  Implementations MUST include appropriate pad characters at the end of
 3.2/4 reader
   The base64 and base32 alphabets use padding, as described below in
 3.3/1 reader
@@ -46,6 +48,8 @@
   Non-alphabet characters might also be sent in order to exploit
 3.3/7 reader
   Note that this means that any adjacent carriage return/ line feed (CRLF)
+3.3/8 Crypto.Encoding.Base.decode, Crypto.Encoding.Leniency
+  Furthermore, such specifications MAY ignore the pad character, "=",
 3.4/1 reader
   Different applications have different requirements on the characters in
 3.4/2 out it says what others may consider
@@ -96,6 +100,10 @@
   A 65-character subset of US-ASCII is used, enabling 6 bits to be
 4/5 reader
   (The extra 65th character, "=", is used to signify a special processing
+4/6 Crypto.Encoding.Base.encode
+  The encoding process represents 24-bit groups of input bits as output
+4/9 Crypto.Encoding.Base.encode
+  Each 6-bit group is used as an index into an array of 64 printable
 4/10 reader
   The character referenced by the index is placed in the output string.
 4/11 head
@@ -106,6 +114,12 @@
   A full encoding quantum is always completed at the end of a quantity.
 4/17 head
   Since all base 64 input is an integral number of octets, only the
+4/18 Crypto.Encoding.Base.encode
+  (1) The final quantum of encoding input is an integral multiple of 24
+4/19 Crypto.Encoding.Base.encode
+  (2) The final quantum of encoding input is exactly 8 bits; here, the
+4/20 Crypto.Encoding.Base.encode
+  (3) The final quantum of encoding input is exactly 16 bits; here, the
 5/1 reader
   The Base 64 encoding with an URL and filename safe alphabet has been used
 5/2 reader
@@ -136,18 +150,44 @@
   A 33-character subset of US-ASCII is used, enabling 5 bits to be
 6/5 reader
   (The extra 33rd character, "=", is used to signify a special processing
+6/6 Crypto.Encoding.Base.encode
+  The encoding process represents 40-bit groups of input bits as output
+6/7 Crypto.Encoding.Base.encode
+  Proceeding from left to right, a 40-bit input group is formed by
+6/8 Crypto.Encoding.Base.encode
+  These 40 bits are then treated as 8 concatenated 5-bit groups, each of
+6/9 Crypto.Encoding.Base.encode
+  When a bit stream is encoded via the base 32 encoding, the bit stream
 6/10 reader
   That is, the first bit in the stream will be the high- order bit in the
+6/11 Crypto.Encoding.Base.encode
+  Each 5-bit group is used as an index into an array of 32 printable
 6/12 reader
   The character referenced by the index is placed in the output string.
+6/13 Crypto.Encoding.base32
+  These characters, identified in Table 3, below, are selected from
 6/14 head
   Table 3: The Base 32 Alphabet
 6/16 reader
   Special processing is performed if fewer than 40 bits are available at
 6/17 reader
   A full encoding quantum is always completed at the end of a body.
+6/18 Crypto.Encoding.Base.encode
+  When fewer than 40 input bits are available in an input group, bits with
+6/19 Crypto.Encoding.Base.encode
+  Padding at the end of the data is performed using the "=" character.
 6/20 head
   Since all base 32 input is an integral number of octets, only the
+6/21 Crypto.Encoding.Base.encode
+  (1) The final quantum of encoding input is an integral multiple of 40
+6/22 Crypto.Encoding.Base.encode
+  (2) The final quantum of encoding input is exactly 8 bits; here, the
+6/23 Crypto.Encoding.Base.encode
+  (3) The final quantum of encoding input is exactly 16 bits; here, the
+6/24 Crypto.Encoding.Base.encode
+  (4) The final quantum of encoding input is exactly 24 bits; here, the
+6/25 Crypto.Encoding.Base.encode
+  (5) The final quantum of encoding input is exactly 32 bits; here, the
 7/1 reader
   The following description of base 32 is derived from [7].
 7/2 reader
@@ -160,6 +200,8 @@
   One property with this alphabet, which the base64 and base32 alphabets
 7/6 reader
   This encoding is identical to the previous one, except for the alphabet.
+7/7 Crypto.Encoding.base32hex
+  The new alphabet is found in Table 4.
 7/8 head
   Table 4: The "Extended Hex" Base 32 Alphabet
 8/1 reader
@@ -168,6 +210,16 @@
   Essentially, Base 16 encoding is the standard case- insensitive hex
 8/3 reader
   A 16-character subset of US-ASCII is used, enabling 4 bits to be
+8/4 Crypto.Encoding.Base.encode
+  The encoding process represents 8-bit groups (octets) of input bits as
+8/5 Crypto.Encoding.Base.encode
+  Proceeding from left to right, an 8-bit input is taken from the input
+8/6 Crypto.Encoding.Base.encode
+  These 8 bits are then treated as 2 concatenated 4-bit groups, each of
+8/7 Crypto.Encoding.Base.encode
+  Each 4-bit group is used as an index into an array of 16 printable
+8/8 Crypto.Encoding.Base.encode
+  The character referenced by the index is placed in the output string.
 8/9 head
   Table 5: The Base 16 Alphabet
 8/11 reader
@@ -182,6 +234,8 @@
   The code could not be included in this RFC for procedural reasons (RFC
 12/1 out it says what others may consider
   When base encoding and decoding is implemented, care should be taken not
+12/2 Crypto.Encoding.Base.decode
+  A decoder should not break on invalid input including, e.g., embedded NUL
 12/3 reader
   If non-alphabet characters are ignored, instead of causing rejection of
 12/4 reader
