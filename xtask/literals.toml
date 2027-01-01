@@ -49,7 +49,6 @@
 "createTask" = "a function of V8's `console`, by its `src/inspector/v8-console.cc` (spec 021 FR26)"
 "function anonymous(" = "how a function begins that V8 makes from a text, by its `src/codegen/compiler.cc` (spec 021 FR26)"
 "hy-arevela" = "ICU's `CANONICALIZE_MAP` in `uloc.cpp`, which writes it `hy__AREVELA`; `crates/cldr/src/icu_codes.rs` reads the table"
-"invalid_argument" = "the message `kInvalidArgument` of V8, by its `src/common/message-template.h` (spec 021 FR26)"
 "native getter" = "our name for a kind of call of Node's C++ by V8, `v8::AccessorNameGetterCallback` (spec 021 FR26)"
 "/proc/self/status" = "the file in which Linux says what a process is, by proc_pid_status(5) (spec 021 FR25)"
 " of /proc/self/status" = "the same file, in our words for what it doesn't have"
@@ -225,7 +224,6 @@
 "FeatureRecord" = "a structure on OpenType's page about the formats that tables for layout share"
 "FeatureTableSubstitutionRecord" = "a structure on OpenType's page about the formats that tables for layout share"
 "FeatureVariationRecord" = "a structure on OpenType's page about the formats that tables for layout share"
-"FontMatrix" = "an operator of a Top DICT, by Adobe's Technical Note #5176, Table 9"
 "GlyphClassDef" = "a field and its numbers, on OpenType's page about `GDEF`"
 "ItemVariationStore" = "a structure on OpenType's page about the formats for variations"
 "JstfLangSysRecord" = "a structure on OpenType's page about `JSTF`"
@@ -261,14 +259,7 @@
 "Remapped" = "our name for an operation of Filter Effects, section 9.7"
 "omponentTransferFunctionElement." = "a part of the interface SVGComponentTransferFunctionElement of Filter Effects 1 and the point behind it, which begins a member"
 
-# Of ECMA-402 (spec 017): locales that Intl.Collator has in Node 26.15.1, SpiderMonkey 162.0.2 and JavaScriptCore 331672 without a collation in CLDR's `collation/`, and one that it lacks there, as `resolvedOptions()` of each says.
-"pa-Guru-IN" = "a locale of Intl.Collator in all three engines, by `resolvedOptions()`"
-"sr-Cyrl-BA" = "the same"
-"sr-Cyrl-ME" = "the same"
-"bal-Latn" = "a locale with a document in CLDR's `collation/`, `bal_Latn.xml`, that none of the three engines has for Intl.Collator"
-
 # Of network protocols (spec 069).
-"quic-connection" = "a name of what `lean-web-net` is asked for, one end of a connection of QUIC"
 'Content-Disposition: attachment; filename="' = "RFC 6266 §5, where a line of the page ends behind the semicolon"
 
 # Of shaders (spec 067).
