@@ -20,6 +20,7 @@ use std::time::SystemTime;
 use anyhow::{Context as _, Result, bail, ensure};
 
 use crate::cli::{Args, Verdict};
+use crate::large::Held;
 use crate::modules::{self, Module};
 use crate::processes::{self, Ended, Room, Size, Source};
 use crate::repo::Repo;
@@ -87,22 +88,12 @@ fn beside(repo: &Repo, named: &[String], word: &Path) -> Result<Vec<String>> {
         builds.beside,
         all - done.len()
     );
-    // Whoever has started this has other things to do until everything else is over, and asks for the slow ones then (`times`).
+    // Whoever has started this has other things to do, and leaves the slow ones to the cycle, or to somebody who asks for them (`times`).
     tell(repo, asked.len(), done, None)
 }
 
-/// The modules that took too long beside a build and everything else, each with what it took, for whoever measures them by themselves later.
+/// The modules that took too long beside a build and everything else, each with what it took, for whoever measures them by themselves later. What an earlier landing has kept is gone: each writes its own.
 const SLOW: &str = "target/replay/slow.json";
-
-/// Whether there are some. What an earlier landing has kept is gone: each writes its own.
-pub fn has_slow(repo: &Repo) -> bool {
-    std::fs::read_to_string(repo.path(SLOW)).is_ok_and(|text| text.trim() != "{}")
-}
-
-/// The same as a step of a landing.
-pub fn measure(repo: &Repo) -> Result<Verdict> {
-    Ok(Verdict::pass_if(times(repo)?.is_empty()))
-}
 
 /// `cargo xtask replay --times`: replay those by themselves once more, and refuse the ones that take too long then.
 fn times(repo: &Repo) -> Result<Vec<String>> {
@@ -325,7 +316,7 @@ pub fn again(repo: &Repo, built: &Built, modules: Vec<String>) -> Result<Vec<Str
     tell(repo, count, done, Some(&command))
 }
 
-/// Say how it went with so many modules; those that were refused, or that nobody has replayed. `command` replays one of them; without it nobody measures the slow ones now, and they are kept for `times`.
+/// Say how it went with so many modules; those that were refused, or that nobody has replayed. `command` replays one of them; without it nobody measures the slow ones now: it is said which the cycle has to, and they are kept for `times`.
 fn tell(
     repo: &Repo,
     count: usize,
@@ -353,14 +344,12 @@ fn tell(
         }
         None => {
             let slow: BTreeMap<String, Size> = large::take_slow(&mut sizes);
-            slow.keys().for_each(|module| {
-                println!(
-                    "  {module} took too long beside others, which says nothing: `--times` has it by itself"
-                )
-            });
+            let Held { wrong, later } = large::later(&slow, count.saturating_sub(1));
+            later.iter().for_each(|line| println!("{line}"));
             std::fs::write(repo.path(SLOW), serde_json::to_string(&slow)?)
                 .with_context(|| format!("writing {SLOW}"))?;
-            large::above(repo, &mut sizes, &|module: &str| bail!("{module} was fast enough"))?
+            let others = large::above(repo, &mut sizes, &|module: &str| bail!("{module} was fast enough"))?;
+            wrong.into_iter().chain(others).collect()
         }
     };
     if !large.is_empty() {

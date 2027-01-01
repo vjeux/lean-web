@@ -21,7 +21,7 @@ use crate::suites::{self, Settings};
 use crate::tree::{self, Tree};
 use crate::{
     commits, counts, coverage, cycle, deps, fetch, files, generate, going, lake, large, layout, processes,
-    public_check, pushed, readmes, replay, spec_check, specs, stock, stops, units_first,
+    public_check, pushed, readmes, spec_check, specs, stops, units_first,
 };
 
 /// What is different between the checks of a landing and those before a hand-off.
@@ -202,13 +202,6 @@ fn checks(repo: &Repo, base: &str, set: &str, what: For, mut steps: Steps) -> Re
     let jobs = Jobs { repo, programs, plan: &plan, tree: &tree, own: &own, base, set, has_room, what };
     let jobs = jobs.all(&changed)?;
     steps.at_once(jobs, all, &repo.path(LOGS))?;
-    // Only now has the machine nothing else to do, so that what a module takes by itself can be seen. That happens when one took too long beside others, which is rare.
-    if steps.has_passed(BY_STOCK) && stock::has_slow(repo, &plan.libraries())? {
-        steps.step("lean: slow modules by themselves", || stock::measure(repo, &plan.libraries()));
-    }
-    if steps.has_passed(REPLAY) && replay::has_slow(repo) {
-        steps.step("lean: replay of slow modules by themselves", || replay::measure(repo));
-    }
     if !left.is_empty() {
         let left: Vec<&str> = left.iter().map(|suite| suite.name.as_str()).collect();
         println!("left to the cycle, which the change reaches too: {}", left.join(", "));

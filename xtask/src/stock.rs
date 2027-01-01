@@ -15,6 +15,7 @@ use anyhow::{Context as _, Result, bail, ensure};
 use versions::Versions;
 
 use crate::cli::Verdict;
+use crate::large::Held;
 use crate::modules::{self, Module};
 use crate::processes::{self, Size};
 use crate::repo::{self, Repo};
@@ -304,7 +305,8 @@ impl Stock {
         let modules = repo.path(&build).join(lake::MODULES);
         let alone = |module: &str| self.build_alone(repo, &repo.path(&build), module);
         let alone: Option<&large::Alone> = (times == Times::Now).then_some(&alone);
-        let mut wrong = large::hold(repo, &modules, libraries, &took, alone)?;
+        let Held { mut wrong, later } = large::hold(repo, &modules, libraries, &took, alone)?;
+        later.iter().for_each(|line| println!("{line}"));
         Ok(wrong.is_empty() || tree::report("memory", &mut wrong) == Verdict::Pass)
     }
 
@@ -361,18 +363,13 @@ pub fn build(repo: &Repo, libraries: &[&str], from_nothing: bool, times: Times) 
     Ok(Verdict::pass_if(stock.build(repo, libraries, lake::processes_of_stock(), times)?))
 }
 
-/// Whether some module of these libraries took too long beside others, and nobody has measured it by itself since.
-pub fn has_slow(repo: &Repo, libraries: &[&str]) -> Result<bool> {
-    large::has_slow(repo, &directory(repo), libraries)
-}
-
 /// `cargo xtask build --times`: measure by themselves the modules of these libraries that took too long beside others when stock Lean built them, and nobody has measured since. Nothing is built that stays.
 pub fn measure(repo: &Repo, libraries: &[&str]) -> Result<Verdict> {
     let stock = Stock::find(repo)?;
     let build = repo.path(OUTPUT).join(BUILD);
     let alone = |module: &str| stock.build_alone(repo, &build, module);
-    let mut wrong = large::hold(repo, &directory(repo), libraries, &BTreeMap::new(), Some(&alone))?;
-    Ok(tree::report("times", &mut wrong))
+    let mut held = large::hold(repo, &directory(repo), libraries, &BTreeMap::new(), Some(&alone))?;
+    Ok(tree::report("times", &mut held.wrong))
 }
 
 /// Where the modules are that stock Lean builds.

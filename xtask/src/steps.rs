@@ -9,7 +9,7 @@ use anyhow::{Context as _, Result};
 
 use crate::cli::Verdict;
 use crate::processes::{self, Largest, Took};
-use crate::{lake, test_knowledge};
+use crate::{lake, large, test_knowledge};
 
 pub struct Steps {
     started: Instant,
@@ -135,7 +135,7 @@ impl Share {
 const ENOUGH: usize = 2;
 
 /// What a step says that begins with one of these is said again at the end: what it goes without, and what is wrong and holds nobody up.
-const SAID_AGAIN: [&str; 2] = ["without ", test_knowledge::NOT_NEEDED];
+const SAID_AGAIN: [&str; 3] = ["without ", test_knowledge::NOT_NEEDED, large::TO_BE_MEASURED];
 
 /// How often somebody looks whether a job is over, and how often how much memory the running ones have.
 const LOOK: Duration = Duration::from_millis(20);
@@ -162,11 +162,6 @@ impl Steps {
         let time = started.elapsed();
         self.done.push(Step { name: name.to_string(), time, largest, together: 0, says: None, ended });
         ended
-    }
-
-    /// Whether a step of this name is over and has passed.
-    pub fn has_passed(&self, name: &str) -> bool {
-        self.done.iter().any(|step| step.name == name && step.ended == Ended::Passed)
     }
 
     /// Run jobs side by side on so many processors and in so much memory: each as soon as what it comes after has passed, and as there are both for it. It is told how

@@ -338,7 +338,7 @@ A sub-project's comparisons are in its spec: `unicode/<engine>` and `unicode/<br
 
 `public-check` is not among them: whoever pushes runs it, with the private list (spec 006 FR10).
 
-Everything that runs waits for slean's build, which is done in a third of the time of stock Lean's, and only `axioms` and `replay` for the other; a landing fails when either doesn't build. A module that took stock Lean or `replay` too long beside all of this is measured by itself as the last step, when the machine has nothing else to do (spec 003 FR17).
+Everything that runs waits for slean's build, which is done in a third of the time of stock Lean's, and only `axioms` and `replay` for the other; a landing fails when either doesn't build. A module that took stock Lean or `replay` too long beside all of this is named at the end, and the cycle measures it by itself (spec 003 FR17).
 
 What is built before they start: the programs of the suites that run and the one that asks the engines, in one call, because cargo lets one process at a time look whether something is to be built; `clippy` keeps what it finds in a directory of its own for the same reason. Some generators change each word that they read for `gen --check`, one after the other, and look whether they would write something else: that is kept as long as the generator, its data and its texts are the same, and the cycle, which asks for `--all`, has it done again.
 
