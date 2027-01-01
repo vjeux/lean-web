@@ -5163,7 +5163,7 @@ perform StartANewAttribute()
   Start a new attribute in the current tag token.
 perform StartAReferrerInitiatedNavigationalPrefetch($a, $b)
   ⟦Start a referrer-initiated navigational prefetch⟧(prefetch#start-a-referrer-initiated-navigational-prefetch) given $a and $b.
-perform StartATimer(timerKey, orderingIdentifier, milliseconds, closure())
+perform StartATimer(orderingIdentifier, milliseconds, closure())
   Run the following steps ⟦in parallel⟧(#in-parallel):
 perform StartAnIdlePeriod($b, steps(return CoarsenTime($a.(), $b.[[Realm]].[[HostDefined]].[[cross-origin isolated capability]].())))
   return the result of calling $a, ⟦coarsened⟧(hr-time#dfn-coarsen-time) given $b's ⟦relevant settings object⟧(#relevant-settings-object)'s ⟦cross-origin isolated capability⟧(#concept-settings-object-cross-origin-isolated-capability).

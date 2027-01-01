@@ -77,11 +77,7 @@ def «TakeTheFirstRunnableTask» : Alg :=
 def «StartATimer» : Alg :=
   { id := n%"StartATimer",
     clause := n%"run-steps-after-a-timeout",
-    params := [
-      { name := n%"timerKey" },
-      { name := n%"orderingIdentifier" },
-      { name := n%"milliseconds" },
-      { name := n%"steps" }],
+    params := [{ name := n%"orderingIdentifier" }, { name := n%"milliseconds" }, { name := n%"steps" }],
     quantities := true,
     body := .hostDefined }
 

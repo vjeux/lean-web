@@ -210,7 +210,7 @@ clause run-steps-after-a-timeout: To run steps after a timeout, given a `WindowO
     let timerKey = NewUniqueInternalValue()
     let startTime = CurrentHighResolutionTime(global)
     perform MapSet(global.[[map of active timers]], timerKey, startTime + milliseconds)
-    perform StartATimer(timerKey, orderingIdentifier, milliseconds, closure())
+    perform StartATimer(orderingIdentifier, milliseconds, closure())
       perform WaitUntilItHasBeenActiveFor(global, milliseconds)
       perform WaitForTheEarlierOnes(global, orderingIdentifier, milliseconds)
       perform WaitAWhile()

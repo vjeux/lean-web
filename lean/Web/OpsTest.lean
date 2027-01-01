@@ -46,9 +46,9 @@ def operations : List (Name × List (Value M)) :=
   let source : Value M := .enum n%"timer task source"
   [(n%"NextWork", []), (n%"IsAnyTaskRunnable", []), (n%"TheChosenTaskQueue", []), (n%"TakeTheFirstRunnableTask", [source]),
    (n%"AppendToTaskQueue", [source, .record 0]), (n%"EnqueueAMicrotask", [.record 0]), (n%"HasAMicrotask", []),
-   (n%"DequeueAMicrotask", []), (n%"StartATimer", [n, s, n, .undefined]), (n%"InParallel", [source, .undefined]),
+   (n%"DequeueAMicrotask", []), (n%"StartATimer", [s, n, .undefined]), (n%"InParallel", [source, .undefined]),
    (n%"TheUserGoesOn", [.undefined]), (n%"WaitForAnAnswer", [.list 0, s, .undefined]),
-   (n%"UnsafeSharedCurrentTime", []), (n%"NewUniqueInternalValue", []), (n%"LogARequest", [s, s, .list 0, s]),
+   (n%"UnsafeSharedCurrentTime", []), (n%"LogARequest", [s, s, .list 0, s]),
    (n%"KeepTheCause", [.record 0]), (n%"EnterTheCause", [.record 0]), (n%"LeaveTheCause", []), (n%"EnterTheCauses", [.list 0]),
    (n%"LogAnError", [.enum n%"exception", .undefined, s]), (n%"ThePageToOpen", []), (n%"KeepTheDocument", [.obj 0]),
    (n%"UnicodeToASCII", [s, b, b, b, b, b, b, b]), (n%"UnicodeToUnicode", [s, b, b, b, b, b, b]), (n%"#currentTime", []), (n%"#currentTimeInNanoseconds", []),
@@ -164,14 +164,16 @@ theorem shorter_timer_does_not_wait :
 theorem due_timer_may_be_late :
     offered { parallel := [timer 0 10, timer 1 5 (ms 6)], clock := ms 10 } = [.timerFires 0, .now (ms 11)] := by decide +kernel
 
-/-- Whether a timer with this number stops the run, where three numbers were made and another timer has the second. -/
-def keyStops (key : Nat) : Bool :=
-  (stopOf (startATimer key (M.strLit u%"setTimeout/setInterval") 0 .undefined) M.empty
-    ({ made := 3, parallel := [timer 1 10] } : State M)).isSome
+/-- A timer of `setTimeout`, set by the running code. -/
+def aTimerIsSet : Op M (State M) := startATimer (M.strLit u%"setTimeout/setInterval") 0 .undefined
 
-/-- spec 020 FR6: “Let timerKey be a new unique internal value.” (HTML §8.7) A timer with a number that was never made, or that
-another one has, stops the run. -/
-theorem timer_keys_are_new : (keyStops 0, keyStops 1, keyStops 2, keyStops 3) = (false, true, false, true) := by decide +kernel
+/-- spec 020 FR6: the text has an orderingIdentifier for each algorithm that runs steps after a timeout (HTML §8.7), and one that no text has stops the run. Each timer gets a number of its own, and the key by which the text knows it
+isn't the host's. -/
+theorem timers_have_numbers_of_their_own :
+    ([u%"setTimeout/setInterval", u%"AbortSignal-timeout", u%"JavaScript", u%"another"].map fun ordering => (stopOf (startATimer (M.strLit ordering) 0 .undefined) M.empty ({} : State M)).isNone) = [true, true, true, false] ∧
+      (match aTimerIsSet 0 M.empty { made := 3, parallel := [timer 1 10] } with
+        | .value _ _ s => (s.parallel.map (·.id), s.made)
+        | _ => ([], 0)) = ([1, 3], 4) := by decide +kernel
 
 /-- spec 020 FR6, spec 014 FR12: the three waits of a timer (HTML §8.7, run steps after a timeout, steps 4.1 to 4.3) are over in the steps that run when it has fired, and nothing waits anywhere else: a run that asks for one there
 stops. -/

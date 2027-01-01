@@ -50,10 +50,4 @@ def «RegistrableDomainByTheList» : Alg :=
     quantities := true,
     body := .hostDefined }
 
-def «NewUniqueInternalValue» : Alg :=
-  { id := n%"NewUniqueInternalValue",
-    clause := n%"concept-url-origin",
-    quantities := true,
-    body := .hostDefined }
-
 end Web.Gen.Url.R202608

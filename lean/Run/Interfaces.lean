@@ -267,13 +267,13 @@ def slotsOfTheShell : NameMap (List Member) := .ofEntries [
     { name := n%"about-to-be-notified rejected promises list", steps := some n%"the first about-to-be-notified rejected promises list of WorkletGlobalScope" },
     { name := n%"outstanding rejected promises weak set", steps := some n%"the first outstanding rejected promises weak set of WorkletGlobalScope" }])]
 
-/-- What no program of a text declares yet, and the host of a page does: values that are unique, and the queue of microtasks. High Resolution Time (§4), which nobody has written yet: here everything happens at the
+/-- What no program of a text declares yet, and the host of a page does: the queue of microtasks. High Resolution Time (§4), which nobody has written yet: here everything happens at the
 time origin. Secure Contexts (§3.2): `localhost` is potentially trustworthy, and nothing else is asked about here. And Web Cryptography's random UUIDs (§10.1.2), of which Fetch gives one to each request for
 WebDriver, which nobody drives the shell by: they only differ from each other. -/
 def ofLater : List Alg := [
   newPolicyContainer,
-  operation n%"GenerateARandomUUID" [] [.return_ 1 (.call n%"SerializedInteger" [.call n%"NewUniqueInternalValue" []])],
-  Host.Test.atomic n%"NewUniqueInternalValue" [], Host.Test.atomic n%"UnsafeSharedCurrentTime" [], Host.Test.atomic n%"KeepTheDocument" [n%"document"],
+  operation n%"GenerateARandomUUID" [] [.return_ 1 (.call n%"SerializedInteger" [.call n%"Idl.ANewNumber" []])],
+  Host.Test.atomic n%"UnsafeSharedCurrentTime" [], Host.Test.atomic n%"KeepTheDocument" [n%"document"],
   Host.Test.atomic n%"EnqueueAMicrotask" [n%"microtask"], Host.Test.atomic n%"HasAMicrotask" [], Host.Test.atomic n%"DequeueAMicrotask" [],
   -- Long Tasks (§4), Event Timing and Long Animation Frames (§3.2) are told how long a task took, and `requestIdleCallback` when the page is idle. Nobody asks for either here.
   nothing n%"RecordTaskStartTime" [n%"time", n%"document"], nothing n%"RecordTaskEndTime" [n%"time", n%"document"], nothing n%"RecordTimingInfoForTimerHandler" [n%"handler", n%"settings", n%"repeat"],
@@ -288,7 +288,7 @@ def ofLater : List Alg := [
   operation n%"IsUrlPotentiallyTrustworthy" [n%"url"] [.return_ 1 (text u%"Potentially Trustworthy")]]
 
 /-- The operations that the shell itself does. -/
-def atoms : List Alg := [Host.Test.atomic n%"HostPrint" [n%"text"], Host.Test.atomic n%"Idl.TheGlobal" [], Host.Test.atomic n%"KeepTheDocument" [n%"document"], Host.Test.atomic n%"NextWork" []]
+def atoms : List Alg := [Host.Test.atomic n%"HostPrint" [n%"text"], Host.Test.atomic n%"Idl.TheGlobal" [], Host.Test.atomic n%"Idl.ANewNumber" [], Host.Test.atomic n%"KeepTheDocument" [n%"document"], Host.Test.atomic n%"NextWork" []]
 
 /-- The programs of the web's texts, for a program of the language; what they leave to others is `ofACheckpoint`, `ofHTMLForDOM` and `ofLater` where they have nothing. ES2026 without the texts that came after it does not declare what
 Source Phase Imports ask a host for, and what WebAssembly's modules define for them is left out there. -/
@@ -352,6 +352,8 @@ It is the host of a page (`Web.environment`): what a page has without a document
 structure State where
   printed : List String := []
   global : Utf16
+  /-- how many numbers the stand-in for a random UUID has taken -/
+  numbers : Nat := 0
   page : Web.State M
 
 def textOf (v : Value M) : String := match v with
@@ -368,6 +370,7 @@ def host (S : Web.Bindings.Source) (agent : Ref) : HostOps M where
   op alg args step σ s := match alg, args with
     | n%"HostPrint", [text] => .value (.enum n%"unused") σ { s with printed := textOf text :: s.printed }
     | n%"Idl.TheGlobal", [] => .value (.str (M.strLit s.global)) σ s
+    | n%"Idl.ANewNumber", [] => .value (.math (.int (.ofNat s.numbers))) σ { s with numbers := s.numbers + 1 }
     | alg, args => match (Web.environment M (onTheStore S agent) Web.Assembly.own).op alg args step σ s.page with
       | .value v σ page => .value v σ { s with page }
       | .call alg args σ page => .call alg args σ { s with page }

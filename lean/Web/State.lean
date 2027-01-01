@@ -102,7 +102,7 @@ structure State (M : Model) where
   parallel   : List (Parallel M) := []
   /-- the clock, in nanoseconds -/
   clock      : Nat := 0
-  /-- how many pieces of work and unique values were made: the number of the next one -/
+  /-- how many pieces of work and tasks were made: the number of the next one. Numbers are only compared, and none of them gets into the store. -/
   made       : Nat := 0
   turn       : Turn := .nothing
   /-- the causes to go back to when the running callbacks return, the innermost first -/

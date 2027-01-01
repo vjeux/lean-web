@@ -6,7 +6,7 @@
 step1: host operation IsAnyTaskRunnable()
 step1: host operation TheChosenTaskQueue()
 step1: host operation TakeTheFirstRunnableTask(queue)
-run-steps-after-a-timeout: host operation StartATimer(timerKey, orderingIdentifier, milliseconds, steps)
+run-steps-after-a-timeout: host operation StartATimer(orderingIdentifier, milliseconds, steps)
 run-steps-after-a-timeout: host operation WaitUntilItHasBeenActiveFor(global, milliseconds)
 run-steps-after-a-timeout: host operation WaitForTheEarlierOnes(global, orderingIdentifier, milliseconds)
 run-steps-after-a-timeout: host operation WaitAWhile()
@@ -124,7 +124,7 @@ perform MapSet(global.[[map of setTimeout and setInterval IDs]], id, uniqueHandl
   Set _global_'s map of setTimeout and setInterval IDs[_id_] to _uniqueHandle_.
 perform MapSet(global.[[map of active timers]], timerKey, startTime + milliseconds)
   Set _global_'s map of active timers[_timerKey_] to _startTime_ plus _milliseconds_.
-perform StartATimer(timerKey, orderingIdentifier, milliseconds, closure())
+perform StartATimer(orderingIdentifier, milliseconds, closure())
   Run the following steps in parallel:
 perform WaitUntilItHasBeenActiveFor(global, milliseconds)
   If _global_ is a `Window` object, wait until _global_'s associated `Document` has been fully active for a further _milliseconds_ milliseconds (not necessarily consecutively). Otherwise, _global_ is a `WorkerGlobalScope` object; wait until _milliseconds_ milliseconds have passed with the worker not suspended (not necessarily consecutively).

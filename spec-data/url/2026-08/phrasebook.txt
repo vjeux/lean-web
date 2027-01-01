@@ -327,4 +327,3 @@ domain-parser-toascii: host operation UnicodeToASCII(domain, checkHyphens, check
 concept-domain-to-unicode: host operation UnicodeToUnicode(domain, checkHyphens, checkBidi, checkJoiners, useSTD3ASCIIRules, transitionalProcessing, ignoreInvalidPunycode)
 host-public-suffix: host operation PublicSuffixByTheList(host)
 host-registrable-domain: host operation RegistrableDomainByTheList(host)
-concept-url-origin: host operation NewUniqueInternalValue()

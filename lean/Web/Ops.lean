@@ -97,9 +97,9 @@ def later (s : State M) (source : Name) (last : Option Nat) (item : Value M) : S
     turn := .more source (some s.made) }
 
 /-- Steps go on in parallel, and queue a task on this source when what they wait for is there. -/
-def start (s : State M) (id : Nat) (source : Name) (waiting : Waiting) (steps : Value M) : State M :=
+def start (s : State M) (source : Name) (waiting : Waiting) (steps : Value M) : State M :=
   { s with
-    parallel := s.parallel ++ [{ item := steps, cause := s.ledger.current, id, source, waiting, since := match waiting with
+    parallel := s.parallel ++ [{ item := steps, cause := s.ledger.current, id := s.made, source, waiting, since := match waiting with
       | .user => 0
       | _ => s.made }]
     made := s.made + 1 }
@@ -253,10 +253,10 @@ Only a task starts steps in parallel here. Steps that are in parallel themselves
 run stops where a standard does that. -/
 
 /-- Start steps in parallel, unless steps that were in parallel run now. -/
-def startSteps (id : State M → Nat) (source : Name) (waiting : State M → Waiting) (steps : Value M) : Op M (State M) :=
+def startSteps (source : Name) (waiting : State M → Waiting) (steps : Value M) : Op M (State M) :=
   fun _ σ s => match State.isSource source, s.turn with
   | false, _ => .stop (.unsupported source)
-  | true, .nothing => .value Host.unused σ (s.start (id s) source (waiting s) steps)
+  | true, .nothing => .value Host.unused σ (s.start source (waiting s) steps)
   | true, _ => .stop (.unsupported n%"steps in parallel that start others")
 
 /-- The task source that the steps after a timeout queue their task on, by their *orderingIdentifier*. Each algorithm that runs
@@ -266,14 +266,12 @@ def timeoutSource (ordering : Utf16) : Option Name :=
   [(u%"setTimeout/setInterval", n%"timer task source"), (u%"AbortSignal-timeout", n%"timer task source"),
    (u%"JavaScript", n%"JavaScript engine task source")].lookup ordering
 
-/-- `StartATimer ( timerKey, orderingIdentifier, milliseconds, steps )`: “Run the following steps in parallel” (HTML §8.7, run
-steps after a timeout, step 4). The waits of 4.1 to 4.3 are over when the timer fires, and `steps` are what follows them. -/
-def startATimer (key : Nat) (ordering : M.Str) (milliseconds : Nat) (steps : Value M) : Op M (State M) := fun step σ s =>
-  match timeoutSource (packed ordering), Nat.blt key s.made, State.isInUse key s.parallel with
-  | some source, true, false => startSteps (fun _ => key) source
-      (fun s => .timer (packed ordering) s.clock milliseconds) steps step σ s
-  | none, _, _ => .stop (.unsupported n%"a timeout of another standard")
-  | _, _, _ => .stop (.stuck n%"StartATimer" 0 n%"the key is not a new unique value")
+/-- `StartATimer ( orderingIdentifier, milliseconds, steps )`: “Run the following steps in parallel” (HTML §8.7, run steps after a timeout, step 4). The waits of 4.1 to 4.3 are over when the timer fires, and `steps` are all of them. The
+key by which the text knows a timer stays with the text: the work has a number of its own here, which no program and no step is shown. -/
+def startATimer (ordering : M.Str) (milliseconds : Nat) (steps : Value M) : Op M (State M) := fun step σ s =>
+  match timeoutSource (packed ordering) with
+  | some source => startSteps source (fun s => .timer (packed ordering) s.clock milliseconds) steps step σ s
+  | none => .stop (.unsupported n%"a timeout of another standard")
 
 /-- `WaitUntilItHasBeenActiveFor ( global, milliseconds )`, `WaitForTheEarlierOnes ( global, orderingIdentifier, milliseconds )` and `WaitAWhile ( )`: the three waits with which the steps after a timeout begin (HTML §8.7,
 run steps after a timeout, steps 4.1 to 4.3). `State.offers` lets a timer fire only when they are over (`State.timer_is_due`), so nothing is left to wait for in its steps. Anywhere else there is nothing that could wait. -/
@@ -284,28 +282,24 @@ def waited (op : Name) : Op M (State M) := fun _ σ s => match s.turn with
 /-- `InParallel ( source, steps )`: steps that wait for nothing a run could see, and queue a task on this source: “In parallel:
 Wait until the condition goal is met.” (HTML §8.1.7.3, spin the event loop, step 6), when it is met already. -/
 def inParallel (source : Name) (steps : Value M) : Op M (State M) :=
-  startSteps (·.made) source (fun _ => .time) steps
+  startSteps source (fun _ => .time) steps
 
 /-- `TheUserGoesOn ( steps )`: the user does the next thing of an event at any time, even before the page has dealt with the one
 before, and does nothing else before that. -/
 def theUserGoesOn (steps : Value M) : Op M (State M) :=
-  startSteps (·.made) n%"user interaction task source" (fun _ => .user) steps
+  startSteps n%"user interaction task source" (fun _ => .user) steps
 
 /-- `WaitForAnAnswer ( method, url, steps )`: the network has the request. `steps` take the answer. -/
 def waitForAnAnswer (method : Value M) (url : M.Str) (steps : Value M) : Op M (State M) := fun step σ s =>
   match bytesOf method with
   | none => .stop (.stuck n%"WaitForAnAnswer" 0 n%"the method is no byte sequence")
-  | some method => startSteps (·.made) n%"networking task source"
+  | some method => startSteps n%"networking task source"
       (fun _ => .request (.ofUnits method) (packed url)) steps step σ s
 
 /-- `UnsafeSharedCurrentTime ( )`: the clock, in milliseconds since the page was opened (High Resolution Time §4). It stands still
 while a task runs, and moves from one timer's time to the next. That loses no order of tasks, since a timer may always be late. But
 a page that is shown the time would see only these moments, so an algorithm that gives it to the page has to stop instead. -/
 def unsafeSharedCurrentTime : Op M (State M) := fun _ σ s => .value (.math (.int (.ofNat (Nat.div s.clock 1000000)))) σ s
-
-/-- `NewUniqueInternalValue ( )`: “Let timerKey be a new unique internal value.” (HTML §8.7, run steps after a timeout, step 1) -/
-def newUniqueInternalValue : Op M (State M) := fun _ σ s =>
-  .value (.math (.int (.ofNat s.made))) σ { s with made := s.made + 1 }
 
 /-! ## Requests -/
 
@@ -539,7 +533,7 @@ def named (alg : AlgId) : List (Name × Op M (State M)) → Option (Op M (State 
 def noArgs : List (Name × Op M (State M)) :=
   [(n%"NextWork", nextWork), (n%"IsAnyTaskRunnable", isAnyTaskRunnable), (n%"TheChosenTaskQueue", theChosenTaskQueue),
    (n%"HasAMicrotask", hasAMicrotask), (n%"DequeueAMicrotask", dequeueAMicrotask), (n%"LeaveTheCause", leaveTheCause),
-   (n%"UnsafeSharedCurrentTime", unsafeSharedCurrentTime), (n%"NewUniqueInternalValue", newUniqueInternalValue),
+   (n%"UnsafeSharedCurrentTime", unsafeSharedCurrentTime),
    (n%"ThePageToOpen", thePageToOpen), (n%"#registersForCleanup", registersForCleanup), (n%"#currentTime", currentTime),
    (n%"#currentTimeInNanoseconds", currentTimeInNanoseconds), (n%"#random", random), (n%"CollectGarbageBetweenTasks", collectGarbageBetweenTasks),
    (n%"WaitAWhile", waited n%"WaitAWhile")]
@@ -577,8 +571,7 @@ def own (alg : AlgId) (args : List (Value M)) : Option (Op M (State M)) :=
   | [.obj _, .str _, .math _] => named alg [(n%"WaitForTheEarlierOnes", waited n%"WaitForTheEarlierOnes")]
   | [.enum kind, thrown, .str string] => named alg [(n%"LogAnError", logAnError kind thrown string)]
   | [method, .str url, steps] => named alg [(n%"WaitForAnAnswer", waitForAnAnswer method url steps)]
-  | [.math (.int (.ofNat key)), .str ordering, .math (.int (.ofNat n)), steps] =>
-    named alg [(n%"StartATimer", startATimer key ordering n steps)]
+  | [.str ordering, .math (.int (.ofNat n)), steps] => named alg [(n%"StartATimer", startATimer ordering n steps)]
   | [.str domain, .bool checkHyphens, .bool checkBidi, .bool checkJoiners, .bool useStd3AsciiRules, .bool transitionalProcessing, .bool verifyDnsLength, .bool ignoreInvalidPunycode] =>
     named alg [(n%"UnicodeToASCII", unicodeToASCII domain { checkHyphens, checkBidi, checkJoiners, useStd3AsciiRules, transitionalProcessing, verifyDnsLength, ignoreInvalidPunycode })]
   | [.str domain, .bool checkHyphens, .bool checkBidi, .bool checkJoiners, .bool useStd3AsciiRules, .bool transitionalProcessing, .bool ignoreInvalidPunycode] =>

@@ -32,10 +32,11 @@ What the algorithms call and no standard gives steps for. A name with `#` is cal
 | `NextWork ( )` | the choice point: what happens next |
 | `IsAnyTaskRunnable ( )`, `TheChosenTaskQueue ( )`, `TakeTheFirstRunnableTask ( queue )`, `AppendToTaskQueue ( source, task )` | the task queues (HTML §8.1.7) |
 | `EnqueueAMicrotask ( task )`, `HasAMicrotask ( )`, `DequeueAMicrotask ( )` | the microtask queue |
-| `StartATimer ( key, orderingIdentifier, milliseconds, steps )`, `InParallel ( source, steps )`, `WaitForAnAnswer ( method, url, steps )`, `TheUserGoesOn ( steps )` | steps in parallel |
+| `StartATimer ( orderingIdentifier, milliseconds, steps )`, `InParallel ( source, steps )`, `WaitForAnAnswer ( method, url, steps )`, `TheUserGoesOn ( steps )` | steps in parallel |
 | `LogARequest ( destination, initiatorType, method, url )`, `LogAnError ( kind, thrown, string )` | what the outside sees |
 | `KeepTheCause ( x )`, `EnterTheCause ( x )`, `LeaveTheCause ( )`, `EnterTheCauses ( list )` | causes, which nothing calls before spec 006 M5 (spec 014 FR20) |
-| `UnsafeSharedCurrentTime ( )`, `NewUniqueInternalValue ( )`, `UnicodeToASCII ( … )` | values |
+| `UnsafeSharedCurrentTime ( )`, `UnicodeToASCII ( … )` | values |
+| `WaitUntilItHasBeenActiveFor ( global, milliseconds )`, `WaitForTheEarlierOnes ( global, orderingIdentifier, milliseconds )`, `WaitAWhile ( )` | the waits of a timer, which are over when it fires |
 | `TheBidirectionalCharacterType ( codePoint )` | the property Bidi_Class, by which HTML finds the direction of a text (`lean/Web/Domains.lean`) |
 | `PublicSuffixByTheList ( host )`, `RegistrableDomainByTheList ( host )` | the algorithm of the Public Suffix List, with its rules as they are pinned (`lean/Web/Suffixes.lean`) |
 | `WaitUntilSomebodyMakesItTrue ( condition )` | a wait for a condition that other steps make true: it stops the run until steps can run beside each other (spec 014 FR12) |

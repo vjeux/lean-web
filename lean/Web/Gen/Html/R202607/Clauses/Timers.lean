@@ -605,7 +605,6 @@ def «RunStepsAfterATimeout» : Alg :=
         .perform 0x04
           (.call n%"StartATimer"
             [
-              .var n%"timerKey",
               .var n%"orderingIdentifier",
               .var n%"milliseconds",
               .closure false []

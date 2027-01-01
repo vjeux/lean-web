@@ -132,9 +132,7 @@ def perform : List Act → M.Store → State M → Option (M.Store × State M)
       | .parallel source more =>
         let (steps, σ) := newSteps (a.task :: more) σ
         after (inParallel source steps) σ s
-      | .timer n => match after newUniqueInternalValue σ s with
-        | some (.math (.int (.ofNat key)), σ, s) => after (startATimer key (M.strLit u%"setTimeout/setInterval") n task) σ s
-        | _ => none
+      | .timer n => after (startATimer (M.strLit u%"setTimeout/setInterval") n task) σ s
     perform acts σ s
 
 /-- The next part of what the user does, when this task is one of its parts. -/

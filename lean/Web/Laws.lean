@@ -212,9 +212,8 @@ theorem keeps_more {s : State M} {p : Parallel M} {turn : Turn} (hc : p.cause = 
 theorem made_is_new (s : State M) (hv : s.Valid) : s.made ∉ s.parallel.map (·.id) ∧ s.made ≤ s.made :=
   ⟨fun h => by obtain ⟨p, hp, h⟩ := List.mem_map.mp h; exact Nat.lt_irrefl _ (h ▸ hv.made p hp), Nat.le_refl _⟩
 
-theorem keeps_start (s : State M) (id : Nat) (source : Name) (waiting : Waiting) (steps : Value M)
-    (hid : s.Valid → id ∉ s.parallel.map (·.id) ∧ id ≤ s.made) : Keeps s (s.start id source waiting steps) :=
-  keeps_more rfl hid
+theorem keeps_start (s : State M) (source : Name) (waiting : Waiting) (steps : Value M) : Keeps s (s.start source waiting steps) :=
+  keeps_more rfl (made_is_new s)
 
 theorem keeps_later (s : State M) (source : Name) (last : Option Nat) (item : Value M) :
     Keeps s (s.later source last item) :=
@@ -397,24 +396,13 @@ theorem good_dequeueAMicrotask : Good (M := M) dequeueAMicrotask := .value fun _
 
 /-! ## Steps in parallel and requests -/
 
-theorem good_startSteps (id : State M → Nat) (source : Name) (waiting : State M → Waiting) (steps : Value M)
-    (hid : ∀ s, s.Valid → id s ∉ s.parallel.map (·.id) ∧ id s ≤ s.made) : Good (startSteps id source waiting steps) :=
+theorem good_startSteps (source : Name) (waiting : State M → Waiting) (steps : Value M) : Good (startSteps source waiting steps) :=
   .value fun _ _ s => by
   unfold startSteps
   split
   · exact .inl ⟨_, rfl⟩
-  · exact .inr ⟨_, _, _, rfl, keeps_start _ _ _ _ _ (hid s)⟩
+  · exact .inr ⟨_, _, _, rfl, keeps_start _ _ _ _⟩
   · exact .inl ⟨_, rfl⟩
-
-theorem not_isInUse {id : Nat} : ∀ {ps : List (Parallel M)}, State.isInUse id ps = false → id ∉ ps.map (·.id)
-  | [], _ => by simp
-  | p :: ps, h => by
-    simp only [State.isInUse, Bool.or_eq_false_iff] at h
-    simp only [List.map_cons, List.mem_cons, not_or]
-    refine ⟨fun he => ?_, not_isInUse h.2⟩
-    subst he
-    rw [Nat.beq_refl] at h
-    cases h.1
 
 theorem good_waited (op : Name) : Good (M := M) (waited op) := .same fun _ _ _ => by
   unfold waited
@@ -422,17 +410,15 @@ theorem good_waited (op : Name) : Good (M := M) (waited op) := .same fun _ _ _ =
   · exact .inr ⟨_, _, rfl⟩
   · exact .inl ⟨_, rfl⟩
 
-theorem good_startATimer (key : Nat) (ordering : M.Str) (milliseconds : Nat) (steps : Value M) :
-    Good (startATimer key ordering milliseconds steps) := .value fun step σ s => by
+theorem good_startATimer (ordering : M.Str) (milliseconds : Nat) (steps : Value M) : Good (startATimer ordering milliseconds steps) :=
+  .value fun step σ s => by
   unfold startATimer
   split
-  · next hk hu =>
-    unfold startSteps
+  · unfold startSteps
     split
     · exact .inl ⟨_, rfl⟩
-    · exact .inr ⟨_, _, _, rfl, keeps_start _ _ _ _ _ fun _ => ⟨not_isInUse hu, Nat.le_of_lt (Nat.le_of_ble_eq_true hk)⟩⟩
+    · exact .inr ⟨_, _, _, rfl, keeps_start _ _ _ _⟩
     · exact .inl ⟨_, rfl⟩
-  · exact .inl ⟨_, rfl⟩
   · exact .inl ⟨_, rfl⟩
 
 theorem good_waitForAnAnswer (method : Value M) (url : M.Str) (steps : Value M) : Good (waitForAnAnswer method url steps) where
@@ -440,17 +426,17 @@ theorem good_waitForAnAnswer (method : Value M) (url : M.Str) (steps : Value M) 
     unfold waitForAnAnswer at hl
     split at hl
     · exact hl.elim
-    · exact (good_startSteps _ _ _ _ made_is_new).keeps hl
+    · exact (good_startSteps _ _ _).keeps hl
   event {step σ s answer} hf := by
     unfold waitForAnAnswer at hf
     split at hf
     · cases hf
-    · exact (good_startSteps _ _ _ _ made_is_new).event hf
+    · exact (good_startSteps _ _ _).event hf
   exact_ {step σ s answer} hf := by
     unfold waitForAnAnswer at hf
     split at hf
     · cases hf
-    · exact (good_startSteps _ _ _ _ made_is_new).exact_ hf
+    · exact (good_startSteps _ _ _).exact_ hf
 
 /-- What only changes the ledger, and adds no cause to it. -/
 theorem keeps_ledger {s : State M} {l : Ledger} (hg : s.ledger.Grows l) (hl : s.ledger.WF → l.WF) :
@@ -473,9 +459,6 @@ theorem Good.aside {f : Op M (State M)} (h : ∀ step σ s, ∃ v σ' s', f step
     obtain ⟨v, σ', s', h, hl, hw, hm, hp, hn⟩ := h step σ s
     exact .inr ⟨v, σ', s', h, .of (hl ▸ .refl _) (fun hv => hl ▸ hv.ledger) (fun c hc => .inl (hw ▸ hc)) hm
       (fun hv => .same hv hp hn)⟩
-
-theorem good_newUniqueInternalValue : Good (M := M) newUniqueInternalValue :=
-  .aside fun _ _ _ => ⟨_, _, _, rfl, rfl, rfl, rfl, rfl, Nat.le_succ _⟩
 
 /-! ## Causes -/
 
@@ -651,7 +634,7 @@ theorem good_own {alg : AlgId} {args : List (Value M)} {f : Op M (State M)} (h :
   split at h
   · refine good_named ?_ h
     simp only [noArgs, List.mem_cons, List.not_mem_nil, or_false]
-    rintro p (rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl)
+    rintro p (rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl)
     · exact good_nextWork
     · exact .same fun _ _ _ => .inr ⟨_, _, rfl⟩
     · exact good_theChosenTaskQueue
@@ -659,7 +642,6 @@ theorem good_own {alg : AlgId} {args : List (Value M)} {f : Op M (State M)} (h :
     · exact good_dequeueAMicrotask
     · exact good_leaveTheCause
     · exact .same fun _ _ _ => .inr ⟨_, _, rfl⟩
-    · exact good_newUniqueInternalValue
     · exact .same fun _ _ _ => .inr ⟨_, _, rfl⟩
     · exact .aside fun _ _ _ => ⟨_, _, _, rfl, rfl, rfl, rfl, rfl, Nat.le_refl _⟩
     · exact good_drawn (fun _ _ _ => rfl) (fun _ => rfl)
@@ -678,7 +660,7 @@ theorem good_own {alg : AlgId} {args : List (Value M)} {f : Op M (State M)} (h :
     · dsimp only; split
       · exact good_enterTheCauses _
       · exact .wrong _ _
-    · exact good_startSteps _ _ _ _ made_is_new
+    · exact good_startSteps _ _ _
     · exact good_listOfBytes _
     · exact good_byteSequenceOf _
     · dsimp only; split
@@ -701,7 +683,7 @@ theorem good_own {alg : AlgId} {args : List (Value M)} {f : Op M (State M)} (h :
     simp only [List.mem_cons, List.not_mem_nil, or_false]
     rintro p (rfl | rfl)
     · exact good_appendToTaskQueue _ _
-    · exact good_startSteps _ _ _ _ made_is_new
+    · exact good_startSteps _ _ _
   · refine good_named ?_ h
     simp only [List.mem_cons, List.not_mem_nil, or_false]
     rintro p rfl
@@ -725,7 +707,7 @@ theorem good_own {alg : AlgId} {args : List (Value M)} {f : Op M (State M)} (h :
   · refine good_named ?_ h
     simp only [List.mem_cons, List.not_mem_nil, or_false]
     rintro p rfl
-    exact good_startATimer _ _ _ _
+    exact good_startATimer _ _ _
   · refine good_named ?_ h
     simp only [List.mem_cons, List.not_mem_nil, or_false]
     rintro p rfl
