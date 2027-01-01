@@ -3560,10 +3560,9 @@ fn check(library: &Library, names: &[&str], what: Show) -> Result<bool> {
     let texts: Vec<&Web> = texts.into_iter().filter(|web| library::is_transcribed(&web.data)).collect();
     // Beside each other: whoever asks for one text waits for the reading of all, and with this for no more when they ask for all.
     let read = Compared { library, words, defined, uncalled, calls, idl };
-    // Which steps no run gets past is one question about all texts together, and goes beside those about each.
+    // Which steps no run gets past is one question about all texts together, and goes beside those about each. Every value is followed through every step for it, which takes ten times as long as all the rest: whoever writes the lists does not wait for it, for whoever compares them asks it, and `web stops lists` writes what came of it.
     let held = std::thread::scope(|scope| -> Result<_> {
-        let is_asked = matches!(what, Show::Wrong | Show::Lists);
-        let held = is_asked.then(|| scope.spawn(|| kinds::hold(library, &texts, what == Show::Lists)));
+        let held = (what == Show::Wrong).then(|| scope.spawn(|| kinds::hold(library, &texts, false)));
         for said in library::few_at_once(&texts, |web| read.check(web, what)) {
             let (said, own) = said?;
             print!("{said}");
@@ -3607,9 +3606,28 @@ impl Compared<'_> {
         let (mut algorithms, mut quoted) = (0, 0);
         let mut all = Found::default();
         let mut lists = Lists::default();
-        for section in web.sections()? {
+        let sections = web.sections()?;
+        let read_again = |section: &Section| -> Result<()> {
             let again = parse(&show(&section.entries))?;
             ensure!(again == section.entries, "{name}/{} reads back differently", section.name);
+            Ok(())
+        };
+        in_parallel(&sections, read_again).into_iter().collect::<Result<()>>()?;
+        // The entries beside each other: HTML has as many as all other texts together.
+        let entries: Vec<(&Section, &Entry)> = sections
+            .iter()
+            .flat_map(|section| section.entries.iter().map(move |entry| (section, entry)))
+            .collect();
+        let compared = in_parallel(&entries, |(section, entry)| -> Result<Found> {
+            let mut found = check_entry(web.language(words), page, entry)
+                .with_context(|| format!("{name}/{}: {}", section.name, entry.clause.id))?;
+            if let [Item::Algorithm(header, _)] = entry.clause.items.as_slice() {
+                found.wrong.extend(bulk::wrongly_also(idl, header));
+            }
+            Ok(found)
+        });
+        let mut compared = compared.into_iter();
+        for section in &sections {
             for entry in &section.entries {
                 let is_data = entry.source == Source::Data;
                 ensure!(
@@ -3621,11 +3639,7 @@ impl Compared<'_> {
                 );
                 algorithms += usize::from(!is_data);
                 quoted += usize::from(entry.source != Source::Clause && !is_data);
-                let mut found = check_entry(web.language(words), page, entry)
-                    .with_context(|| format!("{name}/{}: {}", section.name, entry.clause.id))?;
-                if let [Item::Algorithm(header, _)] = entry.clause.items.as_slice() {
-                    found.wrong.extend(bulk::wrongly_also(idl, header));
-                }
+                let found = compared.next().context("each entry was compared")??;
                 lists.add(entry, &found);
                 for message in &found.wrong {
                     say!("{name}/{}: {}: {message}", section.name, entry.clause.id);

@@ -9,7 +9,7 @@
 //! is `_event_'s dispatch flag`. That change of markup is one fixed function (`Writer`), so comparing
 //! lines compares the standard's words.
 
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::{BTreeMap, BTreeSet, HashSet};
 use std::sync::OnceLock;
 
 use anyhow::{Context, Result, bail, ensure};
@@ -1689,6 +1689,8 @@ pub struct Standard {
     /// What it says outside its lists of steps.
     said: OnceLock<Vec<Other>>,
     forms: OnceLock<Forms>,
+    /// How its headings are called.
+    headings: OnceLock<HashSet<String>>,
 }
 
 /// Whether an id is one of those that Bikeshed counts for the links of a page: `d4417e3331`, `afe3eb662`.
@@ -2395,7 +2397,15 @@ impl Standard {
                 }
             }
         }
-        Standard { root, ids, gone, listed: OnceLock::new(), said: OnceLock::new(), forms: OnceLock::new() }
+        Standard {
+            root,
+            ids,
+            gone,
+            listed: OnceLock::new(),
+            said: OnceLock::new(),
+            forms: OnceLock::new(),
+            headings: OnceLock::new(),
+        }
     }
 
     /// Its IDL, by block.
@@ -2410,14 +2420,24 @@ impl Standard {
 
     /// Whether a heading is called so: by its id or, where it has none, by its number or its place.
     pub fn has_a_heading(&self, name: &str) -> bool {
-        fn go(element: &Element, name: &str) -> bool {
-            element.children.iter().any(|node| match node {
-                Node::Element(child) if is_heading(child) => id_of_heading(child, element) == name,
-                Node::Element(child) => go(child, name),
-                Node::Text(_) => false,
-            })
+        fn go(element: &Element, names: &mut HashSet<String>) {
+            for node in &element.children {
+                match node {
+                    Node::Element(child) if is_heading(child) => {
+                        names.insert(id_of_heading(child, element));
+                    }
+                    Node::Element(child) => go(child, names),
+                    Node::Text(_) => {}
+                }
+            }
         }
-        go(&self.root, name)
+        // Asked of every entry: a walk through all of HTML for each of them took a third of the time of whoever compared them.
+        let names = self.headings.get_or_init(|| {
+            let mut names = HashSet::new();
+            go(&self.root, &mut names);
+            names
+        });
+        names.contains(name)
     }
 
     /// Whether an id is that of a section, of a property or of an element: a link to it means that, and none of the sentences there. A section whose heading names an algorithm has its

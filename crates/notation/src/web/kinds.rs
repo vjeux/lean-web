@@ -452,7 +452,7 @@ pub const LIST: &str = "stops.txt";
 
 /// What a list says of itself, behind its first line.
 const HEAD: &str = "# `stops`: every run that comes to this step stops there, but one can go another way in the same algorithm. `may stop`: it stops only what those behind `from` give. What hangs on a condition in front of a step isn't here,\n\
-                    # and much the rules can't see (docs/notation.md): a text without a list can stop too. `gen --check` refuses what isn't here (spec 020 FR1), and nobody writes a line in (`xtask/src/stops.rs`): `notation web lists` takes one\n\
+                    # and much the rules can't see (docs/notation.md): a text without a list can stop too. `gen --check` refuses what isn't here (spec 020 FR1), and nobody writes a line in (`xtask/src/stops.rs`): `notation web stops lists` takes one\n\
                     # out when its step is repaired. `notation web stops <text>` says at which step each is, and what comes there.\n";
 
 /// What a list has.
@@ -519,8 +519,9 @@ pub fn hold(library: &Library, texts: &[&Web], writes: bool) -> Result<(String, 
         if !writes {
             writeln!(
                 out,
-                "{} has steps that are repaired: `notation web lists` takes them out",
-                path.display()
+                "{} has steps that are repaired: `notation web stops lists {}` takes them out",
+                path.display(),
+                web.name
             )?;
             wrong += 1;
             continue;
@@ -628,6 +629,13 @@ impl Stops<'_> {
 /// `web stops [<text> …]`: where a run stops, by text. `web stops values <algorithm> …`: what these algorithms get and give, by the steps that call them. `web stops list <text> <commit>`: what its list would
 /// be, for whoever may write one (`xtask/src/stops.rs`), at the commit that is checked out.
 pub fn stops(library: &Library, wanted: &[&str]) -> Result<bool> {
+    // `web stops lists [<text> …]`: the lists without what is repaired.
+    if let ["lists", texts @ ..] = wanted {
+        let texts = library.wanted(texts)?;
+        let (said, wrong) = hold(library, &texts, true)?;
+        print!("{said}");
+        return Ok(wrong == 0);
+    }
     let world = world(library)?;
     if let ["values", algorithms @ ..] = wanted {
         algorithms.iter().flat_map(|name| flow::values(&world, name)).for_each(|line| println!("{line}"));

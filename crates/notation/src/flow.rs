@@ -88,7 +88,7 @@ pub fn never_through(world: &World) -> BTreeSet<Name> {
     let mut engine = followed(world, Past::WhatWaits);
     engine.running = 0;
     let (mut all, mut through) = (BTreeSet::new(), BTreeSet::new());
-    for id in engine.reached().into_keys() {
+    for id in engine.ids_reached() {
         if let Body::Algorithm(name) = engine.contexts[id as usize].body {
             all.insert(name);
             if !engine.read(Key::Return(id)).is_none() {
@@ -179,8 +179,8 @@ fn followed(world: &World, past: Past) -> Engine<'_> {
     // And what only stands behind a condition that is never so.
     loop {
         let known: BTreeSet<Name> = engine
-            .reached()
-            .keys()
+            .ids_reached()
+            .iter()
             .filter_map(|id| match &engine.contexts[*id as usize].body {
                 Body::Algorithm(name) => Some(*name),
                 Body::Closure(_) => None,
@@ -197,11 +197,11 @@ fn followed(world: &World, past: Past) -> Engine<'_> {
     }
     // And a closure that no step runs is run by somebody else as well.
     loop {
-        let reached = engine.reached();
+        let reached: HashSet<u32> = engine.ids_reached().into_iter().collect();
         let left: Vec<u32> = (0..engine.places.len() as u32)
             .filter(|place| {
                 let own = &engine.places[*place as usize];
-                own.closure.is_some() && !engine.applied.contains(place) && reached.contains_key(&own.maker)
+                own.closure.is_some() && !engine.applied.contains(place) && reached.contains(&own.maker)
             })
             .collect();
         if left.is_empty() {

@@ -268,7 +268,7 @@ impl<'w> Engine<'w> {
     /// what is said would hang on the order. Says whether there was something.
     pub fn open(&mut self, past: Past) -> bool {
         let mut is_new = false;
-        for id in self.reached().into_keys() {
+        for id in self.ids_reached() {
             let mut stopped = std::mem::take(&mut self.contexts[id as usize].stopped);
             stopped.retain(|_, waits| *waits || past == Past::Everything);
             for here in stopped.keys() {
@@ -441,7 +441,23 @@ impl<'w> Engine<'w> {
         self.world.above.get(interface)?.iter().find(of).copied()
     }
 
-    /// Each context that a run can come to, with those that run it. One that a step ran with less than is known now is none any more.
+    /// The contexts that a run can come to, in their order. One that a step ran with less than is known now is none any more.
+    pub fn ids_reached(&self) -> Vec<u32> {
+        let mut is_reached: Vec<bool> = self.contexts.iter().map(|own| own.is_first).collect();
+        let mut open: Vec<u32> =
+            (0..).zip(&is_reached).filter(|(_, is_first)| **is_first).map(|(id, _)| id).collect();
+        while let Some(id) = open.pop() {
+            let let_go = self.let_go.get(&id).into_iter().flatten();
+            for one in self.contexts[id as usize].called.keys().chain(let_go) {
+                if !std::mem::replace(&mut is_reached[*one as usize], true) {
+                    open.push(*one);
+                }
+            }
+        }
+        (0..).zip(is_reached).filter(|(_, is_reached)| *is_reached).map(|(id, _)| id).collect()
+    }
+
+    /// The same, each with those that run it. That takes much longer, and only what is said of them asks for it.
     pub fn reached(&self) -> BTreeMap<u32, BTreeSet<u32>> {
         let mut out: BTreeMap<u32, BTreeSet<u32>> = BTreeMap::new();
         let mut open: Vec<u32> =
@@ -571,5 +587,54 @@ impl Place {
 
     pub fn closure(closure: Arc<Closure>, owner: Name, wraps: bool) -> Place {
         Place { closure: Some((closure, owner, wraps)), ..Place::list(0) }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// spec 020 FR1: the contexts that a run comes to are those that a first one runs, or that somebody else does for it, however far behind: with or without those that run them, and in their order.
+    #[test]
+    fn a_run_comes_to_what_is_called() {
+        let world = World::default();
+        let mut number = 11u64;
+        let mut next = |most: u32| {
+            number = number.wrapping_mul(6_364_136_223_846_793_005).wrapping_add(1_442_695_040_888_963_407);
+            (number >> 33) as u32 % most
+        };
+        let mut sizes = BTreeSet::new();
+        for _ in 0..300 {
+            let mut engine = Engine::new(&world);
+            let count = 1 + next(40);
+            for _ in 0..count {
+                engine.context(Body::Algorithm("A"), vec![]);
+            }
+            let mut steps = BTreeSet::new();
+            for _ in 0..next(60) {
+                let (from, to) = (next(count), next(count));
+                steps.insert((from, to));
+                match next(4) {
+                    0 => drop(engine.let_go.entry(from).or_default().insert(to)),
+                    _ => drop(engine.contexts[from as usize].called.insert(to, Doubt::None)),
+                }
+            }
+            for _ in 0..=next(3) {
+                engine.contexts[next(count) as usize].is_first = true;
+            }
+            // As the words say it: nothing more comes to it.
+            let mut expected: BTreeSet<u32> =
+                (0..count).filter(|id| engine.contexts[*id as usize].is_first).collect();
+            while let Some((_, to)) =
+                steps.iter().find(|(from, to)| expected.contains(from) && !expected.contains(to))
+            {
+                expected.insert(*to);
+            }
+            let found = engine.ids_reached();
+            assert_eq!(found, expected.iter().copied().collect::<Vec<_>>());
+            assert_eq!(found, engine.reached().into_keys().collect::<Vec<_>>());
+            sizes.insert(found.len());
+        }
+        assert!(sizes.len() > 20, "{sizes:?}");
     }
 }

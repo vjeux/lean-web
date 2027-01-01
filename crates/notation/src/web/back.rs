@@ -419,12 +419,29 @@ impl Back {
 
 /// The round trip of a text's lists of steps.
 pub fn back(web: &Web, words: &Vocabulary) -> Result<Back> {
+    let sections = web.sections()?;
+    let entries: Vec<&Entry> = sections.iter().flat_map(|section| &section.entries).collect();
+    // Beside each other, some of them in each thread: most are read in a hundredth of a second, and the longest in one.
+    let parts: Vec<&[&Entry]> = entries.chunks(OF_A_PART).collect();
+    let of_part = |part: &&[&Entry]| -> Result<Back> {
+        let mut out = Back::default();
+        part.iter().try_for_each(|entry| out.entry(web, words, entry))?;
+        Ok(out)
+    };
     let mut out = Back::default();
-    for entry in web.sections()?.iter().flat_map(|section| &section.entries) {
-        out.entry(web, words, entry)?;
+    for part in in_parallel(&parts, of_part) {
+        let Back { dictionary, same, left_out, wrong, sentences } = part?;
+        out.dictionary.extend(dictionary);
+        out.same += same;
+        out.left_out += left_out;
+        out.wrong.extend(wrong);
+        out.sentences.extend(sentences);
     }
     Ok(out)
 }
+
+/// How many entries one thread prints back before it takes others.
+const OF_A_PART: usize = 8;
 
 impl Back {
     /// The steps of an entry, if they are those of a list.
