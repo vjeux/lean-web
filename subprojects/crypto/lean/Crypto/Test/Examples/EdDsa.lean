@@ -1,5 +1,6 @@
 import Crypto.Curve.Ed25519
 import Crypto.Curve.Ed448
+import Crypto.Test.Examples.Octets
 
 /-!
 # The examples of Ed25519, Ed25519ctx and Ed448
@@ -11,10 +12,6 @@ verifies. The numbers were taken from the text by a program.
 namespace Crypto.Test.Examples.EdDsa
 
 open Crypto
-
-/-- `size` octets from numbers of 32 octets, the last of which has the rest. -/
-def octets (size : Nat) (rows : List Nat) : ByteArray :=
-  (rows.zipIdx.foldl (fun all (row, i) => all ++ ofNatBE (min 32 (size - 32 * i)) row) .empty)
 
 def ed25519 (secret publicKey message : ByteArray) (context : Option ByteArray) (signature : ByteArray) : Bool :=
   Ed25519.publicKey secret == some publicKey && Ed25519.sign secret message context == some signature && Ed25519.verify .rfc publicKey message signature context

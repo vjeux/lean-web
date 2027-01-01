@@ -72,12 +72,12 @@ def listOf (issuer : String) (by_ : Nat) (entries : List (Nat × List ByteArray)
 
 /-- Jan 15 2027. -/
 def now : Moment := momentAt 2027 1 15 0 0 0
-def root : ByteArray := certificate 1 "Root" "Root" 1 1 [basic true, ofCa]
+def root : Thunk ByteArray := .mk fun _ => certificate 1 "Root" "Root" 1 1 [basic true, ofCa]
 def read (own : ByteArray) : Option Pkix.Certificate := (Pkix.Certificate.read own).toOption
 
 /-- What the procedure says of a path below the root: `none` for a path that is valid, and otherwise the rule that it breaks and the certificate that breaks it. A certificate that can't be read is the rule `read`. -/
 def validated (path : List ByteArray) (change : PathInputs → PathInputs := id) : Option (Nat × String) :=
-  match (read root).bind TrustAnchor.ofCertificate, path.mapM read with
+  match (read root.get).bind TrustAnchor.ofCertificate, path.mapM read with
   | some anchor, some path => match validate (change { now, anchor }) path with
     | .ok _ => none
     | .error (i, why) => some (i, why.rule)
@@ -190,7 +190,7 @@ def server_names_cases (_ : Unit) : Bool :=
 
 /-- The status of the leaf, whose issuer is the CA below the root, by some lists. -/
 def statusOf (certificate : ByteArray) (lists : List ByteArray) (useDeltas : Bool := false) (now : Moment := now) : Option String :=
-  match read root, read below, read certificate, lists.mapM fun one => (RevocationList.read one).toOption with
+  match read root.get, read below, read certificate, lists.mapM fun one => (RevocationList.read one).toOption with
   | some root, some issuer, some own, some lists => (TrustAnchor.ofCertificate root).bind fun anchor => (publicKeyOf issuer.key).bind fun key => key.toOption.map fun key =>
     match statusBy { now, useDeltas } lists [issuer] { anchor, certificate := some root } 2 [] ⟨issuer.subject, key, issuer.signsLists⟩ own with
     | .notRevoked => "not revoked" | .revoked reason => s!"{reprStr reason}" | .undetermined => "undetermined"
@@ -234,14 +234,14 @@ def certificate_departures_cases (_ : Unit) : Bool :=
     && leafWith [alternative [dns "a_b.example.com"]] == ["4.2.1.6"] && leafWith [alternative [element 0x86 "a.html".toUTF8]] == ["4.2.1.6"] && leafWith [alternative [element 0x87 ⟨#[1, 2, 3]⟩]] == ["4.2.1.6"]
     && leafWith [basic false (some 1)] == ["4.2.1.9"] && leafWith [constraints ["example.com"] []] == ["4.2.1.10"] && leafWith [policies [policy 1, policy 1]] == ["4.2.1.4"]
     && leafWith [extension (ce 31) false (sequence [sequence [element 0x81 ⟨#[6, 0x40]⟩]])] == ["4.2.1.13"] && leafWith [extension (ce 54) false (whole 0)] == ["4.2.1.14"]
-    && (match read root, read below with | some own, some of => departuresBetween own of == [] && (departuresBetween of own).map (·.section_) == ["4.1.2.6"] | _, _ => false)
+    && (match read root.get, read below with | some own, some of => departuresBetween own of == [] && (departuresBetween of own).map (·.section_) == ["4.1.2.6"] | _, _ => false)
     && ((RevocationList.read (listOf "Middle" 2 [(3, [])] [extension (ce 20) false (whole 1), authority 2])).toOption.any fun own => own.departures.isEmpty)
     && ((RevocationList.read (listOf "Middle" 2 [(3, [extension (ce 21) false (element 10 ⟨#[8]⟩)])] [authority 2])).toOption.any fun own => own.departures.map (·.section_) == ["5.2.3", "5.3.1"])
 
 /-- spec 063 FR11: a path is found among certificates that lead nowhere, by either of two ways, and not where a rule of the program is against it; and which algorithms, keys and purposes the two browsers take (spec 063 FR16). -/
 def path_search_cases (_ : Unit) : Bool :=
   let others := [certificate 8 "Elsewhere" "Middle" 9 2 [basic true, ofCa], certificate 9 "Root" "Middle" 1 6 [basic true, ofCa], below, leaf].filterMap read
-  let found (own : ByteArray) (rule : PathRule := {}) (others : List Pkix.Certificate := others) : Option Nat := (read root).bind fun root => (TrustAnchor.ofCertificate root).bind fun anchor => (read own).bind fun own =>
+  let found (own : ByteArray) (rule : PathRule := {}) (others : List Pkix.Certificate := others) : Option Nat := (read root.get).bind fun root => (TrustAnchor.ofCertificate root).bind fun anchor => (read own).bind fun own =>
     (findPath (fun of => { now, anchor := of.anchor }) rule [{ anchor, certificate := some root }] others own).toOption.map (·.1.length)
   let purpose (n : Nat) : List Nat := [1, 3, 6, 1, 5, 5, 7, 3, n]
   let for_ (n : Nat) : ByteArray := extension (ce 37) false (sequence [identifier (purpose n)])
@@ -272,6 +272,10 @@ def key_cases (_ : Unit) : Bool :=
     && ((key idRsaesOaep [sha256]).bind (·.forOaep?)).any (fun (_, own) => own.hash.oid == [2, 16, 840, 1, 101, 3, 4, 2, 1]) && ((key idRsaesOaep []).bind (·.forOaep?)).any (fun (_, own) => own.hash.oid == Rsa.DigestAlgorithm.sha1.oid)
     && ((key rsaEncryption [nullParameters]).bind (·.forOaep?)).isSome && ((key idRsassaPss [sha256]).bind (·.forOaep?)).isNone && ((key idRsaesOaep [sha256]).bind (·.forOaep? (some {}))).isNone
     && (key rsaEncryption [whole 1]).isNone && (key rsaEncryption []).isSome
+    -- The parameters of hash functions: NULL or none for the SHA functions (RFC 4055, 2.1), and NULL for MD5 (RFC 8017, B.1). Of what a signature is made with, those who make it have to write NULL, for MD2 as well (RFC 8017, C).
+    && (let taken (own : Rsa.DigestAlgorithm) (parameters : Option ByteArray) : Bool := (digestOf { algorithm := own.oid, parameters }).toBool
+        taken .sha1 none && taken .sha1 (some nullParameters) && !taken .sha1 (some (whole 1)) && !taken .md5 none && taken .md5 (some nullParameters))
+    && [idMd2WithRsa, idMd2WithRsa.dropLast ++ [4], idMd2WithRsa.dropLast ++ [11]].all (fun id => wrongAlgorithm { algorithm := id, parameters := some nullParameters } [true] == [] && wrongAlgorithm { algorithm := id } [true] != [])
     -- A key for RSAES-OAEP signs nothing, and one for RSASSA-PSS with parameters only by these.
     && (key idRsaesOaep []).any (fun own => !verifies {} own (.pkcs1 .sha256) .empty (List.replicate 2048 false))
     && ((namedCurves.lookup p256).any fun own => (curve p256 (base own own.base)).isSome && (curve p256 (⟨#[5]⟩ ++ ofNatBE 32 1)).isNone && (curve p256 (⟨#[2]⟩ ++ ofNatBE 32 own.field.order)).isNone)

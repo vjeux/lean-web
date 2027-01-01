@@ -21,11 +21,11 @@ namespace Crypto.Pkix
 open Crypto.Asn1 Crypto.Ber
 
 /-- The modules of the texts about algorithms. -/
-def algorithmModules : Spec := specOf ["PKIX1Algorithms88", "PKIX1-PSS-OAEP-Algorithms", "PKIX1Explicit88", "SEC1-v1-9"]
+def algorithmModules : Thunk Spec := .mk fun _ => specOf ["PKIX1Algorithms88", "PKIX1-PSS-OAEP-Algorithms", "PKIX1Explicit88", "SEC1-v1-9"]
 
 /-- What some octets are as a type of one of these modules. -/
 def readIn (module type : String) (own : ByteArray) (rules : Rules := .distinguished) : Result Val := do
-  read? algorithmModules rules (← algorithmModules.type? module type) own
+  read? algorithmModules.get rules (← algorithmModules.get.type? module type) own
 
 /-- An AlgorithmIdentifier from its octets (RFC 5280, 4.1.1.2). -/
 def AlgorithmIdentifier.read (own : ByteArray) (rules : Rules := .distinguished) : Result AlgorithmIdentifier := do
@@ -37,17 +37,21 @@ def noParameters (own : AlgorithmIdentifier) (rule : String) : Result Unit :=
 
 /-! ## Hash functions by their identifiers -/
 
-/-- The hash functions that algorithms name, by their identifiers (RFC 3279, 2.2.1; RFC 4055, 2.1; RFC 8017, B.1), and NIST's for SHA-3: those of a DigestInfo. -/
+/-- The hash functions that algorithms name, by their identifiers (RFC 3279, 2.2.1; RFC 4055, 2.1; RFC 8017, B.1), and NIST's for SHA-3: those of a DigestInfo. MD2's, `id-md2`, is not here, as `pkcs1Algorithms` says. -/
 def digests : List Rsa.DigestAlgorithm := [.md5, .sha1, .sha224, .sha256, .sha384, .sha512, .sha512_224, .sha512_256, .sha3_224, .sha3_256, .sha3_384, .sha3_512]
 
 /-- Those that RSASSA-PSS, RSAES-OAEP and MGF1 can have: "It MUST be one of the algorithm identifiers listed in Section 2.1" (RFC 4055, 3.1 and 4.1), to which RFC 8017, A.2.1 adds the last two. -/
 def maskedDigests : List Rsa.DigestAlgorithm := [.sha1, .sha224, .sha256, .sha384, .sha512, .sha512_224, .sha512_256]
 
-/-- The hash function that an AlgorithmIdentifier names, one of some: "All implementations MUST accept both NULL and absent parameters as legal and equivalent encodings" (RFC 4055, 2.1). -/
+/-- The hash function that an AlgorithmIdentifier names, one of some: "All implementations MUST accept both NULL and absent parameters as legal and equivalent encodings" (RFC 4055, 2.1), which is about the SHA functions.
+"The parameters field associated with id-md2 and id-md5 in a value of type AlgorithmIdentifier shall have a value of type NULL" (RFC 8017, B.1). -/
 def digestOf (own : AlgorithmIdentifier) (among : List Rsa.DigestAlgorithm := digests) : Result Rsa.DigestAlgorithm :=
   match among.find? (·.oid == own.algorithm) with
   | none => .error ⟨"RFC 4055, 2.1", "this is no hash function for that"⟩
-  | some digest => if own.parameters.all (· == nullParameters) then .ok digest else .error ⟨"RFC 4055, 2.1", "a hash function has no parameters but NULL"⟩
+  | some digest =>
+    if own.parameters.any (· != nullParameters) then .error ⟨"RFC 4055, 2.1", "a hash function has no parameters but NULL"⟩
+    else if own.parameters.isNone && digest.oid == Rsa.DigestAlgorithm.md5.oid then .error ⟨"RFC 8017, B.1", "MD5 is without the parameters NULL"⟩
+    else .ok digest
 
 /-! ## RSA -/
 
@@ -76,7 +80,7 @@ def maskHashOf (own : AlgorithmIdentifier) : Result Rsa.DigestAlgorithm := do
 /-- An AlgorithmIdentifier inside of parameters. Those of a default are a value of their type, which has no octets yet. -/
 def nestedAlgorithm (own : Val) : Result AlgorithmIdentifier := do
   let parameters ← optional own "parameters" fun
-    | .open_ scope type own => do write algorithmModules .distinguished (← form algorithmModules algorithmModules.fuel scope type) own
+    | .open_ scope type own => do write algorithmModules.get .distinguished (← form algorithmModules.get algorithmModules.get.fuel scope type) own
     | own => encoded own
   return { algorithm := ← arcs (← part own "algorithm"), parameters }
 

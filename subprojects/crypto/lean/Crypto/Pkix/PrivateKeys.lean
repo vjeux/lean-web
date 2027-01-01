@@ -16,10 +16,10 @@ namespace Crypto.Pkix
 open Crypto.Asn1 Crypto.Ber
 
 /-- The modules that have the formats of private keys. -/
-def keyModules : Spec := specOf ["AsymmetricKeyPackageModuleV1", "PKIX-CommonTypes-2009", "AlgorithmInformation-2009", "PKIX1Explicit-2009", "PKIX1-PSS-OAEP-Algorithms-2009", "CryptographicMessageSyntax-2009",
+def keyModules : Thunk Spec := .mk fun _ => specOf ["AsymmetricKeyPackageModuleV1", "PKIX-CommonTypes-2009", "AlgorithmInformation-2009", "PKIX1Explicit-2009", "PKIX1-PSS-OAEP-Algorithms-2009", "CryptographicMessageSyntax-2009",
   "CMSAesRsaesOaep-2009", "PKCS-1", "ECPrivateKey", "PKIXAlgs-2009", "Safecurves-pkix-18", "X509-ML-DSA-2025", "X509-ML-KEM-2025", "SLH-DSA-Module-2024"]
 
-def readKey (module type : String) (own : ByteArray) (rules : Rules := .distinguished) : Result Val := do read? keyModules rules (← keyModules.type? module type) own
+def readKey (module type : String) (own : ByteArray) (rules : Rules := .distinguished) : Result Val := do read? keyModules.get rules (← keyModules.get.type? module type) own
 
 /-- A private key for a curve (RFC 5915, 3): "privateKey is the private key. It is an octet string of length ceiling (log2(n)/8) (where n is the order of the curve) obtained from the unsigned integer via the
 Integer-to-Octet-String-Primitive (I2OSP)", with parameters and the public key, both of which the type can be without. -/
@@ -75,9 +75,9 @@ def rsaPrivateKeyOf (use : RsaUse) (own : ByteArray) (rules : Rules := .distingu
 /-- ECPrivateKey (RFC 5915, 3; SEC 1, C.4): "version specifies the syntax version number of the elliptic curve private key structure. For this version of the document, it SHALL be set to ecPrivkeyVer1, […] whose value is one
 (1)", which the type of the module has as a constraint. -/
 def ecPrivateKeyOf (own : ByteArray) (rules : Rules := .distinguished) : Result EcPrivateKey := do
-  let type ← keyModules.type? "ECPrivateKey" "ECPrivateKey"
+  let type ← keyModules.get.type? "ECPrivateKey" "ECPrivateKey"
   -- The module of RFC 5912 leaves only names of curves for the parameters; SEC 1's lets them be written out, too (C.4).
-  let value ← match read? keyModules rules type own with
+  let value ← match read? keyModules.get rules type own with
     | .ok value => pure value
     | .error _ => readIn "SEC1-v1-9" "ECPrivateKey" own rules
   if (← integer (← part value "version")) != 1 then throw ⟨"RFC 5915, 3", "the version has to be 1"⟩
@@ -101,7 +101,7 @@ def EcPrivateKey.number? (own : EcPrivateKey) (domain : Ec.Domain) : Option Nat 
 /-- The seed, the expanded key or both of ML-DSA or ML-KEM, by the type of the parameter set in the module, which has their lengths. -/
 def seededKeyOf (module type : String) (own : ByteArray) (rules : Rules := .distinguished) : Result SeededKey := do
   let value ← readKey module type own rules
-  if !(← belongs keyModules keyModules.fuel [] (← keyModules.type? module type) value) then throw ⟨"RFC 9881, 6", "the seed or the key has another length"⟩
+  if !(← belongs keyModules.get keyModules.get.fuel [] (← keyModules.get.type? module type) value) then throw ⟨"RFC 9881, 6", "the seed or the key has another length"⟩
   match value with
   | .choice "seed" seed => return { seed := some (← octets seed) }
   | .choice "expandedKey" key => return { expanded := some (← octets key) }

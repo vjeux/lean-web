@@ -12,15 +12,15 @@ namespace Crypto.Pkix
 
 open Crypto.Asn1 Crypto.Ber
 
-/-- The modules of RFC 5280, A.1 and A.2. -/
-def certificates : Spec := specOf ["PKIX1Explicit88", "PKIX1Implicit88"]
+/-- The modules of RFC 5280, A.1 and A.2. They are read when somebody needs one of their types, and once, as all modules here: a program that asks for a digest doesn't wait for them. -/
+def certificates : Thunk Spec := .mk fun _ => specOf ["PKIX1Explicit88", "PKIX1Implicit88"]
 
 /-- The same modules with types that can have got more since: "the X.500 standards community has developed a series of extensibility rules" (RFC 5280, B), which X.680 has as EXTENSIBILITY IMPLIED. -/
-def extendedCertificates : Spec := Spec.of ((readModules ["PKIX1Explicit88", "PKIX1Implicit88"]).map ({ · with isExtensible := true })) (areObjectsAlike := true)
+def extendedCertificates : Thunk Spec := .mk fun _ => Spec.of ((readModules ["PKIX1Explicit88", "PKIX1Implicit88"]).map ({ · with isExtensible := true })) (areObjectsAlike := true)
 
 /-- What some octets are as a type of these modules, by DER: "For signature calculation, the data that is to be signed is encoded using the ASN.1 distinguished encoding rules (DER) [X.690]"
 (RFC 5280, 4.1). A value has to be one that the constraints of its type allow, such as a sequence with at least one element. -/
-def readAs (name : String) (own : ByteArray) (rules : Rules := .distinguished) (spec : Spec := certificates) : Result Val := do
+def readAs (name : String) (own : ByteArray) (rules : Rules := .distinguished) (spec : Spec := certificates.get) : Result Val := do
   let type ← match spec.type? "PKIX1Explicit88" name with
     | .ok type => pure type
     | .error _ => spec.type? "PKIX1Implicit88" name

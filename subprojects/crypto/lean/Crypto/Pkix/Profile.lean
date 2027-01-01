@@ -278,10 +278,10 @@ def wrongKey (own : SubjectPublicKeyInfo) (isCa : Bool) : List Departure :=
   | _ => []
 
 /-- What is wrong with how the algorithm of a signature is written: "The parameters for id-alg-unsigned MUST be omitted. The Certificate's signatureValue field MUST be a BIT STRING of length zero" (RFC 9925, 3.1), and for
-RSASSA-PKCS1-v1_5 "the parameters MUST be NULL", which those who read don't need to ask for (RFC 4055, 5). -/
+RSASSA-PKCS1-v1_5 "the parameters MUST be NULL", which those who read don't need to ask for (RFC 4055, 5): with each of its hash functions, MD2 among them (RFC 8017, C). -/
 def wrongAlgorithm (own : AlgorithmIdentifier) (signature : List Bool) : List Departure :=
   if own.algorithm = idAlgUnsigned then when (own.parameters.isSome || !signature.isEmpty) "RFC 9925, 3.1" "what is not signed has parameters or a signature"
-  else when ((pkcs1Algorithms.lookup own.algorithm).isSome && own.parameters.isNone) "RFC 4055, 5" "the algorithm of an RSA signature is without the parameters NULL"
+  else when (((pkcs1Algorithms.lookup own.algorithm).isSome && own.parameters.isNone) || own.algorithm = idMd2WithRsa && own.parameters != some nullParameters) "RFC 4055, 5" "the algorithm of an RSA signature is without the parameters NULL"
 
 /-- How many octets the contents of a whole number have. -/
 def integerSize (own : Int) : Nat := let n := if own < 0 then (-own - 1).toNat else own.toNat; (if n = 0 then 0 else n.log2 + 1) / 8 + 1

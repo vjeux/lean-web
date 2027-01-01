@@ -15,9 +15,9 @@ namespace Crypto.Pkix
 open Crypto.Asn1 Crypto.Ber
 
 /-- The module of PKCS #5 (RFC 8018, C). -/
-def passwordModule : Spec := specOf ["PKCS5v2-1"]
+def passwordModule : Thunk Spec := .mk fun _ => specOf ["PKCS5v2-1"]
 
-def readPassword (type : String) (own : ByteArray) (rules : Rules := .distinguished) : Result Val := do read? passwordModule rules (← passwordModule.type? "PKCS5v2-1" type) own
+def readPassword (type : String) (own : ByteArray) (rules : Rules := .distinguished) : Result Val := do read? passwordModule.get rules (← passwordModule.get.type? "PKCS5v2-1" type) own
 
 def idPbkdf2 : List Nat := [1, 2, 840, 113549, 1, 5, 12]
 def idPbes2 : List Nat := [1, 2, 840, 113549, 1, 5, 13]
@@ -58,7 +58,7 @@ def hmacOf (own : AlgorithmIdentifier) : Result Hash := do
 /-- An AlgorithmIdentifier of PKCS #5's own notation, whose parameters are a value of a type that its table may know. -/
 def passwordAlgorithm (own : Val) : Result AlgorithmIdentifier := do
   let parameters ← optional own "parameters" fun
-    | .open_ scope type own => do write passwordModule .distinguished (← form passwordModule passwordModule.fuel scope type) own
+    | .open_ scope type own => do write passwordModule.get .distinguished (← form passwordModule.get passwordModule.get.fuel scope type) own
     | own => encoded own
   return { algorithm := ← arcs (← part own "algorithm"), parameters }
 
@@ -128,7 +128,7 @@ def pbmac1Verifies (own : AlgorithmIdentifier) (password message code : ByteArra
 /-! ## Writing -/
 
 /-- A value of a type of PKCS #5's module, by DER. -/
-def writePassword (type : String) (own : Val) : Result ByteArray := writeAs passwordModule "PKCS5v2-1" type own
+def writePassword (type : String) (own : Val) : Result ByteArray := writeAs passwordModule.get "PKCS5v2-1" type own
 
 /-- "The object identifier id-PBKDF2 identifies the PBKDF2 key derivation function (Section 5.2)" (RFC 8018, A.2), with its parameters. DER leaves the function out where it is the default (X.690, 11.5). -/
 def Pbkdf2Parameters.identifier (own : Pbkdf2Parameters) : Result AlgorithmIdentifier := do
@@ -140,7 +140,7 @@ def Pbkdf2Parameters.identifier (own : Pbkdf2Parameters) : Result AlgorithmIdent
 encryption scheme may be conveyed to the party performing decryption in an AlgorithmIdentifier value" (RFC 8018, 6.2.1). -/
 def Pbes2Parameters.identifier (own : Pbes2Parameters) : Result AlgorithmIdentifier := do
   let some (cipher, _) := passwordCiphers.find? (·.2 = own.keyLength) | throw ⟨"RFC 8018, B.2.5", "AES has no key of this length"⟩
-  let iv ← writeAs algorithmModules "PKIX1Algorithms88" "FieldElement" (.octets own.iv.bytes)
+  let iv ← writeAs algorithmModules.get "PKIX1Algorithms88" "FieldElement" (.octets own.iv.bytes)
   let value := Val.components [("keyDerivationFunc", algorithmValue (← own.derivation.identifier)), ("encryptionScheme", algorithmValue { algorithm := cipher, parameters := some iv })]
   return { algorithm := idPbes2, parameters := some (← writePassword "PBES2-params" value) }
 

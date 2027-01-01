@@ -30,6 +30,7 @@ inductive SignatureAlgorithm where
   | slhDsa (set : SlhDsa.Params)
 
 /-- RSASSA-PKCS1-v1_5 by the hash function in its identifier. MD2's, `{ pkcs-1 2 }`, is not here: "the use of MD2 for new applications is discouraged" (RFC 3279, 2.1.1), and OpenSSL, as Node has it, doesn't know MD2 either. -/
+def idMd2WithRsa : List Nat := [1, 2, 840, 113549, 1, 1, 2]
 def pkcs1Algorithms : List (List Nat × Rsa.DigestAlgorithm) :=
   let id (n : Nat) : List Nat := [1, 2, 840, 113549, 1, 1, n]
   [(id 4, .md5), (id 5, .sha1), (id 14, .sha224), (id 11, .sha256), (id 12, .sha384), (id 13, .sha512), (id 15, .sha512_224), (id 16, .sha512_256)]

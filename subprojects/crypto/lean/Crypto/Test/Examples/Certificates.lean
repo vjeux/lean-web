@@ -1,5 +1,5 @@
 import Crypto.Pkix.Search
-import Crypto.Test.Examples.EdDsa
+import Crypto.Test.Examples.Octets
 
 /-!
 # The certificates that texts print
@@ -11,7 +11,6 @@ takes minutes for them, so the compiled program says whether they hold (`Crypto.
 namespace Crypto.Test.Examples.Certificates
 
 open Crypto.Pkix
-open Crypto.Test.Examples.EdDsa (octets)
 
 /-- A certificate of the text, which can be read. -/
 def holds (own : ByteArray) (check : Pkix.Certificate → Bool) : Bool := (Pkix.Certificate.read own).toOption.any check

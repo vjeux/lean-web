@@ -37,13 +37,13 @@ def ecPrivateKeyAlone (own : ByteArray) (rules : Rules := .distinguished) : Resu
   | none => throw ⟨"RFC 5915, 3", "the key has no parameters"⟩
 
 /-- The modules of a request for a certificate, PKCS #10's, and of an attribute certificate, RFC 5755's, as RFC 5912 has them, with those that they import from. -/
-def requests : Spec := specOf ["PKCS-10", "PKIXAttributeCertificate-2009", "PKIX-X400Address-2009", "PKIX-CommonTypes-2009", "AlgorithmInformation-2009", "PKIX1Explicit-2009", "PKIX1Implicit-2009", "PKIX1-PSS-OAEP-Algorithms-2009", "PKIXAlgs-2009",
+def requests : Thunk Spec := .mk fun _ => specOf ["PKCS-10", "PKIXAttributeCertificate-2009", "PKIX-X400Address-2009", "PKIX-CommonTypes-2009", "AlgorithmInformation-2009", "PKIX1Explicit-2009", "PKIX1Implicit-2009", "PKIX1-PSS-OAEP-Algorithms-2009", "PKIXAlgs-2009",
   "CryptographicMessageSyntax-2009"]
 
 /-- What stands in a block by its label, as a type and its module (RFC 7468, 4, figure 4): "Public-key certificates are encoded using the "CERTIFICATE" label" (RFC 7468, 5.1), "Certificate Revocation Lists (CRLs) are encoded using the "X509 CRL"
 label" (RFC 7468, 6), "PKCS #10 Certification Requests are encoded using the "CERTIFICATE REQUEST" label" (RFC 7468, 7), "PKCS #7 Cryptographic Message Syntax structures are encoded using the "PKCS7" label" (RFC 7468, 8), "Cryptographic Message
 Syntax structures are encoded using the "CMS" label" (RFC 7468, 9), "Attribute certificates are encoded using the "ATTRIBUTE CERTIFICATE" label" (RFC 7468, 12) and "Public keys are encoded using the "PUBLIC KEY" label" (RFC 7468, 13). -/
-def typesOfLabels : List (String × Spec × String × String) := [
+def typesOfLabels : List (String × Thunk Spec × String × String) := [
   ("CERTIFICATE", certificates, "PKIX1Explicit88", "Certificate"), ("X509 CRL", certificates, "PKIX1Explicit88", "CertificateList"), ("CERTIFICATE REQUEST", requests, "PKCS-10", "CertificationRequest"),
   ("PKCS7", messages, "CryptographicMessageSyntax2004", "ContentInfo"), ("CMS", messages, "CryptographicMessageSyntax2004", "ContentInfo"), ("PRIVATE KEY", keyModules, "AsymmetricKeyPackageModuleV1", "OneAsymmetricKey"),
   ("ENCRYPTED PRIVATE KEY", keyModules, "AsymmetricKeyPackageModuleV1", "EncryptedPrivateKeyInfo"), ("ATTRIBUTE CERTIFICATE", requests, "PKIXAttributeCertificate-2009", "AttributeCertificate"),
@@ -54,7 +54,7 @@ def typesOfLabels : List (String × Spec × String × String) := [
 "parsers must be prepared to handle unexpected data" (RFC 7468, 14). -/
 def contentsOf (own : Pem.Block) (rules : Rules := .basic) : Result Val := do
   let some (_, spec, module, type) := typesOfLabels.find? (·.1 == own.label) | throw ⟨"RFC 7468, 4", s!"nothing says what stands under the label {own.label}"⟩
-  read? spec rules (← spec.type? module type) own.octets
+  read? spec.get rules (← spec.get.type? module type) own.octets
 
 /-- The labels of blocks that have a public key. -/
 def publicLabels : List String := ["PUBLIC KEY", "RSA PUBLIC KEY", "CERTIFICATE"]

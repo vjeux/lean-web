@@ -22,7 +22,7 @@ def sequence (all : List ByteArray) : ByteArray := element 0x30 (all.foldl (· +
 def seed : ByteArray := ofNatBE 32 (2 ^ 200 + 7)
 /-- The algorithm Ed25519. -/
 def ed25519 : ByteArray := sequence [element 6 ⟨#[43, 101, 112]⟩]
-def half : ByteArray := (Ed25519.publicKey seed).getD .empty
+def half : Thunk ByteArray := .mk fun _ => (Ed25519.publicKey seed).getD .empty
 
 /-- A PrivateKeyInfo of Ed25519 with this version, this algorithm, and what comes behind the key. -/
 def info (version : UInt8) (algorithm : ByteArray := ed25519) (key : ByteArray := element 4 seed) (rest : List ByteArray := []) : ByteArray :=
@@ -30,7 +30,7 @@ def info (version : UInt8) (algorithm : ByteArray := ed25519) (key : ByteArray :
 
 /-- spec 063 FR9: versions, attributes and public keys of PKCS #8 (RFC 5958, 2; RFC 8410, 7 and A). -/
 def private_key_info_cases (_ : Unit) : Bool :=
-  let half' := element 0x81 (ByteArray.empty.push 0 ++ half)
+  let half' := element 0x81 (ByteArray.empty.push 0 ++ half.get)
   let attributes := element 0xa0 (sequence [element 6 ⟨#[43, 1]⟩, element 0x31 (element 5 .empty)])
   (privateKeyOfInfo (info 0)).toBool && (privateKeyOfInfo (info 1)).toBool && refuses (privateKeyOfInfo (info 2)) &&
   -- A public key is for the second version alone, and has to be the one of the private key.

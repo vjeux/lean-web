@@ -34,19 +34,19 @@ landing = [
   "SLH-DSA-sigVer-FIPS205-tr1", "XECDH-SSC-RFC7748", "XECDH-keyGen-RFC7748", "XECDH-keyVer-RFC7748",
 ]
 seconds = 60
-megabytes = 2048
+megabytes = 400
 
 [package.metadata.suites.cavp]
 runner = "lean-web-crypto"
 inputs = ["cavp"]
 seconds = 60
-megabytes = 2048
+megabytes = 400
 
 # What `spec-data/<text>/<version>/examples.txt` has of each text (spec 006 FR17).
 [package.metadata.suites.examples]
 runner = "lean-web-crypto"
 seconds = 60
-megabytes = 2048
+megabytes = 400
 
 # Who is asked for their answers: OpenSSL, in Node.
 [package.metadata.examples]
@@ -56,7 +56,7 @@ inputs = ["node"]
 [package.metadata.suites.held]
 runner = "lean-web-crypto"
 seconds = 60
-megabytes = 2048
+megabytes = 400
 
 # What the texts themselves print in ASN.1, read by `asn1-gen` and by the library (spec 063 FR8).
 [package.metadata.suites.modules]
@@ -71,24 +71,24 @@ inputs = [
   "rfc9654", "rfc9814", "rfc9879", "rfc9881", "rfc9909", "rfc9919", "rfc9925", "rfc9935",
 ]
 seconds = 60
-megabytes = 2048
+megabytes = 400
 
 # The keys and certificates that the texts print in PEM (spec 063 FR9, FR10).
 [package.metadata.suites.printed]
 runner = "lean-web-crypto"
 inputs = ["rfc7468", "rfc8410", "rfc9879", "rfc9881", "rfc9909", "rfc9935"]
 seconds = 60
-megabytes = 2048
+megabytes = 400
 
 [package.metadata.suites.wycheproof]
 runner = "lean-web-crypto"
 inputs = ["wycheproof"]
 seconds = 30
-megabytes = 2048
+megabytes = 400
 
 # Paths of certificates (spec 063 FR4, FR10 to FR12): x509-limbo, with the registries of the Public Suffix List for its wildcards, and PKITS, whose tests stand in a PDF.
 [package.metadata.suites.x509]
 runner = "lean-web-crypto"
 inputs = ["x509-limbo", "pkits", "public-suffix-list", "adobe-core14-metrics", "adobe-glyph-list", "encoding"]
 seconds = 60
-megabytes = 2048
+megabytes = 400

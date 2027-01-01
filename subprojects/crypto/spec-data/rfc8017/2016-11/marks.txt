@@ -614,6 +614,8 @@
   Errors: "message too long"; "label too long"
 7.1.1/9 Crypto.Rsa.oaepEncrypt
   Assumption: RSA public key (n, e) is valid
+7.1.1/12 Crypto.Hash
+  a. If the length of L is greater than the input limitation for the hash
 7.1.1/13 Crypto.Rsa.oaepEncode
   b. If mLen > k - 2hLen - 2, output "message too long" and stop.
 7.1.1/15 Crypto.Rsa.oaepEncode
@@ -696,6 +698,8 @@
   Steps:
 7.1.2/10 Crypto.Rsa.oaepDecrypt
   1. Length checking:
+7.1.2/11 Crypto.Hash
+  a. If the length of L is greater than the input limitation for the hash
 7.1.2/12 Crypto.Rsa.oaepDecrypt
   b. If the length of the ciphertext C is not k octets, output "decryption
 7.1.2/13 Crypto.Rsa.oaepDecrypt
@@ -1258,6 +1262,8 @@
   EM encoded message, an octet string of length emLen = \ceil (emBits/8)
 9.1.1/8 Crypto.Rsa.pssEncode
   Errors: "Encoding error"; "message too long" Steps:
+9.1.1/10 Crypto.Hash
+  If the length of M is greater than the input limitation for the hash
 9.1.1/12 Crypto.Rsa.pssEncode
   Let mHash = Hash(M), an octet string of length hLen.
 9.1.1/14 Crypto.Rsa.pssEncode
@@ -1304,6 +1310,8 @@
   Output: "consistent" or "inconsistent"
 9.1.2/7 Crypto.Rsa.pssOpen, Crypto.Rsa.pssVerifyEncoding
   Steps:
+9.1.2/9 Crypto.Hash
+  If the length of M is greater than the input limitation for the hash
 9.1.2/11 Crypto.Rsa.pssOpen, Crypto.Rsa.pssVerifyEncoding
   Let mHash = Hash(M), an octet string of length hLen.
 9.1.2/13 Crypto.Rsa.pssOpen, Crypto.Rsa.pssVerifyEncoding
@@ -1360,6 +1368,8 @@
   Apply the hash function to the message M to produce a hash value H:
 9.2/13 Crypto.Rsa.pkcs1Encode
   H = Hash(M).
+9.2/14 Crypto.Hash
+  If the hash function outputs "message too long", output "message too
 9.2/16 Crypto.Rsa.pkcs1Encode
   Encode the algorithm ID for the hash function and the hash value into an
 9.2/17 Crypto.Rsa.pkcs1Encode
@@ -1418,12 +1428,48 @@ A.1.1/4 Crypto.Pkix.publicKeyOf
   o modulus is the RSA modulus n.
 A.1.1/5 Crypto.Pkix.publicKeyOf
   o publicExponent is the RSA public exponent e.
+A.1.2/1 Crypto.Pkix.rsaPrivateKeyOf, Crypto.Pkix.writeRsaPrivateKey
+  An RSA private key should be represented with the ASN.1 type
 A.1.2/3 head
   The fields of type RSAPrivateKey have the following meanings:
+A.1.2/4 Crypto.Pkix.rsaPrivateKeyOf, Crypto.Pkix.writeRsaPrivateKey
+  o version is the version number, for compatibility with future revisions
+A.1.2/6 Crypto.Pkix.rsaPrivateKeyOf, Crypto.Pkix.writeRsaPrivateKey
+  Version ::= INTEGER { two-prime(0), multi(1) } (CONSTRAINED BY {--
+A.1.2/7 Crypto.Pkix.rsaPrivateKeyOf, Crypto.Pkix.writeRsaPrivateKey
+  o modulus is the RSA modulus n.
+A.1.2/8 Crypto.Pkix.rsaPrivateKeyOf, Crypto.Pkix.writeRsaPrivateKey
+  o publicExponent is the RSA public exponent e.
+A.1.2/9 Crypto.Pkix.rsaPrivateKeyOf, Crypto.Pkix.writeRsaPrivateKey
+  o privateExponent is the RSA private exponent d.
+A.1.2/10 Crypto.Pkix.rsaPrivateKeyOf, Crypto.Pkix.writeRsaPrivateKey
+  o prime1 is the prime factor p of n.
+A.1.2/11 Crypto.Pkix.rsaPrivateKeyOf, Crypto.Pkix.writeRsaPrivateKey
+  o prime2 is the prime factor q of n.
+A.1.2/12 Crypto.Pkix.rsaPrivateKeyOf, Crypto.Pkix.writeRsaPrivateKey
+  o exponent1 is d mod (p - 1).
+A.1.2/13 Crypto.Pkix.rsaPrivateKeyOf, Crypto.Pkix.writeRsaPrivateKey
+  o exponent2 is d mod (q - 1).
+A.1.2/14 Crypto.Pkix.rsaPrivateKeyOf, Crypto.Pkix.writeRsaPrivateKey
+  o coefficient is the CRT coefficient q^(-1) mod p.
+A.1.2/15 Crypto.Pkix.rsaPrivateKeyOf, Crypto.Pkix.writeRsaPrivateKey
+  o otherPrimeInfos contains the information for the additional primes r_3,
 A.1.2/19 head
   The fields of type OtherPrimeInfo have the following meanings:
+A.1.2/20 Crypto.Pkix.rsaPrivateKeyOf, Crypto.Pkix.writeRsaPrivateKey
+  o prime is a prime factor r_i of n, where i >= 3.
+A.1.2/21 Crypto.Pkix.rsaPrivateKeyOf, Crypto.Pkix.writeRsaPrivateKey
+  o exponent is d_i = d mod (r_i - 1).
+A.1.2/22 Crypto.Pkix.rsaPrivateKeyOf, Crypto.Pkix.writeRsaPrivateKey
+  o coefficient is the CRT coefficient t_i = (r_1 * r_2 * ...
+A.1.2/23 Crypto.Pkix.rsaPrivateKeyOf, Crypto.Pkix.writeRsaPrivateKey
+  * r_(i-1))^(-1) mod r_i.
 A.1.2/24 reader
   Note: It is important to protect the RSA private key against both
+A.1.2/25 reader
+  Techniques for such protection are outside the scope of this document.
+A.1.2/26 reader
+  Methods for storing and distributing private keys and other cryptographic
 A.2/1 reader
   This section defines object identifiers for the encryption and signature
 A.2/2 reader
@@ -1464,6 +1510,10 @@ A.2.1/28 head
   o The default label is an empty string (so that lHash will contain the
 A.2.1/31 head
   If all of the default values of the fields in RSAES-OAEP-params are used,
+A.2.2/1 Crypto.Pkix.rsaEncryption, Crypto.Pkix.publicKeyOf, Crypto.Pkix.privateKeyOfInfo
+  The object identifier rsaEncryption (see Appendix A.1) identifies the
+A.2.2/2 Crypto.Pkix.rsaEncryption, Crypto.Pkix.publicKeyOf, Crypto.Pkix.privateKeyOfInfo
+  The parameters field associated with this OID in a value of type
 A.2.2/3 reader
   This is the same as in PKCS #1 v1.5.
 A.2.3/1 Crypto.Pkix.idRsassaPss
@@ -1588,6 +1638,12 @@ B.1/20 Crypto.Rsa.DigestAlgorithm.sha512_224
   id-sha512-224 OBJECT IDENTIFIER ::= { joint-iso-itu-t (2) country (16) us
 B.1/21 Crypto.Rsa.DigestAlgorithm.sha512_256
   id-sha512-256 OBJECT IDENTIFIER ::= { joint-iso-itu-t (2) country (16) us
+B.1/22 Crypto.Pkix.digestOf, Crypto.Pkix.digestIdentifier
+  The parameters field associated with these OIDs in a value of type
+B.1/23 Crypto.Pkix.digestOf
+  The parameters field associated with id-md2 and id-md5 in a value of type
+B.1/24 Crypto.Pkix.digestOf
+  The parameters field associated with id-sha1, id-sha224, id-sha256,
 B.1/25 reader
   This is to align with the definitions originally promulgated by NIST.
 B.1/26 Crypto.Pkix.digestOf
@@ -1690,6 +1746,18 @@ C/9 reader
   -- ============================ -- Basic object identifiers --
 C/11 reader
   -- -- When rsaEncryption is used in an AlgorithmIdentifier,
+C/12 Crypto.Pkix.rsaEncryption, Crypto.Pkix.publicKeyOf, Crypto.Pkix.privateKeyOfInfo
+  -- the parameters MUST be present and MUST be NULL. -- rsaEncryption
+C/13 Crypto.Pkix.oaepParametersOf
+  -- -- When id-RSAES-OAEP is used in an AlgorithmIdentifier, the --
+C/14 Crypto.Pkix.oaepParametersOf
+  -- -- When id-pSpecified is used in an AlgorithmIdentifier, the --
+C/15 Crypto.Pkix.signatureAlgorithmOf, Crypto.Pkix.pssParametersOf
+  -- -- When id-RSASSA-PSS is used in an AlgorithmIdentifier, the --
+C/16 Crypto.Pkix.wrongAlgorithm, Crypto.Pkix.pkcs1Algorithms
+  -- -- When the following OIDs are used in an AlgorithmIdentifier, -- the
+C/21 Crypto.Pkix.maskHashOf, Crypto.Pkix.maskIdentifier
+  -- -- When id-mgf1 is used in an AlgorithmIdentifier, the parameters --
 C/22 reader
   -- ================ -- Useful types -- ================
 C/24 reader
@@ -1698,10 +1766,18 @@ C/26 reader
   -- ============== -- Algorithms -- ==============
 C/27 reader
   -- -- Allowed EME-OAEP and EMSA-PSS digest algorithms.
+C/30 Crypto.Pkix.digestOf
+  -- When id-md2 and id-md5 are used in an AlgorithmIdentifier, the --
+C/31 Crypto.Pkix.digestOf, Crypto.Pkix.writePss
+  -- When id-sha1, id-sha224, id-sha256, id-sha384, id-sha512, --
+C/32 Crypto.Rsa.digestInfo
+  -- Exception: When formatting the DigestInfoValue in EMSA-PKCS1-v1_5 --
 C/42 reader
   -- -- This identifier means that the label L is an empty string, so the
 C/46 reader
   -- =================== -- Main structures -- ===================
+C/48 Crypto.Pkix.rsaPrivateKeyOf, Crypto.Pkix.writeRsaPrivateKey
+  -- -- Representation of RSA private key with information for the CRT --
 C/52 reader
   -- -- Identifier for default RSAES-OAEP algorithm identifier. -- The DER
 C/55 reader

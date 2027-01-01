@@ -221,8 +221,8 @@ def qualifierOf (own : Val) : Result Qualifier := do
       | .choice "bmpString" (.octets own) => if own.size % 2 = 0 then some (.bmp, (List.range (own.size / 2)).map fun i => 256 * own[2 * i]!.toNat + own[2 * i + 1]!.toNat) else none
       | _ => none
     let notice : Option Qualifier := do
-      let type ← (certificates.type? "PKIX1Implicit88" "UserNotice").toOption
-      let notice ← (read? certificates .distinguished type value).toOption
+      let type ← (certificates.get.type? "PKIX1Implicit88" "UserNotice").toOption
+      let notice ← (read? certificates.get .distinguished type value).toOption
       let reference ← match notice.component? "noticeRef" with
         | none => some none
         | some one => do some (some ((← text (← one.component? "organization")).2, ← ((part one "noticeNumbers") >>= each integer).toOption))
@@ -302,7 +302,7 @@ def Extension.content? (own : Extension) : Option (Result Content) :=
     if type = "NULL" then if own.value == nullParameters then make .null else .error ⟨"RFC 9608, 2", "the extension has something in it"⟩
     else match readAs type own.value >>= make with
       | .ok content => .ok content
-      | .error why => if own.isCritical then .error why else (readAs type own.value (spec := extendedCertificates) >>= make).mapError fun _ => why
+      | .error why => if own.isCritical then .error why else (readAs type own.value (spec := extendedCertificates.get) >>= make).mapError fun _ => why
 
 /-! ## Certificates -/
 
