@@ -5,7 +5,7 @@ import Wasm.Nans
 # The operators, with their results by number
 
 The operators are those of the source, which gives a list of what each can give. Where that list is long, it is not made here: with a NaN whose payload is not canonical an operator can give every arithmetic NaN, and a relaxed
-truncation out of its range every number. `Wasm.Test.OpenResults` has the theorems that these are the same results (spec 016 FR3, FR10, FR16).
+truncation out of its range every number. `Wasm.Operators.Open` has the theorems that these are the same results (spec 016 FR3, FR10, FR16).
 -/
 
 namespace Wasm.Machine

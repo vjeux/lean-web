@@ -1,4 +1,4 @@
-import Wasm.Test.Numbers
+import Wasm.Operators.Bounds
 import Wasm.Test.TextReading
 import Wasm.Tactic.Compute
 import Wasm.Gen.TextModules

@@ -1,7 +1,7 @@
 import Wasm.Utf8
 import Wasm.Gen.ExecutionInstructions
 import Wasm.Gen.TextValues
-import Wasm.Test.Numbers
+import Wasm.Operators.Bounds
 import Wasm.Tactic.Compute
 
 /-!

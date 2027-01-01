@@ -17,76 +17,109 @@ def blockShape (home : Instance) : BlockType → Option (Nat × Nat)
     | _ => none
 
 /-- Into a block whose label takes `arity` values, with `params` values of the stack in it. -/
-def enter (c : Config) (params arity : Nat) (again body : List Instr) (handler : Handler := .none) : Next :=
+def enter (c : Config) (params arity : Nat) (again body : List Instr) (handler : Handler := .none) : Option Next := do
   let f := c.frame
-  .step { c with frame := { f with blocks := ⟨arity, again, f.vals.drop params, f.code, handler⟩ :: f.blocks, vals := f.vals.take params, code := body } }
+  let (taken, below) ← split params f.vals
+  some (.step { c with frame := { f with blocks := ⟨arity, again, below, f.code, handler⟩ :: f.blocks, vals := taken, code := body } })
 
-/-- The end of a function: its results are on the stack of the one that called it. -/
-def leave (c : Config) (results : List Val) : Next :=
+/-- Back to the function that called this one, with these values on its stack. The outermost one has nowhere to go back to. -/
+def leave (c : Config) (results : List Val) : Option Next :=
   match c.callers with
-  | [] => .done c.store (.values results.reverse)
-  | f :: callers => .step { c with frame := { f with vals := results ++ f.vals }, callers := callers, depth := c.depth - 1 }
+  | [] => none
+  | f :: callers => some (.step { c with frame := { f with vals := results ++ f.vals }, callers := callers, depth := c.depth - 1 })
+
+/-- So many values for a way out of these blocks, and what is left. All values in them go along on it, so where the innermost block has too few, those below it are taken. -/
+def taking (n : Nat) (vals : List Val) (left : List Block) : Option (List Val × List Val) :=
+  match split n vals with
+  | some taken => some taken
+  | none => split n (vals ++ left.flatMap (·.below))
 
 /-- To the label `l`. The label behind the last one is the function itself. -/
-def branch (c : Config) (l : Nat) (vals : List Val) : Option Next :=
+def branch (c : Config) (l : Nat) : Option Next := do
   let f := c.frame
   match f.blocks.drop l with
-  | b :: blocks => some (.step { c with frame := { f with blocks := blocks, vals := vals.take b.arity ++ b.below, code := b.again ++ b.rest } })
-  | [] => if l = f.blocks.length then some (leave c (vals.take f.arity)) else none
+  | b :: blocks => do
+    let (taken, _) ← taking b.arity f.vals (f.blocks.take l)
+    some (.step { c with frame := { f with blocks := blocks, vals := taken ++ b.below, code := b.again ++ b.rest } })
+  | [] => if l = f.blocks.length then do leave c (← taking f.arity f.vals f.blocks).1 else none
 
 /-- A call of the function at an address, whose arguments are on the stack. `tail` is a call in the place of the function that makes it. -/
 def call (P : Profile) (c : Config) (a : FuncAddr) (vals : List Val) (tail : Bool) : Option Next := do
   let f ← c.store.funcs[a]?
-  let arguments := vals.take f.params
-  let below := vals.drop f.params
+  let (arguments, below) ← if tail then taking f.params vals c.frame.blocks else split f.params vals
   match f.code with
   | .HOSTFUNC name =>
-    let c := c.put below
-    -- What a tail call to the host gives is what the function gives.
-    some (.host name arguments.reverse (if tail then { c with frame := { c.frame with vals := [], blocks := [], code := [.RETURN] } } else c))
+    if tail then match c.callers with
+      | [] => none
+      -- A tail call to the host is one from the caller: the function is gone.
+      | g :: callers => some (.host name arguments.reverse { c with frame := g, callers := callers, depth := c.depth - 1 })
+    else some (.host name arguments.reverse (c.put below))
   | .FUNC _ locals body =>
     let home ← c.store.instances[f.home]?
     let more ← locals.mapM fun l => Spec.default_ l.valtype
     let frame : Frame := { arity := f.results, locals := arguments.reverse.toArray.map some ++ more.toArray, home := home, code := body }
-    if tail then some (.step { c with frame := frame })
+    if tail then if c.callers.isEmpty then none else some (.step { c with frame := frame })
     else if exceeds (c.depth + 1) P.frames then some (.done c.store .exhausted)
     else some (.step { c with frame := frame, callers := { c.frame with vals := below } :: c.callers, depth := c.depth + 1 })
 
+/-- The fields of an exception that has the tag `x`. -/
+def fieldsIf (tags : Array TagAddr) (e : Option Exn) (x : TagIdx) : Option (List Val) := do
+  let e ← e
+  let t ← tags[x.toNat]?
+  if e.tag = t then some e.fields else none
+
 /-- The clause of a handler that takes an exception: its label, and what a branch there takes along. -/
-def clauseFor (tags : Array TagAddr) (a : ExnAddr) (e : Exn) : List Catch → Option (Nat × List Val)
+def clauseFor (tags : Array TagAddr) (a : ExnAddr) (e : Option Exn) : List Catch → Option (Nat × List Val)
   | [] => none
-  | .CATCH x l :: cs => if tags[x.toNat]? = some e.tag then some (l.toNat, e.fields.reverse) else clauseFor tags a e cs
-  | .CATCH_REF x l :: cs => if tags[x.toNat]? = some e.tag then some (l.toNat, .REF_EXN_ADDR a :: e.fields.reverse) else clauseFor tags a e cs
+  | .CATCH x l :: cs => match fieldsIf tags e x with
+    | some vs => some (l.toNat, vs.reverse)
+    | none => clauseFor tags a e cs
+  | .CATCH_REF x l :: cs => match fieldsIf tags e x with
+    | some vs => some (l.toNat, .REF_EXN_ADDR a :: vs.reverse)
+    | none => clauseFor tags a e cs
   | .CATCH_ALL l :: _ => some (l.toNat, [])
   | .CATCH_ALL_REF l :: _ => some (l.toNat, [.REF_EXN_ADDR a])
 
 /-- The clause of a legacy `try` that takes an exception: the values that it begins with, and its instructions. -/
-def legacyFor (tags : Array TagAddr) (e : Exn) : List Clause → Option (List Val × List Instr)
+def legacyFor (tags : Array TagAddr) (e : Option Exn) : List Clause → Option (List Val × List Instr)
   | [] => none
-  | .CATCH x body :: cs => if tags[x.toNat]? = some e.tag then some (e.fields.reverse, body) else legacyFor tags e cs
+  | .CATCH x body :: cs => match fieldsIf tags e x with
+    | some vs => some (vs.reverse, body)
+    | none => legacyFor tags e cs
   | .CATCH_ALL body :: _ => some ([], body)
 
 /-- Out of the innermost block or function with an exception, or to the clause of its handler. The label of a clause of a `try_table` is one outside of the block. A clause of a legacy `try` runs inside of the
 block, whose handler from then on is the exception that was caught; and `delegate` leaves so many blocks more. -/
-def throwing (c : Config) (a : ExnAddr) : Option Next := do
-  let e ← c.store.exns[a]?
+def throwing (c : Config) (a : ExnAddr) : Option Next :=
   let f := c.frame
-  let again : List Instr := [.REF_EXN_ADDR a, .THROW_REF]
   match f.blocks with
-  | b :: blocks =>
-    let on (blocks : List Block) : Option Next := some (.step { c with frame := { f with blocks := blocks, vals := [], code := again } })
-    match b.handler with
+  | b :: blocks => match b.handler with
     | .none | .caught _ => on blocks
-    | .table cs => match clauseFor f.home.tags a e cs with
-      | some (l, vals) => branch { c with frame := { f with blocks := blocks, vals := b.below, code := b.rest } } l vals
-      | none => on blocks
-    | .legacy cs => match legacyFor f.home.tags e cs with
+    | .table cs => caughtBy cs b blocks
+    | .legacy cs => match legacyFor f.home.tags c.store.exns[a]? cs with
       | some (vals, body) => some (.step { c with frame := { f with blocks := { b with handler := .caught a } :: blocks, vals := vals, code := body } })
       | none => on blocks
-    | .delegate l => on (blocks.drop l)
+    | .delegate l =>
+      if l.toNat = 0 then on blocks else match blocks.drop (l.toNat - 1) with
+      | b' :: blocks' => match b'.handler with
+        -- The clauses of a `try_table` are outside of its label.
+        | .table cs => caughtBy cs b' blocks'
+        | _ => on blocks'
+      -- One more label is that of the function, out of which the exception goes.
+      | [] => if l.toNat = blocks.length + 1 then out else none
   | [] => match c.callers with
     | [] => some (.done c.store (.exception a))
-    | g :: callers => some (.step { c with frame := { g with vals := [], code := again }, callers := callers, depth := c.depth - 1 })
+    | _ => out
+where
+  /-- On its way in these blocks. -/
+  on (blocks : List Block) : Option Next := some (.step { c with frame := { c.frame with blocks := blocks, vals := [], code := [.REF_EXN_ADDR a, .THROW_REF] } })
+  /-- At the clauses of the block `b`, which is in these. -/
+  caughtBy (cs : List Catch) (b : Block) (blocks : List Block) : Option Next := match clauseFor c.frame.home.tags a c.store.exns[a]? cs with
+    | some (l, vals) => branch { c with frame := { c.frame with blocks := blocks, vals := vals ++ b.below, code := b.rest } } l
+    | none => on blocks
+  out : Option Next := match c.callers with
+    | [] => none
+    | g :: callers => some (.step { c with frame := { g with vals := [], code := [.REF_EXN_ADDR a, .THROW_REF] }, callers := callers, depth := c.depth - 1 })
 
 /-- What an instruction does that only computes. -/
 def compute (P : Profile) (i : Instr) (c : Config) : Option Next := do
@@ -102,11 +135,14 @@ def callee (c : Config) (x : Idx) (tu : TypeUse) (v : Val) : Option (Except Trap
   match (← c.store.tables[a]?).refs[i]? with
   | none => some (.error (.undefinedElement i))
   | some .REF_NULL_ADDR => some (.error (.uninitializedElement i))
-  | some r => do
-    let dt ← Types.closeUse c.frame.home.types tu
-    match r with
-    | .REF_FUNC_ADDR a => some (if hasRefType c.store r (.REF none dt.toHeapType) then .ok a else .error .signature)
-    | _ => some (.error .signature)
+  | some r =>
+    if c.isOf r (.REF (some .NULL) tu.toHeapType) then match r with
+      | .REF_FUNC_ADDR a => some (.ok a)
+      | _ => none
+    else some (.error .signature)
+
+/-- Whether a null that is called is of the type of the call. -/
+def nullIs (c : Config) (tu : TypeUse) : Bool := c.isOf .REF_NULL_ADDR (.REF (some .NULL) tu.toHeapType)
 
 /-- Which function has the rules of an instruction. -/
 inductive Family where
@@ -129,23 +165,25 @@ def exec (P : Profile) (i : Instr) (c : Config) : Option Next := do
   | .UNREACHABLE, _ => c.trap .unreachable
   | .DROP, _ :: vs => some (.step (c.put vs))
   | .SELECT _, .CONST .I32 n :: v_2 :: v_1 :: vs => some (.step (c.put ((if n.toNat ≠ 0 then v_1 else v_2) :: vs)))
-  | .BLOCK bt body, _ => do let (m, n) ← blockShape f.home bt; some (enter c m n [] body)
-  | .LOOP bt body, _ => do let (m, _) ← blockShape f.home bt; some (enter c m m [.LOOP bt body] body)
-  | .IF_ELSE bt first second, .CONST .I32 n :: vs => do let (m, k) ← blockShape f.home bt; some (enter (c.put vs) m k [] (if n.toNat ≠ 0 then first else second))
-  | .TRY_TABLE bt cs body, _ => do let (m, n) ← blockShape f.home bt; some (enter c m n [] body (.table cs))
-  | .TRY bt body cs, _ => do let (m, n) ← blockShape f.home bt; some (enter c m n [] body (.legacy cs))
-  | .TRY_DELEGATE bt body l, _ => do let (m, n) ← blockShape f.home bt; some (enter c m n [] body (.delegate l.toNat))
-  | .BR l, vs => branch c l.toNat vs
-  | .BR_IF l, .CONST .I32 n :: vs => if n.toNat ≠ 0 then branch c l.toNat vs else some (.step (c.put vs))
-  | .BR_TABLE ls l, .CONST .I32 n :: vs => branch c ((ls[n.toNat]?).getD l).toNat vs
-  | .BR_ON_NULL l, v :: vs => if v = .REF_NULL_ADDR then branch c l.toNat vs else some (.step c)
-  | .BR_ON_NON_NULL l, v :: vs => if v = .REF_NULL_ADDR then some (.step (c.put vs)) else branch c l.toNat (v :: vs)
-  | .BR_ON_CAST l _ rt, v :: _ => do if hasRefType c.store (← ref? v) (← Types.closeRef f.home.types rt) then branch c l.toNat f.vals else some (.step c)
-  | .BR_ON_CAST_FAIL l _ rt, v :: _ => do if hasRefType c.store (← ref? v) (← Types.closeRef f.home.types rt) then some (.step c) else branch c l.toNat f.vals
-  | .RETURN, vs => some (leave c (vs.take f.arity))
+  | .BLOCK bt body, _ => do let (m, n) ← blockShape f.home bt; enter c m n [] body
+  | .LOOP bt body, _ => do let (m, _) ← blockShape f.home bt; enter c m m [.LOOP bt body] body
+  | .IF_ELSE bt first second, .CONST .I32 n :: vs => do let (m, k) ← blockShape f.home bt; enter (c.put vs) m k [] (if n.toNat ≠ 0 then first else second)
+  | .TRY_TABLE bt cs body, _ => do let (m, n) ← blockShape f.home bt; enter c m n [] body (.table cs)
+  | .TRY bt body cs, _ => do let (m, n) ← blockShape f.home bt; enter c m n [] body (.legacy cs)
+  | .TRY_DELEGATE bt body l, _ => do let (m, n) ← blockShape f.home bt; enter c m n [] body (.delegate l)
+  | .BR l, _ => branch c l.toNat
+  | .BR_IF l, .CONST .I32 n :: vs => if n.toNat ≠ 0 then branch (c.put vs) l.toNat else some (.step (c.put vs))
+  | .BR_TABLE ls l, .CONST .I32 n :: vs => branch (c.put vs) ((ls[n.toNat]?).getD l).toNat
+  | .BR_ON_NULL l, v :: vs => if v = .REF_NULL_ADDR then branch (c.put vs) l.toNat else some (.step c)
+  | .BR_ON_NON_NULL l, v :: vs => if v = .REF_NULL_ADDR then some (.step (c.put vs)) else branch c l.toNat
+  | .BR_ON_CAST l _ rt, v :: _ => do if c.isOf (← ref? v) rt then branch c l.toNat else some (.step c)
+  | .BR_ON_CAST_FAIL l _ rt, v :: _ => do if c.isOf (← ref? v) rt then some (.step c) else branch c l.toNat
+  | .RETURN, vs => do leave c (← taking f.arity vs f.blocks).1
   | .CALL x, vs => do call P c (← f.home.funcs[x.toNat]?) vs false
   | .RETURN_CALL x, vs => do call P c (← f.home.funcs[x.toNat]?) vs true
-  | .CALL_REF _, .REF_NULL_ADDR :: _ | .RETURN_CALL_REF _, .REF_NULL_ADDR :: _ => c.trap .nullFunction
+  | .CALL_REF _, .REF_NULL_ADDR :: _ => c.trap .nullFunction
+  -- A tail call is one out of a function, also of null.
+  | .RETURN_CALL_REF _, .REF_NULL_ADDR :: _ => if c.callers.isEmpty then none else c.trap .nullFunction
   | .CALL_REF _, .REF_FUNC_ADDR a :: vs => call P c a vs false
   | .RETURN_CALL_REF _, .REF_FUNC_ADDR a :: vs => call P c a vs true
   | .CALL_INDIRECT x tu, v :: vs => do match ← callee c x tu v with
@@ -153,13 +191,15 @@ def exec (P : Profile) (i : Instr) (c : Config) : Option Next := do
     | .error why => c.trap why
   | .RETURN_CALL_INDIRECT x tu, v :: vs => do match ← callee c x tu v with
     | .ok a => call P c a vs true
+    | .error (.uninitializedElement i) => if c.callers.isEmpty && nullIs c tu then none else c.trap (.uninitializedElement i)
     | .error why => c.trap why
   | .THROW x, vs => do
     let tag ← f.home.tags[x.toNat]?
     let n ← match Types.expand (← c.store.tags[tag]?) with
-      | some (.FUNC ts _) => some ts.length
+      | some (.FUNC ts []) => some ts.length
       | _ => none
-    let c' := { c with store := { c.store with exns := c.store.exns.push ⟨tag, (vs.take n).reverse⟩ } }
+    let (fields, _) ← split n vs
+    let c' := { c with store := { c.store with exns := c.store.exns.push ⟨tag, fields.reverse⟩ } }
     throwing c' c.store.exns.size
   | .THROW_REF, .REF_NULL_ADDR :: _ => c.trap .nullException
   | .THROW_REF, .REF_EXN_ADDR a :: _ => throwing c a
@@ -176,12 +216,12 @@ def exec (P : Profile) (i : Instr) (c : Config) : Option Next := do
   | .REF_EXN_ADDR a, vs => some (.step (c.put (.REF_EXN_ADDR a :: vs)))
   | .REF_FUNC_ADDR a, vs => some (.step (c.put (.REF_FUNC_ADDR a :: vs)))
   | .LOCAL_GET x, vs => do some (.step (c.put ((← (← f.locals[x.toNat]?)) :: vs)))
-  | .LOCAL_SET x, v :: vs => some (.step { c with frame := { f with vals := vs, locals := f.locals.set! x.toNat (some v) } })
-  | .LOCAL_TEE x, v :: vs => some (.step { c with frame := { f with vals := v :: vs, locals := f.locals.set! x.toNat (some v) } })
+  | .LOCAL_SET x, v :: vs => if x.toNat < f.locals.size then some (.step { c with frame := { f with vals := vs, locals := f.locals.set! x.toNat (some v) } }) else none
+  | .LOCAL_TEE x, v :: vs => if x.toNat < f.locals.size then some (.step { c with frame := { f with vals := v :: vs, locals := f.locals.set! x.toNat (some v) } }) else none
   | .GLOBAL_GET x, vs => do some (.step (c.put ((← c.store.globals[← f.home.globals[x.toNat]?]?).VALUE :: vs)))
   | .GLOBAL_SET x, v :: vs => do
     let a ← f.home.globals[x.toNat]?
-    some (.step ((c.put vs).mapGlobals (·.modify a fun ⟨type, _⟩ => ⟨type, v⟩)))
+    if a < c.store.globals.size then some (.step ((c.put vs).mapGlobals (·.modify a fun ⟨type, _⟩ => ⟨type, v⟩))) else none
   | i, _ => match family i with
     | .memory => memory P i c
     | .table => tables P i c
@@ -206,6 +246,7 @@ def next (P : Profile) (c : Config) : Next :=
     | none => .stuck (nameOf i)
   | [] => match f.blocks with
     | b :: blocks => .step { c with frame := { f with blocks := blocks, vals := f.vals ++ b.below, code := b.rest } }
-    | [] => leave c f.vals
+    | [] => if c.callers.isEmpty then .done c.store (.values f.vals.reverse)
+      else if f.vals.length = f.arity then (leave c f.vals).getD (.stuck "the end of a function") else .stuck "the end of a function"
 
 end Wasm.Machine

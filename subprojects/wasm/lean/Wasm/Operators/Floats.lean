@@ -1,9 +1,9 @@
-import Wasm.Test.Sentences
+import Wasm.Operators.Integers
 
 /-!
 # What the sentences of the chapter on numerics claim of the operations on floating-point numbers
 
-Which operations give a NaN, that each gives something, and that each is rounded once. `Wasm.Test.Sentences` says what this is for.
+Which operations give a NaN, that each gives something, and that each is rounded once. `Wasm.Operators.Integers` says what this is for.
 -/
 
 namespace Wasm.Sentences

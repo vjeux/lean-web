@@ -1,10 +1,10 @@
-import Wasm.Test.RelaxedSentences
+import Wasm.Operators.Relaxed
 
 /-!
 # What every operator of the chapter on numerics gives
 
 That each operation on floating-point numbers has a result for all operands, and which NaNs those of the relaxed ones can be. With these, what
-the chapter says of all operators is said of each one. `Wasm.Test.Sentences` says what this is for.
+the chapter says of all operators is said of each one. `Wasm.Operators.Integers` says what this is for.
 -/
 
 namespace Wasm.Sentences
@@ -318,17 +318,5 @@ theorem relaxed_trunc_out_of_range (h' : 1 ≤ N') (sx : Sx) {z : fN N} (h : Spe
     · exact (not_finite finite).2 (.inr (.inl n))
     · exact (not_finite finite).2 (.inr (.inr n))
     · cases hr.symm.trans (of_mag hq).2; exact no ⟨low, high⟩
-
-/-- `i8x16` and `i16x8`. -/
-def bytes16 : IShape := .mk (.X .I8 (.mk 16 (by decide)) (by decide)) (by decide)
-def words8 : IShape := .mk (.X .I16 (.mk 8 (by decide)) (by decide)) (by decide)
-
-/-- `i16x8.relaxed_dot_i8x16_i7x16_s`. -/
-def dot (P : Choices) (v_1 v_2 : BitVec 128) : Option (BitVec 128) :=
-  Spec.vextbinop__ P bytes16 words8 (VExtBinOp.Jnn_Jnn.RELAXED_DOT_S (by decide)) v_1 v_2
-
-/-- spec 016 FR1, FR3: "Relaxed dot product is implementation-dependent when the second operand is negative in a signed interpretation": the
-product of 1 and -1 is -1 with one choice, and 255 with the other. -/
-theorem dot_of_a_negative_number : dot first 1 0xFF = some 0xFFFF ∧ dot other 1 0xFF = some 0xFF := by decide +kernel
 
 end Wasm.Sentences

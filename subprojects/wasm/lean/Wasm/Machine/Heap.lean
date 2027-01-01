@@ -38,6 +38,16 @@ def arrayLength (c : Config) (a : Nat) : Option Nat := c.store.arrays[a]?.map (�
 
 end Config
 
+/-- The fields that a storage type of this kind has, which are packed or not. -/
+def hasKind : StorageType → FieldVal → Bool
+  | .I8, .PACK .I8 _ | .I16, .PACK .I16 _ => true
+  | .I8, _ | .I16, _ | _, .PACK .. => false
+  | _, _ => true
+
+def isPacked : StorageType → Bool
+  | .I8 | .I16 => true
+  | _ => false
+
 /-- The default value of a field. -/
 def defaultField (zt : StorageType) : Option FieldVal := do Spec.packfield_ zt (← (← Spec.default_ (Spec.unpack zt)))
 
@@ -48,15 +58,14 @@ def fieldsAt (bytes : ByteArray) (j n : Nat) (zt : StorageType) (size : Nat) : O
 /-- The instructions on references, structures and arrays. -/
 def heap (i : Instr) (c : Config) : Option Next := do
   let home := c.frame.home
-  let isType (r : Ref) (rt : RefType) : Option Bool := do some (hasRefType c.store r (← Types.closeRef home.types rt))
   match i, c.frame.vals with
   | .REF_NULL _, vs => some (.step (c.put (.REF_NULL_ADDR :: vs)))
   | .REF_FUNC x, vs => do some (.step (c.put (.REF_FUNC_ADDR (← home.funcs[x.toNat]?) :: vs)))
-  | .REF_IS_NULL, v :: vs => some (.step (c.put (bool (v == .REF_NULL_ADDR) :: vs)))
-  | .REF_AS_NON_NULL, v :: _ => if v = .REF_NULL_ADDR then c.trap .nullReference else some (.step c)
-  | .REF_EQ, v_2 :: v_1 :: vs => some (.step (c.put (bool (v_1 == v_2) :: vs)))
-  | .REF_TEST rt, v :: vs => do some (.step (c.put (bool (← isType (← ref? v) rt) :: vs)))
-  | .REF_CAST rt, v :: _ => do if ← isType (← ref? v) rt then some (.step c) else c.trap .cast
+  | .REF_IS_NULL, v :: vs => if isRef v then some (.step (c.put (bool (v == .REF_NULL_ADDR) :: vs))) else none
+  | .REF_AS_NON_NULL, v :: _ => if v = .REF_NULL_ADDR then c.trap .nullReference else if isRef v then some (.step c) else none
+  | .REF_EQ, v_2 :: v_1 :: vs => if isRef v_1 && isRef v_2 then some (.step (c.put (bool (v_1 == v_2) :: vs))) else none
+  | .REF_TEST rt, v :: vs => do some (.step (c.put (bool (c.isOf (← ref? v) rt) :: vs)))
+  | .REF_CAST rt, v :: _ => do if c.isOf (← ref? v) rt then some (.step c) else c.trap .cast
   | .REF_I31, .CONST .I32 n :: vs => some (.step (c.put (.REF_I31_NUM (Spec.wrap__ 32 31 n) :: vs)))
   | .I31_GET _, .REF_NULL_ADDR :: _ => c.trap .nullI31
   | .I31_GET sx, .REF_I31_NUM n :: vs => some (.step (c.put (i32 (extendNat 31 32 sx n.toNat) :: vs)))
@@ -77,7 +86,7 @@ def heap (i : Instr) (c : Config) : Option Next := do
   | .STRUCT_SET x i, v :: .REF_STRUCT_ADDR a :: vs => do
     let .mk _ zt ← (← c.fields? x)[i.toNat]?
     let f ← Spec.packfield_ zt v
-    some (.step ((c.put vs).mapStructs (·.modify a fun ⟨type, fields⟩ => ⟨type, fields.set! i.toNat f⟩)))
+    if i.toNat < (← c.store.structs[a]?.map (·.fields.size)) then some (.step ((c.put vs).mapStructs (·.modify a fun ⟨type, fields⟩ => ⟨type, fields.set! i.toNat f⟩))) else none
   | .ARRAY_NEW x, .CONST .I32 n :: v :: vs => do c.newArray x (Array.replicate n.toNat (← Spec.packfield_ (← c.element? x) v)) vs
   | .ARRAY_NEW_DEFAULT x, .CONST .I32 n :: vs => do c.newArray x (Array.replicate n.toNat (← defaultField (← c.element? x))) vs
   | .ARRAY_NEW_FIXED x n, vs => do
@@ -90,8 +99,8 @@ def heap (i : Instr) (c : Config) : Option Next := do
     let size := (← Spec.zsize zt) / 8
     if j.toNat + n.toNat * size > data.size then c.trap .dataBounds else c.newArray x (← fieldsAt data j.toNat n.toNat zt size) vs
   | .ARRAY_NEW_ELEM x y, .CONST .I32 n :: .CONST .I32 j :: vs => do
-    let elem ← c.store.elems[← home.elems[y.toNat]?]?
-    if j.toNat + n.toNat > elem.size then c.trap .elemBounds else c.newArray x ((elem.extract j.toNat (j.toNat + n.toNat)).map Ref.toFieldVal) vs
+    let elem := (← c.store.elems[← home.elems[y.toNat]?]?).refs
+    if j.toNat + n.toNat > elem.size then c.trap .elemBounds else if isPacked (← c.element? x) then none else c.newArray x ((elem.extract j.toNat (j.toNat + n.toNat)).map Ref.toFieldVal) vs
   | .ARRAY_GET _ _, _ :: .REF_NULL_ADDR :: _ => c.trap .nullArray
   | .ARRAY_GET sx? x, .CONST .I32 i :: .REF_ARRAY_ADDR a :: vs => do
     match (← c.store.arrays[a]?).fields[i.toNat]? with
@@ -109,9 +118,14 @@ def heap (i : Instr) (c : Config) : Option Next := do
     if i.toNat + n.toNat > (← c.arrayLength a) then c.trap .arrayBounds else some (.step ((c.put vs).withFields a i.toNat (Array.replicate n.toNat f)))
   | .ARRAY_COPY _ _, _ :: _ :: .REF_NULL_ADDR :: _ => c.trap .nullArray
   | .ARRAY_COPY _ _, _ :: _ :: _ :: _ :: .REF_NULL_ADDR :: _ => c.trap .nullArray
-  | .ARRAY_COPY _ _, .CONST .I32 n :: .CONST .I32 i_2 :: .REF_ARRAY_ADDR a_2 :: .CONST .I32 i_1 :: .REF_ARRAY_ADDR a_1 :: vs => do
+  | .ARRAY_COPY x_1 x_2, .CONST .I32 n :: .CONST .I32 i_2 :: .REF_ARRAY_ADDR a_2 :: .CONST .I32 i_1 :: .REF_ARRAY_ADDR a_1 :: vs => do
     if i_1.toNat + n.toNat > (← c.arrayLength a_1) ∨ i_2.toNat + n.toNat > (← c.arrayLength a_2) then c.trap .arrayBounds
-    else some (.step ((c.put vs).withFields a_1 i_1.toNat ((← c.store.arrays[a_2]?).fields.extract i_2.toNat (i_2.toNat + n.toNat))))
+    else do
+      let part := (← c.store.arrays[a_2]?).fields.extract i_2.toNat (i_2.toNat + n.toNat)
+      let zt_1 ← c.element? x_1
+      let zt_2 ← c.element? x_2
+      -- The fields are what both types have, so that getting one and setting it changes nothing of it.
+      if part.all fun f => hasKind zt_1 f && hasKind zt_2 f then some (.step ((c.put vs).withFields a_1 i_1.toNat part)) else none
   | .ARRAY_INIT_DATA _ _, _ :: _ :: _ :: .REF_NULL_ADDR :: _ => c.trap .nullArray
   | .ARRAY_INIT_DATA x y, .CONST .I32 n :: .CONST .I32 j :: .CONST .I32 i :: .REF_ARRAY_ADDR a :: vs => do
     let data ← c.store.datas[← home.datas[y.toNat]?]?
@@ -121,10 +135,11 @@ def heap (i : Instr) (c : Config) : Option Next := do
     else if j.toNat + n.toNat * size > data.size then c.trap .dataBounds
     else some (.step ((c.put vs).withFields a i.toNat (← fieldsAt data j.toNat n.toNat zt size)))
   | .ARRAY_INIT_ELEM _ _, _ :: _ :: _ :: .REF_NULL_ADDR :: _ => c.trap .nullArray
-  | .ARRAY_INIT_ELEM _ y, .CONST .I32 n :: .CONST .I32 j :: .CONST .I32 i :: .REF_ARRAY_ADDR a :: vs => do
-    let elem ← c.store.elems[← home.elems[y.toNat]?]?
+  | .ARRAY_INIT_ELEM x y, .CONST .I32 n :: .CONST .I32 j :: .CONST .I32 i :: .REF_ARRAY_ADDR a :: vs => do
+    let elem := (← c.store.elems[← home.elems[y.toNat]?]?).refs
     if i.toNat + n.toNat > (← c.arrayLength a) then c.trap .arrayBounds
     else if j.toNat + n.toNat > elem.size then c.trap .elemBounds
+    else if isPacked (← c.element? x) then none
     else some (.step ((c.put vs).withFields a i.toNat ((elem.extract j.toNat (j.toNat + n.toNat)).map Ref.toFieldVal)))
   | _, _ => none
 

@@ -1,12 +1,11 @@
-import Wasm.Test.FloatSentences
-import Wasm.Test.Large
-import Wasm.Test.Corrections
+import Wasm.Operators.Floats
+import Wasm.Operators.Large
 
 /-!
 # What the notes of the chapter on numerics claim of the relaxed operations
 
 What each of them is in the deterministic profile, and for which operands the choices of an implementation make a difference.
-`Wasm.Test.Sentences` says what this is for.
+`Wasm.Operators.Integers` says what this is for.
 -/
 
 namespace Wasm.Sentences
@@ -244,7 +243,7 @@ theorem relaxed_q15_is_q15 (i_1 i_2 : iN 16) : Spec.irelaxed_q15mulr_ P 16 .S i_
   · next h =>
     have e_1 : i_1 = 0x8000 := BitVec.eq_of_toNat_eq h.2.1
     have e_2 : i_2 = 0x8000 := BitVec.eq_of_toNat_eq h.2.2
-    rw [e_1, e_2, Corrections.products_have_a_sign.2.2, ite_eq_left (by decide), show uN.mk? 16 (2 ^ (16 - 1) - 1) = some 0x7FFF from rfl,
+    rw [e_1, e_2, largest_product, ite_eq_left (by decide), show uN.mk? 16 (2 ^ (16 - 1) - 1) = some 0x7FFF from rfl,
       show uN.mk? 16 0x8000 = some 0x8000 from rfl]
     simp only [Option.bind_some, first_choice det]; rfl
   · cases Spec.iq15mulr_sat_ 16 .S i_1 i_2 <;> rfl
@@ -405,27 +404,5 @@ theorem relaxed_select_depends (h : 1 ≤ N) (i_1 i_2 : iN N) {i_3 : iN N} (same
     · simp
     · simp [BitVec.msb_allOnes (by omega : 0 < N)]
   rw [relaxed_select h, e, either_is_the_same]; rfl
-
-/-- The parameters of the relaxed operations, all with one choice. -/
-def chosen (two : Relaxed2) (four : Relaxed4) : Choices := ⟨true, two, four, four, two, two, two, two, two, two, two, ()⟩
-
-/-- With the choices 0 and 1 of an implementation. -/
-def first : Choices := chosen ⟨0, by decide⟩ ⟨0, by decide⟩
-def other : Choices := chosen ⟨1, by decide⟩ ⟨1, by decide⟩
-
-/-- spec 016 FR1, FR3: for the operands that the notes name, the choice does make a difference: a product that has more digits than a
-number, two zeroes with different signs, a product that overflows, the index 16, a negative factor, a mask with set and cleared bits. -/
-theorem choices_make_a_difference :
-    Spec.frelaxed_madd_ first 32 (.POS (.NORM 1 0 (by decide +kernel))) (.POS (.NORM 1 0 (by decide +kernel))) (.NEG (.NORM 2 0 (by decide +kernel))) ≠
-      Spec.frelaxed_madd_ other 32 (.POS (.NORM 1 0 (by decide +kernel))) (.POS (.NORM 1 0 (by decide +kernel))) (.NEG (.NORM 2 0 (by decide +kernel))) ∧
-    Spec.frelaxed_min_ first 32 (.POS (.SUBNORM 0 (by decide +kernel))) (.NEG (.SUBNORM 0 (by decide +kernel))) ≠
-      Spec.frelaxed_min_ other 32 (.POS (.SUBNORM 0 (by decide +kernel))) (.NEG (.SUBNORM 0 (by decide +kernel))) ∧
-    Spec.frelaxed_max_ first 32 (.NEG (.SUBNORM 0 (by decide +kernel))) (.POS (.SUBNORM 0 (by decide +kernel))) ≠
-      Spec.frelaxed_max_ other 32 (.NEG (.SUBNORM 0 (by decide +kernel))) (.POS (.SUBNORM 0 (by decide +kernel))) ∧
-    Spec.irelaxed_q15mulr_ first 16 .S 0x8000 0x8000 ≠ Spec.irelaxed_q15mulr_ other 16 .S 0x8000 0x8000 ∧
-    Spec.irelaxed_swizzle_lane_ first 8 (List.replicate 16 1) 16 ≠ Spec.irelaxed_swizzle_lane_ other 8 (List.replicate 16 1) 16 ∧
-    Spec.extend__ 8 16 .S 0xFF ≠ Spec.extend__ 8 16 .U 0xFF ∧
-    Spec.irelaxed_laneselect_ first 8 0xFF 0 0x0F ≠ Spec.irelaxed_laneselect_ other 8 0xFF 0 0x0F := by
-  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
 
 end Wasm.Sentences

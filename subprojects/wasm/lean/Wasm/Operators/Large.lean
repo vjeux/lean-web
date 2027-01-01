@@ -1,4 +1,5 @@
 import Wasm.Integers
+import Wasm.Tactic.Compute
 import Wasm.Undefined
 
 /-!
@@ -124,5 +125,8 @@ theorem relaxed_swizzle_lane (P : Choices) {N : Nat} (cs : List (iN N)) (i : iN 
   unfold Spec.irelaxed_swizzle_lane_
   rw [zero]
   simp only [negative, Option.bind_eq_bind, Option.bind_some, ne_eq, List.length_eq_zero_iff, ite_not]
+
+/-- -1 times -1 does not fit, and is the largest number. -/
+theorem largest_product : Spec.iq15mulr_sat_ 16 .S 0x8000 0x8000 = some 0x7FFF := by compute
 
 end Wasm.Test

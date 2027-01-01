@@ -116,28 +116,10 @@ Wasm.Algorithm.Checks.*: a theorem: spec 016 FR16
 Wasm.Principal.*: a theorem: spec 016 FR16
 
 # Execution: from a valid configuration the machine takes exactly the steps of the relation (`Wasm.Machine.step_spec`).
-Wasm.ArrayInst: a theorem: spec 016 FR16
-Wasm.Config: a theorem: spec 016 FR16
-Wasm.DataInst: a theorem: spec 016 FR16
-Wasm.ElemInst: a theorem: spec 016 FR16
-Wasm.ExnInst: a theorem: spec 016 FR16
-Wasm.FuncInst: a theorem: spec 016 FR16
-Wasm.Host: a theorem: spec 016 FR16
 Wasm.Host.Valid: a theorem: spec 016 FR16
-Wasm.HostCallResult: a theorem: spec 016 FR16
 Wasm.HostFunc_ok: a theorem: spec 016 FR16
-Wasm.MemInst: a theorem: spec 016 FR16
-Wasm.MemInst.BYTES: a theorem: spec 016 FR16
 Wasm.Num: a theorem: spec 016 FR16
-Wasm.Ref.toInstr: a theorem: spec 016 FR16
-Wasm.Result: a theorem: spec 016 FR16
 Wasm.Result_ok: a theorem: spec 016 FR16
-Wasm.State: a theorem: spec 016 FR16
-Wasm.Store: a theorem: spec 016 FR16
-Wasm.StructInst: a theorem: spec 016 FR16
-Wasm.TableInst: a theorem: spec 016 FR16
-Wasm.TagInst: a theorem: spec 016 FR16
-Wasm.Val.toInstr: a theorem: spec 016 FR16
 Wasm.Vec: a theorem: spec 016 FR16
 Wasm.Spec.Arrayinst_ok: a theorem: spec 016 FR16
 Wasm.Spec.Config_ok: a theorem: spec 016 FR16
@@ -155,7 +137,6 @@ Wasm.Spec.Globalinst_ok: a theorem: spec 016 FR16
 Wasm.Spec.ImmutReachable: a theorem: spec 016 FR16
 Wasm.Spec.Instr_ok2: a theorem: spec 016 FR16
 Wasm.Spec.Instr_ok2.*: a theorem: spec 016 FR16
-Wasm.Spec.Ki: a theorem: spec 016 FR16
 Wasm.Spec.Localval_ok: a theorem: spec 016 FR16
 Wasm.Spec.Meminst_ok: a theorem: spec 016 FR16
 Wasm.Spec.Meminst_ok.*: a theorem: spec 016 FR16
@@ -163,15 +144,7 @@ Wasm.Spec.Memlength: a theorem: spec 016 FR16
 Wasm.Spec.Moduleinst_ok: a theorem: spec 016 FR16
 Wasm.Spec.NotImmutReachable: a theorem: spec 016 FR16
 Wasm.Spec.Packval_ok: a theorem: spec 016 FR16
-Wasm.Spec.Ref_ok: a theorem: spec 016 FR16
-Wasm.Spec.Ref_ok.*: a theorem: spec 016 FR16
-Wasm.Spec.Rethrow: a theorem: spec 016 FR16
-Wasm.Spec.Rethrow.*: a theorem: spec 016 FR16
 Wasm.Spec.State_ok: a theorem: spec 016 FR16
-Wasm.Spec.Step: a theorem: spec 016 FR16
-Wasm.Spec.Step.*: a theorem: spec 016 FR16
-Wasm.Spec.Step_pure.*: a theorem: spec 016 FR16
-Wasm.Spec.Step_read.*: a theorem: spec 016 FR16
 Wasm.Spec.Steps: a theorem: spec 016 FR16
 Wasm.Spec.Store_ok: a theorem: spec 016 FR16
 Wasm.Spec.Structinst_ok: a theorem: spec 016 FR16
@@ -196,33 +169,18 @@ Wasm.Spec.alloctables: a theorem: spec 016 FR16
 Wasm.Spec.alloctag: a theorem: spec 016 FR16
 Wasm.Spec.alloctags: a theorem: spec 016 FR16
 Wasm.Spec.alloctypes: a theorem: spec 016 FR16
-Wasm.Spec.blocktype_: a theorem: spec 016 FR16
 Wasm.Spec.evalexprs: a theorem: spec 016 FR16
 Wasm.Spec.evalglobals: a theorem: spec 016 FR16
 Wasm.Spec.funcsxa: a theorem: spec 016 FR16
 Wasm.Spec.globalsxa: a theorem: spec 016 FR16
-Wasm.Spec.growmem: a theorem: spec 016 FR16
-Wasm.Spec.growtable: a theorem: spec 016 FR16
 Wasm.Spec.instantiate: a theorem: spec 016 FR16
 Wasm.Spec.invoke: a theorem: spec 016 FR16
-Wasm.Spec.lift_result: a theorem: spec 016 FR16
 Wasm.Spec.memsxa: a theorem: spec 016 FR16
-Wasm.Spec.nbytes_: a theorem: spec 016 FR16
 Wasm.Spec.tablesxa: a theorem: spec 016 FR16
 Wasm.Spec.tagsxa: a theorem: spec 016 FR16
-Wasm.Spec.vbytes_: a theorem: spec 016 FR16
-Wasm.Spec.with_global: a theorem: spec 016 FR16
-Wasm.Spec.with_local: a theorem: spec 016 FR16
-Wasm.Spec.with_mem: a theorem: spec 016 FR16
-Wasm.Spec.with_table: a theorem: spec 016 FR16
-Wasm.Spec.zbytes_: a theorem: spec 016 FR16
 # The examples that the document explains its rules with.
 Wasm.Test.Notes.*: a theorem: spec 016 FR16
 # The document's own functions on numbers: theorems say that they are the source's, and only the steps ask for these.
-Wasm.Document.vcvtop__: a theorem: spec 016 FR16
-Wasm.Document.vextternop__: a theorem: spec 016 FR16
-Wasm.Sentences.HasAResult: a theorem: spec 016 FR16
-Wasm.Sentences.Rounded: a theorem: spec 016 FR16
 Wasm.Spec.document_convert_h: a theorem: spec 016 FR16
 Wasm.Spec.document_convert_if: a theorem: spec 016 FR16
 Wasm.Spec.document_convert_k: a theorem: spec 016 FR16

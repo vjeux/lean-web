@@ -15,10 +15,17 @@ def value (v : Val) : Except Trap (Results Val) := .ok (.one v)
 
 def vectors : Option (Results V128) → Computed
   | none => none
+  | some r => some (if r.count = 0 then .error .noResult else .ok (r.map (.VCONST .V128)))
+
+/-- And for a conversion, which has no rule where there is none. -/
+def converted : Option (Results V128) → Computed
+  | none => none
   | some r => if r.count = 0 then none else some (.ok (r.map (.VCONST .V128)))
 
 /-- The vectors of a list of the source. -/
-def listed (vs : Option (List V128)) : Computed := vectors (vs.map .ofList)
+def listed (vs : Option (List V128)) : Computed := match vs with
+  | none | some [] => none
+  | some vs => vectors (some (.ofList vs))
 
 def oneVector (c : Option V128) : Computed := c.map fun c => value (.VCONST .V128 c)
 
@@ -67,7 +74,7 @@ def vectorial (P : Choices) (i : Instr) (vs : List Val) : Option (Except Trap (R
   | .VEXTBINOP sh_2 sh_1 op, .VCONST _ c_2 :: .VCONST _ c_1 :: vs => (oneVector (Spec.vextbinop__ P sh_1 sh_2 op c_1 c_2)).map (·, vs)
   | .VEXTTERNOP sh_2 sh_1 op, .VCONST _ c_3 :: .VCONST _ c_2 :: .VCONST _ c_1 :: vs => (listed (dotAdd P sh_1 sh_2 op c_1 c_2 c_3)).map (·, vs)
   | .VNARROW sh_2 sh_1 sx _, .VCONST _ c_2 :: .VCONST _ c_1 :: vs => (oneVector (Spec.vnarrowop__ sh_1.shape sh_2.shape sx c_1 c_2)).map (·, vs)
-  | .VCVTOP sh_2 sh_1 op, .VCONST _ c :: vs => (vectors (convertLanes P sh_1 sh_2 op c)).map (·, vs)
+  | .VCVTOP sh_2 sh_1 op, .VCONST _ c :: vs => (converted (convertLanes P sh_1 sh_2 op c)).map (·, vs)
   | .VSPLAT sh, v :: vs => do
     let c ← num? (Spec.lunpack (Spec.lanetype sh)) v
     let out ← oneVector (Spec.inv_lanes_ sh (List.replicate (Spec.dim sh).i (Spec.lpacknum_ (Spec.lanetype sh) c)))
@@ -80,7 +87,7 @@ def vectorial (P : Choices) (i : Instr) (vs : List Val) : Option (Except Trap (R
   | .VREPLACE_LANE sh i, v :: .VCONST _ c :: vs => do
     let n ← num? (Spec.lunpack (Spec.lanetype sh)) v
     let ls ← Spec.lanes_ sh c
-    let out ← oneVector (Spec.inv_lanes_ sh (ls.set i.toNat (Spec.lpacknum_ (Spec.lanetype sh) n)))
+    let out ← oneVector (if i.toNat < ls.length then Spec.inv_lanes_ sh (ls.set i.toNat (Spec.lpacknum_ (Spec.lanetype sh) n)) else none)
     some (out, vs)
   | _, _ => none
 

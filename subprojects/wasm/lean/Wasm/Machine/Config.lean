@@ -36,6 +36,8 @@ inductive Trap where
   | unaligned
   /-- A wait on a memory that no other thread can have. -/
   | unshared
+  /-- An operator on vectors that the source gives an empty list for. -/
+  | noResult
 deriving Repr, DecidableEq
 
 /-- Why it is a trap, in words (spec 016 FR12). -/
@@ -61,6 +63,7 @@ def Trap.text : Trap → String
   | .nullArray => "null is no array"
   | .unaligned => "the address of an atomic access is no multiple of its width"
   | .unshared => "a thread waits on a memory that is not shared"
+  | .noResult => "the operator has no result for these operands"
 
 structure Memory where
   type : MemType
@@ -101,6 +104,11 @@ structure Arr where
   type : DefType
   fields : Array FieldVal
 
+/-- An element segment. -/
+structure Elem where
+  type : ElemType
+  refs : Array Ref
+
 structure Exn where
   tag : TagAddr
   fields : List Val
@@ -112,7 +120,7 @@ structure Store where
   tables : Array Table := #[]
   funcs : Array Function := #[]
   datas : Array ByteArray := #[]
-  elems : Array (Array Ref) := #[]
+  elems : Array Elem := #[]
   structs : Array Struct := #[]
   arrays : Array Arr := #[]
   exns : Array Exn := #[]
@@ -126,7 +134,7 @@ inductive Handler where
   /-- The clauses of a legacy `try`, which run inside of its label. -/
   | legacy (clauses : List Clause)
   /-- A legacy `try` that leaves its exceptions to the block with this label, counted from outside of it. -/
-  | delegate (l : Nat)
+  | delegate (l : LabelIdx)
   /-- A clause of a legacy `try` that runs, with the exception that it caught. -/
   | caught (a : ExnAddr)
 
@@ -229,6 +237,22 @@ def ref? : Val → Option Ref
   | .REF_EXTERN r => some (.REF_EXTERN r)
   | _ => none
 
+/-- So many values from the top of the stack, and those below them. Without as many there is no rule that takes them. -/
+def split : Nat → List Val → Option (List Val × List Val)
+  | 0, vs => some ([], vs)
+  | _ + 1, [] => none
+  | n + 1, v :: vs => (split n vs).map fun (taken, below) => (v :: taken, below)
+
+/-- The number of this type of integers that a value is. -/
+def natOf (nt : NumType) : Val → Option Nat
+  | .CONST .I32 c => if nt = .I32 then some c.toNat else none
+  | .CONST .I64 c => if nt = .I64 then some c.toNat else none
+  | _ => none
+
+def isRef : Val → Bool
+  | .CONST .. | .VCONST .. => false
+  | _ => true
+
 def i32 (n : Nat) : Val := .CONST .I32 (BitVec.ofNat 32 n)
 def bool (b : Bool) : Val := i32 (if b then 1 else 0)
 def address (at_ : AddrType) (n : Nat) : Val := match at_ with
@@ -244,7 +268,14 @@ def typeOfRef (s : Store) : Ref → Option RefType
   | .REF_FUNC_ADDR a => s.funcs[a]?.map (.REF none ·.type.toHeapType)
   | .REF_EXN_ADDR a => s.exns[a]?.map fun _ => .REF none .EXN
   | .REF_HOST_ADDR _ => some (.REF none .ANY)
-  | .REF_EXTERN _ => some (.REF none .EXTERN)
+  | .REF_EXTERN r => if isInternal s r then some (.REF none .EXTERN) else none
+where
+  /-- What an external reference can have in it: a reference of type `any` that is not null. -/
+  isInternal (s : Store) : Ref → Bool
+    | .REF_I31_NUM _ | .REF_HOST_ADDR _ => true
+    | .REF_STRUCT_ADDR a => a < s.structs.size
+    | .REF_ARRAY_ADDR a => a < s.arrays.size
+    | _ => false
 
 /-- `Ref_ok` for a closed type. -/
 def hasRefType (s : Store) (r : Ref) (rt : RefType) : Bool := ((typeOfRef s r).map (Types.matchesRef · rt)).getD false

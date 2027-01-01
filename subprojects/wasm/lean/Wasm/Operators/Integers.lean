@@ -1,5 +1,5 @@
 import Wasm.Integers
-import Wasm.Test.Numbers
+import Wasm.Operators.Bounds
 
 /-!
 # What the sentences of the chapter on numerics claim

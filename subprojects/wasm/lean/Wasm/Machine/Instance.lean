@@ -119,9 +119,10 @@ def instantiate (P : Profile) (s : Store) (m : Module) (imports : List ExternAdd
     let tt ← given "a table's type" (Types.closeTable types t.tabletype)
     let (s, r) ← value s t.expr
     pure (s, ts.push ⟨tt, Array.replicate tt.limits.u64.toNat r⟩)
-  let (s, elems) ← m.elems.foldlM (init := (s, (#[] : Array (Array Ref)))) fun (s, es) e => do
+  let (s, elems) ← m.elems.foldlM (init := (s, (#[] : Array Elem))) fun (s, es) e => do
     let (s, rs) ← e.exprs.foldlM (init := (s, Array.emptyWithCapacity e.exprs.length)) fun (s, rs) e => do let (s, r) ← value s e; pure (s, rs.push r)
-    pure (s, es.push rs)
+    let et ← given "a segment's type" (Types.closeRef types e.reftype)
+    pure (s, es.push ⟨et, rs⟩)
   let tags ← m.tags.mapM fun t => given "a tag's type" (Types.closeUse types t.tagtype)
   let from_ (first count : Nat) : Array Nat := (List.range count).toArray.map (first + ·)
   let home := { home with

@@ -49,6 +49,11 @@ def table? (c : Config) (x : Idx) : Option (Nat × Nat) := do
   let a ← c.frame.home.tables[x.toNat]?
   some (a, (← c.store.tables[a]?).refs.size)
 
+/-- Whether a reference is of a type that the module writes so. Nothing is of a type that the module does not have. -/
+def isOf (c : Config) (r : Ref) (rt : RefType) : Bool := match Types.closeRef c.frame.home.types rt with
+  | some rt => hasRefType c.store r rt
+  | none => false
+
 def trap (c : Config) (why : Trap) : Option Next := some (.done c.store (.trap why))
 
 end Config
@@ -146,33 +151,34 @@ def memory (P : Profile) (i : Instr) (c : Config) : Option Next := do
   | .MEMORY_GROW x, v :: vs => do
     let (a, size) ← c.mem? x
     let ⟨at_, lim, share?⟩ := (← c.store.mems[a]?).type
-    let new := size / 65536 + (← nat? v)
+    let new := size / 65536 + (← natOf at_.toNumType v)
     let fits := new ≤ 2 ^ (Spec.size at_.toNumType - 16) ∧ ¬exceeds new (lim.u64?.map (·.toNat)) ∧ ¬exceeds new P.pages
     growth at_ (size / 65536) fits c vs fun c => c.mapMems (·.modify a fun m => ⟨.PAGE at_ ⟨BitVec.ofNat 64 new, lim.u64?⟩ share?, m.bytes ++ zeros (new * 65536 - size)⟩)
   | .MEMORY_FILL x, n :: w :: v :: vs => do
     let (a, size) ← c.mem? x
-    let i ← nat? v
-    let n ← nat? n
-    let b := UInt8.ofNat (← nat? w)
+    let at_ := (← c.store.mems[a]?).type.addrtype.toNumType
+    let i ← natOf at_ v
+    let n ← natOf at_ n
+    let b := UInt8.ofNat (← natOf .I32 w)
     if i + n > size then c.trap .memoryBounds else some (.step ((c.put vs).withMem a fun bytes => n.fold (init := bytes) fun k _ bytes => putByte bytes (i + k) b))
   | .MEMORY_COPY x_1 x_2, n :: v_2 :: v_1 :: vs => do
     let (a_1, size_1) ← c.mem? x_1
     let (a_2, size_2) ← c.mem? x_2
-    let i_1 ← nat? v_1
-    let i_2 ← nat? v_2
+    let i_1 ← natOf (← c.store.mems[a_1]?).type.addrtype.toNumType v_1
+    let i_2 ← natOf (← c.store.mems[a_2]?).type.addrtype.toNumType v_2
     let n ← nat? n
     if i_1 + n > size_1 ∨ i_2 + n > size_2 then c.trap .memoryBounds
     else do let part := (← c.store.mems[a_2]?).bytes.extract i_2 (i_2 + n); some (.step ((c.put vs).withMem a_1 fun bytes => part.copySlice 0 bytes i_1 n))
   | .MEMORY_INIT x y, n :: v_2 :: v_1 :: vs => do
     let (a, size) ← c.mem? x
     let data ← c.store.datas[← c.frame.home.datas[y.toNat]?]?
-    let i ← nat? v_1
-    let j ← nat? v_2
-    let n ← nat? n
+    let i ← natOf (← c.store.mems[a]?).type.addrtype.toNumType v_1
+    let j ← natOf .I32 v_2
+    let n ← natOf .I32 n
     if i + n > size then c.trap .memoryBounds else if j + n > data.size then c.trap .dataBounds else some (.step ((c.put vs).withMem a fun bytes => data.copySlice j bytes i n))
   | .DATA_DROP y, _ => do
     let a ← c.frame.home.datas[y.toNat]?
-    some (.step { c with store := { c.store with datas := c.store.datas.set! a ByteArray.empty } })
+    if a < c.store.datas.size then some (.step { c with store := { c.store with datas := c.store.datas.set! a ByteArray.empty } }) else none
   | _, _ => none
 
 /-! ## Atomic instructions
@@ -204,14 +210,14 @@ def atomics (i : Instr) (c : Config) : Option Next := do
     let n := storeBits nt op
     match ← atomicPlace c x ao v n with
     | .error why => c.trap why
-    | .ok (a, i) => do let new ← nat? w; some (.step ((c.put vs).withMem a fun bytes => putNat bytes i (n / 8) new))
+    | .ok (a, i) => do let new ← natOf nt w; some (.step ((c.put vs).withMem a fun bytes => putNat bytes i (n / 8) new))
   | .ATOMIC_RMW nt op f x ao, w :: v :: vs => do
     let n := storeBits nt op
     match ← atomicPlace c x ao v n with
     | .error why => c.trap why
     | .ok (a, i) => do
       let old := natAt (← c.store.mems[a]?).bytes i (n / 8)
-      let new ← Spec.atop_ (Spec.size nt) f (BitVec.ofNat _ old) (BitVec.ofNat _ (← nat? w))
+      let new ← Spec.atop_ (Spec.size nt) f (BitVec.ofNat _ old) (BitVec.ofNat _ (← natOf nt w))
       some (.step ((c.put ((← integer nt old) :: vs)).withMem a fun bytes => putNat bytes i (n / 8) new.toNat))
   | .ATOMIC_CMPXCHG nt op x ao, w :: e :: v :: vs => do
     let n := storeBits nt op
@@ -219,20 +225,20 @@ def atomics (i : Instr) (c : Config) : Option Next := do
     | .error why => c.trap why
     | .ok (a, i) => do
       let old := natAt (← c.store.mems[a]?).bytes i (n / 8)
-      let new ← nat? w
+      let new ← natOf nt w
       let c := c.put ((← integer nt old) :: vs)
       -- Only the bits that are read are compared.
-      some (.step (if old = (← nat? e) % 2 ^ n then c.withMem a fun bytes => putNat bytes i (n / 8) new else c))
+      some (.step (if old = (← natOf nt e) % 2 ^ n then c.withMem a fun bytes => putNat bytes i (n / 8) new else c))
   | .MEMORY_NOTIFY x ao, k :: v :: vs => do
     match ← atomicPlace c x ao v 32 with
     | .error why => c.trap why
     | .ok (a, i) => do
-      let most ← nat? k
+      let most ← natOf .I32 k
       some (if isShared c a then .notify a i most (c.put vs) else .step (c.put (i32 0 :: vs)))
   | .MEMORY_WAIT nt x ao, t :: e :: v :: vs => do
     let n := Spec.size nt
-    let time ← nat? t
-    let expected ← nat? e
+    let time ← natOf .I64 t
+    let expected ← natOf nt e
     let (a, _) ← c.mem? x
     match ← atomicPlace c x ao v n with
     | .error .unaligned => c.trap .unaligned
@@ -263,33 +269,35 @@ def tables (P : Profile) (i : Instr) (c : Config) : Option Next := do
     let (a, size) ← c.table? x
     let ⟨at_, lim, rt⟩ := (← c.store.tables[a]?).type
     let r ← ref? w
-    let new := size + (← nat? n)
+    let new := size + (← natOf at_.toNumType n)
     let fits := new < 2 ^ Spec.size at_.toNumType ∧ ¬exceeds new (lim.u64?.map (·.toNat)) ∧ ¬exceeds new P.entries
     growth at_ size fits c vs fun c => c.mapTables (·.modify a fun t => ⟨.mk at_ ⟨BitVec.ofNat 64 new, lim.u64?⟩ rt, t.refs ++ Array.replicate (new - size) r⟩)
   | .TABLE_FILL x, n :: w :: v :: vs => do
     let (a, size) ← c.table? x
-    let i ← nat? v
+    let at_ := (← c.store.tables[a]?).type.addrtype.toNumType
+    let i ← natOf at_ v
     let r ← ref? w
-    let n ← nat? n
+    let n ← natOf at_ n
     if i + n > size then c.trap .tableBounds else some (.step ((c.put vs).withTable a fun refs => n.fold (init := refs) fun k _ refs => refs.set! (i + k) r))
   | .TABLE_COPY x_1 x_2, n :: v_2 :: v_1 :: vs => do
     let (a_1, size_1) ← c.table? x_1
     let (a_2, size_2) ← c.table? x_2
-    let i_1 ← nat? v_1
-    let i_2 ← nat? v_2
+    let i_1 ← natOf (← c.store.tables[a_1]?).type.addrtype.toNumType v_1
+    let i_2 ← natOf (← c.store.tables[a_2]?).type.addrtype.toNumType v_2
     let n ← nat? n
     if i_1 + n > size_1 ∨ i_2 + n > size_2 then c.trap .tableBounds
     else do let part := (← c.store.tables[a_2]?).refs.extract i_2 (i_2 + n); some (.step ((c.put vs).withTable a_1 (write part i_1)))
   | .TABLE_INIT x y, n :: v_2 :: v_1 :: vs => do
     let (a, size) ← c.table? x
-    let elem ← c.store.elems[← c.frame.home.elems[y.toNat]?]?
-    let i ← nat? v_1
-    let j ← nat? v_2
-    let n ← nat? n
+    let elem := (← c.store.elems[← c.frame.home.elems[y.toNat]?]?).refs
+    let i ← natOf (← c.store.tables[a]?).type.addrtype.toNumType v_1
+    let j ← natOf .I32 v_2
+    let n ← natOf .I32 n
     if i + n > size then c.trap .tableBounds else if j + n > elem.size then c.trap .elemBounds else some (.step ((c.put vs).withTable a (write (elem.extract j (j + n)) i)))
   | .ELEM_DROP y, _ => do
     let a ← c.frame.home.elems[y.toNat]?
-    some (.step { c with store := { c.store with elems := c.store.elems.set! a #[] } })
+    let type := (← c.store.elems[a]?).type
+    some (.step { c with store := { c.store with elems := c.store.elems.set! a ⟨type, #[]⟩ } })
   | _, _ => none
 where
   /-- The entries of `part`, from the place `i` on. -/

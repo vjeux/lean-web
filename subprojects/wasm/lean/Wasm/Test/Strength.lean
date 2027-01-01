@@ -1,6 +1,6 @@
-import Wasm.Test.Large
+import Wasm.Operators.Large
 import Wasm.Test.Never
-import Wasm.Test.Numbers
+import Wasm.Operators.Bounds
 import Wasm.Tactic.Compute
 import Wasm.Utf8
 
