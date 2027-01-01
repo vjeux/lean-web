@@ -380,6 +380,7 @@ impl Writer<'_> {
         let mut parts = Vec::new();
         let mut declared: Vec<String> = Vec::new();
         let soon = self.soon.len();
+        let is_in_a_pattern = ["binding", "varbinding", "parambinding"].iter().any(|of| sort.starts_with(of));
         for piece in &line.pieces {
             match *piece {
                 Piece::Text(text) => {
@@ -389,8 +390,8 @@ impl Writer<'_> {
                     } else if text.contains(['=', ';', ')']) || text == " of " || text.starts_with(" in ") {
                         self.is_constant = false;
                     }
-                    // After a declaration, or its head, its names have their values.
-                    if text.contains([';', ')', '{']) {
+                    // After a declaration, or its head, its names have their values. A pattern is only a part of one: what stands in parentheses there ends nothing.
+                    if text.contains([';', ')', '{']) && !is_in_a_pattern {
                         for (scope, name) in self.soon.split_off(soon) {
                             self.scopes.get_mut(scope).map(|scope| scope.names.insert(name));
                         }
@@ -791,6 +792,17 @@ mod tests {
         };
         assert!(count(inside, "v8", writes_its_own) > 0);
         assert_eq!(count(inside, "javascriptcore", writes_its_own), 0);
+
+        // A name of a pattern has no value before all of it has, also behind a default in parentheses.
+        let pattern = "program 1 function $fun() {} let { a: $binding = $source } = {};\n\
+                       binding 1 [$let = same(0), ...$let]\nsource 1 function () { $[function]$written = 1;$] }\n";
+        let writes_to_one = |text: &str| {
+            let (pattern, source) = text.split_once(" = function ").expect("a source");
+            let name = source.split("{ ").nth(1).and_then(|inside| inside.split(' ').next()).expect("a name");
+            pattern.contains(&format!("[{name} = ")) || pattern.contains(&format!("...{name}]"))
+        };
+        assert!(count(pattern, "javascriptcore", |text| text.contains("{ f = 1; }")) > 0);
+        assert_eq!(count(pattern, "javascriptcore", writes_to_one), 0);
 
         // A function gets no name that was called before in its place: it would be there from the start, and write to what has no value yet.
         let called = "program 1 function $fun() {} { $[block]let $let = $name(); function $fun() { $[function]$written = 1;$] }$] }\n";
