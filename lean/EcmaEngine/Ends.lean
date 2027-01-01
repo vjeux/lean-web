@@ -167,13 +167,19 @@ theorem Ends.internalMakes {d : Nat} {m : Name} {b : AlgId} {args : List Exp} {o
     rw [hr _ rfl]
   exact ⟨1 + j + k, w, σ₃, ((goes_to hf (ha _ ⟨rfl, rfl, rfl, h⟩) hm found hd hb (known_plain hs ..)).trans hj).trans hk, hq⟩
 
-/-- A syntax-directed operation that leaves the store as it is. -/
-theorem Ends.sdo {d x : Nat} {op : Name} {t : Ref} {n : ParseNode} (hf : fetch P a pc = some ⟨p, .call d (.sdo op) [.var x]⟩) (hn : local? L x = .node t n)
-    (inner : Does P H σ op t n Q₁) (next : ∀ v σ', Keeps σ σ' → Q₁ v σ' → Ends P H cx ag K σ' a (pc + 1) (setLocal L d v) Q) : Ends P H cx ag K σ a pc L Q :=
+/-- A syntax-directed operation with arguments, which leaves all that is in the store as it is. -/
+theorem Ends.ask {d : Nat} {op : Name} {args : List Exp} {t : Ref} {n : ParseNode} {more : List (Value M)} (hf : fetch P a pc = some ⟨p, .call d (.sdo op) args⟩)
+    (ha : ∀ E, In P cx ag K E → evalArgs E L args σ = .ok (.node t n :: more) σ) (inner : DoesWith P H σ op t n more Q₁)
+    (next : ∀ v σ', Keeps σ σ' → Q₁ v σ' → Ends P H cx ag K σ' a (pc + 1) (setLocal L d v) Q) : Ends P H cx ag K σ a pc L Q :=
   fun dst a' pc' L' dst' below h => by
     obtain ⟨he, table, r, n', q, vs, ht, hr, hd, hb, hs, inner⟩ := inner
     obtain ⟨j, v, σ₁, hj, hk₁, hq₁⟩ := inner cx ag d a (pc + 1) L dst (.alg a' pc' L' dst' :: below)
     obtain ⟨k, w, σ₂, hk, hq⟩ := next v σ₁ hk₁ hq₁ dst a' pc' L' dst' below h
-    exact ⟨1 + j + k, w, σ₂, ((goes_sdo hf (by show prependTo (local? L x) (.ok [] σ) = _; rw [hn]; rfl) ht hr he hd hb (known_plain hs ..)).trans hj).trans hk, hq⟩
+    exact ⟨1 + j + k, w, σ₂, ((goes_sdo hf (ha _ ⟨rfl, rfl, rfl, h⟩) ht hr he hd hb (known_plain hs ..)).trans hj).trans hk, hq⟩
+
+/-- The same without arguments. -/
+theorem Ends.sdo {d x : Nat} {op : Name} {t : Ref} {n : ParseNode} (hf : fetch P a pc = some ⟨p, .call d (.sdo op) [.var x]⟩) (hn : local? L x = .node t n)
+    (inner : Does P H σ op t n Q₁) (next : ∀ v σ', Keeps σ σ' → Q₁ v σ' → Ends P H cx ag K σ' a (pc + 1) (setLocal L d v) Q) : Ends P H cx ag K σ a pc L Q :=
+  .ask hf (fun E _ => by show prependTo (local? L x) (.ok [] σ) = _; rw [hn]; rfl) inner next
 
 end EcmaEngine.ShortcutCorrect

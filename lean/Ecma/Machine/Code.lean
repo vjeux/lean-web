@@ -293,6 +293,8 @@ inductive Shortcut where
   | mappedArguments
   /-- MV of |HexDigits| that are more than one (§12.9.3.1) -/
   | hexDigits
+  /-- ShallowestContainedJSONValue (§25.5.1.1.2) -/
+  | jsonValue
 deriving DecidableEq, Repr, Inhabited
 
 /-- An algorithm as the machine runs it. -/

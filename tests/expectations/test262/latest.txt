@@ -757,7 +757,6 @@ long: passes, with more steps than a landing waits for
   language/statements/try/tco-finally.js [strict]
   language/statements/while/tco-body.js [strict]
   staging/sm/Array/sort_small.js [non-strict, strict]
-  staging/sm/JSON/parse-reviver-array-delete.js [non-strict, strict]
   staging/sm/Proxy/ownkeys-linear.js [non-strict, strict]
   staging/sm/RegExp/test-trailing.js [non-strict, strict]
   staging/sm/RegExp/unicode-ignoreCase.js [non-strict, strict]

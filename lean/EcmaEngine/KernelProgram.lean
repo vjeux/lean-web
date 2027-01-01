@@ -85,8 +85,11 @@ def mapping : List AlgId := [n%"CreateMappedArgumentsObject", n%"MakeArgGetter",
   n%"OrdinaryObjectCreate", n%"DefinePropertyOrThrow", n%"CreateDataPropertyOrThrow", n%"HasOwnProperty", n%"arguments exotic object.[[DefineOwnProperty]]", n%"arguments exotic object.[[GetOwnProperty]]",
   n%"BoundNames@FormalParameters.1", n%"BoundNames@FormalParameterList.2", n%"BoundNames@SingleNameBinding.1", n%"BoundNames@BindingIdentifier.1"]
 
+/-- What finds the value in a part of a JSON text (`EcmaEngine.JsonCorrect`), and what Contains does for a node without a rule of its own. -/
+def reviving : List AlgId := [n%"ShallowestContainedJSONValue", n%"Contains@otherwise"]
+
 /-- The algorithms that proofs speak of. -/
-def named : List AlgId := comparing ++ naming ++ tailing ++ referring ++ pointing ++ keying ++ writing ++ calculating ++ turning ++ mapping
+def named : List AlgId := comparing ++ naming ++ tailing ++ referring ++ pointing ++ keying ++ writing ++ calculating ++ turning ++ mapping ++ reviving
 
 literal_program Es2026 := lower Ecma.Gen.Es2026.program parser for (n%"NewDeclarativeEnvironment" :: named ++ used.filter fun a => !(n%"NewDeclarativeEnvironment" :: named).contains a)
 

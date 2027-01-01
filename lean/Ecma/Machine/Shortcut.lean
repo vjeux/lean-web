@@ -1,4 +1,5 @@
 import Ecma.Machine.Bind
+import Ecma.Machine.JsonValue
 
 /-!
 # Answers that are known without the steps
@@ -1080,5 +1081,8 @@ def Shortcut.answer (s : Shortcut) (P : Program) (cx : List Ref) (ag : Ref) (arg
       | some n => (some (Prim.nat n), σ)
       | none => (none, σ)
     | _ => (none, σ)
+  | .jsonValue => match args, cx with
+    | [.node t root], context :: _ => (shallowestValue P σ context t root, σ)
+    | _, _ => (none, σ)
 
 end Ecma.Machine

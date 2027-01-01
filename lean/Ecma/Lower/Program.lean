@@ -52,7 +52,7 @@ def shortcuts : List (AlgId × Shortcut) :=
     (n%"GetIdentifierReference", .identifierReference), (n%"GetValue", .getValue), (n%"PutValue", .putValue),
     (n%"ordinary object.[[Set]]", .setProperty), (n%"IsLessThan", .less), (n%"ToNumeric", .numeric), (n%"ToNumber", .numeric), (n%"Number::add", .addNumbers),
     (n%"CreatePerIterationEnvironment", .copyVariables), (n%"ToUint32", .indexNumber), (n%"StringToCodePoints", .codePoints), (n%"GetStringIndex", .stringIndex),
-    (n%"CreateMappedArgumentsObject", .mappedArguments), (n%"MV@HexDigits.2", .hexDigits)]
+    (n%"CreateMappedArgumentsObject", .mappedArguments), (n%"MV@HexDigits.2", .hexDigits), (n%"ShallowestContainedJSONValue", .jsonValue)]
 
 /-- The code of steps, as an algorithm whose first locals are `first` and take their values from the
 arguments as `modes` says, and the algorithms of the closures in it. -/

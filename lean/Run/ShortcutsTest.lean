@@ -56,7 +56,7 @@ theorem of_parts {P : Machine.Program} {later : Bool} (h : partsOf P = partsOf E
     kinds.map fun _ => (methods.map fun m => some m.2, true) from (congrArg (·.2.2.1) h).trans methods_are)
   have early := List.map_inj_left.1 (show decimals.map (P.earlyErrors.find? ·) = decimals.map fun _ => none from (congrArg (·.2.2.2.2.1) h).trans no_early_errors)
   have plain {a : AlgId} (ha : a ∈ named) : P.plain.def? a = (Es2026.def? a).map Machine.Def.plain := by rw [ShortcutCorrect.def?_plain, steps a ha]
-  have mem {a : AlgId} (h : a ∈ comparing ∨ a ∈ naming ∨ a ∈ tailing ∨ a ∈ referring ∨ a ∈ pointing ∨ a ∈ keying ∨ a ∈ writing ∨ a ∈ calculating ∨ a ∈ turning ∨ a ∈ mapping) : a ∈ named := by
+  have mem {a : AlgId} (h : a ∈ comparing ∨ a ∈ naming ∨ a ∈ tailing ∨ a ∈ referring ∨ a ∈ pointing ∨ a ∈ keying ∨ a ∈ writing ∨ a ∈ calculating ∨ a ∈ turning ∨ a ∈ mapping ∨ a ∈ reviving) : a ∈ named := by
     unfold named
     simp only [List.mem_append, or_assoc]
     exact h
@@ -75,9 +75,10 @@ theorem of_parts {P : Machine.Program} {later : Bool} (h : partsOf P = partsOf E
     | true => exact .inr (congrArg (Option.map Machine.Def.plain) (congrArg Prod.fst (show amendedOf P = amendedOf Later from hd)))
     | false => exact .inl (congrArg (Option.map Machine.Def.plain) (congrArg Prod.fst (show ((amendedOf P).1, (amendedOf P).2.head?) = (Es2026.def? n%"NewDeclarativeEnvironment", some none) from hd)))
   have turns : HasTurns P.plain := ⟨fun a ha => plain (mem (.inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr (.inl ha)))))))))), environments, variables⟩
-  have arguments : HasArguments P.plain := ⟨fun a ha => plain (mem (.inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr ha)))))))))),
+  have arguments : HasArguments P.plain := ⟨fun a ha => plain (mem (.inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr (.inl ha))))))))))),
     List.map_inj_left.1 (show parameters.map (rulesAt P n%"BoundNames") = parameters.map (rulesAt Es2026 n%"BoundNames") from congrArg (·.2.2.2.2.2.1) h), congrArg (·.2.2.2.2.2.2) h, properties⟩
-  refine ⟨fun a ha => steps a (mem (.inl ha)), names, fun a ha => plain (mem (.inr (.inr (.inl ha)))), variables, properties, numbers, turns, arguments, fun there => ?_⟩
+  refine ⟨fun a ha => steps a (mem (.inl ha)), names, fun a ha => plain (mem (.inr (.inr (.inl ha)))), variables, properties, numbers, turns, arguments,
+    fun a ha => plain (mem (.inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr ha))))))))))), fun there => ?_⟩
   cases later with
   | true => exact fun a ha => by rw [ShortcutCorrect.def?_plain, List.map_inj_left.1 (show dating.map P.def? = dating.map Later.def? from congrArg Prod.snd (show amendedOf P = amendedOf Later from hd)) a ha]
   | false => exact absurd (Option.some.inj (show some (P.def? n%"CalendarDateUntil") = some none from congrArg Prod.snd (show ((amendedOf P).1, (amendedOf P).2.head?) = _ from hd))) there

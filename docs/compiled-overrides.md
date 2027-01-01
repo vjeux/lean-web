@@ -21,6 +21,7 @@ Compiled code is faster than its definition in one way that needs no entry here:
 - `Machine.Program.def?_eq`, for the search trees that find the definition of an algorithm: each value in an `Ecma.Memo` comes with the proof that it is the function's;
 - `Machine.run_eq`, for the walks of `Contains`, `ContainsArguments` and `AllPrivateIdentifiersValid` over a tree: `run` takes all steps of such a walk in one go, counts them, and comes to the same configuration. Where such a walk is a thousand nodes deep, it only counts the steps of what is below (`Walk.cost`), if nothing in there stops it. And `run` looks an algorithm up only when it comes to another one, and parses no text that it has a tree of: what it keeps comes with the proof that it is that one's, `Ecma.Machine.Kept` and `Ecma.Machine.Trees`;
 - `EcmaParse.Parser.loop_eq`, for the tree of a token that is read twice: the first one goes before the second is made;
+- `Ecma.ParseNode.anyNode_eq` and `anyNodeIn_eq`, for whether a tree has a node of some kind, in a loop: a list in a JSON text nests as deep as it is long (`Ecma/Machine/JsonValue.lean`);
 - `Ecma.Machine.Prim.nats_eq`, for numbers that come one after the other and are the same: they are one value in memory;
 - `Ecma.Machine.earlyErrorsIn_eq`, for the early error rules of a tree, which are found while going along it, without a list of all its nodes;
 - `Utf16.ofUnits_eq` and `log2_eq_nat`, for packing code units and for the highest bit of a number;
