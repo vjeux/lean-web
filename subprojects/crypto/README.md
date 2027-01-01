@@ -256,6 +256,36 @@ def agreed : Option Bool := do
 -- some true
 ```
 
+**Encrypt to a public key** with HPKE. A suite has three numbers: how a key is encapsulated, how others are derived from it, and how texts are encrypted. The recipient's context reads what the sender's has encrypted, message by message. Here ML-KEM-768 and X25519 protect the key together:
+
+```lean
+import Crypto.Hpke.Context
+
+open Crypto Hpke
+
+/-- MLKEM768-X25519, HKDF with SHA-256, and AES-128-GCM. -/
+def suite : Option Suite := suite? 0x647a 0x0001 0x0001
+
+def sent : Option (List String) := do
+  let S ← suite
+  let (privateKey, publicKey) ← S.kem.deriveKeyPair "32 random bytes or more, as a rule".toUTF8
+  let inputs : Inputs := { info := "example".toUTF8 }
+  let (ciphertext, sender) ← setupSender S .base publicKey (zeros S.kem.randomSize) inputs
+  let recipient ← setupRecipient S .base ciphertext privateKey inputs
+  let (first, sender) ← sender.encrypt .empty "one".toUTF8
+  let (second, _) ← sender.encrypt .empty "two".toUTF8
+  let (one, recipient) ← recipient.decrypt .empty first
+  let (two, _) ← recipient.decrypt .empty second
+  return [one, two].map String.fromUTF8!
+
+#eval sent
+-- some ["one", "two"]
+#eval mechanisms.map (·.id)
+-- [16, 17, 18, 32, 33, 64, 65, 66, 80, 81, 25722]
+```
+
+Each mechanism is there by itself, too: `MlKem.kem`, the groups of `NominalGroup`, and `Hybrid`, which makes one of any two.
+
 **Read what is written in ASN.1.** A module says which types there are, and `read?` and `write` go from octets to a value and back, by BER, CER or DER. DER refuses every other encoding of a value, here a number with an octet too many:
 
 ```lean
@@ -439,7 +469,7 @@ example (key nonce text aad sealed : ByteArray) (h : ChaCha20Poly1305.encrypt ke
 
 There are also the message encryption of Web Push (`Crypto.Http.WebPush`) and the content coding it is made of (`Crypto.Http.Aes128Gcm`), RC4 for old files (`Crypto.Cipher.Rc4`), HKDF (`Crypto.Kdf.Hkdf`), ECDH on P-256, P-384 and P-521 (`Crypto.Curve.Ecdh`), X448 (`Crypto.Curve.X448`), the points of curve25519, edwards448 and their like by themselves, with RFC 7748's maps between them (`Crypto.Curve.Shapes`), RSA (`Crypto.Rsa.Schemes`, and in `Crypto.Rsa.More` decryption that gives another message for a wrong padding, X9.31's signatures and SP 800-56B's RSASVE), DSA (`Crypto.Dsa.Dsa`), ML-DSA (`Crypto.Lattice.MlDsa`) and SLH-DSA (`Crypto.HashBased.SlhDsa`).
 
-**Not there yet:** PKCS #12, CMS, OCSP, timestamps of certificates, TLS and HPKE; the [plan](specs/063-cryptography/plan.md) has the whole list. This library says what the right answers are, to compare with and to prove things about. It isn't made to keep secrets from somebody who measures how long it takes.
+**Not there yet:** PKCS #12, CMS, OCSP, timestamps of certificates and TLS; the [plan](specs/063-cryptography/plan.md) has the whole list. This library says what the right answers are, to compare with and to prove things about. It isn't made to keep secrets from somebody who measures how long it takes.
 
 - [Spec 063](specs/063-cryptography/spec.md) says what it has to do, and which tests hold it to that.
 - `lean/Crypto/` is its library, `Crypto`. It imports nothing but Lean's own library.

@@ -34,10 +34,24 @@
   They are widely used for key agreement and digital signature.
 3.1.1/3 reader
   In this section, we define how they meet the Nominal Group interface
+3.1.1/4 Crypto.NominalGroup.ofCurve
+  Group elements are elliptic curve points, represented as byte strings in
+3.1.1/5 Crypto.NominalGroup.ofCurve
+  Scalars are represented as integers in big-endian byte order.
+3.1.1/6 Crypto.NominalGroup.ofCurve
+  The generator g is the standard base point defined in Section 3.2.1 of
 3.1.1/7 head
   The Nominal Group algorithms are the same for both groups:
+3.1.1/8 Crypto.NominalGroup.ofCurve
+  Exp(p, x) -> q: This function computes scalar multiplication between the
+3.1.1/9 Crypto.firstScalar
+  RandomScalar(seed) -> k: Implemented using rejection sampling from a
+3.1.1/10 Crypto.NominalGroup.ofCurve
+  ElementToSharedSecret(p) -> ss: The shared secret is the X coordinate of
 3.1.1/11 head
   Given a seed, the RandomScalar algorithm is defined as follows:
+3.1.1/13 Crypto.firstScalar
+  while sk == 0 || sk >= order: start = end end = end + Nscalar if end >
 3.1.1/14 reader
   RandomScalar fails with cryptographically negligible probability, as long
 3.1.1/15 reader
@@ -52,8 +66,14 @@
   The group constants for the P-256 group are as follows:
 3.1.1/23 head
   The group constants for the P-384 group are as follows:
+3.1.2/1 Crypto.NominalGroup.curve25519
+  The generator g for the Curve25519 nominal group is the value 9,
 3.1.2/2 head
   The following functions for the Curve25519 nominal group are defined:
+3.1.2/4 Crypto.NominalGroup.curve25519
+  RandomScalar(seed) -> k: Implemented by the identity function, i.e., by
+3.1.2/5 Crypto.NominalGroup.curve25519
+  ElementToSharedSecret(p) -> ss: Implemented by the identity function,
 3.1.2/6 head
   The following constants are also defined.
 3.2/1 reader
@@ -62,8 +82,14 @@
   The ML-KEM-768 and ML-KEM-1024 KEMs are defined in [FIPS203].
 3.2.1/2 head
   The algorithms defined in that specification map to the KEM abstraction
+3.2.1/3 Crypto.MlKem.kem
+  GenerateKeyPair() -> (dk, ek): Implemented as KeyGen in Section 7.1 of
 3.2.1/4 reader
   DeriveKeyPair(seed) -> (dk, ek): Implemented as
+3.2.1/5 Crypto.MlKem.kem
+  Encaps(ek) -> (ss, ct): Implemented as Encaps in Section 7.2 of
+3.2.1/6 Crypto.MlKem.kem
+  Decaps(dk, ct) -> ss: Implemented as Decaps in Section 7.3 of [FIPS203].
 3.2.1/7 head
   The KEM constants for ML-KEM-768 are as follows:
 3.2.1/9 head
@@ -72,26 +98,44 @@
   This section specifies concrete PRG instances that implement the PRG
 3.3.1/1 reader
   SHAKE256 is an extendable-output function (XOF) defined in the SHA-3
+3.3.1/2 Crypto.Hybrid.concrete
+  It can be used as a PRG for arbitrary values of Nout.
+3.3.1/3 Crypto.Hybrid.expand
+  When SHAKE256 is used as the PRG component in a hybrid KEM, it is
 3.4/1 reader
   This section specifies concrete KDF instances that implement the KDF
 3.4.1/1 reader
   The SHA-3 hash function is defined in [FIPS202].
+3.4.1/2 Crypto.Hybrid.concrete
+  It produces a 32-byte output, so it is appropriate for use in hybrid KEMs
 4/1 head
   This section instantiates the following concrete KEMs:
+4/2 Crypto.Hybrid.mlKem768P256
+  MLKEM768-P256: A hybrid KEM composing ML-KEM-768 and P-256 using the CG
+4/3 Crypto.Hybrid.mlKem768X25519
+  MLKEM768-X25519: A hybrid KEM composing ML-KEM-768 and Curve25519 using
 4/4 reader
   This construction is identical to the X-Wing construction in
+4/5 Crypto.Hybrid.mlKem1024P384
+  MLKEM1024-P384: A hybrid KEM composing ML-KEM-1024 and P-384 using the CG
 4/6 reader
   Each instance specifies the PQ and traditional KEMs being combined, the
+4.1/1 Crypto.Hybrid.mlKem768P256
+  This hybrid KEM combines ML-KEM-768 with P-256 using the CG framework
 4.1/2 head
   It has the following components:
 4.1/8 head
   The KEM constants for the resulting hybrid KEM are as follows:
+4.2/1 Crypto.Hybrid.mlKem768X25519
+  This hybrid KEM combines ML-KEM-768 with X25519 using the CG framework
 4.2/2 reader
   It is identical to the X-Wing construction from [XWING-SPEC].
 4.2/3 head
   It has the following components:
 4.2/9 head
   The following constants for the hybrid KEM are also defined:
+4.3/1 Crypto.Hybrid.mlKem1024P384
+  This hybrid KEM combines ML-KEM-1024 with P-384 using the CG framework
 4.3/2 head
   It has the following components:
 4.3/8 head
@@ -132,5 +176,115 @@ A/1 reader
   Deterministic encapsulation allows for testing encapsulation as well as
 A/2 reader
   Appendix A of [HYBRID-KEMS] defines deterministic encapsulation for a
+A/3 Crypto.Kem
+  The nominal groups and KEMs defined in this document all support
 A/4 reader
   As noted in Appendix A of [HYBRID-KEMS], nominal groups all support
+A/5 Crypto.MlKem.kem
+  For ML-KEM, the EncapsDerand() function is implemented as Encaps_internal
+B/1 head
+  This section provides test vectors for the three concrete hybrid KEM
+B/2 head
+  Each test vector represents a single key generation followed by an
+B/3 reader
+  * seed - the seed used for deterministic key generation
+B/4 reader
+  * decapsulation_key - the derived decapsulation key
+B/5 reader
+  * decapsulation_key_pq - the decapsulation key sub-key for the PQ
+B/6 reader
+  * decapsulation_key_t - the decapsulation key sub-key for the T component
+B/7 reader
+  * encapsulation_key - the derived encapsulation key
+B/8 reader
+  * randomness - the randomness used for encapsulation
+B/9 reader
+  * ciphertext - the ciphertext produced by the encapsulation operation
+B/10 reader
+  * shared_secret - the shared secret produced by the encapsulation
+B/11 reader
+  The seed and randomness values are opaque random values, as are the
+B/12 Crypto.Hybrid.kem
+  The encapsulation_key and ciphertext fields reflect the concatenated
+B/13 Crypto.Hybrid.kem
+  T) order) called for in the hybrid KEM specifications.
+B/14 Crypto.MlKem.kem; issue hybrid-kems-long-keys
+  The decapsulation_key_pq values are ML-KEM expanded private keys in the
+B/15 Crypto.NominalGroup.curve25519
+  The decapsulation_key_t values for X25519 are simply opaque 32-byte
+B/16 Crypto.NominalGroup.ofCurve
+  The decapsulation_key_t values for the NIST curves are big-endian
+B/17 reader
+  This format is identical to the privateKey value used in the PKCS#8
+B.1/1 Crypto.Hybrid.expand, Crypto.Hybrid.kem
+  seed = 000000000000000000000000000000000000000000000000000000000 0000000
+B.1/2 Crypto.Hybrid.expand, Crypto.Hybrid.kem
+  seed = 010101010101010101010101010101010101010101010101010101010 1010101
+B.1/3 Crypto.Hybrid.expand, Crypto.Hybrid.kem
+  0c2e3fedc2aa903abfcad08330db4ba490ccee095
+B.1/4 Crypto.Hybrid.expand, Crypto.Hybrid.kem
+  seed = 020202020202020202020202020202020202020202020202020202020 2020202
+B.1/5 Crypto.Hybrid.expand, Crypto.Hybrid.kem
+  seed = 030303030303030303030303030303030303030303030303030303030 3030303
+B.1/6 Crypto.Hybrid.expand, Crypto.Hybrid.kem
+  seed = 040404040404040404040404040404040404040404040404040404040 4040404
+B.1/7 Crypto.Hybrid.expand, Crypto.Hybrid.kem
+  seed = 050505050505050505050505050505050505050505050505050505050 5050505
+B.1/8 Crypto.Hybrid.expand, Crypto.Hybrid.kem
+  encapsulation_key = 33393446a76c2c01b44da5696d8452b29ab7b9178776
+B.1/9 Crypto.Hybrid.expand, Crypto.Hybrid.kem
+  seed = 060606060606060606060606060606060606060606060606060606060 6060606
+B.1/10 Crypto.Hybrid.expand, Crypto.Hybrid.kem
+  seed = 070707070707070707070707070707070707070707070707070707070 7070707
+B.1/11 Crypto.Hybrid.expand, Crypto.Hybrid.kem
+  seed = 080808080808080808080808080808080808080808080808080808080 8080808
+B.1/12 Crypto.Hybrid.expand, Crypto.Hybrid.kem
+  4d21a9c79414bf1fb67a547e91d5f36267ef061cf
+B.1/13 Crypto.Hybrid.expand, Crypto.Hybrid.kem
+  seed = 090909090909090909090909090909090909090909090909090909090 9090909
+B.2/1 Crypto.Hybrid.expand, Crypto.Hybrid.kem
+  seed = 000000000000000000000000000000000000000000000000000000000 0000000
+B.2/2 Crypto.Hybrid.expand, Crypto.Hybrid.kem
+  decapsulation_key = 00000000000000000000000000000000000000000000
+B.2/3 Crypto.Hybrid.expand, Crypto.Hybrid.kem
+  seed = 010101010101010101010101010101010101010101010101010101010 1010101
+B.2/4 Crypto.Hybrid.expand, Crypto.Hybrid.kem
+  seed = 020202020202020202020202020202020202020202020202020202020 2020202
+B.2/5 Crypto.Hybrid.expand, Crypto.Hybrid.kem
+  ciphertext = 413c55d5710bae6376761dada807daffd4dc45f9f70d825e0d4
+B.2/6 Crypto.Hybrid.expand, Crypto.Hybrid.kem
+  seed = 030303030303030303030303030303030303030303030303030303030 3030303
+B.2/7 Crypto.Hybrid.expand, Crypto.Hybrid.kem
+  seed = 040404040404040404040404040404040404040404040404040404040 4040404
+B.2/8 Crypto.Hybrid.expand, Crypto.Hybrid.kem
+  seed = 050505050505050505050505050505050505050505050505050505050 5050505
+B.2/9 Crypto.Hybrid.expand, Crypto.Hybrid.kem
+  seed = 060606060606060606060606060606060606060606060606060606060 6060606
+B.2/10 Crypto.Hybrid.expand, Crypto.Hybrid.kem
+  seed = 070707070707070707070707070707070707070707070707070707070 7070707
+B.2/11 Crypto.Hybrid.expand, Crypto.Hybrid.kem
+  6ce748370a10e86b94befc198683377946eb96641
+B.2/12 Crypto.Hybrid.expand, Crypto.Hybrid.kem
+  seed = 080808080808080808080808080808080808080808080808080808080 8080808
+B.2/13 Crypto.Hybrid.expand, Crypto.Hybrid.kem
+  seed = 090909090909090909090909090909090909090909090909090909090 9090909
+B.3/1 Crypto.Hybrid.expand, Crypto.Hybrid.kem
+  seed = 000000000000000000000000000000000000000000000000000000000 0000000
+B.3/2 Crypto.Hybrid.expand, Crypto.Hybrid.kem
+  seed = 010101010101010101010101010101010101010101010101010101010 1010101
+B.3/3 Crypto.Hybrid.expand, Crypto.Hybrid.kem
+  seed = 020202020202020202020202020202020202020202020202020202020 2020202
+B.3/4 Crypto.Hybrid.expand, Crypto.Hybrid.kem
+  seed = 030303030303030303030303030303030303030303030303030303030 3030303
+B.3/5 Crypto.Hybrid.expand, Crypto.Hybrid.kem
+  seed = 040404040404040404040404040404040404040404040404040404040 4040404
+B.3/6 Crypto.Hybrid.expand, Crypto.Hybrid.kem
+  seed = 050505050505050505050505050505050505050505050505050505050 5050505
+B.3/7 Crypto.Hybrid.expand, Crypto.Hybrid.kem
+  seed = 060606060606060606060606060606060606060606060606060606060 6060606
+B.3/8 Crypto.Hybrid.expand, Crypto.Hybrid.kem
+  seed = 070707070707070707070707070707070707070707070707070707070 7070707
+B.3/9 Crypto.Hybrid.expand, Crypto.Hybrid.kem
+  seed = 080808080808080808080808080808080808080808080808080808080 8080808
+B.3/10 Crypto.Hybrid.expand, Crypto.Hybrid.kem
+  seed = 090909090909090909090909090909090909090909090909090909090 9090909

@@ -12,11 +12,16 @@ use serde_json::{Value, json};
 use units::Tree;
 use units::sentences::Form;
 
+use crate::hpke;
+
 /// A text, the sections of its examples, and who reads them.
 type Reader = fn(&Parts) -> Result<Vec<Asked>>;
 
 const RFCS: &[(&str, &[&str], Reader)] = &[
     ("arcfour-draft", &["A"], rc4),
+    ("concrete-hybrid-kems", &["B."], hpke::hybrids),
+    ("hpke-hpke", &["C.", "D."], hpke::examples),
+    ("hpke-pq", &["A."], hpke::examples),
     ("rfc3217", &["3.4"], triple_des_wrap),
     ("rfc3713", &["A"], camellia),
     ("rfc5297", &["A.1", "A.2"], siv),
@@ -33,6 +38,7 @@ const RFCS: &[(&str, &[&str], Reader)] = &[
     ("rfc8452", &["7", "C.1", "C.2", "C.3"], gcm_siv),
     ("rfc8998", &["A.1", "A.2"], sm4_modes),
     ("rfc9106", &["5.1", "5.2", "5.3"], argon2),
+    ("rfc9180", &["A."], hpke::examples),
     ("rfc9861", &["5"], sponges),
     ("rsa-guidance", &["B."], implicit_rejection),
 ];
@@ -68,19 +74,27 @@ const TOO_LARGE: [(&str, &str); 1] =
     [("rfc7914/12/7", "scrypt with N = 1048576 and r = 8 takes 1 GiB of memory (spec 063 FR15)")];
 
 /// A case of a text: the unit by its place there, the request, and what stands there.
-type Asked = (String, Value, Value);
+pub type Asked = (String, Value, Value);
 
 /// The sentences and figures of the sections with examples.
-struct Parts {
+pub struct Parts {
     /// Each by its place, `A.1/7`, whether it is a sentence, and what it says.
     all: Vec<(String, bool, String)>,
 }
 
 impl Parts {
-    fn of(&self, section: &str) -> impl Iterator<Item = &(String, bool, String)> {
+    pub fn of(&self, section: &str) -> impl Iterator<Item = &(String, bool, String)> {
         self.all
             .iter()
             .filter(move |(place, ..)| place.rsplit_once('/').is_some_and(|(own, _)| own == section))
+    }
+
+    /// The sections, in the order of the text.
+    pub fn sections(&self) -> Vec<String> {
+        let mut all: Vec<String> =
+            self.all.iter().filter_map(|(place, ..)| Some(place.rsplit_once('/')?.0.to_string())).collect();
+        all.dedup();
+        all
     }
 
     /// The figures of a section: its places and what they say.
@@ -160,7 +174,7 @@ fn step(i: usize, digits: &str) -> Value {
     json!({ i.to_string(): digits })
 }
 
-fn is_hex(word: &str) -> bool {
+pub fn is_hex(word: &str) -> bool {
     !word.is_empty() && word.bytes().all(|b| b.is_ascii_hexdigit())
 }
 
@@ -182,7 +196,7 @@ fn after(text: &str, name: &str) -> Result<String> {
 }
 
 /// The values of a text by the names that stand in it in this order, each with what is between it and the next name.
-fn fields<'a>(text: &'a str, names: &[&str]) -> Result<Vec<&'a str>> {
+pub fn fields<'a>(text: &'a str, names: &[&str]) -> Result<Vec<&'a str>> {
     let mut places = Vec::new();
     let mut from = 0;
     for name in names {

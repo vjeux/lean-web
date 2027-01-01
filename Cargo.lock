@@ -256,6 +256,7 @@ dependencies = [
  "asn1-gen",
  "conformance",
  "pdf-text",
+ "processors",
  "rfc-text",
  "serde_json",
  "units",

@@ -53,6 +53,14 @@ theorem getElem!_go (f : Nat → UInt8) (n i : Nat) (bytes : ByteArray) :
 theorem getElem!_xor {a b : ByteArray} {i : Nat} (h : i < min a.size b.size) : (xor a b)[i]! = a[i]! ^^^ b[i]! :=
   getElem!_tabulate _ h
 
+/-- What is added to the same bytes is the same where the sums are, as far as those bytes go. -/
+theorem xor_left_cancel {a b c : ByteArray} (hb : b.size = a.size) (hc : c.size = a.size) (h : xor a b = xor a c) : b = c := by
+  refine ext_getElem! (by rw [hb, hc]) fun i hi => ?_
+  have at_ : (xor a b)[i]! = (xor a c)[i]! := by rw [h]
+  rw [getElem!_xor (by omega), getElem!_xor (by omega)] at at_
+  have := congrArg (a[i]! ^^^ ·) at_
+  simpa only [← UInt8.xor_assoc, UInt8.xor_self, UInt8.zero_xor] using this
+
 /-- Combining with the same string twice changes nothing, if it is long enough. -/
 theorem xor_xor_self {a b : ByteArray} (h : a.size ≤ b.size) : xor (xor a b) b = a := by
   have size : (xor a b).size = a.size := by rw [size_xor, Nat.min_eq_left h]

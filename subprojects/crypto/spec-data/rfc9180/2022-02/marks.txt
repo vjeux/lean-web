@@ -44,42 +44,140 @@
   I2OSP(n, w): Convert non-negative integer n to a w-length, big- endian
 3/8 Crypto.Rsa.i2osp, Crypto.Rsa.os2ip
   OS2IP(x): Convert byte string x to a non-negative integer, as described
+3/9 reader
+  concat(x0, ..., xN): Concatenation of byte strings. concat(0x01, 0x0203,
 3/10 reader
   random(n): A pseudorandom byte string of length n bytes
+3/11 Crypto.xor
+  xor(a,b): XOR of byte strings; xor(0xF0F0, 0x1234) = 0xE2C4. It is an
 4/1 head
   HPKE variants rely on the following primitives:
 4/2 head
   * A key encapsulation mechanism (KEM):
+4/3 Crypto.Hpke.Mechanism
+  - GenerateKeyPair(): Randomized algorithm to generate a key pair (skX,
+4/4 Crypto.Hpke.Mechanism
+  - DeriveKeyPair(ikm): Deterministic algorithm to derive a key pair (skX,
+4/5 Crypto.Hpke.Mechanism
+  - SerializePublicKey(pkX): Produce a byte string of length Npk encoding
+4/6 Crypto.Hpke.dhkem, Crypto.NominalGroup.ofCurve
+  - DeserializePublicKey(pkXm): Parse a byte string of length Npk to
+4/7 Crypto.Hpke.dhkem, Crypto.NominalGroup.ofCurve
+  This function can raise a DeserializeError error upon pkXm
+4/8 Crypto.Kem, Crypto.Hpke.dhkem
+  - Encap(pkR): Randomized algorithm to generate an ephemeral, fixed-length
+4/9 Crypto.Kem, Crypto.Hpke.dhkem
+  This function can raise an EncapError on encapsulation failure.
+4/10 Crypto.Kem, Crypto.Hpke.dhkem
+  - Decap(enc, skR): Deterministic algorithm using the private key skR to
+4/11 Crypto.Kem, Crypto.Hpke.dhkem
+  This function can raise a DecapError on decapsulation failure.
+4/12 Crypto.Hpke.Mechanism
+  - AuthEncap(pkR, skS) (optional): Same as Encap(), and the outputs encode
+4/13 Crypto.Hpke.Mechanism
+  - AuthDecap(enc, skR, pkS) (optional): Same as Decap(), and the recipient
+4/14 Crypto.Kem
+  - Nsecret: The length in bytes of a KEM shared secret produced by this
+4/15 Crypto.Kem
+  - Nenc: The length in bytes of an encapsulated key produced by this KEM.
+4/16 Crypto.Kem
+  - Npk: The length in bytes of an encoded public key for this KEM.
+4/17 Crypto.Kem
+  - Nsk: The length in bytes of an encoded private key for this KEM.
 4/18 head
   * A key derivation function (KDF):
+4/19 Crypto.Hkdf.extract
+  - Extract(salt, ikm): Extract a pseudorandom key of fixed length Nh bytes
+4/20 Crypto.Hkdf.expand
+  - Expand(prk, info, L): Expand a pseudorandom key prk using optional
+4/21 Crypto.Hpke.Kdf.size
+  - Nh: The output size of the Extract() function in bytes.
 4/22 head
   * An AEAD encryption algorithm [RFC5116]:
+4/23 Crypto.Aead, Crypto.Hpke.Context.encrypt
+  - Seal(key, nonce, aad, pt): Encrypt and authenticate plaintext pt with
+4/24 Crypto.Aead, Crypto.Hpke.Context.encrypt
+  This function can raise a MessageLimitReachedError upon failure.
+4/25 Crypto.Aead, Crypto.Hpke.Context.decrypt
+  - Open(key, nonce, aad, ct): Decrypt ciphertext and tag ct using
+4/26 Crypto.Aead, Crypto.Hpke.Context.decrypt
+  This function can raise an OpenError or MessageLimitReachedError upon
+4/27 Crypto.Hpke.Suite.keySize
+  - Nk: The length in bytes of a key for this algorithm.
+4/28 Crypto.Hpke.Suite.nonceSize
+  - Nn: The length in bytes of a nonce for this algorithm.
+4/29 Crypto.Aead
+  - Nt: The length in bytes of the authentication tag for this algorithm.
+4/30 Crypto.Hpke.Mechanism
+  Beyond the above, a KEM MAY also expose the following functions, whose
+4/31 Crypto.Hpke.Mechanism
+  * SerializePrivateKey(skX): Produce a byte string of length Nsk encoding
+4/32 Crypto.Hpke.Mechanism
+  * DeserializePrivateKey(skXm): Parse a byte string of length Nsk to
+4/33 Crypto.Hpke.Mechanism
+  This function can raise a DeserializeError error upon skXm
+4/34 Crypto.Hpke.Suite, Crypto.Hpke.suite?
+  A _ciphersuite_ is a triple (KEM, KDF, AEAD) containing a choice of
+4/35 Crypto.Hpke.Suite, Crypto.Hpke.suite?
+  A set of algorithm identifiers for concrete instantiations of these
+4/36 Crypto.Hpke.Suite, Crypto.Hpke.suite?
+  Algorithm identifier values are two bytes long.
 4/37 reader
   Note that GenerateKeyPair can be implemented as
 4/38 reader
   The notation pk(skX), depending on its use and the KEM and its
 4/39 head
   The following two functions are defined to facilitate domain separation
+4/42 Crypto.Hpke.suiteOfKem, Crypto.Hpke.Suite.label
+  The value of suite_id depends on where the KDF is used; it is assumed
+4/43 Crypto.Hpke.suiteOfKem, Crypto.Hpke.Suite.label
+  If used inside a KEM algorithm, suite_id MUST start with "KEM" and
 4/44 reader
   See Sections 4.1 and 5.1 for details.
 4.1/1 head
   Suppose we are given a KDF, and a Diffie-Hellman (DH) group providing the
+4.1/2 Crypto.NominalGroup
+  * DH(skX, pkY): Perform a non-interactive Diffie-Hellman exchange using
+4.1/3 Crypto.NominalGroup
+  This function can raise a ValidationError as described in Section 7.1.4.
+4.1/4 Crypto.NominalGroup
+  * Ndh: The length in bytes of a Diffie-Hellman shared secret produced by
+4.1/5 Crypto.NominalGroup
+  * Nsk: The length in bytes of a Diffie-Hellman private key.
+4.1/6 Crypto.Hpke.dhkem
+  Then we can construct a KEM that implements the interface defined in
+4.1/7 Crypto.Hpke.dhkem
+  The function parameters pkR and pkS are deserialized public keys, and enc
 4.1/8 reader
   Since encapsulated keys are Diffie- Hellman public keys in this KEM
+4.1/9 Crypto.NominalGroup.kem
+  Npk equals Nenc.
+4.1/10 Crypto.Hpke.dhkem
+  GenerateKeyPair() produces a key pair for the Diffie-Hellman group in
 4.1/11 reader
   Section 7.1.3 contains the DeriveKeyPair() function specification for
 4.1/25 head
   The implicit suite_id value used within LabeledExtract and LabeledExpand
 4.1/27 reader
   The KDF used in DHKEM can be equal to or different from the KDF used in
+4.1/28 Crypto.Hpke.dhkem
+  Implementations MUST make sure to use the constants (Nh) and function
 4.1/29 reader
   See Section 9.3 for a comment on the choice of a KDF for the remainder of
+4.1/30 Crypto.Hpke.dhkem
+  For the variants of DHKEM defined in this document, the size Nsecret of
+4.1/31 Crypto.Hpke.dhkem
+  For P-256, P-384, and P-521, the size Ndh of the Diffie-Hellman shared
+4.1/32 Crypto.Hpke.dhkem
+  For X25519 and X448, the size Ndh is equal to 32 and 56, respectively
 4.1/33 reader
   It is important to note that the AuthEncap() and AuthDecap() functions of
 4.1/34 reader
   This means the assurance that the KEM shared secret was generated by the
 4.1/35 reader
   See Section 9.1 for more details.
+4.1/36 Crypto.Hpke.dhkem
+  Senders and recipients MUST validate KEM inputs and outputs as described
 5/1 reader
   In this section, we define a few HPKE variants.
 5/2 reader
@@ -120,6 +218,8 @@
   See Section 10 for more details.
 5/24 reader
   Note that some KEMs may not support AuthEncap() or AuthDecap().
+5/25 Crypto.Hpke.Mechanism
+  For such KEMs, only mode_base or mode_psk are supported.
 5/26 out it says how standards are to be written
   Future specifications which define new KEMs MUST indicate whether these
 5/27 reader
@@ -128,8 +228,30 @@
   The procedures described in this section are laid out in a Python- like
 5/29 reader
   The algorithms in use are left implicit.
+5.1/1 Crypto.Hpke.keySchedule
+  The variants of HPKE defined in this document share a common key schedule
 5.1/2 head
   The key schedule inputs are as follows:
+5.1/3 Crypto.Hpke.Mode.value
+  * mode: A one-byte value indicating the HPKE mode, defined in Table 1.
+5.1/4 Crypto.Hpke.Inputs
+  * shared_secret: A KEM shared secret generated for this transaction.
+5.1/5 Crypto.Hpke.Inputs
+  * info: Application-supplied information (optional; default value "").
+5.1/6 Crypto.Hpke.Inputs
+  * psk A pre-shared key (PSK) held by both the sender and the recipient
+5.1/7 Crypto.Hpke.Inputs
+  * psk_id: An identifier for the PSK (optional; default value "").
+5.1/8 Crypto.Hpke.dhkem
+  Senders and recipients MUST validate KEM inputs and outputs as described
+5.1/9 Crypto.Hpke.arePskInputs
+  The psk and psk_id fields MUST appear together or not at all.
+5.1/10 Crypto.Hpke.arePskInputs
+  That is, if a non-default value is provided for one of them, then the
+5.1/11 Crypto.Hpke.arePskInputs
+  This requirement is encoded in VerifyPSKInputs() below.
+5.1/12 Crypto.Hpke.longestExtracted
+  The psk, psk_id, and info fields have maximum lengths that depend on the
 5.1/13 reader
   See Section 7.2.1 for precise limits on these lengths.
 5.1/14 reader
@@ -142,8 +264,14 @@
   If in the PSK and AuthPSK modes, the psk and psk_id arguments are
 5.1/18 reader
   See Section 9.1 for more details.
+5.1/19 Crypto.Hpke.Suite.label
+  The HPKE algorithm identifiers, i.e., the KEM kem_id, KDF kdf_id, and
 5.1/20 head
   The implicit suite_id value used within LabeledExtract and LabeledExpand
+5.1/24 Crypto.Hpke.arePskInputs
+  if got_psk and (mode in [mode_base, mode_auth]): raise Exception("PSK
+5.1/30 Crypto.Hpke.Role
+  The ROLE template parameter is either S or R, depending on the role of
 5.1/31 reader
   See Section 5.2 for a discussion of the key schedule output, including
 5.1/32 reader
@@ -196,10 +324,30 @@
   HPKE allows multiple encryption operations to be done based on a given
 5.2/2 reader
   Since the public key operations involved in setup are typically more
+5.2/3 Crypto.Hpke.Context
+  In order to avoid nonce reuse, however, this encryption must be stateful.
+5.2/4 Crypto.Hpke.Context
+  Each of the setup procedures above produces a role- specific context
 5.2/5 head
   The AEAD parameters consist of:
+5.2/6 Crypto.Hpke.Context
+  * The AEAD algorithm in use
+5.2/8 Crypto.Hpke.Context
+  * A base nonce base_nonce
+5.2/9 Crypto.Hpke.Context
+  * A sequence number (initially 0)
 5.2/10 head
   The secret export parameters consist of:
+5.2/11 Crypto.Hpke.Context
+  * The HPKE ciphersuite in use and
+5.2/12 Crypto.Hpke.Context
+  * An exporter_secret used for the secret export interface (see Section
+5.2/13 Crypto.Hpke.Context
+  All these parameters except the AEAD sequence number are constant.
+5.2/14 Crypto.Hpke.Context.nonce
+  The sequence number provides nonce uniqueness: The nonce used for each
+5.2/15 Crypto.Hpke.Context.next
+  Implementations MAY use a sequence number that is shorter than the nonce
 5.2/16 reader
   The AEAD algorithm produces ciphertext that is Nt bytes longer than the
 5.2/17 reader
@@ -210,18 +358,34 @@
   The sender's context can encrypt a plaintext pt with associated data aad
 5.2/21 head
   The recipient's context can decrypt a ciphertext ct with associated data
+5.2/23 Crypto.Hpke.Context.next
+  Each encryption or decryption operation increments the sequence number
 5.2/24 head
   The per-message nonce and sequence number increment details are as
+5.2/27 Crypto.Hpke.Context
+  The sender's context MUST NOT be used for decryption.
+5.2/28 Crypto.Hpke.Context
+  Similarly, the recipient's context MUST NOT be used for encryption.
 5.2/29 reader
   Higher-level protocols reusing the HPKE key exchange for more general
 5.2/30 reader
   It is up to the application to ensure that encryptions and decryptions
+5.2/31 Crypto.Hpke.Context.next
+  If ContextS.Seal() or ContextR.Open() would cause the seq field to
+5.2/32 Crypto.Hpke.Context.next
+  (In the pseudocode below, Context<ROLE>.IncrementSeq() fails with an
 5.2/33 reader
   Note that the internal Seal() and Open() calls inside correspond to the
 5.3/1 reader
   HPKE provides an interface for exporting secrets from the encryption
+5.3/2 Crypto.Hpke.Context.secretFor
+  This interface takes as input a context string exporter_context and a
+5.3/3 Crypto.Hpke.Context.secretFor
+  For the KDFs defined in this specification, L has a maximum value of
 5.3/4 out it says how standards are to be written
   Future specifications that define new KDFs MUST specify a bound for L.
+5.3/5 Crypto.Hpke.Context.secretFor
+  The exporter_context field has a maximum length that depends on the KDF
 5.3/6 reader
   See Section 7.2.1 for precise limits on this length.
 5.3/8 reader
@@ -258,24 +422,66 @@
   The meaning of all other columns is explained in Section 11.1.
 7.1/5 reader
   All algorithms are suitable for the PSK mode.
+7.1.1/1 Crypto.NominalGroup.ofCurve
+  For P-256, P-384, and P-521, the SerializePublicKey() function of the KEM
+7.1.1/2 Crypto.NominalGroup.ofCurve
+  DeserializePublicKey() performs the uncompressed
+7.1.1/3 Crypto.NominalGroup.curve25519, Crypto.NominalGroup.curve448
+  For X25519 and X448, the SerializePublicKey() and DeserializePublicKey()
+7.1.1/4 Crypto.Hpke.dhkem
+  Some deserialized public keys MUST be validated before they can be used.
 7.1.1/5 reader
   See Section 7.1.4 for specifics.
+7.1.2/1 Crypto.Hpke.Mechanism, Crypto.Hpke.dhkem
+  As per [SECG], P-256, P-384, and P-521 private keys are field elements in
 7.1.2/2 reader
   For this section, and for Section 7.1.3, it is assumed that implementors
+7.1.2/3 Crypto.Hpke.Mechanism, Crypto.Hpke.dhkem
+  For P-256, P-384, and P-521, the SerializePrivateKey() function of the
+7.1.2/4 Crypto.Hpke.Mechanism, Crypto.Hpke.dhkem
+  If the private key is an integer outside the range [0, order-1], where
+7.1.2/5 Crypto.Hpke.Mechanism, Crypto.Hpke.dhkem
+  DeserializePrivateKey() performs the Octet- String-to-Field-Element
+7.1.2/6 Crypto.Hpke.Mechanism, Crypto.Hpke.dhkem
+  For X25519 and X448, private keys are identical to their byte string
+7.1.2/7 Crypto.Hpke.Mechanism, Crypto.Hpke.dhkem
+  The SerializePrivateKey() function MUST clamp its output and the
+7.1.2/8 Crypto.Hpke.Mechanism, Crypto.Hpke.dhkem
+  To catch invalid keys early on, implementors of DHKEMs SHOULD check that
 7.1.2/9 reader
   Note that this property is trivially true for X25519 and X448 groups,
 7.1.3/1 reader
   The keys that DeriveKeyPair() produces have only as much entropy as the
 7.1.3/2 out it says what others may consider
   For a given KEM, the ikm parameter given to DeriveKeyPair() SHOULD have
+7.1.3/3 Crypto.Hpke.dhkem
+  All invocations of KDF functions (such as LabeledExtract or
 7.1.3/4 head
   For P-256, P-384, and P-521, the DeriveKeyPair() function of the KEM
+7.1.3/6 Crypto.Hpke.candidates, Crypto.Hpke.mechanisms
+  order is the order of the curve being used (see Section D.1.2 of
+7.1.3/10 Crypto.Hpke.candidates, Crypto.Hpke.mechanisms
+  bitmask is defined to be 0xFF for P-256 and P-384, and 0x01 for P-521.
 7.1.3/11 reader
   The precise likelihood of DeriveKeyPair() failing with DeriveKeyPairError
 7.1.3/12 reader
   See Section 8.2 for information about dealing with such failures.
 7.1.3/13 head
   For X25519 and X448, the DeriveKeyPair() function applies a KDF to the
+7.1.4/1 Crypto.Hpke.dhkem, Crypto.NominalGroup.ofCurve
+  The following public keys are subject to validation if the group requires
+7.1.4/2 Crypto.Hpke.dhkem, Crypto.NominalGroup.ofCurve
+  Validation failure yields a ValidationError.
+7.1.4/3 Crypto.Hpke.dhkem, Crypto.NominalGroup.ofCurve
+  For P-256, P-384, and P-521, senders and recipients MUST perform partial
+7.1.4/4 Crypto.Hpke.dhkem, Crypto.NominalGroup.ofCurve
+  This includes checking that the coordinates are in the correct range,
+7.1.4/5 Crypto.Hpke.dhkem, Crypto.NominalGroup.ofCurve
+  Additionally, senders and recipients MUST ensure the Diffie-Hellman
+7.1.4/6 Crypto.Hpke.dhkem, Crypto.NominalGroup.ofCurve
+  For X25519 and X448, public keys and Diffie-Hellman outputs MUST be
+7.1.4/7 Crypto.Hpke.dhkem, Crypto.NominalGroup.ofCurve
+  In particular, recipients MUST check whether the Diffie-Hellman shared
 7.1.5/1 reader
   Section 9.2 lists security requirements on a KEM used within HPKE.
 7.1.5/2 reader
@@ -308,8 +514,14 @@
   This would enable interoperability with implementations that statically
 7.2.1/11 head
   The values for psk, psk_id, info, and ikm, which are inputs to
+7.2.1/12 Crypto.Hpke.longestExtracted
+  max_size_hash_input - Nb - size_version_label - size_suite_id -
 7.2.1/13 head
   The value for exporter_context, which is an input to LabeledExpand(), was
+7.2.1/14 Crypto.Hpke.longestExpanded
+  max_size_hash_input - Nb - Nh - size_version_label - size_suite_id -
+7.2.1/15 Crypto.Hpke.longestExpanded
+  In these equations, max_size_hash_input is the maximum input length of
 7.3/3 reader
   The 0xFFFF AEAD ID is reserved for applications that only use the Export
 8/1 reader
@@ -474,6 +686,8 @@
   The table below summarizes the main results from [HPKEAnalysis].
 9.1.2/17 reader
   N/A means that a property does not apply for the given mode, whereas Y
+9.1.2/18 reader
+  +=========+==============+=============+==============+ | Variant |
 9.1.2/19 head
   Table 6: HPKE Mode Security Properties
 9.1.2/20 reader
@@ -710,10 +924,18 @@
   As discussed in [RFC5116], this ciphertext value contains the encrypted
 10/6 reader
   Some implementations are not structured in this way, instead providing a
+10/7 Crypto.Hpke.Context.encrypt, Crypto.Hpke.Context.decrypt
+  When such AEAD implementations are used in HPKE implementations, the HPKE
 10/8 reader
   For example, with the AES-GCM schemes specified in this document, the GCM
 11/1 reader
   IANA has created three new registries:
+11/2 Crypto.Hpke.mechanisms
+  * HPKE KEM Identifiers
+11/3 Crypto.Hpke.kdfs
+  * HPKE KDF Identifiers
+11/4 Crypto.Hpke.aeads
+  * HPKE AEAD Identifiers
 11/5 reader
   All these registries are under "Hybrid Public Key Encryption", and
 11.1/1 reader
@@ -770,3 +992,522 @@
   Reference: Where this algorithm is defined
 11.3/9 reader
   Initial contents: Provided in Table 5
+A.1.1/1 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  mode: 0 kem_id: 32 kdf_id: 1 aead_id: 1 info:
+A.1.1.1/1 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 0 pt:
+A.1.1.1/2 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 1 pt:
+A.1.1.1/3 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 2 pt:
+A.1.1.1/4 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 4 pt:
+A.1.1.1/5 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 255 pt:
+A.1.1.1/6 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 256 pt:
+A.1.1.2/1 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  exporter_context: L: 32 exported_value:
+A.1.1.2/2 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  exporter_context: 00 L: 32 exported_value:
+A.1.1.2/3 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  exporter_context: 54657374436f6e74657874 L: 32 exported_value:
+A.1.2/1 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  mode: 1 kem_id: 32 kdf_id: 1 aead_id: 1 info:
+A.1.2.1/1 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 0 pt:
+A.1.2.1/2 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 1 pt:
+A.1.2.1/3 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 2 pt:
+A.1.2.1/4 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 4 pt:
+A.1.2.1/5 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 255 pt:
+A.1.2.1/6 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 256 pt:
+A.1.2.2/1 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  exporter_context: L: 32 exported_value:
+A.1.2.2/2 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  exporter_context: 00 L: 32 exported_value:
+A.1.2.2/3 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  exporter_context: 54657374436f6e74657874 L: 32 exported_value:
+A.1.3/1 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  mode: 2 kem_id: 32 kdf_id: 1 aead_id: 1 info:
+A.1.3.1/1 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 0 pt:
+A.1.3.1/2 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 1 pt:
+A.1.3.1/3 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 2 pt:
+A.1.3.1/4 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 4 pt:
+A.1.3.1/5 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 255 pt:
+A.1.3.1/6 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 256 pt:
+A.1.3.2/1 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  exporter_context: L: 32 exported_value:
+A.1.3.2/2 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  exporter_context: 00 L: 32 exported_value:
+A.1.3.2/3 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  exporter_context: 54657374436f6e74657874 L: 32 exported_value:
+A.1.4/1 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  mode: 3 kem_id: 32 kdf_id: 1 aead_id: 1 info:
+A.1.4.1/1 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 0 pt:
+A.1.4.1/2 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 1 pt:
+A.1.4.1/3 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 2 pt:
+A.1.4.1/4 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 4 pt:
+A.1.4.1/5 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 255 pt:
+A.1.4.1/6 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 256 pt:
+A.1.4.2/1 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  exporter_context: L: 32 exported_value:
+A.1.4.2/2 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  exporter_context: 00 L: 32 exported_value:
+A.1.4.2/3 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  exporter_context: 54657374436f6e74657874 L: 32 exported_value:
+A.2.1/1 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  mode: 0 kem_id: 32 kdf_id: 1 aead_id: 3 info:
+A.2.1.1/1 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 0 pt:
+A.2.1.1/2 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 1 pt:
+A.2.1.1/3 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 2 pt:
+A.2.1.1/4 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 4 pt:
+A.2.1.1/5 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 255 pt:
+A.2.1.1/6 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 256 pt:
+A.2.1.2/1 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  exporter_context: L: 32 exported_value:
+A.2.1.2/2 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  exporter_context: 00 L: 32 exported_value:
+A.2.1.2/3 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  exporter_context: 54657374436f6e74657874 L: 32 exported_value:
+A.2.2/1 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  mode: 1 kem_id: 32 kdf_id: 1 aead_id: 3 info:
+A.2.2.1/1 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 0 pt:
+A.2.2.1/2 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 1 pt:
+A.2.2.1/3 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 2 pt:
+A.2.2.1/4 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 4 pt:
+A.2.2.1/5 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 255 pt:
+A.2.2.1/6 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 256 pt:
+A.2.2.2/1 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  exporter_context: L: 32 exported_value:
+A.2.2.2/2 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  exporter_context: 00 L: 32 exported_value:
+A.2.2.2/3 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  exporter_context: 54657374436f6e74657874 L: 32 exported_value:
+A.2.3/1 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  mode: 2 kem_id: 32 kdf_id: 1 aead_id: 3 info:
+A.2.3.1/1 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 0 pt:
+A.2.3.1/2 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 1 pt:
+A.2.3.1/3 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 2 pt:
+A.2.3.1/4 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 4 pt:
+A.2.3.1/5 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 255 pt:
+A.2.3.1/6 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 256 pt:
+A.2.3.2/1 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  exporter_context: L: 32 exported_value:
+A.2.3.2/2 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  exporter_context: 00 L: 32 exported_value:
+A.2.3.2/3 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  exporter_context: 54657374436f6e74657874 L: 32 exported_value:
+A.2.4/1 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  mode: 3 kem_id: 32 kdf_id: 1 aead_id: 3 info:
+A.2.4.1/1 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 0 pt:
+A.2.4.1/2 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 1 pt:
+A.2.4.1/3 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 2 pt:
+A.2.4.1/4 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 4 pt:
+A.2.4.1/5 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 255 pt:
+A.2.4.1/6 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 256 pt:
+A.2.4.2/1 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  exporter_context: L: 32 exported_value:
+A.2.4.2/2 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  exporter_context: 00 L: 32 exported_value:
+A.2.4.2/3 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  exporter_context: 54657374436f6e74657874 L: 32 exported_value:
+A.3.1/1 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  mode: 0 kem_id: 16 kdf_id: 1 aead_id: 1 info:
+A.3.1.1/1 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 0 pt:
+A.3.1.1/2 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 1 pt:
+A.3.1.1/3 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 2 pt:
+A.3.1.1/4 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 4 pt:
+A.3.1.1/5 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 255 pt:
+A.3.1.1/6 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 256 pt:
+A.3.1.2/1 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  exporter_context: L: 32 exported_value:
+A.3.1.2/2 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  exporter_context: 00 L: 32 exported_value:
+A.3.1.2/3 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  exporter_context: 54657374436f6e74657874 L: 32 exported_value:
+A.3.2/1 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  mode: 1 kem_id: 16 kdf_id: 1 aead_id: 1 info:
+A.3.2.1/1 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 0 pt:
+A.3.2.1/2 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 1 pt:
+A.3.2.1/3 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 2 pt:
+A.3.2.1/4 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 4 pt:
+A.3.2.1/5 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 255 pt:
+A.3.2.1/6 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 256 pt:
+A.3.2.2/1 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  exporter_context: L: 32 exported_value:
+A.3.2.2/2 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  exporter_context: 00 L: 32 exported_value:
+A.3.2.2/3 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  exporter_context: 54657374436f6e74657874 L: 32 exported_value:
+A.3.3/1 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  mode: 2 kem_id: 16 kdf_id: 1 aead_id: 1 info:
+A.3.3.1/1 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 0 pt:
+A.3.3.1/2 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 1 pt:
+A.3.3.1/3 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 2 pt:
+A.3.3.1/4 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 4 pt:
+A.3.3.1/5 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 255 pt:
+A.3.3.1/6 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 256 pt:
+A.3.3.2/1 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  exporter_context: L: 32 exported_value:
+A.3.3.2/2 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  exporter_context: 00 L: 32 exported_value:
+A.3.3.2/3 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  exporter_context: 54657374436f6e74657874 L: 32 exported_value:
+A.3.4/1 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  mode: 3 kem_id: 16 kdf_id: 1 aead_id: 1 info:
+A.3.4.1/1 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 0 pt:
+A.3.4.1/2 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 1 pt:
+A.3.4.1/3 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 2 pt:
+A.3.4.1/4 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 4 pt:
+A.3.4.1/5 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 255 pt:
+A.3.4.1/6 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 256 pt:
+A.3.4.2/1 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  exporter_context: L: 32 exported_value:
+A.3.4.2/2 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  exporter_context: 00 L: 32 exported_value:
+A.3.4.2/3 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  exporter_context: 54657374436f6e74657874 L: 32 exported_value:
+A.4.1/1 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  mode: 0 kem_id: 16 kdf_id: 3 aead_id: 1 info:
+A.4.1.1/1 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 0 pt:
+A.4.1.1/2 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 1 pt:
+A.4.1.1/3 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 2 pt:
+A.4.1.1/4 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 4 pt:
+A.4.1.1/5 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 255 pt:
+A.4.1.1/6 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 256 pt:
+A.4.1.2/1 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  exporter_context: L: 32 exported_value:
+A.4.1.2/2 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  exporter_context: 00 L: 32 exported_value:
+A.4.1.2/3 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  exporter_context: 54657374436f6e74657874 L: 32 exported_value:
+A.4.2/1 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  mode: 1 kem_id: 16 kdf_id: 3 aead_id: 1 info:
+A.4.2.1/1 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 0 pt:
+A.4.2.1/2 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 1 pt:
+A.4.2.1/3 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 2 pt:
+A.4.2.1/4 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 4 pt:
+A.4.2.1/5 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 255 pt:
+A.4.2.1/6 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 256 pt:
+A.4.2.2/1 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  exporter_context: L: 32 exported_value:
+A.4.2.2/2 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  exporter_context: 00 L: 32 exported_value:
+A.4.2.2/3 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  exporter_context: 54657374436f6e74657874 L: 32 exported_value:
+A.4.3/1 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  mode: 2 kem_id: 16 kdf_id: 3 aead_id: 1 info:
+A.4.3.1/1 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 0 pt:
+A.4.3.1/2 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 1 pt:
+A.4.3.1/3 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 2 pt:
+A.4.3.1/4 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 4 pt:
+A.4.3.1/5 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 255 pt:
+A.4.3.1/6 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 256 pt:
+A.4.3.2/1 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  exporter_context: L: 32 exported_value:
+A.4.3.2/2 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  exporter_context: 00 L: 32 exported_value:
+A.4.3.2/3 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  exporter_context: 54657374436f6e74657874 L: 32 exported_value:
+A.4.4/1 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  mode: 3 kem_id: 16 kdf_id: 3 aead_id: 1 info:
+A.4.4.1/1 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 0 pt:
+A.4.4.1/2 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 1 pt:
+A.4.4.1/3 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 2 pt:
+A.4.4.1/4 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 4 pt:
+A.4.4.1/5 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 255 pt:
+A.4.4.1/6 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 256 pt:
+A.4.4.2/1 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  exporter_context: L: 32 exported_value:
+A.4.4.2/2 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  exporter_context: 00 L: 32 exported_value:
+A.4.4.2/3 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  exporter_context: 54657374436f6e74657874 L: 32 exported_value:
+A.5.1/1 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  mode: 0 kem_id: 16 kdf_id: 1 aead_id: 3 info:
+A.5.1.1/1 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 0 pt:
+A.5.1.1/2 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 1 pt:
+A.5.1.1/3 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 2 pt:
+A.5.1.1/4 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 4 pt:
+A.5.1.1/5 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 255 pt:
+A.5.1.1/6 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 256 pt:
+A.5.1.2/1 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  exporter_context: L: 32 exported_value:
+A.5.1.2/2 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  exporter_context: 00 L: 32 exported_value:
+A.5.1.2/3 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  exporter_context: 54657374436f6e74657874 L: 32 exported_value:
+A.5.2/1 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  mode: 1 kem_id: 16 kdf_id: 1 aead_id: 3 info:
+A.5.2.1/1 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 0 pt:
+A.5.2.1/2 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 1 pt:
+A.5.2.1/3 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 2 pt:
+A.5.2.1/4 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 4 pt:
+A.5.2.1/5 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 255 pt:
+A.5.2.1/6 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 256 pt:
+A.5.2.2/1 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  exporter_context: L: 32 exported_value:
+A.5.2.2/2 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  exporter_context: 00 L: 32 exported_value:
+A.5.2.2/3 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  exporter_context: 54657374436f6e74657874 L: 32 exported_value:
+A.5.3/1 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  mode: 2 kem_id: 16 kdf_id: 1 aead_id: 3 info:
+A.5.3.1/1 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 0 pt:
+A.5.3.1/2 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 1 pt:
+A.5.3.1/3 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 2 pt:
+A.5.3.1/4 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 4 pt:
+A.5.3.1/5 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 255 pt:
+A.5.3.1/6 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 256 pt:
+A.5.3.2/1 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  exporter_context: L: 32 exported_value:
+A.5.3.2/2 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  exporter_context: 00 L: 32 exported_value:
+A.5.3.2/3 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  exporter_context: 54657374436f6e74657874 L: 32 exported_value:
+A.5.4/1 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  mode: 3 kem_id: 16 kdf_id: 1 aead_id: 3 info:
+A.5.4.1/1 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 0 pt:
+A.5.4.1/2 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 1 pt:
+A.5.4.1/3 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 2 pt:
+A.5.4.1/4 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 4 pt:
+A.5.4.1/5 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 255 pt:
+A.5.4.1/6 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 256 pt:
+A.5.4.2/1 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  exporter_context: L: 32 exported_value:
+A.5.4.2/2 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  exporter_context: 00 L: 32 exported_value:
+A.5.4.2/3 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  exporter_context: 54657374436f6e74657874 L: 32 exported_value:
+A.6.1/1 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  mode: 0 kem_id: 18 kdf_id: 3 aead_id: 2 info:
+A.6.1.1/1 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 0 pt:
+A.6.1.1/2 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 1 pt:
+A.6.1.1/3 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 2 pt:
+A.6.1.1/4 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 4 pt:
+A.6.1.1/5 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 255 pt:
+A.6.1.1/6 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 256 pt:
+A.6.1.2/1 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  exporter_context: L: 32 exported_value:
+A.6.1.2/2 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  exporter_context: 00 L: 32 exported_value:
+A.6.1.2/3 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  exporter_context: 54657374436f6e74657874 L: 32 exported_value:
+A.6.2/1 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  mode: 1 kem_id: 18 kdf_id: 3 aead_id: 2 info:
+A.6.2.1/1 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 0 pt:
+A.6.2.1/2 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 1 pt:
+A.6.2.1/3 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 2 pt:
+A.6.2.1/4 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 4 pt:
+A.6.2.1/5 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 255 pt:
+A.6.2.1/6 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 256 pt:
+A.6.2.2/1 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  exporter_context: L: 32 exported_value:
+A.6.2.2/2 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  exporter_context: 00 L: 32 exported_value:
+A.6.2.2/3 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  exporter_context: 54657374436f6e74657874 L: 32 exported_value:
+A.6.3/1 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  mode: 2 kem_id: 18 kdf_id: 3 aead_id: 2 info:
+A.6.3.1/1 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 0 pt:
+A.6.3.1/2 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 1 pt:
+A.6.3.1/3 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 2 pt:
+A.6.3.1/4 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 4 pt:
+A.6.3.1/5 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 255 pt:
+A.6.3.1/6 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 256 pt:
+A.6.3.2/1 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  exporter_context: L: 32 exported_value:
+A.6.3.2/2 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  exporter_context: 00 L: 32 exported_value:
+A.6.3.2/3 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  exporter_context: 54657374436f6e74657874 L: 32 exported_value:
+A.6.4/1 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  mode: 3 kem_id: 18 kdf_id: 3 aead_id: 2 info:
+A.6.4.1/1 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 0 pt:
+A.6.4.1/2 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 1 pt:
+A.6.4.1/3 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 2 pt:
+A.6.4.1/4 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 4 pt:
+A.6.4.1/5 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 255 pt:
+A.6.4.1/6 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 256 pt:
+A.6.4.2/1 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  exporter_context: L: 32 exported_value:
+A.6.4.2/2 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  exporter_context: 00 L: 32 exported_value:
+A.6.4.2/3 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  exporter_context: 54657374436f6e74657874 L: 32 exported_value:
+A.7.1/1 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  mode: 0 kem_id: 32 kdf_id: 1 aead_id: 65535 info:
+A.7.1.1/1 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  exporter_context: L: 32 exported_value:
+A.7.1.1/2 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  exporter_context: 00 L: 32 exported_value:
+A.7.1.1/3 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  exporter_context: 54657374436f6e74657874 L: 32 exported_value:
+A.7.2/1 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  mode: 1 kem_id: 32 kdf_id: 1 aead_id: 65535 info:
+A.7.2.1/1 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  exporter_context: L: 32 exported_value:
+A.7.2.1/2 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  exporter_context: 00 L: 32 exported_value:
+A.7.2.1/3 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  exporter_context: 54657374436f6e74657874 L: 32 exported_value:
+A.7.3/1 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  mode: 2 kem_id: 32 kdf_id: 1 aead_id: 65535 info:
+A.7.3.1/1 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  exporter_context: L: 32 exported_value:
+A.7.3.1/2 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  exporter_context: 00 L: 32 exported_value:
+A.7.3.1/3 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  exporter_context: 54657374436f6e74657874 L: 32 exported_value:
+A.7.4/1 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  mode: 3 kem_id: 32 kdf_id: 1 aead_id: 65535 info:
+A.7.4.1/1 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  exporter_context: L: 32 exported_value:
+A.7.4.1/2 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  exporter_context: 00 L: 32 exported_value:
+A.7.4.1/3 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  exporter_context: 54657374436f6e74657874 L: 32 exported_value:
+erratum_6941 reader
+erratum_7121 Crypto.Hpke.Mechanism
+erratum_7251 reader
+erratum_7790 reader
+erratum_7933 Crypto.Hpke.Context
+erratum_7934 Crypto.Hpke.Inputs
+erratum_7937 Crypto.Hpke.dhkem

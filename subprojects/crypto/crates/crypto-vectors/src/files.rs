@@ -47,13 +47,20 @@ pub fn pem(text: &str) -> Result<String> {
     let mut out = String::new();
     let (mut bits, mut count) = (0u32, 0);
     for c in written.bytes().filter(|c| *c != b'=' && !c.is_ascii_whitespace()) {
-        let digits = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
-        let value =
-            digits.iter().position(|digit| *digit == c).context("a character that is not of base64")?;
-        (bits, count) = (bits << 6 | value as u32, count + 6);
+        let value = match c {
+            b'A'..=b'Z' => c - b'A',
+            b'a'..=b'z' => c - b'a' + 26,
+            b'0'..=b'9' => c - b'0' + 52,
+            b'+' => 62,
+            b'/' => 63,
+            _ => bail!("a character that is not of base64"),
+        };
+        (bits, count) = (bits << 6 | u32::from(value), count + 6);
         if count >= 8 {
             count -= 8;
-            out.push_str(&format!("{:02x}", bits >> count & 0xff));
+            for half in [bits >> (count + 4), bits >> count] {
+                out.extend(char::from_digit(half & 0xf, 16));
+            }
         }
     }
     ensure!(!out.is_empty(), "no block of PEM");

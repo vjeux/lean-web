@@ -1,3 +1,4 @@
+import Crypto.Kem.Concrete
 import Crypto.Curve.X25519
 import Crypto.Curve.X448
 import Crypto.Number.Groups
@@ -50,6 +51,8 @@ inductive PrivateKey where
   | mlDsa (set : MlDsa.Params) (own : SeededKey)
   | slhDsa (set : SlhDsa.Params) (own : ByteArray)
   | mlKem (set : MlKem.Params) (own : SeededKey)
+  /-- For a hybrid mechanism by its label: the seed of 32 octets (draft-irtf-cfrg-hybrid-kems, 5.2). -/
+  | hybridKem (label : String) (own : ByteArray)
 
 /-- A key with the version, the attributes, and the public key beside it. "version identifies the version of OneAsymmetricKey. If publicKey is present, then version is set to v2 else version is set to v1"
 (RFC 5958, 2). -/
@@ -224,5 +227,6 @@ def PrivateKey.publicKey? : PrivateKey → Option PublicKey
   | .mlDsa set own => do return .mlDsa set (← own.mlDsa? set).1
   | .slhDsa set own => (SlhDsa.PrivateKey.read? set own).map fun key => .slhDsa set (key.seed ++ key.root)
   | .mlKem set own => do return .mlKem set (← own.mlKem? set).1
+  | .hybridKem label own => do return .hybridKem label (← (← Hybrid.named.lookup label).kem.publicOf own)
 
 end Crypto.Pkix

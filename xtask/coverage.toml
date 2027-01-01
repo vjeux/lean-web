@@ -184,6 +184,7 @@
 "Compression" = ["chromium-compression", "chromium-zstd", "firefox-compression", "rfc7692", "ubuntu-zlib", "webkit-compression", "xxhash"]
 "Cryptography" = [
     "chromium-root-store",
+    "hpke-hpke",
     "hpke-pq",
     "html51",
     "hybrid-kems",

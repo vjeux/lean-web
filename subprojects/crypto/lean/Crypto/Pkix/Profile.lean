@@ -123,6 +123,8 @@ def usesOf (isCa : Bool) : PublicKey → Option (String × List KeyUse × List K
   | .slhDsa .. => let own := [.digitalSignature, .nonRepudiation, .keyCertSign, .cRLSign]; some ("RFC 9909, 6", own, own)
   -- For ML-KEM the use for encrypting keys "MUST be the only key usage set" (RFC 9935, 5).
   | .mlKem .. => some ("RFC 9935, 5", [.keyEncipherment], [.keyEncipherment])
+  -- No certificate can have one.
+  | .hybridKem .. => none
 
 /-- What is wrong with the key usage for the key. "[T]his specification RECOMMENDS that if keyCertSign or cRLSign is present, both keyEncipherment and dataEncipherment SHOULD NOT be present" (RFC 3279, 2.3.1),
 nor `keyAgreement`, `encipherOnly` and `decipherOnly` for a curve's (RFC 5480, 3), and an RSA key for OAEP should not have both uses (RFC 4055, 1.2). -/

@@ -33,10 +33,13 @@ def levelOf : BaseField → Option Nat
   | .prime p => (levels.find? fun (_, bits, _) => len p == bits).map (·.1)
   | .binary m f => if (binaryFields.lookup m).any (·.contains f) then (levels.find? fun (level, _, next) => 2 * level < m && m < 2 * next).map (·.1) else none
 
+/-- Whether each of these curves is valid at the level of its field and at no other: so many, of which so many have no level. -/
+def areValid (all : List Domain) (many without : Nat) : Bool :=
+  all.all (fun T => levels.all fun (level, _) => holds (T.isValid level isPrime) == (levelOf T.field == some level)) && all.length == many && (all.filter fun T => (levelOf T.field).isNone).length == without
+
 /-- spec 063 FR19: each curve of SEC 2, SP 800-186 and the Chinese standard is valid at the level of its field, and at no other; and none is at any level whose field has none, as those of Brainpool with 160, 320 and 512 bits. -/
-def curves_are_valid (_ : Unit) : Bool :=
-  let all := (Sec2.curves ++ Sp800186.curves ++ Sm2.curves ++ Brainpool.curves).map (·.domain)
-  all.all (fun T => levels.all fun (level, _) => holds (T.isValid level isPrime) == (levelOf T.field == some level)) && 40 ≤ all.length && (all.filter fun T => (levelOf T.field).isNone).length == 6
+def curves_are_valid (_ : Unit) : Bool := areValid (Sec2.curves.map (·.domain)) 20 0
+@[inherit_doc curves_are_valid] def other_curves_are_valid (_ : Unit) : Bool := areValid ((Sp800186.curves ++ Sm2.curves ++ Brainpool.curves).map (·.domain)) 27 6
 
 /-- P-256 with one thing changed. -/
 def changed (change : Domain → Domain) : Domain := change Sp800186.p256.domain

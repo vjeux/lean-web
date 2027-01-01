@@ -12,6 +12,7 @@ mod evp;
 mod examples;
 mod files;
 mod held;
+mod hpke;
 mod jose;
 mod json;
 mod judge;

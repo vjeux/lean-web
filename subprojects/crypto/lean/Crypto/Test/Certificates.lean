@@ -94,11 +94,14 @@ def constraints (permitted excluded : List String) : ByteArray :=
 
 def policy (n : Nat) : List Nat := [1, 3, 6, 1, 4, 1, 99999, n]
 
+/-- The path holds, with the inputs changed so. -/
+def isRight (path : List ByteArray) (change : PathInputs → PathInputs := id) : Bool := validated path change == none
+/-- It stops at this certificate by this rule. -/
+def stops (path : List ByteArray) (at_ : Nat) (rule : String) (change : PathInputs → PathInputs := id) : Bool := validated path change == some (at_, rule)
+def needs : PathInputs → PathInputs := fun own => { own with needsPolicy := true, policies := [policy 1] }
+
 /-- spec 063 FR4: each check of RFC 5280, 6.1 by its own certificates: the path as it should be, and the rule that stops it where one thing is otherwise. -/
 def certificate_paths_cases (_ : Unit) : Bool :=
-  let isRight (path : List ByteArray) (change : PathInputs → PathInputs := id) : Bool := validated path change == none
-  let stops (path : List ByteArray) (at_ : Nat) (rule : String) (change : PathInputs → PathInputs := id) : Bool := validated path change == some (at_, rule)
-  let needs : PathInputs → PathInputs := fun own => { own with needsPolicy := true, policies := [policy 1] }
   isRight [below, leaf]
     -- 6.1.3 a: the signature, the time, and the name of the issuer.
     && stops [below, certificate 3 "Middle" "Leaf" 7 3 [ofEntity]] 2 "RFC 5280, 6.1.3 a 1" && stops [below, certificate 3 "Middle" "Leaf" 2 3 [ofEntity] (inner := sequence [identifier idEd448])] 2 "RFC 5280, 4.1.1.2"
@@ -112,8 +115,11 @@ def certificate_paths_cases (_ : Unit) : Bool :=
     && isRight [below [basic true (some 1), ofCa], certificate 4 "Middle" "Low" 2 4 [basic true, ofCa], certificate 5 "Low" "Leaf" 4 5 [ofEntity]]
     -- One that is issued to itself doesn't count.
     && isRight [below [basic true (some 0), ofCa], certificate 4 "Middle" "Middle" 2 4 [basic true, ofCa], certificate 5 "Middle" "Leaf" 4 5 [ofEntity]]
+
+/-- spec 063 FR4: the rest of them: extensions, names and policies (RFC 5280, 4.2 and 6.1.3 b to f). -/
+def certificate_names_and_policies_cases (_ : Unit) : Bool :=
     -- 4.2: what nobody knows, and what is there twice.
-    && stops [below, leaf [ofEntity, extension [1, 2, 3] true (sequence [])]] 2 "RFC 5280, 4.2" && isRight [below, leaf [ofEntity, extension [1, 2, 3] false (sequence [])]] && stops [below, leaf [ofEntity, ofEntity]] 2 "RFC 5280, 4.2"
+    stops [below, leaf [ofEntity, extension [1, 2, 3] true (sequence [])]] 2 "RFC 5280, 4.2" && isRight [below, leaf [ofEntity, extension [1, 2, 3] false (sequence [])]] && stops [below, leaf [ofEntity, ofEntity]] 2 "RFC 5280, 4.2"
     && isRight [below, leaf [ofEntity, extension [1, 2, 3] true (sequence [])]] (fun own => { own with recognizes := (· == [1, 2, 3]) })
     -- 6.1.3 b and c: names.
     && isRight [below [basic true, ofCa, constraints ["example.com"] []], leaf] && stops [below [basic true, ofCa, constraints ["example.org"] []], leaf] 2 "RFC 5280, 6.1.3 b"

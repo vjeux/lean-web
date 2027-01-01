@@ -3,6 +3,7 @@
 
 use std::collections::BTreeSet;
 use std::path::Path;
+use std::sync::OnceLock;
 
 use anyhow::{Context as _, Result, bail, ensure};
 use conformance::{Case, Cause, Inputs, NO_TEST};
@@ -305,12 +306,18 @@ impl Data {
 }
 
 /// The tests of clause 4.
-fn tests(inputs: &Inputs) -> Result<Vec<Test>> {
+fn tests(inputs: &Inputs) -> Result<&'static [Test]> {
+    // Its PDF is asked for twice, and read once.
+    static READ: OnceLock<Vec<Test>> = OnceLock::new();
+    if let Some(own) = READ.get() {
+        return Ok(own);
+    }
     let of = |name| inputs.directory(name);
     let names = Names::read(of(GLYPHS)?, of(METRICS)?, of(ENCODINGS)?)?;
     let document = Document::read(std::fs::read(of("pkits")?.join("PKITS.pdf"))?, &names)?;
     let is_test = |own: &&Section| own.name.starts_with("4.") && own.name.split('.').count() == 3;
-    document.sections.iter().filter(is_test).map(Test::read).collect()
+    let own = document.sections.iter().filter(is_test).map(Test::read).collect::<Result<Vec<_>>>()?;
+    Ok(READ.get_or_init(|| own))
 }
 
 fn data(root: &Path) -> Result<Data> {

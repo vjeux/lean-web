@@ -64,10 +64,16 @@ def edwards448_holds (_ : Unit) : Bool :=
 def inNoText : List String := ["prime192v2", "prime192v3", "prime239v1", "prime239v2", "prime239v3", "c2pnb163v2", "c2pnb163v3", "c2pnb176v1", "c2tnb191v1", "c2tnb191v2", "c2tnb191v3",
   "c2pnb208w1", "c2tnb239v1", "c2tnb239v2", "c2tnb239v3", "c2pnb272w1", "c2pnb304w1", "c2tnb359v1", "c2pnb368w1", "c2tnb431r1", "Oakley-EC2N-3", "Oakley-EC2N-4"]
 
-/-- spec 063 FR19: each curve that OpenSSL knows by name holds together, and is one of these texts' but for the 22 others. -/
-def openssl_agrees (_ : Unit) : Bool :=
+/-- Whether OpenSSL's curves over fields of this kind are right, and the same as those of a text wherever one has them. -/
+def agree (isMeant : BaseField → Bool) (many : Nat) : Bool :=
   let all := texts.flatten.map fun own => { own.domain with seed := none }
-  OpenSsl.curves.all fun (name, T) => (wrong { name, domain := T }).isEmpty && all.contains { T with seed := none } != inNoText.contains name
+  let own := OpenSsl.curves.filter fun (_, T) => isMeant T.field
+  own.length == many && own.all fun (name, T) => (wrong { name, domain := T }).isEmpty && all.contains { T with seed := none } != inNoText.contains name
+
+/-- spec 063 FR19: each curve that OpenSSL knows by name holds together, and is one of these texts' but for the 22 others. -/
+def openssl_agrees (_ : Unit) : Bool := agree (many := 40) fun | .prime _ => true | .binary .. => false
+@[inherit_doc openssl_agrees] def openssl_agrees_on_binary_ones (_ : Unit) : Bool := agree (many := 37) fun | .prime _ => false | .binary m _ => m < 400
+@[inherit_doc openssl_agrees] def openssl_agrees_on_long_ones (_ : Unit) : Bool := agree (many := 5) fun | .prime _ => false | .binary m _ => 400 ≤ m
 
 /-- spec 063 FR19: OpenSSL's two curves of RFC 2409 are the third and the fourth group there, by the field, a, b and the x-coordinate of the base point. The order that the RFC prints is that of
 all points, h n, and n is even in both, so ECDSA has no signatures on them (see RFC 2409, 6.3 and 6.4). -/

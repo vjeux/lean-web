@@ -107,6 +107,24 @@ where
     .object ([("kty", .string "RSA")] ++ members ([("n", n), ("e", e), ("d", d)] ++ more) ++ (others.map fun all => ("oth", .array (all.map fun one => .object (members one)))).toList)
   rsa (n e d : Nat) (more : List (String × Nat)) (others : List (List (String × Nat)) := []) : Bool := takesKey (rsaKey n e d more (if others.isEmpty then none else some others))
 
+/-- spec 063 FR9, FR7: keys of the three hybrid mechanisms, which JSON Web Keys alone have: each is read and written back, and so is its public half; and one with an octet more or fewer, without its "alg", with another name or another seed is none (RFC 9964, 3
+and 7.3). No form of ASN.1 has an identifier for them. -/
+def hybrid_keys_cases (_ : Unit) : Bool := Hybrid.named.length == 3 && Hybrid.named.all fun (label, own) => (do
+  let seed := ofNatBE 32 (2 ^ 255 + 7)
+  let half ← own.kem.publicOf seed
+  let key (pub : ByteArray) (priv : Option ByteArray) (alg : List (String × String) := [("alg", label)]) : Json :=
+    object ([("kty", "AKP")] ++ alg ++ [("pub", base64urlOf pub)] ++ (priv.map fun priv => ("priv", base64urlOf priv)).toList)
+  let both ← (WebKey.of (key half (some seed))).toOption
+  let isSame := match both.material with
+    | .privateKey (.hybridKem one priv) (.hybridKem two pub) => one == label && two == label && priv == seed && pub == half
+    | _ => false
+  let inAsn1 := match both.material with
+    | .privateKey priv pub => priv.info.toOption.isSome || pub.info.toOption.isSome
+    | _ => true
+  return every [isSame, both.write == some (key half (some seed)), takesKey (key half none), !inAsn1, both.material.thumbprintInput == (WebKey.of (key half none)).toOption.bind (·.material.thumbprintInput),
+    !takesKey (key (half.push 0) none), !takesKey (key (half.extract 1 half.size) none), !takesKey (key half (some (seed.push 0))), !takesKey (key half (some (seed.extract 0 31))), !takesKey (key half (some (zeros 32))),
+    !takesKey (key half none []), !takesKey (key half none [("alg", "MLKEM768")])]).getD false
+
 /-- spec 063 FR9, FR15: keys of COSE. A point can have a bit for its y (RFC 9053, 7.1.1), which no credential of Web Authentication can have (see Web Authentication Level 3, 5.8.5); a private key needs no point; and a key is used with its own algorithm and for
 its own operations alone (RFC 9052, 7.1). The octets of the last case are those of an authenticator (see Web Authentication Level 3, 6.5.1.1). -/
 def cose_key_cases (_ : Unit) : Bool :=

@@ -13,7 +13,10 @@
 # run says the same.
 
 run arcfour-draft
+run concrete-hybrid-kems
 run fips197
+run hpke-hpke
+run hpke-pq
 run rfc3217
 run rfc3713
 run rfc5297
@@ -39,6 +42,7 @@ run rfc8949
 run rfc8998
 run rfc9052
 run rfc9106
+run rfc9180
 run rfc9861
 run rfc9879
 run rfc9881

@@ -3546,7 +3546,7 @@ license = "IETF Trust's Legal Provisions (its section \"Copyright Notice\")"
 
 [rfc9180]
 title = "RFC 9180, Hybrid Public Key Encryption"
-used-by = ["coverage"]
+used-by = ["coverage", "conformance crypto/printed"]
 latest = { fixed = "an RFC does not change" }
 
 [rfc9180.versions.2022-02]
@@ -4411,7 +4411,7 @@ license = "W3C Document License"
 
 [concrete-hybrid-kems]
 title = "draft-irtf-cfrg-concrete-hybrid-kems, Concrete Hybrid PQ/T Key Encapsulation Mechanisms"
-used-by = ["coverage"]
+used-by = ["coverage", "conformance crypto/printed"]
 latest = { page = "https://datatracker.ietf.org/doc/draft-irtf-cfrg-concrete-hybrid-kems/", pattern = "draft-irtf-cfrg-concrete-hybrid-kems-{version}" }
 
 [concrete-hybrid-kems.versions."04"]
@@ -4429,9 +4429,19 @@ files = { "draft.txt" = "https://www.ietf.org/archive/id/draft-irtf-cfrg-hybrid-
 hash = "sha256:6693d0d08dcfbbe11e0913993f79bd72de70ed4869d5d3bc520ee518693ef4c6"
 license = "IETF Trust's Legal Provisions, with Revised BSD for code (its section \"Copyright Notice\")"
 
+[hpke-hpke]
+title = "draft-ietf-hpke-hpke, Hybrid Public Key Encryption, which is to replace RFC 9180"
+used-by = ["coverage", "conformance crypto/printed"]
+latest = { page = "https://datatracker.ietf.org/doc/draft-ietf-hpke-hpke/", pattern = "draft-ietf-hpke-hpke-{version}" }
+
+[hpke-hpke.versions."06"]
+files = { "draft.txt" = "https://www.ietf.org/archive/id/draft-ietf-hpke-hpke-06.txt" }
+hash = "sha256:0c82f72825c5494bd3fd6f60ea8501de7cd1470b2791ef7bfe4d14d39ad302c9"
+license = "IETF Trust's Legal Provisions, with Revised BSD for code (its section \"Copyright Notice\")"
+
 [hpke-pq]
 title = "draft-ietf-hpke-pq, Post-Quantum and Post-Quantum/Traditional Hybrid Algorithms for HPKE"
-used-by = ["coverage"]
+used-by = ["coverage", "conformance crypto/printed"]
 latest = { page = "https://datatracker.ietf.org/doc/draft-ietf-hpke-pq/", pattern = "draft-ietf-hpke-pq-{version}" }
 
 [hpke-pq.versions."05"]
@@ -4931,7 +4941,7 @@ license = "Public domain in the United States, as works of the National Institut
 
 [boringssl]
 title = "BoringSSL, as the pinned Chromium has it: its cases of certificates, and the vectors of HPKE"
-used-by = ["conformance crypto/x509", "conformance crypto/examples"]
+used-by = ["conformance crypto/x509", "conformance crypto/examples", "conformance crypto/evp"]
 latest = { fixed = "the commit that the version of the Chromium above names" }
 
 [boringssl.versions."159.0.8154.112"]

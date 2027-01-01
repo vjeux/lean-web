@@ -12,6 +12,7 @@ anyhow.workspace = true
 asn1-gen = { path = "../asn1-gen" }
 conformance.workspace = true
 pdf-text = { path = "../../../../crates/pdf-text" }
+processors.workspace = true
 rfc-text = { path = "../../../../crates/rfc-text" }
 serde_json.workspace = true
 units.workspace = true
@@ -49,10 +50,10 @@ inputs = ["cavp", "cavp-ciphers"]
 seconds = 60
 megabytes = 400
 
-# OpenSSL's own vectors, and those of the authors of BLAKE2 and SipHash (spec 063 FR19).
+# OpenSSL's own vectors, those of the authors of BLAKE2 and SipHash (spec 063 FR19), and BoringSSL's of HPKE (FR13).
 [package.metadata.suites.evp]
 runner = "lean-web-crypto"
-inputs = ["openssl-vectors", "blake2-vectors", "siphash-vectors"]
+inputs = ["openssl-vectors", "blake2-vectors", "siphash-vectors", "boringssl"]
 seconds = 60
 megabytes = 400
 
@@ -92,9 +93,9 @@ megabytes = 400
 [package.metadata.suites.printed]
 runner = "lean-web-crypto"
 inputs = [
-  "adobe-core14-metrics", "adobe-glyph-list", "arcfour-draft", "encoding", "fips197", "nist-corrections", "rfc-errata", "rfc3217", "rfc3713", "rfc5297",
+  "adobe-core14-metrics", "adobe-glyph-list", "arcfour-draft", "concrete-hybrid-kems", "encoding", "fips197", "hpke-hpke", "hpke-pq", "nist-corrections", "rfc-errata", "rfc3217", "rfc3713", "rfc5297",
   "rfc5649", "rfc5794", "rfc6070", "rfc7253", "rfc7468", "rfc7515", "rfc7517", "rfc7519", "rfc7638", "rfc7693", "rfc7748", "rfc7914", "rfc8037", "rfc8188", "rfc8291",
-  "rfc8410", "rfc8439", "rfc8452", "rfc8949", "rfc8998", "rfc9052", "rfc9106", "rfc9861", "rfc9879", "rfc9881", "rfc9909", "rfc9935", "rfc9964", "rsa-guidance", "siphash", "sm2", "sm3",
+  "rfc8410", "rfc8439", "rfc8452", "rfc8949", "rfc8998", "rfc9052", "rfc9106", "rfc9180", "rfc9861", "rfc9879", "rfc9881", "rfc9909", "rfc9935", "rfc9964", "rsa-guidance", "siphash", "sm2", "sm3",
   "sm4", "sp800-38a", "sp800-38c", "webauthn-3",
 ]
 # RFC 6070 has an example with 16,777,216 iterations, which takes about one minute.

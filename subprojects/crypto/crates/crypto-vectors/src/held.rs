@@ -4,7 +4,7 @@ use anyhow::Result;
 use conformance::{Case, Inputs, Suite, Verdict};
 use serde_json::{Value, json};
 
-/// spec 063 FR8: which types of ASN.1 have a value; spec 063 FR19: the parameters of curves, other shapes of them, and key pairs; spec 063 FR7: signatures of SLH-DSA; spec 063 FR19: DSA; spec 063 FR4, FR10, FR11 and FR12:
+/// spec 063 FR8: which types of ASN.1 have a value; spec 063 FR19: the parameters of curves, other shapes of them, and key pairs; spec 063 FR13 and FR7: HPKE and hybrid key encapsulation there and back, and what they refuse; spec 063 FR7: signatures of SLH-DSA; spec 063 FR19: DSA; spec 063 FR4, FR10, FR11 and FR12:
 /// certificates, paths and lists, those of the texts and some that are made for one rule each; spec 063 FR9 and FR19: keys in their formats, agreement, and encryption with passwords.
 const HELD: &[&str] = &[
     "empty_types_have_no_value",
@@ -13,12 +13,15 @@ const HELD: &[&str] = &[
     "curves_hold",
     "edwards448_holds",
     "openssl_agrees",
+    "openssl_agrees_on_binary_ones",
+    "openssl_agrees_on_long_ones",
     "oakley_groups",
     "openssl_identifiers",
     "slh_sizes",
     "slh_round_trip",
     "slh_limits",
     "certificate_paths_cases",
+    "certificate_names_and_policies_cases",
     "certificate_extensions_cases",
     "certificate_departures_cases",
     "server_names_cases",
@@ -42,12 +45,14 @@ const HELD: &[&str] = &[
     "rsa_private_key_cases",
     "web_key_numbers",
     "cose_key_cases",
+    "hybrid_keys_cases",
     "curve_signature_cases",
     "named_groups",
     "pkcs3_keys",
     "ephemeral_pairs",
     "points_are_a_group",
     "curves_are_valid",
+    "other_curves_are_valid",
     "each_parameter_is_checked",
     "weak_curves_are_refused",
     "seeds_fit",
@@ -57,6 +62,12 @@ const HELD: &[&str] = &[
     "maps_of_rfc7748",
     "key_pairs",
     "primes_of_old_editions",
+    "every_mechanism_gives_back",
+    "p521_gives_back",
+    "every_pair_gives_back",
+    "every_change_is_refused",
+    "hybrid_frameworks",
+    "wrong_keys_and_ciphertexts",
 ];
 
 pub struct Held;

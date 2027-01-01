@@ -104,6 +104,7 @@
 arcfour-draft = "no: nobody has decided on it"
 ecma402 = "no: ECMA-402"
 concrete-hybrid-kems = "yes: its notice is the newer RFCs' word for word"
+hpke-hpke = "yes: its notice is the newer RFCs' word for word"
 hpke-pq = "yes: its notice is the newer RFCs' word for word"
 httpbis-rfc6265bis = "no: its notice does not let it be modified outside of the IETF"
 httpbis-unencoded-digest = "yes: its notice is the newer RFCs' word for word"

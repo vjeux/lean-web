@@ -106,11 +106,12 @@ const READ: &[(&str, Reader)] = &[
     ("SLH-DSA-sigGen-FIPS205-tr1", slh_dsa_sign),
     ("SLH-DSA-sigVer-FIPS205", slh_dsa_verify),
     ("SLH-DSA-sigVer-FIPS205-tr1", slh_dsa_verify),
+    ("X-WING-keyGen-1.0", x_wing_key_pair),
+    ("X-WING-encapDecap-1.0", x_wing),
 ];
 
 /// The algorithms that spec 063 has, and the library not yet, by the beginnings of their names.
 const NOT_YET: &[(&str, &str)] = &[
-    ("X-WING-", "ML-KEM with X25519 is not there yet"),
     ("TLS-", "TLS's key derivation is not there yet"),
     ("kdf-components-srtp-", "SRTP's key derivation is not there yet"),
 ];
@@ -1061,6 +1062,51 @@ fn ml_kem(_: &str, group: &Value, test: &Value) -> Result<Asked> {
             vec![("".into(), request, json!({ "valid": is_right(test)? }))]
         }
         other => bail!("a function `{other}`"),
+    })
+}
+
+/// X-Wing, which is called MLKEM768-X25519 now: the same key pair, secret and ciphertext come out of the seeds (draft-irtf-cfrg-concrete-hybrid-kems, 4.2).
+fn x_wing_key_pair(_: &str, _: &Value, test: &Value) -> Result<Asked> {
+    let request =
+        json!({ "op": "encapsulation", "name": X_WING, "ask": "key pair", "seed": hex(test, "seed")? });
+    Ok(vec![("".into(), request, json!({ "private": hex(test, "dk")?, "public": hex(test, "pk")? }))])
+}
+
+const X_WING: &str = "MLKEM768-X25519";
+
+/// An encapsulation with the seed that the file gives, and its decapsulation. Of a ciphertext that was changed the file has the secret that it had before, so that is what comes out when the change is undone, and as it stands it has
+/// another one (`tests/nist-x-wing.md`).
+fn x_wing(_: &str, group: &Value, test: &Value) -> Result<Asked> {
+    let request = |ask: &str| json!({ "op": "encapsulation", "name": X_WING, "ask": ask });
+    let (ciphertext, secret) = (hex(test, "ct")?, json!({ "secret": hex(test, "ss")? }));
+    let private = hex(test, "dk")?;
+    let back = |ciphertext: &str| {
+        let mut back = request("decapsulate");
+        (back["private"], back["ciphertext"]) = (json!(private), json!(ciphertext));
+        back
+    };
+    // The lowest bit of the octet with this number is turned.
+    let turned = |at: usize| -> Result<String> {
+        let low = ciphertext.get(2 * at + 1..2 * at + 2).and_then(|own| u8::from_str_radix(own, 16).ok());
+        let low = low.context("a ciphertext that ends before its change")?;
+        Ok(format!("{}{:x}{}", &ciphertext[..2 * at + 1], low ^ 1, &ciphertext[2 * at + 2..]))
+    };
+    Ok(match (text(group, "function")?, text(test, "reason")?) {
+        ("encapsulation", "valid decapsulation") => {
+            let mut there = request("encapsulate");
+            (there["public"], there["random"]) = (json!(hex(test, "pk")?), json!(hex(test, "eseed")?));
+            let expected = json!({ "secret": secret["secret"], "ciphertext": ciphertext });
+            vec![("".into(), there, expected), ("back".into(), back(&ciphertext), secret)]
+        }
+        ("decapsulation", "valid decapsulation") => vec![("".into(), back(&ciphertext), secret)],
+        ("decapsulation", reason @ ("modified ctM" | "modified ctX")) => {
+            let before = turned(if reason == "modified ctM" { 0 } else { 1088 })?;
+            vec![
+                ("".into(), back(&ciphertext), another(secret.clone())),
+                ("before".into(), back(&before), secret),
+            ]
+        }
+        (function, reason) => bail!("a function `{function}` with the reason `{reason}`"),
     })
 }
 

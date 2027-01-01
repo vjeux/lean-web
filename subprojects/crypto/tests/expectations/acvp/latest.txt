@@ -90,6 +90,8 @@ run SLH-DSA-sigGen-FIPS205
 run SLH-DSA-sigGen-FIPS205-tr1
 run SLH-DSA-sigVer-FIPS205
 run SLH-DSA-sigVer-FIPS205-tr1
+run X-WING-encapDecap-1.0
+run X-WING-keyGen-1.0
 run XECDH-SSC-RFC7748
 run XECDH-keyGen-RFC7748
 run XECDH-keyVer-RFC7748
@@ -8740,3 +8742,30 @@ skip: unsupported: the scheme mqv1 of SP 800-56A
   KAS-FFC-SSC-Sp800-56Ar3/18
   KAS-FFC-SSC-Sp800-56Ar3/19
   KAS-FFC-SSC-Sp800-56Ar3/20
+
+fail (subprojects/crypto/tests/nist-x-wing.md): another `ciphertext`
+  X-WING-encapDecap-1.0/1
+  X-WING-encapDecap-1.0/10
+  X-WING-encapDecap-1.0/11
+  X-WING-encapDecap-1.0/12
+  X-WING-encapDecap-1.0/13
+  X-WING-encapDecap-1.0/14
+  X-WING-encapDecap-1.0/15
+  X-WING-encapDecap-1.0/16
+  X-WING-encapDecap-1.0/17
+  X-WING-encapDecap-1.0/18
+  X-WING-encapDecap-1.0/19
+  X-WING-encapDecap-1.0/2
+  X-WING-encapDecap-1.0/20
+  X-WING-encapDecap-1.0/21
+  X-WING-encapDecap-1.0/22
+  X-WING-encapDecap-1.0/23
+  X-WING-encapDecap-1.0/24
+  X-WING-encapDecap-1.0/25
+  X-WING-encapDecap-1.0/3
+  X-WING-encapDecap-1.0/4
+  X-WING-encapDecap-1.0/5
+  X-WING-encapDecap-1.0/6
+  X-WING-encapDecap-1.0/7
+  X-WING-encapDecap-1.0/8
+  X-WING-encapDecap-1.0/9

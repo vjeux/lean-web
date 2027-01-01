@@ -16,6 +16,7 @@ run all
 run base_points_of_seeds
 run certificate_departures_cases
 run certificate_extensions_cases
+run certificate_names_and_policies_cases
 run certificate_paths_cases
 run cose_key_cases
 run curve_signature_cases
@@ -33,7 +34,12 @@ run empty_tables_have_no_value
 run empty_types_have_no_value
 run end_entity
 run ephemeral_pairs
+run every_change_is_refused
+run every_mechanism_gives_back
+run every_pair_gives_back
 run groups_cases
+run hybrid_frameworks
+run hybrid_keys_cases
 run key_cases
 run key_pairs
 run maps_of_rfc7748
@@ -41,8 +47,12 @@ run multiples_agree
 run named_groups
 run oakley_groups
 run openssl_agrees
+run openssl_agrees_on_binary_ones
+run openssl_agrees_on_long_ones
 run openssl_identifiers
+run other_curves_are_valid
 run other_shapes_hold
+run p521_gives_back
 run password_cases
 run path_search_cases
 run pkcs3_keys
@@ -62,4 +72,5 @@ run smtp_utf8_mailbox
 run tables_of_every_field
 run weak_curves_are_refused
 run web_key_numbers
+run wrong_keys_and_ciphertexts
 run x25519_certificate

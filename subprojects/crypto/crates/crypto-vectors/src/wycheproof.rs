@@ -8,6 +8,7 @@ use serde_json::{Value, json};
 
 use crate::acvp::BASES;
 use crate::files::{self, Sorted, Use};
+use crate::hpke;
 use crate::json::{self, Asked, number, text};
 use crate::judge::{another, judge, no_result};
 use crate::landing;
@@ -91,6 +92,7 @@ const READ: &[(&str, Reader)] = &[
     ("rsa_pkcs1_4096_sig_gen", rsa_pkcs1_sign),
     ("rsa_pkcs1_", rsa_pkcs1_decrypt),
     ("rsa_signature_", rsa_pkcs1_verify),
+    ("hpke_", |_, group, test| hpke::wycheproof(group, test)),
     ("mlkem_512_", ml_kem),
     ("mlkem_768_", ml_kem),
     ("mlkem_1024_", ml_kem),
@@ -100,7 +102,7 @@ const READ: &[(&str, Reader)] = &[
 ];
 
 /// The files whose algorithms spec 063 has, and the library not yet.
-const NOT_YET: &[(&str, &str)] = &[("hpke_", "HPKE is not there yet")];
+const NOT_YET: &[(&str, &str)] = &[];
 
 /// The files whose algorithms nothing in scope reaches (spec 063 DEC-3).
 const LEFT_OUT: &[&str] = &[

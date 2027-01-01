@@ -128,6 +128,7 @@ def PublicKey.info (own : PublicKey) : Result SubjectPublicKeyInfo := do
   | .mlDsa set own => return bare (setIdentifier mlDsaSets (·.k == set.k)) own
   | .slhDsa set own => return bare (setIdentifier slhDsaSets (· == set)) own
   | .mlKem set own => return bare (setIdentifier mlKemSets (·.k == set.k)) own
+  | .hybridKem label _ => throw ⟨"draft-irtf-cfrg-concrete-hybrid-kems, 4", s!"{label} has no identifier for its keys"⟩
 
 def keyInfoValue (own : SubjectPublicKeyInfo) : Val := .components [("algorithm", algorithmValue own.algorithm), ("subjectPublicKey", .bits own.key)]
 
@@ -185,6 +186,7 @@ def PrivateKey.parts (own : PrivateKey) : Result (AlgorithmIdentifier × ByteArr
   | .slhDsa set own => return ({ algorithm := setIdentifier slhDsaSets (· == set) }, own)
   | .mlKem set own => return ({ algorithm := setIdentifier mlKemSets (·.k == set.k) },
       ← writeSeeded "X509-ML-KEM-2025" (if set.k = 2 then "ML-KEM-512-PrivateKey" else if set.k = 3 then "ML-KEM-768-PrivateKey" else "ML-KEM-1024-PrivateKey") own)
+  | .hybridKem label _ => throw ⟨"draft-irtf-cfrg-concrete-hybrid-kems, 4", s!"{label} has no identifier for its keys"⟩
 
 /-- A PrivateKeyInfo, of the second version when the public key stands beside it: "If publicKey is present, then version is set to v2 else version is set to v1" (RFC 5958, 2). -/
 def PrivateKeyInfo.write (own : PrivateKeyInfo) : Result ByteArray :=

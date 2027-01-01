@@ -223,6 +223,8 @@ inductive PublicKey where
   | mlDsa (set : MlDsa.Params) (own : ByteArray)
   | slhDsa (set : SlhDsa.Params) (own : ByteArray)
   | mlKem (set : MlKem.Params) (own : ByteArray)
+  /-- For a hybrid mechanism by its label (`Hybrid.named`). No text has an identifier for one, so that only JSON Web Keys have such keys. -/
+  | hybridKem (label : String) (own : ByteArray)
 
 def rsaEncryption : List Nat := [1, 2, 840, 113549, 1, 1, 1]
 def idRsaesOaep : List Nat := [1, 2, 840, 113549, 1, 1, 7]

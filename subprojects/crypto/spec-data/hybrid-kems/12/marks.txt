@@ -72,6 +72,10 @@
   The generic hybrid PQ/T KEM frameworks we define depend on the following
 4/2 reader
   * Key Encapsulation Mechanisms (Section 4.1)
+4/3 Crypto.NominalGroup
+  * Nominal Groups (Section 4.2)
+4/4 Crypto.Hybrid
+  * Pseudorandom Generators (Section 4.3)
 4/5 reader
   * Key Derivation Functions (Section 4.4)
 4/6 reader
@@ -126,6 +130,10 @@
   * RandomScalar(seed) -> k: Produce a uniform pseudorandom scalar from the
 4.2/10 reader
   * ElementToSharedSecret(P) -> ss: Extract a shared secret from an element
+4.2/11 Crypto.NominalGroup.ofCurve
+  A scalar value of zero MUST NOT be used as a private key: it does not
+4.2/12 Crypto.firstScalar, Crypto.NominalGroup.curve25519
+  RandomScalar MUST NOT return a zero scalar; for the groups of interest
 4.2/13 reader
   For some groups (for example P-256 and ristretto255), there exist byte
 4.2/14 reader
@@ -218,6 +226,8 @@
   The constants for public values are derived from the concatenation of
 5/21 head
   The Nseed and Nss constants should reflect the overall security level of
+5/23 Crypto.Hybrid.kem
+  Since we use the seed as the decapsulation key, Ndk = Nseed.
 5/24 reader
   For legacy cases where it is not possible to derive per-component
 5.1/1 reader

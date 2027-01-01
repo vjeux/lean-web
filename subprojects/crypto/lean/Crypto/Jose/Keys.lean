@@ -197,21 +197,23 @@ def octetMaterial (own : Json) (rule : KeyRule) : Result Material := do
   let some secret := octetPrivateKey name (← octetsAt own "d" rule) | throw ⟨"RFC 8037, 2", s!"\"d\" is no private key of {name}"⟩
   if (secret.publicKey?.bind octetsOfPublic) == octetsOfPublic key then return .privateKey secret key else throw ⟨"RFC 8037, 2", "the private key is that of another public key"⟩
 
-/-- The parameter sets that the type AKP names by its "alg": ML-DSA's (RFC 9964, 5) and, as the pinned Web Crypto's newer algorithms register them, ML-KEM's and SLH-DSA's. -/
+/-- The parameter sets that the type AKP names by its "alg": ML-DSA's (RFC 9964, 5) and, as the pinned Web Crypto's newer algorithms register them, ML-KEM's and SLH-DSA's and the hybrid mechanisms of draft-irtf-cfrg-concrete-hybrid-kems. -/
 inductive ParameterSet where
   | mlDsa (own : MlDsa.Params)
   | mlKem (own : MlKem.Params)
   | slhDsa (own : SlhDsa.Params)
+  | hybridKem (label : String) (own : Kem)
 
 def parameterSets : List (String × ParameterSet) := [("ML-DSA-44", .mlDsa MlDsa.mlDsa44), ("ML-DSA-65", .mlDsa MlDsa.mlDsa65), ("ML-DSA-87", .mlDsa MlDsa.mlDsa87), ("ML-KEM-512", .mlKem MlKem.mlKem512),
-  ("ML-KEM-768", .mlKem MlKem.mlKem768), ("ML-KEM-1024", .mlKem MlKem.mlKem1024)] ++ SlhDsa.sets.map fun (name, set, _, _) => (name, .slhDsa set)
+  ("ML-KEM-768", .mlKem MlKem.mlKem768), ("ML-KEM-1024", .mlKem MlKem.mlKem1024)] ++ (SlhDsa.sets.map fun (name, set, _, _) => (name, .slhDsa set)) ++ Hybrid.named.map fun (label, own) => (label, .hybridKem label own.kem)
 
 /-- A public key of a parameter set, where the octets are as many as it has: "Some algorithms may require or recommend additional structure or length checks for associated key type parameters" (RFC 9964, 3). For ML-KEM that is the
-check of its text (FIPS 203, 7.2). -/
+check of its text (FIPS 203, 7.2). A hybrid mechanism checks its two parts when something is encapsulated. -/
 def ParameterSet.publicKey? (own : ParameterSet) (key : ByteArray) : Option PublicKey := match own with
   | .mlDsa set => if key.size = set.publicKeySize then some (.mlDsa set key) else none
   | .mlKem set => if MlKem.isEncapsulationKey set key then some (.mlKem set key) else none
   | .slhDsa set => if key.size = 2 * set.n then some (.slhDsa set key) else none
+  | .hybridKem label own => if key.size = own.publicSize then some (.hybridKem label key) else none
 
 /-- A private key of a parameter set: "For the ML-DSA private keys described in this document, the priv parameter MUST be the seed and MUST have a length of 32 bytes" (RFC 9964, 4), and so for ML-KEM with its seed of 64;
 SLH-DSA has no seed, so that its whole private key stands there. -/
@@ -219,18 +221,20 @@ def ParameterSet.privateKey? (own : ParameterSet) (key : ByteArray) : Option Pri
   | .mlDsa set => if key.size = 32 then some (.mlDsa set { seed := some key }) else none
   | .mlKem set => if key.size = 64 then some (.mlKem set { seed := some key }) else none
   | .slhDsa set => if key.size = 4 * set.n then some (.slhDsa set key) else none
+  | .hybridKem label own => if key.size = own.privateSize then some (.hybridKem label key) else none
 
 /-- The name of the set and the octets of a key that has one. -/
 def setOfPublic : PublicKey → Option (String × ByteArray)
   | .mlDsa set own => (parameterSets.find? fun (_, one) => match one with | .mlDsa other => other.k = set.k | _ => false).map fun (name, _) => (name, own)
   | .mlKem set own => (parameterSets.find? fun (_, one) => match one with | .mlKem other => other.k = set.k | _ => false).map fun (name, _) => (name, own)
   | .slhDsa set own => (parameterSets.find? fun (_, one) => match one with | .slhDsa other => other = set | _ => false).map fun (name, _) => (name, own)
+  | .hybridKem label own => some (label, own)
   | _ => none
 
 /-- The octets of a private key that AKP has: none for one of ML-DSA or ML-KEM without its seed: "This specification intentionally does not define a means of utilizing the expanded private key representation" (RFC 9964, 4). -/
 def secretOf : PrivateKey → Option ByteArray
   | .mlDsa _ own | .mlKem _ own => own.seed
-  | .slhDsa _ own => some own
+  | .slhDsa _ own | .hybridKem _ own => some own
   | _ => none
 
 /-- A key of the type AKP (RFC 9964, 3): "The alg JSON Web Key (JWK) parameter or COSE Key Common parameter is REQUIRED for all AKP keys. The pub parameter contains public information and is REQUIRED. The priv parameter contains

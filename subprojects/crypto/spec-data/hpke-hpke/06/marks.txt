@@ -1,0 +1,1652 @@
+# What makes true here what this text says, and what of it needs nothing: a unit, or a part of it by its place there (`5.3/2`), with its mark
+# (`units::marks`), and under it how its words begin where they may be here. `cargo xtask coverage --mark <text> <file>` writes it.
+1/1 reader
+  Encryption schemes that combine asymmetric and symmetric algorithms have
+1/2 reader
+  Combining the two yields the key management advantages of asymmetric
+1/3 reader
+  The traditional combination has been "encrypt the symmetric key with the
+1/4 reader
+  "Hybrid" public key encryption (HPKE) schemes, specified here, take a
+1/5 reader
+  Specifically, encrypted messages convey a shared secret encapsulated with
+1/6 reader
+  This type of public key encryption has many applications in practice,
+1/7 reader
+  Currently, there are numerous competing and non-interoperable standards
+1/8 reader
+  See [MAEA10] for a thorough comparison.
+1/9 reader
+  All these existing schemes have problems, e.g., because they rely on
+1/10 reader
+  This document defines an HPKE scheme that provides a subset of the
+1/11 reader
+  The HPKE construction defined herein is secure against (adaptive) chosen
+1/12 reader
+  These analyses cover HPKE instantiated with a two-stage KDF.
+1/13 reader
+  The security of HPKE with a one- stage KDF relies on the KDF meeting the
+1/14 reader
+  A summary of these analyses is in Section 9.1.
+2/1 reader
+  The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT",
+3/1 head
+  The following terms are used throughout this document to describe the
+3/2 reader
+  * (skX, pkX): A key encapsulation mechanism (KEM) key pair used in role
+3/3 reader
+  * pk(skX): The KEM public key corresponding to the KEM private key skX.
+3/4 reader
+  * Sender (S): Role of entity that sends an encrypted message.
+3/5 reader
+  * Recipient (R): Role of entity that receives an encrypted message.
+3/6 reader
+  * Ephemeral (E): Role of a fresh random value meant for one-time use.
+3/7 Crypto.Rsa.i2osp, Crypto.Rsa.os2ip
+  * I2OSP(n, w): Convert non-negative integer n to a w-length, big- endian
+3/8 Crypto.Rsa.i2osp, Crypto.Rsa.os2ip
+  * OS2IP(x): Convert byte string x to a non-negative integer, as described
+3/9 reader
+  * concat(x0, ..., xN): Concatenation of byte strings. concat(0x01,
+3/10 Crypto.Hpke.lengthPrefixed
+  * lengthPrefixed(x): The two-byte, big-endian length of the byte string
+3/11 Crypto.Hpke.lengthPrefixed
+  (lengthPrefixed(x) = concat(I2OSP(len(x), 2), x)) It is an error to call
+3/12 reader
+  * random(n): A pseudorandom byte string of length n bytes
+3/13 Crypto.xor
+  * xor(a,b): XOR of byte strings; xor(0xF0F0, 0x1234) = 0xE2C4. It is an
+3/14 reader
+  Values that are indicated in double quotes (e.g., "key") represent
+3/15 reader
+  The value of bytes is the ASCII encoding [RFC20] of the quoted string.
+3/16 reader
+  An empty string ("") indicates a zero-length byte sequence.
+3/17 reader
+  These byte sequences values do not include any zero byte marker at the
+3/18 reader
+  Algorithms in this document are specified using Python-like pseudocode.
+3/19 reader
+  In this pseudocode, raise indicates that the function fails with the
+3/20 reader
+  Names in angle brackets, such as <ROLE> or <MODE>, are template
+3/21 reader
+  Within the methods of an encryption context (e.g., Context.Export), self
+4/1 head
+  HPKE variants rely on the following primitives:
+4/2 Crypto.Hpke.Suite
+  * A Key Encapsulation Mechanism (KEM); see Section 4.1
+4/3 Crypto.Hpke.Suite
+  * A Key Derivation Function (KDF); see Section 4.2
+4/4 Crypto.Hpke.Suite
+  * An Authenticated Encryption with Associated Data (AEAD) algorithm; see
+4/5 Crypto.Hpke.Suite, Crypto.Hpke.suite?
+  A _ciphersuite_ is a triple (KEM, KDF, AEAD) containing a choice of
+4/6 Crypto.Hpke.Suite, Crypto.Hpke.suite?
+  A set of algorithm identifiers for concrete instantiations of these
+4/7 Crypto.Hpke.Suite, Crypto.Hpke.suite?
+  Algorithm identifier values are two bytes long.
+4.1/1 head
+  Each KEM is parameterized by the following constants (all measured in
+4.1/2 Crypto.Kem
+  Nsecret: The length of a KEM shared secret produced by this KEM.
+4.1/3 Crypto.Kem
+  Nenc: The length of an encapsulated secret produced by this KEM.
+4.1/4 Crypto.Kem
+  Npk: The length of an encoded public key for this KEM.
+4.1/5 Crypto.Kem
+  Nsk: The length of an encoded private key for this KEM.
+4.1/6 head
+  A key encapsulation mechanism (KEM) provides the following functions:
+4.1/7 Crypto.Kem
+  GenerateKeyPair(): Randomized algorithm to generate a key pair (skX,
+4.1/8 Crypto.Hpke.Mechanism
+  DeriveKeyPair(ikm): Deterministic algorithm to derive a key pair (skX,
+4.1/9 out it says what others may consider
+  The ikm input SHOULD have at least Nsk bytes of entropy.
+4.1/10 Crypto.Kem, Crypto.Hpke.dhkem
+  SerializePublicKey(pkX): Produce a byte string of length Npk encoding the
+4.1/11 Crypto.Kem, Crypto.Hpke.dhkem
+  DeserializePublicKey(pkXm): Parse a byte string of length Npk to recover
+4.1/12 Crypto.Hpke.dhkem, Crypto.NominalGroup.ofCurve
+  This function can raise a DeserializeError error upon pkXm
+4.1/13 Crypto.Kem
+  Encap(pkR): Randomized algorithm to generate an ephemeral, fixed- length
+4.1/14 Crypto.Kem, Crypto.Hpke.dhkem
+  This function can raise an EncapError on encapsulation failure.
+4.1/15 Crypto.Kem
+  Decap(enc, skR): Deterministic algorithm using the private key skR to
+4.1/16 Crypto.Kem, Crypto.Hpke.dhkem
+  This function can raise a DecapError on decapsulation failure.
+4.1/17 reader
+  The notation pk(skX), depending on its use and the KEM and its
+4.1/18 Crypto.Hpke.Mechanism
+  Beyond the above, a KEM MAY also expose the following functions, whose
+4.1/19 Crypto.Hpke.Mechanism
+  SerializePrivateKey(skX): Produce a byte string of length Nsk encoding
+4.1/20 Crypto.Hpke.Mechanism
+  DeserializePrivateKey(skXm): Parse a byte string of length Nsk to recover
+4.1/21 Crypto.Hpke.Mechanism
+  This function can raise a DeserializeError error upon skXm
+4.1/22 Crypto.Hpke.dhkem
+  Senders and recipients MUST validate KEM inputs and outputs as described
+4.2/1 Crypto.Hpke.Kdf
+  A key derivation function (KDF) is either a one-stage KDF, with a single
+4.2/2 head
+  A one-stage KDF provides the function:
+4.2/3 Crypto.Hpke.Kdf
+  Derive(ikm, L): Derive an L-byte value from the input keying material
+4.2/4 head
+  A two-stage KDF provides the functions:
+4.2/5 Crypto.Hkdf.extract
+  Extract(salt, ikm): Extract a pseudorandom key of fixed length Nh bytes
+4.2/6 Crypto.Hkdf.expand
+  Expand(prk, info, L): Expand a pseudorandom key prk using optional string
+4.2/7 Crypto.Hpke.Kdf.size
+  The Nh parameter indicates security strength of KDF, in bytes.
+4.2/8 Crypto.Hpke.Kdf.size
+  For a two-stage KDF, Nh is the output size of the Extract() function.
+4.2/9 Crypto.Hpke.Kdf.size
+  For a one-stage KDF, Nh is specified as part of the definition of the
+4.2/10 reader
+  Certain functions have a different structure depending on whether a
+4.2/11 reader
+  For clarity, such functions will be described twice in this document,
+4.2/12 reader
+  A reference to or call of the function without a suffix denotes the
+4.2/13 reader
+  For example, a call to Foo invokes Foo_OneStage when using a one-stage
+4.2/14 head
+  This convention applies to the following functions:
+4.2/15 Crypto.Hpke.Kdf.deriveLabeled, Crypto.Hpke.dhkem
+  * ExtractAndExpand (Section 4.5)
+4.2/16 Crypto.Hpke.combineSecrets
+  * CombineSecrets (Section 5.1)
+4.2/17 Crypto.Hpke.Context.secretFor
+  * Context.Export (Section 5.3)
+4.2/18 Crypto.Hpke.candidate, Crypto.Hpke.dhkem
+  * DeriveCandidate and DeriveKeyPair (Section 7.1.3)
+4.3/1 head
+  An AEAD encryption algorithm [RFC5116] provides the functions:
+4.3/2 Crypto.Aead, Crypto.Hpke.Context.encrypt
+  Seal(key, nonce, aad, pt): Encrypt and authenticate plaintext pt with
+4.3/3 Crypto.Aead, Crypto.Hpke.Context.encrypt
+  This function can raise a MessageLimitReachedError upon failure.
+4.3/4 Crypto.Aead, Crypto.Hpke.Context.decrypt
+  Open(key, nonce, aad, ct): Decrypt ciphertext and tag ct using associated
+4.3/5 Crypto.Aead, Crypto.Hpke.Context.decrypt
+  This function can raise an OpenError or MessageLimitReachedError upon
+4.3/6 head
+  AEAD functions have the following parameters (all measured in bytes):
+4.3/7 Crypto.Hpke.Suite.keySize
+  Nk: The length of a key for this algorithm.
+4.3/8 Crypto.Hpke.Suite.nonceSize
+  Nn: The length of a nonce for this algorithm.
+4.3/9 Crypto.Aead
+  Nt: The length of the authentication tag for this algorithm.
+4.4/1 head
+  The following functions are defined to facilitate domain separation of
+4.4/2 Crypto.Hpke.labeledDerive
+  # For use with one-stage KDFs def LabeledDerive(ikm, label, context, L):
+4.4/3 Crypto.Hpke.labeledExtract
+  # For use with two-stage KDFs def LabeledExtract(salt, label, ikm):
+4.4/4 Crypto.Hpke.labeledExpand
+  def LabeledExpand(prk, label, info, L): labeled_info = concat(I2OSP(L,
+4.4/5 Crypto.Hpke.suiteOfKem, Crypto.Hpke.Suite.label
+  The value of suite_id depends on where the KDF is used; it is assumed
+4.4/6 Crypto.Hpke.suiteOfKem, Crypto.Hpke.Suite.label
+  If used inside a KEM algorithm, suite_id MUST start with "KEM" and
+4.4/7 reader
+  See Section 4.5 and Section 5.1 for details.
+4.5/1 head
+  Suppose we are given a KDF, and a Diffie-Hellman (DH) group providing the
+4.5/2 Crypto.NominalGroup
+  DH(skX, pkY): Perform a non-interactive Diffie-Hellman exchange using the
+4.5/3 Crypto.NominalGroup
+  This function can raise a ValidationError as described in Section 7.1.4.
+4.5/4 head
+  A DH-based KEM is parameterized by the constants (in bytes):
+4.5/5 Crypto.NominalGroup
+  Ndh: The length of the shared secret produced by DH().
+4.5/6 Crypto.NominalGroup
+  Nsk: The length of a Diffie-Hellman private key.
+4.5/7 Crypto.NominalGroup
+  Npk: The length of a serialized public key for the DH group.
+4.5/8 Crypto.Hpke.dhkem
+  Nenc: Equal to Npk.
+4.5/9 Crypto.Hpke.dhkem
+  Encapsulated shared secrets are serialized DH public keys in this KEM
+4.5/10 Crypto.Hpke.dhkem
+  Then we can construct a KEM that implements the interface defined in
+4.5/11 Crypto.Hpke.dhkem
+  The function parameter pkR is a deserialized public key, and enc is a
+4.5/12 Crypto.Hpke.dhkem
+  Since encapsulated shared secrets are Diffie- Hellman public keys in this
+4.5/13 Crypto.Hpke.dhkem
+  GenerateKeyPair() produces a key pair for the Diffie-Hellman group in
+4.5/14 reader
+  Section 7.1.3 contains the DeriveKeyPair() function specification for
+4.5/15 Crypto.Hpke.Kdf.deriveLabeled, Crypto.Hpke.dhkem
+  # For use with one-stage KDFs def ExtractAndExpand_OneStage(dh,
+4.5/16 Crypto.Hpke.Kdf.deriveLabeled, Crypto.Hpke.dhkem
+  # For use with two-stage KDFs def ExtractAndExpand_TwoStage(dh,
+4.5/17 Crypto.Hpke.dhkem
+  def Encap(pkR): skE, pkE = GenerateKeyPair() dh = DH(skE, pkR) enc =
+4.5/18 Crypto.Hpke.dhkem
+  pkRm = SerializePublicKey(pkR) kem_context = concat(enc, pkRm)
+4.5/19 Crypto.Hpke.dhkem
+  shared_secret = ExtractAndExpand(dh, kem_context) return shared_secret,
+4.5/20 Crypto.Hpke.dhkem
+  def Decap(enc, skR): pkE = DeserializePublicKey(enc) dh = DH(skR, pkE)
+4.5/21 Crypto.Hpke.dhkem
+  pkRm = SerializePublicKey(pk(skR)) kem_context = concat(enc, pkRm)
+4.5/22 Crypto.Hpke.dhkem
+  shared_secret = ExtractAndExpand(dh, kem_context) return shared_secret
+4.5/23 Crypto.Hpke.suiteOfKem
+  The implicit suite_id value used within LabeledExtract, LabeledExpand,
+4.5/24 Crypto.Hpke.suiteOfKem
+  suite_id = concat("KEM", I2OSP(kem_id, 2))
+4.5/25 reader
+  The KDF used in DHKEM can be equal to or different from the KDF used in
+4.5/26 Crypto.Hpke.dhkem
+  Implementations MUST make sure to use the constants (Nh) and function
+4.5/27 reader
+  See Section 9.3 for a comment on the choice of a KDF for the remainder of
+4.5/28 Crypto.Hpke.dhkem
+  For the variants of DHKEM defined in this document, the size Nsecret of
+4.5/29 Crypto.Hpke.dhkem
+  For P-256, P-384, and P-521, the size Ndh of the Diffie-Hellman shared
+4.5/30 Crypto.NominalGroup.curve25519, Crypto.NominalGroup.curve448
+  For X25519 and X448, the size Ndh is equal to 32 and 56, respectively
+5/1 reader
+  In this section, we define a few HPKE variants.
+5/2 reader
+  All variants take a recipient public key pkR and a sequence of plaintexts
+5/3 reader
+  These outputs are constructed so that only the holder of skR can
+5/4 reader
+  All the algorithms also take an info parameter that can be used to
+5/5 reader
+  In addition to the base case of encrypting to a public key, we include a
+5/6 reader
+  The authenticated variant contributes additional keying material to the
+5/7 head
+  The following one-byte values will be used to distinguish between modes:
+5/8 Crypto.Hpke.Mode
+  +===========+=======+ | Mode | Value | +===========+=======+ | mode_base
+5/9 Crypto.Hpke.Mode
+  Table 1: HPKE Modes
+5/10 Crypto.Hpke.Mode
+  The values 0x02 and 0x03 are reserved for the mode_auth and mode_auth_psk
+5/11 reader
+  This document does not deprecate those modes: existing deployments can
+5/12 head
+  Both variants follow the same basic two-step pattern:
+5/14 head
+  Set up an encryption context that is shared between the sender and the
+5/16 head
+  Use that context to encrypt or decrypt content.
+5/17 reader
+  A _context_ is an implementation-specific structure that encodes the AEAD
+5/18 reader
+  It also has an interface for exporting secret values, as described in
+5/19 reader
+  See Section 5.2 for a description of this structure and its interfaces.
+5/20 reader
+  HPKE decryption fails when the underlying AEAD decryption fails.
+5/21 reader
+  The constructions described here presume that the relevant non- private
+5/22 reader
+  Moreover, a recipient with more than one public key needs some way of
+5/23 reader
+  As an example, applications may send this information alongside a
+5/24 reader
+  Specification of such a mechanism is left to the application.
+5/25 reader
+  See Section 9.9 for more details.
+5/26 reader
+  The procedures described in this section are laid out in a Python- like
+5/27 reader
+  The algorithms in use are left implicit.
+5.1/1 Crypto.Hpke.keySchedule
+  The variants of HPKE defined in this document share a common key schedule
+5.1/2 head
+  The key schedule inputs are as follows:
+5.1/3 Crypto.Hpke.Mode.value
+  * mode - A one-byte value indicating the HPKE mode, defined in Table 1.
+5.1/4 Crypto.Hpke.keySchedule
+  * shared_secret - A KEM shared secret generated for this transaction.
+5.1/5 Crypto.Hpke.Inputs
+  * info - Application-supplied information (optional; default value "").
+5.1/6 Crypto.Hpke.Inputs
+  * psk - A pre-shared key (PSK) held by both the sender and the recipient
+5.1/7 Crypto.Hpke.Inputs
+  * psk_id - An identifier for the PSK (optional; default value "").
+5.1/8 Crypto.Hpke.dhkem
+  Senders and recipients MUST validate KEM inputs and outputs as described
+5.1/9 reader
+  The info parameter used by HPKE is not related to the optional string
+5.1/10 Crypto.Hpke.arePskInputs
+  The psk and psk_id parameters MUST appear together or not at all.
+5.1/11 Crypto.Hpke.arePskInputs
+  That is, if a non-default value is provided for one of them, then the
+5.1/12 Crypto.Hpke.arePskInputs
+  This requirement is encoded in VerifyPSKInputs() below.
+5.1/13 Crypto.Hpke.longestExtracted, Crypto.Hpke.lengthPrefixed
+  The psk, psk_id, and info parameters have maximum lengths that depend on
+5.1/14 reader
+  See Section 7.2.1 for precise limits on these lengths.
+5.1/15 reader
+  The key, base_nonce, and exporter_secret computed by the key schedule
+5.1/16 Crypto.Hpke.Suite
+  The HPKE algorithm identifiers, i.e., the KEM kem_id, KDF kdf_id, and
+5.1/17 Crypto.Hpke.Suite.label
+  The implicit suite_id value used within LabeledExtract, LabeledExpand,
+5.1/18 Crypto.Hpke.Suite.label
+  suite_id = concat( "HPKE", I2OSP(kem_id, 2), I2OSP(kdf_id, 2),
+5.1/19 Crypto.Hpke.Inputs
+  default_psk = "" default_psk_id = ""
+5.1/20 Crypto.Hpke.arePskInputs
+  def VerifyPSKInputs(mode, psk, psk_id): got_psk = (psk != default_psk)
+5.1/21 Crypto.Hpke.arePskInputs
+  if got_psk and mode == mode_base: raise Exception("PSK input provided
+5.1/22 Crypto.Hpke.arePskInputs
+  raise Exception("Missing required PSK input")
+5.1/23 Crypto.Hpke.combineSecrets
+  # For use with a one-stage KDF def CombineSecrets_OneStage(mode,
+5.1/24 Crypto.Hpke.combineSecrets
+  secret = LabeledDerive(secrets, "secret", context, Nk + Nn + Nh)
+5.1/25 Crypto.Hpke.combineSecrets
+  key = secret[:Nk] base_nonce = secret[Nk:(Nk + Nn)] exporter_secret =
+5.1/26 Crypto.Hpke.combineSecrets
+  return (key, base_nonce, exporter_secret)
+5.1/27 Crypto.Hpke.scheduleContext, Crypto.Hpke.combineSecrets
+  # For use with a two-stage KDF def CombineSecrets_TwoStage(mode,
+5.1/28 Crypto.Hpke.combineSecrets
+  secret = LabeledExtract(shared_secret, "secret", psk)
+5.1/29 Crypto.Hpke.combineSecrets
+  key = LabeledExpand(secret, "key", key_schedule_context, Nk) base_nonce =
+5.1/30 Crypto.Hpke.combineSecrets
+  return (key, base_nonce, exporter_secret)
+5.1/31 Crypto.Hpke.keySchedule
+  def KeySchedule<ROLE>(mode, shared_secret, info, psk, psk_id):
+5.1/32 Crypto.Hpke.keySchedule
+  key, base_nonce, exporter_secret = CombineSecrets(mode, shared_secret,
+5.1/33 Crypto.Hpke.keySchedule
+  return Context<ROLE>(key, base_nonce, 0, exporter_secret)
+5.1/34 Crypto.Hpke.Role
+  The ROLE template parameter is either S or R, depending on the role of
+5.1/35 Crypto.Hpke.keySchedule
+  The third parameter in the Context<ROLE> refers to the sequence number,
+5.1/36 reader
+  See Section 5.2 for a discussion of the key schedule output, including
+5.1/37 Crypto.Hpke.scheduleContext
+  Note that when a two-stage KDF is used, the key_schedule_context
+5.1/38 Crypto.Hpke.scheduleContext
+  struct { uint8 mode; opaque psk_id_hash[Nh]; opaque info_hash[Nh]; }
+5.1.1/1 reader
+  The most basic function of an HPKE scheme is to enable encryption to the
+5.1.1/2 reader
+  The SetupBaseS() and SetupBaseR() procedures establish contexts that can
+5.1.1/3 reader
+  The KEM shared secret is combined via the KDF with information describing
+5.1.1/4 reader
+  The parameter pkR is a public key, and enc is an encapsulated KEM shared
+5.1.1/5 Crypto.Hpke.setupSender
+  def SetupBaseS(pkR, info): shared_secret, enc = Encap(pkR) return enc,
+5.1.1/6 Crypto.Hpke.setupRecipient
+  def SetupBaseR(enc, skR, info): shared_secret = Decap(enc, skR) return
+5.1.2/1 reader
+  This variant extends the base mechanism by allowing the recipient to
+5.1.2/2 reader
+  The PSK also improves confidentiality guarantees in certain adversary
+5.1.2/3 reader
+  We assume that both parties have been provisioned with both the PSK value
+5.1.2/4 reader
+  The primary difference from the base case is that the psk and psk_id
+5.1.2/5 out it says what others may consider
+  The PSK MUST have at least 32 bytes of entropy and SHOULD be of length Nh
+5.1.2/6 reader
+  See Section 9.5 for a more detailed discussion.
+5.1.2/7 Crypto.Hpke.setupSender
+  def SetupPSKS(pkR, info, psk, psk_id): shared_secret, enc = Encap(pkR)
+5.1.2/8 Crypto.Hpke.setupRecipient
+  def SetupPSKR(enc, skR, info, psk, psk_id): shared_secret = Decap(enc,
+5.2/1 reader
+  HPKE allows multiple encryption operations to be done based on a given
+5.2/2 reader
+  Since the public key operations involved in setup are typically more
+5.2/3 Crypto.Hpke.Context
+  In order to avoid nonce reuse, however, this encryption must be stateful.
+5.2/4 Crypto.Hpke.Context
+  Each of the setup procedures above produces a role- specific context
+5.2/5 head
+  The AEAD parameters consist of:
+5.2/6 Crypto.Hpke.Context
+  * The AEAD algorithm in use
+5.2/7 Crypto.Hpke.Keys
+  * A secret key
+5.2/8 Crypto.Hpke.Context
+  * A base nonce base_nonce
+5.2/9 Crypto.Hpke.Context
+  * A sequence number (initially 0)
+5.2/10 head
+  The secret export parameters consist of:
+5.2/11 Crypto.Hpke.Context
+  * The HPKE ciphersuite in use and
+5.2/12 Crypto.Hpke.Context
+  * An exporter_secret used for the secret export interface (see Section
+5.2/13 Crypto.Hpke.Context
+  All these parameters except the AEAD sequence number are constant.
+5.2/14 Crypto.Hpke.Context.nonce
+  The sequence number provides nonce uniqueness: The nonce used for each
+5.2/15 Crypto.Hpke.Context.next
+  Implementations MAY use a sequence number that is shorter than the nonce
+5.2/16 reader
+  The AEAD algorithm produces ciphertext that is Nt bytes longer than the
+5.2/17 reader
+  Nt = 16 for AEAD algorithms defined in this document.
+5.2/18 Crypto.Gcm.supported, Crypto.ChaCha20Poly1305.supported
+  Additionally, each AEAD algorithm has a maximum plaintext length (P_MAX)
+5.2/19 Crypto.Gcm.lengths; issue aead-gcm-longest-plaintext
+  For AES-128-GCM and AES-256-GCM, P_MAX is 2^36 - 31 bytes.
+5.2/20 Crypto.ChaCha20Poly1305.supported
+  For ChaCha20Poly1305, P_MAX is 2^38 - 64 bytes.
+5.2/21 Crypto.Gcm.encrypt, Crypto.ChaCha20Poly1305.encrypt
+  Implementations MUST NOT encrypt plaintexts larger than P_MAX.
+5.2/22 reader
+  Exceeding either the sequence number limit or P_MAX for the AEAD in use
+5.2/23 reader
+  Encryption is unidirectional from sender to recipient.
+5.2/24 head
+  The sender's context can encrypt a plaintext pt with associated data aad
+5.2/25 Crypto.Hpke.Context.encrypt
+  def ContextS.Seal(aad, pt): ct = Seal(self.key,
+5.2/26 head
+  The recipient's context can decrypt a ciphertext ct with associated data
+5.2/27 Crypto.Hpke.Context.decrypt
+  def ContextR.Open(aad, ct): pt = Open(self.key,
+5.2/28 Crypto.Hpke.Context.next
+  Each encryption or decryption operation increments the sequence number
+5.2/29 head
+  The per-message nonce and sequence number increment details are as
+5.2/30 Crypto.Hpke.Context.nonce
+  def Context<ROLE>.ComputeNonce(seq): seq_bytes = I2OSP(seq, Nn) return
+5.2/31 Crypto.Hpke.Context.next
+  def Context<ROLE>.IncrementSeq(): if self.seq >= (1 << (8*Nn)) - 1: raise
+5.2/32 Crypto.Hpke.Context
+  The sender's context MUST NOT be used for decryption.
+5.2/33 Crypto.Hpke.Context
+  Similarly, the recipient's context MUST NOT be used for encryption.
+5.2/34 reader
+  Higher-level protocols reusing the HPKE key exchange for more general
+5.2/35 reader
+  It is up to the application to ensure that encryptions and decryptions
+5.2/36 Crypto.Hpke.Context.next
+  If ContextS.Seal() or ContextR.Open() would cause the seq parameter to
+5.2/37 reader
+  (In the pseudocode above, Context<ROLE>.IncrementSeq() fails with an
+5.2/38 reader
+  Note that the internal Seal() and Open() calls inside correspond to the
+5.2/39 Crypto.Hpke.Context.encrypt
+  In parallel or concurrent environments, the ComputeNonce(), Seal(), and
+5.2/40 reader
+  If other calls to Seal() are interleaved before IncrementSeq() completes,
+5.3/1 Crypto.Hpke.Context.secretFor
+  HPKE provides an interface for exporting secrets from the encryption
+5.3/2 Crypto.Hpke.Context.secretFor
+  This interface takes as input a context string exporter_context and a
+5.3/3 Crypto.Hpke.Context.secretFor
+  For the KDFs defined in this specification, L has a maximum value of
+5.3/4 Crypto.Hpke.labeledDerive
+  Future specifications that define new KDFs MUST specify a bound for L.
+5.3/5 out it says how standards are to be written
+  A specification for a one-stage KDF MUST NOT specify a bound for L larger
+5.3/6 Crypto.Hpke.longestExpanded
+  The exporter_context parameter has a maximum length that depends on the
+5.3/7 reader
+  See Section 7.2.1 for precise limits on this length.
+5.3/8 Crypto.Hpke.Context.secretFor
+  # For use with a one-stage KDF def
+5.3/9 Crypto.Hpke.Context.secretFor
+  # For use with a two-stage KDF def
+5.3/10 reader
+  Applications that do not use the encryption API in Section 5.2 can use
+5.3/11 reader
+  Such applications can avoid computing the key and base_nonce values in
+5.3/12 reader
+  Unlike the similar TLS 1.3 exporter interface (see Section 7.5 of
+5.3/13 reader
+  While the resulting secret will only be known to the sender and
+5.3/14 out it says what others may consider
+  In particular, applications MUST NOT use exported secrets unless it is
+5.3/15 out it says what others may consider
+  For example, applications MUST NOT derive a (key, nonce) pair for AEAD
+5.3/16 reader
+  In particular, the example in Section 9.8 of [RFC9180], which derives an
+6.1/1 reader
+  In many cases, applications encrypt only a single message to a
+6.1/2 head
+  This section provides templates for HPKE APIs that implement stateless
+6.1/3 Crypto.Hpke.encrypt
+  def Seal<MODE>(pkR, info, aad, pt, ...): enc, ctx = Setup<MODE>S(pkR,
+6.1/4 Crypto.Hpke.decrypt
+  def Open<MODE>(enc, skR, info, aad, ct, ...): ctx = Setup<MODE>R(enc,
+6.1/5 reader
+  The MODE template parameter is either Base or PSK.
+6.1/6 reader
+  The optional parameters indicated by "..." depend on MODE and may be
+6.1/7 reader
+  For example, SetupBase() has no additional parameters.
+6.1/8 head
+  SealPSK() and OpenPSK() would be implemented as follows:
+6.1/9 Crypto.Hpke.encrypt
+  def SealPSK(pkR, info, aad, pt, psk, psk_id): enc, ctx = SetupPSKS(pkR,
+6.1/10 Crypto.Hpke.decrypt
+  def OpenPSK(enc, skR, info, aad, ct, psk, psk_id): ctx = SetupPSKR(enc,
+6.2/1 reader
+  Applications may also want to derive a secret known only to a given
+6.2/2 reader
+  This section provides templates for HPKE APIs that implement stateless
+6.2/3 Crypto.Hpke.sendExport
+  def SendExport<MODE>(pkR, info, exporter_context, L, ...): enc, ctx =
+6.2/4 Crypto.Hpke.receiveExport
+  def ReceiveExport<MODE>(enc, skR, info, exporter_context, L, ...): ctx =
+6.2/5 reader
+  As in Section 6.1, the MODE template parameter is either Base or PSK.
+6.2/6 reader
+  The optional parameters indicated by "..." depend on MODE and may be
+6.2/7 reader
+  Secrets exported using this single-shot API face the same replay risks
+6.2/8 out it says what others may consider
+  Usage of exported secrets needs to be limited as described in that
+7/1 reader
+  This section lists algorithm identifiers suitable for different HPKE
+7/2 reader
+  Future specifications may introduce new KEM, KDF, and AEAD algorithm
+7.1/1 Crypto.Hpke.mechanisms
+  +======+===============+=========+====+===+===+====+===============+
+7.1/2 Crypto.Hpke.mechanisms
+  Table 2: KEM IDs
+7.1/3 Crypto.Hpke.Mechanism
+  The Auth column indicates whether the KEM algorithm provides the
+7.1/4 reader
+  This document does not use that interface, since it does not specify the
+7.1/5 reader
+  The column is retained for compatibility with [RFC9180] and with future
+7.1/6 Crypto.Hpke.dhkem
+  The DHKEMs listed above provide that interface as specified in Section
+7.1.1/1 Crypto.NominalGroup.ofCurve
+  For P-256, P-384, and P-521, the SerializePublicKey() function of the KEM
+7.1.1/2 Crypto.NominalGroup.ofCurve
+  DeserializePublicKey() performs the uncompressed
+7.1.1/3 Crypto.NominalGroup.curve25519, Crypto.NominalGroup.curve448
+  For X25519 and X448, the SerializePublicKey() and DeserializePublicKey()
+7.1.1/4 Crypto.Hpke.dhkem
+  Some deserialized public keys MUST be validated before they can be used.
+7.1.1/5 reader
+  See Section 7.1.4 for specifics.
+7.1.2/1 Crypto.Hpke.Mechanism, Crypto.Hpke.dhkem
+  As per [SECG], P-256, P-384, and P-521 private keys are field elements in
+7.1.2/2 reader
+  For this section, and for Section 7.1.3, it is assumed that implementors
+7.1.2/3 Crypto.Hpke.Mechanism, Crypto.Hpke.dhkem
+  For P-256, P-384, and P-521, the SerializePrivateKey() function of the
+7.1.2/4 Crypto.Hpke.Mechanism, Crypto.Hpke.dhkem
+  If the private key is an integer outside the range [0, order-1], where
+7.1.2/5 Crypto.Hpke.Mechanism, Crypto.Hpke.dhkem
+  DeserializePrivateKey() performs the Octet- String-to-Field-Element
+7.1.2/6 Crypto.NominalGroup.curve25519, Crypto.NominalGroup.curve448
+  For X25519 and X448, private keys are identical to their byte string
+7.1.2/7 Crypto.Hpke.Mechanism, Crypto.Hpke.dhkem
+  To catch invalid keys early on, implementors of DHKEMs SHOULD check that
+7.1.2/8 reader
+  Note that this property is trivially true for X25519 and X448 groups,
+7.1.3/1 reader
+  The keys that DeriveKeyPair() produces have only as much entropy as the
+7.1.3/2 out it says what others may consider
+  For a given KEM, the ikm parameter given to DeriveKeyPair() SHOULD have
+7.1.3/3 Crypto.Hpke.dhkem
+  All invocations of KDF functions (such as LabeledExtract or
+7.1.3/4 head
+  For P-256, P-384, and P-521, the DeriveKeyPair() function of the KEM
+7.1.3/5 Crypto.Hpke.candidate
+  # For use with a one-stage KDF def DeriveCandidate_OneStage(ikm,
+7.1.3/6 Crypto.Hpke.candidate
+  # For use with a two-stage KDF def DeriveCandidate_TwoStage(ikm,
+7.1.3/7 Crypto.Hpke.candidates, Crypto.Hpke.dhkem
+  def DeriveKeyPair(ikm): sk = 0 counter = 0 while sk == 0 or sk >= order:
+7.1.3/8 Crypto.Hpke.mechanisms
+  order is the order of the curve being used (see Section 3.2.1 of
+7.1.3/9 Crypto.Hpke.mechanisms
+  P-256: 0xffffffff00000000ffffffffffffffffbce6faada7179e84f3b9cac2fc632551
+7.1.3/10 Crypto.Hpke.mechanisms
+  P-384: 0xffffffffffffffffffffffffffffffffffffffffffffffffc7634d81f4372ddf
+7.1.3/11 Crypto.Hpke.mechanisms
+  P-521:
+7.1.3/12 Crypto.Hpke.candidates, Crypto.Hpke.mechanisms
+  bitmask is defined to be 0xFF for P-256 and P-384, and 0x01 for P-521.
+7.1.3/13 reader
+  The precise likelihood of DeriveKeyPair() failing with DeriveKeyPairError
+7.1.3/14 reader
+  See Section 8.2 for information about dealing with such failures.
+7.1.3/15 head
+  For X25519 and X448, the DeriveKeyPair() function applies a KDF to the
+7.1.3/16 Crypto.Hpke.dhkem
+  # For use with a one-stage KDF def DeriveKeyPair_OneStage(ikm): sk =
+7.1.3/17 Crypto.Hpke.dhkem
+  # For use with a two-stage KDF def DeriveKeyPair_TwoStage(ikm): dkp_prk =
+7.1.3/18 Crypto.Hpke.suiteOfKem, Crypto.Hpke.dhkem
+  The suite_id used implicitly in LabeledExtract(), LabeledExpand(), and
+7.1.3/19 Crypto.Hpke.dhkem
+  For all of the above instances of DHKEM, the GenerateKeyPair can be
+7.1.4/1 Crypto.Hpke.dhkem
+  The following public keys are subject to validation if the group requires
+7.1.4/2 Crypto.Hpke.dhkem, Crypto.NominalGroup.ofCurve
+  Validation failure yields a ValidationError.
+7.1.4/3 Crypto.Hpke.dhkem, Crypto.NominalGroup.ofCurve
+  For P-256, P-384, and P-521, senders and recipients MUST perform partial
+7.1.4/4 Crypto.Hpke.dhkem, Crypto.NominalGroup.ofCurve
+  This includes checking that the coordinates are in the correct range,
+7.1.4/5 Crypto.Hpke.dhkem, Crypto.NominalGroup.ofCurve
+  Additionally, senders and recipients MUST ensure the Diffie-Hellman
+7.1.4/6 Crypto.Hpke.dhkem, Crypto.NominalGroup.ofCurve
+  For X25519 and X448, public keys and Diffie-Hellman outputs MUST be
+7.1.4/7 Crypto.Hpke.dhkem, Crypto.NominalGroup.ofCurve
+  In particular, recipients MUST check whether the Diffie-Hellman shared
+7.1.5/1 reader
+  Section 9.2 lists security requirements on a KEM used within HPKE.
+7.1.5/2 reader
+  A KEM algorithm may support different encoding algorithms, with different
+7.1.5/3 out it says how standards are to be written
+  Such KEM algorithms MUST specify only one encoding algorithm whose output
+7.2/1 Crypto.Hpke.kdfs
+  +========+=============+=====+===========+===========+ | Value | KDF | Nh
+7.2/2 Crypto.Hpke.kdfs
+  Table 3: KDF IDs
+7.2/3 reader
+  This document defines no one-stage KDFs; every KDF listed in Table 3 is a
+7.2/4 reader
+  An initial set of one-stage KDFs is defined in [I-D.ietf-hpke-pq].
+7.2.1/1 Crypto.Hpke.lengthPrefixed
+  For one-stage KDFs, there is a length limit of 65,535 bytes for the psk,
+7.2.1/2 Crypto.Hpke.lengthPrefixed
+  This limitation arises because these fields are all prefixed with a
+7.2.1/3 Crypto.Hpke.Context.secretFor
+  There is no inherent length limitation on exporter_context.
+7.2.1/4 Crypto.Hpke.kdfs
+  If a one-stage KDF has an input length limit, then implementations MUST
+7.2.1/5 Crypto.Hpke.labeledExtract, Crypto.Hpke.labeledExpand
+  For two-stage KDFs, this document defines LabeledExtract() and
+7.2.1/6 reader
+  These functions add prefixes to their respective inputs ikm and info
+7.2.1/7 reader
+  This leads to a reduction of the maximum input length that is available
+7.2.1/8 head
+  The following table lists the maximum allowed lengths of these parameters
+7.2.1/9 Crypto.Hpke.longestExtracted, Crypto.Hpke.longestExpanded
+  +==================+==============+===============+===============+ |
+7.2.1/10 head
+  Table 4: Application Input Limits
+7.2.1/11 reader
+  This shows that the limits are only marginally smaller than the maximum
+7.2.1/12 out it says what others may consider
+  Future specifications that define new KDFs MUST specify bounds for these
+7.2.1/13 reader
+  Since the above bounds are larger than any values used in practice, it
+7.2.1/14 Crypto.Hpke.longestExtracted
+  Implementations MUST support info values of at least 64 bytes.
+7.2.1/15 Crypto.Hpke.longestExtracted
+  Implementations SHOULD support info values of at least 16384 bytes to
+7.2.1/16 out it says what others may consider
+  Applications seeking maximum interoperability with resource-constrained
+7.2.1/17 head
+  The values for psk, psk_id, info, and ikm, which are inputs to
+7.2.1/18 Crypto.Hpke.longestExtracted
+  max_size_hash_input - Nb - size_version_label - size_suite_id -
+7.2.1/19 head
+  The value for exporter_context, which is an input to LabeledExpand(), was
+7.2.1/20 Crypto.Hpke.longestExpanded
+  max_size_hash_input - Nb - Nh - size_version_label - size_suite_id -
+7.2.1/21 Crypto.Hpke.longestExpanded
+  In these equations, max_size_hash_input is the maximum input length of
+7.3/1 Crypto.Hpke.aeads
+  +========+==================+=====+=====+=====+===========+ | Value |
+7.3/2 Crypto.Hpke.aeads
+  Table 5: AEAD IDs
+7.3/3 reader
+  The 0xFFFF AEAD ID is reserved for applications that only use the Export
+8/1 reader
+  This section documents considerations for interfaces to implementations
+8/2 reader
+  This includes error handling considerations and recommendations that
+8.1/1 reader
+  HPKE has two places at which applications can specify auxiliary
+8.1/2 out it says what others may consider
+  Application information applicable to multiple operations on a single
+8.1/3 reader
+  This avoids redundantly processing this information for each Context
+8.1/4 out it says what others may consider
+  In contrast, application information that varies on a per-message basis
+8.1/5 reader
+  Applications that only use the single-shot APIs described in Section 6
+8.1/6 out it says what others may consider
+  Such applications SHOULD prefer the info parameter, because info is the
+8.2/1 reader
+  The high-level, public HPKE APIs specified in this document are all
+8.2/2 reader
+  These include the Setup functions and all encryption context functions.
+8.2/3 reader
+  For example, Decap() can fail if the encapsulated secret enc is invalid,
+8.2/4 head
+  The explicit errors generated throughout this specification, along with
+8.2/5 reader
+  * ValidationError: KEM input or output validation failure; Section 4.5.
+8.2/6 reader
+  * DeserializeError: Public or private key deserialization failure;
+8.2/7 reader
+  * EncapError: Encap() failure; Section 4.
+8.2/8 reader
+  * DecapError: Decap() failure; Section 4.
+8.2/9 reader
+  * OpenError: Context AEAD Open() failure; Section 4 and Section 5.2.
+8.2/10 reader
+  * MessageLimitReachedError: Context AEAD sequence number overflow;
+8.2/11 reader
+  * DeriveKeyPairError: Key pair derivation failure; Section 7.1.3.
+8.2/12 reader
+  Implicit errors may also occur.
+8.2/13 reader
+  As an example, certain classes of failures, e.g., malformed recipient
+8.2/14 reader
+  For example, for the DHKEM variant described in this specification, the
+8.2/15 reader
+  However, other KEM algorithms may not have an efficient algorithm for
+8.2/16 reader
+  As a result, an equivalent error may not manifest until AEAD decryption
+8.2/17 reader
+  The errors in this document are meant as a guide for implementors.
+8.2/18 reader
+  They are not an exhaustive list of all the errors an implementation might
+8.2/19 reader
+  For example, future KEMs might have internal failure cases, or an
+8.2/20 reader
+  How these errors are expressed in an API or handled by applications is an
+8.2/21 reader
+  For example, some implementations may abort or panic upon a
+8.2/22 reader
+  See Section 7.1.3 for more information.
+8.2/23 reader
+  As another example, some implementations of the DHKEM specified in this
+8.2/24 out it says what others may consider
+  Applications using HPKE APIs should not assume that the errors here are
+8.2/25 reader
+  For example, the DHKEM specified in this document will emit a
+8.2/26 reader
+  However, a new KEM might not have an efficient algorithm for determining
+8.2/27 reader
+  In this case, an invalid public key might instead yield an OpenError when
+9.1/1 reader
+  HPKE has several security goals, depending on the mode of operation,
+9.1/2 head
+  The desired security goals are detailed below:
+9.1/3 reader
+  * Message secrecy: Confidentiality of the sender's messages against
+9.1/4 reader
+  * Export key secrecy: Indistinguishability of each export secret from a
+9.1/5 reader
+  * Sender authentication: Proof of sender origin for the PSK mode
+9.1/6 reader
+  These security goals are expected to hold for any honest recipient key
+9.1/7 reader
+  A pre-shared key provides authentication; additionally, it strengthens
+9.1/8 reader
+  HPKE mitigates malleability problems (called benign malleability [SECG])
+9.1/9 reader
+  HPKE does not provide forward secrecy with respect to recipient
+9.1/10 reader
+  In the Base mode, the secrecy properties are only expected to hold if the
+9.1/11 reader
+  In the PSK mode, the secrecy properties are expected to hold if the
+9.1/12 reader
+  See Section 9.7 for more details.
+9.1/13 reader
+  Besides forward secrecy, HPKE has other non-goals that are described in
+9.1/14 reader
+  Section 9.7 suggests application-level mitigations for some of them.
+9.1.1/1 reader
+  It is shown in [CS01] that a hybrid public key encryption scheme of
+9.1.1/2 reader
+  Moreover, it is shown in [HHK06] that IND-CCA2 security of the KEM and
+9.1.1/3 reader
+  The main difference between the scheme proposed in [CS01] and the Base
+9.1.1/4 reader
+  Analyzing the HPKE Base mode instantiation in this document therefore
+9.1.1/5 reader
+  A preliminary computational analysis of all HPKE modes has been done in
+9.1.1/6 reader
+  * DH group: The gap Diffie-Hellman (GDH) problem is hard in the
+9.1.1/7 reader
+  * Extract() and Expand(): Extract() can be modeled as a random oracle.
+9.1.1/8 reader
+  Expand() can be modeled as a pseudorandom function, wherein the first
+9.1.1/9 reader
+  In particular, the KDFs and DH groups defined in this document (see
+9.1.1/10 reader
+  The analysis in [HPKEAnalysis] demonstrates that under these constraints,
+9.1.1/11 reader
+  Also, the analysis confirms the expected properties hold under the
+9.1.1/12 reader
+  The analysis considers a sender that sends one message using the
+9.1.1/13 reader
+  The analysis in [HPKEAnalysis] considers only two-stage KDFs.
+9.1.1/14 reader
+  With a one-stage KDF, each key schedule computation that a two-stage KDF
+9.1.1/15 reader
+  The analysis is expected to carry over to a one-stage KDF whose Derive()
+9.1.1/16 reader
+  However, this has not been formally verified; see the discussion of
+9.1.1/17 reader
+  The table below summarizes the main results from [HPKEAnalysis].
+9.1.1/18 reader
+  N/A means that a property does not apply for the given mode, whereas Y
+9.1.1/19 reader
+  +======+==============+=============+==============+ | Mode | Message
+9.1.1/20 reader
+  Table 6: Summary of Analysis Results
+9.1.1/21 reader
+  If non-DH-based KEMs are to be used with HPKE, further analysis will be
+9.1.1/22 reader
+  The results from [CS01] provide some indication that any IND-CCA2-secure
+9.1.1/23 reader
+  A detailed computational analysis of the PSK mode has been done in
+9.1.1/24 reader
+  In future work, the analyses from [ABHKLR20] and [AJKL23] can be extended
+9.1.2/1 reader
+  The computational analyses in [ABHKLR20] and [AJKL23] provide composition
+9.1.2/2 reader
+  The analyses in [CS01] and [HPKEAnalysis] are premised on classical
+9.1.2/3 reader
+  The PSK mode can provide a hybrid quantum-resistance property: if the PSK
+9.1.2/4 reader
+  This property is proven in [AJKL23].
+9.1.2/5 reader
+  The analysis in [HPKEAnalysis] is not sufficient, because it requires the
+9.2/1 out it says what others may consider
+  A KEM used within HPKE MUST allow HPKE to satisfy its desired security
+9.2/2 out it says what others may consider
+  For the security proofs from [ABHKLR20] and [AJKL23] to apply, the KEM
+9.2/3 reader
+  Section 9.6 lists requirements concerning domain separation.
+9.2/4 out it says what others may consider
+  In particular, the KEM shared secret MUST be a uniformly random byte
+9.2/5 reader
+  This means, for instance, that it would not be sufficient if the KEM
+9.2.1/1 out it says what others may consider
+  An ikm input to DeriveKeyPair() (Section 7.1.3) MUST NOT be reused
+9.2.1/2 reader
+  Since a KEM key pair belonging to a recipient works with all modes, it
+9.2.1/3 reader
+  HPKE is constructed to be secure in such settings due to domain
+9.2.1/4 reader
+  However, there is no formal proof of security at the time of writing for
+9.3/1 out it says what others may consider
+  The choice of the KDF for HPKE SHOULD be made based on the security level
+9.3/2 out it says what others may consider
+  The KDF SHOULD at least have the security level of the KEM and SHOULD at
+9.3/3 out it says what others may consider
+  For the security proofs from [ABHKLR20] and [AJKL23] to apply, the KDF
+9.3/4 reader
+  For a one-stage KDF, the corresponding requirements apply to Derive(ikm,
+9.3/5 out it says what others may consider
+  The output of the key schedule MUST be pseudorandom whenever either
+9.3/6 out it says what others may consider
+  Similarly, the output of Context.Export() MUST be pseudorandom when
+9.3/7 reader
+  A KDF whose Derive() function can be modeled as a random oracle, such as
+9.3/8 reader
+  The proofs in [ABHKLR20] and [AJKL23] have not been extended to one-stage
+9.4/1 out it says what others may consider
+  All AEADs MUST provide confidentiality (IND-CPA) and ciphertext integrity
+9.4/2 reader
+  In practice, all widely deployed IND-CCA2 symmetric authenticated
+9.4/3 reader
+  As discussed in [BN00], IND-CPA and INT-CTXT together imply IND-CCA2.
+9.4/4 reader
+  We list them separately because they are the AEAD security properties
+9.5/1 out it says what others may consider
+  In PSK mode, the PSK MUST have at least 32 bytes of entropy and SHOULD be
+9.5/2 reader
+  Using a PSK longer than 32 bytes but shorter than Nh bytes is permitted.
+9.5/3 reader
+  The KDFs used with HPKE are not designed to slow down dictionary attacks;
+9.5/4 reader
+  Thus, HPKE's PSK mechanism is not suitable for use with a low- entropy
+9.5/5 reader
+  This oracle can be the decryption operation on a captured HPKE ciphertext
+9.5/6 reader
+  The adversary knows the KEM shared secret shared_secret if it knows all
+9.5/7 reader
+  In the PSK mode, this is trivially the case if the adversary acts as the
+9.5/8 reader
+  To recover a lower entropy PSK, an attacker in this scenario can
+9.5/9 reader
+  Given a set S of possible PSK values, the attacker generates an HPKE
+9.5/10 reader
+  Further, because HPKE uses AEAD schemes that are not key-committing, an
+9.5/11 reader
+  (Applying the multi-collision algorithm from [LGR20] requires a small
+9.5/12 reader
+  This modification adds one call to HKDF per key.
+9.5/13 reader
+  The number of partitioning oracle queries remains unchanged.)
+9.5/14 out it says what others may consider
+  As a result, the PSK must therefore be chosen with sufficient entropy so
+9.5/15 reader
+  Future specifications can define new AEAD algorithms that are
+9.5/16 reader
+  Pre-processing a low-entropy password with a memory-hard password- based
+9.5/17 out it says what others may consider
+  Applications that need to derive keys from passwords, and that must
+9.6/1 reader
+  HPKE allows combining a DHKEM variant DHKEM(Group, KDF') and a KDF such
+9.6/2 reader
+  By design, the calls to Extract() and Expand() inside DHKEM and the
+9.6/3 reader
+  This justifies modeling them as independent functions even if
+9.6/4 reader
+  This domain separation between DHKEM and the remainder of HPKE is
+9.6/5 reader
+  Recall that a set is prefix-free if no element is a prefix of another
+9.6/6 reader
+  Separation between uses of the one-stage and two-stage KDFs is ensured by
+9.6/7 out it says what others may consider
+  Future KEM instantiations MUST ensure, should Extract(), Expand(), and/or
+9.6/8 reader
+  One way to ensure this is by using LabeledExtract() / LabeledExpand() /
+9.6/9 reader
+  Particular attention needs to be paid if the KEM directly invokes
+9.6/10 out it says what others may consider
+  It MUST be ensured that inputs to these invocations cannot collide with
+9.6/11 reader
+  With a two- stage KDF, HPKE's KeySchedule() avoids this by using
+9.6/12 reader
+  With a one-stage KDF, KeySchedule() passes these inputs, length-
+9.6/13 reader
+  The string literal "HPKE-v1" used in LabeledExtract() / LabeledExpand() /
+9.7/1 reader
+  HPKE is designed to be a low-level mechanism.
+9.7/2 reader
+  As a result, it assumes that certain properties are provided by the
+9.7/3 reader
+  Otherwise said, certain properties are out-of-scope for HPKE.
+9.7.1/1 out it says what others may consider
+  The primary requirement that HPKE imposes on applications is the
+9.7.1/2 out it says what others may consider
+  When the single-shot API is used (see Section 6), this is trivially true
+9.7.1/3 out it says what others may consider
+  Applications that allow for multiple invocations of Open() / Seal() on
+9.7.1/4 out it says what others may consider
+  Ordering requirements of this character are usually fulfilled by
+9.7.1/5 out it says what others may consider
+  Whatever information is used to determine the ordering of HPKE- encrypted
+9.7.1/6 out it says what others may consider
+  The specifics of this scheme are up to the application.
+9.7.1/7 out it says what others may consider
+  HPKE is not tolerant of lost messages.
+9.7.1/8 out it says what others may consider
+  Applications MUST be able to detect when a message has been lost.
+9.7.1/9 out it says what others may consider
+  When an unrecoverable loss is detected, the application MUST discard any
+9.7.2/1 reader
+  HPKE assumes that the sender and recipient agree on what algorithms to
+9.7.2/2 reader
+  Depending on how these algorithms are negotiated, it may be possible for
+9.7.3/1 reader
+  The requirement that ciphertexts be presented to the ContextR.Open()
+9.7.3/2 reader
+  HPKE provides no other replay protection.
+9.7.3/3 reader
+  While a sender can guarantee the uniqueness of HPKE ciphertexts, a
+9.7.3/4 reader
+  Unless the recipient takes particular care to guarantee that replay is
+9.7.3/5 reader
+  This is particularly relevant for exported secrets.
+9.7.3/6 reader
+  If an attacker can cause a recipient to re-use an enc value, any exported
+9.7.3/7 reader
+  While the exported values are still known only to the sender and
+9.7.3/8 head
+  Consider the following scenario, in which B is using the recipient-
+9.7.3/9 reader
+  B->A: pk
+9.7.3/10 reader
+  A: enc1, ctx = SetupBaseS(pk, info) ct1 = ctx.seal(aad, pt) A->B: enc1,
+9.7.3/11 reader
+  B: ctx = SetupBaseR(enc1, sk, info) key, nonce = ctx.export(...) ct2 =
+9.7.3/12 reader
+  X->B: enc1, ct1 [replay of previously sent values]
+9.7.3/13 reader
+  B: ctx = SetupBaseR(enc1, sk, info) key, nonce = ctx.export(...) ct3 =
+9.7.3/14 reader
+  Figure 1: Attacker-triggered nonce reuse via replay
+9.7.3/15 reader
+  In this scenario, if aad2 is different from aad3 or pt2 is different from
+9.7.3/16 out it says what others may consider
+  In order to avoid such risks, applications SHOULD incorporate a fresh
+9.7.4/1 reader
+  HPKE ciphertexts are not forward secret with respect to recipient
+9.7.4/2 reader
+  This means that compromise of long-term recipient secrets allows an
+9.7.4/3 reader
+  This is because only long-term secrets are used on the side of the
+9.7.4/4 reader
+  HPKE ciphertexts are forward secret with respect to sender compromise in
+9.7.4/5 reader
+  This is because ephemeral randomness is used on the sender's side, which
+9.7.5/1 reader
+  If the randomness used for KEM encapsulation is bad -- i.e., of low
+9.7.5/2 reader
+  In Base mode, confidentiality guarantees can be lost completely; in PSK
+9.7.5/3 reader
+  Such a situation could also lead to the reuse of the same KEM shared
+9.7.5/4 reader
+  The AEADs specified in this document are not secure in case of nonce
+9.7.5/5 reader
+  One way for applications to mitigate the impacts of bad ephemeral
+9.7.6/1 reader
+  AEAD ciphertexts produced by HPKE do not hide the plaintext length.
+9.7.6/2 out it says what others may consider
+  Applications requiring this level of privacy should use a suitable
+9.7.6/3 reader
+  See [RFC9849] and [RFC8467] for examples of protocol-specific padding
+9.8/1 reader
+  As discussed in Section 5.2, HPKE encryption is unidirectional from
+9.8/2 reader
+  Applications that require bidirectional encryption can derive necessary
+9.8/3 reader
+  The type and length of such keying material depends on the application
+9.8/4 reader
+  As an example, if an application needs AEAD encryption from the recipient
+9.8/5 Crypto.Hpke.Context.answerKeys, Crypto.Hpke.Context.encryptAnswer
+  # For use with a one-stage KDF def EncryptResponse_OneStage(context, enc,
+9.8/6 Crypto.Hpke.Context.answerKeys, Crypto.Hpke.Context.encryptAnswer
+  # For use with a two-stage KDF def EncryptResponse_TwoStage(context, enc,
+9.8/7 reader
+  In the one-stage variant, secret, enc, and response_nonce each have a
+9.8/8 reader
+  This example mechanism differs from the example mechanism in [RFC9180] by
+9.8/9 reader
+  Because HPKE does not provide replay protection, the mechanism in
+9.8/10 reader
+  Incorporating per-transaction entropy ensures that the key and nonce used
+9.8/11 reader
+  In this context, HPKE's limitations with regard to sender authentication
+9.8/12 reader
+  In particular, in the Base mode, there is no authentication of the remote
+9.9/1 reader
+  The PSK mode of HPKE requires that the recipient know what key material
+9.9/2 reader
+  This can be signaled in applications by sending the PSK ID (psk_id
+9.9/3 reader
+  However, this value itself might be considered sensitive, since, in a
+9.9/4 reader
+  An application that wishes to protect these metadata values without
+9.9/5 reader
+  Where the application might have sent (psk_id, enc, ciphertext) before,
+9.9/6 reader
+  The cost of this approach is an additional KEM operation each for the
+9.9/7 reader
+  A potential lower-cost approach (involving only symmetric operations)
+9.9/8 reader
+  However, this construction would require further analysis.
+10/1 reader
+  This document does not specify a wire format encoding for HPKE messages.
+10/2 out it says what others may consider
+  Applications that adopt HPKE must therefore specify an unambiguous
+10/3 reader
+  One example of a non-implicit value is the recipient public key used for
+10/4 reader
+  The AEAD interface used in this document is based on [RFC5116], which
+10/5 reader
+  As discussed in [RFC5116], this ciphertext value contains the encrypted
+10/6 reader
+  Some implementations are not structured in this way, instead providing a
+10/7 Crypto.Hpke.Context.encrypt, Crypto.Hpke.Context.decrypt
+  When such AEAD implementations are used in HPKE implementations, the HPKE
+10/8 reader
+  For example, with the AES-GCM schemes specified in this document, the GCM
+11/1 reader
+  IANA created three registries as requested in Section 11 of [RFC9180]:
+11/2 Crypto.Hpke.mechanisms
+  * HPKE KEM Identifiers
+11/3 Crypto.Hpke.kdfs
+  * HPKE KDF Identifiers
+11/4 Crypto.Hpke.aeads
+  * HPKE AEAD Identifiers All these registries are in the "Hybrid Public
+11/5 reader
+  This document replaces RFC 9180 as the specification for these registries
+11/6 reader
+  IANA is requested to make the following changes, which apply only to the
+11/7 reader
+  * For each of the three registries, replace [RFC9180] with this document
+11/8 reader
+  * For each registry entry, the Reference field identifies the document
+11/9 reader
+  The entries whose Reference is [RFC9180] are the reserved entries with
+11/10 reader
+  These entries are now defined by this document, so their Reference is
+11/11 reader
+  Entries that reference other specifications are unchanged.
+11/12 reader
+  * Make the additional per-registry changes described in Section 11.2,
+11/13 reader
+  Registrations made under RFC 9180 remain otherwise unchanged;
+11/14 reader
+  RFC Editor: Please replace all instances of "RFC XXXX" in this document
+11.1/1 reader
+  The following instructions apply to all three HPKE registries.
+11.1/2 reader
+  The DE should verify the following things with regard to a request for
+11.1/3 reader
+  * The requested entry is not duplicative with any existing registration.
+11.1/4 reader
+  * The specification defines the algorithm with enough precision that two
+11.1/5 reader
+  * For a KEM registration, the algorithm meets the security requirements
+11.1/6 reader
+  * For a KDF registration, the specification meets the requirements in
+11.1/7 reader
+  * For an AEAD registration, the algorithm meets the requirements in
+11.1/8 reader
+  * The values in the registration (lengths, references, and so on) are
+11.2/1 reader
+  The "HPKE KEM Identifiers" registry lists identifiers for key
+11.2/2 reader
+  These identifiers are two-byte values, so the maximum possible value is
+11.2/3 reader
+  Template:
+11.2/4 reader
+  * Value: The two-byte identifier for the algorithm
+11.2/5 reader
+  * KEM: The name of the algorithm
+11.2/6 reader
+  * Nsecret: The length in bytes of a KEM shared secret produced by the
+11.2/7 reader
+  * Nenc: The length in bytes of an encoded encapsulated secret produced by
+11.2/8 reader
+  * Npk: The length in bytes of an encoded public key for the algorithm
+11.2/9 reader
+  * Nsk: The length in bytes of an encoded private key for the algorithm
+11.2/10 reader
+  * Auth: A boolean indicating if this algorithm provides the
+11.2/11 reader
+  This field is retained for compatibility with RFC 9180 and with future
+11.2/12 reader
+  For new registrations, the value is yes only if the specification for the
+11.2/13 reader
+  * Reference: Where this algorithm is defined
+11.2/14 reader
+  This document adds no entries to this registry.
+11.2/15 Crypto.Hpke.mechanisms
+  Table 2 lists the entries defined by [RFC9180].
+11.2/16 reader
+  Their values are unchanged, except that for the reserved entry 0x0000,
+11.2/17 reader
+  IANA is also requested to add the following note to the registry:
+11.2/18 reader
+  The Auth column indicates whether the KEM provides the
+11.2/19 reader
+  This interface is not used by RFC XXXX.
+11.2/20 reader
+  New registrations use "yes" only if the specification for the KEM defines
+11.3/1 reader
+  The "HPKE KDF Identifiers" registry lists identifiers for key derivation
+11.3/2 reader
+  These identifiers are two-byte values, so the maximum possible value is
+11.3/3 reader
+  Template:
+11.3/4 reader
+  * Value: The two-byte identifier for the algorithm
+11.3/5 reader
+  * KDF: The name of the algorithm
+11.3/6 reader
+  * Nh: For two-stage KDFs, the output size of the Extract function in
+11.3/7 reader
+  For one-stage KDFs, the security strength in bytes, as defined for the
+11.3/8 reader
+  * Two-Stage: Whether the KDF provides Extract and Expand functions
+11.3/9 reader
+  (Y) or only a single-stage Derive function (N).
+11.3/10 reader
+  N/A for reserved entries.
+11.3/11 reader
+  * Reference: Where this algorithm is defined
+11.3/12 reader
+  This document adds no entries to this registry.
+11.3/13 reader
+  It adds a Two-Stage column to the registry.
+11.3/14 Crypto.Hpke.kdfs
+  Table 3 lists the entries defined by [RFC9180], with the Two-Stage value
+11.3/15 reader
+  Their other values are unchanged, except that the Reference of the
+11.3/16 Crypto.Hpke.kdfs
+  The following existing entries, registered by [I-D.ietf-hpke-pq], are
+11.3/17 Crypto.Hpke.kdfs
+  * 0x0010 (SHAKE128)
+11.3/18 Crypto.Hpke.kdfs
+  * 0x0011 (SHAKE256)
+11.3/19 Crypto.Hpke.kdfs
+  * 0x0012 (TurboSHAKE128)
+11.3/20 Crypto.Hpke.kdfs
+  * 0x0013 (TurboSHAKE256)
+11.4/1 reader
+  The "HPKE AEAD Identifiers" registry lists identifiers for authenticated
+11.4/2 reader
+  These identifiers are two-byte values, so the maximum possible value is
+11.4/3 reader
+  Template:
+11.4/4 reader
+  * Value: The two-byte identifier for the algorithm
+11.4/5 reader
+  * AEAD: The name of the algorithm
+11.4/6 reader
+  * Nk: The length in bytes of a key for this algorithm
+11.4/7 reader
+  * Nn: The length in bytes of a nonce for this algorithm
+11.4/8 reader
+  * Nt: The length in bytes of an authentication tag for this algorithm
+11.4/9 reader
+  * Reference: Where this algorithm is defined
+11.4/10 reader
+  This document adds no entries to this registry.
+11.4/11 Crypto.Hpke.aeads
+  Table 5 lists the entries defined by [RFC9180].
+11.4/12 reader
+  Their values are unchanged, except for the following:
+11.4/13 Crypto.Hpke.Suite.keySize, Crypto.Hpke.Suite.nonceSize
+  * For the Export-only entry 0xFFFF, the Nk and Nn values are changed from
+11.4/14 Crypto.Hpke.Suite.keySize, Crypto.Hpke.Suite.nonceSize
+  This makes the length Nk + Nn + Nh of the key schedule output well
+11.4/15 reader
+  * The Reference of the reserved entry 0x0000 and of the Export-only entry
+A/1 reader
+  This specification is intended to be backwards-compatible with RFC 9180,
+A/2 reader
+  Within that constraint, the following list summarizes the major changes
+A/3 reader
+  * Incorporated fixes for all valid errata on RFC 9180.
+A/4 reader
+  * Updated the IANA Considerations section to refer to existing
+A/5 reader
+  * Added a framework for single-stage KDFs.
+A/6 reader
+  * Removed the Auth and AuthPSK modes.
+A/7 reader
+  * Extended the discussion of replay to cover considerations related to
+A/8 reader
+  * Added a requirement that applications not derive AEAD (key, nonce)
+A/9 reader
+  Applications built on the example in Section 9.8 of [RFC9180] do not meet
+A/10 reader
+  * Changed the guidance on info lengths (Section 7.2.1).
+A/11 reader
+  RFC 9180 RECOMMENDED a limit of 64 bytes for all application-provided
+A/12 reader
+  Implementations that followed the RFC 9180 recommendation may not meet
+C/1 head
+  Each section below contains test vectors for a single HPKE ciphersuite
+C/3 reader
+  Configuration information and private key material: This includes the
+C/4 reader
+  Recipient key pairs are generated as (skR, pkR) = DeriveKeyPair(ikmR).
+C/5 reader
+  Key pairs are written in their serialized form (as produced by
+C/6 reader
+  For the PSK mode, the shared PSK and PSK identifier are also included.
+C/8 reader
+  Context creation intermediate values and outputs: This includes the
+C/9 reader
+  The outputs include the context values key, base_nonce, and
+C/10 reader
+  For DHKEM test vectors, the ephemeral key pair (skEm, pkEm) is also
+C/12 reader
+  Encryption test vectors: A fixed plaintext message is encrypted using
+C/13 reader
+  Each test vector lists the sequence number and corresponding nonce
+C/15 reader
+  Export test vectors: Several exported values of the same length with
+C/16 reader
+  Each test vector lists the exporter_context, output length L, and
+C/17 reader
+  These test vectors are also available in JSON format at [TestVectors].
+C.1/1 reader
+  The test vectors can support testing of encapsulation as well as
+C.1/2 Crypto.Kem
+  EncapDerand(pkR, randomness) Deterministic algorithm to generate an
+C.1/3 Crypto.Kem
+  ephemeral, fixed-length shared secret and a fixed-length encapsulation of
+C.1/4 Crypto.Kem, Crypto.Hpke.dhkem
+  This function can raise an EncapError on encapsulation failure.
+C.1/5 Crypto.Hpke.dhkem
+  For DHKEM, this function simply replaces GenerateKeyPair() with
+C.1/6 Crypto.Hpke.dhkem
+  def EncapDerand(pkR, randomness): skE, pkE = DeriveKeyPair(randomness) dh
+C.1/7 Crypto.Hpke.dhkem
+  pkRm = SerializePublicKey(pkR) kem_context = concat(enc, pkRm)
+C.1/8 Crypto.Hpke.dhkem
+  shared_secret = ExtractAndExpand(dh, kem_context) return shared_secret,
+C.1/9 reader
+  The input ikmE in the context creation inputs is the randomness input to
+C.2.1/1 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  mode: 0 kem_id: 32 kdf_id: 1 aead_id: 1 info:
+C.2.1.1/1 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 0 pt:
+C.2.1.1/2 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 1 pt:
+C.2.1.1/3 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 2 pt:
+C.2.1.1/4 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 4 pt:
+C.2.1.1/5 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 255 pt:
+C.2.1.1/6 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 256 pt:
+C.2.1.2/1 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  exporter_context: L: 32 exported_value:
+C.2.1.2/2 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  exporter_context: 00 L: 32 exported_value:
+C.2.1.2/3 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  exporter_context: 54657374436f6e74657874 L: 32 exported_value:
+C.2.2/1 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  mode: 1 kem_id: 32 kdf_id: 1 aead_id: 1 info:
+C.2.2.1/1 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 0 pt:
+C.2.2.1/2 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 1 pt:
+C.2.2.1/3 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 2 pt:
+C.2.2.1/4 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 4 pt:
+C.2.2.1/5 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 255 pt:
+C.2.2.1/6 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 256 pt:
+C.2.2.2/1 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  exporter_context: L: 32 exported_value:
+C.2.2.2/2 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  exporter_context: 00 L: 32 exported_value:
+C.2.2.2/3 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  exporter_context: 54657374436f6e74657874 L: 32 exported_value:
+C.3.1/1 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  mode: 0 kem_id: 32 kdf_id: 1 aead_id: 3 info:
+C.3.1.1/1 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 0 pt:
+C.3.1.1/2 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 1 pt:
+C.3.1.1/3 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 2 pt:
+C.3.1.1/4 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 4 pt:
+C.3.1.1/5 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 255 pt:
+C.3.1.1/6 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 256 pt:
+C.3.1.2/1 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  exporter_context: L: 32 exported_value:
+C.3.1.2/2 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  exporter_context: 00 L: 32 exported_value:
+C.3.1.2/3 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  exporter_context: 54657374436f6e74657874 L: 32 exported_value:
+C.3.2/1 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  mode: 1 kem_id: 32 kdf_id: 1 aead_id: 3 info:
+C.3.2.1/1 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 0 pt:
+C.3.2.1/2 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 1 pt:
+C.3.2.1/3 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 2 pt:
+C.3.2.1/4 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 4 pt:
+C.3.2.1/5 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 255 pt:
+C.3.2.1/6 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 256 pt:
+C.3.2.2/1 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  exporter_context: L: 32 exported_value:
+C.3.2.2/2 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  exporter_context: 00 L: 32 exported_value:
+C.3.2.2/3 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  exporter_context: 54657374436f6e74657874 L: 32 exported_value:
+C.4.1/1 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  mode: 0 kem_id: 16 kdf_id: 1 aead_id: 1 info:
+C.4.1.1/1 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 0 pt:
+C.4.1.1/2 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 1 pt:
+C.4.1.1/3 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 2 pt:
+C.4.1.1/4 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 4 pt:
+C.4.1.1/5 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 255 pt:
+C.4.1.1/6 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 256 pt:
+C.4.1.2/1 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  exporter_context: L: 32 exported_value:
+C.4.1.2/2 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  exporter_context: 00 L: 32 exported_value:
+C.4.1.2/3 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  exporter_context: 54657374436f6e74657874 L: 32 exported_value:
+C.4.2/1 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  mode: 1 kem_id: 16 kdf_id: 1 aead_id: 1 info:
+C.4.2.1/1 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 0 pt:
+C.4.2.1/2 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 1 pt:
+C.4.2.1/3 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 2 pt:
+C.4.2.1/4 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 4 pt:
+C.4.2.1/5 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 255 pt:
+C.4.2.1/6 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 256 pt:
+C.4.2.2/1 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  exporter_context: L: 32 exported_value:
+C.4.2.2/2 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  exporter_context: 00 L: 32 exported_value:
+C.4.2.2/3 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  exporter_context: 54657374436f6e74657874 L: 32 exported_value:
+C.5.1/1 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  mode: 0 kem_id: 16 kdf_id: 3 aead_id: 1 info:
+C.5.1.1/1 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 0 pt:
+C.5.1.1/2 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 1 pt:
+C.5.1.1/3 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 2 pt:
+C.5.1.1/4 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 4 pt:
+C.5.1.1/5 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 255 pt:
+C.5.1.1/6 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 256 pt:
+C.5.1.2/1 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  exporter_context: L: 32 exported_value:
+C.5.1.2/2 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  exporter_context: 00 L: 32 exported_value:
+C.5.1.2/3 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  exporter_context: 54657374436f6e74657874 L: 32 exported_value:
+C.5.2/1 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  mode: 1 kem_id: 16 kdf_id: 3 aead_id: 1 info:
+C.5.2.1/1 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 0 pt:
+C.5.2.1/2 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 1 pt:
+C.5.2.1/3 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 2 pt:
+C.5.2.1/4 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 4 pt:
+C.5.2.1/5 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 255 pt:
+C.5.2.1/6 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 256 pt:
+C.5.2.2/1 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  exporter_context: L: 32 exported_value:
+C.5.2.2/2 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  exporter_context: 00 L: 32 exported_value:
+C.5.2.2/3 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  exporter_context: 54657374436f6e74657874 L: 32 exported_value:
+C.6.1/1 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  mode: 0 kem_id: 16 kdf_id: 1 aead_id: 3 info:
+C.6.1.1/1 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 0 pt:
+C.6.1.1/2 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 1 pt:
+C.6.1.1/3 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 2 pt:
+C.6.1.1/4 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 4 pt:
+C.6.1.1/5 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 255 pt:
+C.6.1.1/6 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 256 pt:
+C.6.1.2/1 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  exporter_context: L: 32 exported_value:
+C.6.1.2/2 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  exporter_context: 00 L: 32 exported_value:
+C.6.1.2/3 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  exporter_context: 54657374436f6e74657874 L: 32 exported_value:
+C.6.2/1 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  mode: 1 kem_id: 16 kdf_id: 1 aead_id: 3 info:
+C.6.2.1/1 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 0 pt:
+C.6.2.1/2 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 1 pt:
+C.6.2.1/3 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 2 pt:
+C.6.2.1/4 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 4 pt:
+C.6.2.1/5 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 255 pt:
+C.6.2.1/6 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 256 pt:
+C.6.2.2/1 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  exporter_context: L: 32 exported_value:
+C.6.2.2/2 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  exporter_context: 00 L: 32 exported_value:
+C.6.2.2/3 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  exporter_context: 54657374436f6e74657874 L: 32 exported_value:
+C.7.1/1 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  mode: 0 kem_id: 18 kdf_id: 3 aead_id: 2 info:
+C.7.1.1/1 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 0 pt:
+C.7.1.1/2 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 1 pt:
+C.7.1.1/3 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 2 pt:
+C.7.1.1/4 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 4 pt:
+C.7.1.1/5 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 255 pt:
+C.7.1.1/6 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 256 pt:
+C.7.1.2/1 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  exporter_context: L: 32 exported_value:
+C.7.1.2/2 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  exporter_context: 00 L: 32 exported_value:
+C.7.1.2/3 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  exporter_context: 54657374436f6e74657874 L: 32 exported_value:
+C.7.2/1 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  mode: 1 kem_id: 18 kdf_id: 3 aead_id: 2 info:
+C.7.2.1/1 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 0 pt:
+C.7.2.1/2 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 1 pt:
+C.7.2.1/3 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 2 pt:
+C.7.2.1/4 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 4 pt:
+C.7.2.1/5 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 255 pt:
+C.7.2.1/6 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 256 pt:
+C.7.2.2/1 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  exporter_context: L: 32 exported_value:
+C.7.2.2/2 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  exporter_context: 00 L: 32 exported_value:
+C.7.2.2/3 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  exporter_context: 54657374436f6e74657874 L: 32 exported_value:
+C.8.1/1 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  mode: 0 kem_id: 32 kdf_id: 1 aead_id: 65535 info:
+C.8.1.1/1 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  exporter_context: L: 32 exported_value:
+C.8.1.1/2 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  exporter_context: 00 L: 32 exported_value:
+C.8.1.1/3 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  exporter_context: 54657374436f6e74657874 L: 32 exported_value:
+C.8.2/1 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  mode: 1 kem_id: 32 kdf_id: 1 aead_id: 65535 info:
+C.8.2.1/1 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  exporter_context: L: 32 exported_value:
+C.8.2.1/2 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  exporter_context: 00 L: 32 exported_value:
+C.8.2.1/3 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  exporter_context: 54657374436f6e74657874 L: 32 exported_value:
+D/1 reader
+  This appendix contains test vectors that exercise behavior defined by
+D/2 reader
+  Except for the rejection-sampling vector in the first section, all
+D.1/1 Crypto.Hpke.candidates
+  In this vector the recipient ikm is chosen so that the candidate private
+D.1/2 Crypto.Hpke.candidates
+  This exercises the rejection sampling loop in DeriveKeyPair.
+D.1.1/1 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  mode: 0 kem_id: 16 kdf_id: 1 aead_id: 1 info:
+D.1.1.1/1 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 0 pt:
+D.1.1.2/1 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  exporter_context: 54657374436f6e74657874 L: 32 exported_value:
+D.2/1 head
+  This vector uses a normal context and exercises empty and zero-byte
+D.2.1/1 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  mode: 0 kem_id: 32 kdf_id: 1 aead_id: 1 info:
+D.2.1.1/1 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 0 pt: aad: 436f756e742d30 nonce:
+D.2.1.1/2 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 1 pt:
+D.2.1.1/3 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 2 pt: 00010002000300 aad: 436f756e742d30 nonce:
+D.2.1.1/4 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 3 pt:
+D.2.1.2/1 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  exporter_context: L: 32 exported_value:
+D.2.1.2/2 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  exporter_context: 00 L: 32 exported_value:
+D.2.1.2/3 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  exporter_context: 0011002200 L: 32 exported_value:
+D.3/1 head
+  This vector uses an empty info value in the key schedule.
+D.3.1/1 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  mode: 0 kem_id: 32 kdf_id: 1 aead_id: 1 info: ikmE:
+D.3.1.1/1 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 0 pt:
+D.3.1.2/1 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  exporter_context: 54657374436f6e74657874 L: 32 exported_value:
+D.4/1 head
+  This vector uses an info value that contains embedded zero bytes in the
+D.4.1/1 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  mode: 0 kem_id: 32 kdf_id: 1 aead_id: 1 info: f0000f00ff ikmE:
+D.4.1.1/1 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 0 pt:
+D.4.1.2/1 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  exporter_context: 54657374436f6e74657874 L: 32 exported_value:
+D.5/1 head
+  This vector uses PSK mode with a psk and psk_id that contain embedded
+D.5.1/1 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  mode: 1 kem_id: 32 kdf_id: 1 aead_id: 1 info:
+D.5.1.1/1 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  sequence number: 0 pt:
+D.5.1.2/1 Crypto.Hpke.setupSender, Crypto.Hpke.setupRecipient
+  exporter_context: 54657374436f6e74657874 L: 32 exported_value:

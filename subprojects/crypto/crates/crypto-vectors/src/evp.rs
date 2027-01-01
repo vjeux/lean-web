@@ -1,4 +1,4 @@
-//! What OpenSSL tests its algorithms with, of the version that the pinned Node has, and what the authors of BLAKE2 and SipHash give with their code (spec 063 FR19).
+//! What OpenSSL tests its algorithms with, of the version that the pinned Node has, what the authors of BLAKE2 and SipHash give with their code (spec 063 FR19), and BoringSSL's vectors of HPKE (spec 063 FR13).
 //!
 //! A file of OpenSSL's has groups of lines `name = value` with empty lines between them, and a case is a group by its number in the file, `evpciph_aria/12`. Of a cipher it is asked to encrypt and to decrypt.
 
@@ -9,6 +9,7 @@ use conformance::{Case, Cause, Inputs, NO_TEST, Suite, Verdict};
 use serde_json::{Value, json};
 
 use crate::files::{self, Sorted, Use};
+use crate::hpke;
 use crate::judge::{judge, no_result};
 use crate::landing;
 
@@ -110,6 +111,7 @@ impl Suite for Evp {
         }
         cases.extend(of_blake2(inputs)?);
         cases.extend(of_siphash(inputs)?);
+        cases.extend(hpke::of_boringssl(inputs)?);
         Ok(cases)
     }
 

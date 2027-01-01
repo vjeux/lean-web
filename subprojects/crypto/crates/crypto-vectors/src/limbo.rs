@@ -128,14 +128,17 @@ pub fn cases(inputs: &Inputs) -> Result<Vec<Case>> {
         std::fs::read_to_string(inputs.directory("public-suffix-list")?.join("public_suffix_list.dat"))?;
     for found in sorted(inputs)?.read {
         let whole: Value = serde_json::from_str(&std::fs::read_to_string(&found.path)?)?;
-        for case in list(&whole, "testcases")? {
+        let read = |case: &Value| -> Result<Case> {
             let id = format!("limbo/{}", text(case, "id")?.replace("::", "/"));
             let expected = match text(case, "expected_result")? {
                 "SUCCESS" => json!({ "path": true }),
                 "FAILURE" => no_result(),
                 other => bail!("{id}: a result {other}"),
             };
-            cases.push(Case { request: request(case, &suffixes).with_context(|| id.clone())?, id, expected });
+            Ok(Case { request: request(case, &suffixes).with_context(|| id.clone())?, id, expected })
+        };
+        for case in processors::in_parallel(list(&whole, "testcases")?, read) {
+            cases.push(case?);
         }
     }
     Ok(cases)

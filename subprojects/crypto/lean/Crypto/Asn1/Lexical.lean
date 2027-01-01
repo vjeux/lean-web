@@ -235,7 +235,8 @@ where
   go : (fuel : Nat) → (isValue afterAt : Bool) → List Char → (place : Nat) → Except (Fault × Nat) (List Token × String)
     | 0, _, _, _, place => .error (⟨"12", "the text is too long"⟩, place)
     | fuel + 1, isValue, afterAt, text, place => do
-      let some n := blank text.length text | throw (⟨"12.6.4", "a comment without its end"⟩, place)
+      -- As many characters are left at the most, for each item has one.
+      let some n := blank fuel text | throw (⟨"12.6.4", "a comment without its end"⟩, place)
       let rest := text.drop n
       if rest.isEmpty then return ([], String.ofList text)
       match item isValue rest (afterAt && n = 0) with
