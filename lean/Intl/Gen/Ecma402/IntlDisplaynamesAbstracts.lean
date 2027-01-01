@@ -81,6 +81,17 @@ def «CanonicalCodeForDisplayNames» : Alg :=
           [.throw_ 0x0700 n%"RangeError"] [],
         .return_ 0x08 (.call n%"ASCIIUppercase" [.var n%"code"])] }
 
+def «NameWithCodes» : Alg :=
+  { id := n%"NameWithCodes",
+    clause := n%"sec-canonicalcodefordisplaynames",
+    params := [
+      { name := n%"locale", type := .string },
+      { name := n%"languageDisplay", type := .string },
+      { name := n%"style", type := .string },
+      { name := n%"code", type := .string }],
+    returns := .either [.string, .lit (.enum n%"empty")],
+    body := .hostDefined }
+
 def «IsValidDateTimeFieldCode» : Alg :=
   { id := n%"IsValidDateTimeFieldCode",
     clause := n%"sec-isvaliddatetimefieldcode",

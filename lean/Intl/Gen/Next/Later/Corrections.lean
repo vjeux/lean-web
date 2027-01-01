@@ -13,6 +13,7 @@ def corrections : List Name :=
     n%"intl-direction-by-icu",
     n%"intl-identifiers-of-icu",
     n%"intl-locale-of-an-inner-object",
+    n%"intl-names-with-codes",
     n%"intl-native-numbering-systems",
     n%"intl-zone-of-a-formatter",
     n%"intl-zones-in-regions",

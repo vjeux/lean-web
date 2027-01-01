@@ -8,7 +8,9 @@ The names of locales in `lean/Intl/Data/Gen/Icu.lean`, which ICU takes from Unic
 The time zones in `lean/Intl/Zones/Gen/Icu.lean` are taken from `icu4c/source/tools/tzcode/icuzones` of ICU 78.3, and the names, regions, groups and standard offsets of time zones in `lean/Intl/Zones/Gen/Icu2025c.lean`, `Icu2026e.lean` and
 `Icu2026f.lean` beside it from `timezoneTypes.txt`, `metaZones.txt` and `zoneinfo64.txt` of [icu-data](https://github.com/unicode-org/icu-data), the updates of ICU's data for these versions of the time zone database.
 
-These modules were written with source files of ICU 78.3 at hand and follow them in part: `lean/Intl/Locale/Codes.lean` follows `icu4c/source/common/uloc.cpp` and `icu4c/source/common/uloc_tag.cpp`, `ByIcu.lean` and `Formatter.lean` in
+The currencies in `lean/Intl/Data/Gen/Icu.lean` are taken from the table in `icu4c/source/common/ucurr.cpp` of ICU 78.3 and 79.1.
+
+These modules were written with source files of ICU 78.3 at hand and follow them in part: `lean/Intl/Names/Display.lean` follows `icu4c/source/common/locdspnm.cpp` for the variants of a language, `lean/Intl/Locale/Codes.lean` follows `icu4c/source/common/uloc.cpp` and `icu4c/source/common/uloc_tag.cpp`, `ByIcu.lean` and `Formatter.lean` in
 `lean/Intl/Zones/` follow `icu4c/source/i18n/zonemeta.cpp`, and `Names.lean` there follows `icu4c/source/i18n/tzgnames.cpp`.
 
 They are under the license below, and not under the MIT license of the rest of the repository.

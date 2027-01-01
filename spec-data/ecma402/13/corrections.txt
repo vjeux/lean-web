@@ -580,3 +580,20 @@ correction intl-zones-in-regions
   becomes
     if #has(~intl-zones-in-regions~) then return ZonesInRegions()
     return result
+
+# With the fallback "code", V8 has the code of a part of a language that has no name inside the name of the whole.
+
+correction intl-names-with-codes
+  in sec-canonicalcodefordisplaynames
+  adds
+    implementation operation NameWithCodes(locale: String, languageDisplay: String, style: String, code: String): String | ~empty~
+
+correction intl-names-with-codes
+  in sec-Intl.DisplayNames.prototype.of Intl.DisplayNames.prototype.of
+  step 7 #83f4a0dd011f64a9
+  becomes
+    if displayNames.[[Fallback]] is "code" then
+      if #has(~intl-names-with-codes~) and displayNames.[[Type]] is "language" then
+        let named = NameWithCodes(displayNames.[[Locale]], displayNames.[[LanguageDisplay]], displayNames.[[Style]], code)
+        if named is not ~empty~ then return named
+      return code

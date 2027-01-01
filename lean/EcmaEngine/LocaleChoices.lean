@@ -29,14 +29,6 @@ inductive OldRegions where
   | all
 deriving DecidableEq, Repr
 
-/-- The list that V8 and JavaScriptCore go by. -/
-def OldRegions.list : List String := ["AN", "BU", "CS", "DD", "DY", "FX", "HV", "NH", "RH", "SU", "TP", "UK", "VD", "YD", "YU", "ZR"]
-
-def OldRegions.has : OldRegions → String → Bool
-  | .none, _ => false
-  | .listed, code => list.contains code
-  | .all, _ => true
-
 /-- The eras of the Japanese calendar. -/
 inductive JapaneseEras where
   /-- Those of the locale data, and before the first of them the ones of the Gregorian calendar, which it inherits. -/
@@ -168,6 +160,10 @@ structure LocaleChoices where
   languageTags : LanguageTags := .byAliases
   /-- Values of the key `tz` that stay, although the locale data have another one for them (`old-codes-of-icu`). -/
   keptZones : List String := []
+  /-- Whether Intl.DisplayNames puts the code of a script or a calendar into its canonical form before it looks for its name (`names-of-canonical-codes`). -/
+  namesOfCanonicalCodes : Bool := false
+  /-- Whether `Intl.supportedValuesOf` has only the currencies that ICU has as common ones in use, and not all that have a name (`currencies-in-use`). -/
+  hasCurrenciesInUse : Bool := false
   /-- How a formatter names its time zone (`names-of-a-time-zone`). -/
   zoneNames : ZoneNames := .given
   /-- Whether the cities of time zones have their names from the locale data, and not by the names of the zones alone (`cities-of-time-zones`). -/

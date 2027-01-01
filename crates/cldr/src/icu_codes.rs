@@ -7,6 +7,7 @@ use anyhow::{Context as _, Result, bail, ensure};
 pub const TAGS: &str = "icu4c/source/common/uloc_tag.cpp";
 pub const LOCALES: &str = "icu4c/source/common/uloc.cpp";
 pub const LIKELY: &str = "icu4c/source/data/misc/langInfo.txt";
+pub const CURRENCIES: &str = "icu4c/source/common/ucurr.cpp";
 
 type Pairs = Vec<(String, String)>;
 
@@ -91,6 +92,29 @@ fn pairs(text: &str, name: &str) -> Result<Pairs> {
     ensure!(values.len() % 2 == 0, "{name} has half a row");
     let tag = |id: &str| id.replace("__", "-").replace('_', "-").to_lowercase();
     Ok(values.chunks(2).map(|row| (tag(&row[0]), tag(&row[1]))).collect())
+}
+
+/// The currencies that ICU lists as common ones in use, from `ucurr.cpp`: what V8 goes by for `Intl.supportedValuesOf` (`currencies-in-use`).
+pub fn currencies_in_use(text: &str) -> Result<Vec<String>> {
+    let begin = text.find("gCurrencyList[] = {").context("there is no table gCurrencyList")?;
+    let end = text[begin..].find("};").context("gCurrencyList has no end")? + begin;
+    let mut all = Vec::new();
+    for row in text[begin..end].split("{\"").skip(1) {
+        let (code, rest) = row.split_once("\",").context("a row without a code")?;
+        let kind = rest.split_once('}').context("a row without an end")?.0;
+        let kinds: Vec<&str> = kind.split('|').map(str::trim).collect();
+        let is = |one: &str, other: &str| match (kinds.contains(&one), kinds.contains(&other)) {
+            (true, false) => Ok(true),
+            (false, true) => Ok(false),
+            _ => bail!("the currency {code} is neither {one} nor {other}, or both"),
+        };
+        ensure!(code.len() == 3 && kinds.len() == 2, "{code} is no row of this table");
+        if is("UCURR_COMMON", "UCURR_UNCOMMON")? & is("UCURR_NON_DEPRECATED", "UCURR_DEPRECATED")? {
+            all.push(code.to_string());
+        }
+    }
+    ensure!(!all.is_empty(), "gCurrencyList has no currency in use");
+    Ok(all)
 }
 
 /// The tables of a release, from the text of the three files.
@@ -195,6 +219,30 @@ constexpr const char* REPLACEMENT_COUNTRIES[] = {
             named_regions: own(&[("an", "cw"), ("uk", "gb")]),
         };
         assert_eq!(read(TAGS, LOCALES, LIKELY).unwrap(), expected);
+    }
+
+    const CURRENCIES: &str = "
+} gCurrencyList[] = {
+    {\"ADP\", UCURR_COMMON|UCURR_DEPRECATED},
+    {\"AED\", UCURR_COMMON|UCURR_NON_DEPRECATED},
+    {\"BOV\", UCURR_UNCOMMON|UCURR_NON_DEPRECATED},
+    {\"XEU\", UCURR_UNCOMMON|UCURR_DEPRECATED},
+    {\"ZWG\", UCURR_COMMON | UCURR_NON_DEPRECATED},
+    { nullptr, 0 } // Leave here to denote the end of the list.
+};
+";
+
+    /// spec 017 FR8: the currencies in use are those that are common ones and not deprecated; the end of the list is no currency, and a row that says something else is refused, for a currency would be missing then.
+    #[test]
+    fn currencies_in_use_are_read() {
+        assert_eq!(currencies_in_use(CURRENCIES).unwrap(), ["AED", "ZWG"]);
+        let why = |text: &str| format!("{:#}", currencies_in_use(text).unwrap_err());
+        assert!(why("").contains("there is no table gCurrencyList"));
+        assert!(why(&CURRENCIES.replace("};", "")).contains("has no end"));
+        assert!(why(&CURRENCIES.replace("\"AED\", UCURR_COMMON|", "\"AED\", ")).contains("AED is no row"));
+        assert!(why(&CURRENCIES.replace("UCURR_UNCOMMON", "UCURR_RARE")).contains("BOV is neither"));
+        assert!(why(&CURRENCIES.replace("\"AED\"", "\"AE\"")).contains("AE is no row"));
+        assert!(why(&CURRENCIES.replace("NON_DEPRECATED", "DEPRECATED")).contains("no currency in use"));
     }
 
     /// spec 017 FR7: a table that is not there, or has another form, is refused, for no old code would be known then.

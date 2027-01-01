@@ -22,6 +22,8 @@ structure Taken where
   collationAliases : List (String × String)
   /-- How it reads language tags and writes them. -/
   codes : Locale.Codes := {}
+  /-- The currencies that it has as common ones in use. -/
+  currencies : List String := []
 deriving Repr, Inhabited
 
 /-- Whether a document of the data is taken: that of a listed language, with its likely script or without a script, or that of a language with a listed script. None that has a variant is, as `ca_ES_VALENCIA`. -/

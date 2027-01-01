@@ -17,7 +17,7 @@ namespace Intl.CorrectionsTest
 theorem corrections_are_those_of_the_profiles :
     Ecma.Gen.Es2026.AnnexB.Intl.corrections = EcmaEngine.ProfileTest.askedByIntl.filter (· != n%"intl-zone-of-a-formatter") ∧ Ecma.Gen.Es2026.AnnexB.Next.Later.Intl.corrections = EcmaEngine.ProfileTest.askedByIntl ∧
       EcmaEngine.ProfileTest.askedByIntl.map (fun c => [EcmaEngine.Profile.v8, .spidermonkey, .javascriptcore, .test262].map (·.corrections.contains c)) =
-        [[true, false, true, false], [true, false, true, false], [true, false, false, false], [false, false, false, true], [true, true, false, false],
+        [[true, false, true, false], [true, false, true, false], [true, false, false, false], [true, false, false, false], [false, false, false, true], [true, true, false, false],
           [true, false, false, false], [true, false, false, false]] := by
   decide +kernel
 

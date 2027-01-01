@@ -17,10 +17,15 @@ variable {O : Ops}
 /-- Texts in the order of their code units, each once. -/
 def sorted (texts : List String) : List String := (texts.mergeSort fun a b => a ≤ b).eraseReps
 
-/-- `AvailableCanonicalCurrencies ( )` (§6.4): the currencies that have a name in English, the language in which the data is complete. -/
+/-- What V8 has beside ICU's list of common currencies in use, and what it leaves out of that. Seen in V8's `intl-objects.cc` on Jan 1 2027 and confirmed by asking: these five codes are the whole difference between its list and ICU's. -/
+def currenciesOfV8 : List String × List String := (["SVC", "XDR", "XSU", "ZWL"], ["VEF"])
+
+/-- `AvailableCanonicalCurrencies ( )` (§6.4): the currencies that have a name in English, the language in which the data is complete, or those of them that ICU has in use (`currencies-in-use`). -/
 def currencies (I : Implementation) : List String :=
-  sorted ((((I.data.root "main/en").path ["numbers", "currencies", "currency"]).filter fun e => !(e.all "displayName").isEmpty).filterMap
-    (·.attribute? "type"))
+  let named := (((I.data.root "main/en").path ["numbers", "currencies", "currency"]).filter fun e => !(e.all "displayName").isEmpty).filterMap (·.attribute? "type")
+  sorted (match I.taken, I.choices.hasCurrenciesInUse with
+    | some taken, true => named.filter fun code => currenciesOfV8.1.contains code || taken.currencies.contains code && !currenciesOfV8.2.contains code
+    | _, _ => named)
 
 /-- `AvailableCanonicalNumberingSystems ( )` (§6.7): those with digits, by the locale data. -/
 def systems (I : Implementation) : List String := sorted ((Numbers.digitSystems I.data).map (·.1))

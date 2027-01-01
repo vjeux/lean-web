@@ -87,8 +87,8 @@ pub struct Port {
     pub notice: String,
     /// The modules, each with the files of the program that it follows.
     pub modules: BTreeMap<String, Vec<String>>,
-    /// What is asked of whom, or who is to write the notice, while the license is none of those that are allowed or the notice is not there; the entry is said and fails nothing then. One
-    /// that has nothing wrong any more has to lose the line.
+    /// What is asked of whom, or who is to write the notice, while the license is none of those that are allowed or the notice is not there, and what is not known while a module has no file; the entry
+    /// is said and fails nothing then. One that has nothing wrong any more has to lose the line.
     pub open: Option<String>,
 }
 
@@ -132,6 +132,19 @@ pub fn check(tree: &Tree) -> Result<(Vec<Finding>, Vec<String>)> {
         let mut wrong = Vec::new();
         if !tree.files.contains_key(&port.notice) {
             wrong.push(format!("{what}: its notice {} is not there (spec 003 FR14)", port.notice));
+        }
+        // Nobody can look such a module up, so somebody has to say what is not known of it.
+        let without: Vec<&str> = port
+            .modules
+            .iter()
+            .filter(|(_, files)| files.is_empty())
+            .map(|(module, _)| module.as_str())
+            .collect();
+        if !without.is_empty() {
+            wrong.push(format!(
+                "{what}: no file is named that {} follows (spec 003 FR14)",
+                without.join(", ")
+            ));
         }
         match (&port.open, wrong.is_empty()) {
             (Some(asked), false) => {
@@ -264,6 +277,14 @@ mod tests {
             of(&[module, notice, (FILE, &entry("BSD-3-Clause", "open = \"raster writes it\"\n"))]);
         assert!(found.len() == 1 && found[0].contains("nothing open any more"), "{found:?}");
         assert!(named_sources("`SkScan.cpp`, `a.rs:12`, and `errno.h`").len() == 2);
+        // Of a module that follows a program by nobody knows which file the entry says so, or it is refused.
+        let plain = ("lib/Raster/Skia/Scan.lean", "/-! As Skia has it. -/\n");
+        let unknown =
+            |open: &str| entry("BSD-3-Clause", open).replace("[\"src/core/SkScan_AntiPath.cpp\"]", "[]");
+        let (found, _) = of(&[plain, notice, (FILE, &unknown(""))]);
+        assert!(found.len() == 1 && found[0].contains("no file is named that lib/Raster"), "{found:?}");
+        let (found, open) = of(&[plain, notice, (FILE, &unknown("open = \"it is not recorded\"\n"))]);
+        assert!(found.is_empty() && open.len() == 1 && open[0].contains("it is not recorded"), "{found:?}");
         // A module that only names a file says so, and why.
         let mention = format!(
             "[mentions.\"lib/Raster/Skia/Scan.lean\"]\nfiles = [\"src/core/SkScan_AntiPath.cpp\"]\nwhy = \"{}\"\n",

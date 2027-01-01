@@ -102,6 +102,20 @@ def chosen (choices : EcmaEngine.LocaleChoices) (asIcu : Bool := true) : Impleme
   ("supplemental/supplementalMetadata", ["0|supplementalData", "1|metadata", "2|alias", "3|territoryAlias|@type=CS|%replacement=RS ME", "3|territoryAlias|@type=276|%replacement=DE"])])
   (Zones.Database.of { version := "", main := [], backzone := "", zoneTab := "" } { countryOf := fun _ => none }) "nn" id choices asIcu
 
+/-- spec 017 FR8 (§6.4, `currencies-in-use`): the currencies are those with a name in English, in their order. V8 has those of them that ICU lists as common ones in use, without `VEF` and with four others; and one without a name is in
+neither list. -/
+def currenciesInUse : Bool :=
+  let data := IdentifiersTest.releaseOf [
+    ("main/en", ["0|ldml", "1|numbers", "2|currencies", "3|currency|@type=VEF", "4|displayName|\"Bolívar", "3|currency|@type=XDR", "4|displayName|\"Special Drawing Rights", "3|currency|@type=EUR", "4|displayName|\"Euro",
+      "3|currency|@type=DEM", "4|displayName|\"German Mark", "3|currency|@type=AED", "4|symbol|\"AED"]),
+    ("main/root", ["0|ldml"]), ("supplemental/supplementalMetadata", ["0|supplementalData", "1|metadata", "2|alias"])]
+  let taken : Data.Taken := { cldr := "48", locales := ["en"], collations := [], aliases := [], collationAliases := [], currencies := ["AED", "EUR", "VEF"] }
+  let of (hasCurrenciesInUse : Bool) (taken : Option Data.Taken) : List String :=
+    Answers.currencies { Implementation.ofRelease Syntax.latest data (Zones.Database.of { version := "", main := [], backzone := "", zoneTab := "" } { countryOf := fun _ => none }) "en" id { hasCurrenciesInUse } with taken }
+  of false (some taken) == ["DEM", "EUR", "VEF", "XDR"] && of true (some taken) == ["EUR", "XDR"] && of true none == ["DEM", "EUR", "VEF", "XDR"]
+
+#guard currenciesInUse
+
 /-- spec 017 FR5 (§16.5.1, CurrencyDigits): the digits of an amount by the locale data, which say nothing here but what each currency has by default, and by ISO 4217's list, as each engine has it. An old currency is not in the list. -/
 def digitsOfMoney : Bool :=
   let of (choices : EcmaEngine.LocaleChoices) : List Nat := ["JPY", "KWD", "CLF", "HUF", "UYW", "BYR", "ITL", "XAU", "AAA"].map (Answers.digitsOfMoney (chosen choices))
@@ -114,7 +128,9 @@ def digitsOfMoney : Bool :=
 asked for, SpiderMonkey only where the locale or a parent has it, and JavaScriptCore where `root` has it. `CS` is Serbia in all of them, and `276` Germany in SpiderMonkey. -/
 def choices : Bool :=
   let currency (choices : EcmaEngine.LocaleChoices) (style code : String) : Option String := Answers.currencyName? (chosen choices) "nn" style code
-  let region (old : EcmaEngine.OldRegions) (code : String) : Option String := let I := chosen { oldRegions := old }; Answers.regionName? I { I, name := "nn", alt := none } code
+  -- The list of ICU has old regions, and no numbers.
+  let taken : Data.Taken := { cldr := "48", locales := ["nn"], collations := [], aliases := [], collationAliases := [], codes := { namedRegions := [("cs", "rs")] } }
+  let region (old : EcmaEngine.OldRegions) (code : String) : Option String := let I := { chosen { oldRegions := old } with taken := some taken }; Answers.regionName? I { I, name := "nn", alt := none } code
   let (none_, names, own, inRoot) : EcmaEngine.LocaleChoices × EcmaEngine.LocaleChoices × EcmaEngine.LocaleChoices × EcmaEngine.LocaleChoices :=
     ({}, { currencyNames := .names }, { currencyNames := .orCode false }, { currencyNames := .orCode true })
   [none_, names, own, inRoot].map (currency · "short" "NOK") == [some "kr", some "norske kroner", some "kr", some "kr"] &&

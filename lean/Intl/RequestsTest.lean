@@ -79,6 +79,13 @@ def namesWithBrackets : Bool :=
     ["es-Cyrl-MM", "xx-MM", "es-fonipa", "und"].map (name false true) == [some "español (Cyrl, Myanmar [Birmania])", some "xx (Myanmar [Birmania])", some "español (fonipa)", some "und"] &&
     ["es-Cyrl-MM", "xx-MM", "es-fonipa"].all fun tag => (name false false tag).isNone && (name true false tag).isNone
 
+/-- spec 017 FR13 (§12.3.3, `names-with-codes-inside`): in V8 a part without a name has its code in the name of the whole, with the code of all variants as one, and `und` is `root`; an engine without that has no name then. -/
+def codesAndVariants : Bool :=
+  let name (byCodes : Bool) (tag : String) : Option String := Answers.languageName? { I true with tags? := some { codes := {}, aliases := (I true).aliases, hasAliases := true } } "es" "dialect" "long" tag byCodes
+  ["es-Cyrl-MM", "xx-MM", "es-fonipa", "es-1994-rozaj", "es-1994-rozaj-biske", "und", "und-MM", "es-MM"].map (name true) ==
+      ["español (Cyrl, Myanmar [Birmania])", "xx (Myanmar [Birmania])", "español (FONIPA)", "español (1994_ROZAJ)", "español (1994_BISKE_ROZAJ)", "root", "root (Myanmar [Birmania])", "español (Myanmar [Birmania])"].map some &&
+    ["es-Cyrl-MM", "xx-MM", "es-fonipa", "es-1994-rozaj", "und", "und-MM"].all fun tag => (name false tag).isNone
+
 /-- spec 017 FR17 (UTS #35 Part 3, `#sci`): a scientific pattern can have text around its number, which is no part of the digits, and the mantissa no separators. -/
 def scientificPatterns : Bool :=
   let read (s : String) : Option (List Numbers.Piece × String × Nat × Bool × List Numbers.Piece) := (Numbers.Scientific.read s).map fun p => (p.before, String.ofList p.mantissa, p.leastExponent, p.hasPlus, p.after)
@@ -90,6 +97,7 @@ def scientificPatterns : Bool :=
 #guard joinedDates
 #guard hoursOfARegion
 #guard namesWithBrackets
+#guard codesAndVariants
 #guard scientificPatterns
 
 end Intl.RequestsTest

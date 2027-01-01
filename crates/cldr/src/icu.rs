@@ -26,6 +26,8 @@ pub struct Taken {
     collation_aliases: Vec<(String, String)>,
     /// How it reads language tags and writes them.
     codes: Codes,
+    /// The currencies that it has as common ones in use.
+    currencies: Vec<String>,
 }
 
 /// What the release in a directory takes.
@@ -38,11 +40,12 @@ pub fn read(directory: &Path) -> Result<Taken> {
     let cldr = cldr.split_once("CLDRVersion{\"").and_then(|(_, rest)| rest.split_once('"'));
     let codes =
         icu_codes::read(&text(icu_codes::TAGS)?, &text(icu_codes::LOCALES)?, &text(icu_codes::LIKELY)?)?;
-    of_config(&text(CONFIG)?, cldr.with_context(|| format!("{VERSION} names no version"))?.0, codes)
-        .with_context(|| format!("reading {CONFIG}"))
+    let currencies = icu_codes::currencies_in_use(&text(icu_codes::CURRENCIES)?)?;
+    let cldr = cldr.with_context(|| format!("{VERSION} names no version"))?.0;
+    of_config(&text(CONFIG)?, cldr, codes, currencies).with_context(|| format!("reading {CONFIG}"))
 }
 
-fn of_config(text: &str, cldr: &str, codes: Codes) -> Result<Taken> {
+fn of_config(text: &str, cldr: &str, codes: Codes, currencies: Vec<String>) -> Result<Taken> {
     let root = xml::read(text)?;
     let convert = only(&root, "convert")?;
     let mut collations = all(convert, "directory").filter(|own| attribute(own, "dir") == Some("coll"));
@@ -54,6 +57,7 @@ fn of_config(text: &str, cldr: &str, codes: Codes) -> Result<Taken> {
         aliases: aliases(convert)?,
         collation_aliases: aliases(collations)?,
         codes,
+        currencies,
     })
 }
 
@@ -116,7 +120,7 @@ pub fn module(releases: &[(&str, Taken)]) -> String {
     let name = |version: &str| format!("v{}", version.replace('.', "_"));
     for (version, taken) in releases {
         out += &format!(
-            "def {} : Taken where\n  cldr := \"{}\"\n  locales := {}\n  collations := {}\n  aliases := {}\n  collationAliases := {}\n  codes := {{\n    beginnings := {}\n    languages := {}\n    wholes := {}\n    writtenLanguages := {}\n    writtenRegions := {}\n    likelyLanguages := {}\n    likelyRegions := {}\n    namedRegions := {} }}\n\n",
+            "def {} : Taken where\n  cldr := \"{}\"\n  locales := {}\n  collations := {}\n  aliases := {}\n  collationAliases := {}\n  codes := {{\n    beginnings := {}\n    languages := {}\n    wholes := {}\n    writtenLanguages := {}\n    writtenRegions := {}\n    likelyLanguages := {}\n    likelyRegions := {}\n    namedRegions := {} }}\n  currencies := {}\n\n",
             name(version),
             taken.cldr,
             list(&taken.locales),
@@ -130,7 +134,8 @@ pub fn module(releases: &[(&str, Taken)]) -> String {
             pairs(&taken.codes.written_regions),
             pairs(&taken.codes.likely_languages),
             pairs(&taken.codes.likely_regions),
-            pairs(&taken.codes.named_regions)
+            pairs(&taken.codes.named_regions),
+            list(&taken.currencies)
         );
     }
     let all: Vec<String> = versions.iter().map(|version| name(version)).collect();
@@ -171,7 +176,7 @@ mod tests {
             likely_regions: vec![pair("172", "ru")],
             named_regions: vec![pair("an", "cw")],
         };
-        let taken = of_config(LISTS, "48", codes()).unwrap();
+        let taken = of_config(LISTS, "48", codes(), vec!["EUR".to_string()]).unwrap();
         let expected = Taken {
             cldr: "48".to_string(),
             locales: strings(&["af", "az_Cyrl", "ks", "ks_Deva", "in_ID"]),
@@ -179,6 +184,7 @@ mod tests {
             aliases: vec![pair("ars", "ar_SA")],
             collation_aliases: vec![pair("yue", "zh_Hant")],
             codes: codes(),
+            currencies: vec!["EUR".to_string()],
         };
         assert_eq!(taken, expected);
         let lean = module(&[("78.3", taken)]);
@@ -209,7 +215,7 @@ mod tests {
             likely_regions: vec![],
             named_regions: vec![],
         };
-        let why = |text: &str| format!("{:#}", of_config(text, "48", codes()).unwrap_err());
+        let why = |text: &str| format!("{:#}", of_config(text, "48", codes(), Vec::new()).unwrap_err());
         assert!(why("<config/>").contains("<config> has no <convert>"));
         assert!(why(&LISTS.replace("\"coll\"", "\"collations\"")).contains("which collations"));
         assert!(why(&LISTS.replace("af, az_Cyrl", "af; az_Cyrl")).contains("no name of a locale"));

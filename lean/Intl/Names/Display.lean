@@ -84,14 +84,16 @@ def fill (pattern a b : String) : String := filled pattern [a, b]
 
 /-- The name of a language identifier; `none` where a part of it has none, for ECMA-402 has the code of the whole then, or nothing (§12.5.2). With `byCodes` such a part has its code, as the text says. Brackets in the name of the language are as those
 in the others, but ICU and the engines leave these. -/
-def View.language? (v : View) (combined : Bool) (id : LanguageId) (byCodes : Bool := false) : Option String := do
+def View.language? (v : View) (combined : Bool) (id : LanguageId) (byCodes : Bool := false) (region? : String → Option String := v.region?) : Option String := do
   let or (code : String) (name : Option String) : Option String := name <|> if byCodes then some code else none
   let (own, covered) ← v.longest? combined id <|> if byCodes then some (id.language.getD "und", []) else none
   let own := if v.I.asIcu then own else v.withInnerBrackets own
   let isLeft (subtag : String) : Bool := !covered.contains subtag
   let scripts ← ((id.script.map Locale.titleCase).toList.filter isLeft).mapM fun code => or code (v.script? code)
-  let regions ← ((id.region.map (·.map Char.toUpper)).toList.filter isLeft).mapM fun code => or code (v.region? code)
-  let variants ← ((id.variants.map (·.map Char.toUpper)).filter isLeft).mapM fun code => or code.toLower (v.variant? code)
+  let regions ← ((id.region.map (·.map Char.toUpper)).toList.filter isLeft).mapM fun code => or code (region? code)
+  -- For ICU all variants are one, with a code such as `1994_ROZAJ`, which has no name. The engines were asked first, and its `locdspnm.cpp`, seen on Jan 1 2027, says why.
+  let variants ← if v.I.asIcu then (if id.variants.isEmpty then [] else ["_".intercalate (id.variants.map (·.map Char.toUpper))]).mapM fun code => or code (v.variant? code)
+    else ((id.variants.map (·.map Char.toUpper)).filter isLeft).mapM fun code => or code.toLower (v.variant? code)
   let qualifying := (scripts ++ regions ++ variants).map v.withInnerBrackets
   let pattern (which : String) : Option String := v.I.text? v.name ["localeDisplayNames", "localeDisplayPattern", (which : String)]
   match qualifying with

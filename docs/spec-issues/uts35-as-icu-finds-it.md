@@ -30,6 +30,7 @@
 | Part 4, `#Calendar_Data`, the calendars of China and Korea | A day has the era that began last; the data have one, with the number 0 and without a name | Each cycle of sixty years is an era by its number, counted from the one that began in the Gregorian year -2636, and a range over two of them has two eras |
 | Part 4, `#Matching_Skeletons` | Two letters of a kind are a small distance from each other, and so are two widths of a word; the text has no numbers for them, and CLDR's own tests take the pattern for `vvvv` where `zzzz` is asked for | Letter and width are one number for each field, by which `zzzz` is nearer to `v` than to `vvvv` |
 | Part 4, `#availableFormats_appendItems` | A pattern keeps its period of a day, `a` or `B`, unless the request has `b` or `B` | It gets the one of the request, and that is `a` where the request has none |
+| Part 2, `#locale_display_name_algorithm` | Each variant of an identifier has its name | All variants are one code, such as `1994_ROZAJ`, and none of the data has a name for it |
 | Part 2, `#locale_display_name_algorithm` | Brackets inside of the name of any part become others where the pattern for the whole name has some | Those in the name of the language itself stay |
 
 **A program.**

@@ -1623,6 +1623,15 @@ Each difference here is a correction in `spec-data/ecma402/13/corrections.txt`, 
 - **Approval**: vjeux, Dec 28 2026, 08:49 Paris: "Thanks! Let's build what is live for these cases instead of the literal spec. Keep it in differences.md".
 - **Tests**: `corrections_have_a_page_and_fit`, `corrections_are_those_of_the_profiles`, `zonesOfFormatters`, `zonesOfLists`; `tests/profiles/names-of-a-time-zone.js`, `tests/profiles/zones-in-regions.js`.
 
+### Codes inside the name of a language, in V8 (§12.3.3)
+
+- **The reference**: a language with a part that has no name has no name itself, and the fallback `code` gives its whole code.
+- **Here** ([intl-names-with-codes](docs/spec-issues/intl-names-with-codes.md)): with the profile `v8` the code of such a part stands in the place of its name: `English (AA)`. The other profiles follow the text.
+- **Why**: each engine profile does what its engine does.
+- **The engines**: V8 has it so from ICU; SpiderMonkey and JavaScriptCore follow the text.
+- **Approval**: vjeux, Dec 28 2026, 08:49 Paris: "Thanks! Let's build what is live for these cases instead of the literal spec. Keep it in differences.md".
+- **Tests**: `corrections_have_a_page_and_fit`, `corrections_are_those_of_the_profiles`, `codesAndVariants`; `tests/profiles/names-with-codes-inside.js`.
+
 ### The exponent of a number has the digits of its numbering system (§16.5.5)
 
 - **The reference**: the digits of a number are those of the numbering system, and the exponent behind them has those of ASCII.
@@ -1707,6 +1716,7 @@ UTS #35 says how a value is found in the locale data. ICU finds some by other ru
 | Part 4, `#Metazone_Names`, which time of a zone is the standard one | The data say it for Ireland, Namibia and Vancouver, and for all others it is that of the time zone database | The one in ICU's own data of time zones, where no time is behind it: Ireland was an hour ahead from 1968 to 1971 as its standard time, so it has no Irish Standard Time then |
 | Part 4, `#Date_Format_Patterns`, the narrow space in a time | It is written as the data have it, U+202F | An ordinary space |
 | Part 2, `#locale_display_name_algorithm`, the name of a language with its script and its region | The longest part of the identifier that has a name gives it: "Traditional Chinese (Hong Kong SAR China)", and "Unknown language" for `und` | Only a name with one of the two is looked for, and where both are there the language's own: "Chinese (Traditional, Hong Kong SAR China)"; `und` has the name that the locale has for `root`, which Kaingang and Nheengatu alone have, and else none |
+| Part 2, `#locale_display_name_algorithm`, a language with more than one variant | Each variant has its name | All variants are one, `1994_ROZAJ`, which has no name, and so the language has none: `sl-rozaj-1994` has the fallback, where `sl-rozaj` is "Slovenian (Resian)" |
 | Part 1, `#Lateral_Inheritance`, the short name of a region or a language | A locale that has the ordinary name alone has that one for the short one | The parents of the locale are asked for a short one first: `Hongkong` in the Serbian of Kosovo, whose own long name is `SAR Hongkong` |
 | Part 2, `#Unit_Elements`, per cent as a unit, in its short and its narrow form | It has the pattern of its unit: `12,5 %` with an ordinary space in German, `%-3` in Turkish | It is written as a percentage: a no-break space, `-%3` |
 | Part 2, `#durationUnit`, the hours of a duration | They have two digits where the pattern `hms` has them, which makes "2-digit" of every style (ECMA-402 §13.5.6, step 8): `05:06:07` where the data have it so, in eleven documents, those of Afrikaans, Belarusian and Lithuanian among them, also where words are asked for | They have in no language |

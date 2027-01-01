@@ -106,7 +106,23 @@ def «%Intl.DisplayNames.prototype.of%» : Alg :=
         .if_ 0x06 (.pred .hasFieldNamed [.var n%"fields", .var n%"code"])
           [.return_ 0x0600 (.prim .fieldNamed [.var n%"fields", .var n%"code"])] [],
         .if_ 0x07 (.is (.field (.var n%"displayNames") n%"Fallback") (.lit (.string u%"code")))
-          [.return_ 0x0700 (.var n%"code")] [],
+          [
+            .if_ 0x0701
+              (.and
+                [
+                  .pred .has [.lit (.enum n%"intl-names-with-codes")],
+                  .is (.field (.var n%"displayNames") n%"Type") (.lit (.string u%"language"))])
+              [
+                .let_ 0x070101 n%"named"
+                  (.call n%"NameWithCodes"
+                    [
+                      .field (.var n%"displayNames") n%"Locale",
+                      .field (.var n%"displayNames") n%"LanguageDisplay",
+                      .field (.var n%"displayNames") n%"Style",
+                      .var n%"code"]),
+                .if_ 0x070102 (.not (.is (.var n%"named") (.lit (.enum n%"empty"))))
+                  [.return_ 0x07010200 (.var n%"named")] []] [],
+            .return_ 0x0702 (.var n%"code")] [],
         .return_ 0x08 (.lit .undefined)] }
 
 end Ecma.Gen.Es2026.AnnexB.Next.Later.Intl

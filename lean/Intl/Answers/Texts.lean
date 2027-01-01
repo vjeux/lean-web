@@ -42,33 +42,54 @@ def currencyName? (I : Implementation) (name style code : String) : Option Strin
     let has (name : String) : Bool := (I.source.document s!"main/{name}").any fun root => (root.find? path).any fun e => e.children.any isName
     own <|> if ((Data.chain I.source.parents I.source.likely 16 name).filter fun name => inRoot || name != "root").any has then some code else none
 
+/-- The region that has taken the place of one that is not in use any more, where the engine knows it: by the aliases of the locale data, or by the list of ICU (`Codes.namedRegions`, from its `uloc.cpp`). -/
+def regionInPlaceOf? (I : Implementation) (code : String) : Option String := match I.choices.oldRegions with
+  | .none => none
+  | .listed => (I.taken.bind fun taken => taken.codes.namedRegions.lookup (code.map Char.toLower)).map (·.map Char.toUpper)
+  | .all => I.aliases.region? code
+
 /-- The name of a region. That of a code that is not in use any more is the name of the region that has taken its place, in an engine that knows it; those that go by a list have the long one in every style. -/
 def regionName? (I : Implementation) (v : Names.View) (code : String) : Option String :=
   match v.region? code with
   | some name => some name
-  | none =>
-    if I.choices.oldRegions.has code then (I.aliases.region? code).bind (if I.choices.oldRegions == .listed then { v with alt := none } else v).region?
-    else none
+  | none => (regionInPlaceOf? I code).bind (if I.choices.oldRegions == .listed then { v with alt := none } else v).region?
 
-/-- The identifier whose name is looked for: ICU has the name of `root` for a language that nobody knows, which few locales have. An old region without a name has that of the one in its place, as alone; and `posix` is a variant in ICU. -/
-def askedFor (I : Implementation) (v : Names.View) (id : Locale.Id) : Locale.LanguageId :=
+/-- The identifier whose name is looked for: ICU has the name of `root` for a language that nobody knows, which few locales have, and `posix` is a variant there. -/
+def askedFor (I : Implementation) (id : Locale.Id) : Locale.LanguageId :=
   let id := (if I.tags?.isSome then Locale.withPosix id else id).language
-  let region (code : String) : String := if (v.region? code).isNone && I.choices.oldRegions.has code then (I.aliases.region? code).getD code else code
-  { id with language := if I.asIcu && id.language.getD "und" == "und" then some "root" else id.language, region := id.region.map fun code => region (code.map Char.toUpper) }
+  { id with language := if I.asIcu && id.language.getD "und" == "und" then some "root" else id.language }
+
+/-- The locale of a name and the style of §12.2.3 that it is asked for in. -/
+def namesIn (I : Implementation) (name style : String) : Names.View := { I, name, alt := if style == "long" then none else some "short", hasFixedBrackets := I.choices.hasFixedBrackets }
+
+/-- The name of a language by its tag. `byCodes` puts the code of a part that has no name in the place of its name. -/
+def languageName? (I : Implementation) (name display style code : String) (byCodes : Bool := false) : Option String :=
+  let v := namesIn I name style
+  ((Locale.Id.read I.grammars.core code).bind fun id => v.language? (display == "dialect") (askedFor I id) byCodes (region? := regionName? I v)).map (Numbers.inContext I name "languages" (contextOf I))
+
+/-- `NameWithCodes ( _locale_, _languageDisplay_, _style_, _code_ )`: the name of a language in V8, where a part of it has none (`names-with-codes-inside`). -/
+def nameWithCodes (I : Implementation) : Operation O
+  | [locale, display, style, code] => orMissing n%"NameWithCodes" (do
+    let name ← nameOfTag I (← textOf locale)
+    some ((languageName? I name (← textOf display) (← textOf style) (← textOf code) true).elim (.pure (.enum n%"empty")) .text))
+  | _ => .missing n%"NameWithCodes"
 
 /-- The name of a code, of a type and in a style of §12.2.3; `none` where the data has none. -/
 def displayName? (I : Implementation) (name type display style code : String) : Option String :=
-  let v : Names.View := { I, name, alt := if style == "long" then none else some "short", hasFixedBrackets := I.choices.hasFixedBrackets }
+  let v := namesIn I name style
   let asItStands (usage : String) : Option String → Option String := Option.map (Numbers.inContext I name usage (contextOf I))
   match type with
-  | "language" => asItStands "languages" ((Locale.Id.read I.grammars.core code).bind fun id => v.language? (display == "dialect") (askedFor I v id))
+  | "language" => languageName? I name display style code
   | "region" => asItStands "territory" (regionName? I v code)
-  | "script" => asItStands "script" (match I.choices.scriptNames with
+  | "script" => asItStands "script" (let code := if I.choices.namesOfCanonicalCodes then ((Locale.canonicalLanguage I.aliases Locale.fuel { language := some "und", script := some code.toLower }).bind (·.script)).elim code Locale.titleCase else code; match I.choices.scriptNames with
     | .alone => v.scriptAlone? code
     | .longAlone => if style == "long" then v.scriptAlone? code else v.script? code
     | .beside => v.script? code)
   | "currency" => currencyName? I name style code
-  | "calendar" => asItStands "keyValue" (v.value? "u" "ca" code)
+  | "calendar" =>
+    -- SpiderMonkey has no name for the one Hijri calendar that it lacks.
+    if !I.choices.namesOfCanonicalCodes then asItStands "keyValue" (v.value? "u" "ca" code)
+    else let code := Locale.canonicalValue I.aliases "u" "ca" code; if code == "islamic-rgsa" then none else asItStands "keyValue" (v.value? "u" "ca" code)
   | "dateTimeField" => v.field? code (if style == "long" then "" else "-" ++ style)
   | _ => none
 
@@ -155,6 +176,6 @@ def durationFormatField (I : Implementation) (locale name : String) (path : List
       (n%"TwoDigitHours", .bool (!I.asIcu && (((Numbers.durationPattern? I name "hms").getD "").toLower.splitOn "hh").length > 1))]
   | _ => .absent
 
-def ofTexts (I : Implementation) : List (Name × Operation O) := [(n%"TemplateIndex", templateIndex I)]
+def ofTexts (I : Implementation) : List (Name × Operation O) := [(n%"TemplateIndex", templateIndex I), (n%"NameWithCodes", nameWithCodes I)]
 
 end Intl.Answers

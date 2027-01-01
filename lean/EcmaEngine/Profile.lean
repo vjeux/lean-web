@@ -99,7 +99,7 @@ def v8 : Profile where
   operatorRoom := .v8
   annexB := true
   corrections := [n%"atomics-error-after-a-resize", n%"back-reference-inside-a-pair", n%"caller-of-a-function", n%"caller-on-the-prototype", n%"capture-stack-trace-takes-two",
-    n%"empty-match-inside-a-pair", n%"intl-direction-by-icu", n%"intl-identifiers-of-icu", n%"intl-locale-of-an-inner-object", n%"intl-zone-of-a-formatter", n%"intl-zones-in-regions",
+    n%"empty-match-inside-a-pair", n%"intl-direction-by-icu", n%"intl-identifiers-of-icu", n%"intl-locale-of-an-inner-object", n%"intl-names-with-codes", n%"intl-zone-of-a-formatter", n%"intl-zones-in-regions",
     n%"iterators-of-the-draft", n%"legacy-features-of-every-match", n%"legacy-features-of-every-object", n%"legacy-setters-in-v8",
     n%"loaded-modules-of-a-realm", n%"no-buffer-boundaries", n%"no-deferred-imports", n%"no-keyed-promises", n%"no-source-phase-imports", n%"no-stack-on-the-prototype", n%"no-variants-of-a-locale", n%"pair-around-last-index", n%"private-elements-of-a-fixed-object", n%"split-in-v8", n%"split-of-a-v-pattern", n%"stack-trace-accessor", n%"temporal-days-in-v8", n%"temporal-days-out-of-order"]
   callers := .v8
@@ -112,7 +112,7 @@ def v8 : Profile where
   locales := {
     hasLocalesByData := true, scriptNames := .beside, hasFixedBrackets := true, currencyNames := .names, oldRegions := .listed, japaneseEras := .own, beforeHijra := .none, beforeMartyrs := .noName
     hasJulianDays := true, stylesByFields := true, numeralsOfStyles := true, regionsAsData := true, hasCollationAliases := true, longNumbers := .cut
-    languageTags := .byBoth ["in", "iw", "ji", "jw", "mo", "no", "sh", "tl"], keptZones := ["cst6cdt", "est5edt", "mst7mdt", "pst8pdt"], addsByLength := true, zoneNames := .byIcu, zonesOfRegionByIcu := true }
+    languageTags := .byBoth ["in", "iw", "ji", "jw", "mo", "no", "sh", "tl"], keptZones := ["cst6cdt", "est5edt", "mst7mdt", "pst8pdt"], addsByLength := true, hasCurrenciesInUse := true, zoneNames := .byIcu, zonesOfRegionByIcu := true }
 
 /-- SpiderMonkey, as Firefox runs it. It has no proper tail calls either. Where a call does not fit on the stack or a String is too long
 it throws an *InternalError*, which the standard does not have (the correction `internal-error`); only repeating and padding throw a *RangeError* for the String. -/
@@ -137,7 +137,7 @@ def spidermonkey : Profile where
   timeZones := .spidermonkey
   locales := {
     scriptNames := .longAlone, hasFixedBrackets := true, currencyNames := .orCode false, oldRegions := .all, japaneseEras := .sinceMeiji, beforeHijra := .none, rangesByRequest := true
-    zoneNames := .primary, hasCitiesOfZones := false, stylesByFields := true, keepsWidthOfHours := false, numeralsOfStyles := true, hasThinSpaces := false, signsByNumber := true, moneyDigits := .ofList []
+    namesOfCanonicalCodes := true, zoneNames := .primary, hasCitiesOfZones := false, stylesByFields := true, keepsWidthOfHours := false, numeralsOfStyles := true, hasThinSpaces := false, signsByNumber := true, moneyDigits := .ofList []
     sortsHanByCodePoint := true, sortsSurrogatesAsUnknown := true, collatorAlso := ["en-GB"], collatorWithout := ["dz", "sa", "wae"], withoutCollations := ["searchjl"], searchesByOwnRules := true
     collationsByName := ["emoji", "eor"]
     longNumbers := .cutBehindEqualDigits }

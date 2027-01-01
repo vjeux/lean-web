@@ -6,6 +6,7 @@ These parts of the repository are ported from [V8](https://github.com/v8/v8) 14.
 - `lean/EcmaEngine/V8/Fdlibm.lean`, from `src/base/ieee754.cc`, which V8 adapted from fdlibm;
 - `lean/EcmaEngine/V8/Dates.lean`, from `src/date/dateparser.h`, `src/date/dateparser-inl.h` and `src/date/dateparser.cc`;
 - `lean/EcmaEngine/V8/Power.lean`, from `src/numbers/ieee754.cc`;
+- the five codes of `currenciesOfV8` in `lean/Intl/Answers/Services.lean`, from `src/objects/intl-objects.cc`;
 - three names of Greenwich in `takenForUtc` of `lean/Intl/Zones/Formatter.lean`, from `src/objects/js-date-time-format.cc`;
 - the operations of "How V8 sorts" in `spec-data/ecma262/es2026/phrasebook.txt`, from `third_party/v8/builtins/array-sort.tq`, which
   V8 ported from Python's `Objects/listobject.c`, and `SortHalves` among them from `src/builtins/typed-array-sort.tq`. The modules
