@@ -1,0 +1,10 @@
+# not yet: firefox
+# The third component is the one of the first vector, 3, for the third condition is false (§17.3.3). Firefox goes through the values that a vector is made of in a const-expression, of which the second one
+# here has only two, and gives the 6 behind it. It ends by itself when the condition is made so. Chromium 159.0.8154.112 and Firefox 162.0.2 were run with WebGPU on SwiftShader (Jan 1 2027); WebKit was not looked at.
+
+run const c = select(vec3(1i, 2i, 3i), vec3(4i, vec2(5i, 6i)), vec3(false, true, false)); @compute @workgroup_size(1) fn main() { ru[0] = u32(c.x); ru[1] = u32(c.y); ru[2] = u32(c.z); }
+
+standard, chromium:
+00000001 00000005 00000003 00000000
+firefox:
+00000001 00000005 00000006 00000000

@@ -20,6 +20,8 @@ structure Context where
   isEarly : Bool
   /-- Whether bounds of all allowed results are worked out. -/
   hasBounds : Bool := true
+  /-- Where something else is done than what the text says. -/
+  profile : Profile := .standard
 deriving Repr
 
 /-! ## Functions of integers (§17.5) -/
@@ -137,14 +139,16 @@ def floats (c : Context) (s : Scalar) (f : Format) (name : String) (all : List A
         -- `x % y` is exact here, and its quotient can be too great where the remainder is not.
         if c.isEarly ∧ !isOfIeee name then match formula row.parameters e with
           | .ok _ => finish c.isEarly ((o.exact values).nearest f) range
-          | .error fault => .error fault
+          | .error fault => match finish c.isEarly ((o.exact values).nearest f) range with
+            | .ok _ => .error fault.inside
+            | .error own => .error own
         else finish c.isEarly ((o.exact values).nearest f) range
       | some o, none => finish c.isEarly ((o.exact values).nearest f) range
       | none, none => .error (.unsupported s!"the function {name}")
       | none, some e => match formula row.parameters e with
         | .ok (.scalar _ (.float x _ _)) => finish c.isEarly x range
         | .ok _ => .error (.unsupported s!"the function {name}")
-        | .error fault => .error fault
+        | .error fault => .error fault.inside
 
 /-- A function of scalars of one type. -/
 def scalars (c : Context) (s : Scalar) (name : String) (all : List Approx) (formula : List String → String → Evaluated Value) :
@@ -163,6 +167,9 @@ def scalars (c : Context) (s : Scalar) (name : String) (all : List Approx) (form
         | [(a, low, high), (b, low', high')] =>
           .ok (.bool, .bool (compareBy name (some (compare a b))) (isDecided name low high low' high'))
         | _ => .error (.unsupported s!"the operator {name}")
+      -- docs/disagreements.md, `wgsl/far-shifts`.
+      else if c.profile.losesFarShifts ∧ s = .abstractInt ∧ (name = "<<" ∨ name = ">>") ∧ triples[1]?.any (64 ≤ ·.1) then
+        if name = ">>" then .ok (s, .ofInt 0) else .error .abstractOverflow
       else (integers s name triples).map (s, ·)
 
 /-! ## Vectors and matrices -/
@@ -339,7 +346,7 @@ def apply : (fuel : Nat) → Context → (name : String) → List Value → Eval
       | _ => .error (.unsupported name)
     -- “Evaluates to the absolute value of e if T is scalar. Evaluates to sqrt(e[0]^2 + e[1]^2 + ...) if T is a vector type.”
     | "length", [v] => match sources, v with
-      | [.inheritedByShape e _], .vec _ _ => whole (named parameters e)
+      | [.inheritedByShape e _], .vec _ _ => whole ((named parameters e).mapError Fault.inside)
       | [.inheritedByShape _ e], .scalar s x => do
         let .scalar _ (.float v _ _) ← own "abs" [.scalar s x] | throw (.unsupported name)
         let range := match named parameters e with
@@ -351,13 +358,13 @@ def apply : (fuel : Nat) → Context → (name : String) → List Value → Eval
     -- vector e3 * e1 - (e3 * dot(e2, e1) + sqrt(k)) * e2.”
     | "refract", [_, _, _] => match sources with
       | [.inheritedUnless e definition condition] => do
-        let k ← named parameters definition
+        let k ← (named parameters definition).mapError Fault.inside
         let withK := ((accuracyTable.get.expressions[definition]?.map (·.1)).getD "", k) :: parameters
         let .scalar _ (.bool isInside isSure) ← named withK condition | throw (.unsupported name)
         let count := (width all).getD 0
         if isInside then
           return .vec s (List.replicate count (if isSure then .zero s else .float (.finite 0) none none))
-        else match ← whole (named withK e) with
+        else match ← whole ((named withK e).mapError Fault.inside) with
           | .vec s all => return .vec s (if isSure then all else all.map fun | .float x _ _ => .float x none none | x => x)
           | v => return v
       | _ => .error (.unsupported name)
@@ -383,7 +390,7 @@ def apply : (fuel : Nat) → Context → (name : String) → List Value → Eval
       | [.float x range _] => (quantized c x range).map (.f32, ·)
       | _ => .error (.unsupported name)) [v]
     | _, _ => match sources, isAboutVectors name with
-      | [.inherited e], true => whole (named parameters e)
+      | [.inherited e], true => whole ((named parameters e).mapError Fault.inside)
       | _, _ => componentwise name (fun all => scalars c s name all fun names text => evalText s inner names (all.map (.scalar s)) text) all
 where
   matrix (s : Scalar) (columns : List Value) : Value := .mat s (columns.map fun | .vec _ all => all | _ => [])

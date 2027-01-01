@@ -1,0 +1,9 @@
+# “If low is greater than high, then: It is a shader-creation error if low and high are const-expressions” (§17.5.10), whatever the first argument is. Firefox only says so if that is one too.
+# Chromium 159.0.8154.112 and Firefox 162.0.2 were run with WebGPU on SwiftShader (Jan 1 2027); WebKit was not looked at.
+
+fn f(x: u32) -> u32 { return clamp(x, 2u, 1u); }
+
+standard, chromium:
+an error
+firefox:
+a module

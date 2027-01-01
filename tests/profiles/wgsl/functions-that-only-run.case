@@ -1,0 +1,9 @@
+# Firefox has 25 functions, `bitcast`, `mix`, `frexp` and all that pack or unpack among them, that it never works out before a shader runs, so that they are in no const-expression (§17).
+# Chromium 159.0.8154.112 and Firefox 162.0.2 were run with WebGPU on SwiftShader (Jan 1 2027); WebKit was not looked at.
+
+const bits = bitcast<u32>(1.5f);
+
+standard, chromium:
+a module
+firefox:
+an error

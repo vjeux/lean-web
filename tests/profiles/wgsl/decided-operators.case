@@ -1,0 +1,9 @@
+# `false && v` has a variable in it, so it is no const-expression (§8.1.1), and what is around it is not refused for its value. Chromium takes what the left side decides for a constant, and the division by 0 for an
+# error. Chromium 159.0.8154.112 and Firefox 162.0.2 were run with WebGPU on SwiftShader (Jan 1 2027); WebKit was not looked at.
+
+fn f(v: bool) -> i32 { return 1 / i32(false && v); }
+
+standard, firefox:
+a module
+chromium:
+an error

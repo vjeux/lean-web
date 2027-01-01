@@ -1,0 +1,9 @@
+# The arguments of `distance` can be abstract (§17.5.19), and then the result is. Firefox takes them as `f32`, which has no such number, and those of `faceForward`, `reflect` and `refract` too.
+# Chromium 159.0.8154.112 and Firefox 162.0.2 were run with WebGPU on SwiftShader (Jan 1 2027); WebKit was not looked at.
+
+const far = distance(1e200, 1.0);
+
+standard, chromium:
+a module
+firefox:
+an error

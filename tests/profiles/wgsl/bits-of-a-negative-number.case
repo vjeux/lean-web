@@ -1,0 +1,9 @@
+# “The identity operation if e can be represented as u32, otherwise it produces a shader-creation error” (§17.2.1). Chromium gives the bits that the number has as an `i32`.
+# Chromium 159.0.8154.112 and Firefox 162.0.2 were run with WebGPU on SwiftShader (Jan 1 2027); WebKit was not looked at.
+
+const bits = bitcast<u32>(-1);
+
+standard, firefox:
+an error
+chromium:
+a module

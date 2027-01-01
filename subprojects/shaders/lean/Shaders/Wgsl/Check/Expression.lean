@@ -33,7 +33,7 @@ def ExpressionKind.join : ExpressionKind → ExpressionKind → ExpressionKind
 def Typed.fact (e : Typed) : Fact := ⟨e.type, e.kind = .constant⟩
 
 /-- The context in which a const-expression is evaluated. -/
-def early : Context := { isEarly := true }
+def early (env : Env) : Context := { isEarly := true, profile := env.types.features.profile }
 
 /-- Whether one of the components can be any number of its type: an infinite one is among them, which is an error before a shader runs (§15.7.2). -/
 def hasNoBounds (v : Value) : Bool := v.scalars.any fun | (_, .float _ none _) => true | _ => false
@@ -91,6 +91,32 @@ def choose (env : Env) (place : Place) (phrase : Phrase) : Check Candidate :=
   | .error .noRule => reject place .noRule
   | .error .ambiguous => reject place .ambiguous
 
+/-- The scalar type of an expression, or of the components of a vector. -/
+private def Term.componentType (e : Term) : Option (Slot Scalar) := match e.type? with
+  | some (.scalar s) => some (.is s)
+  | some (.vec _ s) => some s
+  | _ => none
+
+mutual
+/-- The integers that Firefox knows of a value before a shader runs (docs/disagreements.md, `wgsl/constants-behind-names`): those of a constant, of a `let` and of a vector that is made of such. Of one that is
+made of several values those that are vectors themselves only count where `isDeep` says so. -/
+def Term.seen (lets : List (Nat × (Bool → List (Option Int)))) (isDeep : Bool) : Term → List (Option Int)
+  | .constant _ v => v.scalars.map fun (_, x) => x.toInt?
+  | .value n _ => ((lets.lookup n).map (· isDeep)).getD [none]
+  | .call site (.builtin name template) arguments t =>
+    -- A vector of another type is converted, and so is one whose type is written. Then nothing is known.
+    let isSame := arguments.all fun e => e.componentType = (Term.call site (.zero (.scalar .bool)) [] t).componentType
+    let isConversion := !template.isEmpty && match arguments with | [e] => (match e.type? with | some (.vec ..) => true | _ => false) | _ => false
+    if (name = "vec2" ∨ name = "vec3" ∨ name = "vec4") ∧ isSame ∧ !isConversion then seenOf lets isDeep (isDeep || arguments.length = 1) arguments else [none]
+  | _ => [none]
+
+def seenOf (lets : List (Nat × (Bool → List (Option Int)))) (isDeep seesVectors : Bool) : List Term → List (Option Int)
+  | [] => []
+  | e :: rest =>
+    let isVector := match e.type? with | some (.vec ..) => true | _ => false
+    (if isVector && !seesVectors then [none] else e.seen lets isDeep) ++ seenOf lets isDeep seesVectors rest
+end
+
 /-- Refuse operands that are known and that an operator or a function cannot have. -/
 def checkOperands (env : Env) (place : Place) (name : String) (all : List Typed) (template : List TemplateArgument := []) : Check Unit :=
   if !env.isEvaluated then pure () else
@@ -100,7 +126,12 @@ def checkOperands (env : Env) (place : Place) (name : String) (all : List Typed)
   let isChoice := all.any fun e => e.value.any (!·.isSure)
   match refuseCall env.types s name template (all.map fun e => some e.type) (all.map (·.value)) with
   | some f => throw { place, why := .fault f, isChoice }
-  | none => if isChoice ∧ canRefuse s name then noteChoice place else pure ()
+  | none => do
+    if env.types.features.profile.seesConstants then
+      let known (isDeep : Bool) := ((all.drop 1).head?.map fun e => e.term.seen env.lets isDeep).getD []
+      if (name = "/" ∨ name = "%") ∧ s.isInteger ∧ (known true).any (· = some 0) then reject place (.fault .divisionByZero)
+      if (name = "<<" ∨ name = ">>") ∧ s ≠ .abstractInt ∧ (known false).any (·.any fun n => (s.bits : Int) ≤ n) then reject place (.fault .shiftTooFar)
+    if isChoice ∧ canRefuse s name then noteChoice place
 
 /-! ## Names -/
 
@@ -182,7 +213,10 @@ def checkIndex (env : Env) (place : Place) (base index : Typed) : Check Typed :=
   if env.isEvaluated then
     match index.value with
     | some (.scalar _ (.int i _ _)) => refuseFor index.place index.value (i < 0 ∨ base.type.partCount?.any (· ≤ i)) (.fault .outOfBounds)
-    | _ => pure ()
+    | _ =>
+      if env.types.features.profile.seesConstants then
+        if let [some i] := index.term.seen env.lets false then
+          if base.type.partCount?.any fun n => i < 0 ∨ (n : Int) ≤ i then reject index.place (.fault .outOfBounds)
   let kind := base.kind.join index.kind
   let value : Evaluated Value := match base.value, index.value with
     | some v, some (.scalar _ (.int i _ _)) => v.at i.toNat
@@ -204,7 +238,7 @@ def checkUnary (env : Env) (place : Place) (operator : String) (operand : Typed)
   | "*" => return { place, term := .content operand.term c.result, type := c.result, kind := .runtime, value := none }
   | _ =>
     let name := if operator = "-" then "neg" else operator
-    known env place (.unary operator operand.term c.result) c.result operand.kind (operand.value.elim (.error .outOfBounds) fun v => evaluate early name [v]) [operand.value]
+    known env place (.unary operator operand.term c.result) c.result operand.kind (operand.value.elim (.error .outOfBounds) fun v => evaluate (early env) name [v]) [operand.value]
 
 /-- A binary operator, whose right operand is not looked at yet: “evaluates e2 only if e1 is false”, “evaluates e2 only if e1 is true”. -/
 def checkBinary (env : Env) (place : Place) (operator : String) (left right : Typed) : Check Typed := do
@@ -213,13 +247,15 @@ def checkBinary (env : Env) (place : Place) (operator : String) (left right : Ty
   let left ← left.to env first
   let right ← right.to env second
   checkOperands env place operator [left, right]
-  let kind := left.kind.join right.kind
+  let profile := env.types.features.profile
   let decided : Option Value := match operator, left.value with
-    | "&&", some (.scalar _ (.bool false _)) | "||", some (.scalar _ (.bool true _)) => left.value
+    | "&&", some (.scalar _ (.bool false _)) | "||", some (.scalar _ (.bool true _)) => if profile.evaluatesBothSides then none else left.value
     | _, _ => none
+  -- docs/disagreements.md, `wgsl/decided-operators`.
+  let kind := if decided.isSome ∧ profile.decidedIsConst then left.kind else left.kind.join right.kind
   let value : Evaluated Value := match decided, left.value, right.value with
     | some v, _, _ => .ok v
-    | none, some a, some b => evaluate early operator [a, b]
+    | none, some a, some b => evaluate (early env) operator [a, b]
     | _, _, _ => .error .outOfBounds
   -- A comparison that another allowed result would decide otherwise.
   let e ← known env left.place (.binary operator left.term right.term c.result) c.result kind value [left.value, right.value]
@@ -252,6 +288,10 @@ def checkBuiltin (env : Env) (callee : Name) (name : String) (template : List Te
   let place := callee.place
   if needsSubgroups name ∧ !env.types.features.enabled.contains .subgroups then reject place (.extensionNotEnabled .subgroups)
   if let some is := languageOf name then needsLanguage env place is
+  -- docs/disagreements.md, `wgsl/functions-that-only-run` and `wgsl/distances-of-great-numbers`.
+  let profile := env.types.features.profile
+  let late := profile.runtimeOnly.lookup name
+  let arguments ← if late = some true ∨ profile.floatsOnly.contains name then arguments.mapM fun e => if (concretization env.types e.type).any (· ≠ e.type) then e.concrete env else pure e else pure arguments
   let facts := arguments.map Typed.fact
   let all := functionCandidates env.types name template facts
   let c ← match resolve env.types facts (all.map (·.1)) with
@@ -269,14 +309,19 @@ def checkBuiltin (env : Env) (callee : Name) (name : String) (template : List Te
     reject place (.argumentNotConst name)
   checkOperands env place name arguments template
   let returns := signature.returns.map fun _ => c.result
-  let kind := if signature.attributes.isConst then arguments.foldl (fun k e => k.join e.kind) .constant else .runtime
+  if late.isSome then
+    if returns.any (concretization env.types · ≠ returns) then reject place (.arguments callee.text)
+    -- A number without a type is converted before the bits are taken, whether they are or not.
+    if let some v := (arguments.head?.filter fun e => name = "bitcast" ∧ e.term.componentType = some (.is .abstractInt)).bind (·.value) then
+      let _ ← (bitcast true c.result v).orReject place
+  let kind := if signature.attributes.isConst ∧ late.isNone then arguments.foldl (fun k e => k.join e.kind) .constant else .runtime
   let site : Site := { place, filters := env.filters, arguments := arguments.map (·.place) }
   let term : Term := .call site (.builtin name template) (arguments.map (·.term)) returns
   match returns with
   | none => return { place, name := callee.text, term, type := none, kind, value := none, mustUse := false }
   | some t =>
     let value : Evaluated Value := match arguments.mapM (·.value) with
-      | some values => callBuiltin early name t values
+      | some values => callBuiltin (early env) name t values
       | none => .error .outOfBounds
     let e ← known env place term t kind value (arguments.map (·.value))
     return { place, name := callee.text, term := e.term, type := some t, kind, value := e.value, mustUse := signature.attributes.mustUse }
@@ -452,7 +497,7 @@ mutual
 /-- The type of an expression. -/
 def checkExpr (env : Env) : Expr → Check Typed
   | .literal place token text => do
-    let (s, x) ← (literalValue token text).orReject place
+    let (s, x) ← (literalValue token text env.types.features.profile).orReject place
     if s = .f16 ∧ !env.types.features.enabled.contains .f16 then reject place .f16NotEnabled
     let v := Value.scalar s x
     return { place, term := .constant (.scalar s) v, type := .scalar s, kind := .constant, value := v }
@@ -462,8 +507,11 @@ def checkExpr (env : Env) : Expr → Check Typed
   | .unary place operator operand => do checkUnary env place operator (← checkExpr env operand)
   | .binary place operator left right => do
     let left ← checkExpr env left
+    let isBoth := env.types.features.profile.evaluatesBothSides
+    -- docs/disagreements.md, `wgsl/decided-operators`: where only a const-expression can stand, nobody looks at the right side there.
+    if isBoth ∧ env.isConst ∧ left.decides operator then return left
     -- §8.1.1: “the left-hand side evaluates to false, and so the right-hand side is not evaluated.”
-    let right ← checkExpr { env with isEvaluated := env.isEvaluated ∧ !left.decides operator } right
+    let right ← checkExpr { env with isEvaluated := env.isEvaluated ∧ (isBoth ∨ !left.decides operator) } right
     checkBinary env place operator left right
   | .dot base name => do checkDot env (← checkExpr env base) name
   | .index place base index => do checkIndex env place (← checkExpr env base) (← checkExpr env index)
@@ -481,7 +529,7 @@ that evaluation of E is required to determine the static type of OuterE”. -/
 def checkTemplate (env : Env) : List Expr → Check (List TemplateArgument)
   | [] => return []
   | e :: rest => do
-    let env := { env with isEvaluated := true }
+    let env := { env with isEvaluated := true, isConst := true }
     let one : TemplateArgument ← match e with
       | .name is none => match env.resolve is.text with
         | some (.type t) => pure (.type t)

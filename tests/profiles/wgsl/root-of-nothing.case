@@ -1,0 +1,10 @@
+# not yet: firefox
+# A const-expression that evaluates to infinity is an error (§15.7.2). Firefox has an abstract number for it that is infinite, and goes on with it until it has to be an `f32`.
+# Chromium 159.0.8154.112 and Firefox 162.0.2 were run with WebGPU on SwiftShader (Jan 1 2027); WebKit was not looked at.
+
+const infinite = inverseSqrt(0.0);
+
+standard, chromium:
+an error
+firefox:
+a module

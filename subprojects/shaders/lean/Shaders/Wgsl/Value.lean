@@ -71,6 +71,9 @@ inductive Fault where
   /-- §15.7.2: “A shader-creation error results if any const-expression of floating-point type overflows or evaluates to NaN or infinity. A
   pipeline-creation error results if any override-expression of floating-point type overflows or evaluates to NaN or infinity.” -/
   | floatOverflow
+  /-- The same inside of the expression that a function is as accurate as, where the result itself may be a number. §15.7.4: “A WebGPU implementation may implement the operation differently, with better
+  accuracy or with greater tolerance for extreme inputs.” So another implementation can take it. -/
+  | formulaOverflow
   /-- §8.8, of `/` and `%`: “If e2 is zero: It is a shader-creation error if e2 is a const-expression. It is a pipeline-creation error if e2 is an
   override-expression.” -/
   | divisionByZero
@@ -92,6 +95,11 @@ inductive Fault where
   /-- What nobody has written yet. -/
   | unsupported (what : String)
 deriving DecidableEq, Repr
+
+/-- A fault that came up inside of the expression that a function is as accurate as. -/
+def Fault.inside : Fault → Fault
+  | .floatOverflow => .formulaOverflow
+  | f => f
 
 /-- What is wrong, or a value. -/
 abbrev Evaluated (α : Type) := Except Fault α

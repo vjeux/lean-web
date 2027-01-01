@@ -501,4 +501,88 @@ def modules_are_taken : Bool := modules.all isModule
 
 #guard modules_are_taken
 
+
+/-! ## What browsers check otherwise -/
+
+/-- Modules, with whether they are taken: by the text, by Chromium 159.0.8154.112 and by Firefox 162.0.2, which both were asked on Jan 1 2027. -/
+def checkedOtherwise : List (String × Bool × Bool × Bool) := [
+    -- §17: the functions that Firefox never evaluates before a shader runs, and so refuses nothing for.
+    ("const a = bitcast<u32>(1.5f);", true, true, false),
+    ("const a = false && (bitcast<u32>(1f) == 1u);", true, true, true),
+    ("fn f(x: i32) { let c = bitcast<i32>(x); }", true, true, true),
+    ("fn f() { let c = mix(1.0, 2.0, 0.5); }", true, true, false),
+    ("fn f() { let c = ldexp(1.0, 2); }", true, true, true),
+    ("fn f() { let c = quantizeToF16(1e10f); }", false, false, true),
+    ("fn f(u: u32) { let c = u << pack4xU8(vec4(40u, 0u, 0u, 0u)); }", false, false, true),
+    ("override r: u32 = bitcast<u32>(1f);", true, true, false),
+    ("@compute @workgroup_size(pack4xU8(vec4(1u, 0u, 0u, 0u))) fn m() {}", true, true, false),
+    -- §8.1.1: an operator whose left side decides.
+    ("fn f(v: bool) { const c = false && v; }", false, true, true),
+    ("fn f(v: bool) { const c = true && v; }", false, false, false),
+    ("fn f(v: bool) { const c = true && false && v; }", false, true, true),
+    ("fn f(v: bool) { let a = false && (1 / 0 == 1); }", true, true, false),
+    ("const c = false && (1 / 0 == 1);", true, true, true),
+    ("fn f(v: bool) -> i32 { return 1 / i32(false && v); }", true, false, true),
+    ("fn f(v: bool) { var a: array<i32, 1 + i32(false && v)>; }", false, true, true),
+    ("fn f(v: bool, x: i32) { switch x { case i32(false && v): {} default: {} } }", false, true, false),
+    ("const c = true || 1;", false, false, true),
+    ("const c = true || nothing;", false, false, true),
+    -- §17.5.10
+    ("fn f(x: u32) { let c = clamp(x, 2u, 1u); }", false, false, true),
+    ("const a = clamp(1u, 2u, 1u);", false, false, false),
+    ("fn f(x: u32) { let c = clamp(x, 2u, x); }", true, true, true),
+    -- §8.10, of abstract integers.
+    ("const a = -16 >> 64u;", true, true, true),
+    ("const a = 0 << 64u;", true, true, false),
+    ("const a = 0 << 63u;", true, true, true),
+    ("const a = 1 << 62u;", true, true, true),
+    -- §8.5, §8.8, §8.10: constants that are no const-expression any more.
+    ("fn f(x: i32) { let z = 0i; let c = x / z; }", true, true, false),
+    ("fn f(x: i32) { let z = 0i; let w = z; let c = x / w; }", true, true, false),
+    ("fn f(x: i32) { let z = 0i; { let z = 1i; let c = x / z; } }", true, true, true),
+    ("fn f(x: i32) { let z = 0i; let c = x / (z + 0i); }", true, true, true),
+    ("fn f(x: i32) { let c = vec2(x) % vec2(0i, x); }", true, true, false),
+    ("fn f(x: i32) { let c = vec3(x) / vec3(vec2(1i, 0i), x); }", true, true, false),
+    ("fn f(u: u32) { let c = vec3(u) << vec3(vec2(1u, 40u), u); }", true, true, true),
+    ("fn f(u: u32) { let c = vec2(u) << vec2(u, 33u); }", true, true, false),
+    ("fn f(u: u32) { var r = u; let z = 32u; r <<= z; }", true, true, false),
+    ("fn f(x: i32) { let c = vec2(x) / vec2<i32>(vec2(0i, x)); }", true, true, true),
+    ("fn f(x: i32) { let i = 2; let c = vec2(x)[i]; }", true, true, false),
+    ("fn f(x: i32) { let i = 1; let c = vec2(x)[i]; }", true, true, true),
+    ("fn f() { let i = 5u; var v: array<i32, 4>; v[i] = 1; }", true, true, false),
+    ("fn f(x: f32) { let z = 0f; let c = x % z; }", true, true, true),
+    -- §17.2.1
+    ("const a = bitcast<u32>(-1);", false, true, false),
+    ("const a = bitcast<u32>(4294967296);", false, false, false),
+    ("fn f() { let c = bitcast<vec2u>(vec2(-1, 1)); }", false, true, false),
+    -- §17.5: whether numbers stay without a type.
+    ("const a = distance(1e200, 1.0);", true, true, false),
+    ("const a = length(1e200);", true, true, true),
+    ("const a = reflect(vec2(1.0, 2.0), vec2(1.0, 2.0)) * 1e200;", true, true, false),
+    -- §12.15
+    ("@compute @workgroup_size(16384) fn main() {}", true, true, true),
+    ("@compute @workgroup_size(1, 16385) fn main() {}", true, true, false),
+    -- §10.1
+    ("const_assert (1 + 1) == 2;", true, true, false),
+    ("const_assert ((1 + 1) == 2);", true, true, true),
+    ("const_assert (vec2(1, 2)).x == 1;", true, true, false),
+    -- §3.5.2
+    ("const a = 0x1p-1126f;", false, true, false),
+    ("const a = 0x1p-149f;", true, true, true),
+    ("const a = 0x1.8p-149f;", false, false, false),
+    ("const a = 0x1.000000000000001p0f;", false, true, false),
+    ("const a = 0x1.0000000000001p0f;", false, false, false),
+    ("const a = 0x1.00000000000001p0;", true, true, false),
+    ("const a = 0x3.0000000000000001p0;", true, false, false),
+    ("const a = 0x10000000000000000p0;", true, true, true),
+    ("const a = 0xf0000000000000000p0;", true, false, true),
+    ("const a = 0x1p1024;", false, false, false)]
+
+/-- spec 067 FR11: of each of these modules the text and the two browsers say what their profiles say (`docs/disagreements.md` has the rows). -/
+def profiles_check_as_browsers : Bool :=
+  checkedOtherwise.all fun (text, byTheText, chromium, firefox) =>
+    [(({} : Support), byTheText), (.chromium, chromium), (.firefox, firefox)].all fun (support, isTaken) => (createModule text support).isOk = isTaken
+
+#guard profiles_check_as_browsers
+
 end Shaders.Test.Wgsl.Check

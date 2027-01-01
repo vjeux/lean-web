@@ -44,6 +44,10 @@ structure Env where
   isInFunction : Bool := false
   /-- §8.1.1: whether an expression that stands here will be evaluated. -/
   isEvaluated : Bool := true
+  /-- Whether nothing but a const-expression can stand here. -/
+  isConst : Bool := false
+  /-- For a profile that sees constants behind names: the integers that are known of each `let` around this place, by its number, with those inside of vectors that it is made of and without them. -/
+  lets : List (Nat × (Bool → List (Option Int))) := []
   /-- What the filters around this place make of diagnostics, the innermost one first. -/
   filters : List (TriggeringRule × Severity) := Gen.triggeringRules
 deriving Inhabited

@@ -1,4 +1,4 @@
-import Shaders.Wgsl.Pack
+import Shaders.Wgsl.Pure
 
 /-!
 # Tests of the bits of values
@@ -102,9 +102,26 @@ def fields_keep_their_place : Bool :=
     ("unpack4xU8", .scalar .u32 (.int 0x04030201 0x04030201 0x04030203), [some (1, 3), point 2, point 3, point 4]),
     ("unpack4xI8", .scalar .u32 (.int 0x7F 0x7E 0x81), [some (-128, 127), point 0, point 0, point 0]),
     ("unpack2x16float", .scalar .u32 (.int 0x3C00 0x3C00 0x4000), [some (1, 2), point 0]),
-    ("pack2x16float", .vec .f32 [float 1000000, float 1], [some (0, 0xFFFFFFFF)])
+    ("pack2x16float", .vec .f32 [float 1000000, float 1], [some (0, 0xFFFFFFFF)]),
+    -- One component can be too great for 16 bits, and then the whole result can be any number.
+    ("pack2x16float", .vec .f32 [unsure 65000 66000, float 1], [some (0, 0xFFFFFFFF)]),
+    ("pack2x16float", .vec .f32 [unsure 1 2, float 1], [some (0x3C003C00, 0x3C004000)])
   ].all fun (name, v, asked) => packedAs name v == some asked
 
 #guard fields_keep_their_place
+
+/-- spec 067 FR11: a half between two negative numbers goes up by the text, and down in both browsers while a shader runs, but not before. What is no half is the same everywhere. -/
+def halves_go_down_in_browsers : Bool :=
+  let of (isEarly isLower : Bool) (name : String) (all : List Dyadic) : List (Option (Rat × Rat)) :=
+    match callBuiltin { isEarly, profile := if isLower then .chromium else .standard } name (.scalar .u32) [.vec .f32 (all.map float)] with
+    | .ok (.scalar _ x) => [rangeOf x]
+    | _ => []
+  let half := twoTo (-1)
+  let quarter := twoTo (-2)
+  of false false "pack4x8snorm" [-half, half, -quarter, -1] == [point 0x81E040C1] && of false true "pack4x8snorm" [-half, half, -quarter, -1] == [point 0x81E040C0] &&
+    of true true "pack4x8snorm" [-half, half, -quarter, -1] == [point 0x81E040C1] && of false false "pack2x16snorm" [-half, half] == [point 0x4000C001] &&
+    of false true "pack2x16snorm" [-half, half] == [point 0x4000C000] && of false true "pack4x8unorm" [half, half, 0, 1] == [point 0xFF008080]
+
+#guard halves_go_down_in_browsers
 
 end Shaders.Test.Wgsl.Pack

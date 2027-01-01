@@ -162,7 +162,7 @@ fn line_of(text: &str, place: usize) -> usize {
 
 /// Whether a difference is one that somebody has written down, by what the two say of a module, and by what stands in the line that one of them refuses.
 fn known(browser: &str, text: &str, ours: &Ours, theirs: Option<&Refused>) -> Option<&'static str> {
-    let is_chromium = browser == "chromium";
+    let (is_chromium, is_firefox) = (browser == "chromium", browser == "firefox");
     let has = |is: &Refused, what: &str| {
         text.lines().nth(line_of(text, is.place)).is_some_and(|line| line.contains(what))
     };
@@ -176,6 +176,22 @@ fn known(browser: &str, text: &str, ours: &Ours, theirs: Option<&Refused>) -> Op
         // docs/disagreements.md, `wgsl/ldexp-of-an-abstract-number`.
         (Ours::Refused { is, .. }, None) if is_chromium && has(is, "ldexp(") => {
             Some("wgsl/ldexp-of-an-abstract-number")
+        }
+        // docs/disagreements.md, `wgsl/root-of-nothing`.
+        (Ours::Refused { is, .. }, None)
+            if is_firefox && is.why.contains("floatOverflow") && has(is, "inverseSqrt(") =>
+        {
+            Some("wgsl/root-of-nothing")
+        }
+        // docs/disagreements.md, `wgsl/zero-of-a-vector`.
+        (Ours::Refused { is, .. }, None)
+            if is_firefox && is.why.contains("divisionByZero") && has(is, ">()") =>
+        {
+            Some("wgsl/zero-of-a-vector")
+        }
+        // docs/disagreements.md, `wgsl/vectors-inside-of-a-matrix`.
+        (Ours::Taken { .. }, Some(theirs)) if is_firefox && theirs.why.contains("Constructor expects") => {
+            Some("wgsl/vectors-inside-of-a-matrix")
         }
         // docs/disagreements.md, `wgsl/unused-aliases`.
         (Ours::Refused { is, .. }, None) if is.why.contains("aliased") => Some("wgsl/unused-aliases"),
@@ -412,7 +428,7 @@ impl Options {
             return self.browsers().into_iter().map(one).collect();
         }
         let one = |_| {
-            let Module { family, code, runs } = Module::new(random);
+            let Module { family, code, runs } = Module::new(random, &self.name);
             let hex = |all: Vec<u32>| {
                 all.iter().fold(String::new(), |mut out, n| {
                     let _ = write!(out, "{:08x}", n.swap_bytes());
@@ -594,7 +610,7 @@ fn run(options: &Options) -> Result<bool> {
             .sum()
     };
     let (all, refused) = (of_programs(""), of_programs(": no module"));
-    ensure!(refused * 4 <= all * 4, "{refused} of {all} programs are no modules on both sides");
+    ensure!(refused * 4 <= all, "{refused} of {all} programs are no modules on both sides");
     // Too many without an answer would hide what is wrong with them.
     ensure!(left * 20 <= cases, "{left} cases have no answer on one side, beside {cases} that have");
     let known = known.into_inner().unwrap_or_else(PoisonError::into_inner);
@@ -644,7 +660,7 @@ mod tests {
         }
     }
 
-    /// spec 067 FR15, spec 004 FR6: whether something is a module has to be the same in both. Where one side alone refuses it, that is a difference, but where a number decides it for which the text allows others, in the line that is
+    /// spec 067 FR11, spec 004 FR6: whether something is a module has to be the same in both. Where one side alone refuses it, that is a difference, but where a number decides it for which the text allows others, in the line that is
     /// refused, and where a page has it.
     #[test]
     fn one_module_is_none_for_both() {
@@ -685,7 +701,7 @@ mod tests {
         assert!(is_different(judge("firefox", &refused(3, false), None)));
     }
 
-    /// spec 067 FR15, spec 004 FR6: a number that none of the results has which the text allows is a difference, with its place and what it is; and an answer without a verdict for each buffer is none.
+    /// spec 067 FR11, spec 004 FR6: a number that none of the results has which the text allows is a difference, with its place and what it is; and an answer without a verdict for each buffer is none.
     #[test]
     fn numbers_outside_are_different() {
         let out =

@@ -53,7 +53,7 @@ let, or var declaration, the effective-value-type is the concretization of T.”
 def checkInitializer (env : Env) (name : Name) (type : Option Expr) (initializer : Option Expr) (isConst : Bool) :
     Check (Ty × Option Typed) := do
   let declared ← type.mapM (checkType env)
-  let value ← initializer.mapM (checkExpr env)
+  let value ← initializer.mapM (checkExpr { env with isConst })
   match declared, value with
   | some t, none => return (t, none)
   | some t, some e => return (t, ← e.as env t .initializerType)
@@ -77,7 +77,8 @@ def checkBinding (env : Env) (b : Binding) : Check (Env × List Command) := do
     let some e := e | reject place .initializerMissing
     if !isDeclarable env.types .«let» t then reject place .declaredType
     let n ← fresh
-    return (← declareLocal env b.name (.value n t), [.bind n e.term])
+    let lets := if env.types.features.profile.seesConstants then (n, e.term.seen env.lets) :: env.lets else []
+    return (← declareLocal { env with lets } b.name (.value n t), [.bind n e.term])
   | .var template =>
     -- “Specifying the function address space is optional.”
     match template with
@@ -167,9 +168,22 @@ def checkCallStatement (env : Env) (e : Expr) : Check Command := do
     return .call c.term
   | e => reject e.place .noRule
 
+/-- Whether an expression begins with a parenthesis. -/
+def Expr.beginsWithParen : Expr → Bool
+  | .paren .. => true
+  | .binary _ _ left _ => left.beginsWithParen
+  | .dot base _ => base.beginsWithParen
+  | .index _ base _ => base.beginsWithParen
+  | _ => false
+
+/-- Whether one goes on behind the parenthesis that closes the first one. -/
+def Expr.goesOn (e : Expr) : Bool := e.beginsWithParen && !(e matches .paren ..)
+
 /-- “A const assertion statement is an assertion that produces a shader-creation error if the expression evaluates to false.” -/
 def checkAssert (env : Env) (place : Place) (condition : Expr) : Check Unit := do
-  let e ← (← checkExpr env condition).as env (.scalar .bool) .conditionNotBool
+  -- docs/disagreements.md, `wgsl/parentheses-behind-const-assert`.
+  if env.types.features.profile.closesAssertions ∧ condition.goesOn then reject place .assertNotConst
+  let e ← (← checkExpr { env with isConst := true } condition).as env (.scalar .bool) .conditionNotBool
   if e.kind ≠ .constant then reject place .assertNotConst
   match e.value with
   | some (.scalar _ (.bool holds isSure)) =>

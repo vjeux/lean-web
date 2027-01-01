@@ -114,7 +114,7 @@ private def flushedAs (s : Scalar) : Approx → Approx
 
 /-- “The result is the reintepretation of bits in e as a T value”, “following the internal layout rules.” The bits of the components are put behind each other, those of the
 first one last, and are divided into the components of the result. -/
-def bitcast (isEarly : Bool) (to : Ty) (v : Value) : Evaluated Value := do
+def bitcast (isEarly : Bool) (to : Ty) (v : Value) (takesNegative : Bool := false) : Evaluated Value := do
   let (s, all, target, isVector) ← match v, to with
     | .scalar s x, .scalar t => pure (s, [x], t, false)
     | .scalar s x, .vec _ (.is t) => pure (s, [x], t, true)
@@ -122,7 +122,10 @@ def bitcast (isEarly : Bool) (to : Ty) (v : Value) : Evaluated Value := do
     | .vec s all, .vec _ (.is t) => pure (s, all, t, true)
     | _, _ => throw (.unsupported "bitcast")
   -- “The identity operation if e can be represented as u32, otherwise it produces a shader-creation error.”
-  let (s, all) ← if s = .abstractInt then (all.mapM (convertScalar true .abstractInt .u32)).map (Scalar.u32, ·) else pure (s, all)
+  -- docs/disagreements.md, `wgsl/bits-of-a-negative-number`.
+  let isNegative := takesNegative && all.any fun | .int n _ _ => n < 0 | _ => false
+  let own : Scalar := if isNegative then .i32 else .u32
+  let (s, all) ← if s = .abstractInt then (all.mapM (convertScalar true .abstractInt own)).map (own, ·) else pure (s, all)
   let own := all.map (bitsOf s)
   let width := if target = .f16 then 16 else 32
   -- Where components have the same width, each is made of one.
@@ -136,21 +139,23 @@ def bitcast (isEarly : Bool) (to : Ty) (v : Value) : Evaluated Value := do
 /-! ## Packing and unpacking (§17.9, §17.10) -/
 
 /-- “Component e[i] of the input is converted to an 8-bit twos complement integer value ⌊ 0.5 + 127 × min(1, max(-1, e[i])) ⌋”: that integer, with those that are allowed when
-what is in the brackets is rounded up or down. -/
-private def normalized (width scale : Nat) (low : Int) : Approx → Bits
+what is in the brackets is rounded up or down. With `isLower` a half between two negative numbers goes to the lower one (docs/disagreements.md, `wgsl/halves-of-bytes`). -/
+private def normalized (width scale : Nat) (low : Int) (isLower : Bool := false) : Approx → Bits
   | .float x range _ =>
-    let of (x : Dyadic) : Dyadic := twoTo (-1) + (scale : Dyadic) * least 1 (greatest (low : Dyadic) x)
+    let isDown (x : Dyadic) : Bool := isLower && x < 0
+    let of (x : Dyadic) : Dyadic := (if isDown x then -twoTo (-1) else twoTo (-1)) + (scale : Dyadic) * least 1 (greatest (low : Dyadic) x)
+    let whole (x y : Dyadic) : Int := if isDown x then ceil y else floor y
     let n := match x with
-      | .finite x => floor (of x)
+      | .finite x => whole x (of x)
       | .infinity isNegative => if isNegative then low * scale else scale
       | .nan _ => 0
-    match range.bind fun i => roundedRange binary32 ⟨of i.low, of i.high⟩ with
-    | some i => .ofInt width n (floor i.low) (floor i.high)
+    match range.bind fun i => (roundedRange binary32 ⟨of i.low, of i.high⟩).map (i, ·) with
+    | some (i, r) => .ofInt width n (whole i.low r.low) (whole i.high r.high)
     | none => .ofInt width n (low * scale) scale
   | _ => .ofInt width 0 (low * scale) scale
 
-/-- The functions of §17.2, §17.9 and §17.10 but for `bitcast`, and the two dot products. -/
-def packing (isEarly : Bool) (name : String) (v : List Value) : Evaluated Value :=
+/-- The functions of §17.2, §17.9 and §17.10 but for `bitcast`, and the two dot products. `isLower` is for `normalized`. -/
+def packing (isEarly : Bool) (name : String) (v : List Value) (isLower : Bool := false) : Evaluated Value :=
   -- “which is then placed in bits 8 × i through 8 × i + 7 of the result.”
   let packed (all : List Bits) : Evaluated Value := .ok (.scalar .u32 (scalarOf .u32 (.join all)))
   let integers (width : Nat) (clamp : Int → Int) (all : List Approx) : Evaluated Value := packed (all.map fun
@@ -167,9 +172,9 @@ def packing (isEarly : Bool) (name : String) (v : List Value) : Evaluated Value 
   let spread (isSigned : Bool) (s : Scalar) (x : Approx) : Evaluated Value :=
     .ok (.vec s (((bitsOf .u32 x).split 8).map fun f => let (n, low, high) := f.toInt isSigned; .int n low high))
   match name, v with
-  | "pack4x8snorm", [.vec _ all] => packed (all.map (normalized 8 127 (-1)))
+  | "pack4x8snorm", [.vec _ all] => packed (all.map (normalized 8 127 (-1) isLower))
   | "pack4x8unorm", [.vec _ all] => packed (all.map (normalized 8 255 0))
-  | "pack2x16snorm", [.vec _ all] => packed (all.map (normalized 16 32767 (-1)))
+  | "pack2x16snorm", [.vec _ all] => packed (all.map (normalized 16 32767 (-1) isLower))
   | "pack2x16unorm", [.vec _ all] => packed (all.map (normalized 16 65535 0))
   -- “Pack the lower 8 bits of each component of e into a u32 value and drop all the unused bits.”
   | "pack4xI8", [.vec _ all] | "pack4xU8", [.vec _ all] => integers 8 id all
@@ -183,9 +188,16 @@ def packing (isEarly : Bool) (name : String) (v : List Value) : Evaluated Value 
   | "pack2x16float", [.vec _ all] =>
     let isOutside : Approx → Bool := fun | .float (.finite x) _ _ => abs x > binary16.greatest | _ => true
     if all.any isOutside then if isEarly then .error (.argumentsOf name) else .ok (.scalar .u32 (.any .u32))
-    else packed (all.map fun
-      | .float x range _ => .ofFloat binary16 (x.exact.nearest binary16) (range.bind (roundedRange binary16))
-      | _ => .ofFloat binary16 (.nan none) none)
+    else
+      let bits : Approx → Bits := fun
+        | .float x range _ => .ofFloat binary16 (x.exact.nearest binary16) (range.bind (roundedRange binary16))
+        | _ => .ofFloat binary16 (.nan none) none
+      -- Where one component can be outside, the whole result can be any number, not only its half of the bits.
+      let canBeOutside : Approx → Bool := fun | .float _ (some i) _ => i.low < -binary16.greatest || binary16.greatest < i.high | _ => true
+      if !isEarly && all.any canBeOutside then match scalarOf .u32 (.join (all.map bits)) with
+        | .int n _ _ => .ok (.scalar .u32 (.int n Scalar.u32.range.1 Scalar.u32.range.2))
+        | _ => .ok (.scalar .u32 (.any .u32))
+      else packed (all.map bits)
   | "unpack4x8snorm", [.scalar _ x] => unpack 8 127 true x
   | "unpack4x8unorm", [.scalar _ x] => unpack 8 255 false x
   | "unpack2x16snorm", [.scalar _ x] => unpack 16 32767 true x

@@ -211,7 +211,7 @@ def runBuiltin (w : World) (name : String) (template : List TemplateArgument) (t
         | _ => Run.stop name
       else if name.startsWith "subgroup" ∨ name.startsWith "quad" then return some (← Run.ask (.collective name values))
       else match result with
-        | some t => return some (.value (← Run.ofEvaluated (callBuiltin { isEarly := false } name t values)))
+        | some t => return some (.value (← Run.ofEvaluated (callBuiltin { isEarly := false, profile := w.types.features.profile } name t values)))
         | none => Run.stop s!"the function {name}"
 
 /-- A call, whose arguments are known. -/

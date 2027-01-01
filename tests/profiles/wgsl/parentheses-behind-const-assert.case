@@ -1,0 +1,9 @@
+# An expression follows `const_assert` (§10.1), and one can begin with a parenthesis and go on behind it. Firefox takes the parentheses for those of a call, and wants a `;`.
+# Chromium 159.0.8154.112 and Firefox 162.0.2 were run with WebGPU on SwiftShader (Jan 1 2027); WebKit was not looked at.
+
+const_assert (1 + 1) == 2;
+
+standard, chromium:
+a module
+firefox:
+an error

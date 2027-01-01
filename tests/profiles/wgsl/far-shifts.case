@@ -1,0 +1,9 @@
+# “If S is a signed type: If e1 is negative, each inserted bit is 1” (§8.10), however far it goes: -16 shifted by 64 is -1. Firefox has 0.
+# Chromium 159.0.8154.112 and Firefox 162.0.2 were run with WebGPU on SwiftShader (Jan 1 2027); WebKit was not looked at.
+
+run const far = -16 >> 64u; @compute @workgroup_size(1) fn main() { ru[0] = u32(far == 0); ru[1] = u32(far == -1); }
+
+standard, chromium:
+00000000 00000001 00000000 00000000
+firefox:
+00000001 00000000 00000000 00000000

@@ -1,5 +1,6 @@
 import Shaders.Wgsl.Float
 import Shaders.Wgsl.Gen.Grammar
+import Shaders.Wgsl.Profile
 
 /-!
 # Literals and conversions
@@ -61,6 +62,16 @@ private def literalBounds (text : List Char) : Option Interval :=
       let power : Dyadic := (10 ^ (-e).toNat : Nat)
       some ((quotient 256 (low : Dyadic) power).hull (quotient 256 (high : Dyadic) power))
 
+/-- How many bits a hexadecimal number needs behind its first 1: those of its whole part, and those behind the point up to the last 1. -/
+private def bitsBehindFirst (significand : List Char) : Nat :=
+  let (before, after) := significand.span (· ≠ '.')
+  let bits (text : List Char) : List Bool := text.flatMap fun c =>
+    let d := if c.isDigit then c.toNat - '0'.toNat else c.toLower.toNat - 'a'.toNat + 10
+    [3, 2, 1, 0].map d.testBit
+  let whole := (bits before).dropWhile (!·)
+  let part := ((bits (after.drop 1)).reverse.dropWhile (!·)).reverse
+  (whole.length + (if whole.isEmpty then part.dropWhile (!·) else part).length) - 1
+
 /-! ## Conversions (§15.7.6) -/
 
 /-- “Numeric scalar conversion to floating point”: “If X is exactly representable in the destination type T, then XOut is the value in T equal to X.”
@@ -117,7 +128,7 @@ def convertScalar (isEarly : Bool) (from_ to : Scalar) (x : Approx) : Evaluated 
 /-- The scalar that a numeric literal stands for, with its type. “When a numeric literal has a suffix, the literal denotes a value in a specific
 concrete scalar type. Otherwise, the literal denotes a value one of the abstract numeric types defined below. In either case, the value denoted
 by the literal is its mathematical value after conversion to the target type”. -/
-def literalValue (token : Token) (text : String) : Evaluated (Scalar × Approx) :=
+def literalValue (token : Token) (text : String) (profile : Profile := .standard) : Evaluated (Scalar × Approx) :=
   let all := text.toList
   let last := all.getLast?.getD ' '
   let own := all.dropLast
@@ -146,8 +157,11 @@ def literalValue (token : Token) (text : String) : Evaluated (Scalar × Approx) 
       else (.abstractFloat, all)
     match literalBounds digits, s.format? with
     | some i, some f =>
+      -- docs/disagreements.md, `wgsl/small-hexadecimal-numbers`.
+      if profile.cutsHexadecimals ∧ 64 < bitsBehindFirst ((digits.drop 2).takeWhile (· ∉ ['p', 'P'])) then .error .notRepresentable else
+      let i : Interval := if profile.cutsHexadecimals then .point (binary64.down i.low) else i
       -- “A hexadecimal floating point literal with a f or h suffix overflows or cannot be exactly represented by the target type.”
-      if s ≠ .abstractFloat ∧ !(i.isPoint && f.has i.low) then .error .notRepresentable
+      if (s ≠ .abstractFloat ∨ profile.exactHexadecimals) ∧ !(i.isPoint && f.has i.low) then .error .notRepresentable
       else (toFloat f true (.between i) (some i)).map (s, ·)
     | _, _ => .error .notRepresentable
   | _ => .error (.unsupported "a literal")

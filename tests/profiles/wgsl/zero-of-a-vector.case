@@ -1,0 +1,10 @@
+# not yet: firefox
+# `vec2<i32>()` is a const-expression whose components are 0 (§17.1.1), so to divide by it is an error (§8.8). Firefox sees a 0 that is written, and not these.
+# Chromium 159.0.8154.112 and Firefox 162.0.2 were run with WebGPU on SwiftShader (Jan 1 2027); WebKit was not looked at.
+
+fn f(x: vec2<i32>) -> vec2<i32> { return x / vec2<i32>(); }
+
+standard, chromium:
+an error
+firefox:
+a module

@@ -1,0 +1,9 @@
+# The parameters of `workgroup_size` only have to be positive in a module (§12.15). Whether a device can have as many is asked where a pipeline is made. Firefox refuses more than 16384 in the module.
+# Chromium 159.0.8154.112 and Firefox 162.0.2 were run with WebGPU on SwiftShader (Jan 1 2027); WebKit was not looked at.
+
+@compute @workgroup_size(16385) fn main() {}
+
+standard, chromium:
+a module
+firefox:
+an error

@@ -179,10 +179,10 @@ def earlyResults : List (Scalar × String × Option Fault) := [
     (.f32, "acosh(0.5)", some .floatOverflow), (.f32, "sqrt(-1.0)", some .floatOverflow), (.f32, "pow(1e20, 2.0)", some .floatOverflow), (.f32, "pow(1e20, -1e38)", none),
     (.f32, "pow(0.0, 0.0)", none), (.f32, "pow(0.0, 0.5)", none), (.f32, "pow(0.0, -0.5)", some .floatOverflow), (.f32, "pow(-1.0, 2.0)", some .floatOverflow), (.f32, "pow(1.0, 1e38)", none),
     (.f32, "pow(0.5, -1e38)", some .floatOverflow), (.f32, "pow(0.5, 1e38)", none),
-    -- The result of each would be a number, and a product or a quotient on the way to it is none.
-    (.f32, "normalize(vec2(1e20, 1e20))", some .floatOverflow), (.f32, "length(vec2(1e20, 1e20))", some .floatOverflow),
-    (.f32, "faceForward(vec2(1.0, 2.0), vec2(1e20, 0.0), vec2(1e20, 0.0))", some .floatOverflow), (.f32, "refract(vec2(1e20, 0.0), vec2(1e20, 0.0), 1.0)", some .floatOverflow),
-    (.f32, "1e38 % 1e-5", some .floatOverflow), (.f32, "normalize(vec2(3.0, 4.0))", none), (.f32, "faceForward(vec2(1.0, 2.0), vec2(1.0, 0.0), vec2(1.0, 0.0))", none),
+    -- The result of each would be a number, and a product or a quotient on the way to it is none. Another implementation can take it.
+    (.f32, "normalize(vec2(1e20, 1e20))", some .formulaOverflow), (.f32, "length(vec2(1e20, 1e20))", some .formulaOverflow),
+    (.f32, "faceForward(vec2(1.0, 2.0), vec2(1e20, 0.0), vec2(1e20, 0.0))", some .formulaOverflow), (.f32, "refract(vec2(1e20, 0.0), vec2(1e20, 0.0), 1.0)", some .formulaOverflow),
+    (.f32, "1e38 % 1e-5", some .formulaOverflow), (.f32, "normalize(vec2(3.0, 4.0))", none), (.f32, "faceForward(vec2(1.0, 2.0), vec2(1.0, 0.0), vec2(1.0, 0.0))", none),
     (.f32, "1e30 % 1e-5", none),
     -- The sum and the quotient of the formula are 1 for a number close to 0, and `atanh` of it is still greater than 0.
     (.f32, "log(atanh(1e-10))", none), (.f32, "atanh(1.0)", some .floatOverflow), (.f32, "atanh(-1.5)", some .floatOverflow)

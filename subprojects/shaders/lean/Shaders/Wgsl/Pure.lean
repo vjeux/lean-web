@@ -49,9 +49,9 @@ def callBuiltin (c : Context) (name : String) (result : Ty) (arguments : List Va
   match name, arguments with
   | "bool", _ | "i32", _ | "u32", _ | "f32", _ | "f16", _ | "vec2", _ | "vec3", _ | "vec4", _ | "array", _ | "mat2x2", _ | "mat2x3", _
   | "mat2x4", _ | "mat3x2", _ | "mat3x3", _ | "mat3x4", _ | "mat4x2", _ | "mat4x3", _ | "mat4x4", _ => construct c.isEarly result arguments
-  | "bitcast", [v] => bitcast c.isEarly result v
+  | "bitcast", [v] => bitcast c.isEarly result v c.profile.takesNegativeBits
   | _, _ =>
-    if name.startsWith "pack" ∨ name.startsWith "unpack" ∨ name.startsWith "dot4" then packing c.isEarly name arguments
+    if name.startsWith "pack" ∨ name.startsWith "unpack" ∨ name.startsWith "dot4" then packing c.isEarly name arguments (c.profile.roundsHalvesDown && !c.isEarly)
     else evaluate c name arguments
 
 /-! ## Parts of values (§8.5) -/
@@ -208,7 +208,10 @@ def refuseView (Γ : Types) (space : AddressSpace) (t : Ty) (name : String) (byt
 /-- The same for a call: the types of its arguments, its template list, and the values that are known. -/
 def refuseCall (Γ : Types) (s : Scalar) (name : String) (template : List TemplateArgument) (types : List (Option Ty)) (known : List (Option Value)) : Option Fault :=
   let number (i : Nat) : Option Int := (known[i]?.join).bind fun v => (v.scalars.head?).bind (·.2.toInt?)
-  if name ≠ "bufferView" ∧ name ≠ "bufferArrayView" then refuse s name known
+  let profile := Γ.features.profile
+  -- docs/disagreements.md, `wgsl/functions-that-only-run` and `wgsl/ends-of-a-clamp`.
+  if (profile.runtimeOnly.lookup name).isSome ∨ profile.clampsWhole ∧ name = "clamp" ∧ known.head?.join.isNone then none
+  else if name ≠ "bufferView" ∧ name ≠ "bufferArrayView" then refuse s name known
   else match template, types with
     | [.type t], some (.ptr (.is space) (.buffer size) _) :: _ =>
       let bytes := match size with

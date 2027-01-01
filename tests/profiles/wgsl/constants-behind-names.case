@@ -1,0 +1,9 @@
+# A division by 0 is “a shader-creation error if e2 is a const-expression” (§8.8), and the name of a `let` is none (§8.1.1). Firefox sees the constant behind the name, and also inside of a vector with other
+# components, for `/`, `%`, `<<`, `>>` and an index. Chromium 159.0.8154.112 and Firefox 162.0.2 were run with WebGPU on SwiftShader (Jan 1 2027); WebKit was not looked at.
+
+fn f(x: i32) -> i32 { let zero = 0i; return x / zero; }
+
+standard, chromium:
+a module
+firefox:
+an error

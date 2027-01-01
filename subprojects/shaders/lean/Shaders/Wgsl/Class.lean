@@ -1,3 +1,4 @@
+import Shaders.Wgsl.Profile
 import Shaders.Wgsl.Substitution
 
 /-!
@@ -69,10 +70,11 @@ structure Structure where
   offsets : List Nat
 deriving DecidableEq, Repr, Inhabited
 
-/-- What of the text a module can use: the extensions that it enables, and the language extensions that the implementation supports (§4.1). -/
+/-- What of the text a module can use: the extensions that it enables, and the language extensions that the implementation supports (§4.1). `profile` says where that does otherwise than the text. -/
 structure Features where
   enabled : List EnableExtension := []
   supported : List LanguageExtension := LanguageExtension.all
+  profile : Profile := .standard
 deriving Repr, Inhabited
 
 /-- What the types of a module are: its features and its structures. -/

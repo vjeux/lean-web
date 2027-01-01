@@ -1,0 +1,10 @@
+# not yet: firefox
+# A vector can be made of vectors (§17.1.2.19), and a matrix with such a column can be multiplied (§8.8). Firefox counts the numbers of all columns in a const-expression, and finds too many.
+# Chromium 159.0.8154.112 and Firefox 162.0.2 were run with WebGPU on SwiftShader (Jan 1 2027); WebKit was not looked at.
+
+const product = mat2x4f(vec4f(1, 2, 3, 4), vec4f(vec3f(1, 2, 3), 1)) * vec2f(1, 2);
+
+standard, chromium:
+a module
+firefox:
+an error

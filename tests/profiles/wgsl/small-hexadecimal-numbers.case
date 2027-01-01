@@ -1,0 +1,9 @@
+# “A hexadecimal floating point literal with a f or h suffix overflows or cannot be exactly represented by the target type” is an error (§3.5.2). Chromium makes an `f64` of it first by leaving out what does not
+# fit, and only looks at that: this one is 0. Chromium 159.0.8154.112 and Firefox 162.0.2 were run with WebGPU on SwiftShader (Jan 1 2027); WebKit was not looked at.
+
+const small = 0x1p-1126f;
+
+standard, firefox:
+an error
+chromium:
+a module

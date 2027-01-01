@@ -143,6 +143,9 @@ def locatedOf (Γ : Types) (f : Routine) (direction : Direction) : List (Nat × 
 def constFunctions : Thunk (Std.HashSet String) := Thunk.mk fun _ =>
   .ofList (builtinFunctions.flatMap fun f => (f.signatures.filter (·.attributes.isConst)).map (·.name))
 
+/-- Whether a function can be in a const-expression, and in an override-expression. -/
+def isConstFunction (profile : Profile) (name : String) : Bool := constFunctions.get.contains name && (profile.runtimeOnly.lookup name).isNone
+
 /-- A type whose element counts are known. -/
 def Ty.withCounts (counts : List (String × Nat)) : Ty → Ty
   | .array of (some (.param name)) => .array (of.withCounts counts) (some (match counts.lookup name with
@@ -181,19 +184,19 @@ private def check (s : Specialization) (name : String) (operands : List Term) (t
 
 mutual
 /-- §8.1.2: “An expression is an override-expression if all its identifiers resolve to” overrides, constants and what const-expressions can have. -/
-def isEarly : Term → Bool
+def isEarly (profile : Profile) : Term → Bool
   | .constant _ _ | .override _ _ => true
   | .variable _ _ | .value _ _ | .load _ _ | .address _ _ | .content _ _ => false
-  | .convert e _ | .unary _ e _ | .component e _ _ | .swizzle e _ _ | .member e _ _ => isEarly e
-  | .binary _ a b _ | .index a b _ => isEarly a && isEarly b
+  | .convert e _ | .unary _ e _ | .component e _ _ | .swizzle e _ _ | .member e _ _ => isEarly profile e
+  | .binary _ a b _ | .index a b _ => isEarly profile a && isEarly profile b
   | .call _ callee arguments _ => (match callee with
-    | .builtin name _ => constFunctions.get.contains name
+    | .builtin name _ => isConstFunction profile name
     | .function _ => false
-    | _ => true) && areEarly arguments
+    | _ => true) && areEarly profile arguments
 
-def areEarly : List Term → Bool
+def areEarly (profile : Profile) : List Term → Bool
   | [] => true
-  | e :: rest => isEarly e && areEarly rest
+  | e :: rest => isEarly profile e && areEarly profile rest
 end
 
 mutual
@@ -211,7 +214,7 @@ def fold (s : Specialization) : Term → Evaluated Term
     | .constant _ v => return .constant t (← v.convert true t)
     | e => return .convert e (t.withCounts s.counts)
   | .unary op e t => do match ← fold s e with
-    | .constant _ v => return .constant t (← evaluate { isEarly := true } (if op = "-" then "neg" else op) [v])
+    | .constant _ v => return .constant t (← evaluate { isEarly := true, profile := s.types.features.profile } (if op = "-" then "neg" else op) [v])
     | e => return .unary op e t
   | .binary op a b t => do
     let a ← fold s a
@@ -220,11 +223,11 @@ def fold (s : Specialization) : Term → Evaluated Term
       | "&&", .constant _ (.scalar _ (.bool false _)) | "||", .constant _ (.scalar _ (.bool true _)) => true
       | _, _ => false
     -- With a variable on the right the whole is a runtime expression, so nothing around it is refused for its value.
-    if isDecided then return if isEarly b then a else .binary op a b t
+    if isDecided then return if isEarly s.types.features.profile b then a else .binary op a b t
     let b ← fold s b
     check s op [a, b]
     match a, b with
-    | .constant _ x, .constant _ y => return .constant t (← evaluate { isEarly := true } op [x, y])
+    | .constant _ x, .constant _ y => return .constant t (← evaluate { isEarly := true, profile := s.types.features.profile } op [x, y])
     | a, b => return .binary op a b t
   | .component e i t => do match ← fold s e with
     | .constant _ v => return .constant t (← v.at i)
@@ -256,7 +259,7 @@ def fold (s : Specialization) : Term → Evaluated Term
       check s name arguments template
       match all, t with
       | some values, some result =>
-        if constFunctions.get.contains name then return .constant result (← callBuiltin { isEarly := true } name result values)
+        if isConstFunction s.types.features.profile name then return .constant result (← callBuiltin { isEarly := true, profile := s.types.features.profile } name result values)
         else return .call site callee arguments t
       | _, _ => return .call site callee arguments t
     | _, _, _ => return .call site callee arguments t

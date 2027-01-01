@@ -1,0 +1,9 @@
+# A const-declaration needs a const-expression (§7.2.1), in which every name stands for something constant (§8.1.1). Both browsers look no further than the left side if that decides.
+# Chromium 159.0.8154.112 and Firefox 162.0.2 were run with WebGPU on SwiftShader (Jan 1 2027); WebKit was not looked at.
+
+fn f(v: bool) { const c = false && v; }
+
+standard:
+an error
+chromium, firefox:
+a module

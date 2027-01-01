@@ -38,7 +38,17 @@ runner = "lean-web-shaders"
 runner = "lean-web-shaders"
 refuses = "other_texels_are_refused"
 
-# WebGPU in a browser computes on SwiftShader, which comes with Chromium. The program has comparisons with modules of WGSL for each browser, too, which come here once each of their finds has its row.
+# WebGPU in a browser computes on SwiftShader, which comes with Chromium.
+[package.metadata.comparisons.chromium]
+runner = "lean-web-shaders"
+inputs = ["chromium"]
+refuses = "one_module_is_none_for_both"
+
+[package.metadata.comparisons.firefox]
+runner = "lean-web-shaders"
+inputs = ["firefox", "chromium"]
+refuses = "numbers_outside_are_different"
+
 [package.metadata.comparisons.blocks]
 runner = "lean-web-shaders"
 inputs = ["chromium", "firefox"]

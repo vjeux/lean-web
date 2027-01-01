@@ -1,0 +1,9 @@
+# Without a suffix a hexadecimal number is converted to an abstract one, and nothing says that it has to be one exactly (§3.5.2). Firefox refuses each that isn't an `f64`.
+# Chromium 159.0.8154.112 and Firefox 162.0.2 were run with WebGPU on SwiftShader (Jan 1 2027); WebKit was not looked at.
+
+const long = 0x1.00000000000001p0;
+
+standard, chromium:
+a module
+firefox:
+an error

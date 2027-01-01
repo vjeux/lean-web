@@ -250,6 +250,12 @@ struct Writer<'a> {
     /// How many loops are around this place.
     loops: usize,
     is_constant: bool,
+    /// Whether a program has constants wherever it can, so that whoever compiles it may have to work out something that is an error.
+    is_careless: bool,
+    /// The variables in the memory of the workgroup, by their types: each constant that a variable begins with goes through one.
+    passages: Vec<(String, Type)>,
+    /// Whether it is for Firefox, which has numbers of its own for some shapes that have rows in docs/disagreements.md. They are left out, for nothing else in such a module would be seen.
+    is_for_firefox: bool,
 }
 
 const LETTERS: [&str; 4] = ["x", "y", "z", "w"];
@@ -396,6 +402,73 @@ impl Writer<'_> {
         }
     }
 
+    /// A number that no operation makes too large, and that nothing can't be divided by.
+    fn small(&mut self, kind: Kind) -> String {
+        const FLOATS: [&str; 6] = ["0.5", "1.0", "2.0", "3.25", "7.75", "0.1"];
+        const INTS: [&str; 6] = ["1", "2", "3", "4", "5", "7"];
+        match kind {
+            Bool | AbstractInt | AbstractFloat => self.literal(kind),
+            Uint => format!("{}u", self.pick(&INTS)),
+            Int => format!("{}{}i", self.pick(&["", "", "-"]), self.pick(&INTS)),
+            Float => format!("{}{}f", self.pick(&["", "", "-"]), self.pick(&FLOATS)),
+        }
+    }
+
+    /// A small number, or a vector of them, or a constant that is one.
+    fn small_of(&mut self, width: usize, kind: Kind) -> String {
+        let of = Type::Vector(width, kind);
+        let all: Vec<&Named> =
+            self.scopes.iter().flatten().filter(|own| own.how == How::Constant && own.of == of).collect();
+        if let Some(own) = all.last() {
+            return own.name.clone();
+        }
+        if width == 1 {
+            return self.small(kind);
+        }
+        let count = if self.chance(50) { 1 } else { width };
+        let all: Vec<String> = (0..count).map(|_| self.small(kind)).collect();
+        format!("{}({})", self.written(&of), all.join(", "))
+    }
+
+    /// A value of a type that only the run knows, so that no compiler has to work out what is made of it.
+    fn known_late(&mut self, of: &Type) -> String {
+        if self.is_careless && self.chance(60) {
+            return self.plain(of);
+        }
+        let is_by_name = self.chance(60);
+        if let Some(own) = if is_by_name { self.named(of, false) } else { None } {
+            return own;
+        }
+        if let Type::Vector(1, kind) = of {
+            return self.read(*kind).unwrap_or_else(|| self.literal(*kind));
+        }
+        let parts: Vec<Type> = self.parts(of).into_iter().map(|(_, of)| of).collect();
+        let late = self.below(parts.len());
+        let all: Vec<String> = parts
+            .iter()
+            .enumerate()
+            .map(|(i, of)| match of {
+                Type::Vector(width, kind) if i != late && self.chance(20) => self.small_of(*width, *kind),
+                _ => self.known_late(of),
+            })
+            .collect();
+        format!("{}({})", self.written(of), all.join(", "))
+    }
+
+    /// What something is made of or worked out from. In a program at most one of them is a constant.
+    fn operands(&mut self, all: &[Type], depth: usize) -> Vec<String> {
+        let constant = if all.len() > 1 && self.chance(30) { self.below(all.len()) } else { all.len() };
+        all.iter()
+            .enumerate()
+            .map(|(i, of)| match of {
+                Type::Vector(width, kind) if !self.is_constant && i == constant => {
+                    self.small_of(*width, *kind)
+                }
+                _ => self.expression(of, depth),
+            })
+            .collect()
+    }
+
     /// The simplest value of a type.
     fn plain(&mut self, of: &Type) -> String {
         match of {
@@ -422,7 +495,7 @@ impl Writer<'_> {
         let all: Vec<Named> = self.scopes.iter().flatten().cloned().collect();
         for Named { name, of: own, how } in all {
             let is_usable = match how {
-                How::Constant => !is_written,
+                How::Constant => !is_written && (self.is_constant || self.is_careless),
                 How::Value | How::Counter => !is_written && !self.is_constant,
                 How::Variable | How::Pointer => !self.is_constant,
             };
@@ -539,7 +612,22 @@ impl Writer<'_> {
             let Some(mut bound) = Writer::fits(gives, of) else { continue };
             let takes: Option<Vec<Type>> = words.map(|text| self.of_pattern(text, &mut bound)).collect();
             let Some(takes) = takes else { continue };
-            let all: Vec<String> = takes.iter().map(|of| self.expression(of, depth)).collect();
+            let is_apart = self.is_for_firefox && !self.is_constant;
+            let all = if is_apart && name == "pack4xI8Clamp" {
+                // If a component is known, other numbers come out: `wgsl/clamped-signed-bytes`.
+                let parts: Vec<String> = (0..4).filter_map(|_| self.read(Int)).collect();
+                vec![format!("vec4<i32>({})", parts.join(", "))]
+            } else if is_apart && matches!(name, "<<" | ">>") {
+                // By 32 and more: `wgsl/shifts-by-32-and-more`.
+                let mut all = self.operands(&takes, depth);
+                all[1] = format!("({} % 32u)", all[1]);
+                all
+            } else if self.is_for_firefox && self.is_constant && name == "select" {
+                // Of vectors that are made of vectors: `wgsl/vectors-inside-of-a-select`.
+                takes.iter().map(|of| self.plain(of)).collect()
+            } else {
+                self.operands(&takes, depth)
+            };
             return Some(match (name.split_once('.'), &all[..]) {
                 (Some((name, member)), _) => format!("{name}({}).{member}", all.join(", ")),
                 _ if name.starts_with(char::is_alphabetic) => format!("{name}({})", all.join(", ")),
@@ -554,8 +642,8 @@ impl Writer<'_> {
 
     /// Two expressions with an operator between them.
     fn two(&mut self, left: &Type, operator: &str, right: &Type, depth: usize) -> String {
-        let (left, right) = (self.expression(left, depth), self.expression(right, depth));
-        format!("({left} {operator} {right})")
+        let all = self.operands(&[left.clone(), right.clone()], depth);
+        format!("({} {operator} {})", all[0], all[1])
     }
 
     /// What is only for matrices, and what is made of them.
@@ -574,7 +662,7 @@ impl Writer<'_> {
                 4 => format!("transpose({})", self.expression(&Type::Matrix(rows, columns), depth)),
                 _ => {
                     let depth = depth.min(1);
-                    let all: Vec<String> = (0..columns * rows).map(|_| self.expression(&f, depth)).collect();
+                    let all = self.operands(&vec![f; columns * rows], depth);
                     format!("{}({})", self.written(of), all.join(", "))
                 }
             },
@@ -595,7 +683,7 @@ impl Writer<'_> {
     fn made(&mut self, of: &Type, depth: usize) -> Option<String> {
         let Type::Vector(width, kind) = *of else {
             let parts: Vec<Type> = self.parts(of).into_iter().map(|(_, of)| of).collect();
-            let all: Vec<String> = parts.iter().map(|of| self.expression(of, depth)).collect();
+            let all = self.operands(&parts, depth);
             return Some(format!("{}({})", self.written(of), all.join(", ")));
         };
         let is_abstract = matches!(kind, AbstractInt | AbstractFloat);
@@ -603,14 +691,14 @@ impl Writer<'_> {
         match self.below(6) {
             // Components, which can come from vectors that are shorter.
             0..2 if width > 1 => {
-                let mut all = Vec::new();
+                let mut parts = Vec::new();
                 let mut left = width;
                 while left > 0 {
                     let own = if left == width { self.below(width - 1) + 1 } else { self.below(left) + 1 };
-                    all.push(self.expression(&Type::Vector(own, kind), depth));
+                    parts.push(Type::Vector(own, kind));
                     left -= own;
                 }
-                Some(format!("{name}({})", all.join(", ")))
+                Some(format!("{name}({})", self.operands(&parts, depth).join(", ")))
             }
             2 if width > 1 => Some(format!("{name}({})", self.expression(&one(kind), depth))),
             // The letters of a swizzle.
@@ -665,12 +753,10 @@ impl Writer<'_> {
     /// An expression of a type, with so many others in each other at most.
     fn expression(&mut self, of: &Type, depth: usize) -> String {
         if depth == 0 || self.chance(10) {
-            let kind = if let Type::Vector(1, kind) = of { Some(*kind) } else { None };
-            let own = match self.below(4) {
-                0 => None,
-                1 => kind.and_then(|kind| self.read(kind)),
-                _ => self.named(of, false).or_else(|| kind.and_then(|kind| self.read(kind))),
-            };
+            if !self.is_constant {
+                return self.known_late(of);
+            }
+            let own = if self.chance(50) { self.named(of, false) } else { None };
             return own.unwrap_or_else(|| self.plain(of));
         }
         let depth = depth - 1;
@@ -683,7 +769,7 @@ impl Writer<'_> {
         };
         own.or_else(|| self.call(of, depth))
             .or_else(|| self.made(of, depth))
-            .unwrap_or_else(|| self.plain(of))
+            .unwrap_or_else(|| if self.is_constant { self.plain(of) } else { self.known_late(of) })
     }
 
     // ## Statements
@@ -730,8 +816,26 @@ impl Writer<'_> {
             return self.line(&format!("{place}{end};"));
         }
         let given = if matches!(operator, "<<" | ">>") { Type::Vector(width, Uint) } else { of.clone() };
-        let own = self.expression(&given, 2);
+        let mut own = self.expression(&given, 2);
+        if self.is_for_firefox && matches!(operator, "<<" | ">>") {
+            own = format!("{own} % 32u");
+        }
         self.line(&format!("{place} {operator}= {own};"));
+    }
+
+    /// A value that has gone through the memory of the workgroup, where no optimizer looks for what is known. SwiftShader's makes other numbers of a vector that begins with such a 0 (docs/disagreements.md,
+    /// `wgsl/zeros-in-a-vector`), and then a run would say nothing of the browser.
+    fn passed(&mut self, of: &Type, value: &str) -> String {
+        let name = match self.passages.iter().find(|(_, own)| own == of) {
+            Some((name, _)) => name.clone(),
+            None => {
+                let name = self.name('w');
+                self.passages.push((name.clone(), of.clone()));
+                name
+            }
+        };
+        self.line(&format!("{name} = {value};"));
+        name
     }
 
     fn declaration(&mut self) {
@@ -746,12 +850,14 @@ impl Writer<'_> {
             }
             2 if is_simple => {
                 // One that is an error would be the only thing that this module shows.
-                let (own, name) = (self.plain(&of), self.name('c'));
+                let Type::Vector(width, kind) = of else { return };
+                let (own, name) = (self.small_of(width, kind), self.name('c'));
                 self.line(&format!("const {name}{typed} = {own};"));
                 self.declare(name, of, How::Constant);
             }
-            _ => {
-                let (own, name) = (self.expression(&of, 3), self.name('v'));
+            which => {
+                let own = if which == 3 { self.plain(&of) } else { self.expression(&of, 3) };
+                let (own, name) = (self.passed(&of, &own), self.name('v'));
                 self.line(&format!("var {name}{typed} = {own};"));
                 self.declare(name, of, How::Variable);
             }
@@ -820,12 +926,14 @@ impl Writer<'_> {
 
     /// A loop that ends: nothing else changes its counter.
     fn looped(&mut self, returns: Option<&Type>) {
-        let (name, count) = (self.name('k'), self.below(4) + 1);
+        let name = self.name('k');
+        // With a number that is known the loop would be written out.
+        let count = format!("gu[{}] % 4u + 1u", self.below(COUNT));
         self.loops += 1;
         let inside = self.below(3) + 1;
         match self.below(3) {
             0 => {
-                self.line(&format!("for (var {name} = 0; {name} < {count}; {name}++) {{"));
+                self.line(&format!("for (var {name} = 0; {name} < i32({count}); {name}++) {{"));
                 self.scopes.push(vec![Named { name, of: one(Int), how: How::Counter }]);
                 self.scopes.push(Vec::new());
                 for _ in 0..inside {
@@ -835,7 +943,7 @@ impl Writer<'_> {
                 self.line("}");
             }
             1 => {
-                self.line(&format!("var {name} = {count}u;"));
+                self.line(&format!("var {name} = {count};"));
                 self.declare(name.clone(), one(Uint), How::Counter);
                 self.line(&format!("while {name} > 0u {{"));
                 self.line(&format!("  {name}--;"));
@@ -843,7 +951,7 @@ impl Writer<'_> {
                 self.line("}");
             }
             _ => {
-                self.line(&format!("var {name} = {count};"));
+                self.line(&format!("var {name} = i32({count});"));
                 self.declare(name.clone(), one(Int), How::Counter);
                 self.line("loop {");
                 // What is declared behind a `continue` cannot be used in the `continuing` block, so that has only the counter.
@@ -887,6 +995,7 @@ impl Writer<'_> {
     }
 
     fn program(&mut self) {
+        self.is_careless = self.chance(15);
         for i in 0..self.below(3) {
             let count = self.below(3) + 1;
             let members: Vec<(String, Type)> =
@@ -896,17 +1005,23 @@ impl Writer<'_> {
             self.out.push_str(&format!("struct S{i} {{ {} }}\n", all.join(", ")));
             self.structs.push(members);
         }
+        let mut privates = Vec::new();
         for _ in 0..self.below(3) {
             let of = self.any_type();
             let (name, own) = (self.name('g'), self.plain(&of));
-            self.out.push_str(&format!("var<private> {name}: {} = {own};\n", self.written(&of)));
-            self.declare(name, of, How::Variable);
+            self.out.push_str(&format!("var<private> {name}: {};\n", self.written(&of)));
+            self.declare(name.clone(), of.clone(), How::Variable);
+            privates.push((name, of, own));
         }
         for _ in 0..self.below(3) {
             self.function();
         }
         self.out.push_str("@compute @workgroup_size(1) fn main() {\n");
         self.scopes.push(Vec::new());
+        for (name, of, own) in privates {
+            let own = self.passed(&of, &own);
+            self.line(&format!("{name} = {own};"));
+        }
         for _ in 0..self.below(10) + 3 {
             self.statement(None);
         }
@@ -919,6 +1034,9 @@ impl Writer<'_> {
         }
         self.scopes.pop();
         self.out.push_str("}\n");
+        for (name, of) in std::mem::take(&mut self.passages) {
+            self.out.push_str(&format!("var<workgroup> {name}: {};\n", self.written(&of)));
+        }
     }
 
     fn constants(&mut self) {
@@ -992,8 +1110,8 @@ fn changed(random: &mut Random, code: &str) -> String {
 }
 
 impl Module {
-    /// A module by chance.
-    pub fn new(random: &mut Random) -> Module {
+    /// A module by chance, for a browser.
+    pub fn new(random: &mut Random, browser: &str) -> Module {
         let which = random.below(10);
         let mut writer = Writer {
             random,
@@ -1005,6 +1123,9 @@ impl Module {
             places: [0; 3],
             loops: 0,
             is_constant: false,
+            is_careless: false,
+            passages: Vec::new(),
+            is_for_firefox: browser == "firefox",
         };
         if which % 2 == 0 {
             writer.constants()
@@ -1053,8 +1174,9 @@ mod tests {
     fn modules_have_every_call() {
         let (mut families, mut text) = (BTreeSet::new(), String::new());
         for seed in 0..4_000 {
-            let module = Module::new(&mut Random(seed));
-            assert_eq!(module, Module::new(&mut Random(seed)));
+            let browser = ["chromium", "firefox"][seed as usize % 2];
+            let module = Module::new(&mut Random(seed), browser);
+            assert_eq!(module, Module::new(&mut Random(seed), browser));
             assert_eq!(module.runs, module.family != "changed");
             assert_eq!(tokens(&module.code).concat(), module.code);
             families.insert(module.family);

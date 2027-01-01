@@ -1,0 +1,11 @@
+# not yet: firefox
+# “The number of bits to shift is the value of e2, modulo the bit width of e1” (§8.10), so that 5 shifted by 33 is 10. In Firefox that is so where only the run knows the 33. If a variable begins with it as a
+# constant, and nothing else was written there, 0 comes out, and so with `>>`, with vectors and with negative numbers. Chromium 159.0.8154.112 and Firefox 162.0.2 were run with WebGPU on SwiftShader (Jan 1 2027);
+# WebKit was not looked at.
+
+run @compute @workgroup_size(1) fn main() { var known = 33u; ru[0] = 5u << known; var late = 33u + gu[0]; ru[1] = 5u << late; }
+
+standard, chromium:
+0000000a 0000000a 00000000 00000000
+firefox:
+00000000 0000000a 00000000 00000000

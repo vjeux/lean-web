@@ -1,0 +1,10 @@
+# not yet: firefox
+# “Clamp each component of e in the range [-128, 127]” (§17.9.5), and 5 and 2 are in there. Firefox gives 127 for each component that is a constant, if it is positive.
+# Chromium 159.0.8154.112 and Firefox 162.0.2 were run with WebGPU on SwiftShader (Jan 1 2027); WebKit was not looked at.
+
+run @compute @workgroup_size(1) fn main() { ru[0] = pack4xI8Clamp(vec4(5i, 2i, gi[0], gi[1])); }
+
+standard, chromium:
+00000205 00000000 00000000 00000000
+firefox:
+00007f7f 00000000 00000000 00000000

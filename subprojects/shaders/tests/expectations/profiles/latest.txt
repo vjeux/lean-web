@@ -12,20 +12,42 @@
 # of what came after that version (spec 004 FR16). It is written by hand, and stays as long as the
 # run says the same.
 
+run bits-of-a-negative-number
+run clamped-signed-bytes
 run comment-in-its-own-end
 run comment-without-an-end
+run constants-behind-names
+run decided-constants
+run decided-operators
+run distances-of-great-numbers
+run ends-of-a-clamp
+run far-shifts
+run functions-that-only-run
 run greatest-literal
+run halves-of-bytes
 run khronos/bits-of-astc
 run khronos/bits-of-bc1-to-bc5
 run khronos/bits-of-eac
 run khronos/colors-of-srgb
 run khronos/division-by-255
+run large-workgroups
 run ldexp-of-an-abstract-number
 run list-behind-an-assignment
+run long-hexadecimal-numbers
 run name-in-a-continuing-block
+run nothing-behind-a-decided-operator
+run parentheses-behind-const-assert
 run power-of-zero
+run root-of-nothing
 run rule-with-a-reserved-word
 run rule-with-two-underscores
 run semicolon-behind-break-if
+run shifts-by-32-and-more
+run small-hexadecimal-numbers
 run two-minus-signs
 run unused-aliases
+run vectors-inside-of-a-matrix
+run vectors-inside-of-a-select
+run zero-of-a-vector
+run zero-shifted-far
+run zeros-in-a-vector

@@ -1,0 +1,9 @@
+# A name that stands for nothing is an error wherever it is (§5). Firefox doesn't look at the right side of an operator in a const-expression if the left side decides.
+# Chromium 159.0.8154.112 and Firefox 162.0.2 were run with WebGPU on SwiftShader (Jan 1 2027); WebKit was not looked at.
+
+const c = true || nothing;
+
+standard, chromium:
+an error
+firefox:
+a module

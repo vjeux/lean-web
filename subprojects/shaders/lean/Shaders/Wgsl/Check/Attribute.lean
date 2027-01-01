@@ -88,8 +88,9 @@ def checkEarlyNumber (env : Env) (name : AttributeName) (e : Expr) : Check Typed
   | _ => reject e.place wrong
   -- “A shader-creation error results if any specified parameter is a const-expression that evaluates to a non-positive value.” “If the value is not a
   -- power of two, then: It is a shader-creation error if the expression is a const-expression.”
+  let isTooLarge (n : Int) : Bool := name = .workgroup_size && env.types.features.profile.largestWorkgroup.any fun most => (most : Int) < n
   match e.value with
-  | some (.scalar _ (.int n _ _)) => refuseFor e.place e.value (n ≤ 0 ∨ name = .subgroup_size ∧ 2 ^ n.toNat.log2 ≠ n) wrong
+  | some (.scalar _ (.int n _ _)) => refuseFor e.place e.value (n ≤ 0 ∨ name = .subgroup_size ∧ 2 ^ n.toNat.log2 ≠ n ∨ isTooLarge n) wrong
   | _ => pure ()
   return e
 

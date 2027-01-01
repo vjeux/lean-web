@@ -1,0 +1,10 @@
+# not yet: chromium, firefox
+# 0 | 5 is 5 (§8.10). On SwiftShader, which computes for both browsers here, 0 comes out if a variable begins with its zero value and stands in a vector beside constants. With the same
+# numbers out of a buffer both have 5. Chromium 159.0.8154.112 and Firefox 162.0.2 were run with WebGPU on SwiftShader (Jan 1 2027); WebKit was not looked at.
+
+run var<private> zero: u32; @compute @workgroup_size(1) fn main() { ru[0] = (vec2(zero, 3u) | vec2(5u, 6u)).x; }
+
+standard:
+00000005 00000000 00000000 00000000
+chromium, firefox:
+00000000 00000000 00000000 00000000

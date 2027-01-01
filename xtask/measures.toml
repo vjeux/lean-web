@@ -297,11 +297,12 @@ comparisons = "none: no pinned engine has one of these on by default, so all of 
 lean = ["Shaders.Wgsl", "Shaders.Syntax", "Shaders.Render"]
 
 [wgsl.suites]
-"shaders/profiles" = "12 modules of which a browser or the conformance suite says something else than the text, with what each profile gives, and 5 blocks of compressed textures that browsers round otherwise"
+"shaders/profiles" = "34 modules of which a browser or the conformance suite says something else than the text, with what each profile gives, and 5 blocks of compressed textures that browsers round otherwise"
 "shaders/cts" = "231,543 cases of `src/webgpu/shader` of WebGPU's conformance test suite: `validation`, 213 files with 47,608 cases and 682,512 subcases, and `execution`, 248 files with 183,935 cases and 881,178 subcases"
 
 [wgsl.comparisons]
-"shaders/chromium" = "constant expressions over 60 functions and operators, and modules that a grammar writes, in Chromium"
+"shaders/chromium" = "modules by chance in Chromium: constant expressions over 60 functions and operators, programs that run and whose numbers are held to what the text allows, and both with changed tokens"
+"shaders/firefox" = "the same in Firefox, which computes on the SwiftShader of Chromium"
 
 [khronos-data-format]
 lean = ["Shaders.DataFormat"]

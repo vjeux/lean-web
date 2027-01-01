@@ -1,0 +1,9 @@
+# “The e2+1 most significant bits of e1 must have the same bit value” (§8.10), and all bits of 0 do. Firefox refuses every shift of an abstract integer to the left by 64 and more.
+# Chromium 159.0.8154.112 and Firefox 162.0.2 were run with WebGPU on SwiftShader (Jan 1 2027); WebKit was not looked at.
+
+const none = 0 << 64u;
+
+standard, chromium:
+a module
+firefox:
+an error

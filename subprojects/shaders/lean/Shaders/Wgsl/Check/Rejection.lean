@@ -270,6 +270,6 @@ def reject {α : Type} (place : Place) (why : Rejection) : Check α := throw { p
 def Evaluated.orReject {α : Type} (place : Place) (isChoice : Bool := false) : Evaluated α → Check α
   | .ok a => pure a
   | .error (.unsupported what) => reject place (.unsupported what)
-  | .error f => throw { place, why := .fault f, isChoice }
+  | .error f => throw { place, why := .fault f, isChoice := isChoice || f = .formulaOverflow }
 
 end Shaders.Wgsl

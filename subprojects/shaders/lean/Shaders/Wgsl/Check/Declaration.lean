@@ -54,7 +54,7 @@ def checkDirectives (support : Support) (all : List Directive) : Check Env := do
       if filters.any fun f => f.2.1 = own.2.1 ∧ f.1 ≠ own.1 then reject place .conflictingFilters
       filters := own :: filters
   let own := filters.filterMap fun (severity, _, rule) => rule.map (·, severity)
-  return { types := { features := { enabled, supported := support.language } }, filters := own ++ Gen.triggeringRules }
+  return { types := { features := { enabled, supported := support.language, profile := support.profile } }, filters := own ++ Gen.triggeringRules }
 
 /-! ## The order of declarations (§5) -/
 
