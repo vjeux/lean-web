@@ -118,4 +118,27 @@ def boxes_have_the_codestream : Bool :=
 
 #guard boxes_have_the_codestream
 
+/-- Bytes as a Brotli stream that has them as they are. -/
+def stored (content : ByteArray) : ByteArray :=
+  let n := (content.size - 1) <<< 4 ||| 1 <<< 20
+  ⟨#[n.toUInt8, (n >>> 8).toUInt8, (n >>> 16).toUInt8]⟩ ++ content |>.push 3
+
+/-- spec 066 FR16: a box that is compressed counts by the type that it has then (part 2, 9.7): a second gain map and another signature are refused also there. One whose type nobody knows is passed over, whatever is in it (clause 5), and a file can end in the long form
+of a size (clause 8). -/
+def boxes_count_by_what_they_are : Bool :=
+  let u32 (n : Nat) : ByteArray := ⟨#[(n >>> 24).toUInt8, (n >>> 16).toUInt8, (n >>> 8).toUInt8, n.toUInt8]⟩
+  let box (type : String) (content : ByteArray) : ByteArray := u32 (8 + content.size) ++ type.toUTF8 ++ content
+  let small (type : String) (content : ByteArray) : ByteArray := box "brob" (type.toUTF8 ++ content)
+  let read (all : List ByteArray) : Except Stop File := File.read (all.foldl (· ++ ·) (signature ++ fileType ++ box "jxlc" (bytes multiplied)))
+  let map : ByteArray := ⟨#[1, 2, 3]⟩
+  let wrong (all : List ByteArray) : Option Stop := match read all with | .ok _ => none | .error e => some e
+  (read [small "jhgm" (stored map)]).toOption.any (·.gain? == some map) && (read [small "xml " (stored map), small "xml " (stored map)]).toOption.any (·.xml == #[map, map]) &&
+    wrong [box "jhgm" map, small "jhgm" (stored map)] == some (.wrong "9.11") && wrong [small "ftyp" (stored map)] == some (.wrong "9.2") && wrong [small "JXL " (stored map)] == some (.wrong "9.1") &&
+    wrong [small "abcd" ⟨#[255, 255]⟩] == none && wrong [small "jumb" ⟨#[255, 255]⟩] == some (.wrong "9.7") && wrong [box "brob" ⟨#[97]⟩] == some (.wrong "9.7") &&
+    (read [u32 1 ++ "free".toUTF8 ++ u32 0]).toOption.any (!·.isWhole) && (read [u32 1 ++ "free".toUTF8 ++ u32 0 ++ u32 17 ++ ⟨#[0]⟩]).toOption.any (·.isWhole) &&
+    -- One frame from byte 9 on, which lasts 25 ticks of a hundredth of a second and is the only one.
+    (read [box "jxli" (⟨#[1]⟩ ++ u32 1 ++ u32 100 ++ ⟨#[9, 25, 1]⟩)]).toOption.any (·.index? == some ((1, 100), #[{ first := 9, ticks := 25, frames := 1 }]))
+
+#guard boxes_count_by_what_they_are
+
 end JpegXl.ModularTest

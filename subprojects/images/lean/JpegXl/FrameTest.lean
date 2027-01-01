@@ -29,6 +29,81 @@ def passes_have_their_channels : Bool :=
 /-- A coder that gives 0 again and again, for one context or for more: codes of a single symbol. -/
 def zeros (contexts : Nat) : List (Nat × Nat) := [(0, 1)] ++ (if contexts = 1 then [] else [(1, 1), (0, 2)]) ++ [(1, 1), (15, 4), (0, 1)]
 
+/-- A coder whose numbers up to 15 have 4 bits each, the highest one first, and some numbers in it. -/
+def nibbles (contexts : Nat) : List (Nat × Nat) :=
+  [(0, 1)] ++ (if contexts = 1 then [] else [(1, 1), (0, 2)]) ++ [(1, 1), (15, 4), (1, 1), (3, 4), (7, 3), (0, 2), (0, 2), (0, 2), (0, 2), (2, 2)] ++ .replicate 14 (0, 2)
+def said (all : List Nat) : List (Nat × Nat) := all.flatMap fun n => [(n / 8 % 2, 1), (n / 4 % 2, 1), (n / 2 % 2, 1), (n % 2, 1)]
+
+/-- The size of an image up to 512 × 512, and a list of places for sections. -/
+def sizeOf_ (width height : Nat) : List (Nat × Nat) := [(0, 1), (0, 2), (height - 1, 9), (0, 3), (0, 2), (width - 1, 9)]
+def contents (sections : List ByteArray) : ByteArray := GainTest.packed (GainTest.bits (sections.flatMap fun one => [(0, 2), (one.size, 10)])) ++ sections.foldl (· ++ ·) .empty
+def start (head : List (Nat × Nat)) : ByteArray := ⟨#[0xff, 0x0a]⟩ ++ GainTest.packed (GainTest.bits head)
+
+/-- 257 × 1 samples of three colors with 3 bits, the first of which is squeezed. In the last of three groups its second half has no column. The tree gives 7 to the channels behind the second one, and 0 to the others. -/
+def squeezedColors : ByteArray :=
+  let bits (all : List (Nat × Nat)) : ByteArray := GainTest.packed (GainTest.bits all)
+  let global := bits ([(1, 1), (1, 1)] ++ nibbles 6 ++ said [1, 2, 0, 0, 14, 0, 0, 0, 0, 0, 0, 0] ++ zeros 2 ++ [(1, 1), (1, 1), (1, 2), (2, 2), (1, 2), (0, 4), (1, 1), (1, 1), (0, 2), (0, 3), (0, 2)])
+  let group := bits [(1, 1), (1, 1), (0, 2)]
+  start (sizeOf_ 257 1 ++ [(0, 1), (0, 1), (0, 1), (3, 2), (2, 6), (1, 1), (0, 2), (0, 1), (1, 1), (0, 2), (1, 1)]) ++
+    bits [(0, 1), (0, 2), (1, 1), (0, 2), (0, 1), (0, 2), (0, 2), (0, 2), (0, 1), (0, 2), (1, 1), (0, 2), (0, 1), (0, 1), (0, 2), (0, 2), (0, 2), (0, 1)] ++
+    contents [global, .empty, .empty, group, group, group]
+
+/-- 8 × 8 samples of 3 bits with transparency and depth, black and opaque, and a white piece of 4 × 4 that is laid over them at 2, 2 by the only channel of transparency. Whether its number is there is the question. -/
+def pieceOver (isSaid : Bool) : ByteArray :=
+  let bits (all : List (Nat × Nat)) : ByteArray := GainTest.packed (GainTest.bits all)
+  let depth : List (Nat × Nat) := [(0, 1), (3, 2), (2, 6)]
+  let rest : List (Nat × Nat) := [(0, 2), (0, 1), (0, 1), (0, 2), (0, 2), (0, 2), (0, 1)]
+  let own : List (Nat × Nat) := [(1, 1), (0, 1), (0, 1), (1, 1), (0, 2)] ++ nibbles 6
+  let piece := [1, 1, 0, 0, 3, 3, 0, 2, 2, 4] ++ (if isSaid then [0] else []) ++ [0, 1, 0]
+  start (sizeOf_ 8 8 ++ [(0, 1), (0, 1)] ++ depth ++ [(1, 1), (2, 2), (0, 4), (0, 1), (0, 2)] ++ depth ++ [(0, 2), (0, 2), (0, 1), (0, 1), (1, 2)] ++ depth ++ [(0, 2), (0, 2), (0, 1), (1, 1), (0, 2), (1, 1)]) ++
+    bits ([(0, 1), (2, 2), (1, 1), (0, 2), (0, 1), (0, 2), (0, 2), (0, 2), (0, 2), (0, 1), (1, 2), (1, 1)] ++ rest) ++ contents [bits (own ++ said [0, 0, 14, 0, 0] ++ zeros 1)] ++
+    bits ([(0, 1), (0, 2), (1, 1), (1, 2), (1, 4), (0, 1), (0, 2), (0, 2), (0, 2), (0, 2), (0, 2), (0, 1), (0, 2), (0, 2), (0, 2), (1, 1)] ++ rest) ++
+    contents [bits (nibbles 10 ++ said piece ++ own ++ said [1, 4, 0, 0, 14, 0, 0, 0, 0, 0, 0, 0] ++ zeros 2)]
+
+/-- A matrix of 4 × 4 transforms that is said with a band and two divisors for each channel. -/
+def divisors (isBrowser : Bool) : Option (Array Float) :=
+  let half (n : Nat) : List (Nat × Nat) := [(n, 16)]
+  let all := [(3, 3)] ++ (List.replicate 6 (half 0x3C00)).flatten ++ [(0, 4)] ++ (List.replicate 3 (half 0x3C00)).flatten
+  match (Encoding.read 8 3 0 none).on (GainTest.packed (GainTest.bits all)) 0 (isBrowser := isBrowser) with
+  | .ok (own, _) => own.params[0]?
+  | .error _ => none
+
+/-- spec 066 FR16: four places where browsers do otherwise than the text: how a channel is counted that has nothing in a group (H.2), when a piece says its channel of transparency (K.3.1), what a fourth channel is behind the end of a palette (H.6.4), and two divisors (I.2.4). Chromium,
+Firefox and WebKit show the first two files as they are here for browsers. -/
+def browsers_read_otherwise : Bool :=
+  let at_ (data : ByteArray) (isBrowser : Bool) (x y : Nat) : Option (List Float) := (decode data { isBrowser }).toOption.map fun own => ((own.frames.getD 0 default).planes.map fun p => p.at_ x y).toList
+  let table : Channel := { width := 0, height := 4, samples := #[] }
+  at_ squeezedColors false 256 0 == some [0, 1, 1] && at_ squeezedColors true 256 0 == some [0, 0, 1] && at_ squeezedColors true 255 0 == some [0, 1, 1] &&
+    at_ (pieceOver false) false 3 3 == some [1, 1, 1, 1, 1] && at_ (pieceOver false) false 0 0 == some [0, 0, 0, 1, 1] && (at_ (pieceOver true) false 3 3).isNone &&
+    at_ (pieceOver true) true 3 3 == some [1, 1, 1, 1, 1] && (at_ (pieceOver false) true 3 3).isNone &&
+    paletteColor table 8 0 3 == 32 && paletteColor table 8 0 3 true == 0 && paletteColor table 8 0 2 true == 32 && divisors false == some #[64, 64] && divisors true == some #[1, 1]
+
+#guard browsers_read_otherwise
+
+/-- spec 066 FR16: the third channel of a group's metadata isn't a part of the image, and the two in front of it have an eighth of the samples of the last one: that decides which ones are beside each other for a tree (H.4.1, G.2.4). A multiplier below 0 is the least one. -/
+def metadata_have_their_sizes : Bool :=
+  (Blocks.metadataChannels 1 1 1).map (fun one => (one.width, one.height, one.hshift)) == #[(1, 1, 3), (1, 1, 3), (1, 2, 0), (1, 1, 0)] && (Blocks.metadataChannels 9 3 5).map (fun one => (one.width, one.height)) == #[(2, 1), (2, 1), (5, 2), (9, 3)]
+
+#guard metadata_have_their_sizes
+
+/-- spec 066 FR16: frames without time count together, and not the one behind them that has some, nor those that nobody sees (annex M). A tree may have a row more for 16 samples of each channel, of which a gray image has one. A frame of modular samples may say that it takes the low frequencies of another: it has none (Table G.3). -/
+def still_frames_count_together : Bool :=
+  let one (bits : List (Nat × Nat)) : ByteArray := GainTest.packed (GainTest.bits bits) ++ GainTest.packed (GainTest.bits [(0, 2), (7, 10)]) ++ GainTest.gray
+  let rest : List (Nat × Nat) := [(0, 2), (0, 1), (0, 1), (0, 2), (0, 2), (0, 2), (0, 1)]
+  -- An animation; a frame has no time, or ten ticks of a hundredth of a second, or is only there for others.
+  let head := start [(1, 1), (0, 5), (0, 3), (0, 5), (0, 1), (1, 1), (0, 3), (0, 1), (0, 1), (1, 1), (0, 2), (0, 2), (0, 2), (0, 1), (0, 1), (0, 2), (1, 1), (0, 2), (0, 1), (1, 1), (1, 1), (0, 2), (1, 1)]
+  let shown (ticks : Nat) (isLast : Bool) : ByteArray :=
+    one ([(0, 1), (0, 2), (1, 1), (0, 2), (0, 1), (0, 2), (1, 2), (0, 2), (0, 1), (0, 2)] ++ (if ticks = 0 then [(0, 2)] else [(2, 2), (ticks, 8)]) ++ (if isLast then [(1, 1)] else [(0, 1), (0, 2)] ++ if ticks = 0 then [(0, 1)] else []) ++ rest)
+  let hidden : ByteArray := one ([(0, 1), (2, 2), (1, 1), (0, 2), (0, 1), (0, 2), (1, 2), (0, 1), (1, 2), (1, 1)] ++ rest)
+  let keeps (most : Nat) (all : List ByteArray) : Bool := (decode (all.foldl (· ++ ·) head) { level := { Level.ten with still? := some most } }).toOption.isSome
+  let low : ByteArray := start [(1, 1), (0, 5), (0, 3), (0, 5), (0, 1), (0, 1), (0, 1), (0, 2), (1, 1), (0, 2), (0, 1), (1, 1), (0, 2), (1, 1)] ++
+    one ([(0, 1), (0, 2), (1, 1), (2, 2), (15, 8), (0, 1), (1, 2), (0, 2), (0, 1), (0, 2), (1, 1)] ++ rest)
+  keeps 128 [shown 0 false, shown 0 false, shown 10 true] && !keeps 127 [shown 0 false, shown 0 false, shown 10 true] && keeps 64 [shown 0 false, hidden, shown 10 false, shown 0 true] && !keeps 63 [shown 0 false, shown 10 true] && !keeps 127 [shown 0 false, hidden, shown 0 false, shown 10 true] &&
+    mostRows { image (#[{}]) with colors := { space := 1 }, isXyb := false } {} 64 64 == 1024 + 512 && mostRows (image #[{}]) {} 64 64 == 1024 + 1024 && keeps 0 [hidden, shown 10 true] &&
+    (decode low).toOption.isSome
+
+#guard still_frames_count_together
+
 /-- spec 066 FR16: an index behind the end of a palette is a color by the bits that the samples of the image have, also where a group of it has a palette of its own (H.6.4). Here 129 × 1 samples lie in two groups of 128, and each has an
 empty palette with the index 0 everywhere. -/
 def groups_know_the_depth : Bool :=

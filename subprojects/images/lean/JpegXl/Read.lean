@@ -62,11 +62,12 @@ def Level.of? : Nat → Option Level
   | 10 => some .ten
   | _ => none
 
-/-- What a reader goes through: the bits before `limit`, and the level that they keep to. -/
+/-- What a reader goes through: the bits before `limit`, and the level that they keep to. `isBrowser` is for what the decoders of browsers do otherwise than the text, `jxl-rs` and `libjxl` (`docs/disagreements.md`). -/
 structure Input where
   data : ByteArray
   limit : Nat
   level : Level := .ten
+  isBrowser : Bool := false
 
 /-- Where a reader is, and what the entropy decoder keeps from one number to the next (C.1). -/
 structure State where
@@ -84,8 +85,8 @@ structure State where
 abbrev M := ReaderT Input (EStateM Stop State)
 
 /-- What comes out of a reader that begins at a bit and may go to another, and the place where it stops. -/
-def M.on {α : Type} (m : M α) (data : ByteArray) (pos : Nat) (limit : Nat := 8 * data.size) (level : Level := .ten) : Except Stop (α × Nat) :=
-  match (m.run { data, limit, level }).run { pos } with
+def M.on {α : Type} (m : M α) (data : ByteArray) (pos : Nat) (limit : Nat := 8 * data.size) (level : Level := .ten) (isBrowser : Bool := false) : Except Stop (α × Nat) :=
+  match (m.run { data, limit, level, isBrowser }).run { pos } with
   | .ok a s => .ok (a, s.pos)
   | .error e _ => .error e
 

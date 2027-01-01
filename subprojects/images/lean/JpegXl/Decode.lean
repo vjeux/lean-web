@@ -18,6 +18,8 @@ structure Limits where
   frames : Nat := 2 ^ 16
   /-- The level that is promised, whose bounds are looked at (part 1, annex M). A file of boxes says it, and is of level 5 if it doesn't. -/
   level : Level := .ten
+  /-- Whether the image is as browsers decode it, where they differ from the text. -/
+  isBrowser : Bool := false
 deriving Inhabited
 
 /-- What is kept from one frame to the next. -/
@@ -50,9 +52,15 @@ def Known.new (_ : Unit) : Known where
 
 /-! ## The channels of the image that all groups share (G.1.3, G.2.3, G.4.2) -/
 
+/-- How many colors the samples of a frame have. -/
+def colorsOf (image : Image) (header : Header) : Nat := if !header.isYcbcr && !image.isXyb && image.colors.isGray then 1 else 3
+
+/-- The most rows that the tree of a whole frame has (annex M). -/
+def mostRows (image : Image) (header : Header) (width height : Nat) : Nat := min (2 ^ 22) (1024 + width * height * (colorsOf image header + image.extra.size) / 16)
+
 /-- The channels before any transform. -/
 def globalChannels (image : Image) (header : Header) : Array Channel :=
-  let colors := if !header.isModular then 0 else if !header.isYcbcr && !image.isXyb && image.colors.isGray then 1 else 3
+  let colors := if header.isModular then colorsOf image header else 0
   let (width, height) := (header.codedWidth, header.codedHeight)
   let color : Array Channel := (Array.range colors).map fun c =>
     let (h, v) := header.chromaShift c
@@ -63,21 +71,17 @@ def globalChannels (image : Image) (header : Header) : Array Channel :=
     { width := ceilDiv (ceilDiv header.width (1 <<< (3 * header.level))) factor, height := ceilDiv (ceilDiv header.height (1 <<< (3 * header.level))) factor
       hshift := shift, vshift := shift }
 
-/-- How many of the channels come before the first one that is too large for a group. -/
-def Coded.first (own : Coded) (group : Nat) : Nat :=
-  let all := own.channels.all
-  ((List.range all.size).find? fun i => own.channels.meta_ ≤ i && (group < (all.getD i default).width || group < (all.getD i default).height)).getD all.size
-
-/-- Reads the part that a group has of the channels which are still to come, with so many halvings, and puts it into them. `depth` is how many bits the samples of the image have. -/
+/-- Reads the part that a group has of the channels which are still to come, with so many halvings, and puts it into them. `depth` is how many bits the samples of the image have. A channel that has nothing in a group keeps its number there (H.2); browsers leave it out. -/
 def Coded.readGroup (own : Coded) (depth : Nat) (global? : Option Contexts) (stream first left top size least most : Nat) : M Coded := do
   let shiftOf (one : Channel) : Nat := (min one.hshift one.vshift).toNat
+  let isBrowser := (← MonadReader.read).isBrowser
   let here := ((List.range own.channels.all.size).drop first).filterMap fun i =>
     let one := own.channels.all.getD i default
     let (h, v) := (one.hshift.toNat, one.vshift.toNat)
     let (x, y) := (left >>> h, top >>> v)
     let (w, d) := (min (size >>> h) (one.width - x), min (size >>> v) (one.height - y))
-    if least ≤ shiftOf one && shiftOf one < most && 0 < w && 0 < d then some (i, x, y, ({ width := w, height := d, hshift := one.hshift, vshift := one.vshift } : Channel)) else none
-  if here.isEmpty then return own
+    if least ≤ shiftOf one && shiftOf one < most && (!isBrowser || 0 < w && 0 < d) then some (i, x, y, ({ width := w, height := d, hshift := one.hshift, vshift := one.vshift } : Channel)) else none
+  if here.all fun (_, _, _, one) => one.width = 0 || one.height = 0 then return own
   let read ← readModular depth (here.toArray.map (·.2.2.2)) stream global?
   let all := (here.zip read.toList).foldl (init := own.channels.all) fun all ((i, x, y, _), piece) => all.modify i fun one => one.paste x y piece
   return { own with channels := { own.channels with all } }
@@ -116,10 +120,9 @@ def Global.read (image : Image) (header : Header) : M Global := do
     own := { own with splines := ← readSplines own.quantizer.correlation width height }
     set here
   if ← bool then
-    let channels := 3 + image.extra.size
-    own := { own with contexts? := some (← readTree (min (2 ^ 22) (1024 + width * height * channels / 16))) }
-  let coded ← readCoded (globalChannels image header) own.contexts?
-  let first := coded.first header.group
+    own := { own with contexts? := some (← readTree (mostRows image header width height)) }
+  let coded ← readCoded (globalChannels image header) own.contexts? (some header.group)
+  let first := coded.channels.first header.group
   own := { own with coded := (← coded.read 0 fun i _ => i < first).opened first, first }
   return own
 
@@ -147,7 +150,8 @@ def readSections {σ : Type} (known : Known) (image : Image) (header : Header) (
     one.x0 + one.width ≤ from_.width && one.y0 + one.height ≤ from_.height)
   let (lowGroups, groups, group) := (header.lowGroups, header.groups, header.group)
   let low? := if header.usesLowFrequencyFrame then (kept.lows.getD header.level none) else none
-  if header.usesLowFrequencyFrame then must "G.2.2" (!header.isModular && low?.isSome)
+  -- One of modular samples has no low frequencies, whatever it says (Table G.3).
+  if header.usesLowFrequencyFrame && !header.isModular then must "G.2.2" low?.isSome
   let mut blocks : Blocks := if header.isModular then default else .new header low?
   let mut coded := global.coded
   for g in [0:lowGroups] do
@@ -223,7 +227,7 @@ def readFrame (known : Known) (image : Image) (header : Header) (kept : Kept) : 
   let mut planes := made
   -- From numbers to samples.
   let (width, height) := (header.codedWidth, header.codedHeight)
-  let channels := coded.undone image.depth.bits
+  let channels := coded.undone image.depth.bits (← read).isBrowser
   let count := channels.size - image.extra.size
   let real (c : Channel) (f : Int → Float) : Plane := { width := c.width, height := c.height, samples := c.samples.foldl (init := .emptyWithCapacity c.samples.size) fun all n => all.push (f n) }
   if header.isModular then
@@ -318,9 +322,10 @@ def readFrames (known : Known) (image : Image) : (fuel : Nat) → Kept → Array
     toByte
     let header ← Header.read image
     within_ fun level => header.width * header.height ≤ level.area && header.width ≤ level.side && header.height ≤ level.side
-    let still := kept.still + header.width * header.height
+    -- Frames without time one after the other count (annex M), and not the one behind them that has some, nor those that are only there for others.
+    let still := if 0 < header.duration then 0 else if header.isShown then kept.still + header.width * header.height else kept.still
     within_ fun level => level.still?.all (still ≤ ·)
-    let kept := { kept with still := if 0 < header.duration then 0 else still }
+    let kept := { kept with still }
     if image.size.width * image.size.height * 4 + 2 ^ 20 < header.codedWidth * header.codedHeight then throw (.limit "samples")
     let isShown := header.isShown && (header.isLast || 0 < header.duration)
     let kept := if isShown then { kept with shown := kept.shown + 1, hidden := 0 } else { kept with hidden := kept.hidden + 1 }
@@ -382,6 +387,6 @@ def readCodestream (limits : Limits) : M Decoded := do
   let frames ← readFrames known image limits.frames {} #[]
   return { image, icc?, preview?, frames }
 
-def decode (data : ByteArray) (limits : Limits := {}) : Except Stop Decoded := ((readCodestream limits).on data 0 (level := limits.level)).map (·.1)
+def decode (data : ByteArray) (limits : Limits := {}) : Except Stop Decoded := ((readCodestream limits).on data 0 (level := limits.level) (isBrowser := limits.isBrowser)).map (·.1)
 
 end JpegXl

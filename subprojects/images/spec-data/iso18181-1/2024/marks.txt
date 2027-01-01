@@ -640,9 +640,9 @@ G.1.3/5 JpegXl.globalChannels
 G.1.3/6 JpegXl.globalChannels, JpegXl.readFrame
 G.1.3/7 JpegXl.globalChannels, JpegXl.readFrame
 G.1.3/8 JpegXl.globalChannels, JpegXl.readFrame
-G.1.3/9 JpegXl.Coded.first, JpegXl.Global.read
-G.1.3/10 JpegXl.Coded.first, JpegXl.Global.read
-G.1.3/11 JpegXl.Coded.first, JpegXl.Global.read
+G.1.3/9 JpegXl.Channels.first, JpegXl.Global.read
+G.1.3/10 JpegXl.Channels.first, JpegXl.Global.read
+G.1.3/11 JpegXl.Channels.first, JpegXl.Global.read
 G.1.3/12 reader
 G.1.3/13 reader
 G.1.3/14 reader

@@ -717,11 +717,17 @@ What browsers do otherwise than AVIF 1.2, ISO/IEC 23008-12 (HEIF) and ISO/IEC 23
 
 ## ISO/IEC 18181, JPEG XL
 
-Of the three pinned browsers only Chromium shows these images, with `jxl-rs`.
+The pinned Chromium and Firefox show these images with `jxl-rs`, and WebKit with the `libjxl` of the system. The first three rows were seen in all three on Jan 1 2027, with the files that `JpegXl.FrameTest` makes; the others are from the sources of both programs. `JpegXl.decode` does what the text says, and
+with `isBrowser` what they do.
 
-| File | The text | Chromium 159 |
+| File | What the text says | What they do |
 |---|---|---|
-| – | a palette goes on behind its end by the bits that the samples of the image have, whatever the channels are for that it is in (18181-1 §H.6.4) | of the numbers of a raw matrix 8 bits are taken, whatever the image has (`decode_quant_table` in `frame/modular/mod.rs`) |
+| – | a channel that has no column in a group keeps its number there, which a tree can ask for (18181-1 §H.2, §G.4.2; the file is `squeezedColors`) | it is left out, and the next one has its number |
+| – | a piece of another frame says by which channel of transparency it is laid on where the image has more than one of these (§K.3.1; the file is `pieceOver`) | it says so where the image has more than one channel of any kind beside the colors. The file with the number is shown, and of the one without it nothing |
+| – | a fourth channel has colors behind the end of a palette as the first three have them (§H.6.4) | it is 0 there |
+| – | a palette goes on behind its end by the bits that the samples of the image have, whatever the channels are for that it is in (§H.6.4) | of the numbers of a raw matrix 8 bits are taken, whatever the image has |
+| – | the two divisors of a matrix for 4 × 4 transforms are 64 times what the file has (§I.2.4) | they are what the file has |
+| – | the multiplier of a block, and how much of the other channels goes with the luma, can be any numbers (§G.2.4) | they are cut, to 1 to 256 and to −128 to 127 |
 
 ## AV1 in a media type
 

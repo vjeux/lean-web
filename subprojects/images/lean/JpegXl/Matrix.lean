@@ -130,7 +130,9 @@ def Encoding.read (depth index stream : Nat) (global? : Option Contexts) : M Enc
   | 0 => return .default_ index
   | 1 => return { mode, params := more (← rows 3) 3 }
   | 2 => return { mode, params := more (← rows 6) 6 }
-  | 3 => return { mode, params := more (← rows 2) 2, dct := ← readBands }
+  | 3 => do
+    let all ← rows 2
+    return { mode, params := if (← MonadReader.read).isBrowser then all else more all 2, dct := ← readBands }
   | 4 => return { mode, params := ← rows 1, dct := ← readBands }
   | 5 => return { mode, params := more (← rows 9) 6, dct := ← readBands, small := ← readBands }
   | 6 => return { mode, dct := ← readBands }

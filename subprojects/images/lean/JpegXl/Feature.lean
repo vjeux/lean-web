@@ -103,7 +103,8 @@ def readPatches (image : Image) (header : Header) (width height : Nat) : M (Arra
       let ways ← many (extra + 1) do
         let mode ← own.uint 5
         must "K.3.1" (mode < 8)
-        let alpha ← if 3 < mode && 1 < alphas.length then own.uint 8 else pure (alphas.headD 0)
+        let count := if (← read).isBrowser then extra else alphas.length
+        let alpha ← if 3 < mode && 1 < count then own.uint 8 else pure (alphas.headD 0)
         must "K.3.1" (mode ≤ 3 || alpha < extra)
         must "K.3.2" (mode ≤ 3 || header.upsampling = 1 || header.extraUpsampling.getD alpha 1 <<< (image.extra.getD alpha default).shift = header.upsampling)
         let isClamped ← if 2 < mode then pure ((← own.uint 9) != 0) else pure false

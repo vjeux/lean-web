@@ -106,9 +106,9 @@ namespace Blocks
 
 def tiles (own : Blocks) : Nat := ceilDiv own.width 8
 
-/-- The blocks of a frame before anything of them is read. Where a channel has fewer samples, their numbers go up to a multiple of that (F.2). -/
+/-- The blocks of a frame before anything of them is read. Their numbers go up to a multiple of the largest factor that a channel says (F.2). -/
 def new (header : Header) (low? : Option (Array Plane)) : Blocks :=
-  let most := (List.range 3).foldl (init := (0, 0)) fun (a, b) c => (max a (header.chromaShift c).1, max b (header.chromaShift c).2)
+  let most := header.chromaMost
   let up (n shift : Nat) : Nat := ceilDiv n (8 <<< shift) <<< shift
   let width := up header.codedWidth most.1
   let height := up header.codedHeight most.2
@@ -147,15 +147,22 @@ def readLow (own : Blocks) (depth : Nat) (header : Header) (q : Quantizer) (fact
           all.put (((top >>> shift.2) + y) * p.width + (left >>> shift.1) + x) (if isMixed then value c x y + k * value 1 x y else value c x y) } }
   return own
 
+/-- The four channels of `HF metadata` for a part with so many blocks across and down (G.2.4). The first two have an eighth of the samples of the last one, whose samples are those of the blocks, and the third isn't a part of the image; it counts as one that is, as everywhere
+(docs/spec-issues). -/
+def metadataChannels (width height count : Nat) : Array Channel :=
+  let tiles : Channel := { width := ceilDiv width 8, height := ceilDiv height 8, hshift := 3, vshift := 3 }
+  #[tiles, tiles, { width := count, height := 2 }, { width, height }]
+
 /-- `HF metadata` of a group (G.2.4). -/
 def readMetadata (own : Blocks) (depth : Nat) (header : Header) (global? : Option Contexts) (stream left top width height : Nat) : M Blocks := do
   let count := 1 + (← u (ceilLog2 (width * height)))
   must "G.2.4" (count ≤ width * height)
-  let tiles : Channel := { width := ceilDiv width 8, height := ceilDiv height 8 }
-  let all ← readModular depth #[tiles, tiles, { width := count, height := 2 }, { width, height }] stream global?
+  let all ← readModular depth (metadataChannels width height count) stream global?
   let one (i : Nat) : Channel := all.getD i default
+  let tiles := one 0
+  let isBrowser := (← read).isBrowser
   let tile (all : Array Int) (from_ : Channel) : Array Int :=
-    tiles.height.fold (init := all) fun y _ all => tiles.width.fold (init := all) fun x _ all => all.setIfInBounds ((top / 8 + y) * own.tiles + left / 8 + x) (from_.at_ x y)
+    tiles.height.fold (init := all) fun y _ all => tiles.width.fold (init := all) fun x _ all => all.setIfInBounds ((top / 8 + y) * own.tiles + left / 8 + x) (if isBrowser then max (-128) (min 127 (from_.at_ x y)) else from_.at_ x y)
   let mut own := { own with xFromY := tile own.xFromY (one 0), bFromY := tile own.bFromY (one 1) }
   let sharp := one 3
   must "G.2.4" (sharp.samples.all fun s => 0 ≤ s && s < 8)
@@ -171,7 +178,9 @@ def readMetadata (own : Blocks) (depth : Nat) (header : Header) (global? : Optio
       must "G.2.4" (next < count)
       let type := info.at_ next 0
       let quant := info.at_ next 1
-      must "G.2.4" (0 ≤ type && type < 27 && 0 ≤ quant)
+      must "G.2.4" (0 ≤ type && type < 27)
+      -- Nobody can divide by 0, and a number below it means nothing: the least one that there is counts then (docs/open-points.md). Browsers have a largest one, too.
+      let quant := if isBrowser then min 255 (max 0 quant) else max 0 quant
       next := next + 1
       let kind := Kind.all.getD type.toNat default
       must "G.2.4" (x + kind.across ≤ width && y + kind.down ≤ height && x / groupBlocks = (x + kind.across - 1) / groupBlocks &&

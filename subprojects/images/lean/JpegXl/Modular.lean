@@ -350,6 +350,10 @@ structure Channels where
   meta_ : Nat := 0
 deriving Inhabited
 
+/-- How many of the channels come before the first one that is too large for a group. -/
+def Channels.first (own : Channels) (group : Nat) : Nat :=
+  ((List.range own.all.size).find? fun i => own.meta_ ≤ i && (group < (own.all.getD i default).width || group < (own.all.getD i default).height)).getD own.all.size
+
 /-- The steps of a squeeze that says none (H.6.2.1). -/
 def defaultSteps (own : Channels) : Array Squeeze :=
   let first := own.meta_
@@ -459,11 +463,12 @@ def unsqueeze (isHorizontal : Bool) (one two : Channel) : Channel :=
   | 4 => (e, d, f)
   | _ => (f, e, d)
 
-/-- The color of an index that stands in no palette, or in the one that is known without being told (H.6.4). -/
-def paletteColor (table : Channel) (depth : Nat) (index : Int) (channel : Nat) : Int :=
+/-- The color of an index that stands in no palette, or in the one that is known without being told (H.6.4). In browsers a fourth channel is 0 wherever the palette has no number for it. -/
+def paletteColor (table : Channel) (depth : Nat) (index : Int) (channel : Nat) (isBrowser : Bool := false) : Int :=
   let top : Int := 2 ^ depth - 1
   if 0 ≤ index then
     if index < table.width then table.at_ index.toNat channel else
+    if isBrowser && 3 ≤ channel then 0 else
     let index := index.toNat - table.width
     if index < 64 then (Int.ofNat ((index >>> (2 * channel)) % 4) * top) / 4 + 2 ^ (depth - 3)
     else (Int.ofNat ((index - 64) / 5 ^ channel % 5) * top) / 4
@@ -476,14 +481,14 @@ def paletteColor (table : Channel) (depth : Nat) (index : Int) (channel : Nat) :
   else 0
 
 /-- One channel of an image with a palette. A color that is a difference is added to what a predictor expects. -/
-def paletted (h : Weighted) (table indices : Channel) (deltas predictor depth channel : Nat) : Channel :=
+def paletted (h : Weighted) (table indices : Channel) (deltas predictor depth : Nat) (isBrowser : Bool) (channel : Nat) : Channel :=
   let width := indices.width
   let usesWeights := predictor = 6
   let (samples, _) := indices.height.fold (init := ((Array.emptyWithCapacity (width * indices.height) : Array Int), ({ whole := #[], parts := #[] } : Errors)))
     fun y _ (samples, above) =>
       width.fold (init := (samples, ({ whole := #[], parts := #[] } : Errors))) fun x _ (samples, row) =>
         let index := indices.at_ x y
-        let color := paletteColor table depth index channel
+        let color := paletteColor table depth index channel isBrowser
         if index < deltas || usesWeights then
           let a := around samples width x y
           let g := if usesWeights then h.guess above row x width (0 < y) a.n a.nw a.ne a.w a.nn else {}
@@ -493,7 +498,7 @@ def paletted (h : Weighted) (table indices : Channel) (deltas predictor depth ch
   { indices with samples }
 
 /-- Undoes a transform (H.6), where samples of colors have so many bits. -/
-def Transform.undo (own : Transform) (h : Weighted) (depth : Nat) (all : Array Channel) : Array Channel := match own with
+def Transform.undo (own : Transform) (h : Weighted) (depth : Nat) (isBrowser : Bool) (all : Array Channel) : Array Channel := match own with
   | .rct first type =>
     let one := all.getD first default
     let two := all.getD (first + 1) default
@@ -505,7 +510,7 @@ def Transform.undo (own : Transform) (h : Weighted) (depth : Nat) (all : Array C
   | .palette first count _ deltas predictor =>
     let table := all.getD 0 default
     let indices := all.getD (first + 1) default
-    all.extract 1 (first + 1) ++ (Array.range count).map (paletted h table indices deltas predictor depth) ++ all.extract (first + 2) all.size
+    all.extract 1 (first + 1) ++ (Array.range count).map (paletted h table indices deltas predictor depth isBrowser) ++ all.extract (first + 2) all.size
   | .squeeze steps => steps.foldr (init := all) fun step all =>
     let last := step.begin_ + step.count
     let place := if step.isInPlace then last else all.size - step.count
@@ -523,7 +528,7 @@ structure Coded where
 deriving Inhabited
 
 /-- Reads the header, and the tree if the image has one of its own. -/
-def readCoded (channels : Array Channel) (global? : Option Contexts) : M Coded := do
+def readCoded (channels : Array Channel) (global? : Option Contexts) (group? : Option Nat := none) : M Coded := do
   if channels.isEmpty then return { channels := { all := #[] }, weighted := {}, transforms := #[], contexts? := none }
   let usesGlobal ← bool
   let weighted ← Weighted.read
@@ -540,7 +545,8 @@ def readCoded (channels : Array Channel) (global? : Option Contexts) : M Coded :
   if usesGlobal then
     must "H.2" global?.isSome
     return { channels := own, weighted, transforms, contexts? := global? }
-  let samples := channels.foldl (fun n one => n + one.width * one.height) 0
+  -- Those that are to be decoded with it: what the transforms have made of the channels, as far as it is for this part of the frame (annex M).
+  let samples := (own.all.extract 0 ((group?.map own.first).getD own.all.size)).foldl (fun n one => n + one.width * one.height) 0
   return { channels := own, weighted, transforms, contexts? := some (← readTree (min (2 ^ 20) (1024 + samples))) }
 
 /-- Decodes those channels that are to be decoded here, and leaves the others as they are. -/
@@ -563,11 +569,11 @@ def Coded.read (own : Coded) (stream : Nat) (isHere : Nat → Channel → Bool) 
   return { own with channels := { own.channels with all } }
 
 /-- The channels as they were before the transforms. -/
-def Coded.undone (own : Coded) (depth : Nat) : Array Channel := own.transforms.foldr (init := own.channels.all) fun one all => one.undo own.weighted depth all
+def Coded.undone (own : Coded) (depth : Nat) (isBrowser : Bool) : Array Channel := own.transforms.foldr (init := own.channels.all) fun one all => one.undo own.weighted depth isBrowser all
 
 /-- A whole image that stands by itself (H.2). `depth` is how many bits the samples of the image have that is decoded, whatever these channels are for: a palette goes by it behind its end (H.6.4). -/
 def readModular (depth : Nat) (channels : Array Channel) (stream : Nat) (global? : Option Contexts) : M (Array Channel) := do
   let own ← readCoded channels global?
-  return (← own.read stream fun _ _ => true).undone depth
+  return (← own.read stream fun _ _ => true).undone depth (← read).isBrowser
 
 end JpegXl

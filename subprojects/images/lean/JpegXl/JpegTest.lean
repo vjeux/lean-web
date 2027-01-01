@@ -54,6 +54,65 @@ def others_have_none : Bool :=
 
 #guard others_have_none
 
+/-- A scan of blocks of one component, which a file has with codes of 8 bits for each value, in the order of the values. `blocks` are the coefficients of each. -/
+def scanned (scan : Jpeg.Scan) (isProgressive : Bool) (blocks : List (Nat → Int)) : Option ByteArray :=
+  let codes : Array (Nat × Nat) := (Array.range 256).map fun v => (v, 8)
+  match (do for b in blocks do Jpeg.block scan isProgressive 0 codes codes b false 0
+            Jpeg.endRun
+            Jpeg.fill : Jpeg.W Unit).run { out := .empty, padding? := none } with
+  | .ok _ w => some w.out
+  | .error .. => none
+
+/-- spec 066 FR16: a run of blocks without coefficients ends with each block where the band has the first coefficient, also in a scan that gives one more bit (A.6), and only with 32,767 blocks elsewhere: the bits that wait for its end have no bound. Here are three
+empty blocks, and 17 with 63 numbers that are known already. -/
+def runs_end_where_they_must : Bool :=
+  let more : Jpeg.Scan := { first := 0, last := 3, low := 0, high := 1, members := #[{ component := 0, ac := 0, dc := 0 }] }
+  -- A bit for the first coefficient and then the code of a run, for each.
+  scanned more true (.replicate 3 fun _ => 0) == some ⟨#[0, 0, 0, 0x1f]⟩ &&
+    (scanned { more with first := 1, last := 63 } true (.replicate 17 fun _ => 2)).map (·.size) == some 136 &&
+    scanned { more with high := 0 } true (.replicate 2 fun _ => 0) == some ⟨#[0, 0, 0, 0]⟩
+
+#guard runs_end_where_they_must
+
+/-- The bytes with one other bit. -/
+def flipped (data : ByteArray) (bit : Nat) : ByteArray := (data.extract 0 (bit / 8)).push ((data[bit / 8]?.getD 0) ^^^ (1 <<< (bit % 8).toUInt8)) ++ data.extract (bit / 8 + 1) data.size
+
+/-- Some bytes with others from a place on. -/
+def replaced (data : ByteArray) (i : Nat) (by_ : List UInt8) : ByteArray := data.extract 0 i ++ ⟨by_.toArray⟩ ++ data.extract (i + by_.length) data.size
+
+/-- spec 066 FR16: the sampling factors of a file are what its frame says of each channel, also where all say the same (A.2): the first file with three times 1 in the header of its frame, which begins at byte 183. And there the blocks go up to a multiple of two, by which 8 × 8
+samples have four (part 1, F.2). -/
+def factors_are_those_of_the_frame : Bool :=
+  let data := [15, 17, 19].foldl (init := bytes packed) fun data bit => flipped data (8 * 183 + bit)
+  let blocks (chroma : Array Nat) := let own := Blocks.new { width := 8, height := 8, isYcbcr := true, chroma } none; (own.width, own.height)
+  (File.read data >>= Jpeg.of) == .ok (some (replaced (bytes small) 94 [0x22])) && blocks #[1, 1, 1] == (2, 2) && blocks #[2, 2, 2] == (2, 1) && blocks #[0, 0, 0] == (1, 1) && blocks #[0, 1, 0] == (2, 2)
+
+#guard factors_are_those_of_the_frame
+
+/-- spec 066 FR16: the box names a table of quantization by its place, and the file by its number (A.2, A.7): with the number 1 in the box for the only table it stands in front of the table and in the header of the frame. The bit for it is one of the first ones of the
+box, whose header ends at byte 61. -/
+def tables_have_their_numbers : Bool :=
+  let own := replaced (replaced (bytes small) 12 [1]) 95 [1]
+  (List.range 200).any fun i => (File.read (flipped (bytes packed) (8 * 61 + i)) >>= Jpeg.of) == .ok (some own)
+
+#guard tables_have_their_numbers
+
+/-- spec 066 FR16: a segment without any table of codes, which the box has as a table without a code (A.3); data with an arithmetic coding, which it has nothing for (A.2); and a scan of a frame that isn't progressive, whose blocks are whole whatever its header says (A.6). -/
+def odd_segments_are_written : Bool :=
+  let written (markers : Array Nat) (codes : Array Jpeg.Codes) (scan : Jpeg.Scan) : Except Stop ByteArray :=
+    Jpeg.written { (default : Jpeg.Data) with markers, codes, scans := #[scan], components := #[(1, 0)], quantization := #[{ precision := 0, index := 0, isLast := true }] }
+      { width := 8, height := 8, components := #[{ across := 1, down := 1, numbers := (Array.range 64).map fun k => if k = 20 then 1 else 0 }], quantization := #[none] }
+  let member : Jpeg.Member := { component := 0, ac := 0, dc := 0 }
+  let whole : Jpeg.Scan := { first := 0, last := 63, low := 0, high := 0, members := #[member] }
+  -- Two codes of 8 bits for all that a block needs, and the one that none may use.
+  let codes (isAc : Bool) (isLast : Bool) : Jpeg.Codes := { isAc, id := 0, isLast, counts := (Array.range 17).map fun i => if i = 8 then 5 else 0, values := #[0, 0x31, 0xF0, 1, 256] }
+  let dataOf (scan : Jpeg.Scan) : Option ByteArray := (written #[0xC0, 0xC4, 0xDA] #[codes false false, codes true true] scan).toOption.map fun own => own.extract (own.size - 4) own.size
+  written #[0xC4] #[{ isAc := false, id := 0, isLast := true, counts := .replicate 17 0, values := #[] }] whole == .ok ⟨#[0xFF, 0xD8, 0xFF, 0xC4, 0, 2]⟩ &&
+    written #[0xC9] #[] whole == .error (.wrong "A.2") && written #[0xCA] #[] whole == .error (.wrong "A.2") &&
+    (dataOf whole).isSome && dataOf whole == dataOf { whole with last := 5 } && dataOf whole == dataOf { whole with first := 1, high := 2, low := 1 }
+
+#guard odd_segments_are_written
+
 /-- spec 066 FR16: a part of the luma is taken in whole numbers, half away upwards: of 16 and 16 as factors and 84 as the share, all of it, and of 21 a quarter. -/
 def shares_are_whole : Bool :=
   [-3, 0, 5].map (Jpeg.share 84 16 16) == [-3, 0, 5] && [-3, -2, 0, 2, 3, 6].map (Jpeg.share 21 16 16) == [-1, 0, 0, 1, 1, 2] && Jpeg.share 84 16 8 7 == 4 && Jpeg.share (-84) 8 16 7 == -14

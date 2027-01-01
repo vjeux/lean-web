@@ -44,6 +44,9 @@ structure Member where
   dc : Nat
 deriving Repr, DecidableEq, Inhabited
 
+/-- Whether a table has no code at all, not even the one that none may use. So a segment without any table is said here (A.3, docs/spec-issues). -/
+def Codes.isEmpty (own : Codes) : Bool := own.counts.all (· = 0)
+
 /-- `ScanInfo` with `ScanMoreInfo`: the blocks before which a run of blocks without coefficients ends, and those with more runs of sixteen zeros at their end than they need. -/
 structure Scan where
   first : Nat
@@ -222,6 +225,13 @@ def zerosBefore (numbers : Nat → Int) (first last : Nat) : List (Nat × Nat ×
     if v = 0 then (all, zeros + 1) else ((first + i, zeros, v) :: all, 0)
   (all.reverse, zeros)
 
+/-- Ends a block of a progressive scan that has nothing but zeros left, or bits that wait.
+
+ISO/IEC 10918-1 has no band with the first coefficient and others. Files have it, and then no run goes on to the next block. -/
+def endOfBand (scan : Scan) (codes : Array (Nat × Nat)) (bits : Array Bool := #[]) : W Unit := do
+  modify fun w => { w with run := w.run + 1, codes := if w.run = 0 then codes else w.codes, waiting := w.waiting ++ bits }
+  if (← get).run = 0x7FFF || scan.first = 0 then endRun
+
 /-- One block of a scan. `at_` gives its coefficients in the order of a file, and `more` how many runs of sixteen zeros it has at its end that it doesn't need. -/
 def block (scan : Scan) (isProgressive : Bool) (component : Nat) (dc ac : Array (Nat × Nat)) (at_ : Nat → Int) (reset : Bool) (more : Nat) : W Unit := do
   if reset then endRun
@@ -242,7 +252,6 @@ def block (scan : Scan) (isProgressive : Bool) (component : Nat) (dc ac : Array 
   if scan.last < first then return
   -- The others lose bits towards 0.
   let v (k : Nat) : Int := (at_ k).tdiv shift
-  modify fun w => { w with codes := if w.run = 0 then ac else w.codes }
   if scan.high = 0 then
     let (all, left) := zerosBefore v first scan.last
     for (_, zeros, n) in all do
@@ -257,11 +266,7 @@ def block (scan : Scan) (isProgressive : Bool) (component : Nat) (dc ac : Array 
       symbol ac 0xF0
       left := left - 16
     if 0 < left then
-      if isProgressive then
-        modify fun w => { w with run := w.run + 1, codes := ac }
-        -- ISO/IEC 10918-1 has no band with the first coefficient and others. Files have it, and then no run goes on to the next block.
-        if (← get).run = 0x7FFF || scan.first = 0 then endRun
-      else symbol ac 0
+      if isProgressive then endOfBand scan ac else symbol ac 0
   else
     -- One more bit of each (G.1.2.3): numbers that are known already only get their bit.
     let isNew (k : Nat) : Bool := (v k).natAbs = 1
@@ -294,11 +299,8 @@ def block (scan : Scan) (isProgressive : Bool) (component : Nat) (dc ac : Array 
       for b in bits do put (if b then 1 else 0) 1
       bits := #[]
       zeros := zeros - 16
-    if 0 < zeros || !bits.isEmpty then
-      modify fun w => { w with run := w.run + 1, codes := ac, waiting := w.waiting ++ bits }
-      let w ← get
-      -- The run ends before it, or what waits, is too long for a decoder (G.1.2.3).
-      if w.run = 0x7FFF || w.waiting.size > 1000 - 63 then endRun
+    -- How many bits can wait has no bound here; a writer that ends its runs for it says so by the blocks where it does (`reset_point`).
+    if 0 < zeros || !bits.isEmpty then endOfBand scan ac bits
 
 /-- The coefficients of a component, 64 numbers for each block in the order of a file, and how many blocks there are across and down, with those that only fill. -/
 structure Component where
@@ -449,20 +451,27 @@ def Turn.write (own : Turn) (data : Data) (parts : Parts) (marker : Nat) : Excep
     return { own with quantization, factors, out := own.out ++ segment 0xDB content }
   if marker = 0xC4 then
     let (here, codes) ← some_ "A.3" (group own.codes (·.isLast))
+    -- One without a code stands for a segment that has no more tables.
+    let here := here.takeWhile (!·.isEmpty)
     let content := here.foldl (init := ByteArray.empty) fun out c =>
       let last := ((List.range 17).filter fun i => c.counts.getD i 0 ≠ 0).getLast?.getD 0
       let lengths := (List.range 16).map fun i => c.counts.getD (i + 1) 0 - if i + 1 = last then 1 else 0
       out ++ bytesOf ((if c.isAc then 16 + c.id else c.id) :: lengths ++ c.values.toList.take (lengths.foldl (· + ·) 0))
     let tables := here.foldl (init := own.tables) fun all c => all.setIfInBounds ((if c.isAc then 4 else 0) + c.id) (codesOf c)
     return { own with codes, tables, out := own.out ++ segment 0xC4 content }
-  if [0xC0, 0xC1, 0xC2, 0xC9, 0xCA].contains marker then
-    let components := (data.components.zip parts.components).toList.flatMap fun ((name, table), c) => [name, 16 * c.h + c.v, table]
+  -- These say that the data behind them have an arithmetic coding, which the box has nothing for (docs/spec-issues).
+  if marker = 0xC9 || marker = 0xCA then throw (.wrong "A.2")
+  if [0xC0, 0xC1, 0xC2].contains marker then
+    -- The box has the place of a table among its own, and a file the number that it has (docs/spec-issues).
+    let components := (data.components.zip parts.components).toList.flatMap fun ((name, table), c) => [name, 16 * c.h + c.v, (data.quantization.getD table default).index]
     let content := (ByteArray.empty.push 8) ++ two parts.height ++ two parts.width ++ bytesOf (data.components.size :: components)
     return { own with isProgressive := marker = 0xC2, out := own.out ++ segment marker content }
   if marker = 0xDA then
-    let scan ← some_ "A.6" own.scans.head?
-    let members := scan.members.toList.flatMap fun m => [(data.components.getD m.component default).1, 16 * m.dc + m.ac]
-    let head := segment 0xDA (bytesOf (scan.members.size :: members ++ [scan.first, scan.last, 16 * scan.high + scan.low]))
+    let said ← some_ "A.6" own.scans.head?
+    let members := said.members.toList.flatMap fun m => [(data.components.getD m.component default).1, 16 * m.dc + m.ac]
+    let head := segment 0xDA (bytesOf (said.members.size :: members ++ [said.first, said.last, 16 * said.high + said.low]))
+    -- A scan that isn't progressive has whole blocks, whatever its header says (docs/spec-issues).
+    let scan := if own.isProgressive then said else { said with first := 0, last := 63, low := 0, high := 0 }
     let table (i : Nat) : Array (Nat × Nat) := own.tables.getD i #[]
     match (scanData parts.width parts.height parts.components scan own.isProgressive own.interval (fun i => table i) (fun i => table (4 + i))).run
         { out := own.out ++ head, padding? := data.padding?, used := own.used } with
@@ -529,7 +538,6 @@ def partsOf (known : Known) (image : Image) (data : Data) : M Parts := do
   let raw := encodings.getD 0 default
   must "A.7" (raw.mode = 7 && raw.denominator == denominator)
   let factors (c : Nat) : Array Nat := let one := raw.raw.getD c default; (Array.range 64).map fun k => (one.samples.getD (zigzag.getD k 0) 0).toNat
-  let most := (List.range 3).foldl (init := (0, 0)) fun (a, b) c => (max a (header.chromaShift c).1, max b (header.chromaShift c).2)
   let components := (Array.range size).map fun i =>
     let c := channel i
     let (h, v) := header.chromaShift c
@@ -537,8 +545,9 @@ def partsOf (known : Known) (image : Image) (data : Data) : M Parts := do
     -- Without YCbCr the first coefficient has the 128 in it that JPEG takes away from each sample (A.6).
     let less := 1024 / (Int.ofNat (max 1 ((factors c).getD 0 1)))
     let numbers := if header.isYcbcr then numbers else (numbers.size / 64).fold (init := numbers) fun b _ all => all.modify (64 * b) (· - less)
-    ({ h := 1 <<< (most.1 - h), v := 1 <<< (most.2 - v), across := own.blocks.width >>> h, down := own.blocks.height >>> v, numbers } : Component)
-  let quantization := data.quantization.map fun q => ((List.range size).find? fun i => (data.components.getD i default).2 = q.index).map fun i => factors (channel i)
+    ({ h := 1 <<< (header.chromaFactor c).1, v := 1 <<< (header.chromaFactor c).2, across := own.blocks.width >>> h, down := own.blocks.height >>> v, numbers } : Component)
+  must "A.7" (data.components.all (·.2 < data.quantization.size))
+  let quantization := (Array.range data.quantization.size).map fun q => ((List.range size).find? fun i => (data.components.getD i default).2 = q).map fun i => factors (channel i)
   return { width := header.width, height := header.height, components, quantization }
 
 /-- The JPEG file that a file of JPEG XL has in it, if it has one. -/

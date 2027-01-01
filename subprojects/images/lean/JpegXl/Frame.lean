@@ -220,13 +220,16 @@ def lowGroupsDown (own : Header) : Nat := ceilDiv own.codedHeight (8 * own.group
 def groups (own : Header) : Nat := own.groupsAcross * own.groupsDown
 def lowGroups (own : Header) : Nat := own.lowGroupsAcross * own.lowGroupsDown
 
+/-- What `jpeg_upsampling` says of a channel: how many doublings there are, across and down. -/
+def chromaFactor (own : Header) (channel : Nat) : Nat × Nat := match own.chroma.getD channel 0 with | 1 => (1, 1) | 2 => (1, 0) | 3 => (0, 1) | _ => (0, 0)
+
+/-- The largest of them, by which the sizes of all channels are divided, rounding up. It can be more than any channel has fewer samples than another: where all three say the same. -/
+def chromaMost (own : Header) : Nat × Nat := (List.range 3).foldl (init := (0, 0)) fun (a, b) c => let (h, v) := own.chromaFactor c; (max a h, max b v)
+
 /-- By how many halvings a channel has fewer samples than another, across and down (F.2). A channel that has fewer is said by how many times fewer it has, and its size is that
 of the largest one divided by the most and multiplied by its own. -/
 def chromaShift (own : Header) (channel : Nat) : Nat × Nat :=
-  let factors (n : Nat) : Nat × Nat := match n with | 1 => (1, 1) | 2 => (1, 0) | 3 => (0, 1) | _ => (0, 0)
-  let all := own.chroma.map factors
-  let most := all.foldl (fun (a, b) (c, d) => (max a c, max b d)) (0, 0)
-  let one := all.getD channel (0, 0)
+  let (most, one) := (own.chromaMost, own.chromaFactor channel)
   (most.1 - one.1, most.2 - one.2)
 
 def isSubsampled (own : Header) : Bool := (List.range 3).any fun c => own.chromaShift c ≠ (0, 0)

@@ -28,6 +28,8 @@ def boxes (data : ByteArray) : (fuel i : Nat) → Except Stop (List Box × Bool)
     if data.size ≤ i then return ([], true)
     if data.size < i + 8 then return ([], false)
     let short := bigEndian data i 4
+    -- A file can also end in the long form of the size.
+    if short = 1 && data.size < i + 16 then return ([], false)
     let (size, header) := if short = 1 then (bigEndian data (i + 8) 8, 16) else (short, 8)
     if short = 0 then return ([{ type := letters data (i + 4), content := data.extract (i + 8) data.size }], true)
     if size < header then throw (.wrong "8")
@@ -54,13 +56,12 @@ def varint (data : ByteArray) : (fuel i shift : Nat) → Option (Nat × Nat)
     let (high, i) ← varint data fuel (i + 1) (shift + 7)
     return (low + high, i)
 
-/-- Table 9: how many ticks are how many seconds, and the frames. -/
+/-- Table 9: the numerator and the denominator of the seconds that a tick lasts, and the frames. -/
 def readIndex (data : ByteArray) : Except Stop ((Nat × Nat) × Array IndexEntry) := do
   let number (i : Nat) : Except Stop (Nat × Nat) := match varint data 9 i 0 with | some own => .ok own | none => .error (.wrong "9.8")
   let (count, i) ← number 0
-  let ticks := bigEndian data i 4
-  let seconds := bigEndian data (i + 4) 4
-  if seconds = 0 || data.size < i + 8 || data.size < count then throw (.wrong "9.8")
+  let (numerator, denominator) := (bigEndian data i 4, bigEndian data (i + 4) 4)
+  if denominator = 0 || data.size < i + 8 || data.size < count then throw (.wrong "9.8")
   let mut place := i + 8
   let mut first := 0
   let mut all := #[]
@@ -72,7 +73,7 @@ def readIndex (data : ByteArray) : Except Stop ((Nat × Nat) × Array IndexEntry
     all := all.push { first, ticks := length, frames }
     place := i
   if place ≠ data.size then throw (.wrong "9.8")
-  return ((ticks, seconds), all)
+  return ((numerator, denominator), all)
 
 /-- What a file has. -/
 structure File where
@@ -91,11 +92,22 @@ structure File where
   isWhole : Bool := true
 deriving Inhabited
 
+/-- What a box is by its type: that of its header, or for a compressed one the type that it says itself, by which it counts (9.7). One that is cut before it says it is only a compressed one. -/
+def Box.kind (own : Box) : Except Stop String := do
+  if own.type ≠ "brob" || own.content.size < 4 then return own.type
+  let type := letters own.content 0
+  if type = "brob" || type.startsWith "jxl" || type = "jbrd" then throw (.wrong "9.7")
+  return type
+
+/-- The types whose boxes are read here and can be compressed. Any other box is passed over whatever is in it (clause 5). -/
+def read_ : List String := ["Exif", "xml ", "jumb", "jhgm"]
+
 /-- A box that is compressed is the one that it says (9.7). -/
 def unpacked (own : Box) (most : Nat) : Except Stop Box := do
   if own.type ≠ "brob" then return own
-  let type := letters own.content 0
-  if own.content.size < 4 || type = "brob" || type.startsWith "jxl" || type = "jbrd" then throw (.wrong "9.7")
+  if own.content.size < 4 then throw (.wrong "9.7")
+  let type ← own.kind
+  if !read_.contains type then return { type, content := .empty }
   let content := Compression.Brotli.decode (own.content.extract 4 own.content.size) { output := some most }
   match content.ended with
   | .done => return { type, content := content.output }
@@ -112,7 +124,7 @@ def File.read (data : ByteArray) (most : Nat := 2 ^ 26) : Except Stop File := do
   if data.size < 32 then throw .short
   if data.extract 12 32 ≠ fileType then throw (.wrong "9.2")
   let (all, isWhole) ← boxes data data.size 32
-  let packed := all.map (·.type)
+  let packed ← all.mapM Box.kind
   let once (type clause : String) : Except Stop Unit := if 1 < packed.count type then throw (.wrong clause) else return ()
   once "jxll" "9.3"
   once "jxlc" "9.9"

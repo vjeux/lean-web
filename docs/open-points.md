@@ -776,6 +776,7 @@ Where the texts that `subprojects/images/` follows (spec 066) leave a decoder wi
 | T.872 §6.5.2, what stands between the identifier of a profile's segment and the profile | The profile follows at once, and several segments are put one behind the other | The ICC's own specification (ICC.1:2010, §B.4) has two bytes there, the number of a piece and how many there are, and libjpeg-turbo reads these | The ICC's numbers where every piece has right ones, and else the text's rule: all bytes of the pieces as they come (`Files.joined`) |
 | T.872 §6.5.3, a transform of Adobe's segment that does not go with the number of components | Nothing | ? | The image has no colors (`Files.colors?`) |
 | ISO/IEC 18181-1 §D.3.5, a sample of floating point with the greatest exponent | Its value is not said | ? | The number that the bits are if this exponent is as any other, twice as large as with the one below (`JpegXl.Depth.real`) |
+| ISO/IEC 18181-1 §G.2.4, a block whose multiplier is less than 1 | Nothing | 1 (`jxl-rs`, `libjxl`) | The same (`JpegXl.Blocks.readMetadata`) |
 | ISO/IEC 18181-1 §C.2.5, a number of ANS shares that repeat beyond the last token | Nothing | ? | The stream is wrong (`JpegXl.shares`) |
 | ISO/IEC 18181-2 §9.12, a scan of a packed JPEG file with a restart interval of 0 | Nothing | The same (`libjxl`) | It has no marks |
 | GIF89a §23, a method of disposal from 4 to 7 | They are to be defined | ? | The graphic stays, as if the file said nothing of it |

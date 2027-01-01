@@ -15,6 +15,7 @@ DecompressionStream::DecompressionStream/1 ba41fa6f8306647b images
 DeflateTransformer::Deflate/1 14208c50f13c6b4c images
 DeflateTransformer::DeflateTransformer/1 26e5250407dbf533 images
 DeflateTransformer::Flush/1 57fff2f41515c074 images
+DeflateTransformer::Transform/1 89e18e08c94a7668 images
 DeflateTransformer::kBufferSize/1 c632b51a48ed473e images
 END_BLOCK/1 421e533c9c6a9ab5 images
 FINISH_STATE/1 8bb44a8689cc1f23 images
@@ -28,11 +29,13 @@ InflateTransformer::EnqueueBuffers/1 ce0fcb4e497bfd62 images
 InflateTransformer::Flush/1 4afbbefde1419fda images
 InflateTransformer::Inflate/1 567c2d1d2d00df3b images
 InflateTransformer::InflateTransformer/1 54f8338bdc97f8d0 images
+InflateTransformer::Transform/1 bc10966358011a0c images
 InflateTransformer::kBufferSize/1 afb7924fdfe78e44 images
 LENGTH_CODES/1 4d5b40abdcfe1e6a images
 LITERALS/1 d4bbf3ff1d3ca921 images
 L_CODES/1 425cfd1cd0b91682 images
 Len/1 89f5988a16b7b5bf images
+LookupCompressionFormat/1 77037e10b71674d1 images
 MAX_BITS/1 fe0fdd416f4def2d images
 MAX_BL_BITS/1 7c3a20fce926d6a0 images
 MAX_DIST/1 4d5f846d7b9a6ddb images
