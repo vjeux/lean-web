@@ -69,9 +69,14 @@ fn read_public(text: &str, entries: &[Entry]) -> Result<Vec<String>> {
     Ok(strings.into_keys().collect())
 }
 
-/// Where a public string stands by itself in a text, as places in the lowercase of the text.
+/// Where a public string stands by itself in a text, as places in the lowercase of the text. One that ends with `*` is how names begin,
+/// and they go on from it.
 fn places(public: &str, text: &str) -> Vec<Range<usize>> {
-    let alone = text.match_indices(public).filter(|(at, found)| stands_alone(text, *at..at + found.len()));
+    let (public, goes_on) = public.strip_suffix('*').map_or((public, false), |beginning| (beginning, true));
+    let alone = text.match_indices(public).filter(|(at, found)| {
+        let end = at + found.len();
+        begins_there(text, *at) && (goes_on || ends_there(text, end))
+    });
     alone
         .map(|(at, found)| {
             let start = text[..at].to_lowercase().len();
@@ -80,14 +85,22 @@ fn places(public: &str, text: &str) -> Vec<Range<usize>> {
         .collect()
 }
 
-/// Whether nothing around a place continues the name or the address in it: `a/b` does not stand by
-/// itself in `a/b-c`, `a/b/c` or `x.a/b`. It may end a sentence.
-fn stands_alone(text: &str, place: Range<usize>) -> bool {
-    let continues = |c: char| c.is_alphanumeric() || matches!(c, '-' | '_' | '%');
-    let before = text[..place.start].chars().next_back();
-    let mut after = text[place.end..].chars();
+/// Whether a character continues a name or an address.
+fn continues(c: char) -> bool {
+    c.is_alphanumeric() || matches!(c, '-' | '_' | '%')
+}
+
+/// Whether nothing in front of a place belongs to the name or the address in it: `a/b` does not begin in `x.a/b`.
+fn begins_there(text: &str, start: usize) -> bool {
+    !text[..start].chars().next_back().is_some_and(|c| continues(c) || c == '.')
+}
+
+/// Whether nothing behind a place belongs to the name or the address in it: `a/b` does not end in `a/b-c` or
+/// `a/b/c`. It may end a sentence.
+fn ends_there(text: &str, end: usize) -> bool {
+    let mut after = text[end..].chars();
     let next = after.next().filter(|c| !matches!(c, '.' | '/')).or_else(|| after.next());
-    !before.is_some_and(|c| continues(c) || c == '.') && !next.is_some_and(continues)
+    !next.is_some_and(continues)
 }
 
 pub fn public_check(repo: &Repo, args: &Args) -> Result<Verdict> {
@@ -296,6 +309,33 @@ mod tests {
             let (findings, through) = check(&entries, &public, &lines(line));
             assert_eq!((findings.len(), through.values().sum::<usize>()), (found, passed), "in `{line}`");
         }
+    }
+
+    /// spec 003 FR9: one that ends with `*` is how the names of something public begin. What goes on from it passes, but
+    /// for what is private in that, and nothing else does: not the same word elsewhere, and no name that only ends so.
+    #[test]
+    fn the_beginning_of_public_names_lets_them_pass() {
+        let entries = parse_list("acme\n<lab>\n");
+        let public = read_public("\"json::acme*\" = \"a namespace of a public library\"", &entries).unwrap();
+        for (line, found, passed) in [
+            ("json::acme", 0, 1),
+            ("result<json::acme::value>", 0, 1),
+            ("json::acme_value and json::acme-2", 0, 2),
+            // What is private in what goes on, or beside it.
+            ("json::acme::acme", 1, 1),
+            ("json::acme/lab", 1, 1),
+            ("acme::value", 1, 0),
+            // Another name that ends so, and another way to write it.
+            ("my_json::acme::value", 1, 0),
+            ("x.json::acme::value", 1, 0),
+            ("json_acme_value", 1, 0),
+            ("Json::acme::value", 1, 0),
+        ] {
+            let (findings, through) = check(&entries, &public, &lines(line));
+            assert_eq!((findings.len(), through.values().sum::<usize>()), (found, passed), "in `{line}`");
+        }
+        // It says something beside the entry too.
+        assert!(read_public("\"acme*\" = \"we like it\"", &entries).is_err());
     }
 
     /// spec 003 FR9, FR16: a public string has a reason, and cannot be an entry of the list itself, which it

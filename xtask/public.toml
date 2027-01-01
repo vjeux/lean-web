@@ -2,8 +2,17 @@
 # each with why: `"<string>" = "<reason>"`, one per line. `cargo xtask public-check` lets a match pass
 # only when it is inside one of these, written exactly so and standing by itself: the entry stays in
 # force everywhere else, `a/b` does not let `a/b-c` or `a/b/c` pass, and a string that is no more than
-# an entry of the list is refused.
+# an entry of the list is refused. One that ends with `*` is how names begin, and lets them go on: `a::b*`
+# lets `a::b::c` pass, and neither `x_a::b` nor an entry in what goes on.
 
 "github.com/facebook/react" = "React's repository before it moved to github.com/react/react; external.toml named it in the commit that pinned React (spec 003 FR7)"
 "facebook/zstd" = "Zstandard's public reference repository, github.com/facebook/zstd, whose test files spec 062 FR15 names"
 "OAuth, Facebook" = "a sentence of RFC 8827 on identity (section 7) names two technologies of the web as examples, and the marks of the text quote its sentences (spec 069)"
+"Neither the name Facebook, nor Meta" = "the license of Zstandard, whose header spec-data/node-source reads, names both (spec 003 FR7)"
+"simdjson::ondemand*" = "a namespace of simdjson, github.com/simdjson/simdjson, which Node is built with; this and the names below are of its parts, as C++ writes them and as Lean does (spec 021 FR25)"
+"simdjson::fallback::ondemand*" = "the same for a processor without a faster way"
+"simdjson_fallback_ondemand*" = "the same as a name in Lean"
+"outside.simdjson.simdjson_fallback_ondemand*" = "the same where a library outside of Node's own code is asked"
+"size_of_simdjson_fallback_ondemand*" = "how much memory such an object takes"
+"ondemand.parser*" = "the parser of that namespace"
+"at_ondemand_parser*" = "where the fields of that parser are in memory"
