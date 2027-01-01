@@ -44,9 +44,9 @@ def ofProfile (p : Profile) : Option (Thunk (Option Zoned)) := match p.timeZones
   | .javascriptcore => some javascriptcore
 
 /-- What a profile answers about time zones: nothing when it has UTC alone, and that it cannot when its database is not sound. -/
-def answers (p : Profile) : Answers := match ofProfile p with
-  | none => fun _ _ _ => none
-  | some zones => fun operation args σ =>
+def answers (p : Profile) : Answers := fun operation args σ => match ofProfile p with
+  | none => none
+  | some zones =>
     if isAsked operation then match zones.get with
       | some zones => { zones with system := p.timeZone }.answers operation args σ
       | none => some (.error operation)
