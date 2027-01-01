@@ -1,0 +1,397 @@
+# Messages between windows (§9.3.3) and ports (§9.4), on channels (§9.5), and their event (§9.1).
+#
+# A port message queue is a task source of its own, which the host has (`lean/Web/State.lean`, `mail`): it knows a queue by its port. Whether the queue is enabled and whether the port has been shipped are fields of the port here,
+# and the host is told of them with each task, and when they change.
+
+# The event (§9.1).
+
+prose dom-messageevent-data: The `data` attribute must return the value it was initialized to.
+
+  fields MessageEvent
+    [[data]]: anything default null
+
+prose concept-messageevent-origin: Each `MessageEvent` has an origin (an origin, a string, or null), initially null.
+
+  fields MessageEvent
+    [[origin]]: (null | String | opaque origin | tuple origin) default null
+
+prose dom-messageevent-lasteventid: The `lastEventId` attribute must return the value it was initialized to.
+
+  fields MessageEvent
+    [[lastEventId]]: String default ""
+
+prose dom-messageevent-source: The `source` attribute must return the value it was initialized to.
+
+  fields MessageEvent
+    [[source]]: (null | Object) default null
+
+prose dom-messageevent-ports: The `ports` attribute must return the value it was initialized to.
+
+  fields MessageEvent
+    [[ports]]: (List | Object) default « »
+
+helper dom-messageevent-data: “must return the value it was initialized to”
+
+  operation get MessageEvent.data(thisObject)
+    return thisObject.[[data]]
+
+clause the-messageevent-interface:dom-messageevent-origin-2: The `origin` getter steps are:
+
+  operation get MessageEvent.origin(thisObject)
+    if IsAnOrigin(thisObject.[[origin]]) is true then return SerializationOfAnOrigin(thisObject.[[origin]])
+    if thisObject.[[origin]] is null then return ""
+    return thisObject.[[origin]]
+
+helper dom-messageevent-lasteventid: “must return the value it was initialized to”
+
+  operation get MessageEvent.lastEventId(thisObject)
+    return thisObject.[[lastEventId]]
+
+helper dom-messageevent-source: “must return the value it was initialized to”
+
+  operation get MessageEvent.source(thisObject)
+    return thisObject.[[source]]
+
+helper dom-messageevent-ports: “must return the value it was initialized to”. What an event is initialized with is a sequence when a program makes it, and a frozen array when the steps below do. An attribute of type `FrozenArray<T>` gives the same array each time
+
+  operation get MessageEvent.ports(thisObject)
+    if thisObject.[[ports]] is a List then set thisObject.[[ports]] = ! CreateAFrozenArray(thisObject.[[ports]], TheIDLType("MessagePort"))
+    return thisObject.[[ports]]
+
+helper concept-messageevent-origin: “Objects implementing the `MessageEvent` interface's extract an origin steps are to return this's origin if it is an origin; otherwise null”, which `Origin.from()` asks for
+
+  operation extract an origin of MessageEvent(thisObject)
+    if IsAnOrigin(thisObject.[[origin]]) is true then return thisObject.[[origin]] else return null
+
+prose dom-messageevent-initmessageevent: The `initMessageEvent`(_type_, _bubbles_, _cancelable_, _data_, _origin_, _lastEventId_, _source_, _ports_) method must initialize the event in a manner analogous to the similarly-named `initEvent()` method.
+
+  operation MessageEvent.initMessageEvent(thisObject, type, bubbles, cancelable, data, origin, lastEventId, source, ports)
+    if thisObject.[[dispatch flag]] is true then return ~unused~
+    perform InitializeEvent(thisObject, type, bubbles, cancelable)
+    set thisObject.[[data]] = data
+    set thisObject.[[origin]] = origin
+    set thisObject.[[lastEventId]] = lastEventId
+    set thisObject.[[source]] = source
+    set thisObject.[[ports]] = ports
+
+# Messages between windows (§9.3.3).
+
+clause window-post-message-steps: The window post message steps, given a _targetWindow_, _message_, and _options_, are as follows:
+
+  operation WindowPostMessageSteps(targetWindow, message, options): normal | throw
+    let targetRealm = targetWindow.[[Realm]]
+    let incumbentSettings = TheIncumbentSettingsObject()
+    let targetOrigin = options["targetOrigin"]
+    if targetOrigin is "/" then set targetOrigin = incumbentSettings.[[origin]].()
+    else if targetOrigin is not "*" then
+      let parsedURL = URLParser(targetOrigin)
+      if parsedURL is ~failure~ then return ThrowCompletion(NewDOMException("SyntaxError"))
+      set targetOrigin = OriginOfURL(parsedURL)
+    let transfer = options["transfer"]
+    let serializeWithTransferResult = ? StructuredSerializeWithTransfer(message, transfer)
+    perform QueueAGlobalTask(~posted message task source~, targetWindow, closure())
+      if targetOrigin is not "*" and SameOrigin(targetWindow.[[associated Document]].[[origin]], targetOrigin) is false then return ~unused~
+      let origin = incumbentSettings.[[origin]].()
+      let source = GlobalObjectOf(incumbentSettings).[[Realm]].[[GlobalEnv]].[[GlobalThisValue]]
+      let deserialized = Completion(StructuredDeserializeWithTransfer(serializeWithTransferResult, targetRealm)); if deserialized is a throw then perform FireAnEvent("messageerror", targetWindow, TheInterface("MessageEvent"), Record { [[origin]]: origin, [[source]]: source }); return ~unused~ else let deserializeRecord = deserialized.[[Value]]
+      let messageClone = deserializeRecord.[[Deserialized]]
+      let newPorts = AFrozenArrayOfThePorts(deserializeRecord.[[TransferredValues]])
+      perform FireAnEvent("message", targetWindow, TheInterface("MessageEvent"), Record { [[origin]]: origin, [[source]]: source, [[data]]: messageClone, [[ports]]: newPorts })
+
+prose dom-window-postmessage-options: The `Window` interface's `postMessage`(_message_, _options_) method steps are to run the window post message steps given this, _message_, and _options_.
+
+  operation Window.postMessageWithOptions(thisObject, message, options): normal(anything) | throw
+    perform ? WindowPostMessageSteps(thisObject, message, options)
+
+prose dom-window-postmessage: The `Window` interface's `postMessage`(_message_, _targetOrigin_, _transfer_) method steps are to run the window post message steps given this, _message_, and «[ *"targetOrigin"* → _targetOrigin_, *"transfer"* → _transfer_ ]».
+
+  operation Window.postMessage(thisObject, message, targetOrigin, transfer): normal(anything) | throw
+    perform ? WindowPostMessageSteps(thisObject, message, MapOf(« "targetOrigin", targetOrigin », « "transfer", transfer »))
+
+# A channel (§9.4.2).
+
+prose port-1: A `MessageChannel` object has an associated port 1 and an associated port 2, both `MessagePort` objects.
+
+  fields MessageChannel
+    [[port 1]]: Object
+
+prose port-2: A `MessageChannel` object has an associated port 1 and an associated port 2, both `MessagePort` objects.
+
+  fields MessageChannel
+    [[port 2]]: Object
+
+clause dom-messagechannel: The `new MessageChannel()` constructor steps are:
+
+  operation new MessageChannel(thisObject)
+    set thisObject.[[port 1]] = NewObject(TheInterface("MessagePort"), thisObject.[[Realm]])
+    set thisObject.[[port 2]] = NewObject(TheInterface("MessagePort"), thisObject.[[Realm]])
+    perform Entangle(thisObject.[[port 1]], thisObject.[[port 2]])
+
+prose dom-messagechannel-port1: The `port1` getter steps are to return this's port 1.
+
+  operation get MessageChannel.port1(thisObject)
+    return thisObject.[[port 1]]
+
+prose dom-messagechannel-port2: The `port2` getter steps are to return this's port 2.
+
+  operation get MessageChannel.port2(thisObject)
+    return thisObject.[[port 2]]
+
+# A port (§9.4.4).
+
+prose message-event-target: Each `MessagePort` object has a message event target (a `MessageEventTarget`), to which the `message` and `messageerror` events are dispatched. Unless otherwise specified, it defaults to the `MessagePort` object itself.
+
+  fields MessagePort
+    [[message event target]]: (~itself~ | Object) default ~itself~
+
+helper message-event-target: “Unless otherwise specified, it defaults to the `MessagePort` object itself”
+
+  operation TheMessageEventTargetOf(port)
+    if port.[[message event target]] is ~itself~ then return port else return port.[[message event target]]
+
+prose port-message-queue: Each `MessagePort` object can be entangled with another (a symmetric relationship). Each `MessagePort` object also has a task source called the port message queue, initially empty. A port message queue can be enabled or disabled, and is initially disabled.
+
+  fields MessagePort
+    [[entangled port]]: (null | Object) default null
+
+helper port-message-queue: “A port message queue can be enabled or disabled, and is initially disabled.” And a transferable object has an internal slot [[Detached]] (§2.7.2)
+
+  fields MessagePort
+    [[port message queue is enabled]]: Boolean default false
+    [[Detached]]: Boolean default false
+
+prose has-been-shipped: A `MessagePort` also has a has been shipped flag, which must initially be false.
+
+  fields MessagePort
+    [[has been shipped]]: Boolean default false
+
+helper port-message-queue: the port that a port is entangled with, or null for none
+
+  operation ThePortEntangledWith(port)
+    return port.[[entangled port]]
+
+helper port-message-queue: “enable _port_'s port message queue, if it is not already enabled”: once enabled, a port can never be disabled again
+
+  operation EnableThePortMessageQueue(port)
+    if port.[[port message queue is enabled]] is true then return ~unused~
+    set port.[[port message queue is enabled]] = true
+    perform ThePortMessageQueueIsEnabled(port)
+
+helper has-been-shipped: “Set _port_'s has been shipped flag to true”: from then on its port message queue is a task source for the event loop, and not the unshipped port message queue
+
+  operation ShipAPort(port)
+    set port.[[has been shipped]] = true
+    perform ThePortHasBeenShipped(port)
+
+clause entangle: When the user agent is to entangle two `MessagePort` objects, it must run the following steps:
+
+  operation Entangle(a, b)
+    perform TakeAPortFromItsChannel(a); perform TakeAPortFromItsChannel(b)
+    set a.[[entangled port]] = b; set b.[[entangled port]] = a
+
+helper entangle#1: “If one of the ports is already entangled, then disentangle it and the port that it was entangled with.” No event is fired for that: the disentangle steps are for “a `MessagePort` _initiatorPort_ which initiates disentangling”
+
+  operation TakeAPortFromItsChannel(port)
+    if port.[[entangled port]] is null then return ~unused~
+    set port.[[entangled port]].[[entangled port]] = null
+    set port.[[entangled port]] = null
+
+clause disentangle: The disentangle steps, given a `MessagePort` _initiatorPort_ which initiates disentangling, are as follows:
+
+  operation DisentangleSteps(initiatorPort): normal | throw
+    let otherPort = initiatorPort.[[entangled port]]
+    assert otherPort is an Object
+    perform TakeAPortFromItsChannel(initiatorPort)
+    perform FireAnEvent("close", otherPort, TheInterface("Event"), Record {  })
+
+clause transferMessagePort: `MessagePort` objects are transferable objects. Their transfer steps, given _value_ and _dataHolder_, are:
+
+  operation TransferStepsOfMessagePort(value, dataHolder)
+    where called("transfer steps of MessagePort")
+    perform ShipAPort(value)
+    set dataHolder.[[PortMessageQueue]] = value
+    if ThePortEntangledWith(value) is not null then
+      let remotePort = ThePortEntangledWith(value); perform ShipAPort(remotePort)
+      set dataHolder.[[RemotePort]] = remotePort
+    else set dataHolder.[[RemotePort]] = null
+
+clause message-ports:transfer-receiving-steps: Their transfer-receiving steps, given _dataHolder_ and _value_, are:
+
+  operation TransferReceivingStepsOfMessagePort(dataHolder, value)
+    where called("transfer-receiving steps of MessagePort")
+    perform ShipAPort(value)
+    perform MoveTheTasksToThePort(dataHolder.[[PortMessageQueue]], value)
+    if dataHolder.[[RemotePort]] is not null then perform Entangle(dataHolder.[[RemotePort]], value)
+
+helper message-ports:transfer-receiving-steps#2: “Move all the tasks …, if _value_'s relevant global object is a `Window`, associating the moved tasks with _value_'s relevant global object's associated `Document`”. A queue is known by its port here
+
+  operation MoveTheTasksToThePort(port, value)
+    let tasks = MoveTheTasksOfAPort(port, value)
+    for each task in tasks do set task.[[port]] = value
+    if value.[[Realm]].[[GlobalObject]] is an Object with slot [[Window]] then
+      for each task in tasks do set task.[[document]] = value.[[Realm]].[[GlobalObject]].[[associated Document]]
+
+helper transferMessagePort#2: what goes on its way in place of a port that is transferred: it has the port's messages and the other side of the channel, and no program can reach it. Only the correction `ports-on-their-way` asks for it
+
+  operation WhatGoesOnItsWay(port)
+    let carrier = NewObject(TheInterface("MessagePort"), port.[[Realm]])
+    set carrier.[[has been shipped]] = true
+    perform MoveTheTasksToThePort(port, carrier)
+    if ThePortEntangledWith(port) is not null then perform Entangle(ThePortEntangledWith(port), carrier)
+    return carrier
+
+clause message-port-post-message-steps: The message port post message steps, given _sourcePort_, _targetPort_, _message_, and _options_ are as follows:
+
+  operation MessagePortPostMessageSteps(sourcePort, targetPort, message, options): normal | throw
+    let transfer = options["transfer"]
+    if transfer contains sourcePort then return ThrowCompletion(NewDOMException("DataCloneError"))
+    let doomed = false
+    if targetPort is not null and transfer contains targetPort then set doomed = true
+    let serializeWithTransferResult = ? StructuredSerializeWithTransfer(message, transfer)
+    if targetPort is null or doomed is true then return ~unused~
+    perform AddATaskToThePortMessageQueue(targetPort, closure(task))
+      let finalTargetPort = task.[[port]]
+      let messageEventTarget = TheMessageEventTargetOf(finalTargetPort)
+      let targetRealm = finalTargetPort.[[Realm]]
+      let deserialized = Completion(StructuredDeserializeWithTransfer(serializeWithTransferResult, targetRealm)); if deserialized is a throw then perform FireAnEvent("messageerror", messageEventTarget, TheInterface("MessageEvent"), Record {  }); return ~unused~ else let deserializeRecord = deserialized.[[Value]]
+      let messageClone = deserializeRecord.[[Deserialized]]
+      let newPorts = AFrozenArrayOfThePorts(deserializeRecord.[[TransferredValues]])
+      perform FireAnEvent("message", messageEventTarget, TheInterface("MessageEvent"), Record { [[data]]: messageClone, [[ports]]: newPorts })
+
+helper message-port-post-message-steps#7.6: “a new frozen array consisting of all `MessagePort` objects in _values_, if any, maintaining their relative order”
+
+  operation AFrozenArrayOfThePorts(values)
+    let ports = all value in values satisfying (value is an Object with slot [[MessagePort]])
+    return ! CreateAFrozenArray(ports, TheIDLType("MessagePort"))
+
+helper message-port-post-message-steps#7: “Add a task that runs the following steps to the port message queue of _targetPort_”. Its steps are given the task, which says in whose queue it is, and make their objects in the realm of that port
+
+  operation AddATaskToThePortMessageQueue(targetPort, steps)
+    let task = #newRecord(~task~)
+    set task.[[port]] = targetPort
+    set task.[[source]] = ~port message queue~
+    set task.[[steps]] = steps(perform RunStepsInARealm(task.[[port]].[[Realm]], steps(perform steps.(task))))
+    let global = targetPort.[[Realm]].[[GlobalObject]]
+    if global is an Object with slot [[Window]] then set task.[[document]] = global.[[associated Document]] else set task.[[document]] = null
+    set task.[[script evaluation environment settings object set]] = « »
+    perform AddToThePortMessageQueue(targetPort, task, targetPort.[[port message queue is enabled]], targetPort.[[has been shipped]])
+
+clause dom-messageport-postmessage-options: The `postMessage`(_message_, _options_) method steps are:
+
+  operation MessagePort.postMessageWithOptions(thisObject, message, options): normal(anything) | throw
+    let targetPort = ThePortEntangledWith(thisObject)
+    perform ? MessagePortPostMessageSteps(thisObject, targetPort, message, options)
+
+clause dom-messageport-postmessage: The `postMessage`(_message_, _transfer_) method steps are:
+
+  operation MessagePort.postMessage(thisObject, message, transfer): normal(anything) | throw
+    let targetPort = ThePortEntangledWith(thisObject)
+    let options = MapOf(« "transfer", transfer »)
+    perform ? MessagePortPostMessageSteps(thisObject, targetPort, message, options)
+
+prose dom-messageport-start: The `start()` method steps are to enable this's port message queue, if it is not already enabled.
+
+  operation MessagePort.start(thisObject)
+    perform EnableThePortMessageQueue(thisObject)
+
+clause dom-messageport-close: The `close()` method steps are:
+
+  operation MessagePort.close(thisObject): normal(anything) | throw
+    set thisObject.[[Detached]] = true
+    if ThePortEntangledWith(thisObject) is not null then perform ? DisentangleSteps(thisObject)
+
+helper dom-messageport-start: “The first time a `MessagePort` object's `onmessage` IDL attribute is set, the port's port message queue must be enabled, as if the `start()` method had been called.”
+
+  operation set MessageEventTarget.onmessage(thisObject, givenValue): normal(anything) | throw
+    if thisObject is an Object with slot [[MessagePort]] then perform EnableThePortMessageQueue(thisObject)
+    return ? SetAnEventHandlerIDLAttribute("onmessage", thisObject, givenValue)
+
+helper dom-messageport-start: an attribute with steps of its own for setting it has them for getting it, too: those of every event handler
+
+  operation get MessageEventTarget.onmessage(thisObject): normal(anything) | throw
+    return ? TheValueOfAnEventHandlerIDLAttribute("onmessage", thisObject)
+
+# What other texts ask of a port: “Add a handler for _port_'s `message` event with the following steps” (Streams §8.2).
+
+helper message-event-target: a listener for the events of a port whose steps are a text's own, and no program's
+
+  operation AddAHandler(port, type, steps)
+    let run = closure(event)
+      let result = Completion(steps.(event)); if result is a throw then return result
+      return undefined
+    let function = CreateBuiltinFunction(run, 1, "", « », port.[[Realm]])
+    let callback = Record { [[object]]: function, [[callback context]]: port.[[Realm]].[[HostDefined]], [[type]]: TheInterface("EventListener").[[type]] }
+    perform AddAnEventListener(port, event listener { [[type]]: type, [[callback]]: callback, [[capture]]: false, [[passive]]: null, [[once]]: false, [[signal]]: null, [[removed]]: false })
+
+# Messages to all who listen to a name (§9.5).
+
+prose channel-name: A `BroadcastChannel` object has a channel name and a closed flag.
+
+  fields BroadcastChannel
+    [[channel name]]: String default ""
+
+prose concept-broadcastchannel-closed: A `BroadcastChannel` object has a channel name and a closed flag.
+
+  fields BroadcastChannel
+    [[closed flag]]: Boolean default false
+
+clause dom-broadcastchannel: The `new` `BroadcastChannel`(_name_) constructor steps are:
+
+  operation new BroadcastChannel(thisObject, name)
+    set thisObject.[[channel name]] = name
+    set thisObject.[[closed flag]] = false
+
+prose dom-broadcastchannel-name: The `name` getter steps are to return this's channel name.
+
+  operation get BroadcastChannel.name(thisObject)
+    return thisObject.[[channel name]]
+
+prose dom-broadcastchannel-close: The `close()` method steps are to set this's closed flag to true.
+
+  operation BroadcastChannel.close(thisObject)
+    set thisObject.[[closed flag]] = true
+
+prose eligible-for-messaging: A `BroadcastChannel` object is said to be eligible for messaging when its relevant global object is either:
+
+  operation IsEligibleForMessaging(broadcastChannelObject)
+    let global = broadcastChannelObject.[[Realm]].[[GlobalObject]]
+    if global is an Object with slot [[Window]] then return IsFullyActive(global.[[associated Document]])
+    if global.[[closing]] is false and IsSuspendable(global) is false then return true
+    return false
+
+prose dom-workerglobalscope-closing: Each `WorkerGlobalScope` object has a closing flag, which must be initially false, but which can get set to true by the algorithms in the processing model section below.
+
+  fields WorkerGlobalScope
+    [[closing]]: Boolean default false
+
+helper dom-broadcastchannel-postmessage#6: the `BroadcastChannel` objects of an agent, in the order in which they were made. A list of all of them isn't named by the text, and nothing else asks for it
+
+  fields agent
+    [[broadcast channels]]: List default « »
+
+helper dom-broadcastchannel-postmessage#6: one is in the list of its agent as soon as there is one
+
+  operation initial BroadcastChannel(channel)
+    #append(channel, #agentRecord().[[broadcast channels]])
+
+clause dom-broadcastchannel-postmessage: The `postMessage`(_message_) method steps are:
+
+  operation BroadcastChannel.postMessage(thisObject, message): normal(anything) | throw
+    if IsEligibleForMessaging(thisObject) is false then return ~unused~
+    if thisObject.[[closed flag]] is true then return ThrowCompletion(NewDOMException("InvalidStateError"))
+    let serialized = ? StructuredSerialize(message)
+    let sourceOrigin = thisObject.[[Realm]].[[HostDefined]].[[origin]].()
+    let sourceStorageKey = ObtainAStorageKeyForNonStoragePurposes(thisObject.[[Realm]].[[HostDefined]])
+    let destinations = all channel in #agentRecord().[[broadcast channels]] satisfying (IsEligibleForMessaging(channel) is true and StorageKeyEquals(ObtainAStorageKeyForNonStoragePurposes(channel.[[Realm]].[[HostDefined]]), sourceStorageKey) is true and channel.[[channel name]] is thisObject.[[channel name]])
+    perform RemoveItem(thisObject, destinations)
+    set destinations = InCreationOrder(destinations)
+    for each destination in destinations do perform QueueAGlobalTask(~DOM manipulation task source~, destination.[[Realm]].[[GlobalObject]], closure())
+      if destination.[[closed flag]] is true then return ~unused~
+      let targetRealm = destination.[[Realm]]
+      let deserialized = Completion(StructuredDeserialize(serialized, targetRealm)); if deserialized is a throw then perform FireAnEvent("messageerror", destination, TheInterface("MessageEvent"), Record { [[origin]]: sourceOrigin }); return ~unused~ else let data = deserialized.[[Value]]
+      perform FireAnEvent("message", destination, TheInterface("MessageEvent"), Record { [[data]]: data, [[origin]]: sourceOrigin })
+
+helper dom-broadcastchannel-postmessage#8: “all `BroadcastChannel` objects whose relevant agents are the same are sorted in creation order, oldest first”: as they stand in the list of their agent
+
+  operation InCreationOrder(channels)
+    return all channel in #agentRecord().[[broadcast channels]] satisfying (channels contains channel)

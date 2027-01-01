@@ -9,6 +9,8 @@ CanvasImageData.createImageData#2: CanvasImageData.createImageDataOfDomContext2d
 CanvasImageData.putImageData#2: CanvasImageData.putImageDataWithADirtyRectangle
 CanvasTransform.setTransform#2: CanvasTransform.setTransformOfDomContext2dSettransformMatrix
 CanvasUserInterface.drawFocusIfNeeded#2: CanvasUserInterface.drawFocusIfNeededOfDomContext2dDrawfocusifneededPathElement
+MessagePort.postMessage#2: MessagePort.postMessageWithOptions
+Window.postMessage#2: Window.postMessageWithOptions
 WindowOrWorkerGlobalScope.createImageBitmap: CreateAnImageBitmap
 WindowOrWorkerGlobalScope.createImageBitmap#2: CreateAnImageBitmap
 deserialization steps of ImageBitmap: TheImageBitmapInterfaceDeserializationSteps
@@ -21,6 +23,8 @@ serialization steps of ImageData: TheImageDataInterfaceSerializationSteps
 set HTMLInputElement.formEnctype: set HTMLButtonElement.formEnctype
 set HTMLInputElement.formMethod: set HTMLButtonElement.formMethod
 transfer steps of ImageBitmap: TheImageBitmapInterfaceTransferSteps
+transfer steps of MessagePort: TransferStepsOfMessagePort
 transfer steps of OffscreenCanvas: TheTransferStepsOfOffscreenCanvas
 transfer-receiving steps of ImageBitmap: TheImageBitmapInterfaceTransferReceivingSteps
+transfer-receiving steps of MessagePort: TransferReceivingStepsOfMessagePort
 transfer-receiving steps of OffscreenCanvas: TheTransferReceivingStepsOfOffscreenCanvas

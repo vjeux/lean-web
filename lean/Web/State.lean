@@ -35,6 +35,19 @@ structure Task (M : Model) extends Work M where
   /-- how many pieces of work there were before it -/
   made   : Nat
 
+/-- The port message queue that a task is in (HTML §9.4.4), known by its port. Whether the queue is enabled and whether its port has been shipped stand here with each task, so that a port without one leaves nothing in the state. -/
+structure Mailbox where
+  port    : Ref
+  enabled : Bool
+  shipped : Bool
+deriving DecidableEq
+
+/-- A task in the port message queue of a `MessagePort`. -/
+structure Letter (M : Model) extends Work M where
+  box  : Mailbox
+  /-- how many pieces of work there were before it -/
+  made : Nat
+
 /-- What steps that run in parallel wait for. -/
 inductive Waiting where
   /-- “run steps after a timeout” (HTML §8.7): its *orderingIdentifier*, when it started in nanoseconds of the clock, and its
@@ -97,6 +110,8 @@ structure State (M : Model) where
   ledger     : Ledger := .start
   /-- the tasks of all queues, each queue in its order; a queue is the tasks of one source -/
   tasks      : List (Task M) := []
+  /-- the tasks of the port message queues, in the order in which they were added -/
+  mail       : List (Letter M) := []
   microtasks : List (Work M) := []
   /-- in the order they were started -/
   parallel   : List (Parallel M) := []
@@ -130,7 +145,7 @@ and a task of another source stops the run. The queue of the JavaScript engine h
 today, since what `Atomics.waitAsync` needs of a page stops the run too. -/
 def sources : List Name :=
   [n%"DOM manipulation task source", n%"user interaction task source", n%"networking task source", n%"timer task source",
-   n%"JavaScript engine task source"]
+   n%"JavaScript engine task source", n%"posted message task source"]
 
 def isSource (source : Name) : Bool := sources.any (Nat.beq source)
 
@@ -148,6 +163,17 @@ def runnable (tasks : List (Task M)) : List Name → (index : Nat) → List Choi
   | source :: rest, i => match hasTask source tasks with
     | true => .nextTask i :: runnable tasks rest (i + 1)
     | false => runnable tasks rest (i + 1)
+
+/-- Whether a task that was added before another one to a port message queue goes first: one of the same port does, and among the ports that have not been shipped every one whose queue is enabled, since the unshipped port message queue
+“must act as if it contained the tasks of each port message queue of each `MessagePort` whose has been shipped flag is false, whose port message queue is enabled, …, in the order in which they were added” (HTML §9.4.4). -/
+def goesBefore (a b : Mailbox) : Bool := Nat.beq a.port b.port || (a.enabled && !a.shipped && !b.shipped)
+
+/-- The tasks of ports that may come now, by their places behind the queues of `sources`: the first one of the unshipped port message queue, and the first one of each port that has been shipped, where its queue is enabled. -/
+def delivered : (older : List Mailbox) → List (Letter M) → (index : Nat) → List Choice
+  | _, [], _ => []
+  | older, l :: ls, i => match l.box.enabled && !older.any (goesBefore · l.box) with
+    | true => .nextTask i :: delivered (l.box :: older) ls (i + 1)
+    | false => delivered (l.box :: older) ls (i + 1)
 
 /-- Whether steps that started when there were `since` pieces of work may queue their task now: nothing that waits in its queue
 was there before them. -/
@@ -239,14 +265,14 @@ def ticking (s : State M) : List Choice :=
 parallel go on, the user does something, or the clock moves. The user may have acted at any time, so the task of a user event
 goes before whatever waits in its queue. When nothing may happen, the page is idle and the run is over. -/
 def offers (s : State M) : List Choice :=
-  runnable s.tasks sources 0 ++ arriving s [] s.parallel ++
+  runnable s.tasks sources 0 ++ delivered [] s.mail sources.length ++ arriving s [] s.parallel ++
     (match isUserBusy s.parallel with
       | true => []
       | false => happening s.events) ++ ticking s
 
 /-- The causes that waiting work remembers, and those that go on later. -/
 def waiting (s : State M) : List CauseId :=
-  s.tasks.map (·.cause) ++ s.microtasks.map (·.cause) ++ s.parallel.map (·.cause) ++ s.returning ++ s.resume.toList
+  s.tasks.map (·.cause) ++ s.mail.map (·.cause) ++ s.microtasks.map (·.cause) ++ s.parallel.map (·.cause) ++ s.returning ++ s.resume.toList
 
 /-- What is true of the state of a page at any time: every cause that it remembers is in the ledger, and no two pieces of work in
 parallel have the same number. -/

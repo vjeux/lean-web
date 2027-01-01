@@ -4,4 +4,3 @@
 
 [operations]
 ResolveABlobURL: URLParser
-SerializationOfAnOrigin: get URL.origin

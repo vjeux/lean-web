@@ -36,7 +36,6 @@ InclusiveDescendantNavigables: AvailableDeferredFetchQuota
 InvalidateStoredResponses: HTTPNetworkOrCacheFetch
 IsAPotentiallyTrustworthyURL: Window.fetchLater
 IsAllowedToUse: AvailableDeferredFetchQuota
-IsAnOrigin: DetermineTheNetworkPartitionKey
 IsSameSiteInHtml: DetermineTheSameSiteMode, RedirectTaint
 IsSchemelesslySameSite: CrossOriginResourcePolicyInternalCheck
 KnownHSTSHostDomainNameMatching: MainFetch
@@ -59,7 +58,6 @@ RetrieveCookies: AppendARequestCookieHeader
 SelectAStoredResponse: HTTPNetworkOrCacheFetch
 SendBytes: Transmit
 SendTheHeadOfARequest: MakeAnHTTPRequest
-SerializationOfAnOrigin: NavigationTAOCheck, SerializingARequestOrigin
 SerializeCookies: AppendARequestCookieHeader
 SerializingStructuredFields: SetAStructuredFieldValue
 SetRequestSReferrerPolicyOnRedirect: HTTPRedirectFetch

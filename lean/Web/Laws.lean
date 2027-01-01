@@ -105,6 +105,25 @@ theorem takeTask_cause {source : Name} {ts rest : List (Task M)} {t : Task M} (h
         | tail _ hu => exact .tail _ (h₂ u hu)
       · cases h
 
+theorem takeLetter_cause {n : Nat} {ls rest : List (Letter M)} {l : Letter M} (h : takeLetter n ls = some (l, rest)) :
+    l ∈ ls ∧ ∀ k ∈ rest, k ∈ ls := by
+  induction ls generalizing n rest with
+  | nil => cases n <;> simp [takeLetter] at h
+  | cons a ls ih =>
+    cases n with
+    | zero => simp only [takeLetter] at h; cases h; exact ⟨.head _, fun _ h => .tail _ h⟩
+    | succ n =>
+      simp only [takeLetter] at h
+      split at h
+      · next hr =>
+        cases h
+        obtain ⟨h₁, h₂⟩ := ih hr
+        refine ⟨.tail _ h₁, fun k hk => ?_⟩
+        cases hk with
+        | head => exact .head _
+        | tail _ hk => exact .tail _ (h₂ k hk)
+      · cases h
+
 theorem takeParallel_cause {id : Nat} {ps rest : List (Parallel M)} {p : Parallel M}
     (h : takeParallel id ps = some (p, rest)) : p ∈ ps ∧ ∀ q ∈ rest, q ∈ ps := by
   induction ps generalizing rest with
@@ -125,9 +144,9 @@ theorem takeParallel_cause {id : Nat} {ps rest : List (Parallel M)} {p : Paralle
 
 namespace State
 
-theorem mem_waiting {s : State M} {c : CauseId} : c ∈ s.waiting ↔ (∃ t ∈ s.tasks, t.cause = c) ∨
+theorem mem_waiting {s : State M} {c : CauseId} : c ∈ s.waiting ↔ ((∃ t ∈ s.tasks, t.cause = c) ∨ ∃ l ∈ s.mail, l.cause = c) ∨
     (∃ t ∈ s.microtasks, t.cause = c) ∨ (∃ p ∈ s.parallel, p.cause = c) ∨ c ∈ s.returning ∨ s.resume = some c := by
-  simp [waiting]
+  simp [waiting, or_assoc]
 
 /-- Steps in parallel go on: what they remember is remembered before, and the others stay. -/
 theorem waiting_of_take {s : State M} {id : Nat} {p : Parallel M} {rest : List (Parallel M)}
@@ -172,18 +191,39 @@ theorem wf_begin {s : State M} (hv : s.Valid) (origin : Origin) {c : CauseId} (h
 theorem keeps_queue (s : State M) (source : Name) (item : Value M) : Keeps s (s.queue source item) := by
   refine .of (.refl _) (·.ledger) (fun c hc => ?_) rfl (fun hv => .same hv rfl (Nat.le_succ _))
   simp only [State.mem_waiting, State.queue, List.mem_append, List.mem_singleton] at hc ⊢
-  rcases hc with ⟨t, ht | rfl, h⟩ | h
-  · exact .inl (.inl ⟨t, ht, h⟩)
+  rcases hc with (⟨t, ht | rfl, h⟩ | h) | h
+  · exact .inl (.inl (.inl ⟨t, ht, h⟩))
   · exact .inr h.symm
+  · exact .inl (.inl (.inr h))
   · exact .inl (.inr h)
 
 theorem keeps_first (s : State M) (source : Name) (item : Value M) (turn : Turn) : Keeps s (s.first source item turn) := by
   refine .of (.refl _) (·.ledger) (fun c hc => ?_) rfl (fun hv => .same hv rfl (Nat.le_succ _))
   simp only [State.mem_waiting, State.first, List.mem_cons] at hc ⊢
-  rcases hc with ⟨t, rfl | ht, h⟩ | h
+  rcases hc with (⟨t, rfl | ht, h⟩ | h) | h
   · exact .inr h.symm
-  · exact .inl (.inl ⟨t, ht, h⟩)
+  · exact .inl (.inl (.inl ⟨t, ht, h⟩))
+  · exact .inl (.inl (.inr h))
   · exact .inl (.inr h)
+
+/-- One more task in a port message queue. -/
+theorem keeps_letter (s : State M) (box : Mailbox) (task : Value M) :
+    Keeps s { s with mail := s.mail ++ [{ item := task, cause := s.ledger.current, box, made := s.made }], made := s.made + 1 } := by
+  refine .of (.refl _) (·.ledger) (fun c hc => ?_) rfl (fun hv => .same hv rfl (Nat.le_succ _))
+  simp only [State.mem_waiting, List.mem_append, List.mem_singleton] at hc ⊢
+  rcases hc with (h | ⟨l, hl | rfl, h⟩) | h
+  · exact .inl (.inl (.inl h))
+  · exact .inl (.inl (.inr ⟨l, hl, h⟩))
+  · exact .inr h.symm
+  · exact .inl (.inr h)
+
+/-- A task of a port is taken from its queue, and its cause goes on. -/
+theorem keeps_taken {s : State M} {n : Nat} {l : Letter M} {mail : List (Letter M)} (h : takeLetter n s.mail = some (l, mail)) :
+    Keeps s { s with mail, ledger := s.ledger.enter l.cause } := by
+  obtain ⟨hl, hsub⟩ := takeLetter_cause h
+  refine .of (s.ledger.grows_enter _) (fun hv => hv.ledger.enter (hv.waiting _ (State.mem_waiting.mpr (.inl (.inr ⟨l, hl, rfl⟩))))) (fun c hc => .inl ?_) rfl
+  simp only [State.mem_waiting] at hc ⊢
+  exact hc.imp (fun h => h.imp id fun ⟨k, hk, h⟩ => ⟨k, hsub k hk, h⟩) id
 
 /-- One more piece of work in parallel, with a number that no other has. -/
 theorem keeps_more {s : State M} {p : Parallel M} {turn : Turn} (hc : p.cause = s.ledger.current)
@@ -226,9 +266,18 @@ theorem happen_keeps {σ : M.Store} {s s' : State M} {ch : Choice} {v : Value M}
   cases ch with
   | nextTask i =>
     simp only [happen] at h
-    split at h <;> (simp only [Prod.mk.injEq] at h; obtain ⟨_, _, rfl⟩ := h)
-    · exact .of (.refl _) (·.ledger) (fun _ h => .inl h) rfl
-    · exact .refl s
+    split at h
+    · simp only [Prod.mk.injEq] at h
+      obtain ⟨_, _, rfl⟩ := h
+      exact .of (.refl _) (·.ledger) (fun _ h => .inl h) rfl
+    · split at h
+      · next l mail hl =>
+        simp only [Prod.mk.injEq] at h
+        obtain ⟨_, _, rfl⟩ := h
+        exact (keeps_taken hl).trans_same (keeps_first _ _ _ _) rfl
+      · simp only [Prod.mk.injEq] at h
+        obtain ⟨_, _, rfl⟩ := h
+        exact .refl s
   | timerFires id =>
     simp only [happen] at h
     split at h
@@ -323,9 +372,9 @@ theorem good_takeTheFirstRunnableTask (source : Name) : Good (M := M) (takeTheFi
     · next t tasks _ ht =>
       obtain ⟨hmem, hsub⟩ := takeTask_cause ht
       refine .inr ⟨_, _, _, rfl, .of (s.ledger.grows_begin _ _)
-        (fun hv => wf_begin hv _ (State.mem_waiting.mpr (.inl ⟨t, hmem, rfl⟩))) (fun c hc => .inl ?_) rfl⟩
+        (fun hv => wf_begin hv _ (State.mem_waiting.mpr (.inl (.inl ⟨t, hmem, rfl⟩)))) (fun c hc => .inl ?_) rfl⟩
       simp only [State.mem_waiting] at hc ⊢
-      exact hc.imp (fun ⟨u, hu, h⟩ => ⟨u, hsub u hu, h⟩) id
+      exact hc.imp (fun h => h.imp (fun ⟨u, hu, h⟩ => ⟨u, hsub u hu, h⟩) id) id
     · exact .inl ⟨_, rfl⟩
 
 theorem good_appendToTaskQueue (source : Name) (task : Value M) : Good (appendToTaskQueue source task) :=
@@ -459,6 +508,24 @@ theorem Good.aside {f : Op M (State M)} (h : ∀ step σ s, ∃ v σ' s', f step
     obtain ⟨v, σ', s', h, hl, hw, hm, hp, hn⟩ := h step σ s
     exact .inr ⟨v, σ', s', h, .of (hl ▸ .refl _) (fun hv => hl ▸ hv.ledger) (fun c hc => .inl (hw ▸ hc)) hm
       (fun hv => .same hv hp hn)⟩
+
+/-! ## The port message queues -/
+
+theorem good_addToThePortMessageQueue (box : Mailbox) (task : Value M) : Good (addToThePortMessageQueue box task) := .value fun _ _ s => by
+  unfold addToThePortMessageQueue
+  split
+  · exact .inr ⟨_, _, _, rfl, keeps_letter _ _ _⟩
+  · exact .inl ⟨_, rfl⟩
+
+/-- What happens to the queue of a port changes no cause that waits. -/
+theorem waiting_rebox (s : State M) (port : Ref) (change : Mailbox → Mailbox) : ({ s with mail := rebox port change s.mail } : State M).waiting = s.waiting := by
+  simp [State.waiting, rebox, Function.comp_def]
+
+theorem good_rebox (port : Ref) (change : Mailbox → Mailbox) : Good (M := M) (act Host.unused fun s => { s with mail := rebox port change s.mail }) :=
+  .aside fun _ _ s => ⟨_, _, _, rfl, rfl, waiting_rebox s port change, rfl, rfl, Nat.le_refl _⟩
+
+theorem good_moveTheTasksOfAPort (source target : Ref) : Good (M := M) (moveTheTasksOfAPort source target) :=
+  .aside fun _ _ s => ⟨_, _, _, rfl, rfl, waiting_rebox s source _, rfl, rfl, Nat.le_refl _⟩
 
 /-! ## Causes -/
 
@@ -681,7 +748,7 @@ theorem good_own {alg : AlgId} {args : List (Value M)} {f : Op M (State M)} (h :
     · exact good_waited _
   · refine good_named ?_ h
     simp only [oneArg, List.mem_cons, List.not_mem_nil, or_false]
-    rintro p (rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl)
+    rintro p (rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl)
     · exact good_hostReferences _
     · exact good_garbageToTake _
     · exact good_enqueueAMicrotask _
@@ -695,6 +762,12 @@ theorem good_own {alg : AlgId} {args : List (Value M)} {f : Op M (State M)} (h :
     · exact good_byteSequenceOf _
     · dsimp only; split
       · exact .aside fun _ _ _ => ⟨_, _, _, rfl, rfl, rfl, rfl, rfl, Nat.le_refl _⟩
+      · exact .wrong _ _
+    · dsimp only; split
+      · exact good_rebox _ _
+      · exact .wrong _ _
+    · dsimp only; split
+      · exact good_rebox _ _
       · exact .wrong _ _
     · dsimp only; split
       · exact good_takeTheFirstRunnableTask _
@@ -727,6 +800,14 @@ theorem good_own {alg : AlgId} {args : List (Value M)} {f : Op M (State M)} (h :
     simp only [List.mem_cons, List.not_mem_nil, or_false]
     rintro p rfl
     exact good_waited _
+  · refine good_named ?_ h
+    simp only [List.mem_cons, List.not_mem_nil, or_false]
+    rintro p rfl
+    exact good_moveTheTasksOfAPort _ _
+  · refine good_named ?_ h
+    simp only [List.mem_cons, List.not_mem_nil, or_false]
+    rintro p rfl
+    exact good_addToThePortMessageQueue _ _
   · refine good_named ?_ h
     simp only [List.mem_cons, List.not_mem_nil, or_false]
     rintro p rfl

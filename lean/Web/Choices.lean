@@ -61,6 +61,15 @@ theorem not_mem_runnable {tasks : List (Task M)} {ch : Choice} (h : ∀ i, ch �
     · simp only [List.mem_cons, not_or]; exact ⟨h i, not_mem_runnable h⟩
     · exact not_mem_runnable h
 
+/-- No task is among the tasks of ports that may come, but by its place. -/
+theorem not_mem_delivered {ch : Choice} (h : ∀ i, ch ≠ .nextTask i) : ∀ {mail : List (Letter M)} {older : List Mailbox} {index : Nat}, ch ∉ delivered older mail index
+  | [], _, _ => by simp [delivered]
+  | l :: ls, older, i => by
+    simp only [delivered]
+    split
+    · simp only [List.mem_cons, not_or]; exact ⟨h i, not_mem_delivered h⟩
+    · exact not_mem_delivered h
+
 theorem not_mem_happening {ch : Choice} (h : ∀ ev, ch ≠ .userEvent ev) : ∀ {events : List (UserEvent × Nat)}, ch ∉ happening events
   | [] => by simp [happening]
   | (ev, n) :: evs => by
@@ -90,8 +99,9 @@ theorem of_offers {s : State M} {ch : Choice} (h : ch ∈ s.offers) (h₁ : ∀ 
     (h₃ : ∀ t, ch ≠ .now t) : ∃ before p after, s.parallel = before ++ p :: after ∧
       mayQueue p.source p.since s.tasks = true ∧ ch ∈ goingOn s before.reverse p := by
   simp only [offers, List.mem_append] at h
-  rcases h with ((h | h) | h) | h
+  rcases h with (((h | h) | h) | h) | h
   · exact (not_mem_runnable h₁ h).elim
+  · exact (not_mem_delivered h₁ h).elim
   · obtain ⟨before, p, after, he, hq, hm⟩ := mem_arriving h
     exact ⟨before, p, after, he, hq, by simpa using hm⟩
   · split at h
@@ -186,8 +196,9 @@ theorem nextDue_later {clock n : Nat} : ∀ {ps : List (Parallel M)}, nextDue cl
 /-- spec 020 FR6: the clock only goes forward. -/
 theorem clock_goes_on {s : State M} {t : Nat} (h : .now t ∈ s.offers) : s.clock < t := by
   simp only [offers, List.mem_append] at h
-  rcases h with ((h | h) | h) | h
+  rcases h with (((h | h) | h) | h) | h
   · exact (not_mem_runnable (by simp) h).elim
+  · exact (not_mem_delivered (by simp) h).elim
   · obtain ⟨before, p, after, _, _, hm⟩ := mem_arriving h
     unfold goingOn at hm
     split at hm

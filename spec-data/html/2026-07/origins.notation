@@ -5,6 +5,21 @@ prose concept-origin-opaque: An opaque origin
   operation IsAnOpaqueOrigin(origin)
     if origin is an opaque origin then return true else return false
 
+helper concept-origin: whether a value is an origin: “An opaque origin” or “A tuple origin”
+
+  operation IsAnOrigin(value)
+    if value is an opaque origin or value is a tuple origin then return true else return false
+
+clause ascii-serialisation-of-an-origin: The serialization of an origin is the string obtained by applying the following algorithm to the given origin _origin_:
+
+  operation SerializationOfAnOrigin(origin)
+    if IsAnOpaqueOrigin(origin) is true then return "null"
+    let result = origin.[[scheme]]
+    set result = #stringConcat(result, "://")
+    set result = #stringConcat(result, HostSerializer(origin.[[host]]))
+    if origin.[[port]] is not null then set result = #stringConcat(result, ":", SerializeAnInteger(origin.[[port]]))
+    return result
+
 clause same-origin: Two origins, _A_ and _B_, are said to be same origin if the following algorithm returns true:
 
   operation SameOrigin(A, B)
@@ -67,3 +82,20 @@ clause non-secure-context: An environment is a non-secure context if
 
   operation IsANonSecureContext(environment)
     if IsASecureContext(environment) is false then return true else return false
+
+# What a program asks of it (§8.2).
+
+prose dom-issecurecontext: The `isSecureContext` getter steps are to return true if this's relevant settings object is a secure context, or false otherwise.
+
+  operation get WindowOrWorkerGlobalScope.isSecureContext(thisObject)
+    return IsASecureContext(thisObject.[[Realm]].[[HostDefined]])
+
+prose dom-origin: The `origin` getter steps are to return this's relevant settings object's origin, serialized.
+
+  operation get WindowOrWorkerGlobalScope.origin(thisObject)
+    return SerializationOfAnOrigin(thisObject.[[Realm]].[[HostDefined]].[[origin]].())
+
+prose dom-crossoriginisolated: The `crossOriginIsolated` getter steps are to return this's relevant settings object's cross-origin isolated capability.
+
+  operation get WindowOrWorkerGlobalScope.crossOriginIsolated(thisObject)
+    return thisObject.[[Realm]].[[HostDefined]].[[cross-origin isolated capability]].()

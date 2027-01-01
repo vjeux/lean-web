@@ -1,0 +1,9 @@
+# not yet: webkit
+# The handler of `onmessage` stays at a port that was transferred: no step of the transfer touches it (HTML §9.4.4, §8.1.8.1). WebKit gives *null* for it. Chromium 159.0.8154.112, Firefox 162.0.2 and WebKit 27.2, Jan 1 2027.
+
+(() => { const { port1 } = new MessageChannel(); port1.onmessage = () => 1; structuredClone(port1, { transfer: [port1] }); return port1.onmessage === null; })()
+
+standard, chromium, firefox:
+false
+webkit:
+true

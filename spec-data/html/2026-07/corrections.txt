@@ -671,3 +671,43 @@ correction names-of-elements-in-other-namespaces
     if node is an Object with slot [[Element]] and node.[[namespace]] is "http://www.w3.org/1999/xhtml" and AttributeValue(node, "id") is name then return true
   becomes
     if node is an Object with slot [[Element]] and AttributeValue(node, "id") is name then return true
+
+# Ports that are on their way to somewhere else. What is transferred goes with its messages and its place in the channel at once, and the old object is a port without either: docs/spec-issues/ports-on-their-way.md.
+correction ports-on-their-way
+  in transferMessagePort TransferStepsOfMessagePort
+  step 2
+    set dataHolder.[[PortMessageQueue]] = value
+  becomes
+    set value = WhatGoesOnItsWay(value); set dataHolder.[[PortMessageQueue]] = value
+
+correction ports-on-their-way
+  in message-ports:transfer-receiving-steps TransferReceivingStepsOfMessagePort
+  step 3
+    if dataHolder.[[RemotePort]] is not null then perform Entangle(dataHolder.[[RemotePort]], value)
+  becomes
+    if ThePortEntangledWith(dataHolder.[[PortMessageQueue]]) is not null then perform Entangle(ThePortEntangledWith(dataHolder.[[PortMessageQueue]]), value)
+
+# A getter of the message can close a port or send it away before there is a message: docs/spec-issues/target-of-a-message-that-is-being-made.md.
+correction target-of-a-message-that-is-being-made
+  in message-port-post-message-steps MessagePortPostMessageSteps
+  step 6
+    if targetPort is null or doomed is true then return ~unused~
+  becomes
+    set targetPort = ThePortEntangledWith(sourcePort)
+    if targetPort is null or doomed is true then return ~unused~
+
+# Streams disentangles the two ports of a stream that is transferred from both sides, and the second time there is no other port: docs/spec-issues/ports-that-are-disentangled-twice.md.
+correction ports-that-are-disentangled-twice
+  in disentangle DisentangleSteps
+  step 2
+    assert otherPort is an Object
+  becomes
+    if otherPort is not an Object then return ~unused~
+
+# No browser fires a `close` event at a port, and web-platform-tests assert that none is: docs/spec-issues/close-event-of-a-port.md.
+correction close-event-of-a-port
+  in disentangle DisentangleSteps
+  step 4
+    perform FireAnEvent("close", otherPort, TheInterface("Event"), Record {  })
+  becomes
+    note "(left out) no browser fires it"

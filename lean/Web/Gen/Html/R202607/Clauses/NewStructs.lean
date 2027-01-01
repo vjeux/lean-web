@@ -29,7 +29,9 @@ def «a new agent of html» : Alg :=
           [
             .set 0x0100 (.field (.var n%"given") n%"event loop")
               (.call n%"a new event loop" [.record n%"event loop" [] []])] [],
-        .return_ 0x02 (.var n%"given")] }
+        .if_ 0x02 (.not (.hasField (.var n%"given") n%"broadcast channels"))
+          [.set 0x0200 (.field (.var n%"given") n%"broadcast channels") (.list [])] [],
+        .return_ 0x03 (.var n%"given")] }
 
 def «a new browsing context» : Alg :=
   { id := n%"a new browsing context",

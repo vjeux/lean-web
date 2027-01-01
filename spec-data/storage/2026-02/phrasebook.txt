@@ -1,0 +1,23 @@
+# The words of the Storage Standard. Only its keys are written (§4.2).
+
+[definitions]
+storage-key-origin: called origin
+obtain-a-storage-key-for-non-storage-purposes: operation ObtainAStorageKeyForNonStoragePurposes(environment)
+storage-key-equal: condition StorageKeyEquals(A, B)
+
+[callers]
+ObtainAStorageKey: html#dom-localstorage
+
+[line]
+let key = ObtainAStorageKeyForNonStoragePurposes(environment)
+  Let _key_ be the result of running obtain a storage key for non-storage purposes with _environment_.
+if IsAnOpaqueOrigin(key.[[origin]]) is true then return ~failure~
+  If _key_'s origin is an opaque origin, then return failure.
+if TheUserHasDisabledStorage() is true then return ~failure~
+  If the user has disabled storage, then return failure.
+if IsAnEnvironmentSettingsObject(environment) is true then let origin = environment.[[origin]].() else let origin = OriginOfURL(environment.[[creation URL]])
+  Let _origin_ be _environment_'s origin if _environment_ is an environment settings object; otherwise _environment_'s creation URL's origin.
+return storage key { [[origin]]: origin }
+  Return a tuple consisting of _origin_.
+if SameOrigin(A.[[origin]], B.[[origin]]) is false then return false
+  If _A_'s origin is not same origin with _B_'s origin, then return false.

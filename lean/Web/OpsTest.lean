@@ -46,7 +46,8 @@ def operations : List (Name × List (Value M)) :=
   let b : Value M := .bool true
   let source : Value M := .enum n%"timer task source"
   [(n%"NextWork", []), (n%"IsAnyTaskRunnable", []), (n%"TheChosenTaskQueue", []), (n%"TakeTheFirstRunnableTask", [source]),
-   (n%"AppendToTaskQueue", [source, .record 0]), (n%"EnqueueAMicrotask", [.record 0]), (n%"HasAMicrotask", []),
+   (n%"AppendToTaskQueue", [source, .record 0]), (n%"AddToThePortMessageQueue", [.obj 0, .record 0, b, b]), (n%"ThePortMessageQueueIsEnabled", [.obj 0]),
+   (n%"ThePortHasBeenShipped", [.obj 0]), (n%"MoveTheTasksOfAPort", [.obj 0, .obj 0]), (n%"EnqueueAMicrotask", [.record 0]), (n%"HasAMicrotask", []),
    (n%"DequeueAMicrotask", []), (n%"StartATimer", [s, n, .undefined]), (n%"InParallel", [source, .undefined]),
    (n%"TheUserGoesOn", [.undefined]), (n%"WaitForAnAnswer", [.list 0, s, .undefined]),
    (n%"UnsafeSharedCurrentTime", []), (n%"LogARequest", [s, s, .list 0, s]),
@@ -88,6 +89,30 @@ theorem only_the_chosen_queue_gives_a_task :
 
 /-- spec 020 FR5: every task source that a page queues tasks on has a queue of its own. -/
 theorem sources_are_distinct : sources.Nodup := by decide +kernel
+
+/-- A message to a port, as the host keeps it. -/
+def letter (port : Ref) (cause : CauseId) (enabled : Bool := true) (shipped : Bool := false) : Letter M :=
+  { item := .undefined, cause, box := { port, enabled, shipped }, made := cause }
+
+/-- The causes of the letters that may come next, each with what is left behind it. -/
+def next (mail : List (Letter M)) : List (Nat × List Nat) :=
+  (offered { mail }).filterMap fun
+    | .nextTask i => (takeLetter (i - sources.length) mail).map fun (l, ls) => (l.cause, ls.map (·.cause))
+    | _ => none
+
+/-- spec 020 FR5 (HTML §9.4.4): “each `MessagePort` object has a task source called the port message queue”, and the event loop uses the unshipped port message queue for all ports that have not been shipped: of those that are enabled the
+oldest message goes next, and a port that isn't enabled holds nobody up. A port that has been shipped has a queue of its own, which may go at any time. -/
+theorem ports_give_their_messages_in_order :
+    next [letter 7 1, letter 8 2, letter 7 3] = [(1, [2, 3])] ∧ next [letter 7 1 (enabled := false), letter 8 2, letter 7 3 (enabled := false)] = [(2, [1, 3])] ∧
+      next [letter 7 1 (enabled := false)] = [] ∧ next [letter 7 1, letter 8 2 (shipped := true), letter 8 3 (shipped := true), letter 9 4 (shipped := true)] = [(1, [2, 3, 4]), (2, [1, 3, 4]), (4, [1, 2, 3])] := by
+  decide +kernel
+
+/-- spec 020 FR5 (HTML §9.4.4, the transfer-receiving steps, step 2): a port that is sent takes its messages along, in their order, and they wait at the new one until that is enabled. -/
+theorem messages_go_along_with_their_port :
+    let moved := match moveTheTasksOfAPort 7 9 0 M.empty { mail := [letter 7 1, letter 8 2, letter 7 3] } with
+      | .value _ _ s => s.mail
+      | _ => []
+    (next moved, next (rebox 9 ({ · with enabled := true }) moved)) = ([(2, [1, 3])], [(1, [2, 3]), (2, [1, 3])]) := by decide +kernel
 
 /-- The Record of a task of this document, as HTML's “queue a task” makes it. -/
 def taskRecord (document : Value M) : Value M × M.Store :=

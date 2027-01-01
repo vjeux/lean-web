@@ -73,6 +73,14 @@ def takeParallel (id : Nat) : List (Parallel M) → Option (Parallel M × List (
       | some (q, ps) => some (q, p :: ps)
       | none => none
 
+/-- The letter at a place, and the others. -/
+def takeLetter : (place : Nat) → List (Letter M) → Option (Letter M × List (Letter M))
+  | _, [] => none
+  | 0, l :: ls => some (l, ls)
+  | n + 1, l :: ls => match takeLetter n ls with
+    | some (k, ls) => some (k, l :: ls)
+    | none => none
+
 /-- One occurrence of an event fewer. -/
 def spend (ev : UserEvent) : List (UserEvent × Nat) → List (UserEvent × Nat)
   | [] => []
@@ -146,7 +154,9 @@ from the code that set the timer or made the request, and other steps are still 
 def happen (σ : M.Store) (s : State M) : Choice → Value M × M.Store × State M
   | .nextTask i => match State.sources[i]? with
     | some source => (.enum n%"empty", σ, { s with turn := .task source })
-    | none => (Host.unused, σ, s)
+    | none => match takeLetter (i - State.sources.length) s.mail with
+      | some (l, mail) => (.enum n%"empty", σ, { s with mail, ledger := s.ledger.enter l.cause }.first n%"port message queue" l.item (.task n%"port message queue"))
+      | none => (Host.unused, σ, s)
   | .timerFires id => match takeParallel id s.parallel with
     | some (p, parallel) => (p.item, σ, { s with
         parallel, turn := .steps p.source, ledger := s.ledger.begin (.timer id) [p.cause] })
@@ -179,7 +189,7 @@ def nextWork : Op M (State M) := fun _ σ s => match s.turn with
 
 /-- `IsAnyTaskRunnable ( )`: “If the event loop has a task queue with at least one runnable task” (event loop processing model,
 step 2) -/
-def isAnyTaskRunnable : Op M (State M) := fun _ σ s => .value (.bool !s.tasks.isEmpty) σ s
+def isAnyTaskRunnable : Op M (State M) := fun _ σ s => .value (.bool (!s.tasks.isEmpty || s.mail.any (·.box.enabled))) σ s
 
 /-- `TheChosenTaskQueue ( )`: “one such task queue, chosen in an implementation-defined manner” (event loop processing model,
 step 2.1). A queue is named by the task source it is for. -/
@@ -224,6 +234,31 @@ def appendToTaskQueue (source : Name) (task : Value M) : Op M (State M) := fun _
     | true => .value Host.unused σ (s.later source last task)
     | false => .stop (.unsupported n%"steps in parallel that queue a task on another source")
   | true, true, .task _ => .stop (.stuck n%"AppendToTaskQueue" 0 n%"another task is about to run")
+
+/-! ## The port message queues (HTML §9.4.4)
+
+Whether the queue of a port is enabled and whether the port has been shipped are fields of the port. The host is told of both with each task, and when they change. -/
+
+/-- `AddToThePortMessageQueue ( port, task, enabled, shipped )`: “Add a task … to the port message queue of targetPort” (message port post message steps, step 7) -/
+def addToThePortMessageQueue (box : Mailbox) (task : Value M) : Op M (State M) := fun _ σ s => match isOfThePage σ s task with
+  | true => .value Host.unused σ { s with mail := s.mail ++ [{ item := task, cause := s.ledger.current, box, made := s.made }], made := s.made + 1 }
+  | false => .stop (.unsupported n%"a task of a document that is not the page's")
+
+/-- The tasks of a port are in another queue, or something has happened to their queue. -/
+def rebox (port : Ref) (change : Mailbox → Mailbox) (mail : List (Letter M)) : List (Letter M) :=
+  mail.map fun l => { l with box := if Nat.beq l.box.port port then change l.box else l.box }
+
+/-- `ThePortMessageQueueIsEnabled ( port )` -/
+def thePortMessageQueueIsEnabled (port : Ref) : Op M (State M) := act Host.unused fun s => { s with mail := rebox port ({ · with enabled := true }) s.mail }
+
+/-- `ThePortHasBeenShipped ( port )`: from here on its queue is a task source of its own. -/
+def thePortHasBeenShipped (port : Ref) : Op M (State M) := act Host.unused fun s => { s with mail := rebox port ({ · with shipped := true }) s.mail }
+
+/-- `MoveTheTasksOfAPort ( from, to )`: “Move all the tasks that are to fire `message` events in … to the port message queue of value, if any, leaving value's port message queue in its initial disabled state” (transfer-receiving steps,
+step 2), where both have been shipped. The value is a List of these tasks. -/
+def moveTheTasksOfAPort (source target : Ref) : Op M (State M) := fun step σ s =>
+  Op.list ((s.mail.filter fun l => Nat.beq l.box.port source).map (·.item)) step σ
+    { s with mail := rebox source (fun _ => { port := target, enabled := false, shipped := true }) s.mail }
 
 /-! ## Microtasks (HTML §8.1.7.3)
 
@@ -443,7 +478,7 @@ atomically” (ECMA-262 §9.9.3), so a page may lose what only WeakRefs refer to
 
 /-- Every value that the host of the page refers to: the work that waits, the documents, and what WebAssembly calls. -/
 def State.values (s : State M) : List (Value M) :=
-  s.tasks.map (·.item) ++ s.microtasks.map (·.item) ++ s.parallel.map (·.item) ++ s.documents.map Val.obj ++ s.assembly.values
+  s.tasks.map (·.item) ++ s.microtasks.map (·.item) ++ s.parallel.map (·.item) ++ s.mail.flatMap (fun l => [l.item, .obj l.box.port]) ++ s.documents.map Val.obj ++ s.assembly.values
 
 /-- `#registersForCleanup ( )`: the page registers an object with a FinalizationRegistry, so from now on a collection may run a
 callback of the page. -/
@@ -576,6 +611,8 @@ def oneArg (a : Value M) : List (Name × Op M (State M)) :=
    (n%"EnterTheCauses", match a with | .list r => enterTheCauses r | _ => wrong n%"EnterTheCauses" n%"not a List"),
    (n%"TheUserGoesOn", theUserGoesOn a), (n%"BytesOf", listOfBytes a), (n%"ByteSequenceOf", byteSequenceOf a),
    (n%"KeepTheDocument", match a with | .obj o => keepTheDocument o | _ => wrong n%"KeepTheDocument" n%"not an object"),
+   (n%"ThePortMessageQueueIsEnabled", match a with | .obj o => thePortMessageQueueIsEnabled o | _ => wrong n%"ThePortMessageQueueIsEnabled" n%"not an object"),
+   (n%"ThePortHasBeenShipped", match a with | .obj o => thePortHasBeenShipped o | _ => wrong n%"ThePortHasBeenShipped" n%"not an object"),
    (n%"TakeTheFirstRunnableTask", match a with
       | .enum source => takeTheFirstRunnableTask source
       | _ => wrong n%"TakeTheFirstRunnableTask" n%"not a task queue"),
@@ -596,6 +633,8 @@ def own (alg : AlgId) (args : List (Value M)) : Option (Op M (State M)) :=
   | [.str destination, .str initiator, method, .str url] =>
     named alg [(n%"LogARequest", logARequest destination initiator method url)]
   | [.obj _, .math _] => named alg [(n%"WaitUntilItHasBeenActiveFor", waited n%"WaitUntilItHasBeenActiveFor")]
+  | [.obj source, .obj target] => named alg [(n%"MoveTheTasksOfAPort", moveTheTasksOfAPort source target)]
+  | [.obj port, .record task, .bool enabled, .bool shipped] => named alg [(n%"AddToThePortMessageQueue", addToThePortMessageQueue { port, enabled, shipped } (.record task))]
   | [.obj _, .str _, .math _] => named alg [(n%"WaitForTheEarlierOnes", waited n%"WaitForTheEarlierOnes")]
   | [.enum kind, thrown, .str string] => named alg [(n%"LogAnError", logAnError kind thrown string)]
   | [method, .str url, steps] => named alg [(n%"WaitForAnAnswer", waitForAnAnswer method url steps)]

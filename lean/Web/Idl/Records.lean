@@ -206,7 +206,8 @@ def plain (D : Declared) (all : Ref) : (fuel : Nat) → Ty → Make M (Value M)
       | [key, value], _ => do record [(n%"kind", .enum n%"record type"), (n%"key type", ← typeRecord D all fuel key), (n%"value type", ← typeRecord D all fuel value)]
       | [one], some kind => do record [(n%"kind", .enum kind), (n%"type parameter", ← typeRecord D all fuel one)]
       | _, _ => record [(n%"kind", .enum n%"type that is not declared"), (n%"name", str word)]
-    | .named name _ => do match ← recordOf D all name with
+    -- The IDL has `WindowProxy` for a type and declares no interface of that name: such an object does for whoever holds it what the `Window` in it does (HTML §7.2.3).
+    | .named name _ => do match ← recordOf D all (if name.is t%"WindowProxy" then t%"Window" else name) with
       | some (.record r) => fun σ => match M.field σ r n%"type" with
         -- One that values are compared with has a Record that is there once.
         | .record type => (.record type, σ)

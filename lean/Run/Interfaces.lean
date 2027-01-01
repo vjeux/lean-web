@@ -95,9 +95,10 @@ def giveADocument : Alg := operation n%"Idl.GiveADocument" [n%"global"] [
   .set 2 (.field (var n%"document") n%"type") (text u%"html"),
   .set 3 (.field (var n%"document") n%"content type") (text u%"text/html"),
   .set 4 (.field (var n%"global") n%"associated Document") (var n%"document"),
-  .perform 5 (.call n%"KeepTheDocument" [var n%"document"]),
-  .perform 6 (.call n%"Idl.GiveANavigable" [var n%"document"]),
-  .return_ 7 unused]
+  .set 5 (.field (var n%"document") n%"origin") origin,
+  .perform 6 (.call n%"KeepTheDocument" [var n%"document"]),
+  .perform 7 (.call n%"Idl.GiveANavigable" [var n%"document"]),
+  .return_ 8 unused]
 
 /-- What HTML says of that document: it is the active one of a top-level traversable (§7.3.1), so scripts run in it. Its browsing context has the global object itself for the `WindowProxy`, as `this` is that object here
 (`requiresGlobalThis`), and nobody has opened it. Without HTML's fields of a document nobody asks. -/
@@ -518,7 +519,9 @@ def Live.new (R : Ready) (global : String) : Except Over Live := do
 time. Which queue goes next is “chosen in an implementation-defined manner” (HTML §8.1.7.3), and this is one of the orders that are allowed (`Web.State.offers`). -/
 def theNext (s : Web.State M) : Option Host.Choice :=
   let begun : Host.Choice → Option Nat
-    | .nextTask i => Web.State.sources[i]?.bind fun source => (s.tasks.find? fun t => Nat.beq t.source source).map (·.made)
+    | .nextTask i => match Web.State.sources[i]? with
+      | some source => (s.tasks.find? fun t => Nat.beq t.source source).map (·.made)
+      | none => s.mail[i - Web.State.sources.length]?.map (·.made)
     | .timerFires id | .goesOn id | .response id _ => some id
     | _ => none
   let offered := s.offers

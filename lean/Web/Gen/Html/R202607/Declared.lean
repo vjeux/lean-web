@@ -447,6 +447,8 @@ def otherNames : List (Name × Name) :=
     (n%"CanvasImageData.putImageData#2", n%"CanvasImageData.putImageDataWithADirtyRectangle"),
     (n%"CanvasTransform.setTransform#2", n%"CanvasTransform.setTransformOfDomContext2dSettransformMatrix"),
     (n%"CanvasUserInterface.drawFocusIfNeeded#2", n%"CanvasUserInterface.drawFocusIfNeededOfDomContext2dDrawfocusifneededPathElement"),
+    (n%"MessagePort.postMessage#2", n%"MessagePort.postMessageWithOptions"),
+    (n%"Window.postMessage#2", n%"Window.postMessageWithOptions"),
     (n%"WindowOrWorkerGlobalScope.createImageBitmap", n%"CreateAnImageBitmap"),
     (n%"WindowOrWorkerGlobalScope.createImageBitmap#2", n%"CreateAnImageBitmap"),
     (n%"deserialization steps of ImageBitmap", n%"TheImageBitmapInterfaceDeserializationSteps"),
@@ -459,8 +461,10 @@ def otherNames : List (Name × Name) :=
     (n%"set HTMLInputElement.formEnctype", n%"set HTMLButtonElement.formEnctype"),
     (n%"set HTMLInputElement.formMethod", n%"set HTMLButtonElement.formMethod"),
     (n%"transfer steps of ImageBitmap", n%"TheImageBitmapInterfaceTransferSteps"),
+    (n%"transfer steps of MessagePort", n%"TransferStepsOfMessagePort"),
     (n%"transfer steps of OffscreenCanvas", n%"TheTransferStepsOfOffscreenCanvas"),
     (n%"transfer-receiving steps of ImageBitmap", n%"TheImageBitmapInterfaceTransferReceivingSteps"),
+    (n%"transfer-receiving steps of MessagePort", n%"TransferReceivingStepsOfMessagePort"),
     (n%"transfer-receiving steps of OffscreenCanvas", n%"TheTransferReceivingStepsOfOffscreenCanvas")]
 
 /-- The algorithms that give the objects of an interface their first state, each with the slots that it sets. -/
@@ -476,6 +480,7 @@ def firstStates : List (Name × Name × List Name) :=
     (n%"ImageBitmapRenderingContext", n%"initial ImageBitmapRenderingContext", [n%"ImageBitmapRenderingContext", n%"alpha", n%"bitmap mode", n%"canvas", n%"output bitmap"]),
     (n%"OffscreenCanvas", n%"initial OffscreenCanvas", [n%"Detached", n%"OffscreenCanvas", n%"context mode", n%"inherited direction", n%"inherited language", n%"placeholder canvas element", n%"rendering context"]),
     (n%"ImageBitmap", n%"initial ImageBitmap", [n%"Detached", n%"ImageBitmap", n%"bitmap"]),
+    (n%"BroadcastChannel", n%"initial BroadcastChannel", []),
     (n%"HTMLScriptElement", n%"initial HTMLScriptElement", [n%"delaying the load event", n%"force async", n%"preparation-time document", n%"steps to run when the result is ready"]),
     (n%"SVGScriptElement", n%"initial SVGScriptElement of html", [n%"already started", n%"delaying the load event", n%"force async", n%"from an external file", n%"parser document", n%"preparation-time document", n%"ready to be parser-executed", n%"result", n%"steps to run when the result is ready", n%"type"])]
 

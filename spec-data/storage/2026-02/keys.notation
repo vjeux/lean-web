@@ -1,0 +1,31 @@
+# Storage keys (§4.2), which a `BroadcastChannel` asks for, too (HTML §9.5).
+
+prose storage-key: A storage key is a tuple consisting of an origin (an origin).
+
+  fields storage key
+    [[origin]]: (opaque origin | tuple origin)
+
+clause obtain-a-storage-key: To obtain a storage key, given an environment _environment_:
+
+  operation ObtainAStorageKey(environment)
+    let key = ObtainAStorageKeyForNonStoragePurposes(environment)
+    if IsAnOpaqueOrigin(key.[[origin]]) is true then return ~failure~
+    if TheUserHasDisabledStorage() is true then return ~failure~
+    return key
+
+helper obtain-a-storage-key#3: “If the user has disabled storage”. Nobody has: what a browser's user can set is not modeled
+
+  operation TheUserHasDisabledStorage()
+    untranscribed
+
+clause obtain-a-storage-key-for-non-storage-purposes: To obtain a storage key for non-storage purposes, given an environment _environment_:
+
+  operation ObtainAStorageKeyForNonStoragePurposes(environment)
+    if IsAnEnvironmentSettingsObject(environment) is true then let origin = environment.[[origin]].() else let origin = OriginOfURL(environment.[[creation URL]])
+    return storage key { [[origin]]: origin }
+
+clause storage-key-equal: To determine whether a storage key _A_ equals storage key _B_:
+
+  operation StorageKeyEquals(A, B)
+    if SameOrigin(A.[[origin]], B.[[origin]]) is false then return false
+    return true

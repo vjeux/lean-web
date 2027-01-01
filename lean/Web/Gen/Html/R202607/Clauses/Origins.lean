@@ -18,6 +18,45 @@ def «IsAnOpaqueOrigin» : Alg :=
           [.return_ 0x0100 (.lit (.bool true))] [.return_ 0x0100 (.lit (.bool false))],
         .return_ 0x02 (.lit (.enum n%"unused"))] }
 
+def «IsAnOrigin» : Alg :=
+  { id := n%"IsAnOrigin",
+    clause := n%"concept-origin",
+    params := [{ name := n%"value" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01
+          (.or
+            [
+              .isA (.var n%"value") (.record n%"opaque origin"),
+              .isA (.var n%"value") (.record n%"tuple origin")])
+          [.return_ 0x0100 (.lit (.bool true))] [.return_ 0x0100 (.lit (.bool false))],
+        .return_ 0x02 (.lit (.enum n%"unused"))] }
+
+def «SerializationOfAnOrigin» : Alg :=
+  { id := n%"SerializationOfAnOrigin",
+    clause := n%"ascii-serialisation-of-an-origin",
+    params := [{ name := n%"origin" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01 (.is (.call n%"IsAnOpaqueOrigin" [.var n%"origin"]) (.lit (.bool true)))
+          [.return_ 0x0100 (.lit (.string u%"null"))] [],
+        .let_ 0x02 n%"result" (.field (.var n%"origin") n%"scheme"),
+        .set 0x03 (.var n%"result") (.prim .stringConcat [.var n%"result", .lit (.string u%"://")]),
+        .set 0x04 (.var n%"result")
+          (.prim .stringConcat
+            [.var n%"result", .call n%"HostSerializer" [.field (.var n%"origin") n%"host"]]),
+        .if_ 0x05 (.not (.is (.field (.var n%"origin") n%"port") (.lit .null)))
+          [
+            .set 0x0500 (.var n%"result")
+              (.prim .stringConcat
+                [
+                  .var n%"result",
+                  .lit (.string u%":"),
+                  .call n%"SerializeAnInteger" [.field (.var n%"origin") n%"port"]])] [],
+        .return_ 0x06 (.var n%"result")] }
+
 def «SameOrigin» : Alg :=
   { id := n%"SameOrigin",
     clause := n%"same-origin",
@@ -238,5 +277,48 @@ def «IsANonSecureContext» : Alg :=
         .if_ 0x01 (.is (.call n%"IsASecureContext" [.var n%"environment"]) (.lit (.bool false)))
           [.return_ 0x0100 (.lit (.bool true))] [.return_ 0x0100 (.lit (.bool false))],
         .return_ 0x02 (.lit (.enum n%"unused"))] }
+
+def «get WindowOrWorkerGlobalScope.isSecureContext» : Alg :=
+  { id := n%"get WindowOrWorkerGlobalScope.isSecureContext",
+    clause := n%"dom-issecurecontext",
+    params := [{ name := n%"thisObject" }],
+    returns := .either [.completion .normal .any, .completion .throw_ .any],
+    completion := true,
+    quantities := true,
+    body := .steps
+      [
+        .return_ 0x01
+          (.call n%"IsASecureContext"
+            [.field (.field (.var n%"thisObject") n%"Realm") n%"HostDefined"])] }
+
+def «get WindowOrWorkerGlobalScope.origin» : Alg :=
+  { id := n%"get WindowOrWorkerGlobalScope.origin",
+    clause := n%"dom-origin",
+    params := [{ name := n%"thisObject" }],
+    returns := .either [.completion .normal .any, .completion .throw_ .any],
+    completion := true,
+    quantities := true,
+    body := .steps
+      [
+        .return_ 0x01
+          (.call n%"SerializationOfAnOrigin"
+            [
+              .apply
+                (.field (.field (.field (.var n%"thisObject") n%"Realm") n%"HostDefined") n%"origin")
+                []])] }
+
+def «get WindowOrWorkerGlobalScope.crossOriginIsolated» : Alg :=
+  { id := n%"get WindowOrWorkerGlobalScope.crossOriginIsolated",
+    clause := n%"dom-crossoriginisolated",
+    params := [{ name := n%"thisObject" }],
+    returns := .either [.completion .normal .any, .completion .throw_ .any],
+    completion := true,
+    quantities := true,
+    body := .steps
+      [
+        .return_ 0x01
+          (.apply
+            (.field (.field (.field (.var n%"thisObject") n%"Realm") n%"HostDefined")
+              n%"cross-origin isolated capability") [])] }
 
 end Web.Gen.Html.R202607

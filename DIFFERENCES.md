@@ -509,6 +509,24 @@ What it says of canvases and pictures stands under [Pictures and geometry](#pict
 - **Approval**: vjeux's rule above, Dec 28 2026; the decisions inbox applied it to the web the same day.
 - **Tests**: `corrections_of_the_web_standards_have_a_page_and_fit`; `texts_are_functions` and `handlers_of_a_window` in `lean/Run/HandlersTest.lean`.
 
+### What is sent through a port, and the port itself, go at once (HTML §9.4.4, the transfer steps, steps 1 to 4, and the transfer-receiving steps, steps 2 and 3, of a `MessagePort`; the message port post message steps, steps 5 to 7)
+
+- **The reference**: a port that is sent keeps its messages and its place in the channel until the message that carries it has come, and a message goes to the port that was on the other side before its getters ran.
+- **Here** ([ports-on-their-way](docs/spec-issues/ports-on-their-way.md), [target-of-a-message-that-is-being-made](docs/spec-issues/target-of-a-message-that-is-being-made.md)): what is sent takes its messages and its place in the channel along at once, and the old port is one without either; the other side of the channel is asked for when the message is made. The corrections are in `spec-data/html/2026-07/corrections.txt`, and hold in every profile.
+- **Why**: read as written, a port goes on working after it was sent away, and messages go to a port that is closed or gone.
+- **Browsers**: Chromium 159.0.8154.112, Firefox 162.0.2 and Playwright's build 2413 of WebKit, run on Jan 1 2027, do both so, but for what had come to a started port before it was sent: Firefox still gives that to the old one. The page of Chromium crashes where a getter of the message sends away the port that sends.
+- **Approval**: vjeux's rule above, Dec 28 2026; the decisions inbox applied it to the web the same day.
+- **Tests**: `corrections_of_the_web_standards_have_a_page_and_fit`; `a_port_can_be_sent` and `a_message_is_made_first` in `lean/Run/MessagesTest.lean`.
+
+### A port that is closed ends its channel once, and tells nobody (HTML §9.4.4, disentangle, steps 2 and 4)
+
+- **The reference**: who disentangles a port has to find another one, which gets a `close` event.
+- **Here** ([ports-that-are-disentangled-twice](docs/spec-issues/ports-that-are-disentangled-twice.md), [close-event-of-a-port](docs/spec-issues/close-event-of-a-port.md)): without another port the steps end, and no event is fired. The corrections are in `spec-data/html/2026-07/corrections.txt`, and hold in every profile.
+- **Why**: read as written, every stream that is sent ends in a wrong assertion, and web-platform-tests assert that no such event is fired.
+- **Browsers**: Chromium 159.0.8154.112, Firefox 162.0.2 and Playwright's build 2413 of WebKit, run on Jan 1 2027, do both so.
+- **Approval**: vjeux's rule above, Dec 28 2026; the decisions inbox applied it to the web the same day.
+- **Tests**: `corrections_of_the_web_standards_have_a_page_and_fit`; `streams_can_be_sent` and `closed_ports_are_silent` in `lean/Run/MessagesTest.lean`.
+
 ### Eight slips in the steps of a structured clone (HTML §2.7.3, steps 12, 14.4, 17.4, 18.1 and 18.3; §2.7.6, steps 11, 14 and 15)
 
 - **The reference**: a clone of a RegExp has no [[RegExpRecord]]; the buffer of a view must have a [[Type]], which it has not yet when it is transferred; IsDataDescriptor is asked of *undefined*; an array's length is taken with a `?` from what returns no completion, and given to ArrayCreate as a Number; and two clones of one serialization share their bytes.

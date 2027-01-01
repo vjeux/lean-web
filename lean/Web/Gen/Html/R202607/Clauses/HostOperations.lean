@@ -21,6 +21,34 @@ def «TheBidirectionalCharacterType» : Alg :=
     quantities := true,
     body := .hostDefined }
 
+def «AddToThePortMessageQueue» : Alg :=
+  { id := n%"AddToThePortMessageQueue",
+    clause := n%"message-port-post-message-steps",
+    params := [{ name := n%"port" }, { name := n%"task" }, { name := n%"enabled" }, { name := n%"shipped" }],
+    quantities := true,
+    body := .hostDefined }
+
+def «ThePortMessageQueueIsEnabled» : Alg :=
+  { id := n%"ThePortMessageQueueIsEnabled",
+    clause := n%"dom-messageport-start",
+    params := [{ name := n%"port" }],
+    quantities := true,
+    body := .hostDefined }
+
+def «ThePortHasBeenShipped» : Alg :=
+  { id := n%"ThePortHasBeenShipped",
+    clause := n%"transferMessagePort",
+    params := [{ name := n%"port" }],
+    quantities := true,
+    body := .hostDefined }
+
+def «MoveTheTasksOfAPort» : Alg :=
+  { id := n%"MoveTheTasksOfAPort",
+    clause := n%"message-ports:transfer-receiving-steps",
+    params := [{ name := n%"port" }, { name := n%"value" }],
+    quantities := true,
+    body := .hostDefined }
+
 def «AppendToTaskQueue» : Alg :=
   { id := n%"AppendToTaskQueue",
     clause := n%"queue-a-task",

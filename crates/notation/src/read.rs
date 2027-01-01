@@ -654,8 +654,9 @@ fn prepared(links: Option<(&Vocabulary, &str)>, own: Option<&Own>, tokens: Vec<T
                         | "elements"
                 )
             });
+            // “An event named `message`” is no argument of that name either.
             let is_of_another = is_of_several
-                || matches!(before.as_str(), "'s" | ".")
+                || matches!(before.as_str(), "'s" | "." | "named")
                 || matches!(
                     word(tokens.get(i + 1)).as_str(),
                     "attribute"
@@ -4370,7 +4371,12 @@ $a + $b
         };
         let member = of("Path2D");
         assert_eq!(kinds(&member, "If `x` is null"), ["Alias x"]);
-        for words in ["the `x` member of _p_", "the `x` and `y` members of _p_", "the `x`, `y` attributes"] {
+        for words in [
+            "the `x` member of _p_",
+            "the `x` and `y` members of _p_",
+            "the `x`, `y` attributes",
+            "Fire an event named `x` at _p_.",
+        ] {
             assert!(
                 kinds(&member, words)
                     .iter()

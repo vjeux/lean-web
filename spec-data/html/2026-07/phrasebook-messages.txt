@@ -1,0 +1,114 @@
+# The words of messages between windows and ports and on channels, and of their event (§9.1, §9.3.3, §9.4, §9.5).
+
+[host]
+message-port-post-message-steps: host operation AddToThePortMessageQueue(port, task, enabled, shipped)
+dom-messageport-start: host operation ThePortMessageQueueIsEnabled(port)
+transferMessagePort: host operation ThePortHasBeenShipped(port)
+message-ports:transfer-receiving-steps: host operation MoveTheTasksOfAPort(port, value)
+
+[slots]
+port 1
+port 2
+has been shipped
+channel name
+closed flag
+
+[definitions]
+entangle: operation Entangle(a, b)
+window-post-message-steps: operation WindowPostMessageSteps(targetWindow, message, options): normal | throw
+disentangle: operation DisentangleSteps(initiatorPort): normal | throw
+message-port-post-message-steps: operation MessagePortPostMessageSteps(sourcePort, targetPort, message, options): normal | throw
+
+[line]
+perform Entangle(thisObject.[[port 1]], thisObject.[[port 2]])
+  Entangle this's port 1 and this's port 2.
+perform TakeAPortFromItsChannel(a); perform TakeAPortFromItsChannel(b)
+  If one of the ports is already entangled, then disentangle it and the port that it was entangled with.
+set a.[[entangled port]] = b; set b.[[entangled port]] = a
+  Associate the two ports to be entangled, so that they form the two parts of a new channel. (There is no `MessageChannel` object that represents this channel.) Two ports _A_ and _B_ that have gone through this step are now said to be entangled; one is entangled to the other, and vice versa.
+let otherPort = initiatorPort.[[entangled port]]
+  Let _otherPort_ be the `MessagePort` which _initiatorPort_ was entangled with.
+assert otherPort is an Object
+  Assert: _otherPort_ exists.
+perform TakeAPortFromItsChannel(initiatorPort)
+  Disentangle _initiatorPort_ and _otherPort_, so that they are no longer entangled or associated with each other.
+perform ShipAPort(value)
+  Set _value_'s has been shipped flag to true.
+set dataHolder.[[PortMessageQueue]] = value
+  Set _dataHolder_.[[PortMessageQueue]] to _value_'s port message queue.
+if ThePortEntangledWith(value) is not null then
+  If _value_ is entangled with another port _remotePort_:
+let remotePort = ThePortEntangledWith(value); perform ShipAPort(remotePort)
+  Set _remotePort_'s has been shipped flag to true.
+perform MoveTheTasksToThePort(dataHolder.[[PortMessageQueue]], value)
+  Move all the tasks that are to fire `message` events in _dataHolder_.[[PortMessageQueue]] to the port message queue of _value_, if any, leaving _value_'s port message queue in its initial disabled state, and, if _value_'s relevant global object is a `Window`, associating the moved tasks with _value_'s relevant global object's associated `Document`.
+if dataHolder.[[RemotePort]] is not null then perform Entangle(dataHolder.[[RemotePort]], value)
+  If _dataHolder_.[[RemotePort]] is not null, then entangle _dataHolder_.[[RemotePort]] and _value_. (This will disentangle _dataHolder_.[[RemotePort]] from the original port that was transferred.)
+if targetPort is not null and transfer contains targetPort then set doomed = true
+  If _targetPort_ is not null and _transfer_ contains _targetPort_, then set _doomed_ to true and optionally report to a developer console that the target port was posted to itself, causing the communication channel to be lost.
+if targetPort is null or doomed is true then return ~unused~
+  If _targetPort_ is null, or if _doomed_ is true, then return.
+perform AddATaskToThePortMessageQueue(targetPort, closure(task))
+  Add a task that runs the following steps to the port message queue of _targetPort_:
+let finalTargetPort = task.[[port]]
+  Let _finalTargetPort_ be the `MessagePort` in whose port message queue the task now finds itself.
+let serializeWithTransferResult = ? StructuredSerializeWithTransfer(message, transfer)
+  Let _serializeWithTransferResult_ be StructuredSerializeWithTransfer(_message_, _transfer_). Rethrow any exceptions.
+let options = MapOf(« "transfer", transfer »)
+  Let _options_ be «[ *"transfer"* → _transfer_ ]».
+if IsAnOrigin(thisObject.[[origin]]) is true then return SerializationOfAnOrigin(thisObject.[[origin]])
+  If this's origin is an origin, then return the serialization of this's origin.
+let messageEventTarget = TheMessageEventTargetOf(finalTargetPort)
+  Let _messageEventTarget_ be _finalTargetPort_'s message event target.
+let deserialized = Completion(StructuredDeserializeWithTransfer(serializeWithTransferResult, targetRealm)); if deserialized is a throw then perform FireAnEvent("messageerror", messageEventTarget, TheInterface("MessageEvent"), Record {  }); return ~unused~ else let deserializeRecord = deserialized.[[Value]]
+  Let _deserializeRecord_ be StructuredDeserializeWithTransfer(_serializeWithTransferResult_, _targetRealm_). If this throws an exception, catch it, fire an event named `messageerror` at _messageEventTarget_, using `MessageEvent`, and then return.
+let messageClone = deserializeRecord.[[Deserialized]]
+  Let _messageClone_ be _deserializeRecord_.[[Deserialized]].
+let newPorts = AFrozenArrayOfThePorts(deserializeRecord.[[TransferredValues]])
+  Let _newPorts_ be a new frozen array consisting of all `MessagePort` objects in _deserializeRecord_.[[TransferredValues]], if any, maintaining their relative order.
+perform FireAnEvent("message", messageEventTarget, TheInterface("MessageEvent"), Record { [[data]]: messageClone, [[ports]]: newPorts })
+  Fire an event named `message` at _messageEventTarget_, using `MessageEvent`, with the `data` attribute initialized to _messageClone_ and the `ports` attribute initialized to _newPorts_.
+let targetPort = ThePortEntangledWith(thisObject)
+  Let _targetPort_ be the port with which this is entangled, if any; otherwise let it be null.
+perform ? MessagePortPostMessageSteps(thisObject, targetPort, message, options)
+  Run the message port post message steps providing this, _targetPort_, _message_ and _options_.
+if ThePortEntangledWith(thisObject) is not null then perform ? DisentangleSteps(thisObject)
+  If this is entangled, disentangle it.
+let sourceStorageKey = ObtainAStorageKeyForNonStoragePurposes(thisObject.[[Realm]].[[HostDefined]])
+  Let _sourceStorageKey_ be the result of running obtain a storage key for non-storage purposes with this's relevant settings object.
+let destinations = all channel in #agentRecord().[[broadcast channels]] satisfying (IsEligibleForMessaging(channel) is true and StorageKeyEquals(ObtainAStorageKeyForNonStoragePurposes(channel.[[Realm]].[[HostDefined]]), sourceStorageKey) is true and channel.[[channel name]] is thisObject.[[channel name]])
+  Let _destinations_ be a list of `BroadcastChannel` objects that match the following criteria: • They are eligible for messaging. • The result of running obtain a storage key for non-storage purposes with their relevant settings object equals _sourceStorageKey_. • Their channel name is this's channel name.
+perform RemoveItem(thisObject, destinations)
+  Remove _source_ from _destinations_.
+let serialized = ? StructuredSerialize(message)
+  Let _serialized_ be StructuredSerialize(_message_). Rethrow any exceptions.
+set destinations = InCreationOrder(destinations)
+  Sort _destinations_ such that all `BroadcastChannel` objects whose relevant agents are the same are sorted in creation order, oldest first. (This does not define a complete ordering. Within this constraint, user agents may sort the list in any implementation-defined manner.)
+for each destination in destinations do perform QueueAGlobalTask(~DOM manipulation task source~, destination.[[Realm]].[[GlobalObject]], closure())
+  For each _destination_ in _destinations_, queue a global task on the DOM manipulation task source given _destination_'s relevant global object to perform the following steps:
+let deserialized = Completion(StructuredDeserialize(serialized, targetRealm)); if deserialized is a throw then perform FireAnEvent("messageerror", destination, TheInterface("MessageEvent"), Record { [[origin]]: sourceOrigin }); return ~unused~ else let data = deserialized.[[Value]]
+  Let _data_ be StructuredDeserialize(_serialized_, _targetRealm_). If this throws an exception, catch it, fire an event named `messageerror` at _destination_, using `MessageEvent`, with its origin initialized to _sourceOrigin_, and then abort these steps.
+perform FireAnEvent("message", destination, TheInterface("MessageEvent"), Record { [[data]]: data, [[origin]]: sourceOrigin })
+  Fire an event named `message` at _destination_, using `MessageEvent`, with the `data` attribute initialized to _data_ and its origin initialized to _sourceOrigin_.
+
+# Messages between windows (§9.3.3).
+if targetOrigin is "/" then set targetOrigin = incumbentSettings.[[origin]].()
+  If _targetOrigin_ is a single U+002F SOLIDUS character (/), then set _targetOrigin_ to _incumbentSettings_'s origin.
+else if targetOrigin is not "*" then
+  Otherwise, if _targetOrigin_ is not a single U+002A ASTERISK character (*):
+let parsedURL = URLParser(targetOrigin)
+  Let _parsedURL_ be the result of running the URL parser on _targetOrigin_.
+set targetOrigin = OriginOfURL(parsedURL)
+  Set _targetOrigin_ to _parsedURL_'s origin.
+perform QueueAGlobalTask(~posted message task source~, targetWindow, closure())
+  Queue a global task on the posted message task source given _targetWindow_ to run the following steps:
+let targetRealm = targetWindow.[[Realm]]
+  Let _targetRealm_ be _targetWindow_'s realm.
+if targetOrigin is not "*" and SameOrigin(targetWindow.[[associated Document]].[[origin]], targetOrigin) is false then return ~unused~
+  If the _targetOrigin_ argument is not a single literal U+002A ASTERISK character (*) and _targetWindow_'s associated `Document`'s origin is not same origin with _targetOrigin_, then return.
+let source = GlobalObjectOf(incumbentSettings).[[Realm]].[[GlobalEnv]].[[GlobalThisValue]]
+  Let _source_ be the `WindowProxy` object corresponding to _incumbentSettings_'s global object (a `Window` object).
+let deserialized = Completion(StructuredDeserializeWithTransfer(serializeWithTransferResult, targetRealm)); if deserialized is a throw then perform FireAnEvent("messageerror", targetWindow, TheInterface("MessageEvent"), Record { [[origin]]: origin, [[source]]: source }); return ~unused~ else let deserializeRecord = deserialized.[[Value]]
+  Let _deserializeRecord_ be StructuredDeserializeWithTransfer(_serializeWithTransferResult_, _targetRealm_). If this throws an exception, catch it, fire an event named `messageerror` at _targetWindow_, using `MessageEvent`, with its origin initialized to _origin_ and the `source` attribute initialized to _source_, and then return.
+perform FireAnEvent("message", targetWindow, TheInterface("MessageEvent"), Record { [[origin]]: origin, [[source]]: source, [[data]]: messageClone, [[ports]]: newPorts })
+  Fire an event named `message` at _targetWindow_, using `MessageEvent`, with its origin initialized to _origin_, the `source` attribute initialized to _source_, the `data` attribute initialized to _messageClone_, and the `ports` attribute initialized to _newPorts_.

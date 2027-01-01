@@ -46,6 +46,8 @@
   ⟦*"rgba-unorm8"*⟧(#dom-imagedatapixelformat-rgba-unorm8)
 "srgb"
   ⟦*"srgb"*⟧(#dom-predefinedcolorspace-srgb)
+"targetOrigin"
+  ⟦*"targetOrigin"*⟧(#dom-windowpostmessageoptions-targetorigin)
 "text/html"
   ⟦*"text/html"*⟧(=dom-domparsersupportedtype-texthtml)
 "transfer"
@@ -184,6 +186,8 @@ $a.[[canceled flag]]
   $a's ⟦canceled flag⟧(dom#canceled-flag)
 $a.[[canvas context mode]]
   $a's ⟦context mode⟧(#concept-canvas-context-mode)
+$a.[[channel name]]
+  $a's ⟦channel name⟧(#channel-name)
 $a.[[children]]
   $a's ⟦children⟧(#concept-mock-children)
   $a's ⟦children⟧(dom#concept-tree-child)
@@ -194,6 +198,8 @@ $a.[[clauses]]
   $a's ⟦clauses⟧(#sr-dr-d-clauses)
 $a.[[client]]
   $a's ⟦client⟧(fetch#concept-request-client)
+$a.[[closed flag]]
+  $a's ⟦closed flag⟧(#concept-broadcastchannel-closed)
 $a.[[colno]]
   $a's ⟦`colno`⟧(#dom-errorevent-colno)
 $a.[[color space]]
@@ -368,7 +374,10 @@ $a.[[ongoing navigation]]
 $a.[[opener browsing context]]
   $a's ⟦opener browsing context⟧(#opener-browsing-context)
 $a.[[origin]]
+  $a's ⟦origin⟧(#concept-messageevent-origin)
   $a's ⟦origin⟧(dom#concept-document-origin)
+$a.[[origin]].()
+  $a's ⟦origin⟧(#concept-settings-object-origin)
 $a.[[outstanding rejected promises weak set]]
   $a's ⟦outstanding rejected promises weak set⟧(#outstanding-rejected-promises-weak-set)
 $a.[[owner set]]
@@ -395,6 +404,10 @@ $a.[[pixelFormat]]
   $a's ⟦`pixelFormat`⟧(#dom-imagedata-pixelformat) attribute
   the value of $a's ⟦`pixelFormat`⟧(#dom-imagedata-pixelformat) attribute
   the ⟦`pixelFormat`⟧(=dom-imagedata-pixelformat) attribute of $a
+$a.[[port 1]]
+  $a's ⟦port 1⟧(#port-1)
+$a.[[port 2]]
+  $a's ⟦port 2⟧(#port-2)
 $a.[[predicate]]
   $a's ⟦predicate⟧(#sr-predicate)
 $a.[[prefetch rules]]
@@ -820,6 +833,8 @@ NewObject(TheInterface("ImageBitmapRenderingContext"))
   a new ⟦`ImageBitmapRenderingContext`⟧(#imagebitmaprenderingcontext) object
 NewObject(TheInterface("ImageData"))
   a ⟦new⟧(webidl#new) ⟦`ImageData`⟧(#imagedata) object
+NewObject(TheInterface("MessagePort"), $a)
+  a ⟦new⟧(webidl#new) ⟦`MessagePort`⟧(#messageport) in $a
 NewObject(TheInterface("OffscreenCanvasRenderingContext2D"))
   a new ⟦`OffscreenCanvasRenderingContext2D`⟧(#offscreencanvasrenderingcontext2d) object
 NewObject(TheInterface("Path2D"))
@@ -1686,6 +1701,8 @@ IsCodeUnitPrefix($a, $b) is true
   $a is a ⟦code unit prefix⟧(infra#code-unit-prefix) of $b
 IsConnected($a) is false
   $a is not ⟦connected⟧(dom#connected)
+IsEligibleForMessaging($a) is false
+  $a is not ⟦eligible for messaging⟧(#eligible-for-messaging)
 IsFormAssociatedCustomElement($a) is true
   $a is a ⟦form-associated custom element⟧(#form-associated-custom-element)
 IsFullyActive($a) is false
@@ -2068,6 +2085,8 @@ assert #last(#agentRecord().[[event loop]].[[backup incumbent settings object st
   ⟦Assert⟧(infra#assert): the topmost entry of the ⟦backup incumbent settings object stack⟧(#backup-incumbent-settings-object-stack) is $a.
 assert $a
   ⟦Assert⟧(infra#assert): $a.
+assert $a is an Object
+  ⟦Assert⟧(infra#assert): $a exists.
 assert $a is an Object with slot [[Location]] or $a is an Object with slot [[Window]]
   ⟦Assert⟧(infra#assert): $a is a ⟦`Location`⟧(#location) or ⟦`Window`⟧(#window) object.
 assert $a is not null
@@ -2153,6 +2172,8 @@ else if $a is an Object with slot [[Text]] or $a is an Object with slot [[Commen
   Otherwise, if $a ⟦implements⟧(webidl#implements) ⟦`Text`⟧(dom#interface-text) or ⟦`Comment`⟧(dom#interface-comment), set $b to $a's ⟦parent element⟧(dom#parent-element).
 else if $a is an Object with slot [[VideoFrame]] then
   ↪ ⟦`VideoFrame`⟧(webcodecs#videoframe-interface) {$a is not named}
+else if $a is not "*" then
+  Otherwise, if $a is not a single U+002A ASTERISK character (*):
 else if $a is not an ordinary object and IsTheObjectPrototypeOfARealm($a) is false then return ThrowCompletion(NewDOMException("DataCloneError"))
   Otherwise, if $a is an exotic object and $a is not the ⟦%Object.prototype%⟧(ecma262#sec-properties-of-the-object-prototype-object) intrinsic object associated with any ⟦realm⟧(ecma262#sec-code-realms), then throw a ⟦*"DataCloneError"*⟧(webidl#datacloneerror) ⟦`DOMException`⟧(webidl#dfn-DOMException).
 else if $a is not null then return TheFirstElementWithTheIDThatImplements($b, $a, $c)
@@ -2539,6 +2560,8 @@ for each $b in TheSubpathsOf($a)
   For each subpath _$b_ in $a, run the following substeps.
 for each $c in $a do $b
   ⟦For each⟧(infra#list-iterate) _$c_ of $a, $b.
+for each $c in $b do perform QueueAGlobalTask(~DOM manipulation task source~, $a.[[Realm]].[[GlobalObject]], closure())
+  For each $a in $b, ⟦queue a global task⟧(#queue-a-global-task) on the ⟦DOM manipulation task source⟧(#dom-manipulation-task-source) given _$c_'s ⟦relevant global object⟧(#concept-relevant-global) to perform the following steps:
 for each $c in $b.[[children]] do if IsAnHTMLElementNamed($a, "img") is true then perform CountAsARelevantMutation($a)
   ⟦for each⟧(infra#list-iterate) $a of $b's ⟦children⟧(dom#concept-tree-child), if _$c_ is an ⟦`img`⟧(#the-img-element) element, then count this as a ⟦relevant mutation⟧(#relevant-mutations) for _$c_.
 for each $c in ExplicitlySetAttrElements($a, $b)
@@ -2636,6 +2659,8 @@ if $a has no slot [[$b]] and $a has no slot [[Detached]] then return ThrowComple
   If $a has neither an [[$b]] internal slot nor a ⟦[[Detached]]⟧(#detached) internal slot, then throw a ⟦*"DataCloneError"*⟧(webidl#datacloneerror) ⟦`DOMException`⟧(webidl#dfn-DOMException).
 if $a has slot [[event handler map]] then
   If $a has an associated ⟦event handler map⟧(#event-handler-map), then
+if $a is "/" then set $a = $b.[[origin]].()
+  If $a is a single U+002F SOLIDUS character (/), then set $a to $b's ⟦origin⟧(#concept-settings-object-origin).
 if $a is "anonymous" then set $b = $c
   If $a is ⟦Anonymous⟧(#attr-crossorigin-anonymous), set $b to $c.
 if $a is "href" then perform SetTheUrlOfAHyperlink($b)
@@ -2734,6 +2759,8 @@ if $a is false then set $b = ? GetTrustedTypeCompliantString("TrustedHTML", docu
   If $a is false, set $b to the result of invoking the ⟦get trusted type compliant string⟧(trusted-types#get-trusted-type-compliant-string) algorithm with ⟦`TrustedHTML`⟧(trusted-types#trustedhtml), ⟦this⟧(webidl#this)'s ⟦relevant global object⟧(#concept-relevant-global), $b, $c, and $d.
 if $a is false then set $b = ContentTypeMetadata(TheResponseFor(request)); jump to "handler"
   If $a is false, then let the $b be the type specified in ⟦the resource's Content-Type metadata⟧(#content-type), and jump to the step below labeled handler.
+if $a is not "*" and SameOrigin($b.[[associated Document]].[[origin]], $a) is false then return ~unused~
+  If the $a argument is not a single literal U+002A ASTERISK character (*) and $b's ⟦associated `Document`⟧(#concept-document-window)'s ⟦origin⟧(dom#concept-document-origin) is not ⟦same origin⟧(#same-origin) with $a, then return.
 if $a is not "application/octet-stream" then set $b = $a; jump to "handler"
   If $a is not ⟦`application/octet-stream`⟧(https://www.rfc-editor.org/rfc/rfc2046#section-4.5.1), then let $b be $a and jump to the step below labeled handler.
 if $a is not "nonce" or $b is not null then return ~unused~
@@ -2762,6 +2789,8 @@ if $a is not an ordered map then throw TypeError
   If $a is not an ⟦ordered map⟧(infra#ordered-map), then throw a ⟦`TypeError`⟧(ecma262#sec-native-error-types-used-in-this-standard-typeerror) indicating that the value of the scope with prefix _scopePrefix_ needs to be a JSON object.
 if $a is not null and $a has slot [[form owner]] and $a.[[form owner]] is not null then let $b = $a.[[form owner]] else let $b = null
   If $a is not null and $a has a ⟦form owner⟧(#form-owner), let _$b_ be that ⟦form owner⟧(#form-owner). Otherwise, let _$b_ be null.
+if $a is not null and $b contains $a then set $c = true
+  If $a is not null and $b ⟦contains⟧(infra#list-contain) $a, then set $c to true and optionally report to a developer console that the target port was posted to itself, causing the communication channel to be lost.
 if $a is not null and $b.[[selectedness]] is true and GetASelectsEnabledSelectedcontent($a) is not null then perform ? CloneAnOptionIntoASelectedcontent($b, GetASelectsEnabledSelectedcontent($a))
   If all of the following conditions are true: • $a is not null; • $b's ⟦selectedness⟧(#concept-option-selectedness) is true; and • $a's ⟦enabled `selectedcontent`⟧(#select-enabled-selectedcontent) is not null, then run ⟦clone an `option` into a `selectedcontent`⟧(#clone-an-option-into-a-selectedcontent) given $b and $a's ⟦enabled `selectedcontent`⟧(#select-enabled-selectedcontent).
 if $a is not null and ($b is null or IsLowerOnTheStack($a, $b) is true) then let $c = InsideAfterTheLastChild(TemplateContentsOf($a)); #goTo(3)
@@ -2813,6 +2842,8 @@ if $a is not ~failure~ then set element.[[url]] = $a
   If $a is not failure, then set this element's ⟦url⟧(#concept-hyperlink-url) to $a.
 if $a is null and $b is not null or $a is not null and $b is null then
   If one of $a or $b is null and the other is not null, run the following steps, which are known as the ⟦details notification task steps⟧(=details-notification-task-steps), for this ⟦`details`⟧(#the-details-element) element:
+if $a is null or $b is true then return ~unused~
+  If $a is null, or if $b is true, then return.
 if $a is null or HasTheElementInScope($a) is false then perform HTMLParseError(); return ~unused~
   If $a is null or if the ⟦stack of open elements⟧(#stack-of-open-elements) does not ⟦have $a in scope⟧(#has-an-element-in-scope), then this is a ⟦parse error⟧(#parse-errors); return and ignore the token.
 if $a is null or IsAnHtmlElementOfAnHTMLDocument($a) is true then set $a = CreateAnElement(thisObject.[[node document]], $b, "http://www.w3.org/1999/xhtml")
@@ -2933,6 +2964,8 @@ if $a then perform HTMLParseError(); return ~unused~
   If $a, then this is a ⟦parse error⟧(#parse-errors); return and ignore the token.
 if $a then set $c = $b
   If $a, set it to $b. {$c is not named}
+if $a.[[$c]] is not null then perform Entangle($a.[[$c]], $b)
+  If $a.[[$c]] is not null, then ⟦entangle⟧(#entangle) $a.[[$c]] and $b. (This will disentangle $a.[[$c]] from the original port that was transferred.)
 if $a.[[$c]] is not null then set $b.[[placeholder canvas element]] = $a.[[$c]]
   If $a.[[$c]] is not null, set $b's ⟦placeholder `canvas` element⟧(#offscreencanvas-placeholder) to $a.[[$c]] (while maintaining the weak reference semantics).
 if $a.[[$c]] is not ~empty~ then #append($a, $b)
@@ -2995,6 +3028,8 @@ if $a.[[pending parsing-blocking script]] is null then perform ProcessWhatWasWri
   If $a's ⟦pending parsing-blocking script⟧(#pending-parsing-blocking-script) is null, then have the ⟦HTML parser⟧(#html-parser) process _string_, one code point at a time, processing resulting tokens as they are emitted, and stopping when the tokenizer reaches the insertion point or when the processing of the tokenizer is aborted by the tree construction stage (this can happen if a ⟦`script`⟧(#script) end tag token is emitted by the tokenizer).
 if $a.[[popover visibility state]] is ~showing~ and ThePopoverStateOf($b) is not ThePopoverStateOf($c) then perform HideAPopover($a, true, true, false, null)
   If $a's ⟦popover visibility state⟧(#popover-visibility-state) is in the ⟦showing state⟧(#popover-showing-state) and $b and $c are in different ⟦states⟧(#attr-popover), then run the ⟦hide popover algorithm⟧(#hide-popover-algorithm) given $a, true, true, false, and null.
+if $a.[[port]] is not null then set $b = #stringConcat($b, ":", SerializeAnInteger($a.[[port]]))
+  If $a's ⟦port⟧(#concept-origin-port) is non-null, append a U+003A COLON character (:), and $a's ⟦port⟧(#concept-origin-port), ⟦serialized⟧(url#serialize-an-integer), to $b.
 if $a.[[processing the backup element queue]] is true then return ~unused~
   If $a's ⟦processing the backup element queue⟧(#processing-the-backup-element-queue) flag is set, then return.
 if $a.[[returnValue]] is "" then set $a.[[returnValue]] = $b
@@ -3464,6 +3499,10 @@ if IsAnOpaqueOrigin($a) is false and IsAnOpaqueOrigin($b) is false then
   If $a and $b are both ⟦tuple origins⟧(#concept-origin-tuple):
 if IsAnOpaqueOrigin($a) is true and $a is $b then return true
   If $a and $b are the same ⟦opaque origin⟧(#concept-origin-opaque), then return true.
+if IsAnOpaqueOrigin($a) is true then return $b
+  If $a is an ⟦opaque origin⟧(#concept-origin-opaque), then return $b.
+if IsAnOrigin(thisObject.[[origin]]) is true then return SerializationOfAnOrigin(thisObject.[[origin]])
+  If ⟦this⟧(webidl#this)'s ⟦origin⟧(#concept-messageevent-origin) is an ⟦origin⟧(#concept-origin), then return the ⟦serialization⟧(#ascii-serialisation-of-an-origin) of ⟦this⟧(webidl#this)'s ⟦origin⟧(#concept-messageevent-origin).
 if IsAnXMLDocument($a) is true then return ThrowCompletion(NewDOMException("InvalidStateError"))
   If $a is an ⟦XML document⟧(dom#xml-document), then throw an ⟦*"InvalidStateError"*⟧(webidl#invalidstateerror) ⟦`DOMException`⟧(webidl#dfn-DOMException).
 if IsAnXMLDocument($a.[[node document]]) is true then return ? XMLFragmentParsingAlgorithm($a, $b)
@@ -3672,6 +3711,10 @@ if TheParser().[[token]].[[name]] is not $a or TheParser().[[token]].[[public id
   If the DOCTYPE token's name is not $a, or the token's public identifier is not missing, or the token's system identifier is neither missing nor ⟦*"about:legacy-compat"*⟧(#about:legacy-compat), then there is a ⟦parse error⟧(#parse-errors).
 if TheParser().[[token]].[[tag name]] is $a and CurrentNode().[[namespace]] is "http://www.w3.org/2000/svg" then
   ↪ If the token's tag name is $a, and the new ⟦current node⟧(#current-node) is in the ⟦SVG namespace⟧(infra#svg-namespace)
+if ThePortEntangledWith($a) is not null then
+  If $a is entangled with another port _remotePort_:
+if ThePortEntangledWith(thisObject) is not null then perform ? DisentangleSteps(thisObject)
+  If ⟦this⟧(webidl#this) is entangled, ⟦disentangle⟧(#disentangle) it.
 if TheScriptCreatedParser(thisObject) is null then return ~unused~
   If there is no ⟦script-created parser⟧(#script-created-parser) associated with ⟦this⟧(webidl#this), then return.
 if TheShadowRootModeOf($a) is ~None~ or TheParser().[[allow declarative shadow roots]] is false or AdjustedCurrentNode() is #first(TheParser().[[stack of open elements]]) then perform InsertAnHTMLElement(TheParser().[[token]])
@@ -3979,6 +4022,8 @@ let $a = NewImageBitmapWithTheDataOf(thisObject.[[bitmap]])
   Let _$a_ be a newly created ⟦`ImageBitmap`⟧(#imagebitmap) object that references the same underlying bitmap data as this ⟦`OffscreenCanvas`⟧(#offscreencanvas) object's ⟦bitmap⟧(#offscreencanvas-bitmap).
 let $a = NewOffscreenCanvasWithTheSizeOf(thisObject)
   Let _$a_ be a new ⟦`OffscreenCanvas`⟧(#offscreencanvas) object with its width and height equal to the values of the ⟦`width`⟧(#attr-canvas-width) and ⟦`height`⟧(#attr-canvas-height) content attributes of this ⟦`canvas`⟧(#canvas) element.
+let $a = ObtainAStorageKeyForNonStoragePurposes(thisObject.[[Realm]].[[HostDefined]])
+  Let _$a_ be the result of running ⟦obtain a storage key for non-storage purposes⟧(storage#obtain-a-storage-key-for-non-storage-purposes) with ⟦this⟧(webidl#this)'s ⟦relevant settings object⟧(#relevant-settings-object).
 let $a = ParseSomethingAccordingToACSSGrammar(givenValue, "<filter-value-list>")
   Let _$a_ be the result of ⟦parsing⟧(css-syntax-3#parse-grammar) the given values as a ⟦<filter-value-list>⟧(filter-effects#typedef-filter-value-list). If any property-independent style sheet syntax like 'inherit' or 'initial' is present, then this parsing must return failure.
 let $a = ParseSomethingAccordingToACSSGrammar(givenValue, "<length>")
@@ -4021,6 +4066,8 @@ let $a = TheParser().[[token]].[[target]]
   Let _$a_ be the target given in the processing instruction token being processed.
 let $a = ThePixelsInTheRectangle(thisObject, x, y, w, h)
   Let _$a_ be the set of pixels in the specified rectangle that also intersect the current ⟦clipping region⟧(#clipping-region).
+let $a = ThePortEntangledWith(thisObject)
+  Let _$a_ be the port with which ⟦this⟧(webidl#this) is entangled, if any; otherwise let it be null.
 let $a = TheResponseFor(request)
   Let _$a_ be the ⟦response⟧(fetch#concept-response) from ⟦fetch⟧(fetch#concept-fetch).
 let $a = TheScriptLocation()
@@ -4065,6 +4112,8 @@ let $a = styleElement
   Let _$a_ be the ⟦`style`⟧(#the-style-element) element.
 let $a = styleSheet.[[owner node]]
   Let _$a_ be the ⟦`style`⟧(#the-style-element) element associated with the style sheet in question.
+let $a = task.[[port]]
+  Let _$a_ be the ⟦`MessagePort`⟧(#messageport) in whose ⟦port message queue⟧(#port-message-queue) the task now finds itself.
 let $a = thisObject
   Let _$a_ be the ⟦`ImageBitmapRenderingContext`⟧(#imagebitmaprenderingcontext) object on which the ⟦`transferFromImageBitmap()`⟧(#dom-imagebitmaprenderingcontext-transferfromimagebitmap) method was called.
 let $a = ~double-precision numbers, with 2^1024 and its opposite~
@@ -4085,6 +4134,8 @@ let $b = $a
   Let _$b_ be $a:
   Let _$b_ be the offset $a on _L_.
   Let _$b_ have the value $a.
+let $b = $a.[[$c]]
+  Let _$b_ be $a.[[$c]].
 let $b = $a.[[$c]].[[$d]].[[$e]].[[HostDefined]]
   Let _$b_ be $a.[[$c]].[[$d]].[[$e]]'s ⟦environment settings object⟧(#concept-realm-settings-object).
 let $b = $a.[[$c]].[[GlobalObject]]
@@ -4093,10 +4144,14 @@ let $b = $a.[[CryptographicNonce]]
   Let _$b_ be $a's ⟦[[CryptographicNonce]]⟧(#cryptographicnonce) internal slot's value.
 let $b = $a.[[PrimaryInterface]].[[identifier]]
   Let _$b_ be the identifier of the ⟦primary interface⟧(webidl#dfn-primary-interface) of $a.
+let $b = $a.[[Realm]]
+  Let _$b_ be $a's ⟦realm⟧(#concept-global-object-realm).
 let $b = $a.[[canvas]]
   Let _$b_ be the ⟦`canvas`⟧(#canvas) element to which $a is bound.
 let $b = $a.[[currentScript]]
   Let _$b_ be the value to which $a's ⟦`currentScript`⟧(#dom-document-currentscript) object was most recently set.
+let $b = $a.[[entangled port]]
+  Let _$b_ be the ⟦`MessagePort`⟧(#messageport) which $a was entangled with.
 let $b = $a.[[font]]
   Let _$b_ be the current font of $a, as given by that object's ⟦`font`⟧(#dom-context-2d-font) attribute.
 let $b = $a.[[inherited language]]; let $c = $a.[[inherited direction]]
@@ -4110,6 +4165,8 @@ let $b = $a.[[module map]].()
 let $b = $a.[[parent]]
   Let _$b_ be $a's parent node.
   Let _$b_ be the element in which the $a finds itself.
+let $b = $a.[[scheme]]
+  Otherwise, let _$b_ be $a's ⟦scheme⟧(#concept-origin-scheme).
 let $b = $a.[[value]].[[body]]
   Let _$b_ be the uncompiled script body in $a's ⟦value⟧(#event-handler-value).
 let $b = $a.[[value]].[[location]]
@@ -4129,8 +4186,12 @@ let $b = ? ConvertToIDL($a, TheIDLType("CanvasRenderingContext2DSettings"))
   Let _$b_ be the result of ⟦converting⟧(webidl#es-type-mapping) $a to the dictionary type ⟦`CanvasRenderingContext2DSettings`⟧(#canvasrenderingcontext2dsettings).
 let $b = ? ConvertToIDL($a, TheIDLType("ImageBitmapRenderingContextSettings"))
   Let _$b_ be the result of ⟦converting⟧(webidl#es-type-mapping) $a to the dictionary type ⟦`ImageBitmapRenderingContextSettings`⟧(#imagebitmaprenderingcontextsettings).
+let $b = ? StructuredSerialize($a)
+  Let _$b_ be ⟦StructuredSerialize⟧(#structuredserialize)($a). Rethrow any exceptions.
 let $b = ACopyOfTheScopes($a)
   Let _$b_ be a deep copy of $a's ⟦scopes⟧(#concept-import-map-scopes).
+let $b = AFrozenArrayOfThePorts($a.[[$c]])
+  Let _$b_ be a new ⟦frozen array⟧(webidl#dfn-frozen-array-type) consisting of all ⟦`MessagePort`⟧(#messageport) objects in $a.[[$c]], if any, maintaining their relative order.
 let $b = AStringThatRepresentsTheStackOf($a)
   Let _$b_ be an ⟦implementation-defined⟧(infra#implementation-defined) string that represents $a.[[Stack]].
 let $b = AnIsomorphicMockDocument($a.[[document]])
@@ -4180,10 +4241,14 @@ let $b = GetTheContentAttribute($a, attr)
   Let _$b_ be the result of running $a's ⟦get the content attribute⟧(#get-the-content-attribute).
 let $b = GetTheElement($a)
   Let _$b_ be the result of running $a's ⟦get the element⟧(#get-the-element).
+let $b = GlobalObjectOf($a).[[Realm]].[[GlobalEnv]].[[GlobalThisValue]]
+  Let _$b_ be the ⟦`WindowProxy`⟧(#windowproxy) object corresponding to $a's ⟦global object⟧(#concept-settings-object-global) (a ⟦`Window`⟧(#window) object).
 let $b = InfiniteTransparentBlackBitmapLike($a)
   Let _$b_ be an infinite ⟦transparent black⟧(css-color#transparent-black) bitmap, with a coordinate space and an origin identical to $a.
 let $b = InsertAnHTMLElement(TheTokenFor(TheParser().[[list of active formatting elements]][$a]))
   Create: ⟦Insert an HTML element⟧(#insert-an-html-element) for the token for which the element $a was created, to obtain _$b_.
+let $b = MapOf(« "transfer", $a »)
+  Let _$b_ be «[ ⟦*"transfer"*⟧(#dom-structuredserializeoptions-transfer) → $a ]».
 let $b = NamedElementsOfTheDocument(document, $a)
   Let _$b_ be the list of ⟦named elements⟧(#dom-document-nameditem-filter) with the name $a that are ⟦in a document tree⟧(dom#in-a-document-tree) with the ⟦`Document`⟧(#document) as their ⟦root⟧(dom#concept-tree-root).
 let $b = NewDocumentWith($a, thisObject.[[Realm]].[[GlobalObject]].[[associated Document]].[[URL]])
@@ -4230,6 +4295,8 @@ let $b = TheGlyphShapesOf(inlineBox, $a)
   Let _$b_ be an array constructed by iterating over each glyph in the ⟦inline box⟧(css2#inline-box) from left to right (if any), adding to the array, for each glyph, the shape of the glyph as it is in the ⟦inline box⟧(css2#inline-box), positioned on a coordinate space using ⟦CSS pixels⟧(css-values-4#px) with its origin at the $a.
 let $b = TheLengthOfTheLinesOf($a)
   Let _$b_ be the length of all the lines of $a, in coordinate space units.
+let $b = TheMessageEventTargetOf($a)
+  Let _$b_ be $a's ⟦message event target⟧(#message-event-target).
 let $b = TheNearestAncestorSelect($a)
   Let _$b_ be $a's ⟦`option` element nearest ancestor `select`⟧(#option-element-nearest-ancestor-select).
 let $b = TheOthersOfTheDetailsNameGroup($a)
@@ -4247,9 +4314,12 @@ let $b = TheTopmostSpecialElementBelow($a)
 let $b = TheWorkerOf($a)
   Let _$b_ be the ⟦`Worker`⟧(#worker) object associated with $a.
 let $b = URLParser($a)
+  Let _$b_ be the result of running the ⟦URL parser⟧(url#concept-url-parser) on $a.
   Let _$b_ be the result of ⟦URL parsing⟧(url#concept-url-parser) $a (with no base URL).
 let $b = URLSerializer($a.[[URL]])
   Let _$b_ be $a's ⟦URL⟧(fetch#concept-request-url).
+let $b = all channel in #agentRecord().[[broadcast channels]] satisfying (IsEligibleForMessaging(channel) is true and StorageKeyEquals(ObtainAStorageKeyForNonStoragePurposes(channel.[[Realm]].[[HostDefined]]), $a) is true and channel.[[channel name]] is thisObject.[[channel name]])
+  Let _$b_ be a list of ⟦`BroadcastChannel`⟧(#broadcastchannel) objects that match the following criteria: • They are ⟦eligible for messaging⟧(#eligible-for-messaging). • The result of running ⟦obtain a storage key for non-storage purposes⟧(storage#obtain-a-storage-key-for-non-storage-purposes) with their ⟦relevant settings object⟧(#relevant-settings-object) ⟦equals⟧(storage#storage-key-equal) $a. • Their ⟦channel name⟧(#channel-name) ⟦is⟧(infra#string-is) ⟦this⟧(webidl#this)'s ⟦channel name⟧(#channel-name).
 let $b = all node in Descendants($a) satisfying (IsANavigableContainer(node) is true)
   Let _$b_ be a ⟦list⟧(infra#list) of all ⟦descendants⟧(dom#concept-tree-descendant) of $a that are ⟦navigable containers⟧(#navigable-container), in ⟦tree order⟧(dom#concept-tree-order).
 let $b = event listener { [[type]]: TheEventHandlerEventTypeOf(eventTarget, name), [[callback]]: $a, [[capture]]: false, [[passive]]: null, [[once]]: false, [[signal]]: null, [[removed]]: false }
@@ -4268,6 +4338,8 @@ let $c = $a.[[lifecycle callbacks]][$b]
   Let _$c_ be the value of the entry in $a's ⟦lifecycle callbacks⟧(#concept-custom-element-definition-lifecycle-callbacks) with key $b.
 let $c = ? GetTrustedTypeCompliantString("TrustedHTML", thisObject.[[Realm]].[[GlobalObject]], givenValue, $a, $b)
   Let _$c_ be the result of invoking the ⟦get trusted type compliant string⟧(trusted-types#get-trusted-type-compliant-string) algorithm with ⟦`TrustedHTML`⟧(trusted-types#trustedhtml), ⟦this⟧(webidl#this)'s ⟦relevant global object⟧(#concept-relevant-global), the given value, $a, and $b.
+let $c = ? StructuredSerializeWithTransfer($a, $b)
+  Let _$c_ be ⟦StructuredSerializeWithTransfer⟧(#structuredserializewithtransfer)($a, $b). Rethrow any exceptions.
 let $c = ASyntaxErrorAt($b, RealmOf($a))
   Let _$c_ be a new ⟦`SyntaxError`⟧(ecma262#sec-native-error-types-used-in-this-standard-syntaxerror) exception associated with $a's ⟦realm⟧(#environment-settings-object's-realm) which describes the error while parsing. It should be based on $b, where the script body originated.
 let $c = BytesBetween($a.[[stream]], $a.[[index]], $b)
@@ -4378,6 +4450,12 @@ let current = BrowsingContextOfAWindow(thisObject)
   Let _current_ be ⟦this⟧(webidl#this)'s ⟦browsing context⟧(#window-bc).
 let current = NodeNavigable(thisObject)
   Let _current_ be ⟦this⟧(webidl#this)'s ⟦node navigable⟧(#node-navigable).
+let deserialized = Completion(StructuredDeserialize($a, $b)); if deserialized is a throw then perform FireAnEvent("messageerror", $c, TheInterface("MessageEvent"), Record { [[origin]]: $d }); return ~unused~ else let $e = deserialized.[[Value]]
+  Let _$e_ be ⟦StructuredDeserialize⟧(#structureddeserialize)($a, $b). If this throws an exception, catch it, ⟦fire an event⟧(dom#concept-event-fire) named ⟦`messageerror`⟧(#event-messageerror) at $c, using ⟦`MessageEvent`⟧(#messageevent), with its ⟦origin⟧(#concept-messageevent-origin) initialized to $d, and then abort these steps.
+let deserialized = Completion(StructuredDeserializeWithTransfer($a, $b)); if deserialized is a throw then perform FireAnEvent("messageerror", $c, TheInterface("MessageEvent"), Record {  }); return ~unused~ else let $d = deserialized.[[Value]]
+  Let _$d_ be ⟦StructuredDeserializeWithTransfer⟧(#structureddeserializewithtransfer)($a, $b). If this throws an exception, catch it, ⟦fire an event⟧(dom#concept-event-fire) named ⟦`messageerror`⟧(#event-messageerror) at $c, using ⟦`MessageEvent`⟧(#messageevent), and then return.
+let deserialized = Completion(StructuredDeserializeWithTransfer($a, $b)); if deserialized is a throw then perform FireAnEvent("messageerror", $c, TheInterface("MessageEvent"), Record { [[origin]]: $d, [[source]]: $e }); return ~unused~ else let $f = deserialized.[[Value]]
+  Let _$f_ be ⟦StructuredDeserializeWithTransfer⟧(#structureddeserializewithtransfer)($a, $b). If this throws an exception, catch it, ⟦fire an event⟧(dom#concept-event-fire) named ⟦`messageerror`⟧(#event-messageerror) at $c, using ⟦`MessageEvent`⟧(#messageevent), with its ⟦origin⟧(#concept-messageevent-origin) initialized to $d and the ⟦`source`⟧(#dom-messageevent-source) attribute initialized to $e, and then return.
 let document = parser.[[document]]; perform ThrowAwayTheInput(parser)
   Throw away any pending content in the ⟦input stream⟧(#input-stream), and discard any future content that would have been added to it.
 let element = CreateAnElementForAToken(TheParser().[[token]], "http://www.w3.org/1999/xhtml", $a.[[parent]])
@@ -4500,6 +4578,8 @@ let prescanned = PrescanOrGetAnXMLEncoding(stream, TheEndOfThePrescan(stream)); 
   Optionally, ⟦prescan the byte stream to determine its encoding⟧(#prescan-a-byte-stream-to-determine-its-encoding), with the ⟦end condition⟧(#prescan-end-condition) being when the user agent decides that scanning further bytes would not be efficient. User agents are encouraged to only prescan the first 1024 bytes. User agents may decide that scanning any bytes is not efficient, in which case these substeps are entirely skipped. The aforementioned algorithm returns either a character encoding or failure. If it returns a character encoding, then return the same encoding, with ⟦confidence⟧(#concept-encoding-confidence) tentative.
 let r = LinearFunction($b, $a)
   Let r(_ω_) = ($a-$b)_ω_ + $b.
+let remotePort = ThePortEntangledWith(value); perform ShipAPort($a)
+  Set $a's ⟦has been shipped⟧(#has-been-shipped) flag to true.
 let replaced = Completion(SynchronouslyReplaceTheRulesOfACSSStyleSheet($a, $b)); if replaced is a throw then set $c.[[parse error]] = replaced.[[Value]]; return $c
   Run the steps to ⟦synchronously replace the rules of a `CSSStyleSheet`⟧(cssom-1#synchronously-replace-the-rules-of-a-cssstylesheet) on $a given $b. If this throws an exception, catch it, and set $c's ⟦parse error⟧(#concept-script-parse-error) to that exception, and return $c.
 let resolved = ResolveAModuleSpecifier($a, $b.[[$c]]); if resolved is a throw then let $d = resolved.[[Value]]
@@ -4621,6 +4701,8 @@ perform ? InitializeAnImageDataObject($a, $b, $c, $d, $e)
   ⟦Initialize⟧(#initialize-an-imagedata-object) $a given $b, $c, $d, and ⟦source⟧(#initialize-imagedata-source) set to $e.
 perform ? InitializeAnImageDataObject($a, $b, $c, $d, ~not given~, $e)
   ⟦Initialize⟧(#initialize-an-imagedata-object) $a given $b, $c, $d, and ⟦defaultColorSpace⟧(#initialize-imagedata-defaultcolorspace) set to $e.
+perform ? MessagePortPostMessageSteps(thisObject, $a, $b, $c)
+  Run the ⟦message port post message steps⟧(#message-port-post-message-steps) providing ⟦this⟧(webidl#this), $a, $b and $c.
 perform ? PerformTheDeserializationSteps(TheInterface($a.[[$f]]), $a, $b, $c, steps(given $g: return ? StructuredDeserialize($d, $c, $e)))
   Perform the appropriate ⟦deserialization steps⟧(#deserialization-steps) for the interface identified by $a.[[$f]], given $a, $b, and $c. The ⟦deserialization steps⟧(#deserialization-steps) may need to perform a ⟦sub-deserialization⟧(=sub-deserialization). This is an operation which takes as input a previously-serialized ⟦Record⟧(ecma262#sec-list-and-record-specification-type) $d, and returns ⟦StructuredDeserialize⟧(#structureddeserialize)(_$g_, $c, $e). (In other words, a ⟦sub-deserialization⟧(#sub-deserialization) is a specialization of ⟦StructuredDeserialize⟧(#structureddeserialize) to be consistent within this invocation.)
 perform ? PerformTheTransferReceivingSteps(TheInterface($a), $b, $c)
@@ -4637,6 +4719,8 @@ perform AcknowledgeTheSelfClosingFlag(); #asInCase(9)
   ⟦Acknowledge the token's self-closing flag⟧(#acknowledge-self-closing-flag), and then act as described in the steps for a *"script"* end tag below.
 perform ActivateAnEventHandler($a, $b)
   ⟦Activate an event handler⟧(#activate-an-event-handler) given $a and $b.
+perform AddATaskToThePortMessageQueue($a, closure(task))
+  Add a ⟦task⟧(#concept-task) that runs the following steps to the ⟦port message queue⟧(#port-message-queue) of $a:
 perform AddAnEventListener($a, $b)
   ⟦Add an event listener⟧(dom#add-an-event-listener) with $a and $b.
 perform AddModuleToResolvedModuleSet($a, $b, $c, $d)
@@ -4813,6 +4897,8 @@ perform EnsureDetailsExclusivityByClosingTheGivenElementIfNeeded($a)
   ⟦Ensure details exclusivity by closing the given element if needed⟧(#ensure-details-exclusivity-by-closing-the-given-element-if-needed) given $a.
 perform EnsureThereIsASubpath(thisObject, $a, $b)
   ⟦Ensure there is a subpath⟧(#ensure-there-is-a-subpath) for ($a, $b).
+perform Entangle(thisObject.[[port 1]], thisObject.[[port 2]])
+  ⟦Entangle⟧(#entangle) ⟦this⟧(webidl#this)'s ⟦port 1⟧(#port-1) and ⟦this⟧(webidl#this)'s ⟦port 2⟧(#port-2).
 perform ExecuteTheScriptElement(#first(document.[[list of scripts that will execute when the document has finished parsing]]))
   ⟦Execute the script element⟧(#execute-the-script-element) given by the first ⟦`script`⟧(#script) in the ⟦list of scripts that will execute when the document has finished parsing⟧(#list-of-scripts-that-will-execute-when-the-document-has-finished-parsing).
 perform ExecuteTheScriptElement($a)
@@ -4857,8 +4943,16 @@ perform FireAPageTransitionEvent("pageshow", $a, false)
   ⟦Fire a page transition event⟧(#fire-a-page-transition-event) named ⟦`pageshow`⟧(#event-pageshow) at $a with false.
 perform FireAnEvent("DOMContentLoaded", document, TheInterface("Event"), Record { [[bubbles]]: true })
   ⟦Fire an event⟧(dom#concept-event-fire) named ⟦`DOMContentLoaded`⟧(#event-domcontentloaded) at the ⟦`Document`⟧(#document) object, with its ⟦`bubbles`⟧(dom#dom-event-bubbles) attribute initialized to true.
+perform FireAnEvent("close", $a, TheInterface("Event"), Record {  })
+  ⟦Fire an event⟧(dom#concept-event-fire) named ⟦`close`⟧(#event-close) at $a.
 perform FireAnEvent("load", $a, TheInterface("Event"), Record {  }, true)
   ⟦Fire an event⟧(dom#concept-event-fire) named ⟦`load`⟧(#event-load) at $a, with legacy target override flag set.
+perform FireAnEvent("message", $a, TheInterface("MessageEvent"), Record { [[data]]: $b, [[origin]]: $c })
+  ⟦Fire an event⟧(dom#concept-event-fire) named ⟦`message`⟧(#event-message) at $a, using ⟦`MessageEvent`⟧(#messageevent), with the ⟦`data`⟧(#dom-messageevent-data) attribute initialized to $b and its ⟦origin⟧(#concept-messageevent-origin) initialized to $c.
+perform FireAnEvent("message", $a, TheInterface("MessageEvent"), Record { [[data]]: $b, [[ports]]: $c })
+  ⟦Fire an event⟧(dom#concept-event-fire) named ⟦`message`⟧(#event-message) at $a, using ⟦`MessageEvent`⟧(#messageevent), with the ⟦`data`⟧(#dom-messageevent-data) attribute initialized to $b and the ⟦`ports`⟧(#dom-messageevent-ports) attribute initialized to $c.
+perform FireAnEvent("message", $a, TheInterface("MessageEvent"), Record { [[origin]]: $b, [[source]]: $c, [[data]]: $d, [[ports]]: $e })
+  ⟦Fire an event⟧(dom#concept-event-fire) named ⟦`message`⟧(#event-message) at $a, using ⟦`MessageEvent`⟧(#messageevent), with its ⟦origin⟧(#concept-messageevent-origin) initialized to $b, the ⟦`source`⟧(#dom-messageevent-source) attribute initialized to $c, the ⟦`data`⟧(#dom-messageevent-data) attribute initialized to $d, and the ⟦`ports`⟧(#dom-messageevent-ports) attribute initialized to $e.
 perform FireAnEvent("readystatechange", $a, TheInterface("Event"), Record {  })
   ⟦Fire an event⟧(dom#concept-event-fire) named ⟦`readystatechange`⟧(#event-readystatechange) at $a.
 perform FlushCodePointsConsumedAsACharacterReference()
@@ -4975,6 +5069,8 @@ perform MergeExistingAndNewImportMaps($a, $b)
   ⟦Merge existing and new import maps⟧(#merge-existing-and-new-import-maps), given $a and $b.
 perform MoveTheChildNodes($a, created)
   Take all of the child nodes of $a and append them to the element created in the last step.
+perform MoveTheTasksToThePort($a.[[$c]], $b)
+  Move all the ⟦tasks⟧(#concept-task) that are to fire ⟦`message`⟧(#event-message) events in $a.[[$c]] to the ⟦port message queue⟧(#port-message-queue) of $b, if any, leaving $b's ⟦port message queue⟧(#port-message-queue) in its initial disabled state, and, if $b's ⟦relevant global object⟧(#concept-relevant-global) is a ⟦`Window`⟧(#window), associating the moved ⟦tasks⟧(#concept-task) with $b's ⟦relevant global object⟧(#concept-relevant-global)'s ⟦associated `Document`⟧(#concept-document-window).
 perform MultiplyTheAlphaComponent($a, TheAlphaComponentOf(shadowColor))
   Multiply the alpha component of every pixel in $a by the alpha component of the ⟦shadow color⟧(#concept-canvasshadowstyles-shadow-color).
 perform MultiplyTheAlphaComponent($a, context.[[global alpha]])
@@ -5084,6 +5180,8 @@ perform QueueAGlobalTask(~JavaScript engine task source~, $a, steps(perform $b.(
   ⟦Queue a global task⟧(#queue-a-global-task) on the ⟦JavaScript engine task source⟧(#javascript-engine-task-source) given $a to perform $b().
 perform QueueAGlobalTask(~bitmap task source~, thisObject, steps(perform Resolve($a, $b)))
   ⟦Queue a global task⟧(#queue-a-global-task), using the ⟦bitmap task source⟧(#bitmap-task-source), to resolve $a with $b.
+perform QueueAGlobalTask(~posted message task source~, $a, closure())
+  ⟦Queue a global task⟧(#queue-a-global-task) on the ⟦posted message task source⟧(=posted-message-task-source) given $a to run the following steps:
 perform QueueAMicrotask(closure())
   ⟦Queue a microtask⟧(#queue-a-microtask) to perform the following steps:
 perform QueueAMicrotask(closure(), $a)
@@ -5131,6 +5229,8 @@ perform RemoveFromTheStack($a); perform InsertIntoTheStackBelow(created, $b)
   Remove $a from the ⟦stack of open elements⟧(#stack-of-open-elements), and insert the new element into the ⟦stack of open elements⟧(#stack-of-open-elements) immediately below the position of $b in that stack.
 perform RemoveFromTheStack(TheParser().[[head element pointer]])
   Remove the node pointed to by the ⟦`head` element pointer⟧(#head-element-pointer) from the ⟦stack of open elements⟧(#stack-of-open-elements).
+perform RemoveItem(thisObject, $a)
+  Remove _source_ from $a.
 perform RemoveTheSubpathsWithoutLines($a)
   Remove from $a any subpaths containing no lines (i.e. subpaths with just one point).
 perform ReplaceAll($a, $b)
@@ -5256,6 +5356,8 @@ perform SetUpTheClassicScriptRequest($a, $b)
   ⟦Set up the classic script request⟧(#set-up-the-classic-script-request) given $a and $b.
 perform SetUpTheModuleScriptRequest($a, $b)
   ⟦Set up the module script request⟧(#set-up-the-module-script-request) given $a and $b.
+perform ShipAPort($a)
+  Set $a's ⟦has been shipped⟧(#has-been-shipped) flag to true.
 perform SkipASCIIWhitespace($a, $b)
   ⟦Skip ASCII whitespace⟧(infra#skip-ascii-whitespace) within $a given $b.
 perform SpinTheEventLoop(steps(if #first(document.[[list of scripts that will execute when the document has finished parsing]]).[[ready to be parser-executed]] is true and HasAStyleSheetThatIsBlockingScripts(document) is false then return true else return false))
@@ -5330,6 +5432,10 @@ perform SwitchTo(~bogus comment state~)
   Switch to the ⟦bogus comment state⟧(#bogus-comment-state) (don't consume anything in the current state).
 perform SwitchTo(~data state~)
   Leave the tokenizer in the ⟦data state⟧(#data-state).
+perform TakeAPortFromItsChannel($a)
+  Disentangle $a and _otherPort_, so that they are no longer entangled or associated with each other.
+perform TakeAPortFromItsChannel(a); perform TakeAPortFromItsChannel(b)
+  If one of the ports is already entangled, then disentangle it and the port that it was entangled with.
 perform TheEntryForAnyOtherEndTag()
   Take a deep breath, then act as described in the *"any other end tag"* entry below.
 perform TheRulesForForeignContent()
@@ -5557,12 +5663,16 @@ set $a = FireAnErrorEvent($b, $c)
   Set $a to the result of ⟦firing an event⟧(dom#concept-event-fire) named ⟦`error`⟧(#event-error) at $b, using ⟦`ErrorEvent`⟧(#errorevent), with the ⟦`cancelable`⟧(dom#dom-event-cancelable) attribute initialized to true, and additional attributes initialized according to $c.
 set $a = GetAnEncoding(attribute.[[value]]); set $b = false
   Let $a be the result of ⟦getting an encoding⟧(encoding#concept-encoding-get) from the attribute's value, and set $b to false.
+set $a = InCreationOrder($a)
+  Sort $a such that all ⟦`BroadcastChannel`⟧(#broadcastchannel) objects whose ⟦relevant agents⟧(#relevant-agent) are the same are sorted in creation order, oldest first. (This does not define a complete ordering. Within this constraint, user agents may sort the list in any ⟦implementation-defined⟧(infra#implementation-defined) manner.)
 set $a = MovedShapes($a, $b, $c)
   Move all the shapes in $a to the right by $b ⟦CSS pixels⟧(css-values-4#px) and down by $c ⟦CSS pixels⟧(css-values-4#px).
 set $a = NewObject(TheInterface($b), $c)
   Set $a to a new instance of the interface identified by $b, created in $c.
 set $a = NormalizeAModuleIntegrityMap($b[$c], $d)
   Set $a to the result of ⟦normalizing a module integrity map⟧(#normalizing-a-module-integrity-map) given $b[$c] and $d.
+set $a = OriginOfURL($b)
+  Set $a to $b's ⟦origin⟧(url#concept-url-origin).
 set $a = ParseASpeculationRule($a, $b, $c, $d)
   Let $a be the result of ⟦parsing a speculation rule⟧(#parse-a-speculation-rule) given $a, $b, $c, and $d.
 set $a = ParseAURLSearchVariance($b[$c])
@@ -5589,6 +5699,8 @@ set $a = false
   Unset $a.
 set $a = true
   Set $a.
+set $a.[[$c]] = $b
+  Set $a.[[$c]] to $b's ⟦port message queue⟧(#port-message-queue).
 set $a.[[$c]] = $b.[[placeholder canvas element]]
   Set $a.[[$c]] to be a weak reference to $b's ⟦placeholder `canvas` element⟧(#offscreencanvas-placeholder), if $b has one, or null if it does not.
 set $a.[[$c]] = CopyOfABitmap($b.[[bitmap]])
@@ -5712,6 +5824,10 @@ set $a[TheKeyInAModuleMap($b, $c)] = « $d »
   ⟦Set⟧(infra#map-set) $a[($b, $c)] to « $d ».
 set $a[URLSerializer($b)] = $c
   Set $a[$b] to $c.
+set $b = #stringConcat($b, $a)
+  Append $a to $b.
+set $b = #stringConcat($b, HostSerializer($a.[[host]]))
+  Append $a's ⟦host⟧(#concept-origin-host), ⟦serialized⟧(url#concept-host-serializer), to $b.
 set $b = AppendTo($b, ? ByteAt($a))
   Append a code point with the same value as the byte at $a to $b.
   Append the code point with the same value as the byte at $a to $b. (It doesn't actually matter how bytes outside the ASCII range are handled here, since only ASCII bytes can contribute to the detection of a character encoding.)
@@ -5803,6 +5919,8 @@ set TheParser().[[token]].[[attributes]] = « »; #asInCase(37)
   Drop the attributes from the token, and act as described in the next entry; i.e. act as if this was a *"br"* start tag token with no attributes, rather than the end tag token that it actually is.
 set TheScriptCreatedParser(thisObject).[[at the end]] = true
   Insert an ⟦explicit *"EOF"* character⟧(#explicit-eof-character) at the end of the parser's ⟦input stream⟧(#input-stream).
+set a.[[entangled port]] = b; set b.[[entangled port]] = a
+  Associate the two ports to be entangled, so that they form the two parts of a new channel. (There is no ⟦`MessageChannel`⟧(#messagechannel) object that represents this channel.) Two ports _A_ and _B_ that have gone through this step are now said to be entangled; one is entangled to the other, and vice versa.
 set bitmap = TransformedBitmap(bitmap, context.[[current transformation matrix]])
   Transform the resulting bitmap again, this time according to the ⟦current transformation matrix⟧(#transformations).
 set bitmap = TransformedBitmap(bitmap, pattern.[[transformation matrix]])

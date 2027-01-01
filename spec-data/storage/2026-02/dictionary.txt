@@ -1,0 +1,27 @@
+# What the words of this text's steps mean here: under each meaning the wordings that say it, with a place for each part ($a) and
+# with the links of the words. The steps are printed back with them, and what is printed is the published text (docs/notation.md,
+# "The dictionary of a text"). `notation web lists` writes this file, and `gen --check` compares it.
+#
+# In a web standard these words of the notation call what the Infra Standard defines (spec-data/infra/): x[i] is ItemAt, set x[i] = v is
+# SetItemAt, x contains i is IsAnItemOf, #isEmpty(x) is HasNoItems, #listLength(x) is SizeOf, #copy(x) is CloneOf, #remove(i, x) is
+# RemoveItem, and for each (k, v) in x goes through PairsOf(x).
+
+[expr]
+true
+  true
+
+[line]
+if IsAnEnvironmentSettingsObject($a) is true then let $b = $a.[[origin]].() else let $b = OriginOfURL($a.[[creation URL]])
+  Let _$b_ be $a's ⟦origin⟧(html#concept-settings-object-origin) if $a is an ⟦environment settings object⟧(html#environment-settings-object); otherwise $a's ⟦creation URL⟧(html#concept-environment-creation-url)'s ⟦origin⟧(url#concept-url-origin).
+if IsAnOpaqueOrigin($a.[[origin]]) is true then return ~failure~
+  If $a's ⟦origin⟧(#storage-key-origin) is an ⟦opaque origin⟧(html#concept-origin-opaque), then return failure.
+if SameOrigin($a.[[origin]], $b.[[origin]]) is false then return false
+  If $a's ⟦origin⟧(#storage-key-origin) is not ⟦same origin⟧(html#same-origin) with $b's ⟦origin⟧(#storage-key-origin), then return false.
+if TheUserHasDisabledStorage() is true then return ~failure~
+  If the user has disabled storage, then return failure.
+let $b = ObtainAStorageKeyForNonStoragePurposes($a)
+  Let _$b_ be the result of running ⟦obtain a storage key for non-storage purposes⟧(#obtain-a-storage-key-for-non-storage-purposes) with $a.
+return $a
+  Return $a.
+return storage key { [[origin]]: $a }
+  Return a ⟦tuple⟧(infra#tuple) consisting of $a.

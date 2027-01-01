@@ -1,0 +1,10 @@
+# not yet: chromium
+# A port that is closed can't be transferred: `close()` marks it as detached (HTML §9.4.4, the `close()` method steps, step 1), and what is detached is refused (§2.7.7, StructuredSerializeWithTransfer, step 5.2). Chromium
+# transfers it. Chromium 159.0.8154.112, Firefox 162.0.2 and WebKit 27.2, Jan 1 2027.
+
+(() => { const { port1 } = new MessageChannel(); port1.close(); try { structuredClone(port1, { transfer: [port1] }); return 'fine'; } catch (error) { return error.name; } })()
+
+standard, firefox, webkit:
+"DataCloneError"
+chromium:
+"fine"

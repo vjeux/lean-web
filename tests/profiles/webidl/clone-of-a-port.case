@@ -1,0 +1,10 @@
+# not yet: webkit
+# A port can only be transferred: one in a message, and not in the list, is a platform object that is not serializable, and a *DataCloneError* (HTML §2.7.3, StructuredSerializeInternal, step 20). WebKit throws a *TypeError*.
+# Chromium 159.0.8154.112, Firefox 162.0.2 and WebKit 27.2, Jan 1 2027.
+
+(() => { const { port1 } = new MessageChannel(); try { structuredClone(port1); return 'fine'; } catch (error) { return error.name; } })()
+
+standard, chromium, firefox:
+"DataCloneError"
+webkit:
+"TypeError"

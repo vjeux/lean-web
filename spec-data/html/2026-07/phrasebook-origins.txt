@@ -9,6 +9,16 @@ same-origin-domain: condition SameOriginDomain(A, B)
 concept-origin-opaque: condition IsAnOpaqueOrigin(origin)
 
 [line]
+if IsAnOpaqueOrigin(origin) is true then return "null"
+  If _origin_ is an opaque origin, then return *"null"*.
+let result = origin.[[scheme]]
+  Otherwise, let _result_ be _origin_'s scheme.
+set result = #stringConcat(result, "://")
+  Append *"://"* to _result_.
+set result = #stringConcat(result, HostSerializer(origin.[[host]]))
+  Append _origin_'s host, serialized, to _result_.
+if origin.[[port]] is not null then set result = #stringConcat(result, ":", SerializeAnInteger(origin.[[port]]))
+  If _origin_'s port is non-null, append a U+003A COLON character (:), and _origin_'s port, serialized, to _result_.
 if IsAnOpaqueOrigin(A) is true and A is B then return true
   If _A_ and _B_ are the same opaque origin, then return true.
 if IsAnOpaqueOrigin(A) is false and IsAnOpaqueOrigin(B) is false and A.[[scheme]] is B.[[scheme]] and HostEquals(A.[[host]], B.[[host]]) is true and A.[[port]] is B.[[port]] then return true

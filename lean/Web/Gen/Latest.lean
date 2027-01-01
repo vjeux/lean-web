@@ -8,6 +8,7 @@ import Web.Gen.Url.R202608.Program
 import Web.Gen.Encoding.R202612.Program
 import Web.Gen.Streams.R202608.Program
 import Web.Gen.Mimesniff.R202607.Program
+import Web.Gen.Storage.R202602.Program
 import Web.Gen.ReferrerPolicy.R20170126.Program
 import Web.Gen.CssSyntax3.R20261001.Program
 import Web.Gen.CssValues4.R20240312.Program
@@ -165,6 +166,7 @@ import Web.Gen.Fetch.R202612.Declared
 import Web.Gen.Url.R202608.Declared
 import Web.Gen.Encoding.R202612.Declared
 import Web.Gen.Streams.R202608.Declared
+import Web.Gen.Storage.R202602.Declared
 import Web.Gen.ReferrerPolicy.R20170126.Declared
 import Web.Gen.CssCascade5.R20220113.Declared
 import Web.Gen.Geometry.R20251204.Declared
@@ -200,6 +202,7 @@ def programs : List Program :=
     Web.Gen.Encoding.R202612.program,
     Web.Gen.Streams.R202608.program,
     Web.Gen.Mimesniff.R202607.program,
+    Web.Gen.Storage.R202602.program,
     Web.Gen.ReferrerPolicy.R20170126.program,
     Web.Gen.CssSyntax3.R20261001.program,
     Web.Gen.CssValues4.R20240312.program,
@@ -361,6 +364,7 @@ def declared : List (List Web.Idl.Definition) :=
     Web.Gen.Url.R202608.Declared.declarations,
     Web.Gen.Encoding.R202612.Declared.declarations,
     Web.Gen.Streams.R202608.Declared.declarations,
+    Web.Gen.Storage.R202602.Declared.declarations,
     Web.Gen.ReferrerPolicy.R20170126.Declared.declarations,
     Web.Gen.CssCascade5.R20220113.Declared.declarations,
     Web.Gen.Geometry.R20251204.Declared.declarations,
@@ -388,6 +392,7 @@ def otherNames : List (List (Name × Name)) :=
     Web.Gen.Url.R202608.Declared.otherNames,
     Web.Gen.Encoding.R202612.Declared.otherNames,
     Web.Gen.Streams.R202608.Declared.otherNames,
+    Web.Gen.Storage.R202602.Declared.otherNames,
     Web.Gen.ReferrerPolicy.R20170126.Declared.otherNames,
     Web.Gen.CssCascade5.R20220113.Declared.otherNames,
     Web.Gen.Geometry.R20251204.Declared.otherNames,
@@ -415,6 +420,7 @@ def firstStates : List (List (Name × Name × List Name)) :=
     Web.Gen.Url.R202608.Declared.firstStates,
     Web.Gen.Encoding.R202612.Declared.firstStates,
     Web.Gen.Streams.R202608.Declared.firstStates,
+    Web.Gen.Storage.R202602.Declared.firstStates,
     Web.Gen.ReferrerPolicy.R20170126.Declared.firstStates,
     Web.Gen.CssCascade5.R20220113.Declared.firstStates,
     Web.Gen.Geometry.R20251204.Declared.firstStates,
