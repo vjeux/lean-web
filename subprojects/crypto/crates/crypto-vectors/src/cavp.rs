@@ -6,6 +6,7 @@ use serde_json::{Value, json};
 
 use crate::files::{self, Found, Sorted, Use};
 use crate::judge::{judge, no_result};
+use crate::landing;
 use crate::response::{self, Group};
 
 pub struct Cavp;
@@ -125,6 +126,10 @@ impl Suite for Cavp {
             cases.extend((found.reader)(&file).with_context(|| format!("in {}", found.name))?);
         }
         Ok(cases)
+    }
+
+    fn of_a_landing<'a>(&self, cases: Vec<&'a Case>) -> Vec<&'a Case> {
+        landing::some(cases)
     }
 
     fn judge(&self, case: &Case, answer: &Value) -> Verdict {

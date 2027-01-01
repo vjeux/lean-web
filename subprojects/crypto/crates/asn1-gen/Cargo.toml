@@ -23,6 +23,7 @@ reads = [
 anyhow.workspace = true
 generated.workspace = true
 pdf-text = { path = "../../../../crates/pdf-text" }
+processors.workspace = true
 rfc-text.workspace = true
 units.workspace = true
 versions.workspace = true

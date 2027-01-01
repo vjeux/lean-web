@@ -45,6 +45,11 @@ pub trait Runs: Sync {
     /// The tests that are neither in one of these slices nor left out for a reason.
     fn outside(&self, slices: &[String]) -> Result<Vec<String>>;
 
+    /// Those of a plan that a landing runs. It leaves the others to the cycle, for some that are like them say as much.
+    fn of_a_landing(&self, planned: &[(Key, Self::Run)]) -> BTreeSet<Key> {
+        planned.iter().map(|(key, _)| key.clone()).collect()
+    }
+
     fn run(&self, worker: &mut Worker, run: &Self::Run, limits: &Limits) -> Result<Ended>;
 
     /// The clause that a run is about, by its id, when it says one.
@@ -283,6 +288,10 @@ pub fn drive<S: Runs>(suite: &S, options: &Options) -> Result<Summary> {
         Some(cause) if is_everything => cause.status != Status::Timeout && cause.with == With::Cycle,
         _ => true,
     });
+    if is_landing {
+        let own = suite.of_a_landing(&planned);
+        planned.retain(|(key, _)| own.contains(key));
+    }
     let (slow, others): (Vec<&Planned<S>>, Vec<&Planned<S>>) = planned.iter().partition(|run| is_slow(run));
     let started = Instant::now();
     let log = match last {
@@ -349,7 +358,8 @@ pub fn drive<S: Runs>(suite: &S, options: &Options) -> Result<Summary> {
             "  not run: {} runs that are {}",
             log.ran.left,
             match (options.occasion, options.update) {
-                (Occasion::Landing, _) => "listed as too long for a landing (`--budget cycle`)",
+                (Occasion::Landing, _) =>
+                    "listed as too long for a landing, or like others that it runs (`--budget cycle`)",
                 (Occasion::Cycle, true) =>
                     "listed as long or as cut short with the cycle's budget, and keep their lines",
                 (Occasion::Cycle, false) => "cut short with the cycle's budget (`--budget release` has them)",

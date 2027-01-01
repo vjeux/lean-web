@@ -9,6 +9,7 @@ use serde_json::{Value, json};
 use crate::files::{self, Sorted, Use};
 use crate::json::{self, Asked, number, text};
 use crate::judge::{another, judge, no_result};
+use crate::landing;
 
 pub struct Wycheproof;
 
@@ -179,6 +180,10 @@ impl Suite for Wycheproof {
             cases.extend(formats(&found.path, name)?);
         }
         Ok(cases)
+    }
+
+    fn of_a_landing<'a>(&self, cases: Vec<&'a Case>) -> Vec<&'a Case> {
+        landing::some(cases)
     }
 
     fn judge(&self, case: &Case, answer: &Value) -> Verdict {

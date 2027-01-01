@@ -126,7 +126,12 @@ def Anchored.signsLists (own : Anchored) : Bool := own.certificate.all fun one =
 /-- Every sequence of certificates from an anchor to one of them, the shortest first, with at most `length` certificates and none twice. Each goes from the anchor on, as `validate` wants it. `steps` is how many
 certificates are looked at in all, which is a limit of the profile's and no part of the answer: a search without paths is one without them only where `steps` was enough (spec 063 FR16). -/
 def pathsTo (prepare : Preparation) (anchors : List Anchored) (others : List Certificate) (length : Nat) (steps : Nat) (own : Certificate) : List (Anchored × List Certificate) × Bool :=
-  let rec go : (length steps : Nat) → List (List Certificate) → List (Anchored × List Certificate) → List (Anchored × List Certificate) × Bool
+  -- Each certificate once. A path has their places here, and the names are compared once for each, not for each path.
+  let all := others.foldl (init := #[own]) fun all one => if all.any (·.encoded == one.encoded) then all else all.push one
+  let placeOf (one : Certificate) : Option Nat := all.findIdx? (·.encoded == one.encoded)
+  let issuers := all.map fun one => (issuersOf prepare one all.toList).filterMap placeOf
+  let above := all.map fun one => anchors.filter fun of => Name.matches prepare of.anchor.name one.issuer
+  let rec go : (length steps : Nat) → List (List Nat) → List (Anchored × List Nat) → List (Anchored × List Nat) × Bool
     | 0, _, open_, found => (found.reverse, open_.isEmpty)
     | length + 1, steps, open_, found =>
       if open_.isEmpty then (found.reverse, true)
@@ -134,12 +139,13 @@ def pathsTo (prepare : Preparation) (anchors : List Anchored) (others : List Cer
       else
         let ends := open_.flatMap fun path => match path with
           | [] => []
-          | first :: _ => (anchors.filter fun one => Name.matches prepare one.anchor.name first.issuer).map (·, path)
+          | first :: _ => (above.getD first []).map (·, path)
         let longer := open_.flatMap fun path => match path with
           | [] => []
-          | first :: _ => ((issuersOf prepare first others).filter fun one => !path.any (·.encoded == one.encoded)).map (· :: path)
+          | first :: _ => ((issuers.getD first []).filter (!path.contains ·)).map (· :: path)
         go length (steps - open_.length) longer (ends.reverse ++ found)
-  go length steps [[own]] []
+  let (found, isAll) := go length steps [[0]] []
+  (found.map fun (of, path) => (of, path.filterMap (all[·]?)), isAll)
 
 /-- The first valid path to a certificate from one of the anchors, or, where there is none, the fault of the shortest one: with the certificate that it is about. "There is one when some sequence of them passes
 FR4" (spec 063 FR11): every sequence is tried, up to the limits. -/

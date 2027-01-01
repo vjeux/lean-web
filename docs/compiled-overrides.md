@@ -15,7 +15,7 @@ Operations whose compiled code is not the definition the kernel sees, through `@
 answer; it decides no result and no step. The notes are written after a piece of a run and read before its answer, for the file that `LEAN_WEB_REACHED` names, and decide none either; no more do the texts, for the directory that `LEAN_WEB_TEXTS` names. `Run.look` decides what stays in memory, which is no part of a state: `Ecma.Machine.Again.forget_state` is for every
 function in its place, whatever it gives and remembers. **No operation of the semantics has another definition in compiled code.** Numbers are computed exactly, with natural numbers, in compiled code and in the kernel alike.
 
-Compiled code is faster than its definition in one way that needs no entry here: a `@[csimp]` theorem proves that two functions are equal, and the compiler uses the faster one. The kernel has checked the proof, so nothing is assumed. They are:
+Compiled code is faster than its definition in one way that needs no entry here: a `@[csimp]` theorem proves that two functions are equal, and the compiler uses the faster one. The kernel has checked the proof, so nothing is assumed. Compiled code takes the faster one only in what is defined after the theorem, so the theorem stands before the users of its function; `cargo xtask axioms` refuses a module where it doesn't, for nothing else would say it (Triple DES ran without its tables until Jan 1 2027, 25 times slower). They are:
 
 - `lean/Ecma/Machine/Locals.lean`, for the arrays that hold an algorithm's locals;
 - `Machine.Program.def?_eq`, for the search trees that find the definition of an algorithm: each value in an `Ecma.Memo` comes with the proof that it is the function's;

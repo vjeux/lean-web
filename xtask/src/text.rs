@@ -159,7 +159,7 @@ impl Texts<'_> {
         let (facts, _) = axioms::facts(self.repo, self.stock, self.built, modules)?;
         let theorems = facts.into_iter().filter_map(|fact| match fact {
             Fact::Theorem { name, .. } => Some(name),
-            Fact::Wrong { .. } | Fact::Silent { .. } => None,
+            Fact::Wrong { .. } | Fact::Silent { .. } | Fact::Late { .. } => None,
         });
         let theorems: Vec<String> = theorems.collect();
         let names: Vec<&str> = modules.iter().map(|module| module.name.as_str()).collect();

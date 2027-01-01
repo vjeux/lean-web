@@ -391,6 +391,14 @@ impl Suite for Printed {
         Ok(cases)
     }
 
+    /// All but the one example with 16,777,216 iterations.
+    fn of_a_landing<'a>(&self, cases: Vec<&'a Case>) -> Vec<&'a Case> {
+        let is_long = |case: &&Case| {
+            case.request.get("iterations").and_then(Value::as_u64).is_some_and(|n| n > 1 << 20)
+        };
+        cases.into_iter().filter(|case| !is_long(case)).collect()
+    }
+
     fn judge(&self, case: &Case, answer: &Value) -> Verdict {
         judge(&case.expected, answer)
     }

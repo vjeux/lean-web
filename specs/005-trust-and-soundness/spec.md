@@ -55,7 +55,7 @@ A result of lean-web is only worth what it rests on. This spec lists everything 
 | FR2 | `xtask axioms`; `axioms_refuses_each_fault`, `an_axiom_of_ours_with_an_allowed_name_is_refused`, `executables_are_imported_alone` | proof, unit |
 | FR3 | `xtask replay`, in `xtask full-check --cycle` and in every landing that reaches a module; `xtask replay --text`, in `xtask full-check --cycle`; `each_job_has_its_own_end`, `a_module_is_replayed_when_leanchecker_says_so`, `a_module_that_is_written_again_is_replayed_again`, `theorems_are_checked_from_a_text`, `a_text_that_lacks_something_is_refused` | proof, unit |
 | FR4 | `TODO xtask assumptions`; `review: no axiom declarations` | proof, review |
-| FR5 | `xtask axioms` (every override outside tactic code is in docs/compiled-overrides.md); `axioms_refuses_each_fault`; `TODO xtask overrides --check` (each has a passing test) | integration, unit |
+| FR5 | `xtask axioms` (every override outside tactic code is in docs/compiled-overrides.md, and no definition stands before the `@[csimp]` theorem of its module that has a quicker one for what it calls); `axioms_refuses_each_fault`; `a_theorem_for_compiled_code_behind_its_users_is_refused`; `TODO xtask overrides --check` (each has a passing test) | integration, unit |
 | FR6 | `xtask axioms`; `axioms_refuses_each_fault`, `partial_is_refused_in_total_libraries` | proof, unit |
 | FR7 | `TODO xtask counterexample-replay` | integration |
 | FR8 | `TODO checker_reports_coverage` | unit |

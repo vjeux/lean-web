@@ -31,6 +31,49 @@ def ofList (list : List Bool) : Bits where
     byteOf (b 0) (b 1) (b 2) (b 3) (b 4) (b 5) (b 6) (b 7)
   unused := (8 - list.length % 8) % 8
 
+/-- The bytes of a list of bits, from one walk along it: compiled code uses it, for `ofList` goes to a place in the list for each bit. -/
+def pack : List Bool → ByteArray → ByteArray
+  | b0 :: b1 :: b2 :: b3 :: b4 :: b5 :: b6 :: b7 :: rest, bytes => pack rest (bytes.push (byteOf b0 b1 b2 b3 b4 b5 b6 b7))
+  | [], bytes => bytes
+  | some', bytes =>
+    let b := fun k => some'.getD k false
+    bytes.push (byteOf (b 0) (b 1) (b 2) (b 3) (b 4) (b 5) (b 6) (b 7))
+
+theorem pack_eq (list : List Bool) (bytes : ByteArray) : pack list bytes = tabulate.go (fun i =>
+    let b := fun k => list.getD (8 * i + k) false
+    byteOf (b 0) (b 1) (b 2) (b 3) (b 4) (b 5) (b 6) (b 7)) ((list.length + 7) / 8) 0 bytes := by
+  -- What the bytes from a place on are, of a list with eight bits more in front.
+  have shift (f : Nat → UInt8) : ∀ (n i : Nat) (bytes : ByteArray), tabulate.go f n (i + 1) bytes = tabulate.go (fun j => f (j + 1)) n i bytes := by
+    intro n
+    induction n with
+    | zero => intros; rfl
+    | succ n ih => intro i bytes; rw [tabulate.go, tabulate.go, ih]
+  fun_induction pack list bytes with
+  | case1 b0 b1 b2 b3 b4 b5 b6 b7 rest bytes ih =>
+    have length : ((b0 :: b1 :: b2 :: b3 :: b4 :: b5 :: b6 :: b7 :: rest).length + 7) / 8 = (rest.length + 7) / 8 + 1 := by simp only [List.length_cons]; omega
+    have place (i k : Nat) : (b0 :: b1 :: b2 :: b3 :: b4 :: b5 :: b6 :: b7 :: rest).getD (8 * (i + 1) + k) false = rest.getD (8 * i + k) false := by
+      rw [show 8 * (i + 1) + k = 8 * i + k + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 by omega]
+      simp only [List.getD_cons_succ]
+    rw [length, tabulate.go, shift, ih]
+    simp only [place]
+    rfl
+  | case2 bytes => rfl
+  | case3 some' bytes few none =>
+    have length : (some'.length + 7) / 8 = 1 := by
+      match some', few, none with
+      | [], _, none => exact absurd rfl none
+      | [_], _, _ | [_, _], _, _ | [_, _, _], _, _ | [_, _, _, _], _, _ | [_, _, _, _, _], _, _ | [_, _, _, _, _, _], _, _ | [_, _, _, _, _, _, _], _, _ => simp
+      | b0 :: b1 :: b2 :: b3 :: b4 :: b5 :: b6 :: b7 :: rest, few, _ => exact absurd rfl (few b0 b1 b2 b3 b4 b5 b6 b7 rest)
+    rw [length, tabulate.go, tabulate.go]
+
+/-- `ofList` with these bytes. -/
+def ofListByWalk (list : List Bool) : Bits := { bytes := pack list .empty, unused := (8 - list.length % 8) % 8 }
+
+/-- spec 063 FR5: the string of a list from one walk along it is that string. -/
+@[csimp] theorem ofList_eq_ofListByWalk : @ofList = @ofListByWalk := by
+  funext list
+  simp only [ofList, ofListByWalk, pack_eq, tabulate]
+
 @[simp] theorem length_toList (bits : Bits) : bits.toList.length = bits.length := by simp [toList]
 
 @[simp] theorem size_ofList (list : List Bool) : (ofList list).bytes.size = (list.length + 7) / 8 := by simp [ofList]

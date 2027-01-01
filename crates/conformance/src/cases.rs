@@ -25,6 +25,7 @@ use serde_json::Value;
 
 use crate::budget::Occasion;
 use crate::drive::{Ended, Options, Plan, Runs, Summary, drive, expected, whole};
+use crate::expectations::Key;
 use crate::expectations::{Cause, is_in};
 use crate::judge::{Status, Verdict, without_answer};
 use crate::mutations;
@@ -60,6 +61,12 @@ pub trait Suite: Sync {
         Ok(self.judge(&case, &answer))
     }
 
+    /// Those that a landing runs, of the cases in its slices: all of them, unless a suite has so many that a landing would take long for them. Such a
+    /// suite says it here, mostly by `some_of_each`. The cycle runs every one.
+    fn of_a_landing<'a>(&self, cases: Vec<&'a Case>) -> Vec<&'a Case> {
+        cases
+    }
+
     /// What is in the inputs and is no case, each with why (spec 002 FR13): `Cause::left_out`.
     fn left_out(&self, _inputs: &Inputs) -> Result<Vec<(String, Cause)>> {
         Ok(Vec::new())
@@ -74,6 +81,26 @@ pub struct Case {
     pub request: Value,
     /// What the suite says is right. It is only for `judge`.
     pub expected: Value,
+}
+
+/// Of each kind of cases `most` at the most: the one that asks the least, the one that asks the most, and others at equal distances between these two, in the order of how long
+/// what they ask is.
+pub fn some_of_each<'a>(cases: Vec<&'a Case>, most: usize, kind: impl Fn(&Case) -> String) -> Vec<&'a Case> {
+    let mut kinds: BTreeMap<String, Vec<(usize, &'a Case)>> = BTreeMap::new();
+    for case in cases {
+        kinds.entry(kind(case)).or_default().push((case.request.to_string().len(), case));
+    }
+    let some = |mut own: Vec<(usize, &'a Case)>| {
+        own.sort_by_key(|(length, case)| (*length, &case.id));
+        let last = own.len() - 1;
+        let places: BTreeSet<usize> = match most {
+            0 => BTreeSet::new(),
+            1 => BTreeSet::from([0]),
+            _ => (0..most).map(|i| i * last / (most - 1)).collect(),
+        };
+        places.into_iter().map(|at| own[at].1).collect::<Vec<_>>()
+    };
+    kinds.into_values().flat_map(some).collect()
 }
 
 /// The Lean program, for a case that asks it. It keeps how the case ended when there was no answer, so that no suite can say anything else of it.
@@ -230,6 +257,11 @@ impl Runs for Loaded<'_> {
     fn outside(&self, slices: &[String]) -> Result<Vec<String>> {
         let ids = self.cases.iter().map(|case| &case.id);
         Ok(ids.filter(|id| !slices.iter().any(|slice| is_in(id, slice))).cloned().collect())
+    }
+
+    fn of_a_landing(&self, planned: &[(Key, usize)]) -> BTreeSet<Key> {
+        let cases = planned.iter().map(|(_, at)| &self.cases[*at]).collect();
+        self.suite.of_a_landing(cases).into_iter().map(|case| (case.id.clone(), Mode::Only)).collect()
     }
 
     fn run(&self, worker: &mut Worker, run: &usize, _: &Limits) -> Result<Ended> {
@@ -481,6 +513,58 @@ done
         assert_eq!(summary.reasons[0].test, "a/wrong");
         assert!(place.run(&CASES, &["c"]).unwrap_err().to_string().contains("no case in `c`"));
         assert_eq!(place.run(&CASES, &["c", "--if-present"]).unwrap(), Summary::default());
+    }
+
+    /// spec 004 FR10, spec 002 FR10: a landing runs the cases that a suite says it has to, and says how many it leaves; the cycle runs every one. What a landing leaves keeps its line in the expectations, and is none that is gone.
+    #[test]
+    fn a_landing_has_some_of_a_suite_that_says_which() {
+        struct Some_;
+        impl Suite for Some_ {
+            fn name(&self) -> &str {
+                "demo"
+            }
+
+            fn cases(&self, inputs: &Inputs) -> Result<Vec<Case>> {
+                CASES.cases(inputs)
+            }
+
+            fn of_a_landing<'a>(&self, cases: Vec<&'a Case>) -> Vec<&'a Case> {
+                some_of_each(cases, 1, |case| case.id.split('/').next().unwrap_or_default().to_string())
+            }
+
+            fn judge(&self, case: &Case, answer: &Value) -> Verdict {
+                CASES.judge(case, answer)
+            }
+        }
+        let place = Place::new("some");
+        let whole = place.run(&Some_, &["--update"]).unwrap();
+        assert_eq!(crate::show_counts(&whole.counts), "6 runs: 2 pass, 1 fail, 1 crash, 1 timeout, 1 skip");
+        let landing = place.run(&Some_, &["--landing"]).unwrap();
+        assert_eq!((landing.unexpected, landing.stale), (0, 0));
+        assert_eq!(landing.counts.values().sum::<usize>(), 2);
+        // The cycle has all but the one that is known to stop at a limit.
+        let cycle = place.run(&Some_, &[]).unwrap();
+        assert_eq!(crate::show_counts(&cycle.counts), "5 runs: 2 pass, 1 fail, 1 crash, 1 skip");
+    }
+
+    /// spec 004 FR10, spec 002 FR10: some of each kind are its ends and others between them, by how long what they ask is, and all of it where there are few.
+    #[test]
+    fn some_of_a_kind_has_its_ends() {
+        let case = |kind: &str, n: usize| Case {
+            id: format!("{kind}/{n}"),
+            request: json!("x".repeat(n)),
+            expected: Value::Null,
+        };
+        let all: Vec<Case> = (0..9).map(|n| case("a", n)).chain([case("b", 5)]).collect();
+        let some = |most: usize| -> Vec<String> {
+            let kind = |case: &Case| case.id.split('/').next().unwrap_or_default().to_string();
+            some_of_each(all.iter().rev().collect(), most, kind).iter().map(|case| case.id.clone()).collect()
+        };
+        assert_eq!(some(3), ["a/0", "a/4", "a/8", "b/5"]);
+        assert_eq!(some(2), ["a/0", "a/8", "b/5"]);
+        assert_eq!(some(1), ["a/0", "b/5"]);
+        assert!(some(0).is_empty());
+        assert_eq!(some(20).len(), 10);
     }
 
     /// spec 060 FR3: a suite may make a request when it is the case's turn, and what it made is what is judged. When it

@@ -54,6 +54,9 @@ pub fn check_libraries(repo: &Repo, libraries: &[&str], summary: bool, by_stock:
             Fact::Silent { module, name, function } => {
                 findings.extend(goes_on(module, &paths, name, function))
             }
+            Fact::Late { module, name, function, theorem } => {
+                findings.push(is_late(module, &paths, name, function, theorem))
+            }
         }
     }
     let verdict = tree::report("axioms", &mut findings);
@@ -120,6 +123,13 @@ pub enum Fact {
         name: String,
         function: String,
     },
+    /// A definition whose compiled code calls a function that a `@[csimp]` theorem replaces, for it stands before the theorem.
+    Late {
+        module: String,
+        name: String,
+        function: String,
+        theorem: String,
+    },
 }
 
 impl Fact {
@@ -146,6 +156,15 @@ fn goes_on(module: &str, paths: &BTreeMap<&str, &str>, name: &str, function: &st
     (!deps::is_test(module)).then(|| Finding::new(path, 0, message))
 }
 
+/// What is wrong with a definition that stands before the theorem by which compiled code takes the quick one of two functions.
+fn is_late(module: &str, paths: &BTreeMap<&str, &str>, name: &str, function: &str, theorem: &str) -> Finding {
+    let message = format!(
+        "the compiled code of `{name}` calls `{function}`, and not what the `@[csimp]` theorem `{theorem}` has in its place, for that stands \
+         behind it: move the theorem before its users (spec 005 FR5)"
+    );
+    Finding::new(paths.get(module).copied().unwrap_or(module), 0, message)
+}
+
 /// Run the program on modules that can be imported together.
 fn facts_of(program: &mut Command, modules: &[&str]) -> Result<Vec<Fact>> {
     let text = processes::answer(program, &modules.join("\n")).context(PROGRAM)?;
@@ -158,6 +177,12 @@ fn facts_of(program: &mut Command, modules: &[&str]) -> Result<Vec<Fact>> {
             ["silent", module, name, function] => {
                 Ok(Fact::Silent { module: module.into(), name: name.into(), function: function.into() })
             }
+            ["late", module, name, function, theorem] => Ok(Fact::Late {
+                module: module.into(),
+                name: name.into(),
+                function: function.into(),
+                theorem: theorem.into(),
+            }),
             _ => bail!("{PROGRAM} printed `{line}`"),
         })
         .collect()
@@ -274,6 +299,9 @@ def matched (b : ByteArray) : Nat → UInt8 | 0 => 0 | n + 1 => b.get! n + match
                 Fact::Theorem { name, axioms } => drop(rests.insert(name, axioms)),
                 Fact::Wrong { name, what, .. } => wrong.push(format!("{name} {what}")),
                 Fact::Silent { name, function, .. } => wrong.push(format!("{name} uses {function}")),
+                Fact::Late { name, function, .. } => {
+                    wrong.push(format!("{name} is before what is for {function}"))
+                }
             }
         }
         wrong.sort();
@@ -335,6 +363,27 @@ def matched (b : ByteArray) : Nat → UInt8 | 0 => 0 | n + 1 => b.get! n + match
         for module in ["Crypto.Test.Hash", "EcmaEngine.MathTest"] {
             assert_eq!(of(module, "ByteArray.get!"), None);
         }
+    }
+
+    /// spec 005 FR5: compiled code takes the quick one of two functions only where the theorem about them is known already, so a definition before it is refused. What the two functions are made of has to be
+    /// before it, and what calls itself does.
+    #[test]
+    fn a_theorem_for_compiled_code_behind_its_users_is_refused() {
+        let source = "def slow (n : Nat) : Nat := match n with | 0 => 0 | n + 1 => slow n + 1
+def quick (n : Nat) : Nat := n
+def before (n : Nat) : Nat := slow (n + 1) * 2
+def passed (ns : List Nat) : List Nat := ns.map slow
+def chosen (b : Bool) (n : Nat) : Nat := if b then n * 3 else let m := slow n; m * m
+@[csimp] theorem slow_eq_quick : @slow = @quick := by funext n; induction n with | zero => rfl | succ n ih => rw [slow, ih]; rfl
+def behind (n : Nat) : Nat := slow (n + 1) * 2
+";
+        let (wrong, _) = look("Order", source, "");
+        let expected = [
+            "before is before what is for slow",
+            "chosen is before what is for slow",
+            "passed is before what is for slow",
+        ];
+        assert_eq!(wrong, expected);
     }
 
     /// spec 005 FR15: a private definition is found by the name that it has in the source, in every module: those of two modules can have the

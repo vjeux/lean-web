@@ -9,6 +9,7 @@ use crate::cavp::{even, number as canonical};
 use crate::files::{self, Sorted, Use};
 use crate::json::{self, list, number, text};
 use crate::judge::{another, judge, no_result};
+use crate::landing;
 
 pub struct Acvp;
 
@@ -146,6 +147,10 @@ impl Suite for Acvp {
             cases.extend(own);
         }
         Ok(cases)
+    }
+
+    fn of_a_landing<'a>(&self, cases: Vec<&'a Case>) -> Vec<&'a Case> {
+        landing::some(cases)
     }
 
     fn judge(&self, case: &Case, answer: &Value) -> Verdict {

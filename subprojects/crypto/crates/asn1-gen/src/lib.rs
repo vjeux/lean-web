@@ -12,8 +12,8 @@ pub mod modules;
 pub mod productions;
 pub mod tables;
 
-use std::collections::BTreeMap;
-use std::path::Path;
+use std::collections::{BTreeMap, BTreeSet};
+use std::path::{Path, PathBuf};
 
 use anyhow::{Context as _, Result, ensure};
 use pdf_text::{Document, Names};
@@ -59,23 +59,36 @@ pub fn printed() -> Result<(Vec<Printed>, Vec<Piece>)> {
     let versions = Versions::load(Path::new("."))?;
     let set = versions.set(DEFAULT_SET)?;
     let directory = |name: &str| set.directory(name);
-    read_printed(&Place { root: Path::new("."), directory: &directory })
+    let place = Place { root: Path::new("."), directory: &directory };
+    read_printed(&place, &pages(&place)?)
 }
 
-/// The same of texts that are somewhere else.
-pub fn read_printed(place: &Place) -> Result<(Vec<Printed>, Vec<Piece>)> {
-    let (mut modules, mut pieces) = modules::modules(place)?;
+/// The texts on pages that have modules, or pieces beside them, by their names and the names of their files. Reading them takes the most time of all, so that they are read once, side by side.
+pub type Pages = BTreeMap<(&'static str, &'static str), Document>;
+
+pub fn pages(place: &Place) -> Result<Pages> {
     let names = names_of(place)?;
-    let (on_pages, beside) = modules::on_pages(place, |name, file| read_file(place, &names, name, file))?;
+    let of_modules = modules::DIRECTORIES.iter().map(|(name, _)| (*name, *name));
+    let of_pieces = modules::PAGES.iter().map(|(name, file, _)| (*name, *file));
+    let all: BTreeSet<(&str, &str)> = of_modules.chain(of_pieces).collect();
+    let all =
+        all.into_iter().map(|own| Ok((own, path_of(place, own.0, own.1)?))).collect::<Result<Vec<_>>>()?;
+    let read = processors::in_parallel(&all, |(own, path)| Ok((*own, read_file(path, &names)?)));
+    read.into_iter().collect()
+}
+
+/// The same of texts that are somewhere else, whose pages are read.
+pub fn read_printed(place: &Place, pages: &Pages) -> Result<(Vec<Printed>, Vec<Piece>)> {
+    let (mut modules, mut pieces) = modules::modules(place)?;
+    let (on_pages, beside) = modules::on_pages(place, pages)?;
     modules.extend(on_pages);
     pieces.extend(beside);
     Ok((modules, pieces))
 }
 
 /// The sections of which the generator's own list of what counts says something else than `spec-data/scope.txt`.
-pub fn sections_that_differ(place: &Place) -> Result<Vec<String>> {
-    let names = names_of(place)?;
-    modules::sections_that_differ(place, |name, file| read_file(place, &names, name, file))
+pub fn sections_that_differ(place: &Place, pages: &Pages) -> Result<Vec<String>> {
+    modules::sections_that_differ(place, pages)
 }
 
 /// The names of characters that the reader of pages needs.
@@ -84,9 +97,12 @@ fn names_of(place: &Place) -> Result<Names> {
     Names::read(&of("adobe-glyph-list")?, &of("adobe-core14-metrics")?, &of("encoding")?)
 }
 
-fn read_file(place: &Place, names: &Names, name: &str, file: &str) -> Result<Document> {
-    let path = (place.directory)(name)?.join(format!("{file}.pdf"));
-    let bytes = std::fs::read(&path).with_context(|| format!("reading {}", path.display()))?;
+fn path_of(place: &Place, name: &str, file: &str) -> Result<PathBuf> {
+    Ok((place.directory)(name)?.join(format!("{file}.pdf")))
+}
+
+fn read_file(path: &Path, names: &Names) -> Result<Document> {
+    let bytes = std::fs::read(path).with_context(|| format!("reading {}", path.display()))?;
     Document::read(bytes, names).with_context(|| format!("in {}", path.display()))
 }
 
@@ -96,7 +112,7 @@ pub fn document(name: &str) -> Result<Document> {
     let set = versions.set(DEFAULT_SET)?;
     let directory = |name: &str| set.directory(name);
     let place = Place { root: Path::new("."), directory: &directory };
-    read_file(&place, &names_of(&place)?, name, name)
+    read_file(&path_of(&place, name, name)?, &names_of(&place)?)
 }
 
 /// The productions of a text.

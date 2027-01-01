@@ -16,7 +16,8 @@ It prints one line per fact, with tabs between the fields:
 
 * `theorem  <module>  <name>  <axioms, separated by commas>` for every theorem written in a source file;
 * `wrong  <module>  <name>  <what is wrong with it>` for everything the specs forbid;
-* `silent  <module>  <name>  <function>` for every definition that uses a function which goes on silently outside of the bounds.
+* `silent  <module>  <name>  <function>` for every definition that uses a function which goes on silently outside of the bounds;
+* `late  <module>  <name>  <function>  <theorem>` for every definition whose compiled code calls a function that a `@[csimp]` theorem replaces.
 
 It follows every constant that a statement or a proof uses, in the declarations the kernel checked;
 it does not use what Lean records about them on the side.
@@ -73,6 +74,13 @@ def inSource (name : Name) : Name :=
   let own := (((privateToUserName? name).getD name).components.takeWhile (!isMade ·)).foldl (· ++ ·) .anonymous
   if own.isAnonymous then name else own
 
+/-- The definition that some compiled code is of. A function of Lean's that the compiler has made for one use, such as the loop of `List.map` for the `f` of `f.map xs`, is called after both:
+`List.mapTR.loop._at_.passed.spec_0` is of `passed`. -/
+def codeOf (name : Name) : Name :=
+  let behind := name.components.reverse.takeWhile (· != `_at_)
+  if behind.length = name.components.length then inSource name
+  else inSource ((behind.reverse.takeWhile fun part => !part.toString.startsWith "spec_").foldl (· ++ ·) .anonymous)
+
 /-- Tactics and code generation: modules under a `Meta/` or `Tactic/` directory (spec 003 FR4). -/
 def isTactic (module : Name) : Bool :=
   module.getPrefix.components.any [`Meta, `Tactic].contains
@@ -119,6 +127,28 @@ partial def way (next : HashMap Name Name) (name target : Name) : String :=
     | some step => s!"`{name}` → {way next step target}"
     | none => s!"`{name}`"
 
+/-- The functions that compiled code calls or passes on. -/
+partial def called : IR.FnBody → List Name
+  | .vdecl _ _ (.fap f _) rest | .vdecl _ _ (.pap f _) rest => f :: called rest
+  | .case _ _ _ ways => ways.toList.flatMap fun way => called way.body
+  | .jdecl _ _ own rest => called own ++ called rest
+  | body => if body.isTerminal then [] else called body.body
+
+/-- What the `@[csimp]` theorems of all modules replace, and each with what. The program does not have Lean's own list, for it imports without what Lean computes with each import. -/
+def replacements (env : Environment) : NameMap Compiler.CSimp.Entry := Id.run do
+  let mut all := {}
+  for i in [0 : env.header.moduleNames.size] do
+    for entry in Compiler.CSimp.ext.ext.getModuleEntries env i do
+      match entry with
+      | .global own | .scoped _ own => all := all.insert own.fromDeclName own
+  return all
+
+/-- The functions in the compiled code of a definition that a `@[csimp]` theorem replaces, each with its theorem. The compiler replaces them where it knows the theorem already: in what is defined after it. So
+what stands between a function and its theorem has the slow one, and nothing says so. -/
+def late (replaced : NameMap Compiler.CSimp.Entry) : IR.Decl → List (Name × Name)
+  | .fdecl _ _ _ body _ => (called body).eraseDups.filterMap fun own => (replaced.find? own).map fun entry => (own, entry.thmName)
+  | _ => []
+
 def fact (fields : List String) : IO Unit := IO.println ("\t".intercalate fields)
 
 /-- Print the facts about `modules`. -/
@@ -157,6 +187,24 @@ def judge (modules : Array Name) (listed : NameSet) : IO Unit := do
       unless said.contains (module, inSource name, other) do
         said := said.insert (module, inSource name, other)
         fact ["silent", module.toString, (inSource name).toString, other.toString]
+  -- A theorem says that its two functions are the same, so it needs both, and all that they are made of and that calls itself through them: these stand before it by necessity.
+  let replaced := replacements env
+  let together (name : Name) : List Name := match env.find? name with | some (.defnInfo own) => own.all | _ => [name]
+  let needed := replaced.toList.foldl (init := ({} : NameHashSet)) fun all (own, entry) =>
+    (explore env (together own ++ together entry.toDeclName).toArray).fold (fun all name _ => all.insert name) (all.insertMany (together own ++ together entry.toDeclName))
+  -- What the compiler makes of a definition, such as a loop that has a function of its own in it, is no constant: it is among the code of the module, under the definition's name.
+  let mut told : Std.HashSet (Name × Name × Name) := {}
+  for module in env.header.moduleNames, i in [0 : env.header.moduleNames.size] do
+    unless modules.contains module do continue
+    for own in IR.declMapExt.getModuleEntries env i do
+      let name := codeOf own.name
+      unless needed.contains name || needed.contains own.name do
+        for (function, by_) in late replaced own do
+          -- A module without the theorem has the slow function on purpose, or finds out when it is slow.
+          unless env.getModuleIdxFor? by_ == some i do continue
+          unless told.contains (module, name, function) do
+            told := told.insert (module, name, function)
+            fact ["late", module.toString, name.toString, function.toString, by_.toString]
   -- An axiom is wrong wherever it is, and so is an override that is not listed, outside tactic
   -- code; anything else is wrong where a theorem reaches it.
   for name in constants do

@@ -14,6 +14,8 @@ use rfc_text::pages::{self, Paragraph};
 use rfc_text::{Rfc, Section, corrections};
 use units::scope::{self, Scope};
 
+use crate::Pages;
+
 /// The RFCs with modules, and whether these are in the notation of 1988, which some have beside newer ones.
 pub const SOURCES: [(&str, Old); 34] = [
     ("rfc2630", Old::All),
@@ -544,17 +546,14 @@ fn whole_comments(lines: &[String]) -> String {
 }
 
 /// The modules of the annexes of the texts on pages, whose lines are those of the pages, and what these texts print of assignments beside them.
-pub fn on_pages(
-    place: &Place,
-    read: impl Fn(&str, &str) -> Result<Document>,
-) -> Result<(Vec<Printed>, Vec<Piece>)> {
-    let read = |name: &str, file: &str| -> Result<Rfc> {
+pub fn on_pages(place: &Place, pages: &Pages) -> Result<(Vec<Printed>, Vec<Piece>)> {
+    let read = |name: &'static str, file: &'static str| -> Result<Rfc> {
         let directory = (place.directory)(name)?;
         let version = directory.file_name().and_then(|own| own.to_str()).context("a version has a name")?;
-        on_a_page(&corrections_of(place.root, name, version), name, &read(name, file)?)
+        on_a_page(&corrections_of(place.root, name, version), name, &pages[&(name, file)])
     };
     let mut found: Vec<Printed> = Vec::new();
-    let names: BTreeSet<&str> = DIRECTORIES.iter().map(|(name, _)| *name).collect();
+    let names: BTreeSet<&'static str> = DIRECTORIES.iter().map(|(name, _)| *name).collect();
     for name in names {
         let document = read(name, name)?;
         for (_, annex) in DIRECTORIES.iter().filter(|(text, _)| *text == name) {
@@ -579,10 +578,7 @@ pub fn on_pages(
 }
 
 /// The sections of all these texts of which `COUNTED` says something else than `spec-data/scope.txt` (spec 006 FR11). The generator doesn't ask this, for it may not read that file.
-pub fn sections_that_differ(
-    place: &Place,
-    read: impl Fn(&str, &str) -> Result<Document>,
-) -> Result<Vec<String>> {
+pub fn sections_that_differ(place: &Place, pages: &Pages) -> Result<Vec<String>> {
     let scope = scope::of_a_tree(place.root)?;
     let mut found = Vec::new();
     for name in SOURCES.iter().map(|(name, _)| *name).chain(OTHERS) {
@@ -593,7 +589,7 @@ pub fn sections_that_differ(
         found.extend(different((name, ""), &sections, &scope));
     }
     for (name, file, part) in PAGES {
-        let text = on_a_page(Path::new(""), name, &read(name, file)?)?;
+        let text = on_a_page(Path::new(""), name, &pages[&(name, file)])?;
         let is_module = |own: &Section| DIRECTORIES.contains(&(name, own.name.as_str()));
         let sections: Vec<Section> = text.sections.into_iter().filter(|own| !is_module(own)).collect();
         found.extend(different((name, part), &sections, &scope));

@@ -119,17 +119,19 @@ def xtsMode (r : Json) : Answer := do
   let first ← bytes r "iv"
   let text ← textOf r
   let size := (nat? r "unit").getD text.length
-  let all := text.toList
+  let mut rest := text.toList
   let mut out : List Bool := []
-  for i in [0 : if size = 0 then 1 else (all.length + size - 1) / size] do
+  let units := if size = 0 then 1 else (text.length + size - 1) / size
+  for i in [0 : units] do
     let t := tweak.encrypt (Block.read (ofNatLE 16 (toNatLE first + i)) 0)
-    let own := if size = all.length then text else Bits.ofList ((all.drop (size * i)).take size)
+    let own := if units = 1 then text else Bits.ofList (rest.take size)
+    if units ≠ 1 then rest := rest.drop size
     match (if decrypts then Xts.decryptUnit else Xts.encryptUnit) standard data t own with
     | some done =>
-      if size = all.length then return value "text" done.bytes
-      out := out ++ done.toList
+      if units = 1 then return value "text" done.bytes
+      out := done.toList.reverseAux out
     | none => return failed "a data unit of no size that there is"
-  return value "text" (Bits.ofList out).bytes
+  return value "text" (Bits.ofList out.reverse).bytes
 
 /-- SIV (RFC 5297) with the strings of associated data that a request lists, and the synthetic vector before or behind the text. -/
 def sivMode (r : Json) : Answer := do

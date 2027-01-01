@@ -53,7 +53,8 @@ pub fn conformance(repo: &Repo, args: &Args) -> Result<Verdict> {
     };
     let update = args.flag("update");
     let occasion = match args.value("budget") {
-        None if update || args.flag("last") => Occasion::Cycle,
+        // A suite of a sub-project has one budget, and a landing has only some of its cases: whoever runs it by hand wants all of them.
+        None if update || args.flag("last") || own.is_some() => Occasion::Cycle,
         None => Occasion::Landing,
         Some(name) => {
             let names = Occasion::ALL.map(Occasion::name).join(", ");

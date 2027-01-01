@@ -15,6 +15,8 @@ use asn1_gen::tables::{Item, items_of};
 use conformance::{Case, Inputs, Suite, Verdict};
 use serde_json::{Value, json};
 
+use crate::landing;
+
 pub struct Modules;
 
 /// Modules that others import and that are not here: with an identifier of theirs an import is about one version, and names that come from that have no definition here. Each with which version of
@@ -217,12 +219,13 @@ impl Suite for Modules {
         let root = inputs.own().join("../../..");
         let directory = |name: &str| -> Result<PathBuf> { Ok(inputs.directory(name)?.to_path_buf()) };
         let place = Place { root: &root, directory: &directory };
-        let different = asn1_gen::sections_that_differ(&place)?;
+        let pages = asn1_gen::pages(&place)?;
+        let different = asn1_gen::sections_that_differ(&place, &pages)?;
         ensure!(
             different.is_empty(),
             "`COUNTED` of `asn1-gen` and spec-data/scope.txt differ in what counts: {different:?}"
         );
-        let (modules, pieces) = asn1_gen::read_printed(&place)?;
+        let (modules, pieces) = asn1_gen::read_printed(&place, &pages)?;
         let mut cases = Vec::new();
         for own in &modules {
             cases.push(read(own)?);
@@ -232,6 +235,10 @@ impl Suite for Modules {
             cases.push(piece(number, own));
         }
         Ok(cases)
+    }
+
+    fn of_a_landing<'a>(&self, cases: Vec<&'a Case>) -> Vec<&'a Case> {
+        landing::some(cases)
     }
 
     fn judge(&self, case: &Case, answer: &Value) -> Verdict {

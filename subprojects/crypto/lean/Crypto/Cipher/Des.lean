@@ -29,62 +29,9 @@ def f (r : UInt32) (k : UInt64) : UInt32 :=
 def ip (w : UInt64) : UInt64 := select 64 Gen.ip w
 @[inherit_doc ip] def ipInverse (w : UInt64) : UInt64 := select 64 Gen.ipInverse w
 
-/-- L and R (2.1). -/
-structure State where
-  (l r : UInt32)
-deriving DecidableEq
+/-! ## The same with tables
 
-/-- An iteration (2.1, (1)) with a block of 48 bits of the key. -/
-def round (k : UInt64) (s : State) : State := ⟨s.r, s.l ^^^ f s.r k⟩
-
-/-- The two halves in the other order, as the pre-output block has them: R16 L16 (2.1). -/
-def State.turn (s : State) : State := ⟨s.r, s.l⟩
-
-def State.ofWord (w : UInt64) : State := ⟨(w >>> 32).toUInt32, w.toUInt32⟩
-def State.toWord (s : State) : UInt64 := s.l.toUInt64 <<< 32 ||| s.r.toUInt64
-
-/-- A word of 28 bits, rotated to the left by `n` places (A). -/
-def turn28 (w : UInt64) (n : Nat) : UInt64 := (w <<< n.toUInt64 ||| w >>> (28 - n).toUInt64) &&& 0xfffffff
-
-/-- The blocks Kn from C and D on, for the shifts that are left (A): both are rotated, and permuted choice 2 takes its bits of them. -/
-def choose : (shifts : List Nat) → (c d : UInt64) → List UInt64
-  | [], _, _ => []
-  | n :: rest, c, d => select 56 Gen.pc2 (turn28 c n <<< 28 ||| turn28 d n) :: choose rest (turn28 c n) (turn28 d n)
-
-/-- The key schedule KS (A): K1 to K16 of a key. Permuted choice 1 leaves the bits 8, 16, …, 64 of the key out, which are for its parity. -/
-def schedule (key : UInt64) : List UInt64 :=
-  let cd := select 64 Gen.pc1 key
-  choose Gen.shifts (cd >>> 28) (cd &&& 0xfffffff)
-
-/-- The transformation under the blocks of a key (2.1): the initial permutation, 16 iterations, the two halves in the other order, and the inverse of the permutation. The forward
-transformation takes K1 to K16, and the inverse one K16 to K1 (2.2). -/
-def transform (keys : List UInt64) (block : UInt64) : UInt64 :=
-  ipInverse (Feistel.run round keys (.ofWord (ip block))).turn.toWord
-
-/-! ## The inverse transformation -/
-
-set_option maxRecDepth 100000 in
-/-- The two permutations undo each other. -/
-theorem ip_ipInverse (w : UInt64) : ip (ipInverse w) = w :=
-  ((Places.select_linear _ _).comp (Places.select_linear _ _)).ext Places.linear_id (by decide +kernel) w
-
-set_option maxRecDepth 100000 in
-@[inherit_doc ip_ipInverse] theorem ipInverse_ip (w : UInt64) : ipInverse (ip w) = w :=
-  ((Places.select_linear _ _).comp (Places.select_linear _ _)).ext Places.linear_id (by decide +kernel) w
-
-theorem ofWord_toWord (s : State) : State.ofWord s.toWord = s := by simp only [State.ofWord, State.toWord, high_half, low_half]
-theorem toWord_ofWord (w : UInt64) : (State.ofWord w).toWord = w := by simp only [State.ofWord, State.toWord, halves]
-
-theorem round_round (k : UInt64) (s : State) : round k (round k s).turn = s.turn := by
-  simp [round, State.turn, UInt32.xor_assoc]
-
-/-- spec 063 FR5: the inverse transformation is the forward one with the round keys in the other order (2.2). -/
-theorem transform_transform (keys : List UInt64) (w : UInt64) : transform keys.reverse (transform keys w) = w := by
-  have back := Feistel.run_turn (other := id) round_round keys (.ofWord (ip w))
-  rw [List.map_id] at back
-  rw [transform, transform, ip_ipInverse, ofWord_toWord, back, show ∀ s : State, s.turn.turn = s from fun _ => rfl, toWord_ofWord, ipInverse_ip]
-
-/-! ## The same with tables, which compiled code uses -/
+Compiled code uses them, and only in what is defined after them: so all of this stands before the iterations. -/
 
 /-- The bits of R that E takes, as one string of 34 bits: its last bit, R, and its first bit. Each six bits that begin four bits after the ones before are those of a block. -/
 @[inline] def spread (r : UInt64) : UInt64 :=
@@ -139,6 +86,63 @@ def ipInverseByTable (w : UInt64) : UInt64 := Places.byBytes ipInverseTable w
 @[csimp] theorem ip_eq_ipByTable : @ip = @ipByTable := funext fun w => (Places.byBytes_eq (Places.select_linear 64 Gen.ip) w).symm
 @[csimp, inherit_doc ip_eq_ipByTable] theorem ipInverse_eq_ipInverseByTable : @ipInverse = @ipInverseByTable :=
   funext fun w => (Places.byBytes_eq (Places.select_linear 64 Gen.ipInverse) w).symm
+
+/-! ## The transformation -/
+
+/-- L and R (2.1). -/
+structure State where
+  (l r : UInt32)
+deriving DecidableEq
+
+/-- An iteration (2.1, (1)) with a block of 48 bits of the key. -/
+def round (k : UInt64) (s : State) : State := ⟨s.r, s.l ^^^ f s.r k⟩
+
+/-- The two halves in the other order, as the pre-output block has them: R16 L16 (2.1). -/
+def State.turn (s : State) : State := ⟨s.r, s.l⟩
+
+def State.ofWord (w : UInt64) : State := ⟨(w >>> 32).toUInt32, w.toUInt32⟩
+def State.toWord (s : State) : UInt64 := s.l.toUInt64 <<< 32 ||| s.r.toUInt64
+
+/-- A word of 28 bits, rotated to the left by `n` places (A). -/
+def turn28 (w : UInt64) (n : Nat) : UInt64 := (w <<< n.toUInt64 ||| w >>> (28 - n).toUInt64) &&& 0xfffffff
+
+/-- The blocks Kn from C and D on, for the shifts that are left (A): both are rotated, and permuted choice 2 takes its bits of them. -/
+def choose : (shifts : List Nat) → (c d : UInt64) → List UInt64
+  | [], _, _ => []
+  | n :: rest, c, d => select 56 Gen.pc2 (turn28 c n <<< 28 ||| turn28 d n) :: choose rest (turn28 c n) (turn28 d n)
+
+/-- The key schedule KS (A): K1 to K16 of a key. Permuted choice 1 leaves the bits 8, 16, …, 64 of the key out, which are for its parity. -/
+def schedule (key : UInt64) : List UInt64 :=
+  let cd := select 64 Gen.pc1 key
+  choose Gen.shifts (cd >>> 28) (cd &&& 0xfffffff)
+
+/-- The transformation under the blocks of a key (2.1): the initial permutation, 16 iterations, the two halves in the other order, and the inverse of the permutation. The forward
+transformation takes K1 to K16, and the inverse one K16 to K1 (2.2). -/
+def transform (keys : List UInt64) (block : UInt64) : UInt64 :=
+  ipInverse (Feistel.run round keys (.ofWord (ip block))).turn.toWord
+
+/-! ## The inverse transformation -/
+
+set_option maxRecDepth 100000 in
+/-- The two permutations undo each other. -/
+theorem ip_ipInverse (w : UInt64) : ip (ipInverse w) = w :=
+  ((Places.select_linear _ _).comp (Places.select_linear _ _)).ext Places.linear_id (by decide +kernel) w
+
+set_option maxRecDepth 100000 in
+@[inherit_doc ip_ipInverse] theorem ipInverse_ip (w : UInt64) : ipInverse (ip w) = w :=
+  ((Places.select_linear _ _).comp (Places.select_linear _ _)).ext Places.linear_id (by decide +kernel) w
+
+theorem ofWord_toWord (s : State) : State.ofWord s.toWord = s := by simp only [State.ofWord, State.toWord, high_half, low_half]
+theorem toWord_ofWord (w : UInt64) : (State.ofWord w).toWord = w := by simp only [State.ofWord, State.toWord, halves]
+
+theorem round_round (k : UInt64) (s : State) : round k (round k s).turn = s.turn := by
+  simp [round, State.turn, UInt32.xor_assoc]
+
+/-- spec 063 FR5: the inverse transformation is the forward one with the round keys in the other order (2.2). -/
+theorem transform_transform (keys : List UInt64) (w : UInt64) : transform keys.reverse (transform keys w) = w := by
+  have back := Feistel.run_turn (other := id) round_round keys (.ofWord (ip w))
+  rw [List.map_id] at back
+  rw [transform, transform, ip_ipInverse, ofWord_toWord, back, show ∀ s : State, s.turn.turn = s from fun _ => rfl, toWord_ofWord, ipInverse_ip]
 
 /-- The engine under a key: F and I of 3.1. -/
 def cipher (key : UInt64) : CipherOn UInt64 :=

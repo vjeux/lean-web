@@ -5,6 +5,7 @@ use conformance::{Case, Cause, Inputs, Suite, Verdict};
 use serde_json::Value;
 
 use crate::judge::no_result;
+use crate::landing;
 use crate::{limbo, pkits};
 
 pub struct X509;
@@ -18,6 +19,10 @@ impl Suite for X509 {
         let mut cases = limbo::cases(inputs)?;
         cases.extend(pkits::cases(inputs)?);
         Ok(cases)
+    }
+
+    fn of_a_landing<'a>(&self, cases: Vec<&'a Case>) -> Vec<&'a Case> {
+        landing::some(cases)
     }
 
     fn judge(&self, case: &Case, answer: &Value) -> Verdict {

@@ -10,6 +10,7 @@ use serde_json::{Value, json};
 
 use crate::files::{self, Sorted, Use};
 use crate::judge::{judge, no_result};
+use crate::landing;
 
 pub struct Evp;
 
@@ -110,6 +111,10 @@ impl Suite for Evp {
         cases.extend(of_blake2(inputs)?);
         cases.extend(of_siphash(inputs)?);
         Ok(cases)
+    }
+
+    fn of_a_landing<'a>(&self, cases: Vec<&'a Case>) -> Vec<&'a Case> {
+        landing::some(cases)
     }
 
     fn judge(&self, case: &Case, answer: &Value) -> Verdict {

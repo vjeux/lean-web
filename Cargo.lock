@@ -28,6 +28,7 @@ dependencies = [
  "anyhow",
  "generated",
  "pdf-text",
+ "processors",
  "rfc-text",
  "units",
  "versions",

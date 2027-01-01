@@ -423,6 +423,8 @@ cargo xtask conformance crypto/acvp
 cargo xtask conformance crypto/wycheproof
 ```
 
+That is every case. With `--landing` a suite runs what a landing waits for: of each operation with the same choices, and of each file, the shortest case, the longest and one between them.
+
 To run what OpenSSL, BLAKE2's authors and SipHash's authors test with:
 
 ```
