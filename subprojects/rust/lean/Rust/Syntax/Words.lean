@@ -28,8 +28,17 @@ def ruleOf (edition : Edition) (isLibrary : Bool) (n : Name) : Expr Name :=
   | .TraitObjectTypeOneBound => if edition.isFrom .e2021 then .seq [.text "dyn", .optional (.name .TraitBound)] else plain
   /- "Function parameters with only a type are only allowed in an associated function of a trait item in the 2015 edition." (items.fn.params.syntax) -/
   | .FunctionParam => if edition.isFrom .e2018 then .seq [.any (.name .OuterAttribute), .choice [.name .FunctionParamPattern, .text "..."]] else plain
-  /- "Before the 2021 edition, range patterns with both a lower and upper bound may also be written using `...` in place of `..=`, with the same meaning." (patterns.range.edition2021) -/
-  | .ObsoleteRangePattern => if edition.isFrom .e2021 then .choice [] else plain
+  /- "The `async` qualifier is not allowed in the 2015 edition" (expr.closure.syntax), and both "async blocks" and "await expressions are only available beginning with Rust 2018"
+  (expr.block.async.edition2018, expr.await.edition2018). Before that these two words are names: `async || x` has two operands, and `x.await` is a field. -/
+  | .ClosureExpression => if edition.isFrom .e2018 then plain else match plain with
+    | .seq (_ :: rest) => .seq rest
+    | other => other
+  | .AsyncBlockExpression | .AwaitExpression => if edition.isFrom .e2018 then plain else .choice []
+  /- A definition only has to be a tree of tokens, and what its rules say is looked at when it's compiled (`docs/spec-issues/rust-what-is-not-compiled.md`). -/
+  | .MacroRulesDef => if isLibrary then plain else match plain with
+    | .choice ways => .choice (ways ++ [("(", ")", [.text ";"]), ("[", "]", [.text ";"]), ("{", "}", [])].map fun (opening, closing, rest) =>
+      .seq ([.text opening, .any (.name .TokenTree), .text closing] ++ rest))
+    | other => other
   /- "Structs of assignee expressions" can end with `..` alone, which this production doesn't have (`docs/spec-issues/rust-rest-in-a-struct-assignment.md`). -/
   | .StructBase => .seq [.text "..", .optional (.name .Expression)]
   /- Behind the name of a type, `<` opens its generic arguments (`docs/spec-issues/rust-less-than-behind-a-cast.md`). -/

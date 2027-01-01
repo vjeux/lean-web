@@ -16,15 +16,17 @@ open Grammar Grammar.Reference Lexer Syntax
 /-- What was found of the macro of an invocation. -/
 inductive Sought where
   | found (id : MacroId)
+  /-- An attribute of the language, which an import can have given another name. -/
+  | language (name : String)
   /-- It may still come from what isn't expanded yet. -/
   | wait
 
 /-- "When a macro is invoked by an unqualified identifier, it is first looked up in textual scoping. If this does not yield any results, then it is looked up in path-based scoping."
 (macro.decl.scope.unqualified) -/
-def seek (module : ModId) (scope : ScopeId) (path : Path) (isDerive : Bool) : M Sought := do
+def seek (module : ModId) (scope : ScopeId) (path : Path) (kind : Wanted := .bang) : M Sought := do
   settleImports
   let world ← get
-  let wanted : Res → Bool := if isDerive then world.isDerive else world.isBang
+  let wanted : Res → Bool := world.isWanted kind
   let path := match path.names with
     | [name] =>
       /- "… to have an implicit `$crate::` prefix" (macro.decl.scope.macro_export.local_inner_macros) -/
@@ -34,16 +36,19 @@ def seek (module : ModId) (scope : ScopeId) (path : Path) (isDerive : Bool) : M 
   | [name] =>
     if !path.isGlobal then
       let (site, inner) := world.siteOf name.mark module scope
-      match world.textual name.name world.scopes.size inner with
+      /- "Macros are split into two sub-namespaces": `macro_rules!` defines no attributes (names.resolution.expansion.macros.intro). -/
+      match if kind == .attribute then .ok none else world.textual name.name world.scopes.size inner with
       | .ok (some id) => return .found id
       | .error _ => return .wait
       | .ok none =>
         match world.followHead .macro wanted world.modules.size site inner { name with mark := 0 } with
         | .yes { res := .macro id, .. } => return .found id
+        | .yes { res := .attribute name, .. } => return .language name
         | _ => return .wait
   | _ => pure ()
   match world.followPath module scope path .macro with
-  | .yes ({ res := .macro id, .. }, [], _) => return .found id
+  | .yes ({ res := .macro id, .. }, [], _) => return if wanted (.macro id) then .found id else .wait
+  | .yes ({ res := .attribute name, .. }, [], _) => return .language name
   | _ => return .wait
 
 /-- The marks that the words of a transcriber have, which are those of the definition. -/
@@ -82,15 +87,21 @@ def unwrappedAll : List Node → List Word
   | part :: parts => unwrapped part ++ unwrappedAll parts
 end
 
+/-- The production of what stands where a macro is invoked. -/
+def Place'.production : Place' → Name
+  | .items | .derived _ | .attributed .. => .Item
+  | .associated _ => .AssociatedItem
+  | .foreign _ => .ExternalItem
+
+/-- Words with the items that a macro has matched taken apart. -/
+def withItems (words : List Word) : Array Word := (words.flatMap fun word => match word with
+  | .fragment .Item tree => unwrapped tree
+  | own => [own]).toArray
+
 /-- Words as the one production that stands for a place where a macro is invoked. -/
 def readAt (grammar : Ready.Grammar) (place : Place') (words : List Word) (offset : Nat) : M (List Node) := do
-  let n : Name := match place with
-    | .items | .derived _ => .Item
-    | .associated _ => .AssociatedItem
-    | .foreign _ => .ExternalItem
-  let words := words.flatMap fun word => match word with
-    | .fragment .Item tree => unwrapped tree
-    | own => [own]
+  let n := place.production
+  let words := (withItems words).toList
   match readMany grammar n words.toArray with
   | .ok trees => return trees
   | .error i =>
@@ -100,29 +111,39 @@ def readAt (grammar : Ready.Grammar) (place : Place') (words : List Word) (offse
       | _ => offset
     refuse (unit n) place
 
-/-- "`cfg_select` expands to the payload of the first arm whose configuration predicate evaluates to true. If the entire payload is wrapped in curly braces, the braces are removed during expansion.
-The configuration predicate `_` always evaluates to true." (cfg.cfg_select) -/
-def select (grammar : Ready.Grammar) (options : List Option') (offset : Nat) (fragment : Macro.Fragment := .expr) : (most : Nat) → List Word → Checked (List Word)
-  | 0, _ | _, [] =>
-    /- "It is a compile error if none of the predicates evaluate to true." (cfg.cfg_select.fallthrough) -/
-    .refuse "cfg.cfg_select.fallthrough" ⟨0, offset⟩
+/-- An arm of a `cfg_select!`: whether its predicate holds, and its payload. -/
+abbrev Arm' := Bool × List Word
+
+/-- The arms of a `cfg_select!`, each with a predicate in front of `=>` and a tree of tokens in braces or an expression behind it, and with a comma between two of them, which may be left out behind braces and
+behind an expression that ends in a block (cfg.cfg_select.syntax). Such an expression ends there as a statement would, but for `.` and `?`, and its tokens are what the macro expands to, which are read again in
+their place (`docs/spec-issues/rust-arms-of-cfg-select.md`). -/
+def armsOf (grammar : Ready.Grammar) (options : List Option') (offset : Nat) : (most : Nat) → List Word → Checked (List Arm')
+  | 0, _ | _, [] => .ok []
   | most + 1, words => do
     let predicate := words.takeWhile fun word => !word.hasText "=>"
     let behind := (words.drop predicate.length).drop 1
+    if behind.isEmpty then .refuse "cfg.cfg_select.syntax" ⟨0, offset⟩
     let holds ← match predicate with
       | [one] => if one.hasText "_" then .ok true else test predicate
       | _ => test predicate
-    let (payload, rest) :=
+    let (payload, length, isBlock) ←
       if (behind.head?).any (·.hasText "{") then
         let length := Macro.treeLength 0 behind
-        ((behind.take (length - 1)).drop 1, behind.drop length)
+        pure ((behind.take (length - 1)).drop 1, length, true)
       else
-        /- An expression, in which a comma can stand between generic arguments. -/
-        match (fragment.take grammar behind.toArray 0 { known := Array.replicate (behind.length + 1) [] }).1 with
-        | some (own, length) => (own, behind.drop length)
-        | none => ([], [])
-    if holds then return payload
-    select grammar options offset fragment most (if (rest.head?).any (·.hasText ",") then rest.drop 1 else rest)
+        let all := behind.toArray
+        let ways := (parseFrom grammar .ExpressionWithBlockNoAttrs all .statement).1.toList.map (·, true) ++ (parseFrom grammar .ExpressionWithoutBlockNoAttrs all .statement).1.toList.map (·, false)
+        let ways := ways.filter fun (own, _) => own.to % 64 == 0
+        match ways.foldl (fun best one => match best with
+          | some (own, _) => if own.to < one.1.to then some one else best
+          | none => some one) none with
+        | some (own, isBlock) => pure (behind.take (own.to / 64), own.to / 64, isBlock)
+        | none => .refuse "cfg.cfg_select.syntax" ⟨0, offset⟩
+    let rest := behind.drop length
+    let others ← match rest with
+      | [] => pure []
+      | comma :: more => if comma.hasText "," then armsOf grammar options offset most more else if isBlock then armsOf grammar options offset most rest else .refuse "cfg.cfg_select.syntax" ⟨0, offset⟩
+    return (holds, payload) :: others
 where
   test (predicate : List Word) : Checked Bool :=
     match read grammar .ConfigurationPredicate predicate.toArray with
@@ -131,10 +152,25 @@ where
       | _ => .refuse "cfg.cfg_select.syntax" ⟨0, offset⟩
     | .error _ => .refuse "cfg.cfg_select.syntax" ⟨0, offset⟩
 
+/-- "`cfg_select` expands to the payload of the first arm whose configuration predicate evaluates to true. If the entire payload is wrapped in curly braces, the braces are removed during expansion.
+The configuration predicate `_` always evaluates to true." (cfg.cfg_select) `isValid` says whether a payload can stand where the macro is invoked: "each right-hand side must be a syntactically valid
+expansion for the position in which the macro is invoked" (cfg.cfg_select.well-formed). -/
+def select (grammar : Ready.Grammar) (options : List Option') (offset : Nat) (isValid : List Word → Bool) (words : List Word) : Checked (List Word) := do
+  let arms ← armsOf grammar options offset (words.length + 1) words
+  /- "It is a compile error if none of the predicates evaluate to true." (cfg.cfg_select.fallthrough) -/
+  let some (_, payload) := arms.find? (·.1) | .refuse "cfg.cfg_select.fallthrough" ⟨0, offset⟩
+  if arms.all fun (_, payload) => isValid payload then return payload else .refuse "cfg.cfg_select.well-formed" ⟨0, offset⟩
+
+/-- Whether what stands at a place is in a trait. -/
+def World.isTrait (world : World) : Place' → Bool
+  | .associated owner => ((world.items[owner]!).kind matches .trait _)
+  | _ => false
+
 /-- Expand an invocation whose macro was found, and collect what comes out. -/
 def expandOne (own : Pending) (id : MacroId) : M Unit := do
   let expansion ← newExpansion own.expansion
   let world ← get
+  let isInTrait := world.isTrait own.place
   let collected (place : Place') (trees : List Node) : M Unit := do
     modify fun world => { world with inside := expansion }
     let scope ← collectAll deep own.module place own.scope trees
@@ -143,7 +179,8 @@ def expandOne (own : Pending) (id : MacroId) : M Unit := do
   let here := world.crates[(world.modules[own.module]!).crate]!
   let source := world.crates[definition.crate]!
   /- What the library writes may have what only the library has. -/
-  let grammar ← if source.isLibrary then grammarOf source.edition true else grammarOf here.edition here.isLibrary
+  let grammar ← if definition.body matches .builtin "cfg_select" then grammarAt ((own.path.names.getLast?.map (·.mark)).getD 0) own.module
+    else if source.isLibrary then grammarOf source.edition true else grammarOf here.edition here.isLibrary
   if let .builtin "include" := definition.body then
     /- "… Parses a file as an expression or an item according to the context. … The path provided … is found relative to the current file" (core::include). -/
     let path := (own.words.head?.bind stringOf?).getD ""
@@ -154,7 +191,7 @@ def expandOne (own : Pending) (id : MacroId) : M Unit := do
   let words ← match definition.body, own.place with
     | .rules rules, _ =>
       let mark ← newMarks id expansion (marksOfRules rules.rules)
-      match rules.expand grammar own.words mark with
+      match rules.expand grammar own.words mark (if here.isLibrary then fun _ => none else wrongAsRead? (world.editionOf · own.module) false) with
       | .ok out => pure out
       | .error (rule, _) => refuse rule own.offset
     | .builtin name, .derived item =>
@@ -164,12 +201,16 @@ def expandOne (own : Pending) (id : MacroId) : M Unit := do
       let children := type.children.toList.map fun child => world.items[child]!
       ofChecked (derived name false mark type children (fieldsOf grammar here.options))
     | .builtin name, _ =>
-      if name == "cfg_select" then ofChecked (select grammar here.options own.offset .expr (own.words.length + 1) own.words)
+      if name == "cfg_select" then ofChecked (select grammar here.options own.offset (fun words => (readMany grammar own.place.production (withItems words)).toOption.any fun trees =>
+        (wrongAsReadIn? (world.editionOf · own.module) isInTrait trees).isNone) own.words)
       else if name == "global_asm" then
         discard (newItem { kind := .globalAsm, name := { name := "", offset := own.offset }, parent := own.module, tree := .node .Item (own.words.map .leaf), vis := .everyone, scope := own.scope })
         pure []
       else ofChecked (.unsupported s!"macro.invocation.intro: {name}" ⟨0, own.offset⟩)
   let trees ← readAt grammar own.place words own.offset
+  if !here.isLibrary then
+    let world ← get
+    if let some (rule, _) := wrongAsReadIn? (world.editionOf · own.module) isInTrait trees then refuse rule own.offset
   let place := match own.place with
     | .derived _ => .items
     | other => other
@@ -180,11 +221,16 @@ one (attributes.limits.recursion_limit). -/
 def recursionLimit (attributes : List Attribute) : Nat :=
   ((attributes.find? (·.is "recursion_limit")).bind Attribute.text?).bind String.toNat? |>.getD 128
 
-/-- "It uses the MetaNameValueStr syntax to specify the recursion depth." (attributes.limits.recursion_limit.syntax) -/
-def isLimit (own : Attribute) : Bool :=
-  match own.text? with
-  | some text => !text.isEmpty && text.all Char.isDigit
-  | none => false
+/-- Go on with an item whose attribute is the library's `derive`, `test` or `global_allocator`, under whatever name it stood there. -/
+def goOnWith (own : Pending) (name : String) : M Unit := do
+  let .attributed place tree attributes number := own.place | return
+  /- "They cannot import … tool attributes" (items.use.path.disallowed), and `rustc` takes no other attribute of the language by another name
+  (`docs/spec-issues/rust-attributes-through-imports.md`). -/
+  if !attributeMacros.contains name then refuse (if attributeNames.contains name then "names.resolution.expansion.macros.ambiguity.built-in-attr" else "attributes.kind") own.offset
+  let attributes := attributes.mapIdx fun i one => if i == number then { one with path := [{ name, offset := one.offset }], isGlobal := false, isFound := true } else one
+  modify fun world => { world with inside := own.expansion }
+  let scope ← collectWith (collectAll deep) own.module place own.scope tree attributes
+  modify fun world => { world with inside := 0, slots := world.slots.set! own.slot (some scope) }
 
 /-- Expand what can be expanded, in the order of the text, until nothing is left. What an invocation has written comes before what stands behind it, since it can define macros for that. Those whose
 macro can't be found yet are tried again once all others are done. -/
@@ -195,16 +241,28 @@ def expandAll : (most : Nat) → (work : List Pending) → (waiting : Array Pend
     | none => return
     | some own =>
       if hasMoved then expandAll most waiting.toList #[] false
-      else refuse "names.resolution.expansion.unresolved-invocations" own.offset
+      else refuse (if own.place matches .attributed .. then "attributes.kind" else "names.resolution.expansion.unresolved-invocations") own.offset
   | most + 1, own :: work, waiting, hasMoved => do
-    match ← seek own.module own.scope own.path (own.place matches .derived _) with
+    let kind : Wanted := match own.place with
+      | .derived _ => .derive
+      | .attributed .. => .attribute
+      | _ => .bang
+    match ← seek own.module own.scope own.path kind with
     | .wait => expandAll most work (waiting.push own) hasMoved
+    | .language name =>
+      goOnWith own name
+      let more := (← get).pending.toList
+      modify fun world => { world with pending := #[] }
+      expandAll most (more ++ work) waiting true
     | .found id =>
       let world ← get
       let crate := world.crates[(world.modules[own.module]!).crate]!
       if recursionLimit crate.attributes ≤ own.depth then refuse "attributes.limits.recursion_limit.intro" own.offset
       modify fun world => { world with invocations := world.invocations.push { module := own.module, scope := own.scope, path := own.path, expansion := own.expansion, found := id, offset := own.offset } }
-      expandOne own id
+      if own.place matches .attributed .. then goOnWith own (match (world.macros[id]!).body with
+        | .builtin name => name
+        | .rules _ => "")
+      else expandOne own id
       let more := (← get).pending.toList.map fun one => { one with depth := own.depth + 1 }
       modify fun world => { world with pending := #[] }
       expandAll most (more ++ work) waiting true
@@ -226,12 +284,16 @@ def loadCrate (source : Source) : M Nat := do
   let (firstImport, firstInvocation, firstImplementation) := (before.imports.size, before.invocations.size, before.implementations.size)
   let number := before.crates.size
   let options := source.options ++ if source.isLibrary then linux.libraryOptions else []
-  let crate : Crate := { name := source.name, root := 0, edition := source.edition, isLibrary := source.isLibrary, options }
+  let crate : Crate := { name := source.name, root := 0, edition := source.edition, isLibrary := source.isLibrary, options, hasStd := source.name == "std" }
   let grammar ← grammarOf source.edition source.isLibrary
   let tree ← readSource crate source.file
   let (attributes, isThere) ← ofChecked (activeInCrate grammar options (attributesOf tree))
-  for limit in attributes.filter (·.is "recursion_limit") do
-    if !isLimit limit then problem "attributes.limits.recursion_limit.syntax" limit.offset
+  /- The language with a feature that isn't stable is another one (spec 073 DEC-8). -/
+  if !source.isLibrary then
+    if let some own := attributes.find? fun own => own.is "feature" && match own.input with
+        | .list words => !words.isEmpty
+        | _ => false then
+      ofChecked (.unsupported "attributes.builtin: #![feature]" ⟨0, own.offset⟩)
   let directory := "/".intercalate (source.file.splitOn "/").dropLast
   let root ← newModule { crate := number, parent := none, name := source.name, directory, fileDirectory := directory, hasNoPrelude := hasAttribute "no_implicit_prelude" attributes }
   let world ← get
@@ -243,7 +305,7 @@ def loadCrate (source : Source) : M Nat := do
   /- "`std::prelude::rust_2024`", or that of `core` (names.preludes.std.module). -/
   let base := if hasAttribute "no_core" attributes then none else if hasNoStd then rootOfCrate "core" else rootOfCrate "std"
   let macroUse := (base.map (exportedMacros world)).getD []
-  modify fun world => { world with crates := world.crates.push { crate with root, externs, macroUse, attributes } }
+  modify fun world => { world with crates := world.crates.push { crate with root, externs, macroUse, attributes, hasStd := crate.hasStd || !hasNoStd } }
   if let some base := base then
     match ← lookupIn base .type "prelude" with
     | some { res := .module prelude, .. } =>
@@ -254,6 +316,7 @@ def loadCrate (source : Source) : M Nat := do
   /- "Before the 2018 edition, `std` is injected into the crate root by default. If `no_std` is specified, `core` is injected instead." (names.preludes.extern.no_std.edition2018) -/
   if !source.edition.isFrom .e2018 then
     if let some base := base then addEntry root (if hasNoStd then "core" else "std") .type (.module base) (.within root) 0
+  checkAttributes root 0 .crate [] attributes
   if isThere then discard (collectAll deep root .items 0 ((partsOf tree).filter (isA .Item)))
   let pending := (← get).pending.toList
   modify fun world => { world with pending := #[] }

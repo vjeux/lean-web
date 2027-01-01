@@ -191,14 +191,14 @@ def assertion (env : Env) (id : MacroId) (words : List Word) (edition : Edition)
   go.expr env (← readAs env (← (grammarOf .e2024 true : M Ready.Grammar)) .Expression words)
 
 /-- An invocation in the place of an expression. -/
-def macroIn (env : Env) (tree : Node) : L Expr := do
+def macroIn (env : Env) (spot : Spot) (tree : Node) : L Expr := do
   let place := env.at tree
   let (path, words) := invocationOf tree
   match ← expand env path words place with
   /- Only a lint refuses a semicolon behind the expression (`docs/spec-issues/rust-macros-as-statements.md`). -/
   | .words all grammar inside =>
     let all := if 1 < all.length && (all.getLast?).any (·.hasText ";") then all.dropLast else all
-    go.expr inside (← readAs inside grammar .Expression all)
+    go.expr { inside with spot } (← readAs inside grammar .Expression all)
   | .builtin name id inside =>
     let world ← getThe World
     let crate ← crateAt env
@@ -246,7 +246,10 @@ def macroIn (env : Env) (tree : Node) : L Expr := do
       match world.files[relative (← stringArgument go env (← argumentsIn env grammar words place).head? place)]? with
       | some bytes => return .mk place (.literal (.bytes bytes.toList) (.bytes bytes.size))
       | none => wrong "core::include_bytes" place
-    | "asm" | "naked_asm" | "global_asm" => return .mk place (.asm words)
+    | "asm" => return .mk place (.asm false words)
+    | "naked_asm" =>
+      if !env.isNaked then wrong "asm.scope.naked_asm" place
+      return .mk place (.asm true words)
     | other => missing s!"macro.invocation.intro: {other}!" place
 end
 

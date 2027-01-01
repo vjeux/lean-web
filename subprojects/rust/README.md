@@ -4,7 +4,7 @@ The language Rust, whole: what a program means, what a compiler has to refuse, a
 
 This is a sub-project of lean-web: it uses nothing of JavaScript, and everything of it is in this folder ([spec 060](../../specs/060-sub-projects/spec.md)). The plan is in [spec 073](specs/073-rust/spec.md).
 
-**What is there:** the lexer and the parser of the language, which are the grammar of the [Rust Reference](https://doc.rust-lang.org/1.101.0/reference/) itself, run as it stands; macros by example, conditional compilation and the built-in derives; the modules of a crate with their imports, preludes and visibility; the grammar of the [FLS](https://rust-lang.github.io/fls/) as data; and a list of everything that these two texts leave open. Rust's own library goes through all of it: every macro of `core`, `alloc` and `std` is expanded, and each name in their 75,813 items, signatures and bodies, leads to what it refers to. **What is not there yet:** types, and everything that runs.
+**What is there:** the lexer and the parser of the language, which are the grammar of the [Rust Reference](https://doc.rust-lang.org/1.101.0/reference/) itself, run as it stands; macros by example, conditional compilation, the built-in derives, and for each built-in attribute what it may have and where it may stand; the modules of a crate with their imports, preludes and visibility; the grammar of the [FLS](https://rust-lang.github.io/fls/) as data; and a list of everything that these two texts leave open. Rust's own library goes through all of it: every macro of `core`, `alloc` and `std` is expanded, and each name in their 75,730 items, signatures and bodies, leads to what it refers to. **What is not there yet:** types, and everything that runs.
 
 ## Use it from Lean
 

@@ -105,4 +105,53 @@ def wrongInAll : List Node → List Wrong
     own ++ wrongInAll parts
 end
 
+/-- Whether a pattern is a name or `_`: "parameters in associated functions without a body only allow IDENTIFIER or `_` wild card patterns" (items.traits.params.patterns-no-body). -/
+def isNameOnly (allowsMut : Bool) (pattern : Node) : Bool :=
+  (below? .WildcardPattern pattern).isSome || match below? .IdentifierPattern pattern with
+    | some own => !hasSign "ref" own && !(partsOf own).any (nameOf · |>.isSome) && (allowsMut || !hasSign "mut" own)
+    | none => false
+
+/-- "Prior to the 2018 edition, parameters in associated functions with a body are limited to the following kinds of patterns": a name, `mut` with one, `_`, and `&` or `&&` in front of one
+(items.traits.params.restriction-patterns.edition2018). -/
+def isOldPattern (pattern : Node) : Bool :=
+  isNameOnly true pattern || (below? .ReferencePattern pattern).any fun own => !hasSign "mut" own && ((partsOf own).getLast?).any (isNameOnly false)
+
+/-- The mark of the first word of a tree. -/
+def markOf (tree : Node) : Nat := ((tree.leaves.head?).map Word.mark).getD 0
+
+section
+variable (editionAt : Nat → Edition)
+
+/-- What is wrong as soon as something is read, whether it's compiled or not, and also if a macro drops it: what the grammar of an edition doesn't have yet or has less of
+(`docs/spec-issues/rust-what-is-not-compiled.md`). `editionAt` has the edition that a word with a mark was written in. -/
+def wrongAsReadAt? (isInTrait : Bool) (tree : Node) : Option Wrong :=
+  let edition := editionAt (markOf tree)
+  match tree with
+  /- "Async functions are only available beginning with Rust 2018." (items.fn.async.edition2018) -/
+  | .node .FunctionQualifiers _ => if hasSign "async" tree && !edition.isFrom .e2018 then some ("items.fn.async.edition2018", offsetOf tree) else none
+  /- "Before the 2024 edition, let chains are not supported. That is, the LetChain grammar is not allowed in an `if` expression." (expr.if.edition2024) What has one condition is no chain. -/
+  | .node .LetChain _ => if 1 < (partsNamed .LetChainCondition tree).length && !edition.isFrom .e2024 then some ("expr.if.edition2024", offsetOf tree) else none
+  | .node .AssociatedItem _ =>
+    if !isInTrait || edition.isFrom .e2018 then none
+    else
+      let params := (((part? .Function tree).bind (part? .FunctionParameters)).map (partsNamed .FunctionParam)).getD []
+      let patterns := params.filterMap fun param => (part? .FunctionParamPattern param).bind fun own => (partsOf own).find? (nameOf · |>.isSome)
+      let hasBody := ((part? .Function tree).map partsOf).any fun parts => parts.any (isA .BlockExpression)
+      if patterns.all isOldPattern then none else some (if hasBody then "items.traits.params.restriction-patterns.edition2018" else "items.traits.params.patterns-no-body", offsetOf tree)
+  /- "An assignment expression moves a value into a specified place" that an assignee expression names (expr.assign.intro), and a range is none, unless it's in parentheses for the rules behind this. -/
+  | .node .AssignmentExpression (one :: _) | .node .CompoundAssignmentExpression (one :: _) => if (below? .RangeExpression one).isSome then some ("expr.assign.assignee", offsetOf tree) else none
+  | _ => none
+
+mutual
+def wrongAsRead? (isInTrait : Bool) : Node → Option Wrong
+  /- What a macro has matched was asked when it was. -/
+  | .leaf _ => none
+  | .node n parts => (wrongAsReadAt? editionAt isInTrait (.node n parts)).or (wrongAsReadIn? (n == .Trait) parts)
+
+def wrongAsReadIn? (isInTrait : Bool) : List Node → Option Wrong
+  | [] => none
+  | part :: parts => (wrongAsRead? isInTrait part).or (wrongAsReadIn? isInTrait parts)
+end
+end
+
 end Rust.Syntax

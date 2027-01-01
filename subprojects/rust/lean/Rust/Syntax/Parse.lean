@@ -265,9 +265,12 @@ def expressions (mode : Mode) (spot : Spot) (memo : Memo) : Array Parsed × Memo
     let (all, memo) := grow grammar words parse mode (16 * (words.size + 4)) 0 all memo
     (if all.size < 2 then all else all.qsort fun one other => other.to < one.to, memo)
 
-/-- What attributes "are never allowed before": "Range expressions", "Binary operator expressions" (expr.attr.never-before). -/
+/-- What attributes "are never allowed before": "Range expressions", "Binary operator expressions" (expr.attr.never-before). Where these aren't compiled, `rustc` minds it in front of a range
+without its first bound alone, so the grammar reads the others (`docs/spec-issues/rust-what-is-not-compiled.md`). -/
 def noAttributes : List Name :=
   [.RangeExpression, .ArithmeticOrLogicalExpression, .ComparisonExpression, .LazyBooleanExpression, .TypeCastExpression, .AssignmentExpression, .CompoundAssignmentExpression]
+
+def openRanges : List Name := [.RangeToExpr, .RangeFullExpr, .RangeToInclusiveExpr]
 end
 
 /-- What a production has found, under its name. -/
@@ -311,7 +314,7 @@ def parse (grammar : Ready.Grammar) (words : Array Word) : (depth : Nat) → Ask
       let (trees, behind) := match attributes[0]? with
         | some found => (found.trees.reverse, found.to)
         | none => ([], spot)
-      let allowed (all : Array Parsed) : Array Parsed := if trees.isEmpty then all else all.filter fun own => !isOneOf noAttributes own.tree
+      let allowed (all : Array Parsed) : Array Parsed := if trees.isEmpty then all else all.filter fun own => !isOneOf openRanges own.tree
       let others (memo : Memo) : Array Parsed × Memo :=
         let (found, memo) := run grammar words (parse grammar words depth) mode 1000 (grammar.rules[n.ctorIdx]!) { trees := [], to := spot } memo
         (found.map (·.parsed n), memo)

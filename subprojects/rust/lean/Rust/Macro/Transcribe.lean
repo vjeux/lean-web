@@ -111,12 +111,13 @@ structure Definition where
 
 /-- Expand an invocation: "the macro expander looks up macro invocations by name, and tries each macro rule in turn. It transcribes the first successful match; if this results in an error, then
 future matches are not tried." (macro.decl.transcription.intro) -/
-def Definition.expand (grammar : Ready.Grammar) (own : Definition) (words : List Word) (mark : Nat → Nat) : Except (String × Nat) (List Word) :=
+def Definition.expand (grammar : Ready.Grammar) (own : Definition) (words : List Word) (mark : Nat → Nat) (wrong? : Node → Option (String × Nat) := fun _ => none) :
+    Except (String × Nat) (List Word) :=
   let words := words.toArray
   let rec go : List Rule → Memo → Except (String × Nat) (List Word)
     | [], _ => .error ("macro.decl.transcription.intro", 0)
     | rule :: rules, memo =>
-      match matchWords grammar words rule.matcher memo with
+      match matchWords grammar words wrong? rule.matcher memo with
       | (.ok bindings, _) =>
         match transcribeAll mark bindings 0 rule.transcriber with
         | .ok out => .ok out
@@ -133,9 +134,11 @@ def define (edition : Edition) (crate : Nat) (tree : Node) : Checked Definition 
   match ident? tree, part? .MacroRulesDef tree with
   | some name, some body =>
     let rules := rulesOf edition body
-    match wrongRule? rules with
-    | some (rule, place) => .refuse rule ⟨0, place⟩
-    | none => .ok { name := name.name, rules, edition, crate }
+    /- A tree of tokens that are no rules. -/
+    if rules.isEmpty then .refuse "macro.decl.syntax" ⟨0, offsetOf body⟩
+    else match wrongRule? rules with
+      | some (rule, place) => .refuse rule ⟨0, place⟩
+      | none => .ok { name := name.name, rules, edition, crate }
   | _, _ => .refuse "macro.decl.syntax" ⟨0, offsetOf tree⟩
 
 end Rust.Macro

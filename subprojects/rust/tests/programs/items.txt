@@ -377,7 +377,7 @@ prune-binder-true | 2024 | ok | ok | fn f(x: for<#[cfg(unix)] 'a> fn(&'a u8)) {}
 prune-binder-two | 2024 | ok | ok | fn f(x: for<#[cfg(windows)] 'a, 'a> fn(&'a u8)) {}
 prune-binder-bound | 2024 | ok | ok | fn f<T>() where for<#[cfg(windows)] 'a, 'a> T: Tr<'a> {} trait Tr<'a> {}
 prune-test-param | 2024 | ok | ok | #[test] fn f(#[cfg] a: u8) {}
-prune-nothing-param | 2024 | E0539 | cfg.attr.syntax | #[nothing] fn f(#[cfg] a: u8) {}
+prune-nothing-param | 2024 | E0539 | attributes.kind | #[nothing] fn f(#[cfg] a: u8) {}
 prune-closure-param | 2024 | ok | ok | fn f() { let g = |#[cfg(windows)] a: u8, a: u8| a; }
 prune-variant-nested | 2024 | ok | ok | enum E { #[cfg(windows)] A { #[cfg] a: u8 }, B }
 prune-trait-generic | 2024 | ok | ok | trait T<#[cfg(windows)] A, A> {} impl T<u8> for u8 {}

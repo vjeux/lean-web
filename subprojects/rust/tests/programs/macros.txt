@@ -44,17 +44,17 @@ expansion-macro-std | 2024 | E0659 | names.resolution.expansion.macros.ambiguity
 expansion-macro-used-before | 2024 | ok | ok | m!{} macro_rules! d { () => { #[macro_export] macro_rules! m { () => {} } } } d!{}
 expansion-macro-path | 2024 | lint | ok | crate::m!{} macro_rules! d { () => { #[macro_export] macro_rules! m { () => {} } } } d!{}
 macro-dup-binding | 2024 | error | macro.decl.meta.intro | macro_rules! m { ($a:ident $a:ident) => {} }
-macro-missing-specifier | 2024 | error | crate.syntax | macro_rules! m { ($a) => {} }
-macro-bad-specifier | 2024 | error | crate.syntax | macro_rules! m { ($a:foo) => {} }
-macro-empty | 2024 | error | crate.syntax | macro_rules! m { }
-macro-no-separator | 2024 | error | crate.syntax | macro_rules! m { () => {} (a) => {} }
-macro-transcriber-plain | 2024 | error | crate.syntax | macro_rules! m { () => a }
+macro-missing-specifier | 2024 | error | macro.decl.syntax | macro_rules! m { ($a) => {} }
+macro-bad-specifier | 2024 | error | macro.decl.syntax | macro_rules! m { ($a:foo) => {} }
+macro-empty | 2024 | error | macro.decl.syntax | macro_rules! m { }
+macro-no-separator | 2024 | error | macro.decl.syntax | macro_rules! m { () => {} (a) => {} }
+macro-transcriber-plain | 2024 | error | macro.decl.syntax | macro_rules! m { () => a }
 macro-trailing | 2024 | ok | ok | macro_rules! m { () => {}; }
-macro-trailing-comma | 2024 | error | crate.syntax | macro_rules! m { () => {}, }
+macro-trailing-comma | 2024 | error | macro.decl.syntax | macro_rules! m { () => {}, }
 macro-brackets | 2024 | ok | ok | macro_rules! m [ () => {} ];
 macro-parens | 2024 | ok | ok | macro_rules! m ( () => {} );
 macro-parens-no-semi | 2024 | error | crate.syntax | macro_rules! m ( () => {} )
-macro-repeat-empty | 2024 | error | crate.syntax | macro_rules! m { ($()*) => {} }
+macro-repeat-empty | 2024 | error | macro.decl.syntax | macro_rules! m { ($()*) => {} }
 macro-repeat-vis | 2024 | error | macro.ambiguity.invariant.unseparated-complex-nt | macro_rules! m { ($($v:vis)*) => {} }
 macro-repeat-sep-q | 2024 | error | macro.decl.repetition.optional-restriction | macro_rules! m { ($(a),?) => {} }
 macro-repeat-plus-sep | 2024 | error | macro.decl.transcription.intro | macro_rules! m { ($(a)+*) => {} } m!{a + a}
@@ -105,8 +105,8 @@ follow-repeat-sep | 2024 | error | macro.decl.follow-set.token-restriction | mac
 follow-optional | 2024 | ok | ok | macro_rules! m { ($e:expr $(,)?) => {} }
 follow-optional-bad | 2024 | error | macro.decl.follow-set.token-restriction | macro_rules! m { ($e:expr $(,)? +) => {} }
 follow-item-any | 2024 | ok | ok | macro_rules! m { ($i:item + $b:block + $l:literal + $m:meta + $t:tt + $x:lifetime + $y:ident +) => {} }
-rep-empty | 2024 | error | crate.syntax | macro_rules! m { ($()*) => {} }
-rep-empty-q | 2024 | error | crate.syntax | macro_rules! m { ($()?) => {} }
+rep-empty | 2024 | error | macro.decl.syntax | macro_rules! m { ($()*) => {} }
+rep-empty-q | 2024 | error | macro.decl.syntax | macro_rules! m { ($()?) => {} }
 rep-vis | 2024 | error | macro.ambiguity.invariant.unseparated-complex-nt | macro_rules! m { ($($v:vis)*) => {} }
 rep-vis-sep | 2024 | ok | ok | macro_rules! m { ($($v:vis),*) => {} }
 rep-vis-q | 2024 | error | macro.ambiguity.invariant.unseparated-complex-nt | macro_rules! m { ($($v:vis)?) => {} }
@@ -155,8 +155,8 @@ match-joined-signs | 2024 | error | macro.decl.transcription.intro | macro_rules
 match-joined-signs-two | 2024 | error | macro.decl.transcription.intro | macro_rules! m { (>>) => { } } m!{> >}
 match-literal-suffix | 2024 | ok | ok | macro_rules! m { (1u8) => { } } m!{1u8}
 match-literal-other | 2024 | error | macro.decl.transcription.intro | macro_rules! m { (0x1) => { } } m!{1}
-match-dollar | 2024 | error | crate.syntax | macro_rules! m { ($) => { } } m!{a}
-match-dollar-number | 2024 | error | crate.syntax | macro_rules! m { ($1) => { } }
+match-dollar | 2024 | error | macro.decl.syntax | macro_rules! m { ($) => { } } m!{a}
+match-dollar-number | 2024 | error | macro.decl.syntax | macro_rules! m { ($1) => { } }
 match-dollar-keyword | 2024 | ok | ok | macro_rules! m { ($type:ident) => { const $type: u8 = 1; } } m!{a}
 match-dollar-underscore | 2024 | ok | ok | macro_rules! m { ($_:ident) => { } }
 match-dollar-raw | 2024 | ok | ok | macro_rules! m { ($r#a:ident) => { const $r#a: u8 = 1; } } m!{a}

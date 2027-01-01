@@ -82,8 +82,9 @@ structure Item where
   vis : Vis
   /-- The macros that are in textual scope where it stands. -/
   scope : ScopeId := 0
-  /-- Whether it stands in an external block. -/
+  /-- Whether it stands in an external block, and the attributes of that, among which `abi` and `unsafe block` say by names of ours what stands in front of it. -/
   isForeign : Bool := false
+  block : List Attribute := []
   /-- What is associated with it, and the variants of an enum, in their order. -/
   children : Array ItemId := #[]
   deriving Inhabited
@@ -234,6 +235,8 @@ structure Crate where
   /-- The `macro_use` prelude (names.preludes.macro_use.intro). -/
   macroUse : List (String × MacroId) := []
   attributes : List Attribute := []
+  /-- Whether `std` is among the crates that it's made of, which has a panic handler. -/
+  hasStd : Bool := false
   deriving Inhabited
 
 /-- What an invocation has to be expanded into. -/
@@ -243,6 +246,8 @@ inductive Place' where
   | foreign (attributes : List Attribute)
   /-- A derive macro, with the item that it's applied to. -/
   | derived (item : ItemId)
+  /-- An attribute that can be a macro, with what it's on, where that stands, all of its attributes, and the number of this one. -/
+  | attributed (place : Place') (tree : Node) (attributes : List Attribute) (number : Nat)
   deriving Inhabited
 
 structure Pending where
@@ -269,6 +274,37 @@ structure Invocation where
   offset : Nat
   deriving Inhabited
 
+/-- What an attribute is on (attributes.allowed-position). -/
+inductive Target where
+  | crate | module | use | externCrate
+  | function
+  /-- An associated function: of an inherent implementation, of a trait, without a body or with one, and of the implementation of one. -/
+  | method | required | provided | implemented
+  | struct | enum | union | variant | field
+  | trait | inherentImpl | traitImpl
+  | typeAlias | associatedType | const | associatedConst | static
+  | externBlock | foreignFunction | foreignStatic
+  | macroRules | macroCall
+  /-- An invocation that stands as a statement. -/
+  | macroStatement
+  | letStatement | expression | block | closure | arm
+  | param | generic | exprField | patternField
+  /-- The `...` of a function without a body. -/
+  | variadic
+  deriving DecidableEq, Repr, Inhabited
+
+/-- The attributes of a form, which are looked at when everything is expanded: a path can lead to one of them, and a derive macro around it can have some (names.scopes.derive). -/
+structure Attributed where
+  module : ModId
+  scope : ScopeId
+  target : Target
+  these : List Attribute
+  /-- The attributes of the item that a variant or a field is in. -/
+  around : List Attribute := []
+  /-- Whether the attributes of tools can stand here (`docs/spec-issues/rust-attributes-of-expressions.md`). -/
+  allowsTools : Bool := true
+  deriving Inhabited
+
 structure World where
   files : Std.HashMap String ByteArray := {}
   sources : Array SourceFile := #[]
@@ -293,6 +329,7 @@ structure World where
   /-- The expansion whose result is being collected. -/
   inside : Nat := 0
   invocations : Array Invocation := #[]
+  attributed : Array Attributed := #[]
   pending : Array Pending := #[]
   implementations : Array ItemId := #[]
   grammars : List (Edition × Bool × Ready.Grammar) := []
@@ -343,6 +380,12 @@ def crateOf (module : ModId) : M Nat := return (← get).modules[module]!.crate
 def grammarOfModule (module : ModId) : M Ready.Grammar := do
   let own := (← get).crates[← crateOf module]!
   grammarOf own.edition own.isLibrary
+
+/-- The grammar for what stands behind a word: that of the crate whose macro has written it, or that of the file. -/
+def grammarAt (mark : Nat) (module : ModId) : M Ready.Grammar := do
+  let world ← get
+  let crate := if mark == 0 then (world.modules[module]!).crate else (world.macros[(world.marks[mark]!).source]!).crate
+  grammarOf world.crates[crate]!.edition world.crates[crate]!.isLibrary
 
 def newScope (own : TextScope) : M ScopeId := modifyGet fun world => (world.scopes.size, { world with scopes := world.scopes.push own })
 def newSlot : M Nat := modifyGet fun world => (world.slots.size, { world with slots := world.slots.push none })

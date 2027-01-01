@@ -1,0 +1,633 @@
+# <name> | <edition> | <what rustc says> | <the rule that it breaks> | <the program>
+gone-macro-rules-wrong | 2024 | ok | ok | #[cfg(windows)] macro_rules! m { $ }
+gone-macro-rules-there | 2024 | error | macro.decl.syntax | macro_rules! m { $ }
+gone-macro-rules-fragment | 2024 | ok | ok | #[cfg(windows)] macro_rules! m { ($x:nothing) => {} }
+gone-macro-rules-no-name | 2024 | ok | ok | #[cfg(windows)] macro_rules! { () => {} }
+gone-macro-rules-in-module | 2024 | ok | ok | #[cfg(windows)] mod m { macro_rules! m { $ } }
+gone-macro-rules-in-fn | 2024 | ok | ok | #[cfg(windows)] fn f() { macro_rules! m { $ } }
+gone-async-2015 | 2015 | E0670 | items.fn.async.edition2018 | #[cfg(windows)] async fn f() {}
+gone-async-2015-in-module | 2015 | E0670 | items.fn.async.edition2018 | #[cfg(windows)] mod m { async fn f() {} }
+gone-async-block-2015 | 2015 | ok | ok | #[cfg(windows)] fn f() { async {}; }
+gone-dyn-2015 | 2015 | ok | ok | #[cfg(windows)] fn f(x: Box<dyn Fn()>) {}
+gone-let-chain-2021 | 2021 | error | expr.if.edition2024 | #[cfg(windows)] fn f() { if let 1 = 1 && true {} }
+gone-anonymous-param-2018 | 2018 | error | crate.syntax | #[cfg(windows)] trait T { fn f(u8); }
+gone-range-dots-2021 | 2021 | ok | ok | #[cfg(windows)] fn f(x: u8) { match x { 1...2 => {} _ => {} } }
+gone-bare-trait-2021 | 2021 | ok | ok | #[cfg(windows)] fn f(x: &Fn()) {}
+gone-literal-suffix | 2024 | ok | ok | #[cfg(windows)] const C: u8 = 1nothing;
+gone-literal-suffix-string | 2024 | ok | ok | #[cfg(windows)] const C: &str = "a"nothing;
+gone-literal-too-large | 2024 | ok | ok | #[cfg(windows)] const C: u8 = 0x1_0000_0000_0000_0000_0000_0000_0000_0000;
+gone-extern-safe | 2024 | ok | ok | #[cfg(windows)] extern "C" { fn f(); }
+gone-no-body | 2024 | ok | ok | #[cfg(windows)] fn f();
+gone-union-empty | 2024 | ok | ok | #[cfg(windows)] union U {}
+gone-inner-attribute | 2024 | error | crate.syntax | #[cfg(windows)] fn f() { let x = 1; #![allow(unused)] }
+gone-const-async | 2024 | ok | ok | #[cfg(windows)] const async fn f() {}
+gone-pub-impl | 2024 | ok | ok | #[cfg(windows)] pub impl u8 {}
+gone-pub-variant | 2024 | ok | ok | #[cfg(windows)] enum E { pub A }
+gone-mut-self-pattern | 2024 | ok | ok | #[cfg(windows)] trait T { fn f((a, b): (u8, u8)); }
+gone-break-outside | 2024 | ok | ok | #[cfg(windows)] fn f() { break; }
+gone-doc-param | 2024 | ok | ok | #[cfg(windows)] fn f(/** a */ a: u8) {}
+gone-expr-attribute | 2024 | ok | ok | #[cfg(windows)] fn f() { let x = #[allow(unused)] 1; }
+gone-two-dots | 2024 | ok | ok | #[cfg(windows)] fn f() { let (.., ..) = 1; }
+gone-default-impl | 2024 | error | crate.syntax | #[cfg(windows)] default impl u8 {}
+meta-self-type | 2024 | ok | ok | #[doc(Self)] fn f() {}
+meta-super | 2024 | ok | ok | #[doc(super::a)] fn f() {}
+meta-underscore | 2024 | error | attributes.meta.syntax | #[doc(_)] fn f() {}
+meta-raw-life | 2024 | error | attributes.meta.syntax | #[doc('r#a)] fn f() {}
+meta-dollar-crate | 2024 | ok | ok | macro_rules! m { () => { #[doc($crate::a)] fn f() {} } } m!();
+meta-path-args | 2024 | error | attributes.meta.syntax | #[doc(a<b>)] fn f() {}
+later-dots-2021 | 2021 | E0783 | patterns.range.edition2021 | fn f(x: u8) { match x { 1...2 => {} _ => {} } }
+later-dots-2018 | 2018 | ok | ok | fn f(x: u8) { match x { 1...2 => {} _ => {} } }
+later-dots-2021-statement | 2021 | ok | ok | fn f(x: u8) { #[cfg(windows)] match x { 1...2 => {} _ => {} } }
+later-dots-2021-dropped | 2021 | ok | ok | macro_rules! m { ($p:pat) => {} } m!(1...2);
+later-dots-2021-unused-fn | 2021 | E0783 | patterns.range.edition2021 | macro_rules! m { ($p:pat) => { fn f(x: u8) { match x { $p => {} _ => {} } } } } m!(1...2);
+later-dots-2021-open | 2021 | E0586 | crate.syntax | fn f(x: u8) { match x { 1... => {} _ => {} } }
+later-dots-2018-open | 2018 | E0586 | crate.syntax | fn f(x: u8) { match x { 1... => {} _ => {} } }
+later-dots-2024-cfg-arm | 2024 | ok | ok | fn f(x: u8) { match x { #[cfg(windows)] 1...2 => {} _ => {} } }
+later-async-2015-statement | 2015 | E0670 | items.fn.async.edition2018 | fn f() { #[cfg(windows)] async fn g() {} }
+later-async-2015-dropped | 2015 | E0670 | items.fn.async.edition2018 | macro_rules! m { ($i:item) => {} } m!(async fn g() {});
+later-async-2015-trait | 2015 | E0670 | items.fn.async.edition2018 | trait T { #[cfg(windows)] async fn g(); }
+later-async-2015-method | 2015 | E0670 | items.fn.async.edition2018 | #[cfg(windows)] impl T { async fn g() {} }
+later-async-2015-foreign | 2015 | E0670 | items.fn.async.edition2018 | #[cfg(windows)] extern { async fn g(); }
+later-async-2015-select | 2015 | E0670 | cfg.cfg_select.well-formed | cfg_select! { unix => {} _ => { async fn g() {} } }
+later-chain-2021-statement | 2021 | error | expr.if.edition2024 | fn f() { #[cfg(windows)] if let 1 = 1 && true {} }
+later-chain-2021-while | 2021 | error | expr.if.edition2024 | #[cfg(windows)] fn f() { while let 1 = 1 && true {} }
+later-chain-2021-guard | 2021 | ok | ok | #[cfg(windows)] fn f() { match 1 { _ if let 1 = 1 => {} _ => {} } }
+later-chain-2021-guard-there | 2021 | ok | ok | fn f() { match 1 { _ if let 1 = 1 => {} _ => {} } }
+later-chain-2021-guard-chain | 2021 | ok | ok | fn f() { match 1 { _ if let 1 = 1 && true => {} _ => {} } }
+later-chain-2021-dropped | 2021 | error | expr.if.edition2024 | macro_rules! m { ($e:expr) => {} } m!(if let 1 = 1 && true {});
+later-chain-2021-one | 2021 | ok | ok | #[cfg(windows)] fn f() { if let 1 = 1 {} }
+later-macro-def-brackets | 2024 | ok | ok | #[cfg(windows)] macro_rules! m [ $ ];
+later-macro-def-no-semi | 2024 | error | crate.syntax | #[cfg(windows)] macro_rules! m ( $ )
+later-macro-def-there-semi | 2024 | error | crate.syntax | macro_rules! m [ () => {} ]
+later-macro-def-empty | 2024 | error | macro.decl.syntax | macro_rules! m {}
+later-macro-def-empty-gone | 2024 | ok | ok | #[cfg(windows)] macro_rules! m {}
+later-macro-def-in-fn | 2024 | ok | ok | fn f() { #[cfg(windows)] macro_rules! m { $ } }
+later-macro-def-dropped | 2024 | ok | ok | macro_rules! m { ($i:item) => {} } m!(macro_rules! n { $ });
+later-macro-def-two | 2024 | error | macro.decl.syntax | macro_rules! m { () => {} () => {} }
+later-macro-def-semi | 2024 | error | macro.decl.syntax | macro_rules! m { () => {};; }
+later-macro-def-comma | 2024 | error | macro.decl.syntax | macro_rules! m { () => {}, () => {} }
+later-macro-def-arrow | 2024 | error | macro.decl.syntax | macro_rules! m { () = > {} }
+later-macro-def-no-transcriber | 2024 | error | macro.decl.syntax | macro_rules! m { () => }
+front-cfg-stmt-binary | 2024 | E0658 | expr.attr.never-before | fn f() { #[cfg(windows)] 1 + 2; }
+front-cfg-stmt-binary-true | 2024 | E0658 | expr.attr.never-before | fn f() { #[cfg(unix)] 1 + 2; }
+front-cfg-stmt-assign | 2024 | E0658 | expr.attr.never-before | fn f() { let mut x = 1; #[cfg(windows)] x = nothing; }
+front-cfg-stmt-assign-true | 2024 | E0658 | expr.attr.never-before | fn f() { let mut x = 1; #[cfg(unix)] x = 2; }
+front-cfg-stmt-compound | 2024 | E0658 | expr.attr.never-before | fn f() { let mut x = 1; #[cfg(windows)] x += nothing; }
+front-cfg-stmt-cast | 2024 | E0658 | expr.attr.never-before | fn f() { #[cfg(windows)] 1 as u8; }
+front-cfg-stmt-range | 2024 | E0658 | expr.attr.never-before | fn f() { #[cfg(windows)] 1..2; }
+front-cfg-stmt-method | 2024 | ok | ok | fn f() { #[cfg(windows)] nothing.a(); }
+front-cfg-stmt-index | 2024 | ok | ok | fn f() { #[cfg(windows)] nothing[1]; }
+front-cfg-stmt-try | 2024 | ok | ok | fn f() -> Option<u8> { #[cfg(windows)] nothing?; None }
+front-cfg-stmt-not | 2024 | ok | ok | fn f() { #[cfg(windows)] !nothing; }
+front-cfg-stmt-deref | 2024 | ok | ok | fn f() { #[cfg(windows)] *nothing; }
+front-cfg-stmt-closure | 2024 | ok | ok | fn f() { #[cfg(windows)] || nothing; }
+front-cfg-stmt-return | 2024 | ok | ok | fn f() { #[cfg(windows)] return nothing; }
+front-cfg-stmt-if | 2024 | ok | ok | fn f() { #[cfg(windows)] if nothing {} }
+front-cfg-tail-binary | 2024 | E0658 | expr.attr.never-before | fn f() -> i32 { 1; #[cfg(windows)] 1 + 2 }
+front-cfg-arg-binary | 2024 | E0658 | expr.attr.never-before | fn g(x: i32) {} fn f() { g(1, #[cfg(windows)] 1 + 2); }
+front-cfg-arg-true | 2024 | E0658 | expr.attr.never-before | fn g(x: i32) {} fn f() { g(#[cfg(unix)] 1 + 2); }
+front-cfg-array-binary | 2024 | E0658 | expr.attr.never-before | fn f() -> [i32; 1] { [1, #[cfg(windows)] 1 + 2] }
+front-cfg-array-cast | 2024 | E0658 | expr.attr.never-before | fn f() -> [u8; 1] { [1, #[cfg(windows)] 1 as u8] }
+front-cfg-array-method | 2024 | ok | ok | fn f() -> [u8; 1] { [1, #[cfg(windows)] nothing.a()] }
+front-cfg-tuple-binary | 2024 | E0658 | expr.attr.never-before | fn f() -> (i32,) { (1, #[cfg(windows)] 1 + 2) }
+front-allow-stmt-method | 2024 | ok | ok | fn f() { #[allow(unused)] "a".len(); }
+front-allow-arg-method | 2024 | ok | ok | fn g(x: usize) {} fn f() { g(#[allow(unused)] "a".len()); }
+front-allow-arg-not | 2024 | ok | ok | fn g(x: bool) {} fn f() { g(#[allow(unused)] !true); }
+front-nothing-stmt-binary | 2024 | E0658 | expr.attr.never-before | fn f() { #[nothing] 1 + 2; }
+front-macro-drop | 2024 | ok | ok | macro_rules! m { ($e:expr) => {} } fn f() { m!(#[allow(unused)] 1 + 2); }
+front-macro-drop-range | 2024 | ok | ok | macro_rules! m { ($e:expr) => {} } fn f() { m!(#[allow(unused)] 1..2); }
+front-macro-keep | 2024 | E0658 | expr.attr.never-before | macro_rules! m { ($e:expr) => { $e } } fn f() { m!(#[allow(unused)] 1 + 2); }
+front-macro-text | 2024 | ok | ok | macro_rules! m { ($e:expr) => { stringify!($e) } } fn f() -> &'static str { m!(#[allow(unused)] 1 + 2) }
+front-removed-binary | 2024 | ok | ok | #[cfg(windows)] fn f() { #[allow(unused)] 1 + 2; }
+front-removed-arm | 2024 | ok | ok | fn f() { match 1 { #[cfg(windows)] _ => #[allow(unused)] 1 + 2, _ => {} } }
+front-select-arm | 2024 | error | cfg.cfg_select.syntax | fn f() { let a = cfg_select! { unix => 1, _ => #[allow(unused)] 2 }; }
+front-range-full | 2024 | error | crate.syntax | #[cfg(windows)] fn f() { g(#[allow(unused)] ..); }
+front-range-to | 2024 | error | crate.syntax | #[cfg(windows)] fn f() { g(#[allow(unused)] ..2); }
+front-range-to-stmt | 2024 | error | crate.syntax | #[cfg(windows)] fn f() { #[allow(unused)] ..2; }
+front-range-from | 2024 | ok | ok | #[cfg(windows)] fn f() { g(#[allow(unused)] 1..); }
+front-compare | 2024 | ok | ok | #[cfg(windows)] fn f() { #[allow(unused)] a == b; }
+front-lazy | 2024 | ok | ok | #[cfg(windows)] fn f() { #[allow(unused)] a && b; }
+front-operand-right | 2024 | ok | ok | #[cfg(windows)] fn f() { 1 + #[allow(unused)] 2 * 3; }
+front-condition | 2024 | ok | ok | #[cfg(windows)] fn f() { if #[allow(unused)] a + b == c {} }
+front-let-init | 2024 | ok | ok | #[cfg(windows)] fn f() { let x = #[allow(unused)] a + b; }
+front-field | 2024 | ok | ok | #[cfg(windows)] fn f() { S { a: #[allow(unused)] a + b }; }
+front-inner-closure | 2024 | ok | ok | #[cfg(windows)] fn f() { let g = || #[allow(unused)] a + b; }
+front-return | 2024 | ok | ok | #[cfg(windows)] fn f() { return #[allow(unused)] a + b; }
+behind-fragment-binary | 2024 | ok | ok | macro_rules! m { ($e:expr) => { fn f() { #[allow(unused)] $e; } } } m!(1 + 2);
+behind-fragment-binary-cfg | 2024 | ok | ok | macro_rules! m { ($e:expr) => { fn f() { #[cfg(windows)] $e; } } } m!(1 + 2);
+behind-fragment-range | 2024 | ok | ok | macro_rules! m { ($e:expr) => { fn f() { #[allow(unused)] $e; } } } m!(1..2);
+behind-fragment-tail | 2024 | ok | ok | macro_rules! m { ($e:expr) => { fn f() -> i32 { #[allow(unused)] $e } } } m!(1 + 2);
+behind-fragment-arg | 2024 | ok | ok | macro_rules! m { ($e:expr) => { fn g(x: i32) {} fn f() { g(#[allow(unused)] $e); } } } m!(1 + 2);
+behind-fragment-full | 2024 | ok | ok | macro_rules! m { ($e:expr) => { fn g<T>(x: T) {} fn f() { g(#[allow(unused)] $e); } } } m!(..);
+behind-macro-call | 2024 | ok | ok | macro_rules! m { () => { 1 + 2 } } fn f() { #[allow(unused)] m!(); }
+behind-macro-call-arg | 2024 | ok | ok | macro_rules! m { () => { 1 + 2 } } fn g(x: i32) {} fn f() { g(#[allow(unused)] m!()); }
+behind-stmt-fragment | 2024 | E0658 | expr.attr.never-before | macro_rules! m { ($s:stmt) => { fn f() { $s } } } m!(#[allow(unused)] 1 + 2);
+behind-stmt-fragment-drop | 2024 | ok | ok | macro_rules! m { ($s:stmt) => { } } m!(#[allow(unused)] 1 + 2);
+behind-dots-2018-macro-2021 | 2021 | E0783 | patterns.range.edition2021 | macro_rules! m { ($a:literal, $b:literal) => { fn f(x: u8) { match x { $a...$b => {} _ => {} } } } } m!(1, 2);
+behind-dots-nested | 2021 | E0783 | patterns.range.edition2021 | fn f(x: (u8, u8)) { match x { (1...2, _) => {} _ => {} } }
+behind-dots-reference | 2018 | ok | ok | fn f(x: &u8) { match x { &1...2 => {} _ => {} } }
+behind-dots-reference-2021 | 2021 | E0783 | patterns.range.edition2021 | fn f(x: &u8) { match x { &(1...2) => {} _ => {} } }
+behind-dots-let | 2021 | E0783 | patterns.range.edition2021 | fn f(x: u8) { if let 1...2 = x {} }
+behind-dots-fragment | 2021 | E0783 | patterns.range.edition2021 | macro_rules! m { ($p:pat_param) => { fn f(x: u8) { if let $p = x {} } } } m!(1...2);
+behind-dots-negative | 2021 | E0783 | patterns.range.edition2021 | fn f(x: i8) { match x { -1...2 => {} _ => {} } }
+behind-dots-path | 2021 | E0783 | patterns.range.edition2021 | const A: u8 = 1; fn f(x: u8) { match x { A...2 => {} _ => {} } }
+behind-dots-char | 2021 | E0783 | patterns.range.edition2021 | fn f(x: char) { match x { 'a'...'z' => {} _ => {} } }
+behind-rules-use | 2024 | error | macro.decl.syntax | macro_rules! m { ($) => {} } m!();
+behind-rules-unused-fragment | 2024 | error | macro.decl.syntax | macro_rules! m { ($x:nothing) => {} }
+behind-rules-tokens | 2024 | error | macro.decl.syntax | macro_rules! m { a b c }
+behind-rules-string | 2024 | error | macro.decl.syntax | macro_rules! m { "a" }
+behind-rules-nested-gone | 2024 | ok | ok | macro_rules! m { () => { #[cfg(windows)] macro_rules! n { $ } } } m!();
+behind-rules-nested | 2024 | error | macro.decl.syntax | macro_rules! m { () => { macro_rules! n { $ } } } m!();
+behind-rules-brackets-two | 2024 | ok | ok | macro_rules! m [ () => {}; (a) => {}; ];
+behind-rules-no-name | 2024 | error | names.resolution.expansion.unresolved-invocations | macro_rules! { () => {} }
+behind-rules-name-keyword | 2024 | error | crate.syntax | macro_rules! fn { () => {} }
+behind-rules-name-raw | 2024 | ok | ok | macro_rules! r#fn { () => {} } r#fn!();
+wider-while-2021 | 2021 | error | expr.if.edition2024 | fn f() { while let 1 = 1 && true {} }
+wider-if-expr-first-2021 | 2021 | error | expr.if.edition2024 | fn f(o: Option<u8>) { if true && let Some(_) = o {} }
+wider-if-expr-first-2021-gone | 2021 | error | expr.if.edition2024 | #[cfg(windows)] fn f(o: Option<u8>) { if true && let Some(_) = o {} }
+wider-assert-chain-2021 | 2021 | error | expr.if.edition2024 | fn f(o: Option<u8>) { assert!(if let Some(_) = o && true { true } else { false }); }
+wider-assert-async-2015 | 2015 | E0670 | items.fn.async.edition2018 | fn f() { assert!({ async fn g() {} true }); }
+wider-stringify-chain-2021 | 2021 | ok | ok | fn f() -> &'static str { stringify!(if let 1 = 1 && true {}) }
+wider-derive-gone-2015 | 2015 | E0670 | items.fn.async.edition2018 | #[derive(Clone)] struct S; #[cfg(windows)] mod m { impl T for S { async fn f() {} } }
+wider-async-move-2015 | 2015 | error | crate.syntax | #[cfg(windows)] fn f() { async move {}; }
+wider-async-closure-2015 | 2015 | ok | ok | #[cfg(windows)] fn f() { async || {}; }
+wider-await-2015 | 2015 | ok | ok | #[cfg(windows)] fn f() { x.await; }
+wider-async-unsafe-2015 | 2015 | E0670 | items.fn.async.edition2018 | #[cfg(windows)] async unsafe fn f() {}
+wider-const-async-2015 | 2015 | error | items.fn.async.edition2018 | #[cfg(windows)] const async fn f() {}
+wider-async-name-2015 | 2015 | ok | ok | fn async() {} fn f() { async(); }
+wider-range-assign | 2024 | error | expr.assign.assignee | #[cfg(windows)] fn f() { a..b = 1..2; }
+wider-range-assign-paren | 2024 | ok | ok | #[cfg(windows)] fn f() { (a..b) = 1..2; }
+wider-range-open-assign | 2024 | error | expr.assign.assignee | #[cfg(windows)] fn f() { a.. = 1; }
+wider-range-compound | 2024 | error | expr.assign.assignee | #[cfg(windows)] fn f() { a..b += 1; }
+wider-assign-range | 2024 | ok | ok | #[cfg(windows)] fn f() { a = 1..2; }
+wider-range-to-assign | 2024 | error | expr.assign.assignee | #[cfg(windows)] fn f() { ..b = 1; }
+wider-range-full-assign | 2024 | error | expr.assign.assignee | #[cfg(windows)] fn f() { .. = 1; }
+wider-closure-assign | 2024 | ok | ok | #[cfg(windows)] fn f() { || a = 1; }
+wider-return-assign | 2024 | ok | ok | #[cfg(windows)] fn f() { return a = 1; }
+wider-range-closure | 2024 | ok | ok | #[cfg(windows)] fn f() { || 1..2; }
+wider-range-lazy | 2024 | ok | ok | #[cfg(windows)] fn f() { a..b || c; }
+older-async-closure | 2015 | E0425 | names.scopes.intro | fn f() { async || {}; }
+older-async-closure-move | 2015 | error | crate.syntax | fn f() { async move || {}; }
+older-async-block | 2015 | E0422 | names.scopes.intro | fn f() { async {}; }
+older-async-block-value | 2015 | error | crate.syntax | fn f() { async { 1 }; }
+older-async-block-value-gone | 2015 | error | crate.syntax | #[cfg(windows)] fn f() { async { 1 }; }
+older-async-block-field-gone | 2015 | ok | ok | #[cfg(windows)] fn f() { async { a: 1 }; }
+older-async-move | 2015 | error | crate.syntax | fn f() { async move {}; }
+older-await-field | 2015 | ok | ok | struct S { await: u8 } fn f(x: S) -> u8 { x.await }
+older-await-field-2018 | 2018 | ok | ok | struct S { r#await: u8 } fn f(x: S) -> u8 { x.r#await }
+older-async-trait | 2015 | E0670 | items.fn.async.edition2018 | trait T { async fn f(&self) {} }
+older-async-method | 2015 | E0670 | items.fn.async.edition2018 | struct S; impl S { async fn f() {} }
+older-async-macro | 2015 | E0670 | items.fn.async.edition2018 | macro_rules! m { () => { async fn g() {} } } m!();
+older-async-macro-2018 | 2018 | ok | ok | macro_rules! m { () => { async fn g() {} } } m!();
+older-chain-macro | 2021 | error | expr.if.edition2024 | macro_rules! m { ($e:expr) => { if let Some(_) = $e && true {} } } fn f() { m!(None::<u8>); }
+older-chain-written | 2021 | error | expr.if.edition2024 | macro_rules! m { ($e:expr) => { $e } } fn f() { m!(if let Some(_) = None::<u8> && true {}); }
+older-chain-tt-dropped | 2021 | ok | ok | macro_rules! m { ($($e:tt)*) => { } } fn f() { m!(if let Some(_) = None::<u8> && true {}); }
+older-chain-in-closure | 2021 | error | expr.if.edition2024 | fn f() { let g = || if let 1 = 1 && true {}; }
+older-chain-parens | 2021 | error | crate.syntax | fn f() { if (let 1 = 1) && true {} }
+older-chain-or | 2021 | error | crate.syntax | fn f() { if true || let 1 = 1 {} }
+older-trait-pattern-macro | 2015 | E0642 | items.traits.params.restriction-patterns.edition2018 | macro_rules! m { () => { trait T { fn f((a, b): (u8, u8)) {} } } } m!();
+older-trait-pattern-ref | 2015 | ok | ok | trait T { fn f(&a: &u8) {} }
+older-trait-pattern-mut-gone | 2015 | ok | ok | #[cfg(windows)] trait T { fn f(mut a: u8) {} }
+older-trait-pattern-nobody-gone | 2015 | E0642 | items.traits.params.patterns-no-body | #[cfg(windows)] trait T { fn f((a, b): (u8, u8)); }
+older-trait-pattern-nobody-gone-2018 | 2018 | ok | ok | #[cfg(windows)] trait T { fn f((a, b): (u8, u8)); }
+older-trait-mut-nobody-gone | 2015 | ok | ok | #[cfg(windows)] trait T { fn f(mut a: u8); }
+older-trait-ref-nobody-gone | 2015 | ok | ok | #[cfg(windows)] trait T { fn f(&a: &u8); }
+older-impl-pattern | 2015 | ok | ok | struct S; impl S { fn f((a, b): (u8, u8)) {} }
+older-trait-method-in-gone | 2015 | E0642 | items.traits.params.restriction-patterns.edition2018 | trait T { #[cfg(windows)] fn f((a, b): (u8, u8)) {} }
+older-dots-2021-let | 2021 | ok | ok | fn f(x: u8) { #[cfg(windows)] let 1...2 = x; }
+older-dots-2018-open-gone | 2018 | E0586 | crate.syntax | #[cfg(windows)] fn f(x: u8) { match x { 1... => {} _ => {} } }
+older-dots-2018-to-gone | 2018 | error | crate.syntax | #[cfg(windows)] fn f(x: u8) { match x { ...2 => {} _ => {} } }
+older-dyn-2015 | 2015 | ok | ok | trait T {} fn f(x: &dyn T) {}
+older-dyn-2015-path | 2015 | ok | ok | mod dyn { pub struct S; } fn f(x: dyn::S) {}
+older-try-2015 | 2015 | ok | ok | fn try() {} fn f() { try(); }
+older-gen-2021 | 2021 | ok | ok | fn gen() {} fn f() { gen(); }
+older-gen-2024 | 2024 | error | crate.syntax | fn gen() {}
+older-unsafe-attr-2021 | 2021 | ok | ok | #[no_mangle] fn f() {}
+older-unsafe-attr-2024-gone | 2024 | ok | ok | #[cfg(windows)] #[no_mangle] fn f() {}
+lints-gone-fn | 2024 | error | attributes.diagnostics.lint.level | #[cfg(windows)] #[allow(unused(x))] fn f() {}
+lints-gone-fn-after | 2024 | error | attributes.diagnostics.lint.level | #[allow(unused(x))] #[cfg(windows)] fn f() {}
+lints-gone-param | 2024 | error | attributes.diagnostics.lint.level | #[cfg(windows)] fn f(#[allow(unused(x))] a: u8) {}
+lints-gone-field | 2024 | error | attributes.diagnostics.lint.level | #[cfg(windows)] struct S { #[allow(unused(x))] a: u8 }
+lints-gone-statement | 2024 | error | attributes.diagnostics.lint.level | #[cfg(windows)] fn f() { #[allow(unused(x))] let a = 1; }
+lints-gone-statement-there | 2024 | error | attributes.diagnostics.lint.level | fn f() { #[cfg(windows)] #[allow(unused(x))] let a = 1; }
+lints-gone-expr | 2024 | error | attributes.diagnostics.lint.level | #[cfg(windows)] fn f() { g(#[allow(unused(x))] 1); }
+lints-gone-arm | 2024 | error | attributes.diagnostics.lint.level | #[cfg(windows)] fn f() { match 1 { #[allow(unused(x))] _ => {} } }
+lints-gone-generic | 2024 | error | attributes.diagnostics.lint.level | #[cfg(windows)] fn f<#[allow(unused(x))] T>() {}
+lints-gone-cfg-attr | 2024 | ok | ok | #[cfg(windows)] #[cfg_attr(unix, allow(unused(x)))] fn f() {}
+lints-gone-cfg-attr-false | 2024 | ok | ok | #[cfg_attr(windows, allow(unused(x)))] fn f() {}
+lints-gone-dropped | 2024 | ok | ok | macro_rules! m { ($i:item) => {} } m!(#[allow(unused(x))] fn f() {});
+lints-gone-macro | 2024 | ok | ok | macro_rules! m { () => { #[cfg(windows)] #[allow(unused(x))] fn f() {} } } m!();
+lints-gone-macro-args | 2024 | ok | ok | macro_rules! m { ($($t:tt)*) => { } } m!(#[allow(unused(x))] fn f() {});
+lints-gone-select | 2024 | ok | ok | cfg_select! { unix => {} _ => { #[allow(unused(x))] fn f() {} } }
+lints-gone-tool-known | 2024 | ok | ok | #[cfg(windows)] #[allow(clippy::x)] fn f() {}
+lints-gone-tool-unknown | 2024 | E0710 | attributes.diagnostics.lint.tool.activation | #[cfg(windows)] #[allow(nothing::x)] fn f() {}
+lints-gone-inner | 2024 | error | attributes.diagnostics.lint.level | #[cfg(windows)] mod m { #![allow(unused(x))] }
+lints-gone-crate | 2024 | ok | ok | #![cfg_attr(windows, allow(unused(x)))] fn f() {}
+lints-gone-word | 2024 | ok | ok | #[cfg(windows)] #[allow] fn f() {}
+lints-gone-value | 2024 | ok | ok | #[cfg(windows)] #[allow = "x"] fn f() {}
+lints-gone-suffix | 2024 | error | attributes.meta.literal-expr | #[cfg(windows)] #[allow(1u8)] fn f() {}
+lints-gone-words | 2024 | ok | ok | #[cfg(windows)] #[allow(unused dead_code)] fn f() {}
+lints-gone-brackets | 2024 | ok | ok | #[cfg(windows)] #[allow[unused]] fn f() {}
+lints-gone-type | 2024 | error | attributes.diagnostics.lint.level | #[cfg(windows)] fn f(x: fn(#[allow(unused(x))] u8)) {}
+lints-gone-closure | 2024 | error | attributes.diagnostics.lint.level | #[cfg(windows)] fn f() { |#[allow(unused(x))] a: u8| a; }
+lints-gone-pattern | 2024 | error | attributes.diagnostics.lint.level | #[cfg(windows)] fn f(s: S) { let S { #[allow(unused(x))] a } = s; }
+lints-gone-variant | 2024 | error | attributes.diagnostics.lint.level | #[cfg(windows)] enum E { #[allow(unused(x))] A }
+lints-gone-foreign | 2024 | error | attributes.diagnostics.lint.level | #[cfg(windows)] unsafe extern "C" { #[allow(unused(x))] fn f(); }
+lints-gone-nested | 2024 | error | attributes.diagnostics.lint.level | #[cfg(windows)] fn f() { fn g() { #[allow(unused(x))] { } } }
+token-gen-2021 | 2021 | ok | ok | fn f() { let gen = 1; assert!(gen == 1); println!("{}", gen); }
+token-gen-2021-inline | 2021 | ok | ok | fn f() { let gen = 1; println!("{gen}"); }
+token-try-2015 | 2015 | ok | ok | fn try() -> bool { true } fn f() { assert!(try()); }
+token-async-2015 | 2015 | ok | ok | fn f() { let async = 1; assert!(async == 1); println!("{}", async); }
+token-await-2015 | 2015 | ok | ok | struct S { await: u8 } fn f(x: S) { assert!(x.await == 1); }
+token-dyn-2015 | 2015 | ok | ok | fn f() { let dyn = 1; assert!(dyn == 1); }
+token-dyn-2015-type | 2015 | ok | ok | trait T {} fn f(x: &T) { assert!((x as &dyn T, 1).1 == 1); }
+token-async-block-2015 | 2015 | ok | ok | struct async { a: u8 } fn f() { assert!(async { a: 1 }.a == 1); }
+token-raw-2024 | 2024 | ok | ok | fn f() { let r#gen = 1; assert!(r#gen == 1); }
+token-own-macro-2021 | 2021 | ok | ok | macro_rules! m { ($e:expr) => { $e } } fn f() { let gen = 1; m!(gen + 1); }
+flow-never-stmt-if-binary | 2024 | error | crate.syntax | fn f() { #[allow(unused)] if true {} + 1; }
+flow-never-method-in-front | 2024 | E0658 | expr.attr.never-before | fn f() { #[allow(unused)] 1.max(2) + 3; }
+flow-never-nested | 2024 | E0658 | expr.attr.restriction | fn g(x: i32) {} fn f() { g(1 + #[allow(unused)] 2); }
+flow-never-closure-body | 2024 | ok | ok | fn f() { #[allow(unused)] || 1 + 2; }
+flow-never-return | 2024 | ok | ok | fn f() -> i32 { #[allow(unused)] return 1 + 2; }
+flow-never-break | 2024 | ok | ok | fn f() { loop { #[allow(unused)] break; } }
+flow-never-not | 2024 | E0658 | expr.attr.never-before | fn f() { #[allow(unused)] !true == false; }
+flow-never-item-fragment | 2024 | E0658 | expr.attr.never-before | macro_rules! m { ($i:item) => { $i } } m!(fn f() { #[allow(unused)] 1 + 2; });
+flow-never-block-fragment | 2024 | E0658 | expr.attr.never-before | macro_rules! m { ($b:block) => { fn f() $b } } m!({ #[allow(unused)] 1 + 2; });
+flow-trait-macro-2015 | 2015 | E0642 | items.traits.params.restriction-patterns.edition2018 | macro_rules! m { () => { fn f((a, b): (u8, u8)) {} } } trait T { m!(); }
+flow-trait-macro-gone-2015 | 2015 | E0642 | items.traits.params.restriction-patterns.edition2018 | macro_rules! m { () => { #[cfg(windows)] fn f((a, b): (u8, u8)) {} } } trait T { m!(); }
+flow-impl-macro-2015 | 2015 | ok | ok | macro_rules! m { () => { fn f((a, b): (u8, u8)) {} } } struct S; impl S { m!(); }
+flow-async-macro-gone-2015 | 2015 | E0670 | items.fn.async.edition2018 | macro_rules! m { () => { #[cfg(windows)] async fn f() {} } } m!();
+flow-async-expr-gone-2015 | 2015 | E0670 | items.fn.async.edition2018 | macro_rules! m { () => { { #[cfg(windows)] async fn f() {} } } } fn g() { m!(); }
+flow-chain-macro-gone-2021 | 2021 | error | expr.if.edition2024 | macro_rules! m { () => { #[cfg(windows)] fn f() { if let 1 = 1 && true {} } } } m!();
+flow-chain-stmt-dropped-2021 | 2021 | error | expr.if.edition2024 | macro_rules! m { ($s:stmt) => {} } fn f() { m!(if let 1 = 1 && true {}); }
+flow-chain-block-dropped-2021 | 2021 | error | expr.if.edition2024 | macro_rules! m { ($s:block) => {} } fn f() { m!({ if let 1 = 1 && true {} }); }
+flow-chain-two-rules-2021 | 2021 | error | expr.if.edition2024 | macro_rules! m { ($e:expr) => {}; ($($t:tt)*) => {} } fn f() { m!(if let 1 = 1 && true {}); }
+flow-async-two-rules-2015 | 2015 | E0670 | items.fn.async.edition2018 | macro_rules! m { ($e:item) => {}; ($($t:tt)*) => {} } m!(async fn f() {});
+flow-trait-dropped-2015 | 2015 | E0642 | items.traits.params.restriction-patterns.edition2018 | macro_rules! m { ($e:item) => {} } m!(trait T { fn f((a, b): (u8, u8)) {} });
+flow-dots-macro-2021 | 2021 | E0783 | names.resolution.expansion.unresolved-invocations | macro_rules! m { ($p:pat) => { matches!(1, $p) } } fn f() -> bool { m!(1...2) }
+flow-rules-second-wrong | 2024 | ok | ok | #[cfg(windows)] macro_rules! m { () => {}; $ }
+flow-rules-unused-metavariable | 2024 | ok | ok | #[cfg(windows)] macro_rules! m { () => { $x } }
+flow-rules-there-metavariable | 2024 | ok | ok | macro_rules! m { () => { $x } }
+flow-macro-in-impl | 2024 | error | crate.syntax | struct S; impl S { #[cfg(windows)] macro_rules! m { () => {} } }
+off-attributes-sinline-2 | 2024 | ok | ok | #[cfg(windows)] mod w { #[inline(x)] fn f() {} }
+off-attributes-srepr-4 | 2024 | ok | ok | #[cfg(windows)] mod w { #[repr(packed(3))] struct S { a: u8, b: u32 } }
+off-attributes-srepr-5 | 2024 | ok | ok | #[cfg(windows)] mod w { #[repr(packed = "2")] struct S { a: u8, b: u32 } }
+off-attributes-srepr-19 | 2024 | ok | ok | #[cfg(windows)] mod w { #[repr(align(4), packed)] struct S { a: u8, b: u32 } }
+off-attributes-srepr-22 | 2024 | ok | ok | #[cfg(windows)] mod w { #[repr(transparent)] struct S { a: u8, b: u32 } }
+off-attributes-srepr-23 | 2024 | ok | ok | #[cfg(windows)] mod w { #[repr(C, transparent)] struct S { a: u8, b: u32 } }
+off-attributes-srepr-24 | 2024 | ok | ok | #[cfg(windows)] mod w { #[repr(u8)] struct S { a: u8, b: u32 } }
+off-attributes-srepr-28 | 2024 | ok | ok | #[cfg(windows)] mod w { #[repr(C, Rust)] struct S { a: u8, b: u32 } }
+off-attributes-srepre-2 | 2024 | ok | ok | #[cfg(windows)] mod w { #[repr(packed)] enum E { A, B } }
+off-attributes-sallow-2 | 2024 | E0452 | attributes.diagnostics.lint.level | #[cfg(windows)] mod w { #[allow(reason = "x", unused)] fn f() {} }
+off-attributes-sallow-3 | 2024 | E0539 | attributes.diagnostics.lint.level | #[cfg(windows)] mod w { #[allow(unused, reason = 1)] fn f() {} }
+off-attributes-sallow-4 | 2024 | error | attributes.diagnostics.lint.level | #[cfg(windows)] mod w { #[allow(unused, other = "x")] fn f() {} }
+off-attributes-sallow-7 | 2024 | E0710 | attributes.diagnostics.lint.tool.activation | #[cfg(windows)] mod w { #[allow(unknown::x)] fn f() {} }
+off-attributes-sallow-8 | 2024 | E0710 | attributes.diagnostics.lint.tool.activation | #[cfg(windows)] mod w { #[allow(a::b::c)] fn f() {} }
+off-attributes-sallow-9 | 2024 | error | attributes.diagnostics.lint.level | #[cfg(windows)] mod w { #[allow("unused")] fn f() {} }
+off-attributes-sallow-10 | 2024 | error | attributes.diagnostics.lint.level | #[cfg(windows)] mod w { #[allow(unused(x))] fn f() {} }
+off-attributes-sallow-11 | 2024 | error | attributes.diagnostics.lint.level | #[cfg(windows)] mod w { #[allow(unused, reason("x"))] fn f() {} }
+off-attributes-sdeprecated-3 | 2024 | ok | ok | #[cfg(windows)] mod w { #[deprecated(since = "1", since = "2")] fn f() {} }
+off-attributes-starget_feature-3 | 2024 | ok | ok | #[cfg(windows)] mod w { #[target_feature(enable = "nothing")] fn f() {} }
+off-attributes-starget_feature-4 | 2024 | ok | ok | #[cfg(windows)] mod w { #[target_feature(disable = "sse2")] fn f() {} }
+off-attributes-slink-3 | 2024 | ok | ok | #[cfg(windows)] mod w { #[link(name = "c", kind = "framework")] unsafe extern "C" {} }
+off-attributes-slink-4 | 2024 | ok | ok | #[cfg(windows)] mod w { #[link(name = "c", kind = "raw-dylib")] unsafe extern "C" {} }
+off-attributes-slink-5 | 2024 | ok | ok | #[cfg(windows)] mod w { #[link(name = "c", kind = "x")] unsafe extern "C" {} }
+off-attributes-slink-6 | 2024 | ok | ok | #[cfg(windows)] mod w { #[link(kind = "dylib")] unsafe extern "C" {} }
+off-attributes-slink-13 | 2024 | ok | ok | #[cfg(windows)] mod w { #[link(name = "c", modifiers = "+x")] unsafe extern "C" {} }
+off-attributes-slink-15 | 2024 | ok | ok | #[cfg(windows)] mod w { #[link(name = "c", modifiers = "+bundle")] unsafe extern "C" {} }
+off-attributes-slink-17 | 2024 | ok | ok | #[cfg(windows)] mod w { #[link(name = "c", import_name_type = "decorated")] unsafe extern "C" {} }
+off-attributes-scollapse_debuginfo-3 | 2024 | ok | ok | #[cfg(windows)] mod w { #[collapse_debuginfo(x)] macro_rules! m { () => {} } }
+off-attributes-scollapse_debuginfo-7 | 2024 | ok | ok | #[cfg(windows)] mod w { #[collapse_debuginfo(yes)] #[collapse_debuginfo(no)] macro_rules! m { () => {} } }
+off-attributes-sinstruction_set-0 | 2024 | ok | ok | #[cfg(windows)] mod w { #[instruction_set(arm::a32)] fn f() {} }
+off-attributes-srecursion_limit-1 | 2024 | ok | ok | #[cfg(windows)] mod w { #![recursion_limit = "x"] }
+off-attributes-stype_length_limit-1 | 2024 | ok | ok | #[cfg(windows)] mod w { #![type_length_limit = "x"] }
+off-attributes-scrate_type-8 | 2024 | ok | ok | #[cfg(windows)] mod w { #![crate_type(lib)] }
+off-attributes-scrate_name-2 | 2024 | ok | ok | #[cfg(windows)] mod w { #![crate_name = "x-y"] }
+off-attributes-scrate_name-4 | 2024 | ok | ok | #[cfg(windows)] mod w { #![crate_name = concat!("x")] }
+off-attributes-swindows_subsystem-2 | 2024 | ok | ok | #[cfg(windows)] mod w { #![windows_subsystem = "x"] }
+off-attributes-smacro_export-4 | 2024 | ok | ok | #[cfg(windows)] mod w { #[macro_export = "x"] macro_rules! m { () => {} } }
+off-attributes-smacro_use-4 | 2024 | ok | ok | #[cfg(windows)] mod w { #[macro_use(nothing)] extern crate std as s; }
+off-attributes-smacro_use-6 | 2024 | ok | ok | #[cfg(windows)] mod w { #[macro_use = "x"] extern crate std as s; }
+off-attributes-slink_name-1 | 2024 | ok | ok | #[cfg(windows)] mod w { unsafe extern "C" { #[link_name = ""] fn f(); } }
+off-attributes-slink_name-3 | 2024 | ok | ok | #[cfg(windows)] mod w { unsafe extern "C" { #[link_name] fn f(); } }
+off-attributes-sexport-0 | 2024 | ok | ok | #[cfg(windows)] mod w { #[unsafe(export_name = "")] fn f() {} }
+off-attributes-sexport-4 | 2024 | ok | ok | #[cfg(windows)] mod w { #[unsafe(link_section = "a\0b")] fn f() {} }
+off-attributes-sexport-5 | 2024 | error | crate.syntax | #[cfg(windows)] mod w { #[unsafe(unsafe(no_mangle))] fn f() {} }
+off-attributes-sexport-6 | 2024 | ok | ok | #[cfg(windows)] mod w { #[unsafe(inline)] fn f() {} }
+off-attributes-sexport-8 | 2024 | ok | ok | #[cfg(windows)] mod w { #[unsafe(nothing)] fn f() {} }
+off-attributes-sexport-9 | 2024 | error | crate.syntax | #[cfg(windows)] mod w { #[unsafe()] fn f() {} }
+off-attributes-sexport-10 | 2024 | error | crate.syntax | #[cfg(windows)] mod w { #[unsafe] fn f() {} }
+off-attributes-sexport-11 | 2024 | error | crate.syntax | #[cfg(windows)] mod w { #[unsafe(no_mangle, cold)] fn f() {} }
+off-attributes-smust_use-2 | 2024 | ok | ok | #[cfg(windows)] mod w { #[must_use()] fn f() -> u8 { 1 } }
+off-attributes-spath-1 | 2024 | ok | ok | #[cfg(windows)] mod w { #[path] mod m {} }
+off-attributes-sderive-3 | 2024 | ok | ok | #[cfg(windows)] mod w { #[derive(Clone, Clone)] struct S; }
+off-attributes-sderive-4 | 2024 | ok | ok | #[cfg(windows)] mod w { #[derive(Clone(x))] struct S; }
+off-attributes-sderive-6 | 2024 | ok | ok | #[cfg(windows)] mod w { #[derive(Nothing)] struct S; }
+off-attributes-sdebugger_visualizer-0 | 2024 | ok | ok | #[cfg(windows)] mod w { #[debugger_visualizer(x = "y")] mod m {} }
+off-attributes-slit-2 | 2024 | ok | ok | #[cfg(windows)] mod w { #[doc = 1u8] fn f() {} }
+off-attributes-slit-13 | 2024 | ok | ok | #[cfg(windows)] mod w { #[cfg(x = 1)] fn f() {} }
+off-attributes-stwo-1 | 2024 | ok | ok | #[cfg(windows)] mod w { #[no_mangle] #[no_mangle] fn f() {} }
+off-attributes-stwo-17 | 2024 | ok | ok | #[cfg(windows)] mod w { #[non_exhaustive] #[non_exhaustive] fn f() {} }
+off-attributes-attr-expr-binary | 2024 | ok | ok | #[cfg(windows)] mod w { fn f() -> i32 { let x = #[allow(unused)] 1 + 2; x } }
+off-attributes-attr-expr-let | 2024 | ok | ok | #[cfg(windows)] mod w { fn f() -> i32 { let x = #[allow(unused)] 1; x } }
+off-attributes-attr-expr-if-else | 2024 | error | crate.syntax | #[cfg(windows)] mod w { fn f() { if true {} #[allow(unused)] else {} } }
+off-attributes-attr-expr-match-inner-nested | 2024 | ok | ok | #[cfg(windows)] mod w { fn f() -> i32 { let x = match 1 { #![allow(unused)] _ => 1 }; x } }
+off-attributes-attr-expr-block-inner-if | 2024 | error | crate.syntax | #[cfg(windows)] mod w { fn f() { if true { #![allow(unused)] } } }
+off-attributes-attr-pat | 2024 | error | crate.syntax | #[cfg(windows)] mod w { fn f() { let (#[cfg(windows)] a, b) = (1, 2); } }
+off-attributes-attr-param-inline | 2024 | ok | ok | #[cfg(windows)] mod w { fn f(#[inline] a: u8) {} }
+off-attributes-attr-generic-inline | 2024 | ok | ok | #[cfg(windows)] mod w { fn f<#[inline] T>(x: T) {} }
+off-attributes-attr-generic-arg | 2024 | error | crate.syntax | #[cfg(windows)] mod w { struct S<T>(T); fn f(x: S<#[cfg(unix)] u8>) {} }
+off-attributes-attr-where | 2024 | E0658 | crate.syntax | #[cfg(windows)] mod w { fn f<T>() where #[cfg(windows)] T: Nothing {} }
+off-attributes-attr-type | 2024 | error | crate.syntax | #[cfg(windows)] mod w { fn f(x: #[cfg(unix)] u8) {} }
+off-attributes-attr-inner-fn-middle | 2024 | error | crate.syntax | #[cfg(windows)] mod w { fn f() { let x = 1; #![allow(unused)] } }
+off-attributes-attr-inner-mod-middle | 2024 | error | crate.syntax | #[cfg(windows)] mod w { mod m { fn f() {} #![allow(unused)] } }
+off-attributes-attr-inner-struct | 2024 | error | crate.syntax | #[cfg(windows)] mod w { struct S { #![allow(unused)] } }
+off-attributes-attr-inner-enum | 2024 | error | crate.syntax | #[cfg(windows)] mod w { enum E { #![allow(unused)] A } }
+off-attributes-attr-nothing | 2024 | error | crate.syntax | #[cfg(windows)] mod w { fn f() { #[allow(unused)] } }
+off-attributes-attr-nothing-mod | 2024 | error | crate.syntax | #[cfg(windows)] mod w { mod m { #[allow(unused)] } }
+off-attributes-attr-nothing-struct | 2024 | error | crate.syntax | #[cfg(windows)] mod w { struct S { a: u8, #[allow(unused)] } }
+off-attributes-attr-nothing-args | 2024 | error | crate.syntax | #[cfg(windows)] mod w { fn g() {} fn f() { g(#[allow(unused)]); } }
+off-attributes-attr-nothing-match | 2024 | error | crate.syntax | #[cfg(windows)] mod w { fn f() { match 1 { _ => {} #[allow(unused)] } } }
+off-attributes-attr-semi | 2024 | error | crate.syntax | #[cfg(windows)] mod w { fn f() { #[allow(unused)]; } }
+off-attributes-naked-rust-abi | 2024 | ok | ok | #[cfg(windows)] mod w { #[unsafe(naked)] fn f() { core::arch::naked_asm!("ret") } }
+off-attributes-naked-two | 2024 | ok | ok | #[cfg(windows)] mod w { #[unsafe(naked)] extern "C" fn f() { core::arch::naked_asm!("ret"); core::arch::naked_asm!("ret") } }
+off-attributes-naked-inline | 2024 | ok | ok | #[cfg(windows)] mod w { #[unsafe(naked)] #[inline] extern "C" fn f() { core::arch::naked_asm!("ret") } }
+off-attributes-naked-track | 2024 | ok | ok | #[cfg(windows)] mod w { #[unsafe(naked)] #[track_caller] extern "C" fn f() { core::arch::naked_asm!("ret") } }
+off-attributes-naked-feature | 2024 | ok | ok | #[cfg(windows)] mod w { #[unsafe(naked)] #[target_feature(enable = "sse")] extern "C" fn f() { core::arch::naked_asm!("ret") } }
+off-attributes-naked-asm-outside | 2024 | ok | ok | #[cfg(windows)] mod w { fn f() { core::arch::naked_asm!("ret") } }
+off-attributes-naked-trait-none | 2024 | ok | ok | #[cfg(windows)] mod w { trait T { #[unsafe(naked)] extern "C" fn f(); } }
+off-attributes-track-extern-c | 2024 | ok | ok | #[cfg(windows)] mod w { #[track_caller] extern "C" fn f() {} }
+off-attributes-feature-trait | 2024 | ok | ok | #[cfg(windows)] mod w { trait T { #[target_feature(enable = "sse")] fn f(); } }
+off-attributes-mangle-ascii | 2024 | ok | ok | #[cfg(windows)] mod w { #[unsafe(no_mangle)] pub fn é() {} }
+off-attributes-used-const | 2024 | ok | ok | #[cfg(windows)] mod w { #[used] const C: u8 = 1; }
+off-attributes-link-name-ordinal | 2024 | ok | ok | #[cfg(windows)] mod w { unsafe extern "C" { #[link_name = "g"] #[link_ordinal(1)] fn f(); } }
+off-attributes-helper-default-field | 2024 | ok | ok | #[cfg(windows)] mod w { #[derive(Default)] struct S { #[default] a: u8 } }
+off-attributes-attr-renamed | 2024 | ok | ok | #[cfg(windows)] mod w { use inline as helper; #[helper] fn f() {} }
+off-attributes-global-twice | 2024 | ok | ok | #[cfg(windows)] mod w { struct G; unsafe impl std::alloc::GlobalAlloc for G { unsafe fn alloc(&self, _: std::alloc::Layout) -> *mut u8 { loop {} } unsafe fn dealloc(&self, _: *mut u8, _: std::alloc::Layout) {} } #[global_allocator] static C: G = G; #[global_allocator] static D: G = G; }
+off-attributes-global-const | 2024 | ok | ok | #[cfg(windows)] mod w { struct G; #[global_allocator] const C: G = G; }
+off-attributes-proc-macro-plain | 2024 | ok | ok | #[cfg(windows)] mod w { #[proc_macro] pub fn f() {} }
+off-attributes-exhaustive-args | 2024 | ok | ok | #[cfg(windows)] mod w { #[non_exhaustive(x)] struct S; }
+off-attributes-repr-fn | 2024 | ok | ok | #[cfg(windows)] mod w { #[repr(C)] fn f() {} }
+off-attributes-repr-enum-empty-c | 2024 | ok | ok | #[cfg(windows)] mod w { #[repr(C)] enum E {} }
+off-attributes-ordinal-dylib | 2024 | ok | ok | #[cfg(windows)] mod w { #[link(name = "c")] unsafe extern "C" { #[link_ordinal(1)] fn f(); } }
+off-attributes-ordinal-none-big | 2024 | ok | ok | #[cfg(windows)] mod w { unsafe extern "C" { #[link_ordinal(70000)] fn f(); } }
+off-attributes-tool-inner-fn | 2024 | ok | ok | #[cfg(windows)] mod w { fn f() { #![rustfmt::skip] } }
+off-attributes-brackets-derive | 2024 | ok | ok | #[cfg(windows)] mod w { #[derive[Clone]] struct S; }
+off-attributes-brackets-cfg-attr | 2024 | ok | ok | #[cfg(windows)] mod w { #[cfg_attr[unix, inline]] fn f() {} }
+off-attributes-handler-std | 2024 | ok | ok | #[cfg(windows)] mod w { #[panic_handler] fn f(_: &core::panic::PanicInfo) -> ! { loop {} } }
+off-attributes-handler-core-params | 2024 | ok | ok | #[cfg(windows)] mod w { #![no_std] #[panic_handler] fn f() -> ! { loop {} } }
+off-attributes-test-inner | 2024 | ok | ok | #[cfg(windows)] mod w { fn f() { #![test] } }
+off-attributes-panic-one | 2024 | ok | ok | #[cfg(windows)] mod w { #[should_panic = 1] fn f() {} }
+off-attributes-value-macro-path-file | 2024 | ok | ok | #[cfg(windows)] mod w { #[path = concat!("a", "b")] mod m; }
+off-attributes-naked-param-used | 2024 | ok | ok | #[cfg(windows)] mod w { #[unsafe(naked)] extern "C" fn f(a: u8) { core::arch::naked_asm!("{}", in(reg) a) } }
+off-attributes-inner-let-else | 2024 | error | crate.syntax | #[cfg(windows)] mod w { fn f() { let Some(x) = Some(1) else { #![allow(unused)] return }; } }
+off-attributes-inner-if-else | 2024 | error | crate.syntax | #[cfg(windows)] mod w { fn f() { if true {} else { #![allow(unused)] } } }
+off-attributes-inner-cfg-block-tail | 2024 | ok | ok | #[cfg(windows)] mod w { fn f() -> i32 { { #![cfg(windows)] 1 } } }
+off-attributes-inner-derive-block | 2024 | ok | ok | #[cfg(windows)] mod w { fn f() { { #![derive(Clone)] } } }
+off-attributes-outer-call-range-full | 2024 | error | crate.syntax | #[cfg(windows)] mod w { fn g<T>(x: T) {} fn f() { g(#[allow(unused)] ..); } }
+off-attributes-test-used | 2024 | ok | ok | #[cfg(windows)] mod w { #[test] fn f() {} fn g() { f() } }
+off-attributes-start-index | 2024 | ok | ok | #[cfg(windows)] mod w { fn f() { { #![allow(unused)] [1, 2] }[0]; } }
+off-attributes-async-mangle-arg | 2024 | ok | ok | #[cfg(windows)] mod w { fn g<T>(t: T) {} fn f() { g(#[unsafe(no_mangle)] async { 1 }); } }
+off-attributes-cfg-attr-type | 2024 | ok | ok | #[cfg(windows)] mod w { #![cfg_attr(unix, crate_type = "lib")] }
+off-attributes-outer-before-inner | 2024 | error | crate.syntax | #[cfg(windows)] mod w { #[inline] fn f() {} #![allow(unused)] }
+off-attributes-allocator-same | 2024 | ok | ok | #[cfg(windows)] mod w { struct G; unsafe impl std::alloc::GlobalAlloc for G { unsafe fn alloc(&self, _: std::alloc::Layout) -> *mut u8 { loop {} } unsafe fn dealloc(&self, _: *mut u8, _: std::alloc::Layout) {} } #[global_allocator] #[global_allocator] static C: G = G; }
+off-attributes-naked-cold-custom | 2024 | ok | ok | #[cfg(windows)] mod w { #[cold] #[unsafe(naked)] unsafe extern "custom" fn f() { core::arch::naked_asm!("ret") } }
+off-attributes-naked-const-fn | 2024 | ok | ok | #[cfg(windows)] mod w { #[unsafe(naked)] const extern "C" fn f() { core::arch::naked_asm!("ret") } }
+off-attributes-doc-param-unsafe | 2024 | error | attributes.safety | #[cfg(windows)] mod w { fn f(#[unsafe(allow(unused))] a: u8) {} }
+off-attributes-private-derive | 2024 | ok | ok | #[cfg(windows)] mod w { mod m { use core::prelude::v1::derive as d; } #[m::d(Clone)] struct S; }
+off-attributes-optimize-other | 2024 | ok | ok | #[cfg(windows)] mod w { #[optimize(other)] fn f() {} }
+off-attributes-cfg-written-arg | 2024 | ok | ok | #[cfg(windows)] mod w { macro_rules! m { () => { #[cfg(windows)] 1 } } fn g(x: i32) {} fn f() { g(m!()); } }
+off-attributes-cfg-pattern-rest | 2024 | error | crate.syntax | #[cfg(windows)] mod w { struct S { a: u8 } fn f(s: S) { let S { #[cfg(unix)] .. } = s; } }
+off-attributes-cfg-pattern-rest-false | 2024 | error | crate.syntax | #[cfg(windows)] mod w { struct S { a: u8 } fn f(s: S) { let S { a, #[cfg(windows)] .. } = s; } }
+off-attributes-cfg-struct-base | 2024 | error | crate.syntax | #[cfg(windows)] mod w { struct S { a: u8 } fn f(s: S) -> S { S { a: 1, #[cfg(windows)] ..s } } }
+off-attributes-cfg-where | 2024 | E0658 | crate.syntax | #[cfg(windows)] mod w { fn f<T>() where T: Copy, #[cfg(windows)] T: Nothing {} }
+off-attributes-tool-use-item | 2024 | ok | ok | #[cfg(windows)] mod w { use rustfmt::skip; }
+off-attributes-spot-inner-written | 2024 | ok | ok | #[cfg(windows)] mod w { macro_rules! m { ($b:block) => { fn f() $b } } m!({ #![inline] }); }
+off-attributes-more-stmt-fragment-outer | 2024 | ok | ok | #[cfg(windows)] mod w { macro_rules! m { ($s:stmt) => { #[allow(unused)] $s } } fn f() { m!(let x = 1); } }
+off-attributes-more-naked-macro-two | 2024 | ok | ok | #[cfg(windows)] mod w { macro_rules! m { () => { core::arch::naked_asm!("ret"); core::arch::naked_asm!("ret") } } #[unsafe(naked)] extern "C" fn f() { m!() } }
+off-attributes-more-naked-options-wrong | 2024 | ok | ok | #[cfg(windows)] mod w { #[unsafe(naked)] extern "C" fn f() { core::arch::naked_asm!("ret", options(nomem)) } }
+off-attributes-last-foreign-ascii | 2024 | ok | ok | #[cfg(windows)] mod w { unsafe extern "C" { #[unsafe(no_mangle)] fn é(); } }
+off-attributes-last-naked-none | 2024 | ok | ok | #[cfg(windows)] mod w { #[unsafe(naked)] extern "C" fn f() { core::arch::naked_asm!() } }
+off-attributes-const-arg-attr-generic | 2024 | error | crate.syntax | #[cfg(windows)] mod w { struct S<const N: usize>; fn f(x: S<#[allow(unused)] 1>) {} }
+off-attributes-asm-const | 2024 | ok | ok | #[cfg(windows)] mod w { const C: () = unsafe { core::arch::asm!("nop") }; }
+off-attributes-const-fragment-sum | 2024 | ok | ok | #[cfg(windows)] mod w { struct S<const N: usize>; macro_rules! m { ($e:expr) => { S<{ $e }> } } fn f<const N: usize>(x: m!(N + 1)) {} }
+off-attributes-lint-path-unknown | 2024 | E0710 | attributes.diagnostics.lint.tool.activation | #[cfg(windows)] mod w { #[allow(unknown::a::b)] fn f() {} }
+off-attributes-lint-path-global | 2024 | E0710 | attributes.diagnostics.lint.tool.activation | #[cfg(windows)] mod w { #[allow(::clippy::a)] fn f() {} }
+off-attributes-lint-path-global-one | 2024 | E0710 | attributes.diagnostics.lint.tool.activation | #[cfg(windows)] mod w { #[allow(::unused)] fn f() {} }
+off-attributes-lint-path-crate | 2024 | E0710 | attributes.diagnostics.lint.tool.activation | #[cfg(windows)] mod w { #[allow(crate::a)] fn f() {} }
+off-attributes-lint-path-self | 2024 | E0710 | attributes.diagnostics.lint.tool.activation | #[cfg(windows)] mod w { #[allow(self::a)] fn f() {} }
+off-attributes-rest-reason-two | 2024 | E0452 | attributes.diagnostics.lint.level | #[cfg(windows)] mod w { #[allow(unused, reason = "a", reason = "b")] fn f() {} }
+off-attributes-rest-reason-macro | 2024 | ok | ok | #[cfg(windows)] mod w { #[allow(unused, reason = concat!("a", "b"))] fn f() {} }
+off-attributes-variadic-foreign-nothing | 2024 | ok | ok | #[cfg(windows)] mod w { unsafe extern "C" { fn g(a: u8, #[nothing] ...); } }
+off-attributes-variadic-pointer-abi | 2024 | ok | ok | #[cfg(windows)] mod w { fn f(x: extern "Rust" fn(u8, ...)) {} }
+off-attributes-head-cfg-pattern-true | 2024 | ok | ok | #[cfg(windows)] mod w { trait T { fn f(#[cfg(unix)] (a, b): (u8, u8)); } }
+off-attributes-head-foreign-type | 2024 | ok | ok | #[cfg(windows)] mod w { unsafe extern "C" { fn f<#[allow(unused)] T>(a: T); } }
+off-attributes-head-cfg-union | 2024 | ok | ok | #[cfg(windows)] mod w { union U { #[cfg(windows)] a: u8 } }
+off-attributes-head-cfg-variant-field-true | 2024 | ok | ok | #[cfg(windows)] mod w { enum E { A { #[cfg(unix)] pub a: u8 } } }
+off-attributes-prune-binder | 2024 | ok | ok | #[cfg(windows)] mod w { fn f(x: for<#[cfg(windows)] 'a> fn(&'a u8)) {} }
+off-attributes-form-fautomatically-derived-1 | 2024 | ok | ok | #[cfg(windows)] mod w { trait T {} struct S; #[automatically_derived = "x"] impl T for S {} }
+off-attributes-form-fcold-1 | 2024 | ok | ok | #[cfg(windows)] mod w { #[cold = "x"] fn f() {} }
+off-attributes-form-fexport-name-0 | 2024 | ok | ok | #[cfg(windows)] mod w { #[export_name] fn f() {} }
+off-attributes-form-fglobal-allocator-1 | 2024 | ok | ok | #[cfg(windows)] mod w { struct G; unsafe impl std::alloc::GlobalAlloc for G { unsafe fn alloc(&self, _: std::alloc::Layout) -> *mut u8 { loop {} } unsafe fn dealloc(&self, _: *mut u8, _: std::alloc::Layout) {} } #[global_allocator = "x"] static C: G = G; }
+off-attributes-form-finstruction-set-0 | 2024 | ok | ok | #[cfg(windows)] mod w { #[instruction_set] fn f() {} }
+off-attributes-form-flink-section-0 | 2024 | ok | ok | #[cfg(windows)] mod w { #[link_section] fn f() {} }
+off-attributes-form-fnaked-0 | 2024 | ok | ok | #[cfg(windows)] mod w { #[naked] extern "C" fn f() { core::arch::naked_asm!("ret") } }
+off-attributes-form-unaked-1 | 2024 | ok | ok | #[cfg(windows)] mod w { #[unsafe(naked = "x")] extern "C" fn f() { core::arch::naked_asm!("ret") } }
+off-attributes-form-fno-builtins-1 | 2024 | ok | ok | #[cfg(windows)] mod w { #![no_builtins = "x"] }
+off-attributes-form-fno-implicit-prelude-1 | 2024 | ok | ok | #[cfg(windows)] mod w { #[no_implicit_prelude = "x"] mod m {} }
+off-attributes-form-fno-link-1 | 2024 | ok | ok | #[cfg(windows)] mod w { #[no_link = "x"] extern crate core as c; }
+off-attributes-form-fno-main-1 | 2024 | ok | ok | #[cfg(windows)] mod w { #![no_main = "x"] }
+off-attributes-form-uno-mangle-1 | 2024 | ok | ok | #[cfg(windows)] mod w { #[unsafe(no_mangle = "x")] fn f() {} }
+off-attributes-form-fno-std-1 | 2024 | ok | ok | #[cfg(windows)] mod w { #![no_std = "x"] }
+off-attributes-form-ftrack-caller-1 | 2024 | ok | ok | #[cfg(windows)] mod w { #[track_caller = "x"] fn f() {} }
+off-attributes-form-fused-5 | 2024 | ok | ok | #[cfg(windows)] mod w { #[used()] static C: u8 = 1; }
+off-bodies-pat-trailing | 2024 | ok | ok | #[cfg(windows)] mod w { macro_rules! m { () => { Some(1), } } fn f(x: Option<i32>) { if let m!() = x {} } }
+off-bodies-hyg-label-own | 2024 | ok | ok | #[cfg(windows)] mod w { macro_rules! m { () => { break 'a } } fn f() { 'a: loop { m!() } } }
+off-bodies-format-capture-macro | 2024 | ok | ok | #[cfg(windows)] mod w { macro_rules! m { () => { "{x}" } } fn f() { let x = 1; let _ = format_args!(m!()); } }
+off-bodies-prim-struct-assoc | 2024 | ok | ok | #[cfg(windows)] mod w { struct f64; fn f() -> f64 { f64::from_bits(1) } }
+off-bodies-ctor-narrow-both | 2024 | ok | ok | #[cfg(windows)] mod w { mod a { pub(crate) fn g() {} pub(crate) mod g {} } pub use a::g; fn f() { g() } }
+off-bodies-local-let-chain-2021 | 2021 | error | expr.if.edition2024 | #[cfg(windows)] mod w { fn f(o: Option<Option<i32>>) -> i32 { if let Some(x) = o && let Some(y) = x { y } else { 0 } } }
+off-bodies-item-captures-local | 2024 | ok | ok | #[cfg(windows)] mod w { fn f() { let x = 1; fn g() -> i32 { x } } }
+off-bodies-item-captures-generic | 2024 | ok | ok | #[cfg(windows)] mod w { fn f<T>() { fn g(x: T) {} } }
+off-bodies-item-twice-in-block | 2024 | ok | ok | #[cfg(windows)] mod w { fn f() { struct S; struct S; } }
+off-bodies-label-block-unlabeled-break | 2024 | ok | ok | #[cfg(windows)] mod w { fn f() { 'a: { break; } } }
+off-bodies-label-block-continue | 2024 | ok | ok | #[cfg(windows)] mod w { fn f() { 'a: { continue 'a; } } }
+off-bodies-label-underscore | 2024 | error | crate.syntax | #[cfg(windows)] mod w { fn f() { '_: loop { break; } } }
+off-bodies-label-static | 2024 | error | crate.syntax | #[cfg(windows)] mod w { fn f() { 'static: loop { break 'static; } } }
+off-bodies-break-outside | 2024 | ok | ok | #[cfg(windows)] mod w { fn f() { break; } }
+off-bodies-continue-outside | 2024 | ok | ok | #[cfg(windows)] mod w { fn f() { continue; } }
+off-bodies-break-value-while | 2024 | ok | ok | #[cfg(windows)] mod w { fn f() { while true { break 1; } } }
+off-bodies-break-while-cond | 2024 | ok | ok | #[cfg(windows)] mod w { fn f() { while { break; } {} } }
+off-bodies-return-outside | 2024 | ok | ok | #[cfg(windows)] mod w { const C: i32 = { return 1; }; }
+off-bodies-await-in-fn | 2024 | ok | ok | #[cfg(windows)] mod w { async fn g() {} fn f() { g().await; } }
+off-bodies-placeholder-value | 2024 | ok | ok | #[cfg(windows)] mod w { fn f() { let x = _; } }
+off-bodies-placeholder-compound | 2024 | ok | ok | #[cfg(windows)] mod w { fn f() { _ += 1; } }
+off-bodies-destructure-struct-base | 2024 | ok | ok | #[cfg(windows)] mod w { struct S { a: i32, b: i32 } fn f() { let x; S { a: x, ..S { a: 1, b: 2 } } = S { a: 1, b: 2 }; let _ = x; } }
+off-bodies-destructure-two-rests | 2024 | ok | ok | #[cfg(windows)] mod w { fn f() { let x; (.., x, ..) = (1, 2, 3); let _ = x; } }
+off-bodies-destructure-range | 2024 | error | expr.assign.assignee | #[cfg(windows)] mod w { fn f() { let (a, b); a..b = 1..2; } }
+off-bodies-value-variant-struct | 2024 | ok | ok | #[cfg(windows)] mod w { enum E { A { x: u8 } } fn f() { E::A; } }
+off-bodies-type-trait-2024 | 2024 | ok | ok | #[cfg(windows)] mod w { trait T {} fn f(x: &T) {} }
+off-bodies-type-dyn-struct | 2024 | ok | ok | #[cfg(windows)] mod w { struct S; fn f(x: &dyn S) {} }
+off-bodies-type-lifetime-array | 2024 | ok | ok | #[cfg(windows)] mod w { fn f<'a>() { let x = [0; { let y: Option<&'a u8> = None; 1 }]; } }
+off-bodies-type-arg-order | 2024 | ok | ok | #[cfg(windows)] mod w { struct S<'a, T>(&'a T); fn f<'a>(x: S<u8, 'a>) {} }
+off-bodies-type-infer-signature | 2024 | ok | ok | #[cfg(windows)] mod w { fn f(x: _) {} }
+off-bodies-impl-trait-let | 2024 | ok | ok | #[cfg(windows)] mod w { fn f() { let x: impl Copy = 1; } }
+off-bodies-pattern-const-let | 2024 | ok | ok | #[cfg(windows)] mod w { const A: i32 = 1; fn f() { let A = 2; } }
+off-bodies-pattern-static | 2024 | ok | ok | #[cfg(windows)] mod w { static A: i32 = 1; fn f(x: i32) { match x { A => {} _ => {} } } }
+off-bodies-pattern-const-ref | 2024 | ok | ok | #[cfg(windows)] mod w { const A: i32 = 1; fn f(x: i32) { match x { ref A => {} } } }
+off-bodies-pattern-twice | 2024 | ok | ok | #[cfg(windows)] mod w { fn f() { let (a, a) = (1, 2); } }
+off-bodies-pattern-or-other | 2024 | ok | ok | #[cfg(windows)] mod w { fn f(x: Result<i32, i32>) -> i32 { match x { Ok(a) | Err(b) => 1 } } }
+off-bodies-pattern-slice-range-from | 2024 | ok | ok | #[cfg(windows)] mod w { fn f(x: [i32; 2]) { if let [1.., _] = x {} } }
+off-bodies-format-not-literal | 2024 | ok | ok | #[cfg(windows)] mod w { fn f() { let s = "a"; format!(s); } }
+off-bodies-compile-error | 2024 | ok | ok | #[cfg(windows)] mod w { fn f() { compile_error!("a"); } }
+off-bodies-slice-from-at | 2024 | ok | ok | #[cfg(windows)] mod w { fn f(x: [i32; 2]) { if let [a @ 1.., _] = x {} } }
+off-bodies-rest-struct-value | 2024 | ok | ok | #[cfg(windows)] mod w { struct S { a: i32 } fn f() { let x = S { .. }; } }
+off-bodies-rest-struct-tail | 2024 | error | crate.syntax | #[cfg(windows)] mod w { struct S { a: i32, b: i32 } fn f() { let x; S { a: x, .., } = S { a: 1, b: 2 }; let _ = x; } }
+off-bodies-amb-body-glob | 2024 | ok | ok | #[cfg(windows)] mod w { mod a { pub fn g() {} } mod b { pub fn g() {} } use a::*; use b::*; fn f() { g() } }
+off-bodies-amb-body-macro-glob-outer | 2024 | ok | ok | #[cfg(windows)] mod w { mod a { macro_rules! m { () => { 1 } } pub(crate) use m; } macro_rules! m { () => { 2 } } fn f() -> i32 { use a::*; m!() } }
+off-bodies-const-arg-braces-inferred | 2024 | ok | ok | #[cfg(windows)] mod w { fn f<const N: usize>() -> [u8; N] { [0; _] } fn g() { let _: [_; 1] = f::<{ _ }>(); } }
+off-bodies-const-arg-expr | 2024 | error | crate.syntax | #[cfg(windows)] mod w { fn f<const N: usize>() {} fn g() { f::<1 + 1>(); } }
+off-bodies-self-generics | 2024 | ok | ok | #[cfg(windows)] mod w { struct S<T>(T); impl<T> S<T> { fn f(x: T) -> Self<T> { S(x) } } }
+off-bodies-param-generics | 2024 | ok | ok | #[cfg(windows)] mod w { fn f<T>(x: T<u8>) {} }
+off-bodies-impl-lifetime-binder | 2024 | ok | ok | #[cfg(windows)] mod w { trait A { type I; } trait B<'a> {} struct S; struct E; impl A for S { type I = E; } impl<'a> B<'a> for E {} fn f<'a>() -> impl for<'b> A<I = impl B<'b>> { S } }
+off-bodies-custom-pointer-safe | 2024 | ok | ok | #[cfg(windows)] mod w { fn f(x: extern "custom" fn()) {} }
+off-bodies-let-or-chain | 2024 | error | crate.syntax | #[cfg(windows)] mod w { fn f(x: Option<u8>) { if let Some(_) = x || true {} } }
+off-bodies-let-or-chain-and-or | 2024 | error | crate.syntax | #[cfg(windows)] mod w { fn f(x: Option<u8>) { if let Some(_) = x && true || false {} } }
+off-bodies-guard-or | 2024 | error | crate.syntax | #[cfg(windows)] mod w { fn f(x: Option<u8>) { match x { Some(y) if let 1 = y || true => {} _ => {} } } }
+off-bodies-union-pattern-two | 2024 | ok | ok | #[cfg(windows)] mod w { union U { a: u8, b: u8 } fn f(u: U) { unsafe { let U { a, b } = u; } } }
+off-bodies-union-expr-two | 2024 | ok | ok | #[cfg(windows)] mod w { union U { a: u8, b: u8 } fn f() { U { a: 1, b: 2 }; } }
+off-bodies-struct-expr-twice | 2024 | ok | ok | #[cfg(windows)] mod w { struct S { a: u8 } fn f() { S { a: 1, a: 2 }; } }
+off-bodies-struct-expr-unknown | 2024 | ok | ok | #[cfg(windows)] mod w { struct S { a: u8 } fn f() { S { a: 1, b: 2 }; } }
+off-bodies-struct-pattern-twice | 2024 | ok | ok | #[cfg(windows)] mod w { struct S { a: u8 } fn f(s: S) { let S { a: x, a: y } = s; } }
+off-bodies-struct-pattern-unknown | 2024 | ok | ok | #[cfg(windows)] mod w { struct S { a: u8 } fn f(s: S) { let S { b, .. } = s; } }
+off-bodies-struct-pattern-missing | 2024 | ok | ok | #[cfg(windows)] mod w { struct S { a: u8 } fn f(s: S) { let S { } = s; } }
+off-bodies-short-expr-field-number | 2024 | error | crate.syntax | #[cfg(windows)] mod w { struct S(u8); fn f() { S { 0: 1 }; S { 0 }; } }
+off-bodies-expr-semi-type | 2024 | ok | ok | #[cfg(windows)] mod w { macro_rules! a { () => { u8; } } fn f(x: a!()) {} }
+off-cfg-cfg-select-none | 2024 | ok | ok | #[cfg(windows)] mod w { cfg_select! { windows => { fn f() {} } } }
+off-items-gen-type-in-for | 2024 | ok | ok | #[cfg(windows)] mod w { type F = for<T> fn(T); }
+off-items-gen-shadow-assoc | 2024 | ok | ok | #[cfg(windows)] mod w { trait S<T> { fn f<T>(); } }
+off-items-gen-default-order | 2024 | ok | ok | #[cfg(windows)] mod w { struct S<T = u8, U>(T, U); }
+off-items-gen-const-str | 2024 | ok | ok | #[cfg(windows)] mod w { struct S<const B: &'static str>; }
+off-items-gen-unused-type | 2024 | ok | ok | #[cfg(windows)] mod w { struct S<T>; }
+off-items-gen-unused-enum | 2024 | ok | ok | #[cfg(windows)] mod w { enum E<T> { A } }
+off-items-gen-unused-alias | 2024 | ok | ok | #[cfg(windows)] mod w { type A<T> = u8; }
+off-items-gen-impl-unconstrained | 2024 | ok | ok | #[cfg(windows)] mod w { struct S; impl<T> S { } }
+off-items-gen-raw-static | 2021 | ok | ok | #[cfg(windows)] mod w { fn f<'r#static>() {} }
+off-items-gen-name-self | 2024 | error | crate.syntax | #[cfg(windows)] mod w { struct S<Self>(u8); }
+off-items-foreign-mod-safe | 2024 | ok | ok | #[cfg(windows)] mod w { extern "C" { fn f(); } }
+off-items-foreign-safe-item-plain | 2021 | ok | ok | #[cfg(windows)] mod w { extern "C" { safe fn f(); } }
+off-items-foreign-body | 2024 | ok | ok | #[cfg(windows)] mod w { unsafe extern "C" { fn f() {} } }
+off-items-foreign-const | 2024 | error | crate.syntax | #[cfg(windows)] mod w { unsafe extern "C" { const A: u8; } }
+off-items-foreign-static-value | 2024 | ok | ok | #[cfg(windows)] mod w { unsafe extern "C" { static A: u8 = 1; } }
+off-items-const-none | 2024 | ok | ok | #[cfg(windows)] mod w { const A: u8; }
+off-items-fn-none | 2024 | ok | ok | #[cfg(windows)] mod w { fn f(); }
+off-items-impl-type | 2024 | ok | ok | #[cfg(windows)] mod w { struct S; impl S { type T = u8; } }
+off-items-trait-pub | 2024 | ok | ok | #[cfg(windows)] mod w { trait T { pub fn f(); } }
+off-items-pub-impl | 2024 | ok | ok | #[cfg(windows)] mod w { struct S; pub impl S {} }
+off-items-pub-extern | 2024 | ok | ok | #[cfg(windows)] mod w { pub extern "C" { } }
+off-items-union-dup | 2024 | ok | ok | #[cfg(windows)] mod w { union U { a: u8, a: u16 } }
+off-items-type-none | 2024 | ok | ok | #[cfg(windows)] mod w { type A; }
+off-items-use-in-trait | 2024 | error | crate.syntax | #[cfg(windows)] mod w { trait T { use std::fmt; } }
+off-items-self-param-free | 2024 | ok | ok | #[cfg(windows)] mod w { fn f(self) {} }
+off-items-self-param-second | 2024 | error | crate.syntax | #[cfg(windows)] mod w { trait T { fn f(a: u8, self); } }
+off-items-variadic | 2024 | lint | ok | #[cfg(windows)] mod w { fn f(a: u8, ...) {} }
+off-items-main-missing-arg | 2024 | error | crate.syntax | #[cfg(windows)] mod w { fn f(u8) {} }
+off-items-trait-2018-anonymous | 2018 | error | crate.syntax | #[cfg(windows)] mod w { trait T { fn f(u8); } }
+off-items-const-trait-fn | 2024 | ok | ok | #[cfg(windows)] mod w { trait T { const fn f(); } }
+off-items-unsafe-impl-inherent | 2024 | E0197 | crate.syntax | #[cfg(windows)] mod w { struct S; unsafe impl S {} }
+off-items-async-const | 2024 | ok | ok | #[cfg(windows)] mod w { const async fn f() {} }
+off-items-async-2015 | 2015 | E0670 | items.fn.async.edition2018 | #[cfg(windows)] mod w { async fn f() {} }
+off-items-fn-safe-free | 2024 | ok | ok | #[cfg(windows)] mod w { safe fn f() {} }
+off-items-fn-extern-unknown | 2024 | ok | ok | #[cfg(windows)] mod w { extern "D" fn f() {} }
+off-items-fn-extern-stdcall | 2024 | ok | ok | #[cfg(windows)] mod w { extern "stdcall" fn f() {} }
+off-items-fn-extern-aapcs | 2024 | ok | ok | #[cfg(windows)] mod w { extern "aapcs" fn f() {} }
+off-items-fn-custom-not-naked | 2024 | ok | ok | #[cfg(windows)] mod w { unsafe extern "custom" fn f() { } }
+off-items-fn-custom-safe | 2024 | ok | ok | #[cfg(windows)] mod w { #[unsafe(naked)] extern "custom" fn f() { core::arch::naked_asm!("ret") } }
+off-items-variadic-def-safe | 2024 | ok | ok | #[cfg(windows)] mod w { extern "C" fn f(a: u8, ap: ...) {} }
+off-items-variadic-def-unnamed | 2024 | lint | ok | #[cfg(windows)] mod w { unsafe extern "C" fn f(...) {} }
+off-items-variadic-def-async | 2024 | ok | ok | #[cfg(windows)] mod w { async unsafe extern "C" fn f(ap: ...) {} }
+off-items-variadic-def-const | 2024 | ok | ok | #[cfg(windows)] mod w { const unsafe extern "C" fn f(ap: ...) {} }
+off-items-variadic-closure | 2024 | error | crate.syntax | #[cfg(windows)] mod w { fn f() { let x = |ap: ...| {}; } }
+off-items-foreign-const-fn | 2024 | ok | ok | #[cfg(windows)] mod w { unsafe extern "C" { const fn f(); } }
+off-items-foreign-pattern | 2024 | ok | ok | #[cfg(windows)] mod w { unsafe extern "C" { fn f((a, b): (u8, u8)); } }
+off-items-static-safe | 2024 | ok | ok | #[cfg(windows)] mod w { safe static A: u8 = 1; }
+off-items-static-const | 2024 | error | crate.syntax | #[cfg(windows)] mod w { const static A: u8 = 1; }
+off-items-const-underscore-assoc | 2024 | ok | ok | #[cfg(windows)] mod w { struct S; impl S { const _: u8 = 1; } }
+off-items-const-mut | 2024 | error | crate.syntax | #[cfg(windows)] mod w { const mut A: u8 = 1; }
+off-items-const-untyped | 2024 | error | crate.syntax | #[cfg(windows)] mod w { const A = 1; }
+off-items-static-underscore | 2024 | error | crate.syntax | #[cfg(windows)] mod w { static _: u8 = 1; }
+off-items-type-default-trait | 2024 | ok | ok | #[cfg(windows)] mod w { trait T { type A = u8; } }
+off-items-type-bounds-impl | 2024 | ok | ok | #[cfg(windows)] mod w { trait T { type A; } struct S; impl T for S { type A: Copy = u8; } }
+off-items-type-where-after | 2024 | ok | ok | #[cfg(windows)] mod w { type A<T> = Vec<T> where T: Copy; }
+off-items-enum-discriminant-tuple | 2024 | ok | ok | #[cfg(windows)] mod w { enum E { A = 1, B(u8) } }
+off-items-enum-discriminant-generic | 2024 | ok | ok | #[cfg(windows)] mod w { #[repr(u32)] enum E<const N: u32> { A = N } }
+off-items-trait-fn-pattern-2015 | 2015 | E0642 | items.traits.params.restriction-patterns.edition2018 | #[cfg(windows)] mod w { trait T { fn f((a, b): (u8, u8)) {} } }
+off-items-trait-fn-pattern-2015-at | 2015 | E0642 | items.traits.params.restriction-patterns.edition2018 | #[cfg(windows)] mod w { trait T { fn f(x @ _: u8) {} } }
+off-items-trait-async-2015 | 2015 | E0670 | items.fn.async.edition2018 | #[cfg(windows)] mod w { trait T { async fn f(); } }
+off-items-trait-unsafe-missing | 2024 | ok | ok | #[cfg(windows)] mod w { unsafe trait T {} struct S; impl T for S {} }
+off-items-impl-negative | 2024 | ok | ok | #[cfg(windows)] mod w { trait T {} struct S; impl !T for S {} }
+off-items-impl-negative-inherent | 2024 | error | crate.syntax | #[cfg(windows)] mod w { struct S; impl !S {} }
+off-items-impl-const-trait | 2024 | E0658 | crate.syntax | #[cfg(windows)] mod w { trait T {} struct S; const impl T for S {} }
+off-items-union-tuple | 2024 | error | crate.syntax | #[cfg(windows)] mod w { union U(u8); }
+off-items-gen-default-lifetime | 2024 | error | crate.syntax | #[cfg(windows)] mod w { struct S<'a = 'static>(&'a u8); }
+off-items-gen-order | 2024 | ok | ok | #[cfg(windows)] mod w { struct S<T, 'a>(&'a T); }
+off-items-pub-macro | 2024 | error | crate.syntax | #[cfg(windows)] mod w { macro_rules! m { () => { fn g() {} } } pub m!(); }
+off-items-abi-fastcall | 2024 | ok | ok | #[cfg(windows)] mod w { extern "fastcall" fn f() {} }
+off-items-abi-thiscall | 2024 | ok | ok | #[cfg(windows)] mod w { extern "thiscall" fn f() {} }
+off-items-vis-impl-macro-empty | 2024 | ok | ok | #[cfg(windows)] mod w { macro_rules! m { ($v:vis) => { $v impl S {} } } struct S; m!{} }
+off-items-vis-macro-rules | 2024 | error | crate.syntax | #[cfg(windows)] mod w { pub macro_rules! m { () => {} } }
+off-items-vis-macro-call | 2024 | error | crate.syntax | #[cfg(windows)] mod w { macro_rules! m { () => {} } pub m!{} }
+off-items-bounds-impl-none | 2024 | ok | ok | #[cfg(windows)] mod w { fn f() -> impl 'static { 1 } }
+off-items-bounds-impl-use-arg | 2024 | ok | ok | #[cfg(windows)] mod w { fn f(x: impl Copy + use<>) {} }
+off-items-bounds-impl-only-relaxed | 2024 | ok | ok | #[cfg(windows)] mod w { fn f() -> impl ?Sized { 1 } }
+off-items-bounds-dyn-two | 2024 | ok | ok | #[cfg(windows)] mod w { trait A {} trait B {} fn f(x: &(dyn A + B)) {} }
+off-items-bounds-relaxed-other | 2024 | ok | ok | #[cfg(windows)] mod w { fn f<T>(x: &T) where Vec<T>: ?Sized {} }
+off-items-bounds-lifetime-trait | 2024 | error | crate.syntax | #[cfg(windows)] mod w { fn f<'a: Copy>() {} }
+off-items-use-missing-type | 2024 | ok | ok | #[cfg(windows)] mod w { fn f<T>(x: T) -> impl Sized + use<> { 1 } }
+off-items-use-order | 2024 | ok | ok | #[cfg(windows)] mod w { fn f<'a, T>(x: &'a T) -> impl Sized + use<T, 'a> { 1 } }
+off-items-use-impl-arg | 2024 | ok | ok | #[cfg(windows)] mod w { fn f(x: impl Copy) -> impl Sized + use<> { 1 } }
+off-items-use-other | 2024 | ok | ok | #[cfg(windows)] mod w { struct S; fn f() -> impl Sized + use<S> { 1 } }
+off-items-use-self-trait-missing | 2024 | ok | ok | #[cfg(windows)] mod w { trait T { fn f() -> impl Sized + use<>; } }
+off-items-trait-own-super | 2024 | ok | ok | #[cfg(windows)] mod w { trait A: B {} trait B: A {} }
+off-macros-macro-recursion | 2024 | ok | ok | #[cfg(windows)] mod w { macro_rules! m { ($($x:tt)*) => { m!{$($x)* a} } } m!{} }
+off-macros-ambiguous-two-expansions | 2024 | ok | ok | #[cfg(windows)] mod w { macro_rules! d { () => { macro_rules! a { () => {} } } } d!{} d!{} a!{} }
+off-macros-macro-dup-binding | 2024 | ok | ok | #[cfg(windows)] mod w { macro_rules! m { ($a:ident $a:ident) => {} } }
+off-macros-macro-parens-no-semi | 2024 | error | crate.syntax | #[cfg(windows)] mod w { macro_rules! m ( () => {} ) }
+off-macros-macro-repeat-vis | 2024 | ok | ok | #[cfg(windows)] mod w { macro_rules! m { ($($v:vis)*) => {} } }
+off-macros-macro-repeat-sep-q | 2024 | ok | ok | #[cfg(windows)] mod w { macro_rules! m { ($(a),?) => {} } }
+off-macros-macro-ambiguous | 2024 | ok | ok | #[cfg(windows)] mod w { macro_rules! m { ($($i:ident)* $j:ident) => {} } m!{e} }
+off-macros-macro-nested-count | 2024 | ok | ok | #[cfg(windows)] mod w { macro_rules! m { ($($x:ident),*; $($y:ident),*) => { $(const $x: &str = stringify!($y);)* } } m!{a, b; c} }
+off-macros-macro-trailing-tokens | 2024 | error | crate.syntax | #[cfg(windows)] mod w { macro_rules! m { () => { fn f() {} } } m!{}; }
+off-macros-macro-semi-needed | 2024 | error | crate.syntax | #[cfg(windows)] mod w { macro_rules! m { () => { fn f() {} } } m!() }
+off-macros-macro-expands-garbage | 2024 | ok | ok | #[cfg(windows)] mod w { macro_rules! m { () => { fn f() {} + } } m!{} }
+off-macros-follow-expr | 2024 | ok | ok | #[cfg(windows)] mod w { macro_rules! m { ($e:expr +) => {} } }
+off-macros-macro-use-extern-self | 2024 | ok | ok | #[cfg(windows)] mod w { #[macro_use] extern crate self as me; }
+off-macros-macro-use-extern-inside | 2024 | ok | ok | #[cfg(windows)] mod w { mod a { #[macro_use] extern crate core as c; } }
+off-names-use-trait-item | 2024 | ok | ok | #[cfg(windows)] mod w { mod a { pub trait T { fn f(); } } use a::T::f; }
+off-names-use-twice | 2024 | ok | ok | #[cfg(windows)] mod w { mod a { pub fn f() {} } use a::f; use a::f; }
+off-names-glob-self | 2024 | ok | ok | #[cfg(windows)] mod w { use self::*; }
+off-names-glob-bare-2018 | 2018 | ok | ok | #[cfg(windows)] mod w { mod a { pub fn f() {} } use *; }
+off-names-self-of-struct | 2024 | ok | ok | #[cfg(windows)] mod w { mod m { pub struct S {} } use m::S::{self as _}; }
+off-names-self-trailing-twice | 2024 | ok | ok | #[cfg(windows)] mod w { mod m { pub enum E { V } } use m::self::self as _; }
+off-names-crate-plain | 2024 | ok | ok | #[cfg(windows)] mod w { use crate; }
+off-names-self-plain | 2024 | ok | ok | #[cfg(windows)] mod w { mod a { use self; } }
+off-names-super-plain | 2024 | ok | ok | #[cfg(windows)] mod w { mod a { use super; } }
+off-names-super-middle | 2024 | ok | ok | #[cfg(windows)] mod w { mod a { pub mod b {} } use a::b::super::b as c; }
+off-names-crate-middle | 2024 | ok | ok | #[cfg(windows)] mod w { mod a { pub mod b {} } use a::crate::a as c; }
+off-names-dollar-crate | 2024 | ok | ok | #[cfg(windows)] mod w { macro_rules! m { () => { use $crate; } } m!{} }
+off-names-colon-self | 2024 | ok | ok | #[cfg(windows)] mod w { use ::{self as root}; }
+off-names-extern-crate-self | 2024 | ok | ok | #[cfg(windows)] mod w { extern crate self; }
+off-names-extern-crate-missing | 2024 | ok | ok | #[cfg(windows)] mod w { extern crate nothing; }
+off-names-mod-unsafe | 2024 | ok | ok | #[cfg(windows)] mod w { unsafe mod a {} }
+off-names-vis-in-other | 2024 | ok | ok | #[cfg(windows)] mod w { mod c {} mod a { pub(in crate::c) fn f() {} } }
+off-names-vis-in-name-2018 | 2018 | ok | ok | #[cfg(windows)] mod w { mod a { pub(in a) fn f() {} } }
+off-names-vis-super-at-root | 2024 | ok | ok | #[cfg(windows)] mod w { pub(super) fn f() {} }
+off-names-glob-outer-in-block | 2024 | ok | ok | #[cfg(windows)] mod w { pub mod ambig { pub struct N; } mod glob { pub mod ambig { pub struct N; } } const _: () = { use glob::*; use ambig::N; }; }
+off-names-trait-dup | 2024 | ok | ok | #[cfg(windows)] mod w { trait T { fn f(); fn f(); } }
+off-names-generic-dup | 2024 | ok | ok | #[cfg(windows)] mod w { struct S<T, T>(T); }
+off-names-use-attr-cfg | 2024 | ok | ok | #[cfg(windows)] mod w { use cfg as c; c!{} }
+drop-attributes-sexport-5 | 2024 | error | macro.decl.meta.specifier | macro_rules! zz { ($($i:item)*) => {} } zz! { #[unsafe(unsafe(no_mangle))] fn f() {} }
+drop-bodies-local-let-chain-2021 | 2021 | error | expr.if.edition2024 | macro_rules! zz { ($($i:item)*) => {} } zz! { fn f(o: Option<Option<i32>>) -> i32 { if let Some(x) = o && let Some(y) = x { y } else { 0 } } }
+drop-bodies-destructure-range | 2024 | error | expr.assign.assignee | macro_rules! zz { ($($i:item)*) => {} } zz! { fn f() { let (a, b); a..b = 1..2; } }
+drop-items-async-2015 | 2015 | E0670 | items.fn.async.edition2018 | macro_rules! zz { ($($i:item)*) => {} } zz! { async fn f() {} }
+drop-items-trait-fn-pattern-2015 | 2015 | E0642 | items.traits.params.restriction-patterns.edition2018 | macro_rules! zz { ($($i:item)*) => {} } zz! { trait T { fn f((a, b): (u8, u8)) {} } }

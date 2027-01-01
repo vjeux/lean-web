@@ -17,6 +17,8 @@ inductive Input where
   | none
   | list (words : List Word)
   | value (expression : Node)
+  /-- The literal that a macro behind the equals sign has given, with its characters if it's a string: "expressions in meta items must macro-expand to literal expressions" (attributes.meta.literal-expr). -/
+  | expanded (text : Option String)
   deriving Inhabited
 
 structure Attribute where
@@ -26,6 +28,14 @@ structure Attribute where
   isUnsafe : Bool := false
   path : List Ident
   input : Input := .none
+  /-- Whether a list stands in `[…]` or `{…}`, which no built-in attribute has (attributes.meta.syntax). -/
+  hasOtherBrackets : Bool := false
+  /-- Whether it's a documentation comment, which is "equivalent to writing `#[doc="..."]`" (comments.doc.attributes), but on a parameter isn't (`docs/spec-issues/rust-attributes-of-parameters.md`). -/
+  isComment : Bool := false
+  /-- Whether the path begins with `::`. -/
+  isGlobal : Bool := false
+  /-- Whether the path was followed to the macro of the library whose name it has now: `derive`, `test` or `global_allocator`. -/
+  isFound : Bool := false
   offset : Nat := 0
   deriving Inhabited
 
@@ -69,7 +79,14 @@ def attrOf (isInner : Bool) (attr : Node) : Attribute :=
     | some (.node _ [_, expression]) => .value expression
     | _ => .none
   let path := ((part? .SimplePath attr).map pathOf).getD { names := [] }
-  { isInner, isUnsafe := hasSign "unsafe" attr, path := path.names, input, offset := offsetOf attr }
+  let hasOtherBrackets := match part? .AttrInput attr with
+    | some (.node _ [tokens]) => !(tokens.leaves.head?).any (·.hasText "(")
+    | _ => false
+  /- All that stands for a comment has its place. -/
+  let isComment := match part? .AttrInput attr with
+    | some (.node _ [_, expression]) => (path.names.head?).any fun name => name.name == "doc" && name.offset == offsetOf expression
+    | _ => false
+  { isInner, isUnsafe := hasSign "unsafe" attr, path := path.names, input, hasOtherBrackets, isComment, isGlobal := path.isGlobal, offset := offsetOf attr }
 
 /-- An `InnerAttribute` or an `OuterAttribute`. -/
 def attributeOf (tree : Node) : Attribute :=
@@ -77,25 +94,50 @@ def attributeOf (tree : Node) : Attribute :=
 
 /-- The name of an attribute that is called by a single one. -/
 def Attribute.name? (own : Attribute) : Option String :=
-  match own.path with
-  | [name] => some name.name
-  | _ => none
+  match own.path, own.isGlobal with
+  | [name], false => some name.name
+  | _, _ => none
 
 def Attribute.is (own : Attribute) (name : String) : Bool := own.name? == some name
+
+mutual
+/-- The words of a tree with those of what macros have matched as a whole: an attribute reads them again, so that `cfg($x)` takes a `meta`, a `path` or an `expr`
+(`docs/spec-issues/rust-fragments-that-are-passed-on.md`). -/
+def flatten : Node → List Word
+  | .leaf (.fragment _ tree) => flatten tree
+  | .leaf word => [word]
+  | .node _ parts => flattenAll parts
+
+def flattenAll : List Node → List Word
+  | [] => []
+  | part :: parts => flatten part ++ flattenAll parts
+end
 
 /-- The string behind the equals sign, as in `path = "a.rs"` (MetaNameValueStr). -/
 def Attribute.text? (own : Attribute) : Option String :=
   match own.input with
-  | .value tree => match below? .LiteralExpression tree with
-    | some (.node _ [.leaf (.token token _ _)]) => match token.literal? with
+  | .value tree => match flatten tree with
+    | [.token token _ _] => match token.literal? with
       | .ok (some (.string text)) => some text
       | _ => none
     | _ => none
+  | .expanded text => text
   | _ => none
 
 /-- The attributes that stand in front of a form, or inside of it. -/
 def attributesOf (tree : Node) : List Attribute := (partsOf tree).filterMap fun part =>
   if isA .OuterAttribute part || isA .InnerAttribute part then some (attributeOf part) else none
+
+mutual
+/-- The attributes of a tree and of all that is in it, but for what a macro is given. -/
+def attributesBelow : Node → List Attribute
+  | .leaf _ => []
+  | .node n parts => if n == .OuterAttribute || n == .InnerAttribute then [attributeOf (.node n parts)] else attributesBelowAll parts
+
+def attributesBelowAll : List Node → List Attribute
+  | [] => []
+  | part :: parts => attributesBelow part ++ attributesBelowAll parts
+end
 
 /-- "Each form of conditional compilation takes a configuration predicate that evaluates to true or false." (cfg.predicate) -/
 inductive Predicate where
@@ -158,19 +200,6 @@ def anyHolds (options : List Option') : List Predicate → Bool
   | one :: rest => one.holds options || anyHolds options rest
 end
 
-mutual
-/-- The words of a tree with those of what macros have matched as a whole: an attribute reads them again, so that `cfg($x)` takes a `meta`, a `path` or an `expr`
-(`docs/spec-issues/rust-fragments-that-are-passed-on.md`). -/
-def flatten : Node → List Word
-  | .leaf (.fragment _ tree) => flatten tree
-  | .leaf word => [word]
-  | .node _ parts => flattenAll parts
-
-def flattenAll : List Node → List Word
-  | [] => []
-  | part :: parts => flatten part ++ flattenAll parts
-end
-
 section
 variable (grammar : Ready.Grammar) (options : List Option')
 
@@ -182,46 +211,52 @@ def Attribute.words (own : Attribute) : List Word :=
   | .list words => token name :: token "(" :: words.flatMap (fun word => flatten (.leaf word)) ++ [token ")"]
   | _ => [token name]
 
+/-- The same without a comma behind the last thing in the list: one is taken everywhere (`docs/spec-issues/rust-inputs-of-attributes.md`). -/
+def Attribute.withoutComma (own : Attribute) : Attribute :=
+  match own.input with
+  | .list words => if 1 < words.length && (words.getLast?).any (·.hasText ",") then { own with input := .list words.dropLast } else own
+  | _ => own
+
+/-- `cfg` and `cfg_attr` have parentheses (cfg.attr.syntax, cfg.cfg_attr.syntax), and neither is among those of which "the following attributes are unsafe" (attributes.safety). -/
+def Attribute.wrongForm? (own : Attribute) (syntaxRule : String) : Option String :=
+  if own.isUnsafe then some "attributes.safety" else if own.hasOtherBrackets then some syntaxRule else none
+
 /-- Whether the predicate of a `cfg` holds. -/
-def Attribute.cfg? (own : Attribute) : Checked Bool :=
-  match read grammar .CfgAttribute (own.words grammar).toArray with
+def Attribute.cfg? (own : Attribute) : Checked Bool := do
+  if let some rule := own.wrongForm? "cfg.attr.syntax" then .refuse rule ⟨0, own.offset⟩
+  match read grammar .CfgAttribute (own.withoutComma.words grammar).toArray with
   | .ok tree => match (part? .ConfigurationPredicate tree).map predicateOf with
     | some [predicate] => .ok (predicate.holds options)
     | _ => .refuse "cfg.attr.syntax" ⟨0, own.offset⟩
   | .error _ => .refuse "cfg.attr.syntax" ⟨0, own.offset⟩
 
-/-- "When the configuration predicate is true, `cfg_attr` expands out to the attributes listed after the predicate." "The `cfg_attr` can expand to another `cfg_attr`." (cfg.cfg_attr.behavior,
-cfg.cfg_attr.attribute-list) -/
-def Attribute.expanded : (most : Nat) → Attribute → Checked (List Attribute)
-  | 0, own => .ok [own]
-  | most + 1, own =>
-    if own.is "cfg_attr" then
-      match read grammar .CfgAttrAttribute (own.words grammar).toArray with
-      | .ok tree =>
-        match (part? .ConfigurationPredicate tree).map predicateOf with
-        | some [predicate] =>
-          if predicate.holds options then do
-            let inside := ((part? .CfgAttrs tree).map (partsNamed .Attr)).getD []
-            /- "The `crate_type` and `crate_name` attributes cannot be used with `cfg_attr`." (cfg.cfg_attr.attr-restriction) -/
-            if inside.any fun attr => let one := attrOf own.isInner attr; one.is "crate_type" || one.is "crate_name" then .refuse "cfg.cfg_attr.attr-restriction" ⟨0, own.offset⟩
-            let all ← inside.mapM fun attr => Attribute.expanded most (attrOf own.isInner attr)
-            return all.flatten
-          else .ok []
-        | _ => .refuse "cfg.cfg_attr.syntax" ⟨0, own.offset⟩
-      | .error _ => .refuse "cfg.cfg_attr.syntax" ⟨0, own.offset⟩
-    else .ok [own]
+/-- "When the configuration predicate is true, `cfg_attr` expands out to the attributes listed after the predicate." (cfg.cfg_attr.behavior) -/
+def Attribute.expanded (own : Attribute) : Checked (List Attribute) := do
+  if let some rule := own.wrongForm? "cfg.cfg_attr.syntax" then .refuse rule ⟨0, own.offset⟩
+  match read grammar .CfgAttrAttribute (own.words grammar).toArray with
+  | .ok tree =>
+    match (part? .ConfigurationPredicate tree).map predicateOf with
+    | some [predicate] =>
+      if !predicate.holds options then return []
+      let inside := (((part? .CfgAttrs tree).map (partsNamed .Attr)).getD []).map (attrOf own.isInner)
+      /- "The `crate_type` and `crate_name` attributes cannot be used with `cfg_attr`." (cfg.cfg_attr.attr-restriction) -/
+      if inside.any fun one => one.is "crate_type" || one.is "crate_name" then .refuse "cfg.cfg_attr.attr-restriction" ⟨0, own.offset⟩
+      return inside
+    | _ => .refuse "cfg.cfg_attr.syntax" ⟨0, own.offset⟩
+  | .error _ => .refuse "cfg.cfg_attr.syntax" ⟨0, own.offset⟩
 
 /-- The attributes of a form after `cfg_attr`, or nothing if a `cfg` is false: "If any predicate is false, the form is removed from the source code." (cfg.attr.effect) "If the predicates are
-true, the form is rewritten to not have the `cfg` attributes on it." -/
-def active (all : List Attribute) : Checked (Option (List Attribute)) := do
-  let all ← all.mapM fun own => Attribute.expanded grammar options 32 own
-  let rec go : List Attribute → (kept : List Attribute) → Checked (Option (List Attribute))
-    | [], kept => .ok (some kept.reverse)
-    | own :: rest, kept =>
-      if own.is "cfg" then do
-        if ← own.cfg? grammar options then go rest kept else return none
-      else go rest (own :: kept)
-  go all.flatten []
+true, the form is rewritten to not have the `cfg` attributes on it." They are taken one after the other, so that nobody looks at what stands behind a `cfg` that is false, and "the `cfg_attr` can
+expand to another `cfg_attr`" (cfg.cfg_attr.attribute-list). -/
+def active (all : List Attribute) : Checked (Option (List Attribute)) := go (2 ^ 40) all []
+where
+  go : (most : Nat) → List Attribute → (kept : List Attribute) → Checked (Option (List Attribute))
+    | 0, _, kept | _, [], kept => .ok (some kept.reverse)
+    | most + 1, own :: rest, kept => do
+      if own.is "cfg_attr" then go most ((← own.expanded grammar options) ++ rest) kept
+      else if own.is "cfg" then
+        if ← own.cfg? grammar options then go most rest kept else return none
+      else go most rest (own :: kept)
 
 /-- The heads of items: parameters, generic parameters and fields, which are gone before anybody looks at them when a `cfg` is false. The attributes of those that are left stay. -/
 def isOfHead (tree : Node) : Bool := [Name.FunctionParam, .SelfParam, .GenericParam, .StructField, .TupleField, .EnumVariant].any (isA · tree)
@@ -244,14 +279,15 @@ end
 
 /-- The attributes of a crate, and whether its contents are compiled. "When a crate-level `cfg` has a false predicate, the crate itself still exists. Any crate attributes preceding the `cfg` are kept,
 and any crate attributes following the `cfg` are removed as well as removing all of the following crate contents." (cfg.attr.crate-level-attrs) -/
-def activeInCrate (all : List Attribute) : Checked (List Attribute × Bool) := do
-  let rec go : List Attribute → (kept : List Attribute) → Checked (List Attribute × Bool)
-    | [], kept => .ok (kept.reverse, true)
-    | own :: rest, kept => do
-      let inside ← Attribute.expanded grammar options 32 own
-      let conditions ← (inside.filter (·.is "cfg")).mapM fun one => one.cfg? grammar options
-      if conditions.all id then go rest ((inside.filter fun one => !one.is "cfg").reverse ++ kept) else return (kept.reverse, false)
-  go all []
+def activeInCrate (all : List Attribute) : Checked (List Attribute × Bool) := go (2 ^ 40) all []
+where
+  go : (most : Nat) → List Attribute → (kept : List Attribute) → Checked (List Attribute × Bool)
+    | 0, _, kept | _, [], kept => .ok (kept.reverse, true)
+    | most + 1, own :: rest, kept => do
+      if own.is "cfg_attr" then go most ((← own.expanded grammar options) ++ rest) kept
+      else if own.is "cfg" then
+        if ← own.cfg? grammar options then go most rest kept else return (kept.reverse, false)
+      else go most rest (own :: kept)
 end
 
 end Rust.Names

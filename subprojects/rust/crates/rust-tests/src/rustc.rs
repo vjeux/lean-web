@@ -12,8 +12,11 @@ use crate::programs::{self, Program};
 fn asked(program: &Program, folder: &Path) -> Result<String> {
     let file = folder.join(program.id.replace('/', "-")).with_extension("rs");
     fs::write(&file, &program.text)?;
+    // A name that is given has to be the one that the crate says.
+    let name: &[&str] = if program.text.contains("crate_name") { &[] } else { &["--crate-name", "x"] };
     let output = Command::new("rustc")
-        .args(["--crate-name", "x", "--crate-type", "lib", "--emit", "metadata", "--cap-lints", "allow"])
+        .args(name)
+        .args(["--crate-type", "lib", "--emit", "metadata", "--cap-lints", "allow"])
         .args(["--edition", &program.edition, "-o"])
         .arg(file.with_extension("rmeta"))
         .arg(&file)

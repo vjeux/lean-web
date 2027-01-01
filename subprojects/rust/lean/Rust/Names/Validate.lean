@@ -1,5 +1,4 @@
-import Rust.Names.Resolve
-import Rust.Syntax.Check
+import Rust.Names.Builtins
 
 /-!
 # What is looked at when everything is expanded (names.resolution.expansion.speculation)
@@ -71,7 +70,10 @@ def World.wrongInInvocation (world : World) (own : Invocation) : List Wrong :=
       (names.resolution.expansion.expansion-order-stability) -/
       | first :: _ => if first.binding.res == .macro own.found then [] else [("names.resolution.expansion.expansion-order-stability", own.offset)]
       | [] => []
-  | _, _ => []
+  /- A longer path may only lead through what may be used from here (vis.access). -/
+  | _, _ => match world.followPath own.module own.scope own.path .macro with
+    | .yes (_, _, wrong) => wrong
+    | _ => []
 
 /-- All that is wrong with the imports, the invocations and the implementations of a crate from these numbers on, once everything is expanded. -/
 def World.validated (world : World) (crate : Nat) (firstImport firstInvocation firstImplementation : Nat) : List Wrong :=

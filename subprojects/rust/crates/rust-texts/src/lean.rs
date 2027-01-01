@@ -27,6 +27,7 @@ pub fn modules(reference: &Text, fls: &Text, open: &Names) -> Result<Files> {
     generated::files([
         ("Reference/Grammar.lean".to_string(), of_grammar(reference, Of::Reference)?),
         ("Reference/Precedence.lean".to_string(), of_precedence(reference)),
+        ("Reference/Features.lean".to_string(), of_features(reference)?),
         ("Fls/Grammar.lean".to_string(), of_grammar(fls, Of::Fls)?),
         ("Open.lean".to_string(), of_open(reference, fls, open)?),
     ])
@@ -168,6 +169,40 @@ fn of_precedence(text: &Text) -> String {
     };
     out += &text.precedence.iter().map(row).collect::<Vec<_>>().join(",\n");
     out + "]\n\nend Rust.Grammar.Reference\n"
+}
+
+/// The rules under which the Reference has a table of features for each architecture.
+const FEATURES_OF: &str = "attributes.codegen.target_feature.";
+
+/// The tables of features of the Reference.
+fn of_features(text: &Text) -> Result<String> {
+    let mut out = format!(
+        "{HEAD}\n/-!\n# What a processor can do (attributes.codegen.target_feature)\n-/\n\nnamespace Rust.Grammar.Reference\n\n"
+    );
+    out += "/-- \"The following is a list of the available feature names.\" For each architecture, by the end of its rule's name, every feature with those that it \"implicitly enables\". -/\n";
+    out += "def targetFeatures : List (String × List (String × List String)) := [\n";
+    let mut tables = Vec::new();
+    for unit in &text.units {
+        let Some(architecture) = unit.name.strip_prefix(FEATURES_OF) else { continue };
+        for table in unit.parts.iter().filter(|part| part.is == crate::text::Is::Table) {
+            let mut rows = table.words.lines();
+            ensure!(
+                rows.next().is_some_and(|head| head.starts_with("Feature | Implicitly Enables | ")),
+                "a table of {architecture} has other columns"
+            );
+            let of_row = |row: &str| {
+                let mut cells = row.split(" | ").map(str::trim);
+                let (own, implied) = (cells.next().unwrap_or_default(), cells.next().unwrap_or_default());
+                let plain = |cell: &str| string(cell.trim_matches('`'));
+                let implied = implied.split(", ").filter(|other| !other.is_empty()).map(plain);
+                format!("    ({}, {})", plain(own), list(&implied.collect::<Vec<_>>()))
+            };
+            let rows = rows.map(of_row).collect::<Vec<_>>();
+            tables.push(format!("  ({}, [\n{}])", string(architecture), rows.join(",\n")));
+        }
+    }
+    ensure!(tables.len() == 6, "{} architectures with a table of features", tables.len());
+    Ok(out + &tables.join(",\n") + "]\n\nend Rust.Grammar.Reference\n")
 }
 
 /// What stands in the column "Feature" of the tables under `target_feature`: names of what a processor can do.

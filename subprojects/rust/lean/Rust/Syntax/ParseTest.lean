@@ -147,7 +147,6 @@ where
   "pub fn f(a: bool) -> bool { a == a == a }",
   "pub fn f() { 1..2..3; }",
   "pub fn f() { ..2..3; }",
-  "pub fn f(a: i32) { #[allow(unused)] a + 1; }",
   "pub fn f(a: i32) -> i32 { match a { 1 => { 2 } - 1, _ => 3 } }",
   "pub fn f(s: ((u8, u8), u8)) -> u8 { s.0e0 }",
   "pub struct S { a: u8 } pub fn f(x: Option<u8>) { let Some(y) = { x } else { return }; }",
@@ -172,7 +171,12 @@ where
 #guard taken .e2021 [
   "pub fn gen() {}"] == []
 
-#guard refused .e2021 [
+/- What is only wrong where it's compiled is read (`docs/spec-issues/rust-what-is-not-compiled.md`): attributes in front of an operator, but not in front of `..`, and `...` from the 2021 edition on. -/
+#guard taken .e2024 [
+  "pub fn f(a: i32) { #[allow(unused)] a + 1; }"] == []
+#guard refused .e2024 [
+  "pub fn f(a: i32) { #[allow(unused)] ..a; }"] == []
+#guard taken .e2021 [
   "pub fn f(x: u8) { match x { 0...5 => {} _ => {} } }"] == []
 
 #guard taken .e2018 [

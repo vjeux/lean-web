@@ -41,6 +41,21 @@ inductive Impls where
   | forbidden
   deriving Inhabited, BEq
 
+/-- Where an expression stands: "outer attributes before an expression are allowed only in a few specific cases" (expr.attr.restriction). -/
+inductive Spot where
+  | nowhere
+  /-- "Before an expression used as a statement." Attributes of tools need its semicolon (`docs/spec-issues/rust-attributes-of-expressions.md`). -/
+  | statement (hasSemicolon : Bool)
+  /-- "Elements of array expressions, tuple expressions, call expressions, and tuple-style struct expressions." -/
+  | element
+  /-- "The tail expression of block expressions." -/
+  | tail
+  /-- What a method is called on. -/
+  | receiver
+  /-- In front of a range or a binary operator expression, wherever that stands. -/
+  | operator
+  deriving Inhabited, BEq
+
 /-- Where something stands. -/
 structure Env where
   /-- The block or the module, and the module that the item stands in, around which its own blocks are. -/
@@ -72,6 +87,10 @@ structure Env where
   /-- Whether it's in the body of a function, and in that of an async one. -/
   isFunction : Bool := false
   isAsync : Bool := false
+  /-- Whether it's in the body of a naked function: "the `naked_asm!` macro is only allowed in naked functions" (asm.scope.naked_asm). -/
+  isNaked : Bool := false
+  /-- Where the expression at hand stands. What is in it stands nowhere that attributes may be, until somebody says so. -/
+  spot : Spot := .nowhere
   /-- Whether it's in an `unsafe` block or function is for the types to ask; here is the expansion that it's from, how many macros have written it, and the place of the outermost one. -/
   expansion : Nat := 0
   depth : Nat := 0
@@ -102,9 +121,6 @@ def wrong {α : Type} (rule : String) (offset : Nat) : L α := (refuse rule offs
 def missing {α : Type} (rule : String) (offset : Nat) : L α := (ofChecked (.unsupported rule ⟨0, offset⟩) : M α)
 
 def crateAt (env : Env) : L Crate := return (← getThe World).crateAt env.module
-
-/-- The mark of the first word of a tree. -/
-def markOf (tree : Node) : Nat := ((tree.leaves.head?).map Word.mark).getD 0
 
 /-- A new variable. -/
 def newVariable (name : Ident) (isMut : Bool) : L LocalId :=

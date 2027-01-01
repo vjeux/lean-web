@@ -214,10 +214,15 @@
 "ffi.fls_m7tu4w4lk8v" = "the FLS, src/ffi.rst"
 "functions.fls_nwywh1vjt6rr" = "the FLS, src/functions.rst"
 "generics.fls_mg45zcguxxg5" = "the FLS, src/generics.rst"
+"attributes.fls_6qj249hphj1s" = "the FLS, src/attributes.rst"
 # What its library calls things, in `rust-src`, where it lies there, and the options that `rustc --print cfg` shows.
 "fn default() -> Self {" = "Rust's library, core/src/default.rs"
 "rustc_builtin_macro" = "Rust's library, core/src/macros/mod.rs"
 "core_panic" = "Rust's library, core/src/macros/mod.rs"
+"derive_const" = "Rust's library, core/src/macros/mod.rs"
+"alloc_error_handler" = "Rust's library, core/src/macros/mod.rs"
+"cfg_accessible" = "Rust's library, core/src/macros/mod.rs"
+"cfg_eval" = "Rust's library, core/src/macros/mod.rs"
 "core::concat" = "the path of a macro in Rust's library, core/src/macros/mod.rs"
 "from_output" = "Rust's library, core/src/ops/try_trait.rs"
 "overflow_checks" = "rustc --print cfg"
@@ -326,8 +331,8 @@ modules = ["lean/NodeProgram/Gen/Variables*.lean", "lean/Web/Gen/Svg11/R20110816
 why = "the name of a property of regular expressions, for their flag `u` (ECMA-262 §22.2.6.18), a label of UTF-16LE (Encoding §4.2), an attribute of `glyph` (SVG 1.1 §20.4), and a name in `process.versions`, by Node's `node_metadata.h`"
 
 [suites.wasm]
-modules = ["lean/Run/PageMain.lean"]
-why = "the end of the name of a file with a WebAssembly module, by which `lean-web-page` knows its type (`application/wasm`)"
+modules = ["lean/Run/PageMain.lean", "subprojects/rust/lean/Rust/Gen/Reference/Features.lean"]
+why = "the end of the name of a file with a WebAssembly module, by which `lean-web-page` knows its type (`application/wasm`); and an architecture whose features Rust's Reference lists (attributes.codegen.target_feature.wasm)"
 
 [suites.wuffs]
 modules = ["subprojects/compression/lean/Compression/Run/Main.lean"]

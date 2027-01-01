@@ -1,5 +1,79 @@
 # What makes true here what this text says, and what of it needs nothing: a unit, or a part of it by its place there (`5.3/2`), with its mark
 # (`units::marks`), and under it how its words begin where they may be here. `cargo xtask coverage --mark <text> <file>` writes it.
+abi.intro/1 head
+  This section documents features that affect the ABI of the compiled
+abi.intro/2 reader
+  See extern functions for information on specifying the ABI for exporting
+abi.intro/3 reader
+  See external blocks for information on specifying the ABI for linking
+abi.used.intro/2 reader
+  The linker, however, is still free to remove it.
+abi.used.intro/3 reader
+  // lib.rs // This is kept because of `#[used]`. #[used] static S1: u8 =
+abi.used.intro/4 reader
+  $ rustc -O --emit=obj --crate-type=rlib lib.rs $ LC_ALL=C nm -C lib.o
+abi.used.syntax/1 Rust.Names.builtins, Rust.Names.Form.holds; issue rust-inputs-of-attributes
+  The `used` attribute uses the MetaWord syntax.
+abi.used.allowed-positions/1 Rust.Names.builtins, Rust.Names.Positions.hold; issue rust-where-attributes-stand
+  The `used` attribute may only be applied to `static` items.
+abi.used.duplicates/1 Rust.Names.builtins
+  Only the first use of `used` on an item has effect.
+abi.used.duplicates/2 reader
+  Note: `rustc` lints against any use following the first.
+abi.no_mangle.intro/3 reader
+  #[unsafe(no_mangle)] extern "C" fn foo() {}
+abi.no_mangle.syntax/1 Rust.Names.builtins, Rust.Names.Form.holds
+  The `no_mangle` attribute uses the MetaWord syntax.
+abi.no_mangle.allowed-positions/1 Rust.Names.builtins, Rust.Names.Positions.hold; issue rust-where-attributes-stand
+  The `no_mangle` attribute may only be applied to:
+abi.no_mangle.allowed-positions/2 Rust.Names.builtins, Rust.Names.Positions.hold
+  - Static items
+abi.no_mangle.allowed-positions/3 Rust.Names.builtins, Rust.Names.Positions.hold
+  - Free functions
+abi.no_mangle.allowed-positions/4 Rust.Names.builtins, Rust.Names.Positions.hold
+  - Inherent associated functions
+abi.no_mangle.allowed-positions/5 Rust.Names.builtins, Rust.Names.Positions.hold
+  - Trait impl functions
+abi.no_mangle.allowed-positions/6 reader
+  Note: `rustc` lints against use in other positions.
+abi.no_mangle.allowed-positions/7 reader
+  This may become an error in the future.
+abi.no_mangle.closures/1 Rust.Names.builtins, Rust.Names.Positions.hold
+  The `no_mangle` attribute may not be used with a closure.
+abi.no_mangle.generics/1 issue rust-where-attributes-stand
+  The `no_mangle` attribute may not be used on an item with generic
+abi.no_mangle.duplicates/1 Rust.Names.builtins
+  Only the first use of `no_mangle` on an item has effect.
+abi.no_mangle.duplicates/2 reader
+  Note: `rustc` lints against any use following the first.
+abi.no_mangle.export_name/2 reader
+  Note: `rustc` lints against this combination.
+abi.no_mangle.edition2024/1 Rust.Names.unsafeAttributes, Rust.Names.wrongBuiltin
+  Edition 2024: Before the 2024 edition, it is allowed to use the
+abi.no_mangle.ascii-only/1 Rust.Written.wrongByAttributes
+  The `no_mangle` attribute may only be used on items with a name that
+abi.link_section.syntax/1 Rust.Names.builtins, Rust.Names.Form.holds
+  The `link_section` attribute uses the MetaNameValueStr syntax to specify
+abi.link_section.syntax/2 reader
+  # #[cfg(target_os = "linux")] { #[unsafe(no_mangle)]
+abi.link_section.unsafe/1 Rust.Names.unsafeAttributes, Rust.Names.wrongBuiltin
+  This attribute is unsafe as it allows users to place data and code into
+abi.link_section.duplicates/2 reader
+  Note: `rustc` lints against any use following the first with a
+abi.link_section.duplicates/3 reader
+  This may become an error in the future.
+abi.link_section.edition2024/1 Rust.Names.unsafeAttributes, Rust.Names.wrongBuiltin
+  Edition 2024: Before the 2024 edition it is allowed to use the
+abi.export_name.syntax/1 Rust.Names.builtins, Rust.Names.Form.holds
+  The `export_name `attribute uses the MetaNameValueStr syntax to specify
+abi.export_name.syntax/2 reader
+  #[unsafe(export_name = "exported_symbol_name")] pub fn name_in_rust() { }
+abi.export_name.duplicates/2 reader
+  Note: `rustc` lints against any use following the first with a
+abi.export_name.duplicates/3 reader
+  This may become an error in the future.
+abi.export_name.edition2024/1 Rust.Names.unsafeAttributes, Rust.Names.wrongBuiltin
+  Edition 2024: Before the 2024 edition it is allowed to use the
 attributes.syntax/1 Rust.Grammar.Reference.Name.InnerAttribute, Rust.Syntax.read
   InnerAttribute -> `#` `!` `[` Attr `]`
 attributes.syntax/2 Rust.Grammar.Reference.Name.OuterAttribute, Rust.Syntax.read
@@ -26,16 +100,86 @@ attributes.input/2 Rust.Names.Input, Rust.Names.attrOf
   Attributes other than macro attributes also allow the input to be an
 attributes.input/3 reader
   See the meta item syntax below for more details.
+attributes.safety/1 Rust.Names.unsafeAttributes
+  An attribute may be unsafe to apply.
+attributes.safety/2 reader
+  To avoid undefined behavior when using these attributes, certain
+attributes.safety/3 Rust.Names.Attribute, Rust.Names.wrongBuiltin
+  To assert these have been, the attribute is wrapped in `unsafe(..)`, e.g.
+attributes.safety/4 head
+  The following attributes are unsafe:
+attributes.safety/5 Rust.Names.unsafeAttributes
+  * `export_name`
+attributes.safety/6 Rust.Names.unsafeAttributes
+  * `link_section`
+attributes.safety/7 Rust.Names.unsafeAttributes
+  * `naked`
+attributes.safety/8 Rust.Names.unsafeAttributes
+  * `no_mangle`
+attributes.kind/1 head
+  Attributes can be classified into the following kinds:
+attributes.kind/2 Rust.Names.builtins
+  * Built-in attributes
+attributes.kind/5 Rust.Names.leadsToTool, Rust.Names.wrongTool
+  * Tool attributes
+attributes.allowed-position/1 head
+  Attributes may be applied to many forms in the language:
+attributes.allowed-position/2 Rust.Names.collectWith, Rust.Names.attributesInBody
+  * All item declarations accept outer attributes while external blocks,
+attributes.allowed-position/3 Rust.Written.gather, Rust.Written.isCompiled
+  * Most statements accept outer attributes (see Expression Attributes for
+attributes.allowed-position/4 Rust.Written.attributesOfExpr, Rust.Written.isCompiled
+  * Block expressions accept outer and inner attributes, but only when they
+attributes.allowed-position/5 Rust.Names.pruned, Rust.Written.checkedOnes
+  * Enum variants and struct and union fields accept outer attributes.
+attributes.allowed-position/6 Rust.Written.matchIn, Rust.Written.checkedAt
+  * Match expression arms accept outer attributes.
+attributes.allowed-position/7 Rust.Names.pruned, Rust.Written.checkedOnes
+  * Generic lifetime or type parameter accept outer attributes.
+attributes.allowed-position/8 Rust.Written.Spot, Rust.Written.isCompiled
+  * Expressions accept outer attributes in limited situations, see
+attributes.allowed-position/9 Rust.Names.pruned, Rust.Written.checkedOnes
+  * Function, closure and function pointer parameters accept outer
+attributes.allowed-position/10 Rust.Written.functionType, Rust.Names.wrongAttributes; issue rust-attributes-of-parameters
+  This includes attributes on variadic parameters denoted with `...` in
 attributes.meta.intro/1 reader
   A "meta item" is the syntax used for the Attr rule by most built-in
 attributes.meta.intro/2 reader
   It has the following grammar:
+attributes.meta.syntax/1 Rust.Names.wrongMeta?; issue rust-inputs-of-attributes
+  @root MetaItem -> SimplePath | SimplePath `=` Expression | SimplePath `(`
+attributes.meta.syntax/2 Rust.Names.wrongMeta?; issue rust-inputs-of-attributes
+  MetaSeq -> MetaItemInner ( `,` MetaItemInner )* `,`?
+attributes.meta.syntax/3 Rust.Names.wrongMeta?; issue rust-inputs-of-attributes
+  MetaItemInner -> MetaItem | Expression
+attributes.meta.literal-expr/1 Rust.Written.valueOf, Rust.Names.wrongMeta?; issue rust-inputs-of-attributes
+  Expressions in meta items must macro-expand to literal expressions, which
+attributes.meta.literal-expr/2 Rust.Names.wrongMeta?, Rust.Written.valueOf
+  Expressions which are not literal expressions will be syntactically
+attributes.meta.order/1 Rust.Written.readValues
+  Note that if the attribute appears within another macro, it will be
+attributes.meta.order/2 reader
+  For example, the following code will expand the `Serialize` proc-macro
+attributes.meta.order/3 reader
+  #[derive(Serialize)] struct Foo { #[doc = include_str!("x.md")] x: u32 }
+attributes.meta.order-macro/1 Rust.Written.readValues
+  Additionally, macros in attributes will be expanded only after all other
+attributes.meta.order-macro/2 reader
+  #[macro_attr1] // expanded first #[doc = mac!()] // `mac!` is expanded
 attributes.meta.builtin/1 head
   Various built-in attributes use different subsets of the meta item syntax
 attributes.meta.builtin/2 head
   The following grammar rules show some commonly used forms:
+attributes.meta.builtin-syntax/1 Rust.Names.Form.holds
+  @root MetaWord -> IDENTIFIER
+attributes.meta.builtin-syntax/2 Rust.Names.Form.holds
+  MetaNameValueStr -> IDENTIFIER `=` (STRING_LITERAL | RAW_STRING_LITERAL)
 attributes.meta.builtin-syntax/3 Rust.Grammar.Reference.Name.MetaListPaths, Rust.Names.derivesOf
   @root MetaListPaths -> IDENTIFIER `(` ( SimplePath (`,` SimplePath)* `,`?
+attributes.meta.builtin-syntax/4 Rust.Grammar.Reference.Name.MetaListIdents, Rust.Names.Attribute.reads
+  @root MetaListIdents -> IDENTIFIER `(` ( IDENTIFIER (`,` IDENTIFIER)*
+attributes.meta.builtin-syntax/5 Rust.Grammar.Reference.Name.MetaListNameValueStr, Rust.Names.Attribute.pairs?
+  @root MetaListNameValueStr -> IDENTIFIER `(` ( MetaNameValueStr (`,`
 attributes.meta.builtin-syntax/6 reader
   Some examples of meta items are:
 attributes.meta.builtin-syntax/7 reader
@@ -48,6 +192,18 @@ attributes.activity.intro/3 Rust.Names.active
   The `cfg` and `cfg_attr` attributes are active.
 attributes.activity.intro/5 Rust.Names.active
   All other attributes are inert.
+attributes.tool.intro/1 Rust.Names.tools, Rust.Names.leadsToTool
+  The compiler may allow attributes for external tools where each tool
+attributes.tool.intro/2 Rust.Names.leadsToTool, Rust.Names.wrongTool
+  The first segment of the attribute path is the name of the tool, with one
+attributes.tool.ignored/1 Rust.Names.wrongTool
+  When a tool is not in use, the tool's attributes are accepted without a
+attributes.tool.ignored/2 reader
+  When the tool is in use, the tool is responsible for processing and
+attributes.tool.prelude/1 issue rust-attributes-of-tools
+  Tool attributes are not available if the `no_implicit_prelude` attribute
+attributes.tool.prelude/2 reader
+  // Tells the rustfmt tool to not format the following element.
 attributes.tool.prelude/3 Rust.Names.tools
   Note: `rustc` currently recognizes the tools "clippy", "rustfmt",
 attributes.builtin/1 head
@@ -186,6 +342,330 @@ attributes.builtin/67 Rust.Names.attributeNames
   - `debugger_visualizer` — Embeds a file that specifies debugger output
 attributes.builtin/68 Rust.Names.attributeNames
   - `collapse_debuginfo` — Controls how macro invocations are encoded in
+attributes.codegen.intro/1 head
+  The following attributes are used for controlling code generation.
+attributes.codegen.inline.intro/1 reader
+  The `inline` attribute suggests whether a copy of the attributed
+attributes.codegen.inline.intro/2 reader
+  #[inline] pub fn example1() {} #[inline(always)] pub fn example2() {}
+attributes.codegen.inline.intro/3 reader
+  Note: `rustc` automatically inlines functions when doing so seems
+attributes.codegen.inline.intro/4 reader
+  Use this attribute carefully as poor decisions about what to inline can
+attributes.codegen.inline.syntax/1 head
+  The syntax for the `inline` attribute is:
+attributes.codegen.inline.syntax/2 Rust.Grammar.Reference.Name.InlineAttribute, Rust.Names.Form.holds; issue rust-inputs-of-attributes
+  @root InlineAttribute -> `inline` `(` `always` `)` | `inline` `(` `never`
+attributes.codegen.inline.allowed-positions/1 Rust.Names.builtins, Rust.Names.Positions.hold; issue rust-where-attributes-stand
+  The `inline` attribute may only be applied to functions with bodies —
+attributes.codegen.inline.allowed-positions/2 reader
+  Note: `rustc` ignores use in other positions but lints against it.
+attributes.codegen.inline.allowed-positions/3 reader
+  This may become an error in the future.
+attributes.codegen.inline.allowed-positions/4 reader
+  Note: Though the attribute can be applied to closures and async blocks,
+attributes.codegen.inline.allowed-positions/5 reader
+  // We allow attributes on statements. #[inline] || (); // OK #[inline]
+attributes.codegen.inline.allowed-positions/6 reader
+  // We don't yet allow attributes on expressions. let f = #[inline] || ();
+attributes.codegen.inline.duplicates/1 Rust.Names.builtins
+  Only the first use of `inline` on a function has effect.
+attributes.codegen.inline.duplicates/2 reader
+  Note: `rustc` lints against any use following the first.
+attributes.codegen.inline.duplicates/3 reader
+  This may become an error in the future.
+attributes.codegen.inline.modes/1 head
+  The `inline` attribute supports these modes:
+attributes.codegen.inline.modes/2 reader
+  - `#[inline]` suggests performing inline expansion.
+attributes.codegen.inline.modes/3 reader
+  - `#[inline(always)]` suggests that inline expansion should always be
+attributes.codegen.inline.modes/4 reader
+  - `#[inline(never)]` suggests that inline expansion should never be
+attributes.codegen.inline.modes/5 reader
+  Note: In every form the attribute is a hint.
+attributes.codegen.inline.modes/6 reader
+  The compiler may ignore it.
+attributes.codegen.inline.trait/1 reader
+  When `inline` is applied to a function in a trait, it applies only to the
+attributes.codegen.inline.async/1 reader
+  When `inline` is applied to an async function or async closure, it
+attributes.codegen.inline.async/2 reader
+  Note: For more details, see Rust issue #129347.
+attributes.codegen.inline.externally-exported/1 reader
+  The `inline` attribute is ignored if the function is externally exported
+attributes.codegen.cold.intro/1 reader
+  The `cold` attribute suggests that the attributed function is unlikely to
+attributes.codegen.cold.intro/2 reader
+  #[cold] pub fn example() {}
+attributes.codegen.cold.syntax/1 Rust.Names.builtins, Rust.Names.Form.holds
+  The `cold` attribute uses the MetaWord syntax.
+attributes.codegen.cold.allowed-positions/1 Rust.Names.builtins, Rust.Names.Positions.hold; issue rust-where-attributes-stand
+  The `cold` attribute may only be applied to functions with bodies —
+attributes.codegen.cold.allowed-positions/2 reader
+  Note: `rustc` ignores use in other positions but lints against it.
+attributes.codegen.cold.allowed-positions/3 reader
+  This may become an error in the future.
+attributes.codegen.cold.allowed-positions/4 reader
+  Note: Though the attribute can be applied to closures and async blocks,
+attributes.codegen.cold.extern-custom/1 Rust.Written.wrongByAttributes
+  The `cold` attribute may not be applied to an `extern "custom"` function.
+attributes.codegen.cold.extern-custom/2 reader
+  #[cold] // ERROR: Not allowed. #[unsafe(naked)] unsafe extern "custom" fn
+attributes.codegen.cold.duplicates/1 Rust.Names.builtins
+  Only the first use of `cold` on a function has effect.
+attributes.codegen.cold.duplicates/2 reader
+  Note: `rustc` lints against any use following the first.
+attributes.codegen.cold.duplicates/3 reader
+  This may become an error in the future.
+attributes.codegen.cold.trait/1 reader
+  When `cold` is applied to a function in a trait, it applies only to the
+attributes.codegen.naked.intro/2 reader
+  # #[cfg(target_arch = "x86_64")] { /// Adds 3 to the given number. //
+attributes.codegen.naked.intro/3 reader
+  Note: The assembly code of a naked function often does not follow the
+attributes.codegen.naked.intro/4 reader
+  Such a function should be declared as an `extern "custom"` function.
+attributes.codegen.naked.syntax/1 Rust.Names.builtins, Rust.Names.Form.holds
+  The `naked` attribute uses the MetaWord syntax.
+attributes.codegen.naked.allowed-positions/1 Rust.Names.builtins, Rust.Names.Positions.hold
+  The `naked` attribute may only be applied to free functions, associated
+attributes.codegen.naked.duplicates/1 Rust.Names.builtins
+  Only the first use of `naked` on a function has effect.
+attributes.codegen.naked.duplicates/2 reader
+  Note: `rustc` lints against any use following the first.
+attributes.codegen.naked.body/1 Rust.Written.nakedIn, Rust.Written.checkNaked; issue rust-naked-functions
+  The function body must consist of exactly one `naked_asm!` macro
+attributes.codegen.naked.no-duplication/2 reader
+  Note: This guarantee matters for naked functions that define symbols.
+attributes.codegen.naked.inline/1 Rust.Written.wrongByAttributes
+  The `inline` attribute cannot be applied to a naked function.
+attributes.codegen.naked.track_caller/1 Rust.Written.wrongByAttributes
+  The `track_caller` attribute cannot be applied to a naked function.
+attributes.codegen.naked.testing/1 issue rust-naked-functions
+  The testing attributes cannot be applied to a naked function.
+attributes.codegen.naked.target_feature/1 Rust.Written.wrongByAttributes
+  The `target_feature` attribute cannot be applied to a naked function.
+attributes.codegen.naked.abi/1 Rust.Written.wrongByAttributes
+  A naked function cannot use the "Rust" ABI.
+attributes.codegen.no_builtins.intro/1 reader
+  The `no_builtins` attribute disables optimization of certain code
+attributes.codegen.no_builtins.intro/2 reader
+  #![no_builtins]
+attributes.codegen.no_builtins.syntax/1 Rust.Names.builtins, Rust.Names.Form.holds
+  The `no_builtins` attribute uses the MetaWord syntax.
+attributes.codegen.no_builtins.allowed-positions/1 issue rust-where-attributes-stand
+  The `no_builtins` attribute can only be applied to the crate root.
+attributes.codegen.no_builtins.duplicates/1 Rust.Names.builtins
+  Only the first use of the `no_builtins` attribute has effect.
+attributes.codegen.no_builtins.duplicates/2 reader
+  Note: `rustc` lints against any use following the first.
+attributes.codegen.target_feature.intro/2 Rust.Names.builtins, Rust.Names.wrongValue?
+  It uses the MetaListNameValueStr syntax with a single key of `enable`
+attributes.codegen.target_feature.intro/3 reader
+  # #[cfg(target_feature = "avx2")] #[target_feature(enable = "avx2")] fn
+attributes.codegen.target_feature.arch/1 Rust.Grammar.Reference.targetFeatures, Rust.Names.wrongValue?
+  Each target architecture has a set of features that may be enabled.
+attributes.codegen.target_feature.arch/2 Rust.Names.wrongValue?
+  It is an error to specify a feature for a target architecture that the
+attributes.codegen.target_feature.safety-restrictions/1 head
+  The following restrictions apply unless otherwise specified by the
+attributes.codegen.target_feature.safety-restrictions/8 reader
+  # #[cfg(target_feature = "sse2")] { #[target_feature(enable = "sse")] fn
+attributes.codegen.target_feature.allowed-positions/1 head
+  The `#[target_feature]` attribute is not allowed on the following places:
+attributes.codegen.target_feature.allowed-positions/3 Rust.Written.wrongByAttributes
+  - a `panic_handler` function
+attributes.codegen.target_feature.allowed-positions/4 Rust.Written.wrongByAttributes
+  - safe trait methods
+attributes.codegen.target_feature.allowed-positions/5 Rust.Written.wrongByAttributes
+  - safe default functions in traits
+attributes.codegen.target_feature.inline/1 reader
+  Functions marked with `target_feature` are not inlined into a context
+attributes.codegen.target_feature.inline/2 issue rust-where-attributes-stand
+  The `#[inline(always)]` attribute may not be used with a `target_feature`
+attributes.codegen.target_feature.availability/1 head
+  The following is a list of the available feature names.
+attributes.codegen.target_feature.x86/3 Rust.Grammar.Reference.targetFeatures, Rust.Names.wrongValue?
+  Feature | Implicitly Enables | Description `adx` | | ADX —
+attributes.codegen.target_feature.aarch64/1 reader
+  On this platform the use of `#[target_feature]` functions follows the
+attributes.codegen.target_feature.aarch64/2 reader
+  Further documentation on these features can be found in the ARM
+attributes.codegen.target_feature.aarch64/3 reader
+  Note: The following pairs of features should both be marked as enabled or
+attributes.codegen.target_feature.aarch64/4 reader
+  - `paca` and `pacg`, which LLVM currently implements as one feature.
+attributes.codegen.target_feature.aarch64/5 Rust.Grammar.Reference.targetFeatures
+  Feature | Implicitly Enables | Feature Name `aes` | `neon` | FEAT_AES &
+attributes.codegen.target_feature.loongarch/1 reader
+  On this platform the use of `#[target_feature]` functions follows the
+attributes.codegen.target_feature.loongarch/2 Rust.Grammar.Reference.targetFeatures
+  Feature | Implicitly Enables | Description `f` | | F — Single-precision
+attributes.codegen.target_feature.riscv/1 reader
+  On this platform the use of `#[target_feature]` functions follows the
+attributes.codegen.target_feature.riscv/2 reader
+  Further documentation on these features can be found in their respective
+attributes.codegen.target_feature.riscv/3 reader
+  Many specifications are described in the RISC-V ISA Manual, version
+attributes.codegen.target_feature.riscv/4 Rust.Grammar.Reference.targetFeatures
+  Feature | Implicitly Enables | Description `a` | `zaamo`, `zalrsc` | A
+attributes.codegen.target_feature.wasm/1 reader
+  Safe `#[target_feature]` functions may always be used in safe contexts on
+attributes.codegen.target_feature.wasm/2 reader
+  It is impossible to cause undefined behavior via the `#[target_feature]`
+attributes.codegen.target_feature.wasm/3 Rust.Grammar.Reference.targetFeatures
+  Feature | Implicitly Enables | Description `bulk-memory` | | WebAssembly
+attributes.codegen.target_feature.s390x/1 reader
+  On `s390x` targets, use of functions with the `#[target_feature]`
+attributes.codegen.target_feature.s390x/2 reader
+  Further documentation on these features can be found in the "Additions to
+attributes.codegen.target_feature.s390x/3 Rust.Grammar.Reference.targetFeatures
+  Feature | Implicitly Enables | Description `vector` | | 128-bit vector
+attributes.codegen.target_feature.remark-cfg/1 reader
+  See the `target_feature` conditional compilation option for selectively
+attributes.codegen.target_feature.remark-cfg/2 Rust.linux
+  Note that this option is not affected by the `target_feature` attribute,
+attributes.codegen.target_feature.remark-rt/1 reader
+  Whether a feature is enabled can be checked at runtime using a
+attributes.codegen.target_feature.remark-rt/2 reader
+  Note: `rustc` has a default set of features enabled for each target and
+attributes.codegen.target_feature.remark-rt/3 reader
+  The CPU may be chosen with the `-C target-cpu` flag.
+attributes.codegen.target_feature.remark-rt/4 reader
+  Individual features may be enabled or disabled for an entire crate with
+attributes.codegen.track_caller.behavior/3 reader
+  #[track_caller] fn f() { println!("{}", std::panic::Location::caller());
+attributes.codegen.track_caller.behavior/4 reader
+  Note: `core` provides `core::panic::Location::caller` for observing
+attributes.codegen.track_caller.behavior/5 reader
+  It wraps the `core::intrinsics::caller_location` intrinsic implemented by
+attributes.codegen.track_caller.behavior/7 reader
+  See Limitations for important caveats.
+attributes.codegen.track_caller.decay/2 reader
+  A common example of this coercion is the creation of a trait object whose
+attributes.codegen.track_caller.decay/3 reader
+  Note: The aforementioned shim for function pointers is necessary because
+attributes.codegen.track_caller.decay/4 reader
+  The creation of a shim hides the implicit parameter from callers of the
+attributes.codegen.instruction_set.intro/1 reader
+  The `instruction_set` attribute specifies the instruction set that a
+attributes.codegen.instruction_set.intro/2 reader
+  This allows mixing more than one instruction set in a single program.
+attributes.codegen.instruction_set.intro/3 reader
+  #[instruction_set(arm::a32)] fn arm_code() {}
+attributes.codegen.instruction_set.syntax/1 Rust.Names.builtins, Rust.Names.Form.holds
+  The `instruction_set` attribute uses the MetaListPaths syntax to specify
+attributes.codegen.instruction_set.allowed-positions/1 Rust.Names.builtins, Rust.Names.Positions.hold; issue rust-where-attributes-stand
+  The `instruction_set` attribute may only be applied to functions with
+attributes.codegen.instruction_set.allowed-positions/2 reader
+  Note: `rustc` ignores use in other positions but lints against it.
+attributes.codegen.instruction_set.allowed-positions/3 reader
+  This may become an error in the future.
+attributes.codegen.instruction_set.allowed-positions/4 reader
+  Note: Though the attribute can be applied to closures and async blocks,
+attributes.codegen.instruction_set.duplicates/1 Rust.Names.builtins, Rust.Names.wrongAttributes
+  The `instruction_set` attribute may be used only once on a function.
+attributes.codegen.instruction_set.target-limits/1 Rust.Names.wrongValue?
+  The `instruction_set` attribute may only be used with a target that
+attributes.codegen.instruction_set.inline-asm/1 reader
+  When the `instruction_set` attribute is used, any inline assembly in the
+attributes.codegen.instruction_set.arm/1 reader
+  When targeting the `ARMv4T` and `ARMv5te` architectures, the supported
+attributes.codegen.instruction_set.arm/2 reader
+  - `arm::a32` — Generate the function as A32 "ARM" code.
+attributes.codegen.instruction_set.arm/3 reader
+  - `arm::t32` — Generate the function as T32 "Thumb" code.
+attributes.codegen.instruction_set.arm/4 reader
+  If the address of the function is taken as a function pointer, the low
+attributes.codegen.instruction_set.arm/5 reader
+  - For `arm::a32` ("ARM"), it will be 0.
+attributes.codegen.instruction_set.arm/6 reader
+  - For `arm::t32` ("Thumb"), it will be 1.
+attributes.debugger.intro/1 head
+  The following attributes are used for enhancing the debugging experience
+attributes.debugger.debugger_visualizer.intro/2 reader
+  This improves the debugger experience when displaying values.
+attributes.debugger.debugger_visualizer.intro/3 reader
+  #![debugger_visualizer(natvis_file = "Example.natvis")]
+attributes.debugger.debugger_visualizer.syntax/1 Rust.Names.builtins, Rust.Names.Form.holds
+  The `debugger_visualizer` attribute uses the MetaListNameValueStr syntax
+attributes.debugger.debugger_visualizer.syntax/2 Rust.Names.wrongValue?
+  One of the following keys must be specified:
+attributes.debugger.debugger_visualizer.syntax/3 Rust.Names.builtins, Rust.Names.Form.holds
+  - `natvis_file`
+attributes.debugger.debugger_visualizer.syntax/4 Rust.Names.builtins, Rust.Names.Form.holds
+  - `gdb_script_file`
+attributes.debugger.debugger_visualizer.allowed-positions/1 Rust.Names.builtins, Rust.Names.Positions.hold
+  The `debugger_visualizer` attribute may only be applied to a module or to
+attributes.debugger.debugger_visualizer.duplicates/1 Rust.Names.builtins
+  The `debugger_visualizer` attribute may be used any number of times on a
+attributes.debugger.debugger_visualizer.natvis.intro/1 reader
+  Natvis is an XML-based framework for Microsoft debuggers (such as Visual
+attributes.debugger.debugger_visualizer.natvis.intro/2 reader
+  For detailed information on the Natvis format, refer to Microsoft's
+attributes.debugger.debugger_visualizer.natvis.msvc/1 reader
+  This attribute only supports embedding Natvis files on `-windows-msvc`
+attributes.debugger.debugger_visualizer.natvis.path/1 Rust.Names.wrongBuiltin
+  The path to the Natvis file is specified with the `natvis_file` key,
+attributes.debugger.debugger_visualizer.natvis.path/2 reader
+  #![debugger_visualizer(natvis_file = "Rectangle.natvis")] struct
+attributes.debugger.debugger_visualizer.natvis.path/3 reader
+  `Rectangle.natvis` contains:
+attributes.debugger.debugger_visualizer.natvis.path/4 reader
+  <?xml version="1.0" encoding="utf-8"?> <AutoVisualizer
+attributes.debugger.debugger_visualizer.natvis.path/5 reader
+  When viewed under WinDbg, the `fancy_rect` variable would be shown as
+attributes.debugger.debugger_visualizer.natvis.path/6 reader
+  > Variables: > fancy_rect: (10.0, 10.0) + (5.0, 5.0) > LowerLeft: (10.0,
+attributes.debugger.debugger_visualizer.gdb.pretty/1 reader
+  GDB supports the use of a structured Python script, called a pretty
+attributes.debugger.debugger_visualizer.gdb.pretty/2 reader
+  For detailed information on pretty printers, refer to GDB's pretty
+attributes.debugger.debugger_visualizer.gdb.pretty/3 reader
+  Note: Embedded pretty printers are not automatically loaded when
+attributes.debugger.debugger_visualizer.gdb.pretty/4 reader
+  There are two ways to enable auto-loading embedded pretty printers:
+attributes.debugger.debugger_visualizer.gdb.pretty/5 reader
+  1) Launch GDB with extra arguments to explicitly add a directory or
+attributes.debugger.debugger_visualizer.gdb.pretty/6 reader
+  1) Create a file named `gdbinit` under `$HOME/.config/gdb` (you may need
+attributes.debugger.debugger_visualizer.gdb.pretty/7 reader
+  Add the following line to that file: `add-auto-load-safe-path
+attributes.debugger.debugger_visualizer.gdb.path/1 Rust.Names.wrongBuiltin
+  These scripts are embedded using the `gdb_script_file` key, which is a
+attributes.debugger.debugger_visualizer.gdb.path/2 reader
+  #![debugger_visualizer(gdb_script_file = "printer.py")] struct Person {
+attributes.debugger.debugger_visualizer.gdb.path/3 reader
+  `printer.py` contains:
+attributes.debugger.debugger_visualizer.gdb.path/4 reader
+  import gdb class PersonPrinter: "Print a Person" def __init__(self, val):
+attributes.debugger.debugger_visualizer.gdb.path/5 reader
+  When the crate's debug executable is passed into GDB, `print bob` will
+attributes.debugger.debugger_visualizer.gdb.path/6 reader
+  "Bob" is 10 years old.
+attributes.debugger.debugger_visualizer.gdb.path/7 reader
+  Footnote: Note: This assumes you are using the `rust-gdb` script which
+attributes.debugger.collapse_debuginfo.intro/2 reader
+  #[collapse_debuginfo(yes)] macro_rules! example { () => {
+attributes.debugger.collapse_debuginfo.intro/3 reader
+  When using a debugger, invoking the `example` macro may appear as though
+attributes.debugger.collapse_debuginfo.intro/4 reader
+  That is, when you step to the invocation site, it may show the macro
+attributes.debugger.collapse_debuginfo.syntax/1 head
+  The syntax for the `collapse_debuginfo` attribute is:
+attributes.debugger.collapse_debuginfo.syntax/2 Rust.Grammar.Reference.Name.CollapseDebuginfoAttribute, Rust.Names.Form.holds
+  @root CollapseDebuginfoAttribute -> `collapse_debuginfo` `(`
+attributes.debugger.collapse_debuginfo.syntax/3 Rust.Grammar.Reference.Name.CollapseDebuginfoOption, Rust.Names.Form.holds
+  CollapseDebuginfoOption -> `yes` | `no` | `external`
+attributes.debugger.collapse_debuginfo.allowed-positions/1 Rust.Names.builtins, Rust.Names.Positions.hold
+  The `collapse_debuginfo` attribute may only be applied to a `macro_rules`
+attributes.debugger.collapse_debuginfo.duplicates/1 Rust.Names.builtins, Rust.Names.wrongAttributes
+  The `collapse_debuginfo` attribute may used only once on a macro.
+attributes.debugger.collapse_debuginfo.options/1 head
+  The `collapse_debuginfo` attribute accepts these options:
+attributes.debugger.collapse_debuginfo.default/3 reader
+  Note: `rustc` has a `-C collapse-macro-debuginfo` CLI option to override
 attributes.derive.intro/1 Rust.Names.Found'.derive
   The `derive` attribute invokes one or more derive macros, allowing new
 attributes.derive.intro/2 reader
@@ -252,18 +732,368 @@ attributes.derive.automatically_derived.intro/3 reader
   Example: Given `#[derive(Clone)]` on `struct Example`, the derive macro
 attributes.derive.automatically_derived.intro/4 reader
   # struct Example; #[automatically_derived] impl ::core::clone::Clone for
+attributes.derive.automatically_derived.syntax/1 Rust.Names.builtins, Rust.Names.Form.holds
+  The `automatically_derived` attribute uses the MetaWord syntax.
+attributes.derive.automatically_derived.allowed-positions/1 Rust.Names.builtins, Rust.Names.Positions.hold; issue rust-where-attributes-stand
+  The `automatically_derived` attribute may only be applied to an
+attributes.derive.automatically_derived.allowed-positions/2 reader
+  Note: `rustc` ignores use in other positions but lints against it.
+attributes.derive.automatically_derived.allowed-positions/3 reader
+  This may become an error in the future.
+attributes.derive.automatically_derived.duplicates/1 Rust.Names.builtins
+  Using `automatically_derived` more than once on an implementation has the
+attributes.derive.automatically_derived.duplicates/2 reader
+  Note: `rustc` lints against any use following the first.
 attributes.derive.automatically_derived.behavior/1 reader
   The `automatically_derived` attribute has no behavior.
+attributes.diagnostics.intro/1 head
+  The following attributes are used for controlling or generating
+attributes.diagnostics.lint.intro/1 reader
+  A lint check names a potentially undesirable coding pattern, such as
+attributes.diagnostics.lint.level/1 Rust.Names.lintAttributes, Rust.Names.wrongLints?
+  The lint attributes `allow`, `expect`, `warn`, `deny`, and `forbid` use
+attributes.diagnostics.lint.level/2 head
+  For any lint check `C`:
+attributes.diagnostics.lint.forbid/2 reader
+  Note: The lint checks supported by `rustc` can be found via `rustc -W
+attributes.diagnostics.lint.forbid/3 reader
+  pub mod m1 { // Missing documentation is ignored here
+attributes.diagnostics.lint.override/3 reader
+  This example shows how one can use `allow` and `warn` to toggle a
+attributes.diagnostics.lint.override/4 reader
+  #[warn(missing_docs)] pub mod m2 { #[allow(missing_docs)] pub mod nested
+attributes.diagnostics.lint.override/5 reader
+  This example shows how one can use `forbid` to disallow uses of `allow`
+attributes.diagnostics.lint.override/6 reader
+  #[forbid(missing_docs)] pub mod m3 { // Attempting to toggle warning
+attributes.diagnostics.lint.override/7 reader
+  Note: `rustc` allows setting lint levels on the command-line, and also
+attributes.diagnostics.lint.reason/1 Rust.Names.wrongLints?
+  All lint attributes support an additional `reason` parameter, to give
+attributes.diagnostics.lint.reason/3 reader
+  // `keyword_idents` is allowed by default. Here we deny it to // avoid
+attributes.diagnostics.lint.reason/4 reader
+  Here is another example, where the lint is allowed with a reason:
+attributes.diagnostics.lint.reason/5 reader
+  use std::path::PathBuf; pub fn get_path() -> PathBuf { // The `reason`
+attributes.diagnostics.expect.intro/4 reader
+  fn main() { // This `#[expect]` attribute creates a lint expectation,
+attributes.diagnostics.expect.fulfillment/3 reader
+  #[expect(unused_variables)] fn select_song() { // This will emit the
+attributes.diagnostics.expect.independent/3 reader
+  // This expectation will be fulfilled by the unused value inside the
+attributes.diagnostics.expect.independent/4 reader
+  Note: The behavior of `#[expect(unfulfilled_lint_expectations)]` is
+attributes.diagnostics.lint.group.intro/1 reader
+  Lints may be organized into named groups so that the level of related
+attributes.diagnostics.lint.group.equivalence/2 reader
+  // This allows all lints in the "unused" group. #[allow(unused)] // This
+attributes.diagnostics.lint.group.warnings/3 reader
+  # unsafe fn an_unsafe_fn() {} // The order of these two attributes does
+attributes.diagnostics.lint.tool.intro/1 Rust.Names.wrongLints?
+  Tool lints allows using scoped lints, to `allow`, `warn`, `deny` or
+attributes.diagnostics.lint.tool.activation/2 Rust.Names.wrongLints?
+  If a lint attribute, such as `allow`, references a nonexistent tool lint,
+attributes.diagnostics.lint.tool.activation/3 reader
+  Otherwise, they work just like regular lint attributes:
+attributes.diagnostics.lint.tool.activation/4 reader
+  // set the entire `pedantic` clippy lint group to warn
+attributes.diagnostics.lint.tool.activation/5 reader
+  Note: `rustc` currently recognizes the tool lints for "clippy" and
+attributes.diagnostics.deprecated.syntax/1 head
+  The `deprecated` attribute has several forms:
+attributes.diagnostics.deprecated.syntax/2 Rust.Names.builtins, Rust.Names.Form.holds
+  - `deprecated` — Issues a generic message.
+attributes.diagnostics.deprecated.syntax/3 Rust.Names.builtins, Rust.Names.Form.holds
+  - `deprecated = "message"` — Includes the given string in the
+attributes.diagnostics.deprecated.syntax/4 Rust.Names.builtins, Rust.Names.Attribute.pairs?
+  - MetaListNameValueStr syntax with two optional fields:
+attributes.diagnostics.deprecated.syntax/5 Rust.Names.builtins, Rust.Names.Form.holds
+  - `since` — Specifies a version number when the item was deprecated.
+attributes.diagnostics.deprecated.syntax/6 reader
+  `rustc` does not currently interpret the string, but external tools like
+attributes.diagnostics.deprecated.syntax/7 Rust.Names.builtins, Rust.Names.Form.holds
+  - `note` — Specifies a string that should be included in the
+attributes.diagnostics.deprecated.syntax/8 reader
+  This is typically used to provide an explanation about the deprecation
+attributes.diagnostics.deprecated.allowed-positions/1 Rust.Names.builtins, Rust.Names.Positions.hold; issue rust-where-attributes-stand
+  The `deprecated` attribute may be applied to any item, trait item, enum
+attributes.diagnostics.deprecated.allowed-positions/2 issue rust-where-attributes-stand
+  It cannot be applied to trait implementation items.
+attributes.diagnostics.deprecated.allowed-positions/4 reader
+  Here is an example:
+attributes.diagnostics.deprecated.allowed-positions/5 reader
+  #[deprecated(since = "5.2.0", note = "foo was rarely used. Users should
+attributes.diagnostics.deprecated.allowed-positions/6 reader
+  The RFC contains motivations and more details.
+attributes.diagnostics.must_use.syntax/1 Rust.Names.builtins, Rust.Names.Form.holds
+  The `must_use` attribute uses the MetaWord and MetaNameValueStr syntaxes.
+attributes.diagnostics.must_use.syntax/2 reader
+  #[must_use] fn use_me1() -> u8 { 0 } #[must_use = "explanation of why it
+attributes.diagnostics.must_use.allowed-positions/1 Rust.Names.builtins, Rust.Names.Positions.hold; issue rust-where-attributes-stand
+  The `must_use` attribute may be applied to a:
+attributes.diagnostics.must_use.allowed-positions/2 Rust.Names.builtins, Rust.Names.Positions.hold
+  - Struct
+attributes.diagnostics.must_use.allowed-positions/3 Rust.Names.builtins, Rust.Names.Positions.hold
+  - Enumeration
+attributes.diagnostics.must_use.allowed-positions/4 Rust.Names.builtins, Rust.Names.Positions.hold
+  - Union
+attributes.diagnostics.must_use.allowed-positions/5 Rust.Names.builtins, Rust.Names.Positions.hold
+  - Function
+attributes.diagnostics.must_use.allowed-positions/6 Rust.Names.builtins, Rust.Names.Positions.hold
+  - Trait
+attributes.diagnostics.must_use.allowed-positions/7 reader
+  Note: `rustc` ignores use in other positions but lints against it.
+attributes.diagnostics.must_use.allowed-positions/8 reader
+  This may become an error in the future.
+attributes.diagnostics.must_use.duplicates/1 issue rust-where-attributes-stand
+  The `must_use` attribute may be used only once on an item.
+attributes.diagnostics.must_use.duplicates/2 reader
+  Note: `rustc` lints against any use following the first.
+attributes.diagnostics.must_use.duplicates/3 reader
+  This may become an error in the future.
+attributes.diagnostics.must_use.message/1 Rust.Names.builtins, Rust.Names.Form.holds
+  The `must_use` attribute may include a message by using the
+attributes.diagnostics.must_use.type/2 reader
+  #![deny(unused_must_use)] #[must_use] struct MustUse(); MustUse(); //
+attributes.diagnostics.must_use.type-uninhabited/3 reader
+  #![deny(unused_must_use)] # use core::ops::ControlFlow; fn f1() ->
+attributes.diagnostics.must_use.fn/2 reader
+  #![deny(unused_must_use)] #[must_use] fn f() {} f(); // ERROR: Unused
+attributes.diagnostics.must_use.trait/2 reader
+  #![deny(unused_must_use)] #[must_use] trait Tr {} impl Tr for () {} fn
+attributes.diagnostics.must_use.trait-function/2 reader
+  #![deny(unused_must_use)] trait Tr { #[must_use] fn use_me(&self); } impl
+attributes.diagnostics.must_use.trait-function/3 reader
+  # #![deny(unused_must_use)] # trait Tr { # #[must_use] # fn
+attributes.diagnostics.must_use.block-expr/3 reader
+  #![deny(unused_must_use)] #[must_use] fn f() {} { f() }; // ERROR: The
+attributes.diagnostics.must_use.trait-impl-function/1 Rust.Names.builtins
+  When used on a function in a trait implementation, the attribute does
+attributes.diagnostics.must_use.trait-impl-function/2 reader
+  #![deny(unused_must_use)] trait Tr { fn f(&self); } impl Tr for () {
+attributes.diagnostics.must_use.trait-impl-function/3 reader
+  Note: `rustc` lints against use on functions in trait implementations.
+attributes.diagnostics.must_use.trait-impl-function/4 reader
+  This may become an error in the future.
+attributes.diagnostics.must_use.wrapping-suppression/1 reader
+  Note: Wrapping the result of a `#[must_use]` function in certain
+attributes.diagnostics.must_use.wrapping-suppression/2 reader
+  The type-based check still applies if the type of the overall expression
+attributes.diagnostics.must_use.wrapping-suppression/3 reader
+  #![deny(unused_must_use)] #[must_use] fn f() {} // The fn-based check
+attributes.diagnostics.must_use.wrapping-suppression/4 reader
+  #![deny(unused_must_use)] #[must_use] struct MustUse; fn g() -> MustUse {
+attributes.diagnostics.must_use.underscore-idiom/1 reader
+  Note: Using a let statement or destructuring assignment with a pattern of
+attributes.diagnostics.must_use.underscore-idiom/2 reader
+  #![deny(unused_must_use)] #[must_use] fn f() {} let _ = f(); // OK. _ =
+attributes.diagnostic.namespace.intro/1 reader
+  The `#[diagnostic]` attribute namespace is a home for attributes to
+attributes.diagnostic.namespace.intro/2 reader
+  The hints provided by these attributes are not guaranteed to be used.
+attributes.diagnostic.namespace.unknown-invalid-syntax/1 Rust.Names.tools, Rust.Names.wrongTool
+  Unknown attributes in this namespace are accepted, though they may emit
+attributes.diagnostic.namespace.unknown-invalid-syntax/2 Rust.Names.tools, Rust.Names.wrongTool
+  Additionally, invalid inputs to known attributes will typically be a
+attributes.diagnostic.namespace.unknown-invalid-syntax/3 reader
+  This is meant to allow adding or discarding attributes and changing
+attributes.diagnostic.on_unimplemented.allowed-positions/1 Rust.Names.tools, Rust.Names.wrongTool
+  The attribute should be placed on a trait declaration, though it is not
+attributes.diagnostic.on_unimplemented.syntax/1 Rust.Names.tools, Rust.Names.wrongTool
+  The attribute uses the MetaListNameValueStr syntax to specify its inputs,
+attributes.diagnostic.on_unimplemented.invalid-string/3 reader
+  In this example:
+attributes.diagnostic.on_unimplemented.invalid-string/4 reader
+  #[diagnostic::on_unimplemented( message = "My Message for
+attributes.diagnostic.on_unimplemented.invalid-string/5 reader
+  the compiler may generate an error message which looks like this:
+attributes.diagnostic.on_unimplemented.invalid-string/6 reader
+  error[E0277]: My Message for `ImportantTrait<i32>` implemented for
+attributes.diagnostic.do_not_recommend.intro/2 reader
+  Note: Suppressing the recommendation can be useful if you know that the
+attributes.diagnostic.do_not_recommend.intro/3 reader
+  This often occurs with broad, blanket impls.
+attributes.diagnostic.do_not_recommend.intro/4 reader
+  The recommendation may send the programmer down the wrong path, or the
+attributes.diagnostic.do_not_recommend.intro/5 reader
+  For example, in an error message about a type not implementing a required
+attributes.diagnostic.do_not_recommend.intro/6 reader
+  The compiler may tell the user that there is an impl, but the problem is
+attributes.diagnostic.do_not_recommend.intro/7 reader
+  The `#[diagnostic::do_not_recommend]` attribute can be used to tell the
+attributes.diagnostic.do_not_recommend.allowed-positions/1 Rust.Names.tools, Rust.Names.wrongTool
+  The attribute should be placed on a trait implementation item, though it
+attributes.diagnostic.do_not_recommend.syntax/1 Rust.Names.tools, Rust.Names.wrongTool
+  The attribute does not accept any arguments, though unexpected arguments
+attributes.diagnostic.do_not_recommend.syntax/2 reader
+  In the following example, there is a trait called `AsExpression` which is
+attributes.diagnostic.do_not_recommend.syntax/3 reader
+  There is a method called `check` which takes an `AsExpression`.
+attributes.diagnostic.do_not_recommend.syntax/4 reader
+  # pub trait Expression { # type SqlType; # } # # pub trait
+attributes.diagnostic.do_not_recommend.syntax/5 reader
+  The `SelectInt` type's `check` method is expecting an `Integer` type.
+attributes.diagnostic.do_not_recommend.syntax/6 reader
+  Calling it with an i32 type works, as it gets converted to an `Integer`
+attributes.diagnostic.do_not_recommend.syntax/7 reader
+  However, calling it with a string does not, and generates a an error that
+attributes.diagnostic.do_not_recommend.syntax/8 reader
+  error[E0277]: the trait bound `&str: Expression` is not satisfied -->
+attributes.diagnostic.do_not_recommend.syntax/9 reader
+  By adding the `#[diagnostic::do_not_recommend]` attribute to the blanket
+attributes.diagnostic.do_not_recommend.syntax/10 reader
+  error[E0277]: the trait bound `&str: AsExpression<Integer>` is not
+attributes.diagnostic.do_not_recommend.syntax/11 reader
+  The first error message includes a somewhat confusing error message about
+attributes.diagnostic.do_not_recommend.syntax/12 reader
+  After adding `#[diagnostic::do_not_recommend]`, it no longer considers
+attributes.diagnostic.do_not_recommend.syntax/13 reader
+  The message should be a little clearer, with an indication that a string
 attributes.limits.intro/1 reader
   The following attributes affect compile-time limits.
 attributes.limits.recursion_limit.intro/1 Rust.Names.recursionLimit, Rust.Names.expandAll
   The `recursion_limit` attribute may be applied at the crate level to set
-attributes.limits.recursion_limit.syntax/1 Rust.Names.isLimit
+attributes.limits.recursion_limit.syntax/1 Rust.Names.isLimitText
   It uses the MetaNameValueStr syntax to specify the recursion depth.
 attributes.limits.recursion_limit.syntax/2 Rust.Names.recursionLimit
   Note: The default in `rustc` is 128.
 attributes.limits.recursion_limit.syntax/3 reader
   #![recursion_limit = "4"] macro_rules! a { () => { a!(1); }; (1) => {
+attributes.limits.recursion_limit.syntax/4 reader
+  #![recursion_limit = "1"] // This fails because it requires two recursive
+attributes.limits.type_length_limit.intro/2 reader
+  Note: `rustc` only enforces the limit when the nightly
+attributes.limits.type_length_limit.intro/3 reader
+  For more information, see Rust PR #127670.
+attributes.limits.type_length_limit.intro/4 reader
+  #![type_length_limit = "4"] fn f<T>(x: T) {} // This fails to compile
+attributes.limits.type_length_limit.intro/5 reader
+  Note: The default value in `rustc` is `1048576`.
+attributes.limits.type_length_limit.syntax/1 Rust.Names.builtins, Rust.Names.Form.holds
+  The `type_length_limit` attribute uses the MetaNameValueStr syntax.
+attributes.limits.type_length_limit.syntax/2 Rust.Names.isLimitText, Rust.Names.wrongValue?
+  The value in the string must be a non-negative number.
+attributes.limits.type_length_limit.allowed-positions/1 Rust.Names.builtins, Rust.Names.Positions.hold; issue rust-where-attributes-stand
+  The `type_length_limit` attribute may only be applied to the crate root.
+attributes.limits.type_length_limit.allowed-positions/2 reader
+  Note: `rustc` ignores use in other positions but lints against it.
+attributes.limits.type_length_limit.allowed-positions/3 reader
+  This may become an error in the future.
+attributes.limits.type_length_limit.duplicates/2 reader
+  Note: `rustc` lints against any use following the first.
+attributes.limits.type_length_limit.duplicates/3 reader
+  This may become an error in the future.
+attributes.testing.intro/1 head
+  The following attributes are used for specifying functions for performing
+attributes.testing.test.intro/2 reader
+  # pub fn add(left: u64, right: u64) -> u64 { left + right } #[test] fn
+attributes.testing.test.syntax/1 Rust.Names.builtins; issue rust-inputs-of-attributes
+  The `test` attribute uses the MetaWord syntax.
+attributes.testing.test.allowed-positions/1 Rust.Names.builtins, Rust.Names.Positions.hold; issue rust-where-attributes-stand
+  The `test` attribute may only be applied to free functions that are
+attributes.testing.test.allowed-positions/2 reader
+  Note: Some of types that implement the `Termination` trait include:
+attributes.testing.test.allowed-positions/3 reader
+  * `()`
+attributes.testing.test.allowed-positions/4 reader
+  * `Result<T, E> where T: Termination, E: Debug`
+attributes.testing.test.duplicates/1 Rust.Names.collectWith
+  Only the first use of `test` on a function has effect.
+attributes.testing.test.duplicates/2 reader
+  Note: `rustc` lints against any use following the first.
+attributes.testing.test.duplicates/3 reader
+  This may become an error in the future.
+attributes.testing.test.stdlib/1 Rust.Names.attributeMacros, Rust.Names.goOnWith
+  The `test` attribute is exported from the standard library prelude as
+attributes.testing.test.enabled/1 Rust.Names.collectWith
+  These functions are only compiled when in test mode.
+attributes.testing.test.enabled/2 reader
+  Note: The test mode is enabled by passing the `--test` argument to
+attributes.testing.ignore.intro/2 reader
+  #[test] #[ignore] fn check_thing() { // … }
+attributes.testing.ignore.intro/3 reader
+  Note: The `rustc` test harness supports the `--include-ignored` flag to
+attributes.testing.ignore.syntax/1 Rust.Names.builtins; issue rust-inputs-of-attributes
+  The `ignore` attribute uses the MetaWord and MetaNameValueStr syntaxes.
+attributes.testing.ignore.reason/1 reader
+  The MetaNameValueStr form of the `ignore` attribute provides a way to
+attributes.testing.ignore.reason/2 reader
+  #[test] #[ignore = "not yet implemented"] fn mytest() { // … }
+attributes.testing.ignore.allowed-positions/1 Rust.Names.builtins, Rust.Names.Positions.hold; issue rust-where-attributes-stand
+  The `ignore` attribute may only be applied to functions annotated with
+attributes.testing.ignore.allowed-positions/2 reader
+  Note: `rustc` ignores use in other positions but lints against it.
+attributes.testing.ignore.allowed-positions/3 reader
+  This may become an error in the future.
+attributes.testing.ignore.duplicates/2 reader
+  Note: `rustc` lints against any use following the first.
+attributes.testing.ignore.duplicates/3 reader
+  This may become an error in the future.
+attributes.testing.should_panic.intro/2 reader
+  #[test] #[should_panic(expected = "values don't match")] fn mytest() {
+attributes.testing.should_panic.syntax/1 head
+  The `should_panic` attribute has these forms:
+attributes.testing.should_panic.syntax/2 Rust.Names.builtins, Rust.Names.Form.holds
+  - MetaWord
+attributes.testing.should_panic.syntax/3 reader
+  #[test] #[should_panic] fn mytest() { panic!("error: some message, and
+attributes.testing.should_panic.syntax/5 reader
+  #[test] #[should_panic = "some message"] fn mytest() { panic!("error:
+attributes.testing.should_panic.syntax/7 reader
+  #[test] #[should_panic(expected = "some message")] fn mytest() {
+attributes.testing.should_panic.allowed-positions/1 Rust.Names.builtins, Rust.Names.Positions.hold; issue rust-where-attributes-stand
+  The `should_panic` attribute may only be applied to functions annotated
+attributes.testing.should_panic.allowed-positions/2 reader
+  Note: `rustc` ignores use in other positions but lints against it.
+attributes.testing.should_panic.allowed-positions/3 reader
+  This may become an error in the future.
+attributes.testing.should_panic.duplicates/2 reader
+  Note: `rustc` lints against any use following the first with a
+attributes.testing.should_panic.duplicates/3 reader
+  This may become an error in the future.
+attributes.type-system.intro/1 head
+  The following attributes are used for changing how a type can be used.
+attributes.type-system.non_exhaustive.intro/1 reader
+  The `non_exhaustive` attribute indicates that a type or variant may have
+attributes.type-system.non_exhaustive.allowed-positions/1 Rust.Names.builtins, Rust.Names.Positions.hold; issue rust-where-attributes-stand
+  It can be applied to `struct`s, `enum`s, and `enum` variants.
+attributes.type-system.non_exhaustive.syntax/1 Rust.Names.builtins, Rust.Names.Form.holds
+  The `non_exhaustive` attribute uses the MetaWord syntax and thus does not
+attributes.type-system.non_exhaustive.same-crate/2 reader
+  #[non_exhaustive] pub struct Config { pub window_width: u16, pub
+attributes.type-system.non_exhaustive.external-crate/1 head
+  Outside of the defining crate, types annotated with `non_exhaustive` have
+attributes.type-system.non_exhaustive.construction/1 head
+  Non-exhaustive types cannot be constructed outside of the defining crate:
+attributes.type-system.non_exhaustive.construction/3 Rust.Names.constructorVis
+  - The implicitly defined same-named constant of a unit-like struct, or
+attributes.type-system.non_exhaustive.construction/4 Rust.Names.constructorVis
+  That is, if the struct’s visibility is `pub`, then the constant or
+attributes.type-system.non_exhaustive.construction/6 reader
+  The following examples of construction do not compile when outside the
+attributes.type-system.non_exhaustive.construction/7 reader
+  // These are types defined in an upstream crate that have been annotated
+attributes.type-system.non_exhaustive.match/1 head
+  There are limitations when matching on non-exhaustive types outside of
+attributes.type-system.non_exhaustive.match/3 Rust.Names.constructorVis
+  A tuple enum variant's constructor's visibility is reduced to be no
+attributes.type-system.non_exhaustive.match/5 reader
+  The following examples of matching do not compile when outside the
+attributes.type-system.non_exhaustive.match/6 reader
+  // These are types defined in an upstream crate that have been annotated
+attributes.type-system.non_exhaustive.match/8 reader
+  For example, the following enum can be cast because it doesn't contain
+attributes.type-system.non_exhaustive.match/9 reader
+  #[non_exhaustive] pub enum Example { First, Second, }
+attributes.type-system.non_exhaustive.match/10 reader
+  However, if the enum contains even a single non-exhaustive variant,
+attributes.type-system.non_exhaustive.match/11 reader
+  Consider this modified version of the same enum:
+attributes.type-system.non_exhaustive.match/12 reader
+  #[non_exhaustive] pub enum EnumWithNonExhaustiveVariants { First,
+attributes.type-system.non_exhaustive.match/13 reader
+  use othercrate::EnumWithNonExhaustiveVariants; // Error: cannot cast an
 comments.syntax/1 Rust.Grammar.Reference.Name.COMMENT, Rust.Lexer.pieces
   @root COMMENT -> LINE_COMMENT | INNER_LINE_DOC | OUTER_LINE_DOC |
 comments.syntax/2 Rust.Grammar.Reference.Name.LINE_COMMENT, Rust.Lexer.pieces
@@ -614,13 +1444,15 @@ cfg.attr.syntax/1 head
   The syntax for the `cfg` attribute is:
 cfg.attr.syntax/2 Rust.Grammar.Reference.Name.CfgAttribute, Rust.Names.Attribute.cfg?
   @root CfgAttribute -> `cfg` `(` ConfigurationPredicate `)`
+cfg.attr.allowed-positions/1 Rust.Names.active, Rust.Names.pruned, Rust.Written.isCompiled
+  The `cfg` attribute may be used anywhere attributes are allowed.
 cfg.attr.duplicates/1 Rust.Names.active
   The `cfg` attribute may be used any number of times on a form.
 cfg.attr.duplicates/2 Rust.Names.active
   The form to which the attributes are attached will not be included if any
 cfg.attr.effect/1 Rust.Names.active
   If the predicates are true, the form is rewritten to not have the `cfg`
-cfg.attr.effect/2 Rust.Names.active
+cfg.attr.effect/2 Rust.Names.active, Rust.Names.pruned; issue rust-what-is-not-compiled
   If any predicate is false, the form is removed from the source code.
 cfg.attr.crate-level-attrs/1 Rust.Names.activeInCrate
   When a crate-level `cfg` has a false predicate, the crate itself still
@@ -644,6 +1476,8 @@ cfg.cfg_attr.syntax/2 Rust.Grammar.Reference.Name.CfgAttrAttribute, Rust.Names.A
   @root CfgAttrAttribute -> `cfg_attr` `(` ConfigurationPredicate `,`
 cfg.cfg_attr.syntax/3 Rust.Grammar.Reference.Name.CfgAttrs, Rust.Names.Attribute.expanded
   CfgAttrs -> Attr (`,` Attr)* `,`?
+cfg.cfg_attr.allowed-positions/1 Rust.Names.active, Rust.Names.pruned, Rust.Written.isCompiled
+  The `cfg_attr` attribute may be used anywhere attributes are allowed.
 cfg.cfg_attr.duplicates/1 Rust.Names.active
   The `cfg_attr` attribute may be used any number of times on a form.
 cfg.cfg_attr.attr-restriction/1 Rust.Names.Attribute.expanded
@@ -662,10 +1496,22 @@ cfg.cfg_attr.attribute-list/5 reader
   For example, `#[cfg_attr(target_os = "linux", cfg_attr(feature =
 cfg.cfg_attr.attribute-list/6 reader
   This example would be equivalent to `#[cfg_attr(all(target_os = "linux",
+cfg.macro/1 Rust.Written.macroIn
+  The built-in `cfg` macro takes in a single configuration predicate and
+cfg.macro/2 reader
+  For example:
+cfg.macro/3 reader
+  let machine_kind = if cfg!(unix) { "unix" } else if cfg!(windows) {
 cfg.cfg_select.intro/1 Rust.Names.select
   The built-in `cfg_select!` macro can be used to select code at
 cfg.cfg_select.intro/2 reader
   cfg_select! { unix => { fn foo() { /* unix specific functionality */ } }
+cfg.cfg_select.syntax/1 Rust.Names.armsOf; issue rust-arms-of-cfg-select
+  @root CfgSelect -> CfgSelectArms?
+cfg.cfg_select.syntax/2 Rust.Names.armsOf; issue rust-arms-of-cfg-select
+  CfgSelectArms -> CfgSelectConfigurationPredicate `=>` ( `{` ^ TokenTree
+cfg.cfg_select.syntax/3 Rust.Names.armsOf; issue rust-arms-of-cfg-select
+  CfgSelectConfigurationPredicate -> ConfigurationPredicate | `_`
 cfg.cfg_select.first-arm/1 Rust.Names.select
   `cfg_select` expands to the payload of the first arm whose configuration
 cfg.cfg_select.braces/1 Rust.Names.select
@@ -674,6 +1520,8 @@ cfg.cfg_select.wildcard/1 Rust.Names.select
   The configuration predicate `_` always evaluates to true.
 cfg.cfg_select.fallthrough/1 Rust.Names.select
   It is a compile error if none of the predicates evaluate to true.
+cfg.cfg_select.well-formed/1 Rust.Names.select; issue rust-arms-of-cfg-select
+  Each right-hand side must be a syntactically valid expansion for the
 crate.syntax/1 Rust.Grammar.Reference.Name.Crate, Rust.Syntax.read
   @root Crate -> InnerAttribute* Item*
 crate.syntax/2 reader
@@ -712,6 +1560,16 @@ crate.attributes/2 reader
   Note: The file's contents may be preceded by a shebang.
 crate.attributes/3 reader
   // Specify the crate name. #![crate_name = "projx"] // Specify the type
+crate.crate_name.general/2 reader
+  #![crate_name = "mycrate"]
+crate.crate_name.restriction/1 Rust.Names.wrongValue?
+  The crate name must not be empty, and must only contain Unicode
+crate.crate_name.restriction/2 reader
+  Footnote: This distinction would also exist in an interpreter.
+crate.crate_name.restriction/3 reader
+  Static checks like syntactic analysis, type checking, and lints should
+crate.crate_name.restriction/4 reader
+  Footnote: A crate is somewhat analogous to an assembly in the ECMA-335
 expr.syntax/1 Rust.Grammar.Reference.Name.Expression, Rust.Syntax.read
   Expression -> ExpressionWithoutBlock | ExpressionWithBlock
 expr.syntax/2 Rust.Grammar.Reference.Name.ExpressionWithoutBlock, Rust.Syntax.read
@@ -752,11 +1610,19 @@ expr.place-value.assignee/9 Rust.Written.assigneeIn
   - Unit structs
 expr.place-value.parenthesis/1 Rust.Written.unwrappedExpr
   Arbitrary parenthesisation is permitted inside assignee expressions.
-expr.attr.never-before/1 Rust.Syntax.noAttributes
+expr.attr.restriction/1 Rust.Written.Spot, Rust.Written.isCompiled; issue rust-attributes-of-expressions
+  Outer attributes before an expression are allowed only in a few specific
+expr.attr.restriction/2 Rust.Written.Spot, Rust.Written.isCompiled
+  * Before an expression used as a statement.
+expr.attr.restriction/3 Rust.Written.Spot, Rust.Written.isCompiled
+  * Elements of array expressions, tuple expressions, call expressions, and
+expr.attr.restriction/4 Rust.Written.Spot, Rust.Written.isCompiled
+  * The tail expression of block expressions.
+expr.attr.never-before/1 Rust.Syntax.noAttributes, Rust.Written.outerOf; issue rust-what-is-not-compiled
   They are never allowed before:
-expr.attr.never-before/2 Rust.Syntax.noAttributes
+expr.attr.never-before/2 Rust.Syntax.noAttributes, Rust.Syntax.openRanges, Rust.Written.outerOf
   * Range expressions.
-expr.attr.never-before/3 Rust.Syntax.noAttributes
+expr.attr.never-before/3 Rust.Syntax.noAttributes, Rust.Written.outerOf
   * Binary operator expressions (ArithmeticOrLogicalExpression,
 expr.array.syntax/1 Rust.Grammar.Reference.Name.ArrayExpression, Rust.Syntax.read
   ArrayExpression -> `[` ArrayElements? `]`
@@ -844,6 +1710,24 @@ expr.block.unsafe.intro/4 reader
   unsafe { let b = [13u8, 17u8]; let a = &b[0] as *const u8; assert_eq!(*a,
 expr.block.label/1 reader
   Labeled block expressions are documented in the Loops and other breakable
+expr.block.attributes.inner-attributes/1 Rust.Written.innerAttributesOf, Rust.Written.isCompiled; issue rust-attributes-of-expressions
+  Inner attributes are allowed directly after the opening brace of a block
+expr.block.attributes.inner-attributes/2 Rust.Names.attributesInBody, Rust.Names.collectOne
+  * Function and method bodies.
+expr.block.attributes.inner-attributes/3 Rust.Written.innerAttributesOf, Rust.Written.isCompiled
+  * Loop bodies (`loop`, `while`, and `for`).
+expr.block.attributes.inner-attributes/4 Rust.Written.innerAttributesOf, Rust.Written.isCompiled
+  * Block expressions used as a statement.
+expr.block.attributes.inner-attributes/5 Rust.Written.innerAttributesOf, Rust.Written.isCompiled
+  * Block expressions as elements of array expressions, tuple expressions,
+expr.block.attributes.inner-attributes/6 Rust.Written.innerAttributesOf, Rust.Written.isCompiled
+  * A block expression as the tail expression of another block expression.
+expr.block.attributes.valid/1 Rust.Written.isCompiled, Rust.Written.expressionTarget
+  The attributes that have meaning on a block expression are `cfg` and the
+expr.block.attributes.valid/2 reader
+  For example, this function returns `true` on unix platforms and `false`
+expr.block.attributes.valid/3 reader
+  fn is_unix_platform() -> bool { #[cfg(unix)] { true } #[cfg(not(unix))] {
 expr.call.syntax/1 Rust.Grammar.Reference.Name.CallExpression, Rust.Syntax.read
   CallExpression -> Expression `(` CallParams? `)`
 expr.call.syntax/2 Rust.Grammar.Reference.Name.CallParams, Rust.Syntax.read
@@ -864,6 +1748,10 @@ expr.closure.param-type/1 Rust.Written.closureIn
   The optional type after each pattern is a type annotation for the
 expr.closure.explicit-type-body/1 Rust.Grammar.Reference.Name.ClosureExpression
   If there is a return type, the closure body must be a block.
+expr.closure.async.edition2018/1 Rust.Syntax.ruleOf
+  Edition 2018: Async closures are only available beginning with Rust 2018.
+expr.closure.param-attributes/1 Rust.Written.closureIn, Rust.Written.checkedOnes
+  Attributes on closure parameters follow the same rules and restrictions
 expr.field.syntax/1 Rust.Grammar.Reference.Name.FieldExpression, Rust.Syntax.read
   FieldExpression -> Expression `.` IDENTIFIER
 expr.field.form/1 Rust.Grammar.Reference.Name.FieldExpression
@@ -938,9 +1826,9 @@ expr.if.chains.or/3 reader
   For example:
 expr.if.chains.or/4 reader
   # let foo = Some(123); # let condition1 = true; # let condition2 = false;
-expr.if.edition2024/1 Rust.Written.conditionsIn
+expr.if.edition2024/1 Rust.Syntax.wrongAsReadAt?, Rust.Written.conditionsIn
   Edition 2024: Before the 2024 edition, let chains are not supported.
-expr.if.edition2024/2 Rust.Written.conditionsIn
+expr.if.edition2024/2 Rust.Syntax.wrongAsReadAt?, Rust.Written.conditionsIn
   That is, the LetChain grammar is not allowed in an `if` expression.
 expr.literal.syntax/1 Rust.Grammar.Reference.Name.LiteralExpression, Rust.Syntax.read
   LiteralExpression -> CHAR_LITERAL | STRING_LITERAL | RAW_STRING_LITERAL |
@@ -1400,6 +2288,10 @@ expr.match.guard.chains.or/4 reader
   # let foo = Some([123]); match foo { Some(xs) if let [x] = xs //
 expr.match.attributes.outer/1 Rust.Written.matchIn
   Outer attributes are allowed on match arms.
+expr.match.attributes.outer/2 Rust.Written.matchIn, Rust.Written.checkedAt
+  The only attributes that have meaning on match arms are `cfg` and the
+expr.match.attributes.inner/1 Rust.Written.innerAttributesOf, Rust.Written.isCompiled
+  Inner attributes are allowed directly after the opening brace of the
 expr.method.syntax/1 Rust.Grammar.Reference.Name.MethodCallExpression, Rust.Syntax.read
   MethodCallExpression -> Expression `.` PathExprSegment `(`CallParams? `)`
 expr.method.intro/1 Rust.Grammar.Reference.Name.MethodCallExpression
@@ -1636,6 +2528,16 @@ ident.keyword/1 Rust.Grammar.Reference.Name.NON_KEYWORD_IDENTIFIER, Rust.Lexer.k
   Identifiers may not be a strict or reserved keyword without the `r#`
 ident.zero-width-chars/1 Rust.Lexer.characters; issue rust-lexical-differences
   Zero width non-joiner (ZWNJ U+200C) and zero width joiner (ZWJ U+200D)
+ident.ascii-limitations/1 Rust.Names.isAscii
+  Identifiers are restricted to the ASCII subset of `XID_Start` and
+ident.ascii-limitations/2 Rust.Names.collectExternCrate
+  * `extern crate` declarations (except the AsClause identifier)
+ident.ascii-limitations/4 Rust.Names.collectModule
+  * Module names loaded from the filesystem without a `path` attribute
+ident.ascii-limitations/5 Rust.Written.wrongByAttributes
+  * `no_mangle` attributed items
+ident.ascii-limitations/6 Rust.Names.collectForeign
+  * Item names in external blocks
 ident.normalization/1 Rust.Lexer.Token.name
   Identifiers are normalized using Normalization Form C (NFC) as defined in
 ident.normalization/2 Rust.Lexer.Token.name
@@ -1648,6 +2550,10 @@ ident.raw.allowed/1 Rust.Grammar.Reference.Name.RAW_IDENTIFIER, Rust.Lexer.ruleO
   Unlike a normal identifier, a raw identifier may be any strict or
 ident.raw.reserved/1 Rust.Lexer.ruleOfReserved, Rust.Lexer.tokenOf
   It is an error to use the RESERVED_RAW_IDENTIFIER token.
+asm.scope.naked_asm/2 Rust.Written.macroIn, Rust.Written.Env.isNaked
+  The `naked_asm!` macro is only allowed in naked functions.
+asm.scope.naked_asm/3 reader
+  # #[cfg(target_arch = "x86_64")] { # #[unsafe(naked)] # extern "C" fn
 input.syntax/1 Rust.Grammar.Reference.Name.CHAR, Rust.Lexer.pieces
   CHAR -> [U+0000-U+D7FF U+E000-U+10FFFF] // a Unicode scalar value
 input.syntax/2 Rust.Grammar.Reference.Name.ASCII, Rust.Lexer.pieces
@@ -1942,6 +2848,24 @@ items.extern-crate.underscore.intro/2 reader
   This may be useful for crates that only need to be linked, but are never
 items.extern-crate.underscore.macro_use/1 Rust.Names.collectExternCrate
   The `macro_use` attribute works as usual and imports the macro names into
+items.extern-crate.no_link.intro/2 reader
+  Note: This is helpful, e.g., when only the macros of a crate are needed.
+items.extern-crate.no_link.intro/3 reader
+  #[no_link] extern crate other_crate; other_crate::some_macro!();
+items.extern-crate.no_link.syntax/1 Rust.Names.builtins, Rust.Names.Form.holds
+  The `no_link` attribute uses the MetaWord syntax.
+items.extern-crate.no_link.allowed-positions/1 Rust.Names.builtins, Rust.Names.Positions.hold; issue rust-where-attributes-stand
+  The `no_link` attribute may only be applied to an `extern crate`
+items.extern-crate.no_link.allowed-positions/2 reader
+  Note: `rustc` ignores use in other positions but lints against it.
+items.extern-crate.no_link.allowed-positions/3 reader
+  This may become an error in the future.
+items.extern-crate.no_link.duplicates/1 Rust.Names.builtins
+  Only the first use of `no_link` on an `extern crate` declaration has
+items.extern-crate.no_link.duplicates/2 reader
+  Note: `rustc` lints against any use following the first.
+items.extern-crate.no_link.duplicates/3 reader
+  This may become an error in the future.
 items.extern.syntax/1 Rust.Grammar.Reference.Name.ExternBlock, Rust.Syntax.read
   ExternBlock -> `unsafe`?[^unsafe-2024] `extern` Abi? `{` InnerAttribute*
 items.extern.syntax/2 Rust.Grammar.Reference.Name.ExternalItem, Rust.Syntax.read
@@ -2136,6 +3060,134 @@ items.extern.variadic.conventions/7 Rust.Syntax.variadicAbis
   - `"sysv64"`
 items.extern.variadic.conventions/8 Rust.Syntax.variadicAbis
   - `"win64"`
+items.extern.attributes.intro/1 head
+  The following attributes control the behavior of external blocks.
+items.extern.attributes.link.syntax/1 Rust.Names.builtins, Rust.Names.Attribute.pairs?
+  It uses the MetaListNameValueStr syntax to specify its inputs.
+items.extern.attributes.link.syntax/2 Rust.Names.wrongLink?
+  The `name` key is the name of the native library to link.
+items.extern.attributes.link.syntax/3 head
+  The `kind` key is an optional value which specifies the kind of library
+items.extern.attributes.link.dylib/1 Rust.Names.wrongLink?
+  - `dylib` — Indicates a dynamic library.
+items.extern.attributes.link.dylib/2 Rust.Names.wrongLink?
+  This is the default if `kind` is not specified.
+items.extern.attributes.link.static/1 Rust.Names.wrongLink?
+  - `static` — Indicates a static library.
+items.extern.attributes.link.framework/1 Rust.Names.wrongLink?
+  - `framework` — Indicates a macOS framework.
+items.extern.attributes.link.framework/2 Rust.Names.wrongLink?
+  This is only valid for macOS targets.
+items.extern.attributes.link.raw-dylib/1 reader
+  - `raw-dylib` — Indicates a dynamic library where the compiler will
+items.extern.attributes.link.raw-dylib/2 Rust.Names.wrongLink?
+  This is only valid for Windows targets.
+items.extern.attributes.link.name-requirement/1 Rust.Names.wrongLink?
+  The `name` key must be included if `kind` is specified.
+items.extern.attributes.link.modifiers/1 Rust.Names.wrongLink?
+  The optional `modifiers` argument is a way to specify linking modifiers
+items.extern.attributes.link.modifiers-syntax/1 Rust.Names.wrongLink?
+  Modifiers are specified as a comma-delimited string with each modifier
+items.extern.attributes.link.modifiers-multiple/1 Rust.Names.wrongLink?
+  Specifying multiple `modifiers` arguments in a single `link` attribute,
+items.extern.attributes.link.modifiers-multiple/2 reader
+  Example: `#[link(name = "mylib", kind = "static", modifiers =
+items.extern.attributes.link.wasm_import_module/1 Rust.Names.builtins, Rust.Names.wrongLink?
+  The `wasm_import_module` key may be used to specify the WebAssembly
+items.extern.attributes.link.wasm_import_module/2 reader
+  The default module name is `env` if `wasm_import_module` is not
+items.extern.attributes.link.wasm_import_module/3 reader
+  #[link(name = "crypto")] unsafe extern { // … } #[link(name =
+items.extern.attributes.link.empty-block/2 reader
+  You can use this to satisfy the linking requirements of extern blocks
+items.extern.attributes.link.modifiers-bundle.allowed-kinds/1 Rust.Names.wrongLink?
+  This modifier is only compatible with the `static` linking kind.
+items.extern.attributes.link.modifiers-bundle.allowed-kinds/2 Rust.Names.wrongLink?
+  Using any other kind will result in a compiler error.
+items.extern.attributes.link.modifiers-bundle.no-effect/1 reader
+  This modifier has no effect when building other targets like executables
+items.extern.attributes.link.modifiers-bundle.default/2 reader
+  More implementation details about this modifier can be found in `bundle`
+items.extern.attributes.link.modifiers-whole-archive.allowed-kinds/1 Rust.Names.wrongLink?
+  This modifier is only compatible with the `static` linking kind.
+items.extern.attributes.link.modifiers-whole-archive.allowed-kinds/2 Rust.Names.wrongLink?
+  Using any other kind will result in a compiler error.
+items.extern.attributes.link.modifiers-whole-archive.default/2 reader
+  More implementation details about this modifier can be found in
+items.extern.attributes.link.modifiers-verbatim.allowed-kinds/1 Rust.Names.wrongLink?
+  This modifier is compatible with all linking kinds.
+items.extern.attributes.link.modifiers-verbatim.default/2 reader
+  More implementation details about this modifier can be found in
+items.extern.attributes.link.kind-raw-dylib.intro/1 reader
+  On Windows, linking against a dynamic library requires that an import
+items.extern.attributes.link.kind-raw-dylib.import/1 reader
+  Specifying `kind = "dylib"` instructs the Rust compiler to link an import
+items.extern.attributes.link.kind-raw-dylib.import/2 reader
+  The linker will then use its normal library resolution logic to find that
+items.extern.attributes.link.kind-raw-dylib.import/3 reader
+  Alternatively, specifying `kind = "raw-dylib"` instructs the compiler to
+items.extern.attributes.link.kind-raw-dylib.platform-specific/1 Rust.Names.wrongLink?
+  `raw-dylib` is only supported on Windows.
+items.extern.attributes.link.kind-raw-dylib.platform-specific/2 Rust.Names.wrongLink?
+  Using it when targeting other platforms will result in a compiler error.
+items.extern.attributes.link.import_name_type.intro/1 reader
+  On x86 Windows, names of functions are "decorated" (i.e., have a specific
+items.extern.attributes.link.import_name_type.intro/2 reader
+  For example, a `stdcall` calling convention function with the name `fn1`
+items.extern.attributes.link.import_name_type.intro/3 reader
+  However, the PE Format does also permit names to have no prefix or be
+items.extern.attributes.link.import_name_type.intro/4 reader
+  Additionally, the MSVC and GNU toolchains use different decorations for
+items.extern.attributes.link.import_name_type.values/1 reader
+  To allow for these differences, when using the `raw-dylib` link kind you
+items.extern.attributes.link.import_name_type.values/2 reader
+  * `decorated`: The function name will be fully-decorated using the MSVC
+items.extern.attributes.link.import_name_type.values/3 reader
+  * `noprefix`: The function name will be decorated using the MSVC
+items.extern.attributes.link.import_name_type.values/4 reader
+  * `undecorated`: The function name will not be decorated.
+items.extern.attributes.link.import_name_type.default/1 reader
+  If the `import_name_type` key is not specified, then the function name
+items.extern.attributes.link.import_name_type.variables/1 reader
+  Variables are never decorated and so the `import_name_type` key has no
+items.extern.attributes.link.import_name_type.platform-specific/1 Rust.Names.wrongLink?
+  The `import_name_type` key is only supported on x86 Windows.
+items.extern.attributes.link.import_name_type.platform-specific/2 Rust.Names.wrongLink?
+  Using it when targeting other platforms will result in a compiler error.
+items.extern.attributes.link_name.intro/2 reader
+  unsafe extern "C" { #[link_name = "actual_symbol_name"] safe fn
+items.extern.attributes.link_name.syntax/1 Rust.Names.builtins, Rust.Names.Form.holds
+  The `link_name` attribute uses the MetaNameValueStr syntax.
+items.extern.attributes.link_name.invalid-names/1 Rust.Names.isSymbol, Rust.Names.wrongValue?
+  The symbol name must not be the empty string or contain any `U+0000`
+items.extern.attributes.link_name.allowed-positions/1 Rust.Names.builtins, Rust.Names.Positions.hold; issue rust-where-attributes-stand
+  The `link_name` attribute may only be applied to a function or static
+items.extern.attributes.link_name.allowed-positions/2 reader
+  Note: `rustc` ignores use in other positions but lints against it.
+items.extern.attributes.link_name.allowed-positions/3 reader
+  This may become an error in the future.
+items.extern.attributes.link_name.duplicates/2 reader
+  Note: `rustc` lints against any use following the first with a
+items.extern.attributes.link_name.duplicates/3 reader
+  This may become an error in the future.
+items.extern.attributes.link_name.link_ordinal/1 Rust.Written.wrongByAttributes
+  The `link_name` attribute may not be used with the `link_ordinal`
+items.extern.attributes.link_ordinal.intro/1 Rust.Names.builtins, Rust.Names.wrongValue?; issue rust-inputs-of-attributes
+  The `link_ordinal` attribute can be applied on declarations inside an
+items.extern.attributes.link_ordinal.intro/2 reader
+  An ordinal is a unique number per symbol exported by a dynamic library on
+items.extern.attributes.link_ordinal.intro/3 reader
+  Warning: `link_ordinal` should only be used in cases where the ordinal of
+items.extern.attributes.link_ordinal.intro/4 reader
+  # #[cfg(all(windows, target_arch = "x86"))] #[link(name = "exporter",
+items.extern.attributes.link_ordinal.allowed-kinds/1 Rust.Written.wrongByAttributes; issue rust-inputs-of-attributes
+  This attribute is only used with the `raw-dylib` linking kind.
+items.extern.attributes.link_ordinal.allowed-kinds/2 Rust.Written.wrongByAttributes; issue rust-inputs-of-attributes
+  Using any other kind will result in a compiler error.
+items.extern.attributes.link_ordinal.exclusive/1 Rust.Written.wrongByAttributes
+  Using this attribute with the `link_name` attribute will result in a
+items.extern.attributes.fn-parameters/1 Rust.Names.wrongAttributes; issue rust-attributes-of-parameters
+  Attributes on extern function parameters follow the same rules and
 items.fn.syntax/1 Rust.Grammar.Reference.Name.Function, Rust.Syntax.read
   Function -> FunctionQualifiers `fn` IDENTIFIER GenericParams? `(`
 items.fn.syntax/2 Rust.Grammar.Reference.Name.FunctionQualifiers, Rust.Syntax.read
@@ -2294,7 +3346,7 @@ items.fn.async.desugar-brief/3 reader
   is roughly equivalent to:
 items.fn.async.desugar-brief/4 reader
   # use std::future::Future; // Desugared fn example<'a>(x: &'a str) ->
-items.fn.async.edition2018/1 Rust.Written.wrongFunction
+items.fn.async.edition2018/1 Rust.Syntax.wrongAsReadAt?, Rust.Written.wrongFunction
   Edition 2018: Async functions are only available beginning with Rust
 items.fn.async.safety.intro/1 Rust.Grammar.Reference.Name.FunctionQualifiers
   It is legal to declare a function that is both async and unsafe.
@@ -2342,6 +3394,52 @@ items.fn.c-variadic.const/1 Rust.Written.wrongFunction
   A C-variadic function cannot be `const`.
 items.fn.c-variadic.const/2 reader
   const unsafe extern "C" fn f(ap: ...) {} // ERROR: Cannot be `const`.
+items.fn.attributes.intro/1 Rust.Names.collectWith
+  Outer attributes are allowed on functions.
+items.fn.attributes.intro/2 Rust.Names.attributesInBody, Rust.Names.collectOne
+  Inner attributes are allowed directly after the `{` inside its body
+items.fn.attributes.intro/3 reader
+  This example shows an inner attribute on a function.
+items.fn.attributes.intro/4 reader
+  The function is documented with just the word "Example".
+items.fn.attributes.intro/5 reader
+  fn documented() { #![doc = "Example"] }
+items.fn.attributes.intro/6 reader
+  Note: Except for lints, it is idiomatic to only use outer attributes on
+items.fn.attributes.builtin-attributes/1 head
+  The attributes that have meaning on a function are:
+items.fn.attributes.builtin-attributes/2 Rust.Names.active
+  - `cfg_attr`
+items.fn.attributes.builtin-attributes/3 Rust.Names.active
+  - `cfg`
+items.fn.attributes.builtin-attributes/4 Rust.Names.builtins
+  - `cold`
+items.fn.attributes.builtin-attributes/5 Rust.Names.builtins
+  - `deprecated`
+items.fn.attributes.builtin-attributes/6 Rust.Names.builtins
+  - `doc`
+items.fn.attributes.builtin-attributes/7 Rust.Names.builtins
+  - `export_name`
+items.fn.attributes.builtin-attributes/8 Rust.Names.builtins
+  - `inline`
+items.fn.attributes.builtin-attributes/9 Rust.Names.builtins
+  - `link_section`
+items.fn.attributes.builtin-attributes/10 Rust.Names.builtins
+  - `must_use`
+items.fn.attributes.builtin-attributes/11 Rust.Names.builtins
+  - `no_mangle`
+items.fn.attributes.builtin-attributes/12 Rust.Names.lintAttributes, Rust.Names.wrongAttributes
+  - Lint check attributes
+items.fn.attributes.builtin-attributes/14 Rust.Names.builtins
+  - Testing attributes
+items.fn.param-attributes.intro/1 Rust.Names.wrongAttributes, Rust.Written.checkedOnes; issue rust-attributes-of-parameters
+  Outer attributes are allowed on function parameters and the permitted
+items.fn.param-attributes.intro/2 reader
+  fn len( #[cfg(windows)] slice: &[u16], #[cfg(not(windows))] slice: &[u8],
+items.fn.param-attributes.parsed-attributes/2 reader
+  For example, the following code defines an inert `some_inert_attribute`
+items.fn.param-attributes.parsed-attributes/3 reader
+  #[some_proc_macro_attribute] fn foo_oof(#[some_inert_attribute] arg: u8)
 items.generics.syntax/1 Rust.Grammar.Reference.Name.GenericParams, Rust.Syntax.read
   GenericParams -> `<` ( GenericParam (`,` GenericParam)* `,`? )? `>`
 items.generics.syntax/2 Rust.Grammar.Reference.Name.GenericParam, Rust.Syntax.read
@@ -2732,9 +3830,9 @@ items.traits.safety.intro/3 Rust.Written.wrongImplementation
   The trait implementation must also begin with the `unsafe` keyword.
 items.traits.safety.intro/4 reader
   `Sync` and `Send` are examples of unsafe traits.
-items.traits.params.patterns-no-body/1 Rust.Written.isNameOnly
+items.traits.params.patterns-no-body/1 Rust.Syntax.isNameOnly
   Parameters in associated functions without a body only allow IDENTIFIER
-items.traits.params.patterns-no-body/2 Rust.Written.isNameOnly
+items.traits.params.patterns-no-body/2 Rust.Syntax.isNameOnly
   `mut` IDENTIFIER is currently allowed, but it is deprecated and will
 items.traits.params.patterns-no-body/3 reader
   trait T { fn f1(&self); fn f2(x: Self, _: i32); }
@@ -2750,17 +3848,17 @@ items.traits.params.pattern-required.edition2018/2 Rust.Syntax.ruleOf
   // 2015 Edition trait T { fn f(i32); // OK: parameter identifiers are not
 items.traits.params.pattern-required.edition2018/3 Rust.Syntax.ruleOf
   Beginning in the 2018 edition, patterns are no longer optional.
-items.traits.params.restriction-patterns.edition2018/1 Rust.Written.wrongFunction
+items.traits.params.restriction-patterns.edition2018/1 Rust.Syntax.isOldPattern, Rust.Syntax.wrongAsReadAt?
   Edition 2018: Prior to the 2018 edition, parameters in associated
-items.traits.params.restriction-patterns.edition2018/2 Rust.Written.wrongFunction
+items.traits.params.restriction-patterns.edition2018/2 Rust.Syntax.isOldPattern
   * IDENTIFIER
-items.traits.params.restriction-patterns.edition2018/3 Rust.Written.wrongFunction
+items.traits.params.restriction-patterns.edition2018/3 Rust.Syntax.isOldPattern
   * `mut` IDENTIFIER
-items.traits.params.restriction-patterns.edition2018/4 Rust.Written.wrongFunction
+items.traits.params.restriction-patterns.edition2018/4 Rust.Syntax.isOldPattern
   * `_`
-items.traits.params.restriction-patterns.edition2018/5 Rust.Written.wrongFunction
+items.traits.params.restriction-patterns.edition2018/5 Rust.Syntax.isOldPattern
   * `&` IDENTIFIER
-items.traits.params.restriction-patterns.edition2018/6 Rust.Written.wrongFunction
+items.traits.params.restriction-patterns.edition2018/6 Rust.Syntax.isOldPattern
   * `&&` IDENTIFIER
 items.traits.params.restriction-patterns.edition2018/7 reader
   // 2015 Edition trait T { fn f1((a, b): (i32, i32)) {} // ERROR: pattern
@@ -3436,7 +4534,7 @@ macro-ambiguity.examples-of-valid-and-invalid-matchers/9 reader
   * `($($e:expr)*)` : illegal, because expr NTs are not in FOLLOW(expr NT).
 macro.decl.syntax/1 Rust.Grammar.Reference.Name.MacroRulesDefinition, Rust.Syntax.read
   MacroRulesDefinition -> `macro_rules` `!` IDENTIFIER MacroRulesDef
-macro.decl.syntax/2 Rust.Grammar.Reference.Name.MacroRulesDef, Rust.Syntax.read
+macro.decl.syntax/2 Rust.Syntax.ruleOf, Rust.Macro.define; issue rust-what-is-not-compiled
   MacroRulesDef -> `(` MacroRules `)` `;` | `[` MacroRules `]` `;` | `{`
 macro.decl.syntax/3 Rust.Grammar.Reference.Name.MacroRules, Rust.Syntax.read
   MacroRules -> MacroRule ( `;` MacroRule )* `;`?
@@ -3662,6 +4760,18 @@ macro.decl.scope.macro_use.intro/2 reader
   #[macro_use] mod inner { macro_rules! m { () => {}; } } m!();
 macro.decl.scope.macro_use.intro/3 reader
   #[macro_use] extern crate log;
+macro.decl.scope.macro_use.syntax/1 Rust.Names.wrongBuiltin
+  When used on modules, the `macro_use` attribute uses the MetaWord syntax.
+macro.decl.scope.macro_use.syntax/2 Rust.Names.builtins, Rust.Names.Form.holds
+  When used on `extern crate`, it uses the MetaWord and MetaListIdents
+macro.decl.scope.macro_use.syntax/3 reader
+  For more on how these syntaxes may be used, see
+macro.decl.scope.macro_use.allowed-positions/1 Rust.Names.builtins, Rust.Names.Positions.hold; issue rust-where-attributes-stand
+  The `macro_use` attribute may be applied to modules or `extern crate`.
+macro.decl.scope.macro_use.allowed-positions/2 reader
+  Note: `rustc` ignores use in other positions but lints against it.
+macro.decl.scope.macro_use.allowed-positions/3 reader
+  This may become an error in the future.
 macro.decl.scope.macro_use.extern-crate-self/1 Rust.Names.collectExternCrate
   The `macro_use` attribute may not be used on `extern crate self`.
 macro.decl.scope.macro_use.duplicates/1 Rust.Names.collectExternCrate
@@ -3712,6 +4822,20 @@ macro.decl.scope.macro_export.intro/1 Rust.Names.defineMacro
   The `macro_export` attribute exports the macro from the crate and makes
 macro.decl.scope.macro_export.intro/2 reader
   self::m!(); // ^^^^ OK: Path-based lookup finds `m` in the current
+macro.decl.scope.macro_export.syntax/1 Rust.Names.builtins, Rust.Names.Form.holds
+  The `macro_export` attribute uses the MetaWord and MetaListIdents
+macro.decl.scope.macro_export.syntax/2 Rust.Names.defineMacro
+  With the MetaListIdents syntax, it accepts a single `local_inner_macros`
+macro.decl.scope.macro_export.allowed-positions/1 Rust.Names.builtins, Rust.Names.Positions.hold; issue rust-where-attributes-stand
+  The `macro_export` attribute may be applied to `macro_rules` definitions.
+macro.decl.scope.macro_export.allowed-positions/2 reader
+  Note: `rustc` ignores use in other positions but lints against it.
+macro.decl.scope.macro_export.allowed-positions/3 reader
+  This may become an error in the future.
+macro.decl.scope.macro_export.duplicates/1 Rust.Names.defineMacro
+  Only the first use of `macro_export` on a macro has effect.
+macro.decl.scope.macro_export.duplicates/2 reader
+  Note: `rustc` lints against any use following the first.
 macro.decl.scope.macro_export.path-based/1 Rust.Names.defineMacro
   By default, macros only have textual scope and cannot be resolved by
 macro.decl.scope.macro_export.path-based/2 Rust.Names.defineMacro
@@ -4284,6 +5408,10 @@ names.preludes.std.module/3 reader
   Note: `std::prelude::rust_2015` and `std::prelude::rust_2018` have the
 names.preludes.std.module/4 reader
   `core::prelude::rust_2015` and `core::prelude::rust_2018` have the same
+names.preludes.std.module/5 reader
+  Note: When one of `core::panic!` or `std::panic!` is brought into scope
+names.preludes.std.module/6 reader
+  The user-written glob import takes precedence to resolve this ambiguity.
 names.preludes.std.module/7 reader
   For details, see names.resolution.expansion.imports.ambiguity.panic-hack.
 names.preludes.extern.intro/1 Rust.Names.collectExternCrate, Rust.Names.loadCrate
@@ -4318,6 +5446,14 @@ names.preludes.extern.no_std.intro/5 reader
   Warning: Using `no_std` does not prevent the standard library from being
 names.preludes.extern.no_std.intro/6 Rust.Names.collectExternCrate
   It is still valid to write `extern crate std` in the crate or in one of
+names.preludes.extern.no_std.syntax/1 Rust.Names.builtins, Rust.Names.Form.holds
+  The `no_std` attribute uses the MetaWord syntax.
+names.preludes.extern.no_std.allowed-positions/1 issue rust-where-attributes-stand
+  The `no_std` attribute may only be applied to the crate root.
+names.preludes.extern.no_std.duplicates/1 Rust.Names.builtins
+  The `no_std` attribute may be used any number of times on a form.
+names.preludes.extern.no_std.duplicates/2 reader
+  Note: `rustc` lints against any use following the first.
 names.preludes.extern.no_std.module/1 Rust.Names.loadCrate
   The `no_std` attribute changes the standard library prelude to use the
 names.preludes.extern.no_std.edition2018/1 Rust.Names.loadCrate
@@ -4362,6 +5498,18 @@ names.preludes.no_implicit_prelude.intro/1 Rust.Names.collectModule, Rust.Names.
   The `no_implicit_prelude` attribute is used to prevent implicit preludes
 names.preludes.no_implicit_prelude.intro/2 reader
   // The attribute can be applied to the crate root to affect // all
+names.preludes.no_implicit_prelude.syntax/1 Rust.Names.builtins, Rust.Names.Form.holds
+  The `no_implicit_prelude` attribute uses the MetaWord syntax.
+names.preludes.no_implicit_prelude.allowed-positions/1 Rust.Names.builtins, Rust.Names.Positions.hold; issue rust-where-attributes-stand
+  The `no_implicit_prelude` attribute may only be applied to the crate or
+names.preludes.no_implicit_prelude.allowed-positions/2 reader
+  Note: `rustc` ignores use in other positions but lints against it.
+names.preludes.no_implicit_prelude.allowed-positions/3 reader
+  This may become an error in the future.
+names.preludes.no_implicit_prelude.duplicates/1 Rust.Names.builtins
+  The `no_implicit_prelude` attribute may be used any number of times on a
+names.preludes.no_implicit_prelude.duplicates/2 reader
+  Note: `rustc` lints against any use following the first.
 names.preludes.no_implicit_prelude.excluded-preludes/1 Rust.Names.World.followHead
   The `no_implicit_prelude` attribute prevents the standard library
 names.preludes.no_implicit_prelude.implicitly-imported-macros/1 Rust.Names.macrosWithoutPrelude
@@ -4616,6 +5764,14 @@ notation.grammar.visualizations/1 reader
   Below each grammar block is a button to toggle the display of a syntax
 notation.grammar.visualizations/2 reader
   A square element is a non-terminal rule, and a rounded rectangle is a
+panic.panic_handler.allowed-positions/2 reader
+  Note: The `PanicInfo` struct contains information about the location of
+panic.panic_handler.unique/1 Rust.Names.World.wrongInAttributed
+  There must be a single `panic_handler` function in the dependency graph.
+panic.panic_handler.unique/2 reader
+  Below is shown a `panic_handler` function that logs the panic message and
+panic.panic_handler.unique/3 reader
+  #![no_std] use core::fmt::{self, Write}; use core::panic::PanicInfo;
 paths.intro/1 reader
   A path is a sequence of one or more path segments separated by `::`
 paths.intro/2 reader
@@ -4978,7 +6134,7 @@ patterns.range.constraint-slice/1 Rust.Written.itemsIn
   RangeFromPattern cannot be used as a top-level pattern for subpatterns in
 patterns.range.constraint-slice/2 reader
   For example, the pattern `[1.., _]` is not a valid pattern.
-patterns.range.edition2021/1 Rust.Syntax.ruleOf
+patterns.range.edition2021/1 Rust.Written.rangeIn; issue rust-what-is-not-compiled
   Edition 2021: Before the 2021 edition, range patterns with both a lower
 patterns.ref.syntax/1 Rust.Grammar.Reference.Name.ReferencePattern, Rust.Syntax.read
   ReferencePattern -> (`&`|`&&`) `mut`? PatternWithoutModernRange
@@ -5082,6 +6238,62 @@ patterns.precedence/5 reader
   | B(..)` will result in an error that `x` is not bound in all patterns.
 patterns.precedence/6 reader
   `&A(x) | B(x)` will result in a type mismatch between `x` in the
+macro.proc.proc_macro.syntax/1 Rust.Names.builtins, Rust.Names.Form.holds
+  The `proc_macro` attribute uses the MetaWord syntax.
+macro.proc.proc_macro.duplicates/1 Rust.Names.builtins, Rust.Names.wrongAttributes
+  The `proc_macro` attribute may only be specified once on a function.
+macro.proc.derive.syntax/1 head
+  The syntax for the `proc_macro_derive` attribute is:
+macro.proc.derive.syntax/2 Rust.Grammar.Reference.Name.ProcMacroDeriveAttribute, Rust.Names.Form.holds
+  @root ProcMacroDeriveAttribute -> `proc_macro_derive` `(` DeriveMacroName
+macro.proc.derive.syntax/3 Rust.Grammar.Reference.Name.DeriveMacroName, Rust.Names.Form.holds
+  DeriveMacroName -> IDENTIFIER
+macro.proc.derive.syntax/4 Rust.Grammar.Reference.Name.DeriveMacroAttributes, Rust.Names.Form.holds
+  DeriveMacroAttributes -> `attributes` `(` ( IDENTIFIER (`,` IDENTIFIER)*
+macro.proc.derive.duplicates/1 Rust.Names.builtins, Rust.Names.wrongAttributes
+  The `proc_macro_derive` attribute may be used only once on a function.
+macro.proc.attribute.syntax/1 Rust.Names.builtins, Rust.Names.Form.holds
+  The `proc_macro_attribute` attribute uses the MetaWord syntax.
+macro.proc.attribute.duplicates/1 Rust.Names.builtins, Rust.Names.wrongAttributes
+  The `proc_macro_attribute` attribute may only be specified once on a
+runtime.intro/1 head
+  This section documents features that define some aspects of the Rust
+runtime.global_allocator.intro/2 reader
+  use core::alloc::{GlobalAlloc, Layout}; use std::alloc::System; struct
+runtime.global_allocator.syntax/1 Rust.Names.builtins, Rust.Names.Form.holds
+  The `global_allocator` attribute uses the MetaWord syntax.
+runtime.global_allocator.duplicates/1 Rust.Names.builtins, Rust.Names.wrongAttributes
+  The `global_allocator` attribute may only be used once on an item.
+runtime.global_allocator.single/1 Rust.Names.World.wrongInAttributed
+  The `global_allocator` attribute may only be used once in the crate
+runtime.global_allocator.stdlib/1 Rust.Names.attributeMacros, Rust.Names.goOnWith
+  The `global_allocator` attribute is exported from the standard library
+runtime.windows_subsystem.intro/1 reader
+  The `windows_subsystem` attribute sets the subsystem when linking on a
+runtime.windows_subsystem.intro/2 reader
+  #![windows_subsystem = "windows"]
+runtime.windows_subsystem.syntax/1 Rust.Names.builtins, Rust.Names.Form.holds
+  The `windows_subsystem` attribute uses the MetaNameValueStr syntax.
+runtime.windows_subsystem.syntax/2 Rust.Names.wrongValue?
+  Accepted values are `"console"` and `"windows"`.
+runtime.windows_subsystem.allowed-positions/1 issue rust-where-attributes-stand
+  The `windows_subsystem` attribute may only be applied to the crate root.
+runtime.windows_subsystem.duplicates/1 Rust.Names.builtins
+  Only the first use of `windows_subsystem` has effect.
+runtime.windows_subsystem.duplicates/2 reader
+  Note: `rustc` lints against any use following the first.
+runtime.windows_subsystem.duplicates/3 reader
+  This may become an error in the future.
+runtime.windows_subsystem.ignored/1 reader
+  The `windows_subsystem` attribute is ignored on non-Windows targets and
+runtime.windows_subsystem.console/1 reader
+  The `"console"` subsystem is the default.
+runtime.windows_subsystem.console/2 reader
+  If a console process is run from an existing console then it will be
+runtime.windows_subsystem.windows/1 reader
+  The `"windows"` subsystem will run detached from any existing console.
+runtime.windows_subsystem.windows/2 reader
+  Note: The `"windows"` subsystem is commonly used by GUI applications that
 shebang.intro/1 reader
   A shebang is an optional line that is typically used in Unix-like systems
 shebang.syntax/1 Rust.Grammar.Reference.Name.SHEBANG, Rust.Lexer.pieces
@@ -5146,8 +6358,10 @@ statement.expr.restriction-semicolon/1 Rust.Grammar.Reference.Name.ExpressionSta
   An expression that consists of only a block expression or control flow
 statement.expr.restriction-semicolon/2 Rust.Syntax.beginsStatement, Rust.Syntax.grow; issue rust-blocks-that-end-statements
   This can cause an ambiguity between it being parsed as a standalone
-statement.attribute/1 Rust.Written.attributedStatement
+statement.attribute/1 Rust.Written.gather, Rust.Written.isCompiled
   Statements accept outer attributes.
+statement.attribute/2 Rust.Written.gather, Rust.Names.wrongAttributes
+  The attributes that have meaning on a statement are `cfg`, and the lint
 lex.token.syntax/1 Rust.Grammar.Reference.Name.Token, Rust.Lexer.pieces
   Token -> RESERVED_TOKEN | RAW_IDENTIFIER | CHAR_LITERAL | STRING_LITERAL
 lex.token.intro/1 Rust.Grammar.Reference.Name.Token
@@ -5630,6 +6844,60 @@ bound.use/1 Rust.Written.wrongBounds?
   Certain bounds lists may include a `use<..>` bound to control which
 bound.use/2 reader
   See precise capturing for more details.
+layout.repr.kinds/1 head
+  The possible representations for a type are:
+layout.repr.kinds/2 Rust.Names.reprOf
+  - `Rust` (default)
+layout.repr.kinds/3 Rust.Names.reprOf
+  - `C`
+layout.repr.kinds/4 Rust.Names.reprOf
+  - The primitive representations
+layout.repr.kinds/5 Rust.Names.reprOf
+  - `transparent`
+layout.repr.attribute/1 Rust.Names.reprOf, Rust.Names.wrongReprs
+  The representation of a type can be changed by applying the `repr`
+layout.repr.attribute/2 reader
+  The following example shows a struct with a `C` representation.
+layout.repr.attribute/3 reader
+  #[repr(C)] struct ThreeInts { first: i16, second: i8, third: i32 }
+layout.repr.align-packed/4 reader
+  // Default representation, alignment lowered to 2. #[repr(packed(2))]
+layout.repr.align-packed/5 reader
+  Note: As a consequence of the representation being an attribute on the
+layout.repr.align-packed/6 reader
+  Any two types with the same name have the same representation.
+layout.repr.align-packed/7 reader
+  For example, `Foo<Bar>` and `Foo<Baz>` both have the same representation.
+layout.repr.c.constraint/1 Rust.Names.wrongRepr?
+  This representation can be applied to structs, unions, and enums.
+layout.repr.c.constraint/2 Rust.Written.wrongByAttributes
+  The exception is zero-variant enums for which the `C` representation is
+layout.repr.primitive.intro/1 Rust.Names.reprOf
+  The primitive representations are the representations with the same names
+layout.repr.primitive.intro/2 Rust.Names.reprOf
+  That is: `u8`, `u16`, `u32`, `u64`, `u128`, `usize`, `i8`, `i16`, `i32`,
+layout.repr.primitive.constraint/2 Rust.Written.wrongByAttributes; issue rust-representations
+  It is an error for zero-variant enums to have a primitive representation.
+layout.repr.primitive.constraint/3 issue rust-representations
+  Combining two primitive representations together is an error.
+layout.repr.alignment.constraint-alignment/1 Rust.Names.reprOf
+  The alignment is specified as an integer parameter in the form of
+layout.repr.alignment.constraint-alignment/2 Rust.Names.reprOf
+  The alignment value must be a power of two from 1 up to 2^29.
+layout.repr.alignment.constraint-alignment/3 Rust.Names.reprOf
+  For `packed`, if no value is given, as in `#[repr(packed)]`, then the
+layout.repr.alignment.constraint-exclusive/1 Rust.Names.wrongRepr?; issue rust-representations
+  The `align` and `packed` modifiers cannot be applied on the same type and
+layout.repr.alignment.constraint-exclusive/2 issue rust-representations
+  `align` and `packed` may only be applied to the `Rust` and `C`
+layout.repr.alignment.enum/3 reader
+  Note: References to unaligned fields are not allowed because it is
+layout.repr.alignment.enum/4 reader
+  When fields are unaligned due to an alignment modifier, consider the
+layout.repr.alignment.enum/5 reader
+  #[repr(packed)] struct Packed { f1: u8, f2: u16, } let mut e = Packed {
+layout.repr.transparent.constraint-exclusive/1 Rust.Names.wrongRepr?
+  Because this representation delegates type layout to another type, it
 type.kinds/1 reader
   The list of types is:
 type.kinds/2 reader

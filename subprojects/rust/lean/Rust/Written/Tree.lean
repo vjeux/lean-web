@@ -213,7 +213,10 @@ inductive ExprIs where
   /-- The offset of a field in a type, by the names that lead to it (core::mem::offset_of). -/
   | offsetOf (type : Ty) (fields : List Ident)
   | ascribed (of : Expr) (type : Ty)
-  | asm (own : List Word)
+  /-- `asm!`, or `naked_asm!`. -/
+  | asm (isNaked : Bool) (own : List Word)
+  /-- What a macro has written under a `cfg` that is false. -/
+  | absent
   /-- `unsafe` binders of the library, whose values are those of the type behind them. -/
   | wrapBinder (of : Expr) (type : Option Ty)
   | unwrapBinder (of : Expr) (type : Option Ty)

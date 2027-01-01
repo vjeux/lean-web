@@ -32,13 +32,13 @@ def panicOf (name : String) (edition : Edition) : String :=
   let year := if edition.isFrom .e2021 then "2021" else "2015"
   if name == "unreachable" then s!"$crate::panic::unreachable_{year}!($all)" else s!"$crate::panic::panic_{year}!($all)"
 
-/-- Expand an invocation in a body: its macro is found as everywhere (names.resolution.expansion.macros), now that all items are there. -/
-def expand (env : Env) (path : Names.Path) (words : List Word) (offset : Nat) (fragment : Macro.Fragment := .expr) : L Expanded := do
+/-- Expand an invocation in a body: its macro is found as everywhere (names.resolution.expansion.macros), now that all items are there. What it writes is read as the production `n`. -/
+def expand (env : Env) (path : Names.Path) (words : List Word) (offset : Nat) (n : Name := .Expression) : L Expanded := do
   let outer := env.outer.getD offset
   let crate ← crateAt env
   if recursionLimit crate.attributes ≤ env.depth then wrong "attributes.limits.recursion_limit.intro" outer
-  match ← (seek env.module env.scope path false : M Sought) with
-  | .wait => wrong "names.resolution.expansion.unresolved-invocations" outer
+  match ← (seek env.module env.scope path : M Sought) with
+  | .wait | .language _ => wrong "names.resolution.expansion.unresolved-invocations" outer
   | .found id =>
     let expansion ← (newExpansion env.expansion : M Nat)
     let world ← getThe World
@@ -51,10 +51,17 @@ def expand (env : Env) (path : Names.Path) (words : List Word) (offset : Nat) (f
     match definition.body with
     | .rules rules =>
       let mark ← (newMarks id expansion (marksOfRules rules.rules) : M (Nat → Nat))
-      match rules.expand grammar words mark with
+      match rules.expand grammar words mark (if crate.isLibrary then fun _ => none else wrongAsRead? (world.editionOf · env.module) false) with
       | .ok out => return .words out grammar env
       | .error (rule, _) => wrong rule outer
-    | .builtin "cfg_select" => return .words (← (ofChecked (select grammar crate.options outer fragment (words.length + 1) words) : M (List Word))) grammar env
+    | .builtin "cfg_select" =>
+      let grammar ← (grammarAt ((path.names.getLast?.map (·.mark)).getD 0) env.module : M Ready.Grammar)
+      let isValid (words : List Word) : Bool :=
+        /- Only a lint refuses a semicolon behind an expression (`docs/spec-issues/rust-macros-as-statements.md`). -/
+        let words := if n == .Expression && 1 < words.length && (words.getLast?).any (·.hasText ";") then words.dropLast else words
+        /- Nothing is fine between statements, where the production asks for one. -/
+        (n == .Statements && words.isEmpty) || (read grammar n words.toArray).toOption.any fun tree => (wrongAsRead? (world.editionOf · env.module) false tree).isNone
+      return .words (← (ofChecked (select grammar crate.options outer isValid words) : M (List Word))) grammar env
     | .builtin name =>
       if ["core_panic", "std_panic", "unreachable"].contains name then
         let edition := world.editionOf ((path.names.head?.map (·.mark)).getD 0) env.module
@@ -64,7 +71,11 @@ def expand (env : Env) (path : Names.Path) (words : List Word) (offset : Nat) (f
 /-- Read what a macro has written as one production. What stands behind it is an error, and so is nothing at all. -/
 def readAs (env : Env) (grammar : Ready.Grammar) (n : Name) (words : List Word) : L Node := do
   match read grammar n words.toArray with
-  | .ok tree => return tree
+  | .ok tree =>
+    if !(← crateAt env).isLibrary then
+      let world ← getThe World
+      if let some (rule, _) := wrongAsRead? (world.editionOf · env.module) false tree then wrong rule (env.outer.getD 0)
+    return tree
   | .error i =>
     (modify fun world => { world with broken := (words, i) } : M Unit)
     wrong (unit n) (env.outer.getD 0)
@@ -84,7 +95,17 @@ def attributesAt (env : Env) (tree : Node) : L (Option (List Attribute)) := do
     let grammar ← (grammarOfModule env.module : M Ready.Grammar)
     (ofChecked (active grammar (← crateAt env).options all) : M (Option (List Attribute)))
 
+/-- The same, and what is wrong with those that are left is looked at later. -/
+def checkedAt (env : Env) (target : Target) (tree : Node) (around : List Attribute := []) : L (Option (List Attribute)) := do
+  let found ← attributesAt env tree
+  if let some these := found then (checkAttributes env.module env.scope target around these : M Unit)
+  return found
+
 /-- The parts that are compiled. -/
 def those (env : Env) (trees : List Node) : L (List Node) := trees.filterM fun tree => return (← attributesAt env tree).isSome
+
+/-- The same with their attributes looked at. -/
+def checkedOnes (env : Env) (target : Target) (trees : List Node) (around : List Attribute := []) : L (List Node) :=
+  trees.filterM fun tree => return (← checkedAt env target tree around).isSome
 
 end Rust.Written

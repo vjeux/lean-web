@@ -166,7 +166,7 @@ def structIn (env : Env) (tree : Node) : L Pat := do
   let place := env.at tree
   let path ← valuePath go env .type ((partsOf tree).headD tree)
   let elements := (part? .StructPatternElements tree).getD (.node .StructPatternElements [])
-  let fields ← those env (((part? .StructPatternFields elements).map (partsNamed .StructPatternField)).getD [])
+  let fields ← checkedOnes env .patternField (((part? .StructPatternFields elements).map (partsNamed .StructPatternField)).getD [])
   let fields ← fields.mapM fun field => do
     let at' := env.at field
     let plain := (partsOf field).filter fun part => !isA .OuterAttribute part
@@ -181,6 +181,10 @@ def structIn (env : Env) (tree : Node) : L Pat := do
 
 def rangeIn (env : Env) (tree : Node) : L Pat := do
   let place := env.at tree
+  /- "Before the 2021 edition, range patterns with both a lower and upper bound may also be written using `...` in place of `..=`, with the same meaning." (patterns.range.edition2021) From then on it's
+  "semantically invalid" (patterns.syntax), so that one that isn't compiled is none that's wrong. -/
+  let sign := (partsOf tree).findSome? fun part => (wordOf? part).bind fun word => if word.hasText "..." then some word.mark else none
+  if let some mark := sign then if ((← getThe World).editionOf mark env.module).isFrom .e2021 then wrong "patterns.range.edition2021" place
   let bounds ← (partsNamed .RangePatternBound tree).mapM (boundIn go env)
   return .mk place <| match tree, bounds with
     | .node .RangeExclusivePattern _, [from', to] => .range (some from') (some to) false
@@ -217,7 +221,7 @@ def patternIn (env : Env) (tree : Node) : L Pat := do
   | .node .PathPattern _ => return .mk place (.path (← valuePath go env .value tree))
   | .node .MacroInvocation _ =>
     let (path, words) := invocationOf tree
-    match ← expand env path words place with
+    match ← expand env path words place .Pattern with
     | .words all grammar env => go.pattern env (← readAs env grammar .Pattern all)
     | .builtin name _ _ => missing s!"macro.invocation.intro: {name}!" place
   | .node .BuiltinSyntax parts =>

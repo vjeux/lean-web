@@ -12,21 +12,54 @@
 # of what came after that version (spec 004 FR16). It is written by hand, and stays as long as the
 # run says the same.
 
+run attributes
 run bodies
 run cfg
 run items
 run macros
 run names
+run removed
+
+fail: "ok" in place of "asm.operand-type.naked_asm-restriction"
+  attributes/more-naked-operand
+  attributes/naked-param-used
+
+fail: "ok" in place of "asm.options.naked_asm-restriction"
+  attributes/more-naked-options-wrong
+
+fail: "ok" in place of "asm.ts-args.one-or-more"
+  attributes/last-naked-none
+
+fail: "ok" in place of "const-eval.const-expr.const-context"
+  attributes/asm-const
+  attributes/asm-const-block
+  attributes/asm-length
+  attributes/asm-static
+
+fail: "ok" in place of "const-eval.const-fn.body-restriction"
+  attributes/asm-const-fn
+  attributes/naked-const-fn
 
 fail: "ok" in place of "dynamic-sized.struct-field"
   items/bounds-impl-only-relaxed
 
+fail: "ok" in place of "entities-and-resolution.fls_nm06mru40tyg"
+  bodies/await-2015
+
 fail: "ok" in place of "expr.block.value-no-trailing-expr"
+  attributes/cfg-tail-before
+  attributes/inner-cfg-block-tail
   bodies/tail-semi
 
 fail: "ok" in place of "expr.struct.field.union-constraint"
   bodies/union-expr-none
   bodies/union-expr-two
+
+fail: "ok" in place of "expressions.fls_jTMQa6AJSMpE"
+  attributes/cfg-fragment-arg
+  attributes/cfg-written-arg
+  attributes/cfg-written-inner
+  attributes/variadic-pointer-cfg-call
 
 fail: "ok" in place of "expressions.fls_pivpdyr4seez"
   bodies/struct-expr-missing
@@ -54,10 +87,17 @@ fail: "ok" in place of "items.generics.const.variance"
 fail: "ok" in place of "items.impl.generics.constrain"
   items/gen-impl-unconstrained
 
+fail: "ok" in place of "items.impl.trait.coherence.intro"
+  attributes/last-two-default-derive
+  attributes/sderive-3
+
 fail: "ok" in place of "items.traits.supertraits.decl"
   items/trait-own-super
   items/trait-own-super-self
   items/trait-own-super-where
+
+fail: "ok" in place of "layout.repr.transparent.constraint-field"
+  attributes/srepr-22
 
 fail: "ok" in place of "names.scopes.associated-items.duplicate"
   names/impl-dup-two
@@ -66,6 +106,10 @@ fail: "ok" in place of "names.scopes.associated-items.scope"
   bodies/prim-module-missing
   bodies/prim-struct-assoc
   bodies/value-variant-missing
+
+fail: "ok" in place of "panic.panic_handler.allowed-positions"
+  attributes/handler-core-params
+  attributes/handler-generic
 
 fail: "ok" in place of "paths.expr.argument-order"
   bodies/type-arg-order-const
@@ -84,7 +128,12 @@ fail: "ok" in place of "patterns.struct.constraint-union"
   bodies/union-pattern-rest
   bodies/union-pattern-two
 
+fail: "ok" in place of "runtime.global_allocator.allowed-positions"
+  attributes/allocator-in-module
+
 fail: "ok" in place of "statement.expr.constraint-block"
+  attributes/start-call
+  attributes/start-index
   bodies/nest-brace-mid
   bodies/stmt-brace-value
 

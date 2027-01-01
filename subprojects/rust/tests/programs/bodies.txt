@@ -170,7 +170,7 @@ await-in-async | 2024 | ok | ok | async fn g() {} async fn f() { g().await; }
 await-in-block | 2024 | ok | ok | async fn g() {} fn f() { let x = async { g().await; }; }
 await-in-closure | 2024 | E0728 | expr.await.allowed-positions | async fn g() {} async fn f() { let x = || { g().await; }; }
 await-in-async-closure | 2024 | ok | ok | async fn g() {} fn f() { let x = async || { g().await; }; }
-await-2015 | 2015 | E0610 | expr.await.allowed-positions | fn f() { let x = 1; x.await; }
+await-2015 | 2015 | E0610 | entities-and-resolution.fls_nm06mru40tyg | fn f() { let x = 1; x.await; }
 placeholder-value | 2024 | error | expr.placeholder.lhs-assignment-only | fn f() { let x = _; }
 placeholder-assign | 2024 | ok | ok | fn f() { _ = 1; }
 placeholder-tuple | 2024 | ok | ok | fn f() { let a; (a, _) = (1, 2); let _ = a; }

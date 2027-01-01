@@ -28,12 +28,6 @@ def withSemicolon (entries : List Entry) : List Entry :=
   | some (.waiting own env slot _) => entries.dropLast ++ [.waiting own env slot true]
   | _ => entries
 
-/-- The node that has the attributes of a statement. -/
-def attributedStatement : Node → Node
-  | .node .ExpressionStatement (one :: _) => one
-  | .node .Expression [one] => one
-  | own => own
-
 /-- The invocation that an expression is, if it's nothing else. -/
 def macroOf? : Node → Option Node
   | .node .Expression [one] | .node .ExpressionWithoutBlock [one] | .node .ExpressionWithoutBlockNoAttrs [one] => macroOf? one
@@ -59,6 +53,7 @@ def gather (isWritten : Bool) : (most : Nat) → Env → List Node → L (List E
         | some attributes =>
           match parts.filter fun part => !isA .OuterAttribute part with
           | [.node .MacroItem [own]] =>
+            (checkAttributes env.module env.scope (if isA .MacroRulesDefinition own then .macroRules else .macroStatement) [] attributes : M Unit)
             if isA .MacroRulesDefinition own then
               let scope ← (defineMacro env.module env.scope attributes own : M ScopeId)
               let entries := match (← getThe World).scopes[scope]! with
@@ -75,7 +70,8 @@ def gather (isWritten : Bool) : (most : Nat) → Env → List Node → L (List E
             (modify fun world => { world with inside := 0 } : M Unit)
             pure ([], scope)
       | own => do
-        if (← attributesAt env (attributedStatement own)).isNone then pure ([], env.scope)
+        let isThere ← if isA .LetStatement own then (·.isSome) <$> checkedAt env .letStatement own else isCompiled env (.statement false) false own
+        if !isThere then pure ([], env.scope)
         else if let some invocation := (if isWritten || isA .Expression own then macroOf? own else none) then
           let slot ← (newSlot : M Nat)
           let scope ← (newScope (.expansion slot env.scope) : M ScopeId)
@@ -103,8 +99,8 @@ def advance : List Entry → L (List Entry × Bool)
     match entry with
     | .waiting own env slot hasSemicolon =>
       let (path, words) := invocationOf own
-      match ← (seek env.module env.scope path false : M Sought) with
-      | .wait =>
+      match ← (seek env.module env.scope path : M Sought) with
+      | .wait | .language _ =>
         let (others, hasMoved) ← advance rest
         return (entry :: others, hasMoved)
       | .found id =>
@@ -116,7 +112,7 @@ def advance : List Entry → L (List Entry × Bool)
         let entries ← if isOwn then do
             done env.scope
             pure [Entry.tree (.node .MacroInvocation (partsOf own)) env hasSemicolon]
-          else match ← expand env path words (env.at own) with
+          else match ← expand env path words (env.at own) .Statements with
             | .words [] _ _ => do done env.scope; pure []
             | .words all grammar inside => do
               let trees := partsOf (← readAs inside grammar .Statements all)
@@ -178,10 +174,12 @@ def statementsIn (env : Env) : List Entry → (ribs : List Rib) → L (List Stmt
         let tree := match own with
           | .node .ExpressionStatement (one :: _) => one
           | own => own
-        let value ← go.expr here tree
-        if !hasSemicolon && rest.all (· matches .macro _) then return ([], some value)
+        let isLast := !hasSemicolon && rest.all (· matches .macro _)
+        let value ← go.expr { here with spot := if isLast then .tail else .statement (isA .ExpressionStatement own && hasSign ";" own) } tree
+        let isThere := !(value.is matches .absent)
+        if isLast then return ([], if isThere then some value else none)
         let (others, result) ← statementsIn env rest ribs
-        return (.expr value hasSemicolon :: others, result)
+        return (if isThere then .expr value hasSemicolon :: others else others, result)
 
 /-- A block: "a control flow expression and anonymous namespace scope for items and variable declarations" (expr.block.intro). -/
 def blockOf (env : Env) (tree : Node) : L Block := do

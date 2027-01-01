@@ -123,9 +123,10 @@ def troublesOf (world : World) (edition : Edition) (program : String) : World ×
     if !after.problems.isEmpty then (after, ofProblems after) else
       let firsts := (after.imports.size, after.invocations.size, after.implementations.size)
       let (after, troubles) := Written.readFrom after world.items.size #[] (2 ^ 40)
-      /- What blocks import and invoke is looked at again once all of them are read. -/
-      let after := after.complain (after.validated (after.crates.size - 1) firsts.1 firsts.2.1 firsts.2.2)
-      (after, ofProblems after ++ troubles.toList.map (·.2))
+      let (after, ofValues) := Written.readValues after world.attributed.size
+      /- What blocks import and invoke is looked at again once all of them are read, and so are all attributes. -/
+      let after := after.complain (after.validated (after.crates.size - 1) firsts.1 firsts.2.1 firsts.2.2 ++ after.wrongInAttributed world.attributed.size)
+      (after, ofProblems after ++ ofValues ++ troubles.toList.map (·.2))
 
 /-- What becomes of a program: `ok`, or the first rule that it breaks. -/
 def verdictOf (world : World) (edition : Edition) (program : String) : String :=

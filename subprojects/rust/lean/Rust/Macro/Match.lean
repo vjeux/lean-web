@@ -205,7 +205,9 @@ def Fragment.take (fragment : Fragment) (place : Nat) (memo : Memo) : Option (Li
       (whole (longest all), memo)
   | none => (none, memo)
 
-/-- Go on with all places of the matcher, a token at a time. -/
+variable (wrong? : Node → Option (String × Nat))
+
+/-- Go on with all places of the matcher, a token at a time. `wrong?` says of what a metavariable takes whether it's wrong as soon as it's read: then no other rule is tried. -/
 def step : (most : Nat) → (place : Nat) → List Thread → Memo → Except Failed Bindings × Memo
   | 0, place, _, memo => (.error (.no place), memo)
   | most + 1, place, threads, memo =>
@@ -232,13 +234,21 @@ def step : (most : Nat) → (place : Nat) → List Thread → Memo → Except Fa
       | [], [(name, fragment, todo, frame, frames)] =>
         let (own, memo) := fragment.take grammar words place memo
         match own with
-        | some (taken, behind) => step most behind [⟨todo, ((name.name, .one taken) :: frame) :: frames⟩] memo
+        | some (taken, behind) =>
+          /- What another macro has matched as a whole was asked then. -/
+          let isOld := word matches .fragment .. && behind == place + 1
+          let wrong := taken.findSome? fun own => match own with
+            | .fragment _ tree => wrong? tree
+            | _ => none
+          match if isOld then none else wrong with
+          | some (rule, _) => (.error (.wrong rule place), memo)
+          | none => step most behind [⟨todo, ((name.name, .one taken) :: frame) :: frames⟩] memo
         | none => (.error (.wrong "macro.decl.meta.specifier" place), memo)
       | _, _ => (.error (.wrong "macro.decl.transcription.lookahead" place), memo)
 
 /-- Match the words between the brackets of an invocation with a matcher. -/
 def matchWords (matcher : List Matcher) (memo : Memo) : Except Failed Bindings × Memo :=
-  step grammar words (2 * words.size + 64) 0 [⟨matcher.map .part, [[]]⟩] memo
+  step grammar words wrong? (2 * words.size + 64) 0 [⟨matcher.map .part, [[]]⟩] memo
 end
 
 end Rust.Macro

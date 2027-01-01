@@ -1,6 +1,13 @@
 //! What the programs of `tests/programs` use of `core`: so little of it that a landing needn't wait for the real one, which the suite `rust/library` runs.
 #![no_core]
 
+pub mod alloc {
+    pub struct Layout(());
+    pub unsafe trait GlobalAlloc {
+        unsafe fn alloc(&self, layout: Layout) -> *mut u8;
+        unsafe fn dealloc(&self, ptr: *mut u8, layout: Layout);
+    }
+}
 pub mod arch {
     #[rustc_builtin_macro]
     pub macro asm($($t:tt)*) {}
@@ -123,6 +130,7 @@ pub mod panicking {
     }
 }
 pub mod panic {
+    pub struct PanicInfo<'a>(&'a ());
     pub macro panic_2015 {
         ($($t:tt)*) => { $crate::panicking::panic_fmt($crate::format_args!($($t)*)) },
     }
@@ -136,6 +144,17 @@ pub mod result {
         Err(E),
     }
 }
+pub mod macros {
+    pub mod builtin {
+        #[rustc_builtin_macro]
+        pub macro derive($item:item) {}
+        #[rustc_builtin_macro]
+        pub macro test($item:item) {}
+        #[rustc_builtin_macro]
+        pub macro global_allocator($item:item) {}
+    }
+}
+pub use crate::macros::builtin::derive;
 #[rustc_builtin_macro]
 pub macro cfg_select($($tt:tt)*) {}
 #[rustc_builtin_macro]
@@ -199,6 +218,7 @@ pub mod prelude {
         pub use crate::cmp::PartialEq;
         pub use crate::default::Default;
         pub use crate::iter::{IntoIterator, Iterator};
+        pub use crate::macros::builtin::{derive, global_allocator, test};
         pub use crate::marker::{Copy, Send, Sized, Sync};
         pub use crate::ops::Fn;
         pub use crate::option::Option::{self, None, Some};

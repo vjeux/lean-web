@@ -28,7 +28,9 @@ def attributeNames : List String :=
   ["cfg", "cfg_attr", "test", "ignore", "should_panic", "derive", "automatically_derived", "macro_export", "macro_use", "proc_macro", "proc_macro_derive", "proc_macro_attribute", "allow", "expect", "warn",
    "deny", "forbid", "deprecated", "must_use", "link", "link_name", "link_ordinal", "no_link", "repr", "crate_type", "no_main", "export_name", "link_section", "no_mangle", "used", "crate_name", "inline",
    "cold", "naked", "no_builtins", "target_feature", "track_caller", "instruction_set", "doc", "no_std", "no_implicit_prelude", "path", "recursion_limit", "type_length_limit", "panic_handler",
-   "global_allocator", "windows_subsystem", "feature", "non_exhaustive", "debugger_visualizer", "collapse_debuginfo"]
+   "global_allocator", "windows_subsystem", "feature", "non_exhaustive", "debugger_visualizer", "collapse_debuginfo"] ++
+  /- Neither the Reference nor the FLS has this one, and `rustc` takes it without a feature (`docs/spec-issues/rust-optimize.md`). -/
+  ["optimize"]
 
 /-- The derive macros "defined in the language prelude" (attributes.derive.built-in), which is always in scope. -/
 def derivesOfPrelude : List String := ["Clone", "Copy", "Debug", "Default", "Eq", "Hash", "Ord", "PartialEq", "PartialOrd"]
@@ -375,6 +377,28 @@ def World.isDerive (world : World) : Res → Bool
     | .builtin name => builtinDerives.contains name
     | .rules _ => false
   | _ => false
+
+/-- The attributes that the library exports as macros (attributes.derive.stdlib, attributes.testing.test.stdlib, runtime.global_allocator.stdlib). They are names of the language, too, where no prelude is. -/
+def attributeMacros : List String := ["derive", "test", "global_allocator"]
+
+def World.isAttribute (world : World) : Res → Bool
+  | .macro id => match (world.macros[id]!).body with
+    | .builtin name => builtinAttributes.contains name
+    | .rules _ => false
+  | .attribute _ => true
+  | _ => false
+
+/-- What kind of macro is looked for. -/
+inductive Wanted where
+  | bang
+  | derive
+  | attribute
+  deriving DecidableEq
+
+def World.isWanted (world : World) : Wanted → Res → Bool
+  | .bang => world.isBang
+  | .derive => world.isDerive
+  | .attribute => world.isAttribute
 
 /-- Something that a name could refer to where it stands. -/
 structure Candidate where

@@ -49,20 +49,15 @@ def pathIn (env : Env) (tree : Node) : L Expr := do
     | .no => return .mk place (.path (← valuePath go env .value tree))
   | _, _, _ => return .mk place (.path (← valuePath go env .value tree))
 
+
 /-- The parts of a list that are compiled: elements may have attributes (expr.attr.restriction). -/
 def listIn (env : Env) (tree : Option Node) : L (List Expr) := do
-  let all := (tree.map inner).getD []
-  (← those env (all.map attributed)).mapM (go.expr env)
-where
-  /-- The node that has the attributes of an expression. -/
-  attributed (tree : Node) : Node :=
-    match tree with
-    | .node .Expression [one] => one
-    | own => own
+  let all ← ((tree.map inner).getD []).mapM (go.expr { env with spot := .element })
+  return all.filter fun one => !(one.is matches .absent)
 
 /-- The fields of a struct expression: "it is allowed to write `fieldname` as a shorthand for `fieldname: fieldname`" (expr.struct.field.named). -/
 def fieldsIn (env : Env) (tree : Node) : L (List (Ident × Node × Bool)) := do
-  let fields ← those env (((part? .StructExprFields tree).map (partsNamed .StructExprField)).getD [])
+  let fields ← checkedOnes env .exprField (((part? .StructExprFields tree).map (partsNamed .StructExprField)).getD [])
   fields.mapM fun field => do
     let plain := (partsOf field).filter fun part => !isA .OuterAttribute part
     let word := (plain.head?).bind wordOf?
@@ -105,7 +100,7 @@ def assigneeIn : (most : Nat) → Env → Node → L (Pat × List (LocalId × Ex
     let own := unwrappedExpr tree
     /- "Underscore expressions and empty range expressions may be used to ignore certain values, without binding them." (expr.assign.destructure.discard-value) -/
     let all (isSlice : Bool) (trees : List Node) : L (List Pat × List (LocalId × Expr)) := do
-      let parts ← trees.mapM fun part =>
+      let parts ← (← trees.filterM (isCompiled env .element true)).mapM fun part =>
         if isA .RangeFullExpr (unwrappedExpr part) then return (Pat.mk (env.at part) .rest, []) else assigneeIn most env part
       if 1 < (parts.filter fun (pattern, _) => pattern.is matches .rest).length then wrong "patterns.rest.allowed-patterns" place
       discard (pure isSlice)
@@ -240,6 +235,8 @@ where
   conditionIn (env : Env) (tree : Node) : L (Expr × Env) := do
     match inner tree |>.filter fun part => !isA .OuterAttribute part with
     | [pattern, scrutinee] =>
+      /- The grammar has attributes here, which `rustc` takes nowhere but where expressions may have some (`docs/spec-issues/rust-attributes-of-expressions.md`). -/
+      if !(attributesOf tree).isEmpty && !(← crateAt env).isLibrary then wrong "expr.attr.restriction" (env.at tree)
       let value ← go.expr env scrutinee
       let (pattern, bound) ← wholePattern go env pattern
       return (.mk (env.at tree) (.let pattern value), { env with ribs := .variables bound :: env.ribs })
@@ -268,7 +265,7 @@ where
   armsIn (env : Env) : List Node → L (List Arm)
     | arm :: body :: rest => do
       let others ← armsIn env rest
-      if (← attributesAt env arm).isNone then return others
+      if (← checkedAt env .arm arm).isNone then return others
       let plain := (inner arm).filter fun part => !isA .OuterAttribute part
       let (pattern, bound) ← wholePattern go env (plain.headD arm)
       let env := { env with ribs := .variables bound :: env.ribs }
@@ -373,7 +370,7 @@ def patternsIn (env : Env) (trees : List Node) : L (List Pat × List (Ident × L
 def closureIn (env : Env) (tree : Node) : L Expr := do
   let place := env.at tree
   let isAsync := hasSign "async" tree
-  let params ← those env (((part? .ClosureParameters tree).map (partsNamed .ClosureParam)).getD [])
+  let params ← checkedOnes env .param (((part? .ClosureParameters tree).map (partsNamed .ClosureParam)).getD [])
   let plain (param : Node) : List Node := (inner param).filter fun part => !isA .OuterAttribute part
   let (patterns, bound) ← patternsIn go env (params.map fun param => (plain param).headD param)
   let types ← params.mapM fun param => ((plain param)[1]?).mapM (go.type env)

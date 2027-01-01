@@ -1,4 +1,4 @@
-import Rust.Written.Macros
+import Rust.Written.Attributes
 
 /-!
 # Types and paths as they are written (type, paths, bound)
@@ -9,35 +9,6 @@ import Rust.Written.Macros
 namespace Rust.Written
 
 open Grammar Grammar.Reference Lexer Syntax Names
-
-/-- The parts that are trees themselves, or what a macro has matched as a whole. -/
-def inner (tree : Node) : List Node := (partsOf tree).filter fun part => match part with
-  | .leaf (.fragment ..) => true
-  | .leaf _ => false
-  | _ => true
-
-/-- Those of them that are no attributes. -/
-def plainInner (tree : Node) : List Node := (inner tree).filter fun part => !isA .OuterAttribute part
-
-/-- The first one of them. -/
-def innerOf (tree : Node) : Node := (plainInner tree).headD tree
-
-/-- What is left of an expression without what only wraps it: its own production, or that of what a macro has matched. -/
-def unwrappedExpr (tree : Node) : Node :=
-  match tree with
-  | .leaf (.fragment _ inside) => unwrappedExpr inside
-  | .node .Expression [one] | .node .ExpressionWithoutBlockNoAttrs [one] | .node .ExpressionWithBlockNoAttrs [one] | .node .OperatorExpression [one] | .node .RangeExpression [one]
-  | .node .GroupedExpression [_, one, _] | .node .GroupedExpression [one] | .node .Scrutinee [one] | .node .MatchGuardScrutinee [one] => unwrappedExpr one
-  | .node .ExpressionWithoutBlock parts => if h : parts ≠ [] then unwrappedExpr (parts.getLast h) else tree
-  | .node .ExpressionWithBlock parts => if h : parts ≠ [] then unwrappedExpr (parts.getLast h) else tree
-  | own => own
-termination_by sizeOf tree
-decreasing_by
-  all_goals simp_wf
-  all_goals try omega
-  all_goals
-    have := List.sizeOf_lt_of_mem (List.getLast_mem h)
-    omega
 
 /-- The segments of a path, each with its generic arguments. -/
 def segmentsIn : (most : Nat) → Node → List (Ident × Option Node)
@@ -69,7 +40,7 @@ def abiIn (qualifiers : Node) : String :=
 def bindersOf (env : Env) (tree : Option Node) : L (List String) := do
   let some tree := tree | return []
   let some params := part? .GenericParams tree | return []
-  let all ← those env (partsNamed .GenericParam params)
+  let all ← checkedOnes env .generic (partsNamed .GenericParam params)
   for (rule, place) in wrongInParams (.node .GenericParams all) do wrong rule place
   all.mapM fun param => do
     match part? .LifetimeParam param with
@@ -166,12 +137,17 @@ def constOf (most : Nat) (env : Env) (tree : Node) : L Const := do
     | .leaf (.fragment _ inside) => inside
     | .node .GenericArgsConst [one] => one
     | own => own
+  discard (isCompiled env .nowhere true own)
+  /- "… as a standalone argument, possibly inside a block" (items.generics.const.standalone): in parentheses it's an operand, but for `_`. -/
+  if isGrouped own && (below? .UnderscoreExpression (unwrappedExpr own)).isNone then return ← anonymous env own
   let own := unwrappedExpr own
   let isInBraces := isA .BlockExpression own
-  /- "… possibly inside a block (such as `N` or `{N}`)" (items.generics.const.standalone) -/
-  let own := match (part? .Statements own).map partsOf, isA .BlockExpression own with
-    | some [.node .ExpressionWithoutBlock parts], true => .node .ExpressionWithoutBlock parts
-    | _, _ => own
+  /- "… possibly inside a block (such as `N` or `{N}`)" (items.generics.const.standalone) Attributes may stand in front of it there. -/
+  let own ← match (part? .Statements own).map partsOf, isA .BlockExpression own with
+    | some [.node .ExpressionWithoutBlock parts], true => do
+      let one : Node := .node .ExpressionWithoutBlock parts
+      if !isGrouped one && (← isCompiled env .tail true one) then pure (unwrappedExpr one) else pure own
+    | _, _ => pure own
   let isNegative := (own.leaves.head?).any (·.hasText "-") && own.leaves.length == 2
   let literal := (below? .LiteralExpression own).or (if isA .GenericArgsConst own || isNegative then part? .LiteralExpression own else none)
   if (below? .UnderscoreExpression own).isSome then
@@ -288,13 +264,13 @@ def functionType (env : Env) (tree : Node) : L Ty := do
   let env := { env with binders := names :: env.binders, impls := .forbidden }
   let qualifiers := (part? .FunctionTypeQualifiers tree).getD tree
   let params := ((part? .FunctionParametersMaybeNamedVariadic tree).map innerOf).getD (.node .MaybeNamedFunctionParameters [])
-  let all ← those env ((partsOf params).filter (isA .MaybeNamedParam))
+  let all ← checkedOnes env .param ((partsOf params).filter (isA .MaybeNamedParam))
   let params' ← all.mapM fun param => go.type env ((inner param).getLastD param)
   let result ← match part? .BareFunctionReturnType tree with
     | some own => go.type env (innerOf own)
     | none => pure (.tuple [])
   let abi := abiIn qualifiers
-  let isVariadic ← if isA .MaybeNamedFunctionParametersVariadic params then (·.isSome) <$> attributesAt env params else pure false
+  let isVariadic ← if isA .MaybeNamedFunctionParametersVariadic params then (·.isSome) <$> checkedAt env .variadic params else pure false
   if let some rule := wrongAbi? abi then wrong rule (env.at tree)
   if isVariadic && !variadicAbis.contains abi then wrong "items.extern.variadic.conventions" (env.at tree)
   let isUnit := (part? .BareFunctionReturnType tree).all fun own => (below? .TupleType (innerOf own)).any fun type => (inner type).isEmpty
@@ -374,7 +350,7 @@ def typeIn (env : Env) (tree : Node) : L Ty := do
     return .object bounds
   | .node .MacroInvocation _ =>
     let (path, words) := invocationOf tree
-    match ← expand env path words (env.at tree) .ty with
+    match ← expand env path words (env.at tree) .«Type» with
     | .words all grammar env => go.type env (← readAs env grammar .«Type» all)
     /- `pattern_type!(u32 is 1..)` of the library, whose values are those of the type that the pattern matches. -/
     | .builtin "pattern_type" id env =>

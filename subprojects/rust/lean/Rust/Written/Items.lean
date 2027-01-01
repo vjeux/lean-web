@@ -12,6 +12,10 @@ open Grammar Grammar.Reference Lexer Syntax Names
 
 /-- An expression that a tree says. -/
 def exprIn (go : Read) (env : Env) (tree : Node) : L Expr := do
+  let spot := env.spot
+  if !(← isCompiled env spot true tree) then return .mk (env.at tree) .absent
+  let spot := if isGrouped tree then .nowhere else spot
+  let env := { env with spot := .nowhere }
   let tree := unwrappedExpr tree
   let place := env.at tree
   let some n := nameOf tree | wrong "expr.syntax" place
@@ -78,7 +82,7 @@ def exprIn (go : Read) (env : Env) (tree : Node) : L Expr := do
     let some segment := part? .PathExprSegment tree | wrong "expr.method.syntax" place
     let (name, args) := ((segmentsIn 8 segment).head?).getD ({ name := "_" }, none)
     let args ← args.mapM (argsOf go nested env)
-    node (.method (← go.expr env first) (.mk name args) (← listIn go env (part? .CallParams tree)))
+    node (.method (← go.expr { env with spot := .receiver } first) (.mk name args) (← listIn go env (part? .CallParams tree)))
   | .ClosureExpression => closureIn go env tree
   | .AsyncBlockExpression => node (.async (hasSign "move" tree) (← go.block { env with ribs := .function true :: env.ribs } second))
   /- "Const blocks have the ability to reference generic parameters in scope" (expr.block.const.generic-params), and no variables. -/
@@ -97,9 +101,9 @@ def exprIn (go : Read) (env : Env) (tree : Node) : L Expr := do
   /- "They may only appear in the left-hand side of an assignment." (expr.placeholder.lhs-assignment-only) -/
   | .UnderscoreExpression => wrong "expr.placeholder.lhs-assignment-only" place
   | .RangeExpr | .RangeFromExpr | .RangeToExpr | .RangeFullExpr | .RangeInclusiveExpr | .RangeToInclusiveExpr => rangeOf go env n (inner tree) place
-  | .MacroInvocation => macroIn go env tree
+  | .MacroInvocation => macroIn go env spot tree
   | .BuiltinSyntax => syntaxIn go env tree
-  | .Statement => go.expr env first
+  | .Statement => go.expr { env with spot } first
   | _ => missing s!"expr.syntax: {(reprStr n).splitOn "." |>.getLastD ""}" place
 
 /-- All that reads a tree, so many levels deep. -/
@@ -153,7 +157,7 @@ inductive Declared where
   deriving Inhabited
 
 /-- The generic parameters in the tree of an item, as far as they are compiled. -/
-def genericParams (env : Env) (tree : Node) : L (List Node) := those env (((part? .GenericParams tree).map (partsNamed .GenericParam)).getD [])
+def genericParams (tree : Node) : List Node := ((part? .GenericParams tree).map (partsNamed .GenericParam)).getD []
 
 def nameOfParam (param : Node) : Ident :=
   match innerOf param with
@@ -188,7 +192,7 @@ def envOf : (most : Nat) → ItemId → L (Env × Nat)
     let (env, before) := if isTrait then ({ env with self? := some (.typeParam 0 "Self") }, 1) else match item.kind with
       | .struct | .union | .enum _ | .impl => ({ env with self? := some (.selfOf id) }, before)
       | _ => (env, before)
-    let params ← genericParams env item.tree
+    let params := genericParams item.tree
     let names := params.mapIdx fun i param => (nameOfParam param, before + i, nameOf (innerOf param))
     let generics := names.filterMap fun (name, i, kind) => match kind with
       | some .TypeParam => some (name, Ref.typeParam i name.name)
@@ -202,7 +206,7 @@ variable (go : Read)
 
 /-- The generic parameters of an item and its `where` clauses (items.generics). `before` are those around it. -/
 def genericsIn (env : Env) (tree : Node) (before : Nat) : L Generics := do
-  let params ← (← genericParams env tree).mapIdxM fun i param => do
+  let params ← (← checkedOnes env .generic (genericParams tree)).mapIdxM fun i param => do
     let own := innerOf param
     let inDefault := { env with defaultOf := some (before + i) }
     let name := nameOfParam param
@@ -244,7 +248,7 @@ def genericsIn (env : Env) (tree : Node) (before : Nat) : L Generics := do
 def selfParam? (tree : Node) : Option Node := (part? .FunctionParameters tree).bind (part? .SelfParam)
 
 /-- The other parameters that are compiled. -/
-def functionParams (env : Env) (tree : Node) : L (List Node) := those env (((part? .FunctionParameters tree).map (partsNamed .FunctionParam)).getD [])
+def functionParams (tree : Node) : List Node := ((part? .FunctionParameters tree).map (partsNamed .FunctionParam)).getD []
 
 /-- What a function's signature says (items.fn). -/
 def signatureIn (env : Env) (tree : Node) (before : Nat) (isForeign : Option String) : L (Generics × Signature) := do
@@ -268,7 +272,12 @@ def signatureIn (env : Env) (tree : Node) (before : Nat) (isForeign : Option Str
           pure (some (SelfParam.reference life (hasSign "mut" own)), [Ty.reference life (hasSign "mut" own) self'])
         else pure (some SelfParam.value, [self'])
       | _, _ => wrong "items.fn.syntax" (env.at own)
-  let params ← functionParams env tree
+  let isBodied := (inner tree).any fun part => match part with
+    | .leaf (.fragment n _) => n == .BlockExpression
+    | own => isA .BlockExpression own
+  let params ← (functionParams tree).filterM fun param =>
+    return (← checkedAt env (if !isBodied && (hasSign "..." param || (part? .FunctionParamPattern param).any (hasSign "...")) then .variadic else .param) param).isSome
+  if let some own := selfParam? tree then discard (checkedAt env .param own)
   let isVariadic (param : Node) : Bool := hasSign "..." param || ((part? .FunctionParamPattern param).any (hasSign "..."))
   let types ← (params.filter (!isVariadic ·)).mapM fun param => do
     match part? .FunctionParamPattern param with
@@ -284,17 +293,17 @@ def signatureIn (env : Env) (tree : Node) (before : Nat) (isForeign : Option Str
   return ({ generics with params := generics.params ++ build.anonymous }, signature)
 
 /-- The fields of a struct, a variant or a union: tuple fields are called by their numbers. -/
-def fieldsOfData (env : Env) (tree : Node) : L (Shape × Array Field) := do
+def fieldsOfData (env : Env) (tree : Node) (around : List Attribute) : L (Shape × Array Field) := do
   let names := (part? .StructFields tree).or ((part? .EnumVariantStruct tree).bind (part? .StructFields))
   let numbers := (part? .TupleFields tree).or ((part? .EnumVariantTuple tree).bind (part? .TupleFields))
   match names, numbers with
   | some own, _ =>
-    let fields ← (← those env (partsNamed .StructField own)).mapM fun field => do
+    let fields ← (← checkedOnes env .field (partsNamed .StructField own) around).mapM fun field => do
       let vis ← (visOf env.module env.scope (part? .Visibility field) : M Vis)
       return { name := (ident? field).getD { name := "_" }, vis, type := ← go.type env ((inner field).getLastD field) }
     return (.struct, fields.toArray)
   | _, some own =>
-    let fields ← (← those env (partsNamed .TupleField own)).mapIdxM fun i field => do
+    let fields ← (← checkedOnes env .field (partsNamed .TupleField own) around).mapIdxM fun i field => do
       let vis ← (visOf env.module env.scope (part? .Visibility field) : M Vis)
       return { name := { name := toString i, offset := env.at field }, vis, type := ← go.type env ((inner field).getLastD field) }
     return (.tuple, fields.toArray)
@@ -311,23 +320,23 @@ def declared (id : ItemId) : L Declared := do
   let item := world.items[id]!
   let (env, count) ← envOf 8 id
   let env := { env with isSignature := true }
-  let own ← genericParams env item.tree
+  let own := genericParams item.tree
   let before := count - own.length
   let tree := item.tree
   match item.kind with
   | .function =>
-    let abi := if item.isForeign then (item.attributes.findSome? fun own => if own.is "abi" then match own.input with
+    let abi := if item.isForeign then (item.block.findSome? fun own => if own.is "abi" then match own.input with
       | .list words => (words.head?).bind stringOf?
       | _ => none else none).or (some "C") else none
     let (generics, signature) ← signatureIn go env tree before abi
     return .function generics signature
   | .struct | .union =>
-    let (shape, fields) ← fieldsOfData go env tree
+    let (shape, fields) ← fieldsOfData go env tree item.attributes
     return .data (← genericsIn go env tree before) #[{ item := id, shape, fields }]
   | .enum _ =>
     let variants ← item.children.mapM fun child => do
       let one := (← getThe World).items[child]!
-      let (shape, fields) ← fieldsOfData go env one.tree
+      let (shape, fields) ← fieldsOfData go env one.tree item.attributes
       /- "Enum variants … are also public by default" (vis.default). -/
       let fields := fields.map fun field => { field with vis := item.vis }
       let discriminant ← (part? .EnumVariantDiscriminant one.tree).mapM fun own => anonymous { env with owner := some child } (innerOf own)
@@ -355,6 +364,33 @@ def declared (id : ItemId) : L Declared := do
   | .anonymous => return .anonymous
   | _ => return .none
 
+mutual
+/-- How many `naked_asm!` the body of a naked function has, or nothing if there's anything else in it. Blocks around it are nothing (`docs/spec-issues/rust-naked-functions.md`). -/
+def nakedIn : Expr → Option Nat
+  | .mk _ (.asm true _) => some 1
+  | .mk _ (.block _ (.mk _ statements result _ _ _)) => do
+    let before ← nakedInAll statements
+    match result with
+    | some own => return before + (← nakedIn own)
+    | none => return before
+  | _ => none
+
+def nakedInAll : List Stmt → Option Nat
+  | [] => some 0
+  | .expr own _ :: rest => do return (← nakedIn own) + (← nakedInAll rest)
+  | .let .. :: _ => none
+end
+
+/-- "The function body must consist of exactly one `naked_asm!` macro invocation." (attributes.codegen.naked.body) A pattern would need more than that. -/
+def checkNaked (tree : Node) (value : Expr) : L Unit := do
+  let place := offsetOf tree
+  let patterns := (((part? .FunctionParameters tree).map (partsNamed .FunctionParam)).getD []).filterMap fun param => (part? .FunctionParamPattern param).map innerOf
+  let isPlain (pattern : Node) : Bool := (below? .WildcardPattern pattern).isSome || (below? .IdentifierPattern pattern).any fun own => !hasSign "ref" own && !hasSign "mut" own && (inner own).isEmpty
+  let isMutSelf := (selfParam? tree).any fun own => match part? .ShorthandSelf own with
+    | some short => hasSign "mut" short && !hasSign "&" short
+    | none => (part? .TypedSelf own).any (hasSign "mut")
+  if patterns.any (!isPlain ·) || isMutSelf || hasSign "async" ((part? .FunctionQualifiers tree).getD tree) || nakedIn value != some 1 then wrong "attributes.codegen.naked.body" place
+
 /-- The body of an item, if it has one: of a function, of a constant or a static, or the expression that a type needs. -/
 def bodyOf (id : ItemId) : L (Option Body) := do
   let item := (← getThe World).items[id]!
@@ -371,7 +407,7 @@ def bodyOf (id : ItemId) : L (Option Body) := do
       | .leaf (.fragment n _) => n == .BlockExpression
       | own => isA .BlockExpression own) | return none
     let qualifiers := (part? .FunctionQualifiers tree).getD tree
-    let params ← functionParams env tree
+    let params := functionParams tree
     let (self', bound) ← match selfParam? tree with
       | some own =>
         let place := env.at own
@@ -386,8 +422,10 @@ def bodyOf (id : ItemId) : L (Option Body) := do
     let (patterns, others) ← patternsIn go env (params.map fun param => match part? .FunctionParamPattern param with
       | some own => innerOf own
       | none => .node .WildcardPattern [])
-    let env := { env with isFunction := true, isAsync := hasSign "async" qualifiers, ribs := [.variables (bound ++ others)] }
+    let isNaked := hasAttribute "naked" item.attributes
+    let env := { env with isFunction := true, isAsync := hasSign "async" qualifiers, isNaked, ribs := [.variables (bound ++ others)] }
     let value ← blockIn go env none false block
+    if isNaked then checkNaked tree value
     let build ← getThe Build
     return some { params := self' ++ patterns, value, variables := build.variables, labels := build.labels }
   | .const | .static =>

@@ -169,8 +169,14 @@ def derived (name : String) (isConst : Bool) (mark : Nat → Nat) (item : Item) 
   let chosen ← if name == "Default" && isEnum then do
       /- "The default variant is the one with `#[default]`" (core::default::Default). -/
       let withMark := (children.zip variants).filter fun (child, _) => hasAttribute' "default" child.attributes
+      /- "You need to choose which unit variant will be default": one, with nothing behind the name of the attribute, and of which nobody has to expect more fields. -/
       match withMark with
-      | [(_, own)] => .ok [own]
+      | [(child, own)] =>
+        let marks := child.attributes.filter (·.is "default")
+        let isPlain := match marks with
+          | [{ input := .none, .. }] => true
+          | _ => false
+        if own.isUnit && isPlain && !hasAttribute' "non_exhaustive" child.attributes then .ok [own] else .refuse "attributes.derive.built-in" ⟨0, offset⟩
       | _ => .refuse "attributes.derive.built-in" ⟨0, offset⟩
     else .ok variants
   let which := if name == "Clone" && (isUnion || isPacked) then "CloneByCopy" else if isEnum && variants.isEmpty && name != "Copy" && name != "Eq" then name ++ "Nothing" else name

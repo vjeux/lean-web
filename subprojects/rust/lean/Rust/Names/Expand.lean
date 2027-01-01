@@ -1,5 +1,4 @@
-import Rust.Names.Resolve
-import Rust.Syntax.Check
+import Rust.Names.Builtins
 
 /-!
 # From files to modules (items, items.mod, names.resolution.expansion)
@@ -32,7 +31,11 @@ def readSource (crate : Crate) (path : String) : M Node := do
     let all := if crate.isLibrary then all.filter fun token => token.doc?.isNone else all
     let words ← ofChecked (wordsOf grammar.classes all)
     match read grammar .Crate words with
-    | .ok tree => return tree
+    | .ok tree =>
+      if !crate.isLibrary then
+        if let some (rule, place) := wrongAsRead? (fun _ => crate.edition) false tree then refuse rule place
+        if let some (rule, place) := (attributesBelow tree).findSome? (wrongLintsAsRead? grammar) then refuse rule place
+      return tree
     | .error i => refuse (unit .Crate) (match words[i]? with
       | some (.token own _ _) => own.offset
       | _ => start)
@@ -253,14 +256,18 @@ def associate (module : ModId) (scope : ScopeId) (owner : ItemId) (attributes : 
   modify fun world => { world with items := world.items.modify owner fun item => { item with children := item.children.push id } }
   if let .trait inside := own.kind then addEntry inside name.name space (.item id) vis (offsetOf tree)
 
+/-- "Identifiers are restricted to the ASCII subset of `XID_Start` and `XID_Continue` in the following situations" (ident.ascii-limitations): in these. -/
+def isAscii (name : String) : Bool := name.toList.all fun c => decide (c.toNat < 128)
+
 /-- What stands in an external block. -/
-def collectForeign (module : ModId) (scope : ScopeId) (attributes : List Attribute) (vis : Vis) (tree : Node) : M Unit := do
+def collectForeign (module : ModId) (scope : ScopeId) (attributes block : List Attribute) (vis : Vis) (tree : Node) : M Unit := do
   let name := (ident? tree).getD { name := "_", offset := offsetOf tree }
   let (kind, space) := match tree with
     | .node .Function _ => (Kind.function, Space.value)
     | .node .StaticItem _ => (Kind.static, Space.value)
     | _ => (Kind.typeAlias, Space.type)
-  let id ← newItem { kind, name, parent := module, tree, attributes, vis, scope, isForeign := true }
+  if !isAscii name.name then problem "ident.ascii-limitations" (offsetOf tree)
+  let id ← newItem { kind, name, parent := module, tree, attributes, vis, scope, isForeign := true, block }
   addEntry module name.name space (.item id) vis (offsetOf tree)
 
 /-- The macros that a crate exports: those that its root has under `macro_export`. -/
@@ -311,6 +318,7 @@ def collectModule (go : Collect) (own : Found') : M ScopeId := do
   let isInline := hasSign "{" own.tree
   let crate := world.crates[around.crate]!
   let name := own.name.name
+  if !isInline && !isAscii name && !hasAttribute "path" own.attributes then refuse "ident.ascii-limitations" own.offset
   let (body, directory, fileDirectory) ← if isInline then
       /- The directory of an inline module is that of its name, or of its `path` (items.mod.outlined.path.search-nested). -/
       let directory := match own.attributes.findSome? fun one => if one.is "path" then one.text? else none with
@@ -321,6 +329,7 @@ def collectModule (go : Collect) (own : Found') : M ScopeId := do
       | .ok (file, directory) => pure (partsOf (← readSource crate file), directory, fileOfModule.directoryOf file)
       | .error rule => refuse rule own.offset
   let some inner ← own.inner? (.node .Crate (body.filter (isA .InnerAttribute))) | return own.scope
+  checkAttributes own.module own.scope .module [] inner
   let all := own.attributes ++ inner
   let hasNoPrelude := around.hasNoPrelude || hasAttribute "no_implicit_prelude" all
   let id ← newModule { crate := around.crate, parent := some own.module, name, directory, fileDirectory, isInline, hasNoPrelude }
@@ -335,6 +344,7 @@ def collectModule (go : Collect) (own : Found') : M ScopeId := do
 def collectExternCrate (own : Found') : M Unit := do
   let reference := ((part? .CrateRef own.tree).map namesOfPath).getD []
   let source := (reference.head?.map (·.name)).getD "_"
+  if !isAscii source then refuse "ident.ascii-limitations" own.offset
   let binding := match part? .AsClause own.tree with
     | some clause => ((ident? clause).map (·.name)).getD "_"
     | none => source
@@ -343,6 +353,7 @@ def collectExternCrate (own : Found') : M Unit := do
   let crate := world.crates[number]!
   /- "The `self` crate may be imported which creates a binding to the current crate." (items.extern-crate.self) -/
   let root := if source == "self" then some crate.root else (world.crates.find? (·.name == source)).map (·.root)
+  if source == "std" then modify fun world => { world with crates := world.crates.modify number fun one => { one with hasStd := true } }
   match root with
   | none => refuse "items.extern-crate.lookup" own.offset
   | some root =>
@@ -416,6 +427,7 @@ def collectEnum (own : Found') : M Unit := do
   let id ← own.define (.enum inside) [.type]
   for variant in ((part? .EnumVariants own.tree).map (partsNamed .EnumVariant)).getD [] do
     if let some attributes ← own.inner? variant then
+      checkAttributes own.module own.scope .variant own.attributes attributes
       let name := (ident? variant).getD { name := "_" }
       let one ← newItem { kind := .variant, name, parent := inside, owner := some id, tree := variant, attributes, vis := own.vis, scope := own.scope }
       modify fun world => { world with items := world.items.modify id fun item => { item with children := item.children.push one } }
@@ -425,12 +437,15 @@ def collectEnum (own : Found') : M Unit := do
 
 def collectTrait (go : Collect) (own : Found') : M Unit := do
   let around := (← get).modules[own.module]!
+  let some inner ← own.inner? own.tree | return
+  checkAttributes own.module own.scope .trait [] inner
   let inside ← newModule { crate := around.crate, parent := some own.module, name := own.name.name, isTrait := true }
   let id ← own.define (.trait inside) [.type]
   discard (go own.module (.associated id) own.scope (partsNamed .AssociatedItem own.tree))
 
 def collectImplementation (go : Collect) (own : Found') : M Unit := do
   let some inner ← own.inner? own.tree | return
+  checkAttributes own.module own.scope (if isA .TraitImpl own.tree then .traitImpl else .inherentImpl) [] inner
   let own := { own with name := { name := "_", offset := own.offset }, attributes := own.attributes ++ inner }
   let id ← own.define .impl []
   modify fun world => { world with implementations := world.implementations.push id }
@@ -438,6 +453,7 @@ def collectImplementation (go : Collect) (own : Found') : M Unit := do
 
 def collectExternBlock (go : Collect) (own : Found') : M Unit := do
   let some inner ← own.inner? own.tree | return
+  checkAttributes own.module own.scope .externBlock [] inner
   let crate := (← get).crateAt own.module
   let isUnsafe := hasSign "unsafe" own.tree
   if !crate.isLibrary then
@@ -451,9 +467,6 @@ def collectExternBlock (go : Collect) (own : Found') : M Unit := do
 
 /-- An item that a module can have. -/
 def collectItem (go : Collect) (own : Found') : M ScopeId := do
-  /- "The `derive` attribute may only be applied to structs, enums, and unions." (attributes.derive.allowed-positions) -/
-  if let some derive := own.attributes.find? (·.is "derive") then
-    if ![.Struct, .Enumeration, .Union].any (isA · own.tree) then problem "attributes.derive.allowed-positions" derive.offset
   match own.tree with
   | .node .Module _ => return ← collectModule go own
   | .node .ExternCrate _ => collectExternCrate own
@@ -473,13 +486,49 @@ def collectItem (go : Collect) (own : Found') : M ScopeId := do
   | _ => problem "items.syntax" own.offset
   return own.scope
 
-/-- Collect an item, or what is associated with one, and give the textual scope behind it. -/
-def collectOne (go : Collect) (module : ModId) (place : Place') (scope : ScopeId) (tree : Node) : M ScopeId := do
+/-- Whether an attribute can be a macro: its name is none of the language's other ones, and its path doesn't begin with a tool. -/
+def Attribute.isOpen (own : Attribute) : Bool :=
+  !own.isFound && (own.isGlobal || match own.path with
+    | [name] => !attributeNames.contains name.name || attributeMacros.contains name.name
+    | first :: _ => !tools.contains first.name
+    | [] => false)
+
+/-- An item itself, without its attributes and who may use it. -/
+def formOf (tree : Node) : Node :=
+  match (partsOf tree).filter fun part => !isA .OuterAttribute part with
+  | [.node .VisItem parts] => parts.getLastD tree
+  | [.node .MacroItem [own]] => own
+  | plain => plain.getLastD tree
+
+/-- The attributes inside of a function's body, which are the function's: "inner attributes are allowed directly after the `{` inside its body block" (items.fn.attributes.intro). -/
+def attributesInBody (form : Node) : List Attribute :=
+  match form with
+  | .node .Function parts => match parts.getLast? with
+    | some (.leaf (.fragment .BlockExpression inside)) => (attributesOf inside).filter (·.isInner)
+    | some block => if isA .BlockExpression block then (attributesOf block).filter (·.isInner) else []
+    | none => []
+  | _ => []
+
+/-- Collect an item, or what is associated with one, with the attributes that are left of it, and give the textual scope behind it. -/
+def collectWith (go : Collect) (module : ModId) (place : Place') (scope : ScopeId) (tree : Node) (attributes : List Attribute) : M ScopeId := do
   let grammar ← grammarOfModule module
   let crate := (← get).crates[← crateOf module]!
-  let some attributes ← ofChecked (active grammar crate.options (attributesOf tree)) | return scope
+  let target := targetOf (← get) place (formOf tree)
   /- What a test harness has is not compiled without it (cfg.test, attributes.testing.test). -/
-  if ["test", "bench", "test_case"].any (hasAttribute · attributes) then return scope
+  if crate.isLibrary then
+    if ["test", "bench", "test_case"].any (hasAttribute · attributes) then return scope
+  else
+    /- The macros among the attributes are taken in their order, and nobody looks at what stands behind `test`. -/
+    let before := attributes.takeWhile fun one => !(one.isFound && one.is "test")
+    if let some number := before.findIdx? (·.isOpen) then
+      let own := attributes[number]!
+      let slot ← newSlot
+      let path : Path := { isGlobal := own.isGlobal, names := own.path }
+      modify fun world => { world with pending := world.pending.push { module, scope, slot, path, place := .attributed place tree attributes number, offset := own.offset, expansion := world.inside } }
+      return ← newScope (.expansion slot scope)
+    let testing := (attributes.drop before.length).take 1
+    checkAttributes module scope target [] (if testing.isEmpty || target == .macroCall then attributes else testing)
+    if !testing.isEmpty && target != .macroCall then return scope
   let tree ← ofChecked (pruned grammar crate.options tree)
   if !crate.isLibrary then modify fun world => world.complain (wrongIn tree)
   let plain := (partsOf tree).filter fun part => !isA .OuterAttribute part
@@ -509,9 +558,16 @@ def collectOne (go : Collect) (module : ModId) (place : Place') (scope : ScopeId
     let attributes := if isDefault then { path := [{ name := "default" }] } :: attributes else attributes
     match place with
     | .associated owner => associate module scope owner attributes vis own
-    | .foreign more => collectForeign module scope (attributes ++ more) vis own
+    | .foreign block => collectForeign module scope attributes block vis own
     | _ => pure ()
     return scope
+
+/-- Collect an item, or what is associated with one, if it's compiled. -/
+def collectOne (go : Collect) (module : ModId) (place : Place') (scope : ScopeId) (tree : Node) : M ScopeId := do
+  let grammar ← grammarOfModule module
+  let crate := (← get).crates[← crateOf module]!
+  let some attributes ← ofChecked (active grammar crate.options (attributesOf tree ++ attributesInBody (formOf tree))) | return scope
+  collectWith go module place scope tree attributes
 
 /-- Collect one after the other. What a macro has matched as an item stands there as a whole. -/
 def collectAll : (most : Nat) → Collect

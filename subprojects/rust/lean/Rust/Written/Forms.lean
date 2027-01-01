@@ -29,15 +29,16 @@ def aroundOf (world : World) (item : Names.Item) : Around :=
       | _ => .free
     | none => .free
 
-/-- Whether a pattern is a name or `_`: "parameters in associated functions without a body only allow IDENTIFIER or `_` wild card patterns" (items.traits.params.patterns-no-body). -/
-def isNameOnly (allowsMut : Bool) (pattern : Node) : Bool :=
-  (below? .WildcardPattern pattern).isSome || match below? .IdentifierPattern pattern with
-    | some own => !hasSign "ref" own && (inner own).isEmpty && (allowsMut || !hasSign "mut" own)
-    | none => false
-
 def hasBody (tree : Node) : Bool := (inner tree).any fun part => match part with
   | .leaf (.fragment n _) => n == .BlockExpression
   | own => isA .BlockExpression own
+
+/-- The ABI that a function has, by its qualifiers or by the block that it's in. -/
+def abiOfFunction (item : Names.Item) (around : Around) : String :=
+  if around == .inExternBlock then ((item.block.find? (·.is "abi")).bind fun own => match own.input with
+    | .list words => (words.head?).bind stringOf?
+    | _ => none).getD "C"
+  else abiIn ((part? .FunctionQualifiers item.tree).getD item.tree)
 
 section
 variable (world : World) (item : Names.Item) (around : Around) (edition : Edition)
@@ -55,10 +56,7 @@ def wrongFunction : List (String × Nat) :=
   let patterns := params.filterMap fun param => (part? .FunctionParamPattern param).map innerOf
   let isBodied := hasBody tree
   let isNaked := hasAttribute "naked" item.attributes
-  let abi := if around == .inExternBlock then ((item.attributes.find? (·.is "abi")).bind fun own => match own.input with
-      | .list words => (words.head?).bind stringOf?
-      | _ => none).getD "C"
-    else abiIn qualifiers
+  let abi := abiOfFunction item around
   let isVariadic (param : Node) : Bool := hasSign "..." param || (part? .FunctionParamPattern param).any (hasSign "...")
   let when (isWrong : Bool) (rule : String) : List (String × Nat) := if isWrong then [(rule, place)] else []
   /- "A function shall have a function body unless it is an associated trait function or an external block function." -/
@@ -69,7 +67,7 @@ def wrongFunction : List (String × Nat) :=
           blocks." (items.extern.fn.qualifiers) -/
           ++ when (has "const" || has "async" || has "extern" || (isSafe && abi == "custom")) "items.extern.fn.qualifiers"
           ++ when (patterns.any (!isNameOnly false ·)) "items.extern.fn.param-patterns"
-          ++ when (safety.isSome && !item.attributes.any (·.is "unsafe block")) "items.extern.edition2024"
+          ++ when (safety.isSome && !item.block.any (·.is "unsafe block")) "items.extern.edition2024"
           ++ when (params.any isVariadic && !variadicAbis.contains abi) "items.extern.variadic.conventions"
           /- "An external block function shall not specify a `GenericParameterList` containing constant parameters or type parameters." -/
           ++ when ((((part? .GenericParams tree).map (partsNamed .GenericParam)).getD []).any fun param => (part? .LifetimeParam param).isNone) "ffi.fls_m7tu4w4lk8v"
@@ -104,10 +102,50 @@ def wrongFunction : List (String × Nat) :=
     ++ when (has "async" && !(world.editionOf (markOf qualifiers) item.parent).isFrom .e2018) "items.fn.async.edition2018"
     ++ (if around == .inTrait then
         if !isBodied then when (patterns.any (!isNameOnly true ·)) "items.traits.params.patterns-no-body"
-        /- "Prior to the 2018 edition, parameters in associated functions with a body are limited to the following kinds of patterns": a name, `mut` with one, `_`, and `&` or `&&` in front of one. -/
-        else when (!edition.isFrom .e2018 && patterns.any fun own => !isNameOnly true own && !((below? .ReferencePattern own).any fun own => isNameOnly false (innerOf own) && !hasSign "mut" own))
-          "items.traits.params.restriction-patterns.edition2018"
+        else when (!edition.isFrom .e2018 && patterns.any (!isOldPattern ·)) "items.traits.params.restriction-patterns.edition2018"
       else [])
+
+
+/-- What is wrong with the attributes of an item by what it is beside them (attributes.codegen, abi, layout.repr). -/
+def wrongByAttributes : List (String × Nat) :=
+  let tree := item.tree
+  let has (name : String) : Bool := hasAttribute name item.attributes
+  let at' (name : String) : Nat := ((item.attributes.find? (·.is name)).map (·.offset)).getD (offsetOf tree)
+  let when (isWrong : Bool) (rule name : String) : List (String × Nat) := if isWrong then [(rule, at' name)] else []
+  /- "The `no_mangle` attribute may only be used on items with a name that contains only ASCII characters." (abi.no_mangle.ascii-only) -/
+  let ofName := when (has "no_mangle" && !isAscii item.name.name) "abi.no_mangle.ascii-only" "no_mangle"
+  /- "Using this attribute with the `link_name` attribute will result in a compiler error." (items.extern.attributes.link_ordinal.exclusive) "This attribute is only used with the `raw-dylib` linking
+  kind. Using any other kind will result in a compiler error." Without any `link` at the block, `rustc` takes it (`docs/spec-issues/rust-inputs-of-attributes.md`). -/
+  let ofOrdinal := when (has "link_ordinal" && has "link_name") "items.extern.attributes.link_ordinal.exclusive" "link_ordinal"
+    ++ when (has "link_ordinal" && item.block.any (·.is "link")) "items.extern.attributes.link_ordinal.allowed-kinds" "link_ordinal"
+  let hasIn (name word : String) : Bool := item.attributes.any fun own => own.is name && match own.input with
+    | .list words => words.any (·.hasText word)
+    | _ => false
+  ofName ++ ofOrdinal ++ match item.kind with
+  | .function =>
+    let abi := abiOfFunction item around
+    let isUnsafe := ((part? .ItemSafety ((part? .FunctionQualifiers tree).getD tree))).any (hasSign "unsafe")
+    let isNaked := has "naked"
+    /- "The `track_caller` attribute may be applied to any function with `"Rust"` ABI", and "the `track_caller` attribute cannot be applied to a naked function". -/
+    when (has "track_caller" && isNaked) "attributes.codegen.naked.track_caller" "track_caller"
+      ++ when (has "track_caller" && !isNaked && abi != "Rust") "attributes.codegen.track_caller.allowed-positions" "track_caller"
+      /- "The `#[target_feature]` attribute is not allowed on the following places: … a `panic_handler` function; safe trait methods; safe default functions in traits." And "the `main` function", which a
+      crate has only as an executable. -/
+      ++ when (has "target_feature" && ((!isUnsafe && (around == .inTrait || around == .inTraitImpl)) || has "panic_handler")) "attributes.codegen.target_feature.allowed-positions" "target_feature"
+      ++ when (isNaked && has "target_feature") "attributes.codegen.naked.target_feature" "target_feature"
+      ++ when (isNaked && has "inline") "attributes.codegen.naked.inline" "inline"
+      ++ when (isNaked && abi == "Rust") "attributes.codegen.naked.abi" "naked"
+      /- "The `cold` attribute may not be applied to an `extern "custom"` function." (attributes.codegen.cold.extern-custom) -/
+      ++ when (has "cold" && abi == "custom") "attributes.codegen.cold.extern-custom" "cold"
+      /- What `rustc` says of this one (`docs/spec-issues/rust-optimize.md`). -/
+      ++ when (has "optimize" && (isNaked || (hasIn "optimize" "none" && has "inline" && !hasIn "inline" "never"))) "attributes.builtin" "optimize"
+  | .enum _ =>
+    let isC := hasIn "repr" "C"
+    /- "The `transparent` representation can only be used on a `struct` or an `enum` with a single variant." -/
+    when (hasIn "repr" "transparent" && 1 < item.children.size) "layout.repr.transparent.constraint-field" "repr" ++
+    /- "It is an error for zero-variant enums to have a primitive representation", and for `C` the same; `rustc` refuses every `repr` there (`docs/spec-issues/rust-representations.md`). -/
+    when (has "repr" && item.children.isEmpty) (if isC then "layout.repr.c.constraint" else "layout.repr.primitive.constraint") "repr"
+  | _ => []
 
 /-- What is wrong with an item by where it stands. -/
 def wrongForm : List (String × Nat) :=
@@ -124,7 +162,7 @@ def wrongForm : List (String × Nat) :=
   | .static =>
     let hasSafety := (part? .ItemSafety tree).isSome
     if around == .inExternBlock then
-      when (hasSign "=" tree) "items.static.init-omission" ++ when (hasSafety && !item.attributes.any (·.is "unsafe block")) "items.extern.edition2024"
+      when (hasSign "=" tree) "items.static.init-omission" ++ when (hasSafety && !item.block.any (·.is "unsafe block")) "items.extern.edition2024"
     /- "The initializer expression must be omitted in an external block, and must be provided for free static items." "The `safe` and `unsafe` qualifiers are semantically only allowed when used in an
     external block." -/
     else when (!hasSign "=" tree) "items.static.init-omission" ++ when hasSafety "items.static.safety-qualifiers"
