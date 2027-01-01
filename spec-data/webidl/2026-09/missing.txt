@@ -2,9 +2,6 @@
 # call and nothing defines, and the words of the text that neither a step nor a unit has. A run that gets to such a step or
 # operation stops and names it. `notation web lists` writes this list, and `gen --check` compares it.
 
-[operations]
-[[SetPrototypeOf]]: SetImmutablePrototypeMethods
-
 # The aliases that the text begins with “Set” and not with “Let”: whoever reads the steps sees here that no name is one with a mistake.
 [begun with set]
 ConvertToAsyncSequence: syncMethod

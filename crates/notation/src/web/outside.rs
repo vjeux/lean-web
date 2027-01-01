@@ -1505,10 +1505,16 @@ mod tests {
                 later: OnceLock::from(Vec::new()),
                 defined: OnceLock::from(Defined {
                     text: "ecma262".to_string(),
-                    units: BTreeMap::from([(
-                        (Sort::Operation, "ToObject".to_string()),
-                        BTreeSet::from(["sec-toobject".to_string()]),
-                    )]),
+                    units: BTreeMap::from([
+                        (
+                            (Sort::Operation, "ToObject".to_string()),
+                            BTreeSet::from(["sec-toobject".to_string()]),
+                        ),
+                        (
+                            (Sort::Internal, "SetPrototypeOf".to_string()),
+                            BTreeSet::from(["sec-its-setprototypeof".to_string()]),
+                        ),
+                    ]),
                     ids: BTreeMap::from([
                         (
                             "sec-object-type".to_string(),
@@ -1791,6 +1797,29 @@ mod tests {
         let (under, is_there, is_another) = project.with(PAGE, of).expect("they read");
         assert!(is_there && !is_another);
         assert_eq!(under, BTreeSet::from(["a:root".to_string(), "a:top".to_string()]));
+    }
+
+    /// spec 004 FR25, spec 006 FR14: an internal method that a text takes from ECMA-262, `algorithm "immutable prototype exotic object.[[SetPrototypeOf]]"`, is defined there: what calls it
+    /// rests on that unit too, and no unit of the text waits for an operation that nothing defines. One that ECMA-262 doesn't have is still missing.
+    #[test]
+    fn an_internal_method_can_be_of_the_language() {
+        let project = Project::new("methods-of-the-language");
+        let method = (crate::calls::Sort::Internal, "SetPrototypeOf".to_string());
+        let of = |outside: &Outside, _: &Web| {
+            let under = outside.names.under(&BTreeSet::from([method.clone()])).uses;
+            anyhow::Ok((under, outside.names.is_defined(&method)))
+        };
+        let with = |algorithm: &str| {
+            let own = format!(
+                "helper nodes: the steps of a node\n\n  operation GiveItsSteps(node)\n    set node.[[SetPrototypeOf]] = algorithm \"RootOf\"\n\n\
+                 helper nodes: and of another one\n\n  operation GiveItsOtherSteps(node)\n    set node.[[SetPrototypeOf]] = algorithm \"{algorithm}\"\n"
+            );
+            project.write("a/entries.notation", &format!("{ENTRIES}\n{own}"));
+            project.with(PAGE, of).expect("they read")
+        };
+        let both = BTreeSet::from(["a:root".to_string(), "ecma262:sec-its-setprototypeof".to_string()]);
+        assert_eq!(with("immutable prototype exotic object.[[SetPrototypeOf]]"), (both, true));
+        assert!(!with("immutable prototype exotic object.[[Forget]]").1);
     }
 
     /// spec 004 FR25, spec 006 FR14: a block of IDL that the reader takes is written when its text has a transcription, and waits for that before; what has a

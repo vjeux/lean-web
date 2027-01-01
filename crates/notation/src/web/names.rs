@@ -244,9 +244,19 @@ impl<'a> Names<'a> {
         if name.0 == Sort::Internal
             && let Some(algorithms) = self.methods.get(&name.1)
         {
-            return algorithms.iter().map(|one| self.defined.get(one).cloned()).collect();
+            // ECMA-262 defines one of its own, `immutable prototype exotic object.[[SetPrototypeOf]]`, which a text gives its objects.
+            let units = algorithms.iter().map(|one| match self.defined.get(one) {
+                Some(unit) => Some(vec![unit.clone()]),
+                None => self.units_of_the_language(calls::of_algorithm(one)),
+            });
+            return units.collect::<Option<Vec<_>>>().map(|units| units.concat());
         }
-        let (units, unknown) = calls::units_of(&[self.language], &BTreeSet::from([name.clone()]));
+        self.units_of_the_language(name.clone())
+    }
+
+    /// The units of ECMA-262 that define a name. None when it doesn't.
+    fn units_of_the_language(&self, name: Name) -> Option<Vec<String>> {
+        let (units, unknown) = calls::units_of(&[self.language], &BTreeSet::from([name]));
         unknown.is_empty().then(|| units.into_iter().collect())
     }
 
