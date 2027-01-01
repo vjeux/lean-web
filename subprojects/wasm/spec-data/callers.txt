@@ -160,9 +160,6 @@ Wasm.Threads.*: a theorem: spec 016 FR7
 Wasm.Spec.Step_shared.*: a theorem: spec 016 FR7
 Wasm.Spec.tearing: a theorem: spec 016 FR7
 
-# Limits: a run ends early only where one of the appendix's dimensions is exceeded (`Wasm.Limit.runs_end_at_a_limit`).
-Wasm.Limit.*: a theorem: spec 016 FR13
-
 # The embedding interface: what runs, `Wasm.Embedding`, does what the appendix says of each operation (`Wasm.Embedding.is_the_documents`).
 Wasm.Embed.*: a theorem: spec 016 FR15
 Wasm.Spec.Extend_arrayinst: a theorem: spec 016 FR15

@@ -13,9 +13,11 @@ import Wasm.Run.Threads
   are on, with a space between them, and with `"annotations": true` a module also has to have right annotations and names;
 * `{"modules": ["<hexadecimal digits>"]}`, and may be told `"features"`: whether these bytes are valid modules. With `"calls": [{"name": "<export>", "args": ["i32:5"]}]` they are instantiated one after the other, each with what the
   one before exports, and exports of the last one are called (`ofModules`). `"pages"` says how many pages a memory has room for, `"relaxed"`, from 0 to 3, that an operator may give any of its results, and which choice the
-  relaxed operators make, and `"last": true` that the last one of several results is taken and not the first one;
-* `{"decode": "<hexadecimal digits>"}`, and may be told `"locals"`, the most that a function can have, and `"features"`. It answers `{"module": true}`, if the bytes are a module in the binary format, whether or not it
-  is valid, `{"malformed": "<the condition>", "place": <the byte>}`, if they are none, `{"needs": "<a proposal>"}`, if they need one that is off, and `{"limit": "locals"}`, if a function has more;
+  relaxed operators make, and `"last": true` that the last one of several results is taken and not the first one. With `"later": true` a function is validated when it is called first, and one that is not valid traps then;
+* `{"decode": "<hexadecimal digits>"}` or `{"parse": "<a text>"}`, and may be told `"features"`. It answers `{"module": true}`, if the bytes or the text are a module, whether or not it is valid,
+  `{"malformed": "<the condition>", "place": <the byte or the character>}`, if they are none, and `{"needs": "<a proposal>"}`, if they need one that is off;
+* with `{"limits": {"structure": {"types": 6}, "binary": {"module": 1000}, "text": {"token": 20}, "execution": {"labels": 100}}}` beside any of these, so much is allowed of the dimensions that the document's appendix names.
+  A module that has more is answered with `{"limit": "<the dimension>"}`, and a call that comes to more with `{"exhausted": "<the dimension>"}`;
 * `{"names": "<hexadecimal digits>"}` or `{"names of": "<a text>"}`, the second also with `"identifiers": true` if these are names, too: what is named in a module, by its name section or by the annotations of its text.
   It answers `{"names": {"functions": [[0, "f"]], "locals": [[0, [[1, "x"]]]], …}}` with the subsections that are there, `{"malformed names": "<the condition>"}` or `{"invalid names": "<the condition>"}`, if a module has names
   that are none or do not fit it, and what `decode` answers, if there is no module.
@@ -49,13 +51,15 @@ def answers (f : Features) (notes : Bool) (before file : String) : IO (Except St
 
 def decode (request : Json) : Except String Json := do
   let bytes ← request.get "decode" Json.hex?
-  let most ← match request.field? "locals" with
-    | none => pure none
-    | some _ => some <$> request.get "locals" Json.nat?
-  let f ← featuresOf request
-  return match Binary.decode bytes { locals := most } f with
+  return match Limit.decode (← allowedOf request) bytes (← featuresOf request) with
     | .ok _ => .obj [("module", .bool true)]
-    | .error why => answerBytes why
+    | .error why => answerRefused answerBytes why
+
+def parse (request : Json) : Except String Json := do
+  let text ← request.get "parse" Json.str?
+  return match Limit.parse (← allowedOf request) text (← featuresOf request) with
+    | .ok _ => .obj [("module", .bool true)]
+    | .error why => answerRefused answerText why
 
 /-! ## Names -/
 
@@ -90,7 +94,7 @@ def namesOfText (request : Json) : Except String Json := do
     | some (.bool true) => true
     | _ => false
   return match Text.parse (String.ofList source) f with
-    | .error e => .obj [("malformed", .str (nameOf e.why)), ("place", .num e.place)]
+    | .error e => answerText e
     | .ok _ => match Extended.ofText source f ids with
       | .ok (_, n) => .obj [("names", writeNames n)]
       | .error e => .obj [("malformed names", .str (nameOf e.why)), ("place", .num (source.length - e.source.length))]
@@ -98,7 +102,7 @@ def namesOfText (request : Json) : Except String Json := do
 def respond (kept : Kept) (request : Json) : Except String (IO (Json × Kept)) := do
   if (request.field? "script").isNone then
     let has (name : String) : Bool := (request.field? name).isSome
-    let out ← if has "modules" then ofModules request else if has "names" then namesOfBytes request else if has "names of" then namesOfText request else decode request
+    let out ← if has "modules" then ofModules request else if has "names" then namesOfBytes request else if has "names of" then namesOfText request else if has "parse" then parse request else decode request
     return pure (out, kept)
   let file ← request.get "script" Json.str?
   let before ← request.get "before" Json.str?

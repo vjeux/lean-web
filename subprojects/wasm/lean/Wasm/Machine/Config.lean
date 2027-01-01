@@ -1,3 +1,4 @@
+import Wasm.Limits.Execution
 import Wasm.Machine.Results
 import Wasm.Matching
 
@@ -175,8 +176,8 @@ inductive Outcome where
   | values (vs : List Val)
   | trap (why : Trap)
   | exception (a : ExnAddr)
-  /-- More frames than the machine has room for. -/
-  | exhausted
+  /-- There is more of a dimension than the profile allows, which is `most`. -/
+  | exhausted (d : Limit.Execution) (most : Nat)
 deriving DecidableEq
 
 /-- What comes next. -/
@@ -198,10 +199,16 @@ inductive Next where
 /-- What the specification leaves open, and what there is room for: without a number, for everything (spec 016 FR13). -/
 structure Profile where
   choices : Choices
+  /-- How many calls there can be in one another. -/
   frames : Option Nat := none
+  /-- The most of every other dimension of the appendix: a run ends where there is more. Nobody counts where this is none. -/
+  most : Option (Limit.Execution → Option Nat) := none
   /-- A memory or a table has no more pages or entries than these: growing beyond them fails, and a module that defines one has no instance. -/
   pages : Option Nat := none
   entries : Option Nat := none
+
+/-- The same choices, with room for everything. -/
+def Profile.unlimited (P : Profile) : Profile := { choices := P.choices }
 
 /-- The deterministic profile of the document's appendix: every operator has one result, the first one of those that it can have. Whether growing succeeds stays open. -/
 def Profile.deterministic : Profile where

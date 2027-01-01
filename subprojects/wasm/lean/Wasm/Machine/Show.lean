@@ -37,7 +37,7 @@ def Outcome.text : Outcome → String
   | .values vs => "[" ++ ", ".intercalate (vs.map valueText) ++ "]"
   | .trap why => s!"trap: {why.text}"
   | .exception a => s!"exception {a}"
-  | .exhausted => "there is no room for another frame"
+  | .exhausted d most => Limit.above d.text most
 
 instance : ToString Outcome := ⟨Outcome.text⟩
 

@@ -35,13 +35,18 @@ def taking (n : Nat) (vals : List Val) (left : List Block) : Option (List Val ×
   | none => split n (vals ++ left.flatMap (·.below))
 
 /-- To the label `l`. The label behind the last one is the function itself. -/
-def branch (c : Config) (l : Nat) : Option Next := do
+def goTo (c : Config) (l : Nat) : Option Next := do
   let f := c.frame
   match f.blocks.drop l with
   | b :: blocks => do
     let (taken, _) ← taking b.arity f.vals (f.blocks.take l)
     some (.step { c with frame := { f with blocks := blocks, vals := taken ++ b.below, code := b.again ++ b.rest } })
   | [] => if l = f.blocks.length then do leave c (← taking f.arity f.vals f.blocks).1 else none
+
+/-- The same, if the profile allows so many labels and values to be dropped. -/
+def branch (P : Profile) (c : Config) (l : Nat) : Option Next := match P.dropping c l with
+  | some (d, most) => some (.done c.store (.exhausted d most))
+  | none => goTo c l
 
 /-- A call of the function at an address, whose arguments are on the stack. `tail` is a call in the place of the function that makes it. -/
 def call (P : Profile) (c : Config) (a : FuncAddr) (vals : List Val) (tail : Bool) : Option Next := do
@@ -59,8 +64,9 @@ def call (P : Profile) (c : Config) (a : FuncAddr) (vals : List Val) (tail : Boo
     let more ← locals.mapM fun l => Spec.default_ l.valtype
     let frame : Frame := { arity := f.results, locals := arguments.reverse.toArray.map some ++ more.toArray, home := home, code := body }
     if tail then if c.callers.isEmpty then none else some (.step { c with frame := frame })
-    else if exceeds (c.depth + 1) P.frames then some (.done c.store .exhausted)
-    else some (.step { c with frame := frame, callers := { c.frame with vals := below } :: c.callers, depth := c.depth + 1 })
+    else match P.frames.filter (· < c.depth + 1) with
+      | some most => some (.done c.store (.exhausted .frames most))
+      | none => some (.step { c with frame := frame, callers := { c.frame with vals := below } :: c.callers, depth := c.depth + 1 })
 
 /-- A call in the place of the function that makes it, of the function on top of these values. It is one out of a function, also of null. -/
 def tailCall (P : Profile) (c : Config) : List Val → Option Next
@@ -121,7 +127,7 @@ where
   on (blocks : List Block) : Option Next := some (.step { c with frame := { c.frame with blocks := blocks, vals := [], code := [.REF_EXN_ADDR a, .THROW_REF] } })
   /-- At the clauses of the block `b`, which is in these. -/
   caughtBy (cs : List Catch) (b : Block) (blocks : List Block) : Option Next := match clauseFor c.frame.home.tags a c.store.exns[a]? cs with
-    | some (l, vals) => branch { c with frame := { c.frame with blocks := blocks, vals := vals ++ b.below, code := b.rest } } l
+    | some (l, vals) => goTo { c with frame := { c.frame with blocks := blocks, vals := vals ++ b.below, code := b.rest } } l
     | none => on blocks
   out : Option Next := match c.callers with
     | [] => none
@@ -187,13 +193,13 @@ def exec (P : Profile) (i : Instr) (c : Config) : Option Next := do
   | .TRY_TABLE bt cs body, _ => do let (m, n) ← blockShape f.home bt; enter c m n [] body (.table cs)
   | .TRY bt body cs, _ => do let (m, n) ← blockShape f.home bt; enter c m n [] body (.legacy cs)
   | .TRY_DELEGATE bt body l, _ => do let (m, n) ← blockShape f.home bt; enter c m n [] body (.delegate l)
-  | .BR l, _ => branch c l.toNat
-  | .BR_IF l, .CONST .I32 n :: vs => if n.toNat ≠ 0 then branch (c.put vs) l.toNat else some (.step (c.put vs))
-  | .BR_TABLE ls l, .CONST .I32 n :: vs => branch (c.put vs) ((ls[n.toNat]?).getD l).toNat
-  | .BR_ON_NULL l, v :: vs => if v = .REF_NULL_ADDR then branch (c.put vs) l.toNat else some (.step c)
-  | .BR_ON_NON_NULL l, v :: vs => if v = .REF_NULL_ADDR then some (.step (c.put vs)) else branch c l.toNat
-  | .BR_ON_CAST l _ rt, v :: _ => do if c.isOf (← ref? v) rt then branch c l.toNat else some (.step c)
-  | .BR_ON_CAST_FAIL l _ rt, v :: _ => do if c.isOf (← ref? v) rt then some (.step c) else branch c l.toNat
+  | .BR l, _ => branch P c l.toNat
+  | .BR_IF l, .CONST .I32 n :: vs => if n.toNat ≠ 0 then branch P (c.put vs) l.toNat else some (.step (c.put vs))
+  | .BR_TABLE ls l, .CONST .I32 n :: vs => branch P (c.put vs) ((ls[n.toNat]?).getD l).toNat
+  | .BR_ON_NULL l, v :: vs => if v = .REF_NULL_ADDR then branch P (c.put vs) l.toNat else some (.step c)
+  | .BR_ON_NON_NULL l, v :: vs => if v = .REF_NULL_ADDR then some (.step (c.put vs)) else branch P c l.toNat
+  | .BR_ON_CAST l _ rt, v :: _ => do if c.isOf (← ref? v) rt then branch P c l.toNat else some (.step c)
+  | .BR_ON_CAST_FAIL l _ rt, v :: _ => do if c.isOf (← ref? v) rt then some (.step c) else branch P c l.toNat
   | .RETURN, vs => do leave c (← taking f.arity vs f.blocks).1
   | .CALL x, vs => do call P c (← f.home.funcs[x.toNat]?) vs false
   | .RETURN_CALL x, vs => do call P c (← f.home.funcs[x.toNat]?) vs true
@@ -255,8 +261,8 @@ def nameOf : Instr → String
   | .VSWIZZLOP .. => "vswizzlop" | .VSHIFTOP .. => "vshiftop" | .VEXTTERNOP .. => "vextternop" | .VEXTBINOP .. => "vextbinop" | .VEXTUNOP .. => "vextunop" | .VNARROW .. => "vnarrow" | .VSPLAT _ => "splat"
   | _ => "an instruction"
 
-/-- What comes next (spec 016 FR14). -/
-def next (P : Profile) (c : Config) : Next :=
+/-- What the next instruction does, or the end of a block or of a function. -/
+def advance (P : Profile) (c : Config) : Next :=
   let f := c.frame
   match f.code with
   | i :: code => match exec P i { c with frame := { f with code := code } } with
@@ -266,5 +272,10 @@ def next (P : Profile) (c : Config) : Next :=
     | b :: blocks => .step { c with frame := { f with blocks := blocks, vals := f.vals ++ b.below, code := b.rest } }
     | [] => if c.callers.isEmpty then .done c.store (.values f.vals.reverse)
       else if f.vals.length = f.arity then (leave c f.vals).getD (.stuck "the end of a function") else .stuck "the end of a function"
+
+/-- What comes next (spec 016 FR14): a run ends where there is more of something than its profile allows. -/
+def next (P : Profile) (c : Config) : Next := match P.over c with
+  | some (d, most) => .done c.store (.exhausted d most)
+  | none => advance P c
 
 end Wasm.Machine

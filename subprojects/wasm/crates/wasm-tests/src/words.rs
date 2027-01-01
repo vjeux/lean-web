@@ -100,6 +100,7 @@ const WORDS: &[(&str, &str, &str)] = &[
     ("trap", "nullI31", "null i31 reference"),
     ("trap", "nullStructure", "null structure reference"),
     ("trap", "nullArray", "null array reference"),
+    ("exhausted", "frames", "call stack exhausted"),
     ("unlinkable", "missing", "unknown import"),
     ("unlinkable", "incompatible", "incompatible import type"),
 ];
@@ -167,7 +168,6 @@ pub fn words(kind: &str, condition: &str, at: &str) -> Option<String> {
         ("invalid", "exported") => return Some("duplicate export name".to_string()),
         ("trap", "undefinedElement") => return of("undefined element"),
         ("trap", "uninitializedElement") => return of("uninitialized element"),
-        ("exhausted", _) => return Some("call stack exhausted".to_string()),
         _ => {}
     }
     WORDS.iter().find(|(of, own, _)| *of == kind && *own == name).map(|(_, _, words)| (*words).to_string())

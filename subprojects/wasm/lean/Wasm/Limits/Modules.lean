@@ -1,5 +1,6 @@
 import Wasm.Binary.Modules
 import Wasm.Gen.ExecutionInstructions
+import Wasm.Limits.Execution
 
 /-!
 # Implementation limitations
@@ -76,51 +77,43 @@ inductive Structure where
   | name
   /-- "the range of characters in a name": the largest code point. -/
   | characters
-deriving DecidableEq
+deriving DecidableEq, Repr
 
-/-- "Restrictions on the following dimensions may be imposed during execution of a WebAssembly program" (Execution). -/
-inductive Execution where
-  /-- "the number of allocated module instances". The store has none of its own, so its owner counts them. -/
-  | moduleInstances
-  /-- "the number of allocated function instances" -/
-  | functionInstances
-  /-- "the number of allocated table instances" -/
-  | tableInstances
-  /-- "the number of allocated memory instances" -/
-  | memoryInstances
-  /-- "the number of allocated global instances" -/
-  | globalInstances
-  /-- "the number of allocated tag instances" -/
-  | tagInstances
-  /-- "the number of allocated structure instances" -/
-  | structureInstances
-  /-- "the number of allocated array instances" -/
-  | arrayInstances
-  /-- "the number of allocated exception instances" -/
-  | exceptionInstances
-  /-- "the size of a table instance" -/
-  | table
-  /-- "the size of a memory instance" -/
-  | memory
-  /-- "the size of an array instance" -/
-  | array
-  /-- "the number of frames on the stack" -/
-  | frames
-  /-- "the number of labels on the stack" -/
-  | labels
-  /-- "the number of values on the stack" -/
-  | values
-  /-- "the number of handlers on the stack" -/
-  | handlers
-  /-- "the number of labels dropped from the stack by a branch instruction" -/
-  | droppedLabels
-  /-- "the number of values dropped from the stack by a branch instruction" -/
-  | droppedValues
-deriving DecidableEq
+/-- What it is, for a message. -/
+def Structure.text : Structure → String
+  | .types => "the number of types"
+  | .functions => "the number of functions"
+  | .tables => "the number of tables"
+  | .memories => "the number of memories"
+  | .globals => "the number of globals"
+  | .tags => "the number of tags"
+  | .elementSegments => "the number of element segments"
+  | .dataSegments => "the number of data segments"
+  | .imports => "the number of imports"
+  | .exports => "the number of exports"
+  | .subtypesOfGroup => "the number of types in a recursive type"
+  | .subtypingDepth => "the depth of subtyping"
+  | .fields => "the number of fields of a structure"
+  | .parameters => "the number of parameters of a function type"
+  | .results => "the number of results of a function type"
+  | .blockParameters => "the number of parameters of a block"
+  | .blockResults => "the number of results of a block"
+  | .locals => "the number of locals of a function"
+  | .instructions => "the number of instructions of a function"
+  | .instructionsOfBlock => "the number of instructions in a block"
+  | .blocks => "the number of blocks in a function"
+  | .blockDepth => "the number of blocks in one another"
+  | .tableLabels => "the number of labels of a br_table"
+  | .constantInstructions => "the number of instructions of a constant expression"
+  | .branchDistance => "the number of instructions between a branch and its target"
+  | .branchDepth => "the number of blocks between a branch and its target"
+  | .fixedArray => "the length of an array in an array.new_fixed"
+  | .elementSegment => "the length of an element segment"
+  | .dataSegment => "the length of a data segment"
+  | .name => "the length of a name"
+  | .characters => "the code point of a character in a name"
 
 /-! ## How much a module has -/
-
-def most (ns : List Nat) : Nat := ns.foldl max 0
 
 mutual
 /-- An instruction and all of those in it, in the order in which they are written. -/
@@ -257,78 +250,6 @@ where
   /-- All instructions of each function. -/
   bodies : List (List Instr) := m.funcs.map fun f => instrsOfEach f.expr
 
-/-! ## How much a running program has -/
-
-/-- What can be on the stack. A label has the number of values that a branch to it takes along. -/
-inductive Entry where
-  | value
-  | label (arity : Nat)
-  | frame
-  | handler
-deriving DecidableEq
-
-def isValue : Instr → Bool
-  | .CONST _ _ | .VCONST _ _ | .REF_I31_NUM _ | .REF_NULL_ADDR | .REF_STRUCT_ADDR _ | .REF_ARRAY_ADDR _ | .REF_FUNC_ADDR _ | .REF_EXN_ADDR _ | .REF_HOST_ADDR _ | .REF_EXTERN _ => true
-  | _ => false
-
-mutual
-/-- The stack, from its bottom: the values in front of the next instruction, and what is in that one, if it is a label, a frame or a handler. What stands behind it is still to be
-executed. -/
-def stack : List Instr → List Entry
-  | [] => []
-  | i :: is => if isValue i then .value :: stack is else stackIn i
-def stackIn : Instr → List Entry
-  | .LABEL n _ is => .label n :: stack is
-  | .FRAME _ _ is => .frame :: stack is
-  | .HANDLER _ _ is | .LEGACY _ _ is | .DELEGATE _ _ is | .CAUGHT _ _ is => .handler :: stack is
-  | _ => []
-end
-
-mutual
-/-- The next instruction. -/
-def next : List Instr → Option Instr
-  | [] => none
-  | i :: is => if isValue i then next is else nextIn i
-def nextIn : Instr → Option Instr
-  | .LABEL _ _ is | .FRAME _ _ is | .HANDLER _ _ is | .LEGACY _ _ is | .DELEGATE _ _ is | .CAUGHT _ _ is => next is
-  | i => some i
-end
-
-/-- What a branch to the label `l` drops from the stack, whose top is in front here: how many labels, the one that it goes to included, and how many values. `values` are those that were seen; as many as the label
-says go along with the branch. -/
-def dropped (labels values : Nat) : (l : Nat) → List Entry → Nat × Nat
-  | _, [] => (labels, values)
-  | 0, .label n :: _ => (labels + 1, values - n)
-  | l + 1, .label _ :: es => dropped (labels + 1) values l es
-  | l, .value :: es => dropped labels (values + 1) l es
-  | l, _ :: es => dropped labels values l es
-
-/-- How much of a dimension a program has while it runs. `modules` is the number of module instances that were allocated. -/
-def Execution.of (modules : Nat) (c : Config) : Execution → Nat
-  | .moduleInstances => modules
-  | .functionInstances => c.state.store.FUNCS.length
-  | .tableInstances => c.state.store.TABLES.length
-  | .memoryInstances => c.state.store.MEMS.length
-  | .globalInstances => c.state.store.GLOBALS.length
-  | .tagInstances => c.state.store.TAGS.length
-  | .structureInstances => c.state.store.STRUCTS.length
-  | .arrayInstances => c.state.store.ARRAYS.length
-  | .exceptionInstances => c.state.store.EXNS.length
-  | .table => most (c.state.store.TABLES.map fun t => t.REFS.length)
-  | .memory => most (c.state.store.MEMS.map fun m => m.BYTES.length)
-  | .array => most (c.state.store.ARRAYS.map fun a => a.FIELDS.length)
-  | .frames => (stack c.instrs).count .frame
-  | .labels => (stack c.instrs).countP fun | .label _ => true | _ => false
-  | .values => (stack c.instrs).count .value
-  | .handlers => (stack c.instrs).count .handler
-  | .droppedLabels => (drops c).1
-  | .droppedValues => (drops c).2
-where
-  /-- What the next instruction drops, if it is a branch. -/
-  drops (c : Config) : Nat × Nat := match next c.instrs with
-    | some (.BR l) => dropped 0 0 l.toNat (stack c.instrs).reverse
-    | _ => (0, 0)
-
 /-! ## The bytes of a module -/
 
 /-- "For a module given in binary format, additional limitations may be imposed on the following dimensions" (Binary Format), all in bytes but the last. -/
@@ -345,7 +266,16 @@ inductive Binary where
   | constant
   /-- "the number of sections" -/
   | sections
-deriving DecidableEq
+deriving DecidableEq, Repr
+
+/-- What it is, for a message. -/
+def Binary.text : Binary → String
+  | .module => "the size of the module"
+  | .section_ => "the size of a section"
+  | .code => "the size of a function's code"
+  | .block => "the size of a block"
+  | .constant => "the size of a constant expression"
+  | .sections => "the number of sections"
 
 /-- The sections of a module: the number of each, and where its contents begin and end. -/
 def sectionsOf (a : ByteArray) : (fuel : Nat) → (at_ : Nat) → List (Byte × Nat × Nat)
@@ -455,7 +385,16 @@ inductive Text where
   | identifiers
   /-- "the range of literal characters allowed in the source text": the largest code point. -/
   | characters
-deriving DecidableEq
+deriving DecidableEq, Repr
+
+/-- What it is, for a message. -/
+def Text.text : Text → String
+  | .source => "the size of the text"
+  | .element => "the number of tokens between two brackets"
+  | .token => "the length of a token"
+  | .folded => "the number of folded instructions in one another"
+  | .identifiers => "the length of an identifier"
+  | .characters => "the code point of a character"
 
 /-- What stands behind an opening bracket that is not a folded instruction. -/
 def headsOfOthers : List String :=
@@ -493,22 +432,20 @@ structure Allowed where
   text : Text → Option Nat := fun _ => none
   execution : Execution → Option Nat := fun _ => none
 
-/-- "If the limits of an implementation are exceeded for a given module, then the implementation may reject the validation, compilation, or instantiation of that module with an
-implementation-specific error": the error is the dimension that is exceeded. -/
-def Exceeded {δ : Type} (limit : δ → Option Nat) (much : δ → Nat) (d : δ) : Prop := ∃ n, limit d = some n ∧ n < much d
-
 /-- "If the runtime limits of an implementation are exceeded during execution of a computation, then it may terminate that computation and report an implementation-specific error to the
 invoking code": a program can end so at a configuration where one is exceeded. -/
 def MayEnd (allowed : Allowed) (modules : Nat) (c : Config) (d : Execution) : Prop := Exceeded allowed.execution (Execution.of modules c) d
 
-/-- "An implementation may defer validation of individual functions until they are first invoked. If a function turns out to be invalid, then the invocation, and every consecutive call to
-the same function, results in a trap." So with a module that is valid but for the functions `bad`, a call of one of these traps. -/
-def Deferred (H : Host) (P : Choices) (bad : FuncAddr → Prop) (c c' : Config) : Prop :=
-  Spec.Step H P c c' ∨ ∃ z yy a, bad a ∧ c = ⟨z, [.REF_FUNC_ADDR a, .CALL_REF yy]⟩ ∧ c' = ⟨z, [.TRAP]⟩
+/-- A function of the same type that traps whenever it is called. -/
+def trapping (f : Func) : Func := .FUNC f.typeidx [] [.UNREACHABLE]
 
-/-- spec 016 FR13: without limits nothing is exceeded. -/
-theorem nothing_is_exceeded {δ : Type} (much : δ → Nat) (d : δ) : ¬Exceeded (fun _ => none) much d := by
-  rintro ⟨n, h, _⟩; cases h
+/-- "An implementation may defer validation of individual functions until they are first invoked. If a function turns out to be invalid, then the invocation, and every consecutive call to
+the same function, results in a trap." So it can run `m'` for a module `m`: a valid one that only has other functions, and where a function is another, it traps, and the one of `m` is not valid in its place. -/
+structure Deferred (m m' : Module) : Prop where
+  valid : ∃ mt, Spec.Module_ok m' mt
+  rest : m' = { m with funcs := m'.funcs }
+  length : m'.funcs.length = m.funcs.length
+  each : ∀ (i : Nat) (f f' : Func), m.funcs[i]? = some f → m'.funcs[i]? = some f' → f' = f ∨ (f' = trapping f ∧ ¬∃ mt, Spec.Module_ok { m with funcs := m'.funcs.set i f } mt)
 
 end Limit
 

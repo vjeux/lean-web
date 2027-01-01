@@ -202,7 +202,7 @@ theorem globals_more : ∀ (gs : List Global) {s s' : Store} {home home' : Insta
     exact ⟨v :: more, by simp, by simp [l]⟩
 
 /-- spec 016 FR16: **the values of a module's globals**, each with those before it in the store, as `$evalglobals` finds them. -/
-theorem globals_spec (u : P.pages = none ∧ P.entries = none) : ∀ (gs : List Global) {s : Store} (_ : StoreKept s) {home : Instance} (_ : TypesOf home) (_ : ∀ g ∈ gs, ConstantCode g.expr ∧ g.globaltype.valtype.Every WrittenHeap) (vs : Array Val) (out : State × List Val),
+theorem globals_spec (u : Unlimited P) : ∀ (gs : List Global) {s : Store} (_ : StoreKept s) {home : Instance} (_ : TypesOf home) (_ : ∀ g ∈ gs, ConstantCode g.expr ∧ g.globaltype.valtype.Every WrittenHeap) (vs : Array Val) (out : State × List Val),
     Spec.evalglobals H P.choices (stateOf s home) (gs.map (·.globaltype)) (gs.map (·.expr)) out ↔
       ∃ s' home' more, gs.foldlM (globalValue P) (s, home, vs) = .ok (s', home', vs ++ more.toArray) ∧ StoreKept s' ∧ TypesOf home' ∧ out = (stateOf s' home', more)
   | [], s, k, home, t, _, vs, out => by
@@ -258,7 +258,7 @@ theorem globals_spec (u : P.pages = none ∧ P.entries = none) : ∀ (gs : List 
       rw [state_global] at this; exact this
 
 /-- What is left of the store and the instance is as good as before. -/
-theorem globals_kept (u : P.pages = none ∧ P.entries = none) : ∀ (gs : List Global) {s s' : Store} {home home' : Instance} {vs vs' : Array Val}, StoreKept s → TypesOf home → (∀ g ∈ gs, ConstantCode g.expr ∧ g.globaltype.valtype.Every WrittenHeap) →
+theorem globals_kept (u : Unlimited P) : ∀ (gs : List Global) {s s' : Store} {home home' : Instance} {vs vs' : Array Val}, StoreKept s → TypesOf home → (∀ g ∈ gs, ConstantCode g.expr ∧ g.globaltype.valtype.Every WrittenHeap) →
     gs.foldlM (globalValue P) (s, home, vs) = .ok (s', home', vs') → StoreKept s' ∧ TypesOf home'
   | [], s, s', home, home', vs, vs', k, t, _, h => by
     have h : (Except.ok (s, home, vs) : Except LinkError _) = .ok (s', home', vs') := h
@@ -273,7 +273,7 @@ theorem globals_kept (u : P.pages = none ∧ P.entries = none) : ∀ (gs : List 
     exact globals_kept u gs ((constant_kept u k t wg run).pushGlobal ⟨g.globaltype, v⟩ (named_written ww)) t' (fun g m => w g (.tail _ m)) e₂
 
 /-- One reference for each expression, behind those that are there, and a store that is as good. -/
-theorem refs_more (u : P.pages = none ∧ P.entries = none) {home : Instance} (t : TypesOf home) : ∀ (es : List Expr) {s s' : Store} {rs rs' : Array Ref}, StoreKept s → (∀ e ∈ es, ConstantCode e) → es.foldlM (refValue P home) (s, rs) = .ok (s', rs') →
+theorem refs_more (u : Unlimited P) {home : Instance} (t : TypesOf home) : ∀ (es : List Expr) {s s' : Store} {rs rs' : Array Ref}, StoreKept s → (∀ e ∈ es, ConstantCode e) → es.foldlM (refValue P home) (s, rs) = .ok (s', rs') →
     ∃ more : List Ref, rs' = rs ++ more.toArray ∧ more.length = es.length ∧ StoreKept s'
   | [], s, s', rs, rs', k, _, h => by
     have h : (Except.ok (s, rs) : Except LinkError _) = .ok (s', rs') := h
@@ -290,7 +290,7 @@ theorem refs_more (u : P.pages = none ∧ P.entries = none) {home : Instance} (t
 theorem given_ok {α : Type} {what : String} {o : Option α} {a : α} : given what o = .ok a ↔ o = some a := by cases o <;> simp [given]
 
 /-- spec 016 FR16: **the references of tables and segments**, as `$evalexprs` finds them. -/
-theorem refs_spec (u : P.pages = none ∧ P.entries = none) {home : Instance} (t : TypesOf home) : ∀ (es : List Expr) {s : Store} (_ : StoreKept s) (_ : ∀ e ∈ es, ConstantCode e) (rs : Array Ref) (out : State × List Ref),
+theorem refs_spec (u : Unlimited P) {home : Instance} (t : TypesOf home) : ∀ (es : List Expr) {s : Store} (_ : StoreKept s) (_ : ∀ e ∈ es, ConstantCode e) (rs : Array Ref) (out : State × List Ref),
     Spec.evalexprs H P.choices (stateOf s home) es out ↔ ∃ s' more, es.foldlM (refValue P home) (s, rs) = .ok (s', rs ++ more.toArray) ∧ out = (stateOf s' home, more)
   | [], s, k, _, rs, out => by
     constructor
@@ -333,7 +333,7 @@ theorem refs_spec (u : P.pages = none ∧ P.entries = none) {home : Instance} (t
       obtain rfl := ref?_some (given_ok.mp e₃)
       exact .clause_2 (ref's := more') ((one (stateOf s₃ home) r.toVal).mpr ⟨s₃, run, rfl⟩) ((rest k₃ r (stateOf s' home, more')).mpr ⟨s', more', e₂.trans (by simp), rfl⟩) rfl
 
-theorem refValues_ok (u : P.pages = none ∧ P.entries = none) {home : Instance} (t : TypesOf home) {es : List Expr} {s : Store} (k : StoreKept s) (w : ∀ e ∈ es, ConstantCode e) (out : State × List Ref) :
+theorem refValues_ok (u : Unlimited P) {home : Instance} (t : TypesOf home) {es : List Expr} {s : Store} (k : StoreKept s) (w : ∀ e ∈ es, ConstantCode e) (out : State × List Ref) :
     Spec.evalexprs H P.choices (stateOf s home) es out ↔ ∃ s' rs, refValues P s home es = .ok (s', rs) ∧ out = (stateOf s' home, rs.toList) := by
   rw [refs_spec (H := H) u t es k w (Array.emptyWithCapacity es.length) out]
   constructor
@@ -341,7 +341,7 @@ theorem refValues_ok (u : P.pages = none ∧ P.entries = none) {home : Instance}
   · rintro ⟨s', rs, e, rfl⟩; exact ⟨s', rs.toList, by rw [show es.foldlM (refValue P home) (s, Array.emptyWithCapacity es.length) = _ from e]; simp, rfl⟩
 
 /-- One array for each segment. -/
-theorem segments_more (u : P.pages = none ∧ P.entries = none) {home : Instance} (t : TypesOf home) : ∀ (ess : List (List Expr)) {s s' : Store} {rss rss' : Array (Array Ref)}, StoreKept s → (∀ es ∈ ess, ∀ e ∈ es, ConstantCode e) →
+theorem segments_more (u : Unlimited P) {home : Instance} (t : TypesOf home) : ∀ (ess : List (List Expr)) {s s' : Store} {rss rss' : Array (Array Ref)}, StoreKept s → (∀ es ∈ ess, ∀ e ∈ es, ConstantCode e) →
     ess.foldlM (segmentValue P home) (s, rss) = .ok (s', rss') → ∃ more : List (Array Ref), rss' = rss ++ more.toArray ∧ more.length = ess.length ∧ StoreKept s'
   | [], s, s', rss, rss', k, _, h => by
     have h : (Except.ok (s, rss) : Except LinkError _) = .ok (s', rss') := h
@@ -356,7 +356,7 @@ theorem segments_more (u : P.pages = none ∧ P.entries = none) {home : Instance
     exact ⟨rs :: more, by simp, by simp [l], k'⟩
 
 /-- spec 016 FR16: the same of all element segments, as `$evalexprss` finds them. -/
-theorem segments_spec (u : P.pages = none ∧ P.entries = none) {home : Instance} (t : TypesOf home) : ∀ (ess : List (List Expr)) {s : Store} (_ : StoreKept s) (_ : ∀ es ∈ ess, ∀ e ∈ es, ConstantCode e) (rss : Array (Array Ref)) (out : State × List (List Ref)),
+theorem segments_spec (u : Unlimited P) {home : Instance} (t : TypesOf home) : ∀ (ess : List (List Expr)) {s : Store} (_ : StoreKept s) (_ : ∀ es ∈ ess, ∀ e ∈ es, ConstantCode e) (rss : Array (Array Ref)) (out : State × List (List Ref)),
     Spec.evalexprss H P.choices (stateOf s home) ess out ↔ ∃ (s' : Store) (more : List (Array Ref)), ess.foldlM (segmentValue P home) (s, rss) = .ok (s', rss ++ more.toArray) ∧ out = (stateOf s' home, more.map Array.toList)
   | [], s, k, _, rss, out => by
     constructor

@@ -1,3 +1,4 @@
+import Wasm.Limits.Later
 import Wasm.Run.Answer
 
 /-!
@@ -31,12 +32,19 @@ def relaxed (i : Nat) : Choices :=
   { Machine.Profile.deterministic.choices with
     ND := true, R_fmadd := two i, R_fmax := four, R_fmin := four, R_idot := two (i / 2), R_idot_add := two i, R_iq15mulr := two i, R_laneselect := two i, R_swizzle := two i, R_trunc_s := two i, R_trunc_u := two i }
 
+/-- The most locals of a function in the engines. -/
+def mostLocals : Nat := 50000
+
 /-- How a request wants its modules to run. -/
 structure Asked where
   features : Features := {}
   profile : Machine.Profile := { Machine.Profile.deterministic with frames := some 10000 }
   /-- Which of several results is taken, by its number, of so many. -/
   pick : (count : Nat) → Nat := Machine.first
+  /-- What a module may have. -/
+  allowed : Limit.Allowed := {}
+  /-- Whether the code of a function is validated when it is called first. -/
+  isLater : Bool := false
 
 def Asked.of (request : Json) : Except String Asked := do
   let pages ← match request.field? "pages" with
@@ -46,7 +54,17 @@ def Asked.of (request : Json) : Except String Asked := do
     | some i => relaxed i
     | none => Machine.Profile.deterministic.choices
   let isLast ← request.getD "last" Json.bool? false
-  return { features := ← featuresOf request, profile := { choices := choices, frames := some 10000, pages := pages }, pick := if isLast then (· - 1) else Machine.first }
+  let allowed ← allowedOf request
+  let most := match request.field? "limits" >>= (·.field? "execution") with
+    | none => none
+    | some _ => some allowed.execution
+  return {
+    features := ← featuresOf request
+    profile := { choices := choices, frames := some ((allowed.execution .frames).getD 10000), most := most, pages := pages }
+    pick := if isLast then (· - 1) else Machine.first
+    -- Without a limit for it, a function can have as many locals as the engines take: a few bytes can ask for billions.
+    allowed := { allowed with structure_ := fun d => match allowed.structure_ d with | none => if d = .locals then some mostLocals else none | n => n }
+    isLater := ← request.getD "later" Json.bool? false }
 
 /-! ## Runs -/
 
@@ -174,18 +192,18 @@ end
 
 def Module.hasOddLabels (m : Module) : Bool := m.funcs.any fun one => oddLabels [true] true true one.expr
 
-/-- The most locals of a function: a few bytes can ask for billions of them, and the engines take no more than this. -/
-def mostLocals : Nat := 50000
-
 /-- An answer that also says this, if it is so. -/
 def also (name : String) (isSo : Bool) (said : Json) : Json := match said, isSo with
   | .obj parts, true => .obj (parts ++ [(name, .bool true)])
   | said, _ => said
 
-/-- The valid module that some bytes are, or what is wrong with them. -/
-def validModule (f : Features) (bytes : ByteArray) : Except Json Module := do
-  let m ← (Binary.decode bytes { locals := some mostLocals } f).mapError answerBytes
-  let _ ← (validate m f).mapError fun why => also "unreached" (isWrongOnlyUnreached f m) (answer (.invalid why))
+/-- The valid module that some bytes are, or what is wrong with them. Where functions are validated later it is the one that runs then. -/
+def validModule (asked : Asked) (bytes : ByteArray) : Except Json Module := do
+  let f := asked.features
+  let m ← (Limit.decode asked.allowed bytes f).mapError (answerRefused answerBytes)
+  let wrong (why : Validation.Invalid) : Json := also "unreached" (isWrongOnlyUnreached f m) (answer (.invalid why))
+  if asked.isLater then return (← (validateLater m f).mapError wrong).1
+  let _ ← (validate m f).mapError wrong
   return m
 
 /-- What the instance `i` has for each import, by its second name. -/
@@ -208,7 +226,7 @@ def instances (asked : Asked) : (s : Machine.Store) → (last : Option Nat) → 
 def ofModules (request : Json) : Except String Json := do
   let asked ← Asked.of request
   let some bytes := (← request.get "modules" Json.arr?).mapM Json.hex? | throw "a module is written in hexadecimal digits"
-  match bytes.mapM (validModule asked.features) with
+  match bytes.mapM (validModule asked) with
   | .error why => return why
   | .ok ms =>
     let said ← match request.field? "calls" >>= Json.arr? with

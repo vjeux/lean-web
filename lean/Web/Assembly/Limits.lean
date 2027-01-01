@@ -1,4 +1,4 @@
-import Wasm.Limits
+import Wasm.Limits.Modules
 import Wasm.Machine.Config
 
 /-!

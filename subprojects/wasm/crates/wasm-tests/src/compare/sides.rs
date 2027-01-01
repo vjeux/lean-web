@@ -263,7 +263,7 @@ mod tests {
         assert!(!is_alike(
             &program,
             &start(json!({ "exception": true })),
-            &start(json!({ "exhausted": true }))
+            &start(json!({ "exhausted": "frames" }))
         ));
         let mut other_memory = good.clone();
         other_memory["memories"] = json!([[1, 3]]);
@@ -277,7 +277,7 @@ mod tests {
             answer(json!({ "values": ["i32:2"] })),
             answer(json!({ "values": [] })),
             answer(json!({ "trap": "unreachable" })),
-            answer(json!({ "exhausted": true })),
+            answer(json!({ "exhausted": "frames" })),
             answer(json!({ "broken": "TypeError" })),
             longer,
             other_memory,

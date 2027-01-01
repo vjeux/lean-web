@@ -19,7 +19,7 @@ function ended(run) {
   } catch (error) {
     if (error instanceof WebAssembly.RuntimeError) return { trap: error.message };
     if (error instanceof WebAssembly.Exception) return { exception: true };
-    if (isExhausted(error)) return { exhausted: true };
+    if (isExhausted(error)) return { exhausted: "frames" };
     return { broken: String(error) };
   }
 }

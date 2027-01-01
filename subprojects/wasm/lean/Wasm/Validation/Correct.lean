@@ -474,7 +474,10 @@ theorem validate_run (m : Module) : validate m = (addAllTypes {} m.types >>= fun
     define { types with globals := imported.globals, funcs := imported.funcs ++ funcs.toArray, refs := Std.HashSet.ofList ((refsOf m).map (·.toNat)) } imported m >>= fun (C, tags) => bodies C m >>= fun _ =>
     m.exports.mapM (fun e => exportType C (importedTags imports ++ tags.toArray) e.externidx) >>= fun exports => match repeated {} m.exports with
     | some name => throw (.exported name)
-    | none => pure (.mk imports.toList exports)) := rfl
+    | none => pure (.mk imports.toList exports)) := by
+  unfold validate surroundings
+  simp only [bind_assoc, pure_bind]
+  rfl
 
 /-- The tags among external types that are closed are so. -/
 theorem tags_closed {cs : List DefType} : {xts : List ExternType} → (∀ xt ∈ xts, closeExtern cs xt = xt) → (Spec.tagsxt xts).map (·.subst (closing cs)) = Spec.tagsxt xts

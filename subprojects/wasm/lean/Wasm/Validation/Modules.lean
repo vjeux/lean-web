@@ -104,19 +104,25 @@ def tagOf : ExternType → Option DefType
 /-- The defined types of the tags that are imported. -/
 def importedTags (xts : Array ExternType) : Array DefType := xts.filterMap tagOf
 
-/-- The type of a module, or the condition that it does not meet (spec 016 FR12, FR16). -/
-def validate (m : Module) : V ModuleType := do
+/-- The context that functions, segments and exports stand in, with the external types of the imports and the types of all tags. Nothing of it asks for the code of a function. -/
+def surroundings (m : Module) : V (Context × Array ExternType × Array DefType) := do
   let types ← addAllTypes {} m.types
   let (imported, imports) ← addImports types #[] m.imports
   let funcs ← funcTypes types m.funcs
   -- Constant expressions see the types, the imported globals and every function.
   let C' := { types with globals := imported.globals, funcs := imported.funcs ++ funcs.toArray, refs := Std.HashSet.ofList ((refsOf m).map (·.toNat)) }
   let (C, tags) ← define C' imported m
+  pure (C, imports, importedTags imports ++ tags.toArray)
+
+/-- The type of a module, or the condition that it does not meet (spec 016 FR12, FR16). -/
+def validate (m : Module) : V ModuleType := do
+  let (C, imports, tags) ← surroundings m
   bodies C m
-  let exports ← m.exports.mapM fun e => exportType C (importedTags imports ++ tags.toArray) e.externidx
+  let exports ← m.exports.mapM fun e => exportType C tags e.externidx
   match repeated {} m.exports with
   | some name => throw (.exported name)
   | none => pure (.mk imports.toList exports)
+
 
 end Wasm.Validation
 

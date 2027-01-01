@@ -1,4 +1,5 @@
 import Wasm.Machine.Memories
+import Wasm.Machine.Room
 
 /-!
 # The instructions on references, structures and arrays

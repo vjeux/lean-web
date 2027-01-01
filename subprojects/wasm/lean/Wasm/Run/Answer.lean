@@ -1,4 +1,5 @@
 import Protocol.Batch
+import Wasm.Limits.Refuse
 import Wasm.Run.Script
 
 /-!
@@ -33,7 +34,7 @@ def answer : Said → Json
   | .done => .obj [("done", .bool true)]
   | .values vs => .obj [("values", .arr (vs.map fun v => .str (write v)))]
   | .trap why => .obj [("trap", .str (nameOf why))]
-  | .exhausted => .obj [("exhausted", .bool true)]
+  | .exhausted d _ => .obj [("exhausted", .str (nameOf d))]
   | .exception => .obj [("exception", .bool true)]
   | .malformed why source => .obj [("malformed", .str why), ("at", .str (String.ofList (source.take 8)))]
   | .invalid why => .obj [("invalid", .str (nameOf why))]
@@ -60,5 +61,34 @@ def answerBytes : Binary.Error → Json
   | .needs p => .obj [("needs", .str p.text)]
   | .legacyBeside => .obj [("malformed", .str "legacyBeside")]
   | .tooManyLocals => Protocol.limit "locals"
+
+/-- What is wrong with a text that is no module, and where. -/
+def answerText (e : Text.Error) : Json := .obj [("malformed", .str (nameOf e.why)), ("place", .num e.place)]
+
+/-- Why there is no module: what is wrong, or the dimension that is above a limit. -/
+def answerRefused {ε : Type} (wrong : ε → Json) : Limit.Refused ε → Json
+  | .wrong why => wrong why
+  | .structure_ d _ => Protocol.limit (nameOf d)
+  | .binary d _ => Protocol.limit (nameOf d)
+  | .text d _ => Protocol.limit (nameOf d)
+
+/-! ## Limits -/
+
+/-- The most that a request allows of the dimensions of one kind, each by its name: `{"limits": {"structure": {"types": 6}}}`. -/
+def mostOf {δ : Type} [Repr δ] [DecidableEq δ] (all : List δ) (kind : String) (request : Json) : Except String (δ → Option Nat) :=
+  match request.field? "limits" >>= (·.field? kind) with
+  | none => .ok fun _ => none
+  | some (.obj fields) => do
+    let known ← fields.mapM fun (name, most) => do
+      let some d := all.find? (nameOf · == name) | throw s!"no dimension of a {kind} is called {name}"
+      let some n := most.nat? | throw s!"the limit of {name} is a number"
+      pure (d, n)
+    return fun d => known.lookup d
+  | some _ => .error "limits are written as names with numbers"
+
+/-- All limits of a request. -/
+def allowedOf (request : Json) : Except String Limit.Allowed := do
+  return { structure_ := ← mostOf Limit.Structure.all "structure" request, binary := ← mostOf Limit.Binary.all "binary" request, text := ← mostOf Limit.Text.all "text" request,
+           execution := ← mostOf Limit.Execution.all "execution" request }
 
 end Wasm.Run

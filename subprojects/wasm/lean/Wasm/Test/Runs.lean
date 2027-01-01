@@ -24,9 +24,10 @@ deriving DecidableEq
 /-- The last one of so many results. -/
 def last (count : Nat) : Nat := count - 1
 
-/-- The call of `f` in a text, with a choice where one is open, and room for so many frames. -/
-def call (text : String) (arguments : List Val := []) (pick : Nat → Nat := Machine.first) (frames : Option Nat := some 100) (choices : Choices := Profile.deterministic.choices) : Came :=
-  let P : Profile := { choices := choices, frames := frames }
+/-- The call of `f` in a text, with a choice where one is open, and room for so many frames and for the most of each other dimension. -/
+def call (text : String) (arguments : List Val := []) (pick : Nat → Nat := Machine.first) (frames : Option Nat := some 100) (choices : Choices := Profile.deterministic.choices)
+    (most : Option (Limit.Execution → Option Nat) := none) : Came :=
+  let P : Profile := { choices := choices, frames := frames, most := most }
   match Text.parse text with
   | .error e => .malformed e.why
   | .ok m => match validate m with
@@ -149,7 +150,7 @@ def a_module_needs_room_for_what_it_defines : Bool :=
 /-- spec 016 FR11: a tail call takes the place of its frame, and any other call one more. -/
 def tail_calls_do_not_grow_the_stack : Bool :=
   let count (word : String) := s!"(func $f (export \"f\") (param i32) (result i32) (if (result i32) (local.get 0) (then ({word} $f (i32.sub (local.get 0) (i32.const 1)))) (else (i32.const 4))))"
-  call (count "return_call") [Machine.i32 2000] = i32s [4] ∧ call (count "call") [Machine.i32 2000] = .ended .exhausted ∧ call (count "call") [Machine.i32 90] = i32s [4]
+  call (count "return_call") [Machine.i32 2000] = i32s [4] ∧ call (count "call") [Machine.i32 2000] = .ended (.exhausted .frames 100) ∧ call (count "call") [Machine.i32 90] = i32s [4]
 
 #guard tail_calls_do_not_grow_the_stack
 

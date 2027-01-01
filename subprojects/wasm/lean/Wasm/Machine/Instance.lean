@@ -17,6 +17,8 @@ inductive LinkError where
   | incompatible (place : Nat)
   /-- A memory or a table of the module has more pages or entries than there is room for (`Profile.pages`, `Profile.entries`). -/
   | noRoom (what : String)
+  /-- There is more of a dimension than the profile allows, which is `most`. -/
+  | over (d : Limit.Execution) (most : Nat)
   /-- A constant expression has no value, which cannot happen to a valid module. -/
   | stuck (what : String)
 deriving Repr, DecidableEq
@@ -25,6 +27,7 @@ def LinkError.text : LinkError → String
   | .missing => "there is not a value for every import"
   | .incompatible k => s!"import {k} does not match the type of what is given for it"
   | .noRoom what => s!"there is no room for {what}"
+  | .over d most => Limit.above d.text most
   | .stuck what => s!"the machine has no rule for {what}"
 
 instance : ToString LinkError := ⟨LinkError.text⟩
@@ -46,6 +49,7 @@ where
     | n + 1, c => match next P c with
       | .step c => go n c
       | .done s (.values [v]) => .ok (s, v)
+      | .done _ (.exhausted d most) => .error (.over d most)
       | .stuck what => .error (.stuck what)
       | _ => .error (.stuck "a constant expression without a value")
 

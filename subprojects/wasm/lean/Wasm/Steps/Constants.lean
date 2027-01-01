@@ -172,11 +172,11 @@ def valueOf (c : Config) : Option (Store × Val) := match c.frame.vals.reverse w
   | _ => none
 
 /-- So many steps are enough, one for each instruction and one for the end. Every run of the source comes to the same end, or stands still where the machine does. -/
-theorem constant_goes (u : P.pages = none ∧ P.entries = none) : ∀ (code : List Instr) (n : Nat) (c : Config), c.frame.code = code → c.frame.blocks = [] → c.callers = [] → (∀ i ∈ code, IsConstant i) → Kept c → code.length + 1 ≤ n →
+theorem constant_goes (u : Unlimited P) : ∀ (code : List Instr) (n : Nat) (c : Config), c.frame.code = code → c.frame.blocks = [] → c.callers = [] → (∀ i ∈ code, IsConstant i) → Kept c → code.length + 1 ≤ n →
     (∃ c', AtEnd c c' ∧ Kept c' ∧ Must H P.choices c.spec c'.spec ∧ (constant.go P n c).toOption = valueOf c') ∨ (Ends H P.choices c.spec ∧ (constant.go P n c).toOption = none)
   | [], n, c, co, bl, ca, all, k, le => by
     obtain ⟨n, rfl⟩ : ∃ k, n = k + 1 := ⟨n - 1, by omega⟩
-    have e : next P c = .done c.store (.values c.frame.vals.reverse) := by unfold next; simp only; rw [co, bl, ca]; rfl
+    have e : next P c = .done c.store (.values c.frame.vals.reverse) := by rw [u.next]; unfold advance; simp only; rw [co, bl, ca]; rfl
     refine .inl ⟨c, ⟨co, bl, ca, rfl, rfl⟩, k, .here, ?_⟩
     unfold constant.go valueOf
     simp only [e]
@@ -184,8 +184,8 @@ theorem constant_goes (u : P.pages = none ∧ P.entries = none) : ∀ (code : Li
   | i :: is, n, c, co, bl, ca, all, k, le => by
     obtain ⟨n, rfl⟩ : ∃ k, n = k + 1 := ⟨n - 1, by omega⟩
     let c₁ : Config := { c with frame := { c.frame with code := is } }
-    have e : next P c = match exec P i c₁ with | some n => n | none => .stuck (nameOf i) := by unfold next; simp only; rw [co]; rfl
-    have says := step_spec (H := H) (P := P) k.sound u k.next_runs
+    have e : next P c = match exec P i c₁ with | some n => n | none => .stuck (nameOf i) := by rw [u.next]; unfold advance; simp only; rw [co]; rfl
+    have says := step_spec (H := H) (P := P) k.sound ⟨u.pages, u.entries⟩ k.next_runs
     have keeps := next_keeps (P := P) k
     rcases calm_exec (P := P) (all i (.head _)) c₁ with h | ⟨c', h, b⟩
     · rw [h] at e
@@ -212,7 +212,7 @@ structure ConstantCode (e : Expr) : Prop where
 def stateOf (s : Store) (home : Instance) : State := ⟨s.spec, ⟨[], home.spec⟩⟩
 
 /-- spec 016 FR16: **the value of a constant expression** that the machine finds is the one that `$Eval_expr` has, and it leaves the same store. Nothing else can come of the expression. -/
-theorem constant_spec (u : P.pages = none ∧ P.entries = none) {s : Store} (k : StoreKept s) {home : Instance} (t : TypesOf home) {e : Expr} (w : ConstantCode e) (z : State) (v : Val) :
+theorem constant_spec (u : Unlimited P) {s : Store} (k : StoreKept s) {home : Instance} (t : TypesOf home) {e : Expr} (w : ConstantCode e) (z : State) (v : Val) :
     Spec.Eval_expr H P.choices (stateOf s home) e z [v] ↔ ∃ s', constant P s home e = .ok (s', v) ∧ z = stateOf s' home := by
   let c : Config := { store := s, frame := { arity := 1, home := home, code := e } }
   have kc : Kept c := ⟨k, ⟨t, fun b m => (by cases m), fun i m => ⟨.written (allWritten_iff.mp w.written i m), constant_noFence (w.constant i m)⟩⟩, fun f m => (by cases m), rfl⟩
@@ -258,7 +258,7 @@ theorem constant_spec (u : P.pages = none ∧ P.entries = none) {s : Store} (k :
     · rw [e'] at h; cases h
 
 /-- The store that a constant expression leaves is as good as the one before. -/
-theorem constant_kept (u : P.pages = none ∧ P.entries = none) {s : Store} (k : StoreKept s) {home : Instance} (t : TypesOf home) {e : Expr} (w : ConstantCode e) {s' : Store} {v : Val} (h : constant P s home e = .ok (s', v)) : StoreKept s' := by
+theorem constant_kept (u : Unlimited P) {s : Store} (k : StoreKept s) {home : Instance} (t : TypesOf home) {e : Expr} (w : ConstantCode e) {s' : Store} {v : Val} (h : constant P s home e = .ok (s', v)) : StoreKept s' := by
   let c : Config := { store := s, frame := { arity := 1, home := home, code := e } }
   have kc : Kept c := ⟨k, ⟨t, fun b m => (by cases m), fun i m => ⟨.written (allWritten_iff.mp w.written i m), constant_noFence (w.constant i m)⟩⟩, fun f m => (by cases m), rfl⟩
   have h : constant.go P (e.length + 2) c = .ok (s', v) := h

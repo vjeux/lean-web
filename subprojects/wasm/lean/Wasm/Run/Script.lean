@@ -28,7 +28,8 @@ inductive Said where
   | done
   | values (vs : List Val)
   | trap (why : Trap)
-  | exhausted
+  /-- There was more of a dimension than the profile allows, which is `most`. -/
+  | exhausted (d : Limit.Execution) (most : Nat)
   | exception
   /-- The condition, and how the source goes on from there, if it is a text. -/
   | malformed (why : String) (source : List Char)
@@ -48,7 +49,7 @@ def Said.ofOutcome : Outcome → Said
   | .values vs => .values vs
   | .trap why => .trap why
   | .exception _ => .exception
-  | .exhausted => .exhausted
+  | .exhausted d most => .exhausted d most
 
 /-- The state of a script, or of a thread in one. Names are its own, and the newest one counts. -/
 structure State where

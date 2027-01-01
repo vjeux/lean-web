@@ -34,13 +34,22 @@ def Outcome.code : Outcome → List Instr
   | .values vs => valueCode vs
   | .trap _ => [.TRAP]
   | .exception a => thrown a
-  | .exhausted => []
+  | .exhausted _ _ => []
 
 /-- A machine without limits of its own. -/
 structure Unlimited (P : Profile) : Prop where
   frames : P.frames = none
+  most : P.most = none
   pages : P.pages = none
   entries : P.entries = none
+
+theorem Unlimited.allowed (u : Unlimited P) (d : Limit.Execution) : P.allowed d = none := by
+  unfold Profile.allowed
+  cases d with
+  | frames => exact u.frames
+  | _ => simp only [u.most, Option.bind_none]
+
+theorem Profile.unlimited_is (P : Profile) : Unlimited P.unlimited := ⟨rfl, rfl, rfl, rfl⟩
 
 /-- The source's runs, with how many steps they have. -/
 inductive Path (H : Host) (P : Choices) : Nat → Wasm.Config → Wasm.Config → Prop where
@@ -85,14 +94,19 @@ theorem path_halted {P : Choices} {n : Nat} {C D : Wasm.Config} (p : Path H P n 
   | here => rfl
   | on s _ => exact (halted _ s).elim
 
+/-- Nothing ends a run early on such a machine. -/
+theorem Unlimited.next (u : Unlimited P) (c : Config) : next P c = advance P c := by
+  unfold Machine.next Profile.over
+  simp only [u.most, Option.bind_none]
+
 /-! ## What runs end with -/
 
-theorem code_result (o : Outcome) (no : o ≠ .exhausted) : IsResult o.code := by
+theorem code_result (o : Outcome) (no : ∀ d most, o ≠ .exhausted d most) : IsResult o.code := by
   cases o with
   | values vs => exact .inl ⟨vs, rfl⟩
   | trap why => exact .inr (.inl rfl)
   | exception a => exact .inr (.inr ⟨a, rfl⟩)
-  | exhausted => exact (no rfl).elim
+  | exhausted d most => exact (no d most rfl).elim
 
 /-! ## Where the host is called -/
 
@@ -126,13 +140,13 @@ theorem host_trap {P : Choices} (d : Config) : ∃ f, Must H P (d.before d.store
 /-! ## Both directions -/
 
 /-- **Each run of the machine is one of the source.** -/
-theorem run_sound (u : Unlimited P) {c : Config} {s : Store} {o : Outcome} (h : Comes H P c s o) (k : Kept c) : o ≠ .exhausted ∧ ∃ f, Spec.Steps H P.choices c.spec ⟨⟨s.spec, f⟩, o.code⟩ := by
+theorem run_sound (u : Unlimited P) {c : Config} {s : Store} {o : Outcome} (h : Comes H P c s o) (k : Kept c) : (∀ d most, o ≠ .exhausted d most) ∧ ∃ f, Spec.Steps H P.choices c.spec ⟨⟨s.spec, f⟩, o.code⟩ := by
   induction h with
   | @done c s o e =>
     have := step_spec (H := H) (P := P) k.sound ⟨u.pages, u.entries⟩ k.next_runs
     have keeps := next_keeps (P := P) k
     rw [e] at this keeps
-    refine ⟨fun h => keeps.2 h u.frames, ?_⟩
+    refine ⟨fun d most h => absurd ((u.allowed d).symm.trans (keeps.2 d most h)) (by simp), ?_⟩
     cases o with
     | values vs =>
       obtain ⟨e₁, e₂⟩ := this
@@ -142,7 +156,7 @@ theorem run_sound (u : Unlimited P) {c : Config} {s : Store} {o : Outcome} (h : 
       rw [← e₂]; exact .refl
     | trap why => obtain ⟨f, m⟩ := this; exact ⟨f, m.steps⟩
     | exception a => obtain ⟨f, m⟩ := this; exact ⟨f, m.steps⟩
-    | exhausted => exact (keeps.2 rfl u.frames).elim
+    | exhausted d most => exact absurd ((u.allowed d).symm.trans (keeps.2 d most rfl)) (by simp)
   | @step c c' s o e _ ih =>
     have := step_spec (H := H) (P := P) k.sound ⟨u.pages, u.entries⟩ k.next_runs
     have keeps := next_keeps (P := P) k
@@ -225,13 +239,13 @@ theorem run_complete (u : Unlimited P) (good : GoodHost H) : ∀ (n m : Nat) {c 
                 | some v => exact ⟨i, v, is, rfl, hv⟩
                 | none => exact (h fun j js e' => by rw [code] at e'; cases e'; exact hv).elim
             obtain rfl := value?_some hv
-            have : next P c = .step ({ c with frame := { c.frame with code := is } }.put (v :: c.frame.vals)) := by
-              unfold next
+            have : advance P c = .step ({ c with frame := { c.frame with code := is } }.put (v :: c.frame.vals)) := by
+              unfold advance
               simp only
               rw [code]
               simp only
               rw [exec_value]
-            rw [this] at e
+            rw [u.next, this] at e
             cases e
             rw [← first]
             show (front is).1.length < (front c.frame.code).1.length
@@ -296,7 +310,7 @@ theorem run_complete (u : Unlimited P) (good : GoodHost H) : ∀ (n m : Nat) {c 
           have := path_halted q (halts_throw (.inl rfl) _)
           subst this
           exact ⟨s, .exception a, .done e, rfl, rfl⟩
-        | exhausted => exact (keeps.2 rfl u.frames).elim
+        | exhausted d most => exact absurd ((u.allowed d).symm.trans (keeps.2 d most rfl)) (by simp)
       | wait => rw [e] at says; exact says.elim
       | notify => rw [e] at says; exact says.elim
       | stuck what =>

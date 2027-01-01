@@ -129,7 +129,7 @@ def goOn (c : Wasm.Embedding.Config) : AssemblyOp M := fun σ a => do
     | .values vs => give a σ do form n%"ends" [← ofVals vs]
     | .exception e => give { a with failure := .exception e } σ (form n%"throws" [nat e])
     | .trap _ => give { a with failure := .trap } σ (form n%"fails" [])
-    | .exhausted => give { a with failure := .exhausted } σ (form n%"fails" [])
+    | .exhausted _ _ => give { a with failure := .exhausted } σ (form n%"fails" [])
   | .grown x c => waits a σ c n%"grows" (pure [nat x.toNat])
   | .waits m place width expected time c =>
     waits a σ c n%"waits" (pure [nat m, nat place, nat width, nat expected, match time with | some n => nat n | none => .enum n%"empty"])
@@ -152,7 +152,7 @@ def beginAnInstance (m : Nat) (imports : Value M) : AssemblyOp M := fun σ a => 
   let xs ← lacking (do (← items σ imports).mapM (toExternAddr σ))
   let a := withBytes σ a
   match Wasm.Embedding.module_instantiate (profile M.limits.callDepth) a.store module_ xs with
-  | .error (.link (.noRoom _)) => .ok (error, σ, { a with failure := .limit })
+  | .error (.link (.noRoom _)) | .error (.link (.over _ _)) => .ok (error, σ, { a with failure := .limit })
   | .error _ => .ok (error, σ, { a with failure := .link })
   | .ok (i, c) => do
     let (at_, σ, a) ← goOn { c with store := {} } σ { a with store := c.store }

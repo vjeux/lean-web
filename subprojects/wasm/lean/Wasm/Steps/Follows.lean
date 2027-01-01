@@ -1,4 +1,5 @@
 import Wasm.Steps.Exceptions
+import Wasm.Steps.Room
 
 /-!
 # What the relation does where the machine says what comes next
@@ -94,6 +95,10 @@ theorem Stays.at_ (c : Config) (h : Stays H P ⟨c.store.spec, c.frame.spec⟩ l
 /-- Every run goes to a configuration that has no step and is no result. -/
 def Ends (H : Host) (P : Choices) (c : Wasm.Config) : Prop := ∃ d, Must H P c d ∧ Stuck H P d
 
+/-- Every run comes to a configuration with this store that has more than `most` of a dimension. -/
+def TooMuch (H : Host) (P : Choices) (C : Wasm.Config) (s : Store) (d : Limit.Execution) (most : Nat) : Prop :=
+  ∃ D, Must H P C D ∧ D.state.store = s.spec ∧ most < d.of s.instances.size D
+
 /-- The configuration in which the instructions `l` come next, in the store `s`, and then those of the machine's configuration. -/
 def Config.before (c : Config) (s : Wasm.Store) (l : List Instr) : Wasm.Config := inCallers s c.frame.arity c.frame.spec c.callers (c.frame.within l)
 
@@ -109,8 +114,8 @@ def Follows (H : Host) (P : Choices) (C : Wasm.Config) : Next → Prop
   | .done s (.values vs) => C.state.store = s.spec ∧ C.instrs = valueCode vs
   | .done s (.trap _) => ∃ f, Must H P C ⟨⟨s.spec, f⟩, [.TRAP]⟩
   | .done s (.exception a) => ∃ f, Must H P C ⟨⟨s.spec, f⟩, thrown a⟩
-  /- There is no room for the call, of which the relation knows nothing. -/
-  | .done _ .exhausted => True
+  /- There is more of a dimension than the profile allows, and the relation comes to where that is so. -/
+  | .done s (.exhausted d most) => TooMuch H P C s d most
   /- Only a shared memory has threads that wait. -/
   | .wait .. | .notify .. => False
   | .stuck _ => Ends H P C
@@ -127,7 +132,7 @@ theorem Follows.after {C D : Wasm.Config} {n : Next} (g : Must H P C D) (h : Fol
     | values vs => exact (no_values s vs rfl).elim
     | trap w => obtain ⟨f, m⟩ := h; exact ⟨f, g.trans m⟩
     | exception a => obtain ⟨f, m⟩ := h; exact ⟨f, g.trans m⟩
-    | exhausted => trivial
+    | exhausted d most => obtain ⟨D, m, e, k⟩ := h; exact ⟨D, g.trans m, e, k⟩
 
 theorem Ends.behind {C D : Wasm.Config} (g : Must H P C D) (h : Ends H P D) : Ends H P C := by obtain ⟨d, m, e⟩ := h; exact ⟨d, g.trans m, e⟩
 
@@ -346,8 +351,8 @@ theorem no_leave_br {n : Nat} {us : List Val} {k : LabelIdx} {is : List Instr} (
   | exception => cases (first_unique (vs := [.REF_EXN_ADDR _]) (js := []) (j := .THROW_REF) rfl rfl m).2.1
 
 /-- spec 016 FR16: **a branch**, from wherever it stands, goes where the rules bring it. -/
-theorem does_branch {c : Config} (good : ∀ b ∈ c.frame.blocks, b.Good) {l : LabelIdx} {is : List Instr} : Does H P (c.at_ (valueCode c.frame.vals.reverse ++ .BR l :: is)) (branch c l.toNat) := by
-  unfold branch
+theorem does_goTo {c : Config} (good : ∀ b ∈ c.frame.blocks, b.Good) {l : LabelIdx} {is : List Instr} : Does H P (c.at_ (valueCode c.frame.vals.reverse ++ .BR l :: is)) (goTo c l.toNat) := by
+  unfold goTo
   simp only
   cases d : c.frame.blocks.drop l.toNat with
   | cons b bs =>
@@ -528,8 +533,8 @@ theorem does_on {c : Config} {a : ExnAddr} {blocks : List Block} {l : List Instr
 
 theorem later_leave (c : Config) (vs : List Val) : Later (leave c vs) := by unfold leave; cases c.callers <;> trivial
 
-theorem later_branch (c : Config) (l : Nat) : Later (branch c l) := by
-  unfold branch
+theorem later_goTo (c : Config) (l : Nat) : Later (goTo c l) := by
+  unfold goTo
   simp only
   split
   · next b bs _ => cases taking b.arity c.frame.vals (c.frame.blocks.take l) <;> trivial
@@ -538,6 +543,19 @@ theorem later_branch (c : Config) (l : Nat) : Later (branch c l) := by
       | none => trivial
       | some p => exact later_leave c p.1
     · trivial
+
+/-- spec 016 FR13, FR16: the same for a machine with limits, which ends where the branch drops too much. -/
+theorem does_branch {P : Profile} {c : Config} (good : ∀ b ∈ c.frame.blocks, b.Good) {l : LabelIdx} {is : List Instr} : Does H P.choices (c.at_ (valueCode c.frame.vals.reverse ++ .BR l :: is)) (branch P c l.toNat) := by
+  unfold branch
+  cases h : P.dropping c l.toNat with
+  | some over => exact ⟨_, .here, at_store _ _ _ _ _, (dropping_some is h).2⟩
+  | none => exact does_goTo good
+
+theorem later_branch (P : Profile) (c : Config) (l : Nat) : Later (branch P c l) := by
+  unfold branch
+  split
+  · trivial
+  · exact later_goTo c l
 
 /-- At the clauses of a `try_table`, which are outside of its label. -/
 theorem does_caught {c : Config} (good : ∀ b ∈ c.frame.blocks, b.Good) {a : ExnAddr} {cs : List Catch} {b : Block} {blocks : List Block} (fewer : ∃ left b, c.frame.blocks = left ++ b :: blocks) {l : List Instr}
@@ -551,7 +569,7 @@ theorem does_caught {c : Config} (good : ∀ b ∈ c.frame.blocks, b.Good) {a : 
     obtain ⟨k', rfl, h⟩ := inside
     rw [e]
     let c' : Config := { c with frame := { c.frame with blocks := blocks, vals := vals ++ b.below, code := b.rest } }
-    refine Does.after (D := c'.at_ (valueCode c'.frame.vals.reverse ++ .BR k' :: b.rest)) ?_ (does_branch (c := c') (fun b m => good b (sub b m))) (later_branch _ _)
+    refine Does.after (D := c'.at_ (valueCode c'.frame.vals.reverse ++ .BR k' :: b.rest)) ?_ (does_goTo (c := c') (fun b m => good b (sub b m))) (later_goTo _ _)
     have same : valueCode b.below.reverse ++ (valueCode vals.reverse ++ [.BR k'] ++ b.rest) = valueCode (vals ++ b.below).reverse ++ .BR k' :: b.rest := by simp
     rw [same] at h
     exact goes_inCallers (g.trans (goes_inBlocks (bs := blocks) h))

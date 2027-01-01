@@ -307,7 +307,6 @@ theorem instantiate_spec (u : Unlimited P) {s : Store} (k : StoreKept s) {m : Mo
   obtain ⟨cs', shapes, types, made, r, own⟩ := types_of w.types c.types
   cases Option.some.inj (r.closed.clos.symm.trans c.closures)
   have sane := sane_of w c r own a.mems a.funcs
-  have room₂ : P.pages = none ∧ P.entries = none := ⟨u.pages, u.entries⟩
   let home := early s m cs.toArray shapes imports
   have th : TypesOf home := ⟨own.small, own.closed, own.shapes⟩
   have links := linked_spec k w r c.imports imports
@@ -328,11 +327,11 @@ theorem instantiate_spec (u : Unlimited P) {s : Store} (k : StoreKept s) {m : Mo
     have same : is = importsOf cs m := (ModuleType.mk.inj c'.type_).1
     subst same
     rw [← begins] at ev
-    obtain ⟨s₁, h₁, vals, e₁, k₁, t₁, rfl⟩ := (globals_spec room₂ m.globals k th sane.globalCode #[] v).mp ev
-    obtain ⟨s₂, refs, e₂, rfl⟩ := (refValues_ok room₂ t₁ k₁ tables v₁).mp evt
-    obtain ⟨_, l₂', l₂, k₂⟩ := refs_more room₂ t₁ _ k₁ tables e₂
-    obtain ⟨s₃, segments, e₃, rfl⟩ := (segments_spec room₂ t₁ _ k₂ elems (Array.emptyWithCapacity (m.elems.map Elem.exprs).length) v₂).mp eve
-    obtain ⟨more, l₃', l₃, k₃⟩ := segments_more room₂ t₁ _ k₂ elems e₃
+    obtain ⟨s₁, h₁, vals, e₁, k₁, t₁, rfl⟩ := (globals_spec u m.globals k th sane.globalCode #[] v).mp ev
+    obtain ⟨s₂, refs, e₂, rfl⟩ := (refValues_ok u t₁ k₁ tables v₁).mp evt
+    obtain ⟨_, l₂', l₂, k₂⟩ := refs_more u t₁ _ k₁ tables e₂
+    obtain ⟨s₃, segments, e₃, rfl⟩ := (segments_spec u t₁ _ k₂ elems (Array.emptyWithCapacity (m.elems.map Elem.exprs).length) v₂).mp eve
+    obtain ⟨more, l₃', l₃, k₃⟩ := segments_more u t₁ _ k₂ elems e₃
     obtain ⟨more', l₁', l₁⟩ := globals_more _ e₁
     have lv : (#[] ++ vals.toArray).size = m.globals.length := by rw [l₁']; simpa using l₁
     have lr : refs.size = m.tables.length := by rw [l₂']; simpa using l₂
@@ -349,9 +348,9 @@ theorem instantiate_spec (u : Unlimited P) {s : Store} (k : StoreKept s) {m : Mo
   · rintro ⟨i, _, ⟨l, s₁, h₁, vals, e₁, s₂, refs, e₂, s₃, segments, e₃, s₄, own', e₄, code, st, rfl, rfl⟩, rfl⟩
     obtain ⟨more', l₁', l₁⟩ := globals_more _ e₁
     subst l₁'
-    obtain ⟨k₁, t₁⟩ := globals_kept room₂ m.globals k th sane.globalCode e₁
-    obtain ⟨_, l₂', l₂, k₂⟩ := refs_more room₂ t₁ _ k₁ tables e₂
-    obtain ⟨more, l₃', l₃, k₃⟩ := segments_more room₂ t₁ _ k₂ elems e₃
+    obtain ⟨k₁, t₁⟩ := globals_kept u m.globals k th sane.globalCode e₁
+    obtain ⟨_, l₂', l₂, k₂⟩ := refs_more u t₁ _ k₁ tables e₂
+    obtain ⟨more, l₃', l₃, k₃⟩ := segments_more u t₁ _ k₂ elems e₃
     have lv : (#[] ++ more'.toArray).size = m.globals.length := by simpa using l₁
     have lr : refs.size = m.tables.length := by rw [l₂']; simpa using l₂
     have ls : segments.size = m.elems.length := by rw [l₃']; simpa using l₃
@@ -366,9 +365,9 @@ theorem instantiate_spec (u : Unlimited P) {s : Store} (k : StoreKept s) {m : Mo
     · have := links.mp l
       exact ⟨by simpa [importsOf] using this.1, this.2⟩
     · rw [← begins]
-      exact (globals_spec room₂ m.globals k th sane.globalCode #[] _).mpr ⟨s₁, h₁, more', e₁, k₁, t₁, rfl⟩
-    · exact (refValues_ok room₂ t₁ k₁ tables _).mpr ⟨s₂, refs, e₂, rfl⟩
-    · refine (segments_spec room₂ t₁ _ k₂ elems (Array.emptyWithCapacity (m.elems.map Elem.exprs).length) _).mpr ⟨s₃, segments.toList, ?_, rfl⟩
+      exact (globals_spec u m.globals k th sane.globalCode #[] _).mpr ⟨s₁, h₁, more', e₁, k₁, t₁, rfl⟩
+    · exact (refValues_ok u t₁ k₁ tables _).mpr ⟨s₂, refs, e₂, rfl⟩
+    · refine (segments_spec u t₁ _ k₂ elems (Array.emptyWithCapacity (m.elems.map Elem.exprs).length) _).mpr ⟨s₃, segments.toList, ?_, rfl⟩
       rw [show (Array.emptyWithCapacity (m.elems.map Elem.exprs).length ++ segments.toList.toArray) = segments by simp]; exact e₃
     · have al : Spec.allocmodule s₃.spec m imports more' refs.toList (segments.toList.map Array.toList) = some (s₄.spec, own'.spec) := by simpa using al
       exact al
@@ -498,15 +497,14 @@ theorem instantiate_kept (u : Unlimited P) {s : Store} (k : StoreKept s) {m : Mo
   obtain ⟨cs', shapes, types, made, r, own⟩ := types_of w.types c.types
   cases Option.some.inj (r.closed.clos.symm.trans c.closures)
   have sane := sane_of w c r own a.mems a.funcs
-  have room₂ : P.pages = none ∧ P.entries = none := ⟨u.pages, u.entries⟩
   have th : TypesOf (early s m cs.toArray shapes imports) := ⟨own.small, own.closed, own.shapes⟩
   have tables : ∀ e ∈ m.tables.map (·.expr), ConstantCode e := fun e mem => by obtain ⟨t, mem', rfl⟩ := List.mem_map.mp mem; exact sane.tableCode t mem'
   have elems : ∀ es ∈ m.elems.map (·.exprs), ∀ e ∈ es, ConstantCode e := fun es mem => by obtain ⟨t, mem', rfl⟩ := List.mem_map.mp mem; exact (sane.elemCode t mem').1
   obtain ⟨_, s₁, h₁, vals, e₁, s₂, refs, e₂, s₃, segments, e₃, s₄, own', e₄, code, st, rfl, rfl⟩ := (instantiate_run u made).mp h
   obtain ⟨more', l₁', l₁⟩ := globals_more _ e₁
-  obtain ⟨k₁, t₁⟩ := globals_kept room₂ m.globals k th sane.globalCode e₁
-  obtain ⟨_, l₂', l₂, k₂⟩ := refs_more room₂ t₁ _ k₁ tables e₂
-  obtain ⟨more, l₃', l₃, k₃⟩ := segments_more room₂ t₁ _ k₂ elems e₃
+  obtain ⟨k₁, t₁⟩ := globals_kept u m.globals k th sane.globalCode e₁
+  obtain ⟨_, l₂', l₂, k₂⟩ := refs_more u t₁ _ k₁ tables e₂
+  obtain ⟨more, l₃', l₃, k₃⟩ := segments_more u t₁ _ k₂ elems e₃
   rw [allocate_eq sane imports (by rw [l₁']; simpa using l₁) (by rw [l₂']; simpa using l₂) (by rw [l₃']; simpa using l₃)] at e₄
   obtain ⟨exports, _, e₄⟩ := Option.map_eq_some_iff.mp e₄
   cases e₄

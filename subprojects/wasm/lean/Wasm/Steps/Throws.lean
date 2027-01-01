@@ -19,7 +19,7 @@ theorem later_on (c : Config) (a : ExnAddr) (blocks : List Block) : Later (throw
 theorem later_caught (c : Config) (a : ExnAddr) (cs : List Catch) (b : Block) (blocks : List Block) : Later (throwing.caughtBy c a cs b blocks) := by
   unfold throwing.caughtBy
   split
-  · exact later_branch _ _
+  · exact later_goTo _ _
   · trivial
 
 theorem later_out (c : Config) (a : ExnAddr) : Later (throwing.out c a) := by unfold throwing.out; split <;> trivial

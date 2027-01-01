@@ -86,6 +86,36 @@ example (bytes : ByteArray) (m : Module) : Binary.decode bytes = .ok m ↔ Spec.
 
 A few bytes can ask for billions of locals, so a program that reads what others send gives a limit, as in `Binary.decode bytes { locals := some 50000 }`. It counts the locals that a function declares, and not its parameters. The limit of 50,000 in the JavaScript API counts both, so a module that is read with this one can still be too large for a browser.
 
+**Set other limits.** The standard's appendix lists 61 things that an implementation may limit, from the number of types to the values that a branch drops, and here none has a limit until you give it one. `Limit.decode` and `Limit.parse` refuse a module that has more than you allow, and a run ends where there is more than its profile allows:
+
+```lean
+import Wasm.Limits.Refuse
+import Wasm.Machine.Instance
+
+open Wasm Machine
+
+/-- Two functions in a module. -/
+def small : Limit.Allowed := { structure_ := fun | .functions => some 2 | _ => none }
+
+/-- A hundred calls in one another, and 1,000 values on the stack. -/
+def P : Profile := { Profile.deterministic with frames := some 100, most := some fun | .values => some 1000 | _ => none }
+
+/-- What becomes of a module's start function. -/
+def start (text : String) : Except String String := do
+  let m ← (Limit.parse small text).mapError toString
+  let (_, c) ← (instantiate P {} m []).mapError toString
+  match run P first 100000 c with
+  | .done _ outcome => return toString outcome
+  | _ => throw "it goes on"
+
+#eval start "(func) (func) (func)"
+-- Except.error "the number of functions is above the limit of 2"
+#eval start "(func $f (call $f)) (start $f)"
+-- Except.ok "the number of frames on the stack is above the limit of 100"
+```
+
+That a run ends so only where the standard's own stack or store has more is a theorem, `Limit.runs_end_at_a_limit`.
+
 **Turn a proposal on.** Threads, the legacy exceptions, wide arithmetic and compact imports are not in the standard, though browsers have some or all of them. A module that has one is refused, unless you say that it is on:
 
 ```lean

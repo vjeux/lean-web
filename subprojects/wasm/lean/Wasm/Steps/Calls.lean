@@ -245,8 +245,9 @@ theorem next_instr {c : Config} {vals rs below : List Val} {i : Instr} {is code 
   have same : valueCode vals.reverse ++ i :: (is ++ code) = valueCode below.reverse ++ ((valueCode rs ++ i :: is) ++ code) := by rw [e]; simp [valueCode]
   exact congrArg (fun l => inCallers c.store.spec c.frame.arity c.frame.spec c.callers (inBlocks c.frame.blocks l)) same
 
-/-- What the machine answers for a call is what one without a limit does, or that there is no room. -/
-theorem call_answer (a : FuncAddr) (vals : List Val) : call P c a vals false = calling c a vals ∨ call P c a vals false = some (.done c.store .exhausted) := by
+/-- What the machine answers for a call is what one without a limit does, or that the function of that would be one frame too many. -/
+theorem call_answer (a : FuncAddr) (vals : List Val) : call P c a vals false = calling c a vals ∨ ∃ c' most, calling c a vals = some (.step c') ∧ c'.store = c.store ∧ c'.callers.length = c.callers.length + 1 ∧
+    P.frames = some most ∧ most < c.depth + 1 ∧ call P c a vals false = some (.done c.store (.exhausted .frames most)) := by
   unfold call calling startLocals
   simp only [Bool.false_eq_true, ite_false, Option.bind_eq_bind]
   cases c.store.funcs[a]? with
@@ -270,22 +271,29 @@ theorem call_answer (a : FuncAddr) (vals : List Val) : call P c a vals false = c
           | some more =>
             simp only [Option.bind_some]
             split
-            · exact .inr rfl
+            · next most e =>
+              obtain ⟨allowed, less⟩ := Option.filter_eq_some_iff.mp e
+              exact .inr ⟨_, most, rfl, rfl, rfl, allowed, of_decide_eq_true less, rfl⟩
             · exact .inl rfl
 
 theorem later_call (a : FuncAddr) (vals : List Val) : Later (call P c a vals false) := by
-  rcases call_answer (P := P) (c := c) a vals with h | h <;> rw [h]
+  rcases call_answer (P := P) (c := c) a vals with h | ⟨_, _, _, _, _, _, _, h⟩ <;> rw [h]
   · exact calling_later _ _ _
   · trivial
 
 /-- spec 016 FR16: a call, where the address of the function is on the stack. -/
-theorem does_call_at (fs : FunctionsIn c.store) {a : FuncAddr} {vals : List Val} {yy : TypeUse} (e : c.frame.vals = .REF_FUNC_ADDR a :: vals) : Does H P.choices (c.taking (.CALL_REF yy)) (call P c a vals false) := by
-  rcases call_answer (P := P) (c := c) a vals with h | h <;> rw [h]
-  · exact does_calling fs e
-  · trivial
+theorem does_call_at (fs : FunctionsIn c.store) (deep : c.depth = c.callers.length) {a : FuncAddr} {vals : List Val} {yy : TypeUse} (e : c.frame.vals = .REF_FUNC_ADDR a :: vals) : Does H P.choices (c.taking (.CALL_REF yy)) (call P c a vals false) := by
+  have does := does_calling (H := H) (P := P.choices) fs e (yy := yy)
+  rcases call_answer (P := P) (c := c) a vals with h | ⟨c', most, h, same, more, _, less, h'⟩
+  · rw [h]; exact does
+  · rw [h'] 
+    rw [h] at does
+    have there := frames_there c'
+    rw [more, ← deep, same] at there
+    exact ⟨_, Gets.must does, (at_store _ _ _ _ _).trans (congrArg _ same), Nat.lt_of_lt_of_le less there⟩
 
 /-- spec 016 FR16: `call_ref`. -/
-theorem does_call_ref (fs : FunctionsIn c.store) {yy : TypeUse} : Does H P.choices (c.taking (.CALL_REF yy)) (exec P (.CALL_REF yy) c) := by
+theorem does_call_ref (fs : FunctionsIn c.store) (deep : c.depth = c.callers.length) {yy : TypeUse} : Does H P.choices (c.taking (.CALL_REF yy)) (exec P (.CALL_REF yy) c) := by
   have step : exec P (.CALL_REF yy) c = match c.frame.vals with | .REF_NULL_ADDR :: _ => c.trap .nullFunction | .REF_FUNC_ADDR a :: vs => call P c a vs false | _ => none := by
     obtain ⟨s, ⟨ar, lo, ho, bl, va, co⟩, ca, de⟩ := c
     rcases va with _ | ⟨v, vs⟩
@@ -312,11 +320,11 @@ theorem does_call_ref (fs : FunctionsIn c.store) {yy : TypeUse} : Does H P.choic
         | call_ref_null => cases e'; exact ⟨rfl, rfl, rfl⟩
         | _ => rw [List.reverse_append] at e'; cases (List.cons.inj e').1
       · exact does_trap .nullFunction vs.reverse
-    | REF_FUNC_ADDR a => exact does_call_at fs e
+    | REF_FUNC_ADDR a => exact does_call_at fs deep e
     | _ => exact nothing (by simp) (by simp)
 
 /-- spec 016 FR16: `call`, which puts the address of the function on the stack. -/
-theorem does_call (fs : FunctionsIn c.store) {x : Idx} : Does H P.choices (c.taking (.CALL x)) (exec P (.CALL x) c) := by
+theorem does_call (fs : FunctionsIn c.store) (deep : c.depth = c.callers.length) {x : Idx} : Does H P.choices (c.taking (.CALL x)) (exec P (.CALL x) c) := by
   have step : exec P (.CALL x) c = (c.frame.home.funcs[x.toNat]?).bind fun a => call P c a c.frame.vals false := by
     obtain ⟨s, ⟨ar, lo, ho, bl, va, co⟩, ca, de⟩ := c
     cases va <;> rfl
@@ -346,7 +354,7 @@ theorem does_call (fs : FunctionsIn c.store) {x : Idx} : Does H P.choices (c.tak
       refine does_one plain_call (ws := c.frame.vals) (vs := []) (z' := c.state) (o := [.REF_FUNC_ADDR a, .CALL_REF f.type.toTypeUse]) rfl (.call (funcinst := f.spec c.store.instances) (Array.getElem?_toList.trans addr) rfl (by rw [funcs_eq, g]; rfl)) (fun ws' vs' z' o e r => ?_) ?_ (later_call _ _)
       · obtain ⟨_, _, rfl, rfl, h, g', rfl⟩ := only r
         cases addr.symm.trans h; cases g.symm.trans g'; exact ⟨e.symm, rfl, rfl⟩
-      · have := does_call_at (H := H) (P := P) (c := c.with_ (.REF_FUNC_ADDR a :: c.frame.vals) c.frame.code) (vals := c.frame.vals) (yy := f.type.toTypeUse) fs rfl
+      · have := does_call_at (H := H) (P := P) (c := c.with_ (.REF_FUNC_ADDR a :: c.frame.vals) c.frame.code) (vals := c.frame.vals) (yy := f.type.toTypeUse) fs deep rfl
         have same : call P (c.with_ (.REF_FUNC_ADDR a :: c.frame.vals) c.frame.code) a c.frame.vals false = call P c a c.frame.vals false := rfl
         rw [same] at this
         exact Does.reaches <| (congrArg (fun C => Does H P.choices C (call P c a c.frame.vals false)) (next_instr (c := c) (vals := .REF_FUNC_ADDR a :: c.frame.vals) (rs := [.REF_FUNC_ADDR a]) (below := c.frame.vals) (is := []) (code := c.frame.code) rfl)).mp this
@@ -701,7 +709,7 @@ theorem callee_none {x : Idx} {tu : TypeUse} {v : Val} {vs : List Val} (h : (∀
   · simp only [table?_eq, g, Option.map_none, Option.bind_eq_bind, Option.bind_none]
 
 /-- spec 016 FR16: `call_indirect`, whose type is one that a module writes. -/
-theorem does_call_indirect (fs : FunctionsIn c.store) (s : TypesIn c.store) (t : TypesOf c.frame.home) {x : Idx} {tu : TypeUse} (w : SyntaxOnly tu.toHeapType) : Does H P.choices (c.taking (.CALL_INDIRECT x tu)) (exec P (.CALL_INDIRECT x tu) c) := by
+theorem does_call_indirect (fs : FunctionsIn c.store) (s : TypesIn c.store) (t : TypesOf c.frame.home) (deep : c.depth = c.callers.length) {x : Idx} {tu : TypeUse} (w : SyntaxOnly tu.toHeapType) : Does H P.choices (c.taking (.CALL_INDIRECT x tu)) (exec P (.CALL_INDIRECT x tu) c) := by
   let answer : List Val → Option Next := fun vals => match vals with
     | v :: vs => (callee c x tu v).bind fun r => match r with | .ok a => call P c a vs false | .error why => c.trap why
     | [] => none
@@ -723,18 +731,18 @@ theorem does_call_indirect (fs : FunctionsIn c.store) (s : TypesIn c.store) (t :
     cases r with
     | REF_NULL_ADDR =>
       refine ⟨fun _ => ⟨_, rfl⟩, fun _ => ?_⟩
-      have := does_call_ref (H := H) (P := P) (c := c.with_ (.REF_NULL_ADDR :: vs) c.frame.code) fs (yy := tu)
+      have := does_call_ref (H := H) (P := P) (c := c.with_ (.REF_NULL_ADDR :: vs) c.frame.code) fs deep (yy := tu)
       exact this
     | REF_FUNC_ADDR b =>
       refine ⟨fun no => ?_, fun yes => ?_⟩
       · simp only [no]; exact ⟨_, rfl⟩
       · simp only [yes]
-        exact does_call_at (H := H) (P := P) (c := c.with_ (.REF_FUNC_ADDR b :: vs) c.frame.code) (vals := vs) (yy := tu) fs rfl
+        exact does_call_at (H := H) (P := P) (c := c.with_ (.REF_FUNC_ADDR b :: vs) c.frame.code) (vals := vs) (yy := tu) fs deep rfl
     | _ =>
       refine ⟨fun no => ?_, fun yes => ?_⟩
       · simp only [no]; exact ⟨_, rfl⟩
       · simp only [yes]
-        exact does_call_ref (H := H) (P := P) (c := c.with_ (_ :: vs) c.frame.code) fs (yy := tu)
+        exact does_call_ref (H := H) (P := P) (c := c.with_ (_ :: vs) c.frame.code) fs deep (yy := tu)
 
 /-- spec 016 FR16: `return_call_indirect`. -/
 theorem does_return_call_indirect (fs : FunctionsIn c.store) (s : TypesIn c.store) (t : TypesOf c.frame.home) (deep : c.depth = c.callers.length) {x : Idx} {tu : TypeUse} (w : SyntaxOnly tu.toHeapType) :

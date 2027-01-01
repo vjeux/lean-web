@@ -102,12 +102,12 @@ structure Kept (c : Config) : Prop where
 
 theorem Kept.sound (k : Kept c) : Sound c := ⟨k.store.functions, k.store.types, k.store.alone, k.frame.home, fun b m => (k.frame.blocks b m).good, k.deep⟩
 
-/-- All configurations that an answer names are as they were before, and so is a store where the run ends. Only a machine with a limit says that there is no room for a call. -/
+/-- All configurations that an answer names are as they were before, and so is a store where the run ends. Only a limit of the profile ends one early. -/
 def Keeps (P : Profile) : Option Next → Prop
   | some (.step c) => Kept c
   | some (.ask cs) => ∀ c, cs.Has c → Kept c
   | some (.host _ _ c) | some (.wait _ _ _ _ _ c) | some (.notify _ _ _ c) => Kept c
-  | some (.done s o) => StoreKept s ∧ (o = .exhausted → P.frames ≠ none)
+  | some (.done s o) => StoreKept s ∧ ∀ d most, o = .exhausted d most → P.allowed d = some most
   | _ => True
 
 theorem keeps_bind {α : Type} {o : Option α} {f : α → Option Next} (h : ∀ a, o = some a → Keeps P (f a)) : Keeps P (o.bind f) := by
@@ -560,8 +560,8 @@ theorem keeps_leave (k : Kept c) (vals : List Val) : Keeps P (leave c vals) := b
   · trivial
   · next g gs e => exact k.back e _
 
-theorem keeps_branch (k : Kept c) (l : Nat) : Keeps P (branch c l) := by
-  unfold branch
+theorem keeps_goTo (k : Kept c) (l : Nat) : Keeps P (goTo c l) := by
+  unfold goTo
   dsimp only
   split
   · next b bs e =>
@@ -573,6 +573,12 @@ theorem keeps_branch (k : Kept c) (l : Nat) : Keeps P (branch c l) := by
     · exact keeps_bind fun q _ => keeps_leave k _
     · trivial
 
+theorem keeps_branch (k : Kept c) (l : Nat) : Keeps P (branch P c l) := by
+  unfold branch
+  split
+  · next d most h => exact ⟨k.store, fun d' most' e => by cases e; exact (allowed_some (by decide) h).1⟩
+  · exact keeps_goTo k l
+
 theorem keeps_call (k : Kept c) (a : FuncAddr) (vals : List Val) (tail : Bool) : Keeps P (call P c a vals tail) := by
   unfold call
   refine keeps_bind fun f e => ?_
@@ -581,8 +587,9 @@ theorem keeps_call (k : Kept c) (a : FuncAddr) (vals : List Val) (tail : Bool) :
       | .HOSTFUNC name => if tail then (match c.callers with | [] => none | g :: callers => some (.host name q.1.reverse { c with frame := g, callers := callers, depth := c.depth - 1 })) else some (.host name q.1.reverse (c.put q.2))
       | .FUNC _ ls body => (c.store.instances[f.home]?).bind fun home => (ls.mapM fun l => Spec.default_ l.valtype).bind fun more =>
           if tail then if c.callers.isEmpty then none else some (.step { c with frame := { arity := f.results, locals := q.1.reverse.toArray.map some ++ more.toArray, home := home, code := body } })
-          else if exceeds (c.depth + 1) P.frames then some (.done c.store .exhausted)
-          else some (.step { c with frame := { arity := f.results, locals := q.1.reverse.toArray.map some ++ more.toArray, home := home, code := body }, callers := { c.frame with vals := q.2 } :: c.callers, depth := c.depth + 1 })) := by
+          else match P.frames.filter (· < c.depth + 1) with
+            | some most => some (.done c.store (.exhausted .frames most))
+            | none => some (.step { c with frame := { arity := f.results, locals := q.1.reverse.toArray.map some ++ more.toArray, home := home, code := body }, callers := { c.frame with vals := q.2 } :: c.callers, depth := c.depth + 1 })) := by
     split
     · split
       · split
@@ -597,7 +604,7 @@ theorem keeps_call (k : Kept c) (a : FuncAddr) (vals : List Val) (tail : Bool) :
         · trivial
         · exact ⟨k.store, frame, k.callers, k.deep⟩
       · split
-        · next more => exact ⟨k.store, fun _ none_ => by rw [none_] at more; cases more⟩
+        · next most e => exact ⟨k.store, fun d most' e' => by cases e'; exact (Option.filter_eq_some_iff.mp e).1⟩
         · refine ⟨k.store, frame, fun g m => ?_, ?_⟩
           · rcases List.mem_cons.mp m with rfl | m
             · exact ⟨k.frame.home, k.frame.blocks, k.frame.code⟩
@@ -626,7 +633,7 @@ theorem keeps_on (k : Kept c) (a : ExnAddr) {blocks : List Block} (sub : ∀ b �
 theorem keeps_caught (k : Kept c) (a : ExnAddr) (cs : List Catch) {b : Block} (kb : BlockKept b) {blocks : List Block} (sub : ∀ b ∈ blocks, BlockKept b) : Keeps P (throwing.caughtBy c a cs b blocks) := by
   unfold throwing.caughtBy
   split
-  · exact keeps_branch (k.out sub _ kb.rest) _
+  · exact keeps_goTo (k.out sub _ kb.rest) _
   · exact keeps_on k a sub
 
 theorem keeps_out (k : Kept c) (a : ExnAddr) : Keeps P (throwing.out c a) := by
@@ -862,9 +869,9 @@ theorem keeps_exec (k : Kept c) {i : Instr} (r : Runs i) : Keeps P (exec P i c) 
     | LABEL | FRAME | HANDLER | LEGACY | DELEGATE | CAUGHT | DELEGATING | WAITX | PERFORM | HOSTE | TRAP => exact w.elim
     | _ => exact keeps_family k _ rfl
 
-/-- spec 016 FR16: **every step keeps what `step_spec` asks for**, whatever the machine answers. -/
-theorem next_keeps (k : Kept c) : Keeps P (some (next P c)) := by
-  unfold next
+/-- What the next instruction does keeps what `step_spec` asks for. -/
+theorem advance_keeps (k : Kept c) : Keeps P (some (advance P c)) := by
+  unfold advance
   dsimp only
   split
   · next i is code =>
@@ -886,6 +893,13 @@ theorem next_keeps (k : Kept c) : Keeps P (some (next P c)) := by
           | none => trivial
           | some n => rw [e] at this; exact this
         · trivial
+
+/-- spec 016 FR16: **every step keeps what `step_spec` asks for**, whatever the machine answers. -/
+theorem next_keeps (k : Kept c) : Keeps P (some (next P c)) := by
+  unfold next
+  cases h : P.over c with
+  | some over => exact ⟨k.store, fun d most e => by cases e; exact (over_some h).1⟩
+  | none => exact advance_keeps k
 
 /-- The configuration is one that `step_spec` is about, with what comes next. -/
 theorem Kept.next_runs (k : Kept c) : ∀ i is, c.frame.code = i :: is → InCode i ∧ i ≠ .ATOMIC_FENCE := fun i is e => by

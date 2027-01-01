@@ -41,7 +41,7 @@ theorem exec_goes (s : Sound c) (room : P.pages = none ∧ P.entries = none) {i 
   obtain ⟨functions, types, alone, home, blocks, deep⟩ := s
   cases w with
   | value v => rw [value?_toInstr] at none_; cases none_
-  | invoked dt => exact does_call_ref functions
+  | invoked dt => exact does_call_ref functions deep
   | written w =>
     cases i with
     | NOP => by_rules right_nop
@@ -58,9 +58,9 @@ theorem exec_goes (s : Sound c) (room : P.pages = none ∧ P.entries = none) {i 
     | BR_ON_NON_NULL => exact does_br_on_non_null blocks
     | BR_ON_CAST l a b => exact does_br_on_cast blocks types home w.2.1
     | BR_ON_CAST_FAIL l a b => exact does_br_on_cast_fail blocks types home w.2.1
-    | CALL => exact does_call functions
-    | CALL_REF => exact does_call_ref functions
-    | CALL_INDIRECT x tu => obtain ⟨y, rfl⟩ := w; exact does_call_indirect functions types home (.inr ⟨y, rfl⟩)
+    | CALL => exact does_call functions deep
+    | CALL_REF => exact does_call_ref functions deep
+    | CALL_INDIRECT x tu => obtain ⟨y, rfl⟩ := w; exact does_call_indirect functions types home deep (.inr ⟨y, rfl⟩)
     | RETURN => exact does_return
     | RETURN_CALL => exact does_return_call functions deep
     | RETURN_CALL_REF => exact does_return_call_ref functions deep
@@ -191,9 +191,9 @@ theorem goes_block {P : Choices} {b : Block} {bs : List Block} (e : c.frame.bloc
   rw [e'] at h
   exact code_ne (a.no_value m) h
 
-/-- spec 016 FR16: **a step of the machine is at least one of the rules**, but where a value of the code is put on the stack, which changes nothing for the source. So the machine gets on. -/
-theorem step_goes (s : Sound c) (room : P.pages = none ∧ P.entries = none) (w : ∀ i is, c.frame.code = i :: is → (InCode i ∧ i ≠ .ATOMIC_FENCE) ∧ value? i = none) : Does H P.choices c.spec (some (next P c)) := by
-  unfold next
+/-- The next instruction does at least one step, but where a value of the code is put on the stack. -/
+theorem advance_goes (s : Sound c) (room : P.pages = none ∧ P.entries = none) (w : ∀ i is, c.frame.code = i :: is → (InCode i ∧ i ≠ .ATOMIC_FENCE) ∧ value? i = none) : Does H P.choices c.spec (some (advance P c)) := by
+  unfold advance
   simp only
   cases code : c.frame.code with
   | cons i is =>
@@ -228,10 +228,9 @@ theorem step_goes (s : Sound c) (room : P.pages = none ∧ P.entries = none) (w 
           rw [some_] at this ⊢; exact this
         · next l => exact ends_end (by rw [cs]; simp) bs l
 
-/-- spec 016 FR16: **what the machine says comes next** is what the relation does, over all choices. -/
-theorem step_spec (s : Sound c) (room : P.pages = none ∧ P.entries = none) (w : ∀ i is, c.frame.code = i :: is → InCode i ∧ i ≠ .ATOMIC_FENCE) : Follows H P.choices c.spec (next P c) := by
+theorem advance_spec (s : Sound c) (room : P.pages = none ∧ P.entries = none) (w : ∀ i is, c.frame.code = i :: is → InCode i ∧ i ≠ .ATOMIC_FENCE) : Follows H P.choices c.spec (advance P c) := by
   by_cases h : ∀ i is, c.frame.code = i :: is → value? i = none
-  · exact (step_goes s room fun i is e => ⟨w i is e, h i is e⟩).reaches
+  · exact (advance_goes s room fun i is e => ⟨w i is e, h i is e⟩).reaches
   · obtain ⟨i, v, is, code, e⟩ : ∃ i v is, c.frame.code = i :: is ∧ value? i = some v := by
       cases code : c.frame.code with
       | nil => exact (h fun _ _ e => by rw [code] at e; cases e).elim
@@ -242,13 +241,27 @@ theorem step_spec (s : Sound c) (room : P.pages = none ∧ P.entries = none) (w 
     obtain rfl := value?_some e
     let c' : Config := { c with frame := { c.frame with code := is } }
     have taken : c.spec = c'.taking v.toInstr := by unfold Config.spec Config.taking Frame.here; rw [code]; rfl
-    have : next P c = .step (c'.put (v :: c'.frame.vals)) := by
-      unfold next
+    have : advance P c = .step (c'.put (v :: c'.frame.vals)) := by
+      unfold advance
       simp only
       rw [code]
       simp only
       rw [exec_value]
     rw [taken, this]
     exact does_value (H := H) (P := P.choices) (c := c') v
+
+/-- spec 016 FR16: **a step of the machine is at least one of the rules**, but where a value of the code is put on the stack, which changes nothing for the source. So the machine gets on. -/
+theorem step_goes (s : Sound c) (room : P.pages = none ∧ P.entries = none) (w : ∀ i is, c.frame.code = i :: is → (InCode i ∧ i ≠ .ATOMIC_FENCE) ∧ value? i = none) : Does H P.choices c.spec (some (next P c)) := by
+  unfold next
+  cases h : P.over c with
+  | some over => exact ⟨_, .here, at_store _ _ _ _ _, (over_some h).2⟩
+  | none => exact advance_goes s room w
+
+/-- spec 016 FR13, FR16: **what the machine says comes next** is what the relation does, over all choices; and where a limit of the profile ends the run, the relation comes to a configuration that has more than that. -/
+theorem step_spec (s : Sound c) (room : P.pages = none ∧ P.entries = none) (w : ∀ i is, c.frame.code = i :: is → InCode i ∧ i ≠ .ATOMIC_FENCE) : Follows H P.choices c.spec (next P c) := by
+  unfold next
+  cases h : P.over c with
+  | some over => exact ⟨_, .here, at_store _ _ _ _ _, (over_some h).2⟩
+  | none => exact advance_spec s room w
 
 end Wasm.Machine

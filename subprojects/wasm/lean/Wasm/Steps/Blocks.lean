@@ -266,7 +266,7 @@ theorem does_here {P : Choices} (c : Config) : Reaches H P (c.at_ (valueCode c.f
 /-- spec 016 FR16: `br_if`. -/
 theorem does_br_if (good : GoodBlocks c) {l : LabelIdx} : Does H P.choices (c.taking (.BR_IF l)) (exec P (.BR_IF l) c) := by
   let answer : List Val → Option Next := fun vals => match vals with
-    | .CONST .I32 n :: vs => if n.toNat ≠ 0 then branch (c.put vs) l.toNat else some (.step (c.put vs))
+    | .CONST .I32 n :: vs => if n.toNat ≠ 0 then branch P (c.put vs) l.toNat else some (.step (c.put vs))
     | _ => none
   have step : exec P (.BR_IF l) c = answer c.frame.vals := by
     obtain ⟨s, ⟨ar, lo, ho, bl, va, co⟩, ca, de⟩ := c
@@ -293,11 +293,11 @@ theorem does_br_if (good : GoodBlocks c) {l : LabelIdx} : Does H P.choices (c.ta
   · simp only [answer]
     split
     · split
-      · exact later_branch _ _
+      · exact later_branch _ _ _
       · trivial
     · trivial
   · cases e
-    show Reaches H P.choices _ (if n.toNat ≠ 0 then branch (c.put vs) l.toNat else some (.step (c.put vs)))
+    show Reaches H P.choices _ (if n.toNat ≠ 0 then branch P (c.put vs) l.toNat else some (.step (c.put vs)))
     split
     · exact (does_branch (c := c.put vs) good).reaches
     · exact does_here (c.put vs)
@@ -305,7 +305,7 @@ theorem does_br_if (good : GoodBlocks c) {l : LabelIdx} : Does H P.choices (c.ta
 /-- spec 016 FR16: `br_table`. -/
 theorem does_br_table (good : GoodBlocks c) {ls : List LabelIdx} {l : LabelIdx} : Does H P.choices (c.taking (.BR_TABLE ls l)) (exec P (.BR_TABLE ls l) c) := by
   let answer : List Val → Option Next := fun vals => match vals with
-    | .CONST .I32 n :: vs => branch (c.put vs) ((ls[n.toNat]?).getD l).toNat
+    | .CONST .I32 n :: vs => branch P (c.put vs) ((ls[n.toNat]?).getD l).toNat
     | _ => none
   have step : exec P (.BR_TABLE ls l) c = answer c.frame.vals := by
     obtain ⟨s, ⟨ar, lo, ho, bl, va, co⟩, ca, de⟩ := c
@@ -331,7 +331,7 @@ theorem does_br_table (good : GoodBlocks c) {ls : List LabelIdx} {l : LabelIdx} 
   · exact answer_none no
   · simp only [answer]
     split
-    · exact later_branch _ _
+    · exact later_branch _ _ _
     · trivial
   · cases e; exact (does_branch (c := c.put vs) good).reaches
 
@@ -373,10 +373,10 @@ theorem before_on_non_null {v : Val} {l : LabelIdx} : Spec.Step_pure.before_br_o
 
 /-- spec 016 FR16: `br_on_null`. -/
 theorem does_br_on_null (good : GoodBlocks c) {l : LabelIdx} : Does H P.choices (c.taking (.BR_ON_NULL l)) (exec P (.BR_ON_NULL l) c) := by
-  have step : exec P (.BR_ON_NULL l) c = match c.frame.vals with | v :: vs => (if v = .REF_NULL_ADDR then branch (c.put vs) l.toNat else some (.step c)) | [] => none := by
+  have step : exec P (.BR_ON_NULL l) c = match c.frame.vals with | v :: vs => (if v = .REF_NULL_ADDR then branch P (c.put vs) l.toNat else some (.step c)) | [] => none := by
     obtain ⟨s, ⟨ar, lo, ho, bl, va, co⟩, ca, de⟩ := c; cases va <;> rfl
   rw [step]
-  refine does_ask_value plain_br_on_null (fun v => some (if v = .REF_NULL_ADDR then [.BR l] else [v.toInstr])) (fun vs z' o r => ?_) (fun v o' e => ?_) (answer := fun v vs => if v = .REF_NULL_ADDR then branch (c.put vs) l.toNat else some (.step c)) (fun n vs e => by cases e) (fun v vs => ?_) (fun v vs o' e h => ?_)
+  refine does_ask_value plain_br_on_null (fun v => some (if v = .REF_NULL_ADDR then [.BR l] else [v.toInstr])) (fun vs z' o r => ?_) (fun v o' e => ?_) (answer := fun v vs => if v = .REF_NULL_ADDR then branch P (c.put vs) l.toNat else some (.step c)) (fun n vs e => by cases e) (fun v vs => ?_) (fun v vs o' e h => ?_)
   · cases r with
     | br_on_null_null _ null => exact ⟨_, rfl, rfl, by rw [ite_eq_left null]⟩
     | br_on_null_addr _ no => exact ⟨_, rfl, rfl, by rw [ite_eq_right fun null => no (before_on_null.mpr null)]⟩
@@ -385,7 +385,7 @@ theorem does_br_on_null (good : GoodBlocks c) {l : LabelIdx} : Does H P.choices 
     · next null => exact .br_on_null_null _ null
     · next no => exact .br_on_null_addr _ fun b => no (before_on_null.mp b)
   · split
-    · exact later_branch _ _
+    · exact later_branch _ _ _
     · trivial
   · cases h
     split
@@ -395,10 +395,10 @@ theorem does_br_on_null (good : GoodBlocks c) {l : LabelIdx} : Does H P.choices 
 
 /-- spec 016 FR16: `br_on_non_null`, which takes the reference along. -/
 theorem does_br_on_non_null (good : GoodBlocks c) {l : LabelIdx} : Does H P.choices (c.taking (.BR_ON_NON_NULL l)) (exec P (.BR_ON_NON_NULL l) c) := by
-  have step : exec P (.BR_ON_NON_NULL l) c = match c.frame.vals with | v :: vs => (if v = .REF_NULL_ADDR then some (.step (c.put vs)) else branch c l.toNat) | [] => none := by
+  have step : exec P (.BR_ON_NON_NULL l) c = match c.frame.vals with | v :: vs => (if v = .REF_NULL_ADDR then some (.step (c.put vs)) else branch P c l.toNat) | [] => none := by
     obtain ⟨s, ⟨ar, lo, ho, bl, va, co⟩, ca, de⟩ := c; cases va <;> rfl
   rw [step]
-  refine does_ask_value plain_br_on_non_null (fun v => some (if v = .REF_NULL_ADDR then [] else [v.toInstr, .BR l])) (fun vs z' o r => ?_) (fun v o' e => ?_) (answer := fun v vs => if v = .REF_NULL_ADDR then some (.step (c.put vs)) else branch c l.toNat) (fun n vs e => by cases e) (fun v vs => ?_) (fun v vs o' e h => ?_)
+  refine does_ask_value plain_br_on_non_null (fun v => some (if v = .REF_NULL_ADDR then [] else [v.toInstr, .BR l])) (fun vs z' o r => ?_) (fun v o' e => ?_) (answer := fun v vs => if v = .REF_NULL_ADDR then some (.step (c.put vs)) else branch P c l.toNat) (fun n vs e => by cases e) (fun v vs => ?_) (fun v vs o' e h => ?_)
   · cases r with
     | br_on_non_null_null _ null => exact ⟨_, rfl, rfl, by rw [ite_eq_left null]⟩
     | br_on_non_null_addr _ no => exact ⟨_, rfl, rfl, by rw [ite_eq_right fun null => no (before_on_non_null.mpr null)]⟩
@@ -408,7 +408,7 @@ theorem does_br_on_non_null (good : GoodBlocks c) {l : LabelIdx} : Does H P.choi
     · next no => exact .br_on_non_null_addr _ fun b => no (before_on_non_null.mp b)
   · split
     · trivial
-    · exact later_branch _ _
+    · exact later_branch _ _ _
   · cases h
     split
     · exact does_here (c.put vs)
@@ -431,10 +431,10 @@ theorem before_on_cast_fail {s : Wasm.Store} {f : Wasm.Frame} {r : Ref} {l : Lab
 
 /-- spec 016 FR16: `br_on_cast`. -/
 theorem does_br_on_cast (good : GoodBlocks c) (s : TypesIn c.store) (t : TypesOf c.frame.home) {l : LabelIdx} {rt rt' : RefType} (w : SyntaxOnly rt'.heaptype) : Does H P.choices (c.taking (.BR_ON_CAST l rt rt')) (exec P (.BR_ON_CAST l rt rt') c) := by
-  have step : exec P (.BR_ON_CAST l rt rt') c = match c.frame.vals with | v :: _ => (ref? v).bind fun r => if c.isOf r rt' then branch c l.toNat else some (.step c) | [] => none := by
+  have step : exec P (.BR_ON_CAST l rt rt') c = match c.frame.vals with | v :: _ => (ref? v).bind fun r => if c.isOf r rt' then branch P c l.toNat else some (.step c) | [] => none := by
     obtain ⟨s, ⟨ar, lo, ho, bl, va, co⟩, ca, de⟩ := c; cases va <;> rfl
   rw [step]
-  refine does_ask_value plain_br_on_cast (fun v => (ref? v).map fun r => if c.isOf r rt' then [r.toInstr, .BR l] else [r.toInstr]) (fun vs z' o r => ?_) (fun v o' e => ?_) (answer := fun v _ => (ref? v).bind fun r => if c.isOf r rt' then branch c l.toNat else some (.step c)) (fun v vs e => ?_) (fun v vs => ?_) (fun v vs o' e h => ?_)
+  refine does_ask_value plain_br_on_cast (fun v => (ref? v).map fun r => if c.isOf r rt' then [r.toInstr, .BR l] else [r.toInstr]) (fun vs z' o r => ?_) (fun v o' e => ?_) (answer := fun v _ => (ref? v).bind fun r => if c.isOf r rt' then branch P c l.toNat else some (.step c)) (fun v vs e => ?_) (fun v vs => ?_) (fun v vs o' e h => ?_)
   · cases r with
     | br_on_cast_succeed a b => exact ⟨_, rfl, rfl, by rw [ref?_toVal, Option.map_some, ite_eq_left ((isOf_iff s t w).mpr ⟨_, a, b⟩)]⟩
     | br_on_cast_fail no => exact ⟨_, rfl, rfl, by rw [ref?_toVal, Option.map_some, ite_eq_right fun h => no (before_on_cast.mpr ((isOf_iff s t w).mp h))]⟩
@@ -448,7 +448,7 @@ theorem does_br_on_cast (good : GoodBlocks c) (s : TypesIn c.store) (t : TypesOf
     | some r' => rw [r] at e; cases e
   · refine later_bind fun r _ => ?_
     split
-    · exact later_branch _ _
+    · exact later_branch _ _ _
     · trivial
   · obtain ⟨r, e₁, rfl⟩ := Option.map_eq_some_iff.mp h
     have e := e
@@ -462,10 +462,10 @@ theorem does_br_on_cast (good : GoodBlocks c) (s : TypesIn c.store) (t : TypesOf
 
 /-- spec 016 FR16: `br_on_cast_fail`. -/
 theorem does_br_on_cast_fail (good : GoodBlocks c) (s : TypesIn c.store) (t : TypesOf c.frame.home) {l : LabelIdx} {rt rt' : RefType} (w : SyntaxOnly rt'.heaptype) : Does H P.choices (c.taking (.BR_ON_CAST_FAIL l rt rt')) (exec P (.BR_ON_CAST_FAIL l rt rt') c) := by
-  have step : exec P (.BR_ON_CAST_FAIL l rt rt') c = match c.frame.vals with | v :: _ => (ref? v).bind fun r => if c.isOf r rt' then some (.step c) else branch c l.toNat | [] => none := by
+  have step : exec P (.BR_ON_CAST_FAIL l rt rt') c = match c.frame.vals with | v :: _ => (ref? v).bind fun r => if c.isOf r rt' then some (.step c) else branch P c l.toNat | [] => none := by
     obtain ⟨s, ⟨ar, lo, ho, bl, va, co⟩, ca, de⟩ := c; cases va <;> rfl
   rw [step]
-  refine does_ask_value plain_br_on_cast_fail (fun v => (ref? v).map fun r => if c.isOf r rt' then [r.toInstr] else [r.toInstr, .BR l]) (fun vs z' o r => ?_) (fun v o' e => ?_) (answer := fun v _ => (ref? v).bind fun r => if c.isOf r rt' then some (.step c) else branch c l.toNat) (fun v vs e => ?_) (fun v vs => ?_) (fun v vs o' e h => ?_)
+  refine does_ask_value plain_br_on_cast_fail (fun v => (ref? v).map fun r => if c.isOf r rt' then [r.toInstr] else [r.toInstr, .BR l]) (fun vs z' o r => ?_) (fun v o' e => ?_) (answer := fun v _ => (ref? v).bind fun r => if c.isOf r rt' then some (.step c) else branch P c l.toNat) (fun v vs e => ?_) (fun v vs => ?_) (fun v vs o' e h => ?_)
   · cases r with
     | br_on_cast_fail_succeed a b => exact ⟨_, rfl, rfl, by rw [ref?_toVal, Option.map_some, ite_eq_left ((isOf_iff s t w).mpr ⟨_, a, b⟩)]⟩
     | br_on_cast_fail_fail no => exact ⟨_, rfl, rfl, by rw [ref?_toVal, Option.map_some, ite_eq_right fun h => no (before_on_cast_fail.mpr ((isOf_iff s t w).mp h))]⟩
@@ -480,7 +480,7 @@ theorem does_br_on_cast_fail (good : GoodBlocks c) (s : TypesIn c.store) (t : Ty
   · refine later_bind fun r _ => ?_
     split
     · trivial
-    · exact later_branch _ _
+    · exact later_branch _ _ _
   · obtain ⟨r, e₁, rfl⟩ := Option.map_eq_some_iff.mp h
     have e := e
     rw [ref?_some e₁] at e
