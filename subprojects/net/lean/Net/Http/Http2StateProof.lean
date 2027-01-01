@@ -785,7 +785,7 @@ private theorem Connection.endInbound_closedMono (c : Connection) (id : Nat) :
     have hsid : stream.id = id := by simpa using List.find?_some hs
     by_cases hcan : !stream.inbound.canEnd
     · simp only [hcan, ↓reduceIte]
-      exact Connection.reset_closedMono c id ErrorCode.PROTOCOL_ERROR
+      exact Connection.failed_closedMono c (.stream id ErrorCode.PROTOCOL_ERROR)
     · simp only [hcan]
       apply closedMono_of_update_self c c _ rfl rfl rfl
       intro t ht htcl
@@ -879,11 +879,11 @@ theorem Connection.takeWindow_closedMono (c : Connection) (id inc : Nat) :
       have hsid : stream.id = id := by simpa using List.find?_some hs
       by_cases hinc : inc = 0
       · simp only [hinc, ↓reduceIte]
-        exact Connection.reset_closedMono c id ErrorCode.PROTOCOL_ERROR
+        exact Connection.failed_closedMono c (.stream id ErrorCode.PROTOCOL_ERROR)
       · simp only [hinc, ↓reduceIte]
         by_cases hov : largestWindow < stream.sendWindow + inc
         · simp only [hov, ↓reduceIte]
-          exact Connection.reset_closedMono c id ErrorCode.FLOW_CONTROL_ERROR
+          exact Connection.failed_closedMono c (.stream id ErrorCode.FLOW_CONTROL_ERROR)
         · simp only [hov, ↓reduceIte]
           apply closedMono_of_update_self c c _ rfl rfl rfl
           intro t ht htcl
@@ -906,12 +906,12 @@ theorem Connection.takeData_closedMono (c : Connection) (frame : DataFrame) (isD
     by_cases hrw : stream.receiveWindow < frame.payload
     · simp only [hrw, ↓reduceIte]
       exact andThen_closedMono c _ _ (Connection.countData_closedMono c frame.payload)
-        (fun _ => Connection.reset_closedMono _ _ _)
+        (fun _ => Connection.failed_closedMono _ _)
     · simp only [hrw, ↓reduceIte]
       cases hdata : stream.inbound.data frame.data with
       | error _ =>
         exact andThen_closedMono c _ _ (Connection.countData_closedMono c frame.payload)
-          (fun _ => Connection.reset_closedMono _ _ _)
+          (fun _ => Connection.failed_closedMono _ _)
       | ok p =>
         dsimp only
         by_cases hcrw : c.receiveWindow < frame.payload
@@ -945,14 +945,14 @@ theorem Connection.takeFields_closedMono (c : Connection) (id : Nat) (fields : F
     have hsid : stream.id = id := by simpa using List.find?_some hs
     by_cases h1 : stream.state = .reservedRemote && c.ours.maxConcurrentStreams.any (· ≤ c.active false)
     · simp only [h1, ↓reduceIte]
-      exact Connection.reset_closedMono c id ErrorCode.REFUSED_STREAM
+      exact Connection.failed_closedMono c (.stream id ErrorCode.REFUSED_STREAM)
     · simp only [h1, Bool.false_eq_true, ↓reduceIte]
       by_cases h2 : c.ours.maxHeaderListSize.any (· < listSize fields)
       · simp only [h2, ↓reduceIte]
         exact Connection.reset_closedMono c id ErrorCode.CANCEL
       · simp only [h2, Bool.false_eq_true, ↓reduceIte]
         cases hfl : stream.inbound.fields c.choices.isStrict fields isEnd with
-        | error _ => exact Connection.reset_closedMono c id ErrorCode.PROTOCOL_ERROR
+        | error _ => exact Connection.failed_closedMono c (.stream id ErrorCode.PROTOCOL_ERROR)
         | ok p =>
           dsimp only
           let s' : Stream := { stream with inbound := p.1, state := (stream.state.after .receiveHeaders).getD stream.state }
@@ -963,7 +963,7 @@ theorem Connection.takeFields_closedMono (c : Connection) (id : Nat) (fields : F
             rw [hs'] at ht; cases ht
             simp [s', htcl, State.after_closed]
           split
-          · exact Connection.reset_closedMono c id ErrorCode.PROTOCOL_ERROR
+          · exact Connection.failed_closedMono c (.stream id ErrorCode.PROTOCOL_ERROR)
           · apply andThen_closedMono c _ _ hup
             intro _
             by_cases hend : isEnd
@@ -1052,13 +1052,13 @@ theorem Connection.takePromise_closedMono (isAuthoritative : Head → Bool) (c :
     | false =>
       simp only [Bool.false_eq_true, ↓reduceIte]
       cases hp : Head.parse cS.choices.isStrict fields with
-      | error _ => exact hbase.trans (Connection.reset_closedMono cS promised ErrorCode.PROTOCOL_ERROR)
+      | error _ => exact hbase.trans (Connection.failed_closedMono cS (.stream promised ErrorCode.PROTOCOL_ERROR))
       | ok req =>
         dsimp only
         cases hg : isGoodPromise isAuthoritative req with
         | false =>
           simp only [Bool.not_false, ↓reduceIte]
-          exact hbase.trans (Connection.reset_closedMono cS promised ErrorCode.PROTOCOL_ERROR)
+          exact hbase.trans (Connection.failed_closedMono cS (.stream promised ErrorCode.PROTOCOL_ERROR))
         | true =>
           simp only [Bool.not_true, Bool.false_eq_true, ↓reduceIte]
           cases htp : cS.choices.takesPushes with
@@ -1069,7 +1069,7 @@ theorem Connection.takePromise_closedMono (isAuthoritative : Head → Bool) (c :
             simp only [Bool.not_true, Bool.false_eq_true, ↓reduceIte]
             by_cases hmr : cS.choices.mostReserved ≤ (cP.streams.filter (·.state = .reservedRemote)).length
             · rw [ite_eq_left hmr]
-              exact hbase.trans (Connection.reset_closedMono cS promised ErrorCode.ENHANCE_YOUR_CALM)
+              exact hbase.trans (Connection.failed_closedMono cS (.stream promised ErrorCode.ENHANCE_YOUR_CALM))
             · rw [ite_eq_right hmr]
               apply hbase.trans
               apply closedMono_of_update_self cS cS

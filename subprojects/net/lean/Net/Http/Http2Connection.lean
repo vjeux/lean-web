@@ -258,7 +258,7 @@ def Connection.endInbound (own : Connection) (id : Nat) : Outcome :=
   match own.stream? id with
   | none => (own, [], [])
   | some stream =>
-    if !stream.inbound.canEnd then own.reset id ErrorCode.PROTOCOL_ERROR
+    if !stream.inbound.canEnd then own.failed (.stream id ErrorCode.PROTOCOL_ERROR)
     else (own.update { stream with state := (stream.state.after .receiveEnd).getD .closed }, [], [.done id])
 
 /-! ## Field blocks -/
@@ -290,12 +290,12 @@ def Connection.takeFields (own : Connection) (id : Nat) (fields : Fields) (isEnd
     -- "An endpoint that receives a HEADERS frame that causes its advertised concurrent stream limit to be exceeded MUST treat
     -- this as a stream error (Section 5.4.2) of type PROTOCOL_ERROR or REFUSED_STREAM" (RFC 9113, 5.1.2).
     if stream.state = .reservedRemote && own.ours.maxConcurrentStreams.any (· ≤ own.active false) then
-      own.reset id ErrorCode.REFUSED_STREAM
+      own.failed (.stream id ErrorCode.REFUSED_STREAM)
     else if own.ours.maxHeaderListSize.any (· < listSize fields) then own.reset id ErrorCode.CANCEL
     else match stream.inbound.fields own.choices.isStrict fields isEnd with
-      | .error _ => own.reset id ErrorCode.PROTOCOL_ERROR
+      | .error _ => own.failed (.stream id ErrorCode.PROTOCOL_ERROR)
       | .ok (inbound, part) =>
-        if isEnd && !inbound.canEnd then own.reset id ErrorCode.PROTOCOL_ERROR else
+        if isEnd && !inbound.canEnd then own.failed (.stream id ErrorCode.PROTOCOL_ERROR) else
         let own := own.update { stream with inbound, state := (stream.state.after .receiveHeaders).getD stream.state }
         andThen (own, [], [.part id part]) fun own => if isEnd then own.endInbound id else (own, [], [])
 
@@ -317,11 +317,11 @@ def Connection.takePromise (isAuthoritative : Head → Bool) (own : Connection) 
   let own := { own with streams := own.streams ++ [stream] }
   if isRefused then own.reset promised ErrorCode.CANCEL else
   match Head.parse own.choices.isStrict fields with
-  | .error _ => own.reset promised ErrorCode.PROTOCOL_ERROR
+  | .error _ => own.failed (.stream promised ErrorCode.PROTOCOL_ERROR)
   | .ok request =>
-    if !isGoodPromise isAuthoritative request then own.reset promised ErrorCode.PROTOCOL_ERROR
+    if !isGoodPromise isAuthoritative request then own.failed (.stream promised ErrorCode.PROTOCOL_ERROR)
     else if !own.choices.takesPushes then own.reset promised ErrorCode.CANCEL
-    else if own.choices.mostReserved ≤ count then own.reset promised ErrorCode.ENHANCE_YOUR_CALM
+    else if own.choices.mostReserved ≤ count then own.failed (.stream promised ErrorCode.ENHANCE_YOUR_CALM)
     else (own.update { stream with inbound := { method := request.method }, promised := some request }, [],
       [.promised promised on request])
 
@@ -399,8 +399,8 @@ def Connection.takeWindow (own : Connection) (id increment : Nat) : Outcome :=
   else match own.stream? id with
     | none => (own, [], [])
     | some stream =>
-      if increment = 0 then own.reset id ErrorCode.PROTOCOL_ERROR
-      else if largestWindow < stream.sendWindow + increment then own.reset id ErrorCode.FLOW_CONTROL_ERROR
+      if increment = 0 then own.failed (.stream id ErrorCode.PROTOCOL_ERROR)
+      else if largestWindow < stream.sendWindow + increment then own.failed (.stream id ErrorCode.FLOW_CONTROL_ERROR)
       else (own.update { stream with sendWindow := stream.sendWindow + increment }, [], [.room])
 
 /-- Data that nobody gets, for they are on a stream that can't take them, or wrong. They count all the same: "A receiver that
@@ -418,9 +418,9 @@ def Connection.takeData (own : Connection) (frame : DataFrame) (isDropped : Bool
   match if isDropped then none else own.stream? id with
   | none => own.countData size
   | some stream =>
-    if stream.receiveWindow < size then andThen (own.countData size) (·.reset id ErrorCode.FLOW_CONTROL_ERROR)
+    if stream.receiveWindow < size then andThen (own.countData size) (·.failed (.stream id ErrorCode.FLOW_CONTROL_ERROR))
     else match stream.inbound.data frame.data with
-      | .error _ => andThen (own.countData size) (·.reset id ErrorCode.PROTOCOL_ERROR)
+      | .error _ => andThen (own.countData size) (·.failed (.stream id ErrorCode.PROTOCOL_ERROR))
       | .ok (inbound, part) =>
         if own.receiveWindow < size then own.fail ErrorCode.FLOW_CONTROL_ERROR
         else

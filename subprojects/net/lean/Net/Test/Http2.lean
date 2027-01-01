@@ -279,6 +279,27 @@ def promise (on id : Nat) : Frame :=
                   block [(":method", "GET"), (":scheme", "https"), (":authority", "example.org"), (":path", "/a")],
                     end_headers_flag := true }
 
+/-- spec 069 FR8: who chooses so ends the connection for an error of a stream, whichever it is (RFC 9113, 5.4.1): a head that is none, a message
+that ends too early, with a head or with data, content that is too long, an increment of 0, a window that gets too large, more data than there is
+room for, a promise that is wrong, one too many, and a pushed response too many. What a client does not want is no error and ends its stream. -/
+def errors_of_streams_can_end_the_connection : Bool :=
+  let ok := (":status", "200")
+  let all : List (Choices × List Setting × List Frame × Nat × Nat) := [
+    ({}, [], [head [("a", "b")]], 0x1, 0), ({}, [], [head [ok, ("content-length", "3")] true], 0x1, 0),
+    ({}, [], [head [ok, ("content-length", "3")], data 1 true], 0x1, 0), ({}, [], [head [ok, ("content-length", "3")], data 4], 0x1, 0),
+    ({}, [], [.window_update { stream_identifier := 1, window_size_increment := 0 }], 0x1, 0),
+    ({}, [], [.window_update { stream_identifier := 1, window_size_increment := 2 ^ 31 - 1 }], 0x3, 0),
+    ({}, [{ identifier := SettingId.INITIAL_WINDOW_SIZE, value := 10 }], [head [ok], data 11], 0x3, 0),
+    ({ takesPushes := true }, [], [.push_promise { stream_identifier := 1, promised_stream_id := 2, field_block_fragment := block [ok], end_headers_flag := true }], 0x1, 2),
+    ({ takesPushes := true, mostReserved := 0 }, [], [promise 1 2], 0xb, 2),
+    ({ takesPushes := true }, [{ identifier := SettingId.MAX_CONCURRENT_STREAMS, value := 0 }], [promise 1 2, head [ok] false 2], 0x7, 2)]
+  all.all (fun (choices, ours, frames, code, last) =>
+    answered (open_ (begun [] { choices with endsForStreams := true } ours)) (bytes frames) == [(1000 + code, last)] &&
+    answered (open_ (begun [] choices ours)) (bytes frames) == [(if last = 0 then 1 else last, code)]) &&
+  answered (open_ (begun [] { endsForStreams := true })) (bytes [promise 1 2]) == [(2, 8)]
+
+#guard errors_of_streams_can_end_the_connection
+
 /-- spec 069 FR1, FR8: frames that are wrong by their first nine bytes (RFC 9113, 4.2 and 6): the place comes before the size, a
 fixed size before the largest one, and neither a RST_STREAM nor an idle stream gets a RST_STREAM. -/
 def beginnings_of_wrong_frames : Bool :=

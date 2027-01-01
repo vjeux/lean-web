@@ -36,6 +36,16 @@ def answered (own : Server) (frames : List Frame) : List (Nat × Nat) := codes (
 def get (id : Nat := 1) (isEnd : Bool := true) (more : List (String × String) := []) (method : String := "GET") : Frame :=
   head ([(":method", method), (":scheme", "https"), (":authority", "example.org"), (":path", "/a")] ++ more) isEnd id
 
+/-- spec 069 FR8: a server can choose too that an error of a stream ends the connection (RFC 9113, 5.4.1): a request too many, of which nobody has
+heard, and one that is wrong. -/
+def errors_of_streams_can_end_a_server : Bool :=
+  let strict (ours : List Setting) := served [] { endsForStreams := true } ours
+  let one := strict [{ identifier := SettingId.MAX_CONCURRENT_STREAMS, value := 1 }]
+  answered one [get 1 false, get 3] == [(1007, 3)] && (got one [get 1 false, get 3]).2.2 == ["GET /a", "failed 7"] &&
+    answered (strict []) [get 1 false [("A", "b")]] == [(1001, 1)]
+
+#guard errors_of_streams_can_end_a_server
+
 /-- A response of the server, with its fields written plainly. -/
 def respond (own : Server) (id status : Nat) (isEnd : Bool) (fields : List (String × String) := []) : Option (Server × List Frame) :=
   own.respond id status (fields.map fun (name, value) => field name value) isEnd (plain ((":status", toString status) :: fields))

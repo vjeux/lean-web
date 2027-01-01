@@ -108,8 +108,9 @@ def Connection.takeRequest (serving : Serving) (own : Connection) (frame : Heade
   if id % 2 = 0 then own.fail ErrorCode.PROTOCOL_ERROR
   else if own.ending.any (· < id) then { own with lastOwn := id }.act nobody true (.headers frame)
   else if own.isFull then
-    let (own, frames, _) := (own.admit id).reset id (if serving.letsRetry then ErrorCode.REFUSED_STREAM else ErrorCode.PROTOCOL_ERROR)
-    andThen (own, frames, []) (·.act nobody true (.headers frame))
+    let (own, frames, events) := (own.admit id).failed (.stream id (if serving.letsRetry then ErrorCode.REFUSED_STREAM else ErrorCode.PROTOCOL_ERROR))
+    -- Nobody has heard of the request, and so nobody hears of its end.
+    andThen (own, frames, if own.isClosed then events else []) (·.act nobody true (.headers frame))
   else (own.admit id).act nobody false (.headers frame)
 
 /-- Whether a frame is one that gets to its own function: no field block is open, the settings of the client are there, its padding is right, and

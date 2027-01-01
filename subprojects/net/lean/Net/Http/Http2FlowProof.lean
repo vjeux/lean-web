@@ -291,13 +291,13 @@ theorem takeWindow_connection_ok (own : Connection) (increment : Nat)
 
 theorem takeWindow_stream_zero (own : Connection) (stream : Stream) (sid : Nat)
     (hne : sid ≠ 0) (hs : own.stream? sid = some stream) :
-    own.takeWindow sid 0 = own.reset sid ErrorCode.PROTOCOL_ERROR := by
+    own.takeWindow sid 0 = own.failed (.stream sid ErrorCode.PROTOCOL_ERROR) := by
   simp [Connection.takeWindow, hne, hs]
 
 theorem takeWindow_stream_overflow (own : Connection) (stream : Stream) (sid increment : Nat)
     (hne : sid ≠ 0) (hs : own.stream? sid = some stream) (h0 : increment ≠ 0)
     (hov : largestWindow < stream.sendWindow + (increment : Int)) :
-    own.takeWindow sid increment = own.reset sid ErrorCode.FLOW_CONTROL_ERROR := by
+    own.takeWindow sid increment = own.failed (.stream sid ErrorCode.FLOW_CONTROL_ERROR) := by
   simp [Connection.takeWindow, hne, hs, h0, hov]
 
 theorem takeWindow_stream_ok (own : Connection) (stream : Stream) (sid increment : Nat)
@@ -437,7 +437,7 @@ theorem takeData_stream_overflow
     (hs : own.stream? frame.stream_identifier = some stream)
     (hov : stream.receiveWindow < (frame.payload : Int)) :
     own.takeData frame false =
-      andThen (own.countData frame.payload) (·.reset frame.stream_identifier ErrorCode.FLOW_CONTROL_ERROR) := by
+      andThen (own.countData frame.payload) (·.failed (.stream frame.stream_identifier ErrorCode.FLOW_CONTROL_ERROR)) := by
   simp [Connection.takeData, hs, hov]
 
 theorem takeData_connection_overflow
@@ -698,7 +698,7 @@ theorem flow_control_respected :
     (∀ own : Http2.Connection, own.takeWindow 0 0 = own.fail Http2.ErrorCode.PROTOCOL_ERROR) ∧
     (∀ (own : Http2.Connection) (stream : Http2.Stream) (sid : Nat),
       sid ≠ 0 → own.stream? sid = some stream →
-      own.takeWindow sid 0 = own.reset sid Http2.ErrorCode.PROTOCOL_ERROR) ∧
+      own.takeWindow sid 0 = own.failed (.stream sid Http2.ErrorCode.PROTOCOL_ERROR)) ∧
     -- WINDOW_UPDATE overflow of a send window.
     (∀ (own : Http2.Connection) (increment : Nat),
       increment ≠ 0 → Http2.largestWindow < own.sendWindow + (increment : Int) →
@@ -706,7 +706,7 @@ theorem flow_control_respected :
     (∀ (own : Http2.Connection) (stream : Http2.Stream) (sid increment : Nat),
       sid ≠ 0 → own.stream? sid = some stream → increment ≠ 0 →
       Http2.largestWindow < stream.sendWindow + (increment : Int) →
-      own.takeWindow sid increment = own.reset sid Http2.ErrorCode.FLOW_CONTROL_ERROR) ∧
+      own.takeWindow sid increment = own.failed (.stream sid Http2.ErrorCode.FLOW_CONTROL_ERROR)) ∧
     -- WINDOW_UPDATE success stays within the maximum window.
     (∀ (own : Http2.Connection) (increment : Nat),
       increment ≠ 0 → ¬ Http2.largestWindow < own.sendWindow + (increment : Int) →
