@@ -1,0 +1,259 @@
+# Calculation trees (CSS Values 4, 10.10): what the steps of the text say of a node in a few words.
+#
+# A node is a Record `numeric value` { [[value]], [[unit]] }, a Number with its unit, "" for a number and "%" for a percentage; a `calc keyword` { [[name]] } that has no value yet; an `operator node`
+# { [[name]], [[children]], [[strategy]] } with the name of its function in small letters, or "sum", "product", "negate", "invert"; or a component value that no step here knows, such as another function.
+#
+# What a calculation is simplified with is a Record `known values`: [[percentages]] has the base type that they are resolved against, null where they stay percentages, and ~unknown~ while the calculation is
+# only parsed; [[whole]] the numeric value that 100% is, or null; [[element]] and [[property]] what font-relative lengths are about, or null.
+
+helper calculation-tree: what is known while a calculation is parsed
+
+  operation NothingIsKnown()
+    return known values { [[percentages]]: ~unknown~, [[whole]]: null, [[element]]: null, [[property]]: null }
+
+helper calculation-tree: a numeric value
+
+  operation ANumericValue(value, unit)
+    return numeric value { [[value]]: value, [[unit]]: unit }
+
+prose calculation-tree-operator-nodes: The internal representation of a math function is a calculation tree: a tree where the branch nodes are operator nodes corresponding either to math functions (such as Min, Cos, Sqrt, etc) or to operators in a calculation (Sum, Product, Negate, and Invert, the calc-operator nodes)
+
+  operation AnOperatorNode(name, children)
+    return operator node { [[name]]: name, [[children]]: children, [[strategy]]: "nearest" }
+
+helper calculation-tree-operator-nodes: a node that is a numeric value, or a keyword that stands for one
+
+  operation IsANumericValue(node)
+    if node is a numeric value then return true else return false
+
+helper calculation-tree-operator-nodes: a node for a certain operation
+
+  operation IsTheOperatorNode(node, name)
+    if node is a operator node and node.[[name]] is name then return true else return false
+
+helper calculation-tree-calc-operator-nodes: a node for one of the operators in a calculation
+
+  operation IsACalcOperatorNode(node)
+    if node is a operator node and node.[[name]] is one of ("sum", "product", "negate", "invert") then return true else return false
+
+# Parsing (10.10).
+
+helper parse-a-calculation: the items of a calculation: its operators as they are, and its values as nodes
+
+  operation TheItemsOfACalculation(values)
+    let items = « »
+    for each one in values do #append(TheItemFor(one), items)
+    return items
+
+helper parse-a-calculation: a component value as a node
+
+  operation TheItemFor(value)
+    if value.[[type]] is "number-token" then return ANumericValue(TheNumberOfAToken(value), "")
+    if value.[[type]] is "percentage-token" then return ANumericValue(TheNumberOfAToken(value), "%")
+    if value.[[type]] is "dimension-token" then return ANumericValue(TheNumberOfAToken(value), AsciiLowercase(value.[[unit]]))
+    if value.[[type]] is "ident-token" then return calc keyword { [[name]]: AsciiLowercase(value.[[value]]) }
+    return value
+
+helper css-signed-zero: the Number of a token. “0, +0 and -0 all produce the standard "unsigned" zero” in the text, and all browsers keep the sign of `-0` in a calculation (docs/spec-issues/minus-zero-in-a-calculation.md)
+
+  operation TheNumberOfAToken(token)
+    if token.[[value]] is 0 and token.[[sign character]] is "-" then return -0𝔽
+    return #toNumber(token.[[value]])
+
+helper parse-a-calculation: whether an item is an operator, one of some signs
+
+  operation IsTheOperator(item, signs)
+    if item is a CSS token and item.[[type]] is "delim-token" and signs contains item.[[value]] then return true else return false
+
+helper parse-a-calculation: the “consecutive runs of value items separated by "*" or "/"” that have such an operator, each as the List of its items
+
+  operation TheRunsOfAProductIn(items)
+    let runs = « »
+    let run = « »
+    for each item in items
+      if IsTheOperator(item, « <U+002B PLUS SIGN>, <U+002D HYPHEN-MINUS> ») is true then
+        if #listLength(run) > 1 then #append(run, runs)
+        set run = « »
+      else #append(item, run)
+    if #listLength(run) > 1 then #append(run, runs)
+    return runs
+
+helper parse-a-calculation: the value items, where the one behind a certain operator is the child of a new node
+
+  operation WithANodeBehindEach(items, sign, name)
+    let out = « »
+    let isBehind = false
+    for each item in items
+      if isBehind is true then #append(AnOperatorNode(name, « item »), out) else #append(item, out)
+      set isBehind = IsTheOperator(item, « sign »)
+    return out
+
+helper parse-a-calculation: the items that are no operators
+
+  operation TheValueItemsOf(items)
+    return all item in items satisfying (item is not a CSS token or item.[[type]] is not "delim-token")
+
+helper parse-a-calculation: the items with a node in the place of some that stand behind each other
+
+  operation WithInThePlaceOfARun(items, run, node)
+    let out = « »
+    for each item in items
+      if item is run[0] then #append(node, out)
+      else if run does not contain item then #append(item, out)
+    return out
+
+helper parse-a-calculation: a block in parentheses
+
+  operation IsAParenthesizedBlock(node)
+    if node is a simple block and node.[[associated token]] is "(-token" then return true else return false
+
+helper parse-a-calculation: the leaf nodes of a tree
+
+  operation TheLeafNodesOf(node)
+    if node is not a operator node then return « node »
+    let leaves = « »
+    for each child in node.[[children]] do set leaves = #listConcat(leaves, TheLeafNodesOf(child))
+    return leaves
+
+helper parse-a-calculation: a tree with another node in the place of a leaf
+
+  operation WithInThePlaceOfALeaf(node, leaf, other)
+    if node is leaf then return other
+    if node is not a operator node then return node
+    let children = « »
+    for each child in node.[[children]] do #append(WithInThePlaceOfALeaf(child, leaf, other), children)
+    return WithOtherChildren(node, children)
+
+helper calculation-tree-operator-nodes: the same node with other children
+
+  operation WithOtherChildren(node, children)
+    return operator node { [[name]]: node.[[name]], [[children]]: children, [[strategy]]: node.[[strategy]] }
+
+helper calc-internal: the operator node for a math function that is well written: its arguments are between commas, `round()` can have a strategy in front, and `none` in `clamp()` is a calc keyword
+
+  operation TheOperatorNodeFor(function)
+    let arguments = TheArgumentsBetweenCommas(function.[[value]])
+    let node = AnOperatorNode(AsciiLowercase(function.[[name]]), « »)
+    if node.[[name]] is "round" and TheStrategyIn(arguments[0]) is not null then
+      set node.[[strategy]] = TheStrategyIn(arguments[0])
+      set arguments = #drop(arguments, 1)
+    for each argument in arguments do #append(ParseACalculation(argument), node.[[children]])
+    if node.[[name]] is "round" and #listLength(arguments) = 1 then #append(ANumericValue(1𝔽, ""), node.[[children]])
+    if node.[[name]] is "clamp" then return WithoutNone(node)
+    return node
+
+prose valdef-clamp-none: (That is, clamp(MIN, VAL, none) is equivalent to max(MIN, VAL), clamp(none, VAL, MAX) is equivalent to min(VAL, MAX), and clamp(none, VAL, none) is equivalent to just calc(VAL).)
+
+  operation WithoutNone(node)
+    let (least, value, most) = node.[[children]]
+    if IsTheKeywordNone(least) is true and IsTheKeywordNone(most) is true then return value
+    if IsTheKeywordNone(least) is true then return AnOperatorNode("min", « value, most »)
+    if IsTheKeywordNone(most) is true then return AnOperatorNode("max", « least, value »)
+    return node
+
+helper calc-internal: the component values between the commas of a list
+
+  operation TheArgumentsBetweenCommas(values)
+    let arguments = « « » »
+    for each one in values
+      if one.[[type]] is "comma-token" then #append(« », arguments) else #append(one, #last(arguments))
+    return arguments
+
+helper typedef-rounding-strategy: “<rounding-strategy> = nearest | up | down | to-zero”, by a name in small letters, or null
+
+  operation TheStrategyIn(argument)
+    let given = all one in argument satisfying (one.[[type]] is not "whitespace-token")
+    if #listLength(given) is not 1 or given[0].[[type]] is not "ident-token" then return null
+    let name = AsciiLowercase(given[0].[[value]])
+    if « "nearest", "up", "down", "to-zero" » contains name then return name else return null
+
+# The keywords (10.7).
+
+prose calc-constants: the base of the natural logarithm, approximately equal to 2.7182818284590452354.
+
+  operation TheValueOfACalcKeyword(node)
+    if node.[[name]] is "e" then return ANumericValue(#toNumber(TheExponentialOf(1)), "")
+    if node.[[name]] is "pi" then return ANumericValue(#toNumber(Pi()), "")
+    if node.[[name]] is "infinity" then return ANumericValue(+∞𝔽, "")
+    if node.[[name]] is "-infinity" then return ANumericValue(-∞𝔽, "")
+    if node.[[name]] is "nan" then return ANumericValue(NaN𝔽, "")
+    return null
+
+helper simplify-a-calculation-tree: whether a node is a keyword that has a value
+
+  operation IsACalcKeywordThatCanBeResolved(node)
+    if node is a calc keyword and TheValueOfACalcKeyword(node) is not null then return true else return false
+
+# Serializing (10.13).
+
+helper serialize-a-calculation-tree: “For each _child_ of _root_ beyond the first”, where the children are sorted and _s_ has a value: it has one when the step is about a node of this kind
+
+  operation TheChildrenBeyondTheFirst(sorted, optional s)
+    if s is not present then return « »
+    return #drop(sorted, 1)
+
+helper serialize-a-calculation-tree: whether a node is a numeric value below zero
+
+  operation IsANegativeNumericValue(node)
+    if node is a numeric value and HasAMinus(node.[[value]]) is true then return true else return false
+
+helper sort-a-calculations-children: whether a node is a number, "", or a percentage, "%"
+
+  operation IsANumericValueWith(node, unit)
+    if node is a numeric value and node.[[unit]] is unit then return true else return false
+
+helper sort-a-calculations-children: “sort them by their units, ordered ASCII case-insensitively”: the units are in small letters
+
+  operation TheDimensionsByTheirUnits(nodes)
+    let dimensions = all one in nodes satisfying (one is a numeric value and one.[[unit]] is not one of ("", "%"))
+    return SortInAscendingOrder(dimensions, steps(given a, b: if IsCodeUnitLessThan(a.[[unit]], b.[[unit]]) is true then return true else return false))
+
+helper serialize-a-math-function: whether a value is infinite or NaN, which no number in CSS writes
+
+  operation IsInfiniteOrNaN(node)
+    if node is a numeric value and not #isFinite(node.[[value]]) then return true else return false
+
+prose calc-error-constants: As usual for CSS keywords, these are ASCII case-insensitive. However, NaN must be serialized with this canonical casing.
+
+  operation TheKeywordFor(node)
+    if node.[[value]] is NaN𝔽 then return "NaN"
+    if node.[[value]] is +∞𝔽 then return "infinity"
+    return "-infinity"
+
+helper serialize-a-math-function: the children of the root, serialized; a root that is a value, or an operator of a calculation, is the one child of its `calc()`
+
+  operation TheChildrenSerialized(root)
+    if root is not a operator node or IsACalcOperatorNode(root) is true then return « SerializeACalculationTree(root) »
+    let results = « »
+    if root.[[name]] is "round" and root.[[strategy]] is not "nearest" then #append(root.[[strategy]], results)
+    for each child in root.[[children]] do #append(SerializeACalculationTree(child), results)
+    return results
+
+helper serialize-a-math-function: “starts with a "(" (open parenthesis) and ends with a ")" (close parenthesis), remove those characters”
+
+  operation WithoutTheirParentheses(results)
+    let out = « »
+    for each one in results
+      if StartsWith(one, "(") is true and EndsWith(one, ")") is true then #append(CodePointSubstring(one, 1, CodePointLength(one) - 2), out)
+      else #append(one, out)
+    return out
+
+helper serialize-a-calculation-tree: “a numeric value, or a non-math function, serialize _root_ per the normal rules for it”
+
+  operation SerializeALeaf(node)
+    if node is a numeric value then return SerializeANumericValue(node)
+    if node is a calc keyword then return node.[[name]]
+    return SerializeTheComponentValue(node)
+
+helper serialize-a-math-function: a number, a percentage or a dimension as CSS writes it
+
+  operation SerializeANumericValue(node)
+    if IsInfiniteOrNaN(node) is true then
+      if node.[[unit]] is "" then return TheKeywordFor(node)
+      return ConcatenationOf(« TheKeywordFor(node), " * 1", node.[[unit]] »)
+    return #stringConcat(ANumberInCSSSyntaxClosestTo(node.[[value]]), node.[[unit]])
+
+helper integer: “an integer is one or more decimal digits 0 through 9”: an integer that a property has, with all its digits
+
+  operation SerializeAnIntegerValue(integer)
+    if integer < 0 then return #stringConcat("-", SerializeAnInteger(0 - integer)) else return SerializeAnInteger(integer)

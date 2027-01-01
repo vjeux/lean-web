@@ -1,0 +1,113 @@
+# How long relative units are (CSS Values 4, 6.1), in pixels, for an element and the property that has them in its value, null where there is none.
+
+helper font-relative-length: how many pixels one of a relative unit is
+
+  operation TheUsedLengthOfOne(unit, element, property)
+    if IsAViewportUnit(unit) is true then return TheLengthOfAViewportUnit(unit, element)
+    if IsARootFontRelativeUnit(unit) is true then return TheLengthOfARootUnit(unit, element, property)
+    return TheLengthOfALocalUnit(unit, element, property)
+
+prose font-relative-lengths: When used in the value of any font-* property on the element they refer to, the font-relative lengths resolve against the computed metrics of the parent element—​or against the computed metrics corresponding to the initial values of the font and line-height properties, if the element has no parent.
+
+  operation TheLengthOfALocalUnit(unit, element, property)
+    let source = element
+    if property is not null and StartsWith(property, "font") is true then set source = TheParentForRelativeUnits(element)
+    if property is "line-height" and unit is "lh" then set source = TheParentForRelativeUnits(element)
+    if source is null then return TheLengthWithInitialValues(unit)
+    return TheMetricOf(unit, source)
+
+prose font-relative-lengths: Equal to the computed value of the em unit on the root element.
+
+  operation TheLengthOfARootUnit(unit, element, property)
+    let root = DocumentElement(element.[[node document]])
+    let local = CodePointSubstringToTheEnd(unit, 1)
+    if unit is "rem" then set local = "em"
+    if root is null then return TheLengthWithInitialValues(local)
+    if element is not root then return TheMetricOf(local, root)
+    return TheLengthOfALocalUnit(local, root, property)
+
+helper font-relative-lengths: the element that an element inherits from, or null
+
+  operation TheParentForRelativeUnits(element)
+    let parent = TheElementToInheritFrom(element)
+    if parent is null or IsAnElement(parent) is false then return null
+    return parent
+
+helper em: what each unit is of the font of an element
+
+  operation TheMetricOf(unit, element)
+    let size = TheComputedFontSizeOf(element)
+    if unit is "em" then return size
+    if unit is "ex" then return TheXHeightFor(element, size)
+    if unit is "cap" then return TheCapHeightFor(element)
+    if unit is "ch" then return TheAdvanceMeasureFor(element, size)
+    if unit is "ic" then return TheIdeographicAdvanceMeasureFor(element, size)
+    assert unit is "lh"
+    return TheLineHeightFor(element)
+
+prose ex: Equal to the used x-height of the first available font.
+
+  operation TheXHeightFor(element, size)
+    let height = TheMetricOfTheFirstAvailableFont(element, ~x-height~)
+    if height is null then return size / 2 else return height
+
+prose cap: Equal to the used cap-height of the first available font.
+
+  operation TheCapHeightFor(element)
+    let height = TheMetricOfTheFirstAvailableFont(element, ~cap-height~)
+    if height is null then return TheMetricOfTheFirstAvailableFont(element, ~ascent~) else return height
+
+prose font-relative-lengths: In the cases where it is impossible or impractical to determine the measure of the “0” glyph, it must be assumed to be 0.5em wide by 1em tall. Thus, the ch unit falls back to 0.5em in the general case, and to 1em when it would be typeset upright (i.e. writing-mode is vertical-rl or vertical-lr and text-orientation is upright).
+
+  operation TheAdvanceMeasureFor(element, size)
+    let measure = TheAdvanceMeasureOfAGlyph(element, <U+0030 DIGIT ZERO>)
+    if measure is not null then return measure
+    if TheComputedValueOf(element, "writing-mode") is one of (~vertical-rl~, ~vertical-lr~) and TheComputedValueOf(element, "text-orientation") is ~upright~ then return size
+    return size / 2
+
+prose ic: Represents the typical advance measure of CJK letters, and measured as the used advance measure of the “水” (CJK water ideograph, U+6C34) glyph found in the font used to render it.
+
+  operation TheIdeographicAdvanceMeasureFor(element, size)
+    let measure = TheAdvanceMeasureOfAGlyph(element, <U+6C34 CJK UNIFIED IDEOGRAPH-6C34>)
+    if measure is null then return size else return measure
+
+prose lh: Equal to the computed value of the line-height property of the element on which it is used, converting normal to an absolute length by using only the metrics of the first available font.
+
+  operation TheLineHeightFor(element)
+    let height = TheComputedValueOf(element, "line-height")
+    if height is ~normal~ then return TheMetricOfTheFirstAvailableFont(element, ~line height~)
+    if height is a mathematical value then return height * TheComputedFontSizeOf(element)
+    return TheLengthInPixelsOf(height, element)
+
+prose font-relative-lengths: When used outside the context of an element (such as in media queries), the font-relative lengths units refer to the metrics corresponding to the initial values of the font and line-height properties.
+
+  operation TheLengthWithInitialValues(unit)
+    let size = TheAbsoluteLengthOfTheInitialFontSize()
+    if unit is "em" or unit is "ic" then return size
+    if unit is "ex" or unit is "ch" then return size / 2
+    return TheMetricOfTheInitialFont(unit)
+
+# The viewport (6.1.2).
+
+prose vw: Equal to 1% of the width of the large viewport size, small viewport size, large viewport size, and dynamic viewport size, respectively.
+
+  operation TheLengthOfAViewportUnit(unit, element)
+    let (variant, side) = TheVariantOfAViewportUnit(unit)
+    let size = TheViewportSizeFor(element.[[node document]], variant)
+    if side is "vi" then set side = TheSideOfAnAxis(element, "vw", "vh")
+    if side is "vb" then set side = TheSideOfAnAxis(element, "vh", "vw")
+    if side is "vw" then return size.[[width]] / 100
+    if side is "vh" then return size.[[height]] / 100
+    if side is "vmin" then return #min(size.[[width]], size.[[height]]) / 100
+    return #max(size.[[width]], size.[[height]]) / 100
+
+helper vi: the side that an axis of a box goes along, by its writing mode
+
+  operation TheSideOfAnAxis(element, horizontal, vertical)
+    if TheComputedValueOf(element, "writing-mode") is ~horizontal-tb~ then return horizontal else return vertical
+
+helper dynamic-viewport-size: “the viewport sized with dynamic consideration of any UA interfaces that are dynamically expanded and retracted”: nothing around a page is expanded or retracted here, so all sizes are those of the initial containing block
+
+  operation TheViewportSizeFor(document, variant)
+    assert variant is one of (~default~, ~large~, ~small~, ~dynamic~)
+    return TheSizeOfTheInitialContainingBlockOf(document)

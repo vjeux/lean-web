@@ -9,48 +9,73 @@ open Ecma Ecma.Notation
 
 set_option exponentiation.threshold 16777216 in
 def «css-animations-2-productions» : List (Lit × Lit) :=
-  [(.string u%"typedef-single-animation-timeline", .string u%"<single-animation-timeline>")]
+  [
+    (.string u%"typedef-single-animation-composition", .string u%"<single-animation-composition>"),
+    (.string u%"typedef-single-animation-timeline", .string u%"<single-animation-timeline>"),
+    (.string u%"typedef-single-animation", .string u%"<single-animation>")]
 
 set_option exponentiation.threshold 16777216 in
 def «css-animations-2-productions:1» : List (Lit × Lit) :=
-  [(.string u%"typedef-single-animation-timeline", .string u%"<single-animation-timeline>")]
+  [
+    (.string u%"typedef-single-animation-composition", .string u%"<single-animation-composition>"),
+    (.string u%"typedef-single-animation-timeline", .string u%"<single-animation-timeline>"),
+    (.string u%"typedef-single-animation", .string u%"<single-animation>")]
 
 set_option exponentiation.threshold 16777216 in
 def «css-animations-2-productions:1:2» : List (Lit × Lit) :=
-  [(.string u%"typedef-single-animation-timeline", .string u%"<single-animation-timeline>")]
+  [
+    (.string u%"typedef-single-animation-composition", .string u%"<single-animation-composition>"),
+    (.string u%"typedef-single-animation-timeline", .string u%"<single-animation-timeline>"),
+    (.string u%"typedef-single-animation", .string u%"<single-animation>")]
 
 set_option exponentiation.threshold 16777216 in
 def «css-animations-2-productions:1:3» : List (Lit × Lit) :=
   [
-    (.string u%"typedef-single-animation-timeline", .string u%"auto | none | <custom-ident> | <scroll()> | <view()>")]
+    (.string u%"typedef-single-animation-composition", .string u%"replace | add | accumulate"),
+    (.string u%"typedef-single-animation-timeline", .string u%"auto | none | <custom-ident> | <scroll()> | <view()>"),
+    (.string u%"typedef-single-animation", .string u%"<'animation-duration'> || <easing-function> || <'animation-delay'> || <single-animation-iteration-count> || <single-animation-direction> || <single-animation-fill-mode> || <single-animation-play-state> || [ none | <keyframes-name> ] || <single-animation-timeline>")]
 
 set_option exponentiation.threshold 16777216 in
 def «css-animations-2-productions:2» : List (Lit × Lit) :=
-  [(.string u%"<single-animation-timeline>", .string u%"typedef-single-animation-timeline")]
+  [
+    (.string u%"<single-animation-composition>", .string u%"typedef-single-animation-composition"),
+    (.string u%"<single-animation-timeline>", .string u%"typedef-single-animation-timeline"),
+    (.string u%"<single-animation>", .string u%"typedef-single-animation")]
 
 set_option exponentiation.threshold 16777216 in
 def «css-animations-2-productions:2:1» : List (Lit × Lit) :=
-  [(.string u%"<single-animation-timeline>", .string u%"typedef-single-animation-timeline")]
+  [
+    (.string u%"<single-animation-composition>", .string u%"typedef-single-animation-composition"),
+    (.string u%"<single-animation-timeline>", .string u%"typedef-single-animation-timeline"),
+    (.string u%"<single-animation>", .string u%"typedef-single-animation")]
 
 set_option exponentiation.threshold 16777216 in
 def «css-animations-2-productions:2:3» : List (Lit × Lit) :=
   [
-    (.string u%"<single-animation-timeline>", .string u%"auto | none | <custom-ident> | <scroll()> | <view()>")]
+    (.string u%"<single-animation-composition>", .string u%"replace | add | accumulate"),
+    (.string u%"<single-animation-timeline>", .string u%"auto | none | <custom-ident> | <scroll()> | <view()>"),
+    (.string u%"<single-animation>", .string u%"<'animation-duration'> || <easing-function> || <'animation-delay'> || <single-animation-iteration-count> || <single-animation-direction> || <single-animation-fill-mode> || <single-animation-play-state> || [ none | <keyframes-name> ] || <single-animation-timeline>")]
 
 set_option exponentiation.threshold 16777216 in
 def «css-animations-2-productions:3» : List (Lit × Lit) :=
   [
-    (.string u%"auto | none | <custom-ident> | <scroll()> | <view()>", .string u%"typedef-single-animation-timeline")]
+    (.string u%"replace | add | accumulate", .string u%"typedef-single-animation-composition"),
+    (.string u%"auto | none | <custom-ident> | <scroll()> | <view()>", .string u%"typedef-single-animation-timeline"),
+    (.string u%"<'animation-duration'> || <easing-function> || <'animation-delay'> || <single-animation-iteration-count> || <single-animation-direction> || <single-animation-fill-mode> || <single-animation-play-state> || [ none | <keyframes-name> ] || <single-animation-timeline>", .string u%"typedef-single-animation")]
 
 set_option exponentiation.threshold 16777216 in
 def «css-animations-2-productions:3:1» : List (Lit × Lit) :=
   [
-    (.string u%"auto | none | <custom-ident> | <scroll()> | <view()>", .string u%"typedef-single-animation-timeline")]
+    (.string u%"replace | add | accumulate", .string u%"typedef-single-animation-composition"),
+    (.string u%"auto | none | <custom-ident> | <scroll()> | <view()>", .string u%"typedef-single-animation-timeline"),
+    (.string u%"<'animation-duration'> || <easing-function> || <'animation-delay'> || <single-animation-iteration-count> || <single-animation-direction> || <single-animation-fill-mode> || <single-animation-play-state> || [ none | <keyframes-name> ] || <single-animation-timeline>", .string u%"typedef-single-animation")]
 
 set_option exponentiation.threshold 16777216 in
 def «css-animations-2-productions:3:2» : List (Lit × Lit) :=
   [
-    (.string u%"auto | none | <custom-ident> | <scroll()> | <view()>", .string u%"<single-animation-timeline>")]
+    (.string u%"replace | add | accumulate", .string u%"<single-animation-composition>"),
+    (.string u%"auto | none | <custom-ident> | <scroll()> | <view()>", .string u%"<single-animation-timeline>"),
+    (.string u%"<'animation-duration'> || <easing-function> || <'animation-delay'> || <single-animation-iteration-count> || <single-animation-direction> || <single-animation-fill-mode> || <single-animation-play-state> || [ none | <keyframes-name> ] || <single-animation-timeline>", .string u%"<single-animation>")]
 
 set_option exponentiation.threshold 16777216 in
 def «css-animations-2-properties» : List (Lit × Lit) :=

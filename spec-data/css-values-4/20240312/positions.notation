@@ -1,0 +1,176 @@
+# Positions, ratios, borders in device pixels, lists that belong together, and lengths without a unit (CSS Values 4, 5.7, 6, 9, 11 and the appendix on quirks).
+
+helper position-serialization+1: “The implied center keyword is added”: for the axis that the one component isn't about
+
+  operation WithTheImpliedCenter(position)
+    if position[0] is one of (~top~, ~bottom~) then return « ~center~, position[0] »
+    return « position[0], ~center~ »
+
+helper position-serialization+1: “Components are serialized horizontal first, then vertical”
+
+  operation TheTwoComponentsSerialized(position)
+    let (first, second) = position
+    if first is one of (~top~, ~bottom~) or second is one of (~left~, ~right~) then return ConcatenationOf(« TheTextOfAComponent(second), " ", TheTextOfAComponent(first) »)
+    return ConcatenationOf(« TheTextOfAComponent(first), " ", TheTextOfAComponent(second) »)
+
+helper position-serialization+1: “Keywords and offsets are both serialized”, horizontal first
+
+  operation TheFourComponentsSerialized(position)
+    let parts = « »
+    for each one in position do #append(TheTextOfAComponent(one), parts)
+    if position[0] is one of (~top~, ~bottom~) then set parts = « parts[2], parts[3], parts[0], parts[1] »
+    return Concatenate(parts, " ")
+
+helper position-serialization+1: a component as text: a keyword by its name, and a `<length-percentage>` as one
+
+  operation TheTextOfAComponent(component)
+    for each name in « "left", "center", "right", "top", "bottom" »
+      if component is TheNameAsAnEnum(name) then return name
+    return SerializeANumericCSSValue(component)
+
+helper position-serialization+1: a number, a percentage, a dimension or a math function that a property has, as a specified value
+
+  operation SerializeANumericCSSValue(value)
+    if value is a math function then return SerializeAMathFunction(value.[[tree]], ~specified~, null)
+    if value is a mathematical value and value is an integer then return SerializeAnIntegerValue(value)
+    return SerializeANumericValue(TheTreeOf(value))
+
+# Computed positions.
+
+prose combine-positions: Interpolation of <position> is defined as the independent interpolation of each component (x, y) normalized as an offset from the top left corner as a <length-percentage>.
+
+  operation InterpolatedPosition(VA, VB, p)
+    let (fromX, fromY) = AsOffsetsFromTheTopLeftCorner(VA)
+    let (toX, toY) = AsOffsetsFromTheTopLeftCorner(VB)
+    return « InterpolatedValue(fromX, toX, p), InterpolatedValue(fromY, toY, p) »
+
+prose combine-positions: Addition of <position> is likewise defined as the independent addition each component (x, y) normalized as an offset from the top left corner as a <length-percentage>.
+
+  operation AddedPosition(VA, VB)
+    let (fromX, fromY) = AsOffsetsFromTheTopLeftCorner(VA)
+    let (toX, toY) = AsOffsetsFromTheTopLeftCorner(VB)
+    return « AddedValue(fromX, toX), AddedValue(fromY, toY) »
+
+helper combine-positions: the two offsets of a position with one, two or four components
+
+  operation AsOffsetsFromTheTopLeftCorner(position)
+    let parts = position
+    if #listLength(parts) = 1 then set parts = WithTheImpliedCenter(parts)
+    if #listLength(parts) = 4 then
+      let first = TheOffsetFromAnEdge(parts[0], parts[1])
+      let second = TheOffsetFromAnEdge(parts[2], parts[3])
+      if parts[0] is one of (~top~, ~bottom~) then return « second, first » else return « first, second »
+    if parts[0] is one of (~top~, ~bottom~) or parts[1] is one of (~left~, ~right~) then set parts = « parts[1], parts[0] »
+    return « TheOffsetOfAComponent(parts[0]), TheOffsetOfAComponent(parts[1]) »
+
+helper combine-positions: a keyword as the percentage that it stands for
+
+  operation TheOffsetOfAComponent(component)
+    if component is one of (~left~, ~top~) then return percentage { [[percentage]]: 0 }
+    if component is ~center~ then return percentage { [[percentage]]: 50 }
+    if component is one of (~right~, ~bottom~) then return percentage { [[percentage]]: 100 }
+    return component
+
+helper combine-positions: an offset from an edge, from the other side for the right and the bottom one: 100% less the offset
+
+  operation TheOffsetFromAnEdge(edge, offset)
+    if edge is one of (~left~, ~top~) then return offset
+    let negated = AnOperatorNode("negate", « TheTreeOf(offset) »)
+    return TheValueOfASum(« ANumericValue(100𝔽, "%"), negated », offset, offset)
+
+# Ratios (5.7).
+
+prose degenerate-ratio: If either number in the <ratio> is 0 or infinite, it represents a degenerate ratio (and, generally, won't do anything).
+
+  operation IsADegenerateRatio(ratio)
+    if ratio[0] = 0 or ratio[1] = 0 then return true else return false
+
+prose ratios: If two <ratio>s need to be compared, divide the first number by the second, and compare the results. For example, 3/2 is less than 2/1, because it resolves to 1.5 while the second resolves to 2. (In other words, “tall” aspect ratios are less than “wide” aspect ratios.)
+
+  operation IsALesserRatio(a, b)
+    if a[0] / a[1] < b[0] / b[1] then return true else return false
+
+prose ratios: The second <number> is optional, defaulting to 1. However, <ratio> is always serialized with both components.
+
+  operation SerializeARatio(ratio)
+    return ConcatenationOf(« SerializeANumericCSSValue(ratio[0]), " / ", SerializeANumericCSSValue(ratio[1]) »)
+
+prose combine-ratio: The interpolation of a <ratio> is defined by converting each <ratio> to a number by dividing the first value by the second (so a ratio of 3 / 2 would become 1.5), taking the logarithm of that result (so the 1.5 would become approximately 0.176), then interpolating those values. The result during the interpolation is converted back to a <ratio> by inverting the logarithm, then interpreting the result as a <ratio> with the result as the first value and 1 as the second value.
+
+  operation InterpolatedRatio(VA, VB, p)
+    if IsADegenerateRatio(VA) is true or IsADegenerateRatio(VB) is true then return ~cannot be interpolated~
+    let from = TheNaturalLogarithmOf(VA[0] / VA[1])
+    let to = TheNaturalLogarithmOf(VB[0] / VB[1])
+    return « TheExponentialOf(InterpolatedNumber(from, to, p)), 1 »
+
+# Device pixels (6).
+
+open absolute-lengths: For such devices it is recommended that the pixel unit refer to the whole number of device pixels that best approximates the reference pixel.
+  chosen: one device pixel in each pixel, as the three engines have it on a screen without a zoom
+
+  operation TheDevicePixelsPerPixel()
+    return 1
+
+helper snap-a-length-as-a-border-width: a length in device pixels
+
+  operation TheNumberOfDevicePixelsIn(len)
+    return len.[[value]] * TheDevicePixelsPerPixel()
+
+helper snap-a-length-as-a-border-width: whether it is “an integer number of device pixels”
+
+  operation IsAnIntegerNumberOfDevicePixels(len)
+    if TheNumberOfDevicePixelsIn(len) is an integer then return true else return false
+
+helper snap-a-length-as-a-border-width: a number of device pixels as a length
+
+  operation InDevicePixels(count)
+    return dimension { [[value]]: count / TheDevicePixelsPerPixel(), [[unit]]: "px" }
+
+# Lists that belong together (Appendix A).
+
+prose coordinating-list-property: A coordinating list property group creates a coordinated value list, which has, for each entry, a value from each property in the group; these are used together to define a single effect, such as a background image layer or an animation.
+
+  operation TheCoordinatedValueList(base, lists)
+    let coordinated = « »
+    for each n in IndicesOf(base)
+      let entry = « base[n] »
+      for each list in lists do #append(list[n modulo #listLength(list)], entry)
+      #append(entry, coordinated)
+    return coordinated
+
+# Lengths without a unit in quirks mode (Appendix B).
+
+prose typedef-quirky-length: When CSS is being parsed in quirks mode, <quirky-length> is a type of <length> that is only valid in certain properties:
+
+  operation TakesAQuirkyLength(property)
+    if « "background-position", "border-spacing", "border-top-width", "border-right-width", "border-bottom-width", "border-left-width", "border-width", "bottom", "clip", "font-size", "height", "left", "letter-spacing", "margin-right", "margin-left", "margin-top", "margin-bottom", "margin", "max-height", "max-width", "min-height", "min-width", "padding-top", "padding-bottom", "padding-left", "padding-right", "padding", "right", "text-indent", "top", "vertical-align", "width", "word-spacing" » contains property then return true else return false
+
+prose deprecated-quirky-length: A <quirky-length> is syntactically identical to a <number-token>, and is interpreted as a px length with the same value.
+
+  operation WithUnitsForQuirkyLengths(values)
+    let out = « »
+    for each one in values
+      if one.[[type]] is "number-token" then #append(ADimensionToken(one), out)
+      else if one.[[type]] is "CSS function" and IsAnASCIICaseInsensitiveMatch(one.[[name]], "rect") is true then #append(AFunctionWithTheValues(one, WithUnitsForQuirkyLengths(one.[[value]])), out)
+      else #append(one, out)
+    return out
+
+helper deprecated-quirky-length: a number as a token with the unit `px`
+
+  operation ADimensionToken(token)
+    let out = ANewToken("dimension-token")
+    set out.[[value]] = token.[[value]]
+    set out.[[type flag]] = token.[[type flag]]
+    set out.[[unit]] = "px"
+    return out
+
+helper deprecated-quirky-length: “except that they must be allowed in rect() in the clip property”: the same function with other values
+
+  operation AFunctionWithTheValues(function, values)
+    return CSS function { [[type]]: "CSS function", [[name]]: function.[[name]], [[value]]: values }
+
+prose deprecated-quirky-length: Additionally, while <quirky-length> must be valid as a <length> when parsing the affected properties in the @supports rule, it is not valid for those properties when used in the `CSS.supports()` method.
+
+  operation AreQuirkyLengthsValidIn(property, isInQuirksMode, isForTheSupportsMethod)
+    if isInQuirksMode is false or isForTheSupportsMethod is true then return false
+    return TakesAQuirkyLength(property)

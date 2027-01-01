@@ -1,0 +1,76 @@
+clause calculation-tree+1: Math functions are turned into calculation trees depending on the function:
+
+  operation TheInternalRepresentationOf(function)
+    if AsciiLowercase(function.[[name]]) is "calc" then
+      return ParseACalculation(function.[[value]])
+    else
+      return TheOperatorNodeFor(function)
+
+clause parse-a-calculation: To parse a calculation, given a calculation _values_ represented as a list of component values, and returning a calculation tree:
+
+  operation ParseACalculation(values)
+    set values = all one in values satisfying (one.[[type]] is not "whitespace-token")
+    set values = TheItemsOfACalculation(values)
+    in one step
+      note "the two steps under it"
+      for each run in TheRunsOfAProductIn(values)
+        let items = WithANodeBehindEach(run, <U+002F SOLIDUS>, "invert")
+        set values = WithInThePlaceOfARun(values, run, AnOperatorNode("product", TheValueItemsOf(items)))
+    if values is a List then
+      set values = WithANodeBehindEach(values, <U+002D HYPHEN-MINUS>, "negate")
+      in one step
+        if #listLength(values) = 1 then set values = values[0]
+        else set values = AnOperatorNode("sum", TheValueItemsOf(values))
+    in one step
+      note "a tree"
+      note "the two steps under it"
+      for each leaf in TheLeafNodesOf(values)
+        if IsAParenthesizedBlock(leaf) is true then set values = WithInThePlaceOfALeaf(values, leaf, ParseACalculation(leaf.[[value]]))
+        if leaf is a CSS function and IsAMathFunction(leaf.[[name]]) is true then set values = WithInThePlaceOfALeaf(values, leaf, TheInternalRepresentationOf(leaf))
+    return SimplifyACalculationTree(values, NothingIsKnown())
+
+clause simplify-a-calculation-tree: To simplify a calculation tree _root_:
+
+  operation SimplifyACalculationTree(root, known)
+    if IsANumericValue(root) is true or IsACalcKeywordThatCanBeResolved(root) is true then
+      in one step
+        if IsANumericValue(root) is true and CanThePercentageBeResolved(root, known) is true then return ThePercentageResolved(root, known)
+        note "done"
+      if IsANumericValue(root) is true and CanItBeConvertedToTheCanonicalUnit(root, known) is true then return ConvertedToTheCanonicalUnit(root, known)
+      if IsACalcKeywordThatCanBeResolved(root) is true then return SimplifyACalculationTree(TheValueOfACalcKeyword(root), known)
+      else return root
+    if root is not an operator node then
+      if TheNumericValueOfALeaf(root, known) is not null then return TheNumericValueOfALeaf(root, known)
+      else return root
+    in one step
+      assert root is an operator node
+      set root = WithItsChildrenSimplified(root, known)
+    if IsACalcOperatorNode(root) is false and CanItBeComputed(root, known) is true then return TheResultOfTheOperation(root)
+    if IsTheOperatorNode(root, "min") is true or IsTheOperatorNode(root, "max") is true then
+      for each child in root.[[children]]
+        if CanItBeComputedWith(child, known) is true and root.[[children]] contains child and #listLength(TheChildrenWithTheUnitOf(child, root.[[children]], known)) > 1 then let same = TheChildrenWithTheUnitOf(child, root.[[children]], known); set root = WithOtherChildren(root, WithOneInThePlaceOf(root.[[children]], same, CombinedBy(root, same)))
+      in one step
+        if #listLength(root.[[children]]) = 1 then return root.[[children]][0]
+        else return root
+    if IsTheOperatorNode(root, "negate") is true then
+      if IsANumericValue(root.[[children]][0]) is true then return ANumericValue(0𝔽 - root.[[children]][0].[[value]], root.[[children]][0].[[unit]])
+      if IsTheOperatorNode(root.[[children]][0], "negate") is true then return root.[[children]][0].[[children]][0]
+      return root
+    if IsTheOperatorNode(root, "invert") is true then
+      if IsANumericValue(root.[[children]][0]) is true and root.[[children]][0].[[unit]] is "" then return ANumericValue(1𝔽 / root.[[children]][0].[[value]], "")
+      if IsTheOperatorNode(root.[[children]][0], "invert") is true then return root.[[children]][0].[[children]][0]
+      return root
+    if IsTheOperatorNode(root, "sum") is true then
+      set root = WithOtherChildren(root, WithTheChildrenOfTheSame(root))
+      in one step
+        set root = WithOtherChildren(root, WithOneForEachUnit(root.[[children]]))
+        note "numbers, percentages and px among them"
+      in one step
+        if #listLength(root.[[children]]) = 1 then return root.[[children]][0]
+        else return root
+    if IsTheOperatorNode(root, "product") is true then
+      set root = WithOtherChildren(root, WithTheChildrenOfTheSame(root))
+      set root = WithOtherChildren(root, WithOneNumberForAll(root.[[children]]))
+      if TheSumMultipliedOut(root.[[children]]) is not null then return TheSumMultipliedOut(root.[[children]])
+      if TheProductOfTheChildren(root.[[children]], known) is not null then return TheProductOfTheChildren(root.[[children]], known)
+      return root

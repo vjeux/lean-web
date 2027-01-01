@@ -2688,6 +2688,15 @@ The reference is RFC 6386, and in it the program of §20, which defines the form
 - **Approval**: vjeux's rule above, Dec 28 2026; the decisions inbox applied it to the web the same day.
 - **Tests**: `lean/Web/CssSyntaxTest.lean`, `cases` and `asked`.
 
+### Calculations that the text leaves without a result, a sum that is subtracted, and `-0` (CSS Values 4 §10.9.1, §10.10.1, §10.13)
+
+- **The reference**: the steps that simplify a calculation tree have none for a function that can't be computed yet, `sign(1em)`; a sum that is subtracted stays a sum, `calc(1px - (2em - 3px))`; the serialization of an infinite length has no closing parenthesis; and `-0` is a positive zero.
+- **Here** ([functions-that-nothing-simplifies](docs/spec-issues/functions-that-nothing-simplifies.md), [sums-that-are-subtracted](docs/spec-issues/sums-that-are-subtracted.md), [no-parenthesis-behind-infinity](docs/spec-issues/no-parenthesis-behind-infinity.md), [minus-zero-in-a-calculation](docs/spec-issues/minus-zero-in-a-calculation.md)): such a function stays with its simplified children, each value of the sum is negated, `calc(-2em + 4px)`, the parenthesis is closed, and `-0` is negative. Three are in `spec-data/css-values-4/20240312/corrections.txt`, the last one in `TheNumberOfAToken` of `calculations.notation`, and all hold in every profile.
+- **Why**: the three engines agree against the text, and WPT with them (`css/css-values/signed-zero.html`, `calc-infinity-nan-serialize-length.html`).
+- **All three browsers**: Chromium 159.0.8154.112, Firefox 162.0.2 and WebKit 2413, asked with the page of `tests/profiles/css/values` on Jan 1 2027.
+- **Approval**: vjeux's rule above, Dec 28 2026; the decisions inbox applied it to the web the same day.
+- **Tests**: `lean/Web/CssValuesTest.lean`, `asked`.
+
 ### What Filter Effects asks for and no browser does (Filter Effects 1 §9.2, §9.5, §9.9, §9.10, §9.17, §9.21, §11.4, §14.3, appendix A)
 
 - **The reference**: `BackgroundImage` and `BackgroundAlpha` are what is behind the element; `no-composite` turns off alpha compositing in `feBlend`; one radius of 0 or less disables `feMorphology`; a spot light has any exponent; a script gets the sum of the kernel for a `divisor` that is not there, and the attribute `in` for the `type` of a transfer function; `feImage` shows a `symbol`, as a `use` does; the formula of `feConvolveMatrix` multiplies `bias` by the opacity; the code of `feTurbulence` leaves out random vectors longer than 1; and of two accumulated filters only the second one is left.

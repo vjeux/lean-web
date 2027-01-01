@@ -1,0 +1,9 @@
+clause position-serialization+1: When serializing the specified value of a <position>:
+
+  operation SerializeTheSpecifiedValueOfAPosition(position)
+    if #listLength(position) = 1 then
+      return TheTwoComponentsSerialized(WithTheImpliedCenter(position))
+    else if #listLength(position) = 2 then
+      return TheTwoComponentsSerialized(position)
+    else if #listLength(position) = 4 then
+      return TheFourComponentsSerialized(position)

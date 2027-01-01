@@ -1,0 +1,120 @@
+# What a type in a grammar stands for (CSS Values 4, 2.1, 4, 5.5 and 8): a grammar of its own, which the table `css-grammars` has for all texts, or what the sentences about it say.
+
+prose component-types: Other non-terminals.
+
+  operation IsDefinedByAGrammar(name)
+    if IsATypeWithAValueOfItsOwn(name) is true then return false
+    if TheDefinitionOf(name) is null then return false else return true
+
+prose component-types: Functional notations and their arguments. These are written as the function's name, followed by an empty parentheses pair, between < and >, e.g. <calc()>, and references the correspondingly-named functional notation.
+
+  operation TheDefinitionOf(name)
+    if #isInTable(~css-grammars~, "Name", name) then return #tableValue(~css-grammars~, "Name", name, "Definition")
+    if EndsWith(name, "()>") is false then return TheDefinitionInASentenceOf(name)
+    let function = CodePointSubstring(name, 1, CodePointLength(name) - 2)
+    if #isInTable(~css-grammars~, "Name", function) then return #tableValue(~css-grammars~, "Name", function, "Definition")
+    return null
+
+helper component-types: the types that no grammar says, or whose texts give a value of their own to what the grammar matches: a color, a function of a transform or of a filter, a URL
+
+  operation IsATypeWithAValueOfItsOwn(name)
+    if « "<url>", "<color>", "<transform-function>", "<filter-function>", "<any-value>", "<declaration-value>", "<whole-value>" » contains name then return true else return false
+
+prose component-types: These types do not include CSS-wide keywords such as inherit.
+
+  operation TheGrammarOfOneValueOf(property)
+    let grammar = TheGrammarOf(TheGrammarOfTheValueOf(property))
+    if grammar.[[kind]] is ~repeated~ and grammar.[[commas]] is true then return grammar.[[items]][0]
+    return grammar
+
+helper component-types: what the definition of a property says of its value, by the newest text
+
+  operation TheGrammarOfTheValueOf(property)
+    return #tableValue(~css-grammars~, "Name", ConcatenationOf(« "'", property, "'" »), "Definition")
+
+# Types that take several component values.
+
+helper component-types: whether a type takes more than one component value, as many as there are
+
+  operation CanHaveMoreThanOneComponent(name)
+    if « "<any-value>", "<declaration-value>", "<whole-value>" » contains name then return true else return false
+
+helper component-types: the places behind one or more values that such a type matches, the last one first. What is found is the List of them
+
+  operation MatchedByAnyValues(values, name, place)
+    let ends = « »
+    let count = #listLength(values) - place.[[at]]
+    while count > 0
+      let some = #take(#drop(values, place.[[at]]), count)
+      if name is "<declaration-value>" then let isMatched = MatchesDeclarationValue(some) else let isMatched = MatchesAnyValue(some)
+      if isMatched is true then #append(APlaceBehind(place, count, « some »), ends)
+      set count = count - 1
+    return ends
+
+# Keywords that all properties share (4.1.1).
+
+prose css-wide-keywords: As defined above, all properties accept the CSS-wide keywords, which represent value computations common to all CSS properties. These keywords are normatively defined in the CSS Cascading and Inheritance Module.
+
+  operation IsACSSWideKeyword(name)
+    if « "initial", "inherit", "unset", "revert", "revert-layer" » contains AsciiLowercase(name) then return true else return false
+
+prose component-types: All CSS properties also accept the CSS-wide keyword values as the sole component of their property value.
+
+  operation TheCSSWideKeywordIn(values)
+    let keyword = TheKeywordOfAnArgument(values)
+    if keyword is null or IsACSSWideKeyword(keyword) is false then return null
+    return TheNameAsAnEnum(keyword)
+
+# URLs (4.5).
+
+prose funcdef-url: The <url> type, written with the url() and src() functions, represents a URL, which is a pointer to a resource.
+
+  operation TheValueOfAURL(value)
+    if value.[[type]] is "url-token" then return url value { [[url function]]: value.[[value]], [[name]]: "url", [[modifiers]]: « » }
+    if value.[[type]] is not "CSS function" then return ~failure~
+    let name = AsciiLowercase(value.[[name]])
+    let given = all one in value.[[value]] satisfying (one.[[type]] is not "whitespace-token")
+    if name is not one of ("url", "src") or #isEmpty(given) or given[0].[[type]] is not "string-token" then return ~failure~
+    let modifiers = #drop(given, 1)
+    if some one in modifiers satisfies (one.[[type]] is not one of ("ident-token", "CSS function")) then return ~failure~
+    return url value { [[url function]]: given[0].[[value]], [[name]]: name, [[modifiers]]: modifiers }
+
+prose url-local-url-flag: If a <url>'s value starts with a U+0023 NUMBER SIGN (`#`) character, then the URL additionally has its local url flag set, and is a tree-scoped reference for the URL's fragment.
+
+  operation HasTheLocalURLFlag(url)
+    return StartsWith(url.[[url function]], "#")
+
+helper fetch-a-style-resource: “a url or <url> _urlValue_”: its string
+
+  operation TheStringOfAURLValue(urlValue)
+    if urlValue is a url value then return urlValue.[[url function]]
+    return URLSerializer(urlValue)
+
+prose url-empty: If the value of the <url> is the empty string (like url(*""*) or url()), the url must resolve to an invalid resource (similar to what the url about:invalid does).
+
+  operation TheComputedURL(url, base)
+    if url.[[url function]] is "" then return url
+    let parsed = URLParser(url.[[url function]], base)
+    if parsed is ~failure~ or HasTheLocalURLFlag(url) is true then return url
+    return url value { [[url function]]: URLSerializer(parsed), [[name]]: url.[[name]], [[modifiers]]: url.[[modifiers]] }
+
+prose local-urls: When serializing a url() with the local url flag set, it must serialize as just the fragment.
+
+  operation TheStringInASerializedURL(url)
+    return url.[[url function]]
+
+prose local-urls: if the URL's fragment is an element ID reference (rather than, say, a media fragment), resolve it as a tree-scoped reference with the tree's IDs as the associated tree-scoped names: specifically, resolve to the first element in tree order among the associated node tree's descendants with the URL's fragment as its ID. (And, as usual for tree-scoped references, continuing up to the host's tree if needed.)
+
+  operation TheElementOfALocalURL(url, node)
+    let id = CodePointSubstringToTheEnd(url.[[url function]], 1)
+    let root = Root(node)
+    while root is not null
+      for each element in Descendants(root) satisfying (IsAnElement(element) is true)
+        if AttributeWith(element, null, "id") is not null and AttributeWith(element, null, "id").[[value]] is id then return element
+      if root is an Object with slot [[ShadowRoot]] then set root = Root(root.[[host]]) else set root = null
+    return null
+
+prose urls: Some CSS contexts (such as @import) also allow a <url> to be represented by a bare <string>, without the function wrapper. In such cases the string behaves identically to a url() function containing that string.
+
+  operation AURLWithTheString(string)
+    return url value { [[url function]]: string, [[name]]: "url", [[modifiers]]: « » }

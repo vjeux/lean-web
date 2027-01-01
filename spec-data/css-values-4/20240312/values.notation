@@ -1,0 +1,247 @@
+# Which single component value is of which type (CSS Values 4, 4 to 8), and the value that it is.
+
+prose css-keyword: In the value definition fields, keywords with a pre-defined meaning appear literally. Keywords are identifiers and are interpreted ASCII case-insensitively (i.e., [a-z] and [A-Z] are equivalent).
+
+  operation IsTheKeyword(value, keyword)
+    if value.[[type]] is "ident-token" and IsAnASCIICaseInsensitiveMatch(value.[[value]], keyword) is true then return true else return false
+
+helper css-keyword: the enum with a name in small letters: a Record with a field of that name has it when it is gone through
+
+  operation TheNameAsAnEnum(name)
+    let names = Record { }
+    #setFieldNamed(names, name, true)
+    for each (key, value) in names
+      return key
+    return ~none~
+
+helper component-types: what a value is where a keyword, a type, a function, a block or a literal matches it: the values that it gives, or failure
+
+  operation TheValueThatMatches(value, grammar)
+    if grammar.[[kind]] is ~keyword~ then
+      if IsTheKeyword(value, grammar.[[name]]) is true then return « TheNameAsAnEnum(grammar.[[name]]) »
+      return ~failure~
+    if grammar.[[kind]] is ~literal~ then return TheValueOfALiteral(value, grammar.[[token]])
+    if grammar.[[kind]] is ~function~ then return TheValueOfAFunction(value, grammar)
+    if grammar.[[kind]] is ~block~ then return TheValueOfABlock(value, grammar)
+    let found = TheValueOfAType(value, grammar.[[name]], grammar.[[range]])
+    if found is ~failure~ then return ~failure~
+    return « found »
+
+helper component-types: nothing, where a literal is the token that the grammar has
+
+  operation TheValueOfALiteral(value, token)
+    if value.[[type]] is token.[[type]] and value.[[value]] is token.[[value]] then return « »
+    return ~failure~
+
+prose component-functions: The syntax of a functional notation is defined as a sequence of:
+
+  operation TheValueOfAFunction(value, grammar)
+    if value.[[type]] is not "CSS function" or IsAnASCIICaseInsensitiveMatch(value.[[name]], grammar.[[name]]) is false then return ~failure~
+    let arguments = TheValuesThatMatch(value.[[value]], grammar.[[items]][0])
+    if arguments is ~failure~ then return ~failure~
+    return « function value { [[name]]: TheNameAsAnEnum(grammar.[[name]]), [[arguments]]: arguments } »
+
+helper component-types: the values in a block that its grammar matches
+
+  operation TheValueOfABlock(value, grammar)
+    if value.[[type]] is not "simple block" or value.[[associated token]] is not grammar.[[name]] then return ~failure~
+    let inside = TheValuesThatMatch(value.[[value]], grammar.[[items]][0])
+    if inside is ~failure~ then return ~failure~
+    return « inside »
+
+helper component-functions: all the values of a list that a part of a grammar matches as a whole
+
+  operation TheValuesThatMatch(values, grammar)
+    let given = all one in values satisfying (one.[[type]] is not "whitespace-token")
+    for each place in MatchedFrom(given, grammar, « AFirstPlace() »)
+      if place.[[at]] = #listLength(given) then return place.[[found]]
+    return ~failure~
+
+helper numeric-types: the value of a component value by one of the types that no grammar defines, or failure
+
+  operation TheValueOfAType(value, type, range)
+    if value.[[type]] is "CSS function" and IsAMathFunction(value.[[name]]) is true then return TheValueOfAMathFunctionFor(value, type, range)
+    if « "<number>", "<integer>", "<zero>", "<percentage>", "<number-percentage>" » contains type then return TheNumberOrPercentageIn(value, type, range)
+    if EndsWith(type, "-percentage>") is true and value.[[type]] is "percentage-token" then return TheNumberOrPercentageIn(value, "<percentage>", range)
+    if TheBaseTypeOfAType(type) is not null or type is "<dimension>" then return TheDimensionOf(value, type, range)
+    return TheTextualValueOf(value, type)
+
+helper numeric-types: what a type of dimensions measures: `<length>` and `<length-percentage>` a length. Null for other types
+
+  operation TheBaseTypeOfAType(type)
+    for each name in « "length", "angle", "time", "frequency", "resolution", "flex" »
+      if type is #stringConcat("<", name, ">") or type is #stringConcat("<", name, "-percentage>") then return name
+    return null
+
+prose number: When written literally, a number is either an integer, or zero or more decimal digits followed by a dot (.) followed by one or more decimal digits; optionally, it can be concluded by the letter “e” or “E” followed by an integer indicating the base-ten exponent in scientific notation. It corresponds to the <number-token> production in the CSS Syntax Module.
+
+  operation TheNumberOrPercentageIn(value, type, range)
+    if value.[[type]] is "percentage-token" and (type is "<percentage>" or type is "<number-percentage>") then
+      if IsWithinTheRangeOfAType(value.[[value]], "%", range) is true then return percentage { [[percentage]]: value.[[value]] }
+      return ~failure~
+    if value.[[type]] is not "number-token" or type is "<percentage>" then return ~failure~
+    if type is "<integer>" and value.[[type flag]] is not "integer" then return ~failure~
+    if type is "<zero>" and value.[[value]] is not 0 then return ~failure~
+    if IsWithinTheRangeOfAType(value.[[value]], "", range) is true then return value.[[value]]
+    return ~failure~
+
+prose dimension: The general term dimension refers to a number with a unit attached to it; and is denoted by <dimension>.
+
+  operation TheDimensionOf(value, type, range)
+    let base = TheBaseTypeOfAType(type)
+    if value.[[type]] is "number-token" and value.[[value]] is 0 and base is "length" then
+      if IsWithinTheRangeOfAType(0, "", range) is true then return dimension { [[value]]: 0, [[unit]]: "px" }
+      return ~failure~
+    if value.[[type]] is not "dimension-token" then return ~failure~
+    if type is not "<dimension>" and TheBaseTypeOf(value.[[unit]]) is not base then return ~failure~
+    if base is "resolution" and value.[[value]] < 0 then return ~failure~
+    if IsWithinTheRangeOfAType(value.[[value]], value.[[unit]], range) is false then return ~failure~
+    return dimension { [[value]]: value.[[value]], [[unit]]: AsciiLowercase(value.[[unit]]) }
+
+prose numeric-ranges: If no range is indicated, either by using the bracketed range notation or in the property description, then `[−∞,∞]` is assumed.
+
+  operation IsWithinTheRangeOfAType(number, unit, range)
+    if range is null then return true
+    let value = TheNumberToCompare(number, unit)
+    if range[0] is not ~-∞~ and value < TheNumberOfABound(range[0]) then return false
+    if range[1] is not ~∞~ and value > TheNumberOfABound(range[1]) then return false
+    return true
+
+helper numeric-ranges: a quantity in its canonical unit, where it has one: 0 is 0 in any unit, so a bound of 0 needs none
+
+  operation TheNumberToCompare(number, unit)
+    let canonical = TheCanonicalUnitOf(unit)
+    if canonical is null then return number
+    return number * canonical[2]
+
+helper numeric-ranges: the same of a bound, a number or a dimension
+
+  operation TheNumberOfABound(bound)
+    if bound.[[type]] is "dimension-token" then return TheNumberToCompare(bound.[[value]], bound.[[unit]])
+    return bound.[[value]]
+
+helper css-textual-data-types: identifiers, strings, URLs and the other types that are about a token, by their names; or failure
+
+  operation TheTextualValueOf(value, type)
+    if type is "<ident>" or type is "<ident-token>" then
+      if value.[[type]] is "ident-token" then return value.[[value]]
+      return ~failure~
+    if type is "<custom-ident>" then
+      if IsACustomIdent(value) is true then return value.[[value]]
+      return ~failure~
+    if type is "<dashed-ident>" or type is "<custom-property-name>" then
+      if IsADashedIdent(value) is true then return value.[[value]]
+      return ~failure~
+    if type is "<string>" or type is "<string-token>" then
+      if value.[[type]] is "string-token" then return value.[[value]]
+      return ~failure~
+    if type is "<url-token>" then
+      if value.[[type]] is "url-token" then return value.[[value]]
+      return ~failure~
+    if type is "<url>" then return TheValueOfAURL(value)
+    if type is "<hash-token>" then
+      if value.[[type]] is "hash-token" then return value
+      return ~failure~
+    if type is "<function-token>" then
+      if value.[[type]] is "CSS function" then return value
+      return ~failure~
+    return TheValueOfATypeOfAnotherText(value, type)
+
+helper component-types: the types that other texts give a value: CSS Color a color, Transforms and Filter Effects their functions. An error for a type that nothing defines
+
+  operation TheValueOfATypeOfAnotherText(value, type)
+    if type is "<color>" then
+      let color = AsAColorOfTheParser(value)
+      if TheColorFor(color) is ~invalid~ then return ~failure~ else return color
+    if type is "<transform-function>" then return TheTransformFunctionIn(value)
+    if type is "<filter-function>" then return TheFilterFunctionIn(value)
+    return TheValueOfATypeThatNothingDefines(value, type)
+
+prose identifier-value: Some properties accept arbitrary author-defined identifiers as a component value. This generic data type is denoted by <custom-ident>, and represents any valid CSS identifier that would not be misinterpreted as a pre-defined keyword in that property's value definition.
+
+  operation IsACustomIdent(value)
+    if value.[[type]] is not "ident-token" then return false
+    if IsACSSWideKeyword(value.[[value]]) is true or IsAnASCIICaseInsensitiveMatch(value.[[value]], "default") is true then return false
+    return true
+
+prose typedef-dashed-ident: The <dashed-ident> production is a <custom-ident>, with all the case-sensitivity that implies, with the additional restriction that it must start with two dashes (U+002D HYPHEN-MINUS).
+
+  operation IsADashedIdent(value)
+    if IsACustomIdent(value) is true and StartsWith(value.[[value]], "--") is true then return true else return false
+
+helper component-types: a color in the form that CSS Color 4 reads: a keyword as a String, the digits of a hash, or a function with its arguments. What its grammar doesn't match is none
+
+  operation AsAColorOfTheParser(value)
+    if value.[[type]] is "ident-token" then return value.[[value]]
+    if value.[[type]] is "hash-token" then return hex { [[digits]]: value.[[value]] }
+    if value.[[type]] is not "CSS function" or MatchAgainstTheGrammar(« value », "<color-function>") is ~failure~ then return ~failure~
+    let given = TheArgumentsOfAColor(value.[[value]], false)
+    let alpha = TheArgumentsOfAColor(value.[[value]], true)
+    let hasCommas = false
+    if some one in value.[[value]] satisfies (one.[[type]] is "comma-token") then
+      set hasCommas = true
+      if #listLength(given) = 4 then
+        set alpha = « given[3] »
+        #removeLast(given)
+    let last = ~omitted~
+    if not #isEmpty(alpha) then set last = alpha[0]
+    return color function { [[name]]: AsciiLowercase(value.[[name]]), [[arguments]]: given, [[alpha]]: last, [[has commas]]: hasCommas }
+
+helper component-types: the arguments in front of the solidus, or those behind it
+
+  operation TheArgumentsOfAColor(values, isBehind)
+    let out = « »
+    let isThere = false
+    for each one in values
+      if one.[[type]] is "delim-token" and one.[[value]] is <U+002F SOLIDUS> then set isThere = true
+      else if isThere is isBehind and one.[[type]] is not "whitespace-token" and one.[[type]] is not "comma-token" then #append(AnArgumentOfAColor(one), out)
+    return out
+
+helper component-types: one argument of a color: a number, a percentage, an angle, `none`, or the name of a color space
+
+  operation AnArgumentOfAColor(value)
+    if value.[[type]] is "ident-token" then
+      if IsAnASCIICaseInsensitiveMatch(value.[[value]], "none") is true then return ~none~ else return AsciiLowercase(value.[[value]])
+    for each type in « "<number>", "<percentage>", "<angle>" »
+      let given = TheValueOfAType(value, type, null)
+      if given is not ~failure~ then return given
+    return ~failure~
+
+helper component-types: what CSS Transforms 1 and 2 match as a function of a transform, in the form that their steps take: the name in small letters, with the arguments
+
+  operation TheTransformFunctionIn(value)
+    let matched = TheFunctionThatMatches(value, « "matrix()", "matrix3d()", "translate()", "translate3d()", "translateX()", "translateY()", "translateZ()", "scale()", "scale3d()", "scaleX()", "scaleY()", "scaleZ()", "rotate()", "rotate3d()", "rotateX()", "rotateY()", "rotateZ()", "skew()", "skewX()", "skewY()", "perspective()" »)
+    if matched is ~failure~ then return ~failure~
+    return transform function { [[name]]: matched.[[name]], [[arguments]]: matched.[[arguments]] }
+
+helper component-types: a function as the first of some grammars matches it
+
+  operation TheFunctionThatMatches(value, names)
+    if value.[[type]] is not "CSS function" then return ~failure~
+    for each name in names
+      let matched = MatchAgainstTheGrammar(« value », #stringConcat("<", name, ">"))
+      if matched is not ~failure~ then return matched
+    return ~failure~
+
+helper component-types: what Filter Effects 1 matches as a function of a filter, in the form that its steps take: one argument, or ~left out~, and the color with the lengths of a shadow
+
+  operation TheFilterFunctionIn(value)
+    let matched = TheFunctionThatMatches(value, « "blur()", "brightness()", "contrast()", "drop-shadow()", "grayscale()", "hue-rotate()", "invert()", "opacity()", "sepia()", "saturate()" »)
+    if matched is ~failure~ then return ~failure~
+    let name = AsciiLowercase(value.[[name]])
+    let given = matched.[[arguments]]
+    if name is "drop-shadow" then return filter function { [[name]]: name, [[arguments]]: « TheShadowWithTheValues(given) » }
+    if #isEmpty(given) then return filter function { [[name]]: name, [[arguments]]: « ~left out~ » }
+    if name is "hue-rotate" and given[0] is 0 then return filter function { [[name]]: name, [[arguments]]: « dimension { [[value]]: 0, [[unit]]: "deg" } » }
+    return filter function { [[name]]: name, [[arguments]]: given }
+
+helper component-types: the color and the lengths of a shadow, in whichever order they stand
+
+  operation TheShadowWithTheValues(given)
+    let color = ~left out~
+    let lengths = « »
+    for each one in given
+      if one is a dimension or one is a math function then #append(one, lengths) else set color = one
+    let blur = dimension { [[value]]: 0, [[unit]]: "px" }
+    if #listLength(lengths) = 3 then set blur = lengths[2]
+    return Record { [[color]]: color, [[offset-x]]: lengths[0], [[offset-y]]: lengths[1], [[blur]]: blur }

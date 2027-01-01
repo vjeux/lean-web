@@ -9,43 +9,163 @@ open Ecma Ecma.Notation
 
 set_option exponentiation.threshold 16777216 in
 def «css-transforms-productions» : List (Lit × Lit) :=
-  [(.string u%"typedef-transform-list", .string u%"<transform-list>")]
+  [
+    (.string u%"typedef-transform-list", .string u%"<transform-list>"),
+    (.string u%"funcdef-transform-matrix", .string u%"matrix()"),
+    (.string u%"funcdef-transform-translate", .string u%"translate()"),
+    (.string u%"funcdef-transform-translatex", .string u%"translateX()"),
+    (.string u%"funcdef-transform-translatey", .string u%"translateY()"),
+    (.string u%"funcdef-transform-scale", .string u%"scale()"),
+    (.string u%"funcdef-transform-scalex", .string u%"scaleX()"),
+    (.string u%"funcdef-transform-scaley", .string u%"scaleY()"),
+    (.string u%"funcdef-transform-rotate", .string u%"rotate()"),
+    (.string u%"funcdef-transform-skew", .string u%"skew()"),
+    (.string u%"funcdef-transform-skewx", .string u%"skewX()"),
+    (.string u%"funcdef-transform-skewy", .string u%"skewY()")]
 
 set_option exponentiation.threshold 16777216 in
 def «css-transforms-productions:1» : List (Lit × Lit) :=
-  [(.string u%"typedef-transform-list", .string u%"<transform-list>")]
+  [
+    (.string u%"typedef-transform-list", .string u%"<transform-list>"),
+    (.string u%"funcdef-transform-matrix", .string u%"matrix()"),
+    (.string u%"funcdef-transform-translate", .string u%"translate()"),
+    (.string u%"funcdef-transform-translatex", .string u%"translateX()"),
+    (.string u%"funcdef-transform-translatey", .string u%"translateY()"),
+    (.string u%"funcdef-transform-scale", .string u%"scale()"),
+    (.string u%"funcdef-transform-scalex", .string u%"scaleX()"),
+    (.string u%"funcdef-transform-scaley", .string u%"scaleY()"),
+    (.string u%"funcdef-transform-rotate", .string u%"rotate()"),
+    (.string u%"funcdef-transform-skew", .string u%"skew()"),
+    (.string u%"funcdef-transform-skewx", .string u%"skewX()"),
+    (.string u%"funcdef-transform-skewy", .string u%"skewY()")]
 
 set_option exponentiation.threshold 16777216 in
 def «css-transforms-productions:1:2» : List (Lit × Lit) :=
-  [(.string u%"typedef-transform-list", .string u%"<transform-list>")]
+  [
+    (.string u%"typedef-transform-list", .string u%"<transform-list>"),
+    (.string u%"funcdef-transform-matrix", .string u%"matrix()"),
+    (.string u%"funcdef-transform-translate", .string u%"translate()"),
+    (.string u%"funcdef-transform-translatex", .string u%"translateX()"),
+    (.string u%"funcdef-transform-translatey", .string u%"translateY()"),
+    (.string u%"funcdef-transform-scale", .string u%"scale()"),
+    (.string u%"funcdef-transform-scalex", .string u%"scaleX()"),
+    (.string u%"funcdef-transform-scaley", .string u%"scaleY()"),
+    (.string u%"funcdef-transform-rotate", .string u%"rotate()"),
+    (.string u%"funcdef-transform-skew", .string u%"skew()"),
+    (.string u%"funcdef-transform-skewx", .string u%"skewX()"),
+    (.string u%"funcdef-transform-skewy", .string u%"skewY()")]
 
 set_option exponentiation.threshold 16777216 in
 def «css-transforms-productions:1:3» : List (Lit × Lit) :=
-  [(.string u%"typedef-transform-list", .string u%"<transform-function>+")]
+  [
+    (.string u%"typedef-transform-list", .string u%"<transform-function>+"),
+    (.string u%"funcdef-transform-matrix", .string u%"matrix( <number> [, <number> ]{5,5} )"),
+    (.string u%"funcdef-transform-translate", .string u%"translate( <length-percentage> [, <length-percentage> ]? )"),
+    (.string u%"funcdef-transform-translatex", .string u%"translateX( <length-percentage> )"),
+    (.string u%"funcdef-transform-translatey", .string u%"translateY( <length-percentage> )"),
+    (.string u%"funcdef-transform-scale", .string u%"scale( <number> [, <number> ]? )"),
+    (.string u%"funcdef-transform-scalex", .string u%"scaleX( <number> )"),
+    (.string u%"funcdef-transform-scaley", .string u%"scaleY( <number> )"),
+    (.string u%"funcdef-transform-rotate", .string u%"rotate( [ <angle> | <zero> ] )"),
+    (.string u%"funcdef-transform-skew", .string u%"skew( [ <angle> | <zero> ] [, [ <angle> | <zero> ] ]? )"),
+    (.string u%"funcdef-transform-skewx", .string u%"skewX( [ <angle> | <zero> ] )"),
+    (.string u%"funcdef-transform-skewy", .string u%"skewY( [ <angle> | <zero> ] )")]
 
 set_option exponentiation.threshold 16777216 in
 def «css-transforms-productions:2» : List (Lit × Lit) :=
-  [(.string u%"<transform-list>", .string u%"typedef-transform-list")]
+  [
+    (.string u%"<transform-list>", .string u%"typedef-transform-list"),
+    (.string u%"matrix()", .string u%"funcdef-transform-matrix"),
+    (.string u%"translate()", .string u%"funcdef-transform-translate"),
+    (.string u%"translateX()", .string u%"funcdef-transform-translatex"),
+    (.string u%"translateY()", .string u%"funcdef-transform-translatey"),
+    (.string u%"scale()", .string u%"funcdef-transform-scale"),
+    (.string u%"scaleX()", .string u%"funcdef-transform-scalex"),
+    (.string u%"scaleY()", .string u%"funcdef-transform-scaley"),
+    (.string u%"rotate()", .string u%"funcdef-transform-rotate"),
+    (.string u%"skew()", .string u%"funcdef-transform-skew"),
+    (.string u%"skewX()", .string u%"funcdef-transform-skewx"),
+    (.string u%"skewY()", .string u%"funcdef-transform-skewy")]
 
 set_option exponentiation.threshold 16777216 in
 def «css-transforms-productions:2:1» : List (Lit × Lit) :=
-  [(.string u%"<transform-list>", .string u%"typedef-transform-list")]
+  [
+    (.string u%"<transform-list>", .string u%"typedef-transform-list"),
+    (.string u%"matrix()", .string u%"funcdef-transform-matrix"),
+    (.string u%"translate()", .string u%"funcdef-transform-translate"),
+    (.string u%"translateX()", .string u%"funcdef-transform-translatex"),
+    (.string u%"translateY()", .string u%"funcdef-transform-translatey"),
+    (.string u%"scale()", .string u%"funcdef-transform-scale"),
+    (.string u%"scaleX()", .string u%"funcdef-transform-scalex"),
+    (.string u%"scaleY()", .string u%"funcdef-transform-scaley"),
+    (.string u%"rotate()", .string u%"funcdef-transform-rotate"),
+    (.string u%"skew()", .string u%"funcdef-transform-skew"),
+    (.string u%"skewX()", .string u%"funcdef-transform-skewx"),
+    (.string u%"skewY()", .string u%"funcdef-transform-skewy")]
 
 set_option exponentiation.threshold 16777216 in
 def «css-transforms-productions:2:3» : List (Lit × Lit) :=
-  [(.string u%"<transform-list>", .string u%"<transform-function>+")]
+  [
+    (.string u%"<transform-list>", .string u%"<transform-function>+"),
+    (.string u%"matrix()", .string u%"matrix( <number> [, <number> ]{5,5} )"),
+    (.string u%"translate()", .string u%"translate( <length-percentage> [, <length-percentage> ]? )"),
+    (.string u%"translateX()", .string u%"translateX( <length-percentage> )"),
+    (.string u%"translateY()", .string u%"translateY( <length-percentage> )"),
+    (.string u%"scale()", .string u%"scale( <number> [, <number> ]? )"),
+    (.string u%"scaleX()", .string u%"scaleX( <number> )"),
+    (.string u%"scaleY()", .string u%"scaleY( <number> )"),
+    (.string u%"rotate()", .string u%"rotate( [ <angle> | <zero> ] )"),
+    (.string u%"skew()", .string u%"skew( [ <angle> | <zero> ] [, [ <angle> | <zero> ] ]? )"),
+    (.string u%"skewX()", .string u%"skewX( [ <angle> | <zero> ] )"),
+    (.string u%"skewY()", .string u%"skewY( [ <angle> | <zero> ] )")]
 
 set_option exponentiation.threshold 16777216 in
 def «css-transforms-productions:3» : List (Lit × Lit) :=
-  [(.string u%"<transform-function>+", .string u%"typedef-transform-list")]
+  [
+    (.string u%"<transform-function>+", .string u%"typedef-transform-list"),
+    (.string u%"matrix( <number> [, <number> ]{5,5} )", .string u%"funcdef-transform-matrix"),
+    (.string u%"translate( <length-percentage> [, <length-percentage> ]? )", .string u%"funcdef-transform-translate"),
+    (.string u%"translateX( <length-percentage> )", .string u%"funcdef-transform-translatex"),
+    (.string u%"translateY( <length-percentage> )", .string u%"funcdef-transform-translatey"),
+    (.string u%"scale( <number> [, <number> ]? )", .string u%"funcdef-transform-scale"),
+    (.string u%"scaleX( <number> )", .string u%"funcdef-transform-scalex"),
+    (.string u%"scaleY( <number> )", .string u%"funcdef-transform-scaley"),
+    (.string u%"rotate( [ <angle> | <zero> ] )", .string u%"funcdef-transform-rotate"),
+    (.string u%"skew( [ <angle> | <zero> ] [, [ <angle> | <zero> ] ]? )", .string u%"funcdef-transform-skew"),
+    (.string u%"skewX( [ <angle> | <zero> ] )", .string u%"funcdef-transform-skewx"),
+    (.string u%"skewY( [ <angle> | <zero> ] )", .string u%"funcdef-transform-skewy")]
 
 set_option exponentiation.threshold 16777216 in
 def «css-transforms-productions:3:1» : List (Lit × Lit) :=
-  [(.string u%"<transform-function>+", .string u%"typedef-transform-list")]
+  [
+    (.string u%"<transform-function>+", .string u%"typedef-transform-list"),
+    (.string u%"matrix( <number> [, <number> ]{5,5} )", .string u%"funcdef-transform-matrix"),
+    (.string u%"translate( <length-percentage> [, <length-percentage> ]? )", .string u%"funcdef-transform-translate"),
+    (.string u%"translateX( <length-percentage> )", .string u%"funcdef-transform-translatex"),
+    (.string u%"translateY( <length-percentage> )", .string u%"funcdef-transform-translatey"),
+    (.string u%"scale( <number> [, <number> ]? )", .string u%"funcdef-transform-scale"),
+    (.string u%"scaleX( <number> )", .string u%"funcdef-transform-scalex"),
+    (.string u%"scaleY( <number> )", .string u%"funcdef-transform-scaley"),
+    (.string u%"rotate( [ <angle> | <zero> ] )", .string u%"funcdef-transform-rotate"),
+    (.string u%"skew( [ <angle> | <zero> ] [, [ <angle> | <zero> ] ]? )", .string u%"funcdef-transform-skew"),
+    (.string u%"skewX( [ <angle> | <zero> ] )", .string u%"funcdef-transform-skewx"),
+    (.string u%"skewY( [ <angle> | <zero> ] )", .string u%"funcdef-transform-skewy")]
 
 set_option exponentiation.threshold 16777216 in
 def «css-transforms-productions:3:2» : List (Lit × Lit) :=
-  [(.string u%"<transform-function>+", .string u%"<transform-list>")]
+  [
+    (.string u%"<transform-function>+", .string u%"<transform-list>"),
+    (.string u%"matrix( <number> [, <number> ]{5,5} )", .string u%"matrix()"),
+    (.string u%"translate( <length-percentage> [, <length-percentage> ]? )", .string u%"translate()"),
+    (.string u%"translateX( <length-percentage> )", .string u%"translateX()"),
+    (.string u%"translateY( <length-percentage> )", .string u%"translateY()"),
+    (.string u%"scale( <number> [, <number> ]? )", .string u%"scale()"),
+    (.string u%"scaleX( <number> )", .string u%"scaleX()"),
+    (.string u%"scaleY( <number> )", .string u%"scaleY()"),
+    (.string u%"rotate( [ <angle> | <zero> ] )", .string u%"rotate()"),
+    (.string u%"skew( [ <angle> | <zero> ] [, [ <angle> | <zero> ] ]? )", .string u%"skew()"),
+    (.string u%"skewX( [ <angle> | <zero> ] )", .string u%"skewX()"),
+    (.string u%"skewY( [ <angle> | <zero> ] )", .string u%"skewY()")]
 
 set_option exponentiation.threshold 16777216 in
 def «css-transforms-properties» : List (Lit × Lit) :=

@@ -1,0 +1,125 @@
+# The types of calculations: how much of which base type a value has, a power for each. CSS Typed OM 1, §4.3.2, defines them with the steps that add, multiply and invert them, and CSS Values 4, §10.9, uses them.
+# These steps stand here until that text is written, and go there then.
+#
+# A type is a Record `CSS type`: [[powers]] is a map from "length", "angle", "time", "frequency", "resolution", "flex" and "percent" to integers, and [[percent hint]] null or one of these names.
+
+helper css-consistent-type: a type with at most one base type
+
+  operation ACSSType(baseType)
+    let type = CSS type { [[powers]]: MapOf(), [[percent hint]]: null }
+    if baseType is not null then perform MapSet(type.[[powers]], baseType, 1)
+    return type
+
+helper css-consistent-type: “a fresh copy”
+
+  operation ACopyOfACSSType(type)
+    return CSS type { [[powers]]: CloneAMap(type.[[powers]]), [[percent hint]]: type.[[percent hint]] }
+
+helper css-consistent-type: the power of a base type, 0 where the type has none
+
+  operation ThePowerOf(type, baseType)
+    return MapGet(type.[[powers]], baseType, 0)
+
+helper css-consistent-type: “apply the percent hint _hint_ to a _type_”
+
+  operation ApplyThePercentHint(type, hint)
+    perform MapSet(type.[[powers]], hint, ThePowerOf(type, hint) + ThePowerOf(type, "percent"))
+    if MapHas(type.[[powers]], "percent") is true then perform MapSet(type.[[powers]], "percent", 0)
+    set type.[[percent hint]] = hint
+
+helper css-consistent-type: a percent hint of one of two types given to the other one
+
+  operation WithOnePercentHint(type1, type2)
+    if type1.[[percent hint]] is not null and type2.[[percent hint]] is null then perform ApplyThePercentHint(type2, type1.[[percent hint]])
+    if type2.[[percent hint]] is not null and type1.[[percent hint]] is null then perform ApplyThePercentHint(type1, type2.[[percent hint]])
+    return ~unused~
+
+helper css-consistent-type: whether “all the entries of _type1_ with non-zero values are contained in _type2_ with the same value, and vice-versa”
+
+  operation HaveTheSamePowers(type1, type2)
+    for each baseType in « "length", "angle", "time", "frequency", "resolution", "flex", "percent" »
+      if ThePowerOf(type1, baseType) is not ThePowerOf(type2, baseType) then return false
+    return true
+
+helper css-consistent-type: the result of adding two types, which have the same powers now
+
+  operation WithTheEntriesOfBoth(type1, type2, hint)
+    let finalType = ACopyOfACSSType(type1)
+    for each (baseType, power) in type2.[[powers]]
+      if MapHas(finalType.[[powers]], baseType) is false then perform MapSet(finalType.[[powers]], baseType, power)
+    set finalType.[[percent hint]] = hint
+    return finalType
+
+helper css-consistent-type: “To add two types _type1_ and _type2_”: the type that both have, where a percentage can be one of another base type, or failure
+
+  operation AddTwoTypes(first, second)
+    let type1 = ACopyOfACSSType(first)
+    let type2 = ACopyOfACSSType(second)
+    if type1.[[percent hint]] is not null and type2.[[percent hint]] is not null and type1.[[percent hint]] is not type2.[[percent hint]] then return ~failure~
+    perform WithOnePercentHint(type1, type2)
+    if HaveTheSamePowers(type1, type2) is true then return WithTheEntriesOfBoth(type1, type2, type1.[[percent hint]])
+    if ThePowerOf(type1, "percent") is 0 and ThePowerOf(type2, "percent") is 0 then return ~failure~
+    for each hint in « "length", "angle", "time", "frequency", "resolution", "flex" »
+      let provisional1 = ACopyOfACSSType(type1)
+      let provisional2 = ACopyOfACSSType(type2)
+      perform ApplyThePercentHint(provisional1, hint)
+      perform ApplyThePercentHint(provisional2, hint)
+      if HaveTheSamePowers(provisional1, provisional2) is true then return WithTheEntriesOfBoth(provisional1, provisional2, hint)
+    return ~failure~
+
+helper css-consistent-type: “To multiply two types _type1_ and _type2_”: the sums of their powers, or failure where their percent hints differ
+
+  operation MultiplyTwoTypes(first, second)
+    let type1 = ACopyOfACSSType(first)
+    let type2 = ACopyOfACSSType(second)
+    if type1.[[percent hint]] is not null and type2.[[percent hint]] is not null and type1.[[percent hint]] is not type2.[[percent hint]] then return ~failure~
+    perform WithOnePercentHint(type1, type2)
+    let finalType = ACopyOfACSSType(type1)
+    for each (baseType, power) in type2.[[powers]]
+      perform MapSet(finalType.[[powers]], baseType, ThePowerOf(finalType, baseType) + power)
+    return finalType
+
+helper css-consistent-type: “To invert a type _type_”
+
+  operation InvertAType(type)
+    let result = CSS type { [[powers]]: MapOf(), [[percent hint]]: type.[[percent hint]] }
+    for each (baseType, power) in type.[[powers]]
+      perform MapSet(result.[[powers]], baseType, 0 - power)
+    return result
+
+helper css-consistent-type: the one base type whose power is 1 where all others are 0, "number" where all are 0, and null else: “its only non-zero entry”
+
+  operation TheOnlyBaseTypeOf(type)
+    let only = "number"
+    for each (baseType, power) in type.[[powers]]
+      if power is not 0 then
+        if only is not "number" or power is not 1 then return null
+        set only = baseType
+    return only
+
+helper css-consistent-type: “A type is said to match a CSS production in some circumstances”: `<length>` by its name "length", and "length-percentage" the same with percentages
+
+  operation DoesATypeMatch(type, name)
+    let only = TheOnlyBaseTypeOf(type)
+    if only is null then return false
+    if EndsWith(name, "-percentage") is true then
+      if only is "percent" or name is #stringConcat(only, "-percentage") then return true else return false
+    if name is "percentage" then
+      if only is "percent" then return true else return false
+    if only is name and type.[[percent hint]] is null then return true else return false
+
+# What of it stands in CSS Values 4.
+
+prose css-contain-a-percentage: A value contains a percentage if its type is «[ *"percent"* → 1 ]», or its type's percent hint is non-null.
+
+  operation ContainsAPercentage(type)
+    if TheOnlyBaseTypeOf(type) is "percent" or type.[[percent hint]] is not null then return true else return false
+
+prose css-consistent-type: Two or more calculations have a consistent type if adding the types doesn't result in failure. The consistent type is the result of the type addition.
+
+  operation TheConsistentTypeOf(types)
+    let consistent = types[0]
+    for each type in types
+      if type is ~failure~ or consistent is ~failure~ then return ~failure~
+      set consistent = AddTwoTypes(consistent, type)
+    return consistent

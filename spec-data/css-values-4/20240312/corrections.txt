@@ -1,0 +1,24 @@
+# What is generated differently from how CSS Values 4 writes it (spec 010 FR7). Each has a page in docs/spec-issues/ and an entry in DIFFERENCES.md. The transcription itself says what the text says.
+
+correction no-parenthesis-behind-infinity
+  in serialize-a-math-function SerializeAMathFunction
+  step 2.4
+    return s
+  becomes
+    return Appended(s, ")")
+
+correction functions-that-nothing-simplifies
+  in simplify-a-calculation-tree SimplifyACalculationTree
+  step 4
+    if IsACalcOperatorNode(root) is false and CanItBeComputed(root, known) is true then return TheResultOfTheOperation(root)
+  becomes
+    if IsACalcOperatorNode(root) is false and CanItBeComputed(root, known) is true then return TheResultOfTheOperation(root)
+    if IsACalcOperatorNode(root) is false and root.[[name]] is not one of ("min", "max") then return root
+
+correction sums-that-are-subtracted
+  in simplify-a-calculation-tree SimplifyACalculationTree
+  step 6.3
+    return root
+  becomes
+    if TheSumNegated(root.[[children]][0]) is not null then return TheSumNegated(root.[[children]][0])
+    return root

@@ -1,0 +1,193 @@
+# The value definition syntax (CSS Values 4, 2): a grammar as a tree, and what of a list of component values it matches.
+#
+# A grammar is a String, and the steps of CSS Syntax 3 make component values of it, as of any other: `<`, `length`, a block in square brackets and `>` are four of them. What they stand for is a Record `grammar`
+# with its [[kind]]: ~keyword~, ~type~, ~property~, ~function~, ~block~, ~literal~, ~comma~, or one that puts others together, ~in this order~, ~all of them~, ~one or more of them~, ~one of them~, ~repeated~, ~not nothing~.
+#
+# What is matched is a list of component values. A Record `place` says how far somebody is in it: how many of them are taken, [[at]]; whether the grammar has a comma that nothing stands behind yet, [[comma]]; whether
+# something stands in front, [[begun]]; and the values so far, [[found]]. A part of a grammar takes the places where it can begin and gives those where it can end, each once, the one of the earlier alternative first.
+
+helper component-types: a part of a grammar
+
+  operation AGrammar(kind, name, items)
+    return grammar { [[kind]]: kind, [[name]]: name, [[items]]: items, [[least]]: 1, [[most]]: 1, [[commas]]: false, [[range]]: null, [[token]]: null }
+
+prose component-types: Component value types are designated in several ways:
+
+  operation TheGrammarOf(text)
+    return TheGrammarIn(ParseAListOfComponentValues(text))
+
+prose component-combinators: Juxtaposition is stronger than the double ampersand, the double ampersand is stronger than the double bar, and the double bar is stronger than the bar. Thus, the following lines are equivalent:
+
+  operation TheGrammarIn(given)
+    let values = all one in given satisfying (one.[[type]] is not "whitespace-token")
+    let parts = ThePartsBetween(values, <U+007C VERTICAL LINE>, 1)
+    if #listLength(parts) > 1 then return AGrammar(~one of them~, "", TheGrammarsIn(parts))
+    set parts = ThePartsBetween(values, <U+007C VERTICAL LINE>, 2)
+    if #listLength(parts) > 1 then return AGrammar(~one or more of them~, "", TheGrammarsIn(parts))
+    set parts = ThePartsBetween(values, <U+0026 AMPERSAND>, 2)
+    if #listLength(parts) > 1 then return AGrammar(~all of them~, "", TheGrammarsIn(parts))
+    return TheSequenceIn(values)
+
+helper component-combinators: the grammars of some parts
+
+  operation TheGrammarsIn(parts)
+    let grammars = « »
+    for each part in parts do #append(TheGrammarIn(part), grammars)
+    return grammars
+
+helper component-combinators: whether a value is a certain sign
+
+  operation IsTheSign(value, sign)
+    if value.[[type]] is "delim-token" and value.[[value]] is sign then return true else return false
+
+helper component-combinators: the parts between the places where a sign stands so many times in a row: a bar that has another one beside it is no bar
+
+  operation ThePartsBetween(values, sign, times)
+    let parts = « »
+    let part = « »
+    let run = « »
+    for each one in values
+      if IsTheSign(one, sign) is true then
+        #append(one, run)
+        if #listLength(run) = times and HasMoreOfASign(values, one, sign) is false then
+          #append(part, parts)
+          set part = « »
+          set run = « »
+      else
+        for each other in run do #append(other, part)
+        set run = « »
+        #append(one, part)
+    #append(part, parts)
+    return parts
+
+helper component-combinators: whether the value behind another one is the same sign
+
+  operation HasMoreOfASign(values, value, sign)
+    let isBehind = false
+    for each one in values
+      if isBehind is true then return IsTheSign(one, sign)
+      if one is value then set isBehind = true
+    return false
+
+prose component-multipliers: Every type, keyword, or bracketed group may be followed by one of the following modifiers:
+
+  operation TheSequenceIn(values)
+    let items = « »
+    let i = 0
+    while i < #listLength(values)
+      let taken = HowManyATermHas(values, i)
+      let term = TheTermIn(values, i, taken)
+      set i = i + taken
+      while i < #listLength(values) and IsAMultiplier(values, i) is true
+        let isWithCommas = IsTheSign(values[i], <U+0023 NUMBER SIGN>)
+        set term = WithTheMultiplier(term, values[i])
+        set i = i + 1
+        if isWithCommas is true and i < #listLength(values) and IsARangeOfCounts(values[i]) is true then
+          set term.[[least]] = TheLeastCount(values[i])
+          set term.[[most]] = TheMostCount(values[i])
+          set i = i + 1
+      #append(term, items)
+    if #listLength(items) = 1 then return items[0]
+    return AGrammar(~in this order~, "", items)
+
+helper component-types: how many values the term has that begins at a place: a type has all up to its `>`
+
+  operation HowManyATermHas(values, i)
+    if IsTheSign(values[i], <U+003C LESS-THAN SIGN>) is false then return 1
+    let n = 1
+    while IsTheSign(values[i + n], <U+003E GREATER-THAN SIGN>) is false do set n = n + 1
+    return n + 1
+
+prose component-types: Some property value definitions also include the slash (/), the comma (,), and/or parentheses as literals. These represent their corresponding tokens. Other non-keyword literal characters that may appear in a component value, such as “+”, must be written enclosed in single quotes.
+
+  operation TheTermIn(values, i, count)
+    let first = values[i]
+    if count > 1 then return TheTypeIn(values, i + 1, count - 2)
+    if first.[[type]] is "ident-token" then return AGrammar(~keyword~, AsciiLowercase(first.[[value]]), « »)
+    if first.[[type]] is "CSS function" then return AGrammar(~function~, AsciiLowercase(first.[[name]]), « TheGrammarIn(first.[[value]]) »)
+    if first.[[type]] is "simple block" and first.[[associated token]] is "[-token" then return TheGrammarIn(first.[[value]])
+    if first.[[type]] is "simple block" then return AGrammar(~block~, first.[[associated token]], « TheGrammarIn(first.[[value]]) »)
+    if first.[[type]] is "comma-token" then return AGrammar(~comma~, "", « »)
+    let literal = AGrammar(~literal~, "", « »)
+    set literal.[[token]] = first
+    if first.[[type]] is "string-token" then set literal.[[token]] = ParseAComponentValue(first.[[value]])
+    return literal
+
+prose component-types: Basic data types, which appear between < and > (e.g., <length>, <percentage>, etc.). For numeric data types, this type notation can annotate any range restrictions using the bracketed range notation described below.
+
+  operation TheTypeIn(values, i, count)
+    let first = values[i]
+    if first.[[type]] is "string-token" then return AGrammar(~property~, first.[[value]], « »)
+    if first.[[type]] is "CSS function" then return AGrammar(~type~, #stringConcat("<", first.[[name]], "()>"), « »)
+    let type = AGrammar(~type~, #stringConcat("<", first.[[value]], ">"), « »)
+    if count > 1 and values[i + 1].[[type]] is "simple block" then set type.[[range]] = TheRangeIn(values[i + 1].[[value]])
+    return type
+
+prose css-bracketed-range-notation: Range restrictions can be annotated in the numeric type notation using CSS bracketed range notation—​`[`_min_`,`_max_`]`—​within the angle brackets, after the identifying keyword, indicating a closed range between (and including) _min_ and _max_.
+
+  operation TheRangeIn(given)
+    let bounds = ACommaSeparatedListOf(given)
+    return « TheBoundIn(bounds[0]), TheBoundIn(bounds[1]) »
+
+helper css-bracketed-range-notation: the values between the commas of a list
+
+  operation ACommaSeparatedListOf(given)
+    let parts = « »
+    let part = « »
+    for each one in given
+      if one.[[type]] is "comma-token" then
+        #append(part, parts)
+        set part = « »
+      else if one.[[type]] is not "whitespace-token" then #append(one, part)
+    #append(part, parts)
+    return parts
+
+prose numeric-ranges: Range extremes that are ideally unlimited are indicated using ∞ or −∞ as appropriate.
+
+  operation TheBoundIn(values)
+    let last = #last(values)
+    if last.[[type]] is not "delim-token" then return last
+    if #listLength(values) > 1 then return ~-∞~
+    return ~∞~
+
+helper component-multipliers: whether a multiplier stands at a place
+
+  operation IsAMultiplier(values, i)
+    if IsARangeOfCounts(values[i]) is true then return true
+    if values[i].[[type]] is "delim-token" and values[i].[[value]] is one of (<U+002A ASTERISK>, <U+002B PLUS SIGN>, <U+003F QUESTION MARK>, <U+0023 NUMBER SIGN>, <U+0021 EXCLAMATION MARK>, <U+2020 DAGGER>) then return true
+    return false
+
+prose mult-num-range: A comma-separated pair of numbers in curly braces ({_A_,_B_}) indicates that the preceding type, word, or group occurs at least _A_ and at most _B_ times. The _B_ may be omitted ({_A_,}) to indicate that there must be at least _A_ repetitions, with no upper bound on the number of repetitions.
+
+  operation IsARangeOfCounts(value)
+    if value.[[type]] is "simple block" and value.[[associated token]] is "{-token" and value.[[value]][0].[[type]] is "number-token" then return true else return false
+
+helper mult-num-range: the least number of times in curly braces
+
+  operation TheLeastCount(block)
+    return ACommaSeparatedListOf(block.[[value]])[0][0].[[value]]
+
+prose mult-num: A single number in curly braces ({_A_}) indicates that the preceding type, word, or group occurs _A_ times.
+
+  operation TheMostCount(block)
+    let counts = ACommaSeparatedListOf(block.[[value]])
+    if #listLength(counts) = 1 then return counts[0][0].[[value]]
+    if #isEmpty(counts[1]) then return null
+    return counts[1][0].[[value]]
+
+prose component-multipliers: The + and # multipliers may be stacked as +#; similarly, the # and ? multipliers may be stacked as #?. These stacks each represent the later multiplier applied to the result of the earlier multiplier. (These same stacks can be represented using grouping, but in complex grammars this can push the number of brackets beyond readability.)
+
+  operation WithTheMultiplier(term, multiplier)
+    if IsTheSign(multiplier, <U+2020 DAGGER>) is true then return term
+    if IsTheSign(multiplier, <U+0021 EXCLAMATION MARK>) is true then return AGrammar(~not nothing~, "", « term »)
+    let repeated = AGrammar(~repeated~, "", « term »)
+    set repeated.[[most]] = null
+    if IsARangeOfCounts(multiplier) is true then
+      set repeated.[[least]] = TheLeastCount(multiplier)
+      set repeated.[[most]] = TheMostCount(multiplier)
+    if IsTheSign(multiplier, <U+002A ASTERISK>) is true then set repeated.[[least]] = 0
+    if IsTheSign(multiplier, <U+003F QUESTION MARK>) is true then
+      set repeated.[[least]] = 0
+      set repeated.[[most]] = 1
+    if IsTheSign(multiplier, <U+0023 NUMBER SIGN>) is true then set repeated.[[commas]] = true
+    return repeated

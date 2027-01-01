@@ -8,52 +8,402 @@ css-value-definition-syntax reader
   The value definition syntax described here is used to define the set of
 component-types/prose-1 head
   Component value types are designated in several ways:
+component-types/prose-2 steps css-keyword, component-types
+  #606fe9333964c977
+component-types/prose-4 steps helper:TheValueThatMatches, helper:MatchedByOneValue, component-types
+  #7ba3774b2dbd0f00
+component-types/prose-8 steps comb-comma
+  #7a36b5bb47b7e65b
+component-types/prose-9 steps comb-comma
+  #dc3675e5ed9b9a75
+component-types/prose-10 steps comb-comma
+  #906e71ae4ae10e05
 component-combinators/prose-1 head
   Component values can be arranged into property values as follows:
+comb-any steps component-combinators, comb-one, comb-all
+  #85e122e123b4fd2a
+component-combinators/prose-2 steps component-combinators, comb-one, comb-all
+  #ad4ec7de50ded485
+component-combinators/data-1 steps component-combinators, comb-one, comb-all
+  #d63f49ee4980ddc7
+component-combinators/requirement-2 steps component-combinators, comb-one, comb-all
+  #e50527a8fec5d397
+component-combinators/data-2 steps component-combinators, comb-one, comb-all
+  #98ec3791f6c45da9
+mult-zero-plus steps component-multipliers, mult-num-range, mult-num, helper:IsAMultiplier
+  #c09042db768a6189
+mult-one-plus steps component-multipliers, mult-num-range, mult-num, helper:IsAMultiplier
+  #ceff4207f636155e
+mult-opt steps component-multipliers, mult-num-range, mult-num, helper:IsAMultiplier
+  #6fd5c4f84c62aa99
+mult-comma steps component-multipliers, helper:ThePlaceBehindAComma, mult-num-range
+  #e8e26bfb107bea6c
+mult-req steps component-multipliers, mult-num-range, mult-num, helper:IsAMultiplier
+  #1a827a93b24e6936
 combinator-multiplier-patterns/requirement-1 reader
   There are a small set of common ways to combine multiple independent
 combinator-multiplier-patterns/prose-1 reader
   All of these can be easily expressed using simple patterns of combinators
+combinator-multiplier-patterns/table-1 steps component-combinators, comb-one, comb-all
+  #df5fd283be016286
 combinator-multiplier-patterns/prose-2 reader
   Note that all of the *"any order"* possibilities are expressed using
+component-functions/prose-2 steps component-functions, component-types
+  #c2aff2d2386b962e
+component-functions/prose-3 steps component-functions, component-types
+  #ffa0d21d75b3646c
+component-functions/prose-4 steps component-functions, component-types
+  #22e76cfd90224666
+component-functions/prose-5 steps component-functions, component-types
+  #6122a5cb78820459
 value-examples/prose-1 reader
   Below are some examples of properties with their corresponding value
 css-grammar-production-block out it says how standards are to be written
   The precise grammar of non-terminals, like <position> or <calc()>, is
+production-blocks/prose-1 data css-grammars
+  #85bbf73896318892
+combine steps combine-math, combine-numbers, combine-integers, combine-mixed, combine-ratio, combine-positions
+  #68c6301d579d2f10
+interpolation steps combine-math, combine-numbers, combine-integers, combine-mixed, combine-ratio, combine-positions
+  #2ecc75935a06ed1d
+combining-values/prose-1 steps combine-numbers, combine-math
+  #deacf82cb0f8ff83
+combining-values/requirement-1 steps combine-numbers, combine-math
+  #eaf2c9a6f48bba93
+addition steps combine-math, combine-numbers, combine-integers, combine-mixed, combine-ratio, combine-positions
+  #a58854c893ad1a89
+combining-values/prose-2 steps not-additive, combine-math
+  #93159c59dbbb220d
+accumulation steps combine-math, combine-numbers, combine-integers, combine-mixed, combine-ratio, combine-positions
+  #665ad548d91b1c12
+combining-values/prose-3 steps not-additive, combine-math
+  #96ef947f24f36a78
+combining-values/prose-4 steps not-additive, combine-math
+  #90c0de44ec3b198b
 combining-values/prose-5 reader
   These operations are only defined on computed values. (As a result, it is
+combining-range/requirement-1 steps calc-range, combine-mixed
+  #d831fc34afc6d517
+css-textual-data-types steps helper:TheTextualValueOf, identifier-value, typedef-dashed-ident
+  #71a5d9363c9ee1bc
+css-css-identifier steps helper:TheTextualValueOf, identifier-value, typedef-dashed-ident
+  #69de2db09be5a1cc
+typedef-ident steps helper:TheTextualValueOf, identifier-value, typedef-dashed-ident
+  #69de2db09be5a1cc
+textual-values/prose-1 steps not-additive
+  #db3c7a45885c4880
+common-keywords/prose-1 steps css-wide-keywords
+  #de346ba155eac2dd
+custom-idents/requirement-1 steps identifier-value, css-wide-keywords
+  #d8f4575080fe1f06
+custom-idents/prose-1 steps component-whitespace, comb-comma
+  #ee354ac4f727b4cf
 dashed-idents/prose-1 reader
   Some contexts accept both author-defined identifiers and CSS-defined
 dashed-idents/prose-2 reader
   While there are many legacy cases in CSS that mix these two values spaces
 dashed-idents/prose-3 reader
   <dashed-ident>s are reserved solely for use as author-defined names. CSS
+string-value steps helper:TheTextualValueOf
+  #329b37e4c2c83439
+strings/prose-1 text css-syntax-3#consume-a-string-token
+  #4b248fd8a22a2f76
+strings/prose-2 text css-syntax-3#consume-a-string-token
+  #21802cfbbff8ce29
 urls/prose-1 head
   The syntax of <url> is:
+urls/prose-2 steps funcdef-url; text css-syntax-3#consume-an-ident-like-token
+  #e0e89ea04c5bd1bb
+relative-urls/requirement-1 steps url-empty, fetch-a-style-resource
+  #5bb89d2e3815a572
+relative-urls/prose-1 steps url-empty
+  #196865286a7ddcd2
 local-urls/prose-1 reader
   To enable element ID references to work in CSS regardless of base URL
 local-urls/prose-2 head
   When matching a <url> with the local url flag set:
+local-urls/prose-4 steps local-urls
+  #6f8e90f5075f6e0e
+local-urls/prose-5 steps url-empty; text html#find-a-potential-indicated-element
+  #554414a153a22228
+url-empty/requirement-2 steps url-empty
+  #f22a064907a789f7
+typedef-url-modifier steps funcdef-url
+  #03c3eccaa22b9805
 url-modifiers/requirement-1 out it says how standards are to be written
   This specification does not define any <url-modifier>s, but other specs
+url-processing/requirement-1 steps url-empty, fetch-a-style-resource
+  #fb2714e9fed42711
+numeric-types/prose-1 steps numeric-ranges, number, dimension
+  #1e1718a425f8fe65
 numeric-data-types reader
   The numeric data types include <integer>, <number>, <percentage>, and
+numeric-types/requirement-1 steps numeric-types
+  #16e4604be87ae87f
+numeric-types/requirement-2 steps numeric-types, calc-range
+  #f13516f36c7544cb
+numeric-ranges/requirement-1 steps numeric-types
+  #22e5620aa281f835
 numeric-ranges/requirement-2 out it says how standards are to be written
   Values of −∞ or ∞ must be written without units, even if the value
+integer-value steps number
+  #7fef71352186e7d7
+integer steps number
+  #ad361b1c9671284b
+combine-integers/prose-1 steps calc-computed-value, helper:TheValueOfANumericValue
+  #29b36347a70506df
+combine-integers/prose-3 steps combine-math
+  #c6535bd1aaaf21ad
+number-value steps number
+  #e170ba29ffb2f30a
+number steps number
+  #df5fe9940b596b89
+zero-value steps number
+  #f4245e8ea1b337c5
+combine-numbers/prose-1 steps calc-computed-value, helper:TheValueOfANumericValue
+  #1009cd355971da69
+combine-numbers/prose-3 steps combine-math
+  #9c227b842de2fbc8
+dimensions/prose-1 steps dimension
+  #511bf3dd8abc5f7f
 dimensions/prose-2 reader
   CSS uses <dimension>s to specify distances (<length>), durations
+compat/requirement-1 steps calc-computed-value, helper:SerializeANumericCSSValue
+  #74db1fd7569e3078
+combine-dimensions/prose-1 steps combine-math
+  #d0179716590f3a50
+combine-dimensions/prose-2 steps combine-math
+  #26762b0cd98bf80a
+percentage-value steps number
+  #313245594d1a8d23
+percentages/prose-1 steps calc-computed-value, helper:ThePercentageResolved
+  #0bb8a922301e2263
+combine-percentages/prose-1 steps calc-computed-value, helper:TheValueOfANumericValue
+  #1c7925c2b497b2fd
+combine-percentages/prose-2 steps combine-math
+  #036ebe3b198d7a45
+combine-percentages/prose-3 steps combine-math
+  #38cab46b54158a0f
 mixed-percentages/requirement-1 head
   In cases where a <percentage> can represent the same quantity as a
+typedef-length-percentage steps helper:TheValueOfAType, helper:TheBaseTypeOfAType, helper:TheTypeThatPercentagesAre
+  #a27e6225c7957b6c
+mixed-percentages/prose-1 steps helper:TheValueOfAType, helper:TheBaseTypeOfAType, helper:TheTypeThatPercentagesAre
+  #b8fe0d35bcda76bc
+typedef-frequency-percentage steps helper:TheValueOfAType, helper:TheBaseTypeOfAType, helper:TheTypeThatPercentagesAre
+  #b6c1af69332b966c
+mixed-percentages/prose-2 steps helper:TheValueOfAType, helper:TheBaseTypeOfAType, helper:TheTypeThatPercentagesAre
+  #837b9f13dd06d52e
+typedef-angle-percentage steps helper:TheValueOfAType, helper:TheBaseTypeOfAType, helper:TheTypeThatPercentagesAre
+  #90aba2512e82b2f1
+mixed-percentages/prose-3 steps helper:TheValueOfAType, helper:TheBaseTypeOfAType, helper:TheTypeThatPercentagesAre
+  #116c7c0397b547e6
+typedef-time-percentage steps helper:TheValueOfAType, helper:TheBaseTypeOfAType, helper:TheTypeThatPercentagesAre
+  #d471c480d7ed2fe9
+mixed-percentages/prose-4 steps helper:TheValueOfAType, helper:TheBaseTypeOfAType, helper:TheTypeThatPercentagesAre
+  #009a7775861c4bb2
+combine-mixed/prose-1 steps calc-computed-value, combine-mixed
+  #24109b6bc03759d4
+combine-mixed/prose-2 steps calc-computed-value, combine-mixed
+  #a88034fe8969e7c5
+combine-mixed/prose-4 steps calc-computed-value, combine-mixed
+  #ed4e4f60f42f2fdd
+combine-mixed/prose-5 steps combine-math, combine-mixed
+  #00c9d9838d46c644
+combine-mixed/prose-6 steps combine-math, combine-mixed
+  #0d98755d87fc2f4b
+combine-mixed/prose-7 steps combine-math, combine-mixed
+  #0507b74a5a7023d3
+combine-mixed/prose-9 steps combine-math, combine-mixed
+  #8ecbc5b825d03c81
+ratio-value steps ratios; data css-grammars
+  #42595db79ace8b7f
+ratio steps ratios; data css-grammars
+  #6cbe724421efb06e
+ratios/prose-1 steps ratios
+  #fc9254704023eeea
+combine-ratio/prose-2 steps combine-ratio, degenerate-ratio
+  #33e51a628f3990e2
+combine-ratio/prose-3 steps not-additive
+  #70d4a715fd98cd98
+length-value steps dimension
+  #1dc7c68927c561c1
+lengths/requirement-1 steps number, dimension, comb-one
+  #711c0d9ccd02d6a8
+lengths/requirement-2 steps dimension, css-bracketed-range-notation, numeric-ranges
+  #d254b78d0cb31910
+lengths/requirement-3 steps numeric-types, calc-range
+  #773e53d328afd484
+lengths/requirement-4 steps numeric-types, calc-range
+  #53bddf558c9c388c
+specified-length steps calc-computed-value, helper:TheUsedLengthOfOne
+  #483e6ac90274f6d2
+computed-length steps calc-computed-value, helper:TheUsedLengthOfOne
+  #483e6ac90274f6d2
+lengths/prose-1 steps snap-a-length-as-a-border-width
+  #7bf8140bbcacb6eb
 relative-length reader
   Relative length units specify a length relative to another length. Style
 relative-lengths/prose-1 head
   The relative units are:
+relative-lengths/table-1 steps helper:TheMetricOf, helper:TheUsedLengthOfOne, font-relative-lengths
+  #1144d442e87843a1
+relative-lengths/prose-2 steps font-relative-lengths
+  #b280e939f66849e5
+em steps helper:TheMetricOf, helper:TheUsedLengthOfOne, font-relative-lengths
+  #088e3707b53944f7
+font-relative-lengths/prose-2 steps helper:TheMetricOf, helper:TheUsedLengthOfOne, font-relative-lengths
+  #f1c52a0a8b797b27
+rem steps helper:TheMetricOf, helper:TheUsedLengthOfOne, font-relative-lengths
+  #89e9c71960f4d167
+font-relative-lengths/requirement-1 steps ex
+  #dfc90eb72eac3683
+rex steps font-relative-lengths, helper:TheMetricOf
+  #89e9b21960f4adb8
+font-relative-lengths/prose-4 steps font-relative-lengths, helper:TheMetricOf
+  #11bbc44d2c4edd8b
+font-relative-lengths/requirement-2 steps cap
+  #14a033ea4a43aa5a
+rcap steps font-relative-lengths, helper:TheMetricOf
+  #7f2b611fdbdad14b
+font-relative-lengths/prose-5 steps font-relative-lengths, helper:TheMetricOf
+  #100a4f9e54fcadae
+ch steps font-relative-lengths, helper:TheMetricOf
+  #08a25607b54a22ae
+length-advance-measure steps font-relative-lengths
+  #52db536ec227b015
+rch steps font-relative-lengths, helper:TheMetricOf
+  #89fda6196105425e
+font-relative-lengths/prose-6 steps font-relative-lengths, helper:TheMetricOf
+  #e72a1f5da21dda61
+font-relative-lengths/requirement-4 steps ic
+  #2406d01b0704cd05
+ric steps font-relative-lengths, helper:TheMetricOf
+  #8a11c51961162015
+font-relative-lengths/prose-8 steps font-relative-lengths, helper:TheMetricOf
+  #197687bde0721f46
+rlh steps font-relative-lengths, helper:TheMetricOf
+  #8a07c819610dd0a9
+font-relative-lengths/prose-10 steps font-relative-lengths, helper:TheMetricOf
+  #830dff866568ba8a
+font-relative-lengths/prose-13 steps font-relative-lengths
+  #8a0e91ca2abae713
+font-relative-lengths/requirement-5 steps font-relative-lengths
+  #555e1a65bf7080ee
+font-relative-lengths/requirement-6 steps font-relative-lengths
+  #625dd86cc3e1e950
 viewport-variants/prose-1 head
   There are four variants of the viewport-percentage length units,
+large-viewport-percentage-units steps vw, helper:TheVariantOfAViewportUnit, helper:TheViewportSizeFor
+  #1122ab4f2a6d27aa
+default-viewport-percentage-units steps vw, helper:TheVariantOfAViewportUnit, helper:TheViewportSizeFor
+  #1122ab4f2a6d27aa
+large-viewport-size steps vw, helper:TheVariantOfAViewportUnit, helper:TheViewportSizeFor
+  #1122ab4f2a6d27aa
+viewport-variants/prose-3 steps vw, helper:TheVariantOfAViewportUnit, helper:TheViewportSizeFor
+  #6cf72fa8a1a0c99a
+small-viewport-percentage-units steps vw, helper:TheVariantOfAViewportUnit, helper:TheViewportSizeFor
+  #92fa64cde2a4f000
+small-viewport-size steps vw, helper:TheVariantOfAViewportUnit, helper:TheViewportSizeFor
+  #92fa64cde2a4f000
+viewport-variants/prose-5 steps vw, helper:TheVariantOfAViewportUnit, helper:TheViewportSizeFor
+  #8278b1d566c19022
+dynamic-viewport-percentage-units steps vw, helper:TheVariantOfAViewportUnit, helper:TheViewportSizeFor
+  #60e8827414ba1d91
+dynamic-viewport-size steps vw, helper:TheVariantOfAViewportUnit, helper:TheViewportSizeFor
+  #60e8827414ba1d91
+viewport-variants/prose-7 steps vw, helper:TheVariantOfAViewportUnit, helper:TheViewportSizeFor
+  #7cc1d26a2352a5d8
+viewport-variants/requirement-1 steps helper:TheViewportSizeFor
+  #4f81dc049b6931b4
+viewport-variants/prose-8 steps helper:TheViewportSizeFor
+  #ba4636ddcd575bee
+viewport-variants/requirement-2 steps helper:TheViewportSizeFor
+  #4233deac35187339
+viewport-variants/requirement-3 steps helper:TheViewportSizeFor
+  #e5478aa85cd07ff6
+viewport-variants/requirement-4 steps helper:TheViewportSizeFor
+  #b0364b4a231277fa
+viewport-variants/prose-9 steps vw
+  #b813015b72e983eb
 viewport-relative-units/prose-1 head
   The viewport-percentage length units are:
+svw steps vw, helper:TheVariantOfAViewportUnit, helper:TheViewportSizeFor
+  #826798195d0765f1
+lvw steps vw, helper:TheVariantOfAViewportUnit, helper:TheViewportSizeFor
+  #12a573191df79430
+dvw steps vw, helper:TheVariantOfAViewportUnit, helper:TheViewportSizeFor
+  #ca603b18f430a498
+vh steps vw, helper:TheVariantOfAViewportUnit, helper:TheViewportSizeFor
+  #08cf3407b570d6d3
+svh steps vw, helper:TheVariantOfAViewportUnit, helper:TheViewportSizeFor
+  #8267a1195d07753c
+lvh steps vw, helper:TheVariantOfAViewportUnit, helper:TheViewportSizeFor
+  #12a572191df7927d
+dvh steps vw, helper:TheVariantOfAViewportUnit, helper:TheViewportSizeFor
+  #ca604a18f430be15
+viewport-relative-units/prose-3 steps vw, helper:TheVariantOfAViewportUnit, helper:TheViewportSizeFor
+  #e15e1a142f4de515
+vi steps vw, helper:TheVariantOfAViewportUnit, helper:TheViewportSizeFor
+  #08cf3307b570d520
+svi steps vw, helper:TheVariantOfAViewportUnit, helper:TheViewportSizeFor
+  #8267a2195d0776ef
+lvi steps vw, helper:TheVariantOfAViewportUnit, helper:TheViewportSizeFor
+  #12a571191df790ca
+dvi steps vw, helper:TheVariantOfAViewportUnit, helper:TheViewportSizeFor
+  #ca604918f430bc62
+viewport-relative-units/prose-4 steps vw, helper:TheVariantOfAViewportUnit, helper:TheViewportSizeFor
+  #ed99f7c47921ff93
+vb steps vw, helper:TheVariantOfAViewportUnit, helper:TheViewportSizeFor
+  #08cf3e07b570e7d1
+svb steps vw, helper:TheVariantOfAViewportUnit, helper:TheViewportSizeFor
+  #8267ab195d07863a
+lvb steps vw, helper:TheVariantOfAViewportUnit, helper:TheViewportSizeFor
+  #12a568191df7817f
+dvb steps vw, helper:TheVariantOfAViewportUnit, helper:TheViewportSizeFor
+  #ca605018f430c847
+viewport-relative-units/prose-5 steps vw, helper:TheVariantOfAViewportUnit, helper:TheViewportSizeFor
+  #4d1989e3a215c8c8
+vmin steps vw, helper:TheVariantOfAViewportUnit, helper:TheViewportSizeFor
+  #1f10a100d8c35c63
+svmin steps vw, helper:TheVariantOfAViewportUnit, helper:TheViewportSizeFor
+  #4797179c5f56b870
+lvmin steps vw, helper:TheVariantOfAViewportUnit, helper:TheViewportSizeFor
+  #c4058a875ed49b81
+dvmin steps vw, helper:TheVariantOfAViewportUnit, helper:TheViewportSizeFor
+  #db6289e7b92bfb79
+viewport-relative-units/prose-6 steps vw, helper:TheVariantOfAViewportUnit, helper:TheViewportSizeFor
+  #cf259dfd947b69fc
+vmax steps vw, helper:TheVariantOfAViewportUnit, helper:TheViewportSizeFor
+  #1f2c9700d8dbc61d
+svmax steps vw, helper:TheVariantOfAViewportUnit, helper:TheViewportSizeFor
+  #477c0d9c5f3fdfba
+lvmax steps vw, helper:TheVariantOfAViewportUnit, helper:TheViewportSizeFor
+  #c4207c875eeb4b6f
+dvmax steps vw, helper:TheVariantOfAViewportUnit, helper:TheViewportSizeFor
+  #db479be7b9155257
+viewport-relative-units/prose-7 steps vw, helper:TheVariantOfAViewportUnit, helper:TheViewportSizeFor
+  #591a1a4a1380c01b
+viewport-relative-units/prose-8 steps vw
+  #32664435eb8aac47
+absolute-length steps helper:TheCanonicalUnitOf, canonical-unit
+  #d0323cbe0444004f
+physical-unit steps helper:TheCanonicalUnitOf, canonical-unit
+  #d0323cbe0444004f
+visual-angle-unit reader
+  #d0323cbe0444004f
+absolute-lengths/table-1 steps helper:TheCanonicalUnitOf, canonical-unit
+  #44c70bb392441a40
+absolute-lengths/prose-1 steps helper:TheCanonicalUnitOf, canonical-unit
+  #c40e78a1f3b127d9
 anchor-unit head
   For a CSS device, these dimensions are anchored either
+absolute-lengths/prose-2 reader
+  #939c096e7b2c12b9
+absolute-lengths/prose-3 reader
+  #429c2b964b048a56
+absolute-lengths/requirement-1 steps helper:TheCanonicalUnitOf, helper:TheNumberOfDevicePixelsIn
+  #85418dcc5b11a152
 reference-pixel reader
   The reference pixel is the visual angle of one pixel on a device with a
 absolute-lengths/prose-4 reader
@@ -64,26 +414,152 @@ device-pixel reader
   A device pixel is the smallest unit of area on the device output capable
 angle-value head
   Angle values are <dimension>s denoted by <angle>. The angle unit
+deg steps helper:TheCanonicalUnitOf, canonical-unit
+  #ca9a1b18f461e67f
+angles/prose-1 steps helper:TheCanonicalUnitOf, canonical-unit
+  #31e13f7ba4c2710d
+grad steps helper:TheCanonicalUnitOf, canonical-unit
+  #fb6f8f7243f417b9
+angles/prose-2 steps helper:TheCanonicalUnitOf, canonical-unit
+  #e62ede88f8c5fcaa
+rad steps helper:TheCanonicalUnitOf, canonical-unit
+  #89f6ce1960ff67a8
+angles/prose-3 steps helper:TheCanonicalUnitOf, canonical-unit
+  #5b3c2367db3fa38d
+angles/prose-4 steps helper:TheCanonicalUnitOf, canonical-unit
+  #b8c43dcb16c815b4
 angles/prose-5 reader
   For example, a right angle is 90deg or 100grad or 0.25turn or
+angles/prose-6 steps helper:TheCanonicalUnitOf, canonical-unit
+  #9f8b0a337db8996d
 time-value head
   Time values are dimensions denoted by <time>. The time unit identifiers
+s steps helper:TheCanonicalUnitOf, canonical-unit
+  #af63ee4c86020b22
+time/prose-1 steps helper:TheCanonicalUnitOf, canonical-unit
+  #7ce1098e2627658c
+ms steps helper:TheCanonicalUnitOf, canonical-unit
+  #08a94d07b5503211
+time/prose-2 steps helper:TheCanonicalUnitOf, canonical-unit
+  #cc01fb224ae6f940
+time/prose-3 steps helper:TheCanonicalUnitOf, canonical-unit
+  #7f940ace4123227c
+time/requirement-1 steps dimension, css-bracketed-range-notation, numeric-ranges
+  #81ff224a23393d5d
 frequency-value head
   Frequency values are dimensions denoted by <frequency>. The frequency
+Hz steps helper:TheCanonicalUnitOf, canonical-unit
+  #09274e07b5bb78d7
+frequency/prose-1 steps helper:TheCanonicalUnitOf, canonical-unit
+  #5167284ab5f4fe8c
+kHz steps helper:TheCanonicalUnitOf, canonical-unit
+  #3d304b1935d905d4
+frequency/prose-2 steps helper:TheCanonicalUnitOf, canonical-unit
+  #2463ced03d330d3e
 frequency/prose-3 reader
   For example, when representing sound pitches, 200Hz (or 200hz) is a bass
+frequency/prose-4 steps helper:TheCanonicalUnitOf, canonical-unit
+  #2e8e4631ad8616da
 resolution-value head
   Resolution units are dimensions denoted by <resolution>. The resolution
+dpi steps helper:TheCanonicalUnitOf, canonical-unit
+  #ca5a3d18f42c3c50
+resolution/prose-1 steps helper:TheCanonicalUnitOf, canonical-unit
+  #2e854ad3b518f09c
+dpcm steps helper:TheCanonicalUnitOf, canonical-unit
+  #03b3f266e7471279
+resolution/prose-2 steps helper:TheCanonicalUnitOf, canonical-unit
+  #d762a48669a3b31e
+dppx steps helper:TheCanonicalUnitOf, canonical-unit
+  #0379ff66e715b049
+resolution/prose-3 steps helper:TheCanonicalUnitOf, canonical-unit
+  #397b017b4cfebdae
+resolution/prose-4 reader
+  #a6ced613dafeed6d
+resolution/prose-5 steps helper:TheCanonicalUnitOf, canonical-unit
+  #40f934d7872b3708
+resolution/prose-6 steps dimension, css-bracketed-range-notation, numeric-ranges
+  #c2d297f6c399123e
 defined-elsewhere/prose-1 reader
   Some data types are defined in their own modules. This example talks
+colors/requirement-1 text css-color#color-syntax
+  #a092c1372b282961
+combine-colors/prose-1 text css-color#interpolation
+  #9352a5d9d422de05
+combine-colors/prose-2 steps not-additive
+  #40bd3706970b99e0
+images/requirement-1 data css-grammars
+  #48992c022d03b969
+combine-images/prose-1 steps not-additive
+  #ee2d3560e6c97d1a
+typedef-position data css-grammars
+  #b9698788b15091fb
+position-parsing/prose-1 steps component-whitespace, comb-comma
+  #39fe9046ca619107
+functional-notation steps component-functions, helper:TheValueThatMatches
+  #47a9932d9e7c7f6a
 functional-notations/prose-1 reader
   The math functions are defined below. Other functional notations are
 math-function reader
   The math functions (calc(), clamp(), sin(), and others defined in this
 math/prose-1 head
   A math function represents a numeric value, one of:
+math/prose-2 steps calc-type-checking, helper:TheValueOfAType
+  #8eb1fe85926778e1
+math/prose-3 steps calc-type-checking, helper:TheValueOfAType
+  #9049fb09201cbbe1
+math/prose-4 steps calc-type-checking, helper:TheValueOfAType
+  #669480e2602effd0
+math/prose-5 steps calc-type-checking, helper:TheValueOfAType
+  #f0a7073147dc0958
+math/prose-6 steps calc-type-checking, helper:TheValueOfAType
+  #2296937a84dfd3ce
+math/prose-7 steps calc-type-checking, helper:TheValueOfAType
+  #aa78888c1a83c843
+math/prose-8 steps calc-type-checking, helper:TheValueOfAType
+  #fdd9e7915bc11a41
+math/prose-9 steps calc-type-checking, helper:TheValueOfAType
+  #aba4a6aaec5eede0
+math/prose-10 steps calc-type-checking, helper:TheValueOfAType
+  #34d66d8caac1cd1f
+math/prose-11 steps calc-type-checking, helper:TheValueOfAType
+  #497eea3b466f48bb
+funcdef-calc steps calculation-tree+1, parse-a-calculation, simplify-a-calculation-tree
+  #462713c119cc2dd2
+calc-calculation steps calculation-tree+1, parse-a-calculation, simplify-a-calculation-tree
+  #2c30fd1587705547
+calc-func/prose-1 steps calc-type-checking, calc-type-checking/1, helper:TheTypeOfACalcValue
+  #377ddc180e3c45b8
 comp-func/prose-1 reader
   The comparison functions of min(), max(), and clamp() compare multiple
+comp-func/requirement-1 steps calc-type-checking, css-consistent-type
+  #fcfe2abc788f2a1b
+round-func/prose-1 steps typedef-rounding-strategy, round-func, between-zero-and-b, funcdef-rem
+  #24842043826e598b
+funcdef-round steps typedef-rounding-strategy, round-func, between-zero-and-b, funcdef-rem
+  #6086290bf518b3f3
+valdef-rounding-strategy-nearest steps typedef-rounding-strategy, helper:TakesTheLowerMultiple
+  #bfebe3c39a3fac59
+round-func/prose-2 steps typedef-rounding-strategy, helper:TakesTheLowerMultiple
+  #08421ec9daae74de
+valdef-rounding-strategy-up steps typedef-rounding-strategy, helper:TakesTheLowerMultiple
+  #08c43a07b566d980
+round-func/prose-3 steps typedef-rounding-strategy, helper:TakesTheLowerMultiple
+  #38f47ec5c80820d2
+valdef-rounding-strategy-down steps typedef-rounding-strategy, helper:TakesTheLowerMultiple
+  #dc04126761bb7455
+round-func/prose-4 steps typedef-rounding-strategy, helper:TakesTheLowerMultiple
+  #5d3469f71cd54ac9
+valdef-rounding-strategy-to-zero steps typedef-rounding-strategy, helper:TakesTheLowerMultiple
+  #25bd47ae5c6cb53d
+round-func/prose-5 steps typedef-rounding-strategy, helper:TakesTheLowerMultiple
+  #4d25f5532e0b8f53
+round-func/requirement-1 steps helper:TheOperatorNodeFor, calc-type-checking
+  #88342234408d006b
+funcdef-mod steps between-zero-and-b, funcdef-rem, helper:TheDifferenceWithTheSignOf
+  #63cadb01b71fd1ee
+round-func/prose-7 steps between-zero-and-b, funcdef-rem, helper:TheDifferenceWithTheSignOf
+  #54cc081ad029928f
 round-func/requirement-3 reader
   When should I choose mod() vs rem()?
 round-func/requirement-4 reader
@@ -92,16 +568,56 @@ round-func/prose-8 reader
   For example, if an author wants to know whether a length is an even or
 round-func/prose-9 reader
   The opposite situation does sometimes occur, however, and so rem() is
+round-infinities/prose-1 steps typedef-rounding-strategy
+  #928d69a153cd65e7
+round-infinities/prose-2 steps typedef-rounding-strategy
+  #d3ac87066f9b7a2a
 round-infinities/prose-3 head
   If A is finite but B is infinite, the result depends on the
+round-infinities/prose-6 steps round-infinities
+  #65f0972cd9c78437
+round-infinities/prose-8 steps round-infinities
+  #518a679d0e21f25b
+round-infinities/prose-10 steps round-infinities
+  #b851173976e55ea7
+round-infinities/prose-11 steps between-zero-and-b, funcdef-rem, helper:TheDifferenceWithTheSignOf
+  #b6e7038135e1a7a8
+round-infinities/prose-12 steps between-zero-and-b, funcdef-rem, helper:TheDifferenceWithTheSignOf
+  #1d332e78644b9945
 trig-funcs/prose-1 reader
   The trigonometric functions—​sin(), cos(), tan(), asin(), acos(),
+trig-infinities/prose-2 steps trig-infinities
+  #eedbd6633dd9d688
+trig-infinities/prose-4 steps funcdef-acos
+  #871ff47c857e2343
+trig-infinities/prose-5 steps funcdef-asin, funcdef-atan
+  #f20d06a248b0cecc
+trig-infinities/prose-6 steps funcdef-atan
+  #05cf798f5f2826b9
 trig-infinities/prose-7 head
   In atan2(Y, X), the following table gives the results for all unusual
+trig-infinities/table-1 steps funcdef-atan2, trig-infinities
+  #3df773c7a827dbc7
 exponent-funcs/prose-1 reader
   The exponential functions—​pow(), sqrt(), hypot(), log(), and
+funcdef-pow steps exponent-infinities, calc-type-checking, helper:TheTypeThatItGives
+  #4fd7c08f8a2c8472
+funcdef-sqrt steps exponent-infinities, calc-type-checking, helper:TheTypeThatItGives
+  #733cb50d038f7e4a
+funcdef-hypot steps funcdef-hypot, calc-type-checking, css-consistent-type
+  #1c0abb11641d9a0f
+funcdef-log steps exponent-infinities, calc-type-checking, helper:TheTypeThatItGives
+  #717c4a7df34bbecf
+funcdef-exp steps exponent-infinities, calc-type-checking, helper:TheTypeThatItGives
+  #04f36f811985df03
 exponent-infinities/prose-1 head
   If A or B are infinite or 0, the following tables give the results:
+exponent-infinities/table-1 steps exponent-infinities, helper:ThePowerOfZeroOrInfinity
+  #81a6769103d6c225
+exponent-infinities/table-2 steps helper:RaisedToAnInfinitePower
+  #5b159efc58af31df
+exponent-infinities/prose-3 steps funcdef-hypot
+  #71438115b0fea707
 exponent-infinities/prose-6 reader
   (See § 10.9 Type Checking for details on how math functions handle NaN
 sign-funcs/prose-1 reader
@@ -112,8 +628,28 @@ calc-constants/requirement-1 reader
   While the trigonometric and exponential functions handle many complex
 calc-constants/prose-1 reader
   Rather than require authors to manually type out several digits of these
+valdef-calc-pi steps calc-constants
+  #08d53f07b5755532
+calc-constants/prose-3 steps calc-constants
+  #da15bcd67ae61a92
+calc-constants/prose-4 steps calc-constants
+  #a7f2b5bff21b5a4c
 calc-error-constants/prose-1 reader
   When a calculation or a subtree of a calculation becomes infinite or NaN,
+valdef-calc-infinity steps calc-constants
+  #0f1f3d560b32f1b9
+calc-error-constants/prose-2 steps calc-constants
+  #f13448a5829d7dae
+valdef-calc--infinity steps calc-constants
+  #4ed1c344a346c7cc
+calc-error-constants/prose-3 steps calc-constants
+  #9e4302c67a774c43
+valdef-calc-nan steps calc-constants
+  #3734dc19c3200eba
+calc-error-constants/prose-4 steps calc-constants
+  #520b40db7e38d620
+calc-error-constants/prose-5 steps calc-constants
+  #0cbd557f8de8a1d6
 calc-variables/prose-1 reader
   Other specifications can define additional keywords which are usable in
 calc-variables/requirement-1 out it says how standards are to be written
@@ -130,22 +666,182 @@ calc-syntax/prose-2 reader
   In some contexts, additional <calc-keyword> values can be defined to be
 calc-syntax/prose-3 reader
   Several of the math functions above have additional constraints on what
+calc-syntax/requirement-2 steps parse-a-calculation, determine-the-type-of-a-calculation
+  #a27b053349ff745d
+calc-type-checking/prose-3 steps calc-type-checking
+  #83bfc64911c6955f
+determine-the-type-of-a-calculation steps calc-type-checking
+  #8501f9ca4c57ec75
+calc-type-checking/prose-6 steps calc-type-checking
+  #f5f5a29cc777fe94
+calc-type-checking/prose-7 steps calc-type-checking
+  #240e5b24a5279f03
 calc-type-checking/prose-8 head
   Math functions themselves have types, according to their contained
+calc-type-checking/prose-11 steps helper:TheTypeThatItGives, funcdef-sin
+  #799050a404d06973
+calc-type-checking/prose-19 steps helper:TheTypeThatItGives, funcdef-sin
+  #509c9276eb32f231
+calc-type-checking/prose-24 steps helper:TheTypeThatItGives, funcdef-sin
+  #359cb0fa9d7a17ad
+calc-type-checking/prose-33 steps helper:TheTypeThatItGives, funcdef-sin
+  #fc638d87ed6acbc9
+calc-type-checking/prose-34 steps calc-type-checking
+  #9de445c6ef1e1a7c
+calc-type-checking/prose-35 steps calc-type-checking
+  #58bcf6f403b48bb1
+calc-ieee/prose-1 steps calc-ieee, simplify-a-calculation-tree, helper:WithOneForEachUnit, helper:WithOneNumberForAll
+  #3d2321345503a391
+top-level-calculation steps calc-range, calc-computed-value
+  #bc618f6d8b11f024
+css-signed-zero steps helper:TheNumberOfAToken; issue minus-zero-in-a-calculation
+  #ce20a94fa0a8d383
 calc-ieee/prose-2 head
   Signed zeroes are produced in the following ways:
+calc-ieee/prose-3 steps calc-ieee, simplify-a-calculation-tree, helper:WithOneForEachUnit, helper:WithOneNumberForAll
+  #b64039e146075510
+calc-ieee/prose-4 steps calc-ieee, simplify-a-calculation-tree, helper:WithOneForEachUnit, helper:WithOneNumberForAll
+  #e9c47c6c46d69006
+calc-ieee/prose-5 steps calc-ieee, simplify-a-calculation-tree, helper:WithOneForEachUnit, helper:WithOneNumberForAll
+  #bbed01e33bfdec6a
 calc-ieee/prose-6 reader
   (In other words, multiplying or dividing with 0⁻ follows standard sign
+calc-ieee/requirement-1 steps calc-ieee, funcdef-min, funcdef-max
+  #cf57c6966f403ca1
+calc-ieee/prose-7 steps round-infinities, trig-infinities, exponent-infinities, funcdef-asin
+  #4005c436e67d50f3
+calc-ieee/prose-8 steps calc-range, calc-computed-value
+  #eee952c6c437e2a6
+css-infinity steps calc-constants, simplify-a-calculation-tree
+  #2f2aa3ed45a90d8f
+calc-ieee/prose-9 steps calc-ieee, simplify-a-calculation-tree, helper:WithOneForEachUnit, helper:WithOneNumberForAll
+  #7d7aadd9373c3a21
+calc-ieee/prose-10 steps calc-ieee, simplify-a-calculation-tree, helper:WithOneForEachUnit, helper:WithOneNumberForAll
+  #6703e6c2d63eb8c2
+calc-ieee/prose-11 steps calc-ieee, simplify-a-calculation-tree, helper:WithOneForEachUnit, helper:WithOneNumberForAll
+  #a82dae8d05891431
+calc-ieee/prose-12 steps calc-ieee, simplify-a-calculation-tree, helper:WithOneForEachUnit, helper:WithOneNumberForAll
+  #e2fef9e56dbade73
+calc-ieee/prose-13 steps round-infinities, trig-infinities, exponent-infinities, funcdef-asin
+  #399400829e494b77
+calc-ieee/prose-14 steps calc-range, calc-computed-value
+  #ae7013f401fcbe42
+css-nan steps calc-constants, simplify-a-calculation-tree
+  #a381938b9672676f
+calc-ieee/prose-15 steps calc-ieee, simplify-a-calculation-tree, helper:WithOneForEachUnit, helper:WithOneNumberForAll
+  #61b41cc7991e0b30
+calc-ieee/prose-16 steps calc-ieee, simplify-a-calculation-tree, helper:WithOneForEachUnit, helper:WithOneNumberForAll
+  #87f0a952976a1335
+calc-ieee/prose-17 steps round-infinities, trig-infinities, exponent-infinities, funcdef-asin
+  #8dad5210ddb23cbf
+calc-ieee/prose-19 steps calc-range, calc-computed-value
+  #d688834f027c08c2
+calc-internal/prose-2 steps calculation-tree+1, parse-a-calculation, simplify-a-calculation-tree
+  #4ef4a5862cad15de
+calc-internal/prose-4 steps calculation-tree+1, helper:TheOperatorNodeFor
+  #05a6b27c098bfffa
+calc-simplification/prose-1 steps calculation-tree+1, parse-a-calculation, simplify-a-calculation-tree
+  #8901df208773629c
+calc-simplification/prose-2 steps calc-computed-value, serialize-a-math-function
+  #14a3d11c8f973e16
+calc-computed-value/prose-2 steps calc-computed-value
+  #0cde5de85a4936a2
+calc-computed-value/prose-3 steps calc-computed-value
+  #be2d9cf835a6e0d2
+calc-serialize/prose-2 steps calc-computed-value, serialize-a-math-function
+  #14a3d11c8f973e16
 calc-serialize/prose-3 reader
   See for further information on serialization.
 linked-properties/prose-1 reader
   Some list-valued properties have coordinated effects: each item in their
 linked-properties/prose-2 reader
   A typical example is the list-valued background-* properties, which can
+coordinating-list-base-property steps coordinating-list-property
+  #6d446ecec5697a03
+linked-properties/prose-3 steps coordinating-list-property
+  #6a5b08fb7ab89ad8
+linked-properties/prose-4 steps coordinating-list-property
+  #8a8609103477d5b9
+linked-properties/prose-5 steps coordinating-list-property
+  #3e5af8b28e42ab46
+linked-properties/prose-6 steps coordinating-list-property
+  #63a60b0cf55503c9
 about-invalid/prose-1 reader
   This sections defines and registers the `about:invalid` URL, in
 about-invalid/prose-2 reader
   The official record of this registration can be found at
+about-invalid/table-1 out it asks something of tools that check or write documents, or of user agents that are no browser
+  #b01feeb6f53850a0
+deprecated-quirky-length/prose-1 steps typedef-quirky-length
+  #5189be29e78f7193
+deprecated-quirky-length/prose-2 steps typedef-quirky-length
+  #07d37846299a9553
+deprecated-quirky-length/prose-3 steps typedef-quirky-length
+  #416e1bd55e149b88
+deprecated-quirky-length/prose-4 steps typedef-quirky-length
+  #0e69e2fae26eb2cd
+deprecated-quirky-length/prose-5 steps typedef-quirky-length
+  #ff9d5e0a56caf7e4
+deprecated-quirky-length/prose-6 steps typedef-quirky-length
+  #da4fd80b6407781e
+deprecated-quirky-length/prose-7 steps typedef-quirky-length
+  #e86a282e1bfe920a
+deprecated-quirky-length/prose-8 steps typedef-quirky-length
+  #e117b24625d0110a
+deprecated-quirky-length/prose-9 steps typedef-quirky-length
+  #137b2d911d7251db
+deprecated-quirky-length/prose-10 steps typedef-quirky-length
+  #f084490718f64b3e
+deprecated-quirky-length/prose-11 steps typedef-quirky-length
+  #17720bf67d347222
+deprecated-quirky-length/prose-12 steps typedef-quirky-length
+  #24b070ada2041cb0
+deprecated-quirky-length/prose-13 steps typedef-quirky-length
+  #23f22d694f2a39b1
+deprecated-quirky-length/prose-14 steps typedef-quirky-length
+  #46efd738c7ad9720
+deprecated-quirky-length/prose-15 steps typedef-quirky-length
+  #28aab16c1750be2f
+deprecated-quirky-length/prose-16 steps typedef-quirky-length
+  #f66c42133e2324a5
+deprecated-quirky-length/prose-17 steps typedef-quirky-length
+  #aa22145513205591
+deprecated-quirky-length/prose-18 steps typedef-quirky-length
+  #56b5a72b50ecd75b
+deprecated-quirky-length/prose-19 steps typedef-quirky-length
+  #df5d624f67e32a1f
+deprecated-quirky-length/prose-20 steps typedef-quirky-length
+  #6eb50ee5adddd268
+deprecated-quirky-length/prose-21 steps typedef-quirky-length
+  #9f428d346668e185
+deprecated-quirky-length/prose-22 steps typedef-quirky-length
+  #ac690b779acdb50a
+deprecated-quirky-length/prose-23 steps typedef-quirky-length
+  #6940ff75dc2f07d0
+deprecated-quirky-length/prose-24 steps typedef-quirky-length
+  #7c1df59854523af9
+deprecated-quirky-length/prose-25 steps typedef-quirky-length
+  #c37080be8549b6ae
+deprecated-quirky-length/prose-26 steps typedef-quirky-length
+  #86cae303dae23d0c
+deprecated-quirky-length/prose-27 steps typedef-quirky-length
+  #01773940057fa676
+deprecated-quirky-length/prose-28 steps typedef-quirky-length
+  #76aaaa535714d805
+deprecated-quirky-length/prose-29 steps typedef-quirky-length
+  #1c1399d4e79e96a7
+deprecated-quirky-length/prose-30 steps typedef-quirky-length
+  #56f9bc194465a83c
+deprecated-quirky-length/prose-31 steps typedef-quirky-length
+  #a083fe1261157673
+deprecated-quirky-length/prose-32 steps typedef-quirky-length
+  #dbdacd932fd1e9bf
+deprecated-quirky-length/prose-33 steps typedef-quirky-length
+  #112ebdb1b04eb091
+deprecated-quirky-length/requirement-1 steps deprecated-quirky-length, helper:AFunctionWithTheValues
+  #6abe1c66638215ca
+deprecated-quirky-length/prose-35 steps deprecated-quirky-length, helper:AFunctionWithTheValues
+  #af39a59ce0407a23
 security/prose-1 reader
   This specification presents no new security considerations.
 security/prose-2 reader
@@ -170,8 +866,12 @@ w3c-conformance-classes/prose-7 head
   A UA that writes a style sheet.
 w3c-conformance-classes/prose-8 out it asks something of authors, and nothing of who reads what they make
   A style sheet is conformant to this specification if all of its
+w3c-conformance-classes/requirement-1 steps component-types, component-whitespace
+  #f7ef52631733dac6
 w3c-conformance-classes/prose-9 out it asks something of tools that check or write documents, or of user agents that are no browser
   An authoring tool is conformant to this specification if it writes style
+w3c-partial/requirement-1 steps component-types, component-whitespace
+  #46191450cdc54d8d
 w3c-conform-future-proofing/prose-1 out it says how standards are to be written
   To avoid clashes with future stable CSS features, the CSSWG recommends
 w3c-testing/requirement-1 out it says how standards are to be written

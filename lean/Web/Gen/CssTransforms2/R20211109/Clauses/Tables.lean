@@ -8,6 +8,176 @@ namespace Web.Gen.CssTransforms2.R20211109
 open Ecma Ecma.Notation
 
 set_option exponentiation.threshold 16777216 in
+def «css-transforms-2-productions» : List (Lit × Lit) :=
+  [
+    (.string u%"funcdef-scale", .string u%"scale()"),
+    (.string u%"funcdef-scalex", .string u%"scaleX()"),
+    (.string u%"funcdef-scaley", .string u%"scaleY()"),
+    (.string u%"funcdef-matrix3d", .string u%"matrix3d()"),
+    (.string u%"funcdef-translate3d", .string u%"translate3d()"),
+    (.string u%"funcdef-translatez", .string u%"translateZ()"),
+    (.string u%"funcdef-scale3d", .string u%"scale3d()"),
+    (.string u%"funcdef-scalez", .string u%"scaleZ()"),
+    (.string u%"funcdef-rotate3d", .string u%"rotate3d()"),
+    (.string u%"funcdef-rotatex", .string u%"rotateX()"),
+    (.string u%"funcdef-rotatey", .string u%"rotateY()"),
+    (.string u%"funcdef-rotatez", .string u%"rotateZ()"),
+    (.string u%"funcdef-perspective", .string u%"perspective()")]
+
+set_option exponentiation.threshold 16777216 in
+def «css-transforms-2-productions:1» : List (Lit × Lit) :=
+  [
+    (.string u%"funcdef-scale", .string u%"scale()"),
+    (.string u%"funcdef-scalex", .string u%"scaleX()"),
+    (.string u%"funcdef-scaley", .string u%"scaleY()"),
+    (.string u%"funcdef-matrix3d", .string u%"matrix3d()"),
+    (.string u%"funcdef-translate3d", .string u%"translate3d()"),
+    (.string u%"funcdef-translatez", .string u%"translateZ()"),
+    (.string u%"funcdef-scale3d", .string u%"scale3d()"),
+    (.string u%"funcdef-scalez", .string u%"scaleZ()"),
+    (.string u%"funcdef-rotate3d", .string u%"rotate3d()"),
+    (.string u%"funcdef-rotatex", .string u%"rotateX()"),
+    (.string u%"funcdef-rotatey", .string u%"rotateY()"),
+    (.string u%"funcdef-rotatez", .string u%"rotateZ()"),
+    (.string u%"funcdef-perspective", .string u%"perspective()")]
+
+set_option exponentiation.threshold 16777216 in
+def «css-transforms-2-productions:1:2» : List (Lit × Lit) :=
+  [
+    (.string u%"funcdef-scale", .string u%"scale()"),
+    (.string u%"funcdef-scalex", .string u%"scaleX()"),
+    (.string u%"funcdef-scaley", .string u%"scaleY()"),
+    (.string u%"funcdef-matrix3d", .string u%"matrix3d()"),
+    (.string u%"funcdef-translate3d", .string u%"translate3d()"),
+    (.string u%"funcdef-translatez", .string u%"translateZ()"),
+    (.string u%"funcdef-scale3d", .string u%"scale3d()"),
+    (.string u%"funcdef-scalez", .string u%"scaleZ()"),
+    (.string u%"funcdef-rotate3d", .string u%"rotate3d()"),
+    (.string u%"funcdef-rotatex", .string u%"rotateX()"),
+    (.string u%"funcdef-rotatey", .string u%"rotateY()"),
+    (.string u%"funcdef-rotatez", .string u%"rotateZ()"),
+    (.string u%"funcdef-perspective", .string u%"perspective()")]
+
+set_option exponentiation.threshold 16777216 in
+def «css-transforms-2-productions:1:3» : List (Lit × Lit) :=
+  [
+    (.string u%"funcdef-scale", .string u%"scale( [ <number> | <percentage> ]#{1,2} )"),
+    (.string u%"funcdef-scalex", .string u%"scaleX( [ <number> | <percentage> ] )"),
+    (.string u%"funcdef-scaley", .string u%"scaleY( [ <number> | <percentage> ] )"),
+    (.string u%"funcdef-matrix3d", .string u%"matrix3d( <number>#{16} )"),
+    (.string u%"funcdef-translate3d", .string u%"translate3d( <length-percentage> , <length-percentage> , <length> )"),
+    (.string u%"funcdef-translatez", .string u%"translateZ( <length> )"),
+    (.string u%"funcdef-scale3d", .string u%"scale3d( [ <number> | <percentage> ]#{3} )"),
+    (.string u%"funcdef-scalez", .string u%"scaleZ( [ <number> | <percentage> ] )"),
+    (.string u%"funcdef-rotate3d", .string u%"rotate3d( <number> , <number> , <number> , [ <angle> | <zero> ] )"),
+    (.string u%"funcdef-rotatex", .string u%"rotateX( [ <angle> | <zero> ] )"),
+    (.string u%"funcdef-rotatey", .string u%"rotateY( [ <angle> | <zero> ] )"),
+    (.string u%"funcdef-rotatez", .string u%"rotateZ( [ <angle> | <zero> ] )"),
+    (.string u%"funcdef-perspective", .string u%"perspective( <length [0,∞]> | none )")]
+
+set_option exponentiation.threshold 16777216 in
+def «css-transforms-2-productions:2» : List (Lit × Lit) :=
+  [
+    (.string u%"scale()", .string u%"funcdef-scale"),
+    (.string u%"scaleX()", .string u%"funcdef-scalex"),
+    (.string u%"scaleY()", .string u%"funcdef-scaley"),
+    (.string u%"matrix3d()", .string u%"funcdef-matrix3d"),
+    (.string u%"translate3d()", .string u%"funcdef-translate3d"),
+    (.string u%"translateZ()", .string u%"funcdef-translatez"),
+    (.string u%"scale3d()", .string u%"funcdef-scale3d"),
+    (.string u%"scaleZ()", .string u%"funcdef-scalez"),
+    (.string u%"rotate3d()", .string u%"funcdef-rotate3d"),
+    (.string u%"rotateX()", .string u%"funcdef-rotatex"),
+    (.string u%"rotateY()", .string u%"funcdef-rotatey"),
+    (.string u%"rotateZ()", .string u%"funcdef-rotatez"),
+    (.string u%"perspective()", .string u%"funcdef-perspective")]
+
+set_option exponentiation.threshold 16777216 in
+def «css-transforms-2-productions:2:1» : List (Lit × Lit) :=
+  [
+    (.string u%"scale()", .string u%"funcdef-scale"),
+    (.string u%"scaleX()", .string u%"funcdef-scalex"),
+    (.string u%"scaleY()", .string u%"funcdef-scaley"),
+    (.string u%"matrix3d()", .string u%"funcdef-matrix3d"),
+    (.string u%"translate3d()", .string u%"funcdef-translate3d"),
+    (.string u%"translateZ()", .string u%"funcdef-translatez"),
+    (.string u%"scale3d()", .string u%"funcdef-scale3d"),
+    (.string u%"scaleZ()", .string u%"funcdef-scalez"),
+    (.string u%"rotate3d()", .string u%"funcdef-rotate3d"),
+    (.string u%"rotateX()", .string u%"funcdef-rotatex"),
+    (.string u%"rotateY()", .string u%"funcdef-rotatey"),
+    (.string u%"rotateZ()", .string u%"funcdef-rotatez"),
+    (.string u%"perspective()", .string u%"funcdef-perspective")]
+
+set_option exponentiation.threshold 16777216 in
+def «css-transforms-2-productions:2:3» : List (Lit × Lit) :=
+  [
+    (.string u%"scale()", .string u%"scale( [ <number> | <percentage> ]#{1,2} )"),
+    (.string u%"scaleX()", .string u%"scaleX( [ <number> | <percentage> ] )"),
+    (.string u%"scaleY()", .string u%"scaleY( [ <number> | <percentage> ] )"),
+    (.string u%"matrix3d()", .string u%"matrix3d( <number>#{16} )"),
+    (.string u%"translate3d()", .string u%"translate3d( <length-percentage> , <length-percentage> , <length> )"),
+    (.string u%"translateZ()", .string u%"translateZ( <length> )"),
+    (.string u%"scale3d()", .string u%"scale3d( [ <number> | <percentage> ]#{3} )"),
+    (.string u%"scaleZ()", .string u%"scaleZ( [ <number> | <percentage> ] )"),
+    (.string u%"rotate3d()", .string u%"rotate3d( <number> , <number> , <number> , [ <angle> | <zero> ] )"),
+    (.string u%"rotateX()", .string u%"rotateX( [ <angle> | <zero> ] )"),
+    (.string u%"rotateY()", .string u%"rotateY( [ <angle> | <zero> ] )"),
+    (.string u%"rotateZ()", .string u%"rotateZ( [ <angle> | <zero> ] )"),
+    (.string u%"perspective()", .string u%"perspective( <length [0,∞]> | none )")]
+
+set_option exponentiation.threshold 16777216 in
+def «css-transforms-2-productions:3» : List (Lit × Lit) :=
+  [
+    (.string u%"scale( [ <number> | <percentage> ]#{1,2} )", .string u%"funcdef-scale"),
+    (.string u%"scaleX( [ <number> | <percentage> ] )", .string u%"funcdef-scalex"),
+    (.string u%"scaleY( [ <number> | <percentage> ] )", .string u%"funcdef-scaley"),
+    (.string u%"matrix3d( <number>#{16} )", .string u%"funcdef-matrix3d"),
+    (.string u%"translate3d( <length-percentage> , <length-percentage> , <length> )", .string u%"funcdef-translate3d"),
+    (.string u%"translateZ( <length> )", .string u%"funcdef-translatez"),
+    (.string u%"scale3d( [ <number> | <percentage> ]#{3} )", .string u%"funcdef-scale3d"),
+    (.string u%"scaleZ( [ <number> | <percentage> ] )", .string u%"funcdef-scalez"),
+    (.string u%"rotate3d( <number> , <number> , <number> , [ <angle> | <zero> ] )", .string u%"funcdef-rotate3d"),
+    (.string u%"rotateX( [ <angle> | <zero> ] )", .string u%"funcdef-rotatex"),
+    (.string u%"rotateY( [ <angle> | <zero> ] )", .string u%"funcdef-rotatey"),
+    (.string u%"rotateZ( [ <angle> | <zero> ] )", .string u%"funcdef-rotatez"),
+    (.string u%"perspective( <length [0,∞]> | none )", .string u%"funcdef-perspective")]
+
+set_option exponentiation.threshold 16777216 in
+def «css-transforms-2-productions:3:1» : List (Lit × Lit) :=
+  [
+    (.string u%"scale( [ <number> | <percentage> ]#{1,2} )", .string u%"funcdef-scale"),
+    (.string u%"scaleX( [ <number> | <percentage> ] )", .string u%"funcdef-scalex"),
+    (.string u%"scaleY( [ <number> | <percentage> ] )", .string u%"funcdef-scaley"),
+    (.string u%"matrix3d( <number>#{16} )", .string u%"funcdef-matrix3d"),
+    (.string u%"translate3d( <length-percentage> , <length-percentage> , <length> )", .string u%"funcdef-translate3d"),
+    (.string u%"translateZ( <length> )", .string u%"funcdef-translatez"),
+    (.string u%"scale3d( [ <number> | <percentage> ]#{3} )", .string u%"funcdef-scale3d"),
+    (.string u%"scaleZ( [ <number> | <percentage> ] )", .string u%"funcdef-scalez"),
+    (.string u%"rotate3d( <number> , <number> , <number> , [ <angle> | <zero> ] )", .string u%"funcdef-rotate3d"),
+    (.string u%"rotateX( [ <angle> | <zero> ] )", .string u%"funcdef-rotatex"),
+    (.string u%"rotateY( [ <angle> | <zero> ] )", .string u%"funcdef-rotatey"),
+    (.string u%"rotateZ( [ <angle> | <zero> ] )", .string u%"funcdef-rotatez"),
+    (.string u%"perspective( <length [0,∞]> | none )", .string u%"funcdef-perspective")]
+
+set_option exponentiation.threshold 16777216 in
+def «css-transforms-2-productions:3:2» : List (Lit × Lit) :=
+  [
+    (.string u%"scale( [ <number> | <percentage> ]#{1,2} )", .string u%"scale()"),
+    (.string u%"scaleX( [ <number> | <percentage> ] )", .string u%"scaleX()"),
+    (.string u%"scaleY( [ <number> | <percentage> ] )", .string u%"scaleY()"),
+    (.string u%"matrix3d( <number>#{16} )", .string u%"matrix3d()"),
+    (.string u%"translate3d( <length-percentage> , <length-percentage> , <length> )", .string u%"translate3d()"),
+    (.string u%"translateZ( <length> )", .string u%"translateZ()"),
+    (.string u%"scale3d( [ <number> | <percentage> ]#{3} )", .string u%"scale3d()"),
+    (.string u%"scaleZ( [ <number> | <percentage> ] )", .string u%"scaleZ()"),
+    (.string u%"rotate3d( <number> , <number> , <number> , [ <angle> | <zero> ] )", .string u%"rotate3d()"),
+    (.string u%"rotateX( [ <angle> | <zero> ] )", .string u%"rotateX()"),
+    (.string u%"rotateY( [ <angle> | <zero> ] )", .string u%"rotateY()"),
+    (.string u%"rotateZ( [ <angle> | <zero> ] )", .string u%"rotateZ()"),
+    (.string u%"perspective( <length [0,∞]> | none )", .string u%"perspective()")]
+
+set_option exponentiation.threshold 16777216 in
 def «css-transforms-2-properties» : List (Lit × Lit) :=
   [
     (.string u%"propdef-translate", .string u%"translate"),

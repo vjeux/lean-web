@@ -4,7 +4,11 @@
 data css-easing-2-productions: what the text says of each in its table
 
   table css-easing-2-productions ("Id", "Name", "Definition")
+    "typedef-easing-function" => "<easing-function>" => "linear | <linear-easing-function> | <cubic-bezier-easing-function> | <step-easing-function>"
     "typedef-linear-easing-function" => "<linear-easing-function>" => "linear(<linear-stop-list>)"
     "typedef-linear-stop-list" => "<linear-stop-list>" => "[ <linear-stop> ]#"
     "typedef-linear-stop" => "<linear-stop>" => "<number> && <linear-stop-length>?"
     "typedef-linear-stop-length" => "<linear-stop-length>" => "<percentage>{1,2}"
+    "typedef-cubic-bezier-easing-function" => "<cubic-bezier-easing-function>" => "ease | ease-in | ease-out | ease-in-out | cubic-bezier(<number [0,1]>, <number>, <number [0,1]>, <number>)"
+    "typedef-step-easing-function" => "<step-easing-function>" => "step-start | step-end | steps(<integer> , <step-position>?)"
+    "typedef-step-position" => "<step-position>" => "jump-start | jump-end | jump-none | jump-both | start | end"

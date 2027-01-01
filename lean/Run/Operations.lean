@@ -648,11 +648,9 @@ structure Ready where
 /-- What is linked with ECMA-262: the texts, whose functions of real numbers are the host's, and the stand-ins, where no text has steps of that name. -/
 def ready : Except String Ready := do
   let reals := Web.RealsRun.ofTheHost
-  /- CSS Syntax 3 has the steps of “parse something according to a CSS grammar”. What matches a grammar is for CSS Values 4 to say, and until that text has steps for it the stand-in takes the place of
-  the whole. -/
-  let isWritten := Run.Interfaces.webs.any (·.algs.contains n%"MatchAgainstTheGrammar")
-  let texts := if isWritten then Run.Interfaces.webs else Run.Interfaces.webs.map fun p =>
-    { p with algs := .ofEntries (p.algs.toList.filter fun (id, _) => id != n%"ParseSomethingAccordingToACSSGrammar") }
+  /- CSS Syntax 3 and CSS Values 4 have the steps of “parse something according to a CSS grammar”. They give a keyword as an enum, where many of SVG 2's steps take a String for one of an attribute. Until
+  these take an enum too, the stand-in has the place of the whole. -/
+  let texts := Run.Interfaces.webs.map fun p => { p with algs := .ofEntries (p.algs.toList.filter fun (id, _) => id != n%"ParseSomethingAccordingToACSSGrammar") }
   let isTheTexts (id : Name) : Bool := texts.any (·.algs.contains id)
   let stand := (ownSteps ++ ownAtoms).filter fun a => !isTheTexts a.id
   let shell := { Run.Interfaces.shell with

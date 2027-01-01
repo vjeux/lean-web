@@ -255,7 +255,7 @@ impl<'a> Names<'a> {
     }
 
     /// What the links in some words of a text lead to: the operations and conditions of the web's texts, and the units of ECMA-262. An id that
-    /// ECMA-262 does not have is no unit, and what links to it is not closed.
+    /// ECMA-262 does not have is no unit, and what links to it is not closed. A section is none either: a link to one leads to the sentence in it that says what is called.
     pub fn linked(&self, words: &Vocabulary, standard: &str, texts: &[Text]) -> BTreeSet<String> {
         let mut out = BTreeSet::new();
         for target in texts.iter().flat_map(|text| vocabulary::targets(standard, text)) {
@@ -264,10 +264,18 @@ impl<'a> Names<'a> {
                     Some(units) => out.extend(units.iter().map(|unit| format!("ecma262:{unit}"))),
                     None => drop(out.insert(format!("ecma262:{id}"))),
                 }
-            } else if let Some(Meaning::Operation(_) | Meaning::Condition(_) | Meaning::Kind(_)) =
-                words.meaning(&target)
-            {
-                out.insert(target.replacen('#', ":", 1));
+            } else if let Some(meaning) = words.meaning(&target) {
+                let linked = target.replacen('#', ":", 1);
+                let in_it =
+                    |unit: &&String| unit.strip_prefix(&linked).is_some_and(|rest| rest.starts_with('/'));
+                match meaning {
+                    Meaning::Operation(op) | Meaning::Condition(op) => {
+                        let unit = self.defined.get(&op.name).filter(in_it);
+                        out.insert(unit.cloned().unwrap_or(linked));
+                    }
+                    Meaning::Kind(_) => drop(out.insert(linked)),
+                    _ => {}
+                }
             }
         }
         out

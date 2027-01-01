@@ -1,0 +1,220 @@
+# What the steps that simplify a calculation tree say in a few words (CSS Values 4, 10.10.1).
+
+helper simplify-a-calculation-tree: “a percentage that will be resolved against another value”, and there is enough information to do so
+
+  operation CanThePercentageBeResolved(node, known)
+    if node.[[unit]] is "%" and known.[[whole]] is not null then return true else return false
+
+helper simplify-a-calculation-tree: a percentage of what 100% is
+
+  operation ThePercentageResolved(node, known)
+    return ANumericValue(node.[[value]] * known.[[whole]].[[value]] / 100𝔽, known.[[whole]].[[unit]])
+
+helper simplify-a-calculation-tree: “a dimension that is not expressed in its canonical unit, and there is enough information available to convert it”
+
+  operation CanItBeConvertedToTheCanonicalUnit(node, known)
+    if node.[[unit]] is one of ("", "%") or TheCanonicalUnitFor(TheBaseTypeOf(node.[[unit]])) is node.[[unit]] then return false
+    if TheLengthOfOne(node.[[unit]], known) is not null then return true else return false
+
+helper simplify-a-calculation-tree: the same numeric value in its canonical unit
+
+  operation ConvertedToTheCanonicalUnit(node, known)
+    return ANumericValue(node.[[value]] * #toNumber(TheLengthOfOne(node.[[unit]], known)), TheCanonicalUnitFor(TheBaseTypeOf(node.[[unit]])))
+
+helper simplify-a-calculation-tree: how many of its canonical unit one of a unit is, or null when what is known doesn't say that
+
+  operation TheLengthOfOne(unit, known)
+    if TheCanonicalUnitOf(unit) is not null then return TheCanonicalUnitOf(unit)[2]
+    if TheBaseTypeOf(unit) is not "length" or known.[[element]] is null then return null
+    return TheUsedLengthOfOne(unit, known.[[element]], known.[[property]])
+
+helper simplify-a-calculation-tree: “a numeric value with enough information to compare magnitudes”: a percentage could be one of something negative, unless it stays a percentage
+
+  operation CanItBeComputedWith(node, known)
+    if node is not a numeric value then return false
+    if node.[[unit]] is "%" and known.[[percentages]] is not null then return false
+    if node.[[unit]] is one of ("", "%") then return true
+    if TheCanonicalUnitFor(TheBaseTypeOf(node.[[unit]])) is node.[[unit]] then return true else return false
+
+helper simplify-a-calculation-tree: “all of its calculation children are numeric values with enough information to compute the operation _root_ represents”
+
+  operation CanItBeComputed(root, known)
+    for each child in root.[[children]] satisfying (IsTheKeywordNone(child) is false)
+      if CanItBeComputedWith(child, known) is false then return false
+      if child.[[unit]] is not TheUnitOfTheFirstOf(root.[[children]]) then return false
+    return true
+
+helper valdef-clamp-none: the keyword `none` in the place of a calculation
+
+  operation IsTheKeywordNone(node)
+    if node is a calc keyword and node.[[name]] is "none" then return true else return false
+
+helper simplify-a-calculation-tree: the unit of the first child that is a numeric value, and "" where none is
+
+  operation TheUnitOfTheFirstOf(children)
+    for each child in children
+      if child is a numeric value then return child.[[unit]]
+    return ""
+
+helper simplify-a-calculation-tree: “the result of running _root_'s operation using its children, expressed in the result's canonical unit”
+
+  operation TheResultOfTheOperation(root)
+    let unit = TheUnitOfTheFirstOf(root.[[children]])
+    if root.[[name]] is "clamp" then return ANumericValue(TheClampedValueOf(root.[[children]]), unit)
+    let numbers = « »
+    for each child in root.[[children]] do #append(child.[[value]], numbers)
+    if root.[[name]] is one of ("sin", "cos", "tan") then return ANumericValue(TheTrigonometricResultOf(root.[[name]], numbers[0], unit), "")
+    let result = TheResultOfAMathFunction(root.[[name]], numbers, root.[[strategy]])
+    if root.[[name]] is one of ("asin", "acos", "atan", "atan2") then return ANumericValue(result * 180𝔽 / #toNumber(Pi()), "deg")
+    if root.[[name]] is one of ("pow", "sqrt", "log", "exp", "sign") then set unit = ""
+    return ANumericValue(result, unit)
+
+helper funcdef-clamp: the value of a `clamp()` whose calculations are numeric values or `none`
+
+  operation TheClampedValueOf(children)
+    let parts = « »
+    for each child in children
+      if IsTheKeywordNone(child) is true then #append(~none~, parts) else #append(child.[[value]], parts)
+    if some part in parts satisfies (part is NaN𝔽) then return NaN𝔽
+    return Clamped(parts[0], parts[1], parts[2])
+
+helper simplify-a-calculation-tree: “the appropriate operator per _root_”: the smallest or the largest of some numeric values with one unit
+
+  operation CombinedBy(root, same)
+    let numbers = « »
+    for each one in same do #append(one.[[value]], numbers)
+    return ANumericValue(TheResultOfAMathFunction(root.[[name]], numbers, "nearest"), same[0].[[unit]])
+
+helper simplify-a-calculation-tree: “enough information to compare magnitudes with another child of the same unit”: two that have one unit can be compared, but not percentages of something that could be negative
+
+  operation CanItBeComparedWithItsLike(node, known)
+    if node is not a numeric value then return false
+    if node.[[unit]] is "%" and known.[[percentages]] is not null then return false else return true
+
+helper simplify-a-calculation-tree: the children that can be compared and have the unit of one of them
+
+  operation TheChildrenWithTheUnitOf(child, children, known)
+    return all other in children satisfying (CanItBeComparedWithItsLike(other, known) is true and other.[[unit]] is child.[[unit]])
+
+helper simplify-a-calculation-tree: a Sum of numeric values with each of them negated, or null for another node
+
+  operation TheSumNegated(node)
+    if IsTheOperatorNode(node, "sum") is false or some one in node.[[children]] satisfies (one is not a numeric value) then return null
+    let negated = « »
+    for each one in node.[[children]] do #append(ANumericValue(0𝔽 - one.[[value]], one.[[unit]]), negated)
+    return WithOtherChildren(node, negated)
+
+helper simplify-a-calculation-tree: the children, with one numeric value in the place of some of them, where the first of these stood
+
+  operation WithOneInThePlaceOf(children, some, one)
+    let out = « »
+    for each child in children
+      if child is some[0] then #append(one, out)
+      else if some does not contain child then #append(child, out)
+    return out
+
+helper simplify-a-calculation-tree: “that are Sum nodes, replace them with their children”
+
+  operation WithTheChildrenOfTheSame(root)
+    let out = « »
+    for each child in root.[[children]]
+      if IsTheOperatorNode(child, root.[[name]]) is true then
+        for each inner in child.[[children]] do #append(inner, out)
+      else #append(child, out)
+    return out
+
+helper simplify-a-calculation-tree: one numeric value for each unit: the sum of those that have it
+
+  operation WithOneForEachUnit(children)
+    let out = « »
+    for each child in children
+      if child is a numeric value and some one in out satisfies (one is a numeric value and one.[[unit]] is child.[[unit]]) then
+        for each one in out satisfying (one is a numeric value and one.[[unit]] is child.[[unit]])
+          set one.[[value]] = one.[[value]] + child.[[value]]
+      else if child is a numeric value then #append(ANumericValue(child.[[value]], child.[[unit]]), out)
+      else #append(child, out)
+    return out
+
+helper simplify-a-calculation-tree: one number in the place of all that are numbers: their product
+
+  operation WithOneNumberForAll(children)
+    let numbers = all child in children satisfying (child is a numeric value and child.[[unit]] is "")
+    if #listLength(numbers) < 2 then return children
+    let product = 1𝔽
+    for each one in numbers do set product = product * one.[[value]]
+    return WithOneInThePlaceOf(children, numbers, ANumericValue(product, ""))
+
+helper simplify-a-calculation-tree: a number and a Sum of numeric values that are the only two children, as the Sum multiplied out, or null
+
+  operation TheSumMultipliedOut(children)
+    if #listLength(children) is not 2 then return null
+    let number = null
+    let sum = null
+    for each child in children
+      if child is a numeric value and child.[[unit]] is "" then set number = child
+      if IsTheOperatorNode(child, "sum") is true and every one in child.[[children]] satisfies (one is a numeric value) then set sum = child
+    if number is null or sum is null then return null
+    let products = « »
+    for each one in sum.[[children]] do #append(ANumericValue(one.[[value]] * number.[[value]], one.[[unit]]), products)
+    return WithOtherChildren(sum, products)
+
+helper simplify-a-calculation-tree: whether a child of a Product is a numeric value, or an Invert node with one, that can be multiplied
+
+  operation CanItBeMultiplied(child, known)
+    if IsTheOperatorNode(child, "invert") is true then return CanItBeComputedWith(child.[[children]][0], known)
+    return CanItBeComputedWith(child, known)
+
+helper simplify-a-calculation-tree: numbers and one dimension: the dimension that many times, also where its unit can't become the canonical one yet. Null for other children
+
+  operation TheDimensionSoManyTimes(children)
+    let others = all child in children satisfying (IsANumericValueWith(child, "") is false)
+    if #listLength(others) is not 1 or others[0] is not a numeric value then return null
+    let product = others[0].[[value]]
+    for each child in children satisfying (child is not others[0])
+      set product = product * child.[[value]]
+    return ANumericValue(product, others[0].[[unit]])
+
+helper simplify-a-calculation-tree: the product of numeric values and inverted ones, in the canonical unit of its type, or null where the type matches nothing that a math function can resolve to
+
+  operation TheProductOfTheChildren(children, known)
+    if TheDimensionSoManyTimes(children) is not null then return TheDimensionSoManyTimes(children)
+    if some child in children satisfies (CanItBeMultiplied(child, known) is false) then return null
+    let type = ACSSType(null)
+    let product = 1𝔽
+    for each child in children
+      if IsTheOperatorNode(child, "invert") is true then
+        set type = MultiplyTwoTypes(type, InvertAType(TheTypeOfAUnit(child.[[children]][0].[[unit]])))
+        set product = product / child.[[children]][0].[[value]]
+      else
+        set type = MultiplyTwoTypes(type, TheTypeOfAUnit(child.[[unit]]))
+        set product = product * child.[[value]]
+    let only = TheOnlyBaseTypeOf(type)
+    if only is null then return null
+    return ANumericValue(product, TheUnitOfABaseType(only))
+
+helper simplify-a-calculation-tree: the type of a numeric value with a unit
+
+  operation TheTypeOfAUnit(unit)
+    if unit is "" then return ACSSType(null)
+    if unit is "%" then return ACSSType("percent")
+    return ACSSType(TheBaseTypeOf(unit))
+
+helper simplify-a-calculation-tree: the canonical unit of a base type, with "" for a number and "%" for a percentage
+
+  operation TheUnitOfABaseType(baseType)
+    if baseType is "number" then return ""
+    if baseType is "percent" then return "%"
+    return TheCanonicalUnitFor(baseType)
+
+helper simplify-a-calculation-tree: “Simplify all the calculation children of _root_”: the same node with these
+
+  operation WithItsChildrenSimplified(root, known)
+    let children = « »
+    for each child in root.[[children]] do #append(SimplifyACalculationTree(child, known), children)
+    return WithOtherChildren(root, children)
+
+helper simplify-a-calculation-tree: “enough information available to determine its numeric value”: no function of another text is known yet, and a keyword like `none` has none
+
+  operation TheNumericValueOfALeaf(node, known)
+    if node is not a CSS function or known.[[element]] is null then return null
+    return TheNumericValueOfAFunctionOfAnotherText(node, known)

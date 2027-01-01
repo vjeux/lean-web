@@ -536,13 +536,10 @@ def «TheEmbeddingElementOf» : Alg :=
         .let_ 0x01 n%"document" (.field (.var n%"root") n%"node document"),
         .if_ 0x02 (.not (.is (.field (.var n%"document") n%"shown by") (.lit .null)))
           [.return_ 0x0200 (.field (.var n%"document") n%"shown by")] [],
-        .if_ 0x03
-          (.or
-            [
-              .is (.field (.var n%"document") n%"node navigable") (.lit .null),
-              .is (.field (.field (.var n%"document") n%"node navigable") n%"container")
-                (.lit .null)]) [.return_ 0x0300 (.lit .null)] [],
-        .return_ 0x04 (.field (.field (.var n%"document") n%"node navigable") n%"container")] }
+        .let_ 0x03 n%"navigable" (.call n%"NodeNavigable" [.var n%"document"]),
+        .if_ 0x04 (.is (.var n%"navigable") (.lit .null)) [.return_ 0x0400 (.lit .null)]
+          [.return_ 0x0400 (.field (.var n%"navigable") n%"container")],
+        .return_ 0x05 (.lit (.enum n%"unused"))] }
 
 def «TheDocumentReferencedBy» : Alg :=
   { id := n%"TheDocumentReferencedBy",

@@ -1,0 +1,41 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>CSS Values 4: math functions</title>
+<div id="box" style="position: absolute; width: 400px; height: 200px"><div id="one"></div></div>
+<script>
+const one = document.getElementById("one");
+const specified = (property, value) => { one.style.cssText = ""; one.style.setProperty(property, value); return one.style.getPropertyValue(property); };
+const computed = (property, value) => { one.style.cssText = ""; one.style.setProperty(property, value); return getComputedStyle(one).getPropertyValue(property); };
+const between = (property, from, to, part, composite) => {
+  one.style.cssText = "";
+  const animation = one.animate([{ [property]: from, composite: composite ?? "replace" }, { [property]: to, composite: composite ?? "replace" }], { duration: 1000, fill: "both" });
+  animation.pause();
+  animation.currentTime = part * 1000;
+  const value = getComputedStyle(one)[property];
+  animation.cancel();
+  return value;
+};
+const expressions = [
+  "calc(20px + 30px)", "calc(20px + 0%)", "calc(20px + 2em)", "calc(1px + 2em + 3% + 4vw)", "calc(1px - 2em)", "calc(1px - (2em - 3px))", "calc(2 * (1px + 2em))", "calc((1px + 2em) / 2)", "calc(1em * 2 / 4)",
+  "calc(100% - 100% + 1px)", "calc(10% + 0px)", "calc(0%)", "calc(1px)", "calc(-1 * 5px)", "calc(5px * -0)", "calc(1px * infinity)", "calc(-infinity * 1px)", "calc(NaN * 1px)", "calc(1px / 0)", "calc(1em * infinity)",
+  "min(1px, 2em)", "min(1px, 2px)", "min(1px, 2px, 3em)", "max(10%, 5px)", "max(10%, 20%)", "clamp(1px, 2em, 3px)", "clamp(none, 5px, 3px)", "clamp(1px, 2px, none)", "min(1px)", "min(1em)", "calc(min(1px, 2em) + 3px)",
+  "round(5.5px, 2px)", "round(up, 5em, 2px)", "round(nearest, 5em, 2px)", "round(down, -5px, 3px)", "round(to-zero, -5px, 3px)", "round(5px, 0px)", "mod(-5px, 3px)", "rem(-5px, 3px)", "mod(5px, 3em)", "mod(5px, -infinity * 1px)",
+  "calc(1px * sin(30deg))", "calc(1px * tan(90deg))", "calc(1px * pow(2, 3))", "calc(1px * sqrt(2))", "hypot(3px, 4px)", "hypot(3px, 4em)", "calc(1px * log(8, 2))", "calc(1px * exp(1))", "abs(-5px)", "abs(-5em)", "calc(1px * sign(-5em))", "calc(1px * sign(-5%))",
+  "calc(1px * pi)", "calc(1px * e)", "calc(3px * 2em / 1px)", "calc(1px * (2em / 1px))", "calc(1px*2)", "calc(1px+2px)", "calc(1px +2px)", "calc(1px + 2s)", "calc(1 + 2px)", "calc(0 + 2px)", "calc(1px * 2px / 1px)", "calc(1px * 2px)", "calc(2 / 1px)",
+  "CALC(1PX + 2EM)", "calc(calc(1px) + calc(2em))", "calc(1px + calc(2em - calc(3px)))", "calc((((1em))))", "calc()", "calc(1px 2px)", "calc(1px,2px)", "calc(1e3px)", "calc(0.1px + 0.2px)", "calc(1px / 3)", "calc(33.3333333%)", "calc(1e-7px + 0px)", "1e-7px", "1234567.89px",
+  "min(1em, 2em)", "max(1em, 2em, 1px)", "mod(5em, 3em)", "hypot(3em, 4em)", "clamp(1em, 2em, 3em)", "round(5em, 2em)", "calc(1px - 2 * (1em + 1px))", "calc(1px - (1em + 1px) / 2)", "calc(-1 * (1em - 1px))", "calc(1px - (1em - (1px - 2em)))", "calc(1px - min(1em, 1px))", "calc(-1 * min(1em, 1px))",
+  "calc(2 * min(1em, 1px))", "calc(min(1em, 1px) / 2)", "calc(1% + 1px * infinity)", "calc(1em - infinity * 1px)", "min(NaN * 2px, NaN * 4em)", "min(1em, infinity * 1px)", "calc(1px * 2 * sign(1em))", "calc(1em / 1px * 1px)", "calc(1em + 1ex + 1ch)", "calc(1vw + 1em + 1% + 1px + 1in)", "calc(2em - min(1px, 1em) - 3%)", "calc(1px + 0em)", "calc(0% + 0px + 0em)", "calc(1px + 1px + 1%)", "calc((1% + 1px) * 2)", "calc((1% + 1em) / 4)", "abs(10%)", "abs(1px - 5%)", "max(1%, 2%, 3px)", "round(10%, 1px)", "calc(1q + 1Q)", "calc(1in + 1cm)"];
+const factors = ["cos(90deg)", "sin(180deg)", "sin(360deg)", "cos(60deg)", "tan(45deg)", "tan(-90deg)", "tan(270deg)", "tan(450deg)", "tan(180deg)", "tan(1.5707963267948966)", "sin(pi)", "cos(pi / 2)", "cos(0.25turn)", "tan(100grad)", "sin(1e6deg)", "calc(1 / sin(180deg))", "sin(infinity)", "log(0)", "pow(-2, 0.5)", "pow(-2, 3)", "pow(0, -1)", "pow(1, infinity)", "pow(-infinity, 3)", "sqrt(-1)", "hypot(infinity, NaN)", "exp(-infinity)", "log(8, 0)", "log(8, 1)", "log(0.5, 0.5)", "mod(-0, 5)", "calc(1 / mod(-10, 5))", "calc(1 / rem(-10, 5))", "calc(1 / round(-1, infinity))", "calc(1 / min(0, -0))", "calc(1 / max(0, -0))", "calc(1 / (0 * -1))", "calc(1 / (-1 * 0 + 0))", "calc(1 / abs(-1 * 0))", "calc(1 / sign(-1 * 0))", "calc(atan2(-1 * 0, -1) / 1deg)", "calc(atan(infinity) / 1deg)", "round(2.5)", "round(-2.5)", "round(up, 1.2)", "round(to-zero, -1.5)", "round(3, 2)", "round(-3, 2)", "round(0.3, 0.1)", "min(1)", "calc(3 - -2)", "calc(2 - 3 - 4)", "calc(8 / 2 / 2)", "calc(8 / (2 / 2))"];const numbers = ["calc(1 + 2)", "calc(infinity)", "calc(-infinity)", "calc(NaN)", "calc(2.5)", "calc(-2.5)", "calc(1.4999)", "calc(10 / 4)", "sign(-3)", "calc(1e30)", "calc(min(1, 2))", "max(1, 2.5)", "calc(1 / 0 - 1 / 0)", "atan2(1, 1)", "calc(1%)", "calc(pi)"];
+const answers = { specified: {}, computed: {}, factors: {}, numbers: {}, between: {}, others: {} };
+for (const expression of expressions) { answers.specified[expression] = specified("text-indent", expression); answers.computed[expression] = computed("text-indent", expression); }
+for (const factor of factors) answers.factors[factor] = specified("text-indent", `calc(1px * ${factor})`);
+for (const number of numbers) answers.numbers[number] = [specified("z-index", number), (one.style.position = "relative", computed("z-index", number)), specified("flex-grow", number), computed("flex-grow", number), computed("opacity", number)];
+for (const [property, from, to, composite] of [["textIndent", "10px", "50%"], ["textIndent", "calc(10px + 10%)", "20px"], ["textIndent", "10px", "20px"], ["textIndent", "0%", "20px"], ["textIndent", "calc(0% + 10px)", "20px"], ["zIndex", "1", "4"], ["zIndex", "-1", "-4"], ["flexGrow", "1", "2"], ["textIndent", "10px", "calc(infinity * 1px)"], ["aspectRatio", "1 / 2", "2 / 1"], ["aspectRatio", "0 / 1", "2 / 1"], ["objectPosition", "left 10px top 20%", "right bottom"], ["transitionProperty", "a", "b"]])
+  for (const part of [0, 0.25, 0.5, 1]) answers.between[`${property}: ${from} to ${to} at ${part}`] = between(property, from, to, part, composite);
+const others = [["width", "calc(infinity * 1px)"], ["width", "1e30px"], ["width", "calc(-5px)"], ["width", "-5px"], ["margin-left", "calc(-infinity * 1px)"], ["letter-spacing", "calc(infinity * 1px)"], ["rotate", "calc(1turn + 1deg)"], ["rotate", "asin(1)"], ["rotate", "atan2(0, -1)"], ["transition-duration", "calc(1s + 500ms)"], ["transition-duration", "calc(-1s)"], ["transition-duration", "calc(infinity * 1s)"], ["border-left", "0.4px solid"], ["border-left", "1.7px solid"], ["border-left", "2.999px solid"], ["line-height", "calc(1 + 0.5)"], ["tab-size", "calc(2.5)"], ["order", "calc(2.5)"], ["order", "calc(infinity)"], ["column-count", "calc(-3)"], ["font-size", "calc(100% + 1px)"], ["object-position", "left"], ["object-position", "top"], ["object-position", "bottom left"], ["object-position", "right 10px top"], ["object-position", "right 10px top 20%"], ["object-position", "10% top"], ["object-position", "calc(10% + 5px) center"], ["aspect-ratio", "2"], ["aspect-ratio", "calc(4) / calc(2)"], ["aspect-ratio", "auto 1 / 0"], ["background-position", "right 10px top"], ["background-image", "url(#a)"], ["background-image", "url('')"], ["background-image", "url(a.png)"], ["animation-name", "pi"], ["font-weight", "calc(infinity)"], ["font-weight", "calc(450.5)"]];
+for (const [property, value] of others) answers.others[`${property}: ${value}`] = [specified(property, value), computed(property === "border-left" ? "border-left-width" : property, value)];
+one.style.cssText = "border-left: 0.4px solid"; answers.others["border-left-width of 0.4px"] = getComputedStyle(one).borderLeftWidth;
+one.style.cssText = "border-left: 1.7px solid"; answers.others["border-left-width of 1.7px"] = getComputedStyle(one).borderLeftWidth;
+one.style.cssText = "border-left: 2.999px solid"; answers.others["border-left-width of 2.999px"] = getComputedStyle(one).borderLeftWidth;
+document.body.append(Object.assign(document.createElement("pre"), { id: "answers", textContent: JSON.stringify(answers) }));
+</script>

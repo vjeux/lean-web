@@ -5,6 +5,17 @@ data css-transforms-productions: what the text says of each in its table
 
   table css-transforms-productions ("Id", "Name", "Definition")
     "typedef-transform-list" => "<transform-list>" => "<transform-function>+"
+    "funcdef-transform-matrix" => "matrix()" => "matrix( <number> [, <number> ]{5,5} )"
+    "funcdef-transform-translate" => "translate()" => "translate( <length-percentage> [, <length-percentage> ]? )"
+    "funcdef-transform-translatex" => "translateX()" => "translateX( <length-percentage> )"
+    "funcdef-transform-translatey" => "translateY()" => "translateY( <length-percentage> )"
+    "funcdef-transform-scale" => "scale()" => "scale( <number> [, <number> ]? )"
+    "funcdef-transform-scalex" => "scaleX()" => "scaleX( <number> )"
+    "funcdef-transform-scaley" => "scaleY()" => "scaleY( <number> )"
+    "funcdef-transform-rotate" => "rotate()" => "rotate( [ <angle> | <zero> ] )"
+    "funcdef-transform-skew" => "skew()" => "skew( [ <angle> | <zero> ] [, [ <angle> | <zero> ] ]? )"
+    "funcdef-transform-skewx" => "skewX()" => "skewX( [ <angle> | <zero> ] )"
+    "funcdef-transform-skewy" => "skewY()" => "skewY( [ <angle> | <zero> ] )"
 
 data css-transforms-properties: what the text says of each in its table
 

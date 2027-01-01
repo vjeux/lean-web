@@ -3074,38 +3074,75 @@ def «svg2-groups:1» : List (Lit × Lit) :=
     (.string u%"deprecated xlink attributes", .string u%"deprecated xlink attributes"),
     (.string u%"text content child elements", .string u%"text content child elements")]
 
+set_option exponentiation.threshold 16777216 in
 def «svg2-productions» : List (Lit × Lit) :=
-  [(.string u%"", .string u%"<align>"), (.string u%"", .string u%"<meetOrSlice>")]
+  [
+    (.string u%"", .string u%"<align>"),
+    (.string u%"", .string u%"<meetOrSlice>"),
+    (.string u%"DataTypePoints", .string u%"<points>"),
+    (.string u%"DataTypePaint", .string u%"<paint>"),
+    (.string u%"DataTypeDasharray", .string u%"<dasharray>"),
+    (.string u%"DataTypeMarkerRef", .string u%"<marker-ref>")]
 
+set_option exponentiation.threshold 16777216 in
 def «svg2-productions:2» : List (Lit × Lit) :=
-  [(.string u%"<align>", .string u%""), (.string u%"<meetOrSlice>", .string u%"")]
+  [
+    (.string u%"<align>", .string u%""),
+    (.string u%"<meetOrSlice>", .string u%""),
+    (.string u%"<points>", .string u%"DataTypePoints"),
+    (.string u%"<paint>", .string u%"DataTypePaint"),
+    (.string u%"<dasharray>", .string u%"DataTypeDasharray"),
+    (.string u%"<marker-ref>", .string u%"DataTypeMarkerRef")]
 
+set_option exponentiation.threshold 16777216 in
 def «svg2-productions:2:1» : List (Lit × Lit) :=
-  [(.string u%"<align>", .string u%""), (.string u%"<meetOrSlice>", .string u%"")]
+  [
+    (.string u%"<align>", .string u%""),
+    (.string u%"<meetOrSlice>", .string u%""),
+    (.string u%"<points>", .string u%"DataTypePoints"),
+    (.string u%"<paint>", .string u%"DataTypePaint"),
+    (.string u%"<dasharray>", .string u%"DataTypeDasharray"),
+    (.string u%"<marker-ref>", .string u%"DataTypeMarkerRef")]
 
 set_option exponentiation.threshold 16777216 in
 def «svg2-productions:2:3» : List (Lit × Lit) :=
   [
     (.string u%"<align>", .string u%"none | xMinYMin | xMidYMin | xMaxYMin | xMinYMid | xMidYMid | xMaxYMid | xMinYMax | xMidYMax | xMaxYMax"),
-    (.string u%"<meetOrSlice>", .string u%"meet | slice")]
+    (.string u%"<meetOrSlice>", .string u%"meet | slice"),
+    (.string u%"<points>", .string u%"[ <number>+ ]#"),
+    (.string u%"<paint>", .string u%"none | <color> | <url> [none | <color>]? | context-fill | context-stroke"),
+    (.string u%"<dasharray>", .string u%"[ [ <length-percentage> | <number> ]+ ]#"),
+    (.string u%"<marker-ref>", .string u%"<url>")]
 
 set_option exponentiation.threshold 16777216 in
 def «svg2-productions:3» : List (Lit × Lit) :=
   [
     (.string u%"none | xMinYMin | xMidYMin | xMaxYMin | xMinYMid | xMidYMid | xMaxYMid | xMinYMax | xMidYMax | xMaxYMax", .string u%""),
-    (.string u%"meet | slice", .string u%"")]
+    (.string u%"meet | slice", .string u%""),
+    (.string u%"[ <number>+ ]#", .string u%"DataTypePoints"),
+    (.string u%"none | <color> | <url> [none | <color>]? | context-fill | context-stroke", .string u%"DataTypePaint"),
+    (.string u%"[ [ <length-percentage> | <number> ]+ ]#", .string u%"DataTypeDasharray"),
+    (.string u%"<url>", .string u%"DataTypeMarkerRef")]
 
 set_option exponentiation.threshold 16777216 in
 def «svg2-productions:3:1» : List (Lit × Lit) :=
   [
     (.string u%"none | xMinYMin | xMidYMin | xMaxYMin | xMinYMid | xMidYMid | xMaxYMid | xMinYMax | xMidYMax | xMaxYMax", .string u%""),
-    (.string u%"meet | slice", .string u%"")]
+    (.string u%"meet | slice", .string u%""),
+    (.string u%"[ <number>+ ]#", .string u%"DataTypePoints"),
+    (.string u%"none | <color> | <url> [none | <color>]? | context-fill | context-stroke", .string u%"DataTypePaint"),
+    (.string u%"[ [ <length-percentage> | <number> ]+ ]#", .string u%"DataTypeDasharray"),
+    (.string u%"<url>", .string u%"DataTypeMarkerRef")]
 
 set_option exponentiation.threshold 16777216 in
 def «svg2-productions:3:2» : List (Lit × Lit) :=
   [
     (.string u%"none | xMinYMin | xMidYMin | xMaxYMin | xMinYMid | xMidYMid | xMaxYMid | xMinYMax | xMidYMax | xMaxYMax", .string u%"<align>"),
-    (.string u%"meet | slice", .string u%"<meetOrSlice>")]
+    (.string u%"meet | slice", .string u%"<meetOrSlice>"),
+    (.string u%"[ <number>+ ]#", .string u%"<points>"),
+    (.string u%"none | <color> | <url> [none | <color>]? | context-fill | context-stroke", .string u%"<paint>"),
+    (.string u%"[ [ <length-percentage> | <number> ]+ ]#", .string u%"<dasharray>"),
+    (.string u%"<url>", .string u%"<marker-ref>")]
 
 set_option exponentiation.threshold 16777216 in
 def «svg2-properties» : List (Lit × Lit) :=

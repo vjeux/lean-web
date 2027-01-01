@@ -574,6 +574,10 @@ data svg2-productions: what the text says of each in its table
   table svg2-productions ("Id", "Name", "Definition")
     "" => "<align>" => "none | xMinYMin | xMidYMin | xMaxYMin | xMinYMid | xMidYMid | xMaxYMid | xMinYMax | xMidYMax | xMaxYMax"
     "" => "<meetOrSlice>" => "meet | slice"
+    "DataTypePoints" => "<points>" => "[ <number>+ ]#"
+    "DataTypePaint" => "<paint>" => "none | <color> | <url> [none | <color>]? | context-fill | context-stroke"
+    "DataTypeDasharray" => "<dasharray>" => "[ [ <length-percentage> | <number> ]+ ]#"
+    "DataTypeMarkerRef" => "<marker-ref>" => "<url>"
 
 data svg2-properties: what the text says of each in its table
 

@@ -1,0 +1,153 @@
+# Which calculations are well written, and the type of each (CSS Values 4, 10.8 and 10.9). This goes through the component values as they are written: a tree that is simplified has no `sin(5px)` any more.
+
+prose calc-type-checking: At a + or - sub-expression, attempt to add the types of the left and right arguments. If this returns failure, the entire calculation's type is failure. Otherwise, the sub-expression's type is the returned type.
+
+  operation TheTypeOfACalculation(values, known)
+    let type = null
+    for each product in TheProductsOfASum(values)
+      let other = TheTypeOfAProduct(product, known)
+      if other is ~failure~ then return ~failure~
+      if type is null then set type = other else set type = AddTwoTypes(type, other)
+      if type is ~failure~ then return ~failure~
+    return type
+
+prose calc-syntax: In addition, whitespace is required on both sides of the + and - operators. (The * and / operators can be used without white space around them.)
+
+  operation TheProductsOfASum(values)
+    let products = « « » »
+    for each i in IndicesOf(values)
+      if IsTheOperator(values[i], « <U+002B PLUS SIGN>, <U+002D HYPHEN-MINUS> ») is true and IsWhitespaceAt(values, i - 1) is true and IsWhitespaceAt(values, i + 1) is true then #append(« », products)
+      else if values[i].[[type]] is not "whitespace-token" then #append(values[i], #last(products))
+    return products
+
+helper calc-syntax: whether whitespace stands at a place
+
+  operation IsWhitespaceAt(values, i)
+    if i >= 0 and i < #listLength(values) and values[i].[[type]] is "whitespace-token" then return true else return false
+
+prose calc-type-checking: At a * sub-expression, multiply the types of the left and right arguments. The sub-expression's type is the returned result.
+
+  operation TheTypeOfAProduct(values, known)
+    if #listLength(values) modulo 2 is 0 then return ~failure~
+    let type = TheTypeOfACalcValue(values[0], known)
+    for each i in TheExclusiveRange(1, #listLength(values))
+      if type is ~failure~ then return ~failure~
+      if i modulo 2 is 1 then
+        if IsTheOperator(values[i], « <U+002A ASTERISK>, <U+002F SOLIDUS> ») is false then return ~failure~
+      else
+        let other = TheTypeOfACalcValue(values[i], known)
+        if other is ~failure~ then return ~failure~
+        if IsTheOperator(values[i - 1], « <U+002F SOLIDUS> ») is true then set other = InvertAType(other)
+        set type = MultiplyTwoTypes(type, other)
+    return type
+
+helper calc-syntax: “<calc-value> = <number> | <dimension> | <percentage> | <calc-keyword> | ( <calc-sum> )”, and the math functions
+
+  operation TheTypeOfACalcValue(value, known)
+    if IsAParenthesizedBlock(value) is true then return TheTypeOfACalculation(value.[[value]], known)
+    if value.[[type]] is not "CSS function" then return TheTypeOfATerminalValue(value, known)
+    if IsAMathFunction(value.[[name]]) is true then return TheTypeOfAMathFunction(value, known)
+    return TheTypeOfAFunctionOfAnotherText(value, known)
+
+helper calc-type-checking/1: what a dimension measures, or null
+
+  operation TheBaseTypeOfATerminalValue(value)
+    if value.[[type]] is "dimension-token" then return TheBaseTypeOf(value.[[unit]]) else return null
+
+helper calc-type-checking/1: “the type is as defined by the keyword”: all five are numbers
+
+  operation TheTypeOfACalcKeyword(value)
+    if TheValueOfACalcKeyword(calc keyword { [[name]]: AsciiLowercase(value.[[value]]) }) is null then return ~failure~
+    return ACSSType(null)
+
+helper calc-type-checking/1: “the other type, but with a percent hint set to that other type”
+
+  operation ThePercentageAsTheOtherType(baseType)
+    let type = ACSSType(baseType)
+    set type.[[percent hint]] = baseType
+    return type
+
+# The math functions themselves.
+
+prose calc-type-checking: For each of the above, if the type is failure, the math function is invalid.
+
+  operation TheTypeOfAMathFunction(function, known)
+    let name = AsciiLowercase(function.[[name]])
+    let arguments = TheArgumentsBetweenCommas(function.[[value]])
+    if name is "round" and TheStrategyIn(arguments[0]) is not null then set arguments = #drop(arguments, 1)
+    if HasTheNumberOfArguments(name, #listLength(arguments)) is false then return ~failure~
+    let types = « »
+    for each argument in arguments
+      if name is "clamp" and argument is not arguments[1] and TheKeywordOfAnArgument(argument) is "none" then note "no calculation"
+      else #append(TheTypeOfACalculation(argument, known), types)
+    let type = TheConsistentTypeOf(types)
+    if type is ~failure~ or AreTheArgumentsOfTheTypeThatItTakes(name, type) is false then return ~failure~
+    if name is "round" and #listLength(arguments) = 1 and DoesATypeMatch(type, "number") is false then return ~failure~
+    return TheTypeThatItGives(name, type)
+
+helper calc-syntax: whether a function takes so many calculations: `min()`, `max()` and `hypot()` any number but none
+
+  operation HasTheNumberOfArguments(name, count)
+    if count is 0 then return false
+    if name is one of ("min", "max", "hypot") then return true
+    if name is "clamp" then
+      if count is 3 then return true else return false
+    if name is one of ("round", "log") then
+      if count <= 2 then return true else return false
+    if name is one of ("mod", "rem", "atan2", "pow") then
+      if count is 2 then return true else return false
+    if count is 1 then return true else return false
+
+helper valdef-clamp-none: the one keyword that an argument is, in small letters, or null
+
+  operation TheKeywordOfAnArgument(argument)
+    let given = all one in argument satisfying (one.[[type]] is not "whitespace-token")
+    if #listLength(given) is 1 and given[0].[[type]] is "ident-token" then return AsciiLowercase(given[0].[[value]])
+    return null
+
+prose funcdef-sin: The sin(A), cos(A), and tan(A) functions all contain a single calculation which must resolve to either a <number> or an <angle>, and compute their corresponding function by interpreting the result of their argument as radians.
+
+  operation AreTheArgumentsOfTheTypeThatItTakes(name, type)
+    if name is one of ("sin", "cos", "tan") then
+      if DoesATypeMatch(type, "number") is true or DoesATypeMatch(type, "angle") is true then return true else return false
+    if name is one of ("asin", "acos", "atan", "pow", "sqrt", "log", "exp") then return DoesATypeMatch(type, "number")
+    return true
+
+helper calc-type-checking: the type of what it gives: an angle, a number, or that of its arguments
+
+  operation TheTypeThatItGives(name, type)
+    if name is one of ("asin", "acos", "atan", "atan2") then return MakeATypeConsistent(ACSSType("angle"), type)
+    if name is one of ("sign", "sin", "cos", "tan", "pow", "sqrt", "log", "exp") then return MakeATypeConsistent(ACSSType(null), type)
+    return type
+
+# What a math function is where a grammar asks for a type.
+
+prose calc-type-checking: A math function can be many possible types, such as <length>, <number>, etc., depending on the calculations it contains, as defined below. It can be used anywhere a value of that type is allowed.
+
+  operation TheValueOfAMathFunctionFor(function, type, range)
+    let known = NothingIsKnown()
+    set known.[[percentages]] = TheTypeThatPercentagesAre(type)
+    let own = TheTypeOfAMathFunction(function, known)
+    if own is ~failure~ or IsATypeFor(own, type) is false then return ~failure~
+    let tree = SimplifyACalculationTree(TheInternalRepresentationOf(function), NothingIsKnown())
+    return math function { [[tree]]: tree, [[type]]: type, [[range]]: range }
+
+helper calc-type-checking/1: what percentages are resolved against where a grammar asks for a type: a length in `<length-percentage>`. `<number-percentage>` is a number or a percentage
+
+  operation TheTypeThatPercentagesAre(type)
+    if EndsWith(type, "-percentage>") is true and type is not "<number-percentage>" then return TheBaseTypeOfAType(type)
+    return null
+
+prose calc-type-checking: Additionally, math functions that resolve to <number> can be used in any place that only accepts <integer>; the value is rounded to the nearest integer as it resolves.
+
+  operation IsATypeFor(own, type)
+    if type is "<number>" or type is "<integer>" then return DoesATypeMatch(own, "number")
+    if type is "<percentage>" then return DoesATypeMatch(own, "percentage")
+    if type is "<number-percentage>" then
+      if DoesATypeMatch(own, "number") is true or DoesATypeMatch(own, "percentage") is true then return true else return false
+    if type is "<dimension>" then
+      if TheOnlyBaseTypeOf(own) is one of (null, "number", "percent") then return false else return true
+    let base = TheBaseTypeOfAType(type)
+    if base is null then return false
+    if TheTypeThatPercentagesAre(type) is null then return DoesATypeMatch(own, base)
+    return DoesATypeMatch(own, #stringConcat(base, "-percentage"))

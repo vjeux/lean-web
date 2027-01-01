@@ -1,0 +1,32 @@
+clause calc-type-checking/1: Anything else is a terminal value, whose type is determined based on its CSS type. (Unless otherwise specified, the type's associated percent hint is null.)
+
+  operation TheTypeOfATerminalValue(value, known)
+    if value.[[type]] is "number-token" then
+      return ACSSType(null)
+    else if TheBaseTypeOfATerminalValue(value) is "length" then
+      return ACSSType("length")
+    else if TheBaseTypeOfATerminalValue(value) is "angle" then
+      return ACSSType("angle")
+    else if TheBaseTypeOfATerminalValue(value) is "time" then
+      return ACSSType("time")
+    else if TheBaseTypeOfATerminalValue(value) is "frequency" then
+      return ACSSType("frequency")
+    else if TheBaseTypeOfATerminalValue(value) is "resolution" then
+      return ACSSType("resolution")
+    else if TheBaseTypeOfATerminalValue(value) is "flex" then
+      return ACSSType("flex")
+    else if value.[[type]] is "ident-token" then
+      return TheTypeOfACalcKeyword(value)
+    else if value.[[type]] is "percentage-token" then
+      in one step
+        if known.[[percentages]] is not one of (null, ~unknown~) then return ThePercentageAsTheOtherType(known.[[percentages]])
+        else return ACSSType("percent")
+    else
+      return ~failure~
+
+clause css-make-a-type-consistent: To make a type _base_ consistent with another type _input_:
+
+  operation MakeATypeConsistent(base, input)
+    if base.[[percent hint]] is not null and input.[[percent hint]] is not null and base.[[percent hint]] is not input.[[percent hint]] then return ~failure~
+    if base.[[percent hint]] is null then set base.[[percent hint]] = input.[[percent hint]]
+    return base

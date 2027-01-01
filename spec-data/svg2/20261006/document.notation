@@ -228,8 +228,8 @@ helper TermContextElement: the `use` element or the frame that shows a document
   operation TheEmbeddingElementOf(root)
     let document = root.[[node document]]
     if document.[[shown by]] is not null then return document.[[shown by]]
-    if document.[[node navigable]] is null or document.[[node navigable]].[[container]] is null then return null
-    return document.[[node navigable]].[[container]]
+    let navigable = NodeNavigable(document)
+    if navigable is null then return null else return navigable.[[container]]
 
 helper InterfaceGetSVGDocument: the Document object that is referenced
 

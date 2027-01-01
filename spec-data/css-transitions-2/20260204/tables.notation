@@ -1,6 +1,12 @@
 # The tables of this text, row by row: those of its properties, attributes and elements, and those that its phrasebook asks for (docs/notation.md, "Tables of a fixed form").
 # `notation web lists` writes them from the page, and `gen --check` compares them with it.
 
+data css-transitions-2-productions: what the text says of each in its table
+
+  table css-transitions-2-productions ("Id", "Name", "Definition")
+    "typedef-transition-behavior-value" => "<transition-behavior-value>" => "normal | allow-discrete"
+    "single-transition" => "<single-transition>" => "[ none | <single-transition-property> ] || <time> || <easing-function> || <time> || <transition-behavior-value>"
+
 data css-transitions-2-properties: what the text says of each in its table
 
   table css-transitions-2-properties ("Id", "Name", "Value", "Initial", "Applies to", "Inherited", "Percentages", "Computed value", "Canonical order", "Animation type")

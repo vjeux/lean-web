@@ -1,0 +1,62 @@
+# Types that a text of CSS defines in a sentence and not by a production, each with the grammar that the sentence says and its place. `TheDefinitionOf` asks here for what `css-grammars` doesn't have.
+# What only other steps can say stands in `values.notation`: a color, and a type whose meaning depends on where it stands.
+#
+# - <absolute-size>: css-fonts-4, §2.5
+# - <relative-size>: css-fonts-4, §2.5
+# - <family-name>: css-fonts-4, §2.1.1, for css-speech-1, §10.1
+# - <generic-voice>: css-speech-1, §10.1
+# - <palette-identifier>: css-fonts-4, §9.1
+# - <content-replacement>: css-content-3, §1
+# - <counter-name>: css-lists-3, §4, without `none`
+# - <counter-style-name>: css-counter-styles-3, §2, without `none`
+# - <outline-line-style>: css-ui-4, §3.3: as <line-style>, without `hidden`
+# - <url-set>: css-ui-4, §5.1.1
+# - <id>: css-ui-4, §5.3
+# - <target-name>: css-ui-4, §5.3, without an underscore at its start
+# - <uri>: css-speech-1, §8, by the older name of CSS 2
+# - <semitones>: css-speech-1, §10.3, with the unit `st`
+# - <decibel>: css-speech-1, §5.1, with the unit `dB`
+# - <animation-action>: animation-triggers-1, §2.1
+# - <timeline-range-name>: scroll-animations-1, §3.1
+# - <basic-shape>: css-shapes, §3.1, and css-shapes-2
+# - <hex-color>: css-color, §5.2, with 3, 4, 6 or 8 digits
+# - <named-color>: css-color, §6.1
+# - <system-color>: css-color, §6.2
+# - <intrinsic-size-keyword>: css-values-5, §10.1: “any intrinsic size keywords allowed in the context”
+# - <style-feature-name>: css-conditional-5, §5.3
+# - <style-feature-value>: css-conditional-5, §5.3
+# - <supports-condition-name>: css-conditional-5, §4
+# - <extension-name>: mediaqueries-5, §11.1
+# - <url-modifier>: css-values-4, §4.5.4
+
+helper component-types: what matches a type whose text says it in a sentence; null for any other one.
+
+  operation TheDefinitionInASentenceOf(name)
+    if name is "<absolute-size>" then return "xx-small | x-small | small | medium | large | x-large | xx-large | xxx-large"
+    if name is "<relative-size>" then return "larger | smaller"
+    if name is "<family-name>" then return "<string> | <custom-ident>+"
+    if name is "<generic-voice>" then return "[ child | young | old ]? [ male | female | neutral ] <integer [1,∞]>?"
+    if name is "<palette-identifier>" then return "<dashed-ident>"
+    if name is "<content-replacement>" then return "<image>"
+    if name is "<counter-name>" then return "<custom-ident>"
+    if name is "<counter-style-name>" then return "<custom-ident>"
+    if name is "<outline-line-style>" then return "none | dotted | dashed | solid | double | groove | ridge | inset | outset"
+    if name is "<url-set>" then return "image-set( [ <url> | <string> ] [ <resolution> || type( <string> ) ]? # )"
+    if name is "<id>" then return "<hash-token>"
+    if name is "<target-name>" then return "<string>"
+    if name is "<uri>" then return "<url>"
+    if name is "<semitones>" then return "<dimension>"
+    if name is "<decibel>" then return "<dimension>"
+    if name is "<animation-action>" then return "none | play | play-once | play-forwards | play-backwards | pause | reset | replay"
+    if name is "<timeline-range-name>" then return "cover | contain | entry | exit | entry-crossing | exit-crossing | scroll"
+    if name is "<basic-shape>" then return "<inset()> | <xywh()> | <rect()> | <circle()> | <ellipse()> | <polygon()> | <path()> | <shape()>"
+    if name is "<hex-color>" then return "<hash-token>"
+    if name is "<named-color>" then return "<ident>"
+    if name is "<system-color>" then return "<ident>"
+    if name is "<intrinsic-size-keyword>" then return "auto | min-content | max-content | fit-content | stretch | content | none"
+    if name is "<style-feature-name>" then return "<ident>"
+    if name is "<style-feature-value>" then return "<declaration-value>"
+    if name is "<supports-condition-name>" then return "<dashed-ident>"
+    if name is "<extension-name>" then return "<dashed-ident>"
+    if name is "<url-modifier>" then return "<ident> | <function-token>"
+    return null

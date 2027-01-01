@@ -1215,6 +1215,31 @@ What the browsers and WPT do otherwise than the Candidate Recommendation Draft o
 |---|---|---|---|---|---|
 | – | The value of `unicode-range` is read again from its source, with a token for a range (§5.5.6, §5.5.11), so a comment inside of a range ends it: `u/**/+0a/**/?`, `U+2/**/6` | as the text says | as the text says | takes a range with comments in it, as WPT's `css/css-syntax/urange-parsing.html` asserts for six values | `webkit` |
 
+## CSS Values 4
+
+What the browsers do otherwise than the Working Draft of Mar 12 2024, in math functions. Chromium 159.0.8154.112, Firefox 162.0.2 and WebKit 2413 ran the page of `tests/profiles/css/values` on Jan 1 2027. A value is in `text-indent`, where nothing else is said, and the question stands in parentheses behind the section. What all three do against the text is in `DIFFERENCES.md`.
+
+| Case | What the text says | Chromium | Firefox | WebKit | Not yet here |
+|---|---|---|---|---|---|
+| – | `1px * 2em / 1px` is a product with its dimensions sorted, `calc(2em * 1px / 1px)` (§10.13; specified, `calc(1px * (2em / 1px))`) | keeps the order and the parentheses of the source, `calc(1px * (2em / 1px))` | as the text says | as the text says | `chromium` |
+| – | Units that divide each other are gone once all of them can be computed, `calc(2px)` (§10.10.1, 9.4; specified, `calc(1px * 2px / 1px)`) | stays `calc((1px * 2px) / 1px)` until it is computed | as the text says | as the text says | `chromium` |
+| – | `min()` and `max()` combine arguments of one unit, `min(1px, 3em)` (§10.10.1, 5.1.1; specified, `min(1px, 2px, 3em)`) | not while another unit is there | not while another unit is there | as the text says | `chromium`, `firefox` |
+| – | The same for a unit that is relative, `calc(1em)` (specified, `min(1em, 2em)`) | stays `min(1em, 2em)` | as the text says | as the text says | `chromium` |
+| – | The other functions wait until their arguments have a canonical unit, “with enough information to compute the operation” (§10.10.1, 4; specified, `mod(5em, 3em)`, `hypot(3em, 4em)`, `round(5em, 2em)`) | as the text says | computes them in `em`: `calc(2em)`, `calc(5em)`, `calc(6em)` | as the text says | `firefox` |
+| – | `abs()` is one of them (specified, `abs(-5em)`) | as the text says | `calc(5em)` | `calc(5em)` | `firefox`, `webkit` |
+| – | A percentage that could be one of something negative blocks a function (§10.10.1, note behind 4; computed, `max(10%, 20%)`, `abs(10%)`) | `20%`, `10%` | `max(10%, 20%)`, `10%` | as the text says | `chromium`, `firefox` |
+| – | `round()` leaves out `nearest`, which is what it is without a strategy (specified, `round(nearest, 5em, 2px)`). The text doesn't say whether it is written | `round(5em, 2px)` | `round(5em, 2px)` | `round(nearest, 5em, 2px)` | `webkit` |
+| – | A subtracted function is subtracted again, `calc(1px - min(1em, 1px))` (§10.13; specified) | as the text says | `calc(1px + max(-1em, -1px))` | as the text says | `firefox` |
+| – | A tangent at its asymptote is best ±∞ (§10.4.1; factors, `tan(90deg)`, `tan(270deg)`) | as the text says | −22877300, −83858300: it computes in radians | as the text says | `firefox` |
+| – | Sines of multiples of 90deg (factors, `sin(180deg)`, `cos(90deg)`): 0 | 0 | −8.74228e−8, −4.37114e−8 | 0; but `1 / sin(180deg)` is 8165619676597685 | `firefox`, `webkit` |
+| – | `log(8, 1)` is NaN, “if B is 1 or negative” (§10.5.1; factors) | as the text says | ∞ | ∞ | `firefox`, `webkit` |
+| – | `pow(1, infinity)` is NaN (§10.5.1, the second table; factors) | as the text says | 1 | 1 | `firefox`, `webkit` |
+| – | An infinite length is the largest one that is supported (§10.12; computed, `calc(1px * infinity)`) | 3.35544e+07px | 3.40282e38px | 33554428px | `firefox` |
+| – | The same in a sum with a percentage (computed, `calc(1% + 1px * infinity)`): `infinity` stays, since a sum isn't clamped | `calc(1% + 3.40282e+38px)` | `calc(1% + 3.40282e38px)` | as the text says | `chromium`, `firefox` |
+| – | How many digits a number has, and how a large one is written, is left open (computed, `calc(1px * pi)`, `1e-7px`, `1234567.89px`) | 3.14159, `1e-07`, `1.23457e+06` | 3.14159, `1e-7`, 1234570 | 3.141593, 0, 1234567.875 | `firefox`, `webkit` |
+| – | Interpolation between a length and an infinite one, which is computed as the largest one (between, `10px` to `calc(infinity * 1px)` at 0) | 0px | as the text says | as the text says | `chromium` |
+| – | A border of 2.999px is rounded down to 2px (§6.2; others) | as the text says | 3px | as the text says | `firefox` |
+
 ## CSS Color 4
 
 What the browsers do otherwise than the Candidate Recommendation Draft of Dec 17 2026. The same three ran `tests/profiles/svg/colors` and `colors-2` on Dec 31 2026.

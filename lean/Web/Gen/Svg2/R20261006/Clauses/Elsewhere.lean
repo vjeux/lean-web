@@ -525,7 +525,7 @@ def «TheDecodedImageOf» : Alg :=
                 [
                   .field (.var n%"resource") n%"body",
                   .call n%"TheMIMETypeOf" [.var n%"resource"],
-                  .field (.var n%"resource") n%"response URL"]),
+                  .call n%"URLOfAResponse" [.var n%"resource"]]),
             .set 0x0202 (.field (.var n%"document") n%"processing mode") (.var n%"mode"),
             .return_ 0x0203 (.record n%"Record" [n%"document"] [.var n%"document"])] [],
         .let_ 0x03 n%"media" (.call n%"TheMediaDataOf" [.var n%"resource"]),

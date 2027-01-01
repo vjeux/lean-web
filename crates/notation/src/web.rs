@@ -73,6 +73,7 @@ mod back;
 mod declared;
 mod ends;
 mod fields;
+mod grammars;
 mod kinds;
 mod names;
 mod outside;
@@ -150,6 +151,8 @@ const OPEN: &[&str] = &[
     "underspecified",
     // WebGPU §4.3, §17.2.1, §22.3 and §10.2.1.
     "optimal for displaying WebGPU canvases on this system",
+    // CSS Values 4 §6.2.
+    "it is recommended ",
     "to some uniform precision",
     "be any one of the items",
     "result from the implementation of",
@@ -3527,6 +3530,14 @@ fn check(library: &Library, names: &[&str], what: Show) -> Result<bool> {
             }
         }
     }
+    // Then what several texts say together.
+    if what == Show::Lists && library.webs.iter().any(|web| web.name == grammars::TEXT) {
+        let (path, text) = grammars::file(library)?;
+        if !std::fs::read_to_string(&path).is_ok_and(|old| old == text) {
+            edition::write(&path, &text)?;
+            println!("wrote {}", path.display());
+        }
+    }
     // What needs nothing of each other goes beside each other. The operations that nobody calls need the words and the names.
     let (words, defined, calls) = std::thread::scope(|scope| {
         let words = scope.spawn(|| vocabulary(library));
@@ -3600,7 +3611,7 @@ impl Compared<'_> {
             for entry in &section.entries {
                 let is_data = entry.source == Source::Data;
                 ensure!(
-                    !is_data || section.name == tables::FILE,
+                    !is_data || section.name == tables::FILE || section.name == grammars::FILE,
                     "{name}/{} has a table of the page",
                     section.name
                 );
@@ -3673,6 +3684,9 @@ impl Compared<'_> {
             passed.iter().for_each(|message| say!("{name}: {message}"));
             wrong += passed.len();
             files.push((web.data.join("dictionary.txt"), back.dictionary.show()));
+        }
+        if name == grammars::TEXT {
+            files.push(grammars::file(library)?);
         }
         if let Some(page) = page {
             let forms = tables::forms(web, page).with_context(|| format!("in {name}"))?;

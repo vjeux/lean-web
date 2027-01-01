@@ -5,3 +5,272 @@
 # In a web standard these words of the notation call what the Infra Standard defines (spec-data/infra/): x[i] is ItemAt, set x[i] = v is
 # SetItemAt, x contains i is IsAnItemOf, #isEmpty(x) is HasNoItems, #listLength(x) is SizeOf, #copy(x) is CloneOf, #remove(i, x) is
 # RemoveItem, and for each (k, v) in x goes through PairsOf(x).
+
+[expr]
+$a
+  the ⟦string⟧(infra#string) $a
+$a.[[Realm]].[[HostDefined]]
+  $a's ⟦relevant settings object⟧(html#relevant-settings-object)
+$a.[[initiator type]]
+  $a's ⟦initiator type⟧(fetch#request-initiator-type)
+$a.[[location]]
+  $a's ⟦location⟧(cssom-1#concept-css-style-sheet-location)
+$a.[[mode]]
+  $a's ⟦mode⟧(fetch#concept-request-mode)
+$a.[[origin-clean flag]]
+  $a's ⟦origin-clean flag⟧(cssom-1#concept-css-style-sheet-origin-clean-flag)
+$a.[[referrer]]
+  $a's ⟦referrer⟧(fetch#concept-request-referrer)
+« »
+  an empty list
+
+[cond]
+$a is $b
+  $a is $b
+$a is true
+  $a is set
+
+[step]
+$a; $b
+  $a, then $b
+perform SerializeACalculationTree($a)
+  ⟦serialize⟧(#serialize-a-calculation-tree) $a
+return $a
+  return $a
+set $a = $b
+  set $a to $b
+set $b = Appended($b, $a)
+  $a and append the result to $b
+  append $a to $b
+
+[line]
+assert $a is an operator node
+  At this point, $a is an ⟦operator node⟧(#calculation-tree-operator-nodes).
+assert $a.[[value]] >= 0
+  Assert: $a is non-negative.
+else
+  ↪ any other ⟦math function⟧(#math-function)
+  ↪ anything else
+else $a
+  Otherwise, $a.
+else if #listLength(position) = 2 then
+  ↪ If two components are specified:
+else if #listLength(position) = 4 then
+  ↪ If four components are specified:
+else if IsANegativeNumericValue($a) is true then set $c = Appended(Appended($c, $b), SerializeACalculationTree(ANumericValue(- $a.[[value]], $a.[[unit]])))
+  If $a is a negative numeric value, append $b to $c, then serialize the negation of $a as normal and append the result to $c.
+else if TheBaseTypeOfATerminalValue(value) is "angle" then
+  ↪ ⟦<angle>⟧(#angle-value)
+else if TheBaseTypeOfATerminalValue(value) is "flex" then
+  ↪ ⟦<flex>⟧(css-grid-2#typedef-flex)
+else if TheBaseTypeOfATerminalValue(value) is "frequency" then
+  ↪ ⟦<frequency>⟧(#frequency-value)
+else if TheBaseTypeOfATerminalValue(value) is "length" then
+  ↪ ⟦<length>⟧(#length-value)
+else if TheBaseTypeOfATerminalValue(value) is "resolution" then
+  ↪ ⟦<resolution>⟧(#resolution-value)
+else if TheBaseTypeOfATerminalValue(value) is "time" then
+  ↪ ⟦<time>⟧(#time-value)
+else if value.[[type]] is "ident-token" then
+  ↪ ⟦<calc-keyword>⟧(#typedef-calc-keyword)
+else if value.[[type]] is "percentage-token" then
+  ↪ ⟦<percentage>⟧(#percentage-value)
+else let $b = #stringConcat(fn.[[name]], $a)
+  Otherwise, let _$b_ be a string initially containing the name of the root node, lowercased (such as *"sin"* or *"max"*), followed by a $a (open parenthesis).
+else return ACSSType($a)
+  Otherwise, the ⟦type⟧(css-typed-om-1#cssnumericvalue-type) is «[ $a → 1 ]».
+else set $a = AnOperatorNode("sum", TheValueItemsOf($a))
+  Otherwise, replace $a with a Sum node containing the value items of $a as its children.
+for each $a in TheChildrenBeyondTheFirst(sorted, s)
+  ⟦For each⟧(infra#list-iterate) _$a_ of _root_ beyond the first:
+for each $b in $a.[[children]]
+  ⟦For each⟧(infra#list-iterate) node _$b_ of $a's children:
+for each $b in TheLeafNodesOf($a)
+  For every leaf node _$b_ in $a:
+for each one in $a do #append(one, $b)
+  If $a still contains any items, append them to $b in the same order.
+for each one in TheDimensionsByTheirUnits($a) do #remove(one, $a); #append(one, $b)
+  If $a contains any dimensions, remove them from $a, sort them by their units, ordered ⟦ASCII case-insensitively⟧(infra#ascii-case-insensitive), and append them to $b.
+for each run in TheRunsOfAProductIn($a)
+  For every consecutive run of value items in $a separated by *"\*"* or *"/"* operators:
+if #listLength($a) = 1 then set $a = $a[0]
+  If $a has only one item, and it is a Product node or a parenthesized ⟦simple block⟧(css-syntax-3#simple-block), replace $a with that item.
+if #listLength($a.[[children]]) = 1 then return $a.[[children]][0]
+  If $a has only a single child at this point, return the child.
+  If $a has only one child, return the child.
+if #listLength(position) = 1 then
+  ↪ If only one component is specified:
+if $a is a CSS function and IsAMathFunction($a.[[name]]) is true then set values = WithInThePlaceOfALeaf(values, $a, TheInternalRepresentationOf($a))
+  If $a is a ⟦math function⟧(#math-function), replace $a with the ⟦internal representation⟧(css-typed-om-1#css-internal-representation) of that math function.
+if $a is a numeric value and stage is not ~specified~ then return SerializeANumericValue(ClampedToTheRange($a, null, range))
+  If the root of the ⟦calculation tree⟧(#calculation-tree) $a represents is a numeric value (number, percentage, or dimension), and the serialization being produced is of a ⟦computed value⟧(css-cascade-5#computed-value) or later, then clamp the value to the range allowed for its context (if necessary), then serialize the value as normal and return the result.
+if $a is not an operator node then
+  If $a is any other leaf node (not an operator node):
+if $a is not an operator node then return SerializeALeaf($a)
+  If $a is a numeric value, or a ⟦non-math function⟧(#math-function), serialize $a per the normal rules for it and return the result.
+if $a is present then set $a = Appended($a, SerializeACalculationTree(sorted[0]))
+  ⟦Serialize⟧(#serialize-a-calculation-tree) _root_'s first child, and append it to $a.
+if $a then $b
+  If $a, $b.
+if $a.[[percent hint]] is not null and $b.[[percent hint]] is not null and $a.[[percent hint]] is not $b.[[percent hint]] then return ~failure~
+  If both $a and $b have different non-null ⟦percent hints⟧(css-typed-om-1#cssnumericvalue-percent-hint), they can't be made consistent. Return failure.
+if $a.[[percent hint]] is null then set $a.[[percent hint]] = $b.[[percent hint]]
+  If $a has a null ⟦percent hint⟧(css-typed-om-1#cssnumericvalue-percent-hint) set $a's percent hint to $b's percent hint.
+if $a.[[unit]] is not "" then let one = ANumericValue(1𝔽, $a.[[unit]])
+  Create a numeric value in the ⟦canonical unit⟧(#canonical-unit) for $a's type (such as ⟦px⟧(#px) for ⟦<length>⟧(#length-value)), with a value of 1.
+if $a.[[unit]] is not "" then set $c = Appended($c, $b)
+  If $a's ⟦type⟧(css-typed-om-1#cssnumericvalue-type) is anything other than «[ ]» (empty, representing a ⟦<number>⟧(#number-value)), append $b to $c.
+if $a.[[value]] > 0 and TheNumberOfDevicePixelsIn($a) < 1 then return InDevicePixels(1)
+  If $a is greater than zero, but less than 1 ⟦device pixel⟧(#device-pixel), round $a up to 1 device pixel.
+if $b is present then return Appended($b, $a)
+  Finally, append $a to $b and return it.
+if AsciiLowercase(function.[[name]]) is "calc" then
+  ⟦Math functions⟧(#math-function) are turned into ⟦calculation trees⟧(#calculation-tree) depending on the function: ↪ calc()
+if CanItBeComputedWith($a, known) is true and $b.[[children]] contains $a and #listLength(TheChildrenWithTheUnitOf($a, $b.[[children]], known)) > 1 then let same = TheChildrenWithTheUnitOf($a, $b.[[children]], known); set $b = WithOtherChildren($b, WithOneInThePlaceOf($b.[[children]], same, CombinedBy($b, same)))
+  If $a is a numeric value with enough information to compare magnitudes with another child of the same unit (see note in previous step), and there are other children of $b that are numeric values with the same unit, combine all such children with the appropriate operator per $b, and replace $a with the result, removing all other child nodes involved.
+if IsACalcKeywordThatCanBeResolved($a) is true then return SimplifyACalculationTree(TheValueOfACalcKeyword($a), known)
+  If $a is a ⟦<calc-keyword>⟧(#typedef-calc-keyword) that can be resolved, return what it resolves to, ⟦simplified⟧(#simplify-a-calculation-tree).
+if IsACalcOperatorNode($a) is false and CanItBeComputed($a, known) is true then return TheResultOfTheOperation($a)
+  If $a is an ⟦operator node⟧(#calculation-tree-operator-nodes) that's not one of the ⟦calc-operator nodes⟧(#calculation-tree-calc-operator-nodes), and all of its ⟦calculation⟧(#calc-calculation) children are numeric values with enough information to compute the operation $a represents, return the result of running $a's operation using its children, expressed in the result's ⟦canonical unit⟧(#canonical-unit).
+if IsACalcOperatorNode($a) is false then return SerializeAMathFunction($a, ~specified~, null)
+  If $a is anything but a Sum, Negate, Product, or Invert node, ⟦serialize a math function⟧(#serialize-a-math-function) for the function corresponding to the node type, treating the node's children as the function's comma-separated ⟦calculation⟧(#calc-calculation) arguments, and return the result.
+if IsANumericValue($a) is true and CanItBeConvertedToTheCanonicalUnit($a, known) is true then return ConvertedToTheCanonicalUnit($a, known)
+  If $a is a dimension that is not expressed in its ⟦canonical unit⟧(#canonical-unit), and there is enough information available to convert it to the canonical unit, do so, and return the value.
+if IsANumericValue($a) is true and CanThePercentageBeResolved($a, known) is true then return ThePercentageResolved($a, known)
+  If $a is a percentage that will be resolved against another value, and there is enough information available to resolve it, do so, and express the resulting numeric value in the appropriate ⟦canonical unit⟧(#canonical-unit).
+if IsANumericValue($a) is true or IsACalcKeywordThatCanBeResolved($a) is true then
+  If $a is a numeric value:
+if IsANumericValue($a.[[children]][0]) is true and $a.[[children]][0].[[unit]] is "" then return ANumericValue(1𝔽 / $a.[[children]][0].[[value]], "")
+  If $a's child is a number (not a percentage or dimension) return the reciprocal of the child's value.
+if IsANumericValue($a.[[children]][0]) is true then return ANumericValue(0𝔽 - $a.[[children]][0].[[value]], $a.[[children]][0].[[unit]])
+  If $a's child is a numeric value, return an equivalent numeric value, but with the value negated (0 - value).
+if IsAParenthesizedBlock($a) is true then set values = WithInThePlaceOfALeaf(values, $a, ParseACalculation($a.[[value]]))
+  If $a is a parenthesized ⟦simple block⟧(css-syntax-3#simple-block), replace $a with the result of ⟦parsing a calculation⟧(#parse-a-calculation) from $a's contents.
+if IsAnIntegerNumberOfDevicePixels($a) is true then return $a
+  If $a is an integer number of ⟦device pixels⟧(#device-pixel), do nothing.
+if IsInfiniteOrNaN($a) is true then
+  If $a represents an infinite or NaN value:
+if IsTheOperatorNode($a, "invert") is true then
+  If $a is an Invert node:
+if IsTheOperatorNode($a, "invert") is true then return ConcatenationOf(« $b, SerializeACalculationTree($a.[[children]][0]), $c »)
+  If $a is an Invert node, let _s_ be a ⟦string⟧(infra#string) initially containing $b. ⟦Serialize⟧(#serialize-a-calculation-tree) $a's child, and append it to _s_. Append $c to _s_, then return it.
+if IsTheOperatorNode($a, "invert") is true then set $c = Appended(Appended($c, $b), SerializeACalculationTree($a.[[children]][0]))
+  If $a is an Invert node, append $b to $c, then ⟦serialize⟧(#serialize-a-calculation-tree) the Invert's child and append the result to $c.
+if IsTheOperatorNode($a, "min") is true or IsTheOperatorNode($a, "max") is true then
+  If $a is a Min or Max node, attempt to partially simplify it:
+if IsTheOperatorNode($a, "negate") is true then
+  If $a is a Negate node:
+if IsTheOperatorNode($a, "negate") is true then return ConcatenationOf(« $b, SerializeACalculationTree($a.[[children]][0]), $c »)
+  If $a is a Negate node, let _s_ be a ⟦string⟧(infra#string) initially containing $b. ⟦Serialize⟧(#serialize-a-calculation-tree) $a's child, and append it to _s_. Append $c to _s_, then return it.
+if IsTheOperatorNode($a, "negate") is true then set $c = Appended(Appended($c, $b), SerializeACalculationTree($a.[[children]][0]))
+  If $a is a Negate node, append $b to $c, then ⟦serialize⟧(#serialize-a-calculation-tree) the Negate's child and append the result to $c.
+if IsTheOperatorNode($a, "product") is true then
+  If $a is a Product node:
+if IsTheOperatorNode($a, "product") is true then let $c = $b
+  If $a is a Product node, let _$c_ be a ⟦string⟧(infra#string) initially containing $b.
+if IsTheOperatorNode($a, "sum") is true then
+  If $a is a Sum node:
+if IsTheOperatorNode($a, "sum") is true then let $c = $b
+  If $a is a Sum node, let _$c_ be a ⟦string⟧(infra#string) initially containing $b.
+if IsTheOperatorNode($a.[[children]][0], "invert") is true then return $a.[[children]][0].[[children]][0]
+  If $a's child is an Invert node, return the child's child.
+if IsTheOperatorNode($a.[[children]][0], "negate") is true then return $a.[[children]][0].[[children]][0]
+  If $a's child is a Negate node, return the child's child.
+if TheNumberOfDevicePixelsIn($a) > 1 then return InDevicePixels(#floor(TheNumberOfDevicePixelsIn($a))) else return $a
+  If $a is greater than 1 ⟦device pixel⟧(#device-pixel), round it down to the nearest integer number of device pixels.
+if TheNumericValueOfALeaf(root, known) is not null then return TheNumericValueOfALeaf(root, known)
+  If there is enough information available to determine its numeric value, return its value, expressed in the value's ⟦canonical unit⟧(#canonical-unit).
+if TheProductOfTheChildren($a.[[children]], known) is not null then return TheProductOfTheChildren($a.[[children]], known)
+  If $a contains only numeric values and/or Invert nodes containing numeric values, and ⟦multiplying the types⟧(css-typed-om-1#cssnumericvalue-multiply-two-types) of all the children (noting that the type of an Invert node is the ⟦inverse⟧(css-typed-om-1#cssnumericvalue-invert-a-type) of its child's type) results in a type that ⟦matches⟧(css-typed-om-1#cssnumericvalue-match) any of the types that a ⟦math function⟧(#math-function) can resolve to, return the result of multiplying all the values of the children (noting that the value of an Invert node is the reciprocal of its child's value), expressed in the result's ⟦canonical unit⟧(#canonical-unit).
+if TheSumMultipliedOut($a.[[children]]) is not null then return TheSumMultipliedOut($a.[[children]])
+  If $a contains only two children, one of which is a number (not a percentage or dimension) and the other of which is a Sum whose children are all numeric values, multiply all of the Sum's children by the number, then return the Sum.
+if fn is not an operator node or IsACalcOperatorNode(fn) is true then let $b = $a
+  If the ⟦calculation tree's⟧(#calculation-tree) root node is a numeric value, or a ⟦calc-operator node⟧(#calculation-tree-calc-operator-nodes), let _$b_ be a string initially containing $a.
+if fn.[[unit]] is not "" then set $a = Appended($a, SerializeANumericValue(one))
+  Serialize this numeric value and append it to $a.
+if known.[[percentages]] is not one of (null, ~unknown~) then return ThePercentageAsTheOtherType(known.[[percentages]])
+  If, in the context in which the ⟦math function⟧(#math-function) containing this ⟦calculation⟧(#calc-calculation) is placed, ⟦<percentage>⟧(#percentage-value)s are resolved relative to another type of value (such as in ⟦width⟧(css-sizing-3#propdef-width), where <percentage> is resolved against a ⟦<length>⟧(#length-value)), and that other type is not ⟦<number>⟧(#number-value), the ⟦type⟧(css-typed-om-1#cssnumericvalue-type) is determined as the other type, but with a ⟦percent hint⟧(css-typed-om-1#cssnumericvalue-percent-hint) set to that other type.
+if some one in $a satisfies (IsANumericValueWith(one, "") is true) then let number = the one in $a satisfying (IsANumericValueWith(one, "") is true); #remove(number, $a); #append(number, $b)
+  If $a contains a number, remove it from $a and append it to $b.
+if some one in $a satisfies (IsANumericValueWith(one, "%") is true) then let percentage = the one in $a satisfying (IsANumericValueWith(one, "%") is true); #remove(percentage, $a); #append(percentage, $b)
+  If $a contains a percentage, remove it from $a and append it to $b.
+if value.[[type]] is "number-token" then
+  Anything else is a terminal value, whose ⟦type⟧(css-typed-om-1#cssnumericvalue-type) is determined based on its CSS type. (Unless otherwise specified, the type's associated ⟦percent hint⟧(css-typed-om-1#cssnumericvalue-percent-hint) is null.) ↪ ⟦<number>⟧(#number-value) ↪ ⟦<integer>⟧(#integer-value)
+if values is a List then
+  Collect children into Sum and Negate nodes.
+let $a = tree
+  Let _$a_ be the root node of the ⟦calculation tree⟧(#calculation-tree).
+let $b = $a
+  Let _$b_ be $a.
+let $f = request { [[URL]]: $a, [[destination]]: $b, [[mode]]: $c, [[origin]]: $d.[[origin]].(), [[credentials mode]]: $e, [[use-URL-credentials flag]]: true, [[client]]: $d, [[referrer]]: $d.[[API base URL]].() }
+  Let _$f_ be a new ⟦request⟧(fetch#concept-request) whose ⟦url⟧(fetch#concept-request-url) is $a, whose ⟦destination⟧(fetch#concept-request-destination) is $b, ⟦mode⟧(fetch#concept-request-mode) is $c, ⟦origin⟧(fetch#concept-request-origin) is $d's ⟦origin⟧(html#concept-settings-object-origin), ⟦credentials mode⟧(fetch#concept-request-credentials-mode) is $e, ⟦use-url-credentials flag⟧(fetch#concept-request-use-url-credentials-flag) is set, ⟦client⟧(fetch#concept-request-client) is $d, and whose ⟦referrer⟧(fetch#concept-request-referrer) is $d's ⟦API base URL⟧(html#api-base-url).
+let base = $b.[[stylesheet base URL]]; if $a is null then set $a = $c.[[API base URL]].()
+  Let $a be $b's ⟦stylesheet base URL⟧(cssom-1#concept-css-style-sheet-stylesheet-base-url) if it is not null, otherwise $c's ⟦API base URL⟧(html#api-base-url).
+let items = WithANodeBehindEach(run, <U+002F SOLIDUS>, "invert")
+  For each *"/"* operator in the run, replace its right-hand value item _rhs_ with an Invert node containing _rhs_ as its child.
+let parsedUrl = URLParser(TheStringOfAURLValue($b), $c); if $a is ~failure~ then return ~unused~
+  Let $a be the result of the ⟦URL parser⟧(url#concept-url-parser) steps with $b's ⟦url⟧(url#concept-url) and $c. If the algorithm returns an error, return.
+let results = TheChildrenSerialized(fn)
+  For each child of the root node, ⟦serialize the calculation tree⟧(#serialize-a-calculation-tree).
+let sorted = SortACalculationsChildren(#copy(root.[[children]]))
+  ⟦Sort root's children⟧(#sort-a-calculations-children).
+note "a tree"
+  At this point _values_ is a tree of Sum, Product, Negate, and Invert nodes, with other types of values at the leaf nodes.
+note "done"
+  Return the value.
+note "numbers, percentages and px among them"
+  (E.g. combine numbers, combine percentages, combine px values, etc.)
+note "the two steps under it"
+  Collect children into Product and Invert nodes.
+  Process the leaf nodes.
+perform ApplyTheURLRequestModifierStepsOf(urlValue, req)
+  Apply any ⟦URL request modifier steps⟧(=url-request-modifier-steps) that apply to this request.
+perform Fetch($a, null, null, null, null, null, $b)
+  ⟦Fetch⟧(fetch#concept-fetch) $a, with ⟦processresponseconsumebody⟧(fetch#process-response-end-of-body) set to $b.
+return $a
+  Return $a.
+return ACSSType($a)
+  the ⟦type⟧(css-typed-om-1#cssnumericvalue-type) is «[ $a → 1 ]»
+return ACSSType(null)
+  the ⟦type⟧(css-typed-om-1#cssnumericvalue-type) is «[ ]» (empty map)
+return ParseACalculation(function.[[value]])
+  The ⟦internal representation⟧(css-typed-om-1#css-internal-representation) of a ⟦calc()⟧(#funcdef-calc) function is the result of ⟦parsing a calculation⟧(#parse-a-calculation) from its argument.
+return SimplifyACalculationTree($a, NothingIsKnown())
+  Return the result of ⟦simplifying a calculation tree⟧(#simplify-a-calculation-tree) from $a.
+return TheFourComponentsSerialized(position)
+  • Keywords and offsets are both serialized. • Components are serialized horizontal first, then vertical.
+return TheOperatorNodeFor(function)
+  The ⟦internal representation⟧(css-typed-om-1#css-internal-representation) is an ⟦operator node⟧(#calculation-tree-operator-nodes) with the same name as the function, whose children are the result of ⟦parsing a calculation⟧(#parse-a-calculation) from each of the function's arguments, in the order they appear.
+return TheTwoComponentsSerialized(WithTheImpliedCenter(position))
+  • The implied ⟦center⟧(css-backgrounds#valdef-background-position-center) keyword is added, and a 2-component value is serialized.
+return TheTwoComponentsSerialized(position)
+  • Keywords are serialized as keywords. • ⟦<length-percentage>⟧(#typedef-length-percentage)s are serialized as <length-percentage>s. • Components are serialized horizontal first, then vertical.
+return TheTypeOfACalcKeyword(value)
+  the ⟦type⟧(css-typed-om-1#cssnumericvalue-type) is as defined by the keyword
+return ~failure~
+  The ⟦calculation's⟧(#calc-calculation) type is failure.
+set $a = Appended($a, TheKeywordFor(fn))
+  Serialize the keyword ⟦infinity⟧(#valdef-calc-infinity), ⟦-infinity⟧(#valdef-calc--infinity), or ⟦NaN⟧(#valdef-calc-nan), as appropriate to represent the value, and append it to $a.
+set $a = TheItemsOfACalculation($a)
+  An item in $a is an “operator” if it's a ⟦<delim-token>⟧(css-syntax-3#typedef-delim-token) with the value *"+"*, *"-"*, *"\*"*, or *"/"*. Otherwise, it's a “value”.
+set $a = WithANodeBehindEach($a, <U+002D HYPHEN-MINUS>, "negate")
+  For each *"-"* operator item in $a, replace its right-hand value item _rhs_ with a Negate node containing _rhs_ as its child.
+set $a = WithItsChildrenSimplified($a, known)
+  ⟦Simplify⟧(#simplify-a-calculation-tree) all the ⟦calculation⟧(#calc-calculation) children of $a.
+set $a = WithOtherChildren($a, WithOneForEachUnit($a.[[children]]))
+  For each set of $a's children that are numeric values with identical units, remove those children and replace them with a single numeric value containing the sum of the removed nodes, and with the same unit.
+set $a = WithOtherChildren($a, WithOneNumberForAll($a.[[children]]))
+  If $a has multiple children that are numbers (not percentages or dimensions), remove them and replace them with a single number containing the product of the removed nodes.
+set $a = WithOtherChildren($a, WithTheChildrenOfTheSame($a))
+  For each of $a's children that are Product nodes, replace them with their children.
+  For each of $a's children that are Sum nodes, replace them with their children.
+set $a = all one in $a satisfying (one.[[type]] is not "whitespace-token")
+  Discard any ⟦<whitespace-token>⟧(css-syntax-3#typedef-whitespace-token)s from $a.
+set $b = Appended($b, $a)
+  Append $a (close parenthesis) to $b.
+set $b = Appended($b, Concatenate(results, $a))
+  ⟦Concatenate⟧(infra#string-concatenate) all of the results using $a (comma followed by space), then append the result to $b.
+set results = WithoutTheirParentheses(results)
+  If a result of this serialization starts with a *"("* (open parenthesis) and ends with a *")"* (close parenthesis), remove those characters from the result.
+set values = WithInThePlaceOfARun(values, run, AnOperatorNode("product", TheValueItemsOf(items)))
+  Replace the entire run with a Product node containing the value items of the run as its children.

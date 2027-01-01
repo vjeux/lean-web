@@ -1,6 +1,23 @@
 # The tables of this text, row by row: those of its properties, attributes and elements, and those that its phrasebook asks for (docs/notation.md, "Tables of a fixed form").
 # `notation web lists` writes them from the page, and `gen --check` compares them with it.
 
+data css-transforms-2-productions: what the text says of each in its table
+
+  table css-transforms-2-productions ("Id", "Name", "Definition")
+    "funcdef-scale" => "scale()" => "scale( [ <number> | <percentage> ]#{1,2} )"
+    "funcdef-scalex" => "scaleX()" => "scaleX( [ <number> | <percentage> ] )"
+    "funcdef-scaley" => "scaleY()" => "scaleY( [ <number> | <percentage> ] )"
+    "funcdef-matrix3d" => "matrix3d()" => "matrix3d( <number>#{16} )"
+    "funcdef-translate3d" => "translate3d()" => "translate3d( <length-percentage> , <length-percentage> , <length> )"
+    "funcdef-translatez" => "translateZ()" => "translateZ( <length> )"
+    "funcdef-scale3d" => "scale3d()" => "scale3d( [ <number> | <percentage> ]#{3} )"
+    "funcdef-scalez" => "scaleZ()" => "scaleZ( [ <number> | <percentage> ] )"
+    "funcdef-rotate3d" => "rotate3d()" => "rotate3d( <number> , <number> , <number> , [ <angle> | <zero> ] )"
+    "funcdef-rotatex" => "rotateX()" => "rotateX( [ <angle> | <zero> ] )"
+    "funcdef-rotatey" => "rotateY()" => "rotateY( [ <angle> | <zero> ] )"
+    "funcdef-rotatez" => "rotateZ()" => "rotateZ( [ <angle> | <zero> ] )"
+    "funcdef-perspective" => "perspective()" => "perspective( <length [0,∞]> | none )"
+
 data css-transforms-2-properties: what the text says of each in its table
 
   table css-transforms-2-properties ("Id", "Name", "Value", "Initial", "Applies to", "Inherited", "Percentages", "Computed value", "Used value", "Canonical order", "Animation type")

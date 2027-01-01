@@ -1,0 +1,21 @@
+# The words of CSS Values 4. The words every web standard uses are in the phrasebook of the Infra Standard.
+#
+# What stands for a value is said at the head of `matching.notation`, a grammar in `syntax.notation`, a calculation tree and what is known about its context in `calculations.notation`, and a type of a
+# calculation in `types.notation`.
+
+[definitions]
+math-function: condition IsAMathFunction(name)
+calculation-tree-operator-nodes: thing operator node
+calculation-tree-calc-operator-nodes: condition IsACalcOperatorNode(node)
+canonical-unit: nothing
+parse-a-calculation: operation ParseACalculation(values)
+calculation-tree+1: operation TheInternalRepresentationOf(function)
+simplify-a-calculation-tree: operation SimplifyACalculationTree(root, known)
+serialize-a-math-function: operation SerializeAMathFunction(fn, stage, range)
+serialize-a-calculation-tree: operation SerializeACalculationTree(tree)
+sort-a-calculations-children: operation SortACalculationsChildren(nodes)
+css-make-a-type-consistent: operation MakeATypeConsistent(base, input)
+calc-type-checking/1: operation TheTypeOfATerminalValue(value, known)
+position-serialization+1: operation SerializeTheSpecifiedValueOfAPosition(position)
+snap-a-length-as-a-border-width: operation SnapALengthAsABorderWidth(len)
+fetch-a-style-resource: operation FetchAStyleResource(urlValue, sheet, destination, corsMode, processResponse)

@@ -4,7 +4,9 @@
 data css-animations-2-productions: what the text says of each in its table
 
   table css-animations-2-productions ("Id", "Name", "Definition")
+    "typedef-single-animation-composition" => "<single-animation-composition>" => "replace | add | accumulate"
     "typedef-single-animation-timeline" => "<single-animation-timeline>" => "auto | none | <custom-ident> | <scroll()> | <view()>"
+    "typedef-single-animation" => "<single-animation>" => "<'animation-duration'> || <easing-function> || <'animation-delay'> || <single-animation-iteration-count> || <single-animation-direction> || <single-animation-fill-mode> || <single-animation-play-state> || [ none | <keyframes-name> ] || <single-animation-timeline>"
 
 data css-animations-2-properties: what the text says of each in its table
 

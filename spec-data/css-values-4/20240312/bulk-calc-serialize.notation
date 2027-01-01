@@ -1,0 +1,57 @@
+clause serialize-a-math-function: To serialize a math function _fn_:
+
+  operation SerializeAMathFunction(fn, stage, range)
+    if fn is a numeric value and stage is not ~specified~ then return SerializeANumericValue(ClampedToTheRange(fn, null, range))
+    if IsInfiniteOrNaN(fn) is true then
+      let s = "calc("
+      set s = Appended(s, TheKeywordFor(fn))
+      in one step
+        if fn.[[unit]] is not "" then set s = Appended(s, " * ")
+        if fn.[[unit]] is not "" then let one = ANumericValue(1𝔽, fn.[[unit]])
+        if fn.[[unit]] is not "" then set s = Appended(s, SerializeANumericValue(one))
+      return s
+    in one step
+      if fn is not an operator node or IsACalcOperatorNode(fn) is true then let s = "calc("
+      else let s = #stringConcat(fn.[[name]], "(")
+    in one step
+      let results = TheChildrenSerialized(fn)
+      set results = WithoutTheirParentheses(results)
+      set s = Appended(s, Concatenate(results, ", "))
+    set s = Appended(s, ")")
+    return s
+
+clause serialize-a-calculation-tree: To serialize a calculation tree:
+
+  operation SerializeACalculationTree(tree)
+    let root = tree
+    if root is not an operator node then return SerializeALeaf(root)
+    if IsACalcOperatorNode(root) is false then return SerializeAMathFunction(root, ~specified~, null)
+    if IsTheOperatorNode(root, "negate") is true then return ConcatenationOf(« "(-1 * ", SerializeACalculationTree(root.[[children]][0]), ")" »)
+    if IsTheOperatorNode(root, "invert") is true then return ConcatenationOf(« "(1 / ", SerializeACalculationTree(root.[[children]][0]), ")" »)
+    in one step
+      if IsTheOperatorNode(root, "sum") is true then let s = "("
+      let sorted = SortACalculationsChildren(#copy(root.[[children]]))
+      if s is present then set s = Appended(s, SerializeACalculationTree(sorted[0]))
+      for each child in TheChildrenBeyondTheFirst(sorted, s)
+        if IsTheOperatorNode(child, "negate") is true then set s = Appended(Appended(s, " - "), SerializeACalculationTree(child.[[children]][0]))
+        else if IsANegativeNumericValue(child) is true then set s = Appended(Appended(s, " - "), SerializeACalculationTree(ANumericValue(- child.[[value]], child.[[unit]])))
+        else set s = Appended(s, " + "); set s = Appended(s, SerializeACalculationTree(child))
+    if s is present then return Appended(s, ")")
+    in one step
+      if IsTheOperatorNode(root, "product") is true then let s = "("
+      let sorted = SortACalculationsChildren(#copy(root.[[children]]))
+      if s is present then set s = Appended(s, SerializeACalculationTree(sorted[0]))
+      for each child in TheChildrenBeyondTheFirst(sorted, s)
+        if IsTheOperatorNode(child, "invert") is true then set s = Appended(Appended(s, " / "), SerializeACalculationTree(child.[[children]][0]))
+        else set s = Appended(s, " * "); set s = Appended(s, SerializeACalculationTree(child))
+    if s is present then return Appended(s, ")")
+
+clause sort-a-calculations-children: To sort a calculation's children _nodes_:
+
+  operation SortACalculationsChildren(nodes)
+    let ret = « »
+    if some one in nodes satisfies (IsANumericValueWith(one, "") is true) then let number = the one in nodes satisfying (IsANumericValueWith(one, "") is true); #remove(number, nodes); #append(number, ret)
+    if some one in nodes satisfies (IsANumericValueWith(one, "%") is true) then let percentage = the one in nodes satisfying (IsANumericValueWith(one, "%") is true); #remove(percentage, nodes); #append(percentage, ret)
+    for each one in TheDimensionsByTheirUnits(nodes) do #remove(one, nodes); #append(one, ret)
+    for each one in nodes do #append(one, ret)
+    return ret

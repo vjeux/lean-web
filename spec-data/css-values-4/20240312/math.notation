@@ -1,0 +1,338 @@
+# The math functions (CSS Values 4, 10.2 to 10.8) on ECMA-262's Numbers: the text says that they follow IEEE-754, with its zeros, infinities and NaN. Their arguments come in one unit each, and what
+# they are given is a Number again. What a whole is from a top-level calculation on is in `calculations.notation`.
+
+prose math-function: The math functions (calc(), clamp(), sin(), and others defined in this chapter) allow numeric CSS values to be written as mathematical expressions.
+
+  operation IsAMathFunction(name)
+    if « "calc", "min", "max", "clamp", "round", "mod", "rem", "sin", "cos", "tan", "asin", "acos", "atan", "atan2", "pow", "sqrt", "hypot", "log", "exp", "abs", "sign" » contains AsciiLowercase(name) then return true else return false
+
+prose calc-ieee: Any operation with at least one NaN argument produces NaN.
+
+  operation TheResultOfAMathFunction(name, numbers, strategy)
+    if some n in numbers satisfies (n is NaN𝔽) then return NaN𝔽
+    let A = numbers[0]
+    if name is "min" then return TheSmallestOf(numbers)
+    if name is "max" then return TheLargestOf(numbers)
+    if name is "round" then return Round(strategy, A, numbers[1])
+    if name is "mod" then return Modulus(A, numbers[1])
+    if name is "rem" then return Remainder(A, numbers[1])
+    if name is "hypot" then return TheLengthOfTheVectorWith(numbers)
+    if name is "abs" then return TheAbsoluteValue(A)
+    if name is "sign" then return TheSignOfANumber(A)
+    return TheResultOfAFunctionOfNumbers(name, numbers)
+
+helper calc-ieee: the functions whose arguments are numbers, angles in radians among them
+
+  operation TheResultOfAFunctionOfNumbers(name, numbers)
+    let A = numbers[0]
+    if name is "sin" then return TheSineOfANumber(A)
+    if name is "cos" then return TheCosineOfANumber(A)
+    if name is "tan" then return TheTangentOfANumber(A)
+    if name is "asin" then return TheInverseSineOfANumber(A)
+    if name is "acos" then return TheInverseCosineOfANumber(A)
+    if name is "atan" then return TheInverseTangentOfANumber(A)
+    if name is "atan2" then return TheAngleToThePoint(A, numbers[1])
+    if name is "pow" then return RaisedToThePower(A, numbers[1])
+    if name is "sqrt" then return TheSquareRootOfANumber(A)
+    if name is "exp" then return TheExponentialOfANumber(A)
+    assert name is "log"
+    if #listLength(numbers) > 1 then return TheLogarithmOfANumber(A, numbers[1])
+    return TheLogarithmOfANumber(A, null)
+
+# Zeros and signs (10.9.1).
+
+prose calc-ieee: When comparing 0⁺ and 0⁻, 0⁻ is less than 0⁺.
+
+  operation IsLessInACalculation(a, b)
+    if a is -0𝔽 and b is +0𝔽 or a < b then return true else return false
+
+helper calc-ieee: “the standard sign rules”: whether a Number has a minus in front, as 0⁻ has
+
+  operation HasAMinus(a)
+    if a is -0𝔽 or a < 0 then return true else return false
+
+# Comparing (10.2).
+
+prose funcdef-min: The min() or max() functions contain one or more comma-separated calculations, and represent the smallest (most negative) or largest (most positive) of them, respectively.
+
+  operation TheSmallestOf(numbers)
+    let smallest = numbers[0]
+    for each n in numbers
+      if IsLessInACalculation(n, smallest) is true then set smallest = n
+    return smallest
+
+prose funcdef-max: The min() or max() functions contain one or more comma-separated calculations, and represent the smallest (most negative) or largest (most positive) of them, respectively.
+
+  operation TheLargestOf(numbers)
+    let largest = numbers[0]
+    for each n in numbers
+      if IsLessInACalculation(largest, n) is true then set largest = n
+    return largest
+
+prose funcdef-clamp: The clamp() function takes three calculations—​a minimum value, a central value, and a maximum value—​and represents its central calculation, clamped according to its min and max calculations, favoring the min calculation if it conflicts with the max. (That is, given clamp(MIN, VAL, MAX), it represents exactly the same value as max(MIN, min(VAL, MAX))).
+
+  operation Clamped(least, value, most)
+    let clamped = value
+    if most is not ~none~ then set clamped = TheSmallestOf(« clamped, most »)
+    if least is not ~none~ then set clamped = TheLargestOf(« least, clamped »)
+    return clamped
+
+# Stepping (10.3).
+
+helper funcdef-round: the two integer multiples of B that are around A, the lower one first, and the same twice where A is one
+
+  operation TheMultiplesAround(A, B)
+    let step = #abs(#toMath(B))
+    let lower = #floor(#toMath(A) / step) * step
+    if lower = #toMath(A) then return « lower, lower »
+    return « lower, lower + step »
+
+prose typedef-rounding-strategy: If A is exactly equal to an integer multiple of B, round() resolves to A exactly (preserving whether A is 0⁻ or 0⁺, if relevant). Otherwise, there are two integer multiples of B that are potentially *"closest"* to A, _lowerB_ which is closer to −∞ and _upperB_ which is closer to +∞. The following <rounding-strategy>s dictate how to choose between them:
+
+  operation Round(strategy, A, B)
+    if B = 0 then return NaN𝔽
+    if not #isFinite(A) then
+      if not #isFinite(B) then return NaN𝔽
+      return A
+    if not #isFinite(B) then return RoundedToAMultipleOfInfinity(strategy, A)
+    let (lowerB, upperB) = TheMultiplesAround(A, B)
+    if lowerB = upperB then return A
+    if TakesTheLowerMultiple(strategy, #toMath(A), lowerB, upperB) is true then return TheMultiple(lowerB, +0𝔽)
+    return TheMultiple(upperB, -0𝔽)
+
+helper typedef-rounding-strategy: whether a strategy chooses _lowerB_
+
+  operation TakesTheLowerMultiple(strategy, A, lowerB, upperB)
+    if strategy is "down" then return true
+    if strategy is "up" then return false
+    if strategy is "to-zero" then
+      if #abs(lowerB) < #abs(upperB) then return true else return false
+    assert strategy is "nearest"
+    if A - lowerB < upperB - A then return true else return false
+
+prose round-func: If _lowerB_ would be zero, it is specifically equal to 0⁺; if _upperB_ would be zero, it is specifically equal to 0⁻.
+
+  operation TheMultiple(multiple, zero)
+    if multiple = 0 then return zero
+    return #toNumber(multiple)
+
+prose round-infinities: If A is finite but B is infinite, the result depends on the <rounding-strategy> and the sign of A:
+
+  operation RoundedToAMultipleOfInfinity(strategy, A)
+    if strategy is "up" and A > 0 then return +∞𝔽
+    if strategy is "down" and A < 0 then return -∞𝔽
+    if HasAMinus(A) is true then return -0𝔽
+    return +0𝔽
+
+prose between-zero-and-b: the value of the function is equal to the value of A shifted by the integer multiple of B that brings the value between zero and B
+
+  operation Modulus(A, B)
+    if B = 0 or not #isFinite(A) then return NaN𝔽
+    if not #isFinite(B) then
+      if HasAMinus(A) is HasAMinus(B) then return A else return NaN𝔽
+    let b = #toMath(B)
+    let a = #toMath(A)
+    return TheDifferenceWithTheSignOf(B, a - b * #floor(a / b))
+
+helper funcdef-mod: a difference that is zero has the sign of the argument that the function has the sign of
+
+  operation TheDifferenceWithTheSignOf(number, difference)
+    if difference is not 0 then return #toNumber(difference)
+    if HasAMinus(number) is true then return -0𝔽 else return +0𝔽
+
+prose funcdef-rem: The modulus functions mod(A, B) and rem(A, B) similarly contain two calculations A and B, and return the difference between A and the nearest integer multiple of B either above or below A.
+
+  operation Remainder(A, B)
+    if B = 0 or not #isFinite(A) then return NaN𝔽
+    if not #isFinite(B) then return A
+    let b = #toMath(B)
+    let a = #toMath(A)
+    return TheDifferenceWithTheSignOf(A, a - b * #truncate(a / b))
+
+# Angles (10.4). `TheSineOf` and its like take a mathematical value and give one (HTML's canvas and SVG 2 have them).
+
+prose trig-infinities: In sin(A), cos(A), or tan(A), if A is infinite, the result is NaN. (See § 10.9 Type Checking for details on how math functions handle NaN.)
+
+  operation TheSineOfANumber(A)
+    if not #isFinite(A) then return NaN𝔽
+    if A = 0 then return A
+    return #toNumber(TheSineOf(#toMath(A)))
+
+helper funcdef-cos: the cosine, which is 1 for both zeros
+
+  operation TheCosineOfANumber(A)
+    if not #isFinite(A) then return NaN𝔽
+    return #toNumber(TheCosineOf(#toMath(A)))
+
+helper trig-infinities: the sine, cosine or tangent of an angle in degrees or radians. A quarter of a turn and its multiples are known exactly in degrees
+
+  operation TheTrigonometricResultOf(name, A, unit)
+    if A is NaN𝔽 or not #isFinite(A) then return NaN𝔽
+    let degrees = A
+    if unit is "" then set degrees = A * 180𝔽 / #toNumber(Pi())
+    let quarters = #toMath(degrees) / 90
+    if A is not 0 and quarters is an integer then return TheResultForQuartersOfATurn(name, A, quarters modulo 4)
+    let angle = A
+    if unit is "deg" then set angle = A * #toNumber(Pi()) / 180𝔽
+    return TheResultOfAMathFunction(name, « angle », "nearest")
+
+helper trig-infinities: what it is for 0, 1, 2 or 3 quarters of a turn: “it should return +∞ for the asymptotes at `90deg + N*360deg`, and −∞ for the asymptotes at `-90deg + N*360deg`”
+
+  operation TheResultForQuartersOfATurn(name, A, quarters)
+    let isOdd = false
+    if quarters is one of (1, 3) then set isOdd = true
+    if name is "tan" and isOdd is true then
+      if quarters is 1 then return +∞𝔽 else return -∞𝔽
+    if name is "cos" and isOdd is false then
+      if quarters is 0 then return 1𝔽 else return -1𝔽
+    if name is "sin" and isOdd is true then
+      if quarters is 1 then return 1𝔽 else return -1𝔽
+    if name is not "cos" and A < 0 then return -0𝔽 else return +0𝔽
+
+open trig-infinities: In tan(A), if A is one of the asymptote values (such as 90deg, 270deg, etc), the numeric result is implementation-defined. If an implementation is capable of exactly representing these inputs, it should return +∞ for the asymptotes at `90deg + N*360deg`, and −∞ for the asymptotes at `-90deg + N*360deg`, but implementations are not required to be able to exactly represent these inputs (and if they can't, will return whatever the correct numeric answer is for the closest approximation to the input they are capable of representing).
+  chosen: +∞ and −∞ where the angle is such a multiple in degrees, as Chromium and WebKit do it (`TheResultForQuartersOfATurn`). Here comes what is no multiple
+
+  operation TheTangentOfANumber(A)
+    if not #isFinite(A) then return NaN𝔽
+    if A = 0 then return A
+    return #toNumber(TheTangentOf(#toMath(A)))
+
+prose trig-infinities: In asin(A) or acos(A), if A is less than -1 or greater than 1, the result is NaN.
+
+  operation IsOutsideOfTheSines(A)
+    if A < -1 or A > 1 then return true else return false
+
+prose funcdef-asin: The angle returned by asin() must be normalized to the range [-90deg, 90deg]; the angle returned by acos() to the range [0deg, 180deg]; and the angle returned by atan() to the range [-90deg, 90deg].
+
+  operation TheInverseSineOfANumber(A)
+    if IsOutsideOfTheSines(A) is true then return NaN𝔽
+    if A = 0 then return A
+    let y = #toMath(A)
+    return #toNumber(TheAngleOfTheVector(TheSquareRootOf(1 - y * y), y))
+
+prose funcdef-acos: The angle returned by asin() must be normalized to the range [-90deg, 90deg]; the angle returned by acos() to the range [0deg, 180deg]; and the angle returned by atan() to the range [-90deg, 90deg].
+
+  operation TheInverseCosineOfANumber(A)
+    if IsOutsideOfTheSines(A) is true then return NaN𝔽
+    if A = 1 then return +0𝔽
+    let x = #toMath(A)
+    return #toNumber(TheAngleOfTheVector(x, TheSquareRootOf(1 - x * x)))
+
+prose funcdef-atan: The angle returned by asin() must be normalized to the range [-90deg, 90deg]; the angle returned by acos() to the range [0deg, 180deg]; and the angle returned by atan() to the range [-90deg, 90deg].
+
+  operation TheInverseTangentOfANumber(A)
+    if A = 0 then return A
+    if A is +∞𝔽 then return #toNumber(Pi() / 2)
+    if A is -∞𝔽 then return #toNumber(0 - Pi() / 2)
+    return #toNumber(TheInverseTangentOf(#toMath(A)))
+
+prose funcdef-atan2: The returned angle must be normalized to the interval (-180deg, 180deg] (that is, greater than -180deg, and less than or equal to 180deg).
+
+  operation TheAngleToThePoint(Y, X)
+    if Y = 0 then
+      if HasAMinus(X) is false then return Y
+      if HasAMinus(Y) is true then return #toNumber(0 - Pi())
+      return #toNumber(Pi())
+    if not #isFinite(Y) or not #isFinite(X) then return TheAngleToAPointFarAway(Y, X)
+    return #toNumber(TheAngleOfTheVector(#toMath(X), #toMath(Y)))
+
+prose trig-infinities: In atan2(Y, X), the following table gives the results for all unusual argument combinations:
+
+  operation TheAngleToAPointFarAway(Y, X)
+    let angle = 0
+    if not #isFinite(Y) then
+      set angle = Pi() / 2
+      if X is +∞𝔽 then set angle = Pi() / 4
+      if X is -∞𝔽 then set angle = 3 * Pi() / 4
+    else if X is -∞𝔽 then set angle = Pi()
+    if Y > 0 then return #toNumber(angle)
+    if angle is 0 then return -0𝔽
+    return #toNumber(0 - angle)
+
+# Powers (10.5).
+
+prose exponent-infinities: In pow(A, B), if A is negative and finite, and B is finite, B must be an integer, or else the result is NaN.
+
+  operation RaisedToThePower(A, B)
+    if B = 0 then return 1𝔽
+    if not #isFinite(B) then return RaisedToAnInfinitePower(A, B)
+    if A = 0 or not #isFinite(A) then return ThePowerOfZeroOrInfinity(A, B)
+    if A < 0 and #toMath(B) is not an integer then return NaN𝔽
+    return #approximatePower(#toMath(A), #toMath(B))
+
+helper exponent-infinities: the second of its tables, by the size of A: one that is more than 1 grows
+
+  operation RaisedToAnInfinitePower(A, B)
+    let size = TheAbsoluteValue(A)
+    if size = 1 then return NaN𝔽
+    if size > 1 and B is +∞𝔽 or size < 1 and B is -∞𝔽 then return +∞𝔽
+    return +0𝔽
+
+helper exponent-infinities: the first of its tables: A is 0⁻, 0⁺, −∞ or +∞, and B is finite and not 0
+
+  operation ThePowerOfZeroOrInfinity(A, B)
+    let isOdd = IsAnOddInteger(B)
+    let isInfinite = false
+    if A = 0 and B < 0 or not #isFinite(A) and B > 0 then set isInfinite = true
+    if HasAMinus(A) is true and isOdd is true then
+      if isInfinite is true then return -∞𝔽 else return -0𝔽
+    if isInfinite is true then return +∞𝔽 else return +0𝔽
+
+helper exponent-infinities: whether a finite Number is an odd integer
+
+  operation IsAnOddInteger(B)
+    if #toMath(B) is not an integer then return false
+    if #toMath(B) modulo 2 is 1 then return true else return false
+
+prose exponent-infinities: In sqrt(A), if A is +∞, the result is +∞. If A is 0⁻, the result is 0⁻. If A is less than 0, the result is NaN.
+
+  operation TheSquareRootOfANumber(A)
+    if A is +∞𝔽 or A = 0 then return A
+    if A < 0 then return NaN𝔽
+    return #toNumber(TheSquareRootOf(#toMath(A)))
+
+prose funcdef-hypot: The hypot(A, …) function contains one or more comma-separated calculations, and returns the length of an N-dimensional vector with components equal to each of the calculations. (That is, the square root of the sum of the squares of its arguments.)
+
+  operation TheLengthOfTheVectorWith(numbers)
+    let sum = 0
+    for each n in numbers
+      if not #isFinite(n) then return +∞𝔽
+      set sum = sum + #toMath(n) * #toMath(n)
+    if sum = 0 then return +0𝔽
+    return #toNumber(TheSquareRootOf(sum))
+
+prose exponent-infinities: In log(A, B), if B is 1 or negative, the result is NaN. If A is negative, the result is NaN. If A is 0⁺ or 0⁻, the result is −∞. If A is 1, the result is 0⁺. If A is +∞, the result is +∞.
+
+  operation TheLogarithmOfANumber(A, B)
+    if B is not null and (B = 1 or B < 0) then return NaN𝔽
+    if B is null then return TheLogarithmToTheBaseE(A)
+    return TheLogarithmToTheBaseE(A) / TheLogarithmToTheBaseE(B)
+
+helper funcdef-log: the logarithm base e, for zeros and infinity too
+
+  operation TheLogarithmToTheBaseE(A)
+    if A < 0 then return NaN𝔽
+    if A = 0 then return -∞𝔽
+    if A = 1 then return +0𝔽
+    if A is +∞𝔽 then return A
+    return #toNumber(TheNaturalLogarithmOf(#toMath(A)))
+
+prose exponent-infinities: In exp(A), if A is +∞, the result is +∞. If A is −∞, the result is 0⁺.
+
+  operation TheExponentialOfANumber(A)
+    if A is +∞𝔽 then return A
+    if A is -∞𝔽 then return +0𝔽
+    return #toNumber(TheExponentialOf(#toMath(A)))
+
+# Signs (10.6).
+
+prose funcdef-abs: The abs(A) function contains one calculation A, and returns the absolute value of A, as the same type as the input: if A's numeric value is positive or 0⁺, just A again; otherwise -1 * A.
+
+  operation TheAbsoluteValue(A)
+    if HasAMinus(A) is true then return - A else return A
+
+prose funcdef-sign: The sign(A) function contains one calculation A, and returns -1 if A's numeric value is negative, +1 if A's numeric value is positive, 0⁺ if A's numeric value is 0⁺, and 0⁻ if A's numeric value is 0⁻.
+
+  operation TheSignOfANumber(A)
+    if A = 0 then return A
+    if A < 0 then return -1𝔽 else return 1𝔽

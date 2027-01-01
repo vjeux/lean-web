@@ -1,0 +1,121 @@
+# Computed values, and what two of them are together (CSS Values 4, 3 and the sections “Computation and Combination”).
+
+prose calc-computed-value: The computed value of a math function is its calculation tree simplified, using all the information available at computed value time. (Such as the em to px ratio, how to resolve percentages in some properties, etc.)
+
+  operation TheComputedValueOfAMathFunction(function, element, property, whole)
+    let known = NothingIsKnown()
+    set known.[[element]] = element
+    set known.[[property]] = property
+    set known.[[whole]] = whole
+    set known.[[percentages]] = TheTypeThatPercentagesAre(function.[[type]])
+    let tree = WithoutADimensionThatIsZero(SimplifyACalculationTree(function.[[tree]], known))
+    if tree is a numeric value then return TheValueOfANumericValue(ClampedToTheRange(AsItIsUsed(tree, function.[[type]]), function.[[type]], function.[[range]]))
+    return math function { [[tree]]: tree, [[type]]: function.[[type]], [[range]]: function.[[range]] }
+
+prose calc-range: Additionally, if a math function that resolves to <number> is used somewhere that only accepts <integer>, the computed value and used value are rounded to the nearest integer, in the same manner as clamping, above.
+
+  operation AsItIsUsed(node, type)
+    if type is not "<integer>" or not #isFinite(node.[[value]]) then return node
+    return ANumericValue(#toNumber(RoundToTheNearestInteger(#toMath(node.[[value]]))), node.[[unit]])
+
+prose css-round-to-the-nearest-integer: Unless otherwise specified, in the CSS specifications rounding to the nearest integer requires rounding in the direction of +∞ when the fractional portion is exactly 0.5. (For example, 1.5 rounds to 2, while -1.5 rounds to -1.)
+
+  operation RoundToTheNearestInteger(number)
+    return #floor(number + 0.5)
+
+prose calc-range: However, the value resulting from a top-level calculation must be clamped to the range allowed in the target context.
+
+  operation ClampedToTheRange(node, type, range)
+    let value = node.[[value]]
+    if value is NaN𝔽 or value = 0 then return ANumericValue(+0𝔽, node.[[unit]])
+    if range is not null and range[0] is not ~-∞~ and value < TheNumberOfABound(range[0]) then set value = #toNumber(TheNumberOfABound(range[0]))
+    if range is not null and range[1] is not ~∞~ and value > TheNumberOfABound(range[1]) then set value = #toNumber(TheNumberOfABound(range[1]))
+    let largest = TheLargestNumberSupported(node.[[unit]], type)
+    if #toNumber(largest) < value then set value = #toNumber(largest)
+    let least = 0 - largest
+    if type is "<integer>" then set least = -2147483648
+    if value < #toNumber(least) then set value = #toNumber(least)
+    return ANumericValue(value, node.[[unit]])
+
+open numeric-types: The precision and supported range of numeric values in CSS is implementation-defined, and can vary based on the property or other context a value is used in.
+  chosen: 33554428 pixels, as WebKit has for lengths and Chromium nearly so, from -2^31 to 2^31 - 1 for an integer as all three, and the largest binary32 for the others
+
+  operation TheLargestNumberSupported(unit, type)
+    if unit is "px" then return 33554428
+    if type is "<integer>" then return 2147483647
+    return (2 ^ 24 - 1) * 2 ^ 104
+
+helper calc-ieee: “NaN does not escape a top-level calculation; it's censored into a zero value”: a numeric value as the value that a property has
+
+  operation TheValueOfANumericValue(node)
+    let value = #toMath(node.[[value]])
+    if node.[[unit]] is "" then return value
+    if node.[[unit]] is "%" then return percentage { [[percentage]]: value }
+    return dimension { [[value]]: value, [[unit]]: node.[[unit]] }
+
+helper combine-math: a value that a property has as a calculation tree: a number, a percentage, a dimension or a math function
+
+  operation TheTreeOf(value)
+    if value is a math function then return value.[[tree]]
+    if value is a percentage then return ANumericValue(#toNumber(value.[[percentage]]), "%")
+    if value is a dimension then return ANumericValue(#toNumber(value.[[value]]), value.[[unit]])
+    return ANumericValue(#toNumber(value), "")
+
+# Combining two values (3).
+
+prose combine-math: Interpolation of math functions, with each other or with numeric values and other numeric-valued functions, is defined as V<sub>result</sub> = calc((1 - p) * V<sub>A</sub> + p * V<sub>B</sub>).
+
+  operation InterpolatedValue(VA, VB, p)
+    let first = AnOperatorNode("product", « ANumericValue(#toNumber(1 - p), ""), TheTreeOf(VA) »)
+    let second = AnOperatorNode("product", « ANumericValue(#toNumber(p), ""), TheTreeOf(VB) »)
+    return TheValueOfASum(« first, second », VA, VB)
+
+prose combine-math: Addition of math functions, with each other or with numeric values and other numeric-valued functions, is defined as V<sub>result</sub> = calc(V<sub>A</sub> + V<sub>B</sub>).
+
+  operation AddedValue(VA, VB)
+    return TheValueOfASum(« TheTreeOf(VA), TheTreeOf(VB) », VA, VB)
+
+prose combine-mixed: equivalent to converting both values into a calc() expression representing the sum of the dimension type and a percentage (each possibly zero) and interpolating each component individually (as a <length>/<frequency>/<angle>/<time> and as a <percentage>, respectively)
+
+  operation TheValueOfASum(terms, VA, VB)
+    let tree = WithoutADimensionThatIsZero(SimplifyACalculationTree(AnOperatorNode("sum", terms), NothingIsKnown()))
+    if tree is a numeric value then return TheValueOfANumericValue(tree)
+    let type = "<length-percentage>"
+    if VA is a math function then set type = VA.[[type]]
+    else if VB is a math function then set type = VB.[[type]]
+    return math function { [[tree]]: tree, [[type]]: type, [[range]]: null }
+
+prose combine-mixed: a computed percentage if the dimension component is zero
+
+  operation WithoutADimensionThatIsZero(tree)
+    if IsTheOperatorNode(tree, "sum") is false or #listLength(tree.[[children]]) is not 2 then return tree
+    if not (some one in tree.[[children]] satisfies (one is a numeric value and one.[[unit]] is "%")) then return tree
+    if not (some one in tree.[[children]] satisfies (one is a numeric value and one.[[unit]] is not "%" and one.[[value]] = 0)) then return tree
+    return the one in tree.[[children]] satisfying (one is a numeric value and one.[[unit]] is "%")
+
+prose combine-integers: Interpolation of <integer> is defined as _V_<sub>result</sub> = round((1 - _p_) × _VA_ + _p_ × _VB_); that is, interpolation happens in the real number space as for <number>s, and the result is converted to an <integer> by rounding to the nearest integer.
+
+  operation InterpolatedInteger(VA, VB, p)
+    return RoundToTheNearestInteger((1 - p) * VA + p * VB)
+
+prose combine-numbers: Interpolation of <number> is defined as _V_<sub>result</sub> = (1 - _p_) × _VA_ + _p_ × _VB_
+
+  operation InterpolatedNumber(VA, VB, p)
+    return (1 - p) * VA + p * VB
+
+prose not-additive: If a value type does not define a specific procedure for addition or is defined as not additive, its addition operation is simply _VResult_ = _VB_.
+  ignores VA: only the second value counts
+
+  operation AddedWithoutAProcedure(VA, VB)
+    return VB
+
+prose calc-computed-value: Given the complexities of width and height calculations on table cells and table elements, math expressions mixing both percentages and non-zero lengths for widths and heights on table columns, table column groups, table rows, table row groups, and table cells in both auto and fixed layout tables MUST be treated as if auto had been specified.
+
+  operation TheWidthOrHeightInATable(value)
+    if value is not a math function then return value
+    let hasPercentage = false
+    let hasLength = false
+    for each leaf in TheLeafNodesOf(value.[[tree]])
+      if leaf is a numeric value and leaf.[[unit]] is "%" then set hasPercentage = true
+      else if leaf is a numeric value and leaf.[[unit]] is not "" and leaf.[[value]] != 0 then set hasLength = true
+    if hasPercentage is true and hasLength is true then return ~auto~ else return value

@@ -1,0 +1,251 @@
+# What sentences of `css-values-4` say, one by one.
+
+[line]
+let base = sheet.[[stylesheet base URL]]; if base is null then set base = environmentSettings.[[API base URL]].()
+  Let _base_ be _sheet_'s stylesheet base URL if it is not null, otherwise _environmentSettings_'s API base URL.
+let parsedUrl = URLParser(TheStringOfAURLValue(urlValue), base); if parsedUrl is ~failure~ then return ~unused~
+  Let _parsedUrl_ be the result of the URL parser steps with _urlValue_'s url and _base_. If the algorithm returns an error, return.
+let req = request { [[URL]]: parsedUrl, [[destination]]: destination, [[mode]]: corsMode, [[origin]]: environmentSettings.[[origin]].(), [[credentials mode]]: "same-origin", [[use-URL-credentials flag]]: true, [[client]]: environmentSettings, [[referrer]]: environmentSettings.[[API base URL]].() }
+  Let _req_ be a new request whose url is _parsedUrl_, whose destination is _destination_, mode is _corsMode_, origin is _environmentSettings_'s origin, credentials mode is *"same-origin"*, use-url-credentials flag is set, client is _environmentSettings_, and whose referrer is _environmentSettings_'s API base URL.
+perform Fetch(req, null, null, null, null, null, processResponse)
+  Fetch _req_, with processresponseconsumebody set to _processResponse_.
+assert len.[[value]] >= 0
+  Assert: _len_ is non-negative.
+if IsAnIntegerNumberOfDevicePixels(len) is true then return len
+  If _len_ is an integer number of device pixels, do nothing.
+if len.[[value]] > 0 and TheNumberOfDevicePixelsIn(len) < 1 then return InDevicePixels(1)
+  If _len_ is greater than zero, but less than 1 device pixel, round _len_ up to 1 device pixel.
+if TheNumberOfDevicePixelsIn(len) > 1 then return InDevicePixels(#floor(TheNumberOfDevicePixelsIn(len))) else return len
+  If _len_ is greater than 1 device pixel, round it down to the nearest integer number of device pixels.
+return ACSSType(null)
+  the type is «[ ]» (empty map)
+return ACSSType("length")
+  the type is «[ *"length"* → 1 ]»
+return ACSSType("angle")
+  the type is «[ *"angle"* → 1 ]»
+return ACSSType("time")
+  the type is «[ *"time"* → 1 ]»
+return ACSSType("frequency")
+  the type is «[ *"frequency"* → 1 ]»
+return ACSSType("resolution")
+  the type is «[ *"resolution"* → 1 ]»
+return ACSSType("flex")
+  the type is «[ *"flex"* → 1 ]»
+else return ACSSType("percent")
+  Otherwise, the type is «[ *"percent"* → 1 ]».
+return ~failure~
+  The calculation's type is failure.
+if base.[[percent hint]] is not null and input.[[percent hint]] is not null and base.[[percent hint]] is not input.[[percent hint]] then return ~failure~
+  If both _base_ and _input_ have different non-null percent hints, they can't be made consistent. Return failure.
+if base.[[percent hint]] is null then set base.[[percent hint]] = input.[[percent hint]]
+  If _base_ has a null percent hint set _base_'s percent hint to _input_'s percent hint.
+else
+  Otherwise, if the function is any other math function:
+set values = all one in values satisfying (one.[[type]] is not "whitespace-token")
+  Discard any <whitespace-token>s from _values_.
+set values = TheItemsOfACalculation(values)
+  An item in _values_ is an “operator” if it's a <delim-token> with the value *"+"*, *"-"*, *"*"*, or *"/"*. Otherwise, it's a “value”.
+note "the two steps under it"
+  Collect children into Product and Invert nodes.
+for each run in TheRunsOfAProductIn(values)
+  For every consecutive run of value items in _values_ separated by *"*"* or *"/"* operators:
+if values is a List then
+  Collect children into Sum and Negate nodes.
+set values = WithANodeBehindEach(values, <U+002D HYPHEN-MINUS>, "negate")
+  For each *"-"* operator item in _values_, replace its right-hand value item _rhs_ with a Negate node containing _rhs_ as its child.
+if #listLength(values) = 1 then set values = values[0]
+  If _values_ has only one item, and it is a Product node or a parenthesized simple block, replace _values_ with that item.
+else set values = AnOperatorNode("sum", TheValueItemsOf(values))
+  Otherwise, replace _values_ with a Sum node containing the value items of _values_ as its children.
+note "a tree"
+  At this point _values_ is a tree of Sum, Product, Negate, and Invert nodes, with other types of values at the leaf nodes.
+note "the two steps under it"
+  Process the leaf nodes.
+for each leaf in TheLeafNodesOf(values)
+  For every leaf node _leaf_ in _values_:
+
+[line]
+perform ApplyTheURLRequestModifierStepsOf(urlValue, req)
+  Apply any URL request modifier steps that apply to this request.
+if #listLength(position) = 1 then
+  If only one component is specified:
+return TheTwoComponentsSerialized(WithTheImpliedCenter(position))
+  • The implied center keyword is added, and a 2-component value is serialized.
+else if #listLength(position) = 2 then
+  Otherwise, if two components are specified:
+return TheTwoComponentsSerialized(position)
+  • Keywords are serialized as keywords. • <length-percentage>s are serialized as <length-percentage>s. • Components are serialized horizontal first, then vertical.
+else if #listLength(position) = 4 then
+  Otherwise, if four components are specified:
+return TheFourComponentsSerialized(position)
+  • Keywords and offsets are both serialized. • Components are serialized horizontal first, then vertical.
+if value.[[type]] is "number-token" then
+  If its CSS type is <number> or <integer>:
+else if TheBaseTypeOfATerminalValue(value) is "length" then
+  Otherwise, if its CSS type is <length>:
+else if TheBaseTypeOfATerminalValue(value) is "angle" then
+  Otherwise, if its CSS type is <angle>:
+else if TheBaseTypeOfATerminalValue(value) is "time" then
+  Otherwise, if its CSS type is <time>:
+else if TheBaseTypeOfATerminalValue(value) is "frequency" then
+  Otherwise, if its CSS type is <frequency>:
+else if TheBaseTypeOfATerminalValue(value) is "resolution" then
+  Otherwise, if its CSS type is <resolution>:
+else if TheBaseTypeOfATerminalValue(value) is "flex" then
+  Otherwise, if its CSS type is <flex>:
+else if value.[[type]] is "ident-token" then
+  Otherwise, if its CSS type is <calc-keyword>:
+return TheTypeOfACalcKeyword(value)
+  the type is as defined by the keyword
+else if value.[[type]] is "percentage-token" then
+  Otherwise, if its CSS type is <percentage>:
+if known.[[percentages]] is not one of (null, ~unknown~) then return ThePercentageAsTheOtherType(known.[[percentages]])
+  If, in the context in which the math function containing this calculation is placed, <percentage>s are resolved relative to another type of value (such as in width, where <percentage> is resolved against a <length>), and that other type is not <number>, the type is determined as the other type, but with a percent hint set to that other type.
+if AsciiLowercase(function.[[name]]) is "calc" then
+  If the function is calc():
+return ParseACalculation(function.[[value]])
+  The internal representation of a calc() function is the result of parsing a calculation from its argument.
+return TheOperatorNodeFor(function)
+  The internal representation is an operator node with the same name as the function, whose children are the result of parsing a calculation from each of the function's arguments, in the order they appear.
+let items = WithANodeBehindEach(run, <U+002F SOLIDUS>, "invert")
+  For each *"/"* operator in the run, replace its right-hand value item _rhs_ with an Invert node containing _rhs_ as its child.
+set values = WithInThePlaceOfARun(values, run, AnOperatorNode("product", TheValueItemsOf(items)))
+  Replace the entire run with a Product node containing the value items of the run as its children.
+if IsAParenthesizedBlock(leaf) is true then set values = WithInThePlaceOfALeaf(values, leaf, ParseACalculation(leaf.[[value]]))
+  If _leaf_ is a parenthesized simple block, replace _leaf_ with the result of parsing a calculation from _leaf_'s contents.
+if leaf is a CSS function and IsAMathFunction(leaf.[[name]]) is true then set values = WithInThePlaceOfALeaf(values, leaf, TheInternalRepresentationOf(leaf))
+  If _leaf_ is a math function, replace _leaf_ with the internal representation of that math function.
+if IsANumericValue(root) is true or IsACalcKeywordThatCanBeResolved(root) is true then
+  If _root_ is a numeric value:
+if IsANumericValue(root) is true and CanThePercentageBeResolved(root, known) is true then return ThePercentageResolved(root, known)
+  If _root_ is a percentage that will be resolved against another value, and there is enough information available to resolve it, do so, and express the resulting numeric value in the appropriate canonical unit.
+note "done"
+  Return the value.
+if IsANumericValue(root) is true and CanItBeConvertedToTheCanonicalUnit(root, known) is true then return ConvertedToTheCanonicalUnit(root, known)
+  If _root_ is a dimension that is not expressed in its canonical unit, and there is enough information available to convert it to the canonical unit, do so, and return the value.
+if root is not a operator node then
+  If _root_ is any other leaf node (not an operator node):
+if TheNumericValueOfALeaf(root, known) is not null then return TheNumericValueOfALeaf(root, known)
+  If there is enough information available to determine its numeric value, return its value, expressed in the value's canonical unit.
+assert root is a operator node
+  At this point, _root_ is an operator node.
+set root = WithItsChildrenSimplified(root, known)
+  Simplify all the calculation children of _root_.
+if IsACalcOperatorNode(root) is false and CanItBeComputed(root, known) is true then return TheResultOfTheOperation(root)
+  If _root_ is an operator node that's not one of the calc-operator nodes, and all of its calculation children are numeric values with enough information to compute the operation _root_ represents, return the result of running _root_'s operation using its children, expressed in the result's canonical unit.
+if IsTheOperatorNode(root, "min") is true or IsTheOperatorNode(root, "max") is true then
+  If _root_ is a Min or Max node, attempt to partially simplify it:
+for each child in root.[[children]]
+  For each node _child_ of _root_'s children:
+if CanItBeComputedWith(child, known) is true and root.[[children]] contains child and #listLength(TheChildrenWithTheUnitOf(child, root.[[children]], known)) > 1 then let same = TheChildrenWithTheUnitOf(child, root.[[children]], known); set root = WithOtherChildren(root, WithOneInThePlaceOf(root.[[children]], same, CombinedBy(root, same)))
+  If _child_ is a numeric value with enough information to compare magnitudes with another child of the same unit (see note in previous step), and there are other children of _root_ that are numeric values with the same unit, combine all such children with the appropriate operator per _root_, and replace _child_ with the result, removing all other child nodes involved.
+if #listLength(root.[[children]]) = 1 then return root.[[children]][0]
+  If _root_ has only one child, return the child.
+if IsTheOperatorNode(root, "negate") is true then
+  If _root_ is a Negate node:
+if IsANumericValue(root.[[children]][0]) is true then return ANumericValue(0𝔽 - root.[[children]][0].[[value]], root.[[children]][0].[[unit]])
+  If _root_'s child is a numeric value, return an equivalent numeric value, but with the value negated (0 - value).
+if IsTheOperatorNode(root.[[children]][0], "negate") is true then return root.[[children]][0].[[children]][0]
+  If _root_'s child is a Negate node, return the child's child.
+if IsTheOperatorNode(root, "invert") is true then
+  If _root_ is an Invert node:
+if IsANumericValue(root.[[children]][0]) is true and root.[[children]][0].[[unit]] is "" then return ANumericValue(1𝔽 / root.[[children]][0].[[value]], "")
+  If _root_'s child is a number (not a percentage or dimension) return the reciprocal of the child's value.
+if IsTheOperatorNode(root.[[children]][0], "invert") is true then return root.[[children]][0].[[children]][0]
+  If _root_'s child is an Invert node, return the child's child.
+if IsTheOperatorNode(root, "sum") is true then
+  If _root_ is a Sum node:
+set root = WithOtherChildren(root, WithTheChildrenOfTheSame(root))
+  For each of _root_'s children that are Sum nodes, replace them with their children.
+set root = WithOtherChildren(root, WithOneForEachUnit(root.[[children]]))
+  For each set of _root_'s children that are numeric values with identical units, remove those children and replace them with a single numeric value containing the sum of the removed nodes, and with the same unit.
+note "numbers, percentages and px among them"
+  (E.g. combine numbers, combine percentages, combine px values, etc.)
+if #listLength(root.[[children]]) = 1 then return root.[[children]][0]
+  If _root_ has only a single child at this point, return the child.
+if IsTheOperatorNode(root, "product") is true then
+  If _root_ is a Product node:
+set root = WithOtherChildren(root, WithTheChildrenOfTheSame(root))
+  For each of _root_'s children that are Product nodes, replace them with their children.
+set root = WithOtherChildren(root, WithOneNumberForAll(root.[[children]]))
+  If _root_ has multiple children that are numbers (not percentages or dimensions), remove them and replace them with a single number containing the product of the removed nodes.
+if TheSumMultipliedOut(root.[[children]]) is not null then return TheSumMultipliedOut(root.[[children]])
+  If _root_ contains only two children, one of which is a number (not a percentage or dimension) and the other of which is a Sum whose children are all numeric values, multiply all of the Sum's children by the number, then return the Sum.
+if TheProductOfTheChildren(root.[[children]], known) is not null then return TheProductOfTheChildren(root.[[children]], known)
+  If _root_ contains only numeric values and/or Invert nodes containing numeric values, and multiplying the types of all the children (noting that the type of an Invert node is the inverse of its child's type) results in a type that matches any of the types that a math function can resolve to, return the result of multiplying all the values of the children (noting that the value of an Invert node is the reciprocal of its child's value), expressed in the result's canonical unit.
+if fn is a numeric value and stage is not ~specified~ then return SerializeANumericValue(ClampedToTheRange(fn, null, range))
+  If the root of the calculation tree _fn_ represents is a numeric value (number, percentage, or dimension), and the serialization being produced is of a computed value or later, then clamp the value to the range allowed for its context (if necessary), then serialize the value as normal and return the result.
+if IsInfiniteOrNaN(fn) is true then
+  If _fn_ represents an infinite or NaN value:
+set s = Appended(s, TheKeywordFor(fn))
+  Serialize the keyword infinity, -infinity, or NaN, as appropriate to represent the value, and append it to _s_.
+if fn.[[unit]] is not "" then set s = Appended(s, " * ")
+  If _fn_'s type is anything other than «[ ]» (empty, representing a <number>), append *" * "* to _s_.
+if fn.[[unit]] is not "" then let one = ANumericValue(1𝔽, fn.[[unit]])
+  Create a numeric value in the canonical unit for _fn_'s type (such as px for <length>), with a value of 1.
+if fn.[[unit]] is not "" then set s = Appended(s, SerializeANumericValue(one))
+  Serialize this numeric value and append it to _s_.
+if fn is not a operator node or IsACalcOperatorNode(fn) is true then let s = "calc("
+  If the calculation tree's root node is a numeric value, or a calc-operator node, let _s_ be a string initially containing *"calc("*.
+else let s = #stringConcat(fn.[[name]], "(")
+  Otherwise, let _s_ be a string initially containing the name of the root node, lowercased (such as *"sin"* or *"max"*), followed by a *"("* (open parenthesis).
+let results = TheChildrenSerialized(fn)
+  For each child of the root node, serialize the calculation tree.
+set results = WithoutTheirParentheses(results)
+  If a result of this serialization starts with a *"("* (open parenthesis) and ends with a *")"* (close parenthesis), remove those characters from the result.
+set s = Appended(s, ")")
+  Append *")"* (close parenthesis) to _s_.
+let root = tree
+  Let _root_ be the root node of the calculation tree.
+if root is not a operator node then return SerializeALeaf(root)
+  If _root_ is a numeric value, or a non-math function, serialize _root_ per the normal rules for it and return the result.
+if IsACalcOperatorNode(root) is false then return SerializeAMathFunction(root, ~specified~, null)
+  If _root_ is anything but a Sum, Negate, Product, or Invert node, serialize a math function for the function corresponding to the node type, treating the node's children as the function's comma-separated calculation arguments, and return the result.
+if IsTheOperatorNode(root, "negate") is true then let s = "(-1 * "
+  If _root_ is a Negate node, let _s_ be a string initially containing *"(-1 * "*.
+if IsTheOperatorNode(root, "negate") is true then set s = Appended(s, SerializeACalculationTree(root.[[children]][0]))
+  Serialize _root_'s child, and append it to _s_.
+if IsTheOperatorNode(root, "invert") is true then let s = "(1 / "
+  If _root_ is an Invert node, let _s_ be a string initially containing *"(1 / "*.
+if IsTheOperatorNode(root, "invert") is true then set s = Appended(s, SerializeACalculationTree(root.[[children]][0]))
+  Serialize _root_'s child, and append it to _s_.
+if some one in nodes satisfies (IsANumericValueWith(one, "") is true) then let number = the one in nodes satisfying (IsANumericValueWith(one, "") is true); #remove(number, nodes); #append(number, ret)
+  If _nodes_ contains a number, remove it from _nodes_ and append it to _ret_.
+if some one in nodes satisfies (IsANumericValueWith(one, "%") is true) then let percentage = the one in nodes satisfying (IsANumericValueWith(one, "%") is true); #remove(percentage, nodes); #append(percentage, ret)
+  If _nodes_ contains a percentage, remove it from _nodes_ and append it to _ret_.
+for each one in TheDimensionsByTheirUnits(nodes) do #remove(one, nodes); #append(one, ret)
+  If _nodes_ contains any dimensions, remove them from _nodes_, sort them by their units, ordered ASCII case-insensitively, and append them to _ret_.
+for each one in nodes do #append(one, ret)
+  If _nodes_ still contains any items, append them to _ret_ in the same order.
+if IsTheOperatorNode(root, "sum") is true then let s = "("
+  If _root_ is a Sum node, let _s_ be a string initially containing *"("*.
+for each child in TheChildrenBeyondTheFirst(sorted, s)
+  For each _child_ of _root_ beyond the first:
+if IsTheOperatorNode(child, "negate") is true then set s = Appended(Appended(s, " - "), SerializeACalculationTree(child.[[children]][0]))
+  If _child_ is a Negate node, append *" - "* to _s_, then serialize the Negate's child and append the result to _s_.
+else if IsANegativeNumericValue(child) is true then set s = Appended(Appended(s, " - "), SerializeACalculationTree(ANumericValue(- child.[[value]], child.[[unit]])))
+  If _child_ is a negative numeric value, append *" - "* to _s_, then serialize the negation of _child_ as normal and append the result to _s_.
+if s is present then return Appended(s, ")")
+  Finally, append *")"* to _s_ and return it.
+if IsTheOperatorNode(root, "product") is true then let s = "("
+  If _root_ is a Product node, let _s_ be a string initially containing *"("*.
+if IsTheOperatorNode(child, "invert") is true then set s = Appended(Appended(s, " / "), SerializeACalculationTree(child.[[children]][0]))
+  If _child_ is an Invert node, append *" / "* to _s_, then serialize the Invert's child and append the result to _s_.
+
+[line]
+return SimplifyACalculationTree(values, NothingIsKnown())
+  Return the result of simplifying a calculation tree from _values_.
+if IsACalcKeywordThatCanBeResolved(root) is true then return SimplifyACalculationTree(TheValueOfACalcKeyword(root), known)
+  If _root_ is a <calc-keyword> that can be resolved, return what it resolves to, simplified.
+set s = Appended(s, Concatenate(results, ", "))
+  Concatenate all of the results using *", "* (comma followed by space), then append the result to _s_.
+if IsTheOperatorNode(root, "negate") is true then return ConcatenationOf(« "(-1 * ", SerializeACalculationTree(root.[[children]][0]), ")" »)
+  If _root_ is a Negate node, let _s_ be a string initially containing *"(-1 * "*. Serialize _root_'s child, and append it to _s_. Append *")"* to _s_, then return it.
+if IsTheOperatorNode(root, "invert") is true then return ConcatenationOf(« "(1 / ", SerializeACalculationTree(root.[[children]][0]), ")" »)
+  If _root_ is an Invert node, let _s_ be a string initially containing *"(1 / "*. Serialize _root_'s child, and append it to _s_. Append *")"* to _s_, then return it.
+
+[line]
+let sorted = SortACalculationsChildren(#copy(root.[[children]]))
+  Sort root's children.
+if s is present then set s = Appended(s, SerializeACalculationTree(sorted[0]))
+  Serialize _root_'s first child, and append it to _s_.

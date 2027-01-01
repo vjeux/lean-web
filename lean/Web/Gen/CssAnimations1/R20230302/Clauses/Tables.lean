@@ -13,7 +13,12 @@ def «css-animations-1-productions» : List (Lit × Lit) :=
     (.string u%"", .string u%"@keyframes"),
     (.string u%"typedef-keyframes-name", .string u%"<keyframes-name>"),
     (.string u%"typedef-keyframe-block", .string u%"<keyframe-block>"),
-    (.string u%"typedef-keyframe-selector", .string u%"<keyframe-selector>")]
+    (.string u%"typedef-keyframe-selector", .string u%"<keyframe-selector>"),
+    (.string u%"typedef-single-animation-iteration-count", .string u%"<single-animation-iteration-count>"),
+    (.string u%"typedef-single-animation-direction", .string u%"<single-animation-direction>"),
+    (.string u%"typedef-single-animation-play-state", .string u%"<single-animation-play-state>"),
+    (.string u%"typedef-single-animation-fill-mode", .string u%"<single-animation-fill-mode>"),
+    (.string u%"typedef-single-animation", .string u%"<single-animation>")]
 
 set_option exponentiation.threshold 16777216 in
 def «css-animations-1-productions:1» : List (Lit × Lit) :=
@@ -21,7 +26,12 @@ def «css-animations-1-productions:1» : List (Lit × Lit) :=
     (.string u%"", .string u%"@keyframes"),
     (.string u%"typedef-keyframes-name", .string u%"<keyframes-name>"),
     (.string u%"typedef-keyframe-block", .string u%"<keyframe-block>"),
-    (.string u%"typedef-keyframe-selector", .string u%"<keyframe-selector>")]
+    (.string u%"typedef-keyframe-selector", .string u%"<keyframe-selector>"),
+    (.string u%"typedef-single-animation-iteration-count", .string u%"<single-animation-iteration-count>"),
+    (.string u%"typedef-single-animation-direction", .string u%"<single-animation-direction>"),
+    (.string u%"typedef-single-animation-play-state", .string u%"<single-animation-play-state>"),
+    (.string u%"typedef-single-animation-fill-mode", .string u%"<single-animation-fill-mode>"),
+    (.string u%"typedef-single-animation", .string u%"<single-animation>")]
 
 set_option exponentiation.threshold 16777216 in
 def «css-animations-1-productions:1:2» : List (Lit × Lit) :=
@@ -29,7 +39,12 @@ def «css-animations-1-productions:1:2» : List (Lit × Lit) :=
     (.string u%"", .string u%"@keyframes"),
     (.string u%"typedef-keyframes-name", .string u%"<keyframes-name>"),
     (.string u%"typedef-keyframe-block", .string u%"<keyframe-block>"),
-    (.string u%"typedef-keyframe-selector", .string u%"<keyframe-selector>")]
+    (.string u%"typedef-keyframe-selector", .string u%"<keyframe-selector>"),
+    (.string u%"typedef-single-animation-iteration-count", .string u%"<single-animation-iteration-count>"),
+    (.string u%"typedef-single-animation-direction", .string u%"<single-animation-direction>"),
+    (.string u%"typedef-single-animation-play-state", .string u%"<single-animation-play-state>"),
+    (.string u%"typedef-single-animation-fill-mode", .string u%"<single-animation-fill-mode>"),
+    (.string u%"typedef-single-animation", .string u%"<single-animation>")]
 
 set_option exponentiation.threshold 16777216 in
 def «css-animations-1-productions:1:3» : List (Lit × Lit) :=
@@ -37,7 +52,12 @@ def «css-animations-1-productions:1:3» : List (Lit × Lit) :=
     (.string u%"", .string u%"@keyframes <keyframes-name> { <rule-list> }"),
     (.string u%"typedef-keyframes-name", .string u%"<custom-ident> | <string>"),
     (.string u%"typedef-keyframe-block", .string u%"<keyframe-selector># { <declaration-list> }"),
-    (.string u%"typedef-keyframe-selector", .string u%"from | to | <percentage [0,100]>")]
+    (.string u%"typedef-keyframe-selector", .string u%"from | to | <percentage [0,100]>"),
+    (.string u%"typedef-single-animation-iteration-count", .string u%"infinite | <number [0,∞]>"),
+    (.string u%"typedef-single-animation-direction", .string u%"normal | reverse | alternate | alternate-reverse"),
+    (.string u%"typedef-single-animation-play-state", .string u%"running | paused"),
+    (.string u%"typedef-single-animation-fill-mode", .string u%"none | forwards | backwards | both"),
+    (.string u%"typedef-single-animation", .string u%"<time> || <easing-function> || <time> || <single-animation-iteration-count> || <single-animation-direction> || <single-animation-fill-mode> || <single-animation-play-state> || [ none | <keyframes-name> ]")]
 
 set_option exponentiation.threshold 16777216 in
 def «css-animations-1-productions:2» : List (Lit × Lit) :=
@@ -45,7 +65,12 @@ def «css-animations-1-productions:2» : List (Lit × Lit) :=
     (.string u%"@keyframes", .string u%""),
     (.string u%"<keyframes-name>", .string u%"typedef-keyframes-name"),
     (.string u%"<keyframe-block>", .string u%"typedef-keyframe-block"),
-    (.string u%"<keyframe-selector>", .string u%"typedef-keyframe-selector")]
+    (.string u%"<keyframe-selector>", .string u%"typedef-keyframe-selector"),
+    (.string u%"<single-animation-iteration-count>", .string u%"typedef-single-animation-iteration-count"),
+    (.string u%"<single-animation-direction>", .string u%"typedef-single-animation-direction"),
+    (.string u%"<single-animation-play-state>", .string u%"typedef-single-animation-play-state"),
+    (.string u%"<single-animation-fill-mode>", .string u%"typedef-single-animation-fill-mode"),
+    (.string u%"<single-animation>", .string u%"typedef-single-animation")]
 
 set_option exponentiation.threshold 16777216 in
 def «css-animations-1-productions:2:1» : List (Lit × Lit) :=
@@ -53,7 +78,12 @@ def «css-animations-1-productions:2:1» : List (Lit × Lit) :=
     (.string u%"@keyframes", .string u%""),
     (.string u%"<keyframes-name>", .string u%"typedef-keyframes-name"),
     (.string u%"<keyframe-block>", .string u%"typedef-keyframe-block"),
-    (.string u%"<keyframe-selector>", .string u%"typedef-keyframe-selector")]
+    (.string u%"<keyframe-selector>", .string u%"typedef-keyframe-selector"),
+    (.string u%"<single-animation-iteration-count>", .string u%"typedef-single-animation-iteration-count"),
+    (.string u%"<single-animation-direction>", .string u%"typedef-single-animation-direction"),
+    (.string u%"<single-animation-play-state>", .string u%"typedef-single-animation-play-state"),
+    (.string u%"<single-animation-fill-mode>", .string u%"typedef-single-animation-fill-mode"),
+    (.string u%"<single-animation>", .string u%"typedef-single-animation")]
 
 set_option exponentiation.threshold 16777216 in
 def «css-animations-1-productions:2:3» : List (Lit × Lit) :=
@@ -61,7 +91,12 @@ def «css-animations-1-productions:2:3» : List (Lit × Lit) :=
     (.string u%"@keyframes", .string u%"@keyframes <keyframes-name> { <rule-list> }"),
     (.string u%"<keyframes-name>", .string u%"<custom-ident> | <string>"),
     (.string u%"<keyframe-block>", .string u%"<keyframe-selector># { <declaration-list> }"),
-    (.string u%"<keyframe-selector>", .string u%"from | to | <percentage [0,100]>")]
+    (.string u%"<keyframe-selector>", .string u%"from | to | <percentage [0,100]>"),
+    (.string u%"<single-animation-iteration-count>", .string u%"infinite | <number [0,∞]>"),
+    (.string u%"<single-animation-direction>", .string u%"normal | reverse | alternate | alternate-reverse"),
+    (.string u%"<single-animation-play-state>", .string u%"running | paused"),
+    (.string u%"<single-animation-fill-mode>", .string u%"none | forwards | backwards | both"),
+    (.string u%"<single-animation>", .string u%"<time> || <easing-function> || <time> || <single-animation-iteration-count> || <single-animation-direction> || <single-animation-fill-mode> || <single-animation-play-state> || [ none | <keyframes-name> ]")]
 
 set_option exponentiation.threshold 16777216 in
 def «css-animations-1-productions:3» : List (Lit × Lit) :=
@@ -69,7 +104,12 @@ def «css-animations-1-productions:3» : List (Lit × Lit) :=
     (.string u%"@keyframes <keyframes-name> { <rule-list> }", .string u%""),
     (.string u%"<custom-ident> | <string>", .string u%"typedef-keyframes-name"),
     (.string u%"<keyframe-selector># { <declaration-list> }", .string u%"typedef-keyframe-block"),
-    (.string u%"from | to | <percentage [0,100]>", .string u%"typedef-keyframe-selector")]
+    (.string u%"from | to | <percentage [0,100]>", .string u%"typedef-keyframe-selector"),
+    (.string u%"infinite | <number [0,∞]>", .string u%"typedef-single-animation-iteration-count"),
+    (.string u%"normal | reverse | alternate | alternate-reverse", .string u%"typedef-single-animation-direction"),
+    (.string u%"running | paused", .string u%"typedef-single-animation-play-state"),
+    (.string u%"none | forwards | backwards | both", .string u%"typedef-single-animation-fill-mode"),
+    (.string u%"<time> || <easing-function> || <time> || <single-animation-iteration-count> || <single-animation-direction> || <single-animation-fill-mode> || <single-animation-play-state> || [ none | <keyframes-name> ]", .string u%"typedef-single-animation")]
 
 set_option exponentiation.threshold 16777216 in
 def «css-animations-1-productions:3:1» : List (Lit × Lit) :=
@@ -77,7 +117,12 @@ def «css-animations-1-productions:3:1» : List (Lit × Lit) :=
     (.string u%"@keyframes <keyframes-name> { <rule-list> }", .string u%""),
     (.string u%"<custom-ident> | <string>", .string u%"typedef-keyframes-name"),
     (.string u%"<keyframe-selector># { <declaration-list> }", .string u%"typedef-keyframe-block"),
-    (.string u%"from | to | <percentage [0,100]>", .string u%"typedef-keyframe-selector")]
+    (.string u%"from | to | <percentage [0,100]>", .string u%"typedef-keyframe-selector"),
+    (.string u%"infinite | <number [0,∞]>", .string u%"typedef-single-animation-iteration-count"),
+    (.string u%"normal | reverse | alternate | alternate-reverse", .string u%"typedef-single-animation-direction"),
+    (.string u%"running | paused", .string u%"typedef-single-animation-play-state"),
+    (.string u%"none | forwards | backwards | both", .string u%"typedef-single-animation-fill-mode"),
+    (.string u%"<time> || <easing-function> || <time> || <single-animation-iteration-count> || <single-animation-direction> || <single-animation-fill-mode> || <single-animation-play-state> || [ none | <keyframes-name> ]", .string u%"typedef-single-animation")]
 
 set_option exponentiation.threshold 16777216 in
 def «css-animations-1-productions:3:2» : List (Lit × Lit) :=
@@ -85,7 +130,12 @@ def «css-animations-1-productions:3:2» : List (Lit × Lit) :=
     (.string u%"@keyframes <keyframes-name> { <rule-list> }", .string u%"@keyframes"),
     (.string u%"<custom-ident> | <string>", .string u%"<keyframes-name>"),
     (.string u%"<keyframe-selector># { <declaration-list> }", .string u%"<keyframe-block>"),
-    (.string u%"from | to | <percentage [0,100]>", .string u%"<keyframe-selector>")]
+    (.string u%"from | to | <percentage [0,100]>", .string u%"<keyframe-selector>"),
+    (.string u%"infinite | <number [0,∞]>", .string u%"<single-animation-iteration-count>"),
+    (.string u%"normal | reverse | alternate | alternate-reverse", .string u%"<single-animation-direction>"),
+    (.string u%"running | paused", .string u%"<single-animation-play-state>"),
+    (.string u%"none | forwards | backwards | both", .string u%"<single-animation-fill-mode>"),
+    (.string u%"<time> || <easing-function> || <time> || <single-animation-iteration-count> || <single-animation-direction> || <single-animation-fill-mode> || <single-animation-play-state> || [ none | <keyframes-name> ]", .string u%"<single-animation>")]
 
 set_option exponentiation.threshold 16777216 in
 def «css-animations-1-properties» : List (Lit × Lit) :=

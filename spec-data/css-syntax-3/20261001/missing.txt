@@ -9,5 +9,4 @@ IsAValidDescriptor: IsAValidDeclaration
 IsAValidPropertyDeclaration: IsAValidDeclaration
 IsAValidRuleOf: IsAValidStyleRule
 IsAnAtRuleWithoutStyleRules: IsAValidStyleRule
-MatchAgainstTheGrammar: ParseSomethingAccordingToACSSGrammar
 ParseTheSelectorsOfAStyleRule: IsAValidStyleRule

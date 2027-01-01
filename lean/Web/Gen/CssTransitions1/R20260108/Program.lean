@@ -30,37 +30,57 @@ def objects : NameMap (List (Name × Name)) :=
 
 /-- The tables that algorithms look something up in, by their ids. -/
 def tables : NameMap (List (Lit × Lit)) :=
-  .node n%"css-transitions-1-properties:2:5" «css-transitions-1-properties:2:5»
-    (.node n%"css-transitions-1-properties:1:5" «css-transitions-1-properties:1:5»
-      (.node n%"css-transitions-1-properties:3" «css-transitions-1-properties:3»
+  .node n%"css-transitions-1-properties:2:6" «css-transitions-1-properties:2:6»
+    (.node n%"css-transitions-1-properties:1:4" «css-transitions-1-properties:1:4»
+      (.node n%"css-transitions-1-productions:1" «css-transitions-1-productions:1»
         (.node n%"css-transitions-1-properties:1" «css-transitions-1-properties:1»
-          (.node n%"css-transitions-1-properties" «css-transitions-1-properties» .leaf .leaf)
-          (.node n%"css-transitions-1-properties:2" «css-transitions-1-properties:2» .leaf .leaf))
-        (.node n%"css-transitions-1-properties:1:3" «css-transitions-1-properties:1:3»
-          (.node n%"css-transitions-1-properties:1:2" «css-transitions-1-properties:1:2» .leaf .leaf)
-          (.node n%"css-transitions-1-properties:1:4" «css-transitions-1-properties:1:4» .leaf .leaf)))
+          (.node n%"css-transitions-1-productions" «css-transitions-1-productions»
+            (.node n%"css-transitions-1-properties" «css-transitions-1-properties» .leaf .leaf)
+            .leaf)
+          (.node n%"css-transitions-1-properties:3" «css-transitions-1-properties:3»
+            (.node n%"css-transitions-1-properties:2" «css-transitions-1-properties:2» .leaf .leaf)
+            .leaf))
+        (.node n%"css-transitions-1-properties:1:2" «css-transitions-1-properties:1:2»
+          (.node n%"css-transitions-1-productions:3" «css-transitions-1-productions:3»
+            (.node n%"css-transitions-1-productions:2" «css-transitions-1-productions:2» .leaf .leaf)
+            .leaf)
+          (.node n%"css-transitions-1-properties:1:3" «css-transitions-1-properties:1:3» .leaf .leaf)))
       (.node n%"css-transitions-1-properties:1:9" «css-transitions-1-properties:1:9»
         (.node n%"css-transitions-1-properties:1:7" «css-transitions-1-properties:1:7»
-          (.node n%"css-transitions-1-properties:1:6" «css-transitions-1-properties:1:6» .leaf .leaf)
+          (.node n%"css-transitions-1-properties:1:6" «css-transitions-1-properties:1:6»
+            (.node n%"css-transitions-1-properties:1:5" «css-transitions-1-properties:1:5» .leaf
+              .leaf) .leaf)
           (.node n%"css-transitions-1-properties:1:8" «css-transitions-1-properties:1:8» .leaf .leaf))
-        (.node n%"css-transitions-1-properties:2:3" «css-transitions-1-properties:2:3»
-          (.node n%"css-transitions-1-properties:2:1" «css-transitions-1-properties:2:1» .leaf .leaf)
-          (.node n%"css-transitions-1-properties:2:4" «css-transitions-1-properties:2:4» .leaf .leaf))))
-    (.node n%"css-transitions-1-properties:3:5" «css-transitions-1-properties:3:5»
-      (.node n%"css-transitions-1-properties:2:9" «css-transitions-1-properties:2:9»
-        (.node n%"css-transitions-1-properties:2:7" «css-transitions-1-properties:2:7»
-          (.node n%"css-transitions-1-properties:2:6" «css-transitions-1-properties:2:6» .leaf .leaf)
-          (.node n%"css-transitions-1-properties:2:8" «css-transitions-1-properties:2:8» .leaf .leaf))
-        (.node n%"css-transitions-1-properties:3:2" «css-transitions-1-properties:3:2»
-          (.node n%"css-transitions-1-properties:3:1" «css-transitions-1-properties:3:1» .leaf .leaf)
-          (.node n%"css-transitions-1-properties:3:4" «css-transitions-1-properties:3:4» .leaf .leaf)))
-      (.node n%"css-transitions-1-properties:3:9" «css-transitions-1-properties:3:9»
+        (.node n%"css-transitions-1-properties:2:4" «css-transitions-1-properties:2:4»
+          (.node n%"css-transitions-1-properties:2:3" «css-transitions-1-properties:2:3»
+            (.node n%"css-transitions-1-properties:2:1" «css-transitions-1-properties:2:1» .leaf
+              .leaf) .leaf)
+          (.node n%"css-transitions-1-properties:2:5" «css-transitions-1-properties:2:5» .leaf .leaf))))
+    (.node n%"css-transitions-1-properties:3:9" «css-transitions-1-properties:3:9»
+      (.node n%"css-transitions-1-properties:3:4" «css-transitions-1-properties:3:4»
+        (.node n%"css-transitions-1-properties:2:9" «css-transitions-1-properties:2:9»
+          (.node n%"css-transitions-1-properties:2:8" «css-transitions-1-properties:2:8»
+            (.node n%"css-transitions-1-properties:2:7" «css-transitions-1-properties:2:7» .leaf
+              .leaf) .leaf)
+          (.node n%"css-transitions-1-properties:3:2" «css-transitions-1-properties:3:2»
+            (.node n%"css-transitions-1-properties:3:1" «css-transitions-1-properties:3:1» .leaf
+              .leaf) .leaf))
         (.node n%"css-transitions-1-properties:3:7" «css-transitions-1-properties:3:7»
-          (.node n%"css-transitions-1-properties:3:6" «css-transitions-1-properties:3:6» .leaf .leaf)
-          (.node n%"css-transitions-1-properties:3:8" «css-transitions-1-properties:3:8» .leaf .leaf))
+          (.node n%"css-transitions-1-properties:3:6" «css-transitions-1-properties:3:6»
+            (.node n%"css-transitions-1-properties:3:5" «css-transitions-1-properties:3:5» .leaf
+              .leaf) .leaf)
+          (.node n%"css-transitions-1-properties:3:8" «css-transitions-1-properties:3:8» .leaf .leaf)))
+      (.node n%"css-transitions-1-productions:3:1" «css-transitions-1-productions:3:1»
+        (.node n%"css-transitions-1-productions:2:1" «css-transitions-1-productions:2:1»
+          (.node n%"css-transitions-1-productions:1:3" «css-transitions-1-productions:1:3»
+            (.node n%"css-transitions-1-productions:1:2" «css-transitions-1-productions:1:2» .leaf
+              .leaf) .leaf)
+          (.node n%"css-transitions-1-productions:2:3" «css-transitions-1-productions:2:3» .leaf
+            .leaf))
         (.node n%"css-transitions-1-properties:2:10" «css-transitions-1-properties:2:10»
-          (.node n%"css-transitions-1-properties:1:10" «css-transitions-1-properties:1:10» .leaf
-            .leaf)
+          (.node n%"css-transitions-1-properties:1:10" «css-transitions-1-properties:1:10»
+            (.node n%"css-transitions-1-productions:3:2" «css-transitions-1-productions:3:2» .leaf
+              .leaf) .leaf)
           (.node n%"css-transitions-1-properties:3:10" «css-transitions-1-properties:3:10» .leaf
             .leaf))))
 

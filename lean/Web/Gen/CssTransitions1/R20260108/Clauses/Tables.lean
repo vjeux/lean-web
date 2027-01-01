@@ -8,6 +8,66 @@ namespace Web.Gen.CssTransitions1.R20260108
 open Ecma Ecma.Notation
 
 set_option exponentiation.threshold 16777216 in
+def «css-transitions-1-productions» : List (Lit × Lit) :=
+  [
+    (.string u%"single-transition-property", .string u%"<single-transition-property>"),
+    (.string u%"single-transition", .string u%"<single-transition>")]
+
+set_option exponentiation.threshold 16777216 in
+def «css-transitions-1-productions:1» : List (Lit × Lit) :=
+  [
+    (.string u%"single-transition-property", .string u%"<single-transition-property>"),
+    (.string u%"single-transition", .string u%"<single-transition>")]
+
+set_option exponentiation.threshold 16777216 in
+def «css-transitions-1-productions:1:2» : List (Lit × Lit) :=
+  [
+    (.string u%"single-transition-property", .string u%"<single-transition-property>"),
+    (.string u%"single-transition", .string u%"<single-transition>")]
+
+set_option exponentiation.threshold 16777216 in
+def «css-transitions-1-productions:1:3» : List (Lit × Lit) :=
+  [
+    (.string u%"single-transition-property", .string u%"all | <custom-ident>"),
+    (.string u%"single-transition", .string u%"[ none | <single-transition-property> ] || <time> || <easing-function> || <time>")]
+
+set_option exponentiation.threshold 16777216 in
+def «css-transitions-1-productions:2» : List (Lit × Lit) :=
+  [
+    (.string u%"<single-transition-property>", .string u%"single-transition-property"),
+    (.string u%"<single-transition>", .string u%"single-transition")]
+
+set_option exponentiation.threshold 16777216 in
+def «css-transitions-1-productions:2:1» : List (Lit × Lit) :=
+  [
+    (.string u%"<single-transition-property>", .string u%"single-transition-property"),
+    (.string u%"<single-transition>", .string u%"single-transition")]
+
+set_option exponentiation.threshold 16777216 in
+def «css-transitions-1-productions:2:3» : List (Lit × Lit) :=
+  [
+    (.string u%"<single-transition-property>", .string u%"all | <custom-ident>"),
+    (.string u%"<single-transition>", .string u%"[ none | <single-transition-property> ] || <time> || <easing-function> || <time>")]
+
+set_option exponentiation.threshold 16777216 in
+def «css-transitions-1-productions:3» : List (Lit × Lit) :=
+  [
+    (.string u%"all | <custom-ident>", .string u%"single-transition-property"),
+    (.string u%"[ none | <single-transition-property> ] || <time> || <easing-function> || <time>", .string u%"single-transition")]
+
+set_option exponentiation.threshold 16777216 in
+def «css-transitions-1-productions:3:1» : List (Lit × Lit) :=
+  [
+    (.string u%"all | <custom-ident>", .string u%"single-transition-property"),
+    (.string u%"[ none | <single-transition-property> ] || <time> || <easing-function> || <time>", .string u%"single-transition")]
+
+set_option exponentiation.threshold 16777216 in
+def «css-transitions-1-productions:3:2» : List (Lit × Lit) :=
+  [
+    (.string u%"all | <custom-ident>", .string u%"<single-transition-property>"),
+    (.string u%"[ none | <single-transition-property> ] || <time> || <easing-function> || <time>", .string u%"<single-transition>")]
+
+set_option exponentiation.threshold 16777216 in
 def «css-transitions-1-properties» : List (Lit × Lit) :=
   [
     (.string u%"propdef-transition-property", .string u%"transition-property"),

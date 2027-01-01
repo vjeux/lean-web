@@ -665,6 +665,10 @@ impl<'a> Outside<'a> {
         // The units with what each is about: the id of a definition, or nothing; and with its place in what the page says.
         let mut found: Vec<(Unit, Option<String>, Text, Option<usize>)> = Vec::new();
         let mut ids: BTreeMap<String, String> = page.numbers();
+        // What the grammars of all texts of CSS say stands beside one of them.
+        if web.name == grammars::TEXT {
+            ids.insert(grammars::TABLE.to_string(), grammars::TABLE.to_string());
+        }
         found.extend(items_without_steps(web, page).into_iter().map(|(unit, item)| (unit, None, item, None)));
         let is_called =
             |other: &Other| other.ids.iter().any(|id| self.library.called.contains(&format!("{name}#{id}")));

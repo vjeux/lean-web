@@ -213,7 +213,7 @@ helper ImageElement: “the contents of a complete file”: a document is the im
       set resource.[[processing mode]] = mode
       return Record { [[document]]: resource }
     if IsATypeWithADocumentObjectModel(TheMIMETypeOf(resource)) is true then
-      let document = ParseADocumentFrom(resource.[[body]], TheMIMETypeOf(resource), resource.[[response URL]])
+      let document = ParseADocumentFrom(resource.[[body]], TheMIMETypeOf(resource), URLOfAResponse(resource))
       set document.[[processing mode]] = mode
       return Record { [[document]]: document }
     let media = TheMediaDataOf(resource)

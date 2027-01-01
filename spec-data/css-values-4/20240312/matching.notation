@@ -1,0 +1,159 @@
+# What a grammar of the value definition syntax matches (CSS Values 4, 2.1 to 2.5), and the value that comes of it.
+#
+# The value is what stands in the list, in its order, without white space and without the commas and slashes that only set things apart: a keyword as the enum with its name in small letters, a number as a number, a
+# percentage and a dimension as Records `percentage` and `dimension`, a string as a String, and a function as a Record `function value` with [[name]] and [[arguments]]. A grammar that can have several values gives
+# a List, also when there is one; one that can have a single value gives that one.
+
+helper component-whitespace: a place in front of the first value
+
+  operation AFirstPlace()
+    return place { [[at]]: 0, [[comma]]: false, [[begun]]: false, [[found]]: « » }
+
+helper component-whitespace: a place behind some more values, with what has been found there
+
+  operation APlaceBehind(place, count, found)
+    return place { [[at]]: place.[[at]] + count, [[comma]]: false, [[begun]]: true, [[found]]: #listConcat(place.[[found]], found) }
+
+prose component-whitespace: Unless otherwise specified, white space and/or comments may appear before, after, and/or between components combined using the above combinators and multipliers.
+
+  operation MatchAgainstTheGrammar(values, grammar)
+    let given = all one in values satisfying (one.[[type]] is not "whitespace-token")
+    let tree = TheGrammarOf(grammar)
+    let places = MatchedFrom(given, tree, « AFirstPlace() »)
+    for each place in places
+      if place.[[at]] = #listLength(given) then
+        if CanHaveSeveralValues(tree) is true then return place.[[found]]
+        if #isEmpty(place.[[found]]) then return « »
+        return place.[[found]][0]
+    return ~failure~
+
+helper component-types: whether what a grammar matches can have more than one value: a type is one, also where its own grammar has several
+
+  operation CanHaveSeveralValues(grammar)
+    if grammar.[[kind]] is one of (~in this order~, ~all of them~, ~one or more of them~) then return true
+    if grammar.[[kind]] is ~repeated~ then
+      if grammar.[[most]] is 1 then return CanHaveSeveralValues(grammar.[[items]][0])
+      return true
+    if grammar.[[kind]] is ~not nothing~ then return CanHaveSeveralValues(grammar.[[items]][0])
+    if grammar.[[kind]] is ~one of them~ then
+      if some item in grammar.[[items]] satisfies (CanHaveSeveralValues(item) is true) then return true else return false
+    return false
+
+helper component-combinators: each place once, the first one of those that are alike
+
+  operation AddAPlace(place, places)
+    if every other in places satisfies (other.[[at]] is not place.[[at]] or other.[[comma]] is not place.[[comma]] or other.[[begun]] is not place.[[begun]]) then #append(place, places)
+    return ~unused~
+
+helper component-combinators: where a part of a grammar can end that begins at one of some places
+
+  operation MatchedFrom(values, grammar, places)
+    let ends = « »
+    for each place in places
+      for each end in MatchedAt(values, grammar, place) do perform AddAPlace(end, ends)
+    return ends
+
+prose component-combinators: Component values can be arranged into property values as follows:
+
+  operation MatchedAt(values, grammar, place)
+    if grammar.[[kind]] is ~in this order~ then return MatchedInTheirOrder(values, grammar.[[items]], place)
+    if grammar.[[kind]] is ~all of them~ then return MatchedInAnyOrder(values, grammar.[[items]], place, true)
+    if grammar.[[kind]] is ~one or more of them~ then return MatchedInAnyOrder(values, grammar.[[items]], place, false)
+    if grammar.[[kind]] is ~one of them~ then return MatchedByOneOf(values, grammar.[[items]], place)
+    if grammar.[[kind]] is ~repeated~ then return MatchedRepeatedly(values, grammar, place)
+    if grammar.[[kind]] is ~not nothing~ then return all end in MatchedAt(values, grammar.[[items]][0], place) satisfying (end.[[at]] > place.[[at]])
+    if grammar.[[kind]] is ~comma~ then return MatchedByAComma(place)
+    return MatchedByOneValue(values, grammar, place)
+
+prose component-combinators: Juxtaposing components means that all of them must occur, in the given order.
+
+  operation MatchedInTheirOrder(values, items, place)
+    let places = « place »
+    for each item in items do set places = MatchedFrom(values, item, places)
+    return places
+
+prose comb-one: A bar (|) separates two or more alternatives: exactly one of them must occur.
+
+  operation MatchedByOneOf(values, items, place)
+    let ends = « »
+    for each item in items
+      for each end in MatchedAt(values, item, place) do perform AddAPlace(end, ends)
+    return ends
+
+prose comb-all: A double ampersand (&&) separates two or more components, all of which must occur, in any order.
+
+  operation MatchedInAnyOrder(values, items, place, areAllOfThem)
+    let ends = « »
+    for each item in items
+      let others = all other in items satisfying (other is not item)
+      for each end in MatchedAt(values, item, place)
+        if not #isEmpty(others) then
+          for each further in MatchedInAnyOrder(values, others, end, areAllOfThem) do perform AddAPlace(further, ends)
+        if areAllOfThem is false and end.[[at]] > place.[[at]] or #isEmpty(others) then perform AddAPlace(end, ends)
+    return ends
+
+prose component-multipliers: For repeated component values (indicated by *, +, or #), UAs must support at least 20 repetitions of the component.
+
+  operation MatchedRepeatedly(values, grammar, place)
+    let ends = « »
+    let places = « place »
+    let count = 0
+    if grammar.[[least]] = 0 then perform AddAPlace(place, ends)
+    while not #isEmpty(places) and (grammar.[[most]] is null or count < grammar.[[most]])
+      let next = « »
+      for each one in places
+        let begin = one
+        if count > 0 and grammar.[[commas]] is true then set begin = ThePlaceBehindAComma(values, one)
+        if begin is not null then
+          for each end in MatchedAt(values, grammar.[[items]][0], begin)
+            if end.[[at]] > begin.[[at]] then perform AddAPlace(end, next)
+      set count = count + 1
+      if count >= grammar.[[least]] then
+        for each one in next do perform AddAPlace(one, ends)
+      set places = next
+    return ends
+
+helper mult-comma: the place behind a comma token that stands at a place, or null
+
+  operation ThePlaceBehindAComma(values, place)
+    if place.[[at]] >= #listLength(values) then return null
+    if values[place.[[at]]].[[type]] is not "comma-token" then return null
+    return APlaceBehind(place, 1, « »)
+
+prose comb-comma: Commas specified in the grammar are implicitly omissible in some circumstances, when used to separate optional terms in the grammar. Within a top-level list in a property or other CSS value, or a function's argument list, a comma specified in the grammar must be omitted if:
+
+  operation MatchedByAComma(place)
+    note "All items in front of it are left out, or another comma is there that waits for an item."
+    if place.[[begun]] is false or place.[[comma]] is true then return « place »
+    return « place { [[at]]: place.[[at]], [[comma]]: true, [[begun]]: true, [[found]]: place.[[found]] } »
+
+helper comb-comma: the place where a value can begin: where a comma waits, it has to be there, for something stands behind it now
+
+  operation ThePlaceOfTheValue(values, place)
+    if place.[[comma]] is false then return place
+    return ThePlaceBehindAComma(values, place)
+
+helper component-types: where a grammar can end that a type or a property stands for. What it finds is one value: the List of them where it can have several
+
+  operation MatchedAsOneValue(values, grammar, place)
+    let ends = « »
+    let begin = place { [[at]]: place.[[at]], [[comma]]: place.[[comma]], [[begun]]: place.[[begun]], [[found]]: « » }
+    for each end in MatchedAt(values, grammar, begin)
+      let found = end.[[found]]
+      if CanHaveSeveralValues(grammar) is true then set found = « found »
+      #append(place { [[at]]: end.[[at]], [[comma]]: end.[[comma]], [[begun]]: end.[[begun]], [[found]]: #listConcat(place.[[found]], found) }, ends)
+    return ends
+
+helper component-types: the place behind one value that a keyword, a type, a function, a block or a literal matches, or none. A type that is defined by a grammar of its own can have several values
+
+  operation MatchedByOneValue(values, grammar, place)
+    if grammar.[[kind]] is ~type~ and IsDefinedByAGrammar(grammar.[[name]]) is true then return MatchedAsOneValue(values, TheGrammarOf(TheDefinitionOf(grammar.[[name]])), place)
+    if grammar.[[kind]] is ~property~ then return MatchedAsOneValue(values, TheGrammarOfOneValueOf(grammar.[[name]]), place)
+    let begin = ThePlaceOfTheValue(values, place)
+    if begin is null then return « »
+    if grammar.[[kind]] is ~type~ and CanHaveMoreThanOneComponent(grammar.[[name]]) is true then return MatchedByAnyValues(values, grammar.[[name]], begin)
+    if begin.[[at]] >= #listLength(values) then return « »
+    let value = values[begin.[[at]]]
+    let found = TheValueThatMatches(value, grammar)
+    if found is ~failure~ then return « »
+    return « APlaceBehind(begin, 1, found) »

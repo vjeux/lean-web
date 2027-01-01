@@ -8,6 +8,11 @@ data css-animations-1-productions: what the text says of each in its table
     "typedef-keyframes-name" => "<keyframes-name>" => "<custom-ident> | <string>"
     "typedef-keyframe-block" => "<keyframe-block>" => "<keyframe-selector># { <declaration-list> }"
     "typedef-keyframe-selector" => "<keyframe-selector>" => "from | to | <percentage [0,100]>"
+    "typedef-single-animation-iteration-count" => "<single-animation-iteration-count>" => "infinite | <number [0,∞]>"
+    "typedef-single-animation-direction" => "<single-animation-direction>" => "normal | reverse | alternate | alternate-reverse"
+    "typedef-single-animation-play-state" => "<single-animation-play-state>" => "running | paused"
+    "typedef-single-animation-fill-mode" => "<single-animation-fill-mode>" => "none | forwards | backwards | both"
+    "typedef-single-animation" => "<single-animation>" => "<time> || <easing-function> || <time> || <single-animation-iteration-count> || <single-animation-direction> || <single-animation-fill-mode> || <single-animation-play-state> || [ none | <keyframes-name> ]"
 
 data css-animations-1-properties: what the text says of each in its table
 

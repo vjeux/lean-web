@@ -10,81 +10,121 @@ open Ecma Ecma.Notation
 set_option exponentiation.threshold 16777216 in
 def «css-easing-2-productions» : List (Lit × Lit) :=
   [
+    (.string u%"typedef-easing-function", .string u%"<easing-function>"),
     (.string u%"typedef-linear-easing-function", .string u%"<linear-easing-function>"),
     (.string u%"typedef-linear-stop-list", .string u%"<linear-stop-list>"),
     (.string u%"typedef-linear-stop", .string u%"<linear-stop>"),
-    (.string u%"typedef-linear-stop-length", .string u%"<linear-stop-length>")]
+    (.string u%"typedef-linear-stop-length", .string u%"<linear-stop-length>"),
+    (.string u%"typedef-cubic-bezier-easing-function", .string u%"<cubic-bezier-easing-function>"),
+    (.string u%"typedef-step-easing-function", .string u%"<step-easing-function>"),
+    (.string u%"typedef-step-position", .string u%"<step-position>")]
 
 set_option exponentiation.threshold 16777216 in
 def «css-easing-2-productions:1» : List (Lit × Lit) :=
   [
+    (.string u%"typedef-easing-function", .string u%"<easing-function>"),
     (.string u%"typedef-linear-easing-function", .string u%"<linear-easing-function>"),
     (.string u%"typedef-linear-stop-list", .string u%"<linear-stop-list>"),
     (.string u%"typedef-linear-stop", .string u%"<linear-stop>"),
-    (.string u%"typedef-linear-stop-length", .string u%"<linear-stop-length>")]
+    (.string u%"typedef-linear-stop-length", .string u%"<linear-stop-length>"),
+    (.string u%"typedef-cubic-bezier-easing-function", .string u%"<cubic-bezier-easing-function>"),
+    (.string u%"typedef-step-easing-function", .string u%"<step-easing-function>"),
+    (.string u%"typedef-step-position", .string u%"<step-position>")]
 
 set_option exponentiation.threshold 16777216 in
 def «css-easing-2-productions:1:2» : List (Lit × Lit) :=
   [
+    (.string u%"typedef-easing-function", .string u%"<easing-function>"),
     (.string u%"typedef-linear-easing-function", .string u%"<linear-easing-function>"),
     (.string u%"typedef-linear-stop-list", .string u%"<linear-stop-list>"),
     (.string u%"typedef-linear-stop", .string u%"<linear-stop>"),
-    (.string u%"typedef-linear-stop-length", .string u%"<linear-stop-length>")]
+    (.string u%"typedef-linear-stop-length", .string u%"<linear-stop-length>"),
+    (.string u%"typedef-cubic-bezier-easing-function", .string u%"<cubic-bezier-easing-function>"),
+    (.string u%"typedef-step-easing-function", .string u%"<step-easing-function>"),
+    (.string u%"typedef-step-position", .string u%"<step-position>")]
 
 set_option exponentiation.threshold 16777216 in
 def «css-easing-2-productions:1:3» : List (Lit × Lit) :=
   [
+    (.string u%"typedef-easing-function", .string u%"linear | <linear-easing-function> | <cubic-bezier-easing-function> | <step-easing-function>"),
     (.string u%"typedef-linear-easing-function", .string u%"linear(<linear-stop-list>)"),
     (.string u%"typedef-linear-stop-list", .string u%"[ <linear-stop> ]#"),
     (.string u%"typedef-linear-stop", .string u%"<number> && <linear-stop-length>?"),
-    (.string u%"typedef-linear-stop-length", .string u%"<percentage>{1,2}")]
+    (.string u%"typedef-linear-stop-length", .string u%"<percentage>{1,2}"),
+    (.string u%"typedef-cubic-bezier-easing-function", .string u%"ease | ease-in | ease-out | ease-in-out | cubic-bezier(<number [0,1]>, <number>, <number [0,1]>, <number>)"),
+    (.string u%"typedef-step-easing-function", .string u%"step-start | step-end | steps(<integer> , <step-position>?)"),
+    (.string u%"typedef-step-position", .string u%"jump-start | jump-end | jump-none | jump-both | start | end")]
 
 set_option exponentiation.threshold 16777216 in
 def «css-easing-2-productions:2» : List (Lit × Lit) :=
   [
+    (.string u%"<easing-function>", .string u%"typedef-easing-function"),
     (.string u%"<linear-easing-function>", .string u%"typedef-linear-easing-function"),
     (.string u%"<linear-stop-list>", .string u%"typedef-linear-stop-list"),
     (.string u%"<linear-stop>", .string u%"typedef-linear-stop"),
-    (.string u%"<linear-stop-length>", .string u%"typedef-linear-stop-length")]
+    (.string u%"<linear-stop-length>", .string u%"typedef-linear-stop-length"),
+    (.string u%"<cubic-bezier-easing-function>", .string u%"typedef-cubic-bezier-easing-function"),
+    (.string u%"<step-easing-function>", .string u%"typedef-step-easing-function"),
+    (.string u%"<step-position>", .string u%"typedef-step-position")]
 
 set_option exponentiation.threshold 16777216 in
 def «css-easing-2-productions:2:1» : List (Lit × Lit) :=
   [
+    (.string u%"<easing-function>", .string u%"typedef-easing-function"),
     (.string u%"<linear-easing-function>", .string u%"typedef-linear-easing-function"),
     (.string u%"<linear-stop-list>", .string u%"typedef-linear-stop-list"),
     (.string u%"<linear-stop>", .string u%"typedef-linear-stop"),
-    (.string u%"<linear-stop-length>", .string u%"typedef-linear-stop-length")]
+    (.string u%"<linear-stop-length>", .string u%"typedef-linear-stop-length"),
+    (.string u%"<cubic-bezier-easing-function>", .string u%"typedef-cubic-bezier-easing-function"),
+    (.string u%"<step-easing-function>", .string u%"typedef-step-easing-function"),
+    (.string u%"<step-position>", .string u%"typedef-step-position")]
 
 set_option exponentiation.threshold 16777216 in
 def «css-easing-2-productions:2:3» : List (Lit × Lit) :=
   [
+    (.string u%"<easing-function>", .string u%"linear | <linear-easing-function> | <cubic-bezier-easing-function> | <step-easing-function>"),
     (.string u%"<linear-easing-function>", .string u%"linear(<linear-stop-list>)"),
     (.string u%"<linear-stop-list>", .string u%"[ <linear-stop> ]#"),
     (.string u%"<linear-stop>", .string u%"<number> && <linear-stop-length>?"),
-    (.string u%"<linear-stop-length>", .string u%"<percentage>{1,2}")]
+    (.string u%"<linear-stop-length>", .string u%"<percentage>{1,2}"),
+    (.string u%"<cubic-bezier-easing-function>", .string u%"ease | ease-in | ease-out | ease-in-out | cubic-bezier(<number [0,1]>, <number>, <number [0,1]>, <number>)"),
+    (.string u%"<step-easing-function>", .string u%"step-start | step-end | steps(<integer> , <step-position>?)"),
+    (.string u%"<step-position>", .string u%"jump-start | jump-end | jump-none | jump-both | start | end")]
 
 set_option exponentiation.threshold 16777216 in
 def «css-easing-2-productions:3» : List (Lit × Lit) :=
   [
+    (.string u%"linear | <linear-easing-function> | <cubic-bezier-easing-function> | <step-easing-function>", .string u%"typedef-easing-function"),
     (.string u%"linear(<linear-stop-list>)", .string u%"typedef-linear-easing-function"),
     (.string u%"[ <linear-stop> ]#", .string u%"typedef-linear-stop-list"),
     (.string u%"<number> && <linear-stop-length>?", .string u%"typedef-linear-stop"),
-    (.string u%"<percentage>{1,2}", .string u%"typedef-linear-stop-length")]
+    (.string u%"<percentage>{1,2}", .string u%"typedef-linear-stop-length"),
+    (.string u%"ease | ease-in | ease-out | ease-in-out | cubic-bezier(<number [0,1]>, <number>, <number [0,1]>, <number>)", .string u%"typedef-cubic-bezier-easing-function"),
+    (.string u%"step-start | step-end | steps(<integer> , <step-position>?)", .string u%"typedef-step-easing-function"),
+    (.string u%"jump-start | jump-end | jump-none | jump-both | start | end", .string u%"typedef-step-position")]
 
 set_option exponentiation.threshold 16777216 in
 def «css-easing-2-productions:3:1» : List (Lit × Lit) :=
   [
+    (.string u%"linear | <linear-easing-function> | <cubic-bezier-easing-function> | <step-easing-function>", .string u%"typedef-easing-function"),
     (.string u%"linear(<linear-stop-list>)", .string u%"typedef-linear-easing-function"),
     (.string u%"[ <linear-stop> ]#", .string u%"typedef-linear-stop-list"),
     (.string u%"<number> && <linear-stop-length>?", .string u%"typedef-linear-stop"),
-    (.string u%"<percentage>{1,2}", .string u%"typedef-linear-stop-length")]
+    (.string u%"<percentage>{1,2}", .string u%"typedef-linear-stop-length"),
+    (.string u%"ease | ease-in | ease-out | ease-in-out | cubic-bezier(<number [0,1]>, <number>, <number [0,1]>, <number>)", .string u%"typedef-cubic-bezier-easing-function"),
+    (.string u%"step-start | step-end | steps(<integer> , <step-position>?)", .string u%"typedef-step-easing-function"),
+    (.string u%"jump-start | jump-end | jump-none | jump-both | start | end", .string u%"typedef-step-position")]
 
 set_option exponentiation.threshold 16777216 in
 def «css-easing-2-productions:3:2» : List (Lit × Lit) :=
   [
+    (.string u%"linear | <linear-easing-function> | <cubic-bezier-easing-function> | <step-easing-function>", .string u%"<easing-function>"),
     (.string u%"linear(<linear-stop-list>)", .string u%"<linear-easing-function>"),
     (.string u%"[ <linear-stop> ]#", .string u%"<linear-stop-list>"),
     (.string u%"<number> && <linear-stop-length>?", .string u%"<linear-stop>"),
-    (.string u%"<percentage>{1,2}", .string u%"<linear-stop-length>")]
+    (.string u%"<percentage>{1,2}", .string u%"<linear-stop-length>"),
+    (.string u%"ease | ease-in | ease-out | ease-in-out | cubic-bezier(<number [0,1]>, <number>, <number [0,1]>, <number>)", .string u%"<cubic-bezier-easing-function>"),
+    (.string u%"step-start | step-end | steps(<integer> , <step-position>?)", .string u%"<step-easing-function>"),
+    (.string u%"jump-start | jump-end | jump-none | jump-both | start | end", .string u%"<step-position>")]
 
 end Web.Gen.CssEasing2.R20240829

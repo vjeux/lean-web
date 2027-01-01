@@ -591,11 +591,12 @@ fn is_defined(word: &str) -> bool {
     is_type || word.strip_suffix("()").is_some_and(is_name) || word.strip_prefix('@').is_some_and(is_name)
 }
 
-/// Whether a block of code is such a grammar, though no class says so: Media Queries 5, §3 and CSS Lists 3, §4.5. One with words that are struck out says what was changed.
+/// Whether a block of code is such a grammar, though no class says so: Media Queries 5, §3 and CSS Lists 3, §4.5; and whether another element with that class is one: CSS
+/// Transforms 1, §8.1, and SVG 2, §13.5.6. One with words that are struck out says what was changed.
 fn is_a_grammar(block: &Element) -> bool {
     let all = said(block);
     let mut words = all.split(' ');
-    block.name == "pre"
+    (block.name == "pre" || block.has_class("prod"))
         && words.next().is_some_and(is_defined)
         && words.next() == Some("=")
         && every(block, &|one| one.name == "del").is_empty()
