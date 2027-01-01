@@ -514,7 +514,6 @@ $a.[[user validity]]
 $a.[[value]]
   $a's ⟦value⟧(#event-handler-value)
   $a's ⟦value⟧(dom#concept-attribute-value)
-  the value of $a
 $a.[[width]]
   $a's ⟦`width`⟧(#dom-imagedata-width) attribute
   the value of $a's ⟦`width`⟧(#dom-imagedata-width) attribute
@@ -677,12 +676,6 @@ ArrayCreate($a, $b)
   ⟦ArrayCreate⟧(ecma262#sec-arraycreate)($a, $b)
 AsciiLowercase($a)
   $a, ⟦converted to ASCII lowercase⟧(infra#ascii-lowercase)
-AttributeWith($a, null, "event")
-  $a's ⟦`event`⟧(#attr-script-event) attribute
-AttributeWith($a, null, "for")
-  $a's ⟦`for`⟧(#attr-script-for) attribute
-AttributeWith($a, null, "src")
-  $a's ⟦`src`⟧(#attr-script-src) attribute
 AutoDirectionality($a)
   the ⟦auto directionality⟧(#auto-directionality) of $a
 CanvasBlobSerializationTaskSource()
@@ -786,8 +779,6 @@ GetASelectsEnabledSelectedcontent($a)
   the result of ⟦get a `select`'s enabled `selectedcontent`⟧(#select-enabled-selectedcontent) given $a
 GetActiveScriptOrModule()
   ⟦GetActiveScriptOrModule⟧(ecma262#sec-getactivescriptormodule)()
-GetAnEncoding($a)
-  the result of ⟦getting an encoding⟧(encoding#concept-encoding-get) given $a
 GetTheCurrentValueOfTheEventHandler($a, $b)
   the result of ⟦getting the current value of the event handler⟧(#getting-the-current-value-of-the-event-handler) given $a and $b
 GetTheDescendantScriptFetchOptions($a, $b, $c)
@@ -817,8 +808,6 @@ IsPlatformObjectSameOrigin($a)
   ⟦IsPlatformObjectSameOrigin⟧(#isplatformobjectsameorigin-(-o-))($a)
 IsSharedArrayBuffer($a)
   ⟦IsSharedArrayBuffer⟧(ecma262#sec-issharedarraybuffer)($a)
-IsomorphicDecode($a)
-  $a ⟦isomorphic decoded⟧(infra#isomorphic-decode)
 JobCallback Record { $a, $b }
   the ⟦JobCallback Record⟧(ecma262#sec-jobcallback-records) { $a, $b }
 Language($a)
@@ -1563,22 +1552,8 @@ $a.[[namespace]] is not "http://www.w3.org/1999/xhtml"
   $a is not an element in the ⟦HTML namespace⟧(infra#html-namespace)
 AllowsAddingRenderBlockingElements($a) is true
   $a ⟦allows adding render-blocking elements⟧(#allows-adding-render-blocking-elements)
-AttributeWith($a, null, "async") is not null
-  $a has an ⟦`async`⟧(#attr-script-async) attribute
-AttributeWith($a, null, "async") is null
-  $a does not have an ⟦`async`⟧(#attr-script-async) attribute
-AttributeWith($a, null, "defer") is not null
-  $a has a ⟦`defer`⟧(#attr-script-defer) attribute
-AttributeWith($a, null, "integrity") is null
-  $a does not have an ⟦`integrity`⟧(#attr-script-integrity) attribute
 AttributeWith($a, null, "open") is not null
   $a has an ⟦`open`⟧(#attr-details-open) attribute
-AttributeWith($a, null, "src") is not null
-  $a has a ⟦`src`⟧(#attr-script-src) attribute
-  $a has a ⟦`src`⟧(#attr-script-src) content attribute
-AttributeWith($a, null, "src") is null
-  $a does not have a ⟦`src`⟧(#attr-script-src) content attribute
-  $a has no ⟦`src`⟧(#attr-script-src) attribute
 DoesThePredicateMatch($a, $b) is false
   $a does not ⟦match⟧(#dr-predicate-matches) $b
 DoesThePredicateMatch($a, $b) is true
@@ -2278,6 +2253,8 @@ else if ? ByteAt(position) is one of (0x09, 0x0A, 0x0C, 0x0D, 0x20) then
   ↪ If it is 0x09 (HT), 0x0A (LF), 0x0C (FF), 0x0D (CR), or 0x20 (SP)
 else if ? ByteAt(position) is one of (0x2F, 0x3E) then
   ↪ If it is 0x2F (/) or 0x3E (>)
+else if AnAttributeOfAScript($a, "defer") is not null or $a.[[type]] is $b then
+  Otherwise, if $a has a ⟦`defer`⟧(#attr-script-defer) attribute or $a's ⟦type⟧(#concept-script-type) is $b:
 else if AreOnOneStraightLine(« $a, $b », « $c, $d », « $e, $f ») is true then perform AddThePoint(thisObject, $c, $d); perform ConnectToThePreviousPointByAStraightLine(thisObject, $a, $b)
   Otherwise, if the points ($a, $b), ($c, $d), and ($e, $f) all lie on a single straight line, then add the point ($c, $d) to the subpath, and connect that point to the previous point ($a, $b) by a straight line.
 else if AreTheCharactersFromTheCurrentOne($a) is true then perform ConsumeCharacters(5); perform SwitchTo(~after DOCTYPE system keyword state~); return ~unused~
@@ -2286,8 +2263,6 @@ else if AreTheNextCharacters($a, false) is true then
   ↪ $a
 else if AreTheNextCharacters($a, true) is true then
   ↪ ⟦ASCII case-insensitive⟧(infra#ascii-case-insensitive) match for $a
-else if AttributeValue($a, "type") is not null then let typeString = StripLeadingAndTrailingASCIIWhitespace(AttributeValue($a, "type"))
-  Otherwise, if $a has a ⟦`type`⟧(#attr-script-type) attribute, then let _theScriptBlock'sTypeString_ be the value of that attribute with ⟦leading and trailing ASCII whitespace stripped⟧(infra#strip-leading-and-trailing-ascii-whitespace).
 else if CodePointAtPosition($a) is <U+002B PLUS SIGN> then
   Otherwise, if the character indicated by $a (the first character) is a U+002B PLUS SIGN character (+):
 else if ContentTypeMetadata(TheResponseFor(request)) is null then
@@ -2459,6 +2434,8 @@ else if TheStateOfDir(element) is "rtl" then
   ↪ ⟦RTL⟧(#attr-dir-rtl-state)
 else if TheStateOfDir(element) is ~undefined~ then
   ↪ ⟦Undefined⟧(#attr-dir-undefined-state)
+else if TheValueOfAnAttributeOfAScript($a, "type") is not null then let typeString = StripLeadingAndTrailingASCIIWhitespace(TheValueOfAnAttributeOfAScript($a, "type"))
+  Otherwise, if $a has a ⟦`type`⟧(#attr-script-type) attribute, then let _theScriptBlock'sTypeString_ be the value of that attribute with ⟦leading and trailing ASCII whitespace stripped⟧(infra#strip-leading-and-trailing-ascii-whitespace).
 else if attribute.[[name]] is $a then
   ↪ If the attribute's name is $a
 else if attribute.[[namespace]] is "http://www.w3.org/1999/xlink" then
@@ -2523,7 +2500,7 @@ else let $b = TheRectangleWithTheCorners(« 0, 0 », « TheWidthOfTheBitmap($a),
   Otherwise, let _$b_ be a rectangle whose corners are the four points (0, 0), (width of $a, 0), (width of $a, height of $a), (0, height of $a).
 else let $d = CreateATextNode($b.[[parent]].[[node document]], $c); perform InsertAt($a, $b)
   Otherwise, let $a be the result of ⟦creating a text node⟧(dom#create-a-text-node) given the ⟦node document⟧(dom#concept-node-document) of the element in which $b finds itself and $c, and insert _$d_ at $b.
-else let typeString = ConcatenationOf(« $b, AttributeValue($a, "language") »)
+else let typeString = ConcatenationOf(« $b, TheValueOfAnAttributeOfAScript($a, "language") »)
   Otherwise, $a has a non-empty ⟦`language`⟧(#attr-script-language) attribute; let _theScriptBlock'sTypeString_ be the concatenation of $b and the value of $a's ⟦`language`⟧(#attr-script-language) attribute.
 else perform ? AppendNode(givenValue, DocumentElement(thisObject))
   Otherwise, ⟦the body element⟧(#the-body-element-2) is null, but there's a ⟦document element⟧(dom#document-element). ⟦Append⟧(dom#concept-node-append) the new value to the ⟦document element⟧(dom#document-element).
@@ -2858,6 +2835,8 @@ if $a is not null and $b.[[selectedness]] is true and GetASelectsEnabledSelected
   If all of the following conditions are true: • $a is not null; • $b's ⟦selectedness⟧(#concept-option-selectedness) is true; and • $a's ⟦enabled `selectedcontent`⟧(#select-enabled-selectedcontent) is not null, then run ⟦clone an `option` into a `selectedcontent`⟧(#clone-an-option-into-a-selectedcontent) given $b and $a's ⟦enabled `selectedcontent`⟧(#select-enabled-selectedcontent).
 if $a is not null and ($b is null or IsLowerOnTheStack($a, $b) is true) then let $c = InsideAfterTheLastChild(TemplateContentsOf($a)); #goTo(3)
   If there is a $a and either there is no $b, or there is one, but $a is lower (more recently added) than $b in the ⟦stack of open elements⟧(#stack-of-open-elements), then let _$c_ be inside $a's ⟦template contents⟧(#template-contents), after its last child (if any), and abort these steps.
+if $a is not null and AnAttributeOfAScript($b, "async") is null then set $b.[[force async]] = true
+  If $a is non-null and $b does not have an ⟦`async`⟧(#attr-script-async) attribute, then set $b's ⟦force async⟧(#script-force-async) to true.
 if $a is not null and ContainerDocument($a) is not null then
   If the ⟦HTML parser⟧(#html-parser) for which this algorithm is being run is associated with a ⟦`Document`⟧(#document) $a whose ⟦container document⟧(#doc-container-document) is non-null:
 if $a is not null and DoesTheUserAgentPreloadDescendants() is true then perform FetchTheDescendantsOfAndLink($a, $b, $c, steps(given script: return ~unused~))
@@ -3119,6 +3098,8 @@ if $a.[[steps to run when the result is ready]] is not null then perform $a.[[st
   If $a's ⟦steps to run when the result is ready⟧(#steps-to-run-when-the-result-is-ready) are not null, then run them.
 if $a.[[type]] is $b and $a.[[parser document]] is not null and HasAStyleSheetThatIsBlockingScripts($a.[[parser document]]) is true and IsAnXMLParserOrNotNestedMoreThanOnce($a.[[parser document]].[[parser]]) is true then
   If all of the following are true: • $a's ⟦type⟧(#concept-script-type) is $b; • $a is ⟦parser-inserted⟧(#parser-inserted); • $a's ⟦parser document⟧(#parser-document) ⟦has a style sheet that is blocking scripts⟧(#has-a-style-sheet-that-is-blocking-scripts); and • either the parser that created $a is an ⟦XML parser⟧(#xml-parser), or it's an ⟦HTML parser⟧(#html-parser) whose ⟦script nesting level⟧(#script-nesting-level) is not greater than one, then:
+if $a.[[type]] is $b and AnAttributeOfAScript($a, "src") is not null or $a.[[type]] is $c then
+  If $a's ⟦type⟧(#concept-script-type) is $b and $a has a ⟦`src`⟧(#attr-script-src) attribute, or $a's ⟦type⟧(#concept-script-type) is $c:
 if $a.[[unload counter]] > 0 then return $a
   Similarly, if $a's ⟦unload counter⟧(#unload-counter) is greater than 0, then return $a.
 if $a.[[url]] is null or IsAnHTTPSScheme($a.[[url]].[[scheme]]) is false then continue
@@ -3182,6 +3163,16 @@ if ? ByteAt(position) is one of (0x22, 0x27) then
   ↪ If it is 0x22 (") or 0x27 (')
 if AdjustedCurrentNode().[[namespace]] is "http://www.w3.org/2000/svg" then perform AdjustTheSVGTagName(TheParser().[[token]])
   If the ⟦adjusted current node⟧(#adjusted-current-node) is an element in the ⟦SVG namespace⟧(infra#svg-namespace), and the token's tag name is one of the ones in the first column of the following table, change the tag name to the name given in the corresponding cell in the second column. (This fixes the case of SVG elements that are not all lowercase.)
+if AnAttributeOfAScript($a, "async") is not null or $a.[[force async]] is true then
+  If $a has an ⟦`async`⟧(#attr-script-async) attribute or $a's ⟦force async⟧(#script-force-async) is true:
+if AnAttributeOfAScript($a, "integrity") is null then set $b.[[integrity metadata]] = ResolveAModuleIntegrityMetadata($c, $d)
+  If $a does not have an ⟦`integrity`⟧(#attr-script-integrity) attribute, then set $b's ⟦integrity metadata⟧(#concept-script-fetch-options-integrity) to the result of ⟦resolving a module integrity metadata⟧(#resolving-a-module-integrity-metadata) with $c and $d.
+if AnAttributeOfAScript($a, "src") is not null then
+  If $a has a ⟦`src`⟧(#attr-script-src) content attribute:
+if AnAttributeOfAScript($a, "src") is null and $b is "" then return ~unused~
+  If $a has no ⟦`src`⟧(#attr-script-src) attribute, and $b is the empty string, then return.
+if AnAttributeOfAScript($a, "src") is null then
+  If $a does not have a ⟦`src`⟧(#attr-script-src) content attribute:
 if AreAllOpenElementsNamed(« "dd", "dt", "li", "optgroup", "option", "p", "rb", "rp", "rt", "rtc", "tbody", "td", "tfoot", "th", "thead", "tr", "body", "html" ») is false then perform HTMLParseError()
   If there is a node in the ⟦stack of open elements⟧(#stack-of-open-elements) that is not either a ⟦`dd`⟧(#the-dd-element) element, a ⟦`dt`⟧(#the-dt-element) element, an ⟦`li`⟧(#the-li-element) element, an ⟦`optgroup`⟧(#the-optgroup-element) element, an ⟦`option`⟧(#the-option-element) element, a ⟦`p`⟧(#the-p-element) element, an ⟦`rb`⟧(#rb) element, an ⟦`rp`⟧(#the-rp-element) element, an ⟦`rt`⟧(#the-rt-element) element, an ⟦`rtc`⟧(#rtc) element, a ⟦`tbody`⟧(#the-tbody-element) element, a ⟦`td`⟧(#the-td-element) element, a ⟦`tfoot`⟧(#the-tfoot-element) element, a ⟦`th`⟧(#the-th-element) element, a ⟦`thead`⟧(#the-thead-element) element, a ⟦`tr`⟧(#the-tr-element) element, the ⟦`body`⟧(#the-body-element) element, or the ⟦`html`⟧(#the-html-element) element, then this is a ⟦parse error⟧(#parse-errors).
   Otherwise, if there is a node in the ⟦stack of open elements⟧(#stack-of-open-elements) that is not either a ⟦`dd`⟧(#the-dd-element) element, a ⟦`dt`⟧(#the-dt-element) element, an ⟦`li`⟧(#the-li-element) element, an ⟦`optgroup`⟧(#the-optgroup-element) element, an ⟦`option`⟧(#the-option-element) element, a ⟦`p`⟧(#the-p-element) element, an ⟦`rb`⟧(#rb) element, an ⟦`rp`⟧(#the-rp-element) element, an ⟦`rt`⟧(#the-rt-element) element, an ⟦`rtc`⟧(#rtc) element, a ⟦`tbody`⟧(#the-tbody-element) element, a ⟦`td`⟧(#the-td-element) element, a ⟦`tfoot`⟧(#the-tfoot-element) element, a ⟦`th`⟧(#the-th-element) element, a ⟦`thead`⟧(#the-thead-element) element, a ⟦`tr`⟧(#the-tr-element) element, the ⟦`body`⟧(#the-body-element) element, or the ⟦`html`⟧(#the-html-element) element, then this is a ⟦parse error⟧(#parse-errors).
@@ -3217,12 +3208,8 @@ if AttributeOfToken(TheParser().[[token]], $a) is null or IsAnASCIICaseInsensiti
   If the token does not have an attribute with the name $a, or if it does, but that attribute's value is not an ⟦ASCII case-insensitive⟧(infra#ascii-case-insensitive) match for $b, then act as described in the *"anything else"* entry below.
 if AttributeOfToken(TheParser().[[token]], $a) is null or IsAnASCIICaseInsensitiveMatch(AttributeOfToken(TheParser().[[token]], $a), $b) is false then set TheParser().[[frameset-ok flag]] = $c
   If the token does not have an attribute with the name $a, or if it does, but that attribute's value is not an ⟦ASCII case-insensitive⟧(infra#ascii-case-insensitive) match for $b, then set the ⟦frameset-ok flag⟧(#frameset-ok-flag) to $c.
-if AttributeValue($a, "integrity") is not null then let $b = AttributeValue($a, "integrity") else let $b = ""
-  If $a has an ⟦`integrity`⟧(#attr-script-integrity) attribute, then let _$b_ be that attribute's value. Otherwise, let _$b_ be the empty string.
 if AttributeValue($a, "name") is one of (null, "") then return ~unused~
   If $a does not have a ⟦`name`⟧(#attr-details-name) attribute, or its ⟦`name`⟧(#attr-details-name) attribute is the empty string, then return.
-if AttributeValue($a, "type") is "" or AttributeValue($a, "type") is null and AttributeValue($a, "language") is one of (null, "") then let typeString = $b
-  If any of the following are true: • $a has a ⟦`type`⟧(#attr-script-type) attribute whose value is the empty string; • $a has no ⟦`type`⟧(#attr-script-type) attribute but it has a ⟦`language`⟧(#attr-script-language) attribute and that attribute's value is the empty string; or • $a has neither a ⟦`type`⟧(#attr-script-type) attribute nor a ⟦`language`⟧(#attr-script-language) attribute, then let _theScriptBlock'sTypeString_ for this ⟦`script`⟧(#script) element be $b.
 if AttributeValue($a, "type") is not one of (null, "") and IsAnASCIICaseInsensitiveMatch(AttributeValue($a, "type"), "text/css") is false then return ~unused~
   If $a's ⟦`type`⟧(#attr-style-type) attribute is present and its value is neither the empty string nor an ⟦ASCII case-insensitive⟧(infra#ascii-case-insensitive) match for ⟦*"text/css"*⟧(#text/css), then return.
 if AttributeValue(element, "data") is not one of (null, "") then
@@ -3333,6 +3320,12 @@ if HasAMediaElementAsAnAncestor(element) is true or HasAnObjectAncestorThatDoesN
   If the element has an ancestor ⟦media element⟧(#media-element), or has an ancestor ⟦`object`⟧(#the-object-element) element that is not showing its ⟦fallback content⟧(#fallback-content), or if the element is not ⟦in a document⟧(dom#in-a-document) whose ⟦browsing context⟧(#concept-document-bc) is non-null, or if the element's ⟦node document⟧(dom#concept-node-document) is not ⟦fully active⟧(#fully-active), or if the element is still in the ⟦stack of open elements⟧(#stack-of-open-elements) of an ⟦HTML parser⟧(#html-parser) or ⟦XML parser⟧(#xml-parser), or if the element is not ⟦being rendered⟧(#being-rendered), then jump to the step below labeled fallback.
 if HasAStyleSheetThatIsBlockingScripts(TheParser().[[document]]) is true or $a.[[ready to be parser-executed]] is false then perform SpinTheEventLoop(steps(if HasAStyleSheetThatIsBlockingScripts(TheParser().[[document]]) is false and $a.[[ready to be parser-executed]] is true then return true else return false))
   If the parser's ⟦`Document`⟧(#document) ⟦has a style sheet that is blocking scripts⟧(#has-a-style-sheet-that-is-blocking-scripts) or $a's ⟦ready to be parser-executed⟧(#ready-to-be-parser-executed) is false: ⟦spin the event loop⟧(#spin-the-event-loop) until the parser's ⟦`Document`⟧(#document) ⟦has no style sheet that is blocking scripts⟧(#has-no-style-sheet-that-is-blocking-scripts) and $a's ⟦ready to be parser-executed⟧(#ready-to-be-parser-executed) becomes true.
+if HasAnAttributeOfAScript($a, "event") is true and HasAnAttributeOfAScript($a, "for") is true and $a.[[type]] is $b then
+  If $a has an ⟦`event`⟧(#attr-script-event) attribute and a ⟦`for`⟧(#attr-script-for) attribute, and $a's ⟦type⟧(#concept-script-type) is $b:
+if HasAnAttributeOfAScript($a, "nomodule") is true and $a.[[type]] is $b then return ~unused~
+  If $a has a ⟦`nomodule`⟧(#attr-script-nomodule) content attribute and its ⟦type⟧(#concept-script-type) is $b, then return.
+if HasAnAttributeOfAScript($a, "src") is false and ShouldElementsInlineBehaviorBeBlocked($a, $c, $d) is $b then return ~unused~
+  If $a does not have a ⟦`src`⟧(#attr-script-src) content attribute, and the ⟦Should element's inline behavior be blocked by Content Security Policy?⟧(csp#should-block-inline) algorithm returns $b when given $a, $c, and $d, then return.
 if HasAnElementInButtonScope(« $a ») is false then perform HTMLParseError(); perform InsertAnHTMLElement(StartTagToken($a))
   If the ⟦stack of open elements⟧(#stack-of-open-elements) does not ⟦have a `p` element in button scope⟧(#has-an-element-in-button-scope), then this is a ⟦parse error⟧(#parse-errors); ⟦insert an HTML element⟧(#insert-an-html-element) for a $a start tag token with no attributes.
 if HasAnElementInScope(« "body" ») is false then perform HTMLParseError(); return ~unused~
@@ -3353,8 +3346,6 @@ if HasContentAttribute($a, "disabled") is true then return true
   If $a's ⟦`disabled`⟧(#attr-option-disabled) attribute is present, then return true.
 if HasContentAttribute($a, "download") is true or $a.[[the user asked to download]] is true then perform ? DownloadTheHyperlink($a, $b, $c)
   If $a has a ⟦`download`⟧(#attr-hyperlink-download) attribute, or if the user has expressed a preference to download the hyperlink, then ⟦download the hyperlink⟧(#downloading-hyperlinks) created by $a with ⟦hyperlinkSuffix⟧(#downloading-hyperlinksuffix) set to $b and ⟦userInvolvement⟧(#downloading-userinvolvement) set to $c.
-if HasContentAttribute($a, "event") is true and HasContentAttribute($a, "for") is true and $a.[[type]] is $b then
-  If $a has an ⟦`event`⟧(#attr-script-event) attribute and a ⟦`for`⟧(#attr-script-for) attribute, and $a's ⟦type⟧(#concept-script-type) is $b:
 if HasContentAttribute($a, "href") is false then return ~unused~
   If $a has no ⟦`href`⟧(#attr-hyperlink-href) attribute, then return.
 if HasContentAttribute($a, "multiple") is false and #listLength(TheSelectedOptions($a)) >= 2 then perform KeepOnlyTheLastSelectedOption($a)
@@ -3363,8 +3354,6 @@ if HasContentAttribute($a, "multiple") is false and DisplaySize($a) is 1 and #is
   If $a's ⟦`multiple`⟧(#attr-select-multiple) attribute is absent, and $a's ⟦display size⟧(#concept-select-size) is 1, and no ⟦`option`⟧(#the-option-element) elements in the $a's ⟦list of options⟧(#concept-select-option-list) have their ⟦selectedness⟧(#concept-option-selectedness) set to true, then set the ⟦selectedness⟧(#concept-option-selectedness) of the first ⟦`option`⟧(#the-option-element) element in the ⟦list of options⟧(#concept-select-option-list) in ⟦tree order⟧(dom#concept-tree-order) that is not ⟦disabled⟧(#concept-option-disabled), if any, to true, and return.
 if HasContentAttribute($a, "multiple") is true then return null
   If $a has the ⟦`multiple`⟧(#attr-select-multiple) attribute, then return null.
-if HasContentAttribute($a, "nomodule") is true and $a.[[type]] is $b then return ~unused~
-  If $a has a ⟦`nomodule`⟧(#attr-script-nomodule) content attribute and its ⟦type⟧(#concept-script-type) is $b, then return.
 if HasContentAttribute($a, "open") is false then return ~unused~
   If $a does not have an ⟦`open`⟧(#attr-details-open) attribute, then return.
 if HasContentAttribute($a, "open") is true and IsConnected($a) is true then perform DialogSetupSteps($a)
@@ -3379,8 +3368,6 @@ if HasContentAttribute($a, "sandbox") is true then perform ParseASandboxingDirec
   If $a has a ⟦`sandbox`⟧(#attr-iframe-sandbox) attribute, then ⟦parse the sandboxing directive⟧(#parse-a-sandboxing-directive) given the attribute's value and $a's ⟦`iframe` sandboxing flag set⟧(#iframe-sandboxing-flag-set).
 if HasContentAttribute($a, "selected") is true then set $a.[[selectedness]] = true else set $a.[[selectedness]] = false
   If $a has a ⟦`selected`⟧(#attr-option-selected) attribute, then set $a's ⟦selectedness⟧(#concept-option-selectedness) to true; otherwise set it to false.
-if HasContentAttribute($a, "src") is false and ShouldElementsInlineBehaviorBeBlocked($a, $c, $d) is $b then return ~unused~
-  If $a does not have a ⟦`src`⟧(#attr-script-src) content attribute, and the ⟦Should element's inline behavior be blocked by Content Security Policy?⟧(csp#should-block-inline) algorithm returns $b when given $a, $c, and $d, then return.
 if HasContentAttribute(element, "href") is false then return ~unused~
   If this element's ⟦`href`⟧(#attr-hyperlink-href) content attribute is absent, then return.
 if HasContentAttribute(thisObject, "async") is true then return true
@@ -3870,6 +3857,10 @@ if TheTitleElement(thisObject) is null and TheHeadElement(thisObject) is null th
   If ⟦the `title` element⟧(#the-title-element-2) is null and ⟦the `head` element⟧(#the-head-element-2) is null, then return.
 if TheTypeOfAPluginForThePath(TheResponseFor(request).[[URL]].[[path]]) is not null then set $a = TheTypeOfAPluginForThePath(TheResponseFor(request).[[URL]].[[path]])
   If applying the ⟦URL parser⟧(url#concept-url-parser) algorithm to the ⟦URL⟧(url#concept-url) of the specified resource (after any redirects) results in a ⟦URL record⟧(url#concept-url) whose ⟦path⟧(url#concept-url-path) component matches a pattern that a ⟦plugin⟧(#plugin) supports, then let $a be the type that that plugin can handle.
+if TheValueOfAnAttributeOfAScript($a, "integrity") is not null then let $b = TheValueOfAnAttributeOfAScript($a, "integrity") else let $b = ""
+  If $a has an ⟦`integrity`⟧(#attr-script-integrity) attribute, then let _$b_ be that attribute's value. Otherwise, let _$b_ be the empty string.
+if TheValueOfAnAttributeOfAScript($a, "type") is "" or TheValueOfAnAttributeOfAScript($a, "type") is null and TheValueOfAnAttributeOfAScript($a, "language") is one of (null, "") then let typeString = $b
+  If any of the following are true: • $a has a ⟦`type`⟧(#attr-script-type) attribute whose value is the empty string; • $a has no ⟦`type`⟧(#attr-script-type) attribute but it has a ⟦`language`⟧(#attr-script-language) attribute and that attribute's value is the empty string; or • $a has neither a ⟦`type`⟧(#attr-script-type) attribute nor a ⟦`language`⟧(#attr-script-language) attribute, then let _theScriptBlock'sTypeString_ for this ⟦`script`⟧(#script) element be $b.
 if WasConsumedAsPartOfAnAttribute() is true and EndsWithASemicolon(match) is false and IsAnEqualsSignOrAlphanumeric(NextInputCharacter()) is true then perform FlushCodePointsConsumedAsACharacterReference(); perform SwitchTo(TheParser().[[return state]])
   If the character reference was ⟦consumed as part of an attribute⟧(#charref-in-attribute), and the last character matched is not a U+003B SEMICOLON character (;), and the ⟦next input character⟧(#next-input-character) is either a U+003D EQUALS SIGN character (=) or an ⟦ASCII alphanumeric⟧(infra#ascii-alphanumeric), then, for historical reasons, ⟦flush code points consumed as a character reference⟧(#flush-code-points-consumed-as-a-character-reference) and switch to the _returnState_.
 if attribute is null then jump to "processing"
@@ -4351,6 +4342,12 @@ let $b = AFrozenArrayOfThePorts($a.[[$c]])
   Let _$b_ be a new ⟦frozen array⟧(webidl#dfn-frozen-array-type) consisting of all ⟦`MessagePort`⟧(#messageport) objects in $a.[[$c]], if any, maintaining their relative order.
 let $b = AStringThatRepresentsTheStackOf($a)
   Let _$b_ be an ⟦implementation-defined⟧(infra#implementation-defined) string that represents $a.[[Stack]].
+let $b = AnAttributeOfAScript($a, "event").[[value]]
+  Let _$b_ be the value of $a's ⟦`event`⟧(#attr-script-event) attribute.
+let $b = AnAttributeOfAScript($a, "for").[[value]]
+  Let _$b_ be the value of $a's ⟦`for`⟧(#attr-script-for) attribute.
+let $b = AnAttributeOfAScript($a, "src").[[value]]
+  Let _$b_ be the value of $a's ⟦`src`⟧(#attr-script-src) attribute.
 let $b = AnIsomorphicMockDocument($a.[[document]])
   Let _$b_ be a new isomorphic representation of $a's ⟦`Document`⟧(#document), where all elements are instead ⟦speculative mock elements⟧(#speculative-mock-element).
 let $b = AppropriatePlaceForInsertingANode($a)
@@ -4400,6 +4397,8 @@ let $b = FirstOrNull(TheSelectedOptions($a))
   Let _$b_ be the first ⟦`option`⟧(#the-option-element) in $a's ⟦list of options⟧(#concept-select-option-list) whose ⟦selectedness⟧(#concept-option-selectedness) is true, if any such ⟦`option`⟧(#the-option-element) exists, otherwise null.
 let $b = GetAnAttributeByNamespace(null, name, $a)
   Let _$b_ be the result of ⟦getting an attribute by namespace and local name⟧(dom#concept-element-attributes-get-by-namespace) given null, the ⟦reflected content attribute name⟧(#reflected-content-attribute-name), and $a.
+let $b = GetAnEncoding(IsomorphicDecode(ByteSequenceOf($a)))
+  Let _$b_ be the result of ⟦getting an encoding⟧(encoding#concept-encoding-get) given $a ⟦isomorphic decoded⟧(infra#isomorphic-decode).
 let $b = GetTheAttrAssociatedElement($a, "commandfor", TheInterface("Element"))
   Let _$b_ be the result of running $a's ⟦get the `commandfor`-associated element⟧(#attr-associated-element).
 let $b = GetTheAttrAssociatedElement($a, "popovertarget", TheInterface("Element"))
@@ -4629,7 +4628,7 @@ let element = CreateAnElementForAToken(TheParser().[[token]], "http://www.w3.org
   ⟦Create an element for the token⟧(#create-an-element-for-the-token) in the ⟦HTML namespace⟧(infra#html-namespace), with the intended parent being the element in which the $a finds itself.
 let element = InsertAnHTMLElement(TheParser().[[token]]); if HasAnElementOnTheStack(« "template" ») is false then set TheParser().[[form element pointer]] = element
   ⟦Insert an HTML element⟧(#insert-an-html-element) for the token, and, if there is no ⟦`template`⟧(#the-template-element) element on the ⟦stack of open elements⟧(#stack-of-open-elements), set the ⟦`form` element pointer⟧(#form-element-pointer) to point to the element created.
-let encoding = ~failure~; if HasContentAttribute($a, "charset") is true then set $b = GetAnEncoding(AttributeValue($a, "charset"))
+let encoding = ~failure~; if HasAnAttributeOfAScript($a, "charset") is true then set $b = GetAnEncoding(TheValueOfAnAttributeOfAScript($a, "charset"))
   If $a has a ⟦`charset`⟧(#attr-script-charset) attribute, then let $b be the result of ⟦getting an encoding⟧(encoding#concept-encoding-get) from the value of the ⟦`charset`⟧(#attr-script-charset) attribute.
 let encodingEndPosition = ThePositionOfTheBytes($c.[[stream]], « $b », $c.[[index]]); if $a is -1 then return ~failure~
   Let $a be the position of the next occurrence of $b at or after $c. If $b does not occur again, then return failure.

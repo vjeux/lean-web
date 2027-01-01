@@ -577,16 +577,20 @@ def «IsTheDocumentOfAUseElementRestricted» : Alg :=
     quantities := true,
     body := .steps
       [
-        .if_ 0x01 (.is (.field (.var n%"url") n%"scheme") (.lit (.string u%"data")))
-          [.return_ 0x0100 (.lit (.bool true))] [],
-        .if_ 0x02
+        .if_ 0x01
+          (.is
+            (.call n%"IsInTheSameDocument" [.var n%"url", .field (.var n%"use") n%"node document"])
+            (.lit (.bool true))) [.return_ 0x0100 (.lit (.bool false))] [],
+        .if_ 0x02 (.is (.field (.var n%"url") n%"scheme") (.lit (.string u%"data")))
+          [.return_ 0x0200 (.lit (.bool true))] [],
+        .if_ 0x03
           (.is
             (.call n%"SameOrigin"
               [
                 .call n%"OriginOfURL" [.var n%"url"],
                 .field (.field (.var n%"use") n%"node document") n%"origin"]) (.lit (.bool false)))
-          [.return_ 0x0200 (.lit (.bool true))] [],
-        .return_ 0x03 (.lit (.bool false))] }
+          [.return_ 0x0300 (.lit (.bool true))] [],
+        .return_ 0x04 (.lit (.bool false))] }
 
 def «WhenTheReferenceOfAUseElementIsSet» : Alg :=
   { id := n%"WhenTheReferenceOfAUseElementIsSet",
@@ -1333,7 +1337,10 @@ def «IsAffectedByConditionalProcessing» : Alg :=
         .if_ 0x03
           (.is
             (.call n%"IsAnSVGElementNamedOneOf"
-              [.var n%"element", .list [.lit (.string u%"a"), .lit (.string u%"foreignObject")]])
+              [
+                .var n%"element",
+                .list
+                  [.lit (.string u%"a"), .lit (.string u%"foreignObject"), .lit (.string u%"use")]])
             (.lit (.bool true))) [.return_ 0x0300 (.lit (.bool true))] [],
         .if_ 0x04 (.is (.call n%"IsAnAnimationElement" [.var n%"element"]) (.lit (.bool true)))
           [.return_ 0x0400 (.lit (.bool true))] [],
@@ -1390,11 +1397,12 @@ def «IsLeftOutOfTheBoxOf» : Alg :=
     quantities := true,
     body := .steps
       [
-        .if_ 0x01 (.is (.call n%"IsLeftOutItself" [.var n%"child"]) (.lit (.bool true)))
-          [.return_ 0x0100 (.lit (.bool true))] [],
-        .if_ 0x02 (.is (.call n%"IsAShapeWithoutASize" [.var n%"child"]) (.lit (.bool true)))
+        .note 0x01,
+        .if_ 0x02 (.is (.call n%"IsDrawn" [.var n%"child"]) (.lit (.bool false)))
           [.return_ 0x0200 (.lit (.bool true))] [],
-        .return_ 0x03 (.call n%"IsAnSVGElementNamed" [.var n%"parent", .lit (.string u%"defs")])] }
+        .if_ 0x03 (.is (.call n%"IsAShapeWithoutASize" [.var n%"child"]) (.lit (.bool true)))
+          [.return_ 0x0300 (.lit (.bool true))] [],
+        .return_ 0x04 (.call n%"IsAnSVGElementNamed" [.var n%"parent", .lit (.string u%"defs")])] }
 
 def «TheChildThatASwitchRenders» : Alg :=
   { id := n%"TheChildThatASwitchRenders",
@@ -1408,7 +1416,7 @@ def «TheChildThatASwitchRenders» : Alg :=
             .if_ 0x0101
               (.and
                 [
-                  .is (.call n%"IsAnElement" [.var n%"child"]) (.lit (.bool true)),
+                  .is (.call n%"IsAnSVGElement" [.var n%"child"]) (.lit (.bool true)),
                   .is (.call n%"IsAffectedByASwitch" [.var n%"child"]) (.lit (.bool true)),
                   .is (.call n%"DoesConditionalProcessingEvaluateToTrue" [.var n%"child"])
                     (.lit (.bool true))]) [.return_ 0x010100 (.var n%"child")] []],

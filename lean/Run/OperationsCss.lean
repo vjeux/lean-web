@@ -387,7 +387,7 @@ def propertyValue (name text : String) (units : Bool) (above : Rat := 16) : Opti
     | .num q => if name == "line-height" then some (.pct (100 * q)) else if units || q == 0 then some (.n q) else none
     | .pct q => some (.pct q) | .dim q u => some (if u.toLower == "px" then .n q else .dim q u)
     | .ident s => if takesTheWord name s then some (word s) else none | _ => none
-  if ["stroke-width", "stroke-miterlimit", "stroke-dasharray", "font-size"].contains name && ts.any isNegative then none else
+  if ["stroke-width", "stroke-miterlimit", "stroke-dasharray", "font-size", "width", "height", "min-width", "min-height", "max-width", "max-height", "r", "rx", "ry"].contains name && ts.any isNegative then none else
   match (properties.find? (·.1 == name)).map (·.2.2.2) with
   | none => none
   | some kind => match kind, ts with

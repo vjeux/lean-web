@@ -325,9 +325,9 @@ correction svg-length-of-a-property
 correction animval-shows-the-animation
   in TermSynchronize SynchronizeAReflectingObject
   step 2
-    else set object.[[value]] = TheValueForAnObject(TheBaseValueOf(object.[[reflected attribute]]))
+    else set object.[[value]] = TheValueForAnObject(TheBaseValueOf(object.[[reflected attribute]]), object.[[reflected attribute]])
   becomes
-    else set object.[[value]] = TheValueForAnObject(TheValueOfThePart(object))
+    else set object.[[value]] = TheValueForAnObject(TheValueOfThePart(object), object.[[reflected attribute]])
 
 correction animval-shows-the-animation
   in TermSynchronizeList SynchronizeAListInterfaceObject

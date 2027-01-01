@@ -377,13 +377,13 @@ set el.[[preparation-time document]] = el.[[node document]]
   Set _el_'s preparation-time document to its node document.
 if IsScriptingDisabledFor(el) is true then return ~unused~
   If scripting is disabled for _el_, then return.
-if HasContentAttribute(el, "nomodule") is true and el.[[type]] is "classic" then return ~unused~
+if HasAnAttributeOfAScript(el, "nomodule") is true and el.[[type]] is "classic" then return ~unused~
   If _el_ has a `nomodule` content attribute and its type is *"classic"*, then return.
 if el.[[type]] is "speculationrules" then let cspType = "script speculationrules" else let cspType = "script"
   Let _cspType_ be *"script speculationrules"* if _el_'s type is *"speculationrules"*; otherwise, *"script"*.
-if HasContentAttribute(el, "src") is false and ShouldElementsInlineBehaviorBeBlocked(el, cspType, sourceText) is "Blocked" then return ~unused~
+if HasAnAttributeOfAScript(el, "src") is false and ShouldElementsInlineBehaviorBeBlocked(el, cspType, sourceText) is "Blocked" then return ~unused~
   If _el_ does not have a `src` content attribute, and the Should element's inline behavior be blocked by Content Security Policy? algorithm returns *"Blocked"* when given _el_, _cspType_, and _sourceText_, then return.
-if HasContentAttribute(el, "event") is true and HasContentAttribute(el, "for") is true and el.[[type]] is "classic" then
+if HasAnAttributeOfAScript(el, "event") is true and HasAnAttributeOfAScript(el, "for") is true and el.[[type]] is "classic" then
   If _el_ has an `event` attribute and a `for` attribute, and _el_'s type is *"classic"*:
 set event = StripLeadingAndTrailingASCIIWhitespace(event); set for = StripLeadingAndTrailingASCIIWhitespace(for)
   Strip leading and trailing ASCII whitespace from _event_ and _for_.
@@ -495,17 +495,17 @@ perform AdvanceThePosition(position, 1)
   Advance _position_ to the next character. (The *"+"* is ignored, but it is not conforming.)
 let urlRecord = URLParser(AttributeValue(element, "href"), FallbackBaseURL(document), document.[[encoding]])
   Let _urlRecord_ be the result of parsing the value of _element_'s `href` content attribute with _document_'s fallback base URL, and _document_'s character encoding. (Thus, the `base` element isn't affected by itself.)
-if AttributeValue(el, "type") is "" or AttributeValue(el, "type") is null and AttributeValue(el, "language") is one of (null, "") then let typeString = "text/javascript"
+if TheValueOfAnAttributeOfAScript(el, "type") is "" or TheValueOfAnAttributeOfAScript(el, "type") is null and TheValueOfAnAttributeOfAScript(el, "language") is one of (null, "") then let typeString = "text/javascript"
   If any of the following are true: • _el_ has a `type` attribute whose value is the empty string; • _el_ has no `type` attribute but it has a `language` attribute and that attribute's value is the empty string; or • _el_ has neither a `type` attribute nor a `language` attribute, then let _theScriptBlock'sTypeString_ for this `script` element be *"text/javascript"*.
-else if AttributeValue(el, "type") is not null then let typeString = StripLeadingAndTrailingASCIIWhitespace(AttributeValue(el, "type"))
+else if TheValueOfAnAttributeOfAScript(el, "type") is not null then let typeString = StripLeadingAndTrailingASCIIWhitespace(TheValueOfAnAttributeOfAScript(el, "type"))
   Otherwise, if _el_ has a `type` attribute, then let _theScriptBlock'sTypeString_ be the value of that attribute with leading and trailing ASCII whitespace stripped.
-else let typeString = ConcatenationOf(« "text/", AttributeValue(el, "language") »)
+else let typeString = ConcatenationOf(« "text/", TheValueOfAnAttributeOfAScript(el, "language") »)
   Otherwise, _el_ has a non-empty `language` attribute; let _theScriptBlock'sTypeString_ be the concatenation of *"text/"* and the value of _el_'s `language` attribute.
-let encoding = ~failure~; if HasContentAttribute(el, "charset") is true then set encoding = GetAnEncoding(AttributeValue(el, "charset"))
+let encoding = ~failure~; if HasAnAttributeOfAScript(el, "charset") is true then set encoding = GetAnEncoding(TheValueOfAnAttributeOfAScript(el, "charset"))
   If _el_ has a `charset` attribute, then let _encoding_ be the result of getting an encoding from the value of the `charset` attribute.
 if encoding is ~failure~ then set encoding = el.[[node document]].[[encoding]]
   If _el_ does not have a `charset` attribute, or if getting an encoding failed, then let _encoding_ be _el_'s node document's the encoding.
-if AttributeValue(el, "integrity") is not null then let integrityMetadata = AttributeValue(el, "integrity") else let integrityMetadata = ""
+if TheValueOfAnAttributeOfAScript(el, "integrity") is not null then let integrityMetadata = TheValueOfAnAttributeOfAScript(el, "integrity") else let integrityMetadata = ""
   If _el_ has an `integrity` attribute, then let _integrityMetadata_ be that attribute's value. Otherwise, let _integrityMetadata_ be the empty string.
 note "nothing"
   For performance reasons, user agents may start fetching the classic script or module graph (as defined above) as soon as the `src` attribute is set, instead, in the hope that _el_ will become connected (and that the `crossorigin` attribute won't change value in the meantime).
@@ -566,3 +566,26 @@ let value = TheAttributeOrTheEmptyString(el, "blocking")
   Let _value_ be the value of _el_'s blocking attribute, or the empty string if no such attribute exists.
 return all token in rawTokens satisfying (token is "render")
   Return a set containing the elements of _rawTokens_ that are possible blocking tokens.
+
+if parserDocument is not null and AnAttributeOfAScript(el, "async") is null then set el.[[force async]] = true
+  If _parserDocument_ is non-null and _el_ does not have an `async` attribute, then set _el_'s force async to true.
+if AnAttributeOfAScript(el, "src") is null and sourceText is "" then return ~unused~
+  If _el_ has no `src` attribute, and _sourceText_ is the empty string, then return.
+let for = AnAttributeOfAScript(el, "for").[[value]]
+  Let _for_ be the value of _el_'s `for` attribute.
+let event = AnAttributeOfAScript(el, "event").[[value]]
+  Let _event_ be the value of _el_'s `event` attribute.
+if AnAttributeOfAScript(el, "src") is not null then
+  If _el_ has a `src` content attribute:
+let src = AnAttributeOfAScript(el, "src").[[value]]
+  Let _src_ be the value of _el_'s `src` attribute.
+if AnAttributeOfAScript(el, "integrity") is null then set options.[[integrity metadata]] = ResolveAModuleIntegrityMetadata(url, settingsObject)
+  If _el_ does not have an `integrity` attribute, then set _options_'s integrity metadata to the result of resolving a module integrity metadata with _url_ and _settingsObject_.
+if AnAttributeOfAScript(el, "src") is null then
+  If _el_ does not have a `src` content attribute:
+if el.[[type]] is "classic" and AnAttributeOfAScript(el, "src") is not null or el.[[type]] is "module" then
+  If _el_'s type is *"classic"* and _el_ has a `src` attribute, or _el_'s type is *"module"*:
+if AnAttributeOfAScript(el, "async") is not null or el.[[force async]] is true then
+  If _el_ has an `async` attribute or _el_'s force async is true:
+else if AnAttributeOfAScript(el, "defer") is not null or el.[[type]] is "module" then
+  Otherwise, if _el_ has a `defer` attribute or _el_'s type is *"module"*:

@@ -318,17 +318,26 @@ def «BaseValOf» : Alg :=
 def «TheValueForAnObject» : Alg :=
   { id := n%"TheValueForAnObject",
     clause := n%"TermSynchronize",
-    params := [{ name := n%"value" }],
+    params := [{ name := n%"value" }, { name := n%"attribute" }],
     quantities := true,
     body := .steps
       [
         .if_ 0x01
+          (.and
+            [
+              .isOneOf (.var n%"value") [.lit (.enum n%"auto"), .lit (.string u%"auto")],
+              .is
+                (.call n%"IsAnSVGElementNamed"
+                  [.field (.var n%"attribute") n%"element", .lit (.string u%"svg")])
+                (.lit (.bool true))])
+          [.return_ 0x0100 (.call n%"ACSSPercentage" [.lit (.math 100 1)])] [],
+        .if_ 0x02
           (.or
             [
               .isA (.var n%"value") .string,
               .isOneOf (.var n%"value") [.lit (.enum n%"auto"), .lit (.enum n%"none")]])
-          [.return_ 0x0100 (.call n%"ACSSNumber" [.lit (.math 0 1)])] [],
-        .return_ 0x02 (.var n%"value")] }
+          [.return_ 0x0200 (.call n%"ACSSNumber" [.lit (.math 0 1)])] [],
+        .return_ 0x03 (.var n%"value")] }
 
 set_option exponentiation.threshold 16777216 in
 def «TheValueOfTheReflectingIDLAttributeOf» : Alg :=

@@ -16,6 +16,7 @@ The drawings of the web platform: the steps of SVG 2, SVG 1.1, SVG Paths, SMIL a
 | `crates/operations-tests/` | the suite `operations`, which holds ours against theirs |
 | `lean/Run/DrawingTest.lean`, `StrokesTest.lean`, `ArcsTest.lean`, `VerticesTest.lean` | what is drawn on a canvas and where a path has vertices, beside the bytes that engines gave, with steps that are wrong on purpose; the program answers for each by its name, `held/…` in the suite |
 | `lean/Run/TextPlacesTest.lean` | where the letters of 1,152 texts stand by the layout algorithm of SVG 2, beside what the description of its attributes says, in the same way |
+| `lean/Run/ViewsTest.lean` | 5,743 places and times in the address of a drawing beside the grammar of Media Fragments URI 1.0, and 1,008 sizes of a picture beside CSS Images 3's algorithm in fractions, in the same way |
 | `lean/Web/Html/CanvasTest.lean`, `lean/Web/CompositingTest.lean` | small runs of the same operations, while Lean builds |
 | `tests/profiles/svg/`, `tests/profiles/canvas/` | the questions that were asked before anything ran, with the answers of the three |
 
@@ -31,6 +32,6 @@ An element gives a layer: a shape with its paint, a group of layers, a picture. 
 ## The order of work (FR17)
 
 1. What draws: shapes, strokes, markers, paints, clips, masks, filters, blending, colors, geometry, a canvas. Written, read, run.
-2. The documents. Animation runs, with its clock, events, methods and the instances of a `use`, and so does text, with its layout, its methods and how it is painted and hit. Links, views, scripts and conditional processing are written, to be run.
+2. The documents. Animation runs, with its clock, events, methods and the instances of a `use`, and so does text, with its layout, its methods and how it is painted and hit. Links, views, pictures in an `image`, scripts, conditional processing and the interfaces run, too. Of SVG 1.1, what SVG 2 left out is written, to be run.
 3. Text, files and media of a canvas, then the suites of WPT (FR18), comparisons on random drawings, and mutations.
 4. Frames (FR15), and each profile's arithmetic (spec 065 FR12).

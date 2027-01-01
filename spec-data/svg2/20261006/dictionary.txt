@@ -236,7 +236,7 @@ else set $a = TheUnionBoxOf($a, ComputeABoundingBox($b, $c, true, true, true, $d
   Otherwise, set $a to be the union of $a and the result of invoking the algorithm to compute a bounding box with $b as the element, $c as the target coordinate space, true for _fill_, _stroke_ and _markers_, and $d for $d.
 else set $a.[[value]] = TheTransformFunctionOf(~matrix3d~, TheMatrixObjectOf($a))
   Otherwise, set $a's ⟦value⟧(#TransformValue) to a matrix3d(…) value that represents the same matrix as the ⟦matrix object⟧(#TransformMatrixObject).
-else set object.[[value]] = TheValueForAnObject(TheBaseValueOf(object.[[reflected attribute]]))
+else set object.[[value]] = TheValueForAnObject(TheBaseValueOf(object.[[reflected attribute]]), object.[[reflected attribute]])
   Otherwise, update the object's value to be the base value of the reflected content attribute (using the attribute's ⟦initial value⟧(#TermInitialValue) if it is not present or invalid).
 else set result[$a].[[x]] = result[$a].[[x]] + pathEnd.[[x]]; set result[$a].[[y]] = result[$a].[[y]] + pathEnd.[[y]]
   Else, let _result.x_[$a] = _result.x_[$a] + _pathEnd.x_ and _result.y_[$a] = _result.y_[$a] + _pathEnd.y_.

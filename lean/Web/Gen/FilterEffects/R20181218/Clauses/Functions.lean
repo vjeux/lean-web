@@ -4357,13 +4357,20 @@ def «TheImageOfAFilterFunction» : Alg :=
               .call n%"ItemAt" [.var n%"size", .lit (.math 1 1)]]),
         .let_ 0x02 n%"picture"
           (.record n%"Record"
-            [n%"kind", n%"image", n%"rectangle", n%"clips", n%"view", n%"resampling", n%"system"]
+            [
+              n%"kind",
+              n%"image",
+              n%"contents",
+              n%"rectangle",
+              n%"clips",
+              n%"resampling",
+              n%"system"]
             [
               .lit (.enum n%"image"),
               .var n%"image",
+              .call n%"TheContentsOfAnImage" [.var n%"image", .var n%"region"],
               .var n%"region",
               .list [.var n%"region"],
-              .lit (.enum n%"none"),
               .call n%"TheResamplingOf" [.var n%"element"],
               .call n%"Matrix2D"
                 [

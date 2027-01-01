@@ -66,20 +66,16 @@ def «TheAspectRatioWithTheWords» : Alg :=
     quantities := true,
     body := .steps
       [
-        .let_ 0x01 n%"given" (.var n%"words"),
-        .if_ 0x02
-          (.is (.call n%"ItemAt" [.var n%"given", .lit (.math 0 1)]) (.lit (.string u%"defer")))
-          [.set 0x0200 (.var n%"given") (.prim .drop [.var n%"given", .lit (.math 1 1)])] [],
-        .if_ 0x03 (.compare .gt (.call n%"SizeOf" [.var n%"given"]) (.lit (.math 1 1)))
+        .if_ 0x01 (.compare .gt (.call n%"SizeOf" [.var n%"words"]) (.lit (.math 1 1)))
           [
-            .return_ 0x0300
+            .return_ 0x0100
               (.record n%"Record" [n%"align", n%"meetOrSlice"]
                 [
-                  .call n%"ItemAt" [.var n%"given", .lit (.math 0 1)],
-                  .call n%"ItemAt" [.var n%"given", .lit (.math 1 1)]])] [],
-        .return_ 0x04
+                  .call n%"ItemAt" [.var n%"words", .lit (.math 0 1)],
+                  .call n%"ItemAt" [.var n%"words", .lit (.math 1 1)]])] [],
+        .return_ 0x02
           (.record n%"Record" [n%"align", n%"meetOrSlice"]
-            [.call n%"ItemAt" [.var n%"given", .lit (.math 0 1)], .lit (.enum n%"not specified")])] }
+            [.call n%"ItemAt" [.var n%"words", .lit (.math 0 1)], .lit (.enum n%"not specified")])] }
 
 def «TheInitialValueOfAnAttribute» : Alg :=
   { id := n%"TheInitialValueOfAnAttribute",
@@ -104,11 +100,18 @@ def «TheInitialValueOfAnAttribute» : Alg :=
         .let_ 0x03 n%"row" (.call n%"TheRowOfAnAttribute" [.var n%"element", .var n%"name"]),
         .if_ 0x04 (.not (.is (.var n%"row") (.lit .null)))
           [.return_ 0x0400 (.call n%"TheInitialValueIn" [.var n%"row"])] [],
-        .if_ 0x05 (.pred .isInTable [.lit (.enum n%"svg2-properties:2"), .var n%"name"])
+        .if_ 0x05
+          (.and
+            [
+              .is (.call n%"IsAnSVGElementNamed" [.var n%"element", .lit (.string u%"svg")])
+                (.lit (.bool true)),
+              .isOneOf (.var n%"name") [.lit (.string u%"width"), .lit (.string u%"height")]])
+          [.return_ 0x0500 (.lit (.enum n%"auto"))] [],
+        .if_ 0x06 (.pred .isInTable [.lit (.enum n%"svg2-properties:2"), .var n%"name"])
           [
-            .return_ 0x0500
+            .return_ 0x0600
               (.prim .tableValue [.lit (.enum n%"svg2-properties:2:4"), .var n%"name"])] [],
-        .return_ 0x06 (.lit (.enum n%"none"))] }
+        .return_ 0x07 (.lit (.enum n%"none"))] }
 
 def «IsAnAttributeOf» : Alg :=
   { id := n%"IsAnAttributeOf",
@@ -3483,8 +3486,12 @@ def «TheBaseValueOf» : Alg :=
                   .field (.var n%"attribute") n%"element",
                   .field (.var n%"attribute") n%"name",
                   .field (.var n%"given") n%"value"]),
-            .if_ 0x0202 (.not (.is (.var n%"value") (.lit (.enum n%"failure"))))
-              [.return_ 0x020200 (.var n%"value")] []] [],
+            .if_ 0x0202
+              (.and
+                [
+                  .not (.is (.var n%"value") (.lit (.enum n%"failure"))),
+                  .is (.call n%"IsAWrongSize" [.var n%"attribute", .var n%"value"])
+                    (.lit (.bool false))]) [.return_ 0x020200 (.var n%"value")] []] [],
         .let_ 0x03 n%"initial"
           (.call n%"TheInitialValueOfAnAttribute"
             [.field (.var n%"attribute") n%"element", .field (.var n%"attribute") n%"name"]),
@@ -3500,6 +3507,40 @@ def «TheBaseValueOf» : Alg :=
               .field (.var n%"attribute") n%"element",
               .field (.var n%"attribute") n%"name",
               .var n%"initial"])] }
+
+def «IsAWrongSize» : Alg :=
+  { id := n%"IsAWrongSize",
+    clause := n%"TermSynchronize",
+    params := [{ name := n%"attribute" }, { name := n%"value" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01
+          (.not
+            (.isOneOf (.field (.var n%"attribute") n%"name")
+              [
+                .lit (.string u%"r"),
+                .lit (.string u%"rx"),
+                .lit (.string u%"ry"),
+                .lit (.string u%"width"),
+                .lit (.string u%"height")])) [.return_ 0x0100 (.lit (.bool false))] [],
+        .if_ 0x02
+          (.is
+            (.call n%"IsAnSVGElementNamedOneOf"
+              [
+                .field (.var n%"attribute") n%"element",
+                .list
+                  [
+                    .lit (.string u%"circle"),
+                    .lit (.string u%"ellipse"),
+                    .lit (.string u%"foreignObject"),
+                    .lit (.string u%"image"),
+                    .lit (.string u%"rect"),
+                    .lit (.string u%"svg"),
+                    .lit (.string u%"symbol"),
+                    .lit (.string u%"use")]]) (.lit (.bool false)))
+          [.return_ 0x0200 (.lit (.bool false))] [],
+        .return_ 0x03 (.call n%"IsNegative" [.var n%"value"])] }
 
 set_option exponentiation.threshold 16777216 in
 def «TheInitialValueForAType» : Alg :=
@@ -3626,9 +3667,14 @@ def «SVGGraphicsElement.getBBox» : Alg :=
         .let_ 0x01 n%"box"
           (.call n%"Rectangle"
             [.lit (.math 0 1), .lit (.math 0 1), .lit (.math 0 1), .lit (.math 0 1)]),
-        .if_ 0x02 (.is (.call n%"HasInvalidGeometry" [.var n%"thisObject"]) (.lit (.bool false)))
+        .note 0x02,
+        .if_ 0x03
+          (.and
+            [
+              .is (.call n%"HasInvalidGeometry" [.var n%"thisObject"]) (.lit (.bool false)),
+              .is (.call n%"IsLeftOutItself" [.var n%"thisObject"]) (.lit (.bool false))])
           [
-            .set 0x0200 (.var n%"box")
+            .set 0x0301 (.var n%"box")
               (.call n%"ComputeABoundingBox"
                 [
                   .var n%"thisObject",
@@ -3637,10 +3683,10 @@ def «SVGGraphicsElement.getBBox» : Alg :=
                   .call n%"ItemAt" [.var n%"options", .lit (.string u%"stroke")],
                   .call n%"ItemAt" [.var n%"options", .lit (.string u%"markers")],
                   .call n%"ItemAt" [.var n%"options", .lit (.string u%"clipped")]])] [],
-        .if_ 0x03
+        .if_ 0x04
           (.is (.call n%"EstablishesANewSVGViewport" [.var n%"thisObject"]) (.lit (.bool true)))
           [
-            .set 0x0300 (.var n%"box")
+            .set 0x0400 (.var n%"box")
               (.call n%"TheBoxAroundPoints"
                 [
                   .call n%"TransformedPoints"
@@ -3648,7 +3694,7 @@ def «SVGGraphicsElement.getBBox» : Alg :=
                       .call n%"TheCornersOf" [.var n%"box"],
                       .call n%"TheInverseOfA2DMatrix"
                         [.call n%"TheMatrixOfTheContentOf" [.var n%"thisObject"]]]])] [],
-        .return_ 0x04 (.call n%"ANewSVGRect" [.var n%"box"])] }
+        .return_ 0x05 (.call n%"ANewSVGRect" [.var n%"box"])] }
 
 set_option exponentiation.threshold 16777216 in
 def «SVGGeometryElement.isPointInFill» : Alg :=
@@ -4762,29 +4808,26 @@ def «TheUsedValueInUserUnits» : Alg :=
           (.and
             [
               .isOneOf (.var n%"name") [.lit (.string u%"width"), .lit (.string u%"height")],
+              .is (.call n%"IsShownAsAnImage" [.var n%"element"]) (.lit (.bool true))])
+          [.return_ 0x0100 (.call n%"TheSizeAsAnImage" [.var n%"element", .var n%"name"])] [],
+        .if_ 0x02
+          (.and
+            [
+              .isOneOf (.var n%"name") [.lit (.string u%"width"), .lit (.string u%"height")],
               .is
                 (.call n%"IsAnSVGElementNamedOneOf"
                   [.var n%"element", .list [.lit (.string u%"svg"), .lit (.string u%"symbol")]])
                 (.lit (.bool true)),
               .is (.call n%"IsTheInstanceRootOfItsTree" [.var n%"element"]) (.lit (.bool true))])
           [
-            .return_ 0x0100
+            .return_ 0x0200
               (.call n%"TheUsedSizeOfAnInstanceRoot" [.var n%"element", .var n%"name"])] [],
-        .let_ 0x02 n%"value"
+        .let_ 0x03 n%"value"
           (.call n%"TheValueOfAGeometryProperty"
             [.var n%"name", .call n%"TheComputedValueOf" [.var n%"element", .var n%"name"]]),
-        .if_ 0x03
-          (.or
-            [
-              .is (.var n%"value") (.lit (.enum n%"auto")),
-              .isOneOf (.var n%"value")
-                [
-                  .lit (.enum n%"stretch"),
-                  .lit (.enum n%"min-content"),
-                  .lit (.enum n%"max-content"),
-                  .lit (.enum n%"fit-content")]])
-          [.return_ 0x0300 (.call n%"TheSizeForAuto" [.var n%"element", .var n%"name"])] [],
-        .return_ 0x04
+        .if_ 0x04 (.is (.call n%"IsAnAutomaticSize" [.var n%"value"]) (.lit (.bool true)))
+          [.return_ 0x0400 (.call n%"TheSizeForAuto" [.var n%"element", .var n%"name"])] [],
+        .return_ 0x05
           (.call n%"ResolvedToUserUnits" [.var n%"value", .var n%"element", .var n%"name"])] }
 
 def «TheConstrainedSize» : Alg :=

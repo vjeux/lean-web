@@ -2128,18 +2128,11 @@ def «TheConcreteObjectOf» : Alg :=
     quantities := true,
     body := .steps
       [
-        .let_ 0x01 n%"rectangle" (.call n%"ThePositioningRectangleOf" [.var n%"element"]),
-        .let_ 0x02 n%"size"
-          (.call n%"TheDefaultSizingAlgorithm"
-            [
-              .list [.field (.var n%"rectangle") n%"width", .field (.var n%"rectangle") n%"height"],
-              .call n%"TheIntrinsicDimensionsOfAnImage" [.var n%"image"],
-              .list [.lit (.math 300 1), .lit (.math 150 1)]]),
-        .return_ 0x03
+        .return_ 0x01
           (.call n%"PlacedByObjectFit"
             [
-              .var n%"size",
-              .var n%"rectangle",
+              .call n%"TheIntrinsicDimensionsOfAnImage" [.var n%"image"],
+              .call n%"ThePositioningRectangleOf" [.var n%"element"],
               .call n%"TheComputedValueOf" [.var n%"element", .lit (.string u%"object-fit")],
               .call n%"TheComputedValueOf" [.var n%"element", .lit (.string u%"object-position")]])] }
 
@@ -2184,20 +2177,42 @@ def «TheSizeByTheDefaultSizingAlgorithm» : Alg :=
     body := .steps
       [
         .let_ 0x01 n%"image" (.call n%"TheImageOf" [.var n%"element"]),
-        .let_ 0x02 n%"specified"
-          (.record n%"Record" [n%"width", n%"height"]
+        .note 0x02,
+        .if_ 0x03 (.is (.var n%"image") (.lit (.enum n%"none")))
+          [.return_ 0x0300 (.lit (.math 0 1))] [],
+        .let_ 0x04 n%"specified"
+          (.record n%"Record" [n%"width", n%"height"] [.lit (.enum n%"auto"), .lit (.enum n%"auto")]),
+        .if_ 0x05
+          (.and
             [
-              .call n%"TheComputedValueOf" [.var n%"element", .lit (.string u%"width")],
-              .call n%"TheComputedValueOf" [.var n%"element", .lit (.string u%"height")]]),
-        .let_ 0x03 n%"size"
+              .is (.var n%"name") (.lit (.string u%"height")),
+              .is
+                (.call n%"IsAnAutomaticSize"
+                  [.call n%"TheComputedValueOf" [.var n%"element", .lit (.string u%"width")]])
+                (.lit (.bool false))])
+          [
+            .set 0x0500 (.field (.var n%"specified") n%"width")
+              (.call n%"TheUsedValueInUserUnits" [.var n%"element", .lit (.string u%"width")])] [],
+        .if_ 0x06
+          (.and
+            [
+              .is (.var n%"name") (.lit (.string u%"width")),
+              .is
+                (.call n%"IsAnAutomaticSize"
+                  [.call n%"TheComputedValueOf" [.var n%"element", .lit (.string u%"height")]])
+                (.lit (.bool false))])
+          [
+            .set 0x0600 (.field (.var n%"specified") n%"height")
+              (.call n%"TheUsedValueInUserUnits" [.var n%"element", .lit (.string u%"height")])] [],
+        .let_ 0x07 n%"size"
           (.call n%"TheDefaultSizingAlgorithm"
             [
               .var n%"specified",
               .call n%"TheIntrinsicDimensionsOfAnImage" [.var n%"image"],
               .list [.lit (.math 300 1), .lit (.math 150 1)]]),
-        .if_ 0x04 (.is (.var n%"name") (.lit (.string u%"width")))
-          [.return_ 0x0400 (.call n%"ItemAt" [.var n%"size", .lit (.math 0 1)])] [],
-        .return_ 0x05 (.call n%"ItemAt" [.var n%"size", .lit (.math 1 1)])] }
+        .if_ 0x08 (.is (.var n%"name") (.lit (.string u%"width")))
+          [.return_ 0x0800 (.call n%"ItemAt" [.var n%"size", .lit (.math 0 1)])] [],
+        .return_ 0x09 (.call n%"ItemAt" [.var n%"size", .lit (.math 1 1)])] }
 
 def «TheImageOf» : Alg :=
   { id := n%"TheImageOf",
@@ -2209,20 +2224,41 @@ def «TheImageOf» : Alg :=
         .let_ 0x01 n%"reference" (.call n%"TheURLReferenceAttributeOf" [.var n%"element"]),
         .if_ 0x02 (.is (.var n%"reference") (.lit .null)) [.return_ 0x0200 (.lit (.enum n%"none"))]
           [],
-        .let_ 0x03 n%"resource"
+        .let_ 0x03 n%"kept" (.field (.var n%"element") n%"image"),
+        .if_ 0x04
+          (.and
+            [
+              .not (.is (.var n%"kept") (.lit (.enum n%"none"))),
+              .is (.field (.var n%"kept") n%"url") (.field (.var n%"reference") n%"url"),
+              .is (.field (.var n%"kept") n%"base") (.field (.var n%"reference") n%"base")])
+          [.return_ 0x0400 (.field (.var n%"kept") n%"image")] [],
+        .let_ 0x05 n%"file"
           (.call n%"ProcessAURLReference"
             [.var n%"reference", .var n%"element", .lit (.string u%"href")]),
-        .if_ 0x04
+        .if_ 0x06
           (.or
             [
-              .is (.var n%"resource") (.lit (.enum n%"unresolved")),
-              .is (.var n%"resource") (.lit (.enum n%"invalid"))])
-          [.return_ 0x0400 (.lit (.enum n%"none"))] [],
-        .return_ 0x05
+              .is (.var n%"file") (.lit (.enum n%"unresolved")),
+              .is (.var n%"file") (.lit (.enum n%"invalid"))])
+          [.return_ 0x0600 (.lit (.enum n%"none"))] [],
+        .let_ 0x07 n%"image"
           (.call n%"TheDecodedImageOf"
             [
-              .var n%"resource",
-              .call n%"TheProcessingModeOfAnImage" [.field (.var n%"element") n%"node document"]])] }
+              .var n%"file",
+              .call n%"TheProcessingModeOfAnImage" [.field (.var n%"element") n%"node document"]]),
+        .if_ 0x08 (.not (.is (.var n%"image") (.lit (.enum n%"none"))))
+          [
+            .perform 0x0800
+              (.call n%"ShowTheViewOfAnEmbeddedImage"
+                [.var n%"element", .call n%"TheAbsoluteURLOf" [.var n%"reference"], .var n%"image"])]
+          [],
+        .set 0x09 (.field (.var n%"element") n%"image")
+          (.record n%"Record" [n%"url", n%"base", n%"image"]
+            [
+              .field (.var n%"reference") n%"url",
+              .field (.var n%"reference") n%"base",
+              .var n%"image"]),
+        .return_ 0x0A (.var n%"image")] }
 
 def «TheRGBASampleOf» : Alg :=
   { id := n%"TheRGBASampleOf",
@@ -2280,18 +2316,24 @@ def «TheAspectRatioOfAnImage» : Alg :=
       [
         .let_ 0x01 n%"dimensions" (.call n%"TheIntrinsicDimensionsOfAnImage" [.var n%"image"]),
         .if_ 0x02
+          (.or
+            [
+              .is (.field (.var n%"dimensions") n%"width") (.lit (.math 0 1)),
+              .is (.field (.var n%"dimensions") n%"height") (.lit (.math 0 1))])
+          [.return_ 0x0200 (.lit (.enum n%"none"))] [],
+        .if_ 0x03
           (.and
             [
               .not (.is (.field (.var n%"dimensions") n%"ratio") (.lit (.enum n%"none"))),
               .not (.is (.field (.var n%"dimensions") n%"ratio") (.lit .null))])
-          [.return_ 0x0200 (.field (.var n%"dimensions") n%"ratio")] [],
-        .if_ 0x03
+          [.return_ 0x0300 (.field (.var n%"dimensions") n%"ratio")] [],
+        .if_ 0x04
           (.or
             [
               .is (.field (.var n%"dimensions") n%"width") (.lit (.enum n%"none")),
               .is (.field (.var n%"dimensions") n%"height") (.lit (.enum n%"none"))])
-          [.return_ 0x0300 (.lit (.enum n%"none"))] [],
-        .return_ 0x04
+          [.return_ 0x0400 (.lit (.enum n%"none"))] [],
+        .return_ 0x05
           (.prim .div
             [.field (.var n%"dimensions") n%"width", .field (.var n%"dimensions") n%"height"])] }
 
@@ -2321,35 +2363,30 @@ def «TheClipsOfAnImage» : Alg :=
           [
             .act 0x0200 .append
               [.call n%"ThePositioningRectangleOf" [.var n%"element"], .var n%"clips"]] [],
-        .if_ 0x03
-          (.and
-            [
-              .hasField (.var n%"image") n%"document",
-              .is
-                (.call n%"DoesOverflowClip"
-                  [.call n%"DocumentElement" [.field (.var n%"image") n%"document"]])
-                (.lit (.bool true))])
+        .note 0x03,
+        .if_ 0x04 (.hasField (.var n%"image") n%"document")
           [
-            .act 0x0300 .append
+            .act 0x0400 .append
               [
                 .call n%"TheImageRenderingRectangleOf" [.var n%"element", .var n%"image"],
                 .var n%"clips"]] [],
-        .return_ 0x04 (.var n%"clips")] }
+        .return_ 0x05 (.var n%"clips")] }
 
-def «TheViewOfAnEmbeddedImage» : Alg :=
-  { id := n%"TheViewOfAnEmbeddedImage",
+def «ShowTheViewOfAnEmbeddedImage» : Alg :=
+  { id := n%"ShowTheViewOfAnEmbeddedImage",
     clause := n%"ImageElement",
-    params := [{ name := n%"url" }, { name := n%"image" }],
+    params := [{ name := n%"element" }, { name := n%"url" }, { name := n%"image" }],
     quantities := true,
     body := .steps
       [
-        .if_ 0x01 (.hasField (.var n%"image") n%"document")
-          [
-            .return_ 0x0100
-              (.call n%"TheInitialViewOf"
-                [.field (.var n%"image") n%"document", .field (.var n%"url") n%"fragment"])] [],
-        .return_ 0x02
-          (.call n%"TheCropOfAMediaFragment" [.var n%"image", .field (.var n%"url") n%"fragment"])] }
+        .note 0x01,
+        .if_ 0x02 (.not (.hasField (.var n%"image") n%"document"))
+          [.return_ 0x0200 (.lit (.enum n%"unused"))] [],
+        .set 0x03 (.field (.field (.var n%"image") n%"document") n%"shown by") (.var n%"element"),
+        .perform 0x04
+          (.call n%"LinkIntoAView"
+            [.field (.var n%"image") n%"document", .field (.var n%"url") n%"fragment"]),
+        .return_ 0x05 (.lit (.enum n%"unused"))] }
 
 def «IsRenderedInAForeignObject» : Alg :=
   { id := n%"IsRenderedInAForeignObject",
@@ -3512,6 +3549,25 @@ def «PrepareAnSVGScriptElement» : Alg :=
         .perform 0x04 (.call n%"PrepareTheScriptElement" [.var n%"element"]),
         .return_ 0x05 (.lit (.enum n%"unused"))] }
 
+def «TheReferenceOfAnSVGScript» : Alg :=
+  { id := n%"TheReferenceOfAnSVGScript",
+    clause := n%"ScriptElement",
+    params := [{ name := n%"element" }],
+    quantities := true,
+    body := .steps
+      [
+        .let_ 0x01 n%"reference" (.call n%"TheURLReferenceAttributeOf" [.var n%"element"]),
+        .if_ 0x02 (.is (.var n%"reference") (.lit .null)) [.return_ 0x0200 (.lit .null)] [],
+        .let_ 0x03 n%"url" (.call n%"TheAbsoluteURLOf" [.var n%"reference"]),
+        .if_ 0x04
+          (.or
+            [
+              .is (.field (.var n%"reference") n%"url") (.lit (.string u%"")),
+              .is (.var n%"url") (.lit (.enum n%"failure"))])
+          [.return_ 0x0400 (.record n%"Record" [n%"value"] [.field (.var n%"reference") n%"url"])]
+          [],
+        .return_ 0x05 (.record n%"Record" [n%"value"] [.call n%"URLSerializer" [.var n%"url"]])] }
+
 def «IsAScriptThatCanRun» : Alg :=
   { id := n%"IsAScriptThatCanRun",
     clause := n%"ScriptElement",
@@ -3519,9 +3575,12 @@ def «IsAScriptThatCanRun» : Alg :=
     quantities := true,
     body := .steps
       [
-        .let_ 0x01 n%"type" (.call n%"TheScriptingLanguageOf" [.var n%"element"]),
-        .if_ 0x02 (.is (.var n%"type") (.lit (.string u%"module")))
-          [.return_ 0x0200 (.lit (.bool true))] [],
+        .let_ 0x01 n%"type"
+          (.call n%"StripLeadingAndTrailingASCIIWhitespace"
+            [.call n%"TheScriptingLanguageOf" [.var n%"element"]]),
+        .if_ 0x02
+          (.is (.call n%"IsAnASCIICaseInsensitiveMatch" [.var n%"type", .lit (.string u%"module")])
+            (.lit (.bool true))) [.return_ 0x0200 (.lit (.bool true))] [],
         .return_ 0x03 (.call n%"IsAJavaScriptMIMETypeEssenceMatch" [.var n%"type"])] }
 
 set_option exponentiation.threshold 16777216 in

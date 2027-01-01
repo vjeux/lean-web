@@ -139,7 +139,15 @@ def «SetOfCommaSeparatedTokens» : Alg :=
     clause := n%"ConditionalProcessingSystemLanguageAttribute",
     params := [{ name := n%"value" }],
     quantities := true,
-    body := .steps [.return_ 0x01 (.call n%"SplitOnCommas" [.var n%"value"])] }
+    body := .steps
+      [
+        .note 0x01,
+        .let_ 0x02 n%"tokens" (.list []),
+        .forEach 0x03 n%"token" (.call n%"StrictlySplit" [.var n%"value", .lit (.codePoint 0x002C)])
+          [
+            .act 0x0300 .append
+              [.call n%"StripLeadingAndTrailingASCIIWhitespace" [.var n%"token"], .var n%"tokens"]],
+        .return_ 0x04 (.var n%"tokens")] }
 
 def «EachWithEach» : Alg :=
   { id := n%"EachWithEach",
@@ -384,22 +392,6 @@ def «IsParsed» : Alg :=
             (.lit (.string u%"loading"))) [.return_ 0x0100 (.lit (.bool false))] [],
         .return_ 0x02 (.lit (.bool true))] }
 
-def «IsAMediaFragment» : Alg :=
-  { id := n%"IsAMediaFragment",
-    clause := n%"SVGFragmentIdentifiersDefinitions",
-    params := [{ name := n%"part" }],
-    quantities := true,
-    body := .steps
-      [
-        .if_ 0x01
-          (.or
-            [
-              .is (.call n%"StartsWith" [.var n%"part", .lit (.string u%"xywh=")])
-                (.lit (.bool true)),
-              .is (.call n%"StartsWith" [.var n%"part", .lit (.string u%"t=")]) (.lit (.bool true))])
-          [.return_ 0x0100 (.lit (.bool true))] [],
-        .return_ 0x02 (.lit (.bool false))] }
-
 def «TheTextBefore» : Alg :=
   { id := n%"TheTextBefore",
     clause := n%"SVGFragmentIdentifiersDefinitions",
@@ -553,7 +545,7 @@ def «TheValuesOfTheViewBoxAttributeOf» : Alg :=
     quantities := true,
     body := .steps
       [
-        .let_ 0x01 n%"box" (.call n%"TheViewBoxOf" [.var n%"element"]),
+        .let_ 0x01 n%"box" (.call n%"TheViewBoxThatCounts" [.var n%"element"]),
         .return_ 0x02
           (.list
             [
@@ -596,7 +588,7 @@ def «TheAlignValueOfPreserveAspectRatioOf» : Alg :=
     params := [{ name := n%"element" }],
     quantities := true,
     body := .steps
-      [.return_ 0x01 (.field (.call n%"ThePreserveAspectRatioOf" [.var n%"element"]) n%"align")] }
+      [.return_ 0x01 (.field (.call n%"TheAspectRatioThatCounts" [.var n%"element"]) n%"align")] }
 
 def «TheMeetOrSliceValueOfPreserveAspectRatioOf» : Alg :=
   { id := n%"TheMeetOrSliceValueOfPreserveAspectRatioOf",
@@ -606,63 +598,10 @@ def «TheMeetOrSliceValueOfPreserveAspectRatioOf» : Alg :=
     body := .steps
       [
         .let_ 0x01 n%"value"
-          (.field (.call n%"ThePreserveAspectRatioOf" [.var n%"element"]) n%"meetOrSlice"),
+          (.field (.call n%"TheAspectRatioThatCounts" [.var n%"element"]) n%"meetOrSlice"),
         .if_ 0x02 (.is (.var n%"value") (.lit (.enum n%"not specified")))
           [.return_ 0x0200 (.lit (.string u%"meet"))] [],
         .return_ 0x03 (.var n%"value")] }
-
-def «TheTransformOfAViewBox» : Alg :=
-  { id := n%"TheTransformOfAViewBox",
-    clause := n%"SVGFragmentIdentifiersDefinitions",
-    params := [{ name := n%"element" }, { name := n%"box" }, { name := n%"ratio" }],
-    quantities := true,
-    body := .steps
-      [
-        .let_ 0x01 n%"used" (.var n%"ratio"),
-        .if_ 0x02 (.is (.var n%"ratio") (.lit (.enum n%"not specified")))
-          [.set 0x0200 (.var n%"used") (.call n%"ThePreserveAspectRatioOf" [.var n%"element"])] [],
-        .if_ 0x03 (.is (.var n%"box") (.lit (.enum n%"not specified")))
-          [
-            .return_ 0x0300
-              (.call n%"Matrix2D"
-                [
-                  .lit (.math 1 1),
-                  .lit (.math 0 1),
-                  .lit (.math 0 1),
-                  .lit (.math 1 1),
-                  .lit (.math 0 1),
-                  .lit (.math 0 1)])] [],
-        .let_ 0x04 n%"place"
-          (.call n%"FittedRectangle"
-            [
-              .prim .div [.field (.var n%"box") n%"width", .field (.var n%"box") n%"height"],
-              .call n%"Rectangle"
-                [
-                  .lit (.math 0 1),
-                  .lit (.math 0 1),
-                  .call n%"TheUsedWidthOf" [.var n%"element"],
-                  .call n%"TheUsedHeightOf" [.var n%"element"]],
-              .field (.var n%"used") n%"align",
-              .field (.var n%"used") n%"meetOrSlice"]),
-        .let_ 0x05 n%"scaleX"
-          (.prim .div [.field (.var n%"place") n%"width", .field (.var n%"box") n%"width"]),
-        .let_ 0x06 n%"scaleY"
-          (.prim .div [.field (.var n%"place") n%"height", .field (.var n%"box") n%"height"]),
-        .return_ 0x07
-          (.call n%"Matrix2D"
-            [
-              .var n%"scaleX",
-              .lit (.math 0 1),
-              .lit (.math 0 1),
-              .var n%"scaleY",
-              .prim .sub
-                [
-                  .field (.var n%"place") n%"x",
-                  .prim .mul [.field (.var n%"box") n%"x", .var n%"scaleX"]],
-              .prim .sub
-                [
-                  .field (.var n%"place") n%"y",
-                  .prim .mul [.field (.var n%"box") n%"y", .var n%"scaleY"]]])] }
 
 set_option exponentiation.threshold 16777216 in
 def «TheTransformOfATemplatesViewBox» : Alg :=
@@ -995,14 +934,15 @@ def «ThePixelsOrTheValueOf» : Alg :=
     quantities := true,
     body := .steps
       [
-        .let_ 0x01 n%"value" (.call n%"TheComputedValueOf" [.var n%"element", .var n%"name"]),
-        .if_ 0x02
-          (.or
-            [
-              .is (.var n%"value") (.lit (.enum n%"auto")),
-              .is (.call n%"IsAPercentage" [.var n%"value"]) (.lit (.bool true))])
-          [.return_ 0x0200 (.var n%"value")] [],
-        .return_ 0x03 (.call n%"TheLengthInPixelsOf" [.var n%"value", .var n%"element"])] }
+        .note 0x01,
+        .let_ 0x02 n%"value" (.call n%"TheSpecifiedValueOf" [.var n%"element", .var n%"name"]),
+        .if_ 0x03
+          (.isOneOf (.var n%"value")
+            [.lit (.enum n%"not specified"), .lit (.enum n%"failure"), .lit (.enum n%"auto")])
+          [.return_ 0x0300 (.lit (.enum n%"auto"))] [],
+        .if_ 0x04 (.is (.call n%"IsAPercentage" [.var n%"value"]) (.lit (.bool true)))
+          [.return_ 0x0400 (.var n%"value")] [],
+        .return_ 0x05 (.call n%"TheLengthInPixelsOf" [.var n%"value", .var n%"element"])] }
 
 def «IsAnAbsoluteValue» : Alg :=
   { id := n%"IsAnAbsoluteValue",
@@ -1018,16 +958,21 @@ def «IsAnSVGViewActive» : Alg :=
     quantities := true,
     body := .steps
       [
-        .if_ 0x01 (.is (.field (.var n%"document") n%"view") (.lit (.enum n%"none")))
-          [.return_ 0x0100 (.lit (.bool false))] [],
+        .if_ 0x01
+          (.or
+            [
+              .is (.field (.var n%"document") n%"view") (.lit (.enum n%"none")),
+              .is (.field (.field (.var n%"document") n%"view") n%"viewBox")
+                (.lit (.enum n%"not specified"))]) [.return_ 0x0100 (.lit (.bool false))] [],
         .if_ 0x02
           (.or
             [
-              .is (.field (.field (.var n%"document") n%"view") n%"viewBox")
-                (.lit (.enum n%"not specified")),
-              .is (.field (.field (.var n%"document") n%"view") n%"viewBox")
-                (.call n%"TheViewBoxOf" [.call n%"DocumentElement" [.var n%"document"]])])
-          [.return_ 0x0200 (.lit (.bool false))] [],
+              .compare .eq
+                (.field (.field (.field (.var n%"document") n%"view") n%"viewBox") n%"width")
+                (.lit (.math 0 1)),
+              .compare .eq
+                (.field (.field (.field (.var n%"document") n%"view") n%"viewBox") n%"height")
+                (.lit (.math 0 1))]) [.return_ 0x0200 (.lit (.bool false))] [],
         .return_ 0x03 (.lit (.bool true))] }
 
 def «TheViewBoxOfTheActiveSVGView» : Alg :=
@@ -1857,7 +1802,7 @@ def «TheGrammarOfAnAttribute» : Alg :=
             .return_ 0x0A00
               (.lit
                 (.string
-                  u%"defer? [ none | xMinYMin | xMidYMin | xMaxYMin | xMinYMid | xMidYMid | xMaxYMid | xMinYMax | xMidYMax | xMaxYMax ] [ meet | slice ]?"))]
+                  u%"[ none | xMinYMin | xMidYMin | xMaxYMin | xMinYMid | xMidYMid | xMaxYMid | xMinYMax | xMidYMax | xMaxYMax ] [ meet | slice ]?"))]
           [],
         .if_ 0x0B (.is (.var n%"words") (.lit (.string u%"<number-optional-number>")))
           [.return_ 0x0B00 (.lit (.string u%"<number> <number>?"))] [],
@@ -2060,5 +2005,98 @@ def «IsInTheCellOfNames» : Alg :=
             [
               .prim .stringConcat [.lit (.string u%", "), .var n%"names", .lit (.string u%", ")],
               .prim .stringConcat [.lit (.string u%", "), .var n%"name", .lit (.string u%", ")]])] }
+
+def «IsShownAsAnImage» : Alg :=
+  { id := n%"IsShownAsAnImage",
+    clause := n%"ImageElement",
+    params := [{ name := n%"element" }],
+    quantities := true,
+    body := .steps
+      [
+        .let_ 0x01 n%"document" (.field (.var n%"element") n%"node document"),
+        .if_ 0x02
+          (.or
+            [
+              .is (.field (.var n%"document") n%"size as an image") (.lit (.enum n%"none")),
+              .not (.is (.var n%"element") (.call n%"DocumentElement" [.var n%"document"]))])
+          [.return_ 0x0200 (.lit (.bool false))] [],
+        .return_ 0x03 (.lit (.bool true))] }
+
+def «TheSizeAsAnImage» : Alg :=
+  { id := n%"TheSizeAsAnImage",
+    clause := n%"ImageElement",
+    params := [{ name := n%"element" }, { name := n%"name" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01 (.is (.var n%"name") (.lit (.string u%"width")))
+          [
+            .return_ 0x0100
+              (.call n%"ItemAt"
+                [
+                  .field (.field (.var n%"element") n%"node document") n%"size as an image",
+                  .lit (.math 0 1)])]
+          [
+            .return_ 0x0100
+              (.call n%"ItemAt"
+                [
+                  .field (.field (.var n%"element") n%"node document") n%"size as an image",
+                  .lit (.math 1 1)])],
+        .return_ 0x02 (.lit (.enum n%"unused"))] }
+
+def «TheViewBoxThatCounts» : Alg :=
+  { id := n%"TheViewBoxThatCounts",
+    clause := n%"SVGFragmentIdentifiersDefinitions",
+    params := [{ name := n%"element" }],
+    quantities := true,
+    body := .steps
+      [
+        .let_ 0x01 n%"document" (.field (.var n%"element") n%"node document"),
+        .if_ 0x02
+          (.and
+            [
+              .is (.var n%"element") (.call n%"DocumentElement" [.var n%"document"]),
+              .not (.is (.field (.var n%"document") n%"view") (.lit (.enum n%"none"))),
+              .not
+                (.is (.field (.field (.var n%"document") n%"view") n%"viewBox")
+                  (.lit (.enum n%"not specified")))])
+          [.return_ 0x0200 (.field (.field (.var n%"document") n%"view") n%"viewBox")] [],
+        .let_ 0x03 n%"box" (.call n%"TheViewBoxOf" [.var n%"element"]),
+        .if_ 0x04
+          (.or
+            [
+              .not (.is (.var n%"box") (.lit (.enum n%"not specified"))),
+              .is (.call n%"IsShownAsAnImage" [.var n%"element"]) (.lit (.bool false))])
+          [.return_ 0x0400 (.var n%"box")] [],
+        .note 0x05,
+        .let_ 0x06 n%"dimensions" (.field (.var n%"document") n%"natural dimensions"),
+        .lets 0x07 [n%"width", n%"height"] (.field (.var n%"document") n%"size as an image"),
+        .if_ 0x08 (.not (.is (.field (.var n%"dimensions") n%"width") (.lit (.enum n%"none"))))
+          [.set 0x0800 (.var n%"width") (.field (.var n%"dimensions") n%"width")] [],
+        .if_ 0x09 (.not (.is (.field (.var n%"dimensions") n%"height") (.lit (.enum n%"none"))))
+          [.set 0x0900 (.var n%"height") (.field (.var n%"dimensions") n%"height")] [],
+        .return_ 0x0A
+          (.record n%"Record" [n%"x", n%"y", n%"width", n%"height"]
+            [.lit (.math 0 1), .lit (.math 0 1), .var n%"width", .var n%"height"])] }
+
+def «TheAspectRatioThatCounts» : Alg :=
+  { id := n%"TheAspectRatioThatCounts",
+    clause := n%"SVGFragmentIdentifiersDefinitions",
+    params := [{ name := n%"element" }],
+    quantities := true,
+    body := .steps
+      [
+        .let_ 0x01 n%"document" (.field (.var n%"element") n%"node document"),
+        .if_ 0x02
+          (.and
+            [
+              .is (.var n%"element") (.call n%"DocumentElement" [.var n%"document"]),
+              .not (.is (.field (.var n%"document") n%"view") (.lit (.enum n%"none"))),
+              .not
+                (.is (.field (.field (.var n%"document") n%"view") n%"preserveAspectRatio")
+                  (.lit (.enum n%"not specified")))])
+          [.return_ 0x0200 (.field (.field (.var n%"document") n%"view") n%"preserveAspectRatio")]
+          [],
+        .return_ 0x03 (.call n%"ThePreserveAspectRatioOf" [.var n%"element"])] }
 
 end Web.Gen.Svg2.R20261006

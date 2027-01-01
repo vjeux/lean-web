@@ -199,6 +199,7 @@ open UseElement: User agents may restrict external resource documents for securi
   chosen: a reference to another origin or with a data URL is a network error, as the second sentence says
 
   operation IsTheDocumentOfAUseElementRestricted(use, url)
+    if IsInTheSameDocument(url, use.[[node document]]) is true then return false
     if url.[[scheme]] is "data" then return true
     if SameOrigin(OriginOfURL(url), use.[[node document]].[[origin]]) is false then return true
     return false
@@ -510,7 +511,7 @@ prose ConditionalProcessingOverview: conditional processing affects the visual d
   operation IsAffectedByConditionalProcessing(element)
     if IsANeverRenderedElement(element) is true then return false
     if IsAGraphicsElement(element) is true or IsATextContentElement(element) is true then return true
-    if IsAnSVGElementNamedOneOf(element, « "a", "foreignObject" ») is true then return true
+    if IsAnSVGElementNamedOneOf(element, « "a", "foreignObject", "use" ») is true then return true
     if IsAnAnimationElement(element) is true then return true
     return IsAContainerElement(element)
 
@@ -531,7 +532,8 @@ prose ConditionalProcessingOverview: conditional processing of child content of 
 prose BoundingBoxes: Even if an element is not in the rendering tree – due to it being 'display: none', within a 'defs' element, not usually rendered like a 'symbol' element or not currently present in the document tree – it still has a bounding box. A call to getBBox on the element will return the same rectangle as if the element were rendered. However, an element that is not in the rendering tree does not contribute to the bounding box of any ancestor element.
 
   operation IsLeftOutOfTheBoxOf(child, parent)
-    if IsLeftOutItself(child) is true then return true
+    note "In a hidden group nothing is drawn, so its box is empty, as web-platform-tests asks: docs/spec-issues/box-of-a-hidden-container.md."
+    if IsDrawn(child) is false then return true
     if IsAShapeWithoutASize(child) is true then return true
     return IsAnSVGElementNamed(parent, "defs")
 
@@ -539,7 +541,7 @@ prose SwitchElement: The 'switch' element evaluates the 'requiredExtensions' and
 
   operation TheChildThatASwitchRenders(switch)
     for each child in switch.[[children]]
-      if IsAnElement(child) is true and IsAffectedByASwitch(child) is true and DoesConditionalProcessingEvaluateToTrue(child) is true then return child
+      if IsAnSVGElement(child) is true and IsAffectedByASwitch(child) is true and DoesConditionalProcessingEvaluateToTrue(child) is true then return child
     return null
 
 prose SwitchElement: The 'switch' element does not affect the processing of 'script' and 'style' elements.

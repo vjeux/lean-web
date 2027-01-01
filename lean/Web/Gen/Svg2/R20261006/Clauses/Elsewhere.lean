@@ -277,20 +277,22 @@ def «IsATypeWithADocumentObjectModel» : Alg :=
 def «ParseADocumentFrom» : Alg :=
   { id := n%"ParseADocumentFrom",
     clause := n%"processingURL-parsing",
-    params := [{ name := n%"body" }, { name := n%"type" }, { name := n%"url" }],
+    params := [{ name := n%"body" }, { name := n%"type" }, { name := n%"url" }, { name := n%"mode" }],
     quantities := true,
     body := .steps
       [
         .let_ 0x01 n%"document"
           (.call n%"NewDocumentWith" [.call n%"Essence" [.var n%"type"], .var n%"url"]),
-        .if_ 0x02
+        .set 0x02 (.field (.var n%"document") n%"processing mode") (.var n%"mode"),
+        .if_ 0x03
           (.is
             (.call n%"ParseXML"
               [
                 .call n%"NewXMLParser" [.var n%"document"],
                 .call n%"TheTextOfAnXMLFile" [.var n%"body", .var n%"type"]]) (.lit (.bool false)))
-          [.return_ 0x0200 (.lit (.enum n%"failure"))] [],
-        .return_ 0x03 (.var n%"document")] }
+          [.return_ 0x0300 (.lit (.enum n%"failure"))] [],
+        .perform 0x04 (.call n%"WhenADocumentHasLoaded" [.var n%"document"]),
+        .return_ 0x05 (.var n%"document")] }
 
 def «TheTextOfAnXMLFile» : Alg :=
   { id := n%"TheTextOfAnXMLFile",
@@ -416,111 +418,6 @@ def «TheStyleSheetOfAProcessingInstruction» : Alg :=
     quantities := true,
     body := .steps [.return_ 0x01 (.field (.var n%"node") n%"associated CSS style sheet")] }
 
-def «TheCropOfAMediaFragment» : Alg :=
-  { id := n%"TheCropOfAMediaFragment",
-    clause := n%"ImageElement",
-    params := [{ name := n%"image" }, { name := n%"fragment" }],
-    quantities := true,
-    body := .steps
-      [
-        .let_ 0x01 n%"dimensions" (.call n%"TheIntrinsicDimensionsOfAnImage" [.var n%"image"]),
-        .let_ 0x02 n%"whole"
-          (.call n%"Rectangle"
-            [
-              .lit (.math 0 1),
-              .lit (.math 0 1),
-              .field (.var n%"dimensions") n%"width",
-              .field (.var n%"dimensions") n%"height"]),
-        .if_ 0x03
-          (.or
-            [
-              .is (.var n%"fragment") (.lit .null),
-              .is (.call n%"IsAMediaFragment" [.var n%"fragment"]) (.lit (.bool false)),
-              .is (.call n%"StartsWith" [.var n%"fragment", .lit (.string u%"xywh=")])
-                (.lit (.bool false))]) [.return_ 0x0300 (.var n%"whole")] [],
-        .let_ 0x04 n%"part" (.call n%"TheMediaFragmentOf" [.var n%"fragment"]),
-        .if_ 0x05 (.is (.field (.var n%"part") n%"unit") (.lit (.enum n%"percent")))
-          [
-            .return_ 0x0500
-              (.call n%"Rectangle"
-                [
-                  .prim .div
-                    [
-                      .prim .mul [.field (.var n%"part") n%"x", .field (.var n%"whole") n%"width"],
-                      .lit (.math 100 1)],
-                  .prim .div
-                    [
-                      .prim .mul [.field (.var n%"part") n%"y", .field (.var n%"whole") n%"height"],
-                      .lit (.math 100 1)],
-                  .prim .div
-                    [
-                      .prim .mul [.field (.var n%"part") n%"w", .field (.var n%"whole") n%"width"],
-                      .lit (.math 100 1)],
-                  .prim .div
-                    [
-                      .prim .mul [.field (.var n%"part") n%"h", .field (.var n%"whole") n%"height"],
-                      .lit (.math 100 1)]])] [],
-        .return_ 0x06
-          (.call n%"Rectangle"
-            [
-              .field (.var n%"part") n%"x",
-              .field (.var n%"part") n%"y",
-              .field (.var n%"part") n%"w",
-              .field (.var n%"part") n%"h"])] }
-
-def «TheMediaFragmentOf» : Alg :=
-  { id := n%"TheMediaFragmentOf",
-    clause := n%"SVGFragmentIdentifiersDefinitions",
-    params := [{ name := n%"part" }],
-    quantities := true,
-    body := .steps
-      [
-        .let_ 0x01 n%"value"
-          (.call n%"StringWithoutItsStart"
-            [
-              .var n%"part",
-              .prim .add
-                [
-                  .prim .stringLength
-                    [.call n%"TheTextBefore" [.var n%"part", .lit (.string u%"=")]],
-                  .lit (.math 1 1)]]),
-        .if_ 0x02
-          (.is (.call n%"StartsWith" [.var n%"part", .lit (.string u%"t=")]) (.lit (.bool true)))
-          [
-            .let_ 0x0201 n%"times"
-              (.call n%"SplitOnCommas"
-                [.call n%"WithoutASingleLeading" [.var n%"value", .lit (.string u%"npt:")]]),
-            .let_ 0x0202 n%"end" (.lit (.enum n%"none")),
-            .if_ 0x0203 (.compare .gt (.call n%"SizeOf" [.var n%"times"]) (.lit (.math 1 1)))
-              [
-                .set 0x020300 (.var n%"end")
-                  (.call n%"TheClockValueOf" [.call n%"ItemAt" [.var n%"times", .lit (.math 1 1)]])]
-              [],
-            .return_ 0x0204
-              (.record n%"Record" [n%"start", n%"end"]
-                [
-                  .call n%"TheClockValueOf" [.call n%"ItemAt" [.var n%"times", .lit (.math 0 1)]],
-                  .var n%"end"])] [],
-        .let_ 0x03 n%"unit" (.lit (.enum n%"pixel")),
-        .if_ 0x04
-          (.is (.call n%"StartsWith" [.var n%"value", .lit (.string u%"percent:")])
-            (.lit (.bool true))) [.set 0x0400 (.var n%"unit") (.lit (.enum n%"percent"))] [],
-        .let_ 0x05 n%"numbers"
-          (.call n%"SplitOnCommas"
-            [
-              .call n%"WithoutASingleLeading"
-                [
-                  .call n%"WithoutASingleLeading" [.var n%"value", .lit (.string u%"percent:")],
-                  .lit (.string u%"pixel:")]]),
-        .return_ 0x06
-          (.record n%"Record" [n%"unit", n%"x", n%"y", n%"w", n%"h"]
-            [
-              .var n%"unit",
-              .call n%"TheDecimalValueOf" [.call n%"ItemAt" [.var n%"numbers", .lit (.math 0 1)]],
-              .call n%"TheDecimalValueOf" [.call n%"ItemAt" [.var n%"numbers", .lit (.math 1 1)]],
-              .call n%"TheDecimalValueOf" [.call n%"ItemAt" [.var n%"numbers", .lit (.math 2 1)]],
-              .call n%"TheDecimalValueOf" [.call n%"ItemAt" [.var n%"numbers", .lit (.math 3 1)]]])] }
-
 def «TheDecodedImageOf» : Alg :=
   { id := n%"TheDecodedImageOf",
     clause := n%"ImageElement",
@@ -529,29 +426,36 @@ def «TheDecodedImageOf» : Alg :=
     body := .steps
       [
         .if_ 0x01 (.isA (.var n%"resource") (.withSlot n%"Document"))
+          [.return_ 0x0100 (.record n%"Record" [n%"document"] [.var n%"resource"])] [],
+        .let_ 0x02 n%"type" (.call n%"TheMIMETypeOf" [.field (.var n%"resource") n%"response"]),
+        .if_ 0x03
+          (.and
+            [
+              .not (.is (.var n%"type") (.lit (.enum n%"failure"))),
+              .is (.call n%"Essence" [.var n%"type"]) (.lit (.string u%"image/svg+xml"))])
           [
-            .set 0x0101 (.field (.var n%"resource") n%"processing mode") (.var n%"mode"),
-            .return_ 0x0102 (.record n%"Record" [n%"document"] [.var n%"resource"])] [],
-        .if_ 0x02
-          (.is
-            (.call n%"IsATypeWithADocumentObjectModel" [.call n%"TheMIMETypeOf" [.var n%"resource"]])
-            (.lit (.bool true)))
-          [
-            .let_ 0x0201 n%"document"
+            .let_ 0x0301 n%"document"
               (.call n%"ParseADocumentFrom"
                 [
-                  .field (.var n%"resource") n%"body",
-                  .call n%"TheMIMETypeOf" [.var n%"resource"],
-                  .call n%"URLOfAResponse" [.var n%"resource"]]),
-            .if_ 0x0202 (.is (.var n%"document") (.lit (.enum n%"failure")))
-              [.return_ 0x020200 (.lit (.enum n%"none"))] [],
-            .set 0x0203 (.field (.var n%"document") n%"processing mode") (.var n%"mode"),
-            .return_ 0x0204 (.record n%"Record" [n%"document"] [.var n%"document"])] [],
-        .let_ 0x03 n%"media" (.call n%"TheMediaDataOf" [.var n%"resource"]),
-        .if_ 0x04 (.is (.call n%"HasDecodingErrors" [.var n%"media"]) (.lit (.bool true)))
-          [.return_ 0x0400 (.lit (.enum n%"none"))] [],
-        .let_ 0x05 n%"decoded" (.call n%"TheDefaultImageOf" [.var n%"media"]),
-        .return_ 0x06
+                  .field (.var n%"resource") n%"bytes",
+                  .var n%"type",
+                  .call n%"URLOfAResponse" [.field (.var n%"resource") n%"response"],
+                  .var n%"mode"]),
+            .if_ 0x0302
+              (.or
+                [
+                  .is (.var n%"document") (.lit (.enum n%"failure")),
+                  .is (.call n%"DocumentElement" [.var n%"document"]) (.lit .null),
+                  .is
+                    (.call n%"IsAnSVGElementNamed"
+                      [.call n%"DocumentElement" [.var n%"document"], .lit (.string u%"svg")])
+                    (.lit (.bool false))]) [.return_ 0x030200 (.lit (.enum n%"none"))] [],
+            .return_ 0x0303 (.record n%"Record" [n%"document"] [.var n%"document"])] [],
+        .let_ 0x04 n%"media" (.call n%"TheMediaDataOf" [.var n%"resource"]),
+        .if_ 0x05 (.is (.call n%"HasDecodingErrors" [.var n%"media"]) (.lit (.bool true)))
+          [.return_ 0x0500 (.lit (.enum n%"none"))] [],
+        .let_ 0x06 n%"decoded" (.call n%"TheDefaultImageOf" [.var n%"media"]),
+        .return_ 0x07
           (.record n%"Record" [n%"bitmap", n%"width", n%"height"]
             [
               .var n%"decoded",
@@ -561,42 +465,34 @@ def «TheDecodedImageOf» : Alg :=
 def «TheSampleOfAnImage» : Alg :=
   { id := n%"TheSampleOfAnImage",
     clause := n%"ImageRenderingProperty",
-    params := [{ name := n%"image" }, { name := n%"view" }, { name := n%"part" }, { name := n%"resampling" }],
+    params := [{ name := n%"picture" }, { name := n%"part" }],
     quantities := true,
     body := .steps
       [
-        .if_ 0x01 (.hasField (.var n%"image") n%"document")
+        .if_ 0x01 (.hasField (.field (.var n%"picture") n%"image") n%"document")
           [
-            .let_ 0x0101 n%"root" (.call n%"DocumentElement" [.field (.var n%"image") n%"document"]),
-            .if_ 0x0102 (.not (.is (.var n%"view") (.lit (.enum n%"none"))))
+            .if_ 0x0101 (.is (.field (.var n%"picture") n%"contents") (.lit (.enum n%"none")))
               [
-                .set 0x010200 (.field (.field (.var n%"image") n%"document") n%"view")
-                  (.var n%"view")] [],
-            .let_ 0x0103 n%"size"
-              (.call n%"TheConcreteObjectSizeOf"
-                [.var n%"root", .lit (.math 300 1), .lit (.math 150 1)]),
-            .let_ 0x0104 n%"layer"
-              (.record n%"Record" [n%"kind", n%"element", n%"layers"]
-                [
-                  .lit (.enum n%"group"),
-                  .var n%"root",
-                  .call n%"TheLayersInAStackingContext" [.var n%"root"]]),
-            .return_ 0x0105
+                .return_ 0x010100
+                  (.list [.lit (.math 0 1), .lit (.math 0 1), .lit (.math 0 1), .lit (.math 0 1)])]
+              [],
+            .return_ 0x0102
               (.call n%"TheColorAt"
                 [
-                  .var n%"layer",
+                  .field (.var n%"picture") n%"contents",
                   .list
                     [
                       .prim .mul
                         [
                           .call n%"ItemAt" [.var n%"part", .lit (.math 0 1)],
-                          .call n%"ItemAt" [.var n%"size", .lit (.math 0 1)]],
+                          .field (.field (.var n%"picture") n%"rectangle") n%"width"],
                       .prim .mul
                         [
                           .call n%"ItemAt" [.var n%"part", .lit (.math 1 1)],
-                          .call n%"ItemAt" [.var n%"size", .lit (.math 1 1)]]]])] [],
-        .let_ 0x02 n%"bitmap" (.field (.var n%"image") n%"bitmap"),
-        .if_ 0x03 (.is (.var n%"resampling") (.lit (.enum n%"nearest neighbor")))
+                          .field (.field (.var n%"picture") n%"rectangle") n%"height"]]])] [],
+        .let_ 0x02 n%"bitmap" (.field (.field (.var n%"picture") n%"image") n%"bitmap"),
+        .if_ 0x03
+          (.is (.field (.var n%"picture") n%"resampling") (.lit (.enum n%"nearest neighbor")))
           [.let_ 0x0300 n%"quality" (.lit (.math 0 1))]
           [.let_ 0x0300 n%"quality" (.lit (.math 1 1))],
         .return_ 0x04
@@ -612,6 +508,44 @@ def «TheSampleOfAnImage» : Alg :=
                   .call n%"ItemAt" [.var n%"part", .lit (.math 1 1)],
                   .field (.var n%"bitmap") n%"height"],
               .var n%"quality"])] }
+
+def «TheContentsOfAnImage» : Alg :=
+  { id := n%"TheContentsOfAnImage",
+    clause := n%"ImageElement",
+    params := [{ name := n%"image" }, { name := n%"rectangle" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01 (.not (.hasField (.var n%"image") n%"document"))
+          [.return_ 0x0100 (.lit (.enum n%"none"))] [],
+        .let_ 0x02 n%"root" (.call n%"DocumentElement" [.field (.var n%"image") n%"document"]),
+        .let_ 0x03 n%"dimensions" (.call n%"TheIntrinsicDimensionsOf" [.var n%"root"]),
+        .if_ 0x04
+          (.or
+            [
+              .is (.field (.var n%"dimensions") n%"width") (.lit (.math 0 1)),
+              .is (.field (.var n%"dimensions") n%"height") (.lit (.math 0 1))])
+          [.return_ 0x0400 (.lit (.enum n%"none"))] [],
+        .set 0x05 (.field (.field (.var n%"image") n%"document") n%"size as an image")
+          (.list [.field (.var n%"rectangle") n%"width", .field (.var n%"rectangle") n%"height"]),
+        .set 0x06 (.field (.field (.var n%"image") n%"document") n%"natural dimensions")
+          (.var n%"dimensions"),
+        .if_ 0x07 (.is (.call n%"IsRenderingDisabled" [.var n%"root"]) (.lit (.bool true)))
+          [.return_ 0x0700 (.lit (.enum n%"none"))] [],
+        .return_ 0x08
+          (.call n%"CompositeAnIsolatedGroup"
+            [
+              .var n%"root",
+              .call n%"TheLayersInAStackingContext" [.var n%"root"],
+              .call n%"TheTransparentBackdrop" [],
+              .call n%"Matrix2D"
+                [
+                  .lit (.math 1 1),
+                  .lit (.math 0 1),
+                  .lit (.math 0 1),
+                  .lit (.math 1 1),
+                  .lit (.math 0 1),
+                  .lit (.math 0 1)]])] }
 
 def «TheIntrinsicDimensionsOfAnImage» : Alg :=
   { id := n%"TheIntrinsicDimensionsOfAnImage",
@@ -844,6 +778,23 @@ def «insertion steps of svg2» : Alg :=
         .perform 0x05 (.call n%"UpdateAnSVGStyleElement" [.var n%"insertedNode"]),
         .return_ 0x06 (.lit (.enum n%"unused"))] }
 
+def «post-connection steps of svg2» : Alg :=
+  { id := n%"post-connection steps of svg2",
+    clause := n%"ScriptElement",
+    params := [{ name := n%"connectedNode" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01
+          (.and
+            [
+              .is
+                (.call n%"IsAnSVGElementNamed" [.var n%"connectedNode", .lit (.string u%"script")])
+                (.lit (.bool true)),
+              .is (.field (.var n%"connectedNode") n%"parser document") (.lit .null)])
+          [.perform 0x0100 (.call n%"PrepareAnSVGScriptElement" [.var n%"connectedNode"])] [],
+        .return_ 0x02 (.lit (.enum n%"unused"))] }
+
 def «removing steps of svg2» : Alg :=
   { id := n%"removing steps of svg2",
     clause := n%"StyleElement",
@@ -852,6 +803,21 @@ def «removing steps of svg2» : Alg :=
     body := .steps
       [
         .perform 0x01 (.call n%"UpdateAnSVGStyleElement" [.var n%"removedNode"]),
+        .return_ 0x02 (.lit (.enum n%"unused"))] }
+
+def «cloning steps of svg2» : Alg :=
+  { id := n%"cloning steps of svg2",
+    clause := n%"ScriptElement",
+    params := [{ name := n%"node" }, { name := n%"copy" }, { name := n%"subtree" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01
+          (.is (.call n%"IsAnSVGElementNamed" [.var n%"node", .lit (.string u%"script")])
+            (.lit (.bool true)))
+          [
+            .set 0x0100 (.field (.var n%"copy") n%"already started")
+              (.field (.var n%"node") n%"already started")] [],
         .return_ 0x02 (.lit (.enum n%"unused"))] }
 
 def «children changed steps of svg2» : Alg :=
@@ -863,10 +829,17 @@ def «children changed steps of svg2» : Alg :=
       [
         .if_ 0x01 (.is (.call n%"IsAnElement" [.var n%"node"]) (.lit (.bool true)))
           [.perform 0x0100 (.call n%"UpdateAnSVGStyleElement" [.var n%"node"])] [],
-        .perform 0x02
+        .if_ 0x02
+          (.and
+            [
+              .is (.call n%"IsAnSVGElementNamed" [.var n%"node", .lit (.string u%"script")])
+                (.lit (.bool true)),
+              .is (.call n%"IsConnected" [.var n%"node"]) (.lit (.bool true))])
+          [.perform 0x0200 (.call n%"PrepareAnSVGScriptElement" [.var n%"node"])] [],
+        .perform 0x03
           (.call n%"WhenTheElementsOfADocumentChange" [.field (.var n%"node") n%"node document"]),
-        .perform 0x03 (.call n%"WhenAReferencedDocumentSubtreeChanges" [.var n%"node"]),
-        .return_ 0x04 (.lit (.enum n%"unused"))] }
+        .perform 0x04 (.call n%"WhenAReferencedDocumentSubtreeChanges" [.var n%"node"]),
+        .return_ 0x05 (.lit (.enum n%"unused"))] }
 
 set_option exponentiation.threshold 16777216 in
 def «attribute change steps of svg2» : Alg :=
@@ -887,30 +860,39 @@ def «attribute change steps of svg2» : Alg :=
           (.and
             [
               .is (.var n%"localName") (.lit (.string u%"href")),
+              .not (.is (.var n%"value") (.lit .null)),
+              .is (.call n%"IsAnSVGElementNamed" [.var n%"element", .lit (.string u%"script")])
+                (.lit (.bool true)),
+              .is (.call n%"IsConnected" [.var n%"element"]) (.lit (.bool true))])
+          [.perform 0x0200 (.call n%"PrepareAnSVGScriptElement" [.var n%"element"])] [],
+        .if_ 0x03
+          (.and
+            [
+              .is (.var n%"localName") (.lit (.string u%"href")),
               .is (.call n%"IsConnected" [.var n%"element"]) (.lit (.bool true))])
           [
-            .if_ 0x0201 (.is (.var n%"namespace") (.lit .null))
+            .if_ 0x0301 (.is (.var n%"namespace") (.lit .null))
               [
-                .perform 0x020100
+                .perform 0x030100
                   (.call n%"WhenAnElementIsConnectedOrItsReferenceIsSet" [.var n%"element"])] [],
-            .if_ 0x0202 (.is (.var n%"namespace") (.lit (.string u%"http://www.w3.org/1999/xlink")))
-              [.perform 0x020200 (.call n%"WhenXLinkHrefIsSet" [.var n%"element"])] [],
-            .if_ 0x0203
+            .if_ 0x0302 (.is (.var n%"namespace") (.lit (.string u%"http://www.w3.org/1999/xlink")))
+              [.perform 0x030200 (.call n%"WhenXLinkHrefIsSet" [.var n%"element"])] [],
+            .if_ 0x0303
               (.is (.call n%"IsAnSVGElementNamed" [.var n%"element", .lit (.string u%"use")])
                 (.lit (.bool true)))
-              [.perform 0x020300 (.call n%"WhenTheReferenceOfAUseElementIsSet" [.var n%"element"])]
+              [.perform 0x030300 (.call n%"WhenTheReferenceOfAUseElementIsSet" [.var n%"element"])]
               []] [],
-        .if_ 0x03 (.is (.var n%"namespace") (.lit .null))
-          [
-            .perform 0x0300
-              (.call n%"WhenAReflectedAttributeChanges" [.var n%"element", .var n%"localName"])] [],
-        .if_ 0x04 (.is (.var n%"localName") (.lit (.string u%"id")))
+        .if_ 0x04 (.is (.var n%"namespace") (.lit .null))
           [
             .perform 0x0400
+              (.call n%"WhenAReflectedAttributeChanges" [.var n%"element", .var n%"localName"])] [],
+        .if_ 0x05 (.is (.var n%"localName") (.lit (.string u%"id")))
+          [
+            .perform 0x0500
               (.call n%"WhenTheElementsOfADocumentChange"
                 [.field (.var n%"element") n%"node document"])] [],
-        .perform 0x05 (.call n%"WhenAReferencedDocumentSubtreeChanges" [.var n%"element"]),
-        .return_ 0x06 (.lit (.enum n%"unused"))] }
+        .perform 0x06 (.call n%"WhenAReferencedDocumentSubtreeChanges" [.var n%"element"]),
+        .return_ 0x07 (.lit (.enum n%"unused"))] }
 
 def «activation behavior of svg2» : Alg :=
   { id := n%"activation behavior of svg2",

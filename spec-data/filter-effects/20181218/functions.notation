@@ -297,7 +297,7 @@ prose FilterCSSImageValue: The <filter()> function takes two arguments. The firs
 
   operation TheImageOfAFilterFunction(image, functions, size, scale, element)
     let region = Rectangle(0, 0, size[0], size[1])
-    let picture = Record { [[kind]]: ~image~, [[image]]: image, [[rectangle]]: region, [[clips]]: « region », [[view]]: ~none~, [[resampling]]: TheResamplingOf(element), [[system]]: Matrix2D(1, 0, 0, 1, 0, 0) }
+    let picture = Record { [[kind]]: ~image~, [[image]]: image, [[contents]]: TheContentsOfAnImage(image, region), [[rectangle]]: region, [[clips]]: « region », [[resampling]]: TheResamplingOf(element), [[system]]: Matrix2D(1, 0, 0, 1, 0, 0) }
     let process = filter process { [[picture]]: picture, [[element]]: element, [[region]]: region, [[scale]]: scale, [[width]]: TheNextIntegerFrom(size[0] * scale[0]), [[height]]: TheNextIntegerFrom(size[1] * scale[1]), [[edge mode]]: "duplicate", [[filter]]: ~none~, [[results]]: MapOf(), [[last]]: ~none~, [[source]]: ~none~ }
     let source = AnImage(process, ~sRGB~, steps(given x, y: return ThePremultiplied(TheColorOfAnImageAt(picture, ThePlaceOfAPixelInUserUnits(x, y, process)))))
     return TheResultOfAFilterList(functions, source, process)

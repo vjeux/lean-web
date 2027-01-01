@@ -64,7 +64,10 @@ helper TermSVGElements: the animation elements of SVG Animations
 helper ConditionalProcessingSystemLanguageAttribute: “parsing _V_ as a set of comma-separated tokens”
 
   operation SetOfCommaSeparatedTokens(value)
-    return SplitOnCommas(value)
+    note "There is always one token more than commas: docs/spec-issues/svg-lists-between-commas.md."
+    let tokens = « »
+    for each token in StrictlySplit(value, <U+002C COMMA>) do #append(StripLeadingAndTrailingASCIIWhitespace(token), tokens)
+    return tokens
 
 helper ConditionalProcessingSystemLanguageAttribute: “for each _tag_ in _tags_, for each _userLang_ in _userLanguages_”
 
@@ -173,12 +176,6 @@ helper processingURL-target: once the document has completely loaded
     if document.[[current document readiness]] is "loading" then return false
     return true
 
-helper SVGFragmentIdentifiersDefinitions: a media fragments URI: a place or a time
-
-  operation IsAMediaFragment(part)
-    if StartsWith(part, "xywh=") is true or StartsWith(part, "t=") is true then return true
-    return false
-
 helper SVGFragmentIdentifiersDefinitions: what is before a character
 
   operation TheTextBefore(string, character)
@@ -244,7 +241,7 @@ helper InterfaceGetSVGDocument: the Document object that is referenced
 helper ComputingAViewportsTransform: “the min-x, min-y, width and height values of the viewBox attribute”
 
   operation TheValuesOfTheViewBoxAttributeOf(element)
-    let box = TheViewBoxOf(element)
+    let box = TheViewBoxThatCounts(element)
     return « box.[[x]], box.[[y]], box.[[width]], box.[[height]] »
 
 helper ComputingAViewportsTransform: “the position and size of the element”: its place is in the system that it is in already
@@ -256,25 +253,14 @@ helper ComputingAViewportsTransform: “the position and size of the element”:
 helper ComputingAViewportsTransform: “the align value of preserveAspectRatio, or `xMidYMid` if preserveAspectRatio is not defined”
 
   operation TheAlignValueOfPreserveAspectRatioOf(element)
-    return ThePreserveAspectRatioOf(element).[[align]]
+    return TheAspectRatioThatCounts(element).[[align]]
 
 helper ComputingAViewportsTransform: “the meetOrSlice value of preserveAspectRatio, or `meet` if preserveAspectRatio is not defined or if meetOrSlice is missing from this value”
 
   operation TheMeetOrSliceValueOfPreserveAspectRatioOf(element)
-    let value = ThePreserveAspectRatioOf(element).[[meetOrSlice]]
+    let value = TheAspectRatioThatCounts(element).[[meetOrSlice]]
     if value is ~not specified~ then return "meet"
     return value
-
-helper SVGFragmentIdentifiersDefinitions: the transform that a box and a ratio give an element
-
-  operation TheTransformOfAViewBox(element, box, ratio)
-    let used = ratio
-    if ratio is ~not specified~ then set used = ThePreserveAspectRatioOf(element)
-    if box is ~not specified~ then return Matrix2D(1, 0, 0, 1, 0, 0)
-    let place = FittedRectangle(box.[[width]] / box.[[height]], Rectangle(0, 0, TheUsedWidthOf(element), TheUsedHeightOf(element)), used.[[align]], used.[[meetOrSlice]])
-    let scaleX = place.[[width]] / box.[[width]]
-    let scaleY = place.[[height]] / box.[[height]]
-    return Matrix2D(scaleX, 0, 0, scaleY, place.[[x]] - box.[[x]] * scaleX, place.[[y]] - box.[[y]] * scaleY)
 
 helper PatternNotes: the transform that the box of a pattern or its template gives the content of a tile
 
@@ -369,8 +355,10 @@ helper SizingSVGInCSS: the ‘height’ sizing property
 helper SizingSVGInCSS: “absolute values”: a length that needs no box
 
   operation ThePixelsOrTheValueOf(element, name)
-    let value = TheComputedValueOf(element, name)
-    if value is ~auto~ or IsAPercentage(value) is true then return value
+    note "A size in a style says nothing of a picture: docs/spec-issues/svg-picture-in-an-image.md."
+    let value = TheSpecifiedValueOf(element, name)
+    if value is one of (~not specified~, ~failure~, ~auto~) then return ~auto~
+    if IsAPercentage(value) is true then return value
     return TheLengthInPixelsOf(value, element)
 
 helper SizingSVGInCSS: “the ‘width’ and ‘height’ sizing properties on the svg element are both absolute values”
@@ -381,8 +369,8 @@ helper SizingSVGInCSS: “the ‘width’ and ‘height’ sizing properties on 
 helper SizingSVGInCSS: “an SVG View is active”
 
   operation IsAnSVGViewActive(document)
-    if document.[[view]] is ~none~ then return false
-    if document.[[view]].[[viewBox]] is ~not specified~ or document.[[view]].[[viewBox]] is TheViewBoxOf(DocumentElement(document)) then return false
+    if document.[[view]] is ~none~ or document.[[view]].[[viewBox]] is ~not specified~ then return false
+    if document.[[view]].[[viewBox]].[[width]] = 0 or document.[[view]].[[viewBox]].[[height]] = 0 then return false
     return true
 
 helper SizingSVGInCSS: “the viewbox defined by the active SVG View”
@@ -458,7 +446,7 @@ helper syntax: the grammar of an attribute that is no property, with the words b
     if name is "viewBox" then return "<number> ,? <number> ,? <number> ,? <number>"
     if name is "points" then return "[ <number>+ ]#"
     if name is "orient" then return "auto | auto-start-reverse | <angle> | <number>"
-    if name is "preserveAspectRatio" then return "defer? [ none | xMinYMin | xMidYMin | xMaxYMin | xMinYMid | xMidYMid | xMaxYMid | xMinYMax | xMidYMax | xMaxYMax ] [ meet | slice ]?"
+    if name is "preserveAspectRatio" then return "[ none | xMinYMin | xMidYMin | xMaxYMin | xMinYMid | xMidYMid | xMaxYMid | xMinYMax | xMidYMax | xMaxYMax ] [ meet | slice ]?"
     if words is "<number-optional-number>" then return "<number> <number>?"
     if words is one of ("list of <number>s", "(list of <number>s)", "<list of numbers>") then return "[ [ <number> ,? ]* <number> ]?"
     if words is "<blend-mode>" then return "normal | multiply | screen | overlay | darken | lighten | color-dodge | color-burn | hard-light | soft-light | difference | exclusion | hue | saturation | color | luminosity"
@@ -519,3 +507,38 @@ helper PresentationAttributes: whether a name is one of those that a cell of the
 
   operation IsInTheCellOfNames(name, names)
     return ContainsTheString(#stringConcat(", ", names, ", "), #stringConcat(", ", name, ", "))
+
+# A document that an image shows, and the view that a document shows.
+
+helper ImageElement: “When the referenced image is an SVG, the image-rendering rectangle defines the SVG viewport used for rendering that SVG”: whether an element is the root of such a file while it is painted
+
+  operation IsShownAsAnImage(element)
+    let document = element.[[node document]]
+    if document.[[size as an image]] is ~none~ or element is not DocumentElement(document) then return false
+    return true
+
+helper ImageElement: the size of that rectangle
+
+  operation TheSizeAsAnImage(element, name)
+    if name is "width" then return element.[[node document]].[[size as an image]][0] else return element.[[node document]].[[size as an image]][1]
+
+helper SVGFragmentIdentifiersDefinitions: the ‘viewBox’ of an element: that of the view for the root of a document that shows one, or its own. The root of a picture that has none has one of its size
+
+  operation TheViewBoxThatCounts(element)
+    let document = element.[[node document]]
+    if element is DocumentElement(document) and document.[[view]] is not ~none~ and document.[[view]].[[viewBox]] is not ~not specified~ then return document.[[view]].[[viewBox]]
+    let box = TheViewBoxOf(element)
+    if box is not ~not specified~ or IsShownAsAnImage(element) is false then return box
+    note "What has no viewBox is made larger with the picture all the same: docs/spec-issues/svg-picture-in-an-image.md."
+    let dimensions = document.[[natural dimensions]]
+    let (width, height) = document.[[size as an image]]
+    if dimensions.[[width]] is not ~none~ then set width = dimensions.[[width]]
+    if dimensions.[[height]] is not ~none~ then set height = dimensions.[[height]]
+    return Record { [[x]]: 0, [[y]]: 0, [[width]]: width, [[height]]: height }
+
+helper SVGFragmentIdentifiersDefinitions: the ‘preserveAspectRatio’ of an element in the same way
+
+  operation TheAspectRatioThatCounts(element)
+    let document = element.[[node document]]
+    if element is DocumentElement(document) and document.[[view]] is not ~none~ and document.[[view]].[[preserveAspectRatio]] is not ~not specified~ then return document.[[view]].[[preserveAspectRatio]]
+    return ThePreserveAspectRatioOf(element)

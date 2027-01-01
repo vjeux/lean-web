@@ -22,14 +22,17 @@ run cascade
 run colors
 run document
 run effects
+run embedded
 run filters
 run geometry
 run held
+run links
 run lists
 run markers
 run markup
 run masks
 run paints
+run pathdata
 run pointers
 run reflecting
 run sandwich
@@ -39,11 +42,16 @@ run shapes
 run smil
 run speculation
 run strokes
+run svginterfaces
+run svgscripts
 run svgtext
+run switches
 run text
 run textpictures
 run timing
 run variables
+run views
+run viewspec
 
 fail: “SVGFEDropShadowElement.setStdDeviation” shows 3 and not null at 0 (chromium), 3 and not 3, at 0 (firefox), 3 and not null at 0 (webkit)
   filters/110
@@ -96,6 +104,24 @@ fail (spec 023 FR10): “a path attribute that only moves, and an href” shows 
 fail (spec 023 FR10): “a path without a length” shows 10,0 and not 0,0 at 2 (chromium), 0,0 and not 6.464,6.464 at 1 (firefox), 10,0 and not 0,0 at 2 (webkit)
   svgtext/318
 
+fail (spec 023 FR13): “a square part of a root that is stretched” shows 0,255,0,255 and not 255,0,0,255 at 0 (chromium), 0,255,0,255 and not 255,0,0,255 at 0 (firefox), 0,255,0,255 and not 255,0,0,255 at 0 (webkit)
+  views/146
+
+fail (spec 023 FR13): “a square part of a root without a size” shows 0,0,0,0 and not 255,0,0,255 at 0 (chromium), 0,0,0,0 and not 255,0,0,255 at 0 (firefox), 0,0,0,0 and not 255,0,0,255 at 0 (webkit)
+  views/147
+
+fail (spec 023 FR13): “a square part” shows 0,255,0,255 and not 255,0,0,255 at 0 (chromium), 0,255,0,255 and not 255,0,0,255 at 0 (firefox), 0,255,0,255 and not 255,0,0,255 at 0 (webkit)
+  views/145
+
+fail (spec 023 FR13): “a square view in the address of a root without a size” shows 0,0,0,0 and not 255,0,0,255 at 0 (chromium), 0,0,0,0 and not 255,0,0,255 at 0 (firefox), 0,0,0,0 and not 0,255,0,255 at 0 (webkit)
+  views/144
+
+fail (spec 023 FR13): “a square view of a root without a size and a viewBox” shows 0,0,0,0 and not 255,0,0,255 at 0 (chromium), 0,0,0,0 and not 255,0,0,255 at 0 (firefox), 0,0,0,0 and not 0,255,0,255 at 0 (webkit)
+  views/141
+
+fail (spec 023 FR13): “a square view of a root without a size” shows 0,0,0,0 and not 255,0,0,255 at 0 (chromium), 0,0,0,0 and not 255,0,0,255 at 0 (firefox), 0,0,0,0 and not 0,255,0,255 at 0 (webkit)
+  views/140
+
 fail (docs/spec-issues/a-begin-that-is-over-when-it-is-resolved.md): “a syncbase that begins later, with an offset longer than the duration, and not over” shows 6.4 and not 1 at 3 (chromium), 6.4 and not 0 at 3 (firefox), 6.4 and not 1 at 3 (webkit)
   timing/139
 
@@ -116,6 +142,9 @@ fail (spec 023 FR11): “a use xlink:href="#p" with href #q, xlink:href #r” sh
 
 fail (docs/spec-issues/a-begin-that-is-over-when-it-is-resolved.md): “an end that moves so that what begins with it is over” shows InvalidStateError and not 15 at 4 (chromium), 1 and not 8 at 3 (firefox), InvalidStateError and not 5 at 4 (webkit)
   timing/140
+
+fail (docs/spec-issues/svg-lists-between-commas.md): “an item with a space” shows b|2 and not b|1 at 1 (chromium), b|2 and not b|1 at 1 (firefox), b|2 and not b|1 at 1 (webkit)
+  switches/189
 
 fail: “another language that is taken away” shows InvalidStateError and not 0 at 0 (chromium), 1.7778 and not 0 at 7 (firefox), InvalidStateError and not 0 at 0 (webkit)
   animation/431
@@ -180,6 +209,27 @@ fail: “fillText in a gradient that is made half as wide” shows 255,0,0,255 a
 fail: “fillText of a glyph that is no whole pixels high” shows 0,0,0,51 and not 0,0,0,0 at 0 (chromium), 0,0,0,51 and not 0,0,0,0 at 0 (firefox), 0,0,0,51 and not 0,0,0,0 at 0 (webkit)
   text/68
 
+fail (docs/spec-issues/svg-matrix-of-what-is-not-shown.md): “getCTM of a hidden rect in a viewBox” shows 4,0,0,4,0,0 and not 2,0,0,2,0,0 at 0 (chromium), 4,0,0,4,0,0 and not 2,0,0,2,0,0 at 0 (firefox), 4,0,0,4,0,0 and not 2,0,0,2,0,0 at 0 (webkit)
+  svginterfaces/200
+
+fail (docs/spec-issues/svg-matrix-of-what-is-not-shown.md): “getCTM of a hidden rect” shows 2,0,0,2,0,0 and not 1,0,0,1,0,0 at 0 (chromium), 2,0,0,2,0,0 and not 1,0,0,1,0,0 at 0 (firefox), 2,0,0,2,0,0 and not 1,0,0,1,0,0 at 0 (webkit)
+  svginterfaces/199
+
+fail (docs/spec-issues/svg-matrix-of-what-is-not-shown.md): “getCTM of a rect in an svg in no document” shows null and not 1,0,0,1,0,0 at 0 (chromium), null and not 1,0,0,1,0,0 at 0 (firefox), null and not 1,0,0,1,0,0 at 0 (webkit)
+  svginterfaces/208
+
+fail (docs/spec-issues/svg-matrix-of-what-is-not-shown.md): “getCTM of a rect in no document” shows null and not 1,0,0,1,0,0 at 0 (chromium), null and not 1,0,0,1,0,0 at 0 (firefox), null and not 1,0,0,1,0,0 at 0 (webkit)
+  svginterfaces/207
+
+fail (spec 023 FR10): “getPathData of M0 0A0 5 0 0 1 10 0, normalized” shows M0,0 and not throws at 0 (chromium), L10,0 and not C5,0,5,0,10,0 at 1 (firefox), M0,0 and not throws at 0 (webkit)
+  pathdata/58
+
+fail (spec 023 FR10): “getPathSegmentAtLength 100 of M0 0C0 10 10 10 10 0L20 0” shows L20,0 and not throws at 0 (chromium), L20,0 and not null at 0 (firefox), L20,0 and not throws at 0 (webkit)
+  pathdata/112
+
+fail (spec 023 FR10): “getPathSegmentAtLength 25 of M0 0H10V10” shows V10 and not throws at 0 (chromium), V10 and not null at 0 (firefox), V10 and not throws at 0 (webkit)
+  pathdata/101
+
 fail (spec 023 FR10): “inline-size with text-anchor” shows 8: and not 10: at 0 (chromium), 8: and not 10: at 0 (firefox), 8: and not 10: at 0 (webkit)
   svgtext/142
 
@@ -216,6 +266,33 @@ fail (spec 023 FR10): “letters turned around, with letter-spacing” shows 90,
 fail (spec 023 FR11): “no duration: begin="0s" repeatDur="0"” shows 1 and not 3 at 0 (chromium), 1 and not 3 at 0 (firefox), 1 and not 3 at 0 (webkit)
   sandwich/219
 
+fail (docs/spec-issues/svg-picture-in-an-image.md): “object-fit: contain in the corner” shows 0,0,255,255 and not 255,0,0,255 at 6 (chromium), 0,0,255,255 and not 255,0,0,255 at 6 (firefox), 255,0,0,255 and not 0,0,0,0 at 0 (webkit)
+  embedded/74
+
+fail (docs/spec-issues/svg-picture-in-an-image.md): “object-fit: cover” shows 255,0,0,255 and not 0,0,0,0 at 0 (chromium), 255,0,0,255 and not 0,0,0,0 at 0 (firefox), 255,0,0,255 and not 0,0,0,0 at 0 (webkit)
+  embedded/69
+
+fail (docs/spec-issues/svg-picture-in-an-image.md): “object-fit: none of a root with a size” shows 0,0,0,0 and not 255,0,0,255 at 0 (chromium), 0,0,0,0 and not 255,0,0,255 at 0 (firefox), 0,0,0,0 and not 255,0,0,255 at 0 (webkit)
+  embedded/72
+
+fail (docs/spec-issues/svg-picture-in-an-image.md): “object-fit: none” shows 0,0,0,0 and not 255,0,0,255 at 0 (chromium), 0,0,0,0 and not 255,0,0,255 at 0 (firefox), 0,0,0,0 and not 255,0,0,255 at 0 (webkit)
+  embedded/70
+
+fail (docs/spec-issues/svg-picture-in-an-image.md): “object-fit: scale-down of a root with a size” shows 0,0,0,0 and not 255,0,0,255 at 0 (chromium), 0,0,0,0 and not 255,0,0,255 at 0 (firefox), 0,0,0,0 and not 255,0,0,255 at 0 (webkit)
+  embedded/73
+
+fail (docs/spec-issues/svg-window-handlers.md): “onbeforeunload of a rect, an svg and a set” shows false,true,false and not false,false,false at 0 (chromium), false,true,false and not false,false,false at 0 (firefox), false,true,false and not false…
+  svgscripts/69
+
+fail (docs/spec-issues/svg-window-handlers.md): “onhashchange of a rect, an svg and a set” shows false,true,false and not false,false,false at 0 (chromium), false,true,false and not false,false,false at 0 (firefox), false,true,false and not false,f…
+  svgscripts/68
+
+fail (docs/spec-issues/svg-window-handlers.md): “onhashchange of an svg” shows false and not true at 0 (chromium), false and not true at 0 (firefox), false and not true at 0 (webkit)
+  svgscripts/78
+
+fail (docs/spec-issues/svg-window-handlers.md): “onunload of a rect, an svg and a set” shows false,true,false and not false,false,false at 0 (chromium), false,true,false and not false,false,false at 0 (firefox), false,true,false and not false,false…
+  svgscripts/73
+
 fail: “pseudo-elements: "p::before:hover"” shows  and not SyntaxError at 0 (chromium),  and not SyntaxError at 0 (firefox),  and not SyntaxError at 0 (webkit)
   selectors/305
 
@@ -240,14 +317,50 @@ fail: “script: click - 1s” shows 4 and not 1 at 7 (chromium), 4 and not 0 at
 fail (spec 023 FR10): “sideways-lr with textLength” shows 100,160 and not 100,100 at 1 (chromium), 100,160 and not 100,110 at 1 (firefox), 100,160 and not 100,110 at 1 (webkit)
   svgtext/345
 
+fail (docs/spec-issues/svg-picture-in-an-image.md): “slice that is cut by auto” shows 255,0,0,255 and not 0,0,0,0 at 0 (chromium), 255,0,0,255 and not 0,0,0,0 at 0 (firefox), 255,0,0,255 and not 0,0,0,0 at 0 (webkit)
+  embedded/67
+
+fail (docs/spec-issues/svg-picture-in-an-image.md): “slice that isn't cut, by a style” shows 255,0,0,255 and not 0,0,0,0 at 0 (chromium), 255,0,0,255 and not 0,0,0,0 at 0 (firefox), 255,0,0,255 and not 0,0,0,0 at 0 (webkit)
+  embedded/66
+
+fail (docs/spec-issues/svg-picture-in-an-image.md): “slice that isn't cut” shows 255,0,0,255 and not 0,0,0,0 at 0 (chromium), 255,0,0,255 and not 0,0,0,0 at 0 (firefox), 255,0,0,255 and not 0,0,0,0 at 0 (webkit)
+  embedded/65
+
 fail (docs/spec-issues/svg-text-layout.md): “textLength of both” shows 35,20 and not 25,20 at 5 (chromium), 35,20 and not 32,20 at 5 (firefox), 35,20 and not 32,20 at 5 (webkit)
   svgtext/68
 
 fail (docs/spec-issues/svg-text-layout.md): “textLength on a tspan on a path” shows 40,100 and not 80,100 at 13 (chromium), 50,100 and not 30,100 at 9 (firefox), 50,100 and not 30,100 at 9 (webkit)
   svgtext/350
 
+fail (docs/spec-issues/svg-lists-between-commas.md): “the attribute after an item is removed” shows de and not de,fr|2 at 0 (chromium), de and not de, at 0 (firefox), de and not de, at 0 (webkit)
+  switches/187
+
+fail (docs/spec-issues/svg-lists-between-commas.md): “the attribute after an item is replaced” shows x and not x,de,fr|3 at 0 (chromium), x and not x, at 0 (firefox), x and not x, at 0 (webkit)
+  switches/186
+
+fail (docs/spec-issues/svg-lists-between-commas.md): “the attribute after an item with a comma comes” shows a,b|2 and not a,b|1 at 0 (chromium), a,b|2 and not a,b|1 at 0 (firefox), a,b|2 and not a,b|1 at 0 (webkit)
+  switches/188
+
+fail (docs/spec-issues/svg-lists-between-commas.md): “the attribute after the list changes” shows en and not en,de,fr/a at 0 (chromium), en and not en, at 0 (firefox), en and not en, at 0 (webkit)
+  switches/183
+
 fail: “the edge of a curve” shows 0,0,0,68 and not 0,0,0,64 at 1 (chromium), 0,0,0,68 and not 0,0,0,54 at 1 (firefox), 0,0,0,68 and not 0,0,0,54 at 1 (webkit)
   canvas/11
+
+fail (docs/spec-issues/svg-window-handlers.md): “the handlers of a window on an svg” shows onafterprint,onbeforeprint,onbeforeunload,onhashchange,onlanguagechange,onmessage,onmessageerror,onoffline,ononline,onpagehide,onpageshow,onpopstate,onreject…
+  svgscripts/90
+
+fail (docs/spec-issues/svg-matrix-of-what-is-not-shown.md): “the matrix on the screen of what is in no document” shows null and not 1,0,0,1,0,0 at 0 (chromium), null and not 1,0,0,1,0,0 at 0 (firefox), null and not 1,0,0,1,0,0 at 0 (webkit)
+  svginterfaces/51
+
+fail (docs/spec-issues/svg-matrix-of-what-is-not-shown.md): “the matrix on the screen of what isn't displayed” shows 2,2 and not 1,1 at 0 (chromium), 2,2 and not 1,1 at 0 (firefox), 2,2 and not 1,1 at 0 (webkit)
+  svginterfaces/50
+
+fail (docs/spec-issues/svg-script-attributes.md): “the members of a script” shows nonce,crossOrigin,type,href and not async,nonce,type,href at 0 (chromium), nonce,crossOrigin,type,href and not async,defer,referrerPolicy,fetchPriority,nonce,crossOrigi…
+  svgscripts/83
+
+fail (spec 023 FR10): “the parts of a view” shows 3 and not throws at 0 (chromium), 3 and not throws at 0 (firefox), 3 and not 0 at 0 (webkit)
+  viewspec/6
 
 fail: “the point at 0 of <circle cx="3" cy="4"/>” shows 3 and not InvalidStateError at 1 (chromium), 3 and not InvalidStateError at 1 (firefox), 3 and not 0 at 1 (webkit)
   boxes/55
@@ -257,6 +370,18 @@ fail: “the point at 0 of <rect x="3" y="4"/>” shows 3 and not InvalidStateEr
 
 fail: “the state :unchecked” shows h and not SyntaxError at 0 (chromium), h and not SyntaxError at 0 (firefox), h and not SyntaxError at 0 (webkit)
   selectors/450
+
+fail (spec 023 FR10): “the values of a segment” shows true and not throws at 0 (chromium), true and not false at 0 (firefox), true and not throws at 0 (webkit)
+  pathdata/94
+
+fail (spec 023 FR10): “the view of an svg in an svg” shows "" and not throws at 0 (chromium), "" and not throws at 0 (firefox), "" and not "0 at 0 (webkit)
+  viewspec/5
+
+fail (spec 023 FR10): “the view of an svg with its attributes” shows viewBoxString="1 and not throws at 0 (chromium), viewBoxString="1 and not throws at 0 (firefox), viewBoxString="1 and not viewBoxString="0 at 0 (webkit)
+  viewspec/2
+
+fail (spec 023 FR10): “the view of an svg” shows viewBoxString="" and not throws at 0 (chromium), viewBoxString="" and not throws at 0 (firefox), viewBoxString="" and not viewBoxString="0 at 0 (webkit)
+  viewspec/1
 
 fail: “units of lengths” shows 8.000 and not 8.576 at 13 (chromium), 8.000 and not 9.000 at 13 (firefox), 8.000 and not 8.576 at 13 (webkit)
   reflecting/36
@@ -276,9 +401,89 @@ fail (docs/open-points.md): “white-space: pre” shows 50,20 and not 60,20 at 
 fail: “without alpha” shows {"alpha":false,"colorSpace":"srgb","colorType":"unorm8","desynchronized":false,"willReadFrequently":false} and not {"alpha":false,"colorSpace":"srgb","colorType":"unorm8","desync…
   canvas/49
 
+fail (spec 023 FR13): “xywh in percent of a root without a size” shows 0,0,0,0 and not 255,0,0,255 at 0 (chromium), 0,0,0,0 and not 0,255,0,255 at 5 (firefox), 0,0,0,0 and not 255,0,0,255 at 0 (webkit)
+  views/108
+
 skip: unsupported: IsAFocusableArea
   selectors/440
+
+skip: unsupported: MediaQueriesOfAPageWithoutLayout
+  svginterfaces/196
 
 skip: unsupported: Selection.removeAllRanges
   svgtext/362
   svgtext/363
+
+skip: unsupported: get HTMLOrSVGOrMathMLElement.tabIndex
+  links/11
+  links/14
+  links/17
+  links/2
+  links/20
+  links/23
+  links/25
+  links/5
+  links/8
+
+skip: unsupported: get HyperlinkElementUtils.origin
+  links/58
+  links/59
+  links/60
+  links/61
+  links/62
+  links/63
+  links/64
+  links/65
+  links/66
+  links/67
+  links/68
+  links/69
+  links/70
+  links/71
+  links/72
+
+skip: unsupported: set HyperlinkElementUtils.hash
+  links/89
+  links/90
+  links/91
+  links/92
+
+skip: unsupported: set HyperlinkElementUtils.host
+  links/79
+  links/80
+
+skip: unsupported: set HyperlinkElementUtils.hostname
+  links/81
+  links/82
+
+skip: unsupported: set HyperlinkElementUtils.password
+  links/77
+  links/78
+
+skip: unsupported: set HyperlinkElementUtils.pathname
+  links/85
+  links/86
+
+skip: unsupported: set HyperlinkElementUtils.port
+  links/83
+  links/84
+
+skip: unsupported: set HyperlinkElementUtils.protocol
+  links/73
+  links/74
+
+skip: unsupported: set HyperlinkElementUtils.search
+  links/87
+  links/88
+
+skip: unsupported: set HyperlinkElementUtils.username
+  links/75
+  links/76
+
+skip: unsupported: supported tokens of html
+  links/52
+  links/53
+  links/54
+  links/55
+  links/56
+  links/57

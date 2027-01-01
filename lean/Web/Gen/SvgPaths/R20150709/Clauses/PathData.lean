@@ -7,8 +7,8 @@ namespace Web.Gen.SvgPaths.R20150709
 
 open Ecma Ecma.Notation
 
-def «SVGPathElement.getPathData» : Alg :=
-  { id := n%"SVGPathElement.getPathData",
+def «SVGPathData.getPathData» : Alg :=
+  { id := n%"SVGPathData.getPathData",
     clause := n%"InterfaceSVGPathData",
     params := [{ name := n%"thisObject" }, { name := n%"settings" }],
     returns := .either [.completion .normal .any, .completion .throw_ .any],
@@ -56,8 +56,16 @@ def «ASegmentFor» : Alg :=
       [
         .let_ 0x01 n%"segment"
           (.call n%"NewObject" [.call n%"TheInterface" [.lit (.string u%"SVGPathSegment")]]),
-        .set 0x02 (.field (.var n%"segment") n%"command") (.var n%"command"),
-        .return_ 0x03 (.var n%"segment")] }
+        .if_ 0x02 (.is (.field (.var n%"command") n%"letter") (.lit (.string u%"z")))
+          [.set 0x0200 (.field (.var n%"segment") n%"type") (.lit (.string u%"Z"))]
+          [.set 0x0200 (.field (.var n%"segment") n%"type") (.field (.var n%"command") n%"letter")],
+        .set 0x03 (.field (.var n%"segment") n%"values")
+          (.mustBeNormal
+            (.call n%"CreateAFrozenArray"
+              [
+                .field (.var n%"command") n%"parameters",
+                .call n%"TheIDLType" [.lit (.string u%"float")]])),
+        .return_ 0x04 (.var n%"segment")] }
 
 def «initial SVGPathSegment» : Alg :=
   { id := n%"initial SVGPathSegment",
@@ -66,9 +74,9 @@ def «initial SVGPathSegment» : Alg :=
     quantities := true,
     body := .steps
       [
-        .set 0x01 (.field (.var n%"object") n%"command")
-          (.record n%"Record" [n%"letter", n%"parameters"] [.lit (.string u%"Z"), .list []]),
-        .return_ 0x02 (.lit (.enum n%"unused"))] }
+        .set 0x01 (.field (.var n%"object") n%"type") (.lit (.string u%"")),
+        .set 0x02 (.field (.var n%"object") n%"values") (.lit .null),
+        .return_ 0x03 (.lit (.enum n%"unused"))] }
 
 def «get SVGPathSegment.type» : Alg :=
   { id := n%"get SVGPathSegment.type",
@@ -77,12 +85,19 @@ def «get SVGPathSegment.type» : Alg :=
     returns := .either [.completion .normal .any, .completion .throw_ .any],
     completion := true,
     quantities := true,
+    body := .steps [.return_ 0x01 (.field (.var n%"thisObject") n%"type")] }
+
+def «set SVGPathSegment.type» : Alg :=
+  { id := n%"set SVGPathSegment.type",
+    clause := n%"InterfaceSVGPathSegment",
+    params := [{ name := n%"thisObject" }, { name := n%"givenValue" }],
+    returns := .either [.completion .normal .any, .completion .throw_ .any],
+    completion := true,
+    quantities := true,
     body := .steps
       [
-        .let_ 0x01 n%"letter" (.field (.field (.var n%"thisObject") n%"command") n%"letter"),
-        .if_ 0x02 (.is (.var n%"letter") (.lit (.string u%"z")))
-          [.return_ 0x0200 (.lit (.string u%"Z"))] [.return_ 0x0200 (.var n%"letter")],
-        .return_ 0x03 (.lit (.enum n%"unused"))] }
+        .set 0x01 (.field (.var n%"thisObject") n%"type") (.var n%"givenValue"),
+        .return_ 0x02 (.lit (.enum n%"unused"))] }
 
 def «get SVGPathSegment.values» : Alg :=
   { id := n%"get SVGPathSegment.values",
@@ -91,7 +106,19 @@ def «get SVGPathSegment.values» : Alg :=
     returns := .either [.completion .normal .any, .completion .throw_ .any],
     completion := true,
     quantities := true,
-    body := .steps [.return_ 0x01 (.field (.field (.var n%"thisObject") n%"command") n%"parameters")] }
+    body := .steps [.return_ 0x01 (.field (.var n%"thisObject") n%"values")] }
+
+def «set SVGPathSegment.values» : Alg :=
+  { id := n%"set SVGPathSegment.values",
+    clause := n%"InterfaceSVGPathSegment",
+    params := [{ name := n%"thisObject" }, { name := n%"givenValue" }],
+    returns := .either [.completion .normal .any, .completion .throw_ .any],
+    completion := true,
+    quantities := true,
+    body := .steps
+      [
+        .set 0x01 (.field (.var n%"thisObject") n%"values") (.var n%"givenValue"),
+        .return_ 0x02 (.lit (.enum n%"unused"))] }
 
 def «TheNormalizedCommands» : Alg :=
   { id := n%"TheNormalizedCommands",
@@ -356,8 +383,8 @@ def «WithoutTheMovesBehindAZ» : Alg :=
               [.act 0x030400 .append [.var n%"command", .var n%"kept"]] []],
         .return_ 0x04 (.var n%"kept")] }
 
-def «SVGPathElement.setPathData» : Alg :=
-  { id := n%"SVGPathElement.setPathData",
+def «SVGPathData.setPathData» : Alg :=
+  { id := n%"SVGPathData.setPathData",
     clause := n%"InterfaceSVGPathData",
     params := [{ name := n%"thisObject" }, { name := n%"pathData" }],
     returns := .either [.completion .normal .any, .completion .throw_ .any],
@@ -369,7 +396,7 @@ def «SVGPathElement.setPathData» : Alg :=
         .if_ 0x02 (.is (.call n%"HasNoItems" [.var n%"commands"]) (.lit (.bool true)))
           [
             .return_ 0x0200
-              (.call n%"RemoveAnAttributeByName" [.var n%"thisObject", .lit (.string u%"d")])] [],
+              (.call n%"RemoveAnAttributeByName" [.lit (.string u%"d"), .var n%"thisObject"])] [],
         .return_ 0x03
           (.call n%"SetAnAttributeValue"
             [
@@ -387,22 +414,21 @@ def «TheValidCommandsOf» : Alg :=
         .let_ 0x01 n%"commands" (.list []),
         .forEach 0x02 n%"segment" (.var n%"segments")
           [
-            .let_ 0x0201 n%"letter" (.call n%"ItemAt" [.var n%"segment", .lit (.string u%"type")]),
-            .if_ 0x0202
+            .let_ 0x0201 n%"letter" (.field (.var n%"segment") n%"type"),
+            .let_ 0x0202 n%"values"
+              (.call n%"TheItemsOfAFrozenArray" [.field (.var n%"segment") n%"values"]),
+            .if_ 0x0203
               (.and
                 [
                   .is (.call n%"HasNoItems" [.var n%"commands"]) (.lit (.bool true)),
                   .not (.isOneOf (.var n%"letter") [.lit (.string u%"M"), .lit (.string u%"m")])])
-              [.return_ 0x020200 (.var n%"commands")] [],
-            .if_ 0x0203
-              (.is
-                (.call n%"IsAValidSegment"
-                  [.var n%"letter", .call n%"ItemAt" [.var n%"segment", .lit (.string u%"values")]])
-                (.lit (.bool false))) [.return_ 0x020300 (.var n%"commands")] [],
-            .act 0x0204 .append
+              [.return_ 0x020300 (.var n%"commands")] [],
+            .if_ 0x0204
+              (.is (.call n%"IsAValidSegment" [.var n%"letter", .var n%"values"])
+                (.lit (.bool false))) [.return_ 0x020400 (.var n%"commands")] [],
+            .act 0x0205 .append
               [
-                .record n%"Record" [n%"letter", n%"parameters"]
-                  [.var n%"letter", .call n%"ItemAt" [.var n%"segment", .lit (.string u%"values")]],
+                .record n%"Record" [n%"letter", n%"parameters"] [.var n%"letter", .var n%"values"],
                 .var n%"commands"]],
         .return_ 0x03 (.var n%"commands")] }
 

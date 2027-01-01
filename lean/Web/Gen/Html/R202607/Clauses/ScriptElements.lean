@@ -39,6 +39,55 @@ def «initial SVGScriptElement of html» : Alg :=
         .set 0x0A (.field (.var n%"element") n%"steps to run when the result is ready") (.lit .null),
         .return_ 0x0B (.lit (.enum n%"unused"))] }
 
+def «AnAttributeOfAScript» : Alg :=
+  { id := n%"AnAttributeOfAScript",
+    clause := n%"prepare-the-script-element",
+    params := [{ name := n%"element" }, { name := n%"name" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01
+          (.is (.call n%"IsAnSVGElementNamed" [.var n%"element", .lit (.string u%"script")])
+            (.lit (.bool false)))
+          [.return_ 0x0100 (.call n%"AttributeWith" [.var n%"element", .lit .null, .var n%"name"])]
+          [],
+        .if_ 0x02 (.is (.var n%"name") (.lit (.string u%"src")))
+          [.return_ 0x0200 (.call n%"TheReferenceOfAnSVGScript" [.var n%"element"])] [],
+        .if_ 0x03
+          (.isOneOf (.var n%"name")
+            [
+              .lit (.string u%"type"),
+              .lit (.string u%"crossorigin"),
+              .lit (.string u%"async"),
+              .lit (.string u%"defer"),
+              .lit (.string u%"integrity")])
+          [.return_ 0x0300 (.call n%"AttributeWith" [.var n%"element", .lit .null, .var n%"name"])]
+          [],
+        .return_ 0x04 (.lit .null)] }
+
+def «TheValueOfAnAttributeOfAScript» : Alg :=
+  { id := n%"TheValueOfAnAttributeOfAScript",
+    clause := n%"prepare-the-script-element",
+    params := [{ name := n%"element" }, { name := n%"name" }],
+    quantities := true,
+    body := .steps
+      [
+        .let_ 0x01 n%"attribute" (.call n%"AnAttributeOfAScript" [.var n%"element", .var n%"name"]),
+        .if_ 0x02 (.is (.var n%"attribute") (.lit .null)) [.return_ 0x0200 (.lit .null)] [],
+        .return_ 0x03 (.field (.var n%"attribute") n%"value")] }
+
+def «HasAnAttributeOfAScript» : Alg :=
+  { id := n%"HasAnAttributeOfAScript",
+    clause := n%"prepare-the-script-element",
+    params := [{ name := n%"element" }, { name := n%"name" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01
+          (.is (.call n%"AnAttributeOfAScript" [.var n%"element", .var n%"name"]) (.lit .null))
+          [.return_ 0x0100 (.lit (.bool false))] [],
+        .return_ 0x02 (.lit (.bool true))] }
+
 def «PostConnectionStepsOfAScriptElement» : Alg :=
   { id := n%"PostConnectionStepsOfAScriptElement",
     clause := n%"script-processing-model:html-element-post-connection-steps",
@@ -114,14 +163,14 @@ def «PrepareTheScriptElement» : Alg :=
           (.and
             [
               .not (.is (.var n%"parserDocument") (.lit .null)),
-              .is (.call n%"AttributeWith" [.var n%"el", .lit .null, .lit (.string u%"async")])
+              .is (.call n%"AnAttributeOfAScript" [.var n%"el", .lit (.string u%"async")])
                 (.lit .null)])
           [.set 0x0400 (.field (.var n%"el") n%"force async") (.lit (.bool true))] [],
         .let_ 0x05 n%"sourceText" (.call n%"ChildTextContent" [.var n%"el"]),
         .if_ 0x06
           (.and
             [
-              .is (.call n%"AttributeWith" [.var n%"el", .lit .null, .lit (.string u%"src")])
+              .is (.call n%"AnAttributeOfAScript" [.var n%"el", .lit (.string u%"src")])
                 (.lit .null),
               .is (.var n%"sourceText") (.lit (.string u%""))])
           [.return_ 0x0600 (.lit (.enum n%"unused"))] [],
@@ -130,22 +179,29 @@ def «PrepareTheScriptElement» : Alg :=
         .if_ 0x08
           (.or
             [
-              .is (.call n%"AttributeValue" [.var n%"el", .lit (.string u%"type")])
+              .is (.call n%"TheValueOfAnAttributeOfAScript" [.var n%"el", .lit (.string u%"type")])
                 (.lit (.string u%"")),
               .and
                 [
-                  .is (.call n%"AttributeValue" [.var n%"el", .lit (.string u%"type")]) (.lit .null),
-                  .isOneOf (.call n%"AttributeValue" [.var n%"el", .lit (.string u%"language")])
-                    [.lit .null, .lit (.string u%"")]]])
+                  .is
+                    (.call n%"TheValueOfAnAttributeOfAScript" [.var n%"el", .lit (.string u%"type")])
+                    (.lit .null),
+                  .isOneOf
+                    (.call n%"TheValueOfAnAttributeOfAScript"
+                      [.var n%"el", .lit (.string u%"language")]) [.lit .null, .lit (.string u%"")]]])
           [.let_ 0x0800 n%"typeString" (.lit (.string u%"text/javascript"))]
           [
             .if_ 0x08
               (.not
-                (.is (.call n%"AttributeValue" [.var n%"el", .lit (.string u%"type")]) (.lit .null)))
+                (.is
+                  (.call n%"TheValueOfAnAttributeOfAScript" [.var n%"el", .lit (.string u%"type")])
+                  (.lit .null)))
               [
                 .let_ 0x0800 n%"typeString"
                   (.call n%"StripLeadingAndTrailingASCIIWhitespace"
-                    [.call n%"AttributeValue" [.var n%"el", .lit (.string u%"type")]])]
+                    [
+                      .call n%"TheValueOfAnAttributeOfAScript"
+                        [.var n%"el", .lit (.string u%"type")]])]
               [
                 .let_ 0x0800 n%"typeString"
                   (.call n%"ConcatenationOf"
@@ -153,7 +209,8 @@ def «PrepareTheScriptElement» : Alg :=
                       .list
                         [
                           .lit (.string u%"text/"),
-                          .call n%"AttributeValue" [.var n%"el", .lit (.string u%"language")]]])]],
+                          .call n%"TheValueOfAnAttributeOfAScript"
+                            [.var n%"el", .lit (.string u%"language")]]])]],
         .if_ 0x09
           (.is (.call n%"IsAJavaScriptMIMETypeEssenceMatch" [.var n%"typeString"])
             (.lit (.bool true)))
@@ -200,7 +257,7 @@ def «PrepareTheScriptElement» : Alg :=
         .if_ 0x13
           (.and
             [
-              .is (.call n%"HasContentAttribute" [.var n%"el", .lit (.string u%"nomodule")])
+              .is (.call n%"HasAnAttributeOfAScript" [.var n%"el", .lit (.string u%"nomodule")])
                 (.lit (.bool true)),
               .is (.field (.var n%"el") n%"type") (.lit (.string u%"classic"))])
           [.return_ 0x1300 (.lit (.enum n%"unused"))] [],
@@ -210,7 +267,7 @@ def «PrepareTheScriptElement» : Alg :=
         .if_ 0x15
           (.and
             [
-              .is (.call n%"HasContentAttribute" [.var n%"el", .lit (.string u%"src")])
+              .is (.call n%"HasAnAttributeOfAScript" [.var n%"el", .lit (.string u%"src")])
                 (.lit (.bool false)),
               .is
                 (.call n%"ShouldElementsInlineBehaviorBeBlocked"
@@ -219,17 +276,17 @@ def «PrepareTheScriptElement» : Alg :=
         .if_ 0x16
           (.and
             [
-              .is (.call n%"HasContentAttribute" [.var n%"el", .lit (.string u%"event")])
+              .is (.call n%"HasAnAttributeOfAScript" [.var n%"el", .lit (.string u%"event")])
                 (.lit (.bool true)),
-              .is (.call n%"HasContentAttribute" [.var n%"el", .lit (.string u%"for")])
+              .is (.call n%"HasAnAttributeOfAScript" [.var n%"el", .lit (.string u%"for")])
                 (.lit (.bool true)),
               .is (.field (.var n%"el") n%"type") (.lit (.string u%"classic"))])
           [
             .let_ 0x1601 n%"for"
-              (.field (.call n%"AttributeWith" [.var n%"el", .lit .null, .lit (.string u%"for")])
+              (.field (.call n%"AnAttributeOfAScript" [.var n%"el", .lit (.string u%"for")])
                 n%"value"),
             .let_ 0x1602 n%"event"
-              (.field (.call n%"AttributeWith" [.var n%"el", .lit .null, .lit (.string u%"event")])
+              (.field (.call n%"AnAttributeOfAScript" [.var n%"el", .lit (.string u%"event")])
                 n%"value"),
             .set 0x1603 (.var n%"event")
               (.call n%"StripLeadingAndTrailingASCIIWhitespace" [.var n%"event"]),
@@ -251,12 +308,13 @@ def «PrepareTheScriptElement» : Alg :=
               [.return_ 0x160500 (.lit (.enum n%"unused"))] []] [],
         .let_ 0x17 n%"encoding" (.lit (.enum n%"failure")),
         .if_ 0x17
-          (.is (.call n%"HasContentAttribute" [.var n%"el", .lit (.string u%"charset")])
+          (.is (.call n%"HasAnAttributeOfAScript" [.var n%"el", .lit (.string u%"charset")])
             (.lit (.bool true)))
           [
             .set 0x1700 (.var n%"encoding")
               (.call n%"GetAnEncoding"
-                [.call n%"AttributeValue" [.var n%"el", .lit (.string u%"charset")]])] [],
+                [.call n%"TheValueOfAnAttributeOfAScript" [.var n%"el", .lit (.string u%"charset")]])]
+          [],
         .if_ 0x17 (.is (.var n%"encoding") (.lit (.enum n%"failure")))
           [
             .set 0x1700 (.var n%"encoding")
@@ -269,10 +327,12 @@ def «PrepareTheScriptElement» : Alg :=
         .let_ 0x1A n%"cryptographicNonce" (.field (.var n%"el") n%"CryptographicNonce"),
         .if_ 0x1B
           (.not
-            (.is (.call n%"AttributeValue" [.var n%"el", .lit (.string u%"integrity")]) (.lit .null)))
+            (.is
+              (.call n%"TheValueOfAnAttributeOfAScript" [.var n%"el", .lit (.string u%"integrity")])
+              (.lit .null)))
           [
             .let_ 0x1B00 n%"integrityMetadata"
-              (.call n%"AttributeValue" [.var n%"el", .lit (.string u%"integrity")])]
+              (.call n%"TheValueOfAnAttributeOfAScript" [.var n%"el", .lit (.string u%"integrity")])]
           [.let_ 0x1B00 n%"integrityMetadata" (.lit (.string u%""))],
         .let_ 0x1C n%"referrerPolicy"
           (.call n%"StateOfTheAttribute" [.var n%"el", .lit (.string u%"referrerpolicy")]),
@@ -303,8 +363,7 @@ def «PrepareTheScriptElement» : Alg :=
           (.field (.field (.field (.var n%"el") n%"node document") n%"Realm") n%"HostDefined"),
         .if_ 0x21
           (.not
-            (.is (.call n%"AttributeWith" [.var n%"el", .lit .null, .lit (.string u%"src")])
-              (.lit .null)))
+            (.is (.call n%"AnAttributeOfAScript" [.var n%"el", .lit (.string u%"src")]) (.lit .null)))
           [
             .if_ 0x2101
               (.isOneOf (.field (.var n%"el") n%"type")
@@ -327,7 +386,7 @@ def «PrepareTheScriptElement» : Alg :=
                           .return_ 0x21010000 (.lit (.enum n%"unused"))]]),
                 .return_ 0x210100 (.lit (.enum n%"unused"))] [],
             .let_ 0x2102 n%"src"
-              (.field (.call n%"AttributeWith" [.var n%"el", .lit .null, .lit (.string u%"src")])
+              (.field (.call n%"AnAttributeOfAScript" [.var n%"el", .lit (.string u%"src")])
                 n%"value"),
             .if_ 0x2103 (.is (.var n%"src") (.lit (.string u%"")))
               [
@@ -395,8 +454,8 @@ def «PrepareTheScriptElement» : Alg :=
                   [
                     .if_ 0x210B0201
                       (.is
-                        (.call n%"AttributeWith"
-                          [.var n%"el", .lit .null, .lit (.string u%"integrity")]) (.lit .null))
+                        (.call n%"AnAttributeOfAScript" [.var n%"el", .lit (.string u%"integrity")])
+                        (.lit .null))
                       [
                         .set 0x210B020100 (.field (.var n%"options") n%"integrity metadata")
                           (.call n%"ResolveAModuleIntegrityMetadata"
@@ -412,8 +471,7 @@ def «PrepareTheScriptElement» : Alg :=
             .note 0x210C,
             .note 0x210C] [],
         .if_ 0x22
-          (.is (.call n%"AttributeWith" [.var n%"el", .lit .null, .lit (.string u%"src")])
-            (.lit .null))
+          (.is (.call n%"AnAttributeOfAScript" [.var n%"el", .lit (.string u%"src")]) (.lit .null))
           [
             .let_ 0x2201 n%"baseURL"
               (.call n%"DocumentBaseURL" [.field (.var n%"el") n%"node document"]),
@@ -488,7 +546,7 @@ def «PrepareTheScriptElement» : Alg :=
                 [
                   .is (.field (.var n%"el") n%"type") (.lit (.string u%"classic")),
                   .not
-                    (.is (.call n%"AttributeWith" [.var n%"el", .lit .null, .lit (.string u%"src")])
+                    (.is (.call n%"AnAttributeOfAScript" [.var n%"el", .lit (.string u%"src")])
                       (.lit .null))],
               .is (.field (.var n%"el") n%"type") (.lit (.string u%"module"))])
           [
@@ -498,8 +556,7 @@ def «PrepareTheScriptElement» : Alg :=
               (.or
                 [
                   .not
-                    (.is
-                      (.call n%"AttributeWith" [.var n%"el", .lit .null, .lit (.string u%"async")])
+                    (.is (.call n%"AnAttributeOfAScript" [.var n%"el", .lit (.string u%"async")])
                       (.lit .null)),
                   .is (.field (.var n%"el") n%"force async") (.lit (.bool true))])
               [
@@ -548,8 +605,8 @@ def «PrepareTheScriptElement» : Alg :=
                         [
                           .not
                             (.is
-                              (.call n%"AttributeWith"
-                                [.var n%"el", .lit .null, .lit (.string u%"defer")]) (.lit .null)),
+                              (.call n%"AnAttributeOfAScript"
+                                [.var n%"el", .lit (.string u%"defer")]) (.lit .null)),
                           .is (.field (.var n%"el") n%"type") (.lit (.string u%"module"))])
                       [
                         .act 0x230401 .append

@@ -2,7 +2,7 @@ clause TermSynchronize: Whenever a reflected content attribute's base value chan
 
   operation SynchronizeAReflectingObject(object)
     if IsAListInterfaceObject(object) is true then perform SynchronizeAListInterfaceObject(object)
-    else set object.[[value]] = TheValueForAnObject(TheBaseValueOf(object.[[reflected attribute]]))
+    else set object.[[value]] = TheValueForAnObject(TheBaseValueOf(object.[[reflected attribute]]), object.[[reflected attribute]])
 
 clause TermReserialize: When a reflected content attribute is to be reserialized, optionally using a specific value, the following steps must be performed:
 

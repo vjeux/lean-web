@@ -18,7 +18,10 @@ def «SynchronizeAReflectingObject» : Alg :=
           [.perform 0x0100 (.call n%"SynchronizeAListInterfaceObject" [.var n%"object"])]
           [
             .set 0x0200 (.field (.var n%"object") n%"value")
-              (.call n%"TheValueForAnObject" [.call n%"TheValueOfThePart" [.var n%"object"]])],
+              (.call n%"TheValueForAnObject"
+                [
+                  .call n%"TheValueOfThePart" [.var n%"object"],
+                  .field (.var n%"object") n%"reflected attribute"])],
         .return_ 0x03 (.lit (.enum n%"unused"))] }
 
 def «ReserializeAReflectedContentAttribute» : Alg :=

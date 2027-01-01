@@ -37,5 +37,4 @@ else set TheTimelineOfAnSVGFragment(thisObject).[[time to seek to]] = seconds
 
 [callers]
 TheAnimatedDeclarationsFor: css-cascade-5#cascade-sort
-WhenADocumentHasLoaded: html#completely-finish-loading
 WhenTheClockMoves: html#update-animations-and-send-events

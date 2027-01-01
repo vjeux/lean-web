@@ -19,7 +19,6 @@ ShouldRequestBeBlockedByContentSecurityPolicy: IsAccessPrevented
 TheColorOfTheBackgroundAt: TheColorAt
 TheColorOfTheBordersAt: TheColorAt
 TheColorOfTheContentAt: TheColorAt
-TheDefaultSizingAlgorithm: TheConcreteObjectOf, TheConcreteObjectSizeOf, TheSizeByTheDefaultSizingAlgorithm
 TheMediaDataOf: TheDecodedImageOf
 
 # The aliases that the text begins with “Set” and not with “Let”: whoever reads the steps sees here that no name is one with a mistake.

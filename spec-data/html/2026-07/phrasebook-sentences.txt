@@ -776,3 +776,6 @@ note "nothing"
 [line]
 in parts
   Run the following substeps:
+
+let encoding = GetAnEncoding(IsomorphicDecode(ByteSequenceOf(potentialEncoding)))
+  Let _encoding_ be the result of getting an encoding given _potentialEncoding_ isomorphic decoded.

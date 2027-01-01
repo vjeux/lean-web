@@ -253,21 +253,65 @@ helper __svg__SVGTextContentElement__selectSubString: the text node and the offs
     if index < #listLength(characters) then return ABoundaryPoint(characters[index].[[node]], characters[index].[[index]])
     return ABoundaryPoint(#last(characters).[[node]], #last(characters).[[index]] + 1)
 
-helper Placement: “the object-fit and object-position properties”: where an image of a size is in a rectangle
+helper Placement: “the object-fit and object-position properties”: where an image with these natural dimensions is in a rectangle
 
-  operation PlacedByObjectFit(size, rectangle, fit, position)
-    if fit is ~fill~ then return rectangle
-    let scaleX = rectangle.[[width]] / size[0]
-    let scaleY = rectangle.[[height]] / size[1]
-    let scale = #min(scaleX, scaleY)
-    if fit is ~cover~ then set scale = #max(scaleX, scaleY)
-    if fit is ~none~ then set scale = 1
-    if fit is ~scale-down~ then set scale = #min(1, scale)
-    let width = size[0] * scale
-    let height = size[1] * scale
+  operation PlacedByObjectFit(natural, rectangle, fit, position)
+    note "No browser does anything with the two properties: docs/spec-issues/svg-picture-in-an-image.md."
+    let (width, height) = TheSizeByObjectFit(natural, « rectangle.[[width]], rectangle.[[height]] », fit)
     let x = rectangle.[[x]] + ResolvedAgainst(position[0], rectangle.[[width]] - width)
     let y = rectangle.[[y]] + ResolvedAgainst(position[1], rectangle.[[height]] - height)
     return Rectangle(x, y, width, height)
+
+helper Placement: the size that ‘object-fit’ gives (CSS Images 3, §5.5), for which `scale-down` is the smaller of `none` and `contain`
+
+  operation TheSizeByObjectFit(natural, box, fit)
+    if fit is ~fill~ then return box
+    if fit is ~cover~ then return TheConstrainedSizeWithARatio(natural.[[ratio]], box, true)
+    let contained = TheConstrainedSizeWithARatio(natural.[[ratio]], box, false)
+    if fit is ~contain~ then return contained
+    let own = TheDefaultSizingAlgorithm(Record { [[width]]: ~auto~, [[height]]: ~auto~ }, natural, box)
+    if fit is ~scale-down~ and contained[0] < own[0] then return contained
+    return own
+
+helper Placement: “the Default Sizing Algorithm defined for replaced elements in CSS layout” (CSS Images 3, §4.3.1): the size of an object by a specified one, whose parts can be ~auto~, its natural dimensions, and a default
+
+  operation TheDefaultSizingAlgorithm(specified, natural, default)
+    let width = specified.[[width]]
+    let height = specified.[[height]]
+    if width is not ~auto~ and height is not ~auto~ then return « width, height »
+    if width is ~auto~ and height is ~auto~ then
+      if natural.[[width]] is ~none~ and natural.[[height]] is ~none~ then return TheConstrainedSizeWithARatio(natural.[[ratio]], default, false)
+      if natural.[[width]] is not ~none~ then set width = natural.[[width]]
+      if natural.[[height]] is not ~none~ then set height = natural.[[height]]
+      return TheDefaultSizingAlgorithm(Record { [[width]]: width, [[height]]: height }, natural, default)
+    if width is ~auto~ then return « TheMissingSize(natural.[[width]], natural.[[ratio]], height, default[0]), height »
+    if HasARatio(natural.[[ratio]]) is true then return « width, width / natural.[[ratio]] »
+    return « width, TheMissingSize(natural.[[height]], ~none~, width, default[1]) »
+
+helper Placement: “the missing dimension” of that algorithm: by the ratio, else the natural one, else the default
+
+  operation TheMissingSize(natural, ratio, given, default)
+    if HasARatio(ratio) is true then return given * ratio
+    if natural is not ~none~ then return natural
+    return default
+
+helper Placement: whether there is an aspect ratio: that of an object without a width or a height is none
+
+  operation HasARatio(ratio)
+    if ratio is one of (~none~, null) or ratio = 0 then return false else return true
+
+helper Placement: the contain constraint and the cover constraint (CSS Images 3, §4.3.2): the largest size with a ratio inside of a box, and the smallest one around it
+
+  operation TheConstrainedSizeWithARatio(ratio, box, isAround)
+    if HasARatio(ratio) is false then return box
+    let height = box[0] / ratio
+    if (isAround is true and height < box[1]) or (isAround is false and height > box[1]) then return « box[1] * ratio, box[1] »
+    return « box[0], height »
+
+helper Sizing: “The CSS width and height properties”: whether a value of one leaves the size to the element
+
+  operation IsAnAutomaticSize(value)
+    if value is one of (~auto~, ~stretch~, ~min-content~, ~max-content~, ~fit-content~) then return true else return false
 
 helper RenderingOrder: “disables rendering”: a box without a size, and a `use` that has nothing to show
 
@@ -284,8 +328,8 @@ helper ImageElement: “the contents of a complete file are to be rendered into 
   operation ThePictureOf(element)
     let image = TheImageOf(element)
     if image is ~none~ then return ~none~
-    let url = TheAbsoluteURLOf(TheURLReferenceAttributeOf(element))
-    return Record { [[kind]]: ~image~, [[image]]: image, [[rectangle]]: TheImageRenderingRectangleOf(element, image), [[clips]]: TheClipsOfAnImage(element, image), [[view]]: TheViewOfAnEmbeddedImage(url, image), [[resampling]]: TheResamplingOf(element), [[system]]: TheUserCoordinateSystemOf(element) }
+    let rectangle = TheImageRenderingRectangleOf(element, image)
+    return Record { [[kind]]: ~image~, [[image]]: image, [[contents]]: TheContentsOfAnImage(image, rectangle), [[rectangle]]: rectangle, [[clips]]: TheClipsOfAnImage(element, image), [[resampling]]: TheResamplingOf(element), [[system]]: TheUserCoordinateSystemOf(element) }
 
 helper ColorInterpolation: the other way: from linearRGB to sRGB
 
@@ -310,7 +354,7 @@ helper PaintersModel: the color of a picture at a point, as red, green, blue and
     if kind is ~filtered~ then return TheColorOfAFilteredPictureAt(layer, point)
     if kind is ~image~ then return TheColorOfAnImageAt(layer, InTheSystemBefore(layer.[[system]], point))
     if kind is ~painted~ then
-      let place = InTheSystemBefore(TheUserCoordinateSystemOf(layer.[[element]]), point)
+      let place = InTheSystemBefore(layer.[[system]], point)
       if IsInTheShape(layer.[[shape]], place) is false then return « 0, 0, 0, 0 »
       return WithTheAlphaTimes(TheColorOfAPaintAt(layer.[[paint]], place), layer.[[opacity]])
     if layer has field [[opacity]] then return WithTheAlphaTimes(TheColorAt(PaintInOrder(layer.[[layers]], TheTransparentBackdrop()), point), layer.[[opacity]])
@@ -346,7 +390,7 @@ helper ImageElement: the color of a picture's rectangle at a point
     for each clip in picture.[[clips]]
       if IsInTheRectangle(clip, point) is false then return « 0, 0, 0, 0 »
     let part = « (point[0] - box.[[x]]) / box.[[width]], (point[1] - box.[[y]]) / box.[[height]] »
-    return TheRGBASampleOf(TheSampleOfAnImage(picture.[[image]], picture.[[view]], part, picture.[[resampling]]))
+    return TheRGBASampleOf(TheSampleOfAnImage(picture, part))
 
 helper TextPathAttributes: a text on a path that isn't there
 
@@ -370,6 +414,9 @@ helper PaintersModel: painted over whatever paint is already there
     if kind is ~group~ and layer.[[element]] is not ~none~ then
       if IsANonIsolatedGroup(layer.[[element]]) is true then return CompositeAGroup(layer.[[layers]], backdrop, false, Matrix2D(1, 0, 0, 1, 0, 0))
       return CompositeAnIsolatedGroup(layer.[[element]], layer.[[layers]], backdrop, Matrix2D(1, 0, 0, 1, 0, 0))
+    if kind is ~transformed~ then
+      let transformed = Record { [[kind]]: ~transformed~, [[layer]]: ThePaintedOver(layer.[[layer]], TheTransparentBackdrop()), [[matrix]]: layer.[[matrix]] }
+      return Record { [[kind]]: ~over~, [[layer]]: transformed, [[backdrop]]: backdrop }
     if kind is ~clipped~ and layer.[[layer]].[[kind]] is ~group~ then
       let clipped = Record { [[kind]]: ~clipped~, [[layer]]: ThePaintedOver(layer.[[layer]], TheTransparentBackdrop()), [[shape]]: layer.[[shape]], [[system]]: layer.[[system]] }
       return Record { [[kind]]: ~over~, [[layer]]: clipped, [[backdrop]]: backdrop }
@@ -378,7 +425,7 @@ helper PaintersModel: painted over whatever paint is already there
 helper Definitions: an area that is painted, with how its edges and glyphs are drawn
 
   operation PaintedInside(shape, paint, opacity, canvas, element)
-    return Record { [[kind]]: ~over~, [[layer]]: Record { [[kind]]: ~painted~, [[shape]]: shape, [[paint]]: paint, [[opacity]]: opacity, [[element]]: element, [[is smooth]]: AreEdgesSmoothed(element), [[is hinted]]: AreGlyphsHinted(element) }, [[backdrop]]: canvas }
+    return Record { [[kind]]: ~over~, [[layer]]: Record { [[kind]]: ~painted~, [[shape]]: shape, [[paint]]: paint, [[opacity]]: opacity, [[element]]: element, [[system]]: TheUserCoordinateSystemOf(element), [[is smooth]]: AreEdgesSmoothed(element), [[is hinted]]: AreGlyphsHinted(element) }, [[backdrop]]: canvas }
 
 # The methods that share their steps.
 

@@ -178,3 +178,44 @@
 [an inner svg with viewBox="1 2 0 0"]
 = 1 2 3 4 | 1 2 3 4 | 1 2 3 4 | 1 2 3 4 | 1 0*2 1 0*2 | 1 0*2 1 0*2  (chromium, webkit)
 = 0*4 | 0*4 | 1 2 3 4 | 1 2 3 4 | 1 0*2 1 0*2 | 1 0*2 1 0*2  (firefox)
+[the box of a hidden rect]
+= 0*4
+[the box of a hidden text]
+= 0*4
+[the box of a hidden image]
+= 0*4
+[the box of a hidden use]
+= 0*4
+[the box of a use in a hidden group]
+= 1 0 2*2  (chromium, webkit)
+= 0*4  (firefox)
+[the box of a hidden svg]
+= 0*4
+[the box of a rect that is there but not visible]
+= 1 0 2*2
+[the box of a group with a hidden rect]
+= 5 0 2*2
+[the box of a group in a clipPath]
+= 1 0 2*2  (chromium, webkit)
+= 0*4  (firefox)
+[the box of a group in a mask]
+= 1 0 2*2  (chromium, webkit)
+= 0*4  (firefox)
+[the box of a group in a pattern]
+= 1 0 2*2  (chromium, webkit)
+= 0*4  (firefox)
+[the box of a group in a marker]
+= 1 0 2*2  (chromium, webkit)
+= 0*4  (firefox)
+[the box of a group in a defs]
+= 1 0 2*2  (chromium, webkit)
+= 0*4  (firefox)
+[the box of a group in a symbol]
+= 1 0 2*2  (chromium, webkit)
+= 0*4  (firefox)
+[the box of a rect in no document]
+= 0*4
+[the box of a path in no document]
+= 0*4
+[the box of a group in no document]
+= 0*4

@@ -2,7 +2,7 @@
 
 prose InterfaceSVGPathData: Returns the sequence of path segments that corresponds to the path data, optionally normalizing the values and segment types.
 
-  operation SVGPathElement.getPathData(thisObject, settings)
+  operation SVGPathData.getPathData(thisObject, settings)
     let commands = TheCommandsInTheAttribute(thisObject)
     if settings["normalize"] is true then set commands = TheNormalizedCommands(commands)
     return TheSegmentsFor(commands)
@@ -21,28 +21,39 @@ prose InterfaceSVGPathData: The sequence of path segments corresponding to the p
     for each command in commands do #append(ASegmentFor(command), segments)
     return segments
 
-helper InterfaceSVGPathSegment: the object for one command
+helper InterfaceSVGPathSegment: the object for one command, with “the values corresponding to the path segment” as the array that `FrozenArray<float>` asks for
 
   operation ASegmentFor(command)
     let segment = NewObject(TheInterface("SVGPathSegment"))
-    set segment.[[command]] = command
+    if command.[[letter]] is "z" then set segment.[[type]] = "Z" else set segment.[[type]] = command.[[letter]]
+    set segment.[[values]] = ! CreateAFrozenArray(command.[[parameters]], TheIDLType("float"))
     return segment
 
-helper InterfaceSVGPathSegment: a segment has the command that it was made for
+helper InterfaceSVGPathSegment: a segment has its type and its values, and no program makes one
 
   operation initial SVGPathSegment(object)
-    set object.[[command]] = Record { [[letter]]: "Z", [[parameters]]: « » }
+    set object.[[type]] = ""
+    set object.[[values]] = null
 
 prose InterfaceSVGPathSegment: The type of the path segment as specified in the path grammar.
 
   operation get SVGPathSegment.type(thisObject)
-    let letter = thisObject.[[command]].[[letter]]
-    if letter is "z" then return "Z" else return letter
+    return thisObject.[[type]]
+
+prose InterfaceSVGPathSegment: The type of the path segment as specified in the path grammar.
+
+  operation set SVGPathSegment.type(thisObject, givenValue)
+    set thisObject.[[type]] = givenValue
 
 prose InterfaceSVGPathSegment: The values corresponding to the path segment.
 
   operation get SVGPathSegment.values(thisObject)
-    return thisObject.[[command]].[[parameters]]
+    return thisObject.[[values]]
+
+prose InterfaceSVGPathSegment: The values corresponding to the path segment.
+
+  operation set SVGPathSegment.values(thisObject, givenValue)
+    set thisObject.[[values]] = givenValue
 
 # Only M, L, C and Z.
 
@@ -123,9 +134,9 @@ helper InterfaceSVGPathData: a subpath that begins where the one before was clos
 
 prose InterfaceSVGPathData: Sets the sequence of path segments as the new path data.
 
-  operation SVGPathElement.setPathData(thisObject, pathData)
+  operation SVGPathData.setPathData(thisObject, pathData)
     let commands = TheValidCommandsOf(pathData)
-    if #isEmpty(commands) then return RemoveAnAttributeByName(thisObject, "d")
+    if #isEmpty(commands) then return RemoveAnAttributeByName("d", thisObject)
     return SetAnAttributeValue(thisObject, "d", TheSerializationOfCommands(commands))
 
 prose InterfaceSVGPathData: The sequence of path segments.
@@ -133,10 +144,11 @@ prose InterfaceSVGPathData: The sequence of path segments.
   operation TheValidCommandsOf(segments)
     let commands = « »
     for each segment in segments
-      let letter = segment["type"]
+      let letter = segment.[[type]]
+      let values = TheItemsOfAFrozenArray(segment.[[values]])
       if #isEmpty(commands) and letter is not one of ("M", "m") then return commands
-      if IsAValidSegment(letter, segment["values"]) is false then return commands
-      #append(Record { [[letter]]: letter, [[parameters]]: segment["values"] }, commands)
+      if IsAValidSegment(letter, values) is false then return commands
+      #append(Record { [[letter]]: letter, [[parameters]]: values }, commands)
     return commands
 
 helper InterfaceSVGPathData: whether a letter has as many values as the grammar asks for, with 0 and 1 for its flags

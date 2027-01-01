@@ -52,6 +52,27 @@ helper prepare-the-script-element: the same of SVG's `script` element, which “
     set element.[[delaying the load event]] = false
     set element.[[steps to run when the result is ready]] = null
 
+helper prepare-the-script-element: an attribute of a `script` element by its name, or null. Of SVG's only those that SVG 2 has for it count, with `href` in the place of `src`, and `async`, `defer` and `integrity`, which all browsers have (docs/spec-issues/svg-script-attributes.md)
+
+  operation AnAttributeOfAScript(element, name)
+    if IsAnSVGElementNamed(element, "script") is false then return AttributeWith(element, null, name)
+    if name is "src" then return TheReferenceOfAnSVGScript(element)
+    if name is one of ("type", "crossorigin", "async", "defer", "integrity") then return AttributeWith(element, null, name)
+    return null
+
+helper prepare-the-script-element: “the value of that attribute”, or null
+
+  operation TheValueOfAnAttributeOfAScript(element, name)
+    let attribute = AnAttributeOfAScript(element, name)
+    if attribute is null then return null
+    return attribute.[[value]]
+
+helper prepare-the-script-element: “has a `src` content attribute”
+
+  operation HasAnAttributeOfAScript(element, name)
+    if AnAttributeOfAScript(element, name) is null then return false
+    return true
+
 clause script-processing-model:html-element-post-connection-steps: The `script` HTML element post-connection steps, given _insertedNode_, are:
 
   operation PostConnectionStepsOfAScriptElement(insertedNode)
@@ -95,14 +116,14 @@ clause prepare-the-script-element: To prepare the script element given a `script
     if el.[[already started]] is true then return ~unused~
     let parserDocument = el.[[parser document]]
     set el.[[parser document]] = null
-    if parserDocument is not null and AttributeWith(el, null, "async") is null then set el.[[force async]] = true
+    if parserDocument is not null and AnAttributeOfAScript(el, "async") is null then set el.[[force async]] = true
     let sourceText = ChildTextContent(el)
-    if AttributeWith(el, null, "src") is null and sourceText is "" then return ~unused~
+    if AnAttributeOfAScript(el, "src") is null and sourceText is "" then return ~unused~
     if IsConnected(el) is false then return ~unused~
     in one step
-      if AttributeValue(el, "type") is "" or AttributeValue(el, "type") is null and AttributeValue(el, "language") is one of (null, "") then let typeString = "text/javascript"
-      else if AttributeValue(el, "type") is not null then let typeString = StripLeadingAndTrailingASCIIWhitespace(AttributeValue(el, "type"))
-      else let typeString = ConcatenationOf(« "text/", AttributeValue(el, "language") »)
+      if TheValueOfAnAttributeOfAScript(el, "type") is "" or TheValueOfAnAttributeOfAScript(el, "type") is null and TheValueOfAnAttributeOfAScript(el, "language") is one of (null, "") then let typeString = "text/javascript"
+      else if TheValueOfAnAttributeOfAScript(el, "type") is not null then let typeString = StripLeadingAndTrailingASCIIWhitespace(TheValueOfAnAttributeOfAScript(el, "type"))
+      else let typeString = ConcatenationOf(« "text/", TheValueOfAnAttributeOfAScript(el, "language") »)
     if IsAJavaScriptMIMETypeEssenceMatch(typeString) is true then set el.[[type]] = "classic"
     else if IsAnASCIICaseInsensitiveMatch(typeString, "module") is true then set el.[[type]] = "module"
     else if IsAnASCIICaseInsensitiveMatch(typeString, "importmap") is true then set el.[[type]] = "importmap"
@@ -115,30 +136,30 @@ clause prepare-the-script-element: To prepare the script element given a `script
     set el.[[preparation-time document]] = el.[[node document]]
     if parserDocument is not null and parserDocument is not el.[[preparation-time document]] then return ~unused~
     if IsScriptingDisabledFor(el) is true then return ~unused~
-    if HasContentAttribute(el, "nomodule") is true and el.[[type]] is "classic" then return ~unused~
+    if HasAnAttributeOfAScript(el, "nomodule") is true and el.[[type]] is "classic" then return ~unused~
     if el.[[type]] is "speculationrules" then let cspType = "script speculationrules" else let cspType = "script"
-    if HasContentAttribute(el, "src") is false and ShouldElementsInlineBehaviorBeBlocked(el, cspType, sourceText) is "Blocked" then return ~unused~
-    if HasContentAttribute(el, "event") is true and HasContentAttribute(el, "for") is true and el.[[type]] is "classic" then
-      let for = AttributeWith(el, null, "for").[[value]]
-      let event = AttributeWith(el, null, "event").[[value]]
+    if HasAnAttributeOfAScript(el, "src") is false and ShouldElementsInlineBehaviorBeBlocked(el, cspType, sourceText) is "Blocked" then return ~unused~
+    if HasAnAttributeOfAScript(el, "event") is true and HasAnAttributeOfAScript(el, "for") is true and el.[[type]] is "classic" then
+      let for = AnAttributeOfAScript(el, "for").[[value]]
+      let event = AnAttributeOfAScript(el, "event").[[value]]
       set event = StripLeadingAndTrailingASCIIWhitespace(event); set for = StripLeadingAndTrailingASCIIWhitespace(for)
       if IsAnASCIICaseInsensitiveMatch(for, "window") is false then return ~unused~
       if IsAnASCIICaseInsensitiveMatch(event, "onload") is false and IsAnASCIICaseInsensitiveMatch(event, "onload()") is false then return ~unused~
     in one step
-      let encoding = ~failure~; if HasContentAttribute(el, "charset") is true then set encoding = GetAnEncoding(AttributeValue(el, "charset"))
+      let encoding = ~failure~; if HasAnAttributeOfAScript(el, "charset") is true then set encoding = GetAnEncoding(TheValueOfAnAttributeOfAScript(el, "charset"))
       if encoding is ~failure~ then set encoding = el.[[node document]].[[encoding]]
     let classicScriptCORSSetting = StateOfTheAttribute(el, "crossorigin")
     let moduleScriptCredentialsMode = CORSSettingsAttributeCredentialsMode(StateOfTheAttribute(el, "crossorigin"))
     let cryptographicNonce = el.[[CryptographicNonce]]
-    if AttributeValue(el, "integrity") is not null then let integrityMetadata = AttributeValue(el, "integrity") else let integrityMetadata = ""
+    if TheValueOfAnAttributeOfAScript(el, "integrity") is not null then let integrityMetadata = TheValueOfAnAttributeOfAScript(el, "integrity") else let integrityMetadata = ""
     let referrerPolicy = StateOfTheAttribute(el, "referrerpolicy")
     let fetchPriority = StateOfTheAttribute(el, "fetchpriority")
     if el.[[parser document]] is not null then let parserMetadata = "parser-inserted" else let parserMetadata = "not-parser-inserted"
     let options = new script fetch options { [[cryptographic nonce]]: cryptographicNonce, [[integrity metadata]]: integrityMetadata, [[parser metadata]]: parserMetadata, [[credentials mode]]: moduleScriptCredentialsMode, [[referrer policy]]: referrerPolicy, [[fetch priority]]: fetchPriority }
     let settingsObject = el.[[node document]].[[Realm]].[[HostDefined]]
-    if AttributeWith(el, null, "src") is not null then
+    if AnAttributeOfAScript(el, "src") is not null then
       if el.[[type]] is one of ("importmap", "speculationrules") then perform QueueAnElementTask(~DOM manipulation task source~, el, steps(perform FireAnEvent("error", el, TheInterface("Event"), Record {  }))); return ~unused~
-      let src = AttributeWith(el, null, "src").[[value]]
+      let src = AnAttributeOfAScript(el, "src").[[value]]
       if src is "" then perform QueueAnElementTask(~DOM manipulation task source~, el, steps(perform FireAnEvent("error", el, TheInterface("Event"), Record {  }))); return ~unused~
       set el.[[from an external file]] = true
       let url = EncodingParseAURL(src, el.[[node document]])
@@ -153,13 +174,13 @@ clause prepare-the-script-element: To prepare the script element given a `script
           perform FetchAClassicScript(url, settingsObject, options, classicScriptCORSSetting, encoding, onComplete)
         else if el.[[type]] is "module" then
           in one step
-            if AttributeWith(el, null, "integrity") is null then set options.[[integrity metadata]] = ResolveAModuleIntegrityMetadata(url, settingsObject)
+            if AnAttributeOfAScript(el, "integrity") is null then set options.[[integrity metadata]] = ResolveAModuleIntegrityMetadata(url, settingsObject)
             perform FetchAnExternalModuleScriptGraph(url, settingsObject, options, onComplete)
       in one step
         note "nothing"
         note "nothing"
         note "nothing"
-    if AttributeWith(el, null, "src") is null then
+    if AnAttributeOfAScript(el, "src") is null then
       let baseURL = DocumentBaseURL(el.[[node document]])
       in parts
         if el.[[type]] is "classic" then
@@ -179,9 +200,9 @@ clause prepare-the-script-element: To prepare the script element given a `script
         else if el.[[type]] is "speculationrules" then
           let result = CreateASpeculationRulesParseResult(sourceText, el.[[node document]])
           perform MarkAsReady(el, result)
-    if el.[[type]] is "classic" and AttributeWith(el, null, "src") is not null or el.[[type]] is "module" then
+    if el.[[type]] is "classic" and AnAttributeOfAScript(el, "src") is not null or el.[[type]] is "module" then
       assert el.[[result]] is "uninitialized"
-      if AttributeWith(el, null, "async") is not null or el.[[force async]] is true then
+      if AnAttributeOfAScript(el, "async") is not null or el.[[force async]] is true then
         let scripts = el.[[preparation-time document]].[[set of scripts that will execute as soon as possible]]
         perform AddToSet(el, scripts)
         set el.[[steps to run when the result is ready]] = closure()
@@ -195,7 +216,7 @@ clause prepare-the-script-element: To prepare the script element given a `script
           while not #isEmpty(scripts) and scripts[0].[[result]] is not "uninitialized"
             perform ExecuteTheScriptElement(scripts[0])
             #removeFirst(scripts)
-      else if AttributeWith(el, null, "defer") is not null or el.[[type]] is "module" then
+      else if AnAttributeOfAScript(el, "defer") is not null or el.[[type]] is "module" then
         #append(el, el.[[parser document]].[[list of scripts that will execute when the document has finished parsing]])
         in one step
           set el.[[steps to run when the result is ready]] = steps(set el.[[ready to be parser-executed]] = true)

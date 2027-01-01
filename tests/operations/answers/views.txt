@@ -1,0 +1,357 @@
+[no fragment]
+= 255,0,0,255*2 0,255,0,255*2 0,0,255,255*2 0,0,0,255*6
+[an empty fragment]
+= 255,0,0,255*2 0,255,0,255*2 0,0,255,255*2 0,0,0,255*6
+[a name that nobody has]
+= 255,0,0,255*2 0,255,0,255*2 0,0,255,255*2 0,0,0,255*6
+[the name of a rect]
+= 0,0,0,255 255,0,0,255 0,255,0,255*2 0,0,255,255*2 0,0,0,255*6
+[the name of the root]
+= 255,0,0,255*2 0,255,0,255*2 0,0,255,255*2 0,0,0,255*6
+[a view with a viewBox]
+= 0,255,0,255*4 0,0,255,255*2 0,255,0,255*4 0,0,255,255*2
+[a view with a viewBox of another place]
+= 255,0,0,255*4 0,255,0,255*2 255,0,0,255*4 0,255,0,255*2
+[a view with a viewBox and an aspect ratio]
+= 0,255,0,255*4 0,0,255,255*2 0,255,0,255*4 0,0,255,255*2
+[a view with an aspect ratio alone]
+= 0,255,0,255*4 0,0,255,255*2 0,255,0,255*4 0,0,255,255*2
+[a view with a viewBox, and the aspect ratio of the root]
+= 0,255,0,255*4 0,0,255,255*2 0,255,0,255*4 0,0,255,255*2
+[a view with nothing]
+= -*2 255,0,0,255*2 0,255,0,255*2 -*2 0,0,0,255*4  (chromium, firefox)
+= 255,0,0,255*4 0,255,0,255*2 0,0,0,255*6  (webkit)
+[a view of a root without a viewBox]
+= 0,255,0,255*4 0,0,255,255*2 0,255,0,255*4 0,0,255,255*2
+[a view with a viewBox that is none]
+= -*2 255,0,0,255*2 0,255,0,255*2 -*2 0,0,0,255*4  (chromium, firefox)
+= 255,0,0,255*4 0,255,0,255*2 0,0,0,255*6  (webkit)
+[a view with an empty viewBox]
+= -*12
+[a view in a g]
+= 0,255,0,255*4 0,0,255,255*2 0,255,0,255*4 0,0,255,255*2
+[a view in defs]
+= 0,255,0,255*4 0,0,255,255*2 0,255,0,255*4 0,0,255,255*2
+[a view in an svg]
+= 0,255,0,255*4 0,0,255,255*2 0,255,0,255*4 0,0,255,255*2
+[the first of two views]
+= 0,255,0,255*4 0,0,255,255*2 0,255,0,255*4 0,0,255,255*2
+[a view with a name in percent signs]
+= 0,255,0,255*4 0,0,255,255*2 0,255,0,255*4 0,0,255,255*2
+[a view with a name of other letters]
+= 0,255,0,255*4 0,0,255,255*2 0,255,0,255*4 0,0,255,255*2
+[a view with a space in its name]
+= 0,255,0,255*4 0,0,255,255*2 0,255,0,255*4 0,0,255,255*2
+[a view with a name that isn't decoded]
+= 255,0,0,255*2 0,255,0,255*2 0,0,255,255*2 0,0,0,255*6  (chromium)
+= 0,255,0,255*4 0,0,255,255*2 0,255,0,255*4 0,0,255,255*2  (firefox, webkit)
+[a view with an ampersand in its name]
+= 0,255,0,255*4 0,0,255,255*2 0,255,0,255*4 0,0,255,255*2  (chromium, webkit)
+= 255,0,0,255*2 0,255,0,255*2 0,0,255,255*2 0,0,0,255*6  (firefox)
+[a view with an ampersand in percent signs]
+= 0,255,0,255*4 0,0,255,255*2 0,255,0,255*4 0,0,255,255*2  (chromium, webkit)
+= 255,0,0,255*2 0,255,0,255*2 0,0,255,255*2 0,0,0,255*6  (firefox)
+[a view that is animated]
+= 255,0,0,255*4 0,255,0,255*2 255,0,0,255*4 0,255,0,255*2
+[a name between brackets, xpointer]
+= 255,0,0,255*2 0,255,0,255*2 0,0,255,255*2 0,0,0,255*6
+[svgView with a viewBox]
+= 0,255,0,255*4 0,0,255,255*2 0,255,0,255*4 0,0,255,255*2
+[svgView with spaces]
+= 0,255,0,255*4 0,0,255,255*2 0,255,0,255*4 0,0,255,255*2
+[svgView with commas and spaces]
+= 0,255,0,255*4 0,0,255,255*2 0,255,0,255*4 0,0,255,255*2
+[svgView with spaces around]
+= 0,255,0,255*4 0,0,255,255*2 0,255,0,255*4 0,0,255,255*2  (chromium)
+= 255,0,0,255*2 0,255,0,255*2 0,0,255,255*2 0,0,0,255*6  (firefox, webkit)
+[svgView with percent signs]
+= 0,255,0,255*4 0,0,255,255*2 0,255,0,255*4 0,0,255,255*2
+[svgView with a comma in percent signs]
+= 0,255,0,255*4 0,0,255,255*2 0,255,0,255*4 0,0,255,255*2
+[svgView in small letters]
+= 255,0,0,255*2 0,255,0,255*2 0,0,255,255*2 0,0,0,255*6
+[svgView with viewbox in small letters]
+= 255,0,0,255*2 0,255,0,255*2 0,0,255,255*2 0,0,0,255*6
+[svgView with an aspect ratio]
+= 0,255,0,255*4 0,0,255,255*2 0,255,0,255*4 0,0,255,255*2
+[svgView with an aspect ratio in front]
+= 0,255,0,255*4 0,0,255,255*2 0,255,0,255*4 0,0,255,255*2
+[svgView with an aspect ratio alone]
+= 0,255,0,255*4 0,0,255,255*2 0,255,0,255*4 0,0,255,255*2
+[svgView with xMinYMin slice]
+= 0,255,0,255*4 0,0,255,255*2 0,255,0,255*4 0,0,255,255*2
+[svgView with xMaxYMid]
+= 0,255,0,255*4 0,0,255,255*2 0,255,0,255*4 0,0,255,255*2
+[svgView and the aspect ratio of the root]
+= 0,255,0,255*4 0,0,255,255*2 0,255,0,255*4 0,0,255,255*2
+[svgView with a transform]
+= -*2 255,0,0,255*2 0,255,0,255*2 -*2 0,0,0,255*4
+[svgView with a transform and a viewBox]
+= 0,0,255,255*4 -*2 0,0,255,255*4 -*2  (chromium, webkit)
+= 0,255,0,255*2 0,0,255,255*2 -*2 0,255,0,255*2 0,0,255,255*2 -*2  (firefox)
+[svgView with two transforms in one]
+= -*2 0,0,0,255*3 -*7  (chromium, webkit)
+= -*4 255,0,0,255 0,255,0,255 -*6  (firefox)
+[svgView with a rotation]
+= -*12  (chromium, webkit)
+= -*2 0,0,0,255 0,255,0,255 -*4 0,0,0,255 0,255,0,255 -*2  (firefox)
+[svgView with a transform that is none]
+= 255,0,0,255*2 0,255,0,255*2 0,0,255,255*2 0,0,0,255*6
+[svgView with a scale]
+= 255,0,0,255*4 0,255,0,255*2 255,0,0,255*4 0,255,0,255*2  (chromium, webkit)
+= 255,0,0,255 0,255,0,255*4 0,0,255,255 0,0,0,255*6  (firefox)
+[svgView with a matrix]
+= 255,0,0,255*2 0,255,0,255*4 255,0,0,255*2 0,255,0,255*4  (chromium, webkit)
+= 0,255,0,255*3 0,0,255,255*3 0,0,0,255*6  (firefox)
+[svgView with a viewBox and a scale]
+= 255,0,0,255*4 0,255,0,255*2 255,0,0,255*4 0,255,0,255*2  (chromium, webkit)
+= 255,0,0,255 0,255,0,255*4 0,0,255,255 0,0,0,255*6  (firefox)
+[svgView with a transform around a middle]
+= 0,0,255,255*2 0,255,0,255*2 255,0,0,255*2 -*6  (chromium, webkit)
+= -*12  (firefox)
+[svgView with a transform of a root without a viewBox]
+= 255,0,0,255*4 0,255,0,255*2 255,0,0,255*4 0,255,0,255*2  (chromium, webkit)
+= 255,0,0,255 0,255,0,255*4 0,0,255,255 0,0,0,255*6  (firefox)
+[svgView with zoomAndPan]
+= 0,255,0,255*4 0,0,255,255*2 0,255,0,255*4 0,0,255,255*2
+[svgView with zoomAndPan, disable]
+= 0,255,0,255*4 0,0,255,255*2 0,255,0,255*4 0,0,255,255*2
+[svgView with zoomAndPan that is none]
+= 255,0,0,255*2 0,255,0,255*2 0,0,255,255*2 0,0,0,255*6
+[svgView with zoomAndPan, twice]
+= 0,255,0,255*4 0,0,255,255*2 0,255,0,255*4 0,0,255,255*2  (chromium, webkit)
+= 255,0,0,255*2 0,255,0,255*2 0,0,255,255*2 0,0,0,255*6  (firefox)
+[svgView with viewTarget]
+= 0,255,0,255*4 0,0,255,255*2 0,255,0,255*4 0,0,255,255*2  (chromium, webkit)
+= 255,0,0,255*2 0,255,0,255*2 0,0,255,255*2 0,0,0,255*6  (firefox)
+[svgView with something unknown]
+= 255,0,0,255*2 0,255,0,255*2 0,0,255,255*2 0,0,0,255*6
+[svgView with two of a kind]
+= 255,0,0,255*4 0,255,0,255*2 255,0,0,255*4 0,255,0,255*2  (chromium, webkit)
+= 255,0,0,255*2 0,255,0,255*2 0,0,255,255*2 0,0,0,255*6  (firefox)
+[svgView with a semicolon at the end]
+= 0,255,0,255*4 0,0,255,255*2 0,255,0,255*4 0,0,255,255*2
+[svgView with a semicolon in front]
+= 255,0,0,255*2 0,255,0,255*2 0,0,255,255*2 0,0,0,255*6
+[svgView with a semicolon in percent signs]
+= 0,255,0,255*4 0,0,255,255*2 0,255,0,255*4 0,0,255,255*2
+[svgView with spaces around a semicolon]
+= 0,255,0,255*4 0,0,255,255*2 0,255,0,255*4 0,0,255,255*2  (chromium)
+= 255,0,0,255*2 0,255,0,255*2 0,0,255,255*2 0,0,0,255*6  (firefox, webkit)
+[svgView with two semicolons]
+= 255,0,0,255*2 0,255,0,255*2 0,0,255,255*2 0,0,0,255*6
+[svgView with nothing]
+= 255,0,0,255*2 0,255,0,255*2 0,0,255,255*2 0,0,0,255*6
+[svgView without an end]
+= 255,0,0,255*2 0,255,0,255*2 0,0,255,255*2 0,0,0,255*6
+[svgView without both ends]
+= 255,0,0,255*2 0,255,0,255*2 0,0,255,255*2 0,0,0,255*6
+[svgView with something behind it]
+= 0,255,0,255*4 0,0,255,255*2 0,255,0,255*4 0,0,255,255*2  (chromium, webkit)
+= 255,0,0,255*2 0,255,0,255*2 0,0,255,255*2 0,0,0,255*6  (firefox)
+[svgView with something else behind it]
+= 0,255,0,255*4 0,0,255,255*2 0,255,0,255*4 0,0,255,255*2  (chromium, webkit)
+= 255,0,0,255*2 0,255,0,255*2 0,0,255,255*2 0,0,0,255*6  (firefox)
+[svgView with three numbers]
+= 255,0,0,255*2 0,255,0,255*2 0,0,255,255*2 0,0,0,255*6
+[svgView with an empty viewBox]
+= -*12
+[svgView with a negative width]
+= 255,0,0,255*2 0,255,0,255*2 0,0,255,255*2 0,0,0,255*6
+[svgView without numbers]
+= 255,0,0,255*2 0,255,0,255*2 0,0,255,255*2 0,0,0,255*6
+[svgView with five numbers]
+= 255,0,0,255*2 0,255,0,255*2 0,0,255,255*2 0,0,0,255*6
+[svgView with decimals]
+= 0,255,0,255*4 0,0,255,255*2 0,255,0,255*4 0,0,255,255*2
+[svgView and an element of that name]
+= 0,255,0,255*4 0,0,255,255*2 0,255,0,255*4 0,0,255,255*2  (chromium, webkit)
+= 255,0,0,255*4 0,255,0,255*2 255,0,0,255*4 0,255,0,255*2  (firefox)
+[svgView with a viewBox and a transform that is none]
+= 255,0,0,255*2 0,255,0,255*2 0,0,255,255*2 0,0,0,255*6
+[svgView with a viewBox and a transform without functions]
+= 0,255,0,255*4 0,0,255,255*2 0,255,0,255*4 0,0,255,255*2
+[svgView with a viewBox and an aspect ratio that is none]
+= 255,0,0,255*2 0,255,0,255*2 0,0,255,255*2 0,0,0,255*6
+[svgView with a viewBox and an empty aspect ratio]
+= 255,0,0,255*2 0,255,0,255*2 0,0,255,255*2 0,0,0,255*6
+[svgView with defer]
+= 255,0,0,255*2 0,255,0,255*2 0,0,255,255*2 0,0,0,255*6
+[svgView with an aspect ratio that is none alone]
+= 255,0,0,255*2 0,255,0,255*2 0,0,255,255*2 0,0,0,255*6  (chromium, firefox)
+= 0,255,0,255*6 0,0,0,255*6  (webkit)
+[svgView with a time]
+= 0,255,0,255*4 0,0,255,255*2 0,255,0,255*4 0,0,255,255*2
+[svgView with a time in front]
+= 255,0,0,255*2 0,255,0,255*2 0,0,255,255*2 0,0,0,255*6
+[xywh]
+= 255,0,0,255*2 0,255,0,255*2 0,0,255,255*2 0,0,0,255*6  (chromium, webkit)
+= 0,255,0,255*4 0,0,255,255*2 0,255,0,255*4 0,0,255,255*2  (firefox)
+[xywh in pixels]
+= 255,0,0,255*2 0,255,0,255*2 0,0,255,255*2 0,0,0,255*6  (chromium, webkit)
+= 0,255,0,255*4 0,0,255,255*2 0,255,0,255*4 0,0,255,255*2  (firefox)
+[xywh in percent]
+= 255,0,0,255*2 0,255,0,255*2 0,0,255,255*2 0,0,0,255*6  (chromium, webkit)
+= 255,0,0,255*4 0,255,0,255*2 255,0,0,255*4 0,255,0,255*2  (firefox)
+[xywh in a root of another size]
+= 0,0,0,255*3 -*9  (chromium, webkit)
+= 0,255,0,255*4 0,0,255,255*2 0,255,0,255*4 0,0,255,255*2  (firefox)
+[xywh in percent in a root of another size]
+= 0,0,0,255*3 -*9  (chromium, webkit)
+= 255,0,0,255*4 0,255,0,255*2 255,0,0,255*4 0,255,0,255*2  (firefox)
+[xywh in a root without a viewBox]
+= 255,0,0,255*2 0,255,0,255*2 0,0,255,255*2 0,0,0,255*6  (chromium, webkit)
+= 0,255,0,255*4 0,0,255,255*2 0,255,0,255*4 0,0,255,255*2  (firefox)
+[xywh with an aspect ratio of the root]
+= 255,0,0,255*2 0,255,0,255*2 0,0,255,255*2 0,0,0,255*6  (chromium, webkit)
+= 0,255,0,255*4 0,0,255,255*2 0,255,0,255*4 0,0,255,255*2  (firefox)
+[xywh with a decimal]
+= 255,0,0,255*2 0,255,0,255*2 0,0,255,255*2 0,0,0,255*6
+[xywh with decimals of zero]
+= 255,0,0,255*2 0,255,0,255*2 0,0,255,255*2 0,0,0,255*6
+[xywh without a height]
+= 255,0,0,255*2 0,255,0,255*2 0,0,255,255*2 0,0,0,255*6
+[xywh without a width]
+= 255,0,0,255*2 0,255,0,255*2 0,0,255,255*2 0,0,0,255*6
+[xywh with a sign]
+= 255,0,0,255*2 0,255,0,255*2 0,0,255,255*2 0,0,0,255*6
+[xywh with a space]
+= 255,0,0,255*2 0,255,0,255*2 0,0,255,255*2 0,0,0,255*6
+[xywh with percent signs]
+= 255,0,0,255*2 0,255,0,255*2 0,0,255,255*2 0,0,0,255*6  (chromium, webkit)
+= 0,255,0,255*4 0,0,255,255*2 0,255,0,255*4 0,0,255,255*2  (firefox)
+[xywh with a unit in capitals]
+= 255,0,0,255*2 0,255,0,255*2 0,0,255,255*2 0,0,0,255*6
+[xywh in an unknown unit]
+= 255,0,0,255*2 0,255,0,255*2 0,0,255,255*2 0,0,0,255*6
+[xywh in capitals]
+= 255,0,0,255*2 0,255,0,255*2 0,0,255,255*2 0,0,0,255*6
+[xywh beyond the right end]
+= 255,0,0,255*2 0,255,0,255*2 0,0,255,255*2 0,0,0,255*6  (chromium, webkit)
+= 0,255,0,255*2 0,0,255,255*4 0,255,0,255*2 0,0,255,255*4  (firefox)
+[xywh outside]
+= 255,0,0,255*2 0,255,0,255*2 0,0,255,255*2 0,0,0,255*6
+[xywh in percent beyond the end]
+= 255,0,0,255*2 0,255,0,255*2 0,0,255,255*2 0,0,0,255*6
+[xywh in percent, decimals]
+= 255,0,0,255*2 0,255,0,255*2 0,0,255,255*2 0,0,0,255*6
+[xywh in percent and pixels]
+= 255,0,0,255*2 0,255,0,255*2 0,0,255,255*2 0,0,0,255*6
+[xywh in pixels and percent]
+= 255,0,0,255*2 0,255,0,255*2 0,0,255,255*2 0,0,0,255*6
+[xywh of a root with a viewBox alone]
+= 0,0,0,255*3 -*9  (chromium, webkit)
+= 0,255,0,255*4 0,0,255,255*2 0,255,0,255*4 0,0,255,255*2  (firefox)
+[xywh in percent of a root with a viewBox alone]
+= 0,0,0,255*3 -*9  (chromium, webkit)
+= -*12  (firefox)
+[xywh in percent of a root without a size]
+= 255,0,0,255*2 0,255,0,255*2 0,0,255,255*2 0,0,0,255*6  (chromium, webkit)
+= - 255,0,0,255*3 0,255,0,255*2 - 0,0,0,255*5  (firefox)
+[xywh of a root with a width alone]
+= 0,0,0,255*3 -*9  (chromium, webkit)
+= 255,0,0,255*4 0,255,0,255*2 255,0,0,255*4 0,255,0,255*2  (firefox)
+[xywh of a root in percent]
+= 0,0,0,255*3 -*9  (chromium, webkit)
+= -*12  (firefox)
+[xywh, twice]
+= 255,0,0,255*2 0,255,0,255*2 0,0,255,255*2 0,0,0,255*6  (chromium, webkit)
+= 255,0,0,255*4 0,255,0,255*2 255,0,0,255*4 0,255,0,255*2  (firefox)
+[xywh, an empty one]
+= 255,0,0,255*2 0,255,0,255*2 0,0,255,255*2 0,0,0,255*6
+[xywh in front of another one that is none]
+= 255,0,0,255*2 0,255,0,255*2 0,0,255,255*2 0,0,0,255*6
+[xywh and something else]
+= 255,0,0,255*2 0,255,0,255*2 0,0,255,255*2 0,0,0,255*6
+[xywh behind a name]
+= 255,0,0,255*2 0,255,0,255*2 0,0,255,255*2 0,0,0,255*6
+[xywh in front of a name]
+= 255,0,0,255*2 0,255,0,255*2 0,0,255,255*2 0,0,0,255*6
+[xywh behind svgView]
+= 255,0,0,255*4 0,255,0,255*2 255,0,0,255*4 0,255,0,255*2  (chromium, webkit)
+= 255,0,0,255*2 0,255,0,255*2 0,0,255,255*2 0,0,0,255*6  (firefox)
+[a place of a root that is an id as well]
+= 255,0,0,255*4 0,255,0,255*2 255,0,0,255*4 0,255,0,255*2
+[a time]
+= 255,255,0,255*2 0,255,0,255*2 0,0,255,255*2 0,0,0,255*6  (chromium, webkit)
+= 255,0,0,255*2 255,255,0,255*2 0,0,255,255*2 0,0,0,255*6  (firefox)
+[a time with an end]
+= 255,255,0,255*2 0,255,0,255*2 0,0,255,255*2 0,0,0,255*6
+[a time in npt]
+= 255,255,0,255*2 0,255,0,255*2 0,0,255,255*2 0,0,0,255*6  (chromium, webkit)
+= 255,0,0,255*2 255,255,0,255*2 0,0,255,255*2 0,0,0,255*6  (firefox)
+[a time with minutes]
+= 255,255,0,255*2 0,255,0,255*2 0,0,255,255*2 0,0,0,255*6
+[a time with hours]
+= 255,255,0,255*2 0,255,0,255*2 0,0,255,255*2 0,0,0,255*6  (chromium, webkit)
+= 255,0,0,255*2 255,255,0,255*2 0,0,255,255*2 0,0,0,255*6  (firefox)
+[a time with a unit]
+= 255,255,0,255*2 0,255,0,255*2 0,0,255,255*2 0,0,0,255*6
+[a time with a fraction]
+= 255,255,0,255*2 0,255,0,255*2 0,0,255,255*2 0,0,0,255*6  (chromium, webkit)
+= 255,0,0,255*2 255,255,0,255*2 0,0,255,255*2 0,0,0,255*6  (firefox)
+[a time without a beginning]
+= 255,255,0,255*2 0,255,0,255*2 0,0,255,255*2 0,0,0,255*6
+[a time that ends before it begins]
+= 255,255,0,255*2 0,255,0,255*2 0,0,255,255*2 0,0,0,255*6
+[a time that is none]
+= 255,255,0,255*2 0,255,0,255*2 0,0,255,255*2 0,0,0,255*6
+[two times]
+= 255,255,0,255*2 0,255,0,255*2 0,0,255,255*2 0,0,0,255*6  (chromium, webkit)
+= 255,0,0,255*2 255,255,0,255*2 0,0,255,255*2 0,0,0,255*6  (firefox)
+[a time and a place]
+= 255,255,0,255*2 0,255,0,255*2 0,0,255,255*2 0,0,0,255*6  (chromium, webkit)
+= 255,255,0,255*4 0,0,255,255*2 255,255,0,255*4 0,0,255,255*2  (firefox)
+[a time in front of a place]
+= 255,0,0,255*2 0,255,0,255*2 0,0,255,255*2 0,0,0,255*6  (chromium, webkit)
+= 0,255,0,255*4 0,0,255,255*2 0,255,0,255*4 0,0,255,255*2  (firefox)
+[a time that is none, and a place]
+= 255,0,0,255*2 0,255,0,255*2 0,0,255,255*2 0,0,0,255*6
+[a time behind a view]
+= 255,255,0,255*2 0,255,0,255*2 0,0,255,255*2 0,0,0,255*6  (chromium, webkit)
+= 255,255,0,255*4 0,0,255,255*2 255,255,0,255*4 0,0,255,255*2  (firefox)
+[a square view]
+= 255,0,0,255*2 0,255,0,255*2 0,0,255,255*2 0,0,0,255*6  (chromium, firefox)
+= 0,255,0,255*6 0,0,0,255*6  (webkit)
+[a square view that is stretched]
+= 0,255,0,255*6 0,0,0,255*6  (chromium, webkit)
+= 255,0,0,255*2 0,255,0,255*2 0,0,255,255*2 0,0,0,255*6  (firefox)
+[a square view that is sliced]
+= 0,255,0,255*12  (chromium)
+= 255,0,0,255*2 0,255,0,255*2 0,0,255,255*2 0,0,0,255*6  (firefox)
+= 0,255,0,255*6 0,0,0,255*6  (webkit)
+[a square view at the left]
+= 0,255,0,255*2 0,0,255,255*2 -*2 0,0,0,255*4 -*2  (chromium)
+= 255,0,0,255*2 0,255,0,255*2 0,0,255,255*2 0,0,0,255*6  (firefox)
+= 0,255,0,255*6 0,0,0,255*6  (webkit)
+[a square view of a root that is stretched]
+= 0,255,0,255*6 0,0,0,255*6  (chromium, webkit)
+= 255,0,0,255*2 0,255,0,255*2 0,0,255,255*2 0,0,0,255*6  (firefox)
+[a square view of a root at the left]
+= 0,255,0,255*2 0,0,255,255*2 -*2 0,0,0,255*4 -*2  (chromium)
+= 255,0,0,255*2 0,255,0,255*2 0,0,255,255*2 0,0,0,255*6  (firefox)
+= 0,255,0,255*6 0,0,0,255*6  (webkit)
+[a square view of a root without a size]
+= 255,0,0,255*2 0,255,0,255*2 0,0,255,255*2 0,0,0,255*6  (chromium, firefox)
+= 0,255,0,255*6 0,0,0,255*6  (webkit)
+[a square view of a root without a size and a viewBox]
+= 255,0,0,255*2 0,255,0,255*2 0,0,255,255*2 0,0,0,255*6  (chromium, firefox)
+= 0,255,0,255*6 0,0,0,255*6  (webkit)
+[a square view in the address]
+= 255,0,0,255*2 0,255,0,255*2 0,0,255,255*2 0,0,0,255*6  (chromium, firefox)
+= 0,255,0,255*6 0,0,0,255*6  (webkit)
+[a square view in the address, stretched]
+= 0,255,0,255*6 0,0,0,255*6  (chromium, webkit)
+= 255,0,0,255*2 0,255,0,255*2 0,0,255,255*2 0,0,0,255*6  (firefox)
+[a square view in the address of a root without a size]
+= 255,0,0,255*2 0,255,0,255*2 0,0,255,255*2 0,0,0,255*6  (chromium, firefox)
+= 0,255,0,255*6 0,0,0,255*6  (webkit)
+[a square part]
+= 255,0,0,255*2 0,255,0,255*2 0,0,255,255*2 0,0,0,255*6
+[a square part of a root that is stretched]
+= 255,0,0,255*2 0,255,0,255*2 0,0,255,255*2 0,0,0,255*6
+[a square part of a root without a size]
+= 255,0,0,255*2 0,255,0,255*2 0,0,255,255*2 0,0,0,255*6
+[a square root that is stretched]
+= 0,255,0,255*6 0,0,0,255*6  (chromium, webkit)
+= 255,0,0,255*2 0,255,0,255*2 0,0,255,255*2 0,0,0,255*6  (firefox)

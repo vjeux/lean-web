@@ -1557,34 +1557,22 @@ def «TheBoundaryPointAt» : Alg :=
 def «PlacedByObjectFit» : Alg :=
   { id := n%"PlacedByObjectFit",
     clause := n%"Placement",
-    params := [{ name := n%"size" }, { name := n%"rectangle" }, { name := n%"fit" }, { name := n%"position" }],
+    params := [
+      { name := n%"natural" },
+      { name := n%"rectangle" },
+      { name := n%"fit" },
+      { name := n%"position" }],
     quantities := true,
     body := .steps
       [
-        .if_ 0x01 (.is (.var n%"fit") (.lit (.enum n%"fill")))
-          [.return_ 0x0100 (.var n%"rectangle")] [],
-        .let_ 0x02 n%"scaleX"
-          (.prim .div
+        .note 0x01,
+        .lets 0x02 [n%"width", n%"height"]
+          (.call n%"TheSizeByObjectFit"
             [
-              .field (.var n%"rectangle") n%"width",
-              .call n%"ItemAt" [.var n%"size", .lit (.math 0 1)]]),
-        .let_ 0x03 n%"scaleY"
-          (.prim .div
-            [
-              .field (.var n%"rectangle") n%"height",
-              .call n%"ItemAt" [.var n%"size", .lit (.math 1 1)]]),
-        .let_ 0x04 n%"scale" (.prim .min [.var n%"scaleX", .var n%"scaleY"]),
-        .if_ 0x05 (.is (.var n%"fit") (.lit (.enum n%"cover")))
-          [.set 0x0500 (.var n%"scale") (.prim .max [.var n%"scaleX", .var n%"scaleY"])] [],
-        .if_ 0x06 (.is (.var n%"fit") (.lit (.enum n%"none")))
-          [.set 0x0600 (.var n%"scale") (.lit (.math 1 1))] [],
-        .if_ 0x07 (.is (.var n%"fit") (.lit (.enum n%"scale-down")))
-          [.set 0x0700 (.var n%"scale") (.prim .min [.lit (.math 1 1), .var n%"scale"])] [],
-        .let_ 0x08 n%"width"
-          (.prim .mul [.call n%"ItemAt" [.var n%"size", .lit (.math 0 1)], .var n%"scale"]),
-        .let_ 0x09 n%"height"
-          (.prim .mul [.call n%"ItemAt" [.var n%"size", .lit (.math 1 1)], .var n%"scale"]),
-        .let_ 0x0A n%"x"
+              .var n%"natural",
+              .list [.field (.var n%"rectangle") n%"width", .field (.var n%"rectangle") n%"height"],
+              .var n%"fit"]),
+        .let_ 0x03 n%"x"
           (.prim .add
             [
               .field (.var n%"rectangle") n%"x",
@@ -1592,7 +1580,7 @@ def «PlacedByObjectFit» : Alg :=
                 [
                   .call n%"ItemAt" [.var n%"position", .lit (.math 0 1)],
                   .prim .sub [.field (.var n%"rectangle") n%"width", .var n%"width"]]]),
-        .let_ 0x0B n%"y"
+        .let_ 0x04 n%"y"
           (.prim .add
             [
               .field (.var n%"rectangle") n%"y",
@@ -1600,8 +1588,188 @@ def «PlacedByObjectFit» : Alg :=
                 [
                   .call n%"ItemAt" [.var n%"position", .lit (.math 1 1)],
                   .prim .sub [.field (.var n%"rectangle") n%"height", .var n%"height"]]]),
-        .return_ 0x0C
+        .return_ 0x05
           (.call n%"Rectangle" [.var n%"x", .var n%"y", .var n%"width", .var n%"height"])] }
+
+def «TheSizeByObjectFit» : Alg :=
+  { id := n%"TheSizeByObjectFit",
+    clause := n%"Placement",
+    params := [{ name := n%"natural" }, { name := n%"box" }, { name := n%"fit" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01 (.is (.var n%"fit") (.lit (.enum n%"fill"))) [.return_ 0x0100 (.var n%"box")] [],
+        .if_ 0x02 (.is (.var n%"fit") (.lit (.enum n%"cover")))
+          [
+            .return_ 0x0200
+              (.call n%"TheConstrainedSizeWithARatio"
+                [.field (.var n%"natural") n%"ratio", .var n%"box", .lit (.bool true)])] [],
+        .let_ 0x03 n%"contained"
+          (.call n%"TheConstrainedSizeWithARatio"
+            [.field (.var n%"natural") n%"ratio", .var n%"box", .lit (.bool false)]),
+        .if_ 0x04 (.is (.var n%"fit") (.lit (.enum n%"contain")))
+          [.return_ 0x0400 (.var n%"contained")] [],
+        .let_ 0x05 n%"own"
+          (.call n%"TheDefaultSizingAlgorithm"
+            [
+              .record n%"Record" [n%"width", n%"height"]
+                [.lit (.enum n%"auto"), .lit (.enum n%"auto")],
+              .var n%"natural",
+              .var n%"box"]),
+        .if_ 0x06
+          (.and
+            [
+              .is (.var n%"fit") (.lit (.enum n%"scale-down")),
+              .compare .lt (.call n%"ItemAt" [.var n%"contained", .lit (.math 0 1)])
+                (.call n%"ItemAt" [.var n%"own", .lit (.math 0 1)])])
+          [.return_ 0x0600 (.var n%"contained")] [],
+        .return_ 0x07 (.var n%"own")] }
+
+def «TheDefaultSizingAlgorithm» : Alg :=
+  { id := n%"TheDefaultSizingAlgorithm",
+    clause := n%"Placement",
+    params := [{ name := n%"specified" }, { name := n%"natural" }, { name := n%"default" }],
+    quantities := true,
+    body := .steps
+      [
+        .let_ 0x01 n%"width" (.field (.var n%"specified") n%"width"),
+        .let_ 0x02 n%"height" (.field (.var n%"specified") n%"height"),
+        .if_ 0x03
+          (.and
+            [
+              .not (.is (.var n%"width") (.lit (.enum n%"auto"))),
+              .not (.is (.var n%"height") (.lit (.enum n%"auto")))])
+          [.return_ 0x0300 (.list [.var n%"width", .var n%"height"])] [],
+        .if_ 0x04
+          (.and
+            [
+              .is (.var n%"width") (.lit (.enum n%"auto")),
+              .is (.var n%"height") (.lit (.enum n%"auto"))])
+          [
+            .if_ 0x0401
+              (.and
+                [
+                  .is (.field (.var n%"natural") n%"width") (.lit (.enum n%"none")),
+                  .is (.field (.var n%"natural") n%"height") (.lit (.enum n%"none"))])
+              [
+                .return_ 0x040100
+                  (.call n%"TheConstrainedSizeWithARatio"
+                    [.field (.var n%"natural") n%"ratio", .var n%"default", .lit (.bool false)])] [],
+            .if_ 0x0402 (.not (.is (.field (.var n%"natural") n%"width") (.lit (.enum n%"none"))))
+              [.set 0x040200 (.var n%"width") (.field (.var n%"natural") n%"width")] [],
+            .if_ 0x0403 (.not (.is (.field (.var n%"natural") n%"height") (.lit (.enum n%"none"))))
+              [.set 0x040300 (.var n%"height") (.field (.var n%"natural") n%"height")] [],
+            .return_ 0x0404
+              (.call n%"TheDefaultSizingAlgorithm"
+                [
+                  .record n%"Record" [n%"width", n%"height"] [.var n%"width", .var n%"height"],
+                  .var n%"natural",
+                  .var n%"default"])] [],
+        .if_ 0x05 (.is (.var n%"width") (.lit (.enum n%"auto")))
+          [
+            .return_ 0x0500
+              (.list
+                [
+                  .call n%"TheMissingSize"
+                    [
+                      .field (.var n%"natural") n%"width",
+                      .field (.var n%"natural") n%"ratio",
+                      .var n%"height",
+                      .call n%"ItemAt" [.var n%"default", .lit (.math 0 1)]],
+                  .var n%"height"])] [],
+        .if_ 0x06
+          (.is (.call n%"HasARatio" [.field (.var n%"natural") n%"ratio"]) (.lit (.bool true)))
+          [
+            .return_ 0x0600
+              (.list
+                [.var n%"width", .prim .div [.var n%"width", .field (.var n%"natural") n%"ratio"]])]
+          [],
+        .return_ 0x07
+          (.list
+            [
+              .var n%"width",
+              .call n%"TheMissingSize"
+                [
+                  .field (.var n%"natural") n%"height",
+                  .lit (.enum n%"none"),
+                  .var n%"width",
+                  .call n%"ItemAt" [.var n%"default", .lit (.math 1 1)]]])] }
+
+def «TheMissingSize» : Alg :=
+  { id := n%"TheMissingSize",
+    clause := n%"Placement",
+    params := [{ name := n%"natural" }, { name := n%"ratio" }, { name := n%"given" }, { name := n%"default" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01 (.is (.call n%"HasARatio" [.var n%"ratio"]) (.lit (.bool true)))
+          [.return_ 0x0100 (.prim .mul [.var n%"given", .var n%"ratio"])] [],
+        .if_ 0x02 (.not (.is (.var n%"natural") (.lit (.enum n%"none"))))
+          [.return_ 0x0200 (.var n%"natural")] [],
+        .return_ 0x03 (.var n%"default")] }
+
+def «HasARatio» : Alg :=
+  { id := n%"HasARatio",
+    clause := n%"Placement",
+    params := [{ name := n%"ratio" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01
+          (.or
+            [
+              .isOneOf (.var n%"ratio") [.lit (.enum n%"none"), .lit .null],
+              .compare .eq (.var n%"ratio") (.lit (.math 0 1))])
+          [.return_ 0x0100 (.lit (.bool false))] [.return_ 0x0100 (.lit (.bool true))],
+        .return_ 0x02 (.lit (.enum n%"unused"))] }
+
+def «TheConstrainedSizeWithARatio» : Alg :=
+  { id := n%"TheConstrainedSizeWithARatio",
+    clause := n%"Placement",
+    params := [{ name := n%"ratio" }, { name := n%"box" }, { name := n%"isAround" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01 (.is (.call n%"HasARatio" [.var n%"ratio"]) (.lit (.bool false)))
+          [.return_ 0x0100 (.var n%"box")] [],
+        .let_ 0x02 n%"height"
+          (.prim .div [.call n%"ItemAt" [.var n%"box", .lit (.math 0 1)], .var n%"ratio"]),
+        .if_ 0x03
+          (.or
+            [
+              .and
+                [
+                  .is (.var n%"isAround") (.lit (.bool true)),
+                  .compare .lt (.var n%"height") (.call n%"ItemAt" [.var n%"box", .lit (.math 1 1)])],
+              .and
+                [
+                  .is (.var n%"isAround") (.lit (.bool false)),
+                  .compare .gt (.var n%"height") (.call n%"ItemAt" [.var n%"box", .lit (.math 1 1)])]])
+          [
+            .return_ 0x0300
+              (.list
+                [
+                  .prim .mul [.call n%"ItemAt" [.var n%"box", .lit (.math 1 1)], .var n%"ratio"],
+                  .call n%"ItemAt" [.var n%"box", .lit (.math 1 1)]])] [],
+        .return_ 0x04 (.list [.call n%"ItemAt" [.var n%"box", .lit (.math 0 1)], .var n%"height"])] }
+
+def «IsAnAutomaticSize» : Alg :=
+  { id := n%"IsAnAutomaticSize",
+    clause := n%"Sizing",
+    params := [{ name := n%"value" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01
+          (.isOneOf (.var n%"value")
+            [
+              .lit (.enum n%"auto"),
+              .lit (.enum n%"stretch"),
+              .lit (.enum n%"min-content"),
+              .lit (.enum n%"max-content"),
+              .lit (.enum n%"fit-content")]) [.return_ 0x0100 (.lit (.bool true))]
+          [.return_ 0x0100 (.lit (.bool false))],
+        .return_ 0x02 (.lit (.enum n%"unused"))] }
 
 def «IsRenderingDisabled» : Alg :=
   { id := n%"IsRenderingDisabled",
@@ -1638,17 +1806,24 @@ def «ThePictureOf» : Alg :=
         .let_ 0x01 n%"image" (.call n%"TheImageOf" [.var n%"element"]),
         .if_ 0x02 (.is (.var n%"image") (.lit (.enum n%"none")))
           [.return_ 0x0200 (.lit (.enum n%"none"))] [],
-        .let_ 0x03 n%"url"
-          (.call n%"TheAbsoluteURLOf" [.call n%"TheURLReferenceAttributeOf" [.var n%"element"]]),
+        .let_ 0x03 n%"rectangle"
+          (.call n%"TheImageRenderingRectangleOf" [.var n%"element", .var n%"image"]),
         .return_ 0x04
           (.record n%"Record"
-            [n%"kind", n%"image", n%"rectangle", n%"clips", n%"view", n%"resampling", n%"system"]
+            [
+              n%"kind",
+              n%"image",
+              n%"contents",
+              n%"rectangle",
+              n%"clips",
+              n%"resampling",
+              n%"system"]
             [
               .lit (.enum n%"image"),
               .var n%"image",
-              .call n%"TheImageRenderingRectangleOf" [.var n%"element", .var n%"image"],
+              .call n%"TheContentsOfAnImage" [.var n%"image", .var n%"rectangle"],
+              .var n%"rectangle",
               .call n%"TheClipsOfAnImage" [.var n%"element", .var n%"image"],
-              .call n%"TheViewOfAnEmbeddedImage" [.var n%"url", .var n%"image"],
               .call n%"TheResamplingOf" [.var n%"element"],
               .call n%"TheUserCoordinateSystemOf" [.var n%"element"]])] }
 
@@ -1738,10 +1913,7 @@ def «TheColorAt» : Alg :=
         .if_ 0x09 (.is (.var n%"kind") (.lit (.enum n%"painted")))
           [
             .let_ 0x0901 n%"place"
-              (.call n%"InTheSystemBefore"
-                [
-                  .call n%"TheUserCoordinateSystemOf" [.field (.var n%"layer") n%"element"],
-                  .var n%"point"]),
+              (.call n%"InTheSystemBefore" [.field (.var n%"layer") n%"system", .var n%"point"]),
             .if_ 0x0902
               (.is (.call n%"IsInTheShape" [.field (.var n%"layer") n%"shape", .var n%"place"])
                 (.lit (.bool false)))
@@ -1926,13 +2098,7 @@ def «TheColorOfAnImageAt» : Alg :=
                   .field (.var n%"box") n%"height"]]),
         .return_ 0x05
           (.call n%"TheRGBASampleOf"
-            [
-              .call n%"TheSampleOfAnImage"
-                [
-                  .field (.var n%"picture") n%"image",
-                  .field (.var n%"picture") n%"view",
-                  .var n%"part",
-                  .field (.var n%"picture") n%"resampling"]])] }
+            [.call n%"TheSampleOfAnImage" [.var n%"picture", .var n%"part"]])] }
 
 def «IsInATextPathInError» : Alg :=
   { id := n%"IsInATextPathInError",
@@ -2029,13 +2195,25 @@ def «ThePaintedOver» : Alg :=
                       .lit (.math 1 1),
                       .lit (.math 0 1),
                       .lit (.math 0 1)]])] [],
-        .if_ 0x06
+        .if_ 0x06 (.is (.var n%"kind") (.lit (.enum n%"transformed")))
+          [
+            .let_ 0x0601 n%"transformed"
+              (.record n%"Record" [n%"kind", n%"layer", n%"matrix"]
+                [
+                  .lit (.enum n%"transformed"),
+                  .call n%"ThePaintedOver"
+                    [.field (.var n%"layer") n%"layer", .call n%"TheTransparentBackdrop" []],
+                  .field (.var n%"layer") n%"matrix"]),
+            .return_ 0x0602
+              (.record n%"Record" [n%"kind", n%"layer", n%"backdrop"]
+                [.lit (.enum n%"over"), .var n%"transformed", .var n%"backdrop"])] [],
+        .if_ 0x07
           (.and
             [
               .is (.var n%"kind") (.lit (.enum n%"clipped")),
               .is (.field (.field (.var n%"layer") n%"layer") n%"kind") (.lit (.enum n%"group"))])
           [
-            .let_ 0x0601 n%"clipped"
+            .let_ 0x0701 n%"clipped"
               (.record n%"Record" [n%"kind", n%"layer", n%"shape", n%"system"]
                 [
                   .lit (.enum n%"clipped"),
@@ -2043,10 +2221,10 @@ def «ThePaintedOver» : Alg :=
                     [.field (.var n%"layer") n%"layer", .call n%"TheTransparentBackdrop" []],
                   .field (.var n%"layer") n%"shape",
                   .field (.var n%"layer") n%"system"]),
-            .return_ 0x0602
+            .return_ 0x0702
               (.record n%"Record" [n%"kind", n%"layer", n%"backdrop"]
                 [.lit (.enum n%"over"), .var n%"clipped", .var n%"backdrop"])] [],
-        .return_ 0x07
+        .return_ 0x08
           (.record n%"Record" [n%"kind", n%"layer", n%"backdrop"]
             [.lit (.enum n%"over"), .var n%"layer", .var n%"backdrop"])] }
 
@@ -2073,6 +2251,7 @@ def «PaintedInside» : Alg :=
                   n%"paint",
                   n%"opacity",
                   n%"element",
+                  n%"system",
                   n%"is smooth",
                   n%"is hinted"]
                 [
@@ -2081,6 +2260,7 @@ def «PaintedInside» : Alg :=
                   .var n%"paint",
                   .var n%"opacity",
                   .var n%"element",
+                  .call n%"TheUserCoordinateSystemOf" [.var n%"element"],
                   .call n%"AreEdgesSmoothed" [.var n%"element"],
                   .call n%"AreGlyphsHinted" [.var n%"element"]],
               .var n%"canvas"])] }

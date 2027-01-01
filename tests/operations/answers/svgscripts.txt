@@ -1,0 +1,198 @@
+[a script]
+= 1
+[a script runs once]
+= 1
+[a clone of a script that ran]
+= 1
+[a script that is in no document]
+= in none 1
+[a script without text gets some]
+= empty 1
+[a script gets its text in two parts]
+= 1 2
+[a script in an svg]
+= 1
+[a script in an svg that is put in]
+= before 1 2
+[a script in defs]
+= 1
+[a script in a switch]
+= 1
+[a script in a script]
+= 1 2  (chromium, webkit)
+= 2 1  (firefox)
+[only the text of its children counts]
+= 1 4
+[the type ""]
+= 1
+[the type "text/javascript"]
+= 1
+[the type " TEXT/JavaScript "]
+= 1
+[the type "text/javascript;charset=utf-8"]
+= 
+[the type "application/ecmascript"]
+= 1
+[the type "text/ecmascript"]
+= 1
+[the type "application/javascript"]
+= 1
+[the type "application/x-javascript"]
+= 1
+[the type "text/jscript"]
+= 1
+[the type "application/json"]
+= 
+[the type "javascript"]
+= 
+[the type "text/plain"]
+= 
+[the type "module "]
+= 
+[attributes that say nothing here]
+= 1 2 3 4 5 6
+[the type changes after it was put in]
+= changed 1
+[the script that runs]
+= own script
+[the script that runs, by its interface]
+= true
+[a script with an error and one behind it]
+= 1 error 2
+[what this is]
+= true
+[a variable of two scripts]
+= 5*2
+[a file]
+= put,2 | put,2  (chromium, webkit)
+= put,1,2 | put,1,2  (firefox)
+[a file by xlink]
+= put,2 | put,2
+[a file by both]
+= put,2 | put,2
+[a file by src]
+= 1,put | 1,put
+[a file by an empty reference]
+= put | put
+[a file that isn't there]
+= put | put
+[a file of another type]
+= put,2 | put,2
+[a module]
+= put,1,undefined | put,1,undefined
+[href that comes later]
+= put | put,2 | put,2
+[load and error of a file]
+= 2,load | 2,load
+[load of one with text]
+= 1 | 1
+[type of one without attributes]
+= ""
+[href of one without attributes]
+= {}
+[crossOrigin of one without attributes]
+= undefined  (chromium)
+= null  (firefox, webkit)
+[crossorigin=""]
+= undefined  (chromium)
+= "anonymous"  (firefox, webkit)
+[crossorigin="anonymous"]
+= undefined  (chromium)
+= "anonymous"  (firefox, webkit)
+[crossorigin="use-credentials"]
+= undefined  (chromium)
+= "use-credentials"  (firefox, webkit)
+[crossorigin="USE-CREDENTIALS"]
+= undefined  (chromium)
+= "use-credentials"  (firefox, webkit)
+[crossorigin="x"]
+= undefined  (chromium)
+= "anonymous"  (firefox, webkit)
+[crossOrigin is set]
+= [null,"use-credentials",null,"x",null,"",null,null]  (chromium)
+= ["use-credentials","use-credentials","x","anonymous","","anonymous",null,null]  (firefox, webkit)
+[type is set]
+= x*2
+[onclick]
+= click rect
+[onclick as a property]
+= function 1 onclick 2 heard.push(1)
+[onclick with an error in its text]
+= error   (chromium, firefox)
+= error  error  (webkit)
+[onclick that answers false]
+= false
+[onbegin of a rect]
+= false true
+[onclick of a rect, an svg and a set]
+= true,true,true
+[onload of a rect, an svg and a set]
+= true,true,true
+[onfocusin of a rect, an svg and a set]
+= false,false,false  (chromium, firefox)
+= true,true,true  (webkit)
+[onactivate of a rect, an svg and a set]
+= false,false,false
+[onbegin of a rect, an svg and a set]
+= false,false,true
+[onend of a rect, an svg and a set]
+= false,false,true
+[onrepeat of a rect, an svg and a set]
+= false,false,true
+[onblur of a rect, an svg and a set]
+= true,true,true
+[onscroll of a rect, an svg and a set]
+= true,true,true
+[onhashchange of a rect, an svg and a set]
+= false,false,false
+[onbeforeunload of a rect, an svg and a set]
+= false,false,false
+[oncopy of a rect, an svg and a set]
+= true,true,true
+[onfocusout of a rect, an svg and a set]
+= false,false,false  (chromium, firefox)
+= true,true,true  (webkit)
+[onzoom of a rect, an svg and a set]
+= false,false,false
+[onunload of a rect, an svg and a set]
+= false,false,false
+[onresize of a rect, an svg and a set]
+= true,true,true
+[onabort of a rect, an svg and a set]
+= true,true,true
+[onerror of a rect, an svg and a set]
+= true,true,true
+[onload of an svg]
+= false function false svg  (chromium, webkit)
+= true object  (firefox)
+[onhashchange of an svg]
+= true*2
+[onerror of an svg]
+= false*2 true  (chromium)
+= false true false  (firefox, webkit)
+[onblur of an svg]
+= true svg  (chromium, webkit)
+= true  (firefox)
+[onresize of an svg]
+= false   (chromium)
+= true svg  (firefox, webkit)
+[a script in what a use shows]
+= 1 there
+[the members of a script]
+= async,nonce,type,href  (chromium)
+= async,defer,referrerPolicy,fetchPriority,nonce,crossOrigin,type,href  (firefox)
+= async,referrerPolicy,nonce,crossOrigin,type,href  (webkit)
+[a file with language]
+= put,2 | put,2
+[a file with nomodule]
+= put,2 | put,2
+[a file with event]
+= put,2 | put,2
+[a file with charset]
+= put,2 | put,2
+[a file with defer]
+= put,2 | put,2
+[a file with async]
+= put,2 | put,2
+[the handlers of a window on an svg]
+= 

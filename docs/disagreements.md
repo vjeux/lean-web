@@ -1442,7 +1442,7 @@ What the browsers do otherwise than the text of Oct 6 2026. Chromium 159.0.8154.
 | – | `context-fill` in a `use` is the fill of the `use` (§13.2; context-fill of a use) | as the text says | black | as the text says | |
 | – | A gradient in `objectBoundingBox` units isn't rendered on a line, and the color behind `url()` counts (§8.11; gradient on a box without height) | as the text says | paints the gradient | as the text says | |
 | – | A marker can be used whether an ancestor has `display: none` or not (§13.7.4; marker display none) | as the text says | isn't drawn | as the text says | |
-| – | `#xywh=0,0,10,10` in the address of an `image` shows that part of the picture (§16.3.1; media fragment) | as the text says | shows the whole picture | as the text says | |
+| – | `#xywh=0,0,10,10` in the address of an `image` shows that part of the picture (§16.3.1; media fragment) | shows the whole picture | as the text says | shows the whole picture | |
 | – | The first color of a radial gradient is at the edge of the circle that `fr` gives (§14.2.3.1; radial fr) | as the text says | another color in the middle | as the text says | |
 | – | A negative `r` is an error (§14.2.3.1; radial r < 0) | the last color everywhere | as if `r` wasn't given | the last color everywhere | |
 | – | Style rules match the original where it stands, and not the `use` (§5.5.3; style of a use) | as the text says | as the text says | a rule for the ancestors of the original matches in the copy only | |
@@ -1475,7 +1475,7 @@ What the browsers do otherwise than the text of Oct 6 2026. Chromium 159.0.8154.
 | – | What is left is the box of “the intersection of _box_ and the clipping path” (§8.10; a box clipped by a triangle): 4, 4, 2, 2 of a square of 6 at (4, 4) and a triangle that covers its corner | 4, 4, 6, 6 | 4, 4, 6, 6, with the triangle's box | 4, 4, 6, 6 | |
 | – | An `overflow` that isn't `visible` cuts it off too (§8.10; a box of overflow that is hidden) | 1, 1, 9, 9 of a viewport of 3 by 3 | the same | the same | |
 | – | `getBBox({ markers: true })` has the markers (§8.10; a box with its markers) | the box of the fill | as the text says | the box of the fill | |
-| – | The boxes of `defs`, a hidden group and a `symbol`, by the example of §8.10 ([the page](spec-issues/box-of-a-hidden-container.md)) | that of the children for each | 0, 0, 0, 0 for each, and for a `rect` in a hidden group | 0, 0, 0, 0 for each | |
+| – | `defs`, a hidden group, a `symbol` and a group in one of them have an empty box, and a `rect` in one has its own, as web-platform-tests has it (§8.10, [the page](spec-issues/box-of-a-hidden-container.md); `operations/boxes`, the box of defs, of a hidden group, of a symbol, of a rect in a hidden group, of a use in a hidden group, of a group in a clipPath and five more). A group in a `clipPath`, a `mask`, a `pattern` or a `marker` has the box of its children here | that of the children for each | empty for all of them, also for a `rect` or a `use` in one | empty for `defs`, a hidden group and a `symbol`, and that of the children for a group in one | |
 | – | `getPointAtLength(10)` of `M0 0H10M20 20V30` is the end of the first line (§4.4.3) | as the text says | 20, 20 | as the text says | |
 | – | A `rect` or a `circle` without a size has a point at 0, where its path begins (§4.4.3; the point at 0 of \<circle cx="3" cy="4"/> and three more) | an InvalidStateError, unless one side has a length | an InvalidStateError | 0, 0 | |
 | – | `getTotalLength` of an ellipse with radii of 3 and 2 is 15.8654 (§4.4.3) | 15.4627 | 15.8660 | 15.8678 | |
@@ -1554,6 +1554,51 @@ What the browsers do otherwise than the text of Oct 6 2026. Chromium 159.0.8154.
 | – | A pointer finds a text where its `clip-path` doesn't cut it off (§15.6; `operations/textpictures`, pointers in a clipped text) | as the text says | as the text says | finds it nowhere | |
 | – | The lists of `x`, `y`, `dx`, `dy` and `rotate` count Unicode code points, and the methods code units (§11.1.1; `operations/svgtext`, letters beyond one code unit, and the same, turned) | as the text says | the lists count code units, too | as the text says | |
 | – | `selectSubString` selects the characters, also those in a `tspan` ([the page](spec-issues/svg-select-sub-string.md); `operations/svgtext`, a part of a text with a tspan, selected) | as the page says | selects nothing beyond the first text node, and the end of that node for what begins in a `tspan` | as the page says | |
+| – | `#xywh=2,0,3,1` and `#t=3` in the address of a drawing select a part of it and a moment (§16.3.2; `operations/views`, xywh and 13 more, a time and seven more, a square part and two more) | do nothing | as the text says. A time counts in an `image`, and not in HTML's `img` | do nothing | |
+| – | The `transform` of a view counts in the system that its `viewBox` makes (§16.3.2, and `svg/linking/reftests/svgview-transform.html` of web-platform-tests; svgView with a scale, with a matrix, with a rotation, with a transform and a viewBox and four more) | as the text says | turns and scales around the middle of the drawing | as the text says | |
+| – | “each type may only occur at most one time in a correctly formed SVGViewSpec”, and nothing but times stands behind it (§16.3.2; svgView with two of a kind, with zoomAndPan, twice, with something behind it, with something else behind it, xywh behind svgView) | the last one of a kind counts, and what stands behind it is left out | as the text says | as Chromium | |
+| – | `viewTarget(…)` of SVG 1.1 is no part of a view any longer (§16.3.2; svgView with viewTarget) | takes it | as the text says | takes it | |
+| – | No space stands beside the parentheses of a view and its semicolons ([the page](spec-issues/svg-fragment-identifiers.md); svgView with spaces around, with spaces around a semicolon) | takes them | as web-platform-tests says | as web-platform-tests says | |
+| – | `&` separates the parts of an identifier, so an ID that has one is no name of a view (§16.3.2; a view with an ampersand in its name, in percent signs) | shows the view | as the text says | shows the view | |
+| – | An identifier is decoded once: `#%2576` is the ID `%76` (§16.1.7.4; a view with a name that isn't decoded) | finds no view | as the text says | as the text says | |
+| – | What begins with `svgView(` is a view, for no name of XML has a parenthesis (§16.3.2; svgView and an element of that name) | as the text says | shows the element with this ID | as the text says | |
+| – | The root of a drawing in an `image` has a `preserveAspectRatio` of `none`, whatever its attribute says (§12.3), so a view or a `viewBox` of another ratio than the picture is stretched (a square view and five more, a view with nothing, a view with a viewBox that is none; `operations/embedded`, a root with a viewBox of another ratio and two more) | takes the root's own | keeps the ratio, in the middle, also for a root with `none` | as the text says | |
+| – | The `preserveAspectRatio` of a view counts (§16.3.2; a square view at the left, a square view that is sliced, that is stretched, in the address, stretched) | as the text says | keeps the ratio, in the middle | stretches the drawing | |
+| – | A view gives the picture its ratio when the root has no size (§8.12: “let viewbox be the viewbox defined by the active SVG View”; a square view of a root without a size and two more, xywh in percent of a root without a size) | the picture fills the `image` | the picture fills the `image` | that of the root's own `viewBox` counts | |
+| – | The `preserveAspectRatio` of an `image` fits a drawing into it (§12.3; `operations/embedded`, xMinYMin meet in a high box and 29 more, a root with a viewBox alone, and its aspect ratio, and slice outside) | does nothing where the root has a `viewBox`: the root's own counts | as the text says | as the text says | |
+| – | The same for a root without a `viewBox` (xMinYMin meet without a viewBox and four more, a picture with a size in percent, a picture with a percentage inside) | the picture fills the `image` | the picture fills the `image` | as the text says | |
+| – | `width="auto"` of an `image` is its natural size (§12.2; a picture with a width that is auto, with both auto) | shows nothing | as the text says | as the text says | |
+| – | “If user-lang is an ASCII case-insensitive prefix of tag” and a hyphen follows, `systemLanguage` is true: a user of `en` sees `en-GB` (§5.6.5; `operations/switches`, systemLanguage="en-GB" and five more, each in a `switch` too) | as the text says | only the user's own languages and the prefixes of them | as the text says | |
+| – | A `switch` shows the first child whose attributes are true (§5.6.3; a switch with the best of several languages behind a good one) | as the text says | the child whose language the user prefers | as the text says | |
+| – | Every child of a `switch` but `script` and `style` is asked, also one that is never shown (§5.6.3; a switch with a title first and five more) | as the text says | goes on to the next one that can be shown | as the text says | |
+| – | “The ‘switch’ element does not affect the processing of ‘script’ and ‘style’ elements” (§5.6.3; a switch with a style first, with a script first) | takes it, and shows nothing | as the text says | takes it, and shows nothing | |
+| – | A change of the attributes or of the children of a `switch` counts at once (§5.6.3; a language that changes, that goes, that comes, a child that goes, that comes, an extension that a list gets) | hides what it hides, and shows no other child instead | as the text says | as Chromium, and a child whose language becomes right is shown beside the one before | |
+| – | `systemLanguage=""` is false, also when a program emptied the list (§5.6.5; a language that a list loses) | as the text says | as the text says | shows the element | |
+| – | What a `switch` leaves out is not displayed, so its box is empty ([the page](spec-issues/box-of-a-hidden-container.md); the box of one that a switch leaves out) | as web-platform-tests has it for `display: none` | the box of the shape | as web-platform-tests has it | |
+| – | `requiredExtensions=""` is a list without an item (§5.6.4; the list of requiredExtensions="", " ") | as the text says | one empty item for the empty text | one empty item for both | |
+| – | A list that is emptied leaves an empty attribute (§4.3.5; the attribute after the list is empty, an extension that is put in, and the list that is emptied) | takes the attribute out | as the text says | as the text says, but for an attribute that only the list would have made and that nobody has read: there is none | |
+| – | An empty text can be an item of a list of strings (§4.5.4; an empty item that is put in, taken out and put in again) | as the text says | a SyntaxError | as the text says | |
+| – | `href.baseVal` of an `a` that has only `xlink:href` sets that one (§4.6.7; `operations/links`, href set on one by xlink) | as the text says | sets both | sets `href` | |
+| – | `ping` of an `a` (§16.4.1; the attributes of one without any, of one with all, ping is set) | as the text says | as the text says | has none | |
+| – | A link in a link is shown, as every `a` in an `a` (§16.2; a link in a link) | shows nothing of it | as the text says | shows nothing of it | |
+| – | A file counts, and not the text of the same `script` (HTML §4.12.1.1, for “A ‘script’ element is equivalent to the ‘script’ element in HTML”, §15.9; `operations/svgscripts`, a file) | as the text says | with `href` it runs both, the file last, and with `xlink:href` the file alone | as the text says | |
+| – | Scripts run in the order of the tree (HTML §4.12.1.1; a script in a script) | as the text says | the inner one first | as the text says | |
+| – | `crossOrigin` of a `script` (§15.10.1; crossOrigin of one without attributes and six more) | has none | as the text says | as the text says | |
+| – | `onload` and `onblur` of an `svg` are its own (§15.8; onload of an svg, onblur of an svg) | as the text says | those of the window | as the text says | |
+| – | `onerror` and `onresize` of an `svg` are its own (§15.8; onerror of an svg, onresize of an svg) | those of the window | as the text says | as the text says | |
+| – | No element has `onfocusin` or `onfocusout` (§15.8; onfocusin of a rect, an svg and a set, onfocusout of a rect, an svg and a set) | as the text says | as the text says | has both | |
+| – | A mistake in the text of a handler is reported once (HTML §8.1.8.1; onclick with an error in its text) | as the text says | as the text says | twice | |
+| – | `ownerSVGElement` and `viewportElement` say where an element stands, and not where it is shown (§4.4.1; `operations/svginterfaces`, the svg and the viewport of q and u) | the `symbol` is a viewport, and an `svg` in a `foreignObject` has the one around it | as the text says | as Chromium | |
+| – | A negative size is wrong, so `baseVal` is the initial value (§4.3.5, §7.8; an svg in an svg with what is none, and a use, an image and a foreignObject) | -3 | as the text says | as the text says, but -3 for a `foreignObject` | |
+| – | `orient` of an `SVGMarkerElement` is a string (§13.12.1; orient="auto" and eleven more) | has none | has none | as the text says | |
+| – | `orientType` can be set to 3 and is 3 for `auto-start-reverse` (§13.12.1; orientType is set, orient="auto-start-reverse") | 0, and can't be set | as the text says | as the text says | |
+| – | An angle is read by CSS's syntax: `1turn` and `1DEG` are some, and the empty text is none (§4.5.3; an angle of "1turn", "1DEG", "") | takes only `deg`, `grad` and `rad` in small letters | as the text says | takes the empty text for 0 | |
+| – | Two numbers of a list stand with a space between them (§4.3.5; orderX of \<feConvolveMatrix order="3 4"/> is set) | as the text says | with a comma and a space | with a comma and a space | |
+| – | `preserveAspectRatio` keeps `meet` and `slice` also beside `none` (§8.7, §8.14.4; preserveAspectRatio is set, preserveAspectRatio="none slice") | forgets `slice` when it reads `none slice` | writes `none` alone | as Chromium | |
+| – | `initialize` takes the object itself into the list, unless it belongs to another one (§4.5.4; a list of lengths begins anew) | takes a copy | as the text says | as the text says | |
+| – | `valueAsString` takes a number or a length, with white space around it (§4.5.2; a length of " 1 ", of "calc(1px + 2px)", of "calc(1em + 1px)", of "calc(10%)") | takes `calc()` too | takes no white space | as the text says | |
+| – | A unit keeps its letters in `valueAsString` (§4.5.2; a length of "1q") | as the text says | as the text says | `1Q` | |
+| – | `convertToSpecifiedUnits` of a length that is a `calc()` can't know its value, so it is 0 (§4.5.2; width calc(1px + 2px) converted to 1 and four more) | 3 pixels | as the text says | as the text says | |
 
 ## CSS Masking 1
 
@@ -1785,6 +1830,9 @@ What the browsers still have of what SVG 2 left out. The same three ran `tests/p
 | – | The address of a picture can end in `#svgView(viewBox(0,0,2,2);transform(translate(9)))`, and both count (§17.3.2; `old-files`) | as the text says | leaves out the `transform` | not asked | |
 | – | `#svgView(viewTarget(r);viewBox(0,0,2,2))` shows the part (§17.3.2; `old-files-again`) | as the text says | takes the whole for wrong | as the text says | |
 | – | `zoomAndPan` of an `svg` can't be set to 0 (§4.5.29; `svg-fonts`, set to 0) | takes 0, and writes `disable` | a RangeError | a NoModificationAllowedError, also for 1 and 2 | |
+| – | `currentView` has the texts of the view that is shown (§5.11.2, §17.3.2; `operations/viewspec`, the view of an svg and three more) | has none | has none | has it, with the initial values whatever the `svg` has | |
+| – | `zoomAndPan` set to 1 or 2 writes the attribute (§4.5.29; `operations/viewspec`, zoomAndPan is set) | writes the word and answers 0 | as the text says | a NoModificationAllowedError for every number | |
+| – | `zoomAndPan` of an attribute with an unknown word is 0 (§4.5.29; zoomAndPan) | as the text says | 2, as for `magnify` | as the text says | |
 
 ## SVG Animations 2, SMIL Animation
 
@@ -1946,6 +1994,13 @@ What the browsers do otherwise than the text of Dec 14 2026 and the Recommendati
 ## SVG Paths
 
 What the browsers do otherwise than the Working Draft of July 9 2015: `getPathData`, `setPathData` and `getPathSegmentAtLength` (§7) are in Firefox 162.0.2 only. Its segments are objects of an interface and not dictionaries. Seen on Dec 30 and 31 2026 with `tests/profiles/svg/path-data` and `newer-texts`.
+
+| Case | What the text says | Chromium | Firefox | WebKit | Not yet here |
+|---|---|---|---|---|---|
+| – | An arc without a radius is a line, also in the base set of commands (§4.10, and `svg/path/interfaces/SVGPathSegment.svg` of web-platform-tests; `operations/pathdata`, getPathData of M0 0A0 5 0 0 1 10 0, normalized) | – | a curve whose two points are in the middle | – | |
+| – | “The distance shall be clamped to the range [0, total-length-of-path]”, so beyond the end it is the last segment (§7.3; getPathSegmentAtLength 25 of M0 0H10V10, 100 of M0 0C0 10 10 10 10 0L20 0) | – | *null* | – | |
+| – | `setPathData` takes segments (§7.2), and an object of a program is none (setPathData with objects that are no segments) | – | takes each object with `type` and `values` | – | |
+| – | `values` of a segment is a frozen array (Web IDL §2.13.35, for the `FrozenArray<float>` that the draft after this text has; the values of a segment) | – | an array that can be changed | – | |
 
 ## WebAssembly, its text format
 

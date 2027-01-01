@@ -904,24 +904,37 @@ def «TheKindOfTheViewOf» : Alg :=
               .not (.is (.var n%"element") (.call n%"DocumentElement" [.var n%"document"])),
               .is (.field (.var n%"document") n%"URL") (.lit .null)])
           [.return_ 0x0200 (.lit (.enum n%"standard"))] [],
-        .let_ 0x03 n%"fragment" (.field (.field (.var n%"document") n%"URL") n%"fragment"),
-        .if_ 0x04
+        .return_ 0x03
+          (.call n%"TheKindOfTheViewFor"
+            [.var n%"document", .field (.field (.var n%"document") n%"URL") n%"fragment"])] }
+
+def «TheKindOfTheViewFor» : Alg :=
+  { id := n%"TheKindOfTheViewFor",
+    clause := n%"InterfaceSVGSVGElement",
+    params := [{ name := n%"document" }, { name := n%"fragment" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01
           (.or [.is (.var n%"fragment") (.lit .null), .is (.var n%"fragment") (.lit (.string u%""))])
+          [.return_ 0x0100 (.lit (.enum n%"standard"))] [],
+        .let_ 0x02 n%"form"
+          (.call n%"TheFormOfAFragmentIdentifier"
+            [.call n%"DecodedFragment" [.var n%"fragment"], .var n%"document"]),
+        .if_ 0x03 (.is (.var n%"form") (.lit (.enum n%"SVG view specification")))
+          [.return_ 0x0300 (.lit (.enum n%"specification"))] [],
+        .if_ 0x04
+          (.isOneOf (.var n%"form") [.lit (.enum n%"space segment"), .lit (.enum n%"time segment")])
           [.return_ 0x0400 (.lit (.enum n%"standard"))] [],
-        .let_ 0x05 n%"form" (.call n%"TheFormOfAFragmentIdentifier" [.var n%"fragment"]),
-        .if_ 0x06 (.is (.var n%"form") (.lit (.enum n%"SVG view specification")))
-          [.return_ 0x0600 (.lit (.enum n%"specification"))] [],
-        .if_ 0x07 (.is (.var n%"form") (.lit (.enum n%"media fragment")))
-          [.return_ 0x0700 (.lit (.enum n%"standard"))] [],
-        .let_ 0x08 n%"target"
+        .let_ 0x05 n%"target"
           (.call n%"TheElementWithTheID"
             [.var n%"document", .call n%"DecodedFragment" [.var n%"fragment"]]),
-        .if_ 0x09 (.is (.var n%"target") (.lit .null)) [.return_ 0x0900 (.lit (.enum n%"standard"))]
+        .if_ 0x06 (.is (.var n%"target") (.lit .null)) [.return_ 0x0600 (.lit (.enum n%"standard"))]
           [],
-        .if_ 0x0A
+        .if_ 0x07
           (.is (.call n%"IsAnSVGElementNamed" [.var n%"target", .lit (.string u%"view")])
-            (.lit (.bool true))) [.return_ 0x0A00 (.lit (.enum n%"view element"))] [],
-        .return_ 0x0B (.lit (.enum n%"another element"))] }
+            (.lit (.bool true))) [.return_ 0x0700 (.lit (.enum n%"view element"))] [],
+        .return_ 0x08 (.lit (.enum n%"another element"))] }
 
 def «get SVGSVGElement.currentView» : Alg :=
   { id := n%"get SVGSVGElement.currentView",
@@ -1027,7 +1040,8 @@ def «TheViewShownBy» : Alg :=
           (.call n%"TheViewOfASpecification"
             [
               .var n%"element",
-              .field (.field (.field (.var n%"element") n%"node document") n%"url") n%"fragment"])] }
+              .call n%"DecodedFragment"
+                [.field (.field (.field (.var n%"element") n%"node document") n%"URL") n%"fragment"]])] }
 
 def «TheTargetOfTheLinkInto» : Alg :=
   { id := n%"TheTargetOfTheLinkInto",

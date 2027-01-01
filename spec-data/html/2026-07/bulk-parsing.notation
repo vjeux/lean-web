@@ -130,7 +130,7 @@ clause concept-get-xml-encoding-when-sniffing: When the prescan a byte stream to
     let encodingEndPosition = ThePositionOfTheBytes(encodingPosition.[[stream]], « quoteMark », encodingPosition.[[index]]); if encodingEndPosition is -1 then return ~failure~
     let potentialEncoding = BytesBetween(encodingPosition.[[stream]], encodingPosition.[[index]], encodingEndPosition)
     if some byte in potentialEncoding satisfies (byte <= 0x20) then return ~failure~
-    let encoding = GetAnEncoding(IsomorphicDecode(potentialEncoding))
+    let encoding = GetAnEncoding(IsomorphicDecode(ByteSequenceOf(potentialEncoding)))
     if IsUTF16BEOrLE(encoding) is true then set encoding = ~UTF-8~
     return encoding
 

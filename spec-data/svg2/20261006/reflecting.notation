@@ -127,9 +127,10 @@ helper TermReserialize: the value of the baseVal member of _value_
     if kept is null then return TheCurrentNonAnimatedValueOf(animated.[[reflected attribute]])
     return kept
 
-helper TermSynchronize: “update the object's value to be the base value of the reflected content attribute”: the value of an `SVGAngle` is an angle or a number (§4.6.4), so for `orient` with a keyword it is 0, and an `SVGLength` for `auto` is 0 too
+helper TermSynchronize: “update the object's value to be the base value of the reflected content attribute”: the value of an `SVGAngle` is an angle or a number (§4.6.4), so for `orient` with a keyword it is 0. An `SVGLength` for `auto` is 0 too, and 100% for the size of an `svg`, for which “a computed style of auto is treated equivalent to 100%” (§5.1.4)
 
-  operation TheValueForAnObject(value)
+  operation TheValueForAnObject(value, attribute)
+    if value is one of (~auto~, "auto") and IsAnSVGElementNamed(attribute.[[element]], "svg") is true then return ACSSPercentage(100)
     if value is a String or value is one of (~auto~, ~none~) then return ACSSNumber(0)
     return value
 

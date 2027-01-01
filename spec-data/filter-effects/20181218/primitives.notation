@@ -256,7 +256,7 @@ prose feImageElement: If the href references a stand-alone image resource such a
     let ratio = TheAspectRatioOfAnImage(image)
     let box = subregion
     if ratio is not ~none~ then set box = FittedRectangle(ratio, subregion, given.[[align]], given.[[meetOrSlice]])
-    return Record { [[kind]]: ~image~, [[image]]: image, [[rectangle]]: box, [[clips]]: « subregion », [[view]]: ~none~, [[resampling]]: TheResamplingOf(element), [[system]]: Matrix2D(1, 0, 0, 1, 0, 0) }
+    return Record { [[kind]]: ~image~, [[image]]: image, [[contents]]: TheContentsOfAnImage(image, box), [[rectangle]]: box, [[clips]]: « subregion », [[resampling]]: TheResamplingOf(element), [[system]]: Matrix2D(1, 0, 0, 1, 0, 0) }
 
 helper feImageElement: “rendered according to the behavior of the use element”: an instance of the element in a tree of its own
 

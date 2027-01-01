@@ -1,0 +1,66 @@
+// The element `script` of SVG (SVG 2, 15.10): when it runs, in which order, and what its attributes say. And the attributes of an element that are scripts (15.9).
+const space = "http://www.w3.org/2000/svg", xlink = "http://www.w3.org/1999/xlink";
+const root = () => { if (document.documentElement === null) document.append(document.createElement("html")); return document.documentElement; };
+const made = (name, attributes = {}, text = "") => { const e = document.createElementNS(space, name); for (const [key, value] of Object.entries(attributes)) if (key === "xlink:href") e.setAttributeNS(xlink, key, value); else e.setAttribute(key, value); if (text !== "") e.textContent = text; return e; };
+const added = [];
+const put = (text, attributes = {}, around = root()) => { const e = made("script", attributes, text); around.append(e); added.push(e); return e; };
+globalThis.heard = [];
+const noting = (body) => () => { heard = []; const then = body(); while (added.length > 0) added.pop().remove(); return then === undefined ? heard.join(" ") : then; };
+test("a script", noting(() => { put("heard.push(1)"); }));
+test("a script runs once", noting(() => { const e = put("heard.push(1)"); root().append(e); }));
+test("a clone of a script that ran", noting(() => { const e = put("heard.push(1)").cloneNode(true); root().append(e); added.push(e); }));
+test("a script that is in no document", noting(() => { const e = made("script", {}, "heard.push(1)"); document.createElement("div").append(e); heard.push("in none"); root().append(e); added.push(e); }));
+test("a script without text gets some", noting(() => { const e = put(""); heard.push("empty"); e.append("heard.push(1)"); }));
+test("a script gets its text in two parts", noting(() => { const e = put(""); e.append("heard.push(1);", "heard.push(2);"); e.append("heard.push(3)"); }));
+test("a script in an svg", noting(() => { const s = made("svg"); root().append(s); added.push(s); put("heard.push(1)", {}, s); }));
+test("a script in an svg that is put in", noting(() => { const s = made("svg"); s.append(made("script", {}, "heard.push(1)"), made("script", {}, "heard.push(2)")); heard.push("before"); root().append(s); added.push(s); }));
+test("a script in defs", noting(() => { const s = made("svg"), d = made("defs"); s.append(d); root().append(s); added.push(s); put("heard.push(1)", {}, d); }));
+test("a script in a switch", noting(() => { const s = made("svg"), d = made("switch"); s.append(d); root().append(s); added.push(s); d.append(made("rect")); put("heard.push(1)", {}, d); }));
+test("a script in a script", noting(() => { const e = made("script", {}, "heard.push(1);"); e.append(made("script", {}, "heard.push(2);")); root().append(e); added.push(e); }));
+test("only the text of its children counts", noting(() => { const e = made("script", {}, "heard.push(1);"); const b = made("tspan"); b.textContent = "heard.push(2);"; e.append(b, document.createComment("heard.push(3);"), "heard.push(4);"); root().append(e); added.push(e); }));
+for (const type of ["", "text/javascript", " TEXT/JavaScript ", "text/javascript;charset=utf-8", "application/ecmascript", "text/ecmascript", "application/javascript", "application/x-javascript", "text/jscript", "application/json", "javascript", "text/plain", "module "]) test(`the type ${JSON.stringify(type)}`, noting(() => { put("heard.push(1)", { type }); }));
+test("attributes that say nothing here", noting(() => { put("heard.push(1)", { language: "vbscript" }); put("heard.push(2)", { nomodule: "" }); put("heard.push(3)", { event: "x", for: "y" }); put("heard.push(4)", { systemLanguage: "de" }); put("heard.push(5)", { requiredExtensions: "x" }); put("heard.push(6)", { display: "none" }); }));
+test("the type changes after it was put in", noting(() => { const e = put("heard.push(1)", { type: "x" }); e.setAttribute("type", "text/javascript"); heard.push("changed"); e.remove(); root().append(e); added.push(e); }));
+test("the script that runs", noting(() => { put("heard.push(document.currentScript?.id, document.currentScript?.localName)", { id: "own" }); }));
+test("the script that runs, by its interface", noting(() => { put("heard.push(document.currentScript instanceof SVGScriptElement)"); }));
+test("a script with an error and one behind it", noting(() => { const listener = (event) => { heard.push("error"); event.preventDefault(); }; addEventListener("error", listener); put("heard.push(1); nothing()"); put("heard.push(2)"); removeEventListener("error", listener); }));
+test("what this is", noting(() => { put("heard.push(this === globalThis)"); }));
+test("a variable of two scripts", noting(() => { put("var ofTheSvg = 5"); put("heard.push(ofTheSvg, globalThis.ofTheSvg)"); }));
+const asked = (name, attributes, text = "heard.push(1)") => test(name, () => { heard = []; return later([() => { put(text, attributes); heard.push("put"); }, () => {}], () => heard.join(",")); });
+asked("a file", { href: "data:text/javascript,heard.push(2)" });
+asked("a file by xlink", { "xlink:href": "data:text/javascript,heard.push(2)" });
+asked("a file by both", { href: "data:text/javascript,heard.push(2)", "xlink:href": "data:text/javascript,heard.push(3)" });
+asked("a file by src", { src: "data:text/javascript,heard.push(2)" });
+asked("a file by an empty reference", { href: "" });
+asked("a file that isn't there", { href: "data:text/javascript;base64,%" });
+asked("a file of another type", { href: "data:text/plain,heard.push(2)" });
+asked("a module", { type: "module" }, "heard.push(1, typeof this)");
+test("href that comes later", () => { heard = []; let e; return later([() => { e = put(""); heard.push("put"); }, () => e.setAttribute("href", "data:text/javascript,heard.push(2)"), () => {}], () => heard.join()); });
+test("load and error of a file", () => { heard = []; return later([() => { const e = made("script", { href: "data:text/javascript,heard.push(2)" }); e.onload = () => heard.push("load"); e.onerror = () => heard.push("error"); root().append(e); added.push(e); }, () => {}], () => heard.join()); });
+test("load of one with text", () => { heard = []; return later([() => { const e = made("script", {}, "heard.push(1)"); e.onload = () => heard.push("load"); e.onerror = () => heard.push("error"); root().append(e); added.push(e); }, () => {}], () => heard.join()); });
+// What its interface says.
+const said = (attributes, name) => { const v = made("script", attributes)[name]; return typeof v === "object" && v !== null ? `{${v.baseVal}}` : v === undefined ? "undefined" : JSON.stringify(v); };
+for (const name of ["type", "href", "crossOrigin"]) test(`${name} of one without attributes`, () => said({}, name));
+for (const value of ["", "anonymous", "use-credentials", "USE-CREDENTIALS", "x"]) test(`crossorigin=${JSON.stringify(value)}`, () => said({ crossorigin: value }, "crossOrigin"));
+test("crossOrigin is set", () => { const e = made("script"), all = []; for (const value of ["use-credentials", "x", "", null]) { e.crossOrigin = value; all.push(e.getAttribute("crossorigin"), e.crossOrigin); } return JSON.stringify(all); });
+test("type is set", () => { const e = made("script"); e.type = "x"; return `${e.getAttribute("type")} ${e.type}`; });
+// Attributes that are scripts.
+const shape = (attributes) => { const s = made("svg"), e = made("rect", attributes); s.append(e); root().append(s); added.push(s); return e; };
+const fire = (e, type) => e.dispatchEvent(new Event(type, { bubbles: true, cancelable: true }));
+test("onclick", noting(() => { fire(shape({ onclick: "heard.push(event.type, this.localName)" }), "click"); }));
+test("onclick as a property", noting(() => { const e = shape({ onclick: "heard.push(1)" }); heard.push(typeof e.onclick, e.onclick.length, e.onclick.name); e.onclick = () => heard.push(2); fire(e, "click"); heard.push(e.getAttribute("onclick")); }));
+test("onclick with an error in its text", noting(() => { const listener = (event) => { heard.push("error"); event.preventDefault(); }; addEventListener("error", listener); const e = shape({ onclick: "(" }); heard.push(e.onclick); fire(e, "click"); removeEventListener("error", listener); }));
+test("onclick that answers false", noting(() => { const e = shape({ onclick: "return false" }); heard.push(fire(e, "click")); }));
+test("onbegin of a rect", noting(() => { const e = shape({ onbegin: "heard.push(1)" }); heard.push("onbegin" in e, e.onbegin === undefined); fire(e, "begin"); fire(e, "beginEvent"); }));
+for (const name of ["onclick", "onload", "onfocusin", "onactivate", "onbegin", "onend", "onrepeat", "onblur", "onscroll", "onhashchange", "onbeforeunload", "oncopy", "onfocusout", "onzoom", "onunload", "onresize", "onabort", "onerror"]) test(`${name} of a rect, an svg and a set`, () => ["rect", "svg", "set"].map((kind) => name in made(kind)).join());
+test("onload of an svg", noting(() => { const s = made("svg", { onload: "heard.push(this === globalThis, this.localName)" }); root().append(s); added.push(s); heard.push(s.onload === globalThis.onload, typeof s.onload); fire(s, "load"); }));
+test("onhashchange of an svg", noting(() => { const s = made("svg", { onhashchange: "heard.push(1)" }); root().append(s); added.push(s); heard.push(s.onhashchange === undefined, globalThis.onhashchange === null); globalThis.onhashchange = null; }));
+test("onerror of an svg", noting(() => { const s = made("svg", { onerror: "heard.push(1)" }); root().append(s); added.push(s); heard.push(s.onerror === globalThis.onerror, globalThis.onerror === null, s.onerror === null); globalThis.onerror = null; }));
+test("onblur of an svg", noting(() => { const s = made("svg", { onblur: "heard.push(this.localName)" }); root().append(s); added.push(s); heard.push(globalThis.onblur === null); fire(s, "blur"); globalThis.onblur = null; }));
+test("onresize of an svg", noting(() => { const s = made("svg", { onresize: "heard.push(this.localName)" }); root().append(s); added.push(s); heard.push(globalThis.onresize === null); fire(s, "resize"); globalThis.onresize = null; }));
+// A tree in a `use` has no script of its own.
+test("a script in what a use shows", noting(() => { const s = made("svg"), g = made("g", { id: "ofAUse" }), u = made("use", { href: "#ofAUse" }); g.append(made("script", {}, "heard.push(1)"), made("rect", { width: "5", height: "5" })); s.append(g, u); root().append(s); added.push(s); heard.push("there"); }));
+// What HTML's `script` has and SVG's has not.
+test("the members of a script", () => ["async", "defer", "referrerPolicy", "noModule", "integrity", "text", "src", "charset", "event", "htmlFor", "fetchPriority", "nonce", "crossOrigin", "type", "href"].filter((name) => name in made("script")).join());
+for (const [name, attributes] of Object.entries({ language: { language: "vbscript" }, nomodule: { nomodule: "" }, event: { event: "x", for: "y" }, charset: { charset: "x" }, defer: { defer: "" }, async: { async: "" } })) asked(`a file with ${name}`, { ...attributes, href: "data:text/javascript,heard.push(2)" });
+test("the handlers of a window on an svg", () => ["onafterprint", "onbeforeprint", "onbeforeunload", "onhashchange", "onlanguagechange", "onmessage", "onmessageerror", "onoffline", "ononline", "onpagehide", "onpageshow", "onpopstate", "onrejectionhandled", "onstorage", "onunhandledrejection", "onunload"].filter((name) => name in made("svg")).join());

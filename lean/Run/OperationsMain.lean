@@ -3,6 +3,7 @@ import Run.ArcsTest
 import Run.AnimatedValuesTest
 import Run.CanvasTextTest
 import Run.IntervalsTest
+import Run.ViewsTest
 import Run.Operations
 import Run.StrokesTest
 import Run.TextPlacesTest
@@ -40,6 +41,12 @@ function later(steps, read) {
   const said = [];
   for (const step of steps) { step(); wait(); said.push(read()); }
   return said.join(' | ');
+}
+function viewed(markup, fragment, width, height) {
+  const root = svg('<svg xmlns=\"http://www.w3.org/2000/svg\"><image/></svg>'), image = root.find('image');
+  for (const one of [root, image]) { one.setAttribute('width', width); one.setAttribute('height', height); }
+  image.setAttribute('href', `data:image/svg+xml,${markup.replaceAll('%', '%25').replaceAll('#', '%23')}${fragment}`);
+  return picture(root, width, height);
 }
 function cascaded(css, markup, name) {
   // CSSOM makes a style sheet of a `style` element, and its steps are not written: the element that has the sheet is one of another name here.
@@ -96,7 +103,8 @@ def posted (o : Outcome) : Protocol.Json :=
   | .error (why, at_) => .obj [("stopped", .str s!"{Run.Interfaces.shown why}, in {" < ".intercalate ((at_.take 4).map Name.toString)}")]
 
 /-- What has to be so of the steps for drawings, by its name: no browser is asked, and Lean isn't either while it builds. -/
-def held : List (String × (Unit → Bool)) := Run.DrawingTest.all ++ Run.StrokesTest.all ++ Run.ArcsTest.all ++ Run.VerticesTest.all ++ Run.IntervalsTest.all ++ Run.CanvasTextTest.all ++ Run.AnimatedValuesTest.all ++ Run.TextPlacesTest.all
+def held : List (String × (Unit → Bool)) := Run.DrawingTest.all ++ Run.StrokesTest.all ++ Run.ArcsTest.all ++ Run.VerticesTest.all ++ Run.IntervalsTest.all ++ Run.CanvasTextTest.all ++ Run.AnimatedValuesTest.all ++ Run.TextPlacesTest.all ++
+  Run.ViewsTest.all
 
 /-- A request `{"held"}` names one of these, and the answer is whether it `holds`. -/
 def held? (j : Protocol.Json) : Except String (Option Protocol.Json) := do

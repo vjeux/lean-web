@@ -1,3 +1,4 @@
+import Images.Bmp.Browser
 import Protocol.Json
 import Run.Interfaces
 import Run.OperationsCss
@@ -51,6 +52,7 @@ def step (id : Name) (params : List Name) (steps : List Step) : Alg :=
 
 /-- The tasks that wait. -/
 def tasks : Expr := .field Host.Test.agentRecord n%"tasks of the shell"
+def files : Expr := .field Host.Test.agentRecord n%"files of the shell"
 
 -- A name is a number of eight bits for each letter.
 set_option exponentiation.threshold 1024 in
@@ -71,6 +73,7 @@ def ownSteps : List Alg := [
     .return_ 10 (var n%"root")],
   /- `wait()`: what happens while a page waits: a frame, which brings the animations of each document up to date, and the tasks that are queued, one after the other. -/
   Host.Test.function n%"Operations.wait" [] [
+    .perform 5 (.call n%"Operations.LetTheFilesArrive" []),
     .forEach 1 n%"document" (.call n%"Operations.TheDocuments" []) [
       .forEach 0x0101 n%"timeline" (at_ n%"document" n%"animation timelines") [.perform 0x010101 (.call n%"SampleTheTimeline" [var n%"timeline"])]],
     .perform 2 (.call n%"PerformAMicrotaskCheckpoint" []),
@@ -81,10 +84,31 @@ def ownSteps : List Alg := [
         .perform 0x030103 (.apply (var n%"steps") []),
         .perform 0x030104 (.call n%"PerformAMicrotaskCheckpoint" [])]] [],
     .return_ 4 (.lit .undefined)],
-  /- There is no network here: what an element refers to in another file is asked for, and never arrives. -/
+  /- There is no network here: what an element refers to in another file is asked for, and never arrives. A `data:` URL has its file in it, which comes when the page waits: the response has what
+  Fetch's §4.4 gives it, and no stream, for all who ask here want its bytes. -/
   step n%"CreateAPotentialCORSRequest" [n%"url", n%"destination", n%"corsAttributeState"] [.return_ 1 (.record n%"request" [n%"URL", n%"destination", n%"client", n%"origin"] [var n%"url", var n%"destination", null, null])],
   step n%"ShouldRequestBeBlockedByContentSecurityPolicy" [n%"request"] [.return_ 1 (.lit (.enum n%"allowed"))],
-  step n%"Operations.Fetch" [n%"request", n%"processRequestBodyChunkLength", n%"processRequestEndOfBody", n%"processEarlyHintsResponse", n%"processResponse", n%"processResponseEndOfBody", n%"processResponseConsumeBody"] [.return_ 1 unused],
+  step n%"Operations.Fetch" [n%"request", n%"processRequestBodyChunkLength", n%"processRequestEndOfBody", n%"processEarlyHintsResponse", n%"processResponse", n%"processResponseEndOfBody", n%"processResponseConsumeBody"] [
+    .if_ 1 (.is (.field (at_ n%"request" n%"URL") n%"scheme") (str u%"data")) [] [.return_ 0x0100 unused],
+    .let_ 2 n%"given" (.call n%"DataURLProcessor" [at_ n%"request" n%"URL"]),
+    .let_ 3 n%"response" (.call n%"ANetworkError" []),
+    .let_ 4 n%"body" null,
+    .if_ 5 (.is (var n%"given") (.lit (.enum n%"failure"))) [] [
+      .set 0x0501 (at_ n%"response" n%"type") (str u%"basic"),
+      .set 0x0502 (at_ n%"response" n%"status") (.lit (.math 200 1)),
+      .set 0x0503 (at_ n%"response" n%"header list") (.list [.list [.call n%"IsomorphicEncode" [str u%"Content-Type"], .call n%"SerializeAMIMETypeToBytes" [at_ n%"given" n%"MIME type"]]]),
+      .set 0x0504 (at_ n%"response" n%"URL list") (.list [at_ n%"request" n%"URL"]),
+      .set 0x0505 (var n%"body") (at_ n%"given" n%"body")],
+    .if_ 6 (.hasField Host.Test.agentRecord n%"files of the shell") [] [.set 0x0600 files (.list [])],
+    .act 7 .append [.record n%"file" [n%"steps", n%"response", n%"body"] [var n%"processResponseConsumeBody", var n%"response", var n%"body"], files],
+    .return_ 8 unused],
+  /- The files that were asked for arrive, and those that they ask for. -/
+  step n%"Operations.LetTheFilesArrive" [] [
+    .if_ 1 (.hasField Host.Test.agentRecord n%"files of the shell") [
+      .while_ 0x0101 (.not (.pred .isEmpty [files])) [
+        .let_ 0x010101 n%"file" (.prim .first [files]),
+        .act 0x010102 .removeFirst [files],
+        .perform 0x010103 (.apply (at_ n%"file" n%"steps") [at_ n%"file" n%"response", at_ n%"file" n%"body"])]] []],
   /- What `navigator.languages` gives in the browsers that answer. -/
   step n%"Operations.TheLanguagePreferencesOfTheUser" [n%"document"] [.return_ 1 (.list [.lit (.string u%"en-US"), .lit (.string u%"en")])],
   /- HTML's tasks wait in one list, whatever their source, until the page waits (`wait()`). Behind each comes a microtask checkpoint (HTML §8.1.7.3). -/
@@ -94,6 +118,12 @@ def ownSteps : List Alg := [
   /- The one that was queued last, and one that is taken back: the steps stand for their task here. -/
   step n%"Operations.TheJustQueuedTask" [] [.return_ 1 (.prim .last [tasks])],
   step n%"Operations.RemoveFromItsTaskQueue" [n%"task"] [.act 1 .remove [var n%"task", tasks]],
+  step n%"NewXMLParser" [n%"document"] [.return_ 1 (.record n%"XML parser" [n%"document"] [var n%"document"])],
+  step n%"ParseXML" [n%"parser", n%"text"] [
+    .let_ 1 n%"tree" (.call n%"Operations.TheXMLIn" [var n%"text"]),
+    .if_ 2 (.is (var n%"tree") null) [.return_ 0x0200 no] [],
+    .perform 3 (.call n%"Insert" [.call n%"Operations.Built" [var n%"tree", null, at_ n%"parser" n%"document"], at_ n%"parser" n%"document", null]),
+    .return_ 4 yes],
   step n%"Operations.Built" [n%"tree", n%"parent", n%"document"] [
     .if_ 1 (.hasField (var n%"tree") n%"data") [
       .let_ 0x0101 n%"text" (.call n%"CreateANode" [.call n%"TheInterface" [str u%"Text"], var n%"document"]),
@@ -159,8 +189,9 @@ def ownSteps : List Alg := [
     .forEach 11 n%"place" (.call n%"Operations.ThePlacesOfColorsIn" [var n%"style"]) [
       .perform 0x0B01 (.call n%"Operations.PutTheColor" [var n%"place", .call n%"TheComputedColorOf" [.call n%"TheColorFor" [at_ n%"place" n%"raw"], var n%"element"]])],
     .return_ 12 (var n%"style")],
-  /- `picture(element, width, height)`: the bytes of a picture of the document, one color for each pixel, that of its middle. -/
+  /- `picture(element, width, height)`: the bytes of a picture of the document, one color for each pixel, that of its middle. What it refers to is there by then, as in a page. -/
   Host.Test.function n%"Operations.picture" [n%"element", n%"width", n%"height"] [
+    .perform 5 (.call n%"Operations.LetTheFilesArrive" []),
     .let_ 1 n%"picture" (.call n%"PaintInOrder" [.call n%"TheLayersOf" [var n%"element"], .call n%"TheTransparentBackdrop" []]),
     .let_ 2 n%"bytes" (.list []),
     .forEach 3 n%"place" (.call n%"Operations.ThePlacesOfPixels" [var n%"width", var n%"height"]) [
@@ -172,12 +203,12 @@ def ownSteps : List Alg := [
     .let_ 1 n%"result" (.call n%"Operations.Called" [var n%"name", var n%"given"]),
     .return_ 2 (.call n%"Operations.Shown" [var n%"result"])] with params := [{ name := n%"name" }, { name := n%"given", mode := .rest }] },
   Host.Test.function n%"Operations.shown" [n%"value"] [.return_ 1 (.call n%"Operations.Shown" [var n%"value"])],
-  /- `hit(root, x, y)`: the name of the element that a pointer at this point is over, as a page is told it: that of a `use` for what is in it, and `svg` where nothing takes it. -/
+  /- `hit(root, x, y)`: the name of the element that a pointer at this point is over, as a page is told it: that of a `use` for what is in it, `svg` where nothing takes it, and `none` where no drawing is shown. -/
   Host.Test.function n%"Operations.hit" [n%"root", n%"x", n%"y"] [
     .let_ 1 n%"found" (.call n%"TheTargetOfAPointer" [at_ n%"root" n%"node document", .call n%"Operations.APoint" [var n%"x", var n%"y"]]),
     .while_ 2 (.and [.not (.is (var n%"found") null), .not (.is (.call n%"IsInAUseElementShadowTree" [var n%"found"]) no)]) [
       .set 0x0201 (var n%"found") (.field (.call n%"Root" [var n%"found"]) n%"host")],
-    .if_ 3 (.is (var n%"found") null) [.return_ 0x0300 (str u%"svg")] [],
+    .if_ 3 (.is (var n%"found") null) [.if_ 0x0300 (.is (.call n%"IsDrawn" [var n%"root"]) yes) [.return_ 0x030000 (str u%"svg")] [.return_ 0x030001 (str u%"none")]] [],
     .let_ 4 n%"id" (.call n%"AttributeWith" [var n%"found", null, str u%"id"]),
     .if_ 5 (.is (var n%"id") null) [.return_ 0x0500 (at_ n%"found" n%"local name")] [],
     .return_ 6 (at_ n%"id" n%"value")],
@@ -267,7 +298,7 @@ def ownAtoms : List Alg := ([
   (n%"Operations.Called", [n%"name", n%"given"]), (n%"Operations.Shown", [n%"value"]), (n%"Operations.TheColorIn", [n%"text"]), (n%"Operations.TheMixtureOf", [n%"how", n%"first", n%"second"]),
   (n%"Operations.APoint", [n%"x", n%"y"]), (n%"Operations.PutTheAnimatedValue", [n%"style", n%"name", n%"value", n%"above"]), (n%"Operations.TheColorWordOf", [n%"name", n%"text"]), (n%"Operations.TheResolvedLengthAsText", [n%"name", n%"value"]),
   (n%"Operations.IsImportant", [n%"element", n%"name"]), (n%"Operations.DeclareTheRules", [n%"style", n%"element", n%"above"]),
-  (n%"DocumentBaseURL", [n%"document"]), (n%"TheDefaultURLSearchVariance", []),
+  (n%"DocumentBaseURL", [n%"document"]), (n%"TheDefaultURLSearchVariance", []), (n%"TheMediaDataOf", [n%"resource"]), (n%"HasDecodingErrors", [n%"media"]), (n%"Operations.TheXMLIn", [n%"text"]),
   (n%"TheComputedStyleOf", [n%"element"]), (n%"TheDeclarationThatWinsFor", [n%"element", n%"name"]), (n%"Operations.Parsed", [n%"input", n%"grammar"]), (n%"Operations.ThePlacesOfColorsInAList", [n%"items"]), (n%"SerializeACSSValue", [n%"value"]),
   (n%"TheDefaultSizingAlgorithm", [n%"specified", n%"natural", n%"default"]), (n%"RulesForParsingIntegers", [n%"input"]), (n%"ContentDocument", [n%"element"]),
   (n%"TheUsedColorSchemeOf", [n%"element"]), (n%"TheInheritedValueOf", [n%"element", n%"name"]), (n%"IsAScrollContainer", [n%"element"]), (n%"TheRectangleOfABox", [n%"element", n%"box"]), (n%"TheInkOverflowAreaOf", [n%"element"]),
@@ -377,48 +408,109 @@ def unescaped (text : String) : String := match text.splitOn "&" with
     | _ => "&" ++ one)
   | [] => ""
 
-/-- The tree of some markup: elements with double or single quotes around the values of attributes, and text. An element without a prefix is SVG's, below `foreignObject` HTML's. Comments are left out, and so is text of spaces alone but for what is
-in a `text`. -/
-partial def treesOf (cs : List Char) (space : String) (inText : Bool := false) : List CV × List Char :=
-  match cs with
-  | [] => ([], [])
-  | '<' :: '/' :: r => ([], (r.dropWhile (· != '>')).drop 1)
-  | '<' :: '!' :: '-' :: '-' :: r => treesOf (behindAComment r) space inText
-  | '<' :: r =>
-    let name := String.ofList (r.takeWhile fun c => !isSpace c && c != '>' && c != '/')
-    let (attributes, empty, r) := attributesIn (r.drop name.length) []
-    let inside := if name == "foreignObject" then "http://www.w3.org/1999/xhtml" else if name == "svg" then "http://www.w3.org/2000/svg" else space
-    let own := if name == "svg" then "http://www.w3.org/2000/svg" else space
-    let (children, r) := if empty then ([], r) else treesOf r inside (inText || name == "text")
-    let one : CV := .r "tree" [("namespace", .s own), ("local name", .s name), ("attributes", .l attributes), ("children", .l children)]
-    let (more, r) := treesOf r space inText
-    (one :: more, r)
-  | _ =>
-    let text := cs.takeWhile (· != '<')
-    let (more, r) := treesOf (cs.drop text.length) space inText
-    if text.all isSpace && !inText then (more, r) else (.r "tree" [("data", .s (unescaped (String.ofList text)))] :: more, r)
-where
-  behindAComment : List Char → List Char
-    | '-' :: '-' :: '>' :: r => r
-    | _ :: r => behindAComment r
-    | [] => []
-  attributesIn (cs : List Char) (done : List CV) : List CV × Bool × List Char := match cs with
-    | [] => (done.reverse, true, [])
-    | '>' :: r => (done.reverse, false, r)
-    | '/' :: '>' :: r => (done.reverse, true, r)
-    | c :: r => if isSpace c || c == '/' then attributesIn r done else
-      let name := String.ofList (cs.takeWhile fun c => c != '=' && !isSpace c && c != '>')
-      match (cs.drop name.length) with
-      | '=' :: q :: r =>
-        let value := r.takeWhile (· != q)
-        attributesIn ((r.dropWhile (· != q)).drop 1) (given name (unescaped (String.ofList value)) :: done)
-      | r => attributesIn r (given name "" :: done)
-  given (name value : String) : CV := match name.splitOn ":" with
-    | ["xlink", own] => .r "attribute" [("namespace", .s "http://www.w3.org/1999/xlink"), ("namespace prefix", .s "xlink"), ("local name", .s own), ("value", .s value), ("element", .null)]
-    | ["xml", own] => .r "attribute" [("namespace", .s "http://www.w3.org/XML/1998/namespace"), ("namespace prefix", .s "xml"), ("local name", .s own), ("value", .s value), ("element", .null)]
-    | ["xmlns", own] => .r "attribute" [("namespace", .s "http://www.w3.org/2000/xmlns/"), ("namespace prefix", .s "xmlns"), ("local name", .s own), ("value", .s value), ("element", .null)]
-    | ["xmlns"] => .r "attribute" [("namespace", .s "http://www.w3.org/2000/xmlns/"), ("namespace prefix", .null), ("local name", .s "xmlns"), ("value", .s value), ("element", .null)]
-    | _ => .r "attribute" [("namespace", .null), ("namespace prefix", .null), ("local name", .s name), ("value", .s value), ("element", .null)]
+/-! ### Files of XML
+
+XML 1.0 and its namespaces have no steps here yet. Until somebody writes them, this says whether a file is well-formed (XML 1.0, 2.1; Namespaces in XML 1.0, 7) and gives its elements and its text. Comments
+and processing instructions are left out, and so is what stands in a document type declaration. -/
+
+def startsAName (c : Char) : Bool := c.isAlpha || c == '_' || c == ':' || 0x80 ≤ c.toNat
+def isInAName (c : Char) : Bool := startsAName c || c.isDigit || c == '-' || c == '.'
+def skip (cs : List Char) : List Char := cs.dropWhile isSpace
+
+/-- What stands before a mark, and what behind it. -/
+def upTo (mark : String) : List Char → Option (String × List Char)
+  | [] => none
+  | cs@(c :: r) => if mark.toList.isPrefixOf cs then some ("", cs.drop mark.length) else (upTo mark r).map fun (s, r) => (c.toString ++ s, r)
+
+def nameIn : List Char → Option (String × List Char)
+  | c :: r => if startsAName c then some (String.ofList (c :: r.takeWhile isInAName), r.dropWhile isInAName) else none
+  | [] => none
+
+/-- A text whose references are all to characters and to the five entities that every file has. -/
+def withoutReferences? (text : String) : Option String :=
+  let isHex (c : Char) : Bool := c.isDigit || decide ('a' ≤ c.toLower) && decide (c.toLower ≤ 'f')
+  let isKnown (one : String) : Bool :=
+    let name := (one.takeWhile (· != ';')).toString
+    name.length < one.length && (["amp", "lt", "gt", "quot", "apos"].contains name
+      || name.startsWith "#x" && 2 < name.length && (name.toList.drop 2).all isHex || name.startsWith "#" && 1 < name.length && (name.toList.drop 1).all Char.isDigit)
+  if ((text.splitOn "&").drop 1).all isKnown then some (unescaped text) else none
+
+/-- The attributes of a start tag by their names, and whether the element ends there. -/
+partial def startTagIn (cs : List Char) (done : List (String × String)) : Option ((List (String × String) × Bool) × List Char) := match skip cs with
+  | '>' :: r => some ((done.reverse, false), r)
+  | '/' :: '>' :: r => some ((done.reverse, true), r)
+  | r => do
+    if r.length == cs.length then failure
+    let (name, r) ← nameIn r
+    let (q, r) ← match skip r with | '=' :: r => (match skip r with | q :: r => if q == '"' || q == '\'' then some (q, r) else none | [] => none) | _ => none
+    let (value, r) ← upTo q.toString r
+    if value.contains '<' || (done.lookup name).isSome then failure
+    startTagIn r ((name, ← withoutReferences? value) :: done)
+
+/-- The expanded name of an element or of an attribute, whose prefix has to be one that stands for something. -/
+def expanded? (scope : List (String × String)) (name : String) (isAttribute : Bool) : Option (Option String × Option String × String) := match name.splitOn ":" with
+  | [own] => some (if isAttribute then (if own == "xmlns" then some "http://www.w3.org/2000/xmlns/" else none) else (scope.lookup "").filter (· != ""), none, own)
+  | ["xmlns", own] => if isAttribute then some (some "http://www.w3.org/2000/xmlns/", some "xmlns", own) else none
+  | ["xml", own] => some (some "http://www.w3.org/XML/1998/namespace", some "xml", own)
+  | [prefix', own] => if own.isEmpty then none else (scope.lookup prefix').map fun space => (some space, some prefix', own)
+  | _ => none
+
+/-- The comments, the processing instructions and the white space at a place, in front of an element or behind it. -/
+partial def miscIn (cs : List Char) : Option (List Char) := match skip cs with
+  | '<' :: '!' :: '-' :: '-' :: r => match upTo "--" r with | some (_, '>' :: r) => miscIn r | _ => none
+  | '<' :: '?' :: r => match nameIn r, upTo "?>" r with | some (target, _), some (_, r) => if target.toLower == "xml" then none else miscIn r | _, _ => none
+  | r => some r
+
+mutual
+partial def elementIn (cs : List Char) (scope : List (String × String)) : Option (CV × List Char) := do
+  let '<' :: r := cs | none
+  let (name, r) ← nameIn r
+  let ((attributes, isEmpty), r) ← startTagIn r []
+  let scope := attributes.filterMap (fun (key, value) => if key == "xmlns" then some ("", value) else if key.startsWith "xmlns:" then some ((key.drop 6).toString, value) else none) ++ scope
+  let orNull (s : Option String) : CV := s.elim .null .s
+  let (space, _, own) ← expanded? scope name false
+  let all ← attributes.mapM fun (key, value) => do
+    let (space, prefix', own) ← expanded? scope key true
+    return (.r "attribute" [("namespace", orNull space), ("namespace prefix", orNull prefix'), ("local name", .s own), ("value", .s value), ("element", .null)] : CV)
+  let (children, r) ← if isEmpty then some ([], r) else do
+    let (children, r) ← contentIn r scope
+    let (last, r) ← nameIn r
+    match skip r with | '>' :: r => if last == name then some (children, r) else none | _ => none
+  return (.r "tree" [("namespace", orNull space), ("local name", .s own), ("attributes", .l all), ("children", .l children)], r)
+/-- What stands in an element, up to its end tag. -/
+partial def contentIn (cs : List Char) (scope : List (String × String)) : Option (List CV × List Char) := match cs with
+  | [] => none
+  | '<' :: '/' :: r => some ([], r)
+  | '<' :: '!' :: '-' :: '-' :: r => match upTo "--" r with | some (_, '>' :: r) => contentIn r scope | _ => none
+  | '<' :: '?' :: r => (upTo "?>" r).bind fun (_, r) => contentIn r scope
+  | '<' :: '!' :: r => do
+    guard ("[CDATA[".toList.isPrefixOf r)
+    let (text, r) ← upTo "]]>" (r.drop 7)
+    let (more, r) ← contentIn r scope
+    return (.r "tree" [("data", .s text)] :: more, r)
+  | '<' :: _ => do
+    let (one, r) ← elementIn cs scope
+    let (more, r) ← contentIn r scope
+    return (one :: more, r)
+  | _ => do
+    let text := String.ofList (cs.takeWhile (· != '<'))
+    if (text.splitOn "]]>").length > 1 then failure
+    let text ← withoutReferences? text
+    let (more, r) ← contentIn (cs.dropWhile (· != '<')) scope
+    return (.r "tree" [("data", .s text)] :: more, r)
+end
+
+/-- The root element of a file, or nothing for one that isn't well-formed. -/
+def xmlIn (text : String) : Option CV := do
+  let cs := text.toList
+  let cs ← if "<?xml ".toList.isPrefixOf cs then (upTo "?>" cs).map (·.2) else some cs
+  let cs ← miscIn cs
+  let cs ← if "<!DOCTYPE ".toList.isPrefixOf cs then
+      let (head, r) ← upTo ">" cs
+      if head.contains '[' then miscIn (skip (← upTo "]" cs).2 |>.drop 1) else miscIn r
+    else some cs
+  let (root, r) ← elementIn cs []
+  if (← miscIn r).isEmpty then some root else none
 
 /-! ### Styles -/
 
@@ -431,6 +523,12 @@ def mapOf (entries : List (Value M × Value M)) (σ : M.Store) : Value M × M.St
 
 def entryOf (σ : M.Store) (map : Value M) (name : String) : Option Nat :=
   (elems σ (field σ n%"entries" map)).findSome? fun one => if stringOf (field σ n%"key" one) == name then refOf one else none
+
+/-- A bitmap as HTML's canvas has one, from the picture that a file decodes to. -/
+def bitmapOf (picture : Images.Bmp.Picture) (σ : M.Store) : Value M × M.Store :=
+  let bytes := picture.pixels.toList.flatMap fun (p : UInt32) => [p >>> 16, p >>> 8, p, p >>> 24].map fun (c : UInt32) => CV.n ((c &&& 255).toNat : Rat)
+  make (.r "bitmap" [("width", .n (picture.width : Rat)), ("height", .n (picture.height : Rat)), ("color type", .s "unorm8"), ("color space", .s "srgb"), ("premultiplied", .b false),
+    ("origin-clean", .b true), ("alpha is fixed", .b false), ("data", .l bytes)]) σ
 
 /-- Each property with the value that an element has when nothing says another one: that of the element above for an inherited one, or the initial one. -/
 def beginAStyle (above : Value M) (σ : M.Store) : Value M × M.Store :=
@@ -758,9 +856,12 @@ def own (alg : AlgId) (args : List (Value M)) (σ : M.Store) (s : State) : Optio
   let made (p : Value M × M.Store) : Option Answer := give p.1 p.2 s
   let done : Option Answer := value (.enum n%"unused")
   match alg, args with
-  | n%"Operations.TheTreeOf", [markup] => match (treesOf (stringOf markup).toList "http://www.w3.org/2000/svg").1 with
-    | one :: _ => made (make one σ)
-    | [] => halt (.stuck alg 0 n%"no element")
+  | n%"Operations.TheTreeOf", [markup] => match xmlIn (stringOf markup) with
+    | some root => made (make root σ)
+    | none => halt (.stuck alg 0 n%"no well-formed document")
+  | n%"Operations.TheXMLIn", [text] => match xmlIn (stringOf text) with
+    | some root => made (make root σ)
+    | none => value .null
   | n%"Operations.TheRawColorOf", [v] => value (match v with | .record r => if M.kind σ r == some n%"raw color" then M.field σ r n%"raw" else .null | _ => .null)
   | n%"Operations.Forget", [] => give (.enum n%"unused") σ { s with styles := {} }
   | n%"Operations.Remember", [document] => give (.enum n%"unused") σ { s with documents := s.documents ++ [document] }
@@ -842,6 +943,12 @@ def own (alg : AlgId) (args : List (Value M)) (σ : M.Store) (s : State) : Optio
     | some v => made (make v σ)
     | none => halt (.unsupported n%"no mixture")
   | n%"DocumentBaseURL", [document] => value (field σ n%"URL" document)
+  | n%"TheMediaDataOf", [resource] => match field σ n%"bytes" resource with
+    | .text bytes => match Images.Bmp.Browser.Profile.firefox.bitmap? (ByteArray.mk ((M.strUnits bytes).map (·.toUInt8)).toArray) with
+      | some picture => made (bitmapOf picture σ)
+      | none => value (.enum n%"broken")
+    | _ => halt (.unsupported alg)
+  | n%"HasDecodingErrors", [media] => value (.bool (media matches .enum _))
   /- “no-vary params is an empty list, vary params is *wildcard*, and vary on key order is true” (the draft of No-Vary-Search, §4), until that text has its own steps. -/
   | n%"TheDefaultURLSearchVariance", [] => made (make (.r "URL search variance" [("no-vary params", .l []), ("vary params", .e "wildcard"), ("vary on key order", .b true)]) σ)
   /- A style that was computed is that of a moment: what it was computed with is kept beside it, the time of the element's document and which of its animations are active. -/

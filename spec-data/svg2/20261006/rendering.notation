@@ -32,13 +32,16 @@ prose TermUserCoordinateSystem: Each SVG viewport generates a viewport coordinat
 
   operation TheMatrixOfTheContentOf(element)
     if IsAnSVGElementNamed(element, "use") is true then return TheTranslationOfAUseElement(element)
-    if EstablishesANewSVGViewport(element) is true then return TheTransformOfTheViewBoxOf(element)
-    return Matrix2D(1, 0, 0, 1, 0, 0)
+    if EstablishesANewSVGViewport(element) is false then return Matrix2D(1, 0, 0, 1, 0, 0)
+    let document = element.[[node document]]
+    if element is DocumentElement(document) and document.[[view]] is not ~none~ then return TheMatrixOfAnSVGView(element, document.[[view]])
+    return TheTransformOfTheViewBoxOf(element)
 
 prose TermUserCoordinateSystem: Each SVG viewport generates a viewport coordinate system and a user coordinate system, initially identical. Providing a 'viewBox' on a viewport's element transforms the user coordinate system relative to the viewport coordinate system as described in The 'viewBox' attribute. Child elements of a viewport can further modify the user coordinate system, for example by specifying the transform property.
 
   operation TheMatrixOfAnElementInItsParent(element)
     if EstablishesANewSVGViewport(element) is true then return TheMatrixOfAViewportInItsParent(element)
+    if IsAnSVGElementNamed(element, "clipPath") is true then return TheTransformPropertyAsAMatrix(element)
     if IsAReferencedEffect(element) is true or IsInsideOfAText(element) is true then return Matrix2D(1, 0, 0, 1, 0, 0)
     return Multiplied(TheMotionTransformOf(element), TheTransformPropertyAsAMatrix(element))
 
@@ -109,9 +112,7 @@ prose ComputingAViewportsTransform: The transform applied to content contained b
 prose ComputingAViewportsTransform: The transform applied to content contained by the element is given by translate(_translateX_, _translateY_) scale(_scaleX_, _scaleY_).
 
   operation TheTransformOfTheViewBoxOf(element)
-    let document = element.[[node document]]
-    if element is DocumentElement(document) and document.[[view]] is not ~none~ then return TheMatrixOfAnSVGView(element, document.[[view]])
-    if TheViewBoxOf(element) is ~not specified~ then return Matrix2D(1, 0, 0, 1, 0, 0)
+    if TheViewBoxThatCounts(element) is ~not specified~ then return Matrix2D(1, 0, 0, 1, 0, 0)
     note "A box without a width or a height has nothing to divide by: docs/open-points.md."
     if DoesAViewBoxDisableRendering(element) is true then return Matrix2D(1, 0, 0, 1, 0, 0)
     let (translateX, translateY, scaleX, scaleY) = ComputeTheEquivalentTransformOfAnSVGViewport(element)
@@ -175,9 +176,9 @@ prose ViewBoxAttribute: A negative value for <width> or <height> is an error: th
 prose ViewBoxAttribute: A negative value for <width> or <height> is an error: the 'viewBox' attribute is invalid and must be treated as if it had not been specified, so no viewBox transformation is applied. A value of zero for <width> or <height> disables rendering of the element, consistent with the treatment of other zero-sized viewports.
 
   operation DoesAViewBoxDisableRendering(element)
-    let box = TheViewBoxOf(element)
+    let box = TheViewBoxThatCounts(element)
     if box is ~not specified~ then return false
-    if box.[[width]] is 0 or box.[[height]] is 0 then return true
+    if box.[[width]] = 0 or box.[[height]] = 0 then return true
     return false
 
 prose PreserveAspectRatioAttribute: Indicates whether or not to force uniform scaling. Applies to all elements that establish a new SVG viewport (see elements that establish SVG viewports), plus the 'image', 'marker', 'pattern' and 'view' elements
@@ -229,7 +230,7 @@ prose Units: For any x-coordinate value or width value expressed as a percentage
   operation TheWidthForPercentages(element)
     let viewport = TheNearestSVGViewportOf(element)
     if viewport is null then return 0
-    let box = TheViewBoxOf(viewport)
+    let box = TheViewBoxThatCounts(viewport)
     if box is ~not specified~ then return TheViewportThatAnElementEstablishes(viewport).[[width]] else return box.[[width]]
 
 prose Units: For any y-coordinate value or height value expressed as a percentage of the SVG viewport, the value to use must be the percentage, in user units, of the height parameter of the 'viewBox' applied to that viewport. If no 'viewBox' is specified, then the value to use must be the percentage, in user units, of the height of the SVG viewport.
@@ -237,7 +238,7 @@ prose Units: For any y-coordinate value or height value expressed as a percentag
   operation TheHeightForPercentages(element)
     let viewport = TheNearestSVGViewportOf(element)
     if viewport is null then return 0
-    let box = TheViewBoxOf(viewport)
+    let box = TheViewBoxThatCounts(viewport)
     if box is ~not specified~ then return TheViewportThatAnElementEstablishes(viewport).[[height]] else return box.[[height]]
 
 prose Units: For any other length value expressed as a percentage of the SVG viewport, the percentage must be calculated as a percentage of the normalized diagonal of the 'viewBox' applied to that viewport. If no 'viewBox' is specified, then the normalized diagonal of the SVG viewport must be used. The normalized diagonal length must be calculated with `sqrt((width)**2 + (height)**2)/sqrt(2)`.
@@ -371,11 +372,13 @@ prose SizingSVGInCSS: The specified size must be determined from the used values
 prose SizingSVGInCSS: The intrinsic dimensions must also be determined from the width and height sizing properties. If either width or height are not specified, the used value is the initial value 'auto'. 'auto' and percentage lengths must not be used to determine an intrinsic width or intrinsic height.
 
   operation TheIntrinsicDimensionsOf(root)
-    let dimensions = Record { [[width]]: ~none~, [[height]]: ~none~, [[ratio]]: TheIntrinsicAspectRatioOf(root) }
-    let width = TheComputedValueOf(root, "width")
-    let height = TheComputedValueOf(root, "height")
-    if width is not ~auto~ and IsAPercentage(width) is false then set dimensions.[[width]] = TheLengthInPixelsOf(width, root)
-    if height is not ~auto~ and IsAPercentage(height) is false then set dimensions.[[height]] = TheLengthInPixelsOf(height, root)
+    let dimensions = Record { [[width]]: ~none~, [[height]]: ~none~, [[ratio]]: ~none~ }
+    let width = TheWidthPropertyOf(root)
+    let height = TheHeightPropertyOf(root)
+    if IsAnAbsoluteValue(width) is true then set dimensions.[[width]] = width
+    if IsAnAbsoluteValue(height) is true then set dimensions.[[height]] = height
+    note "A width or a height of 0 makes no ratio: docs/open-points.md."
+    if width is not 0 and height is not 0 then set dimensions.[[ratio]] = TheIntrinsicAspectRatioOf(root)
     return dimensions
 
 # Effects on vectors.

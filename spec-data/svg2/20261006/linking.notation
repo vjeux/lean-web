@@ -99,6 +99,8 @@ prose processingURL: For all other 'href' attributes, at the time the element is
   operation WhenAnElementIsConnectedOrItsReferenceIsSet(element)
     if IsConnected(element) is false then return ~unused~
     if TheTimeToProcessAReference(element, "href") is not ~when the element is connected or the attribute is set~ then return ~unused~
+    note "The file of a script is asked for by the steps of HTML: PrepareAnSVGScriptElement."
+    if IsAnSVGElementNamed(element, "script") is true then return ~unused~
     let reference = TheURLReferenceAttributeOf(element)
     if reference is null then set element.[[reference]] = null else perform ProcessAReferenceOf(element, reference)
 
@@ -119,12 +121,13 @@ prose processingURL: Processing a URL involves three steps: generating the absol
   operation ProcessAURLReference(reference, element, name)
     let url = TheAbsoluteURLOf(reference)
     if url is ~failure~ then return ~invalid~
-    if IsInTheSameDocument(url, element.[[node document]]) is true and NeedsACompleteFile(element) is false then
+    if IsInTheSameDocument(url, element.[[node document]]) is true and NeedsACompleteFile(element, name) is false then
       return IdentifyTheTargetElement(url, element.[[node document]], reference)
-    let resource = FetchTheDocument(url, element, name)
-    if resource is ~unresolved~ or resource is ~invalid~ then return resource
-    if NeedsACompleteFile(element) is true then return resource
-    return IdentifyTheTargetElement(url, resource, reference)
+    let file = FetchTheDocument(url, element, name)
+    if file is ~unresolved~ or file is ~invalid~ or NeedsACompleteFile(element, name) is true then return file
+    let document = TheSubresourceDocumentOf(file, element.[[node document]])
+    if document is ~invalid~ and TakesAnElementOrAnImage(reference.[[property]]) is true then return file
+    return IdentifyTheTargetElement(url, document, reference)
 
 prose processingURL: A URL reference is unresolved until processing either results in an invalid reference or in the identification of the target resource. Unresolved references in the non-presentation attributes of structurally external elements prevent the load event from firing. User agents may place time limits on the resolution of references that are not same-document URL references, after which the reference is treated as a network error (and therefore as an invalid reference).
 
@@ -184,8 +187,8 @@ prose processingURL-absolute: If the URL is being processed following the activa
 
 prose processingURL-absolute: If the URL being processed is only valid if it refers to a complete document file (such as the 'href' attribute of an 'image' and 'script' element), continue as indicated in Fetching the document (regardless of whether the URL is to the same document or not).
 
-  operation NeedsACompleteFile(element)
-    return IsAnSVGElementNamedOneOf(element, « "image", "script" »)
+  operation NeedsACompleteFile(element, name)
+    if name is "href" then return IsAnSVGElementNamedOneOf(element, « "image", "script" ») else return false
 
 prose processingURL-absolute: In all other cases, the URL is for a resource to be used in this SVG document. The user agent must parse the URL to separate out the target fragment from the rest of the URL, and compare it with the document base URL. If all parts other than the target fragment are equal, this is a same-document URL reference, and processing the URL must continue as indicated in Identifying the target element with the current document as the referenced document.
 
@@ -236,7 +239,7 @@ prose processingURL-fetch: When fetching external resources from the Internet, u
 prose processingURL-fetch: For an 'href' reference on an 'image' element or 'script' element, the CORS state specified by the 'crossorigin' attribute.
 
   operation TheCORSStateFor(element, name)
-    if name is "href" and NeedsACompleteFile(element) is true then return TheStateOfTheCrossoriginAttribute(element)
+    if NeedsACompleteFile(element, name) is true then return TheStateOfTheCrossoriginAttribute(element)
     if IsAReferenceInAFunction(name) is true then return ~anonymous~
     return ~no CORS~
 
@@ -257,23 +260,25 @@ prose processingURL-fetch: If the fetching algorithm results in an error or an e
 prose processingURL-fetch: If a valid response is returned, and the valid URL targets for the reference include specific element types, the user agent must continue by Processing the subresource document. Otherwise (if only entire-document the URL references are valid), then the fetched document is the referenced resource.
 
   operation WhenAReferencedDocumentArrives(url, element, name, response, body)
-    let documents = element.[[node document]].[[documents being fetched]]
+    let files = element.[[node document]].[[documents being fetched]]
     let key = URLSerializer(url, true)
-    if DoesFetchingGiveNothing(response, body) is true then set documents[key] = ~invalid~
-    else if NeedsACompleteFile(element) is true then set documents[key] = response
-    else set documents[key] = TheSubresourceDocumentOf(response, body, element.[[node document]])
+    if DoesFetchingGiveNothing(response, body) is true then set files[key] = ~invalid~
+    else set files[key] = Record { [[response]]: response, [[bytes]]: body, [[document]]: ~none~ }
     if name is "href" then perform ProcessAReferenceOf(element, element.[[reference]])
+    if IsAnSVGElementNamed(element, "image") is true then perform TheImageOf(element)
 
 prose processingURL-parsing: Otherwise, the subresource must be parsed to identify the target element. If the fetched document is a type that the user agent can parse to create a document object model, it must process it in secure static mode (meaning, do not fetch any additional external resources and do not run scripts or play animations). The document model generated for an external subresource reference must be immutable (read-only) and cannot be modified.
 
-  operation TheSubresourceDocumentOf(response, body, parent)
-    let type = TheMIMETypeOf(response)
+  operation TheSubresourceDocumentOf(file, parent)
+    if file.[[document]] is not ~none~ then return file.[[document]]
+    set file.[[document]] = ~invalid~
+    let type = TheMIMETypeOf(file.[[response]])
     if IsATypeWithADocumentObjectModel(type) is false then return ~invalid~
-    let document = ParseADocumentFrom(body, type, URLOfAResponse(response))
+    let document = ParseADocumentFrom(file.[[bytes]], type, URLOfAResponse(file.[[response]]), ~secure static mode~)
     if document is ~failure~ then return ~invalid~
-    set document.[[processing mode]] = ~secure static mode~
     set document.[[immutable]] = true
     set document.[[parent document]] = parent
+    set file.[[document]] = document
     return document
 
 open processingURL-parsing: User agents may maintain a list of external resource URLs and their associated parsed documents, and may re-use the documents for subsequent references, so long as doing so does not violate the processing mode, caching, and CORS requirements on the resource.
@@ -435,9 +440,12 @@ prose InterfaceSVGAElement: The referrerPolicy IDL attribute reflects the 'refer
 
 prose SVGFragmentIdentifiers: Shorthand bare name form of addressing (e.g., MyDrawing.svg#MyView). This form of addressing, which allows addressing an SVG element by its ID, is compatible with the fragment addressing mechanism for older versions of HTML.
 
-  operation TheFormOfAFragmentIdentifier(fragment)
-    if StartsWith(fragment, "svgView(") is true then return ~SVG view specification~
-    if IsAMediaFragment(fragment) is true then return ~media fragment~
+  operation TheFormOfAFragmentIdentifier(part, document)
+    if StartsWith(part, "svgView(") is true then return ~SVG view specification~
+    note "Every ID is a name here, also one that is no name of XML: docs/spec-issues/svg-fragment-identifiers.md."
+    if TheElementWithTheID(document, part) is not null then return ~bare name~
+    if StartsWith(part, "xywh=") is true then return ~space segment~
+    if StartsWith(part, "t=") is true then return ~time segment~
     return ~bare name~
 
 prose SVGFragmentIdentifiers: Basic media fragments identifiers of type spatial or temporal (e.g., MyDrawing.svg#xywh=0,200,1000,1000 or MyAnimation.svg#t=10)) as defined in [Media Fragments URI 1.0 (basic)] and possibly combined using the & sign (e.g. MyDrawing.svg#xywh=0,200,1000,1000&t=10).
@@ -447,82 +455,85 @@ prose SVGFragmentIdentifiers: Basic media fragments identifiers of type spatial 
 
 prose SVGFragmentIdentifiersDefinitions: ViewBoxParams corresponds to the parameter values for the 'viewBox' attribute on the 'view' element. For example, viewBox(0,0,200,200).
 
-  operation TheViewBoxOfAnSVGView(view)
-    if MapHas(view, "viewBox") is false then return ~not specified~
-    return ParseAnAttributeValue(null, "viewBox", view["viewBox"])
+  operation TheViewBoxOfAnSVGView(text)
+    let numbers = ParseAnAttributeValue(null, "viewBox", text)
+    if IsAnInvalidViewBox(numbers) is true then return ~failure~
+    return Record { [[x]]: numbers[0], [[y]]: numbers[1], [[width]]: numbers[2], [[height]]: numbers[3] }
 
 prose SVGFragmentIdentifiersDefinitions: AspectParams corresponds to the parameter values for the 'preserveAspectRatio' attribute on the 'view' element. For example, preserveAspectRatio(xMidYMid).
 
-  operation TheAspectRatioOfAnSVGView(view)
-    if MapHas(view, "preserveAspectRatio") is false then return ~not specified~
-    return ParseAnAttributeValue(null, "preserveAspectRatio", view["preserveAspectRatio"])
+  operation TheAspectRatioOfAnSVGView(text)
+    return ParseAnAttributeValue(null, "preserveAspectRatio", text)
 
 prose SVGFragmentIdentifiersDefinitions: TransformParams corresponds to the parameter values for the transform property that is available on many elements. For example, transform(scale(5)). Currently additional transform styles and parameters (e.g. transform-origin, perspective) are not supported.
 
-  operation TheTransformOfAnSVGView(view)
-    if MapHas(view, "transform") is false then return ~not specified~
-    return ParseAPropertyValue("transform", view["transform"])
+  operation TheTransformOfAnSVGView(text)
+    if WithoutWhiteSpaceAround(text) is "" then return « »
+    return ParseAPropertyValue("transform", text)
 
 prose SVGFragmentIdentifiersDefinitions: SVG view box parameters are applied in order, as defined in CSS Transforms specification (e.g. SVG view is transformed as defined in ViewBoxParams, then as defined in TransformParams).
 
   operation TheMatrixOfAnSVGView(element, view)
-    let matrix = TheTransformOfAViewBox(element, view.[[viewBox]], view.[[preserveAspectRatio]])
-    let transform = view.[[transform]]
-    if transform is ~not specified~ then return matrix
-    return Multiplied(matrix, TheMatrixOfATransformList(transform))
+    let matrix = TheTransformOfTheViewBoxOf(element)
+    if view.[[transform]] is ~not specified~ then return matrix
+    return Multiplied(matrix, TheMatrixOfATransformList(view.[[transform]]))
 
 prose SVGFragmentIdentifiersDefinitions: Spaces are allowed in fragment specifications. Commas are used to separate numeric values within an SVG view specification (e.g., #svgView(viewBox(0,0,200,200))) and semicolons are used to separate attributes (e.g., #svgView(viewBox(0,0,200,200);preserveAspectRatio(none))).
 
   operation TheViewAttributesOf(specification)
-    return StrictlySplit(WithoutTheCodePoints(specification, « <U+0020 SPACE> »), <U+003B SEMICOLON>)
+    note "A semicolon may end them, and spaces are for what stands between parentheses: docs/spec-issues/svg-fragment-identifiers.md."
+    let all = specification
+    if EndsWith(all, ";") is true then set all = CodeUnitSubstringByPositions(all, 0, #stringLength(all) - 1)
+    return StrictlySplit(all, <U+003B SEMICOLON>)
 
 prose SVGFragmentIdentifiersDefinitions: The four types of SVGViewAttribute may occur in any order, but each type may only occur at most one time in a correctly formed SVGViewSpec.
 
-  operation TheSVGViewOf(fragment)
+  operation TheSVGViewOf(part)
+    if EndsWith(part, ")") is false then return ~not correctly formed~
     let view = MapOf()
-    let inside = CodePointsFromTo(fragment, 8, CodePointLength(fragment) - 1)
-    for each one in TheViewAttributesOf(inside)
+    for each one in TheViewAttributesOf(CodeUnitSubstringByPositions(part, 8, #stringLength(part) - 1))
       let name = TheTextBefore(one, "(")
-      if MapHas(view, name) is true then return ~not correctly formed~
-      if name is not one of ("viewBox", "preserveAspectRatio", "transform") then return ~not correctly formed~
-      perform MapSet(view, name, TheTextInParentheses(one))
+      if MapHas(view, name) is true or EndsWith(one, ")") is false then return ~not correctly formed~
+      let value = TheValueOfAViewAttribute(name, TheTextInParentheses(one))
+      if value is ~failure~ then return ~not correctly formed~
+      perform MapSet(view, name, value)
     return view
 
 prose SVGFragmentIdentifiersDefinitions: If no SVG fragment identifier is provided (e.g, the specified URL did not contain a *"#"* character, such as MyDrawing.svg), then the initial view into the SVG document is established using the view specification attributes (i.e., 'viewBox', etc.) on the outermost svg element.
 
   operation TheInitialViewOf(document, fragment)
     let root = DocumentElement(document)
-    let view = Record { [[viewBox]]: TheViewBoxOf(root), [[preserveAspectRatio]]: ThePreserveAspectRatioOf(root), [[transform]]: ~not specified~, [[begin]]: ~not specified~, [[end]]: ~not specified~ }
+    let view = Record { [[viewBox]]: ~not specified~, [[preserveAspectRatio]]: ~not specified~, [[transform]]: ~not specified~, [[begin]]: ~not specified~, [[end]]: ~not specified~ }
     if fragment is null or fragment is "" then return view
-    for each part in ThePartsOfAFragmentIdentifier(fragment)
-      let form = TheFormOfAFragmentIdentifier(part)
-      if form is ~media fragment~ then perform ApplyAMediaFragment(root, view, part)
-      else if form is ~SVG view specification~ then perform ApplyAnSVGViewSpecification(view, part)
-      else perform ApplyAViewElement(view, TheElementWithTheID(document, DecodedFragment(part)))
+    let identifier = TheFragmentIdentifierIn(DecodedFragment(fragment), document)
+    if identifier is ~not correctly formed~ then return view
+    if identifier.[[name]] is not ~none~ then perform ApplyAViewElement(view, TheElementWithTheID(document, identifier.[[name]]))
+    if identifier.[[view]] is not ~none~ then perform ApplyAnSVGViewSpecification(view, identifier.[[view]])
+    if identifier.[[place]] is not ~none~ then perform ApplyAMediaFragment(root, view, identifier.[[place]])
+    if identifier.[[time]] is not ~none~ then perform ApplyATimeSegment(view, identifier.[[time]])
     return view
 
 prose SVGFragmentIdentifiersDefinitions: If the SVG fragment identifier addresses a space segment (e.g., MyDrawing.svg#xywh=0,0,100,100),then the initial view into the SVG document is established using the view specification attributes on the outermost svg element where the 'viewBox' is overriden by the x, y, width and height values provided by the fragment identifier.
 
-  operation ApplyAMediaFragment(root, view, part)
-    let fragment = TheMediaFragmentOf(part)
-    if fragment has field [[start]] then return ApplyATimeSegment(view, fragment)
-    set view.[[viewBox]] = InUserUnitsOf(root, fragment)
+  operation ApplyAMediaFragment(root, view, place)
+    let box = InUserUnitsOf(root, place)
+    if box is not ~outside~ then set view.[[viewBox]] = box
 
 prose SVGFragmentIdentifiersDefinitions: Media fragments can be specified as *"pixel:"* (default) and *"percent:"*. In the latter case the resulting 'viewBox' transformation is calculated against referenced SVG resolved size (width and height). When the host document cannot resolve the width and height of the SVG document, the used values for width and height should be calculated according to CSS rules for calculating width and ratio for inline replaced elements.
 
-  operation InUserUnitsOf(root, fragment)
-    let box = Record { [[x]]: fragment.[[x]], [[y]]: fragment.[[y]], [[width]]: fragment.[[w]], [[height]]: fragment.[[h]] }
-    if fragment.[[unit]] is ~percent~ then
-      let width = TheUsedWidthOf(root)
-      let height = TheUsedHeightOf(root)
-      set box = Record { [[x]]: fragment.[[x]] * width / 100, [[y]]: fragment.[[y]] * height / 100, [[width]]: fragment.[[w]] * width / 100, [[height]]: fragment.[[h]] * height / 100 }
-    return box
+  operation InUserUnitsOf(root, place)
+    let (width, height) = TheDefaultSizingAlgorithm(Record { [[width]]: ~auto~, [[height]]: ~auto~ }, TheIntrinsicDimensionsOf(root), « 300, 150 »)
+    let box = Record { [[x]]: place.[[x]], [[y]]: place.[[y]], [[width]]: place.[[w]], [[height]]: place.[[h]] }
+    if place.[[unit]] is ~percent~ then set box = Record { [[x]]: place.[[x]] * width / 100, [[y]]: place.[[y]] * height / 100, [[width]]: place.[[w]] * width / 100, [[height]]: place.[[h]] * height / 100 }
+    note "What is outside of the drawing is cut off, and a place that has nothing of it says nothing: docs/spec-issues/svg-fragment-identifiers.md."
+    if box.[[x]] >= width or box.[[y]] >= height then return ~outside~
+    return Record { [[x]]: box.[[x]], [[y]]: box.[[y]], [[width]]: #min(box.[[width]], width - box.[[x]]), [[height]]: #min(box.[[height]], height - box.[[y]]) }
 
 prose SVGFragmentIdentifiersDefinitions: If the SVG fragment identifier addresses a time segment (e.g., MyDrawing.svg#t=10),then the initial view into the SVG document is established as if no fragment identifier was provided. The rendering of the SVG Document shall be as if the setCurrentTime method on the SVG Document element had been called with the begin time value from the fragment identifier. Additionally, if an end time value is provided in the fragment identifier, the effect is equivalent to calling the pauseAnimations method on the SVG Document when the document time reaches the end time of the fragment identifier.
 
-  operation ApplyATimeSegment(view, fragment)
-    set view.[[begin]] = fragment.[[start]]
-    if fragment.[[end]] is not ~none~ then set view.[[end]] = fragment.[[end]]
+  operation ApplyATimeSegment(view, time)
+    set view.[[begin]] = time.[[start]]
+    if time.[[end]] is not ~none~ then set view.[[end]] = time.[[end]]
 
 prose SVGFragmentIdentifiersDefinitions: If the SVG fragment identifier addresses a time segment (e.g., MyDrawing.svg#t=10),then the initial view into the SVG document is established as if no fragment identifier was provided. The rendering of the SVG Document shall be as if the setCurrentTime method on the SVG Document element had been called with the begin time value from the fragment identifier. Additionally, if an end time value is provided in the fragment identifier, the effect is equivalent to calling the pauseAnimations method on the SVG Document when the document time reaches the end time of the fragment identifier.
 
@@ -540,21 +551,87 @@ prose SVGFragmentIdentifiersDefinitions: If the SVG fragment identifier addresse
 
 prose SVGFragmentIdentifiersDefinitions: If the SVG fragment identifier addresses specific SVG view (e.g., MyDrawing.svg#svgView(viewBox(0,200,1000,1000))), then the document fragment defined by the root 'svg' element is displayed in the SVG viewport using the SVG view specification provided by the SVG fragment identifier. Parameters of the svgView specification override the parameters defined on the root 'svg' element of the referenced document. Unspecified parameters of the svgView specification don't reset the values defined on the root 'svg' element of the referenced document.
 
-  operation ApplyAnSVGViewSpecification(view, part)
-    let given = TheSVGViewOf(part)
-    if given is ~not correctly formed~ then return ~unused~
-    let box = TheViewBoxOfAnSVGView(given)
-    let ratio = TheAspectRatioOfAnSVGView(given)
-    if box is not ~not specified~ then set view.[[viewBox]] = box
-    if ratio is not ~not specified~ then set view.[[preserveAspectRatio]] = ratio
-    set view.[[transform]] = TheTransformOfAnSVGView(given)
+  operation ApplyAnSVGViewSpecification(view, given)
+    if MapHas(given, "viewBox") is true then set view.[[viewBox]] = given["viewBox"]
+    if MapHas(given, "preserveAspectRatio") is true then set view.[[preserveAspectRatio]] = given["preserveAspectRatio"]
+    if MapHas(given, "transform") is true then set view.[[transform]] = given["transform"]
 
 prose svg-fragment-identifier: To link into a particular view of an SVG document, the URL reference with fragment identifier needs to be a correctly formed SVG fragment identifier. An SVG fragment identifier defines the meaning of the *"selector"* or *"fragment identifier"* portion of URLs that locate resources of MIME media type *"image/svg+xml"*.
 
-  operation LinkIntoAView(document)
-    let fragment = document.[[URL]].[[fragment]]
+  operation LinkIntoAView(document, fragment)
     set document.[[view]] = TheInitialViewOf(document, fragment)
     perform SetTheTimeOfTheView(document, document.[[view]])
+
+helper SVGFragmentIdentifiersDefinitions: the production `SVGFragmentIdentifier`: what stands first, and behind it times, or places where a time is first
+
+  operation TheFragmentIdentifierIn(fragment, document)
+    let identifier = Record { [[name]]: ~none~, [[view]]: ~none~, [[place]]: ~none~, [[time]]: ~none~ }
+    let first = ~none~
+    for each part in ThePartsOfAFragmentIdentifier(fragment)
+      let form = TheFormOfAFragmentIdentifier(part, document)
+      if first is ~none~ then set first = form
+      else if CanStandBehind(form, first) is false then return ~not correctly formed~
+      if form is ~bare name~ then set identifier.[[name]] = part
+      else if form is ~SVG view specification~ then set identifier.[[view]] = TheSVGViewOf(part)
+      else if form is ~space segment~ then set identifier.[[place]] = TheSpaceSegmentIn(part)
+      else set identifier.[[time]] = TheTimeSegmentIn(part)
+      if identifier.[[view]] is ~not correctly formed~ or identifier.[[place]] is ~not correctly formed~ or identifier.[[time]] is ~not correctly formed~ then return ~not correctly formed~
+    return identifier
+
+helper SVGFragmentIdentifiersDefinitions: whether the production has a part of this form behind a first one of that
+
+  operation CanStandBehind(form, first)
+    if form is ~time segment~ then return true
+    note "Of several places the last one counts: docs/spec-issues/svg-fragment-identifiers.md."
+    if form is ~space segment~ and first is one of (~time segment~, ~space segment~) then return true
+    return false
+
+helper SVGFragmentIdentifiersDefinitions: the production `SVGViewAttribute`: the value between the parentheses, or ~failure~
+
+  operation TheValueOfAViewAttribute(name, text)
+    if name is "viewBox" then return TheViewBoxOfAnSVGView(text)
+    if name is "preserveAspectRatio" then return TheAspectRatioOfAnSVGView(text)
+    if name is "transform" then return TheTransformOfAnSVGView(text)
+    note "It is of SVG 1.1 and does nothing: docs/spec-issues/svg-fragment-identifiers.md."
+    if name is "zoomAndPan" and text is one of ("disable", "magnify") then return text
+    return ~failure~
+
+helper SVGFragmentIdentifiersDefinitions: “as defined in [Media Fragments URI 1.0 (basic)]”: `xywh=160,120,320,240`, `xywh=percent:25,25,50,50`: whole numbers, the last two above 0, and in percent no more than the whole
+
+  operation TheSpaceSegmentIn(part)
+    let value = StringWithoutItsStart(part, 5)
+    let unit = ~pixel~
+    let place = WithoutASingleLeading(value, "pixel:")
+    if StartsWith(value, "percent:") is true then
+      set unit = ~percent~
+      set place = WithoutASingleLeading(value, "percent:")
+    let numbers = « »
+    for each one in StrictlySplit(place, <U+002C COMMA>)
+      if AreAllDigits(one) is false then return ~not correctly formed~
+      #append(TheDecimalValueOf(one), numbers)
+    if #listLength(numbers) is not 4 then return ~not correctly formed~
+    if numbers[2] = 0 or numbers[3] = 0 then return ~not correctly formed~
+    if unit is ~percent~ and (numbers[0] + numbers[2] > 100 or numbers[1] + numbers[3] > 100) then return ~not correctly formed~
+    return Record { [[unit]]: unit, [[x]]: numbers[0], [[y]]: numbers[1], [[w]]: numbers[2], [[h]]: numbers[3] }
+
+helper SVGFragmentIdentifiersDefinitions: a normal play time: seconds, with the minutes and the hours in front of them between colons, and without a unit
+
+  operation TheNormalPlayTimeIn(text)
+    if text is "" or IsAnASCIIDigit(CodePointWithIndex(text, #stringLength(text) - 1)) is false then return ~failure~
+    return ParseAClockValue(text)
+
+helper SVGFragmentIdentifiersDefinitions: the same of `t=10`, `t=10,20`, `t=npt:0:10`: when it begins and when it ends
+
+  operation TheTimeSegmentIn(part)
+    let times = StrictlySplit(WithoutASingleLeading(StringWithoutItsStart(part, 2), "npt:"), <U+002C COMMA>)
+    if #listLength(times) > 2 then return ~not correctly formed~
+    let start = 0
+    if times[0] is not "" then set start = TheNormalPlayTimeIn(times[0])
+    let end = ~none~
+    if #listLength(times) = 2 then set end = TheNormalPlayTimeIn(times[1])
+    if start is ~failure~ or end is ~failure~ or (times[0] is "" and end is ~none~) then return ~not correctly formed~
+    if end is not ~none~ and end <= start then return ~not correctly formed~
+    return Record { [[start]]: start, [[end]]: end }
 
 # Processing modes: what a mode switches off is in the table of its section.
 

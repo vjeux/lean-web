@@ -349,11 +349,15 @@ helper InterfaceSVGSVGElement: which of the four situations it is
   operation TheKindOfTheViewOf(element)
     let document = element.[[node document]]
     if element is not DocumentElement(document) or document.[[URL]] is null then return ~standard~
-    let fragment = document.[[URL]].[[fragment]]
+    return TheKindOfTheViewFor(document, document.[[URL]].[[fragment]])
+
+helper InterfaceSVGSVGElement: the same for the fragment identifier that a document was opened with
+
+  operation TheKindOfTheViewFor(document, fragment)
     if fragment is null or fragment is "" then return ~standard~
-    let form = TheFormOfAFragmentIdentifier(fragment)
+    let form = TheFormOfAFragmentIdentifier(DecodedFragment(fragment), document)
     if form is ~SVG view specification~ then return ~specification~
-    if form is ~media fragment~ then return ~standard~
+    if form is one of (~space segment~, ~time segment~) then return ~standard~
     let target = TheElementWithTheID(document, DecodedFragment(fragment))
     if target is null then return ~standard~
     if IsAnSVGElementNamed(target, "view") is true then return ~view element~
@@ -392,7 +396,7 @@ helper InterfaceSVGSVGElement: “The definition of the initial view”, by the 
     if kind is ~standard~ then return TheStandardView(element)
     if kind is ~view element~ then return TheViewOfAViewElement(element, TheTargetOfTheLinkInto(element))
     if kind is ~another element~ then return TheViewOfAnotherElement(TheTargetOfTheLinkInto(element))
-    return TheViewOfASpecification(element, element.[[node document]].[[url]].[[fragment]])
+    return TheViewOfASpecification(element, DecodedFragment(element.[[node document]].[[URL]].[[fragment]]))
 
 helper InterfaceSVGSVGElement: the element that the link leads to
 

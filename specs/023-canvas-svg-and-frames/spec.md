@@ -111,10 +111,10 @@ theorem save_restore_inverse (p : Profile) (c : Canvas2D.Context) :
 | FR7 | `TODO suite wpt/html/canvas/offscreen`, `TODO suite wpt/imagebitmap-renderingcontext` | conformance |
 | FR8 | `TODO encoded_bitmaps_decode` | unit |
 | FR9 | `TODO suite wpt/html/semantics/embedded-content/the-img-element`, `TODO suite wpt/css/css-images` | conformance |
-| FR10 | `suite operations/shapes`, `suite operations/strokes`, `suite operations/boxes`, `suite operations/markers`, `suite operations/paints`, `suite operations/reflecting`, `suite operations/pointers`, `suite operations/svgtext`, `suite operations/textpictures`; `TODO suite wpt/svg`; `TODO theorem Web.Graphics.path_parse_prefix` | conformance, proof |
+| FR10 | `suite operations/shapes`, `suite operations/strokes`, `suite operations/boxes`, `suite operations/markers`, `suite operations/paints`, `suite operations/reflecting`, `suite operations/pointers`, `suite operations/svgtext`, `suite operations/textpictures`, `suite operations/switches`, `suite operations/links`, `suite operations/svgscripts`, `suite operations/svginterfaces`, `suite operations/pathdata`, `suite operations/viewspec`; `TODO suite wpt/svg`; `TODO theorem Web.Graphics.path_parse_prefix` | conformance, proof |
 | FR11 | `suite operations/animation`, `suite operations/smil`, `suite operations/attributes`, `suite operations/held`; `TODO suite wpt/svg/animations`; `TODO theorem Web.Graphics.smil_intervals_ordered` | conformance, proof |
 | FR12 | `suite operations/filters`, `suite operations/effects`, `suite operations/masks`, `suite operations/backdrops`, `suite operations/blending`; `TODO suite wpt/css/filter-effects`, `TODO suite wpt/css/css-masking`, `TODO suite wpt/css/compositing` | conformance |
-| FR13 | `TODO suite wpt/svg/as-image`, `TODO suite wpt/html/semantics/embedded-content/the-object-element` | conformance |
+| FR13 | `suite operations/embedded`, `suite operations/views`, `suite operations/held`; `TODO suite wpt/svg/as-image`, `TODO suite wpt/html/semantics/embedded-content/the-object-element` | conformance |
 | FR14 | `suite operations/geometry`; `TODO suite wpt/css/geometry` | conformance |
 | FR15 | `TODO xtask differential chromium --layout` (frames) | differential |
 | FR16 | `TODO frames_match_chromium_software_raster` | differential |

@@ -1701,11 +1701,15 @@ def «WhenAnElementIsConnectedOrItsReferenceIsSet» : Alg :=
             (.is (.call n%"TheTimeToProcessAReference" [.var n%"element", .lit (.string u%"href")])
               (.lit (.enum n%"when the element is connected or the attribute is set"))))
           [.return_ 0x0200 (.lit (.enum n%"unused"))] [],
-        .let_ 0x03 n%"reference" (.call n%"TheURLReferenceAttributeOf" [.var n%"element"]),
-        .if_ 0x04 (.is (.var n%"reference") (.lit .null))
-          [.set 0x0400 (.field (.var n%"element") n%"reference") (.lit .null)]
-          [.perform 0x0400 (.call n%"ProcessAReferenceOf" [.var n%"element", .var n%"reference"])],
-        .return_ 0x05 (.lit (.enum n%"unused"))] }
+        .note 0x03,
+        .if_ 0x04
+          (.is (.call n%"IsAnSVGElementNamed" [.var n%"element", .lit (.string u%"script")])
+            (.lit (.bool true))) [.return_ 0x0400 (.lit (.enum n%"unused"))] [],
+        .let_ 0x05 n%"reference" (.call n%"TheURLReferenceAttributeOf" [.var n%"element"]),
+        .if_ 0x06 (.is (.var n%"reference") (.lit .null))
+          [.set 0x0600 (.field (.var n%"element") n%"reference") (.lit .null)]
+          [.perform 0x0600 (.call n%"ProcessAReferenceOf" [.var n%"element", .var n%"reference"])],
+        .return_ 0x07 (.lit (.enum n%"unused"))] }
 
 def «TheResourceThatAPropertyNeeds» : Alg :=
   { id := n%"TheResourceThatAPropertyNeeds",
@@ -1757,23 +1761,32 @@ def «ProcessAURLReference» : Alg :=
               .is
                 (.call n%"IsInTheSameDocument"
                   [.var n%"url", .field (.var n%"element") n%"node document"]) (.lit (.bool true)),
-              .is (.call n%"NeedsACompleteFile" [.var n%"element"]) (.lit (.bool false))])
+              .is (.call n%"NeedsACompleteFile" [.var n%"element", .var n%"name"])
+                (.lit (.bool false))])
           [
             .return_ 0x0301
               (.call n%"IdentifyTheTargetElement"
                 [.var n%"url", .field (.var n%"element") n%"node document", .var n%"reference"])] [],
-        .let_ 0x04 n%"resource"
+        .let_ 0x04 n%"file"
           (.call n%"FetchTheDocument" [.var n%"url", .var n%"element", .var n%"name"]),
         .if_ 0x05
           (.or
             [
-              .is (.var n%"resource") (.lit (.enum n%"unresolved")),
-              .is (.var n%"resource") (.lit (.enum n%"invalid"))])
-          [.return_ 0x0500 (.var n%"resource")] [],
-        .if_ 0x06 (.is (.call n%"NeedsACompleteFile" [.var n%"element"]) (.lit (.bool true)))
-          [.return_ 0x0600 (.var n%"resource")] [],
-        .return_ 0x07
-          (.call n%"IdentifyTheTargetElement" [.var n%"url", .var n%"resource", .var n%"reference"])] }
+              .is (.var n%"file") (.lit (.enum n%"unresolved")),
+              .is (.var n%"file") (.lit (.enum n%"invalid")),
+              .is (.call n%"NeedsACompleteFile" [.var n%"element", .var n%"name"])
+                (.lit (.bool true))]) [.return_ 0x0500 (.var n%"file")] [],
+        .let_ 0x06 n%"document"
+          (.call n%"TheSubresourceDocumentOf"
+            [.var n%"file", .field (.var n%"element") n%"node document"]),
+        .if_ 0x07
+          (.and
+            [
+              .is (.var n%"document") (.lit (.enum n%"invalid")),
+              .is (.call n%"TakesAnElementOrAnImage" [.field (.var n%"reference") n%"property"])
+                (.lit (.bool true))]) [.return_ 0x0700 (.var n%"file")] [],
+        .return_ 0x08
+          (.call n%"IdentifyTheTargetElement" [.var n%"url", .var n%"document", .var n%"reference"])] }
 
 def «ProcessAReferenceOf» : Alg :=
   { id := n%"ProcessAReferenceOf",
@@ -1914,13 +1927,17 @@ def «WhenALinkIsActivated» : Alg :=
 def «NeedsACompleteFile» : Alg :=
   { id := n%"NeedsACompleteFile",
     clause := n%"processingURL-absolute",
-    params := [{ name := n%"element" }],
+    params := [{ name := n%"element" }, { name := n%"name" }],
     quantities := true,
     body := .steps
       [
-        .return_ 0x01
-          (.call n%"IsAnSVGElementNamedOneOf"
-            [.var n%"element", .list [.lit (.string u%"image"), .lit (.string u%"script")]])] }
+        .if_ 0x01 (.is (.var n%"name") (.lit (.string u%"href")))
+          [
+            .return_ 0x0100
+              (.call n%"IsAnSVGElementNamedOneOf"
+                [.var n%"element", .list [.lit (.string u%"image"), .lit (.string u%"script")]])]
+          [.return_ 0x0100 (.lit (.bool false))],
+        /- not in the text -/ .return_ 0x02 (.lit (.bool true))] }
 
 def «IsInTheSameDocument» : Alg :=
   { id := n%"IsInTheSameDocument",
@@ -2062,10 +2079,7 @@ def «TheCORSStateFor» : Alg :=
     body := .steps
       [
         .if_ 0x01
-          (.and
-            [
-              .is (.var n%"name") (.lit (.string u%"href")),
-              .is (.call n%"NeedsACompleteFile" [.var n%"element"]) (.lit (.bool true))])
+          (.is (.call n%"NeedsACompleteFile" [.var n%"element", .var n%"name"]) (.lit (.bool true)))
           [.return_ 0x0100 (.call n%"TheStateOfTheCrossoriginAttribute" [.var n%"element"])] [],
         .if_ 0x02 (.is (.call n%"IsAReferenceInAFunction" [.var n%"name"]) (.lit (.bool true)))
           [.return_ 0x0200 (.lit (.enum n%"anonymous"))] [],
@@ -2116,7 +2130,7 @@ def «WhenAReferencedDocumentArrives» : Alg :=
     quantities := true,
     body := .steps
       [
-        .let_ 0x01 n%"documents"
+        .let_ 0x01 n%"files"
           (.field (.field (.var n%"element") n%"node document") n%"documents being fetched"),
         .let_ 0x02 n%"key" (.call n%"URLSerializer" [.var n%"url", .lit (.bool true)]),
         .if_ 0x03
@@ -2124,51 +2138,52 @@ def «WhenAReferencedDocumentArrives» : Alg :=
             (.lit (.bool true)))
           [
             .perform 0x0300
-              (.call n%"SetItemAt" [.var n%"documents", .var n%"key", .lit (.enum n%"invalid")])]
+              (.call n%"SetItemAt" [.var n%"files", .var n%"key", .lit (.enum n%"invalid")])]
           [
-            .if_ 0x04 (.is (.call n%"NeedsACompleteFile" [.var n%"element"]) (.lit (.bool true)))
-              [
-                .perform 0x0400
-                  (.call n%"SetItemAt" [.var n%"documents", .var n%"key", .var n%"response"])]
-              [
-                .perform 0x0500
-                  (.call n%"SetItemAt"
-                    [
-                      .var n%"documents",
-                      .var n%"key",
-                      .call n%"TheSubresourceDocumentOf"
-                        [
-                          .var n%"response",
-                          .var n%"body",
-                          .field (.var n%"element") n%"node document"]])]],
-        .if_ 0x06 (.is (.var n%"name") (.lit (.string u%"href")))
+            .perform 0x0400
+              (.call n%"SetItemAt"
+                [
+                  .var n%"files",
+                  .var n%"key",
+                  .record n%"Record" [n%"response", n%"bytes", n%"document"]
+                    [.var n%"response", .var n%"body", .lit (.enum n%"none")]])],
+        .if_ 0x05 (.is (.var n%"name") (.lit (.string u%"href")))
           [
-            .perform 0x0600
+            .perform 0x0500
               (.call n%"ProcessAReferenceOf"
                 [.var n%"element", .field (.var n%"element") n%"reference"])] [],
+        .if_ 0x06
+          (.is (.call n%"IsAnSVGElementNamed" [.var n%"element", .lit (.string u%"image")])
+            (.lit (.bool true))) [.perform 0x0600 (.call n%"TheImageOf" [.var n%"element"])] [],
         .return_ 0x07 (.lit (.enum n%"unused"))] }
 
 def «TheSubresourceDocumentOf» : Alg :=
   { id := n%"TheSubresourceDocumentOf",
     clause := n%"processingURL-parsing",
-    params := [{ name := n%"response" }, { name := n%"body" }, { name := n%"parent" }],
+    params := [{ name := n%"file" }, { name := n%"parent" }],
     quantities := true,
     body := .steps
       [
-        .let_ 0x01 n%"type" (.call n%"TheMIMETypeOf" [.var n%"response"]),
-        .if_ 0x02
+        .if_ 0x01 (.not (.is (.field (.var n%"file") n%"document") (.lit (.enum n%"none"))))
+          [.return_ 0x0100 (.field (.var n%"file") n%"document")] [],
+        .set 0x02 (.field (.var n%"file") n%"document") (.lit (.enum n%"invalid")),
+        .let_ 0x03 n%"type" (.call n%"TheMIMETypeOf" [.field (.var n%"file") n%"response"]),
+        .if_ 0x04
           (.is (.call n%"IsATypeWithADocumentObjectModel" [.var n%"type"]) (.lit (.bool false)))
-          [.return_ 0x0200 (.lit (.enum n%"invalid"))] [],
-        .let_ 0x03 n%"document"
-          (.call n%"ParseADocumentFrom"
-            [.var n%"body", .var n%"type", .call n%"URLOfAResponse" [.var n%"response"]]),
-        .if_ 0x04 (.is (.var n%"document") (.lit (.enum n%"failure")))
           [.return_ 0x0400 (.lit (.enum n%"invalid"))] [],
-        .set 0x05 (.field (.var n%"document") n%"processing mode")
-          (.lit (.enum n%"secure static mode")),
-        .set 0x06 (.field (.var n%"document") n%"immutable") (.lit (.bool true)),
-        .set 0x07 (.field (.var n%"document") n%"parent document") (.var n%"parent"),
-        .return_ 0x08 (.var n%"document")] }
+        .let_ 0x05 n%"document"
+          (.call n%"ParseADocumentFrom"
+            [
+              .field (.var n%"file") n%"bytes",
+              .var n%"type",
+              .call n%"URLOfAResponse" [.field (.var n%"file") n%"response"],
+              .lit (.enum n%"secure static mode")]),
+        .if_ 0x06 (.is (.var n%"document") (.lit (.enum n%"failure")))
+          [.return_ 0x0600 (.lit (.enum n%"invalid"))] [],
+        .set 0x07 (.field (.var n%"document") n%"immutable") (.lit (.bool true)),
+        .set 0x08 (.field (.var n%"document") n%"parent document") (.var n%"parent"),
+        .set 0x09 (.field (.var n%"file") n%"document") (.var n%"document"),
+        .return_ 0x0A (.var n%"document")] }
 
 def «TheKnownDocumentOf» : Alg :=
   { id := n%"TheKnownDocumentOf",
@@ -2500,16 +2515,25 @@ def «set SVGAElement.referrerPolicy» : Alg :=
 def «TheFormOfAFragmentIdentifier» : Alg :=
   { id := n%"TheFormOfAFragmentIdentifier",
     clause := n%"SVGFragmentIdentifiers",
-    params := [{ name := n%"fragment" }],
+    params := [{ name := n%"part" }, { name := n%"document" }],
     quantities := true,
     body := .steps
       [
         .if_ 0x01
-          (.is (.call n%"StartsWith" [.var n%"fragment", .lit (.string u%"svgView(")])
+          (.is (.call n%"StartsWith" [.var n%"part", .lit (.string u%"svgView(")])
             (.lit (.bool true))) [.return_ 0x0100 (.lit (.enum n%"SVG view specification"))] [],
-        .if_ 0x02 (.is (.call n%"IsAMediaFragment" [.var n%"fragment"]) (.lit (.bool true)))
-          [.return_ 0x0200 (.lit (.enum n%"media fragment"))] [],
-        .return_ 0x03 (.lit (.enum n%"bare name"))] }
+        .note 0x02,
+        .if_ 0x03
+          (.not
+            (.is (.call n%"TheElementWithTheID" [.var n%"document", .var n%"part"]) (.lit .null)))
+          [.return_ 0x0300 (.lit (.enum n%"bare name"))] [],
+        .if_ 0x04
+          (.is (.call n%"StartsWith" [.var n%"part", .lit (.string u%"xywh=")]) (.lit (.bool true)))
+          [.return_ 0x0400 (.lit (.enum n%"space segment"))] [],
+        .if_ 0x05
+          (.is (.call n%"StartsWith" [.var n%"part", .lit (.string u%"t=")]) (.lit (.bool true)))
+          [.return_ 0x0500 (.lit (.enum n%"time segment"))] [],
+        .return_ 0x06 (.lit (.enum n%"bare name"))] }
 
 def «ThePartsOfAFragmentIdentifier» : Alg :=
   { id := n%"ThePartsOfAFragmentIdentifier",
@@ -2521,53 +2545,44 @@ def «ThePartsOfAFragmentIdentifier» : Alg :=
 def «TheViewBoxOfAnSVGView» : Alg :=
   { id := n%"TheViewBoxOfAnSVGView",
     clause := n%"SVGFragmentIdentifiersDefinitions",
-    params := [{ name := n%"view" }],
+    params := [{ name := n%"text" }],
     quantities := true,
     body := .steps
       [
-        .if_ 0x01
-          (.is (.call n%"MapHas" [.var n%"view", .lit (.string u%"viewBox")]) (.lit (.bool false)))
-          [.return_ 0x0100 (.lit (.enum n%"not specified"))] [],
-        .return_ 0x02
-          (.call n%"ParseAnAttributeValue"
+        .let_ 0x01 n%"numbers"
+          (.call n%"ParseAnAttributeValue" [.lit .null, .lit (.string u%"viewBox"), .var n%"text"]),
+        .if_ 0x02 (.is (.call n%"IsAnInvalidViewBox" [.var n%"numbers"]) (.lit (.bool true)))
+          [.return_ 0x0200 (.lit (.enum n%"failure"))] [],
+        .return_ 0x03
+          (.record n%"Record" [n%"x", n%"y", n%"width", n%"height"]
             [
-              .lit .null,
-              .lit (.string u%"viewBox"),
-              .call n%"ItemAt" [.var n%"view", .lit (.string u%"viewBox")]])] }
+              .call n%"ItemAt" [.var n%"numbers", .lit (.math 0 1)],
+              .call n%"ItemAt" [.var n%"numbers", .lit (.math 1 1)],
+              .call n%"ItemAt" [.var n%"numbers", .lit (.math 2 1)],
+              .call n%"ItemAt" [.var n%"numbers", .lit (.math 3 1)]])] }
 
 set_option exponentiation.threshold 16777216 in
 def «TheAspectRatioOfAnSVGView» : Alg :=
   { id := n%"TheAspectRatioOfAnSVGView",
     clause := n%"SVGFragmentIdentifiersDefinitions",
-    params := [{ name := n%"view" }],
+    params := [{ name := n%"text" }],
     quantities := true,
     body := .steps
       [
-        .if_ 0x01
-          (.is (.call n%"MapHas" [.var n%"view", .lit (.string u%"preserveAspectRatio")])
-            (.lit (.bool false))) [.return_ 0x0100 (.lit (.enum n%"not specified"))] [],
-        .return_ 0x02
+        .return_ 0x01
           (.call n%"ParseAnAttributeValue"
-            [
-              .lit .null,
-              .lit (.string u%"preserveAspectRatio"),
-              .call n%"ItemAt" [.var n%"view", .lit (.string u%"preserveAspectRatio")]])] }
+            [.lit .null, .lit (.string u%"preserveAspectRatio"), .var n%"text"])] }
 
 def «TheTransformOfAnSVGView» : Alg :=
   { id := n%"TheTransformOfAnSVGView",
     clause := n%"SVGFragmentIdentifiersDefinitions",
-    params := [{ name := n%"view" }],
+    params := [{ name := n%"text" }],
     quantities := true,
     body := .steps
       [
-        .if_ 0x01
-          (.is (.call n%"MapHas" [.var n%"view", .lit (.string u%"transform")]) (.lit (.bool false)))
-          [.return_ 0x0100 (.lit (.enum n%"not specified"))] [],
-        .return_ 0x02
-          (.call n%"ParseAPropertyValue"
-            [
-              .lit (.string u%"transform"),
-              .call n%"ItemAt" [.var n%"view", .lit (.string u%"transform")]])] }
+        .if_ 0x01 (.is (.call n%"WithoutWhiteSpaceAround" [.var n%"text"]) (.lit (.string u%"")))
+          [.return_ 0x0100 (.list [])] [],
+        .return_ 0x02 (.call n%"ParseAPropertyValue" [.lit (.string u%"transform"), .var n%"text"])] }
 
 def «TheMatrixOfAnSVGView» : Alg :=
   { id := n%"TheMatrixOfAnSVGView",
@@ -2576,18 +2591,14 @@ def «TheMatrixOfAnSVGView» : Alg :=
     quantities := true,
     body := .steps
       [
-        .let_ 0x01 n%"matrix"
-          (.call n%"TheTransformOfAViewBox"
-            [
-              .var n%"element",
-              .field (.var n%"view") n%"viewBox",
-              .field (.var n%"view") n%"preserveAspectRatio"]),
-        .let_ 0x02 n%"transform" (.field (.var n%"view") n%"transform"),
-        .if_ 0x03 (.is (.var n%"transform") (.lit (.enum n%"not specified")))
-          [.return_ 0x0300 (.var n%"matrix")] [],
-        .return_ 0x04
+        .let_ 0x01 n%"matrix" (.call n%"TheTransformOfTheViewBoxOf" [.var n%"element"]),
+        .if_ 0x02 (.is (.field (.var n%"view") n%"transform") (.lit (.enum n%"not specified")))
+          [.return_ 0x0200 (.var n%"matrix")] [],
+        .return_ 0x03
           (.call n%"Multiplied"
-            [.var n%"matrix", .call n%"TheMatrixOfATransformList" [.var n%"transform"]])] }
+            [
+              .var n%"matrix",
+              .call n%"TheMatrixOfATransformList" [.field (.var n%"view") n%"transform"]])] }
 
 def «TheViewAttributesOf» : Alg :=
   { id := n%"TheViewAttributesOf",
@@ -2596,44 +2607,52 @@ def «TheViewAttributesOf» : Alg :=
     quantities := true,
     body := .steps
       [
-        .return_ 0x01
-          (.call n%"StrictlySplit"
-            [
-              .call n%"WithoutTheCodePoints"
-                [.var n%"specification", .list [.lit (.codePoint 0x0020)]],
-              .lit (.codePoint 0x003B)])] }
+        .note 0x01,
+        .let_ 0x02 n%"all" (.var n%"specification"),
+        .if_ 0x03
+          (.is (.call n%"EndsWith" [.var n%"all", .lit (.string u%";")]) (.lit (.bool true)))
+          [
+            .set 0x0300 (.var n%"all")
+              (.call n%"CodeUnitSubstringByPositions"
+                [
+                  .var n%"all",
+                  .lit (.math 0 1),
+                  .prim .sub [.prim .stringLength [.var n%"all"], .lit (.math 1 1)]])] [],
+        .return_ 0x04 (.call n%"StrictlySplit" [.var n%"all", .lit (.codePoint 0x003B)])] }
 
-set_option exponentiation.threshold 16777216 in
 def «TheSVGViewOf» : Alg :=
   { id := n%"TheSVGViewOf",
     clause := n%"SVGFragmentIdentifiersDefinitions",
-    params := [{ name := n%"fragment" }],
+    params := [{ name := n%"part" }],
     quantities := true,
     body := .steps
       [
-        .let_ 0x01 n%"view" (.call n%"MapOf" []),
-        .let_ 0x02 n%"inside"
-          (.call n%"CodePointsFromTo"
+        .if_ 0x01
+          (.is (.call n%"EndsWith" [.var n%"part", .lit (.string u%")")]) (.lit (.bool false)))
+          [.return_ 0x0100 (.lit (.enum n%"not correctly formed"))] [],
+        .let_ 0x02 n%"view" (.call n%"MapOf" []),
+        .forEach 0x03 n%"one"
+          (.call n%"TheViewAttributesOf"
             [
-              .var n%"fragment",
-              .lit (.math 8 1),
-              .prim .sub [.call n%"CodePointLength" [.var n%"fragment"], .lit (.math 1 1)]]),
-        .forEach 0x03 n%"one" (.call n%"TheViewAttributesOf" [.var n%"inside"])
+              .call n%"CodeUnitSubstringByPositions"
+                [
+                  .var n%"part",
+                  .lit (.math 8 1),
+                  .prim .sub [.prim .stringLength [.var n%"part"], .lit (.math 1 1)]]])
           [
             .let_ 0x0301 n%"name" (.call n%"TheTextBefore" [.var n%"one", .lit (.string u%"(")]),
-            .if_ 0x0302 (.is (.call n%"MapHas" [.var n%"view", .var n%"name"]) (.lit (.bool true)))
+            .if_ 0x0302
+              (.or
+                [
+                  .is (.call n%"MapHas" [.var n%"view", .var n%"name"]) (.lit (.bool true)),
+                  .is (.call n%"EndsWith" [.var n%"one", .lit (.string u%")")]) (.lit (.bool false))])
               [.return_ 0x030200 (.lit (.enum n%"not correctly formed"))] [],
-            .if_ 0x0303
-              (.not
-                (.isOneOf (.var n%"name")
-                  [
-                    .lit (.string u%"viewBox"),
-                    .lit (.string u%"preserveAspectRatio"),
-                    .lit (.string u%"transform")]))
-              [.return_ 0x030300 (.lit (.enum n%"not correctly formed"))] [],
-            .perform 0x0304
-              (.call n%"MapSet"
-                [.var n%"view", .var n%"name", .call n%"TheTextInParentheses" [.var n%"one"]])],
+            .let_ 0x0303 n%"value"
+              (.call n%"TheValueOfAViewAttribute"
+                [.var n%"name", .call n%"TheTextInParentheses" [.var n%"one"]]),
+            .if_ 0x0304 (.is (.var n%"value") (.lit (.enum n%"failure")))
+              [.return_ 0x030400 (.lit (.enum n%"not correctly formed"))] [],
+            .perform 0x0305 (.call n%"MapSet" [.var n%"view", .var n%"name", .var n%"value"])],
         .return_ 0x04 (.var n%"view")] }
 
 def «TheInitialViewOf» : Alg :=
@@ -2648,98 +2667,125 @@ def «TheInitialViewOf» : Alg :=
           (.record n%"Record"
             [n%"viewBox", n%"preserveAspectRatio", n%"transform", n%"begin", n%"end"]
             [
-              .call n%"TheViewBoxOf" [.var n%"root"],
-              .call n%"ThePreserveAspectRatioOf" [.var n%"root"],
+              .lit (.enum n%"not specified"),
+              .lit (.enum n%"not specified"),
               .lit (.enum n%"not specified"),
               .lit (.enum n%"not specified"),
               .lit (.enum n%"not specified")]),
         .if_ 0x03
           (.or [.is (.var n%"fragment") (.lit .null), .is (.var n%"fragment") (.lit (.string u%""))])
           [.return_ 0x0300 (.var n%"view")] [],
-        .forEach 0x04 n%"part" (.call n%"ThePartsOfAFragmentIdentifier" [.var n%"fragment"])
+        .let_ 0x04 n%"identifier"
+          (.call n%"TheFragmentIdentifierIn"
+            [.call n%"DecodedFragment" [.var n%"fragment"], .var n%"document"]),
+        .if_ 0x05 (.is (.var n%"identifier") (.lit (.enum n%"not correctly formed")))
+          [.return_ 0x0500 (.var n%"view")] [],
+        .if_ 0x06 (.not (.is (.field (.var n%"identifier") n%"name") (.lit (.enum n%"none"))))
           [
-            .let_ 0x0401 n%"form" (.call n%"TheFormOfAFragmentIdentifier" [.var n%"part"]),
-            .if_ 0x0402 (.is (.var n%"form") (.lit (.enum n%"media fragment")))
-              [
-                .perform 0x040200
-                  (.call n%"ApplyAMediaFragment" [.var n%"root", .var n%"view", .var n%"part"])]
-              [
-                .if_ 0x0403 (.is (.var n%"form") (.lit (.enum n%"SVG view specification")))
-                  [
-                    .perform 0x040300
-                      (.call n%"ApplyAnSVGViewSpecification" [.var n%"view", .var n%"part"])]
-                  [
-                    .perform 0x040400
-                      (.call n%"ApplyAViewElement"
-                        [
-                          .var n%"view",
-                          .call n%"TheElementWithTheID"
-                            [.var n%"document", .call n%"DecodedFragment" [.var n%"part"]]])]]],
-        .return_ 0x05 (.var n%"view")] }
+            .perform 0x0600
+              (.call n%"ApplyAViewElement"
+                [
+                  .var n%"view",
+                  .call n%"TheElementWithTheID"
+                    [.var n%"document", .field (.var n%"identifier") n%"name"]])] [],
+        .if_ 0x07 (.not (.is (.field (.var n%"identifier") n%"view") (.lit (.enum n%"none"))))
+          [
+            .perform 0x0700
+              (.call n%"ApplyAnSVGViewSpecification"
+                [.var n%"view", .field (.var n%"identifier") n%"view"])] [],
+        .if_ 0x08 (.not (.is (.field (.var n%"identifier") n%"place") (.lit (.enum n%"none"))))
+          [
+            .perform 0x0800
+              (.call n%"ApplyAMediaFragment"
+                [.var n%"root", .var n%"view", .field (.var n%"identifier") n%"place"])] [],
+        .if_ 0x09 (.not (.is (.field (.var n%"identifier") n%"time") (.lit (.enum n%"none"))))
+          [
+            .perform 0x0900
+              (.call n%"ApplyATimeSegment" [.var n%"view", .field (.var n%"identifier") n%"time"])]
+          [],
+        .return_ 0x0A (.var n%"view")] }
 
 def «ApplyAMediaFragment» : Alg :=
   { id := n%"ApplyAMediaFragment",
     clause := n%"SVGFragmentIdentifiersDefinitions",
-    params := [{ name := n%"root" }, { name := n%"view" }, { name := n%"part" }],
+    params := [{ name := n%"root" }, { name := n%"view" }, { name := n%"place" }],
     quantities := true,
     body := .steps
       [
-        .let_ 0x01 n%"fragment" (.call n%"TheMediaFragmentOf" [.var n%"part"]),
-        .if_ 0x02 (.hasField (.var n%"fragment") n%"start")
-          [.return_ 0x0200 (.call n%"ApplyATimeSegment" [.var n%"view", .var n%"fragment"])] [],
-        .set 0x03 (.field (.var n%"view") n%"viewBox")
-          (.call n%"InUserUnitsOf" [.var n%"root", .var n%"fragment"]),
-        .return_ 0x04 (.lit (.enum n%"unused"))] }
+        .let_ 0x01 n%"box" (.call n%"InUserUnitsOf" [.var n%"root", .var n%"place"]),
+        .if_ 0x02 (.not (.is (.var n%"box") (.lit (.enum n%"outside"))))
+          [.set 0x0200 (.field (.var n%"view") n%"viewBox") (.var n%"box")] [],
+        .return_ 0x03 (.lit (.enum n%"unused"))] }
 
 def «InUserUnitsOf» : Alg :=
   { id := n%"InUserUnitsOf",
     clause := n%"SVGFragmentIdentifiersDefinitions",
-    params := [{ name := n%"root" }, { name := n%"fragment" }],
+    params := [{ name := n%"root" }, { name := n%"place" }],
     quantities := true,
     body := .steps
       [
-        .let_ 0x01 n%"box"
+        .lets 0x01 [n%"width", n%"height"]
+          (.call n%"TheDefaultSizingAlgorithm"
+            [
+              .record n%"Record" [n%"width", n%"height"]
+                [.lit (.enum n%"auto"), .lit (.enum n%"auto")],
+              .call n%"TheIntrinsicDimensionsOf" [.var n%"root"],
+              .list [.lit (.math 300 1), .lit (.math 150 1)]]),
+        .let_ 0x02 n%"box"
           (.record n%"Record" [n%"x", n%"y", n%"width", n%"height"]
             [
-              .field (.var n%"fragment") n%"x",
-              .field (.var n%"fragment") n%"y",
-              .field (.var n%"fragment") n%"w",
-              .field (.var n%"fragment") n%"h"]),
-        .if_ 0x02 (.is (.field (.var n%"fragment") n%"unit") (.lit (.enum n%"percent")))
+              .field (.var n%"place") n%"x",
+              .field (.var n%"place") n%"y",
+              .field (.var n%"place") n%"w",
+              .field (.var n%"place") n%"h"]),
+        .if_ 0x03 (.is (.field (.var n%"place") n%"unit") (.lit (.enum n%"percent")))
           [
-            .let_ 0x0201 n%"width" (.call n%"TheUsedWidthOf" [.var n%"root"]),
-            .let_ 0x0202 n%"height" (.call n%"TheUsedHeightOf" [.var n%"root"]),
-            .set 0x0203 (.var n%"box")
+            .set 0x0300 (.var n%"box")
               (.record n%"Record" [n%"x", n%"y", n%"width", n%"height"]
                 [
                   .prim .div
-                    [
-                      .prim .mul [.field (.var n%"fragment") n%"x", .var n%"width"],
-                      .lit (.math 100 1)],
+                    [.prim .mul [.field (.var n%"place") n%"x", .var n%"width"], .lit (.math 100 1)],
                   .prim .div
                     [
-                      .prim .mul [.field (.var n%"fragment") n%"y", .var n%"height"],
+                      .prim .mul [.field (.var n%"place") n%"y", .var n%"height"],
                       .lit (.math 100 1)],
                   .prim .div
-                    [
-                      .prim .mul [.field (.var n%"fragment") n%"w", .var n%"width"],
-                      .lit (.math 100 1)],
+                    [.prim .mul [.field (.var n%"place") n%"w", .var n%"width"], .lit (.math 100 1)],
                   .prim .div
                     [
-                      .prim .mul [.field (.var n%"fragment") n%"h", .var n%"height"],
+                      .prim .mul [.field (.var n%"place") n%"h", .var n%"height"],
                       .lit (.math 100 1)]])] [],
-        .return_ 0x03 (.var n%"box")] }
+        .note 0x04,
+        .if_ 0x05
+          (.or
+            [
+              .compare .ge (.field (.var n%"box") n%"x") (.var n%"width"),
+              .compare .ge (.field (.var n%"box") n%"y") (.var n%"height")])
+          [.return_ 0x0500 (.lit (.enum n%"outside"))] [],
+        .return_ 0x06
+          (.record n%"Record" [n%"x", n%"y", n%"width", n%"height"]
+            [
+              .field (.var n%"box") n%"x",
+              .field (.var n%"box") n%"y",
+              .prim .min
+                [
+                  .field (.var n%"box") n%"width",
+                  .prim .sub [.var n%"width", .field (.var n%"box") n%"x"]],
+              .prim .min
+                [
+                  .field (.var n%"box") n%"height",
+                  .prim .sub [.var n%"height", .field (.var n%"box") n%"y"]]])] }
 
 def «ApplyATimeSegment» : Alg :=
   { id := n%"ApplyATimeSegment",
     clause := n%"SVGFragmentIdentifiersDefinitions",
-    params := [{ name := n%"view" }, { name := n%"fragment" }],
+    params := [{ name := n%"view" }, { name := n%"time" }],
     quantities := true,
     body := .steps
       [
-        .set 0x01 (.field (.var n%"view") n%"begin") (.field (.var n%"fragment") n%"start"),
-        .if_ 0x02 (.not (.is (.field (.var n%"fragment") n%"end") (.lit (.enum n%"none"))))
-          [.set 0x0200 (.field (.var n%"view") n%"end") (.field (.var n%"fragment") n%"end")] [],
+        .set 0x01 (.field (.var n%"view") n%"begin") (.field (.var n%"time") n%"start"),
+        .if_ 0x02 (.not (.is (.field (.var n%"time") n%"end") (.lit (.enum n%"none"))))
+          [.set 0x0200 (.field (.var n%"view") n%"end") (.field (.var n%"time") n%"end")] [],
         .return_ 0x03 (.lit (.enum n%"unused"))] }
 
 def «SetTheTimeOfTheView» : Alg :=
@@ -2788,39 +2834,267 @@ def «ApplyAViewElement» : Alg :=
               (.call n%"ThePreserveAspectRatioOf" [.var n%"target"])] [],
         .return_ 0x04 (.lit (.enum n%"unused"))] }
 
+set_option exponentiation.threshold 16777216 in
 def «ApplyAnSVGViewSpecification» : Alg :=
   { id := n%"ApplyAnSVGViewSpecification",
     clause := n%"SVGFragmentIdentifiersDefinitions",
-    params := [{ name := n%"view" }, { name := n%"part" }],
+    params := [{ name := n%"view" }, { name := n%"given" }],
     quantities := true,
     body := .steps
       [
-        .let_ 0x01 n%"given" (.call n%"TheSVGViewOf" [.var n%"part"]),
-        .if_ 0x02 (.is (.var n%"given") (.lit (.enum n%"not correctly formed")))
-          [.return_ 0x0200 (.lit (.enum n%"unused"))] [],
-        .let_ 0x03 n%"box" (.call n%"TheViewBoxOfAnSVGView" [.var n%"given"]),
-        .let_ 0x04 n%"ratio" (.call n%"TheAspectRatioOfAnSVGView" [.var n%"given"]),
-        .if_ 0x05 (.not (.is (.var n%"box") (.lit (.enum n%"not specified"))))
-          [.set 0x0500 (.field (.var n%"view") n%"viewBox") (.var n%"box")] [],
-        .if_ 0x06 (.not (.is (.var n%"ratio") (.lit (.enum n%"not specified"))))
-          [.set 0x0600 (.field (.var n%"view") n%"preserveAspectRatio") (.var n%"ratio")] [],
-        .set 0x07 (.field (.var n%"view") n%"transform")
-          (.call n%"TheTransformOfAnSVGView" [.var n%"given"]),
-        .return_ 0x08 (.lit (.enum n%"unused"))] }
+        .if_ 0x01
+          (.is (.call n%"MapHas" [.var n%"given", .lit (.string u%"viewBox")]) (.lit (.bool true)))
+          [
+            .set 0x0100 (.field (.var n%"view") n%"viewBox")
+              (.call n%"ItemAt" [.var n%"given", .lit (.string u%"viewBox")])] [],
+        .if_ 0x02
+          (.is (.call n%"MapHas" [.var n%"given", .lit (.string u%"preserveAspectRatio")])
+            (.lit (.bool true)))
+          [
+            .set 0x0200 (.field (.var n%"view") n%"preserveAspectRatio")
+              (.call n%"ItemAt" [.var n%"given", .lit (.string u%"preserveAspectRatio")])] [],
+        .if_ 0x03
+          (.is (.call n%"MapHas" [.var n%"given", .lit (.string u%"transform")]) (.lit (.bool true)))
+          [
+            .set 0x0300 (.field (.var n%"view") n%"transform")
+              (.call n%"ItemAt" [.var n%"given", .lit (.string u%"transform")])] [],
+        .return_ 0x04 (.lit (.enum n%"unused"))] }
 
 def «LinkIntoAView» : Alg :=
   { id := n%"LinkIntoAView",
     clause := n%"svg-fragment-identifier",
-    params := [{ name := n%"document" }],
+    params := [{ name := n%"document" }, { name := n%"fragment" }],
     quantities := true,
     body := .steps
       [
-        .let_ 0x01 n%"fragment" (.field (.field (.var n%"document") n%"URL") n%"fragment"),
-        .set 0x02 (.field (.var n%"document") n%"view")
+        .set 0x01 (.field (.var n%"document") n%"view")
           (.call n%"TheInitialViewOf" [.var n%"document", .var n%"fragment"]),
-        .perform 0x03
+        .perform 0x02
           (.call n%"SetTheTimeOfTheView" [.var n%"document", .field (.var n%"document") n%"view"]),
-        .return_ 0x04 (.lit (.enum n%"unused"))] }
+        .return_ 0x03 (.lit (.enum n%"unused"))] }
+
+def «TheFragmentIdentifierIn» : Alg :=
+  { id := n%"TheFragmentIdentifierIn",
+    clause := n%"SVGFragmentIdentifiersDefinitions",
+    params := [{ name := n%"fragment" }, { name := n%"document" }],
+    quantities := true,
+    body := .steps
+      [
+        .let_ 0x01 n%"identifier"
+          (.record n%"Record" [n%"name", n%"view", n%"place", n%"time"]
+            [
+              .lit (.enum n%"none"),
+              .lit (.enum n%"none"),
+              .lit (.enum n%"none"),
+              .lit (.enum n%"none")]),
+        .let_ 0x02 n%"first" (.lit (.enum n%"none")),
+        .forEach 0x03 n%"part" (.call n%"ThePartsOfAFragmentIdentifier" [.var n%"fragment"])
+          [
+            .let_ 0x0301 n%"form"
+              (.call n%"TheFormOfAFragmentIdentifier" [.var n%"part", .var n%"document"]),
+            .if_ 0x0302 (.is (.var n%"first") (.lit (.enum n%"none")))
+              [.set 0x030200 (.var n%"first") (.var n%"form")]
+              [
+                .if_ 0x0303
+                  (.is (.call n%"CanStandBehind" [.var n%"form", .var n%"first"])
+                    (.lit (.bool false)))
+                  [.return_ 0x030300 (.lit (.enum n%"not correctly formed"))] []],
+            .if_ 0x0304 (.is (.var n%"form") (.lit (.enum n%"bare name")))
+              [.set 0x030400 (.field (.var n%"identifier") n%"name") (.var n%"part")]
+              [
+                .if_ 0x0305 (.is (.var n%"form") (.lit (.enum n%"SVG view specification")))
+                  [
+                    .set 0x030500 (.field (.var n%"identifier") n%"view")
+                      (.call n%"TheSVGViewOf" [.var n%"part"])]
+                  [
+                    .if_ 0x0306 (.is (.var n%"form") (.lit (.enum n%"space segment")))
+                      [
+                        .set 0x030600 (.field (.var n%"identifier") n%"place")
+                          (.call n%"TheSpaceSegmentIn" [.var n%"part"])]
+                      [
+                        .set 0x030700 (.field (.var n%"identifier") n%"time")
+                          (.call n%"TheTimeSegmentIn" [.var n%"part"])]]],
+            .if_ 0x0308
+              (.or
+                [
+                  .is (.field (.var n%"identifier") n%"view")
+                    (.lit (.enum n%"not correctly formed")),
+                  .is (.field (.var n%"identifier") n%"place")
+                    (.lit (.enum n%"not correctly formed")),
+                  .is (.field (.var n%"identifier") n%"time")
+                    (.lit (.enum n%"not correctly formed"))])
+              [.return_ 0x030800 (.lit (.enum n%"not correctly formed"))] []],
+        .return_ 0x04 (.var n%"identifier")] }
+
+def «CanStandBehind» : Alg :=
+  { id := n%"CanStandBehind",
+    clause := n%"SVGFragmentIdentifiersDefinitions",
+    params := [{ name := n%"form" }, { name := n%"first" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01 (.is (.var n%"form") (.lit (.enum n%"time segment")))
+          [.return_ 0x0100 (.lit (.bool true))] [],
+        .note 0x02,
+        .if_ 0x03
+          (.and
+            [
+              .is (.var n%"form") (.lit (.enum n%"space segment")),
+              .isOneOf (.var n%"first")
+                [.lit (.enum n%"time segment"), .lit (.enum n%"space segment")]])
+          [.return_ 0x0300 (.lit (.bool true))] [],
+        .return_ 0x04 (.lit (.bool false))] }
+
+set_option exponentiation.threshold 16777216 in
+def «TheValueOfAViewAttribute» : Alg :=
+  { id := n%"TheValueOfAViewAttribute",
+    clause := n%"SVGFragmentIdentifiersDefinitions",
+    params := [{ name := n%"name" }, { name := n%"text" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01 (.is (.var n%"name") (.lit (.string u%"viewBox")))
+          [.return_ 0x0100 (.call n%"TheViewBoxOfAnSVGView" [.var n%"text"])] [],
+        .if_ 0x02 (.is (.var n%"name") (.lit (.string u%"preserveAspectRatio")))
+          [.return_ 0x0200 (.call n%"TheAspectRatioOfAnSVGView" [.var n%"text"])] [],
+        .if_ 0x03 (.is (.var n%"name") (.lit (.string u%"transform")))
+          [.return_ 0x0300 (.call n%"TheTransformOfAnSVGView" [.var n%"text"])] [],
+        .note 0x04,
+        .if_ 0x05
+          (.and
+            [
+              .is (.var n%"name") (.lit (.string u%"zoomAndPan")),
+              .isOneOf (.var n%"text") [.lit (.string u%"disable"), .lit (.string u%"magnify")]])
+          [.return_ 0x0500 (.var n%"text")] [],
+        .return_ 0x06 (.lit (.enum n%"failure"))] }
+
+def «TheSpaceSegmentIn» : Alg :=
+  { id := n%"TheSpaceSegmentIn",
+    clause := n%"SVGFragmentIdentifiersDefinitions",
+    params := [{ name := n%"part" }],
+    quantities := true,
+    body := .steps
+      [
+        .let_ 0x01 n%"value" (.call n%"StringWithoutItsStart" [.var n%"part", .lit (.math 5 1)]),
+        .let_ 0x02 n%"unit" (.lit (.enum n%"pixel")),
+        .let_ 0x03 n%"place"
+          (.call n%"WithoutASingleLeading" [.var n%"value", .lit (.string u%"pixel:")]),
+        .if_ 0x04
+          (.is (.call n%"StartsWith" [.var n%"value", .lit (.string u%"percent:")])
+            (.lit (.bool true)))
+          [
+            .set 0x0401 (.var n%"unit") (.lit (.enum n%"percent")),
+            .set 0x0402 (.var n%"place")
+              (.call n%"WithoutASingleLeading" [.var n%"value", .lit (.string u%"percent:")])] [],
+        .let_ 0x05 n%"numbers" (.list []),
+        .forEach 0x06 n%"one" (.call n%"StrictlySplit" [.var n%"place", .lit (.codePoint 0x002C)])
+          [
+            .if_ 0x0601 (.is (.call n%"AreAllDigits" [.var n%"one"]) (.lit (.bool false)))
+              [.return_ 0x060100 (.lit (.enum n%"not correctly formed"))] [],
+            .act 0x0602 .append [.call n%"TheDecimalValueOf" [.var n%"one"], .var n%"numbers"]],
+        .if_ 0x07 (.not (.is (.call n%"SizeOf" [.var n%"numbers"]) (.lit (.math 4 1))))
+          [.return_ 0x0700 (.lit (.enum n%"not correctly formed"))] [],
+        .if_ 0x08
+          (.or
+            [
+              .compare .eq (.call n%"ItemAt" [.var n%"numbers", .lit (.math 2 1)])
+                (.lit (.math 0 1)),
+              .compare .eq (.call n%"ItemAt" [.var n%"numbers", .lit (.math 3 1)])
+                (.lit (.math 0 1))]) [.return_ 0x0800 (.lit (.enum n%"not correctly formed"))] [],
+        .if_ 0x09
+          (.and
+            [
+              .is (.var n%"unit") (.lit (.enum n%"percent")),
+              .or
+                [
+                  .compare .gt
+                    (.prim .add
+                      [
+                        .call n%"ItemAt" [.var n%"numbers", .lit (.math 0 1)],
+                        .call n%"ItemAt" [.var n%"numbers", .lit (.math 2 1)]]) (.lit (.math 100 1)),
+                  .compare .gt
+                    (.prim .add
+                      [
+                        .call n%"ItemAt" [.var n%"numbers", .lit (.math 1 1)],
+                        .call n%"ItemAt" [.var n%"numbers", .lit (.math 3 1)]]) (.lit (.math 100 1))]])
+          [.return_ 0x0900 (.lit (.enum n%"not correctly formed"))] [],
+        .return_ 0x0A
+          (.record n%"Record" [n%"unit", n%"x", n%"y", n%"w", n%"h"]
+            [
+              .var n%"unit",
+              .call n%"ItemAt" [.var n%"numbers", .lit (.math 0 1)],
+              .call n%"ItemAt" [.var n%"numbers", .lit (.math 1 1)],
+              .call n%"ItemAt" [.var n%"numbers", .lit (.math 2 1)],
+              .call n%"ItemAt" [.var n%"numbers", .lit (.math 3 1)]])] }
+
+def «TheNormalPlayTimeIn» : Alg :=
+  { id := n%"TheNormalPlayTimeIn",
+    clause := n%"SVGFragmentIdentifiersDefinitions",
+    params := [{ name := n%"text" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01
+          (.or
+            [
+              .is (.var n%"text") (.lit (.string u%"")),
+              .is
+                (.call n%"IsAnASCIIDigit"
+                  [
+                    .call n%"CodePointWithIndex"
+                      [
+                        .var n%"text",
+                        .prim .sub [.prim .stringLength [.var n%"text"], .lit (.math 1 1)]]])
+                (.lit (.bool false))]) [.return_ 0x0100 (.lit (.enum n%"failure"))] [],
+        .return_ 0x02 (.call n%"ParseAClockValue" [.var n%"text"])] }
+
+def «TheTimeSegmentIn» : Alg :=
+  { id := n%"TheTimeSegmentIn",
+    clause := n%"SVGFragmentIdentifiersDefinitions",
+    params := [{ name := n%"part" }],
+    quantities := true,
+    body := .steps
+      [
+        .let_ 0x01 n%"times"
+          (.call n%"StrictlySplit"
+            [
+              .call n%"WithoutASingleLeading"
+                [
+                  .call n%"StringWithoutItsStart" [.var n%"part", .lit (.math 2 1)],
+                  .lit (.string u%"npt:")],
+              .lit (.codePoint 0x002C)]),
+        .if_ 0x02 (.compare .gt (.call n%"SizeOf" [.var n%"times"]) (.lit (.math 2 1)))
+          [.return_ 0x0200 (.lit (.enum n%"not correctly formed"))] [],
+        .let_ 0x03 n%"start" (.lit (.math 0 1)),
+        .if_ 0x04
+          (.not (.is (.call n%"ItemAt" [.var n%"times", .lit (.math 0 1)]) (.lit (.string u%""))))
+          [
+            .set 0x0400 (.var n%"start")
+              (.call n%"TheNormalPlayTimeIn" [.call n%"ItemAt" [.var n%"times", .lit (.math 0 1)]])]
+          [],
+        .let_ 0x05 n%"end" (.lit (.enum n%"none")),
+        .if_ 0x06 (.compare .eq (.call n%"SizeOf" [.var n%"times"]) (.lit (.math 2 1)))
+          [
+            .set 0x0600 (.var n%"end")
+              (.call n%"TheNormalPlayTimeIn" [.call n%"ItemAt" [.var n%"times", .lit (.math 1 1)]])]
+          [],
+        .if_ 0x07
+          (.or
+            [
+              .is (.var n%"start") (.lit (.enum n%"failure")),
+              .is (.var n%"end") (.lit (.enum n%"failure")),
+              .and
+                [
+                  .is (.call n%"ItemAt" [.var n%"times", .lit (.math 0 1)]) (.lit (.string u%"")),
+                  .is (.var n%"end") (.lit (.enum n%"none"))]])
+          [.return_ 0x0700 (.lit (.enum n%"not correctly formed"))] [],
+        .if_ 0x08
+          (.and
+            [
+              .not (.is (.var n%"end") (.lit (.enum n%"none"))),
+              .compare .le (.var n%"end") (.var n%"start")])
+          [.return_ 0x0800 (.lit (.enum n%"not correctly formed"))] [],
+        .return_ 0x09 (.record n%"Record" [n%"start", n%"end"] [.var n%"start", .var n%"end"])] }
 
 set_option exponentiation.threshold 16777216 in
 def «TheFeaturesOf» : Alg :=

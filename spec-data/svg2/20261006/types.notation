@@ -20,13 +20,11 @@ prose syntax: When any other attribute defined using the CSS Value Definition Sy
     if value is ~failure~ or name is not "preserveAspectRatio" then return value
     return TheAspectRatioWithTheWords(value)
 
-helper TermPreserveAspectRatio: `<align> <meetOrSlice>?` as a Record, with a `defer` in front that says nothing any more
+helper TermPreserveAspectRatio: `<align> <meetOrSlice>?` as a Record
 
   operation TheAspectRatioWithTheWords(words)
-    let given = words
-    if given[0] is "defer" then set given = #drop(given, 1)
-    if #listLength(given) > 1 then return Record { [[align]]: given[0], [[meetOrSlice]]: given[1] }
-    return Record { [[align]]: given[0], [[meetOrSlice]]: ~not specified~ }
+    if #listLength(words) > 1 then return Record { [[align]]: words[0], [[meetOrSlice]]: words[1] }
+    return Record { [[align]]: words[0], [[meetOrSlice]]: ~not specified~ }
 
 prose syntax: The Initial value column gives the initial value for the attribute. When an attribute fails to parse according to the specified CSS Value Definition Syntax, ABNF or EBNF grammar, or if parsing according to the URL Standard or by the prose describing how to parse the attribute indicates failure, the attribute is assumed to have been specified as the given initial value.
 
@@ -35,6 +33,7 @@ prose syntax: The Initial value column gives the initial value for the attribute
     if IsAnSVGElementNamedOneOf(element, « "clipPath", "mask" ») is true and TheInitialValueOfAMaskingAttribute(name) is not ~none~ then return TheInitialValueOfAMaskingAttribute(name)
     let row = TheRowOfAnAttribute(element, name)
     if row is not null then return TheInitialValueIn(row)
+    if IsAnSVGElementNamed(element, "svg") is true and name is one of ("width", "height") then return ~auto~
     if #isInTable(~svg2-properties~, "Name", name) then return #tableValue(~svg2-properties~, "Name", name, "Initial")
     return ~none~
 
@@ -133,11 +132,18 @@ prose ReflectingAttributes: If the attribute hasn't been specified explicitly in
     let given = AttributeWith(attribute.[[element]], null, attribute.[[name]])
     if given is not null then
       let value = ParseAnAttributeValue(attribute.[[element]], attribute.[[name]], given.[[value]])
-      if value is not ~failure~ then return value
+      if value is not ~failure~ and IsAWrongSize(attribute, value) is false then return value
     let initial = TheInitialValueOfAnAttribute(attribute.[[element]], attribute.[[name]])
     if initial is ~none~ then return TheInitialValueForAType(TheTypeOfAnAttribute(attribute))
     if initial is not a String then return initial
     return ParseAnAttributeValue(attribute.[[element]], attribute.[[name]], initial)
+
+helper TermSynchronize: “using the attribute's initial value if it is not present or invalid”: a negative value of ‘r’, ‘rx’, ‘ry’, ‘width’ and ‘height’ “must be treated as if the property's initial value had been specified” (§7)
+
+  operation IsAWrongSize(attribute, value)
+    if attribute.[[name]] is not one of ("r", "rx", "ry", "width", "height") then return false
+    if IsAnSVGElementNamedOneOf(attribute.[[element]], « "circle", "ellipse", "foreignObject", "image", "rect", "svg", "symbol", "use" ») is false then return false
+    return IsNegative(value)
 
 prose SVGObjectInitialization: When initializing an SVG DOM attribute that reflects a null or empty initial value, then the property must be initialized according to its data type, as defined in this section. This occurs only if there is no explicit value for the reflected content attribute, and the initial value in the attribute's definition table is (none).
 
@@ -188,7 +194,9 @@ prose InterfaceSVGGraphicsElement: The getBBox method is used to compute the bou
 
   operation SVGGraphicsElement.getBBox(thisObject, options)
     let box = Rectangle(0, 0, 0, 0)
-    if HasInvalidGeometry(thisObject) is false then set box = ComputeABoundingBox(thisObject, thisObject, options["fill"], options["stroke"], options["markers"], options["clipped"])
+    note "What is hidden itself has an empty box: docs/spec-issues/box-of-a-hidden-container.md."
+    if HasInvalidGeometry(thisObject) is false and IsLeftOutItself(thisObject) is false then
+      set box = ComputeABoundingBox(thisObject, thisObject, options["fill"], options["stroke"], options["markers"], options["clipped"])
     if EstablishesANewSVGViewport(thisObject) is true then set box = TheBoxAroundPoints(TransformedPoints(TheCornersOf(box), TheInverseOfA2DMatrix(TheMatrixOfTheContentOf(thisObject))))
     return ANewSVGRect(box)
 
@@ -569,9 +577,10 @@ prose X: The x property describes the horizontal coordinate of the position of t
 prose Sizing: The CSS width and height properties are used for sizing some SVG elements. Specifically, they are used to size 'rect', 'image', 'foreignObject', and the outermost 'svg' element. All of these elements have 'width' and 'height' presentation attributes. The properties are also used for laying out embedded elements from the HTML namespace.
 
   operation TheUsedValueInUserUnits(element, name)
+    if name is one of ("width", "height") and IsShownAsAnImage(element) is true then return TheSizeAsAnImage(element, name)
     if name is one of ("width", "height") and IsAnSVGElementNamedOneOf(element, « "svg", "symbol" ») is true and IsTheInstanceRootOfItsTree(element) is true then return TheUsedSizeOfAnInstanceRoot(element, name)
     let value = TheValueOfAGeometryProperty(name, TheComputedValueOf(element, name))
-    if value is ~auto~ or value is one of (~stretch~, ~min-content~, ~max-content~, ~fit-content~) then return TheSizeForAuto(element, name)
+    if IsAnAutomaticSize(value) is true then return TheSizeForAuto(element, name)
     return ResolvedToUserUnits(value, element, name)
 
 prose Sizing: The used value of width may be constrained by the value of the max-width and min-width properties. The used value of height may be constrained by the value of the max-height and min-height properties.

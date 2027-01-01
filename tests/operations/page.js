@@ -1,6 +1,6 @@
 // What a browser runs the scripts with: the same functions as `lean-web-operations` gives them, and one answer for all cases, a line each: script, name, what it shows. A case that only our steps are asked
 // has its name there, and no answer.
-const files = (new URLSearchParams(location.search).get("files") ?? "shapes,strokes,boxes,markers,reflecting,pointers,paints,masks,filters,effects,backdrops,colors,blending,geometry,canvas,text,animation,smil,attributes,timing,markup,lists,sandwich,svgtext,textpictures").split(",");
+const files = (new URLSearchParams(location.search).get("files") ?? "shapes,strokes,boxes,markers,reflecting,pointers,paints,masks,filters,effects,backdrops,colors,blending,geometry,canvas,text,animation,smil,attributes,timing,markup,lists,sandwich,svgtext,textpictures,views,embedded,switches,links,svgscripts,svginterfaces,pathdata,viewspec").split(",");
 let cases = [];
 globalThis.test = (name, body) => cases.push([name, body]);
 globalThis.internal = (name) => cases.push([name, null]);
@@ -47,6 +47,12 @@ globalThis.picture = async (element, width, height) => {
     out.push([data[at], data[at + 1], data[at + 2], data[at + 3]].join(","));
   }
   return out.join(" ");
+};
+// What an `image` shows of a drawing for the fragment identifier in its address.
+globalThis.viewed = (markup, fragment, width, height) => {
+  const root = svg(`<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}"><image width="${width}" height="${height}"/></svg>`);
+  root.find("image").setAttribute("href", `data:image/svg+xml,${markup.replaceAll("%", "%25").replaceAll("#", "%23")}${fragment}`);
+  return picture(root, width, height);
 };
 globalThis.color = (text) => {
   const one = document.createElement("i");

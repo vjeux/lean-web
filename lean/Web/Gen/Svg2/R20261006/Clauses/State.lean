@@ -23,7 +23,8 @@ def «initial SVGElement» : Alg :=
         .set 0x07 (.field (.var n%"object") n%"reference") (.lit .null),
         .set 0x08 (.field (.var n%"object") n%"timing") (.lit (.enum n%"none")),
         .set 0x09 (.field (.var n%"object") n%"CSS layout") (.lit (.enum n%"none")),
-        .return_ 0x0A (.lit (.enum n%"unused"))] }
+        .set 0x0A (.field (.var n%"object") n%"image") (.lit (.enum n%"none")),
+        .return_ 0x0B (.lit (.enum n%"unused"))] }
 
 def «initial SVGStyleElement» : Alg :=
   { id := n%"initial SVGStyleElement",
@@ -94,11 +95,13 @@ def «initial Document of svg2» : Alg :=
         .set 0x03 (.field (.var n%"object") n%"parent document") (.lit .null),
         .set 0x04 (.field (.var n%"object") n%"shown by") (.lit .null),
         .set 0x05 (.field (.var n%"object") n%"view") (.lit (.enum n%"none")),
-        .set 0x06 (.field (.var n%"object") n%"documents being fetched") (.call n%"MapOf" []),
-        .set 0x07 (.field (.var n%"object") n%"delays the load event") (.lit (.bool false)),
-        .set 0x08 (.field (.var n%"object") n%"animation timelines") (.list []),
-        .set 0x09 (.field (.var n%"object") n%"have its animations begun") (.lit (.bool false)),
-        .set 0x0A (.field (.var n%"object") n%"magnification and panning transform")
+        .set 0x06 (.field (.var n%"object") n%"size as an image") (.lit (.enum n%"none")),
+        .set 0x07 (.field (.var n%"object") n%"natural dimensions") (.lit (.enum n%"none")),
+        .set 0x08 (.field (.var n%"object") n%"documents being fetched") (.call n%"MapOf" []),
+        .set 0x09 (.field (.var n%"object") n%"delays the load event") (.lit (.bool false)),
+        .set 0x0A (.field (.var n%"object") n%"animation timelines") (.list []),
+        .set 0x0B (.field (.var n%"object") n%"have its animations begun") (.lit (.bool false)),
+        .set 0x0C (.field (.var n%"object") n%"magnification and panning transform")
           (.list
             [
               .lit (.math 1 1),
@@ -107,10 +110,10 @@ def «initial Document of svg2» : Alg :=
               .lit (.math 1 1),
               .lit (.math 0 1),
               .lit (.math 0 1)]),
-        .set 0x0B (.field (.var n%"object") n%"hovered element") (.lit .null),
-        .set 0x0C (.field (.var n%"object") n%"active element") (.lit .null),
-        .set 0x0D (.field (.var n%"object") n%"last event without a target") (.lit .null),
-        .return_ 0x0E (.lit (.enum n%"unused"))] }
+        .set 0x0D (.field (.var n%"object") n%"hovered element") (.lit .null),
+        .set 0x0E (.field (.var n%"object") n%"active element") (.lit .null),
+        .set 0x0F (.field (.var n%"object") n%"last event without a target") (.lit .null),
+        .return_ 0x10 (.lit (.enum n%"unused"))] }
 
 def «initial SVGAnimatedLength» : Alg :=
   { id := n%"initial SVGAnimatedLength",

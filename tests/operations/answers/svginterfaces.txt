@@ -1,0 +1,459 @@
+[the svg and the viewport of s]
+= svg*2
+[the svg and the viewport of g]
+= s*2
+[the svg and the viewport of t]
+= s*2
+[the svg and the viewport of r]
+= t*2
+[the svg and the viewport of y]
+= svg*2
+[the svg and the viewport of q]
+= svg y  (chromium, webkit)
+= svg*2  (firefox)
+[the svg and the viewport of m]
+= svg*2
+[the svg and the viewport of p]
+= svg*2
+[the svg and the viewport of n]
+= svg*2
+[the svg and the viewport of o]
+= svg*2
+[the svg and the viewport of f]
+= svg*2
+[the svg and the viewport of u]
+= null svg  (chromium, webkit)
+= null*2  (firefox)
+[the svg and the viewport of v]
+= u*2
+[the svg and the viewport of w]
+= svg*2
+[the svg and the viewport of the root]
+= null*2
+[the svg and the viewport of what is in no document]
+= null*2
+[the svg and the viewport of an svg in no document]
+= null*2 true*2
+[rootElement of <svg xmlns='http://www.w3.org/2000/svg'/>]
+= false true
+[rootElement of <svg/>]
+= true false
+[rootElement of <g xmlns='http://www.w3.org/2000/svg'/>]
+= true false
+[rootElement of <x/>]
+= true false
+[an svg in an svg with nothing]
+= 0/0/1*2 40/100%/2 20/100%/2
+[a use with nothing]
+= 0/0/1*4
+[an image with nothing]
+= 0/0/1*4
+[a foreignObject with nothing]
+= 0/0/1*4
+[an svg in an svg with numbers]
+= 1/1/1 2/2/1 3/3/1 4/4/1
+[a use with numbers]
+= 1/1/1 2/2/1 3/3/1 4/4/1
+[an image with numbers]
+= 1/1/1 2/2/1 3/3/1 4/4/1
+[a foreignObject with numbers]
+= 1/1/1 2/2/1 3/3/1 4/4/1
+[an svg in an svg with units]
+= 16/1em/3 2.667/2pt/9 113.386/3cm/6 10/50%/2
+[a use with units]
+= 16/1em/3 2.667/2pt/9 113.386/3cm/6 10/50%/2
+[an image with units]
+= 16/1em/3 2.667/2pt/9 113.386/3cm/6 10/50%/2
+[a foreignObject with units]
+= 16/1em/3 2.667/2pt/9 113.386/3cm/6 10/50%/2
+[an svg in an svg with auto]
+= 0/0/1*2 40/100%/2 20/100%/2
+[a use with auto]
+= 0/0/1*4
+[an image with auto]
+= 0/0/1*4
+[a foreignObject with auto]
+= 0/0/1*4
+[an svg in an svg with what is none]
+= 0/0/1*2 -3/-3/1 20/100%/2  (chromium)
+= 0/0/1*2 40/100%/2 20/100%/2  (firefox, webkit)
+[a use with what is none]
+= 0/0/1*2 -3/-3/1 0/0/1  (chromium)
+= 0/0/1*4  (firefox, webkit)
+[an image with what is none]
+= 0/0/1*2 -3/-3/1 0/0/1  (chromium)
+= 0/0/1*4  (firefox, webkit)
+[a foreignObject with what is none]
+= 0/0/1*2 -3/-3/1 0/0/1  (chromium, webkit)
+= 0/0/1*4  (firefox)
+[a root with numbers]
+= 1/1/1 2/2/1 3/3/1 4/4/1
+[a size of an svg is set]
+= 7 3em true
+[a size of a use is set]
+= 7 3em true
+[the scale and the translation]
+= 1 0*2 true
+[the scale is set]
+= 2
+[the translation is set]
+= 5 0
+[the scale of an svg in an svg]
+= 1 0
+[the matrix on the screen]
+= 2,0,0,2,3,4
+[the matrix on the screen of what isn't displayed]
+= 1,1
+[the matrix on the screen of what is in no document]
+= 1,0,0,1,0,0
+[an element by its ID]
+= true null*2
+[orient="auto"]
+= 1 0 1 undefined  (chromium, firefox)
+= 1 0 1 "auto"  (webkit)
+[orient="auto-start-reverse"]
+= 0*2 1 undefined  (chromium)
+= 3 0 1 undefined  (firefox)
+= 3 0 1 "auto-start-reverse"  (webkit)
+[orient="45"]
+= 2 45 1 undefined  (chromium, firefox)
+= 2 45 1 "45"  (webkit)
+[orient="45deg"]
+= 2 45 2 undefined  (chromium, firefox)
+= 2 45 2 "45deg"  (webkit)
+[orient="1rad"]
+= 2 57.296 3 undefined  (chromium, firefox)
+= 2 57.296 3 "1rad"  (webkit)
+[orient=".25turn"]
+= 2 90 0 undefined  (chromium, firefox)
+= 2 90 0 ".25turn"  (webkit)
+[orient="50grad"]
+= 2 45 4 undefined  (chromium, firefox)
+= 2 45 4 "50grad"  (webkit)
+[orient=""]
+= 2 0 1 undefined  (chromium, firefox)
+= 2 0 1 ""  (webkit)
+[orient="x"]
+= 2 0 1 undefined  (chromium, firefox)
+= 2 0 1 "x"  (webkit)
+[orient=" auto "]
+= 2 0 1 undefined  (chromium, firefox)
+= 2 0 1 " auto "  (webkit)
+[orient isn't there]
+= 2 0 undefined  (chromium, firefox)
+= 2 0 ""  (webkit)
+[orient is set]
+= null 2  (chromium, firefox)
+= auto 1  (webkit)
+[orientType is set]
+= auto 0 throws TypeError throws TypeError throws TypeError  (chromium)
+= auto 0 auto-start-reverse throws TypeError throws TypeError  (firefox, webkit)
+[setOrientToAuto and setOrientToAngle]
+= auto 30deg 2 30
+[an angle]
+= 0/0/0/1
+[an angle of "90"]
+= 90/90/90/1
+[an angle of "90deg"]
+= 90/90/90deg/2
+[an angle of "1rad"]
+= 57.296/1/1rad/3
+[an angle of "100grad"]
+= 90/100/100grad/4
+[an angle of "1turn"]
+= throws SyntaxError  (chromium)
+= 360/1/1turn/0  (firefox, webkit)
+[an angle of "1DEG"]
+= throws SyntaxError  (chromium)
+= 1/1/1deg/2  (firefox, webkit)
+[an angle of ""]
+= throws SyntaxError  (chromium, firefox)
+= 0/0/0/1  (webkit)
+[an angle of "x"]
+= throws SyntaxError
+[an angle of "1e1"]
+= 10/10/10/1
+[an angle of " 5 "]
+= 5/5/5/1
+[an angle of "5 deg"]
+= throws SyntaxError
+[an angle of "+5"]
+= 5/5/5/1
+[an angle of "-5.50deg"]
+= -5.5/-5.5/-5.5deg/2
+[an angle converted to 0]
+= throws NotSupportedError
+[an angle given in 0]
+= throws NotSupportedError
+[an angle converted to 1]
+= 90/90/90/1
+[an angle given in 1]
+= 2/2/2/1
+[an angle converted to 2]
+= 90/90/90deg/2
+[an angle given in 2]
+= 2/2/2deg/2
+[an angle converted to 3]
+= 90/1.571/1.5708rad/3  (chromium, firefox)
+= 90/1.571/1.570796rad/3  (webkit)
+[an angle given in 3]
+= 114.592/2/2rad/3
+[an angle converted to 4]
+= 90/100/100grad/4  (chromium, firefox)
+= 90/100/100.000008grad/4  (webkit)
+[an angle given in 4]
+= 1.8/2/2grad/4
+[an angle converted to 5]
+= throws NotSupportedError
+[an angle given in 5]
+= throws NotSupportedError
+[an angle converted to 9]
+= throws NotSupportedError
+[an angle given in 9]
+= throws NotSupportedError
+[an angle whose value is set]
+= 90/1.571/1.5708rad/3 114.592/2/2rad/3  (chromium, firefox)
+= 90/1.571/1.570796rad/3 114.592/2/2rad/3  (webkit)
+[an angle whose value is set to what is no number]
+= throws TypeError
+[preserveAlpha of <feConvolveMatrix/> is set]
+= false "true" "false" "true" "false"
+[preserveAlpha of <feConvolveMatrix preserveAlpha="true"/> is set]
+= true "false"
+[orderX of <feConvolveMatrix order="3 4"/> is set]
+= 3 "5 4" "0 4" "-1 4" "2 4"  (chromium)
+= 3 "5, 4" "0, 4" "-1, 4" "2, 4"  (firefox, webkit)
+[targetX of <feConvolveMatrix/> is set]
+= 0 "5" "2" "0"
+[numOctaves of <feTurbulence/> is set]
+= 1 "5" "-3"
+[target of <a/> is set]
+= "" "x" "" "null"
+[className of <rect class="a b"/> is set]
+= "a b" "c" ""
+[markerUnits of <marker/> is set]
+= 2 "userSpaceOnUse" "strokeWidth" throws TypeError throws TypeError
+[dx of <feOffset/> is set]
+= 0 "1.5" throws TypeError
+[preserveAspectRatio is set]
+= 6 1 | none meet 1*2 | xMaxYMax meet 10 1 | throws | throws | xMaxYMax slice 10 2 | xMaxYMax meet 10 1 | throws | throws  (chromium, webkit)
+= 6 1 | none 1*2 | xMaxYMax meet 10 1 | throws | throws | xMaxYMax slice 10 2 | xMaxYMax meet 10 1 | throws | throws  (firefox)
+[preserveAspectRatio="none"]
+= 1*2
+[preserveAspectRatio="none slice"]
+= 1*2  (chromium, webkit)
+= 1 2  (firefox)
+[preserveAspectRatio="xMinYMin"]
+= 2 1
+[preserveAspectRatio="xMaxYMax slice"]
+= 10 2
+[preserveAspectRatio="xMidYMid meet"]
+= 6 1
+[preserveAspectRatio="xmidymid"]
+= 6 1
+[preserveAspectRatio="xMidYMid  slice"]
+= 6 2
+[preserveAspectRatio=" xMidYMid "]
+= 6 1
+[preserveAspectRatio="defer xMinYMin"]
+= 6 1
+[preserveAspectRatio=""]
+= 6 1
+[preserveAspectRatio="x"]
+= 6 1
+[preserveAspectRatio="none x"]
+= 6 1
+[the constants of preserveAspectRatio]
+= 0,1,2,3,4,5,6,7,8,9,10 0,1,2
+[viewBox is changed]
+= 9 2 3 7 9 true
+[viewBox isn't there]
+= 0*4
+[viewBox isn't there, and is changed]
+= 0*2 7 0
+[x, y, dx, dy and rotate of a text]
+= x=1,2 y=3 dx=4em dy= rotate=5,6
+[a list of lengths begins anew]
+= 7em 1 false*2  (chromium)
+= 7em 1 true*2  (firefox, webkit)
+[a list of lengths begins with one of another list]
+= 5 4 5
+[a length of "10"]
+= 1 "10"
+[a length of "10px"]
+= 5 "10px"
+[a length of "1em"]
+= 3 "1em"
+[a length of "1ex"]
+= 4 "1ex"
+[a length of "1ch"]
+= 0 "1ch"
+[a length of "1rem"]
+= 0 "1rem"
+[a length of "1vw"]
+= 0 "1vw"
+[a length of "1in"]
+= 8 "1in"
+[a length of "2.54cm"]
+= 6 "2.54cm"
+[a length of "25.4mm"]
+= 7 "25.4mm"
+[a length of "1q"]
+= 0 "1q"  (chromium, firefox)
+= 0 "1Q"  (webkit)
+[a length of "6pc"]
+= 10 "6pc"
+[a length of "72pt"]
+= 9 "72pt"
+[a length of "50%"]
+= 2 "50%"
+[a length of "calc(1px + 2px)"]
+= 0 "calc(3px)"  (chromium)
+= throws SyntaxError  (firefox, webkit)
+[a length of "calc(1em + 1px)"]
+= 0 "calc(1em + 1px)"  (chromium)
+= throws SyntaxError  (firefox, webkit)
+[a length of "calc(10%)"]
+= 0 "calc(10%)"  (chromium)
+= throws SyntaxError  (firefox, webkit)
+[a length of ""]
+= throws SyntaxError
+[a length of "x"]
+= throws SyntaxError
+[a length of "1e1"]
+= 1 "10"
+[a length of " 1 "]
+= 1 "1"  (chromium, webkit)
+= throws SyntaxError  (firefox)
+[a length of "1 px"]
+= throws SyntaxError
+[width 10 converted to 1]
+= 1 10*2
+[width 10 converted to 2]
+= 2 25 10
+[width 10 converted to 3]
+= 3 1 10
+[width 10 converted to 6]
+= 6 0.2646 10
+[width 10 converted to 9]
+= 9 7.5 10
+[width 1em converted to 1]
+= 1 10*2
+[width 1em converted to 2]
+= 2 25 10
+[width 1em converted to 3]
+= 3 1 10
+[width 1em converted to 6]
+= 6 0.2646 10
+[width 1em converted to 9]
+= 9 7.5 10
+[width 2.54cm converted to 1]
+= 1 96*2
+[width 2.54cm converted to 2]
+= 2 240 96
+[width 2.54cm converted to 3]
+= 3 9.6 96
+[width 2.54cm converted to 6]
+= 6 2.54 96
+[width 2.54cm converted to 9]
+= 9 72 96
+[width 25.4mm converted to 1]
+= 1 96*2
+[width 25.4mm converted to 2]
+= 2 240 96
+[width 25.4mm converted to 3]
+= 3 9.6 96
+[width 25.4mm converted to 6]
+= 6 2.54 96
+[width 25.4mm converted to 9]
+= 9 72 96
+[width 1in converted to 1]
+= 1 96*2
+[width 1in converted to 2]
+= 2 240 96
+[width 1in converted to 3]
+= 3 9.6 96
+[width 1in converted to 6]
+= 6 2.54 96
+[width 1in converted to 9]
+= 9 72 96
+[width 6pc converted to 1]
+= 1 96*2
+[width 6pc converted to 2]
+= 2 240 96
+[width 6pc converted to 3]
+= 3 9.6 96
+[width 6pc converted to 6]
+= 6 2.54 96
+[width 6pc converted to 9]
+= 9 72 96
+[width 72pt converted to 1]
+= 1 96*2
+[width 72pt converted to 2]
+= 2 240 96
+[width 72pt converted to 3]
+= 3 9.6 96
+[width 72pt converted to 6]
+= 6 2.54 96
+[width 72pt converted to 9]
+= 9 72 96
+[width 50% converted to 1]
+= 1 20*2
+[width 50% converted to 2]
+= 2 50 20
+[width 50% converted to 3]
+= 3 2 20
+[width 50% converted to 6]
+= 6 0.5292 20
+[width 50% converted to 9]
+= 9 15 20
+[width calc(1px + 2px) converted to 1]
+= 1 3*2  (chromium)
+= 1 0*2  (firefox, webkit)
+[width calc(1px + 2px) converted to 2]
+= 2 7.5 3  (chromium)
+= 2 0*2  (firefox, webkit)
+[width calc(1px + 2px) converted to 3]
+= 3 0.3 3  (chromium)
+= 3 0*2  (firefox, webkit)
+[width calc(1px + 2px) converted to 6]
+= 6 0.0794 3  (chromium)
+= 6 0*2  (firefox, webkit)
+[width calc(1px + 2px) converted to 9]
+= 9 2.25 3  (chromium)
+= 9 0*2  (firefox, webkit)
+[the title of a document]
+= "a c"
+[the title of a document without one]
+= ""
+[the title is set]
+= title http://www.w3.org/2000/svg x
+[media of a style]
+= x "" y
+[title of a style]
+= x "" y
+[type of a style]
+= x "" y
+[getCTM of a hidden rect]
+= 1,0,0,1,0,0
+[getCTM of a hidden rect in a viewBox]
+= 2,0,0,2,0,0
+[getCTM of a rect in a hidden group]
+= 2,0,0,2,3,0  (chromium, webkit)
+= 1,0,0,1,0,0  (firefox)
+[getCTM of a hidden group]
+= 2,0,0,2,0,0  (chromium, webkit)
+= 1,0,0,1,0,0  (firefox)
+[getCTM of a rect in defs]
+= 2,0,0,2,3,0
+[getCTM of a rect in a symbol]
+= 2,0,0,2,0,0
+[getCTM of a rect in a clipPath]
+= 2,0,0,2,3,0
+[getCTM of a rect of another language]
+= 1,0,0,1,0,0  (chromium, webkit)
+= 2,0,0,2,0,0  (firefox)
+[getCTM of a rect in no document]
+= 1,0,0,1,0,0
+[getCTM of a rect in an svg in no document]
+= 1,0,0,1,0,0

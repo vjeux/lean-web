@@ -11,28 +11,30 @@ open Ecma Ecma.Notation
 
 /-- The algorithms, by id. -/
 def algs : NameMap Alg :=
-  .node n%"WithoutTheMovesBehindAZ" «WithoutTheMovesBehindAZ»
-    (.node n%"TheValidCommandsOf" «TheValidCommandsOf»
-      (.node n%"TheSegmentsFor" «TheSegmentsFor»
-        (.node n%"ASegmentFor" «ASegmentFor» (.node n%"ACurve" «ACurve» .leaf .leaf) .leaf)
-        (.node n%"TheCurvesOfAnArc" «TheCurvesOfAnArc»
-          (.node n%"IsAValidSegment" «IsAValidSegment» .leaf .leaf) .leaf))
-      (.node n%"TheCurveOfAPartOfAnArc" «TheCurveOfAPartOfAnArc»
-        (.node n%"TheNormalizedCommands" «TheNormalizedCommands»
-          (.node n%"ThePlaceOnAnEllipse" «ThePlaceOnAnEllipse» .leaf .leaf) .leaf)
-        (.node n%"initial SVGPathSegment" «initial SVGPathSegment»
-          (.node n%"TheIndexOfTheCommandAt" «TheIndexOfTheCommandAt» .leaf .leaf) .leaf)))
-    (.node n%"SVGPathElement.setPathData" «SVGPathElement.setPathData»
-      (.node n%"ThePathOfTheFirstCommands" «ThePathOfTheFirstCommands»
-        (.node n%"TheCommandsInTheAttribute" «TheCommandsInTheAttribute»
-          (.node n%"get SVGPathSegment.type" «get SVGPathSegment.type» .leaf .leaf) .leaf)
-        (.node n%"SVGPathElement.getPathData" «SVGPathElement.getPathData»
-          (.node n%"get SVGPathSegment.values" «get SVGPathSegment.values» .leaf .leaf) .leaf))
-      (.node n%"TheNormalizedCommandsOfASubpath" «TheNormalizedCommandsOfASubpath»
-        (.node n%"TheNormalizedCommandsOfASegment" «TheNormalizedCommandsOfASegment»
-          (.node n%"TheSerializationOfCommands" «TheSerializationOfCommands» .leaf .leaf) .leaf)
+  .node n%"SVGPathData.setPathData" «SVGPathData.setPathData»
+    (.node n%"ThePlaceOnAnEllipse" «ThePlaceOnAnEllipse»
+      (.node n%"IsAValidSegment" «IsAValidSegment»
+        (.node n%"ASegmentFor" «ASegmentFor» (.node n%"ACurve" «ACurve» .leaf .leaf)
+          (.node n%"TheSegmentsFor" «TheSegmentsFor» .leaf .leaf))
+        (.node n%"TheValidCommandsOf" «TheValidCommandsOf»
+          (.node n%"TheCurvesOfAnArc" «TheCurvesOfAnArc» .leaf .leaf) .leaf))
+      (.node n%"TheIndexOfTheCommandAt" «TheIndexOfTheCommandAt»
+        (.node n%"TheCurveOfAPartOfAnArc" «TheCurveOfAPartOfAnArc»
+          (.node n%"TheNormalizedCommands" «TheNormalizedCommands» .leaf .leaf) .leaf)
+        (.node n%"SVGPathData.getPathData" «SVGPathData.getPathData»
+          (.node n%"initial SVGPathSegment" «initial SVGPathSegment» .leaf .leaf) .leaf)))
+    (.node n%"get SVGPathSegment.values" «get SVGPathSegment.values»
+      (.node n%"set SVGPathSegment.type" «set SVGPathSegment.type»
+        (.node n%"get SVGPathSegment.type" «get SVGPathSegment.type»
+          (.node n%"WithoutTheMovesBehindAZ" «WithoutTheMovesBehindAZ» .leaf .leaf) .leaf)
+        (.node n%"ThePathOfTheFirstCommands" «ThePathOfTheFirstCommands»
+          (.node n%"TheCommandsInTheAttribute" «TheCommandsInTheAttribute» .leaf .leaf) .leaf))
+      (.node n%"TheNormalizedCommandsOfASegment" «TheNormalizedCommandsOfASegment»
+        (.node n%"TheSerializationOfCommands" «TheSerializationOfCommands»
+          (.node n%"set SVGPathSegment.values" «set SVGPathSegment.values» .leaf .leaf) .leaf)
         (.node n%"SVGPathElement.getPathSegmentAtLength" «SVGPathElement.getPathSegmentAtLength»
-          .leaf .leaf)))
+          (.node n%"TheNormalizedCommandsOfASubpath" «TheNormalizedCommandsOfASubpath» .leaf .leaf)
+          .leaf)))
 
 /-- The syntax-directed operations, by name. -/
 def sdos : NameMap Sdo :=

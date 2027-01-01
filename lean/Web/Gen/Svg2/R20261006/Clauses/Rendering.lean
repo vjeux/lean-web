@@ -98,17 +98,28 @@ def «TheMatrixOfTheContentOf» : Alg :=
             (.lit (.bool true)))
           [.return_ 0x0100 (.call n%"TheTranslationOfAUseElement" [.var n%"element"])] [],
         .if_ 0x02
-          (.is (.call n%"EstablishesANewSVGViewport" [.var n%"element"]) (.lit (.bool true)))
-          [.return_ 0x0200 (.call n%"TheTransformOfTheViewBoxOf" [.var n%"element"])] [],
-        .return_ 0x03
-          (.call n%"Matrix2D"
+          (.is (.call n%"EstablishesANewSVGViewport" [.var n%"element"]) (.lit (.bool false)))
+          [
+            .return_ 0x0200
+              (.call n%"Matrix2D"
+                [
+                  .lit (.math 1 1),
+                  .lit (.math 0 1),
+                  .lit (.math 0 1),
+                  .lit (.math 1 1),
+                  .lit (.math 0 1),
+                  .lit (.math 0 1)])] [],
+        .let_ 0x03 n%"document" (.field (.var n%"element") n%"node document"),
+        .if_ 0x04
+          (.and
             [
-              .lit (.math 1 1),
-              .lit (.math 0 1),
-              .lit (.math 0 1),
-              .lit (.math 1 1),
-              .lit (.math 0 1),
-              .lit (.math 0 1)])] }
+              .is (.var n%"element") (.call n%"DocumentElement" [.var n%"document"]),
+              .not (.is (.field (.var n%"document") n%"view") (.lit (.enum n%"none")))])
+          [
+            .return_ 0x0400
+              (.call n%"TheMatrixOfAnSVGView"
+                [.var n%"element", .field (.var n%"document") n%"view"])] [],
+        .return_ 0x05 (.call n%"TheTransformOfTheViewBoxOf" [.var n%"element"])] }
 
 def «TheMatrixOfAnElementInItsParent» : Alg :=
   { id := n%"TheMatrixOfAnElementInItsParent",
@@ -121,12 +132,16 @@ def «TheMatrixOfAnElementInItsParent» : Alg :=
           (.is (.call n%"EstablishesANewSVGViewport" [.var n%"element"]) (.lit (.bool true)))
           [.return_ 0x0100 (.call n%"TheMatrixOfAViewportInItsParent" [.var n%"element"])] [],
         .if_ 0x02
+          (.is (.call n%"IsAnSVGElementNamed" [.var n%"element", .lit (.string u%"clipPath")])
+            (.lit (.bool true)))
+          [.return_ 0x0200 (.call n%"TheTransformPropertyAsAMatrix" [.var n%"element"])] [],
+        .if_ 0x03
           (.or
             [
               .is (.call n%"IsAReferencedEffect" [.var n%"element"]) (.lit (.bool true)),
               .is (.call n%"IsInsideOfAText" [.var n%"element"]) (.lit (.bool true))])
           [
-            .return_ 0x0200
+            .return_ 0x0300
               (.call n%"Matrix2D"
                 [
                   .lit (.math 1 1),
@@ -135,7 +150,7 @@ def «TheMatrixOfAnElementInItsParent» : Alg :=
                   .lit (.math 1 1),
                   .lit (.math 0 1),
                   .lit (.math 0 1)])] [],
-        .return_ 0x03
+        .return_ 0x04
           (.call n%"Multiplied"
             [
               .call n%"TheMotionTransformOf" [.var n%"element"],
@@ -313,17 +328,21 @@ def «TheTransformOfTheViewBoxOf» : Alg :=
     quantities := true,
     body := .steps
       [
-        .let_ 0x01 n%"document" (.field (.var n%"element") n%"node document"),
-        .if_ 0x02
-          (.and
-            [
-              .is (.var n%"element") (.call n%"DocumentElement" [.var n%"document"]),
-              .not (.is (.field (.var n%"document") n%"view") (.lit (.enum n%"none")))])
+        .if_ 0x01
+          (.is (.call n%"TheViewBoxThatCounts" [.var n%"element"]) (.lit (.enum n%"not specified")))
           [
-            .return_ 0x0200
-              (.call n%"TheMatrixOfAnSVGView"
-                [.var n%"element", .field (.var n%"document") n%"view"])] [],
-        .if_ 0x03 (.is (.call n%"TheViewBoxOf" [.var n%"element"]) (.lit (.enum n%"not specified")))
+            .return_ 0x0100
+              (.call n%"Matrix2D"
+                [
+                  .lit (.math 1 1),
+                  .lit (.math 0 1),
+                  .lit (.math 0 1),
+                  .lit (.math 1 1),
+                  .lit (.math 0 1),
+                  .lit (.math 0 1)])] [],
+        .note 0x02,
+        .if_ 0x03
+          (.is (.call n%"DoesAViewBoxDisableRendering" [.var n%"element"]) (.lit (.bool true)))
           [
             .return_ 0x0300
               (.call n%"Matrix2D"
@@ -334,22 +353,9 @@ def «TheTransformOfTheViewBoxOf» : Alg :=
                   .lit (.math 1 1),
                   .lit (.math 0 1),
                   .lit (.math 0 1)])] [],
-        .note 0x04,
-        .if_ 0x05
-          (.is (.call n%"DoesAViewBoxDisableRendering" [.var n%"element"]) (.lit (.bool true)))
-          [
-            .return_ 0x0500
-              (.call n%"Matrix2D"
-                [
-                  .lit (.math 1 1),
-                  .lit (.math 0 1),
-                  .lit (.math 0 1),
-                  .lit (.math 1 1),
-                  .lit (.math 0 1),
-                  .lit (.math 0 1)])] [],
-        .lets 0x06 [n%"translateX", n%"translateY", n%"scaleX", n%"scaleY"]
+        .lets 0x04 [n%"translateX", n%"translateY", n%"scaleX", n%"scaleY"]
           (.call n%"ComputeTheEquivalentTransformOfAnSVGViewport" [.var n%"element"]),
-        .return_ 0x07
+        .return_ 0x05
           (.call n%"TranslateAndScale"
             [.var n%"translateX", .var n%"translateY", .var n%"scaleX", .var n%"scaleY"])] }
 
@@ -499,14 +505,14 @@ def «DoesAViewBoxDisableRendering» : Alg :=
     quantities := true,
     body := .steps
       [
-        .let_ 0x01 n%"box" (.call n%"TheViewBoxOf" [.var n%"element"]),
+        .let_ 0x01 n%"box" (.call n%"TheViewBoxThatCounts" [.var n%"element"]),
         .if_ 0x02 (.is (.var n%"box") (.lit (.enum n%"not specified")))
           [.return_ 0x0200 (.lit (.bool false))] [],
         .if_ 0x03
           (.or
             [
-              .is (.field (.var n%"box") n%"width") (.lit (.math 0 1)),
-              .is (.field (.var n%"box") n%"height") (.lit (.math 0 1))])
+              .compare .eq (.field (.var n%"box") n%"width") (.lit (.math 0 1)),
+              .compare .eq (.field (.var n%"box") n%"height") (.lit (.math 0 1))])
           [.return_ 0x0300 (.lit (.bool true))] [],
         .return_ 0x04 (.lit (.bool false))] }
 
@@ -648,7 +654,7 @@ def «TheWidthForPercentages» : Alg :=
       [
         .let_ 0x01 n%"viewport" (.call n%"TheNearestSVGViewportOf" [.var n%"element"]),
         .if_ 0x02 (.is (.var n%"viewport") (.lit .null)) [.return_ 0x0200 (.lit (.math 0 1))] [],
-        .let_ 0x03 n%"box" (.call n%"TheViewBoxOf" [.var n%"viewport"]),
+        .let_ 0x03 n%"box" (.call n%"TheViewBoxThatCounts" [.var n%"viewport"]),
         .if_ 0x04 (.is (.var n%"box") (.lit (.enum n%"not specified")))
           [
             .return_ 0x0400
@@ -665,7 +671,7 @@ def «TheHeightForPercentages» : Alg :=
       [
         .let_ 0x01 n%"viewport" (.call n%"TheNearestSVGViewportOf" [.var n%"element"]),
         .if_ 0x02 (.is (.var n%"viewport") (.lit .null)) [.return_ 0x0200 (.lit (.math 0 1))] [],
-        .let_ 0x03 n%"box" (.call n%"TheViewBoxOf" [.var n%"viewport"]),
+        .let_ 0x03 n%"box" (.call n%"TheViewBoxThatCounts" [.var n%"viewport"]),
         .if_ 0x04 (.is (.var n%"box") (.lit (.enum n%"not specified")))
           [
             .return_ 0x0400
@@ -1016,31 +1022,23 @@ def «TheIntrinsicDimensionsOf» : Alg :=
       [
         .let_ 0x01 n%"dimensions"
           (.record n%"Record" [n%"width", n%"height", n%"ratio"]
-            [
-              .lit (.enum n%"none"),
-              .lit (.enum n%"none"),
-              .call n%"TheIntrinsicAspectRatioOf" [.var n%"root"]]),
-        .let_ 0x02 n%"width"
-          (.call n%"TheComputedValueOf" [.var n%"root", .lit (.string u%"width")]),
-        .let_ 0x03 n%"height"
-          (.call n%"TheComputedValueOf" [.var n%"root", .lit (.string u%"height")]),
-        .if_ 0x04
+            [.lit (.enum n%"none"), .lit (.enum n%"none"), .lit (.enum n%"none")]),
+        .let_ 0x02 n%"width" (.call n%"TheWidthPropertyOf" [.var n%"root"]),
+        .let_ 0x03 n%"height" (.call n%"TheHeightPropertyOf" [.var n%"root"]),
+        .if_ 0x04 (.is (.call n%"IsAnAbsoluteValue" [.var n%"width"]) (.lit (.bool true)))
+          [.set 0x0400 (.field (.var n%"dimensions") n%"width") (.var n%"width")] [],
+        .if_ 0x05 (.is (.call n%"IsAnAbsoluteValue" [.var n%"height"]) (.lit (.bool true)))
+          [.set 0x0500 (.field (.var n%"dimensions") n%"height") (.var n%"height")] [],
+        .note 0x06,
+        .if_ 0x07
           (.and
             [
-              .not (.is (.var n%"width") (.lit (.enum n%"auto"))),
-              .is (.call n%"IsAPercentage" [.var n%"width"]) (.lit (.bool false))])
+              .not (.is (.var n%"width") (.lit (.math 0 1))),
+              .not (.is (.var n%"height") (.lit (.math 0 1)))])
           [
-            .set 0x0400 (.field (.var n%"dimensions") n%"width")
-              (.call n%"TheLengthInPixelsOf" [.var n%"width", .var n%"root"])] [],
-        .if_ 0x05
-          (.and
-            [
-              .not (.is (.var n%"height") (.lit (.enum n%"auto"))),
-              .is (.call n%"IsAPercentage" [.var n%"height"]) (.lit (.bool false))])
-          [
-            .set 0x0500 (.field (.var n%"dimensions") n%"height")
-              (.call n%"TheLengthInPixelsOf" [.var n%"height", .var n%"root"])] [],
-        .return_ 0x06 (.var n%"dimensions")] }
+            .set 0x0700 (.field (.var n%"dimensions") n%"ratio")
+              (.call n%"TheIntrinsicAspectRatioOf" [.var n%"root"])] [],
+        .return_ 0x08 (.var n%"dimensions")] }
 
 def «TheVectorEffectsOf» : Alg :=
   { id := n%"TheVectorEffectsOf",

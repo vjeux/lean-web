@@ -666,7 +666,8 @@ def «GetAnXMLEncoding» : Alg :=
             (.compare .le (.var n%"byte") (.lit (.math 0x20 1))))
           [.return_ 0x0F00 (.lit (.enum n%"failure"))] [],
         .let_ 0x10 n%"encoding"
-          (.call n%"GetAnEncoding" [.call n%"IsomorphicDecode" [.var n%"potentialEncoding"]]),
+          (.call n%"GetAnEncoding"
+            [.call n%"IsomorphicDecode" [.call n%"ByteSequenceOf" [.var n%"potentialEncoding"]]]),
         .if_ 0x11 (.is (.call n%"IsUTF16BEOrLE" [.var n%"encoding"]) (.lit (.bool true)))
           [.set 0x1100 (.var n%"encoding") (.lit (.enum n%"UTF-8"))] [],
         .return_ 0x12 (.var n%"encoding")] }

@@ -1,0 +1,253 @@
+[no reference: a link]
+= false,false,false
+[no reference: the focus]
+= false 0
+[no reference: href]
+=   true
+[a reference: a link]
+= true,true,false
+[a reference: the focus]
+= true 0
+[a reference: href]
+= https://example.org/*2 true
+[an empty reference: a link]
+= true,true,false
+[an empty reference: the focus]
+= true 0
+[an empty reference: href]
+=   true
+[a fragment: a link]
+= true,true,false
+[a fragment: the focus]
+= true 0
+[a fragment: href]
+= #x*2 true
+[a reference that is none: a link]
+= true,true,false
+[a reference that is none: the focus]
+= true 0
+[a reference that is none: href]
+= http://[*2 true
+[a reference by xlink: a link]
+= true,true,false
+[a reference by xlink: the focus]
+= true 0
+[a reference by xlink: href]
+= https://example.org/*2 true
+[both: a link]
+= true,true,false
+[both: the focus]
+= true 0
+[both: href]
+= https://example.org/a*2 true
+[an empty one and one by xlink: a link]
+= true,true,false
+[an empty one and one by xlink: the focus]
+= true 0
+[an empty one and one by xlink: href]
+=   true
+[the focus with a tabindex]
+= true*2 3
+[href set on one without]
+= #y null true
+[href set on one by xlink]
+= null #y  (chromium)
+= #y*2  (firefox)
+= #y #x  (webkit)
+[href set on one with both]
+= #y #z
+[href given as a String]
+= object #x
+[the attributes of one without any]
+= {} ""*6  (chromium, firefox)
+= {} "" undefined ""*4  (webkit)
+[the attributes of one with all]
+= {_top} "f" "p" "a b" "de" "text/html" "origin"  (chromium, firefox)
+= {_top} "f" undefined "a b" "de" "text/html" "origin"  (webkit)
+[download is set]
+= [" X "," X "]
+[ping is set]
+= [" X "," X "]  (chromium, firefox)
+= [null," X "]  (webkit)
+[rel is set]
+= [" X "," X "]
+[hreflang is set]
+= [" X "," X "]
+[type is set]
+= [" X "," X "]
+[target is set]
+= x*2 true
+[referrerpolicy=""]
+= ""
+[referrerpolicy="origin"]
+= "origin"
+[referrerpolicy="ORIGIN"]
+= "origin"
+[referrerpolicy="unsafe-url"]
+= "unsafe-url"
+[referrerpolicy="no-referrer"]
+= "no-referrer"
+[referrerpolicy="strict-origin-when-cross-origin"]
+= "strict-origin-when-cross-origin"
+[referrerpolicy="same-origin"]
+= "same-origin"
+[referrerpolicy="nothing"]
+= ""
+[referrerpolicy=" origin"]
+= ""
+[referrerPolicy is set]
+= Origin origin
+[referrerPolicy is set to one that is none]
+= x ""
+[relList]
+= 2 a,b a  b a true*2
+[relList is changed]
+= a b c a b c
+[relList is set]
+= x  y 2
+[relList.supports noreferrer]
+= true
+[relList.supports noopener]
+= true
+[relList.supports opener]
+= true
+[relList.supports nofollow]
+= false
+[relList.supports NOOPENER]
+= true
+[relList.supports x]
+= false
+[the parts of https://u:p@example.org:8080/a/b?c#d]
+= undefined*10  (chromium)
+= "https://example.org:8080" "https:" "u" "p" "example.org:8080" "example.org" "8080" "/a/b" "?c" "#d"  (firefox, webkit)
+[the parts of https://u:p@example.org:8080/a/b?c#d by xlink]
+= undefined*10  (chromium)
+= "https://example.org:8080" "https:" "u" "p" "example.org:8080" "example.org" "8080" "/a/b" "?c" "#d"  (firefox, webkit)
+[the parts of https://example.org:443]
+= undefined*10  (chromium)
+= "https://example.org" "https:" ""*2 "example.org"*2 "" "/" ""*2  (firefox, webkit)
+[the parts of https://example.org:443 by xlink]
+= undefined*10  (chromium)
+= "https://example.org" "https:" ""*2 "example.org"*2 "" "/" ""*2  (firefox, webkit)
+[the parts of HTTPS://EXAMPLE.org/%7Ea/../b]
+= undefined*10  (chromium)
+= "https://example.org" "https:" ""*2 "example.org"*2 "" "/b" ""*2  (firefox, webkit)
+[the parts of HTTPS://EXAMPLE.org/%7Ea/../b by xlink]
+= undefined*10  (chromium)
+= "https://example.org" "https:" ""*2 "example.org"*2 "" "/b" ""*2  (firefox, webkit)
+[the parts of mailto:a@b]
+= undefined*10  (chromium)
+= "null" "mailto:" ""*5 "a@b" ""*2  (firefox, webkit)
+[the parts of mailto:a@b by xlink]
+= undefined*10  (chromium)
+= "null" "mailto:" ""*5 "a@b" ""*2  (firefox, webkit)
+[the parts of http://[]
+= undefined*10  (chromium)
+= "" ":" ""*8  (firefox, webkit)
+[the parts of http://[ by xlink]
+= undefined*10  (chromium)
+= "" ":" ""*8  (firefox, webkit)
+[the parts of data:text/plain,x#y]
+= undefined*10  (chromium)
+= "null" "data:" ""*5 "text/plain,x" "" "#y"  (firefox, webkit)
+[the parts of data:text/plain,x#y by xlink]
+= undefined*10  (chromium)
+= "null" "data:" ""*5 "text/plain,x" "" "#y"  (firefox, webkit)
+[the parts of blob:https://example.org/x]
+= undefined*10  (chromium)
+= "https://example.org" "blob:" ""*5 "https://example.org/x" ""*2  (firefox, webkit)
+[the parts of blob:https://example.org/x by xlink]
+= undefined*10  (chromium)
+= "https://example.org" "blob:" ""*5 "https://example.org/x" ""*2  (firefox, webkit)
+[the parts of no address]
+= undefined*10  (chromium)
+= "" ":" ""*8  (firefox, webkit)
+[protocol is set]
+= https://u:p@example.org:8080/a/b?c#d  (chromium)
+= ftp://u:p@example.org:8080/a/b?c#d  (firefox, webkit)
+[protocol is set, by xlink]
+= null https://u:p@example.org:8080/a/b?c#d  (chromium)
+= ftp://u:p@example.org:8080/a/b?c#d https://u:p@example.org:8080/a/b?c#d  (firefox, webkit)
+[username is set]
+= https://u:p@example.org:8080/a/b?c#d  (chromium)
+= https://x%20y:p@example.org:8080/a/b?c#d  (firefox, webkit)
+[username is set, by xlink]
+= null https://u:p@example.org:8080/a/b?c#d  (chromium)
+= https://x%20y:p@example.org:8080/a/b?c#d https://u:p@example.org:8080/a/b?c#d  (firefox, webkit)
+[password is set]
+= https://u:p@example.org:8080/a/b?c#d  (chromium)
+= https://u:z@example.org:8080/a/b?c#d  (firefox, webkit)
+[password is set, by xlink]
+= null https://u:p@example.org:8080/a/b?c#d  (chromium)
+= https://u:z@example.org:8080/a/b?c#d https://u:p@example.org:8080/a/b?c#d  (firefox, webkit)
+[host is set]
+= https://u:p@example.org:8080/a/b?c#d  (chromium)
+= https://u:p@example.com:81/a/b?c#d  (firefox, webkit)
+[host is set, by xlink]
+= null https://u:p@example.org:8080/a/b?c#d  (chromium)
+= https://u:p@example.com:81/a/b?c#d https://u:p@example.org:8080/a/b?c#d  (firefox, webkit)
+[hostname is set]
+= https://u:p@example.org:8080/a/b?c#d  (chromium)
+= https://u:p@example.net:8080/a/b?c#d  (firefox, webkit)
+[hostname is set, by xlink]
+= null https://u:p@example.org:8080/a/b?c#d  (chromium)
+= https://u:p@example.net:8080/a/b?c#d https://u:p@example.org:8080/a/b?c#d  (firefox, webkit)
+[port is set]
+= https://u:p@example.org:8080/a/b?c#d  (chromium)
+= https://u:p@example.org:82/a/b?c#d  (firefox, webkit)
+[port is set, by xlink]
+= null https://u:p@example.org:8080/a/b?c#d  (chromium)
+= https://u:p@example.org:82/a/b?c#d https://u:p@example.org:8080/a/b?c#d  (firefox, webkit)
+[pathname is set]
+= https://u:p@example.org:8080/a/b?c#d  (chromium)
+= https://u:p@example.org:8080/q%20r?c#d  (firefox, webkit)
+[pathname is set, by xlink]
+= null https://u:p@example.org:8080/a/b?c#d  (chromium)
+= https://u:p@example.org:8080/q%20r?c#d https://u:p@example.org:8080/a/b?c#d  (firefox, webkit)
+[search is set]
+= https://u:p@example.org:8080/a/b?c#d  (chromium)
+= https://u:p@example.org:8080/a/b?s%20t#d  (firefox, webkit)
+[search is set, by xlink]
+= null https://u:p@example.org:8080/a/b?c#d  (chromium)
+= https://u:p@example.org:8080/a/b?s%20t#d https://u:p@example.org:8080/a/b?c#d  (firefox, webkit)
+[hash is set]
+= https://u:p@example.org:8080/a/b?c#d  (chromium)
+= https://u:p@example.org:8080/a/b?c#u%20v  (firefox, webkit)
+[hash is set, by xlink]
+= null https://u:p@example.org:8080/a/b?c#d  (chromium)
+= https://u:p@example.org:8080/a/b?c#u%20v https://u:p@example.org:8080/a/b?c#d  (firefox, webkit)
+[a part is set on one without an address]
+= null
+[a part is set on one with an address that is none]
+= http://[
+[an a as a String]
+= [object SVGAElement]
+[what is hit in a link]
+= r svg
+[a link in a link]
+= svg true  (chromium, webkit)
+= r true  (firefox)
+[a click that is heard]
+= click,true,true
+[href of view]
+= none
+[href of script]
+= #a*2
+[href of image]
+= #a*2
+[href of use]
+= #a*2
+[href of linearGradient]
+= #a*2
+[href of textPath]
+= #a*2
+[href of feImage]
+= #a*2
+[href of set]
+= none
+[href of mpath]
+= #a*2
+[href of pattern]
+= #a*2
+[href of filter]
+= #a*2

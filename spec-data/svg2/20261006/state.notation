@@ -12,6 +12,7 @@ helper ReflectingAttributes: what an element keeps: the objects that it made for
     set object.[[reference]] = null
     set object.[[timing]] = ~none~
     set object.[[CSS layout]] = ~none~
+    set object.[[image]] = ~none~
 
 helper RequiredCSSFeatures: an element with a style sheet has none until CSS has read its block
 
@@ -51,6 +52,8 @@ helper processing-modes: a document is in the dynamic interactive mode until som
     set object.[[parent document]] = null
     set object.[[shown by]] = null
     set object.[[view]] = ~none~
+    set object.[[size as an image]] = ~none~
+    set object.[[natural dimensions]] = ~none~
     set object.[[documents being fetched]] = MapOf()
     set object.[[delays the load event]] = false
     set object.[[animation timelines]] = « »

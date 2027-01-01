@@ -367,7 +367,7 @@ let grammar = TheGrammarOfTheAttributeDefinitionTable(attribute.[[name]])
   Let _grammar_ be the grammar given in the attribute definition table's Value column.
 if IsAListInterfaceObject(object) is true then perform SynchronizeAListInterfaceObject(object)
   If the reflecting object is a list interface object, then run the steps for synchronizing a list interface object.
-else set object.[[value]] = TheValueForAnObject(TheBaseValueOf(object.[[reflected attribute]]))
+else set object.[[value]] = TheValueForAnObject(TheBaseValueOf(object.[[reflected attribute]]), object.[[reflected attribute]])
   Otherwise, update the object's value to be the base value of the reflected content attribute (using the attribute's initial value if it is not present or invalid).
 if specificValue is present then let value = specificValue else let value = TheValueOfTheReflectingIDLAttributeOf(attribute)
   Let _value_ be the specific value given, or the value of the content attribute's reflecting IDL attribute if a specific value was not provided.
