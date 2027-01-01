@@ -198,7 +198,7 @@
   Figure 1 below shows the basic full TLS handshake:
 2/13 Net.Tls13.Client.receive
   Client Server
-2/14 Net.Tls13.Client.receive
+2/14 Net.Tls13.Client.receive, Net.Tls13.Server.answer
   Key ^ ClientHello Exch | + key_share* | + signature_algorithms* | +
 2/15 reader
   + Indicates noteworthy extensions sent in the previously noted message.
@@ -224,13 +224,15 @@
   In the Key Exchange phase, the client sends the ClientHello (Section
 2/26 reader
   Additional fields and/or messages may also be present for middlebox
-2/28 Net.Tls13.Client.accept
+2/27 Net.Tls13.Service.version, Net.Tls13.Service.greeting, Net.Tls13.Server.answer
+  The server processes the ClientHello and determines the appropriate
+2/28 Net.Tls13.Client.accept, Net.Tls13.Server.answer
   It then responds with its own ServerHello (Section 4.2.3), which
 2/29 Net.Tls13.Client.accept
   The combination of the ClientHello and the ServerHello determines the
-2/30 Net.Tls13.Client.accept
+2/30 Net.Tls13.Client.accept, Net.Tls13.Server.answer
   If asymmetric key establishment is in use, then the ServerHello contains
-2/31 Net.Tls13.Client.accept
+2/31 Net.Tls13.Client.accept, Net.Tls13.Server.answer
   If PSK key establishment is in use, then the ServerHello contains a
 2/32 reader
   Note that implementations can use asymmetric key exchange and PSK
@@ -246,7 +248,7 @@
   This message is omitted if client authentication is not desired.
 2/38 reader
   [Section 4.4.2]
-2/39 Net.Tls13.Client.receive
+2/39 Net.Tls13.Client.receive, Net.Tls13.Server.answer, Net.Tls13.Server.receive
   Finally, the client and server exchange Authentication messages.
 2/40 Net.Tls13.authenticate
   TLS uses the same set of messages every time that certificate-based
@@ -256,7 +258,7 @@
   Specifically:
 2/43 Net.Tls13.Certificate
   Certificate: The certificate of the endpoint and any per-certificate
-2/44 Net.Tls13.Client.receive, Net.Tls13.Client.finish
+2/44 Net.Tls13.Client.receive, Net.Tls13.Client.finish, Net.Tls13.Server.answer
   This message is omitted by the server if not authenticating with a
 2/45 reader
   Note that if raw public keys [RFC7250] or the cached information
@@ -270,23 +272,25 @@
   [Section 4.5.2]
 2/50 Net.Tls13.verifyData
   Finished: A MAC (Message Authentication Code) over the entire handshake.
-2/51 Net.Tls13.Client.takeFinished
+2/51 Net.Tls13.Client.takeFinished, Net.Tls13.Server.takeFinished
   This message provides key confirmation for the shared secrets established
 2/52 reader
   [Section 4.5.3]
 2/53 Net.Tls13.Client.finish
   Upon receiving the server's messages, the client responds with its
-2/54 Net.Tls13.Client.finish, Net.Tls13.Client.takeFinished
+2/54 Net.Tls13.Client.finish, Net.Tls13.Client.takeFinished, Net.Tls13.Server.finish
   At this point, the handshake is complete, and the client and server
-2/55 Net.Tls13.Connection.send
+2/55 Net.Tls13.Channel.send, Net.Tls13.Connection.send
   Application Data MUST NOT be sent prior to sending the Finished message,
 2/56 reader
   Note that while the server may send Application Data prior to receiving
-2.1/1 Net.Tls13.Client.retry
+2.1/1 Net.Tls13.Client.retry, Net.Tls13.Server.retry
   If the client has not provided a sufficient "key_share" extension (e.g.,
+2.1/2 Net.Tls13.Server.answer, Net.Tls13.Service.suiteAndKey
+  If no common cryptographic parameters can be negotiated, the server MUST
 2.1/3 head
   Client Server
-2.1/4 Net.Tls13.Client.retry
+2.1/4 Net.Tls13.Client.retry, Net.Tls13.Server.retry, Net.Tls13.Server.answer
   ClientHello + key_share --------> HelloRetryRequest <-------- + key_share
 2.1/5 head
   Figure 2: Message Flow for a Full Handshake with Mismatched Parameters
@@ -296,7 +300,7 @@
   TLS also allows several optimized variants of the basic handshake, as
 2.2/1 reader
   Although TLS PSKs can be established externally, PSKs can also be
-2.2/2 Net.Tls13.Client.takeTicket
+2.2/2 Net.Tls13.Client.takeTicket, Net.Tls13.Server.ticket
   Once a handshake has completed, the server can send the client a PSK
 2.2/3 Net.Tls13.takeTicket, Net.Tls13.Client.firstFlight
   The client can then use that PSK identity in future handshakes to
@@ -312,16 +316,18 @@
   Figure 3 shows a pair of handshakes in which the first handshake
 2.2/9 reader
   Client Server
-2.2/10 Net.Tls13.Client.accept, Net.Tls13.Client.receive
+2.2/10 Net.Tls13.Client.accept, Net.Tls13.Client.receive, Net.Tls13.Server.answer, Net.Tls13.Server.ticket
   Initial Handshake: ClientHello + key_share --------> ServerHello +
-2.2/11 Net.Tls13.Client.accept, Net.Tls13.Client.receive
+2.2/11 Net.Tls13.Client.accept, Net.Tls13.Client.receive, Net.Tls13.Server.answer
   Subsequent Handshake: ClientHello + key_share* + psk_key_exchange_modes +
 2.2/12 head
   Figure 3: Message Flow for Resumption and PSK
-2.2/13 Net.Tls13.Client.takeExtensions
+2.2/13 Net.Tls13.Client.takeExtensions, Net.Tls13.Server.answer
   As the server is authenticating via a PSK, it does not send a Certificate
 2.2/14 Net.Tls13.Offer.extensions
   When a client offers resumption via a PSK, it SHOULD also supply a
+2.2/15 Net.Tls13.Server.answer
+  The server responds with a "pre_shared_key" extension to negotiate the
 2.2/16 Net.Tls13.PreShared
   When PSKs are provisioned externally, the PSK identity and the KDF hash
 2.2/17 reader
@@ -344,7 +350,7 @@
   The rest of the handshake uses the same messages as for a 1-RTT handshake
 2.3/5 reader
   Client Server
-2.3/6 Net.Tls13.Client.firstFlight, Net.Tls13.Client.takeExtensions, Net.Tls13.Client.finish
+2.3/6 Net.Tls13.Client.firstFlight, Net.Tls13.Client.takeExtensions, Net.Tls13.Client.finish, Net.Tls13.Server.answer
   ClientHello + early_data + key_share* + psk_key_exchange_modes +
 2.3/7 reader
   + Indicates noteworthy extensions sent in the previously noted message.
@@ -552,15 +558,15 @@
   struct { VariantTag type; select (VariantRecord.type) { case apple: V1;
 4/1 reader
   The handshake protocol is used to negotiate the security parameters of a
-4/2 Net.Tls13.Connection.write, Net.Tls13.Connection.takeHandshake
+4/2 Net.Tls13.Channel.write, Net.Tls13.Channel.messages
   Handshake messages are supplied to the TLS record layer, where they are
 4/3 Net.Tls.HandshakeType
   enum { client_hello(1), server_hello(2), new_session_ticket(4),
 4/4 Net.Tls13.Handshake.codec
   struct { HandshakeType msg_type; /* handshake type */ uint24 length; /*
-4/5 Net.Tls13.Client.receive, Net.Tls13.Client.finish
+4/5 Net.Tls13.Client.receive, Net.Tls13.Client.finish, Net.Tls13.Server.answer
   Protocol messages MUST be sent in the order defined in Section 4.1 and
-4/6 Net.Tls13.Client.receive
+4/6 Net.Tls13.Client.receive, Net.Tls13.Server.receive
   A peer which receives a handshake message in an unexpected order MUST
 4/7 reader
   New handshake message types are assigned by IANA as described in Section
@@ -582,7 +588,7 @@
   The reason for this construction is to allow the server to do a stateless
 4.1/9 Net.Tls13.Client.transcript
   When a range of messages is specified with "...", the transcript hash is
-4.1/10 Net.Tls13.Client.receive, Net.Tls13.Client.finish
+4.1/10 Net.Tls13.Client.receive, Net.Tls13.Client.finish, Net.Tls13.Server.answer, Net.Tls13.Server.receive
   In this document, it is taken from the following sequence of handshake
 4.1/11 Net.Tls13.Client.finish
   TLS extensions may add or remove messages, in which case the transcript
@@ -606,18 +612,32 @@
   A "signature_algorithms_cert" extension (Section 4.3.3) may also be added
 4.2.1/7 Net.Tls13.Offer, Net.Tls13.Offer.extensions
   * A "pre_shared_key" (Section 4.3.11) extension which contains a list of
-4.2.1/14 Net.Tls13.Client.accept
+4.2.1/8 Net.Tls13.Server.answer, Net.Tls13.Service.suiteAndKey, Net.Tls13.Service.group?, Net.Tls13.Greeting.certificate?
+  If the server does not select a PSK, then the first three of these
+4.2.1/9 Net.Tls13.Server.answer
+  If there is no overlap between the received "supported_groups" and the
+4.2.1/10 Net.Tls13.Service.mode?
+  If the server selects a PSK, then it MUST also select a key establishment
+4.2.1/11 Net.Tls13.Service.mode?, Net.Tls13.Server.answer
+  Note that if the PSK can be used without asymmetric key exchange, then
+4.2.1/12 Net.Tls13.Server.answer, Net.Tls13.Server.retry
+  If the server selects an asymmetric key exchange group and the client did
+4.2.1/13 head
+  If the server successfully selects parameters and does not require a
+4.2.1/14 Net.Tls13.Client.accept, Net.Tls13.Server.answer
   * If PSK is being used, then the server will send a "pre_shared_key"
-4.2.1/15 Net.Tls13.Client.accept
+4.2.1/15 Net.Tls13.Client.accept, Net.Tls13.Server.answer
   * When asymmetric key exchange is in use, the server will also provide a
-4.2.1/16 Net.Tls13.Client.accept
+4.2.1/16 Net.Tls13.Client.accept, Net.Tls13.Server.answer
   If PSK is not being used, then asymmetric key exchange and
-4.2.1/17 Net.Tls13.Client.takeCertificate, Net.Tls13.Client.takeVerify
+4.2.1/17 Net.Tls13.Client.takeCertificate, Net.Tls13.Client.takeVerify, Net.Tls13.Server.answer
   * When authenticating via a certificate, the server will send the
-4.2.1/18 Net.Tls13.Client.takeExtensions
+4.2.1/18 Net.Tls13.Client.takeExtensions, Net.Tls13.Server.answer
   In TLS 1.3 as defined by this document, either a PSK or a certificate is
 4.2.1/19 reader
   Future documents may define how to use them together.
+4.2.1/20 Net.Tls13.Server.answer, Net.Tls13.Service.suiteAndKey
+  If the server is unable to negotiate a supported set of parameters (i.e.,
 4.2.2/1 Net.Tls13.Client.firstFlight
   When a client first connects to a server, it is REQUIRED to send the
 4.2.2/2 Net.Tls13.Client.retry
@@ -638,6 +658,8 @@
   * Optionally adding, removing, or changing the length of the "padding"
 4.2.2/10 out it says how standards are to be written
   * Other modifications that may be allowed by an extension defined in the
+4.2.2/11 Net.Tls13.Server.receive
+  Because TLS 1.3 forbids renegotiation, if a server has negotiated TLS 1.3
 4.2.2/14 head
   Structure of this message:
 4.2.2/15 Net.Tls13.ProtocolVersion.codec, Net.Tls13.Random.codec
@@ -656,6 +678,8 @@
   TLS 1.3 ClientHellos are identified as having a legacy_version of 0x0303
 4.2.2/22 reader
   (See Appendix E for details about backward compatibility.)
+4.2.2/23 Net.Tls13.Service.greeting
+  A server which receives a legacy_version value not equal to 0x0303 MUST
 4.2.2/24 Net.Tls13.Chance
   random: 32 bytes generated by a secure random number generator.
 4.2.2/25 reader
@@ -674,32 +698,48 @@
   cipher_suites: A list of the symmetric cipher options supported by the
 4.2.2/32 reader
   Values are defined in Appendix B.4.
+4.2.2/33 Net.Tls13.Service.suiteAndKey
+  If the list contains cipher suites that the server does not recognize,
 4.2.2/34 Net.Tls13.Client.start
   If the client is attempting a PSK key establishment, it SHOULD advertise
 4.2.2/35 reader
   legacy_compression_methods: Versions of TLS before 1.3 supported
 4.2.2/36 Net.Tls13.Offer.hello
   For every TLS 1.3 ClientHello, this list MUST contain exactly one byte,
+4.2.2/37 Net.Tls13.Service.greeting
+  If a TLS 1.3 ClientHello is received with any other value in this field,
 4.2.2/39 Net.Tls13.Offer.extensions
   extensions: Clients request extended functionality from servers by
 4.2.2/40 reader
   The actual "Extension" format is defined in Section 4.3.
 4.2.2/41 reader
   In TLS 1.3, the use of certain extensions is mandatory, as functionality
+4.2.2/42 Net.Tls13.Service.greeting
+  Servers MUST ignore unrecognized extensions.
 4.2.2/43 reader
   All versions of TLS allow an extensions field to optionally follow the
 4.2.2/44 Net.Tls13.Offer.extensions
   TLS 1.3 ClientHello messages always contain extensions (minimally
+4.2.2/45 Net.Tls13.helloOf
+  However, TLS 1.3 servers might receive ClientHello messages without an
 4.2.2/46 reader
   The presence of extensions can be detected by determining whether there
 4.2.2/47 reader
   Note that this method of detecting optional data differs from the normal
+4.2.2/48 Net.Tls13.helloOf, Net.Tls13.Service.version
+  TLS 1.3 servers will need to perform this check first and only attempt to
+4.2.2/49 Net.Tls13.helloOf
+  If negotiating a version of TLS prior to 1.3, a server MUST check that
+4.2.2/50 Net.Tls13.helloOf
+  If not, then it MUST abort the handshake with a "decode_error" alert.
 4.2.2/51 Net.Tls13.Offer, Net.Tls13.Client.takeExtensions
   In the event that a client requests additional functionality using
 4.2.2/52 Net.Tls13.Stage
   After sending the ClientHello message, the client waits for a ServerHello
 4.2.2/53 Net.Tls13.Connection.send
   If early data is in use, the client may transmit early Application Data
+4.2.3/1 Net.Tls13.Server.answer
+  The server will send this message in response to a ClientHello message to
 4.2.3/2 head
   Structure of this message:
 4.2.3/3 Net.Tls13.ServerHello.codec
@@ -708,35 +748,39 @@
   legacy_version: In previous versions of TLS, this field was used for
 4.2.3/5 reader
   Unfortunately, some middleboxes fail when presented with new values.
-4.2.3/6 Net.Tls13.Client.checkHello, Net.Tls13.Client.checkVersion
+4.2.3/6 Net.Tls13.Client.checkHello, Net.Tls13.Client.checkVersion, Net.Tls13.Server.writeHello
   In TLS 1.3, the TLS server indicates its version using the
 4.2.3/7 reader
   (See Appendix E for details about backward compatibility.)
 4.2.3/8 Net.Tls13.Client.checkHello
   A client which receives a TLS 1.3 Server Hello with a legacy_version
+4.2.3/9 Net.Tls13.Chance.OfServer
+  random: 32 bytes generated by a secure random number generator.
 4.2.3/10 reader
   See Appendix C for additional information.
-4.2.3/13 Net.Tls13.Client.checkHello
+4.2.3/12 Net.Tls13.Chance.OfServer
+  This structure is generated by the server and MUST be generated
+4.2.3/13 Net.Tls13.Client.checkHello, Net.Tls13.Server.writeHello
   legacy_session_id_echo: The contents of the client's legacy_session_id
 4.2.3/14 reader
   Note that this field is echoed even if the client's value corresponded to
 4.2.3/15 Net.Tls13.Client.checkHello
   A client which receives a legacy_session_id_echo field that does not
-4.2.3/16 Net.Tls13.Client.checkHello
+4.2.3/16 Net.Tls13.Client.checkHello, Net.Tls13.Server.writeHello
   cipher_suite: The single cipher suite selected by the server from the
 4.2.3/17 Net.Tls13.Client.checkHello
   A client which receives a cipher suite that was not offered MUST abort
-4.2.3/18 Net.Tls13.Client.checkHello
+4.2.3/18 Net.Tls13.Client.checkHello, Net.Tls13.Server.writeHello
   legacy_compression_method: A single byte which MUST have the value 0.
 4.2.3/19 Net.Tls13.Client.checkHello
   If a TLS 1.3 ServerHello is received with any other value in this field,
 4.2.3/20 Net.Tls13.ServerHello.codec
   extensions: A list of extensions.
-4.2.3/21 Net.Tls13.checkExtensions
+4.2.3/21 Net.Tls13.checkExtensions, Net.Tls13.Server.answer
   The ServerHello MUST only include extensions which are required to
-4.2.3/22 Net.Tls13.Client.takeHello, Net.Tls13.Client.checkVersion
+4.2.3/22 Net.Tls13.Client.takeHello, Net.Tls13.Client.checkVersion, Net.Tls13.Server.writeHello
   All TLS 1.3 ServerHello messages MUST contain the "supported_versions"
-4.2.3/23 Net.Tls13.Client.accept
+4.2.3/23 Net.Tls13.Client.accept, Net.Tls13.Server.answer
   Current ServerHello messages additionally contain either the
 4.2.3/24 Net.Tls13.placesOf
   Other extensions (see Section 4.3) are sent separately in the
@@ -772,11 +816,17 @@
   A legacy TLS client performing renegotiation with TLS 1.2 or prior and
 4.2.3/42 reader
   Note that renegotiation is not possible when TLS 1.3 has been negotiated.
-4.2.4/2 Net.Tls13.Client.checkHello
+4.2.4/1 Net.Tls13.Server.answer, Net.Tls13.Server.retry
+  The server will send this message in response to a ClientHello message if
+4.2.4/2 Net.Tls13.Client.checkHello, Net.Tls13.Server.writeHello
   As discussed in Section 4.2.3, the HelloRetryRequest has the same format
 4.2.4/3 reader
   However, for convenience we discuss "HelloRetryRequest" throughout this
-4.2.4/6 Net.Tls13.checkExtensions
+4.2.4/4 Net.Tls13.Server.writeHello
+  The server's extensions MUST contain "supported_versions".
+4.2.4/5 Net.Tls13.Server.writeRetry
+  Additionally, it SHOULD contain the minimal set of extensions necessary
+4.2.4/6 Net.Tls13.checkExtensions, Net.Tls13.Server.writeRetry
   A HelloRetryRequest MUST NOT contain any extensions that were not first
 4.2.4/7 Net.Tls13.Client.checkHello, Net.Tls13.Client.retry
   Upon receipt of a HelloRetryRequest, the client MUST check the
@@ -796,13 +846,15 @@
   * key_share (see Section 4.3.8)
 4.2.4/15 Net.Tls13.Client.checkHello
   A client which receives a cipher suite that was not offered MUST abort
+4.2.4/16 Net.Tls13.Server.answer
+  Servers MUST ensure that they negotiate the same cipher suite when
 4.2.4/17 Net.Tls13.Client.accept
   Upon receiving the ServerHello, clients MUST check that the cipher suite
 4.2.4/18 Net.Tls13.Client.retry
   In addition, in its updated ClientHello, the client SHOULD NOT offer any
 4.2.4/19 reader
   This allows the client to avoid having to compute partial hash
-4.2.4/20 Net.Tls13.Client.checkVersion, Net.Tls13.Client.older
+4.2.4/20 Net.Tls13.Client.checkVersion, Net.Tls13.Client.older, Net.Tls13.Server.writeHello
   The value of selected_version in the HelloRetryRequest
 4.3/1 reader
   A number of TLS messages contain tag-length-value encoded extensions
@@ -832,19 +884,19 @@
   The list of extension types is maintained by IANA as described in Section
 4.3/14 Net.Tls13.checkExtensions
   Extensions are generally structured in a request/response fashion, though
-4.3/15 Net.Tls13.checkExtensions
+4.3/15 Net.Tls13.checkExtensions, Net.Tls13.Server.answer
   The client sends its extension requests in the ClientHello message, and
-4.3/16 Net.Tls13.checkRequest, Net.Tls13.Identity.of
+4.3/16 Net.Tls13.checkRequest, Net.Tls13.Identity.of, Net.Tls13.Wish.request?
   The server sends extension requests in the CertificateRequest message
-4.3/17 Net.Tls13.Client.takeTicket
+4.3/17 Net.Tls13.Client.takeTicket, Net.Tls13.Server.ticket
   The server MAY also send unsolicited extensions in the NewSessionTicket,
-4.3/18 Net.Tls13.checkExtensions
+4.3/18 Net.Tls13.checkExtensions, Net.Tls13.Server.encrypted, Net.Tls13.Server.answer
   Implementations MUST NOT send extension responses (i.e., in the
 4.3/19 Net.Tls13.checkExtensions
   Upon receiving such an extension, an endpoint MUST abort the handshake
 4.3/20 Net.Tls13.placesOf, Net.Tls13.extensionPlaces
   The table below indicates the messages where a given extension may
-4.3/21 Net.Tls13.checkExtensions, Net.Tls13.placesOf, Net.Tls13.extensionPlaces
+4.3/21 Net.Tls13.checkExtensions, Net.Tls13.placesOf, Net.Tls13.extensionPlaces, Net.Tls13.Service.greeting
   If an implementation receives an extension which it recognizes and which
 4.3/22 Net.Tls13.extensionPlaces
   +==================================================+=============+ |
@@ -880,16 +932,30 @@
   struct { select (Handshake.msg_type) { case client_hello: ProtocolVersion
 4.3.1/2 Net.Tls13.SupportedVersions.codec
   case server_hello: /* and HelloRetryRequest */ ProtocolVersion
-4.3.1/3 Net.Tls13.Offer.extensions, Net.Tls13.Client.checkVersion
+4.3.1/3 Net.Tls13.Offer.extensions, Net.Tls13.Client.checkVersion, Net.Tls13.Server.writeHello
   The "supported_versions" extension is used by the client to indicate
 4.3.1/4 Net.Tls13.Offer
   The extension contains a list of supported versions in preference order,
 4.3.1/5 Net.Tls13.Offer.extensions
   Implementations of this specification MUST send this extension in the
+4.3.1/6 Net.Tls13.Service.version
+  If this extension is not present, servers which are compliant with this
+4.3.1/7 Net.Tls13.Service.version, Net.Tls13.Service.takesHighVersion
+  Servers MAY abort the handshake upon receiving a ClientHello with
+4.3.1/8 Net.Tls13.Service.version
+  If this extension is present in the ClientHello, servers MUST NOT use the
+4.3.1/9 Net.Tls13.Service.version
+  Servers MUST only select a version of TLS present in that extension and
 4.3.1/10 reader
   Note that this mechanism makes it possible to negotiate a version prior
 4.3.1/11 Net.Tls13.Offer.isValid
   Implementations of TLS 1.3 which choose to support prior versions of TLS
+4.3.1/12 Net.Tls13.Service.version
+  Servers MUST be prepared to receive ClientHellos that include this
+4.3.1/14 Net.Tls13.Server.writeHello
+  A server which negotiates TLS 1.3 MUST respond by sending a
+4.3.1/15 Net.Tls13.Server.writeHello
+  It MUST set the ServerHello.legacy_version field to 0x0303 (TLS 1.2).
 4.3.1/16 Net.Tls13.Client.takeHello
   After checking ServerHello.random to determine if the server handshake
 4.3.1/17 Net.Tls13.serverHelloOf, Net.Tls13.Client.takeHello
@@ -910,6 +976,8 @@
   * Allowing the server to offload state to the client, thus allowing it to
 4.3.2/6 reader
   The server can do this by storing the hash of the ClientHello in the
+4.3.2/7 Net.Tls13.Server.writeRetry, Net.Tls13.sealCookie
+  When sending a HelloRetryRequest, the server MAY provide a "cookie"
 4.3.2/8 Net.Tls13.Client.retry
   When sending the new ClientHello, the client MUST copy the contents of
 4.3.2/9 Net.Tls13.Offer.isValid
@@ -918,6 +986,8 @@
   When a server is operating statelessly, it may receive an unprotected
 4.3.2/11 reader
   Since the server is not storing any state, this will appear as if it were
+4.3.2/12 Net.Tls13.ServerConnection.takeRecord
+  Servers operating statelessly MUST ignore these records.
 4.3.3/1 reader
   TLS 1.3 provides two extensions for indicating which signature algorithms
 4.3.3/2 Net.Tls13.Offer.inCertificates, Net.Tls13.Client.checkSignature
@@ -930,6 +1000,8 @@
   If no "signature_algorithms_cert" extension is present, then the
 4.3.3/6 Net.Tls13.Offer.extensions
   Clients which desire the server to authenticate itself via a certificate
+4.3.3/7 Net.Tls13.Server.answer, Net.Tls13.Service.greeting
+  If a server is authenticating via a certificate and the client has not
 4.3.3/8 reader
   The "signature_algorithms_cert" extension was added to allow
 4.3.3/10 Net.Tls13.Offer
@@ -1006,6 +1078,8 @@
   Endpoints SHOULD NOT negotiate these algorithms but are permitted to do
 4.3.3/46 Net.Tls13.Offer.isValid
   Clients offering these values MUST list them as the lowest priority
+4.3.3/47 Net.Tls13.Greeting.certificate?
+  TLS 1.3 servers MUST NOT offer a SHA-1 signed certificate unless no valid
 4.3.3/48 Net.Tls13.pathProblem?, Net.Tls13.Candidate.isFor
   The signatures on certificates that are self-signed or certificates that
 4.3.3/49 Net.Tls13.pathProblem?
@@ -1038,7 +1112,7 @@
   * Implementations that advertise support for RSASSA-PSS (which is
 4.3.3/64 reader
   In TLS 1.2, RSASSA- PSS is used with RSA cipher suites.
-4.3.4/1 Net.Tls13.Candidate.isFor
+4.3.4/1 Net.Tls13.Candidate.isFor, Net.Tls13.Greeting.certificate?, Net.Tls13.Wish.request?
   The "certificate_authorities" extension is used to indicate the
 4.3.4/2 reader
   The body of the "certificate_authorities" extension consists of a
@@ -1052,10 +1126,14 @@
   These distinguished names specify a desired distinguished name for a
 4.3.4/7 Net.Tls13.Offer
   The client MAY send the "certificate_authorities" extension in the
+4.3.4/8 Net.Tls13.Wish.request?
+  The server MAY send it in the CertificateRequest message.
 4.3.4/9 Net.Tls13.Offer.isValid
   The "trusted_ca_keys" extension [RFC6066], which serves a similar
-4.3.5/1 Net.Tls13.Candidate.isFor
+4.3.5/1 Net.Tls13.Candidate.isFor, Net.Tls13.Wish.request?
   The "oid_filters" extension allows servers to provide a list of OID/
+4.3.5/2 Net.Tls13.Wish.request?, Net.Tls13.Server.encrypted
+  This extension, if provided by the server, MUST only be sent in the
 4.3.5/3 Net.Tls13.OIDFilter.codec
   struct { opaque certificate_extension_oid<1..2^8-1>; opaque
 4.3.5/4 Net.Tls13.OIDFilterExtension.codec
@@ -1070,7 +1148,9 @@
   For each extension OID recognized by the client, all of the specified
 4.3.5/9 Net.Tls13.Candidate.isFor, Net.Tls13.hasValues
   However, the client MUST ignore and skip any unrecognized certificate
-4.3.5/11 Net.Tls13.valueOf?
+4.3.5/10 Net.Tls13.Wish.isMet, Net.Tls13.Server.certified
+  If the client ignored some of the required certificate extension OIDs and
+4.3.5/11 Net.Tls13.valueOf?, Net.Tls13.Wish.request?
   Any given OID MUST NOT appear more than once in the filters list.
 4.3.5/12 reader
   PKIX RFCs define a variety of certificate extension OIDs and their
@@ -1080,14 +1160,20 @@
   It is expected that TLS implementations will rely on their PKI libraries
 4.3.5/15 head
   This document defines matching rules for two standard certificate
-4.3.5/16 Net.Tls13.hasValues
+4.3.5/16 Net.Tls13.hasValues, Net.Tls13.Wish.isMet
   * The Key Usage extension in a certificate matches the request when all
-4.3.5/17 Net.Tls13.hasValues
+4.3.5/17 Net.Tls13.hasValues, Net.Tls13.Wish.isMet
   * The Extended Key Usage extension in a certificate matches the request
+4.3.5/18 Net.Tls13.Wish.request?
+  The special anyExtendedKeyUsage OID MUST NOT be used in the request.
 4.3.5/19 out it says how standards are to be written
   Separate specifications may define matching rules for other certificate
 4.3.6/1 Net.Tls13.Offer.extensions
   The "post_handshake_auth" extension is used to indicate that a client is
+4.3.6/2 Net.Tls13.Server.request
+  Servers MUST NOT send a post-handshake CertificateRequest to clients
+4.3.6/3 Net.Tls13.Server.encrypted
+  Servers MUST NOT send this extension.
 4.3.6/4 Net.Tls13.PostHandshakeAuth.codec
   struct {} PostHandshakeAuth;
 4.3.6/5 Net.Tls13.PostHandshakeAuth.codec
@@ -1122,16 +1208,18 @@
   Finite Field Groups (DHE): Indicates support for the corresponding finite
 4.3.7/15 Net.Tls.NamedGroup.ffdhe_private_use
   Values 0x01FC through 0x01FF are reserved for Private Use.
-4.3.7/16 Net.Tls13.Offer
+4.3.7/16 Net.Tls13.Offer, Net.Tls13.Service.shared
   Items in "named_group_list" are ordered according to the sender's
 4.3.7/17 Net.Tls13.Offer.isValid
   The "named_group_list" MUST NOT contain any duplicate entries.
-4.3.7/18 Net.Tls13.Client.takeExtensions
+4.3.7/18 Net.Tls13.Client.takeExtensions, Net.Tls13.Service.greeting
   A recipient MAY abort a connection with a fatal "illegal_parameter" alert
-4.3.7/19 Net.Tls13.Client.takeExtensions
+4.3.7/19 Net.Tls13.Client.takeExtensions, Net.Tls13.Server.encrypted
   As of TLS 1.3, servers are permitted to send the "supported_groups"
 4.3.7/20 Net.Tls13.Client.finish, Net.Tls13.Output
   Clients MUST NOT act upon any information found in "supported_groups"
+4.3.7/21 Net.Tls13.Server.encrypted
+  If the server has a group it prefers to the ones in the "key_share"
 4.3.8/1 Net.Tls13.KeyShareEntry.codec
   The "key_share" extension contains the endpoint's cryptographic
 4.3.8/2 Net.Tls13.Offer
@@ -1162,6 +1250,8 @@
   Such a situation could arise if the most preferred groups are new and
 4.3.8/15 reader
   For this reason, the omission of a share for group A and inclusion of one
+4.3.8/16 Net.Tls13.Service.group?
+  Servers that wish to respect the client's group preferences SHOULD first
 4.3.8/17 Net.Tls13.Client.firstFlight
   Clients can offer as many KeyShareEntry values as the number of supported
 4.3.8/18 reader
@@ -1172,7 +1262,9 @@
   Clients MUST NOT offer multiple KeyShareEntry values for the same group.
 4.3.8/21 Net.Tls13.Offer.isValid, Net.Tls13.Client.firstFlight
   Clients MUST NOT offer any KeyShareEntry values for groups not listed in
-4.3.8/23 Net.Tls13.randomSize, Net.Tls13.Chance
+4.3.8/22 Net.Tls13.Service.greeting
+  Servers MAY check for violations of these rules and abort the handshake
+4.3.8/23 Net.Tls13.randomSize, Net.Tls13.Chance, Net.Tls13.Chance.OfServer
   Clients and Servers MUST NOT reuse a key share for multiple connections.
 4.3.8/24 Net.Tls13.Client.accept
   Because [RFC8446] permitted reuse, receiving implementations MUST permit
@@ -1180,7 +1272,7 @@
   In a HelloRetryRequest message, the "extension_data" field of this
 4.3.8/26 Net.Tls13.KeyShareHelloRetryRequest.codec
   struct { NamedGroup selected_group; } KeyShareHelloRetryRequest;
-4.3.8/27 Net.Tls13.Client.retry
+4.3.8/27 Net.Tls13.Client.retry, Net.Tls13.Server.writeRetry
   selected_group: The mutually supported group the server intends to
 4.3.8/28 Net.Tls13.Client.retry
   Upon receipt of this extension in a HelloRetryRequest, the client MUST
@@ -1192,12 +1284,14 @@
   In a ServerHello message, the "extension_data" field of this extension
 4.3.8/32 Net.Tls13.KeyShareServerHello.codec
   struct { KeyShareEntry server_share; } KeyShareServerHello;
-4.3.8/33 Net.Tls13.Client.accept
+4.3.8/33 Net.Tls13.Client.accept, Net.Tls13.Server.answer
   server_share: A single KeyShareEntry value that is in the same group as
 4.3.8/34 Net.Tls13.KeyShareServerHello.codec
   If using asymmetric key establishment, servers offer exactly one
-4.3.8/35 Net.Tls13.Client.accept
+4.3.8/35 Net.Tls13.Client.accept, Net.Tls13.Server.answer
   This value MUST be in the same group as the KeyShareEntry value offered
+4.3.8/36 Net.Tls13.Service.group?, Net.Tls13.Server.answer
+  Servers MUST NOT send a KeyShareEntry for any group not indicated in the
 4.3.8/37 Net.Tls13.Client.accept
   If using asymmetric key establishment and a HelloRetryRequest containing
 4.3.8/38 Net.Tls13.Client.accept
@@ -1248,17 +1342,27 @@
   The semantics of this extension are that the client only supports the use
 4.3.9/3 Net.Tls13.Client.start
   A client MUST provide a "psk_key_exchange_modes" extension if it offers a
+4.3.9/4 Net.Tls13.Service.greeting
+  If clients offer "pre_shared_key" without a "psk_key_exchange_modes"
+4.3.9/5 Net.Tls13.Service.mode?
+  Servers MUST NOT select a key exchange mode that is not listed by the
 4.3.9/6 Net.Tls13.Client.accept
   This extension also restricts the modes for use with PSK resumption.
+4.3.9/7 Net.Tls13.Server.ticket
+  Servers SHOULD NOT send NewSessionTicket with tickets that are not
+4.3.9/8 Net.Tls13.Server.encrypted
+  The server MUST NOT send a "psk_key_exchange_modes" extension.
 4.3.9/9 Net.Tls.PskKeyExchangeMode
   enum { psk_ke(0), psk_dhe_ke(1), (255) } PskKeyExchangeMode;
 4.3.9/10 Net.Tls13.PskKeyExchangeModes.codec
   struct { PskKeyExchangeMode ke_modes<1..255>; } PskKeyExchangeModes;
 4.3.9/11 Net.Tls13.Client.accept
   psk_ke: PSK-only key establishment.
+4.3.9/12 Net.Tls13.Server.answer
+  In this mode, the server MUST NOT supply a "key_share" value.
 4.3.9/13 Net.Tls13.Client.accept
   psk_dhe_ke: PSK with asymmetric key establishment (the label "dhe" is
-4.3.9/14 Net.Tls13.Client.accept
+4.3.9/14 Net.Tls13.Client.accept, Net.Tls13.Server.answer
   In this mode, the client and server MUST supply "key_share" values as
 4.3.9/15 out it says how standards are to be written
   Any future values that are allocated must ensure that the transmitted
@@ -1282,22 +1386,58 @@
   For PSKs established via a NewSessionTicket message, the associated
 4.3.10/10 Net.Tls13.Client.firstFlight
   The PSK used to encrypt the early data MUST be the first PSK listed in
+4.3.10/11 Net.Tls13.Known.ageIn, Net.Tls13.Replays.take
+  For PSKs provisioned via NewSessionTicket, a server MUST validate that
+4.3.10/12 Net.Tls13.Replays.take, Net.Tls13.Server.answer
+  If it is not, the server SHOULD proceed with the handshake but reject
 4.3.10/13 Net.Tls13.Connection.send
   0-RTT messages sent in the first flight have the same (encrypted) content
 4.3.10/14 Net.Tls13.Client.finish
   After receiving the server's Finished message, if the server has accepted
 4.3.10/15 Net.Tls13.Client.finish
   This message will be encrypted with the 0-RTT traffic keys.
+4.3.10/16 Net.Tls13.Server.answer, Net.Tls13.Server.retry, Net.Tls13.ServerConnection.takeRecord
+  A server which receives an "early_data" extension MUST behave in one of
+4.3.10/17 Net.Tls13.Server.encrypted
+  * Ignore the extension and return a regular 1-RTT response.
+4.3.10/18 Net.Tls13.ServerConnection.takeRecord, Net.Tls13.ServerConnection.perform
+  The server then skips past early data by attempting to deprotect received
+4.3.10/19 Net.Tls13.ServerConnection.takeRecord
+  Once a record is deprotected successfully, it is treated as the start of
+4.3.10/20 Net.Tls13.Server.retry
+  * Request that the client send another ClientHello by responding with a
 4.3.10/21 Net.Tls13.Client.retry
   A client MUST NOT include the "early_data" extension in its followup
+4.3.10/22 Net.Tls13.ServerConnection.takeRecord
+  The server then ignores early data by skipping all records with an
+4.3.10/23 Net.Tls13.Server.encrypted
+  * Return its own "early_data" extension in EncryptedExtensions,
 4.3.10/24 reader
   It is not possible for the server to accept only a subset of the early
 4.3.10/25 reader
   Even though the server sends a message accepting early data, the actual
+4.3.10/26 Net.Tls13.Server.answer
+  In order to accept early data, the server MUST have selected the first
+4.3.10/27 Net.Tls13.Server.answer
+  In addition, it MUST verify that the following values are the same as
+4.3.10/28 Net.Tls13.Tickets.known, Net.Tls13.Server.ticket
+  * The selected TLS version number
+4.3.10/29 Net.Tls13.Server.answer
+  * The selected cipher suite
+4.3.10/30 Net.Tls13.Server.answer
+  * The selected ALPN [RFC7301] protocol, if any
 4.3.10/31 reader
   These requirements are a superset of those needed to perform a 1-RTT
 4.3.10/32 out it says how standards are to be written
   Future extensions MUST define their interaction with 0-RTT.
+4.3.10/33 Net.Tls13.Server.answer, Net.Tls13.ServerConnection.takeRecord
+  If any of these checks fail, the server MUST NOT respond with the
+4.3.10/34 Net.Tls13.ServerConnection.takeRecord
+  If the client attempts a 0-RTT handshake but the server rejects it, the
+4.3.10/35 Net.Tls13.ServerConnection.takeRecord
+  If the server chooses to accept the "early_data" extension, then it MUST
+4.3.10/36 Net.Tls13.ServerConnection.takeRecord
+  Specifically, if the server fails to decrypt a 0-RTT record following an
 4.3.10/37 Net.Tls13.Output, Net.Tls13.Client.retry, Net.Tls13.Client.takeExtensions
   If the server rejects the "early_data" extension, the client application
 4.3.10/38 reader
@@ -1330,7 +1470,7 @@
   obfuscated_ticket_age: An obfuscated version of the age of the key.
 4.3.11/10 reader
   Section 4.3.11.1 describes how to form this value for identities
-4.3.11/11 Net.Tls13.PreShared.obfuscatedAge
+4.3.11/11 Net.Tls13.PreShared.obfuscatedAge, Net.Tls13.Known.expected
   For identities established externally, an obfuscated_ticket_age of 0
 4.3.11/12 Net.Tls13.ClientHello.bound
   identities: A list of the identities that the client is willing to
@@ -1338,7 +1478,7 @@
   If sent alongside the "early_data" extension (see Section 4.3.10), the
 4.3.11/14 Net.Tls13.ClientHello.bound
   binders: A series of HMAC values, one for each value in the identities
-4.3.11/15 Net.Tls13.Client.accept
+4.3.11/15 Net.Tls13.Client.accept, Net.Tls13.Server.answer
   selected_identity: The server's chosen identity expressed as a (0-based)
 4.3.11/16 Net.Tls13.PreShared
   Each PSK is associated with a single Hash algorithm.
@@ -1346,6 +1486,10 @@
   For PSKs established via the ticket mechanism (Section 4.7.1), this is
 4.3.11/18 Net.Tls13.PreShared
   For externally established PSKs, the Hash algorithm MUST be set when the
+4.3.11/19 Net.Tls13.Service.suiteAndKey
+  The server MUST ensure that it selects a compatible PSK (if any) and
+4.3.11/20 reader
+  In TLS versions prior to TLS 1.3, the Server Name Indication (SNI) value
 4.3.11/21 reader
   However, in reality the implementations were not consistent on which of
 4.3.11/22 Net.Tls13.Offer.extensions
@@ -1354,9 +1498,21 @@
   Clients, however, SHOULD store the SNI with the PSK to fulfill the
 4.3.11/24 reader
   Implementor's note: When session resumption is the primary use case of
+4.3.11/25 Net.Tls13.Tickets.known
+  Any unknown PSKs (e.g., ones not in the PSK database or encrypted with an
+4.3.11/26 Net.Tls13.Server.answer
+  If no acceptable PSKs are found, the server SHOULD perform a non-PSK
+4.3.11/27 Net.Tls13.Service.suiteAndKey
+  If backward compatibility is important, client-provided, externally
+4.3.11/28 Net.Tls13.Greeting.checkBinder, Net.Tls13.Server.answer
+  Prior to accepting PSK key establishment, the server MUST validate the
+4.3.11/29 Net.Tls13.Greeting.checkBinder
+  If this value is not present or does not validate, the server MUST abort
+4.3.11/30 Net.Tls13.Service.suiteAndKey, Net.Tls13.Server.answer
+  Servers SHOULD NOT attempt to validate multiple binders; rather, they
 4.3.11/31 reader
   See Section 8.2 and Appendix F.6 for the security rationale for this
-4.3.11/32 Net.Tls13.Client.accept
+4.3.11/32 Net.Tls13.Client.accept, Net.Tls13.Server.answer
   To accept PSK key establishment, the server sends a "pre_shared_key"
 4.3.11/33 Net.Tls13.Client.accept
   Clients MUST verify that the server's selected_identity is within the
@@ -1368,6 +1524,8 @@
   If any other value is returned, the client MUST abort the handshake with
 4.3.11/37 Net.Tls13.ClientHello.bound
   The "pre_shared_key" extension MUST be the last extension in the
+4.3.11/38 Net.Tls13.Service.greeting
+  Servers MUST check that it is the last extension and otherwise fail the
 4.3.11.1/1 Net.Tls13.takeTicket
   The client's view of the age of a ticket is the time since the receipt of
 4.3.11.1/2 Net.Tls13.PreShared.isAlive
@@ -1382,19 +1540,19 @@
   Because ticket lifetimes are restricted to a week, 32 bits is enough to
 4.3.11.2/1 reader
   The PSK binder value forms a binding between a PSK and the current
-4.3.11.2/2 Net.Tls13.ClientHello.bound
+4.3.11.2/2 Net.Tls13.ClientHello.bound, Net.Tls13.Greeting.checkBinder
   Each entry in the binders list is computed as an HMAC over a transcript
-4.3.11.2/3 Net.Tls13.ClientHello.bound
+4.3.11.2/3 Net.Tls13.ClientHello.bound, Net.Tls13.Greeting.checkBinder
   That is, it includes all of the ClientHello but not the binders list
 4.3.11.2/4 Net.Tls13.ClientHello.bound
   The length fields for the message (including the overall length, the
-4.3.11.2/5 Net.Tls13.ClientHello.bound
+4.3.11.2/5 Net.Tls13.ClientHello.bound, Net.Tls13.Greeting.checkBinder
   The PskBinderEntry is computed in the same way as the Finished message
-4.3.11.2/6 Net.Tls13.ClientHello.bound
+4.3.11.2/6 Net.Tls13.ClientHello.bound, Net.Tls13.Greeting.checkBinder
   If the handshake includes a HelloRetryRequest, the initial ClientHello
 4.3.11.2/7 reader
   For instance, if the client sends ClientHello1, its binder will be
-4.3.11.2/8 Net.Tls13.ClientHello.bound
+4.3.11.2/8 Net.Tls13.ClientHello.bound, Net.Tls13.Greeting.checkBinder
   Transcript-Hash(Truncate(ClientHello1))
 4.3.11.2/9 Net.Tls13.ClientHello.bound
   Where Truncate() removes the binders list from the ClientHello.
@@ -1402,25 +1560,27 @@
   Note that this hash will be computed using the hash associated with the
 4.3.11.2/11 reader
   If the server responds with a HelloRetryRequest and the client then sends
-4.3.11.2/12 Net.Tls13.Client.retry, Net.Tls13.ClientHello.bound
+4.3.11.2/12 Net.Tls13.Client.retry, Net.Tls13.ClientHello.bound, Net.Tls13.Greeting.checkBinder
   Transcript-Hash(ClientHello1, HelloRetryRequest, Truncate(ClientHello2))
 4.3.11.2/13 Net.Tls13.Client.firstFlight, Net.Tls13.Client.retry
   The full ClientHello1/ClientHello2 is included in all other handshake
 4.3.11.2/14 Net.Tls13.Client.retry, Net.Tls13.ClientHello.bound
   Note that in the first flight, Truncate(ClientHello1) is hashed directly,
-4.3.11.2/15 Net.Tls13.Client.retry, Net.Tls13.ClientHello.bound, Net.Tls13.messageHash
+4.3.11.2/15 Net.Tls13.Client.retry, Net.Tls13.ClientHello.bound, Net.Tls13.messageHash, Net.Tls13.Greeting.checkBinder
   Note that the "message_hash" will be hashed with the negotiated function,
 4.3.11.2/16 reader
   This is consistent with how the transcript is calculated for the rest of
 4.3.11.3/1 Net.Tls13.Connection.send, Net.Tls13.Client.finish
   Clients are permitted to "stream" 0-RTT data until they receive the
-4.4/1 Net.Tls13.Client.takeExtensions
+4.3.11.3/2 Net.Tls13.ServerConnection.answer
+  To avoid deadlocks, when accepting "early_data", servers MUST process the
+4.4/1 Net.Tls13.Client.takeExtensions, Net.Tls13.Server.answer
   The next two messages from the server, EncryptedExtensions and
-4.4/2 Net.Tls13.Client.accept
+4.4/2 Net.Tls13.Client.accept, Net.Tls13.Server.answer
   These messages are encrypted with keys derived from the
-4.4.1/1 Net.Tls13.Client.receive
+4.4.1/1 Net.Tls13.Client.receive, Net.Tls13.Server.answer
   In all handshakes, the server MUST send the EncryptedExtensions message
-4.4.1/2 Net.Tls13.Client.accept
+4.4.1/2 Net.Tls13.Client.accept, Net.Tls13.Server.answer
   This is the first message that is encrypted under keys derived from the
 4.4.1/3 Net.Tls13.placesOf, Net.Tls13.checkExtensions
   The EncryptedExtensions message contains extensions that can be
@@ -1434,9 +1594,9 @@
   extensions: A list of extensions.
 4.4.1/8 reader
   For more information, see the table in Section 4.3.
-4.4.2/1 Net.Tls13.Client.receive
+4.4.2/1 Net.Tls13.Client.receive, Net.Tls13.Server.answer
   A server which is authenticating with a certificate MAY optionally
-4.4.2/2 Net.Tls13.Client.receive
+4.4.2/2 Net.Tls13.Client.receive, Net.Tls13.Server.answer
   This message, if sent, MUST follow EncryptedExtensions.
 4.4.2/3 head
   Structure of this message:
@@ -1444,13 +1604,15 @@
   struct { opaque certificate_request_context<0..2^8-1>; Extension
 4.4.2/5 Net.Tls13.authenticate
   certificate_request_context: An opaque string which identifies the
-4.4.2/6 Net.Tls13.Client.receive, Net.Tls13.Client
+4.4.2/6 Net.Tls13.Client.receive, Net.Tls13.Client, Net.Tls13.Server.request
   The certificate_request_context MUST be unique within the scope of this
-4.4.2/7 Net.Tls13.checkRequest
+4.4.2/7 Net.Tls13.checkRequest, Net.Tls13.Server.answer, Net.Tls13.Server.request
   This field SHALL be zero length unless used for the post-handshake
+4.4.2/8 Net.Tls13.Server.request
+  When requesting post-handshake authentication, the server SHOULD make the
 4.4.2/9 Net.Tls13.CertificateRequest.codec
   extensions: A list of extensions describing the parameters of the
-4.4.2/10 Net.Tls13.checkRequest
+4.4.2/10 Net.Tls13.checkRequest, Net.Tls13.Wish.request?
   The "signature_algorithms" extension MUST be specified, and other
 4.4.2/11 Net.Tls13.checkExtensions
   Clients MUST ignore unrecognized extensions.
@@ -1460,6 +1622,10 @@
   In TLS 1.3, the former is expressed by sending the "signature_algorithms"
 4.4.2/14 reader
   The latter is expressed by sending the "certificate_authorities"
+4.4.2/15 Net.Tls13.Server.answer, Net.Tls13.Server.request
+  Servers which are authenticating with a resumption PSK MUST NOT send the
+4.4.2/16 Net.Tls13.Server.answer, Net.Tls13.Server.request
+  In the absence of some other specification to the contrary, servers which
 4.4.2/17 reader
   [RFC8773] provides an extension to permit this but has received less
 4.5/1 reader
@@ -1494,12 +1660,14 @@
   Finished: A MAC over the value Transcript-Hash(Handshake Context,
 4.5/16 Net.Tls13.Client.takeVerify, Net.Tls13.Client.takeFinished, Net.Tls13.Client.finish, Net.Tls13.Client.answer
   The following table defines the Handshake Context and MAC Base Key for
-4.5/17 Net.Tls13.Client.takeVerify, Net.Tls13.Client.takeFinished, Net.Tls13.Client.finish, Net.Tls13.Client.answer
+4.5/17 Net.Tls13.Client.takeVerify, Net.Tls13.Client.takeFinished, Net.Tls13.Client.finish, Net.Tls13.Client.answer, Net.Tls13.Server.answer, Net.Tls13.Server.receive, Net.Tls13.Server.takeFinished, Net.Tls13.Server.takeLater
   +==============+====================+===============================+
 4.5/18 head
   Table 2: Authentication Inputs
 4.5.1/1 Net.Tls13.Certificate.codec
   This message conveys the endpoint's certificate chain to the peer.
+4.5.1/2 Net.Tls13.Server.answer
+  The server MUST send a Certificate message whenever the agreed-upon key
 4.5.1/3 Net.Tls13.Client.finish
   The client MUST send a Certificate message if and only if the server has
 4.5.1/4 Net.Tls13.authenticate
@@ -1518,7 +1686,7 @@
   struct { opaque certificate_request_context<0..2^8-1>; CertificateEntry
 4.5.1/11 Net.Tls13.authenticate
   certificate_request_context: If this message is in response to a
-4.5.1/12 Net.Tls13.Client.takeCertificate
+4.5.1/12 Net.Tls13.Client.takeCertificate, Net.Tls13.Server.answer
   Otherwise (in the case of server authentication), this field SHALL be
 4.5.1/13 Net.Tls13.Certificate.codec
   certificate_list: A list (chain) of CertificateEntry structures, each
@@ -1528,9 +1696,9 @@
   The "Extension" format is defined in Section 4.3.
 4.5.1/16 Net.Tls13.statusOf, Net.Tls13.timestampsOf
   Valid extensions for server certificates at present include the OCSP
-4.5.1/17 Net.Tls13.Client.takeCertificate
+4.5.1/17 Net.Tls13.Client.takeCertificate, Net.Tls13.Identity.of
   Extensions in the Certificate message from the server MUST correspond to
-4.5.1/18 Net.Tls13.Identity.of
+4.5.1/18 Net.Tls13.Identity.of, Net.Tls13.checkCertificate
   Extensions in the Certificate message from the client MUST correspond to
 4.5.1/19 Net.Tls13.Candidate
   If an extension applies to the entire chain, it SHOULD be included in the
@@ -1552,6 +1720,8 @@
   If the RawPublicKey certificate type was negotiated, then the
 4.5.1/28 Net.Tls13.Client.takeExtensions
   The OpenPGP certificate type [RFC6091] MUST NOT be used with TLS 1.3.
+4.5.1/29 Net.Tls13.authenticate
+  The server's certificate_list MUST always be non-empty.
 4.5.1/30 Net.Tls13.authenticate
   A client will send an empty certificate_list if it does not have an
 4.5.1.1/1 reader
@@ -1560,13 +1730,15 @@
   In TLS 1.2 and below, the server replies with an empty extension to
 4.5.1.1/3 Net.Tls13.statusOf
   In TLS 1.3, the server's OCSP information is carried in an extension in
-4.5.1.1/4 Net.Tls13.statusOf
+4.5.1.1/4 Net.Tls13.statusOf, Net.Tls13.withStatus
   Specifically, the body of the "status_request" extension from the server
 4.5.1.1/5 reader
   Note: The status_request_v2 extension [RFC6961] is deprecated.
 4.5.1.1/6 Net.Tls13.placesOf, Net.Tls13.checkExtensions
   TLS 1.3 servers MUST NOT act upon its presence or information in it when
-4.5.1.1/8 Net.Tls13.valueOf?
+4.5.1.1/7 Net.Tls13.Service.greeting, Net.Tls13.placesOf
+  TLS 1.3 servers MUST be able to process ClientHello messages that include
+4.5.1.1/8 Net.Tls13.valueOf?, Net.Tls13.Wish.request?
   A server MAY request that a client present an OCSP response with its
 4.5.1.1/9 Net.Tls13.withStatus
   If the client opts to send an OCSP response, the body of its
@@ -1590,12 +1762,18 @@
   * If the CertificateRequest message contained a non-empty "oid_filters"
 4.5.1.2/8 head
   The following rule additionally applies to certificates sent by the
+4.5.1.2/9 Net.Tls13.Stock, Net.Tls13.Server.answer
+  * The "server_name" [RFC6066] extension is used to guide certificate
 4.5.1.2/10 Net.Tls13.Offer.extensions
   As servers MAY require the presence of the "server_name" extension,
 4.5.1.2/11 Net.Tls13.pathProblem?, Net.Tls13.Candidate.isFor
   All certificates provided by the sender MUST be signed by a signature
 4.5.1.2/12 Net.Tls13.Candidate.isFor, Net.Tls13.pathProblem?, Net.Tls13.linksFrom
   Certificates that are self-signed or certificates that are expected to be
+4.5.1.2/13 Net.Tls13.Greeting.certificate?
+  If the sender is the server, and the server cannot produce a certificate
+4.5.1.2/14 Net.Tls13.Greeting.certificate?
+  This fallback chain MUST NOT use the deprecated SHA-1 hash, unless the
 4.5.1.2/15 Net.Tls13.Identity.of
   If the sender is the client, the client MAY use a fallback chain as above
 4.5.1.2/16 Net.Tls13.Problem.alert
@@ -1608,6 +1786,10 @@
   This section provides TLS-specific requirements.
 4.5.1.3/3 Net.Tls13.Client.takeCertificate
   If the server supplies an empty Certificate message, the client MUST
+4.5.1.3/4 Net.Tls13.checkCertificate
+  If the client does not send any certificates (i.e., it sends an empty
+4.5.1.3/5 Net.Tls13.Server.certified
+  Also, if some aspect of the certificate chain was unacceptable (e.g., it
 4.5.1.3/6 Net.Tls13.pathProblem?, Net.Tls13.Problem.alert
   Any endpoint receiving any certificate which it would need to validate
 4.5.1.3/7 Net.Tls13.pathProblem?, Net.Tls13.Problem.alert
@@ -1622,9 +1804,11 @@
   This message is used to provide explicit proof that an endpoint possesses
 4.5.2/2 reader
   The CertificateVerify message also provides integrity for the handshake
+4.5.2/3 Net.Tls13.authenticate, Net.Tls13.Server.answer
+  Servers MUST send this message when authenticating via a certificate.
 4.5.2/4 Net.Tls13.authenticate
   Clients MUST send this message whenever authenticating via a certificate
-4.5.2/5 Net.Tls13.Client.receive, Net.Tls13.authenticate
+4.5.2/5 Net.Tls13.Client.receive, Net.Tls13.authenticate, Net.Tls13.Server.receive
   When sent, this message MUST appear immediately after the Certificate
 4.5.2/6 head
   Structure of this message:
@@ -1670,15 +1854,15 @@
   * The private signing key corresponding to the certificate sent in the
 4.5.2/27 Net.Tls13.Client.checkSignature
   If the CertificateVerify message is sent by a server, the signature
-4.5.2/28 Net.Tls13.authenticate, Net.Tls13.Candidate.scheme?
+4.5.2/28 Net.Tls13.authenticate, Net.Tls13.Candidate.scheme?, Net.Tls13.checkClientSignature
   If sent by a client, the signature algorithm used in the signature MUST
-4.5.2/29 Net.Tls.isCompatible, Net.Tls13.Client.checkSignature
+4.5.2/29 Net.Tls.isCompatible, Net.Tls13.Client.checkSignature, Net.Tls13.checkClientSignature
   In addition, the signature algorithm MUST be compatible with the key in
 4.5.2/30 Net.Tls13.isForHandshake
   The SHA-1 algorithm MUST NOT be used in any signatures of
 4.5.2/31 Net.Tls13.isForHandshake
   All SHA-1 signature algorithms in this specification are defined solely
-4.5.2/32 Net.Tls13.Client.checkSignature, Net.Tls13.Client.takeVerify
+4.5.2/32 Net.Tls13.Client.checkSignature, Net.Tls13.Client.takeVerify, Net.Tls13.checkClientSignature, Net.Tls13.Server.receive
   The receiver of a CertificateVerify message MUST verify the signature
 4.5.2/33 head
   The verification process takes as input:
@@ -1688,15 +1872,15 @@
   * The public key contained in the end-entity certificate found in the
 4.5.2/36 Net.Tls13.Client.checkSignature
   * The digital signature received in the signature field of the
-4.5.2/37 Net.Tls13.Client.checkSignature
+4.5.2/37 Net.Tls13.Client.checkSignature, Net.Tls13.checkClientSignature
   If the verification fails, the receiver MUST terminate the handshake with
 4.5.3/1 reader
   The Finished message is the final message in the Authentication Block.
 4.5.3/2 reader
   It is essential for providing authentication of the handshake and of the
-4.5.3/3 Net.Tls13.Client.takeFinished
+4.5.3/3 Net.Tls13.Client.takeFinished, Net.Tls13.Server.takeFinished
   Recipients of Finished messages MUST verify that the contents are correct
-4.5.3/4 Net.Tls13.Connection.received, Net.Tls13.Connection.send
+4.5.3/4 Net.Tls13.Channel.send, Net.Tls13.Connection.takeContent, Net.Tls13.ServerConnection.takeContent
   Once a side has sent its Finished message and has received and validated
 4.5.3/5 head
   There are two settings in which it is permitted to send data prior to
@@ -1706,6 +1890,8 @@
   Clients sending 0-RTT data as described in Section 4.3.10.
 4.5.3/8 head
   2.
+4.5.3/9 Net.Tls13.ServerConnection.send
+  Servers MAY send data after sending their first flight, but because the
 4.5.3/10 Net.Tls13.verifyData
   The key used to compute the Finished message is computed from the Base
 4.5.3/11 head
@@ -1732,9 +1918,9 @@
   In TLS 1.3, it is the size of the HMAC output for the Hash used for the
 4.5.3/22 Net.Tls13.transcriptHash
   Note: Alerts and any other non-handshake record types are not handshake
-4.5.3/23 Net.Tls13.Client.finish, Net.Tls13.Client.takeFinished
+4.5.3/23 Net.Tls13.Client.finish, Net.Tls13.Client.takeFinished, Net.Tls13.Server.answer, Net.Tls13.Server.takeFinished
   Any records following a Finished message MUST be encrypted under the
-4.5.3/24 Net.Tls13.Client.takeFinished
+4.5.3/24 Net.Tls13.Client.takeFinished, Net.Tls13.Server.answer
   In particular, this includes any alerts sent by the server in response to
 4.6/1 Net.Tls13.EndOfEarlyData.codec
   struct {} EndOfEarlyData;
@@ -1748,13 +1934,13 @@
   Servers MUST NOT send this message, and clients receiving it MUST
 4.6/6 Net.Tls13.Client.finish
   This message is encrypted under keys derived from the
-4.7/1 Net.Tls13.Client.receive, Net.Tls13.Connection.takeHandshake
+4.7/1 Net.Tls13.Client.receive, Net.Tls13.Server.receive
   TLS also allows other messages to be sent after the main handshake.
-4.7/2 Net.Tls13.Client.receive, Net.Tls13.Connection.takeHandshake
+4.7/2 Net.Tls13.Client.answer, Net.Tls13.Server.ticket, Net.Tls13.Server.request
   These messages use a handshake content type and are encrypted under the
-4.7.1/1 Net.Tls13.Client.receive
+4.7.1/1 Net.Tls13.Client.receive, Net.Tls13.Server.ticket
   If the client's hello contained a suitable "psk_key_exchange_modes"
-4.7.1/2 Net.Tls13.ticketKey
+4.7.1/2 Net.Tls13.ticketKey, Net.Tls13.Server.ticket
   The NewSessionTicket message creates a unique association between the
 4.7.1/3 Net.Tls13.takeTicket
   The client MAY use this PSK for future handshakes by including the ticket
@@ -1762,6 +1948,8 @@
   Clients which receive a NewSessionTicket message but do not support
 4.7.1/5 Net.Tls13.takeTicket
   Resumption MAY be done while the original connection is still open.
+4.7.1/6 Net.Tls13.ServerConnection.ticket, Net.Tls13.ServerConnection.giveTickets
+  Servers MAY send multiple tickets on a single connection, either
 4.7.1/7 reader
   For instance, the server might send a new ticket after post-handshake
 4.7.1/8 reader
@@ -1770,7 +1958,7 @@
   * Opening multiple parallel HTTP connections.
 4.7.1/10 reader
   * Performing connection racing across interfaces and address families via
-4.7.1/11 Net.Tls13.PreShared.isFor, Net.Tls13.Client.accept
+4.7.1/11 Net.Tls13.PreShared.isFor, Net.Tls13.Client.accept, Net.Tls13.Service.suiteAndKey
   Any ticket MUST only be resumed with a cipher suite that has the same KDF
 4.7.1/12 Net.Tls13.PreShared.isForServer
   Clients MUST only resume if the new SNI value is valid for the server
@@ -1782,26 +1970,36 @@
   On resumption, if reporting an SNI value to the calling application,
 4.7.1/16 reader
   Note that if a server implementation declines all PSK identities with
+4.7.1/17 Net.Tls13.Server.resumptionAhead, Net.Tls13.Server.ticket
+  Note: Although the resumption secret depends on the client's second
 4.7.1/18 reader
   This might be appropriate in cases where the client is expected to open
 4.7.1/19 Net.Tls13.NewSessionTicket.codec
   struct { uint32 ticket_lifetime; uint32 ticket_age_add; opaque
 4.7.1/20 Net.Tls13.PreShared
   ticket_lifetime: Indicates the lifetime in seconds as a 32-bit unsigned
+4.7.1/21 Net.Tls13.Server.ticket
+  Servers MUST NOT use any value greater than 604800 seconds (7 days).
 4.7.1/22 Net.Tls13.PreShared.isAlive
   The value of zero indicates that the ticket should be discarded
 4.7.1/23 Net.Tls13.PreShared.isAlive
   Clients MUST NOT use tickets for longer than 7 days after issuance,
+4.7.1/24 Net.Tls13.Known.isAlive
+  A server MAY treat a ticket as valid for a shorter period of time than
 4.7.1/25 Net.Tls13.PreShared
   ticket_age_add: A securely generated, random 32-bit value that is used to
 4.7.1/26 Net.Tls13.PreShared.obfuscatedAge
   The client-side ticket age is added to this value modulo 2^32 to obtain
-4.7.1/28 Net.Tls13.ticketKey
+4.7.1/27 Net.Tls13.ServerConnection.giveTickets
+  The server MUST generate a fresh value for each ticket it sends.
+4.7.1/28 Net.Tls13.ticketKey, Net.Tls13.Server.ticket
   ticket_nonce: A per-ticket value that is unique across all tickets issued
 4.7.1/29 Net.Tls13.Client.takeTicket
   ticket: The value of the ticket to be used as the PSK identity.
 4.7.1/30 Net.Tls13.Client.takeTicket
   The ticket itself is an opaque label.
+4.7.1/31 Net.Tls13.Tickets.known
+  It MAY be either a database lookup key or a self-encrypted and
 4.7.1/32 Net.Tls13.NewSessionTicket.codec
   extensions: A list of extension values for the ticket.
 4.7.1/33 reader
@@ -1814,8 +2012,10 @@
   It contains the following value:
 4.7.1/37 Net.Tls13.Connection.send
   max_early_data_size: The maximum amount of 0-RTT data that the client is
-4.7.1/38 Net.Tls13.Connection.send
+4.7.1/38 Net.Tls13.Connection.send, Net.Tls13.ServerConnection.takeContent
   Only Application Data payload (i.e., plaintext but not padding or the
+4.7.1/39 Net.Tls13.ServerConnection.takeContent
+  A server receiving more than max_early_data_size bytes of 0-RTT data
 4.7.1/40 Net.Tls13.Connection.send
   Note that servers that reject early data due to lack of cryptographic
 4.7.1/41 head
@@ -1826,9 +2026,9 @@
   Because the ticket_nonce value is distinct for each NewSessionTicket
 4.7.1/44 reader
   Note that in principle it is possible to continue issuing new tickets
-4.7.1/45 Net.Tls13.takeTicket
+4.7.1/45 Net.Tls13.takeTicket, Net.Tls13.Known.isAlive
   It is RECOMMENDED that implementations place limits on the total lifetime
-4.7.2/1 Net.Tls13.Client.receive
+4.7.2/1 Net.Tls13.Client.receive, Net.Tls13.Server.request
   When the client has sent the "post_handshake_auth" extension (see Section
 4.7.2/2 Net.Tls13.Client.answer, Net.Tls13.Identity.of
   The client MUST respond with the appropriate Authentication messages (see
@@ -1836,45 +2036,47 @@
   If the client chooses to authenticate, it MUST send Certificate,
 4.7.2/4 Net.Tls13.Client.answer, Net.Tls13.Identity.of
   If it declines, it MUST send a Certificate message containing no
-4.7.2/5 Net.Tls13.Connection.answer
+4.7.2/5 Net.Tls13.Connection.answer, Net.Tls13.Server.takeLater
   All of the client's messages for a given response MUST appear
 4.7.2/6 Net.Tls13.Client.receive
   A client that receives a post-handshake CertificateRequest message
-4.7.2/8 Net.Tls13.Connection.answer
+4.7.2/7 Net.Tls13.Server.takeLater, Net.Tls13.Server.receive
+  Note: Because certificate-based client authentication could involve
+4.7.2/8 Net.Tls13.Connection.answer, Net.Tls13.Server.takeLater
   In addition, clients which receive multiple CertificateRequests in close
-4.7.3/1 Net.Tls13.Connection.updateKeys, Net.Tls13.Connection.takeUpdate
+4.7.3/1 Net.Tls13.Channel.updateKeys, Net.Tls13.Channel.takeUpdate
   The KeyUpdate handshake message is used to indicate that the sender is
-4.7.3/2 Net.Tls13.Connection.updateKeys
+4.7.3/2 Net.Tls13.Channel.updateKeys
   This message can be sent by either peer after it has sent a Finished
-4.7.3/3 Net.Tls13.Connection.takeUpdate, Net.Tls13.Client.receive
+4.7.3/3 Net.Tls13.Channel.takeUpdate, Net.Tls13.Client.receive, Net.Tls13.Server.receive
   Implementations that receive a KeyUpdate message prior to receiving a
-4.7.3/4 Net.Tls13.Connection.updateKeys
+4.7.3/4 Net.Tls13.Channel.updateKeys
   After sending a KeyUpdate message, the sender SHALL send all its traffic
-4.7.3/5 Net.Tls13.Connection.takeUpdate
+4.7.3/5 Net.Tls13.Channel.takeUpdate
   Upon receiving a KeyUpdate, the receiver MUST update its receiving keys.
 4.7.3/6 Net.Tls.KeyUpdateRequest
   enum { update_not_requested(0), update_requested(1), (255) }
 4.7.3/7 Net.Tls13.KeyUpdate.codec
   struct { KeyUpdateRequest request_update; } KeyUpdate;
-4.7.3/8 Net.Tls13.Connection.takeUpdate
+4.7.3/8 Net.Tls13.Channel.takeUpdate
   request_update: Indicates whether the recipient of the KeyUpdate should
-4.7.3/9 Net.Tls13.Connection.takeUpdate
+4.7.3/9 Net.Tls13.Channel.takeUpdate
   If an implementation receives any other value, it MUST terminate the
-4.7.3/10 Net.Tls13.Connection.send
+4.7.3/10 Net.Tls13.Channel.send
   If the request_update field is set to "update_requested", then the
-4.7.3/11 Net.Tls13.Connection.takeUpdate, Net.Tls13.Connection.send
+4.7.3/11 Net.Tls13.Channel.takeUpdate, Net.Tls13.Channel.send
   This mechanism allows either side to force an update to the entire
-4.7.3/12 Net.Tls13.Connection.updateKeys
+4.7.3/12 Net.Tls13.Channel.updateKeys
   Until receiving a subsequent KeyUpdate from the peer, the sender MUST NOT
-4.7.3/13 Net.Tls13.Connection.takeUpdate
+4.7.3/13 Net.Tls13.Channel.takeUpdate
   Note that implementations may receive an arbitrary number of messages
 4.7.3/14 reader
   However, because send and receive keys are derived from independent
-4.7.3/15 Net.Tls13.Connection.updateKeys, Net.Tls13.Connection.takeUpdate
+4.7.3/15 Net.Tls13.Channel.updateKeys, Net.Tls13.Channel.takeUpdate
   If implementations independently send their own KeyUpdates with
-4.7.3/16 Net.Tls13.Connection.updateKeys
+4.7.3/16 Net.Tls13.Channel.updateKeys
   Both sender and receiver MUST encrypt their KeyUpdate messages with the
-4.7.3/17 Net.Tls13.Connection.takeUpdate
+4.7.3/17 Net.Tls13.Channel.takeUpdate
   Additionally, both sides MUST enforce that a KeyUpdate with the old key
 4.7.3/18 reader
   Failure to do so may allow message truncation attacks.
@@ -1882,35 +2084,35 @@
   With a 128-bit key as in AES-128, rekeying 2^64 times has a high
 4.7.3/20 reader
   Note that even if the key repeats, the IV is also independently
-4.7.3/21 Net.Tls13.Connection.updateKeys
+4.7.3/21 Net.Tls13.Channel.updateKeys
   To provide an extra margin of security, sending implementations MUST NOT
-4.7.3/22 Net.Tls13.Connection.takeUpdate
+4.7.3/22 Net.Tls13.Channel.takeUpdate
   In order to allow this value to be changed later -- for instance for
-4.7.3/23 Net.Tls13.Connection.send
+4.7.3/23 Net.Tls13.Channel.send
   If a sending implementation receives a KeyUpdate with request_update set
 4.7.3/24 reader
   This may result in an eventual need to terminate the connection when the
 5/1 reader
   The TLS record protocol takes messages to be transmitted, fragments the
-5/2 Net.Tls13.Connection.received
+5/2 Net.Tls13.Connection.received, Net.Tls13.ServerConnection.received
   Received data is verified, decrypted, reassembled, and then delivered to
-5/3 Net.Tls13.Connection.takeContent
+5/3 Net.Tls13.Connection.takeContent, Net.Tls13.ServerConnection.takeContent
   TLS records are typed, which allows multiple higher-level protocols to be
-5/4 Net.Tls13.Connection.takeContent
+5/4 Net.Tls13.Connection.takeContent, Net.Tls13.ServerConnection.takeContent
   This document specifies four content types: handshake, application_data,
-5/5 Net.Tls13.Connection.takeRecord
+5/5 Net.Tls13.Connection.takeRecord, Net.Tls13.ServerConnection.takeRecord
   The change_cipher_spec record is used only for compatibility purposes
-5/6 Net.Tls13.Connection.takeRecord
+5/6 Net.Tls13.Connection.takeRecord, Net.Tls13.ServerConnection.takeRecord
   An implementation may receive an unencrypted record of type
-5/7 Net.Tls13.Connection.takeRecord
+5/7 Net.Tls13.Connection.takeRecord, Net.Tls13.ServerConnection.takeRecord
   Note that this record may appear at a point at the handshake where the
-5/8 Net.Tls13.Connection.takeRecord, Net.Tls13.Connection.takeContent
+5/8 Net.Tls13.Connection.takeRecord, Net.Tls13.Connection.takeContent, Net.Tls13.ServerConnection.takeRecord, Net.Tls13.ServerConnection.takeContent
   An implementation which receives any other change_cipher_spec value or
-5/9 Net.Tls13.Connection.takeRecord
+5/9 Net.Tls13.Connection.takeRecord, Net.Tls13.ServerConnection.takeRecord
   If an implementation detects a change_cipher_spec record received before
-5/10 Net.Tls13.Connection.write, Net.Tls13.Connection.perform
+5/10 Net.Tls13.Channel.write
   Implementations MUST NOT send record types not defined in this document
-5/11 Net.Tls13.Connection.takeContent
+5/11 Net.Tls13.Connection.takeContent, Net.Tls13.ServerConnection.takeContent, Net.Tls13.ServerConnection.received
   If a TLS implementation receives an unexpected record type, it MUST
 5/12 reader
   New record content type values are assigned by IANA in the TLS
@@ -1922,31 +2124,31 @@
   Any future content types MUST specify appropriate rules.
 5.1/4 reader
   Note that these rules are stricter than what was enforced in TLS 1.2.
-5.1/5 Net.Tls13.Connection.takeHandshake, Net.Tls13.coalesced
+5.1/5 Net.Tls13.Channel.messages, Net.Tls13.coalesced, Net.Tls13.coalescedOfServer
   Handshake messages MAY be coalesced into a single TLSPlaintext record or
-5.1/6 Net.Tls13.Connection.takeContent
+5.1/6 Net.Tls13.Connection.takeContent, Net.Tls13.ServerConnection.takeContent
   * Handshake messages MUST NOT be interleaved with other record types.
-5.1/7 Net.Tls13.Connection.takeContent
+5.1/7 Net.Tls13.Connection.takeContent, Net.Tls13.ServerConnection.takeContent
   That is, if a handshake message is split over two or more records, there
-5.1/8 Net.Tls13.Connection.perform, Net.Tls13.Connection.takeUpdate, Net.Tls13.Client.receive
+5.1/8 Net.Tls13.Channel.readWith, Net.Tls13.Channel.takeUpdate
   * Handshake messages MUST NOT span key changes.
-5.1/9 Net.Tls13.Connection.perform, Net.Tls13.Connection.takeUpdate, Net.Tls13.Client.receive
+5.1/9 Net.Tls13.Channel.readWith, Net.Tls13.Channel.takeUpdate
   Implementations MUST verify that all messages immediately preceding a key
-5.1/10 Net.Tls13.coalesced, Net.Tls13.Connection.perform
+5.1/10 Net.Tls13.coalesced, Net.Tls13.Connection.perform, Net.Tls13.coalescedOfServer, Net.Tls13.ServerConnection.perform
   Because the ClientHello, EndOfEarlyData, ServerHello, Finished, and
 5.1/11 Net.Tls13.fragments, Net.Tls13.Direction.seal
   Implementations MUST NOT send zero-length fragments of Handshake types,
-5.1/12 Net.Tls13.Connection.alert, Net.Tls13.Connection.takeAlert
+5.1/12 Net.Tls13.Channel.alert, Net.Tls13.alertOf
   Alert messages (Section 6) MUST NOT be fragmented across records, and
-5.1/13 Net.Tls13.Connection.alert, Net.Tls13.Connection.takeAlert
+5.1/13 Net.Tls13.Channel.alert, Net.Tls13.alertOf
   In other words, a record with an Alert type MUST contain exactly one
-5.1/14 Net.Tls13.Connection.takeContent
+5.1/14 Net.Tls13.Connection.takeContent, Net.Tls13.ServerConnection.takeContent
   Application Data messages contain data that is opaque to TLS.
-5.1/15 Net.Tls13.plainRecords, Net.Tls13.Connection.takeRecord
+5.1/15 Net.Tls13.plainRecords, Net.Tls13.Connection.takeRecord, Net.Tls13.ServerConnection.takeRecord
   Application Data messages are always protected.
-5.1/16 Net.Tls13.Connection.send, Net.Tls13.Connection.takeContent
+5.1/16 Net.Tls13.Channel.send, Net.Tls13.Connection.takeContent, Net.Tls13.ServerConnection.takeContent
   Zero-length fragments of Application Data (i.e., TLSInnerPlaintext
-5.1/17 Net.Tls13.Connection.send, Net.Tls13.Connection.takeContent
+5.1/17 Net.Tls13.Channel.send, Net.Tls13.Connection.takeContent, Net.Tls13.ServerConnection.takeContent
   Application Data fragments MAY be split across multiple records or
 5.1/18 Net.Tls.ContentType
   enum { invalid(0), change_cipher_spec(20), alert(21), handshake(22),
@@ -1954,7 +2156,7 @@
   struct { ContentType type; ProtocolVersion legacy_record_version; uint16
 5.1/20 Net.Tls13.RawRecord
   type: The higher-level protocol used to process the enclosed fragment.
-5.1/21 Net.Tls13.Connection.perform, Net.Tls13.plainRecords
+5.1/21 Net.Tls13.Connection.perform, Net.Tls13.Channel.write, Net.Tls13.plainRecords
   legacy_record_version: MUST be set to 0x0303 for all records generated by
 5.1/22 Net.Tls13.readRecord
   This field is deprecated and MUST be ignored for all purposes.
@@ -1968,19 +2170,19 @@
   An endpoint that receives a record that exceeds this length MUST
 5.1/27 Net.Tls13.RawRecord
   fragment The data being transmitted.
-5.1/28 Net.Tls13.Connection.takeContent
+5.1/28 Net.Tls13.Connection.takeContent, Net.Tls13.ServerConnection.takeContent
   This value is transparent and is treated as an independent block to be
 5.1/29 Net.Tls13.Carrier.version13
   This document describes TLS 1.3, which uses the version 0x0304.
 5.1/30 reader
   This version value is historical, deriving from the use of 0x0301 for TLS
-5.1/31 Net.Tls13.Connection.perform, Net.Tls13.RecordChoices
+5.1/31 Net.Tls13.Connection.perform, Net.Tls13.RecordChoices, Net.Tls13.Channel.write
   To maximize backward compatibility, a record containing an initial
 5.1/32 reader
   When negotiating prior versions of TLS, endpoints follow the procedure
-5.1/33 Net.Tls13.Connection.write
+5.1/33 Net.Tls13.Channel.write
   When record protection has not yet been engaged, TLSPlaintext structures
-5.1/34 Net.Tls13.Connection.write
+5.1/34 Net.Tls13.Channel.write
   Once record protection has started, TLSPlaintext records are protected
 5.1/35 Net.Tls13.plainRecords
   Note that Application Data records MUST NOT be written to the wire
@@ -2112,11 +2314,11 @@
   Padding is a string of zero-valued bytes appended to the ContentType
 5.4/6 Net.Tls13.Direction.seal
   Implementations MUST set the padding octets to all zeros before
-5.4/7 Net.Tls13.Connection.send
+5.4/7 Net.Tls13.Channel.send
   Application Data records may contain a zero-length
 5.4/8 reader
   This permits generation of plausibly sized cover traffic in contexts
-5.4/9 Net.Tls13.Direction.seal, Net.Tls13.Connection.takeHandshake, Net.Tls13.Connection.takeAlert
+5.4/9 Net.Tls13.Direction.seal, Net.Tls13.Channel.messages, Net.Tls13.alertOf
   Implementations MUST NOT send Handshake and Alert records that have a
 5.4/10 Net.Tls13.innerOf
   The padding sent is automatically verified by the record protection
@@ -2132,13 +2334,13 @@
   If a receiving implementation does not find a non-zero octet in the
 5.4/16 Net.Tls13.Direction.seal
   The presence of padding does not change the overall record size
-5.4/17 Net.Tls13.recordLimits, Net.Tls13.Direction.seal, Net.Tls13.Direction.unseal, Net.Tls13.Connection.perform
+5.4/17 Net.Tls13.recordLimits, Net.Tls13.Direction.seal, Net.Tls13.Direction.unseal, Net.Tls13.Connection.perform, Net.Tls13.Server.limits, Net.Tls13.ServerConnection.perform
   If the maximum fragment length is reduced -- as for example by the
 5.4/18 reader
   Selecting a padding policy that suggests when and how much to pad is a
 5.4/19 reader
   If the application-layer protocol on top of TLS has its own padding, it
-5.4/20 Net.Tls13.RecordChoices, Net.Tls13.Connection.write, Net.Tls13.Direction.unseal
+5.4/20 Net.Tls13.RecordChoices, Net.Tls13.Channel.write, Net.Tls13.Direction.unseal
   Padding for encrypted Handshake or Alert records must still be handled at
 5.4/21 reader
   Later documents may define padding selection algorithms or define a
@@ -2146,7 +2348,7 @@
   There are cryptographic limits on the amount of plaintext which can be
 5.5/2 reader
   [AEAD-LIMITS] provides an analysis of these limits under the assumption
-5.5/3 Net.Tls13.Direction.isSpent, Net.Tls13.Connection.send, Net.Tls13.Connection.write, Net.Tls13.Connection.answer
+5.5/3 Net.Tls13.Direction.isSpent, Net.Tls13.Channel.send, Net.Tls13.Channel.write, Net.Tls13.Channel.withRoomFor, Net.Tls13.Connection.answer
   Implementations MUST either close the connection or do a key update as
 5.5/4 Net.Tls13.Connection.send
   Note that it is not possible to perform a KeyUpdate for early data;
@@ -2158,27 +2360,27 @@
   For ChaCha20/Poly1305, the record sequence number would wrap before the
 6/1 reader
   TLS provides an Alert content type to indicate closure information and
-6/2 Net.Tls13.Connection.alert
+6/2 Net.Tls13.Channel.alert
   Like other messages, alert messages are encrypted as specified by the
 6/3 reader
   Alert messages convey a description of the alert and a legacy field that
-6/4 Net.Tls13.Connection.takeAlert
+6/4 Net.Tls13.alertOf
   Alerts are divided into two classes: closure alerts and error alerts.
-6/5 Net.Tls13.Connection.takeAlert
+6/5 Net.Tls13.alertOf
   In TLS 1.3, the severity is implicit in the type of alert being sent, and
-6/6 Net.Tls13.Connection.close
+6/6 Net.Tls13.Channel.close
   The "close_notify" alert is used to indicate orderly closure of one
-6/7 Net.Tls13.Connection.takeAlert
+6/7 Net.Tls13.Connection.takeAlert, Net.Tls13.ServerConnection.takeContent
   Upon receiving such an alert, the TLS implementation SHOULD indicate
-6/8 Net.Tls13.Connection.fail
+6/8 Net.Tls13.Connection.fail, Net.Tls13.ServerConnection.fail
   Error alerts indicate abortive closure of the connection (see Section
-6/9 Net.Tls13.Connection.takeAlert
+6/9 Net.Tls13.Connection.takeAlert, Net.Tls13.ServerConnection.takeContent
   Upon receiving an error alert, the TLS implementation SHOULD indicate an
-6/10 Net.Tls13.Connection.fail, Net.Tls13.dropTickets
+6/10 Net.Tls13.Connection.fail, Net.Tls13.dropTickets, Net.Tls13.ServerConnection.fail, Net.Tls13.Tickets.forget
   Servers and clients MUST forget the secret values and keys established in
-6/11 Net.Tls13.Connection.alert, Net.Tls13.Connection.takeAlert
+6/11 Net.Tls13.Channel.alert, Net.Tls13.alertOf
   All the alerts listed in Section 6.2 MUST be sent with AlertLevel=fatal
-6/12 Net.Tls13.Connection.takeAlert
+6/12 Net.Tls13.alertOf
   Unknown Alert types MUST be treated as error alerts.
 6/13 reader
   Note: TLS defines two generic alerts (see Section 6) to use upon failure
@@ -2194,41 +2396,41 @@
   struct { AlertLevel level; AlertDescription description; } Alert;
 6.1/1 reader
   The client and the server must share knowledge that the connection is
-6.1/2 Net.Tls13.Connection.close
+6.1/2 Net.Tls13.Channel.close
   close_notify: This alert notifies the recipient that the sender will not
-6.1/3 Net.Tls13.Connection.received
+6.1/3 Net.Tls13.Connection.received, Net.Tls13.ServerConnection.received
   Any data received after a closure alert has been received MUST be
-6.1/4 Net.Tls13.Connection.alert
+6.1/4 Net.Tls13.Channel.alert
   This alert MUST be sent with AlertLevel=warning.
-6.1/5 Net.Tls13.Connection.close
+6.1/5 Net.Tls13.Channel.close
   user_canceled: This alert notifies the recipient that the sender is
-6.1/6 Net.Tls13.Connection.close
+6.1/6 Net.Tls13.Connection.close, Net.Tls13.ServerConnection.close, Net.Tls13.Channel.close
   If a user cancels an operation after the handshake is complete, just
-6.1/7 Net.Tls13.Connection.close
+6.1/7 Net.Tls13.Channel.close
   This alert MUST be followed by a "close_notify".
-6.1/8 Net.Tls13.Connection.alert
+6.1/8 Net.Tls13.Channel.alert
   This alert generally has AlertLevel=warning.
-6.1/9 Net.Tls13.Connection.takeAlert
+6.1/9 Net.Tls13.Connection.takeAlert, Net.Tls13.ServerConnection.takeContent
   Receiving implementations SHOULD continue to read data from the peer
-6.1/10 Net.Tls13.Connection.close
+6.1/10 Net.Tls13.Channel.close
   Either party MAY initiate a close of its write side of the connection by
-6.1/11 Net.Tls13.Connection.transportEnded
+6.1/11 Net.Tls13.Connection.transportEnded, Net.Tls13.ServerConnection.transportEnded
   If a transport-level close is received prior to a "close_notify", the
-6.1/12 Net.Tls13.Connection.close
+6.1/12 Net.Tls13.Channel.close
   Each party MUST send a "close_notify" alert before closing its write side
-6.1/13 Net.Tls13.Connection.close
+6.1/13 Net.Tls13.Channel.close
   This does not have any effect on its read side of the connection.
 6.1/14 reader
   Note that this is a change from versions of TLS prior to TLS 1.3 in which
 6.1/15 reader
   That previous requirement could cause truncation in the read side.
-6.1/16 Net.Tls13.Connection.transportEnded
+6.1/16 Net.Tls13.Connection.transportEnded, Net.Tls13.ServerConnection.transportEnded
   Both parties need not wait to receive a "close_notify" alert before
 6.1/17 out it says what others may consider
   Application protocols MAY choose to flush their send buffers and
 6.1/18 reader
   These issues can be addressed at the application layer, for instance by
-6.1/19 Net.Tls13.Connection.transportEnded
+6.1/19 Net.Tls13.Connection.transportEnded, Net.Tls13.ServerConnection.transportEnded
   If the application protocol using TLS provides that any data may be
 6.1/20 reader
   No part of this standard should be taken to dictate the manner in which a
@@ -2236,23 +2438,23 @@
   Note: It is assumed that closing the write side of a connection reliably
 6.2/1 reader
   Error handling in TLS is very simple.
-6.2/2 Net.Tls13.Connection.fail
+6.2/2 Net.Tls13.Connection.fail, Net.Tls13.ServerConnection.fail
   When an error is detected, the detecting party sends a message to its
-6.2/3 Net.Tls13.Connection.takeAlert, Net.Tls13.Connection.fail
+6.2/3 Net.Tls13.Connection.takeAlert, Net.Tls13.Connection.fail, Net.Tls13.ServerConnection.takeContent, Net.Tls13.ServerConnection.fail
   Upon transmission or receipt of a fatal alert message, both parties MUST
-6.2/4 Net.Tls13.Connection.fail
+6.2/4 Net.Tls13.Connection.fail, Net.Tls13.ServerConnection.fail
   Whenever an implementation encounters a fatal error condition, it SHOULD
-6.2/5 Net.Tls13.Connection.fail
+6.2/5 Net.Tls13.Connection.fail, Net.Tls13.ServerConnection.fail
   Throughout this specification, when the phrases "terminate the
-6.2/6 Net.Tls13.Connection.fail
+6.2/6 Net.Tls13.Connection.fail, Net.Tls13.ServerConnection.fail
   The phrases "terminate the connection with an X alert" and "abort the
-6.2/7 Net.Tls13.Connection.takeAlert
+6.2/7 Net.Tls13.alertOf
   All alerts defined below in this section, as well as all unknown alerts,
-6.2/8 Net.Tls13.Event
+6.2/8 Net.Tls13.Event, Net.Tls13.Event.OfServer
   The implementation SHOULD provide a way to facilitate logging the sending
 6.2/9 head
   The following error alerts are defined:
-6.2/10 Net.Tls13.Connection.takeContent, Net.Tls13.Client.receive
+6.2/10 Net.Tls13.Connection.takeContent, Net.Tls13.Client.receive, Net.Tls13.ServerConnection.takeContent, Net.Tls13.Server.receive
   unexpected_message: An inappropriate message (e.g., the wrong handshake
 6.2/11 reader
   This alert should never be observed in communication between proper
@@ -2266,7 +2468,7 @@
   record_overflow: A TLSCiphertext record was received that had a length
 6.2/16 reader
   This alert should never be observed in communication between proper
-6.2/17 Net.Tls13.Connection.takeAlert
+6.2/17 Net.Tls13.alertOf
   handshake_failure: Receipt of a "handshake_failure" alert message
 6.2/18 Net.Tls13.Problem.alert
   bad_certificate: A certificate was corrupt, contained signatures that did
@@ -2296,18 +2498,32 @@
   decrypt_error: A handshake (not record layer) cryptographic operation
 6.2/31 Net.Tls13.Client.older
   protocol_version: The protocol version the peer has attempted to
+6.2/32 Net.Tls13.Service.suiteAndKey, Net.Tls13.Server.answer
+  insufficient_security: Returned instead of "handshake_failure" when a
 6.2/33 Net.Tls13.sure, Net.Tls13.Client.retry
   internal_error: An internal error unrelated to the peer or the
-6.2/35 Net.Tls13.Client.accept, Net.Tls13.checkRequest
+6.2/34 Net.Tls13.Service.version
+  inappropriate_fallback: Sent by a server in response to an invalid
+6.2/35 Net.Tls13.Client.accept, Net.Tls13.checkRequest, Net.Tls13.Service.greeting, Net.Tls13.Server.answer
   missing_extension: Sent by endpoints that receive a handshake message not
 6.2/36 Net.Tls13.checkExtensions
   unsupported_extension: Sent by endpoints receiving any handshake message
+6.2/37 Net.Tls13.Server.answer, Net.Tls13.Service.takesUnknownNames
+  unrecognized_name: Sent by servers when no server exists identified by
 6.2/38 Net.Tls13.Problem.alert
   bad_certificate_status_response: Sent by clients when an invalid or
-6.2/42 Net.Tls.AlertDescription, Net.Tls13.Connection.takeAlert
+6.2/39 Net.Tls13.Server.answer
+  unknown_psk_identity: Sent by servers when PSK key establishment is
+6.2/40 Net.Tls13.Server.answer, Net.Tls13.Service.tellsUnknownKeys
+  Sending this alert is OPTIONAL; servers MAY instead choose to send a
+6.2/41 Net.Tls13.checkCertificate
+  certificate_required: Sent by servers when a client certificate is
+6.2/42 Net.Tls.AlertDescription, Net.Tls13.alertOf
   general_error: Sent to indicate an error condition in cases when either
-6.2/43 Net.Tls13.Connection.fail
+6.2/43 Net.Tls13.Connection.fail, Net.Tls13.ServerConnection.fail
   Implementations SHOULD use more specific errors when available.
+6.2/44 Net.Tls13.protocolFor
+  no_application_protocol: Sent by servers when a client
 6.2/45 reader
   New Alert values are assigned by IANA as described in Section 11.
 7/1 Net.Tls13.nextSecret, Net.Tls13.HandshakeSecrets.of
@@ -2394,7 +2610,7 @@
   There are multiple potential Early Secret values, depending on which PSK
 7.1/39 Net.Tls13.ClientHello.bound, Net.Tls13.Client.accept
   The client will need to compute one for each potential PSK; if no PSK is
-7.1/40 Net.Tls13.Client.finish
+7.1/40 Net.Tls13.Client.finish, Net.Tls13.Server.finish
   Once all the values which are to be derived from a given secret have been
 7.2/1 Net.Tls13.nextTrafficSecret, Net.Tls13.Direction.next
   Once the handshake is complete, it is possible for either side to update
@@ -2426,7 +2642,7 @@
   +====================+=======================================+ | Data
 7.3/10 head
   Table 3: Secrets for Traffic Keys
-7.3/11 Net.Tls13.Connection.alert
+7.3/11 Net.Tls13.Channel.alert
   Alerts are sent with the then-current sending key (or as plaintext if no
 7.3/12 Net.Tls13.Direction.of
   All the traffic keying material is recomputed whenever the underlying
@@ -2472,11 +2688,11 @@
   TLS-Exporter(label, context_value, key_length) =
 7.5/6 Net.Tls13.Client.export, Net.Tls13.Client.exportEarly, Net.Tls13.Client.firstFlight
   Where Secret is either the early_exporter_secret or the exporter_secret.
-7.5/7 Net.Tls13.Client.export
+7.5/7 Net.Tls13.Client.export, Net.Tls13.Server.export
   Implementations MUST use the exporter_secret unless explicitly specified
-7.5/8 Net.Tls13.Client.exportEarly
+7.5/8 Net.Tls13.Client.exportEarly, Net.Tls13.Server.exportEarly
   The early_exporter_secret is defined for use in settings where an
-7.5/9 Net.Tls13.Client.exportEarly
+7.5/9 Net.Tls13.Client.exportEarly, Net.Tls13.Server.exportEarly
   A separate interface for the early exporter is RECOMMENDED; this avoids
 7.5/10 Net.Tls13.exporter, Net.Tls13.Client.export
   If no context is provided, the context_value is zero length.
@@ -2504,6 +2720,8 @@
   This threat already exists to some extent because clients that value
 8/6 reader
   The first class of attack can be prevented by sharing state to guarantee
+8/7 Net.Tls13.Replays.take, Net.Tls13.Tickets.use
+  Servers SHOULD provide that level of replay safety by implementing one of
 8/8 reader
   It is understood, however, that due to operational concerns not all
 8/9 Net.Tls13.Client.start
@@ -2512,8 +2730,12 @@
   In addition to the direct effects of replays, there is a class of attacks
 8/11 reader
   Those can be mitigated by ensuring that every 0-RTT payload can be
+8/12 Net.Tls13.Replays.take
+  The server MUST ensure that any instance of it (be it a machine, a
 8/13 reader
   Such a guarantee can be accomplished by locally recording data from
+8/14 Net.Tls13.Tickets.use
+  The "at most once per server instance" guarantee is a minimum
 8/15 out it says how standards are to be written
   The second class of attack cannot be prevented at the TLS layer and MUST
 8/16 reader
@@ -2536,6 +2758,20 @@
   An alternative form of anti-replay is to record a unique value derived
 8.2/2 reader
   Recording all ClientHellos causes state to grow without bound, but a
+8.2/3 Net.Tls13.Server.isBound
+  To implement this, when a ClientHello is received, the server first
+8.2/4 Net.Tls13.Replays.take
+  It then computes the expected_arrival_time as described in the next
+8.2/5 Net.Tls13.Replays.take
+  If the expected_arrival_time is in the window, then the server checks to
+8.2/6 Net.Tls13.Replays.take, Net.Tls13.Server.answer
+  If one is found, it either aborts the handshake with an
+8.2/7 Net.Tls13.Replays.take
+  If no matching ClientHello is found, then it accepts 0-RTT and then
+8.2/8 Net.Tls13.Replays.take, Net.Tls13.Server.answer
+  Servers MAY also implement data stores with false positives, such as
+8.2/9 Net.Tls13.Server.isBound, Net.Tls13.Replays.take
+  The server MUST derive the storage key only from validated sections of
 8.2/10 reader
   If the ClientHello contains multiple PSK identities, then an attacker can
 8.2/11 reader
@@ -2556,16 +2792,34 @@
   This approach limits the number of replays to once per zone.
 8.2/19 reader
   Application message duplication of course remains possible with either
+8.2/20 Net.Tls13.Replays.take
+  When implementations are freshly started, they SHOULD reject 0-RTT as
 8.2/21 reader
   Otherwise, they run the risk of accepting replays which were originally
 8.2/22 reader
   Note: If the client's clock is running much faster than the server's,
 8.2/23 reader
   This is another variant of the second form of attack described in Section
+8.3/1 Net.Tls13.Replays.take
+  Because the ClientHello indicates the time at which the client sent it,
 8.3/2 reader
   This is necessary for the ClientHello storage mechanism described in
+8.3/3 Net.Tls13.Known.created
+  To implement this mechanism, a server needs to store the time that the
 8.3/4 reader
   I.e.,
+8.3/5 Net.Tls13.Known.created
+  adjusted_creation_time = creation_time + estimated_RTT
+8.3/6 reader
+  This value can be encoded in the ticket, thus avoiding the need to keep
+8.3/7 Net.Tls13.Known.ageIn
+  The server can determine the client's view of the age of the ticket by
+8.3/8 Net.Tls13.Known.expected
+  The server can determine the expected_arrival_time of the ClientHello as:
+8.3/9 Net.Tls13.Known.expected
+  expected_arrival_time = adjusted_creation_time + clients_ticket_age
+8.3/10 Net.Tls13.Replays.take
+  When a new ClientHello is received, the expected_arrival_time is then
 8.3/11 reader
   There are several potential sources of error that might cause mismatches
 8.3/12 reader
@@ -2610,7 +2864,7 @@
   * Server Name Indication ("server_name"; Section 3 of [RFC6066])
 9.2/9 head
   All implementations MUST send and use these extensions when offering
-9.2/10 Net.Tls13.Offer.extensions, Net.Tls13.Client.checkVersion
+9.2/10 Net.Tls13.Offer.extensions, Net.Tls13.Client.checkVersion, Net.Tls13.Server.writeHello
   * "supported_versions" is REQUIRED for all ClientHello, ServerHello, and
 9.2/11 Net.Tls13.Offer.extensions
   * "signature_algorithms" is REQUIRED for certificate authentication.
@@ -2626,14 +2880,20 @@
   A client is considered to be attempting to negotiate using this
 9.2/17 head
   Such a ClientHello message MUST meet the following requirements:
-9.2/18 Net.Tls13.Offer.extensions, Net.Tls13.Offer.isValid
+9.2/18 Net.Tls13.Offer.extensions, Net.Tls13.Offer.isValid, Net.Tls13.Service.greeting
   * If not containing a "pre_shared_key" extension, it MUST contain both a
-9.2/19 Net.Tls13.Offer.extensions, Net.Tls13.Offer.isValid
+9.2/19 Net.Tls13.Offer.extensions, Net.Tls13.Offer.isValid, Net.Tls13.Service.greeting
   * If containing a "supported_groups" extension, it MUST also contain a
 9.2/20 Net.Tls13.Offer.isValid
   An empty KeyShare.client_shares list is permitted.
+9.2/21 Net.Tls13.Service.greeting
+  Servers receiving a ClientHello which does not conform to these
 9.2/22 Net.Tls13.Offer.extensions
   Additionally, all implementations MUST support the use of the
+9.2/23 Net.Tls13.Service.greeting, Net.Tls13.Service.needsName
+  Servers MAY require clients to send a valid "server_name" extension.
+9.2/24 Net.Tls13.Service.greeting
+  Servers requiring this extension SHOULD respond to a ClientHello lacking
 9.3/1 reader
   This section describes invariants that TLS endpoints and middleboxes MUST
 9.3/2 reader
@@ -2652,6 +2912,8 @@
   * A client sending a ClientHello MUST support all non-GREASE [RFC8701]
 9.3/9 reader
   Otherwise, the server may fail to interoperate by selecting one of those
+9.3/10 Net.Tls13.Service.greeting, Net.Tls13.Service.suiteAndKey, Net.Tls13.Service.group?
+  * A server receiving a ClientHello MUST correctly ignore all unrecognized
 9.3/11 reader
   Otherwise, it may fail to interoperate with newer clients.
 9.3/12 Net.Tls13.checkExtensions
@@ -2804,11 +3066,13 @@ A.1/2 Net.Tls13.Connection.alert
   Note that with the transitions as shown above, clients may send alerts
 A.1/3 Net.Tls13.Connection.alert
   If clients need to send such alerts, they SHOULD first rekey to the
+A.2/1 Net.Tls13.Stage.OfServer, Net.Tls13.Server.answer, Net.Tls13.Server.receive
+  START <-----+ Recv ClientHello | | Send HelloRetryRequest v | RECVD_CH
 B/1 reader
   This appendix provides the normative protocol types and the definitions
 B/2 reader
   Values listed as "_RESERVED" were used in previous versions of TLS and
-B/3 Net.Tls13.Client.receive, Net.Tls13.Connection.takeAlert
+B/3 Net.Tls13.Client.receive, Net.Tls13.Server.receive, Net.Tls13.alertOf
   TLS 1.3 implementations MUST NOT send them but might receive them from
 B.1/1 Net.Tls.ContentType
   enum { invalid(0), change_cipher_spec(20), alert(21), handshake(22),
@@ -3006,7 +3270,7 @@ C.2/3 reader
   The selection and addition of trust anchors should be done very
 C.2/4 reader
   Users should be able to view information about the certificate and trust
-C.2/5 Net.Tls13.isSized, Net.Tls13.Client.certified
+C.2/5 Net.Tls13.isSized, Net.Tls13.Client.certified, Net.Tls13.Server.certified
   Applications SHOULD also enforce minimum and maximum key sizes.
 C.2/6 reader
   For example, certification paths containing keys or signatures weaker
@@ -3020,9 +3284,9 @@ C.3/2 reader
   Many of these areas have been clarified in this document but this
 C.3/3 head
   TLS protocol issues:
-C.3/4 Net.Tls13.Connection.takeHandshake
+C.3/4 Net.Tls13.Channel.messages
   * Do you correctly handle handshake messages that are fragmented to
-C.3/5 Net.Tls13.Connection.takeHandshake
+C.3/5 Net.Tls13.Channel.messages
   Do you correctly handle corner cases like a ClientHello that is split
 C.3/6 Net.Tls13.fragments
   Do you fragment handshake messages that exceed the maximum fragment size?
@@ -3034,10 +3298,14 @@ C.3/9 Net.Tls13.readRecord
   * Do you ignore the TLS record layer version number in all unencrypted
 C.3/10 Net.Tls13.Offer.isValid
   * Have you ensured that all support for SSL, RC4, EXPORT ciphers, and MD5
+C.3/11 Net.Tls13.Service.greeting
+  * Do you handle TLS extensions in ClientHellos correctly, including
 C.3/12 Net.Tls13.authenticate
   * When the server has requested a client certificate but no suitable
 C.3/13 Net.Tls13.innerOf
   * When processing the plaintext fragment produced by AEAD-Decrypt and
+C.3/14 Net.Tls13.Service.greeting, Net.Tls13.Service.version, Net.Tls13.Service.suiteAndKey, Net.Tls13.Service.group?, Net.Tls13.Greeting.certificate?
+  * Do you properly ignore unrecognized cipher suites (Section 4.2.2),
 C.3/15 reader
   * As a server, do you send a HelloRetryRequest to clients which support a
 C.3/16 Net.Tls13.Client.retry
@@ -3064,6 +3332,10 @@ C.4/1 Net.Tls13.takeTicket
   Clients SHOULD NOT reuse a ticket for multiple connections.
 C.4/2 reader
   Reuse of a ticket allows passive observers to correlate different
+C.4/3 Net.Tls13.Service.tickets, Net.Tls13.ServerConnection.giveTickets
+  Servers that issue tickets SHOULD offer at least as many tickets as the
+C.4/4 Net.Tls13.ServerConnection.giveTickets
+  Servers SHOULD issue new tickets with every connection.
 C.4/5 reader
   This ensures that clients are always able to use a new ticket when
 C.4/6 reader
@@ -3162,10 +3434,20 @@ E.1/9 reader
   Interoperability with buggy servers is a complex topic beyond the scope
 E.1/10 Net.Tls13.Client.withoutEarly
   Multiple connection attempts may be required to negotiate a
+E.2/1 reader
+  A TLS server can also receive a ClientHello indicating a version number
+E.2/2 Net.Tls13.Service.version
+  If the "supported_versions" extension is present, the server MUST
+E.2/3 Net.Tls13.Service.version
+  If the "supported_versions" extension is not present, the server MUST
 E.2/4 reader
   For example, if the server supports TLS 1.0, 1.1, and 1.2, and
+E.2/5 Net.Tls13.Service.version
+  If the "supported_versions" extension is absent and the server only
 E.2/6 reader
   Note that earlier versions of TLS did not clearly specify the record
+E.2/7 Net.Tls13.readRecord
+  Servers will receive various TLS 1.x versions in this field, but its
 E.3/1 reader
   0-RTT data is not compatible with older servers.
 E.3/2 reader
@@ -3180,6 +3462,8 @@ E.3/6 Net.Tls13.Client.withoutEarly
   It can then retry the connection with 0-RTT disabled.
 E.3/7 Net.Tls13.Client.withoutEarly
   To avoid a downgrade attack, the client SHOULD NOT disable TLS 1.3, only
+E.3/8 out it says what others may consider
+  To avoid this error condition, multi-server deployments SHOULD ensure a
 E.4/1 reader
   Field measurements [Ben17a] [Ben17b] [Res17a] [Res17b] have found that a
 E.4/2 reader
@@ -3192,37 +3476,43 @@ E.4/5 Net.Tls13.Client.finish, Net.Tls13.Client.retry
   This may either be before its second ClientHello or before its encrypted
 E.4/6 Net.Tls13.Client.firstFlight
   If offering early data, the record is placed immediately after the first
+E.4/7 Net.Tls13.Server.answer
+  * The server sends a dummy change_cipher_spec record immediately after
+E.4/8 Net.Tls13.Server.retry, Net.Tls13.Server.answer
+  This may either be after a ServerHello or a HelloRetryRequest.
 E.4/9 reader
   When put together, these changes make the TLS 1.3 handshake resemble TLS
-E.4/10 Net.Tls13.Offer, Net.Tls13.Client.checkHello
+E.4/10 Net.Tls13.Offer, Net.Tls13.Client.checkHello, Net.Tls13.Server.writeHello
   This "compatibility mode" is partially negotiated: the client can opt to
-E.4/11 Net.Tls13.Connection.takeRecord
+E.4/11 Net.Tls13.Connection.takeRecord, Net.Tls13.ServerConnection.takeRecord, Net.Tls13.Server.answer, Net.Tls13.Server.retry
   Either side can send change_cipher_spec at any time during the handshake,
 E.5/1 Net.Tls13.Offer.isValid
   Implementations negotiating the use of older versions of TLS SHOULD
 E.5/2 reader
   The security of RC4 cipher suites is considered insufficient for the
-E.5/3 Net.Tls13.Offer.isValid
+E.5/3 Net.Tls13.Offer.isValid, Net.Tls13.Service.isValid
   Implementations MUST NOT offer or negotiate RC4 cipher suites for any
 E.5/4 reader
   Old versions of TLS permitted the use of very low strength ciphers.
-E.5/5 Net.Tls13.Offer.isValid
+E.5/5 Net.Tls13.Offer.isValid, Net.Tls13.Service.isValid
   Ciphers with a strength less than 112 bits MUST NOT be offered or
-E.5/6 Net.Tls13.Offer.isValid, Net.Tls13.Client.older
+E.5/6 Net.Tls13.Offer.isValid, Net.Tls13.Client.older, Net.Tls13.Service.isValid
   The security of SSL 2.0 [SSL2], SSL 3.0 [RFC6101], TLS 1.0 [RFC2246], and
 E.5/7 Net.Tls13.Connection.start
   Implementations MUST NOT send an SSL version 2.0 compatible CLIENT-
-E.5/8 Net.Tls13.Connection.start
+E.5/8 Net.Tls13.Connection.start, Net.Tls13.ServerConnection.received
   Implementations MUST NOT negotiate TLS 1.3 or later using an SSL version
-E.5/10 Net.Tls13.ClientHello.codec, Net.Tls13.Client.checkHello
+E.5/9 Net.Tls13.ServerConnection.received
+  Implementations are NOT RECOMMENDED to accept an SSL version 2.0
+E.5/10 Net.Tls13.ClientHello.codec, Net.Tls13.Client.checkHello, Net.Tls13.Server.writeHello
   Implementations MUST use 0x0303 for the ClientHello.legacy_version and
-E.5/11 Net.Tls13.Client.checkHello, Net.Tls13.Client.older
+E.5/11 Net.Tls13.Client.checkHello, Net.Tls13.Client.older, Net.Tls13.Service.greeting
   Implementations receiving Hello messages with other version numbers MUST
-E.5/12 Net.Tls13.Connection.start
+E.5/12 Net.Tls13.Connection.start, Net.Tls13.Channel.write
   Implementations MUST NOT send any records with a version less than
 E.5/13 Net.Tls13.readRecord, Net.Tls13.RecordChoices
   Implementations SHOULD NOT accept any records with a version less than
-E.5/14 Net.Tls13.Offer.isValid
+E.5/14 Net.Tls13.Offer.isValid, Net.Tls13.Server.encrypted
   Implementations MUST NOT use the Truncated HMAC extension, defined in
 F/1 reader
   A complete security analysis of TLS is outside the scope of this
@@ -3340,7 +3630,7 @@ F.1/54 reader
   [PSK-FINISHED] describes a concrete attack on constructions that do not
 F.1/55 reader
   It is unsafe to use certificate-based client authentication when the
-F.1/56 Net.Tls13.Client.takeExtensions
+F.1/56 Net.Tls13.Client.takeExtensions, Net.Tls13.Server.answer, Net.Tls13.Server.request
   In the absence of some other specification to the contrary,
 F.1/57 reader
   [RFC8773] provides an extension to permit this, but has not received the
@@ -3364,7 +3654,7 @@ F.1/66 reader
   As soon as the client and the server have exchanged enough information to
 F.1/67 reader
   Because the server authenticates before the client, the client can ensure
-F.1/68 Net.Tls13.RecordChoices, Net.Tls13.Connection.write
+F.1/68 Net.Tls13.RecordChoices, Net.Tls13.Channel.write
   Note that implementations must use the provided record-padding mechanism
 F.1/69 reader
   The client's proposed PSK identities are not encrypted, nor is the one
@@ -3400,9 +3690,9 @@ F.1.3/2 reader
   See Section 8 for mechanisms to limit the exposure to replay.
 F.1.4/1 reader
   The exporter_secret and early_exporter_secret are derived to be
-F.1.4/2 Net.Tls13.Client.keepExporters
+F.1.4/2 Net.Tls13.Client.keepExporters, Net.Tls13.Server.keepExporters
   However, because these secrets can be used to compute any exporter value,
-F.1.4/3 Net.Tls13.Client.keepExporters
+F.1.4/3 Net.Tls13.Client.keepExporters, Net.Tls13.Server.keepExporters
   If the total set of exporter labels is known, then implementations SHOULD
 F.1.5/1 reader
   TLS does not provide security for handshakes which take place after the
@@ -3516,11 +3806,11 @@ F.5/19 out it says how standards are to be written
   Application protocols MUST NOT use 0-RTT data without a profile that
 F.5/20 out it says how standards are to be written
   That profile needs to identify which messages or interactions are safe to
-F.5/21 Net.Tls13.Client.start
+F.5/21 Net.Tls13.Client.start, Net.Tls13.Stock
   In addition, to avoid accidental misuse, TLS implementations MUST NOT
 F.5/22 reader
   Server-side applications may wish to implement special processing for
-F.5/23 Net.Tls13.Output, Net.Tls13.Event
+F.5/23 Net.Tls13.Output, Net.Tls13.Event, Net.Tls13.Event.OfServer
   In order to allow applications to implement this kind of processing, TLS
 F.5.1/1 reader
   Replays of the ClientHello produce the same early exporter, thus
@@ -3534,6 +3824,8 @@ F.6/1 reader
   Because implementations respond to an invalid PSK binder by aborting the
 F.6/2 reader
   Specifically, if a server accepts both external-PSK and certificate-based
+F.6/3 Net.Tls13.Server.answer
+  Servers which solely support PSK handshakes may be able to resist this
 F.7/1 reader
   TLS 1.3 takes a conservative approach to PSKs by binding them to a
 F.7/2 reader

@@ -87,6 +87,12 @@ def numbers (r : Json) (name : String) : Except String (List Nat) := do
   let some all := (← r.get name Json.arr?).mapM Json.nat? | throw s!"`{name}` has something that is no number"
   return all
 
+/-- A scheme, or another way of signing. -/
+def signedWith : Json → Tls13.SignedWith
+  | .num (.ofNat n) => .scheme ⟨n⟩
+  | .str "md5" => .md5
+  | _ => .unknown
+
 /-- The public key in `key`: a point, the bytes of the key, or the modulus with `exponent`. -/
 def readKey (r : Json) : Except String PeerKey := do
   let key ← r.get "key" Json.hex?
@@ -112,7 +118,12 @@ def readOwn (r : Json) : Except String Own := do
     | .ecdsa curve _ => pure (OwnKey.ecdsa curve number)
     | .ed25519 _ => pure (.ed25519 secret)
     | .rsa key | .rsaPss key _ => pure (.rsa (.exponent key.n number))
-    | .mlDsa .. => throw "nothing here signs with such a key"
+    | .mlDsa scheme _ => match algorithm? scheme with
+      -- The seed that the key was made from (FIPS 204, Algorithm 1).
+      | some (.mlDsa parameters) => match Crypto.MlDsa.keyGen parameters secret with
+        | some (_, own) => pure (.mlDsa scheme own)
+        | none => throw "`secret` is no seed"
+      | _ => throw "no such key"
   return { certificate := ← r.get "certificate" Json.hex?, key, secret }
 
 /-- The places of values that mean nothing, by their names. -/

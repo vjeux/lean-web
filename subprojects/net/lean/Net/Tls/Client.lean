@@ -1,5 +1,6 @@
 import Net.Gen.Tls.Tls12
 import Net.Tls.Certificates
+import Net.Tls.Channel
 import Net.Tls.Hello
 
 /-!
@@ -17,18 +18,6 @@ request of a server for a certificate is answered with one that somebody has pic
 namespace Net.Tls13
 
 open Crypto
-
-/-- Which keys a message or a record goes under (RFC 9846, 7.3). -/
-inductive Level where
-  /-- None yet. -/
-  | plain
-  /-- `client_early_traffic_secret`: "0-RTT Application and EndOfEarlyData". -/
-  | early
-  /-- `[sender]_handshake_traffic_secret`. -/
-  | handshake
-  /-- `[sender]_application_traffic_secret_N`. -/
-  | application
-deriving DecidableEq, Repr
 
 /-- What the client does, in this order. -/
 inductive Output where
@@ -515,10 +504,13 @@ def Client.takeVerify (own : Client) (verify : CertificateVerify) : Step := do
 /-- `Certificate` and `CertificateVerify` of a client with their transcript (RFC 9846, 4.5): it "MUST send a Certificate message
 if and only if the server has requested certificate-based client authentication", with the context of the request, and a
 signature "whenever authenticating via a certificate (i.e., when the Certificate message is non-empty)" with one of the schemes
-of the request (RFC 9846, 4.5.2). -/
+of the request (RFC 9846, 4.5.2). Those of a server, `isServer`, have the schemes of the ClientHello: "Servers MUST send this message
+when authenticating via a certificate" (RFC 9846, 4.5.2), and "[t]he server's certificate_list MUST always be non-empty" (RFC 9846,
+4.5.1). -/
 def authenticate (hash : Kdf) (type : Tls.CertificateType) (messages : List Bytes) (request : CertificateRequest) (identity :
-  Identity) :
+  Identity) (isServer : Bool := false) :
     Except Failure (List Bytes) := do
+  if isServer && identity.chain.isEmpty then throw .internal_error
   let certificate : Certificate :=
     { certificate_request_context := request.certificate_request_context, certificate_list := identity.chain }
   let certificate ← sure
@@ -531,7 +523,7 @@ def authenticate (hash : Kdf) (type : Tls.CertificateType) (messages : List Byte
     | some data => (·.supported_signature_algorithms) <$> parseAs SignatureSchemeList.codec data
     | none => throw .missing_extension
   if !wanted.contains scheme || !isForHandshake scheme then throw .internal_error
-  let signature ← sure (sign (signedContent false (transcriptHash hash (messages ++ [certificate]))))
+  let signature ← sure (sign (signedContent isServer (transcriptHash hash (messages ++ [certificate]))))
   let verify ← sure (writeMessage .certificate_verify (.certificate_verify { algorithm := scheme, signature }) hash.outputSize)
   return [certificate, verify]
 

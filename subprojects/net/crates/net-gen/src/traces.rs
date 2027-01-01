@@ -21,6 +21,38 @@ struct Step {
     values: Vec<(String, String)>,
 }
 
+/// The server's key: each number of it with the name that the text gives it, and its bytes in the lines in which the text has them.
+pub struct Key {
+    numbers: Vec<(String, String)>,
+}
+
+/// The numbers of the key in the order of the text, each below its name.
+const NUMBERS: [&str; 8] = [
+    "modulus (public)",
+    "public exponent",
+    "private exponent",
+    "prime1",
+    "prime2",
+    "exponent1",
+    "exponent2",
+    "coefficient",
+];
+
+/// `public exponent:  01 00 01`, all eight of them.
+pub fn key(text: &mut Reading) -> Result<Key> {
+    let mut numbers = Vec::new();
+    for name in NUMBERS {
+        let paragraph = text.paragraph("§2", &format!("{name}:"))?;
+        let lines = paragraph.lines.iter().map(|line| line.split_whitespace().collect::<Vec<_>>().join(" "));
+        let words = lines.collect::<Vec<_>>().join("\n");
+        let digits = words.strip_prefix(name).and_then(|own| own.strip_prefix(": ")).context("its bytes")?;
+        let is_byte = |own: &str| own.len() == 2 && own.bytes().all(|b| b.is_ascii_hexdigit());
+        ensure!(digits.split([' ', '\n']).all(is_byte), "{name} has other things than bytes");
+        numbers.push((name.to_string(), digits.to_string()));
+    }
+    Ok(Key { numbers })
+}
+
 pub struct Trace {
     section: &'static str,
     name: &'static str,
@@ -99,11 +131,19 @@ fn values(words: &str) -> Result<Vec<(String, String)>> {
     Ok(found)
 }
 
-/// All of them as a module.
-pub fn module(traces: &[Trace]) -> (String, String) {
+/// All of them as a module, behind the key.
+pub fn module(key: &Key, traces: &[Trace]) -> (String, String) {
     let mut body = "\n/-- A step of a connection: whose it is, what it does, and its values with the names that the text gives them. -/\nstructure Step where\n  \
         /-- `client` or `server`. -/\n  side : String\n  what : String\n  values : List (String × Bytes)\nderiving Repr\n"
         .to_string();
+    let numbers =
+        key.numbers.iter().map(|(name, digits)| format!("\n  ({}, hex \"{}\")", quoted(name), lines(digits)));
+    let _ = write!(
+        body,
+        "\n/-- \"The server in most examples uses an RSA certificate with a private key of\" these numbers (RFC 8448, 2). -/\n\
+        def serverKey : List (String × Bytes) := [{}]\n",
+        numbers.collect::<Vec<_>>().join(",")
+    );
     for trace in traces {
         let doc = comment(&format!("\"{}\" (RFC 8448, {})", trace.title, trace.section), 0);
         let mut parts = Vec::new();
@@ -148,10 +188,14 @@ fn wrapped(names: &[String]) -> String {
     all.join(",\n  ")
 }
 
-pub fn count(traces: &[Trace]) -> String {
+pub fn count(key: &Key, traces: &[Trace]) -> String {
     let steps: usize = traces.iter().map(|trace| trace.steps.len()).sum();
     let values: usize = traces.iter().flat_map(|trace| &trace.steps).map(|step| step.values.len()).sum();
-    format!("{} connections of RFC 8448: {steps} steps with {values} values", traces.len())
+    let numbers = key.numbers.len();
+    format!(
+        "{} connections of RFC 8448: {steps} steps with {values} values, and a key of {numbers} numbers",
+        traces.len()
+    )
 }
 
 #[cfg(test)]

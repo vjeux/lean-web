@@ -639,7 +639,7 @@ lean = ["Net.Tls", "Net.Gen.Tls", "Net.Gen.Registries.Tls", "Net.Gen.Registries.
 "net/tls-anvil" = "452 tests of TLS-Anvil: 150 for clients, 191 for servers and 111 for both"
 
 [tls.comparisons]
-"net/openssl" = "connections of both versions that a program makes up, with the server that Node has from OpenSSL and beside Node's own client, and with bits changed on their way"
+"net/openssl" = "connections of both versions that a program makes up, with the server that Node has from OpenSSL and beside Node's own client, and with bits changed on their way; and our server with Node's client, beside Node's own one"
 
 [tls.after]
 "net/bogo" = "rfc9147"

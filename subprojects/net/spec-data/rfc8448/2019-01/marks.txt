@@ -14,6 +14,22 @@
   Ephemeral private keys are shown as they are generated in the traces.
 2/2 head
   The server in most examples uses an RSA certificate with a private key
+2/3 Net.Examples.Rfc8448.serverKey
+  modulus (public): b4 bb 49 8f 82 79 30 3d 98 08 36 39 9b 36 c6 98 8c 0c
+2/4 Net.Examples.Rfc8448.serverKey
+  public exponent: 01 00 01
+2/5 Net.Examples.Rfc8448.serverKey
+  private exponent: 04 de a7 05 d4 3a 6e a7 20 9d d8 07 21 11 a8 3c 81 e3
+2/6 Net.Examples.Rfc8448.serverKey
+  prime1: e4 35 fb 7c c8 37 37 75 6d ac ea 96 ab 7f 59 a2 cc 10 69 db 7d eb
+2/7 Net.Examples.Rfc8448.serverKey
+  prime2: ca bd 3b c0 e0 43 86 64 c8 d4 cc 9f 99 97 7a 94 d9 bb fe ad 8e 43
+2/8 Net.Examples.Rfc8448.serverKey
+  exponent1: 3f 57 34 5c 27 fe 1b 68 7e 6e 76 16 27 b7 8b 1b 82 64 33 dd 76
+2/9 Net.Examples.Rfc8448.serverKey
+  exponent2: 18 3d a0 13 63 bd 2f 28 85 ca cb dc 99 64 bf 47 64 f1 51 76 36
+2/10 Net.Examples.Rfc8448.serverKey
+  coefficient: 83 9c a9 a0 85 e4 28 6b 2c 90 e4 66 99 7a 2c 68 1f 21 33 9a
 3 Net.Test.TlsTraces.steps_of_rfc8448, Net.Test.TlsTraces.records_of_rfc8448, Net.Test.TlsClient.connections_of_rfc8448
   In this example, the simplest possible handshake is completed. The server
 3/1 reader

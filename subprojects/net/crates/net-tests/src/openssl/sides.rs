@@ -11,7 +11,7 @@ use crate::random::Random;
 use crate::sides::{Side, hex, show_hex};
 
 /// What an exporter is asked for at the end of each handshake.
-const LABEL: &str = "EXPORTER-net-tests";
+pub const LABEL: &str = "EXPORTER-net-tests";
 
 /// What happens at an end.
 #[derive(Clone, Debug, PartialEq, Eq, Deserialize)]
@@ -64,6 +64,22 @@ pub enum Event {
     /// There is a session to go on with, or one less.
     Session,
     Forget,
+    /// The server here is there, or nobody may have one like it.
+    Serves,
+    NoService,
+    /// It was asked for something by a client. Where a byte was changed a name can be no text.
+    Greeted {
+        name: Value,
+        protocols: Vec<Value>,
+        is_second: bool,
+    },
+    EarlyData {
+        is_taken: bool,
+    },
+    /// The client speaks an older version.
+    Older,
+    Canceled,
+    NoTicket,
 }
 
 impl Event {
@@ -110,20 +126,20 @@ pub fn show(events: &[Event]) -> String {
 }
 
 #[derive(Debug, Deserialize)]
-struct Said {
+pub struct Said {
     #[serde(with = "hex")]
-    out: Vec<u8>,
+    pub out: Vec<u8>,
     #[serde(with = "hex")]
-    data: Vec<u8>,
-    events: Vec<Event>,
+    pub data: Vec<u8>,
+    pub events: Vec<Event>,
 }
 
 /// What a server has, as Node says it.
 #[derive(Debug, Deserialize)]
-struct Served {
-    keys: Vec<Value>,
-    own: Option<Value>,
-    why: Option<String>,
+pub struct Serves {
+    pub keys: Vec<Value>,
+    pub own: Option<Value>,
+    pub why: Option<String>,
 }
 
 /// A connection of Node's own client: what both ends have seen.
@@ -134,9 +150,9 @@ pub struct Reference {
 }
 
 #[derive(Debug, Deserialize)]
-struct References {
-    outcomes: Vec<Reference>,
-    why: Option<String>,
+pub struct References {
+    pub outcomes: Vec<Reference>,
+    pub why: Option<String>,
 }
 
 /// What a connection was.
@@ -150,17 +166,17 @@ pub struct Connection {
     /// What each has sent, and what the other one has got.
     pub from_client: (Vec<u8>, Vec<u8>),
     pub from_server: (Vec<u8>, Vec<u8>),
-    /// The bytes of the server's records, as they were.
-    raw: Vec<u8>,
+    /// The bytes of the records of Node's end, as they were.
+    pub raw: Vec<u8>,
     /// How many handshakes both should have ended, and whether one was refused as it should be.
     pub handshakes: usize,
     pub is_refused: bool,
-    /// The client died.
+    /// The program here died.
     pub crash: Option<String>,
 }
 
 impl Connection {
-    /// Where a byte of the server's stream is: in the version of a record, which nobody has to look at, elsewhere, or behind the end.
+    /// Where a byte of Node's stream is: in the version of a record, which nobody has to look at, elsewhere, or behind the end.
     pub fn is_seen(&self, at: usize) -> bool {
         let mut from = 0;
         while let Some(&[_, _, _, high, low]) = self.raw.get(from..from + 5) {
@@ -200,8 +216,8 @@ pub struct Ran {
 }
 
 pub struct Sides {
-    ours: Side,
-    theirs: Side,
+    pub ours: Side,
+    pub theirs: Side,
 }
 
 impl Sides {
@@ -216,7 +232,7 @@ impl Sides {
 
     /// Run a case. `None` for a server that OpenSSL does not make.
     pub fn run(&mut self, case: &Case) -> Result<Option<Ran>> {
-        let Served { keys, own, why } =
+        let Serves { keys, own, why } =
             self.theirs.ask(&json!({ "ask": "serve", "server": case.server, "own": case.client.own }))?;
         if why.is_some() {
             return Ok(None);

@@ -1,7 +1,7 @@
 // TLS as Node has it, which is OpenSSL's: a line of JSON for each line of JSON (spec 069 FR21).
 //
-// A server is one end of a connection in memory, and whoever asks carries the bytes to its client and back. `both` gives the same server Node's own client, so
-// that somebody else says what these two sides come to.
+// A server is one end of a connection in memory, and whoever asks carries the bytes to its client and back. `connect` is the other end, Node's own client, for a
+// server somewhere else. `both` gives the same server that client, so that somebody else says what these two sides come to.
 "use strict";
 const crypto = require("crypto");
 const tls = require("tls");
@@ -29,6 +29,8 @@ function certificate(publicKey, name, isAuthority) {
   return der(0x30, what, ECDSA_SHA256, der(3, [0], crypto.sign("sha256", what, authority.privateKey)));
 }
 const ANCHOR = certificate(authority.publicKey, "an authority", true);
+// Who has signed each of them, and with which scheme.
+const SIGNED = { issuer: NAME("an authority").toString("hex"), signed: 0x0403 };
 
 const KINDS = {
   p256: ["ec", { namedCurve: "P-256" }],
@@ -46,12 +48,28 @@ const KINDS = {
 function said(kind, { publicKey, privateKey }) {
   const hex = (text) => Buffer.from(text, "base64url").toString("hex");
   if (kind === "rsa-pss") {
-    const spki = publicKey.export({ type: "spki", format: "der" });
-    const at = spki.indexOf(Buffer.from([2, 0x82, 1, 1, 0]));
-    return { kind, key: spki.toString("hex", at + 5, at + 261), exponent: "010001" };
+    const own = privateKey.export({ type: "pkcs8", format: "der" });
+    // Where the contents of an element begin and end.
+    const inside = (at) => {
+      const count = own[at + 1] > 128 ? own[at + 1] - 128 : 0;
+      const from = at + 2 + count;
+      return [from, from + (count ? own.readUIntBE(at + 2, count) : own[at + 1])];
+    };
+    // A version, the algorithm, and in an OCTET STRING the numbers: a version, the modulus, and both exponents.
+    let [next] = inside(0);
+    for (let i = 0; i < 2; i++) [, next] = inside(next);
+    [next] = inside(inside(next)[0]);
+    const numbers = [];
+    for (let i = 0; i < 4; i++) {
+      const [from, to] = inside(next);
+      numbers.push(own.toString("hex", from, to).replace(/^(00)+/, ""));
+      next = to;
+    }
+    return { kind, key: numbers[1], exponent: numbers[2], secret: numbers[3] };
   }
   const own = privateKey.export({ format: "jwk" });
-  if (kind.startsWith("ml-dsa")) return { kind, key: hex(own.pub) };
+  // Its private key is the seed that both keys come from.
+  if (kind.startsWith("ml-dsa")) return { kind, key: hex(own.pub), secret: hex(own.priv) };
   if (kind === "rsa") return { kind, key: hex(own.n), exponent: hex(own.e), secret: hex(own.d) };
   return { kind, key: own.y ? `04${hex(own.x)}${hex(own.y)}` : hex(own.x), secret: hex(own.d) };
 }
@@ -64,7 +82,7 @@ function key(kind, whose) {
     const own = certificate(pair.publicKey, "localhost", false);
     keys.set(name, {
       cert: pem(own), key: pair.privateKey.export({ type: "pkcs8", format: "pem" }),
-      said: { ...said(kind, pair), certificate: own.toString("hex") },
+      said: { ...said(kind, pair), ...SIGNED, certificate: own.toString("hex") },
     });
   }
   return keys.get(name);
@@ -179,31 +197,41 @@ function carry(chunk, to) {
   if (chunk) setImmediate(() => { steps++; to().push(chunk); });
 }
 
-// Node's own client at the same server, so many times, each with the session of the time before.
+// Node's own client at this end of a transport, which goes on with a session if there is one. It says which certificate it got.
+function client(own, end, session) {
+  const identity = own.own ? key(own.own, "client") : {};
+  const events = [];
+  const socket = tls.connect({
+    socket: end, ...versions(own.versions), ciphers: own.ciphers, ecdhCurve: own.groupNames, sigalgs: own.schemeNames,
+    servername: own.name, ALPNProtocols: own.protocols.length ? own.protocols : undefined, rejectUnauthorized: false, session,
+    requestOCSP: own.takesStatus, cert: identity.cert, key: identity.key,
+    secureOptions: own.takesTickets ? 0 : OPTIONS.SSL_OP_NO_TICKET,
+  });
+  socket.on("data", () => steps++);
+  socket.on("OCSPResponse", (status) => events.push({ is: "status", status: status?.toString("hex") ?? null }));
+  socket.on("secure", () => {
+    const { raw } = socket.getPeerCertificate();
+    events.push({ is: "certificate", chain: raw ? [raw.toString("hex")] : [], status: null });
+  });
+  follow(socket, events, own.exports);
+  return { socket, events };
+}
+
+// The same client at the same server, so many times, each with the session of the time before.
 async function both(own, times) {
   const outcomes = [];
   let session;
   for (let i = 0; i < times; i++) {
-    let client;
-    const { end, socket: far, events: theirs } = accept((chunk) => carry(chunk, () => client), own.exports);
-    client = new End((chunk) => carry(chunk, () => end));
-    const identity = own.own ? key(own.own, "client") : {};
-    const events = [];
-    let near;
+    let here;
+    const { end, socket: far, events: theirs } = accept((chunk) => carry(chunk, () => here), own.exports);
+    here = new End((chunk) => carry(chunk, () => end));
+    let near, events;
     try {
-      near = tls.connect({
-        socket: client, ...versions(own.versions), ciphers: own.ciphers, ecdhCurve: own.groupNames, sigalgs: own.schemeNames,
-        servername: own.name, ALPNProtocols: own.protocols.length ? own.protocols : undefined, rejectUnauthorized: false, session,
-        requestOCSP: own.takesStatus, cert: identity.cert, key: identity.key,
-        secureOptions: own.takesTickets ? 0 : OPTIONS.SSL_OP_NO_TICKET,
-      });
+      ({ socket: near, events } = client(own, here, session));
     } catch (error) {
       return { outcomes, why: error.code ?? error.message };
     }
     near.on("session", (data) => (session = data));
-    near.on("data", () => steps++);
-    near.on("OCSPResponse", (status) => events.push({ is: "status", status: status?.toString("hex") ?? null }));
-    follow(near, events, own.exports);
     await settle();
     if (near.getProtocol() === "TLSv1.2" && events.some((event) => event.is === "complete")) session = near.getSession();
     outcomes.push({ ours: events, theirs });
@@ -217,8 +245,21 @@ async function both(own, times) {
 }
 
 let connection;
+let kept;
 let out = [];
 let data = [];
+// Another connection than the one before. What it writes waits for whoever asks.
+async function begin(make) {
+  connection?.socket.destroy();
+  await settle();
+  out = [];
+  data = [];
+  connection = make((chunk) => {
+    steps++;
+    if (chunk) out.push(chunk);
+  });
+  connection.socket.on("data", (chunk) => data.push(chunk));
+}
 async function answer(request) {
   const bytes = () => Buffer.from(request.bytes, "hex");
   switch (request.ask) {
@@ -233,15 +274,14 @@ async function answer(request) {
     case "both":
       return both(request.client, request.connections);
     case "accept":
-      connection?.socket.destroy();
-      await settle();
-      out = [];
-      data = [];
-      connection = accept((chunk) => {
-        steps++;
-        if (chunk) out.push(chunk);
-      }, request.exports);
-      connection.socket.on("data", (chunk) => data.push(chunk));
+      await begin((write) => accept(write, request.exports));
+      break;
+    case "connect":
+      await begin((write) => {
+        const end = new End(write);
+        return { end, ...client(request.client, end, request.again ? kept : undefined) };
+      });
+      connection.socket.on("session", (data) => (kept = data));
       break;
     case "receive":
       if (request.bytes) connection.end.push(bytes());

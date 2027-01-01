@@ -12,9 +12,9 @@
   Note that these are different from the HashML-DSA pre-hashed variants
 3.1/1 Net.Tls.algorithm?
   For the purpose of signalling support for signatures on certificates as
-3.2/1 Net.Tls.verify
+3.2/1 Net.Tls.sign, Net.Tls.verify
   When one of those SignatureScheme values is used in a CertificateVerify
-3.2/2 Net.Tls.verify
+3.2/2 Net.Tls.sign, Net.Tls.verify
   The context (ctx) parameter MUST be the empty string.
 3.2/3 reader
   Note that the context parameter of FIPS 204 is different from the context

@@ -186,6 +186,43 @@ pub struct Server {
     pub certificate: String,
 }
 
+/// What the server here is told, when the client is Node's.
+#[derive(Clone, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[serde(deny_unknown_fields, rename_all = "camelCase")]
+#[expect(clippy::struct_excessive_bools, reason = "each is a choice by itself")]
+pub struct Served {
+    /// Whether a HelloRetryRequest has a cookie, whether one goes out each time, and whether the server keeps nothing else of the first ClientHello.
+    pub cookies: bool,
+    pub proves_address: bool,
+    pub forgets: bool,
+    /// Whether a group with a share goes before a better one.
+    pub saves_round_trip: bool,
+    pub tells_groups: bool,
+    /// How many tickets go out, and whether they do with its own Finished.
+    pub tickets: usize,
+    pub is_ahead: bool,
+    /// How many zeros stand behind application data, and whether messages share their records.
+    pub padding: usize,
+    pub coalesces: bool,
+}
+
+impl Served {
+    fn random(random: &mut Random) -> Served {
+        let cookies = random.percent(40);
+        Served {
+            cookies,
+            proves_address: cookies && random.percent(50),
+            forgets: cookies && random.percent(70),
+            saves_round_trip: random.percent(70),
+            tells_groups: random.percent(30),
+            tickets: 1 + random.below(3),
+            is_ahead: random.percent(30),
+            padding: random.pick(&[0, 0, 0, 1, 100, 20_000]),
+            coalesces: random.percent(70),
+        }
+    }
+}
+
 /// What is done behind the handshake.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -220,6 +257,9 @@ pub struct Case {
     pub connections: usize,
     pub steps: Vec<Step>,
     pub change: Option<Change>,
+    /// The server is here, and the client is Node's.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub served: Option<Served>,
 }
 
 fn protocols(random: &mut Random) -> Vec<String> {
@@ -233,15 +273,26 @@ fn versions(random: &mut Random) -> Vec<u16> {
 
 impl Case {
     pub fn random(random: &mut Random) -> Case {
-        let client = Client::random(random);
-        let server = Server::random(random);
+        let mut client = Client::random(random);
+        let mut server = Server::random(random);
+        let served = random.percent(50).then(|| Served::random(random));
+        if served.is_some() {
+            // What only a client here does, and a server of TLS 1.3 only.
+            client.greases.clear();
+            (client.limit, client.starts_early, client.starts_always) = (None, false, false);
+            (client.hides_ticket, client.renegotiates, server.fragment) = (false, true, 0);
+            server.versions = vec![NEW];
+            if !server.ciphers.contains("TLS_") {
+                server.ciphers = format!("{}:{}", random.pick(&SUITES[..NEW_SUITES]).1, server.ciphers);
+            }
+        }
         let steps = (0..random.below(5)).map(|_| Step::random(random)).collect();
         let change = random.percent(25).then(|| {
             let most = random.pick(&[100, 1_000, 5_000]);
             Change { byte: random.below(most), bit: u8::try_from(random.below(8)).unwrap_or(0) }
         });
         let connections = if change.is_none() && random.percent(40) { 2 + random.below(2) } else { 1 };
-        Case { seed: random.next(), client, server, connections, steps, change }
+        Case { seed: random.next(), client, server, connections, steps, change, served }
     }
 
     /// The same with less of something, the largest steps first.
@@ -254,6 +305,24 @@ impl Case {
                 out.push(own);
             }
         };
+        if let Some(served) = &self.served {
+            let change = |to: &dyn Fn(&mut Served)| {
+                let mut own = served.clone();
+                to(&mut own);
+                Some(own)
+            };
+            with(&|own| own.served = change(&|own| own.forgets = false));
+            with(&|own| {
+                own.served =
+                    change(&|own| (own.cookies, own.proves_address, own.forgets) = (false, false, false))
+            });
+            with(&|own| own.served = change(&|own| own.saves_round_trip = true));
+            with(&|own| own.served = change(&|own| own.tells_groups = false));
+            with(&|own| own.served = change(&|own| own.tickets = 1));
+            with(&|own| own.served = change(&|own| own.is_ahead = false));
+            with(&|own| own.served = change(&|own| own.padding = 0));
+            with(&|own| own.served = change(&|own| own.coalesces = true));
+        }
         with(&|own| own.connections = 1);
         with(&|own| own.connections = own.connections.min(2));
         with(&|own| own.steps.clear());
@@ -347,6 +416,7 @@ impl Case {
                 && !client.schemes.is_empty()
                 && !own.server.kinds.is_empty()
                 && !own.server.versions.is_empty()
+                && (own.served.is_none() || own.server.ciphers.contains("TLS_"))
                 && client.versions.contains(&NEW) == client.suites.iter().any(is_new)
                 && client.versions.contains(&OLD) == client.suites.iter().any(|suite| !is_new(suite))
         });

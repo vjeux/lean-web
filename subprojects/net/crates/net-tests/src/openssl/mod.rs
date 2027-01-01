@@ -1,9 +1,11 @@
 //! Connections that nobody wrote (`case`), between the client of TLS here and a server of OpenSSL. Both ends have to come to the same: the version, the suite, the
 //! protocol, whether a session goes on, the value of an exporter, and all bytes that were sent. The server has to see the same of this client as of Node's own one
-//! with the same settings, also the alert when it fails. And where a bit of what the server sends is changed on its way, nothing wrong may be taken as right.
+//! with the same settings, also the alert when it fails. And where a bit of what the server sends is changed on its way, nothing wrong may be taken as right. Half of the cases have
+//! the two the other way round (`served`): the server of TLS 1.3 here, and Node's client.
 
 mod case;
 mod offer;
+mod served;
 mod sides;
 
 use anyhow::Result;
@@ -44,13 +46,20 @@ impl Comparison for OpenSsl {
     }
 
     fn run(&mut self, case: &Case) -> Result<Option<Judged>> {
-        Ok(self.0.run(case)?.map(|ran| Judged { case: case.clone(), ran }))
+        let ran = match &case.served {
+            Some(served) => self.0.serve(case, served)?,
+            None => self.0.run(case)?,
+        };
+        Ok(ran.map(|ran| Judged { case: case.clone(), ran }))
     }
 }
 
 impl crate::compare::Ran for Judged {
     fn wrong(&self) -> Option<String> {
-        let one = |(i, own)| wrong(&self.case, &self.ran, i, own);
+        let one = |(i, own)| match &self.case.served {
+            Some(served) => served::wrong(&self.case, served, &self.ran, i, own),
+            None => wrong(&self.case, &self.ran, i, own),
+        };
         self.ran.connections.iter().enumerate().find_map(one).map(str::to_string)
     }
 
@@ -255,13 +264,14 @@ impl Ran {
             Event::Failed { is_ours, alert, .. } => Some(format!(
                 "alert {} {}",
                 alert.unwrap_or(0),
-                if *is_ours { "of the client" } else { "of the server" }
+                if *is_ours == case.served.is_none() { "of the client" } else { "of the server" }
             )),
             _ => None,
         });
         let what = if case.change.is_some() { "a changed byte, " } else { "" };
+        let whose = if case.served.is_some() { "served here, " } else { "" };
         format!(
-            "{what}{version}, {}",
+            "{whose}{what}{version}, {}",
             failed.unwrap_or_else(|| if own.is_well() { "whole" } else { "it waits" }.to_string())
         )
     }

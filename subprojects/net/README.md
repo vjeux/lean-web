@@ -2,7 +2,7 @@
 
 The network below Fetch: the bytes that a browser sends, and how it reads what comes back. HTTP/1.1, 2 and 3, QUIC, TLS, DNS, WebSocket, the transports of WebRTC, and cookies.
 
-**What is here so far:** the messages of TLS and DTLS, 1.2 and 1.3, with those of the RFCs that add to them, Encrypted Client Hello and Certificate Transparency among them; and the packets and frames of QUIC, HTTP/2 and HTTP/3, with the streams and capsules of WebTransport; and the packets of SCTP that carry the data channels of WebRTC. The grammars of what is written as text: the fields of HTTP, addresses, the description of a session for WebRTC. And all of HTTP but version 3, as a client has it: requests and responses, HTTP/1.1, HTTP/2 with HPACK, structured fields, and the cache; and what a server of HTTP/1.1 reads, and a server of HTTP/2. And a client of TLS, 1.3 and 1.2, with its records. And of the DNS the names, with the order in which a client asks the servers of a service. All of it is made from the RFCs' own definitions when you build. Nothing connects to anything yet.
+**What is here so far:** the messages of TLS and DTLS, 1.2 and 1.3, with those of the RFCs that add to them, Encrypted Client Hello and Certificate Transparency among them; and the packets and frames of QUIC, HTTP/2 and HTTP/3, with the streams and capsules of WebTransport; and the packets of SCTP that carry the data channels of WebRTC. The grammars of what is written as text: the fields of HTTP, addresses, the description of a session for WebRTC. And all of HTTP but version 3, as a client has it: requests and responses, HTTP/1.1, HTTP/2 with HPACK, structured fields, and the cache; and what a server of HTTP/1.1 reads, and a server of HTTP/2. And a client of TLS, 1.3 and 1.2, with its records, and a server of 1.3. And of the DNS the names, with the order in which a client asks the servers of a service. All of it is made from the RFCs' own definitions when you build. Nothing connects to anything yet.
 
 This is a sub-project of lean-web: it uses nothing of JavaScript, and everything of it is in this folder ([spec 060](../../specs/060-sub-projects/spec.md)).
 
@@ -289,6 +289,43 @@ What comes from the server goes into `received`. It gives the client's answers a
 
 `Net.Tls.Connection.start` begins one for TLS 1.3 and 1.2, and goes on with what the server picks.
 
+**The server of TLS 1.3** works the same way. `received` gives away what the client has said, and waits until `answer` has what there is for it: certificates, protocols, and the keys that it knows:
+
+```lean
+import Net.Tls.Connection
+import Net.Tls.ServerConnection
+open Net Net.Tls13
+
+/-- A key that both ends have, so that nobody needs a certificate. -/
+def key : PreShared := { identity := "us".toUTF8, key := ⟨Array.replicate 32 9⟩ }
+
+def ours : Chance :=
+  { random := ⟨Array.replicate 32 1⟩, session := ⟨Array.replicate 32 2⟩
+    share := fun group => ⟨Array.replicate (randomSize true group) 3⟩ }
+
+def theirs : Chance.OfServer :=
+  { random := ⟨Array.replicate 32 4⟩, share := fun group => ⟨Array.replicate (randomSize false group) 5⟩ }
+
+/-- What the client gets to know, and how many bytes went there and back for it. -/
+def talk : Option (List String × Nat × Nat) := do
+  let (client, hello, _) ← Connection.start {} { protocols := ["h2".toUTF8] } ours [(key, 0)]
+  let server ← ServerConnection.start {} {}
+  let (server, _, _) := server.received hello
+  let (server, flight, _) := server.answer { protocols := ["h2".toUTF8], known := [(0, key)] } theirs
+  let (_, data) ← server.send "hello".toUTF8
+  let (_, _, events) := client.received (flight ++ data)
+  let said := events.filterMap fun
+    | .handshake (.accepted protocol _) => protocol.map String.fromUTF8!
+    | .data bytes => some (String.fromUTF8! bytes)
+    | _ => none
+  return (said, hello.size, flight.size + data.size)
+
+#eval talk
+-- some (["h2", "hello"], 235, 4283)
+```
+
+`Service` says what a server speaks and what it does where the text leaves it a choice. `Net.Tls.Tickets` keeps its tickets, and says whether early data have come before.
+
 **Names of domains** are lists of labels, each of them bytes, and `Name.read?` and `Name.write` have them as text. Which servers a domain has for a service, its `SRV` records say, each with a priority and a weight. `Reply.locate?` puts them in the order in which a client asks them; what is random comes from you, as everywhere:
 
 ```lean
@@ -318,9 +355,9 @@ def servers : List (String × Nat) := match answer.locate? most () (name "_a._tc
 
 `Found.unknown` has the names whose addresses somebody still has to ask for, and `Found.attempts` the addresses to connect to, one after the other. That each server is in the order once, and none before one with a lower number, is proved for all answers and all numbers.
 
-**The same by a program.** `lean-web-net` offers all of this, asked line by line with JSON; `Net.Run.Main` says where each part tells what there is to ask for. `cargo xtask differential net/openssl` holds its client of TLS to OpenSSL's server, `net/http1` its HTTP/1.1 to Node's client and server, `net/messages` what it reads of messages to Node's own parser, and `net/http2` its HTTP/2 to nghttp2 in Node. Our Node does what the texts say. Where the pinned one does not, [DIFFERENCES.md](../../DIFFERENCES.md#node) has an entry, and where they leave it open, [open-points.md](../../docs/open-points.md#network-protocols) has a row; `cargo xtask conformance net/profiles` runs a case for each, here and in Node. `Net.Node` has all of it as one profile, for the comparison alone.
+**The same by a program.** `lean-web-net` offers all of this, asked line by line with JSON; `Net.Run.Main` says where each part tells what there is to ask for. `cargo xtask differential net/openssl` holds its client of TLS to OpenSSL's server and its server to Node's client, `net/http1` its HTTP/1.1 to Node's client and server, `net/messages` what it reads of messages to Node's own parser, and `net/http2` its HTTP/2 to nghttp2 in Node. Our Node does what the texts say. Where the pinned one does not, [DIFFERENCES.md](../../DIFFERENCES.md#node) has an entry, and where they leave it open, [open-points.md](../../docs/open-points.md#network-protocols) has a row; `cargo xtask conformance net/profiles` runs a case for each, here and in Node. `Net.Node` has all of it as one profile, for the comparison alone.
 
-**Not there yet:** the rest: DTLS, QUIC's connection, HTTP/3, the messages of the DNS, cookies, and the other protocols. The [plan](specs/069-network-protocols/plan.md) says in which order they come.
+**Not there yet:** the rest: a server of TLS 1.2, DTLS, QUIC's connection, HTTP/3, the messages of the DNS, cookies, and the other protocols. The [plan](specs/069-network-protocols/plan.md) says in which order they come.
 
 ## What is where
 

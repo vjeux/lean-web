@@ -76,6 +76,10 @@
   The "extension_data" field of this extension SHALL contain
 3/9 Net.Tls13.Offer.extensions
   The ServerNameList MUST NOT contain more than one name of the same
+3/10 Net.Tls13.Server.answer, Net.Tls13.Service.takesUnknownNames
+  If the server understood the ClientHello extension but does not recognize
+3/11 Net.Tls13.Server.answer, Net.Tls13.ServerConnection.fail
+  It is NOT RECOMMENDED to send a warning-level unrecognized_name(112)
 3/12 reader
   If there is a mismatch between the server name used by the client
 3/14 reader
@@ -104,6 +108,12 @@
   Literal IPv4 and IPv6 addresses are not permitted in "HostName".
 3/28 Net.Tls13.Offer.extensions
   It is RECOMMENDED that clients include an extension of type "server_name"
+3/29 Net.Tls13.serverNameOf, Net.Tls13.Stock
+  A server that receives a client hello containing the "server_name"
+3/30 Net.Tls13.Server.encrypted
+  In this event, the server SHALL include an extension of type
+3/31 Net.Tls13.Server.encrypted
+  The "extension_data" field of this extension SHALL be empty.
 3/37 Net.Http.Route.serverNames
   If an application negotiates a server name using an application protocol
 3/38 Net.Http.Peer.isAuthoritative
@@ -120,8 +130,12 @@
   whose value is the desired maximum fragment length.
 4/7 Net.Tls13.Offer.isValid
   The allowed values for this field are: 2^9, 2^10, 2^11, and 2^12.
+4/8 Net.Tls13.Service.greeting, Net.Tls13.Server.encrypted
+  Servers that receive an extended client hello containing a
 4/9 Net.Tls13.recordLimits
   The "extension_data" field of this extension SHALL contain a
+4/10 Net.Tls13.fragmentLengthOf, Net.Tls13.Service.greeting
+  If a server receives a maximum fragment length negotiation request for a
 4/12 Net.Tls12.Connection.write
   Once a maximum fragment length other than 2^14 has been successfully
 4/13 reader
@@ -158,6 +172,10 @@
   A zero-length "request_extensions" value means that there are no
 8/15 text rfc9654#2.1
   In the case of the "id-pkix-ocsp-nonce" OCSP extension, [RFC2560] is
+8/16 Net.Tls13.withStatus, Net.Tls13.Identity.of
+  Servers that receive a client hello containing the "status_request"
+8/17 Net.Tls13.Greeting.statusRequest?
+  If OCSP is requested, they SHOULD use the information contained in the
 8/18 Net.Tls12.Client.withStatus, Net.Tls12.Stage.expected
   Servers return a certificate response along with their certificate by
 8/19 Net.Tls12.Client.start, Net.Tls12.Stage.expected

@@ -176,9 +176,9 @@
   TLS 1.3 provides the powerful option of forward secrecy even within a
 3.4/18 Net.Tls13.Client.firstFlight
   Section 2.2 of [RFC8446] recommends that clients SHOULD send a
-3.4/19 out what a server does is a choice
+3.4/19 Net.Tls13.Service.mode?, Net.Tls13.Server.answer
   In order to gain forward secrecy, this document recommends that server
-3.4/20 out what a server does is a choice
+3.4/20 Net.Tls13.Service.mode?
   As a more performant alternative, server implementations MAY refrain from
 3.4/21 reader
   TLS session resumption introduces potential privacy issues where the
@@ -218,7 +218,7 @@
   Rationale: SNI supports deployment of multiple TLS-protected virtual
 3.7/6 reader
   However, SNI also leaks the target domain for a given connection; this
-3.7/7 out what a server does is a choice
+3.7/7 Net.Tls13.Server.answer, Net.Tls13.Service.takesUnknownNames
   In order to prevent the attacks described in [ALPACA], a server that does
 3.7/8 reader
   Note that this recommendation updates Section 3 of [RFC6066], which
@@ -228,9 +228,9 @@
   Clients SHOULD abort the handshake if the server acknowledges the SNI
 3.8/1 Net.Tls13.Offer.extensions
   TLS implementations (both client- and server-side) MUST support the
-3.8/2 out what a server does is a choice
+3.8/2 Net.Tls13.protocolFor
   In order to prevent "cross-protocol" attacks resulting from failure to
-3.8/3 out what a server does is a choice
+3.8/3 Net.Tls13.protocolFor, Net.Tls13.Server.answer
   | In the event that the server supports no protocols that the client |
 3.8/4 Net.Tls12.Client.start
   Clients SHOULD abort the handshake if the server acknowledges the ALPN

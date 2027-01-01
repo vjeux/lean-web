@@ -109,12 +109,15 @@ fn files(texts: &Texts, is_check: bool) -> Result<(Files, bool)> {
     let registries = registries::files(&listed);
     println!("{}", registries::count(&listed));
     let (mut trace, _) = texts.read(traces::SOURCE).context(traces::SOURCE)?;
+    let key = traces::key(&mut trace).context(traces::SOURCE)?;
     let shown = traces::read(&mut trace).context(traces::SOURCE)?;
-    println!("{}", traces::count(&shown));
-    let shown = vec![traces::module(&shown)];
+    println!("{}", traces::count(&key, &shown));
+    let shown = vec![traces::module(&key, &shown)];
     let try_all = || -> Result<bool> {
-        let mut is_all_noticed =
-            is_noticed(traces::SOURCE, &trace, &shown, |text| Ok(vec![traces::module(&traces::read(text)?)]));
+        let mut is_all_noticed = is_noticed(traces::SOURCE, &trace, &shown, |text| {
+            let key = traces::key(text)?;
+            Ok(vec![traces::module(&key, &traces::read(text)?)])
+        });
         for (i, (name, text)) in registries::SOURCES.iter().zip(&lists).enumerate() {
             is_all_noticed &= is_noticed(name, text, &registries, |text| {
                 let own = registries::read(name, text)?;

@@ -12,6 +12,10 @@
   Protocols are named by IANA-registered, opaque, non-empty byte strings,
 3.1/8 Net.Tls.ProtocolName.codec
   Empty strings MUST NOT be included and byte strings MUST NOT be
+3.1/9 Net.Tls13.protocolFor, Net.Tls13.Server.encrypted
+  Servers that receive a ClientHello containing the
+3.1/10 Net.Tls13.protocolFor
+  The server will ignore any protocol name that it does not recognize.
 3.1/11 Net.Tls12.Client.start
   A new ServerHello extension type
 3.1/12 Net.Tls12.Client.start
@@ -26,10 +30,18 @@
   Unlike many other TLS extensions, this extension does not establish
 3.1/23 Net.Tls12.Client.start
   When session resumption or session tickets [RFC5077] are used, the
+3.2/1 Net.Tls13.protocolFor
+  It is expected that a server will have a list of protocols that it
+3.2/2 Net.Tls13.protocolFor
+  In that case, the server SHOULD select the most highly preferred protocol
+3.2/3 Net.Tls13.protocolFor, Net.Tls13.Server.answer
+  In the event that the server supports no protocols that the client
 3.2/4 Net.Tls.AlertDescription.codec
   enum { no_application_protocol(120), (255) } AlertDescription;
 3.2/5 Net.Tls12.Connection.perform
   The protocol identified in the "application_layer_protocol_negotiation"
+3.2/6 Net.Tls13.Server.answer, Net.Tls13.Event.OfServer
+  The server SHALL NOT respond with a selected protocol and subsequently
 5/1 reader
   The ALPN extension does not impact the security of TLS session
 5/2 reader

@@ -144,13 +144,15 @@ def verify (scheme : Tls.SignatureScheme) (key : PeerKey) (message signature : B
   | some (.mlDsa parameters), .mlDsa own key => own == scheme && MlDsa.verify parameters key message .empty signature
   | _, _ => false
 
-/-- A private key with its public one, for a client that has a certificate, and for the other side in tests. -/
+/-- A private key, for whoever has a certificate. That of ML-DSA is as its key generation gives it. -/
 inductive OwnKey where
   | rsa (own : Rsa.PrivateKey)
   | ecdsa (curve : Tls.NamedGroup) (d : Nat)
   | ed25519 (seed : Bytes)
+  | mlDsa (scheme : Tls.SignatureScheme) (key : Bytes)
 
-/-- A signature under a scheme with `random` bytes: the salt of RSASSA-PSS, or the number k of ECDSA. Without any the number
+/-- A signature under a scheme with `random` bytes: the salt of RSASSA-PSS, the number k of ECDSA, or the 32 bytes of ML-DSA, whose
+context "MUST be the empty string" (draft-ietf-tls-mldsa, 3.2), and which signs without any too. Without any the number of ECDSA
 comes from the key and the message: "to avoid predictable or repeated nonces (which could reveal the long-term signing key), it
 is RECOMMENDED that implementations implement "deterministic ECDSA" as specified in [RFC6979]" (RFC 9325, 4.2). -/
 def sign (scheme : Tls.SignatureScheme) (key : OwnKey) (message random : Bytes) : Option Bytes :=
@@ -164,6 +166,8 @@ def sign (scheme : Tls.SignatureScheme) (key : OwnKey) (message random : Bytes) 
         return writeEcdsa (← if random.isEmpty then Ecdsa.signDeterministic curve hash d message
           else Ecdsa.sign curve hash d (toNatBE random) message)
   | some .ed25519, .ed25519 seed => Ed25519.sign seed message
+  | some (.mlDsa parameters), .mlDsa own key =>
+      if own == scheme then MlDsa.sign parameters key message .empty (if random.isEmpty then ⟨Array.replicate 32 0⟩ else random) else none
   | _, _ => none
 
 end Net.Tls

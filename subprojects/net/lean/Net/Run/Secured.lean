@@ -1,5 +1,6 @@
 import Net.Http.Http2
 import Net.Run.Read
+import Net.Run.Tls
 import Net.Tls.Advice
 import Net.Tls.Datagrams12
 import Net.Tls.Versions
@@ -28,11 +29,7 @@ namespace Net.Run
 open Protocol (Json)
 open Net.Tls
 
-/-- A scheme, or another way of signing. -/
-def signedWith : Json → Tls13.SignedWith
-  | .num (.ofNat n) => .scheme ⟨n⟩
-  | .str "md5" => .md5
-  | _ => .unknown
+
 
 def schemes (r : Json) (name : String) : Except String (List SignatureScheme) :=
   r.getD name (fun own => own.arr?.bind (·.mapM fun one => one.nat?.map SignatureScheme.mk)) []

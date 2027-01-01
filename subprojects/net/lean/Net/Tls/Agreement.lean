@@ -81,6 +81,19 @@ bytes have seven more. A number that is 0 or not below the order is no key, and 
 def scalarOf (own : Curve) (random : Bytes) : Nat :=
   toNatBE random % 2 ^ (own.n.log2 + 1)
 
+/-- Whether random bytes are good for a share of a group: for each curve in it a number from 1 to n - 1. Whoever gives the bytes can
+ask that, and give others. -/
+def hasScalar (group : Tls.NamedGroup) (random : Bytes) (isFromClient : Bool := false) : Bool :=
+  go (partsOf group) random
+where
+  go : List Part → Bytes → Bool
+    | [], left => left.size = 0
+    | part :: more, left =>
+      let size := part.randomSize isFromClient
+      size ≤ left.size && go more (left.extract size left.size) && match part with
+        | .curve own => 0 < scalarOf own (left.extract 0 size) && scalarOf own (left.extract 0 size) < own.n
+        | _ => true
+
 /-- What a client sends for a part and what it keeps. -/
 def Part.offer (random : Bytes) : Part → Option Bytes
   -- "the Diffie-Hellman public value (Y = g^X mod p) for the specified group […] encoded as a big-endian integer" (RFC 9846,
