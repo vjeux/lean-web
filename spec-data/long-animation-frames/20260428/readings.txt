@@ -1,0 +1,27 @@
+# Who has read what this text says and what it is read as, beside the one who wrote it: the unit, a number for both, and the lane.
+# `notation web agree <lane> <text> <unit> …` writes it. When a number changes, somebody has to read the unit again.
+attack-scenarios/prose-1 e34bdc3a2844d143 coordinator
+attack-scenarios/prose-2 ed78f8242b3e8417 coordinator
+attack-scenarios/prose-3 f36c4a5deaf8aaa6 coordinator
+attack-scenarios/prose-4 2a59b1cef1c79845 coordinator
+intro/prose-1 9da211f0506d061c coordinator
+intro/prose-10 3b4a37b48ed40159 coordinator
+intro/prose-3 c07dd7b4b725f848 coordinator
+intro/prose-5 9d485c26d1a951bd coordinator
+intro/prose-7 700c268346f2469c coordinator
+intro/prose-9 244aa7cf4654bd8d coordinator
+intro/requirement-1 9d1c42cfd1da20b4 coordinator
+intro/requirement-2 c05a79bc3b1040fb coordinator
+loaf-opaque-scripts-sec/prose-1 7e172b8885b61c49 coordinator
+loaf-sec-priv/prose-1 779f598b5ea2a43f coordinator
+loaf-sec-priv/prose-2 b0f3fb6e2fea0cc2 coordinator
+loaf-vs-longtasks/prose-1 56105c58ddda0477 coordinator
+loaf-vs-longtasks/prose-2 84a2b05ca4509b64 coordinator
+loaf-vs-longtasks/prose-3 33c080d6818894f4 coordinator
+priv-sec/prose-1 69cb36d2ebf0ea0a coordinator
+priv-sec/prose-2 4df8f0a50da3c243 coordinator
+sec-loaf-timing/prose-3 b99a953bef89f47c coordinator
+w3c-conformant-algorithms/prose-1 a5fe2235bfd572d8 coordinator
+w3c-conformant-algorithms/requirement-1 196a2c28131ea11a coordinator
+webidl-monkey-patches/prose-1 15216cd69e17de29 coordinator
+what-is-exposed/requirement-1 f09258f3eb047664 coordinator

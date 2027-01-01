@@ -1,0 +1,16 @@
+# Who has read what this text says and what it is read as, beside the one who wrote it: the unit, a number for both, and the lane.
+# `notation web agree <lane> <text> <unit> …` writes it. When a number changes, somebody has to read the unit again.
+first-letter-pattern/prose-3 acd024e1153ebb3a coordinator
+first-letter-pattern/requirement-2 8bb0d9380e1edcb0 coordinator
+first-letter-styling/prose-1 949a580dfd5a2026 coordinator
+first-line-styling/prose-1 5be42a628d39f850 coordinator
+highlight-cascade/prose-5 3abf982217cc80d7 coordinator
+highlight-cascade/requirement-1 b40666f0b3a918f4 coordinator
+highlight-selectors/prose-5 752ab96d17ca4db2 coordinator
+highlight-styling/prose-1 7c9faa84a8f9c15c coordinator
+highlight-styling/requirement-1 1615140071b106c4 coordinator
+privacy/prose-1 a8367a0a70fc45db coordinator
+security/prose-1 73e520186dbc9a2b coordinator
+selectordef-after eb1b93f3abe754c2 coordinator
+selectordef-before 88024bfe285f0317 coordinator
+window-interface/prose-1 974b3e2c0876983b coordinator

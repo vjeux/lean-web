@@ -1,0 +1,31 @@
+# Who has read what this text says and what it is read as, beside the one who wrote it: the unit, a number for both, and the lane.
+# `notation web agree <lane> <text> <unit> …` writes it. When a number changes, somebody has to read the unit again.
+break-decoration/prose-1 4329c73ac6307cd8 coordinator
+break-decoration/prose-2 96a7a24b42fae94e coordinator
+break-decoration/prose-3 3820185d8df8e18c coordinator
+break-decoration/prose-4 c68d29804485a05b coordinator
+break-margins/prose-1 df5a45876db06936 coordinator
+break-types/prose-1 44d5ff81fa652497 coordinator
+break-within/prose-1 0dd0ee493962805c coordinator
+breaking-controls/prose-1 b93fed31bbd1275a coordinator
+conform-classes/prose-1 b4f8286c7e544b89 coordinator
+conform-classes/prose-2 c73b679f7137d9d3 coordinator
+conform-classes/prose-3 508bc8b4271b7beb coordinator
+conform-classes/prose-4 27a720888b09da9e coordinator
+conform-classes/prose-5 e2a0420603dcdb07 coordinator
+conform-classes/prose-6 f3242ff0265c12d0 coordinator
+conform-classes/prose-7 599a8ffb679d314a coordinator
+conform-classes/prose-8 d4e4c8d50de1a763 coordinator
+conform-classes/prose-9 660632ac7e6796a6 coordinator
+conform-classes/requirement-1 9227ddd80efb86cf coordinator
+conform-future-proofing/prose-1 bb6ead265030b0fe coordinator
+conform-responsible/prose-1 1550b4d6d35b8140 coordinator
+conform-testing/prose-1 8b86f3cd07a8243b coordinator
+conform-testing/requirement-1 a0d1a49a37c03643 coordinator
+conform-testing/requirement-2 8ed4f1d660c50152 coordinator
+parallel-flows/prose-1 d40d657ba225a4c2 coordinator
+possible-breaks/requirement-1 278d76c1a713e227 coordinator
+varying-size-boxes/prose-1 e3b303b12958f69d coordinator
+varying-size-boxes/prose-4 18377c7fe0b71c64 coordinator
+varying-size-boxes/prose-5 5f5cdfff0668a185 coordinator
+varying-size-boxes/requirement-3 9691fc9c32835270 coordinator

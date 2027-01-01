@@ -1,0 +1,30 @@
+# Who has read what this text says and what it is read as, beside the one who wrote it: the unit, a number for both, and the lane.
+# `notation web agree <lane> <text> <unit> …` writes it. When a number changes, somebody has to read the unit again.
+at-property-rule/prose-2 3af30c5fe043eca5 coordinator
+behavior-of-custom-properties/prose-2 9a1686cadda84072 coordinator
+calculation-of-computed-values/prose-1 0c68866cdb6a9bc9 coordinator
+calculation-of-computed-values/prose-10 5ebdfe181a9e8cf1 coordinator
+calculation-of-computed-values/prose-4 4e479a80e7d72df5 coordinator
+conditional-rules/prose-1 029936d2e754e939 coordinator
+conditional-rules/prose-2 aae65e7302731b92 coordinator
+consume-data-type-name/prose-2 75ae8a855d3093f7 coordinator
+consume-syntax-component/prose-3 ae251c6f13fe47b3 coordinator
+css-style-value-reification/prose-1 e7d38e7942e26d34 coordinator
+css-style-value-reification/prose-3 6d0495e8fada2601 coordinator
+css-supported-syntax-component-name e59dea7a91f56591 coordinator
+dependency-cycles/prose-1 9b9c262a8977c104 coordinator
+dependency-cycles/prose-2 40f5df49ddfe9669 coordinator
+intro/prose-1 67d7fb13b5eca3c7 coordinator
+intro/prose-2 578be881617500b4 coordinator
+intro/prose-3 cd5f280b476c8871 coordinator
+intro/prose-4 4bdd51ef30f11ece coordinator
+intro/prose-5 2d0d99b648e2ddb4 coordinator
+intro/requirement-1 b3723558cb08a5cf coordinator
+privacy-considerations/prose-1 cccde1b9688d84c4 coordinator
+registering-custom-properties/prose-1 4f41ae83e8c75a08 coordinator
+security-considerations/prose-1 9f52af75131a6974 coordinator
+shadow-dom/requirement-1 d3391ce7f6c3c8ab coordinator
+syntax-strings/prose-1 fcec2e955905f801 coordinator
+syntax-strings/prose-4 dcf37ba0cc2a380c coordinator
+the-css-property-rule-interface/prose-1 17784374ed39c677 coordinator
+the-registerproperty-function/prose-1 a232adc550395ee5 coordinator

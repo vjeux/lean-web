@@ -1,0 +1,31 @@
+# Who has read what this text says and what it is read as, beside the one who wrote it: the unit, a number for both, and the lane.
+# `notation web agree <lane> <text> <unit> …` writes it. When a number changes, somebody has to read the unit again.
+color-adjust-emulation/prose-1 709a16467f70333b coordinator
+color-adjust/requirement-1 0d882725a3877572 coordinator
+color-scheme 1430efb485fd8117 coordinator
+color-scheme-prop/prose-1 a15f5ad8a8ecd99c coordinator
+forced-color-adjust-prop/prose-1 4f160d3db7dbeb89 coordinator
+forced-color-adjust-prop/prose-6 fc5c7c4f49c2bd77 coordinator
+forced-color-adjust-prop/requirement-1 a8d7e5d361cb4378 coordinator
+forced-colors-mode f877b7d7074c9f3e coordinator
+forced-colors-mode-emulation-color-palettes 7ad38a5e9a15e4d5 coordinator
+forced/prose-1 70cf3ba7b6b215f4 coordinator
+intro/prose-1 1324c8f992c2844c coordinator
+intro/prose-2 34b14f748656e24a coordinator
+intro/prose-3 fbd4b8dabd42c392 coordinator
+intro/prose-4 b141ab93b56b4389 coordinator
+intro/prose-5 440d6df03697ffaf coordinator
+perf/prose-1 71be11b0a6594729 coordinator
+perf/prose-2 57ba6658099dfad5 coordinator
+perf/requirement-1 ef307ab2957d8d1c coordinator
+preferred-color-scheme 1430efb485fd8117 coordinator
+preferred/prose-1 fad196c6c038055c coordinator
+preferred/prose-2 71e1e528d39cd88d coordinator
+preferred/requirement-2 65a432b4f1c0c6b3 coordinator
+preferred/requirement-3 dbd507a4b72d61c8 coordinator
+print-color-adjust/prose-1 adc200f0d55691d9 coordinator
+print-color-adjust/prose-2 26a3085844388777 coordinator
+privacy/prose-1 c158a479b6fc5f7e coordinator
+security/requirement-1 6381bd427b0555ac coordinator
+values/prose-1 67380fab89050497 coordinator
+values/requirement-1 4d93e07f5318b745 coordinator

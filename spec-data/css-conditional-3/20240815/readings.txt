@@ -1,0 +1,25 @@
+# Who has read what this text says and what it is read as, beside the one who wrote it: the unit, a number for both, and the lane.
+# `notation web agree <lane> <text> <unit> …` writes it. When a number changes, somebody has to read the unit again.
+at-ruledef-media 08b292fece62f213 coordinator
+at-supports/prose-1 6c649f432c3720b0 coordinator
+at-supports/prose-2 da3f3f31c4763a3c coordinator
+at-supports/prose-21 ab790849679bbbe9 coordinator
+at-supports/prose-3 2b103d490d2244c3 coordinator
+at-supports/prose-4 0037bfe6b6a1e287 coordinator
+at-supports/prose-5 81391f1fb24c5d9e coordinator
+at-supports/prose-6 13ff8810a6fa8d3a coordinator
+at-supports/requirement-1 852f170d42589781 coordinator
+at-supports/requirement-2 f1918412d87263fc coordinator
+at-supports/requirement-4 18d5ea21d795592a coordinator
+at-supports/requirement-6 76c396bc1514b0c0 coordinator
+conditional-group-rule 7fa210b73f3fa0be coordinator
+extensions-to-cssrule-interface/prose-1 edcb9861d68f81bf coordinator
+placement/prose-1 e25c0fa7b5987b6d coordinator
+privacy/prose-1 1c2c585fd3e1b97b coordinator
+privacy/prose-2 e1a7f569b8f26f44 coordinator
+privacy/requirement-1 9e88e99b0c3103a1 coordinator
+security/prose-1 0354c9b804318687 coordinator
+the-css-namespace/prose-1 11276847b7255c2b coordinator
+the-css-namespace/prose-3 ac7e9b60a996504d coordinator
+the-css-namespace/prose-5 1add50e75937b5e6 coordinator
+the-cssconditionrule-interface/requirement-1 3e8831f943a6b5fa coordinator

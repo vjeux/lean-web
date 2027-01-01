@@ -1,0 +1,19 @@
+# Who has read what this text says and what it is read as, beside the one who wrote it: the unit, a number for both, and the lane.
+# `notation web agree <lane> <text> <unit> …` writes it. When a number changes, somebody has to read the unit again.
+FontFaceSet-events/requirement-1 2ec25c9bc84866c9 coordinator
+FontFaceSet-interface/prose-2 bd4f367254741295 coordinator
+FontFaceSet-interface/prose-8 16fe71a6279c1b43 coordinator
+font-face-constructor/prose-1 86a18569f50eaf65 coordinator
+font-face-load/prose-1 a1300aafcc2b363f coordinator
+font-face-set-check/prose-1 0a7ffd2a9168da8c coordinator
+font-face-set-load/prose-1 f2b8942bc529a612 coordinator
+fontface-interface/prose-1 5d013f40e70b1925 coordinator
+fontface-interface/prose-11 fb89a355fbc005af coordinator
+fontface-interface/prose-4 c1876cfcc2696f1c coordinator
+fontface-interface/prose-8 edef0286a2e04b00 coordinator
+introduction/prose-1 067f83730d19f930 coordinator
+introduction/prose-2 8471495daf4adb68 coordinator
+introduction/prose-3 0b99cb69f105e686 coordinator
+privacy/prose-1 f17cda03537b0541 coordinator
+security/prose-1 2aeccccdc2f98aa2 coordinator
+values/prose-1 dab8ce56d13c0c9c coordinator

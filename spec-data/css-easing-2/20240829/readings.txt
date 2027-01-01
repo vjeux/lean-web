@@ -1,0 +1,16 @@
+# Who has read what this text says and what it is read as, beside the one who wrote it: the unit, a number for both, and the lane.
+# `notation web agree <lane> <text> <unit> …` writes it. When a number changes, somebody has to read the unit again.
+cubic-bezier-easing-functions/prose-2 6cbb55931939ba4f coordinator
+cubic-bezier-easing-functions/prose-3 99a81dd4bdcaf054 coordinator
+cubic-bezier-easing-functions/prose-8 0356cc6d24dc032c coordinator
+easing-functions/prose-1 978e03e0e1837ab9 coordinator
+easing-functions/prose-2 50c1939c759a7ca3 coordinator
+easing-functions/prose-3 e34108dfdad6251f coordinator
+linear-easing-function-syntax/prose-1 dd198aae8d3ca6a3 coordinator
+privacy/prose-1 0ad26999e76313ad coordinator
+privacy/requirement-1 df60b5d812200df6 coordinator
+security/requirement-1 eed0144f5bbe119e coordinator
+serialization/prose-1 0b2f8f61c69ab7c5 coordinator
+step-easing-functions/prose-1 99a81dd4bdcaf054 coordinator
+step-easing-functions/prose-12 f304152d7b67dd93 coordinator
+step-easing-functions/requirement-2 5458edf9d3532b52 coordinator

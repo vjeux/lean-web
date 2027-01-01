@@ -1,0 +1,29 @@
+# Who has read what this text says and what it is read as, beside the one who wrote it: the unit, a number for both, and the lane.
+# `notation web agree <lane> <text> <unit> …` writes it. When a number changes, somebody has to read the unit again.
+arianotifymixin-map-arianotify/prose-1 105643f20f3bca8b coordinator
+dfn-accessibility-node d741a6fdb6bc138a coordinator
+x2-conformance/prose-1 84b7d1ddc1ff388a coordinator
+x2-conformance/requirement-1 226c585d508c7e2d coordinator
+x2-conformance/requirement-2 955eef1d03591b08 coordinator
+x2-conformance/requirement-3 899e02d9c47f06f6 coordinator
+x3-1-general-rules-for-exposing-wai-aria-semantics/prose-2 b9dc96fd8dfef9e3 coordinator
+x3-1-general-rules-for-exposing-wai-aria-semantics/prose-3 f628ba9586b0f846 coordinator
+x3-3-exposing-attributes-that-do-not-directly-map-to-accessibility-api-properties/prose-3 7e4e3c87078aad70 coordinator
+x3-5-3-1-not-mapped/prose-1 d5271a8945b135f4 coordinator
+x3-5-state-and-property-mapping/prose-1 0909ff53398f8992 coordinator
+x3-6-1-name-and-description/prose-1 71130a9f35c040d7 coordinator
+x3-6-2-relations/prose-1 44f40640098f3d09 coordinator
+x3-6-3-group-position/prose-4 9b06bbc8f51d92c2 coordinator
+x3-8-2-changes-to-document-content-or-node-visibility/prose-1 ca7d22996d82f317 coordinator
+x3-8-2-changes-to-document-content-or-node-visibility/prose-2 0a3374cad17489a0 coordinator
+x3-8-2-changes-to-document-content-or-node-visibility/prose-5 0a3d14b651077838 coordinator
+x3-8-2-changes-to-document-content-or-node-visibility/requirement-8 d60d4819cbdcee6b coordinator
+x3-8-3-focus-changes/prose-1 0743a9cc5fc878ab coordinator
+x3-8-4-selection/prose-1 066cafe9f95f101f coordinator
+x3-8-4-selection/prose-2 1ee6a45545515ff5 coordinator
+x3-8-4-selection/prose-3 cb21cf17f5c0a3bd coordinator
+x3-8-events/prose-1 517249ccf7dba301 coordinator
+x4-1-arianotifymixin-algorithm-mapping-tables/prose-1 657f31bc2b909e55 coordinator
+x4-algorithms/prose-1 ae201b0223e2e5f3 coordinator
+x5-privacy-considerations/prose-1 5f1a9cec4903e60f coordinator
+x6-security-considerations/prose-1 4de8d26178b81d8f coordinator

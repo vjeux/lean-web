@@ -1,0 +1,30 @@
+# Who has read what this text says and what it is read as, beside the one who wrote it: the unit, a number for both, and the lane.
+# `notation web agree <lane> <text> <unit> …` writes it. When a number changes, somebody has to read the unit again.
+graphics-document-0/prose-1 d1601e2155a1a9f7 coordinator
+graphics-document-0/prose-2 fe0d95c698271b43 coordinator
+graphics-document-0/requirement-1 fea75bd8c55628f3 coordinator
+graphics-document-0/requirement-2 065afa5ece123c6b coordinator
+graphics-document-0/requirement-3 46679b5e20d72656 coordinator
+graphics-document-0/requirement-4 724c322c8d39ebcb coordinator
+graphics-document-0/requirement-5 4fbce0e6d374e374 coordinator
+graphics-object-0/requirement-1 365dcb7e8be736f6 coordinator
+graphics-object-0/requirement-2 e4628bc637aa561d coordinator
+graphics-object-0/requirement-3 20e9ff27ba2c30b8 coordinator
+graphics-symbol-0/prose-1 d52d1039f9fe95f3 coordinator
+graphics-symbol-0/requirement-1 01d16bca5f977807 coordinator
+x2-conformance/prose-1 848ed747548f4dba coordinator
+x2-conformance/requirement-1 e168513b4c97ee4b coordinator
+x2-conformance/requirement-2 937b78e17b748a3c coordinator
+x2-conformance/requirement-3 899e02d9c47f06f6 coordinator
+x4-1-definition-of-roles/prose-1 4d03a6017d607f1a coordinator
+x4-1-definition-of-roles/prose-3 d1601e2155a1a9f7 coordinator
+x4-1-definition-of-roles/requirement-1 365dcb7e8be736f6 coordinator
+x4-1-definition-of-roles/requirement-2 01d16bca5f977807 coordinator
+x4-2-other-roles-for-graphics/prose-1 735cae36e86559d3 coordinator
+x4-2-other-roles-for-graphics/prose-2 789fba9a30d552c0 coordinator
+x4-2-other-roles-for-graphics/requirement-1 af02e01ae7e9fb6a coordinator
+x4-2-other-roles-for-graphics/requirement-2 87189adcc2458684 coordinator
+x4-graphics-roles/prose-1 5d831138f5fdfaf5 coordinator
+x4-graphics-roles/prose-2 ce7dad7773127ffe coordinator
+x4-graphics-roles/requirement-1 14cafb3f892c7487 coordinator
+x5-states-and-properties/requirement-1 d935df9aefc1490b coordinator

@@ -1,0 +1,17 @@
+# Who has read what this text says and what it is read as, beside the one who wrote it: the unit, a number for both, and the lane.
+# `notation web agree <lane> <text> <unit> …` writes it. When a number changes, somebody has to read the unit again.
+at-ruledef-scope 281a27c1ecfb382d coordinator
+cascade-sort/prose-1 dfaa6927c2651740 coordinator
+encapsulation-contexts 4538c43671b4de73 coordinator
+important aacaa4eb9c7878e9 coordinator
+normal aacaa4eb9c7878e9 coordinator
+origin b8cda9d1316e42aa coordinator
+privacy/prose-1 2ceea0ff47294d5d coordinator
+scope-effects/prose-1 cb141ab879e1308a coordinator
+scope-limits/prose-1 9833f870c483c85e coordinator
+scope-syntax/prose-1 5faf8c26627a9ae9 coordinator
+scope-syntax/prose-2 5b21e7c7e64ab1d6 coordinator
+scoped-style-rules bbe774999a673587 coordinator
+security/prose-1 61ab0a1db69deed2 coordinator
+security/prose-2 1598b9984fd3e35f coordinator
+security/prose-3 7f4dea84df2b936d coordinator

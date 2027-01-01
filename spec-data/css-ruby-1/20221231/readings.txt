@@ -1,0 +1,32 @@
+# Who has read what this text says and what it is read as, beside the one who wrote it: the unit, a number for both, and the lane.
+# `notation web agree <lane> <text> <unit> …` writes it. When a number changes, somebody has to read the unit again.
+bidi/prose-1 4013e98c9cd41ba9 coordinator
+bidi/prose-2 5f6b655241db8651 coordinator
+bidi/prose-7 d0c6c51b92747e70 coordinator
+bidi/requirement-1 c69f9b4cb87f9438 coordinator
+box-fixup/prose-2 7b8fe633aaf791f6 coordinator
+glossary/prose-1 327a7acf5951fabc coordinator
+glossary/prose-10 736a68599e4c1d81 coordinator
+glossary/prose-12 81d4857e3ac4aea9 coordinator
+glossary/prose-14 0880c3e0bd091f3e coordinator
+glossary/prose-4 5492330b6855f1ac coordinator
+glossary/prose-6 8f198a4a025df4b0 coordinator
+glossary/prose-8 5abd149384e6e827 coordinator
+inter-character-layout/prose-4 d317a0ee03d4f62e coordinator
+line-edge/prose-1 40213da60d4b0bc2 coordinator
+line-height/prose-1 cb89d1f827eb795a coordinator
+line-height/requirement-1 d2cc58a5da36930c coordinator
+placement/prose-1 2376dc67c19df181 coordinator
+ruby-align-property/prose-1 f6f7cca453b080e0 coordinator
+ruby-align-property/prose-3 c68d29804485a05b coordinator
+ruby-display/prose-1 88fe79c029723b7f coordinator
+ruby-display/requirement-1 fa3aa53e49c2ada5 coordinator
+ruby-display/requirement-2 4ce0cbec2685af29 coordinator
+ruby-model/prose-1 7d5018567849e5b3 coordinator
+ruby-model/requirement-1 8b3e0d7937406ea1 coordinator
+ruby-overhang/requirement-1 235de92fd9b86b99 coordinator
+ruby-props/prose-1 6dbde793e7f0c3d3 coordinator
+segment-pairing/prose-1 dc123e14ac68fe46 coordinator
+values/prose-1 4decbbe757fc5537 coordinator
+values/requirement-1 4d93e07f5318b745 coordinator
+white-space/prose-1 b76369e1898ac1bd coordinator

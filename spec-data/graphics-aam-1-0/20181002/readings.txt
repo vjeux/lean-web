@@ -1,0 +1,36 @@
+# Who has read what this text says and what it is read as, beside the one who wrote it: the unit, a number for both, and the lane.
+# `notation web agree <lane> <text> <unit> …` writes it. When a number changes, somebody has to read the unit again.
+x2-conformance/prose-1 848ed747548f4dba coordinator
+x2-conformance/requirement-1 e168513b4c97ee4b coordinator
+x2-conformance/requirement-2 937b78e17b748a3c coordinator
+x2-conformance/requirement-3 899e02d9c47f06f6 coordinator
+x3-important-terms/prose-1 f85ab707c1ecb3b8 coordinator
+x3-important-terms/prose-10 23eba037659b1618 coordinator
+x3-important-terms/prose-11 4b7b429eb29a35d6 coordinator
+x3-important-terms/prose-12 4e2720814e18d59c coordinator
+x3-important-terms/prose-13 515e44b81d8f3e1a coordinator
+x3-important-terms/prose-14 2ce09809a0e767a3 coordinator
+x3-important-terms/prose-15 b1bf633550c3e096 coordinator
+x3-important-terms/prose-16 3c338270861bd63e coordinator
+x3-important-terms/prose-17 d49d68a52797ea9c coordinator
+x3-important-terms/prose-18 27e82b12daf1a2c4 coordinator
+x3-important-terms/prose-19 3ce2596c738a48f2 coordinator
+x3-important-terms/prose-2 c9bb68632407aec5 coordinator
+x3-important-terms/prose-20 d0dedff9d9b06224 coordinator
+x3-important-terms/prose-21 2505ed355fcde0be coordinator
+x3-important-terms/prose-3 6c0dd26e8116353d coordinator
+x3-important-terms/prose-4 61ce422b193021cd coordinator
+x3-important-terms/prose-5 57edd197207a29fe coordinator
+x3-important-terms/prose-6 7a0ec2f11819e50c coordinator
+x3-important-terms/prose-7 34a5a99d659411ed coordinator
+x3-important-terms/prose-8 7b3eaf4a7168d77b coordinator
+x3-important-terms/prose-9 1271bfb44ee58bad coordinator
+x3-important-terms/requirement-1 dcd8d9de5a5d5aef coordinator
+x3-important-terms/requirement-2 bf672404ff324647 coordinator
+x3-important-terms/requirement-3 3a40b2cfb62a95ff coordinator
+x3-important-terms/requirement-4 0dfcfca94ed9cd5e coordinator
+x3-important-terms/requirement-5 258812bceba6782a coordinator
+x3-important-terms/requirement-6 7bcd556c164cbf4f coordinator
+x3-important-terms/requirement-7 ab562ef39f1557ba coordinator
+x7-2-role-mapping-table/prose-1 b2fa729aee615fc2 coordinator
+x7-role-mapping/requirement-1 a8e473278f900f2c coordinator

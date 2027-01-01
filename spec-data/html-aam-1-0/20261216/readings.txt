@@ -1,0 +1,18 @@
+# Who has read what this text says and what it is read as, beside the one who wrote it: the unit, a number for both, and the lane.
+# `notation web agree <lane> <text> <unit> …` writes it. When a number changes, somebody has to read the unit again.
+minimum-role/prose-1 87e6a248604f6621 coordinator
+platform-api-mapping-requirements/prose-1 d6f1b515ab8c75d6 coordinator
+platform-api-mapping-requirements/prose-2 c159fe72f6d25b2c coordinator
+platform-api-mapping-requirements/prose-5 03dad39abff14d62 coordinator
+x2-1-deprecated/prose-1 527f2ffb786b27a4 coordinator
+x2-conformance/prose-1 84b7d1ddc1ff388a coordinator
+x2-conformance/requirement-1 9f8a79962d9e564f coordinator
+x2-conformance/requirement-2 955eef1d03591b08 coordinator
+x2-conformance/requirement-3 899e02d9c47f06f6 coordinator
+x3-6-html-attribute-state-and-property-mappings/prose-1 edf41f0cdf237620 coordinator
+x3-6-html-attribute-state-and-property-mappings/prose-2 bde0d7a10462b2da coordinator
+x3-6-html-attribute-state-and-property-mappings/prose-3 b9869948f0c68d13 coordinator
+x4-accessible-name-and-description-computation/prose-1 e47ca463e5eb3dca coordinator
+x4-accessible-name-and-description-computation/requirement-1 c1b94cce4a1de896 coordinator
+x5-privacy-considerations/prose-1 5f1a9cec4903e60f coordinator
+x6-security-considerations/prose-1 4de8d26178b81d8f coordinator

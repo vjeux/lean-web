@@ -1,0 +1,35 @@
+# Who has read what this text says and what it is read as, beside the one who wrote it: the unit, a number for both, and the lane.
+# `notation web agree <lane> <text> <unit> …` writes it. When a number changes, somebody has to read the unit again.
+3d-rendering-contexts/prose-1 6330cb6b4bd39793 coordinator
+3d-rendering-contexts/prose-4 a844964b75b27650 coordinator
+3d-rendering-contexts/prose-9 9294a8fb5510cac2 coordinator
+3d-rendering-contexts/requirement-1 53676afb3508e5df coordinator
+backface-visibility/prose-1 e8ab5a775ac5b6a4 coordinator
+ctm/prose-1 241ffaaf2efdf070 coordinator
+decomposing-a-3d-matrix/prose-1 7ff3530584af30e8 coordinator
+decomposing-a-3d-matrix/prose-2 09007e51ab1e1946 coordinator
+individual-transform-serialization/requirement-1 1d5dfd98ade4bef9 coordinator
+individual-transforms/prose-1 0f61a5e540379dd8 coordinator
+intro/prose-1 371c7ec8379a0fe5 coordinator
+intro/prose-2 164372ca02249ebb coordinator
+intro/prose-3 6f63a71ae7601210 coordinator
+intro/prose-4 47116106238aff4e coordinator
+intro/prose-5 43fbc687fb795308 coordinator
+mathematical-description/prose-1 0743b67e4f0aadc2 coordinator
+mathematical-description/prose-10 5b21e7c7e64ab1d6 coordinator
+module-interactions/prose-1 382cfca01bb4860d coordinator
+module-interactions/prose-2 8210c5a1a9dce656 coordinator
+module-interactions/prose-3 06b4feb20eaa259c coordinator
+perspective-origin-property/prose-2 57addf2b808ffae1 coordinator
+perspective-property/prose-6 57addf2b808ffae1 coordinator
+perspective/prose-1 77048f63f411a7a0 coordinator
+perspective/prose-2 a6fc972e75564510 coordinator
+perspective/prose-3 1f7b258f479cd941 coordinator
+perspective/requirement-1 d2ace5b2dd9e4e5e coordinator
+priv-sec/prose-1 f75a2184f1d9487e coordinator
+transform-rendering/prose-1 89b9c8b5d1f91c22 coordinator
+transform-rendering/prose-2 1601b147ca5d8be8 coordinator
+two-d-transform-functions/prose-1 f02e7c5197ce3d1c coordinator
+two-d-transform-functions/prose-2 cb9c343d3165fe20 coordinator
+values/prose-1 67380fab89050497 coordinator
+values/requirement-1 4d93e07f5318b745 coordinator

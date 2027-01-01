@@ -1,0 +1,27 @@
+# Who has read what this text says and what it is read as, beside the one who wrote it: the unit, a number for both, and the lane.
+# `notation web agree <lane> <text> <unit> …` writes it. When a number changes, somebody has to read the unit again.
+break/prose-1 a0ebfda5e6d04d2f coordinator
+break/prose-12 ee38e2edb1e49880 coordinator
+color-style-width/prose-1 24ae8f118d2702b4 coordinator
+column-row-gap/prose-1 c68d29804485a05b coordinator
+column-row-rule-color/prose-1 ab3569f5c9656dba coordinator
+gap-decoration 3cb84015bd0d83fb coordinator
+gap-decorations/prose-3 7170c84bff36a1e9 coordinator
+gap-percent/requirement-1 676915400a2199c4 coordinator
+gaps/prose-1 3a234d56d1964388 coordinator
+gaps/prose-2 59c8b3da7fd3cb39 coordinator
+gaps/requirement-1 aa9a54ffe92ac6f1 coordinator
+insets-cap-junction/prose-1 f26a4de00d417a63 coordinator
+insets-start-end/prose-1 2f612e18836cc841 coordinator
+insets-universal/prose-1 e1cfd7c1fccf6f42 coordinator
+insets-universal/prose-2 d1e2f5b864572585 coordinator
+interpolation-behavior/prose-1 ec905634b20680f9 coordinator
+lists-repeat/prose-1 7af3be6e3a862934 coordinator
+lists-repeat/prose-2 32a6edf67ce03e1b coordinator
+overlap/prose-1 454886f7b7edd390 coordinator
+privacy/prose-1 0ad26999e76313ad coordinator
+security/prose-1 7ef3dbc585588b2f coordinator
+segment-endpoint e16ef884363c3004 coordinator
+segment-endpoints/prose-1 6c11e38ab20d4a7d coordinator
+segments-definitions/prose-1 16212d1610b6cf20 coordinator
+visibility/prose-1 abe83d5a57a3507a coordinator

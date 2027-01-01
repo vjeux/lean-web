@@ -1,0 +1,24 @@
+# Who has read what this text says and what it is read as, beside the one who wrote it: the unit, a number for both, and the lane.
+# `notation web agree <lane> <text> <unit> …` writes it. When a number changes, somebody has to read the unit again.
+performanceeventtiming-associated-event 3ee241d417d088ea coordinator
+priv-sec-timestamps/prose-1 1b86c720d76fcad2 coordinator
+priv-sec-timestamps/prose-2 305e497ec5bd37cf coordinator
+priv-sec-timestamps/prose-3 9c7d46bfc8d52759 coordinator
+priv-sec-timestamps/prose-4 ff2cb2fc4f3b2afa coordinator
+priv-sec-timestamps/prose-5 9e2b3a905d290f98 coordinator
+sec-event-timing/prose-1 ce43039d39435068 coordinator
+sec-event-timing/prose-2 6363e2bccff5b70d coordinator
+sec-events-exposed/prose-1 d76783024c567ab2 coordinator
+sec-modifications-DOM/prose-1 a752bd2d7e43b8c2 coordinator
+sec-modifications-DOM/prose-2 5407c375fe72d4b0 coordinator
+sec-modifications-DOM/prose-3 dd5bf4a243b6a96e coordinator
+sec-modifications-HTML/prose-1 a752bd2d7e43b8c2 coordinator
+sec-modifications-HTML/prose-2 d53338ab4a201935 coordinator
+sec-modifications-HTML/prose-4 b63e449ddf0de619 coordinator
+sec-modifications-perf-timeline/prose-1 1869456bcd870cc3 coordinator
+sec-modifications-perf-timeline/prose-2 9657f154657b78da coordinator
+sec-performance-event-timing/prose-1 18080cef41bda66d coordinator
+sec-performance-event-timing/prose-2 1a473ea0f506724a coordinator
+sec-performance-event-timing/requirement-7 38d1262cb86b5ad9 coordinator
+w3c-conformant-algorithms/prose-1 a5fe2235bfd572d8 coordinator
+w3c-conformant-algorithms/requirement-1 196a2c28131ea11a coordinator

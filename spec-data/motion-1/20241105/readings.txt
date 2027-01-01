@@ -1,0 +1,16 @@
+# Who has read what this text says and what it is read as, beside the one who wrote it: the unit, a number for both, and the lane.
+# `notation web agree <lane> <text> <unit> …` writes it. When a number changes, somebody has to read the unit again.
+basic-shape-equivalent-path fdb664ff9073537e coordinator
+offset-anchor-property/prose-1 c68d29804485a05b coordinator
+offset-path-property/prose-1 c68d29804485a05b coordinator
+offset-position-property/prose-1 a15f5ad8a8ecd99c coordinator
+offset-rotate-property/prose-1 25b3366b32987d93 coordinator
+path-distance/prose-1 d59176bce91d8925 coordinator
+paths/prose-1 fa33927ace723991 coordinator
+paths/prose-2 8069f3b2df07f829 coordinator
+privacy/prose-1 4f76ec115eb56993 coordinator
+ray-function/prose-1 84fec2a941390e6d coordinator
+ray-function/prose-2 b65914eb934b3e21 coordinator
+ray-function/prose-6 1b880879a6b568e2 coordinator
+security/prose-1 4de8d26178b81d8f coordinator
+transform/prose-1 c264efb26b6d609a coordinator

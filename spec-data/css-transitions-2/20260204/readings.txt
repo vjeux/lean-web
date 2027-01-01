@@ -1,0 +1,12 @@
+# Who has read what this text says and what it is read as, beside the one who wrote it: the unit, a number for both, and the lane.
+# `notation web agree <lane> <text> <unit> …` writes it. When a number changes, somebody has to read the unit again.
+defining-before-change-style/prose-1 7294e05816ab4d66 coordinator
+defining-before-change-style/prose-2 afc397abd551086a coordinator
+delta/prose-1 6a8f4f37d4a3f2de coordinator
+event-dispatch/prose-2 25dfcc6677f6ddb7 coordinator
+event-dispatch/prose-3 bf1b4c3de97f1352 coordinator
+privacy/prose-1 0ad26999e76313ad coordinator
+security/prose-1 7ef3dbc585588b2f coordinator
+the-cssstartingstylerule-interface/prose-1 6cc01fdfd81b7dae coordinator
+transition-behavior-property/prose-2 f532678d31aa26b1 coordinator
+transition-shorthand-property/prose-1 85685d31f75560a3 coordinator

@@ -1,0 +1,30 @@
+# Who has read what this text says and what it is read as, beside the one who wrote it: the unit, a number for both, and the lane.
+# `notation web agree <lane> <text> <unit> …` writes it. When a number changes, somebody has to read the unit again.
+background-attachment/prose-4 e6ed5a2f0dd3b34c coordinator
+background-clip/prose-5 742f75ddd16fcd18 coordinator
+background-clip/prose-6 53706b1fc3062451 coordinator
+background-image/prose-1 106eed262461053a coordinator
+background-image/requirement-1 abcd3c2637843825 coordinator
+background-image/requirement-2 992966fd847c11a7 coordinator
+background-layers/prose-1 5c13f305c6bccecd coordinator
+background-layers/prose-2 ceec726b81a738fc coordinator
+background-layers/prose-3 13357f6851dd2ec9 coordinator
+background-origin/prose-5 cf6600d5cdd0dc69 coordinator
+background-position-longhands/prose-13 fc77c422315f7842 coordinator
+background-position/prose-1 8f9026d9cbd29920 coordinator
+background-size/prose-1 0d4e686635d5d15f coordinator
+background-size/prose-12 08f1144bd5e77268 coordinator
+background-size/prose-2 c68d29804485a05b coordinator
+background/prose-2 d7227b2d3516742a coordinator
+backgrounds/prose-1 efdeb78a87087642 coordinator
+backgrounds/requirement-1 8ec05921ab07dfd5 coordinator
+intro/prose-2 3a5ca3422738e3a1 coordinator
+intro/prose-3 1f4c0fd1a099a740 coordinator
+intro/prose-4 50b749264de5031f coordinator
+intro/requirement-1 cf8cf1bc7fbe7780 coordinator
+placement/prose-1 ddc157fbc30085ee coordinator
+placement/prose-2 d3a0a8ef84a21c86 coordinator
+privacy/prose-1 0ad26999e76313ad coordinator
+security/prose-1 7ef3dbc585588b2f coordinator
+values/prose-1 67380fab89050497 coordinator
+values/requirement-1 ad0fe05a0dfda80d coordinator

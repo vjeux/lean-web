@@ -1,0 +1,4 @@
+# Who has read what this text says and what it is read as, beside the one who wrote it: the unit, a number for both, and the lane.
+# `notation web agree <lane> <text> <unit> …` writes it. When a number changes, somebody has to read the unit again.
+speaking-props-speak-as/prose-1 0853b3c9c36844bc coordinator
+speaking-props-speak/prose-1 fb13b350a84036c5 coordinator

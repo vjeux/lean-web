@@ -1,0 +1,26 @@
+# Who has read what this text says and what it is read as, beside the one who wrote it: the unit, a number for both, and the lane.
+# `notation web agree <lane> <text> <unit> …` writes it. When a number changes, somebody has to read the unit again.
+choosing/requirement-1 5f885e443698370d coordinator
+longhands/prose-1 f9113175acc03864 coordinator
+priv-sec/prose-1 1c2a3ce379158c4c coordinator
+scroll-snap-align/prose-2 a15f5ad8a8ecd99c coordinator
+scroll-snap-position e318e0fee0c78d78 coordinator
+scroll-snap-stop/prose-2 a15f5ad8a8ecd99c coordinator
+scroll-types/prose-1 bccdcb5c6d8bfd62 coordinator
+snap-concepts/prose-1 0c6af973912dca35 coordinator
+snap-concepts/prose-2 998ebb962713cd94 coordinator
+snap-strictness/requirement-4 803ac667e4a13d94 coordinator
+w3c-conform-future-proofing/prose-1 bb6ead265030b0fe coordinator
+w3c-conformance-classes/prose-1 b4f8286c7e544b89 coordinator
+w3c-conformance-classes/prose-2 c73b679f7137d9d3 coordinator
+w3c-conformance-classes/prose-3 508bc8b4271b7beb coordinator
+w3c-conformance-classes/prose-4 27a720888b09da9e coordinator
+w3c-conformance-classes/prose-5 e2a0420603dcdb07 coordinator
+w3c-conformance-classes/prose-6 f3242ff0265c12d0 coordinator
+w3c-conformance-classes/prose-7 599a8ffb679d314a coordinator
+w3c-conformance-classes/prose-8 d4e4c8d50de1a763 coordinator
+w3c-conformance-classes/prose-9 660632ac7e6796a6 coordinator
+w3c-conformance-classes/requirement-1 9227ddd80efb86cf coordinator
+w3c-testing/prose-1 8b86f3cd07a8243b coordinator
+w3c-testing/requirement-1 d839439f8f15f37d coordinator
+w3c-testing/requirement-2 8ed4f1d660c50152 coordinator

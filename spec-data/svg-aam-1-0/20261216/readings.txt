@@ -1,0 +1,23 @@
+# Who has read what this text says and what it is read as, beside the one who wrote it: the unit, a number for both, and the lane.
+# `notation web agree <lane> <text> <unit> …` writes it. When a number changes, somebody has to read the unit again.
+x11-security-and-privacy-considerations/prose-1 98eddcac311a6ac1 coordinator
+x2-1-normative-user-agent-implementation-requirements-for-svg/prose-1 b161aac6b0066332 coordinator
+x2-1-normative-user-agent-implementation-requirements-for-svg/requirement-1 9ea7b7f381742cab coordinator
+x2-1-normative-user-agent-implementation-requirements-for-svg/requirement-2 9ebfe5f097e23074 coordinator
+x2-conformance/prose-1 84b7d1ddc1ff388a coordinator
+x2-conformance/requirement-1 7168e2deb3808850 coordinator
+x3-supporting-keyboard-navigation/prose-1 48ef2ae94f4b5bcb coordinator
+x3-supporting-keyboard-navigation/prose-2 d91553b884bcc727 coordinator
+x4-1-1-excluding-elements-from-the-accessibility-tree/requirement-4 ba8b194e1dfaa0ae coordinator
+x4-1-1-excluding-elements-from-the-accessibility-tree/requirement-5 085cd03a3430f4bc coordinator
+x4-1-2-including-elements-in-the-accessibility-tree/requirement-2 4061183d2795df9d coordinator
+x4-mapping-wai-aria-to-accessibility-apis/prose-1 29ed0a82c709edd2 coordinator
+x5-2-svg-element-mapping-tables/requirement-1 786da4e3b47e1b34 coordinator
+x5-role-mapping/requirement-1 5d8b1a6784fbc34e coordinator
+x5-role-mapping/requirement-2 0ee5871cccff61d3 coordinator
+x6-state-and-property-mapping/prose-1 539928088028bc30 coordinator
+x6-state-and-property-mapping/requirement-3 a812d2845d3319d3 coordinator
+x7-5-use-element-shadow-trees/prose-1 affb1931149f0053 coordinator
+x7-6-svg-views/prose-1 1766ee3ec54d0888 coordinator
+x7-6-svg-views/requirement-2 cc7761a1779add7d coordinator
+x7-7-declarative-animation/requirement-1 de1f38bbe2cd5af6 coordinator

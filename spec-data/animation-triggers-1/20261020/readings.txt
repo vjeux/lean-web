@@ -1,0 +1,22 @@
+# Who has read what this text says and what it is read as, beside the one who wrote it: the unit, a number for both, and the lane.
+# `notation web agree <lane> <text> <unit> …` writes it. When a number changes, somebody has to read the unit again.
+css-trigger b8c6daaa02ab479a coordinator
+intro/prose-1 00d23f7186151f43 coordinator
+other-specs/prose-1 e4a4a41ff8b3260f coordinator
+other-specs/prose-2 d4c486a8137840ab coordinator
+other-specs/requirement-1 ba0cd8d69acf66b6 coordinator
+privacy-considerations/prose-1 f55471177e46c5ec coordinator
+security-considerations/prose-1 22b629cc5753e6fc coordinator
+the-animationtrigger-interface/prose-2 8b43b5343bc96d8c coordinator
+timeline-trigger-activation-range-prop/prose-2 44d1bac36efcfbad coordinator
+timeline-trigger-active-range-prop/prose-2 590e74277d7c2993 coordinator
+trigger-scope/prose-2 f0ba1424a75973da coordinator
+trigger-scope/prose-3 35bf7a4a0d23c00a coordinator
+triggered-animation 785e589cf5c6ce5a coordinator
+triggered-animations-concept/prose-1 8ce482df9ed1161d coordinator
+triggers/prose-1 1edc6c26e3436a53 coordinator
+triggers/prose-2 606f67906b7144a5 coordinator
+triggers/prose-3 6cf1e0e00ec8aa9c coordinator
+typedef-animation-action fdb176a685220437 coordinator
+values/prose-1 67380fab89050497 coordinator
+values/requirement-1 037341c0b8fbadcd coordinator

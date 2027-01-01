@@ -1,0 +1,37 @@
+# Who has read what this text says and what it is read as, beside the one who wrote it: the unit, a number for both, and the lane.
+# `notation web agree <lane> <text> <unit> …` writes it. When a number changes, somebody has to read the unit again.
+animation-delay/prose-1 c7d678f86ba6c1cd coordinator
+animation-duration/prose-1 2302ce42b977cc3f coordinator
+animation-fill-mode/prose-1 a2aa273465a3f472 coordinator
+animation-iteration-count/prose-1 6d1a9ee0ddb5d73c coordinator
+animation-name/prose-2 bedd6a7d04fb83bb coordinator
+animation-play-state/prose-1 a0a11c984f829b6d coordinator
+animation-timing-function/prose-1 b02bd90f9ecf38c1 coordinator
+animations/prose-4 eec540f3e912d7bb coordinator
+at-ruledef-keyframes 24b68dae0bf8e9ab coordinator
+event-animationevent/prose-1 7e0355427cfe17cb coordinator
+events/prose-1 1cfa5750648aef88 coordinator
+interface-animationevent/prose-1 8876f8b86cbefa06 coordinator
+interface-csskeyframerule/prose-1 9ed7c992a7fc46cd coordinator
+interface-csskeyframesrule-appendrule/prose-1 bc8d3be11b961ac7 coordinator
+interface-csskeyframesrule-appendrule/prose-3 a25f7505e7d56fb2 coordinator
+interface-csskeyframesrule-appendrule/prose-4 396aea0e6d7fa5fd coordinator
+interface-csskeyframesrule-deleterule/prose-1 bc8d3be11b961ac7 coordinator
+interface-csskeyframesrule-deleterule/prose-3 a25f7505e7d56fb2 coordinator
+interface-csskeyframesrule-deleterule/prose-4 396aea0e6d7fa5fd coordinator
+interface-csskeyframesrule-findrule/prose-1 bc8d3be11b961ac7 coordinator
+interface-csskeyframesrule-findrule/prose-3 9a7c40d3a29d1a20 coordinator
+interface-csskeyframesrule-findrule/prose-5 e90b8abd77f7baa9 coordinator
+interface-csskeyframesrule-findrule/prose-6 396aea0e6d7fa5fd coordinator
+interface-csskeyframesrule-indexed-property-getter/prose-1 bc8d3be11b961ac7 coordinator
+interface-csskeyframesrule-indexed-property-getter/prose-2 b0d4445225e505ee coordinator
+interface-csskeyframesrule-indexed-property-getter/prose-3 9a7c40d3a29d1a20 coordinator
+interface-csskeyframesrule-indexed-property-getter/prose-6 396aea0e6d7fa5fd coordinator
+interface-csskeyframesrule/prose-1 100111f030667191 coordinator
+interface-cssrule/prose-1 03e4eee0daaa57a7 coordinator
+interface-dom/prose-1 27166172a912abbc coordinator
+interface-globaleventhandlers/prose-1 c0dad1d6cf715f61 coordinator
+keyframes/requirement-1 f5c072fd016b34b9 coordinator
+priv/prose-1 9fb78def642324a7 coordinator
+sec/prose-1 711ce789f58aa001 coordinator
+timing-functions/prose-2 a7ed30a023284def coordinator

@@ -1,0 +1,34 @@
+# Who has read what this text says and what it is read as, beside the one who wrote it: the unit, a number for both, and the lane.
+# `notation web agree <lane> <text> <unit> …` writes it. When a number changes, somebody has to read the unit again.
+align-items-property/prose-3 c68d29804485a05b coordinator
+alignment/prose-1 230d8c1f6d2be368 coordinator
+alignment/prose-2 94430ea22316a1bc coordinator
+box-model/prose-15 0aa6a0b2ee29f0c7 coordinator
+flex-baselines/prose-1 b750cc01b4d8bb5b coordinator
+flex-baselines/prose-2 90d173886f72907c coordinator
+flex-baselines/prose-3 6b78f11311a0c463 coordinator
+flex-baselines/prose-5 f1d1d6cc5ed4b9d2 coordinator
+flex-basis-property/prose-1 ccfb65f9d58a24b6 coordinator
+flex-basis-property/prose-2 a2ff8bccd6bb9159 coordinator
+flex-components/prose-1 6c3f50b2e78681d5 coordinator
+flex-components/prose-2 3309e18002779ad6 coordinator
+flex-containers/prose-3 368b2b8521490742 coordinator
+flex-direction-property/prose-1 6c23c1f0e9fc811c coordinator
+flex-grow-property/prose-1 f134f63976eb348b coordinator
+flex-items/prose-1 71616a4eae98b6ee coordinator
+flex-shrink-property/prose-1 f7f30a41163148d9 coordinator
+flex-wrap-property/prose-1 d31ebc81e07ae2cb coordinator
+flexibility/prose-1 1d6361c7b26f2e93 coordinator
+flow-order/requirement-1 c560ff38c2a31af7 coordinator
+flow-order/requirement-2 185a36e7a0353eca coordinator
+intrinsic-cross-sizes/prose-2 ae8e6502fe01b9be coordinator
+intrinsic-sizes/prose-2 f66c30e6befb02a3 coordinator
+layout-algorithm/prose-1 8e90b0c137e894a7 coordinator
+layout-algorithm/requirement-1 1bedd51032080cf4 coordinator
+order-property/requirement-1 6d31ac4ddb5fd30c coordinator
+pagination-algo/prose-1 1716234cf10a78f0 coordinator
+pagination/prose-2 b89397979071ae9e coordinator
+privacy/prose-1 0ad26999e76313ad coordinator
+security/prose-1 7ef3dbc585588b2f coordinator
+webkit-aliases/prose-1 e54e7377657c9c9b coordinator
+webkit-aliases/requirement-1 06ff35cb06c45ca2 coordinator

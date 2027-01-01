@@ -1,0 +1,31 @@
+# Who has read what this text says and what it is read as, beside the one who wrote it: the unit, a number for both, and the lane.
+# `notation web agree <lane> <text> <unit> …` writes it. When a number changes, somebody has to read the unit again.
+aliasing/prose-1 9c2ca5f25339eab3 coordinator
+at-import/prose-2 5b21e7c7e64ab1d6 coordinator
+at-ruledef-layer 482cd3df6f3bfd4f coordinator
+cascade-layers d05f745ec75fd0a9 coordinator
+cascading-origins/prose-1 11dc87b6a4dda492 coordinator
+cascading-origins/requirement-1 63abdb1029663e41 coordinator
+cascading-origins/requirement-2 3fd41056897d1790 coordinator
+conditional-import/prose-2 9cbb3f09b7fd098d coordinator
+content-type/prose-1 7b74d7d4712ae5e3 coordinator
+css-property 0277b7016bc05e6c coordinator
+declared/prose-1 081a4ca1a02c5c43 coordinator
+defaulting-keywords/prose-1 65c4cdbd6816bf5a coordinator
+extensions-to-cssimportrule-interface/prose-1 bbdbcf09648e2e22 coordinator
+importance/prose-1 3ae6c4414208cc24 coordinator
+inheriting/prose-2 b1af1d8a25d4fe45 coordinator
+intro/prose-1 57a6f8d222fcb683 coordinator
+intro/prose-2 c107ed808652abac coordinator
+intro/prose-3 e9cb4c238050e47d coordinator
+intro/requirement-1 d54683df79f3920a coordinator
+layer-declaration/prose-1 69253cc39193cfb4 coordinator
+layering/prose-1 66c8bdc60a273dd5 coordinator
+placement/prose-1 6243dcd7a93de4ff coordinator
+placement/prose-2 b4e8a5be7a0924f9 coordinator
+placement/requirement-1 c62f05892dec4297 coordinator
+priv-sec/prose-1 61ab0a1db69deed2 coordinator
+priv-sec/prose-2 2ceea0ff47294d5d coordinator
+priv-sec/prose-3 1598b9984fd3e35f coordinator
+priv-sec/prose-4 7f4dea84df2b936d coordinator
+value-stages/prose-1 16e58cf2e2523bbd coordinator

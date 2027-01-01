@@ -1,0 +1,37 @@
+# Who has read what this text says and what it is read as, beside the one who wrote it: the unit, a number for both, and the lane.
+# `notation web agree <lane> <text> <unit> …` writes it. When a number changes, somebody has to read the unit again.
+at-font-face-rule 43de6dc50172ccde coordinator
+cssfontfacerule-interface 4e145cf21a29475e coordinator
+font-face-src-parsing/prose-3 b2ff678d565a3a14 coordinator
+font-size-adjust-prop/prose-1 3c57c01f62db7897 coordinator
+font-size-adjust-prop/prose-13 5b21e7c7e64ab1d6 coordinator
+font-size-adjust-prop/prose-3 0b09fa3e547d492d coordinator
+font-size-adjust-prop/prose-4 c68d29804485a05b coordinator
+font-tech-definitions/prose-1 7ae77bacd4ae2052 coordinator
+generic-font-families/prose-1 06d35711a7acb83b coordinator
+generic-font-families/prose-3 c2e1a346da744f24 coordinator
+introduction/prose-1 0a71ad16d94ab2d0 coordinator
+introduction/prose-2 80b706602b206c72 coordinator
+object-model/prose-1 c0208cd3f8f6a121 coordinator
+object-model/prose-2 76c195fb0087ef5a coordinator
+privacy/prose-1 0ad26999e76313ad coordinator
+security/prose-1 7ef3dbc585588b2f coordinator
+size-adjust-desc/prose-1 a26143c4d0ed743a coordinator
+text-scale-meta-keywords/prose-1 267d6e4b1f0fcd0b coordinator
+text-scale-meta/requirement-2 01dee7999c855e3c coordinator
+values/prose-1 67380fab89050497 coordinator
+values/requirement-1 037341c0b8fbadcd coordinator
+w3c-conform-future-proofing/prose-1 bb6ead265030b0fe coordinator
+w3c-conformance-classes/prose-1 b4f8286c7e544b89 coordinator
+w3c-conformance-classes/prose-2 c73b679f7137d9d3 coordinator
+w3c-conformance-classes/prose-3 508bc8b4271b7beb coordinator
+w3c-conformance-classes/prose-4 27a720888b09da9e coordinator
+w3c-conformance-classes/prose-5 e2a0420603dcdb07 coordinator
+w3c-conformance-classes/prose-6 f3242ff0265c12d0 coordinator
+w3c-conformance-classes/prose-7 599a8ffb679d314a coordinator
+w3c-conformance-classes/prose-8 d4e4c8d50de1a763 coordinator
+w3c-conformance-classes/prose-9 660632ac7e6796a6 coordinator
+w3c-conformance-classes/requirement-1 9227ddd80efb86cf coordinator
+w3c-testing/prose-1 8b86f3cd07a8243b coordinator
+w3c-testing/requirement-1 d839439f8f15f37d coordinator
+w3c-testing/requirement-2 8ed4f1d660c50152 coordinator

@@ -1,0 +1,35 @@
+# Who has read what this text says and what it is read as, beside the one who wrote it: the unit, a number for both, and the lane.
+# `notation web agree <lane> <text> <unit> …` writes it. When a number changes, somebody has to read the unit again.
+color-stop-fixup/prose-1 68320906eeab75c0 coordinator
+color-stop-list b560fec945139285 coordinator
+conic-gradient-examples/prose-1 9be64d54386a4355 coordinator
+conic-gradient-syntax/prose-1 5fa16b868eb0835d coordinator
+conic-gradient-syntax/prose-2 1f6f29332b76a691 coordinator
+conic-gradients/prose-2 2af1255ddc066c9f coordinator
+cross-fade-function/prose-1 7df0bce065856563 coordinator
+cross-fade-function/prose-2 f20cab9d404d611f coordinator
+element-cycles/prose-1 a3803c98c76aa286 coordinator
+element-cycles/prose-2 4ccb01204936e95c coordinator
+element-notation/prose-1 916a0e6c906225f4 coordinator
+element-notation/prose-2 261b5c181e69cd37 coordinator
+element-notation/prose-9 7e76e8b0051c2454 coordinator
+ending-point 3bf9cc4ef9252ac8 coordinator
+funcdef-image-set 0da569db19851f2f coordinator
+gradient-function 65033c58977e5c83 coordinator
+gradient-line 3bf9cc4ef9252ac8 coordinator
+image-file-formats/requirement-1 78ccefe7298f6685 coordinator
+image-notation/prose-1 ec15692edd1b4149 coordinator
+image-notation/prose-2 41e554866c9531a2 coordinator
+image-notation/prose-3 0943b8312b3826ae coordinator
+image-notation/prose-4 771c68b73d37bbd1 coordinator
+image-notation/prose-5 4a9a2ad4f15b74eb coordinator
+image-notation/prose-6 e9a6fa8134f6be05 coordinator
+image-set-notation/prose-2 6ec1b6ba302c875f coordinator
+image-set-notation/prose-5 7beb92a22a7258ee coordinator
+image-values/prose-1 a6a05ed33efdaf90 coordinator
+image-values/prose-2 ec193c5252c97b20 coordinator
+interpolation/prose-1 450e115e7ca90c4b coordinator
+interpolation/requirement-1 0d864af8633dfde6 coordinator
+radial-size/prose-1 de885cb9a1a5c1e3 coordinator
+serialization/prose-1 58394f291c2d006d coordinator
+starting-point 3bf9cc4ef9252ac8 coordinator

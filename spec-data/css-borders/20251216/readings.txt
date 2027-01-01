@@ -1,0 +1,23 @@
+# Who has read what this text says and what it is read as, beside the one who wrote it: the unit, a number for both, and the lane.
+# `notation web agree <lane> <text> <unit> …` writes it. When a number changes, somebody has to read the unit again.
+border-image-repeat/prose-6 0046ffd4963927df coordinator
+border-image-width/prose-2 c68d29804485a05b coordinator
+border-radius/prose-1 60878f200abf2164 coordinator
+border-shape/prose-1 56ae84a879add011 coordinator
+border-shape/prose-2 b7d1a493b146949a coordinator
+border-shorthands/prose-4 8b0640dfb6fb343a coordinator
+border-style/prose-4 87e72a9f1f268b4e coordinator
+border-style/prose-5 c68d29804485a05b coordinator
+borders/prose-1 c0cd52c2a2af79cf coordinator
+corner-shape-constrain-radii/prose-1 e2938c70d1b0b360 coordinator
+corner-shape-constrain-radii/prose-2 552bf6884e6b6051 coordinator
+corner-shape-rendering/prose-1 d905bb82beec06f0 coordinator
+corner-shaping/prose-11 be12d7951c507771 coordinator
+corner-shaping/prose-2 fe0ec57a3a0c43c4 coordinator
+intro/prose-1 6f32c831d7472c60 coordinator
+placement/prose-1 e3ec4fca5fac5ba7 coordinator
+placement/prose-2 069fe030cdd272cc coordinator
+privacy/prose-1 0ad26999e76313ad coordinator
+security/prose-1 7ef3dbc585588b2f coordinator
+values/prose-1 67380fab89050497 coordinator
+values/requirement-1 ad0fe05a0dfda80d coordinator

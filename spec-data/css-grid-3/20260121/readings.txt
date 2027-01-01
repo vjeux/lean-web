@@ -1,0 +1,18 @@
+# Who has read what this text says and what it is read as, beside the one who wrote it: the unit, a number for both, and the lane.
+# `notation web agree <lane> <text> <unit> …` writes it. When a number changes, somebody has to read the unit again.
+graceful-degradation/prose-1 ef181e370e478679 coordinator
+grid-lanes-subgrid e43055a738306c88 coordinator
+grid-lanes-track-placement/prose-1 acb21e33846cc814 coordinator
+grid-lanes-track-templates/prose-1 3196a7b8491448f4 coordinator
+grid-lanes-track-templates/prose-5 42286f552161f4b9 coordinator
+order-accessibility/prose-1 8903ef2e074fe5dd coordinator
+order-accessibility/requirement-1 a00ed7c3fac19d38 coordinator
+order-accessibility/requirement-2 f08f034466e1433d coordinator
+placement-tolerance/prose-1 b64e8c891e5a10aa coordinator
+privacy/prose-1 cf5ed27ccb492f38 coordinator
+repeat-auto-fit/prose-1 ef8a877bf50b154c coordinator
+repeat-notation/prose-1 97a75de948289bf7 coordinator
+security/prose-1 769c575449030524 coordinator
+track-sizing-subgrid/prose-1 c489a2fbc863f019 coordinator
+track-sizing/prose-1 589c0db950d11f54 coordinator
+valdef-grid-auto-flow-normal e56626b7a794aa60 coordinator

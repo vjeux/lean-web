@@ -1,0 +1,32 @@
+# Who has read what this text says and what it is read as, beside the one who wrote it: the unit, a number for both, and the lane.
+# `notation web agree <lane> <text> <unit> …` writes it. When a number changes, somebody has to read the unit again.
+animation-range-end/prose-2 c68d29804485a05b coordinator
+animation-range-start/prose-2 c68d29804485a05b coordinator
+async-scrolling/prose-1 ac5d9fefb2ccd9f0 coordinator
+events/prose-1 ffa422ff0095b621 coordinator
+named-range-get-time/prose-1 7df7722dda05f0b6 coordinator
+named-range-get-time/prose-2 4c4ca729ebfcdcf8 coordinator
+named-range-keyframes/prose-1 06820b6a36f9bd17 coordinator
+other-specs/prose-1 d4fe138d3414e147 coordinator
+other-specs/requirement-1 ba0cd8d69acf66b6 coordinator
+privacy-considerations/prose-1 f55471177e46c5ec coordinator
+scroll-driven-animations 6d055289bcd4ab2c coordinator
+scroll-driven-attachment/prose-1 40af50a917bdd578 coordinator
+scroll-driven-timelines 524b7525e77f9651 coordinator
+scroll-timelines-named/prose-1 5416f198842e2229 coordinator
+scroll-timelines/prose-1 e169cf5d85b05fc5 coordinator
+scrolltimeline-interface/prose-4 5998a67f0978a93c coordinator
+security-considerations/prose-1 22b629cc5753e6fc coordinator
+timeline-name-scope/prose-1 cffd93d6afd6d896 coordinator
+timeline-ranges/prose-1 89b6a86446e81fe1 coordinator
+timeline-scope/prose-3 c68d29804485a05b coordinator
+timeline-scoping/prose-1 441631aa5effd410 coordinator
+values/prose-1 67380fab89050497 coordinator
+values/requirement-1 4d93e07f5318b745 coordinator
+view-timeline-progress/prose-1 daaadd731a17c278 coordinator
+view-timelines-named/prose-1 8a8394257dda2043 coordinator
+view-timelines-ranges/prose-1 35b3e55a62a13326 coordinator
+view-timelines-ranges/prose-6 02a897c9f1786722 coordinator
+view-timelines-ranges/prose-9 7392a2df03477439 coordinator
+view-timelines/prose-1 acaf90302725023e coordinator
+viewtimeline-interface/prose-5 5998a67f0978a93c coordinator

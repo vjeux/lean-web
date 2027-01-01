@@ -1,0 +1,16 @@
+# Who has read what this text says and what it is read as, beside the one who wrote it: the unit, a number for both, and the lane.
+# `notation web agree <lane> <text> <unit> …` writes it. When a number changes, somebody has to read the unit again.
+basic-shape-computed-values/prose-1 6f297642e1e673fc coordinator
+declaring-shapes/prose-1 1fd5617258d5395a coordinator
+privacy/prose-1 34862458cebf5848 coordinator
+shape-function/prose-1 05f68a4871f8bac3 coordinator
+shape-function/prose-12 c6e113f921b42e8d coordinator
+shape-function/prose-14 f2886933c68a7ee4 coordinator
+shape-function/prose-2 2fc0b7a8ac96650a coordinator
+shape-function/prose-3 43f050223cd9ddb2 coordinator
+shape-image-threshold-property/prose-2 d73cd7776a8e63ce coordinator
+shape-outside-property/prose-1 d73cd7776a8e63ce coordinator
+shapes-from-box-values/prose-1 da1eccab4ec880ea coordinator
+shapes-from-box-values/prose-2 fceca58c08a3331e coordinator
+supported-basic-shapes/prose-1 657e50c79c7cd275 coordinator
+supported-basic-shapes/prose-22 b8dde7b4186f8834 coordinator

@@ -1,0 +1,23 @@
+# Who has read what this text says and what it is read as, beside the one who wrote it: the unit, a number for both, and the lane.
+# `notation web agree <lane> <text> <unit> …` writes it. When a number changes, somebody has to read the unit again.
+dom-intersectionobserver-observe 67d02303dccc90d8 coordinator
+dom-intersectionobserver-unobserve d11a5189969400ed coordinator
+event-loop/prose-1 d732dae74dc1e25e coordinator
+intersection-observer b7e6b6234a271d6f coordinator
+intersection-observer-init/prose-4 751bfbfd4e14f51a coordinator
+intersection-observer-processing-model/requirement-1 1823a16774027c37 coordinator
+intersectionobserver-target b7e6b6234a271d6f coordinator
+introduction/prose-1 cd20f0e6c862d481 coordinator
+introduction/prose-10 8d4c189c217561ec coordinator
+introduction/prose-11 a063793b6812d604 coordinator
+introduction/prose-2 fa902c47410b5f66 coordinator
+introduction/prose-3 a2eadfa311c7661a coordinator
+introduction/prose-4 b67796a3f973e6ee coordinator
+introduction/prose-5 07e2b4934dc9d9bc coordinator
+introduction/prose-6 a7c0c2deeccb7cf6 coordinator
+introduction/prose-7 496bed7b07d94b86 coordinator
+introduction/prose-8 af812ac38d5a0f10 coordinator
+introduction/prose-9 6bc6080f836c811d coordinator
+lifetime/prose-1 1b66348c36f61f58 coordinator
+w3c-conformant-algorithms/prose-1 a5fe2235bfd572d8 coordinator
+w3c-conformant-algorithms/requirement-1 196a2c28131ea11a coordinator

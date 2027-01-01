@@ -1,0 +1,24 @@
+# Who has read what this text says and what it is read as, beside the one who wrote it: the unit, a number for both, and the lane.
+# `notation web agree <lane> <text> <unit> …` writes it. When a number changes, somebody has to read the unit again.
+auto-box-sizes/prose-1 b1a0c4e4b43542f3 coordinator
+auto-box-sizes/requirement-1 32a169e1a76e841a coordinator
+box-sizing/prose-2 c68d29804485a05b coordinator
+box-sizing/prose-7 45c93032da369dc2 coordinator
+box-sizing/prose-8 2652d3b0c578e3ff coordinator
+box-sizing/requirement-1 741e5ddb61a8460a coordinator
+cyclic-percentage-contribution/prose-1 9f516983e26ece2d coordinator
+extrinsic-sizing 36134cfdfe251cab coordinator
+intrinsic-sizes/prose-12 8ab73720e5839d0d coordinator
+intrinsic-sizes/prose-3 18b8535eb23acf9f coordinator
+intrinsic-sizes/prose-4 cf30a8c68321e0d3 coordinator
+intrinsic-sizes/prose-7 4f872cc591b0b52c coordinator
+intrinsic-sizing 4ce5ce844eaa2f37 coordinator
+percentage-sizing/prose-1 b37deb4d0691781f coordinator
+percentage-sizing/prose-2 0734def82077b7af coordinator
+privacy/prose-1 c34f2f8d491656ce coordinator
+security/prose-1 7ef3dbc585588b2f coordinator
+sizing-properties/prose-1 3d800d968313ae1e coordinator
+sizing-property 88245ec48511a011 coordinator
+sizing-values/prose-1 a1f744f622eb30e1 coordinator
+terms/prose-1 af7b3af606bfac90 coordinator
+terms/prose-2 2fed94f260e5813f coordinator

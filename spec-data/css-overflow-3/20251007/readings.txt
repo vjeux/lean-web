@@ -1,0 +1,23 @@
+# Who has read what this text says and what it is read as, beside the one who wrote it: the unit, a number for both, and the lane.
+# `notation web agree <lane> <text> <unit> …` writes it. When a number changes, somebody has to read the unit again.
+classic-scrollbars 424d186fc859bd13 coordinator
+corner-clipping/prose-1 faa0b844af172035 coordinator
+intro/prose-1 97a27b516b4292f5 coordinator
+intro/prose-2 fd7e6f55a8228c65 coordinator
+intro/prose-3 4cd6f7cbf57a7de6 coordinator
+intro/prose-4 52311072479355b0 coordinator
+overflow 35b05de29b9b1f50 coordinator
+overflow-clip-margin/prose-1 a15f5ad8a8ecd99c coordinator
+overflow-concepts/prose-1 5d17fc1c1ddf2767 coordinator
+overflow-concepts/prose-2 b67bfbbf525320e1 coordinator
+overflow-concepts/prose-3 2d47efd13d8396e2 coordinator
+overflow-control/prose-1 c24aa4a0569de71a coordinator
+overflow-control/prose-6 c68d29804485a05b coordinator
+overlay-scrollbars b2b8aa1f1f336c84 coordinator
+placement/prose-1 03deb4f7bd50db03 coordinator
+scrollable/prose-1 feaf1d56a62b89e1 coordinator
+scrollbar-gutter-property/prose-1 8374ebafaa32c5c2 coordinator
+scrollbar-gutter-property/prose-6 c875c053a4887309 coordinator
+static-media/requirement-1 b0801dfdf6dd2700 coordinator
+values/prose-1 67380fab89050497 coordinator
+values/requirement-1 4d93e07f5318b745 coordinator

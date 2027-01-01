@@ -1,0 +1,4 @@
+# Who has read what this text says and what it is read as, beside the one who wrote it: the unit, a number for both, and the lane.
+# `notation web agree <lane> <text> <unit> …` writes it. When a number changes, somebody has to read the unit again.
+x10-3-ariamixin-mixed-in-to-element/prose-1 eec82f71a4c5a9c6 coordinator
+x10-3-ariamixin-mixed-in-to-element/requirement-1 a8b72f42ece22216 coordinator

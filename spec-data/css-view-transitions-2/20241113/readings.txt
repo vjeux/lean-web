@@ -1,0 +1,21 @@
+# Who has read what this text says and what it is read as, beside the one who wrote it: the unit, a number for both, and the lane.
+# `notation web agree <lane> <text> <unit> …` writes it. When a number changes, somebody has to read the unit again.
+at-view-transition-rule 07421c70d7b9c215 coordinator
+capture-classes-data-structure/requirement-1 1d4ccb6d29891d8f coordinator
+cross-doc-data-structure-document/prose-1 0835b1ea0175b951 coordinator
+cross-doc-data-structure-vt/prose-1 bfe011b2d432c3de coordinator
+priv/prose-1 4f76ec115eb56993 coordinator
+pseudo-element-class-additions/prose-2 3dd4569bf2c05e11 coordinator
+pseudo-element-class-additions/prose-3 89f6d53c21bd9011 coordinator
+pseudo-element-class-additions/prose-7 fc4b6660070a7248 coordinator
+sec/prose-1 d08c439e3174232c coordinator
+sec/prose-2 fabcd0a5810cb315 coordinator
+sec/prose-3 c7313ecb124d551e coordinator
+sec/prose-4 22e228f02fb7045e coordinator
+sec/prose-5 26d854c8d3053cab coordinator
+sec/requirement-1 b84a95c268182ca0 coordinator
+view-transition-class-prop/prose-1 b0e693517c1161bc coordinator
+view-transition-class-prop/requirement-1 2e1b7b707cc04b9d coordinator
+view-transition-rule/prose-1 5ff39574884683fc coordinator
+view-transition-rule/requirement-1 2b518cbffb621259 coordinator
+view-transitions-extension-types/prose-1 adae2809510859c0 coordinator

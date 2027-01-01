@@ -1,0 +1,28 @@
+# Who has read what this text says and what it is read as, beside the one who wrote it: the unit, a number for both, and the lane.
+# `notation web agree <lane> <text> <unit> …` writes it. When a number changes, somebody has to read the unit again.
+contain-property/prose-1 e2449f2c566a3264 coordinator
+contain-property/prose-2 7441f726095614df coordinator
+containment 647f1855540d9679 coordinator
+containment-layout/prose-1 20c486de354ee6ee coordinator
+containment-paint/prose-4 dcf1123a8e685000 coordinator
+containment-size/prose-1 3438d8df45262ae7 coordinator
+containment-types/prose-1 3d20c481b1fd6eb3 coordinator
+content-visibility-auto-state-changed/prose-2 041833f977d79bb0 coordinator
+content-visibility-auto-state-changed/prose-4 3ecad9b01f038e0a coordinator
+content-visibility-auto-state-changed/prose-5 c66e911ebd1ff9aa coordinator
+content-visibility-auto-state-changed/requirement-1 ba0e27fa968c396c coordinator
+content-visibility/prose-1 c8aad4ea33a1d188 coordinator
+content-visibility/requirement-3 b932cb3fce23d015 coordinator
+interaction/prose-1 42d180dd3ec15985 coordinator
+intro/prose-1 29a2d747d1f00891 coordinator
+intro/prose-2 cf9df2903f231e40 coordinator
+intro/prose-3 d168df5dbb8e769f coordinator
+intro/requirement-1 f1c5f9bf9bc0fec3 coordinator
+paint-containment 4bc0046b79565997 coordinator
+paint-containment-box 4bc0046b79565997 coordinator
+privacy/prose-1 f55471177e46c5ec coordinator
+security/prose-1 22b629cc5753e6fc coordinator
+security/prose-2 ad7dbee64780fd97 coordinator
+style-containment 0afb7755079e0b83 coordinator
+values/prose-1 67380fab89050497 coordinator
+values/requirement-1 4d93e07f5318b745 coordinator
