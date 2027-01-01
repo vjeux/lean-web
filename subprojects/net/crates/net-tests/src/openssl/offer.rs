@@ -1,7 +1,5 @@
 //! One offer of TLS, with a version and a suite: what the client here says to it, and what Node's own client and server come to with it. For what Node does and no text here lets one do.
 
-use std::path::Path;
-
 use anyhow::{Context as _, Result, bail, ensure};
 use serde_json::{Value, json};
 
@@ -113,10 +111,6 @@ pub fn lines<E: From<anyhow::Error>>(
         Some(own) => format!("offers nothing: {}", own["why"].as_str().unwrap_or("it says nothing more")),
         None => "offers it".to_string(),
     }])
-}
-
-pub fn node(directory: &Path) -> Result<Side> {
-    Side::node(directory, include_str!("node.js"))
 }
 
 /// What Node's client and its server come to.

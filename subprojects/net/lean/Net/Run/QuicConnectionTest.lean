@@ -144,6 +144,23 @@ def answers_about_early_data : Bool :=
 
 #guard answers_about_early_data
 
+/-- spec 069 FR9, FR21: a ticket and a token are for the version of their connection only: a client that begins with the other one sends neither, and a server that gets them all the same takes none of both (RFC 9369, 5). The ClientHello says the age of a ticket in milliseconds (RFC 9846, 4.3.11.1). -/
+def answers_about_versions_of_tickets : Bool :=
+  let speaks (version : Nat) : List (String × Json) := [numbers "speaks" [version, if version = 1 then 0x6b3343cf else 1], number "version" version, yes "again"]
+  let before := connected (speaks 1) (speaks 1)
+  let before := { before with ours := [], theirs := [], now := 5000000 }
+  let isResumed (own : Both) : Bool := own.client.connection.any fun own => match own.handshake.engine with | .client tls => tls.chosen.isSome | _ => false
+  let isKnown (own : Both) : Bool := own.client.connection.any (!·.token.isEmpty)
+  let (same, other) := (connected (speaks 1) (speaks 1) before, connected (speaks 0x6b3343cf) (speaks 0x6b3343cf) before)
+  -- The same with a ticket and a token that the client has under the wrong version.
+  let lies := { before with client := { before.client with memory := { before.client.memory with tickets := before.client.memory.tickets.map ({ · with version := 0x6b3343cf }), tokens := before.client.memory.tokens.map ({ · with version := 0x6b3343cf }) } } }
+  let refused := connected (speaks 0x6b3343cf) (yes "retries" :: speaks 0x6b3343cf) lies
+  let ages := before.client.memory.tickets.map fun one => one.ticket.obfuscatedAge (one.age 5001000)
+  let sent := match same.client.connection.map (·.handshake.engine) with | some (.client tls) => tls.psks.map fun (ticket, age) => ticket.obfuscatedAge age | _ => []
+  before.client.memory.tickets.length == 1 && isResumed same && isKnown same && sent == ages && ages.all (· ≠ 0) && !isResumed other && !isKnown other && !isResumed refused && refused.client.connection.any (·.retrySource.isSome)
+
+#guard answers_about_versions_of_tickets
+
 /-- spec 069 FR9, FR21: a client goes over another path, and its server follows; before the handshake is done it may not (RFC 9000, 9). -/
 def answers_about_paths : Bool :=
   let own := connected
@@ -152,5 +169,30 @@ def answers_about_paths : Bool :=
   (namesIn moved.ours).contains "moved" && (namesIn moved.theirs).contains "moved" && last moved.ours "path" == some (ofNat 1) && last tooEarly.ours "error" == some (.str "mayNotMove")
 
 #guard answers_about_paths
+
+/-- spec 069 FR9, FR21: both ends can be told what an endpoint may choose, each by its name; a name that nobody knows is refused (RFC 9000, 17.4, 13.2 and 21.4). -/
+def answers_about_choices : Bool :=
+  let choices (all : List (String × Json)) : List (String × Json) := [("choices", .obj all)]
+  let own := let few := choices [number "every" 1, number "skipsOneIn" 0, ("spins", .bool false), ("hurries", .bool false), number "most" 2]; connected few few
+  let asked := (own.ask false [text "do" "about"]).ask true [text "do" "about"]
+  let refused (fields : List (String × Json)) : Bool := (askQuicConnection {} (.obj (choices [number "odd" 1] ++ fields))) matches .error _
+  own.client.connection.any (fun own => own.choices.acks.every == 1 && own.choices.skipsOneIn == 0 && !own.choices.paths.spins && !own.choices.hurries && own.theirs.all.length == 2) &&
+    own.server.connection.any (fun own => own.choices.acks.every == 1 && !own.choices.paths.spins) && last asked.ours "protocol" == some (.str "h3") && last asked.ours "suite" == last asked.theirs "suite" &&
+    last asked.theirs "isResumed" == some (.bool false) && refused begins && refused serves
+
+#guard answers_about_choices
+
+/-- spec 069 FR9, FR21: an end that `shows` says what is in each datagram, as the text has it, and one that doesn't says nothing of it. -/
+def answers_that_show_datagrams : Bool :=
+  let shown (said : List Json) : List (List String) := (said.flatMap fun one => ((one.field? "shown").bind (·.arr?)).getD []).filterMap fun one => (one.arr?).map (·.filterMap Json.str?)
+  let own := (connected [yes "shows"] [yes "shows"]).ask false [text "do" "close", number "code" 7, yes "isApplications"]
+  let (ours, theirs) := (shown own.ours, shown own.theirs)
+  let begins (lines : List (List String)) (place : Nat) (way : String) (packets : List String) : Bool :=
+    lines[place]?.any fun line => line.head? == some way && line.length = packets.length + 1 && ((line.drop 1).zip packets).all fun (packet, start) => start.isPrefixOf packet
+  begins ours 0 "out" ["Initial 0: CRYPTO 0+"] && begins theirs 0 "in" ["Initial 0: CRYPTO 0+"] && begins theirs 1 "out" ["Initial 0: ACK 0 after 0, CRYPTO 0+90", "Handshake 0: CRYPTO 0+"] &&
+    begins ours 1 "in" ["Initial 0: ACK 0 after 0, CRYPTO 0+90", "Handshake of "] && ours.getLast? == some ["out", "1-RTT 3: CONNECTION_CLOSE 7 of the application"] && theirs.getLast? == some ["in", "1-RTT 3: CONNECTION_CLOSE 7 of the application"] &&
+    (shown (connected).ours).isEmpty
+
+#guard answers_that_show_datagrams
 
 end Net.Run.QuicConnectionTest

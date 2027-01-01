@@ -121,9 +121,10 @@ structure Path where
   validation : Validation := .unknown
   /-- The challenges that went out and nobody answered yet. -/
   challenges : List Challenge := []
-  /-- When the next challenge has to go out, and how many did. -/
+  /-- When the next challenge has to go out, how many did, and how long the first one waits for its answer (`Path.prove`). -/
   challengeAt : Option Nat := none
   challenged : Nat := 0
+  patience : Nat := (RoundTrips.start).probe
   /-- What the peer wants back. -/
   responses : List Bytes := []
   /-- How many bytes came from there, and how many went out: "This limit on the size of responses is known as the anti-amplification limit" (RFC 9000, 8). -/
@@ -168,15 +169,17 @@ def free (own : Path) (now : Nat) : Path :=
 def prove (own : Path) (probe now : Nat) : Path :=
   match own.validation with
   | .waiting _ => own
-  | _ => { own with validation := .waiting (now + 3 * max probe (RoundTrips.start).probe), challenges := [], challengeAt := some now, challenged := 0 }
+  | _ =>
+    let patience := max probe (RoundTrips.start).probe
+    { own with validation := .waiting (now + 3 * patience), challenges := [], challengeAt := some now, challenged := 0, patience }
 
 /-- Another PATH_CHALLENGE with this data, in a datagram of so many bytes, and when to send the next one: "An endpoint MAY send multiple PATH_CHALLENGE frames to guard against packet loss" (RFC 9000, 8.2.1), "The endpoint MUST use unpredictable data in every PATH_CHALLENGE frame so that it can associate the peer's response with the corresponding PATH_CHALLENGE" (RFC 9000, 8.2.1), and "PATH_CHALLENGE
 frames include a different payload each time they are sent" (RFC 9000, 13.3).
 
 "An endpoint might set a separate timer when a PATH_CHALLENGE is sent, which is canceled if the corresponding PATH_RESPONSE is received. If the timer fires before the PATH_RESPONSE is received, the endpoint might send a new PATH_CHALLENGE and restart the timer for a longer period of time. This timer SHOULD be set as described in Section 6.2.1 of [QUIC-RECOVERY] and MUST NOT be more aggressive" (RFC 9000, 9.4): so it is
-the time of a probe, twice as long each time. "An endpoint SHOULD NOT probe a new path with packets containing a PATH_CHALLENGE frame more frequently than it would send an Initial packet" (RFC 9000, 8.2.1), which goes out again after the same time. -/
+the time of a probe, as long as for the proof itself (`Path.prove`), and twice as long each time. "An endpoint SHOULD NOT probe a new path with packets containing a PATH_CHALLENGE frame more frequently than it would send an Initial packet" (RFC 9000, 8.2.1), which goes out again after the same time. -/
 def challenge (own : Path) (data : Bytes) (size now : Nat) : Path :=
-  { own with challenges := own.challenges ++ [{ data, size, sentAt := now }], challenged := own.challenged + 1, challengeAt := some (now + (RoundTrips.start).probe * 2 ^ own.challenged) }
+  { own with challenges := own.challenges ++ [{ data, size, sentAt := now }], challenged := own.challenged + 1, challengeAt := some (now + own.patience * 2 ^ own.challenged) }
 
 /-- The peer wants an answer: "On receiving a PATH_CHALLENGE frame, an endpoint MUST respond by echoing the data contained in the PATH_CHALLENGE frame in a PATH_RESPONSE frame. An endpoint MUST NOT delay transmission of a packet containing a PATH_RESPONSE frame unless constrained by congestion control" (RFC 9000, 8.2.2). "A PATH_RESPONSE frame MUST be sent on the network path where the PATH_CHALLENGE frame was
 received" (RFC 9000, 8.2.2), so the path has them. Nobody can make us keep more than 8. -/
@@ -246,14 +249,15 @@ def add (own : Paths) (id : Nat) (isFree : Bool) (random : UInt8) : Paths :=
 /-- A PATH_RESPONSE came, on any path: "Path validation succeeds when a PATH_RESPONSE frame is received that contains the data that was sent in a previous PATH_CHALLENGE frame. A PATH_RESPONSE frame received on any network path validates the path on which the PATH_CHALLENGE was sent" (RFC 9000, 8.2.3). "This requirement MUST NOT be enforced by the endpoint that initiates path validation, as that would enable an attack on migration; see
 Section 9.3.3" (RFC 9000, 8.2.2). Which path that proves, and how long the answer took, or the code of an error.
 
-When its challenge had too few bytes, another one follows: "To ensure that the path MTU is large enough, the endpoint MUST perform a second path validation by sending a PATH_CHALLENGE frame in a datagram of at least 1200 bytes" (RFC 9000, 8.2.1), "However, the endpoint MUST initiate another path validation with an expanded datagram to verify that the path supports the required MTU" (RFC 9000, 8.2.3). -/
+When its challenge had too few bytes, another one follows: "To ensure that the path MTU is large enough, the endpoint MUST perform a second path validation by sending a PATH_CHALLENGE frame in a datagram of at least 1200 bytes" (RFC 9000, 8.2.1), "However, the endpoint MUST initiate another path validation with an expanded datagram to verify that the path supports the required MTU" (RFC 9000, 8.2.3). By then it is known how long an answer takes there, and the second proof has the time of a probe that follows from that, where it is longer. -/
 def respond (own : Paths) (data : Bytes) (probe now : Nat) : Except Nat (Option (Nat × Nat) × Paths) :=
   match own.all.findSome? fun path => (path.challenges.find? (·.data == data)).map (path, ·) with
   | none => if own.choices.refusesWrongResponses then .error ErrorCode.PROTOCOL_VIOLATION else .ok (none, own)
   | some (path, challenge) =>
     let isWide := path.isWide || leastDatagram ≤ challenge.size
     let proved := { path.free now with challenges := [], isWide }
-    .ok (some (path.id, now - challenge.sentAt), own.update path.id fun _ => if isWide then proved else proved.prove probe now)
+    let took := now - challenge.sentAt
+    .ok (some (path.id, took), own.update path.id fun _ => if isWide then proved else proved.prove (max probe (RoundTrips.start took).probe) now)
 
 /-- The peer sends from another place now, `id`, and packets go there: "Receiving a packet from a new peer address containing a non-probing frame indicates that the peer has migrated to that address" (RFC 9000, 9.3). "If the recipient permits the migration, it MUST send subsequent packets to the new peer address and MUST initiate path validation (Section 8.2) to verify the peer's ownership of the address if validation is not already underway" (RFC 9000, 9.3).
 

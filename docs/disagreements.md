@@ -662,6 +662,41 @@ What verifiers of RSASSA-PKCS1-v1_5 do with a DigestInfo that the texts allow an
 |---|---|---|---|
 | – | “implementations MUST accept both without parameters and with NULL parameters” (RFC 5246 §4.7; RFC 8017 §B.1 and RFC 4055 §2.1 say the same of the SHA functions). The steps of RFC 8017 §8.2.2, which Web Crypto refers to, compare with the encoding that has NULL | all refuse a signature whose DigestInfo has no parameters, as those steps do. Here `Crypto.Rsa.pkcs1Verify` has both rules, `takesAbsent` | |
 
+## RFC 9000, QUIC
+
+What OpenSSL's QUIC does otherwise, as Node 26.15.1 has it (OpenSSL 3.5.10). Node itself offers none of it: it was asked as a library, for `cargo xtask differential net/quic`, whose connections go on beside each of these. Seen on Jan 1 2027, there and with packets written by hand.
+
+| Case | What the text says | What it does | Not yet here |
+|---|---|---|---|
+| – | an error that makes a connection unusable has to be told with a CONNECTION_CLOSE frame (§11.1) | its server tells none when there is no cipher suite, no group or no protocol that both ends have: it acknowledges the client's packet, and the client waits until its own time is over | |
+| – | a RESET_STREAM frame is sent until it is acknowledged, or all data of the stream is (§13.3) | one that was lost never goes out again, so that the other end waits for the stream as long as the connection lasts | |
+| – | an endpoint that is closing answers packets with its CONNECTION_CLOSE (§10.2.1) | nothing answers them, and when the first one was lost the other end never hears of the end | |
+| – | as long as the handshake isn't confirmed, an endpoint should say its end in a Handshake packet and in a 1-RTT packet (§10.2.3) | its client does it in a Handshake packet alone. A server whose handshake is confirmed has no keys for that any more and never hears of the end | |
+| – | an endpoint that can't go on for the limits of its peer should say so with DATA_BLOCKED, STREAM_DATA_BLOCKED or STREAMS_BLOCKED (§4.1, §4.6, §19.12 to §19.14) | it never sends one of them | |
+
+## RFC 9001, TLS in QUIC
+
+The same OpenSSL, on the same day.
+
+| Case | What the text says | What it does | Not yet here |
+|---|---|---|---|
+| – | nobody changes keys for a second time before a packet under the first new ones is acknowledged (§6.1) | it does when its application asks for that | |
+| – | a peer that changes its keys twice without waiting for an acknowledgment may be refused (§6.2) | it also refuses one that only follows a second change of its own, as long as it hasn't acknowledged the packet with which the first change began. It may never do that: its ACK frames have three ranges at most, and what came before is left out | |
+| – | the client takes the server's new keys; that the handshake has to be confirmed first is a rule for whoever changes them (§6, §6.1) | its client refuses them as long as it hasn't seen the HANDSHAKE_DONE frame, which may have been lost | |
+| – | a packet under old keys with a higher number than one under new keys is an error (§6.4) | it is passed over | |
+
+| – | a handshake without transport parameters ends with the alert *missing_extension*, 0x016d (§8.2) | it ends with TRANSPORT_PARAMETER_ERROR | |
+
+## RFC 9002, losses and congestion in QUIC
+
+The same OpenSSL, on the same day, asked for its loss detection and its congestion controller alone.
+
+| Case | What the text says | What it does | Not yet here |
+|---|---|---|---|
+| – | the first window has ten datagrams, up to 14,720 bytes or two datagrams (§7.2) | 12,000 bytes, whatever the size of a datagram is | |
+| – | when all packets of a long time were lost, the window shrinks to two datagrams (§7.6) | it is halved, as after any loss | |
+| – | a packet that waited here for its keys should have that time taken off its round trip until the handshake is confirmed (§5.3) | it counts | |
+
 ## RFC 7517 and RFC 7518, JSON Web Keys
 
 What `crypto.createPublicKey`, `createPrivateKey` and `createSecretKey` of Node 26.15.1 (OpenSSL 3.5.10) do with keys of the format `jwk`. Seen on Jan 1 2027, in 1,057 keys: one of each of 33 kinds as Node writes it, the same changed in one place, and some on other curves. On 553 both answer the same; the keys are random, so that another run has some more or less. Nobody has looked at Web Crypto yet, which asks for more than these functions.

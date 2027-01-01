@@ -14,8 +14,10 @@ use anyhow::Result;
 use crate::compare::{Comparison, Options};
 use crate::random::Random;
 use case::{Case, NEW, OLD};
+pub use case::{GROUPS, SCHEMES};
 pub use hello::Greeting;
-pub use offer::{Offer, lines, lines_there, node};
+pub use offer::{Offer, lines, lines_there};
+pub use sides::theirs as node;
 use sides::{Connection, Event, Ran, Reference, Sides, show};
 
 pub struct OpenSsl(Sides);

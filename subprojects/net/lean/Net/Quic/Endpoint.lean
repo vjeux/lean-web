@@ -101,17 +101,37 @@ structure KnownToken where
   greases : Bool := false
 deriving DecidableEq, Repr
 
-/-- What a client does with its tokens. -/
+/-- A ticket of TLS with what belongs to it, for the client that got it and for the server that gave it. -/
+structure KnownTicket where
+  ticket : Tls13.PreShared
+  /-- The version of its connection: "After compatible version negotiation, any resulting session ticket maps to the negotiated version rather than the original one" (RFC 9369, 5). -/
+  version : Nat
+  /-- When it came or went out, in microseconds. -/
+  came : Nat
+  /-- What the server had said of itself there, which counts for early data (`Connection.Before.parameters`). -/
+  parameters : Parameters := {}
+deriving DecidableEq, Repr
+
+/-- How old it is in milliseconds, as TLS counts that. -/
+def KnownTicket.age (own : KnownTicket) (now : Nat) : Nat :=
+  (now - own.came) / 1000
+
+/-- Whether it is still good for a connection that begins with this version: "Servers MUST validate the originating version of any session ticket or token and not accept one issued from a different version" (RFC 9369, 5), and a client doesn't send such a one. -/
+def KnownTicket.isFor (own : KnownTicket) (version : Version) (now : Nat) : Bool :=
+  own.version = version.number && own.ticket.isAlive (own.age now)
+
+/-- What a client does with its tokens and tickets. -/
 structure MemoryChoices where
   /-- Whether a token goes only to the address that it came from: "Request forgery attacks that rely on the Token field can be avoided if clients send an empty Token field when the server address has changed from when the NEW_TOKEN frame was received" (RFC 9000, 21.5.2). "However, not including a Token field could adversely affect performance" (RFC 9000, 21.5.2). -/
   sameAddress : Bool := false
   most : Nat := 64
 deriving DecidableEq, Repr
 
-/-- The tokens that a client has, the newest first. -/
+/-- The tokens and the tickets that a client has, the newest first. -/
 structure Memory where
   choices : MemoryChoices := {}
   tokens : List KnownToken := []
+  tickets : List KnownTicket := []
 deriving DecidableEq, Repr
 
 namespace Memory
@@ -132,6 +152,16 @@ def take (own : Memory) (server address : Bytes) (version : Version) (now : Nat)
   match own.tokens.find? isFor with
   | none => (none, own)
   | some one => (some (one.token, one.greases && now < one.came + 604800 * 1000000), { own with tokens := own.tokens.erase one })
+
+def keepTicket (own : Memory) (one : KnownTicket) : Memory :=
+  { own with tickets := (one :: own.tickets).take own.choices.most }
+
+/-- The newest ticket for a connection to this server that begins with this version, which is taken out, for "Clients SHOULD NOT reuse tickets as that allows entities other than the server to correlate connections" (see RFC 9001, 4.5). Those whose time is over are forgotten, and so is a key whose server has signed more than `most` milliseconds ago, as in `Tls13.takeTicket`. -/
+def takeTicket (own : Memory) (server : Option Bytes) (version : Version) (now : Nat) (most : Nat := 604800000) : Option KnownTicket × Memory :=
+  let alive := own.tickets.filter fun one => one.ticket.isAlive (one.age now) && now / 1000 - one.ticket.signedAt ≤ most
+  match alive.find? fun one => one.isFor version now && one.ticket.isForServer server true false with
+  | none => (none, { own with tickets := alive })
+  | some one => (some one, { own with tickets := alive.erase one })
 
 end Memory
 

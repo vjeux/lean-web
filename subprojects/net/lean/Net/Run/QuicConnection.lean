@@ -1,6 +1,7 @@
 import Net.Quic.Endpoint
 import Net.Run.Quic
 import Net.Run.QuicRecovery
+import Net.Run.QuicShown
 import Net.Run.TlsServer
 
 /-!
@@ -13,12 +14,13 @@ import Net.Run.TlsServer
 - `server` says what a server is, as `serve` in `Net.Run.TlsServer`, with `speaks`, `parameters`, `source` and `choices`; with `retries` it wants to see each address first. It begins with the first datagram that comes.
 - `receive` has the `bytes` of a datagram from an `address`, on a `path`, 0 when nothing is said, with a `mark`, `none`, `ect0`, `ect1` or `ce`. One for no connection can have an answer too: a Retry packet, a Version Negotiation packet, or a stateless reset.
 - `expire` says only that it is `now`.
+- A client or a server that `shows` says with each answer what is in the datagrams that came and go out, as `shown` (`Net.Run.QuicShown`).
 - `open` opens a stream, for one direction when it `isOneWay`; `write` has the `bytes` for the stream `id`, and whether that `isEnd`; `read` reads at most `most` bytes; `abort` and `stop` give up sending or reading with a `code`.
 - `datagram` sends `bytes` that may be lost, with an `urgency` and until a time if there is one, `until`; `ping` asks whether the peer is there; `renew` takes new keys; `change` takes another connection ID.
 - `close` ends the connection with a `code`, of an application with `isApplications`, and a `reason`.
 - `move` tries a `path`, which `isPreferred` when its address is the one of `preferred`, and goes there with `isGoal`; `preferred` gives that address, for IPv6 with `isIPv6`, and for a server on this machine with `isLocal`; `tooLarge` has an ICMP message, the `size` and what it has `quoted`, and `tooNarrow` says that not even 1,200 bytes go over a `path`.
 - `flow` gives the label of an IPv6 flow for a `path` between a `here` and a `there`; `mayConnect` asks whether a client may go to an `address`, which another one has named with `wasElsewhere`.
-- `about` shows the version, the protocol, the path in use, how large datagrams are, and how much is on its way.
+- `about` shows the version, the protocol, the cipher suite, whether the connection goes on with a ticket, the path in use, how large datagrams are, and how much is on its way.
 -/
 
 namespace Net.Run
@@ -41,9 +43,11 @@ structure QuicEnd where
   seed : Bytes := .empty
   draws : Nat := 0
   now : Nat := 0
-  /-- Each ticket with when it came, in microseconds, and what the server had said of itself. -/
-  tickets : List (Tls13.PreShared × Nat × Parameters) := []
+  /-- The tokens and tickets of a client, and for a server the tickets that it gave. -/
   memory : Memory := {}
+  /-- Whether each datagram is shown, and what there is to show. -/
+  shows : Bool := false
+  shown : List Json := []
 
 /-- Other random bytes than those before. -/
 def QuicEnd.draw (own : QuicEnd) : QuicEnd × (String → Nat → Bytes) :=
@@ -70,6 +74,11 @@ def connectionChoices (r : Json) : Except String ConnectionChoices := do
     recovery := { initialRtt := ← number "initialRtt" own.recovery.initialRtt }
     mostStored := ← number "mostStored" own.mostStored, confirmsByAck := ← flag r "confirmsByAck" own.confirmsByAck, keepsAlive := ← nat? r "keepsAlive", skipsOneIn := ← number "skipsOneIn" own.skipsOneIn
     mostUseless := ← number "mostUseless" own.mostUseless, hurries := ← flag r "hurries" own.hurries, greasesBit := ← flag r "greasesBit" own.greasesBit, mostDatagrams := ← number "mostDatagrams" own.mostDatagrams }
+
+/-- The same line for who reads what TLS needs, where `choices` are those of TLS 1.2, which nobody has here. -/
+def withoutChoices : Json → Json
+  | .obj fields => .obj (fields.filter (·.1 ≠ "choices"))
+  | other => other
 
 /-! ## Events -/
 
@@ -98,14 +107,14 @@ def eventIn : ConnectionEvent → Option Json
   | .moved path => some (.obj [("is", .str "moved"), ("path", ofNat path)])
   | .ended why => some (.obj (("is", .str "ended") :: endingIn why))
 
-/-- What a server has for a client: its certificates for that name, and the tickets that it gave. -/
-def QuicEnd.stock (own : QuicEnd) (told : ToldServer) (greeting : Tls13.Greeting) : QuicEnd × Tls13.Stock × Tls13.Chance.OfServer :=
+/-- What a server has for a client whose connection begins with this version: its certificates for that name, and the tickets that it gave. -/
+def QuicEnd.stock (own : QuicEnd) (told : ToldServer) (version : Version) (greeting : Tls13.Greeting) : QuicEnd × Tls13.Stock × Tls13.Chance.OfServer :=
   let (own, bytes) := own.draw
   let (keys, usesName, knowsName) := told.keysFor greeting.serverName
-  let known := (greeting.keys.identities.zipIdx).filterMap fun (one, place) => (own.tickets.find? fun (ticket, came, _) => ticket.identity == one.identity && ticket.isAlive ((own.now - came) / 1000)).map fun (ticket, _) => (place, ticket)
+  let known := (greeting.keys.identities.zipIdx).filterMap fun (one, place) => (own.memory.tickets.find? fun known => known.ticket.identity == one.identity && known.isFor version own.now).map fun known => (place, known.ticket)
   (own, { protocols := told.protocols, certificates := keys.map (·.candidate bytes), usesName, knowsName, known, isFresh := told.mostEarly ≠ 0, wish := told.wish }, serverChance bytes)
 
-/-- A token of a server, by which it knows an address again: "For this design to work, the token MUST be covered by integrity protection against modification or falsification by clients. Without integrity protection, malicious clients could generate or guess values for tokens that would be accepted by the server" (RFC 9000, 8.1.4). Its first byte says which kind it is: "A token sent in a NEW_TOKEN frame or a Retry packet MUST be constructed in a way that allows the server to identify how it was provided to a client" (RFC 9000, 8.1.1). One of a Retry packet, 0, has the first ID of the client, and one of a NEW_TOKEN frame, 1, the time. -/
+/-- A token of a server, by which it knows an address again: "For this design to work, the token MUST be covered by integrity protection against modification or falsification by clients. Without integrity protection, malicious clients could generate or guess values for tokens that would be accepted by the server" (RFC 9000, 8.1.4). Its first byte says which kind it is: "A token sent in a NEW_TOKEN frame or a Retry packet MUST be constructed in a way that allows the server to identify how it was provided to a client" (RFC 9000, 8.1.1). One of a Retry packet, 0, has the first ID of the client, and one of a NEW_TOKEN frame, 1, the time and the version (see RFC 9369, 5). -/
 def QuicEnd.token (own : QuicEnd) (kind : UInt8) (what : Bytes) : Bytes :=
   let front := ⟨#[kind]⟩ ++ what
   front ++ (Crypto.hmac Crypto.Hash.sha256 (drawn own.seed "tokens" 32) (own.address ++ front)).extract 0 16
@@ -120,7 +129,7 @@ def QuicEnd.saidBy (own : QuicEnd) (token : Bytes) : Option (UInt8 × Bytes) := 
 /-- Do what follows from an event: say of certificates what they are, answer a client, and keep what is for the next connection. -/
 def QuicEnd.take (own : QuicEnd) (connection : Quic.Connection) : ConnectionEvent → QuicEnd × Option (Quic.Connection × List ConnectionEvent)
   | .handshake (.greeted greeting) => match own.serving with
-    | some told => let (own, stock, chance) := own.stock told greeting; (own, some (connection.answer stock chance own.now))
+    | some told => let (own, stock, chance) := own.stock told connection.handshake.original greeting; (own, some (connection.answer stock chance own.now))
     | none => (own, none)
   | .handshake (.certificate chain) =>
     let chain := certificatesOf chain
@@ -128,12 +137,12 @@ def QuicEnd.take (own : QuicEnd) (connection : Quic.Connection) : ConnectionEven
   | .handshake (.wanted request) =>
     let (own, bytes) := own.draw
     (own, some (connection.identified (Tls13.Identity.of request (own.told.own.map (·.candidate bytes))) own.now))
-  | .handshake (.ticket ticket) => ({ own with tickets := (ticket, own.now, connection.theirParameters.getD {}) :: own.tickets }, none)
+  | .handshake (.ticket ticket) => ({ own with memory := own.memory.keepTicket { ticket, version := connection.handshake.version.number, came := own.now, parameters := connection.theirParameters.getD {} } }, none)
   | .handshake .complete => match own.serving with
     | some told =>
       let (own, bytes) := own.draw
       let (identity, ageAdd) := ticketChance bytes 0
-      let connection := connection.giveToken (own.token 1 (Crypto.ofNatBE 8 own.now))
+      let connection := connection.giveToken (own.token 1 (Crypto.ofNatBE 8 own.now ++ Crypto.ofNatBE 4 connection.handshake.version.number))
       (own, some (if told.service.tickets = 0 then (connection, []) else connection.giveTicket identity ageAdd told.lifetime (told.mostEarly ≠ 0) own.now))
     | none => (own, none)
   | .token token =>
@@ -158,6 +167,10 @@ def markName (own : Codepoint) : String := ((codepoints.find? (·.2 == own)).map
 def datagramIn (path : Nat) (bytes : Bytes) (mark : Codepoint) : Json :=
   .obj [("path", ofNat path), ("bytes", .ofHex bytes), ("mark", .str (markName mark))]
 
+/-- A datagram that came or goes out, when somebody wants to see it. -/
+def QuicEnd.see (own : QuicEnd) (way : String) (packets : Unit → List String) : QuicEnd :=
+  if own.shows then { own with shown := own.shown ++ [.arr (.str way :: (packets ()).map .str)] } else own
+
 /-- All that has to go out now, and more connection IDs for the peer before. The tokens of their resets come from one key (`resetToken`). -/
 def QuicEnd.flush : Nat → QuicEnd → List Json → QuicEnd × List Json
   | 0, own, out => (own, out)
@@ -173,13 +186,14 @@ def QuicEnd.flush : Nat → QuicEnd → List Json → QuicEnd × List Json
       let own := { own with places := more.2 }
       match more.1.next (bytes "next" 11) own.now with
       | none => ({ own with connection := some more.1.rest }, out)
-      | some (datagram, connection) => flush fuel { own with connection := some connection } (out ++ [datagramIn datagram.path datagram.bytes datagram.codepoint])
+      | some (datagram, connection) => flush fuel ({ own with connection := some connection }.see "out" fun _ => wentOut more.1 connection datagram) (out ++ [datagramIn datagram.path datagram.bytes datagram.codepoint])
 
 /-- The answer to a line: what goes out, what happened, and when to come back. -/
 def QuicEnd.said (own : QuicEnd) (events : List ConnectionEvent) (more : List (String × Json) := []) : Json × QuicEnd :=
   let (own, out) := own.flush 200 []
   let deadline := own.connection.bind (·.deadline)
-  (.obj ([("out", .arr out), ("events", .arr (events.filterMap eventIn)), ("deadline", ofOption ofNat deadline)] ++ more), own)
+  let shown := if own.shows then [("shown", .arr own.shown)] else []
+  (.obj ([("out", .arr out), ("events", .arr (events.filterMap eventIn)), ("deadline", ofOption ofNat deadline)] ++ shown ++ more), { own with shown := [] })
 
 /-- A step of the connection, with all that follows. -/
 def QuicEnd.stepped (own : QuicEnd) (step : Quic.Connection × List ConnectionEvent) (more : List (String × Json) := []) : Json × QuicEnd :=
@@ -189,25 +203,25 @@ def QuicEnd.stepped (own : QuicEnd) (step : Quic.Connection × List ConnectionEv
 /-- A client begins, with what it keeps of its server. -/
 def QuicEnd.connect (own : QuicEnd) (r : Json) : Except String (Json × QuicEnd) := do
   let (isAgain, hasEarly) := (← flag r "again", ← flag r "early")
-  let (told, choices) := (← readTold r, ← connectionChoices r)
+  let (told, choices) := (← readTold (withoutChoices r), ← connectionChoices r)
   let (destination, source) := (← digits r "destination", ← digits r "source")
   let address := (← digits? r "address").getD .empty
   let version ← quicVersion ((← nat? r "version").getD (Version.firstOf choices.versions).number)
   let parameters ← parametersFrom r "parameters" false
   let some places := ({ idSize := source.size } : Places).add source address 0 | throw "`source` is no connection ID"
   let own := { own with
-    told, serving := none, choices, parameters, source, address, places, seed := ← digits r "seed", draws := 0
-    tickets := if isAgain then own.tickets else [], memory := if isAgain then own.memory else {} }
+    told, serving := none, choices, parameters, source, address, places, seed := ← digits r "seed", draws := 0, shows := ← flag r "shows", shown := []
+    memory := if isAgain then own.memory else {} }
   let (own, bytes) := own.draw
   let (offer, random) := (told.offer.greased (told.greases.zip ((bytes "nothing" told.greases.length).toList)), bytes "random" 33)
   let share (what : String) (group : NamedGroup) : Bytes := bytes s!"{what} {group.value}" (Tls13.randomSize true group)
   let chance : Tls13.Chance := { random := random.extract 0 32, session := .empty, share := share "share", later := share "later" }
-  let ticket := own.tickets.head?
-  let (token, memory) := own.memory.take (told.offer.serverName.getD .empty) address version own.now
+  let (ticket, memory) := own.memory.takeTicket told.offer.serverName version own.now
+  let (token, memory) := memory.take (told.offer.serverName.getD .empty) address version own.now
   let before : Quic.Connection.Before := {
-    psks := (ticket.map fun (ticket, came, _) => (ticket, (own.now - came) / 1000000)).toList, hasEarly := hasEarly && ticket.any (·.1.mostEarly = 0xffffffff)
-    parameters := ticket.map (·.2.2), token := (token.map (·.1)).getD .empty, canGrease := token.any (·.2), hasReacted := ← flag r "isAfterNegotiation" }
-  let own := { own with memory, tickets := own.tickets.drop 1 }
+    psks := (ticket.map fun one => (one.ticket, one.age own.now)).toList, hasEarly := hasEarly && ticket.any (·.ticket.mostEarly = 0xffffffff)
+    parameters := ticket.map (·.parameters), token := (token.map (·.1)).getD .empty, canGrease := token.any (·.2), hasReacted := ← flag r "isAfterNegotiation" }
+  let own := { own with memory }
   match Quic.Connection.client choices offer parameters destination source version chance random[32]! before [] own.now with
   | some step => return own.stepped step
   | none => return (.obj [("error", .str "noOffer")], { own with connection := none })
@@ -222,7 +236,7 @@ def QuicEnd.accept (own : QuicEnd) (told : ToldServer) (datagram : Bytes) (path 
     | .sealed packet :: _ =>
       let said := own.saidBy packet.token
       let original := said.bind fun (kind, id) => if kind = 0 then some id else none
-      let isValid := original.isSome || said.any fun (kind, time) => kind = 1 && own.now ≤ Crypto.toNatBE time + 86400 * 1000000
+      let isValid := original.isSome || said.any fun (kind, what) => kind = 1 && own.now ≤ Crypto.toNatBE (what.extract 0 8) + 86400 * 1000000 && packet.version.any (·.number = Crypto.toNatBE (what.extract 8 12))
       if packet.kind ≠ .initial || datagram.size < leastDatagram then nothing ((statelessReset (drawn own.seed "resets" 32) datagram (bytes "reset" 30) own.places.idSize).toList.map (datagramIn path · .notEct))
       else if own.retries && !isValid then
         let version := packet.version.getD .one
@@ -234,7 +248,7 @@ def QuicEnd.accept (own : QuicEnd) (told : ToldServer) (datagram : Bytes) (path 
         | none => nothing []
         | some connection =>
           let places := ((own.places.add own.source own.address 0).getD own.places)
-          { own with places := { places with ids := (packet.destination, 0) :: places.ids } }.stepped ((if path = 0 then connection else connection.addPath path 1).receive datagram path mark own.now)
+          ({ own with places := { places with ids := (packet.destination, 0) :: places.ids } }.see "in" fun _ => cameIn connection datagram).stepped ((if path = 0 then connection else connection.addPath path 1).receive datagram path mark own.now)
     | _ => nothing []
 
 /-- The answer to a question about one end of a connection, and what is there behind it. -/
@@ -244,10 +258,10 @@ def askQuicConnection (own : QuicEnd) (r : Json) : Except String (Json × QuicEn
   match what, own.connection with
   | "client", _ => own.connect r
   | "server", _ =>
-    let (told, source) := (← readToldServer r, ← digits r "source")
+    let (told, source) := (← readToldServer (withoutChoices r), ← digits r "source")
     return (.null, { own with
       connection := none, serving := some told, retries := ← flag r "retries", choices := ← connectionChoices r, parameters := ← parametersFrom r "parameters" true, source, places := { idSize := source.size }
-      seed := ← digits r "seed", draws := 0, tickets := if ← flag r "again" then own.tickets else [] })
+      seed := ← digits r "seed", draws := 0, memory := if ← flag r "again" then own.memory else {}, shows := ← flag r "shows", shown := [] })
   | "receive", connection =>
     let (datagram, path, mark) := (← digits r "bytes", (← nat? r "path").getD 0, ← if (r.field? "mark").isSome then oneOf codepoints r "mark" else pure .notEct)
     let own := { own with address := (← digits? r "address").getD own.address }
@@ -258,7 +272,7 @@ def askQuicConnection (own : QuicEnd) (r : Json) : Except String (Json × QuicEn
       if (own.places.find datagram own.address).isNone && !connection.isReset datagram path false then return own.said []
       let (own, bytes) := own.draw
       let connection := if serving.isSome then connection.addPath path (bytes "spin" 1)[0]! else connection
-      return own.stepped (connection.receive datagram path mark own.now)
+      return (own.see "in" fun _ => cameIn connection datagram).stepped (connection.receive datagram path mark own.now)
   | "flow", some connection =>
     let (here, there) := (← digits r "here", ← digits r "there")
     return (ofNat (flowLabel (drawn own.seed "flows" 32) here there ((connection.theirs.on (← nat r "path")).getD .empty)), own)
@@ -291,7 +305,10 @@ def askQuicConnection (own : QuicEnd) (r : Json) : Except String (Json × QuicEn
   | "tooNarrow", some connection => return own.stepped (connection.tooNarrow ((← nat? r "path").getD 0) own.now)
   | "about", some connection =>
     let phases := connection.handshake.application.map fun own => (own.writePhase, own.readPhase)
-    return (.obj [("version", ofNat connection.handshake.version.number), ("path", ofNat connection.paths.active), ("size", ofNat connection.paths.now.sizes.size), ("isComplete", .bool connection.handshake.isComplete),
+    let (protocol, suite, isResumed) := match connection.handshake.engine with
+      | .client tls => (tls.protocol, tls.suite, tls.chosen.isSome)
+      | .server tls => (tls.protocol, tls.suite, tls.chosen.isSome)
+    return (.obj [("version", ofNat connection.handshake.version.number), ("protocol", ofOption .ofBytes protocol), ("suite", ofNat suite.value), ("isResumed", .bool isResumed), ("path", ofNat connection.paths.active), ("size", ofNat connection.paths.now.sizes.size), ("isComplete", .bool connection.handshake.isComplete),
       ("isConfirmed", .bool connection.isConfirmed), ("onTheWay", ofNat connection.recovery.congestion.bytes_in_flight), ("window", ofNat connection.recovery.congestion.congestion_window), ("rtt", ofNat connection.recovery.rtt.smoothed_rtt),
       ("phases", ofOption (fun (write, read) => .arr [ofNat write, ofNat read]) phases)], own)
   | other, _ => throw s!"nothing to do for `{other}`"

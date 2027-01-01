@@ -5,7 +5,8 @@
 //! - `openssl` is that of TLS: its client here against the server that Node has from OpenSSL, and beside Node's own client;
 //! - `http1` is that of HTTP/1.1: its client here beside Node's, and what it sends given to Node's server;
 //! - `messages` is that of its messages alone, requests and responses, which a reader here and Node's own parser take apart;
-//! - `http2` is that of HTTP/2, as the second one.
+//! - `http2` is that of HTTP/2, as the second one;
+//! - `quic` is that of QUIC: its client and its server here, each with the other end that Node has from OpenSSL.
 //!
 //! `net-tests <suite> …` runs a suite, as `cargo xtask conformance net/<suite>` calls it: `profiles` has the cases of `tests/profiles/` about HTTP. `net-tests given --input
 //! node=<directory> <text> <line>` says what Node gives for such a line.
@@ -16,6 +17,7 @@ mod http2;
 mod messages;
 mod openssl;
 mod profiles;
+mod quic;
 mod random;
 mod sides;
 
@@ -31,7 +33,8 @@ fn compared(mut arguments: impl Iterator<Item = String>) -> Result<bool> {
         "http1" => compare::run::<http1::Http1>(&options),
         "messages" => compare::run::<messages::Messages>(&options),
         "http2" => compare::run::<http2::Http2>(&options),
-        _ => bail!("no comparison `{name}`: there are `openssl`, `http1`, `messages` and `http2`"),
+        "quic" => compare::run::<quic::Quic>(&options),
+        _ => bail!("no comparison `{name}`: there are `openssl`, `http1`, `messages`, `http2` and `quic`"),
     }
 }
 

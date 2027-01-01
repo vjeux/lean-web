@@ -136,4 +136,12 @@ def ids_of_paths : Bool :=
 
 #guard ids_of_paths
 
+/-- spec 069 FR9: an ID without a byte serves for every path, and so does the token of a stateless reset that belongs to it; any other ID and its token only count on their own path (RFC 9000, 5.1.1 and 10.3.1). -/
+def ids_without_a_byte : Bool :=
+  let (nameless, named) := (TheirIds.start .empty 2 (some (token 0)), TheirIds.start (id 0) 2 (some (token 0)))
+  [0, 1].all (fun path => nameless.on path == some .empty && nameless.isReset (token 0) path && !nameless.isReset (token 1) path) &&
+    named.on 0 == some (id 0) && named.on 1 == none && named.isReset (token 0) 0 && !named.isReset (token 0) 1 && !(TheirIds.start .empty 2).isReset (Crypto.zeros 16) 0
+
+#guard ids_without_a_byte
+
 end Net.Test.QuicIds

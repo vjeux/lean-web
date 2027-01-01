@@ -721,6 +721,14 @@ def departures_of_node : Bool :=
     stream_identifier := 1, promised_stream_id := 2, end_headers_flag := true
     field_block_fragment := block [(":method", "GET"), (":scheme", scheme), (":authority", "example.org"), (":path", path)] }
   let checks : Leeway := { checksEveryScheme := true }
+  -- Behind our GOAWAY it drops them, but for one on a stream that no client opens.
+  let behind (departs : Departures) (id : Nat) : List Nat := (asked begun "GET" "https://example.org/a" []).elim [9999] fun (own, _, _) =>
+    let frame : Frame := .push_promise { stream_identifier := id, promised_stream_id := 2, end_headers_flag := true, field_block_fragment := block [(":method", "POST")] }
+    (({ own := ((own.tellEnd 0 .empty (some 100)).map (·.1)).getD own, departs } : Stack).receive (fun _ => true) (.ok frame)).2.1.filterMap fun
+      | .goaway frame => some (1000 + frame.error_code)
+      | .rst_stream frame => some frame.error_code
+      | _ => none
+  behind Node.departures2 1 == [] && behind {} 1 != [] && behind Node.departures2 6 == [1001] && behind {} 6 == [1001] &&
   codes {} [promise "x" "b c"] == [8] && codes { toLeeway := checks } [promise "x" "b c"] == [1] &&
     codes { toLeeway := checks } [promise "https" "/a\"b"] == [1] && codes Node.departures2 [promise "x" "b c"] == [1] &&
     codes Node.departures2 [promise "https" "/a\"b"] != [1]

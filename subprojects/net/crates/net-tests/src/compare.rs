@@ -24,6 +24,8 @@ const TRIES: usize = 400;
 pub struct Options {
     pub runner: PathBuf,
     pub node: PathBuf,
+    /// The source of Node, for a comparison that compiles against its headers.
+    pub source: Option<PathBuf>,
     found: PathBuf,
     seed: u64,
     seconds: u64,
@@ -31,14 +33,18 @@ pub struct Options {
 }
 
 pub fn options(mut arguments: impl Iterator<Item = String>) -> Result<Options> {
-    let (mut runner, mut node, mut found) = (None, None, None);
+    let (mut runner, mut node, mut source, mut found) = (None, None, None, None);
     let (mut seed, mut seconds, mut cases) = (0, 30, Vec::new());
     while let Some(argument) = arguments.next() {
         let value = arguments.next().with_context(|| format!("{argument} has no value"))?;
         let number = || value.parse().with_context(|| format!("`{value}` is no number"));
         match argument.as_str() {
             "--runner" => runner = Some(value.into()),
-            "--input" => node = value.strip_prefix("node=").map(PathBuf::from),
+            "--input" => match value.split_once('=') {
+                Some(("node", own)) => node = Some(PathBuf::from(own)),
+                Some(("node-source", own)) => source = Some(PathBuf::from(own)),
+                _ => bail!("no input `{value}`"),
+            },
             "--found" => found = Some(value.into()),
             "--seed" => seed = number()?,
             "--seconds" => seconds = number()?,
@@ -49,6 +55,7 @@ pub fn options(mut arguments: impl Iterator<Item = String>) -> Result<Options> {
     Ok(Options {
         runner: runner.context("no --runner <executable>")?,
         node: node.context("no --input node=<directory>")?,
+        source,
         found: found.unwrap_or_else(std::env::temp_dir),
         seed,
         seconds,

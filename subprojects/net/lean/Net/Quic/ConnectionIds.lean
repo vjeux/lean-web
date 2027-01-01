@@ -154,15 +154,15 @@ datagram to stateless reset token values, endpoints MUST perform the comparison 
 def isReset (own : TheirIds) (token : Bytes) (path : Nat) : Bool :=
   token.size = 16 && own.all.foldl (init := false) fun found one =>
     let differs := (one.token.getD (Crypto.zeros 16)).data.zip token.data |>.foldl (init := (0 : UInt8)) fun all (a, b) => all ||| (a ^^^ b)
-    found || differs == 0 && one.path == some path && one.token.isSome
+    found || differs == 0 && (one.path == some path || one.id.isEmpty) && one.token.isSome
+
+/-- Whether the peer uses IDs of no byte, which serve for every path: "A zero-length Destination Connection ID field is used in all packets sent toward such an endpoint over any network path" (RFC 9000, 5.1.1). -/
+def isEmpty (own : TheirIds) : Bool :=
+  own.all.any (·.id.isEmpty)
 
 /-- The ID for the packets on a path. -/
 def on (own : TheirIds) (path : Nat) : Option Bytes :=
-  (own.all.find? (·.path = some path)).map (·.id)
-
-/-- Whether the peer uses IDs of no byte, which serve for every path. -/
-def isEmpty (own : TheirIds) : Bool :=
-  own.all.any (·.id.isEmpty)
+  if own.isEmpty then some .empty else (own.all.find? (·.path = some path)).map (·.id)
 
 /-- Stop using one and say so: "When the endpoint wishes to remove a connection ID from use, it sends a RETIRE_CONNECTION_ID frame to its peer. Sending a RETIRE_CONNECTION_ID frame indicates that the connection ID will not be used again and requests that the peer replace it with a new connection ID using a NEW_CONNECTION_ID frame" (RFC
 9000, 5.1.2). "An endpoint MUST NOT forget a connection ID without retiring it" (see RFC 9000, 5.1.2). "An endpoint cannot send this frame if it was provided with a zero-length connection ID by its peer" (RFC 9000, 19.16). -/

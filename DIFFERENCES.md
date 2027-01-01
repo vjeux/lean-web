@@ -3471,7 +3471,7 @@ Those about the network were seen with Node 26.15.1 (llhttp 9.5.0, nghttp2 1.71.
 ### A client that ends a connection takes the pushes up to the last stream that it has said (RFC 9113 §6.8)
 
 - **The standard**: “After sending a GOAWAY frame, the sender can discard frames for streams initiated by the receiver with identifiers higher than the identified last stream.” Nothing lets it discard the others.
-- **Node** passes over every `PUSH_PROMISE` behind its own `GOAWAY`, and the server is not told. That shows in a program that says with `session.goaway(0, 100)` that it still takes the next ones.
+- **Node** passes over every `PUSH_PROMISE` on one of its streams behind its own `GOAWAY`, and the server is not told. That shows in a program that says with `session.goaway(0, 100)` that it still takes the next ones.
 - **Tests**: `tests/profiles/rfc9113/a-promise-up-to-our-last-stream.case`.
 
 ### A `PING` gets an answer as long as the connection is there (RFC 9113 §6.7)

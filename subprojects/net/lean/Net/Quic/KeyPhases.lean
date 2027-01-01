@@ -44,7 +44,7 @@ structure KeyPhases where
   /-- The lowest and the highest number that came under the keys of now. -/
   lowestRead : Option Nat := none
   highestRead : Option Nat := none
-  /-- The packet with which the peer changed its keys, until we have acknowledged it: "By acknowledging the packet that triggered the key update in a packet protected with the updated keys, the endpoint signals that the key update is complete" (RFC 9001, 6.2). -/
+  /-- The packet with which the peer began to change its keys, until we have acknowledged it; none when the peer only followed us: "By acknowledging the packet that triggered the key update in a packet protected with the updated keys, the endpoint signals that the key update is complete" (RFC 9001, 6.2). -/
   owed : Option Nat := none
 
 namespace KeyPhases
@@ -137,13 +137,14 @@ def take (own : KeyPhases) (header : Header) (bit : Bool) (number : Nat) (packet
     if isNow then
       .frames payload own.readPhase { own with lowestRead := some (min number (own.lowestRead.getD number)), highestRead := some (max number (own.highestRead.getD 0)) }
     else if isBefore then if previous.isSome then .frames payload (own.readPhase - 1) own else .wrong
-    else if own.highestRead.any (number < ·) || own.choices.refusesHaste && own.owed.isSome then .wrong
     else
-      let turned := if own.writePhase = own.readPhase then own.turn else some own
-      match turned, own.next.next with
+      -- Whether the peer begins with new keys, or follows us.
+      let isTheirs := own.writePhase = own.readPhase
+      if own.highestRead.any (number < ·) || own.choices.refusesHaste && isTheirs && own.owed.isSome then .wrong
+      else match if isTheirs then own.turn else some own, own.next.next with
       | some turned, some next =>
         .frames payload (own.readPhase + 1) { turned with
-          read := own.next, next, readPhase := own.readPhase + 1, previous := some (own.read, now + 3 * probe), lowestRead := some number, highestRead := some number, owed := some number }
+          read := own.next, next, readPhase := own.readPhase + 1, previous := some (own.read, now + 3 * probe), lowestRead := some number, highestRead := some number, owed := if isTheirs then some number else none }
       | _, _ => .forged
 
 end KeyPhases

@@ -8,7 +8,7 @@ use serde_json::{Value, json};
 
 use super::case::{Case, Change, NEW, OLD, Step, suite};
 use crate::random::Random;
-use crate::sides::{Side, hex, show_hex};
+use crate::sides::{CERTIFICATES, Side, hex, show_hex};
 
 /// What an exporter is asked for at the end of each handshake.
 pub const LABEL: &str = "EXPORTER-net-tests";
@@ -220,9 +220,14 @@ pub struct Sides {
     pub theirs: Side,
 }
 
+/// Node with the script for TLS.
+pub fn theirs(directory: &Path) -> Result<Side> {
+    Side::node(directory, &[CERTIFICATES, include_str!("node.js")].concat())
+}
+
 impl Sides {
     pub fn new(runner: &Path, directory: &Path) -> Result<Sides> {
-        Ok(Sides { ours: Side::ours(runner), theirs: Side::node(directory, include_str!("node.js"))? })
+        Ok(Sides { ours: Side::ours(runner), theirs: theirs(directory)? })
     }
 
     /// The versions of Node and of its OpenSSL.

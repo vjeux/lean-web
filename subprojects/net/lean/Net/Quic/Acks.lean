@@ -126,6 +126,23 @@ theorem ranges_of {own : Ranges} (ordered : own.Ordered) {delay : Nat} {counts :
       · rintro ⟨part, there, holds⟩
         exact ⟨part, there, by show (decide (part.1 ≤ number) && decide (number ≤ part.2 - 1)) = true; rw [same part.1 part.2 (each' part (List.mem_cons_of_mem _ there))]; exact holds⟩
 
+/-- A number with at least `more` bytes more than it has now, as far as 8 bytes are enough for that, and how many are still missing. -/
+def wider (own : VarInt) (more : Nat) : VarInt × Nat :=
+  let bytes := if more = 0 then own.bytes else ([2, 4].find? (own.bytes + more ≤ ·)).getD 8
+  ({ own with bytes }, more - (bytes - own.bytes))
+
+/-- The same frame in at least so many bytes more, as far as its four numbers can have them: "Values do not need to be encoded on the minimum number of bytes necessary, with the sole exception of the Frame Type field; see Section 12.4" (RFC 9000, 16). With all of them in 8 bytes it has 33. -/
+def AckFrame.widen (own : AckFrame) (more : Nat) : AckFrame :=
+  let (ack_delay, more) := wider own.ack_delay more
+  let (first_ack_range, more) := wider own.first_ack_range more
+  let (largest_acknowledged, more) := wider own.largest_acknowledged more
+  let (ack_range_count, _) := wider own.ack_range_count more
+  { own with ack_delay, first_ack_range, largest_acknowledged, ack_range_count }
+
+/-- spec 069 FR9: a frame that was made longer acknowledges the same packets after the same time. -/
+theorem ranges_widen (own : AckFrame) (more : Nat) : (own.widen more).ranges? = own.ranges? ∧ (own.widen more).ack_delay.value = own.ack_delay.value ∧ (own.widen more).counts = own.counts :=
+  ⟨rfl, rfl, rfl⟩
+
 /-! ## What came -/
 
 /-- What an endpoint chooses about its acknowledgments. -/

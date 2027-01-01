@@ -23,7 +23,7 @@ def saysVersions (choices : ConnectionChoices) : Bool :=
 
 /-- What a client has of an earlier connection to this server: "Endpoints also store any information required by the application protocol or cryptographic handshake; see Section 4.6 of [QUIC-TLS]" (see RFC 9000, 7.4.1). -/
 structure Before where
-  /-- Tickets with their ages in seconds, and whether early data are sent with the first one. -/
+  /-- Tickets with their ages in milliseconds (`KnownTicket.age`), and whether early data are sent with the first one. -/
   psks : List (Tls13.PreShared × Nat) := []
   hasEarly : Bool := false
   /-- "The values of stored transport parameters are used when attempting 0-RTT using the session tickets" (RFC 9000, 7.4.1). -/
@@ -57,7 +57,9 @@ def client (choices : ConnectionChoices) (offer : Tls13.Offer) (parameters : Par
     paths := .start choices.paths false random, original := destination, token := before.token, sentVersions := some sent, hasReacted := before.hasReacted, canGreaseBit := choices.greasesBit && before.canGrease && !before.token.isEmpty, activeAt := now }
   return (own, events.map .handshake)
 
-/-- A server takes a connection, whose first Initial packet is `packet`, once it has found that no connection has its ID. `original` is the ID of the first packet of the client when this is the one behind a Retry packet, and `isValidated` says that its token was right. -/
+/-- A server takes a connection, whose first Initial packet is `packet`, once it has found that no connection has its ID. `original` is the ID of the first packet of the client when this is the one behind a Retry packet, and `isValidated` says that its token was right.
+
+`none` for a packet that doesn't open with the keys of its own ID: "If the packet is an Initial packet fully conforming with the specification, the server proceeds with the handshake (Section 7)" (RFC 9000, 5.2.2), and "Servers MUST drop incoming packets under all other circumstances" (RFC 9000, 5.2.2). A connection for an ID that was changed on its way would never hear of its client again. -/
 def server (choices : ConnectionChoices) (service : Tls13.Service) (parameters : Parameters) (packet : Sealed) (source : Bytes) (random : UInt8) (original : Option Bytes := none) (isValidated : Bool := false) (now : Nat := 0) : Option Connection := do
   let version ← packet.version
   guard (8 ≤ packet.destination.size && source.size ≤ 20 && choices.versions.contains version)
@@ -67,10 +69,12 @@ def server (choices : ConnectionChoices) (service : Tls13.Service) (parameters :
   let parameters := withIds parameters source (some first) retry (if saysVersions choices then some information else none)
   let paths := Paths.start choices.paths true random
   let ids := OwnIds.start source choices.ids
-  return {
+  let own : Connection := {
     choices, handshake, parameters, streams := .start true parameters {} choices.streams, recovery := .start choices.recovery true leastDatagram now
     ours := parameters.preferred_address.elim ids ids.prefer, theirs := .start packet.source parameters.active_connection_id_limit none choices.ids
     paths := if isValidated then paths.update 0 (·.free now) else paths, original := first, retrySource := retry, activeAt := now }
+  guard (own.unsealed packet now matches .frames ..)
+  return own
 
 /-! ## The end -/
 
@@ -158,7 +162,7 @@ def probePath (own : Connection) (data : Bytes) (now : Nat) : Option (Datagram �
   let path ← own.paths.all.find? wants
   let (_, keys) ← own.writable.find? (·.1 = .oneRtt)
   let theirs ← own.theirs.pick path.id
-  let destination ← theirs.on path.id <|> (if theirs.isEmpty then some .empty else none)
+  let destination ← theirs.on path.id
   let own := { own with theirs }
   let (own, draft) ← own.blank .oneRtt keys path destination false true
   let (path, draft) := match path.takeResponse with

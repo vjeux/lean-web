@@ -685,6 +685,21 @@ lean = ["Net.Http", "Net.Profile", "Net.Grammar", "Net.Gen.Grammar"]
 "net/messages" = "requests and responses of HTTP/1.1 one after the other that a program makes up, some with bytes changed, with Node's own parser, which is llhttp's"
 "net/http2" = "connections of HTTP/2 with frames that a program makes up, right and wrong, with Node's client, which reads with nghttp2, and connections with Node's server"
 
+[quic]
+# Versions 1 and 2 with what extends them, by one client and one server. Their handshake is that of `[tls]`, whose suite `net/bogo` has tests of QUIC too. No text has whole connections to compare with.
+# h3spec asks servers what they do with wrong packets and frames; nobody here has counted its cases yet.
+texts = ["rfc8999", "rfc9000", "rfc9001", "rfc9002", "rfc9221", "rfc9287", "rfc9368", "rfc9369"]
+lean = ["Net.Quic", "Net.Gen.Packets.Quic", "Net.Gen.Packets.QuicInvariants", "Net.Gen.Packets.QuicProtected", "Net.Gen.Registries.Quic"]
+
+[quic.suites]
+"net/quic-interop" = "13 test cases of quic-interop-runner for an endpoint of QUIC, one of them with HTTP/3, each with every other implementation that takes part; it describes a 14th, of version negotiation, and has it turned off"
+
+[quic.comparisons]
+"net/quic" = "connections that a program makes up, of our client with OpenSSL's server and of its client with our server, over a network that loses datagrams, doubles them, holds them back and changes bits in them"
+
+[quic.after]
+"net/quic-interop" = "rfc9114"
+
 [tls]
 # Both versions and what extends them, by one client and one server. BoGo has tests of DTLS, QUIC and Encrypted Client Hello too, and of these DTLS is written last.
 texts = [

@@ -350,7 +350,7 @@
   Packets with a supported version, or no Version field, are matched to a
 5.2.2/9 out what a server does is a choice
   These packets are processed using the selected connection; otherwise, the
-5.2.2/10 out what a server does is a choice
+5.2.2/10 Net.Quic.Connection.server
   If the packet is an Initial packet fully conforming with the
 5.2.2/11 out what a server does is a choice
   This commits the server to the version that the client selected.
@@ -360,7 +360,7 @@
   If the packet is a 0-RTT packet, the server MAY buffer a limited number
 5.2.2/14 out what a server does is a choice
   Clients are not able to send Handshake packets prior to receiving a
-5.2.2/15 out what a server does is a choice
+5.2.2/15 Net.Quic.Connection.server
   Servers MUST drop incoming packets under all other circumstances.
 5.2.3/1 out what a server does is a choice
   A server deployment could load-balance among servers using only source

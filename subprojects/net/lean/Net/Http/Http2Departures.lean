@@ -99,7 +99,7 @@ structure Departures extends Leeway where
   /-- An `ALTSVC` frame on stream 0 without an origin, or on another stream with one, ends the connection with INTERNAL_ERROR, where it "MUST be
   ignored" (RFC 7838, 4): Node. -/
   endsForAltSvc : Bool := false
-  /-- Behind a `GOAWAY` of ours no promise counts, also one whose stream is not above the last one that the `GOAWAY` says, where "the sender can
+  /-- Behind a `GOAWAY` of ours no promise on a stream of ours counts, also one whose own stream is not above the last one that the `GOAWAY` says, where "the sender can
   discard frames for streams initiated by the receiver with identifiers higher than the identified last stream" (RFC 9113, 6.8): nghttp2. -/
   dropsPromises : Bool := false
   /-- Nothing that comes is read any more once one of the two has said that the connection ends and no stream is left, though the connection is
@@ -267,8 +267,8 @@ def Stack.look (isAuthoritative : Head → Bool) (stack : Stack) (frame : Frame)
   | .headers head => isTooLate head.stream_identifier
   | .push_promise promise =>
     let promised := promise.promised_stream_id
-    if own.ending.isSome && departs.dropsPromises && promise.end_headers_flag && own.ours.enablePush then
-      -- No such promise counts, whatever is wrong with it, but for what it does to the table.
+    if own.ending.isSome && departs.dropsPromises && promise.end_headers_flag && own.ours.enablePush && promise.stream_identifier % 2 = 1 then
+      -- No such promise counts, whatever else is wrong with it, but for what it does to the table.
       match own.decode promise.field_block_fragment with
       | some (own, _) => some (own, [], [])
       | none => some (own.fail ErrorCode.COMPRESSION_ERROR)

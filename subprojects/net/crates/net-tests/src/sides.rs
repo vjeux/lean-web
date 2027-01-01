@@ -24,11 +24,9 @@ pub mod hex {
 }
 
 pub fn show_hex(bytes: &[u8]) -> String {
-    use std::fmt::Write as _;
-    bytes.iter().fold(String::with_capacity(2 * bytes.len()), |mut out, byte| {
-        let _ = write!(out, "{byte:02x}");
-        out
-    })
+    const DIGITS: &[u8; 16] = b"0123456789abcdef";
+    let digit = |own: u8| char::from(DIGITS[usize::from(own)]);
+    bytes.iter().flat_map(|byte| [digit(byte >> 4), digit(byte & 15)]).collect()
 }
 
 pub fn unhex(text: &str) -> anyhow::Result<Vec<u8>> {
@@ -68,6 +66,9 @@ fn node(directory: &Path, script: &str) -> anyhow::Result<Program> {
 
 /// What scripts for Node that need a connection without a network have in front.
 pub const END: &str = include_str!("end.js");
+
+/// And scripts that need certificates and keys.
+pub const CERTIFICATES: &str = include_str!("certificates.js");
 
 /// A program that answers a line for each line.
 pub struct Side {

@@ -364,13 +364,16 @@ fn send_request<E: From<anyhow::Error>>(
     Ok(id)
 }
 
-/// The bytes of some frames as they come: each frame alone, for Node goes on reading what came with a wrong one, or in pieces.
+/// The bytes of some frames as they come: each frame alone, for Node goes on reading what came with a wrong one, or in pieces. Each piece is a question to both programs, so behind the
+/// first 200 what is left of a frame comes at once.
 fn pieces(frames: &[Frame], size: usize) -> Vec<Vec<u8>> {
-    let frames = frames.iter().map(Frame::write);
-    match size {
-        0 => frames.collect(),
-        size => frames.flat_map(|own| own.chunks(size).map(<[u8]>::to_vec).collect::<Vec<_>>()).collect(),
+    let mut out: Vec<Vec<u8>> = Vec::new();
+    for bytes in frames.iter().map(Frame::write) {
+        let (start, rest) = bytes.split_at((size * 200_usize.saturating_sub(out.len())).min(bytes.len()));
+        out.extend(start.chunks(size.max(1)).map(<[u8]>::to_vec));
+        out.extend((!rest.is_empty()).then(|| rest.to_vec()));
     }
+    out
 }
 
 /// What the client here has seen behind a whole case, with a profile, and how many of its steps there were: a request that has to wait for another

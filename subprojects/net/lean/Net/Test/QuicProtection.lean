@@ -133,6 +133,29 @@ def keys_that_change : Bool := (do
 
 #guard keys_that_change
 
+/-- spec 069 FR9: only a packet with which the peer begins a change waits for our acknowledgment: one that follows our second change is no hasty peer, though nobody has acknowledged the packet with which it followed the first one; neither is one that begins the second change itself (RFC 9001, 6.2). -/
+def peer_that_follows : Bool := (do
+  let (client, server) ← ends
+  let first := ((← ((client.wrote 0 none).hear 0 0 1000).toOption).renew true true 100 1000).wrote 1 none
+  let (_, server) ← behind server 1 (packetOf first 1) 2000
+  -- Its answer has an acknowledgment alone.
+  let server := server.wrote 0 (some 1)
+  let (_, client) ← behind first 0 (packetOf server 0) 2100
+  let second := (← (client.hear 1 1 2100).toOption).renew true true 100 5000
+  let (_, followed) ← behind server 2 (packetOf second 2) 6000
+  let (phase, client') ← behind second 1 (packetOf followed 1) 6100
+  let (phase', _) ← behind client 1 (packetOf (← server.turn) 1) 3000
+  -- The other way round: who has not acknowledged the peer's change yet begins the next one, and the peer follows.
+  let (_, owes) ← behind (← ends).2 1 (packetOf first 1) 2000
+  let (_, heard) ← behind first 0 (packetOf owes 0) 2100
+  let begins := (← ((owes.wrote 0 none).hear 1 0 2200).toOption).renew true true 100 5000
+  let (_, follows) ← behind (heard.wrote 2 none) 1 (packetOf begins 1) 5100
+  let (phase'', _) ← behind begins 3 (packetOf follows 3) 5200
+  guard (begins.owed = some 1 && begins.writePhase = 2 && phase'' = 2)
+  return client.owed = none && second.writePhase = 2 && phase = 2 && client'.writePhase = 2 && client'.readPhase = 2 && phase' = 2).getD false
+
+#guard peer_that_follows
+
 /-- spec 069 FR9: packets that come late open under the keys before for three times the time of a probe, and no longer; one that was made with them and has a higher number than one under the new keys is an error, and so is one of the next keys with a lower number (RFC 9001, 6.4 and 6.5). Forged packets change nothing. -/
 def packets_around_a_change : Bool := (do
   let (client, server) ← ends

@@ -1489,7 +1489,7 @@ used-by = [
   "conformance compression/encoders", "conformance compression/corpora", "conformance compression/words",
   "conformance compression/shared", "conformance shaders/cts", "differential compression/node", "differential pdf/jbig2",
   "differential pdf/jpx",
-  "differential net/openssl",
+  "differential net/openssl", "differential net/quic",
   "differential net/http1", "differential net/messages", "differential net/http2", "conformance net/profiles",
   "differential compression/chromium", "differential compression/firefox", "differential compression/webkit",
   "differential wasm/node",
@@ -1511,7 +1511,7 @@ license = "MIT, and the licenses of its parts (LICENSE)"
 # What Node's own JavaScript asks of C++: the text of spec 021 (FR1, FR24), with what its files include. `lib` is in `node`.
 [node-source]
 title = "Node's source beside its library: its C++, libuv, and the JavaScript of `deps`"
-used-by = ["gen", "conformance node", "conformance shaders/cts", "differential libraries"]
+used-by = ["gen", "conformance node", "conformance shaders/cts", "differential libraries", "differential net/quic"]
 latest = { fixed = "the version of the Node above" }
 
 [node-source.versions."26.15.1"]

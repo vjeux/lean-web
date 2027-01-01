@@ -74,9 +74,27 @@ def proof_that_fails : Bool :=
     (moved.update 0 fun path => { path with challengeAt := none }).deadline == some 2997000 && ((moved.update 0 fun path => { path with challengeAt := none }).update 1 (·.came 22)).deadline == some 0 &&
     (again.expire 2996999).2 == again && isThere && back.active == 0 && (back.path? 1).any (·.validation == .failed) && !isThere' && lost.active == 1 &&
     -- A longer round trip on the path that is used makes the time longer.
-    (((two true).follow 1 2000000 0).path? 1).any (·.validation == .waiting 6000000)
+    (((two true).follow 1 2000000 0).path? 1).any (·.validation == .waiting 6000000) &&
+    -- And so does the answer to a first small challenge, for the second one.
+    (match (moved.update 1 (·.challenge (data 1) 300 0)).respond (data 1) 50000 800000 with | .ok (some (1, 800000), next) => next.now.validation == .waiting (800000 + 3 * 2400000) && next.now.challengeAt == some 800000 | _ => false)
 
 #guard proof_that_fails
+
+/-- spec 069 FR9: when a challenge goes out again, which is never sooner than a probe would (RFC 9000, 9.4). Where a round trip takes 1.5 seconds on the path that is used, it is the time of a probe there; where it takes 20 ms, it is that of an Initial packet, for nobody knows the new path (RFC 9000, 8.2.1); and behind a first answer, the longer one of that and of what this answer says. So it is on the new path and on the one before, and each later one waits twice as long. -/
+def challenges_that_go_out_again : Bool :=
+  let probe (trip : Nat) : Nat := ({ smoothed_rtt := trip, rttvar := 0 } : RoundTrips).probe
+  let times (own : Paths) (id start : Nat) : List (Option Nat) :=
+    let first := own.update id (·.challenge (data 1) 1200 start)
+    let second := first.update id (·.challenge (data 2) 1200 start)
+    [first, second].map fun own => ((own.path? id).bind (·.challengeAt)).map (· - start)
+  let answered (trip took : Nat) : List (Option Nat) := match (((two true).follow 1 (probe trip) 0).update 1 (·.challenge (data 1) 300 0)).respond (data 1) (probe trip) took with
+    | .ok (_, next) => times next 1 took
+    | .error _ => []
+  probe 1500000 = 1501000 && probe 20000 = 21000 &&
+    [0, 1].all (fun id => times ((two true).follow 1 (probe 1500000) 0) id 0 == [some 1501000, some 3002000] && times ((two true).follow 1 (probe 20000) 0) id 0 == [some 999000, some 1998000]) &&
+    answered 20000 1500000 == [some 4500000, some 9000000] && answered 1500000 20000 == [some 1501000, some 3002000] && answered 20000 20000 == [some 999000, some 1998000]
+
+#guard challenges_that_go_out_again
 
 /-- spec 069 FR9: packets that come from a third place: the first one is still where packets go back to, and both others go on with their proofs, but that of a place which was only probed ends; and a place that was proved a short time ago needs no proof when somebody wants that (RFC 9000, 9.3). -/
 def paths_that_change_again : Bool :=

@@ -66,6 +66,21 @@ def tokens_of_servers : Bool :=
 
 #guard tokens_of_servers
 
+/-- spec 069 FR9: a client takes the newest ticket of a server once, for the version that the connection had and no other one, and none that is older than the server has said; its age counts in milliseconds (RFC 9369, 5; RFC 9846, 4.3.11.1). -/
+def tickets_of_servers : Bool :=
+  let (a, b) := ("a.test".toUTF8, "b.test".toUTF8)
+  let ticket (name : String) (came : Nat) (version : Version := .one) : KnownTicket :=
+    { ticket := { kind := .resumption, identity := name.toUTF8, key := .empty, lifetime := 10, serverName := some a, ageAdd := 7 }, version := version.number, came }
+  let own := ((({} : Memory).keepTicket (ticket "first" 1000000)).keepTicket (ticket "second" 2000000)).keepTicket (ticket "other" 3000000 .two)
+  let named (found : Option KnownTicket) : Option String := found.bind fun one => String.fromUTF8? one.ticket.identity
+  let (second, after) := own.takeTicket (some a) .one 4000000
+  let (first, last) := after.takeTicket (some a) .one 4000000
+  let late := own.takeTicket (some a) .one 11500000
+  named second == some "second" && second.any (fun one => one.age 4000000 == 2000 && one.ticket.obfuscatedAge (one.age 4000000) == 2007) && named first == some "first" && (last.takeTicket (some a) .one 4000000).1.isNone &&
+    named (last.takeTicket (some a) .two 4000000).1 == some "other" && (own.takeTicket (some b) .one 4000000).1.isNone && named late.1 == some "second" && late.2.tickets.length == 1 && (own.takeTicket (some a) .one 12500000).1.isNone
+
+#guard tickets_of_servers
+
 /-- spec 069 FR9: who was sent to this machine from elsewhere doesn't go there (RFC 9000, 21.5.6), and the label of an IPv6 flow has 20 bits, is never 0, and is another one with another connection ID (RFC 9000, 9.7). -/
 def addresses_and_flows : Bool :=
   let (home, home6) := (hex "7f000001", hex "00000000000000000000000000000001")

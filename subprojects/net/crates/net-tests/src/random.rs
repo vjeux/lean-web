@@ -43,12 +43,13 @@ impl Random {
         own
     }
 
-    /// Bytes cut at a few places, or at every one, or at none.
+    /// Bytes cut at a few places, or at every one, or at none. Behind the first 200 pieces they are longer: a head ends there and its content begins, and each piece is a question to both programs.
     pub fn pieces(&mut self, bytes: &[u8]) -> Vec<Vec<u8>> {
         let most = self.pick(&[1, 5, 40, bytes.len()]).max(1);
         let mut left = bytes;
         let mut out = Vec::new();
         while !left.is_empty() {
+            let most = if out.len() < 200 { most } else { most.max(bytes.len() / 200) };
             let (piece, more) = left.split_at((1 + self.below(most)).min(left.len()));
             out.push(piece.to_vec());
             left = more;

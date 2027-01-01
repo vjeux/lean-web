@@ -199,6 +199,9 @@ def onResponse (own : Connection) (data : Bytes) (now : Nat) : ConnectionStep :=
   match found with
   | none => return (own, [])
   | some (id, took) =>
+    let isFirst := id = own.paths.active && own.recovery.rtt.first_rtt_sample.isNone
+    -- The timer of what is on its way goes by that too.
+    let own := if isFirst then { own with recovery := { own.recovery with rtt := .start took }.arm now } else own
     let (own, events) := own.goOn now took
     return (own, .path id true :: events)
 

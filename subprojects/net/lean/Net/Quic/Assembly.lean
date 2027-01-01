@@ -28,7 +28,8 @@ structure Draft where
   carried : List Carried := []
   isEliciting : Bool := false
   isInFlight : Bool := false
-  hasAck : Bool := false
+  /-- Its ACK frame, which is always the first one. -/
+  ack : Option AckFrame := none
   asksForSize : Bool := false
 
 namespace Draft
@@ -46,6 +47,10 @@ def whole (own : Draft) : Nat :=
 /-- With at least so many bytes: "PADDING frames can be used to increase the size of a packet" (RFC 9000, 19.1). Each of them is a byte 0. -/
 def expand (own : Draft) (bytes : Nat) : Draft :=
   if bytes ≤ own.whole then own else { own with payload := own.payload ++ Crypto.zeros (bytes - own.outside.overhead own.size - own.payload.size), isInFlight := true }
+
+/-- The same for a packet with an ACK frame alone, which is then no packet in flight: its numbers take more bytes than they need (`AckFrame.widen`), and nothing is added. With PADDING it would count as in flight, and nobody acknowledges it for itself: "Packets containing only PADDING frames therefore consume congestion window but do not generate acknowledgments that will open the congestion window. To avoid a deadlock, a sender SHOULD ensure that other frames are sent periodically in addition to PADDING frames to elicit acknowledgments from the receiver" (RFC 9000, 13.2.7). An endpoint that only reads for a long time would have no room left in the end for what it wants to write. -/
+def stretch (own : Draft) (frame : AckFrame) (bytes : Nat) : Draft :=
+  { own with payload := (Frame.codec.write (.ack (frame.widen (bytes - own.whole)))).toOption.getD own.payload }
 
 end Draft
 
@@ -67,7 +72,7 @@ def addAck (most now : Nat) (filling : Filling) : Filling :=
     let frames := [own.choices.acks.mostRanges, 8, 1].filterMap fun ranges => arrived.frame? own.parameters.ack_delay_exponent true ranges at'
     match frames.find? fun frame => (Frame.codec.write (.ack frame)).toOption.any (draft.payload.size + ·.size ≤ most) with
     | none => filling
-    | some frame => ({ own with arrived := own.arrived.modify space (·.sent) }, { draft.add (.ack frame) [.ack frame.largest_acknowledged.value] with hasAck := true })
+    | some frame => ({ own with arrived := own.arrived.modify space (·.sent) }, { draft.add (.ack frame) [.ack frame.largest_acknowledged.value] with ack := some frame })
 
 /-- The handshake bytes of the level: "QUIC assembles CRYPTO frames into QUIC packets, which are protected using QUIC packet protection" (RFC 9001, 4.1.3). -/
 def addCrypto (most : Nat) : (fuel : Nat) → Filling → Filling
@@ -139,6 +144,10 @@ def blank (own : Connection) (kind : PacketKind) (keys : PacketKeys) (path : Pat
     fixedBit := isBitSet || !own.canGreaseBit, keyPhase := own.handshake.application.any (·.bit), spin := path.spinBit }
   return (own, { outside, keys, number, size })
 
+/-- How many bytes a packet has at least. One with a short header is never so small that a stateless reset could be told from it: "To achieve that end, the endpoint SHOULD ensure that all packets it sends are at least 22 bytes longer than the minimum connection ID length that it requests the peer to include in its packets, adding PADDING frames as necessary" (RFC 9000, 10.3). -/
+def shortest (own : Connection) (kind : PacketKind) : Nat :=
+  if kind = .oneRtt then 22 + ((own.ours.all.map (·.id.size)).min?.getD 0) else 0
+
 /-- Fill a packet of the path that is used. With `mayFly` the congestion controller has room; without it only an ACK frame goes out that can't wait: "Packets containing frames besides ACK or CONNECTION_CLOSE frames count toward congestion control limits" (see RFC 9002, 3).
 
 * "Though an endpoint might retain older keys, new data MUST be sent at the highest currently available encryption level. Only ACK frames and retransmissions of data in CRYPTO frames are sent at a previous encryption level" (RFC 9001, 4.9).
@@ -157,9 +166,11 @@ def fill (most now : Nat) (mayFly : Bool) (filling : Filling) : Option Filling :
     else
       let (own, draft) := addCrypto most 8 (own, draft)
       let (own, draft) := if space = .application then addStreams most 64 (addAll most nextDatagram? 64 (addAll most nextOwn 16 (own, draft))) else (own, draft)
-      let asks := isProbe || space = .application && own.owesPing || draft.hasAck && own.quiet ≥ 10
+      let asks := isProbe || space = .application && own.owesPing || draft.ack.isSome && own.quiet ≥ 10
       if asks && !draft.isEliciting then ({ own with owesPing := false }, draft.add (.ping {})) else (own, draft)
-  if draft.isInFlight || draft.hasAck && isDue then some (own, draft) else none
+  if draft.isInFlight then some (own, draft)
+  else if isDue then draft.ack.map fun frame => (own, draft.stretch frame (own.shortest draft.outside.kind))
+  else none
 
 /-! ## Sending -/
 
@@ -186,14 +197,11 @@ def emit (own : Connection) (draft : Draft) (path : Nat) (codepoint : Codepoint)
   let own := if kind = .handshake && !own.isServer then own.withoutKeys .initial now else own
   return (bytes, own)
 
-/-- Some packets become one datagram of at least `least` bytes, by PADDING in the last one: "Clients MUST ensure that UDP datagrams containing Initial packets have UDP payloads of at least 1200 bytes, adding PADDING frames as necessary" (RFC 9000, 8.1). "QUIC implementations use PADDING frames or packet coalescing to ensure that datagrams are large enough" (RFC 9001, 4.3).
-
-A packet with a short header is never so small that a stateless reset could be told from it: "To achieve that end, the endpoint SHOULD ensure that all packets it sends are at least 22 bytes longer than the minimum connection ID length that it requests the peer to include in its packets, adding PADDING frames as necessary" (RFC 9000, 10.3). -/
+/-- Some packets become one datagram of at least `least` bytes, by PADDING in the last one: "Clients MUST ensure that UDP datagrams containing Initial packets have UDP payloads of at least 1200 bytes, adding PADDING frames as necessary" (RFC 9000, 8.1). "QUIC implementations use PADDING frames or packet coalescing to ensure that datagrams are large enough" (RFC 9001, 4.3). No packet has fewer than `shortest`. -/
 def emitAll (own : Connection) (drafts : List Draft) (path least now : Nat) : Option (Datagram × Connection) := do
   let last ← drafts.getLast?
   let others := (drafts.dropLast.map (·.whole)).sum
-  let shortest := if last.outside.kind = .oneRtt then 22 + ((own.ours.all.map (·.id.size)).min?.getD 0) else 0
-  let drafts := drafts.dropLast ++ [last.expand (max (least - others) shortest)]
+  let drafts := drafts.dropLast ++ [last.expand (max (least - others) (own.shortest last.outside.kind))]
   let codepoint := own.recovery.ecn.next
   let (bytes, own) ← drafts.foldlM (init := (ByteArray.empty, own)) fun (all, own) draft => do
     let (bytes, own) ← own.emit draft path codepoint now

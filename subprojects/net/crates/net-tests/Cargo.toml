@@ -43,6 +43,12 @@ refuses = "known_differences_of_messages_are_only_these"
 runner = "lean-web-net"
 inputs = ["node"]
 
+# OpenSSL's QUIC is in Node, which exports it, and its headers are in Node's source.
+[package.metadata.comparisons.quic]
+runner = "lean-web-net"
+inputs = ["node", "node-source"]
+refuses = "wrong_connections_of_quic_are_refused"
+
 [dependencies]
 anyhow.workspace = true
 conformance.workspace = true

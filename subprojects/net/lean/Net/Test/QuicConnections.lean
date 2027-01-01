@@ -103,6 +103,14 @@ def rough_networks : Bool :=
 
 #guard rough_networks
 
+/-- spec 069 FR9: a first packet that somebody has changed on its way, in the server's ID, in the client's, or in its frames, begins no connection, and the client's next one does (RFC 9000, 5.2.2). -/
+def first_packets_that_were_changed : Bool :=
+  [6, 13, 15, 300].all fun place =>
+    let ways : Ways := { network := fun number toServer bytes => [(0, if toServer && number = 0 then Version.changeAt bytes place (· ^^^ 1) else bytes)] }
+    (begin ways |>.map fun own => (own.run ways 20000).server.isNone && (own.run ways 10000000).shown == (["complete", "confirmed"], ["complete", "confirmed"])).getD false
+
+#guard first_packets_that_were_changed
+
 /-! ## Tickets and early data -/
 
 /-- A connection that has a ticket of its server and a token for the next one. -/
@@ -179,6 +187,52 @@ def client_that_was_moved : Bool :=
 
 #guard client_that_was_moved
 
+/-- spec 069 FR9: the same where an answer takes 3.2 seconds, which is longer than three times the first time of a probe: the server waits for it and never goes back, also when the first large datagrams on the new path are lost (RFC 9000, 8.2.4). -/
+def client_that_was_moved_far_away : Bool :=
+  let ways : Ways := { delay := 1600000 }
+  (begin ways |>.map fun own =>
+    let before := own.run ways 12000000
+    let count := before.sent.2
+    let lossy (number : Nat) (toServer : Bool) (bytes : Bytes) : List (Nat × Bytes) := if !toServer && bytes.size ≥ 1200 && number ≥ count && number < count + 4 then [] else [(0, bytes)]
+    [ways.network, lossy].all fun network =>
+      let done := (before.ask (data 100)).run { ways with rebinds := some 1, network } 40000000
+      done.got false 0 == some (data 100) && !done.shown.2.any (fun said => said.endsWith "false" || said == "moved 0") &&
+        done.server.any (fun own => own.phase == .running && own.paths.active == 1 && own.paths.now.isWide)).getD false
+
+#guard client_that_was_moved_far_away
+
+/-- spec 069 FR9: in a whole connection too a server asks a new place again only after the time of a probe on the path before, whether a round trip takes 1.5 seconds there or 20 ms (RFC 9000, 9.4); and once the place has answered, the time of that answer is the first guess of the round trip, by which the timer of what is on its way goes as well (RFC 9002, 6.2.2). -/
+def questions_to_a_new_place : Bool :=
+  [750000, 10000].all fun delay =>
+    let ways : Ways := { delay }
+    (begin ways |>.map fun own =>
+      let before := own.run ways (1000000 + 20 * delay)
+      let probe := (before.server.map (·.probeTime)).getD 0
+      let asked := before.ask (data 100)
+      -- Nothing that the server sends comes any more.
+      let silent : Ways := { ways with rebinds := some 1, network := fun _ toServer bytes => if toServer then [(0, bytes)] else [] }
+      let server := ((asked.run silent (before.now + delay + 1000)).flush silent true 60).server
+      let first := server.bind (·.paths.path? 1)
+      let gap := (first.bind fun path => do return (← path.challengeAt) - (← path.challenges.getLast?).sentAt).getD 0
+      -- The answer, when nothing else happens: a probe is due after three round trips, and 25 ms that the peer may wait.
+      let heard := do
+        let own ← server
+        let one ← (← first).challenges.getLast?
+        let (own, _) ← (own.onResponse one.data (one.sentAt + 2 * delay)).toOption
+        return (own.recovery.rtt.smoothed_rtt, (← own.recovery.loss_detection_timer) - one.sentAt)
+      2 * delay ≤ probe && first.any (·.challenged = 1) && gap = max probe 999000 && heard == some (2 * delay, 6 * delay + 25000)).getD false
+
+#guard questions_to_a_new_place
+
+/-- spec 069 FR9: a client without a connection ID of its own goes on with the server's next one and comes from another place: the server writes to it there with no ID, as everywhere (RFC 9000, 5.1.1). -/
+def nameless_client_that_was_moved : Bool := (do
+  let (client, events) ← Connection.client {} offer usual toServer .empty .one TlsRules.chance 1
+  let own := ({ client, ours := events } : World).run {} 300000
+  let done := ({ own with client := own.client.changeId }.ask (data 3000)).run { rebinds := some 1 } 3000000
+  return own.client.ours.isEmpty && own.client.missingIds = 0 && done.got false 0 == some (data 3000) && done.server.any (fun (own : Connection) => own.paths.active == 1 && own.theirs.isEmpty && own.ours.all.any (·.sequence = 2))).getD false
+
+#guard nameless_client_that_was_moved
+
 /-- The client tries another path. -/
 def World.tries (own : World) (isPreferred isGoal : Bool) : Option World :=
   (own.client.tryPath 1 isPreferred isGoal 3 own.now).map fun client => { own with client }
@@ -211,15 +265,33 @@ def client_that_may_not_move : Bool :=
 
 #guard client_that_may_not_move
 
+/-! ## An end that only reads -/
+
+/-- spec 069 FR9: packets that only acknowledge have 22 bytes more than the smallest connection ID of whoever sends them, and are not on their way for the congestion controller, so that an end that has only read can write whenever it wants (RFC 9000, 10.3 and 13.2.7; RFC 9002, 2). The client here has no ID of its own, so that by themselves they would be shorter; none that is comes, and each packet is acknowledged by one of its own. -/
+def acknowledgments_alone : Bool := (do
+    let ways : Ways := { choices := { acks := { every := 1 } }, network := fun _ toServer bytes => if !toServer && bytes.size < 30 then [] else [(0, bytes)] }
+    let (client, events) ← Connection.client ways.choices offer usual toServer .empty .one TlsRules.chance 1
+    let quiet := ({ client, ours := events } : World).run ways 300000
+    let asked := quiet.ask (data 100000) true
+    let first := asked.run ways 315000
+    let own := asked.run ways 2000000
+    let after := (own.ask (data 1000)).run ways 3000000
+    let alone := (first.flying.filter fun (one : Flying) => !one.toServer).map (fun (one : Flying) => one.bytes.size)
+    return alone.length > 5 && alone.all (· = 33) && first.server.any (fun (own : Connection) => own.recovery.congestion.bytes_in_flight = 0) && own.got true 2 == some (data 100000) && own.sent.2 > 60 && own.server.any (fun (own : Connection) => own.recovery.congestion.bytes_in_flight = 0 && own.recovery.congestion.congestion_window ≥ 12000 && own.quiet ≠ 0) && after.got false 0 == some (data 1000)).getD false
+
+#guard acknowledgments_alone
+
 /-! ## Keys, datagrams, and the ends -/
 
-/-- spec 069 FR9: one end changes its keys and the other one follows; nothing is lost by that (RFC 9001, 6). -/
+/-- spec 069 FR9: one end changes its keys and the other one follows, and so once more; nothing is lost by that (RFC 9001, 6). -/
 def keys_that_change : Bool :=
   (begin.map fun own =>
     let own := own.run {} 1000000
     let own := ({ own with client := own.client.renewKeys }.ask (data 20000)).run {} 3000000
     let phases (own : Option Connection) := (own.bind (·.handshake.application)).map fun own => (own.writePhase, own.readPhase)
-    own.got false 0 == some (data 20000) && phases (some own.client) == some (1, 1) && phases own.server == some (1, 1)).getD false
+    let again := ({ own with client := own.client.renewKeys }.ask (data 20000 5)).run {} 6000000
+    own.got false 0 == some (data 20000) && phases (some own.client) == some (1, 1) && phases own.server == some (1, 1) &&
+      again.got false 4 == some (data 20000 5) && phases (some again.client) == some (2, 2) && phases again.server == some (2, 2)).getD false
 
 #guard keys_that_change
 
