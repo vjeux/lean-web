@@ -670,3 +670,17 @@ lean = ["Net.Tls", "Net.Gen.Tls", "Net.Gen.Registries.Tls", "Net.Gen.Registries.
 
 [tls.after]
 "net/bogo" = "rfc9147"
+
+# Rust (spec 073). Both texts are of one language, so the same suites and the same comparison measure them.
+[rust]
+texts = ["rust-reference", "fls"]
+lean = ["Rust"]
+
+[rust.suites]
+"rust/examples" = "1,016 examples of both texts, 785 of the Reference and 231 of the FLS, each by its marks: that it runs to its end, that it panics, or that it is refused and with which number"
+"rust/ui" = "21,744 files of `tests/ui` of the compiler, 1,068 of them for others to use: 8,063 have to be taken and 3,967 of these run, and 13,943 have what the compiler has to say"
+"rust/miri" = "1,133 files of Miri's tests: 661 that are refused or end in undefined behavior, and 472 that run to their end"
+"rust/library" = "3,780 tests of `core`, `alloc` and `std`, and the examples in their documentation"
+
+[rust.comparisons]
+"rust/rustc" = "programs that a grammar writes, over integers, floats, structs, enums, generics, traits, closures, references, patterns, panics and destructors, some of them with a mistake: what the pinned `rustc` and this semantics print, and which they refuse and with which number"

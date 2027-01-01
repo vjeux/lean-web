@@ -97,5 +97,5 @@ steps = ["node-source"]
 free = "writes its spec and the readers of its two texts, before which nobody can count a unit of them"
 
 [rust]
-# Its steps come with its spec and the readers of its two texts (spec 060 DEC-9).
-free = "writes its spec and the readers of its two texts, before which nobody can count a unit of them"
+# One step, for both texts are of one language: a page of the Reference and the one of the FLS on the same subject are written together (spec 060 DEC-9).
+steps = ["Rust: *"]

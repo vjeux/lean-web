@@ -1,0 +1,77 @@
+# What the FLS leaves open, each statement by its name and its place there (spec 073 FR3, FR4, FR5). Behind it stands how, and the names of what it is about, as
+# in the Reference's file beside it, which has the same names where both say the same:
+#
+# - `undefined`: it's undefined behavior (`Rust.Undefined`), or an invariant of validity or of safety, which "when violated" results, or may result, in it
+#   (glossary.validity-invariant, glossary.safety-invariant);
+# - `undecided`: nobody has decided it yet (`Rust.Undecided`), and docs/open-points.md has a row for each name;
+# - `unspecified`: one of several things, and a program can't rely on which (`Rust.Unspecified`);
+# - `target`: the target or the implementation says it (`Rust.ByTarget`), which is the profile's;
+# - `-`: none of these, and why.
+#
+# `rust-texts gen` stops at a sentence that has a word for one of these and no line here, and at a line for a sentence that is not there. The changes of the
+# releases (src/changelog.rst) are not asked about.
+
+attributes.fls_xx51fjkbgg5g/1 undefined targetFeature
+attributes.fls_vkz8t751gfhk/1 undefined trackCaller
+attributes.fls_ddg0u5lej74x/1 undefined trackCaller
+attributes.fls_0tYMAQY1V55p/1 undefined asmRegister
+attributes.fls_wGbJrz4OpKKb/1 undefined asmFallsThrough
+attributes.fls_yWQCtsVEmmFV/1 - what a feature of a processor is
+concurrency.fls_isypweqewe78/1 undefined race
+expressions.fls_9wgldua1u8yt/1 undefined danglingAccess, misalignedAccess
+expressions.fls_5yeq4oah58dl/1 undefined callAbi
+expressions.fls_Vani4665hiJY/1 - the validity of the field's type says which
+ffi.fls_M4LqHf8hbPA8/1 undefined unwindPastFrame
+general.fls_j2gs3hrbxtyx/1 - what the document leaves out
+glossary.conditionally-compiled-source-code/1 - what the word means
+glossary.default-representation/1 - what the word means
+glossary.explicit-register-name/1 - what the word means
+glossary.raw-pointer-type/1 - what the word means
+glossary.register-class-name/1 - what the word means
+glossary.safety-invariant/1 - what the word means
+glossary.undefined-behavior/1 - what the word means
+glossary.unsafe-operation/1 - what the word means
+glossary.validity-invariant/1 - what the word means
+inline-assembly.fls_HV3Y1A2xn0zr/1 undefined asmRegister
+inline-assembly.fls_ffwqxlh60i5w/1 target assembly
+inline-assembly.fls_zEtLZ5KjQcHS/1 undefined asmRegister
+inline-assembly.fls_78gb8z1fyluc/1 unspecified registerValue
+inline-assembly.fls_on0i2cpk254y/1 target assembly
+inline-assembly.fls_aw61psz5drg8/1 unspecified registerValue
+inline-assembly.fls_wydu9yft7a3r/1 undefined asmDirectionFlag
+inline-assembly.fls_x9kaplz9g1z9/1 - the name of a directive
+inline-assembly.fls_lfeun3er5sc9/1 unspecified asmCopies
+inline-assembly.fls_mmdmymljq8a3/1 unspecified asmCopies
+inline-assembly.fls_wh0wasawjj5s/1 undefined asmPure
+inline-assembly.fls_s0ivlbjefh1u/1 undefined asmFallsThrough
+inline-assembly.fls_wmay1vd8u0da/1 unspecified asmOperandOrder
+inline-assembly.fls_bic6iyd1nvfm/1 unspecified asmOperandOrder
+macros.fls_mobky5ck1mi/1 - what the word means
+ownership-and-deconstruction.fls_568o7nyihndd/1 undecided borrowConflict
+ownership-and-deconstruction.fls_ovkkxeybumvt/1 undecided borrowConflict
+ownership-and-deconstruction.fls_eT1hnLOx6vxk/1 undefined alias
+ownership-and-deconstruction.fls_gjn2jnsal9gs/1 unspecified closureDropOrder
+patterns.fls_dHtV2BPRFVBB/1 - the validity of the field's type says which
+program-structure-and-compilation.fls_e7jGvXvTsFpC/1 - what a program leaves out
+program-structure-and-compilation.fls_9stc6nul6vq9/1 - the configuration says it
+types-and-traits.fls_2sd39mj05mb9/1 undefined invalidBool
+types-and-traits.fls_juysxea25owj/1 undefined invalidChar
+types-and-traits.fls_wacoqrtzvrwu/1 undefined strNotUtf8
+types-and-traits.fls_f046du2fkgr6/1 undefined invalidDiscriminant
+types-and-traits.fls_52thmi9hnoks/1 undefined invalidFnPointer
+types-and-traits.fls_rpbhr0xukbx9/1 - that the rules on unsafe code are for them
+types-and-traits.fls_22e8quna7ed5/1 undefined invalidNever
+types-and-traits.fls_lwmrljw9m0pb/1 target pointerWidth
+types-and-traits.fls_b005bktrkrxy/1 unspecified rustLayout
+types-and-traits.fls_s9c0a0lg6c0p/1 target cTypes
+types-and-traits.fls_sdrb0k2r18my/1 unspecified rustLayout
+types-and-traits.fls_gt3tkbn4bsa6/1 unspecified rustLayout
+undefined-behavior.fls_f9mkI99mzPxY/1 - where the others are
+unsafety.fls_ovn9czwnwxue/1 - what the word means
+values.fls_6lg0oaaopc26/1 undefined uninitialized
+values.fls_oqhQ62mDLckN/1 undefined allocationAtNull
+values.fls_uhwpuv6cx4ip/1 undefined allocationWraps
+values.fls_xuuFKmm181bs/1 undefined allocationTooLarge
+values.fls_ezh8aq6fmdvz/1 undefined nullReference
+values.fls_c3DaCLQEBpYQ/1 undefined withoutProvenance
+values.fls_b5wsmii7vz3v/1 undefined immutable

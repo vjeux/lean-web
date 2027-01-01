@@ -1,0 +1,7 @@
+# Which sections of Rust's two texts do not count, and why (spec 004 FR25; `crates/units/src/scope.rs` has the form). A section is called as
+# `cargo run -p rust-texts -- counts` names its page.
+
+# Who the book is for and how it is written, what Rust took from other languages, and lists of what stands elsewhere in it.
+rust-reference without grammar, influences, introduction, syntax-index, test-summary: it only introduces, compares or registers
+# How the document is built, what changed in it from release to release, and the licenses of what it is made with.
+fls without background, changelog, dev-guide, licenses, undefined-behavior: it only introduces, compares or registers

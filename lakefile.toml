@@ -9,7 +9,7 @@ defaultTargets = [
   "Protocol", "Ecma", "EcmaEngine", "EcmaParse", "Host", "Intl", "Web", "Node", "Compiled", "Fast", "Closure",
   "Models", "Check", "Logic", "Effects", "React", "Run",
   "Unicode", "Compression", "Crypto", "Fonts", "Raster", "Images", "Heif", "JpegXl", "Shaders", "Codecs", "Mp4", "Net",
-  "Wasm", "Pdf",
+  "Wasm", "Pdf", "Rust",
 ]
 
 [leanOptions]
@@ -218,6 +218,12 @@ globs = ["Wasm.+"]
 name = "Pdf"
 srcDir = "subprojects/pdf/lean"
 globs = ["Pdf.+"]
+
+# Rust, the language whole, on which its own library runs (spec 073).
+[[lean_lib]]
+name = "Rust"
+srcDir = "subprojects/rust/lean"
+globs = ["Rust.+"]
 
 # The runner of conformance suites: a test in, an answer in JSON out (spec 004 FR18).
 [[lean_exe]]

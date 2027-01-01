@@ -20,6 +20,7 @@ pub const SUB_PROJECTS: &[(&str, &[&str])] = &[
     ("net", &["Net"]),
     ("pdf", &["Pdf"]),
     ("raster", &["Raster"]),
+    ("rust", &["Rust"]),
     ("shaders", &["Shaders"]),
     ("unicode", &["Unicode"]),
     ("wasm", &["Wasm"]),

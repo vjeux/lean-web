@@ -12481,3 +12481,30 @@ latest = { page = "https://datatracker.ietf.org/doc/draft-ietf-mmusic-mdns-ice-c
 files = { "draft.txt" = "https://www.ietf.org/archive/id/draft-ietf-mmusic-mdns-ice-candidates-03.txt" }
 hash = "sha256:baf4bc497f021001b3e881edd0769554e3a61b711eeb8d6ddec5c2a51a8de03d"
 license = """IETF Trust's Legal Provisions, with Revised BSD for code (its section "Copyright Notice")"""
+
+# Rust (spec 073). The Reference has no tags of its own: this is the commit that the release 1.101.0 of Rust has it at, as its submodule. Of its guide for
+# authors there is the page that says what the notation of its grammar means; the other pages are about how the Reference is written.
+[rust-reference]
+title = "The Rust Reference"
+used-by = ["gen", "coverage"]
+latest = { tags = "https://github.com/rust-lang/rust", pattern = "refs/tags/{version}\n" }
+
+[rust-reference.versions."1.101.0"]
+git = "https://github.com/rust-lang/reference"
+commit = "3989fe91f1a601b51684a582ad17b2503f221787"
+paths = ["LICENSE-APACHE", "LICENSE-MIT", "dev-guide/src/grammar.md", "src"]
+hash = "sha256:9426ca407ddd0a14a11b68799cb1afb4e5bcc17951a3191709b981faf611a728"
+license = "MIT or Apache-2.0 (LICENSE-MIT, LICENSE-APACHE)"
+
+# The specification that Ferrous Systems wrote and gave to the Rust project. It has no releases: the newest commit on the day it was pinned.
+[fls]
+title = "FLS, a description of the Rust language for the qualification of toolchains"
+used-by = ["gen", "coverage"]
+latest = { head = "https://github.com/rust-lang/fls" }
+
+[fls.versions.2026-12-18]
+git = "https://github.com/rust-lang/fls"
+commit = "7749afb09c2bd4ed1871f3344cd5ddfd780ccaf7"
+paths = ["LICENSES/Apache-2.0.txt", "LICENSES/MIT.txt", "README.rst", "src"]
+hash = "sha256:bb4b1655dc50d71f27d65fbf0052fe0c899825c51c6d9b3c3cbe780e526ced25"
+license = "MIT or Apache-2.0 (LICENSES/MIT.txt, LICENSES/Apache-2.0.txt)"

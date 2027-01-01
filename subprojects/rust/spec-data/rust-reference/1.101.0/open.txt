@@ -1,0 +1,243 @@
+# What the Reference leaves open, each sentence by its rule and its place there (spec 073 FR3, FR4, FR5). Behind it stands how, and the names of what it is
+# about:
+#
+# - `undefined`: it's undefined behavior (`Rust.Undefined`);
+# - `undecided`: nobody has decided it yet (`Rust.Undecided`), and docs/open-points.md has a row for each name;
+# - `unspecified`: one of several things, and a program can't rely on which (`Rust.Unspecified`);
+# - `target`: the target or the implementation says it (`Rust.ByTarget`), which is the profile's;
+# - `-`: none of these, and why.
+#
+# `rust-texts gen` stops at a sentence that has a word for one of these and no line here, and at a line for a sentence that is not there.
+
+# Behavior considered undefined, in its order.
+undefined.intro/3 - what the list is for
+undefined.soundness/2 - when unsafe code is sound
+undefined.soundness/3 - the list can grow, so a program without any of these can still have undefined behavior in a later edition of it
+undefined.soundness/6 - what the list doesn't promise
+undefined.race/1 undefined race
+undefined.pointer-access/1 undefined danglingAccess, misalignedAccess
+undefined.place-projection/1 undefined placeProjection
+undefined.alias/1 undefined alias
+undefined.alias/2 undecided aliasing
+undefined.alias/3 undefined alias
+undefined.alias/4 undefined alias
+undefined.alias/7 undecided liveness
+undefined.immutable/1 undefined immutable
+undefined.intrinsic/1 undefined intrinsic
+undefined.target-feature/1 undefined targetFeature
+undefined.call/1 undefined callAbi, unwindPastFrame
+undefined.invalid/1 - the rules below say for each type what an invalid value is
+undefined.asm/1 - the rules for inline assembly say what is incorrect
+undefined.runtime/1 undefined runtime
+undefined.runtime/2 undecided runtimeAssumptions
+undefined.runtime/4 undefined runtime
+undefined.runtime/6 - how far undefined behavior reaches
+undefined.runtime/7 - how far undefined behavior reaches
+undefined.runtime/8 - how far undefined behavior reaches
+undefined.misaligned.ptr/2 - what always holds
+undefined.misaligned.load-store/1 undefined misalignedAccess
+undefined.misaligned.reference/1 undefined misalignedReference
+undefined.validity.def/1 - the rules below say for each type what an invalid value is
+undefined.validity.bool/1 undefined invalidBool
+undefined.validity.fn-pointer/1 undefined invalidFnPointer
+undefined.validity.char/1 undefined invalidChar
+undefined.validity.never/1 undefined invalidNever
+undefined.validity.scalar/1 undefined uninitialized
+undefined.validity.str/1 undefined uninitialized
+undefined.validity.enum/1 undefined invalidDiscriminant
+undefined.validity.union/1 undecided validityOfUnion
+undefined.validity.union/4 undecided validityOfUnion
+undefined.validity.reference-box/1 undefined misalignedReference, nullReference, danglingReference
+undefined.validity.reference-box/2 undecided referenceToInvalid
+undefined.validity.wide/2 undefined invalidVtable
+undefined.validity.wide/3 undecided rawVtable
+undefined.validity.wide/4 undefined uninitialized
+undefined.validity.wide/5 undefined tooLarge
+undefined.validity.valid-range/1 undefined outOfRange
+undefined.validity.const-provenance/2 undefined provenanceOfInteger
+undefined.validity.const-provenance/3 undefined provenanceTorn
+undefined.validity.const-provenance/4 undefined provenanceOfInteger
+undefined.validity.const-provenance/5 - its examples are of both
+undefined.validity.undef/1 undefined uninitialized
+
+# What other chapters say, in the order of their pages.
+abi.no_mangle.unsafe/1 undefined symbolCollision
+abi.export_name.unsafe/1 undefined symbolCollision
+attributes.safety/2 - each unsafe attribute says what its obligation is
+attributes.builtin/42 - what an attribute is for
+attributes.codegen.inline.modes/5 - no program can tell whether a function was made a part of another one
+attributes.codegen.naked.no-duplication/2 - what always holds
+attributes.codegen.target_feature.target-ub/1 undefined targetFeature
+attributes.codegen.target_feature.x86/1 undefined targetFeature
+attributes.codegen.target_feature.wasm/2 - that there is none
+attributes.codegen.target_feature.riscv/4 - what a feature of a processor is
+attributes.codegen.target_feature.remark-rt/1 - where one can ask for it
+attributes.codegen.track_caller.behavior/1 unspecified trackedCaller
+attributes.codegen.track_caller.behavior/6 unspecified trackedCaller
+attributes.codegen.track_caller.hint/1 unspecified trackedCaller
+attributes.codegen.track_caller.extern/1 undefined trackCaller
+attributes.codegen.track_caller.extern/2 undefined trackCaller
+attributes.codegen.track_caller.decay/3 - why a shim is necessary
+attributes.diagnostic.namespace.intro/2 - what a compiler says of a program that it refuses
+attributes.diagnostic.on_unimplemented.intro/1 - what a compiler says of a program that it refuses
+attributes.diagnostic.do_not_recommend.intro/1 - what a compiler says of a program that it refuses
+behavior-not-considered-unsafe.integer-overflow/5 target overflowPanics
+behavior-not-considered-unsafe.logic-errors/2 - the library's own source says what it does then
+cfg.target_env.def/1 target configuration
+const-eval.const-expr.runtime-context/1 - no program can tell whether it was computed before
+crate.uncaught-foreign-unwinding/2 unspecified foreignUnwindOutOfMain
+destructors.operation/8 unspecified closureDropOrder
+destructors.scope.lifetime-extension.intro/1 - what can change in later releases
+destructors.scope.lifetime-extension.exprs.super-macros/3 undecided arrayRepeatExtends
+destructors.manually-suppressing/3 - what always holds
+expr.super-macros.format_args.super-temporaries/7 unspecified formatArgsTemporaries
+expr.borrow.raw.invalid-ref/2 undefined misalignedReference, alias
+expr.block.async.layout-unspecified/1 unspecified asyncBlockLayout
+expr.block.async.layout-unspecified/2 - what `rustc` does
+expr.block.const.evaluation/1 - what always holds
+expr.block.const.not-executed/1 unspecified constBlockNotExecuted
+expr.struct.tuple-field/2 - fields that a program leaves out
+expr.as.int-as-pointer/4 undefined alias
+glossary.size/5 - what can change in later releases
+glossary.undefined-behavior/1 - what the word means
+glossary.undefined-behavior/2 - what the word means
+asm.scope.asm/2 - the rules for inline assembly say which they are
+asm.ts-args.opaque/1 target assembly
+asm.operand-type.supported-operands-in/7 unspecified registerValue
+asm.operand-type.supported-operands-out/4 unspecified registerValue
+asm.register-operands.smaller-value/1 unspecified registerValue
+asm.template-modifiers.smaller-value/1 unspecified registerValue
+asm.options.supported-options-noreturn/1 undefined asmFallsThrough
+asm.options.supported-options-nostack/2 - what always holds
+asm.rules.intro/1 - the rules below say what has to be kept
+asm.rules.reg-not-input/1 unspecified registerValue
+asm.rules.reg-not-input/2 unspecified registerValue
+asm.rules.reg-not-input/3 - what it is not
+asm.rules.reg-not-output/1 undefined asmRegister
+asm.rules.reg-not-output/3 target assembly
+asm.rules.unwind/1 undefined asmUnwind
+asm.rules.mem-same-as-ffi/1 undefined asmMemory
+asm.rules.mem-same-as-ffi/2 undefined asmMemory
+asm.rules.mem-same-as-ffi/3 undefined asmMemory
+asm.rules.black-box/3 - what may be done
+asm.rules.black-box/4 unspecified asmCopies
+asm.rules.stack-below-sp/2 - what always holds
+asm.rules.stack-below-sp/5 undefined asmStackPointer
+asm.rules.noreturn/1 undefined asmFallsThrough
+asm.rules.pure/1 undefined asmPure
+asm.rules.pure/2 undefined asmPure
+asm.rules.preserved-registers/1 undefined asmFlags
+asm.rules.x86-df/2 undefined asmDirectionFlag
+asm.rules.x86-x87/1 undefined asmX87
+asm.rules.x86-x87/2 - what always holds
+asm.rules.x86-x87/3 undefined asmX87
+asm.rules.only-on-exit/4 undefined asmExit
+asm.rules.only-on-exit/5 undefined asmExit
+asm.rules.only-on-exit/6 - what the assembly code has to do itself
+asm.rules.not-exactly-once/2 unspecified asmCopies
+asm.rules.x86-prefix-restriction/1 undefined asmPrefix
+asm.naked-rules.intro/1 - the rules below say what has to be kept
+asm.naked-rules.reg-not-input/1 unspecified registerValue
+asm.naked-rules.reg-not-input/2 unspecified registerValue
+asm.naked-rules.reg-not-input/3 - what it is not
+asm.naked-rules.callee-saved-registers/1 undefined asmRegister
+asm.naked-rules.noreturn/1 undefined asmFallsThrough
+asm.naked-rules.mem-same-as-ffi/1 undefined asmMemory
+asm.naked-rules.black-box/3 - what may be done
+asm.validity.necessary-but-not-sufficient/8 - instructions are the processor's, which no text of Rust describes
+asm.validity.necessary-but-not-sufficient/9 - instructions are the processor's, which no text of Rust describes
+asm.directives.supported-directives/1 - what always holds
+asm.target-specific-directives.dwarf-unwinding/21 - the name of a directive
+asm.target-specific-directives.structured-exception-handling/1 - what always holds
+asm.target-specific-directives.x86/1 - what always holds
+asm.target-specific-directives.arm-32-bit/1 - what always holds
+interior-mut.mut-unsafe-cell/1 undefined alias
+items.const.behavior/3 unspecified constantAddress
+items.enum.discriminant.implicit/1 - what a program leaves out
+items.enum.discriminant.implicit/2 - what a program leaves out
+items.enum.discriminant.restrictions.above-max-discriminant/1 - what a program leaves out
+items.extern.static.safety/1 - why it's unsafe
+items.extern.static.read-only/3 undefined immutable
+items.extern.abi.default/1 - what a program leaves out
+items.extern.abi.rust/3 unspecified rustAbi
+items.extern.abi.system/2 target abis
+items.extern.abi.platform/1 target abis
+items.extern.abi.platform-unwind-variants/1 target abis
+items.extern.variadic.syntax/4 - what a program should do
+items.extern.variadic.syntax/5 undefined variadicArguments
+items.extern.attributes.link.dylib/2 - what a program leaves out
+items.extern.attributes.link.wasm_import_module/2 - what a program leaves out
+items.extern.attributes.link.modifiers-verbatim.behavior-negative/1 target linking
+items.extern.attributes.link.kind-raw-dylib.platform-specific/2 - that another target refuses it
+items.extern.attributes.link.import_name_type.default/1 target linking
+items.extern.attributes.link.import_name_type.platform-specific/2 - that another target refuses it
+items.fn.extern.unwind.behavior/10 undefined unwindPastFrame
+items.fn.extern.abort/2 unspecified dropsBeforeAbort
+items.fn.c-variadic.next-arg-safety/1 undefined variadicArguments
+items.fn.c-variadic.next-arg-safety/11 undefined variadicArguments
+items.struct.layout/1 unspecified rustLayout
+items.union.fields.validity/2 - the validity of the field's type says which
+items.union.fields.validity/3 undefined invalidBool
+items.union.fields.write-safety/1 - that there is none
+items.union.pattern.safety/3 unspecified subpatternOrder
+items.union.pattern.safety/5 - the validity of the field's type says which
+link.proc-macro/1 - what a compiler writes beside the program
+link.dependency-prefer-dynamic/1 - what a command leaves out
+link.unwinding.prohibited/2 undefined unwindPastFrame
+link.unwinding.prohibited/7 - which lint helps
+macro.ambiguity.invariant.unseparated-complex-nt/4 undecided macroInvariant
+alloc.dynamic/4 - what always holds
+memory.bytes.intro/3 - what an abstract byte is for
+memory.bytes.uninit/2 undecided otherBytes
+names.preludes.extern.std/1 - what a program leaves out
+panic.unwind.intro/2 - what the handler doesn't promise
+panic.unwind.destruction/4 - what always holds
+panic.unwind.ffi.intro/2 - the next rule says which
+panic.unwind.ffi.undefined/1 undefined unwindPastFrame
+panic.unwind.ffi.undefined/2 undefined unwindPastFrame
+panic.unwind.ffi.undefined/3 undefined unwindPastFrame
+panic.unwind.ffi.catch-foreign/1 unspecified foreignUnwindCaught
+panic.unwind.ffi.catch-foreign/4 - what counts as foreign
+panic.unwind.ffi.dispose-panic/1 undecided panicInForeignHands
+patterns.ident.refutable/1 - what a program leaves out
+lang-types.maybe-uninit.layout/1 - what always holds
+layout.guarantees/2 - that the chapter has what always holds
+layout.primitive.size-minimum/1 target pointerWidth
+layout.primitive.platform-specific-alignment/1 target alignment
+layout.primitive.platform-specific-alignment/3 target alignment
+layout.primitive.integer-alignment/1 - what always holds
+layout.pointer.unsized/2 target widePointers
+layout.pointer.unsized/3 target widePointers
+layout.tuple.unit/1 - what always holds
+layout.closure/1 unspecified rustLayout
+layout.repr.rust.intro/2 - what always holds
+layout.repr.rust.layout/1 unspecified rustLayout
+layout.repr.rust.struct/1 - what always holds
+layout.repr.rust.struct/4 - what it does not promise
+layout.repr.rust.struct-zst/1 - what always holds
+layout.repr.rust.unspecified/1 unspecified rustLayout
+layout.repr.c.union.intro/1 target cTypes
+layout.repr.c.enum.discriminant/1 target cTypes
+layout.repr.c.enum.size-align/3 target cTypes
+layout.repr.c.enum.size-align/9 undefined invalidDiscriminant
+layout.repr.alignment.intro/3 unspecified rustLayout
+layout.repr.alignment.packed-padding/1 unspecified rustLayout
+layout.repr.alignment.enum/3 undefined misalignedReference
+type.bool.repr/2 undefined invalidBool
+type.bool.validity/1 - what always holds
+type.char.value/2 undefined invalidChar
+type.char.layout/1 - what always holds
+type.char.validity/1 - what always holds
+type.closure.capture.precision.unaligned/1 undefined misalignedReference
+type.closure.traits.behavior/2 unspecified closureCloneOrder
+type.pointer.raw.intro/1 - that the rules on unsafe code are for them
+type.pointer.validity.pointer-fragment/1 undecided pointerAsBytes
+type.str.value/3 undefined strNotUtf8
+type.struct.layout/1 unspecified rustLayout
+type.union.safety/1 - the validity of the field's type says which
+type.union.layout/1 unspecified rustLayout
+unsafe.extern.intro/2 undefined wrongSignature
+unsafe.block.fn-body/4 - how a programmer can know it
+safety.intro/1 - what an unsafe operation is
+variable.init/3 - a statement that gives a variable its value or not
+vis.scoped.edition2018/6 - how far a name can be seen

@@ -1175,3 +1175,24 @@ What the comments in V8's headers leave open for the functions that Node's own C
 | `v8::HeapStatistics`, `v8::HeapSpaceStatistics` | The numbers' names | It counts what it has; `used_heap_size` and the global handles are never more than what there is of them, and nothing else holds | A choice of the run, as spec 021 FR8 has it (`host::measured`) |
 | `v8::ScriptCompiler::CreateCodeCache` | It gives a cache of the code, and not what is in it | Compiled code, which it can refuse when it comes back | It's empty, for nothing is compiled here, and one that comes back is refused |
 | `v8::Local`, the number in the slot that it leads to | Nothing: only V8 looks at it | An address on V8's heap | The how-manieth value it is that C++ has asked for. A program sees neither |
+
+## Rust
+
+What no text of Rust decides, by the names of `Rust.Undecided` (spec 073 FR4): the Rust Reference as the release 1.101.0 has it, and the FLS of Dec 18 2026. A program that comes to one of these gets its name for an answer, which is neither "allowed" nor "undefined". What `rustc` does with it is no answer, for the next release may do something else. Models that others have made of these points (Stacked Borrows, Tree Borrows, MiniRust) are not used: whether one of them becomes a profile of its own is for vjeux (spec 073 DEC-5).
+
+What is *unspecified* is not here. Each of these has a name of `Rust.Unspecified` with its sentences, and a run is told from outside what it is. What the target or the implementation says is in the profile, by the names of `Rust.ByTarget`.
+
+| Where | What is open | What is decided | Name |
+|---|---|---|---|
+| undefined.alias | "The exact aliasing rules are not determined yet": which pointers may be used beside each other in unsafe code | The outline under it: memory behind a live `&T` is not mutated, and memory behind a live `&mut T` or `Box<T>` is used through nothing else | `Undecided.aliasing` |
+| undefined.alias | "The exact liveness duration is not specified": how long a reference is live | The bounds under it: no longer than its lifetime, each time it is used, passed or returned, and for the whole call that it's passed to | `Undecided.liveness` |
+| undefined.runtime | "Most assumptions of the Rust runtime are currently not explicitly documented." | A frame isn't freed without its destructors, and what the chapter on panics says | `Undecided.runtimeAssumptions` |
+| undefined.validity.union | "For a `union`, the exact validity requirements are not decided yet." | What safe code can create is valid, and everything is when a field has no size | `Undecided.validityOfUnion` |
+| undefined.validity.reference-box | Whether a reference has to point to a valid value: that "remains a subject of some debate" | It's aligned, not null and not dangling | `Undecided.referenceToInvalid` |
+| undefined.validity.wide | Whether a raw pointer to a trait object needs a vtable of that trait: "a subject of some debate" | A reference and a `Box` need it | `Undecided.rawVtable` |
+| destructors.scope.lifetime-extension.exprs.super-macros | Whether the operand of `[… ; n]` passes its extended lifetime on to a macro of the library: "Whether it should is an open question." | That `rustc` doesn't do it | `Undecided.arrayRepeatExtends` |
+| macro.ambiguity.invariant.unseparated-complex-nt | What becomes of the third invariant of macros: "It is currently undecided what to do about this going forward." | That nobody is refused for it today | `Undecided.macroInvariant` |
+| memory.bytes.uninit | Whether there are other bytes than those with a value and those without: "The above list is not yet guaranteed to be exhaustive." | These two | `Undecided.otherBytes` |
+| panic.unwind.ffi.dispose-panic | What happens when foreign code throws a panic of Rust away or throws it again | That it must be caught by the runtime that began it | `Undecided.panicInForeignHands` |
+| type.pointer.validity.pointer-fragment | What the bytes of a pointer are as another type: "the semantics of transmuting a reference or pointer type to a non-pointer type is currently undecided" | In a const context it's undefined behavior (undefined.validity.const-provenance), and the way back is always valid, for a pointer that nobody may follow | `Undecided.pointerAsBytes` |
+| ownership-and-deconstruction.fls_568o7nyihndd, fls_ovkkxeybumvt | How a borrow "is checked against other borrows and by move passing": which borrows conflict, and from where to where each goes | That it ends with the last use of its reference, and the rules for places that are borrowed (expr.move.movable-place, expr.mut.valid-places) | `Undecided.borrowConflict` |

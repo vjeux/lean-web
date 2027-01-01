@@ -1046,6 +1046,8 @@ rfc8858 = "2021-01"
 rfc8859 = "2021-01"
 rfc8863 = "2021-01"
 mmusic-mdns-ice-candidates = "03"
+rust-reference = "1.101.0"
+fls = "2026-12-18"
 
 # What the engines of this set bring themselves, and their profiles have (spec 012 FR8). Of what each brings in another version there are all, by engine: V8, SpiderMonkey,
 # JavaScriptCore.

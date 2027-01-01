@@ -1,0 +1,29 @@
+[package]
+name = "rust-texts"
+description = "The two texts of Rust, the Reference and the FLS: read whole, printed back, counted by their units, and what they give formally as Lean (spec 073 FR2)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[package.metadata.gen]
+writes = "lean/Rust/Gen/"
+reads = ["rust-reference", "fls"]
+# The rows of what nobody has decided (spec 073 FR4).
+checks = ["/docs/open-points.md"]
+
+# What `cargo xtask coverage` gives to `rust-texts coverage` (spec 004 FR25).
+[package.metadata.coverage]
+inputs = ["rust-reference", "fls"]
+words = { "*" = ["show", "<text>", "<units>", "<inputs>"] }
+
+[dependencies]
+anyhow.workspace = true
+generated.workspace = true
+processors.workspace = true
+units.workspace = true
+versions.workspace = true
+
+[lints]
+workspace = true

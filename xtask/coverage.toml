@@ -296,6 +296,7 @@
     "webtrans-http3",
 ]
 "WebDriver" = ["webdriver-bidi", "webdriver2"]
+"Rust" = ["fls", "rust-reference"]
 
 # Texts that are several parts of an input, under a name of ours, or the input itself where only these are its text, each with their paths.
 [parts]
@@ -501,6 +502,8 @@ ffmpeg-source = "a program that is asked for the answers of examples"
 "encoding/index-*.txt" = "the tables of the indexes, all of whose entries `cargo xtask gen` makes a table of: what they are for is in §5 and §9 of the page"
 "encoding/indexes.json" = "the tables of the files `index-*.txt` again"
 firefox = "a browser to compare with"
+"fls/LICENSES" = "the licenses of its files"
+"fls/src/conf.py" = "what the document is built with"
 font-corpus = "fonts to read"
 harfbuzz = "a program that is asked for its answers: shaping comes from OpenType's words, and where HarfBuzz does something else, a browser's profile says so (vjeux, Dec 31 2026; spec 064 DEC-3)"
 icu = "a suite"
@@ -544,6 +547,10 @@ rfc-errata = "corrections, which are read with the texts that they correct"
 rfc-errata-later = "corrections, which are read with the texts that they correct"
 rfc2119 = "what its key words mean, for whoever reads the others"
 rfc8174 = "what its key words mean, for whoever reads the others"
+"rust-reference/src/SUMMARY.md" = "the list of its pages"
+"rust-reference/src/appendices.md" = "a title alone"
+"rust-reference/src/lexical-structure.md" = "a title alone"
+"rust-reference/src/type-system.md" = "a title alone"
 siphash-vectors = "test vectors"
 "skia" = "what draws on other devices, reads and writes other formats or is for other systems than those of the profiles, and what Skia is built and tested with (spec 065 FR12, spec 064 Annex I)"
 "skia/include/codec" = "what `src/codec` declares"

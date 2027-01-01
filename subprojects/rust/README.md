@@ -1,0 +1,42 @@
+# Rust
+
+The language Rust, whole: what a program means, what a compiler has to refuse, and what the texts of the language leave open, each by its name. Its library runs on that from its own source.
+
+This is a sub-project of lean-web: it uses nothing of JavaScript, and everything of it is in this folder ([spec 060](../../specs/060-sub-projects/spec.md)). The plan is in [spec 073](specs/073-rust/spec.md).
+
+**What is there:** both grammars of the language as data, that of the [Rust Reference](https://doc.rust-lang.org/1.101.0/reference/) and that of the [FLS](https://rust-lang.github.io/fls/), and a list of everything that these two texts leave open. **What is not there yet:** everything that runs. Nothing reads a program yet, and none is checked or run.
+
+## Use it from Lean
+
+How to add lean-web to your project is in the [main README](../../README.md#use-it-from-lean); build this library with `lake build Rust`. Each block below is a whole file, and `-- …` has what a command prints.
+
+**What the texts leave open** has four types, and no name is in two of them. `Undefined` is what they call undefined behavior, `Undecided` what nobody has decided yet, `Unspecified` what can be one of several things, and `ByTarget` what the target or the compiler says. `rules` gives the places of each, rules of the Reference and statements of the FLS, whose sentences stand in the comments of the names:
+
+```lean
+import Rust.Gen.Open
+
+#eval Rust.Undefined.race.rules
+-- ["undefined.race", "concurrency.fls_isypweqewe78"]
+#eval Rust.Undecided.liveness.rules
+-- ["undefined.alias"]
+#eval Rust.Unspecified.closureDropOrder.rules
+-- ["destructors.operation", "ownership-and-deconstruction.fls_gjn2jnsal9gs"]
+#eval Rust.ByTarget.overflowPanics.rules
+-- ["behavior-not-considered-unsafe.integer-overflow"]
+```
+
+**A grammar is a function** from the names of its productions to what they say. The terms are those of `Rust.Grammar.Expr`, which has every form of both notations: a choice takes the first way that matches, and behind a cut no other way is tried.
+
+```lean
+import Rust.Gen.Reference.Grammar
+import Rust.Gen.Fls.Grammar
+
+open Rust.Grammar
+
+example : Reference.rule .SliceType = .seq [.text "[", .name .Type, .text "]"] := rfl
+example : Fls.rule .SliceTypeSpecification = .seq [.text "[", .name .ElementType, .text "]"] := rfl
+```
+
+## Where it comes from
+
+`crates/rust-texts` reads both texts whole, prints each page back to compare it with the pinned one, and writes `lean/Rust/Gen/` from what it has read. `cargo run -p rust-texts -- counts` says how much there is of each form, and `cargo run -p rust-texts -- gen` writes the Lean again. What the texts leave open is found by the words that they use for that: `spec-data/<text>/<version>/open.txt` has a line for each sentence with one of these words, and the generator stops at one that has none.

@@ -49,7 +49,7 @@ Milestones are checkpoints of completeness, not a schedule (DEC-8); their number
 - **M25 — SQLite.** Its spec will be number 071 (spec 060 DEC-7, by vjeux's decision). Exit: `node:sqlite` runs on it, with Node's `test/sqlite` complete (above); SQLite's own tests that need nothing but SQL and the database file, complete; generated statements answered as the pinned SQLite answers them.
 - **M26 — WebDriver, browser extensions and the developer tools.** The last subsystems of the browser (spec 001 DEC-15), begun when M2 to M4, M9 to M23 and M25 hold; their specs will be numbers 042 to 044. Exit: WPT's `webdriver/` complete (above); the extensions of a pinned corpus run as in their browser; every command and event of the DevTools protocol answered as the pinned browser answers it.
 - **M27 — C and C++.** Its spec will be number 072 (spec 060 DEC-8, by vjeux's decision). Exit: every construct of both languages and every function of both libraries, with what each profile's compiler answers where the texts leave it open; the public tests of the pinned compilers and libraries that ask for what the standards say, complete (above); programs made by chance answered as the pinned compilers answer them, or named as undefined with the paragraph.
-- **M28 — Rust.** Its spec will be number 073 (spec 060 DEC-9, by vjeux's decision). Exit: every rule of the Reference and every statement of the FLS; the library of the pinned release running from its own source; the examples of both texts, the compiler's tests of the language and the tests of undefined behavior, complete (above), with what no text decides named as that.
+- **M28 — Rust.** Spec 073 (spec 060 DEC-9, by vjeux's decision). Exit: every rule of the Reference and every statement of the FLS; the library of the pinned release running from its own source; the examples of both texts, the compiler's tests of the language and the tests of undefined behavior, complete (above), with what no text decides named as that.
 - **M24 — React, last.** Specs 053 (every phase of its FR8) and 033, once every other milestone holds (spec 001 FR10, DEC-10). Exit: React's production build (spec 053 FR1) loads, renders a component tree and handles a click on L0, its observations equal to Chromium's; React's own tests (spec 004 FR22) complete (above); a TypeScript React app with a scenario model checked end to end with a source-mapped trace; React facts stated as hypotheses and the click example's theorem for a real React component (spec 053 FR9) checked, with its assumptions listed by `xtask assumptions`; the React model (spec 033) used by checks, with its counterexamples replayed on real React; each React fact either proved against React's code or still listed, with the count going down release by release.
 
 Every subsystem milestone comes before M5 to M8, and all of them before M24 (DEC-6). Among the subsystem milestones none waits for another's number (DEC-8), and they go on side by side, one agent for each subsystem, which it takes to complete before it takes another (DEC-9, DEC-10): the browser's lanes (web-dom, web-loop, web-net, css, layout, graphics, web-apis, gpu, media, security), Node's lanes, Intl, WebAssembly and every sub-project (spec 060) each work on the whole of their texts when they have their agent, within FR4's cap of agents (vjeux, Dec 28 2026: "Okay please put the whole browser in the plan"; 11:47 Paris: "Please add all of them to the plan, even a ttf font rasterizer. I want to have the entire stack formalized in lean so we can check browsers against it", and "You may want to split into sub projects"). No agent works on React (spec 053, the React model of spec 033) before M24, nor on the lanes of M5 to M8 before every subsystem milestone holds.
@@ -92,7 +92,7 @@ Each lane owns directories and specs; others touch them only for small interface
 - **net**: `subprojects/net/`, the network protocols (spec 069). Active while its subsystem has an agent (the map; DEC-9).
 - **pdf**: `subprojects/pdf/`, PDF as browsers' viewers show it (spec 070). Active while its subsystem has an agent (the map; DEC-9).
 - **c-cpp**: `subprojects/c-cpp/`, C and C++ with their libraries (its spec will be number 072). Active while its subsystem has an agent (the map; DEC-25).
-- **rust**: `subprojects/rust/`, Rust with its library (its spec will be number 073). Active while its subsystem has an agent (the map; DEC-25).
+- **rust**: `subprojects/rust/`, Rust with its library (spec 073). Active while its subsystem has an agent (the map; DEC-25).
 - **node-modules**: module resolution and loading, CommonJS and ES modules (spec 021 FR2–FR4). Active while its subsystem has an agent (the map; DEC-9).
 - **node-runtime**: the Node event loop, process, timers, events, Buffer, fs, net, http, crypto (spec 021 FR5–FR10). Active while its subsystem has an agent (the map; DEC-9).
 - **front-end**: `crates/front/` (spec 040). Active from M5; the stub that passes JavaScript through stays as it is until then.
@@ -144,7 +144,7 @@ Since Dec 30 2026, 00:23 Paris, seven more have what had no agent (DEC-10):
 Since Jan 1 2027 two more have the languages that most of what runs is written in (DEC-25):
 
 18. **c-cpp**: `subprojects/c-cpp/`, C whole and then C++ (its spec, number 072, first).
-19. **rust**: `subprojects/rust/`, the language and then its library (its spec, number 073, first).
+19. **rust**: `subprojects/rust/`, the language and then its library (spec 073).
 
 Each begins with a reader for the form that most of its texts' units have, and hands that off with the Lean it generates, before the rest (DEC-10).
 
@@ -177,7 +177,7 @@ Every subsystem of spec 001 FR10's items 1 to 4, who works on it now, and where 
 | Network protocols | 069 | net | M21 |
 | PDF | 070 | pdf | M23 |
 | C and C++ | 072, to be written | c-cpp (the spec first; C whole, then the language of C++, then its library) | M27 |
-| Rust | 073, to be written | rust (the spec first; the language, then the library from its source) | M28 |
+| Rust | 073 | rust (the language, then the library from its source) | M28 |
 | SQLite | 071, to be written | queue, 1st: its agent writes the spec first | M25 |
 | WebDriver | 042, to be written | at the end, after every row above (spec 001 DEC-15) | M26 |
 | Browser extensions | 043, to be written | at the end, after WebDriver | M26 |

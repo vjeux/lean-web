@@ -32,6 +32,7 @@ const GRAPH: &[(&str, &[&str])] = &[
     ("Shaders", &["Raster"]),
     ("Net", &["Compression", "Crypto"]),
     ("Pdf", &["Unicode", "Compression", "Crypto", "Fonts", "Raster", "Images"]),
+    ("Rust", &["Unicode"]),
     // JSON and the loop of the runners. Of a sub-project only its runners know it.
     (PROTOCOL, &[]),
     // JavaScript, its environments, and what is said about programs in them.
@@ -467,6 +468,7 @@ mod tests {
             ("Shaders", "Raster"),
             ("Net", "Compression Crypto"),
             ("Pdf", "Unicode Compression Crypto Fonts Raster Images Codecs"),
+            ("Rust", "Unicode"),
             ("Protocol", ""),
             ("Ecma", ""),
             ("EcmaEngine", "Ecma Unicode"),
@@ -489,7 +491,7 @@ mod tests {
         ] {
             assert_eq!(allowed(library), may.split_whitespace().collect(), "for {library}");
         }
-        assert_eq!(GRAPH.len(), 33);
+        assert_eq!(GRAPH.len(), 34);
         // What no build of everything has is imported by nothing that such a build has.
         for library in libraries().filter(|library| !is_apart(library)) {
             assert!(!allowed(library).iter().any(|below| is_apart(below)), "{library}");
