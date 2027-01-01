@@ -298,10 +298,24 @@ def waitForAnAnswer (method : Value M) (url : M.Str) (steps : Value M) : Op M (S
   | some method => startSteps n%"networking task source"
       (fun _ => .request (.ofUnits method) (packed url)) steps step σ s
 
-/-- `UnsafeSharedCurrentTime ( )`: the clock, in milliseconds since the page was opened (High Resolution Time §4). It stands still
-while a task runs, and moves from one timer's time to the next. That loses no order of tasks, since a timer may always be late. But
-a page that is shown the time would see only these moments, so an algorithm that gives it to the page has to stop instead. -/
-def unsafeSharedCurrentTime : Op M (State M) := fun _ σ s => .value (.math (.int (.ofNat (Nat.div s.clock 1000000)))) σ s
+/-- Is this choice a time that isn't before `t`? -/
+def isTimeFrom (t : Nat) : Choice → Bool
+  | .now ns => Nat.ble t ns
+  | _ => false
+
+/-- The time that a choice is, in nanoseconds, and 0 for any other. -/
+def timeOf : Choice → Nat
+  | .now ns => ns
+  | _ => 0
+
+/-- A time as a moment of a clock: how many milliseconds it has counted, exactly. -/
+def milliseconds (ns : Nat) : Value M := .math (Machine.Prim.ratio ns 1000000)
+
+/-- `UnsafeSharedCurrentTime ( )`: “the unsafe current time of the monotonic clock” (High Resolution Time §4), in milliseconds since the page was opened. How much time has passed since the clock was read before is the
+implementation's, so each reading is a choice, and the clock goes there: it “never decreases” (§2.1). Timers need nothing for that, since one that is due may always be late. To let the clock stand still while a task
+runs is to answer each reading with the clock as it is (`Need.still`). -/
+def unsafeSharedCurrentTime : Op M (State M) := fun _ σ s =>
+  .choose (choose (isTimeFrom s.clock) fun ch => (milliseconds (timeOf ch), σ, { s with clock := timeOf ch }))
 
 /-! ## Requests -/
 
@@ -600,6 +614,8 @@ inductive Need where
   | work
   /-- the time of the wall clock, for `Date` -/
   | time
+  /-- the time of the monotonic clock, for `performance.now()` and for what steps measure -/
+  | clock
   | random
   /-- which of these objects and symbols, which nothing refers to, are taken -/
   | garbage (objs : List Ref)
@@ -609,16 +625,24 @@ deriving DecidableEq
 def Need.allows (s : State M) : Need → Choice → Bool
   | .work, ch => decide (ch ∈ s.offers)
   | .time, ch => isTime ch
+  | .clock, ch => isTimeFrom s.clock ch
   | .random, ch => isRandom ch
   | .garbage objs, ch => isCollection objs ch
+
+/-- The answer to a reading of the monotonic clock that lets it stand still: the time that it shows. A run in which every reading gets this one has a clock that only moves from one timer's time to the next, and whoever
+explores no others says so among the bounds (spec 014 FR14). -/
+def Need.still (s : State M) : Need → Option Choice
+  | .clock => some (.now s.clock)
+  | _ => none
 
 /-- What a run needs that calls this operation, if the operation asks for a choice (`need_exact`). -/
 def need (alg : AlgId) (args : List (Value M)) (σ : M.Store) : Need :=
   match args with
-  | [] => match Nat.beq alg n%"#currentTime" || Nat.beq alg n%"#currentTimeInNanoseconds", Nat.beq alg n%"#random" with
-    | true, _ => .time
-    | false, true => .random
-    | false, false => .work
+  | [] => match Nat.beq alg n%"#currentTime" || Nat.beq alg n%"#currentTimeInNanoseconds", Nat.beq alg n%"#random", Nat.beq alg n%"UnsafeSharedCurrentTime" with
+    | true, _, _ => .time
+    | false, true, _ => .random
+    | false, false, true => .clock
+    | false, false, false => .work
   | a :: _ => match Nat.beq alg n%"#garbageToTake" with
     | true => .garbage (addressesIn σ a)
     | false => .work

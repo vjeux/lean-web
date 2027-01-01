@@ -455,13 +455,29 @@ structure Over where
   stop : Option Stop := none
   printed : List String := []
 
-/-- Run an algorithm of the shell to its end. A run that needs a choice takes the one that is given. The machine takes none that the page doesn't offer then (`Web.need_exact`), so the run is one that the texts allow;
-without one it is over there. -/
-def call (R : Ready) (agent : Ref) (alg : AlgId) (args : List (Value M)) (σ : M.Store) (s : State) (choice : Option Host.Choice := none) :
+/-- How a run answers what it asks for besides its next work: what it needs and the page as it is then, and the choice, if there is one. -/
+abbrev Answers := Web.Need → Web.State M → Option Host.Choice
+
+/-- The clock stands still while a task runs, and goes on from one timer's time to the next: one of the bounds of these runs (spec 014 FR14). Nothing else is answered. -/
+def still : Answers := fun need s => need.still s
+
+/-- `Machine.run` of at most `budget` steps in all, where what the choices don't answer is asked of `answers`. `pieces` bounds how often that can be, and each time takes a step. -/
+def runAnswering (budget : Nat) (P : Machine.Program) (H : HostOps M) (page : H.State → Web.State M) (choice : Host.Choice → H.Choice) (answers : Answers) :
+    (pieces : Nat) → Machine.Config M H → List H.Choice → Machine.RunResult M H
+  | 0, c, cs => .outOfSteps c cs
+  | n + 1, c, cs => match Machine.run (budget - c.steps) P H c cs with
+    | .needsChoice c => match (Machine.nextCall P c).bind fun (alg, args) => answers (Web.need alg args c.store) (page c.host) with
+      | some x => runAnswering budget P H page choice answers n c [choice x]
+      | none => .needsChoice c
+    | ended => ended
+
+/-- Run an algorithm of the shell to its end. A run that needs a choice takes the one that is given, and then what `answers` says. The machine takes none that the page doesn't offer then (`Web.need_exact`), so the run is
+one that the texts allow; without one it is over there. -/
+def call (R : Ready) (agent : Ref) (alg : AlgId) (args : List (Value M)) (σ : M.Store) (s : State) (choice : Option Host.Choice := none) (answers : Answers := still) :
     Except Over (Value M × M.Store × State) :=
   match activate R.program alg args σ with
   | .error why => .error { why := shown why, stop := some why, printed := s.printed.reverse }
-  | .ok (frame, σ) => match Machine.run budget R.program (host R.source agent) ⟨[frame], [], agent, σ, s, 0⟩ choice.toList with
+  | .ok (frame, σ) => match runAnswering budget R.program (host R.source agent) (·.page) id answers budget ⟨[frame], [], agent, σ, s, 0⟩ choice.toList with
     | .done v c _ => .ok (v, c.store, c.host)
     | .stop why c _ => .error { why := shown why ++ whereItWas c.frames, stop := some why, printed := c.host.printed.reverse }
     | .outOfSteps c _ => .error { why := "out of steps" ++ whereItWas c.frames, stop := some (.limit n%"steps"), printed := c.host.printed.reverse }
@@ -477,8 +493,8 @@ structure Live where
 def sourceText (source : String) : Value M := .text (M.strOfUnits (Utf16.unitsOfString source))
 
 /-- How a script ends: the completion's type and value, with the realm as it is then. -/
-def Live.run (R : Ready) (r : Live) (source : String) : Except Over (Name × Value M × Live) := do
-  match ← call R r.agent n%"Idl.RunScript" [r.context, sourceText source] r.store r.state with
+def Live.run (R : Ready) (r : Live) (source : String) (answers : Answers := still) : Except Over (Name × Value M × Live) := do
+  match ← call R r.agent n%"Idl.RunScript" [r.context, sourceText source] r.store r.state (answers := answers) with
   | (.list _, _, s) => .error { why := "a script has a syntax error", printed := s.printed.reverse }
   | (.completion t v _, store, state) => .ok (t, v, { r with store, state })
   | (v, store, state) => .ok (n%"normal", v, { r with store, state })
@@ -515,13 +531,13 @@ def theNext (s : Web.State M) : Option Host.Choice :=
 def turns : Nat := 10000
 
 /-- The page goes on, one turn of the event loop after the other, until nothing waits any more. -/
-def Live.goOn (R : Ready) (r : Live) (take : Web.State M → Option Host.Choice := theNext) : Nat → Except Over Live
+def Live.goOn (R : Ready) (r : Live) (take : Web.State M → Option Host.Choice := theNext) (turns : Nat) (answers : Answers := still) : Except Over Live := match turns with
   | 0 => .error { why := "out of turns", stop := some (.limit n%"turns"), printed := r.state.printed.reverse }
   | n + 1 => match take r.state.page with
     | none => .ok r
     | some choice => do
-      let (_, store, state) ← call R r.agent n%"Idl.GoOnOnce" [] r.store r.state (some choice)
-      goOn R { r with store, state } take n
+      let (_, store, state) ← call R r.agent n%"Idl.GoOnOnce" [] r.store r.state (some choice) answers
+      goOn R { r with store, state } take n answers
 
 /-- Run scripts in one new realm, one after the other, each with the tasks that come of it: what they print, and why the last one ended, if it did not end normally. -/
 def runScripts (R : Ready) (global : String) (sources : List String) : List String × Option String := match Live.new R global with

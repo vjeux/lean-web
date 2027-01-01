@@ -165,6 +165,23 @@ theorem shorter_timer_does_not_wait :
 theorem due_timer_may_be_late :
     offered { parallel := [timer 0 10, timer 1 5 (ms 6)], clock := ms 10 } = [.timerFires 0, .now (ms 11)] := by decide +kernel
 
+/-- What a reading of the monotonic clock gives for a choice, in milliseconds, and the page after it, or nothing where the choice is refused. -/
+def readClock (ch : Choice) (s : State M) : Option (Value M × State M) := match unsafeSharedCurrentTime 0 M.empty s with
+  | .choose answer => (answer ch).map fun (v, _, s) => (v, s)
+  | _ => none
+
+/-- spec 014 FR14 (High Resolution Time §2.1): each reading of the clock is a choice. Two can differ, and the clock has moved with the second one; two can be the same, where it stands still; and none goes back. Milliseconds are
+counted exactly, with what is behind the point. -/
+theorem time_passes_between_two_readings :
+    let twice (a b : Nat) : Option (Value M × Value M × Nat) := (readClock (.now a) { clock := ms 5 }).bind fun (first, s) => (readClock (.now b) s).map fun (second, s) => (first, second, s.clock)
+    twice (ms 7) (ms 7 + 250000) = some (.math 7, .math (.ofRat (mkRat 29 4)), ms 7 + 250000) ∧ twice (ms 5) (ms 5) = some (.math 5, .math 5, ms 5) ∧
+      twice (ms 7) (ms 6) = none ∧ (readClock (.now (ms 4)) { clock := ms 5 }).isNone = true ∧ (readClock (.random 0) { clock := ms 5 }).isNone = true := by decide +kernel
+
+/-- spec 014 FR14, spec 020 FR6: a run whose readings all let the clock stand still moves it from one timer's time to the next. One that reads a later time makes a timer due that was not. -/
+theorem a_reading_can_make_a_timer_due :
+    let after (ch : Choice) : Option (List Choice) := (readClock ch { parallel := [timer 0 10] }).map fun (_, s) => offered s
+    Need.still { parallel := [timer 0 10] } .clock = some (.now 0) ∧ after (.now 0) = some [.now (ms 10)] ∧ after (.now (ms 10)) = some [.timerFires 0] := by decide +kernel
+
 /-- A timer of `setTimeout`, set by the running code. -/
 def aTimerIsSet : Op M (State M) := startATimer (M.strLit u%"setTimeout/setInterval") 0 .undefined
 

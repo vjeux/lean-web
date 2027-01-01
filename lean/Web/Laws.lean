@@ -544,6 +544,28 @@ theorem good_drawn {allowed : Choice → Bool} {value : Choice → Value M} {nee
     unfold Host.choose
     cases allowed ch <;> rfl
 
+theorem isTimeFrom_iff {t : Nat} {ch : Choice} : isTimeFrom t ch = true ↔ ∃ ns, ch = .now ns ∧ t ≤ ns := by
+  cases ch <;> simp [isTimeFrom, Nat.ble_eq]
+
+/-- spec 014 FR14 (High Resolution Time §2.1): a reading of the monotonic clock. Any time is allowed that isn't before the one that the clock shows. -/
+theorem good_unsafeSharedCurrentTime : Good (M := M) unsafeSharedCurrentTime (fun _ => .clock) where
+  keeps {step σ s s'} hl := by
+    obtain ⟨ch, v, σ', h⟩ := hl
+    have := (choose_valid.mp h).2
+    simp only [Prod.mk.injEq] at this
+    rw [← this.2.2]
+    exact .of (.refl _) (·.ledger) (fun _ h => .inl h) rfl
+  event {step σ s answer} hf ev v σ' s' h := by
+    simp only [unsafeSharedCurrentTime, HostAnswer.choose.injEq] at hf
+    subst hf
+    cases (choose_valid.mp h).1
+  exact_ {step σ s answer} hf ch := by
+    simp only [unsafeSharedCurrentTime, HostAnswer.choose.injEq] at hf
+    subst hf
+    show _ = isTimeFrom s.clock ch
+    unfold Host.choose
+    cases isTimeFrom s.clock ch <;> rfl
+
 theorem good_garbageToTake (garbage : Value M) :
     Good (garbageToTake garbage) (fun σ => .garbage (addressesIn σ garbage)) where
   keeps {step σ s s'} hl := by
@@ -649,7 +671,7 @@ theorem good_own {alg : AlgId} {args : List (Value M)} {f : Op M (State M)} (h :
     · exact good_hasAMicrotask
     · exact good_dequeueAMicrotask
     · exact good_leaveTheCause
-    · exact .same fun _ _ _ => .inr ⟨_, _, rfl⟩
+    · exact good_unsafeSharedCurrentTime
     · exact .same fun _ _ _ => .inr ⟨_, _, rfl⟩
     · exact .aside fun _ _ _ => ⟨_, _, _, rfl, rfl, rfl, rfl, rfl, Nat.le_refl _⟩
     · exact good_drawn (fun _ _ _ => rfl) (fun _ => rfl)

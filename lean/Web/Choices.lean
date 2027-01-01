@@ -32,6 +32,22 @@ theorem choices_complete {more : StoreOps M} {assembly : AssemblyOps M} {c c₀ 
   obtain ⟨alg, args, σ, answer, ho, hk⟩ := needs_from_op h
   exact ⟨alg, args, σ, fun ch => (hk ch).trans ((good_op more assembly alg args).exact_ ho ch)⟩
 
+/-- spec 014 FR14 (High Resolution Time §2.1): a reading of the monotonic clock gives the time that is chosen, which isn't before the one that the clock showed, and the clock shows it from then on. Nothing else
+of the page changes. So of two readings the second one never gives an earlier time. -/
+theorem reading_the_clock {step : Nat} {σ σ' : M.Store} {s s' : State M} {answer} {ch : Choice} {v : Value M} (h : unsafeSharedCurrentTime step σ s = .choose answer)
+    (ha : answer ch = some (v, σ', s')) : ∃ ns, ch = .now ns ∧ s.clock ≤ ns ∧ v = milliseconds ns ∧ σ' = σ ∧ s' = { s with clock := ns } := by
+  simp only [unsafeSharedCurrentTime, HostAnswer.choose.injEq] at h
+  subst h
+  obtain ⟨hc, he⟩ := choose_valid.mp ha
+  obtain ⟨ns, rfl, hn⟩ := isTimeFrom_iff.1 hc
+  simp only [Prod.mk.injEq] at he
+  exact ⟨ns, rfl, hn, he.1.symm, he.2.1.symm, he.2.2.symm⟩
+
+/-- spec 014 FR14: the clock can stand still while a task runs. The answer of `Need.still` is allowed wherever the clock is read, and changes nothing. -/
+theorem still_is_allowed {need : Need} {s : State M} {ch : Choice} (h : need.still s = some ch) : need.allows s ch = true := by
+  cases need <;> cases h
+  exact Nat.ble_eq_true_of_le (Nat.le_refl _)
+
 namespace State
 
 /-! ## What is offered -/

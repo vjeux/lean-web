@@ -118,7 +118,7 @@ def walkers_and_imports (R : Ready) : Bool := isTrueInAWindow R "
   names.join() === 'a,b,c,,,b' && last === 'c' && whole.childNodes.length === 3 && whole.ownerDocument === document && own.childNodes.length === 0 && other(a, b) && other(a, r) && other(document, a)" matches .ok true
 
 /-- What some steps give in a realm where a script has run, and the realm after them. They run in a task of their own, as `Idl.RunScript` has one: a listener that they call is a script, and what prepares it asks for the task that runs (HTML §8.1.4.3,
-prepare to run script, step 2). -/
+prepare to run script, step 2). An event asks for the time when it is made (§2.2), and the clock stands still. -/
 def after (R : Ready) (r : Live) (steps : AlgId) (args : List (Value M)) : Except String (Value M × Live) := do
   let .record context := r.context | .error "no context"
   let .record eventLoop := M.field r.store r.agent n%"event loop" | .error "no event loop"
@@ -127,7 +127,7 @@ def after (R : Ready) (r : Live) (steps : AlgId) (args : List (Value M)) : Excep
   let σ := M.setField σ eventLoop n%"currently running task" (.record task)
   match activate R.program steps args σ with
   | .error why => .error (shown why)
-  | .ok (frame, σ) => match Machine.run budget R.program (host R.source r.agent) ⟨[frame], [context], r.agent, σ, r.state, 0⟩ [] with
+  | .ok (frame, σ) => match runAnswering budget R.program (host R.source r.agent) (·.page) id still budget ⟨[frame], [context], r.agent, σ, r.state, 0⟩ [] with
     | .done v c _ => return (v, { r with store := M.setField c.store eventLoop n%"currently running task" .null, state := c.host })
     | .stop why c _ => .error (shown why ++ whereItWas c.frames)
     | _ => .error "the steps don't end"

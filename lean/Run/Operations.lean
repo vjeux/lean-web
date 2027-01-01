@@ -835,8 +835,9 @@ deriving Inhabited
 /-- What the clock of a case says whenever it is asked, in nanoseconds: Jan 1 2027, 12:00 UTC. A case that lets time pass sets the time of its animations itself. -/
 def noon : Host.Choice := .now 1798804800000000000
 
-/-- Runs to the end, or to the end of the budget, and counts each activation. A question for the clock is answered with `noon`, and every other choice stops the run. -/
-def go (P : Machine.Program) (H : HostOps M) (clock : H.Choice) (budget : Nat) (entered : Entered) (c : Machine.Config M H) : Ended × Entered × Machine.Config M H :=
+/-- Runs to the end, or to the end of the budget, and counts each activation. A question for the time of day is answered with `noon`, one for the monotonic clock with the time that it shows (`Run.Interfaces.still`), and every
+other choice stops the run. -/
+def go (P : Machine.Program) (H : HostOps M) (clock : H.State → Option Web.Need → H.Choice) (budget : Nat) (entered : Entered) (c : Machine.Config M H) : Ended × Entered × Machine.Config M H :=
   match budget with
   | 0 => (.stopped (.limit n%"steps") c.frames, entered, c)
   | n + 1 => match Machine.step P H c with
@@ -845,7 +846,7 @@ def go (P : Machine.Program) (H : HostOps M) (clock : H.Choice) (budget : Nat) (
         | .alg id 0 _ _ :: _ => entered.alter id fun k => some (k.getD 0 + 1)
         | _ => entered
       go P H clock n entered c
-    | .needs c k => match k clock with
+    | .needs c k => match k (clock c.host ((Machine.nextCall P c).map fun (alg, args) => Web.need alg args c.store)) with
       | some c => go P H clock n entered c
       | none => (.stopped (.unsupported n%"a choice") c.frames, entered, c)
     | .done v c => (.done v, entered, c)
@@ -869,7 +870,8 @@ def Live.call (R : Ready) (r : Live) (alg : AlgId) (args : List (Value M)) (ente
   match activate R.program alg args r.store with
   | .error why => { value := .error (why, []), entered, live := r }
   | .ok (frame, σ) =>
-    let (ended, entered, c) := go R.program (host R.source r.agent) noon budget entered ⟨[frame], [], r.agent, σ, r.state, 0⟩
+    let answer (s : State) : Option Web.Need → Host.Choice := fun need => (need.bind (·.still s.page.page)).getD noon
+    let (ended, entered, c) := go R.program (host R.source r.agent) answer budget entered ⟨[frame], [], r.agent, σ, r.state, 0⟩
     let live := { r with store := c.store, state := c.host }
     match ended with
     | .done v => { value := .ok v, entered, live }

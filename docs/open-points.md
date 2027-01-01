@@ -400,6 +400,16 @@ What HTML leaves open about the canvas (§4.12.5), and what holds here, the same
 | §4.12.5.1.12, a text without any glyph, with an operator that changes what is outside of a shape | “Paint the shapes given in _glyphs_”, of which there are none | Firefox changes nothing. Chromium and WebKit clear the canvas for an empty text, and change nothing for a width of 0 (`operations/text`, fillText of nothing) | Nothing is painted, so nothing changes |
 | §4.12.5.1.12, the bounding rectangle of a text without any shape, such as one of spaces | “The left side of the bounding rectangle of the given text” | In Chromium and Firefox it has no size, and lies on the alphabetic baseline where the last character begins: for two spaces of 20 pixels from 20 to 20. In WebKit it is as wide as the text and has no height (`operations/text`, measure a space) | As in Chromium and Firefox |
 
+## High Resolution Time
+
+What High Resolution Time leaves open about the clocks, and what holds here. What browsers do was measured on Jan 1 2027 in Chromium 159.0.8154.112, Firefox 162.0.2 and WebKit 2413, each without a window, on Linux: how `performance.now()` goes on for three seconds while a script does nothing else.
+
+| Section | What it leaves open | What browsers do | Here |
+|---|---|---|---|
+| §2.1, when the clock goes on while a task runs | The monotonic clock's unsafe current time “never decreases”, and nothing is said about how much time a step takes | It goes on while a script runs, and went back in none of them | choice: each reading is a time that isn't before the clock, and the clock is there from then on (`theorem Web.reading_the_clock`). A run may let it stand still, which is a bound that it has to name (`theorem Web.still_is_allowed`, spec 014 FR14) |
+| §4, “coarsen time”, how fine a page sees the clock | “the implementation's time resolution” | Steps of 0.1 ms in Chromium and 1 ms in Firefox and WebKit, and for a page that is isolated 0.005 ms, 0.02 ms and 0.02 ms | profile, as soon as `performance.now()` is here. The time that is chosen is in whole nanoseconds, and what a page sees is a function of it |
+| §4, jitter | “coarsened and potentially jittered time” | Chromium and Firefox move the moment at which a step is seen: how much work fits between two steps differs by 41 % and 33 % of its mean, and a long time is followed by a short one (the correlation of neighbours is -0.49 and -0.35). In WebKit it differs by 3 %, and neighbours are alike | nothing is moved, in every profile. A program that measures how long its own work takes could tell; the clock here goes on by choices, which have no length of their own |
+
 ## Scalable Vector Graphics (SVG) 2
 
 What SVG 2 leaves open, and what holds here, the same everywhere (spec 065). What Chromium 159.0.8154.112, Firefox 162.0.2 and WebKit 27.2 do was seen with the pages of `tests/profiles/svg/` and the scripts of `tests/operations/`.

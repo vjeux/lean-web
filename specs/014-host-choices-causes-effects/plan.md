@@ -59,7 +59,7 @@ Then, each in the hand-off that first needs it (FR20):
 - Notation: the ids and names of the algorithms the edition declares without steps (spec 010 FR1, FR4).
 
 - **A cause is kept in a field with a name that the notation cannot write** (`cause kept by the host`, with spaces), and `gen --check` refuses a transcription that names it (FR18).
-- **The clock of a page** moves from one deadline to the next, and stands still while a task runs. That is allowed only as long as no page is given a time (FR14), so `performance.now()` and `event.timeStamp` stop the run until each read is a choice.
+- **The clock of a page** is read by a choice (`UnsafeSharedCurrentTime`, `Need.clock`): any time that isn't before the one it shows, and it shows that one from then on. Between two readings it moves from one deadline to the next. To let it stand still while a task runs is a bound that a runner names, and passes in: each reading is answered with the clock as it is (`Need.still`, `Run.Interfaces.still`).
 - **What an environment leaves out has to be loud.** Three of the audit's findings (DEC-4) were gaps that nobody would have seen in a report: work that joins other work, a child process, a library's own batching. So the annexes say for every kind what it does *not* cover, and FR17 asks for a stop where a cause is missing.
 
 ## How the annexes were made
