@@ -690,7 +690,7 @@ Grammatical_Derivations/table-1 5caca96b7a234d06 images
 Grammatical_Features/prose-1 4e5a5634c428c48f images
 Grammatical_Features/prose-2 024eaf30df5fb5eb images
 Grammatical_Features/prose-3 339c6e8aa5419c3c images
-Grammatical_Features/prose-4 151d3226501e8e10 images
+Grammatical_Features/prose-4 c1977d095d8ce2d6 images
 Grammatical_Features/prose-5 e78102e72d5a69b9 images
 Horizontal_Slicing/prose-1 d13135df32a880ca images
 Horizontal_Slicing/requirement-1 f2c5e4eb9c502ba5 images
@@ -886,7 +886,7 @@ Lateral_Inheritance/prose-2 e637c2a18760b95d node
 Lateral_Inheritance/prose-3 5188e01e6983c37f node
 Lateral_Inheritance/prose-4 3fa65f2b4f6fbf34 images
 Lateral_Inheritance/prose-5 e5f250f627ef0b44 images
-Lateral_Inheritance/requirement-1 6d2540c3c728546f images
+Lateral_Inheritance/requirement-1 b7a86224010cac31 images
 Lateral_Inheritance/requirement-2 40ffcf10d642676e images
 Lateral_Inheritance/requirement-3 990c8bbfb655f334 images
 Lateral_Inheritance/table-1 361ed348b374ee51 images
