@@ -178,6 +178,7 @@ The proofs are checked by Lean's kernel; what they are *about* is the semantics,
 | FR10 | `the_cycle_has_every_check` | integration, unit |
 | FR10 | `the_cycle_tests_on_other_days` | integration, unit |
 | FR10 | `the_first_bad_commit_is_found` | integration, unit |
+| FR10 | `the_report_has_what_the_checks_wrote` (a release check, `xtask full-check --release`) | integration, unit |
 | FR10 | `time_stands_still_for_a_test` | integration, unit |
 | FR10 | `TODO daily_cycle_reports_drift` | integration, unit |
 | FR10 | `TODO release_report_has_every_field` | integration, unit |

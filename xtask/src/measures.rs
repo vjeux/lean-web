@@ -806,6 +806,11 @@ fn records(tree: &Tree) -> Result<BTreeMap<String, Record>> {
         .collect()
 }
 
+/// The records of mutations in a checkout, by their entries, for the report of a release.
+pub fn all_mutated(tree: &Tree) -> Result<BTreeMap<String, Mutated>> {
+    mutated(tree)
+}
+
 /// The records of mutations in a checkout, by their entries.
 fn mutated(tree: &Tree) -> Result<BTreeMap<String, Mutated>> {
     let end = format!("/{MUTATIONS}.toml");

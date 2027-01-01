@@ -118,12 +118,13 @@ const MAP: &str = "xtask/landing.toml";
 
 /// `cargo xtask full-check`: the check of one of the occasions of spec 004 FR10.
 pub fn full_check(repo: &Repo, args: &Args) -> Result<Verdict> {
-    match ["landing", "cycle", "ready"].map(|name| args.flag(name)) {
-        [true, false, false] => landing(repo, args),
-        [false, true, false] => cycle::cycle(repo, args),
-        [false, false, true] => ready(repo),
+    match ["landing", "cycle", "ready", "release"].map(|name| args.flag(name)) {
+        [true, false, false, false] => landing(repo, args),
+        [false, true, false, false] => cycle::cycle(repo, args),
+        [false, false, true, false] => ready(repo),
+        [false, false, false, true] => cycle::release(repo, args),
         _ => bail!(
-            "which check: `--landing` or `--cycle`, or `--ready` before the next one of a landing (spec 004 FR10)"
+            "which check: `--landing`, `--cycle` or `--release`, or `--ready` before the next one of a landing (spec 004 FR10)"
         ),
     }
 }

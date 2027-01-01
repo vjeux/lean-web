@@ -96,7 +96,7 @@ impl Check {
 
     /// All of a suite. `of` begins the ids of what it needs.
     fn of_suite(of: &str, suite: &str, set: &str, together: Option<u64>) -> Check {
-        let line = ["conformance", suite, "--budget", Occasion::Cycle.name(), "--versions", set];
+        let line = ["conformance", suite, "--budget", occasion().name(), "--versions", set];
         let id = format!("{}-{set}", suite.replace('/', "-"));
         // It starts as many runners at once as what it gets is enough for, by what each run had the last time. test262 has the longest runs, and needs most.
         let most = if suite == "test262" { takes::MOST_OF_TEST262 } else { takes::MOST_OF_A_SUITE };
@@ -468,6 +468,33 @@ impl Probe {
 /// How many seconds of each cycle look for differences that nobody knows.
 const SEARCH: &str = "60";
 
+/// What the suites run with: the cycle's budget, or the release's in a release check, which is a cycle for each version set with that budget.
+static OCCASION: std::sync::OnceLock<Occasion> = std::sync::OnceLock::new();
+
+fn occasion() -> Occasion {
+    *OCCASION.get().unwrap_or(&Occasion::Cycle)
+}
+
+/// `cargo xtask full-check --release`: a cycle for each version set, each suite with the release's budget, and then the report of all of it (spec 004 FR10, Annex D; spec 007 FR11).
+pub fn release(repo: &Repo, args: &Args) -> Result<Verdict> {
+    ensure!(OCCASION.set(Occasion::Release).is_ok(), "the budget is chosen once");
+    let versions = Versions::load(&repo.root)?;
+    let sets: Vec<String> = versions.sets().map(|set| set.name.to_string()).collect();
+    let started = crate::clock::seconds()?;
+    let mut verdicts = Vec::new();
+    for set in &sets {
+        println!("== the release check of the version set `{set}`");
+        verdicts.push((set.clone(), run(repo, args, set)?));
+    }
+    let report = crate::release::write(repo, &sets, started)?;
+    println!("{report}");
+    let good = verdicts.iter().all(|(_, verdict)| *verdict == Verdict::Pass);
+    for (set, verdict) in &verdicts {
+        println!("version set `{set}`: {}", if *verdict == Verdict::Pass { "passed" } else { "FAILED" });
+    }
+    Ok(Verdict::pass_if(good))
+}
+
 /// The most probes for one check. Each is run on every commit that is tried.
 const PROBES: usize = 12;
 
@@ -482,7 +509,7 @@ fn of_reasons(suite: &str, set: &str, reasons: &[Reason]) -> Vec<Probe> {
             test,
             "--if-present",
             "--budget",
-            Occasion::Cycle.name(),
+            occasion().name(),
             "--versions",
             set,
         ]),
@@ -513,6 +540,12 @@ fn of_modules(refused: &[String]) -> Vec<Probe> {
 }
 
 pub fn cycle(repo: &Repo, args: &Args) -> Result<Verdict> {
+    let set = args.value("versions").unwrap_or(versions::DEFAULT_SET).to_string();
+    run(repo, args, &set)
+}
+
+/// The cycle on one version set.
+fn run(repo: &Repo, args: &Args, set: &str) -> Result<Verdict> {
     let git = |args: &[&str]| repo::output(repo.command("git").args(args));
     let changes = git(&["status", "--porcelain"])?;
     ensure!(
@@ -521,7 +554,6 @@ pub fn cycle(repo: &Repo, args: &Args) -> Result<Verdict> {
         changes.trim_end()
     );
     let head = git(&["rev-parse", "HEAD"])?.trim().to_string();
-    let set = args.value("versions").unwrap_or(versions::DEFAULT_SET);
     let named = match args.value("good") {
         Some(name) => {
             Some(ancestor(repo, name)?.with_context(|| format!("{name} is not before this commit"))?)

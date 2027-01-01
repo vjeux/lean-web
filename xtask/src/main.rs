@@ -54,6 +54,7 @@ mod pushed;
 mod queue;
 mod reach;
 mod readmes;
+mod release;
 mod remembered;
 mod replay;
 mod repo;
@@ -874,6 +875,10 @@ pub const COMMANDS: &[Command] = &[
             Arg::Flag {
                 name: "cycle",
                 help: "every check and every suite on this commit; for what fails, the commit that broke it",
+            },
+            Arg::Flag {
+                name: "release",
+                help: "the cycle for every version set with the release's budget, and its report in target/check/release.json",
             },
             Arg::Value {
                 name: "good",
