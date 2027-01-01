@@ -194,13 +194,15 @@ structure Used where
   seen : List Nat := []
 
 /-- What a user does: a click, a text typed into a widget or options chosen there, leaving the one that has the focus, changing another annotation,
-scrolling to other pages, and something with the whole document. -/
+switching a group of optional content or choosing another configuration of it, scrolling to other pages, and something with the whole document. -/
 inductive Event where
   | click (p : Point)
   | type (widget : Nat × Nat) (text : String)
   | choose (widget : Nat × Nat) (which : List Nat)
   | leave
   | edit (annotation : Nat × Nat) (edit : Edit)
+  | switch (group : Group) (isOn : Bool)
+  | configure (chosen : Nat)
   | see (pages : List Nat)
   | use (use : Use)
 deriving Repr, DecidableEq
@@ -228,6 +230,8 @@ def Used.after (used : Used) (viewer : Viewer) (event : Event) : Except Stop (Us
   | .choose widget which => filling widget (·.chooses viewer widget which)
   | .leave => used.withFocus viewer none
   | .edit annotation edit => return ({ used with session := ← used.session.edits viewer annotation edit }, [])
+  | .switch group isOn => return ({ used with session := used.session.switchesGroup viewer group isOn }, [])
+  | .configure chosen => return ({ used with session := used.session.withConfiguration chosen }, [])
   | .see pages =>
     let (session, effects) ← used.session.sees viewer used.seen pages
     return ({ used with session, seen := pages }, effects)

@@ -1,0 +1,11 @@
+# Seven squares on a page whose configuration looks at the intent `View` alone. The group 5 is off and for designing, 6 is on and for designing, 7 is off and 8 is on. The squares belong to 5, to what is not 5, not 6,
+# to 7, to what is not 7, to 5 or 7, and to 5 and 8 together. A group for designing has no effect by the text (8.11.2.3). Firefox's viewer knows no intents, and Chromium's takes such a group for one that is on.
+
+page 1 0 obj <</Pages 2 0 R/Type/Catalog/OCProperties<</OCGs[5 0 R 6 0 R 7 0 R 8 0 R]/D<</OFF[5 0 R 7 0 R]>>>>>> endobj 2 0 obj <</Count 1/Kids[3 0 R]/Type/Pages>> endobj 3 0 obj <</MediaBox[0 0 13 1]/Parent 2 0 R/Type/Page/Contents 4 0 R/Resources<</Properties<</O1 5 0 R/O2<</Type/OCMD/VE[/Not 5 0 R]>>/O3<</Type/OCMD/VE[/Not 6 0 R]>>/O4 7 0 R/O5<</Type/OCMD/VE[/Not 7 0 R]>>/O6<</Type/OCMD/VE[/Or 5 0 R 7 0 R]>>/O7<</Type/OCMD/VE[/And 5 0 R 8 0 R]>>>>>>>> endobj 4 0 obj <</Length 213>> stream 1 0 0 rg /OC /O1 BDC 0 0 1 1 re f EMC /OC /O2 BDC 2 0 1 1 re f EMC /OC /O3 BDC 4 0 1 1 re f EMC /OC /O4 BDC 6 0 1 1 re f EMC /OC /O5 BDC 8 0 1 1 re f EMC /OC /O6 BDC 10 0 1 1 re f EMC /OC /O7 BDC 12 0 1 1 re f EMC endstream endobj 5 0 obj <</Type/OCG/Intent/Design>> endobj 6 0 obj <</Type/OCG/Intent/Design>> endobj 7 0 obj <</Type/OCG>> endobj 8 0 obj <</Type/OCG>> endobj
+
+standard:
+r.r.....r...r
+chromium:
+r.......r.r.r
+firefox:
+..r.....r....

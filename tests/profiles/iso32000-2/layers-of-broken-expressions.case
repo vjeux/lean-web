@@ -1,0 +1,11 @@
+# Five squares whose expressions are none, or have more than they can have: no operator that anybody knows, an empty one, `And` without anything, and `Not` with two groups, of which the first is on, and off. By the text that can't be, and the
+# page is refused. Firefox's viewer shows what it can't read, and Chromium's hides it; of `Not` both look at the first group.
+
+page 1 0 obj <</Pages 2 0 R/Type/Catalog/OCProperties<</OCGs[5 0 R 6 0 R]/D<</OFF[6 0 R]>>>>>> endobj 2 0 obj <</Count 1/Kids[3 0 R]/Type/Pages>> endobj 3 0 obj <</MediaBox[0 0 9 1]/Parent 2 0 R/Type/Page/Contents 4 0 R/Resources<</Properties<</O1<</Type/OCMD/VE[/Xor 5 0 R]>>/O2<</Type/OCMD/VE[]>>/O3<</Type/OCMD/VE[/And]>>/O4<</Type/OCMD/VE[/Not 5 0 R 6 0 R]>>/O5<</Type/OCMD/VE[/Not 6 0 R 5 0 R]>>>>>>>> endobj 4 0 obj <</Length 153>> stream 1 0 0 rg /OC /O1 BDC 0 0 1 1 re f EMC /OC /O2 BDC 2 0 1 1 re f EMC /OC /O3 BDC 4 0 1 1 re f EMC /OC /O4 BDC 6 0 1 1 re f EMC /OC /O5 BDC 8 0 1 1 re f EMC endstream endobj 5 0 obj <</Type/OCG>> endobj 6 0 obj <</Type/OCG>> endobj
+
+standard:
+error
+chromium:
+........r
+firefox:
+r.r.r...r

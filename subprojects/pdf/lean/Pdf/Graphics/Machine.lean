@@ -1,3 +1,4 @@
+import Pdf.Graphics.LayersInViewers
 import Pdf.Graphics.Order
 import Pdf.Graphics.State
 import Pdf.Reader
@@ -118,13 +119,6 @@ inductive Pairing where
   | apart
 deriving Repr, DecidableEq, Inhabited
 
-/-- Who shows a document, where the viewers of browsers don't all do the same (spec 070 FR17): one who does as the text says, or the viewer
-of Chromium, which is PDFium, or that of Firefox, pdf.js. What both of them do against the text every profile does (`DIFFERENCES.md`). -/
-inductive Profile where
-  | standard
-  | chromium
-  | firefox
-deriving Repr, DecidableEq, Inhabited
 
 /-- What a content stream is read with. -/
 structure Context where
@@ -141,7 +135,7 @@ structure Context where
   unicode : Font.GlyphList
   predefined : String → Option CMap
   /-- The optional content of the document and which of it is on, or nothing (8.11.4.2). -/
-  optional : Option (Dictionary × GroupStates)
+  optional : Option OptionalContent.Viewing
   /-- For what it is shown: an image can have another one for the printer (8.9.5.4). -/
   occasion : OptionalContent.Occasion := .view
   /-- What is painted in place of a form that stands for a page of another document (8.10.4), for the matrix of the form, what it is
@@ -472,7 +466,7 @@ def properties? (context : Context) : Object → Except Stop (Option (Object × 
 0xe537eeb0). -/
 def isVisible (context : Context) (object : Option Object) : Except Stop Bool :=
   match context.optional, object with
-  | some (properties, states), some object => OptionalContent.isVisible context.place properties states object context.limits
+  | some viewing, some object => OptionalContent.isSeen context.place viewing context.profile object context.limits
   | _, _ => .ok true
 
 end Machine

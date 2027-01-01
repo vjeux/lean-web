@@ -1,0 +1,9 @@
+# Four squares of a document without any `AS`, so that by the text what the usage of a group says has no effect (8.11.4.4): 5 is on and its `ViewState` off, 6 the other way round, 7 is off, and 8 is on and asks for a large page
+# on a screen and for French, with an `AS`. Both viewers hide the first, and Chromium's shows the second. Neither asks for the size or the language (docs/spec-issues/pdf-optional-content-in-viewers.md).
+
+page 1 0 obj <</Pages 2 0 R/Type/Catalog/OCProperties<</OCGs[5 0 R 6 0 R 7 0 R 8 0 R]/D<</OFF[6 0 R 7 0 R]/AS[<</Event/View/Category[/Zoom/Language]/OCGs[8 0 R]>>]>>>>>> endobj 2 0 obj <</Count 1/Kids[3 0 R]/Type/Pages>> endobj 3 0 obj <</MediaBox[0 0 7 1]/Parent 2 0 R/Type/Page/Contents 4 0 R/Resources<</Properties<</O1 5 0 R/O2 6 0 R/O3 7 0 R/O4 8 0 R>>>>>> endobj 4 0 obj <</Length 124>> stream 1 0 0 rg /OC /O1 BDC 0 0 1 1 re f EMC /OC /O2 BDC 2 0 1 1 re f EMC /OC /O3 BDC 4 0 1 1 re f EMC /OC /O4 BDC 6 0 1 1 re f EMC endstream endobj 5 0 obj <</Type/OCG/Usage<</View<</ViewState/OFF>>>>>> endobj 6 0 obj <</Type/OCG/Usage<</View<</ViewState/ON>>>>>> endobj 7 0 obj <</Type/OCG>> endobj 8 0 obj <</Type/OCG/Usage<</Zoom<</min 100>>/Language<</Lang(fr)>>>>>> endobj
+
+standard, firefox:
+......r
+chromium:
+..r...r

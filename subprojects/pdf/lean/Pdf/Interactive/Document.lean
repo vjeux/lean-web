@@ -101,12 +101,13 @@ def Page.optionalGroups (page : Page) (file : File) : List Group :=
     ((place.find? annotation.entries "OC").map (OptionalContent.namedIn place)).getD []
   ((ofResources ++ ofAnnotations).filter known.contains).eraseDups
 
-/-- The list of groups that a user sees for the configuration that a document opens with, while some of its pages are to be seen. -/
-def File.optionalContentPanel (file : File) (visible : List Page) (limits : Limits := {}) : Except Stop (List OptionalContent.Entry) :=
+/-- The list of groups that a user sees for a configuration, by its place among those of the document, while some of its pages are to be seen. -/
+def File.optionalContentPanel (file : File) (visible : List Page) (chosen : Nat := 0) (limits : Limits := {}) :
+    Except Stop (List OptionalContent.Entry) :=
   match OptionalContent.properties? file.place file.catalog with
   | none => .ok []
   | some properties =>
-    let configuration := (((OptionalContent.configurations file.place properties).head?).map (·.2)).getD []
+    let configuration := (((OptionalContent.configurations file.place properties)[chosen]?).map (·.2)).getD []
     let onPages := visible.flatMap (·.optionalGroups file)
     OptionalContent.presented file.place properties configuration onPages.contains limits
 

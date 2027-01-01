@@ -261,9 +261,8 @@ theorem all_named_actions : Gen.namedActions.all (fun one => (pageAfter? one.nam
 
 /-- The states of the groups after a set-OCG-state action (table 217: 0xa5a9dd79, 0x7e02c3f0, 0x84bb2082): one after the other, and one that
 is switched on switches off all others that are in a list of `RBGroups` with it. -/
-def statesAfter (place : Place) (properties : Dictionary) (states : List (Group × Option Bool)) (keepsRadioButtons : Bool)
+def statesAfter (place : Place) (properties configuration : Dictionary) (states : List (Group × Option Bool)) (keepsRadioButtons : Bool)
     (before : GroupStates) : GroupStates :=
-  let configuration := (((place.find? properties "D").map place.follow).map Object.entries).getD []
   states.foldl (init := before) fun before (group, state) =>
     let isOn := state.getD !((before.lookup group).getD true)
     if keepsRadioButtons then OptionalContent.switched place properties configuration group isOn before

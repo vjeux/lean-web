@@ -81,20 +81,17 @@ def Occasion.name : Occasion → String
 structure Surroundings where
   /-- 1 where a point is a point. -/
   zoom : Rat := 1
-  /-- A language and, where it says one, a region: `("en", some "US")`. -/
-  language : String × Option String := ("", none)
+  /-- The language of the program as a tag: `en-US`. -/
+  language : String := ""
   /-- Names of the person, by the types of table 100: `Ind`, `Ttl` and `Org` (0xb8204840, 0xc6225a4d). -/
   user : List (String × String) := []
 
-/-- `en-US` as a language and a region. -/
-def languageOf (tag : String) : String × Option String :=
-  match tag.splitOn "-" with
-  | language :: region :: _ => (language, some region)
-  | _ => (tag, none)
+/-- The language of a tag without all else that it says, such as `en` of `en-US`. Tags are compared without regard to case (14.9.2.2). -/
+def primaryOf (tag : String) : String := ((tag.splitOn "-").headD "").toLower
 
 /-- What one category of a group's usage says of its state (0x4b4b4fc3, 0x57ddaa24; table 100), if it says something. `others` are the
-groups of the same list with their usage: a language that fits only in part counts where none of them fits exactly. A language counts here
-only where a group says it (14.9.2.2, 0x98b68eb9). -/
+groups of the same list with their usage: a language that fits only in part counts where none of them fits exactly, with all that its tag says. A
+language counts here only where a group says it (14.9.2.2, 0x98b68eb9). -/
 def recommended? (place : Place) (surroundings : Surroundings) (usage : Dictionary) (others : List Dictionary) (category : String)
     : Option Bool :=
   let entries (usage : Dictionary) (key : String) := ((place.find? usage key).map place.follow).map Object.entries
@@ -126,10 +123,10 @@ def recommended? (place : Place) (surroundings : Surroundings) (usage : Dictiona
     some (surroundings.user.any fun (type, name) => types.contains type && wanted.contains name)
   -- 0xe688650a, 0x51b09443, 0x54784883, 0x81511775; table 100: 0x578f57dc, 0xdc7b8762, 0x403083ec
   | "Language", some own =>
-    let of (usage : Dictionary) := ((entries usage "Language").bind (string · "Lang")).map languageOf
-    let isExact (usage : Dictionary) := of usage == some surroundings.language
+    let of (usage : Dictionary) := (entries usage "Language").bind (string · "Lang")
+    let isExact (usage : Dictionary) := (of usage).map String.toLower == some surroundings.language.toLower
     if others.any isExact then some (isExact usage)
-    else some ((of usage).map (·.1) == some surroundings.language.1 && state own "Preferred" == some true)
+    else some ((of usage).map primaryOf == some (primaryOf surroundings.language) && state own "Preferred" == some true)
   | _, _ => none
 
 /-- The states after the usage of the groups is asked, for each dictionary of `AS` with this occasion (0x1ea3ef8b, 0xe239f9c0, 0xf4696bd0,
@@ -263,8 +260,22 @@ def namedIn (place : Place) (object : Object) : List Group :=
 
 /-! ## Whether something is seen (8.11.2, 8.11.3) -/
 
-/-- A visibility expression (0xbc7cf49e, 0x8a94dc4a, 0x7da0a17c, 0xbcec1069, 0x8d9819c9): the groups that it names, by their states. A group
-that does not count is as good as on. -/
+/-- A visibility expression without the groups that don't count (8.11.2.3: 0x6288f2f1, 0x8217b606): what is left of it, or nothing where no group is left.
+An operator whose operands are all gone is gone itself. -/
+def counting (place : Place) (counts : Group → Bool) : (depth : Nat) → Object → Except Stop (Option Object)
+  | 0, _ => .error (.limit "visibility expressions in each other")
+  | depth + 1, object =>
+    match place.follow object with
+    | .array (operator :: operands) => do
+      if operands.isEmpty then return some object
+      let left ← operands.filterMapM (counting place counts depth)
+      return if left.isEmpty then none else some (.array (operator :: left))
+    | .dictionary _ => match place.identifier? object with
+      | some group => return if counts group then some object else none
+      | none => return some object
+    | _ => return some object
+
+/-- A visibility expression (0xbc7cf49e, 0x8a94dc4a, 0x7da0a17c, 0xbcec1069, 0x8d9819c9): the groups that it names, by their states. -/
 def expression (place : Place) (isOn : Group → Bool) : (depth : Nat) → Object → Except Stop Bool
   | 0, _ => .error (.limit "visibility expressions in each other")
   | depth + 1, object =>
@@ -281,24 +292,28 @@ def expression (place : Place) (isOn : Group → Bool) : (depth : Nat) → Objec
       | none => .error (.wrong ⟨0, .optionalContent⟩)
     | _ => .error (.wrong ⟨0, .optionalContent⟩)
 
-/-- Whether content that belongs to a group or to a membership dictionary is seen (0x7dcff193, 0xac596e94; 8.11.3.2, 0x73bb827d; 8.11.3.3,
-0x4ba568aa). `VE` comes before `OCGs` and `P` (0x3f63b434), and without any group `P` says nothing (table 97: 0x976ec07e, 0x5817ab64). A
-group counts only if one of its intents is one of the configuration's (8.11.2.3: 0x3a495a4a, 0x6288f2f1, 0x8217b606; table 99, 0x3058737c).
-An annotation has to be allowed by its flags as well (8.11.3.3, 0x23004b9e). -/
-def isVisible (place : Place) (properties : Dictionary) (states : GroupStates) (object : Object) (limits : Limits := {})
+/-- Whether a group counts for what is seen in a configuration (8.11.2.3: 0x3a495a4a, 0x6288f2f1, 0x8217b606; table 99: 0xddbf3d04, 0x3058737c): one of its
+intents has to be one of the configuration's. -/
+def countsIn (place : Place) (properties configuration : Dictionary) (group : Group) : Bool :=
+  let wanted := names place (setting? place properties configuration Gen.OptionalContentConfiguration.Intent)
+  let own := names place (Gen.OptionalContentGroup.get place (place.objects.getD group .null).entries Gen.OptionalContentGroup.Intent)
+  wanted.contains "All" || own.any fun intent => wanted.contains intent || intent == "All" && !wanted.isEmpty
+
+/-- Whether content that belongs to a group or to a membership dictionary is seen in a configuration (0x7dcff193, 0xac596e94; 8.11.3.2, 0x73bb827d;
+8.11.3.3, 0x4ba568aa). `VE` comes before `OCGs` and `P` (0x3f63b434), and without any group that counts neither says anything (table 97: 0x976ec07e,
+0x5817ab64). An annotation has to be allowed by its flags as well (8.11.3.3, 0x23004b9e). -/
+def isVisible (place : Place) (properties configuration : Dictionary) (states : GroupStates) (object : Object) (limits : Limits := {})
     : Except Stop Bool := do
   let entries := (place.follow object).entries
-  let configuration := (((place.find? properties "D").map place.follow).map Object.entries).getD []
-  let wanted := names place (setting? place properties configuration Gen.OptionalContentConfiguration.Intent)
-  let counts (group : Group) : Bool :=
-    let own := names place (Gen.OptionalContentGroup.get place (place.objects.getD group .null).entries Gen.OptionalContentGroup.Intent)
-    wanted.contains "All" || own.any fun intent => wanted.contains intent || intent == "All" && !wanted.isEmpty
+  let counts := countsIn place properties configuration
   let isOn (group : Group) : Bool := !counts group || (states.lookup group).getD true
   match (place.find? entries "Type").map place.follow with
   | some (.name "OCMD") =>
     let get := Gen.OptionalContentMembership.get place entries
     match get Gen.OptionalContentMembership.VE with
-    | some object => expression place isOn limits.depth object
+    | some object => match ← counting place counts limits.depth object with
+      | some left => expression place isOn limits.depth left
+      | none => return true
     | none =>
       let own := match (place.find? entries "OCGs").map place.follow with
         | some (.dictionary _) => ((place.find? entries "OCGs").bind place.identifier?).toList

@@ -105,7 +105,11 @@ structure Reading where
   program : Font → Except Stop Program
   unicode : Font.GlyphList
   predefined : String → Option CMap := fun _ => none
-  surroundings : OptionalContent.Surroundings := {}
+  /-- Who looks at the page and how, where somebody has said it. The viewers of browsers ask for none of it. -/
+  surroundings : Option OptionalContent.Surroundings := none
+  /-- The configuration of optional content that a user has chosen among those of the document, by its place, where 0 is the one that it opens with
+  (8.11.4.2). -/
+  configuration : Nat := 0
   /-- For what the page is shown: on a screen, on paper, or in another format. -/
   occasion : OptionalContent.Occasion := .view
   /-- The groups of optional content that a user or an action has switched. -/
@@ -127,17 +131,29 @@ of another type has. -/
 def _root_.Pdf.Place.isKnownForm (place : Place) (form : Dictionary) : Bool :=
   Gen.FormXObject.get place form Gen.FormXObject.FormType == some (.integer 1)
 
-/-- The states of the optional content when a document is shown (8.11.4.5; 8.11.4.1, 0xd1b2aa2e): those of the default configuration, and
-then what the usage of the groups says for looking at it. When that changes, as the size does, they are asked again (0x32fcda3e), and a
-group that was switched by hand stays as it was (0x2644f3c4). For printing and for another format it is the same on top of these states, for
-as long as that takes (0xb005689b, 0x5af187b3; 0x29d870c2, 0x01c83ac7). -/
-def statesFor (place : Place) (properties : Dictionary) (occasion : OptionalContent.Occasion) (surroundings : OptionalContent.Surroundings)
-    (byHand : GroupStates) : GroupStates :=
-  let configuration := (((place.find? properties "D").map place.follow).map Object.entries).getD []
+/-- The states of the optional content when a document is shown (8.11.4.5; 8.11.4.1, 0xd1b2aa2e): those of the configuration that it opens with,
+then those of another one if somebody has chosen that, whose `Unchanged` leaves them as they were (table 99, 0x740411fc), and then what the usage
+of the groups says for looking at it. When that changes, as the size does, they are asked again (0x32fcda3e), and a group that was switched by
+hand stays as it was (0x2644f3c4). For printing and for another format it is the same on top of these states, for as long as that takes
+(0xb005689b, 0x5af187b3; 0x29d870c2, 0x01c83ac7). -/
+def statesFor (place : Place) (properties configuration : Dictionary) (isChosen : Bool) (occasion : OptionalContent.Occasion)
+    (surroundings : OptionalContent.Surroundings) (byHand : GroupStates) : GroupStates :=
   let adjusted := OptionalContent.adjusted place properties configuration
-  let seen := (adjusted .view surroundings (OptionalContent.initial place properties)).map fun (group, isOn) =>
-    (group, (byHand.lookup group).getD isOn)
+  let first := OptionalContent.initial place properties
+  let first := if isChosen then OptionalContent.applied place properties configuration first else first
+  let seen := (adjusted .view surroundings first).map fun (group, isOn) => (group, (byHand.lookup group).getD isOn)
   if occasion = .view then seen else adjusted occasion surroundings seen
+
+/-- How the optional content of a document is looked at: nothing where it has none. -/
+def viewing? (file : File) (reading : Reading) : Option OptionalContent.Viewing := do
+  let place := file.place
+  let properties ← OptionalContent.properties? place file.catalog
+  let chosen := (OptionalContent.configurations place properties)[reading.configuration]?
+  let configuration := (chosen.map (·.2)).getD []
+  return {
+    properties, configuration, occasion := reading.occasion, byHand := reading.byHand
+    states := statesFor place properties configuration (reading.configuration != 0) reading.occasion (reading.surroundings.getD {}) reading.byHand
+    isOfText := reading.configuration != 0 || reading.surroundings.isSome }
 
 /-- With what the content of a page is read, for a transformation to the device. As a part of another page it is clipped to what `clip`
 says and not to its box. -/
@@ -149,8 +165,7 @@ def context (page : Page) (file : File) (reading : Reading) (matrix : Transform)
     place, resources := page.resources file, first, atPage := first, limits := reading.limits, program := reading.program
     unicode := reading.unicode
     predefined := reading.predefined
-    optional := (OptionalContent.properties? place file.catalog).map fun properties =>
-      (properties, statesFor place properties reading.occasion reading.surroundings reading.byHand)
+    optional := viewing? file reading
     occasion := reading.occasion, elsewhere := reading.elsewhere, pairing := reading.pairing, profile := reading.profile
     hasImages := reading.hasImages }
 

@@ -1337,8 +1337,8 @@ Figure_50 Pdf.Image.sampleAt?
 8.11.2.2/17 7200f348 reader
 8.11.2.2/18 b1ed6313 Pdf.OptionalContent.expression
 8.11.2.2/19 dd116d2f Pdf.OptionalContent.expression
-8.11.2.3/1 7c463e18 Pdf.OptionalContent.isVisible
-8.11.2.3/2 53a33d8e Pdf.OptionalContent.isVisible
+8.11.2.3/1 7c463e18 Pdf.OptionalContent.countsIn
+8.11.2.3/2 53a33d8e Pdf.OptionalContent.countsIn
 8.11.3.1/1 b371462e reader
 8.11.3.1/2 fa1402f8 reader
 8.11.3.1/3 957c94e8 Pdf.Machine.isVisible
@@ -4805,11 +4805,11 @@ table_100/1 a1c1baa8 reader
 table_100/3 e8255f5f reader
 table_100/4 6e4ee6a0 reader
 table_100/6 2b889ef1 reader
-table_100/8 6d474714 Pdf.OptionalContent.languageOf, Pdf.OptionalContent.recommended?
-table_100/10 ba1928a1 Pdf.OptionalContent.languageOf, Pdf.OptionalContent.recommended?
-table_100/11 a7246ab3 Pdf.OptionalContent.languageOf, Pdf.OptionalContent.recommended?
-table_100/12 a8529d1f Pdf.OptionalContent.languageOf, Pdf.OptionalContent.recommended?
-table_100/14 f2ca81aa Pdf.OptionalContent.languageOf, Pdf.OptionalContent.recommended?
+table_100/8 6d474714 Pdf.OptionalContent.primaryOf, Pdf.OptionalContent.recommended?
+table_100/10 ba1928a1 Pdf.OptionalContent.primaryOf, Pdf.OptionalContent.recommended?
+table_100/11 a7246ab3 Pdf.OptionalContent.primaryOf, Pdf.OptionalContent.recommended?
+table_100/12 a8529d1f Pdf.OptionalContent.primaryOf, Pdf.OptionalContent.recommended?
+table_100/14 f2ca81aa Pdf.OptionalContent.primaryOf, Pdf.OptionalContent.recommended?
 table_100/17 4311db49 Pdf.OptionalContent.recommended?
 table_100/18 cf9a8df7 Pdf.OptionalContent.recommended?
 table_100/21 532e8130 Pdf.OptionalContent.recommended?, Pdf.rowsAt, Pdf.Signature.SeedValues.read

@@ -48,6 +48,8 @@ structure Session where
   window : Option Window := none
   /-- The groups of optional content that were switched. -/
   byHand : GroupStates := []
+  /-- The configuration of optional content that holds, by its place (`Page.Reading.configuration`). -/
+  configuration : Nat := 0
   /-- The annotation that is selected (table O.1, 0xc2c3991a), by its page and its place on it. -/
   comment : Option (Nat × Nat) := none
   /-- The first word that was found, and where it stands on its page (table O.2, 0xf0c8bd27). -/
@@ -90,10 +92,29 @@ def goTo (session : Session) (viewer : Viewer) (goal : GoTo) : Except Stop Sessi
   | some index => (session.turnedTo index).fitted viewer goal.fit
   | none => return session
 
+/-- With what a page is read now: with the groups that were switched, and the configuration that was chosen. -/
+def reading (session : Session) (viewer : Viewer) : Page.Reading :=
+  { viewer.reading with byHand := session.byHand, configuration := session.configuration }
+
 /-- The marks that are seen of the page with all that was changed. -/
 def marks (session : Session) (viewer : Viewer) (matrix : Raster.Transform) (box : Rectangle) : Except Stop (List Mark) := do
   let some page := (← session.file.pages)[session.page]? | return []
-  page.allMarks session.file { viewer.reading with byHand := session.byHand } matrix box
+  page.allMarks session.file (session.reading viewer) matrix box
+
+/-- Another configuration of optional content is chosen, by its place (8.11.2.3, 0x53a33d8e; 8.11.4.2, 0x8f2be78e; table 98, 0x544aebde): from now on its
+states hold, and its intent, its list and its locks. What was switched before is as that configuration says. -/
+def withConfiguration (session : Session) (chosen : Nat) : Session := { session with configuration := chosen, byHand := [] }
+
+/-- A user switches a group in the list that they see (`OptionalContent.switchedByUser`), with the others of its radio buttons. -/
+def switchesGroup (session : Session) (viewer : Viewer) (group : Group) (isOn : Bool) : Session :=
+  let place := session.file.place
+  match Page.viewing? session.file (session.reading viewer) with
+  | none => session
+  | some viewing =>
+    let before := viewing.statesIn place viewer.reading.profile
+    let after := OptionalContent.switchedByUser place viewing.properties viewing.configuration group isOn before
+    let switched := after.filter fun (one, isOn) => before.lookup one != some isOn
+    { session with byHand := switched ++ session.byHand.filter fun (one, _) => (switched.lookup one).isNone }
 
 /-- What is for whoever shows the document. -/
 inductive Effect where
@@ -197,9 +218,9 @@ def does (session : Session) (viewer : Viewer) (click : Option (Annotation × Po
     return ({ session with file := all.foldl (fun file identifier => file.withFlag identifier 2 isHidden) file }, [])
   -- 12.6.4.13, 0xb9fe094a
   | .setStates states keepsRadioButtons =>
-    let some properties := OptionalContent.properties? place file.catalog | return (session, [])
-    let before := Page.statesFor place properties .view viewer.reading.surroundings session.byHand
-    let after := Action.statesAfter place properties states keepsRadioButtons before
+    let some viewing := Page.viewing? file (session.reading viewer) | return (session, [])
+    let before := viewing.statesIn place viewer.reading.profile
+    let after := Action.statesAfter place viewing.properties viewing.configuration states keepsRadioButtons before
     let switched := after.filter fun (group, isOn) => states.any (·.1 = group) || before.lookup group != some isOn
     return ({ session with byHand := switched ++ session.byHand.filter fun (group, _) => (switched.lookup group).isNone }, [])
   | .resetForm entries =>
@@ -312,7 +333,7 @@ viewers (`Annotation.isShown`). A widget whose field is read-only doesn't answer
 def hit? (session : Session) (viewer : Viewer) (p : Point) : Except Stop (Option Annotation) := do
   let file := session.file
   let some page := (← file.pages)[session.page]? | return none
-  let context := page.context file { viewer.reading with byHand := session.byHand } {} ⟨0, 0, 0, 0⟩
+  let context := page.context file (session.reading viewer) {} ⟨0, 0, 0, 0⟩
   let found ← (page.annotations file).reverse.findM? fun annotation => do
     let isOn ← Machine.isVisible context (context.place.find? annotation.entries "OC")
     return annotation.isHit context.place p viewer.reading.profile

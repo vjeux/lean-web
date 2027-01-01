@@ -1,0 +1,8 @@
+# Two squares: the group 5 is off in the default configuration, and 6 in another one that looks at `View`, which a user would have to choose (8.11.4.2). Chromium's viewer takes that one at once.
+
+page 1 0 obj <</Pages 2 0 R/Type/Catalog/OCProperties<</OCGs[5 0 R 6 0 R]/D<</OFF[5 0 R]>>/Configs[<</Intent/View/OFF[6 0 R]>>]>>>> endobj 2 0 obj <</Count 1/Kids[3 0 R]/Type/Pages>> endobj 3 0 obj <</MediaBox[0 0 3 1]/Parent 2 0 R/Type/Page/Contents 4 0 R/Resources<</Properties<</O1 5 0 R/O2 6 0 R>>>>>> endobj 4 0 obj <</Length 66>> stream 1 0 0 rg /OC /O1 BDC 0 0 1 1 re f EMC /OC /O2 BDC 2 0 1 1 re f EMC endstream endobj 5 0 obj <</Type/OCG>> endobj 6 0 obj <</Type/OCG>> endobj
+
+standard, firefox:
+..r
+chromium:
+r..

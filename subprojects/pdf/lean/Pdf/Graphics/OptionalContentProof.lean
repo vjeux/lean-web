@@ -4,7 +4,7 @@ import Pdf.Graphics.OptionalContent
 # Proofs over optional content (ISO 32000-2 Clause 8.11)
 
 Universal laws directly over `expression`, `isVisible`, `applied`, `switched`, `switchedByUser`,
-`languageOf`, and `Occasion.name` in `Pdf.Graphics.OptionalContent`, holding for every PDF file
+`counting`, `primaryOf`, and `Occasion.name` in `Pdf.Graphics.OptionalContent`, holding for every PDF file
 (`place : Place`), every group state (`isOn : Group → Bool` or `GroupStates`), and every recursion
 depth (`depth : Nat`).
 -/
@@ -361,48 +361,83 @@ private theorem isEmpty_map_eq_false {α β : Type} {f : α → β} {xs : List �
   | nil => exact absurd rfl h
   | cons _ _ => rfl
 
-theorem isVisible_ocmd_ve {place : Place} {properties : Dictionary} {states : GroupStates}
+/-- spec 070 FR12: an expression loses nothing where all of its groups count (8.11.2.3). -/
+theorem counting_all {place : Place} {counts : Group → Bool} (all' : ∀ group, counts group = true) :
+    ∀ (depth : Nat) (object : Object) (left : Option Object), counting place counts depth object = .ok left →
+      left.isSome = true
+  | 0, _, _, h => by simp [counting] at h
+  | depth + 1, object, left, h => by
+    unfold counting at h
+    split at h
+    · rename_i operator operands _
+      by_cases none' : operands.isEmpty = true
+      · simp only [none', ite_true, pure, Except.pure, Except.ok.injEq] at h
+        simp [← h]
+      · simp only [none', Bool.false_eq_true, ite_false, bind, Except.bind] at h
+        split at h
+        · cases h
+        · rename_i found own
+          simp only [pure, Except.pure, Except.ok.injEq] at h
+          cases operands with
+          | nil => exact absurd rfl none'
+          | cons first rest =>
+            have some' : found ≠ [] := by
+              rw [List.filterMapM_cons] at own
+              simp only [bind, Except.bind] at own
+              split at own
+              · cases own
+              · rename_i one is
+                have := counting_all all' depth first one is
+                obtain ⟨value, rfl⟩ := Option.isSome_iff_exists.mp this
+                simp only at own
+                split at own
+                · cases own
+                · simp only [pure, Except.pure, Except.ok.injEq] at own
+                  rw [← own]
+                  simp
+            simp [← h, some']
+    · split at h
+      · simp only [all', ite_true, pure, Except.pure, Except.ok.injEq] at h
+        simp [← h]
+      · simp only [pure, Except.pure, Except.ok.injEq] at h
+        simp [← h]
+    · simp only [pure, Except.pure, Except.ok.injEq] at h
+      simp [← h]
+
+/-- spec 070 FR12: the expression of a membership dictionary is that of the groups that count, and without any of them all is seen. -/
+theorem isVisible_ocmd_ve {place : Place} {properties configuration : Dictionary} {states : GroupStates}
     {object veObject : Object} {limits : Limits}
     (isOcmd : (place.find? (place.follow object).entries "Type").map place.follow = some (.name "OCMD"))
     (hasVe : Gen.OptionalContentMembership.get place (place.follow object).entries
       Gen.OptionalContentMembership.VE = some veObject) :
-    let configuration := (((place.find? properties "D").map place.follow).map Object.entries).getD []
-    let wanted := names place (setting? place properties configuration Gen.OptionalContentConfiguration.Intent)
-    let counts (group : Group) : Bool :=
-      let own := names place (Gen.OptionalContentGroup.get place (place.objects.getD group .null).entries Gen.OptionalContentGroup.Intent)
-      wanted.contains "All" || own.any fun intent => wanted.contains intent || intent == "All" && !wanted.isEmpty
+    let counts := countsIn place properties configuration
     let isOn (group : Group) : Bool := !counts group || (states.lookup group).getD true
-    isVisible place properties states object limits = expression place isOn limits.depth veObject := by
+    isVisible place properties configuration states object limits = (counting place counts limits.depth veObject).bind fun
+      | some left => expression place isOn limits.depth left
+      | none => .ok true := by
   unfold isVisible
   simp only [isOcmd, hasVe]
+  rfl
 
-theorem isVisible_ocmd_no_ve_empty {place : Place} {properties : Dictionary} {states : GroupStates}
+theorem isVisible_ocmd_no_ve_empty {place : Place} {properties configuration : Dictionary} {states : GroupStates}
     {object : Object} {limits : Limits}
     (isOcmd : (place.find? (place.follow object).entries "Type").map place.follow = some (.name "OCMD"))
     (noVe : Gen.OptionalContentMembership.get place (place.follow object).entries
       Gen.OptionalContentMembership.VE = none)
     (hEmpty :
-      let configuration := (((place.find? properties "D").map place.follow).map Object.entries).getD []
-      let wanted := names place (setting? place properties configuration Gen.OptionalContentConfiguration.Intent)
-      let counts (group : Group) : Bool :=
-        let own := names place (Gen.OptionalContentGroup.get place (place.objects.getD group .null).entries Gen.OptionalContentGroup.Intent)
-        wanted.contains "All" || own.any fun intent => wanted.contains intent || intent == "All" && !wanted.isEmpty
+      let counts := countsIn place properties configuration
       let own := match (place.find? (place.follow object).entries "OCGs").map place.follow with
         | some (.dictionary _) => ((place.find? (place.follow object).entries "OCGs").bind place.identifier?).toList
         | obj => groups place obj
       own.filter counts = []) :
-    isVisible place properties states object limits = .ok true := by
-  let configuration := (((place.find? properties "D").map place.follow).map Object.entries).getD []
-  let wanted := names place (setting? place properties configuration Gen.OptionalContentConfiguration.Intent)
-  let counts (group : Group) : Bool :=
-    let own := names place (Gen.OptionalContentGroup.get place (place.objects.getD group .null).entries Gen.OptionalContentGroup.Intent)
-    wanted.contains "All" || own.any fun intent => wanted.contains intent || intent == "All" && !wanted.isEmpty
+    isVisible place properties configuration states object limits = .ok true := by
+  let counts := countsIn place properties configuration
   let isOn (group : Group) : Bool := !counts group || (states.lookup group).getD true
   let own := match (place.find? (place.follow object).entries "OCGs").map place.follow with
     | some (.dictionary _) => ((place.find? (place.follow object).entries "OCGs").bind place.identifier?).toList
     | obj => groups place obj
   have hf : own.filter counts = [] := hEmpty
-  have hstep : isVisible place properties states object limits =
+  have hstep : isVisible place properties configuration states object limits =
       if ((own.filter counts).map isOn).isEmpty then .ok true
       else match names place (Gen.OptionalContentMembership.get place (place.follow object).entries
         Gen.OptionalContentMembership.P) with
@@ -416,48 +451,36 @@ theorem isVisible_ocmd_no_ve_empty {place : Place} {properties : Dictionary} {st
   rw [hstep, hf]
   rfl
 
-private theorem isVisible_ocmd_no_ve_match {place : Place} {properties : Dictionary} {states : GroupStates}
+private theorem isVisible_ocmd_no_ve_match {place : Place} {properties configuration : Dictionary} {states : GroupStates}
     {object : Object} {limits : Limits}
     (isOcmd : (place.find? (place.follow object).entries "Type").map place.follow = some (.name "OCMD"))
     (noVe : Gen.OptionalContentMembership.get place (place.follow object).entries
       Gen.OptionalContentMembership.VE = none)
     (hNonempty :
-      let configuration := (((place.find? properties "D").map place.follow).map Object.entries).getD []
-      let wanted := names place (setting? place properties configuration Gen.OptionalContentConfiguration.Intent)
-      let counts (group : Group) : Bool :=
-        let own := names place (Gen.OptionalContentGroup.get place (place.objects.getD group .null).entries Gen.OptionalContentGroup.Intent)
-        wanted.contains "All" || own.any fun intent => wanted.contains intent || intent == "All" && !wanted.isEmpty
+      let counts := countsIn place properties configuration
       let own := match (place.find? (place.follow object).entries "OCGs").map place.follow with
         | some (.dictionary _) => ((place.find? (place.follow object).entries "OCGs").bind place.identifier?).toList
         | obj => groups place obj
       own.filter counts ≠ []) :
-    let configuration := (((place.find? properties "D").map place.follow).map Object.entries).getD []
-    let wanted := names place (setting? place properties configuration Gen.OptionalContentConfiguration.Intent)
-    let counts (group : Group) : Bool :=
-      let own := names place (Gen.OptionalContentGroup.get place (place.objects.getD group .null).entries Gen.OptionalContentGroup.Intent)
-      wanted.contains "All" || own.any fun intent => wanted.contains intent || intent == "All" && !wanted.isEmpty
+    let counts := countsIn place properties configuration
     let own := match (place.find? (place.follow object).entries "OCGs").map place.follow with
       | some (.dictionary _) => ((place.find? (place.follow object).entries "OCGs").bind place.identifier?).toList
       | obj => groups place obj
     let countedStates := (own.filter counts).map fun group => (states.lookup group).getD true
-    isVisible place properties states object limits =
+    isVisible place properties configuration states object limits =
       match names place (Gen.OptionalContentMembership.get place (place.follow object).entries
         Gen.OptionalContentMembership.P) with
       | ["AllOn"] => .ok (countedStates.all id)
       | ["AnyOff"] => .ok (countedStates.any (!·))
       | ["AllOff"] => .ok (countedStates.all (!·))
       | _ => .ok (countedStates.any id) := by
-  let configuration := (((place.find? properties "D").map place.follow).map Object.entries).getD []
-  let wanted := names place (setting? place properties configuration Gen.OptionalContentConfiguration.Intent)
-  let counts (group : Group) : Bool :=
-    let own := names place (Gen.OptionalContentGroup.get place (place.objects.getD group .null).entries Gen.OptionalContentGroup.Intent)
-    wanted.contains "All" || own.any fun intent => wanted.contains intent || intent == "All" && !wanted.isEmpty
+  let counts := countsIn place properties configuration
   let isOn (group : Group) : Bool := !counts group || (states.lookup group).getD true
   let own := match (place.find? (place.follow object).entries "OCGs").map place.follow with
     | some (.dictionary _) => ((place.find? (place.follow object).entries "OCGs").bind place.identifier?).toList
     | obj => groups place obj
   have hne : own.filter counts ≠ [] := hNonempty
-  have hstep : isVisible place properties states object limits =
+  have hstep : isVisible place properties configuration states object limits =
       if ((own.filter counts).map isOn).isEmpty then .ok true
       else match names place (Gen.OptionalContentMembership.get place (place.follow object).entries
         Gen.OptionalContentMembership.P) with
@@ -474,7 +497,7 @@ private theorem isVisible_ocmd_no_ve_match {place : Place} {properties : Diction
   rw [hmap, isEmpty_map_eq_false hne]
   rfl
 
-theorem isVisible_ocmd_no_ve_allOn {place : Place} {properties : Dictionary} {states : GroupStates}
+theorem isVisible_ocmd_no_ve_allOn {place : Place} {properties configuration : Dictionary} {states : GroupStates}
     {object : Object} {limits : Limits}
     (isOcmd : (place.find? (place.follow object).entries "Type").map place.follow = some (.name "OCMD"))
     (noVe : Gen.OptionalContentMembership.get place (place.follow object).entries
@@ -482,30 +505,22 @@ theorem isVisible_ocmd_no_ve_allOn {place : Place} {properties : Dictionary} {st
     (policy : names place (Gen.OptionalContentMembership.get place (place.follow object).entries
       Gen.OptionalContentMembership.P) = ["AllOn"])
     (hNonempty :
-      let configuration := (((place.find? properties "D").map place.follow).map Object.entries).getD []
-      let wanted := names place (setting? place properties configuration Gen.OptionalContentConfiguration.Intent)
-      let counts (group : Group) : Bool :=
-        let own := names place (Gen.OptionalContentGroup.get place (place.objects.getD group .null).entries Gen.OptionalContentGroup.Intent)
-        wanted.contains "All" || own.any fun intent => wanted.contains intent || intent == "All" && !wanted.isEmpty
+      let counts := countsIn place properties configuration
       let own := match (place.find? (place.follow object).entries "OCGs").map place.follow with
         | some (.dictionary _) => ((place.find? (place.follow object).entries "OCGs").bind place.identifier?).toList
         | obj => groups place obj
       own.filter counts ≠ []) :
-    let configuration := (((place.find? properties "D").map place.follow).map Object.entries).getD []
-    let wanted := names place (setting? place properties configuration Gen.OptionalContentConfiguration.Intent)
-    let counts (group : Group) : Bool :=
-      let own := names place (Gen.OptionalContentGroup.get place (place.objects.getD group .null).entries Gen.OptionalContentGroup.Intent)
-      wanted.contains "All" || own.any fun intent => wanted.contains intent || intent == "All" && !wanted.isEmpty
+    let counts := countsIn place properties configuration
     let own := match (place.find? (place.follow object).entries "OCGs").map place.follow with
       | some (.dictionary _) => ((place.find? (place.follow object).entries "OCGs").bind place.identifier?).toList
       | obj => groups place obj
-    isVisible place properties states object limits =
+    isVisible place properties configuration states object limits =
       .ok (((own.filter counts).map fun group => (states.lookup group).getD true).all id) := by
   have h := isVisible_ocmd_no_ve_match (states := states) (limits := limits) isOcmd noVe hNonempty
   dsimp only at h ⊢
   simp only [h, policy]
 
-theorem isVisible_ocmd_no_ve_anyOff {place : Place} {properties : Dictionary} {states : GroupStates}
+theorem isVisible_ocmd_no_ve_anyOff {place : Place} {properties configuration : Dictionary} {states : GroupStates}
     {object : Object} {limits : Limits}
     (isOcmd : (place.find? (place.follow object).entries "Type").map place.follow = some (.name "OCMD"))
     (noVe : Gen.OptionalContentMembership.get place (place.follow object).entries
@@ -513,30 +528,22 @@ theorem isVisible_ocmd_no_ve_anyOff {place : Place} {properties : Dictionary} {s
     (policy : names place (Gen.OptionalContentMembership.get place (place.follow object).entries
       Gen.OptionalContentMembership.P) = ["AnyOff"])
     (hNonempty :
-      let configuration := (((place.find? properties "D").map place.follow).map Object.entries).getD []
-      let wanted := names place (setting? place properties configuration Gen.OptionalContentConfiguration.Intent)
-      let counts (group : Group) : Bool :=
-        let own := names place (Gen.OptionalContentGroup.get place (place.objects.getD group .null).entries Gen.OptionalContentGroup.Intent)
-        wanted.contains "All" || own.any fun intent => wanted.contains intent || intent == "All" && !wanted.isEmpty
+      let counts := countsIn place properties configuration
       let own := match (place.find? (place.follow object).entries "OCGs").map place.follow with
         | some (.dictionary _) => ((place.find? (place.follow object).entries "OCGs").bind place.identifier?).toList
         | obj => groups place obj
       own.filter counts ≠ []) :
-    let configuration := (((place.find? properties "D").map place.follow).map Object.entries).getD []
-    let wanted := names place (setting? place properties configuration Gen.OptionalContentConfiguration.Intent)
-    let counts (group : Group) : Bool :=
-      let own := names place (Gen.OptionalContentGroup.get place (place.objects.getD group .null).entries Gen.OptionalContentGroup.Intent)
-      wanted.contains "All" || own.any fun intent => wanted.contains intent || intent == "All" && !wanted.isEmpty
+    let counts := countsIn place properties configuration
     let own := match (place.find? (place.follow object).entries "OCGs").map place.follow with
       | some (.dictionary _) => ((place.find? (place.follow object).entries "OCGs").bind place.identifier?).toList
       | obj => groups place obj
-    isVisible place properties states object limits =
+    isVisible place properties configuration states object limits =
       .ok (((own.filter counts).map fun group => (states.lookup group).getD true).any (!·)) := by
   have h := isVisible_ocmd_no_ve_match (states := states) (limits := limits) isOcmd noVe hNonempty
   dsimp only at h ⊢
   simp only [h, policy]
 
-theorem isVisible_ocmd_no_ve_allOff {place : Place} {properties : Dictionary} {states : GroupStates}
+theorem isVisible_ocmd_no_ve_allOff {place : Place} {properties configuration : Dictionary} {states : GroupStates}
     {object : Object} {limits : Limits}
     (isOcmd : (place.find? (place.follow object).entries "Type").map place.follow = some (.name "OCMD"))
     (noVe : Gen.OptionalContentMembership.get place (place.follow object).entries
@@ -544,30 +551,22 @@ theorem isVisible_ocmd_no_ve_allOff {place : Place} {properties : Dictionary} {s
     (policy : names place (Gen.OptionalContentMembership.get place (place.follow object).entries
       Gen.OptionalContentMembership.P) = ["AllOff"])
     (hNonempty :
-      let configuration := (((place.find? properties "D").map place.follow).map Object.entries).getD []
-      let wanted := names place (setting? place properties configuration Gen.OptionalContentConfiguration.Intent)
-      let counts (group : Group) : Bool :=
-        let own := names place (Gen.OptionalContentGroup.get place (place.objects.getD group .null).entries Gen.OptionalContentGroup.Intent)
-        wanted.contains "All" || own.any fun intent => wanted.contains intent || intent == "All" && !wanted.isEmpty
+      let counts := countsIn place properties configuration
       let own := match (place.find? (place.follow object).entries "OCGs").map place.follow with
         | some (.dictionary _) => ((place.find? (place.follow object).entries "OCGs").bind place.identifier?).toList
         | obj => groups place obj
       own.filter counts ≠ []) :
-    let configuration := (((place.find? properties "D").map place.follow).map Object.entries).getD []
-    let wanted := names place (setting? place properties configuration Gen.OptionalContentConfiguration.Intent)
-    let counts (group : Group) : Bool :=
-      let own := names place (Gen.OptionalContentGroup.get place (place.objects.getD group .null).entries Gen.OptionalContentGroup.Intent)
-      wanted.contains "All" || own.any fun intent => wanted.contains intent || intent == "All" && !wanted.isEmpty
+    let counts := countsIn place properties configuration
     let own := match (place.find? (place.follow object).entries "OCGs").map place.follow with
       | some (.dictionary _) => ((place.find? (place.follow object).entries "OCGs").bind place.identifier?).toList
       | obj => groups place obj
-    isVisible place properties states object limits =
+    isVisible place properties configuration states object limits =
       .ok (((own.filter counts).map fun group => (states.lookup group).getD true).all (!·)) := by
   have h := isVisible_ocmd_no_ve_match (states := states) (limits := limits) isOcmd noVe hNonempty
   dsimp only at h ⊢
   simp only [h, policy]
 
-theorem isVisible_ocmd_no_ve_default {place : Place} {properties : Dictionary} {states : GroupStates}
+theorem isVisible_ocmd_no_ve_default {place : Place} {properties configuration : Dictionary} {states : GroupStates}
     {object : Object} {limits : Limits}
     (isOcmd : (place.find? (place.follow object).entries "Type").map place.follow = some (.name "OCMD"))
     (noVe : Gen.OptionalContentMembership.get place (place.follow object).entries
@@ -579,24 +578,16 @@ theorem isVisible_ocmd_no_ve_default {place : Place} {properties : Dictionary} {
     (notAllOff : names place (Gen.OptionalContentMembership.get place (place.follow object).entries
       Gen.OptionalContentMembership.P) ≠ ["AllOff"])
     (hNonempty :
-      let configuration := (((place.find? properties "D").map place.follow).map Object.entries).getD []
-      let wanted := names place (setting? place properties configuration Gen.OptionalContentConfiguration.Intent)
-      let counts (group : Group) : Bool :=
-        let own := names place (Gen.OptionalContentGroup.get place (place.objects.getD group .null).entries Gen.OptionalContentGroup.Intent)
-        wanted.contains "All" || own.any fun intent => wanted.contains intent || intent == "All" && !wanted.isEmpty
+      let counts := countsIn place properties configuration
       let own := match (place.find? (place.follow object).entries "OCGs").map place.follow with
         | some (.dictionary _) => ((place.find? (place.follow object).entries "OCGs").bind place.identifier?).toList
         | obj => groups place obj
       own.filter counts ≠ []) :
-    let configuration := (((place.find? properties "D").map place.follow).map Object.entries).getD []
-    let wanted := names place (setting? place properties configuration Gen.OptionalContentConfiguration.Intent)
-    let counts (group : Group) : Bool :=
-      let own := names place (Gen.OptionalContentGroup.get place (place.objects.getD group .null).entries Gen.OptionalContentGroup.Intent)
-      wanted.contains "All" || own.any fun intent => wanted.contains intent || intent == "All" && !wanted.isEmpty
+    let counts := countsIn place properties configuration
     let own := match (place.find? (place.follow object).entries "OCGs").map place.follow with
       | some (.dictionary _) => ((place.find? (place.follow object).entries "OCGs").bind place.identifier?).toList
       | obj => groups place obj
-    isVisible place properties states object limits =
+    isVisible place properties configuration states object limits =
       .ok (((own.filter counts).map fun group => (states.lookup group).getD true).any id) := by
   have h := isVisible_ocmd_no_ve_match (states := states) (limits := limits) isOcmd noVe hNonempty
   dsimp only at h ⊢
@@ -607,7 +598,7 @@ theorem isVisible_ocmd_no_ve_default {place : Place} {properties : Dictionary} {
   · next heq => exact absurd heq notAllOff
   · rfl
 
-theorem isVisible_ocmd_no_ve_anyOn {place : Place} {properties : Dictionary} {states : GroupStates}
+theorem isVisible_ocmd_no_ve_anyOn {place : Place} {properties configuration : Dictionary} {states : GroupStates}
     {object : Object} {limits : Limits}
     (isOcmd : (place.find? (place.follow object).entries "Type").map place.follow = some (.name "OCMD"))
     (noVe : Gen.OptionalContentMembership.get place (place.follow object).entries
@@ -615,28 +606,20 @@ theorem isVisible_ocmd_no_ve_anyOn {place : Place} {properties : Dictionary} {st
     (policy : names place (Gen.OptionalContentMembership.get place (place.follow object).entries
       Gen.OptionalContentMembership.P) = ["AnyOn"])
     (hNonempty :
-      let configuration := (((place.find? properties "D").map place.follow).map Object.entries).getD []
-      let wanted := names place (setting? place properties configuration Gen.OptionalContentConfiguration.Intent)
-      let counts (group : Group) : Bool :=
-        let own := names place (Gen.OptionalContentGroup.get place (place.objects.getD group .null).entries Gen.OptionalContentGroup.Intent)
-        wanted.contains "All" || own.any fun intent => wanted.contains intent || intent == "All" && !wanted.isEmpty
+      let counts := countsIn place properties configuration
       let own := match (place.find? (place.follow object).entries "OCGs").map place.follow with
         | some (.dictionary _) => ((place.find? (place.follow object).entries "OCGs").bind place.identifier?).toList
         | obj => groups place obj
       own.filter counts ≠ []) :
-    let configuration := (((place.find? properties "D").map place.follow).map Object.entries).getD []
-    let wanted := names place (setting? place properties configuration Gen.OptionalContentConfiguration.Intent)
-    let counts (group : Group) : Bool :=
-      let own := names place (Gen.OptionalContentGroup.get place (place.objects.getD group .null).entries Gen.OptionalContentGroup.Intent)
-      wanted.contains "All" || own.any fun intent => wanted.contains intent || intent == "All" && !wanted.isEmpty
+    let counts := countsIn place properties configuration
     let own := match (place.find? (place.follow object).entries "OCGs").map place.follow with
       | some (.dictionary _) => ((place.find? (place.follow object).entries "OCGs").bind place.identifier?).toList
       | obj => groups place obj
-    isVisible place properties states object limits =
+    isVisible place properties configuration states object limits =
       .ok (((own.filter counts).map fun group => (states.lookup group).getD true).any id) :=
   isVisible_ocmd_no_ve_default isOcmd noVe (by simp [policy]) (by simp [policy]) (by simp [policy]) hNonempty
 
-theorem isVisible_ocmd_allOn_dual_anyOff {place : Place} {properties : Dictionary} {states : GroupStates}
+theorem isVisible_ocmd_allOn_dual_anyOff {place : Place} {properties configuration : Dictionary} {states : GroupStates}
     {o₁ o₂ : Object} {limits : Limits}
     (isOcmd₁ : (place.find? (place.follow o₁).entries "Type").map place.follow = some (.name "OCMD"))
     (noVe₁ : Gen.OptionalContentMembership.get place (place.follow o₁).entries
@@ -650,23 +633,15 @@ theorem isVisible_ocmd_allOn_dual_anyOff {place : Place} {properties : Dictionar
       Gen.OptionalContentMembership.P) = ["AnyOff"])
     (sameOcgs : place.find? (place.follow o₁).entries "OCGs" = place.find? (place.follow o₂).entries "OCGs")
     (hNonempty :
-      let configuration := (((place.find? properties "D").map place.follow).map Object.entries).getD []
-      let wanted := names place (setting? place properties configuration Gen.OptionalContentConfiguration.Intent)
-      let counts (group : Group) : Bool :=
-        let own := names place (Gen.OptionalContentGroup.get place (place.objects.getD group .null).entries Gen.OptionalContentGroup.Intent)
-        wanted.contains "All" || own.any fun intent => wanted.contains intent || intent == "All" && !wanted.isEmpty
+      let counts := countsIn place properties configuration
       let own := match (place.find? (place.follow o₁).entries "OCGs").map place.follow with
         | some (.dictionary _) => ((place.find? (place.follow o₁).entries "OCGs").bind place.identifier?).toList
         | obj => groups place obj
       own.filter counts ≠ []) :
-    isVisible place properties states o₁ limits =
-      (isVisible place properties states o₂ limits).map (!·) := by
+    isVisible place properties configuration states o₁ limits =
+      (isVisible place properties configuration states o₂ limits).map (!·) := by
   have hNonempty₂ :
-      let configuration := (((place.find? properties "D").map place.follow).map Object.entries).getD []
-      let wanted := names place (setting? place properties configuration Gen.OptionalContentConfiguration.Intent)
-      let counts (group : Group) : Bool :=
-        let own := names place (Gen.OptionalContentGroup.get place (place.objects.getD group .null).entries Gen.OptionalContentGroup.Intent)
-        wanted.contains "All" || own.any fun intent => wanted.contains intent || intent == "All" && !wanted.isEmpty
+      let counts := countsIn place properties configuration
       let own := match (place.find? (place.follow o₂).entries "OCGs").map place.follow with
         | some (.dictionary _) => ((place.find? (place.follow o₂).entries "OCGs").bind place.identifier?).toList
         | obj => groups place obj
@@ -678,7 +653,7 @@ theorem isVisible_ocmd_allOn_dual_anyOff {place : Place} {properties : Dictionar
   rw [h₁, h₂]
   simp only [sameOcgs, Except.map, all_id_eq_not_any_not]
 
-theorem isVisible_ocmd_anyOn_dual_allOff {place : Place} {properties : Dictionary} {states : GroupStates}
+theorem isVisible_ocmd_anyOn_dual_allOff {place : Place} {properties configuration : Dictionary} {states : GroupStates}
     {o₁ o₂ : Object} {limits : Limits}
     (isOcmd₁ : (place.find? (place.follow o₁).entries "Type").map place.follow = some (.name "OCMD"))
     (noVe₁ : Gen.OptionalContentMembership.get place (place.follow o₁).entries
@@ -696,23 +671,15 @@ theorem isVisible_ocmd_anyOn_dual_allOff {place : Place} {properties : Dictionar
       Gen.OptionalContentMembership.P) = ["AllOff"])
     (sameOcgs : place.find? (place.follow o₁).entries "OCGs" = place.find? (place.follow o₂).entries "OCGs")
     (hNonempty :
-      let configuration := (((place.find? properties "D").map place.follow).map Object.entries).getD []
-      let wanted := names place (setting? place properties configuration Gen.OptionalContentConfiguration.Intent)
-      let counts (group : Group) : Bool :=
-        let own := names place (Gen.OptionalContentGroup.get place (place.objects.getD group .null).entries Gen.OptionalContentGroup.Intent)
-        wanted.contains "All" || own.any fun intent => wanted.contains intent || intent == "All" && !wanted.isEmpty
+      let counts := countsIn place properties configuration
       let own := match (place.find? (place.follow o₁).entries "OCGs").map place.follow with
         | some (.dictionary _) => ((place.find? (place.follow o₁).entries "OCGs").bind place.identifier?).toList
         | obj => groups place obj
       own.filter counts ≠ []) :
-    isVisible place properties states o₁ limits =
-      (isVisible place properties states o₂ limits).map (!·) := by
+    isVisible place properties configuration states o₁ limits =
+      (isVisible place properties configuration states o₂ limits).map (!·) := by
   have hNonempty₂ :
-      let configuration := (((place.find? properties "D").map place.follow).map Object.entries).getD []
-      let wanted := names place (setting? place properties configuration Gen.OptionalContentConfiguration.Intent)
-      let counts (group : Group) : Bool :=
-        let own := names place (Gen.OptionalContentGroup.get place (place.objects.getD group .null).entries Gen.OptionalContentGroup.Intent)
-        wanted.contains "All" || own.any fun intent => wanted.contains intent || intent == "All" && !wanted.isEmpty
+      let counts := countsIn place properties configuration
       let own := match (place.find? (place.follow o₂).entries "OCGs").map place.follow with
         | some (.dictionary _) => ((place.find? (place.follow o₂).entries "OCGs").bind place.identifier?).toList
         | obj => groups place obj
@@ -1083,14 +1050,12 @@ theorem switchedByUser_unlocked {place : Place} {properties configuration : Dict
       switched place properties configuration group isOn before := by
   simp [switchedByUser, hUnlocked]
 
-/-! ## `languageOf` and `Occasion.name` -/
+/-! ## `primaryOf` and `Occasion.name` -/
 
-theorem languageOf_no_dash (tag : String) (h : tag.splitOn "-" = [tag]) :
-    languageOf tag = (tag, none) := by simp [languageOf, h]
+theorem primaryOf_no_dash (tag : String) (h : tag.splitOn "-" = [tag]) : primaryOf tag = tag.toLower := by simp [primaryOf, h]
 
-theorem languageOf_with_region (language region : String) (rest : List String) (tag : String)
-    (h : tag.splitOn "-" = language :: region :: rest) :
-    languageOf tag = (language, some region) := by simp [languageOf, h]
+theorem primaryOf_with_region (language region : String) (rest : List String) (tag : String)
+    (h : tag.splitOn "-" = language :: region :: rest) : primaryOf tag = language.toLower := by simp [primaryOf, h]
 
 theorem occasion_view_name : Occasion.name .view = "View" := rfl
 

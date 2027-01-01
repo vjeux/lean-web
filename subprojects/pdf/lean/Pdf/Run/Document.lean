@@ -91,16 +91,18 @@ where
     | [] => []
     | one :: rest => ofEntry one :: ofEntries rest
 
-/-- What a user sees of the groups while each of the pages is to be seen. -/
+/-- What a user sees of the groups for each configuration while each of the pages is to be seen. -/
 def optional (file : File) : Json := match OptionalContent.properties? file.place file.catalog with
   | none => .null
   | some properties =>
-    let panel (page : Page) : Json := orStop (fun all => .arr (ofEntry.ofEntries all)) (file.optionalContentPanel [page] limits)
+    let panel (chosen : Nat) (page : Page) : Json :=
+      orStop (fun all => .arr (ofEntry.ofEntries all)) (file.optionalContentPanel [page] chosen limits)
     let configurations := OptionalContent.configurations file.place properties
+    let panels (chosen : Nat) : Json := orFault (fun pages => .arr (pages.map (panel chosen))) file.pages
     .obj [("configurations", words (configurations.map (·.1))),
       ("creators", .arr (configurations.map fun (_, own) => orNull .str (OptionalContent.creatorOf? file.place own))),
       ("facts", .arr ((OptionalContent.all file.place properties).map fun group => ofFacts (OptionalContent.factsOf file.place group))),
-      ("panels", orFault (fun pages => .arr (pages.map panel)) file.pages)]
+      ("panels", panels 0), ("others", .arr ((List.range (configurations.length - 1)).map (panels <| · + 1)))]
 
 def parts (file : File) : Json := orStop id do
   let some (root, names, level) ← file.parts? limits | return .null

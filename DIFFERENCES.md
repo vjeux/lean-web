@@ -2652,6 +2652,15 @@ The reference is RFC 6386, and in it the program of §20, which defines the form
 - **Approval**: vjeux's rule above, Dec 28 2026; the decisions inbox applied it to the web the same day.
 - **Tests**: `suite pdf/viewers`, `Pdf.EventsTest.what_answers_a_click`, `Pdf.EventsTest.texts_are_typed`.
 
+### A usage that is `OFF` hides a group, and sizes and languages don't count (ISO 32000-2, 8.11.4.4)
+
+- **The reference**: what the `Usage` of a group says for an occasion, a size, a language or a person counts only where a dictionary in `AS` of the configuration asks for it, and then all of these count. A group without one of the configuration's intents has no effect.
+- **Here** ([pdf-optional-content-in-viewers](docs/spec-issues/pdf-optional-content-in-viewers.md)): where both viewers show the same, every profile shows that. So a group whose `ViewState` is `OFF` is hidden without any `AS`, a size, a language and a person say nothing, and `Not` of a group that is on hides also where its intent is another one. Each viewer's own way is in its profile. Whoever says who looks at the document and how gets what the text says.
+- **Why**: both viewers agree against the text.
+- **Browsers**: Chromium 159.0.8154.112 and Firefox 162.0.2, shown the files of `tests/profiles/iso32000-2/layers-by-their-usage.case` and `tests/profiles/iso32000-2/layers-by-their-intents.case` on Jan 1 2027, once each. WebKit's builds for Linux show no PDF.
+- **Approval**: vjeux's rule above, Dec 28 2026; the decisions inbox applied it to the web the same day.
+- **Tests**: `suite pdf/viewers`, `Pdf.LayersTest.viewers_have_ways_of_their_own`.
+
 ### A `MaxLen` of 0 is no limit (ISO 32000-2, table 232)
 
 - **The reference**: `MaxLen` is how many characters the text of a field has at most, a number from 0 on.

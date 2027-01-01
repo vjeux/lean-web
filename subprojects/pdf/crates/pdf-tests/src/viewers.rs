@@ -4,7 +4,7 @@
 //! The input of a case is `page` with the objects of a file in one line, which begin with the catalog; the file around them is made here. What each profile
 //! gives are the pixels of its first page, one for a unit of its space, from above. `after` with a list in front of the objects has what somebody does first
 //! (`Pdf.Run.Events`), and then the pixels of the page that is shown; and `fields` with such a list gives each field with its value, `a = abc`, where a field
-//! without a name has the number of its object.
+//! without a name has the number of its object. `error` in place of a picture is for a page that is refused.
 //!
 //! ```text
 //! page 1 0 obj <</Type/Catalog/Pages 2 0 R>> endobj 2 0 obj …
@@ -31,6 +31,9 @@ const FOLDER: &str = "profiles/iso32000-2";
 
 /// Who shows pages, as `lean-web-pdf` calls them.
 const PROFILES: [&str; 3] = [STANDARD, "chromium", "firefox"];
+
+/// What a profile gives for a page that it refuses, whatever it finds wrong in it.
+const REFUSED: &str = "error";
 
 /// A color by its letter.
 const COLORS: [(char, [u8; 3]); 6] = [
@@ -64,7 +67,11 @@ impl Suite for Viewers {
 
     fn judge(&self, case: &Case, answer: &Value) -> Verdict {
         let is_not_yet = case.expected["notYet"] == true;
-        let rows = if answer.is_array() { values_of(answer) } else { rows_of(answer) };
+        let rows = match (answer.is_array(), answer.get("wrong")) {
+            (true, _) => values_of(answer),
+            (_, Some(_)) => Ok(vec![REFUSED.to_string()]),
+            _ => rows_of(answer),
+        };
         let found = rows.map_or_else(|why| format!("{why:#}"), |rows| rows.join("/"));
         match (Some(found.as_str()) == case.expected["rows"].as_str(), is_not_yet) {
             (true, true) => Verdict::fail("does what is said not to be there yet"),
@@ -112,7 +119,8 @@ fn of_given(name: &str, given: &Given) -> Result<Vec<Case>> {
         let is_picture = rows.iter().all(|row| {
             row.len() == width && row.chars().all(|c| COLORS.iter().any(|(letter, _)| *letter == c))
         });
-        ensure!(asked.kind == "fields" || is_picture, "what `{profile}` gives is no picture");
+        let is_refused = *rows == [REFUSED];
+        ensure!(asked.kind == "fields" || is_picture || is_refused, "what `{profile}` gives is no picture");
         let own = json!({ "data": hexadecimal(&file), "profile": profile, "events": asked.events });
         Ok(Case {
             id: format!("{CASES}/{name}/{profile}"),
@@ -252,5 +260,13 @@ mod tests {
                 && of("firefox:\n.b\nwebkit:\n.b\n", "").is_err()
         );
         assert!(rows_of(&json!({ "wrong": "font" })).is_err());
+        let refused = of_given(
+            "b",
+            &Given::read(&format!("# Why.\n\n{INPUT}\n\nstandard:\nerror\nchromium, firefox:\n.r\n"))
+                .unwrap(),
+        )
+        .unwrap();
+        let says = |i: usize| Viewers.judge(&refused[i], &json!({ "wrong": "font", "place": 0 })).status;
+        assert!(says(2) == conformance::Status::Pass && says(0) != conformance::Status::Pass);
     }
 }
