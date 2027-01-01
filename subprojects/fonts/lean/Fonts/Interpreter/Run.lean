@@ -45,6 +45,7 @@ def skipTo (ends : List Instruction) : (fuel depth : Nat) → Run Unit
   | 0, _ => stop "a part of a program without its end"
   | fuel + 1, depth => do
     pay 1
+    modify fun m => { m with skips := m.skips + 1 }
     let opcode ← nextByte
     skipData opcode
     match Instruction.of? opcode with
@@ -64,28 +65,28 @@ def skipDefinition : (fuel : Nat) → Run Unit
 
 /-- From one definition to its end (`tt_instructions#function-definition`, `tt_instructions#instruction-definition`): it begins here, and the program goes on
 behind `ENDF`. Its length has no limit here (`tt_instructions#function-definition:1`, `tt_instructions#instruction-definition:2`). -/
-def define : Run Cursor := do
+def define : Run Definition := do
   let start := (← get).cursor
   skipDefinition start.code.size
-  return start
+  return { body := start, last := (← get).cursor.offset - 1 }
 
 /-- Whether a definition can stand here: only in the font program and in the one for control values. -/
 def mustDefine : Run Unit := do
   if let .glyph _ := (← read).program then stop "a definition in the program of a glyph"
 
-def call (number? : Option Nat) (body : Cursor) (times : Nat) : Run Unit := do
+def call (number? : Option Nat) (own : Definition) (times : Nat) : Run Unit := do
   if times = 0 then return
   if (← get).calls.length ≥ 100 then throw (.limit "functions inside of each other")
   -- functions that ClearType knows get what they need in old fonts
   let m ← get
-  let own? := (if ← isOldClearType then number?.bind (known? · body) else none).filter fun k => k ≠ .vacuform || m.interpolated = (true, true)
+  let known? := (if ← isOldClearType then number?.bind (known? · own.body) else none).filter fun k => k ≠ .vacuform || m.interpolated = (true, true)
   modify fun m =>
-    let m := (own?.map (·.prepare m)).getD m
-    { m with cursor := body, calls := { back := m.cursor, number?, body, times, known? := own? } :: m.calls }
+    let m := (known?.map (·.prepare m)).getD m
+    { m with cursor := own.body, calls := { back := m.cursor, number?, own, times, known? } :: m.calls }
 
-def function (f : Nat) : Run Cursor := do
-  let some (_, body) := (← get).functions.find? (·.1 = f) | stop "a function that is not there"
-  return body
+def function (f : Nat) : Run Definition := do
+  let some (_, own) := (← get).functions.find? (·.1 = f) | stop "a function that is not there"
+  return own
 
 /-- A jump from the instruction itself (`tt_instructions#jump`). -/
 def jumpBy (offset : Int) : Run Unit := do
@@ -279,7 +280,7 @@ def Instruction.run (i : Instruction) (flags : Nat) : Run Unit := do
   | .SROUND | .S45ROUND =>
     -- the grid at an angle of 45° has √2/2 of a pixel (`tt_instructions#super-round-45-degrees`)
     let n := ((← pop) % 0x100).toNat
-    let some r := Rounding.ofByte? (if i = .SROUND then 64 else mkRat 2965821 0x10000) n | stop "a period that is reserved"
+    let some r := RoundState.ofByte? (if i = .SROUND then 64 else mkRat 2965821 0x10000) n | stop "a period that is reserved"
     setGraphics ({ · with rounding? := some r })
   | .SLOOP => let n ← popNat; setGraphics ({ · with loop := n })
   | .SMD => let n ← pop; setGraphics ({ · with minimumDistance := n })
@@ -448,7 +449,8 @@ def Instruction.run (i : Instruction) (flags : Nat) : Run Unit := do
     pay z.current.size
     let isX := flags = 1
     let of (all : Array Vector) : Array Int := all.map fun v => if isX then v.1 else v.2
-    let new := interpolate z.ends (of z.original) (of z.current) (z.touched.map fun t => if isX then t.1 else t.2)
+    let (before, after) := (of z.original, of z.current)
+    let new := interpolate z.ends after (z.touched.map fun t => if isX then t.1 else t.2) fun one other p => between (before[one]!, after[one]!) (before[other]!, after[other]!) before[p]!
     setZone 1 { z with current := z.current.mapIdx fun k v => if isX then (new[k]!, v.2) else (v.1, new[k]!) }
     modify fun m => { m with interpolated := (m.interpolated.1 || isX, m.interpolated.2 || !isX) }
   -- exceptions
@@ -461,15 +463,15 @@ def Instruction.run (i : Instruction) (flags : Nat) : Run Unit := do
   -- the stack (`tt_instructions#managing-the-stack`)
   | .DUP => let e ← pop; push e; push e
   | .POP => let _ ← pop
-  | .CLEAR => modify fun m => { m with stack := [] }
+  | .CLEAR => modify fun m => { m with stack := [], height := 0 }
   | .SWAP => let e₂ ← pop; let e₁ ← pop; push e₂; push e₁
-  | .DEPTH => push (← get).stack.length
+  | .DEPTH => push (← get).height
   | .CINDEX | .MINDEX =>
     let k ← popNat
     pay k
-    let stack := (← get).stack
-    if k = 0 ∨ k > stack.length then stop "an element that the stack does not have"
-    if i = .MINDEX then modify fun m => { m with stack := stack.eraseIdx (k - 1) }
+    let { stack, height, .. } ← get
+    if k = 0 ∨ k > height then stop "an element that the stack does not have"
+    if i = .MINDEX then modify fun m => { m with stack := stack.eraseIdx (k - 1), height := height - 1 }
     push (stack[k - 1]!)
   | .ROLL => let a ← pop; let b ← pop; let c ← pop; push b; push a; push c
   -- the order (`tt_instructions#managing-the-flow-of-control`)
@@ -509,13 +511,13 @@ def Instruction.run (i : Instruction) (flags : Nat) : Run Unit := do
     mustDefine
     let f ← popNat
     if f ≥ (← read).numFunctions then stop "a function with too large a number"
-    let body ← define
-    modify fun m => { m with functions := (f, body) :: m.functions.filter (·.1 ≠ f) }
+    let own ← define
+    modify fun m => { m with functions := (f, own) :: m.functions.filter (·.1 ≠ f) }
   | .ENDF =>
     match (← get).calls with
     | [] => stop "an end without a function"
     | c :: rest =>
-      if c.times > 1 then modify fun m => { m with cursor := c.body, calls := { c with times := c.times - 1 } :: rest }
+      if c.times > 1 then modify fun m => { m with cursor := c.own.body, calls := { c with times := c.times - 1 } :: rest }
       else modify fun m => { m with cursor := c.back, calls := rest }
   | .CALL => let f ← popNat; call (some f) (← function f) 1
   | .LOOPCALL =>
@@ -525,9 +527,9 @@ def Instruction.run (i : Instruction) (flags : Nat) : Run Unit := do
   | .IDEF =>
     mustDefine
     let opcode := ((← pop) % 0x100).toNat
-    let body ← define
+    let own ← define
     -- only a code that no instruction has can get one
-    if (Instruction.of? opcode).isNone || opcode = 0x91 then modify fun m => { m with definitions := (opcode, body) :: m.definitions.filter (·.1 ≠ opcode) }
+    if (Instruction.of? opcode).isNone || opcode = 0x91 then modify fun m => { m with definitions := (opcode, own) :: m.definitions.filter (·.1 ≠ opcode) }
   | .DEBUG => let _ ← pop
   | .GETINFO => push (← information ((← pop) % 0x100000000).toNat)
   | .GETVARIATION => for x in (← read).axes do push x
@@ -567,7 +569,7 @@ def step : Run Unit := do
   match Instruction.of? opcode, ← isKnown opcode with
   | some (i, flags), true => i.run flags
   | _, _ => match (← get).definitions.find? (·.1 = opcode) with
-    | some (_, body) => call none body 1
+    | some (_, own) => call none own 1
     | none => stop "an instruction that is not there"
 
 /-- A program to its end (`ttch01#the-truetype-interpreter`): instruction after instruction until there is none. Each takes some of the work, so the
@@ -583,7 +585,7 @@ def runAll : (fuel : Nat) → Run Unit
 
 /-- A program with an empty stack (`ttch01#using-instructions`). -/
 def runProgram (code : Bytes) : Run Unit := do
-  modify fun m => { m with stack := [], cursor := { code }, calls := [], interpolated := (false, false), isLineProjection := false }
+  modify fun m => { m with stack := [], height := 0, cursor := { code }, calls := [], interpolated := (false, false), isLineProjection := false }
   runAll ((← get).work + 1)
 
 end Fonts.TrueType

@@ -1,3 +1,4 @@
+import Fonts.Cordic
 import Fonts.TrueType.Glyph
 import Fonts.Variations.Metrics
 import Fonts.Variations.Tuple
@@ -100,8 +101,11 @@ structure Source where
   /-- How long a number can get. -/
   mostBits : Nat := mostBits
   rounding : Rounding := .exact
-  /-- Whether `HVAR` and `VVAR` have the advances of an instance. -/
-  hasAdvances : Bool × Bool := (false, false)
+  /-- What `HVAR` and `VVAR` add to the advance of a glyph at the instance, for an engine and a font that has them. -/
+  more? : Option (Nat → Read Rat) × Option (Nat → Read Rat) := (none, none)
+  /-- Where the vertical phantom points of every glyph are without vertical metrics, and whether they are in the middle of the advance, as FreeType has them for instructions with ClearType. -/
+  line : Int × Int := (0, 0)
+  isCentered : Bool := false
 deriving Inhabited
 
 /-- A glyph in units of the font. -/
@@ -122,16 +126,22 @@ def ExactGlyph.point? (g : ExactGlyph) (k : Nat) : Option (Rat × Rat) :=
 namespace Source
 
 /-- The phantom points of a glyph as its metrics give them. Without vertical metrics the vertical ones are at 0: what
-they are then, the standard leaves open. -/
+they are then, the standard leaves open. Engines take the ascender and descender of the font (`Font.outlines`). -/
 def phantoms (s : Source) (glyph : Nat) (xMin yMax : Int) : Read (Array (Int × Int)) := do
   let h ← s.horizontal.get glyph
   let x := xMin - h.bearing
+  let middle : Int ← if s.isCentered then do
+      let more : Rat ← match s.more?.1 with
+        | some more => more glyph
+        | none => pure 0
+      pure ((h.advance + (more + 1 / 2).floor) % 0x10000 / 2)
+    else pure 0
   let vertical ← match s.vertical? with
     | some m =>
       let v ← m.get glyph
       let y := yMax + v.bearing
-      pure #[(0, y), (0, y - v.advance)]
-    | none => pure #[(0, 0), (0, 0)]
+      pure #[(middle, y), (middle, y - v.advance)]
+    | none => pure #[(middle, s.line.1), (middle, s.line.2)]
   return #[(x, 0), (x + h.advance, 0)] ++ vertical
 
 /-- Points of a glyph and its phantom points, at the instance, and what is left of `work`. -/
@@ -145,21 +155,27 @@ def vary (s : Source) (glyph : Nat) (ends : Array Nat) (points : Array (Int × I
   let (deltas, work) ← glyphDeltas (← v.read b) s.instance_ ends (points.map (·.1)) (points.map (·.2)) work s.mostBits s.rounding
   return (plain.mapIdx fun k (x, y) => (x + deltas[k]!.1, y + deltas[k]!.2), work)
 
-/-- The phantom points of an instance. `own` are those of the default, and FreeType leaves them there where `HVAR` or `VVAR` has the advances. Without these tables both engines round those of a glyph that
-has no points of its own, or other glyphs; skrifa rounds them with `HVAR` for every glyph. -/
-def sides (s : Source) (isSimple : Bool) (own : Array (Int × Int)) (moved : Array (Rat × Rat)) : Array (Rat × Rat) := moved.mapIdx fun k p =>
-  let (isHere, isAcross) := (if k < 2 then s.hasAdvances.1 else s.hasAdvances.2, s.hasAdvances.1)
+/-- The phantom points of an instance. `own` are those of the default. Where `HVAR` or `VVAR` has the advances, FreeType leaves the first point of a direction there, and has the second one as far from it
+as the advance is, in whole units and without a sign. Without these tables both engines round those of a glyph that has no points of its own, or other glyphs; skrifa rounds them with `HVAR` for every
+glyph. -/
+def sides (s : Source) (glyph : Nat) (isSimple : Bool) (own : Array (Int × Int)) (moved : Array (Rat × Rat)) : Read (Array (Rat × Rat)) := do
   match s.rounding with
-  | .exact => p
-  | .freeType => if isHere then ((own[k]!.1 : Rat), (own[k]!.2 : Rat)) else if isSimple then p else s.rounding.place p
-  | .skrifa => if isSimple && !isAcross then p else s.rounding.place p
+  | .exact => return moved
+  | .skrifa => return if isSimple && s.more?.1.isNone then moved else moved.map s.rounding.place
+  | .freeType =>
+    let moved := if isSimple then moved else moved.map s.rounding.place
+    let pair (k : Nat) (more? : Option (Nat → Read Rat)) (advance : Int) (at_ : Int → Rat × Rat) : Read (List (Rat × Rat)) := do
+      let some more := more? | return [moved[k]!, moved[k + 1]!]
+      return [at_ 0, at_ ((advance + ((← more glyph) + 1 / 2).floor) % 0x10000)]
+    let ((x, y), (x', y')) := (own[0]!, own[2]!)
+    return ((← pair 0 s.more?.1 (own[1]!.1 - x) fun d => ((x + d : Int), y)) ++ (← pair 2 s.more?.2 (y' - own[3]!.2) fun d => (x', (y' - d : Int)))).toArray
 
 /-- An offset that is scaled in FreeType and skrifa: across by how long the first row of the matrix is, and up by the second one, in whole units. FreeType does that for a component that has the flag not to
 scale it as well, and with the deltas of an instance; skrifa adds these behind it, and has its own way to tell how long a row is. `own` is the offset of the font. -/
 def scaledOffset16 (c : Component) (rounding : Rounding) (own : Int × Int) (offset : Rat × Rat) : Rat × Rat :=
   let long (a b : Int) : Int :=
     let (most, least) := (4 * max a.natAbs b.natAbs, 4 * min a.natAbs b.natAbs)
-    if rounding = .skrifa then most + 3 * least / 8 else ((most * most + least * least : Nat) : Int).toNat.sqrt
+    if rounding = .skrifa then most + 3 * least / 8 else cordicLength (4 * a) (4 * b)
   let scaled (x : Rat) (a b : Int) : Rat := nearest16 (x * long a b / 0x10000 / 0x10000) * 0x10000
   if !c.scaledComponentOffset ∨ !c.hasTransform then offset
   else if rounding = .skrifa then
@@ -167,26 +183,30 @@ def scaledOffset16 (c : Component) (rounding : Rounding) (own : Int × Int) (off
     else (scaled own.1 c.xscale c.scale10 + (offset.1 - own.1), scaled own.2 c.yscale c.scale01 + (offset.2 - own.2))
   else (scaled offset.1 c.xscale c.scale10, scaled offset.2 c.yscale c.scale01)
 
+/-- A point of a component, or its offset, through its matrix. -/
+def turn (c : Component) (p : Rat × Rat) : Rat × Rat :=
+  let unit (x : Int) : Rat := mkRat x 0x4000
+  (unit c.xscale * p.1 + unit c.scale10 * p.2, unit c.scale01 * p.1 + unit c.yscale * p.2)
+
+/-- The offset of a component in the glyph that it is in: `own` is that of the font, and `offset` that of the instance. With both flags it is as with none, which is not to scale
+(`glyf#composite-glyph-description:6`). -/
+def offsetOf (c : Component) (rounding : Rounding) (own : Int × Int) (offset : Rat × Rat) : Rat × Rat := match rounding with
+  | .exact => if c.scaledComponentOffset ∧ !c.unscaledComponentOffset then turn c offset else offset
+  | .freeType | .skrifa => scaledOffset16 c rounding own offset
+
 /-- A component where the composite glyph wants it: `whole` is that glyph so far, and `offset` is where the instance has the
 component, if the font gives an offset. -/
 def place (c : Component) (offset : Rat × Rat) (whole part : ExactGlyph) (mostBits : Nat := Fonts.mostBits) (rounding : Rounding := .exact) : Read (Outline Rat) := do
-  let unit (x : Int) : Rat := mkRat x 0x4000
-  let turn (x y : Rat) : Rat × Rat :=
-    (unit c.xscale * x + unit c.scale10 * y, unit c.scale01 * x + unit c.yscale * y)
   let (dx, dy) ← match c.placement with
-    | .offset x y =>
-      -- with both flags it is as with none, which is not to scale (`glyf#composite-glyph-description:6`)
-      pure (match rounding with
-        | .exact => if c.scaledComponentOffset ∧ !c.unscaledComponentOffset then turn offset.1 offset.2 else offset
-        | .freeType | .skrifa => scaledOffset16 c rounding (x, y) offset)
+    | .offset x y => pure (offsetOf c rounding (x, y) offset)
     | .points inParent inChild =>
       match whole.point? inParent, part.point? inChild with
       | some p, some q =>
-        let q := turn q.1 q.2
+        let q := turn c q
         pure (p.1 - q.1, p.2 - q.2)
       | _, _ => throw "a component is placed by a point that is not there"
   let points ← part.outline.points.mapM fun p => do
-    let (x, y) := turn p.x p.y
+    let (x, y) := turn c (p.x, p.y)
     return { p with x := ← bounded mostBits (x + dx), y := ← bounded mostBits (y + dy) }
   return { part.outline with points }
 
@@ -205,7 +225,7 @@ def glyph (s : Source) : (nesting : Nat) → (parents : List Nat) → (glyph wor
     | none =>
       let own ← s.phantoms glyph 0 0
       let (phantoms, work) ← s.vary glyph #[] own work
-      return ({ phantoms := s.sides false own phantoms, moved := phantoms }, work)
+      return ({ phantoms := ← s.sides glyph false own phantoms, moved := phantoms }, work)
     | some ⟨header, shape, _⟩ =>
       let own ← s.phantoms glyph header.xMin header.yMax
       match shape with
@@ -218,7 +238,7 @@ def glyph (s : Source) : (nesting : Nat) → (parents : List Nat) → (glyph wor
             points := g.points.mapIdx fun k p =>
               { x := points[k]!.1, y := points[k]!.2, kind := if p.onCurve then .on else .quadratic }
             ends := g.endPtsOfContours }
-          phantoms := s.sides true own (points.extract n (n + 4)), moved := points.extract n (n + 4) }, work)
+          phantoms := ← s.sides glyph true own (points.extract n (n + 4)), moved := points.extract n (n + 4) }, work)
       | .composite g =>
         -- the numbers of points are those of the components (`gvar#point-numbers-and-processing-for-composite-glyphs`)
         let offsets := g.components.map fun c => match c.placement with
@@ -229,7 +249,7 @@ def glyph (s : Source) : (nesting : Nat) → (parents : List Nat) → (glyph wor
         -- the first two phantom points move across only, and the other two up and down only
         -- (`gvar#point-numbers-and-processing-for-composite-glyphs`)
         let phantoms := own.mapIdx fun k (x, y) => if k < 2 then (moved[n + k]!.1, (y : Rat)) else ((x : Rat), moved[n + k]!.2)
-        let mut whole : ExactGlyph := { phantoms := s.sides false own phantoms, moved := phantoms }
+        let mut whole : ExactGlyph := { phantoms := ← s.sides glyph false own phantoms, moved := phantoms }
         let mut work := work
         for h : k in [0:g.components.size] do
           let c := g.components[k]

@@ -944,7 +944,7 @@ table_of RoundingPhase in "tt_instructions" "phase" where
   phasePeriod2 "phase = period/2" := 2
   phaseGridPeriod34 "phase = gridPeriod * 3/4" := 3
 
-/-- What the low four bits say. `Rounding.ofByte?` computes all three. -/
+/-- What the low four bits say. `RoundState.ofByte?` computes all three. -/
 table_of RoundingThreshold in "tt_instructions" "threshold" where
   thresholdPeriod1 "threshold = period -1" := 0
   threshold38Period₁ "threshold = -3/8 * period" := 1

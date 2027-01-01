@@ -24,19 +24,26 @@ def pay (cost : Nat) : Run Unit := do
 
 /-! ## The stack -/
 
-def push (x : Int) : Run Unit := modify fun m => { m with stack := wrap x :: m.stack }
+/-- Whether an engine runs the program. The stack is the same for it, but for its end: it has place for so many numbers, and one that takes more than there are gets 0. -/
+def isEngine : Run Bool := return (← read).numbers ≠ .exact
+
+def push (x : Int) : Run Unit := do
+  if (← isEngine) && (← get).height ≥ (← read).mostStack then stop "more on the stack than there is place for"
+  let x := wrap x (← read).bits
+  modify fun m => { m with stack := x :: m.stack, height := m.height + 1 }
 
 def pop : Run Int := do
   match (← get).stack with
-  | [] => stop "an instruction needs more than the stack has"
+  | [] => if ← isEngine then return 0 else stop "an instruction needs more than the stack has"
   | x :: rest =>
-    modify fun m => { m with stack := rest }
+    modify fun m => { m with stack := rest, height := m.height - 1 }
     return x
 
-/-- A number that is not below 0. -/
+/-- A number that is not below 0. For an engine one below it is a large one, which nothing has. -/
 def popNat : Run Nat := do
   let x ← pop
-  if x < 0 then stop "a number below 0 for a point, an entry or a count" else return x.toNat
+  if x ≥ 0 then return x.toNat
+  if ← isEngine then return (x % 2 ^ 64).toNat else stop "a number below 0 for a point, an entry or a count"
 
 /-! ## The grid -/
 
@@ -187,8 +194,8 @@ def between (one other : Int × Int) (x : Int) : Int :=
   else if x ≥ high.1 then x + (high.2 - high.1)
   else low.2 + nearest ((x - low.1) * (high.2 - low.2)) (high.1 - low.1).toNat
 
-/-- The places of all points in one direction. A contour without a touched point stays, and the last point before the first is the one before it. -/
-def interpolate (ends : Array Nat) (before after : Array Int) (touched : Array Bool) : Array Int := Id.run do
+/-- The places of all points in one direction, where `placed` has one between two others. A contour without a touched point stays, and the last point before the first is the one before it. -/
+def interpolate (ends : Array Nat) (after : Array Int) (touched : Array Bool) (placed : (one other p : Nat) → Int) : Array Int := Id.run do
   let mut result := after
   let mut first := 0
   for last in ends do
@@ -202,7 +209,7 @@ def interpolate (ends : Array Nat) (before after : Array Int) (touched : Array B
           left := left.tail
         else
           let next := left.head?.getD lowest
-          result := result.set! p (between (before[passed]!, after[passed]!) (before[next]!, after[next]!) before[p]!)
+          result := result.set! p (placed passed next p)
     first := last + 1
   return result
 

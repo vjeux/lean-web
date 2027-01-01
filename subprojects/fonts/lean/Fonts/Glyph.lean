@@ -45,6 +45,20 @@ def Font.hasImages (f : Font) : Read Bool := do
   if (← f.known? (.of "EBDT") Bitmap.EbdtHeader.read).isSome then return true
   return ["sbix", "SVG "].any fun tag => f.tables.any (·.tableTag = .of tag)
 
+/-- Where engines have the top and the bottom of every glyph in a font without vertical metrics: at the typographic ascender and descender of `OS/2`. FreeType has those of the instance, and takes `hhea` for a
+font without `OS/2`. -/
+def Font.lineOfEngine (f : Font) (instance_ : Coordinates) (rounding : Rounding) : Read (Int × Int) := do
+  let isFreeType : Bool := rounding = .freeType
+  let typo? := (f.os2?).toOption.join.bind (·.typo?)
+  let moves? : Option ValueVariations := if isFreeType then (f.mvar?).toOption.join else none
+  let moved (tag : String) (value : Int) : Read Int := match moves? with
+    | some v => return value + ((← v.delta (.of tag) instance_) + 1 / 2).floor
+    | none => return value
+  let (top, bottom) ← match typo? with
+    | some t => pure (← moved "hasc" t.sTypoAscender, ← moved "hdsc" t.sTypoDescender)
+    | none => if isFreeType then let h ← f.hhea; pure (h.ascender, h.descender) else pure (0, 0)
+  return (top, if isFreeType then top - (top - bottom).natAbs else bottom)
+
 /-- The outlines of a font at an instance. A font can have several kinds; its version says which one counts: 'OTTO' is that of fonts with
 `CFF ` or `CFF2` (`otff#table-directory:2`), and one that has only the other kind is read, too. `mostBits` is how long its numbers can be,
 and `rounding` whose numbers they are.
@@ -56,10 +70,16 @@ def Font.outlines (f : Font) (instance_ : Coordinates := #[]) (mostBits : Nat :=
   unless isCff do
     if let some glyphs ← f.glyphs? then
       -- a table that cannot be read is one that the font has not, for these engines
-      let is (table : Read (Option MetricsVariations)) : Bool := rounding ≠ .exact && table.toOption.join.isSome
+      let more? (table : Read (Option MetricsVariations)) : Option (Nat → Read Rat) := do
+        if rounding = .exact then none
+        let v ← table.toOption.join
+        return fun glyph => do
+          let (outer, inner) ← v.advanceRow glyph
+          v.store.delta outer inner instance_ (rounding := rounding)
       return .trueType {
-        glyphs, horizontal := ← f.horizontalMetrics, vertical? := ← f.verticalMetrics?
-        variations? := ← f.glyphVariations?, instance_, mostBits, rounding, hasAdvances := (is f.hvar?, is f.vvar?) }
+        glyphs, horizontal := ← f.horizontalMetrics, vertical? := ← if rounding = .skrifa then pure none else f.verticalMetrics?
+        variations? := ← f.glyphVariations?, instance_, mostBits, rounding, more? := (more? f.hvar?, more? f.vvar?)
+        line := ← if rounding = .exact then pure (0, 0) else f.lineOfEngine instance_ rounding }
   match ← f.cff? instance_ mostBits with
   | some table => return .cff { table with rounding } (← f.head).unitsPerEm
   | none =>

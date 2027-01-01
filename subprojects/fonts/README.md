@@ -217,7 +217,7 @@ What each choice of `Layout.Profile.harfBuzz` is about is in [docs/disagreements
 
 ```lean
 import Fonts.FileTest
-import Fonts.Interpreter.Fit
+import Fonts.Interpreter.Engine.Fit
 
 open Fonts Fonts.FileTest Fonts.TrueType
 
@@ -238,7 +238,23 @@ def fitted (data : ByteArray) (glyph : Nat) (size : Rat) : Read (List (Rat × Ra
 
 #eval fitted small 0 18
 -- Except.ok ([(0, 0), (9, 0), (0, (135 : Rat)/8)], [(0, 0), (9, 0), (0, 17)])
+
+/-- The advance of a glyph behind its program: by the pages, in FreeType with black and white, and in skrifa with grays, as Chromium draws. -/
+def advances (data : ByteArray) (glyph : Nat) (size : Rat) : Read (Rat × Rat × Rat) := do
+  let font ← Font.ofFile data
+  let options : FitOptions := { ppemX := size, ppemY := size, rendering := { version := 40 } }
+  let grays : Rendering := { version := 40, isClearType := true, isGrayClearType := true, isSymmetric := true }
+  let some fitter ← Fitter.of? font #[] options | throw "no TrueType outlines"
+  let some one ← Engine.Fitter.of? font #[] .freeType options | throw "no TrueType outlines"
+  let some other ← Engine.Fitter.of? font #[] .skrifa { options with rendering := grays } | throw "no TrueType outlines"
+  return ((← fitter.fit glyph).1.advances.1, (← one.fit glyph).1.advances.1, (← other.fit glyph).1.advances.1)
+
+-- 40 units of 64 are 11 1/4 pixels, and engines have whole ones
+#eval advances small 0 18
+-- Except.ok ((45 : Rat)/4, 11, 11)
 ```
+
+`TrueType.Fitter` is what the pages say, and `TrueType.Engine.Fitter` what FreeType and skrifa do, in every 64th of a pixel: `rendering` has the version of the interpreter that they are, and how they draw. Where the two part is in [docs/disagreements.md](../../docs/disagreements.md#instructions).
 
 **Ask what a font says of itself.** `Font.styleName?` gives the names of a style, by the table `STAT`: for a font that varies at any place on its axes, and for both models of a family, the one that knows weights and widths and the older one of four styles. `Font.texts` has the texts of a name in each language. The other questions of `Fonts.Said` work the same way: `languages`, the boxes of `ideographs?`, `heightsAt?` and `wantedAt?` a size, and the pictures and bitmaps of a glyph, with `pictureOf?` and `bitmapOf?`.
 
@@ -310,7 +326,7 @@ def formula (data : ByteArray) (parenthesis : Nat) (height : Rat) : Read (Option
 -- Except.ok (some 585, [(4862, 0), (4861, 1173), (4861, 1575), (4860, 2727)])
 ```
 
-**Not there yet:** the instructions as FreeType and skrifa run them, and the pixels that a browser draws, which has its own way to compute them.
+**Not there yet:** the pixels that a browser draws, which has its own way to compute them.
 
 ## What is in this folder
 
@@ -333,7 +349,7 @@ def formula (data : ByteArray) (parenthesis : Nat) (height : Rat) : Read (Option
 | **Text as glyphs with their places**: features, all lookups of `GSUB` and `GPOS`, `kern`, language systems, baselines and the ends of a line; and what HarfBuzz does otherwise, as a profile | `Fonts.Layout.*`, with `Font.layout` in `Fonts.Layout.Shape` and `Profile.harfBuzz` in `Fonts.Layout.HarfBuzz` |
 | **Apple's tables for the same**: `morx` and `mort`, `kerx` with `ankr`, the older `kern`, `trak`, `feat` and `ltag`, by Apple's manual; and what HarfBuzz does otherwise. `Font.layout` uses them where a font has them | `Fonts.Apple.*` |
 | The scripts that need more than a font says: Arabic and its relatives, Hebrew, Hangul, Thai, Lao, Tibetan, Myanmar, Khmer, nine Indic scripts, and the Universal engine for all others | `Fonts.Script.*` |
-| **The instructions of TrueType**: the interpreter with all its instructions, the programs of a font and a glyph, what ClearType does with older fonts, and the scan converter | `Fonts.Interpreter.*` |
+| **The instructions of TrueType**: the interpreter with all its instructions, the programs of a font and a glyph, what ClearType does with older fonts, and the scan converter; and how FreeType and skrifa run all of that, each instruction held against that of the pages | `Fonts.Interpreter.*`, `Fonts.Interpreter.Engine.*` |
 | What a font says of its lines, its strokes, its classes and where it can be used | `Fonts.Metrics` |
 | What it says of its styles, its languages, its ideographs, its sizes and its signatures, and its glyphs as pictures and bitmaps: `STAT`, `name`, `meta`, `BASE`, `VDMX`, `gasp`, `DSIG`, `sbix`, `EBDT`, `CBDT` and `EBSC` | `Fonts.Said`, `Fonts.Style`, `Fonts.Table.Bitmap` |
 | Where the edges and stems of a `CFF ` glyph go at a size, by the zones of its font | `Fonts.Cff.Zones` |
@@ -403,6 +419,8 @@ cargo xtask conformance fonts/woff
 cargo xtask conformance fonts/woff2
 cargo xtask conformance fonts/ift
 cargo xtask differential fonts/ift
+cargo xtask differential fonts/outlines
+cargo xtask differential fonts/hinting
 cargo xtask coverage Fonts
 ```
 
@@ -410,6 +428,7 @@ cargo xtask coverage Fonts
 - `examples` reads the bytes of the standard's 59 examples of whole tables, and compares what each number is, what it says, and where each offset leads. Fifteen of their rows are wrong: [a page](../../docs/spec-issues/opentype-examples.md) says which. The example of `CFF2` is a test in the kernel, `rectangle_of_the_standard`, which draws it; its DICTs and charstrings are not compared with their rows yet.
 - `tables` reads every table of 1,055 fonts: DejaVu, Liberation, Lohit, Noto, STIX and others, and the test fonts of HarfBuzz. Every byte of a table has to be read as one number, or be one of up to three zeros that fill something up, and none as two. 92 of 14,040 tables do not pass, and [a page](tests/tables-that-are-not-whole.md) says what each of these fonts has. A table with more than 3,000,000 parts counts as a timeout, for a broken one can have billions; the largest here has 1.2 million. **What no font there has**, so that only the pages, their examples and the tests in the kernel speak for it: the tables `EBDT`, `EBLC`, `EBSC`, `MERG` and `PCLT`; bitmap images of the format 18 and an index of bitmaps of the format 4; coordinates by a contour point in `BASE` and `GDEF` (format 2); maps of delta sets with 32-bit counts; `FontDICTSelect` of the format 4; what `JSTF` says of a language; `kern` of the format 2, `name` of version 1, `post` of version 2.5, `STAT` of version 1.0, and collections of version 2.
 - `shaping` lays out the texts of HarfBuzz's own tests, of Adobe's and of Unicode's, 6,692 of them, and compares each glyph with its place. `woff` and `woff2` read the W3C's 1,101 files for the two formats: those that have to be read, those that have to be refused, and fonts that become a file and come back. `ift` has the eight places where Chromium extends a font otherwise than Incremental Font Transfer says; the comparison of the same name makes such fonts from numbers, and asks the client that Chromium has the same.
+- `outlines` and `hinting` ask FreeType, skrifa and, without instructions, HarfBuzz for glyphs of 95 to 111 fonts that people use, of fonts that nobody made, and of fonts whose programs somebody changed, at any size and any place on their axes, and compare each point. `hinting` also does every instruction a second time as the pages say, from the same machine, and refuses a difference without a line in [docs/disagreements.md](../../docs/disagreements.md#instructions).
 - `coverage` counts the units of the specification's pages, and how many are done. A structure is when its suite passes and every sentence in its table that says what must be is cited here; a section when a comment cites its address, `` `gvar#processing` ``, and the same holds of its sentences. They are cited by their numbers, `` `gvar#processing:2` ``. `fonts-check coverage --input opentype=external/opentype/<version> --sentences`, run with `cargo run -p`, prints those that are open, each with its number.
 
 They read Microsoft's pages, which `cargo xtask fetch` brings. The library is made from the rows in `spec-data/` and builds without the pages. `fonts-tables take` writes these rows again when newer pages are pinned, and `cargo xtask gen --check` compares them with the pages, where those are there. Microsoft may publish a page again and does not keep the one before. Then a new machine has to get the pinned pages from one that has them, until newer ones are pinned.

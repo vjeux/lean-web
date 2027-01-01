@@ -55,18 +55,20 @@ theorem scaled_places_of_components :
     at_ .exact = some (47 / 4, 7 / 4) ∧ at_ .freeType = some (12, 2) ∧ at_ .skrifa = some (23, 4) := by
   decide +kernel
 
-/-- spec 064 FR3: where a glyph starts in an instance, which is where its outline is measured from. FreeType leaves it where the default has it when the font has `HVAR`, and not without it. -/
+/-- spec 064 FR3: where a glyph starts in an instance, which is where its outline is measured from, and where the next one does. FreeType leaves the start where the default has it when the font has `HVAR`, and
+the end is as far from it as the advance with the delta of that table, here 9½ for the glyph 3; and not so without it. -/
 theorem sides_of_instances :
-    let source (rounding : Rounding) (hasAdvances : Bool × Bool) : Source := { (default : Source) with rounding, hasAdvances }
-    let own : Array (Int × Int) := #[(1, 0), (2, 0), (0, 5), (0, 4)]
-    let moved : Array (Rat × Rat) := #[(5 / 4, 0), (7 / 2, 0), (0, 13 / 4), (0, -9 / 2)]
-    let rounded : Array (Rat × Rat) := #[(1, 0), (4, 0), (0, 3), (0, -4)]
-    (∀ isSimple, (source .exact (true, true)).sides isSimple own moved = moved) ∧
-    (source .skrifa (true, false)).sides true own moved = rounded ∧ (source .skrifa (false, true)).sides true own moved = moved ∧ (source .skrifa (false, false)).sides false own moved = rounded ∧
-    (source .freeType (false, false)).sides false own moved = rounded ∧ (source .freeType (false, false)).sides true own moved = moved ∧
-    (∀ isSimple, (source .freeType (true, true)).sides isSimple own moved = #[(1, 0), (2, 0), (0, 5), (0, 4)]) ∧
-    (source .freeType (true, false)).sides false own moved = #[(1, 0), (2, 0), (0, 3), (0, -4)] ∧
-    (source .freeType (false, true)).sides false own moved = #[(1, 0), (4, 0), (0, 5), (0, 4)] := by
+    let more (has : Bool) : Option (Nat → Read Rat) := if has then some fun glyph => .ok (glyph * 3 + 1 / 2) else none
+    let sides (rounding : Rounding) (has : Bool × Bool) (isSimple : Bool) :=
+      ({ (default : Source) with rounding, more? := (more has.1, more has.2) } : Source).sides 3 isSimple #[(1, 0), (2, 0), (0, 5), (0, 4)] #[(5 / 4, 0), (7 / 2, 0), (0, 13 / 4), (0, -9 / 2)]
+        |>.toOption.map Array.toList
+    let moved : List (Rat × Rat) := [(5 / 4, 0), (7 / 2, 0), (0, 13 / 4), (0, -9 / 2)]
+    let rounded : List (Rat × Rat) := [(1, 0), (4, 0), (0, 3), (0, -4)]
+    (∀ isSimple, sides .exact (true, true) isSimple = some moved) ∧
+    sides .skrifa (true, false) true = some rounded ∧ sides .skrifa (false, true) true = some moved ∧ sides .skrifa (false, false) false = some rounded ∧
+    sides .freeType (false, false) false = some rounded ∧ sides .freeType (false, false) true = some moved ∧
+    (∀ isSimple, sides .freeType (true, true) isSimple = some [(1, 0), (12, 0), (0, 5), (0, -6)]) ∧
+    sides .freeType (true, false) false = some [(1, 0), (12, 0), (0, 3), (0, -4)] ∧ sides .freeType (false, true) false = some [(1, 0), (4, 0), (0, 5), (0, -6)] := by
   decide +kernel
 
 /-- spec 064 FR3: a glyph that starts 2½ further on in an instance: a triangle, a glyph of it, one without points, and a glyph that has the metrics of the last one. FreeType and skrifa round that for all but the

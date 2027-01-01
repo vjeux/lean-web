@@ -9,6 +9,8 @@
 //! given for each glyph its advance and its path in units of the font: for
 //! each contour its first point and the points of each line and curve. Null for a glyph that it doesn't draw.
 //!
+//! `"hinted|<path>|<the first glyph>|<how many>|<64ths of a pixel for an em>|<mode>|<the normalized place in 1/16384>"`: the same in pixels for glyphs that their instructions have fitted to the grid.
+//!
 //! `"paint|<path>|<glyph>|<places on the axes in 1/16384, with commas>"`: what it paints, in the form of `harfbuzz_driver.cc`, but for gradients, whose stops go from 0 to 1 here: a linear one is between
 //! two points, and a sweep has its angles in degrees with the clock. It is null for a glyph without colors, and the last one is an error if there was one.
 
@@ -17,7 +19,7 @@ use std::io::{BufRead as _, Write as _};
 use skrifa::bitmap::{BitmapData, BitmapGlyph};
 use skrifa::color::{Brush, ColorPainter, ColorStop, CompositeMode, Extend, Transform};
 use skrifa::instance::{LocationRef, NormalizedCoord};
-use skrifa::outline::{DrawSettings, OutlinePen};
+use skrifa::outline::{DrawSettings, Engine, HintingInstance, HintingOptions, OutlinePen, SmoothMode, Target};
 use skrifa::metrics::BoundingBox;
 use skrifa::prelude::{GlyphId, Size};
 use skrifa::raw::TableProvider as _;
@@ -31,8 +33,9 @@ struct Paints {
     all: Vec<String>,
 }
 
+/// Numbers as they are: what 32 bits have has more digits than it takes to tell it from the next one.
 fn list(numbers: &[f32]) -> String {
-    let all: Vec<String> = numbers.iter().map(|n| format!("{n:?}")).collect();
+    let all: Vec<String> = numbers.iter().map(|n| format!("{:?}", f64::from(*n))).collect();
     format!("[{}]", all.join(","))
 }
 
@@ -177,6 +180,42 @@ fn outlines(path: &str, first: u32, count: u32, places: &str, normalized: &str) 
     format!("{{\"place\":[{}],\"glyphs\":[{}]}}", place.join(","), glyphs.join(","))
 }
 
+/// Glyphs that their instructions have fitted to the grid, for the way of drawing that `how` names: `mono`, or a mode with `+symmetric` and `+linear` behind it.
+fn hinted(path: &str, first: u32, count: u32, size: f32, how: &str, normalized: &str) -> String {
+    let data = std::fs::read(path).expect("the font");
+    let none = || format!("{{\"glyphs\":[{}]}}", vec!["null"; count as usize].join(","));
+    let Ok(font) = FontRef::new(&data) else { return none() };
+    let normalized: Vec<NormalizedCoord> = normalized
+        .split(',')
+        .filter(|place| !place.is_empty())
+        .map(|place| NormalizedCoord::from_bits(place.parse().expect("a place")))
+        .collect();
+    let all = font.outline_glyphs();
+    let mode = match how.split('+').next().expect("a mode") {
+        "mono" => None,
+        "normal" => Some(SmoothMode::Normal),
+        "light" => Some(SmoothMode::Light),
+        "lcd" => Some(SmoothMode::Lcd),
+        "vertical" => Some(SmoothMode::VerticalLcd),
+        other => panic!("no mode {other}"),
+    };
+    let target = mode.map_or(Target::Mono, |mode| Target::Smooth {
+        mode,
+        symmetric_rendering: how.contains("+symmetric"),
+        preserve_linear_metrics: how.contains("+linear"),
+    });
+    let options = HintingOptions { engine: Engine::Interpreter, target };
+    let Ok(instance) = HintingInstance::new(&all, Size::new(size), LocationRef::new(&normalized), options) else { return none() };
+    let one = |glyph: u32| {
+        let mut contours = Contours::default();
+        let metrics = all.get(GlyphId::new(glyph))?.draw(DrawSettings::hinted(&instance, false), &mut contours).ok()?;
+        let contours: Vec<String> = contours.0.iter().map(|contour| format!("[{contour}]")).collect();
+        Some(format!("{{\"advance\":{},\"path\":[{}]}}", metrics.advance_width.map_or("null".to_string(), |a| format!("{a:?}")), contours.join(",")))
+    };
+    let glyphs: Vec<String> = (first..first + count).map(|glyph| one(glyph).unwrap_or_else(|| "null".to_string())).collect();
+    format!("{{\"glyphs\":[{}]}}", glyphs.join(","))
+}
+
 fn paints(path: &str, glyph: u32, places: &str) -> String {
     let data = std::fs::read(path).expect("the font");
     let Ok(font) = FontRef::new(&data) else { return "null".to_string() };
@@ -239,6 +278,14 @@ fn main() {
         let parts: Vec<&str> = asked.split('|').collect();
         let asked = match parts[..] {
             ["paint", path, glyph, places] => Some(paints(path, glyph.parse().expect("a glyph"), places)),
+            ["hinted", path, first, count, size, how, normalized] => Some(hinted(
+                path,
+                first.parse().expect("a glyph"),
+                count.parse().expect("a count"),
+                size.parse::<f32>().expect("a size") / 64.0,
+                how,
+                normalized,
+            )),
             ["outlines", path, first, count, places, normalized] => {
                 Some(outlines(path, first.parse().expect("a glyph"), count.parse().expect("a count"), places, normalized))
             }

@@ -18,11 +18,13 @@ mod corpus;
 mod coverage;
 mod engines;
 mod examples;
+mod hinting;
 mod ift;
 mod made;
 mod marks;
 mod mathematics;
 mod outlines;
+mod programs;
 mod shaping;
 mod structures;
 mod tables;
@@ -58,9 +60,10 @@ fn compare(arguments: &[String]) -> ExitCode {
         Some(("mathematics", rest)) => mathematics::main(rest),
         Some(("colors", rest)) => colors::main(rest),
         Some(("outlines", rest)) => outlines::main(rest),
+        Some(("hinting", rest)) => hinting::main(rest),
         other => {
             eprintln!(
-                "no comparison `{}`: there are `ift`, `bitmaps`, `mathematics`, `colors` and `outlines`",
+                "no comparison `{}`: there are `ift`, `bitmaps`, `mathematics`, `colors`, `outlines` and `hinting`",
                 other.map_or("", |(name, _)| name)
             );
             ExitCode::from(2)

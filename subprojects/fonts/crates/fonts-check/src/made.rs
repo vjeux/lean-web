@@ -5,6 +5,7 @@
 //! in `hmtx` isn't that of the component whose metrics it has, or whose component has no variations. And what `docs/open-points.md` is about: deltas without points of their own where no others share any.
 
 use crate::engines::{Random, sfnt, u16s, u32s};
+use crate::programs::{FREE, Kind, Programs, program};
 
 /// How many glyphs a font has, and how many of them are points alone; the first one is empty.
 const GLYPHS: usize = 18;
@@ -26,6 +27,7 @@ fn longs(numbers: &[i64]) -> Vec<u8> {
 #[derive(Clone, Copy, Default)]
 struct Made {
     points: usize,
+    contours: usize,
     varied: usize,
     /// Whether it has a component itself.
     depth: usize,
@@ -48,8 +50,8 @@ fn coordinate(r: &mut Random, d: i64, out: &mut Vec<u8>) -> u8 {
     0
 }
 
-/// A glyph of contours.
-fn simple(r: &mut Random) -> (Vec<u8>, Made) {
+/// A glyph of contours, with a program if the font has some.
+fn simple(r: &mut Random, programs: Option<&Programs>) -> (Vec<u8>, Made) {
     let contours = 1 + r.below(4);
     let (mut ends, mut points) = (Vec::new(), Vec::new());
     let (mut x, mut y) = (r.signed(500), r.signed(500));
@@ -81,7 +83,9 @@ fn simple(r: &mut Random) -> (Vec<u8>, Made) {
     let mut out = words(&[contours as i64]);
     u16s(&mut out, &bounds);
     u16s(&mut out, &ends);
-    u16s(&mut out, &[0]);
+    let own = instructions(r, programs, points.len(), contours);
+    u16s(&mut out, &[own.len() as i64]);
+    out.extend(own);
     // the same flag again and again can be there once, with how often it is there again
     let mut k = 0;
     while k < flags.len() {
@@ -96,19 +100,29 @@ fn simple(r: &mut Random) -> (Vec<u8>, Made) {
     }
     out.extend(xs);
     out.extend(ys);
-    (out, Made { points: points.len(), varied: points.len(), depth: 0, metrics: None })
+    (out, Made { points: points.len(), contours, varied: points.len(), depth: 0, metrics: None })
+}
+
+/// The program of a glyph, and none for one in ten.
+fn instructions(r: &mut Random, programs: Option<&Programs>, points: usize, contours: usize) -> Vec<u8> {
+    match programs {
+        Some(own) if r.below(10) > 0 => program(r, own, Kind::Glyph { points, contours }),
+        _ => Vec::new(),
+    }
 }
 
 /// A glyph of others, which come before it.
-fn composite(r: &mut Random, others: &[Made]) -> (Vec<u8>, Made) {
+fn composite(r: &mut Random, others: &[Made], programs: Option<&Programs>) -> (Vec<u8>, Made) {
     let mut out = words(&[-1]);
     u16s(&mut out, &[r.signed(300), r.signed(300), 300 + r.signed(300), 300 + r.signed(300)]);
     let count = 1 + r.below(3);
-    let mut made = Made { points: 0, varied: count, depth: 0, metrics: None };
+    let mut made = Made { points: 0, contours: 0, varied: count, depth: 0, metrics: None };
+    let is_instructed = programs.is_some() && r.below(2) == 0;
     for k in 0..count {
         let glyph = r.below(others.len());
         let part = others[glyph];
         let mut flags: i64 = if k + 1 < count { 0x20 } else { 0 };
+        flags |= if is_instructed { 0x100 } else { 0 };
         flags |= [0, 0x04, 0x400][r.below(3)];
         let is_matched = made.points > 0 && part.points > 0 && r.below(4) == 0;
         let (a, b) = if is_matched {
@@ -161,7 +175,13 @@ fn composite(r: &mut Random, others: &[Made]) -> (Vec<u8>, Made) {
         }
         u16s(&mut out, &matrix);
         made.points += part.points;
+        made.contours += part.contours;
         made.depth = made.depth.max(part.depth + 1);
+    }
+    if is_instructed {
+        let own = instructions(r, programs, made.points, made.contours);
+        u16s(&mut out, &[own.len() as i64]);
+        out.extend(own);
     }
     (out, made)
 }
@@ -239,8 +259,8 @@ fn some(r: &mut Random, n: usize) -> Vec<usize> {
     all
 }
 
-/// The variations of one glyph, whose deltas are for `n` things, the phantom points among them.
-fn variations(r: &mut Random, axes: usize, shared: usize, n: usize) -> Vec<u8> {
+/// The variations of one glyph, whose deltas are for `n` things, the phantom points among them, in two lists for x and y; or of the control values, in one. `before` is what stands before them.
+fn variations(r: &mut Random, axes: usize, shared: usize, n: usize, lists: usize, before: &[i64]) -> Vec<u8> {
     let count = 1 + r.below(4);
     let of_all = if r.below(2) == 0 { Some(some(r, n)) } else { None };
     let (mut heads, mut data) = (Vec::new(), Vec::new());
@@ -289,7 +309,7 @@ fn variations(r: &mut Random, axes: usize, shared: usize, n: usize) -> Vec<u8> {
             Some(own.len())
         };
         let far = [3, 100, 400][r.below(3)];
-        for _ in 0..2 {
+        for _ in 0..lists {
             let deltas: Vec<i64> =
                 (0..points.unwrap_or(n)).map(|_| if r.below(3) == 0 { 0 } else { r.signed(far) }).collect();
             part.extend(packed_deltas(r, &deltas));
@@ -299,7 +319,12 @@ fn variations(r: &mut Random, axes: usize, shared: usize, n: usize) -> Vec<u8> {
         data.extend(part);
     }
     let flag = if of_all.is_some() { 0x8000 } else { 0 };
-    [words(&[flag | count as i64, 4 + heads.len() as i64]), heads, data].concat()
+    // FreeType refuses a `cvar` with less than four bytes of data for each tuple (`docs/disagreements.md`)
+    if lists == 1 {
+        data.resize(data.len().max(4 * count), 0);
+    }
+    let first = (2 * before.len() + 4 + heads.len()) as i64;
+    [words(before), words(&[flag | count as i64, first]), heads, data].concat()
 }
 
 fn gvar(r: &mut Random, axes: usize, glyphs: &[Made]) -> Vec<u8> {
@@ -310,7 +335,7 @@ fn gvar(r: &mut Random, axes: usize, glyphs: &[Made]) -> Vec<u8> {
         let mut own = if is_plain && r.below(5) == 0 {
             Vec::new()
         } else {
-            variations(r, axes, shared.len(), made.varied + 4)
+            variations(r, axes, shared.len(), made.varied + 4, 2, &[])
         };
         own.resize(own.len().div_ceil(2) * 2, 0);
         data.push(own);
@@ -377,12 +402,38 @@ fn avar(r: &mut Random, axes: usize) -> Vec<u8> {
     out
 }
 
+/// A font without programs.
 pub fn font(seed: u64) -> Vec<u8> {
+    font_of(&mut Random::new(seed), None)
+}
+
+/// A font with programs of all three kinds, and the other tables that engines look at for them: `cvt ` and `cvar`, `gasp`, `hdmx`, `OS/2` for the phantom points, `post`, and vertical metrics.
+pub fn instructed(seed: u64) -> Vec<u8> {
     let mut r = Random::new(seed);
-    let r = &mut r;
+    let functions: Vec<i64> =
+        (0..r.below(5) as i64).map(|k| if r.below(8) == 0 { 20 + 7 * k } else { k }).collect();
+    let mut instructions: Vec<u8> = (0..r.below(3)).map(|_| FREE[r.below(FREE.len())]).collect();
+    instructions.dedup();
+    let programs = Programs {
+        values: r.below(20),
+        storage: r.below(12),
+        twilight: [r.below(12), r.below(12), 20 + r.below(60)][r.below(3)],
+        functions,
+        instructions,
+        axes: 0,
+        seldom: [20, 200, 100_000][r.below(3)],
+    };
+    font_of(&mut r, Some(programs))
+}
+
+fn font_of(r: &mut Random, programs: Option<Programs>) -> Vec<u8> {
+    // a font with programs has axes less often, and never more than two
+    let axes = if programs.is_some() { [0, 0, 1, 2][r.below(4)] } else { 1 + r.below(3) };
+    let programs = programs.map(|own| Programs { axes, ..own });
+    let programs = programs.as_ref();
     let (mut glyphs, mut all) = (vec![(Vec::new(), Made::default())], vec![Made::default()]);
     for k in 1..GLYPHS {
-        let (mut data, made) = if k < SIMPLE { simple(r) } else { composite(r, &all) };
+        let (mut data, made) = if k < SIMPLE { simple(r, programs) } else { composite(r, &all, programs) };
         data.resize(data.len().div_ceil(4) * 4, 0);
         glyphs.push((data, made));
         all.push(made);
@@ -393,7 +444,6 @@ pub fn font(seed: u64) -> Vec<u8> {
         glyf.extend(data);
     }
     u32s(&mut loca, &[glyf.len() as i64]);
-    let axes = 1 + r.below(3);
     let mut fvar = words(&[1, 0, 16, 2, axes as i64, 20, 0, 4 + 4 * axes as i64]);
     for tag in [b"wght", b"wdth", b"slnt"].iter().take(axes) {
         fvar.extend(*tag);
@@ -417,29 +467,110 @@ pub fn font(seed: u64) -> Vec<u8> {
         u16s(&mut hmtx, &[least + [0, 0, r.signed(50)][r.below(3)]]);
     }
     let units = [1000, 2048, 16 + r.below(4000) as i64][r.below(3)];
-    let mut head = words(&[1, 0, 0, 0, 0, 0, 0x5F0F, 0x3CF5, 0, units]);
+    let flags = if programs.is_some() && r.below(3) > 0 { 8 } else { 0 };
+    let mut head = words(&[1, 0, 0, 0, 0, 0, 0x5F0F, 0x3CF5, flags, units]);
     u16s(&mut head, &[0, 0, 0, 0, 0, 0, 0, 0, -4000, -4000, 4000, 4000, 0, 8, 2, 1, 0]);
     let hhea = words(&[1, 0, 800, -200, 0, 1500, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, advances as i64]);
     let most = all.iter().map(|made| made.points).max().unwrap_or(0) as i64;
     let depth = all.iter().map(|made| made.depth).max().unwrap_or(0) as i64;
-    let maxp = words(&[1, 0, GLYPHS as i64, 50, 4, most, 300, 2, 0, 0, 0, 0, 0, 0, 3, depth]);
-    let mut tables = vec![
-        ("fvar", fvar),
-        ("gvar", gvar(r, axes, &all)),
-        ("glyf", glyf),
-        ("head", head),
-        ("hhea", hhea),
-        ("hmtx", hmtx),
-        ("loca", loca),
-        ("maxp", maxp),
-    ];
-    if r.below(2) == 0 {
-        tables.push(("HVAR", hvar(r, axes, GLYPHS)));
+    let [twilight, storage, functions, own] = programs.map_or([0; 4], |own| {
+        // seldom it says that there are fewer than it defines
+        let less = |r: &mut Random, n: usize| if r.below(20) == 0 { n.saturating_sub(1) } else { n };
+        let (functions, others) = (less(r, own.functions.len()), less(r, own.instructions.len()));
+        [own.twilight, own.storage, functions, others].map(|n| n as i64)
+    });
+    let size = if programs.is_some() && r.below(8) > 0 { 1000 } else { 0 };
+    let maxp = words(&[
+        1,
+        0,
+        GLYPHS as i64,
+        50,
+        4,
+        most,
+        300,
+        2,
+        twilight,
+        storage,
+        functions,
+        own,
+        200,
+        size,
+        3,
+        depth,
+    ]);
+    let mut tables =
+        vec![("glyf", glyf), ("head", head), ("hhea", hhea), ("hmtx", hmtx), ("loca", loca), ("maxp", maxp)];
+    if axes > 0 {
+        tables.extend([("fvar", fvar), ("gvar", gvar(r, axes, &all))]);
+        if r.below(2) == 0 {
+            tables.push(("HVAR", hvar(r, axes, GLYPHS)));
+        }
+        if r.below(2) == 0 {
+            tables.push(("avar", avar(r, axes)));
+        }
     }
-    if r.below(2) == 0 {
-        tables.push(("avar", avar(r, axes)));
+    if let Some(own) = programs {
+        beside(r, own, &mut tables);
     }
     sfnt(&mut tables)
+}
+
+/// The tables of programs, and those that engines look at for them.
+fn beside(r: &mut Random, own: &Programs, tables: &mut Vec<(&'static str, Vec<u8>)>) {
+    let far = [100, 2000][r.below(2)];
+    let values: Vec<i64> = (0..own.values).map(|_| r.signed(far)).collect();
+    tables.push(("fpgm", program(r, own, Kind::Font)));
+    tables.push(("prep", program(r, own, Kind::Values)));
+    if !values.is_empty() {
+        tables.push(("cvt ", words(&values)));
+        if own.axes > 0 && r.below(2) == 0 {
+            tables.push(("cvar", variations(r, own.axes, 0, values.len(), 1, &[1, 0])));
+        }
+    }
+    if r.below(2) == 0 {
+        // the ends of the ranges, and what is wanted in each
+        let mut ends: Vec<i64> = (0..r.below(3)).map(|_| 8 + r.below(60) as i64).chain([0xFFFF]).collect();
+        ends.sort_unstable();
+        ends.dedup();
+        let mut gasp = words(&[r.below(2) as i64, ends.len() as i64]);
+        ends.iter().for_each(|end| u16s(&mut gasp, &[*end, r.below(16) as i64]));
+        tables.push(("gasp", gasp));
+    }
+    if r.below(3) == 0 {
+        // records of 20 bytes for 18 glyphs
+        let sizes: Vec<u8> = (8..40).filter(|_| r.below(3) == 0).collect();
+        let mut hdmx = [words(&[0, sizes.len() as i64]), longs(&[(GLYPHS as i64 + 5) / 4 * 4])].concat();
+        for size in sizes {
+            hdmx.extend([size, 255]);
+            hdmx.extend((0..(GLYPHS + 5) / 4 * 4 - 2).map(|_| r.below(60) as u8));
+        }
+        tables.push(("hdmx", hdmx));
+    }
+    if r.below(4) > 0 {
+        let mut os2 = vec![0; 39];
+        (os2[34], os2[35]) = (r.signed(1500), r.signed(900));
+        tables.push(("OS/2", words(&os2)));
+    }
+    if r.below(2) == 0 {
+        let mut post = longs(&[0x30000, 0, 0, i64::from(r.below(4) == 0)]);
+        post.extend(longs(&[0; 4]));
+        tables.push(("post", post));
+    }
+    if r.below(3) == 0 {
+        let advances = 1 + r.below(GLYPHS);
+        tables.push((
+            "vhea",
+            words(&[1, 0, 500, -500, 0, 1000, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, advances as i64]),
+        ));
+        let mut vmtx = Vec::new();
+        for k in 0..GLYPHS {
+            if k < advances {
+                u16s(&mut vmtx, &[r.below(2000) as i64]);
+            }
+            u16s(&mut vmtx, &[r.signed(400)]);
+        }
+        tables.push(("vmtx", vmtx));
+    }
 }
 
 #[cfg(test)]

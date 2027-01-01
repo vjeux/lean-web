@@ -1885,7 +1885,7 @@ tt_instructions | phase
 
 tt_instructions | threshold
   numbers RoundingThreshold
-  > What the low four bits say. `Rounding.ofByte?` computes all three.
+  > What the low four bits say. `RoundState.ofByte?` computes all three.
 
 tt_instructions | For example
   numbers DropoutExamples

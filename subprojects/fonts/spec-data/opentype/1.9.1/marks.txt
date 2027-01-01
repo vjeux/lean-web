@@ -2971,8 +2971,8 @@ svg#example-7-embedding-a-png-in-an-svg-glyph f383efa1 reader
 tt_graphics_state# 51ad20e7 Fonts.TrueType.Graphics, Fonts.TrueType.Graphics.forGlyph
 tt_instructing_glyphs# b62dd108 reader
 tt_instructing_glyphs#choosing-a-scan-conversion-setting a29d660c Fonts.TrueType.Scan.isDropoutOn
-tt_instructing_glyphs#controlling-rounding 5cbb1266 Fonts.TrueType.Rounding, Fonts.TrueType.round
-tt_instructing_glyphs#controlling-rounding:1 9ca3ad69 Fonts.TrueType.Rounding
+tt_instructing_glyphs#controlling-rounding 5cbb1266 Fonts.TrueType.RoundState, Fonts.TrueType.round
+tt_instructing_glyphs#controlling-rounding:1 9ca3ad69 Fonts.TrueType.RoundState
 tt_instructing_glyphs#points 91c8c73e reader
 tt_instructing_glyphs#zones ebaca3e3 Fonts.TrueType.Zone, Fonts.TrueType.Zone.twilight
 tt_instructing_glyphs#zone-pointers 604bf8b5 Fonts.TrueType.Graphics, Fonts.TrueType.zone
@@ -2995,9 +2995,9 @@ tt_instructing_glyphs#managing-at-specific-sizes 0665434d Fonts.TrueType.excepti
 tt_instructing_glyphs#the-delta_base edab9b63 Fonts.TrueType.exception?
 tt_instructing_glyphs#the-delta_shift 62c226e1 Fonts.TrueType.exception?
 tt_instructing_glyphs#managing-anti-aliasing a308b7e3 Fonts.TrueType.information, Fonts.Hints.behaviorAt?
-tt_instructions/period 8adb0dd9 Fonts.TrueType.Rounding.ofByte?
-tt_instructions/phase 757dd75e Fonts.TrueType.Rounding.ofByte?
-tt_instructions/threshold 34ec7bea Fonts.TrueType.Rounding.ofByte?
+tt_instructions/period 8adb0dd9 Fonts.TrueType.RoundState.ofByte?
+tt_instructions/phase 757dd75e Fonts.TrueType.RoundState.ofByte?
+tt_instructions/threshold 34ec7bea Fonts.TrueType.RoundState.ofByte?
 tt_instructions/For example dfcb3c0b Fonts.TrueType.Scan.isDropoutOn
 tt_instructions# f43a06c9 head
 tt_instructions#anatomy-of-a-truetype-instruction 16e79d88 Fonts.TrueType.Instruction.of?
@@ -3048,9 +3048,9 @@ tt_instructions#round-to-double-grid fa70890b Fonts.TrueType.Instruction.RTDG, F
 tt_instructions#round-down-to-grid 79e83c9c Fonts.TrueType.Instruction.RDTG, Fonts.TrueType.Instruction.run
 tt_instructions#round-up-to-grid 7f01d7a7 Fonts.TrueType.Instruction.RUTG, Fonts.TrueType.Instruction.run
 tt_instructions#round-off dea84902 Fonts.TrueType.Instruction.ROFF, Fonts.TrueType.Instruction.run
-tt_instructions#super-round 33576c31 Fonts.TrueType.Instruction.SROUND, Fonts.TrueType.Instruction.run, Fonts.TrueType.Rounding.ofByte?, Fonts.TrueType.Rounding.apply
-tt_instructions#threshold 5deea18a Fonts.TrueType.Rounding.apply, Fonts.TrueType.Rounding.ofByte?
-tt_instructions#super-round-45-degrees 096b7160 Fonts.TrueType.Instruction.S45ROUND, Fonts.TrueType.Instruction.run, Fonts.TrueType.Rounding.ofByte?
+tt_instructions#super-round 33576c31 Fonts.TrueType.Instruction.SROUND, Fonts.TrueType.Instruction.run, Fonts.TrueType.RoundState.ofByte?, Fonts.TrueType.RoundState.apply
+tt_instructions#threshold 5deea18a Fonts.TrueType.RoundState.apply, Fonts.TrueType.RoundState.ofByte?
+tt_instructions#super-round-45-degrees 096b7160 Fonts.TrueType.Instruction.S45ROUND, Fonts.TrueType.Instruction.run, Fonts.TrueType.RoundState.ofByte?
 tt_instructions#set-loop-variable 75d7b0ba Fonts.TrueType.Instruction.SLOOP, Fonts.TrueType.Instruction.run
 tt_instructions#set-minimum_distance 9c9c2536 Fonts.TrueType.Instruction.SMD, Fonts.TrueType.Instruction.run
 tt_instructions#instruction-execution-control 96224345 Fonts.TrueType.Instruction.INSTCTRL, Fonts.TrueType.Instruction.run, Fonts.TrueType.Graphics.forGlyph

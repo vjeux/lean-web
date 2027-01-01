@@ -8,10 +8,14 @@
  * `"outlines|<path>|<the first glyph>|<how many>|<places on the axes in 65536ths, with commas>|<the normalized place in 1/16384>"`: what FreeType has for the normalized place, and at the one that was given
  * for each glyph its advance, its points, each with what it is, 1 on the
  * curve, 0 for a curve of three points and 2 for one of four, and the last point of each contour; in 64ths of a pixel, at as many pixels per em as the font has units, and not fitted to the grid. Null for
- * a glyph that it doesn't load. FreeType has 16 bits behind the point for a normalized number, and here 14, as the page asks for. */
+ * a glyph that it doesn't load. FreeType has 16 bits behind the point for a normalized number, and here 14, as the page asks for.
+ *
+ * `"hinted|<path>|<the first glyph>|<how many>|<64ths of a pixel for an em, across>|<and up>|<the interpreter's version>|<the number of the target>|<places>|<the normalized place>"`: the same for glyphs
+ * that their instructions have fitted to the grid, in 64ths of a pixel at that size, with the advance that they have then. */
 
 #include <ft2build.h>
 #include FT_FREETYPE_H
+#include FT_MODULE_H
 #include FT_MULTIPLE_MASTERS_H
 
 #include <stdio.h>
@@ -73,6 +77,38 @@ static void outlines(FT_Library library, const char *path, unsigned first, unsig
   if (is_there) FT_Done_Face(face);
 }
 
+/* The version of the interpreter is one of the module, for every font that is opened then. */
+static void hinted(FT_Library library, const char *path, unsigned first, unsigned count, int width, int height, unsigned version, int target, char *places, char *normalized) {
+  FT_Face face;
+  FT_Fixed all[64], own[64];
+  unsigned axes = numbers(places, all);
+  numbers(normalized, own);
+  FT_UInt interpreter = version;
+  int is_there = !FT_Property_Set(library, "truetype", "interpreter-version", &interpreter) && FT_New_Face(library, path, 0, &face) == 0;
+  int is_ready = is_there && !FT_Set_Char_Size(face, width, height, 0, 0);
+  if (is_ready && axes) {
+    for (unsigned i = 0; i < axes; i++) own[i] *= 4;
+    is_ready = !FT_Set_Var_Design_Coordinates(face, axes, all) && !FT_Set_Var_Blend_Coordinates(face, axes, own);
+  }
+  printf("{\"glyphs\":[");
+  for (unsigned g = first; g < first + count; g++) {
+    if (g > first) putchar(',');
+    if (!is_ready || FT_Load_Glyph(face, g, FT_LOAD_NO_BITMAP | FT_LOAD_NO_AUTOHINT | FT_LOAD_TARGET_(target)) || face->glyph->format != FT_GLYPH_FORMAT_OUTLINE) {
+      printf("null");
+      continue;
+    }
+    const FT_Outline *o = &face->glyph->outline;
+    printf("{\"advance\":%ld,\"points\":[", face->glyph->metrics.horiAdvance);
+    for (int i = 0; i < o->n_points; i++) printf("%s[%ld,%ld,%d]", i ? "," : "", o->points[i].x, o->points[i].y, o->tags[i] & 1);
+    printf("],\"ends\":[");
+    for (int i = 0; i < o->n_contours; i++) printf("%s%d", i ? "," : "", (int)o->contours[i]);
+    printf("]}");
+  }
+  printf("]}\n");
+  fflush(stdout);
+  if (is_there) FT_Done_Face(face);
+}
+
 int main(void) {
   FT_Library library;
   if (FT_Init_FreeType(&library)) return 2;
@@ -86,6 +122,13 @@ int main(void) {
       char *of = strtok(NULL, "|"), *first = strtok(NULL, "|"), *many = strtok(NULL, "|"), *places = strtok(NULL, "|"), *normalized = strtok(NULL, "|");
       if (!of || !first || !many) return 2;
       outlines(library, of, (unsigned)atoi(first), (unsigned)atoi(many), places, normalized);
+      continue;
+    }
+    if (path && !strcmp(path, "hinted")) {
+      char *all[9];
+      for (int i = 0; i < 9; i++) all[i] = strtok(NULL, "|");
+      if (!all[6]) return 2;
+      hinted(library, all[0], (unsigned)atoi(all[1]), (unsigned)atoi(all[2]), atoi(all[3]), atoi(all[4]), (unsigned)atoi(all[5]), atoi(all[6]), all[7], all[8]);
       continue;
     }
     char *size = strtok(NULL, "|"), *count = strtok(NULL, "|"), *color = strtok(NULL, "|");

@@ -18,7 +18,7 @@ open Raster
 
 /-- The control values of a font at an instance (`cvar#`, `ttch01#the-control-value-program`): the numbers of `cvt ` with the deltas of `cvar`, which has one
 for each value that a region names, in the way of `gvar`. -/
-def controlValues (f : Font) (instance_ : Array Int) : Read (Array Rat) := do
+def controlValues (f : Font) (instance_ : Array Int) (rounding : Rounding := .exact) : Read (Array Rat) := do
   let some b ← f.table? (.of "cvt ") | return #[]
   let own ← (Array.range (b.size / 2)).mapM fun k => b.i16 (2 * k)
   let mut all : Array Rat := own.map fun (x : Int) => (x : Rat)
@@ -28,7 +28,7 @@ def controlValues (f : Font) (instance_ : Array Int) : Read (Array Rat) := do
   let t ← Cvar.read axisCount v
   let shared ← SharedTuples.read axisCount 0 v
   for v in ← readTupleVariations v t.tupleVariationCount t.dataOffset.offset t.tupleVariationHeaders shared.sharedTuples do
-    let scalar ← readScalar (← v.region).toList instance_.toList mostBits
+    let scalar ← rounding.readScalar (← v.region).toList instance_.toList mostBits
     if scalar = 0 then continue
     let (points?, deltas) ← v.deltas all.size 1
     let points := points?.getD (Array.range all.size)
@@ -63,7 +63,7 @@ structure FitOptions where
   compensation : Int := 0
   work : Nat := 1000000
 
-private def outcome {α : Type} (r : EStateM.Result Fault Machine α) : Read (α × Machine) := match r with
+def outcome {α : Type} (r : EStateM.Result Fault Machine α) : Read (α × Machine) := match r with
   | .ok a m => .ok (a, m)
   | .error fault _ => .error fault
 
