@@ -47,6 +47,18 @@ inputs = ["freetype", "skrifa", "font-corpus"]
 seconds = 120
 refuses = "wrong_glyphs_are_refused"
 
+# The small fonts with which these libraries do something else than the text says, each in the library itself; and in our program.
+[package.metadata.comparisons.rows]
+runner = "lean-web-fonts"
+inputs = ["freetype", "skrifa", "harfbuzz"]
+seconds = 5
+refuses = "wrong_rows_are_refused"
+
+[package.metadata.suites.rows]
+runner = "lean-web-fonts"
+inputs = []
+reads = ["tests/profiles/opentype/", "tests/profiles/cff/"]
+
 # What HarfBuzz and skrifa paint for color glyphs, of fonts that nobody made and of some of HarfBuzz's tests.
 [package.metadata.comparisons.colors]
 runner = "lean-web-fonts"

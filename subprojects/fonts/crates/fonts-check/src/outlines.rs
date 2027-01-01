@@ -14,7 +14,7 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 use std::time::{Duration, Instant};
 
 use anyhow::{Context as _, Result, ensure};
-use conformance::Worker;
+use conformance::{Compared, Worker};
 use serde_json::{Value, json};
 
 use crate::engines::{Options, Random, answer, freetype, harfbuzz, skrifa, worker};
@@ -26,6 +26,12 @@ const SKRIFA: f64 = 2.0 / 64.0;
 const HARFBUZZ: f64 = 1.0 / 256.0;
 /// A line that is shorter than this can be there on one side alone: two points of an instance that are one for an engine can be two here. In a font that nobody made it is eight times as long, too.
 const SHORT: f64 = 1.0 / 16.0;
+/// The cases of `tests/profiles/` with the answers that an engine gives otherwise here: HarfBuzz has places of single precision, draws charstrings that count without what they count, and knows no FontMatrix;
+/// and FreeType opens no font whose FDSelect has ranges of 32 bits.
+const SINGLE: &str = "opentype/a-place-in-single-precision";
+const COUNTS: &str = "cff/a-charstring-that-counts";
+const SLANTS: &str = "cff/a-matrix-that-slants";
+const LONG_RANGES: &str = "cff/ranges-of-32-bits";
 /// How many glyphs are asked for at once.
 const LOT: usize = 64;
 
@@ -134,7 +140,7 @@ type Point = (f64, f64);
 
 /// Points with what each is: on the curve, or for a curve of two or of three points; and the last one of each contour.
 #[derive(Clone, Debug, Default, PartialEq)]
-struct Points {
+pub struct Points {
     points: Vec<(Point, u8)>,
     ends: Vec<usize>,
 }
@@ -165,7 +171,7 @@ impl Points {
 
 impl Points {
     /// The path of a glyph of charstrings: each contour begins on the curve, and two points beside it make a curve with the next one, or with the first.
-    fn path(&self) -> Vec<Vec<Vec<f64>>> {
+    pub fn path(&self) -> Vec<Vec<Vec<f64>>> {
         let mut first = 0;
         let contour = |&end: &usize| {
             let own = &self.points[first..=end];
@@ -269,25 +275,25 @@ fn differing(a: &Contour, b: &Contour) -> String {
 /// # Both sides
 /// A glyph as each side has it: its advance, and its points or its path.
 #[derive(Clone, Debug, Default)]
-struct Ours {
+pub struct Ours {
     advance: Option<f64>,
-    points: Points,
+    pub points: Points,
     path: Vec<Vec<Vec<f64>>>,
 }
 
-fn number(value: &Value) -> Result<f64> {
+pub fn number(value: &Value) -> Result<f64> {
     match value.as_array() {
         Some(pair) if pair.len() == 2 => Ok(number(&pair[0])? / number(&pair[1])?),
         _ => value.as_f64().with_context(|| format!("no number: {value}")),
     }
 }
 
-fn array(value: &Value) -> Result<&Vec<Value>> {
+pub fn array(value: &Value) -> Result<&Vec<Value>> {
     value.as_array().with_context(|| format!("no list: {value}"))
 }
 
 /// Our answer about a glyph. Its path has y downwards, and a point there is two fractions.
-fn of_ours(glyph: &Value) -> Result<Ours> {
+pub fn of_ours(glyph: &Value) -> Result<Ours> {
     let mut points = Points::default();
     for p in array(&glyph["points"])? {
         let kind = match p[2].as_str() {
@@ -322,7 +328,7 @@ fn of_ours(glyph: &Value) -> Result<Ours> {
 }
 
 /// The path of an engine: for each contour its first point, and the points of each line and curve.
-fn of_path(glyph: &Value) -> Result<Vec<Vec<Vec<f64>>>> {
+pub fn of_path(glyph: &Value) -> Result<Vec<Vec<Vec<f64>>>> {
     array(&glyph["path"])?
         .iter()
         .map(|contour| {
@@ -331,7 +337,7 @@ fn of_path(glyph: &Value) -> Result<Vec<Vec<Vec<f64>>>> {
         .collect()
 }
 
-fn of_freetype(glyph: &Value) -> Result<Points> {
+pub fn of_freetype(glyph: &Value) -> Result<Points> {
     let mut points = Points::default();
     for p in array(&glyph["points"])? {
         points.points.push(((number(&p[0])? / 64.0, number(&p[1])? / 64.0), number(&p[2])? as u8));
@@ -354,6 +360,8 @@ struct Sides {
 #[derive(Default)]
 struct Seen {
     counts: BTreeMap<String, usize>,
+    /// How many other answers a case of `tests/profiles/` has as well, by its name.
+    known: BTreeMap<&'static str, usize>,
     /// The largest distance of a coordinate, and the largest of an advance.
     far: BTreeMap<&'static str, [f64; 2]>,
     different: Vec<String>,
@@ -364,11 +372,28 @@ impl Seen {
         for (what, count) in other.counts {
             *self.counts.entry(what).or_default() += count;
         }
+        for (case, count) in other.known {
+            *self.known.entry(case).or_default() += count;
+        }
         for (with, [a, b]) in other.far {
             let own = self.far.entry(with).or_default();
             *own = [own[0].max(a), own[1].max(b)];
         }
         self.different.extend(other.different);
+    }
+}
+
+impl Seen {
+    /// What is counted of an answer: whether it is the same, or another one that a case has as well.
+    fn key(&mut self, with: &str, known: Option<&'static str>, is_same: bool, same: &str) -> String {
+        match known {
+            _ if is_same => format!("{with}: {same}"),
+            Some(case) => {
+                *self.known.entry(case).or_default() += 1;
+                format!("{with}: another one, as in {case}")
+            }
+            None => format!("{with}: NOT {same}"),
+        }
     }
 }
 
@@ -416,10 +441,42 @@ impl Sides {
         Ok(())
     }
 
+    /// Its lines at a place, for which each engine has a choice of its own among the numbers of a font (`Fonts.Metrics.LineChoice`).
+    fn lines(&mut self, font: &Font, place: &[i64], axes: &[Value], seen: &mut Seen) -> Result<()> {
+        let file = font.path.to_str().context("a path is not UTF-8")?;
+        let places = place.iter().map(i64::to_string).collect::<Vec<_>>().join(",");
+        for with in ["HarfBuzz", "FreeType", "skrifa"] {
+            let ours: Value = answer(
+                self.ours.ask(&json!({ "metrics": "all", "of": file, "axes": axes, "choice": with }))?,
+            )?;
+            let driver = match with {
+                "HarfBuzz" => &mut self.harfbuzz,
+                "FreeType" => &mut self.freetype,
+                _ => &mut self.skrifa,
+            };
+            let theirs: Value = answer(driver.ask(&format!("lines|{file}|{places}"))?)?;
+            let is_same = are_lines(with, &ours["lines"], &theirs)?;
+            let has_long_ranges = font.made.as_ref().is_some_and(|made| made.has_long_ranges);
+            let known = (with == "FreeType" && has_long_ranges).then_some(LONG_RANGES);
+            let key = seen.key(with, known, is_same, "the same lines");
+            *seen.counts.entry(key).or_default() += 1;
+            if !is_same && known.is_none() {
+                seen.different.push(format!(
+                    "{file}: at {place:?}, {with}: lines {}, and there {theirs}",
+                    ours["lines"]
+                ));
+            }
+        }
+        Ok(())
+    }
+
     fn compare(&mut self, font: &Font, q: &Question, seen: &mut Seen) -> Result<()> {
         let file = font.path.to_str().context("a path is not UTF-8")?;
         let axes: Vec<Value> =
             font.axes.iter().zip(&q.place).map(|((tag, _), value)| json!([tag, value, 65536])).collect();
+        if q.first == 0 {
+            self.lines(font, &q.place, &axes, seen)?;
+        }
         let glyphs: Vec<usize> = (q.first..q.first + q.count).collect();
         // where a font has whole numbers and nothing varies, nobody rounds but for an offset that is scaled, which no font of the corpus has
         let is_plain = !font.is_cff
@@ -456,19 +513,16 @@ impl Sides {
             let (place, mine) = &ours[if is_plain { 0 } else { e }];
             let is = |known: fn(&charstrings::Made) -> bool| font.made.as_ref().is_some_and(known);
             let steps = steps(place, &answer["place"])?;
-            let key = match steps {
-                0 => "the same place",
+            let known = match with {
+                // FreeType does not open the font then
+                "FreeType" if is(|made| made.has_long_ranges) => Some(LONG_RANGES),
                 // it has single precision, and a map that nobody made can be steep
-                1 if with == "HarfBuzz" => "a place one step away, a row of docs/disagreements.md",
-                2..=100 if with == "HarfBuzz" && font.made.is_some() => {
-                    "a place some steps away, a row of docs/disagreements.md"
-                }
-                _ => "ANOTHER PLACE",
+                "HarfBuzz" if steps == 1 || (2..=100).contains(&steps) && font.made.is_some() => Some(SINGLE),
+                _ => None,
             };
-            // FreeType does not open the font then
-            let key = if with == "FreeType" && is(|made| made.has_long_ranges) { "no font" } else { key };
-            *seen.counts.entry(format!("{with}: {key}")).or_default() += 1;
-            if key == "ANOTHER PLACE" {
+            let key = seen.key(with, known, steps == 0, "the same place");
+            *seen.counts.entry(key).or_default() += 1;
+            if steps != 0 && known.is_none() {
                 seen.different.push(format!(
                     "{file}: at {:?}, {with}: the place {place}, and there {}",
                     q.place, answer["place"]
@@ -476,32 +530,41 @@ impl Sides {
             }
             for (k, glyph) in glyphs.iter().enumerate() {
                 let verdict = verdict(with, font, mine[k].as_ref(), &answer["glyphs"][k])?;
-                let key = match verdict {
+                let known = match with {
+                    "HarfBuzz" if is(|made| made.counts) => Some(COUNTS),
+                    "HarfBuzz" if is(|made| made.can_turn) => Some(SLANTS),
+                    "FreeType" if is(|made| made.has_long_ranges) => Some(LONG_RANGES),
+                    _ => None,
+                };
+                let key = seen.key(with, known, verdict.is_ok(), "the same glyph");
+                *seen.counts.entry(key).or_default() += 1;
+                match verdict {
                     Ok([a, b]) => {
                         let far = seen.far.entry(with).or_default();
                         *far = [far[0].max(a), far[1].max(b)];
-                        "alike"
                     }
-                    Err(_) if with == "HarfBuzz" && is(|made| made.counts) => {
-                        "different in a font whose charstrings count, a row of docs/disagreements.md"
-                    }
-                    Err(_) if with == "HarfBuzz" && is(|made| made.can_turn) => {
-                        "different in a font with a FontMatrix, a row of docs/disagreements.md"
-                    }
-                    Err(_) if with == "FreeType" && is(|made| made.has_long_ranges) => {
-                        "different in a font with ranges of 32 bits in FDSelect, a row of docs/disagreements.md"
-                    }
-                    Err(why) => {
+                    Err(why) if known.is_none() => {
                         let why = format!("{file}: glyph {glyph} at {:?}, {with}: {why}", q.place);
                         seen.different.push(why.chars().take(700).collect());
-                        "DIFFERENT"
                     }
-                };
-                *seen.counts.entry(format!("{with}: {key}")).or_default() += 1;
+                    Err(_) => {}
+                }
             }
         }
         Ok(())
     }
+}
+
+/// Whether the lines of an engine are ours: HarfBuzz has whole numbers of what is not one in an instance, and skrifa numbers of 32 bits. A font that one cannot read is one that the other cannot either.
+fn are_lines(with: &str, ours: &Value, theirs: &Value) -> Result<bool> {
+    if ours.is_null() || theirs.is_null() {
+        return Ok(ours.is_null() == theirs.is_null());
+    }
+    let most = if with == "HarfBuzz" { 0.501 } else { 0.01 };
+    let (ours, theirs) = (array(ours)?, array(theirs)?);
+    ensure!(theirs.len() == 3 && ours.len() >= 3, "no lines: {ours:?}, {theirs:?}");
+    let pairs = ours.iter().zip(theirs).map(|(a, b)| Ok((number(a)? - number(b)?).abs() <= most));
+    Ok(pairs.collect::<Result<Vec<bool>>>()?.into_iter().all(|is| is))
 }
 
 /// How many steps of a number of 2.14 two normalized places are away from each other at most. HarfBuzz has none for a font that is where it is without one.
@@ -694,6 +757,10 @@ fn run(options: &Options) -> Result<bool> {
     println!("{asked} lots of glyphs{}", if asked < first { ": not all glyphs of all fonts" } else { "" });
     println!("{} fonts that nobody made", made.into_inner());
     ensure!(asked > 0, "nothing was compared");
+    let answers: usize = seen.counts.values().sum();
+    let compared = Compared::of(Path::new("."), (answers, seen.different.len()), seen.known)?;
+    compared.say()?;
+    println!("{answers} glyphs, places and lines: {}", compared.shown());
     Ok(seen.different.is_empty())
 }
 

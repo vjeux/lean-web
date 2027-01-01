@@ -9,10 +9,18 @@
  *
  * `"outlines|<path>|<the first glyph>|<how many>|<places on the axes in 65536ths, with commas>|<the normalized place in 1/16384>"`: the normalized place that HarfBuzz has, and at the one that was given
  * for each glyph its advance and its path in units of the font: for
- * each contour its first point and the points of each line and curve. Null for a glyph that it doesn't draw. */
+ * each contour its first point and the points of each line and curve. Null for a glyph that it doesn't draw. Without a normalized place it has its own.
+ *
+ * `"lines|<path>|<places>"`: its ascender, its descender and the gap between two lines, in units of the font.
+ *
+ * `"picture|<path>|<glyph>|<pixels per em>"`: the size of the PNG of a glyph, of `sbix` or of `CBDT`, and where it is in units of the font: its left edge, its upper edge, its width and its height; or null.
+ *
+ * `"color|<path>|<glyph>|<x>|<y>"`: the color of a color glyph at a point by HarfBuzz's own rasterizer, in 255ths and multiplied by alpha; or null. */
 
 #include "hb-ot.h"
 #include "hb.h"
+
+#include "hb-raster.h"
 
 #include <cmath>
 #include <cstdio>
@@ -194,12 +202,16 @@ static std::string paint(const std::vector<std::string> &asked, hb_paint_funcs_t
   return "[" + painting.out + "]";
 }
 
+/* As many steps as HarfBuzz is asked for in a unit of the font, so that its whole numbers are no coarser than that. */
+static const int STEPS = 64;
+
 /* The contours of a path, each as a list whose first element is its first point. */
 struct Contours {
   std::string out;
-  void add(const std::vector<double> &numbers, bool begins) {
+  void add(std::vector<double> numbers, bool begins) {
     if (begins) out += out.empty() ? "[" : "],[";
     else out += ",";
+    for (double &n : numbers) n /= STEPS;
     out += floats(numbers).substr(1);
   }
 };
@@ -230,6 +242,8 @@ static std::string outlines(const std::vector<std::string> &asked, hb_draw_funcs
   unsigned axes = 0;
   const int *own = hb_font_get_var_coords_normalized(f.font, &axes);
   std::string out = "{\"place\":" + numbers(std::vector<long>(own, own + axes)) + ",\"glyphs\":[";
+  const int scale = STEPS * (int)hb_face_get_upem(f.face);
+  hb_font_set_scale(f.font, scale, scale);
   std::vector<int> normalized;
   if (!asked[5].empty())
     for (const std::string &p : split(asked[5], ',')) normalized.push_back(atoi(p.c_str()));
@@ -241,9 +255,57 @@ static std::string outlines(const std::vector<std::string> &asked, hb_draw_funcs
       out += "null";
       continue;
     }
-    out += "{\"advance\":" + std::to_string(hb_font_get_glyph_h_advance(f.font, g)) + ",\"path\":[" + contours.out + (contours.out.empty() ? "" : "]") + "]}";
+    char advance[64];
+    snprintf(advance, sizeof advance, "%.9g", hb_font_get_glyph_h_advance(f.font, g) / (double)STEPS);
+    out += std::string("{\"advance\":") + advance + ",\"path\":[" + contours.out + (contours.out.empty() ? "" : "]") + "]}";
   }
   return out + "]}";
+}
+
+static std::string lines(const std::vector<std::string> &asked) {
+  Font f(asked[1]);
+  std::vector<float> places;
+  if (!asked[2].empty())
+    for (const std::string &p : split(asked[2], ',')) places.push_back((float)(atof(p.c_str()) / 65536));
+  if (!places.empty()) hb_font_set_var_coords_design(f.font, places.data(), (unsigned)places.size());
+  hb_font_extents_t e;
+  hb_font_get_extents_for_direction(f.font, HB_DIRECTION_LTR, &e);
+  return numbers({e.ascender, e.descender, e.line_gap});
+}
+
+static std::string picture(const std::vector<std::string> &asked) {
+  Font f(asked[1]);
+  hb_codepoint_t glyph = (hb_codepoint_t)atoi(asked[2].c_str());
+  unsigned ppem = (unsigned)atoi(asked[3].c_str());
+  hb_font_set_ppem(f.font, ppem, ppem);
+  hb_blob_t *png = hb_ot_color_glyph_reference_png(f.font, glyph);
+  unsigned length;
+  const unsigned char *data = (const unsigned char *)hb_blob_get_data(png, &length);
+  auto number = [&](unsigned at) { return length < at + 4 ? 0 : (long)data[at] << 24 | data[at + 1] << 16 | data[at + 2] << 8 | data[at + 3]; };
+  const long wide = number(16), high = number(20);
+  hb_blob_destroy(png);
+  hb_glyph_extents_t box;
+  if (!length || !hb_font_get_glyph_extents(f.font, glyph, &box)) return "null";
+  return numbers({wide, high, box.x_bearing, box.y_bearing, box.width, box.height});
+}
+
+/* A pixel of ten units, whose middle is the point. */
+static std::string color_at(const std::vector<std::string> &asked) {
+  Font f(asked[1]);
+  hb_raster_paint_t *paint = hb_raster_paint_create_or_fail();
+  hb_raster_extents_t extents = {(int)floor(atof(asked[3].c_str()) / 10) - 1, (int)floor(atof(asked[4].c_str()) / 10) - 1, 3, 3, 0};
+  hb_raster_paint_set_extents(paint, &extents);
+  hb_raster_paint_set_transform(paint, 0.1f, 0, 0, 0.1f, 0, 0);
+  std::string out = "null";
+  if (hb_raster_paint_glyph_or_fail(paint, f.font, (hb_codepoint_t)atoi(asked[2].c_str()))) {
+    hb_raster_image_t *image = hb_raster_paint_render(paint);
+    hb_raster_image_get_extents(image, &extents);
+    const unsigned char *pixel = hb_raster_image_get_buffer(image) + extents.stride + 4;
+    out = numbers({pixel[2], pixel[1], pixel[0], pixel[3]});
+    hb_raster_image_destroy(image);
+  }
+  hb_raster_paint_destroy(paint);
+  return out;
 }
 
 int main() {
@@ -261,6 +323,9 @@ int main() {
     if (asked[0] == "math" && asked.size() == 5) answer = math(asked);
     else if (asked[0] == "paint" && asked.size() == 4) answer = paint(asked, funcs);
     else if (asked[0] == "outlines" && asked.size() == 6) answer = outlines(asked, drawn);
+    else if (asked[0] == "lines" && asked.size() == 3) answer = lines(asked);
+    else if (asked[0] == "picture" && asked.size() == 4) answer = picture(asked);
+    else if (asked[0] == "color" && asked.size() == 5) answer = color_at(asked);
     else return 2;
     puts(answer.c_str());
     fflush(stdout);

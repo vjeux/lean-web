@@ -3,11 +3,14 @@
 //! library, through Skia. `engines.rs` compiles it with the pinned crates. Each line that it reads is a string of JSON:
 //!
 //! `"<path>|<pixels per em>|<glyphs>|<1 for colors>"`: a line with a value for each glyph from 0 on: null where skrifa has no bitmap, or the size of the strike that it takes, the size of the
-//! image, where it is for text across, and its pixels from the top as they are stored: of one bit, of 2, 4 or 8, or red, green, blue and alpha in one number; a file in PNG is its length.
+//! image, where it is for text across, and its pixels from the top as they are stored: of one bit, of 2, 4 or 8, or red, green, blue and alpha in one number; a file in PNG is its length below 0. A picture
+//! of `sbix` has its place in pixels from a corner, whose place is beside it in units of the font.
 //!
 //! `"outlines|<path>|<the first glyph>|<how many>|<places on the axes in 65536ths, with commas>|<the normalized place in 1/16384>"`: the normalized place that skrifa has, and at the one that was
 //! given for each glyph its advance and its path in units of the font: for
-//! each contour its first point and the points of each line and curve. Null for a glyph that it doesn't draw.
+//! each contour its first point and the points of each line and curve. Null for a glyph that it doesn't draw. Without a normalized place it has its own.
+//!
+//! `"lines|<path>|<places>"`: its ascender, its descender and the gap between two lines, in units of the font.
 //!
 //! `"hinted|<path>|<the first glyph>|<how many>|<64ths of a pixel for an em>|<mode>|<the normalized place in 1/16384>"`: the same in pixels for glyphs that their instructions have fitted to the grid.
 //!
@@ -18,7 +21,7 @@ use std::io::{BufRead as _, Write as _};
 
 use skrifa::bitmap::{BitmapData, BitmapGlyph};
 use skrifa::color::{Brush, ColorPainter, ColorStop, CompositeMode, Extend, Transform};
-use skrifa::instance::{LocationRef, NormalizedCoord};
+use skrifa::instance::{Location, LocationRef, NormalizedCoord};
 use skrifa::outline::{DrawSettings, Engine, HintingInstance, HintingOptions, OutlinePen, SmoothMode, Target};
 use skrifa::metrics::BoundingBox;
 use skrifa::prelude::{GlyphId, Size};
@@ -47,10 +50,9 @@ impl Paints {
     }
 
     fn color(&self, index: u16, alpha: f32) -> String {
-        let [red, green, blue, own] = match index {
-            0xFFFF => [0, 0, 0, 255],
-            _ => self.palette.get(usize::from(index)).copied().unwrap_or_default(),
-        };
+        let own = if index == 0xFFFF { Some([0, 0, 0, 255]) } else { self.palette.get(usize::from(index)).copied() };
+        // whoever draws decides what an entry is that the palette has not: it has -1 and its number
+        let Some([red, green, blue, own]) = own else { return list(&[0.0, -1.0, index.into(), 0.0, 0.0]) };
         let is_text = if index == 0xFFFF { 1.0 } else { 0.0 };
         list(&[is_text, red.into(), green.into(), blue.into(), f32::from(own) * alpha.clamp(0.0, 1.0)])
     }
@@ -153,17 +155,29 @@ impl OutlinePen for Contours {
     fn close(&mut self) {}
 }
 
+/// The place that values of its axes have in a font, in 65536ths.
+fn location_of(font: &FontRef<'_>, places: &str) -> Location {
+    let values = places.split(',').filter(|place| !place.is_empty()).map(|place| place.parse::<f32>().expect("a place") / 65536.0);
+    font.axes().location(font.axes().iter().map(|axis| axis.tag()).zip(values))
+}
+
+fn lines(path: &str, places: &str) -> String {
+    let data = std::fs::read(path).expect("the font");
+    let Ok(font) = FontRef::new(&data) else { return "null".to_string() };
+    let own = font.metrics(Size::unscaled(), &location_of(&font, places));
+    list(&[own.ascent, own.descent, own.leading])
+}
+
 fn outlines(path: &str, first: u32, count: u32, places: &str, normalized: &str) -> String {
     let data = std::fs::read(path).expect("the font");
     let Ok(font) = FontRef::new(&data) else { return format!("{{\"place\":[],\"glyphs\":[{}]}}", vec!["null"; count as usize].join(",")) };
-    let values = places.split(',').filter(|place| !place.is_empty()).map(|place| place.parse::<f32>().expect("a place") / 65536.0);
-    let own = font.axes().location(font.axes().iter().map(|axis| axis.tag()).zip(values));
+    let own = location_of(&font, places);
     let normalized: Vec<NormalizedCoord> = normalized
         .split(',')
         .filter(|place| !place.is_empty())
         .map(|place| NormalizedCoord::from_bits(place.parse().expect("a place")))
         .collect();
-    let location = LocationRef::new(&normalized);
+    let location = if normalized.is_empty() { LocationRef::from(&own) } else { LocationRef::new(&normalized) };
     // as many pixels per em as the font has units: without a size all numbers are whole
     let size = Size::new(font.head().map_or(1000.0, |head| f32::from(head.units_per_em())));
     let (all, metrics) = (font.outline_glyphs(), font.glyph_metrics(size, location));
@@ -278,6 +292,7 @@ fn main() {
         let parts: Vec<&str> = asked.split('|').collect();
         let asked = match parts[..] {
             ["paint", path, glyph, places] => Some(paints(path, glyph.parse().expect("a glyph"), places)),
+            ["lines", path, places] => Some(lines(path, places)),
             ["hinted", path, first, count, size, how, normalized] => Some(hinted(
                 path,
                 first.parse().expect("a glyph"),
@@ -307,8 +322,10 @@ fn main() {
                     .map(|glyph| match strikes.glyph_for_size(Size::new(size), GlyphId::new(glyph)) {
                         None => "null".to_string(),
                         Some(g) => format!(
-                            "{{\"strike\":{},\"size\":[{},{}],\"place\":[{},{},{}],\"pixels\":[{}]}}",
+                            "{{\"strike\":{},\"corner\":[{},{}],\"size\":[{},{}],\"place\":[{},{},{}],\"pixels\":[{}]}}",
                             g.ppem_y,
+                            g.bearing_x,
+                            g.bearing_y,
                             g.width,
                             g.height,
                             g.inner_bearing_x,

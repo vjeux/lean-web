@@ -10130,7 +10130,7 @@ license = "W3C Software and Document License"
 # one for each script that shaping has a model for. Another choice is another version.
 [font-corpus]
 title = "Fonts to compare engines on"
-used-by = ["conformance fonts/tables", "differential fonts/hinting", "differential fonts/mathematics", "differential fonts/outlines", "readmes fonts"]
+used-by = ["conformance fonts/tables", "differential fonts/hinting", "differential fonts/mathematics", "differential fonts/outlines", "differential fonts/rows", "readmes fonts"]
 latest = { fixed = "a choice of fonts, each as it was published on the day of the version's name" }
 
 [font-corpus.versions.2026-12-28]
@@ -10157,7 +10157,7 @@ source-sans-variable = "https://github.com/adobe-fonts/source-sans/releases/down
 
 [harfbuzz]
 title = "HarfBuzz, the shaping engine of browsers: its sources, and its tests with their fonts"
-used-by = ["conformance fonts/shaping", "conformance fonts/tables", "differential fonts/colors", "differential fonts/mathematics", "differential fonts/outlines", "readmes fonts"]
+used-by = ["conformance fonts/shaping", "conformance fonts/tables", "differential fonts/colors", "differential fonts/mathematics", "differential fonts/outlines", "differential fonts/rows", "readmes fonts"]
 latest = { tags = "https://github.com/harfbuzz/harfbuzz", pattern = "refs/tags/{version}\n" }
 
 [harfbuzz.versions."15.2.0"]
@@ -10573,7 +10573,7 @@ license = "W3C Software and Document License (that of w3c/woff, which its README
 
 [skrifa]
 title = "skrifa, the font engine of Chromium, with the crates that it is built from"
-used-by = ["differential fonts/bitmaps", "differential fonts/colors", "differential fonts/hinting", "differential fonts/outlines"]
+used-by = ["differential fonts/bitmaps", "differential fonts/colors", "differential fonts/hinting", "differential fonts/outlines", "differential fonts/rows"]
 latest = { fixed = "the version of the Chromium above" }
 
 [skrifa.versions."0.49.0"]
@@ -10602,7 +10602,7 @@ zerofrom-derive = "https://static.crates.io/crates/zerofrom-derive/zerofrom-deri
 
 [freetype]
 title = "FreeType, the font engine of Firefox and WebKit on Linux: compiled, and compared with"
-used-by = ["differential fonts/bitmaps", "differential fonts/hinting", "differential fonts/outlines"]
+used-by = ["differential fonts/bitmaps", "differential fonts/hinting", "differential fonts/outlines", "differential fonts/rows"]
 latest = { tags = "https://github.com/freetype/freetype", pattern = "refs/tags/VER-{version}\n" }
 
 [freetype.versions."2-15-0"]

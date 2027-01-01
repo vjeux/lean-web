@@ -9,7 +9,7 @@ use std::process::ExitCode;
 use std::time::{Duration, Instant};
 
 use anyhow::{Context as _, Result, ensure};
-use conformance::Worker;
+use conformance::{Compared, Worker};
 use serde::Deserialize;
 use serde_json::{Value, json};
 
@@ -322,13 +322,13 @@ struct Glyph<'a> {
 }
 
 impl Glyph<'_> {
-    /// Why skrifa cannot read the image that the strike of a size has for the glyph, if it cannot.
+    /// The case with an image like that of the glyph in the strike of a size, if it is one that skrifa cannot read.
     fn unread(&self, ppem: u64) -> Option<&'static str> {
         let strike = self.strikes.iter().find(|strike| strike.ppem == ppem)?;
         if strike.composites.contains(&self.glyph) {
-            Some("skrifa: no images made of others")
+            Some("opentype/a-component-of-a-bitmap")
         } else if self.color && strike.packed.contains(&self.glyph) {
-            Some("skrifa: CBDT of rows that do not begin with a new byte")
+            Some("opentype/packed-colors")
         } else {
             None
         }
@@ -342,7 +342,7 @@ fn with_freetype(g: &Glyph, ours: &Ours, theirs: &Option<FreeType>, down: bool) 
     match (ours, theirs) {
         (Ours::None, None) => Verdict::Alike,
         (Ours::Image { strike, .. }, None) if g.color && *strike != g.strike.ppem => {
-            Verdict::Known("CBDT from the strike that fits best")
+            Verdict::Known("opentype/a-strike-for-another-size")
         }
         (Ours::Image { strike, size, place, pixels }, Some(theirs)) => {
             let their_place = if down { theirs.down } else { theirs.across };
@@ -377,7 +377,7 @@ fn with_skrifa(g: &Glyph, ours: &Ours, theirs: &Option<Skrifa>) -> Verdict {
     match (ours, theirs) {
         (Ours::None, None) => Verdict::Alike,
         (Ours::None, Some(theirs)) if !g.color && theirs.strike as u64 != g.strike.ppem => {
-            Verdict::Known("skrifa: EBLC of another size")
+            Verdict::Known("opentype/a-size-without-bitmaps")
         }
         (Ours::Image { strike, size, place, pixels }, Some(theirs)) => {
             let their_place = [theirs.place[0] as i64, theirs.place[1] as i64, theirs.place[2] as i64];
@@ -404,7 +404,7 @@ fn with_skrifa(g: &Glyph, ours: &Ours, theirs: &Option<Skrifa>) -> Verdict {
 #[derive(Clone, Debug, PartialEq)]
 enum Verdict {
     Alike,
-    /// What a row of `docs/disagreements.md` says.
+    /// Another answer, which the case of `tests/profiles/` with this name has as well.
     Known(&'static str),
     Differs(String),
 }
@@ -453,13 +453,17 @@ fn run(options: &Options) -> Result<bool> {
     std::fs::create_dir_all(&options.found)
         .with_context(|| format!("creating {}", options.found.display()))?;
     let mut counts: BTreeMap<String, usize> = BTreeMap::new();
+    let mut known: BTreeMap<&str, usize> = BTreeMap::new();
     let mut is_good = true;
     let mut count = |sides: &mut Sides, path: &Path, strikes: &[Strike], color: bool| -> Result<bool> {
         let mut alike = true;
         for (with, verdict) in sides.compare(path, strikes, color)? {
             let key = match &verdict {
                 Verdict::Alike => format!("{with}: alike"),
-                Verdict::Known(row) => format!("{with}: a row of docs/disagreements.md: {row}"),
+                Verdict::Known(case) => {
+                    *known.entry(case).or_default() += 1;
+                    format!("{with}: as in {case}")
+                }
                 Verdict::Differs(how) => {
                     alike = false;
                     println!("{}: {with}: {how}", path.display());
@@ -499,7 +503,10 @@ fn run(options: &Options) -> Result<bool> {
     counts.iter().for_each(|(what, count)| println!("{count:>9}  {what}"));
     let questions: usize = counts.values().sum();
     ensure!(questions > 0, "nothing was compared");
-    println!("{questions} questions");
+    let differ = counts.iter().filter(|(what, _)| what.ends_with("DIFFERENT")).map(|(_, count)| count).sum();
+    let compared = Compared::of(Path::new("."), (questions, differ), known)?;
+    compared.say()?;
+    println!("{questions} bitmaps: {}", compared.shown());
     Ok(is_good)
 }
 

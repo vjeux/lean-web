@@ -13,7 +13,7 @@ use std::process::ExitCode;
 use std::time::{Duration, Instant};
 
 use anyhow::{Context as _, Result, bail, ensure};
-use conformance::Worker;
+use conformance::{Compared, Worker};
 use serde_json::{Value, json};
 
 use crate::engines::{Options, Random, answer, harfbuzz, sfnt, skrifa, u16s, u32s, worker};
@@ -264,51 +264,113 @@ enum At {
     NoColors,
 }
 
-/// What is wrong, the paint, and what HarfBuzz and skrifa have for it. The glyph is the first color glyph, and its paints are layers, each an outline that cuts a paint: the first color, this paint, and the
-/// second color.
-fn faults() -> Vec<(&'static str, Vec<u8>, At, At)> {
+/// What is wrong with a paint, the case of `tests/profiles/` that has the same, the paint, and what HarfBuzz and skrifa have for it.
+struct Fault {
+    name: &'static str,
+    case: &'static str,
+    paint: Vec<u8>,
+    harfbuzz: At,
+    skrifa: At,
+}
+
+/// Each fault once. The glyph is the first color glyph, and its paints are layers, each an outline that cuts a paint: the first color, this paint, and the second color.
+fn faults() -> Vec<Fault> {
     let color = |entry: u8| vec![2, 0, entry, 0x40, 0];
     let gradient = |line: &[u8]| [&[4, 0, 0, 16, 0, 0, 0, 0, 0, 9, 0, 0, 0, 0, 0, 9][..], line].concat();
     let deep = (0..70).fold(color(0), |inner, _| [&[10, 0, 0, 6, 0, 2][..], &inner].concat());
+    let of = |name, case, paint, harfbuzz, skrifa| Fault { name, case, paint, harfbuzz, skrifa };
     vec![
-        ("a format that nobody knows", vec![33, 0, 0, 0], At::Same, At::Error),
-        ("a color that the palette has not", color(ENTRIES as u8), At::Other, At::Other),
-        (
+        of(
+            "a format that nobody knows",
+            "opentype/a-paint-that-nobody-knows",
+            vec![33, 0, 0, 0],
+            At::Same,
+            At::Error,
+        ),
+        of(
+            "a color that the palette has not",
+            "opentype/a-color-that-a-palette-has-not",
+            color(ENTRIES as u8),
+            At::Other,
+            At::Other,
+        ),
+        of(
             "a stop whose color the palette has not",
+            "opentype/a-stop-whose-color-a-palette-has-not",
             gradient(&[0, 0, 2, 0, 0, 0, 1, 0x40, 0, 0x40, 0, 0, 99, 0x40, 0]),
             At::Other,
             At::Other,
         ),
-        ("a line without stops", gradient(&[0, 0, 0]), At::Same, At::Nothing),
-        (
+        of(
+            "a line without stops",
+            "opentype/a-line-without-stops",
+            gradient(&[0, 0, 0]),
+            At::Same,
+            At::Nothing,
+        ),
+        of(
             "a line that goes on in a way that nobody knows",
+            "opentype/a-line-that-goes-on-as-nobody-knows",
             gradient(&[9, 0, 2, 0, 0, 0, 1, 0x40, 0, 0x40, 0, 0, 2, 0x40, 0]),
             At::Same,
             At::Same,
         ),
-        (
+        of(
             "a line with one stop that is repeated",
+            "opentype/a-line-of-one-stop",
             gradient(&[1, 0, 1, 0, 0, 0, 1, 0x40, 0]),
             At::Same,
             At::Nothing,
         ),
-        ("the glyph itself", vec![11, 0, OUTLINES as u8], At::Same, At::Error),
-        ("its own layers", vec![1, 1, 0, 0, 0, 1], At::Same, At::Error),
-        ("a glyph without colors", vec![11, 0, 0], At::Same, At::Error),
-        ("layers that the font has not", vec![1, 2, 0, 0, 0, 90], At::Same, At::Error),
-        (
+        of(
+            "the glyph itself",
+            "opentype/a-glyph-that-paints-itself",
+            vec![11, 0, OUTLINES as u8],
+            At::Same,
+            At::Error,
+        ),
+        of(
+            "its own layers",
+            "opentype/a-glyph-that-paints-itself",
+            vec![1, 1, 0, 0, 0, 1],
+            At::Same,
+            At::Error,
+        ),
+        of(
+            "a glyph without colors",
+            "opentype/the-colors-of-a-glyph-without-colors",
+            vec![11, 0, 0],
+            At::Same,
+            At::Error,
+        ),
+        of(
+            "layers that the font has not",
+            "opentype/layers-that-are-not-there",
+            vec![1, 2, 0, 0, 0, 90],
+            At::Same,
+            At::Error,
+        ),
+        of(
             "the outline of a glyph that the font has not",
+            "opentype/an-outline-that-is-not-there",
             [&[10, 0, 0, 6, 0x10, 0][..], &color(0)].concat(),
             At::Other,
             At::Other,
         ),
-        (
+        of(
             "a mode that nobody knows",
+            "opentype/a-mode-that-nobody-knows",
             [&[32, 0, 0, 8, 28, 0, 0, 13][..], &color(0), &color(1)].concat(),
             At::Same,
             At::Other,
         ),
-        ("70 paints, one in the other", deep, At::NoColors, At::Error),
+        of(
+            "70 paints, one in the other",
+            "opentype/seventy-paints-in-each-other",
+            deep,
+            At::NoColors,
+            At::Error,
+        ),
     ]
 }
 
@@ -418,7 +480,7 @@ fn font_of(colr: Vec<u8>, colors: &[u8]) -> Vec<u8> {
 
 /// # What is painted
 #[derive(Clone, Copy, Debug, PartialEq)]
-struct Matrix([f64; 6]);
+pub struct Matrix([f64; 6]);
 
 impl Matrix {
     /// What is below goes first.
@@ -436,7 +498,7 @@ impl Matrix {
 }
 
 #[derive(Clone, Debug, PartialEq)]
-enum Op {
+pub enum Op {
     /// The outline of a glyph or a box, under a transform, that cuts what is inside.
     Glyph(u64, Matrix, Vec<Op>),
     Box([f64; 4], Matrix, Vec<Op>),
@@ -539,7 +601,7 @@ enum Begun {
 }
 
 /// The answer of an engine: a list, in which what cuts and what groups has an end.
-fn of_engine(answer: &Value) -> Result<Vec<Op>> {
+pub fn of_engine(answer: &Value) -> Result<Vec<Op>> {
     let mut open: Vec<(Begun, Vec<Op>)> = vec![(Begun::Group, Vec::new())];
     for op in answer.as_array().context("no list of paints")? {
         let name = op[0].as_str().context("no name")?;
@@ -580,6 +642,10 @@ fn of_engine(answer: &Value) -> Result<Vec<Op>> {
 fn moved(op: &Op, is_skrifa: bool) -> Op {
     let Op::Fill(kind, n, extend, stops, t) = op else { return op.clone() };
     let (Some(first), Some(last)) = (stops.first(), stops.last()) else { return op.clone() };
+    // one stop is the color of the whole line
+    if first.0 == last.0 {
+        return op.clone();
+    }
     let (first, last) = (first.0, last.0);
     let between = |a: f64, b: f64, at: f64| a + (b - a) * at;
     let mut own: Vec<(f64, [f64; 4])> =
@@ -616,7 +682,7 @@ fn moved(op: &Op, is_skrifa: bool) -> Op {
 }
 
 /// Every gradient in a list as skrifa has it.
-fn all_moved(all: &[Op], is_skrifa: bool) -> Vec<Op> {
+pub fn all_moved(all: &[Op], is_skrifa: bool) -> Vec<Op> {
     all.iter()
         .map(|op| match op {
             Op::Glyph(glyph, t, inner) => Op::Glyph(*glyph, *t, all_moved(inner, is_skrifa)),
@@ -725,6 +791,7 @@ fn difference(ours: &[Op], theirs: &[Op], gives: Gives) -> Option<String> {
 #[derive(Clone, Debug, PartialEq)]
 enum Verdict {
     Alike,
+    /// Another answer, which the case of `tests/profiles/` with this name has as well.
     Known(&'static str),
     Differs(String),
 }
@@ -767,7 +834,7 @@ impl Sides {
     /// Every fault, with what is otherwise than its line says.
     fn faults(&mut self, found: &Path) -> Result<Vec<String>> {
         let mut wrong = Vec::new();
-        for (k, (name, paint, harfbuzz, skrifa)) in faults().into_iter().enumerate() {
+        for (k, Fault { name, paint, harfbuzz, skrifa, .. }) in faults().into_iter().enumerate() {
             let path = found.join(format!("fault-{k}.ttf"));
             std::fs::write(&path, with_fault(&paint))?;
             let (ours, theirs) = self.ask(&path, OUTLINES, None)?;
@@ -821,6 +888,17 @@ impl Sides {
     }
 }
 
+/// What a glyph of ours paints, in order: nothing where it is not bounded and has no box, and else its paints inside of that.
+pub fn tree(own: &Value) -> Result<Vec<Op>> {
+    let unit = Matrix([1.0, 0.0, 0.0, 1.0, 0.0, 0.0]);
+    let paints = of_tree(&own["paints"], unit)?;
+    if !own["box"].is_null() {
+        let corners = numbers(&own["box"])?;
+        return Ok(cut(paints, |ops| Op::Box(corners, unit, ops)));
+    }
+    Ok(if own["isBounded"] == true { paints } else { Vec::new() })
+}
+
 /// What the answers of HarfBuzz and skrifa are to ours.
 fn verdicts(own: &Value, theirs: &[Value; 2]) -> Result<[Verdict; 2]> {
     let unit = Matrix([1.0, 0.0, 0.0, 1.0, 0.0, 0.0]);
@@ -841,7 +919,7 @@ fn verdicts(own: &Value, theirs: &[Value; 2]) -> Result<[Verdict; 2]> {
         match harfbuzz {
             Some(how) => Verdict::Differs(how),
             None if is_drawn != is_drawn_there && !tree.is_empty() => {
-                Verdict::Known("the bounds of a composition")
+                Verdict::Known("opentype/two-paints-of-which-one-has-an-end")
             }
             None => Verdict::Alike,
         },
@@ -850,8 +928,10 @@ fn verdicts(own: &Value, theirs: &[Value; 2]) -> Result<[Verdict; 2]> {
             difference(&ours, &skrifa, Gives { is_box: is_box_around, ..floats }),
         ) {
             (_, Some(how)) => Verdict::Differs(how),
-            (Some(_), None) => Verdict::Known("a box of an instance"),
-            (None, None) if !is_drawn && !tree.is_empty() => Verdict::Known("a glyph without bounds"),
+            (Some(_), None) => Verdict::Known("opentype/a-clip-box-of-an-instance"),
+            (None, None) if !is_drawn && !tree.is_empty() => {
+                Verdict::Known("opentype/a-glyph-without-an-end")
+            }
             (None, None) => Verdict::Alike,
         },
     ])
@@ -867,6 +947,7 @@ fn run(options: &Options) -> Result<bool> {
     std::fs::create_dir_all(&options.found)
         .with_context(|| format!("creating {}", options.found.display()))?;
     let mut counts: BTreeMap<String, usize> = BTreeMap::new();
+    let mut known: BTreeMap<&str, usize> = BTreeMap::new();
     let mut is_good = true;
     let wrong = sides.faults(&options.found)?;
     wrong.iter().for_each(|why| println!("{why}"));
@@ -875,12 +956,19 @@ fn run(options: &Options) -> Result<bool> {
         faults().len(),
         wrong.len()
     );
+    for fault in faults() {
+        let others = [fault.harfbuzz, fault.skrifa].into_iter().filter(|at| *at != At::Same).count();
+        *known.entry(fault.case).or_default() += others;
+    }
     let mut ask = |sides: &mut Sides, path: &Path, glyph: usize, place: Option<i64>| -> Result<bool> {
         let mut alike = true;
         for (with, verdict) in ["HarfBuzz", "skrifa"].into_iter().zip(sides.compare(path, glyph, place)?) {
             let key = match verdict {
                 Verdict::Alike => format!("{with}: alike"),
-                Verdict::Known(row) => format!("{with}: a row of docs/disagreements.md: {row}"),
+                Verdict::Known(case) => {
+                    *known.entry(case).or_default() += 1;
+                    format!("{with}: as in {case}")
+                }
                 Verdict::Differs(how) => {
                     (alike, is_good) = (false, false);
                     println!(
@@ -929,7 +1017,12 @@ fn run(options: &Options) -> Result<bool> {
     counts.iter().for_each(|(what, count)| println!("{count:>9}  {what}"));
     let asked: usize = counts.values().sum();
     ensure!(asked > 0, "nothing was compared");
-    println!("{asked} questions");
+    let differ: usize =
+        counts.iter().filter(|(what, _)| what.ends_with("DIFFERENT")).map(|(_, count)| count).sum();
+    let (asked, differ) = (asked + 2 * faults().len(), differ + wrong.len());
+    let compared = Compared::of(Path::new("."), (asked, differ), known)?;
+    compared.say()?;
+    println!("{asked} color glyphs: {}", compared.shown());
     Ok(is_good && wrong.is_empty())
 }
 

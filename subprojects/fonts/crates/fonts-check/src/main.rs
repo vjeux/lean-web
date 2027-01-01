@@ -26,6 +26,7 @@ mod marks;
 mod mathematics;
 mod outlines;
 mod programs;
+mod rows;
 mod shaping;
 mod structures;
 mod tables;
@@ -62,9 +63,10 @@ fn compare(arguments: &[String]) -> ExitCode {
         Some(("colors", rest)) => colors::main(rest),
         Some(("outlines", rest)) => outlines::main(rest),
         Some(("hinting", rest)) => hinting::main(rest),
+        Some(("rows", rest)) => rows::main(rest),
         other => {
             eprintln!(
-                "no comparison `{}`: there are `ift`, `bitmaps`, `mathematics`, `colors`, `outlines` and `hinting`",
+                "no comparison `{}`: there are `ift`, `bitmaps`, `mathematics`, `colors`, `outlines`, `hinting` and `rows`",
                 other.map_or("", |(name, _)| name)
             );
             ExitCode::from(2)
@@ -82,5 +84,6 @@ fn suites() -> ExitCode {
         &woff::ONE,
         &woff::TWO,
         &ift::Ift,
+        &rows::Rows,
     ])
 }

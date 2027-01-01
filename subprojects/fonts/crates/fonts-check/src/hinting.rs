@@ -196,7 +196,7 @@ fn whole(value: &Value) -> i64 {
 
 /// The contours of points as both engines walk along them, in 64ths: a place, and then a place for each line and two for each curve. One that begins beside the curve begins at its last point, or halfway to
 /// it, and a middle is cut to a 64th.
-fn path_of(points: &[Value], ends: &[Value]) -> Vec<Vec<Vec<i64>>> {
+pub fn path_of(points: &[Value], ends: &[Value]) -> Vec<Vec<Vec<i64>>> {
     let mut all = Vec::new();
     let mut first = 0;
     // a sum has 32 bits

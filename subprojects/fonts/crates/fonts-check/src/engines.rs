@@ -12,6 +12,7 @@ use anyhow::{Context as _, Result, bail, ensure};
 use conformance::{Limits, Outcome, Program, Worker, once};
 
 const FREETYPE_DRIVER: &str = include_str!("freetype_driver.c");
+const PNG_STAND_IN: &str = include_str!("png_stand_in.h");
 const HARFBUZZ_DRIVER: &str = include_str!("harfbuzz_driver.cc");
 const SKRIFA_DRIVER: &str = include_str!("skrifa_driver.rs");
 
@@ -26,6 +27,7 @@ const FREETYPE_SOURCES: &[&str] = &[
     "src/base/ftsystem.c",
     "src/base/ftdebug.c",
     "src/base/ftbitmap.c",
+    "src/base/ftgasp.c",
     "src/base/ftglyph.c",
     "src/base/ftmm.c",
     "src/sfnt/sfnt.c",
@@ -103,10 +105,11 @@ fn ran(command: &mut Command) -> Result<()> {
 pub fn freetype(source: &Path) -> Result<Program> {
     let source = source.canonicalize().with_context(|| format!("no sources in {}", source.display()))?;
     let compiler = std::env::var("CC").unwrap_or_else(|_| "cc".to_string());
-    let made_of = (&compiler, &source, FREETYPE_DRIVER, MODULES, FREETYPE_SOURCES);
+    let made_of = (&compiler, &source, (FREETYPE_DRIVER, PNG_STAND_IN, MODULES, FREETYPE_SOURCES));
     let path = once("freetype", "driver", &made_of, |own| {
         std::fs::write(own.join("driver.c"), FREETYPE_DRIVER)?;
         std::fs::write(own.join("modules.h"), MODULES)?;
+        std::fs::write(own.join("png.h"), PNG_STAND_IN)?;
         let mut files: Vec<PathBuf> = FREETYPE_SOURCES.iter().map(|file| source.join(file)).collect();
         files.push(own.join("driver.c"));
         let next = AtomicUsize::new(0);
@@ -122,6 +125,7 @@ pub fn freetype(source: &Path) -> Result<Program> {
                     "-c",
                     "-DFT2_BUILD_LIBRARY",
                     "-DFT_CONFIG_MODULES_H=\"modules.h\"",
+                    "-DFT_CONFIG_OPTION_USE_PNG",
                 ]);
                 command
                     .arg(format!("-I{}", source.join("include").display()))
@@ -188,7 +192,8 @@ pub fn harfbuzz(source: &Path) -> Result<Program> {
         command
             .args(["-std=c++17", "-O1", "-w", "-DHB_NO_MT"])
             .arg(format!("-I{}", source.join("src").display()));
-        command.arg(source.join("src/harfbuzz.cc")).arg(own.join("driver.cc"));
+        let files = ["harfbuzz", "hb-raster-image", "hb-raster-draw", "hb-raster-paint"];
+        command.args(files.map(|file| source.join(format!("src/{file}.cc")))).arg(own.join("driver.cc"));
         ran(command.args(["-lm", "-o"]).arg(&linked))?;
         Ok(linked)
     })?;
