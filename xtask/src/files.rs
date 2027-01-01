@@ -24,8 +24,12 @@ const INTERPRETERS: [&str; 9] = ["sh", "bash", "dash", "zsh", "ksh", "fish", "py
 
 const FORBID: &str = "#![forbid(unsafe_code)]";
 
-pub fn files(repo: &Repo, _: &Args) -> Result<Verdict> {
+pub fn files(repo: &Repo, args: &Args) -> Result<Verdict> {
     let tree = Tree::load(repo)?;
+    if args.flag("links") {
+        ports::check(&tree, true)?.1.iter().for_each(|what| println!("{what}"));
+        return Ok(Verdict::Pass);
+    }
     let verdict = tree::report("files", &mut check_repo(repo, &tree)?);
     println!("files: {} looked at", tree.files.len() + tree.binary.len());
     Ok(verdict)
@@ -52,7 +56,7 @@ pub fn check_repo(repo: &Repo, tree: &Tree) -> Result<Vec<Finding>> {
     findings.extend(check_expectations(tree, &sets.collect()));
     findings.extend(check_long_runs(tree));
     // What follows another program's source, with its license and its notice (spec 003 FR14).
-    let (ported, open) = ports::check(tree)?;
+    let (ported, open) = ports::check(tree, false)?;
     findings.extend(ported);
     open.iter().for_each(|what| println!("open, and no failure: {what}"));
     let of_generators: BTreeSet<String> = versions

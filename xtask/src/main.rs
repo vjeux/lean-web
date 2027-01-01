@@ -371,7 +371,10 @@ pub const COMMANDS: &[Command] = &[
         name: "files",
         summary: "Check the rules on what is committed: no scripts, no unsafe code, no generated files, no version named in code.",
         serves: &[Req(2, 2), Req(3, 5), Req(3, 8), Req(3, 13), Req(3, 14), Req(4, 5)],
-        args: &[],
+        args: &[Arg::Flag {
+            name: "links",
+            help: "only what is open of the modules that follow a program's source, with each file that has no link",
+        }],
         run: files::files,
     },
     Command {
