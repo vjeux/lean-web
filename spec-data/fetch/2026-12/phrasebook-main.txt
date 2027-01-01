@@ -101,7 +101,7 @@ if TheResponseThatHas(response, "request-includes-credentials").[[request-includ
   Set _policy_ to ``same-origin`` if: • _response_'s request-includes-credentials is true, or • _forNavigation_ is true.
 if IsSchemelesslySameSite(origin, OriginOfURL(URLOfAResponse(response))) is true and (origin.[[scheme]] is "https" or URLOfAResponse(response).[[scheme]] is not "https") then return ~allowed~ else return ~blocked~
   If all of the following are true • _origin_ is schemelessly same site with _response_'s URL's origin • _origin_'s scheme is *"https"* or _response_'s URL's scheme is not *"https"* then return allowed. Otherwise, return blocked.
-if reportOnly is true then let endpoint = settingsObject.[[policy container]].[[embedder policy]].[[report-only reporting endpoint]] else let endpoint = settingsObject.[[policy container]].[[embedder policy]].[[reporting endpoint]]
+if reportOnly is true then let endpoint = settingsObject.[[policy container]].().[[embedder policy]].[[report-only reporting endpoint]] else let endpoint = settingsObject.[[policy container]].().[[embedder policy]].[[reporting endpoint]]
   Let _endpoint_ be _settingsObject_'s policy container's embedder policy's report-only reporting endpoint if _reportOnly_ is true and _settingsObject_'s policy container's embedder policy's reporting endpoint otherwise.
 let body = ANewObjectWith(MapOf(« "type", "corp" », « "blockedURL", serializedURL », « "destination", destination », « "disposition", disposition »), settingsObject)
   Let _body_ be a new object containing the following properties: ‖ key ‖ value ‖ | *"type"* | *"corp"* | | *"blockedURL"* | _serializedURL_ | | *"destination"* | _destination_ | | *"disposition"* | _disposition_ |

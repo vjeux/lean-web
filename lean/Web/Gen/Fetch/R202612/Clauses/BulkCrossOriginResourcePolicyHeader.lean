@@ -22,7 +22,8 @@ def «CrossOriginResourcePolicyCheck» : Alg :=
         .if_ 0x01 (.not (.isPresent (.var n%"forNavigation")))
           [.set 0x0100 (.var n%"forNavigation") (.lit (.bool false))] [],
         .let_ 0x02 n%"embedderPolicy"
-          (.field (.field (.var n%"settingsObject") n%"policy container") n%"embedder policy"),
+          (.field (.apply (.field (.var n%"settingsObject") n%"policy container") [])
+            n%"embedder policy"),
         .if_ 0x03
           (.is
             (.call n%"CrossOriginResourcePolicyInternalCheck"
@@ -216,13 +217,13 @@ def «QueueACrossOriginEmbedderPolicyCORPViolationReport» : Alg :=
           [
             .let_ 0x0100 n%"endpoint"
               (.field
-                (.field (.field (.var n%"settingsObject") n%"policy container") n%"embedder policy")
-                n%"report-only reporting endpoint")]
+                (.field (.apply (.field (.var n%"settingsObject") n%"policy container") [])
+                  n%"embedder policy") n%"report-only reporting endpoint")]
           [
             .let_ 0x0100 n%"endpoint"
               (.field
-                (.field (.field (.var n%"settingsObject") n%"policy container") n%"embedder policy")
-                n%"reporting endpoint")],
+                (.field (.apply (.field (.var n%"settingsObject") n%"policy container") [])
+                  n%"embedder policy") n%"reporting endpoint")],
         .let_ 0x02 n%"serializedURL"
           (.call n%"SerializeAResponseURLForReporting" [.var n%"response"]),
         .if_ 0x03 (.is (.var n%"reportOnly") (.lit (.bool true)))

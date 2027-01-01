@@ -1,0 +1,10 @@
+# not yet: chromium, firefox
+# `window` of a RequestInit “can only be set to null” (Fetch §5.4), and another value is a TypeError (the constructor, step 10), as web-platform-tests asserts. Chromium and Firefox have no such member
+# and don't look at it. Chromium 159.0.8154.112, Firefox 162.0.2 and WebKit 27.2, Jan 1 2027.
+
+new Request('https://a.example/b', { window: 1 }).url
+
+standard, webkit:
+throws TypeError
+chromium, firefox:
+"https://a.example/b"

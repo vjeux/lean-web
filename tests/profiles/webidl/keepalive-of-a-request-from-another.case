@@ -1,0 +1,10 @@
+# not yet: firefox
+# A request that is made from another one has its keepalive (Fetch §5.4, the constructor, step 12). Firefox forgets it, with and without an init, and keeps it in `clone()`.
+# Chromium 159.0.8154.112, Firefox 162.0.2 and WebKit 27.2, Jan 1 2027.
+
+new Request(new Request('https://a.example/b', { keepalive: true })).keepalive
+
+standard, chromium, webkit:
+true
+firefox:
+false

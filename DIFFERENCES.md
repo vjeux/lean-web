@@ -230,7 +230,7 @@ Each entry gives: the reference and the clause or API, what the reference does, 
 - **The reference**: "extract header list values" returns a list, and the next step asks whether that is a header value, or greater than a number.
 - **Here** ([value-of-a-header-that-is-no-list](docs/spec-issues/value-of-a-header-that-is-no-list.md)): the one value of the list. Both headers can have one only, and with several the list is failure. The corrections are in `spec-data/fetch/2026-12/corrections.txt`, and hold in every profile.
 - **Why**: read as written, no redirect is ever followed.
-- **What runs here today**: these steps by themselves. A whole `fetch("http://localhost/a")` stops in `new Request`, step 3, at "API base URL", which a window here doesn't have yet, and behind that at `ReadableStream`, which nobody has written.
+- **What runs here today**: these steps by themselves. A whole `fetch("http://localhost/a")` stops in "populate request from client", at the navigable of the window, which nobody has written, and behind that at `ReadableStream`.
 - **All three browsers** follow a redirect with one `Location`: run on Dec 31 2026 in Chromium 159.0.8154.112, Firefox 162.0.2 and Playwright's build 2413 of WebKit. With two that are the same all three follow it too, where the text has a failure, and so a network error; the page has the runs.
 - **Approval**: vjeux's rule above, Dec 28 2026; the decisions inbox applied it to the web the same day.
 - **Tests**: `corrections_of_the_web_standards_have_a_page_and_fit`; `locations` and `preflights` in `lean/Run/FetchTest.lean`, which the suite `idl` asks (`held/…`).
@@ -240,8 +240,8 @@ Each entry gives: the reference and the clause or API, what the reference does, 
 - **The reference**: it gives the header value, a byte sequence, to the URL parser, which takes a string. No step says which string is meant.
 - **Here** ([address-of-a-redirect-in-bytes](docs/spec-issues/address-of-a-redirect-in-bytes.md)): a byte up to 0x7F is its character, and one above that is percent-encoded as it is.
 - **Why**: read as written, every redirect stops at the URL parser.
-- **Who does so**: Chromium 159.0.8154.112 and Firefox 162.0.2, run on Dec 31 2026. Playwright's build 2413 of WebKit asks for another address when there is a byte above 0x7F; the page has the runs.
-- **Approval**: vjeux's rule above, Dec 28 2026, as the decisions inbox applied it to the web the same day. Where the three disagree this is the reading of two of them, which is this lane's choice, and nobody has approved it by itself.
+- **Who does so**: web-platform-tests asserts it in five cases, `fetch/api/redirect/redirect-location-escape.tentative.any.js`; Chromium 159.0.8154.112 and Firefox 162.0.2, run on Dec 31 2026 and Jan 1 2027, do it. Playwright's build 2413 of WebKit asks for another address when there is a byte above 0x7F; the page has the runs. The text's own change is open as [whatwg/fetch#883](https://github.com/whatwg/fetch/issues/883).
+- **Approval**: the rule for the web at the top of this page: "the standards profile does what WPT asserts, and follows the text where WPT is silent".
 - **Tests**: `corrections_of_the_web_standards_have_a_page_and_fit`; `locations` in `lean/Run/FetchTest.lean`.
 
 ### An HTTP quoted string ends with its quotation mark (Fetch §2.2, "collect an HTTP quoted string", step 7)

@@ -108,7 +108,7 @@ return ? PipedThrough(stream, decoder)
   Return the result of _stream_, piped through _decoder_.
 set request = new request { [[URL]]: parsedURL }
   Set _request_ to a new request whose URL is _parsedURL_.
-if IsAnEnvironmentSettingsObject(request.[[traversable for user prompts]]) is true and SameOrigin(request.[[traversable for user prompts]].[[origin]], origin) is true then set traversableForUserPrompts = request.[[traversable for user prompts]]
+if IsAnEnvironmentSettingsObject(request.[[traversable for user prompts]]) is true and SameOrigin(request.[[traversable for user prompts]].[[origin]].(), origin) is true then set traversableForUserPrompts = request.[[traversable for user prompts]]
   If _request_'s traversable for user prompts is an environment settings object and its origin is same origin with _origin_, then set _traversableForUserPrompts_ to _request_'s traversable for user prompts.
 set request = new request { [[URL]]: request.[[URL]], [[method]]: request.[[method]], [[header list]]: #copy(request.[[header list]]), [[unsafe-request flag]]: true, [[client]]: thisObject.[[Realm]].[[HostDefined]], [[traversable for user prompts]]: traversableForUserPrompts, [[internal priority]]: request.[[internal priority]], [[origin]]: request.[[origin]], [[referrer]]: request.[[referrer]], [[referrer policy]]: request.[[referrer policy]], [[mode]]: request.[[mode]], [[credentials mode]]: request.[[credentials mode]], [[cache mode]]: request.[[cache mode]], [[redirect mode]]: request.[[redirect mode]], [[integrity metadata]]: request.[[integrity metadata]], [[keepalive]]: request.[[keepalive]], [[reload-navigation flag]]: request.[[reload-navigation flag]], [[history-navigation flag]]: request.[[history-navigation flag]], [[URL list]]: #copy(request.[[URL list]]), [[initiator type]]: "fetch" }
   Set _request_ to a new request, with { URL → _request_'s URL ⁏ method → _request_'s method ⁏ header list → A copy of _request_'s header list ⁏ unsafe-request flag → Set ⁏ client → This's relevant settings object ⁏ traversable for user prompts → _traversableForUserPrompts_ ⁏ internal priority → _request_'s internal priority ⁏ origin → _request_'s origin ⁏ referrer → _request_'s referrer ⁏ referrer policy → _request_'s referrer policy ⁏ mode → _request_'s mode ⁏ credentials mode → _request_'s credentials mode ⁏ cache mode → _request_'s cache mode ⁏ redirect mode → _request_'s redirect mode ⁏ integrity metadata → _request_'s integrity metadata ⁏ keepalive → _request_'s keepalive ⁏ reload-navigation flag → _request_'s reload-navigation flag ⁏ history-navigation flag → _request_'s history-navigation flag ⁏ URL list → A clone of _request_'s URL list ⁏ initiator type → *"fetch"* }.
@@ -132,7 +132,7 @@ set thisObject.[[response]] = new response { }
   Set this's response to a new response.
 set thisObject.[[headers]] = AHeadersObjectWith(thisObject.[[response]].[[header list]], "response", thisObject.[[Realm]])
   Set this's headers to a new `Headers` object with this's relevant realm, whose header list is this's response's header list and guard is *"response"*.
-let parsedURL = URLParser(url, TheCurrentSettingsObject().[[API base URL]])
+let parsedURL = URLParser(url, TheCurrentSettingsObject().[[API base URL]].())
   Let _parsedURL_ be the result of parsing _url_ with current settings object's API base URL.
 let responseObject = CreateAResponseObject(new response { }, "immutable", #currentRealm())
   Let _responseObject_ be the result of creating a `Response` object, given a new response, *"immutable"*, and the current realm.

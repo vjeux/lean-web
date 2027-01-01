@@ -2,7 +2,7 @@ clause concept-url-origin: The origin of a URL _url_ is the origin returned by r
 
   operation OriginOfURL(url)
     if url.[[scheme]] is "blob" then
-      if url.[[blob URL entry]] is not null then return url.[[blob URL entry]].[[environment]].[[origin]]
+      if url.[[blob URL entry]] is not null then return url.[[blob URL entry]].[[environment]].[[origin]].()
       let pathURL = BasicURLParser(URLPathSerializer(url))
       if pathURL is ~failure~ then return opaque origin {  }
       if pathURL.[[scheme]] is one of ("http", "https", "file") then return OriginOfURL(pathURL)

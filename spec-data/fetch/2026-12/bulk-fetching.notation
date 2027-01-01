@@ -7,14 +7,14 @@ clause concept-fetch-suspend: The user agent may be asked to suspend the ongoing
     perform PopulateRequestFromClient(request)
     if request.[[client]] is not null then
       set taskDestination = GlobalObjectOf(request.[[client]])
-      set crossOriginIsolatedCapability = request.[[client]].[[cross-origin isolated capability]]
+      set crossOriginIsolatedCapability = request.[[client]].[[cross-origin isolated capability]].()
     if useParallelQueue is present and useParallelQueue is true then set taskDestination = StartANewParallelQueue()
     let now = CoarsenedSharedCurrentTime(crossOriginIsolatedCapability); let timingInfo = new fetch timing info { [[start time]]: now, [[post-redirect start time]]: now, [[render-blocking]]: request.[[render-blocking]] }
     let fetchParams = new fetch params { [[request]]: request, [[timing info]]: timingInfo, [[task destination]]: taskDestination, [[cross-origin isolated capability]]: crossOriginIsolatedCapability }; if processRequestBodyChunkLength is present then set fetchParams.[[process request body chunk length]] = processRequestBodyChunkLength; if processRequestEndOfBody is present then set fetchParams.[[process request end-of-body]] = processRequestEndOfBody; if processEarlyHintsResponse is present then set fetchParams.[[process early hints response]] = processEarlyHintsResponse; if processResponse is present then set fetchParams.[[process response]] = processResponse; if processResponseConsumeBody is present then set fetchParams.[[process response consume body]] = processResponseConsumeBody; if processResponseEndOfBody is present then set fetchParams.[[process response end-of-body]] = processResponseEndOfBody
     if request.[[body]] is a byte sequence then set request.[[body]] = ByteSequenceAsABody(request.[[body]])
     perform WebDriverBiDiCloneNetworkRequestBody(request)
     if IsAnHTTPSScheme(request.[[URL]].[[scheme]]) is true and request.[[mode]] is one of ("same-origin", "cors", "no-cors") and request.[[client]] is not null and GlobalObjectOf(request.[[client]]) is an Object with slot [[Window]] and request.[[method]] is `GET` and (request.[[unsafe-request flag]] is false or #isEmpty(request.[[header list]])) then
-      assert SameOrigin(request.[[origin]], request.[[client]].[[origin]]) is true
+      assert SameOrigin(request.[[origin]], request.[[client]].[[origin]].()) is true
       let onPreloadedResponseAvailable = steps(given response: set fetchParams.[[preloaded response candidate]] = response)
       let foundPreloadedResource = ConsumeAPreloadedResource(request.[[client]], request.[[URL]], request.[[destination]], request.[[mode]], request.[[credentials mode]], request.[[integrity metadata]], onPreloadedResponseAvailable)
       if foundPreloadedResource is true and fetchParams.[[preloaded response candidate]] is null then set fetchParams.[[preloaded response candidate]] = "pending"
@@ -56,7 +56,7 @@ clause populate-request-from-client: To populate request from client given _requ
         if global is an Object with slot [[Window]] and Navigable(global) is not null then set request.[[traversable for user prompts]] = TraversableNavigable(Navigable(global))
     if request.[[origin]] is "client" then
       assert request.[[client]] is not null
-      set request.[[origin]] = request.[[client]].[[origin]]
+      set request.[[origin]] = request.[[client]].[[origin]].()
     if request.[[policy container]] is "client" then
-      if request.[[client]] is not null then set request.[[policy container]] = CloneAPolicyContainer(request.[[client]].[[policy container]])
+      if request.[[client]] is not null then set request.[[policy container]] = CloneAPolicyContainer(request.[[client]].[[policy container]].())
       else set request.[[policy container]] = new policy container { }

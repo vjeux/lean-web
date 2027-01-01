@@ -31,7 +31,7 @@ clause dom-response: The `new` `Response`(_body_, _init_) constructor steps are:
 clause dom-response-redirect: The static `redirect`(_url_, _status_) method steps are:
 
   operation static Response.redirect(url, status)
-    let parsedURL = URLParser(url, TheCurrentSettingsObject().[[API base URL]])
+    let parsedURL = URLParser(url, TheCurrentSettingsObject().[[API base URL]].())
     if parsedURL is ~failure~ then throw TypeError
     if IsARedirectStatus(status) is false then throw RangeError
     let responseObject = CreateAResponseObject(new response { }, "immutable", #currentRealm())

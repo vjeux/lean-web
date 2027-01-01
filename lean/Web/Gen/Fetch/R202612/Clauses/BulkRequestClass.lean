@@ -38,7 +38,9 @@ def «new Request» : Alg :=
         .let_ 0x01 n%"request" (.lit .null),
         .let_ 0x02 n%"fallbackMode" (.lit .null),
         .let_ 0x03 n%"baseURL"
-          (.field (.field (.field (.var n%"thisObject") n%"Realm") n%"HostDefined") n%"API base URL"),
+          (.apply
+            (.field (.field (.field (.var n%"thisObject") n%"Realm") n%"HostDefined")
+              n%"API base URL") []),
         .let_ 0x04 n%"signal" (.lit .null),
         .if_ 0x05 (.isA (.var n%"input") .string)
           [
@@ -56,7 +58,8 @@ def «new Request» : Alg :=
             .set 0x0602 (.var n%"request") (.field (.var n%"input") n%"request"),
             .set 0x0603 (.var n%"signal") (.field (.var n%"input") n%"signal")],
         .let_ 0x07 n%"origin"
-          (.field (.field (.field (.var n%"thisObject") n%"Realm") n%"HostDefined") n%"origin"),
+          (.apply
+            (.field (.field (.field (.var n%"thisObject") n%"Realm") n%"HostDefined") n%"origin") []),
         .let_ 0x08 n%"traversableForUserPrompts" (.lit (.string u%"client")),
         .if_ 0x09
           (.and
@@ -67,7 +70,9 @@ def «new Request» : Alg :=
               .is
                 (.call n%"SameOrigin"
                   [
-                    .field (.field (.var n%"request") n%"traversable for user prompts") n%"origin",
+                    .apply
+                      (.field (.field (.var n%"request") n%"traversable for user prompts")
+                        n%"origin") [],
                     .var n%"origin"]) (.lit (.bool true))])
           [
             .set 0x0900 (.var n%"traversableForUserPrompts")

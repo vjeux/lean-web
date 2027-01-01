@@ -4,7 +4,7 @@ The web platform. `Gen/` has the algorithms of the standards, generated from the
 
 ## Use it from Lean
 
-**No page runs yet.** The web's standards are being written one by one, each whole before the next. The Infra Standard, which all others are written with, Web IDL, URL, Encoding, DOM and Fetch are on this page or in [Run](../Run/README.md). Fetch asks a host for the network, and Streams, HTML and others for what they define: a program that comes to one of these stops and names it. **No `fetch()` gets through yet**: a window here has no address, the body of every answer is a `ReadableStream`, which nobody has written, and there is no network. Single operations run, such as those for headers, redirects, CORS and preflights ([FetchTest.lean](../Run/FetchTest.lean)).
+**No page runs yet.** The web's standards are being written one by one, each whole before the next. The Infra Standard, which all others are written with, Web IDL, URL, Encoding, DOM and Fetch are on this page or in [Run](../Run/README.md). Fetch asks a host for the network, and Streams, HTML and others for what they define: a program that comes to one of these stops and names it. **No `fetch()` gets through yet**: the body of every answer is a `ReadableStream`, which nobody has written, and there is no network. `Request`, `Response` and `Headers` work in a page of `http://localhost/`, as far as they need no body ([FetchTest.lean](../Run/FetchTest.lean)).
 
 **Run an algorithm of the Infra Standard.** `gives` runs the steps that the standard has for a definition, on values that are written as the standard writes them: `.s` is a string, `.bs` a byte sequence, `.xs` a list, `.e` a value such as failure.
 

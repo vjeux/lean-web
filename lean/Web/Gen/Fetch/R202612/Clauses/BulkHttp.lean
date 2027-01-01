@@ -1248,7 +1248,8 @@ def «CrossOriginEmbedderPolicyAllowsCredentials» : Alg :=
           (.not
             (.is
               (.field
-                (.field (.field (.field (.var n%"request") n%"client") n%"policy container")
+                (.field
+                  (.apply (.field (.field (.var n%"request") n%"client") n%"policy container") [])
                   n%"embedder policy") n%"value") (.lit (.string u%"credentialless"))))
           [.return_ 0x0400 (.lit (.bool true))] [],
         .if_ 0x05

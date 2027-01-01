@@ -323,7 +323,7 @@ clause cross-origin-embedder-policy-allows-credentials: To check if Cross-Origin
     assert request.[[origin]] is not "client"
     if request.[[mode]] is not "no-cors" then return true
     if request.[[client]] is null then return true
-    if request.[[client]].[[policy container]].[[embedder policy]].[[value]] is not "credentialless" then return true
+    if request.[[client]].[[policy container]].().[[embedder policy]].[[value]] is not "credentialless" then return true
     if SameOrigin(request.[[origin]], OriginOfURL(CurrentURL(request))) is true and RedirectTaint(request) is "same-origin" then return true
     return false
 

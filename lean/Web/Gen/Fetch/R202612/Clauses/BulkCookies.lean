@@ -116,7 +116,8 @@ def «DetermineTheSameSiteMode» : Alg :=
               .is (.field (.var n%"request") n%"destination") (.lit (.string u%"document"))])
           [.return_ 0x0300 (.lit (.string u%"lax-or-less"))] [],
         .if_ 0x04
-          (.is (.field (.field (.var n%"request") n%"client") n%"has cross-site ancestor")
+          (.is
+            (.apply (.field (.field (.var n%"request") n%"client") n%"has cross-site ancestor") [])
             (.lit (.bool true))) [.return_ 0x0400 (.lit (.string u%"unset-or-less"))] [],
         .if_ 0x05 (.is (.call n%"RedirectTaint" [.var n%"request"]) (.lit (.string u%"cross-site")))
           [.return_ 0x0500 (.lit (.string u%"unset-or-less"))] [],

@@ -1,0 +1,10 @@
+# not yet: firefox
+# `duplex` of a RequestInit can only be *"half"* (Fetch §5.4), and another string is a TypeError (Web IDL §3.2.18). Firefox has no such member and doesn't look at it. Chromium 159.0.8154.112,
+# Firefox 162.0.2 and WebKit 27.2, Jan 1 2027.
+
+new Request('https://a.example/b', { duplex: 'full' }).url
+
+standard, chromium, webkit:
+throws TypeError
+firefox:
+"https://a.example/b"

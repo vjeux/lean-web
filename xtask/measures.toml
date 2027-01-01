@@ -94,7 +94,7 @@ lean = ["Unicode.Idna"]
 lean = ["Web"]
 
 [webidl.suites]
-"idl" = "1,284 names of the globals of three browsers, 986 of a window and 298 of a worker, each with every property, function and prototype that stands there, 275 expressions and five cases by profile: for the interfaces that the texts here declare"
+"idl" = "1,284 names of the globals of three browsers, 986 of a window and 298 of a worker, each with every property, function and prototype that stands there, 348 expressions and 15 cases by profile: for the interfaces that the texts here declare"
 "wpt/webidl" = "49 files of WPT's `webidl`"
 "wpt/idlharness" = "10 files, WPT's `idlharness` tests, over all 364 files of `interfaces`"
 

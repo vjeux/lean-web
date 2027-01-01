@@ -31,11 +31,12 @@ const STANDARD: &str = "standard";
 /// What no browser is asked, and has to be so of a realm: the names in `Run.InterfacesTest` and `Run.FetchTest`. The program refuses one that they don't have.
 /// spec 013 FR5, spec 016 FR5: the functions that only a table of WebAssembly refers to; spec 020 FR1, spec 002 FR1: what DOM and Fetch were corrected for, and Fetch's own tables; spec 020 FR1: headers and
 /// responses that a script makes.
-const HELD: [&str; 18] = [
+const HELD: [&str; 19] = [
     "a_page_keeps_the_functions_of_a_table",
     "names_of_attributes_in_a_processing_instruction",
     "equal_nodes",
     "headers_and_responses",
+    "a_page_has_an_address",
     "walkers_and_imports",
     "a_listener_that_throws_is_told",
     "a_fired_event_has_its_attributes",

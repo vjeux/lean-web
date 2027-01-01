@@ -115,3 +115,8 @@ concept-settings-object-global: operation GlobalObjectOf(settingsObject)
 environment-settings-object's-realm: operation RealmOf(settingsObject)
 event-loop: field event loop
 realm-execution-context: called realm execution context
+api-base-url: called API base URL
+concept-settings-object-origin: called origin
+concept-settings-object-has-cross-site-ancestor: called has cross-site ancestor
+concept-settings-object-policy-container: called policy container
+concept-settings-object-cross-origin-isolated-capability: called cross-origin isolated capability

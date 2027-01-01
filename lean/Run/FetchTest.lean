@@ -152,8 +152,8 @@ def preflight (R : Ready) (live : Live) (own : List (Name × V)) (answer : List 
   return (!fields.any fun (name, value) => Nat.beq name n%"type" && same value (str "error"), live)
 
 /-- spec 020 FR1, spec 002 FR7 (Fetch §4.8, steps 8.4 to 8.15; §4.9): what an answer to a preflight allows. One that has none of the headers allows a safe method and no header of its own. Without credentials `*` is everything but
-`Authorization`; with them it is a name. What has been allowed is in the cache of the next one. The browsers do the same for each row without credentials, but for `Authorization` with `*`: Chromium 159.0.8154.112, Firefox 162.0.2
-and WebKit 2413 all send it (Jan 1 2027), which gets its row in `docs/disagreements.md` with a case, once a page here can fetch. -/
+`Authorization`; with them it is a name. What has been allowed is in the cache of the next one. Chromium 159.0.8154.112, Firefox 162.0.2 and WebKit 2413 do the same in eight requests without credentials (Jan 1 2027), and differ in a
+ninth: all three send `Authorization` where the answer has `*`, which gets its row in `docs/disagreements.md` with a case, once a page here can fetch. -/
 def preflights (R : Ready) : Bool := inAWindow R [network, serialized] fun R live =>
   let method (name mode : String) : List (Name × V) := [(n%"method", bytes name), (n%"credentials mode", str mode)]
   let asks (name mode : String) : List (Name × V) := [(n%"header list", .xs [header name "1"]), (n%"credentials mode", str mode)]
@@ -187,8 +187,10 @@ def overridden_fetches (R : Ready) : Bool := inAWindow R [network, serialized] f
 
 /-- spec 020 FR1, spec 002 FR7 (Fetch §3.1, “determine the same-site mode”; §4.6, “create an authentication entry”; §4.12, the total request length): a request with cookies has any method; the entry has the name and the password of
 the address without their percent-encoding; and a request counts as Chromium counts it, 12 for a referrer that nobody has said. -/
-def what_requests_have (R : Ready) : Bool := inAWindow R [] fun R live =>
-  let client (isAcross : V) : Name × V := (n%"client", .r n%"environment" [(n%"has cross-site ancestor", isAcross)])
+def what_requests_have (R : Ready) : Bool :=
+  let says (id : Name) (b : Bool) : Alg := standIn id [] [.return_ 1 (.lit (.bool b))]
+  inAWindow R [says n%"it is so" true, says n%"it is not so" false] fun R live =>
+  let client (isAcross : Name) : Name × V := (n%"client", .r n%"environment settings object" [(n%"has cross-site ancestor", .f isAcross)])
   let siteOf (own : List (Name × V)) (gives : String) : AlgId × List V × V := (n%"DetermineTheSameSiteMode", [request own], str gives)
   let lengthOf (own : List (Name × V)) (gives : Int) : AlgId × List V × V := (n%"TotalRequestLength", [request ((n%"URL", url (str "fragment")) :: own)], .n gives)
   let named : V := .r n%"URL" [(n%"scheme", str "https"), (n%"username", str "a%20b"), (n%"password", str "%C3%A9"), (n%"host", str "b.example"), (n%"port", .null), (n%"path", .xs [])]
@@ -196,7 +198,8 @@ def what_requests_have (R : Ready) : Bool := inAWindow R [] fun R live =>
     let (_, _, live) ← run R live n%"CreateAnAuthenticationEntry" [request [(n%"URL list", .xs [named])], str "a realm"]
     let (.xs [.r _ fields], _) ← run R live n%"TheAuthenticationEntries" [] | none
     return [(n%"username", "a b"), (n%"password", "é"), (n%"realm", "a realm")].all fun (name, value) => (fields.lookup name).any (same · (str value))
-  agree R live [siteOf [(n%"method", bytes "PUT"), client F] "strict-or-less", siteOf [(n%"destination", str "document"), client F] "lax-or-less", siteOf [client F] "strict-or-less", siteOf [client T] "unset-or-less",
+  agree R live [siteOf [(n%"method", bytes "PUT"), client n%"it is not so"] "strict-or-less", siteOf [(n%"destination", str "document"), client n%"it is not so"] "lax-or-less",
+    siteOf [client n%"it is not so"] "strict-or-less", siteOf [client n%"it is so"] "unset-or-less",
     lengthOf [] 33, lengthOf [(n%"referrer", str "no-referrer")] 21, lengthOf [(n%"referrer", url)] 42, lengthOf [(n%"header list", .xs [header "x-ab" "cde"])] 40, lengthOf [(n%"body", .r n%"body" [(n%"length", .n 5)])] 38] &&
     entry == some true
 

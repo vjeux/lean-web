@@ -600,3 +600,157 @@ let this1; new WebAssembly.Instance(new WebAssembly.Module(Uint8Array.of(0, 97, 
   true
 let this2; new WebAssembly.Instance(new WebAssembly.Module(Uint8Array.of(0, 97, 115, 109, 1, 0, 0, 0, 1, 4, 1, 96, 0, 0, 2, 7, 1, 1, 109, 1, 102, 0, 0, 3, 2, 1, 0, 7, 5, 1, 1, 103, 0, 1, 10, 6, 1, 4, 0, 16, 0, 11)), { m: { f: function () { 'use strict'; this2 = [this]; } } }).exports.g(); this2[0]
   undefined
+
+# Headers, responses without a body and requests (Fetch §5.1, §5.4, §5.5). What needs a body, a network or the text of MIME types is not here yet.
+
+# headers
+(() => { const h = new Headers({ 'Content-Type': 'a', b: '1' }); h.append('B', ' 2 '); return JSON.stringify([...h]); })()
+  "[[\"b\",\"1, 2\"],[\"content-type\",\"a\"]]"
+(() => { const h = new Headers([['a', '1'], ['a', '2'], ['Set-Cookie', 'x'], ['set-cookie', 'y']]); return JSON.stringify([h.get('A'), h.getSetCookie(), h.has('q'), h.get('q'), [...h.keys()], [...h.values()]]); })()
+  "[\"1, 2\",[\"x\",\"y\"],false,null,[\"a\",\"set-cookie\",\"set-cookie\"],[\"1, 2\",\"x\",\"y\"]]"
+new Headers({ 'a b': '1' })
+  throws TypeError
+new Headers({ '': '1' })
+  throws TypeError
+new Headers({ a: '1\u0000' })
+  throws TypeError
+new Headers({ a: '1\n2' })
+  throws TypeError
+new Headers({ a: '\t\r\n 1 \n' }).get('a')
+  "1"
+new Headers({ a: '\u0100' })
+  throws TypeError
+new Headers({ a: 'é\u00ff' }).get('a')
+  "éÿ"
+new Headers({ a: '\u000b1' }).get('a')
+  "\u000b1"
+(() => { const h = new Headers({ a: '1', b: '2' }); h.delete('A'); h.delete('c'); return JSON.stringify([...h]); })()
+  "[[\"b\",\"2\"]]"
+new Headers({ a: '1' }).delete('a:')
+  throws TypeError
+new Headers({ a: '1' }).get('a ')
+  throws TypeError
+new Headers({ a: '1' }).has('')
+  throws TypeError
+(() => { const h = new Headers({ a: '1' }); h.append('a', '2'); h.append('b', '0'); h.set('A', ' 3'); return JSON.stringify([...h]); })()
+  "[[\"a\",\"3\"],[\"b\",\"0\"]]"
+JSON.stringify([...new Headers(new Headers({ a: '1' }))])
+  "[[\"a\",\"1\"]]"
+new Headers('a')
+  throws TypeError
+new Headers(null)
+  throws TypeError
+new Headers([['a', 'b', 'c']])
+  throws TypeError
+JSON.stringify([...new Headers(new Map([['x', '1']]))])
+  "[[\"x\",\"1\"]]"
+(() => { const h = new Headers([['a', '1'], ['b', '2'], ['c', '3']]), seen = []; for (const [name] of h) { seen.push(name); if (name === 'a') h.delete('b'); } return seen.join(); })()
+  "a,c"
+(() => { const h = new Headers({ b: '1', a: '2' }), seen = []; h.forEach((value, name, all) => seen.push(name + value + (all === h))); return seen.join(); })()
+  "a2true,b1true"
+
+# responses
+(() => { const r = Response.error(); return JSON.stringify([r.type, r.status, r.ok, r.statusText, r.url, r.redirected, r.body, [...r.headers]]); })()
+  "[\"error\",0,false,\"\",\"\",false,null,[]]"
+Response.error().headers.append('a', 'b')
+  throws TypeError
+(() => { const r = Response.redirect('https://a.example/b?q', 307); return JSON.stringify([r.status, r.headers.get('location'), r.type, r.redirected]); })()
+  "[307,\"https://a.example/b?q\",\"default\",false]"
+Response.redirect('https://a.example/b').status
+  302
+Response.redirect('https://a.example/b', 200)
+  throws RangeError
+Response.redirect('http://:')
+  throws TypeError
+Response.redirect('https://a.example/b').headers.set('a', 'b')
+  throws TypeError
+(() => { const r = new Response(null, { status: 204, statusText: 'x', headers: { a: 'b' } }); return JSON.stringify([r.status, r.statusText, r.ok, r.type, r.url, r.redirected, r.body, r.bodyUsed, [...r.headers]]); })()
+  "[204,\"x\",true,\"default\",\"\",false,null,false,[[\"a\",\"b\"]]]"
+(() => { const r = new Response(); return JSON.stringify([r.status, r.statusText, r.ok, r.type, r.body, [...r.headers]]); })()
+  "[200,\"\",true,\"default\",null,[]]"
+new Response(null, { status: 199 })
+  throws RangeError
+new Response(null, { status: 600 })
+  throws RangeError
+new Response(null, { status: 599 }).ok
+  false
+new Response(null, { statusText: '\n' })
+  throws TypeError
+new Response(null, { statusText: '\u0100' })
+  throws TypeError
+JSON.stringify([...new Response(null, { headers: { 'Set-Cookie': 'a', b: 'c' } }).headers])
+  "[[\"b\",\"c\"]]"
+(() => { const r = new Response(null, { status: 201, headers: { a: 'b' } }), s = r.clone(); s.headers.append('a', 'c'); return JSON.stringify([s.status, [...r.headers], [...s.headers]]); })()
+  "[201,[[\"a\",\"b\"]],[[\"a\",\"b, c\"]]]"
+(() => { const s = Response.error().clone(); return s.type + s.status; })()
+  "error0"
+
+# requests
+(() => { const r = new Request('https://a.example/b#c', { method: 'post', headers: { a: 'b' }, cache: 'no-store' }); return JSON.stringify([r.method, r.url, r.mode, r.credentials, r.cache, r.redirect, r.referrer, r.referrerPolicy, r.integrity, r.keepalive, r.destination, r.bodyUsed, [...r.headers]]); })()
+  "[\"POST\",\"https://a.example/b#c\",\"cors\",\"same-origin\",\"no-store\",\"follow\",\"about:client\",\"\",\"\",false,\"\",false,[[\"a\",\"b\"]]]"
+new Request('https://a.example/b', { body: 'a' })
+  throws TypeError
+new Request('https://a.example/b', { method: 'HEAD', body: 'a' })
+  throws TypeError
+new Request('https://a.example/b', { method: 'a b' })
+  throws TypeError
+new Request('https://a.example/b', { method: '' })
+  throws TypeError
+new Request('https://a.example/b', { method: 'trace' })
+  throws TypeError
+new Request('https://a.example/b', { method: 'CONNECT' })
+  throws TypeError
+['patch', 'delete', 'x', 'Put'].map((method) => new Request('https://a.example/b', { method }).method).join()
+  "patch,DELETE,x,PUT"
+new Request('https://a:b@a.example/')
+  throws TypeError
+new Request('http://:')
+  throws TypeError
+new Request('https://a.example/b', { mode: 'navigate' })
+  throws TypeError
+new Request('https://a.example/b', { mode: 'a' })
+  throws TypeError
+new Request('https://a.example/b', { cache: 'only-if-cached' })
+  throws TypeError
+new Request('https://a.example/b', { cache: 'only-if-cached', mode: 'same-origin' }).cache
+  "only-if-cached"
+new Request('https://a.example/b', { window: null }).mode
+  "cors"
+(() => { const r = new Request('https://a.example/b', { method: 'PUT', headers: { a: 'b' } }), s = new Request(r); s.headers.append('a', 'c'); return JSON.stringify([s.method, [...s.headers], [...r.headers]]); })()
+  "[\"PUT\",[[\"a\",\"b, c\"]],[[\"a\",\"b\"]]]"
+new Request('https://a.example/b', { mode: 'no-cors', method: 'PUT' })
+  throws TypeError
+new Request('https://a.example/b', { mode: 'no-cors', headers: { accept: 'a'.repeat(129), 'accept-language': 'a'.repeat(128) } }).headers.has('accept')
+  false
+(() => { const r = new Request('https://a.example/b', { mode: 'no-cors' }); r.headers.append('accept', 'a'.repeat(100)); r.headers.append('accept', 'b'.repeat(100)); return r.headers.get('accept').length; })()
+  100
+JSON.stringify([...new Request('https://a.example/b', { headers: { host: 'b', 'sec-a': 'c', 'proxy-a': 'e', ok: 'd', Cookie: 'f', DNT: 'g', 'set-cookie': 'h', 'x-http-method-override': 'TRACE', 'x-method-override': 'GET' } }).headers])
+  "[[\"ok\",\"d\"],[\"x-method-override\",\"GET\"]]"
+(() => { const c = new AbortController(), r = new Request('https://a.example/b', { signal: c.signal }); c.abort(); return [r.signal.aborted, r.signal === c.signal, r.signal instanceof AbortSignal].join(); })()
+  "true,false,true"
+new Request('https://a.example/b', { signal: null }).signal.aborted
+  false
+(() => { const r = new Request('https://a.example/b', { method: 'DELETE', headers: { a: 'b' } }), s = r.clone(); return JSON.stringify([s.method, s.headers === r.headers, [...s.headers], s.url]); })()
+  "[\"DELETE\",false,[[\"a\",\"b\"]],\"https://a.example/b\"]"
+['', 'about:client', 'https://b.example/'].map((referrer) => new Request('https://a.example/b', { referrer }).referrer).join()
+  ",about:client,about:client"
+new Request('https://a.example/b', { referrer: 'http://:' })
+  throws TypeError
+[new Request('https://a.example/b', { redirect: 'error' }).redirect, new Request('https://a.example/b', { credentials: 'omit' }).credentials].join()
+  "error,omit"
+new Request('https://a.example/b', { priority: 'high' }).mode
+  "cors"
+new Request('https://a.example/b', { priority: 'a' })
+  throws TypeError
+new Request('https://a.example/b', { headers: 'a' })
+  throws TypeError
+
+# What a page's own address gives (HTML §8.1.3.1: the API base URL and the origin of its settings object).
+
+# addresses
+new URL(new Request('/a/b?c').url).pathname
+  "/a/b"
+new URL(Response.redirect('/a').headers.get('location')).pathname
+  "/a"
+new URL(new Request('/a', { referrer: '/b' }).referrer).pathname
+  "/b"

@@ -16,7 +16,7 @@ Places where a standard contradicts itself, stops a run, or does not say what it
 
 | Page | Clause (of ES2026, unless it says otherwise) | What it is | What runs | Upstream |
 |---|---|---|---|---|
-| [address-of-a-redirect-in-bytes](address-of-a-redirect-in-bytes.md) | Fetch §2.2.6, the location URL of a response, step 3, beside URL §4.4 | The URL parser gets the bytes of `Location`, and wants a string | corrected: each byte above 0x7F percent-encoded, as two of three browsers do | not searched yet |
+| [address-of-a-redirect-in-bytes](address-of-a-redirect-in-bytes.md) | Fetch §2.2.6, the location URL of a response, step 3, beside URL §4.4 | The URL parser gets the bytes of `Location`, and wants a string | corrected: each byte above 0x7F percent-encoded, as web-platform-tests asserts and two of three browsers do | reported, open ([whatwg/fetch#883](https://github.com/whatwg/fetch/issues/883)) |
 | [aead-gcm-longest-plaintext](aead-gcm-longest-plaintext.md) | RFC 5116 §5.1, §5.2, beside SP 800-38D, 5.2.1.1 | The longest plaintext has an octet more than AES-GCM's counter reaches | the limit of SP 800-38D | erratum 5219, reported |
 | [accumulation-of-filters](accumulation-of-filters.md) | Filter Effects 1 §14.3 | Of two accumulated filters only the second one is left, and browsers add them | they are added, as all browsers do | not searched yet |
 | [annex-b-modifier-errors](annex-b-modifier-errors.md) | §22.2.1.1, §B.1.2 | The early errors for modifiers in a group are missing for Annex B's patterns | the same rules for those | not reported |

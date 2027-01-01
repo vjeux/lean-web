@@ -39,13 +39,26 @@ def requiresGlobalThis : Alg := operation n%"HostRequiresGlobalThis" [n%"realm"]
 
 def text (s : Utf16) : Expr := .lit (.string s)
 
-/-- The environment settings object of a realm here, as far as steps ask for it (HTML §8.1.3.1). It is that of a page of `http://localhost/`: a secure context without isolation, whose objects every realm of the
-shell may use, since all have this origin. Its realm execution context is the one in which the realm was made. -/
-def newSettings : Expr := .record n%"environment settings object" [n%"realm execution context", n%"origin", n%"cross-origin isolated capability", n%"top-level creation URL"] [
-  .closure false [] [n%"context"] [.return_ 1 (var n%"context")],
-  .closure false [] [] [.return_ 1 (.record n%"tuple origin" [n%"scheme", n%"host", n%"port", n%"domain"] [text u%"http", text u%"localhost", .lit .null, .lit .null])],
-  .lit (.algorithm n%"Idl.IsNotIsolated"),
-  .call n%"URLParser" [text u%"http://localhost/"]]
+/-- The embedder policy of a page that says nothing: “A value, which is an embedder policy value, initially *"unsafe-none"*” (HTML §7.1.4). -/
+def newEmbedderPolicy : Expr := .record n%"embedder policy" [n%"value", n%"reporting endpoint", n%"report-only value", n%"report-only reporting endpoint"] [text u%"unsafe-none", text u%"", text u%"unsafe-none", text u%""]
+
+/-- A new policy container (HTML §7.1.7), as far as steps ask for it. Its referrer policy is “initially the default referrer policy”, which Referrer Policy §3 gives. -/
+def newPolicyContainer : Alg := operation n%"a new policy container" [n%"given"] [
+  .return_ 1 (.record n%"policy container" [n%"CSP list", n%"embedder policy", n%"referrer policy"] [.list [], newEmbedderPolicy, text u%"strict-origin-when-cross-origin"])]
+
+/-- What gives the address of the shell's page, and its origin. -/
+def address : Expr := .call n%"URLParser" [text u%"http://localhost/"]
+def origin : Expr := .record n%"tuple origin" [n%"scheme", n%"host", n%"port", n%"domain"] [text u%"http", text u%"localhost", .lit .null, .lit .null]
+
+/-- An algorithm that gives what an expression says, with what it knows from here. -/
+def gives (e : Expr) (captures : List Name := []) : Expr := .closure false [] captures [.return_ 1 e]
+
+/-- The environment settings object of a realm here, as far as steps ask for it (HTML §8.1.3.1, §8.1.3.4). It is that of a page of `http://localhost/`: a secure context without isolation, whose objects every realm of
+the shell may use, since all have this origin. Its realm execution context is the one in which the realm was made. What HTML gives as an algorithm is a closure here, and what an environment has by itself is a value. -/
+def newSettings : Expr :=
+  .record n%"environment settings object"
+    [n%"realm execution context", n%"API base URL", n%"origin", n%"has cross-site ancestor", n%"policy container", n%"cross-origin isolated capability", n%"creation URL", n%"top-level creation URL", n%"top-level origin"]
+    [gives (var n%"context") [n%"context"], gives address, gives origin, gives (.lit (.bool false)), gives (var n%"policies") [n%"policies"], .lit (.algorithm n%"Idl.IsNotIsolated"), address, address, origin]
 
 def isNotIsolated : Alg := operation n%"Idl.IsNotIsolated" [] [.return_ 1 (.lit (.bool false))]
 
@@ -53,12 +66,13 @@ def isNotIsolated : Alg := operation n%"Idl.IsNotIsolated" [] [.return_ 1 (.lit 
 its intrinsics. The steps for that ask which interfaces are exposed in the realm, and that asks for its global object, so an object of the interface that has no property yet is it until then. -/
 def createGlobalObject : Alg := operation n%"HostCreateGlobalObject" [n%"realm"] [
   .let_ 1 n%"context" running,
-  .set 2 (.field (var n%"realm") n%"HostDefined") newSettings,
-  .let_ 3 n%"interface" (.call n%"TheInterface" [.call n%"Idl.TheGlobal" []]),
-  .let_ 4 n%"before" (.call n%"MakeBasicObject" [.list [.lit (.field n%"Prototype"), .lit (.field n%"Extensible"), .lit (.field n%"PrimaryInterface"), .lit (.field n%"Realm")]]),
-  .set 5 (.field (var n%"before") n%"PrimaryInterface") (var n%"interface"),
-  .set 6 (.field (var n%"realm") n%"GlobalObject") (var n%"before"),
-  .return_ 7 (.call n%"NewObjectImplementing" [var n%"interface", var n%"realm"])]
+  .let_ 2 n%"policies" (.call n%"a new policy container" [.record n%"Record" [] []]),
+  .set 3 (.field (var n%"realm") n%"HostDefined") newSettings,
+  .let_ 4 n%"interface" (.call n%"TheInterface" [.call n%"Idl.TheGlobal" []]),
+  .let_ 5 n%"before" (.call n%"MakeBasicObject" [.list [.lit (.field n%"Prototype"), .lit (.field n%"Extensible"), .lit (.field n%"PrimaryInterface"), .lit (.field n%"Realm")]]),
+  .set 6 (.field (var n%"before") n%"PrimaryInterface") (var n%"interface"),
+  .set 7 (.field (var n%"realm") n%"GlobalObject") (var n%"before"),
+  .return_ 8 (.call n%"NewObjectImplementing" [var n%"interface", var n%"realm"])]
 
 /-- The first state of a window here. Its document is made a little later (`defineGlobalProperties`), for that needs the realm's global object. It runs where a text declares both interfaces. -/
 def beginWindow : Alg := operation n%"initial Window of the shell" [n%"object"] [.set 1 (.field (var n%"object") n%"associated Document") (.lit .null), .return_ 2 unused]
@@ -237,8 +251,11 @@ def setAnEventHandler : Alg := operation n%"SetAnEventHandlerIDLAttribute" [n%"t
   .return_ 10 unused]
 
 /-- What no program of a text declares yet, and the host of a page does: values that are unique, and the queue of microtasks. High Resolution Time (§4), which nobody has written yet: here everything happens at the
-time origin. And Secure Contexts (§3.2): `localhost` is potentially trustworthy, and nothing else is asked about here. -/
+time origin. Secure Contexts (§3.2): `localhost` is potentially trustworthy, and nothing else is asked about here. And Web Cryptography's random UUIDs (§10.1.2), of which Fetch gives one to each request for
+WebDriver, which nobody drives the shell by: they only differ from each other. -/
 def ofLater : List Alg := [
+  newPolicyContainer,
+  operation n%"GenerateARandomUUID" [] [.return_ 1 (.call n%"SerializedInteger" [.call n%"NewUniqueInternalValue" []])],
   -- “Report an exception” (HTML §8.1.4.6) for a global object without an `error` event, whose class nobody has written yet: of what is behind that, “the user agent may report _exception_ to a developer console”, and here there is none.
   nothing n%"ReportAnException" [n%"exception", n%"global"],
   Host.Test.atomic n%"NewUniqueInternalValue" [], Host.Test.atomic n%"UnsafeSharedCurrentTime" [],

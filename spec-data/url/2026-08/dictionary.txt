@@ -53,7 +53,7 @@ $a.[[list]]
   $a's ⟦list⟧(#concept-urlsearchparams-list)
 $a.[[name]]
   $a's name
-$a.[[origin]]
+$a.[[origin]].()
   $a's ⟦origin⟧(html#concept-settings-object-origin)
 $a.[[password]]
   $a's ⟦password⟧(#concept-url-password)

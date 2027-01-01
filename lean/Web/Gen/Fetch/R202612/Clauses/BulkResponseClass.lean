@@ -151,7 +151,9 @@ def «static Response.redirect» : Alg :=
       [
         .let_ 0x01 n%"parsedURL"
           (.call n%"URLParser"
-            [.var n%"url", .field (.call n%"TheCurrentSettingsObject" []) n%"API base URL"]),
+            [
+              .var n%"url",
+              .apply (.field (.call n%"TheCurrentSettingsObject" []) n%"API base URL") []]),
         .if_ 0x02 (.is (.var n%"parsedURL") (.lit (.enum n%"failure")))
           [.throw_ 0x0200 n%"TypeError"] [],
         .if_ 0x03 (.is (.call n%"IsARedirectStatus" [.var n%"status"]) (.lit (.bool false)))

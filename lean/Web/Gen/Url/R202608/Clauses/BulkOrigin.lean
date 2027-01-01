@@ -19,8 +19,9 @@ def «OriginOfURL» : Alg :=
             .if_ 0x0101 (.not (.is (.field (.var n%"url") n%"blob URL entry") (.lit .null)))
               [
                 .return_ 0x010100
-                  (.field (.field (.field (.var n%"url") n%"blob URL entry") n%"environment")
-                    n%"origin")] [],
+                  (.apply
+                    (.field (.field (.field (.var n%"url") n%"blob URL entry") n%"environment")
+                      n%"origin") [])] [],
             .let_ 0x0102 n%"pathURL"
               (.call n%"BasicURLParser" [.call n%"URLPathSerializer" [.var n%"url"]]),
             .if_ 0x0103 (.is (.var n%"pathURL") (.lit (.enum n%"failure")))

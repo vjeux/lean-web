@@ -12,7 +12,7 @@ clause dom-request: The `new` `Request`(_input_, _init_) constructor steps are:
   operation new Request(thisObject, input, init)
     let request = null
     let fallbackMode = null
-    let baseURL = thisObject.[[Realm]].[[HostDefined]].[[API base URL]]
+    let baseURL = thisObject.[[Realm]].[[HostDefined]].[[API base URL]].()
     let signal = null
     if input is a String then
       let parsedURL = URLParser(input, baseURL)
@@ -24,9 +24,9 @@ clause dom-request: The `new` `Request`(_input_, _init_) constructor steps are:
       assert input is an Object with slot [[Request]]
       set request = input.[[request]]
       set signal = input.[[signal]]
-    let origin = thisObject.[[Realm]].[[HostDefined]].[[origin]]
+    let origin = thisObject.[[Realm]].[[HostDefined]].[[origin]].()
     let traversableForUserPrompts = "client"
-    if IsAnEnvironmentSettingsObject(request.[[traversable for user prompts]]) is true and SameOrigin(request.[[traversable for user prompts]].[[origin]], origin) is true then set traversableForUserPrompts = request.[[traversable for user prompts]]
+    if IsAnEnvironmentSettingsObject(request.[[traversable for user prompts]]) is true and SameOrigin(request.[[traversable for user prompts]].[[origin]].(), origin) is true then set traversableForUserPrompts = request.[[traversable for user prompts]]
     if Exists(init, "window") is true and init["window"] is not null then throw TypeError
     if Exists(init, "window") is true then set traversableForUserPrompts = "no-traversable"
     set request = new request { [[URL]]: request.[[URL]], [[method]]: request.[[method]], [[header list]]: #copy(request.[[header list]]), [[unsafe-request flag]]: true, [[client]]: thisObject.[[Realm]].[[HostDefined]], [[traversable for user prompts]]: traversableForUserPrompts, [[internal priority]]: request.[[internal priority]], [[origin]]: request.[[origin]], [[referrer]]: request.[[referrer]], [[referrer policy]]: request.[[referrer policy]], [[mode]]: request.[[mode]], [[credentials mode]]: request.[[credentials mode]], [[cache mode]]: request.[[cache mode]], [[redirect mode]]: request.[[redirect mode]], [[integrity metadata]]: request.[[integrity metadata]], [[keepalive]]: request.[[keepalive]], [[reload-navigation flag]]: request.[[reload-navigation flag]], [[history-navigation flag]]: request.[[history-navigation flag]], [[URL list]]: #copy(request.[[URL list]]), [[initiator type]]: "fetch" }

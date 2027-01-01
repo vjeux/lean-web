@@ -37,8 +37,9 @@ def «Fetch» : Alg :=
             .set 0x0501 (.var n%"taskDestination")
               (.call n%"GlobalObjectOf" [.field (.var n%"request") n%"client"]),
             .set 0x0502 (.var n%"crossOriginIsolatedCapability")
-              (.field (.field (.var n%"request") n%"client") n%"cross-origin isolated capability")]
-          [],
+              (.apply
+                (.field (.field (.var n%"request") n%"client") n%"cross-origin isolated capability")
+                [])] [],
         .if_ 0x06
           (.and
             [
@@ -125,7 +126,8 @@ def «Fetch» : Alg :=
                 (.call n%"SameOrigin"
                   [
                     .field (.var n%"request") n%"origin",
-                    .field (.field (.var n%"request") n%"client") n%"origin"]) (.lit (.bool true))),
+                    .apply (.field (.field (.var n%"request") n%"client") n%"origin") []])
+                (.lit (.bool true))),
             .let_ 0x0B02 n%"onPreloadedResponseAvailable"
               (.closure false [{ name := n%"response" }] [n%"fetchParams"]
                 [
@@ -477,14 +479,14 @@ def «PopulateRequestFromClient» : Alg :=
           [
             .assert 0x0201 (.not (.is (.field (.var n%"request") n%"client") (.lit .null))),
             .set 0x0202 (.field (.var n%"request") n%"origin")
-              (.field (.field (.var n%"request") n%"client") n%"origin")] [],
+              (.apply (.field (.field (.var n%"request") n%"client") n%"origin") [])] [],
         .if_ 0x03 (.is (.field (.var n%"request") n%"policy container") (.lit (.string u%"client")))
           [
             .if_ 0x0301 (.not (.is (.field (.var n%"request") n%"client") (.lit .null)))
               [
                 .set 0x030100 (.field (.var n%"request") n%"policy container")
                   (.call n%"CloneAPolicyContainer"
-                    [.field (.field (.var n%"request") n%"client") n%"policy container"])]
+                    [.apply (.field (.field (.var n%"request") n%"client") n%"policy container") []])]
               [
                 .set 0x030200 (.field (.var n%"request") n%"policy container")
                   (.call n%"a new policy container" [.record n%"policy container" [] []])]] [],

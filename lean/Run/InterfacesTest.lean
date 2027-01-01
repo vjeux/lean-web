@@ -97,6 +97,14 @@ def headers_and_responses (R : Ready) : Bool := isTrueInAWindow R "
     response.status === 201 && response.statusText === 'made' && response.ok && response.headers.get('A') === 'b' && response.body === null &&
     refuses(() => Response.error().headers.append('a', 'b')) && refuses(() => headers.append('a b', 'c'))" matches .ok true
 
+/-- spec 020 FR1, spec 002 FR7 (HTML §8.1.3.1, an environment settings object; Fetch §5.4, the constructor of `Request`, steps 3 and 7; §5.5, `redirect()`, step 1): a request and a redirect resolve an address against that of the page, a
+referrer of another origin is the page itself, and the page of a frame has the same address. -/
+def a_page_has_an_address (R : Ready) : Bool := isTrueInAWindow R "
+  const page = new Request('').url, other = newRealm();
+  page === 'http://localhost/' && new Request('a?b', { referrer: '/c' }).url === page + 'a?b' && new Request('a', { referrer: '/c' }).referrer === page + 'c' &&
+    new Request('a', { referrer: 'https://b.example/' }).referrer === 'about:client' && Response.redirect('/d', 303).headers.get('location') === page + 'd' &&
+    new other.Request('e').url === page + 'e' && new Request(new other.Request('f')) instanceof Request" matches .ok true
+
 /-- spec 020 FR1, spec 002 FR1 (DOM §6.2, `firstChild()` and its neighbours; §4.5 `importNode()`, step 5.3; §4.4 `compareDocumentPosition()`, step 6): a walker gives the child that it goes to, or null, a node is imported with options that
 name no registry, and an attribute without an element has its place beside every other node, which is the other one when both are asked the other way round. -/
 def walkers_and_imports (R : Ready) : Bool := isTrueInAWindow R "
@@ -177,7 +185,7 @@ def an_uncaptured_error_is_in_its_event (R : Ready) : Bool :=
 algorithm of ECMA-262 and of the web, which takes stock Lean four minutes and the program a second. -/
 def all : List (String × (Ready → Bool)) :=
   [("a_page_keeps_the_functions_of_a_table", a_page_keeps_the_functions_of_a_table), ("names_of_attributes_in_a_processing_instruction", names_of_attributes_in_a_processing_instruction),
-    ("equal_nodes", equal_nodes), ("headers_and_responses", headers_and_responses), ("walkers_and_imports", walkers_and_imports), ("a_listener_that_throws_is_told", a_listener_that_throws_is_told),
+    ("equal_nodes", equal_nodes), ("headers_and_responses", headers_and_responses), ("a_page_has_an_address", a_page_has_an_address), ("walkers_and_imports", walkers_and_imports), ("a_listener_that_throws_is_told", a_listener_that_throws_is_told),
     ("a_fired_event_has_its_attributes", a_fired_event_has_its_attributes), ("a_slotchange_bubbles", a_slotchange_bubbles), ("an_uncaptured_error_is_in_its_event", an_uncaptured_error_is_in_its_event)]
 
 end Run.InterfacesTest

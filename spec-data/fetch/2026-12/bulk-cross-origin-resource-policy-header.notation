@@ -2,7 +2,7 @@ clause cross-origin-resource-policy-check: To perform a cross-origin resource po
 
   operation CrossOriginResourcePolicyCheck(origin, settingsObject, destination, response, optional forNavigation)
     if forNavigation is not present then set forNavigation = false
-    let embedderPolicy = settingsObject.[[policy container]].[[embedder policy]]
+    let embedderPolicy = settingsObject.[[policy container]].().[[embedder policy]]
     if CrossOriginResourcePolicyInternalCheck(origin, "unsafe-none", response, forNavigation) is ~blocked~ then return ~blocked~
     if CrossOriginResourcePolicyInternalCheck(origin, embedderPolicy.[[report-only value]], response, forNavigation) is ~blocked~ then perform QueueACrossOriginEmbedderPolicyCORPViolationReport(response, settingsObject, destination, true)
     if CrossOriginResourcePolicyInternalCheck(origin, embedderPolicy.[[value]], response, forNavigation) is ~allowed~ then return ~allowed~
@@ -33,7 +33,7 @@ clause cross-origin-resource-policy-internal-check: To perform a cross-origin re
 clause queue-a-cross-origin-embedder-policy-corp-violation-report: To queue a cross-origin embedder policy CORP violation report, given _response_ (a response), _settingsObject_ (an environment settings object), _destination_ (a string), and _reportOnly_ (a boolean):
 
   operation QueueACrossOriginEmbedderPolicyCORPViolationReport(response, settingsObject, destination, reportOnly)
-    if reportOnly is true then let endpoint = settingsObject.[[policy container]].[[embedder policy]].[[report-only reporting endpoint]] else let endpoint = settingsObject.[[policy container]].[[embedder policy]].[[reporting endpoint]]
+    if reportOnly is true then let endpoint = settingsObject.[[policy container]].().[[embedder policy]].[[report-only reporting endpoint]] else let endpoint = settingsObject.[[policy container]].().[[embedder policy]].[[reporting endpoint]]
     let serializedURL = SerializeAResponseURLForReporting(response)
     if reportOnly is true then let disposition = "reporting" else let disposition = "enforce"
     let body = ANewObjectWith(MapOf(« "type", "corp" », « "blockedURL", serializedURL », « "destination", destination », « "disposition", disposition »), settingsObject)

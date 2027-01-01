@@ -29,7 +29,7 @@ clause determine-the-same-site-mode: To determine the same-site mode for _reques
     assert request.[[method]] is one of ("GET", "POST")
     if request.[[top-level navigation initiator origin]] is not null and IsSameSiteInHtml(request.[[top-level navigation initiator origin]], OriginOfURL(request.[[URL]])) is false then return "unset-or-less"
     if request.[[method]] is "GET" and request.[[destination]] is "document" then return "lax-or-less"
-    if request.[[client]].[[has cross-site ancestor]] is true then return "unset-or-less"
+    if request.[[client]].[[has cross-site ancestor]].() is true then return "unset-or-less"
     if RedirectTaint(request) is "cross-site" then return "unset-or-less"
     return "strict-or-less"
 
