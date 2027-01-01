@@ -1420,17 +1420,31 @@ latest = { head = "https://github.com/web-platform-tests/wpt" }
 git = "https://github.com/web-platform-tests/wpt"
 commit = "66e15b9aa6c1b32b58fcc693237ea83a25262b27"
 paths = [
-  "LICENSE.md", "common", "interfaces", "resources", "html/resources", "fetch/api/resources",
-  "dom/common.js", "dom/constants.js", "dom/abort", "dom/collections", "dom/events", "dom/nodes",
-  "console", "domparsing", "encoding", "fetch/api/abort", "fetch/api/basic", "fetch/api/body",
-  "fetch/api/headers", "fetch/api/request", "fetch/api/response", "html/dom", "html/syntax/parsing",
+  "LICENSE.md", "common", "interfaces", "resources", "html/resources",
+  "dom", "console", "domparsing", "encoding", "fetch", "html/dom", "html/syntax/parsing",
   "html/webappapis/microtask-queuing", "html/webappapis/scripting/event-loops",
-  "html/webappapis/structured-clone", "html/webappapis/timers", "streams", "uievents/order-of-events",
+  "html/webappapis/structured-clone", "html/webappapis/timers", "streams", "uievents",
   "url", "webidl", "webmessaging", "webstorage", "wasm", "content-security-policy/wasm-unsafe-eval", "IndexedDB/resources",
   "service-workers/service-worker/resources", "css/geometry", "html/canvas", "html/semantics/embedded-content/the-canvas-element",
   "imagebitmap-renderingcontext", "svg", "css/filter-effects", "css/css-masking", "webgl", "webgpu",
+  "mimesniff", "hr-time", "xhr", "compression", "urlpattern", "web-locks", "scheduler", "user-timing", "performance-timeline",
+  "resource-timing", "navigation-timing", "server-timing", "requestidlecallback", "fullscreen", "pointerevents", "pointerlock",
+  "selection", "input-events", "quirks", "storage",
 ]
-hash = "sha256:c845152e225bdc28c706d5dfc779d5952393ec68113fca13a6aa37552b175247"
+hash = "sha256:4218364409c13e9a5b1c7c0bbb7d338725cb95805f330bf631b63acc5726d20a"
+license = "BSD-3-Clause (LICENSE.md)"
+
+[wpt-css]
+title = "web-platform-tests: all tests of CSS"
+used-by = ["conformance wpt"]
+latest = { head = "https://github.com/web-platform-tests/wpt" }
+
+# At the commit of `wpt`, and apart from it: 60,000 files, which only who writes CSS needs.
+[wpt-css.versions.2026-12-28]
+git = "https://github.com/web-platform-tests/wpt"
+commit = "66e15b9aa6c1b32b58fcc693237ea83a25262b27"
+paths = ["LICENSE.md", "css"]
+hash = "sha256:8c68ba0a345eb1df0f4acb80f30f589682d8d2c07378ca4834a974303a5c3feb"
 license = "BSD-3-Clause (LICENSE.md)"
 
 # What WPT has of w3c/webref: the IDL of every web standard, taken out of its page. It is a text, and the rest of WPT is tests.
