@@ -528,7 +528,10 @@ impl Jobs<'_> {
             let (of_slean, build) =
                 if is_landing { (&[][..], BY_STOCK) } else { (&["--no-stock"][..], BUILDS) };
             let axioms = self.xtask(&[&["axioms", "--summary"], of_slean, &libraries[..]].concat())?;
-            jobs.push(job("lean: axioms", axioms, &[build], 8, takes::ENGINES));
+            let axioms = job("lean: axioms", axioms, &[build], 8, takes::ENGINES);
+            // Before a hand-off it reads slean's build, in which `callers` has Lake build all libraries: a trace that Lake writes anew is not there for a moment, and `axioms` read it then
+            // (Jan 1 2027). In a landing it reads stock Lean's, in a directory of its own.
+            jobs.push(if !is_landing && is_counted { axioms.behind(CALLERS) } else { axioms });
         }
         if plan.has_lean() && is_landing {
             let mut replay = self.xtask(&["replay"])?;
@@ -1206,6 +1209,32 @@ mod tests {
         assert!(build.iter().any(|word| word.starts_with('+')), "{build:?}");
         let names: Vec<&str> = steps.iter().map(|(name, ..)| name.as_str()).collect();
         assert!(names.contains(&"readmes") && !names.contains(&"lean: replay"), "{names:?}");
+    }
+
+    /// spec 004 FR10: before a hand-off `axioms` reads slean's build after `callers`, which has Lake build all libraries there; in a landing it reads stock Lean's, and waits for nobody else.
+    #[test]
+    fn what_reads_a_build_waits_for_who_writes_it() {
+        let repo = Repo::find().unwrap();
+        let tree = Tree::load(&repo).unwrap();
+        let own = own_suites::all(&tree).unwrap();
+        let everything = committed_map().everything();
+        let behind = |what: For| -> Vec<String> {
+            let changed = Differences { files: vec!["README.md".to_string()], ..Differences::default() };
+            let jobs = Jobs {
+                repo: &repo,
+                plan: &everything,
+                tree: &tree,
+                own: &own,
+                base: "HEAD",
+                set: "latest",
+                has_room: true,
+                what,
+            };
+            let jobs = jobs.all(&changed).unwrap();
+            jobs.into_iter().find(|job| job.name == "lean: axioms").unwrap().behind
+        };
+        assert_eq!(behind(For::HandOff), [CALLERS]);
+        assert!(behind(For::Landing).is_empty());
     }
 
     /// spec 004 FR10, spec 003 FR6: whoever hands something over has run every step of its landing, by the same plan, but for what stock Lean judges: its build and `replay`. Each is a command that is there.

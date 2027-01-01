@@ -193,6 +193,7 @@ The proofs are checked by Lean's kernel; what they are *about* is the semantics,
 | FR10 | `what_has_changed_is_tried_by_stock_lean` | integration, unit |
 | FR10 | `what_has_passed_is_known_by_its_number` | integration, unit |
 | FR10 | `what_no_commit_broke_is_told_apart` | integration, unit |
+| FR10 | `what_reads_a_build_waits_for_who_writes_it` | integration, unit |
 | FR10 | `what_reads_all_of_the_pins_reads_every_word` | integration, unit |
 | FR10 | `what_takes_longest_starts_first` | integration, unit |
 | FR10 | `what_works_before_it_reads_is_found` | integration, unit |
