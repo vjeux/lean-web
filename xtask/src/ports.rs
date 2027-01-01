@@ -16,20 +16,6 @@ use crate::tree::{Finding, Tree};
 /// The list.
 pub const FILE: &str = "xtask/ports.toml";
 
-/// The licenses that are named often, so that an entry's own stands beside them: by vjeux's word of Jan 1 2027 a part that is converted into Lean is our own work derived from the program, whatever
-/// its license, and stays here with a link to the revision that it was converted from (spec 003 FR14). So nothing is refused for its license any more.
-pub const ALLOWED: [&str; 9] = [
-    "BSD-2-Clause",
-    "BSD-3-Clause",
-    "MIT",
-    "Apache-2.0",
-    "Zlib",
-    "FTL",
-    "PSF-2.0",
-    "Unicode-3.0",
-    "Unicode-DFS-2016",
-];
-
 /// How a source file ends.
 const SOURCES: [&str; 7] = [".cpp", ".cc", ".c", ".rs", ".wuffs", ".mm", ".h"];
 
@@ -128,7 +114,7 @@ pub fn check(tree: &Tree) -> Result<(Vec<Finding>, Vec<String>)> {
     let (mut found, mut open) = (Vec::new(), Vec::new());
     let mut listed: BTreeMap<&str, BTreeSet<&str>> = BTreeMap::new();
     for port in &ports.ports {
-        let what = format!("{} {}", port.program, port.version);
+        let what = format!("{} {} ({})", port.program, port.version, port.license);
         let mut wrong = Vec::new();
         if !tree.files.contains_key(&port.notice) {
             wrong.push(format!("{what}: its notice {} is not there (spec 003 FR14)", port.notice));
@@ -265,11 +251,14 @@ mod tests {
         let (found, _) = of(&[module, (FILE, &good)]);
         assert!(found.len() == 1 && found[0].contains("its notice"), "{found:?}");
         let copyleft = entry("MPL-2.0", "");
-        let (found, _) = of(&[module, notice, (FILE, &copyleft)]);
-        assert!(found.len() == 1 && found[0].contains("is under MPL-2.0, and only"), "{found:?}");
+        // By vjeux's word of Jan 1 2027 a license is no reason to refuse: what is converted stays, with its notice and the revision that it was converted from.
+        assert_eq!(of(&[module, system, test, notice, (FILE, &copyleft)]), (vec![], vec![]));
         let asked = entry("MPL-2.0", "open = \"asked vjeux, Jan 1 2027\"\n");
         let (found, open) = of(&[module, notice, (FILE, &asked)]);
-        assert!(found.is_empty() && open.len() == 1 && open[0].contains("asked vjeux"), "{found:?} {open:?}");
+        assert!(
+            found.len() == 1 && found[0].contains("nothing open any more") && open.is_empty(),
+            "{found:?} {open:?}"
+        );
         // What is open is so while something is wrong; a notice that is missing is as open as a license.
         let (found, open) = of(&[module, (FILE, &entry("BSD-3-Clause", "open = \"raster writes it\"\n"))]);
         assert!(found.is_empty() && open[0].contains("its notice"), "{found:?} {open:?}");
