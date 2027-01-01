@@ -734,7 +734,7 @@ What browsers make of an image whose codes GIF89a does not describe (its appendi
 
 ## PNG 3, the third edition
 
-What browsers do otherwise than the text (June 24 2025). Seen in Chromium 159.0.8154.112, Firefox 162.0.2 and WebKit 2413 from Dec 30 2026 to Jan 1 2027 with 616 files of five projects and the small ones of `Images.PngBrowserTest`, and read in their sources. `Images.Png.Browser` has the rules of the three, but for ICC profiles and `cICP`.
+What browsers do otherwise than the text (June 24 2025). Seen in Chromium 159.0.8154.112, Firefox 162.0.2 and WebKit 2413 from Dec 30 2026 to Jan 1 2027 with 616 files of five projects, the small ones of `Images.PngBrowserTest` and `Images.PngColorTest`, and 2,234 that were made with the profiles of skcms, with all numbers of `cICP` and with curves for bright lights, and read in their sources. `Images.Png.Browser` has the rules of the three.
 
 | Case | What the text says | What they do | Not yet here |
 |---|---|---|---|
@@ -742,6 +742,11 @@ What browsers do otherwise than the text (June 24 2025). Seen in Chromium 159.0.
 | – | The chunk of the first frame has the size of the image (§11.3.6.2) | Firefox passes over one that says another size, and begins with the next frame. WebKit takes the whole image whatever the chunk says. Chromium shows nothing of the file | |
 | – | An animation with an error stops, and the static image is shown again (§13.1, as a recommendation) | only WebKit does so. Firefox ends with the last frame that is right, and in Chromium a frame whose data are wrong fails, as do those that need it, while the others are shown | |
 | – | Whether there are as many frames as `acTL` says is looked at (§11.3.6.1) | Chromium and Firefox play what there is. WebKit shows the static image where some are missing, and all three leave out what are too many | |
+| – | The chunk with the lowest priority number in Table 1 should count, `cICP` before `iCCP`, `sRGB` and `gAMA` with `cHRM`, and the others should be passed over (§4.3) | WebKit never looks at `cICP`. Its color module changes the colors by the profile behind libpng, which has corrected the gamma by then, so a file with both is changed twice, and no profile counts beside an `sRGB` that comes before it (`Images.PngColorTest`) | |
+| – | A file should have one embedded profile at most (§11.3.2.3) | Chromium and Firefox take the first of two, and WebKit the last one | |
+| – | The color type 2 needs a profile of an RGB device, and 0 and 4 one for gray (§11.3.2.3) | Chromium takes a profile of an RGB device for gray pictures too, and then they can get colors. WebKit takes none for gray: such a picture stays as it is | |
+| – | The matrix of `cICP` has to be 0 (§11.3.2.6) | with another one Chromium shows nothing of the file. Firefox and WebKit go on without the chunk | |
+| – | The colors of a narrow range are beyond 0 and 1 (§11.3.2.6) | Chromium goes on without a `cICP` whose range flag is 0. Firefox takes the colors as if they had the full range | |
 | – | An image without `acTL` has the gamma of `gAMA` and the primaries of `cHRM` (§11.3.2) | WebKit has the gamma alone. Firefox looks at primaries only with a gamma, and Chromium too | |
 | – | A sample of 16 bits that is shown with 8 is the nearest one (§13.12) | Chromium and WebKit take its higher byte. Firefox takes the nearest one | |
 

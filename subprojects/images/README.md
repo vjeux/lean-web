@@ -241,6 +241,26 @@ def still (file : ByteArray) (limits : Images.Limits := {}) : Except Stop (Nat Ã
 
 `choose .moving` gives the sequence of a file that has one, with its timeline, how often it is played, and the picture of any sample. `Heif.Source` has the items of a file, and `Heif.propertiesOf` what the file says of each. An item that needs something this library doesn't know is refused, and a group of alternatives goes on to its next one.
 
+**A PNG file as a browser shows it.** The three pinned browsers show some files otherwise than the standard says, damaged ones above all, and each has its own arithmetic for colors. `Images.Png.Browser` has all three, by their sources: this pixel says by numbers of ITU-T H.273 that its primaries are those of BT.2020, and WebKit doesn't look at them.
+
+```lean
+import Compression.Bytes
+import Images.Png.Browser.Shown
+
+open Images.Png.Browser
+
+def file := Compression.hex "8950 4e47 0d0a 1a0a 0000 000d 4948 4452 0000 0001 0000 0001 0802 0000 0090 7753 de00 0000 0463 4943 5009 0d00 0159 dd13 dd
+  00 0000 0f49 4441 5478 0101 0400 fbff 00c8 6432 0356 015f 3a7a aca4 0000 0000 4945 4e44 ae42 6082"
+
+/-- Alpha, red, green and blue of the first pixel. -/
+def first (browser : Profile) : Option (List Nat) := (browser.still? file).map fun p => [24, 16, 8, 0].map fun k => ((p.pixels[0]! >>> k) &&& 255).toNat
+
+#eval [Profile.chromium, .firefox, .webkit].map first
+-- [some [255, 241, 76, 29], some [255, 241, 76, 29], some [255, 200, 100, 50]]
+```
+
+`Profile.film?` plays an animation with the times of a browser. An ICC profile in the file goes through the color module of each: skcms, qcms and Little CMS ([`Raster`](../raster/README.md)).
+
 **What is in a PNG file,** chunk by chunk, each with the fields that the standard gives it:
 
 ```lean
@@ -337,11 +357,11 @@ example (file : ByteArray) (chunks : Array Chunk) (h : datastream.of file = some
 
 **A JPEG XL file:** `JpegXl.File.read` takes it apart, and `JpegXl.File.seen` gives every frame that is shown, the right way up, with its colors and transparency as real samples and with how long it stays. `JpegXl.decode` has the frames of a codestream with all their channels, and `JpegXl.Jpeg.of` makes the JPEG file again that one was packed from, byte by byte. `JpegXl.File.alternate` gives the image that a gain map in the file makes for another display. All files of the standard's own suite come within its bounds.
 
-**Not there yet:** gain maps of JPEG files, and what browsers do otherwise than the standards, but for JPEG and the colors of lossy WebP files. Pixels of a PNG are as the file has them, and no color is converted. No suite of files has run in this repository yet, and nothing here is fast.
+**Not there yet:** gain maps of JPEG files, and what browsers do otherwise than the standards, but for PNG, for bitmaps and icons, for JPEG and for the colors of lossy WebP files. `read` gives the pixels of a PNG as the file has them, and converts no color. Of the suites of files only that of bitmaps and icons runs in this repository yet, and nothing here is fast.
 
 - [Spec 066](specs/066-images/spec.md) says what it has to do, and which tests hold it to that; its [plan](specs/066-images/plan.md) says what comes next.
 - `lean/Images/` is its library, `Images`. It may import `Compression`, `Raster` and `Codecs`, and Lean's own library. What is in `Gen/` is generated from the text of the standard. `lean/Heif/` is a library of its own, `Heif`, with AVIF and what of HEIF browsers read, which also imports `Mp4`, and `lean/JpegXl/` another one, `JpegXl`.
-- `crates/images-texts/` reads the texts, and `crates/heif-texts/` and `crates/jxl-texts/` those that are sold, whose sentences stand nowhere in this repository. `spec-data/` has the license of each text that is quoted. `tests/` is for its own cases and what its suites are expected to do, once there are some.
+- `crates/images-texts/` reads the texts, and `crates/heif-texts/` and `crates/jxl-texts/` those that are sold, whose sentences stand nowhere in this repository. `spec-data/` has the license of each text that is quoted. `tests/` is for its own cases and what its suites are expected to do.
 
 GIF is a service mark of CompuServe, who own the format: [their notice](spec-data/gif89a/1990-07/LICENSE.md).
 

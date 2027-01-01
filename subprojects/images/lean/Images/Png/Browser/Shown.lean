@@ -1,6 +1,7 @@
 import Images.Bmp.Inside
 import Images.Png.Animation
 import Images.Png.Browser.Color
+import Images.Png.Browser.Embedded
 import Images.Png.Browser.Inflate
 import Raster.Bitmap
 
@@ -13,8 +14,6 @@ sources, and as they were seen to do with 616 files of five projects:
 * Chromium 159.0.8154.112: the crate `png` 0.18.1 (`decoder/stream.rs`, `decoder/mod.rs`, `decoder/unfiltering_buffer.rs`) with `fdeflate`, behind Skia's `SkPngRustCodec.cpp`, `SkPngCodecBase.cpp` and Blink's `skia_image_decoder_base.cc`;
 * Firefox 162.0.2: libpng 1.6.59 with its frames (`pngpread.c`, `pngrutil.c`, `pngrtran.c`), behind `nsPNGDecoder.cpp` and `SurfaceFilters.h`;
 * WebKit at 89ba57fa: the libpng of the system, 1.6.40 here, behind `PNGImageDecoder.cpp`.
-
-What a file says with an ICC profile isn't here yet: such a picture has the colors of a file without one.
 -/
 
 namespace Images.Png.Browser
@@ -70,7 +69,11 @@ structure Said where
   isSrgb : Bool := false
   /-- The four bytes of `cICP`. -/
   codes : Option ByteArray := none
-  hasProfile : Bool := false
+  /-- The luminance of the brightest light of the picture, by `cLLI`, and that of the brightest one that its makers could see, by `mDCV`, in 10,000ths of cd/m². -/
+  brightest : Option Nat := none
+  brightestSeen : Option Nat := none
+  /-- The ICC profile of `iCCP`, in Chromium and Firefox. -/
+  profile? : Option ByteArray := none
   exif : Option ByteArray := none
   /-- How many frames and plays `acTL` has. -/
   animation : Option (Nat × Nat) := none
@@ -122,6 +125,7 @@ structure Crate where
   hasFrames : Bool := false
   /-- Whether image data have been there. -/
   isBehind : Bool := false
+  /-- Whether a chunk `iCCP` has been there, right or not. -/
   hasProfile : Bool := false
 
 /-- One chunk that isn't the header or image data; none for an error. -/
@@ -157,7 +161,9 @@ def Crate.chunk (own : Crate) (c : Found) : Option Crate := do
     -- This is an error of reading there, and not one of the format, so it ends the file.
     else if 1 < byteAt data 3 || byteAt data 2 ≠ 0 then none
     else keep { s with codes := some data }
-  | "iCCP" => if isEarly && !own.hasProfile then some { own with hasProfile := true, said := { s with hasProfile := true } } else some own
+  | "cLLI" => if s.brightest.isNone && isIn 8 8 then keep { s with brightest := some (Raster.bigEndian data 0 4) } else some own
+  | "mDCV" => if s.brightestSeen.isSome || s.palette.isSome || !isEarly || !isIn 24 24 then some own else keep { s with brightestSeen := some (Raster.bigEndian data 16 4) }
+  | "iCCP" => if isEarly && !own.hasProfile then some { own with hasProfile := true, said := { s with profile? := crateProfile? data } } else some own
   | "eXIf" => if s.exif.isNone then keep { s with exif := some data } else some own
   | "acTL" =>
     let (frames, plays) := (Raster.bigEndian data 0 4, Raster.bigEndian data 4 4)
@@ -249,6 +255,7 @@ structure Together where
   hasGamma : Bool := false
   hasPoints : Bool := false
   isSrgb : Bool := false
+  profile? : Option ByteArray := none
 
 /-- a · b / c, rounded: `png_muldiv`. -/
 def mulDiv (a b c : Int) : Int := if c = 0 then 0 else Libpng.rounded (mkRat (a * b * c.sign) c.natAbs)
@@ -274,7 +281,7 @@ def arePoints (xy : Array Nat) : Bool := Id.run do
   let near (a b : Int × Int) : Bool := (a.1 - b.1).natAbs ≤ 5 && (a.2 - b.2).natAbs ≤ 5
   return near (back (all.getD 0 default)) (rx, ry) && near (back (all.getD 1 default)) (gx, gy) && near (back (all.getD 2 default)) (bx, b) && near (back white) (wx, wy)
 
-def Together.add (own : Together) (c : Found) : Together :=
+def Together.add (h : Header) (own : Together) (c : Found) : Together :=
   if own.isSpoiled then own else match nameOf c.type with
   | "gAMA" =>
     let v := Raster.bigEndian c.data 0 4
@@ -289,6 +296,14 @@ def Together.add (own : Together) (c : Found) : Together :=
     if c.length ≠ 32 || points.any (2 ^ 31 ≤ ·) then own
     else if own.hasPoints || !arePoints points || own.isSrgb && !isNear then { own with isSpoiled := true } else { own with hasPoints := true }
   | "sRGB" => if c.length ≠ 1 then own else if own.isSrgb || 3 < byteAt c.data 0 then { own with isSpoiled := true } else { own with gamma := some 45455, isSrgb := true }
+  | "iCCP" =>
+    if c.length < 14 then own
+    -- "too many profiles"
+    else if own.isSrgb then { own with isSpoiled := true }
+    else if !Libpng.hasProfile c.data then own
+    else match Libpng.profile? h (10 ^ 9) c.data with
+      | none => { own with isSpoiled := true }
+      | some profile => if Libpng.isSrgb profile then { own with profile? := some profile, gamma := some 45455, isSrgb := true } else { own with profile? := some profile }
   | _ => own
 
 /-- How a file's samples become bytes: those of 16 bits, and those of 8 to which fewer bits are expanded first. -/
@@ -306,33 +321,39 @@ def tonesOf (profile : Profile) (gamma : Option Nat) (significant : Nat) (isWide
     if isWide then let (shift, table) := Libpng.words (profile = .firefox) gamma significant; ⟨fun v => table[v >>> shift]?.getD 0, plain⟩
     else ⟨high, Libpng.bytes gamma⟩
 
+/-- What the samples of a file become: bytes by their tones, clear where they are the color that is, and the colors of a palette. -/
+structure Colors where
+  type : ImageType
+  depth : Nat
+  /-- What a sample of fewer than 8 bits is multiplied by. -/
+  expand : Nat
+  tones : Tones
+  isFirefox : Bool
+  clear? : Option (Nat × Nat × Nat)
+  palette : Array UInt32
+  /-- The color beyond the palette: its last one in Chromium, and black with libpng. -/
+  other : UInt32
+
+def Colors.of (profile : Profile) (s : Said) (tones : Tones) : Colors :=
+  let depth := s.header.bitDepth
+  let palette := (s.palette.getD #[]).mapIdx fun i (r, g, b) =>
+    argb ((s.clear.bind (·[i]?)).getD 255) (tones.bytes[r.toNat]?.getD 0) (tones.bytes[g.toNat]?.getD 0) (tones.bytes[b.toNat]?.getD 0)
+  let clear (c : ByteArray) (i : Nat) : Nat := let v := 256 * byteAt c (2 * i) + byteAt c (2 * i + 1); if profile = .chromium then v else v % 2 ^ depth
+  { type := s.header.type, depth, expand := if depth < 8 then 255 / (2 ^ depth - 1) else 1, tones, isFirefox := profile = .firefox, clear? := s.clear.map fun c => (clear c 0, clear c 1, clear c 2), palette,
+    other := if profile = .chromium then palette.back?.getD 0xff000000 else 0xff000000 }
+
 /-- The color of pixel `k` of a line that begins at a byte. -/
-def pixelOf (profile : Profile) (s : Said) (tones : Tones) : (lines : ByteArray) → (start k : Nat) → UInt32 :=
-  let h := s.header
-  let depth := h.bitDepth
-  let expand := if depth < 8 then 255 / (2 ^ depth - 1) else 1
-  let tone (v : Nat) : UInt8 := if depth = 16 then tones.wide v else tones.bytes[v * expand]?.getD 0
-  let clear (i : Nat) : Option Nat := s.clear.map fun c =>
-    let v := 256 * byteAt c (2 * i) + byteAt c (2 * i + 1)
-    if profile = .chromium then v else v % 2 ^ depth
-  let alpha (v : Nat) : UInt8 := if depth < 16 then v.toUInt8 else if profile = .firefox then ((v * 255 + 32895) / 65536).toUInt8 else (v / 256).toUInt8
-  match h.type with
-  | .greyscale => let c := clear 0; fun lines start k => let v := sampleAt depth lines start k; let t := tone v; argb (if c = some v then 0 else 255) t t t
-  | .greyscaleWithAlpha => fun lines start k => let t := tone (sampleAt depth lines start (2 * k)); argb (alpha (sampleAt depth lines start (2 * k + 1))) t t t
-  | .truecolor =>
-    let c := [clear 0, clear 1, clear 2]
-    let hasClear := s.clear.isSome
-    fun lines start k =>
-      let (r, g, b) := (sampleAt depth lines start (3 * k), sampleAt depth lines start (3 * k + 1), sampleAt depth lines start (3 * k + 2))
-      argb (if hasClear && c == [some r, some g, some b] then 0 else 255) (tone r) (tone g) (tone b)
-  | .truecolorWithAlpha => fun lines start k =>
-    argb (alpha (sampleAt depth lines start (4 * k + 3))) (tone (sampleAt depth lines start (4 * k))) (tone (sampleAt depth lines start (4 * k + 1))) (tone (sampleAt depth lines start (4 * k + 2)))
-  | .indexedColor =>
-    let all := (s.palette.getD #[]).mapIdx fun i (r, g, b) =>
-      argb ((s.clear.bind (·[i]?)).getD 255) (tones.bytes[r.toNat]?.getD 0) (tones.bytes[g.toNat]?.getD 0) (tones.bytes[b.toNat]?.getD 0)
-    -- Beyond the palette Chromium has its last color, and libpng black.
-    let other := if profile = .chromium then all.back?.getD 0xff000000 else 0xff000000
-    fun lines start k => all[sampleAt depth lines start k]?.getD other
+def Colors.pixel (c : Colors) (lines : ByteArray) (start k : Nat) : UInt32 :=
+  -- Most files have 8 bits, and these are found without a power of 2.
+  let at_ (i : Nat) : Nat := if c.depth = 8 then (lines[start + i]?.getD 0).toNat else sampleAt c.depth lines start i
+  let tone (v : Nat) : UInt8 := if c.depth = 16 then c.tones.wide v else c.tones.bytes[v * c.expand]?.getD 0
+  let alpha (v : Nat) : UInt8 := if c.depth < 16 then v.toUInt8 else if c.isFirefox then ((v * 255 + 32895) / 65536).toUInt8 else (v / 256).toUInt8
+  match c.type with
+  | .greyscale => let v := at_ k; let t := tone v; argb (if c.clear?.any (·.1 = v) then 0 else 255) t t t
+  | .greyscaleWithAlpha => let t := tone (at_ (2 * k)); argb (alpha (at_ (2 * k + 1))) t t t
+  | .truecolor => let (r, g, b) := (at_ (3 * k), at_ (3 * k + 1), at_ (3 * k + 2)); argb (if c.clear? = some (r, g, b) then 0 else 255) (tone r) (tone g) (tone b)
+  | .truecolorWithAlpha => argb (alpha (at_ (4 * k + 3))) (tone (at_ (4 * k))) (tone (at_ (4 * k + 1))) (tone (at_ (4 * k + 2)))
+  | .indexedColor => c.palette[at_ k]?.getD c.other
 
 /-- Whether the picture of a file can have pixels that aren't opaque. -/
 def Said.hasAlpha (s : Said) : Bool := s.clear.isSome || s.header.type = .greyscaleWithAlpha || s.header.type = .truecolorWithAlpha
@@ -388,14 +409,15 @@ def filtered (width height pass count : Nat) (all below : Array UInt32) : Array 
       let b := rows.getD (y / down + 1) a
       width.fold (init := out) fun x _ out => out.set! (y * width + x) (if y % down = 0 || last < y then a.getD x 0 else between (a.getD x 0) (b.getD x 0) (y % down) down)
 
-/-- What Firefox shows of an interlaced image that is cut. libpng gives every row of the image in each pass, those that the pass doesn't have as they were, and the filter is put on them. But each filter that stands in front of it sets it to its first row once more when the pipe is made
+/-- What Firefox shows of an interlaced image that is cut, with `unseen` where no row has come to.
+ libpng gives every row of the image in each pass, those that the pass doesn't have as they were, and the filter is put on them. But each filter that stands in front of it sets it to its first row once more when the pipe is made
 (`ResetToFirstRow` in `ConfigureFilter`), and the filter takes that for the next pass: it is `ahead` passes further than libpng. -/
-def interpolated (h : Header) (pixel : Nat → Nat → UInt32) (ground : UInt32) (done ahead : Nat) : Array UInt32 :=
+def interpolated (h : Header) (pixel : Nat → Nat → UInt32) (ground unseen : UInt32) (done ahead : Nat) : Array UInt32 :=
   let (w, tall) := (h.width, h.height)
   let empty : Array UInt32 := .replicate (w * tall) ground
   -- libpng passes over those without a column.
   let passes := (h.passes.zip (List.range 7)).filter fun (p, _) => 0 < p.width w
-  (passes.foldl (init := (empty, empty, 0, done, true)) fun (shown, own, start, left, isOpen) (p, k) =>
+  (passes.foldl (init := (.replicate (w * tall) unseen, empty, 0, done, true)) fun (shown, own, start, left, isOpen) (p, k) =>
     if !isOpen then (shown, own, start, left, isOpen) else
       let one : Lines := { pass := p, rows := (h.reduced p).rows, pixels := p.width w, bytes := (h.reduced p).rowBytes }
       let here := min left one.rows
@@ -403,48 +425,38 @@ def interpolated (h : Header) (pixel : Nat → Nat → UInt32) (ground : UInt32)
       let count := if here = one.rows then tall else min tall (p.row + here * p.rowStep)
       (filtered w tall (min 7 (k + 1 + ahead)) count own shown, own, start + one.rows * one.bytes, left - here, here = one.rows)).1
 
-/-- A color multiplied by its alpha, and back, as Firefox does it (`PremultiplyChunkFallback`, `UnpremultiplyChunkFallback` in `Swizzle.cpp`). -/
-def multiplied (c : UInt32) : UInt32 :=
-  let a := c >>> 24
-  let of (shift : UInt32) : UInt8 := let v := (c >>> shift &&& 255) * a + 128; ((v + v >>> 8) >>> 8).toUInt8
-  argb a.toUInt8 (of 16) (of 8) (of 0)
-def divided (c : UInt32) : UInt32 :=
-  let a := c >>> 24
-  if a = 0 then 0 else
-    let of (shift : UInt32) : UInt8 := (((c >>> shift &&& 255) * (0xFF00FF / a) + 0x8000) >>> 16).toUInt8
-    argb a.toUInt8 (of 16) (of 8) (of 0)
-/-- And back as the canvas of Chromium and WebKit has it: the nearest color by numbers of 32 bits, and the even one of two. -/
-def raised (c : UInt32) : UInt32 :=
-  let a := c >>> 24
-  if a = 0 then 0 else if a = 255 then c else
-    let over : Float32 := 1 / (a.toFloat32 * (1 / 255))
-    let of (shift : UInt32) : UInt8 := Skia.toByte ((c >>> shift &&& 255).toFloat32 * (1 / 255) * over)
-    argb a.toUInt8 (of 16) (of 8) (of 0)
-
-/-- The colors of a picture with another gamma, and with other primaries, in sRGB. What an `iCCP` or a `cICP` says isn't here yet. -/
-def Said.convert? (s : Said) (profile : Profile) : Option (UInt32 → UInt32) :=
-  let of (f : UInt8 → UInt8 → UInt8 → UInt8 → UInt8 × UInt8 × UInt8) (c : UInt32) : UInt32 :=
-    let (r, g, b) := f (c >>> 16).toUInt8 (c >>> 8).toUInt8 c.toUInt8 (c >>> 24).toUInt8
-    argb (c >>> 24).toUInt8 r g b
+/-- What a file says of its colors, as each browser takes it: Chromium and Firefox from `cICP` on over `iCCP` and `sRGB` to `gAMA` with `cHRM` ("the precedence order", PNG 3 §4.3), each with what is missing or can't be used passed over, and WebKit by a profile only. -/
+def Said.change (s : Said) (profile : Profile) (together : Together) : Change :=
+  let code (i : Nat) : Nat := ((s.codes.map fun b => byteAt b i).getD 0)
+  let isGray := s.header.type = .greyscale || s.header.type = .greyscaleWithAlpha
   match profile with
-  | .webkit => none
+  | .webkit => ((if together.isSpoiled then none else together.profile?).bind Change.ofLcms?).getD .none
   | .firefox =>
-    if s.isSrgb then none else do
+    let ofCodes? : Option Raster.Qcms.Profile := if s.codes.isSome && code 2 = 0 && code 3 ≤ 1 then Raster.Qcms.Profile.ofCodes? (code 0) (if [1, 6, 14, 15].contains (code 1) then 13 else code 1) else none
+    let ofFile? := (s.profile?.bind Raster.Qcms.Profile.read?).filter fun p => p.space = Raster.Icc.code "RGB " || isGray && p.space = Raster.Icc.code "GRAY"
+    let ofNumbers? : Option Raster.Qcms.Profile := if s.isSrgb then none else do
       let points ← s.points
       let gamma ← s.gamma
       let signed (v : Nat) : Int := if v < 2 ^ 31 then v else (v : Int) - 2 ^ 32
       let xy := [2, 3, 4, 5, 6, 7, 0, 1].toArray.map fun i => 0.00001 * Float.ofInt (signed (points.getD i 0))
-      let convert ← Qcms.convert? xy (if gamma = 0 then 0 else 0.00001 * gamma.toFloat)
-      return of fun r g b _ => convert r g b
+      Raster.Qcms.Profile.ofPoints? xy (.ofGamma (Raster.narrow (1 / (if gamma = 0 then 0 else 0.00001 * gamma.toFloat))))
+    ((ofCodes? <|> ofFile? <|> ofNumbers?).bind Change.ofQcms?).getD .none
   | .chromium =>
-    if s.isSrgb then none else do
+    let ofCodes? : Option Raster.Skcms.Profile := if s.codes.isSome && code 2 = 0 && code 3 = 1 then (Raster.Skia.ColorSpace.ofCodes? (code 0) (code 1)).map (·.profile) else none
+    let ofFile? := s.profile?.bind (Raster.Skcms.Profile.read? true)
+    let ofNumbers? : Option Raster.Skcms.Profile := if s.isSrgb then none else do
       let gamma := 0.00001 * (← s.gamma).toFloat32
-      let space ← match s.points with
+      let toXyz ← match s.points with
         | none =>
           let v := gamma * 2.2
-          if 0.95 < v && v < 1.05 then none else Skia.Space.ofGamma? gamma Skia.srgbToXyz
-        | some points => (Skia.toXyz? ([2, 3, 4, 5, 6, 7, 0, 1].toArray.map fun i => 0.00001 * (points.getD i 0).toFloat32)).bind (Skia.Space.ofGamma? gamma)
-      return of (space.convert !s.hasAlpha)
+          if 0.95 < v && v < 1.05 then none else some .srgb
+        | some points => Raster.Skia.ColorSpace.ofPoints? ([2, 3, 4, 5, 6, 7, 0, 1].map fun i => 0.00001 * (points.getD i 0).toFloat32)
+      return .ofSpace { g := 1 / gamma } toXyz
+    -- `isCompatibleColorProfileAndType`
+    let own? := (ofCodes? <|> ofFile? <|> ofNumbers?).filter fun p => p.space ≠ Raster.Icc.code "CMYK" && (isGray || p.space ≠ Raster.Icc.code "GRAY")
+    -- `get_peak_luminance`
+    let peak := (([s.brightest, s.brightestSeen].filterMap id).find? (0 < ·)).map fun v => v.toFloat32 / 10000
+    (own?.map fun p => Change.ofSkcms p s.hasAlpha (peak.getD 1000)).getD .none
 
 /-- The same for the many pixels of a picture, which have few colors more often than not: the last ones are kept. -/
 def converted (f : UInt32 → UInt32) (all : Array UInt32) : Array UInt32 :=
@@ -465,33 +477,6 @@ structure Kept where
   isOdd : Bool := false
   pixels : Array UInt32
 
-/-- The pixels of some image data with the size in the header. `isFrame` is for one that isn't the first thing that a page sees of a file, so that Firefox doesn't show it before it is whole. -/
-def kept (profile : Profile) (s : Said) (together : Together) (h : Header) (run : Run) (start : Nat) (ends : List Nat) (isFrame : Bool := false) : Kept :=
-  let (data, given) := inflate profile h run start ends
-  let all := linesOf h
-  let (lines, done) := unfilter h.pixelBytes data given all 0 0 .empty
-  let convert? := s.convert? profile
-  let gamma := match profile with
-    | .chromium => none
-    | .webkit => if together.isSpoiled then none else together.gamma
-    -- One that is too small or too large is not corrected.
-    | .firefox => if convert?.isSome then none else s.gamma.filter fun v => 1000 ≤ v && v ≤ 10000000
-  let significant := if profile = .webkit then (s.significant.map fun b => (b.extract 0 (if h.type = .truecolor || h.type = .truecolorWithAlpha then 3 else 1)).toList.foldl (fun n v => max n v.toNat) 0).getD 0 else 0
-  let pixel := pixelOf profile { s with header := h } (tonesOf profile gamma significant (h.bitDepth = 16))
-  let isWhole := done = (all.map (·.rows)).sum
-  let ground : UInt32 := if profile = .firefox && !s.hasAlpha then 0xffffffff else 0
-  let isPlain := profile = .webkit || !s.hasAlpha || profile = .chromium && isFrame
-  let multiply : UInt32 → UInt32 := if isPlain then id else multiplied
-  let convert : UInt32 → UInt32 := match convert? with | some f => if profile = .chromium && !isFrame then f else fun c => multiply (f c) | none => multiply
-  let change (pixels : Array UInt32) : Array UInt32 := if convert?.isNone && isPlain then pixels else converted convert pixels
-  let pixel (start k : Nat) : UInt32 := pixel lines start k
-  -- Rows that never came aren't converted in Firefox, and white stays white, clear stays clear.
-  let pixels := if profile ≠ .firefox || isWhole || isFrame || !h.interlaced then change (paint h pixel ground done)
-    -- The colors are interpolated as they stand in the surface: behind what changes them, and multiplied by alpha, where they have one.
-    else if s.hasAlpha then interpolated h (fun start k => convert (pixel start k)) ground done (if convert?.isSome then 2 else 1)
-    else change (interpolated h pixel ground done 1)
-  { isWhole, isOdd := done < (linesIn all given), pixels }
-
 /-- A color as a page gets it from a canvas, whose colors are multiplied by alpha: in Firefox as `UnpremultiplyChunkFallback` has it. -/
 def Profile.seen (profile : Profile) (c : UInt32) : UInt32 := match profile with
   | .firefox => divided c
@@ -502,11 +487,6 @@ def floored (c : UInt32) : UInt32 :=
   let a := c >>> 24
   let of (shift : UInt32) : UInt8 := ((c >>> shift &&& 255) * a / 255).toUInt8
   if a = 0 then 0 else if a = 255 then c else argb a.toUInt8 (of 16) (of 8) (of 0)
-
-/-- The picture of some image data with the size in the header. -/
-def pictureOf (profile : Profile) (s : Said) (together : Together) (run : Run) (start : Nat) (ends : List Nat) : Array UInt32 :=
-  let own := (kept profile s together s.header run start ends).pixels
-  if s.hasAlpha then converted (fun c => profile.seen (if profile = .webkit then floored c else c)) own else own
 
 /-! ## Files -/
 
@@ -531,9 +511,11 @@ def Said.chunk (s : Said) (isNew : Bool) (c : Found) : Option Said := do
     if isNew && !isPalette && s.clear.isSome then return s
     return { s with palette := some colors, clear := none }
   if isCritical c.type then none
-  if !c.isRight then return s
   let data := c.data
   let isEarly := s.palette.isNone
+  -- The sum behind a profile is looked at, and then nobody asks how it was.
+  if name = "iCCP" then return if isNew && isEarly && s.profile?.isNone && Libpng.hasProfile data then { s with profile? := Libpng.profile? h (2 ^ 28) data } else s
+  if !c.isRight then return s
   match name with
   | "tRNS" =>
     if s.clear.isSome then return s
@@ -547,7 +529,6 @@ def Said.chunk (s : Said) (isNew : Bool) (c : Found) : Option Said := do
   | "cHRM" => return if isEarly && s.points.isNone && c.length = 32 && !(numbersFrom data).contains (2 ^ 31) then { s with points := some (numbersFrom data) } else s
   | "sRGB" => return if isEarly && !s.isSrgb && c.length = 1 && byteAt data 0 < 4 then { s with isSrgb := true } else s
   | "cICP" => return if isEarly && s.codes.isNone && c.length = 4 then { s with codes := some data } else s
-  | "iCCP" => return if isEarly then { s with hasProfile := true } else s
   | "sBIT" => return if isEarly && s.significant.isNone && isSignificant h data then { s with significant := some data } else s
   | "eXIf" => return if s.exif.isNone && 4 ≤ c.length then { s with exif := some data } else s
   | _ => return s
@@ -583,6 +564,8 @@ structure Opened where
   said : Said
   together : Together := {}
   chunks : Array Found
+  /-- What becomes of its colors. -/
+  change : Change := .none
   /-- The first chunk with image data, and its place in the file. -/
   first : Nat
   start : Nat
@@ -604,27 +587,99 @@ def open_ (profile : Profile) (data : ByteArray) : Except Stop Opened := do
     let some own := front.foldlM (init := ({ said := { header } } : Crate)) Crate.chunk | refuse
     if 1000000 < header.width || 1000000 < header.height || 2 ^ 29 ≤ size then refuse
     if header.type = .indexedColor && own.said.palette.isNone then throw (.empty header.width header.height)
-    return { said := own.said, chunks, first, start := start + 8 }
+    return { said := own.said, change := own.said.change profile {}, chunks, first, start := start + 8 }
   | _ =>
     let some said := front.foldlM (init := ({ header } : Said)) fun s c => s.chunk (profile = .firefox) c | refuse
     if header.type = .indexedColor && said.palette.isNone || 2 ^ 29 ≤ size || profile = .firefox && 2 ^ 31 ≤ 4 * size || profile = .webkit && (1000000 < header.width || 1000000 < header.height) then refuse
     -- Those behind the palette count for nothing.
     let early := front.takeWhile fun c => nameOf c.type ≠ "PLTE" || header.type = .greyscale || header.type = .greyscaleWithAlpha
-    return { said, together := (early.filter (·.isRight)).foldl Together.add {}, chunks, first, start := start + 8 }
+    let together := (early.filter fun c => c.isRight || nameOf c.type = "iCCP").foldl (Together.add header) {}
+    return { said, together, change := said.change profile together, chunks, first, start := start + 8 }
+
+/-- The samples of a pixel of 16 bits each as numbers between 0 and 1, which skcms gets from Chromium's decoder where a file has red, green and blue. -/
+def wideOf (s : Said) (lines : ByteArray) (start k : Nat) : Raster.Skcms.Pixel :=
+  let count := if s.header.type = .truecolor then 3 else 4
+  let at_ (i : Nat) : Nat := sampleAt 16 lines start (count * k + i)
+  let of (i : Nat) : Float32 := (at_ i).toFloat32 * (1 / 65535)
+  let isClear : Bool := s.clear.any fun c => (List.range 3).all fun i => at_ i = 256 * byteAt c (2 * i) + byteAt c (2 * i + 1)
+  ⟨of 0, of 1, of 2, if count = 4 then of 3 else if isClear then 0 else 1⟩
+
+/-- The pixels of some image data with the size in the header. `isFrame` is for one that isn't the first thing that a page sees of a file, so that Firefox doesn't show it before it is whole. -/
+def kept (profile : Profile) (own : Opened) (h : Header) (run : Run) (start : Nat) (ends : List Nat) (isFrame : Bool := false) : Kept :=
+  let s := { own.said with header := h }
+  let (data, given) := inflate profile h run start ends
+  let all := linesOf h
+  let (lines, done) := unfilter h.pixelBytes data given all 0 0 .empty
+  let gamma := match profile with
+    | .chromium => none
+    | .webkit => if own.together.isSpoiled then none else own.together.gamma
+    -- One that is too small or too large is not corrected, and none where qcms does it.
+    | .firefox => if own.change.isNone then s.gamma.filter fun v => 1000 ≤ v && v ≤ 10000000 else none
+  let significant := if profile = .webkit then (s.significant.map fun b => (b.extract 0 (if h.type = .truecolor || h.type = .truecolorWithAlpha then 3 else 1)).toList.foldl (fun n v => max n v.toNat) 0).getD 0 else 0
+  let colors := Colors.of profile s (tonesOf profile gamma significant (h.bitDepth = 16))
+  let pixel (start k : Nat) : UInt32 := colors.pixel lines start k
+  let painted := paint h pixel 0 done
+  let isWhole := done = (all.map (·.rows)).sum
+  let pixels := match profile with
+    | .webkit => painted
+    | .chromium =>
+      let multiply (all : Array UInt32) : Array UInt32 := if s.hasAlpha then converted multiplied all else all
+      -- What the decoder makes of a file whose profile Skia has no space for.
+      let isWide : Bool := h.bitDepth = 16 && (h.type = .truecolor || h.type = .truecolorWithAlpha)
+      let decoded (change : Raster.Skcms.Pixel → UInt32) : Array UInt32 :=
+        if isWide then paint h (fun start k => change (wideOf s lines start k)) 0 done
+        else converted (fun c => if c >>> 24 = 0 then 0 else change (numbersOf c)) painted
+      match own.change with
+      | .blink straight? multiplied? drawn? wide? =>
+        if isFrame then (straight?.map decoded).getD painted
+        else if let (true, some draw) := (isWide, wide?) then decoded draw
+        else match drawn?, multiplied? with
+          | some (false, draw), _ => converted draw ((straight?.map decoded).getD painted)
+          | some (true, draw), some change => converted draw (decoded change)
+          | some (true, draw), none => converted draw (multiply painted)
+          | none, some change => decoded change
+          | none, none => multiply painted
+      | _ => if isFrame then painted else multiply painted
+    | .firefox =>
+      -- Rows that never came are white in a picture without alpha, and no color module sees them.
+      let ground : UInt32 := if s.hasAlpha then 0 else 0xffffffff
+      let multiply : UInt32 → UInt32 := if s.hasAlpha then multiplied else id
+      let change? : Option (UInt32 → UInt32) := match own.change with | .qcms _ f => some f | _ => none
+      let isGrayFirst : Bool := match own.change with | .qcms isGray _ => isGray | _ => false
+      let seen : UInt32 → UInt32 := match change? with | some f => fun c => multiply (f c) | none => multiply
+      let change (all : Array UInt32) : Array UInt32 := converted (fun c => if c >>> 24 = 0 then ground else seen c) all
+      if isWhole || isFrame || !h.interlaced then change painted
+      -- The colors are interpolated as they stand there: behind what changes them and multiplied by alpha, where a picture has one, and before that otherwise, but for a profile for gray.
+      else if s.hasAlpha then interpolated h (fun start k => seen (pixel start k)) ground ground done (if change?.isSome && !isGrayFirst then 2 else 1)
+      else if isGrayFirst then interpolated h (fun start k => seen (pixel start k)) ground ground done 0
+      else change (interpolated h pixel ground 0 done 1)
+  { isWhole, isOdd := done < (linesIn all given), pixels }
+
+/-- A color as WebKit has it in a picture: multiplied by alpha, and then changed by Little CMS. -/
+def Opened.stored (own : Opened) (c : UInt32) : UInt32 := match own.change with
+  | .lcms change => change (floored c)
+  | _ => floored c
+
+/-- The static image of a file that is open. -/
+def Opened.still (own : Opened) (profile : Profile) : Picture :=
+  let run := imageRun own.chunks own.chunks.size own.first { next := own.first }
+  let ends := ((List.range own.chunks.size).drop own.first).foldl (init := ([], 0)) (fun (all, n) i => match own.chunks[i]? with
+    | some c => if nameOf c.type = "IDAT" then ((n + c.data.size) :: all, n + c.data.size) else (all, n)
+    | none => (all, n)) |>.1
+  let h := own.said.header
+  let image := kept profile own h run own.start ends
+  -- An error that isn't a wrong sum takes the whole picture with it in Firefox: too few compressed data with a chunk behind them, and a filter that isn't one.
+  let isLost := profile = .firefox && (image.isOdd || run.broken.isNone && !run.isCut && !(Libpng.rows false run.chunks (sizesOf h)).isEnded)
+  let picture : Picture := { width := h.width, height := h.height, pixels :=
+    if isLost then .replicate (h.width * h.height) 0
+    else if profile = .webkit then if own.said.hasAlpha || !own.change.isNone then converted (fun c => profile.seen (own.stored c)) image.pixels else image.pixels
+    else if own.said.hasAlpha then converted profile.seen image.pixels else image.pixels }
+  if profile = .webkit then picture else turned ((own.said.exif.map orientationOf).getD {}) picture
 
 /-- The static image of a file as a page shows it. -/
 def Profile.still? (profile : Profile) (data : ByteArray) : Option Picture := match open_ profile data with
   | .error .refused => none
   | .error (.empty width height) => some { width, height, pixels := .replicate (width * height) 0 }
-  | .ok own =>
-    let run := imageRun own.chunks own.chunks.size own.first { next := own.first }
-    let ends := ((List.range own.chunks.size).drop own.first).foldl (init := ([], 0)) (fun (all, n) i => match own.chunks[i]? with
-      | some c => if nameOf c.type = "IDAT" then ((n + c.data.size) :: all, n + c.data.size) else (all, n)
-      | none => (all, n)) |>.1
-    let h := own.said.header
-    -- An error that isn't a wrong sum takes the whole picture with it in Firefox: too few compressed data with a chunk behind them, and a filter that isn't one.
-    let isLost := profile = .firefox && ((kept profile own.said own.together h run own.start ends).isOdd || run.broken.isNone && !run.isCut && !(Libpng.rows false run.chunks (sizesOf h)).isEnded)
-    let picture : Picture := { width := h.width, height := h.height, pixels := if isLost then .replicate (h.width * h.height) 0 else pictureOf profile own.said own.together run own.start ends }
-    some (if profile = .webkit then picture else turned ((own.said.exif.map orientationOf).getD {}) picture)
+  | .ok own => some (own.still profile)
 
 end Images.Png.Browser

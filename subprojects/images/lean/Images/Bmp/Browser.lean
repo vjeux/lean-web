@@ -229,22 +229,34 @@ def repeated (length v : Nat) : (fuel room out : Nat) → Nat
   | 0, _, out => out
   | fuel + 1, room, out => if length < room then repeated length v fuel (room - length) (out ||| v <<< (room - length)) else out ||| v >>> (length - room)
 
+/-- A mask, where its bits begin and how many it has. -/
+structure Channel where
+  mask : Nat
+  shift : Nat := shiftOf mask
+  length : Nat := lengthOf mask
+  most : Nat := 2 ^ length - 1
+
 /-- What a reader makes of the bits of a pixel that a mask has. -/
-def channel (reader : Reader) (mask : Nat) : Nat → UInt8 :=
-  let (shift, length) := (shiftOf mask, lengthOf mask)
-  let most := 2 ^ length - 1
-  fun pixel =>
-    if mask = 0 then 0 else
-      let v := (pixel &&& mask) >>> shift
-      match reader with
-      | .gecko => (repeated length v 8 8 0).toUInt8
-      | .webkit => if 8 < length then (v >>> (length - 8)).toUInt8 else (v <<< (8 - length)).toUInt8
-      | .crate | .blink => if 8 < length then (v >>> (length - 8)).toUInt8 else (Sample.mk v most).byte
+def Channel.byte (c : Channel) (reader : Reader) (pixel : Nat) : UInt8 :=
+  if c.mask = 0 then 0 else
+    let v := (pixel &&& c.mask) >>> c.shift
+    match reader with
+    | .gecko => (repeated c.length v 8 8 0).toUInt8
+    | .webkit => if 8 < c.length then (v >>> (c.length - 8)).toUInt8 else (v <<< (8 - c.length)).toUInt8
+    | .crate | .blink => if 8 < c.length then (v >>> (c.length - 8)).toUInt8 else (Sample.mk v c.most).byte
+
+/-- The masks of a picture. -/
+structure Channels where
+  red : Channel
+  green : Channel
+  blue : Channel
+  alpha : Channel
+
+def Channels.of (m : Masks) : Channels := ⟨{ mask := m.red }, { mask := m.green }, { mask := m.blue }, { mask := m.alpha }⟩
 
 /-- The color of a pixel by masks. -/
-def colorBy (reader : Reader) (m : Masks) : Nat → UInt32 :=
-  let (red, green, blue, alpha) := (channel reader m.red, channel reader m.green, channel reader m.blue, channel reader m.alpha)
-  fun pixel => argb (if m.alpha = 0 then 255 else alpha pixel) (red pixel) (green pixel) (blue pixel)
+def Channels.color (c : Channels) (reader : Reader) (pixel : Nat) : UInt32 :=
+  argb (if c.alpha.mask = 0 then 255 else c.alpha.byte reader pixel) (c.red.byte reader pixel) (c.green.byte reader pixel) (c.blue.byte reader pixel)
 
 def black : UInt32 := 0xff000000
 
@@ -390,7 +402,8 @@ def Plan.draw (p : Plan) (reader : Reader) (isIcon : Bool) (data : ByteArray) : 
     let stride := strideOf p.width bits
     let at_ : Nat → Nat → Option UInt32 := match p.form with
       | .masks bits own =>
-        let color := colorBy reader own
+        let channels := Channels.of own
+        let color (pixel : Nat) : UInt32 := channels.color reader pixel
         let bytes := bits / 8
         fun i x => some (color (Raster.littleEndian data (i + x * bytes) bytes))
       | _ => fun i x => (pixelAt? data i bits x).bind color?

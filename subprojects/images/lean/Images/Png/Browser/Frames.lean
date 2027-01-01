@@ -48,10 +48,10 @@ def bytewise (f : UInt32 → UInt32 → UInt32) (a b : UInt32) : UInt32 :=
 def overPipeline (own below : UInt32) : UInt32 :=
   let of (c shift : UInt32) : Float32 := (c >>> shift &&& 255).toFloat32 * (1 / 255)
   let (sa, da) := (of own 24, of below 24)
-  let a := Skia.mad da (1 - sa) sa
+  let a := Raster.Skia.Pipeline.mad da (1 - sa) sa
   let over := if a == 0 then 0 else 1 / a
-  let channel (shift : UInt32) : UInt8 := Skia.toByte (Skia.mad (of below shift * da) (1 - sa) (of own shift * sa) * over)
-  argb (Skia.toByte a) (channel 16) (channel 8) (channel 0)
+  let channel (shift : UInt32) : UInt8 := Raster.Skia.Pipeline.toByte (Raster.Skia.Pipeline.mad (of below shift * da) (1 - sa) (of own shift * sa) * over)
+  argb (Raster.Skia.Pipeline.toByte a) (channel 16) (channel 8) (channel 0)
 
 /-- The same by Skia's routine for rows of pixels, which Firefox calls by itself and which approximates the quotient (`SkPMSrcOver`). -/
 def overRow (own below : UInt32) : UInt32 :=
@@ -160,7 +160,7 @@ def Opened.inChromium (own : Opened) (crate : Crate) (count : Nat) : List (fcTL 
       | some k => (done[k]?.bind (·.2)).map fun p => let before := (done[k]?.getD default).1; if before.dispose_op = 1 then clear p before else p
     let own? : Option Picture := do
       let ground ← ground?
-      let image := kept .chromium s {} (sizedAs h c) one.run one.start one.ends true
+      let image := kept .chromium own (sizedAs h c) one.run one.start one.ends true
       guard image.isWhole
       return onto ground c.x_offset c.y_offset c.width c.height image.pixels (if i ≠ 0 && c.blend_op = 1 && s.hasAlpha then overPipeline else fun own _ => own)
     done.push (c, own?)).toList
@@ -237,7 +237,7 @@ def Opened.inFirefox (own : Opened) (count : Nat) : List (fcTL × Option Picture
   let go := (first ++ more).foldl (init := (([] : List (fcTL × Option Picture)), (none : Option (fcTL × Picture)), true)) fun (out, base?, isOpen) one =>
     if !isOpen then (out, base?, isOpen) else
       let c := one.control
-      let image := kept .firefox s own.together (sizedAs h c) one.run 0 [] (first?.isNone || !out.isEmpty)
+      let image := kept .firefox own (sizedAs h c) one.run 0 [] (first?.isNone || !out.isEmpty)
       if image.isOdd then (out, base?, false) else
         let ground := match base? with
           | none => emptyOf h
@@ -262,12 +262,13 @@ structure Store where
   run : Run := { next := 0 }
 
 /-- A frame is through (`processingFinish`): its data as an image of their own, laid on the canvas that the one before leaves (`initFrameBuffer`, `paintFrame`). -/
-def Store.finish (own : Store) (s : Said) (together : Together) (count : Nat) : Store := match own.control with
+def Store.finish (own : Store) (file : Opened) (count : Nat) : Store := match own.control with
   | none => own
   | some c =>
+    let s := file.said
     let h := sizedAs s.header c
     let own := { own with control := none }
-    let image := kept .webkit { s with significant := none } together h own.run 0 []
+    let image := kept .webkit { file with said := { s with significant := none } } h own.run 0 []
     if image.isOdd || !(Libpng.rows true own.run.chunks (sizesOf h)).isEnded then { own with isLost := true }
     else if count ≤ own.frames.size then own
     else
@@ -276,14 +277,21 @@ def Store.finish (own : Store) (s : Said) (together : Together) (count : Nat) : 
         | none => own.static
         | some ((c, p), i) => if c.dispose_op = 0 then p else if i = 0 || isFull s.header c then emptyOf s.header else clear p c
       let p := onto ground c.x_offset c.y_offset c.width c.height image.pixels (if c.blend_op = 1 && s.hasAlpha then overStore else fun own _ => floored own)
+      -- All of the rectangle is changed then, also where the frame has left what was there.
+      let p := match file.change with
+        | .lcms change =>
+          let part := (Array.range (c.width * c.height)).map fun i => p.pixels[(c.y_offset + i / c.width) * p.width + c.x_offset + i % c.width]?.getD 0
+          onto p c.x_offset c.y_offset c.width c.height (converted change part) fun own _ => own
+        | _ => p
       { own with frames := own.frames.push (c, p) }
 
 /-- One chunk behind the image data (`readChunks`). -/
-def Store.chunk (s : Said) (together : Together) (count : Nat) (own : Store) (c : Found) : Store :=
+def Store.chunk (file : Opened) (count : Nat) (own : Store) (c : Found) : Store :=
   if own.isLost || !c.isRight then own else match nameOf c.type with
   | "fcTL" =>
     if c.length ≠ 26 then own else
-      let own := own.finish s together count
+      let own := own.finish file count
+      let s := file.said
       match controlFrom c.data with
       | some control =>
         if own.isLost || control.sequence_number ≠ own.next || control.width = 0 || control.height = 0 || s.header.width < control.x_offset + control.width || s.header.height < control.y_offset + control.height || 2 < control.dispose_op || 1 < control.blend_op then { own with isLost := true }
@@ -300,15 +308,15 @@ def Opened.inWebkit (own : Opened) (count : Nat) : List (fcTL × Option Picture)
   let s := own.said
   let h := s.header
   let run := imageRun own.chunks own.chunks.size own.first { next := own.first }
-  let static : Picture := { width := h.width, height := h.height, pixels := (kept .webkit s own.together h run 0 []).pixels.map floored }
+  let static : Picture := { width := h.width, height := h.height, pixels := converted own.stored (kept .webkit own h run 0 []).pixels }
   -- The first frame's chunk is looked at as the others are, but for its size.
   let front := (own.chunks.toList.take own.first).filter fun c => nameOf c.type = "fcTL" && c.length = 26 && c.isRight
   let start : Store := front.foldl (init := { static }) fun store c => match controlFrom c.data with
     | some control => if store.isLost || control.sequence_number ≠ store.next || h.width < control.x_offset + control.width || h.height < control.y_offset + control.height || 2 < control.dispose_op || 1 < control.blend_op then { store with isLost := true } else { store with next := store.next + 1, frames := #[(control, static)] }
     | none => store
   let behind := own.chunks.toList.drop run.next
-  let store := behind.foldl (Store.chunk s own.together count) start
-  let store := if behind.any (nameOf ·.type = "IEND") then store.finish s own.together count else store
+  let store := behind.foldl (Store.chunk own count) start
+  let store := if behind.any (nameOf ·.type = "IEND") then store.finish own count else store
   if store.isLost || store.frames.size ≠ count then ([((store.frames[0]?.map (·.1)).getD default, some ((store.frames[0]?.map (·.2)).getD static))], false)
   else (store.frames.toList.map fun (c, p) => (c, some p), true)
 
@@ -329,23 +337,30 @@ structure Film where
   plays : Option Nat := some 1
 
 def Profile.film? (profile : Profile) (data : ByteArray) : Option Film :=
-  let still : Option Film := (profile.still? data).map fun picture => { width := picture.width, height := picture.height, frames := [{ picture? := some picture, milliseconds := 0 }] }
+  let ofPicture (picture : Picture) : Film := { width := picture.width, height := picture.height, frames := [{ picture? := some picture, milliseconds := 0 }] }
   match open_ profile data with
-  | .error _ => still
+  | .error .refused => none
+  | .error (.empty width height) => some (ofPicture { width, height, pixels := .replicate (width * height) 0 })
   | .ok own =>
+    let still (_ : Unit) : Option Film := some (ofPicture (own.still profile))
     let front := own.chunks.toList.take own.first
     let counts : Option (Nat × Nat) := if profile = .chromium then own.said.animation else (front.find? fun c => (countsOf profile c).isSome).bind (countsOf profile)
     match counts with
-    | none => still
+    | none => still ()
     | some (count, plays) =>
+      -- Chromium changes the colors when it draws a frame.
+      let seen : UInt32 → UInt32 := match profile, own.change with
+        | .chromium, .blink _ _ (some (isMultiplied, draw)) _ => fun c => raised (draw (if isMultiplied then multiplied c else c))
+        | .chromium, _ => fun c => raised (multiplied c)
+        | _, _ => profile.seen
       let see (least : Nat) (c : fcTL) (p : Option Picture) : Shown :=
         let time := if c.delay_den = 0 then 10 * c.delay_num else 1000 * c.delay_num / c.delay_den
-        { picture? := p.map fun (p : Picture) => { p with pixels := converted (if profile = .chromium then fun c => raised (multiplied c) else profile.seen) p.pixels }, milliseconds := if time < least then 100 else time }
+        { picture? := p.map fun (p : Picture) => { p with pixels := converted seen p.pixels }, milliseconds := if time < least then 100 else time }
       let plays := if plays = 0 then none else some plays
       let film (frames : List Shown) (plays : Option Nat) : Option Film := some { width := own.said.header.width, height := own.said.header.height, frames, plays }
       match profile with
       | .chromium => match (front.drop 1).foldlM (init := ({ said := { header := own.said.header } } : Crate)) Crate.chunk with
-        | none => still
+        | none => still ()
         | some crate => film ((own.inChromium crate count).map fun (c, p) => see 0 c p) (if count = 1 then some 1 else plays)
       -- No frame is shown for less time than that.
       | .firefox => film ((own.inFirefox count).map fun (c, p) => see 11 c p) plays
