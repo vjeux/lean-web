@@ -21,7 +21,7 @@ use crate::suites::{self, Settings};
 use crate::tree::{self, Tree};
 use crate::{
     commits, counts, coverage, cycle, deps, fetch, files, generate, going, lake, large, layout, processes,
-    public_check, readmes, replay, spec_check, specs, stock, stops, units_first,
+    public_check, pushed, readmes, replay, spec_check, specs, stock, stops, units_first,
 };
 
 /// What is different between the checks of a landing and those before a hand-off.
@@ -36,6 +36,10 @@ enum For {
 
 /// `cargo xtask pre-push`: what the landing of these commits will run, on the machine where they were made. A landing has the commits of many lanes, and one that is wrong keeps all others from `main`.
 pub fn pre_push(repo: &Repo, args: &Args) -> Result<Verdict> {
+    // What only this machine has goes with it, and a check takes minutes.
+    if pushed::check(repo)? == Verdict::Fail {
+        return Ok(Verdict::Fail);
+    }
     let base = base(repo, args)?;
     let mut steps = Steps::start();
     if args.flag("no-public-check") {
@@ -103,6 +107,9 @@ pub fn full_check(repo: &Repo, args: &Args) -> Result<Verdict> {
 
 /// `cargo xtask full-check --landing`: what the change can affect, in under five minutes.
 fn landing(repo: &Repo, args: &Args) -> Result<Verdict> {
+    if pushed::check(repo)? == Verdict::Fail {
+        return Ok(Verdict::Fail);
+    }
     let set = args.value("versions").unwrap_or(versions::DEFAULT_SET);
     checks(repo, &base(repo, args)?, set, For::Landing, Steps::start())
 }

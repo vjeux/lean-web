@@ -47,6 +47,7 @@ mod processes;
 mod programs;
 mod progress;
 mod public_check;
+mod pushed;
 mod queue;
 mod reach;
 mod readmes;
@@ -751,6 +752,30 @@ pub const COMMANDS: &[Command] = &[
             },
         ],
         run: gates::pre_push,
+    },
+    Command {
+        name: "push",
+        summary: "Push what is checked out, with what is in no commit, over the input and output of this command, which somebody has joined to `git receive-pack`.",
+        serves: &[Req(6, 10)],
+        args: &[
+            Arg::Value {
+                name: "to",
+                value: "remote",
+                help: "where it is recorded that it is there, below refs/remotes/; without it, where the branches of all lanes are",
+            },
+            Arg::Flag {
+                name: "over",
+                help: "take the place of commits that the branch has there and nothing else has",
+            },
+            Arg::Positional {
+                name: "branch",
+                help: "`state/<lane>-<what>` for what does not build yet, `ready/<lane>-<what>` for what is handed over",
+                min: 1,
+                max: 1,
+                one_of: &[],
+            },
+        ],
+        run: pushed::push,
     },
     Command {
         name: "full-check",

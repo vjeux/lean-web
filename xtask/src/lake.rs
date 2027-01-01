@@ -8,7 +8,7 @@ use std::path::{Path, PathBuf};
 use crate::cli::{Args, Verdict};
 use crate::repo::{self, Repo};
 use crate::stock::{self, Toolchain};
-use crate::{deps, generate, processes};
+use crate::{deps, generate, processes, pushed};
 
 /// Every Lean library, warnings refused.
 pub fn build_all(repo: &Repo) -> Result<Verdict> {
@@ -25,6 +25,17 @@ const STRICT: &[&str] = &["--quiet", "--wfail"];
 
 /// `cargo xtask build [<target>...]`: warnings are refused unless they are asked for.
 pub fn build(repo: &Repo, args: &Args) -> Result<Verdict> {
+    let verdict = build_what(repo, args)?;
+    // Whoever builds has written something, and a step of a landing has nothing to say of that.
+    if !generate::is_there()
+        && let Some(what) = pushed::said(repo)?
+    {
+        println!("{what}");
+    }
+    Ok(verdict)
+}
+
+fn build_what(repo: &Repo, args: &Args) -> Result<Verdict> {
     let targets: Vec<&str> = args.positional.iter().map(String::as_str).collect();
     let also: BTreeSet<&str> = args.values("also").iter().map(String::as_str).collect();
     let is_of_slean = !also.is_empty() || args.flag("no-library");

@@ -31,6 +31,9 @@ use crate::{counts, going, map, room};
 /// Where the branches of all lanes are, unless somebody says another place.
 const REFS: &str = "refs/remotes/hub/";
 
+/// The remote of that.
+pub const HUB: &str = "hub";
+
 /// What has landed.
 const MAIN: &str = "origin/main";
 
@@ -1037,7 +1040,7 @@ fn rate(
 }
 
 /// How long ago something was: `12 min`, `3 h 05`.
-fn ago(clock: u64, time: u64) -> String {
+pub fn ago(clock: u64, time: u64) -> String {
     let minutes = clock.saturating_sub(time) / 60;
     if minutes < 60 { format!("{minutes} min") } else { format!("{} h {:02}", minutes / 60, minutes % 60) }
 }

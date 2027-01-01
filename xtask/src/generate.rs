@@ -769,7 +769,7 @@ fn has_written(said: Option<&str>, parent: u32) -> bool {
 }
 
 /// Whether whoever has started this process has written everything, and nothing is to be written now.
-fn is_there() -> bool {
+pub fn is_there() -> bool {
     has_written(std::env::var(WRITTEN_BY).ok().as_deref(), std::os::unix::process::parent_id())
 }
 
