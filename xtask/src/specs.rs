@@ -42,6 +42,8 @@ pub struct Row {
     pub explained: Vec<Entry>,
     /// Whether something here is held to what somebody else's program does.
     pub is_differential: bool,
+    /// Where it stands among others of its requirement.
+    pub sorts_by: String,
     pub line: usize,
 }
 
@@ -74,6 +76,11 @@ impl Spec {
 
     pub fn is_active(&self) -> bool {
         self.status == Status::Active
+    }
+
+    /// The lines of the verification plan for a requirement: one, or one for each entry.
+    pub fn rows_of(&self, requirement: u16) -> impl Iterator<Item = &Row> {
+        self.rows.iter().filter(move |row| row.requirement == requirement)
     }
 }
 
@@ -304,7 +311,7 @@ impl Reader<'_> {
         spec.titles.insert(Item::Requirement(number), title.trim_end_matches('.').to_string());
     }
 
-    /// `| FR1 | `entry`; `entry` | unit, proof |`
+    /// `| FR1 | `entry`; `entry` | unit, proof |`. A requirement can have several of these behind each other, a line for each entry: a row to which several lanes add their tests is no line that all of them change.
     fn row(&mut self, spec: &mut Spec, n: usize, line: &str) {
         let cells = cells(line);
         if cells.first().is_some_and(|c| c.chars().all(|c| matches!(c, '-' | ':'))) {
@@ -319,8 +326,9 @@ impl Reader<'_> {
         let Some(number) = requirement.strip_prefix("FR").and_then(|r| r.parse().ok()) else {
             return self.find(n, format!("`{requirement}` is not a requirement"));
         };
-        if spec.rows.iter().any(|r| r.requirement == number) {
-            self.find(n, format!("FR{number} has two rows"));
+        let before = spec.rows.last().map(|row| (row.requirement, row.line));
+        if before != Some((number, n - 1)) && spec.rows.iter().any(|r| r.requirement == number) {
+            self.find(n, format!("FR{number} has two rows that are not behind each other"));
         }
         for level in levels.split(", ") {
             if !LEVELS.contains(&level) {
@@ -345,24 +353,50 @@ impl Reader<'_> {
             self.find(n, format!("FR{number}: a backtick is not closed"));
         }
         let is_differential = levels.split(", ").any(|level| level == "differential");
-        spec.rows.push(Row { requirement: number, entries, explained, is_differential, line: n });
+        let sorts_by = first_name(line);
+        spec.rows.push(Row { requirement: number, entries, explained, is_differential, sorts_by, line: n });
     }
 
-    /// The verification plan has one row per requirement, and review entries only where they count.
+    /// The verification plan has something for each requirement, and review entries only where they count.
     fn plan(&mut self, spec: &Spec) {
         for requirement in &spec.requirements {
             let number = requirement.number;
-            let Some(row) = spec.rows.iter().find(|r| r.requirement == number) else {
+            let rows: Vec<&Row> = spec.rows_of(number).collect();
+            let [first, ..] = rows[..] else {
                 self.find(requirement.line, format!("FR{number} has no row in the verification plan"));
                 continue;
             };
-            if row.entries.is_empty() {
+            for row in rows.iter().filter(|row| row.entries.is_empty()) {
                 self.find(row.line, format!("FR{number} has no verification entry"));
             }
-            let only_review = row.entries.iter().all(|e| *e == Entry::Review);
-            if only_review && !row.entries.is_empty() && !requirement.review {
+            if rows.len() > 1 {
+                let how = format!(
+                    "`cargo xtask spec-check --lines \"{:03} FR{number}\"` writes it so",
+                    spec.number
+                );
+                for row in rows.iter().filter(|row| row.entries.len() > 1) {
+                    self.find(
+                        row.line,
+                        format!(
+                            "FR{number} has a line for each of its tests, and this one has {}: {how}",
+                            row.entries.len()
+                        ),
+                    );
+                }
+                let names: Vec<(String, usize)> =
+                    rows.iter().map(|row| (row.sorts_by.clone(), row.line)).collect();
+                if let Some(two) = names.windows(2).find(|two| two[0].0 > two[1].0) {
+                    self.find(
+                        two[1].1,
+                        format!("the tests of FR{number} are not in the order of their names: {how}"),
+                    );
+                }
+            }
+            let mut entries = rows.iter().flat_map(|row| &row.entries).peekable();
+            let has_some = entries.peek().is_some();
+            if has_some && entries.all(|entry| *entry == Entry::Review) && !requirement.review {
                 let message = format!("FR{number} is checked by review alone, and is not marked *(review)*");
-                self.find(row.line, message);
+                self.find(first.line, message);
             }
         }
         for row in &spec.rows {
@@ -371,6 +405,65 @@ impl Reader<'_> {
             }
         }
     }
+}
+
+/// The plan of a spec with a line for each entry of the requirements that are named, in the order of what they say, and each with what explains it. Words before an entry go with it, and so do levels.
+pub fn with_a_line_for_each(text: &str, requirements: &BTreeSet<u16>) -> String {
+    let mut out: Vec<String> = Vec::new();
+    let mut of_one: Vec<String> = Vec::new();
+    let mut last = None;
+    let is_named = |line: &str| -> Option<u16> {
+        let number = line.strip_prefix("| FR")?.split_once(' ')?.0.parse().ok()?;
+        requirements.contains(&number).then_some(number)
+    };
+    for line in text.split('\n') {
+        let number = is_named(line);
+        if number != last {
+            of_one.sort_by_key(|line| first_name(line));
+            out.append(&mut of_one);
+            last = number;
+        }
+        match (number, &cells(line)[..]) {
+            (Some(number), [_, verification, levels]) => {
+                let parts = parts(verification).into_iter();
+                of_one.extend(parts.map(|part| format!("| FR{number} | {part} | {levels} |")));
+            }
+            _ => out.push(line.to_string()),
+        }
+    }
+    of_one.sort_by_key(|line| first_name(line));
+    out.append(&mut of_one);
+    out.join("\n")
+}
+
+/// What a line is sorted by: its first entry without the word before it, whatever its case, so that neighbors are about the same.
+fn first_name(line: &str) -> String {
+    line.split('`').nth(1).unwrap_or_default().to_lowercase()
+}
+
+/// A Verification cell cut before each entry but the first one, where a `;` or a `,` stands in no parentheses and no backticks; what separated them is gone.
+fn parts(cell: &str) -> Vec<String> {
+    let (mut found, mut part) = (Vec::new(), String::new());
+    let (mut depth, mut in_code) = (0, false);
+    for c in cell.chars() {
+        match c {
+            '`' => in_code = !in_code,
+            '(' if !in_code => depth += 1,
+            ')' if !in_code => depth -= 1,
+            _ => {}
+        }
+        if matches!(c, ';' | ',') && depth == 0 && !in_code && part.contains('`') {
+            found.push(std::mem::take(&mut part));
+        } else {
+            part.push(c);
+        }
+    }
+    // What stands behind the last separator without an entry explains the one before it.
+    match found.last_mut() {
+        Some(before) if !part.contains('`') => *before = format!("{before},{part}"),
+        _ => found.push(part),
+    }
+    found.into_iter().map(|part| part.trim().trim_start_matches("and ").to_string()).collect()
 }
 
 /// `FR12 — Title` as `(12, "Title")`.
@@ -467,6 +560,40 @@ fn entry(text: &str) -> Option<Entry> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// spec 003 FR6, spec 006 FR10: a row of many tests is cut into a line for each, in their order, with what explains each, so that two lanes that add one change no line of each other's. Nothing is lost by that, and nothing changes the next time.
+    #[test]
+    fn a_row_is_cut_into_lines() {
+        let row = "| FR1 | `suite a/b` (100 runs, each of `c`, and one more), `z_last`; the theorem `theorem A.b`, `TODO xtask x --y`; `b_test` (x; y), and what it says | unit, proof |\n";
+        let text = format!(
+            "## Verification plan\n\n| Req | Verification | Level |\n|---|---|---|\n{row}| FR2 | `one`, `two` | unit |\n\nAfter.\n"
+        );
+        let cut = with_a_line_for_each(&text, &[1].into());
+        let lines: Vec<&str> = cut.lines().filter(|line| line.starts_with("| FR")).collect();
+        assert_eq!(
+            lines,
+            [
+                "| FR1 | `b_test` (x; y), and what it says | unit, proof |",
+                "| FR1 | `suite a/b` (100 runs, each of `c`, and one more) | unit, proof |",
+                "| FR1 | the theorem `theorem A.b` | unit, proof |",
+                "| FR1 | `TODO xtask x --y` | unit, proof |",
+                "| FR1 | `z_last` | unit, proof |",
+                "| FR2 | `one`, `two` | unit |",
+            ]
+        );
+        assert_eq!(with_a_line_for_each(&cut, &[1].into()), cut);
+        assert!(cut.ends_with("| unit |\n\nAfter.\n") && cut.starts_with("## Verification plan\n\n| Req |"));
+        let entries = |text: &str| -> BTreeSet<String> {
+            let of = |line: &str| {
+                quoted(&cells(line)[1])
+                    .into_iter()
+                    .map(|(name, is_entry)| format!("{name} {is_entry}"))
+                    .collect::<Vec<_>>()
+            };
+            text.lines().filter(|line| line.starts_with("| FR1")).flat_map(of).collect()
+        };
+        assert_eq!(entries(&text), entries(&cut));
+    }
 
     /// spec 003 FR6: explanations in a Verification cell are not entries, and every entry is one.
     #[test]

@@ -48,8 +48,26 @@ pub fn spec_check(repo: &Repo, args: &Args) -> Result<Verdict> {
             println!("{path}: names are whole now");
         }
     }
+    for of_one in args.values("lines") {
+        let path = cut_into_lines(repo, of_one)?;
+        println!("{path}: {of_one} has a line for each of its tests");
+    }
     let specs = check_repo(repo, args.flag("coverage"))?;
     Ok(Verdict::pass_if(inputs == Verdict::Pass && specs == Verdict::Pass))
+}
+
+/// Cut the row of a requirement, `004 FR10`, in the verification plan of its spec into a line for each entry.
+fn cut_into_lines(repo: &Repo, of_one: &str) -> Result<String> {
+    let wrong = || format!("`{of_one}` is no requirement: write it as `004 FR10`");
+    let (number, requirement) = of_one.split_once(" FR").with_context(wrong)?;
+    let (number, requirement): (u16, u16) =
+        (number.parse().with_context(wrong)?, requirement.parse().with_context(wrong)?);
+    let tree = Tree::load(repo)?;
+    let (specs, _) = specs::read(&tree);
+    let spec = specs.get(&number).with_context(|| format!("no spec {number:03}"))?;
+    let text = specs::with_a_line_for_each(&tree.files[&spec.path], &[requirement].into());
+    std::fs::write(repo.path(&spec.path), text).with_context(|| format!("writing {}", spec.path))?;
+    Ok(spec.path.clone())
 }
 
 /// The specs in whose verification plans a name is only the end of the one that it means, with the whole names. One that fits
@@ -280,42 +298,46 @@ fn check_requirement(
     soon: &mut Vec<Finding>,
 ) -> Result<(), String> {
     let number = requirement.number;
-    let row = spec.rows.iter().find(|r| r.requirement == number).ok_or("no row")?;
+    let first = spec.rows_of(number).next().ok_or("no row")?;
     let mut missing = Vec::new();
     let mut resolves = false;
-    let mut find = |message| findings.push(Finding::new(&spec.path, row.line, message));
-    let mut tell = |why: &str| soon.push(Finding::new(&spec.path, row.line, format!("FR{number}: {why}")));
-    for entry in &row.entries {
-        match resolver.resolve(spec.number, requirement, entry) {
-            Ok(counts) => resolves |= counts,
-            Err(Why::Soon(why)) => {
-                tell(&why);
-                missing.push(why);
-            }
-            Err(Why::Wrong(why)) => {
-                if spec.is_active() {
-                    find(format!("FR{number} of an Active spec: {why}"));
-                } else if !matches!(entry, Entry::Todo(_)) {
-                    find(format!("FR{number}: {why}; what is still to come says `TODO`"));
+    for row in spec.rows_of(number) {
+        let mut find = |message| findings.push(Finding::new(&spec.path, row.line, message));
+        let mut tell =
+            |why: &str| soon.push(Finding::new(&spec.path, row.line, format!("FR{number}: {why}")));
+        for entry in &row.entries {
+            match resolver.resolve(spec.number, requirement, entry) {
+                Ok(counts) => resolves |= counts,
+                Err(Why::Soon(why)) => {
+                    tell(&why);
+                    missing.push(why);
                 }
-                if let Entry::Todo(what) = entry
-                    && let Some(test) = resolver.done(what, (spec.number, Item::Requirement(number)))
-                {
-                    find(format!("FR{number}: `TODO {what}` is there, as `{}`", test.name));
+                Err(Why::Wrong(why)) => {
+                    if spec.is_active() {
+                        find(format!("FR{number} of an Active spec: {why}"));
+                    } else if !matches!(entry, Entry::Todo(_)) {
+                        find(format!("FR{number}: {why}; what is still to come says `TODO`"));
+                    }
+                    if let Entry::Todo(what) = entry
+                        && let Some(test) = resolver.done(what, (spec.number, Item::Requirement(number)))
+                    {
+                        find(format!("FR{number}: `TODO {what}` is there, as `{}`", test.name));
+                    }
+                    missing.push(why);
                 }
-                missing.push(why);
             }
         }
-    }
-    for named in row.explained.iter().filter(|named| !matches!(named, Entry::Todo(_))) {
-        match resolver.resolve(spec.number, requirement, named) {
-            Ok(_) => {}
-            Err(Why::Soon(why)) => tell(&why),
-            Err(Why::Wrong(why)) => find(format!("FR{number}: {why}; what is still to come says `TODO`")),
+        for named in row.explained.iter().filter(|named| !matches!(named, Entry::Todo(_))) {
+            match resolver.resolve(spec.number, requirement, named) {
+                Ok(_) => {}
+                Err(Why::Soon(why)) => tell(&why),
+                Err(Why::Wrong(why)) => find(format!("FR{number}: {why}; what is still to come says `TODO`")),
+            }
         }
     }
     if spec.is_active() && !resolves {
-        find(format!("FR{number} of an Active spec has no verification that resolves"));
+        let message = format!("FR{number} of an Active spec has no verification that resolves");
+        findings.push(Finding::new(&spec.path, first.line, message));
     }
     if resolves { Ok(()) } else { Err(missing.join("; ")) }
 }
@@ -758,7 +780,6 @@ Because.
             ("It MUST hold", "It holds", "FR1 promises nothing"),
             ("| FR1 |", "| FR3 |", "FR1 has no row"),
             ("| FR1 |", "| FR3 |", "a row for FR3, which is not a requirement"),
-            ("| FR2 |", "| FR1 |", "FR1 has two rows"),
             ("| unit |", "| tests |", "level `tests`"),
             ("`TODO one_holds`", "`one holds`", "`one holds` is no verification entry"),
             ("`TODO one_holds`", "`review: one`", "FR1 is checked by review alone"),
@@ -767,6 +788,40 @@ Because.
             ("Because.", "Because.\n\n### DEC-1 — Again\n\nTwice.", "DEC-1 is numbered twice"),
         ] {
             refused(from, to, message);
+        }
+    }
+
+    /// spec 003 FR6: a requirement can have a line for each of its tests, behind each other, and every one of them is held to what it names.
+    #[test]
+    fn a_requirement_can_have_a_line_for_each_test() {
+        let with = |lines: &str| SPEC.replace("| FR1 | `TODO one_holds` (with `x`) | unit |", lines);
+        let good = with("| FR1 | `TODO one_holds` | unit |\n| FR1 | `TODO two_holds` | proof |");
+        assert_eq!(findings(&good, &[]), Vec::<String>::new());
+        for (lines, message) in [
+            (
+                "| FR1 | `TODO one_holds` | unit |\n| FR2 | `review` | review |\n| FR1 | `TODO two_holds` | unit |",
+                "FR1 has two rows that are not behind each other",
+            ),
+            ("| FR1 | `TODO one_holds` | unit |\n| FR1 | later | unit |", "FR1 has no verification entry"),
+            (
+                "| FR1 | `TODO one_holds` | unit |\n| FR1 | `TODO two`, `TODO three` | unit |",
+                "this one has 2",
+            ),
+            (
+                "| FR1 | `TODO two` | unit |\n| FR1 | `TODO one_holds` | unit |",
+                "not in the order of their names",
+            ),
+            (
+                "| FR1 | `TODO one_holds` | unit |\n| FR1 | `two_holds` | unit |",
+                "what is still to come says `TODO`",
+            ),
+            (
+                "| FR1 | `review` | review |\n| FR1 | `review: it` | review |",
+                "FR1 is checked by review alone",
+            ),
+        ] {
+            let found = findings(&with(lines), &[]);
+            assert!(found.iter().any(|f| f.contains(message)), "{lines}: {found:#?}");
         }
     }
 

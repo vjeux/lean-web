@@ -48,9 +48,176 @@ The JavaScript semantics is the text of ECMA-262, transcribed into a formal nota
 | FR7 | `review: docs/spec-issues/ entries have a minimal program that runs` ; `TODO xtask spec-issues --run`; `theorem EcmaEngine.CompletionTest.returned_completion_records`, `theorem EcmaEngine.CompletionTest.what_is_found` (which steps are the ones of `returned-completion-records.md`) | review, integration |
 | FR8 | `theorem Run.Reached.noting_is_the_run`, `theorem Run.notedPiece_is_the_piece`; `TODO xtask conformance test262 --step-coverage` | proof, unit, integration |
 | FR9 | `TODO xtask gen --check` for every edition in `external.toml`; `xtask versions --check` | integration |
-| FR10 | `later_texts_have_a_program_of_their_own`, `a_text_that_is_not_fetched_is_asked_for`, `a_clause_takes_the_place_of_one_or_adds_to_it`, `what_a_later_text_changes_is_there`, `an_operation_that_is_gone_is_not_called`, `two_later_texts_change_different_things`, `a_correction_is_not_lost`, `what_a_text_was_written_for_is_what_the_edition_has`, `every_line_of_a_later_text_is_read`, `a_layer_has_the_texts_around_it`, `a_layer_is_there_once`, `a_layer_is_around_another_one`, `a_text_changes_a_later_text`, `a_text_takes_a_clause_away`, `two_texts_can_have_the_same_operation`, `a_name_of_a_type_means_what_its_text_says`, `a_layer_has_the_corrections_of_its_texts`, `a_whole_standard_is_read_for_some_clauses`, `some_clauses_of_a_text_are_a_text`, `a_layer_has_a_grammar_of_modules`, `a_grammar_that_refines_defines`, `ids_that_a_clause_had_before`, `a_chapter_can_be_a_text_of_its_own`, `changes_are_made`, `words_are_named_by_their_place`, `other_words_at_a_place_are_refused`, `the_lines_of_an_imported_file_are_its_own`, `a_text_can_show_a_part_of_a_clause`, `a_text_can_be_older_than_what_it_changes`, `two_texts_can_add_rows_to_one_table`, `what_a_text_does_not_show_stays`, `a_header_is_corrected`, `a_text_can_be_in_markdown`, `a_heading_without_types_has_a_header`, `what_an_older_clause_shows_is_not_new`, `what_an_older_clause_changes_is_somewhere`, `a_line_of_spaces_is_empty`, `what_nothing_defines_is_named`, `a_method_that_nothing_has`, `methods_without_types_have_headers`; `theorem Run.LaterTest.later_texts_by_profile`, `theorem EcmaEngine.ProposalsTest.profiles_have_what_their_engines_ship`, `theorem EcmaEngine.ProposalsTest.namespaces_say_whether_they_are_deferred`, `theorem EcmaEngine.ProposalsTest.requests_have_a_phase`, `theorem EcmaEngine.ProposalsTest.exports_of_a_namespace`, `theorem EcmaEngine.ProposalsTest.classes_and_fields`, `theorem EcmaEngine.SourcePhaseTest.modules_have_no_source`, `theorem EcmaEngine.SourcePhaseTest.kind_of_a_source`, `theorem EcmaEngine.SourcePhaseTest.no_object_is_a_source_by_default`, `theorem EcmaEngine.SourcePhaseTest.sources_are_not_linked`, `theorem EcmaEngine.SourcePhaseTest.sources_are_loaded_alone`, `theorem EcmaEngine.SourcePhaseTest.entries_for_a_source`, `theorem EcmaEngine.SourcePhaseTest.abstract_module_source`, `theorem EcmaEngine.ProposalsTest.stack_of_the_prototype`, `theorem EcmaEngine.ProposalsTest.captured_stacks`, `theorem EcmaEngine.ProposalsTest.slots_of_the_last_match`, `theorem EcmaEngine.ProposalsTest.properties_of_the_last_match`, `theorem EcmaEngine.ProposalsTest.the_last_match_is_written_by_a_match`, `theorem EcmaEngine.ProposalsTest.contexts_have_their_arguments`, `theorem EcmaEngine.ProposalsTest.who_makes_unmapped_arguments`, `theorem EcmaEngine.ProposalsTest.unmapped_arguments_say_their_callee`, `theorem EcmaEngine.ProposalsTest.legacy_features_are_of_annex_b`, `theorem EcmaEngine.CallerTest.callers_by_the_text`, `theorem EcmaEngine.ExtensionsTest.caller_by_proposal`, `theorem EcmaEngine.NextTest.profiles_have_what_their_engines_ship`, `theorem EcmaEngine.NextTest.constructors`, `theorem EcmaEngine.NextTest.prototypes_are_no_instances`, `theorem EcmaEngine.NextTest.accessors_without_a_setter`, `theorem EcmaEngine.NextTest.records_have_their_fields`, `theorem EcmaEngine.NextTest.environments_have_a_stack`, `theorem EcmaEngine.NextTest.errors_are_known`, `theorem EcmaEngine.NextTest.error_data_only_identifies`; `theorem EcmaEngine.Calendars.ruleOf_lawful`, `EcmaEngine.Calendars.Rule.Lawful.dayOf_dateOf`, `EcmaEngine.Calendars.Rule.Lawful.dateOf_dayOf`, `EcmaEngine.Calendars.Rule.Lawful.partsOf_spec`; `suite test262/built-ins/Temporal`, `suite test262/intl402/Temporal`; `xtask profiles`; `review`; `TODO a_shipped_proposal_is_on_for_its_engine_only` (the `strict-spec` profile refuses such a program) | unit, conformance, review, integration |
+| FR10 | `a_chapter_can_be_a_text_of_its_own` | unit, conformance, review, integration |
+| FR10 | `a_clause_takes_the_place_of_one_or_adds_to_it` | unit, conformance, review, integration |
+| FR10 | `a_correction_is_not_lost` | unit, conformance, review, integration |
+| FR10 | `a_grammar_that_refines_defines` | unit, conformance, review, integration |
+| FR10 | `a_header_is_corrected` | unit, conformance, review, integration |
+| FR10 | `a_heading_without_types_has_a_header` | unit, conformance, review, integration |
+| FR10 | `a_layer_has_a_grammar_of_modules` | unit, conformance, review, integration |
+| FR10 | `a_layer_has_the_corrections_of_its_texts` | unit, conformance, review, integration |
+| FR10 | `a_layer_has_the_texts_around_it` | unit, conformance, review, integration |
+| FR10 | `a_layer_is_around_another_one` | unit, conformance, review, integration |
+| FR10 | `a_layer_is_there_once` | unit, conformance, review, integration |
+| FR10 | `a_line_of_spaces_is_empty` | unit, conformance, review, integration |
+| FR10 | `a_method_that_nothing_has` | unit, conformance, review, integration |
+| FR10 | `a_name_of_a_type_means_what_its_text_says` | unit, conformance, review, integration |
+| FR10 | `a_text_can_be_in_markdown` | unit, conformance, review, integration |
+| FR10 | `a_text_can_be_older_than_what_it_changes` | unit, conformance, review, integration |
+| FR10 | `a_text_can_show_a_part_of_a_clause` | unit, conformance, review, integration |
+| FR10 | `a_text_changes_a_later_text` | unit, conformance, review, integration |
+| FR10 | `a_text_takes_a_clause_away` | unit, conformance, review, integration |
+| FR10 | `a_text_that_is_not_fetched_is_asked_for` | unit, conformance, review, integration |
+| FR10 | `a_whole_standard_is_read_for_some_clauses` | unit, conformance, review, integration |
+| FR10 | `an_operation_that_is_gone_is_not_called` | unit, conformance, review, integration |
+| FR10 | `changes_are_made` | unit, conformance, review, integration |
+| FR10 | `EcmaEngine.Calendars.Rule.Lawful.dateOf_dayOf` | unit, conformance, review, integration |
+| FR10 | `EcmaEngine.Calendars.Rule.Lawful.dayOf_dateOf` | unit, conformance, review, integration |
+| FR10 | `EcmaEngine.Calendars.Rule.Lawful.partsOf_spec` | unit, conformance, review, integration |
+| FR10 | `every_line_of_a_later_text_is_read` | unit, conformance, review, integration |
+| FR10 | `ids_that_a_clause_had_before` | unit, conformance, review, integration |
+| FR10 | `later_texts_have_a_program_of_their_own` | unit, conformance, review, integration |
+| FR10 | `methods_without_types_have_headers` | unit, conformance, review, integration |
+| FR10 | `other_words_at_a_place_are_refused` | unit, conformance, review, integration |
+| FR10 | `review` | unit, conformance, review, integration |
+| FR10 | `some_clauses_of_a_text_are_a_text` | unit, conformance, review, integration |
+| FR10 | `suite test262/built-ins/Temporal` | unit, conformance, review, integration |
+| FR10 | `suite test262/intl402/Temporal` | unit, conformance, review, integration |
+| FR10 | `the_lines_of_an_imported_file_are_its_own` | unit, conformance, review, integration |
+| FR10 | `theorem EcmaEngine.Calendars.ruleOf_lawful` | unit, conformance, review, integration |
+| FR10 | `theorem EcmaEngine.CallerTest.callers_by_the_text` | unit, conformance, review, integration |
+| FR10 | `theorem EcmaEngine.ExtensionsTest.caller_by_proposal` | unit, conformance, review, integration |
+| FR10 | `theorem EcmaEngine.NextTest.accessors_without_a_setter` | unit, conformance, review, integration |
+| FR10 | `theorem EcmaEngine.NextTest.constructors` | unit, conformance, review, integration |
+| FR10 | `theorem EcmaEngine.NextTest.environments_have_a_stack` | unit, conformance, review, integration |
+| FR10 | `theorem EcmaEngine.NextTest.error_data_only_identifies` | unit, conformance, review, integration |
+| FR10 | `theorem EcmaEngine.NextTest.errors_are_known` | unit, conformance, review, integration |
+| FR10 | `theorem EcmaEngine.NextTest.profiles_have_what_their_engines_ship` | unit, conformance, review, integration |
+| FR10 | `theorem EcmaEngine.NextTest.prototypes_are_no_instances` | unit, conformance, review, integration |
+| FR10 | `theorem EcmaEngine.NextTest.records_have_their_fields` | unit, conformance, review, integration |
+| FR10 | `theorem EcmaEngine.ProposalsTest.captured_stacks` | unit, conformance, review, integration |
+| FR10 | `theorem EcmaEngine.ProposalsTest.classes_and_fields` | unit, conformance, review, integration |
+| FR10 | `theorem EcmaEngine.ProposalsTest.contexts_have_their_arguments` | unit, conformance, review, integration |
+| FR10 | `theorem EcmaEngine.ProposalsTest.exports_of_a_namespace` | unit, conformance, review, integration |
+| FR10 | `theorem EcmaEngine.ProposalsTest.legacy_features_are_of_annex_b` | unit, conformance, review, integration |
+| FR10 | `theorem EcmaEngine.ProposalsTest.namespaces_say_whether_they_are_deferred` | unit, conformance, review, integration |
+| FR10 | `theorem EcmaEngine.ProposalsTest.profiles_have_what_their_engines_ship` | unit, conformance, review, integration |
+| FR10 | `theorem EcmaEngine.ProposalsTest.properties_of_the_last_match` | unit, conformance, review, integration |
+| FR10 | `theorem EcmaEngine.ProposalsTest.requests_have_a_phase` | unit, conformance, review, integration |
+| FR10 | `theorem EcmaEngine.ProposalsTest.slots_of_the_last_match` | unit, conformance, review, integration |
+| FR10 | `theorem EcmaEngine.ProposalsTest.stack_of_the_prototype` | unit, conformance, review, integration |
+| FR10 | `theorem EcmaEngine.ProposalsTest.the_last_match_is_written_by_a_match` | unit, conformance, review, integration |
+| FR10 | `theorem EcmaEngine.ProposalsTest.unmapped_arguments_say_their_callee` | unit, conformance, review, integration |
+| FR10 | `theorem EcmaEngine.ProposalsTest.who_makes_unmapped_arguments` | unit, conformance, review, integration |
+| FR10 | `theorem EcmaEngine.SourcePhaseTest.abstract_module_source` | unit, conformance, review, integration |
+| FR10 | `theorem EcmaEngine.SourcePhaseTest.entries_for_a_source` | unit, conformance, review, integration |
+| FR10 | `theorem EcmaEngine.SourcePhaseTest.kind_of_a_source` | unit, conformance, review, integration |
+| FR10 | `theorem EcmaEngine.SourcePhaseTest.modules_have_no_source` | unit, conformance, review, integration |
+| FR10 | `theorem EcmaEngine.SourcePhaseTest.no_object_is_a_source_by_default` | unit, conformance, review, integration |
+| FR10 | `theorem EcmaEngine.SourcePhaseTest.sources_are_loaded_alone` | unit, conformance, review, integration |
+| FR10 | `theorem EcmaEngine.SourcePhaseTest.sources_are_not_linked` | unit, conformance, review, integration |
+| FR10 | `theorem Run.LaterTest.later_texts_by_profile` | unit, conformance, review, integration |
+| FR10 | `TODO a_shipped_proposal_is_on_for_its_engine_only` (the `strict-spec` profile refuses such a program) | unit, conformance, review, integration |
+| FR10 | `two_later_texts_change_different_things` | unit, conformance, review, integration |
+| FR10 | `two_texts_can_add_rows_to_one_table` | unit, conformance, review, integration |
+| FR10 | `two_texts_can_have_the_same_operation` | unit, conformance, review, integration |
+| FR10 | `what_a_later_text_changes_is_there` | unit, conformance, review, integration |
+| FR10 | `what_a_text_does_not_show_stays` | unit, conformance, review, integration |
+| FR10 | `what_a_text_was_written_for_is_what_the_edition_has` | unit, conformance, review, integration |
+| FR10 | `what_an_older_clause_changes_is_somewhere` | unit, conformance, review, integration |
+| FR10 | `what_an_older_clause_shows_is_not_new` | unit, conformance, review, integration |
+| FR10 | `what_nothing_defines_is_named` | unit, conformance, review, integration |
+| FR10 | `words_are_named_by_their_place` | unit, conformance, review, integration |
+| FR10 | `xtask profiles` | unit, conformance, review, integration |
 | FR11 | `theorem Ecma.Notation.Test.link_fills`, `theorem Ecma.Notation.Test.link_alone`, `theorem Ecma.Notation.Test.link_refuses_double_definition`, `theorem Ecma.Notation.Test.link_refuses_undeclared` | proof |
-| FR12 | `marks_are_read`, `sentences_have_marks_in_a_file`, `declarations_have_their_whole_names`, `how_something_is_compiled_is_not_what_it_says`, `hypotheses_of_a_section_are_said`, `a_declaration_goes_on_at_the_start_of_a_line`, `comments_and_strings_are_no_code`, `what_stands_in_front_is_said`, `statements_and_heads_are_whole`, `marks_name_what_there_is`, `steps_and_data_of_a_mark_are_there`, `words_of_a_table_are_units_of_their_own`, `every_word_is_in_a_unit`, `words_beside_data_are_told`, `what_a_sentence_introduces_is_there`, `marks_stay_when_a_clause_is_drafted_again`, `sentences_of_the_phrasebook_are_whole`, `a_text_without_layouts_has_its_marks_in_a_file`, `units_are_named_by_numbers_too`; `theorem EcmaEngine.FieldTest.fields_that_no_step_sets` (what the text says of fields that stay as they are); `theorem EcmaEngine.RealmTest.objects_are_their_entries`, `theorem EcmaEngine.RealmTest.not_functions`, `theorem EcmaEngine.RealmTest.extensible`, `theorem EcmaEngine.RealmTest.prototype_properties`, `theorem EcmaEngine.RealmTest.subclasses`, `theorem EcmaEngine.RealmTest.iterator_prototypes`, `theorem EcmaEngine.RealmTest.never_reached`, `theorem EcmaEngine.RealmTest.constructors_are_global`, `theorem EcmaEngine.RealmTest.typed_array_constructors`, `theorem EcmaEngine.RealmTest.prototypes_are_no_instances`, `theorem EcmaEngine.RealmTest.accessors_without_a_setter`, `theorem EcmaEngine.RealmTest.other_objects_are_refused`, `theorem EcmaEngine.RealmTest.other_values_are_refused`, `theorem EcmaEngine.RealmTest.other_functions_are_refused` (a realm has the objects of the data, and what the data says of them); `theorem EcmaEngine.BuiltinFunctionTest.functions_are_created`, `theorem EcmaEngine.BuiltinFunctionTest.others_are_not` (each is what CreateBuiltinFunction creates), `theorem EcmaEngine.FunctionsTest.methods_of_strings`, `theorem EcmaEngine.UnicodePatternsTest.grammar_is_the_same`, `theorem EcmaEngine.UnicodePatternsTest.other_grammars_are_others`, `theorem EcmaEngine.UnicodePatternsTest.rules_are_the_same`, `theorem EcmaEngine.UnicodePatternsTest.other_rules_are_others`, `theorem EcmaEngine.UnicodePatternsTest.algorithms_are_the_same`, `theorem EcmaEngine.SchemaTest.records_have_their_fields`, `theorem EcmaEngine.SchemaTest.environments_have_their_fields`, `theorem EcmaEngine.SchemaTest.classes`, `theorem EcmaEngine.SchemaTest.methods_have_steps`, `theorem EcmaEngine.SchemaTest.shared_methods`, `theorem EcmaEngine.SchemaTest.other_records_are_refused` (Records, their fields, classes and methods); `theorem EcmaEngine.UsesTest.uses_are_listed`, `theorem EcmaEngine.UsesTest.errors_are_native_errors`, `theorem EcmaEngine.UsesTest.uses_are_seen` (which algorithms use what); `theorem EcmaEngine.FunctionsTest.lengths`, `theorem EcmaEngine.FunctionsTest.names`, `theorem EcmaEngine.FunctionsTest.constructors_without_new`, `theorem EcmaEngine.FunctionsTest.methods_that_are_not_generic`, `theorem EcmaEngine.FunctionsTest.reserved_parameters`, `theorem EcmaEngine.FunctionsTest.other_steps_are_refused`, `theorem EcmaEngine.FunctionsTest.parameters_and_names` (built-in functions); `theorem EcmaEngine.HeaderTest.completions_of_functions`, `theorem EcmaEngine.HeaderTest.normal_return_types`, `theorem EcmaEngine.HeaderTest.conversions_take_language_values`, `theorem EcmaEngine.HeaderTest.date_operations_keep_nan`, `theorem EcmaEngine.HeaderTest.other_headers_are_refused` (what headers say); `theorem EcmaEngine.ObjectsTest.essential_methods`, `theorem EcmaEngine.ObjectsTest.slots_are_given`, `theorem EcmaEngine.ObjectsTest.dotted_names`, `theorem EcmaEngine.ObjectsTest.other_names_are_refused`, `theorem EcmaEngine.ObjectsTest.numeric_operations`, `theorem EcmaEngine.ObjectsTest.wrong_data_is_refused` (internal methods and slots); `theorem EcmaEngine.ExtensionsTest.identity_escapes`, `theorem EcmaEngine.ExtensionsTest.templates_and_import_calls`, `theorem EcmaEngine.ExtensionsTest.no_colon_after_a_binding`, `theorem EcmaEngine.ExtensionsTest.no_caller`, `theorem EcmaEngine.ExtensionsTest.refused_in_strict_code`, `theorem EcmaEngine.ExtensionsTest.not_in_strict_code`, `theorem EcmaEngine.ExtensionsTest.extensions_are_found` (extensions that are forbidden); `theorem EcmaEngine.InvariantsTest.every_rule_is_needed` (the invariants of §6.1.7.3); `theorem Ecma.Relation.IsLeast.unique`, `theorem Ecma.MemoryModel.Execution.happensBefore_isLeast`, `theorem Ecma.MemoryModel.Execution.synchronizesWith_isLeast`, `theorem Ecma.MemoryModel.Execution.admits_readsBytesFrom`, `theorem EcmaEngine.MemoryModelTest.reads_what_was_written`, `theorem EcmaEngine.MemoryModelTest.atomics_synchronize`, `theorem EcmaEngine.MemoryModelTest.chosen_reads`, `theorem EcmaEngine.MemoryModelTest.coherent_reads`, `theorem EcmaEngine.MemoryModelTest.races` (Relations and §29); `theorem Host.Test.functions_of_the_host`; `xtask gen --check` | unit, integration, proof |
+| FR12 | `a_declaration_goes_on_at_the_start_of_a_line` | unit, integration, proof |
+| FR12 | `a_text_without_layouts_has_its_marks_in_a_file` | unit, integration, proof |
+| FR12 | `comments_and_strings_are_no_code` | unit, integration, proof |
+| FR12 | `declarations_have_their_whole_names` | unit, integration, proof |
+| FR12 | `every_word_is_in_a_unit` | unit, integration, proof |
+| FR12 | `how_something_is_compiled_is_not_what_it_says` | unit, integration, proof |
+| FR12 | `hypotheses_of_a_section_are_said` | unit, integration, proof |
+| FR12 | `marks_are_read` | unit, integration, proof |
+| FR12 | `marks_name_what_there_is` | unit, integration, proof |
+| FR12 | `marks_stay_when_a_clause_is_drafted_again` | unit, integration, proof |
+| FR12 | `sentences_have_marks_in_a_file` | unit, integration, proof |
+| FR12 | `sentences_of_the_phrasebook_are_whole` | unit, integration, proof |
+| FR12 | `statements_and_heads_are_whole` | unit, integration, proof |
+| FR12 | `steps_and_data_of_a_mark_are_there` | unit, integration, proof |
+| FR12 | `theorem Ecma.MemoryModel.Execution.admits_readsBytesFrom` | unit, integration, proof |
+| FR12 | `theorem Ecma.MemoryModel.Execution.happensBefore_isLeast` | unit, integration, proof |
+| FR12 | `theorem Ecma.MemoryModel.Execution.synchronizesWith_isLeast` | unit, integration, proof |
+| FR12 | `theorem Ecma.Relation.IsLeast.unique` | unit, integration, proof |
+| FR12 | `theorem EcmaEngine.BuiltinFunctionTest.functions_are_created` | unit, integration, proof |
+| FR12 | `theorem EcmaEngine.BuiltinFunctionTest.others_are_not` (each is what CreateBuiltinFunction creates) | unit, integration, proof |
+| FR12 | `theorem EcmaEngine.ExtensionsTest.extensions_are_found` (extensions that are forbidden) | unit, integration, proof |
+| FR12 | `theorem EcmaEngine.ExtensionsTest.identity_escapes` | unit, integration, proof |
+| FR12 | `theorem EcmaEngine.ExtensionsTest.no_caller` | unit, integration, proof |
+| FR12 | `theorem EcmaEngine.ExtensionsTest.no_colon_after_a_binding` | unit, integration, proof |
+| FR12 | `theorem EcmaEngine.ExtensionsTest.not_in_strict_code` | unit, integration, proof |
+| FR12 | `theorem EcmaEngine.ExtensionsTest.refused_in_strict_code` | unit, integration, proof |
+| FR12 | `theorem EcmaEngine.ExtensionsTest.templates_and_import_calls` | unit, integration, proof |
+| FR12 | `theorem EcmaEngine.FieldTest.fields_that_no_step_sets` (what the text says of fields that stay as they are) | unit, integration, proof |
+| FR12 | `theorem EcmaEngine.FunctionsTest.constructors_without_new` | unit, integration, proof |
+| FR12 | `theorem EcmaEngine.FunctionsTest.lengths` | unit, integration, proof |
+| FR12 | `theorem EcmaEngine.FunctionsTest.methods_of_strings` | unit, integration, proof |
+| FR12 | `theorem EcmaEngine.FunctionsTest.methods_that_are_not_generic` | unit, integration, proof |
+| FR12 | `theorem EcmaEngine.FunctionsTest.names` | unit, integration, proof |
+| FR12 | `theorem EcmaEngine.FunctionsTest.other_steps_are_refused` | unit, integration, proof |
+| FR12 | `theorem EcmaEngine.FunctionsTest.parameters_and_names` (built-in functions) | unit, integration, proof |
+| FR12 | `theorem EcmaEngine.FunctionsTest.reserved_parameters` | unit, integration, proof |
+| FR12 | `theorem EcmaEngine.HeaderTest.completions_of_functions` | unit, integration, proof |
+| FR12 | `theorem EcmaEngine.HeaderTest.conversions_take_language_values` | unit, integration, proof |
+| FR12 | `theorem EcmaEngine.HeaderTest.date_operations_keep_nan` | unit, integration, proof |
+| FR12 | `theorem EcmaEngine.HeaderTest.normal_return_types` | unit, integration, proof |
+| FR12 | `theorem EcmaEngine.HeaderTest.other_headers_are_refused` (what headers say) | unit, integration, proof |
+| FR12 | `theorem EcmaEngine.InvariantsTest.every_rule_is_needed` (the invariants of §6.1.7.3) | unit, integration, proof |
+| FR12 | `theorem EcmaEngine.MemoryModelTest.atomics_synchronize` | unit, integration, proof |
+| FR12 | `theorem EcmaEngine.MemoryModelTest.chosen_reads` | unit, integration, proof |
+| FR12 | `theorem EcmaEngine.MemoryModelTest.coherent_reads` | unit, integration, proof |
+| FR12 | `theorem EcmaEngine.MemoryModelTest.races` (Relations and §29) | unit, integration, proof |
+| FR12 | `theorem EcmaEngine.MemoryModelTest.reads_what_was_written` | unit, integration, proof |
+| FR12 | `theorem EcmaEngine.ObjectsTest.dotted_names` | unit, integration, proof |
+| FR12 | `theorem EcmaEngine.ObjectsTest.essential_methods` | unit, integration, proof |
+| FR12 | `theorem EcmaEngine.ObjectsTest.numeric_operations` | unit, integration, proof |
+| FR12 | `theorem EcmaEngine.ObjectsTest.other_names_are_refused` | unit, integration, proof |
+| FR12 | `theorem EcmaEngine.ObjectsTest.slots_are_given` | unit, integration, proof |
+| FR12 | `theorem EcmaEngine.ObjectsTest.wrong_data_is_refused` (internal methods and slots) | unit, integration, proof |
+| FR12 | `theorem EcmaEngine.RealmTest.accessors_without_a_setter` | unit, integration, proof |
+| FR12 | `theorem EcmaEngine.RealmTest.constructors_are_global` | unit, integration, proof |
+| FR12 | `theorem EcmaEngine.RealmTest.extensible` | unit, integration, proof |
+| FR12 | `theorem EcmaEngine.RealmTest.iterator_prototypes` | unit, integration, proof |
+| FR12 | `theorem EcmaEngine.RealmTest.never_reached` | unit, integration, proof |
+| FR12 | `theorem EcmaEngine.RealmTest.not_functions` | unit, integration, proof |
+| FR12 | `theorem EcmaEngine.RealmTest.objects_are_their_entries` | unit, integration, proof |
+| FR12 | `theorem EcmaEngine.RealmTest.other_functions_are_refused` (a realm has the objects of the data, and what the data says of them) | unit, integration, proof |
+| FR12 | `theorem EcmaEngine.RealmTest.other_objects_are_refused` | unit, integration, proof |
+| FR12 | `theorem EcmaEngine.RealmTest.other_values_are_refused` | unit, integration, proof |
+| FR12 | `theorem EcmaEngine.RealmTest.prototype_properties` | unit, integration, proof |
+| FR12 | `theorem EcmaEngine.RealmTest.prototypes_are_no_instances` | unit, integration, proof |
+| FR12 | `theorem EcmaEngine.RealmTest.subclasses` | unit, integration, proof |
+| FR12 | `theorem EcmaEngine.RealmTest.typed_array_constructors` | unit, integration, proof |
+| FR12 | `theorem EcmaEngine.SchemaTest.classes` | unit, integration, proof |
+| FR12 | `theorem EcmaEngine.SchemaTest.environments_have_their_fields` | unit, integration, proof |
+| FR12 | `theorem EcmaEngine.SchemaTest.methods_have_steps` | unit, integration, proof |
+| FR12 | `theorem EcmaEngine.SchemaTest.other_records_are_refused` (Records, their fields, classes and methods) | unit, integration, proof |
+| FR12 | `theorem EcmaEngine.SchemaTest.records_have_their_fields` | unit, integration, proof |
+| FR12 | `theorem EcmaEngine.SchemaTest.shared_methods` | unit, integration, proof |
+| FR12 | `theorem EcmaEngine.UnicodePatternsTest.algorithms_are_the_same` | unit, integration, proof |
+| FR12 | `theorem EcmaEngine.UnicodePatternsTest.grammar_is_the_same` | unit, integration, proof |
+| FR12 | `theorem EcmaEngine.UnicodePatternsTest.other_grammars_are_others` | unit, integration, proof |
+| FR12 | `theorem EcmaEngine.UnicodePatternsTest.other_rules_are_others` | unit, integration, proof |
+| FR12 | `theorem EcmaEngine.UnicodePatternsTest.rules_are_the_same` | unit, integration, proof |
+| FR12 | `theorem EcmaEngine.UsesTest.errors_are_native_errors` | unit, integration, proof |
+| FR12 | `theorem EcmaEngine.UsesTest.uses_are_listed` | unit, integration, proof |
+| FR12 | `theorem EcmaEngine.UsesTest.uses_are_seen` (which algorithms use what) | unit, integration, proof |
+| FR12 | `theorem Host.Test.functions_of_the_host` | unit, integration, proof |
+| FR12 | `units_are_named_by_numbers_too` | unit, integration, proof |
+| FR12 | `what_a_sentence_introduces_is_there` | unit, integration, proof |
+| FR12 | `what_stands_in_front_is_said` | unit, integration, proof |
+| FR12 | `words_beside_data_are_told` | unit, integration, proof |
+| FR12 | `words_of_a_table_are_units_of_their_own` | unit, integration, proof |
+| FR12 | `xtask gen --check` | unit, integration, proof |
 | FR13 | `tables_of_members_are_read`, `steps_against_a_table_are_refused`, `what_a_step_uses_is_something_that_exists`, `a_step_uses_components_of_the_tables`, `closures_are_what_their_kind_says`, `a_proxy_asks_for_what_its_table_has`, `the_realm_has_what_its_tables_list`, `abbreviations_come_from_their_table`; `xtask gen` | unit, integration |
 
 ## Decision log

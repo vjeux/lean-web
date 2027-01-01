@@ -118,7 +118,82 @@ The proofs are checked by Lean's kernel; what they are *about* is the semantics,
 | FR7 | `answers_are_compared` (no message is compared), `differential_uses_profile`; `TODO loaded_libraries_are_the_pinned_ones` | unit |
 | FR8 | `TODO xtask conformance --layers fastest --compare L0` | conformance |
 | FR9 | `xtask build --stock`, `xtask replay`, `xtask replay --text`, `xtask axioms`; `landing_plan_follows_the_map` (a landing replays what the change reaches), `a_module_that_is_written_again_is_replayed_again`, `jobs_run_as_they_come`, `the_cycle_has_every_check` | proof, unit |
-| FR10 | `what_works_before_it_reads_is_found`, `programs_are_those_of_the_lakefile`; `xtask full-check --landing` (prints its wall time, and says when it is past 5 minutes), in every build the command nothing_before_a_function, in Run.OnceTest: no program of ECMA-402, and none of images and colors, makes a table of its data again with each question, `Run.OnceTest.answersAlike`, `a_step_that_waits_lets_others_pass`, `what_fills_up_stands_in_nobodys_way`, `one_more_fills_up_where_processors_are_idle`, `a_step_that_fails_late_says_how_long_it_takes`, `runs_share_the_memory_by_what_they_had`, `who_gives_way_loses_least`, `no_check_of_the_cycle_disturbs_another`, `the_cycle_tests_on_other_days`, `first_marks_are_told_from_others`, `steps_run_side_by_side`, `a_step_runs_beside_another`, `nobody_else_reads_the_clock`, `time_stands_still_for_a_test`, `a_day_has_its_seconds`, `a_program_runs_as_on_another_day`, `what_takes_longest_starts_first`, `a_crowd_of_steps_has_the_longest_first`, `a_step_gets_processors_for_its_work`, `steps_share_the_processors`, `steps_share_the_memory`, `jobs_share_the_memory`, `programs_share_the_memory`, `a_program_hears_what_it_has`, `each_step_is_a_command`, `a_share_is_what_was_said`, `waiting_for_a_processor_does_not_count`, `a_limit_means_the_same_in_a_crowd`, `only_the_children_of_a_landing_go_without_writing`, `landing_plan_follows_the_map`, `landing_map_covers_the_repository`, `programs_are_built_with_the_libraries`, `everything_is_named_beside_programs`, `pins_are_compared_by_who_reads_them`, `what_reads_all_of_the_pins_reads_every_word`, `tools_are_others_with_what_they_use`, `tools_name_what_they_use`, `what_a_crate_reads_runs_its_tests`, `lakes_file_is_compared_by_entry`, `crates_are_others_by_what_they_are_built_from`, `generators_are_others_by_what_they_read`, `an_input_runs_what_reads_it`, `budgets_have_reasons`, `the_committed_budgets_are_read`, `long_runs_have_to_pass`, `a_landing_leaves_long_runs_to_the_cycle`, `a_landing_leaves_runs_that_are_out_of_memory`, `a_landing_has_some_of_a_suite_that_says_which`, `some_of_a_kind_has_its_ends`, `a_release_runs_what_was_cut_short`, `a_line_says_with_how_much`, `long_runs_do_not_go_all_at_once`, `one_that_has_not_begun_has_no_memory_of_its_own`, `a_runner_has_no_memory_before_its_program_begins`, `long_runs_give_way_where_there_is_no_room`, `a_change_to_a_check_runs_it`, `a_change_to_a_generator_builds_its_lean`, `a_change_to_the_semantics_runs_test262`; `xtask full-check --cycle`, `the_cycle_has_every_check`, `the_first_bad_commit_is_found`, `probes_share_the_builds`, `what_no_commit_broke_is_told_apart`, `commits_that_cannot_be_tried_are_said`, `probes_are_command_lines`, `commits_are_judged_by_how_the_probe_ended`, `a_commit_is_tried_with_its_own_cargo`, `lent_inputs_stay_as_they_are`, `absent_slices_are_left_out_when_asked`; `TODO daily_cycle_reports_drift`, `TODO stopped_cycle_jobs_restart`; `TODO xtask full-check --release`, `TODO release_report_has_every_field` | integration, unit |
+| FR10 | `a_change_to_a_check_runs_it` | integration, unit |
+| FR10 | `a_change_to_a_generator_builds_its_lean` | integration, unit |
+| FR10 | `a_change_to_the_semantics_runs_test262` | integration, unit |
+| FR10 | `a_commit_is_tried_with_its_own_cargo` | integration, unit |
+| FR10 | `a_crowd_of_steps_has_the_longest_first` | integration, unit |
+| FR10 | `a_day_has_its_seconds` | integration, unit |
+| FR10 | `a_landing_has_some_of_a_suite_that_says_which` | integration, unit |
+| FR10 | `a_landing_leaves_long_runs_to_the_cycle` | integration, unit |
+| FR10 | `a_landing_leaves_runs_that_are_out_of_memory` | integration, unit |
+| FR10 | `a_limit_means_the_same_in_a_crowd` | integration, unit |
+| FR10 | `a_line_says_with_how_much` | integration, unit |
+| FR10 | `a_program_hears_what_it_has` | integration, unit |
+| FR10 | `a_program_runs_as_on_another_day` | integration, unit |
+| FR10 | `a_release_runs_what_was_cut_short` | integration, unit |
+| FR10 | `a_runner_has_no_memory_before_its_program_begins` | integration, unit |
+| FR10 | `a_share_is_what_was_said` | integration, unit |
+| FR10 | `a_step_gets_processors_for_its_work` | integration, unit |
+| FR10 | `a_step_runs_beside_another` | integration, unit |
+| FR10 | `a_step_that_fails_late_says_how_long_it_takes` | integration, unit |
+| FR10 | `a_step_that_waits_lets_others_pass` | integration, unit |
+| FR10 | `absent_slices_are_left_out_when_asked` | integration, unit |
+| FR10 | `an_input_runs_what_reads_it` | integration, unit |
+| FR10 | `budgets_have_reasons` | integration, unit |
+| FR10 | `commits_are_judged_by_how_the_probe_ended` | integration, unit |
+| FR10 | `commits_that_cannot_be_tried_are_said` | integration, unit |
+| FR10 | `crates_are_others_by_what_they_are_built_from` | integration, unit |
+| FR10 | `each_step_is_a_command` | integration, unit |
+| FR10 | `everything_is_named_beside_programs` | integration, unit |
+| FR10 | `first_marks_are_told_from_others` | integration, unit |
+| FR10 | `generators_are_others_by_what_they_read` | integration, unit |
+| FR10 | `jobs_share_the_memory` | integration, unit |
+| FR10 | `lakes_file_is_compared_by_entry` | integration, unit |
+| FR10 | `landing_map_covers_the_repository` | integration, unit |
+| FR10 | `landing_plan_follows_the_map` | integration, unit |
+| FR10 | `lent_inputs_stay_as_they_are` | integration, unit |
+| FR10 | `long_runs_do_not_go_all_at_once` | integration, unit |
+| FR10 | `long_runs_give_way_where_there_is_no_room` | integration, unit |
+| FR10 | `long_runs_have_to_pass` | integration, unit |
+| FR10 | `no_check_of_the_cycle_disturbs_another` | integration, unit |
+| FR10 | `nobody_else_reads_the_clock` | integration, unit |
+| FR10 | `one_more_fills_up_where_processors_are_idle` | integration, unit |
+| FR10 | `one_that_has_not_begun_has_no_memory_of_its_own` | integration, unit |
+| FR10 | `only_the_children_of_a_landing_go_without_writing` | integration, unit |
+| FR10 | `pins_are_compared_by_who_reads_them` | integration, unit |
+| FR10 | `probes_are_command_lines` | integration, unit |
+| FR10 | `probes_share_the_builds` | integration, unit |
+| FR10 | `programs_are_built_with_the_libraries` | integration, unit |
+| FR10 | `programs_are_those_of_the_lakefile` | integration, unit |
+| FR10 | `programs_share_the_memory` | integration, unit |
+| FR10 | in every build the command nothing_before_a_function, in Run.OnceTest: no program of ECMA-402, and none of images and colors, makes a table of its data again with each question, `Run.OnceTest.answersAlike` | integration, unit |
+| FR10 | `runs_share_the_memory_by_what_they_had` | integration, unit |
+| FR10 | `some_of_a_kind_has_its_ends` | integration, unit |
+| FR10 | `steps_run_side_by_side` | integration, unit |
+| FR10 | `steps_share_the_memory` | integration, unit |
+| FR10 | `steps_share_the_processors` | integration, unit |
+| FR10 | `the_committed_budgets_are_read` | integration, unit |
+| FR10 | `the_cycle_has_every_check` | integration, unit |
+| FR10 | `the_cycle_tests_on_other_days` | integration, unit |
+| FR10 | `the_first_bad_commit_is_found` | integration, unit |
+| FR10 | `time_stands_still_for_a_test` | integration, unit |
+| FR10 | `TODO daily_cycle_reports_drift` | integration, unit |
+| FR10 | `TODO release_report_has_every_field` | integration, unit |
+| FR10 | `TODO stopped_cycle_jobs_restart` | integration, unit |
+| FR10 | `TODO xtask full-check --release` | integration, unit |
+| FR10 | `tools_are_others_with_what_they_use` | integration, unit |
+| FR10 | `tools_name_what_they_use` | integration, unit |
+| FR10 | `waiting_for_a_processor_does_not_count` | integration, unit |
+| FR10 | `what_a_crate_reads_runs_its_tests` | integration, unit |
+| FR10 | `what_fills_up_stands_in_nobodys_way` | integration, unit |
+| FR10 | `what_no_commit_broke_is_told_apart` | integration, unit |
+| FR10 | `what_reads_all_of_the_pins_reads_every_word` | integration, unit |
+| FR10 | `what_takes_longest_starts_first` | integration, unit |
+| FR10 | `what_works_before_it_reads_is_found` | integration, unit |
+| FR10 | `who_gives_way_loses_least` | integration, unit |
+| FR10 | `xtask full-check --cycle` | integration, unit |
+| FR10 | `xtask full-check --landing` (prints its wall time, and says when it is past 5 minutes) | integration, unit |
 | FR11 | `xtask spec-check --coverage` (every requirement of an Active spec has a resolving entry) | integration |
 | FR12 | `TODO xtask bench` | integration |
 | FR13 | `runs_notice_mutations`, `mutations_have_their_numbers`, `runs_are_asked_in_turns`, `runs_of_the_clause_come_first`, `theorem Run.Texts.listening_is_the_parser`, `theorem Ecma.MutationTest.changes_are_made`, `theorem Ecma.MutationTest.places_are_the_text's`, `cases_of_a_comparison_notice_by_our_own_answer`, `questions_are_kept_with_their_answers`, `single_changes_are_found`, `a_place_can_be_left_as_it_is`, `what_does_not_type_is_left_alone`, `only_culprits_are_left`, `a_value_is_reached_by_who_needs_it`, `errors_have_their_places`, `a_report_names_what_nothing_notices`, `cases_are_the_decided_tests`, `what_only_theorems_use_is_named`, `a_line_counts_once_another_lane_has_signed_it`, `a_line_that_is_not_so_is_named`, `what_is_open_is_a_line_without_its_reason`, `a_reason_rests_on_what_it_names`, `a_record_counts_what_is_signed`; `TODO xtask mutate` (programs that are data, and against the theorems) | unit, integration |
@@ -133,7 +208,150 @@ The proofs are checked by Lean's kernel; what they are *about* is the semantics,
 | FR22 | `TODO xtask conformance react` | conformance |
 | FR23 | `TODO xtask conformance npm`, `TODO xtask corpus --pick` | conformance |
 | FR24 | `theorem Host.Test.need_exact` (a run's choices are always allowed ones); `TODO xtask replay-determinism`; `review: what the runner reads besides the request` | proof, integration, review |
-| FR25 | `every_suite_is_of_a_subsystem`, `xtask coverage`; `a_landing_gives_its_counts_away`, `what_was_looked_at_is_of_a_version`, `what_was_looked_at_waits_for_its_lean`, `the_answers_used_last_stay`, `an_answer_is_kept_by_its_number`, `what_a_suite_answers_is_known_by_what_decides_it`, `coverage_counts_what_its_readers_say`, `a_text_without_a_transcription_has_nothing_written`, `a_paragraph_without_an_id_is_quoted_by_its_heading`, `names_are_known_without_the_page`, `coverage_closed_needs_every_callee`, `coverage_lists_constructs_largest_first`, `coverage_shows_texts_not_pinned`, `a_text_without_a_reader_counts_by_its_sections`, `each_text_has_one_reader`, `readers_say_what_they_have_read`, `no_file_of_a_pinned_text_is_lost`, `copies_count_by_what_they_change`, `what_the_base_does_not_pin_is_as_we_pin_it`, `a_reader_that_cannot_read_the_base_is_told`, `counts_are_shared_by_their_trees`, `an_answer_holds_as_long_as_its_questions_do`, `a_question_has_the_number_of_its_answer`, `a_path_is_of_the_checkout`, `some_texts_are_among_all`, `answers_are_given_away`, `what_was_kept_is_held_to_the_checkout`, `a_reader_reads_nothing_that_it_does_not_name`, `documents_and_sources_are_cut_into_sections`, `a_text_is_of_one_subsystem`, `every_pinned_text_is_of_a_subsystem`, `a_subsystem_is_complete_when_nothing_is_left`, `runs_are_for_the_subsystem_that_they_need`, `units_are_for_the_subsystem_that_is_named`; `units_are_from_the_text`, `units_are_done_by_the_tree`, `units_of_a_reading_are_done_by_what_is_read`, `marks_count_for_what_another_library_has`, `sections_are_those_of_the_contents`, `sections_are_found_by_their_numbers`, `sentences_are_units`, `sections_can_be_left_out`, `a_line_says_which_sections_and_why`, `what_does_not_count_is_left_out`, `a_text_is_left_out_whole_only_by_its_own_word`, `all_texts_can_be_counted_in_another_way`, `a_reading_goes_with_its_mark`, `sentences_are_done_by_comments_too`, `what_comments_account_for_is_read_too`, `a_comment_has_its_lean`, `what_comments_cite_is_read_too`, `what_comments_name_is_read_too`, `marks_are_taken_together`, `marks_have_no_words_of_some_texts`, `marks_are_shown_with_their_lean`, `a_passage_has_parts`, `notations_are_told_apart`, `code_is_told_from_notations`, `lists_of_references_are_read`, `errata_are_chosen` and `nothing_of_a_pinned_text_is_lost` (RFCs and drafts); `units_of_a_document`, `units_are_done_by_their_names`, `numbers_that_begin_again`, `sections_without_a_word`, `a_document_is_read`, `annexes_have_the_title_of_a_clause`, `a_heading_has_its_number`, `numbers_with_a_mistake`, `terms_are_no_titles`, `headers_of_every_kind`, `algorithms_have_names`, `items_have_marks`, `lines_of_pinned_texts`, `signs_of_pinned_texts` and `nothing_with_a_number_is_lost`, with `scripts_are_written`, `formulas_are_lines`, `drawn_roots_are_read`, `lines_over_letters_mark_them`, `scripts_stay_in_their_line`, `fractions_take_their_own`, `sums_stay_in_their_line`, `figures_leave_nothing`, `drawn_boxes_are_read`, `drawn_underscores_are_read`, `drawn_signs_are_read`, `columns_are_told_from_words`, `turned_and_doubled_text`, `pictures_are_cut_into_signs`, `characters_are_settled`, `names_stand_for_characters`, `the_page_of_glyphs_is_read`, `maps_are_read`, `rows_are_read`, `letters_that_nobody_sees_are_no_text`, `white_is_said_by_the_color_space`, `drawings_are_taken_out_first`, `charts_are_read_from_what_is_painted`, `heads_say_where_lines_lead`, `nothing_is_guessed`, `what_is_no_chart_is_refused`, `cells_are_between_lines`, `lines_can_be_one_path` and `lines_are_whole` (PDFs); `sentences_that_bind`, `quotations_account_for_sentences`, `places_are_read`, `numbered_parts_are_cited`, `mentions_are_no_citations`, `references_are_read`, `sections_are_cited_by_comments`, `generated_modules_have_to_be_there`, `quotations_are_of_libraries_and_open_points` and `decisions_leave_sections_out` (what every reader shares); `rules_stand_with_their_lists`, `rules_are_named_behind_their_section`, `rules_are_done_by_their_numbers`, `rules_are_held_to_the_text`, `rules_are_held_to_who_names_them` and `rules_are_beside_their_spec` (sentences that may not be quoted); `coverage_counts_units_from_the_text` and `coverage_counts_units_of_a_clause` (pages of the web and ECMA-262), `units_say_what_they_wait_for`, `units_rest_on_what_they_call`, `calls_are_found_in_the_lean`, `names_lead_to_the_units_that_define_them`, `links_lead_to_units_of_ecma262`, `a_correction_is_read_too`, `a_unit_with_a_step_that_is_left_out_waits`, `what_nothing_calls_waits_for_its_caller` and `units_say_which_page_they_are_from` (what a unit of the web's texts waits for and rests on), `a_page_gives_its_units`, `units_are_done_by_the_repository`, `nothing_is_counted_without_the_generated_modules`, `offsets_lead_to_structures` and `structures_have_names` (OpenType), `TODO` for the other kinds of text (the reader of each, against a text with known counts); `xtask coverage --check`, `coverage_check_refuses_fewer_done_units` (and lets a unit named as wrong go back), `our_readers_read_the_base_by_our_lines_about_files`; `TODO the_scoreboard_has_the_counts` | integration, unit |
+| FR25 | `a_comment_has_its_lean` | integration, unit |
+| FR25 | `a_correction_is_read_too` | integration, unit |
+| FR25 | `a_document_is_read` | integration, unit |
+| FR25 | `a_heading_has_its_number` | integration, unit |
+| FR25 | `a_landing_gives_its_counts_away` | integration, unit |
+| FR25 | `a_line_says_which_sections_and_why` | integration, unit |
+| FR25 | `a_page_gives_its_units` | integration, unit |
+| FR25 | `a_paragraph_without_an_id_is_quoted_by_its_heading` | integration, unit |
+| FR25 | `a_passage_has_parts` | integration, unit |
+| FR25 | `a_path_is_of_the_checkout` | integration, unit |
+| FR25 | `a_question_has_the_number_of_its_answer` | integration, unit |
+| FR25 | `a_reader_reads_nothing_that_it_does_not_name` | integration, unit |
+| FR25 | `a_reader_that_cannot_read_the_base_is_told` | integration, unit |
+| FR25 | `a_reading_goes_with_its_mark` | integration, unit |
+| FR25 | `a_subsystem_is_complete_when_nothing_is_left` | integration, unit |
+| FR25 | `a_text_is_left_out_whole_only_by_its_own_word` | integration, unit |
+| FR25 | `a_text_is_of_one_subsystem` | integration, unit |
+| FR25 | `a_text_without_a_reader_counts_by_its_sections` | integration, unit |
+| FR25 | `a_text_without_a_transcription_has_nothing_written` | integration, unit |
+| FR25 | `a_unit_with_a_step_that_is_left_out_waits` | integration, unit |
+| FR25 | `algorithms_have_names` | integration, unit |
+| FR25 | `all_texts_can_be_counted_in_another_way` | integration, unit |
+| FR25 | `an_answer_holds_as_long_as_its_questions_do` | integration, unit |
+| FR25 | `an_answer_is_kept_by_its_number` | integration, unit |
+| FR25 | `annexes_have_the_title_of_a_clause` | integration, unit |
+| FR25 | `answers_are_given_away` | integration, unit |
+| FR25 | `calls_are_found_in_the_lean` | integration, unit |
+| FR25 | `cells_are_between_lines` | integration, unit |
+| FR25 | `characters_are_settled` | integration, unit |
+| FR25 | `charts_are_read_from_what_is_painted` | integration, unit |
+| FR25 | `code_is_told_from_notations` | integration, unit |
+| FR25 | `columns_are_told_from_words` | integration, unit |
+| FR25 | `copies_count_by_what_they_change` | integration, unit |
+| FR25 | `counts_are_shared_by_their_trees` | integration, unit |
+| FR25 | `coverage_check_refuses_fewer_done_units` (and lets a unit named as wrong go back) | integration, unit |
+| FR25 | `coverage_closed_needs_every_callee` | integration, unit |
+| FR25 | `coverage_counts_units_from_the_text` (pages of the web and ECMA-262) | integration, unit |
+| FR25 | `coverage_counts_units_of_a_clause` (the same) | integration, unit |
+| FR25 | `coverage_counts_what_its_readers_say` | integration, unit |
+| FR25 | `coverage_lists_constructs_largest_first` | integration, unit |
+| FR25 | `coverage_shows_texts_not_pinned` | integration, unit |
+| FR25 | `decisions_leave_sections_out` (what every reader shares) | integration, unit |
+| FR25 | `documents_and_sources_are_cut_into_sections` | integration, unit |
+| FR25 | `drawings_are_taken_out_first` | integration, unit |
+| FR25 | `drawn_boxes_are_read` | integration, unit |
+| FR25 | `drawn_roots_are_read` | integration, unit |
+| FR25 | `drawn_signs_are_read` | integration, unit |
+| FR25 | `drawn_underscores_are_read` | integration, unit |
+| FR25 | `each_text_has_one_reader` | integration, unit |
+| FR25 | `errata_are_chosen` (RFCs and drafts) | integration, unit |
+| FR25 | `every_pinned_text_is_of_a_subsystem` | integration, unit |
+| FR25 | `every_suite_is_of_a_subsystem` | integration, unit |
+| FR25 | `figures_leave_nothing` | integration, unit |
+| FR25 | `formulas_are_lines` | integration, unit |
+| FR25 | `fractions_take_their_own` | integration, unit |
+| FR25 | `generated_modules_have_to_be_there` | integration, unit |
+| FR25 | `headers_of_every_kind` | integration, unit |
+| FR25 | `heads_say_where_lines_lead` | integration, unit |
+| FR25 | `items_have_marks` | integration, unit |
+| FR25 | `letters_that_nobody_sees_are_no_text` | integration, unit |
+| FR25 | `lines_are_whole` (PDFs) | integration, unit |
+| FR25 | `lines_can_be_one_path` (PDFs) | integration, unit |
+| FR25 | `lines_of_pinned_texts` | integration, unit |
+| FR25 | `lines_over_letters_mark_them` | integration, unit |
+| FR25 | `links_lead_to_units_of_ecma262` | integration, unit |
+| FR25 | `lists_of_references_are_read` | integration, unit |
+| FR25 | `maps_are_read` | integration, unit |
+| FR25 | `marks_are_shown_with_their_lean` | integration, unit |
+| FR25 | `marks_are_taken_together` | integration, unit |
+| FR25 | `marks_count_for_what_another_library_has` | integration, unit |
+| FR25 | `marks_have_no_words_of_some_texts` | integration, unit |
+| FR25 | `mentions_are_no_citations` | integration, unit |
+| FR25 | `names_are_known_without_the_page` | integration, unit |
+| FR25 | `names_lead_to_the_units_that_define_them` | integration, unit |
+| FR25 | `names_stand_for_characters` | integration, unit |
+| FR25 | `no_file_of_a_pinned_text_is_lost` | integration, unit |
+| FR25 | `notations_are_told_apart` | integration, unit |
+| FR25 | `nothing_is_counted_without_the_generated_modules` | integration, unit |
+| FR25 | `nothing_is_guessed` | integration, unit |
+| FR25 | `nothing_of_a_pinned_text_is_lost` (RFCs and drafts) | integration, unit |
+| FR25 | `nothing_with_a_number_is_lost` | integration, unit |
+| FR25 | `numbered_parts_are_cited` | integration, unit |
+| FR25 | `numbers_that_begin_again` | integration, unit |
+| FR25 | `numbers_with_a_mistake` | integration, unit |
+| FR25 | `offsets_lead_to_structures` (OpenType) | integration, unit |
+| FR25 | `our_readers_read_the_base_by_our_lines_about_files` | integration, unit |
+| FR25 | `pictures_are_cut_into_signs` | integration, unit |
+| FR25 | `places_are_read` | integration, unit |
+| FR25 | `quotations_account_for_sentences` | integration, unit |
+| FR25 | `quotations_are_of_libraries_and_open_points` (what every reader shares) | integration, unit |
+| FR25 | `readers_say_what_they_have_read` | integration, unit |
+| FR25 | `references_are_read` | integration, unit |
+| FR25 | `rows_are_read` | integration, unit |
+| FR25 | `rules_are_beside_their_spec` (sentences that may not be quoted) | integration, unit |
+| FR25 | `rules_are_done_by_their_numbers` | integration, unit |
+| FR25 | `rules_are_held_to_the_text` | integration, unit |
+| FR25 | `rules_are_held_to_who_names_them` (the same) | integration, unit |
+| FR25 | `rules_are_named_behind_their_section` | integration, unit |
+| FR25 | `rules_stand_with_their_lists` | integration, unit |
+| FR25 | `runs_are_for_the_subsystem_that_they_need` | integration, unit |
+| FR25 | with `scripts_are_written` | integration, unit |
+| FR25 | `scripts_stay_in_their_line` | integration, unit |
+| FR25 | `sections_are_cited_by_comments` | integration, unit |
+| FR25 | `sections_are_found_by_their_numbers` | integration, unit |
+| FR25 | `sections_are_those_of_the_contents` | integration, unit |
+| FR25 | `sections_can_be_left_out` | integration, unit |
+| FR25 | `sections_without_a_word` | integration, unit |
+| FR25 | `sentences_are_done_by_comments_too` | integration, unit |
+| FR25 | `sentences_are_units` | integration, unit |
+| FR25 | `sentences_that_bind` | integration, unit |
+| FR25 | `signs_of_pinned_texts` | integration, unit |
+| FR25 | `some_texts_are_among_all` | integration, unit |
+| FR25 | `structures_have_names` (OpenType) | integration, unit |
+| FR25 | `sums_stay_in_their_line` | integration, unit |
+| FR25 | `terms_are_no_titles` | integration, unit |
+| FR25 | `the_answers_used_last_stay` | integration, unit |
+| FR25 | `the_page_of_glyphs_is_read` | integration, unit |
+| FR25 | `TODO` for the other kinds of text (the reader of each, against a text with known counts) | integration, unit |
+| FR25 | `TODO the_scoreboard_has_the_counts` | integration, unit |
+| FR25 | `turned_and_doubled_text` | integration, unit |
+| FR25 | `units_are_done_by_the_repository` | integration, unit |
+| FR25 | `units_are_done_by_the_tree` | integration, unit |
+| FR25 | `units_are_done_by_their_names` | integration, unit |
+| FR25 | `units_are_for_the_subsystem_that_is_named` | integration, unit |
+| FR25 | `units_are_from_the_text` | integration, unit |
+| FR25 | `units_of_a_document` | integration, unit |
+| FR25 | `units_of_a_reading_are_done_by_what_is_read` | integration, unit |
+| FR25 | `units_rest_on_what_they_call` | integration, unit |
+| FR25 | `units_say_what_they_wait_for` | integration, unit |
+| FR25 | `units_say_which_page_they_are_from` (what a unit of the web's texts waits for and rests on) | integration, unit |
+| FR25 | `what_a_suite_answers_is_known_by_what_decides_it` | integration, unit |
+| FR25 | `what_comments_account_for_is_read_too` | integration, unit |
+| FR25 | `what_comments_cite_is_read_too` | integration, unit |
+| FR25 | `what_comments_name_is_read_too` | integration, unit |
+| FR25 | `what_does_not_count_is_left_out` | integration, unit |
+| FR25 | `what_is_no_chart_is_refused` | integration, unit |
+| FR25 | `what_nothing_calls_waits_for_its_caller` (what a unit of the web's texts waits for and rests on) | integration, unit |
+| FR25 | `what_the_base_does_not_pin_is_as_we_pin_it` | integration, unit |
+| FR25 | `what_was_kept_is_held_to_the_checkout` | integration, unit |
+| FR25 | `what_was_looked_at_is_of_a_version` | integration, unit |
+| FR25 | `what_was_looked_at_waits_for_its_lean` | integration, unit |
+| FR25 | `white_is_said_by_the_color_space` | integration, unit |
+| FR25 | `xtask coverage` | integration, unit |
+| FR25 | `xtask coverage --check` | integration, unit |
 | FR26 | `xtask profiles`; `disagreements_names_every_departure` (programs and inputs, of every text); `departures_name_places_that_are_there` (OpenType); `inputs_that_end_a_browser_are_not_here`; `TODO disagreements_names_every_page` (the cases for browsers); `TODO open_points_has_a_section_for_each_text`; `review: no list of departures outside the three places` | integration, unit, review |
 
 ## Decision log

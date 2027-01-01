@@ -122,6 +122,11 @@ pub const COMMANDS: &[Command] = &[
                 name: "whole-names",
                 help: "write each theorem and test of a verification plan by its whole name, then check",
             },
+            Arg::Values {
+                name: "lines",
+                value: "requirement",
+                help: "cut the row of `004 FR10` in the verification plan of its spec into a line for each test, in their order, then check",
+            },
             Arg::Flag {
                 name: "inputs",
                 help: "say which texts the specs are about and external.toml does not have, and where they are",

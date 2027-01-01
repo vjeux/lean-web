@@ -108,7 +108,119 @@ theorem run_spec : run n P H c cs = r → r.ended → Runs P H c cs r
 | FR1 | `xtask deps` (no import of `EcmaEngine` from `Ecma`) | integration |
 | FR2 | `theorem EcmaEngine.PrimTest.text_primitives`, `theorem EcmaEngine.PrimTest.list_primitives`, `theorem EcmaEngine.ListCorrect.concatenates`, `theorem EcmaEngine.ListCorrect.first_and_last`, `theorem EcmaEngine.PrimTest.intervals`, `theorem Ecma.Val.visit_interval`, `theorem Ecma.Val.reverse_integers`, `theorem EcmaEngine.PrimTest.joins_know_their_object`, `theorem Ecma.Machine.TreeTest.delete_errors`, `theorem Ecma.Machine.TreeTest.nesting`; `theorem EcmaEngine.BytesTest.floats_as_bytes`, `theorem EcmaEngine.BytesTest.integers_as_bytes`, `theorem EcmaEngine.BytesTest.blocks`, `theorem EcmaEngine.TextTest.repeats`, `theorem EcmaEngine.PatternTest.char_sets`, `theorem EcmaEngine.DateTest.dates_of_the_standard`, `theorem EcmaEngine.MathTest.real_numbers`, `theorem EcmaEngine.MathTest.integral_numbers`; `TODO primitives_cite_clauses` (each primitive's doc names a clause) | unit |
 | FR3 | `theorem EcmaEngine.laws`; `theorem EcmaEngine.TextTest.laws_refuse_wrong_strings`, `theorem EcmaEngine.TextTest.laws_refuse_two_strings_with_the_same_units`, `theorem EcmaEngine.TurnTest.laws_refuse_two_numbers_with_one_value`, `theorem EcmaEngine.ListCorrect.laws_refuse_a_shared_block`, `theorem EcmaEngine.ListCorrect.laws_refuse_a_lost_block` | proof |
-| FR4 | `theorem Ecma.Lower.Test.lower_shorthands` (one case per shorthand of §5.2.4), `theorem Ecma.Lower.Test.host_defined_operations_have_their_default`, `theorem Ecma.Machine.seek_finds_the_first`, `theorem Ecma.Machine.seekOne_finds_the_only_one`, `theorem EcmaEngine.SearchTest.searches_in_one_step_and_in_loops`, `theorem Ecma.Lower.such_is_each`, `theorem Ecma.Lower.question_is_the_body`, `theorem EcmaEngine.LoopTest.loops_with_one_question`, `theorem EcmaEngine.LoopTest.more_elements_than_a_step_looks_at`, `EcmaEngine.LoopTest.the_long_loop_gives_the_same`, `theorem EcmaEngine.SeekTest.not_does`, `theorem Ecma.Lower.once_is_each`, `theorem EcmaEngine.OnceTest.names_only_make_lists`, `theorem EcmaEngine.OnceTest.others_are_refused`, `theorem EcmaEngine.OnceTest.not_once_for_every_condition`, `theorem EcmaEngine.OnceTest.a_guard_stays_in_front`, `theorem EcmaEngine.ComparisonCorrect.gives_compared`, `theorem EcmaEngine.ComparisonCorrect.the_standard_has_them`, `theorem EcmaEngine.ComparisonCorrect.not_one_for_another`, `theorem EcmaEngine.ShortcutCorrect.answers_are_the_steps`, `theorem EcmaEngine.ShortcutCorrect.the_standard_has_names`, `theorem EcmaEngine.ShortcutCorrect.the_standard_has_shortcuts`, `theorem EcmaEngine.ShortcutCorrect.SaySame.nobody`, `theorem EcmaEngine.SaySameTest.not_two_for_one`, `theorem EcmaEngine.SaySameTest.not_an_old_one_for_a_new_one`, `theorem EcmaEngine.SaySameTest.not_with_something_else`, `theorem EcmaEngine.SaySameTest.another_address_says_the_same`, `theorem EcmaEngine.ShortcutCorrect.names_are_the_steps`, `theorem EcmaEngine.ShortcutCorrect.tails_are_the_steps`, `theorem EcmaEngine.TailTest.tails_both_ways`, `theorem EcmaEngine.TailTest.not_the_last_statement_alone`, `theorem EcmaEngine.ShortcutCorrect.Dates.dates_are_the_steps`, `theorem EcmaEngine.ShortcutCorrect.the_later_texts_have_dates`, `theorem EcmaEngine.UntilTest.dates_both_ways`, `theorem EcmaEngine.UntilTest.not_by_the_fields_alone`, `theorem EcmaEngine.ShortcutCorrect.Variables.evaluations_are_the_steps`, `theorem EcmaEngine.ShortcutCorrect.Variables.references_are_the_steps`, `theorem EcmaEngine.ShortcutCorrect.Variables.values_are_the_steps`, `theorem EcmaEngine.ShortcutCorrect.Variables.variables_are_written`, `theorem EcmaEngine.ShortcutCorrect.Properties.writes_are_the_steps`, `theorem EcmaEngine.ShortcutCorrect.Properties.properties_are_written`, `theorem EcmaEngine.ShortcutCorrect.Properties.sets_are_the_steps`, `theorem EcmaEngine.ShortcutCorrect.Keys.index_of`, `theorem EcmaEngine.ShortcutCorrect.Keys.index_numbers_are_the_steps`, `theorem EcmaEngine.ShortcutCorrect.Numbers.less_is_the_steps`, `theorem EcmaEngine.ShortcutCorrect.Numbers.numeric_is_the_steps`, `theorem EcmaEngine.ShortcutCorrect.Numbers.sum_is_the_steps`, `theorem EcmaEngine.ShortcutCorrect.Turns.turns_are_the_steps`, `theorem EcmaEngine.ShortcutCorrect.the_later_texts_have_resources`, `theorem EcmaEngine.ShortcutCorrect.Points.points_are_the_steps`, `theorem EcmaEngine.ShortcutCorrect.Points.indices_are_the_steps`, `theorem EcmaEngine.ShortcutCorrect.Arguments.arguments_are_the_steps`, `theorem EcmaEngine.ArgumentsTest.made_both_ways`, `theorem EcmaEngine.ArgumentsTest.made_with_fewer`, `theorem EcmaEngine.ArgumentsTest.not_every_parameter`, `theorem EcmaEngine.ArgumentsTest.not_the_first_of_a_name`, `theorem EcmaEngine.ArgumentsTest.not_without_an_argument`, `theorem EcmaEngine.ArgumentsTest.not_one_function_for_both`, `theorem EcmaEngine.VariableTest.found_both_ways`, `theorem EcmaEngine.VariableTest.read_and_written_both_ways`, `theorem EcmaEngine.VariableTest.not_past_an_object`, `theorem EcmaEngine.VariableTest.not_without_a_value_nor_to_a_constant`, `theorem EcmaEngine.PropertyTest.written_both_ways`, `theorem EcmaEngine.PropertyTest.elements_both_ways`, `theorem EcmaEngine.PropertyTest.not_by_the_object_alone`, `theorem EcmaEngine.PropertyTest.not_on_a_closed_object`, `theorem EcmaEngine.PropertyTest.not_the_element_alone`, `theorem EcmaEngine.PropertyTest.not_every_number`, `theorem EcmaEngine.TurnTest.turned_both_ways`, `theorem EcmaEngine.TurnTest.turned_both_ways_in_later_texts`, `theorem EcmaEngine.TurnTest.not_the_same_variables`, `theorem EcmaEngine.TurnTest.not_without_resources`, `theorem EcmaEngine.TurnTest.calculated_both_ways`, `theorem EcmaEngine.TurnTest.not_false_for_nan`, `theorem EcmaEngine.TurnTest.not_the_number_of_the_sum`, `theorem EcmaEngine.ShortcutCorrect.hexes_are_the_steps`, `theorem EcmaEngine.DigitsTest.digits_both_ways`, `theorem EcmaEngine.DigitsTest.not_another_number`, `theorem EcmaEngine.ShortcutCorrect.Json.values_are_the_steps`, `theorem EcmaEngine.JsonTest.found_both_ways`, `theorem EcmaEngine.JsonTest.not_the_first_of_the_text`, `theorem EcmaEngine.JsonTest.not_the_number_alone`, `theorem EcmaEngine.JsonTest.not_into_functions`, `theorem EcmaEngine.TurnTest.points_both_ways`, `theorem EcmaEngine.TurnTest.not_a_point_for_each_unit`, `theorem EcmaEngine.ShortcutCorrect.names_both_ways`, `theorem EcmaEngine.ShortcutCorrect.not_another_name`, `theorem Run.ShortcutsTest.what_runs_has_the_steps`, `theorem Run.ShortcutsTest.an_amendment_is_noticed`, `theorem Ecma.Machine.childNodes_are_children`, `theorem Ecma.Lower.Test.lower_evaluation_order`, `theorem Ecma.Lower.Test.lower_values_from_branches`, `theorem Ecma.Lower.Test.lower_modification_functions`, `theorem EcmaEngine.PrimTest.missing_arguments`, `theorem EcmaEngine.PrimTest.rest_leaves_the_last`; `suite test262`; `theorem EcmaEngine.AlgorithmConventionsTest.evaluation_order`, `theorem EcmaEngine.AlgorithmConventionsTest.outline`, `theorem EcmaEngine.AlgorithmConventionsTest.throw_an_exception`, `theorem EcmaEngine.AlgorithmConventionsTest.question_mark`, `theorem EcmaEngine.AlgorithmConventionsTest.exclamation_mark`, `theorem EcmaEngine.AlgorithmConventionsTest.in_another_context`, `theorem EcmaEngine.AlgorithmConventionsTest.implicit_normal_completion`, `theorem EcmaEngine.AlgorithmConventionsTest.conditions`, `theorem EcmaEngine.AlgorithmConventionsTest.iterations`, `theorem EcmaEngine.AlgorithmConventionsTest.aliases_refer`, `theorem EcmaEngine.StoredValuesTest.no_property_has_one`, `theorem EcmaEngine.StoredValuesTest.no_variable_has_one`, `theorem EcmaEngine.StoredValuesTest.no_slot_is_added` (what a property, a variable and an internal slot can have), `theorem EcmaEngine.AlgorithmConventionsTest.chain_productions` (§5.2 with the text's own examples), `theorem EcmaEngine.AlgorithmConventionsTest.list_literals`, `theorem EcmaEngine.AlgorithmConventionsTest.record_literals`, `theorem EcmaEngine.AlgorithmConventionsTest.closures` | proof, unit, conformance |
+| FR4 | `EcmaEngine.LoopTest.the_long_loop_gives_the_same` | proof, unit, conformance |
+| FR4 | `suite test262` | proof, unit, conformance |
+| FR4 | `theorem Ecma.Lower.once_is_each` | proof, unit, conformance |
+| FR4 | `theorem Ecma.Lower.question_is_the_body` | proof, unit, conformance |
+| FR4 | `theorem Ecma.Lower.such_is_each` | proof, unit, conformance |
+| FR4 | `theorem Ecma.Lower.Test.host_defined_operations_have_their_default` | proof, unit, conformance |
+| FR4 | `theorem Ecma.Lower.Test.lower_evaluation_order` | proof, unit, conformance |
+| FR4 | `theorem Ecma.Lower.Test.lower_modification_functions` | proof, unit, conformance |
+| FR4 | `theorem Ecma.Lower.Test.lower_shorthands` (one case per shorthand of §5.2.4) | proof, unit, conformance |
+| FR4 | `theorem Ecma.Lower.Test.lower_values_from_branches` | proof, unit, conformance |
+| FR4 | `theorem Ecma.Machine.childNodes_are_children` | proof, unit, conformance |
+| FR4 | `theorem Ecma.Machine.seek_finds_the_first` | proof, unit, conformance |
+| FR4 | `theorem Ecma.Machine.seekOne_finds_the_only_one` | proof, unit, conformance |
+| FR4 | `theorem EcmaEngine.AlgorithmConventionsTest.aliases_refer` | proof, unit, conformance |
+| FR4 | `theorem EcmaEngine.AlgorithmConventionsTest.chain_productions` (§5.2 with the text's own examples) | proof, unit, conformance |
+| FR4 | `theorem EcmaEngine.AlgorithmConventionsTest.closures` | proof, unit, conformance |
+| FR4 | `theorem EcmaEngine.AlgorithmConventionsTest.conditions` | proof, unit, conformance |
+| FR4 | `theorem EcmaEngine.AlgorithmConventionsTest.evaluation_order` | proof, unit, conformance |
+| FR4 | `theorem EcmaEngine.AlgorithmConventionsTest.exclamation_mark` | proof, unit, conformance |
+| FR4 | `theorem EcmaEngine.AlgorithmConventionsTest.implicit_normal_completion` | proof, unit, conformance |
+| FR4 | `theorem EcmaEngine.AlgorithmConventionsTest.in_another_context` | proof, unit, conformance |
+| FR4 | `theorem EcmaEngine.AlgorithmConventionsTest.iterations` | proof, unit, conformance |
+| FR4 | `theorem EcmaEngine.AlgorithmConventionsTest.list_literals` | proof, unit, conformance |
+| FR4 | `theorem EcmaEngine.AlgorithmConventionsTest.outline` | proof, unit, conformance |
+| FR4 | `theorem EcmaEngine.AlgorithmConventionsTest.question_mark` | proof, unit, conformance |
+| FR4 | `theorem EcmaEngine.AlgorithmConventionsTest.record_literals` | proof, unit, conformance |
+| FR4 | `theorem EcmaEngine.AlgorithmConventionsTest.throw_an_exception` | proof, unit, conformance |
+| FR4 | `theorem EcmaEngine.ArgumentsTest.made_both_ways` | proof, unit, conformance |
+| FR4 | `theorem EcmaEngine.ArgumentsTest.made_with_fewer` | proof, unit, conformance |
+| FR4 | `theorem EcmaEngine.ArgumentsTest.not_every_parameter` | proof, unit, conformance |
+| FR4 | `theorem EcmaEngine.ArgumentsTest.not_one_function_for_both` | proof, unit, conformance |
+| FR4 | `theorem EcmaEngine.ArgumentsTest.not_the_first_of_a_name` | proof, unit, conformance |
+| FR4 | `theorem EcmaEngine.ArgumentsTest.not_without_an_argument` | proof, unit, conformance |
+| FR4 | `theorem EcmaEngine.ComparisonCorrect.gives_compared` | proof, unit, conformance |
+| FR4 | `theorem EcmaEngine.ComparisonCorrect.not_one_for_another` | proof, unit, conformance |
+| FR4 | `theorem EcmaEngine.ComparisonCorrect.the_standard_has_them` | proof, unit, conformance |
+| FR4 | `theorem EcmaEngine.DigitsTest.digits_both_ways` | proof, unit, conformance |
+| FR4 | `theorem EcmaEngine.DigitsTest.not_another_number` | proof, unit, conformance |
+| FR4 | `theorem EcmaEngine.JsonTest.found_both_ways` | proof, unit, conformance |
+| FR4 | `theorem EcmaEngine.JsonTest.not_into_functions` | proof, unit, conformance |
+| FR4 | `theorem EcmaEngine.JsonTest.not_the_first_of_the_text` | proof, unit, conformance |
+| FR4 | `theorem EcmaEngine.JsonTest.not_the_number_alone` | proof, unit, conformance |
+| FR4 | `theorem EcmaEngine.LoopTest.loops_with_one_question` | proof, unit, conformance |
+| FR4 | `theorem EcmaEngine.LoopTest.more_elements_than_a_step_looks_at` | proof, unit, conformance |
+| FR4 | `theorem EcmaEngine.OnceTest.a_guard_stays_in_front` | proof, unit, conformance |
+| FR4 | `theorem EcmaEngine.OnceTest.names_only_make_lists` | proof, unit, conformance |
+| FR4 | `theorem EcmaEngine.OnceTest.not_once_for_every_condition` | proof, unit, conformance |
+| FR4 | `theorem EcmaEngine.OnceTest.others_are_refused` | proof, unit, conformance |
+| FR4 | `theorem EcmaEngine.PrimTest.missing_arguments` | proof, unit, conformance |
+| FR4 | `theorem EcmaEngine.PrimTest.rest_leaves_the_last` | proof, unit, conformance |
+| FR4 | `theorem EcmaEngine.PropertyTest.elements_both_ways` | proof, unit, conformance |
+| FR4 | `theorem EcmaEngine.PropertyTest.not_by_the_object_alone` | proof, unit, conformance |
+| FR4 | `theorem EcmaEngine.PropertyTest.not_every_number` | proof, unit, conformance |
+| FR4 | `theorem EcmaEngine.PropertyTest.not_on_a_closed_object` | proof, unit, conformance |
+| FR4 | `theorem EcmaEngine.PropertyTest.not_the_element_alone` | proof, unit, conformance |
+| FR4 | `theorem EcmaEngine.PropertyTest.written_both_ways` | proof, unit, conformance |
+| FR4 | `theorem EcmaEngine.SaySameTest.another_address_says_the_same` | proof, unit, conformance |
+| FR4 | `theorem EcmaEngine.SaySameTest.not_an_old_one_for_a_new_one` | proof, unit, conformance |
+| FR4 | `theorem EcmaEngine.SaySameTest.not_two_for_one` | proof, unit, conformance |
+| FR4 | `theorem EcmaEngine.SaySameTest.not_with_something_else` | proof, unit, conformance |
+| FR4 | `theorem EcmaEngine.SearchTest.searches_in_one_step_and_in_loops` | proof, unit, conformance |
+| FR4 | `theorem EcmaEngine.SeekTest.not_does` | proof, unit, conformance |
+| FR4 | `theorem EcmaEngine.ShortcutCorrect.answers_are_the_steps` | proof, unit, conformance |
+| FR4 | `theorem EcmaEngine.ShortcutCorrect.Arguments.arguments_are_the_steps` | proof, unit, conformance |
+| FR4 | `theorem EcmaEngine.ShortcutCorrect.Dates.dates_are_the_steps` | proof, unit, conformance |
+| FR4 | `theorem EcmaEngine.ShortcutCorrect.hexes_are_the_steps` | proof, unit, conformance |
+| FR4 | `theorem EcmaEngine.ShortcutCorrect.Json.values_are_the_steps` | proof, unit, conformance |
+| FR4 | `theorem EcmaEngine.ShortcutCorrect.Keys.index_numbers_are_the_steps` | proof, unit, conformance |
+| FR4 | `theorem EcmaEngine.ShortcutCorrect.Keys.index_of` | proof, unit, conformance |
+| FR4 | `theorem EcmaEngine.ShortcutCorrect.names_are_the_steps` | proof, unit, conformance |
+| FR4 | `theorem EcmaEngine.ShortcutCorrect.names_both_ways` | proof, unit, conformance |
+| FR4 | `theorem EcmaEngine.ShortcutCorrect.not_another_name` | proof, unit, conformance |
+| FR4 | `theorem EcmaEngine.ShortcutCorrect.Numbers.less_is_the_steps` | proof, unit, conformance |
+| FR4 | `theorem EcmaEngine.ShortcutCorrect.Numbers.numeric_is_the_steps` | proof, unit, conformance |
+| FR4 | `theorem EcmaEngine.ShortcutCorrect.Numbers.sum_is_the_steps` | proof, unit, conformance |
+| FR4 | `theorem EcmaEngine.ShortcutCorrect.Points.indices_are_the_steps` | proof, unit, conformance |
+| FR4 | `theorem EcmaEngine.ShortcutCorrect.Points.points_are_the_steps` | proof, unit, conformance |
+| FR4 | `theorem EcmaEngine.ShortcutCorrect.Properties.properties_are_written` | proof, unit, conformance |
+| FR4 | `theorem EcmaEngine.ShortcutCorrect.Properties.sets_are_the_steps` | proof, unit, conformance |
+| FR4 | `theorem EcmaEngine.ShortcutCorrect.Properties.writes_are_the_steps` | proof, unit, conformance |
+| FR4 | `theorem EcmaEngine.ShortcutCorrect.SaySame.nobody` | proof, unit, conformance |
+| FR4 | `theorem EcmaEngine.ShortcutCorrect.tails_are_the_steps` | proof, unit, conformance |
+| FR4 | `theorem EcmaEngine.ShortcutCorrect.the_later_texts_have_dates` | proof, unit, conformance |
+| FR4 | `theorem EcmaEngine.ShortcutCorrect.the_later_texts_have_resources` | proof, unit, conformance |
+| FR4 | `theorem EcmaEngine.ShortcutCorrect.the_standard_has_names` | proof, unit, conformance |
+| FR4 | `theorem EcmaEngine.ShortcutCorrect.the_standard_has_shortcuts` | proof, unit, conformance |
+| FR4 | `theorem EcmaEngine.ShortcutCorrect.Turns.turns_are_the_steps` | proof, unit, conformance |
+| FR4 | `theorem EcmaEngine.ShortcutCorrect.Variables.evaluations_are_the_steps` | proof, unit, conformance |
+| FR4 | `theorem EcmaEngine.ShortcutCorrect.Variables.references_are_the_steps` | proof, unit, conformance |
+| FR4 | `theorem EcmaEngine.ShortcutCorrect.Variables.values_are_the_steps` | proof, unit, conformance |
+| FR4 | `theorem EcmaEngine.ShortcutCorrect.Variables.variables_are_written` | proof, unit, conformance |
+| FR4 | `theorem EcmaEngine.StoredValuesTest.no_property_has_one` | proof, unit, conformance |
+| FR4 | `theorem EcmaEngine.StoredValuesTest.no_slot_is_added` (what a property, a variable and an internal slot can have) | proof, unit, conformance |
+| FR4 | `theorem EcmaEngine.StoredValuesTest.no_variable_has_one` | proof, unit, conformance |
+| FR4 | `theorem EcmaEngine.TailTest.not_the_last_statement_alone` | proof, unit, conformance |
+| FR4 | `theorem EcmaEngine.TailTest.tails_both_ways` | proof, unit, conformance |
+| FR4 | `theorem EcmaEngine.TurnTest.calculated_both_ways` | proof, unit, conformance |
+| FR4 | `theorem EcmaEngine.TurnTest.not_a_point_for_each_unit` | proof, unit, conformance |
+| FR4 | `theorem EcmaEngine.TurnTest.not_false_for_nan` | proof, unit, conformance |
+| FR4 | `theorem EcmaEngine.TurnTest.not_the_number_of_the_sum` | proof, unit, conformance |
+| FR4 | `theorem EcmaEngine.TurnTest.not_the_same_variables` | proof, unit, conformance |
+| FR4 | `theorem EcmaEngine.TurnTest.not_without_resources` | proof, unit, conformance |
+| FR4 | `theorem EcmaEngine.TurnTest.points_both_ways` | proof, unit, conformance |
+| FR4 | `theorem EcmaEngine.TurnTest.turned_both_ways` | proof, unit, conformance |
+| FR4 | `theorem EcmaEngine.TurnTest.turned_both_ways_in_later_texts` | proof, unit, conformance |
+| FR4 | `theorem EcmaEngine.UntilTest.dates_both_ways` | proof, unit, conformance |
+| FR4 | `theorem EcmaEngine.UntilTest.not_by_the_fields_alone` | proof, unit, conformance |
+| FR4 | `theorem EcmaEngine.VariableTest.found_both_ways` | proof, unit, conformance |
+| FR4 | `theorem EcmaEngine.VariableTest.not_past_an_object` | proof, unit, conformance |
+| FR4 | `theorem EcmaEngine.VariableTest.not_without_a_value_nor_to_a_constant` | proof, unit, conformance |
+| FR4 | `theorem EcmaEngine.VariableTest.read_and_written_both_ways` | proof, unit, conformance |
+| FR4 | `theorem Run.ShortcutsTest.an_amendment_is_noticed` | proof, unit, conformance |
+| FR4 | `theorem Run.ShortcutsTest.what_runs_has_the_steps` | proof, unit, conformance |
 | FR5 | `xtask axioms`; `theorem EcmaEngine.Test.run_reports_out_of_steps`, `theorem EcmaEngine.PrimTest.generators_resume`; `theorem Ecma.Machine.run_eq`, `theorem EcmaEngine.WalkTest.walks_take_steps`, `theorem EcmaEngine.WalkTest.not_takesSteps`, `theorem EcmaEngine.WalkTest.the_standard's_walks`, `theorem EcmaEngine.WalkTest.walks_are_the_same_runs`, `theorem EcmaEngine.WalkTest.walks_are_one_step`; `theorem EcmaEngine.AlgorithmConventionsTest.parameters` | proof, unit |
 | FR6 | `theorem Ecma.Machine.step_spec` | proof |
 | FR7 | `theorem Ecma.Machine.Run.deterministic` | proof |

@@ -88,7 +88,7 @@ Then these sections, in this order:
 1. **Intent**: what the spec is for and what changes for a user, in plain words.
 2. **Terms** (optional): words the requirements use in a precise sense.
 3. **Requirements**: one bullet per requirement, `- **FR<n> — <title>.** <text>`, using the RFC 2119 keywords (MUST, MUST NOT, SHOULD, MAY) in capitals. Each requirement is one testable promise. A requirement checked by reading is marked *(review)*.
-4. **Verification plan**: a table, `| Req | Verification | Level |`, with one row per requirement.
+4. **Verification plan**: a table, `| Req | Verification | Level |`, with one row per requirement, or one for each of its tests behind each other, in the order of their names. What several lanes add tests to has one for each, so that no two of them change the same line; `cargo xtask spec-check --lines "004 FR10"` cuts a row so.
 5. **Decision log**: `### DEC-<n> — <title>`, each giving the decision, why, the alternatives rejected, and the date. A decision vjeux made or accepted says so, quoting him where he wrote it (he accepted the plan's first proposed decisions on Dec 28 2026: "okay that looks good"). A design decision the coordinator made says "Coordinator's decision": vjeux delegated design (Dec 28 2026: "you design the plan, why do you ask me!?"), and he can change any decision.
 6. **Open questions** (optional): `- **OQ<n> — <question>.**`
 
