@@ -412,17 +412,13 @@ impl<F: FnMut(&str) -> bool> Reduction<F> {
         }
     }
 
-    /// Put one name in the place of another everywhere: a private name has to be declared, so its places can only change together.
+    /// Put one name in the place of another everywhere, whether it has an escape there or none: a private name has to be declared, so its places can only change together.
     fn rename(&mut self, name: &str, by: &[&str]) -> bool {
         let [by] = by else { return false };
-        let is_twice = self.tokens.iter().filter(|token| *token == name).nth(1).is_some();
-        is_twice
-            && self.take(
-                self.tokens
-                    .iter()
-                    .map(|token| if token == name { by.to_string() } else { token.clone() })
-                    .collect(),
-            )
+        let is_it = |token: &String| token == name || unescaped(token) == unescaped(name);
+        let is_twice = self.tokens.iter().filter(|token| is_it(token)).nth(1).is_some();
+        let renamed = |token: &String| if is_it(token) { by.to_string() } else { token.clone() };
+        is_twice && self.take(self.tokens.iter().map(renamed).collect())
     }
 
     /// Put something plain in the place of each token that is not.
@@ -576,6 +572,20 @@ mod tests {
         let text = "class a{#ZW_\\u200D_J(){a?.#ZW_\\u200D_J=a}}";
         assert_eq!(
             reduce(text, 1000, |text| is_declared(text) && text.contains("(){a?.")),
+            "class a{#a(){a?.#a=a}}"
+        );
+        // Also when one of them has an escape: that is the same name.
+        let names_it = |text: &str| {
+            let names: Vec<String> = tokens(text)
+                .into_iter()
+                .filter(|token| token.starts_with('#'))
+                .map(|token| unescaped(&token))
+                .collect();
+            text.starts_with("class a{") && names.len() == 2 && names[0] == names[1] && text.ends_with("=a}}")
+        };
+        assert_eq!(
+            reduce("class a{#ZW_\\u200D_J(){a?.#ZW_\u{200D}_J=a}}", 1000, |text| names_it(text)
+                && text.contains("(){a?.")),
             "class a{#a(){a?.#a=a}}"
         );
         // Two tokens go that neither can go without, and a declaration is plainer. No two words become one.
