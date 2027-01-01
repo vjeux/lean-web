@@ -145,7 +145,8 @@ impl Opens {
 /// What a step finds of a machine, by what each says of itself: the compilers that some crates call, the system, and the variables by which they are another one.
 fn of_the_machine() -> String {
     let says = |program: &str| repo::output(Command::new(program).arg("--version")).unwrap_or_default();
-    let variables = ["CC", "CXX", "CARGO", "LEAN_WEB_COUNTS"].map(|name| (name, std::env::var_os(name)));
+    let variables = ["CC", "CXX", "CARGO", "LEAN_WEB_COUNTS", "LEAN_WEB_WEBKIT_LIBRARIES"]
+        .map(|name| (name, std::env::var_os(name)));
     let system = std::fs::read_to_string("/proc/sys/kernel/osrelease").unwrap_or_default();
     format!("{variables:?}\n{system}{}{}{}", says("cc"), says("c++"), says("rustc"))
 }

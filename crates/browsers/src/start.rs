@@ -82,10 +82,15 @@ impl Kind {
         Ok(program)
     }
 
+    /// The system's libraries that WebKit's build for Linux needs and a machine of ours has not, which are no input of ours: Ubuntu's, as the build's `install-dependencies.sh` names their
+    /// packages. This variable says where they are, where a machine has them.
+    pub const LIBRARIES: &str = "LEAN_WEB_WEBKIT_LIBRARIES";
+
     /// The libraries that a program needs and that are found neither beside it nor where `ld.so` looks, as `ldd` names them. WebKit's build for Linux
     /// takes many from the system, so where they are missing, WebKit was not asked, and that is what is said.
     pub fn missing_libraries(program: &Path, more: &[PathBuf]) -> Result<Vec<String>> {
         let mut paths: Vec<OsString> = more.iter().map(OsString::from).collect();
+        paths.extend(of_webkit().map(OsString::from));
         paths.extend(std::env::var_os("LD_LIBRARY_PATH"));
         let output = Command::new("ldd")
             .arg(program)
@@ -164,8 +169,14 @@ impl Kind {
                 // What `minibrowser-wpe/MiniBrowser` sets, and no sandbox, which a container may not allow.
                 let own = program.ancestors().nth(2).context("a program without a directory")?;
                 let of_its_own = [own.join("lib"), own.join("sys/lib")];
-                let mut libraries: Vec<OsString> =
-                    with.libraries.iter().cloned().chain(of_its_own).map(OsString::from).collect();
+                let mut libraries: Vec<OsString> = with
+                    .libraries
+                    .iter()
+                    .cloned()
+                    .chain(of_its_own)
+                    .chain(of_webkit())
+                    .map(OsString::from)
+                    .collect();
                 libraries.extend(std::env::var_os("LD_LIBRARY_PATH"));
                 command
                     .env("WEBKIT_EXEC_PATH", own.join("bin"))
@@ -179,4 +190,9 @@ impl Kind {
         }
         Ok(command)
     }
+}
+
+/// Where the system's libraries are that WebKit needs and the system has not (`Kind::LIBRARIES`), when somebody says so.
+fn of_webkit() -> Option<PathBuf> {
+    std::env::var_os(Kind::LIBRARIES).map(PathBuf::from).filter(|directory| directory.is_dir())
 }
